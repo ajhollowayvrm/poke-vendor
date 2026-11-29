@@ -86,9 +86,11 @@ extension CardPrint {
         return SetLibrary.info(slug)?.name ?? "Promo"
     }
 
-    /// The rarity code, the variant, and the set name, for a row in a card list. A promo says "Promo" once.
+    /// The rarity code, the variant, and the set name, for a row in a card list. A promo shows the set of the
+    /// product it came from (`slug`), and says "Promo" only once when there is no slug.
     func listLine(_ slug: String? = nil) -> String {
-        let set = rarity == "Promo" && setSlug == nil ? "" : setName(slug)
+        var set = setName(slug)
+        if set == "Promo", rarityCode == "Promo" { set = "" }
         return [rarityCode, variantShort, set].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }

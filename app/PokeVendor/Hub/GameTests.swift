@@ -62,6 +62,7 @@ final class GameTests {
         timed("collections", collections)
         timed("upgrades", upgrades)
         timed("editions", editions)
+        timed("listLines", listLines)
         timed("seasons", seasonsAndSave)
         timed("opportunities", opportunities)
         timed("boxes", boxes)
@@ -101,6 +102,22 @@ final class GameTests {
         store.startRun()
         store.addTestCash(20_000)
         store.testFollowers(1_200)
+    }
+
+    /// The short line on a card row: rarity code, variant, and set name.
+    private func listLines() {
+        let thirty = SetLibrary.set("30th-celebration").prints
+        if let classic = thirty.first(where: { $0.rarity == "None" }) {
+            check(classic.listLine().hasPrefix("CC · ") && classic.listLine().hasSuffix("30th Celebration"),
+                  "list line: a 30th Classic Collection card shows CC and the set (\(classic.listLine()))")
+        } else { check(false, "list line: 30th Celebration has no Classic Collection card") }
+        let promo = CardPrint(num: "101", name: "Test", rarity: "Promo", variant: "Holo", baseMarket: 1, graded: [:], image: nil)
+        check(promo.listLine("30th-celebration") == "Promo · Holo · 30th Celebration",
+              "list line: a promo shows the set of its product (\(promo.listLine("30th-celebration")))")
+        check(promo.listLine() == "Promo · Holo", "list line: a promo with no set says Promo once (\(promo.listLine()))")
+        if let rh = prismatic.first(where: { $0.variant.hasPrefix("Reverse holo (Poké Ball") }) {
+            check(rh.listLine().contains("RH Poké Ball · Prismatic Evolutions"), "list line: reverse holo is RH (\(rh.listLine()))")
+        }
     }
 
     private var prismatic: [CardPrint] { SetLibrary.set("prismatic-evolutions").prints }
