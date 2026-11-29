@@ -90,6 +90,8 @@ struct CardStoreView: View {
         #if DEBUG
         // Screenshot aid: `-stocking` opens the Stock the shelves sheet.
         .onAppear { if ProcessInfo.processInfo.arguments.contains("-stocking"), store.cardStore != nil { stocking = true } }
+        // Screenshot aid: `-sealedshelf` shows the sealed stock on the shelves.
+        .onAppear { if ProcessInfo.processInfo.arguments.contains("-sealedshelf") { shelfKind = .sealed } }
         // Screenshot aid: `-listall` opens List all online with the split (raw on TCGplayer, slabs on eBay).
         .onAppear {
             if ProcessInfo.processInfo.arguments.contains("-listall") {
@@ -365,17 +367,18 @@ struct CardStoreView: View {
             }
             if selectingShelf { shelfActions(items) }
             onlineBox(items, stock: stock.cards)
+            let keys = shelfStackKeys(stock)
             let cards = items.filter { $0.kind == .card }
             let groups = SetLibrary.grouped(items.filter { $0.kind == .sealed }, by: { $0.setSlug })
             FoldAllButton(list: "store", keys: (cards.isEmpty ? [] : [FoldKey.title("In the cases")]) + groups.map { FoldKey.set($0.slug) })
             if !cards.isEmpty {
                 TitledGroup(title: "In the cases", count: cards.count, list: "store") {
-                    ForEach(cards) { stockRow($0) }
+                    ForEach(stacks(cards, key: { keys[$0.id] ?? $0.id.uuidString })) { stockRow($0) }
                 }
             }
             ForEach(groups, id: \.slug) { group in
                 SetGroup(slug: group.slug, count: group.items.count, list: "store") {
-                    ForEach(group.items) { stockRow($0) }
+                    ForEach(stacks(group.items, key: { keys[$0.id] ?? $0.id.uuidString })) { stockRow($0) }
                 }
             }
         }
@@ -530,64 +533,86 @@ struct CardStoreView: View {
         }
     }
 
-    @ViewBuilder private func stockRow(_ item: ShowItem) -> some View {
+    /// The stack key of each shelf item. Copies share a row when they are the same item at the same shelf price,
+    /// with the same online listing.
+    private func shelfStackKeys(_ stock: (cards: [OwnedCard], sealed: [SealedItem])) -> [UUID: String] {
+        func listing(_ l: Listing?) -> String { l.map { "|\($0.channel.rawValue)|\($0.price)|\($0.auctionEndDay ?? -1)" } ?? "" }
+        var out: [UUID: String] = [:]
+        for c in stock.cards { out[c.id] = store.stackKey(c) + listing(c.onlineListing) + "|\(store.storePrice(card: c))" }
+        for item in stock.sealed {
+            out[item.id] = store.stackKey(item) + listing(item.onlineListing) + "|\(store.isOnClearance(item.id))"
+        }
+        return out
+    }
+
+    @ViewBuilder private func stockRow(_ stack: ItemStack<ShowItem>) -> some View {
+        let item = stack.items[0]
         if selectingShelf {
-            let on = shelfPick.contains(item.id)
+            let on = stack.ids.isSubset(of: shelfPick)
             Button {
-                if on { shelfPick.remove(item.id) } else { shelfPick.insert(item.id) }
+                if on { shelfPick.subtract(stack.ids) } else { shelfPick.formUnion(stack.ids) }
             } label: {
                 HStack(spacing: 10) {
                     Image(systemName: on ? "checkmark.circle.fill" : "circle").foregroundStyle(on ? Theme.cyan : Theme.muted)
-                    ItemLine(item: item, storeTag: false)
+                    ItemLine(item: item, storeTag: false, count: stack.items.count)
                     Spacer()
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text(money(store.storePrice(item: item))).font(.subheadline.monospaced())
-                        Text("mkt \(money(item.market))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
-                    }
+                    priceColumn(item, count: stack.items.count)
                 }
                 .padding(.vertical, 4)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
         } else {
-            plainStockRow(item)
+            plainStockRow(stack)
         }
     }
 
-    private func plainStockRow(_ item: ShowItem) -> some View {
-        HStack(spacing: 10) {
-            ItemLine(item: item, storeTag: false)
-            Spacer()
-            VStack(alignment: .trailing, spacing: 2) {
-                Text(money(store.storePrice(item: item))).font(.subheadline.monospaced())
-                Text("mkt \(money(item.market))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
-                if let listing = store.onlineListing(of: item.id) {
-                    Text("also \(listing.channel.rawValue) \(money(listing.price))")
-                        .font(.caption2.monospaced())
-                        .foregroundStyle(Theme.cyan)
-                }
+    /// The shelf price and the market price of one copy. A stack says "each".
+    private func priceColumn(_ item: ShowItem, count: Int) -> some View {
+        VStack(alignment: .trailing, spacing: 2) {
+            Text(money(store.storePrice(item: item))).font(.subheadline.monospaced())
+            Text((count > 1 ? "each · " : "") + "mkt \(money(item.market))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+            if let listing = store.onlineListing(of: item.id) {
+                Text("also \(listing.channel.rawValue) \(money(listing.price))")
+                    .font(.caption2.monospaced())
+                    .foregroundStyle(Theme.cyan)
             }
+        }
+    }
+
+    private func plainStockRow(_ stack: ItemStack<ShowItem>) -> some View {
+        let item = stack.items[0]
+        let ids = stack.items.map(\.id)
+        return HStack(spacing: 10) {
+            ItemLine(item: item, storeTag: false, count: ids.count)
+            Spacer()
+            priceColumn(item, count: ids.count)
             Menu {
                 if item.graded {
                     Menu("Slab price") {
-                        Button("Singles price") { store.setSlabPrice(item.id, nil) }
+                        Button("Singles price") { ids.forEach { store.setSlabPrice($0, nil) } }
                         ForEach(Balance.storeSlabPrices, id: \.self) { p in
-                            Button(Self.percent(p)) { store.setSlabPrice(item.id, p) }
+                            Button(Self.percent(p)) { ids.forEach { store.setSlabPrice($0, p) } }
                         }
                     }
                 }
                 if store.onlineListing(of: item.id) == nil {
-                    Button("List online too") { onlineSheet = SellRequest(ids: [item.id], startAll: false) }
+                    // A stack opens the sheet with a quantity stepper, starting at 1.
+                    Button("List online too") { onlineSheet = SellRequest(ids: Set(ids), startAll: false) }
                 } else {
-                    Button("Remove online listing", role: .destructive) { store.removeOnlineListing(item.id) }
+                    Button("Remove online listing", role: .destructive) { ids.forEach { store.removeOnlineListing($0) } }
+                }
+                if ids.count > 1 {
+                    Button("Take back all \(ids.count)") { store.takeBackFromStore(Set(ids)) }
                 }
             } label: { Image(systemName: "ellipsis.circle") }
                 .foregroundStyle(Theme.muted)
                 .accessibilityLabel("Options for \(item.name)")
+            // The arrow takes back one copy. "Take back all" is in the menu.
             Button { store.takeBackFromStore([item.id]) } label: { Image(systemName: "arrow.uturn.backward.circle") }
                 .buttonStyle(.plain)
                 .foregroundStyle(Theme.muted)
-                .accessibilityLabel("Take back \(item.name)")
+                .accessibilityLabel(ids.count > 1 ? "Take back one \(item.name)" : "Take back \(item.name)")
         }
         .padding(.vertical, 4)
     }

@@ -5,10 +5,13 @@ struct ItemLine: View {
     let item: ShowItem
     /// False on the store's own screen, where every item is store stock.
     var storeTag = true
+    /// The copies in a stack. More than 1 puts a count badge on the image.
+    var count = 1
 
     var body: some View {
         HStack(spacing: 10) {
             ItemImage(item: item).frame(width: 34, height: 47)
+                .overlay(alignment: .bottomTrailing) { CountBadge(count: count).offset(x: 8, y: 4) }
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
                     Text(item.name).font(.subheadline).lineLimit(1)
