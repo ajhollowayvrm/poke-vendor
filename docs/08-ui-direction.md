@@ -30,27 +30,39 @@ Nearly every element on the hub is a tap target into a deeper screen, not
 just a display of a number. The hub's job is to summarize the whole game
 state and be the fastest way to get anywhere in the app.
 
-### Confirmed tap targets and their destinations
+### The hub layout (AJ, 2026-11-29)
 
-1. **Cash** → Wallet / cash ledger
-2. **Followers** → Social media hub (the slot shows "Start posting"
-   until the player creates an account; the Go Live row and the post
-   icon stay hidden until then, see
-   [06-social-media.md](06-social-media.md#social-media-is-optional))
-3. **Reputation** → Reputation & meets
-4. **Collection** → Inventory / collection (the target shows
-   collection value, which counts only the PC and the master sets)
-5. **Alert banner** (rare surprise event) → Opportunity detail
-6. **Local meet row** → Meet encounter
-7. **Garage sale row** → Garage sale encounter
-8. **Go Live row** → Live stream setup
-9. **Card show row** → Show detail / planner
-10. **Camping event row** → Camping event (a store drop to camp, in
-    the same list as card shows; see
-    [12-acquiring-product.md](12-acquiring-product.md#camp-a-store-drop-event-time-cost))
-11. **Recent activity** → Activity log
-12. **Free-action icon row** (packs / grade / buy / post) → their own
-    individual flows
+From the top:
+
+1. **The date and the clock.** The day and week count is in Settings
+   (Your game), not on the hub.
+2. **Alerts.** Everything the player must do today, or a consequence
+   follows at End Day: the store shift, a store decision, a daily series
+   episode, a vlog, a scheduled stream, a callout, Rip & Ship orders,
+   new messages and messages that end today, opportunities, special
+   orders, cards a vendor holds, sponsor posts, grading reveals, bids
+   that are outbid on auctions that end today, rent, taxes, debt, bills
+   that are due, and a Pokemon Center drop. Each alert opens its
+   screen. With nothing to do, the box says so.
+3. **The tiles.** Cash, Collection, Followers, and Reputation. With a
+   store, two more make three in a row: **Business** (the business
+   account and the store's stock at market, less what the business
+   owes) and **Net worth**.
+4. **The quick tiles.** Inventory, Messages, Store, Buy, and Bills.
+   Bills opens a popup with the bills list. The popup closes with Done
+   or a swipe.
+5. **Today on the calendar.** Today's calendar entries: the work shift,
+   the store's hours, store events, league nights, meets, shows, sales,
+   and restocks. A tap opens the calendar.
+6. **Plans for today.** The things the player can do with time today:
+   the job, a visit that waits, a card show, a store run, the counter,
+   meets, sales, restocks, and drawing wins. The calendar, messages,
+   and Go Live are not here: the calendar and messages have tiles, and
+   Go Live is on the Social screen.
+7. The Facebook offers, the best offers, and the eBay lots, when there
+   are any.
+
+Market, Goals, Vending machines, and Activity open from Settings.
 
 ## Destination screens
 

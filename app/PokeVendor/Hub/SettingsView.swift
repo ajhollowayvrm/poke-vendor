@@ -9,6 +9,17 @@ struct SettingsView: View {
     @State private var resetting = false
     @AppStorage(SoundFX.settingKey) private var soundOn = true
 
+    private func link(_ title: String, icon: String, detail: String?, to route: AppRoute) -> some View {
+        Button { nav.path.append(route) } label: {
+            HStack {
+                Label(title, systemImage: icon)
+                Spacer()
+                if let detail { Text(detail).font(.caption).foregroundStyle(Theme.muted).lineLimit(1) }
+                Image(systemName: "chevron.right").foregroundStyle(Theme.muted)
+            }
+        }
+    }
+
     var body: some View {
         let rule = store.data.settings.stopRule
         Form {
@@ -21,6 +32,18 @@ struct SettingsView: View {
                         Image(systemName: "chevron.right").foregroundStyle(Theme.muted)
                     }
                 }
+            }
+            // How long the player has played, and the screens that are not on the hub (docs/08-ui-direction.md).
+            Section("Your game") {
+                HStack {
+                    Text("Played")
+                    Spacer()
+                    Text("Day \(store.day + 1) · Week \(store.week)").font(.subheadline.monospaced()).foregroundStyle(Theme.muted)
+                }
+                link("Market", icon: "chart.line.uptrend.xyaxis", detail: nil, to: .market)
+                link("Goals", icon: "flag.checkered", detail: store.closestGoal.map { "Next: \($0.title)" }, to: .goals)
+                link("Vending machines", icon: "cabinet", detail: store.machines.isEmpty ? nil : "\(store.machines.filter { $0.host != nil }.count) placed", to: .vending)
+                link("Activity", icon: "list.bullet.rectangle", detail: nil, to: .activity)
             }
             Section {
                 Toggle("Sounds", isOn: $soundOn)

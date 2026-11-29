@@ -97,6 +97,20 @@ extension GameStore {
     /// The business account can pay this amount.
     func bizAfford(_ amount: Double) -> Bool { balance(.business) >= amount - 0.001 }
 
+    /// What the business is worth now: the business account and the store's stock at market (the shelves and the back
+    /// room), less what the business owes (distributor bills, customers' store credit, and the business sales tax).
+    var businessWorth: Double {
+        let cards = (data.raw + data.slabs).filter { Self.isInStore($0.status) }.reduce(0) { $0 + $1.realMarket }
+        let sealed = data.sealed.filter { Self.isInStore($0.status) }.reduce(0) { $0 + realMarket(of: $1) }
+        return businessCash + cards + sealed - payablesTotal - storeCreditOwed - (data.taxes.businessSalesTaxOwed ?? 0)
+    }
+
+    /// The store's stock at market, for the Business tile.
+    var storeStockWorth: Double {
+        (data.raw + data.slabs).filter { Self.isInStore($0.status) }.reduce(0) { $0 + $1.realMarket }
+            + data.sealed.filter { Self.isInStore($0.status) }.reduce(0) { $0 + realMarket(of: $1) }
+    }
+
     // MARK: - Transfers
 
     /// Moves money from the player's own account into the business account.

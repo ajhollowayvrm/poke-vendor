@@ -12,6 +12,8 @@ struct HubView: View {
     @State private var confirmLockUp = false
     /// Today's store decision, opened from Plans for today (Model/StoreFloor.swift).
     @State private var decisionOpen = false
+    /// The Bills popup from the quick tiles.
+    @State private var showBills = false
 
     /// Opens the stream setup, for a new stream or for today's scheduled one.
     struct StreamSetupRequest: Identifiable {
@@ -28,12 +30,11 @@ struct HubView: View {
                     alerts
                     tiles
                     freeActions
+                    todayBox
                     timeActions
                     offersBox
                     BestOfferBox()
                     LotsBox()
-                    marketAndGoals
-                    recentActivity
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
@@ -93,6 +94,16 @@ struct HubView: View {
             DayReportView(report: report)
                 .presentationDetents([.medium, .large])
         }
+        .sheet(isPresented: $showBills) {
+            NavigationStack {
+                ScrollView { BillsBox().padding(16) }
+                    .background(Theme.background.ignoresSafeArea())
+                    .navigationTitle("Bills")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showBills = false } } }
+            }
+            .presentationDetents([.medium, .large])
+        }
         .sheet(item: $haul) { haul in
             CampView(haul: haul)
                 .presentationDetents([.medium, .large])
@@ -114,10 +125,7 @@ struct HubView: View {
 
     private var dayHeader: some View {
         HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("\(store.weekdayName), \(store.date.text)").font(.title3.bold())
-                Text("Day \(store.day + 1) · Week \(store.week)").font(.caption.monospaced()).foregroundStyle(Theme.muted)
-            }
+            Text("\(store.weekdayName), \(store.date.text)").font(.title3.bold())
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 Text(GameStore.clock(store.data.hour)).font(.title3.monospaced().weight(.semibold))
@@ -127,6 +135,16 @@ struct HubView: View {
         .padding(.top, 8)
     }
 
+    /// One thing the player must do today, or a consequence follows at End Day (docs/08-ui-direction.md, Alerts).
+    struct HubAlert: Identifiable {
+        let id: String
+        let icon: String
+        let text: String
+        /// Orange: a consequence today. Cyan: soon, or money to watch. Green: a chance that ends today.
+        let color: Color
+        let action: () -> Void
+    }
+
     @ViewBuilder private var alerts: some View {
         // The late-night choice waits here too, in case the morning report is gone (a relaunch).
         if store.data.lateHours > 0, store.report == nil {
@@ -134,73 +152,145 @@ struct HubView: View {
                             message: "Start tired, or sleep in. Nothing else happens until you choose.")
                 .overlay(Rectangle().stroke(Theme.orange.opacity(0.6)))
         }
-        if store.daysUntilRent <= Balance.rentWarningDays {
-            Banner(text: "Rent of \(money(store.rentNow)) is due in \(store.daysUntilRent) day\(store.daysUntilRent == 1 ? "" : "s"). You have \(money(store.cash)).",
-                   color: store.canAfford(store.rentNow) ? Theme.cyan : Theme.orange)
-        }
-        if let shop = store.cardStore, let days = store.daysUntilStoreRent, days <= Balance.rentWarningDays {
-            Button { nav.path.append(.cardStore) } label: {
-                Banner(text: "Store rent of \(money(shop.rent)) for \(shop.name) is due in \(days) day\(days == 1 ? "" : "s").",
-                       color: store.canAfford(store.rentNow + shop.rent) ? Theme.cyan : Theme.orange, icon: "storefront")
+        let items = alertItems
+        VStack(alignment: .leading, spacing: 8) {
+            Text(items.isEmpty ? "ALERTS" : "ALERTS · \(items.count)")
+                .font(.system(size: 11, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
+            if items.isEmpty {
+                Text("Nothing you must do today.").font(.caption).foregroundStyle(Theme.muted)
             }
-            .buttonStyle(.plain)
-        }
-        ForEach(store.taxWarnings, id: \.self) { warning in
-            Button { nav.path.append(.wallet) } label: {
-                Banner(text: warning.text, color: warning.affordable ? Theme.cyan : Theme.orange, icon: "doc.text")
+            ForEach(items) { a in
+                Button(action: a.action) { Banner(text: a.text, color: a.color, icon: a.icon) }
+                    .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
         }
-        ForEach(store.debtWarnings, id: \.self) { warning in
-            Button { nav.path.append(.loans) } label: {
-                Banner(text: warning.text, color: warning.affordable ? Theme.cyan : Theme.orange, icon: "creditcard")
-            }
-            .buttonStyle(.plain)
+        .confirmationDialog(store.pendingDecision?.kind.title ?? "", isPresented: $decisionOpen, titleVisibility: .visible,
+                            presenting: store.pendingDecision) { d in
+            Button(d.kind.yes) { store.answerDecision(true) }
+            Button(d.kind.no) { store.answerDecision(false) }
+            Button("Later", role: .cancel) {}
+        } message: { d in
+            Text("\(d.kind.text) If you do not choose today, the second choice happens.")
         }
-        if store.isPokemonCenterDropLive && !store.data.pokemonCenterAttempted {
-            Button { nav.path.append(.store(.pokemonCenter)) } label: {
-                Banner(text: "A Pokemon Center drop is live today. You get one attempt.", color: Theme.green)
-            }
-            .buttonStyle(.plain)
+    }
+
+    /// Everything the player must do today. Each one has a consequence at End Day when it waits.
+    private var alertItems: [HubAlert] {
+        var out: [HubAlert] = []
+        let today = store.day
+        func go(_ route: AppRoute) -> () -> Void { { nav.path.append(route) } }
+        // The owner's shift: End Day waits for it (Model/StoreShift.swift).
+        if let shop = store.cardStore, store.storeShiftPending {
+            out.append(HubAlert(id: "shift", icon: "storefront", text: "You run \(shop.name) today. Work the counter or lock up before End Day.",
+                                color: Theme.orange, action: go(.cardStore)))
         }
-        if store.hasUpgrade(.dropDiscord), store.isPokemonCenterDropLive(day: store.day + 1) {
-            Banner(text: "Discord: a Pokemon Center drop is set for tomorrow.", color: Theme.cyan)
+        if let d = store.pendingDecision {
+            out.append(HubAlert(id: "decision", icon: "questionmark.bubble",
+                                text: "\(d.kind.title): \(d.kind.yes.lowercased()) or \(d.kind.no.lowercased()). If you wait, the second choice happens.",
+                                color: Theme.orange, action: { decisionOpen = true }))
         }
-        // Rip & Ship orders that wait for a label. Orange when one is late.
-        let toShip = store.ordersToShip
-        if !toShip.isEmpty {
-            let late = toShip.contains { store.day > store.shipByDay($0) }
-            Button { nav.path.append(.shipQueue) } label: {
-                Banner(text: "\(toShip.count) Rip & Ship order\(toShip.count == 1 ? "" : "s") to ship\(late ? ". One is late." : ".")",
-                       color: late ? Theme.orange : Theme.cyan, icon: "shippingbox")
-            }
-            .buttonStyle(.plain)
+        for s in store.shorts.series where s.format.daily && s.lastEpisodeDay != today && (s.format != .pnl || today <= s.lastDay) {
+            out.append(HubAlert(id: "series-\(s.id)", icon: "film", text: "Record today's episode of \(s.name). A missed day costs momentum.",
+                                color: Theme.orange, action: go(.social)))
         }
-        // Messages about cards (docs/28-messages-and-encounters.md).
-        if store.unreadMessages > 0 {
-            Button { nav.path.append(.messages) } label: {
-                Banner(text: "\(store.unreadMessages) new message\(store.unreadMessages == 1 ? "" : "s") about cards. Tap to read.",
-                       color: Theme.green, icon: "bubble.left.and.text.bubble.right")
-            }
-            .buttonStyle(.plain)
+        if let vlog = store.data.shorts.vlog, !vlog.posted, vlog.day == today {
+            out.append(HubAlert(id: "vlog", icon: "video", text: "Post your vlog of \(vlog.venue). It is only good today.",
+                                color: Theme.orange, action: go(.social)))
         }
-        // A callout that the player has not answered. One banner at most.
+        if let plan = store.streamToday {
+            out.append(HubAlert(id: "stream", icon: "dot.radiowaves.left.and.right",
+                                text: "Your stream is at \(GameStore.clock(plan.startHour)). A missed stream costs followers.",
+                                color: Theme.orange, action: { streamSetup = StreamSetupRequest(plan: plan) }))
+        }
         let unanswered = store.openCallouts.filter { !$0.acknowledged }
         if let c = unanswered.first {
-            Button { nav.path.append(.callouts) } label: {
-                Banner(text: "\(store.name(of: c.accuser)) called you out. Heat \(Int(c.heat)). Tap to answer.\(unanswered.count > 1 ? " (\(unanswered.count) open)" : "")",
-                       color: Theme.orange, icon: "megaphone")
-            }
-            .buttonStyle(.plain)
+            out.append(HubAlert(id: "callout", icon: "megaphone",
+                                text: "\(store.name(of: c.accuser)) called you out. Heat \(Int(c.heat)). Answer it.\(unanswered.count > 1 ? " (\(unanswered.count) open)" : "")",
+                                color: Theme.orange, action: go(.callouts)))
         }
-        // Surprise opportunities: the alert banner (docs/08-ui-direction.md, tap target 5).
-        ForEach(store.activeOpportunities) { o in
-            Button { nav.path.append(.opportunity(o.id)) } label: {
-                Banner(text: "\(o.title)\(o.day > store.day ? " · tomorrow" : " · today")\(o.hours > 0 ? " · \(formatHours(o.hours))" : ""). Tap to answer.",
-                       color: Theme.orange, icon: o.kind.icon)
-            }
-            .buttonStyle(.plain)
+        let ship = store.ordersToShip
+        if !ship.isEmpty {
+            let late = ship.filter { store.shipByDay($0) < today }.count
+            let due = ship.filter { store.shipByDay($0) <= today }.count
+            out.append(HubAlert(id: "ship", icon: "shippingbox",
+                                text: "\(ship.count) Rip & Ship order\(ship.count == 1 ? "" : "s") to ship" + (late > 0 ? ". \(late) late: a buyer can call it out." : due > 0 ? ". \(due) due today." : "."),
+                                color: due > 0 ? Theme.orange : Theme.cyan, action: go(.shipQueue)))
         }
+        let expiring = store.openMessages.filter { $0.expiresDay == today }.count
+        if store.unreadMessages > 0 || expiring > 0 {
+            out.append(HubAlert(id: "messages", icon: "bubble.left.and.text.bubble.right",
+                                text: [store.unreadMessages > 0 ? "\(store.unreadMessages) new message\(store.unreadMessages == 1 ? "" : "s")" : nil,
+                                       expiring > 0 ? "\(expiring) end\(expiring == 1 ? "s" : "") today" : nil].compactMap { $0 }.joined(separator: " · ") + ".",
+                                color: expiring > 0 ? Theme.orange : Theme.green, action: go(.messages)))
+        }
+        for o in store.activeOpportunities {
+            out.append(HubAlert(id: "opp-\(o.id)", icon: o.kind.icon,
+                                text: "\(o.title)\(o.day > today ? " · tomorrow" : " · today")\(o.hours > 0 ? " · \(formatHours(o.hours))" : ""). Answer it.",
+                                color: Theme.orange, action: go(.opportunity(o.id))))
+        }
+        let orders = store.specialOrders.filter { $0.dueDay - today <= 1 }
+        if let first = orders.min(by: { $0.dueDay < $1.dueDay }) {
+            out.append(HubAlert(id: "orders", icon: "list.clipboard",
+                                text: "Find a \(first.print.name) for \(first.customer) by \(first.dueDay <= today ? "today" : "tomorrow")\(orders.count > 1 ? " (\(orders.count) orders due)" : "").",
+                                color: first.dueDay <= today ? Theme.orange : Theme.cyan, action: go(.cardStore)))
+        }
+        for item in store.data.saved where item.accepted && item.untilDay >= today && item.untilDay - today <= 1 {
+            out.append(HubAlert(id: "saved-\(item.id)", icon: "hand.raised",
+                                text: "Pick up the \(item.name) from \(store.contact(item.contactID)?.name ?? "a vendor") by \(item.untilDay == today ? "today" : "tomorrow").",
+                                color: item.untilDay == today ? Theme.orange : Theme.cyan, action: go(.contacts)))
+        }
+        for o in store.data.social.offers where o.accepted && o.postsDone < o.posts && (o.deadlineDay.map { $0 - today <= 2 } ?? false) {
+            let left = (o.deadlineDay ?? today) - today
+            out.append(HubAlert(id: "sponsor-\(o.id)", icon: "megaphone",
+                                text: "\(o.posts - o.postsDone) sponsor post\(o.posts - o.postsDone == 1 ? "" : "s") for \(o.brand), due \(left <= 0 ? "today" : left == 1 ? "tomorrow" : "in \(left) days").",
+                                color: left <= 0 ? Theme.orange : Theme.cyan, action: go(.social)))
+        }
+        let reveals = store.openReveals
+        if !reveals.isEmpty {
+            out.append(HubAlert(id: "reveals", icon: "seal",
+                                text: "Post a grading reveal: \(reveals.count) submission\(reveals.count == 1 ? "" : "s") back. Post within \(Balance.revealDays) days.",
+                                color: Theme.cyan, action: go(.social)))
+        }
+        let endingBids = store.openLots.filter { $0.endDay == today && $0.playerMax != nil }
+        let outbid = endingBids.filter { !store.lotView($0).playerLeads }.count
+        if outbid > 0 {
+            out.append(HubAlert(id: "bids", icon: "hammer", text: "You are outbid on \(outbid) auction\(outbid == 1 ? "" : "s") that end\(outbid == 1 ? "s" : "") today.",
+                                color: Theme.orange, action: go(.auctions)))
+        }
+        // Money: rent, taxes, debt, and bills due today.
+        if store.daysUntilRent <= Balance.rentWarningDays {
+            out.append(HubAlert(id: "rent", icon: "house",
+                                text: "Rent of \(money(store.rentNow)) is due in \(store.daysUntilRent) day\(store.daysUntilRent == 1 ? "" : "s"). You have \(money(store.cash)).",
+                                color: store.canAfford(store.rentNow) ? Theme.cyan : Theme.orange, action: { showBills = true }))
+        }
+        if let shop = store.cardStore, let days = store.daysUntilStoreRent, days <= Balance.rentWarningDays {
+            out.append(HubAlert(id: "storeRent", icon: "storefront",
+                                text: "Store rent of \(money(shop.rent)) for \(shop.name) is due in \(days) day\(days == 1 ? "" : "s").",
+                                color: store.bizAfford(shop.rent) ? Theme.cyan : Theme.orange, action: { showBills = true }))
+        }
+        for w in store.taxWarnings {
+            out.append(HubAlert(id: "tax-\(w.text)", icon: "doc.text", text: w.text, color: w.affordable ? Theme.cyan : Theme.orange, action: go(.wallet)))
+        }
+        for w in store.debtWarnings {
+            out.append(HubAlert(id: "debt-\(w.text)", icon: "creditcard", text: w.text, color: w.affordable ? Theme.cyan : Theme.orange, action: go(.loans)))
+        }
+        let bills = store.walletBills.filter { b in
+            !["rent", "wages", "storeRent", "incomeEstimate"].contains(b.id) && (b.urgent || (b.dueIn ?? 0) <= 0)
+        }
+        if !bills.isEmpty {
+            out.append(HubAlert(id: "bills", icon: "doc.text",
+                                text: "Bill\(bills.count == 1 ? "" : "s") due: \(bills.map(\.title).joined(separator: ", ")) · \(money(bills.reduce(0) { $0 + $1.amount })).",
+                                color: bills.contains(where: \.urgent) ? Theme.orange : Theme.cyan, action: { showBills = true }))
+        }
+        // A chance that ends today.
+        if store.isPokemonCenterDropLive && !store.data.pokemonCenterAttempted {
+            out.append(HubAlert(id: "drop", icon: "bolt", text: "A Pokemon Center drop is live today. You get one attempt.",
+                                color: Theme.green, action: go(.store(.pokemonCenter))))
+        }
+        if store.hasUpgrade(.dropDiscord), store.isPokemonCenterDropLive(day: today + 1) {
+            out.append(HubAlert(id: "discord", icon: "bell", text: "Discord: a Pokemon Center drop is set for tomorrow.", color: Theme.cyan, action: {}))
+        }
+        return out
     }
 
     /// Sales and restocks today (docs/17-calendar-and-events.md, Posted entries; docs/12, Camp a store drop).
@@ -285,17 +375,28 @@ struct HubView: View {
     }
 
     private var tiles: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+        // With a store, two more tiles: the business and net worth, three in a row.
+        let shop = store.cardStore != nil
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: shop ? 3 : 2)
+        return LazyVGrid(columns: columns, spacing: 8) {
             Tile(label: "Cash", value: money(store.personalCash),
-                 detail: store.hasBusinessAccount ? "Business \(money(store.businessCash))" : "Finances") { nav.path.append(.wallet) }
+                 detail: store.hasBusinessAccount ? "Business \(money(store.businessCash))" : "Finances", compact: shop) { nav.path.append(.wallet) }
             Tile(label: "Collection", value: money(store.collectionValue),
-                 detail: "Inventory \(money(store.marketValue))") { nav.path.append(.inventory(.sealed)) }
+                 detail: "Inventory \(money(store.marketValue))", compact: shop) { nav.path.append(.inventory(.sealed)) }
+            if shop {
+                Tile(label: "Business", value: money(store.businessWorth),
+                     detail: "Stock \(money(store.storeStockWorth))", compact: true) { nav.path.append(.business) }
+            }
             Tile(label: "Followers", value: store.hasAccount ? store.social.followers.formatted() : "Start posting",
-                 detail: store.hasAccount ? "Tier \(store.followerTier) · \(store.social.handle ?? "")" : "Social media") { nav.path.append(.social) }
+                 detail: store.hasAccount ? "Tier \(store.followerTier) · \(store.social.handle ?? "")" : "Social media", compact: shop) { nav.path.append(.social) }
             Tile(label: "Reputation", value: store.reputationName,
                  detail: !store.activeRecords.isEmpty ? "Busted thread · \(max(0, (store.activeRecords.map(\.untilDay).max() ?? store.day) - store.day + 1)) days"
-                     : store.pendingOffers.isEmpty ? "\(store.data.contacts.count) contacts" : "\(store.pendingOffers.count) new offer\(store.pendingOffers.count == 1 ? "" : "s")") {
+                     : store.pendingOffers.isEmpty ? "\(store.data.contacts.count) contacts" : "\(store.pendingOffers.count) new offer\(store.pendingOffers.count == 1 ? "" : "s")",
+                 compact: shop) {
                 nav.path.append(.contacts)
+            }
+            if shop {
+                Tile(label: "Net worth", value: money(store.netWorth), detail: "Less debts and bills", compact: true) { nav.path.append(.wallet) }
             }
         }
     }
@@ -337,40 +438,6 @@ struct HubView: View {
         }
     }
 
-    /// The bills to come: rent, and each PSA order's bill with the most that its upcharges could add (Model/PsaBox.swift).
-    /// The store opens from its tile. Auctions open from the Buy screen, Storage from the Inventory screen, and Upgrades
-    /// from Settings.
-    @ViewBuilder private var placeRows: some View {
-        HStack {
-            Text("Rent \(money(store.rentNow))").font(.subheadline)
-            Spacer()
-            Text("due in \(store.daysUntilRent) day\(store.daysUntilRent == 1 ? "" : "s")")
-                .font(.subheadline.monospaced())
-                .foregroundStyle(store.daysUntilRent <= Balance.rentWarningDays ? Theme.orange : Theme.muted)
-        }
-        ForEach(store.gradingBills.sorted { $0.dueDay < $1.dueDay }) { bill in
-            let extra = store.possibleUpcharge(bill)
-            let days = max(0, bill.dueDay - store.day)
-            Button { nav.path.append(.inventory(.grading)) } label: {
-                HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("\(bill.company.rawValue) bill \(money(bill.amount))").font(.subheadline)
-                            .foregroundStyle(bill.held ? Theme.orange : Theme.text)
-                        Text("\(bill.cards) card\(bill.cards == 1 ? "" : "s") · \(bill.tier)" + (extra > 0 ? " · up to \(money(bill.amount + extra)) with upcharges" : ""))
-                            .font(.caption).foregroundStyle(Theme.muted)
-                    }
-                    Spacer()
-                    Text(bill.held ? "unpaid · order held" : days == 0 ? "due today" : "due in \(days) day\(days == 1 ? "" : "s")")
-                        .font(.subheadline.monospaced())
-                        .foregroundStyle(bill.held || !store.canAfford(bill.amount + extra) ? Theme.orange : Theme.muted)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-        }
-    }
-
-
     /// Facebook Marketplace offers that wait for an answer (docs/15-selling.md, Facebook Marketplace).
     @ViewBuilder private var offersBox: some View {
         let offers = store.pendingFBOffers
@@ -400,37 +467,45 @@ struct HubView: View {
     private var freeActions: some View {
         HStack(spacing: 8) {
             ActionTile(title: "Inventory", icon: "shippingbox") { nav.path.append(.inventory(.sealed)) }
+            ActionTile(title: store.unreadMessages > 0 ? "Messages · \(store.unreadMessages)" : "Messages",
+                       icon: "bubble.left.and.text.bubble.right") { nav.path.append(.messages) }
             ActionTile(title: "Store", icon: "storefront") { nav.path.append(.cardStore) }
             ActionTile(title: "Buy", icon: "cart") { nav.path.append(.buy) }
-            ActionTile(title: "Calendar", icon: "calendar") { nav.path.append(.calendar) }
-            if store.hasAccount {
-                ActionTile(title: "Post", icon: "square.and.pencil") { nav.path.append(.social) }
-            } else {
-                ActionTile(title: "Sell", icon: "tag") { nav.path.append(.inventory(.raw)) }
+            ActionTile(title: "Bills", icon: "doc.text") { showBills = true }
+        }
+    }
+
+    /// Today on the calendar: the store's hours, store events, league nights, meets, shows, and the rest. A tap opens
+    /// the calendar.
+    private var todayBox: some View {
+        let entries = store.calendarEntries(day: store.day)
+        return Button { nav.path.append(.calendar) } label: {
+            DetailBox(title: "Today on the calendar") {
+                if entries.isEmpty {
+                    Text(store.weekday >= 5 ? "A free weekend day." : "A free day.").font(.caption).foregroundStyle(Theme.muted)
+                }
+                ForEach(entries) { e in
+                    HStack(alignment: .top, spacing: 10) {
+                        Image(systemName: e.icon).foregroundStyle(Theme.cyan).frame(width: 22)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(e.title).font(.subheadline)
+                            if !e.detail.isEmpty { Text(e.detail).font(.caption).foregroundStyle(Theme.muted) }
+                        }
+                        Spacer(minLength: 0)
+                    }
+                }
+                HStack {
+                    Text("The whole calendar").font(.caption.weight(.semibold)).foregroundStyle(Theme.cyan)
+                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.cyan)
+                }
             }
         }
+        .buttonStyle(.plain)
     }
 
     private var timeActions: some View {
         DetailBox(title: "Plans for today") {
             jobRows
-            seriesRows
-            dueRows
-            // Today's store decision, for example the news crew interview. The second choice happens at End Day.
-            if let d = store.pendingDecision {
-                Button { decisionOpen = true } label: {
-                    ChevronRow(icon: "questionmark.bubble", title: d.kind.title,
-                               detail: "Decide today · \(d.kind.yes) or \(d.kind.no.lowercased())", accent: true)
-                }
-                .buttonStyle(.plain)
-                .confirmationDialog(d.kind.title, isPresented: $decisionOpen, titleVisibility: .visible) {
-                    Button(d.kind.yes) { store.answerDecision(true) }
-                    Button(d.kind.no) { store.answerDecision(false) }
-                    Button("Later", role: .cancel) {}
-                } message: {
-                    Text("\(d.kind.text) If you do not choose today, the second choice happens.")
-                }
-            }
             // A visit that waits: the player stepped out, or the app quit during it (docs/40-resume-events.md).
             if let event = store.activeEvent {
                 Button { nav.encounter = EncounterSession(session: event) } label: {
@@ -474,38 +549,10 @@ struct HubView: View {
                 }
                 .buttonStyle(.plain)
             }
-            Button { nav.path.append(.calendar) } label: {
-                ChevronRow(icon: "calendar", title: "Calendar",
-                        detail: store.upcomingShows.first(where: { $0.startDay > store.day }).map { next in
-                            let days = next.startDay - store.day
-                            return "Next show: \(next.name) · \(days == 1 ? "tomorrow" : "in \(days) days")\(next.booked ? " · booked" : "")"
-                        } ?? "Shows, paydays, rent, and deliveries")
-            }
-            .buttonStyle(.plain)
             Button { nav.path.append(.buyLocal) } label: {
                 ChevronRow(icon: "car", title: "Store run", detail: "40 min per store · big stores and game shops")
             }
             .buttonStyle(.plain)
-            Button { nav.path.append(.messages) } label: {
-                let open = store.openMessages.count
-                ChevronRow(icon: "bubble.left.and.text.bubble.right", title: "Messages",
-                           detail: open == 0 ? "People message you about cards as your notoriety grows" : "\(open) open message\(open == 1 ? "" : "s")",
-                           accent: open > 0)
-            }
-            .buttonStyle(.plain)
-            if store.hasAccount {
-                // Go Live (docs/08-ui-direction.md, tap target 8). Hidden until the player has an account.
-                let plan = store.streamToday
-                let block = store.streamBlock(hours: plan?.hours ?? Balance.streamHours[0])
-                Button { streamSetup = StreamSetupRequest(plan: plan) } label: {
-                    ChevronRow(icon: "dot.radiowaves.left.and.right",
-                            title: plan.map { "Scheduled stream at \(GameStore.clock($0.startHour))" } ?? "Go live",
-                            detail: block ?? (plan.map { "\(formatHours($0.hours)) · followers are waiting" } ?? "2 or 3 hours · rip, sell, and talk to chat"),
-                            accent: block == nil)
-                }
-                .buttonStyle(.plain)
-                .disabled(block != nil)
-            }
             if let shop = store.cardStore, store.storeOpenToday {
                 let block = store.counterBlock
                 Button {
@@ -546,8 +593,6 @@ struct HubView: View {
                 .disabled(block != nil)
             }
             eventRows
-            Divider().overlay(Theme.line)
-            placeRows
         }
         .confirmationDialog(meetChoice.map { $0 == .leagueNight ? "League night" : $0.label } ?? "",
                             isPresented: Binding(get: { meetChoice != nil }, set: { if !$0 { meetChoice = nil } }),
@@ -559,153 +604,9 @@ struct HubView: View {
         }
     }
 
-    /// Things with a deadline today or soon: Rip & Ship orders to ship, store orders and holds, cards that a vendor
-    /// holds for the player, sponsor posts, bills, and a store event today.
-    @ViewBuilder private var dueRows: some View {
-        let today = store.day
-        let ship = store.ordersToShip.filter { store.shipByDay($0) <= today }
-        if !ship.isEmpty {
-            let late = ship.filter { store.shipByDay($0) < today }.count
-            Button { nav.path.append(.shipQueue) } label: {
-                ChevronRow(icon: "shippingbox", title: "Ship \(ship.count) Rip & Ship order\(ship.count == 1 ? "" : "s")",
-                           detail: late > 0 ? "\(late) late · a buyer can call out a late order" : "Due today", accent: true)
-            }
-            .buttonStyle(.plain)
-        }
-        let orders = store.specialOrders.filter { $0.dueDay - today <= 1 }
-        let holds = store.storeHolds.filter { $0.dueDay <= today }
-        if !orders.isEmpty || !holds.isEmpty {
-            let first = orders.min { $0.dueDay < $1.dueDay }
-            Button { nav.path.append(.cardStore) } label: {
-                ChevronRow(icon: "list.clipboard",
-                           title: orders.isEmpty ? "Store hold\(holds.count == 1 ? "" : "s") end today"
-                                                 : "Special order\(orders.count == 1 ? "" : "s") due",
-                           detail: first.map { "Find a \($0.print.name) for \($0.customer) · \($0.dueDay <= today ? "today" : "tomorrow")" }
-                               ?? "\(holds.count) hold\(holds.count == 1 ? "" : "s") · Orders and holds on the store screen",
-                           accent: !orders.isEmpty)
-            }
-            .buttonStyle(.plain)
-        }
-        let saved = store.data.saved.filter { $0.accepted && $0.untilDay >= today && $0.untilDay - today <= 1 }
-        ForEach(saved) { item in
-            Button { nav.path.append(.contacts) } label: {
-                ChevronRow(icon: "hand.raised", title: "Pick up \(item.name)",
-                           detail: "\(store.contact(item.contactID)?.name ?? "A vendor") holds it for \(money(item.price)) · until \(item.untilDay == today ? "today" : "tomorrow")",
-                           accent: true)
-            }
-            .buttonStyle(.plain)
-        }
-        let sponsors = store.data.social.offers.filter { o in
-            o.accepted && o.postsDone < o.posts && (o.deadlineDay.map { $0 - today <= 2 } ?? false)
-        }
-        ForEach(sponsors) { o in
-            let left = (o.deadlineDay ?? today) - today
-            Button { nav.path.append(.social) } label: {
-                ChevronRow(icon: "megaphone", title: "Sponsor posts for \(o.brand)",
-                           detail: "\(o.posts - o.postsDone) left · due \(left <= 0 ? "today" : left == 1 ? "tomorrow" : "in \(left) days")",
-                           accent: true)
-            }
-            .buttonStyle(.plain)
-        }
-        // Rent and grading bills have their own rows, and wages pay at End Day.
-        let bills = store.walletBills.filter { b in
-            b.id != "rent" && b.id != "wages" && !b.id.hasPrefix("grading-") && (b.urgent || (b.dueIn ?? 0) <= 0)
-        }
-        if !bills.isEmpty {
-            Button { nav.path.append(.wallet) } label: {
-                ChevronRow(icon: "doc.text", title: "Bill\(bills.count == 1 ? "" : "s") due today · \(money(bills.reduce(0) { $0 + $1.amount }))",
-                           detail: bills.map(\.title).joined(separator: ", "), accent: bills.contains { $0.urgent || $0.payment != nil })
-            }
-            .buttonStyle(.plain)
-        }
-        ForEach(store.storeEventEntries(day: today)) { e in
-            Button { nav.path.append(.cardStore) } label: {
-                ChevronRow(icon: "gamecontroller", title: "\(e.title.components(separatedBy: " · ").first ?? e.title) at your store",
-                           detail: e.detail + " · staff or you must be there")
-            }
-            .buttonStyle(.plain)
-        }
-    }
-
-    /// Videos due today: a daily series episode, a show vlog to post, and grading reveals to post (Model/Shorts.swift).
-    /// Auctions you bid on that end today.
-    @ViewBuilder private var seriesRows: some View {
-        let today = store.day
-        ForEach(store.shorts.series.filter { $0.format.daily && $0.lastEpisodeDay != today && ($0.format != .pnl || today <= $0.lastDay) }) { s in
-            Button { nav.path.append(.social) } label: {
-                ChevronRow(icon: "film", title: "Record today's episode: \(s.name)",
-                           detail: "Episode \(s.episodes + 1)" + (s.missed > 0 ? " · \(s.missed) day\(s.missed == 1 ? "" : "s") missed" : " · momentum \(String(format: "%.1f", s.momentum))×"),
-                           accent: true)
-            }
-            .buttonStyle(.plain)
-        }
-        if let vlog = store.data.shorts.vlog, !vlog.posted, vlog.day == today {
-            Button { nav.path.append(.social) } label: {
-                ChevronRow(icon: "video", title: "Post your vlog of \(vlog.venue)", detail: "Only today · a long video", accent: true)
-            }
-            .buttonStyle(.plain)
-        }
-        let reveals = store.openReveals
-        if !reveals.isEmpty {
-            Button { nav.path.append(.social) } label: {
-                ChevronRow(icon: "seal", title: "Post a grading reveal",
-                           detail: "\(reveals.count) submission\(reveals.count == 1 ? "" : "s") back · post within \(Balance.revealDays) days", accent: true)
-            }
-            .buttonStyle(.plain)
-        }
-        let endingBids = store.openLots.filter { $0.endDay == today && $0.playerMax != nil }
-        if !endingBids.isEmpty {
-            let outbid = endingBids.filter { !store.lotView($0).playerLeads }.count
-            Button { nav.path.append(.auctions) } label: {
-                ChevronRow(icon: "hammer", title: "Auction\(endingBids.count == 1 ? "" : "s") ending today",
-                           detail: "\(endingBids.count) with your bid" + (outbid > 0 ? " · outbid on \(outbid)" : " · you lead"), accent: outbid > 0)
-            }
-            .buttonStyle(.plain)
-        }
-    }
-
     private func goToMeet(_ kind: MeetKind, browse: Bool) {
         meetChoice = nil
         if let session = store.startMeet(kind, browse: browse) { nav.encounter = EncounterSession(session: session) }
-    }
-
-    private var marketAndGoals: some View {
-        DetailBox(title: "The bigger picture") {
-            Button { nav.path.append(.market) } label: {
-                let change = Int((store.marketChange * 100).rounded())
-                ChevronRow(icon: change >= 0 ? "chart.line.uptrend.xyaxis" : "chart.line.downtrend.xyaxis", title: "Market",
-                        detail: store.activeMarketEvents.first?.title ?? "\(change >= 0 ? "Up" : "Down") \(abs(change))% over the last 4 weeks")
-            }
-            .buttonStyle(.plain)
-            Button { nav.path.append(.vending) } label: {
-                let placed = store.machines.filter { $0.host != nil }
-                ChevronRow(icon: "cabinet", title: "Vending machines",
-                        detail: store.machines.isEmpty ? "Sell sealed product at a host, day and night"
-                            : "\(placed.count) placed · \(placed.reduce(0) { $0 + $1.stock.count }) items in stock")
-            }
-            .buttonStyle(.plain)
-            Button { nav.path.append(.goals) } label: {
-                ChevronRow(icon: "flag.checkered", title: "Goals",
-                        detail: store.closestGoal.map { "Next: \($0.title)" } ?? "You reached every goal.")
-            }
-            .buttonStyle(.plain)
-        }
-    }
-
-    private var recentActivity: some View {
-        Button { nav.path.append(.activity) } label: {
-            DetailBox(title: "Recent activity") {
-                ForEach(store.data.activity.suffix(4).reversed()) { entry in
-                    HStack(alignment: .top) {
-                        Text("D\(entry.day + 1)").font(.caption.monospaced()).foregroundStyle(Theme.muted).frame(width: 34, alignment: .leading)
-                        Text(entry.text).font(.caption).multilineTextAlignment(.leading)
-                        Spacer(minLength: 0)
-                    }
-                }
-                Text("See all").font(.caption.weight(.semibold)).foregroundStyle(Theme.cyan)
-            }
-        }
-        .buttonStyle(.plain)
     }
 
     private var endDayBar: some View {
@@ -759,6 +660,8 @@ struct Tile: View {
     let label: String
     let value: String
     let detail: String
+    /// Three tiles in a row: a smaller value and less padding.
+    var compact = false
     let action: (() -> Void)?
 
     var body: some View {
@@ -769,14 +672,14 @@ struct Tile: View {
                     .kerning(0.8)
                     .foregroundStyle(Theme.muted)
                 Text(value)
-                    .font(.system(size: 18, weight: .semibold, design: .monospaced))
+                    .font(.system(size: compact ? 15 : 18, weight: .semibold, design: .monospaced))
                     .foregroundStyle(action == nil ? Theme.muted : Theme.text)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Text(detail).font(.caption2).foregroundStyle(Theme.muted).lineLimit(1)
+                    .minimumScaleFactor(compact ? 0.55 : 0.7)
+                Text(detail).font(.caption2).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(compact ? 0.8 : 1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(12)
+            .padding(compact ? 9 : 12)
             .background(Theme.surface)
             .framed()
         }
