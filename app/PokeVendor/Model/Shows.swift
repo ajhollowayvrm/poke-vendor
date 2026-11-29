@@ -666,7 +666,7 @@ extension GameStore {
     func showItems(_ stock: (cards: [OwnedCard], sealed: [SealedItem])) -> [ShowItem] {
         let cards = stock.cards.map { card in
             var one = ShowItem(id: card.id, kind: .card, name: card.print.name,
-                     detail: card.grade?.label ?? "\(card.print.rarity) · \(card.print.num)", market: card.realMarket,
+                     detail: card.grade.map { "\($0.label) · \(card.print.setName(card.setSlug))" } ?? card.print.listLine(card.setSlug), market: card.realMarket,
                      image: card.print.image, condition: card.grade == nil ? card.condition : nil, graded: card.grade != nil,
                      setSlug: card.setSlug, fake: card.fake, fakeKnown: card.isKnownFake, grade: card.grade, subgrades: card.slabSubgrades,
                      pc: card.pc)

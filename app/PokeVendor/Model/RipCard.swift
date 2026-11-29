@@ -82,7 +82,7 @@ struct RipCard: Identifiable, Hashable, Codable {
 
     var subtitle: String {
         guard let print else { return "Basic Energy" }
-        return "\(print.rarity) · \(print.variant) · \(print.num)"
+        return "\(print.listLine()) · \(print.num)"
     }
 
     /// A hit is rare or higher, or worth $1 or more (docs/18-ripping.md, What counts as a hit).

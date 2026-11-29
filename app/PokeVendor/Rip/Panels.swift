@@ -416,7 +416,7 @@ struct SummaryView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(promo.name).font(.subheadline.weight(.medium))
-                            Text("\(promo.rarity) · \(promo.num)").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            Text("\(promo.rarityCode) · \(promo.num)").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                         }
                         Spacer()
                         Text(money(promo.market ?? 0)).font(.subheadline.monospaced())

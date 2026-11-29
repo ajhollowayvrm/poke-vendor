@@ -42,6 +42,51 @@ extension CardPrint {
     }
 }
 
+/// The short labels for card lists: "SIR · RH Poké Ball · Prismatic Evolutions".
+extension CardPrint {
+    /// The short code for each rarity name in the set files and catalog.json. A name not in the table shows in full.
+    static let rarityCodes: [String: String] = [
+        "Common": "C", "Uncommon": "U", "Rare": "R",
+        "Holo Rare": "Holo", "Rare Holo": "Holo",
+        "Holo Rare V": "V", "Holo Rare VMAX": "VMAX", "Holo Rare VSTAR": "VSTAR",
+        "Double rare": "RR", "Ultra Rare": "UR", "Illustration rare": "IR", "Special illustration rare": "SIR",
+        "Hyper rare": "HR", "Mega Hyper Rare": "MHR", "Secret Rare": "SR", "ACE SPEC Rare": "ACE",
+        "Amazing Rare": "AR", "Black White Rare": "BWR", "Classic Collection": "CC", "Full Art Trainer": "FA",
+        "Futuristic Rare": "Futuristic", "Radiant Rare": "Radiant", "Pikachu Rare": "Pikachu",
+        "Shiny rare": "Shiny", "Shiny rare V": "Shiny V", "Shiny rare VMAX": "Shiny VMAX", "Shiny Ultra Rare": "SUR",
+        "Rare Holo LV.X": "LV.X", "Rare PRIME": "Prime", "LEGEND": "LEGEND", "Promo": "Promo", "None": "",
+    ]
+
+    var rarityCode: String { Self.rarityCodes[rarity] ?? rarity }
+
+    /// The variant, without "Normal" when it adds nothing: "Normal" is empty, "Normal (1st Edition)" is "1st Edition".
+    var variantShort: String {
+        if variant == "Normal" { return "" }
+        if variant.hasPrefix("Normal ("), variant.hasSuffix(")") { return String(variant.dropFirst(8).dropLast()) }
+        if variant == "Holo", rarityCode == "Holo" { return "" }
+        // "Reverse holo (Poké Ball pattern)" is "RH Poké Ball", so the set name fits on the row.
+        if variant.hasPrefix("Reverse holo") {
+            let inner = variant.dropFirst(12).trimmingCharacters(in: CharacterSet(charactersIn: " ()"))
+                .replacingOccurrences(of: " pattern", with: "")
+            return inner.isEmpty ? "RH" : "RH \(inner)"
+        }
+        return variant
+    }
+
+    /// The set name. `slug` is the owner's set slug, for a save from before prints kept theirs.
+    /// A print with no set (a promo from a product) shows "Promo".
+    func setName(_ slug: String? = nil) -> String {
+        guard let slug = setSlug ?? slug else { return "Promo" }
+        return SetLibrary.info(slug)?.name ?? "Promo"
+    }
+
+    /// The rarity code, the variant, and the set name, for a row in a card list. A promo says "Promo" once.
+    func listLine(_ slug: String? = nil) -> String {
+        let set = rarity == "Promo" && setSlug == nil ? "" : setName(slug)
+        return [rarityCode, variantShort, set].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+}
+
 /// A sealed product from catalog.json (tools/export/catalog.py).
 struct Product: Codable, Hashable, Identifiable {
     struct PackMix: Codable, Hashable {

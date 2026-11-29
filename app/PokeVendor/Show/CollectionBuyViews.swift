@@ -232,7 +232,7 @@ struct AdviceCardView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 4))
                 VStack(alignment: .leading, spacing: 4) {
                     Text(ask.print.name).font(.subheadline.weight(.semibold))
-                    Text("\(SetLibrary.set(ask.slug).name) · \(ask.print.rarity)").font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
+                    Text(ask.print.listLine(ask.slug)).font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
                     RawLooks(condition: ask.condition)
                     Text("raw \(money(raw)) · PSA 10 \(ask.print.gradedPrice("psa10").map(money) ?? "—") · PSA 9 \(ask.print.gradedPrice("psa9").map(money) ?? "—")")
                         .font(.caption.monospaced())

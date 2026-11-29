@@ -136,7 +136,7 @@ struct GoodsDetail: View {
     var body: some View {
         switch goods {
         case .single(let print, let slug, let condition):
-            Text("\(SetLibrary.set(slug).name) · \(print.rarity)").font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
+            Text(print.listLine(slug)).font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
             HStack(spacing: 6) {
                 WearText(wear: condition.wear)
                 Text("·").font(.caption).foregroundStyle(Theme.muted)

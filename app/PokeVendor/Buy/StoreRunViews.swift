@@ -467,7 +467,7 @@ struct ShopView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 3))
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(single.print.name).font(.subheadline)
-                                Text("\(single.print.rarity) · mkt \(money(single.print.market ?? 0))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                Text("\(single.print.rarityCode) · \(single.print.setName()) · mkt \(money(single.print.market ?? 0))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                                 if single.looksOff { LooksOffLine(sealed: false) }
                             }
                             Spacer()

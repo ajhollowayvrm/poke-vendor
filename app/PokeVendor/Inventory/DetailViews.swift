@@ -166,6 +166,7 @@ struct CardDetailView: View {
                     .shadow(color: .black.opacity(0.5), radius: 10, y: 6)
                     VStack(spacing: 4) {
                         Text(card.print.name).font(.title2.bold())
+                        Text(card.print.setName(card.setSlug)).font(.subheadline).foregroundStyle(Theme.muted)
                         Text("\(card.print.rarity) · \(card.print.variant) · \(card.print.num)")
                             .font(.caption.monospaced())
                             .foregroundStyle(Theme.muted)
