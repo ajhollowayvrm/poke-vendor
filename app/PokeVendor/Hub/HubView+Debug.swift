@@ -43,6 +43,8 @@ extension HubView {
         }
         // Screenshot aid: `-regular` makes every contact Regular first.
         if args.contains("-regular") { store.testMakeRegular() }
+        // Screenshot aid: `-newscrew` makes today's store decision the news crew interview.
+        if args.contains("-newscrew"), store.cardStore != nil { store.updateBusiness { $0.decision = Decision(kind: .newsCrew, day: store.day) } }
         if let i = args.firstIndex(of: "-route"), i + 1 < args.count {
             switch args[i + 1] {
             case "wallet": nav.path = [.wallet]

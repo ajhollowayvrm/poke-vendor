@@ -10,6 +10,8 @@ struct HubView: View {
     /// The meet the player tapped. A dialog asks: deal at a spot, or only browse.
     @State private var meetChoice: MeetKind?
     @State private var confirmLockUp = false
+    /// Today's store decision, opened from Plans for today (Model/StoreFloor.swift).
+    @State private var decisionOpen = false
 
     /// Opens the stream setup, for a new stream or for today's scheduled one.
     struct StreamSetupRequest: Identifiable {
@@ -412,6 +414,21 @@ struct HubView: View {
         DetailBox(title: "Plans for today") {
             jobRows
             seriesRows
+            // Today's store decision, for example the news crew interview. The second choice happens at End Day.
+            if let d = store.pendingDecision {
+                Button { decisionOpen = true } label: {
+                    ChevronRow(icon: "questionmark.bubble", title: d.kind.title,
+                               detail: "Decide today · \(d.kind.yes) or \(d.kind.no.lowercased())", accent: true)
+                }
+                .buttonStyle(.plain)
+                .confirmationDialog(d.kind.title, isPresented: $decisionOpen, titleVisibility: .visible) {
+                    Button(d.kind.yes) { store.answerDecision(true) }
+                    Button(d.kind.no) { store.answerDecision(false) }
+                    Button("Later", role: .cancel) {}
+                } message: {
+                    Text("\(d.kind.text) If you do not choose today, the second choice happens.")
+                }
+            }
             // A visit that waits: the player stepped out, or the app quit during it (docs/40-resume-events.md).
             if let event = store.activeEvent {
                 Button { nav.encounter = EncounterSession(session: event) } label: {
