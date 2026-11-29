@@ -11,6 +11,8 @@ struct SellSheet: View {
     var alsoOnline = false
     /// The channel the sheet starts on. Nil: TCGplayer when every item is raw, or eBay.
     var startChannel: Listing.Channel?
+    /// Raw singles go on TCGplayer, and slabs and sealed on eBay Buy It Now (List all online in the store).
+    var splitRawSlabs = false
     @State private var channel: Listing.Channel = .tcgplayer
     /// How many items of each stack to list, by the stack's first item.
     @State private var quantity: [UUID: Int] = [:]
@@ -76,11 +78,16 @@ struct SellSheet: View {
     /// The items to list: the chosen number from each stack.
     private var chosenIDs: [UUID] { lines.flatMap { Array($0.ids.prefix(count($0))) } }
 
+    /// The channel of a line: the picked channel, or TCGplayer for raw and eBay for the rest in the split.
+    private func lineChannel(_ line: Line) -> Listing.Channel {
+        splitRawSlabs ? (line.isRaw ? .tcgplayer : .ebay) : channel
+    }
+
     /// TCGplayer prices against the lowest listing. eBay prices against the market price.
     private func reference(_ line: Line) -> Double {
         guard line.isRaw, let card = store.card(line.id) else { return line.reference }
         let wear = wear(line)
-        return channel == .tcgplayer ? GameStore.tcgLowest(for: card.print, wear: wear) : card.market(as: wear)
+        return lineChannel(line) == .tcgplayer ? GameStore.tcgLowest(for: card.print, wear: wear) : card.market(as: wear)
     }
 
     /// The condition that a raw stack lists at.
@@ -123,7 +130,7 @@ struct SellSheet: View {
     private var totalProfit: Double {
         lines.reduce(0) { sum, line in
             let p = channel == .ebayAuction ? reference(line) : price(line)
-            let costs = store.saleCosts(price: p, channel: channel, sealed: line.sealed, insured: insured)
+            let costs = store.saleCosts(price: p, channel: lineChannel(line), sealed: line.sealed, insured: insured)
             let net = p - costs.fees - costs.shipping - costs.insurance
             return sum + (net - (paidEach(line) ?? 0)) * Double(count(line))
         }
@@ -147,6 +154,13 @@ struct SellSheet: View {
                             .foregroundStyle(Theme.muted)
                     }
                 }
+                if splitRawSlabs {
+                    Section("Channel") {
+                        Text("Raw singles on TCGplayer. Slabs on eBay Buy It Now.").font(.subheadline)
+                        Text("Fees: TCGplayer \(Balance.tcgFeeRate.formatted(.percent.precision(.fractionLength(2)))) + \(money(Balance.tcgFeeFlat)). eBay has the highest fees.")
+                            .font(.caption).foregroundStyle(Theme.muted)
+                    }
+                } else {
                 Section("Channel") {
                     Picker("Channel", selection: $channel) {
                         if tcgAllowed { Text("TCGplayer").tag(Listing.Channel.tcgplayer) }
@@ -157,6 +171,7 @@ struct SellSheet: View {
                     .pickerStyle(.inline)
                     .labelsHidden()
                     Text(channelNote).font(.caption).foregroundStyle(Theme.muted)
+                }
                 }
                 if channel == .ebayAuction {
                     Section("Auction length") {
@@ -177,7 +192,8 @@ struct SellSheet: View {
                             .foregroundStyle(Theme.muted)
                     }
                 } else {
-                    Section(channel == .tcgplayer ? "Price vs. the lowest listing" : "Price vs. market") {
+                    Section(splitRawSlabs ? "Price vs. the lowest listing (raw) or market (slabs)"
+                            : channel == .tcgplayer ? "Price vs. the lowest listing" : "Price vs. market") {
                         HStack {
                             Slider(value: $percent, in: 70...140, step: 1)
                             Text("\(Int(percent))%").font(.body.monospaced()).frame(width: 56, alignment: .trailing)
@@ -217,7 +233,7 @@ struct SellSheet: View {
                 Section("Items") {
                     ForEach(lines) { line in
                         let p = channel == .ebayAuction ? reference(line) : price(line)
-                        let costs = store.saleCosts(price: p, channel: channel, sealed: line.sealed, insured: insured)
+                        let costs = store.saleCosts(price: p, channel: lineChannel(line), sealed: line.sealed, insured: insured)
                         VStack(alignment: .leading, spacing: 3) {
                             Text(line.name).font(.subheadline.weight(.medium))
                             if line.isRaw, let card = store.card(line.id) {
@@ -257,7 +273,7 @@ struct SellSheet: View {
                                 }
                                 let ref = reference(line)
                                 if ref > 0 {
-                                    Text("\(Int((p / ref * 100).rounded()))% of \(channel == .tcgplayer ? "the lowest listing" : "market") (\(money(ref)))\(customPrice[line.id] != nil ? " · your price" : "")")
+                                    Text("\(Int((p / ref * 100).rounded()))% of \(lineChannel(line) == .tcgplayer ? "the lowest listing" : "market") (\(money(ref)))\(customPrice[line.id] != nil ? " · your price" : "")")
                                         .font(.caption2.monospaced())
                                         .foregroundStyle(customPrice[line.id] != nil ? Theme.cyan : Theme.muted)
                                 }
@@ -296,7 +312,13 @@ struct SellSheet: View {
                         // The starting bid of each item: a share of its expected price, rounded to the cent.
                         let share = startShare / 100
                         let start: (UUID) -> Double? = { id in share > 0 ? snapshot[id].map { ($0 * share * 100).rounded() / 100 } : nil }
-                        if alsoOnline {
+                        if alsoOnline, splitRawSlabs {
+                            let rawIDs = Set(lines.filter(\.isRaw).flatMap { Array($0.ids.prefix(count($0))) })
+                            store.listOnline(rawIDs, channel: .tcgplayer, price: { snapshot[$0] ?? 0 }, auctionDays: nil,
+                                             insured: insured, wear: { wears[$0] })
+                            store.listOnline(Set(chosenIDs).subtracting(rawIDs), channel: .ebay, price: { snapshot[$0] ?? 0 }, auctionDays: nil,
+                                             insured: insured, wear: { wears[$0] })
+                        } else if alsoOnline {
                             store.listOnline(Set(chosenIDs), channel: channel, price: { snapshot[$0] ?? 0 }, auctionDays: days,
                                              insured: insured, wear: { wears[$0] }, auctionStart: start)
                         } else {
@@ -313,6 +335,7 @@ struct SellSheet: View {
                 }
             }
             .onAppear {
+                if splitRawSlabs { return }
                 if let startChannel, startChannel != .tcgplayer || tcgAllowed { channel = startChannel }
                 if !tcgAllowed, channel == .tcgplayer { channel = .ebay }
             }
@@ -332,6 +355,7 @@ struct SellSheet: View {
         case .social: "Post it for sale on the social media hub."
         case .whatnot: "Sold live on a stream."
         case .facebook: "Local buyers, cash, no fees, no shipping. Buyers offer low, and the meetup takes 1 hour. Some do not show up."
+        case .website: "Your store website. Every single and slab on the shelves is on it at its shelf price."
         }
     }
 }

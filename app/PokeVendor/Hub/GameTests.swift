@@ -63,6 +63,7 @@ final class GameTests {
         timed("upgrades", upgrades)
         timed("editions", editions)
         timed("listLines", listLines)
+        timed("storeWebsite", storeWebsite)
         timed("seasons", seasonsAndSave)
         timed("opportunities", opportunities)
         timed("boxes", boxes)
@@ -102,6 +103,59 @@ final class GameTests {
         store.startRun()
         store.addTestCash(20_000)
         store.testFollowers(1_200)
+    }
+
+    /// List all online splits raw singles to TCGplayer and slabs to eBay. The store website needs a store, the
+    /// business account pays, hosting joins the overhead, and every single and slab with no other listing is on it.
+    private func storeWebsite() {
+        fresh()
+        check(!store.canBuyUpgrade(.storeWebsite), "the store website can be bought with no store")
+        store.testOpenCardStore(.stripMall, term: 1)
+        store.data.businessCash = 10_000
+        let cards = prismatic.filter { ($0.market ?? 0) > 5 }
+        guard cards.count >= 3 else { return check(false, "website: no Prismatic cards over $5") }
+        store.addTestCard(cards[0])
+        store.addTestCard(cards[1])
+        let slab = store.addTestSlab(cards[2], grade: SlabGrade(company: .psa, grade: 10))
+        let rawIDs = Set(store.data.raw.map(\.id))
+        store.stockStore(rawIDs.union([slab]))
+        check(store.storeStock.cards.count == 3, "website: the store holds \(store.storeStock.cards.count) cards, not 3")
+
+        // List all online with the split: the raw cards on TCGplayer, the slab on eBay.
+        store.listOnline(rawIDs, channel: .tcgplayer, price: { _ in 10 }, auctionDays: nil, insured: false)
+        store.listOnline([slab], channel: .ebay, price: { _ in 100 }, auctionDays: nil, insured: false)
+        check(rawIDs.allSatisfy { store.onlineListing(of: $0)?.channel == .tcgplayer } && store.onlineListing(of: slab)?.channel == .ebay,
+              "website: the split did not put raw on TCGplayer and the slab on eBay")
+        let rawID = rawIDs.first!
+        store.removeOnlineListing(rawID)
+        store.removeOnlineListing(slab)
+
+        let personal = store.cash, business = store.businessCash
+        check(store.canBuyUpgrade(.storeWebsite), "website: it cannot be bought with a store and business money")
+        store.buyUpgrade(.storeWebsite)
+        check(store.hasStoreWebsite && abs(business - store.businessCash - Balance.upgradeCosts[.storeWebsite]!) < 0.01
+              && abs(personal - store.cash) < 0.01, "website: the business account did not pay for it")
+        check(store.storeOverhead(store.cardStore!).website == Balance.websiteHosting, "website: hosting is not in the overhead")
+
+        guard let raw = store.card(rawID), let slabCard = store.card(slab), let listed = store.card(rawIDs.subtracting([rawID]).first!)
+        else { return check(false, "website: the cards are gone") }
+        let web = store.websiteListing(raw)
+        check(web?.channel == .website && abs((web?.price ?? 0) - store.storePrice(card: raw)) < 0.01,
+              "website: a raw card is not on the website at its shelf price")
+        check(store.websiteListing(slabCard) != nil, "website: a slab is not on the website")
+        check(store.websiteListing(listed) == nil, "website: a card on TCGplayer is on the website too")
+        let costs = GameStore.saleCosts(price: 100, channel: .website, sealed: false, insured: false)
+        check(abs(costs.fees - (100 * Balance.websiteFeeRate + Balance.websiteFeeFlat)) < 0.01, "website: the fee is \(costs.fees)")
+        check(store.websiteAudience >= Balance.websiteAudienceStart && store.websiteAudience <= Balance.websiteAudienceMax,
+              "website: the audience is \(store.websiteAudience)")
+        // At the shelf price, the website sells some of the time.
+        let sales = (0..<400).filter { _ in store.rollSale(web!, card: raw) != nil }.count
+        check(sales > 0 && sales < 400, "website: \(sales) of 400 rolls sold")
+        // Over many days, End Day sells cards on the website.
+        for print in prismatic.filter({ ($0.market ?? 0) > 2 }).prefix(25) { store.addTestCard(print) }
+        store.stockStore(Set(store.stockable.cards.map(\.id)))
+        for _ in 0..<30 { nextDay() }
+        check(store.data.ledger.contains { $0.label.contains("· Your website ·") }, "website: nothing on the website sold in 30 days")
     }
 
     /// The short line on a card row: rarity code, variant, and set name.

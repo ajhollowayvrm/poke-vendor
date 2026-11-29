@@ -41,6 +41,10 @@ struct StoreShelfControls: View {
                         .buttonStyle(.bordered)
                 }
             } else {
+                if let card = (store.data.raw + store.data.slabs).first(where: { $0.id == id }), let web = store.websiteListing(card) {
+                    Text("On your website for \(money(web.price))").font(.subheadline)
+                    Text("Listing it on TCGplayer or eBay takes it off the website.").font(.caption).foregroundStyle(Theme.muted)
+                }
                 let list = ids.isEmpty ? [id] : ids
                 Button(list.count > 1 ? "List \(list.count) online too" : "List online too") { sheet = SellRequest(ids: Set(list), startAll: false) }
                     .buttonStyle(.bordered)

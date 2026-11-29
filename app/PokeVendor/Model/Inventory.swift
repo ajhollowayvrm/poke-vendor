@@ -376,9 +376,12 @@ struct Listing: Codable, Hashable {
     enum Channel: String, Codable, CaseIterable {
         case tcgplayer = "TCGplayer", ebay = "eBay", ebayAuction = "eBay auction", social = "Social"
         case whatnot = "Whatnot", facebook = "Facebook Marketplace"
+        /// The store website (Upgrade.storeWebsite). The game makes this listing for each single and slab on the shelves.
+        case website = "Your website"
 
-        /// The platform refunds a buyer who got a fake (docs/14, Consequences).
-        var refundsFakes: Bool { self == .tcgplayer || self == .ebay || self == .ebayAuction || self == .whatnot }
+        /// The platform refunds a buyer who got a fake (docs/14, Consequences). On the website, the card processor
+        /// takes the money back from the player (a chargeback).
+        var refundsFakes: Bool { self == .tcgplayer || self == .ebay || self == .ebayAuction || self == .whatnot || self == .website }
         /// The item ships. Facebook Marketplace hands over in person.
         var ships: Bool { self != .facebook }
     }

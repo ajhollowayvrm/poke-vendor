@@ -55,6 +55,8 @@ extension Balance {
     static let tcgScamProtectionPlain = 0.20
     static let whatnotScamProtection = 0.30
     static let socialScamProtection = 0.0
+    /// The card processor sides with the buyer on most chargebacks from the store website.
+    static let websiteScamProtection = 0.25
     /// The scam buyer returns a card that is worth at most this share of the price.
     static let scamReturnCardShare = 0.15
     /// Seller rating cost of a claim that the player loses.
@@ -91,6 +93,7 @@ extension GameStore {
         case .ebay, .ebayAuction: Balance.ebayScamProtection
         case .tcgplayer: problem.tracked || problem.insured ? Balance.tcgScamProtection : Balance.tcgScamProtectionPlain
         case .whatnot: Balance.whatnotScamProtection
+        case .website: Balance.websiteScamProtection
         case .social, .facebook: Balance.socialScamProtection
         }
     }

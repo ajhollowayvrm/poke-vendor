@@ -26,6 +26,8 @@ struct CardStoreView: View {
     @State private var shelfPick: Set<UUID> = []
     @State private var shelfKind: ShelfKind = .all
     @State private var confirmShelfBreak = false
+    /// List all online picked both raw singles and slabs: the player picks the channels.
+    @State private var listAllMixed: Set<UUID>?
     @State private var confirmCloseToday = false
     @State private var seed = Balance.accountSeeds[1]
 
@@ -88,8 +90,15 @@ struct CardStoreView: View {
         #if DEBUG
         // Screenshot aid: `-stocking` opens the Stock the shelves sheet.
         .onAppear { if ProcessInfo.processInfo.arguments.contains("-stocking"), store.cardStore != nil { stocking = true } }
+        // Screenshot aid: `-listall` opens List all online with the split (raw on TCGplayer, slabs on eBay).
+        .onAppear {
+            if ProcessInfo.processInfo.arguments.contains("-listall") {
+                let ids = Set(store.storeStock.cards.filter { $0.onlineListing == nil }.map(\.id))
+                onlineSheet = SellRequest(ids: ids, startAll: true, split: true)
+            }
+        }
         #endif
-        .sheet(item: $onlineSheet) { SellSheet(ids: $0.ids, startAll: false, alsoOnline: true) }
+        .sheet(item: $onlineSheet) { SellSheet(ids: $0.ids, startAll: $0.startAll, alsoOnline: true, startChannel: $0.channel, splitRawSlabs: $0.split) }
         .sheet(item: $caseRequest) { CaseOpenSheet(source: $0.source, onDone: { _ in }) }
         .confirmationDialog("Sign the lease?", isPresented: Binding(isPresent: $signing),
                             titleVisibility: .visible, presenting: signing) { location in
@@ -355,6 +364,7 @@ struct CardStoreView: View {
                 .pickerStyle(.segmented)
             }
             if selectingShelf { shelfActions(items) }
+            onlineBox(items, stock: stock.cards)
             let cards = items.filter { $0.kind == .card }
             let groups = SetLibrary.grouped(items.filter { $0.kind == .sealed }, by: { $0.setSlug })
             FoldAllButton(list: "store", keys: (cards.isEmpty ? [] : [FoldKey.title("In the cases")]) + groups.map { FoldKey.set($0.slug) })
@@ -368,6 +378,41 @@ struct CardStoreView: View {
                     ForEach(group.items) { stockRow($0) }
                 }
             }
+        }
+    }
+
+    /// List all online: every single and slab on the shelves (in the kind filter) with no online listing, and the
+    /// state of the store website (docs/22-own-store.md, Online listings).
+    @ViewBuilder
+    private func onlineBox(_ shown: [ShowItem], stock: [OwnedCard]) -> some View {
+        let listed = Set(stock.filter { $0.onlineListing != nil }.map(\.id))
+        let open = shown.filter { $0.kind == .card && !listed.contains($0.id) }
+        let raw = open.filter { !$0.graded }.count
+        if !open.isEmpty {
+            Button {
+                let ids = Set(open.map(\.id))
+                if raw > 0, raw < open.count {
+                    listAllMixed = ids
+                } else {
+                    onlineSheet = SellRequest(ids: ids, startAll: true, channel: raw > 0 ? .tcgplayer : .ebay)
+                }
+            } label: { Text("List all \(open.count) online").frame(maxWidth: .infinity) }
+            .buttonStyle(.bordered)
+            .confirmationDialog("Where do these go?", isPresented: Binding(isPresent: $listAllMixed), titleVisibility: .visible,
+                                presenting: listAllMixed) { ids in
+                Button("Raw singles on TCGplayer, slabs on eBay") { onlineSheet = SellRequest(ids: ids, startAll: true, split: true) }
+                Button("Everything on eBay") { onlineSheet = SellRequest(ids: ids, startAll: true, channel: .ebay) }
+                Button("Cancel", role: .cancel) {}
+            } message: { _ in
+                Text("TCGplayer takes raw singles only.")
+            }
+        }
+        if store.hasStoreWebsite {
+            Text("Your website shows every single and slab on the shelves at its shelf price. An item listed on TCGplayer or eBay is not on the website.")
+                .font(.caption).foregroundStyle(Theme.muted)
+        } else if !stock.isEmpty {
+            Text("A store website in Upgrades puts every single and slab on the shelves online, with lower fees.")
+                .font(.caption).foregroundStyle(Theme.muted)
         }
     }
 
@@ -394,12 +439,15 @@ struct CardStoreView: View {
                 } label: { Text("Take back \(ids.count)").lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity) }
                 .primaryButton()
                 .disabled(ids.isEmpty)
+                // Items that already have an online listing stay as they are.
+                let unlisted = Set(store.storeStock.cards.filter { ids.contains($0.id) && $0.onlineListing == nil }.map(\.id))
+                    .union(store.storeStock.sealed.filter { ids.contains($0.id) && $0.onlineListing == nil }.map(\.id))
                 Button {
-                    onlineSheet = SellRequest(ids: ids, startAll: false)
+                    onlineSheet = SellRequest(ids: unlisted, startAll: true)
                     shelfPick = []
-                } label: { Text("List online").lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity) }
+                } label: { Text("List \(unlisted.count) online").lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity) }
                 .buttonStyle(.bordered)
-                .disabled(ids.isEmpty || picked.contains { store.onlineListing(of: $0.id) != nil })
+                .disabled(unlisted.isEmpty)
             }
             HStack(spacing: 8) {
                 Button {

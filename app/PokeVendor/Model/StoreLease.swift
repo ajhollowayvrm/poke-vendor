@@ -18,8 +18,10 @@ struct StoreOverhead {
     let insurance: Double
     let utilities: Double
     let software: Double
+    /// Hosting for the store website (Upgrade.storeWebsite). Zero without it.
+    var website: Double = 0
 
-    var total: Double { fees + insurance + utilities + software }
+    var total: Double { fees + insurance + utilities + software + website }
 }
 
 extension Balance {
@@ -74,7 +76,8 @@ extension GameStore {
         return StoreOverhead(fees: (sales * Balance.cardFeeRate * 100).rounded() / 100,
                              insurance: (Balance.storeInsurance[s.location] ?? 0) * overheadFactor,
                              utilities: (Balance.storeUtilities[s.location] ?? 0) * overheadFactor,
-                             software: Balance.storeSoftware[s.location] ?? 0)
+                             software: Balance.storeSoftware[s.location] ?? 0,
+                             website: hasUpgrade(.storeWebsite) ? Balance.websiteHosting : 0)
     }
 
     /// Adds a cost to yesterday's record, for the "Last 7 days" numbers. It makes the record if the store was closed.

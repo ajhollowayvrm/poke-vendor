@@ -39,6 +39,7 @@ struct UpgradesView: View {
                     upgradeRow(.shippingKit)
                     upgradeRow(.repricer)
                     upgradeRow(.proSeller)
+                    upgradeRow(.storeWebsite)
                 }
                 DetailBox(title: "Contacts") {
                     upgradeRow(.contactBook)

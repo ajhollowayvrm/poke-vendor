@@ -1336,6 +1336,7 @@ final class GameStore {
         case .tcgplayer: price * Balance.tcgFeeRate + Balance.tcgFeeFlat
         case .ebay, .ebayAuction: price * Balance.ebayFeeRate + Balance.ebayFeeFlat
         case .whatnot: price * Balance.whatnotFeeRate + Balance.whatnotFeeFlat
+        case .website: price * Balance.websiteFeeRate + Balance.websiteFeeFlat
         case .social, .facebook: 0.0
         }
         // Facebook Marketplace hands over in person: no shipping, no insurance.
@@ -1805,6 +1806,11 @@ final class GameStore {
         case .tcgplayer:
             let chance = 0.30 * exp(-(listing.price / max(market * 0.95, 0.01) - 1) * 35)
             return Double.random(in: 0..<1) < chance * reach ? listing.price : nil
+        case .website:
+            // The eBay curve, times the share of eBay's buyers that the website has (docs/22-own-store.md, The store website).
+            let base = slab ? 0.14 : 0.10
+            let chance = base * exp(-(listing.price / max(market, 0.01) - 1) * 8) * websiteAudience
+            return Double.random(in: 0..<1) < min(0.6, chance * reach) ? listing.price : nil
         case .social:
             return Double.random(in: 0..<1) < socialSaleChance(price: listing.price, market: market) * demand ? listing.price : nil
         case .whatnot:

@@ -173,6 +173,15 @@ item stays in the store while it is listed. The player lists it with
 sell sheet is the same as for any listing (see
 [15-selling.md](15-selling.md)). Facebook Marketplace is not available.
 
+- **List all online**: a button on the Shelves tab. It lists every
+  single and slab on the shelves that has no online listing, in the
+  kind filter, with each stack at its full count. When the list has
+  both raw singles and slabs, the game asks: raw singles on TCGplayer
+  and slabs on eBay Buy It Now, or everything on eBay. TCGplayer takes
+  raw singles only.
+- **Select**: "List online" lists the picked items that have no online
+  listing. A picked item that is already listed stays as it is.
+
 - **Sells online**: the listing rolls at End Day like a normal listing.
   If it sells, the item leaves the store.
 - **Sells in the store**: the listing goes away with the item.
@@ -183,6 +192,31 @@ sell sheet is the same as for any listing (see
 - **Listing ends with no sale**: the item stays in the store.
 - **Take it back**: the item leaves the store and stays listed.
 - **Close or eviction**: the online listings end.
+
+### The store website
+
+The store website is an upgrade (see
+[09-upgrades.md](09-upgrades.md#selling-online)). It needs the store,
+and the business account pays $1,500 for it.
+
+- **Auto-sync**: every single and slab on the shelves is for sale on
+  the website at its shelf price. There is no listing step, and the
+  website listing never ends. Sealed product is not on the website.
+- **Other listings win**: an item on TCGplayer or eBay is not on the
+  website. When that listing ends, the item is on the website again.
+- **Fees**: card processing takes 2.9% + $0.30 on each sale. The item
+  ships, so shipping and supplies apply.
+- **Hosting**: $40 every 28 days, in the store overhead. With no store,
+  there is no hosting bill and nothing on the website.
+- **Buyers**: the eBay sale curve, times the website's share of eBay's
+  buyers. The share starts at 50%. Each follower tier (with a social
+  account) adds 7.5%, and each reputation tier adds 5%. It stops at
+  100%.
+- **Sells in the store, or both on one day**: the same rules as any
+  online listing above, with the double sale chance.
+- **A fake**: the card processor takes the money back from the player
+  (a chargeback). It sides with the buyer on most scam returns: the
+  player wins 25% of them.
 
 ## Customers
 

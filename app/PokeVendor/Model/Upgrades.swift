@@ -56,6 +56,8 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
     case purchaseRecords
     /// Shows the reprint wave, the out-of-print notice, and the flipper dump of the sealed product the player holds (docs/34).
     case reprintRadar
+    /// The store's own website: every single and slab on the shelves is for sale online too (docs/22-own-store.md).
+    case storeWebsite
 
     var name: String {
         switch self {
@@ -108,6 +110,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .overheadCamera: "Overhead camera"
         case .purchaseRecords: "Purchase records app"
         case .reprintRadar: "Reprint radar"
+        case .storeWebsite: "Store website"
         }
     }
 
@@ -162,6 +165,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .overheadCamera: "Rip & Ship buyers pay up to \(Int(((Balance.overheadCameraPriceFactor - 1) * 100).rounded()))% more. The camera catches \(Int(Balance.palmFoundCameraChance * 100))% of palmed hits, not \(Int(Balance.palmFoundChance * 100))%."
         case .purchaseRecords: "When you deny a false product integrity or forbidden product callout, the heat falls in \(Balance.purchaseRecordsFalseDays) day, not \(Balance.calloutDenyFalseDays). The rival loses \(Balance.purchaseRecordsCredFactor.formatted())× the credibility. It does nothing for a true callout."
         case .reprintRadar: "Shows which sealed products that you hold are in a reprint wave or an out-of-print notice, and the chance of a flipper dump. It shows the lines on the Market screen and on each sealed product. It changes no price."
+        case .storeWebsite: "Your store's own website. Every single and slab on your shelves is for sale on it at its shelf price, with no listing step. Card processing takes \(Balance.websiteFeeRate.formatted(.percent.precision(.fractionLength(1)))) + \(money(Balance.websiteFeeFlat)), and hosting is \(money(Balance.websiteHosting)) every 28 days with the store overhead. It starts with half of eBay's buyers, and your followers and reputation bring more. Needs your own store. The business account pays."
         }
     }
 
@@ -218,6 +222,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .overheadCamera: "camera.metering.center.weighted"
         case .purchaseRecords: "doc.text.magnifyingglass"
         case .reprintRadar: "dot.radiowaves.left.and.right"
+        case .storeWebsite: "globe"
         }
     }
 
@@ -246,7 +251,7 @@ extension Balance {
         .cargoVan: 6_500, .premiumBooth: 3_000, .sortingTrays: 90, .bulkBroker: 250, .supplyAccount: 150, .priceTracker: 200,
         .editingSoftware: 150, .premiumBinder: 60,
         .handTruck: 180, .sealInspectionKit: 160, .routePlanner: 120, .machineMap: 60, .shippingStation: 350, .overheadCamera: 450,
-        .purchaseRecords: 120, .reprintRadar: 200,
+        .purchaseRecords: 120, .reprintRadar: 200, .storeWebsite: 1_500,
     ]
     /// Contact book room: no upgrade, the contact book, and the big contact book.
     static let contactBookSizes = [4, 8, 15]
@@ -325,12 +330,14 @@ extension GameStore {
     func hasUpgrade(_ upgrade: Upgrade) -> Bool { data.upgrades.contains(upgrade.rawValue) }
 
     func canBuyUpgrade(_ upgrade: Upgrade) -> Bool {
-        !hasUpgrade(upgrade) && canAfford(upgrade.cost) && (upgrade.requires.map(hasUpgrade) ?? true)
+        // The store website needs an open store, and the business account pays for it.
+        if upgrade == .storeWebsite { return !hasUpgrade(upgrade) && data.cardStore != nil && bizAfford(upgrade.cost) }
+        return !hasUpgrade(upgrade) && canAfford(upgrade.cost) && (upgrade.requires.map(hasUpgrade) ?? true)
     }
 
     func buyUpgrade(_ upgrade: Upgrade) {
         guard canBuyUpgrade(upgrade) else { return }
-        addLedger(-upgrade.cost, .upgrade, upgrade.name)
+        addLedger(-upgrade.cost, .upgrade, upgrade.name, account: upgrade == .storeWebsite ? .business : nil)
         data.upgrades.append(upgrade.rawValue)
         log("Bought the \(upgrade.name.lowercased()).", cash: -upgrade.cost)
         save()

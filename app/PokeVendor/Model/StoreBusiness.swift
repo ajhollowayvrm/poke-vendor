@@ -404,6 +404,6 @@ extension GameStore {
     var storeOverheadEstimate: Double {
         guard let s = data.cardStore else { return 0 }
         let o = storeOverhead(s)
-        return o.insurance + o.utilities + o.software
+        return o.insurance + o.utilities + o.software + o.website
     }
 }

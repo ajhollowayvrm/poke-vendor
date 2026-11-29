@@ -16,6 +16,17 @@ extension Balance {
     /// Both an online order and a store customer want the same item on the same day.
     static let doubleSaleChance = 0.02
     static let doubleSaleReputation = -2
+    /// The store website (docs/22-own-store.md, The store website): card processing on each sale, and hosting every
+    /// 28 days with the store overhead.
+    static let websiteFeeRate = 0.029
+    static let websiteFeeFlat = 0.30
+    static let websiteHosting = 40.0
+    /// The website's buyers, as a share of eBay's: a start, more for each follower tier (with a social account) and
+    /// each reputation tier, and a top.
+    static let websiteAudienceStart = 0.5
+    static let websiteAudiencePerFollowerTier = 0.075
+    static let websiteAudiencePerReputationTier = 0.05
+    static let websiteAudienceMax = 1.0
 }
 
 extension CardStoreState {
@@ -114,6 +125,23 @@ extension GameStore {
 
     // MARK: - Online listings
 
+    /// The website's buyers, as a share of eBay's.
+    var websiteAudience: Double {
+        let followers = hasAccount ? Double(followerTier) * Balance.websiteAudiencePerFollowerTier : 0
+        return min(Balance.websiteAudienceMax,
+                   Balance.websiteAudienceStart + followers + Double(reputationTier) * Balance.websiteAudiencePerReputationTier)
+    }
+
+    /// The store website is live: the player owns it and has a store.
+    var hasStoreWebsite: Bool { hasUpgrade(.storeWebsite) && data.cardStore != nil }
+
+    /// The website listing of a single or slab in the store with no other online listing. The game makes it each day
+    /// at the shelf price. It is not saved, and it never ends.
+    func websiteListing(_ card: OwnedCard) -> Listing? {
+        guard hasStoreWebsite, Self.isInStore(card.status), card.onlineListing == nil else { return nil }
+        return Listing(channel: .website, price: storePrice(card: card), dayListed: data.day, insured: false)
+    }
+
     /// The online listing of an item in the store.
     func onlineListing(of id: UUID) -> Listing? {
         let stock = storeStock
@@ -166,7 +194,7 @@ extension GameStore {
     func settleOnlineListing(_ id: UUID, name: String) {
         var wouldSell = false
         if let card = (data.raw + data.slabs).first(where: { $0.id == id }), Self.isInStore(card.status),
-           let listing = card.onlineListing {
+           let listing = card.onlineListing ?? websiteListing(card) {
             wouldSell = rollSale(listing, card: card) != nil
         } else if let item = data.sealed.first(where: { $0.id == id }), Self.isInStore(item.status),
                   let listing = item.onlineListing {
@@ -180,7 +208,7 @@ extension GameStore {
     /// End Day: rolls the online listing of a card in the store like a normal listing. A sale takes the card out of
     /// the store. Returns the report line, and true when the card sold.
     func advanceOnlineListing(_ card: inout OwnedCard) -> (line: String, sold: Bool)? {
-        guard Self.isInStore(card.status), let listing = card.onlineListing else { return nil }
+        guard Self.isInStore(card.status), let listing = card.onlineListing ?? websiteListing(card) else { return nil }
         let name = card.print.name + (card.grade.map { " " + $0.label } ?? "")
         if let sale = rollSale(listing, card: card) {
             let line = completeSale(name: name, listing: listing, price: sale, sealed: false, paid: card.paid, fake: card.fake,

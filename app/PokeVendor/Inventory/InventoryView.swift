@@ -653,6 +653,8 @@ struct SellRequest: Identifiable {
     var startAll = true
     /// The channel the sheet starts on. Nil: TCGplayer when every item is raw, or eBay.
     var channel: Listing.Channel?
+    /// Raw singles go on TCGplayer and the other items on eBay Buy It Now (List all online in the store).
+    var split = false
 }
 
 struct GradeRequest: Identifiable {

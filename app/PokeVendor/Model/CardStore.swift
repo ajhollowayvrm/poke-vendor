@@ -927,7 +927,7 @@ extension GameStore {
             bizLedger(-overhead.total, .storeOverhead, "Store overhead · \(s.name)")
             addStoreCost(rent + overhead.total, to: &s)
             var lines = ["Store rent paid: \(money(rent)) for \(s.name).",
-                         "Store overhead paid: \(money(overhead.total)). Card fees \(money(overhead.fees)), insurance \(money(overhead.insurance)), utilities \(money(overhead.utilities)), software \(money(overhead.software))."]
+                         "Store overhead paid: \(money(overhead.total)). Card fees \(money(overhead.fees)), insurance \(money(overhead.insurance)), utilities \(money(overhead.utilities)), software \(money(overhead.software))\(overhead.website > 0 ? ", website hosting \(money(overhead.website))" : "")."]
             if let lease = s.lease, data.day >= lease.endDay {
                 let newEnd = lease.endDay + lease.periods * Balance.rentCycleDays
                 s.lease?.endDay = newEnd

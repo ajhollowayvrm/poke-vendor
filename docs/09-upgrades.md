@@ -75,6 +75,7 @@ show. Carry space: see
 | Shipping scale and label printer | $180 | Shipping costs 30% less on every sale that ships. |
 | TCGplayer auto-repricer | $200 | At End Day, a TCGplayer listing over the lowest listing for its condition drops to it. It never goes under 85% of the price the player set. |
 | TCGplayer Pro seller | $2,000 | The TCGplayer fee drops from 10.75% to 8.25%. |
+| Store website | $1,500 | Every single and slab on the store's shelves is for sale on the website at its shelf price. Card processing is 2.9% + $0.30, and hosting is $40 every 28 days with the store overhead. It starts with half of eBay's buyers, and followers and reputation bring more. Needs the store. The business account pays. See [22-own-store.md](22-own-store.md#the-store-website). |
 
 See [15-selling.md](15-selling.md).
 
