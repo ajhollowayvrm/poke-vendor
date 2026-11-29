@@ -116,6 +116,8 @@ extension GameStore {
 
     private func shelfPrice(market: Double, id: UUID, sealed: Bool, pack: Bool = false) -> Double {
         guard let s = data.cardStore else { return ShowSession.round(market * Balance.storeDefaultPrice) }
+        // A store showcase card has its showcase price (Model/Showcase.swift).
+        if !sealed, let card = card(id), card.inShowcase { return showcasePrice(card) }
         // Clearance: dead stock at 80% of market (Model/StoreFloor.swift).
         let factor = pack ? s.packPrice : sealed ? s.sealedPrice : slabPrice(id) ?? s.singlesPrice
         // Clearance never raises a price.
@@ -138,7 +140,7 @@ extension GameStore {
     /// The website listing of a single or slab in the store with no other online listing. The game makes it each day
     /// at the shelf price. It is not saved, and it never ends.
     func websiteListing(_ card: OwnedCard) -> Listing? {
-        guard hasStoreWebsite, Self.isInStore(card.status), card.onlineListing == nil else { return nil }
+        guard hasStoreWebsite, Self.isInStore(card.status), card.onlineListing == nil, !card.inShowcase else { return nil }
         return Listing(channel: .website, price: storePrice(card: card), dayListed: data.day, insured: false)
     }
 

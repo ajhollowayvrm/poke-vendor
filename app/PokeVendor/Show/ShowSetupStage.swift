@@ -42,7 +42,7 @@ struct SetupStage: View {
                                     .font(.subheadline)
                             }
                             .tint(Theme.cyan)
-                            Text("\(Int((store.showcaseDraw * 100).rounded()))% more people, whales \(Int((store.showcaseWhaleChance * 100).rounded()))% of visitors, and \(Int(Balance.showcaseSetupMinutes)) more minutes to set up. Showcase cards are not on the table, but a whale can ask to buy one at the PC price or more.")
+                            Text("\(Int((store.showcaseDraw * 100).rounded()))% more people, whales \(Int((store.showcaseWhaleChance * 100).rounded()))% of visitors, and \(Int(Balance.showcaseSetupMinutes)) more minutes to set up. Showcase cards are not on the table, but a whale can ask to buy one. Each card has your showcase price, and a buyer pays at most \(Int(((Balance.showcaseBuyerTop.upperBound - 1) * 100).rounded()))% over market.")
                                 .font(.caption)
                                 .foregroundStyle(Theme.muted)
                         }

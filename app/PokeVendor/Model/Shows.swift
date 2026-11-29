@@ -671,6 +671,10 @@ extension GameStore {
                      setSlug: card.setSlug, fake: card.fake, fakeKnown: card.isKnownFake, grade: card.grade, subgrades: card.slabSubgrades,
                      pc: card.pc)
             one.fromStore = card.fromStore == true || Self.isInStore(card.status)
+            if card.inShowcase {
+                one.showcase = true
+                one.showcasePrice = showcasePrice(card)
+            }
             return one
         }
         let sealed = stock.sealed.map { item in
@@ -712,8 +716,10 @@ struct ShowItem: Identifiable, Hashable, Codable {
     var isCase = false
     /// In the player's PC. Every deal on it carries the PC premium.
     var pc = false
-    /// A showcase card that a buyer asked about. It counts as a PC item, with the PC price.
+    /// A showcase card: a card in the store showcase at the counter, or a table showcase card that a buyer asked about.
+    /// It sells at its showcase price, and a buyer pays at most the showcase top (Model/Showcase.swift).
     var showcase = false
+    var showcasePrice: Double? = nil
     /// What the item counts for in a deal with a person: market, or market and the PC premium for a PC item.
     var dealMarket: Double { pc ? market * Balance.pcPremium : market }
 
@@ -1210,6 +1216,8 @@ final class ShowSession {
 
     /// At the player's own store, the ask is the shelf price of the item.
     func asking(_ item: ShowItem) -> Double {
+        // A showcase card has the player's showcase price.
+        if item.showcase, let price = item.showcasePrice { return price }
         // A PC item has one fixed price: market and the PC premium, whatever the table markup.
         if item.pc { return Self.round(item.dealMarket) }
         return venue.kind == .store ? store.storePrice(item: item) : Self.round(item.market * markup)
@@ -1417,6 +1425,8 @@ final class ShowSession {
         if showcaseOut, Double.random(in: 0..<1) < store.showcaseWhaleChance { v = makeWhale() }
         // A show with many big spenders sends whales to the table (docs/20-card-shows.md, Show info).
         if v == nil, !table.isEmpty, let w = venue.whaleShare, Double.random(in: 0..<1) < w { v = makeWhale(showcase: showcaseOut) }
+        // At the store counter, the store showcase brings its own buyers.
+        if v == nil, venue.kind == .store, Double.random(in: 0..<1) < store.storeShowcaseBuyerChance { v = makeStoreShowcaseBuyer() }
         // At the player's store, some people come with a job for the player (Model/CounterEvents.swift).
         if v == nil, venue.kind == .store, Double.random(in: 0..<1) < Balance.counterEventShare {
             if let event = makeCounterEvent() { return event }
@@ -1516,7 +1526,8 @@ final class ShowSession {
         var type = Self.weighted(crowd.weights) ?? .collector
         if let packs = makePackBuyer(type) { return packs }
         let budget = crowd.spendCap.map { $0 * (venue.spendFactor ?? 1) * Double.random(in: Balance.budgetRange) }
-        var wanted = table.filter { item in type.wants(item) && (budget.map { asking(item) <= $0 } ?? true) }
+        // A showcase card has its own buyers (Model/Showcase.swift).
+        var wanted = table.filter { item in !item.showcase && type.wants(item) && (budget.map { asking(item) <= $0 } ?? true) }
         if wanted.isEmpty {
             guard !venue.tableRules else {
                 foundNothing += 1
@@ -1524,7 +1535,7 @@ final class ShowSession {
                 return nil
             }
             type = .collector
-            wanted = table
+            wanted = table.filter { !$0.showcase }
         }
         // People look at the better items first. A regular looks at fresh items first.
         let fresh = regular != nil && venue.tableRules

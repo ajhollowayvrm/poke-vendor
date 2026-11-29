@@ -468,6 +468,16 @@ upgrade, the section explains the showcase and links to Upgrades.
 - **At a table**, the player can bring the whole showcase. See
   [20-card-shows.md](20-card-shows.md#the-showcase). Showcase cards are
   never table stock, and they stay home from streams.
+- **Two cases.** The showcase case upgrade is the **table showcase**: it
+  holds personal cards. The **store showcase** is a store fixture (see
+  [22-own-store.md](22-own-store.md#the-store-showcase)): it holds store
+  cards. A card is in one case at most. With both, the section has a
+  Table case / Store case switch.
+- **The showcase price.** Each showcase card has a price. Before the
+  player sets one, it is 110% of market. The card's detail screen has a
+  price field, and a line that says how far the price is over or under
+  market. A buyer pays at most 20% over market, so a higher price does
+  not sell. The grid shows the price and the market.
 
 ### 4. Social media hub — decisions recorded, lo-fi mockup reviewed
 

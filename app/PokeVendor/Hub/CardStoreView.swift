@@ -389,7 +389,7 @@ struct CardStoreView: View {
     @ViewBuilder
     private func onlineBox(_ shown: [ShowItem], stock: [OwnedCard]) -> some View {
         let listed = Set(stock.filter { $0.onlineListing != nil }.map(\.id))
-        let open = shown.filter { $0.kind == .card && !listed.contains($0.id) }
+        let open = shown.filter { $0.kind == .card && !$0.showcase && !listed.contains($0.id) }
         let raw = open.filter { !$0.graded }.count
         if !open.isEmpty {
             Button {
@@ -604,6 +604,12 @@ struct CardStoreView: View {
                 }
                 if ids.count > 1 {
                     Button("Take back all \(ids.count)") { store.takeBackFromStore(Set(ids)) }
+                }
+                // The store showcase (Model/Showcase.swift).
+                if item.showcase {
+                    Button("Take out of the showcase") { store.removeFromShowcase(item.id) }
+                } else if store.hasStoreShowcase, item.kind == .card, let card = store.card(item.id), store.storeShowcaseBlock(card) == nil {
+                    Button("Put in the showcase") { store.addToStoreShowcase(item.id) }
                 }
             } label: { Image(systemName: "ellipsis.circle") }
                 .foregroundStyle(Theme.muted)

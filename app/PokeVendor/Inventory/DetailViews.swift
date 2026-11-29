@@ -226,20 +226,30 @@ struct CardDetailView: View {
                     }
                     if card.setAside {
                         Text(card.pc ? "This card is in your PC. Tap Leave PC to sell, grade, or list it."
-                             : card.inShowcase ? "This card is in your showcase. Tap Leave showcase to sell, grade, or list it."
+                             : card.inShowcase ? (GameStore.isInStore(card.status)
+                                ? "This card is in your store showcase. It sells at the store at its showcase price."
+                                : "This card is in your table showcase. Tap Leave showcase to sell, grade, or list it.")
                              : "This card is in its master set. Tap Leave set to sell, grade, or list it.")
                             .font(.caption)
                             .foregroundStyle(Theme.muted)
                     }
+                    if card.inShowcase { ShowcasePriceBox(card: card) }
                     let stack = store.mates(of: card).filter { $0.status == nil && !$0.setAside }.map(\.id)
                     let showcaseOK = card.market >= Balance.showcaseMinValue && store.hasUpgrade(.showcaseCase)
+                    let storeCaseOK = card.market >= Balance.showcaseMinValue && store.hasStoreShowcase
                     ItemActions(kind: card.grade == nil ? .raw : .slab, ids: [card.id],
                                 stackIDs: Set(stack.isEmpty ? [card.id] : stack), present: present) {
                         if card.inShowcase {
                             ActionTile(title: "Leave showcase", icon: "star.square") { store.removeFromShowcase(card.id) }
-                        } else if showcaseOK {
-                            ActionTile(title: "Showcase", icon: "star.square") { store.addToShowcase(card.id) }
-                                .disabled(store.showcaseBlock(card) != nil)
+                        } else {
+                            if showcaseOK {
+                                ActionTile(title: "Showcase", icon: "star.square") { store.addToShowcase(card.id) }
+                                    .disabled(store.showcaseBlock(card) != nil)
+                            }
+                            if storeCaseOK {
+                                ActionTile(title: "Store case", icon: "star.square.on.square") { store.addToStoreShowcase(card.id) }
+                                    .disabled(store.storeShowcaseBlock(card) != nil)
+                            }
                         }
                         if card.grade != nil, card.realMarket >= Balance.auctionMinValue {
                             ActionTile(title: "Auction", icon: "hammer") { auction = AuctionRequest(id: card.id) }
@@ -257,6 +267,9 @@ struct CardDetailView: View {
                         }
                         if !card.inShowcase, showcaseOK, let block = store.showcaseBlock(card) {
                             Text("Showcase: \(block)").font(.caption).foregroundStyle(Theme.muted)
+                        }
+                        if !card.inShowcase, storeCaseOK, let block = store.storeShowcaseBlock(card) {
+                            Text("Store case: \(block)").font(.caption).foregroundStyle(Theme.muted)
                         }
                     }
                 }

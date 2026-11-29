@@ -46,6 +46,8 @@ enum StoreFixture: String, Codable, CaseIterable, Hashable {
     case backRoomShelving, acrylicCases
     /// A rack of loose packs by the register: room for many packs, and pack buyers (docs/38-loose-packs-and-straight-buys.md).
     case packDisplay
+    /// A lit case for the store's biggest cards: they sell at the player's showcase price (Model/Showcase.swift).
+    case showcase
 
     var name: String {
         switch self {
@@ -59,6 +61,7 @@ enum StoreFixture: String, Codable, CaseIterable, Hashable {
         case .backRoomShelving: "Back room shelving"
         case .acrylicCases: "Acrylic sealed cases"
         case .packDisplay: "Loose-pack display"
+        case .showcase: "Store showcase"
         }
     }
 
@@ -74,6 +77,7 @@ enum StoreFixture: String, Codable, CaseIterable, Hashable {
         case .backRoomShelving: "The back room holds \(Balance.backRoomShelvingCases) cases instead of \(Balance.backRoomCases)."
         case .acrylicCases: "Sealed items on the shelf sell as if the price were \(Int(((1 - Balance.acrylicPerceivedFactor) * 100).rounded()))% lower. You still get the full price."
         case .packDisplay: "Holds \(Balance.packDisplaySlots) loose packs off the sealed shelf. Many customers grab a few packs on the way out."
+        case .showcase: "A lit case for \(Balance.showcaseSlots) store cards of \(money(Balance.showcaseMinValue)) or more, at your own price. It brings up to \(Int(Balance.storeShowcaseDrawCap * 100))% more customers, and people stop to look."
         }
     }
 
@@ -89,6 +93,7 @@ enum StoreFixture: String, Codable, CaseIterable, Hashable {
         case .backRoomShelving: "square.grid.3x3.fill"
         case .acrylicCases: "square.stack.3d.down.right"
         case .packDisplay: "rectangle.stack.fill"
+        case .showcase: "star.square"
         }
     }
 
@@ -221,7 +226,7 @@ extension Balance {
     static let extraCaseSlots = 60
     static let sealedWallSlots = 60
     static let fixtureCosts: [StoreFixture: Double] = [.extraCase: 500, .sealedWall: 400, .playTables: 700, .cameras: 350, .sign: 300, .pos: 900, .backRoom: 600,
-                                                    .backRoomShelving: 400, .acrylicCases: 150, .packDisplay: 1200]
+                                                    .backRoomShelving: 400, .acrylicCases: 150, .packDisplay: 1200, .showcase: 1000]
     /// The loose packs that the pack display holds, off the sealed shelf.
     static let packDisplaySlots = 150
     /// The chance that a store customer buys packs at the pack display, by type. A legacy store's customers have no type.
@@ -346,11 +351,13 @@ extension GameStore {
         for i in data.raw.indices where Self.isInStore(data.raw[i].status) {
             data.raw[i].status = back
             data.raw[i].onlineListing = nil
+            data.raw[i].showcase = nil
             count += 1
         }
         for i in data.slabs.indices where Self.isInStore(data.slabs[i].status) {
             data.slabs[i].status = back
             data.slabs[i].onlineListing = nil
+            data.slabs[i].showcase = nil
             count += 1
         }
         for i in data.sealed.indices where Self.isInStore(data.sealed[i].status) {
@@ -525,10 +532,12 @@ extension GameStore {
         for i in data.raw.indices where ids.contains(data.raw[i].id) && Self.isInStore(data.raw[i].status) {
             data.raw[i].status = data.raw[i].onlineListing.map(ItemStatus.listed)
             data.raw[i].onlineListing = nil
+            data.raw[i].showcase = nil       // the store showcase stays at the store
         }
         for i in data.slabs.indices where ids.contains(data.slabs[i].id) && Self.isInStore(data.slabs[i].status) {
             data.slabs[i].status = data.slabs[i].onlineListing.map(ItemStatus.listed)
             data.slabs[i].onlineListing = nil
+            data.slabs[i].showcase = nil
         }
         for i in data.sealed.indices where ids.contains(data.sealed[i].id) && Self.isInStore(data.sealed[i].status) {
             data.sealed[i].status = data.sealed[i].onlineListing.map(ItemStatus.listed)
@@ -549,6 +558,8 @@ extension GameStore {
         mean *= 1 + Balance.storeReputationStep * Double(reputationTier)
         if hasAccount { mean *= 1 + Balance.storeFollowerStep * Double(followerTier) }
         if s.has(.sign) { mean *= Balance.signTrafficBonus }
+        // The store showcase draws people in (Model/Showcase.swift).
+        mean *= 1 + storeShowcaseDraw
         mean *= PriceCycle.seasonTraffic(day: day)
         // Awareness, rating, and loyalty (Model/StoreBusiness.swift). 1 at the baseline.
         mean *= businessTrafficFactor
@@ -775,7 +786,9 @@ extension GameStore {
             guard let item = pickForCustomer(items, packWeight: packWeight) else { continue }
             // Investors know the market and pay less over it.
             // (A legacy store's customers have no type: the old rule.)
-            let limit = item.market * Double.random(in: type == .investors ? Balance.investorBuyerLimit : Balance.storeBuyerLimit)
+            // A showcase buyer pays at most the showcase top over market.
+            let limit = item.market * Double.random(in: item.showcase ? Balance.showcaseBuyerTop
+                                                    : type == .investors ? Balance.investorBuyerLimit : Balance.storeBuyerLimit)
             let price = shelfPrice(item)
             guard perceivedPrice(item, price: price) <= limit else { continue }
             revenue += sellFromStore(item, price: price, storeName: storeName)
@@ -835,6 +848,8 @@ extension GameStore {
         var consigned = false
         /// The item is a trusted case, or it came out of one (Model/Cases.swift). Customers pick it a little more.
         var caseFresh = false
+        /// A card in the store showcase: it sells at its showcase price, and buyers pay at most the showcase top.
+        var showcase = false
     }
 
     func storeShelf() -> [StoreShelfItem] {
@@ -844,7 +859,8 @@ extension GameStore {
         let stock = held.isEmpty ? all : (cards: all.cards.filter { !held.contains($0.id) }, sealed: all.sealed.filter { !held.contains($0.id) })
         let cards = stock.cards.map { c in
             StoreShelfItem(id: c.id, name: c.print.name + (c.grade.map { " " + $0.label } ?? ""), market: c.realMarket, paid: c.paid,
-                      setSlug: c.setSlug, isCard: true, isPack: false, productKey: "", fake: c.fake, known: c.isKnownFake)
+                      setSlug: c.setSlug, isCard: true, isPack: false, productKey: "", fake: c.fake, known: c.isKnownFake,
+                      showcase: c.inShowcase)
         }
         let sealed = stock.sealed.map { s in
             StoreShelfItem(id: s.id, name: s.name, market: realMarket(of: s), paid: s.paid, setSlug: s.setSlug, isCard: false,
@@ -856,7 +872,8 @@ extension GameStore {
 
     /// People look at the better items first, the same as at a show.
     private func pickForCustomer(_ items: [StoreShelfItem], packWeight: Double = 1) -> StoreShelfItem? {
-        let weights = items.map { sqrt(max($0.market, 0.5)) * ($0.isPack ? packWeight : 1) * ($0.caseFresh ? Balance.caseFreshSaleBonus : 1) }
+        let weights = items.map { sqrt(max($0.market, 0.5)) * ($0.isPack ? packWeight : 1) * ($0.caseFresh ? Balance.caseFreshSaleBonus : 1)
+            * ($0.showcase ? Balance.showcaseLookWeight : 1) }
         let total = weights.reduce(0, +)
         guard total > 0 else { return items.first }
         var roll = Double.random(in: 0..<total)

@@ -10,7 +10,8 @@ extension GameStore {
     var storeLoanable: (cards: [OwnedCard], sealed: [SealedItem]) {
         guard data.cardStore != nil else { return ([], []) }
         let held = heldItemIDs
-        return ((data.raw + data.slabs).filter { Self.isInStore($0.status) && $0.onlineListing == nil && !held.contains($0.id) },
+        // A store showcase card stays in its locked case (Model/Showcase.swift).
+        return ((data.raw + data.slabs).filter { Self.isInStore($0.status) && $0.onlineListing == nil && !$0.inShowcase && !held.contains($0.id) },
                 data.sealed.filter { Self.isInStore($0.status) && $0.onlineListing == nil && !held.contains($0.id) })
     }
 

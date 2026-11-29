@@ -103,6 +103,20 @@ struct CounterEventPanel: View {
     }
 
     @ViewBuilder private var shoplifter: some View {
+        if let item = event.item, item.showcase {
+            // The kid at the showcase (Model/Showcase.swift).
+            header("WHAT DO YOU DO?")
+            ItemLine(item: item)
+            wide("Tell them about it", primary: true) { session.answerShoplifter(.tell) }
+            wide("Give it to them · \(money(item.market)) market", tint: Theme.green) { session.answerShoplifter(.give) }
+            wide("Let them look", tint: Theme.muted) { session.answerShoplifter(.ignore) }
+            hint("Telling them takes 5 minutes, and earns loyalty. Giving them the card costs you the card, and earns reputation, loyalty, followers, and a story.")
+        } else {
+            shoplifterChoices
+        }
+    }
+
+    @ViewBuilder private var shoplifterChoices: some View {
         header("WHAT DO YOU DO?")
         wide("Keep an eye on them", primary: true) { session.answerShoplifter(.watch) }
         wide("Ask if they need help") { session.answerShoplifter(.help) }

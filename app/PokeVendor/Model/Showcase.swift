@@ -1,9 +1,11 @@
 import Foundation
 
-// The showcase (docs/08-ui-direction.md, The showcase). The showcase case upgrade opens a lit case for the player's
-// biggest cards: $1,000 or more each. A showcase card is out of the regular Inventory. The player can bring the
-// showcase to a table: more people come, whales come more often, some whales ask to buy a showcase card at the PC
-// premium or more, and people post about it (docs/20-card-shows.md, The showcase).
+// The showcases (docs/08-ui-direction.md, The showcase). Two lit cases for the player's biggest cards: $1,000 or more
+// each. The table showcase (the showcase case upgrade) holds personal cards and goes to tables: more people come, whales
+// come more often, some whales ask to buy a showcase card, and people post about it (docs/20-card-shows.md, The
+// showcase). The store showcase (a store fixture) holds store cards: more customers come, and the cards sell at the
+// store (docs/22-own-store.md, The store showcase). A card is in one case at most. Each card has a price that the
+// player sets. A buyer pays at most 20% over market.
 
 extension Balance {
     static let showcaseCost = 750.0
@@ -23,7 +25,24 @@ extension Balance {
     static let showcaseAskShare = 0.35
     /// A whale's top price as a share of market: a table item, and a showcase card.
     static let whaleTableTop = 1.0...1.15
-    static let showcaseBuyerTop = 1.3...1.6
+    static let showcaseBuyerTop = 1.0...1.2
+    /// A showcase card's price before the player sets one, as a share of market.
+    static let showcaseDefaultPremium = 1.1
+    /// The store showcase: more customers, by the same rule as the table showcase, with a lower top.
+    static let storeShowcaseDrawCap = 0.15
+    /// Store customers look at a showcase card this many times more often than at a shelf card of the same value.
+    static let showcaseLookWeight = 2.0
+    /// BY THE CASE at the store: the share of these events that are about a store showcase card, when the case holds one.
+    static let showcaseStareShare = 0.5
+    /// Tell them about the card: loyalty, and a chance of a follower post.
+    static let showcaseTellLoyalty = 1
+    static let showcaseTellPostChance = 0.3
+    /// Give the card away: reputation (5, plus 1 for each $500 of market, at most 25), loyalty, and followers.
+    static let showcaseGiftRepBase = 5
+    static let showcaseGiftRepPer = 500.0
+    static let showcaseGiftRepCap = 25
+    static let showcaseGiftLoyalty = 5
+    static let showcaseGiftFollowersPerRoot = 8.0
     /// Each visit with the showcase out: followers (1.5 times the square root of the value, at most 400) and
     /// reputation (+1, or +2 for a showcase of $10,000 or more).
     static let showcaseFollowersPerRoot = 1.5
@@ -33,20 +52,111 @@ extension Balance {
 
 @MainActor
 extension GameStore {
-    /// The cards in the showcase, dearest first.
-    var showcaseCards: [OwnedCard] { (data.slabs + data.raw).filter(\.inShowcase).sorted { $0.market > $1.market } }
+    /// The cards in the table showcase (personal cards), dearest first.
+    var showcaseCards: [OwnedCard] {
+        (data.slabs + data.raw).filter { $0.inShowcase && !Self.isInStore($0.status) }.sorted { $0.market > $1.market }
+    }
+
+    /// The cards in the store showcase (store cards), dearest first.
+    var storeShowcaseCards: [OwnedCard] {
+        (data.slabs + data.raw).filter { $0.inShowcase && Self.isInStore($0.status) }.sorted { $0.market > $1.market }
+    }
 
     var showcaseValue: Double { showcaseCards.reduce(0) { $0 + $1.market } }
+    var storeShowcaseValue: Double { storeShowcaseCards.reduce(0) { $0 + $1.market } }
 
-    /// Why the card cannot go into the showcase, or nil when it can.
+    var hasStoreShowcase: Bool { data.cardStore?.has(.showcase) == true }
+
+    /// Why the card cannot go into the table showcase, or nil when it can. Only a personal card goes in.
     func showcaseBlock(_ card: OwnedCard) -> String? {
         if !hasUpgrade(.showcaseCase) { return "Buy the showcase case in Upgrades first." }
-        if card.inShowcase { return "The card is in the showcase." }
+        if card.inShowcase { return Self.isInStore(card.status) ? "The card is in the store showcase." : "The card is in the showcase." }
+        if Self.isInStore(card.status) { return "The card is in the store. Move it to personal first." }
         if card.status != nil { return "The card has a status." }
+        return showcaseCommonBlock(card, full: showcaseCards.count >= Balance.showcaseSlots)
+    }
+
+    /// Why the card cannot go into the store showcase, or nil when it can. A card on the shelf goes in where it is. A
+    /// personal card moves to the store first, so it needs room on the shelves.
+    func storeShowcaseBlock(_ card: OwnedCard) -> String? {
+        if data.cardStore == nil { return "You have no store." }
+        if !hasStoreShowcase { return "Buy the store showcase on the store's Setup tab first." }
+        if card.inShowcase { return Self.isInStore(card.status) ? "The card is in the store showcase." : "The card is in the table showcase." }
+        if card.status != nil, !Self.isInStore(card.status) { return "The card has a status." }
+        if card.onlineListing != nil { return "The card is listed online. Remove the listing first." }
+        if card.pc || card.inMasterSet { return "The card is in your PC or a master set." }
+        if card.status == nil, storeCardsUsed >= storeCardSlots { return "The store's cases are full." }
+        return showcaseCommonBlock(card, full: storeShowcaseCards.count >= Balance.showcaseSlots)
+    }
+
+    private func showcaseCommonBlock(_ card: OwnedCard, full: Bool) -> String? {
         if card.isKnownFake { return "You know the card is a fake." }
         if card.market < Balance.showcaseMinValue { return "The showcase takes cards of \(money(Balance.showcaseMinValue)) or more." }
-        if showcaseCards.count >= Balance.showcaseSlots { return "The showcase is full: \(Balance.showcaseSlots) cards." }
+        if full { return "The showcase is full: \(Balance.showcaseSlots) cards." }
         return nil
+    }
+
+    /// Puts a card into the store showcase. A personal card moves to the store first.
+    func addToStoreShowcase(_ id: UUID) {
+        guard let card = card(id), storeShowcaseBlock(card) == nil else { return }
+        if card.status == nil, stockStore([id]) == 0 { return }
+        if let i = data.raw.firstIndex(where: { $0.id == id }) {
+            data.raw[i].showcase = true
+        } else if let i = data.slabs.firstIndex(where: { $0.id == id }) {
+            data.slabs[i].showcase = true
+        }
+        save()
+    }
+
+    /// The price of a showcase card: the player's price, or the default premium over market.
+    func showcasePrice(_ card: OwnedCard) -> Double {
+        card.showcasePrice ?? ShowSession.round(card.realMarket * Balance.showcaseDefaultPremium)
+    }
+
+    /// Sets the price of a showcase card. Nil goes back to the default.
+    func setShowcasePrice(_ id: UUID, _ price: Double?) {
+        let p = price.map { max(0.25, ($0 * 100).rounded() / 100) }
+        if let i = data.raw.firstIndex(where: { $0.id == id }) { data.raw[i].showcasePrice = p }
+        if let i = data.slabs.firstIndex(where: { $0.id == id }) { data.slabs[i].showcasePrice = p }
+        save()
+    }
+
+    /// The chance that a visitor at the store counter asks about a store showcase card: the table whale rule, by the
+    /// store showcase's value.
+    var storeShowcaseBuyerChance: Double {
+        guard hasStoreShowcase, !storeShowcaseCards.isEmpty else { return 0 }
+        return min(Balance.showcaseWhaleCap, Balance.showcaseWhaleBase + Balance.showcaseWhalePerRoot * (storeShowcaseValue / 1_000).squareRoot())
+    }
+
+    /// Gives a store showcase card to the kid who stared at it: reputation by its market, loyalty, a 5-star review,
+    /// followers, and a good story. Returns the note.
+    func giveShowcaseCard(_ id: UUID, to name: String, at venue: String) -> String {
+        guard let card = card(id) else { return "The card is gone." }
+        let value = card.market
+        settleOnlineListing(id, name: card.print.name)
+        giveAway(id, at: "from the showcase to \(name) at \(venue)")
+        let rep = min(Balance.showcaseGiftRepCap, Balance.showcaseGiftRepBase + Int(value / Balance.showcaseGiftRepPer))
+        addReputation(rep)
+        nudgeLoyalty(Double(Balance.showcaseGiftLoyalty))
+        counterReview(5, "The owner GAVE my kid the card from the showcase. We will shop here forever.")
+        var line = "You opened the showcase and gave \(name) the \(card.print.name). Reputation +\(rep)"
+        if hasAccount {
+            let followers = Int(value.squareRoot() * Balance.showcaseGiftFollowersPerRoot)
+            data.social.followers += followers
+            line += ", followers +\(followers)"
+        }
+        data.dealStories.append(DealStory(day: data.day + Int.random(in: Balance.storyDelay), good: true,
+                                          viral: Double.random(in: 0..<1) < Balance.storyViral,
+                                          text: "A parent posted the showcase card you gave their kid at \(venue)."))
+        log(line + ".")
+        save()
+        return line + "."
+    }
+
+    /// The store showcase's draw: more customers, by the table rule, with a lower top.
+    var storeShowcaseDraw: Double {
+        guard hasStoreShowcase else { return 0 }
+        return min(Balance.storeShowcaseDrawCap, Balance.showcaseDrawPerRoot * (storeShowcaseValue / 1_000).squareRoot())
     }
 
     /// Puts a card into the showcase. It leaves the PC or its master set.
@@ -132,15 +242,29 @@ extension ShowSession {
                                                                                        : "Would you take \(money(offer)) for the \(item.name)?"))
     }
 
-    /// A whale who asks to buy a showcase card. They open at the PC price, and can go up to 160% of market.
+    /// A whale who asks to buy a table showcase card. A buyer pays at most 20% over market: at or over the price, they
+    /// take it at the price. Under it, they make an offer at their top.
     private func makeShowcaseBuyer(name: String) -> Visitor? {
         guard let card = store.showcaseCards.randomElement(), var item = store.showItems((cards: [card], sealed: [])).first
         else { return nil }
-        item.pc = true
         item.showcase = true
+        item.showcasePrice = store.showcasePrice(card)
+        return showcaseBuyer(item, name: name, line: "That's quite a showcase. I know it's not on the table, but")
+    }
+
+    /// A buyer for a card in the store showcase, at the counter.
+    func makeStoreShowcaseBuyer() -> Visitor? {
+        guard let item = table.filter(\.showcase).randomElement() else { return nil }
+        return showcaseBuyer(item, name: Self.names.randomElement() ?? "A collector", line: "Can I see the \(item.name) in your showcase?")
+    }
+
+    private func showcaseBuyer(_ item: ShowItem, name: String, line: String) -> Visitor {
         let ask = asking(item)
-        let top = max(ask, item.market * Double.random(in: Balance.showcaseBuyerTop))
-        return Visitor(type: .collector, name: name, intent: .buy, item: item, limit: top, offer: ask, patience: 2,
-                       line: "That's quite a showcase. I know it's not on the table, but I'd pay \(money(ask)) for the \(item.name).")
+        let top = Self.round(item.market * Double.random(in: Balance.showcaseBuyerTop))
+        let offer = min(ask, top)
+        return Visitor(type: .collector, name: name, intent: .buy, item: item, limit: top, offer: offer, patience: 2,
+                       line: line + (offer >= ask ? " I'll pay your \(money(ask)) for the \(item.name)."
+                                                  : line.hasSuffix("?") ? " Would you take \(money(offer)) for it?"
+                                                  : " would you take \(money(offer)) for the \(item.name)?"))
     }
 }

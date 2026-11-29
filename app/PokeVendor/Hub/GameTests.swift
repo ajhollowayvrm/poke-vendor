@@ -64,6 +64,7 @@ final class GameTests {
         timed("editions", editions)
         timed("listLines", listLines)
         timed("storeWebsite", storeWebsite)
+        timed("storeShowcase", storeShowcase)
         timed("seasons", seasonsAndSave)
         timed("opportunities", opportunities)
         timed("boxes", boxes)
@@ -156,6 +157,45 @@ final class GameTests {
         store.stockStore(Set(store.stockable.cards.map(\.id)))
         for _ in 0..<30 { nextDay() }
         check(store.data.ledger.contains { $0.label.contains("· Your website ·") }, "website: nothing on the website sold in 30 days")
+    }
+
+    /// The store showcase: a store fixture, a card in one case at most, the showcase price, more customers, the card
+    /// leaves the case when it leaves the store, and the gift to the kid at the case.
+    private func storeShowcase() {
+        fresh()
+        store.testOpenCardStore(.stripMall, term: 1)
+        store.data.businessCash = 10_000
+        guard let dear = prismatic.max(by: { ($0.market ?? 0) < ($1.market ?? 0) }) else { return check(false, "showcase: no card") }
+        let id = store.addTestSlab(dear, grade: SlabGrade(company: .psa, grade: 10))
+        guard let card = store.card(id), card.market >= Balance.showcaseMinValue else {
+            return check(false, "showcase: the test slab is under \(money(Balance.showcaseMinValue))")
+        }
+        check(store.storeShowcaseBlock(card) != nil, "showcase: a card went in the store showcase with no fixture")
+        let traffic = store.expectedCustomers(day: store.day)
+        store.buyFixture(.showcase)
+        check(store.hasStoreShowcase, "showcase: the fixture did not buy")
+        store.addToStoreShowcase(id)
+        guard let inCase = store.card(id) else { return check(false, "showcase: the card is gone") }
+        check(inCase.inShowcase && GameStore.isInStore(inCase.status) && store.storeShowcaseCards.count == 1 && store.showcaseCards.isEmpty,
+              "showcase: the card is not in the store showcase alone")
+        check(store.showcaseBlock(inCase) != nil, "showcase: a store showcase card can go in the table showcase too")
+        check(abs(store.storePrice(card: inCase) - ShowSession.round(inCase.realMarket * Balance.showcaseDefaultPremium)) < 0.01,
+              "showcase: the default store price is not \(Balance.showcaseDefaultPremium)× market")
+        store.setShowcasePrice(id, inCase.realMarket * 1.05)
+        check(abs(store.storePrice(card: store.card(id)!) - (inCase.realMarket * 1.05 * 100).rounded() / 100) < 0.01,
+              "showcase: the typed price is not the store price")
+        check(store.storeShowcaseDraw > 0 && store.expectedCustomers(day: store.day) > traffic, "showcase: the store showcase brings no more customers")
+        check(store.storeLoanable.cards.allSatisfy { $0.id != id }, "showcase: a store showcase card can go to a show")
+        check(store.websiteListing(store.card(id)!) == nil, "showcase: a store showcase card is on the website")
+        // Out of the store: out of the case, and not into the table showcase.
+        store.takeBackFromStore([id])
+        check(store.card(id).map { !$0.inShowcase } ?? false, "showcase: a card left the store and stayed in a showcase")
+        // The gift: the card leaves, and reputation goes up.
+        store.addToStoreShowcase(id)
+        let rep = store.data.reputation
+        _ = store.giveShowcaseCard(id, to: "A kid", at: "the store")
+        check(store.card(id) == nil && store.data.reputation > rep, "showcase: the gift did not take the card or pay reputation")
+        check(Balance.showcaseBuyerTop.upperBound <= 1.2 + 0.0001, "showcase: a buyer pays more than 20% over market")
     }
 
     /// The short line on a card row: rarity code, variant, and set name.

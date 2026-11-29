@@ -498,13 +498,15 @@ struct OwnedCard: Codable, Identifiable, Hashable {
     var masterSet: Bool?
     /// In the showcase (docs/08-ui-direction.md, The showcase). Optional, so old saves still load.
     var showcase: Bool?
+    /// The price the player set for a showcase card. Nil: the default showcase price (Model/Showcase.swift).
+    var showcasePrice: Double?
     /// Store stock that is out at a show or a meet. It goes back to the store when the visit ends (Model/StoreLoans.swift).
     var fromStore: Bool?
 
     /// The save key of `pc` stays "keep", so old saves still load.
     enum CodingKeys: String, CodingKey {
         case id, print, setSlug, acquired, paid, ripID, pc = "keep", condition, grade, status, acquiredDay, fake, fakeKnown
-        case verified, onlineListing, shelfFactor, masterSet, showcase, fromStore
+        case verified, onlineListing, shelfFactor, masterSet, showcase, showcasePrice, fromStore
     }
 
     var isKnownFake: Bool { fake != nil && fakeKnown == true }

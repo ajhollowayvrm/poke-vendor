@@ -248,6 +248,14 @@ extension ShowSession {
             line = "I love this \(item.name), but payday is in two weeks. Can you hold it if I put \(money(Self.round(e.price * Balance.holdDeposit))) down now?"
         case .shoplifter:
             guard !table.isEmpty else { return nil }
+            // A store showcase card: someone stares at it. The case is locked, so they are honest (Model/Showcase.swift).
+            if let card = table.filter(\.showcase).randomElement(), Double.random(in: 0..<1) < Balance.showcaseStareShare {
+                e.item = card
+                e.honest = true
+                type = .kid
+                line = "(A kid stands at the showcase and stares at the \(card.name). They have not moved in ten minutes.)"
+                break
+            }
             e.honest = Double.random(in: 0..<1) >= Balance.shoplifterGuilty
             let tell = Double.random(in: 0..<1) < (e.honest ? Balance.shoplifterTellInnocent : Balance.shoplifterTellGuilty)
             type = .kid
@@ -475,8 +483,26 @@ extension ShowSession {
                 note = "You caught \(v.name) with a card in their sleeve. They put it back and ran."
             }
             finish(minutes: .random(in: 4...6))
+        case .tell:
+            // The kid at the showcase: the player tells them about the card.
+            guard let item = e.item else { return }
+            store.nudgeLoyalty(Double(Balance.showcaseTellLoyalty))
+            store.addReputation(1)
+            if Double.random(in: 0..<1) < Balance.showcaseTellPostChance {
+                store.counterReview(5, "The owner told my kid the whole story of the \(item.name) in the showcase. So kind.")
+                note = "You told \(v.name) all about the \(item.name). Their parent left a 5-star review."
+            } else {
+                note = "You told \(v.name) all about the \(item.name). They left with a big smile."
+            }
+            finish(minutes: 5)
+        case .give:
+            guard let item = e.item else { return }
+            removeFromTable([item.id])
+            note = store.giveShowcaseCard(item.id, to: v.name, at: venue.name)
+            finish(minutes: .random(in: 4...6))
+            Haptics.hit()
         case .ignore:
-            if !e.honest, let taken = table.filter({ $0.market <= Balance.shoplifterMaxValue && !$0.pc }).randomElement() {
+            if !e.honest, let taken = table.filter({ $0.market <= Balance.shoplifterMaxValue && !$0.pc && !$0.showcase }).randomElement() {
                 store.loseToScam(taken.id, name: taken.name, venue: venue.name)
                 removeFromTable([taken.id])
                 note = "Later, you saw that the \(taken.name) was gone."
@@ -487,7 +513,7 @@ extension ShowSession {
         }
     }
 
-    enum ShoplifterAnswer { case watch, help, callOut, ignore }
+    enum ShoplifterAnswer { case watch, help, callOut, ignore, tell, give }
 
     /// The honest price check. Sometimes they then offer to sell it at a fair price.
     func priceCheckHonest() {

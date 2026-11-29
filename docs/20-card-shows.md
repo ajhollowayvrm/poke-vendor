@@ -314,10 +314,11 @@ does not use the bins.
   - 65% of whales want one of the dearest third of the table items.
     Their top price is 100% to 115% of market (of the PC price for a PC
     item).
-  - 35% ask about a showcase card. The card is not on the table, but
-    they open at the PC price (130% of market), and their top price is
-    130% to 160% of market. The player cannot sell under the PC price.
-    A sale removes the card from the showcase.
+  - 35% ask about a showcase card. The card is not on the table. Their
+    top price is 100% to 120% of market. At or over the card's showcase
+    price, they pay the price. Under it, they offer their top, and the
+    player can take it or haggle. A sale removes the card from the
+    showcase.
 - **Followers and reputation.** Each visit with the showcase out pays
   once when the table opens: reputation +1 (+2 for a showcase of $10,000
   or more), and followers of 1.5 times the square root of the showcase

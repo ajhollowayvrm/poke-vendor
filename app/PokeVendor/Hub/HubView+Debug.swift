@@ -142,6 +142,7 @@ extension HubView {
                 nav.path = [.auctions]
             case "job": nav.path = [.job]
             case "upgrades": nav.path = [.upgrades]
+            case "showcasecard": nav.path = (store.showcaseCards.first ?? store.storeShowcaseCards.first).map { [.card($0.id)] } ?? []
             case "cardstore": nav.path = [.cardStore]
             case "wholesale": store.addReputation(400); nav.path = [.buy, .wholesale]
             case "splits": store.addReputation(400); store.testSplitInvite(); nav.path = [.buy, .caseSplits]

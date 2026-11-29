@@ -540,8 +540,8 @@ final class GameStore {
     /// Collection value counts the PC, the master sets, and the showcase (docs/03-currencies.md, Collection value).
     var collectionValue: Double {
         data.sealed.filter(\.pc).reduce(0) { $0 + market(of: $1) }
-            + data.raw.filter(\.setAside).reduce(0) { $0 + $1.market }
-            + data.slabs.filter(\.setAside).reduce(0) { $0 + $1.market }
+            + data.raw.filter { $0.setAside && !Self.isInStore($0.status) }.reduce(0) { $0 + $1.market }
+            + data.slabs.filter { $0.setAside && !Self.isInStore($0.status) }.reduce(0) { $0 + $1.market }
     }
 
     func isPC(_ id: UUID) -> Bool {

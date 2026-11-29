@@ -193,6 +193,44 @@ sell sheet is the same as for any listing (see
 - **Take it back**: the item leaves the store and stays listed.
 - **Close or eviction**: the online listings end.
 
+### The store showcase
+
+The store showcase is a store fixture ($1,000, from the business
+account). It is a lit case for 6 store cards of $1,000 or more. The
+table showcase (the showcase case upgrade) stays the case for personal
+cards. A card is in one case at most.
+
+- **Put a card in**: from the card's detail screen ("Store case"), the
+  Showcase section, or the menu on a shelf row. A card on the shelf goes
+  in where it is. A personal card moves to the store first, so it needs
+  room in the cases. A card with an online listing, a PC card, or a
+  master set card cannot go in.
+- **The price**: each card has a showcase price (see
+  [08-ui-direction.md](08-ui-direction.md#the-showcase)). It is the
+  card's shelf price.
+- **Buyers**: a store customer looks at a showcase card 2 times as
+  often as at a shelf card of the same value. A buyer pays at most 20%
+  over market. At the counter, regular buyers do not pick showcase
+  cards. A showcase buyer comes instead: the table whale rule, by the
+  store showcase value (3% plus 1.5% times the square root of the value
+  in thousands, at most 12% of visitors).
+- **More customers**: 5% times the square root of the store showcase
+  value in thousands, at most 15%.
+- **Stays in the case**: a showcase card does not go to shows, is not
+  in "List all online", and is not on the store website. When it leaves
+  the store (Take back, To personal, or the store closes), it leaves the
+  showcase too.
+- **BY THE CASE**: when the store showcase holds a card, half of these
+  counter events are a kid who stares at a showcase card. The case is
+  locked, so the kid is honest. The player can:
+  - **Tell them about it**: 5 minutes, loyalty +1, reputation +1, and a
+    30% chance of a 5-star review.
+  - **Give it to them**: the card leaves the store. Reputation goes up
+    by 5, plus 1 for each $500 of market, at most 25. Loyalty +5, a
+    5-star review, followers (8 times the square root of the market,
+    with a social account), and a good story.
+  - **Let them look**: nothing happens.
+
 ### The store website
 
 The store website is an upgrade (see

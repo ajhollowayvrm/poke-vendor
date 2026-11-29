@@ -318,77 +318,150 @@ struct MasterSetDetailView: View {
     }
 }
 
+/// The price of a showcase card: a text field, and how far it is over or under market (Model/Showcase.swift).
+struct ShowcasePriceBox: View {
+    @Environment(GameStore.self) private var store
+    let card: OwnedCard
+    @State private var text = ""
+
+    var body: some View {
+        let price = store.showcasePrice(card)
+        let market = card.realMarket
+        let share = market > 0 ? (price / market - 1) * 100 : 0
+        let top = (Balance.showcaseBuyerTop.upperBound - 1) * 100
+        DetailBox(title: GameStore.isInStore(card.status) ? "Store showcase price" : "Showcase price") {
+            HStack {
+                Text("$").font(.body.monospaced()).foregroundStyle(Theme.muted)
+                TextField("Price", text: $text)
+                    .keyboardType(.decimalPad)
+                    .font(.body.monospaced())
+                    .onSubmit(apply)
+                    .onChange(of: text) { _, _ in apply() }
+                if card.showcasePrice != nil {
+                    Button("Reset") {
+                        store.setShowcasePrice(card.id, nil)
+                        text = String(format: "%.2f", store.showcasePrice(card))
+                    }
+                    .font(.caption)
+                    .buttonStyle(.borderless)
+                }
+            }
+            Text(abs(share) < 0.5 ? "At market (\(money(market)))"
+                 : "\(Int(abs(share).rounded()))% \(share > 0 ? "over" : "under") market (\(money(market)))")
+                .font(.caption.monospaced())
+                .foregroundStyle(share > top + 0.5 ? Theme.orange : Theme.cyan)
+            Text(share > top + 0.5
+                 ? "Buyers pay at most \(Int(top))% over market. At this price, the card does not sell."
+                 : "Buyers pay at most \(Int(top))% over market. A higher price sells less often.")
+                .font(.caption2).foregroundStyle(Theme.muted)
+        }
+        .onAppear { text = String(format: "%.2f", price) }
+    }
+
+    private func apply() {
+        let digits = text.filter { $0.isNumber || $0 == "." }
+        guard let value = Double(digits), value > 0 else { return }
+        if abs(value - store.showcasePrice(card)) >= 0.005 { store.setShowcasePrice(card.id, value) }
+    }
+}
+
 /// The showcase: the player's biggest cards, $1,000 or more each, in a lit case (docs/08-ui-direction.md, The showcase).
 struct ShowcaseSection: View {
     @Environment(GameStore.self) private var store
     @Environment(AppNav.self) private var nav
+    /// The case the tab shows, when the player has both: the table showcase or the store showcase.
+    @AppStorage("showcaseStoreCase") private var storeCase = false
 
     var body: some View {
-        if !store.hasUpgrade(.showcaseCase) {
-            VStack(spacing: 10) {
-                EmptyTab(text: "The showcase holds your biggest cards: \(money(Balance.showcaseMinValue)) or more each. "
-                             + "Bring it to a table for more visitors, more whales, and followers. Buy the showcase case "
-                             + "(\(money(Balance.showcaseCost))) in Upgrades.")
-                Button("Open Upgrades") { nav.path.append(.upgrades) }
-                    .buttonStyle(.bordered)
-                    .padding(.bottom, 16)
-            }
-            .background(Theme.surface)
-            .framed()
-        } else {
-            let cards = store.showcaseCards
-            let candidates = (store.data.slabs + store.data.raw)
-                .filter { !$0.inShowcase && $0.status == nil && !$0.isKnownFake && $0.market >= Balance.showcaseMinValue }
-                .sorted { $0.market > $1.market }
-            VStack(spacing: 14) {
-                HStack(spacing: 0) {
-                    StatCell(label: "Showcase value", value: money(store.showcaseValue))
-                    StatCell(label: "Cards", value: "\(cards.count) of \(Balance.showcaseSlots)")
+        let both = store.hasUpgrade(.showcaseCase) && store.hasStoreShowcase
+        let showStore = store.hasStoreShowcase && (storeCase || !store.hasUpgrade(.showcaseCase))
+        VStack(spacing: 14) {
+            if both {
+                Picker("Case", selection: $storeCase) {
+                    Text("Table case").tag(false)
+                    Text("Store case").tag(true)
                 }
-                .padding(12)
+                .pickerStyle(.segmented)
+            }
+            if showStore {
+                caseView(cards: store.storeShowcaseCards, value: store.storeShowcaseValue,
+                         note: "The store showcase sells at the store at each card's price, and brings more customers. A card on the shelf goes in where it is. A personal card moves to the store.",
+                         candidates: (store.data.slabs + store.data.raw).filter { store.storeShowcaseBlock($0) == nil }.sorted { $0.market > $1.market },
+                         add: { store.addToStoreShowcase($0) })
+            } else if store.hasUpgrade(.showcaseCase) {
+                caseView(cards: store.showcaseCards, value: store.showcaseValue,
+                         note: "Bring the table showcase to a show for more visitors and whales. A whale can ask to buy a card at its price.",
+                         candidates: (store.data.slabs + store.data.raw).filter { store.showcaseBlock($0) == nil }.sorted { $0.market > $1.market },
+                         add: { store.addToShowcase($0) })
+            } else {
+                VStack(spacing: 10) {
+                    EmptyTab(text: "The showcase holds your biggest cards: \(money(Balance.showcaseMinValue)) or more each. "
+                                 + "Bring it to a table for more visitors, more whales, and followers. Buy the showcase case "
+                                 + "(\(money(Balance.showcaseCost))) in Upgrades. With a store, the store showcase is on the store's Setup tab.")
+                    Button("Open Upgrades") { nav.path.append(.upgrades) }
+                        .buttonStyle(.bordered)
+                        .padding(.bottom, 16)
+                }
                 .background(Theme.surface)
                 .framed()
-                if cards.isEmpty {
-                    EmptyTab(text: "The case is empty. Add a card of \(money(Balance.showcaseMinValue)) or more.")
-                        .background(Theme.surface)
-                        .framed()
-                } else {
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 16) {
-                        ForEach(cards) { card in
-                            Button { nav.path.append(.card(card.id)) } label: {
-                                VStack(spacing: 6) {
-                                    CardOrSlab(image: card.print.image, name: card.print.name, grade: card.grade,
-                                               subgrades: card.slabSubgrades, certID: card.id)
-                                        .aspectRatio(card.grade == nil ? 63.0 / 88.0 : SlabView.ratio, contentMode: .fit)
-                                        .shadow(color: Theme.cyan.opacity(0.35), radius: 10)
-                                    Text(card.print.name).font(.subheadline.weight(.medium)).lineLimit(1)
-                                    Text(card.grade?.label ?? card.condition.wear.short)
-                                        .font(.caption.monospaced()).foregroundStyle(Theme.cyan)
-                                    Text(money(card.market)).font(.subheadline.monospaced().weight(.semibold))
-                                }
-                                .padding(10)
-                                .frame(maxWidth: .infinity)
-                                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
+            }
+        }
+    }
+
+    private func caseView(cards: [OwnedCard], value: Double, note: String, candidates: [OwnedCard], add: @escaping (UUID) -> Void) -> some View {
+        VStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 0) {
+                    StatCell(label: "Showcase value", value: money(value))
+                    StatCell(label: "Cards", value: "\(cards.count) of \(Balance.showcaseSlots)")
                 }
-                if !candidates.isEmpty, cards.count < Balance.showcaseSlots {
-                    TitledGroup(title: "Cards that can go in", count: candidates.count, list: "showcase") {
-                        ForEach(candidates) { card in
-                            HStack(spacing: 10) {
-                                CardRow(card: card)
-                                Button("Add") { store.addToShowcase(card.id) }
-                                    .buttonStyle(.bordered)
-                            }
-                            .padding(12)
-                            .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
-                        }
-                    }
+                Text(note).font(.caption).foregroundStyle(Theme.muted)
+            }
+            .padding(12)
+            .background(Theme.surface)
+            .framed()
+            if cards.isEmpty {
+                EmptyTab(text: "The case is empty. Add a card of \(money(Balance.showcaseMinValue)) or more.")
                     .background(Theme.surface)
                     .framed()
+            } else {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 16) {
+                    ForEach(cards) { card in
+                        Button { nav.path.append(.card(card.id)) } label: {
+                            VStack(spacing: 6) {
+                                CardOrSlab(image: card.print.image, name: card.print.name, grade: card.grade,
+                                           subgrades: card.slabSubgrades, certID: card.id)
+                                    .aspectRatio(card.grade == nil ? 63.0 / 88.0 : SlabView.ratio, contentMode: .fit)
+                                    .shadow(color: Theme.cyan.opacity(0.35), radius: 10)
+                                Text(card.print.name).font(.subheadline.weight(.medium)).lineLimit(1)
+                                Text(card.grade?.label ?? card.condition.wear.short)
+                                    .font(.caption.monospaced()).foregroundStyle(Theme.cyan)
+                                Text(money(store.showcasePrice(card))).font(.subheadline.monospaced().weight(.semibold))
+                                Text("mkt \(money(card.market))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                            }
+                            .padding(10)
+                            .frame(maxWidth: .infinity)
+                            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
+                Text("Tap a card to set its price or take it out.").font(.caption).foregroundStyle(Theme.muted)
+            }
+            if !candidates.isEmpty, cards.count < Balance.showcaseSlots {
+                TitledGroup(title: "Cards that can go in", count: candidates.count, list: "showcase") {
+                    ForEach(candidates) { card in
+                        HStack(spacing: 10) {
+                            CardRow(card: card)
+                            Button("Add") { add(card.id) }
+                                .buttonStyle(.bordered)
+                        }
+                        .padding(12)
+                        .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+                    }
+                }
+                .background(Theme.surface)
+                .framed()
             }
         }
     }
