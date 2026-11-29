@@ -212,6 +212,7 @@ struct MasterSetDetailView: View {
     let slug: String
     @State private var missingOnly = false
     @State private var confirmAddAll = false
+    @State private var confirmStop = false
 
     var body: some View {
         let progress = store.masterSetProgress(slug)
@@ -268,12 +269,41 @@ struct MasterSetDetailView: View {
                 Text("An empty slot with OWNED: you have a free copy in Inventory or the PC. Tap Add all, or open the card and tap Master set.")
                     .font(.caption)
                     .foregroundStyle(Theme.muted)
+                if store.isMasterSetStarted(slug) {
+                    Button(role: .destructive) { confirmStop = true } label: {
+                        Text("Stop this master set").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(Theme.orange)
+                    .padding(.top, 8)
+                    .confirmationDialog("Stop the \(SetLibrary.set(slug).name) master set?", isPresented: $confirmStop,
+                                        titleVisibility: .visible) {
+                        Button("Stop the master set", role: .destructive) {
+                            store.stopMasterSet(slug)
+                            if !nav.path.isEmpty { nav.path.removeLast() }
+                        }
+                    } message: {
+                        Text(stopMessage(cards: filled.count))
+                    }
+                }
             }
             .padding(16)
         }
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle("Master set")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// What stopping the set does: the binder empties, a completed set keeps its reward, and a chase series ends.
+    private func stopMessage(cards: Int) -> String {
+        var lines = ["The \(cards) card\(cards == 1 ? "" : "s") in the binder go\(cards == 1 ? "es" : "") back to your Inventory."]
+        if store.isMasterSetCompleted(slug) { lines.append("You keep the reward for the completed set. It does not pay again.") }
+        if store.series(.masterSet)?.setSlug == slug {
+            lines.append(store.isMasterSetCompleted(slug) ? "Your Master set chase series ends."
+                         : "Your Master set chase series ends before its finale, and your followers notice.")
+        }
+        lines.append("You can start the set again later.")
+        return lines.joined(separator: " ")
     }
 
     /// One copy goes in for each empty slot. The message says where the cards come from and what they are worth.

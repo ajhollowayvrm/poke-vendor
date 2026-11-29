@@ -113,6 +113,7 @@ extension GameStore {
         guard !slugs.isEmpty else { return [:] }
         let binder = masterSetCards
         let started = Set(data.startedMasterSets.keys).union(binder.map(\.setSlug)).union(data.completedMasterSets.keys)
+            .subtracting(data.stoppedMasterSets.keys)
         var out: [String: Set<String>] = [:]
         for slug in slugs where started.contains(slug) {
             let have = Set(binder.filter { $0.setSlug == slug }.map(\.masterKey))
@@ -145,6 +146,7 @@ extension GameStore {
     /// A save from an older build has no started sets, so its binders and completed sets count as started.
     var startedMasterSetSlugs: Set<String> {
         Set(data.startedMasterSets.keys).union(masterSetCards.map(\.setSlug)).union(data.completedMasterSets.keys)
+            .subtracting(data.stoppedMasterSets.keys)
     }
 
     func isMasterSetStarted(_ slug: String) -> Bool { startedMasterSetSlugs.contains(slug) }
@@ -152,8 +154,30 @@ extension GameStore {
     /// Starts an empty binder for the set.
     func startMasterSet(_ slug: String) {
         guard !isMasterSetStarted(slug) else { return }
+        data.stoppedMasterSets[slug] = nil
         data.startedMasterSets[slug] = data.day
         log("You started the \(SetLibrary.set(slug).name) master set.")
+        save()
+    }
+
+    /// Stops a master set. The cards in its binder go back to the regular Inventory. A completed set keeps its reward,
+    /// and it does not pay again when the player starts it again. A Master set chase series on the set ends: before
+    /// its finale, that costs authenticity (endSeries).
+    func stopMasterSet(_ slug: String) {
+        guard isMasterSetStarted(slug) else { return }
+        var back = 0
+        for i in data.raw.indices where data.raw[i].inMasterSet && data.raw[i].setSlug == slug {
+            data.raw[i].masterSet = nil
+            back += 1
+        }
+        for i in data.slabs.indices where data.slabs[i].inMasterSet && data.slabs[i].setSlug == slug {
+            data.slabs[i].masterSet = nil
+            back += 1
+        }
+        data.startedMasterSets[slug] = nil
+        data.stoppedMasterSets[slug] = data.day
+        if let s = series(.masterSet), s.setSlug == slug { endSeries(s.id, quit: !isMasterSetCompleted(slug)) }
+        log("You stopped the \(SetLibrary.set(slug).name) master set. \(back) card\(back == 1 ? "" : "s") went back to your Inventory.")
         save()
     }
 

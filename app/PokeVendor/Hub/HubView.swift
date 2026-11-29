@@ -402,6 +402,7 @@ struct HubView: View {
             ActionTile(title: "Inventory", icon: "shippingbox") { nav.path.append(.inventory(.sealed)) }
             ActionTile(title: "Store", icon: "storefront") { nav.path.append(.cardStore) }
             ActionTile(title: "Buy", icon: "cart") { nav.path.append(.buy) }
+            ActionTile(title: "Calendar", icon: "calendar") { nav.path.append(.calendar) }
             if store.hasAccount {
                 ActionTile(title: "Post", icon: "square.and.pencil") { nav.path.append(.social) }
             } else {
@@ -414,6 +415,7 @@ struct HubView: View {
         DetailBox(title: "Plans for today") {
             jobRows
             seriesRows
+            dueRows
             // Today's store decision, for example the news crew interview. The second choice happens at End Day.
             if let d = store.pendingDecision {
                 Button { decisionOpen = true } label: {
@@ -554,6 +556,74 @@ struct HubView: View {
             Button("Just browse") { goToMeet(kind, browse: true) }
         } message: { _ in
             Text("Just browse: no spot. Pack a bag, look through other people's binders, and buy or trade. Nothing of yours is for sale.")
+        }
+    }
+
+    /// Things with a deadline today or soon: Rip & Ship orders to ship, store orders and holds, cards that a vendor
+    /// holds for the player, sponsor posts, bills, and a store event today.
+    @ViewBuilder private var dueRows: some View {
+        let today = store.day
+        let ship = store.ordersToShip.filter { store.shipByDay($0) <= today }
+        if !ship.isEmpty {
+            let late = ship.filter { store.shipByDay($0) < today }.count
+            Button { nav.path.append(.shipQueue) } label: {
+                ChevronRow(icon: "shippingbox", title: "Ship \(ship.count) Rip & Ship order\(ship.count == 1 ? "" : "s")",
+                           detail: late > 0 ? "\(late) late · a buyer can call out a late order" : "Due today", accent: true)
+            }
+            .buttonStyle(.plain)
+        }
+        let orders = store.specialOrders.filter { $0.dueDay - today <= 1 }
+        let holds = store.storeHolds.filter { $0.dueDay <= today }
+        if !orders.isEmpty || !holds.isEmpty {
+            let first = orders.min { $0.dueDay < $1.dueDay }
+            Button { nav.path.append(.cardStore) } label: {
+                ChevronRow(icon: "list.clipboard",
+                           title: orders.isEmpty ? "Store hold\(holds.count == 1 ? "" : "s") end today"
+                                                 : "Special order\(orders.count == 1 ? "" : "s") due",
+                           detail: first.map { "Find a \($0.print.name) for \($0.customer) · \($0.dueDay <= today ? "today" : "tomorrow")" }
+                               ?? "\(holds.count) hold\(holds.count == 1 ? "" : "s") · Orders and holds on the store screen",
+                           accent: !orders.isEmpty)
+            }
+            .buttonStyle(.plain)
+        }
+        let saved = store.data.saved.filter { $0.accepted && $0.untilDay >= today && $0.untilDay - today <= 1 }
+        ForEach(saved) { item in
+            Button { nav.path.append(.contacts) } label: {
+                ChevronRow(icon: "hand.raised", title: "Pick up \(item.name)",
+                           detail: "\(store.contact(item.contactID)?.name ?? "A vendor") holds it for \(money(item.price)) · until \(item.untilDay == today ? "today" : "tomorrow")",
+                           accent: true)
+            }
+            .buttonStyle(.plain)
+        }
+        let sponsors = store.data.social.offers.filter { o in
+            o.accepted && o.postsDone < o.posts && (o.deadlineDay.map { $0 - today <= 2 } ?? false)
+        }
+        ForEach(sponsors) { o in
+            let left = (o.deadlineDay ?? today) - today
+            Button { nav.path.append(.social) } label: {
+                ChevronRow(icon: "megaphone", title: "Sponsor posts for \(o.brand)",
+                           detail: "\(o.posts - o.postsDone) left · due \(left <= 0 ? "today" : left == 1 ? "tomorrow" : "in \(left) days")",
+                           accent: true)
+            }
+            .buttonStyle(.plain)
+        }
+        // Rent and grading bills have their own rows, and wages pay at End Day.
+        let bills = store.walletBills.filter { b in
+            b.id != "rent" && b.id != "wages" && !b.id.hasPrefix("grading-") && (b.urgent || (b.dueIn ?? 0) <= 0)
+        }
+        if !bills.isEmpty {
+            Button { nav.path.append(.wallet) } label: {
+                ChevronRow(icon: "doc.text", title: "Bill\(bills.count == 1 ? "" : "s") due today · \(money(bills.reduce(0) { $0 + $1.amount }))",
+                           detail: bills.map(\.title).joined(separator: ", "), accent: bills.contains { $0.urgent || $0.payment != nil })
+            }
+            .buttonStyle(.plain)
+        }
+        ForEach(store.storeEventEntries(day: today)) { e in
+            Button { nav.path.append(.cardStore) } label: {
+                ChevronRow(icon: "gamecontroller", title: "\(e.title.components(separatedBy: " · ").first ?? e.title) at your store",
+                           detail: e.detail + " · staff or you must be there")
+            }
+            .buttonStyle(.plain)
         }
     }
 

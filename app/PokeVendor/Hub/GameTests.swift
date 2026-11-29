@@ -246,6 +246,17 @@ final class GameTests {
             store.addToMasterSet([one.id])
             check(store.data.reputation == paid, "a master set paid twice")
         }
+
+        // Stop: the binder empties into Inventory, the set is not started, and a restart does not pay again.
+        let paidBefore = store.data.reputation
+        store.stopMasterSet(slug)
+        check(!store.isMasterSetStarted(slug) && !store.masterSetCards.contains { $0.setSlug == slug },
+              "a stopped master set is still started, or its binder still holds cards")
+        check(store.masterSetMissing(slug) == nil && store.masterSetNeeds([slug]).isEmpty, "a stopped master set still marks needed cards")
+        store.startMasterSet(slug)
+        check(store.isMasterSetStarted(slug) && store.data.stoppedMasterSets[slug] == nil, "a stopped master set did not start again")
+        store.addToMasterSet(Set(store.masterSetSpares(slug).map(\.id)))
+        check(store.isMasterSetCompleted(slug) && store.data.reputation == paidBefore, "a restarted master set paid again")
     }
 
     /// PSA upcharges to the cheapest level that covers the graded value, for the fee difference.

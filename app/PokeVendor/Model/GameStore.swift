@@ -128,6 +128,9 @@ struct GameData: Codable {
     var completedMasterSets: [String: Int] = [:]
     /// The master sets the player started from the Master sets tab, by set slug, and the day of each.
     var startedMasterSets: [String: Int] = [:]
+    /// The master sets the player stopped, by set slug, and the day of each. A stopped set is not started, even with a
+    /// completed record. Starting it again takes it off this list.
+    var stoppedMasterSets: [String: Int] = [:]
     /// PSA orders that bill when the grades come back (docs/10-grading.md, Paying PSA).
     var gradingBills: [GradingBill] = []
     /// eBay collection lots for sale, the day they last changed, and the lots on their way (docs/33-collections.md).
@@ -260,6 +263,7 @@ extension GameData {
         machines = v(.machines, machines)
         completedMasterSets = v(.completedMasterSets, completedMasterSets)
         startedMasterSets = v(.startedMasterSets, startedMasterSets)
+        stoppedMasterSets = v(.stoppedMasterSets, stoppedMasterSets)
         gradingBills = v(.gradingBills, gradingBills)
         ebayLots = v(.ebayLots, ebayLots)
         ebayLotsDay = v(.ebayLotsDay, ebayLotsDay)
