@@ -241,7 +241,7 @@ extension ShowSession {
             type = .player
             line = "Do you have a \(print.name) from \(SetLibrary.set(slug).name)? I need it for my deck. I'd pay \(money(e.price)) if you can get one in a week."
         case .hold:
-            guard let item = table.filter({ asking($0) >= 40 && !$0.pc }).randomElement() else { return nil }
+            guard let item = table.filter({ asking($0) >= 40 && !$0.pc && !$0.showcase }).randomElement() else { return nil }
             e.item = item
             e.price = asking(item)
             type = .collector
@@ -279,7 +279,7 @@ extension ShowSession {
             // They pick two or three of the player's items for about the value of their slab.
             var picks: [ShowItem] = []
             var total = 0.0
-            for item in table.filter({ !$0.pc && $0.market < market }).shuffled() where picks.count < 3 {
+            for item in table.filter({ !$0.pc && !$0.showcase && $0.market < market }).shuffled() where picks.count < 3 {
                 if total + item.market <= market * 1.1 {
                     picks.append(item)
                     total += item.market
@@ -297,7 +297,7 @@ extension ShowSession {
             intent = .trade
             line = "I want to trade up. My \(print.name) \(grade.label) for your \(picks.map(\.name).joined(separator: " and "))?"
         case .tradeIn:
-            guard let item = table.filter({ asking($0) >= 15 && !$0.pc }).randomElement() else { return nil }
+            guard let item = table.filter({ asking($0) >= 15 && !$0.pc && !$0.showcase }).randomElement() else { return nil }
             var cards: [FloorListing] = []
             for _ in 0..<Int.random(in: 3...8) {
                 if let card = tradeCard(max: max(5, asking(item) * 0.5)) { cards.append(card) }

@@ -165,11 +165,12 @@ extension GameStore {
             return auctionListing(l, id: id)
         }
         var count = 0
-        for i in data.raw.indices where ids.contains(data.raw[i].id) && Self.isInStore(data.raw[i].status) {
+        // A store showcase card sells at the store only (Model/Showcase.swift).
+        for i in data.raw.indices where ids.contains(data.raw[i].id) && Self.isInStore(data.raw[i].status) && !data.raw[i].inShowcase {
             data.raw[i].onlineListing = listing(data.raw[i].id)
             count += 1
         }
-        for i in data.slabs.indices where ids.contains(data.slabs[i].id) && Self.isInStore(data.slabs[i].status) {
+        for i in data.slabs.indices where ids.contains(data.slabs[i].id) && Self.isInStore(data.slabs[i].status) && !data.slabs[i].inShowcase {
             data.slabs[i].onlineListing = listing(data.slabs[i].id)
             count += 1
         }

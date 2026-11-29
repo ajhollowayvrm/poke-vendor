@@ -40,6 +40,9 @@ struct StoreShelfControls: View {
                     Button("Remove online listing") { store.removeOnlineListing(id) }
                         .buttonStyle(.bordered)
                 }
+            } else if store.card(id)?.inShowcase == true {
+                // A store showcase card sells at the store only (Model/Showcase.swift).
+                Text("In the store showcase. It sells at the store at its showcase price.").font(.caption).foregroundStyle(Theme.muted)
             } else {
                 if let card = (store.data.raw + store.data.slabs).first(where: { $0.id == id }), let web = store.websiteListing(card) {
                     Text("On your website for \(money(web.price))").font(.subheadline)

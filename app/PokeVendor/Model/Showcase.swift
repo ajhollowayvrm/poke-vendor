@@ -1,11 +1,11 @@
 import Foundation
 
-// The showcases (docs/08-ui-direction.md, The showcase). Two lit cases for the player's biggest cards: $1,000 or more
-// each. The table showcase (the showcase case upgrade) holds personal cards and goes to tables: more people come, whales
-// come more often, some whales ask to buy a showcase card, and people post about it (docs/20-card-shows.md, The
-// showcase). The store showcase (a store fixture) holds store cards: more customers come, and the cards sell at the
-// store (docs/22-own-store.md, The store showcase). A card is in one case at most. Each card has a price that the
-// player sets. A buyer pays at most 20% over market.
+// The showcases (docs/08-ui-direction.md, The showcase). Two lit cases hold the player's biggest cards: $1,000 or more
+// each. The table showcase is the showcase case upgrade. It holds personal cards and goes to tables
+// (docs/20-card-shows.md, The showcase). There, more people come, and whales come more often. Some whales ask to buy a
+// showcase card. The store showcase is a store fixture. It holds store cards, brings more customers, and sells its
+// cards at the store (docs/22-own-store.md, The store showcase). A card is in one case at most. Each card has a price
+// that the player sets. A buyer pays at most 20% over market.
 
 extension Balance {
     static let showcaseCost = 750.0
@@ -73,7 +73,7 @@ extension GameStore {
         if card.inShowcase { return Self.isInStore(card.status) ? "The card is in the store showcase." : "The card is in the showcase." }
         if Self.isInStore(card.status) { return "The card is in the store. Move it to personal first." }
         if card.status != nil { return "The card has a status." }
-        return showcaseCommonBlock(card, full: showcaseCards.count >= Balance.showcaseSlots)
+        return showcaseCommonBlock(card, full: self.showcaseCards.count >= Balance.showcaseSlots)
     }
 
     /// Why the card cannot go into the store showcase, or nil when it can. A card on the shelf goes in where it is. A
@@ -85,14 +85,16 @@ extension GameStore {
         if card.status != nil, !Self.isInStore(card.status) { return "The card has a status." }
         if card.onlineListing != nil { return "The card is listed online. Remove the listing first." }
         if card.pc || card.inMasterSet { return "The card is in your PC or a master set." }
+        if card.market < Balance.showcaseMinValue { return "The showcase takes cards of \(money(Balance.showcaseMinValue)) or more." }
         if card.status == nil, storeCardsUsed >= storeCardSlots { return "The store's cases are full." }
-        return showcaseCommonBlock(card, full: storeShowcaseCards.count >= Balance.showcaseSlots)
+        return showcaseCommonBlock(card, full: self.storeShowcaseCards.count >= Balance.showcaseSlots)
     }
 
-    private func showcaseCommonBlock(_ card: OwnedCard, full: Bool) -> String? {
+    /// `full` is last and lazy: it scans the collection, so the cheap checks come first.
+    private func showcaseCommonBlock(_ card: OwnedCard, full: @autoclosure () -> Bool) -> String? {
         if card.isKnownFake { return "You know the card is a fake." }
         if card.market < Balance.showcaseMinValue { return "The showcase takes cards of \(money(Balance.showcaseMinValue)) or more." }
-        if full { return "The showcase is full: \(Balance.showcaseSlots) cards." }
+        if full() { return "The showcase is full: \(Balance.showcaseSlots) cards." }
         return nil
     }
 
@@ -174,10 +176,10 @@ extension GameStore {
         save()
     }
 
-    /// Takes a card out of the showcase, back to the regular Inventory.
+    /// Takes a card out of the showcase, back to the regular Inventory. Its showcase price goes too.
     func removeFromShowcase(_ id: UUID) {
-        if let i = data.raw.firstIndex(where: { $0.id == id }) { data.raw[i].showcase = nil }
-        if let i = data.slabs.firstIndex(where: { $0.id == id }) { data.slabs[i].showcase = nil }
+        if let i = data.raw.firstIndex(where: { $0.id == id }) { data.raw[i].showcase = nil; data.raw[i].showcasePrice = nil }
+        if let i = data.slabs.firstIndex(where: { $0.id == id }) { data.slabs[i].showcase = nil; data.slabs[i].showcasePrice = nil }
         save()
     }
 

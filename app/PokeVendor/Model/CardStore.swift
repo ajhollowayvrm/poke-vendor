@@ -352,12 +352,14 @@ extension GameStore {
             data.raw[i].status = back
             data.raw[i].onlineListing = nil
             data.raw[i].showcase = nil
+            data.raw[i].showcasePrice = nil
             count += 1
         }
         for i in data.slabs.indices where Self.isInStore(data.slabs[i].status) {
             data.slabs[i].status = back
             data.slabs[i].onlineListing = nil
             data.slabs[i].showcase = nil
+            data.slabs[i].showcasePrice = nil
             count += 1
         }
         for i in data.sealed.indices where Self.isInStore(data.sealed[i].status) {
@@ -533,11 +535,13 @@ extension GameStore {
             data.raw[i].status = data.raw[i].onlineListing.map(ItemStatus.listed)
             data.raw[i].onlineListing = nil
             data.raw[i].showcase = nil       // the store showcase stays at the store
+            data.raw[i].showcasePrice = nil
         }
         for i in data.slabs.indices where ids.contains(data.slabs[i].id) && Self.isInStore(data.slabs[i].status) {
             data.slabs[i].status = data.slabs[i].onlineListing.map(ItemStatus.listed)
             data.slabs[i].onlineListing = nil
             data.slabs[i].showcase = nil
+            data.slabs[i].showcasePrice = nil
         }
         for i in data.sealed.indices where ids.contains(data.sealed[i].id) && Self.isInStore(data.sealed[i].status) {
             data.sealed[i].status = data.sealed[i].onlineListing.map(ItemStatus.listed)

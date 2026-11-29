@@ -1664,7 +1664,8 @@ final class ShowSession {
     /// know each other: a regular asks for a deal (docs/38-loose-packs-and-straight-buys.md). A flipper always haggles.
     /// A buyer whose top is far under the ask still haggles.
     private func maybeStraightBuy(_ v: inout Visitor) {
-        guard v.intent == .buy, !v.straight, v.type != .flipper, let item = v.item, !item.pc, v.extra?.pc != true else { return }
+        // A showcase buyer has a hard top (Model/Showcase.swift): no sticker tolerance over it.
+        guard v.intent == .buy, !v.straight, v.type != .flipper, let item = v.item, !item.pc, !item.showcase, v.extra?.pc != true else { return }
         let ask = askingTotal(v)
         let atStore = venue.kind == .store
         let tolerance = atStore ? Balance.stickerToleranceStore : Balance.stickerToleranceShow
@@ -1709,7 +1710,7 @@ final class ShowSession {
 
     /// A trade: one or two of their cards, and sometimes cash, for one of the player's items.
     private func makeTrader() -> Visitor? {
-        guard let item = pick(table.filter { $0.market >= 8 && !store.isChallengeItem($0.id) }) else { return nil }
+        guard let item = pick(table.filter { $0.market >= 8 && !$0.showcase && !store.isChallengeItem($0.id) }) else { return nil }
         let target = item.dealMarket * Double.random(in: 0.8...1.02)
         var cards: [FloorListing] = []
         if let first = tradeCard(max: target * Double.random(in: 0.5...0.95)) { cards.append(first) }
@@ -1990,7 +1991,8 @@ final class ShowSession {
         if let price = v.flipPrice { return price }
         switch v.intent {
         // A PC item never goes under its PC price, so the player does not flip for one.
-        case .buy: return v.item == nil || v.item?.pc == true || v.extra?.pc == true ? nil : askingTotal(v)
+        // A showcase card does not flip either: it sells at its showcase price.
+        case .buy: return v.item == nil || v.item?.pc == true || v.item?.showcase == true || v.extra?.pc == true ? nil : askingTotal(v)
         case .sell: return v.offer
         case .trade: return nil
         }

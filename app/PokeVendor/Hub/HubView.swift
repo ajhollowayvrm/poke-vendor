@@ -234,6 +234,12 @@ struct HubView: View {
                                 text: "Find a \(first.print.name) for \(first.customer) by \(first.dueDay <= today ? "today" : "tomorrow")\(orders.count > 1 ? " (\(orders.count) orders due)" : "").",
                                 color: first.dueDay <= today ? Theme.orange : Theme.cyan, action: go(.cardStore)))
         }
+        let holds = store.storeHolds.filter { $0.dueDay <= today }
+        if !holds.isEmpty {
+            out.append(HubAlert(id: "holds", icon: "list.clipboard",
+                                text: "\(holds.count) store hold\(holds.count == 1 ? "" : "s") end\(holds.count == 1 ? "s" : "") today. If the customer does not come, you keep the deposit.",
+                                color: Theme.cyan, action: go(.cardStore)))
+        }
         for item in store.data.saved where item.accepted && item.untilDay >= today && item.untilDay - today <= 1 {
             out.append(HubAlert(id: "saved-\(item.id)", icon: "hand.raised",
                                 text: "Pick up the \(item.name) from \(store.contact(item.contactID)?.name ?? "a vendor") by \(item.untilDay == today ? "today" : "tomorrow").",
@@ -275,7 +281,9 @@ struct HubView: View {
             out.append(HubAlert(id: "debt-\(w.text)", icon: "creditcard", text: w.text, color: w.affordable ? Theme.cyan : Theme.orange, action: go(.loans)))
         }
         let bills = store.walletBills.filter { b in
-            !["rent", "wages", "storeRent", "incomeEstimate"].contains(b.id) && (b.urgent || (b.dueIn ?? 0) <= 0)
+            // Rent, taxes, and loans have their own alerts above.
+            !["rent", "wages", "storeRent", "incomeEstimate", "incomeTax", "salesTax"].contains(b.id) && !b.id.hasPrefix("loan-")
+                && (b.urgent || (b.dueIn ?? 0) <= 0)
         }
         if !bills.isEmpty {
             out.append(HubAlert(id: "bills", icon: "doc.text",
@@ -288,7 +296,8 @@ struct HubView: View {
                                 color: Theme.green, action: go(.store(.pokemonCenter))))
         }
         if store.hasUpgrade(.dropDiscord), store.isPokemonCenterDropLive(day: today + 1) {
-            out.append(HubAlert(id: "discord", icon: "bell", text: "Discord: a Pokemon Center drop is set for tomorrow.", color: Theme.cyan, action: {}))
+            out.append(HubAlert(id: "discord", icon: "bell", text: "Discord: a Pokemon Center drop is set for tomorrow.", color: Theme.cyan,
+                                action: go(.store(.pokemonCenter))))
         }
         return out
     }

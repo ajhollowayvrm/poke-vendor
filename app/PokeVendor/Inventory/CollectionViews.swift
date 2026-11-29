@@ -323,6 +323,7 @@ struct ShowcasePriceBox: View {
     @Environment(GameStore.self) private var store
     let card: OwnedCard
     @State private var text = ""
+    @FocusState private var typing: Bool
 
     var body: some View {
         let price = store.showcasePrice(card)
@@ -335,12 +336,17 @@ struct ShowcasePriceBox: View {
                 TextField("Price", text: $text)
                     .keyboardType(.decimalPad)
                     .font(.body.monospaced())
-                    .onSubmit(apply)
-                    .onChange(of: text) { _, _ in apply() }
-                if card.showcasePrice != nil {
+                    .focused($typing)
+                // The decimal pad has no return key, so Set saves the price. Leaving the field saves it too.
+                if let value = typed, abs(value - price) >= 0.005 {
+                    Button("Set") { apply(); typing = false }
+                        .font(.caption.weight(.semibold))
+                        .buttonStyle(.borderless)
+                } else if card.showcasePrice != nil {
                     Button("Reset") {
                         store.setShowcasePrice(card.id, nil)
-                        text = String(format: "%.2f", store.showcasePrice(card))
+                        // The default from the market, not from this view's old copy of the card.
+                        text = String(format: "%.2f", ShowSession.round(card.realMarket * Balance.showcaseDefaultPremium))
                     }
                     .font(.caption)
                     .buttonStyle(.borderless)
@@ -356,12 +362,24 @@ struct ShowcasePriceBox: View {
                 .font(.caption2).foregroundStyle(Theme.muted)
         }
         .onAppear { text = String(format: "%.2f", price) }
+        .onChange(of: typing) { _, now in if !now { apply() } }
+        .onDisappear(perform: apply)
+    }
+
+    /// The typed price. With a "." in the text, commas are group marks ("1,500.50"). With no ".", a comma followed by
+    /// 1 or 2 digits is the decimal mark ("1500,50"), and other commas are group marks ("1,500").
+    private var typed: Double? {
+        var t = text.filter { $0.isNumber || $0 == "." || $0 == "," }
+        if !t.contains("."), let comma = t.lastIndex(of: ","), (1...2).contains(t.distance(from: comma, to: t.endIndex) - 1) {
+            t.replaceSubrange(comma...comma, with: ".")
+        }
+        guard let value = Double(t.filter { $0 != "," }), value > 0 else { return nil }
+        return value
     }
 
     private func apply() {
-        let digits = text.filter { $0.isNumber || $0 == "." }
-        guard let value = Double(digits), value > 0 else { return }
-        if abs(value - store.showcasePrice(card)) >= 0.005 { store.setShowcasePrice(card.id, value) }
+        guard let value = typed, let now = store.card(card.id) else { return }
+        if abs(value - store.showcasePrice(now)) >= 0.005 { store.setShowcasePrice(card.id, value) }
     }
 }
 
@@ -386,12 +404,12 @@ struct ShowcaseSection: View {
             if showStore {
                 caseView(cards: store.storeShowcaseCards, value: store.storeShowcaseValue,
                          note: "The store showcase sells at the store at each card's price, and brings more customers. A card on the shelf goes in where it is. A personal card moves to the store.",
-                         candidates: (store.data.slabs + store.data.raw).filter { store.storeShowcaseBlock($0) == nil }.sorted { $0.market > $1.market },
+                         candidates: (store.data.slabs + store.data.raw).filter { $0.market >= Balance.showcaseMinValue && store.storeShowcaseBlock($0) == nil }.sorted { $0.market > $1.market },
                          add: { store.addToStoreShowcase($0) })
             } else if store.hasUpgrade(.showcaseCase) {
                 caseView(cards: store.showcaseCards, value: store.showcaseValue,
                          note: "Bring the table showcase to a show for more visitors and whales. A whale can ask to buy a card at its price.",
-                         candidates: (store.data.slabs + store.data.raw).filter { store.showcaseBlock($0) == nil }.sorted { $0.market > $1.market },
+                         candidates: (store.data.slabs + store.data.raw).filter { $0.market >= Balance.showcaseMinValue && store.showcaseBlock($0) == nil }.sorted { $0.market > $1.market },
                          add: { store.addToShowcase($0) })
             } else {
                 VStack(spacing: 10) {

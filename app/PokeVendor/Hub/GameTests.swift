@@ -187,9 +187,26 @@ final class GameTests {
         check(store.storeShowcaseDraw > 0 && store.expectedCustomers(day: store.day) > traffic, "showcase: the store showcase brings no more customers")
         check(store.storeLoanable.cards.allSatisfy { $0.id != id }, "showcase: a store showcase card can go to a show")
         check(store.websiteListing(store.card(id)!) == nil, "showcase: a store showcase card is on the website")
+        store.listOnline([id], channel: .ebay, price: { _ in 5_000 }, auctionDays: nil, insured: false)
+        check(store.card(id)?.onlineListing == nil, "showcase: a store showcase card got an online listing")
+        // At the counter, a showcase buyer never pays over the top, and no other buyer or trader picks the card.
+        store.data.hour = store.storeOpenHour
+        if let session = store.startCounter() {
+            check(session.table.contains { $0.id == id && $0.showcase && session.asking($0) == store.storePrice(card: store.card(id)!) },
+                  "showcase: the counter table does not hold the card at its showcase price")
+            for _ in 0..<40 {
+                guard let v = session.makeStoreShowcaseBuyer() else { break }
+                if v.limit > (v.item?.market ?? 0) * Balance.showcaseBuyerTop.upperBound + 0.5 {
+                    check(false, "showcase: a showcase buyer's top is over 120% of market"); break
+                }
+            }
+            session.packUp()
+            store.finishEncounter(session)
+        } else { check(false, "showcase: the counter did not open") }
         // Out of the store: out of the case, and not into the table showcase.
         store.takeBackFromStore([id])
-        check(store.card(id).map { !$0.inShowcase } ?? false, "showcase: a card left the store and stayed in a showcase")
+        check(store.card(id).map { !$0.inShowcase && $0.showcasePrice == nil } ?? false,
+              "showcase: a card left the store and kept its showcase flag or price")
         // The gift: the card leaves, and reputation goes up.
         store.addToStoreShowcase(id)
         let rep = store.data.reputation

@@ -588,7 +588,8 @@ struct CardStoreView: View {
             Spacer()
             priceColumn(item, count: ids.count)
             Menu {
-                if item.graded {
+                // A showcase card has its showcase price, and it sells at the store only.
+                if item.graded, !item.showcase {
                     Menu("Slab price") {
                         Button("Singles price") { ids.forEach { store.setSlabPrice($0, nil) } }
                         ForEach(Balance.storeSlabPrices, id: \.self) { p in
@@ -596,7 +597,9 @@ struct CardStoreView: View {
                         }
                     }
                 }
-                if store.onlineListing(of: item.id) == nil {
+                if item.showcase {
+                    EmptyView()
+                } else if store.onlineListing(of: item.id) == nil {
                     // A stack opens the sheet with a quantity stepper, starting at 1.
                     Button("List online too") { onlineSheet = SellRequest(ids: Set(ids), startAll: false) }
                 } else {
