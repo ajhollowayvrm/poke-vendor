@@ -57,7 +57,13 @@ extension CardPrint {
         "Rare Holo LV.X": "LV.X", "Rare PRIME": "Prime", "LEGEND": "LEGEND", "Promo": "Promo", "None": "",
     ]
 
-    var rarityCode: String { Self.rarityCodes[rarity] ?? rarity }
+    /// The rarity to show. The 30th Classic Collection has no rarity in the set file ("None"), so it gets its
+    /// subset name (docs/sets/30th-celebration.md).
+    var rarityName: String {
+        rarity == "None" && setSlug == "30th-celebration" ? "Classic Collection" : rarity
+    }
+
+    var rarityCode: String { Self.rarityCodes[rarityName] ?? rarityName }
 
     /// The variant, without "Normal" when it adds nothing: "Normal" is empty, "Normal (1st Edition)" is "1st Edition".
     var variantShort: String {

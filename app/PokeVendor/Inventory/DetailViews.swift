@@ -167,7 +167,7 @@ struct CardDetailView: View {
                     VStack(spacing: 4) {
                         Text(card.print.name).font(.title2.bold())
                         Text(card.print.setName(card.setSlug)).font(.subheadline).foregroundStyle(Theme.muted)
-                        Text("\(card.print.rarity) · \(card.print.variant) · \(card.print.num)")
+                        Text("\(card.print.rarityName) · \(card.print.variant) · \(card.print.num)")
                             .font(.caption.monospaced())
                             .foregroundStyle(Theme.muted)
                         if let g = card.grade {

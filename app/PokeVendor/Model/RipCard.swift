@@ -120,7 +120,7 @@ struct RipCard: Identifiable, Hashable, Codable {
         guard let print else { return "" }
         if print.variant.contains("Master Ball") { return "MASTER BALL" }
         if print.variant.contains("Poké Ball") { return "POKÉ BALL" }
-        return print.rarity.uppercased()
+        return print.rarityName.uppercased()
     }
 }
 
