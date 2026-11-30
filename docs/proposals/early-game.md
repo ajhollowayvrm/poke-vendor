@@ -1,7 +1,8 @@
 # Proposal: the early game, before the store
 
-**Status: plan, not built** (2026-11-30). AJ asked for all 8 features ("Make a plan to add all of those"). The open
-choices in section 11 need AJ's answer before or during the build. Build it in a new session, phase by phase.
+**Status: approved plan, not built** (2026-11-30). AJ asked for the features ("Make a plan to add all of those"), then
+answered the open choices (section 10) and removed the weekly goal board ("Goals aren't realistic. Remove it"). Build it
+in a new session, phase by phase.
 
 ## The problem
 
@@ -151,7 +152,7 @@ Each delivery is a drive on the map.
   It is a time block like a stream (`slot(for:)`), and the player ends it at a random spot, then drives home or goes
   on.
 - **Not on work hours:** the work shift blocks it, the same as other blocks.
-- **Ledger:** a new category "Side job". It counts as income for tax only if AJ wants it (open choice).
+- **Ledger:** a new category "Side job". It is take-home pay, not taxed, the same as the paycheck (AJ, section 10).
 - **Tests:** pay from known drops, gas from the drives, and the work-shift block.
 
 ## 7. A business name and business cards
@@ -166,27 +167,7 @@ Each delivery is a drive on the map.
 - **Supplies:** business cards are a supply item (`Model/Supplies.swift`).
 - **Tests:** the card use, the contact chance, and the lease default name.
 
-## 8. A weekly goal board
-
-**What.** Each Monday, 3 goals for the week, from a list that fits the player's stage. A reward for each, and a bonus
-for all 3.
-
-| Example goal | Reward |
-|---|---|
-| Sell $300 online | $25 |
-| Grade 5 cards | A free supply pack |
-| Visit 3 new places | +2 reputation |
-| Post 3 videos | +50 followers |
-| Make $100 profit at a show | $40 |
-
-- **Where:** a new model next to `Model/Milestones.swift`, seeded per week so a reload does not change it. The goals
-  read the ledger and the counts the game already keeps.
-- **Stage:** before the store, the goals fit the early game. After the lease, the board can pick store goals or stop
-  (open choice).
-- **UI:** a box on the hub (the Progress box in `Hub/HubOverview.swift` can show it) and a screen with the week's goals.
-- **Tests:** the seeded choice, progress from known actions, and the reward.
-
-## 9. Build order
+## 8. Build order
 
 | Phase | Content | Why first |
 |---|---|---|
@@ -194,25 +175,24 @@ for all 3.
 | 2 | Section 1: the showcase and the booth | The biggest gap before the store |
 | 3 | Section 2: seller levels | Online progress |
 | 4 | Section 4: the flea market | A venue on the existing show code |
-| 5 | Section 8: the weekly goal board | It can count the new actions from phases 1 to 4 |
-| 6 | Sections 5 and 7: deals at work and the business name | Small and independent |
-| 7 | Section 6: the delivery side job | The most separate from cards |
-| 8 | Balance with `-retailsim` and play. Values into `docs/19-prototype-values.md`. Docs for each system. Mark this proposal built | |
+| 5 | Sections 5 and 7: deals at work and the business name | Small and independent |
+| 6 | Section 6: the delivery side job | The most separate from cards |
+| 7 | Balance with `-retailsim` and play. Values into `docs/19-prototype-values.md`. Docs for each system. Mark this proposal built | |
 
 Each phase: the model with its tests in `Hub/GameTests.swift`, the UI, a screenshot aid in `Hub/HubView+Debug.swift`
 when the screen needs a state, `-bench` lines for anything on the hub, then commit and push.
 
-## 10. Speed
+## 9. Speed
 
 The hub recomputes on every data change (memory `project_view_performance.md`). A new hub row or alert must not scan
-the whole collection more than once per body. Weekly stock and goals come from seeds, so they are cheap.
+the whole collection more than once per body. The weekly stock comes from seeds, so it is cheap.
 
-## 11. Open choices (AJ to answer)
+## 10. Answers (AJ, 2026-11-30)
 
-1. **The showcase and booth values** in section 1: rent, cut, and room.
-2. **Seller levels:** the thresholds and effects in section 2. Should Facebook Marketplace have a rating too?
-3. **The delivery side job:** does its pay count as income for the game's income tax? A proposal: no, the same as
-   the job's paycheck (the game taxes only the card business).
-4. **The weekly goal board after the lease:** switch to store goals, or stop?
-5. **Deals at work:** is the boss warning (more than 2 deals a week) right, or should deals at work have no risk?
-6. **The business name:** free once, then $50 to rename. Right?
+1. **The showcase and booth values:** as planned in section 1.
+2. **Seller levels:** as planned in section 2. eBay and TCGplayer only; Facebook Marketplace gets no rating.
+3. **The delivery side job:** its pay does not count for the game's income tax, the same as the job's paycheck.
+   Book it as take-home income in its own ledger category ("Side job"), and leave it out of `taxableCategories`.
+4. **The weekly goal board:** removed. AJ: "Goals aren't realistic. Remove it."
+5. **Deals at work:** yes, the boss warning as planned in section 5.
+6. **The business name:** free once, then $50 for each rename, as planned in section 7.
