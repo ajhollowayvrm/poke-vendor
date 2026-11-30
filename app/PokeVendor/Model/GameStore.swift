@@ -1057,6 +1057,20 @@ final class GameStore {
         return true
     }
 
+    /// The chance to win a drop at a market-to-MSRP ratio. A hotter product is harder to get.
+    nonisolated static func dropOdds(ratio: Double) -> Double {
+        Balance.pokemonCenterOdds.first { ratio <= $0.upTo }?.chance ?? Balance.pokemonCenterVeryHotChance
+    }
+
+    /// The chance to win this drop today, with or without the checkout bot.
+    func dropChance(_ offer: StoreOffer, bot: Bool) -> Double {
+        var base = Balance.pokemonCenterSuccessChance
+        if case .product(let p, _) = offer.item, let msrp = p.retailMSRP(day: data.day), msrp > 0 {
+            base = Self.dropOdds(ratio: p.marketPrice(day: data.day) / msrp)
+        }
+        return bot ? min(Balance.pokemonCenterBotCap, base * Balance.pokemonCenterBotFactor) : base
+    }
+
     /// One attempt per Pokemon Center drop (docs/12-acquiring-product.md, Pokemon Center drops). The checkout bot raises
     /// the chance, adds scalper heat, and raises the risk that the store cancels the order (proposals 1.5 and 2.6).
     func attemptDrop(_ offer: StoreOffer, bot: Bool = false) -> Bool {
@@ -1068,7 +1082,7 @@ final class GameStore {
         if useBot {
             addHeat(Balance.heatBotUse, at: nil, act: .botCheckout, weight: 0.5, note: "Used a checkout bot on a Pokemon Center drop")
         }
-        let chance = useBot ? Balance.pokemonCenterBotSuccess : Balance.pokemonCenterSuccessChance
+        let chance = dropChance(offer, bot: useBot)
         if Double.random(in: 0..<1) < chance, buy(offer), let item = data.sealed.last {
             addDropOrder(item: item, source: "Pokemon Center", bot: useBot, refund: offer.price + offer.shipping,
                          deliveryDays: offer.deliveryDays)

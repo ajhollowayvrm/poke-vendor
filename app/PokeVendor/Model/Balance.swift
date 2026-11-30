@@ -95,7 +95,11 @@ enum Balance {
 
     // Buying (docs/12-acquiring-product.md)
     static let pokemonCenterDropChance = 0.15
-    static let pokemonCenterSuccessChance = 0.30
+    /// The chance to win a drop, by hype: the market against the MSRP on the day (AJ, 2026-11-30). Up to 1× MSRP, up to
+    /// 1.2×, up to 2×, and over 2×. A product with no MSRP uses the warm chance.
+    static let pokemonCenterOdds: [(upTo: Double, chance: Double)] = [(1.0, 0.60), (1.2, 0.25), (2.0, 0.08)]
+    static let pokemonCenterVeryHotChance = 0.03
+    static let pokemonCenterSuccessChance = 0.25
     static let amazonStockChance = 0.45
     /// The most products that one online store lists in a day.
     static let storeListingCap = 40

@@ -195,7 +195,7 @@ A Pokemon Center or Target.com order can cancel before it arrives. The roll come
 
 ### The checkout bot
 
-The checkout bot is an upgrade ($400). It raises the Pokemon Center chance from 30% to 60%, and it gives a second Target.com attempt. Each use adds 3.0 global heat and records `botCheckout`. A bot order has the higher cancel chance.
+The checkout bot is an upgrade ($400). It multiplies the Pokemon Center chance by 2.5, up to 60%, and it gives a second Target.com attempt. Each use adds 3.0 global heat and records `botCheckout`. A bot order has the higher cancel chance.
 
 ## Restock alerts
 

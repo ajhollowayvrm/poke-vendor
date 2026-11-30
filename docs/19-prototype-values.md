@@ -22,7 +22,7 @@ at the same time.
 | --- | --- |
 | Amazon | Each product is in stock on 45% of days. The price is 100% to 125% of market, or 140% to 190% of market on 30% of days |
 | Hyped Reseller | Every product, every day, at 200% to 260% of market |
-| Pokemon Center | A drop is live on 15% of days. The attempt succeeds at 30%, or 60% with the checkout bot (from [12-acquiring-product.md](12-acquiring-product.md#pokemon-center-drops)) |
+| Pokemon Center | A drop is live on 15% of days. The attempt succeeds by hype (market against MSRP): 60% up to 1×, 25% up to 1.2×, 8% up to 2×, 3% over 2×. The checkout bot multiplies it by 2.5, up to 60% (from [12-acquiring-product.md](12-acquiring-product.md#pokemon-center-drops)) |
 | Order cancellation | An order from the Pokemon Center or Target.com cancels at 5%, or 35% when the player used the checkout bot. The roll comes 1 to 3 days after the purchase, and never later than the day before arrival. The refund is the full price |
 | Walmart drawing | Draw at the End Day of Wednesday. A win chance of 8%. A win waits 2 days for "Pay and claim". Delivery 4 days. A strict chain's drawing pickup takes 1 day |
 | Target.com drop | A drop chance of 50% on Friday and 8% on other days. An attempt succeeds at 20%. 1 attempt a day, or 2 with the checkout bot. Delivery 3 days |

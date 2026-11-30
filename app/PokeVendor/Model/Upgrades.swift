@@ -120,7 +120,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .betterCar: "Drives take about 20% less time, and the car gets 32 miles per gallon, not 24."
         case .dropDiscord: "The morning report tells you the day before a Pokemon Center drop."
         case .restockBot: "Adds 25% to your chance of getting product when you camp a restock."
-        case .checkoutBot: "Doubles your Pokemon Center odds to 60% and gives two Target.com attempts. Stores cancel 35% of bot orders, and each use leaves a trace."
+        case .checkoutBot: "Raises your Pokemon Center odds 2.5 times, up to 60%, and gives two Target.com attempts. Stores cancel 35% of bot orders, and each use leaves a trace."
         case .authTool: "Reads Real or Fake on every card you own, for free. A professional counterfeit still slips past it 1 time in 10."
         case .cornerLoupe: "Shows the corner subgrade on every raw card."
         case .edgeLight: "Shows the edge subgrade on every raw card."
@@ -257,7 +257,9 @@ extension Balance {
     static let contactBookSizes = [4, 8, 15]
     static let restockBotBonus = 0.25
     /// The Pokemon Center success chance with the checkout bot.
-    static let pokemonCenterBotSuccess = 0.60
+    /// The checkout bot multiplies the drop chance, up to the cap.
+    static let pokemonCenterBotFactor = 2.5
+    static let pokemonCenterBotCap = 0.60
     /// Content quality with no lights, with lights, and with the camera kit.
     static let productionQuality = [1.0, 1.25, 1.5]
     static let shippingKitFactor = 0.7

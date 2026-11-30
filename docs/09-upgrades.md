@@ -86,7 +86,7 @@ See [15-selling.md](15-selling.md).
 | A better car | $900 | Drives take about 20% less time (1.8 minutes a mile, not 2.2), and the car gets 32 miles per gallon, not 24. A far garage sale takes 6 hours instead of 8. |
 | Drop alert Discord | $60 | The morning report tells the player the day before a Pokemon Center drop. |
 | Restock alert bot | $150 | 25% more chance of getting product at a camped restock. |
-| Checkout bot | $400 | Pokemon Center drop odds rise from 30% to 60%, and Target.com gives a second attempt each day. Each use adds scalper heat. Stores cancel 35% of bot orders, and a cancelled bot order is a hidden act. See [34-flippers-and-retail-limits.md](34-flippers-and-retail-limits.md). |
+| Checkout bot | $400 | Pokemon Center drop odds are 2.5 times higher, up to 60%, and Target.com gives a second attempt each day. Each use adds scalper heat. Stores cancel 35% of bot orders, and a cancelled bot order is a hidden act. See [34-flippers-and-retail-limits.md](34-flippers-and-retail-limits.md). |
 | Saved eBay searches | $80 | 6 collection lots instead of 4, and new lots every day instead of every 3 days. |
 | Seller research | $150 | Each eBay lot shows whether the seller also sells singles from their lots, a sign of a searched lot. |
 | Lot appraisal app | $250 | Each eBay lot shows a range for its worth to a dealer, from what the listing shows. |

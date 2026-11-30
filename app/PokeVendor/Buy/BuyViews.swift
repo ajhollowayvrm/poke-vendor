@@ -177,7 +177,7 @@ struct StoreView: View {
 
     private var header: String {
         switch store_ {
-        case .pokemonCenter: "MSRP · drops only · one attempt at \(Int(Balance.pokemonCenterSuccessChance * 100))% · 5-day delivery · orders can be cancelled"
+        case .pokemonCenter: "MSRP · drops only · one attempt · the hotter the product, the lower the chance · 5-day delivery · orders can be cancelled"
         case .amazon: "At or over market, sometimes far over · 2-day delivery"
         case .reseller: "Always in stock at 2x market or more · 3-day delivery"
         case .ebay: "Individual sellers · check the seller rating · 4-day delivery"
@@ -193,6 +193,12 @@ struct StoreView: View {
 
     private func confirmText(_ offer: StoreOffer) -> String {
         var parts = ["Market price \(money(offer.market))."]
+        if store_ == .pokemonCenter {
+            let chance = store.dropChance(offer, bot: false)
+            var line = "Your chance: about \(Int((chance * 100).rounded()))%"
+            if store.hasUpgrade(.checkoutBot) { line += ", or \(Int((store.dropChance(offer, bot: true) * 100).rounded()))% with the bot" }
+            parts.append(line + ".")
+        }
         if offer.shipping > 0 { parts.append("Shipping \(money(offer.shipping)).") }
         if let day = offer.pickupDay, day > store.day {
             parts.append("The seller can meet on day \(day + 1). You pay now, and the pickup takes 1 hour that day.")

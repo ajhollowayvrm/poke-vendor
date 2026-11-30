@@ -4238,6 +4238,15 @@ final class GameTests {
         nextDay()
         check(store.data.ledger.filter { $0.label.hasPrefix("Order cancelled") }.count == 1, "a cancelled order refunded twice")
 
+        // The drop chance falls with the hype, and the bot multiplies it up to its cap.
+        check(GameStore.dropOdds(ratio: 0.9) == 0.60 && GameStore.dropOdds(ratio: 1.1) == 0.25 && GameStore.dropOdds(ratio: 1.5) == 0.08
+              && GameStore.dropOdds(ratio: 3) == Balance.pokemonCenterVeryHotChance, "the drop odds did not fall with the hype")
+        if let any = Market.offers(for: .pokemonCenter, day: store.day).first {
+            let plain = store.dropChance(any, bot: false)
+            check(abs(store.dropChance(any, bot: true) - min(Balance.pokemonCenterBotCap, plain * Balance.pokemonCenterBotFactor)) < 0.0001,
+                  "the bot did not multiply the drop chance up to its cap")
+        }
+
         // The checkout bot: the bot is ignored without the upgrade. With it, a use adds exactly the bot heat and one act.
         fresh()
         guard let drop = Market.offers(for: .pokemonCenter, day: store.day).first else { return check(false, "no Pokemon Center offer") }

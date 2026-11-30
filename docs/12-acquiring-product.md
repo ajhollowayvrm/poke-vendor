@@ -53,15 +53,24 @@ They also have the highest chance of a fake or a resealed product (see
 
 Stock for a hyped release comes out as a drop. A drop stays open for
 one day. During that day, the player gets one attempt to buy. The
-attempt succeeds at a fixed chance. The starting value is 30%, and the
-exact value is a balancing task. A miss costs no time and no cash.
-When the day ends, the drop closes.
+chance falls with the hype: the market price against the MSRP on the
+day (AJ, 2026-11-30). A miss costs no time and no cash. When the day
+ends, the drop closes.
+
+| Market against MSRP | Chance |
+|---|---|
+| Up to 1× | 60% |
+| Over 1× to 1.2× | 25% |
+| Over 1.2× to 2× | 8% |
+| Over 2× | 3% |
+
+The confirmation shows the chance before the attempt.
 
 A successful order can still cancel. The store rolls once, 1 to 3 days
 after the purchase and always before the item arrives. A normal order
 cancels with a chance of 5%. The store then refunds the full price. A
 player with the checkout bot (see [09-upgrades.md](09-upgrades.md))
-makes the attempt with a chance of 60%. The store cancels 35% of bot
+makes the attempt at 2.5 times the chance, up to 60%. The store cancels 35% of bot
 orders, and a cancelled bot order is a hidden act (see
 [35-callouts.md](35-callouts.md)).
 
@@ -577,8 +586,6 @@ fixed collation.
 
 ## Open topics
 
-- The exact Pokemon Center drop success chance (30% is the starting
-  value).
 - Whether a package that the player buys can get lost in transit, the
   same as a package that the player sells (see
   [15-selling.md](15-selling.md#shipping)).
