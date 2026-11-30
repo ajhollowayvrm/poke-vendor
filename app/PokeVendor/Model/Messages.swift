@@ -10,6 +10,8 @@ enum MessageKind: String, Codable, Hashable {
     case lookingFor
     /// They want to sell the player a card. It comes in the mail.
     case offersCard
+    /// A coworker offers their card for one of the player's (Model/WorkDeals.swift).
+    case tradeOffer
 }
 
 struct DirectMessage: Codable, Identifiable, Hashable {
@@ -39,6 +41,13 @@ struct DirectMessage: Codable, Identifiable, Hashable {
     var read = false
     /// The last line in the thread: their answer to a counter, or the result.
     var reply: String?
+    /// A deal from a coworker at work: in person, with no fees or shipping (Model/WorkDeals.swift). Optional, so an
+    /// older save decodes.
+    var atWork: Bool?
+    /// For a coworker's `offersCard`: the old binder they sell.
+    var lot: CollectionLot?
+    /// For `tradeOffer`: the condition of the coworker's card.
+    var condition: Condition?
 }
 
 extension Balance {
@@ -140,6 +149,8 @@ extension GameStore {
             let fake = Counterfeit.roll(source: .stranger, sealed: false, slug: slug, market: market)
             return DirectMessage(kind: kind, sender: sender, day: data.day, expiresDay: data.day + Int.random(in: 1...3), text: text,
                                  price: price, limit: price, print: print, slug: slug, grade: grade, fake: fake)
+        case .tradeOffer:
+            return nil
         }
     }
 
@@ -170,7 +181,7 @@ extension GameStore {
     /// The card that the message sells to the buyer, or nil.
     func cardForMessage(_ m: DirectMessage) -> OwnedCard? {
         switch m.kind {
-        case .wantsYourCard:
+        case .wantsYourCard, .tradeOffer:
             guard let id = m.cardID, let c = card(id), c.status == nil, !c.setAside else { return nil }
             return c
         case .lookingFor: return matchingCard(m)
@@ -190,6 +201,7 @@ extension GameStore {
         guard let i = data.messages.firstIndex(where: { $0.id == id }) else { return "The message is gone." }
         let m = data.messages[i]
         guard !m.answered, m.expiresDay >= data.day else { return "It is too late to answer." }
+        if m.atWork == true { return acceptWorkDeal(i) }
         switch m.kind {
         case .wantsYourCard, .lookingFor:
             guard let card = cardForMessage(m) else { return "You do not have a card to sell them." }
@@ -209,6 +221,8 @@ extension GameStore {
             log(line)
             save()
             return line
+        case .tradeOffer:
+            return acceptWorkDeal(i)
         case .offersCard:
             guard canAfford(m.price) else { return "You do not have \(money(m.price))." }
             if let product = m.product {
@@ -243,7 +257,7 @@ extension GameStore {
 
     /// Asks a buyer for more, one time. They pay it when it is within their limit. If not, they hold at their offer.
     func counterMessage(_ id: UUID, price: Double) -> String {
-        guard let i = data.messages.firstIndex(where: { $0.id == id }), data.messages[i].kind != .offersCard,
+        guard let i = data.messages.firstIndex(where: { $0.id == id }), data.messages[i].kind != .offersCard, data.messages[i].kind != .tradeOffer,
               !data.messages[i].countered else { return "" }
         data.messages[i].countered = true
         if price <= data.messages[i].limit + 0.001 {

@@ -304,10 +304,15 @@ extension GameStore {
     /// Signs the lease for `term` periods of 28 days: the first rent, the deposit, and the build-out. The store opens
     /// after the build-out. The two game shops notice. The business account opens with the cost to sign and `seed`
     /// from the player's own cash (Model/BusinessAccount.swift).
+    /// The store name at the lease: the typed name, or the business name, or "Card Corner".
+    func leaseName(_ typed: String) -> String {
+        let trimmed = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? data.businessName ?? "Card Corner" : String(trimmed.prefix(30))
+    }
+
     func signLease(_ location: StoreLocation, term: Int, name: String, investor: Bool = false, seed: Double = 0) {
         guard canSignLease(location, term: term, investor: investor, seed: seed) else { return }
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let title = trimmed.isEmpty ? "Card Corner" : String(trimmed.prefix(30))
+        let title = leaseName(name)
         let rent = location.rent(term: term)
         var state = CardStoreState(name: title, location: location, leaseDay: data.day,
                                    openDay: data.day + Balance.storeBuildDays, deposit: rent)

@@ -37,6 +37,9 @@ struct SocialHubView: View {
                     if !store.data.callouts.open.isEmpty || !store.activeRecords.isEmpty { CalloutsSection() }
                     inbox
                     if !store.saleTips.isEmpty { tips }
+                    if let name = store.data.businessName {
+                        Text("Posting as \(name)").font(.caption).foregroundStyle(Theme.muted).frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     if !store.social.analytics { analyticsOffer }
                     recentPosts
                 } else {

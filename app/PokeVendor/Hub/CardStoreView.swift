@@ -169,7 +169,7 @@ struct CardStoreView: View {
             }
         }
         DetailBox(title: "The store name") {
-            TextField("Card Corner", text: $name)
+            TextField(store.data.businessName ?? "Card Corner", text: $name)
                 .textInputAutocapitalization(.words)
                 .padding(8)
                 .background(Theme.background)

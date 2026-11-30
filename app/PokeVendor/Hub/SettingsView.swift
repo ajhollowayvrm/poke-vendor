@@ -7,6 +7,7 @@ struct SettingsView: View {
     @State private var slug: String?
     @State private var search = ""
     @State private var resetting = false
+    @State private var businessName = ""
     @AppStorage(SoundFX.settingKey) private var soundOn = true
 
     private func link(_ title: String, icon: String, detail: String?, to route: AppRoute) -> some View {
@@ -34,6 +35,20 @@ struct SettingsView: View {
                 }
             }
             // How long the player has played, and the vending machines. The hub shows a Vending tile after the first machine (docs/08-ui-direction.md).
+            // The business name and business cards (Model/BusinessName.swift).
+            Section {
+                TextField(store.data.businessName ?? "Name your business", text: $businessName)
+                    .textInputAutocapitalization(.words)
+                Button(store.businessNameFee > 0 ? "Rename · \(money(store.businessNameFee))" : "Save the name · free") {
+                    if store.setBusinessName(businessName) { businessName = "" }
+                }
+                .disabled(store.businessNameBlock(businessName) != nil)
+                link("Business cards", icon: "person.text.rectangle", detail: "\(store.supplyCount(.businessCard)) in hand", to: .supplies)
+            } header: {
+                Text("Your business")
+            } footer: {
+                Text("The name shows on the hub, your social account, and the store sign when you lease. The first name is free. A rename costs \(money(Balance.businessRenameFee)). Business cards cost \(money(SupplyItem.businessCard.packPrice)) for \(SupplyItem.businessCard.packSize). A buyer at your table takes one and keeps in touch more often.")
+            }
             Section("Your game") {
                 HStack {
                     Text("Played")

@@ -48,7 +48,7 @@ struct HubView: View {
             .defaultScrollAnchor(Self.startAtBottom ? .bottom : .top)
             .background(Theme.background.ignoresSafeArea())
             .safeAreaInset(edge: .bottom) { endDayBar }
-            .navigationTitle("PokeVendor")
+            .navigationTitle(store.data.businessName ?? "PokeVendor")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

@@ -24,6 +24,9 @@ struct JobState: Codable, Hashable {
     var lateDays: [Int]?
     /// The hour of the hire. A hire after 9 AM has no shift that day. Optional, so an older save decodes.
     var hiredHour: Double?
+    /// Deals at work in the last week, and the boss's warnings (Model/WorkDeals.swift). Optional, so an older save decodes.
+    var workDeals: [Int]?
+    var bossWarnings: [Int]?
 }
 
 extension Job {
@@ -114,7 +117,7 @@ extension GameStore {
     }
 
     /// Pays the days worked since the last payday, when a job ends before Friday's End Day.
-    private func payFinalWages() {
+    func payFinalWages() {
         // The late minutes belong to this job. They come off its final pay, and do not carry to the next job.
         let lateMinutes = data.jobState.lateMinutes ?? 0
         data.jobState.lateMinutes = nil
@@ -201,6 +204,7 @@ extension GameStore {
         if let index = data.jobIndex, endedDay % 7 < 5, !data.sickToday, !data.jobState.skippedToday,
            !data.jobState.timeOffBooked.contains(endedDay) {
             data.jobState.daysWorked[index, default: 0] += 1
+            lines += rollWorkDeal()
             // The next job opens the day the 8 weeks are up.
             if index + 1 < Job.ladder.count, daysToward(index + 1) == Balance.jobOpensAfterDays {
                 lines.append("\(Job.ladder[index + 1].title) is open on the job board now.")

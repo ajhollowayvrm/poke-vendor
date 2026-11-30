@@ -5,6 +5,8 @@ import Foundation
 /// A supply the player uses to pack and protect cards. Each comes in a pack.
 enum SupplyItem: String, Codable, CaseIterable, Hashable {
     case pennySleeve, topLoader, teamBag, cardSaver, mailer, magneticCase
+    /// Business cards with the business name (Model/BusinessName.swift).
+    case businessCard
 
     var name: String {
         switch self {
@@ -14,6 +16,7 @@ enum SupplyItem: String, Codable, CaseIterable, Hashable {
         case .cardSaver: "Card savers"
         case .mailer: "Bubble mailers"
         case .magneticCase: "Magnetic one-touch cases"
+        case .businessCard: "Business cards"
         }
     }
 
@@ -26,6 +29,7 @@ enum SupplyItem: String, Codable, CaseIterable, Hashable {
         case .cardSaver: "card saver"
         case .mailer: "bubble mailer"
         case .magneticCase: "magnetic case"
+        case .businessCard: "business card"
         }
     }
 
@@ -37,6 +41,7 @@ enum SupplyItem: String, Codable, CaseIterable, Hashable {
         case .cardSaver: "The holder that a grading company wants. One for each card you send."
         case .mailer: "A padded envelope for each shipped sale."
         case .magneticCase: "A one-touch case. It replaces the top loader for a card that sells for a high price."
+        case .businessCard: "Hand one to each buyer at a table. Buyers with your card keep in touch more often. Name your business in Settings."
         }
     }
 
@@ -48,6 +53,7 @@ enum SupplyItem: String, Codable, CaseIterable, Hashable {
         case .cardSaver: "checkmark.rectangle.portrait"
         case .mailer: "envelope"
         case .magneticCase: "magnet"
+        case .businessCard: "person.text.rectangle"
         }
     }
 
@@ -102,9 +108,9 @@ struct SupplyState: Codable, Hashable {
 
 extension Balance {
     static let supplyPackSizes: [SupplyItem: Int] = [.pennySleeve: 100, .topLoader: 25, .teamBag: 100, .cardSaver: 50, .mailer: 25,
-                                                      .magneticCase: 10]
+                                                      .magneticCase: 10, .businessCard: 250]
     static let supplyPackPrices: [SupplyItem: Double] = [.pennySleeve: 3.50, .topLoader: 6.00, .teamBag: 5.00, .cardSaver: 14.00,
-                                                          .mailer: 13.00, .magneticCase: 18.00]
+                                                          .mailer: 13.00, .magneticCase: 18.00, .businessCard: 20.00]
     /// With no supply in hand, the player buys a piece at once, at this many times the pack price.
     static let supplyRushFactor = 3.0
     /// A single that sells for this much or more ships in a magnetic case, not a top loader.

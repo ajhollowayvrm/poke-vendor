@@ -1978,7 +1978,9 @@ final class ShowSession {
 
     /// A stranger who had a good deal with the player sometimes gives their number.
     func maybePromote(_ v: Visitor, points: Int, chance: Double = 0.25) {
-        guard v.contactID == nil, Double.random(in: 0..<1) < chance else { return }
+        // A buyer takes a business card when the player has one (Model/BusinessName.swift).
+        let card = v.intent == .buy ? store.handOutBusinessCard(at: venue) : 1
+        guard v.contactID == nil, Double.random(in: 0..<1) < chance * card else { return }
         let kind: ContactKind = switch v.intent {
         case .buy: .buyer
         case .trade: .trader

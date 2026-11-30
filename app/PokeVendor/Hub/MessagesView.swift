@@ -63,6 +63,7 @@ private struct MessageCard: View {
             HStack {
                 Image(systemName: icon).foregroundStyle(accent)
                 Text(m.sender).font(.subheadline.weight(.semibold))
+                if m.atWork == true { Text("AT WORK").font(.system(size: 9, weight: .bold, design: .monospaced)).foregroundStyle(Theme.muted) }
                 Spacer()
                 Text(m.expiresDay == store.day ? "Ends today" : "Ends in \(m.expiresDay - store.day) days")
                     .font(.caption.monospaced())
@@ -104,6 +105,37 @@ private struct MessageCard: View {
                         .buttonStyle(.bordered)
                 }
                 .controlSize(.small)
+            case .tradeOffer:
+                Text("Theirs: \(m.print?.name ?? "") · market \(money(store.tradeOfferMarket(m))) · \((m.condition ?? .packFresh()).wear.rawValue)")
+                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                if let card {
+                    Text("Yours: \(card.print.name) · market \(money(card.market))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                } else {
+                    Text("You no longer have the card.").font(.caption).foregroundStyle(Theme.orange)
+                }
+                HStack(spacing: 8) {
+                    Button("Trade") { result = store.acceptMessage(m.id) }
+                        .primaryButton()
+                        .tint(Theme.green)
+                        .disabled(card == nil)
+                    Button("No") { store.declineMessage(m.id) }
+                        .buttonStyle(.bordered)
+                }
+                .controlSize(.small)
+            case .offersCard where m.lot != nil:
+                if let lot = m.lot {
+                    Text("\(lot.summary) · worth about \(money(lot.dealValue)) to a dealer · in person at work")
+                        .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                }
+                HStack(spacing: 8) {
+                    Button("Buy · \(money(m.price))") { result = store.acceptMessage(m.id) }
+                        .primaryButton()
+                        .tint(Theme.cyan)
+                        .disabled(!store.canAfford(m.price))
+                    Button("No") { store.declineMessage(m.id) }
+                        .buttonStyle(.bordered)
+                }
+                .controlSize(.small)
             case .offersCard:
                 let market = m.product?.market ?? m.print.map { p in
                     OwnedCard(print: p, setSlug: m.slug ?? "", acquired: .now, paid: nil, ripID: nil, grade: m.grade).market
@@ -133,6 +165,7 @@ private struct MessageCard: View {
         case .wantsYourCard: "bubble.left.and.text.bubble.right"
         case .lookingFor: "magnifyingglass"
         case .offersCard: "tag"
+        case .tradeOffer: "arrow.left.arrow.right"
         }
     }
 
@@ -140,6 +173,7 @@ private struct MessageCard: View {
         switch message.kind {
         case .wantsYourCard, .lookingFor: Theme.green
         case .offersCard: Theme.cyan
+        case .tradeOffer: Theme.green
         }
     }
 }

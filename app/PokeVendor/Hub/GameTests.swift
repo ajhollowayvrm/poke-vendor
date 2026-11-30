@@ -85,6 +85,8 @@ final class GameTests {
         timed("rentals", rentals)
         timed("sellerLevels", sellerLevels)
         timed("flea", fleaMarket)
+        timed("workDeals", workDeals)
+        timed("businessName", businessName)
         timed("days", days)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
@@ -543,6 +545,69 @@ final class GameTests {
             store.data.activeEvent = nil
         } else { check(false, "the walk-in did not start") }
         store.data.location = nil
+    }
+
+    /// The early game, phase 5 (section 5): deals at work. The chance, a sale pays, and the boss warning.
+    private func workDeals() {
+        fresh()
+        store.data.jobIndex = 0
+        store.data.reputation = 0
+        check(abs(store.workDealChance - Balance.workDealChance) < 0.0001, "the work deal chance was \(store.workDealChance)")
+        store.addReputation(100_000)
+        check(store.workDealChance <= Balance.workDealCap + 0.0001 && store.workDealChance > Balance.workDealChance, "the work deal chance did not grow with reputation")
+        // A sale at work pays the full price: no fees, no shipping.
+        store.data.day = 7 * 3 + 1
+        let card = prismatic.first { ($0.market ?? 0) > 10 && ($0.market ?? 0) < 90 }
+        guard let card else { return check(false, "workDeals: no Prismatic card from $10 to $90") }
+        store.addTestCard(card)
+        guard let m = store.makeWorkDeal(kind: .wantsYourCard) else { return check(false, "no work sale message") }
+        store.data.messages.append(m)
+        let cash = store.personalCash
+        _ = store.acceptMessage(m.id)
+        check(abs(store.personalCash - cash - m.price) < 0.011 && store.card(m.cardID ?? UUID()) == nil, "a sale at work did not pay its full price")
+        // A trade swaps the cards.
+        store.addTestCard(card)
+        if let t = store.makeWorkDeal(kind: .tradeOffer) {
+            store.data.messages.append(t)
+            _ = store.acceptMessage(t.id)
+            check(store.card(t.cardID ?? UUID()) == nil && store.data.raw.contains { $0.print.name == t.print?.name }, "a trade at work did not swap the cards")
+        }
+        // The third deal in a week brings a warning. The third warning in 8 weeks is a skipped day.
+        store.data.jobState.workDeals = [store.day]
+        store.data.jobState.bossWarnings = []
+        check(store.noteWorkDeal() == nil, "the second deal in a week brought a warning")
+        check(store.noteWorkDeal() != nil && store.data.jobState.bossWarnings?.count == 1, "the third deal in a week brought no warning")
+        store.data.jobState.bossWarnings = [store.day - 10, store.day - 5]
+        let unpaid = store.data.jobState.unpaidDays
+        store.data.jobState.unexcused = []
+        _ = store.noteWorkDeal()
+        check(store.data.jobState.unpaidDays == unpaid + 1 || store.data.jobIndex == nil, "the third warning was not a skipped day")
+        // No job, no deals at work.
+        store.data.jobIndex = nil
+        store.data.messages = []
+        for d in 0..<30 { _ = store.jobEndDay(endedDay: 7 * 6 + d % 5) }
+        check(!store.data.messages.contains { $0.atWork == true }, "a player with no job got a deal at work")
+    }
+
+    /// The early game, phase 5 (section 7): the business name and cards. The card use, the contact chance, and the
+    /// lease default name.
+    private func businessName() {
+        fresh()
+        let cash = store.personalCash
+        check(store.setBusinessName("Holo Hunters") && abs(store.personalCash - cash) < 0.001, "the first business name was not free")
+        check(store.setBusinessName("Holo Hunters Cards") && abs(cash - store.personalCash - Balance.businessRenameFee) < 0.011,
+              "a rename did not cost \(money(Balance.businessRenameFee))")
+        // A buyer at a table takes a card: the factor is 1.25, and the card is gone.
+        store.data.supplies.have[SupplyItem.businessCard.rawValue] = 2
+        let table = Venue(kind: .meet, name: "Test table", open: 10, close: 16, hours: 6, visitorsMean: 4, hasFloor: false, hasTable: true)
+        check(store.handOutBusinessCard(at: table) == Balance.businessCardContactFactor && store.supplyCount(.businessCard) == 1,
+              "a buyer did not take a business card")
+        let counter = Venue(kind: .store, name: "Counter", open: 10, close: 16, hours: 6, visitorsMean: 4, hasFloor: false, hasTable: true)
+        check(store.handOutBusinessCard(at: counter) == 1 && store.supplyCount(.businessCard) == 1, "the store counter used a business card")
+        store.data.supplies.have[SupplyItem.businessCard.rawValue] = 0
+        check(store.handOutBusinessCard(at: table) == 1, "no cards still raised the contact chance")
+        // The lease takes the business name when the player types none.
+        check(store.leaseName("  ") == "Holo Hunters Cards" && store.leaseName("Other") == "Other", "the lease did not default to the business name")
     }
 
     private func fresh() {

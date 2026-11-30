@@ -189,6 +189,8 @@ struct GameData: Codable {
     /// The flea market days with a booked table, and the days the player went (Model/FleaMarket.swift).
     var fleaTables: [Int] = []
     var fleaVisits: [Int] = []
+    /// The business name (Model/BusinessName.swift). Nil until the player names it.
+    var businessName: String?
 }
 
 /// A save from an older build can miss newer fields. Each missing field takes its default, so an update never wipes a run.
@@ -217,6 +219,7 @@ extension GameData {
         sellerRecords = v(.sellerRecords, sellerRecords)
         fleaTables = v(.fleaTables, fleaTables)
         fleaVisits = v(.fleaVisits, fleaVisits)
+        businessName = v(.businessName, businessName)
         ledger = v(.ledger, ledger)
         activity = v(.activity, activity)
         jobIndex = v(.jobIndex, jobIndex)
