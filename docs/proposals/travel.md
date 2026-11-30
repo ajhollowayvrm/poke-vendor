@@ -1,7 +1,7 @@
 # Proposal: travel, traffic, and the day plan
 
-**Status: proposal** (2026-11-29). Not built. AJ chose the scope, the map, and the traffic model. The open choices in
-section 10 need AJ's answer before the build starts.
+**Status: approved, not built** (2026-11-29). AJ chose the scope, the map, the traffic model, and the answers in
+section 10.
 
 ## The problem
 
@@ -39,6 +39,14 @@ section 10 need AJ's answer before the build starts.
   - Parking: 4 minutes at a big store, a game shop, or the player's store. 8 at a mall, a card show, or the park.
   - A drive is at least 5 minutes.
 - Places near each other are fast to combine. The two game shops are 1 mile apart, for example.
+
+**Gas (AJ: "use the current price of gas").** Each drive costs gas: miles ÷ miles per gallon × the price of a gallon.
+- The price starts at the real US average for regular gas: **$3.642 a gallon** (EIA weekly update, week of
+  November 23, 2026). Each day it moves a little (a seeded walk of at most 2 cents a day, kept between $2.80 and
+  $4.60), with a small rise from May to August. The price refresh can set a new real start price later.
+- The car gets 24 miles per gallon. With the Better car, 32. A 6-mile drive costs about $0.91.
+- The ledger books gas as "Gas", from the account that pays for the trip (personal, or business for a store errand).
+- The Go screen and the day plan show the gas cost of each drive and of the whole plan.
 
 | Place | Kind | Position (miles) | Notes |
 |---|---|---|---|
@@ -114,7 +122,7 @@ way. The game takes the factor at the hour the drive starts.
 | Ripping, sorting, the PC, grading submissions by mail | Anywhere. The items come along. |
 | A live stream, editing a video, shipping Rip & Ship orders, Marketplace pickups at home | Home only. The screen offers "Go home · 18m". |
 | A store visit, a show, a sale, a meet, a camp, a vending visit | At that place. |
-| End Day | Anywhere. Away from home, the game adds the drive home first, and those minutes count toward a late night. |
+| End Day | Anywhere. Away from home, the game adds the drive home first, and those minutes count toward a late night (AJ). |
 
 ## 4. The trip
 
@@ -133,8 +141,13 @@ Each row shows:
 - A camp starts its wait, as now.
 - A vending host, the storage unit, or a card machine opens its screen there.
 
-**The browse time.** A store visit costs browse time on top of the drive: 15 minutes at a big store or a game shop.
-The "Wait for the vendor" action stays, with the same 2-hour limit.
+**The visit time depends on what the player buys (AJ).** The clock moves when the player leaves the store:
+- Walk in and look: 5 minutes at a big store, 8 at a game shop (binders and the case).
+- Each item the player takes: 1.5 minutes.
+- The checkout line, when the player buys at least one item: 3 minutes, × 1.5 in the busy hours (11 AM to 2 PM and
+  4 to 7 PM, and all day on Saturday), × 2 in the hour after a vendor restock.
+- A trade-in or a buy-in at a game shop: 5 minutes each.
+- The "Wait for the vendor" action stays, with the same 2-hour limit.
 
 **After a visit,** a sheet asks: "Go somewhere else" (the Go screen, with drive times from here) or "Go home" (with its
 drive time). "Stay here" closes the sheet.
@@ -142,7 +155,7 @@ drive time). "Stay here" closes the sheet.
 **The work shift:** on a work day, the job is a place. The player must arrive by 9 AM, and the shift ends at 5 PM at
 the job.
 - The Go screen marks a drive that would arrive after 9 AM: "You arrive at the job at 9:20. You lose pay for the late
-  time." (See open choice 3.)
+  time." The late minutes are unpaid. Three late days in one week count as one skipped day (AJ).
 - A drive that starts during the shift is not possible.
 - At 5 PM, the player is at the job. The evening trips start from there.
 
@@ -171,7 +184,7 @@ The day plan replaces the route order. It is a list that the player builds, and 
 
 | Visit | Now | With travel |
 |---|---|---|
-| Store run | One block, fixed time per stop. | Stop by stop. Drive plus 15m browse at each stop. |
+| Store run | One block, fixed time per stop. | Stop by stop. Drive, then the visit time from what the player buys. |
 | Card show | Takes the rest of the day. | Drive there. The show takes the rest of the day from the arrival. The drive home counts at End Day. |
 | Garage or estate sale | Fixed hours (near or far). | Drive there. The visit has its own time. A far sale is a far drive, not a whole day. |
 | Meet or league night | Starts at the meet hour. | Drive there by the start. The visit runs as now. |
@@ -210,13 +223,11 @@ The day plan replaces the route order. It is a list that the player builds, and 
 
 Each phase ends with `-test` at `TEST OK`, a commit, and a push.
 
-## 10. Open choices (AJ to answer)
+## 10. Answers (AJ, 2026-11-29)
 
-1. **Gas.** Should each drive cost gas money? A proposal: $0.18 a mile, in the ledger as "Gas". It makes far trips
-   cost money, not only time.
-2. **Home-only actions.** Is the list in section 3 right? A stream, a video edit, and Rip & Ship shipping need home.
-3. **A late arrival at the job.** What happens? A proposal: the late minutes are unpaid, and 3 late days in a week
-   count as one skipped day.
-4. **End Day away from home.** Add the drive home automatically (the proposal), or make the player drive home first?
-5. **Browse time.** Is 15 minutes at a store right? A smaller number makes long store runs easier.
-6. **The map.** The positions in section 1 are a first pass. Should a far sale or the warehouse club be farther?
+1. **Gas:** the real current price, simulated (section 1).
+2. **Home-only actions:** the list in section 3 stands as the default.
+3. **A late arrival at the job:** the late minutes are unpaid, and 3 late days in a week count as one skipped day.
+4. **End Day away from home:** the game adds the drive home automatically.
+5. **Visit time:** it depends on what the player buys (section 4).
+6. **The map:** the positions in section 1 stand as the first pass. Balance in phase 6 can move them.
