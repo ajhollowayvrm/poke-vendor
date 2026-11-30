@@ -287,6 +287,14 @@ struct HubView: View {
                                 text: "Your vending machine at the \(host.rawValue.lowercased()) is \(m.jammed ? "jammed" : "empty"). The host ends the contract \(left == 0 ? "tonight" : left == 1 ? "tomorrow" : "in \(left) days").",
                                 color: left <= 1 ? Theme.orange : Theme.cyan, action: go(.vending)))
         }
+        out += supplyAlerts(go: go)
+        // A third back-door warning in the window closes the distributor account (Model/Distributor.swift).
+        let warnings = store.data.distributor.warnings.filter { $0 >= today - Balance.backDoorWarningWindowDays }
+        if warnings.count >= 2, let oldest = warnings.min() {
+            out.append(HubAlert(id: "distributorWarnings", icon: "exclamationmark.shield",
+                                text: "Your distributor gave you 2 warnings. A third before \(GameCalendar.date(oldest + Balance.backDoorWarningWindowDays + 1).text) closes the account for 12 weeks. Keep hot cases on your shelf.",
+                                color: Theme.cyan, action: go(.wholesale)))
+        }
         // Money: rent, taxes, debt, and bills due today.
         let over = store.homeOverflow
         if over > 0 {
@@ -330,6 +338,46 @@ struct HubView: View {
         if store.hasUpgrade(.dropDiscord), store.isPokemonCenterDropLive(day: today + 1) {
             out.append(HubAlert(id: "discord", icon: "bell", text: "Discord: a Pokemon Center drop is set for tomorrow.", color: Theme.cyan,
                                 action: go(.store(.pokemonCenter))))
+        }
+        return out
+    }
+
+    /// Supplies that run short (Model/Supplies.swift). A missing supply costs the rush price when the game uses it.
+    private func supplyAlerts(go: (AppRoute) -> () -> Void) -> [HubAlert] {
+        var out: [HubAlert] = []
+        func shortText(_ needs: [SupplyItem: Int]) -> String {
+            SupplyItem.allCases.compactMap { item in
+                let short = (needs[item] ?? 0) - store.supplyCount(item)
+                return short > 0 ? "\(short) \(item.single)\(short == 1 ? "" : "s")" : nil
+            }.joined(separator: ", ")
+        }
+        // A booked show table uses sleeves, top loaders, and team bags when it opens.
+        let today = store.day
+        if let show = store.data.shows.first(where: { $0.booked && ($0.covers(today) || $0.covers(today + 1)) }) {
+            let short = shortText([.pennySleeve: Balance.tablePennySleeves, .topLoader: Balance.tableTopLoaders, .teamBag: Balance.tableTeamBags])
+            if !short.isEmpty {
+                let isToday = show.covers(today)
+                out.append(HubAlert(id: "tableSupplies", icon: "tray.full",
+                                    text: "Your table at \(show.name) \(isToday ? "today" : "tomorrow") is short \(short). The table pays the rush price.",
+                                    color: isToday ? Theme.orange : Theme.cyan, action: go(.supplies)))
+            }
+        }
+        // Each listing on a channel that ships uses its supplies when it sells.
+        var needs: [SupplyItem: Int] = [:]
+        var listings = 0
+        func add(_ status: ItemStatus?, slab: Bool, sealed: Bool) {
+            guard case .listed(let l) = status, l.channel.ships else { return }
+            listings += 1
+            for (item, count) in store.shippingSupplies(price: l.price, slab: slab, sealed: sealed) { needs[item, default: 0] += count }
+        }
+        for item in store.data.sealed { add(item.status, slab: false, sealed: true) }
+        for card in store.data.raw { add(card.status, slab: false, sealed: false) }
+        for card in store.data.slabs { add(card.status, slab: true, sealed: false) }
+        let short = shortText(needs)
+        if !short.isEmpty {
+            out.append(HubAlert(id: "shipSupplies", icon: "envelope",
+                                text: "Your \(listings) shipping listing\(listings == 1 ? "" : "s") need \(short) more. A sale pays the rush price for each one.",
+                                color: Theme.cyan, action: go(.supplies)))
         }
         return out
     }
@@ -424,12 +472,14 @@ struct HubView: View {
             .buttonStyle(.plain)
             .disabled(!store.canAffordBuy(win.price))
         }
-        if store.salesToday.isEmpty, store.restocksNow.isEmpty, store.machineRestocksNow.isEmpty, store.meetsToday.isEmpty, store.showToday == nil, store.meetupsToday.isEmpty,
-           store.data.retail.drawingWins.isEmpty, !store.alertedStores.contains(where: { store.vendorSlot($0).weekday == store.weekday }) {
-            Text(nextEventText)
-                .font(.caption2)
-                .foregroundStyle(Theme.muted)
-        }
+    }
+
+    /// True when the Today box has no row for today after the job: no event, no tonight row, and no calendar entry.
+    private func nothingToday(tonight: Tonight, info: [CalendarEntry]) -> Bool {
+        store.salesToday.isEmpty && store.restocksNow.isEmpty && store.machineRestocksNow.isEmpty && store.meetsToday.isEmpty
+            && store.showToday == nil && store.meetupsToday.isEmpty && store.data.retail.drawingWins.isEmpty
+            && !store.alertedStores.contains(where: { store.vendorSlot($0).weekday == store.weekday })
+            && tonight.isEmpty && info.isEmpty
     }
 
     /// Vendor stock days from the restock alerts (Model/RetailOnline.swift). A tap opens the store run, like a sale row
@@ -444,23 +494,56 @@ struct HubView: View {
         }
     }
 
-    /// Things that happen at tonight's End Day: a plug delivery (Model/Plug.swift), and a rival who can answer the
-    /// player's reply to a callout (Model/Callouts.swift, advanceCallouts).
-    @ViewBuilder private var tonightRows: some View {
-        let orders = store.data.plug.orders.filter { $0.state == .waiting && $0.arrivesDay <= store.day + 1 }
-        if !orders.isEmpty {
-            let cases = orders.reduce(0) { $0 + $1.cases }
+    /// Things that happen at tonight's End Day, and two warnings: a plug delivery (Model/Plug.swift), a chain whose staff
+    /// are close to a ban (the same hint as on a store run), the bans that end tonight (Model/Flippers.swift, heatEndDay;
+    /// Model/RipShip.swift), and a rival who can answer the player's reply to a callout (Model/Callouts.swift).
+    private struct Tonight {
+        var plugOrders: [PlugOrder] = []
+        var watched: [LocalStore] = []
+        var bansEnd: [LocalStore] = []
+        var whatnotBanEnds = false
+        var answers: [Callout] = []
+        var isEmpty: Bool { plugOrders.isEmpty && watched.isEmpty && bansEnd.isEmpty && !whatnotBanEnds && answers.isEmpty }
+    }
+
+    private var tonight: Tonight {
+        let today = store.day
+        let retail = store.data.retail
+        var t = Tonight()
+        t.plugOrders = store.data.plug.orders.filter { $0.state == .waiting && $0.arrivesDay <= today + 1 }
+        t.watched = LocalStore.allCases.filter { (retail.storeHeat[$0.rawValue] ?? 0) >= Balance.storeBanHeat * Balance.heatHintHigh && !store.isBanned($0) }
+        t.bansEnd = LocalStore.allCases.filter { retail.bannedUntil[$0.rawValue] == today }
+        t.whatnotBanEnds = store.data.ripShip.bannedUntil == today + 1
+        t.answers = store.openCallouts.filter { c in
+            guard let reply = c.reply, reply == .deny || reply == .counter, c.replyDay == today, c.fallFrom == nil,
+                  case .rival(.rival) = c.accuser else { return false }
+            return true
+        }
+        return t
+    }
+
+    @ViewBuilder private func tonightRows(_ t: Tonight) -> some View {
+        if !t.plugOrders.isEmpty {
+            let cases = t.plugOrders.reduce(0) { $0 + $1.cases }
             Button { nav.path.append(.wholesale) } label: {
                 ChevronRow(icon: "shippingbox", title: "\(store.data.plug.name ?? "The plug") delivers tonight",
-                           detail: "\(cases) case\(cases == 1 ? "" : "s") · \(orders.map(\.productName).joined(separator: ", ")) · \(money(orders.reduce(0) { $0 + $1.total })) prepaid")
+                           detail: "\(cases) case\(cases == 1 ? "" : "s") · \(t.plugOrders.map(\.productName).joined(separator: ", ")) · \(money(t.plugOrders.reduce(0) { $0 + $1.total })) prepaid")
             }
             .buttonStyle(.plain)
         }
-        ForEach(store.openCallouts.filter { c in
-            guard let reply = c.reply, reply == .deny || reply == .counter, c.replyDay == store.day, c.fallFrom == nil,
-                  case .rival(.rival) = c.accuser else { return false }
-            return true
-        }) { c in
+        ForEach(t.watched, id: \.self) { shop in
+            Button { nav.path.append(.buyLocal) } label: {
+                ChevronRow(icon: "eye", title: "The \(shop.rawValue) staff watch you", detail: "One more push and they stop selling to you")
+            }
+            .buttonStyle(.plain)
+        }
+        ForEach(t.bansEnd, id: \.self) { shop in
+            ChevronRow(icon: "checkmark.circle", title: "\(shop.rawValue) sells you cards again tomorrow", detail: "Your ban ends tonight")
+        }
+        if t.whatnotBanEnds {
+            ChevronRow(icon: "checkmark.circle", title: "Your Whatnot ban ends tomorrow", detail: "Rip & Ship opens again")
+        }
+        ForEach(t.answers) { c in
             Button { nav.path.append(.callouts) } label: {
                 ChevronRow(icon: "megaphone", title: "\(store.name(of: c.accuser)) can answer your reply tonight",
                            detail: "Heat \(Int(c.heat)) · an answer adds heat")
@@ -471,12 +554,15 @@ struct HubView: View {
 
     /// Today's calendar entries that have no row above: store events, payday, rent, auctions, time off, and the rest.
     /// The rows above cover the job, shows, meets, sales, restocks, meetups, the store's hours, and streams (an alert).
-    @ViewBuilder private var calendarInfoRows: some View {
+    private var calendarInfo: [CalendarEntry] {
         let shopName = store.cardStore?.name
         let covered: Set<CalendarEntry.Kind> = [.work, .show, .meet, .league, .sale, .restock, .meetup, .stream]
-        let info = store.calendarEntries(day: store.day).filter { e in
+        return store.calendarEntries(day: store.day).filter { e in
             !covered.contains(e.kind) && !(e.kind == .store && e.title == shopName) && !(e.kind == .timeOff && store.job != nil)
         }
+    }
+
+    @ViewBuilder private func calendarInfoRows(_ info: [CalendarEntry]) -> some View {
         ForEach(info) { e in
             Button { nav.path.append(.calendar) } label: {
                 ChevronRow(icon: e.icon, title: e.title, detail: e.detail)
@@ -682,8 +768,13 @@ struct HubView: View {
             }
             eventRows
             vendorRows
-            tonightRows
-            calendarInfoRows
+            let tonight = tonight
+            let info = calendarInfo
+            tonightRows(tonight)
+            calendarInfoRows(info)
+            if nothingToday(tonight: tonight, info: info) {
+                Text(nextEventText).font(.caption2).foregroundStyle(Theme.muted)
+            }
             Button { nav.path.append(.calendar) } label: {
                 HStack {
                     Text("The whole calendar").font(.caption.weight(.semibold)).foregroundStyle(Theme.cyan)

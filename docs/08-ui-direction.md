@@ -44,8 +44,9 @@ From the top:
    new messages and messages that end today, opportunities, special
    orders, cards a vendor holds, sponsor posts, grading reveals, bids
    that are outbid on auctions that end today, a vending machine that
-   sits empty or jammed at a host, a home over its space limit (the
-   clutter fee), rent, taxes, debt, bills that are due, and a Pokemon
+   sits empty or jammed at a host, supplies short for a booked show
+   table or for the listings that ship, a second distributor warning,
+   a home over its space limit (the clutter fee), rent, taxes, debt, bills that are due, and a Pokemon
    Center drop. Each alert opens its
    screen. With nothing to do, the box says so.
 3. **The tiles.** Cash, Collection, Followers, and Reputation. With a
@@ -60,10 +61,12 @@ From the top:
    progress), a card show, the counter, meets, garage and estate sales, restocks to camp, card
    machines, vendor stock days from a restock alert (a tap opens the
    store run), and drawing wins. Then what happens at tonight's End
-   Day: a plug delivery, and a rival who can answer the player's reply
-   to a callout. Then the rest of today's calendar, for example store
+   Day: a plug delivery, a chain whose staff are close to a ban, a
+   store or Whatnot ban that ends, and a rival who can answer the
+   player's reply to a callout. Then the rest of today's calendar, for example store
    events, payday, rent, auctions, and the opening tasks (the license,
-   the inspection, and the soft opening). A tap on one
+   the inspection, and the soft opening). With none of these, one line
+   says so and names the next sale. A tap on one
    of those opens the calendar, and a link at the end opens the whole
    calendar. Messages, Go Live, and a plain store run are not here:
    messages has a tile, Go Live is on the Social screen, and a store
