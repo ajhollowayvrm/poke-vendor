@@ -703,6 +703,15 @@ struct HubView: View {
     private var timeActions: some View {
         // Today: what the player can do with time today, then the rest of today's calendar (docs/08-ui-direction.md).
         DetailBox(title: "Today") {
+            // The next stop of the day plan (Model/DayPlan.swift).
+            if let next = store.planStopsLeft.first, let row = store.planRows.first(where: { $0.id == next.id }) {
+                Button { nav.path.append(.dayPlan) } label: {
+                    ChevronRow(icon: "map", title: "Next on your plan: \(row.title)",
+                               detail: "Leave \(GameStore.clock(row.leave)) · arrive \(GameStore.clock(row.arrive))" + (row.warnings.isEmpty ? "" : " · check the plan"),
+                               accent: true)
+                }
+                .buttonStyle(.plain)
+            }
             jobRows
             // A visit that waits: the player stepped out, or the app quit during it (docs/40-resume-events.md).
             if let event = store.activeEvent {

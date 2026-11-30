@@ -1,6 +1,6 @@
 # Proposal: travel, traffic, and the day plan
 
-**Status: approved. Phases 1 to 3 built** (2026-11-29). AJ chose the scope, the map, the traffic model, and the answers in
+**Status: approved. Phases 1 to 4 built** (2026-11-30). AJ chose the scope, the map, the traffic model, and the answers in
 section 10.
 
 ## The problem

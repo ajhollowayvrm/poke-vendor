@@ -204,6 +204,47 @@ final class GameTests {
         check(store.location == .home && store.data.ledger.contains { $0.day == ended && $0.category == .gas && $0.label.hasSuffix("home") },
               "End Day away from home did not drive home")
 
+        // Phase 4: the day plan predicts each stop from the last, and follows the real day.
+        store.data.jobIndex = nil
+        store.data.day = 7 * 5 + 5
+        store.data.hour = 8
+        store.data.location = nil
+        store.data.dayPlan = nil
+        store.addPlanStop(.store(.target))
+        store.addPlanStop(.store(.castle))
+        var rows = store.planRows
+        check(rows.count == 3 && rows[0].kind == .stop && rows[2].kind == .home, "the plan did not list 2 stops and the drive home")
+        if rows.count == 3 {
+            check(abs(rows[0].arrive - (8 + store.drive(from: .home, to: .store(.target), hour: 8, knowsEvents: false).hours)) < 0.001
+                  && abs(rows[1].leave - rows[0].leaveAfter) < 0.001 && abs(rows[2].leave - rows[1].leaveAfter) < 0.001,
+                  "the plan did not chain the stops")
+        }
+        let planned = rows.count == 3 ? rows[1].leave : 0
+        // The real drive runs late: the player reaches Target, then loses 30 minutes. The next stop moves.
+        check(store.startStoreTrip(to: .target) && store.planStopsLeft.map(\.place) == [.store(.castle)], "reaching a stop did not mark it done")
+        store.data.hour += 0.5
+        rows = store.planRows
+        check(rows.first?.kind == .stop && (rows.first?.leave ?? 0) > planned, "a late day did not move the next stop")
+        store.endStoreTripHome()
+        store.endStoreRun()
+        // A stop that starts before 9 AM and runs past it gets a warning. A stop whose drive crosses 9 AM moves after the
+        // shift.
+        store.data.jobIndex = 0
+        store.data.day = 7 * 6
+        store.data.hour = 8.65
+        store.data.dayPlan = nil
+        store.addPlanStop(.store(.topDeck))
+        rows = store.planRows
+        check(rows.first?.kind == .stop && !(rows.first?.warnings.isEmpty ?? true) && rows.contains { $0.kind == .work },
+              "a stop into the work shift had no warning, or the plan had no shift")
+        store.data.dayPlan = nil
+        store.addPlanStop(.store(.club))
+        rows = store.planRows
+        check(rows.first?.kind == .work && (rows.first { $0.kind == .stop }?.arrive ?? 0) > Balance.workEnd,
+              "a stop whose drive crosses 9 AM did not move after the shift")
+        store.data.jobIndex = nil
+        store.data.dayPlan = nil
+
         // The Better car drives faster and uses less gas.
         store.data.upgrades.append(Upgrade.betterCar.rawValue)
         let better = store.drive(from: .home, to: .store(.target), hour: 10, day: 0, knowsEvents: false)

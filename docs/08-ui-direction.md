@@ -69,7 +69,10 @@ From the top:
    Under the tiles, the **week strip** shows the next 7 days, with one
    icon for each kind of entry. The job and the store's open hours
    repeat every week, so they do not show. A tap opens the calendar.
-5. **Today.** One section for today. First, the things the player can
+5. **Today.** One section for today. At the top, the next stop of the
+   day plan, with its leave and arrival times (see
+   [proposals/travel.md](proposals/travel.md), section 5). A "Plan"
+   quick tile opens the day plan. Then the things the player can
    do with time: the job, a visit that waits (for example a store run in
    progress), a card show, the counter, meets, garage and estate sales, restocks to camp, card
    machines, vendor stock days from a restock alert (a tap opens the

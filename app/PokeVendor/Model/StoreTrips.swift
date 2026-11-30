@@ -38,6 +38,7 @@ extension GameStore {
         if d.gas > 0 { addLedger(-d.gas, .gas, "Gas · \(d.miles) mi to \(placeName(place))") }
         data.hour += d.hours
         data.location = place == .home ? nil : place
+        markPlanVisited(place)
         if from == .home, place != .home { rollCarBreakIn(trip: "your trip to \(placeName(place))") }
         if let e = d.event { log("\(e.title): +\(Int(e.delay))m on the drive to \(placeName(place)).") }
         save()
@@ -98,6 +99,7 @@ extension GameStore {
                 if d.gas > 0 { addLedger(-d.gas, .gas, "Gas · \(d.miles) mi to \(placeName(place))") }
                 data.hour = min(Balance.lateNightLimit, data.hour + d.hours)
                 data.location = place == .home ? nil : place
+                markPlanVisited(place)
             }
         }
     }

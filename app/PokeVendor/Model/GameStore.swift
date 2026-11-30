@@ -176,6 +176,8 @@ struct GameData: Codable {
     var morningWorth: Double?
     /// The place the player is at now (docs/proposals/travel.md). Nil: home. An older save decodes it as home.
     var location: Place?
+    /// Today's day plan (Model/DayPlan.swift). A plan from an earlier day does not count.
+    var dayPlan: DayPlan?
 }
 
 /// A save from an older build can miss newer fields. Each missing field takes its default, so an update never wipes a run.
@@ -197,6 +199,7 @@ extension GameData {
         dayTally = v(.dayTally, dayTally)
         morningWorth = v(.morningWorth, morningWorth)
         location = v(.location, location)
+        dayPlan = v(.dayPlan, dayPlan)
         ledger = v(.ledger, ledger)
         activity = v(.activity, activity)
         jobIndex = v(.jobIndex, jobIndex)

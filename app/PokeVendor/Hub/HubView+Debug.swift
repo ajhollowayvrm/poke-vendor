@@ -124,6 +124,12 @@ extension HubView {
             case "slabs": nav.path = [.inventory(.slabs)]
             case "activity": nav.path = [.activity]
             case "calendar": nav.path = [.calendar]
+            case "plan":
+                // Screenshot aid: a plan of three stores shows the drives, the vendor checks, and the drive home.
+                store.addPlanStop(.store(.topDeck))
+                store.addPlanStop(.store(.target))
+                store.addPlanStop(.store(.barnes))
+                nav.path = [.dayPlan]
             case "contacts": nav.path = [.contacts]
             case "nextshow": nav.path = [.calendar] + (store.upcomingShows.first(where: { $0.startDay > store.day }).map { [.show($0.id)] } ?? [])
             case "sealed": nav.path = [.inventory(.sealed)]
