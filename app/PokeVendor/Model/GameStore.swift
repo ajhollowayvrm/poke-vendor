@@ -182,6 +182,8 @@ struct GameData: Codable {
     /// store name (Model/Hunting.swift).
     var huntStock: [String: HuntStock] = [:]
     var huntPlaces: [String: HuntPlace] = [:]
+    /// The rented showcases and the booth (Model/RentedSpace.swift).
+    var rentals: [Rental] = []
 }
 
 /// A save from an older build can miss newer fields. Each missing field takes its default, so an update never wipes a run.
@@ -206,6 +208,7 @@ extension GameData {
         dayPlan = v(.dayPlan, dayPlan)
         huntStock = v(.huntStock, huntStock)
         huntPlaces = v(.huntPlaces, huntPlaces)
+        rentals = v(.rentals, rentals)
         ledger = v(.ledger, ledger)
         activity = v(.activity, activity)
         jobIndex = v(.jobIndex, jobIndex)
@@ -1526,6 +1529,7 @@ final class GameStore {
         lines += auctionLotsEndDay()
         lines += ownAuctionsEndDay()
         lines += vendingEndDay()
+        lines += rentalsEndDay()
         lines += calloutsEndDay()
         lines += rivalsEndDay()
         let boostDay = data.day

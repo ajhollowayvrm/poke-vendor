@@ -76,6 +76,10 @@ extension GameStore {
             out.append(WalletBill(id: "loan-\(loan.id)", title: "\(loan.kind.rawValue) payment", detail: loan.lender, amount: due,
                                   dueIn: max(0, loan.nextDueDay - today), account: .personal, payment: nil, urgent: loan.pastDue > 0))
         }
+        for r in data.rentals {
+            out.append(WalletBill(id: "rental-\(r.spot.title)", title: "Rent · \(r.spot.title)", detail: "Each 4 weeks · an unpaid rent ends it",
+                                  amount: r.spot.rent, dueIn: max(0, r.nextRentDay - today), account: .personal, payment: nil))
+        }
         if data.insurance.active {
             out.append(WalletBill(id: "insurance", title: "Insurance premium", detail: "Collection insurance", amount: insurancePremium,
                                   dueIn: max(0, data.insurance.nextPremiumDay - today), account: .personal, payment: nil))

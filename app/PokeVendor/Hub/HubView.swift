@@ -304,6 +304,14 @@ struct HubView: View {
                                 text: "Your vending machine at the \(host.rawValue.lowercased()) is \(m.jammed ? "jammed" : "empty"). The host ends the contract \(left == 0 ? "tonight" : left == 1 ? "tomorrow" : "in \(left) days").",
                                 color: left <= 1 ? Theme.orange : Theme.cyan, action: go(.vending)))
         }
+        // A rent that the personal account cannot pay ends the rental, and the items come home (Model/RentedSpace.swift).
+        for r in store.rentalsAtRisk {
+            // The rent comes at the End Day before its day: 0 is tonight.
+            let left = max(0, r.nextRentDay - today - 1)
+            out.append(HubAlert(id: "rental-\(r.spot.title)", icon: "square.grid.2x2",
+                                text: "The \(money(r.spot.rent)) rent for \(r.spot.name) is due \(left == 0 ? "tonight" : left == 1 ? "tomorrow" : "in \(left) days"). You cannot pay it now, so the host ends it and your items come home.",
+                                color: Theme.orange, action: go(.rentals)))
+        }
         out += supplyAlerts(go: go)
         // A third back-door warning in the window closes the distributor account (Model/Distributor.swift).
         // The check runs at End Day after the day moves, so tonight it keeps the warnings from `today + 1 - window` on.

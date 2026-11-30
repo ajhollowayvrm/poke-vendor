@@ -233,6 +233,17 @@ extension HubView {
             }
             if store.startStoreTrip(to: place) { nav.storeRun = StoreRunSession() }
         }
+        // Screenshot aid: `-rentals` rents the Cardboard Castle showcase with 3 cards and opens Rented space.
+        if args.contains("-rentals") {
+            store.startRun()
+            store.addTestCash(2_000)
+            for print in SetLibrary.set("prismatic-evolutions").prints.filter({ ($0.market ?? 0) > 10 }).prefix(3) { store.addTestCard(print) }
+            store.data.location = .store(.castle)
+            store.rent(.showcase(.castle))
+            store.placeInRental(Set(store.data.raw.map(\.id)), spot: .showcase(.castle))
+            store.data.location = nil
+            nav.path = [.rentals]
+        }
         // Screenshot aid: `-series` runs both daily series, so a sealed item shows Record & Rip.
         if args.contains("-series") {
             if !store.hasAccount { store.createAccount("ajrips") }

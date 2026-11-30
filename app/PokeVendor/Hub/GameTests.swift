@@ -82,6 +82,7 @@ final class GameTests {
         timed("phase7", phase7)
         timed("travel", travel)
         timed("hunting", hunting)
+        timed("rentals", rentals)
         timed("days", days)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
@@ -383,6 +384,74 @@ final class GameTests {
             store.endStoreTripHome()
             store.endStoreRun()
         }
+    }
+
+    /// The early game, phase 2 (section 1): a rented showcase and booth. The rent comes on its day, a sale pays the
+    /// price less the cut, an unpaid rent sends the items home, theft takes items, and a store owner gets no showcase.
+    private func rentals() {
+        fresh()
+        store.data.jobIndex = nil
+        store.data.day = 7 * 3 + 1
+        store.data.hour = 10
+        let spot = RentSpot.showcase(.castle)
+        check(store.rentBlock(spot) != nil, "a showcase could be rented away from the shop")
+        let cards = prismatic.filter { ($0.market ?? 0) > 5 }.prefix(3)
+        for c in cards { store.addTestCard(c) }
+        let ids = store.data.raw.suffix(3).map(\.id)
+        guard store.startStoreTrip(to: .castle) else { return check(false, "rentals: the drive to the shop failed") }
+        let cash = store.personalCash
+        check(store.rent(spot) && abs(cash - store.personalCash - Balance.showcaseRent) < 0.011, "the showcase rent was not paid at sign-up")
+        check(store.placeInRental(Set(ids), spot: spot) == 3 && store.rentedCount(spot) == 3, "the items did not go in the showcase")
+        store.endStoreTripHome()
+        store.endStoreRun()
+        check(store.takeFromRental([ids[0]], spot: spot) == 0, "an item came out of the showcase away from the shop")
+        // A price changes by phone.
+        store.setRentalPrice(ids[0], 1_000)
+        check(store.rentedRows(spot).first { $0.id == ids[0] }?.item.price == 1_000, "the price did not change by phone")
+        // A sale pays the price less the cut.
+        GameStore.forceRentalTheft = false
+        GameStore.forceRentalSale = true
+        let before = store.personalCash
+        let price = store.rentedRows(spot).reduce(0) { $0 + $1.item.price }
+        _ = store.rentalsEndDay()
+        check(abs(store.personalCash - before - price * (1 - Balance.showcaseCut)) < 0.05 && store.rentedCount(spot) == 0
+              && store.rental(spot)?.sold == 3, "a showcase sale did not pay the price less the cut")
+        // Theft takes an item, with no pay.
+        store.data.location = .store(.castle)
+        store.addTestCard(cards[cards.startIndex])
+        store.placeInRental([store.data.raw.last!.id], spot: spot)
+        GameStore.forceRentalTheft = true
+        let beforeTheft = store.personalCash
+        _ = store.rentalsEndDay()
+        check(store.rentedCount(spot) == 0 && abs(store.personalCash - beforeTheft) < 0.001, "theft did not take the item, or paid for it")
+        GameStore.forceRentalTheft = false
+        GameStore.forceRentalSale = false
+        // The rent comes on its day.
+        store.addTestCard(cards[cards.startIndex])
+        store.placeInRental([store.data.raw.last!.id], spot: spot)
+        store.data.location = nil
+        store.data.rentals[0].nextRentDay = store.day + 1
+        store.endDay()
+        store.report = nil
+        check(store.data.ledger.contains { $0.day == store.day - 1 && $0.label == "Rent · \(spot.title)" } && store.rental(spot)?.nextRentDay == store.day + Balance.rentalDays,
+              "the showcase rent was not charged on its day")
+        // An unpaid rent ends the rental, and the items come home.
+        store.data.rentals[0].nextRentDay = store.day + 1
+        store.data.cash = 5
+        store.endDay()
+        store.report = nil
+        check(store.rental(spot) == nil && store.rentedCount(spot) == 0 && store.data.raw.last?.status == nil,
+              "an unpaid rent did not end the rental and bring the items home")
+        GameStore.forceRentalSale = nil
+        GameStore.forceRentalTheft = nil
+        // A store owner cannot rent a showcase. The booth stays open to them.
+        store.addTestCash(5_000)
+        store.testOpenCardStore(.stripMall, term: 1)
+        store.data.location = .store(.castle)
+        check(store.rentBlock(spot) != nil, "a store owner could rent a showcase")
+        store.data.location = .store(.antiqueMall)
+        check(store.rentBlock(.booth) == nil, "a store owner could not rent the booth")
+        store.data.location = nil
     }
 
     private func fresh() {

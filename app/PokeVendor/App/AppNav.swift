@@ -40,6 +40,8 @@ enum AppRoute: Hashable {
     case business
     /// The day plan (Hub/DayPlanView.swift).
     case dayPlan
+    /// The rented showcases and the booth (Hub/RentalViews.swift).
+    case rentals
 }
 
 /// The store run cover. The run itself is in the save (`GameData.activeStoreRun`).
@@ -135,6 +137,7 @@ extension View {
             case .callouts: CalloutsView()
             case .auctions: AuctionsView()
             case .storage: StorageView()
+            case .rentals: RentalsView()
             case .business: BusinessView()
             case .dayPlan: DayPlanView()
             }

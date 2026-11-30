@@ -40,6 +40,7 @@ struct SettingsView: View {
                     Spacer()
                     Text("Day \(store.day + 1) · Week \(store.week)").font(.subheadline.monospaced()).foregroundStyle(Theme.muted)
                 }
+                link("Rented space", icon: "square.grid.2x2", detail: store.data.rentals.isEmpty ? nil : "\(store.data.rentals.count) rented", to: .rentals)
                 link("Vending machines", icon: "cabinet", detail: store.machines.isEmpty ? nil : "\(store.machines.filter { $0.host != nil }.count) placed", to: .vending)
             }
             Section {

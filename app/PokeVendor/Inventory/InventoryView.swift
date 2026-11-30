@@ -54,6 +54,7 @@ enum InventoryFilter: String, CaseIterable, Hashable {
     case openedAtShop = "Opened · rip it"
     case inStorage = "In storage"
     case inPsaBox = "In your grading box"
+    case rented = "In your showcase or booth"
     case fake = "Fake", looksOff = "Looks off", verified = "Verified"
 
     func matches(_ item: some Tagged) -> Bool {
@@ -80,6 +81,7 @@ enum InventoryFilter: String, CaseIterable, Hashable {
         case .openedAtShop: return self == .openedAtShop
         case .inStorage: return self == .inStorage
         case .inPsaBox: return self == .inPsaBox
+        case .rented: return self == .rented
         case nil: return false
         }
     }

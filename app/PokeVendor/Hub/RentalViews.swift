@@ -1,0 +1,176 @@
+import SwiftUI
+
+/// The price of one item in a rented space, with a field to change it (Model/RentedSpace.swift).
+struct RentalPriceRow: View {
+    @Environment(GameStore.self) private var store
+    let id: UUID
+    let item: RentedItem
+    var market: Double? = nil
+    @State private var text = ""
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text("Price").font(.caption).foregroundStyle(Theme.muted)
+            TextField(money(item.price), text: $text)
+                .keyboardType(.decimalPad)
+                .font(.subheadline.monospaced())
+                .frame(width: 90)
+                .textFieldStyle(.roundedBorder)
+            Button("Set") {
+                if let value = Double(text.replacingOccurrences(of: "$", with: "")), value > 0 {
+                    store.setRentalPrice(id, value)
+                    text = ""
+                }
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+            .disabled(Double(text.replacingOccurrences(of: "$", with: "")) == nil)
+            if let market, market > 0 {
+                Text("\(Int((item.price / market * 100).rounded()))% of mkt").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+            }
+        }
+    }
+}
+
+/// A rented space on the host's screen: rent it, stock it, or open the full screen.
+struct RentalBox: View {
+    @Environment(GameStore.self) private var store
+    @Environment(AppNav.self) private var nav
+    let spot: RentSpot
+    /// True inside the store run cover, where the nav stack is not there.
+    var inRun = false
+    @State private var stocking = false
+
+    var body: some View {
+        DetailBox(title: spot == .booth ? "Rent a booth" : "Rent a showcase") {
+            if let r = store.rental(spot) {
+                Text("\(store.rentedCount(spot)) of \(spot.room) spaces used · rent \(money(spot.rent)) on \(GameCalendar.date(r.nextRentDay).text)")
+                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                Text("Sold \(r.sold) for \(money(r.revenue)) so far.").font(.caption).foregroundStyle(Theme.muted)
+                HStack {
+                    Button("Stock items") { stocking = true }
+                        .buttonStyle(.bordered)
+                        .disabled(store.restockBlock(spot) != nil)
+                    if !inRun { Button("Prices and items") { nav.path.append(.rentals) }.buttonStyle(.bordered) }
+                }
+                if let block = store.restockBlock(spot) { Text(block).font(.caption).foregroundStyle(Theme.muted) }
+            } else {
+                Text(RentalTerms.text(spot)).font(.caption).foregroundStyle(Theme.muted)
+                Button("Rent · \(money(spot.rent)) for 4 weeks") { store.rent(spot) }
+                    .primaryButton()
+                    .disabled(store.rentBlock(spot) != nil)
+                if let block = store.rentBlock(spot) { Text(block).font(.caption).foregroundStyle(Theme.orange) }
+            }
+        }
+        .sheet(isPresented: $stocking) { RentalStockSheet(spot: spot) }
+    }
+}
+
+enum RentalTerms {
+    static func text(_ spot: RentSpot) -> String {
+        let what = spot.holdsSealed ? "\(spot.room) items, sealed product too" : "\(spot.room) cards or slabs"
+        let buyers = spot == .booth ? "Casual buyers and collectors, more on weekends." : "The shop's walk-ins: players and collectors."
+        return "Room for \(what). You set each price, and the host takes \(Int(spot.cut * 100))% of a sale. The rent is due every 4 weeks, even with no sales. An unpaid rent ends the rental. \(buyers)"
+    }
+}
+
+/// Picks items in hand to put in a space. They go in at their market price.
+struct RentalStockSheet: View {
+    @Environment(GameStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let spot: RentSpot
+    @State private var picked: Set<UUID> = []
+
+    var body: some View {
+        let rows = store.rentableRows(spot)
+        let room = spot.room - store.rentedCount(spot)
+        NavigationStack {
+            List {
+                Section {
+                    Text("\(room) spaces free. Each item goes in at its market price. Change a price later from any place.")
+                        .font(.caption).foregroundStyle(Theme.muted)
+                }
+                ForEach(rows, id: \.id) { row in
+                    Button {
+                        if picked.contains(row.id) { picked.remove(row.id) } else if picked.count < room { picked.insert(row.id) }
+                    } label: {
+                        HStack {
+                            Image(systemName: picked.contains(row.id) ? "checkmark.circle.fill" : "circle").foregroundStyle(Theme.cyan)
+                            Text(row.name).font(.subheadline).lineLimit(1)
+                            Spacer()
+                            Text(money(row.market)).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .navigationTitle("Stock \(spot == .booth ? "the booth" : "the showcase")")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Put \(picked.count) in") {
+                        store.placeInRental(picked, spot: spot)
+                        dismiss()
+                    }
+                    .disabled(picked.isEmpty)
+                }
+            }
+        }
+    }
+}
+
+/// Every rented space: the terms, the items, and their prices (docs/proposals/early-game.md, section 1).
+struct RentalsView: View {
+    @Environment(GameStore.self) private var store
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 14) {
+                Text("Rent selling space in someone else's shop before you have your own. Sign up and move items at the place. Change a price from anywhere.")
+                    .font(.caption).foregroundStyle(Theme.muted)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                ForEach(RentSpot.all, id: \.self) { spot in
+                    DetailBox(title: spot.title) {
+                        if let r = store.rental(spot) {
+                            Text("\(store.rentedCount(spot)) of \(spot.room) spaces · rent \(money(spot.rent)) on \(GameCalendar.date(r.nextRentDay).text) · cut \(Int(spot.cut * 100))%")
+                                .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            Text("Sold \(r.sold) for \(money(r.revenue)) since \(GameCalendar.date(r.startDay).text).").font(.caption).foregroundStyle(Theme.muted)
+                            ForEach(store.rentedRows(spot)) { row in
+                                VStack(alignment: .leading, spacing: 4) {
+                                    HStack {
+                                        Text(row.name).font(.subheadline).lineLimit(1)
+                                        Spacer()
+                                        Text("mkt \(money(row.market))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                    }
+                                    HStack {
+                                        RentalPriceRow(id: row.id, item: row.item, market: row.market)
+                                        Spacer()
+                                        if store.restockBlock(spot) == nil {
+                                            Button("Take back") { store.takeFromRental([row.id], spot: spot) }
+                                                .buttonStyle(.bordered).controlSize(.small)
+                                        }
+                                    }
+                                }
+                                .padding(.vertical, 4)
+                            }
+                            if let block = store.restockBlock(spot) { Text(block + ".").font(.caption).foregroundStyle(Theme.muted) }
+                            if store.restockBlock(spot) == nil {
+                                Button("End the rental") { store.endRental(spot) }
+                                    .buttonStyle(.bordered)
+                                    .tint(Theme.orange)
+                            }
+                        } else {
+                            Text(RentalTerms.text(spot)).font(.caption).foregroundStyle(Theme.muted)
+                            Text(store.rentBlock(spot) ?? "Rent it from the stop at \(spot.host.rawValue).").font(.caption).foregroundStyle(Theme.muted)
+                        }
+                    }
+                }
+            }
+            .padding(16)
+        }
+        .background(Theme.background.ignoresSafeArea())
+        .navigationTitle("Rented space")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}

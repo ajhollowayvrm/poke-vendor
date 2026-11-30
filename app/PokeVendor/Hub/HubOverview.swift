@@ -89,6 +89,9 @@ struct QuickTiles: View {
                 if !store.data.machines.isEmpty {
                     tile("Vending", "cabinet") { nav.path.append(.vending) }
                 }
+                if !store.data.rentals.isEmpty {
+                    tile("Rented", "square.grid.2x2") { nav.path.append(.rentals) }
+                }
                 if store.closestGoal == nil {
                     tile("Goals", "flag.checkered") { nav.path.append(.goals) }
                 }

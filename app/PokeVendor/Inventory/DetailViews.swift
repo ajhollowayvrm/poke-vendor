@@ -96,6 +96,18 @@ struct StatusBox: View {
                 Text("Opened at the shop. Rip it to see what is inside.").font(.subheadline)
             case .inStorage:
                 Text("In your storage unit. Drive to the unit to take it home.").font(.subheadline)
+            case .rented(let r):
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("In \(r.spot.name) since day \(r.since + 1)").font(.subheadline)
+                    RentalPriceRow(id: id, item: r)
+                    Text("The host takes \(Int(r.spot.cut * 100))% of the sale. The host changes the tag when you call.")
+                        .font(.caption).foregroundStyle(Theme.muted)
+                    if let block = store.restockBlock(r.spot) {
+                        Text(block + " and take it back.").font(.caption).foregroundStyle(Theme.muted)
+                    } else {
+                        Button("Take it back") { store.takeFromRental([id], spot: r.spot) }.buttonStyle(.bordered)
+                    }
+                }
             case .inPsaBox:
                 VStack(alignment: .leading, spacing: 6) {
                     Text("In your grading box · \(store.psaBox.count) card\(store.psaBox.count == 1 ? "" : "s") for the next grading order").font(.subheadline)

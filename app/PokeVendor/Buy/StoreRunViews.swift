@@ -342,6 +342,7 @@ struct StoreRunView: View {
                         spent += item.price
                         bought.append(item.name)
                     }
+                    if s == .antiqueMall { RentalBox(spot: .booth, inRun: true) }
                 }
                 if s.isChain {
                     VStack(alignment: .leading, spacing: 4) {
@@ -389,6 +390,7 @@ struct StoreRunView: View {
                 if s.isGameShop {
                     SavedBox(shop: s, useCredit: useCredit)
                     ConsignBox(shop: s)
+                    RentalBox(spot: .showcase(s), inRun: true)
                     BuyInBox(shop: s, useCredit: useCredit)
                 }
                 if !s.isHunt { DetailBox(title: "The shelf") {
@@ -594,6 +596,7 @@ struct ShopView: View {
                 SavedBox(shop: shop, useCredit: useCredit)
                 BuyInBox(shop: shop, useCredit: useCredit)
                 ConsignBox(shop: shop)
+                RentalBox(spot: .showcase(shop))
                 DetailBox(title: "Display case · changes weekly") {
                     Toggle("Use store credit first, cash for the rest", isOn: $useCredit).font(.subheadline)
                     ForEach(Market.displayCase(shop, day: store.day, discount: store.shopDiscount(shop))) { single in
