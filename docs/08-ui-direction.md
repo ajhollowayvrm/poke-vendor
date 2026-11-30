@@ -484,6 +484,12 @@ each variant, with the reverse holos and the ball patterns.
   from the regular tabs before a copy from the PC. It takes a raw card
   before a slab, and then the cheapest copy. A card in the showcase
   stays there.
+- **Bulk fills the binder too.** An empty slot that no copy in
+  Inventory fills shows "In bulk" when the print is in a bulk group.
+  "Add all" takes that card out of its bulk group and puts it in the
+  binder as a raw card. A bulk group that holds a fake moved from Raw,
+  or a Rip & Ship order, gives no cards: the game does not know which
+  card in the group is the fake (AJ, 2026-11-30).
 - **"Leave set"** on the card's detail screen moves it back to the
   regular tabs.
 - **A completed set pays one time.** The reward is reputation and

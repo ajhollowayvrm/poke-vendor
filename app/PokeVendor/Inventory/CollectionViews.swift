@@ -222,6 +222,10 @@ struct MasterSetDetailView: View {
         // A free copy in the regular Inventory or the PC that can fill an empty slot.
         let spareList = store.masterSetSpares(slug)
         let spares = Dictionary(spareList.map { ($0.masterKey, $0) }, uniquingKeysWith: { a, _ in a })
+        // Bulk cards fill the slots that no copy in Inventory fills.
+        let bulkList = store.masterSetBulkSpares(slug, after: spareList)
+        let bulkSpares = Dictionary(bulkList.map { ($0.key, $0) }, uniquingKeysWith: { a, _ in a })
+        let addCount = spareList.count + bulkList.count
         ScrollView {
             VStack(spacing: 14) {
                 MasterSetRow(progress: progress, completed: store.isMasterSetCompleted(slug))
@@ -229,18 +233,21 @@ struct MasterSetDetailView: View {
                     .background(Theme.surface)
                     .framed()
                 Button { confirmAddAll = true } label: {
-                    Label(spareList.isEmpty ? "No cards to add" : "Add all \(spareList.count) cards you own",
+                    Label(addCount == 0 ? "No cards to add" : "Add all \(addCount) cards you own",
                           systemImage: "plus.rectangle.on.rectangle")
                         .frame(maxWidth: .infinity)
                 }
                 .primaryButton()
                 .controlSize(.large)
-                .disabled(spareList.isEmpty)
-                .confirmationDialog("Add \(spareList.count) cards to the binder?", isPresented: $confirmAddAll,
+                .disabled(addCount == 0)
+                .confirmationDialog("Add \(addCount) cards to the binder?", isPresented: $confirmAddAll,
                                     titleVisibility: .visible) {
-                    Button("Add \(spareList.count) cards") { store.addToMasterSet(Set(spareList.map(\.id))) }
+                    Button("Add \(addCount) cards") {
+                        store.addToMasterSet(Set(spareList.map(\.id)))
+                        store.addBulkToMasterSet(bulkList)
+                    }
                 } message: {
-                    Text(addAllMessage(spareList))
+                    Text(addAllMessage(spareList, bulk: bulkList.count))
                 }
                 Toggle("Missing prints only", isOn: $missingOnly).font(.subheadline)
                 let shown = missingOnly ? slots.filter { filled[MasterSet.key($0)] == nil } : slots
@@ -248,8 +255,10 @@ struct MasterSetDetailView: View {
                     ForEach(shown, id: \.self) { print in
                         let card = filled[MasterSet.key(print)]
                         let owned = card == nil ? spares[MasterSet.key(print)] : nil
+                        let inBulk = card == nil && owned == nil ? bulkSpares[MasterSet.key(print)] : nil
                         Button {
                             if let card { nav.path.append(.card(card.id)) } else if let owned { nav.path.append(.card(owned.id)) }
+                            else if let inBulk { nav.path.append(.bulk(inBulk.groupID)) }
                         } label: {
                             VStack(spacing: 3) {
                                 RemoteCardImage(url: print.image.flatMap(URL.init(string:)), name: print.name)
@@ -257,7 +266,7 @@ struct MasterSetDetailView: View {
                                     .clipShape(RoundedRectangle(cornerRadius: 5))
                                     .opacity(card == nil ? 0.25 : 1)
                                     .overlay(alignment: .topTrailing) {
-                                        if let grade = card?.grade { Tag(text: grade.label) } else if owned != nil { Tag(text: "OWNED", color: Theme.orange) }
+                                        if let grade = card?.grade { Tag(text: grade.label) } else if owned != nil { Tag(text: "OWNED", color: Theme.orange) } else if inBulk != nil { Tag(text: "IN BULK", color: Theme.orange) }
                                     }
                                 Text(print.num).font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                                 Text(print.variant).font(.caption2).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.7)
@@ -307,10 +316,11 @@ struct MasterSetDetailView: View {
     }
 
     /// One copy goes in for each empty slot. The message says where the cards come from and what they are worth.
-    private func addAllMessage(_ cards: [OwnedCard]) -> String {
+    private func addAllMessage(_ cards: [OwnedCard], bulk: Int) -> String {
         let pc = cards.filter(\.pc).count
         let slabs = cards.filter { $0.grade != nil }.count
         var lines = ["One copy of each missing print leaves Inventory. Market value \(money(cards.reduce(0) { $0 + $1.market }))."]
+        if bulk > 0 { lines.append("\(bulk) of the cards come from your bulk.") }
         if slabs > 0 { lines.append("\(slabs) of the cards \(slabs == 1 ? "is a slab" : "are slabs"). A raw copy goes in first when you have one.") }
         if pc > 0 { lines.append("\(pc) of the cards \(pc == 1 ? "comes" : "come") from your PC.") }
         lines.append("Showcase cards stay in the showcase.")

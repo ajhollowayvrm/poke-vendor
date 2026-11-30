@@ -878,6 +878,26 @@ final class GameTests {
         check(store.isMasterSetStarted(slug) && store.data.stoppedMasterSets[slug] == nil, "a stopped master set did not start again")
         store.addToMasterSet(Set(store.masterSetSpares(slug).map(\.id)))
         check(store.isMasterSetCompleted(slug) && store.data.reputation == paidBefore, "a restarted master set paid again")
+
+        // Bulk fills the empty slots: the commons of a rip are in bulk, not in Raw. A bulk group with a fake stays out.
+        let bulkSlug = "prismatic-evolutions"
+        let commons = MasterSet.slots(bulkSlug).filter { ["Common", "Uncommon"].contains($0.rarity) }
+        if commons.count >= 3 {
+            store.startMasterSet(bulkSlug)
+            let filledBefore = store.masterSetProgress(bulkSlug).have
+            store.data.bulk.append(BulkGroup(ripID: UUID(), setSlug: bulkSlug, date: .now, cards: Array(commons.prefix(2)) + [commons[0]], day: store.day))
+            var fakeGroup = BulkGroup(ripID: UUID(), setSlug: bulkSlug, date: .now, cards: [commons[2]], day: store.day, moved: true)
+            fakeGroup.fakes = [.bootleg]
+            store.data.bulk.append(fakeGroup)
+            let bulkSpares = store.masterSetBulkSpares(bulkSlug, after: store.masterSetSpares(bulkSlug))
+            check(bulkSpares.count == 2, "\(bulkSpares.count) bulk spares, not 2 (one for each print, none from a group with a fake)")
+            check(store.ownedPrintsBySet[bulkSlug] ?? 0 >= 2, "the owned prints did not count bulk")
+            let bulkCards = store.data.bulk.reduce(0) { $0 + $1.cards.count }
+            check(store.addBulkToMasterSet(bulkSpares) == 2 && store.masterSetProgress(bulkSlug).have == filledBefore + 2
+                  && store.data.bulk.reduce(0) { $0 + $1.cards.count } == bulkCards - 2,
+                  "bulk cards did not move into the master set")
+            check(store.masterSetBulkSpares(bulkSlug, after: []).isEmpty, "a filled slot still took a bulk card")
+        }
     }
 
     /// PSA upcharges to the cheapest level that covers the graded value, for the fee difference.

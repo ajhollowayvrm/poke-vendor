@@ -32,6 +32,13 @@ enum MasterSet {
     static func value(_ slug: String) -> Double { slots(slug).reduce(0) { $0 + ($1.market ?? 0) } }
 }
 
+/// A bulk card that can fill an empty slot of a master set: one print in a bulk group.
+struct BulkSpare: Hashable {
+    let key: String
+    let groupID: UUID
+    let print: CardPrint
+}
+
 /// The progress of one master set.
 struct MasterSetProgress: Identifiable {
     let slug: String
@@ -188,6 +195,9 @@ extension GameStore {
         for card in data.raw + data.slabs where !card.isKnownFake {
             keys[card.setSlug, default: []].insert(card.masterKey)
         }
+        for group in data.bulk where Self.bulkCanFill(group) {
+            for print in group.cards { keys[group.setSlug, default: []].insert(MasterSet.key(print)) }
+        }
         return keys.mapValues(\.count)
     }
 
@@ -202,6 +212,56 @@ extension GameStore {
             .sorted { ($0.pc ? 1 : 0, $0.grade == nil ? 0 : 1, $0.market) < ($1.pc ? 1 : 0, $1.grade == nil ? 0 : 1, $1.market) }
         var seen: Set<String> = []
         return copies.filter { seen.insert($0.masterKey).inserted }
+    }
+
+    /// A bulk group can give cards to a master set: the player owns it (no Rip & Ship order), and it holds no fake
+    /// moved from Raw. The game does not know which card in a group is the fake.
+    nonisolated static func bulkCanFill(_ group: BulkGroup) -> Bool { group.shipOrder == nil && (group.fakes ?? []).isEmpty }
+
+    /// The bulk cards that can fill the empty slots of a started set: one for each empty slot that no copy in
+    /// Inventory or the PC fills (`masterSetSpares` comes first).
+    func masterSetBulkSpares(_ slug: String, after spares: [OwnedCard]) -> [BulkSpare] {
+        guard isMasterSetStarted(slug) else { return [] }
+        var taken = Set(masterSetCards.filter { $0.setSlug == slug }.map(\.masterKey)).union(spares.map(\.masterKey))
+        var out: [BulkSpare] = []
+        for group in data.bulk where group.setSlug == slug && Self.bulkCanFill(group) {
+            for print in group.cards {
+                let key = MasterSet.key(print)
+                if taken.insert(key).inserted { out.append(BulkSpare(key: key, groupID: group.id, print: print)) }
+            }
+        }
+        return out
+    }
+
+    /// Takes each bulk card out of its group and puts it into its master set slot as a raw card. Returns the number
+    /// that went in.
+    @discardableResult
+    func addBulkToMasterSet(_ spares: [BulkSpare]) -> Int {
+        // Build the new arrays first, so nothing reads `data` while it changes.
+        var bulk = data.bulk
+        var cards: [OwnedCard] = []
+        var slugs: Set<String> = []
+        for spare in spares {
+            guard let g = bulk.firstIndex(where: { $0.id == spare.groupID }), Self.bulkCanFill(bulk[g]),
+                  let c = bulk[g].cards.firstIndex(where: { MasterSet.key($0) == spare.key }) else { continue }
+            let group = bulk[g]
+            guard isMasterSetStarted(group.setSlug), masterSetCard(slug: group.setSlug, key: spare.key) == nil,
+                  !cards.contains(where: { $0.setSlug == group.setSlug && $0.masterKey == spare.key }) else { continue }
+            bulk[g].cards.remove(at: c)
+            // A card from a rip is pack fresh. A card moved from Raw carries the group's wear.
+            let condition: Condition = (group.wearFactor ?? 1) >= 0.95 ? .packFresh() : .secondHand()
+            var card = OwnedCard(print: spare.print, setSlug: group.setSlug, acquired: group.date, paid: nil, ripID: group.ripID,
+                                 condition: condition, acquiredDay: group.day)
+            card.masterSet = true
+            cards.append(card)
+            slugs.insert(group.setSlug)
+        }
+        guard !cards.isEmpty else { return 0 }
+        data.bulk = bulk.filter { !$0.cards.isEmpty }
+        data.raw += cards
+        for slug in slugs { completeMasterSetIfDone(slug) }
+        save()
+        return cards.count
     }
 
     /// The started sets. The most complete set comes first.
