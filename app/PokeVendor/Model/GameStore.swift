@@ -184,6 +184,8 @@ struct GameData: Codable {
     var huntPlaces: [String: HuntPlace] = [:]
     /// The rented showcases and the booth (Model/RentedSpace.swift).
     var rentals: [Rental] = []
+    /// The seller records on eBay and TCGplayer, by platform name (Model/SellerLevels.swift).
+    var sellerRecords: [String: SellerRecord] = [:]
 }
 
 /// A save from an older build can miss newer fields. Each missing field takes its default, so an update never wipes a run.
@@ -209,6 +211,7 @@ extension GameData {
         huntStock = v(.huntStock, huntStock)
         huntPlaces = v(.huntPlaces, huntPlaces)
         rentals = v(.rentals, rentals)
+        sellerRecords = v(.sellerRecords, sellerRecords)
         ledger = v(.ledger, ledger)
         activity = v(.activity, activity)
         jobIndex = v(.jobIndex, jobIndex)
@@ -1515,6 +1518,7 @@ final class GameStore {
         lines += messagesEndDay()
         lines += counterfeitsEndDay()
         lines += saleProblemsEndDay()
+        lines += sellerLevelsEndDay()
         lines += paymentsEndDay()
         lines += streamsEndDay()
         lines += ripShipEndDay()
@@ -1808,7 +1812,7 @@ final class GameStore {
             let lowest = card.grade == nil ? Self.tcgLowest(for: card.print, wear: card.listedWear(in: listing)) : Self.tcgLowest(for: card.print)
             let chance = listing.price <= lowest ? 0.30 : 0.30 * exp(-(listing.price / lowest - 1) * 35)
             let demand = channelDemand(listing.channel) * itemDemand(card.print.name) * PriceCycle.seasonDemand(sealed: false)
-            return Double.random(in: 0..<1) < chance * reachSaleFactor * demand ? listing.price : nil
+            return Double.random(in: 0..<1) < chance * reachSaleFactor * demand * sellerLevel(.tcgplayer).sellFactor ? listing.price : nil
         }
         // The buyer prices the card by the condition in the listing.
         let market = card.grade == nil ? card.market(as: card.listedWear(in: listing)) : card.realMarket
@@ -1822,7 +1826,7 @@ final class GameStore {
                   productID: String? = nil) -> Double? {
         let demand = channelDemand(listing.channel) * itemDemand(name) * PriceCycle.seasonDemand(sealed: sealed)
             * flipperSaleFactor(productID, channel: listing.channel)
-        let reach = reachSaleFactor * demand * bonus
+        let reach = reachSaleFactor * demand * bonus * sellerLevel(listing.channel).sellFactor
         let market = rawMarket * itemPriceFactor(name)
         switch listing.channel {
         case .ebayAuction:
@@ -1893,7 +1897,8 @@ final class GameStore {
         addReceipt(name: name, venue: channel.rawValue, price: price, net: net, paid: paid, overstated: overstated, ids: ids,
                    markets: markets, offShelf: [.ebay, .ebayAuction, .tcgplayer, .facebook].contains(channel))
         noteDemand(name, channel: channel)
-        if channel.ships { useShippingSupplies(name: name, price: price, slab: slab, sealed: sealed) }
+        let rushed = channel.ships && useShippingSupplies(name: name, price: price, slab: slab, sealed: sealed) > 0
+        noteSellerSale(channel, rushed: rushed)
         notePlatformSale(channel: channel, price: price)
         let after = channel.ships ? "after fees and shipping" : "in cash"
         return "Sold \(name) on \(channel.rawValue) for \(money(price)). You got \(money(net)) \(after)."

@@ -171,6 +171,7 @@ struct SellSheet: View {
                     .pickerStyle(.inline)
                     .labelsHidden()
                     Text(channelNote).font(.caption).foregroundStyle(Theme.muted)
+                    if let platform = SellerPlatform(channel) { SellerLevelLine(platform: platform) }
                 }
                 }
                 if channel == .ebayAuction {

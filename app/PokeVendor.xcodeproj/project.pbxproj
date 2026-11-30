@@ -19,6 +19,7 @@
 		0654C54986F63534C9F531FF /* StoreRunViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7653D159E767B267752F265 /* StoreRunViews.swift */; };
 		085A46C44F6F4811EA21DE23 /* crown-zenith.json in Resources */ = {isa = PBXBuildFile; fileRef = C54A7EE716D8B3165068669F /* crown-zenith.json */; };
 		0995BCAC20317ADD99AB997E /* Taxes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB5F86050C95B7226F93873C /* Taxes.swift */; };
+		0A643BCAA312B20EC1CDD5C0 /* SellerLevelViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23C2B171429CE525639B4B12 /* SellerLevelViews.swift */; };
 		0A66AFC65E7CB88B56AD2DEA /* Distributor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01CCED216C743810AE8DAB0 /* Distributor.swift */; };
 		0B1D570F7C38939714CB4041 /* RetailSim.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCBCDFCBA704936241278B42 /* RetailSim.swift */; };
 		0B3C36D61F4A2B88E17758D1 /* Supplies.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20D2A072C747DEAB8413196A /* Supplies.swift */; };
@@ -282,6 +283,7 @@
 		CEEF4E3A6CDCEFF858C2C41E /* obsidian-flames.json in Resources */ = {isa = PBXBuildFile; fileRef = 7C47B50B9FFDCF815C603661 /* obsidian-flames.json */; };
 		D110EAA94F1CC7FA2125A4A7 /* detective-pikachu.json in Resources */ = {isa = PBXBuildFile; fileRef = 9DC6A7C92B5A8D55CF5286FD /* detective-pikachu.json */; };
 		D1C8BBE2F185A0AC1B985FB5 /* sun-moon.json in Resources */ = {isa = PBXBuildFile; fileRef = FFB84E50DD5B533FE4BD8643 /* sun-moon.json */; };
+		D2F5C9B1B5E98D88EF09F65C /* SellerLevels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A19EB692CB2316D200691A6C /* SellerLevels.swift */; };
 		D3B93B18BEA7DF8E26B5B8C3 /* dragons-exalted.json in Resources */ = {isa = PBXBuildFile; fileRef = 946CC77705EA5072E1E4B4B2 /* dragons-exalted.json */; };
 		D47785B7D74C27EAA2EAF04E /* RetailOnline.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFDE58CA33D37B69E7FAA730 /* RetailOnline.swift */; };
 		D4D03F812AA93D164C7981BD /* prismatic-evolutions.json in Resources */ = {isa = PBXBuildFile; fileRef = B5511559E1A3A95108659987 /* prismatic-evolutions.json */; };
@@ -382,6 +384,7 @@
 		20D2A072C747DEAB8413196A /* Supplies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Supplies.swift; sourceTree = "<group>"; };
 		22DCF071A80BA4398E968082 /* HubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubView.swift; sourceTree = "<group>"; };
 		2383AC5B43DFCF54E5DC0845 /* GameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameTests.swift; sourceTree = "<group>"; };
+		23C2B171429CE525639B4B12 /* SellerLevelViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SellerLevelViews.swift; sourceTree = "<group>"; };
 		23D7D092A793895D57C01D44 /* PullBoxes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PullBoxes.swift; sourceTree = "<group>"; };
 		2512F281A5420EEEAC982FD8 /* RipShipViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RipShipViews.swift; sourceTree = "<group>"; };
 		25EDEF884F435109CB2FBF68 /* RecordEpisodeSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordEpisodeSheet.swift; sourceTree = "<group>"; };
@@ -558,6 +561,7 @@
 		9FDCA4CCA1E7FF1F70509EF9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		A0DE4A3A88218162B90C004E /* darkness-ablaze.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "darkness-ablaze.json"; sourceTree = "<group>"; };
 		A0F8FE73178F1D0515A4ECD8 /* unseen-forces.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "unseen-forces.json"; sourceTree = "<group>"; };
+		A19EB692CB2316D200691A6C /* SellerLevels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SellerLevels.swift; sourceTree = "<group>"; };
 		A28FE1FAED611C80FC163221 /* InventoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InventoryView.swift; sourceTree = "<group>"; };
 		A2FEE93EA960D45592596386 /* Travel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Travel.swift; sourceTree = "<group>"; };
 		A39B2444807A7273767AF2EA /* RentedSpace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RentedSpace.swift; sourceTree = "<group>"; };
@@ -986,6 +990,7 @@
 				DCC08691AB0384D342F8CF4F /* SaleProblems.swift */,
 				5BC5E06D2611E27D5195B7E9 /* Sales.swift */,
 				9E806A5D2CAC20EF3493CB08 /* Seasons.swift */,
+				A19EB692CB2316D200691A6C /* SellerLevels.swift */,
 				4473746B05B5FA0E51C41885 /* SetData.swift */,
 				DB2DF2F13CFBE2D91FD804A1 /* ShopEncounters.swift */,
 				5AD99836073CF32159E62094 /* Shorts.swift */,
@@ -1077,6 +1082,7 @@
 				B131C630036E4B341626D40A /* PullListBox.swift */,
 				D0BAFF4CB6F021155CF381FF /* RentalViews.swift */,
 				FCBCDFCBA704936241278B42 /* RetailSim.swift */,
+				23C2B171429CE525639B4B12 /* SellerLevelViews.swift */,
 				B39FE2287AB7BA7F1781A41B /* SettingsView.swift */,
 				D439F10D2937F79B968A0331 /* StorageView.swift */,
 				6EFEFB53E1A625FF4E962C58 /* StoreEventsBox.swift */,
@@ -1482,6 +1488,8 @@
 				76C05A5741135E258BF8809F /* Sales.swift in Sources */,
 				C24F01B2269CEB657A5CFC81 /* Seasons.swift in Sources */,
 				470F79925CFB90DC77F29629 /* SellGradeSheets.swift in Sources */,
+				0A643BCAA312B20EC1CDD5C0 /* SellerLevelViews.swift in Sources */,
+				D2F5C9B1B5E98D88EF09F65C /* SellerLevels.swift in Sources */,
 				4D1A679475A8125D7E29A1C8 /* SetData.swift in Sources */,
 				1F4DF34D41F7780E560BF034 /* SetSections.swift in Sources */,
 				A12FA90603696A823D4B70CE /* SettingsView.swift in Sources */,

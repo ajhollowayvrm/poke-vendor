@@ -174,3 +174,4 @@ struct RentalsView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 }
+

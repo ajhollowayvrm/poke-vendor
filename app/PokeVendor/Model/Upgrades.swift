@@ -283,6 +283,9 @@ extension GameStore {
         var costs = Self.saleCosts(price: price, channel: channel, sealed: sealed, insured: insured)
         if hasUpgrade(.shippingKit) { costs.shipping = (costs.shipping * Balance.shippingKitFactor * 100).rounded() / 100 }
         if hasUpgrade(.proSeller), channel == .tcgplayer { costs.fees = max(0, costs.fees - price * Balance.proSellerFeeCut) }
+        // The seller level moves the fee (Model/SellerLevels.swift).
+        let points = sellerLevel(channel).feePoints
+        if points != 0, costs.fees > 0 { costs.fees = max(0, ((costs.fees + price * points / 100) * 100).rounded() / 100) }
         return costs
     }
 

@@ -227,7 +227,8 @@ extension GameStore {
         shippingSupplies(price: price, slab: slab, sealed: sealed).reduce(0) { $0 + $1.0.unitPrice * Double($1.1) }
     }
 
-    func useShippingSupplies(name: String, price: Double, slab: Bool, sealed: Bool) {
+    @discardableResult
+    func useShippingSupplies(name: String, price: Double, slab: Bool, sealed: Bool) -> Double {
         useSupplies(shippingSupplies(price: price, slab: slab, sealed: sealed), for: "shipping \(name)")
     }
 

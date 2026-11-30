@@ -147,6 +147,7 @@ extension GameStore {
             var line: String
             switch problem.kind {
             case .lost:
+                noteSellerProblem(problem.channel)
                 refundBuyer(problem, "Lost package")
                 if problem.insured {
                     addLedger(problem.price, .refund, "Insurance paid · \(name)")
@@ -158,11 +159,13 @@ extension GameStore {
                 if problem.tracked || problem.insured {
                     line = "The buyer of your \(name) on \(channel) said it did not arrive. The tracking shows it was delivered, so you won the claim."
                 } else {
+                    noteSellerProblem(problem.channel)
                     refundBuyer(problem, "Item not received")
                     line = "The buyer of your \(name) on \(channel) said it did not arrive. You sent it in a plain envelope with no tracking, so you lost the claim and refunded \(money(problem.price))."
                     lostClaim(&line)
                 }
             case .notAsDescribed:
+                noteSellerProblem(problem.channel)
                 refundBuyer(problem, "Return")
                 line = "The buyer of your \(name) on \(channel) returned it as not as described. You refunded \(money(problem.price))."
                 if problem.channel == .ebay || problem.channel == .ebayAuction {
@@ -180,6 +183,7 @@ extension GameStore {
                 if Double.random(in: 0..<1) < scamProtection(problem) {
                     line = "The buyer of your \(name) on \(channel) claimed it was not as described. \(channel) ruled for you, and you kept the sale."
                 } else if let swapped = scamReturnCard(problem) {
+                    noteSellerProblem(problem.channel)
                     refundBuyer(problem, "Return")
                     data.raw.append(swapped)
                     line = "The buyer of your \(name) on \(channel) returned a different card, \(swapped.print.name), and got \(money(problem.price)) back. \(channel) did not side with you."

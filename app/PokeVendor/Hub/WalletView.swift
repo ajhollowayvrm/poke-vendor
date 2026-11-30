@@ -110,6 +110,9 @@ struct WalletView: View {
                 debtBox
                 insuranceBox
                 PaymentsBox()
+                DetailBox(title: "Seller levels") {
+                    ForEach(SellerPlatform.allCases, id: \.self) { SellerLevelLine(platform: $0) }
+                }
                 DetailBox(title: "Ledger") {
                     ForEach(entries.reversed()) { entry in
                         HStack(alignment: .top) {

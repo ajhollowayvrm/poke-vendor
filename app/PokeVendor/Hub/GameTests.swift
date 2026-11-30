@@ -83,6 +83,7 @@ final class GameTests {
         timed("travel", travel)
         timed("hunting", hunting)
         timed("rentals", rentals)
+        timed("sellerLevels", sellerLevels)
         timed("days", days)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
@@ -452,6 +453,52 @@ final class GameTests {
         store.data.location = .store(.antiqueMall)
         check(store.rentBlock(.booth) == nil, "a store owner could not rent the booth")
         store.data.location = nil
+    }
+
+    /// The early game, phase 3 (section 2): seller levels from known histories, the fee and sell-chance changes, the
+    /// 90-day trim, and the morning line.
+    private func sellerLevels() {
+        fresh()
+        let d = 200
+        store.data.day = d
+        func set(sales: Int, problems: Int = 0, late: Int = 0, old: Int = 0) {
+            var r = SellerRecord()
+            r.sales = Array(repeating: d - 5, count: sales) + Array(repeating: d - 100, count: old)
+            r.problems = Array(repeating: d - 5, count: problems)
+            r.late = Array(repeating: d - 2, count: late)
+            store.data.sellerRecords[SellerPlatform.tcgplayer.rawValue] = r
+        }
+        set(sales: 5)
+        check(store.sellerStanding(.tcgplayer).level == .new, "5 sales was not New")
+        set(sales: 25)
+        check(store.sellerStanding(.tcgplayer).level == .rated, "25 clean sales was not Rated")
+        set(sales: 80, problems: 1)
+        check(store.sellerStanding(.tcgplayer).level == .topRated, "80 sales with 1 problem was not Top Rated")
+        set(sales: 80, problems: 1, late: 1)
+        check(store.sellerStanding(.tcgplayer).level == .rated, "a late shipment kept Top Rated")
+        set(sales: 80, late: 3)
+        check(store.sellerStanding(.tcgplayer).level == .belowStandard, "3 late shipments was not Below standard")
+        set(sales: 10, problems: 1)
+        check(store.sellerStanding(.tcgplayer).level == .belowStandard, "a 10% problem rate was not Below standard")
+        set(sales: 3, problems: 0, old: 40)
+        check(store.sellerStanding(.tcgplayer).level == .new, "sales from 100 days ago counted")
+        // The fee moves with the level. eBay has no record, so it stays New.
+        set(sales: 80)
+        let top = store.saleCosts(price: 100, channel: .tcgplayer, sealed: false, insured: false).fees
+        let new = GameStore.saleCosts(price: 100, channel: .tcgplayer, sealed: false, insured: false).fees
+        check(abs(new - top - 1.5) < 0.011, "the Top Rated fee was \(top), not 1.5 points under \(new)")
+        check(store.sellerLevel(.ebay) == .new && store.sellerLevel(.facebook) == .new && SellerLevel.topRated.sellFactor > 1,
+              "a platform with no record was not New")
+        // The trim and the morning line.
+        set(sales: 80, old: 40)
+        let lines = store.sellerLevelsEndDay()
+        check(store.data.sellerRecords[SellerPlatform.tcgplayer.rawValue]?.sales.count == 80, "the 90-day trim kept old sales")
+        check(lines.contains { $0.contains("Top Rated") }, "the level change had no morning line")
+        check(store.sellerLevelsEndDay().isEmpty, "the same level wrote a second line")
+        // A sale on TCGplayer counts.
+        store.data.sellerRecords = [:]
+        _ = store.completeSaleNow(name: "Test", channel: .tcgplayer, price: 10, sealed: false, insured: false, paid: nil)
+        check(store.sellerStanding(.tcgplayer).sales == 1, "a TCGplayer sale did not count")
     }
 
     private func fresh() {
