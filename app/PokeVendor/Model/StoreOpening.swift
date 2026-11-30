@@ -153,7 +153,7 @@ extension GameStore {
     }
 
     func setupPOS() {
-        guard let p = openingPlan, !p.posDone, spendHours(Balance.posSetupHours) else { return }
+        guard let p = openingPlan, !p.posDone, spendHours(Balance.posSetupHours, at: .ownStore) else { return }
         updateOpening { $0.posDone = true }
         log("Set up the register and the card reader.")
         save()

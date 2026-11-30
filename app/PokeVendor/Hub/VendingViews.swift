@@ -73,11 +73,11 @@ private struct MachineBox: View {
                     } else {
                         Button("Visit · \(formatHours(host.visitHours))") { note = store.visitMachine(machine.id) }
                             .primaryButton()
-                            .disabled(store.slot(for: host.visitHours) == nil)
+                            .disabled(store.slot(for: host.visitHours, at: .vending(host)) == nil)
                     }
                     Button("Bring home") { store.pullMachine(machine.id) }
                         .buttonStyle(.bordered)
-                        .disabled(store.slot(for: host.visitHours) == nil)
+                        .disabled(store.slot(for: host.visitHours, at: .vending(host)) == nil)
                 }
                 .controlSize(.large)
             } else {
@@ -130,7 +130,7 @@ private struct PlaceMachineSheet: View {
                         if let block { Text(block).font(.caption).foregroundStyle(Theme.orange) }
                     }
                 }
-                .disabled(block != nil || store.slot(for: host.visitHours) == nil)
+                .disabled(block != nil || store.slot(for: host.visitHours, at: .vending(host)) == nil)
             }
             .navigationTitle("Place the machine")
             .navigationBarTitleDisplayMode(.inline)

@@ -43,10 +43,11 @@ enum VendingHost: String, Codable, CaseIterable, Identifiable {
     }
 
     /// The hours of one visit, with travel.
+    /// The time at the machine. The drive is separate (docs/proposals/travel.md).
     var visitHours: Double {
         switch self {
-        case .gasStation, .laundromat: 1.0
-        case .mall: 1.5
+        case .gasStation, .laundromat: 20.0 / 60
+        case .mall: 25.0 / 60
         case .ownStore: 0.25
         }
     }
@@ -179,7 +180,7 @@ extension GameStore {
     @discardableResult
     func placeMachine(_ id: UUID, at host: VendingHost) -> Bool {
         guard let i = data.machines.firstIndex(where: { $0.id == id }), data.machines[i].host == nil,
-              hostBlock(host) == nil, spendHours(host.visitHours) else { return false }
+              hostBlock(host) == nil, spendHours(host.visitHours, at: .vending(host)) else { return false }
         data.machines[i].host = host
         data.machines[i].placedDay = data.day
         data.machines[i].lastVisit = data.day
@@ -191,7 +192,7 @@ extension GameStore {
     /// Brings a machine home: its stock goes back to Inventory, and the visit collects the cash box.
     func pullMachine(_ id: UUID) {
         guard let i = data.machines.firstIndex(where: { $0.id == id }), let host = data.machines[i].host,
-              spendHours(host.visitHours) else { return }
+              spendHours(host.visitHours, at: .vending(host)) else { return }
         collect(i)
         data.machines[i].returnedCount += data.machines[i].stock.count
         data.sealed += data.machines[i].stock.map(\.item)
@@ -206,7 +207,7 @@ extension GameStore {
     @discardableResult
     func visitMachine(_ id: UUID) -> String? {
         guard let i = data.machines.firstIndex(where: { $0.id == id }), let host = data.machines[i].host,
-              spendHours(host.visitHours) else { return nil }
+              spendHours(host.visitHours, at: .vending(host)) else { return nil }
         let m = data.machines[i]
         let collected = m.cashBox
         let sales = m.salesSinceVisit

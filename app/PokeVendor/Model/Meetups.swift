@@ -123,7 +123,7 @@ extension GameStore {
                 return "The \(m.name) is no longer up on Facebook Marketplace, so the meetup is off."
             }
         }
-        guard spendHours(Balance.facebookPickupHours) else { return "You have no free hour left today." }
+        guard spendHours(Balance.facebookPickupHours, at: .meetup(m.id)) else { return "There is no time left today." }
         if m.isPickup {
             data.meetups[i].done = true
             deliverPickup(m)

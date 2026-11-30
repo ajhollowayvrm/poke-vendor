@@ -564,6 +564,7 @@ extension GameStore {
         let gap = slot.hour - arrival
         let known = data.retail.seenSlot[store.rawValue] == slot.weekday || alertedStores.contains(store)
         guard !store.isGameShop, known, data.day % 7 == slot.weekday, gap > 0, gap <= Balance.vendorWaitMax else { return nil }
+        if worksToday, arrival < Balance.workEnd, slot.hour > Balance.workStart { return nil }
         return gap
     }
 

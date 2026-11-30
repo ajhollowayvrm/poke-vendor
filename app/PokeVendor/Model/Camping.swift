@@ -118,16 +118,17 @@ extension GameStore {
         if let until = strictness(store).closedUntil, until >= data.day { return "\(store.rawValue) stopped in-store card sales" }
         if campedToday(store) { return "Done for today" }
         if let block = eventBlock { return block }
-        let arrive = max(data.hour, Balance.campStart)
+        let arrive = max(arrivalHour(at: .store(store)), Balance.campStart)
         if let block = storeShiftBlock(from: arrive, to: arrive + Balance.campHours) { return block }
-        guard let start = slot(for: Balance.campHours) else { return "Not enough time today" }
+        guard let start = slot(for: Balance.campHours, at: .store(store)) else { return "Not enough time today" }
         if start > Balance.campStart + 3 { return worksToday ? "You work today · call in sick or book time off" : "Too late · the line formed at \(GameStore.clock(Balance.campStart))" }
         return nil
     }
 
     /// Camps the restock. It takes 6 hours. On a bust the store sold out before the player got in.
     func camp(_ store: LocalStore) -> CampHaul? {
-        guard campBlock(store) == nil, let start = slot(for: Balance.campHours) else { return nil }
+        guard campBlock(store) == nil, let start = slot(for: Balance.campHours, at: .store(store)) else { return nil }
+        goTo(.store(store), startingAt: start)
         let arrive = max(start, Balance.campStart)
         data.hour = arrive + Balance.campHours
         let suffix = "-\(data.day)"
@@ -199,7 +200,7 @@ extension GameStore {
     var machineRestocksNow: [MachineRestock] { postedMachineRestocks.filter { $0.day == data.day } }
 
     /// The hour that the wait starts: the player's time, or an hour before the restock if that is later.
-    private func machineArrival(_ r: MachineRestock) -> Double { max(data.hour, r.hour - 1) }
+    private func machineArrival(_ r: MachineRestock) -> Double { max(arrivalHour(at: .machine(r.machine)), r.hour - 1) }
 
     /// Why the player cannot wait at this machine now, or nil.
     func machineCampBlock(_ r: MachineRestock) -> String? {
@@ -220,6 +221,7 @@ extension GameStore {
     func campMachine(_ restock: MachineRestock) -> CampHaul? {
         guard machineCampBlock(restock) == nil else { return nil }
         let arrive = machineArrival(restock)
+        goTo(.machine(restock.machine), startingAt: arrive)
         data.hour = arrive + Balance.machineCampHours
         let id = restock.id
         // A machine key and a store key both end with the day. Read the day into a local before the prune.

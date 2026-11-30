@@ -61,7 +61,7 @@ extension Balance {
     /// The clutter fee: each space over the home limit costs this much each night.
     static let clutterFeePerSpace = 1.0
     /// A visit to the unit: the drive and the time to load, in hours.
-    static let storageVisitHours = 1.0
+    static let storageVisitHours = 0.25
     /// The unit's break-in chance each night, and the most sealed items that the thieves take.
     static let storageBreakInChance = 0.0015
     static let storageBreakInMaxItems = 3
@@ -161,16 +161,16 @@ extension GameStore {
     var visitBlock: String? {
         if storageSize == nil { return "Rent a unit first." }
         if atStorageToday { return nil }
-        if slot(for: Balance.storageVisitHours) == nil { return "There is no time left today." }
+        if slot(for: Balance.storageVisitHours, at: .storage) == nil { return "There is no time left today." }
         return nil
     }
 
     /// Drives to the unit. For the rest of the day the player can move items in and out.
     @discardableResult
     func visitStorage() -> Bool {
-        guard storageSize != nil, !atStorageToday, spendHours(Balance.storageVisitHours) else { return false }
+        guard storageSize != nil, !atStorageToday, spendHours(Balance.storageVisitHours, at: .storage) else { return false }
         data.storage.visitDay = data.day
-        log("Drove to the storage unit (\(Int(Balance.storageVisitHours * 60)) min).")
+        log("Went to the storage unit (\(Int(Balance.storageVisitHours * 60)) min there).")
         save()
         return true
     }

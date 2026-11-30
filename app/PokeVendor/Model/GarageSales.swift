@@ -35,7 +35,8 @@ struct PostedSale: Codable, Identifiable, Hashable {
     var endDay: Int { startDay + days - 1 }
     var name: String { "\(kind.label) · \(address)" }
     /// The hours with no car upgrade. `GameStore.saleHours` applies the better car.
-    var hours: Double { kind == .estate ? Balance.estateHours : (far ? Balance.garageHoursFar : Balance.garageHoursLocal) }
+    /// The visit time. The drive is separate (docs/proposals/travel.md), so a far sale is a far drive, not a longer visit.
+    var hours: Double { kind == .estate ? Balance.estateHours : Balance.garageHoursLocal }
     var hoursText: String { "\(GameStore.clock(kind.open)) – \(GameStore.clock(kind.close))" }
 
     func covers(_ day: Int) -> Bool { day >= startDay && day <= endDay }
@@ -44,9 +45,8 @@ struct PostedSale: Codable, Identifiable, Hashable {
 }
 
 extension Balance {
-    static let garageHoursLocal = 3.0
-    static let garageHoursFar = 8.0
-    static let estateHours = 4.0
+    static let garageHoursLocal = 2.5
+    static let estateHours = 3.5
     /// Each hour after the doors open keeps this share of the good cards.
     static let arrivalKeep = 0.75
     /// The chance that a sale has nothing at all, even at the door.
@@ -131,7 +131,7 @@ extension GameStore {
 
     /// The hours a sale takes, with the better car when the player has one.
     func saleHours(_ sale: PostedSale) -> Double {
-        sale.far && sale.kind == .garage && hasUpgrade(.betterCar) ? Balance.betterCarFarSaleHours : sale.hours
+        sale.hours
     }
 
     /// Why the player cannot go now, or nil.
@@ -139,14 +139,15 @@ extension GameStore {
         guard sale.covers(data.day) else { return sale.startDay > data.day ? "In \(sale.startDay - data.day) day\(sale.startDay - data.day == 1 ? "" : "s")" : "Over" }
         if sale.visited.contains(data.day) { return "Been there today" }
         if let block = eventBlock { return block }
-        guard let start = slot(for: saleHours(sale)) else { return "Not enough time today" }
+        guard let start = slot(for: saleHours(sale), at: .sale(sale.id)) else { return "Not enough time today" }
         if start > sale.kind.close - 1 { return worksToday ? "You work today" : "Over for today" }
         return nil
     }
 
     /// Goes to a sale. The visit starts at the doors or now, whichever is later.
     func startSale(_ sale: PostedSale) -> ShowSession? {
-        guard saleBlock(sale) == nil, let start = slot(for: saleHours(sale)) else { return nil }
+        guard saleBlock(sale) == nil, let start = slot(for: saleHours(sale), at: .sale(sale.id)) else { return nil }
+        goTo(.sale(sale.id), startingAt: start)
         data.hour = max(start, sale.kind.open)
         let arrival = arrivalFactor(sale, at: data.hour)
         let dayIndex = sale.dayIndex(data.day)

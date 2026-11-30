@@ -52,7 +52,7 @@ extension GameStore {
         case .show(let size): size == .small ? "the hotel hall" : "the convention center"
         case .sale(let id): data.sales.first { $0.id == id }?.name ?? "the sale"
         case .meet(let kind): kind == .leagueNight ? leagueShop(day: data.day).rawValue : kind.place
-        case .meetup: "the meetup spot"
+        case .meetup, .pickup: "the meetup spot"
         case .machine(let m): m.rawValue.replacingOccurrences(of: " card machine", with: "")
         case .vending(let host): "the \(host.rawValue.lowercased())"
         case .storage: "your storage unit"
@@ -60,6 +60,94 @@ extension GameStore {
         case .job: "work"
         case .opportunity(let id): data.opportunities.first { $0.id == id }?.title ?? "the meeting"
         }
+    }
+
+    // MARK: - Getting to a visit
+
+    /// The hour the player can be at `place` if they leave now. A drive that runs into the work shift comes after it,
+    /// from the job.
+    func arrivalHour(at place: Place) -> Double {
+        let d = drive(from: location, to: place, hour: data.hour)
+        let arrive = data.hour + d.hours
+        if worksToday, data.hour < Balance.workEnd, arrive > Balance.workStart {
+            return Balance.workEnd + drive(from: .job, to: place, hour: Balance.workEnd).hours
+        }
+        return arrive
+    }
+
+    /// The drive time to `place` as a short note for a row, for example "18m drive". Empty when the player is there.
+    func driveNote(to place: Place) -> String {
+        guard place != location else { return "" }
+        return "\(formatHours(drive(from: location, to: place, hour: data.hour, knowsEvents: hasUpgrade(.routePlanner)).hours)) drive"
+    }
+
+    /// The drive note with its separator, for the middle of a detail line: " · 18m drive", or empty when here.
+    func driveTag(to place: Place) -> String {
+        let note = driveNote(to: place)
+        return note.isEmpty ? "" : " · \(note)"
+    }
+
+    /// Gets the player to `place` for a block that starts at `start`: the work shift first when the block comes after
+    /// it, then the drive. With no place, only the work shift.
+    func goTo(_ place: Place?, startingAt start: Double) {
+        if worksToday, data.hour < Balance.workEnd, start >= Balance.workEnd { runWorkShift() }
+        if let place, place != location {
+            if travel(to: place) == nil {
+                // The drive is blocked only by the clock. The block was checked, so drive anyway and keep the clock.
+                let d = drive(from: location, to: place, hour: data.hour)
+                if d.gas > 0 { addLedger(-d.gas, .gas, "Gas · \(d.miles) mi to \(placeName(place))") }
+                data.hour = min(Balance.lateNightLimit, data.hour + d.hours)
+                data.location = place == .home ? nil : place
+            }
+        }
+    }
+
+    /// The work shift: the player drives to the job, works until 5 PM, and is at the job after it. A late arrival is
+    /// unpaid, and 3 late days in a week count as one skipped day (docs/proposals/travel.md, section 4).
+    func runWorkShift() {
+        guard worksToday, data.hour < Balance.workEnd, location != .job || data.hour < Balance.workStart else { return }
+        if location != .job {
+            let d = drive(from: location, to: .job, hour: max(data.hour, Balance.workStart - 1))
+            // The player leaves just in time, or now when it is already late.
+            let leave = max(data.hour, Balance.workStart - d.hours)
+            let arrive = leave + d.hours
+            if d.gas > 0 { addLedger(-d.gas, .gas, "Gas · \(d.miles) mi to work") }
+            if let e = d.event { log("\(e.title): +\(Int(e.delay))m on the drive to work.") }
+            let late = max(0, arrive - Balance.workStart)
+            if late >= 1.0 / 60 { noteLateToWork(minutes: (late * 60).rounded()) }
+        }
+        data.hour = Balance.workEnd
+        data.location = .job
+        save()
+    }
+
+    /// Records a late arrival at the job. The third late day since the last payday counts as one skipped day.
+    private func noteLateToWork(minutes: Double) {
+        var job = data.jobState
+        job.lateMinutes = (job.lateMinutes ?? 0) + minutes
+        var days = job.lateDays ?? []
+        if !days.contains(data.day) { days.append(data.day) }
+        var line = "You were \(Int(minutes))m late to work. The late time is unpaid."
+        if days.count >= Balance.lateDaysForSkip {
+            job.unpaidDays += 1
+            days = []
+            line += " That is \(Balance.lateDaysForSkip) late days this week, so it counts as one skipped day."
+        }
+        job.lateDays = days
+        data.jobState = job
+        log(line)
+    }
+
+    /// End Day away from home: the work shift if it has not run, then the drive home. The drive counts toward a late
+    /// night (docs/proposals/travel.md, section 3).
+    func driveHomeForNight() {
+        // The day's shift runs even when the player did nothing before End Day: they went to work.
+        if worksToday, data.hour < Balance.workEnd { runWorkShift() }
+        guard location != .home else { return }
+        let d = drive(from: location, to: .home, hour: data.hour)
+        if d.gas > 0 { addLedger(-d.gas, .gas, "Gas · \(d.miles) mi home") }
+        data.hour = min(Balance.lateNightLimit, data.hour + d.hours)
+        data.location = nil
     }
 
     // MARK: - The visit time

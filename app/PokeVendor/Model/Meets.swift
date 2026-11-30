@@ -133,7 +133,7 @@ extension GameStore {
         guard meetUnlocked(kind) else { return "Invite only · reputation \(ReputationTier.names[kind.minReputationTier])" }
         if attendedMeet(kind) { return "Done for today" }
         if let block = eventBlock { return block }
-        if data.hour > kind.close - 1 { return "Over for today" }
+        if arrivalHour(at: .meet(kind)) > kind.close - 1 { return "Over for today" }
         if worksToday, kind.open < Balance.workEnd, kind.close > Balance.workStart { return "You work today" }
         if let block = storeShiftBlock(from: max(data.hour, kind.open), to: kind.close) { return block }
         return nil
@@ -145,6 +145,7 @@ extension GameStore {
     /// no spot: they pack a bag, look through other people's binders, and meet people who sell (docs/17, Browse a meet).
     func startMeet(_ kind: MeetKind, browse: Bool = false) -> ShowSession? {
         guard canGoToMeet(kind) else { return nil }
+        goTo(.meet(kind), startingAt: arrivalHour(at: .meet(kind)))
         data.hour = max(data.hour, kind.open)
         seedContacts()
         let league = kind == .leagueNight

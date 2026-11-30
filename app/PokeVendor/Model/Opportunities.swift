@@ -183,7 +183,7 @@ extension GameStore {
         if o.day > data.day { return "Tomorrow" }
         if o.day < data.day { return "Gone" }
         if let block = eventBlock { return block }
-        if o.hours > 0, slot(for: o.hours) == nil { return "Not enough time today" }
+        if o.hours > 0, slot(for: o.hours, at: .opportunity(o.id)) == nil { return "Not enough time today" }
         return nil
     }
 
@@ -209,7 +209,8 @@ extension GameStore {
     private func take(_ o: Opportunity) -> OpportunityOutcome {
         switch o.kind {
         case .collectionForSale, .vintageCollection:
-            guard let start = slot(for: o.hours) else { return .failed("Not enough time today.") }
+            guard let start = slot(for: o.hours, at: .opportunity(o.id)) else { return .failed("Not enough time today.") }
+            goTo(.opportunity(o.id), startingAt: start)
             data.hour = start
             let vintage = o.kind == .vintageCollection
             let count = vintage ? Int.random(in: Balance.vintageCollectionItems) : Int((Double(Int.random(in: Balance.lotCards)) * Balance.collectionQuality).rounded())
@@ -233,8 +234,9 @@ extension GameStore {
             save()
             return .encounter(ShowSession(venue: venue, store: self, vendors: [vendor], regulars: []))
         case .vendorLiquidating:
-            guard let start = slot(for: o.hours) else { return .failed("Not enough time today.") }
+            guard let start = slot(for: o.hours, at: .opportunity(o.id)) else { return .failed("Not enough time today.") }
             guard let c = contact(o.contactID) else { return .failed("They are gone.") }
+            goTo(.opportunity(o.id), startingAt: start)
             data.hour = start
             var vendor = Vendor(name: c.name, kind: c.kind.vendorKind, items: VendorFloor.stock(c.kind.vendorKind), contactID: c.id)
             for j in vendor.items.indices {
@@ -259,7 +261,7 @@ extension GameStore {
             guard let cardID = o.cardID, let card = card(cardID), card.status == nil, !card.setAside else {
                 return .failed("You no longer have the card.")
             }
-            guard spendHours(o.hours) else { return .failed("Not enough time today.") }
+            guard spendHours(o.hours, at: o.hours > 0 ? .opportunity(o.id) : nil) else { return .failed("Not enough time today.") }
             data.raw.removeAll { $0.id == cardID }
             data.slabs.removeAll { $0.id == cardID }
             addLedger(o.price, .sale, "\(card.print.name) · private buyer")
@@ -283,7 +285,7 @@ extension GameStore {
             // Bulk that belongs to a Rip & Ship order is not the player's to sell.
             let own = data.bulk.filter { $0.shipOrder == nil }
             guard !own.isEmpty else { return .failed("You have no bulk left.") }
-            guard spendHours(o.hours) else { return .failed("Not enough time today.") }
+            guard spendHours(o.hours, at: o.hours > 0 ? .opportunity(o.id) : nil) else { return .failed("Not enough time today.") }
             let count = own.reduce(0) { $0 + $1.cards.count }
             let fakes = own.reduce(0) { $0 + ($1.fakes?.count ?? 0) }
             // The offer was for `o.cards` cards. The teacher pays the same rate for the bulk the player has now.
@@ -302,7 +304,7 @@ extension GameStore {
             guard let id = o.sealedID, let item = data.sealed.first(where: { $0.id == id }), item.status == nil, !item.setAside else {
                 return .failed("You no longer have it.")
             }
-            guard spendHours(o.hours) else { return .failed("Not enough time today.") }
+            guard spendHours(o.hours, at: o.hours > 0 ? .opportunity(o.id) : nil) else { return .failed("Not enough time today.") }
             data.sealed.removeAll { $0.id == id }
             addLedger(o.price, .sale, "\(item.name) · a sealed collector")
             addReceipt(name: item.name, venue: "A sealed collector", price: o.price, net: o.price, paid: item.paid, ids: [item.id])

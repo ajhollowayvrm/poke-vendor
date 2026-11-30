@@ -124,7 +124,7 @@ extension GameStore {
         if on.count >= Balance.floorSetupMax { return "The floor has room for \(Balance.floorSetupMax). Take one out first." }
         if setup == .playArea, data.cardStore?.has(.playTables) != true { return "Needs the play tables." }
         if !bizAfford(Balance.floorChangeCost) { return "It costs \(money(Balance.floorChangeCost))." }
-        if slot(for: Balance.floorChangeHours) == nil { return "There is no time left today." }
+        if slot(for: Balance.floorChangeHours, at: .ownStore) == nil { return "There is no time left today." }
         return nil
     }
 
@@ -134,7 +134,7 @@ extension GameStore {
         if on.contains(setup) {
             on.removeAll { $0 == setup }
         } else {
-            guard floorBlock(setup) == nil, spendHours(Balance.floorChangeHours) else { return }
+            guard floorBlock(setup) == nil, spendHours(Balance.floorChangeHours, at: .ownStore) else { return }
             bizLedger(-Balance.floorChangeCost, .storeSetup, "Floor change · \(setup.rawValue)")
             on.append(setup)
             log("Moved the floor around: \(setup.rawValue.lowercased()).", cash: -Balance.floorChangeCost)
@@ -195,7 +195,7 @@ extension GameStore {
         switch d.kind {
         case .birthdayParty:
             if yes {
-                if !hasManager, !spendHours(Balance.partyHours) { line = "You had no time for the party, so you declined." } else {
+                if !hasManager, !spendHours(Balance.partyHours, at: .ownStore) { line = "You had no time for the party, so you declined." } else {
                     bizLedger(Balance.partyFee, .storeEvents, "Birthday party · \(s.name)")
                     addToTodayRecord(revenue: Balance.partyFee, sold: 0)
                     updateBusiness { $0.loyalty = min(100, $0.loyalty + 2); $0.awareness = min(100, $0.awareness + 1) }
@@ -203,7 +203,7 @@ extension GameStore {
                 }
             } else { line = "Declined the birthday party." }
         case .newsCrew:
-            if yes, spendHours(Balance.newsHours) {
+            if yes, spendHours(Balance.newsHours, at: .ownStore) {
                 updateBusiness { $0.awareness = min(100, $0.awareness + Balance.newsAwareness) }
                 line = "Channel 4 aired the story: +\(Int(Balance.newsAwareness)) awareness."
             } else { line = yes ? "You had no time for the interview." : "Declined the news crew." }

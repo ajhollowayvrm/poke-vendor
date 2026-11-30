@@ -274,7 +274,8 @@ extension GameStore {
         if !hasAccount { return "Start a social account first." }
         if let series, series.lastEpisodeDay == data.day { return "This series has an episode today." }
         let hours = editHours(long: long)
-        guard let start = slot(for: hours), start + hours <= Balance.dayEnd else { return "It is too late to edit a video today." }
+        // Editing is at home: the drive home comes first (docs/proposals/travel.md).
+        guard let start = slot(for: hours, at: .home), start + hours <= Balance.dayEnd else { return "It is too late to edit a video today." }
         return nil
     }
 
@@ -286,7 +287,7 @@ extension GameStore {
         guard let si = data.shorts.series.firstIndex(where: { $0.id == seriesID }),
               shortBlock(data.shorts.series[si], long: long) == nil else { return nil }
         let hours = editHours(long: long)
-        guard spendHours(hours) else { return nil }
+        guard spendHours(hours, at: .home) else { return nil }
         var s = data.social
         let today = data.day
         let series = data.shorts.series[si]

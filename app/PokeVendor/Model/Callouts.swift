@@ -947,7 +947,7 @@ extension GameStore {
             return nil
         case .makeRight:
             if c.actKind == .unshippedOrder, !c.sourceSettled, let id = c.sourceID, ripShipOrderOpen(id),
-               slot(for: ripShipShipMinutes / 60) == nil {
+               slot(for: ripShipShipMinutes / 60, at: .home) == nil {
                 return "You need \(Int(ripShipShipMinutes)) minutes today to ship the order."
             }
             let cost = makeRightCost(c)

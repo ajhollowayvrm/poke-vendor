@@ -584,9 +584,13 @@ extension GameStore {
     }
 
     /// The hour the player can start at the counter today. A work day pushes it to the end of the shift.
+    /// The hour the player can start at the counter: the arrival at the store or the opening, after the work shift on a
+    /// work day (docs/proposals/travel.md).
     var counterStart: Double {
-        var start = max(data.hour, storeOpenHour)
-        if worksToday && start < Balance.workEnd { start = max(start, Balance.workEnd) }
+        var start = max(arrivalHour(at: .ownStore), storeOpenHour)
+        if worksToday && start < Balance.workEnd {
+            start = max(start, Balance.workEnd + drive(from: .job, to: .ownStore, hour: Balance.workEnd).hours)
+        }
         return start
     }
 
@@ -608,8 +612,11 @@ extension GameStore {
 
     /// The player works the counter until closing: walk-in buyers, traders, and people who sell their collections.
     func startCounter() -> ShowSession? {
-        guard waitingCounter == nil, counterBlock == nil, var s = data.cardStore else { return nil }
-        data.hour = counterStart
+        guard waitingCounter == nil, counterBlock == nil, data.cardStore != nil else { return nil }
+        let start = counterStart
+        goTo(.ownStore, startingAt: start)
+        guard var s = data.cardStore else { return nil }
+        data.hour = start
         s.counterDay = data.day
         s.counterHours = 0
         s.counterFrom = data.hour

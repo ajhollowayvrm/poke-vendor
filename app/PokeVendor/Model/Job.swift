@@ -18,6 +18,10 @@ struct JobState: Codable, Hashable {
     var hiredDay = 0
     /// The last day the player quit or was fired. Sick days do not refill on a quick rehire.
     var quitDay = -1000
+    /// Late minutes since the last paycheck, and the days the player was late (docs/proposals/travel.md). Optional, so
+    /// an older save decodes.
+    var lateMinutes: Double?
+    var lateDays: [Int]?
 }
 
 extension Job {
@@ -29,6 +33,8 @@ extension Job {
 }
 
 extension Balance {
+    /// Late days in one week that count as one skipped day.
+    static let lateDaysForSkip = 3
     /// The next job opens after 8 weeks at the job below it.
     static let jobOpensAfterDays = 56
     /// The chance of being fired on the first, second, and third unexcused skip in 4 weeks.

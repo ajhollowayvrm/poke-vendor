@@ -170,9 +170,43 @@ final class GameTests {
         check(store.location == .home && store.data.activeStoreRun?.index == 2, "the drive home did not end the run at home")
         store.endStoreRun()
 
+        // Phase 3: a home-only block starts after the drive home.
+        store.data.location = .store(.club)
+        store.data.hour = 10
+        let home = store.drive(from: .store(.club), to: .home, hour: 10)
+        if let start = store.slot(for: 1, at: .home) {
+            check(abs(start - (10 + home.hours)) < 0.001, "a home-only block did not wait for the drive home")
+        } else { check(false, "no slot for a home-only block") }
+        // A late arrival at work: the late minutes are unpaid, and the third late day counts as one skipped day.
+        store.data.jobIndex = 0
+        store.data.jobState.unpaidDays = 0
+        var lateDays = 0
+        for d in [7 * 4, 7 * 4 + 1, 7 * 4 + 2] {
+            store.data.day = d
+            store.data.location = .store(.club)
+            store.data.hour = Balance.workStart - 0.05
+            store.runWorkShift()
+            lateDays += 1
+            if lateDays == 1 {
+                check(store.location == .job && store.data.hour == Balance.workEnd && (store.data.jobState.lateMinutes ?? 0) > 0,
+                      "a late drive to work did not record late minutes")
+            }
+        }
+        check(store.data.jobState.unpaidDays == 1 && (store.data.jobState.lateDays ?? []).isEmpty, "3 late days did not count as one skipped day")
+        // End Day away from home: the drive home comes first.
+        store.data.jobIndex = nil
+        store.data.day = 7 * 4 + 3
+        store.data.location = .store(.club)
+        store.data.hour = 20
+        let ended = store.day
+        store.endDay()
+        store.report = nil
+        check(store.location == .home && store.data.ledger.contains { $0.day == ended && $0.category == .gas && $0.label.hasSuffix("home") },
+              "End Day away from home did not drive home")
+
         // The Better car drives faster and uses less gas.
         store.data.upgrades.append(Upgrade.betterCar.rawValue)
-        let better = store.drive(from: .home, to: .store(.target), hour: 10, knowsEvents: false)
+        let better = store.drive(from: .home, to: .store(.target), hour: 10, day: 0, knowsEvents: false)
         check(better.minutes < midday.minutes && better.gas < midday.gas, "the Better car was not faster or cheaper")
     }
 
@@ -648,6 +682,8 @@ final class GameTests {
         check(!store.placeBid(win.id, max: 1), "a bid under the lowest was taken")
         check(store.placeBid(win.id, max: 150), "a good bid was refused")
         check(store.placeBid(lose.id, max: 150), "a good bid on the second lot was refused")
+        // No job: End Day would drive to work and back, and the gas would change the cash (docs/proposals/travel.md).
+        store.data.jobIndex = nil
         let cash = store.cash
         let slabs = store.data.slabs.count
         nextDay()
@@ -2335,6 +2371,8 @@ final class GameTests {
         _ = store.orderFromPlug(second, cases: 1)
         store.data.plug.orders[store.data.plug.orders.count - 1].arrivesDay = store.day + 1
         GameStore.forcePlugVanish = true
+        // No job: the commute's gas at End Day would change the cash.
+        store.data.jobIndex = nil
         cash = store.cash
         nextDay()
         check(!store.plugOpen && store.data.plug.orders.last?.state == .vanished && abs(store.cash - cash) < 0.001, "a vanish refunded money or kept the plug open")
@@ -3847,6 +3885,8 @@ final class GameTests {
         store.data.day = d
         store.syncMarket()
         store.data.hour = 18
+        // No job: a wait cannot run into the work shift, and this test asks about an arrival in work hours.
+        store.data.jobIndex = nil
         check(store.vendorWaitGap(.walmart, arrival: slot.hour - 1) == nil, "a wait showed for a vendor day the player never saw")
         store.data.retail.seenSlot["Walmart"] = slot.weekday
         check(store.vendorWaitGap(.walmart, arrival: slot.hour - 1) == 1, "a known vendor day gave no wait")

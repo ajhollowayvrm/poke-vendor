@@ -33,6 +33,34 @@ struct YesterdayLine: View {
     }
 }
 
+/// Where the player is, today's traffic, and the gas price. Away from home, a button drives home
+/// (docs/proposals/travel.md).
+struct LocationLine: View {
+    @Environment(GameStore.self) private var store
+
+    var body: some View {
+        let here = store.location
+        let traffic = "Traffic \(store.trafficWord(day: store.day)) · gas \(money(store.gasPrice(day: store.day)))"
+        HStack(spacing: 6) {
+            Image(systemName: here == .home ? "house" : "mappin.and.ellipse").foregroundStyle(Theme.cyan)
+            Text(here == .home ? "Home" : "At \(store.placeName(here))").lineLimit(1)
+            Text("·").foregroundStyle(Theme.muted)
+            Text(traffic).foregroundStyle(Theme.muted).lineLimit(1)
+            Spacer()
+            // A visit or a store run has its own way home.
+            if here != .home, store.activeEvent == nil, store.data.activeStoreRun == nil {
+                let d = store.drive(from: here, to: .home, hour: store.data.hour, knowsEvents: store.hasUpgrade(.routePlanner))
+                Button("Go home · \(formatHours(d.hours))") { store.travel(to: .home) }
+                    .buttonStyle(.bordered)
+                    .controlSize(.mini)
+                    .disabled(store.departureBlock(to: .home) != nil)
+            }
+        }
+        .font(.caption.monospaced())
+        .minimumScaleFactor(0.8)
+    }
+}
+
 /// The quick tiles in one row that scrolls. A screen that another link on the hub opens has no tile: the PC
 /// tile opens Inventory, the week strip opens the calendar, and the Progress box opens Goals and Market. Goals and
 /// Market get a tile only when the Progress box has no row for them.

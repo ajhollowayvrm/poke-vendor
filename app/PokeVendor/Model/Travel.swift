@@ -13,6 +13,8 @@ enum Place: Hashable, Codable {
     case meet(MeetKind)
     /// A Marketplace meetup spot, by the meetup's ID.
     case meetup(UUID)
+    /// A same-day Marketplace pickup, by the offer's ID.
+    case pickup(String)
     case machine(OfficialMachine)
     case vending(VendingHost)
     case storage
@@ -129,7 +131,7 @@ extension GameStore {
             }
         case .sale(let id):
             let far = data.sales.first { $0.id == id }?.far ?? false
-            return spot(seed: id, near: far ? 6...10 : 1...4)
+            return spot(seed: id.hashValueStable, near: far ? 6...10 : 1...4)
         case .meet(let kind):
             switch kind {
             case .tradeNight: return MapPoint(x: 5.5, y: 6.5)
@@ -137,7 +139,8 @@ extension GameStore {
             case .tradingCircle: return MapPoint(x: 6.5, y: 8)
             case .leagueNight: return point(of: .store(leagueShop(day: data.day)))
             }
-        case .meetup(let id): return spot(seed: id, near: 1...3)
+        case .meetup(let id): return spot(seed: id.hashValueStable, near: 1...3)
+        case .pickup(let id): return spot(seed: id.hashValueStable, near: 1...3)
         case .machine(let m): return m == .grocery ? MapPoint(x: 6.8, y: 5) : MapPoint(x: 5, y: 7)
         case .vending(let host):
             switch host {
@@ -154,13 +157,13 @@ extension GameStore {
             default: return MapPoint(x: 8, y: 4.2)
             }
         case .job: return MapPoint(x: 3, y: 8)
-        case .opportunity(let id): return spot(seed: id, near: 1...6)
+        case .opportunity(let id): return spot(seed: id.hashValueStable, near: 1...6)
         }
     }
 
     /// A spot at a distance from home in `near` miles, in a direction that the ID sets. It stays inside the town.
-    private func spot(seed id: UUID, near: ClosedRange<Double>) -> MapPoint {
-        var rng = SeededRandom(seed: UInt64(truncatingIfNeeded: id.hashValueStable))
+    private func spot(seed: UInt64, near: ClosedRange<Double>) -> MapPoint {
+        var rng = SeededRandom(seed: seed)
         let home = point(of: .home)
         let angle = Double(rng.next()) * 2 * .pi
         let distance = near.lowerBound + Double(rng.next()) * (near.upperBound - near.lowerBound)
@@ -264,6 +267,13 @@ extension GameStore {
         let t = length > 0 ? max(0, min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / length)) : 0
         let x = a.x + t * dx - p.x, y = a.y + t * dy - p.y
         return (x * x + y * y).squareRoot()
+    }
+}
+
+extension String {
+    /// A hash that is the same on each launch (FNV-1a over the UTF-8 bytes).
+    var hashValueStable: UInt64 {
+        utf8.reduce(UInt64(14_695_981_039_346_656_037)) { ($0 ^ UInt64($1)) &* 1_099_511_628_211 }
     }
 }
 

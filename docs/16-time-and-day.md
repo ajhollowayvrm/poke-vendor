@@ -72,30 +72,37 @@ Every wait that is measured in days moves forward by 1 day on End Day:
 
 ## Travel
 
-Each action's time includes its travel. There is no separate travel
-step. For example, each store on a store run adds its drive and its
-visit as one block (see
-[12-acquiring-product.md](12-acquiring-product.md#local-stores-store-run-time-cost)).
+The player is always at one place, and drives between places (see
+[proposals/travel.md](proposals/travel.md)). Each drive takes the
+distance on the town map at about 2.2 minutes a mile (1.8 with the
+better car), times the traffic, plus parking. The traffic has rush
+hours on weekdays, a daily mood, and on some days an accident or
+roadwork. Each drive costs gas at the day's price.
 
-A future upgrade can reduce travel time, for example a better car (see
-[09-upgrades.md](09-upgrades.md)).
+A visit includes its drive: the Today rows and the store list show the
+drive time. A stream, a video edit, and Rip & Ship shipping happen at
+home, so the drive home comes first. End Day away from home adds the
+drive home, and those minutes count toward a late night.
 
 ## Starting hour values
 
-These values are a starting point for balancing, not final numbers.
+These values are a starting point for balancing, not final numbers. The
+drive is on top of each value.
 
 | Action | Hours |
 | --- | --- |
 | Free actions (online buys, listings, quick posts, grading submissions) | 0 |
-| Local garage sale | 3 |
-| Far garage sale | 8 |
+| Garage sale (near or far) | 2.5 |
+| Estate sale | 3.5 |
 | Camping a store drop | 6 |
 | Local meet | 3 |
 | Live stream (including Whatnot) | 2 or 3, which the player picks. End stops it early, and the unused hours go back to the day. |
-| Store run | About 40 min per store |
-| Facebook Marketplace pickup or meetup | 1 |
-| Day job | 8 |
-| Card show | All 16, for each day of the show |
+| Store run stop | 5 minutes to look (8 at a game shop), 1.5 minutes an item, and a checkout line |
+| Facebook Marketplace pickup or meetup | 15 minutes |
+| Storage unit | 15 minutes |
+| Vending machine | 20 to 25 minutes |
+| Day job | 8, from 9 AM at the job |
+| Card show | All 16, for each day of the show, with the drive home inside |
 
 ## The day job
 
@@ -110,6 +117,9 @@ trading business can pay for itself.
   weekends.
 - On a work day, the player has the morning before 9 AM and the
   evening after 5 PM for other actions.
+- The job is a place. The player drives there by 9 AM, and is at the
+  job at 5 PM. A late arrival is unpaid, and 3 late days in one week
+  count as one skipped day. The paycheck shows the late minutes.
 
 ### Pay
 

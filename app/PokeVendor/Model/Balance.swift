@@ -103,7 +103,8 @@ enum Balance {
     static let deliveryDays: [Storefront: Int] = [
         .pokemonCenter: 5, .amazon: 2, .reseller: 3, .ebay: 4, .facebook: 4,
     ]
-    static let facebookPickupHours = 1.0
+    /// The time at a Marketplace meetup or pickup. The drive is separate (docs/proposals/travel.md).
+    static let facebookPickupHours = 0.25
     /// Half of the Facebook pickups are set for a later day (docs/12, Facebook Marketplace).
     static let fbLaterPickupChance = 0.5
 

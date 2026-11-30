@@ -635,13 +635,15 @@ extension GameStore {
     /// Why the player cannot go live now, or nil.
     func streamBlock(hours: Double) -> String? {
         guard hasAccount else { return "You need an account" }
-        guard slot(for: hours) != nil else { return "Not enough time today" }
+        // A stream is at home: the drive home comes first (docs/proposals/travel.md).
+        guard slot(for: hours, at: .home) != nil else { return "Not enough time today" }
         return nil
     }
 
     /// Goes live now, or starts today's scheduled stream.
     func startStream(hours: Double, itemIDs: [UUID], scheduled: Bool, ripShipIDs: [UUID] = []) -> StreamSession? {
-        guard streamBlock(hours: hours) == nil, let start = slot(for: hours) else { return nil }
+        guard streamBlock(hours: hours) == nil, let start = slot(for: hours, at: .home) else { return nil }
+        goTo(.home, startingAt: start)
         data.hour = start
         let today = data.day
         if scheduled { data.streams.removeAll { $0.day == today } }

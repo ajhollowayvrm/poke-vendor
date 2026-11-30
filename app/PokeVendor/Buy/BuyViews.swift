@@ -197,10 +197,10 @@ struct StoreView: View {
         if let day = offer.pickupDay, day > store.day {
             parts.append("The seller can meet on day \(day + 1). You pay now, and the pickup takes 1 hour that day.")
         } else if offer.pickup {
-            if let start = store.slot(for: Balance.facebookPickupHours) {
-                parts.append("The pickup takes 1 hour, starting at \(GameStore.clock(start)).")
+            if let start = store.slot(for: Balance.facebookPickupHours, at: .pickup(offer.id)) {
+                parts.append("You meet the seller at \(GameStore.clock(start)) (\(store.driveNote(to: .pickup(offer.id)))). The pickup takes 15 minutes there.")
             } else {
-                parts.append("You have no free hour left today for a pickup.")
+                parts.append("There is no time left today for a pickup.")
             }
         } else {
             parts.append("It arrives in \(offer.deliveryDays) days.")
@@ -219,8 +219,8 @@ struct StoreView: View {
             return
         }
         let later = (offer.pickupDay ?? store.day) > store.day
-        if offer.pickup && !later && store.slot(for: Balance.facebookPickupHours) == nil {
-            message = "You have no free hour left today for this pickup."
+        if offer.pickup && !later && store.slot(for: Balance.facebookPickupHours, at: .pickup(offer.id)) == nil {
+            message = "There is no time left today for this pickup."
             return
         }
         if store.buy(offer) {

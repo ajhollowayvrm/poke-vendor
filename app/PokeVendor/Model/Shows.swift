@@ -281,7 +281,7 @@ extension GameStore {
         guard let show = showToday else { return false }
         let index = data.day - show.startDay
         // A show takes the day, so the owner's shift at the store must be locked up first (Model/StoreShift.swift).
-        return !show.attended.contains(index) && data.hour < show.size.close - 1
+        return !show.attended.contains(index) && arrivalHour(at: .show(show.size)) < show.size.close - 1
             && (show.booked || canAfford(show.size.entryFee)) && !storeShiftPending && eventBlock == nil
     }
 
@@ -290,6 +290,8 @@ extension GameStore {
         guard canGoToShowToday, let show = showToday, let i = data.shows.firstIndex(where: { $0.id == show.id }) else {
             return nil
         }
+        // The drive to the show comes first (docs/proposals/travel.md). A trip from home rolls the car break-in.
+        goTo(.show(show.size), startingAt: arrivalHour(at: .show(show.size)))
         data.shows[i].attended.append(data.day - show.startDay)
         if !show.booked {
             addLedger(-show.size.entryFee, .showFees, "Entry · \(show.name)")
@@ -298,14 +300,14 @@ extension GameStore {
             data.shows[i].rivalID = rival.id
             rememberRival(rival.id, .rivalUndercutAtShow, note: "\(rival.name) took a table near yours at \(show.name)", byPlayer: false)
         }
-        rollCarBreakIn(trip: show.name)
         save()
         return data.shows[i]
     }
 
-    /// The show fills the day: the clock goes to the end of the day.
+    /// The show fills the day: the clock goes to the end of the day, and the drive home is inside it.
     func finishShowDay(_ show: CardShow, sold: Double, bought: Double, count: Int) {
         data.hour = Balance.dayEnd
+        data.location = nil
         log("Worked \(show.name): \(count) deal\(count == 1 ? "" : "s"), \(money(sold)) in sales, \(money(bought)) spent on the floor.")
         save()
     }
@@ -543,7 +545,7 @@ extension GameStore {
             }
             log("\(venue.name): \(deals). Standing +\(Balance.leagueStandingPoints).")
         case .garageSale, .estateSale:
-            // Travel is inside the hours, so the visit always takes them all. Past 11 PM comes out of sleep.
+            // The visit takes its hours from the doors or the arrival. Past 11 PM comes out of sleep.
             data.hour = min(Balance.lateNightLimit, max(data.hour, venue.open + session.startMinute / 60 + venue.hours))
             if let id = venue.eventID { recordSaleVisit(id) }
             log("\(venue.name): \(deals).")

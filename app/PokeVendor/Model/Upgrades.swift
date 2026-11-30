@@ -117,7 +117,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
     var detail: String {
         switch self {
         case .evReadout: "Every sealed row and detail screen shows the expected value of opening it, from the pull rates and the card prices."
-        case .betterCar: "Drives take about 20% less time, and the car gets 32 miles per gallon, not 24. A far garage sale takes 6 hours instead of 8."
+        case .betterCar: "Drives take about 20% less time, and the car gets 32 miles per gallon, not 24."
         case .dropDiscord: "The morning report tells you the day before a Pokemon Center drop."
         case .restockBot: "Adds 25% to your chance of getting product when you camp a restock."
         case .checkoutBot: "Doubles your Pokemon Center odds to 60% and gives two Target.com attempts. Stores cancel 35% of bot orders, and each use leaves a trace."
@@ -258,7 +258,6 @@ extension Balance {
     static let restockBotBonus = 0.25
     /// The Pokemon Center success chance with the checkout bot.
     static let pokemonCenterBotSuccess = 0.60
-    static let betterCarFarSaleHours = 6.0
     /// Content quality with no lights, with lights, and with the camera kit.
     static let productionQuality = [1.0, 1.25, 1.5]
     static let shippingKitFactor = 0.7

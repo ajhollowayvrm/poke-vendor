@@ -430,7 +430,8 @@ extension GameStore {
         let set = Set(ids)
         let open = data.ripShip.orders.filter { set.contains($0.id) && $0.state == .ripped && $0.open }
         guard !open.isEmpty else { return nil }
-        guard spendHours(Double(open.count) * ripShipShipMinutes / 60) else { return "Not enough time today." }
+        // Packing and shipping happen at home (docs/proposals/travel.md).
+        guard spendHours(Double(open.count) * ripShipShipMinutes / 60, at: .home) else { return "Not enough time today." }
         let today = data.day
         for order in open {
             guard let k = data.ripShip.orders.firstIndex(where: { $0.id == order.id }) else { continue }

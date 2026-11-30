@@ -538,8 +538,8 @@ struct StreamSetupView: View {
                             }
                         } else if let block = store.streamBlock(hours: hours) {
                             Text(block).foregroundStyle(Theme.orange)
-                        } else if let start = store.slot(for: hours) {
-                            Text("Starts at \(GameStore.clock(start)).").font(.caption).foregroundStyle(Theme.muted)
+                        } else if let start = store.slot(for: hours, at: .home) {
+                            Text("Starts at \(GameStore.clock(start))\(store.location == .home ? "" : " · \(store.driveNote(to: .home)) home first").").font(.caption).foregroundStyle(Theme.muted)
                         }
                     }
                 }

@@ -447,12 +447,14 @@ final class GameStore {
 
     /// The start time for a block of hours today, or nil when it does not fit. The block skips the work shift.
     /// A block can run past 11 PM, up to 2 AM. Those hours come out of sleep (docs/16, Late nights).
-    func slot(for hours: Double) -> Double? {
+    /// With `place`, the block starts when the player arrives there: the drive from where they are comes first. A block
+    /// that runs into the work shift starts after it, with the drive from the job (docs/proposals/travel.md).
+    func slot(for hours: Double, at place: Place? = nil) -> Double? {
         // The player is at a visit, on screen or stepped out (Model/EventResume.swift).
         if activeEvent != nil || activeStream != nil { return nil }
-        var start = data.hour
+        var start = place.map { arrivalHour(at: $0) } ?? data.hour
         if worksToday && start < Balance.workEnd && start + hours > Balance.workStart {
-            start = max(start, Balance.workEnd)
+            start = place.map { Balance.workEnd + drive(from: .job, to: $0, hour: Balance.workEnd).hours } ?? max(start, Balance.workEnd)
         }
         // A block that runs into the owner's shift at the store waits for the counter or a lock-up (Model/StoreShift.swift).
         if storeShiftBlock(from: start, to: start + hours) != nil { return nil }
@@ -462,9 +464,11 @@ final class GameStore {
     /// Hours past 11 PM so far today.
     var lateHoursSoFar: Double { max(0, data.hour - Balance.dayEnd) }
 
+    /// Spends a block of hours. With `place`, the player drives there first, and the block is at that place.
     @discardableResult
-    func spendHours(_ hours: Double) -> Bool {
-        guard let start = slot(for: hours) else { return false }
+    func spendHours(_ hours: Double, at place: Place? = nil) -> Bool {
+        guard let start = slot(for: hours, at: place) else { return false }
+        goTo(place, startingAt: start)
         data.hour = start + hours
         save()
         return true
@@ -990,7 +994,7 @@ final class GameStore {
         // A pickup set for a later day goes on the calendar (docs/12, Facebook Marketplace).
         if let day = offer.pickupDay, day > data.day { return buyLaterPickup(offer, day: day) }
         if offer.pickup {
-            guard spendHours(Balance.facebookPickupHours) else { return false }
+            guard spendHours(Balance.facebookPickupHours, at: .pickup(offer.id)) else { return false }
         }
         data.boughtToday.append(offer.id)
         let status: ItemStatus? = offer.pickup ? nil : .onTheWay(daysLeft: offer.deliveryDays, store: offer.store)
@@ -1420,14 +1424,20 @@ final class GameStore {
         guard data.gameOver == nil else { return }
         var lines: [String] = []
         let endedWeekday = weekday
+        // The work shift if it has not run, then the drive home. Both come before payday (docs/proposals/travel.md).
+        driveHomeForNight()
 
         if endedWeekday == 4, let job {
             let unpaid = Double(data.jobState.unpaidDays) * job.weeklyPay / 5
-            let pay = max(0, job.weeklyPay - unpaid)
-            addLedger(pay, .paycheck, "Paycheck · \(job.title)\(unpaid > 0 ? " · \(data.jobState.unpaidDays) unpaid day\(data.jobState.unpaidDays == 1 ? "" : "s")" : "")")
-            lines.append("Payday: \(money(pay)) from your job\(unpaid > 0 ? ", less \(money(unpaid)) for the days you skipped" : "").")
+            let lateMinutes = data.jobState.lateMinutes ?? 0
+            let latePay = (lateMinutes / 60 * job.hourly * 100).rounded() / 100
+            let pay = max(0, job.weeklyPay - unpaid - latePay)
+            addLedger(pay, .paycheck, "Paycheck · \(job.title)\(unpaid > 0 ? " · \(data.jobState.unpaidDays) unpaid day\(data.jobState.unpaidDays == 1 ? "" : "s")" : "")\(latePay > 0 ? " · \(Int(lateMinutes))m late" : "")")
+            lines.append("Payday: \(money(pay)) from your job\(unpaid > 0 ? ", less \(money(unpaid)) for the days you skipped" : "")\(latePay > 0 ? ", less \(money(latePay)) for \(Int(lateMinutes)) late minutes" : "").")
             if let line = garnishWages(pay) { lines.append(line) }
             data.jobState.unpaidDays = 0
+            data.jobState.lateMinutes = nil
+            data.jobState.lateDays = nil
         }
 
         if let line = missedShowLine() {
@@ -1437,7 +1447,6 @@ final class GameStore {
         lines += jobEndDay(endedDay: data.day)
         // A store run does not carry into the next day. Its hours are spent, and its buys are booked.
         data.activeStoreRun = nil
-        // The night is at home. Phase 3 of docs/proposals/travel.md adds the drive home.
         data.location = nil
         // The hub waits for the shift. Any other path that ends the day with the shift open locks up (Model/StoreShift.swift).
         if storeShiftPending, let line = asBusiness({ lockUp() }) { lines.append(line) }
