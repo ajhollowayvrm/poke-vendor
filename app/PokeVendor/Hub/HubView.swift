@@ -561,10 +561,6 @@ struct HubView: View {
                 }
                 .buttonStyle(.plain)
             }
-            Button { nav.path.append(.buyLocal) } label: {
-                ChevronRow(icon: "car", title: "Store run", detail: "40 min per store · big stores and game shops")
-            }
-            .buttonStyle(.plain)
             if let shop = store.cardStore, store.storeOpenToday {
                 let block = store.counterBlock
                 Button {

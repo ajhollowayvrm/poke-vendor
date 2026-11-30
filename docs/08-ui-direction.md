@@ -52,14 +52,15 @@ From the top:
    Bills opens a popup with the bills list. The popup closes with Done
    or a swipe.
 5. **Today.** One section for today. First, the things the player can
-   do with time: the job, a visit that waits, a card show, a store run,
-   the counter, meets, garage and estate sales, restocks to camp, card
+   do with time: the job, a visit that waits (for example a store run in
+   progress), a card show, the counter, meets, garage and estate sales, restocks to camp, card
    machines, vendor stock days from a restock alert (a tap opens the
    store run), and drawing wins. Then the rest of today's calendar,
    for example store events, payday, rent, and auctions. A tap on one
    of those opens the calendar, and a link at the end opens the whole
-   calendar. Messages and Go Live are not here: messages has a tile,
-   and Go Live is on the Social screen.
+   calendar. Messages, Go Live, and a plain store run are not here:
+   messages has a tile, Go Live is on the Social screen, and a store
+   run starts from Buy, Local.
 6. The Facebook offers, the best offers, and the eBay lots, when there
    are any.
 
