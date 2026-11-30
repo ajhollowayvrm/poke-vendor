@@ -706,6 +706,8 @@ struct LedgerEntry: Codable, Identifiable, Hashable {
         case loan = "Loans", interest = "Interest and fees", businessInterest = "Business interest"
         case businessCosts = "Business costs", auctionFees = "Auction fees", creatorPayouts = "Creator payouts"
         case grayMarket = "Gray market"
+        /// Gas for each drive (docs/proposals/travel.md, section 1).
+        case gas = "Gas"
         /// Money between the player's own account and the business account. It is not income and not a cost.
         case transfer = "Transfers"
     }

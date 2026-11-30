@@ -1,149 +1,135 @@
 import SwiftUI
 
-/// The local list plans a store run: select stores, see the trip time, start (docs/08-ui-direction.md, Buy screen).
-struct StoreRunPlanner: View {
+/// One row in a list of stores to drive to: the store, its rules and vendor tags, and the drive from here now.
+struct StoreTripRow: View {
     @Environment(GameStore.self) private var store
     @Environment(AppNav.self) private var nav
-    @State private var chosen: [LocalStore] = []
-    @State private var message: String?
-    /// The run waits at each stop where the vendor comes soon. Only with the route planner, which shows the waits.
-    @AppStorage("runWaitsForVendors") private var waitForVendors = true
+    let shop: LocalStore
+    /// The hour the player leaves. In a run, it is after the visit time at the stop.
+    let leaveHour: Double
+    /// The place the player leaves from.
+    let from: Place
+    let go: () -> Void
 
     var body: some View {
-        let route = store.plannedRoute(chosen)
-        let waits = waitForVendors && store.hasUpgrade(.routePlanner)
-        let plan = store.runPlan(route, waits: waits)
-        let hours = plan?.hours ?? Double(chosen.count) * store.storeStopHours
-        VStack(spacing: 12) {
-            VStack(spacing: 0) {
-                ForEach(LocalStore.allCases, id: \.self) { s in
-                    HStack(spacing: 10) {
-                        Button {
-                            if let i = chosen.firstIndex(of: s) { chosen.remove(at: i) } else { chosen.append(s) }
-                        } label: {
-                            HStack(spacing: 10) {
-                                Image(systemName: chosen.contains(s) ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(chosen.contains(s) ? Theme.cyan : Theme.muted)
-                                    .font(.title3)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(s.rawValue).font(.subheadline.weight(.medium))
-                                    Text(detail(s))
-                                        .font(.caption.monospaced())
-                                        .foregroundStyle(Theme.muted)
-                                    ForEach(tags(s), id: \.text) { tag in
-                                        Text(tag.text).font(.caption.monospaced()).foregroundStyle(tag.color)
-                                    }
-                                }
-                                Spacer()
-                                Text(formatHours(store.storeStopHours)).font(.caption.monospaced()).foregroundStyle(Theme.muted)
-                            }
-                            .contentShape(Rectangle())
+        let d = store.drive(from: from, to: .store(shop), hour: leaveHour, knowsEvents: store.hasUpgrade(.routePlanner))
+        let arrive = leaveHour + d.hours
+        let block = store.departureBlock(to: .store(shop))
+        HStack(spacing: 10) {
+            Button(action: go) {
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(shop.rawValue).font(.subheadline.weight(.medium))
+                        Text(store.storeDetail(shop)).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        ForEach(store.storeTags(shop, arrive: arrive), id: \.text) { tag in
+                            Text(tag.text).font(.caption.monospaced()).foregroundStyle(tag.color)
                         }
-                        .buttonStyle(.plain)
-                        if s.isGameShop {
-                            Button("Shop") { nav.path.append(.shop(s)) }
-                                .buttonStyle(.bordered)
-                                .controlSize(.small)
-                        } else if s.isClub, !store.isClubMember {
-                            Button(store.data.retail.clubUntil == nil ? "Join" : "Renew") { store.joinClub() }
-                                .buttonStyle(.bordered)
-                                .controlSize(.small)
-                                .disabled(!store.canAfford(Balance.clubFee))
+                        if let e = d.event {
+                            Text("\(e.title): +\(Int(e.delay))m").font(.caption).foregroundStyle(Theme.orange)
                         }
                     }
-                    .padding(12)
-                    .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+                    Spacer()
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(block ?? "\(formatHours(d.hours)) · \(money(d.gas))").font(.caption.monospaced())
+                            .foregroundStyle(block == nil ? Theme.cyan : Theme.muted)
+                        if block == nil {
+                            Text("arrive \(GameStore.clock(arrive))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                        }
+                    }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(block != nil && from == store.location)
+            if shop.isGameShop {
+                Button("Shop") { nav.path.append(.shop(shop)) }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+            } else if shop.isClub, !store.isClubMember {
+                Button(store.data.retail.clubUntil == nil ? "Join" : "Renew") { store.joinClub() }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .disabled(!store.canAfford(Balance.clubFee))
+            }
+        }
+        .padding(12)
+        .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+    }
+}
+
+/// The local list: drive to a store to start a store run (docs/proposals/travel.md). The nearest store comes first.
+struct StoreTripPicker: View {
+    @Environment(GameStore.self) private var store
+    @Environment(AppNav.self) private var nav
+    @State private var message: String?
+
+    var body: some View {
+        let here = store.location
+        let hour = store.data.hour
+        let shops = LocalStore.allCases.sorted {
+            store.drive(from: here, to: .store($0), hour: hour, knowsEvents: false).minutes
+                < store.drive(from: here, to: .store($1), hour: hour, knowsEvents: false).minutes
+        }
+        VStack(spacing: 12) {
+            Text("Traffic today: \(store.trafficWord(day: store.day)) · gas \(money(store.gasPrice(day: store.day))) a gallon")
+                .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(spacing: 0) {
+                ForEach(shops, id: \.self) { s in
+                    StoreTripRow(shop: s, leaveHour: hour, from: here) {
+                        if store.startStoreTrip(to: s) {
+                            message = nil
+                            nav.storeRun = StoreRunSession()
+                        } else {
+                            message = store.departureBlock(to: .store(s)) ?? "You cannot go now."
+                        }
+                    }
                 }
             }
             .background(Theme.surface)
             .framed()
-
             if let message { Banner(text: message, color: Theme.orange) }
-
-            let start = plan?.start
-            if store.hasUpgrade(.routePlanner), !chosen.isEmpty, let plan { routeBox(route, times: plan.times) }
-            Button {
-                guard plan != nil, let start = store.startStoreRun(route, autoWait: waits) else {
-                    message = "You do not have \(formatHours(hours)) free today."
-                    return
-                }
-                nav.storeRun = StoreRunSession(stops: route, startHour: start)
-                chosen = []
-            } label: {
-                Text(chosen.isEmpty ? "Select stores" :
-                     start.map { "Start run · \(formatHours(hours)) · \(GameStore.clock($0))–\(GameStore.clock($0 + hours))" }
-                     ?? "Not enough time today · \(formatHours(hours))")
-                    .frame(maxWidth: .infinity)
-            }
-            .primaryButton()
-            .controlSize(.large)
-            .disabled(chosen.isEmpty || start == nil)
+            Text("Tap a store to drive there. After each stop, you choose the next store or go home. A visit takes longer when you buy more, and the checkout line is longer in busy hours and after a restock.")
+                .font(.caption2).foregroundStyle(Theme.muted)
         }
     }
+}
 
-    /// The route planner: the order of the stops, the arrival time of each, and the waits for vendors. The switch is a
-    /// device setting. The run itself writes the state.
-    private func routeBox(_ route: [LocalStore], times: [GameStore.RunStopTime]) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text("ROUTE").font(.system(size: 11, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
-                Spacer()
-                Toggle("Wait for vendors", isOn: $waitForVendors).font(.caption).fixedSize()
-            }
-            ForEach(Array(zip(route, times).enumerated()), id: \.element.0) { i, pair in
-                let (s, time) = pair
-                let slot = store.vendorSlot(s)
-                let vendorToday = store.vendorKnown(s) && slot.weekday == store.weekday
-                HStack(alignment: .firstTextBaseline) {
-                    Text("\(i + 1). \(s.rawValue)").font(.subheadline)
-                    Spacer()
-                    Text("arrive \(GameStore.clock(time.arrive))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
-                }
-                if time.wait > 0 {
-                    Text("Vendor comes at about \(GameStore.clock(slot.hour)). You wait \(formatHours(time.wait)) for it.")
-                        .font(.caption).foregroundStyle(Theme.cyan)
-                } else if vendorToday, time.arrive >= slot.hour {
-                    Text("Vendor came at about \(GameStore.clock(slot.hour)). You arrive after it.")
-                        .font(.caption).foregroundStyle(Theme.cyan)
-                } else if vendorToday {
-                    let gap = store.vendorWaitGap(s, arrival: time.arrive)
-                    Text("Vendor comes at about \(GameStore.clock(slot.hour)). You arrive before it."
-                         + (gap.map { " You can wait \(formatHours($0)) at the store." } ?? ""))
-                        .font(.caption).foregroundStyle(Theme.orange)
-                }
-            }
-            Text("Chains with a vendor today come after your other known chains, by vendor hour. Game shops fill the time before a vendor, so you arrive after it comes. Unknown chains come last. With Wait for vendors on, the run waits at a stop when its vendor comes within \(formatHours(Balance.vendorWaitMax)), and the later stops move.").font(.caption2).foregroundStyle(Theme.muted)
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.surface)
-        .framed()
-    }
-
-    /// The detail line of a stop in the planner.
-    private func detail(_ s: LocalStore) -> String {
-        if s.isGameShop { return "Game shop · near market · \(store.standing(s).rawValue) · credit \(money(store.shop(s).credit))" }
+@MainActor
+extension GameStore {
+    /// The detail line of a store in a trip list.
+    func storeDetail(_ s: LocalStore) -> String {
+        if s.isGameShop { return "Game shop · near market · \(standing(s).rawValue) · credit \(money(shop(s).credit))" }
         if s.isClub {
-            return store.isClubMember ? "Member until \(GameCalendar.date(store.data.retail.clubUntil ?? store.day).text)"
-                                      : "Members only · \(money(Balance.clubFee)) a year"
+            return isClubMember ? "Member until \(GameCalendar.date(data.retail.clubUntil ?? day).text)"
+                                : "Members only · \(money(Balance.clubFee)) a year"
         }
-        return "Big store · MSRP · \(store.limitText(s))" + (s == .gamestop ? " · hot items over MSRP" : "")
+        return "Big store · MSRP · \(limitText(s))" + (s == .gamestop ? " · hot items over MSRP" : "")
     }
 
-    private func tags(_ s: LocalStore) -> [(text: String, color: Color)] {
+    /// The tags of a store in a trip list: strictness, a ban, the vendor day, and the vendor today against the arrival.
+    func storeTags(_ s: LocalStore, arrive: Double) -> [(text: String, color: Color)] {
         guard !s.isGameShop else { return [] }
         var out: [(text: String, color: Color)] = []
-        let level = store.strictness(s)
+        let level = strictness(s)
         if level.level > 0 { out.append(("Strict · level \(level.level)", Theme.orange)) }
-        if store.isBanned(s) {
-            out.append(("Refused until \(GameCalendar.date(store.data.retail.bannedUntil[s.rawValue] ?? store.day).text)", Theme.orange))
+        if isBanned(s) {
+            out.append(("Refused until \(GameCalendar.date(data.retail.bannedUntil[s.rawValue] ?? day).text)", Theme.orange))
         }
         if level.level >= 4 { out.append(("Card sales stopped", Theme.orange)) }
-        if let w = store.data.retail.seenSlot[s.rawValue] { out.append(("Vendor day: \(GameStore.weekdays[w]) (you saw it)", Theme.cyan)) }
-        if store.alertedStores.contains(s) {
-            let slot = store.vendorSlot(s)
-            if slot.weekday == store.weekday { out.append(("Vendor stock today ~\(GameStore.clock(slot.hour))", Theme.cyan)) }
-            else if slot.weekday == (store.weekday + 1) % 7 { out.append(("Vendor stock tomorrow ~\(GameStore.clock(slot.hour))", Theme.cyan)) }
+        let slot = vendorSlot(s)
+        if vendorKnown(s), slot.weekday == weekday {
+            if arrive >= slot.hour {
+                out.append(("Vendor came ~\(GameStore.clock(slot.hour)) · you arrive after it", Theme.cyan))
+            } else {
+                let gap = vendorWaitGap(s, arrival: arrive)
+                out.append(("Vendor comes ~\(GameStore.clock(slot.hour)) · you arrive before it" + (gap.map { " · wait \(formatHours($0))" } ?? ""), Theme.orange))
+            }
+        } else if let w = data.retail.seenSlot[s.rawValue] {
+            out.append(("Vendor day: \(GameStore.weekdays[w]) (you saw it)", Theme.cyan))
+        }
+        if alertedStores.contains(s), slot.weekday == (weekday + 1) % 7 {
+            out.append(("Vendor stock tomorrow ~\(GameStore.clock(slot.hour))", Theme.cyan))
         }
         return out
     }
@@ -152,24 +138,23 @@ struct StoreRunPlanner: View {
 /// The run goes stop by stop: the shelf, then buy or move on. A summary closes the run.
 struct StoreRunView: View {
     @Environment(GameStore.self) private var store
-    let stops: [LocalStore]
-    /// The hour that the run started. Stop `i` arrives after `i` drives.
-    let startHour: Double
     let onClose: () -> Void
-    @State private var index = 0
     @State private var useCredit = false
-    @State private var startPoints: [LocalStore: Int] = [:]
-    /// The hours that the player waited for a vendor in this run. Every later arrival moves by this time.
-    @State private var waited = 0.0
     @State private var spent = 0.0
     @State private var bought: [String] = []
-    /// The hours the run waited for the vendor at this stop on its own (`StoreRunState.autoWait`), for the line.
-    @State private var autoWaited: Double?
+    /// The Leave sheet: the next store or home, with the drive from here.
+    @State private var leaving = false
+    @State private var leaveMessage: String?
     /// Someone who came up to the player at this stop (docs/28-messages-and-encounters.md).
     @State private var encounter: ShopEncounter?
     @State private var encounterResult: String?
     /// The rip of a product that the shop opened for the player (integration 4.1). It opens at once after the buy.
     @State private var rip: RipSession?
+
+    /// The run lives in the save (docs/40-resume-events.md). The view reads its stops and its stop from there.
+    private var run: StoreRunState? { store.data.activeStoreRun }
+    private var stops: [LocalStore] { run?.stops ?? [] }
+    private var index: Int { run?.index ?? 0 }
 
     var body: some View {
         NavigationStack {
@@ -181,51 +166,97 @@ struct StoreRunView: View {
                 }
             }
             .background(Theme.background.ignoresSafeArea())
-            .navigationTitle(index < stops.count ? "Stop \(index + 1) of \(stops.count)" : "Run summary")
+            .navigationTitle(index < stops.count ? "Stop \(index + 1)" : "Run summary")
             .navigationBarTitleDisplayMode(.inline)
         }
         .tint(Theme.cyan)
         .fullScreenCover(item: $rip) { session in
             RipView(items: session.items, store: store) { rip = nil }
         }
+        .sheet(isPresented: $leaving) { leaveSheet }
         .onAppear {
             // A run from the save picks up where it stopped (docs/40-resume-events.md).
-            if let run = store.data.activeStoreRun, run.stops == stops {
-                index = run.index
-                waited = run.waited
-                spent = run.spent
-                bought = run.bought
-                for s in stops where s.isGameShop { startPoints[s] = run.startPoints[s.rawValue] ?? store.shop(s).points }
-            } else {
-                for s in stops where s.isGameShop { startPoints[s] = store.shop(s).points }
-            }
-            autoWaitHere()
+            spent = run?.spent ?? 0
+            bought = run?.bought ?? []
             rollEncounter()
         }
-        .onChange(of: index) { _, now in
-            store.updateStoreRun { $0.index = now }
-            autoWaitHere()
+        .onChange(of: index) { _, _ in
+            useCredit = false
             rollEncounter()
         }
-        .onChange(of: waited) { _, now in store.updateStoreRun { $0.waited = now } }
         .onChange(of: spent) { _, now in store.updateStoreRun { $0.spent = now } }
         .onChange(of: bought) { _, now in store.updateStoreRun { $0.bought = now } }
     }
 
-    private func arrival(_ i: Int) -> Double { startHour + Double(i) * store.storeStopHours + waited }
+    /// The next store or home. Each row has the drive from here, after the visit time at this stop.
+    private var leaveSheet: some View {
+        let visit = store.currentVisitMinutes
+        let leaveHour = store.data.hour + visit / 60
+        let here = store.location
+        let home = store.drive(from: here, to: .home, hour: leaveHour, knowsEvents: store.hasUpgrade(.routePlanner))
+        let others = LocalStore.allCases.filter { .store($0) != here }.sorted {
+            store.drive(from: here, to: .store($0), hour: leaveHour, knowsEvents: false).minutes
+                < store.drive(from: here, to: .store($1), hour: leaveHour, knowsEvents: false).minutes
+        }
+        return NavigationStack {
+            ScrollView {
+                VStack(spacing: 12) {
+                    Text("You spend \(formatHours(visit / 60)) here: \(visitText). You leave at \(GameStore.clock(leaveHour)).")
+                        .font(.caption).foregroundStyle(Theme.muted)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Button {
+                        store.endStoreTripHome()
+                        leaving = false
+                    } label: {
+                        HStack {
+                            Image(systemName: "house").foregroundStyle(Theme.cyan)
+                            Text("Go home").font(.subheadline.weight(.medium))
+                            Spacer()
+                            VStack(alignment: .trailing, spacing: 2) {
+                                Text("\(formatHours(home.hours)) · \(money(home.gas))").font(.caption.monospaced()).foregroundStyle(Theme.cyan)
+                                Text("home \(GameStore.clock(leaveHour + home.hours))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                            }
+                        }
+                        .padding(12)
+                        .background(Theme.surface)
+                        .framed()
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    if let leaveMessage { Banner(text: leaveMessage, color: Theme.orange) }
+                    VStack(spacing: 0) {
+                        ForEach(others, id: \.self) { s in
+                            StoreTripRow(shop: s, leaveHour: leaveHour, from: here) {
+                                if store.continueStoreTrip(to: s) {
+                                    leaveMessage = nil
+                                    leaving = false
+                                } else {
+                                    leaveMessage = store.departureBlock(to: .store(s)) ?? "You cannot go there now."
+                                }
+                            }
+                        }
+                    }
+                    .background(Theme.surface)
+                    .framed()
+                }
+                .padding(16)
+            }
+            .background(Theme.background.ignoresSafeArea())
+            .navigationTitle("Leave \(index < stops.count ? stops[index].rawValue : "")")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Stay") { leaving = false } } }
+        }
+        .presentationDetents([.large])
+    }
 
-    /// With "Wait for vendors" on, the run waits at this stop when the vendor comes soon. After a wait, the arrival is
-    /// at the vendor hour, so a resumed run does not wait twice.
-    private func autoWaitHere() {
-        autoWaited = nil
-        guard index < stops.count, store.data.activeStoreRun?.autoWait == true,
-              let hours = store.waitForVendor(stops[index], arrival: arrival(index)) else { return }
-        waited += hours
-        autoWaited = hours
+    /// What the visit time is made of, for the Leave sheet.
+    private var visitText: String {
+        let items = run?.itemsHere ?? 0
+        return items == 0 ? "a look around" : "a look around, \(items) item\(items == 1 ? "" : "s"), and the checkout line"
     }
 
     private func stopView(_ s: LocalStore) -> some View {
-        let shelf = store.shelf(at: s, hour: arrival(index))
+        let shelf = store.shelf(at: s, hour: store.data.hour)
         let rule = store.limitRule(s)
         return ScrollView {
             VStack(spacing: 14) {
@@ -236,7 +267,7 @@ struct StoreRunView: View {
                 }
                 if !s.isGameShop {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("\(store.limitText(s)) · here at \(GameStore.clock(arrival(index)))")
+                        Text("\(store.limitText(s)) · here since \(GameStore.clock(run?.arrivalHere ?? store.data.hour)) · now \(GameStore.clock(store.data.hour))")
                             .font(.caption.monospaced()).foregroundStyle(Theme.muted)
                         if let hint = store.heatHint(s) { Text(hint).font(.caption).foregroundStyle(Theme.orange) }
                     }
@@ -254,13 +285,9 @@ struct StoreRunView: View {
                         }
                     }
                     if let notice = store.retailNotice { Banner(text: notice, color: Theme.orange) }
-                    if let autoWaited {
-                        Text("You waited \(formatHours(autoWaited)) for the vendor.").font(.caption).foregroundStyle(Theme.cyan)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    if let gap = store.vendorWaitGap(s, arrival: arrival(index)) {
+                    if let gap = store.vendorWaitGap(s, arrival: store.data.hour) {
                         Button("Wait for the vendor · \(formatHours(gap))") {
-                            if let hours = store.waitForVendor(s, arrival: arrival(index)) { waited += hours }
+                            _ = store.waitForVendor(s, arrival: store.data.hour)
                         }
                         .buttonStyle(.bordered)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -330,6 +357,7 @@ struct StoreRunView: View {
                                     Button(left == 0 ? "Gone" : money(item.price)) {
                                         store.retailNotice = nil
                                         if store.buyShelf(item, at: s, credit: useCredit && s.isGameShop) {
+                                            store.noteTripItem()
                                             spent += item.price
                                             bought.append(item.product.name)
                                             // The buy made the item. Open the rip on it now.
@@ -355,12 +383,9 @@ struct StoreRunView: View {
                 }
                 Button {
                     store.retailNotice = nil
-                    if index + 1 < stops.count { store.arrive(at: stops[index + 1], hour: arrival(index + 1)) }
-                    index += 1
-                    useCredit = false
+                    leaving = true
                 } label: {
-                    Text(index + 1 < stops.count ? "Next stop: \(stops[index + 1].rawValue)" : "Finish the run")
-                        .frame(maxWidth: .infinity)
+                    Text("Leave · \(formatHours(store.currentVisitMinutes / 60)) here").frame(maxWidth: .infinity)
                 }
                 .primaryButton()
                 .controlSize(.large)
@@ -393,11 +418,11 @@ struct StoreRunView: View {
                     ForEach(Array(bought.enumerated()), id: \.offset) { _, name in Text(name).font(.subheadline) }
                     Text("Spent \(money(spent))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                 }
-                let shops = stops.filter(\.isGameShop)
+                let shops = Array(Set(stops.filter(\.isGameShop))).sorted { $0.rawValue < $1.rawValue }
                 if !shops.isEmpty {
                     DetailBox(title: "Standing earned") {
                         ForEach(shops, id: \.self) { s in
-                            let gained = store.shop(s).points - (startPoints[s] ?? 0)
+                            let gained = store.shop(s).points - (run?.startPoints[s.rawValue] ?? store.shop(s).points)
                             HStack {
                                 Text(s.rawValue).font(.subheadline)
                                 Spacer()

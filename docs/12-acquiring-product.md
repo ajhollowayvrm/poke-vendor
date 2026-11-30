@@ -148,29 +148,25 @@ The local stores are Target, Walmart, Best Buy, GameStop, Barnes &
 Noble, and a local game shop.
 
 A store run is a time-cost action (see
-[01-premise-and-loop.md](01-premise-and-loop.md)). The player picks one
-or more stores for one trip, and each store adds time to the trip. The
-run goes stop by stop. At each stop, the player sees the shelf, then
-buys or goes to the next stop. A stop with an empty shelf is a bust
-that costs the time for that stop.
+[01-premise-and-loop.md](01-premise-and-loop.md)). The player drives
+to one store at a time (see
+[proposals/travel.md](proposals/travel.md)). The Local list on the Buy
+screen puts the nearest store first, with the drive time, the gas, the
+arrival hour, and the vendor tags against that arrival. At each stop,
+the player sees the shelf and buys. "Leave" then shows the visit time
+and a list of the next stores, each with its drive from here, and "Go
+home". A stop with an empty shelf is a bust that costs the drive and
+the look around.
 
-With the route planner app ($120), the planner puts the chosen stops in
-an order. A vendor hour is known when the player saw the vendor day, or
-a restock alert covers the chain. The order is:
+The visit time depends on what the player buys: 5 minutes to look at a
+big store (8 at a game shop), 1.5 minutes for each item, and a checkout
+line of 3 minutes when the player buys anything. The line is 1.5 times
+longer in the busy hours and on Saturday, and 2 times longer in the hour
+after a vendor restock. "Wait for the vendor" waits in the store when
+the vendor comes within 2 hours.
 
-1. Known chains whose vendor day is not today.
-2. Known chains whose vendor comes today, by vendor hour. They come
-   late, so each one arrives after its vendor hour.
-3. Chains with an unknown vendor hour, and game shops, in the order
-   that the player chose.
-
-The planner shows the arrival time of each stop. It also has a **Wait
-for vendors** switch (on by default, a device setting). With it on, the
-run waits at a stop when the vendor of that chain comes within 2 hours
-of the arrival, the same rule as the "Wait for the vendor" button in the
-run. Each later stop moves by the wait, and the run's end time includes
-it. The planner shows each wait. With the switch off, a stop that comes
-before its vendor says how long the player can wait there.
+The Traffic app ($120, the old route planner app) puts today's traffic
+event into the drive times before the player leaves.
 
 A store run is different from camping. Camping targets a restock day
 that the calendar posts 2 to 3 days ahead (see

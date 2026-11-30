@@ -62,16 +62,18 @@ extension GameStore {
 
 /// A store run in progress: the stops, and how far the player got (docs/40-resume-events.md).
 struct StoreRunState: Codable, Hashable {
-    let stops: [LocalStore]
+    /// The stops so far. The player adds each one when they leave the last (docs/proposals/travel.md).
+    var stops: [LocalStore]
     let startHour: Double
     var index = 0
     /// The hours spent waiting for a vendor. Every later arrival moves by this time.
     var waited = 0.0
-    /// The run waits at each stop where the vendor comes within `vendorWaitMax` (the planner's "Wait for vendors").
-    /// Optional, so a save from an older build decodes: nil means no.
-    var autoWait: Bool?
     var spent = 0.0
     var bought: [String] = []
     /// A game shop's points at the start, for the summary.
     var startPoints: [String: Int] = [:]
+    /// The arrival hour at the stop the player is at, and the items bought there, for the visit time. Optional, so a
+    /// run from an older save decodes.
+    var arrivalHere: Double?
+    var itemsHere: Int?
 }

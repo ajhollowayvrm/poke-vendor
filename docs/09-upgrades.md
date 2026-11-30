@@ -83,7 +83,7 @@ See [15-selling.md](15-selling.md).
 
 | Upgrade | Cost | What it does |
 | --- | --- | --- |
-| A better car | $900 | Store run stops take 30 minutes instead of 40. A far garage sale takes 6 hours instead of 8. |
+| A better car | $900 | Drives take about 20% less time (1.8 minutes a mile, not 2.2), and the car gets 32 miles per gallon, not 24. A far garage sale takes 6 hours instead of 8. |
 | Drop alert Discord | $60 | The morning report tells the player the day before a Pokemon Center drop. |
 | Restock alert bot | $150 | 25% more chance of getting product at a camped restock. |
 | Checkout bot | $400 | Pokemon Center drop odds rise from 30% to 60%, and Target.com gives a second attempt each day. Each use adds scalper heat. Stores cancel 35% of bot orders, and a cancelled bot order is a hidden act. See [34-flippers-and-retail-limits.md](34-flippers-and-retail-limits.md). |
@@ -96,7 +96,7 @@ See [15-selling.md](15-selling.md).
 | Price tracker app | $200 | Market news comes 2 days before the prices start to move. The morning report says "Price tracker". |
 | Reprint radar | $200 | Shows which sealed products the player holds are in a reprint wave or an out-of-print notice, and the chance of a flipper dump. It shows the lines in the Flippers and stores box on the Market screen, and on the sealed item screen. It reads the print news and the flipper state, and it changes no price. Needs the price tracker app. |
 | Seal inspection kit | $160 | The tape and label check works on any sealed product, not only cases. It shows the tell of a reseal 2 times as often. A professional reseal still shows nothing. Each item gets one check. |
-| Route planner app | $120 | The store run planner puts the chosen stops in an order. Known chains whose vendor day is not today come first. Chains whose vendor comes today come next, by vendor hour, so each one arrives after a vendor hour that the player already knows. Chains with an unknown vendor hour stay in the order the player chose, at the end. It shows the arrival time of each stop, and it can plan a wait at each stop whose vendor comes soon. |
+| Traffic app | $120 | Formerly the route planner app. Drive times include today's traffic event (an accident, roadwork, or a closed lane) before the player leaves. Without it, the player learns about the event only on a drive that hits it. |
 | Machine map app | $60 | An official card machine restock is posted 4 days ahead, not 2. |
 
 See [12-acquiring-product.md](12-acquiring-product.md) and

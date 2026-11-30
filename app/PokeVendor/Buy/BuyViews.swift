@@ -31,7 +31,7 @@ struct BuyView: View {
                     }
                 }
                 if local {
-                    StoreRunPlanner()
+                    StoreTripPicker()
                 } else {
                     VStack(spacing: 0) {
                         ForEach(Storefront.allCases, id: \.self) { s in

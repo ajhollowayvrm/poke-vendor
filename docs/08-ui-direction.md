@@ -230,10 +230,11 @@ player buys sealed product online here (see
   switches between the online store list and the local store list.
   Camping, garage sales, meets, and shows stay hub events, not rows on
   this screen.
-- **The local list plans a store run.** The player selects stores,
-  sees the total trip time, and starts the run. The run goes stop by
-  stop: each stop shows the shelf, then the player buys or moves on. A
-  summary closes the run. The local game shop row also opens the
+- **The local list starts a store run.** The stores are listed nearest
+  first, each with the drive time, the gas, and the arrival hour. A tap
+  drives there. Each stop shows the shelf. "Leave" shows the visit time
+  and the next stores with their drives, and "Go home". A summary closes
+  the run. The local game shop row also opens the
   shop's own screen (standing, holds, the singles display
   case, and events).
 - **A Pokemon Center drop** gives one attempt per drop. A miss shows

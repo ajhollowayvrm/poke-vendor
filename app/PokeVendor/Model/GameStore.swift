@@ -1049,26 +1049,6 @@ final class GameStore {
 
     func standing(_ store: LocalStore) -> StandingLevel { StandingLevel(points: shop(store).points) }
 
-    /// Starts a store run: the whole trip is one block of time. Returns the hour that the run starts, or nil.
-    @discardableResult
-    func startStoreRun(_ stores: [LocalStore], autoWait: Bool = false) -> Double? {
-        let hours = Double(stores.count) * storeStopHours
-        guard !stores.isEmpty, let start = slot(for: hours), spendHours(hours) else { return nil }
-        for s in stores where s.isGameShop {
-            var state = shop(s)
-            state.lastVisitDay = data.day
-            data.shops[s.rawValue] = state
-        }
-        log("Store run: \(stores.map(\.rawValue).joined(separator: ", ")) (\(formatHours(hours))).")
-        rollCarBreakIn(trip: "the store run")
-        // The run's progress goes into the save, so a quit can resume it (docs/40-resume-events.md).
-        let points = Dictionary(uniqueKeysWithValues: stores.filter(\.isGameShop).map { ($0.rawValue, shop($0).points) })
-        data.activeStoreRun = StoreRunState(stops: stores, startHour: start, autoWait: autoWait ? true : nil, startPoints: points)
-        arrive(at: stores[0], hour: start)
-        save()
-        return start
-    }
-
     func shelfLeft(_ item: ShelfItem) -> Int {
         if item.batchDay != nil {
             let mine = data.retail.batchBought[item.id]?.count ?? 0
@@ -1457,6 +1437,8 @@ final class GameStore {
         lines += jobEndDay(endedDay: data.day)
         // A store run does not carry into the next day. Its hours are spent, and its buys are booked.
         data.activeStoreRun = nil
+        // The night is at home. Phase 3 of docs/proposals/travel.md adds the drive home.
+        data.location = nil
         // The hub waits for the shift. Any other path that ends the day with the shift open locks up (Model/StoreShift.swift).
         if storeShiftPending, let line = asBusiness({ lockUp() }) { lines.append(line) }
         lines += asBusiness { openingDayEnd() }

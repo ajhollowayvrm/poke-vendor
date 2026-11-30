@@ -225,18 +225,19 @@ final class RetailSim {
 
     /// One store run through the real API. Returns the units bought.
     private func runStops(_ stops: [LocalStore], perItem: Int) -> Int {
-        guard let start = store.startStoreRun(stops) else { return 0 }
+        guard let first = stops.first, store.startStoreTrip(to: first) else { return 0 }
         var bought = 0
         for (k, s) in stops.enumerated() {
-            let arrival = start + Double(k) * store.storeStopHours
-            if k > 0 { store.arrive(at: s, hour: arrival) }
-            for item in store.shelf(at: s, hour: arrival) where item.hot || !flipper {
+            if k > 0, !store.continueStoreTrip(to: s) { break }
+            for item in store.shelf(at: s, hour: store.data.hour) where item.hot || !flipper {
                 var n = 0
                 while n < perItem, store.limitLeft(item, at: s) > 0, store.shelfLeft(item) > 0,
-                      store.buyShelf(item, at: s, credit: false) { n += 1 }
+                      store.buyShelf(item, at: s, credit: false) { n += 1; store.noteTripItem() }
                 bought += n
             }
         }
+        store.endStoreTripHome()
+        store.endStoreRun()
         return bought
     }
 

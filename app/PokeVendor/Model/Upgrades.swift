@@ -104,7 +104,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .premiumBinder: "Premium master set binder"
         case .handTruck: "Hand truck"
         case .sealInspectionKit: "Seal inspection kit"
-        case .routePlanner: "Route planner app"
+        case .routePlanner: "Traffic app"
         case .machineMap: "Machine map app"
         case .shippingStation: "Shipping station"
         case .overheadCamera: "Overhead camera"
@@ -117,7 +117,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
     var detail: String {
         switch self {
         case .evReadout: "Every sealed row and detail screen shows the expected value of opening it, from the pull rates and the card prices."
-        case .betterCar: "Store run stops take 30 minutes instead of 40. A far garage sale takes 6 hours instead of 8."
+        case .betterCar: "Drives take about 20% less time, and the car gets 32 miles per gallon, not 24. A far garage sale takes 6 hours instead of 8."
         case .dropDiscord: "The morning report tells you the day before a Pokemon Center drop."
         case .restockBot: "Adds 25% to your chance of getting product when you camp a restock."
         case .checkoutBot: "Doubles your Pokemon Center odds to 60% and gives two Target.com attempts. Stores cancel 35% of bot orders, and each use leaves a trace."
@@ -159,7 +159,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .premiumBinder: "A completed master set pays \(Int(((Balance.premiumBinderFactor - 1) * 100).rounded()))% more reputation and followers."
         case .handTruck: "A sealed case takes \(Int((Balance.handTruckCaseShare * 100).rounded()))% of the space of its units, not \(Int((Balance.caseShare * 100).rounded()))%. A case of 10 Elite Trainer Boxes takes 30 spaces, not 40."
         case .sealInspectionKit: "The tape and label check works on any sealed product, not only cases. It shows the tell of a reseal \(Int(Balance.sealInspectionFactor)) times as often. A professional reseal still shows nothing."
-        case .routePlanner: "The store run planner puts stops in an order so each one arrives after the vendor hour that you already know. It shows the arrival time of each stop. Chains with an unknown vendor hour stay in your order, at the end."
+        case .routePlanner: "Live traffic on your phone. Drive times include today's accident or roadwork before you leave, so you can drive around it. Without the app, you learn about it only when you hit it."
         case .machineMap: "An official card machine restock is posted \(Balance.machineMapNotice) days ahead, not \(Balance.machineNotice)."
         case .shippingStation: "Shipping a Rip & Ship order takes \(Int(Balance.ripShipShipMinutes * Balance.shippingStationTimeFactor)) minutes, not \(Int(Balance.ripShipShipMinutes)). Each order costs \(money(Balance.shippingStationSuppliesCut)) less in supplies."
         case .overheadCamera: "Rip & Ship buyers pay up to \(Int(((Balance.overheadCameraPriceFactor - 1) * 100).rounded()))% more. The camera catches \(Int(Balance.palmFoundCameraChance * 100))% of palmed hits, not \(Int(Balance.palmFoundChance * 100))%."
@@ -258,7 +258,6 @@ extension Balance {
     static let restockBotBonus = 0.25
     /// The Pokemon Center success chance with the checkout bot.
     static let pokemonCenterBotSuccess = 0.60
-    static let betterCarStopHours = 30.0 / 60.0
     static let betterCarFarSaleHours = 6.0
     /// Content quality with no lights, with lights, and with the camera kit.
     static let productionQuality = [1.0, 1.25, 1.5]
@@ -383,7 +382,6 @@ extension GameStore {
     }
 
     var restockBotBonus: Double { hasUpgrade(.restockBot) ? Balance.restockBotBonus : 0 }
-    var storeStopHours: Double { hasUpgrade(.betterCar) ? Balance.betterCarStopHours : LocalStore.baseHours }
     /// Content quality from the gear: 1.0, 1.25, or 1.5.
     var productionQuality: Double {
         Balance.productionQuality[hasUpgrade(.cameraKit) ? 2 : hasUpgrade(.studioLights) ? 1 : 0]

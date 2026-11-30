@@ -11,10 +11,6 @@ enum LocalStore: String, CaseIterable, Codable, Hashable {
     var isClub: Bool { self == .club }
     /// A big chain store with a card aisle and a posted camp restock.
     var isBigStore: Bool { !isGameShop && !isClub }
-    /// Each stop adds its drive and its visit (docs/16-time-and-day.md). A better car makes it shorter
-    /// (`GameStore.storeStopHours`).
-    static let baseHours = 40.0 / 60.0
-    var hours: Double { Self.baseHours }
     /// Game shops only. A big store and the club use vendor days (Model/Retail.swift).
     var stockChance: Double { 0.92 }
 }

@@ -40,11 +40,9 @@ enum AppRoute: Hashable {
     case business
 }
 
+/// The store run cover. The run itself is in the save (`GameData.activeStoreRun`).
 struct StoreRunSession: Identifiable {
     let id = UUID()
-    let stops: [LocalStore]
-    /// The hour that the run started. Each stop arrives later by the drive time (Model/Retail.swift).
-    let startHour: Double
 }
 
 struct ShowDaySession: Identifiable {

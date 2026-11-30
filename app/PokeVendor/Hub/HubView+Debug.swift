@@ -207,8 +207,8 @@ extension HubView {
             while Market.shelf(.castle, day: store.day).isEmpty { store.endDay() }
             store.report = nil
             if store.worksToday { store.callInSick() }
-            if let start = store.startStoreRun([.castle, .target]) {
-                nav.storeRun = StoreRunSession(stops: [.castle, .target], startHour: start)
+            if store.startStoreTrip(to: .castle) {
+                nav.storeRun = StoreRunSession()
             }
         }
         // Screenshot aid: `-series` runs both daily series, so a sealed item shows Record & Rip.

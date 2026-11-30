@@ -77,8 +77,8 @@ struct HubView: View {
                 nav.encounter = EncounterSession(session: event)
             } else if let stream = store.activeStream, nav.stream == nil {
                 nav.stream = StreamCover(session: stream)
-            } else if let run = store.data.activeStoreRun, nav.storeRun == nil {
-                nav.storeRun = StoreRunSession(stops: run.stops, startHour: run.startHour)
+            } else if store.data.activeStoreRun != nil, nav.storeRun == nil {
+                nav.storeRun = StoreRunSession()
             }
         }
         .fullScreenCover(item: $nav.encounter) { encounter in
@@ -92,7 +92,7 @@ struct HubView: View {
             StreamSetupView(plan: request.plan)
         }
         .fullScreenCover(item: $nav.storeRun) { session in
-            StoreRunView(stops: session.stops, startHour: session.startHour) { nav.storeRun = nil }
+            StoreRunView { nav.storeRun = nil }
                 .saleReceipts()
         }
         .sheet(item: Binding(get: { store.report }, set: { store.report = $0 })) { report in
@@ -719,9 +719,9 @@ struct HubView: View {
                 .buttonStyle(.plain)
             }
             if let run = store.data.activeStoreRun {
-                Button { nav.storeRun = StoreRunSession(stops: run.stops, startHour: run.startHour) } label: {
+                Button { nav.storeRun = StoreRunSession() } label: {
                     ChevronRow(icon: "car", title: "Back to your store run",
-                               detail: "Stop \(min(run.index + 1, run.stops.count)) of \(run.stops.count)", accent: true)
+                               detail: run.index < run.stops.count ? "At \(run.stops[run.index].rawValue) · stop \(run.index + 1)" : "Back home · see the summary", accent: true)
                 }
                 .buttonStyle(.plain)
             }

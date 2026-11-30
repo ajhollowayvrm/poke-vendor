@@ -145,6 +145,31 @@ final class GameTests {
                 check(real.event == e && real.minutes == plan.minutes + e.delay, "the traffic event did not delay the drive")
             }
         }
+        // Phase 2: a store run goes stop by stop. The clock moves by each drive and each visit, and gas is booked.
+        store.data.day = 7 * 3 + 2
+        store.data.hour = 10
+        store.data.jobIndex = nil
+        let cash = store.personalCash
+        let first = store.drive(from: .home, to: .store(.castle), hour: 10)
+        check(store.startStoreTrip(to: .castle) && abs(store.data.hour - (10 + first.hours)) < 0.001
+              && store.location == .store(.castle) && store.data.activeStoreRun?.stops == [.castle],
+              "the trip to the first store did not move the clock by the drive")
+        check(abs(cash - store.personalCash - first.gas) < 0.011 && store.data.ledger.last { $0.category == .gas } != nil,
+              "the drive did not pay its gas")
+        store.noteTripItem()
+        store.noteTripItem()
+        let visit = store.currentVisitMinutes
+        check(visit >= Balance.lookMinutesGameShop + 2 * Balance.minutesPerItem + Balance.checkoutMinutes, "the visit time was \(visit)m")
+        let leave = store.data.hour + visit / 60
+        let second = store.drive(from: .store(.castle), to: .store(.topDeck), hour: leave)
+        check(store.continueStoreTrip(to: .topDeck) && abs(store.data.hour - (leave + second.hours)) < 0.001
+              && store.data.activeStoreRun?.index == 1 && store.data.activeStoreRun?.itemsHere == 0,
+              "the second stop did not add the visit time and the drive")
+        check(!store.continueStoreTrip(to: .topDeck), "the trip drove to the store it was at")
+        store.endStoreTripHome()
+        check(store.location == .home && store.data.activeStoreRun?.index == 2, "the drive home did not end the run at home")
+        store.endStoreRun()
+
         // The Better car drives faster and uses less gas.
         store.data.upgrades.append(Upgrade.betterCar.rawValue)
         let better = store.drive(from: .home, to: .store(.target), hour: 10, knowsEvents: false)
@@ -3284,11 +3309,12 @@ final class GameTests {
         // A store run keeps its stop in the save.
         store.data.hour = 8
         store.data.jobIndex = nil
-        if store.startStoreRun([.castle, .target]) != nil {
-            store.updateStoreRun { $0.index = 1; $0.spent = 12 }
+        if store.startStoreTrip(to: .castle), store.continueStoreTrip(to: .target) {
+            store.updateStoreRun { $0.spent = 12 }
             if let json = try? JSONEncoder().encode(store.data), let data = try? JSONDecoder().decode(GameData.self, from: json),
                let run = data.activeStoreRun {
-                check(run.index == 1 && run.spent == 12 && run.stops == [.castle, .target], "the store run came back at a different stop")
+                check(run.index == 1 && run.spent == 12 && run.stops == [.castle, .target] && data.location == .store(.target),
+                      "the store run came back at a different stop")
             } else { check(false, "the store run did not go into the save") }
             check(store.endDayBlock != nil, "End Day did not wait for the store run")
             store.endStoreRun()
@@ -3826,13 +3852,6 @@ final class GameTests {
         check(store.vendorWaitGap(.walmart, arrival: slot.hour - 1) == 1, "a known vendor day gave no wait")
         check(store.vendorWaitGap(.walmart, arrival: slot.hour - 3) == nil && store.vendorWaitGap(.walmart, arrival: slot.hour) == nil,
               "a wait ignored its limits")
-        // The planner's "Wait for vendors": the wait at a stop moves every later stop.
-        let step = store.storeStopHours
-        let times = store.routeTimes([.walmart, .castle], start: slot.hour - 1, waits: true)
-        check(times.count == 2 && abs(times[0].wait - 1) < 0.001 && abs(times[1].arrive - (slot.hour + step)) < 0.001,
-              "the planned wait did not move the next stop: \(times)")
-        check(store.routeTimes([.walmart, .castle], start: slot.hour - 1, waits: false).allSatisfy { $0.wait == 0 },
-              "the planner waited with waits off")
         for i in store.data.rivals.indices { store.data.rivals[i].hostility = 1 }
         let hour = store.data.hour
         let waited = store.waitForVendor(.walmart, arrival: slot.hour - 1)
@@ -4241,9 +4260,12 @@ final class GameTests {
                     for item in haul.items { store.buyMachineItem(item, machine: restock.machine) }
                 }
             }
-            if day == 1, let start = store.startStoreRun([.walmart]),
-               let item = store.shelf(at: .walmart, hour: start).first(where: { store.shelfLeft($0) > 0 && store.limitLeft($0, at: .walmart) > 0 }) {
-                store.buyShelf(item, at: .walmart, credit: false)
+            if day == 1, store.startStoreTrip(to: .walmart) {
+                if let item = store.shelf(at: .walmart, hour: store.data.hour).first(where: { store.shelfLeft($0) > 0 && store.limitLeft($0, at: .walmart) > 0 }) {
+                    store.buyShelf(item, at: .walmart, credit: false)
+                }
+                store.endStoreTripHome()
+                store.endStoreRun()
             }
             if day == 0, store.canGoToShowToday, let started = store.startShowDay() {
                 let session = ShowSession(show: started, store: store)
@@ -4800,37 +4822,6 @@ final class GameTests {
         for n in 0..<1000 where Counterfeit.caseCheckCatches(.convincing, key: "kit-\(n)", kit: true) { seen += 1 }
         for n in 0..<200 where Counterfeit.caseCheckLine(.professional, key: "kit-\(n)", kit: true) != nil { shown += 1 }
         check(seen == 1000 && shown == 0, "the kit did not double the catch, or it shows a professional reseal (\(seen), \(shown))")
-
-        // 3. Route planner: stops with a vendor hour that the player knows come first, by hour. The rest keep their order.
-        let chains = LocalStore.allCases.filter { !$0.isGameShop }
-        let weekday = store.vendorSlot(chains[0]).weekday
-        store.data.day += ((weekday - store.data.day % 7) + 7) % 7
-        let sameDay = chains.filter { store.vendorSlot($0).weekday == weekday }
-        let others = chains.filter { !sameDay.contains($0) }
-        for c in sameDay { store.data.retail.seenSlot[c.rawValue] = weekday }
-        let chosen = [LocalStore.castle] + others.prefix(2) + sameDay.reversed()
-        check(store.plannedRoute(chosen) == chosen, "the route changed with no planner")
-        own(.routePlanner)
-        let route = store.plannedRoute(chosen)
-        let vendorStops = route.filter { sameDay.contains($0) }
-        let hours = vendorStops.map { store.vendorSlot($0).hour }
-        check(route.count == chosen.count && vendorStops.count == sameDay.count && zip(hours, hours.dropFirst()).allSatisfy { $0 <= $1 }
-              && Array(route.suffix(others.prefix(2).count)) == Array(others.prefix(2)) && route.contains(.castle), "the route is not in vendor order")
-        // A known chain whose vendor is not today comes before the chains with a vendor today.
-        if let away = others.first {
-            store.data.retail.seenSlot[away.rawValue] = store.vendorSlot(away).weekday
-            let mixed = store.plannedRoute([LocalStore.castle] + sameDay + [away])
-            check(mixed.first == away && mixed.filter { sameDay.contains($0) }.count == sameDay.count && mixed.contains(.castle),
-                  "a known chain with a vendor on another day did not come first")
-            // A game shop fills the time before a vendor chain when the player would arrive before the vendor.
-            let step = store.storeStopHours
-            let start = store.slot(for: Double(mixed.count) * step) ?? store.data.hour
-            if let firstVendor = mixed.first(where: { sameDay.contains($0) }), let vi = mixed.firstIndex(of: firstVendor),
-               let ci = mixed.firstIndex(of: .castle), start + step < store.vendorSlot(firstVendor).hour {
-                check(ci < vi, "the game shop did not fill the time before the vendor")
-            }
-            store.data.retail.seenSlot[away.rawValue] = nil
-        }
 
         // 4. Machine map: a machine restock is posted 4 days ahead, not 2.
         let today = store.data.day
