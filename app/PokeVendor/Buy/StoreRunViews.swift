@@ -12,9 +12,11 @@ struct StoreTripRow: View {
     let go: () -> Void
 
     var body: some View {
+        let here = from == .store(shop)
         let d = store.drive(from: from, to: .store(shop), hour: leaveHour, knowsEvents: store.hasUpgrade(.routePlanner))
         let arrive = leaveHour + d.hours
-        let block = store.departureBlock(to: .store(shop))
+        // The player at this store (after a camp) starts the run here, with no drive.
+        let block = here ? nil : store.departureBlock(to: .store(shop), leaving: leaveHour)
         HStack(spacing: 10) {
             Button(action: go) {
                 HStack(spacing: 10) {
@@ -30,9 +32,9 @@ struct StoreTripRow: View {
                     }
                     Spacer()
                     VStack(alignment: .trailing, spacing: 2) {
-                        Text(block ?? "\(formatHours(d.hours)) · \(money(d.gas))").font(.caption.monospaced())
+                        Text(here ? "You are here" : block ?? "\(formatHours(d.hours)) · \(money(d.gas))").font(.caption.monospaced())
                             .foregroundStyle(block == nil ? Theme.cyan : Theme.muted)
-                        if block == nil {
+                        if block == nil, !here {
                             Text("arrive \(GameStore.clock(arrive))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                         }
                     }
@@ -40,7 +42,7 @@ struct StoreTripRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .disabled(block != nil && from == store.location)
+            .disabled(block != nil)
             if shop.isGameShop {
                 Button("Shop") { nav.path.append(.shop(shop)) }
                     .buttonStyle(.bordered)
@@ -54,6 +56,46 @@ struct StoreTripRow: View {
         }
         .padding(12)
         .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+    }
+}
+
+/// The player's own store as a destination: drive there, then open its screen.
+struct OwnStoreTripRow: View {
+    @Environment(GameStore.self) private var store
+    @Environment(AppNav.self) private var nav
+    let leaveHour: Double
+    let from: Place
+    let failed: (String) -> Void
+
+    var body: some View {
+        let here = from == .ownStore
+        let d = store.drive(from: from, to: .ownStore, hour: leaveHour, knowsEvents: store.hasUpgrade(.routePlanner))
+        let block = here ? nil : store.departureBlock(to: .ownStore, leaving: leaveHour)
+        Button {
+            if store.goToOwnStore() { nav.path.append(.cardStore) } else { failed(block ?? "You cannot go now.") }
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "storefront").foregroundStyle(Theme.cyan)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(store.data.cardStore?.name ?? "Your store").font(.subheadline.weight(.medium))
+                    Text("Your store · \(store.data.cardStore?.location.name ?? "")").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(here ? "You are here" : block ?? "\(formatHours(d.hours)) · \(money(d.gas))").font(.caption.monospaced())
+                        .foregroundStyle(block == nil ? Theme.cyan : Theme.muted)
+                    if block == nil, !here {
+                        Text("arrive \(GameStore.clock(leaveHour + d.hours))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                    }
+                }
+            }
+            .padding(12)
+            .background(Theme.surface)
+            .framed()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(block != nil)
     }
 }
 
@@ -74,6 +116,7 @@ struct StoreTripPicker: View {
             Text("Traffic today: \(store.trafficWord(day: store.day)) · gas \(money(store.gasPrice(day: store.day))) a gallon")
                 .font(.caption.monospaced()).foregroundStyle(Theme.muted)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            if store.data.cardStore != nil { OwnStoreTripRow(leaveHour: hour, from: here) { message = $0 } }
             VStack(spacing: 0) {
                 ForEach(shops, id: \.self) { s in
                     StoreTripRow(shop: s, leaveHour: hour, from: here) {
@@ -223,6 +266,28 @@ struct StoreRunView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    if store.data.cardStore != nil {
+                        let shop = store.drive(from: here, to: .ownStore, hour: leaveHour, knowsEvents: store.hasUpgrade(.routePlanner))
+                        Button {
+                            store.endStoreTrip(to: .ownStore)
+                            leaving = false
+                        } label: {
+                            HStack {
+                                Image(systemName: "storefront").foregroundStyle(Theme.cyan)
+                                Text("Go to \(store.data.cardStore?.name ?? "your store")").font(.subheadline.weight(.medium))
+                                Spacer()
+                                VStack(alignment: .trailing, spacing: 2) {
+                                    Text("\(formatHours(shop.hours)) · \(money(shop.gas))").font(.caption.monospaced()).foregroundStyle(Theme.cyan)
+                                    Text("arrive \(GameStore.clock(leaveHour + shop.hours)) · ends the run").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                                }
+                            }
+                            .padding(12)
+                            .background(Theme.surface)
+                            .framed()
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
                     if let leaveMessage { Banner(text: leaveMessage, color: Theme.orange) }
                     VStack(spacing: 0) {
                         ForEach(others, id: \.self) { s in
@@ -463,7 +528,7 @@ struct SellToShopBox: View {
                         Text("mkt \(money(card.market))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                     }
                     Spacer()
-                    Button("Sell \(money(store.buylistPrice(card, at: shop)))") { store.sellToShop(card.id, at: shop) }
+                    Button("Sell \(money(store.buylistPrice(card, at: shop)))") { if store.sellToShop(card.id, at: shop) { store.noteTripExtra(at: shop) } }
                         .buttonStyle(.bordered)
                         .controlSize(.small)
                 }
@@ -475,7 +540,7 @@ struct SellToShopBox: View {
                         Text("mkt \(money(group.value))\(store.hasUpgrade(.bulkBroker) ? "" : " · store credit only")").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                     }
                     Spacer()
-                    Button("Credit \(money(store.bulkCredit(group)))") { store.sellBulk(group.id, at: shop) }
+                    Button("Credit \(money(store.bulkCredit(group)))") { store.sellBulk(group.id, at: shop); store.noteTripExtra(at: shop) }
                         .buttonStyle(.bordered)
                         .controlSize(.small)
                     if store.hasUpgrade(.bulkBroker) {
@@ -591,7 +656,7 @@ struct BuyInBox: View {
                     }
                     Spacer()
                     Button(bought ? "Bought" : money(item.price)) {
-                        store.buyBuyIn(item, at: shop, credit: useCredit)
+                        if store.buyBuyIn(item, at: shop, credit: useCredit) { store.noteTripExtra(at: shop) }
                     }
                     .primaryButton()
                     .controlSize(.small)
@@ -657,7 +722,7 @@ struct SavedBox: View {
                                 .font(.caption.monospaced()).foregroundStyle(Theme.muted)
                         }
                         Spacer()
-                        Button(money(item.price)) { store.pickUp(item, credit: useCredit) }
+                        Button(money(item.price)) { if store.pickUp(item, credit: useCredit) { store.noteTripExtra(at: shop) } }
                             .primaryButton()
                             .tint(Theme.green)
                             .controlSize(.small)

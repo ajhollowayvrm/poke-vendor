@@ -163,7 +163,7 @@ struct HubView: View {
         // The late-night choice waits here too, in case the morning report is gone (a relaunch).
         if store.data.lateHours > 0, store.report == nil {
             LateNightChoice(lateHours: store.data.lateHours,
-                            message: "Start tired, or sleep in. Nothing else happens until you choose.")
+                            message: "Start tired, or sleep in. Nothing else happens until you choose." + (store.sleepInWarning.map { " " + $0 } ?? ""))
                 .overlay(Rectangle().stroke(Theme.orange.opacity(0.6)))
         }
         let items = alertItems
@@ -920,9 +920,10 @@ struct DayReportView: View {
             if late > 0 {
                 // The late-night choice (docs/16-time-and-day.md, Late nights).
                 LateNightChoice(lateHours: late,
-                                message: late >= Balance.exhaustedFrom
+                                message: (late >= Balance.exhaustedFrom
                                     ? "Start at 7 AM exhausted: haggling and your eye are \(Int(Balance.exhaustedPenalty * 100))% worse today."
                                     : "Start at 7 AM tired: haggling and your eye are \(Int(Balance.tiredPenalty * 100))% worse today.")
+                                    + (store.sleepInWarning.map { " " + $0 } ?? ""))
             }
             if !report.slabs.isEmpty { SlabReturnStrip(slabs: report.slabs) }
             if report.lines.isEmpty {

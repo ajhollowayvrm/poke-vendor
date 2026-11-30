@@ -76,4 +76,6 @@ struct StoreRunState: Codable, Hashable {
     /// run from an older save decodes.
     var arrivalHere: Double?
     var itemsHere: Int?
+    /// Game shop deals at the stop, for the visit time.
+    var extrasHere: Int?
 }

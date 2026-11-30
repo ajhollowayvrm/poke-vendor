@@ -708,6 +708,12 @@ struct LedgerEntry: Codable, Identifiable, Hashable {
         case grayMarket = "Gray market"
         /// Gas for each drive (docs/proposals/travel.md, section 1).
         case gas = "Gas"
+
+        /// A category from a newer build decodes as a business cost, so one unknown entry does not empty the ledger.
+        init(from decoder: Decoder) throws {
+            let raw = try decoder.singleValueContainer().decode(String.self)
+            self = Category(rawValue: raw) ?? .businessCosts
+        }
         /// Money between the player's own account and the business account. It is not income and not a cost.
         case transfer = "Transfers"
     }

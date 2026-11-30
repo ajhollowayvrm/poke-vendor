@@ -418,7 +418,11 @@ final class GameStore {
     var weekdayName: String { Self.weekdays[weekday] }
     var week: Int { data.day / 7 + 1 }
     var isWorkDay: Bool { weekday < 5 && job != nil }
-    var worksToday: Bool { isWorkDay && !data.sickToday && !bookedOffToday && !skippedToday }
+    var worksToday: Bool { isWorkDay && !data.sickToday && !bookedOffToday && !skippedToday && !hiredAfterShiftStart }
+    /// The player got the job today after 9 AM, so today has no shift (docs/proposals/travel.md).
+    var hiredAfterShiftStart: Bool {
+        data.jobState.hiredDay == data.day && (data.jobState.hiredHour ?? 0) > Balance.workStart
+    }
     var job: Job? { data.jobIndex.map { Job.ladder[$0] } }
     /// Rent is due on the 1st of each month.
     var daysUntilRent: Int { GameCalendar.daysToNextFirst(after: data.day) }

@@ -119,7 +119,10 @@ trading business can pay for itself.
   evening after 5 PM for other actions.
 - The job is a place. The player drives there by 9 AM, and is at the
   job at 5 PM. A late arrival is unpaid, and 3 late days in one week
-  count as one skipped day. The paycheck shows the late minutes.
+  count as one skipped day. The paycheck shows the late minutes, and a
+  final paycheck takes them off too. A hire after 9 AM has no shift
+  that day. After a late night, the morning choice says how late
+  sleeping in makes the player.
 
 ### Pay
 

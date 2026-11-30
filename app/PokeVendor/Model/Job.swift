@@ -22,6 +22,8 @@ struct JobState: Codable, Hashable {
     /// an older save decodes.
     var lateMinutes: Double?
     var lateDays: [Int]?
+    /// The hour of the hire. A hire after 9 AM has no shift that day. Optional, so an older save decodes.
+    var hiredHour: Double?
 }
 
 extension Job {
@@ -102,6 +104,7 @@ extension GameStore {
             // A weekend hire starts on Monday, so the whole next week is paid.
             data.jobState.unpaidDays = weekday < 5 ? weekday : 0
             data.jobState.hiredDay = data.day
+            data.jobState.hiredHour = data.hour
             log("You got the job: \(job.title), \(money(job.weeklyPay)) a week. The next shift is yours.")
         } else {
             log("\(job.title): they went with someone else. You can apply again tomorrow.")
@@ -112,12 +115,17 @@ extension GameStore {
 
     /// Pays the days worked since the last payday, when a job ends before Friday's End Day.
     private func payFinalWages() {
+        // The late minutes belong to this job. They come off its final pay, and do not carry to the next job.
+        let lateMinutes = data.jobState.lateMinutes ?? 0
+        data.jobState.lateMinutes = nil
+        data.jobState.lateDays = nil
         guard let job, weekday < 5 else { return }
         let today = skippedToday || (worksToday && data.hour >= Balance.workEnd) ? 1 : 0
         let days = max(0, weekday + today - data.jobState.unpaidDays)
         data.jobState.unpaidDays = 0
         guard days > 0 else { return }
-        let pay = (job.weeklyPay * Double(days) / 5 * 100).rounded() / 100
+        let latePay = lateMinutes / 60 * job.hourly
+        let pay = (max(0, job.weeklyPay * Double(days) / 5 - latePay) * 100).rounded() / 100
         addLedger(pay, .paycheck, "Final pay · \(job.title) · \(days) day\(days == 1 ? "" : "s")")
         log("Final pay from \(job.title): \(money(pay)) for \(days) day\(days == 1 ? "" : "s").", cash: pay)
         if let line = garnishWages(pay) { log(line) }

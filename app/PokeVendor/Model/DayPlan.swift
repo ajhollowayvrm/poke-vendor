@@ -116,9 +116,9 @@ extension GameStore {
         var clock = data.hour
         var worked = !worksToday || data.hour >= Balance.workEnd
 
-        /// Puts in the work shift when the next leg would run past 9 AM.
-        func workIfDue(before arrive: Double) {
-            guard !worked, arrive > Balance.workStart - 0.01 || clock >= Balance.workStart else { return }
+        /// Puts in the work shift: the drive to the job, the shift, and the player at the job at 5 PM.
+        func work() {
+            guard !worked else { return }
             let d = drive(from: here, to: .job, hour: clock, knowsEvents: knows)
             let leave = max(clock, Balance.workStart - d.hours)
             let reach = leave + d.hours
@@ -133,64 +133,75 @@ extension GameStore {
             worked = true
         }
 
-        for stop in planStopsLeft {
-            var d = drive(from: here, to: stop.place, hour: clock, knowsEvents: knows)
-            workIfDue(before: clock + d.hours)
-            d = drive(from: here, to: stop.place, hour: clock, knowsEvents: knows)
-            let leave = clock
-            let arrive = clock + d.hours
-            var row = PlanRow(id: stop.id, kind: .stop, title: planTitle(stop.place), leave: leave, drive: d, arrive: arrive,
-                              wait: 0, stay: 0)
-            var wait = 0.0
-            var stay = 0.0
+        /// The wait and the time at a stop for an arrival hour, with its notes and warnings.
+        func window(_ stop: PlanStop, arrive: Double) -> (wait: Double, stay: Double, notes: [String], warnings: [String]) {
+            var wait = 0.0, stay = 0.0
+            var notes: [String] = [], warnings: [String] = []
             switch stop.place {
             case .store(let s):
                 stay = Balance.planStoreMinutes / 60
                 let slot = vendorSlot(s)
                 if !s.isGameShop, vendorKnown(s), slot.weekday == weekday {
                     if arrive >= slot.hour {
-                        row.notes.append("Vendor came ~\(GameStore.clock(slot.hour)). You arrive after it.")
+                        notes.append("Vendor came ~\(GameStore.clock(slot.hour)). You arrive after it.")
                     } else if stop.waitForVendor, let gap = vendorWaitGap(s, arrival: arrive) {
                         wait = gap
-                        row.notes.append("Vendor comes ~\(GameStore.clock(slot.hour)). You wait \(formatHours(gap)) for it.")
+                        notes.append("Vendor comes ~\(GameStore.clock(slot.hour)). You wait \(formatHours(gap)) for it.")
                     } else {
-                        row.warnings.append("Vendor comes ~\(GameStore.clock(slot.hour)). You arrive \(formatHours(slot.hour - arrive)) before it.")
+                        warnings.append("Vendor comes ~\(GameStore.clock(slot.hour)). You arrive \(formatHours(slot.hour - arrive)) before it.")
                     }
                 }
-                if isBanned(s) { row.warnings.append("The staff refuse to sell you cards.") }
+                if isBanned(s) { warnings.append("The staff refuse to sell you cards.") }
             case .show(let size):
-                if arrive > size.close - 1 { row.warnings.append("The show closes at \(GameStore.clock(size.close)).") }
-                if arrive < size.open { wait = size.open - arrive; row.notes.append("Doors open at \(GameStore.clock(size.open)).") }
+                if arrive > size.close - 1 { warnings.append("The show closes at \(GameStore.clock(size.close)).") }
+                if arrive < size.open { wait = size.open - arrive; notes.append("Doors open at \(GameStore.clock(size.open)).") }
                 stay = max(0, Balance.dayEnd - arrive - wait)
-                row.notes.append("The show takes the rest of the day.")
+                notes.append("The show takes the rest of the day.")
             case .sale(let id):
                 if let sale = salesToday.first(where: { $0.id == id }) {
-                    if arrive < sale.kind.open { wait = sale.kind.open - arrive; row.notes.append("Doors open at \(GameStore.clock(sale.kind.open)). Early gets the best.") }
-                    if arrive > sale.kind.close - 1 { row.warnings.append("The sale ends at \(GameStore.clock(sale.kind.close)).") }
+                    if arrive < sale.kind.open { wait = sale.kind.open - arrive; notes.append("Doors open at \(GameStore.clock(sale.kind.open)). Early gets the best.") }
+                    if arrive > sale.kind.close - 1 { warnings.append("The sale ends at \(GameStore.clock(sale.kind.close)).") }
                     stay = saleHours(sale)
                 }
             case .meet(let kind):
                 if arrive < kind.open { wait = kind.open - arrive }
-                if arrive > kind.close - 1 { row.warnings.append("The meet ends at \(GameStore.clock(kind.close)).") }
+                if arrive > kind.close - 1 { warnings.append("The meet ends at \(GameStore.clock(kind.close)).") }
                 stay = max(0, kind.close - arrive - wait)
             case .meetup: stay = Balance.facebookPickupHours
             case .machine(let m):
                 if let r = machineRestocksNow.first(where: { $0.machine == m }) {
                     if arrive < r.hour - 1 { wait = r.hour - 1 - arrive }
-                    if arrive > r.hour + 2 { row.warnings.append("The machine sells out by then.") }
+                    if arrive > r.hour + 2 { warnings.append("The machine sells out by then.") }
                     stay = Balance.machineCampHours
                 }
             case .ownStore:
                 if arrive < storeOpenHour { wait = storeOpenHour - arrive }
                 stay = max(0, storeCloseHour - arrive - wait)
-                row.notes.append("You work the counter until \(GameStore.clock(storeCloseHour)).")
+                notes.append("You work the counter until \(GameStore.clock(storeCloseHour)).")
             case .storage: stay = Balance.storageVisitHours
             case .vending(let host): stay = host.visitHours
             default: break
             }
-            row = PlanRow(id: row.id, kind: row.kind, title: row.title, leave: leave, drive: d, arrive: arrive, wait: wait, stay: stay,
-                          warnings: row.warnings, notes: row.notes)
-            // A stop that runs into the work shift.
+            return (wait, stay, notes, warnings)
+        }
+
+        for stop in planStopsLeft {
+            var d = drive(from: here, to: stop.place, hour: clock, knowsEvents: knows)
+            var w = window(stop, arrive: clock + d.hours)
+            if !worked {
+                // The game moves a visit after the shift when the visit itself (not only the drive) would run into it. A store
+                // visit is the one that can run late: the player is then late to work.
+                let start = clock + d.hours + w.wait
+                let isStore = { if case .store = stop.place { return true } else { return false } }()
+                if start >= Balance.workStart || (!isStore && start + w.stay > Balance.workStart) {
+                    work()
+                    d = drive(from: here, to: stop.place, hour: clock, knowsEvents: knows)
+                    w = window(stop, arrive: clock + d.hours)
+                }
+            }
+            let arrive = clock + d.hours
+            var row = PlanRow(id: stop.id, kind: .stop, title: planTitle(stop.place), leave: clock, drive: d, arrive: arrive,
+                              wait: w.wait, stay: w.stay, warnings: w.warnings, notes: w.notes)
             if !worked, row.leaveAfter > Balance.workStart {
                 row.warnings.append("This runs into your shift. You get to work late.")
             }
@@ -199,7 +210,7 @@ extension GameStore {
             if case .show = stop.place { here = .home } else { here = stop.place }
             clock = row.leaveAfter
         }
-        workIfDue(before: clock + 24)
+        if worksToday, clock < Balance.workEnd { work() }
         // The drive home ends the day.
         if here != .home {
             let d = drive(from: here, to: .home, hour: clock, knowsEvents: knows)

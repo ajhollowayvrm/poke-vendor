@@ -291,7 +291,7 @@ extension GameStore {
             return nil
         }
         // The drive to the show comes first (docs/proposals/travel.md). A trip from home rolls the car break-in.
-        goTo(.show(show.size), startingAt: arrivalHour(at: .show(show.size)))
+        goTo(.show(show.size), startingAt: max(arrivalHour(at: .show(show.size)), show.size.open))
         data.shows[i].attended.append(data.day - show.startDay)
         if !show.booked {
             addLedger(-show.size.entryFee, .showFees, "Entry · \(show.name)")
@@ -308,6 +308,7 @@ extension GameStore {
     func finishShowDay(_ show: CardShow, sold: Double, bought: Double, count: Int) {
         data.hour = Balance.dayEnd
         data.location = nil
+        markPlanVisited(.home)
         log("Worked \(show.name): \(count) deal\(count == 1 ? "" : "s"), \(money(sold)) in sales, \(money(bought)) spent on the floor.")
         save()
     }

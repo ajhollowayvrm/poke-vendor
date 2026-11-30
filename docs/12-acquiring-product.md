@@ -154,8 +154,11 @@ to one store at a time (see
 screen puts the nearest store first, with the drive time, the gas, the
 arrival hour, and the vendor tags against that arrival. At each stop,
 the player sees the shelf and buys. "Leave" then shows the visit time
-and a list of the next stores, each with its drive from here, and "Go
-home". A stop with an empty shelf is a bust that costs the drive and
+and a list of the next stores, each with its drive from here, "Go
+home", and, with a store, "Go to" the player's store (that ends the
+run there). The player's store is also the first row of the Local
+list. After a camp, the player is at that store, so a run can start
+there with no drive. A stop with an empty shelf is a bust that costs the drive and
 the look around.
 
 The visit time depends on what the player buys: 5 minutes to look at a

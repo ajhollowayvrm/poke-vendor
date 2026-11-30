@@ -278,6 +278,7 @@ struct ConsignSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Consign \(chosen.count)") {
                         store.consign(chosen, at: shop, percent: percent)
+                        store.noteTripExtra(at: shop)
                         dismiss()
                     }
                     .disabled(chosen.isEmpty)

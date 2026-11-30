@@ -251,6 +251,62 @@ final class GameTests {
         check(!eventDays.isEmpty && news > 0 && news < eventDays.count && (0..<600).allSatisfy { store.trafficEvent(day: $0) != nil || store.trafficNewsLine(day: $0) == nil },
               "the traffic news did not report about half of the events (\(news) of \(eventDays.count))")
 
+        // Review fixes: a blocked drive in a run changes nothing.
+        store.data.jobIndex = 0
+        store.data.day = 7 * 7
+        store.data.hour = 8.5
+        store.data.location = nil
+        store.data.dayPlan = nil
+        if store.startStoreTrip(to: .topDeck) {
+            store.noteTripItem()
+            let before = store.data.hour
+            check(!store.continueStoreTrip(to: .club) && store.data.hour == before && store.location == .store(.topDeck)
+                  && store.data.activeStoreRun?.itemsHere == 1, "a blocked drive spent the visit time or moved the player")
+            // A deal at a game shop adds its minutes.
+            let visit = store.currentVisitMinutes
+            store.noteTripExtra(at: .topDeck)
+            check(store.currentVisitMinutes == visit + Balance.minutesPerShopDeal, "a game shop deal added no visit time")
+            store.endStoreTripHome()
+            store.endStoreRun()
+        } else { check(false, "no test trip before work") }
+        // A run starts at the store where the player is, with no drive.
+        store.data.jobIndex = nil
+        store.data.location = .store(.target)
+        store.data.hour = 14
+        check(store.startStoreTrip(to: .target) && store.data.hour == 14, "a run did not start at the store where the player is")
+        store.endStoreTripHome()
+        store.endStoreRun()
+        // The plan marks the drive home as done.
+        store.data.dayPlan = nil
+        store.addPlanStop(.store(.castle))
+        store.addPlanStop(.home)
+        if store.startStoreTrip(to: .castle) { store.endStoreTripHome(); store.endStoreRun() }
+        check(store.planStopsLeft.isEmpty, "the plan kept a stop after the player reached it")
+        store.data.dayPlan = nil
+        // A hire after 9 AM has no shift that day.
+        store.data.jobIndex = 0
+        store.data.jobState.hiredDay = store.day
+        store.data.jobState.hiredHour = 13
+        check(!store.worksToday, "a hire at 1 PM had a shift the same day")
+        store.data.jobState.hiredDay = -1
+        // An evening meet on a work day: the shift runs first, with the drive to work.
+        let trade = MeetKind.tradeNight
+        store.data.day = 7 * 8 + trade.weekday
+        store.data.hour = 7
+        store.data.location = nil
+        let tradeBlock = store.meetBlock(trade)
+        if tradeBlock == nil, store.startMeet(trade) != nil {
+            check(store.data.ledger.contains { $0.day == store.day && $0.label.hasSuffix("to work") } && store.data.hour >= trade.open,
+                  "an evening meet skipped the work shift")
+            store.activeEvent = nil
+            store.data.activeEvent = nil
+        } else { check(false, "no test trade night: \(tradeBlock ?? "the start failed")") }
+        // Sleeping in on a work day warns about the late arrival.
+        store.data.lateHours = 3
+        check(store.sleepInWarning != nil, "sleeping in on a work day gave no warning")
+        store.data.lateHours = 0
+        store.data.jobIndex = nil
+
         // The Better car drives faster and uses less gas.
         store.data.upgrades.append(Upgrade.betterCar.rawValue)
         let better = store.drive(from: .home, to: .store(.target), hour: 10, day: 0, knowsEvents: false)

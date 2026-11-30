@@ -788,7 +788,7 @@ See [proposals/travel.md](proposals/travel.md). Code: `Model/Travel.swift`, `Mod
 | Traffic events | 8% of days. A delay of 10 to 25 minutes within 1.5 miles of the drive. 50% of them in the morning news |
 | Gas | $3.642 a gallon at the start (EIA, week of November 23, 2026), a seeded walk of up to 2 cents a day between $2.80 and $4.60, +$0.25 from May to August |
 | Miles per gallon | 24, or 32 with the Better car |
-| Store visit | 5 minutes to look (8 at a game shop), 1.5 minutes an item, a 3-minute checkout line when the player buys (× 1.5 in busy hours and on Saturday, × 2 in the hour after a restock) |
+| Store visit | 5 minutes to look (8 at a game shop), 1.5 minutes an item, 5 minutes for each game shop deal (a sale to the shop, a buy-in, a consignment, a pickup), a 3-minute checkout line when the player buys (× 1.5 in busy hours and on Saturday, × 2 in the hour after a restock) |
 | Planned store visit | 15 minutes |
 | Garage sale, estate sale | 2.5 hours, 3.5 hours, plus the drive |
 | Pickup or meetup, storage unit | 15 minutes there |
