@@ -130,7 +130,7 @@ extension GameStore {
     /// Level 3: each strict chain draws its hot batch items. Entries close at the chain's next vendor day.
     var chainDrawings: [DrawingOffer] {
         let today = data.day
-        return LocalStore.allCases.filter { !$0.isGameShop && strictness($0).level == 3 }.compactMap { store in
+        return LocalStore.allCases.filter { $0.isChain && strictness($0).level == 3 }.compactMap { store in
             let slot = vendorSlot(store)
             let next = today + ((slot.weekday - today % 7) % 7 + 7) % 7
             guard let item = Market.batch(store, vendorDay: next, seed: data.marketSeed).first(where: \.hot) else { return nil }

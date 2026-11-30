@@ -81,6 +81,7 @@ final class GameTests {
         timed("sealedSizes", sealedSizes)
         timed("phase7", phase7)
         timed("travel", travel)
+        timed("hunting", hunting)
         timed("days", days)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
@@ -311,6 +312,77 @@ final class GameTests {
         store.data.upgrades.append(Upgrade.betterCar.rawValue)
         let better = store.drive(from: .home, to: .store(.target), hour: 10, day: 0, knowsEvents: false)
         check(better.minutes < midday.minutes && better.gas < midday.gas, "the Better car was not faster or cheaper")
+    }
+
+    /// The early game, phase 1 (docs/proposals/early-game.md, section 3): thrift stores, the antique mall, and the pawn
+    /// shop. The weekly stock stays on a reload, a visit spends its time, a pawn shop slab is under market, and the
+    /// place's note appears after the finds.
+    private func hunting() {
+        fresh()
+        store.data.jobIndex = nil
+        store.data.day = 7 * 3 + 1
+        store.data.hour = 10
+        check(store.startStoreTrip(to: .pawnShop) && store.location == .store(.pawnShop), "the drive to the pawn shop failed")
+        let stock = store.huntStock(.pawnShop)
+        check(!stock.isEmpty, "the pawn shop had no stock")
+        let slabs = stock.filter { if case .slab = $0.item?.goods { return true }; return false }
+        check(!slabs.isEmpty && slabs.allSatisfy { $0.price < $0.market }, "a pawn shop slab was not under market")
+        check(store.data.huntPlaces[LocalStore.pawnShop.rawValue]?.visits == 1, "the visit did not count")
+        // The stock stays the same on a reload, and on a second visit the same week.
+        if let json = try? JSONEncoder().encode(store.data), let loaded = try? JSONDecoder().decode(GameData.self, from: json) {
+            // A card decodes with fewer fields than it had in memory, so compare what the player sees.
+            func seen(_ d: GameData) -> [String] {
+                (d.huntStock[LocalStore.pawnShop.rawValue]?.items ?? []).map { "\($0.id) \($0.name) \($0.price) \($0.market) \($0.item?.fake?.rawValue ?? -1)" }
+            }
+            check(seen(loaded) == seen(store.data) && !seen(loaded).isEmpty, "the weekly stock changed on a reload")
+        } else { check(false, "the save with a hunt stock did not load") }
+        store.arriveAtHunt(.pawnShop)
+        check(store.huntStock(.pawnShop) == stock && store.data.huntPlaces[LocalStore.pawnShop.rawValue]?.visits == 1,
+              "a second arrival the same day rolled a new stock or counted a visit")
+        // A buy pays the price, adds the slab, and adds the visit time.
+        if let slab = slabs.first {
+            let cash = store.personalCash
+            let count = store.data.slabs.count
+            check(store.buyHuntItem(slab, at: .pawnShop) && abs(cash - store.personalCash - slab.price) < 0.011
+                  && store.data.slabs.count == count + 1, "the pawn shop slab did not pay or arrive")
+            check(!store.buyHuntItem(slab, at: .pawnShop), "the same slab sold twice")
+            check(store.currentVisitMinutes >= Balance.lookMinutesHunt + Balance.minutesPerItem, "the visit time was \(store.currentVisitMinutes)m")
+        }
+        // A find counts once a day toward the note.
+        let card = prismatic.first { ($0.market ?? 0) > 20 }
+        if let card {
+            func find(_ id: String) -> HuntItem {
+                HuntItem(id: id, item: VendorItem(goods: .single(card, slug: "prismatic-evolutions", condition: .packFresh()), price: 1,
+                                                  market: card.market ?? 0), price: 1)
+            }
+            store.buyHuntItem(find("test-find-1"), at: .pawnShop)
+            store.buyHuntItem(find("test-find-2"), at: .pawnShop)
+            check(store.data.huntPlaces[LocalStore.pawnShop.rawValue]?.findVisits == 1, "two finds in one day counted twice")
+            check(store.huntNote(.pawnShop) == nil, "the note showed after one find")
+            store.data.huntPlaces[LocalStore.pawnShop.rawValue]?.findVisits = Balance.huntNoteFinds
+            check(store.huntNote(.pawnShop) != nil, "the note did not show after the finds")
+        }
+        store.endStoreTripHome()
+        store.endStoreRun()
+        // A thrift store sells its lots whole: a lot goes to Inventory with its bulk.
+        store.data.hour = 10
+        check(store.startStoreTrip(to: .thriftWest), "the drive to the thrift store failed")
+        if let lot = store.huntStock(.thriftWest).first(where: { $0.lot != nil }) {
+            let bulk = store.data.bulk.count
+            check(store.buyHuntItem(lot, at: .thriftWest) && store.data.bulk.count > bulk, "a thrift store lot did not bring its bulk")
+        }
+        check(store.shelf(at: .thriftWest, hour: store.data.hour).isEmpty && store.limitLeft(ShelfItem(id: "x", product: SetLibrary.catalog[0], price: 1, quantity: 1), at: .thriftWest) == Int.max,
+              "a thrift store had a chain shelf or a limit")
+        store.endStoreTripHome()
+        store.endStoreRun()
+        // A new week rolls a new stock.
+        store.data.day += 7
+        store.data.hour = 10
+        if store.startStoreTrip(to: .pawnShop) {
+            check(store.data.huntStock[LocalStore.pawnShop.rawValue]?.week == store.day / 7, "a new week kept the old stock")
+            store.endStoreTripHome()
+            store.endStoreRun()
+        }
     }
 
     private func fresh() {

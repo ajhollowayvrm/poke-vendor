@@ -63,7 +63,7 @@ extension GameStore {
 
     func addPlanStop(_ place: Place) {
         updatePlan { plan in
-            let wait = { if case .store(let s) = place { return !s.isGameShop } else { return false } }()
+            let wait = { if case .store(let s) = place { return s.isChain } else { return false } }()
             plan.stops.append(PlanStop(place: place, waitForVendor: wait))
         }
     }
@@ -141,7 +141,7 @@ extension GameStore {
             case .store(let s):
                 stay = Balance.planStoreMinutes / 60
                 let slot = vendorSlot(s)
-                if !s.isGameShop, vendorKnown(s), slot.weekday == weekday {
+                if s.isChain, vendorKnown(s), slot.weekday == weekday {
                     if arrive >= slot.hour {
                         notes.append("Vendor came ~\(GameStore.clock(slot.hour)). You arrive after it.")
                     } else if stop.waitForVendor, let gap = vendorWaitGap(s, arrival: arrive) {

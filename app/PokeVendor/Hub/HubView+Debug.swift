@@ -221,6 +221,18 @@ extension HubView {
                 nav.storeRun = StoreRunSession()
             }
         }
+        // Screenshot aid: `-hunt <thrift|antique|pawn>` starts a store run at a hunting place (Model/Hunting.swift).
+        if let i = args.firstIndex(of: "-hunt") {
+            store.startRun()
+            store.addTestCash(2_000)
+            if store.worksToday { store.callInSick() }
+            let place: LocalStore = switch i + 1 < args.count ? args[i + 1] : "" {
+            case "antique": .antiqueMall
+            case "pawn": .pawnShop
+            default: .thriftWest
+            }
+            if store.startStoreTrip(to: place) { nav.storeRun = StoreRunSession() }
+        }
         // Screenshot aid: `-series` runs both daily series, so a sealed item shows Record & Rip.
         if args.contains("-series") {
             if !store.hasAccount { store.createAccount("ajrips") }

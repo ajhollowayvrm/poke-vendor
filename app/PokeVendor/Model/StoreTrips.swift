@@ -170,14 +170,14 @@ extension GameStore {
 
     /// The minutes a store visit takes, from what the player bought (proposal section 4).
     func visitMinutes(at shop: LocalStore, items: Int, extras: Int = 0, arrival: Double) -> Double {
-        var minutes = shop.isGameShop ? Balance.lookMinutesGameShop : Balance.lookMinutesBigStore
+        var minutes = shop.isHunt ? Balance.lookMinutesHunt : shop.isGameShop ? Balance.lookMinutesGameShop : Balance.lookMinutesBigStore
         minutes += Double(items) * Balance.minutesPerItem + Double(extras) * Balance.minutesPerShopDeal
         if items > 0 {
             let h = arrival.truncatingRemainder(dividingBy: 24)
             let busy = weekday == 5 || (h >= 11 && h < 14) || (h >= 16 && h < 19)
             var line = Balance.checkoutMinutes * (busy ? Balance.checkoutBusyFactor : 1)
             let slot = vendorSlot(shop)
-            if !shop.isGameShop, slot.weekday == weekday, h >= slot.hour, h < slot.hour + 1 { line *= Balance.checkoutRestockFactor }
+            if shop.isChain, slot.weekday == weekday, h >= slot.hour, h < slot.hour + 1 { line *= Balance.checkoutRestockFactor }
             minutes += line
         }
         return minutes.rounded()
@@ -275,6 +275,8 @@ extension GameStore {
             var state = self.shop(shop)
             state.lastVisitDay = data.day
             data.shops[shop.rawValue] = state
+        } else if shop.isHunt {
+            arriveAtHunt(shop)
         } else {
             arrive(at: shop, hour: data.hour)
         }

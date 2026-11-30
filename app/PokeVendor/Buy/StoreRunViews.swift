@@ -143,6 +143,7 @@ extension GameStore {
     /// The detail line of a store in a trip list.
     func storeDetail(_ s: LocalStore) -> String {
         if s.isGameShop { return "Game shop · near market · \(standing(s).rawValue) · credit \(money(shop(s).credit))" }
+        if s.isHunt { return "\(s.huntKind) · \(s.huntPricing)" + (huntNote(s).map { " · \($0)" } ?? "") }
         if s.isClub {
             return isClubMember ? "Member until \(GameCalendar.date(data.retail.clubUntil ?? day).text)"
                                 : "Members only · \(money(Balance.clubFee)) a year"
@@ -152,7 +153,7 @@ extension GameStore {
 
     /// The tags of a store in a trip list: strictness, a ban, the vendor day, and the vendor today against the arrival.
     func storeTags(_ s: LocalStore, arrive: Double) -> [(text: String, color: Color)] {
-        guard !s.isGameShop else { return [] }
+        guard s.isChain else { return [] }
         var out: [(text: String, color: Color)] = []
         let level = strictness(s)
         if level.level > 0 { out.append(("Strict · level \(level.level)", Theme.orange)) }
@@ -330,7 +331,19 @@ struct StoreRunView: View {
                     Spacer()
                     Text("Cash \(money(store.cash))").font(.caption.monospaced())
                 }
-                if !s.isGameShop {
+                if s.isHunt {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("\(s.huntKind) · \(s.huntPricing) · here since \(GameStore.clock(run?.arrivalHere ?? store.data.hour)) · now \(GameStore.clock(store.data.hour))")
+                            .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        if let note = store.huntNote(s) { Text(note).font(.caption).foregroundStyle(Theme.cyan) }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    HuntBox(shop: s) { item in
+                        spent += item.price
+                        bought.append(item.name)
+                    }
+                }
+                if s.isChain {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(store.limitText(s)) · here since \(GameStore.clock(run?.arrivalHere ?? store.data.hour)) · now \(GameStore.clock(store.data.hour))")
                             .font(.caption.monospaced()).foregroundStyle(Theme.muted)
@@ -378,7 +391,7 @@ struct StoreRunView: View {
                     ConsignBox(shop: s)
                     BuyInBox(shop: s, useCredit: useCredit)
                 }
-                DetailBox(title: "The shelf") {
+                if !s.isHunt { DetailBox(title: "The shelf") {
                     if shelf.isEmpty {
                         Text(s.isGameShop ? "The shelf is empty. This stop is a bust." : "No card product on the shelf now.")
                             .font(.subheadline).foregroundStyle(Theme.muted)
@@ -439,7 +452,8 @@ struct StoreRunView: View {
                         }
                     }
                 }
-                if !s.isGameShop {
+                }
+                if s.isChain {
                     Text("Hot items: limit 1 at most chains. They sell out within hours, and staff remember who clears them.")
                         .font(.caption).foregroundStyle(Theme.muted)
                 }
@@ -828,6 +842,61 @@ struct ShopEncounterBox: View {
         default:
             guard let id = encounter.cardID, let card = store.card(id) else { return nil }
             return card.print.image.flatMap(URL.init(string:))
+        }
+    }
+}
+
+/// The stock of a thrift store, the antique mall, or the pawn shop for the week (Model/Hunting.swift).
+struct HuntBox: View {
+    @Environment(GameStore.self) private var store
+    let shop: LocalStore
+    let bought: (HuntItem) -> Void
+
+    var body: some View {
+        let items = store.huntStock(shop)
+        DetailBox(title: "For sale · changes weekly") {
+            Text(blurb).font(.caption).foregroundStyle(Theme.muted)
+            if items.isEmpty { Text("Nothing with cards this week.").font(.subheadline).foregroundStyle(Theme.muted) }
+            ForEach(items) { hunt in
+                let done = store.data.weekBought.contains(hunt.id)
+                HStack(alignment: .top, spacing: 10) {
+                    if let item = hunt.item {
+                        GoodsImage(item: item, contentsKey: hunt.id).frame(width: 44, height: 62)
+                    } else {
+                        Image(systemName: "books.vertical").font(.title2).foregroundStyle(Theme.cyan).frame(width: 44, height: 62)
+                    }
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(hunt.name).font(.subheadline).lineLimit(2)
+                        if let item = hunt.item {
+                            GoodsDetail(goods: item.goods, tool: store.data.centeringTool)
+                            Text("mkt \(money(item.market ?? 0))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            if item.looksOff { LooksOffLine(sealed: item.isSealed) }
+                        } else if let lot = hunt.lot {
+                            Text(lot.summary).font(.caption).foregroundStyle(Theme.muted)
+                            let top = lot.pieces.prefix(3).map(\.name).joined(separator: ", ")
+                            if !top.isEmpty { Text("Best: \(top)").font(.caption).foregroundStyle(Theme.muted).lineLimit(2) }
+                            Text("worth about \(money(lot.dealValue)) to a dealer").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            if lot.pieces.contains(where: \.looksOff) { LooksOffLine(sealed: false) }
+                        }
+                    }
+                    Spacer()
+                    Button(done ? "Bought" : money(hunt.price)) {
+                        if store.buyHuntItem(hunt, at: shop) { bought(hunt) }
+                    }
+                    .primaryButton()
+                    .controlSize(.small)
+                    .disabled(done || !store.canAfford(hunt.price))
+                }
+            }
+        }
+    }
+
+    private var blurb: String {
+        switch shop {
+        case .thriftWest, .thriftEast: "Donated cards at thrift prices. Most of it is worthless, but now and then a good card hides in a binder."
+        case .antiqueMall: "Dealers' booths with old cards and sealed product. Prices are near market, and some booths price under it."
+        case .pawnShop: "Slabs and sealed product that people did not pay back for. The shop sells under market. The loan counter is in Loans."
+        default: ""
         }
     }
 }

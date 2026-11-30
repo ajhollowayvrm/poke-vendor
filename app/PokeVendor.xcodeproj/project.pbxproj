@@ -61,6 +61,7 @@
 		2474D77CBA5F11637FA113BC /* Flippers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A9B0564A22D5EBD10731BDC /* Flippers.swift */; };
 		24B7295DAED7B8FBA18B44A5 /* RipModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFEB00B5E3B98AFB182E5118 /* RipModel.swift */; };
 		2506F5C420DBA9C5171C4523 /* gym-heroes-1st-edition.json in Resources */ = {isa = PBXBuildFile; fileRef = CCDC5BC3CF78F1FEF20BBAA9 /* gym-heroes-1st-edition.json */; };
+		26A601B7CD530F60D20DE3CE /* Hunting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D314A3803CBF79CDBF1B10B /* Hunting.swift */; };
 		26B8423B936375AEC063BEEB /* burning-shadows.json in Resources */ = {isa = PBXBuildFile; fileRef = 7E94D7F70903BA100DDFBA0F /* burning-shadows.json */; };
 		2771CE9F0B18A7BDD732B7DC /* surging-sparks.json in Resources */ = {isa = PBXBuildFile; fileRef = E389E8E864F1F2802B2B9E76 /* surging-sparks.json */; };
 		27F5615670E8BE920163EB36 /* BusinessAccount.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4835AA8B2EB45F68262433AF /* BusinessAccount.swift */; };
@@ -441,6 +442,7 @@
 		4BE1D6136CCF5828C846B941 /* HubSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubSummary.swift; sourceTree = "<group>"; };
 		4CCA5C2B1616094ED4BED6D6 /* Relationships.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Relationships.swift; sourceTree = "<group>"; };
 		4CD3B410588AC949381EBBA1 /* ShowGoodsRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowGoodsRows.swift; sourceTree = "<group>"; };
+		4D314A3803CBF79CDBF1B10B /* Hunting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hunting.swift; sourceTree = "<group>"; };
 		4DB852494E5092892E066499 /* crimson-invasion.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "crimson-invasion.json"; sourceTree = "<group>"; };
 		4DD5E1F23E40B91260779107 /* chaos-rising.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "chaos-rising.json"; sourceTree = "<group>"; };
 		4E3B1A90DAD9E3AEDEE99C48 /* neo-revelation-1st-edition.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "neo-revelation-1st-edition.json"; sourceTree = "<group>"; };
@@ -941,6 +943,7 @@
 				FB5203F6759EAD53285517DF /* GradingBills.swift */,
 				9A3F8FDD2CE737F599D33A89 /* Haggling.swift */,
 				4BE1D6136CCF5828C846B941 /* HubSummary.swift */,
+				4D314A3803CBF79CDBF1B10B /* Hunting.swift */,
 				1B3A5E9B134DA765470B7666 /* Inventory.swift */,
 				96BDDA1B76A85BD73D8A9400 /* Job.swift */,
 				3C913785BCCC6A46053CC9E7 /* LateGame.swift */,
@@ -1410,6 +1413,7 @@
 				8516D02DE555401ECC83E694 /* HubSummary.swift in Sources */,
 				E35DFC53EC82DCEE02ECC9BB /* HubView+Debug.swift in Sources */,
 				A51C92ACDE9CB838F30C650B /* HubView.swift in Sources */,
+				26A601B7CD530F60D20DE3CE /* Hunting.swift in Sources */,
 				63FF61559D09CC5ED1FE13DD /* Inventory.swift in Sources */,
 				F0032B8697D4063D2F6E8907 /* InventoryView.swift in Sources */,
 				C31C63C7733ED165D21528FD /* Job.swift in Sources */,

@@ -40,6 +40,10 @@ enum FakeSource: Hashable, Codable {
     case wholesale
     /// The gray plug (Model/Plug.swift).
     case plug
+    /// A thrift store, the antique mall, and the pawn shop's sealed product (Model/Hunting.swift).
+    case thrift
+    case antique
+    case pawn
 
     var rate: Double {
         switch self {
@@ -53,6 +57,9 @@ enum FakeSource: Hashable, Codable {
         case .contact(let level): level.rank <= 1 ? Balance.fakeRateFamiliar : Balance.fakeRateRegular
         case .shopCase: Balance.fakeRateShopCase
         case .plug: Balance.fakeRatePlug
+        case .thrift: Balance.fakeRateThrift
+        case .antique: Balance.fakeRateAntique
+        case .pawn: Balance.fakeRatePawn
         }
     }
 }
@@ -86,6 +93,11 @@ extension Balance {
     /// The plug. `Counterfeit.rate` halves a sealed rate and multiplies hot product (over 2 × MSRP) by 1.5, so 0.055
     /// gives about 4.1% for each hot case.
     static let fakeRatePlug = 0.055
+    /// The hunting places: medium at a thrift store, medium to high at the antique mall, and medium on pawn shop
+    /// sealed. A pawn shop slab uses the shop case rate: the pawnbroker checks it.
+    static let fakeRateThrift = 0.08
+    static let fakeRateAntique = 0.10
+    static let fakeRatePawn = 0.10
     /// Sealed product is resealed less often than a single is faked.
     static let fakeRateSealedFactor = 0.5
     /// Vintage is faked the most. Older sets a little more than new ones.

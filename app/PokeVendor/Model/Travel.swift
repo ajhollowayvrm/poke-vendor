@@ -124,6 +124,10 @@ extension GameStore {
             case .castle: return MapPoint(x: 4, y: 5)
             case .topDeck: return MapPoint(x: 5, y: 4.5)
             case .club: return MapPoint(x: 11, y: 2)
+            case .thriftWest: return MapPoint(x: 2.5, y: 6)
+            case .thriftEast: return MapPoint(x: 9.5, y: 10)
+            case .antiqueMall: return MapPoint(x: 1.5, y: 4)
+            case .pawnShop: return MapPoint(x: 8.5, y: 8)
             }
         case .show(let size):
             switch size {

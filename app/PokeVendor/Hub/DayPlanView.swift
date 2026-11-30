@@ -97,7 +97,7 @@ struct DayPlanView: View {
                     if isNext {
                         Button("Go") { go(stop) }.primaryButton().controlSize(.small)
                     }
-                    if case .store(let s) = stop.place, !s.isGameShop {
+                    if case .store(let s) = stop.place, s.isChain {
                         Toggle("Wait for the vendor", isOn: Binding(
                             get: { stop.waitForVendor },
                             set: { on in store.updatePlan { p in

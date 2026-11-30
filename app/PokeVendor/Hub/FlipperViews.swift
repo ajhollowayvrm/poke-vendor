@@ -49,7 +49,7 @@ struct FlipperMarketBox: View {
         let range = Balance.pressureRange
         let word = p < 0.35 ? "Few" : p < 0.65 ? "Busy" : "Swarming"
         let hours = log(1 / 0.29) / (Balance.hotDrainBase + Balance.hotDrainPressure * p)
-        let strict = LocalStore.allCases.filter { !$0.isGameShop && store.strictness($0).level > 0 }
+        let strict = LocalStore.allCases.filter { $0.isChain && store.strictness($0).level > 0 }
         DetailBox(title: "Flippers and stores") {
             HStack(spacing: 0) {
                 StatCell(label: "Flippers", value: word, color: p < 0.35 ? Theme.green : p < 0.65 ? Theme.muted : Theme.orange)

@@ -178,6 +178,10 @@ struct GameData: Codable {
     var location: Place?
     /// Today's day plan (Model/DayPlan.swift). A plan from an earlier day does not count.
     var dayPlan: DayPlan?
+    /// The thrift stores, the antique mall, and the pawn shop: the stock of the week and what the player learned, by
+    /// store name (Model/Hunting.swift).
+    var huntStock: [String: HuntStock] = [:]
+    var huntPlaces: [String: HuntPlace] = [:]
 }
 
 /// A save from an older build can miss newer fields. Each missing field takes its default, so an update never wipes a run.
@@ -200,6 +204,8 @@ extension GameData {
         morningWorth = v(.morningWorth, morningWorth)
         location = v(.location, location)
         dayPlan = v(.dayPlan, dayPlan)
+        huntStock = v(.huntStock, huntStock)
+        huntPlaces = v(.huntPlaces, huntPlaces)
         ledger = v(.ledger, ledger)
         activity = v(.activity, activity)
         jobIndex = v(.jobIndex, jobIndex)
@@ -1081,7 +1087,7 @@ final class GameStore {
         // The player takes the front box: the copy that the look-inside view showed.
         let key = BoxContents.shelfKey(item.id, copy: shelfCopy(item))
         data.shelfBought[item.id, default: 0] += 1
-        if !store.isGameShop { notePurchase(item, at: store) }
+        if store.isChain { notePurchase(item, at: store) }
         recordDeal(shopContactID(store), what: "Bought \(item.product.name)", price: item.price, market: item.product.market,
                    slug: item.product.homeSlug)
         var bought = SealedItem(setSlug: item.product.homeSlug, name: item.product.name, packs: item.product.packs, paid: item.price,

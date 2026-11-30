@@ -156,7 +156,7 @@ final class RetailSim {
 
     /// On each chain's vendor day: the share of hot units left 1 hour after the vendor, and at 17:00.
     private func measureBatches(_ w: inout Week) {
-        for s in LocalStore.allCases where !s.isGameShop {
+        for s in LocalStore.allCases where s.isChain {
             let slot = store.vendorSlot(s)
             guard store.day % 7 == slot.weekday else { continue }
             func share(_ hour: Double) -> Double? {
@@ -194,7 +194,7 @@ final class RetailSim {
     /// Flipper: each vendor stop at its vendor hour, every unit the limit allows, a repeat visit 1 hour later at
     /// Walmart and Barnes & Noble, every posted camp, and the bot on every online drop.
     private func playFlipper(_ w: inout Week) {
-        let due = LocalStore.allCases.filter { !$0.isGameShop && store.vendorSlot($0).weekday == store.weekday }
+        let due = LocalStore.allCases.filter { $0.isChain && store.vendorSlot($0).weekday == store.weekday }
             .sorted { store.vendorSlot($0).hour < store.vendorSlot($1).hour }
         for s in due {
             store.data.hour = max(store.data.hour, store.vendorSlot(s).hour)
@@ -252,7 +252,7 @@ final class RetailSim {
 
     private func printWeek(_ w: Week) {
         func mean(_ a: [Double]) -> String { a.isEmpty ? "-" : String(format: "%.2f", a.reduce(0, +) / Double(a.count)) }
-        let strict = LocalStore.allCases.filter { !$0.isGameShop }.map { "\(store.strictness($0).level)" }.joined()
+        let strict = LocalStore.allCases.filter(\.isChain).map { "\(store.strictness($0).level)" }.joined()
         let maxHeat = store.data.retail.storeHeat.values.max() ?? 0
         let fill = w.fillAsked == 0 ? "-" : String(format: "%.2f(%d/%d)", Double(w.fillGot) / Double(w.fillAsked), w.fillGot, w.fillAsked)
         print(String(format: "RETAILSIM %d %.2f %@ %.1f/%.1f %d %d/%d/%d %@/%@ %@ %d %d %@ ",

@@ -542,7 +542,7 @@ struct HubView: View {
         let retail = store.data.retail
         var t = Tonight()
         t.plugOrders = store.data.plug.orders.filter { $0.state == .waiting && $0.arrivesDay <= today + 1 }
-        t.watched = LocalStore.allCases.filter { (retail.storeHeat[$0.rawValue] ?? 0) >= Balance.storeBanHeat * Balance.heatHintHigh && !store.isBanned($0) }
+        t.watched = LocalStore.allCases.filter(\.isChain).filter { (retail.storeHeat[$0.rawValue] ?? 0) >= Balance.storeBanHeat * Balance.heatHintHigh && !store.isBanned($0) }
         t.bansEnd = LocalStore.allCases.filter { retail.bannedUntil[$0.rawValue] == today }
         t.whatnotBanEnds = store.data.ripShip.bannedUntil == today + 1
         t.answers = store.openCallouts.filter { c in

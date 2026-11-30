@@ -6,11 +6,14 @@ enum LocalStore: String, CaseIterable, Codable, Hashable {
     case barnes = "Barnes & Noble", castle = "Cardboard Castle", topDeck = "Top Deck Games"
     /// The club store (Model/Retail.swift). Last, so the older seeds keep their salts.
     case club = "Warehouse club"
+    /// Places to hunt for cards (Model/Hunting.swift). After the club, so the older seeds keep their salts.
+    case thriftWest = "Second Chance Thrift", thriftEast = "Hope Thrift Store", antiqueMall = "Old Mill Antique Mall"
+    case pawnShop = "Center Street Pawn"
 
     var isGameShop: Bool { self == .castle || self == .topDeck }
     var isClub: Bool { self == .club }
     /// A big chain store with a card aisle and a posted camp restock.
-    var isBigStore: Bool { !isGameShop && !isClub }
+    var isBigStore: Bool { isChain && !isClub }
     /// Game shops only. A big store and the club use vendor days (Model/Retail.swift).
     var stockChance: Double { 0.92 }
 }

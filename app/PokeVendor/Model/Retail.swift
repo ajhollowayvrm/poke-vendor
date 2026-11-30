@@ -221,7 +221,7 @@ extension LocalStore {
         case .gamestop: 10
         case .barnes: 6
         case .club: Balance.clubBatchSize
-        case .castle, .topDeck: 0
+        case .castle, .topDeck, .thriftWest, .thriftEast, .antiqueMall, .pawnShop: 0
         }
     }
 
@@ -231,7 +231,7 @@ extension LocalStore {
         case .target: 3...5
         case .bestBuy, .gamestop, .club: 2...4
         case .barnes: 1...3
-        case .castle, .topDeck: 0...0
+        case .castle, .topDeck, .thriftWest, .thriftEast, .antiqueMall, .pawnShop: 0...0
         }
     }
 
@@ -241,7 +241,7 @@ extension LocalStore {
         case .target, .gamestop, .bestBuy: PurchaseLimit(kind: .perSKUPerDay, normal: 2, hot: 1)
         case .barnes: PurchaseLimit(kind: .perVisit, normal: 2, hot: 1)
         case .club: PurchaseLimit(kind: .perSKUPerDay, normal: 2, hot: 1)
-        case .castle, .topDeck: PurchaseLimit(kind: .none, normal: 0, hot: 0)
+        case .castle, .topDeck, .thriftWest, .thriftEast, .antiqueMall, .pawnShop: PurchaseLimit(kind: .none, normal: 0, hot: 0)
         }
     }
 }
@@ -368,6 +368,7 @@ extension GameStore {
         if store.isGameShop {
             return Market.shelf(store, day: data.day, discount: shopDiscount(store), ripHere: ripHereOffer(store))
         }
+        guard store.isChain else { return [] }
         let level = strictness(store).level
         guard level < 4 else { return [] }
         let today = data.day
@@ -460,7 +461,7 @@ extension GameStore {
 
     /// The units of this item that the limit still lets the player buy now. A game shop has no limit.
     func limitLeft(_ item: ShelfItem, at store: LocalStore) -> Int {
-        guard !store.isGameShop else { return Int.max }
+        guard store.isChain else { return Int.max }
         let rule = limitRule(store)
         if rule.closed || (rule.hotByDrawing && item.hot) { return 0 }
         if store.isClub && !isClubMember { return 0 }
@@ -513,7 +514,7 @@ extension GameStore {
     /// A visit starts. Counts it, notes the vendor weekday when the player sees a fresh batch (A-S1), and writes the
     /// rival lines (D-10). A camp passes `lines: false`: its haul has no batch items to show.
     func arrive(at store: LocalStore, hour: Double, lines: Bool = true) {
-        guard !store.isGameShop else { return }
+        guard store.isChain else { return }
         let key = store.rawValue
         let today = data.day
         let slot = vendorSlot(store)
@@ -554,7 +555,7 @@ extension GameStore {
 
     /// The player knows the vendor day of a chain: seen it, or an alert covers it.
     func vendorKnown(_ store: LocalStore) -> Bool {
-        !store.isGameShop && (data.retail.seenSlot[store.rawValue] != nil || alertedStores.contains(store))
+        store.isChain && (data.retail.seenSlot[store.rawValue] != nil || alertedStores.contains(store))
     }
 
     /// The hours to wait at a stop for the vendor: the stop is on the vendor day, before the vendor hour, within
@@ -563,7 +564,7 @@ extension GameStore {
         let slot = vendorSlot(store)
         let gap = slot.hour - arrival
         let known = data.retail.seenSlot[store.rawValue] == slot.weekday || alertedStores.contains(store)
-        guard !store.isGameShop, known, data.day % 7 == slot.weekday, gap > 0, gap <= Balance.vendorWaitMax else { return nil }
+        guard store.isChain, known, data.day % 7 == slot.weekday, gap > 0, gap <= Balance.vendorWaitMax else { return nil }
         if worksToday, arrival < Balance.workEnd, slot.hour > Balance.workStart { return nil }
         return gap
     }
@@ -648,7 +649,7 @@ extension GameStore {
         var all = data.retail.strictness
         let boosts = data.retail.incidentBoost
         var lines: [String] = []
-        for store in LocalStore.allCases where !store.isGameShop {
+        for store in LocalStore.allCases where store.isChain {
             var s = all[store.rawValue] ?? ChainStrictness()
             if s.level == 4, let until = s.closedUntil, today > until {
                 s.level = 3; s.lastChange = today; s.closedUntil = nil
