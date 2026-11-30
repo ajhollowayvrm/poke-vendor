@@ -1399,7 +1399,7 @@ final class GameStore {
     func submit(_ ids: Set<UUID>, to company: GradingCompany, tier: GradingTier) {
         // A card in the PSA box can go to any grader (Model/PsaBox.swift).
         let cards = data.raw.filter { ids.contains($0.id) && Self.gradable($0.status) }
-        guard !cards.isEmpty, cards.count >= tier.minCards, !tier.membersOnly || hasUpgrade(.psaMembership) else { return }
+        guard !cards.isEmpty, cards.count >= tier.minCards else { return }
         // The PSA membership lowers the fee and the turnaround.
         let fee = gradingFee(tier, company) * Double(cards.count)
         let days = gradingDays(tier, company)

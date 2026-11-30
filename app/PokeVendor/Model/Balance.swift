@@ -111,8 +111,8 @@ enum Balance {
     // Grading (docs/10-grading.md)
     static let gradingTiers: [GradingCompany: [GradingTier]] = [
         // PSA's levels and value caps in November 2026. The days are game days, about a third of PSA's business days.
-        // PSA paused its other Value levels in June 2026. Value Bulk is for members, 20 cards or more.
-        .psa: [GradingTier(name: "Value Bulk", fee: 24.99, days: 45, maxValue: 500, minCards: 20, membersOnly: true),
+        // PSA paused its other Value levels in June 2026. Value Bulk is open to every player, 20 cards or more.
+        .psa: [GradingTier(name: "Value Bulk", fee: 24.99, days: 45, maxValue: 500, minCards: 20),
                GradingTier(name: "Regular", fee: 79.99, days: 21, maxValue: 1_500),
                GradingTier(name: "Express", fee: 199, days: 10, maxValue: 2_500),
                GradingTier(name: "Super Express", fee: 349, days: 5, maxValue: 5_000),
@@ -173,8 +173,6 @@ struct GradingTier: Hashable {
     var maxValue: Double? = nil
     /// The fewest cards in one order at this level.
     var minCards = 1
-    /// Only a PSA member can use this level.
-    var membersOnly = false
 
     /// The PSA level that a person with no membership uses for one card. Grading advice prices with it.
     static var psaStandard: GradingTier { Balance.gradingTiers[.psa]?.first { $0.name == "Regular" } ?? GradingTier(name: "Regular", fee: 79.99, days: 21) }

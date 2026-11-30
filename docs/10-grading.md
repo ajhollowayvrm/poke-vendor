@@ -288,8 +288,9 @@ $4,999 ($250,000), and Premium 10 $9,999 (no cap). Sources disagree on
 Express: $149 before September 29, 2026, and $199 after. PSA paused its
 other Value levels in June 2026, so the game leaves them out.
 
-- **Value Bulk** is for PSA members (the PSA membership upgrade), with
-  20 cards or more in one order.
+- **Value Bulk** is open from the start of a run, with 20 cards or more
+  in one order. It needs no membership (AJ, 2026-11-30). The PSA
+  membership upgrade makes every PSA level cheaper and faster.
 - **The days are game days**, about a third of PSA's business days, so
   a run does not wait months.
 - **Upcharge.** When a card comes back worth more than its level's cap,
@@ -411,8 +412,8 @@ it, so the box shows the progress toward 20:
   Bulk fee for the cards in it, and the cards whose PSA 10 price is over
   the $500 cap, which PSA could upcharge.
 - **Send the box to a grader** opens the grade sheet with the box's
-  cards. It opens on Value Bulk when the box has 20 cards and the player
-  has the membership, and on PSA Regular otherwise.
+  cards. It opens on Value Bulk when the box has 20 cards, and on PSA
+  Regular otherwise.
 
 ### Bills on the hub
 

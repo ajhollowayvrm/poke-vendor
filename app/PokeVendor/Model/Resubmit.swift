@@ -58,7 +58,7 @@ extension GameStore {
     /// the card over. The fee and the turnaround are the same as for a raw card. A slab needs no card saver.
     func resubmit(_ ids: Set<UUID>, to company: GradingCompany, tier: GradingTier) {
         let slabs = data.slabs.filter { ids.contains($0.id) && canResubmit($0) }
-        guard !slabs.isEmpty, slabs.count >= tier.minCards, !tier.membersOnly || hasUpgrade(.psaMembership) else { return }
+        guard !slabs.isEmpty, slabs.count >= tier.minCards else { return }
         let fee = gradingFee(tier, company) * Double(slabs.count)
         let days = gradingDays(tier, company)
         let label = "\(slabs.count) slab\(slabs.count == 1 ? "" : "s") to \(company.rawValue) \(tier.name) (resubmit)"

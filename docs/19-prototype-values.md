@@ -137,7 +137,7 @@ Regular, the owner holds a sealed product at 85% of market (see
 
 | Company | Service | Fee | Days |
 | --- | --- | --- | --- |
-| PSA | Value Bulk (members, 20+ cards, up to $500) | $24.99 | 45 |
+| PSA | Value Bulk (20+ cards, up to $500, open from the start) | $24.99 | 45 |
 | PSA | Regular (up to $1,500) | $79.99 | 21 |
 | PSA | Express (up to $2,500) | $199 | 10 |
 | PSA | Super Express (up to $5,000) | $349 | 5 |

@@ -43,7 +43,6 @@ extension GameStore {
     /// Why the box cannot go to PSA as a Value Bulk order now, or nil when it can.
     var psaBoxBlock: String? {
         guard let tier = psaBulkTier else { return "PSA has no bulk level." }
-        if tier.membersOnly && !hasUpgrade(.psaMembership) { return "Value Bulk is for PSA members." }
         let left = tier.minCards - psaBox.count
         return left > 0 ? "\(left) more card\(left == 1 ? "" : "s") to reach \(tier.minCards)" : nil
     }

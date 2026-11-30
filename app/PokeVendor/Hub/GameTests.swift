@@ -888,14 +888,21 @@ final class GameTests {
         check(store.psaUpcharge(tier: "Regular", value: 1_000) == nil, "a card under its level's cap got an upcharge")
         check(store.psaUpcharge(tier: "Premium 10", value: 1_000_000) == nil, "Premium 10 has an upcharge")
 
-        // Value Bulk is for members with 20 cards or more.
+        // Value Bulk is open from the start, with 20 cards or more. No membership is needed.
         fresh()
-        for print in prismatic.filter({ ($0.market ?? 0) > 5 }).prefix(2) { store.addTestCard(print) }
+        let cheap = prismatic.filter { ($0.market ?? 0) > 5 && ($0.market ?? 0) < 100 }
+        for print in cheap.prefix(2) { store.addTestCard(print) }
         let pair = Set(store.data.raw.suffix(2).map(\.id))
-        if let bulk = Balance.gradingTiers[.psa]?.first(where: { $0.membersOnly }) {
+        if let bulk = Balance.gradingTiers[.psa]?.first(where: { $0.minCards > 1 }), cheap.count >= 2 {
             store.submit(pair, to: .psa, tier: bulk)
-            check(store.data.raw.filter { pair.contains($0.id) }.allSatisfy { $0.status == nil }, "a non-member sent 2 cards at Value Bulk")
-        }
+            check(store.data.raw.filter { pair.contains($0.id) }.allSatisfy { $0.status == nil }, "2 cards went at Value Bulk")
+            for i in 0..<20 { store.addTestCard(cheap[i % cheap.count]) }
+            let twenty = Set(store.data.raw.suffix(20).map(\.id))
+            check(!store.hasUpgrade(.psaMembership), "the fresh run had the PSA membership")
+            store.submit(twenty, to: .psa, tier: bulk)
+            check(store.data.raw.filter { twenty.contains($0.id) }.allSatisfy { $0.status != nil }, "a player with no membership could not send 20 cards at Value Bulk")
+        } else { check(false, "no Value Bulk test cards") }
+        fresh()
 
         // A full upcharge: a card worth more than Regular's cap at any grade comes back, and the bill grows.
         // The Skyridge Charizard is worth more than $5,000 at every PSA grade, so any grade brings an upcharge.

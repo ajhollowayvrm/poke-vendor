@@ -409,7 +409,7 @@ struct GradeSheet: View {
                         ForEach(tiers.indices, id: \.self) { i in
                             let t = tiers[i]
                             let cap = t.maxValue.map { " · up to \($0.formatted(.currency(code: "USD").precision(.fractionLength(0))))" } ?? ""
-                            Text("\(t.name) · \(money(store.gradingFee(t, company)))\(cap) · \(store.gradingDays(t, company)) days\(t.membersOnly ? " · members, \(t.minCards)+ cards" : "")").tag(i)
+                            Text("\(t.name) · \(money(store.gradingFee(t, company)))\(cap) · \(store.gradingDays(t, company)) days\(t.minCards > 1 ? " · \(t.minCards)+ cards" : "")").tag(i)
                         }
                     }
                     .pickerStyle(.inline)
@@ -528,7 +528,6 @@ struct GradeSheet: View {
 
     /// Why the player cannot use this level now, or nil.
     private func tierBlock(_ tier: GradingTier, cards: Int) -> String? {
-        if tier.membersOnly, !store.hasUpgrade(.psaMembership) { return "\(tier.name) is for PSA members. Buy the PSA membership in Upgrades." }
         if cards < tier.minCards { return "\(tier.name) needs \(tier.minCards) cards or more. You picked \(cards)." }
         return nil
     }
