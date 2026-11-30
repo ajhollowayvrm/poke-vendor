@@ -30,7 +30,6 @@ struct HubView: View {
                     alerts
                     tiles
                     freeActions
-                    todayBox
                     timeActions
                     offersBox
                     BestOfferBox()
@@ -164,6 +163,7 @@ struct HubView: View {
                     .buttonStyle(.plain)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .confirmationDialog(store.pendingDecision?.kind.title ?? "", isPresented: $decisionOpen, titleVisibility: .visible,
                             presenting: store.pendingDecision) { d in
             Button(d.kind.yes) { store.answerDecision(true) }
@@ -368,10 +368,38 @@ struct HubView: View {
             .disabled(!store.canAffordBuy(win.price))
         }
         if store.salesToday.isEmpty, store.restocksNow.isEmpty, store.machineRestocksNow.isEmpty, store.meetsToday.isEmpty, store.showToday == nil, store.meetupsToday.isEmpty,
-           store.data.retail.drawingWins.isEmpty {
+           store.data.retail.drawingWins.isEmpty, !store.alertedStores.contains(where: { store.vendorSlot($0).weekday == store.weekday }) {
             Text(nextEventText)
                 .font(.caption2)
                 .foregroundStyle(Theme.muted)
+        }
+    }
+
+    /// Vendor stock days from the restock alerts (Model/RetailOnline.swift). A tap opens the store run, like a sale row
+    /// opens its sale.
+    @ViewBuilder private var vendorRows: some View {
+        ForEach(store.alertedStores.filter { store.vendorSlot($0).weekday == store.weekday }, id: \.self) { shop in
+            Button { nav.path.append(.buyLocal) } label: {
+                ChevronRow(icon: "cart.badge.clock", title: "\(shop.rawValue) vendor stock",
+                           detail: "About \(GameStore.clock(store.vendorSlot(shop).hour)) · from your alert · go on a store run", accent: true)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    /// Today's calendar entries that have no row above: store events, payday, rent, auctions, time off, and the rest.
+    /// The rows above cover the job, shows, meets, sales, restocks, meetups, the store's hours, and streams (an alert).
+    @ViewBuilder private var calendarInfoRows: some View {
+        let shopName = store.cardStore?.name
+        let covered: Set<CalendarEntry.Kind> = [.work, .show, .meet, .league, .sale, .restock, .meetup, .stream]
+        let info = store.calendarEntries(day: store.day).filter { e in
+            !covered.contains(e.kind) && !(e.kind == .store && e.title == shopName) && !(e.kind == .timeOff && store.job != nil)
+        }
+        ForEach(info) { e in
+            Button { nav.path.append(.calendar) } label: {
+                ChevronRow(icon: e.icon, title: e.title, detail: e.detail)
+            }
+            .buttonStyle(.plain)
         }
     }
 
@@ -484,36 +512,9 @@ struct HubView: View {
         }
     }
 
-    /// Today on the calendar: the store's hours, store events, league nights, meets, shows, and the rest. A tap opens
-    /// the calendar.
-    private var todayBox: some View {
-        let entries = store.calendarEntries(day: store.day)
-        return Button { nav.path.append(.calendar) } label: {
-            DetailBox(title: "Today on the calendar") {
-                if entries.isEmpty {
-                    Text(store.weekday >= 5 ? "A free weekend day." : "A free day.").font(.caption).foregroundStyle(Theme.muted)
-                }
-                ForEach(entries) { e in
-                    HStack(alignment: .top, spacing: 10) {
-                        Image(systemName: e.icon).foregroundStyle(Theme.cyan).frame(width: 22)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(e.title).font(.subheadline)
-                            if !e.detail.isEmpty { Text(e.detail).font(.caption).foregroundStyle(Theme.muted) }
-                        }
-                        Spacer(minLength: 0)
-                    }
-                }
-                HStack {
-                    Text("The whole calendar").font(.caption.weight(.semibold)).foregroundStyle(Theme.cyan)
-                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.cyan)
-                }
-            }
-        }
-        .buttonStyle(.plain)
-    }
-
     private var timeActions: some View {
-        DetailBox(title: "Plans for today") {
+        // Today: what the player can do with time today, then the rest of today's calendar (docs/08-ui-direction.md).
+        DetailBox(title: "Today") {
             jobRows
             // A visit that waits: the player stepped out, or the app quit during it (docs/40-resume-events.md).
             if let event = store.activeEvent {
@@ -602,6 +603,15 @@ struct HubView: View {
                 .disabled(block != nil)
             }
             eventRows
+            vendorRows
+            calendarInfoRows
+            Button { nav.path.append(.calendar) } label: {
+                HStack {
+                    Text("The whole calendar").font(.caption.weight(.semibold)).foregroundStyle(Theme.cyan)
+                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.cyan)
+                }
+            }
+            .buttonStyle(.plain)
         }
         .confirmationDialog(meetChoice.map { $0 == .leagueNight ? "League night" : $0.label } ?? "",
                             isPresented: Binding(get: { meetChoice != nil }, set: { if !$0 { meetChoice = nil } }),

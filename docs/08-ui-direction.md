@@ -51,15 +51,16 @@ From the top:
 4. **The quick tiles.** Inventory, Messages, Store, Buy, and Bills.
    Bills opens a popup with the bills list. The popup closes with Done
    or a swipe.
-5. **Today on the calendar.** Today's calendar entries: the work shift,
-   the store's hours, store events, league nights, meets, shows, sales,
-   and restocks. A tap opens the calendar.
-6. **Plans for today.** The things the player can do with time today:
-   the job, a visit that waits, a card show, a store run, the counter,
-   meets, sales, restocks, and drawing wins. The calendar, messages,
-   and Go Live are not here: the calendar and messages have tiles, and
-   Go Live is on the Social screen.
-7. The Facebook offers, the best offers, and the eBay lots, when there
+5. **Today.** One section for today. First, the things the player can
+   do with time: the job, a visit that waits, a card show, a store run,
+   the counter, meets, garage and estate sales, restocks to camp, card
+   machines, vendor stock days from a restock alert (a tap opens the
+   store run), and drawing wins. Then the rest of today's calendar,
+   for example store events, payday, rent, and auctions. A tap on one
+   of those opens the calendar, and a link at the end opens the whole
+   calendar. Messages and Go Live are not here: messages has a tile,
+   and Go Live is on the Social screen.
+6. The Facebook offers, the best offers, and the eBay lots, when there
    are any.
 
 Market, Goals, Vending machines, and Activity open from Settings.
