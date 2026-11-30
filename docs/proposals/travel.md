@@ -1,6 +1,8 @@
 # Proposal: travel, traffic, and the day plan
 
-**Status: approved. Phases 1 to 4 built** (2026-11-30). AJ chose the scope, the map, the traffic model, and the answers in
+**Status: built** (2026-11-30). Code: `Model/Travel.swift`, `Model/StoreTrips.swift`, `Model/DayPlan.swift`,
+`Buy/StoreRunViews.swift`, `Hub/DayPlanView.swift`. Tests: `travel` in `Hub/GameTests.swift`. The values are in
+`docs/19-prototype-values.md` (Travel). Phase 6 balance by play is still open. AJ chose the scope, the map, the traffic model, and the answers in
 section 10.
 
 ## The problem

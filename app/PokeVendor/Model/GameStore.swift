@@ -1465,6 +1465,7 @@ final class GameStore {
         data.lateHours = lateHoursSoFar
         data.tiredToday = 1
         data.day += 1
+        if let line = trafficNewsLine(day: data.day) { lines.append(line) }
         // Tomorrow's posted hours start, and the staff call in sick or come in (Model/StoreHours.swift).
         applyPendingHours()
         lines += asBusiness { staffMorning() }

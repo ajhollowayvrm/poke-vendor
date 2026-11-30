@@ -769,6 +769,32 @@ See [30-haggling-and-deal-reputation.md](30-haggling-and-deal-reputation.md).
 | Buy a home | $350,000. No rent, $600 upkeep every 28 days |
 | Unpaid business cost | Reputation −2 |
 
+## Travel
+
+See [proposals/travel.md](proposals/travel.md). Code: `Model/Travel.swift`, `Model/StoreTrips.swift`,
+`Model/DayPlan.swift`.
+
+| Value | Prototype |
+|---|---|
+| Town map | 12 × 12 miles. Home (6, 6), or (4, 7) with the Own home upgrade |
+| Road distance | The mean of the straight line and the grid distance |
+| Minutes a mile | 2.2, or 1.8 with the Better car |
+| Shortest drive | 5 minutes, plus parking |
+| Parking | 4 minutes. 8 at a show, the park swap, and the mall |
+| Rush hours (weekdays) | 7 to 9 AM × 1.5, 4 to 6:30 PM × 1.6 |
+| Other hours | Lunch × 1.15, evening × 1.1, 9 PM to 2 AM × 0.85, the rest × 1.0 |
+| Saturday near the mall | 11 AM to 4 PM × 1.2 |
+| Daily mood | 0.9 to 1.15, seeded by day |
+| Traffic events | 8% of days. A delay of 10 to 25 minutes within 1.5 miles of the drive. 50% of them in the morning news |
+| Gas | $3.642 a gallon at the start (EIA, week of November 23, 2026), a seeded walk of up to 2 cents a day between $2.80 and $4.60, +$0.25 from May to August |
+| Miles per gallon | 24, or 32 with the Better car |
+| Store visit | 5 minutes to look (8 at a game shop), 1.5 minutes an item, a 3-minute checkout line when the player buys (× 1.5 in busy hours and on Saturday, × 2 in the hour after a restock) |
+| Planned store visit | 15 minutes |
+| Garage sale, estate sale | 2.5 hours, 3.5 hours, plus the drive |
+| Pickup or meetup, storage unit | 15 minutes there |
+| Vending visit | 20 minutes, 25 at the mall |
+| Late to work | The late minutes are unpaid. 3 late days in a week count as one skipped day |
+
 ## The save file
 
 | Value | Number |

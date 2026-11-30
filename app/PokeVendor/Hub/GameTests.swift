@@ -245,6 +245,12 @@ final class GameTests {
         store.data.jobIndex = nil
         store.data.dayPlan = nil
 
+        // Phase 5: the morning news reports about half of the traffic events, and only on a day with one.
+        let eventDays = (0..<600).filter { store.trafficEvent(day: $0) != nil }
+        let news = eventDays.filter { store.trafficNewsLine(day: $0) != nil }.count
+        check(!eventDays.isEmpty && news > 0 && news < eventDays.count && (0..<600).allSatisfy { store.trafficEvent(day: $0) != nil || store.trafficNewsLine(day: $0) == nil },
+              "the traffic news did not report about half of the events (\(news) of \(eventDays.count))")
+
         // The Better car drives faster and uses less gas.
         store.data.upgrades.append(Upgrade.betterCar.rawValue)
         let better = store.drive(from: .home, to: .store(.target), hour: 10, day: 0, knowsEvents: false)

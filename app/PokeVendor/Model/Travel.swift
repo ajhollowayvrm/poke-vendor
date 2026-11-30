@@ -81,6 +81,8 @@ extension Balance {
     static let trafficEventMiles = 1.5
     /// The daily mood of the traffic.
     static let trafficMood = 0.9...1.15
+    /// The chance that the morning news reports the day's traffic event.
+    static let trafficNewsChance = 0.5
 }
 
 extension Place {
@@ -215,6 +217,14 @@ extension GameStore {
         let d = Balance.trafficEventDelay
         let delay = (d.lowerBound + Double(rng.next()) * (d.upperBound - d.lowerBound)).rounded()
         return TrafficEvent(kind: kind, road: road, point: point, from: from, to: to, delay: delay)
+    }
+
+    /// The morning news about the day's traffic event, on half of the days that have one. The day's seed sets it.
+    func trafficNewsLine(day: Int) -> String? {
+        guard let e = trafficEvent(day: day) else { return nil }
+        var rng = SeededRandom(seed: data.marketSeed &+ UInt64(day) &* 7_919 &+ 3)
+        guard Double(rng.next()) < Balance.trafficNewsChance else { return nil }
+        return "Local news: \(e.title.prefix(1).lowercased() + e.title.dropFirst()) from \(GameStore.clock(e.from)) to \(GameStore.clock(e.to)). Expect delays nearby."
     }
 
     // MARK: - Gas

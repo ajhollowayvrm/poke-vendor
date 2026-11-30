@@ -45,6 +45,10 @@ extension HubView {
             time("hubMover (no cache)") { store.hubMoverCache = nil; return store.hubMover?.value ?? 0 }
             time("week strip 7 days") { let scan = store.calendarScan(); return (0..<7).map { store.calendarEntries(day: store.day + $0, scan: scan) }.count }
             time("homeOverflow") { store.homeOverflow }
+            // Travel: the store list computes a drive for each store, and the plan predicts its stops.
+            time("store list drives") { LocalStore.allCases.map { store.drive(from: .home, to: .store($0), hour: 10).minutes }.count }
+            for s in [LocalStore.target, .castle, .barnes, .walmart, .club, .topDeck] { store.addPlanStop(.store(s)) }
+            time("plan rows 6 stops") { store.planRows.count }
             fflush(stdout)
             return
         }
