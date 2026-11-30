@@ -80,6 +80,7 @@ final class GameTests {
         timed("sealedUpgrades", sealedUpgrades)
         timed("sealedSizes", sealedSizes)
         timed("phase7", phase7)
+        timed("travel", travel)
         timed("days", days)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
@@ -100,6 +101,56 @@ final class GameTests {
     }
 
     /// A fresh run with cash and a social account.
+    /// Travel (docs/proposals/travel.md, phase 1): the map, the drive time, traffic, the mood, events, and gas.
+    private func travel() {
+        fresh()
+        check(store.location == .home, "a new run did not start at home")
+        // Home (6, 6) to Target (8, 4): straight 2.83 mi, grid 4 mi, so 3.41 mi. Monday 10 AM is a factor of 1 × mood.
+        store.data.day = 0
+        let mood = store.trafficMood(day: 0)
+        let midday = store.drive(from: .home, to: .store(.target), hour: 10, knowsEvents: false)
+        check(abs(midday.miles - 3.4) < 0.05, "the drive to Target is \(midday.miles) miles, not 3.4")
+        let expected = (max(Balance.minDriveMinutes, 3.414 * Balance.minutesPerMile * mood) + 4).rounded()
+        check(midday.minutes == expected, "the drive to Target took \(midday.minutes)m, not \(expected)m")
+        let rush = store.drive(from: .home, to: .store(.target), hour: 8, knowsEvents: false)
+        check(rush.minutes > midday.minutes, "the morning rush was not slower: \(rush.minutes)m against \(midday.minutes)m")
+        // A Saturday has no rush.
+        let saturday = store.drive(from: .home, to: .store(.target), hour: 8, day: 5, knowsEvents: false)
+        let saturdayMid = store.drive(from: .home, to: .store(.target), hour: 10, day: 5, knowsEvents: false)
+        check(saturday.minutes == saturdayMid.minutes, "a Saturday had a morning rush")
+        // The two game shops are close: a short drive.
+        check(store.drive(from: .store(.castle), to: .store(.topDeck), hour: 10, knowsEvents: false).minutes <= 10,
+              "the two game shops are not close")
+        check(store.drive(from: .home, to: .home, hour: 10).minutes == 0, "a drive to the same place took time")
+        // The mood, the event, and the gas price come from the seed, so they repeat.
+        let events = (0..<200).map { store.trafficEvent(day: $0) }
+        check(events.compactMap { $0 }.count > 4 && events.compactMap { $0 }.count < 40,
+              "\(events.compactMap { $0 }.count) traffic events in 200 days, not about 16")
+        check((0..<200).allSatisfy { store.trafficEvent(day: $0) == events[$0] } && store.trafficMood(day: 7) == store.trafficMood(day: 7),
+              "the traffic changed for the same day")
+        check(abs(store.gasPrice(day: 0) - Balance.gasStartPrice) < 0.001, "the gas price did not start at the real price")
+        let price300 = store.gasPrice(day: 300)
+        store.gasPriceCache = [:]
+        check(store.gasPrice(day: 300) == price300 && price300 >= Balance.gasFloor && price300 <= Balance.gasCeiling + Balance.gasSummerRise,
+              "the gas price was not stable, or left its range: \(price300)")
+        check(abs(midday.gas - (3.414 / Balance.carMPG * Balance.gasStartPrice)) < 0.02, "the gas cost of the drive was \(midday.gas)")
+        // An event delays a drive that passes near it, and only the real drive knows it.
+        if let day = (0..<400).first(where: { store.trafficEvent(day: $0) != nil }), let e = store.trafficEvent(day: day) {
+            let near: [Place] = [.home, .store(.target), .store(.walmart), .store(.gamestop), .store(.club), .store(.castle), .storage, .job]
+            if let pair = near.flatMap({ a in near.map { (a, $0) } }).first(where: { a, b in
+                a != b && GameStore.distance(from: e.point, toSegment: store.point(of: a), store.point(of: b)) <= Balance.trafficEventMiles
+            }) {
+                let real = store.drive(from: pair.0, to: pair.1, hour: e.from + 0.5, day: day)
+                let plan = store.drive(from: pair.0, to: pair.1, hour: e.from + 0.5, day: day, knowsEvents: false)
+                check(real.event == e && real.minutes == plan.minutes + e.delay, "the traffic event did not delay the drive")
+            }
+        }
+        // The Better car drives faster and uses less gas.
+        store.data.upgrades.append(Upgrade.betterCar.rawValue)
+        let better = store.drive(from: .home, to: .store(.target), hour: 10, knowsEvents: false)
+        check(better.minutes < midday.minutes && better.gas < midday.gas, "the Better car was not faster or cheaper")
+    }
+
     private func fresh() {
         store.startRun()
         store.addTestCash(20_000)

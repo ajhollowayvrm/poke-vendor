@@ -174,6 +174,8 @@ struct GameData: Codable {
     var lastReport: SavedReport?
     var dayTally = DayTally()
     var morningWorth: Double?
+    /// The place the player is at now (docs/proposals/travel.md). Nil: home. An older save decodes it as home.
+    var location: Place?
 }
 
 /// A save from an older build can miss newer fields. Each missing field takes its default, so an update never wipes a run.
@@ -194,6 +196,7 @@ extension GameData {
         lastReport = v(.lastReport, lastReport)
         dayTally = v(.dayTally, dayTally)
         morningWorth = v(.morningWorth, morningWorth)
+        location = v(.location, location)
         ledger = v(.ledger, ledger)
         activity = v(.activity, activity)
         jobIndex = v(.jobIndex, jobIndex)
@@ -310,6 +313,9 @@ final class GameStore {
     @ObservationIgnored var currentStreamPeakViewers = 0
     /// The hub's market pulse, by the day and the card counts (Model/HubSummary.swift). The trend moves only at End Day.
     @ObservationIgnored var hubMoverCache: (key: [Int], mover: HubMover?)?
+    /// The gas price by day (Model/Travel.swift). The seeded walk is the same each time, so the cache never goes stale
+    /// for a run. A new run clears it.
+    @ObservationIgnored var gasPriceCache: [Int: Double] = [:]
     /// The account that money uses now, when a call sets it (`asBusiness`, Model/BusinessAccount.swift). Nil: the
     /// counter session decides, or the personal account.
     @ObservationIgnored var accountOverride: MoneyAccount?
@@ -678,6 +684,9 @@ final class GameStore {
 
     func startRun() {
         data = GameData()
+        // A new run has a new market seed, so the caches that come from the seed start again.
+        gasPriceCache = [:]
+        hubMoverCache = nil
         counterSession = nil
         activeEvent = nil
         activeStream = nil

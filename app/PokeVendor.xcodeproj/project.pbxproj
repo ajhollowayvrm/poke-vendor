@@ -24,6 +24,7 @@
 		0B64F9CA51E7C74EBA58A377 /* gym-challenge-1st-edition.json in Resources */ = {isa = PBXBuildFile; fileRef = AB1C957636EDC5EFEE0853E3 /* gym-challenge-1st-edition.json */; };
 		0B6CE3F969776442C748F954 /* StoreGrowthViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 062B034B3D8890FD6A19F10F /* StoreGrowthViews.swift */; };
 		0C4343AE15D1C4DD4B064E5F /* dragon.json in Resources */ = {isa = PBXBuildFile; fileRef = 0F522C90FE86AD311AB076F5 /* dragon.json */; };
+		0C82F670681D63A54F1B9426 /* Travel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2FEE93EA960D45592596386 /* Travel.swift */; };
 		0CFAD014F3343BA39A16ABE0 /* SaleProblems.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCC08691AB0384D342F8CF4F /* SaleProblems.swift */; };
 		0DA16800B91CA2E47D1F10BC /* GameCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72B8DDD2771C5F7B9863D6CE /* GameCalendar.swift */; };
 		0DEB20EFC77A0CE1EDB51B4E /* ShowDayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20845FB5280BA69E0BC46DC /* ShowDayView.swift */; };
@@ -550,6 +551,7 @@
 		A0DE4A3A88218162B90C004E /* darkness-ablaze.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "darkness-ablaze.json"; sourceTree = "<group>"; };
 		A0F8FE73178F1D0515A4ECD8 /* unseen-forces.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "unseen-forces.json"; sourceTree = "<group>"; };
 		A28FE1FAED611C80FC163221 /* InventoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InventoryView.swift; sourceTree = "<group>"; };
+		A2FEE93EA960D45592596386 /* Travel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Travel.swift; sourceTree = "<group>"; };
 		A3F552694C9F4F5D41E1A6AC /* fossil-1st-edition.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "fossil-1st-edition.json"; sourceTree = "<group>"; };
 		A54CEBF267C5CF60E282DE79 /* journey-together.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "journey-together.json"; sourceTree = "<group>"; };
 		A57A043178AAD3F6388A8E3D /* StoreStaff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreStaff.swift; sourceTree = "<group>"; };
@@ -996,6 +998,7 @@
 				A57A043178AAD3F6388A8E3D /* StoreStaff.swift */,
 				20D2A072C747DEAB8413196A /* Supplies.swift */,
 				AB5F86050C95B7226F93873C /* Taxes.swift */,
+				A2FEE93EA960D45592596386 /* Travel.swift */,
 				3946D786540E6C06E3BB91E4 /* Upgrades.swift */,
 				EEB56BD1BA5568BA2330E6A5 /* Vending.swift */,
 				E045FCAD07023E23A8B677B4 /* Vendors.swift */,
@@ -1511,6 +1514,7 @@
 				E3EB2628FB161B844BE56FE1 /* TableLayout.swift in Sources */,
 				3209FBD08DDC8BAF97DF52E0 /* TaxBox.swift in Sources */,
 				0995BCAC20317ADD99AB997E /* Taxes.swift in Sources */,
+				0C82F670681D63A54F1B9426 /* Travel.swift in Sources */,
 				55DF9565657BEF05FD62398E /* UnboxView.swift in Sources */,
 				10FF285F3BF4A21924331909 /* Upgrades.swift in Sources */,
 				480ED1135C7167834012A28F /* UpgradesView.swift in Sources */,
