@@ -6,10 +6,14 @@ struct StoreRunPlanner: View {
     @Environment(AppNav.self) private var nav
     @State private var chosen: [LocalStore] = []
     @State private var message: String?
+    /// The run waits at each stop where the vendor comes soon. Only with the route planner, which shows the waits.
+    @AppStorage("runWaitsForVendors") private var waitForVendors = true
 
     var body: some View {
         let route = store.plannedRoute(chosen)
-        let hours = Double(chosen.count) * store.storeStopHours
+        let waits = waitForVendors && store.hasUpgrade(.routePlanner)
+        let plan = store.runPlan(route, waits: waits)
+        let hours = plan?.hours ?? Double(chosen.count) * store.storeStopHours
         VStack(spacing: 12) {
             VStack(spacing: 0) {
                 ForEach(LocalStore.allCases, id: \.self) { s in
@@ -31,7 +35,7 @@ struct StoreRunPlanner: View {
                                     }
                                 }
                                 Spacer()
-                                Text("40m").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                Text(formatHours(store.storeStopHours)).font(.caption.monospaced()).foregroundStyle(Theme.muted)
                             }
                             .contentShape(Rectangle())
                         }
@@ -56,10 +60,10 @@ struct StoreRunPlanner: View {
 
             if let message { Banner(text: message, color: Theme.orange) }
 
-            let start = store.slot(for: hours)
-            if store.hasUpgrade(.routePlanner), !chosen.isEmpty, let start { routeBox(route, start: start) }
+            let start = plan?.start
+            if store.hasUpgrade(.routePlanner), !chosen.isEmpty, let plan { routeBox(route, times: plan.times) }
             Button {
-                guard let start = store.startStoreRun(route) else {
+                guard plan != nil, let start = store.startStoreRun(route, autoWait: waits) else {
                     message = "You do not have \(formatHours(hours)) free today."
                     return
                 }
@@ -77,27 +81,38 @@ struct StoreRunPlanner: View {
         }
     }
 
-    /// The route planner: the order of the stops and the arrival time of each. Read only: it writes no state.
-    private func routeBox(_ route: [LocalStore], start: Double) -> some View {
+    /// The route planner: the order of the stops, the arrival time of each, and the waits for vendors. The switch is a
+    /// device setting. The run itself writes the state.
+    private func routeBox(_ route: [LocalStore], times: [GameStore.RunStopTime]) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("ROUTE").font(.system(size: 11, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
-            ForEach(Array(route.enumerated()), id: \.element) { i, s in
-                let arrive = start + Double(i) * store.storeStopHours
+            HStack {
+                Text("ROUTE").font(.system(size: 11, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
+                Spacer()
+                Toggle("Wait for vendors", isOn: $waitForVendors).font(.caption).fixedSize()
+            }
+            ForEach(Array(zip(route, times).enumerated()), id: \.element.0) { i, pair in
+                let (s, time) = pair
                 let slot = store.vendorSlot(s)
                 let vendorToday = store.vendorKnown(s) && slot.weekday == store.weekday
                 HStack(alignment: .firstTextBaseline) {
                     Text("\(i + 1). \(s.rawValue)").font(.subheadline)
                     Spacer()
-                    Text("arrive \(GameStore.clock(arrive))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text("arrive \(GameStore.clock(time.arrive))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                 }
-                if vendorToday {
-                    Text(arrive >= slot.hour ? "Vendor came at about \(GameStore.clock(slot.hour)). You arrive after it."
-                                              : "Vendor comes at about \(GameStore.clock(slot.hour)). You arrive before it.")
-                        .font(.caption)
-                        .foregroundStyle(arrive >= slot.hour ? Theme.cyan : Theme.orange)
+                if time.wait > 0 {
+                    Text("Vendor comes at about \(GameStore.clock(slot.hour)). You wait \(formatHours(time.wait)) for it.")
+                        .font(.caption).foregroundStyle(Theme.cyan)
+                } else if vendorToday, time.arrive >= slot.hour {
+                    Text("Vendor came at about \(GameStore.clock(slot.hour)). You arrive after it.")
+                        .font(.caption).foregroundStyle(Theme.cyan)
+                } else if vendorToday {
+                    let gap = store.vendorWaitGap(s, arrival: time.arrive)
+                    Text("Vendor comes at about \(GameStore.clock(slot.hour)). You arrive before it."
+                         + (gap.map { " You can wait \(formatHours($0)) at the store." } ?? ""))
+                        .font(.caption).foregroundStyle(Theme.orange)
                 }
             }
-            Text("Chains with a vendor today come after your other known chains, by vendor hour. Game shops fill the time before a vendor, so you arrive after it comes. Unknown chains come last.").font(.caption2).foregroundStyle(Theme.muted)
+            Text("Chains with a vendor today come after your other known chains, by vendor hour. Game shops fill the time before a vendor, so you arrive after it comes. Unknown chains come last. With Wait for vendors on, the run waits at a stop when its vendor comes within \(formatHours(Balance.vendorWaitMax)), and the later stops move.").font(.caption2).foregroundStyle(Theme.muted)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -148,6 +163,8 @@ struct StoreRunView: View {
     @State private var waited = 0.0
     @State private var spent = 0.0
     @State private var bought: [String] = []
+    /// The hours the run waited for the vendor at this stop on its own (`StoreRunState.autoWait`), for the line.
+    @State private var autoWaited: Double?
     /// Someone who came up to the player at this stop (docs/28-messages-and-encounters.md).
     @State private var encounter: ShopEncounter?
     @State private var encounterResult: String?
@@ -182,10 +199,12 @@ struct StoreRunView: View {
             } else {
                 for s in stops where s.isGameShop { startPoints[s] = store.shop(s).points }
             }
+            autoWaitHere()
             rollEncounter()
         }
         .onChange(of: index) { _, now in
             store.updateStoreRun { $0.index = now }
+            autoWaitHere()
             rollEncounter()
         }
         .onChange(of: waited) { _, now in store.updateStoreRun { $0.waited = now } }
@@ -194,6 +213,16 @@ struct StoreRunView: View {
     }
 
     private func arrival(_ i: Int) -> Double { startHour + Double(i) * store.storeStopHours + waited }
+
+    /// With "Wait for vendors" on, the run waits at this stop when the vendor comes soon. After a wait, the arrival is
+    /// at the vendor hour, so a resumed run does not wait twice.
+    private func autoWaitHere() {
+        autoWaited = nil
+        guard index < stops.count, store.data.activeStoreRun?.autoWait == true,
+              let hours = store.waitForVendor(stops[index], arrival: arrival(index)) else { return }
+        waited += hours
+        autoWaited = hours
+    }
 
     private func stopView(_ s: LocalStore) -> some View {
         let shelf = store.shelf(at: s, hour: arrival(index))
@@ -225,6 +254,10 @@ struct StoreRunView: View {
                         }
                     }
                     if let notice = store.retailNotice { Banner(text: notice, color: Theme.orange) }
+                    if let autoWaited {
+                        Text("You waited \(formatHours(autoWaited)) for the vendor.").font(.caption).foregroundStyle(Theme.cyan)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     if let gap = store.vendorWaitGap(s, arrival: arrival(index)) {
                         Button("Wait for the vendor · \(formatHours(gap))") {
                             if let hours = store.waitForVendor(s, arrival: arrival(index)) { waited += hours }

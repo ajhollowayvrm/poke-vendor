@@ -1042,7 +1042,7 @@ final class GameStore {
 
     /// Starts a store run: the whole trip is one block of time. Returns the hour that the run starts, or nil.
     @discardableResult
-    func startStoreRun(_ stores: [LocalStore]) -> Double? {
+    func startStoreRun(_ stores: [LocalStore], autoWait: Bool = false) -> Double? {
         let hours = Double(stores.count) * storeStopHours
         guard !stores.isEmpty, let start = slot(for: hours), spendHours(hours) else { return nil }
         for s in stores where s.isGameShop {
@@ -1054,7 +1054,7 @@ final class GameStore {
         rollCarBreakIn(trip: "the store run")
         // The run's progress goes into the save, so a quit can resume it (docs/40-resume-events.md).
         let points = Dictionary(uniqueKeysWithValues: stores.filter(\.isGameShop).map { ($0.rawValue, shop($0).points) })
-        data.activeStoreRun = StoreRunState(stops: stores, startHour: start, startPoints: points)
+        data.activeStoreRun = StoreRunState(stops: stores, startHour: start, autoWait: autoWait ? true : nil, startPoints: points)
         arrive(at: stores[0], hour: start)
         save()
         return start

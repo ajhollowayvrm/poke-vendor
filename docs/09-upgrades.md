@@ -96,7 +96,7 @@ See [15-selling.md](15-selling.md).
 | Price tracker app | $200 | Market news comes 2 days before the prices start to move. The morning report says "Price tracker". |
 | Reprint radar | $200 | Shows which sealed products the player holds are in a reprint wave or an out-of-print notice, and the chance of a flipper dump. It shows the lines in the Flippers and stores box on the Market screen, and on the sealed item screen. It reads the print news and the flipper state, and it changes no price. Needs the price tracker app. |
 | Seal inspection kit | $160 | The tape and label check works on any sealed product, not only cases. It shows the tell of a reseal 2 times as often. A professional reseal still shows nothing. Each item gets one check. |
-| Route planner app | $120 | The store run planner puts the chosen stops in an order. Known chains whose vendor day is not today come first. Chains whose vendor comes today come next, by vendor hour, so each one arrives after a vendor hour that the player already knows. Chains with an unknown vendor hour stay in the order the player chose, at the end. It shows the arrival time of each stop. |
+| Route planner app | $120 | The store run planner puts the chosen stops in an order. Known chains whose vendor day is not today come first. Chains whose vendor comes today come next, by vendor hour, so each one arrives after a vendor hour that the player already knows. Chains with an unknown vendor hour stay in the order the player chose, at the end. It shows the arrival time of each stop, and it can plan a wait at each stop whose vendor comes soon. |
 | Machine map app | $60 | An official card machine restock is posted 4 days ahead, not 2. |
 
 See [12-acquiring-product.md](12-acquiring-product.md) and

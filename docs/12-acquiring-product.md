@@ -164,7 +164,13 @@ a restock alert covers the chain. The order is:
 3. Chains with an unknown vendor hour, and game shops, in the order
    that the player chose.
 
-The planner shows the arrival time of each stop.
+The planner shows the arrival time of each stop. It also has a **Wait
+for vendors** switch (on by default, a device setting). With it on, the
+run waits at a stop when the vendor of that chain comes within 2 hours
+of the arrival, the same rule as the "Wait for the vendor" button in the
+run. Each later stop moves by the wait, and the run's end time includes
+it. The planner shows each wait. With the switch off, a stop that comes
+before its vendor says how long the player can wait there.
 
 A store run is different from camping. Camping targets a restock day
 that the calendar posts 2 to 3 days ahead (see

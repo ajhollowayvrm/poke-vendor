@@ -584,6 +584,40 @@ extension GameStore {
         return route + shops.map(\.element) + unknown.map(\.element)
     }
 
+    /// One stop of a planned run: the arrival hour, and the hours the run waits there for the vendor.
+    struct RunStopTime: Hashable {
+        let arrive: Double
+        let wait: Double
+    }
+
+    /// The arrival and the wait of each stop, from `start`. With `waits`, the run waits at each stop where the vendor
+    /// comes within `vendorWaitMax` (the same rule as the run's "Wait for the vendor"), and each later stop moves by it.
+    func routeTimes(_ route: [LocalStore], start: Double, waits: Bool) -> [RunStopTime] {
+        var out: [RunStopTime] = []
+        var clock = start
+        for s in route {
+            let wait = waits ? vendorWaitGap(s, arrival: clock) ?? 0 : 0
+            out.append(RunStopTime(arrive: clock, wait: wait))
+            clock += wait + storeStopHours
+        }
+        return out
+    }
+
+    /// The start, the total hours, and the stop times of a run today, waits included. Nil: it does not fit today.
+    /// A wait can make the run cross the work shift, so the start is found again for the longer run.
+    func runPlan(_ route: [LocalStore], waits: Bool) -> (start: Double, hours: Double, times: [RunStopTime])? {
+        let base = Double(route.count) * storeStopHours
+        guard !route.isEmpty, var start = slot(for: base) else { return nil }
+        for _ in 0..<2 {
+            let times = routeTimes(route, start: start, waits: waits)
+            let hours = base + times.reduce(0) { $0 + $1.wait }
+            guard let fit = slot(for: hours) else { return nil }
+            if fit == start { return (start, hours, times) }
+            start = fit
+        }
+        return nil
+    }
+
     /// The hours to wait at a stop for the vendor: the stop is on the vendor day, before the vendor hour, within
     /// `vendorWaitMax` hours, and the player knows the slot (seen it, or an alert covers the chain). Nil otherwise.
     func vendorWaitGap(_ store: LocalStore, arrival: Double) -> Double? {

@@ -841,8 +841,10 @@ struct HubView: View {
     }
 }
 
+/// Hours as "2h", "1h 30m", or "30m". Under an hour, the hours part does not show.
 func formatHours(_ h: Double) -> String {
     let m = Int((h * 60).rounded())
+    if m < 60 { return "\(m)m" }
     return m % 60 == 0 ? "\(m / 60)h" : "\(m / 60)h \(m % 60)m"
 }
 

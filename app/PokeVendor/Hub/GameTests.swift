@@ -3775,6 +3775,13 @@ final class GameTests {
         check(store.vendorWaitGap(.walmart, arrival: slot.hour - 1) == 1, "a known vendor day gave no wait")
         check(store.vendorWaitGap(.walmart, arrival: slot.hour - 3) == nil && store.vendorWaitGap(.walmart, arrival: slot.hour) == nil,
               "a wait ignored its limits")
+        // The planner's "Wait for vendors": the wait at a stop moves every later stop.
+        let step = store.storeStopHours
+        let times = store.routeTimes([.walmart, .castle], start: slot.hour - 1, waits: true)
+        check(times.count == 2 && abs(times[0].wait - 1) < 0.001 && abs(times[1].arrive - (slot.hour + step)) < 0.001,
+              "the planned wait did not move the next stop: \(times)")
+        check(store.routeTimes([.walmart, .castle], start: slot.hour - 1, waits: false).allSatisfy { $0.wait == 0 },
+              "the planner waited with waits off")
         for i in store.data.rivals.indices { store.data.rivals[i].hostility = 1 }
         let hour = store.data.hour
         let waited = store.waitForVendor(.walmart, arrival: slot.hour - 1)
