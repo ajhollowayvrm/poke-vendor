@@ -17,6 +17,11 @@ extension HubView {
             RetailSim(store: store, flipper: args.contains("flipper"), shop: args.contains("shop")).run(days: days)
             return
         }
+        // Balance aid: `-earlysim` measures the early-game systems (Hub/EarlySim.swift). It replaces the save.
+        if args.contains("-earlysim") {
+            EarlySim(store: store).run()
+            return
+        }
         // Speed aid: `-bench` fills a big save and times the hub's storage and auction numbers.
         if args.contains("-bench") {
             store.startRun()

@@ -1,8 +1,8 @@
 # Proposal: the early game, before the store
 
-**Status: approved plan, not built** (2026-11-30). AJ asked for the features ("Make a plan to add all of those"), then
-answered the open choices (section 10) and removed the weekly goal board ("Goals aren't realistic. Remove it"). Build it
-in a new session, phase by phase.
+**Status: built** (2026-11-30). AJ asked for the features ("Make a plan to add all of those"), then answered the open
+choices (section 10) and removed the weekly goal board ("Goals aren't realistic. Remove it"). Each system has its own
+doc: 43 to 49. Section 11 lists the changes from this plan.
 
 ## The problem
 
@@ -196,3 +196,28 @@ the whole collection more than once per body. The weekly stock comes from seeds,
 4. **The weekly goal board:** removed. AJ: "Goals aren't realistic. Remove it."
 5. **Deals at work:** yes, the boss warning as planned in section 5.
 6. **The business name:** free once, then $50 for each rename, as planned in section 7.
+
+## 11. Changes from the plan (2026-11-30)
+
+The build follows the plan. These points differ, because the code works another way or because the plan left a gap:
+
+1. **The hunting stock:** the first visit of a week rolls the stock, and the save keeps it. A reload shows the same
+   stock. The plan said "rolled from the week's seed".
+2. **The pawn shop and the antique mall caps:** the first balance run gave a weekly stock of $8,000 to $15,000. The
+   build caps pawn slabs at $1,500, pawn sealed at $600, and antique sealed at $800. The antique mall sells an old
+   collection, not an estate collection.
+3. **The camera upgrade:** no camera upgrade exists before the store. The Locked display case upgrade halves the
+   showcase theft.
+4. **The antique mall screen:** the booth box is at the antique mall stop. The Rented space screen holds every rental.
+5. **The Today row for overnight sales:** the morning report lists each sale and each theft.
+6. **Late shipments:** eBay and TCGplayer had no late shipment. A sale ships late on 0.5% of sales, and on 15% of sales
+   when the player has no shipping supplies. Whatnot has no level (answer 2), so a late Rip & Ship order changes no
+   level.
+7. **The sell chance:** the game rolls a listing's sale each day (`rollSale`), not once at the listing. The level factor
+   multiplies the daily roll.
+8. **The flea market gate:** a table at the gate needs an arrival by 7:30 AM.
+9. **Deals at work:** the message comes at End Day of the work day, not at 5 PM. A trade is a new message kind.
+10. **Receipts:** the game has no receipt screen. The business name shows on the hub title, the social screen, and the
+    lease default.
+11. **Delivery trips:** the restaurant is 0.3 to 2.5 miles from the driver. With a restaurant anywhere in town, a shift
+    made only 1.3 drops an hour.

@@ -254,7 +254,10 @@ extension GameStore {
         let stock = showStock
         let ids = stock.cards.filter { !$0.pc }.map(\.id) + stock.sealed.filter { !$0.pc && !$0.isCase }.map(\.id)
         guard !ids.isEmpty else { return }
-        let chance = Balance.carBreakInChance * (hasUpgrade(.lockedCase) ? Balance.lockedCaseFactor : 1)
+        var chance = Balance.carBreakInChance * (hasUpgrade(.lockedCase) ? Balance.lockedCaseFactor : 1)
+        #if DEBUG
+        if GameStore.noCarBreakIn { chance = 0 }
+        #endif
         guard Double.random(in: 0..<1) < chance else { return }
         let bag = Set(ids.shuffled().prefix(Int.random(in: 1...Balance.bagMaxItems)))
         _ = lose(bag, event: "A thief broke into your car on the way to \(trip) and took your bag:")
@@ -265,6 +268,8 @@ extension GameStore {
     #if DEBUG
     /// Test tool: replaces the chance of the night break-in.
     static var forceBreakIn: Double?
+    /// Test tool: no car break-in on a drive. A test that checks an item after a drive sets it.
+    static var noCarBreakIn = false
     #endif
 
     /// End Day: a night break-in at the own store. The chance grows with the sealed value inside. The thieves take the

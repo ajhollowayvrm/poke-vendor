@@ -55,6 +55,13 @@ tracks four separate currencies, and any one of them can be your route there.
 - [33-collections.md](33-collections.md) — whole collections at the table and the store counter (all of it or cherry-picked, for cash, store credit, or a trade), grading advice with the choice to lie and buy, and blind eBay collection lots.
 - [34-flippers-and-retail-limits.md](34-flippers-and-retail-limits.md) — how big stores release hot sealed product: vendor days and batches, purchase limits and the strictness ladder, scalper heat and store bans, rival flippers, flipper pressure and the flipper dump, the Walmart drawing and the Target.com drop, the checkout bot, restock alerts, the warehouse club, official card machines, shows that ban in-print sealed, the opened-at-MSRP offer, and price gouging.
 - [35-callouts.md](35-callouts.md) — the hidden log of shady acts and its 14 kinds, discovery, public callouts and heat, the four replies, rival callouts and credibility, receipts, player callouts, the record, the kid gift, sponsors, and gouge.
+- [43-hunting-places.md](43-hunting-places.md) — thrift stores, the antique mall, and the pawn shop: the weekly stock, the visit, and the hidden quality that the player learns.
+- [44-rented-space.md](44-rented-space.md) — a rented showcase at a game shop or a booth at the antique mall: rent, the host cut, sales, theft, and restocking at the place.
+- [45-seller-levels.md](45-seller-levels.md) — seller levels on eBay and TCGplayer from 90 days of sales, problems, and late shipments.
+- [46-flea-market.md](46-flea-market.md) — the weekend flea market: a table or a walk-in, a casual crowd, and sellers with old cards.
+- [47-deals-at-work.md](47-deals-at-work.md) — coworkers who buy, sell, and trade, and the boss's warnings.
+- [48-business-name.md](48-business-name.md) — the business name and business cards.
+- [49-delivery-side-job.md](49-delivery-side-job.md) — the delivery app: shifts, drops on the town map, pay, and gas.
 
 ## Open topics
 

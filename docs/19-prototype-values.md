@@ -795,6 +795,33 @@ See [proposals/travel.md](proposals/travel.md). Code: `Model/Travel.swift`, `Mod
 | Vending visit | 20 minutes, 25 at the mall |
 | Late to work | The late minutes are unpaid. 3 late days in a week count as one skipped day |
 
+## The early game
+
+From `docs/proposals/early-game.md`. `-earlysim` measures the delivery pay, the rental sales, and the weekly hunting
+stock.
+
+| Value | Prototype |
+|---|---|
+| Hunting places | Thrift stores (2.5, 6) and (9.5, 10), the antique mall (1.5, 4), the pawn shop (8.5, 8) |
+| Hunting visit | 10 minutes to look, 1.5 minutes an item, and the checkout line |
+| Hidden quality | 0.6 to 1.4 for each place and run. The note after 3 visits with a find (a find: market ≥ 1.3 × price and $3 over it), or "Mostly junk" after 6 visits with fewer than 2 |
+| Thrift store | 0 to 1 picked-over binder at 15% to 45% of its dealer value (each card of $40 or more stays with 30% × quality), a bulk box 70% of weeks at 20% to 60% of its market, 1 to 4 loose packs of $60 or less at 40% to 100% of market, 2 to 5 cheap singles at $1 or $2, a good old single at $2 to $5 with 15% × quality |
+| Antique mall | 4 to 8 vintage singles and 1 to 3 old sealed products (up to $800) at 85% to 115% of market, or 60% to 80% with 10% × quality. An old collection 50% of weeks |
+| Pawn shop | 3 to 6 slabs (up to $1,500) and 2 to 4 sealed products ($20 to $600) at 75% to 92% of market. A better shop asks less |
+| Hunting fakes | Thrift 8%, antique mall 10%, pawn shop sealed 10%, pawn shop slabs 1% (base rates) |
+| Weekly hunting stock (measured) | Thrift: 7 items, $78 for $146 of market. Antique mall: 8 items, $2,621 for $2,863. Pawn shop: 7 items, $869 for $1,074 |
+| Showcase | $60 for each 4 weeks, 8% cut, 30 cards or slabs, 3.5% a day at market, 0.5% theft in 4 weeks (half with the Locked display case) |
+| Booth | $120 for each 4 weeks, 10% cut, 60 items, 2.5% a day at market (× 1.8 on weekends, × 0.5 over $200), 1% theft in 4 weeks |
+| Rental sales (measured) | 15 cards at market in a showcase: 9 sold, $147 net in 4 weeks. 30 items in the booth: 18 sold, $297 net |
+| Seller levels | Rated: 20 sales, under 4% problems (−0.5 fee points, × 1.05). Top Rated: 75 sales, under 2%, no late shipment in 30 days (−1.5, × 1.12). Below standard: over 8% or 3 late in 30 days (+2, × 0.85). The rate divides by at least 10 sales |
+| Late shipments | 0.5% of eBay and TCGplayer sales, 15% when the player has no shipping supplies |
+| Flea market | Saturday and Sunday, 7 AM to 1 PM, at (10.5, 4.5). Table $25 (the day before, or at the gate by 7:30 AM). Walk-in $3. 16 buyers a morning, most spend $50 or less. 3 to 6 sellers |
+| Deals at work | 12% of work days, +1.5 points for each reputation tier, up to 25%. Coworker buys at 85% to 105% of market, sells a binder at 30% to 70% of its dealer value, trades at 80% to 120% of value |
+| The boss | More than 2 deals at work in a week: a warning. 3 warnings in 8 weeks: an unexcused skip |
+| Business name | Free once, $50 for each rename, 30 letters at most |
+| Business cards | $20 for 250. One for each buyer at a table. Contact chance × 1.25 |
+| Delivery | $4 a drop, $1.10 a mile, tips 0% to 30%, shifts of 1 to 4 hours, 2.5 orders an hour (× 1.4 from 5 to 8 PM), 5% bad rating days at 70% pay. Measured: about $16 net an hour at lunch, $18 at dinner |
+
 ## The save file
 
 | Value | Number |

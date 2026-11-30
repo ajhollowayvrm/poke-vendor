@@ -1252,6 +1252,9 @@ final class GameTests {
         check(abs(beforeRent - store.cash - StorageSize.small.rent) < 0.01, "renting the unit did not charge the first month")
         check(store.moveToStorage([box.id]) == 0, "an item moved with no visit")
         let hour = store.data.hour
+        // A thief in the car on the drive to the unit could take the box.
+        GameStore.noCarBreakIn = true
+        defer { GameStore.noCarBreakIn = false }
         check(store.visitStorage(), "a visit was refused")
         check(abs(store.data.hour - hour - Balance.storageVisitHours) < 0.01 || store.data.hour > hour, "a visit took no time")
         let homeBefore = store.homeSpaceUsed

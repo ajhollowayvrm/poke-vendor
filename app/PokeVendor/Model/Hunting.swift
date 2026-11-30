@@ -30,10 +30,13 @@ extension Balance {
     /// The antique mall prices near market. Some items are under, more at a better mall.
     static let antiqueShare = 0.85...1.15
     static let antiqueStealShare = 0.6...0.8
-    static let antiqueStealChance = 0.15
-    static let antiqueSealedCap = 3000.0
+    static let antiqueStealChance = 0.10
+    static let antiqueSealedCap = 800.0
+    /// The most market of a pawn shop slab and a pawn shop sealed product.
+    static let pawnSlabCap = 1500.0
+    static let pawnSealedCap = 600.0
     /// The pawn shop sells what people did not pay back for, at this share of market. A better shop is cheaper.
-    static let pawnSaleShare = 0.70...0.90
+    static let pawnSaleShare = 0.75...0.92
 }
 
 extension LocalStore {
@@ -151,7 +154,7 @@ extension GameStore {
         switch shop {
         case .thriftWest, .thriftEast:
             // An old binder that people picked over: most of the good cards are gone, more so at a poor store.
-            for _ in 0..<Int.random(in: 0...2) {
+            for _ in 0..<Int.random(in: 0...1) {
                 let theme: CollectionTheme = [.childhoodBinder, .modernBinder, .mixedBox].randomElement() ?? .mixedBox
                 var lot = CollectionLot.make(theme, fakes: .thrift, tired: tired)
                 lot.pieces = lot.pieces.filter { $0.market < 40 || Double.random(in: 0..<1) < Balance.thriftHitKeep * q }
@@ -211,9 +214,9 @@ extension GameStore {
                 add(VendorItem(goods: .sealed(p), price: 0, market: p.market), price: price(p.market), source: .antique)
             }
             if Double.random(in: 0..<1) < 0.5 {
-                let lot = CollectionLot.make(.estate, fakes: .antique, tired: tired)
+                let lot = CollectionLot.make(.childhoodBinder, fakes: .antique, tired: tired)
                 if lot.market > 0 {
-                    out.append(HuntItem(id: id(), lot: lot, lotName: "Estate collection", price: price(lot.dealValue)))
+                    out.append(HuntItem(id: id(), lot: lot, lotName: "Old collection", price: price(lot.dealValue)))
                 }
             }
         case .pawnShop:
@@ -221,16 +224,16 @@ extension GameStore {
             let top = Balance.pawnSaleShare.upperBound - (q - Balance.huntQuality.lowerBound) / 0.8 * 0.1
             let share = Balance.pawnSaleShare.lowerBound...max(Balance.pawnSaleShare.lowerBound + 0.05, top)
             for _ in 0..<Int.random(in: 3...6) {
-                guard let (print, slug) = VendorFloor.randomPrint(from: old + Balance.modernSets, minMarket: 30) else { continue }
+                guard let (print, slug) = VendorFloor.randomPrint(from: old + Balance.modernSets, minMarket: 30, maxMarket: Balance.pawnSlabCap / 3) else { continue }
                 let grade = SlabGrade(company: Double.random(in: 0..<1) < 0.7 ? .psa : .cgc, grade: [7.0, 8, 9, 9, 10].randomElement() ?? 9)
                 let market = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, grade: grade).market
-                guard market > 0 else { continue }
+                guard market > 0, market <= Balance.pawnSlabCap else { continue }
                 add(VendorItem(goods: .slab(print, slug: slug, grade: grade), price: 0, market: market),
                     price: ShowSession.round(max(1, market * Double.random(in: share))), source: .shopCase)
             }
             for _ in 0..<Int.random(in: 2...4) {
                 let pool = VendorFloor.sealedPool(vintage: 0.05, older: 0.35)
-                guard let p = SetLibrary.catalog.filter({ pool.contains($0.homeSlug) && $0.market >= 20 && !$0.isStoreExclusive })
+                guard let p = SetLibrary.catalog.filter({ pool.contains($0.homeSlug) && $0.market >= 20 && $0.market <= Balance.pawnSealedCap && !$0.isStoreExclusive })
                     .randomElement(), !out.contains(where: { $0.item?.name == p.name }) else { continue }
                 add(VendorItem(goods: .sealed(p), price: 0, market: p.market),
                     price: ShowSession.round(max(1, p.market * Double.random(in: share))), source: .pawn)

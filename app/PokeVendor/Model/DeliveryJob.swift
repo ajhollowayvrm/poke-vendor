@@ -16,7 +16,8 @@ extension Balance {
     /// The wait at the restaurant and at the door, in minutes.
     static let deliveryPickupMinutes = 5.0
     static let deliveryDoorMinutes = 2.0
-    /// A customer lives this many miles from the restaurant.
+    /// The app sends the driver to a restaurant this many miles away, and the customer lives this far from it.
+    static let deliveryPickupDistance = 0.3...2.5
     static let deliveryDistance = 0.5...3.0
     /// A bad rating day: the chance, and the share of the pay that the player keeps.
     static let deliveryBadDayChance = 0.05
@@ -82,14 +83,17 @@ extension GameStore {
         func idleMinutes(_ hour: Double) -> Double {
             let rate = Balance.deliveryDropsPerHour * (hour >= 17 && hour < 20 ? Balance.deliveryDinnerFactor : 1)
             // The idle gap is the hour less the average drive time, spread over the drops.
-            return max(2, 60 / rate - 14) * Double.random(in: 0.5...1.5) * mood
+            return max(2, 60 / rate - 20) * Double.random(in: 0.5...1.5) * mood
         }
         clock += idleMinutes(clock) / 60
         for _ in 0..<40 {
-            let restaurant = MapPoint(x: Double.random(in: 1...11), y: Double.random(in: 1...11))
-            let angle = Double.random(in: 0..<(2 * .pi))
-            let reach = Double.random(in: Balance.deliveryDistance)
-            let customer = MapPoint(x: min(12, max(0, restaurant.x + cos(angle) * reach)), y: min(12, max(0, restaurant.y + sin(angle) * reach)))
+            func near(_ p: MapPoint, _ range: ClosedRange<Double>) -> MapPoint {
+                let angle = Double.random(in: 0..<(2 * .pi))
+                let reach = Double.random(in: range)
+                return MapPoint(x: min(12, max(0, p.x + cos(angle) * reach)), y: min(12, max(0, p.y + sin(angle) * reach)))
+            }
+            let restaurant = near(here, Balance.deliveryPickupDistance)
+            let customer = near(restaurant, Balance.deliveryDistance)
             let toFood = drive(from: here, to: restaurant, hour: clock, day: today)
             let toDoor = drive(from: restaurant, to: customer, hour: clock + toFood.hours, day: today)
             let minutes = toFood.minutes + Balance.deliveryPickupMinutes + toDoor.minutes + Balance.deliveryDoorMinutes

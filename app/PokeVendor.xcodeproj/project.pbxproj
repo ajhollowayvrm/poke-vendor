@@ -71,6 +71,7 @@
 		2A110313E4DF48760D91C70F /* StashPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 857F4F4DEEC4862AB44F347B /* StashPanel.swift */; };
 		2AF9A223A3257CE3B7510D1B /* hidden-legends.json in Resources */ = {isa = PBXBuildFile; fileRef = 8FC50C93732086290DFAC1F5 /* hidden-legends.json */; };
 		2C4D39E63CD069D24D99D501 /* roaring-skies.json in Resources */ = {isa = PBXBuildFile; fileRef = BCFB88631EA718ED0E77E2CE /* roaring-skies.json */; };
+		2C4E6A94D3341FBCD1CBD30A /* EarlySim.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23710A2A0152CA9BD54BEE1D /* EarlySim.swift */; };
 		2C508A8D9AEF8E80B5B1731B /* Cases.swift in Sources */ = {isa = PBXBuildFile; fileRef = 473D1EAA69AF94C328AA4929 /* Cases.swift */; };
 		2C680DA90FA527CB6B61BBDF /* breakpoint.json in Resources */ = {isa = PBXBuildFile; fileRef = E7E9769BEE2452CE9114E599 /* breakpoint.json */; };
 		2DA14E7BA1560F6058013971 /* StoreCredit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B2D4F0B41BB26895C1EE675 /* StoreCredit.swift */; };
@@ -388,6 +389,7 @@
 		201CF0C8665BF1729BF4B106 /* paldean-fates.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "paldean-fates.json"; sourceTree = "<group>"; };
 		20D2A072C747DEAB8413196A /* Supplies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Supplies.swift; sourceTree = "<group>"; };
 		22DCF071A80BA4398E968082 /* HubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubView.swift; sourceTree = "<group>"; };
+		23710A2A0152CA9BD54BEE1D /* EarlySim.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarlySim.swift; sourceTree = "<group>"; };
 		2383AC5B43DFCF54E5DC0845 /* GameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameTests.swift; sourceTree = "<group>"; };
 		23C2B171429CE525639B4B12 /* SellerLevelViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SellerLevelViews.swift; sourceTree = "<group>"; };
 		23D7D092A793895D57C01D44 /* PullBoxes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PullBoxes.swift; sourceTree = "<group>"; };
@@ -1079,6 +1081,7 @@
 				693B97517632F808C60DEBC0 /* CardStoreView.swift */,
 				1F3BA8BD31DC2985216CD192 /* ContactsView.swift */,
 				CA6F1FF505E8EAD66F3B93E1 /* DayPlanView.swift */,
+				23710A2A0152CA9BD54BEE1D /* EarlySim.swift */,
 				CA2FA35DDDFB87D7ABDF8394 /* FinanceViews.swift */,
 				E0678AC2694235093064DEC7 /* FlipperViews.swift */,
 				2383AC5B43DFCF54E5DC0845 /* GameTests.swift */,
@@ -1421,6 +1424,7 @@
 				E773086037F13A9C2D65807E /* DetailViews.swift in Sources */,
 				869037DECF6027DF1B3A910D /* DistributionLadder.swift in Sources */,
 				0A66AFC65E7CB88B56AD2DEA /* Distributor.swift in Sources */,
+				2C4E6A94D3341FBCD1CBD30A /* EarlySim.swift in Sources */,
 				A30688FAC3E1D24CCF9ED639 /* Effects.metal in Sources */,
 				61F0CDC4D2D73816839E7D55 /* EventResume.swift in Sources */,
 				7A35C872266C162E6BEC2E3D /* Events.swift in Sources */,
