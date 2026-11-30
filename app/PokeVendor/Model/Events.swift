@@ -25,6 +25,18 @@ extension GameStore {
             if day == s.openDay {
                 out.append(CalendarEntry(kind: .store, title: "Grand opening", detail: s.name))
             }
+            // The opening tasks with a day (Model/StoreOpening.swift).
+            if let p = openingPlan, day < s.openDay {
+                if p.licenseReadyDay == day {
+                    out.append(CalendarEntry(kind: .store, title: "Business license ready", detail: s.name))
+                }
+                if p.inspectionDay == day, !p.inspectionPassed {
+                    out.append(CalendarEntry(kind: .store, title: "Fire inspection", detail: "\(s.name) · the result comes at End Day"))
+                }
+                if isSoftOpenDay(day), !isSoftOpenDay(day - 1) {
+                    out.append(CalendarEntry(kind: .store, title: "Soft opening", detail: "\(s.name) · \(Int(Balance.softOpenTraffic * 100))% traffic"))
+                }
+            }
             let since = day - s.leaseDay
             if since > 0, since % Balance.rentCycleDays == 0 {
                 out.append(CalendarEntry(kind: .rent, title: "Store rent due", detail: "\(money(s.rent)) · \(s.name)"))

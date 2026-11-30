@@ -634,6 +634,11 @@ extension GameStore {
         out += ripShipCalendarEntries(day: day)
         let offset = day - data.day
         guard offset > 0 else { return out }
+        // A plug order lands at the End Day before its day, like the other deliveries (Model/Plug.swift).
+        let plugCases = data.plug.orders.filter { $0.state == .waiting && max($0.arrivesDay, data.day + 1) == day }.reduce(0) { $0 + $1.cases }
+        if plugCases > 0 {
+            out.append(CalendarEntry(kind: .delivery, title: "Plug delivery", detail: "\(plugCases) case\(plugCases == 1 ? "" : "s") · prepaid"))
+        }
         let scan = scan ?? calendarScan()
         let names = scan.onTheWay[offset] ?? []
         if !names.isEmpty {

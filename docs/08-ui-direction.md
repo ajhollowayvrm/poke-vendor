@@ -37,12 +37,16 @@ From the top:
 1. **The date and the clock.** The day and week count is in Settings
    (Your game), not on the hub.
 2. **Alerts.** Everything the player must do today, or a consequence
-   follows at End Day: the store shift, a store decision, a daily series
+   follows at End Day: the store shift, staff wages the business account
+   cannot pay, the business license and the fire inspection before the
+   opening, staff with low morale, a store decision, a daily series
    episode, a vlog, a scheduled stream, a callout, Rip & Ship orders,
    new messages and messages that end today, opportunities, special
    orders, cards a vendor holds, sponsor posts, grading reveals, bids
-   that are outbid on auctions that end today, rent, taxes, debt, bills
-   that are due, and a Pokemon Center drop. Each alert opens its
+   that are outbid on auctions that end today, a vending machine that
+   sits empty or jammed at a host, a home over its space limit (the
+   clutter fee), rent, taxes, debt, bills that are due, and a Pokemon
+   Center drop. Each alert opens its
    screen. With nothing to do, the box says so.
 3. **The tiles.** Cash, Collection, Followers, and Reputation. With a
    store, two more make three in a row: **Business** (the business
@@ -55,8 +59,11 @@ From the top:
    do with time: the job, a visit that waits (for example a store run in
    progress), a card show, the counter, meets, garage and estate sales, restocks to camp, card
    machines, vendor stock days from a restock alert (a tap opens the
-   store run), and drawing wins. Then the rest of today's calendar,
-   for example store events, payday, rent, and auctions. A tap on one
+   store run), and drawing wins. Then what happens at tonight's End
+   Day: a plug delivery, and a rival who can answer the player's reply
+   to a callout. Then the rest of today's calendar, for example store
+   events, payday, rent, auctions, and the opening tasks (the license,
+   the inspection, and the soft opening). A tap on one
    of those opens the calendar, and a link at the end opens the whole
    calendar. Messages, Go Live, and a plain store run are not here:
    messages has a tile, Go Live is on the Social screen, and a store

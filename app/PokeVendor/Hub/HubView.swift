@@ -184,6 +184,20 @@ struct HubView: View {
             out.append(HubAlert(id: "shift", icon: "storefront", text: "You run \(shop.name) today. Work the counter or lock up before End Day.",
                                 color: Theme.orange, action: go(.cardStore)))
         }
+        // With no money for the wages, the staff stay home (Model/CardStore.swift, storeDayEnd).
+        if store.cardStore != nil, store.storeOpenToday, !store.staffOnToday.isEmpty, !store.bizAfford(store.staffDailyWage) {
+            out.append(HubAlert(id: "wages", icon: "person.2",
+                                text: "The business account cannot pay today's staff wages of \(money(store.staffDailyWage)). The staff stay home. Move money into it.",
+                                color: Theme.orange, action: go(.wallet)))
+        }
+        out += openingAlerts(go: go)
+        // Unhappy staff can quit at the end of the week (Model/StoreStaff.swift).
+        let unhappy = store.staff.filter { $0.morale < Balance.quitMorale }
+        if let first = unhappy.first {
+            out.append(HubAlert(id: "morale", icon: "person.crop.circle.badge.exclamationmark",
+                                text: "\(unhappy.count == 1 ? first.name : "\(unhappy.count) staff") \(unhappy.count == 1 ? "has" : "have") low morale and can quit this week. A raise lifts morale.",
+                                color: Theme.orange, action: go(.business)))
+        }
         if let d = store.pendingDecision {
             out.append(HubAlert(id: "decision", icon: "questionmark.bubble",
                                 text: "\(d.kind.title): \(d.kind.yes.lowercased()) or \(d.kind.no.lowercased()). If you wait, the second choice happens.",
@@ -263,7 +277,23 @@ struct HubView: View {
             out.append(HubAlert(id: "bids", icon: "hammer", text: "You are outbid on \(outbid) auction\(outbid == 1 ? "" : "s") that end\(outbid == 1 ? "s" : "") today.",
                                 color: Theme.orange, action: go(.auctions)))
         }
+        // An outside host ends the contract when the machine sits empty or jammed for days (Model/Vending.swift).
+        for m in store.data.machines {
+            guard let host = m.host, host != .ownStore, m.stock.isEmpty || m.jammed else { continue }
+            // End Day sets `idleSince` after the day moves, so a machine that went empty today counts from tomorrow.
+            let since = m.idleSince ?? today + 1
+            let left = max(0, since + Balance.vendNeglectDays - 1 - today)
+            out.append(HubAlert(id: "vend-\(m.id)", icon: "square.grid.3x3",
+                                text: "Your vending machine at the \(host.rawValue.lowercased()) is \(m.jammed ? "jammed" : "empty"). The host ends the contract \(left == 0 ? "tonight" : left == 1 ? "tomorrow" : "in \(left) days").",
+                                color: left <= 1 ? Theme.orange : Theme.cyan, action: go(.vending)))
+        }
         // Money: rent, taxes, debt, and bills due today.
+        let over = store.homeOverflow
+        if over > 0 {
+            out.append(HubAlert(id: "clutter", icon: "shippingbox",
+                                text: "Your home is \(over) space\(over == 1 ? "" : "s") over its limit. The clutter fee is \(money(Double(over) * Balance.clutterFeePerSpace)) tonight. Rent a storage unit, or sell stock.",
+                                color: Theme.orange, action: go(.storage)))
+        }
         if store.daysUntilRent <= Balance.rentWarningDays {
             out.append(HubAlert(id: "rent", icon: "house",
                                 text: "Rent of \(money(store.rentNow)) is due in \(store.daysUntilRent) day\(store.daysUntilRent == 1 ? "" : "s"). You have \(money(store.cash)).",
@@ -300,6 +330,31 @@ struct HubView: View {
         if store.hasUpgrade(.dropDiscord), store.isPokemonCenterDropLive(day: today + 1) {
             out.append(HubAlert(id: "discord", icon: "bell", text: "Discord: a Pokemon Center drop is set for tomorrow.", color: Theme.cyan,
                                 action: go(.store(.pokemonCenter))))
+        }
+        return out
+    }
+
+    /// The required opening tasks (Model/StoreOpening.swift). The night before the opening, a missing task moves it.
+    private func openingAlerts(go: (AppRoute) -> () -> Void) -> [HubAlert] {
+        guard store.openingInProgress, let s = store.cardStore, let p = store.openingPlan else { return [] }
+        let today = store.day
+        var out: [HubAlert] = []
+        if p.licenseReadyDay == nil {
+            // The check runs at End Day on the day before the opening. The license must be ready by then.
+            let left = s.openDay - 1 - Balance.licenseDays - today
+            out.append(HubAlert(id: "license", icon: "doc.badge.plus",
+                                text: left < 0 ? "File the business license now. Without it, the opening moves \(Balance.openingDelayDays) days."
+                                    : "File the business license \(left == 0 ? "today" : "within \(left + 1) days"), or the opening moves.",
+                                color: left <= 1 ? Theme.orange : Theme.cyan, action: go(.cardStore)))
+        }
+        if !p.inspectionPassed, p.inspectionDay == nil, today >= s.leaseDay + Balance.inspectionFromDay {
+            // The inspector comes the next day, and the result comes at End Day.
+            let left = s.openDay - 2 - today
+            let fix = p.inspectionFailed ? " Pay \(money(Balance.inspectionFixCost)) for the fix, then book it again." : ""
+            out.append(HubAlert(id: "inspection", icon: "flame",
+                                text: (p.inspectionFailed ? "The fire inspection failed." : "Book the fire inspection.") + fix
+                                    + (left < 0 ? " The opening moves without it." : left == 0 ? " Book it today, or the opening moves." : ""),
+                                color: p.inspectionFailed || left <= 1 ? Theme.orange : Theme.cyan, action: go(.cardStore)))
         }
         return out
     }
@@ -384,6 +439,31 @@ struct HubView: View {
             Button { nav.path.append(.buyLocal) } label: {
                 ChevronRow(icon: "cart.badge.clock", title: "\(shop.rawValue) vendor stock",
                            detail: "About \(GameStore.clock(store.vendorSlot(shop).hour)) · from your alert · go on a store run", accent: true)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    /// Things that happen at tonight's End Day: a plug delivery (Model/Plug.swift), and a rival who can answer the
+    /// player's reply to a callout (Model/Callouts.swift, advanceCallouts).
+    @ViewBuilder private var tonightRows: some View {
+        let orders = store.data.plug.orders.filter { $0.state == .waiting && $0.arrivesDay <= store.day + 1 }
+        if !orders.isEmpty {
+            let cases = orders.reduce(0) { $0 + $1.cases }
+            Button { nav.path.append(.wholesale) } label: {
+                ChevronRow(icon: "shippingbox", title: "\(store.data.plug.name ?? "The plug") delivers tonight",
+                           detail: "\(cases) case\(cases == 1 ? "" : "s") · \(orders.map(\.productName).joined(separator: ", ")) · \(money(orders.reduce(0) { $0 + $1.total })) prepaid")
+            }
+            .buttonStyle(.plain)
+        }
+        ForEach(store.openCallouts.filter { c in
+            guard let reply = c.reply, reply == .deny || reply == .counter, c.replyDay == store.day, c.fallFrom == nil,
+                  case .rival(.rival) = c.accuser else { return false }
+            return true
+        }) { c in
+            Button { nav.path.append(.callouts) } label: {
+                ChevronRow(icon: "megaphone", title: "\(store.name(of: c.accuser)) can answer your reply tonight",
+                           detail: "Heat \(Int(c.heat)) · an answer adds heat")
             }
             .buttonStyle(.plain)
         }
@@ -602,6 +682,7 @@ struct HubView: View {
             }
             eventRows
             vendorRows
+            tonightRows
             calendarInfoRows
             Button { nav.path.append(.calendar) } label: {
                 HStack {
