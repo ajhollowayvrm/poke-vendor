@@ -9,6 +9,7 @@ struct HubView: View {
     @State private var meetupMessage: String?
     /// The meet the player tapped. A dialog asks: deal at a spot, or only browse.
     @State private var meetChoice: MeetKind?
+    @State private var fleaChoice = false
     @State private var confirmLockUp = false
     /// Today's store decision, opened from Plans for today (Model/StoreFloor.swift).
     @State private var decisionOpen = false
@@ -515,7 +516,7 @@ struct HubView: View {
 
     /// True when the Today box has no row for today after the job: no event, no tonight row, and no calendar entry.
     private func nothingToday(tonight: Tonight, info: [CalendarEntry]) -> Bool {
-        store.salesToday.isEmpty && store.restocksNow.isEmpty && store.machineRestocksNow.isEmpty && store.meetsToday.isEmpty
+        !store.fleaToday && !store.isFleaDay(store.day + 1) && store.salesToday.isEmpty && store.restocksNow.isEmpty && store.machineRestocksNow.isEmpty && store.meetsToday.isEmpty
             && store.showToday == nil && store.meetupsToday.isEmpty && store.data.retail.drawingWins.isEmpty
             && !store.alertedStores.contains(where: { store.vendorSlot($0).weekday == store.weekday })
             && tonight.isEmpty && info.isEmpty
@@ -803,6 +804,7 @@ struct HubView: View {
                 .buttonStyle(.plain)
                 .disabled(block != nil)
             }
+            fleaRows
             eventRows
             vendorRows
             let tonight = tonight
@@ -828,6 +830,45 @@ struct HubView: View {
         } message: { _ in
             Text("Just browse: no spot. Pack a bag, look through other people's binders, and buy or trade. Nothing of yours is for sale.")
         }
+    }
+
+    /// The flea market on a weekend morning, and the table for tomorrow on Friday and Saturday (Model/FleaMarket.swift).
+    @ViewBuilder private var fleaRows: some View {
+        if store.fleaToday {
+            let table = store.fleaBlock(table: true)
+            let walk = store.fleaBlock(table: false)
+            Button { fleaChoice = true } label: {
+                ChevronRow(icon: "tent", title: "Flea market this morning",
+                           detail: (walk ?? "\(GameStore.clock(Balance.fleaOpen)) – \(GameStore.clock(Balance.fleaClose))\(store.driveTag(to: .fleaMarket)) · \(store.fleaTableBooked(day: store.day) ? "your table is booked" : "walk in \(money(Balance.fleaParking))")") + " · \(Crowd.fleaMarket.short)",
+                           accent: table == nil || walk == nil)
+            }
+            .buttonStyle(.plain)
+            .disabled(table != nil && walk != nil)
+            .confirmationDialog("Flea market", isPresented: $fleaChoice, titleVisibility: .visible) {
+                if store.fleaBlock(table: true) == nil {
+                    Button(store.fleaTableBooked(day: store.day) ? "Sell at your table" : "Rent a table at the gate · \(money(Balance.fleaTableFee))") { goToFlea(table: true) }
+                }
+                if store.fleaBlock(table: false) == nil {
+                    Button("Walk in and browse · \(money(Balance.fleaParking)) parking") { goToFlea(table: false) }
+                }
+            } message: {
+                Text(store.fleaBlock(table: true).map { "Table: \($0)." } ?? "Many casual buyers and kids with small budgets. Some sellers clear out old cards and bulk.")
+            }
+        }
+        if store.isFleaDay(store.day + 1), !store.fleaTableBooked(day: store.day + 1) {
+            Button { store.bookFleaTable() } label: {
+                ChevronRow(icon: "tent", title: "Book a flea market table for tomorrow",
+                           detail: store.fleaBookBlock ?? "\(money(Balance.fleaTableFee)) · the gate tables go fast at 7 AM",
+                           accent: store.fleaBookBlock == nil)
+            }
+            .buttonStyle(.plain)
+            .disabled(store.fleaBookBlock != nil)
+        }
+    }
+
+    private func goToFlea(table: Bool) {
+        fleaChoice = false
+        if let session = store.startFleaMarket(table: table) { nav.encounter = EncounterSession(session: session) }
     }
 
     private func goToMeet(_ kind: MeetKind, browse: Bool) {

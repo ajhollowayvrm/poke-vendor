@@ -62,6 +62,7 @@ extension GameStore {
         case .storage: "your storage unit"
         case .ownStore: data.cardStore?.name ?? "your store"
         case .job: "work"
+        case .fleaMarket: "the fairgrounds"
         case .opportunity(let id): data.opportunities.first { $0.id == id }?.title ?? "the meeting"
         }
     }

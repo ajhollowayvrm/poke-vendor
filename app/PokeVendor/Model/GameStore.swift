@@ -186,6 +186,9 @@ struct GameData: Codable {
     var rentals: [Rental] = []
     /// The seller records on eBay and TCGplayer, by platform name (Model/SellerLevels.swift).
     var sellerRecords: [String: SellerRecord] = [:]
+    /// The flea market days with a booked table, and the days the player went (Model/FleaMarket.swift).
+    var fleaTables: [Int] = []
+    var fleaVisits: [Int] = []
 }
 
 /// A save from an older build can miss newer fields. Each missing field takes its default, so an update never wipes a run.
@@ -212,6 +215,8 @@ extension GameData {
         huntPlaces = v(.huntPlaces, huntPlaces)
         rentals = v(.rentals, rentals)
         sellerRecords = v(.sellerRecords, sellerRecords)
+        fleaTables = v(.fleaTables, fleaTables)
+        fleaVisits = v(.fleaVisits, fleaVisits)
         ledger = v(.ledger, ledger)
         activity = v(.activity, activity)
         jobIndex = v(.jobIndex, jobIndex)
@@ -1534,6 +1539,9 @@ final class GameStore {
         lines += ownAuctionsEndDay()
         lines += vendingEndDay()
         lines += rentalsEndDay()
+        let fleaKeep = data.day - 7
+        data.fleaTables.removeAll { $0 < fleaKeep }
+        data.fleaVisits.removeAll { $0 < fleaKeep }
         lines += calloutsEndDay()
         lines += rivalsEndDay()
         let boostDay = data.day

@@ -629,6 +629,7 @@ extension GameStore {
             out.append(CalendarEntry(kind: kind == .leagueNight ? .league : .meet, title: kind.label,
                                      detail: "\(kind.hoursText) · \(place)\(lock)"))
         }
+        if let flea = fleaEntry(day: day) { out.append(flea) }
         for plan in data.streams where plan.day == day {
             out.append(CalendarEntry(kind: .stream, title: "Live stream",
                                      detail: "\(GameStore.clock(plan.startHour)) · \(formatHours(plan.hours)) · \(plan.itemIDs.count) items"))

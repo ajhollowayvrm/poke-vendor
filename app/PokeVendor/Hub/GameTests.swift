@@ -84,6 +84,7 @@ final class GameTests {
         timed("hunting", hunting)
         timed("rentals", rentals)
         timed("sellerLevels", sellerLevels)
+        timed("flea", fleaMarket)
         timed("days", days)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
@@ -499,6 +500,49 @@ final class GameTests {
         store.data.sellerRecords = [:]
         _ = store.completeSaleNow(name: "Test", channel: .tcgplayer, price: 10, sealed: false, insured: false, paid: nil)
         check(store.sellerStanding(.tcgplayer).sales == 1, "a TCGplayer sale did not count")
+    }
+
+    /// The early game, phase 4 (section 4): the flea market. The table fee, the hours, and a session from a drive.
+    private func fleaMarket() {
+        fresh()
+        store.data.jobIndex = nil
+        // A Friday: the table for Saturday is booked today.
+        store.data.day = 7 * 3 + 4
+        store.data.hour = 12
+        check(store.fleaBlock(table: false) != nil, "the flea market ran on a Friday")
+        let cash = store.personalCash
+        check(store.bookFleaTable() && abs(cash - store.personalCash - Balance.fleaTableFee) < 0.011, "the table fee was not paid at booking")
+        check(!store.bookFleaTable(), "the same table was booked twice")
+        // Saturday at 6 AM: the drive, then the doors at 7 AM.
+        store.data.day += 1
+        store.data.hour = 6
+        store.data.location = nil
+        let paid = store.personalCash
+        if let session = store.startFleaMarket(table: true) {
+            check(store.location == .fleaMarket && store.data.hour >= Balance.fleaOpen && session.venue.hasTable,
+                  "the market did not start at the fairgrounds at 7 AM with a table")
+            check(abs(paid - store.personalCash - store.drive(from: .home, to: .fleaMarket, hour: 6).gas) < 0.011,
+                  "a booked table was charged again, or the gas was wrong")
+            store.activeEvent = nil
+            store.data.activeEvent = nil
+        } else { check(false, "the booked flea market did not start: \(store.fleaBlock(table: true) ?? "")") }
+        check(store.fleaBlock(table: false) != nil, "the market ran twice in one day")
+        // Sunday: no booking, so the gate table needs an early arrival. A walk-in pays the parking.
+        store.data.day += 1
+        store.data.location = nil
+        store.data.hour = 10
+        check(store.fleaBlock(table: true) != nil && store.fleaBlock(table: false) == nil, "the gate rented a table at 10 AM")
+        store.data.hour = 12.5
+        check(store.fleaBlock(table: false) != nil, "the market let a walk-in arrive after 12 PM")
+        store.data.hour = 6.8
+        let before = store.personalCash
+        if store.startFleaMarket(table: false) != nil {
+            let gas = store.drive(from: .home, to: .fleaMarket, hour: 6.8).gas
+            check(abs(before - store.personalCash - gas - Balance.fleaParking) < 0.011, "the walk-in did not pay the parking")
+            store.activeEvent = nil
+            store.data.activeEvent = nil
+        } else { check(false, "the walk-in did not start") }
+        store.data.location = nil
     }
 
     private func fresh() {

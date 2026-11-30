@@ -160,6 +160,11 @@ struct DayPlanView: View {
         case .meet(let kind):
             if let session = store.startMeet(kind) { nav.encounter = EncounterSession(session: session) }
             else { message = store.meetBlock(kind) ?? "You cannot go now." }
+        case .fleaMarket:
+            // A booked table sells. With no booking, the player walks in.
+            let table = store.fleaTableBooked(day: store.day)
+            if let session = store.startFleaMarket(table: table) { nav.encounter = EncounterSession(session: session) }
+            else { message = store.fleaBlock(table: table) ?? "You cannot go now." }
         case .meetup(let id):
             message = store.doMeetup(id)
         case .machine(let m):

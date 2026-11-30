@@ -22,6 +22,8 @@ enum Place: Hashable, Codable {
     case job
     /// An opportunity with a place, by its ID.
     case opportunity(UUID)
+    /// The weekend flea market at the fairgrounds (Model/FleaMarket.swift).
+    case fleaMarket
 }
 
 /// A point on the town map, in miles.
@@ -89,7 +91,7 @@ extension Place {
     /// The parking time at the place, in minutes.
     var parkingMinutes: Double {
         switch self {
-        case .show, .meet(.parkSwap), .vending(.mall): 8
+        case .show, .meet(.parkSwap), .vending(.mall), .fleaMarket: 8
         case .store(let s) where s == .gamestop || s == .barnes: 8
         case .home: 0
         default: 4
@@ -163,6 +165,7 @@ extension GameStore {
             default: return MapPoint(x: 8, y: 4.2)
             }
         case .job: return MapPoint(x: 3, y: 8)
+        case .fleaMarket: return MapPoint(x: 10.5, y: 4.5)
         case .opportunity(let id): return spot(seed: id.hashValueStable, near: 1...6)
         }
     }

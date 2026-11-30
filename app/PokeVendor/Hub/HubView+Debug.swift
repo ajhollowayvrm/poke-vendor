@@ -311,6 +311,16 @@ extension HubView {
                 print("-browse: trade night is blocked: \(store.meetBlock(.tradeNight) ?? "unknown")")
             }
         }
+        // Screenshot aid: `-flea` opens Saturday's flea market as a walk-in. `-fleahub` shows the hub on a Friday.
+        if args.contains("-flea") || args.contains("-fleahub") {
+            store.startRun()
+            store.data.jobIndex = nil
+            while store.weekday != (args.contains("-fleahub") ? 4 : 5) { store.data.day += 1 }
+            if args.contains("-flea"), let session = store.startFleaMarket(table: false) {
+                session.walkFloor()
+                nav.encounter = EncounterSession(session: session)
+            }
+        }
         // Screenshot aid: `-lookinside <productID>` adds the product and opens its Inventory screen. Tap the box.
         // Balance aid: `-marketsim` prints the market and 5 sample prices every 30 days for 3 years, then quits the check.
         if args.contains("-marketsim") {

@@ -82,6 +82,7 @@ extension GameStore {
         if let show = showToday { out.append(.show(show.size)) }
         out += salesToday.map { .sale($0.id) }
         out += meetsToday.filter { meetUnlocked($0) }.map { .meet($0) }
+        if fleaToday { out.append(.fleaMarket) }
         out += meetupsToday.map { .meetup($0.id) }
         out += machineRestocksNow.map { .machine($0.machine) }
         if data.cardStore != nil { out.append(.ownStore) }
@@ -167,6 +168,11 @@ extension GameStore {
                 if arrive < kind.open { wait = kind.open - arrive }
                 if arrive > kind.close - 1 { warnings.append("The meet ends at \(GameStore.clock(kind.close)).") }
                 stay = max(0, kind.close - arrive - wait)
+            case .fleaMarket:
+                if arrive < Balance.fleaOpen { wait = Balance.fleaOpen - arrive }
+                if arrive > Balance.fleaClose - 1 { warnings.append("The market ends at \(GameStore.clock(Balance.fleaClose)).") }
+                if !fleaTableBooked(day: data.day), arrive > Balance.fleaGateCutoff { notes.append("No table at the gate this late. You can walk in.") }
+                stay = max(0, Balance.fleaClose - arrive - wait)
             case .meetup: stay = Balance.facebookPickupHours
             case .machine(let m):
                 if let r = machineRestocksNow.first(where: { $0.machine == m }) {
