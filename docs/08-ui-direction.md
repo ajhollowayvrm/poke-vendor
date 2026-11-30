@@ -35,7 +35,10 @@ state and be the fastest way to get anywhere in the app.
 From the top:
 
 1. **The date and the clock.** The day and week count is in Settings
-   (Your game), not on the hub.
+   (Your game), not on the hub. Under the date, the **Yesterday** line
+   gives the money from sales between the last two End Days and the
+   change in net worth. A tap opens the last morning report again. The
+   save keeps the report, so it opens after a relaunch too.
 2. **Alerts.** Everything the player must do today, or a consequence
    follows at End Day: the store shift, staff wages the business account
    cannot pay, the business license and the fire inspection before the
@@ -53,9 +56,15 @@ From the top:
    store, two more make three in a row: **Business** (the business
    account and the store's stock at market, less what the business
    owes) and **Net worth**.
-4. **The quick tiles.** Inventory, Messages, Store, Buy, and Bills.
-   Bills opens a popup with the bills list. The popup closes with Done
-   or a swipe.
+4. **The quick tiles.** One row that scrolls: Inventory, Messages,
+   Store, Buy, Bills, Calendar, Market, Auctions, Goals, and Activity.
+   Ship queue shows when the player has Rip & Ship orders, and Vending
+   shows after the first machine. Bills opens a popup with the bills
+   list. The popup closes with Done or a swipe. Settings keeps only
+   the vending machines link, for the first machine.
+   Under the tiles, the **week strip** shows the next 7 days, with one
+   icon for each kind of entry. The job and the store's open hours
+   repeat every week, so they do not show. A tap opens the calendar.
 5. **Today.** One section for today. First, the things the player can
    do with time: the job, a visit that waits (for example a store run in
    progress), a card show, the counter, meets, garage and estate sales, restocks to camp, card
@@ -71,7 +80,14 @@ From the top:
    calendar. Messages, Go Live, and a plain store run are not here:
    messages has a tile, Go Live is on the Social screen, and a store
    run starts from Buy, Local.
-6. The Facebook offers, the best offers, and the eBay lots, when there
+6. **In progress.** Chips for the items that are not in hand and not
+   sold: listed, at grading, on the way, consigned, and in vending,
+   each with a count and the market value. A chip opens Inventory with
+   the filter for its items, or the vending machines.
+7. **Progress.** The goal closest to done, with a bar, and the card in
+   the player's stock that moved the most in money over 4 weeks. A tap
+   opens Goals or Market.
+8. The Facebook offers, the best offers, and the eBay lots, when there
    are any.
 
 Market, Goals, Vending machines, and Activity open from Settings.

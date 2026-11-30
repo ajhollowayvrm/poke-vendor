@@ -27,10 +27,14 @@ struct HubView: View {
             ScrollView {
                 VStack(spacing: 12) {
                     dayHeader
+                    YesterdayLine()
                     alerts
                     tiles
-                    freeActions
+                    QuickTiles { showBills = true }
+                    WeekStrip()
                     timeActions
+                    InProgressBox()
+                    ProgressBox()
                     offersBox
                     BestOfferBox()
                     LotsBox()
@@ -38,6 +42,8 @@ struct HubView: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
             }
+            // Screenshot aid: `-hubbottom` opens the hub at the bottom (DEBUG only).
+            .defaultScrollAnchor(Self.startAtBottom ? .bottom : .top)
             .background(Theme.background.ignoresSafeArea())
             .safeAreaInset(edge: .bottom) { endDayBar }
             .navigationTitle("PokeVendor")
@@ -118,6 +124,14 @@ struct HubView: View {
             runDemo()
             #endif
         }
+    }
+
+    private static var startAtBottom: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-hubbottom")
+        #else
+        false
+        #endif
     }
 
     // MARK: - Pieces
@@ -666,17 +680,6 @@ struct HubView: View {
                     .padding(.vertical, 4)
                 }
             }
-        }
-    }
-
-    private var freeActions: some View {
-        HStack(spacing: 8) {
-            ActionTile(title: "Inventory", icon: "shippingbox") { nav.path.append(.inventory(.sealed)) }
-            ActionTile(title: store.unreadMessages > 0 ? "Messages · \(store.unreadMessages)" : "Messages",
-                       icon: "bubble.left.and.text.bubble.right") { nav.path.append(.messages) }
-            ActionTile(title: "Store", icon: "storefront") { nav.path.append(.cardStore) }
-            ActionTile(title: "Buy", icon: "cart") { nav.path.append(.buy) }
-            ActionTile(title: "Bills", icon: "doc.text") { showBills = true }
         }
     }
 

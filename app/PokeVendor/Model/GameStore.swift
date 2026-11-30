@@ -169,6 +169,11 @@ struct GameData: Codable {
     /// The store run in progress, and the live stream in progress. Both come back after a quit (docs/40-resume-events.md).
     var activeStoreRun: StoreRunState?
     var activeStream: StreamSnapshot?
+    /// The last morning report, the sales since the last End Day, and the net worth at the last End Day, for the
+    /// hub's Yesterday line (Model/HubSummary.swift).
+    var lastReport: SavedReport?
+    var dayTally = DayTally()
+    var morningWorth: Double?
 }
 
 /// A save from an older build can miss newer fields. Each missing field takes its default, so an update never wipes a run.
@@ -186,6 +191,9 @@ extension GameData {
         activeEvent = v(.activeEvent, activeEvent)
         activeStoreRun = v(.activeStoreRun, activeStoreRun)
         activeStream = v(.activeStream, activeStream)
+        lastReport = v(.lastReport, lastReport)
+        dayTally = v(.dayTally, dayTally)
+        morningWorth = v(.morningWorth, morningWorth)
         ledger = v(.ledger, ledger)
         activity = v(.activity, activity)
         jobIndex = v(.jobIndex, jobIndex)
@@ -300,6 +308,8 @@ final class GameStore {
     var retailNotice: String?
     /// The peak viewers of the stream that runs now. A palm in a Rip & Ship rip reads it for its witnesses.
     @ObservationIgnored var currentStreamPeakViewers = 0
+    /// The hub's market pulse, by the day and the card counts (Model/HubSummary.swift). The trend moves only at End Day.
+    @ObservationIgnored var hubMoverCache: (key: [Int], mover: HubMover?)?
     /// The account that money uses now, when a call sets it (`asBusiness`, Model/BusinessAccount.swift). Nil: the
     /// counter session decides, or the personal account.
     @ObservationIgnored var accountOverride: MoneyAccount?
@@ -480,6 +490,7 @@ final class GameStore {
             data.cash += amount
         }
         data.ledger.append(entry)
+        if category == .sale, amount > 0 { data.dayTally.sales += amount }
         return entry.id
     }
 
@@ -1542,6 +1553,7 @@ final class GameStore {
         }
         for line in lines { log(line) }
         trimHistory()
+        saveDayReport(lines: lines)
         report = DayReport(day: data.day, lines: lines, slabs: slabsBack)
         slabsBack = []
         save()

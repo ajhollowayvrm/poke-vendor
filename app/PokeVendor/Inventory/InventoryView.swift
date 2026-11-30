@@ -107,8 +107,9 @@ struct InventoryView: View {
     @State private var caseRequest: CaseRequest?
     @State private var confirmOpenAll = false
 
-    init(startTab: InventoryTab = .sealed) {
+    init(startTab: InventoryTab = .sealed, filter: InventoryFilter = .all) {
         _tab = State(initialValue: startTab)
+        _filter = State(initialValue: filter)
     }
 
     var body: some View {

@@ -1,0 +1,114 @@
+import Foundation
+
+// The numbers for the top of the hub (docs/08-ui-direction.md): the Yesterday line, the In progress chips, and the
+// market pulse. Each one scans the items at most once.
+
+/// The last morning report, saved, so the hub can open it again after a relaunch. A new field must be Optional.
+struct SavedReport: Codable, Hashable {
+    /// The day of the morning that the report opened.
+    let day: Int
+    let lines: [String]
+    /// The money from sales between the two End Days, before fees.
+    let sales: Double
+    /// The change in net worth between the two End Days. Nil for the first End Day of an older save.
+    let worthChange: Double?
+}
+
+/// The sales since the last End Day. `addLedger` adds to it. End Day saves it in the report and starts it again.
+struct DayTally: Codable, Hashable {
+    var sales = 0.0
+}
+
+/// The items that are not in hand and not sold: listed, at a grader, on the way, consigned, and in the vending machines.
+struct HubPipeline {
+    struct Group {
+        var count = 0
+        var value = 0.0
+        /// The Inventory tab that holds the most of the group, and the filter that shows the group.
+        var tabCounts: [InventoryTab: Int] = [:]
+        var filterCounts: [InventoryFilter: Int] = [:]
+        var bestTab: InventoryTab { tabCounts.max { $0.value < $1.value }?.key ?? .sealed }
+        var bestFilter: InventoryFilter { filterCounts.max { $0.value < $1.value }?.key ?? .all }
+
+        mutating func add(_ value: Double, tab: InventoryTab, filter: InventoryFilter) {
+            count += 1
+            self.value += value
+            tabCounts[tab, default: 0] += 1
+            filterCounts[filter, default: 0] += 1
+        }
+    }
+
+    var listed = Group()
+    var grading = Group()
+    var coming = Group()
+    var consigned = Group()
+    var vending = Group()
+    var isEmpty: Bool { listed.count + grading.count + coming.count + consigned.count + vending.count == 0 }
+}
+
+/// One card in the player's stock that moved the most in money over the last 4 weeks.
+struct HubMover {
+    let name: String
+    let value: Double
+    let change: Double
+}
+
+@MainActor
+extension GameStore {
+    /// One pass over the sealed items, the raw cards, and the slabs. The value is the market value.
+    var hubPipeline: HubPipeline {
+        var p = HubPipeline()
+        func note(_ status: ItemStatus?, tab: InventoryTab, value: () -> Double) {
+            guard let status else { return }
+            switch status {
+            case .listed: p.listed.add(value(), tab: tab, filter: .listed)
+            case .atGrader, .heldAtGrader: p.grading.add(value(), tab: .grading, filter: .atGrader)
+            case .atAuthenticator: p.grading.add(value(), tab: tab, filter: .authenticating)
+            case .onTheWay: p.coming.add(value(), tab: tab, filter: .onTheWay)
+            case .arriving: p.coming.add(value(), tab: tab, filter: .arriving)
+            case .consigned: p.consigned.add(value(), tab: tab, filter: .consigned)
+            case .atAuctionHouse: p.consigned.add(value(), tab: tab, filter: .atAuction)
+            default: break
+            }
+        }
+        for item in data.sealed { note(item.status, tab: .sealed) { realMarket(of: item) } }
+        for card in data.raw { note(card.status, tab: .raw) { card.realMarket } }
+        for card in data.slabs { note(card.status, tab: .slabs) { card.realMarket } }
+        for machine in data.machines where machine.host != nil {
+            for v in machine.stock { p.vending.add(realMarket(of: v.item), tab: .sealed, filter: .all) }
+        }
+        return p
+    }
+
+    /// The card that moved the most in money over the last 4 weeks, at $5 or more. Nil: nothing moved. A sale or a buy
+    /// changes the card counts, so the cache starts again.
+    var hubMover: HubMover? {
+        let key = [data.day, data.raw.count, data.slabs.count]
+        if let cache = hubMoverCache, cache.key == key { return cache.mover }
+        var best: (score: Double, mover: HubMover)?
+        for list in [data.raw, data.slabs] {
+            for card in list where card.market >= 5 {
+                let change = card.print.trend()
+                let score = abs(change) * card.market
+                if score > (best?.score ?? 0) { best = (score, HubMover(name: card.print.name, value: card.market, change: change)) }
+            }
+        }
+        hubMoverCache = (key, best?.mover)
+        return best?.mover
+    }
+
+    /// Saves the report and the day's numbers, and starts the next day's tally. End Day calls it last.
+    func saveDayReport(lines: [String]) {
+        let worth = netWorth
+        data.lastReport = SavedReport(day: data.day, lines: lines, sales: data.dayTally.sales,
+                                      worthChange: data.morningWorth.map { worth - $0 })
+        data.dayTally = DayTally()
+        data.morningWorth = worth
+    }
+
+    /// Opens the last morning report again, from the hub.
+    func reopenLastReport() {
+        guard let saved = data.lastReport else { return }
+        report = DayReport(day: saved.day, lines: saved.lines)
+    }
+}

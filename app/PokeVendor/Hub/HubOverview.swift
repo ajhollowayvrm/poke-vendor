@@ -1,0 +1,209 @@
+import SwiftUI
+
+// The overview parts of the hub (docs/08-ui-direction.md): the Yesterday line, the quick tiles, the week strip, the
+// In progress chips, the next goal, and the market pulse. Each part reads its numbers once per body.
+
+/// The money from yesterday's sales and the change in net worth. A tap opens the morning report again.
+struct YesterdayLine: View {
+    @Environment(GameStore.self) private var store
+
+    var body: some View {
+        if let saved = store.data.lastReport {
+            Button { store.reopenLastReport() } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "sunrise").foregroundStyle(Theme.cyan)
+                    Text("Yesterday").foregroundStyle(Theme.muted)
+                    Text(saved.sales > 0 ? "\(money(saved.sales)) in sales" : "No sales")
+                    if let change = saved.worthChange {
+                        Text("·").foregroundStyle(Theme.muted)
+                        Text("net worth \(signedMoney(change))")
+                            .foregroundStyle(change >= 0 ? Theme.green : Theme.orange)
+                    }
+                    Spacer()
+                    Text("Report").foregroundStyle(Theme.cyan)
+                    Image(systemName: "chevron.right").foregroundStyle(Theme.cyan)
+                }
+                .font(.caption.monospaced())
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+}
+
+/// The quick tiles in one row that scrolls. The first five always show. The rest show for the systems the player uses.
+struct QuickTiles: View {
+    @Environment(GameStore.self) private var store
+    @Environment(AppNav.self) private var nav
+    let showBills: () -> Void
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                tile("Inventory", "shippingbox") { nav.path.append(.inventory(.sealed)) }
+                tile(store.unreadMessages > 0 ? "Messages · \(store.unreadMessages)" : "Messages", "bubble.left.and.text.bubble.right") {
+                    nav.path.append(.messages)
+                }
+                tile("Store", "storefront") { nav.path.append(.cardStore) }
+                tile("Buy", "cart") { nav.path.append(.buy) }
+                tile("Bills", "doc.text", action: showBills)
+                tile("Calendar", "calendar") { nav.path.append(.calendar) }
+                tile("Market", "chart.line.uptrend.xyaxis") { nav.path.append(.market) }
+                tile("Auctions", "hammer") { nav.path.append(.auctions) }
+                if !store.data.ripShip.orders.isEmpty {
+                    tile("Ship queue", "shippingbox.and.arrow.backward") { nav.path.append(.shipQueue) }
+                }
+                if !store.data.machines.isEmpty {
+                    tile("Vending", "cabinet") { nav.path.append(.vending) }
+                }
+                tile("Goals", "flag.checkered") { nav.path.append(.goals) }
+                tile("Activity", "list.bullet.rectangle") { nav.path.append(.activity) }
+            }
+        }
+        .scrollClipDisabled()
+    }
+
+    private func tile(_ title: String, _ icon: String, action: @escaping () -> Void) -> some View {
+        ActionTile(title: title, icon: icon, action: action).frame(width: 74)
+    }
+}
+
+/// The next 7 days, one icon for each kind of entry. A tap opens the calendar.
+struct WeekStrip: View {
+    @Environment(GameStore.self) private var store
+    @Environment(AppNav.self) private var nav
+
+    var body: some View {
+        let today = store.day
+        let scan = store.calendarScan()
+        let shopName = store.cardStore?.name
+        Button { nav.path.append(.calendar) } label: {
+            HStack(spacing: 4) {
+                ForEach(today..<(today + 7), id: \.self) { day in
+                    // The job and the store's open hours repeat every week, so they do not show here.
+                    let entries = store.calendarEntries(day: day, scan: scan).filter { e in
+                        e.kind != .work && !(e.kind == .store && e.title == shopName)
+                    }
+                    let icons = Array(NSOrderedSet(array: entries.map(\.icon)).array.compactMap { $0 as? String }.prefix(3))
+                    VStack(spacing: 4) {
+                        Text(String(GameStore.weekdays[day % 7].prefix(3))).font(.caption2.weight(.semibold))
+                            .foregroundStyle(day == today ? Theme.cyan : Theme.muted)
+                        Text(GameCalendar.date(day).shortText).font(.system(size: 9).monospaced()).foregroundStyle(Theme.muted)
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                        VStack(spacing: 3) {
+                            ForEach(icons, id: \.self) { Image(systemName: $0).font(.caption2).foregroundStyle(Theme.cyan) }
+                            if icons.isEmpty { Text("·").font(.caption2).foregroundStyle(Theme.muted) }
+                        }
+                        .frame(height: 44, alignment: .top)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .background(day == today ? Theme.cyan.opacity(0.08) : Theme.surface)
+                    .overlay(Rectangle().stroke(day == today ? Theme.cyan.opacity(0.5) : Theme.line))
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("The next 7 days. Opens the calendar.")
+    }
+}
+
+/// The items that are not in hand and not sold, as chips. Each chip opens its items.
+struct InProgressBox: View {
+    @Environment(GameStore.self) private var store
+    @Environment(AppNav.self) private var nav
+
+    var body: some View {
+        let p = store.hubPipeline
+        if !p.isEmpty {
+            DetailBox(title: "In progress") {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                    chip("Listed", "tag", p.listed) { nav.path.append(.inventoryFiltered(p.listed.bestTab, .listed)) }
+                    chip("At grading", "seal", p.grading) { nav.path.append(.inventoryFiltered(p.grading.bestTab, p.grading.bestFilter)) }
+                    chip("On the way", "box.truck", p.coming) { nav.path.append(.inventoryFiltered(p.coming.bestTab, p.coming.bestFilter)) }
+                    chip("Consigned", "building.columns", p.consigned) {
+                        nav.path.append(.inventoryFiltered(p.consigned.bestTab, p.consigned.bestFilter))
+                    }
+                    chip("In vending", "cabinet", p.vending) { nav.path.append(.vending) }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func chip(_ title: String, _ icon: String, _ group: HubPipeline.Group, action: @escaping () -> Void) -> some View {
+        if group.count > 0 {
+            Button(action: action) {
+                HStack(spacing: 8) {
+                    Image(systemName: icon).foregroundStyle(Theme.cyan)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("\(title) · \(group.count)").font(.caption.weight(.semibold)).foregroundStyle(Theme.text)
+                        Text(money(group.value)).font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Theme.surface)
+                .overlay(Rectangle().stroke(Theme.line))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+}
+
+/// The goal closest to done, with a bar, and the biggest mover in the player's cards.
+struct ProgressBox: View {
+    @Environment(GameStore.self) private var store
+    @Environment(AppNav.self) private var nav
+
+    var body: some View {
+        let goal = store.closestGoal
+        let mover = store.hubMover
+        if goal != nil || mover != nil {
+            VStack(spacing: 8) {
+                if let goal {
+                    let progress = store.goalProgress(goal.route)
+                    let share = min(1, max(0, progress / max(goal.target, 1)))
+                    Button { nav.path.append(.goals) } label: {
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                Image(systemName: "flag.checkered").foregroundStyle(Theme.cyan)
+                                Text("Next goal: \(goal.title)").font(.caption.weight(.semibold)).foregroundStyle(Theme.text).lineLimit(1)
+                                Spacer()
+                                Text("\(Int(share * 100))%").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.muted)
+                            }
+                            ProgressView(value: share).tint(Theme.cyan)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+                if let mover {
+                    Button { nav.path.append(.market) } label: {
+                        HStack {
+                            Image(systemName: mover.change >= 0 ? "arrow.up.right" : "arrow.down.right")
+                                .foregroundStyle(mover.change >= 0 ? Theme.green : Theme.orange)
+                            Text(mover.name).font(.caption.weight(.semibold)).foregroundStyle(Theme.text).lineLimit(1)
+                            Spacer()
+                            Text("\(money(mover.value)) · \(mover.change >= 0 ? "+" : "−")\(Int((abs(mover.change) * 100).rounded()))% in 4 weeks")
+                                .font(.caption.monospaced())
+                                .foregroundStyle(mover.change >= 0 ? Theme.green : Theme.orange)
+                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.muted)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(12)
+            .background(Theme.surface)
+            .overlay(Rectangle().stroke(Theme.line))
+        }
+    }
+}

@@ -33,17 +33,14 @@ struct SettingsView: View {
                     }
                 }
             }
-            // How long the player has played, and the screens that are not on the hub (docs/08-ui-direction.md).
+            // How long the player has played, and the vending machines. The hub shows a Vending tile after the first machine (docs/08-ui-direction.md).
             Section("Your game") {
                 HStack {
                     Text("Played")
                     Spacer()
                     Text("Day \(store.day + 1) · Week \(store.week)").font(.subheadline.monospaced()).foregroundStyle(Theme.muted)
                 }
-                link("Market", icon: "chart.line.uptrend.xyaxis", detail: nil, to: .market)
-                link("Goals", icon: "flag.checkered", detail: store.closestGoal.map { "Next: \($0.title)" }, to: .goals)
                 link("Vending machines", icon: "cabinet", detail: store.machines.isEmpty ? nil : "\(store.machines.filter { $0.host != nil }.count) placed", to: .vending)
-                link("Activity", icon: "list.bullet.rectangle", detail: nil, to: .activity)
             }
             Section {
                 Toggle("Sounds", isOn: $soundOn)

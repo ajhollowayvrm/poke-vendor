@@ -38,6 +38,10 @@ extension HubView {
             time("ripShip 42") { (0..<42).map { store.ripShipCalendarEntries(day: store.day + $0) }.count }
             time("auctionHouseEntries 42") { (0..<42).map { store.auctionHouseEntries(day: store.day + $0) }.count }
             time("lotEntries 42") { (0..<42).map { store.lotEntries(day: store.day + $0) }.count }
+            time("hubPipeline") { store.hubPipeline.listed.count }
+            time("hubMover") { store.hubMover?.value ?? 0 }
+            time("week strip 7 days") { let scan = store.calendarScan(); return (0..<7).map { store.calendarEntries(day: store.day + $0, scan: scan) }.count }
+            time("homeOverflow") { store.homeOverflow }
             fflush(stdout)
             return
         }

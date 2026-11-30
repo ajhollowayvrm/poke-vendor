@@ -4200,7 +4200,15 @@ final class GameTests {
             }
             store.report = nil
             if store.data.lateHours > 0 { store.chooseMorning(sleepIn: false) }
+            // The hub's Yesterday line: End Day saves the report and the sales, and the tally starts again.
+            if day == 0 { _ = store.addLedger(25, .sale, "Test sale") }
             store.endDay()
+            if day == 0 {
+                // The day's other sales and the overnight sales can add to the 25.
+                check(store.data.lastReport?.day == store.day && (store.data.lastReport?.sales ?? 0) >= 24.99,
+                      "End Day did not save the report with the day's sales")
+                check(store.data.dayTally.sales == 0 && store.data.morningWorth != nil, "End Day did not start the next day's tally")
+            }
         }
         check(shows == 1, "the booked test show did not start")
         // The phase 7 steps ran on full data: the machine camp, the premium, the forced break-in with its claim, and the opened product.
