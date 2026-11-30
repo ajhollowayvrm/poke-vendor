@@ -56,10 +56,13 @@ From the top:
    store, two more make three in a row: **Business** (the business
    account and the store's stock at market, less what the business
    owes) and **Net worth**.
-4. **The quick tiles.** One row that scrolls: Inventory, Messages,
-   Store, Buy, Bills, Calendar, Market, Auctions, Goals, and Activity.
-   Ship queue shows when the player has Rip & Ship orders, and Vending
-   shows after the first machine. Bills opens a popup with the bills
+4. **The quick tiles.** One row that scrolls: Messages, Store, Buy,
+   Bills, Auctions, and Activity. Ship queue shows when the player has
+   Rip & Ship orders, and Vending shows after the first machine. A
+   screen that another link on the hub opens has no tile: the
+   Collection tile opens Inventory, and the week strip opens the
+   calendar. Market and Goals get a tile only when the Progress box has
+   no row for them. Bills opens a popup with the bills
    list. The popup closes with Done or a swipe. Settings keeps only
    the vending machines link, for the first machine.
    Under the tiles, the **week strip** shows the next 7 days, with one

@@ -33,7 +33,9 @@ struct YesterdayLine: View {
     }
 }
 
-/// The quick tiles in one row that scrolls. The first five always show. The rest show for the systems the player uses.
+/// The quick tiles in one row that scrolls. A screen that another link on the hub opens has no tile: the Collection
+/// tile opens Inventory, the week strip opens the calendar, and the Progress box opens Goals and Market. Goals and
+/// Market get a tile only when the Progress box has no row for them.
 struct QuickTiles: View {
     @Environment(GameStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -42,15 +44,15 @@ struct QuickTiles: View {
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                tile("Inventory", "shippingbox") { nav.path.append(.inventory(.sealed)) }
                 tile(store.unreadMessages > 0 ? "Messages · \(store.unreadMessages)" : "Messages", "bubble.left.and.text.bubble.right") {
                     nav.path.append(.messages)
                 }
                 tile("Store", "storefront") { nav.path.append(.cardStore) }
                 tile("Buy", "cart") { nav.path.append(.buy) }
                 tile("Bills", "doc.text", action: showBills)
-                tile("Calendar", "calendar") { nav.path.append(.calendar) }
-                tile("Market", "chart.line.uptrend.xyaxis") { nav.path.append(.market) }
+                if store.hubMover == nil {
+                    tile("Market", "chart.line.uptrend.xyaxis") { nav.path.append(.market) }
+                }
                 tile("Auctions", "hammer") { nav.path.append(.auctions) }
                 if !store.data.ripShip.orders.isEmpty {
                     tile("Ship queue", "shippingbox.and.arrow.backward") { nav.path.append(.shipQueue) }
@@ -58,7 +60,9 @@ struct QuickTiles: View {
                 if !store.data.machines.isEmpty {
                     tile("Vending", "cabinet") { nav.path.append(.vending) }
                 }
-                tile("Goals", "flag.checkered") { nav.path.append(.goals) }
+                if store.closestGoal == nil {
+                    tile("Goals", "flag.checkered") { nav.path.append(.goals) }
+                }
                 tile("Activity", "list.bullet.rectangle") { nav.path.append(.activity) }
             }
         }
