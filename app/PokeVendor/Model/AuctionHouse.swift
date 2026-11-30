@@ -295,11 +295,12 @@ extension GameStore {
         }
     }
 
-    /// The calendar entries for the auctions and payouts on a day.
-    func auctionHouseEntries(day: Int) -> [CalendarEntry] {
+    /// The calendar entries for the auctions and payouts on a day. `auctions` comes from a calendar scan, so a calendar
+    /// of many days does not scan the items for each day. Nil: scan them here.
+    func auctionHouseEntries(day: Int, auctions scanned: [(String, AuctionConsignment)]? = nil) -> [CalendarEntry] {
         var out: [CalendarEntry] = []
         // Slabs and sealed product at the houses, by name.
-        let auctions = data.slabs.compactMap { card -> (String, AuctionConsignment)? in
+        let auctions = scanned ?? data.slabs.compactMap { card -> (String, AuctionConsignment)? in
             if case .atAuctionHouse(let a) = card.status, a.auctionDay == day { return (card.print.name, a) }
             return nil
         } + data.sealed.compactMap { item -> (String, AuctionConsignment)? in

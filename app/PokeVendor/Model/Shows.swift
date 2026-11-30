@@ -566,6 +566,9 @@ extension GameStore {
         var authenticating: [Int: Int] = [:]
         var arriving: [Int: Int] = [:]
         var auctionEnds: [Int: Int] = [:]
+        /// The slabs and the sealed items at an auction house, by auction day (Model/AuctionHouse.swift).
+        var houseSlabs: [Int: [(String, AuctionConsignment)]] = [:]
+        var houseSealed: [Int: [(String, AuctionConsignment)]] = [:]
     }
 
     func calendarScan() -> CalendarScan {
@@ -584,9 +587,11 @@ extension GameStore {
             if case .onTheWay(let d, _) = item.status { scan.onTheWay[d, default: []].append(item.name) }
             if case .arriving(let d, _) = item.status { scan.arriving[d, default: 0] += 1 }
             if case .listed(let l) = item.status, let end = l.auctionEndDay { scan.auctionEnds[end, default: 0] += 1 }
+            if case .atAuctionHouse(let a) = item.status { scan.houseSealed[a.auctionDay, default: []].append((item.name, a)) }
         }
-        for list in [data.raw, data.slabs] {
+        for (k, list) in [data.raw, data.slabs].enumerated() {
             for card in list {
+                if k == 1, case .atAuctionHouse(let a) = card.status { scan.houseSlabs[a.auctionDay, default: []].append((card.print.name, a)) }
                 if case .onTheWay(let d, _) = card.status { cardsOnTheWay[d, default: []].append(card.print.name) }
                 note(card.status)
             }
@@ -626,7 +631,7 @@ extension GameStore {
                                      detail: "\(GameStore.clock(plan.startHour)) · \(formatHours(plan.hours)) · \(plan.itemIDs.count) items"))
         }
         out += eventEntries(day: day)
-        out += auctionHouseEntries(day: day)
+        out += auctionHouseEntries(day: day, auctions: scan.map { ($0.houseSlabs[day] ?? []) + ($0.houseSealed[day] ?? []) })
         out += lotEntries(day: day)
         if day == distributorDecisionDay {
             out.append(CalendarEntry(kind: .store, title: "Distributor decision", detail: "Your hobby account application"))

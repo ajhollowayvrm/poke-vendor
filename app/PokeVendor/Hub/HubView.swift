@@ -205,11 +205,13 @@ struct HubView: View {
                                 color: Theme.orange, action: go(.wallet)))
         }
         out += openingAlerts(go: go)
-        // Unhappy staff can quit at the end of the week (Model/StoreStaff.swift).
-        let unhappy = store.staff.filter { $0.morale < Balance.quitMorale }
+        // Unhappy staff can quit at the end of the week. Morale moves first, then the quit roll (Model/StoreStaff.swift).
+        let manager = store.hasManager
+        let openDays = store.cardStore?.openDays.count ?? 0
+        let unhappy = store.staff.filter { store.weekEndMorale($0, openDays: openDays, manager: manager) < Balance.quitMorale }
         if let first = unhappy.first {
             out.append(HubAlert(id: "morale", icon: "person.crop.circle.badge.exclamationmark",
-                                text: "\(unhappy.count == 1 ? first.name : "\(unhappy.count) staff") \(unhappy.count == 1 ? "has" : "have") low morale and can quit this week. A raise lifts morale.",
+                                text: "\(unhappy.count == 1 ? first.name : "\(unhappy.count) staff") \(unhappy.count == 1 ? "has" : "have") low morale and can quit at the end of the week. A raise lifts morale.",
                                 color: Theme.orange, action: go(.business)))
         }
         if let d = store.pendingDecision {
@@ -303,17 +305,19 @@ struct HubView: View {
         }
         out += supplyAlerts(go: go)
         // A third back-door warning in the window closes the distributor account (Model/Distributor.swift).
-        let warnings = store.data.distributor.warnings.filter { $0 >= today - Balance.backDoorWarningWindowDays }
-        if warnings.count >= 2, let oldest = warnings.min() {
+        // The check runs at End Day after the day moves, so tonight it keeps the warnings from `today + 1 - window` on.
+        // The oldest warning counts through the End Day of `oldest + window - 1`.
+        let warnings = store.data.distributor.warnings.filter { $0 >= today + 1 - Balance.backDoorWarningWindowDays }
+        if store.data.distributor.approvedDay != nil, warnings.count >= 2, let oldest = warnings.min() {
             out.append(HubAlert(id: "distributorWarnings", icon: "exclamationmark.shield",
-                                text: "Your distributor gave you 2 warnings. A third before \(GameCalendar.date(oldest + Balance.backDoorWarningWindowDays + 1).text) closes the account for 12 weeks. Keep hot cases on your shelf.",
+                                text: "Your distributor gave you 2 warnings. A third on or before \(GameCalendar.date(oldest + Balance.backDoorWarningWindowDays - 1).text) closes the account for 12 weeks. Keep hot cases on your shelf.",
                                 color: Theme.cyan, action: go(.wholesale)))
         }
         // Money: rent, taxes, debt, and bills due today.
         let over = store.homeOverflow
         if over > 0 {
             out.append(HubAlert(id: "clutter", icon: "shippingbox",
-                                text: "Your home is \(over) space\(over == 1 ? "" : "s") over its limit. The clutter fee is \(money(Double(over) * Balance.clutterFeePerSpace)) tonight. Rent a storage unit, or sell stock.",
+                                text: "Your home is \(over) space\(over == 1 ? "" : "s") over its limit. The clutter fee is about \(money(Double(over) * Balance.clutterFeePerSpace)) tonight. Rent a storage unit, or sell stock.",
                                 color: Theme.orange, action: go(.storage)))
         }
         if store.daysUntilRent <= Balance.rentWarningDays {
@@ -367,10 +371,11 @@ struct HubView: View {
         }
         // A booked show table uses sleeves, top loaders, and team bags when it opens.
         let today = store.day
-        if let show = store.data.shows.first(where: { $0.booked && ($0.covers(today) || $0.covers(today + 1)) }) {
+        func workable(_ show: CardShow, _ day: Int) -> Bool { show.booked && show.covers(day) && !show.attended.contains(day - show.startDay) }
+        if let show = store.data.shows.first(where: { workable($0, today) || workable($0, today + 1) }) {
             let short = shortText([.pennySleeve: Balance.tablePennySleeves, .topLoader: Balance.tableTopLoaders, .teamBag: Balance.tableTeamBags])
             if !short.isEmpty {
-                let isToday = show.covers(today)
+                let isToday = workable(show, today)
                 out.append(HubAlert(id: "tableSupplies", icon: "tray.full",
                                     text: "Your table at \(show.name) \(isToday ? "today" : "tomorrow") is short \(short). The table pays the rush price.",
                                     color: isToday ? Theme.orange : Theme.cyan, action: go(.supplies)))
@@ -401,21 +406,32 @@ struct HubView: View {
         guard store.openingInProgress, let s = store.cardStore, let p = store.openingPlan else { return [] }
         let today = store.day
         var out: [HubAlert] = []
-        if p.licenseReadyDay == nil {
-            // The check runs at End Day on the day before the opening. The license must be ready by then.
-            let left = s.openDay - 1 - Balance.licenseDays - today
+        // The check runs at End Day on the day before the opening. The license must be ready by then, and the
+        // inspection must be done that day at the latest. A missing task moves the opening `openingDelayDays`.
+        let lastDay = s.openDay - 1
+        let moves = "The opening moves \(Balance.openingDelayDays) days"
+        if let ready = p.licenseReadyDay, ready > lastDay {
             out.append(HubAlert(id: "license", icon: "doc.badge.plus",
-                                text: left < 0 ? "File the business license now. Without it, the opening moves \(Balance.openingDelayDays) days."
+                                text: "The business license is ready on \(GameCalendar.date(ready).text), after the opening day. \(moves).",
+                                color: Theme.orange, action: go(.cardStore)))
+        } else if p.licenseReadyDay == nil {
+            let left = lastDay - Balance.licenseDays - today
+            out.append(HubAlert(id: "license", icon: "doc.badge.plus",
+                                text: left < 0 ? "File the business license now. It is too late for the opening day: \(moves.lowercased()), and it must be ready by the new day."
                                     : "File the business license \(left == 0 ? "today" : "within \(left + 1) days"), or the opening moves.",
                                 color: left <= 1 ? Theme.orange : Theme.cyan, action: go(.cardStore)))
         }
-        if !p.inspectionPassed, p.inspectionDay == nil, today >= s.leaseDay + Balance.inspectionFromDay {
+        if !p.inspectionPassed, let d = p.inspectionDay, d > lastDay {
+            out.append(HubAlert(id: "inspection", icon: "flame",
+                                text: "The fire inspection is on \(GameCalendar.date(d).text), after the opening day. \(moves).",
+                                color: Theme.orange, action: go(.cardStore)))
+        } else if !p.inspectionPassed, p.inspectionDay == nil, today >= s.leaseDay + Balance.inspectionFromDay {
             // The inspector comes the next day, and the result comes at End Day.
-            let left = s.openDay - 2 - today
+            let left = lastDay - 1 - today
             let fix = p.inspectionFailed ? " Pay \(money(Balance.inspectionFixCost)) for the fix, then book it again." : ""
             out.append(HubAlert(id: "inspection", icon: "flame",
                                 text: (p.inspectionFailed ? "The fire inspection failed." : "Book the fire inspection.") + fix
-                                    + (left < 0 ? " The opening moves without it." : left == 0 ? " Book it today, or the opening moves." : ""),
+                                    + (left < 0 ? " It is too late for the opening day: \(moves.lowercased())." : left == 0 ? " Book it today, or the opening moves." : ""),
                                 color: p.inspectionFailed || left <= 1 ? Theme.orange : Theme.cyan, action: go(.cardStore)))
         }
         return out

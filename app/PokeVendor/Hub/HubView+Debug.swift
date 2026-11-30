@@ -23,6 +23,8 @@ extension HubView {
             let prints = SetLibrary.set("prismatic-evolutions").prints
             for i in 0..<3000 { store.data.raw.append(OwnedCard(print: prints[i % prints.count], setSlug: "prismatic-evolutions", acquired: .now, paid: nil, ripID: nil)) }
             for _ in 0..<300 { _ = store.addTestProduct("565630") }
+            // Slabs too: the auction-house entries and the market pulse scan them.
+            for i in 0..<500 { _ = store.addTestSlab(prints[i % prints.count], grade: SlabGrade(company: .psa, grade: 9)) }
             store.refreshLots()
             func time(_ name: String, _ f: () -> Any) {
                 let t = Date()
@@ -39,7 +41,8 @@ extension HubView {
             time("auctionHouseEntries 42") { (0..<42).map { store.auctionHouseEntries(day: store.day + $0) }.count }
             time("lotEntries 42") { (0..<42).map { store.lotEntries(day: store.day + $0) }.count }
             time("hubPipeline") { store.hubPipeline.listed.count }
-            time("hubMover") { store.hubMover?.value ?? 0 }
+            // The cache would answer 19 of the 20 runs, so clear it each time.
+            time("hubMover (no cache)") { store.hubMoverCache = nil; return store.hubMover?.value ?? 0 }
             time("week strip 7 days") { let scan = store.calendarScan(); return (0..<7).map { store.calendarEntries(day: store.day + $0, scan: scan) }.count }
             time("homeOverflow") { store.homeOverflow }
             fflush(stdout)

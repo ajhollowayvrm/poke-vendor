@@ -4024,6 +4024,13 @@ final class GameTests {
             let id = store.addTestSlab(dear, grade: SlabGrade(company: .psa, grade: 10), fake: .convincing)
             check(store.consignToAuction(id, house: .heritage, reserveShare: nil, ignoreGate: true), "could not consign a slab")
             fakeID = id
+            // The calendar takes the auction-house days from its scan. The entry must match the one with no scan.
+            if case .atAuctionHouse(let a) = store.card(id)?.status {
+                let withScan = store.calendarEntries(day: a.auctionDay, scan: store.calendarScan()).filter { $0.kind == .auction }.map(\.title)
+                let plain = store.auctionHouseEntries(day: a.auctionDay).map(\.title)
+                check(withScan.contains { $0.hasPrefix(AuctionHouse.heritage.rawValue) } && plain.allSatisfy(withScan.contains),
+                      "the calendar scan lost the auction-house entry: \(withScan) against \(plain)")
+            }
         }
 
         // A series with no episodes must die after 3 missed days.

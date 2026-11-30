@@ -3,7 +3,7 @@ import Observation
 
 enum AppRoute: Hashable {
     case inventory(InventoryTab)
-    /// Inventory on a tab, with one filter on (the hub's In progress chips).
+    /// Inventory on a tab, with one filter on, on the personal side (the hub's In progress chips).
     case inventoryFiltered(InventoryTab, InventoryFilter)
     case wallet
     case activity
@@ -102,7 +102,7 @@ extension View {
         navigationDestination(for: AppRoute.self) { route in
             switch route {
             case .inventory(let tab): InventoryView(startTab: tab)
-            case .inventoryFiltered(let tab, let filter): InventoryView(startTab: tab, filter: filter)
+            case .inventoryFiltered(let tab, let filter): InventoryView(startTab: tab, filter: filter, owner: .personal)
             case .wallet: WalletView()
             case .activity: ActivityView()
             case .market: MarketView()

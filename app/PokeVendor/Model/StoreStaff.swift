@@ -167,6 +167,16 @@ extension GameStore {
         return (present, lines)
     }
 
+    /// The morale after this week's move, before the quit roll. Morale moves a quarter of the way toward a target that
+    /// the wage and the hours set. The hub's morale alert uses it too.
+    func weekEndMorale(_ e: Employee, openDays: Int, manager: Bool) -> Double {
+        let fair = Balance.staffWageBase + Double(e.knowledge + e.sales + e.honesty + e.reliability - 12) * Balance.staffWageStep
+        var target = 60 + (e.wage - fair) * 6
+        if openDays >= 7 { target -= 10 }
+        if manager, e.role != .manager { target += 5 }
+        return e.morale + (min(100, max(0, target)) - e.morale) * 0.25
+    }
+
     /// Each week: morale moves toward a target that the wage and the hours set, and unhappy staff can quit.
     func staffWeekEnd(storeName: String, openDays: Int) -> [String] {
         var lines: [String] = []
@@ -174,11 +184,7 @@ extension GameStore {
         guard !list.isEmpty else { return [] }
         let manager = hasManager
         for i in list.indices {
-            let fair = Balance.staffWageBase + Double(list[i].knowledge + list[i].sales + list[i].honesty + list[i].reliability - 12) * Balance.staffWageStep
-            var target = 60 + (list[i].wage - fair) * 6
-            if openDays >= 7 { target -= 10 }
-            if manager, list[i].role != .manager { target += 5 }
-            list[i].morale += (min(100, max(0, target)) - list[i].morale) * 0.25
+            list[i].morale = weekEndMorale(list[i], openDays: openDays, manager: manager)
         }
         let quitters = list.filter { $0.morale < Balance.quitMorale && Double.random(in: 0..<1) < Balance.quitChance }
         for q in quitters { lines.append("\(q.name) quit \(storeName). Morale was low.") }

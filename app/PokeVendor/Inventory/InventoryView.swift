@@ -107,9 +107,13 @@ struct InventoryView: View {
     @State private var caseRequest: CaseRequest?
     @State private var confirmOpenAll = false
 
-    init(startTab: InventoryTab = .sealed, filter: InventoryFilter = .all) {
+    /// The side to show on open. Nil: the side the player used last.
+    private let startOwner: InventoryOwner?
+
+    init(startTab: InventoryTab = .sealed, filter: InventoryFilter = .all, owner: InventoryOwner? = nil) {
         _tab = State(initialValue: startTab)
         _filter = State(initialValue: filter)
+        startOwner = owner
     }
 
     var body: some View {
@@ -183,6 +187,7 @@ struct InventoryView: View {
             selection = []
             if showsStore, ![.sealed, .raw, .slabs].contains(tab) { tab = .sealed }
         }
+        .onAppear { if let startOwner { owner = startOwner } }
         #if DEBUG
         // Screenshot aid: `-gradesheet` opens the grade sheet with the 3 most valuable free raw cards.
         .onAppear {

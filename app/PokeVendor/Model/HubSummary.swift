@@ -8,7 +8,8 @@ struct SavedReport: Codable, Hashable {
     /// The day of the morning that the report opened.
     let day: Int
     let lines: [String]
-    /// The money from sales between the two End Days, before fees.
+    /// The money from sales between the two End Days, as the ledger books it: after fees for an online sale, and a
+    /// vending cash box on the day the player empties it.
     let sales: Double
     /// The change in net worth between the two End Days. Nil for the first End Day of an older save.
     let worthChange: Double?
@@ -21,20 +22,24 @@ struct DayTally: Codable, Hashable {
 
 /// The items that are not in hand and not sold: listed, at a grader, on the way, consigned, and in the vending machines.
 struct HubPipeline {
+    /// An Inventory tab and a filter on it.
+    struct Target: Hashable {
+        let tab: InventoryTab
+        let filter: InventoryFilter
+    }
+
     struct Group {
         var count = 0
         var value = 0.0
-        /// The Inventory tab that holds the most of the group, and the filter that shows the group.
-        var tabCounts: [InventoryTab: Int] = [:]
-        var filterCounts: [InventoryFilter: Int] = [:]
-        var bestTab: InventoryTab { tabCounts.max { $0.value < $1.value }?.key ?? .sealed }
-        var bestFilter: InventoryFilter { filterCounts.max { $0.value < $1.value }?.key ?? .all }
+        /// The items of the group by tab and filter. The chip opens the pair that holds the most, so the list it
+        /// opens is never empty.
+        var targets: [Target: Int] = [:]
+        var best: Target { targets.max { $0.value < $1.value }?.key ?? Target(tab: .sealed, filter: .all) }
 
         mutating func add(_ value: Double, tab: InventoryTab, filter: InventoryFilter) {
             count += 1
             self.value += value
-            tabCounts[tab, default: 0] += 1
-            filterCounts[filter, default: 0] += 1
+            targets[Target(tab: tab, filter: filter), default: 0] += 1
         }
     }
 
@@ -80,10 +85,11 @@ extension GameStore {
         return p
     }
 
-    /// The card that moved the most in money over the last 4 weeks, at $5 or more. Nil: nothing moved. A sale or a buy
-    /// changes the card counts, so the cache starts again.
+    /// The card that moved the most in money over the last 4 weeks, at $5 or more. Nil: nothing moved. The trend moves
+    /// only at End Day, so the result is cached until the day, the card counts, or the ledger change.
     var hubMover: HubMover? {
-        let key = [data.day, data.raw.count, data.slabs.count]
+        // A sale, a buy, and an authentication fee each add a ledger entry, so the key changes with each of them.
+        let key = [data.day, data.raw.count, data.slabs.count, data.ledger.count]
         if let cache = hubMoverCache, cache.key == key { return cache.mover }
         var best: (score: Double, mover: HubMover)?
         for list in [data.raw, data.slabs] {

@@ -121,16 +121,18 @@ struct InProgressBox: View {
         if !p.isEmpty {
             DetailBox(title: "In progress") {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                    chip("Listed", "tag", p.listed) { nav.path.append(.inventoryFiltered(p.listed.bestTab, .listed)) }
-                    chip("At grading", "seal", p.grading) { nav.path.append(.inventoryFiltered(p.grading.bestTab, p.grading.bestFilter)) }
-                    chip("On the way", "box.truck", p.coming) { nav.path.append(.inventoryFiltered(p.coming.bestTab, p.coming.bestFilter)) }
-                    chip("Consigned", "building.columns", p.consigned) {
-                        nav.path.append(.inventoryFiltered(p.consigned.bestTab, p.consigned.bestFilter))
-                    }
+                    chip("Listed", "tag", p.listed) { open(p.listed) }
+                    chip("At grading", "seal", p.grading) { open(p.grading) }
+                    chip("On the way", "box.truck", p.coming) { open(p.coming) }
+                    chip("Consigned", "building.columns", p.consigned) { open(p.consigned) }
                     chip("In vending", "cabinet", p.vending) { nav.path.append(.vending) }
                 }
             }
         }
+    }
+
+    private func open(_ group: HubPipeline.Group) {
+        nav.path.append(.inventoryFiltered(group.best.tab, group.best.filter))
     }
 
     @ViewBuilder
