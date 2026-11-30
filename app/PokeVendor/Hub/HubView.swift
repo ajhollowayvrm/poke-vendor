@@ -616,7 +616,7 @@ struct HubView: View {
         return LazyVGrid(columns: columns, spacing: 8) {
             Tile(label: "Cash", value: money(store.personalCash),
                  detail: store.hasBusinessAccount ? "Business \(money(store.businessCash))" : "Finances", compact: shop) { nav.path.append(.wallet) }
-            Tile(label: "Collection", value: money(store.collectionValue),
+            Tile(label: "PC", value: money(store.collectionValue),
                  detail: "Inventory \(money(store.marketValue))", compact: shop) { nav.path.append(.inventory(.sealed)) }
             if shop {
                 Tile(label: "Business", value: money(store.businessWorth),
@@ -951,7 +951,7 @@ struct GameOverView: View {
                 HStack(spacing: 0) {
                     StatCell(label: "Days", value: "\(store.day + 1)")
                     StatCell(label: "Inventory", value: money(store.marketValue))
-                    StatCell(label: "Collection", value: money(store.collectionValue))
+                    StatCell(label: "PC", value: money(store.collectionValue))
                 }
             }
             Spacer()

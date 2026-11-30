@@ -52,7 +52,8 @@ From the top:
    a home over its space limit (the clutter fee), rent, taxes, debt, bills that are due, and a Pokemon
    Center drop. Each alert opens its
    screen. With nothing to do, the box says so.
-3. **The tiles.** Cash, Collection, Followers, and Reputation. With a
+3. **The tiles.** Cash, PC (the items set aside, with the whole
+   inventory under it), Followers, and Reputation. With a
    store, two more make three in a row: **Business** (the business
    account and the store's stock at market, less what the business
    owes) and **Net worth**.
@@ -60,7 +61,7 @@ From the top:
    Bills, Auctions, and Activity. Ship queue shows when the player has
    Rip & Ship orders, and Vending shows after the first machine. A
    screen that another link on the hub opens has no tile: the
-   Collection tile opens Inventory, and the week strip opens the
+   PC tile opens Inventory, and the week strip opens the
    calendar. Market and Goals get a tile only when the Progress box has
    no row for them. Bills opens a popup with the bills
    list. The popup closes with Done or a swipe. Settings keeps only
@@ -272,7 +273,7 @@ the game shop stop.
 
 ### 3. Inventory — decisions recorded, lo-fi mockup reviewed
 
-The hub's Collection target opens this screen. Bought product arrives
+The hub's PC tile opens this screen. Bought product arrives
 here, and the rip-or-hold decision happens here.
 
 **Decided:**
@@ -389,7 +390,7 @@ here, and the rip-or-hold decision happens here.
   "Remove listing" button on an item's detail screen works the same way.
 - **Collection value counts only the PC and the master sets** (see
   [03-currencies.md](03-currencies.md#collection-value)). Stock for
-  sale is future cash, not collection. The hub's Collection target
+  sale is future cash, not collection. The hub's PC tile
   shows collection value. The portfolio header shows all of
   Inventory.
 - **Identical items stack into one row** with a count, for example

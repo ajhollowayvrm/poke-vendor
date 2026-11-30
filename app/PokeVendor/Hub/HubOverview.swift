@@ -33,7 +33,7 @@ struct YesterdayLine: View {
     }
 }
 
-/// The quick tiles in one row that scrolls. A screen that another link on the hub opens has no tile: the Collection
+/// The quick tiles in one row that scrolls. A screen that another link on the hub opens has no tile: the PC
 /// tile opens Inventory, the week strip opens the calendar, and the Progress box opens Goals and Market. Goals and
 /// Market get a tile only when the Progress box has no row for them.
 struct QuickTiles: View {
