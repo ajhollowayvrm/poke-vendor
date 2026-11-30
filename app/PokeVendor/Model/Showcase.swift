@@ -82,6 +82,7 @@ extension GameStore {
         if data.cardStore == nil { return "You have no store." }
         if !hasStoreShowcase { return "Buy the store showcase on the store's Setup tab first." }
         if card.inShowcase { return Self.isInStore(card.status) ? "The card is in the store showcase." : "The card is in the table showcase." }
+        if card.fromStore == true { return "The card is out at a show. It goes back to the store when the visit ends." }
         if card.status != nil, !Self.isInStore(card.status) { return "The card has a status." }
         if card.onlineListing != nil { return "The card is listed online. Remove the listing first." }
         if card.pc || card.inMasterSet { return "The card is in your PC or a master set." }

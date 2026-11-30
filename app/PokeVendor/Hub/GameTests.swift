@@ -144,6 +144,11 @@ final class GameTests {
         check(web?.channel == .website && abs((web?.price ?? 0) - store.storePrice(card: raw)) < 0.01,
               "website: a raw card is not on the website at its shelf price")
         check(store.websiteListing(slabCard) != nil, "website: a slab is not on the website")
+        // A held card waits for its customer: it is not on the website.
+        store.updateBusiness { $0.holds = [StoreHold(itemID: slab, name: "test", customer: "test", price: 100, deposit: 10,
+                                                     dueDay: store.day + 3, backDay: nil)] }
+        check(store.websiteListing(slabCard) == nil, "website: a held card is on the website")
+        store.updateBusiness { $0.holds = [] }
         check(store.websiteListing(listed) == nil, "website: a card on TCGplayer is on the website too")
         let costs = GameStore.saleCosts(price: 100, channel: .website, sealed: false, insured: false)
         check(abs(costs.fees - (100 * Balance.websiteFeeRate + Balance.websiteFeeFlat)) < 0.01, "website: the fee is \(costs.fees)")
@@ -186,6 +191,10 @@ final class GameTests {
               "showcase: the typed price is not the store price")
         check(store.storeShowcaseDraw > 0 && store.expectedCustomers(day: store.day) > traffic, "showcase: the store showcase brings no more customers")
         check(store.storeLoanable.cards.allSatisfy { $0.id != id }, "showcase: a store showcase card can go to a show")
+        if let item = store.showItems((cards: [store.card(id)!], sealed: [])).first {
+            check(item.showcase && abs(item.dealMarket - store.storePrice(card: store.card(id)!)) < 0.01,
+                  "showcase: a showcase card does not count at its showcase price in a deal")
+        }
         check(store.websiteListing(store.card(id)!) == nil, "showcase: a store showcase card is on the website")
         store.listOnline([id], channel: .ebay, price: { _ in 5_000 }, auctionDays: nil, insured: false)
         check(store.card(id)?.onlineListing == nil, "showcase: a store showcase card got an online listing")
@@ -207,6 +216,12 @@ final class GameTests {
         store.takeBackFromStore([id])
         check(store.card(id).map { !$0.inShowcase && $0.showcasePrice == nil } ?? false,
               "showcase: a card left the store and kept its showcase flag or price")
+        // A store card out at a show cannot go into the store showcase.
+        if let i = store.data.slabs.firstIndex(where: { $0.id == id }) {
+            store.data.slabs[i].fromStore = true
+            check(store.storeShowcaseBlock(store.data.slabs[i]) != nil, "showcase: a store card out at a show can go into the store showcase")
+            store.data.slabs[i].fromStore = nil
+        }
         // The gift: the card leaves, and reputation goes up.
         store.addToStoreShowcase(id)
         let rep = store.data.reputation

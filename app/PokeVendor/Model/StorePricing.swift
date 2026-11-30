@@ -101,23 +101,26 @@ extension GameStore {
 
     /// The shelf price of an item on the table at the counter, or in the stock list.
     func storePrice(item: ShowItem) -> Double {
-        shelfPrice(market: item.market, id: item.id, sealed: item.kind == .sealed, pack: item.isLoosePack)
+        shelfPrice(market: item.market, id: item.id, sealed: item.kind == .sealed, pack: item.isLoosePack,
+                   showcase: item.showcase ? item.showcasePrice : nil)
     }
 
     /// The shelf price of a card in the store.
     func storePrice(card: OwnedCard) -> Double {
-        shelfPrice(market: card.realMarket, id: card.id, sealed: false)
+        shelfPrice(market: card.realMarket, id: card.id, sealed: false, showcase: card.inShowcase ? showcasePrice(card) : nil)
     }
 
     /// The shelf price of an item that a customer looks at.
     func shelfPrice(_ item: StoreShelfItem) -> Double {
-        shelfPrice(market: item.market, id: item.id, sealed: !item.isCard, pack: item.isPack)
+        shelfPrice(market: item.market, id: item.id, sealed: !item.isCard, pack: item.isPack, showcase: item.showcasePrice)
     }
 
-    private func shelfPrice(market: Double, id: UUID, sealed: Bool, pack: Bool = false) -> Double {
+    /// `showcase`: the showcase price of a store showcase card. The caller has the card, so no lookup scans the
+    /// collection here.
+    private func shelfPrice(market: Double, id: UUID, sealed: Bool, pack: Bool = false, showcase: Double? = nil) -> Double {
         guard let s = data.cardStore else { return ShowSession.round(market * Balance.storeDefaultPrice) }
         // A store showcase card has its showcase price (Model/Showcase.swift).
-        if !sealed, let card = card(id), card.inShowcase { return showcasePrice(card) }
+        if let showcase { return showcase }
         // Clearance: dead stock at 80% of market (Model/StoreFloor.swift).
         let factor = pack ? s.packPrice : sealed ? s.sealedPrice : slabPrice(id) ?? s.singlesPrice
         // Clearance never raises a price.
@@ -140,7 +143,9 @@ extension GameStore {
     /// The website listing of a single or slab in the store with no other online listing. The game makes it each day
     /// at the shelf price. It is not saved, and it never ends.
     func websiteListing(_ card: OwnedCard) -> Listing? {
-        guard hasStoreWebsite, Self.isInStore(card.status), card.onlineListing == nil, !card.inShowcase else { return nil }
+        // A held card waits for its customer (Model/CounterEvents.swift).
+        guard hasStoreWebsite, Self.isInStore(card.status), card.onlineListing == nil, !card.inShowcase,
+              !heldItemIDs.contains(card.id) else { return nil }
         return Listing(channel: .website, price: storePrice(card: card), dayListed: data.day, insured: false)
     }
 

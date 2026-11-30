@@ -720,8 +720,12 @@ struct ShowItem: Identifiable, Hashable, Codable {
     /// It sells at its showcase price, and a buyer pays at most the showcase top (Model/Showcase.swift).
     var showcase = false
     var showcasePrice: Double? = nil
-    /// What the item counts for in a deal with a person: market, or market and the PC premium for a PC item.
-    var dealMarket: Double { pc ? market * Balance.pcPremium : market }
+    /// What the item counts for in a deal with a person: market, or market and the PC premium for a PC item. A
+    /// showcase card counts at its showcase price, so a sale at or under that price is a fair deal.
+    var dealMarket: Double {
+        if showcase, let showcasePrice { return max(market, showcasePrice) }
+        return pc ? market * Balance.pcPremium : market
+    }
 
     var isVintage: Bool { Balance.vintageSets.contains(setSlug) || Balance.olderSets.contains(setSlug) }
     /// Store stock at a show or a meet: it goes back to the store unsold, and its sale pays the business (Model/StoreLoans.swift).

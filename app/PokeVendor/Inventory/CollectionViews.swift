@@ -378,7 +378,8 @@ struct ShowcasePriceBox: View {
     }
 
     private func apply() {
-        guard let value = typed, let now = store.card(card.id) else { return }
+        // The box closes when the card leaves its case: then it saves nothing.
+        guard let value = typed, let now = store.card(card.id), now.inShowcase else { return }
         if abs(value - store.showcasePrice(now)) >= 0.005 { store.setShowcasePrice(card.id, value) }
     }
 }

@@ -443,7 +443,7 @@ struct CardStoreView: View {
                 .primaryButton()
                 .disabled(ids.isEmpty)
                 // Items that already have an online listing stay as they are.
-                let unlisted = Set(store.storeStock.cards.filter { ids.contains($0.id) && $0.onlineListing == nil }.map(\.id))
+                let unlisted = Set(store.storeStock.cards.filter { ids.contains($0.id) && $0.onlineListing == nil && !$0.inShowcase }.map(\.id))
                     .union(store.storeStock.sealed.filter { ids.contains($0.id) && $0.onlineListing == nil }.map(\.id))
                 Button {
                     onlineSheet = SellRequest(ids: unlisted, startAll: true)

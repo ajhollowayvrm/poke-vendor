@@ -272,7 +272,9 @@ struct HubView: View {
         if let shop = store.cardStore, let days = store.daysUntilStoreRent, days <= Balance.rentWarningDays {
             out.append(HubAlert(id: "storeRent", icon: "storefront",
                                 text: "Store rent of \(money(shop.rent)) for \(shop.name) is due in \(days) day\(days == 1 ? "" : "s").",
-                                color: store.bizAfford(shop.rent) ? Theme.cyan : Theme.orange, action: { showBills = true }))
+                                // The bill on its day is the rent and the overhead.
+                                color: store.bizAfford(shop.rent + store.storeOverhead(shop).total) ? Theme.cyan : Theme.orange,
+                                action: { showBills = true }))
         }
         for w in store.taxWarnings {
             out.append(HubAlert(id: "tax-\(w.text)", icon: "doc.text", text: w.text, color: w.affordable ? Theme.cyan : Theme.orange, action: go(.wallet)))

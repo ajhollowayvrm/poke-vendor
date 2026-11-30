@@ -854,6 +854,7 @@ extension GameStore {
         var caseFresh = false
         /// A card in the store showcase: it sells at its showcase price, and buyers pay at most the showcase top.
         var showcase = false
+        var showcasePrice: Double? = nil
     }
 
     func storeShelf() -> [StoreShelfItem] {
@@ -864,7 +865,7 @@ extension GameStore {
         let cards = stock.cards.map { c in
             StoreShelfItem(id: c.id, name: c.print.name + (c.grade.map { " " + $0.label } ?? ""), market: c.realMarket, paid: c.paid,
                       setSlug: c.setSlug, isCard: true, isPack: false, productKey: "", fake: c.fake, known: c.isKnownFake,
-                      showcase: c.inShowcase)
+                      showcase: c.inShowcase, showcasePrice: c.inShowcase ? showcasePrice(c) : nil)
         }
         let sealed = stock.sealed.map { s in
             StoreShelfItem(id: s.id, name: s.name, market: realMarket(of: s), paid: s.paid, setSlug: s.setSlug, isCard: false,

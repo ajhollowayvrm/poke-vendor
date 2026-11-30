@@ -59,11 +59,19 @@ extension CardPrint {
 
     /// The rarity to show. The 30th Classic Collection has no rarity in the set file ("None"), so it gets its
     /// subset name (docs/sets/30th-celebration.md).
-    var rarityName: String {
-        rarity == "None" && setSlug == "30th-celebration" ? "Classic Collection" : rarity
+    var rarityName: String { rarityName(in: nil) }
+
+    /// `slug` is the owner's set slug, for a print in an older save with no slug of its own.
+    func rarityName(in slug: String?) -> String {
+        rarity == "None" && (setSlug ?? slug) == "30th-celebration" ? "Classic Collection" : rarity
     }
 
-    var rarityCode: String { Self.rarityCodes[rarityName] ?? rarityName }
+    var rarityCode: String { rarityCode(in: nil) }
+
+    func rarityCode(in slug: String?) -> String {
+        let name = rarityName(in: slug)
+        return Self.rarityCodes[name] ?? name
+    }
 
     /// The variant, without "Normal" when it adds nothing: "Normal" is empty, "Normal (1st Edition)" is "1st Edition".
     var variantShort: String {
@@ -91,7 +99,7 @@ extension CardPrint {
     func listLine(_ slug: String? = nil) -> String {
         var set = setName(slug)
         if set == "Promo", rarityCode == "Promo" { set = "" }
-        return [rarityCode, variantShort, set].filter { !$0.isEmpty }.joined(separator: " · ")
+        return [rarityCode(in: slug), variantShort, set].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }
 

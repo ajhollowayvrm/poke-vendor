@@ -1068,7 +1068,7 @@ struct CardRow: View {
                     Text(card.print.name).font(.subheadline.weight(.medium)).lineLimit(1)
                     CountBadge(count: count)
                 }
-                Text(card.grade.map { "\($0.label) · \(card.print.rarityCode) · \(card.print.setName(card.setSlug))" }
+                Text(card.grade.map { "\($0.label) · \(card.print.rarityCode(in: card.setSlug)) · \(card.print.setName(card.setSlug))" }
                      ?? card.print.listLine(card.setSlug))
                     .font(.caption.monospaced())
                     .foregroundStyle(card.grade == nil ? Theme.muted : Theme.cyan)
