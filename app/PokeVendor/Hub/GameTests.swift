@@ -87,6 +87,7 @@ final class GameTests {
         timed("flea", fleaMarket)
         timed("workDeals", workDeals)
         timed("businessName", businessName)
+        timed("delivery", delivery)
         timed("days", days)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
@@ -608,6 +609,44 @@ final class GameTests {
         check(store.handOutBusinessCard(at: table) == 1, "no cards still raised the contact chance")
         // The lease takes the business name when the player types none.
         check(store.leaseName("  ") == "Holo Hunters Cards" && store.leaseName("Other") == "Other", "the lease did not default to the business name")
+    }
+
+    /// The early game, phase 6 (section 6): the delivery side job. The pay from known drops, the gas from the drives,
+    /// the side-job ledger that the income tax leaves out, and the work-shift block.
+    private func delivery() {
+        fresh()
+        let drop = GameStore.deliveryPay(miles: 5, tipShare: 0.1)
+        check(abs(drop.pay - 9.5) < 0.001 && abs(drop.tip - 0.95) < 0.001, "a 5-mile drop paid \(drop.pay) + \(drop.tip), not 9.50 + 0.95")
+        check(!Balance.taxableCategories.contains(.sideJob), "the side job counted for the income tax")
+        store.data.jobIndex = nil
+        store.data.day = 7 * 3 + 5
+        store.data.hour = 17
+        store.data.location = nil
+        check(store.workDeliveryShift(hours: 2) == nil, "a shift ran with no app")
+        store.joinDeliveryApp()
+        let cash = store.personalCash
+        let ledger = store.data.ledger.count
+        guard let shift = store.workDeliveryShift(hours: 2) else { return check(false, "the delivery shift did not run") }
+        let added = store.data.ledger.suffix(store.data.ledger.count - ledger)
+        check(abs(store.data.hour - 19) < 0.001 && store.location == .lastDrop, "the shift did not end at 7 PM at the last door")
+        check(shift.drops > 0 && abs((added.first { $0.category == .sideJob }?.amount ?? 0) - (shift.pay + shift.tips)) < 0.011,
+              "the shift did not book its pay as side-job income")
+        check(abs((added.first { $0.category == .gas }?.amount ?? 0) + shift.gas) < 0.011 && shift.gas > 0, "the shift did not pay its gas")
+        check(abs(store.personalCash - cash - shift.net) < 0.02, "the cash did not move by the shift's net")
+        // The drive home starts from the last door.
+        check(store.drive(from: store.location, to: .home, hour: 19).miles >= 0, "no drive from the last door")
+        // The work shift blocks it: a shift asked for at 10 AM on a work day starts after 5 PM.
+        store.data.jobIndex = 0
+        store.data.day = 7 * 4 + 1
+        store.data.hour = 10
+        store.data.location = nil
+        check((store.deliveryStart(hours: 2) ?? 0) >= Balance.workEnd, "a delivery shift started in work hours")
+        if store.workDeliveryShift(hours: 2) != nil {
+            check(store.data.hour >= Balance.workEnd + 2 - 0.001 && store.data.ledger.contains { $0.day == store.day && $0.label.hasSuffix("to work") },
+                  "the delivery shift skipped the work shift")
+        }
+        store.data.jobIndex = nil
+        store.data.location = nil
     }
 
     private func fresh() {

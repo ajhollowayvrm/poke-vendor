@@ -24,6 +24,8 @@ enum Place: Hashable, Codable {
     case opportunity(UUID)
     /// The weekend flea market at the fairgrounds (Model/FleaMarket.swift).
     case fleaMarket
+    /// The door of the last delivery of a shift (Model/DeliveryJob.swift).
+    case lastDrop
 }
 
 /// A point on the town map, in miles.
@@ -166,6 +168,9 @@ extension GameStore {
             }
         case .job: return MapPoint(x: 3, y: 8)
         case .fleaMarket: return MapPoint(x: 10.5, y: 4.5)
+        case .lastDrop:
+            guard let p = data.dropPoint, p.count == 2 else { return point(of: .home) }
+            return MapPoint(x: p[0], y: p[1])
         case .opportunity(let id): return spot(seed: id.hashValueStable, near: 1...6)
         }
     }

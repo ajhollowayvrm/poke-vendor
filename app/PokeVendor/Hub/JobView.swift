@@ -5,6 +5,7 @@ struct JobView: View {
     @Environment(GameStore.self) private var store
     @State private var message: String?
     @State private var confirmQuit = false
+    @State private var deliveryHours = 2
 
     var body: some View {
         ScrollView {
@@ -13,6 +14,7 @@ struct JobView: View {
                 current
                 timeOff
                 board
+                delivery
                 skips
             }
             .padding(16)
@@ -24,6 +26,28 @@ struct JobView: View {
             Button("Quit", role: .destructive) { store.quitJob() }
         } message: {
             Text("No more paychecks. The sick days and the time off are lost. Rent is still due every 4 weeks.")
+        }
+    }
+
+    /// The delivery side job (Model/DeliveryJob.swift).
+    private var delivery: some View {
+        DetailBox(title: "Delivery app · side job") {
+            Text("Deliver food in a free block of 1 to 4 hours. \(money(Balance.deliveryBasePay)) a drop, \(money(Balance.deliveryPerMile)) a mile, and tips. You pay the gas. Dinner (5 PM to 8 PM) is busiest. The pay is take-home, like your paycheck.")
+                .font(.caption).foregroundStyle(Theme.muted)
+            if store.hasDeliveryApp {
+                Stepper("Shift: \(deliveryHours) hour\(deliveryHours == 1 ? "" : "s")", value: $deliveryHours, in: Balance.deliveryShiftHours)
+                    .font(.subheadline)
+                let start = store.deliveryStart(hours: deliveryHours)
+                Button(start.map { "Start at \(GameStore.clock($0)) · until \(GameStore.clock($0 + Double(deliveryHours)))" } ?? "No free block today") {
+                    if let shift = store.workDeliveryShift(hours: deliveryHours) {
+                        message = "\(shift.drops) drop\(shift.drops == 1 ? "" : "s"), \(String(format: "%.1f", shift.miles)) miles. You made \(money(shift.pay + shift.tips)) and paid \(money(shift.gas)) in gas: \(money(shift.net)) net.\(shift.badDay ? " A bad rating cut the pay." : "")"
+                    }
+                }
+                .primaryButton()
+                .disabled(start == nil)
+            } else {
+                Button("Sign up · free") { store.joinDeliveryApp() }.buttonStyle(.bordered)
+            }
         }
     }
 

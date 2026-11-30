@@ -711,6 +711,8 @@ struct LedgerEntry: Codable, Identifiable, Hashable {
         case grayMarket = "Gray market"
         /// Gas for each drive (docs/proposals/travel.md, section 1).
         case gas = "Gas"
+        /// The delivery side job: take-home pay that the game's income tax does not count (Model/DeliveryJob.swift).
+        case sideJob = "Side job"
 
         /// A category from a newer build decodes as a business cost, so one unknown entry does not empty the ledger.
         init(from decoder: Decoder) throws {

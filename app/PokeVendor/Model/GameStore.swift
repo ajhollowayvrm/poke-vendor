@@ -191,6 +191,9 @@ struct GameData: Codable {
     var fleaVisits: [Int] = []
     /// The business name (Model/BusinessName.swift). Nil until the player names it.
     var businessName: String?
+    /// The delivery app, and the point of the last drop of a shift as x and y (Model/DeliveryJob.swift).
+    var deliveryApp: Bool?
+    var dropPoint: [Double]?
 }
 
 /// A save from an older build can miss newer fields. Each missing field takes its default, so an update never wipes a run.
@@ -220,6 +223,8 @@ extension GameData {
         fleaTables = v(.fleaTables, fleaTables)
         fleaVisits = v(.fleaVisits, fleaVisits)
         businessName = v(.businessName, businessName)
+        deliveryApp = v(.deliveryApp, deliveryApp)
+        dropPoint = v(.dropPoint, dropPoint)
         ledger = v(.ledger, ledger)
         activity = v(.activity, activity)
         jobIndex = v(.jobIndex, jobIndex)

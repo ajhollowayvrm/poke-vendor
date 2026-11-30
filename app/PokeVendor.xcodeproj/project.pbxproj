@@ -79,6 +79,7 @@
 		303F88069C720F87B8EB85EE /* AuctionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ACA603AFD3EFF14E0FB0CBF /* AuctionsView.swift */; };
 		316BCD989D5985D20682BCED /* ShowSummaryStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 723EE92EBE2DE3D2DF2E53AF /* ShowSummaryStage.swift */; };
 		31B3A7F796244EB42A819F6D /* base-set-2.json in Resources */ = {isa = PBXBuildFile; fileRef = 71BFAA4A10360362D9BE2E1C /* base-set-2.json */; };
+		31BC2D9EEE9FCACB7719A141 /* DeliveryJob.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2A2161EBCFC3FDB377E3840 /* DeliveryJob.swift */; };
 		3209FBD08DDC8BAF97DF52E0 /* TaxBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E5AB88AEE87E1970C61F07F /* TaxBox.swift */; };
 		32208ECC539710AD0EA71CAD /* Meets.swift in Sources */ = {isa = PBXBuildFile; fileRef = B263211917DE478A8911439F /* Meets.swift */; };
 		331F96CAD287A16542AE8507 /* StoreStaff.swift in Sources */ = {isa = PBXBuildFile; fileRef = A57A043178AAD3F6388A8E3D /* StoreStaff.swift */; };
@@ -593,6 +594,7 @@
 		B20617D3991981E63F15727B /* vivid-voltage.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "vivid-voltage.json"; sourceTree = "<group>"; };
 		B263211917DE478A8911439F /* Meets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Meets.swift; sourceTree = "<group>"; };
 		B2840DA5C56C9D6F33D5790A /* dragon-majesty.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "dragon-majesty.json"; sourceTree = "<group>"; };
+		B2A2161EBCFC3FDB377E3840 /* DeliveryJob.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeliveryJob.swift; sourceTree = "<group>"; };
 		B2AC5F4521315B8D910BC433 /* holon-phantoms.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "holon-phantoms.json"; sourceTree = "<group>"; };
 		B39FE2287AB7BA7F1781A41B /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		B5511559E1A3A95108659987 /* prismatic-evolutions.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "prismatic-evolutions.json"; sourceTree = "<group>"; };
@@ -946,6 +948,7 @@
 				4755B9D1944633247C22C671 /* Counterfeits.swift */,
 				E8A0C06A3541375EF11805CD /* DayPlan.swift */,
 				F93E91BC33F28004C994B1EE /* Debt.swift */,
+				B2A2161EBCFC3FDB377E3840 /* DeliveryJob.swift */,
 				531934AE1683B48C6717CC3A /* Demand.swift */,
 				16FAA4E88A8295FD6A18571D /* DistributionLadder.swift */,
 				F01CCED216C743810AE8DAB0 /* Distributor.swift */,
@@ -1413,6 +1416,7 @@
 				0401806C3B9429CA676635A4 /* DayPlan.swift in Sources */,
 				510B53DAF4F5FDFC2594CC62 /* DayPlanView.swift in Sources */,
 				D90345D7928D6B1B77B76F3C /* Debt.swift in Sources */,
+				31BC2D9EEE9FCACB7719A141 /* DeliveryJob.swift in Sources */,
 				02FDC2C400CC7F8D85AD622F /* Demand.swift in Sources */,
 				E773086037F13A9C2D65807E /* DetailViews.swift in Sources */,
 				869037DECF6027DF1B3A910D /* DistributionLadder.swift in Sources */,
