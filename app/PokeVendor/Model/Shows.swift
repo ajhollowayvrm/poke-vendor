@@ -1324,6 +1324,25 @@ final class ShowSession {
         }
     }
 
+    /// Sets how many copies of a stack go in the load. It takes copies out from the end of the stack.
+    /// It adds copies while they fit. After the first trip to the floor, it only takes copies out.
+    func setBring(_ stack: [ShowItem], count: Int, items: [ShowItem]? = nil) {
+        let inLoad = stack.filter { bring.contains($0.id) }
+        if count < inLoad.count {
+            inLoad.suffix(inLoad.count - count).forEach { bring.remove($0.id) }
+            return
+        }
+        guard !packed else { return }
+        var used = usage(items ?? loadItems)
+        var n = inLoad.count
+        for item in stack where n < count && !bring.contains(item.id) {
+            guard fits(item, usage: used) else { break }
+            bring.insert(item.id)
+            used[CarryBin.of(item), default: 0] += store.carrySpace(item)
+            n += 1
+        }
+    }
+
     func fillBring() {
         guard !packed else { return }
         // Fill never adds a PC item. The player packs PC items one at a time.

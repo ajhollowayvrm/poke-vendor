@@ -77,7 +77,13 @@ struct SetupStage: View {
                     }
                     ForEach(sealedGroups, id: \.slug) { group in
                         SetGroup(slug: group.slug, count: group.items.count, list: "show") {
-                            ForEach(group.items) { item in bringRow(item, items: items, used: used) }
+                            ForEach(stacks(group.items, key: Self.stackKey)) { stack in
+                                if stack.items.count == 1 {
+                                    bringRow(stack.items[0], items: items, used: used)
+                                } else {
+                                    stackRow(stack, items: items, used: used)
+                                }
+                            }
                         }
                     }
                 }
@@ -144,6 +150,64 @@ struct SetupStage: View {
             return "Too big: it needs \(store.carrySpace(item)) spaces, and your \(bin.name.lowercased()) holds \(room)."
         }
         return "Your \(bin.name.lowercased()) is full."
+    }
+
+    /// Copies of sealed product share a row when they are the same product at the same market price.
+    private static func stackKey(_ item: ShowItem) -> String {
+        "\(item.productID ?? item.name)|\(item.detail)|\(item.isCase)|\(item.packs)|\(item.market)|\(item.pc)|\(item.fromStore)|\(item.fakeKnown)"
+    }
+
+    /// One row for a stack of identical sealed copies. The stepper sets how many copies go in the load.
+    private func stackRow(_ stack: ItemStack<ShowItem>, items: [ShowItem], used: [CarryBin: Int]) -> some View {
+        let item = stack.items[0]
+        let total = stack.items.count
+        let n = stack.items.filter { session.bring.contains($0.id) }.count
+        let next = stack.items.first { !session.bring.contains($0.id) }
+        let canAdd = next.map { !session.packed && session.fits($0, usage: used) } ?? false
+        let blocked = next.flatMap { canAdd ? nil : blockReason($0, used: used) }
+        let shown = session.venue.tableRules ? stack.items.map { store.tableShowings($0.id) }.max() ?? 0 : 0
+        let icon = n == 0 ? "circle" : n == total ? "checkmark.circle.fill" : "circle.lefthalf.filled"
+        return VStack(alignment: .leading, spacing: 6) {
+            Button {
+                session.setBring(stack.items, count: n == 0 ? total : 0, items: items)
+            } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: icon)
+                        .foregroundStyle(n > 0 ? Theme.cyan : Theme.muted)
+                    VStack(alignment: .leading, spacing: 2) {
+                        ItemLine(item: item, count: total)
+                        if shown > 0 {
+                            Text("On a table \(shown)× in 3 weeks").font(.caption2).foregroundStyle(Theme.orange)
+                        }
+                        if session.venue.limitsLoad, store.carrySpace(item) > 1 {
+                            Text("\(store.carrySpace(item)) spaces each").font(.caption2).foregroundStyle(Theme.muted)
+                        }
+                    }
+                    Spacer()
+                    VStack(alignment: .trailing, spacing: 2) {
+                        if session.hasTable {
+                            Text(money(session.asking(item))).font(.subheadline.monospaced())
+                            Text("each · mkt \(money(item.market))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                        } else {
+                            Text(money(item.market)).font(.subheadline.monospaced())
+                            Text("each").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                        }
+                    }
+                }
+                .opacity(n > 0 || canAdd ? 1 : 0.5)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(n == 0 && !canAdd)
+            Stepper("Bring \(n) of \(total)",
+                    value: Binding(get: { n }, set: { session.setBring(stack.items, count: $0, items: items) }),
+                    in: 0...(canAdd ? total : n))
+                .font(.caption)
+                .padding(.leading, 34)
+            if let blocked, n < total {
+                Text(blocked).font(.caption2).foregroundStyle(Theme.muted).padding(.leading, 34)
+            }
+        }
     }
 
     private func bringRow(_ item: ShowItem, items: [ShowItem], used: [CarryBin: Int]) -> some View {
