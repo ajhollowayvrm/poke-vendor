@@ -192,7 +192,7 @@ extension GameStore {
         var order = DropOrder(itemID: item.id, source: source, name: item.name, rollDay: data.day + Int.random(in: window),
                               chance: bot ? Balance.dropCancelBotChance : Balance.dropCancelChance, refund: refund, bot: bot)
         // The buy runs inside payAsBuyer, so the active account is the one that paid.
-        order.account = activeAccount == .business ? .business : nil
+        order.account = activeAccount == .personal ? nil : activeAccount
         data.retail.dropOrders.append(order)
     }
 
@@ -260,7 +260,7 @@ extension GameStore {
         let notice = data.day + learnIn
         data.retail.missingShipments.append(MissingShipment(name: name, noticeDay: notice,
                                                             refundDay: notice + Balance.missingShipmentRefundDays, refund: refund,
-                                                            account: account == .business ? .business : nil))
+                                                            account: account == .personal ? nil : account))
     }
 
     /// Tells the player about a lost order, and pays each refund once. A refund counts as a wholesale credit, so it

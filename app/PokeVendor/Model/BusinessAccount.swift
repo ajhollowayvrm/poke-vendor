@@ -7,7 +7,8 @@ import Foundation
 // two accounts. The account opens with the lease and closes with the store. Before the lease, nothing changes.
 
 enum MoneyAccount: String, Codable {
-    case personal, business
+    /// `card` is the credit card (Model/CreditCard.swift). Its balance is the credit that is available.
+    case personal, business, card
 }
 
 extension Balance {
@@ -26,7 +27,11 @@ extension GameStore {
     var personalCash: Double { data.cash }
 
     func balance(_ account: MoneyAccount) -> Double {
-        account == .business && hasBusinessAccount ? businessCash : data.cash
+        switch account {
+        case .business: hasBusinessAccount ? businessCash : data.cash
+        case .card: data.debt.card?.available ?? data.cash
+        case .personal: data.cash
+        }
     }
 
     /// The account that money uses now: a call that sets it (`asBusiness`), then the counter session, then the
@@ -34,8 +39,10 @@ extension GameStore {
     var activeAccount: MoneyAccount { resolve(nil) }
 
     func resolve(_ account: MoneyAccount?) -> MoneyAccount {
+        let wanted = account ?? accountOverride
+        if wanted == .card { return hasCard ? .card : .personal }
         guard hasBusinessAccount else { return .personal }
-        return account ?? accountOverride ?? (counterSession != nil ? .business : .personal)
+        return wanted ?? (counterSession != nil ? .business : .personal)
     }
 
     /// Runs `body` with the business account as the active account.
@@ -48,7 +55,16 @@ extension GameStore {
 
     /// The account that buying on the Buy screen pays from: the player's choice there. Without a business account, it is
     /// always the player's own. The distributor always uses the business account (Model/Wholesale.swift).
-    var buyAccount: MoneyAccount { hasBusinessAccount ? (data.settings.buyAccount ?? .personal) : .personal }
+    var buyAccount: MoneyAccount { usable(data.settings.buyAccount) }
+
+    /// A chosen account that the player has now: the card while there is one, the business account while there is one.
+    private func usable(_ account: MoneyAccount?) -> MoneyAccount {
+        switch account {
+        case .card: hasCard ? .card : .personal
+        case .business: hasBusinessAccount ? .business : .personal
+        default: .personal
+        }
+    }
 
     func setBuyAccount(_ account: MoneyAccount) {
         data.settings.buyAccount = account
@@ -57,7 +73,7 @@ extension GameStore {
 
     /// The account the graders charge, the player's card on file (Finances, Bills). Without a business account, the
     /// player's own.
-    var gradingAccount: MoneyAccount { hasBusinessAccount ? (data.settings.gradingAccount ?? .personal) : .personal }
+    var gradingAccount: MoneyAccount { usable(data.settings.gradingAccount) }
 
     func setGradingAccount(_ account: MoneyAccount) {
         data.settings.gradingAccount = account
@@ -67,7 +83,13 @@ extension GameStore {
     /// The buy account's balance and label, for the Buy screens. A screen checks a buy with `canAffordBuy`, because
     /// `canAfford` reads the active account, which is the player's own outside a buy.
     var buyCash: Double { balance(buyAccount) }
-    var buyCashLabel: String { "\(buyAccount == .business ? "Business" : "Cash") \(money(buyCash))" }
+    var buyCashLabel: String {
+        switch buyAccount {
+        case .business: "Business \(money(buyCash))"
+        case .card: "Card \(money(buyCash)) left"
+        case .personal: "Cash \(money(buyCash))"
+        }
+    }
     func canAffordBuy(_ amount: Double) -> Bool { buyCash >= amount - 0.001 }
 
     /// The account that pays the distributor: the business account when the player has one (Model/Wholesale.swift).

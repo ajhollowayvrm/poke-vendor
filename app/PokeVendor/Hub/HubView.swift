@@ -506,7 +506,7 @@ struct HubView: View {
             } label: {
                 ChevronRow(icon: "ticket", title: "Claim your drawing win: \(name)",
                            // The claim pays from the Buy screen's account, so the row names it.
-                           detail: "Pay \(money(win.price))\(store.hasBusinessAccount ? " from \(store.buyAccount == .business ? "the business" : "your own") account" : "") · until \(GameCalendar.date(win.claimUntil).text)",
+                           detail: "Pay \(money(win.price))\(store.buyAccount == .card ? " with the card" : store.hasBusinessAccount ? " from \(store.buyAccount == .business ? "the business" : "your own") account" : "") · until \(GameCalendar.date(win.claimUntil).text)",
                            accent: store.canAffordBuy(win.price))
             }
             .buttonStyle(.plain)

@@ -1,0 +1,81 @@
+# The Credit Card
+
+**Status: built** (`Model/CreditCard.swift`, `Hub/CreditCardViews.swift`, hooks in `Model/BusinessAccount.swift`,
+`Model/Debt.swift`, and `Model/GameStore.swift`). AJ asked for this on 2026-12-01:
+
+- "Ok, now let's introduce the concept of debt. It comes from a credit card probably."
+
+AJ's choices: every run starts with a card; the card pays for buys and for bills; the statement follows real card
+rules; the player can upgrade the card, up to a business purchase card with better rewards.
+
+The other debt (loans, the line of credit, payday loans, the pawn shop, and collections) is in
+[27-debt-and-loans.md](27-debt-and-loans.md).
+
+## The cards
+
+| Card | Issuer | APR | Limit | Cash back | Annual fee | To get it |
+| --- | --- | --- | --- | --- | --- | --- |
+| Starter card | First Step Bank | 27.99% | $1,000 | None | None | Every run starts with it |
+| Cash back card | First Step Bank | 23.99% | $2,500, or $5,000 at a score of 740+ | 1.5% on every buy | None | Score 670+, 3 on-time payments in a row |
+| Business purchase card | Merchant Trust | 20.99% | 2 × the card sales of the last 91 days, $5,000 to $25,000 | 3% on sealed product, wholesale, and supplies; 2% on the rest | $95 a year | Score 700+, 3 on-time payments in a row, the seller's permit, $1,000 of sales in 91 days |
+
+- An upgrade changes the card. It keeps the balance, the statement, and the payment record. It does not lower the
+  score. The limit never goes down.
+- A missed payment that is not paid blocks an upgrade.
+- The annual fee goes on the card on the day of the upgrade, and then every 364 days.
+- The business card is paid from the business account when the player has one. Its interest and fees are a business
+  cost, so they lower the income tax.
+
+## Paying with the card
+
+The card is a money account. A buy on the card raises the card balance. The cash does not change.
+
+- **The Buy screen:** the "Pay from" picker has Cash, Business (with a store), and Card. Online stores, case splits,
+  supplies, the plug, drawings, and auction bids pay from it. The card shows the credit that is left.
+- **Store runs and game shops:** the "Pay with card" switch on the store screen. Store credit still pays first.
+- **The graders:** "Graders charge the card" on the card box, or the graders picker in Finances.
+- **Bills:** with "Cash advance for bills" on, when the cash is short for rent or a bill, the card pays the gap after the
+  line of credit. The fee is 5%, at least $10. A cash advance ends the grace period.
+- Shows, flea markets, meets, collections, and trades with people take cash only.
+- A buy on the card keeps its ledger category, so income tax counts it as a cost on the day of the buy. A payment to
+  the card is a transfer: it is not a cost and not income.
+- A refund of a buy that the card paid goes back to the card.
+
+## The statement
+
+- A statement comes every 28 days. The first one comes 28 days after the card opens.
+- The statement adds the interest of the month, the annual fee, and the cash back (as a credit).
+- The minimum payment is 1% of the statement balance, plus the interest and the fees, and not less than $25. A
+  statement under $25 has a minimum of the full statement.
+- The payment is due 21 days after the statement.
+
+## The grace period and interest
+
+- A new card has the grace period: new buys accrue no interest.
+- When the player pays the whole statement by the due day, the card keeps the grace period.
+- When the player pays less, the card loses the grace period. Then the whole balance accrues interest every day, at
+  APR ÷ 364. The next statement adds it.
+- The grace period comes back when the player pays a whole statement by its due day.
+
+## Autopay and missed payments
+
+- Autopay is **Minimum** at the start. The player can pick **Statement** or **Off**.
+- On the due day, autopay pays what is left of the minimum or the statement, as much as the cash allows.
+- A minimum paid in full by the due day is on time: the score goes up by 4, and the on-time count goes up by 1.
+- A minimum not paid adds a late fee: $30, or 5% of the minimum when that is more. The score drops (−45 the first
+  time, −25 after). The on-time count goes back to 0.
+- The third missed payment in a row closes the card. The balance goes to collections, with the collection fee. The
+  run never gets a new starter card.
+- The morning report warns 3 days before the due day. The calendar shows the statement days and the due day.
+
+## The credit score
+
+The card counts with the line of credit for the score. The penalty uses the card balance plus the line balance,
+against the card limit plus the line limit: more than 30% is −15, more than 70% is −35.
+
+## The Loans screen
+
+The **Credit card** box is under the credit score. It shows the card, the balance, the credit that is available, the
+APR, the statement, the due day, and the grace period. It has the payment buttons (the minimum, the statement, and
+the whole balance), autopay, the three switches, the cash back so far, the better cards with what each one needs,
+and the last 8 card entries.

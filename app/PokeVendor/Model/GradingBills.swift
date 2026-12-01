@@ -93,7 +93,7 @@ extension GameStore {
             if payGradingBill(bill.id) {
                 lines.append("\(bill.company.rawValue) charged \(money(bill.amount)) for \(bill.cards) card\(bill.cards == 1 ? "" : "s"). The slabs are back.")
             } else if newlyHeld.contains(bill.id) {
-                lines.append("\(bill.company.rawValue) graded \(bill.cards) card\(bill.cards == 1 ? "" : "s"). The bill is \(money(bill.amount)), and \(gradingAccount == .business ? "the business account has" : "you have") \(money(balance(gradingAccount))). \(bill.company.rawValue) holds the order until you pay.")
+                lines.append("\(bill.company.rawValue) graded \(bill.cards) card\(bill.cards == 1 ? "" : "s"). The bill is \(money(bill.amount)), and \(gradingAccount == .business ? "the business account has" : gradingAccount == .card ? "the card has" : "you have") \(money(balance(gradingAccount))). \(bill.company.rawValue) holds the order until you pay.")
             }
         }
         return lines

@@ -490,7 +490,7 @@ struct GradeSheet: View {
                         .font(.caption).foregroundStyle(Theme.muted)
                     }
                     if store.hasBusinessAccount {
-                        Text("Charged to \(store.gradingAccount == .business ? "the business account" : "your own account") (Finances, Bills).")
+                        Text("Charged to \(store.gradingAccount == .business ? "the business account" : store.gradingAccount == .card ? "your credit card" : "your own account") (Finances, Bills).")
                             .font(.caption).foregroundStyle(Theme.muted)
                     }
                     if !company.billsOnReturn, store.balance(store.gradingAccount) < total - 0.001 {

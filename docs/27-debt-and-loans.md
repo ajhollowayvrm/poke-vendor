@@ -7,6 +7,8 @@ with small hooks in `Model/GameStore.swift`, `Hub/WalletView.swift`,
 `Hub/HubView.swift`, and `Model/Events.swift`). The numbers are in
 [19-prototype-values.md](19-prototype-values.md#debt-and-loans).
 
+The credit card is in [51-credit-card.md](51-credit-card.md).
+
 The player can borrow money to buy stock, to get through a slow month,
 or to pay rent. Each kind of debt has a different cost and a different
 risk. Debt never ends the run. Only home rent ends the run (see

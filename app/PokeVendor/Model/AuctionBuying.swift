@@ -350,7 +350,7 @@ extension GameStore {
         defer { restore() }
         guard let i = data.auctionLots.firstIndex(where: { $0.id == lotID }), bidBlock(data.auctionLots[i], max: max) == nil else { return false }
         data.auctionLots[i].playerMax = (max * 100).rounded() / 100
-        data.auctionLots[i].payAccount = activeAccount == .business ? .business : nil
+        data.auctionLots[i].payAccount = activeAccount == .personal ? nil : activeAccount
         let lot = data.auctionLots[i]
         let view = lotView(lot)
         data.auctionLots[i].leading = view.playerLeads

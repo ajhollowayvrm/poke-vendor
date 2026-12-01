@@ -53,6 +53,7 @@ final class GameTests {
         timed("showInfo", showInfo)
         timed("psaBox", psaBoxTest)
         timed("hold", holdTest)
+        timed("card", creditCardTest)
         timed("package", packageOffer)
         timed("register", registerSales)
         timed("walletBills", walletBills)
@@ -3535,6 +3536,82 @@ final class GameTests {
         check(store.onHoldSealed.contains { $0.id == box.id } && !store.showStock.sealed.contains { $0.id == box.id },
               "a sealed product on hold can still go to a show")
         check(store.holdEntry(box.id).map { abs($0.start - $0.now) < 0.001 } == true, "a new hold shows a change")
+    }
+
+    // MARK: - The credit card (Model/CreditCard.swift)
+
+    /// A buy on the card raises the balance, not the cash. A statement paid in full keeps the grace period. A missed
+    /// minimum adds a fee and starts interest. Three misses close the card. A cash advance pays a bill. An upgrade earns cash back.
+    private func creditCardTest() {
+        fresh()
+        guard let start = store.card else { return check(false, "a new run has no credit card") }
+        check(start.tier == .starter && abs(start.limit - Balance.cardStarterLimit) < 0.01, "the starter card has the wrong limit")
+        let cash = store.data.cash
+        store.setBuyAccount(.card)
+        do {
+            let restore = store.payAsBuyer()
+            check(store.canAfford(900) && !store.canAfford(1_100), "the card limit does not set what a buy can afford")
+            store.addLedger(-100, .sealed, "Test buy on the card")
+            restore()
+        }
+        check(abs((store.card?.owed ?? 0) - 100) < 0.01 && abs(store.data.cash - cash) < 0.01, "a card buy changed the cash or not the card")
+        check(store.data.ledger.last?.account == .card && store.data.ledger.last?.category == .sealed, "a card buy lost its category")
+        // The statement, then a payment in full by the due day.
+        store.testSetCardStatementDay(store.day)
+        _ = store.cardEndDay()
+        check(abs((store.card?.statementBalance ?? 0) - 100) < 0.01 && store.card?.dueDay != nil, "the statement did not post")
+        check(abs(store.cardMinimumLeft - Balance.cardMinPayment) < 0.01, "the minimum is not the floor")
+        let score = store.data.debt.score
+        store.payCard(store.cardStatementLeft)
+        let today = store.day
+        store.data.debt.card?.dueDay = today
+        _ = store.cardEndDay()
+        check(store.card?.grace == true && store.card?.onTimeStreak == 1 && store.data.debt.score > score, "a statement paid in full was not on time")
+        check((store.card?.owed ?? 1) < 0.01 && abs(store.data.cash - (cash - 100)) < 0.01, "the payment did not move cash to the card")
+        // A missed minimum: a fee, no grace, and interest.
+        store.setCardAutopay(.off)
+        do {
+            let restore = store.payAsBuyer()
+            store.addLedger(-400, .singles, "Test buy on the card")
+            restore()
+        }
+        store.testSetCardStatementDay(store.day)
+        _ = store.cardEndDay()
+        store.data.debt.card?.dueDay = today
+        _ = store.cardEndDay()
+        check(store.card?.missed == 1 && store.card?.grace == false && (store.card?.owed ?? 0) > 400, "a missed minimum added no fee")
+        _ = store.cardEndDay()
+        check((store.card?.accrued ?? 0) > 0, "a card with no grace period accrued no interest")
+        for _ in 0..<2 {
+            store.testSetCardStatementDay(store.day)
+            _ = store.cardEndDay()
+            store.data.debt.card?.dueDay = today
+            _ = store.cardEndDay()
+        }
+        check(store.card == nil && store.inCollections, "three missed card payments did not go to collections")
+        store.issueStarterCardIfNeeded()
+        check(store.card == nil, "a card that collections closed came back")
+        // A cash advance pays a bill when the cash is short.
+        fresh()
+        store.data.cash = 10
+        check(store.coverWithLine(300, for: "Rent") && store.data.cash >= 300 - 0.01, "the card did not cover a bill")
+        check((store.card?.owed ?? 0) > 290 && store.card?.grace == false, "a cash advance did not go on the card")
+        // An upgrade, and cash back on a buy.
+        fresh()
+        store.data.debt.score = 720
+        check(store.cardUpgradeBlock(.cashBack) != nil, "the cash back card came with no on-time payments")
+        store.data.debt.card?.onTimeStreak = Balance.cardUpgradeStreak
+        store.upgradeCard(.cashBack)
+        check(store.card?.tier == .cashBack, "the upgrade to the cash back card failed")
+        store.setBuyAccount(.card)
+        do {
+            let restore = store.payAsBuyer()
+            store.addLedger(-200, .sealed, "Test buy on the card")
+            restore()
+        }
+        check(abs((store.card?.rewardsPending ?? 0) - 3) < 0.01, "a cash back card earned the wrong cash back")
+        check(store.cardUpgradeBlock(.business) != nil, "the business card came with no seller's permit")
+        store.setBuyAccount(.personal)
     }
 
     // MARK: - Show info and Sunday shows (docs/20-card-shows.md, Show info)

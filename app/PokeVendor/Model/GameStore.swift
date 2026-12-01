@@ -419,6 +419,8 @@ final class GameStore {
             data = saved
             // A store from before the business account gets its account now (Model/BusinessAccount.swift).
             openLegacyBusinessAccount()
+            // A save from before the credit card gets the starter card now (Model/CreditCard.swift).
+            issueStarterCardIfNeeded()
         } else {
             data = GameData()
             startRun()
@@ -523,9 +525,13 @@ final class GameStore {
     @discardableResult
     func addLedger(_ amount: Double, _ category: LedgerEntry.Category, _ label: String, pending: Bool = false,
                    account: MoneyAccount? = nil) -> UUID {
-        let business = resolve(account) == .business
+        let resolved = resolve(account)
+        let business = resolved == .business
         var entry = LedgerEntry(day: data.day, amount: amount, category: category, label: label, pending: pending)
-        if business {
+        if resolved == .card {
+            entry.account = .card
+            postToCard(amount, category)
+        } else if business {
             entry.account = .business
             data.businessCash = (data.businessCash ?? 0) + amount
         } else {
@@ -731,6 +737,7 @@ final class GameStore {
         data.calendarStart = 0
         syncMarket()
         addLedger(Balance.startingCash, .startingCapital, "Starting capital")
+        issueStarterCardIfNeeded()
         log("\(weekdayName), \(date.text). You have \(money(Balance.startingCash)) and a job as a retail associate.")
         scheduleShows()
         scheduleSales()
@@ -1218,9 +1225,14 @@ final class GameStore {
         -> (credit: Double, cash: Double)? {
         var state = shop(store)
         let split = shopSplit(amount, at: store, credit: credit)
-        guard split.cash < 0.005 || canAfford(split.cash) else { return nil }
+        // With "Pay with card" on, the card pays the part that is not store credit (Model/CreditCard.swift).
+        let onCard = payStoresWithCard && split.cash >= 0.005 && (data.debt.card?.available ?? 0) >= split.cash - 0.001
+        guard split.cash < 0.005 || onCard || canAfford(split.cash) else { return nil }
         state.credit -= split.credit
-        if split.cash >= 0.005 { addLedger(-split.cash, category, label + (split.credit >= 0.005 ? " · \(money(split.credit)) in store credit" : "")) }
+        if split.cash >= 0.005 {
+            addLedger(-split.cash, category, label + (split.credit >= 0.005 ? " · \(money(split.credit)) in store credit" : ""),
+                      account: onCard ? .card : nil)
+        }
         if store.isGameShop {
             state.spendTowardPoint += amount
             let points = Int(state.spendTowardPoint / 50)

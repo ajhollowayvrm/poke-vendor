@@ -19,14 +19,19 @@ struct BuyView: View {
                 }
                 .pickerStyle(.segmented)
                 // The account that online buys and auction bids pay from (Model/BusinessAccount.swift, buyAccount).
-                if !local, store.hasBusinessAccount {
+                if !local, store.hasBusinessAccount || store.hasCard {
                     VStack(alignment: .leading, spacing: 6) {
                         Picker("Pay from", selection: Binding(get: { store.buyAccount }, set: { store.setBuyAccount($0) })) {
-                            Text("Personal \(money(store.personalCash))").tag(MoneyAccount.personal)
-                            Text("Business \(money(store.businessCash))").tag(MoneyAccount.business)
+                            Text("Cash \(money(store.personalCash))").tag(MoneyAccount.personal)
+                            if store.hasBusinessAccount {
+                                Text("Business \(money(store.businessCash))").tag(MoneyAccount.business)
+                            }
+                            if let card = store.card {
+                                Text("Card \(money(card.available))").tag(MoneyAccount.card)
+                            }
                         }
                         .pickerStyle(.segmented)
-                        Text("Online buys, case splits, and auction bids pay from this account. The distributor always bills the business account.")
+                        Text("Online buys, case splits, supplies, and auction bids pay from this account.\(store.hasBusinessAccount ? " The distributor always bills the business account." : "")\(store.hasCard ? " The card shows the credit that is left." : "")")
                             .font(.caption).foregroundStyle(Theme.muted)
                     }
                 }

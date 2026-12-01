@@ -80,15 +80,18 @@ extension GameStore {
     func hold(_ ids: Set<UUID>) {
         var count = 0
         for i in data.sealed.indices where ids.contains(data.sealed[i].id) && holdBlock(data.sealed[i].id) == nil {
-            data.sealed[i].status = .onHold(since: day, market: market(of: data.sealed[i]))
+            let status = ItemStatus.onHold(since: day, market: market(of: data.sealed[i]))
+            data.sealed[i].status = status
             count += 1
         }
         for i in data.raw.indices where ids.contains(data.raw[i].id) && holdBlock(data.raw[i].id) == nil {
-            data.raw[i].status = .onHold(since: day, market: data.raw[i].market)
+            let status = ItemStatus.onHold(since: day, market: data.raw[i].market)
+            data.raw[i].status = status
             count += 1
         }
         for i in data.slabs.indices where ids.contains(data.slabs[i].id) && holdBlock(data.slabs[i].id) == nil {
-            data.slabs[i].status = .onHold(since: day, market: data.slabs[i].market)
+            let status = ItemStatus.onHold(since: day, market: data.slabs[i].market)
+            data.slabs[i].status = status
             count += 1
         }
         guard count > 0 else { return }

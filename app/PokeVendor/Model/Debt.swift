@@ -143,6 +143,10 @@ struct DebtState: Codable, Hashable {
     var pawns: [PawnTicket] = []
     var collections: [CollectionAccount] = []
     var interestPaid = 0.0
+    /// The credit card (Model/CreditCard.swift). Nil after collections closed it.
+    var card: CreditCard?
+    /// True after the starter card came, so a closed card does not come back.
+    var cardIssued: Bool?
 }
 
 /// A loan that the bank says yes to, before the player picks the amount and the term.
@@ -181,11 +185,12 @@ extension GameStore {
 
     // MARK: - The credit score
 
-    /// The score that lenders see: the stored score, less the penalty for a line of credit near its limit.
+    /// The score that lenders see: the stored score, less the penalty for a line of credit and a card near their limits.
     var creditScore: Int {
         var score = data.debt.score
-        if let line = data.debt.line, line.limit > 0 {
-            let share = line.balance / line.limit
+        let limit = (data.debt.line?.limit ?? 0) + (data.debt.card?.limit ?? 0)
+        if limit > 0 {
+            let share = ((data.debt.line?.balance ?? 0) + (data.debt.card?.owed ?? 0)) / limit
             score -= Balance.utilizationPenalties.first { share > $0.share }?.points ?? 0
         }
         return min(Balance.creditScoreRange.upperBound, max(Balance.creditScoreRange.lowerBound, score))
@@ -200,7 +205,7 @@ extension GameStore {
         }
     }
 
-    private func changeScore(_ points: Int) {
+    func changeScore(_ points: Int) {
         let range = Balance.creditScoreRange
         data.debt.score = min(range.upperBound, max(range.lowerBound, data.debt.score + points))
     }
@@ -212,7 +217,7 @@ extension GameStore {
     /// Everything the player owes to a lender, a collector, or the pawn shop.
     var totalDebt: Double {
         let d = data.debt
-        return d.loans.reduce(0) { $0 + $1.payoff } + (d.line?.payoff ?? 0)
+        return d.loans.reduce(0) { $0 + $1.payoff } + (d.line?.payoff ?? 0) + (d.card.map { $0.owed + $0.accrued } ?? 0)
             + d.pawns.reduce(0) { $0 + $1.loan + $1.fee } + d.collections.reduce(0) { $0 + $1.owed }
     }
 
@@ -544,16 +549,21 @@ extension GameStore {
 
     /// Draws the gap from the line of credit when the cash is short for `amount`. Returns true when the cash is
     /// now enough.
+    /// When the line cannot, the credit card pays the gap as a cash advance (Model/CreditCard.swift).
     func coverWithLine(_ amount: Double, for what: String) -> Bool {
         if canAfford(amount) { return true }
-        // The player's line of credit never covers a bill of the business account (Model/BusinessAccount.swift).
-        guard activeAccount == .personal, let line = data.debt.line, line.overdraft, !inCollections else { return false }
-        let gap = cents(amount - data.cash + 0.005)
-        guard gap <= line.available else { return false }
-        data.debt.line?.balance += gap
-        addLedger(gap, .loan, "Overdraft draw · \(what)")
-        log("The line of credit covered \(money(gap)) of the \(what.lowercased()).", cash: gap)
-        return true
+        // The player's line of credit and card never cover a bill of the business account (Model/BusinessAccount.swift).
+        guard activeAccount == .personal else { return false }
+        if let line = data.debt.line, line.overdraft, !inCollections {
+            let gap = cents(amount - data.cash + 0.005)
+            if gap <= line.available {
+                data.debt.line?.balance += gap
+                addLedger(gap, .loan, "Overdraft draw · \(what)")
+                log("The line of credit covered \(money(gap)) of the \(what.lowercased()).", cash: gap)
+                return true
+            }
+        }
+        return cardAdvance(amount - data.cash, for: what) && canAfford(amount)
     }
 
     /// The collector takes a share of the paycheck. Returns a line for the report.
@@ -597,16 +607,16 @@ extension GameStore {
     }
 
     /// Moves a debt to collections, with the collection fee.
-    private func sendToCollections(creditor: String, balance: Double, accrued: Double) -> String {
+    func sendToCollections(creditor: String, balance: Double, accrued: Double) -> String {
         let fees = cents(accrued + balance * Balance.collectionsFeeRate)
         data.debt.collections.append(CollectionAccount(creditor: creditor, day: data.day, balance: cents(balance), fees: fees))
         changeScore(Balance.scoreCollections)
         return "\(creditor) sent your debt of \(money(balance + fees)) to collections. The collector takes \(Int(Balance.garnishShare * 100))% of each paycheck until it is paid."
     }
 
-    private func lateFee(on payment: Double) -> Double { cents(max(Balance.lateFee, payment * Balance.lateFeeRate)) }
+    func lateFee(on payment: Double) -> Double { cents(max(Balance.lateFee, payment * Balance.lateFeeRate)) }
 
-    private func missScore(_ missed: Int) {
+    func missScore(_ missed: Int) {
         changeScore(missed == 1 ? Balance.scoreFirstMiss : Balance.scoreLaterMiss)
     }
 
@@ -728,6 +738,7 @@ extension GameStore {
         for (creditor, balance, accrued) in sent {
             lines.append(sendToCollections(creditor: creditor, balance: balance, accrued: accrued))
         }
+        lines += cardEndDay()
         // The pawn shop keeps an item on the day after its due day.
         let pawns = data.debt.pawns
         var keptPawns: [PawnTicket] = []
@@ -768,6 +779,13 @@ extension GameStore {
                                        affordable: canAfford(minimum)))
             }
         }
+        if let c = data.debt.card, let due = c.dueDay, cardMinimumLeft > 0.005 {
+            let days = due - today
+            if days <= Balance.loanWarningDays {
+                out.append(DebtWarning(text: "Card payment of \(money(cardMinimumLeft)) minimum is due in \(days) day\(days == 1 ? "" : "s").",
+                                       affordable: balance(cardPayAccount) >= cardMinimumLeft - 0.001))
+            }
+        }
         for ticket in data.debt.pawns {
             let days = ticket.dueDay - today + 1
             if days <= Balance.loanWarningDays {
@@ -797,6 +815,12 @@ extension GameStore {
         }
         if let line = data.debt.line, line.payoff >= 0.01, repeats(line.nextDueDay, every: Balance.loanCycleDays) {
             out.append(CalendarEntry(kind: .rent, title: "Line of credit payment", detail: "Minimum payment"))
+        }
+        if let c = data.debt.card {
+            if day == c.dueDay { out.append(CalendarEntry(kind: .rent, title: "Card payment due", detail: money(c.minimumDue))) }
+            if repeats(c.nextStatementDay, every: Balance.cardStatementDays) {
+                out.append(CalendarEntry(kind: .rent, title: "Card statement", detail: c.tier.rawValue))
+            }
         }
         for ticket in data.debt.pawns where day == ticket.dueDay {
             out.append(CalendarEntry(kind: .rent, title: "Pawn ticket ends", detail: ticket.name))

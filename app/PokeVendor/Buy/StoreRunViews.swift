@@ -372,6 +372,7 @@ struct StoreRunView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
+                CardAtStoresToggle()
                 if s.isGameShop {
                     HStack {
                         Text("\(store.standing(s).rawValue) · \(store.shop(s).points) pts · credit \(money(store.shop(s).credit))")
@@ -599,6 +600,7 @@ struct ShopView: View {
                 RentalBox(spot: .showcase(shop))
                 DetailBox(title: "Display case · changes weekly") {
                     Toggle("Use store credit first, cash for the rest", isOn: $useCredit).font(.subheadline)
+                    CardAtStoresToggle()
                     ForEach(Market.displayCase(shop, day: store.day, discount: store.shopDiscount(shop))) { single in
                         let bought = store.data.weekBought.contains(single.id)
                         HStack(spacing: 10) {
@@ -900,6 +902,23 @@ struct HuntBox: View {
         case .antiqueMall: "Dealers' booths with old cards and sealed product. Prices are near market, and some booths price under it."
         case .pawnShop: "Slabs and sealed product that people did not pay back for. The shop sells under market. The loan counter is in Loans."
         default: ""
+        }
+    }
+}
+
+/// "Pay with card": store runs and game shops charge the credit card (Model/CreditCard.swift).
+struct CardAtStoresToggle: View {
+    @Environment(GameStore.self) private var store
+
+    var body: some View {
+        if let card = store.card {
+            Toggle(isOn: Binding(get: { store.payStoresWithCard }, set: { store.setPayStoresWithCard($0) })) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Pay with card").font(.subheadline)
+                    Text("\(money(card.available)) left on the \(card.tier.rawValue.lowercased())").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                }
+            }
+            .tint(Theme.cyan)
         }
     }
 }

@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Credit, loans, the line of credit, payday loans, and the pawn shop (docs/27-debt-and-loans.md).
+/// Credit, the credit card, loans, the line of credit, payday loans, and the pawn shop (docs/27-debt-and-loans.md,
+/// docs/51-credit-card.md).
 struct LoansView: View {
     @Environment(GameStore.self) private var store
     @State private var drawAmount = 100.0
@@ -11,6 +12,7 @@ struct LoansView: View {
         ScrollView {
             VStack(spacing: 14) {
                 creditBox
+                CreditCardBox()
                 if !store.data.debt.collections.isEmpty { collectionsBox }
                 if !store.data.debt.loans.isEmpty { loansBox }
                 lineBox

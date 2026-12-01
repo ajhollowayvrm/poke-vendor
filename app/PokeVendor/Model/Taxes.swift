@@ -89,7 +89,8 @@ extension GameStore {
         let label = "Sales tax collected · \(venue)"
         let today = data.day
         // The store collects into the business account, and the business account pays it (Model/BusinessAccount.swift).
-        let account = activeAccount
+        // Sales tax that the player collects is cash. It never goes on the card.
+        let account: MoneyAccount = activeAccount == .business ? .business : .personal
         let business: MoneyAccount? = account == .business ? .business : nil
         var found: Int?
         for i in data.ledger.indices.reversed() {
