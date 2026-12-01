@@ -52,6 +52,7 @@ final class GameTests {
         timed("buyAccount", buyAccount)
         timed("showInfo", showInfo)
         timed("psaBox", psaBoxTest)
+        timed("hold", holdTest)
         timed("package", packageOffer)
         timed("register", registerSales)
         timed("walletBills", walletBills)
@@ -3496,6 +3497,44 @@ final class GameTests {
         let bill = store.gradingBills.last
         check(store.psaBox.isEmpty && bill?.cards == 20 && bill?.tier == tier.name, "the box did not go to PSA as one Value Bulk order")
         if let bill { check(store.possibleUpcharge(bill) >= 0, "the possible upcharge is negative") }
+    }
+
+    // MARK: - The hold (Model/Hold.swift)
+
+    /// An item on hold leaves the sell paths and the show load, keeps its start price, and comes back free.
+    private func holdTest() {
+        fresh()
+        let prints = SetLibrary.set("prismatic-evolutions").prints.filter { ($0.market ?? 0) > 2 }
+        guard let p = prints.first else { return check(false, "no card for the hold test") }
+        let slab = store.addTestSlab(p, grade: SlabGrade(company: .psa, grade: 10))
+        store.addTestCard(p)
+        guard let raw = store.data.raw.last?.id else { return check(false, "addTestCard added no card") }
+        let start = store.card(slab)?.market ?? 0
+        store.hold([slab, raw])
+        check(store.onHoldCards.count == 2, "the hold did not take a slab and a raw card")
+        check(store.holdEntry(slab).map { abs($0.start - start) < 0.001 } == true, "the hold lost its start price")
+        check(!store.showStock.cards.contains { $0.id == slab || $0.id == raw }, "an item on hold can still go to a show")
+        check(store.hasStatus(slab), "an item on hold has no status, so the sell paths offer it")
+        check(store.holdBlock(slab) != nil, "an item on hold can go on hold again")
+        store.setPC([slab], true)
+        check(!store.isPC(slab), "an item on hold went into the PC")
+        store.releaseHold([slab])
+        check(store.holdEntry(slab) == nil && !store.hasStatus(slab), "Leave hold did not free the slab")
+        check(store.holdEntry(raw) != nil, "Leave hold freed an item that it did not name")
+        store.setPC([raw], false)
+        store.releaseHold([raw])
+        store.setPC([raw], true)
+        store.hold([raw])
+        check(store.holdEntry(raw) == nil, "a PC card went on hold")
+        guard let etb = SetLibrary.catalog.first(where: { $0.kind == "Elite Trainer Box" && $0.market > 0 }) else {
+            return check(false, "no Elite Trainer Box for the hold test")
+        }
+        let box = SealedItem(setSlug: etb.homeSlug, name: etb.name, packs: etb.packs, paid: 30, acquired: .now, source: "Test", productID: etb.id)
+        store.data.sealed.append(box)
+        store.hold([box.id])
+        check(store.onHoldSealed.contains { $0.id == box.id } && !store.showStock.sealed.contains { $0.id == box.id },
+              "a sealed product on hold can still go to a show")
+        check(store.holdEntry(box.id).map { abs($0.start - $0.now) < 0.001 } == true, "a new hold shows a change")
     }
 
     // MARK: - Show info and Sunday shows (docs/20-card-shows.md, Show info)

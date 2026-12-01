@@ -88,7 +88,7 @@ extension GameStore {
         guard let status else { return true }
         switch status {
         // The policy covers the storage unit too.
-        case .listed, .openedAtShop, .inStorage: return true
+        case .listed, .openedAtShop, .inStorage, .onHold: return true
         default: return false
         }
     }
@@ -327,7 +327,7 @@ extension GameStore {
         guard Double.random(in: 0..<1) < chance else { return nil }
         let pool = data.raw.indices.filter {
             let card = data.raw[$0]
-            return card.status == nil && card.fake == nil && card.rawMarket >= 1 && card.condition.wear != .moderatelyPlayed
+            return Self.freeOrOnHold(card.status) && card.fake == nil && card.rawMarket >= 1 && card.condition.wear != .moderatelyPlayed
         }
         let hit = pool.shuffled().prefix(Int.random(in: 1...Balance.homeDamageMaxCards))
         guard !hit.isEmpty else { return nil }

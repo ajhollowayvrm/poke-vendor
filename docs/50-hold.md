@@ -1,0 +1,37 @@
+# The Hold
+
+**Status: built** (`Model/Hold.swift`, `Inventory/HoldViews.swift`). AJ asked for this on 2026-12-01:
+
+- "I want there to be like a Hold section specifically for slabs but for everything. So like if I get a slab and I want
+  to hold it to see if the price goes up, I should be able to put that into a place where it's not in my inventory but
+  in my deep inventory or something"
+
+AJ's choices: the hold blocks every action, the same as the PC; the Hold section tracks the price; slabs, raw cards, and
+sealed product can go on hold.
+
+## Putting an item on hold
+
+- The item actions (select mode and the detail screen) have a **Hold** tile.
+- Only a free personal item can go on hold. An item with a status, an item in the PC, a master set, or the showcase,
+  store stock, and a known fake cannot.
+- The hold records the day and the market price on that day.
+
+## While an item is on hold
+
+- The item has the status **On hold**. It is not in the regular tabs. It shows only in the **Hold** section of
+  Inventory.
+- No sell, list, lot, shelf, show, trade, grade, rip, or break path offers it. It cannot go in the PC, a master set,
+  the showcase, the store, or the storage unit.
+- The item stays home. It takes home space, and the home losses (the break-in and water damage) can hit it. The
+  collection insurance covers it.
+- The portfolio header counts it. Collection value does not count it, because it is stock that waits for a sale.
+
+## The Hold section
+
+- The Inventory picker has a fifth section, **Hold**. The picker shows "Sets" for Master sets, so the five fit.
+- The header shows the market value of all items on hold at the start of each hold, the value now, and the change in
+  dollars and percent.
+- Each row shows the start day, the start price, the price now, and the change. The change is green when the price
+  went up and orange when it went down.
+- Select mode has **Leave hold**. The item detail screen shows the hold in the Status box, with **Leave hold**.
+- **Leave hold** clears the status. The item goes back to the regular tabs.

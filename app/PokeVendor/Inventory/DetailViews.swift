@@ -108,6 +108,16 @@ struct StatusBox: View {
                         Button("Take it back") { store.takeFromRental([id], spot: r.spot) }.buttonStyle(.bordered)
                     }
                 }
+            case .onHold(let since, let start):
+                VStack(alignment: .leading, spacing: 6) {
+                    let now = store.holdEntry(id)?.now ?? start
+                    Text("On hold since day \(since + 1)").font(.subheadline)
+                    Text("\(money(start)) at hold → \(money(now)) now · \(HoldChange.text(now - start, share: start > 0 ? (now - start) / start : 0))")
+                        .font(.caption.monospaced())
+                        .foregroundStyle(HoldChange.color(now - start))
+                    Button("Leave hold") { store.releaseHold([id]) }
+                        .buttonStyle(.bordered)
+                }
             case .inPsaBox:
                 VStack(alignment: .leading, spacing: 6) {
                     Text("In your grading box · \(store.psaBox.count) card\(store.psaBox.count == 1 ? "" : "s") for the next grading order").font(.subheadline)

@@ -7,10 +7,13 @@ enum InventoryTab: String, CaseIterable, Hashable {
     var label: String { self == .grading ? "Grading" : rawValue }
 }
 
-/// The three parts of Inventory. The PC and the master sets hold items that are out of the regular tabs
-/// (docs/08-ui-direction.md, The PC and Master sets).
+/// The parts of Inventory. The PC, the hold, the master sets, and the showcase hold items that are out of the regular
+/// tabs (docs/08-ui-direction.md, The PC and Master sets; docs/50-hold.md).
 enum InventorySection: String, CaseIterable, Hashable {
-    case stock = "Inventory", pc = "PC", masterSets = "Master sets", showcase = "Showcase"
+    case stock = "Inventory", pc = "PC", hold = "Hold", masterSets = "Master sets", showcase = "Showcase"
+
+    /// The segment label. "Master sets" is too wide for five segments.
+    var label: String { self == .masterSets ? "Sets" : rawValue }
 }
 
 extension OwnedCard {
@@ -82,6 +85,8 @@ enum InventoryFilter: String, CaseIterable, Hashable {
         case .inStorage: return self == .inStorage
         case .inPsaBox: return self == .inPsaBox
         case .rented: return self == .rented
+        // A item on hold is out of the regular tabs, so no filter shows it.
+        case .onHold: return false
         case nil: return false
         }
     }
@@ -132,7 +137,7 @@ struct InventoryView: View {
                 .background(Theme.surface)
                 .framed()
                 Picker("Section", selection: $section) {
-                    ForEach(InventorySection.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    ForEach(InventorySection.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 switch section {
@@ -153,6 +158,8 @@ struct InventoryView: View {
                     rows
                 case .pc:
                     PCSection(selecting: selecting, selection: $selection)
+                case .hold:
+                    HoldSection(selecting: selecting, selection: $selection)
                 case .masterSets:
                     MasterSetsSection()
                 case .showcase:
@@ -168,6 +175,7 @@ struct InventoryView: View {
                 switch section {
                 case .stock: actionBar
                 case .pc: pcActionBar
+                case .hold: holdActionBar
                 case .masterSets, .showcase: EmptyView()
                 }
             }
@@ -176,7 +184,7 @@ struct InventoryView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                if section == .stock || section == .pc {
+                if section == .stock || section == .pc || section == .hold {
                     Button(selecting ? "Done" : "Select") {
                         selecting.toggle()
                         selection = []
@@ -550,6 +558,25 @@ struct InventoryView: View {
         .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
     }
 
+    /// The hold action: take the selection off hold, back to the regular Inventory.
+    private var holdActionBar: some View {
+        HStack(spacing: 8) {
+            Button("Leave hold") {
+                store.releaseHold(selection)
+                finishSelecting()
+            }
+            .primaryButton()
+            .disabled(selection.isEmpty)
+            Spacer()
+            Text("\(selection.count)").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+        }
+        .controlSize(.large)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(Theme.surface)
+        .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+    }
+
     private func finishSelecting() {
         selecting = false
         selection = []
@@ -567,23 +594,23 @@ struct InventoryView: View {
         }
     }
 
-    /// The regular tabs leave out the PC and the master sets.
+    /// The regular tabs leave out the PC, the hold, and the master sets.
     /// True when the Store side shows. Without a store, everything is personal.
     private var showsStore: Bool { owner == .store && store.cardStore != nil }
 
     private var sealedInHand: [SealedItem] {
         let side = showsStore
-        return store.data.sealed.filter { !$0.setAside && store.onStoreSide($0.status, fromStore: $0.fromStore) == side }
+        return store.data.sealed.filter { !$0.setAside && !GameStore.isOnHold($0.status) && store.onStoreSide($0.status, fromStore: $0.fromStore) == side }
     }
     /// The raw cards that are not at a grader.
     private var rawInHand: [OwnedCard] {
         let side = showsStore
-        return store.data.raw.filter { !$0.isAtGrader && !$0.setAside && store.onStoreSide($0.status, fromStore: $0.fromStore) == side }
+        return store.data.raw.filter { !$0.isAtGrader && !$0.setAside && !GameStore.isOnHold($0.status) && store.onStoreSide($0.status, fromStore: $0.fromStore) == side }
     }
     /// A slab that PSA holds shows in the Grading tab until its bill is paid.
     private var slabsInHand: [OwnedCard] {
         let side = showsStore
-        return store.data.slabs.filter { !$0.setAside && !$0.isAtGrader && store.onStoreSide($0.status, fromStore: $0.fromStore) == side }
+        return store.data.slabs.filter { !$0.setAside && !$0.isAtGrader && !GameStore.isOnHold($0.status) && store.onStoreSide($0.status, fromStore: $0.fromStore) == side }
     }
 
     private var atGrading: [OwnedCard] { (store.data.raw + store.data.slabs).filter(\.isAtGrader) }
@@ -819,6 +846,7 @@ struct ItemActions<Extra: View>: View {
                     .disabled(!ids.contains { store.challengeBlock($0) == nil })
             }
             pcTile
+            holdTile
             extra
         }
     }
@@ -874,6 +902,16 @@ struct ItemActions<Extra: View>: View {
             ActionTile(title: "PC", icon: "heart") { run { store.setPC(ids, true) } }
                 .disabled(ids.isEmpty || ids.contains { store.hasStatus($0) }
                           || cards.contains { $0.inMasterSet || $0.inShowcase })
+        }
+    }
+
+    /// "Hold" sets the items aside to wait for a better price (docs/50-hold.md). A item on hold shows "Leave hold".
+    @ViewBuilder private var holdTile: some View {
+        if !ids.isEmpty, ids.allSatisfy({ store.holdEntry($0) != nil }) {
+            ActionTile(title: "Leave hold", icon: "arrow.uturn.backward") { run { store.releaseHold(ids) } }
+        } else {
+            ActionTile(title: "Hold", icon: "hourglass") { run { store.hold(ids) } }
+                .disabled(!store.canHold(ids))
         }
     }
 

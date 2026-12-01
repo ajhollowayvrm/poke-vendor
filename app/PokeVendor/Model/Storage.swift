@@ -85,12 +85,12 @@ extension GameStore {
                                 productID: item.productID, isCase: item.isCase, pc: item.pc))
     }
 
-    /// True for an item that takes space at home: in hand, listed, or at home in the PC. Items away (in transit, at a
-    /// grader, in the store, in the unit) do not.
+    /// True for an item that takes space at home: in hand, listed, on hold, or at home in the PC. Items away (in transit,
+    /// at a grader, in the store, in the unit) do not.
     private func atHome(_ status: ItemStatus?) -> Bool {
         guard let status else { return true }
         switch status {
-        case .listed, .openedAtShop: return true
+        case .listed, .openedAtShop, .onHold: return true
         default: return false
         }
     }
@@ -263,7 +263,7 @@ extension GameStore {
 
     /// The more sealed value at home, the more a break-in is worth to a thief.
     private func homeBreakIn() -> String? {
-        let home = data.sealed.filter { $0.status == nil && !$0.pc }
+        let home = data.sealed.filter { Self.freeOrOnHold($0.status) && !$0.pc }
         let value = home.reduce(0) { $0 + realMarket(of: $1) }
         guard value >= Balance.homeBreakInValue else { return nil }
         let chance = min(Balance.homeBreakInMax, Balance.homeBreakInChance * value / Balance.homeBreakInValue)

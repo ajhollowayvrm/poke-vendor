@@ -308,9 +308,10 @@ here, and the rip-or-hold decision happens here.
     [15-selling.md](15-selling.md#the-local-game-shop)).
 
   The player cannot rip, sell, or grade an item with a status tag.
-- **The PC, the master sets, and the showcase are separate sections.** A
-  picker at the top of Inventory has four sections: Inventory (the
-  tabs), PC, Master sets, and Showcase. An item in one of the last three
+- **The PC, the hold, the master sets, and the showcase are separate sections.** A
+  picker at the top of Inventory has five sections: Inventory (the
+  tabs), PC, Hold, Master sets, and Showcase. The Hold section is in
+  [50-hold.md](50-hold.md). An item in one of the last four
   is not in the regular tabs. Sell flows, listings, grading, bulk, the store, vending
   machines, and the rip queue do not offer it. The portfolio header
   counts these items, because they are still assets. See
