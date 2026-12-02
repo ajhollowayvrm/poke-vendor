@@ -59,8 +59,9 @@ extension GameStore {
                 && level(c.id).rank >= StandingLevel.regular.rank
         }
         guard let contact = regulars.randomElement() else { return nil }
-        let products = SetLibrary.catalog.filter { Balance.pullKinds.contains($0.kind) && $0.msrp != nil && $0.market > 0 && $0.market < 300 && $0.isInPrint }
-        guard let product = products.randomElement() else { return nil }
+        guard let product = SetLibrary.randomProduct(where: {
+            Balance.pullKinds.contains($0.kind) && $0.msrp != nil && $0.market > 0 && $0.market < 300 && $0.isInPrint
+        }) else { return nil }
         return (contact, product, Balance.pullCycles.randomElement() ?? 14)
     }
 

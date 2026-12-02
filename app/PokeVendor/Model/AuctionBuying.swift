@@ -514,8 +514,7 @@ extension GameStore {
             market = OwnedCard(print: p, setSlug: s, acquired: .now, paid: nil, ripID: nil, grade: grade).market
             slug = s
         } else {
-            let sealed = SetLibrary.catalog.filter { $0.market >= 20 && $0.market <= Balance.lotEbaySealedMax }
-            if let p = sealed.randomElement() {
+            if let p = SetLibrary.randomProduct(where: { let m = $0.market; return m >= 20 && m <= Balance.lotEbaySealedMax }) {
                 goods = .sealed(p)
                 market = p.market
                 slug = p.homeSlug
@@ -540,7 +539,7 @@ extension GameStore {
     private func makeHouseLot(_ house: AuctionHouse, day: Int) -> AuctionLot? {
         // About 40% of a catalog is high-end sealed product: vintage booster boxes, ETBs, and collections.
         if Double.random(in: 0..<1) < Balance.lotHouseSealedShare,
-           let p = SetLibrary.catalog.filter({ $0.market >= Balance.lotHouseMinValue }).randomElement() {
+           let p = SetLibrary.randomProduct(where: { $0.market >= Balance.lotHouseMinValue }) {
             let spread = (Double.random(in: -1...1) + Double.random(in: -1...1)) / 2 * Balance.auctionBidSpread
             let rivalTotal = p.market * house.bidderStrength * (1 + spread) * PriceCycle.seasonDemand(sealed: true)
             let opening = ShowSession.round(p.market * 0.5)

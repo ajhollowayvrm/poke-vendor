@@ -81,8 +81,7 @@ extension GameStore {
             // About a third of sellers bring old sealed product from a closet.
             if Double.random(in: 0..<1) < 0.35 {
                 let pool = VendorFloor.sealedPool(vintage: 0.4, older: 0.6)
-                if let product = SetLibrary.catalog.filter({ pool.contains($0.homeSlug) && $0.market > 0 && $0.market <= 400 + 400 * Double(notoriety) })
-                    .randomElement() {
+                if let product = SetLibrary.randomProduct(in: pool, where: { let m = $0.market; return m > 0 && m <= 400 + 400 * Double(notoriety) }) {
                     let price = max(1, ShowSession.round(product.market * Double.random(in: 0.6...0.85)))
                     let fake = Counterfeit.roll(source: .stranger, sealed: true, slug: product.homeSlug, market: product.market)
                     return ShopEncounter(kind: kind, shop: shop, who: who,
@@ -101,7 +100,7 @@ extension GameStore {
             return ShopEncounter(kind: kind, shop: shop, who: who, line: "I'm selling a few from my binder. \(money(price)) for this \(print.name)?",
                                  price: price, market: market, goods: .single(print, slug: slug, condition: condition), fake: fake)
         case .ownerHold:
-            guard let product = SetLibrary.catalog.filter({ Balance.showSets.contains($0.homeSlug) && $0.market >= 30 }).randomElement() else {
+            guard let product = SetLibrary.randomProduct(in: Balance.showSets, where: { $0.market >= 30 }) else {
                 return nil
             }
             let price = ShowSession.round(product.market * Balance.ownerHoldShare)

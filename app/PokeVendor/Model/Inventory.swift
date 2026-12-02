@@ -112,6 +112,20 @@ enum SetLibrary {
         return productsByID[id]
     }
 
+    /// One random product of these sets (nil: the whole catalog) that passes `fits`. Each product that fits has the
+    /// same chance, as with `filter(fits).randomElement()`, but `fits` runs only until one passes. Use it when `fits`
+    /// reads `market`, which is slow.
+    static func randomProduct(in sets: [String]? = nil, where fits: (Product) -> Bool) -> Product? {
+        let candidates: [Product]
+        if let sets {
+            var seen: Set<String> = []
+            candidates = sets.filter { seen.insert($0).inserted }.flatMap { products(homeSlug: $0) }
+        } else {
+            candidates = catalog
+        }
+        return candidates.shuffled().first(where: fits)
+    }
+
     /// The products of a set, by the set of their first pack (`Product.homeSlug`).
     static func products(homeSlug slug: String) -> [Product] { productsBySlug[slug] ?? [] }
 

@@ -209,8 +209,8 @@ extension GameStore {
             }
             for _ in 0..<Int.random(in: 1...3) {
                 let pool = VendorFloor.sealedPool(vintage: 0.6, older: 0.4)
-                guard let p = SetLibrary.catalog.filter({ pool.contains($0.homeSlug) && $0.market > 0 && $0.market <= Balance.antiqueSealedCap })
-                    .randomElement(), !out.contains(where: { $0.item?.name == p.name }) else { continue }
+                guard let p = SetLibrary.randomProduct(in: pool, where: { $0.market > 0 && $0.market <= Balance.antiqueSealedCap }),
+                      !out.contains(where: { $0.item?.name == p.name }) else { continue }
                 add(VendorItem(goods: .sealed(p), price: 0, market: p.market), price: price(p.market), source: .antique)
             }
             if Double.random(in: 0..<1) < 0.5 {
@@ -233,8 +233,8 @@ extension GameStore {
             }
             for _ in 0..<Int.random(in: 2...4) {
                 let pool = VendorFloor.sealedPool(vintage: 0.05, older: 0.35)
-                guard let p = SetLibrary.catalog.filter({ pool.contains($0.homeSlug) && $0.market >= 20 && $0.market <= Balance.pawnSealedCap && !$0.isStoreExclusive })
-                    .randomElement(), !out.contains(where: { $0.item?.name == p.name }) else { continue }
+                guard let p = SetLibrary.randomProduct(in: pool, where: { !$0.isStoreExclusive && $0.market >= 20 && $0.market <= Balance.pawnSealedCap }),
+                      !out.contains(where: { $0.item?.name == p.name }) else { continue }
                 add(VendorItem(goods: .sealed(p), price: 0, market: p.market),
                     price: ShowSession.round(max(1, p.market * Double.random(in: share))), source: .pawn)
             }

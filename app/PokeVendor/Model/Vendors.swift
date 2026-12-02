@@ -462,15 +462,9 @@ enum VendorFloor {
     /// One random product of the sets, with a market in range. The market is slow to compute, so the pick shuffles the
     /// products first and computes the market only until one fits. Each product that fits has the same chance.
     private static func sealed(from sets: [String], kind: VendorKind, maxMarket: Double = .infinity) -> VendorItem? {
-        var seen: Set<String> = []
-        let products = sets.filter { seen.insert($0).inserted }.flatMap { SetLibrary.products(homeSlug: $0) }
-        for product in products.shuffled() {
-            let market = product.market
-            if market > 0 && market <= maxMarket {
-                return VendorItem(goods: .sealed(product), price: price(market, kind), market: market)
-            }
-        }
-        return nil
+        guard let product = SetLibrary.randomProduct(in: sets, where: { $0.market > 0 && $0.market <= maxMarket }) else { return nil }
+        let market = product.market
+        return VendorItem(goods: .sealed(product), price: price(market, kind), market: market)
     }
 
     /// A hit from the sets. Cheaper cards are more common, so a big card is a real find.

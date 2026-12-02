@@ -61,7 +61,7 @@ enum StoreSeller {
             let grade = SlabGrade(company: Bool.random() ? .psa : .cgc, grade: [7.0, 8, 9, 9, 10].randomElement() ?? 9)
             return (.slab(p, slug: s, grade: grade), OwnedCard(print: p, setSlug: s, acquired: .now, paid: nil, ripID: nil, grade: grade).market)
         }
-        guard let product = SetLibrary.catalog.filter({ Balance.showSets.contains($0.homeSlug) && $0.market > 0 }).randomElement() else {
+        guard let product = SetLibrary.randomProduct(in: Balance.showSets, where: { $0.market > 0 }) else {
             return nil
         }
         return (.sealed(product), product.market)

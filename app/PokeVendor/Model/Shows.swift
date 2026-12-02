@@ -1821,7 +1821,7 @@ final class ShowSession {
         }
         // Sealed is 40% of what sellers bring, and old sealed is most of it.
         let pool = VendorFloor.sealedPool(vintage: 0.35, older: 0.3)
-        guard let product = SetLibrary.catalog.filter({ pool.contains($0.homeSlug) && $0.market > 0 }).randomElement() else {
+        guard let product = SetLibrary.randomProduct(in: pool, where: { $0.market > 0 }) else {
             return nil
         }
         // A seller at a show with the rule does not come with in-print sealed.

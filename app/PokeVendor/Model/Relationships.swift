@@ -448,8 +448,8 @@ extension GameStore {
 
     private func find(_ want: WantItem) -> (VendorGoods, Double)? {
         if want.sealed {
-            let products = SetLibrary.catalog.filter { (want.setSlug == nil || $0.homeSlug == want.setSlug) && $0.market > 0 }
-            return products.randomElement().map { (.sealed($0), $0.market) }
+            let product = SetLibrary.randomProduct(in: want.setSlug.map { [$0] }, where: { $0.market > 0 })
+            return product.map { (.sealed($0), $0.market) }
         }
         let slugs = want.setSlug.map { [$0] } ?? Array(Balance.showSets.shuffled().prefix(25))
         for slug in slugs {

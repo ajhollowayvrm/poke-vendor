@@ -128,7 +128,7 @@ extension GameStore {
             // A third of the sellers offer sealed product, most of it old.
             if Double.random(in: 0..<1) < 0.35 {
                 let pool = VendorFloor.sealedPool(vintage: 0.35, older: 0.4)
-                if let product = SetLibrary.catalog.filter({ pool.contains($0.homeSlug) && $0.market > 0 && $0.market <= top * 3 }).randomElement() {
+                if let product = SetLibrary.randomProduct(in: pool, where: { let m = $0.market; return m > 0 && m <= top * 3 }) {
                     let price = ShowSession.round(product.market * Double.random(in: Balance.messageOffersShare))
                     let fake = Counterfeit.roll(source: .stranger, sealed: true, slug: product.homeSlug, market: product.market)
                     return DirectMessage(kind: kind, sender: sender, day: data.day, expiresDay: data.day + Int.random(in: 1...3),

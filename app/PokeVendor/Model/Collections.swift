@@ -236,7 +236,7 @@ struct CollectionLot: Codable, Hashable {
         let old = theme == .childhoodBinder || theme == .estate
         for _ in 0..<Int.random(in: theme.sealed) {
             let pool = VendorFloor.sealedPool(vintage: old ? 0.5 : 0.1, older: 0.3)
-            guard let product = SetLibrary.catalog.filter({ pool.contains($0.homeSlug) && $0.market > 0 }).randomElement() else { continue }
+            guard let product = SetLibrary.randomProduct(in: pool, where: { $0.market > 0 }) else { continue }
             pieces.append(CollectionPiece(goods: .sealed(product), market: product.market))
         }
         for i in pieces.indices {
