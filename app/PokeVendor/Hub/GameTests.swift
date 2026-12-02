@@ -66,6 +66,7 @@ final class GameTests {
         timed("upgrades", upgrades)
         timed("editions", editions)
         timed("listLines", listLines)
+        timed("savedPrints", savedPrints)
         timed("storeWebsite", storeWebsite)
         timed("storeShowcase", storeShowcase)
         timed("seasons", seasonsAndSave)
@@ -783,6 +784,40 @@ final class GameTests {
     }
 
     /// The short line on a card row: rarity code, variant, and set name.
+    /// A print with a set saves as a reference, and loads with the full prices of its set file. A promo saves in full.
+    private func savedPrints() {
+        guard let hit = prismatic.first(where: { $0.graded.count > 10 && ($0.market ?? 0) > 5 }) else {
+            return check(false, "saved prints: Prismatic Evolutions has no graded hit")
+        }
+        var stamped = hit
+        stamped.image = (hit.image ?? "") + "#destamp"
+        let promo = CardPrint(num: "101", name: "Test", rarity: "Promo", variant: "Holo", baseMarket: 3,
+                              graded: ["psa10": 40], image: "https://example.com/p.png")
+        let group = BulkGroup(ripID: UUID(), setSlug: "prismatic-evolutions", date: .now, cards: [stamped, promo])
+        guard let json = try? JSONEncoder().encode(group),
+              let back = try? JSONDecoder().decode(BulkGroup.self, from: json), back.cards.count == 2 else {
+            return check(false, "saved prints: a bulk group does not round-trip")
+        }
+        let text = String(decoding: json, as: UTF8.self)
+        check(!text.contains("psa9"), "saved prints: a set print saves no graded prices")
+        check(back.cards[0].graded == hit.graded && back.cards[0].gradedReal == hit.gradedReal,
+              "saved prints: a set print loads its graded prices from the set file")
+        check(back.cards[0].market == hit.market && back.cards[0].priceKey == hit.priceKey,
+              "saved prints: a set print loads its price and its price key")
+        check(back.cards[0].image == stamped.image, "saved prints: the saved image stays (the stamp patch)")
+        check(back.cards[1] == promo, "saved prints: a promo saves in full")
+        // A reference to a print that the set file does not have keeps its name and raw price.
+        var object = (try? JSONSerialization.jsonObject(with: json)) as? [String: Any] ?? [:]
+        var cards = object["cards"] as? [[String: Any]] ?? []
+        if !cards.isEmpty { cards[0]["num"] = "zz-" + hit.num }
+        object["cards"] = cards
+        if let lost = try? JSONSerialization.data(withJSONObject: object),
+           let gone = try? JSONDecoder().decode(BulkGroup.self, from: lost) {
+            check(gone.cards[0].name == hit.name && gone.cards[0].baseMarket == hit.baseMarket && gone.cards[0].graded.isEmpty,
+                  "saved prints: a lost print keeps its name and raw price")
+        } else { check(false, "saved prints: a lost print does not decode") }
+    }
+
     private func listLines() {
         let thirty = SetLibrary.set("30th-celebration").prints
         if let classic = thirty.first(where: { $0.rarity == "None" }) {

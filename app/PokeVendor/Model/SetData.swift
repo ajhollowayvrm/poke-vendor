@@ -26,7 +26,60 @@ struct CardPrint: Codable, Hashable {
     var priceKey: UInt64? = nil
 
     enum CodingKeys: String, CodingKey {
-        case num, name, rarity, variant, baseMarket = "market", graded, image, gradedReal, marketEstimated, setSlug = "set"
+        case num, name, rarity, variant, baseMarket = "market", graded, image, gradedReal, marketEstimated, setSlug = "set", ref
+    }
+}
+
+// MARK: - The saved form
+
+/// A print with a set saves as a reference: the set, the number, the name, the variant, the image, and the raw price.
+/// The graded prices come from the set file when the save loads. A full print with 48 graded keys is about 800 bytes,
+/// and a bulk group holds hundreds of prints. A promo has no set file, so it saves in full. A set file print always has
+/// `graded`, so it never takes the reference path.
+extension CardPrint {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let num = try c.decode(String.self, forKey: .num)
+        let name = try c.decode(String.self, forKey: .name)
+        let variant = try c.decode(String.self, forKey: .variant)
+        let image = try c.decodeIfPresent(String.self, forKey: .image)
+        let slug = try c.decodeIfPresent(String.self, forKey: .setSlug)
+        if try c.decodeIfPresent(Bool.self, forKey: .ref) == true, let slug,
+           var fresh = SetLibrary.print(slug: slug, num: num, name: name, variant: variant) {
+            // The image stays, so the stamp patch stays (Destamp).
+            fresh.image = image
+            self = fresh
+            return
+        }
+        self.num = num
+        self.name = name
+        self.variant = variant
+        self.image = image
+        setSlug = slug
+        rarity = try c.decode(String.self, forKey: .rarity)
+        baseMarket = try c.decodeIfPresent(Double.self, forKey: .baseMarket)
+        // A reference to a print that the set file lost keeps its raw price, with no graded prices.
+        graded = try c.decodeIfPresent([String: Double?].self, forKey: .graded) ?? [:]
+        gradedReal = try c.decodeIfPresent([String].self, forKey: .gradedReal)
+        marketEstimated = try c.decodeIfPresent(Bool.self, forKey: .marketEstimated)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(num, forKey: .num)
+        try c.encode(name, forKey: .name)
+        try c.encode(variant, forKey: .variant)
+        try c.encode(rarity, forKey: .rarity)
+        try c.encodeIfPresent(baseMarket, forKey: .baseMarket)
+        try c.encodeIfPresent(image, forKey: .image)
+        try c.encodeIfPresent(setSlug, forKey: .setSlug)
+        if setSlug != nil {
+            try c.encode(true, forKey: .ref)
+            return
+        }
+        try c.encode(graded, forKey: .graded)
+        try c.encodeIfPresent(gradedReal, forKey: .gradedReal)
+        try c.encodeIfPresent(marketEstimated, forKey: .marketEstimated)
     }
 }
 

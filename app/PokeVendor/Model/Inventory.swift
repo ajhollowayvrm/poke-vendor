@@ -77,6 +77,19 @@ enum SetLibrary {
         return set
     }
 
+    /// The prints of each loaded set by number, name, and variant, for a saved print reference (`CardPrint` decoding).
+    private static var printsByKey: [String: [String: CardPrint]] = [:]
+
+    /// A print of a set file, or nil when the set or the print is not in the app.
+    static func print(slug: String, num: String, name: String, variant: String) -> CardPrint? {
+        guard info(slug) != nil else { return nil }
+        if printsByKey[slug] == nil {
+            printsByKey[slug] = Dictionary(set(slug).prints.map { ($0.num + "|" + $0.name + "|" + $0.variant, $0) },
+                                           uniquingKeysWith: { a, _ in a })
+        }
+        return printsByKey[slug]?[num + "|" + name + "|" + variant]
+    }
+
     static let catalog: [Product] = {
         guard let url = Bundle.main.url(forResource: "catalog", withExtension: "json"),
               let data = try? Data(contentsOf: url),
