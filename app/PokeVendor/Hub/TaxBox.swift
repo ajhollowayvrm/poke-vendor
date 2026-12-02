@@ -38,7 +38,7 @@ struct TaxBox: View {
                 } else {
                     Button("Get it · \(money(Balance.sellerPermitFee))") { store.getSellerPermit() }
                         .buttonStyle(.bordered)
-                        .disabled(!store.canAfford(Balance.sellerPermitFee))
+                        .disabled(!store.canAffordCash(Balance.sellerPermitFee))
                 }
             }
             Text("Online sales this year: \(money(taxes.platformYear == store.day / Balance.platformReportYearDays ? taxes.platformSales : 0)). TCGplayer, eBay, and Whatnot pay the sales tax and report the sales above \(money(Balance.platformReportThreshold)).")

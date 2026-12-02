@@ -3612,6 +3612,22 @@ final class GameTests {
         check(abs((store.card?.rewardsPending ?? 0) - 3) < 0.01, "a cash back card earned the wrong cash back")
         check(store.cardUpgradeBlock(.business) != nil, "the business card came with no seller's permit")
         store.setBuyAccount(.personal)
+        // "Pay with card": every personal buy and bill goes on the card while it has room. Debt and tax stay cash.
+        fresh()
+        store.data.cash = 50
+        check(!store.canAfford(200), "the card paid with Pay with card off")
+        store.setPayWithCard(true)
+        check(store.canAfford(200) && !store.canAffordCash(200), "Pay with card did not count the card's credit")
+        store.addLedger(-200, .singles, "Test buy at a show")
+        check(abs((store.card?.owed ?? 0) - 200) < 0.01 && abs(store.data.cash - 50) < 0.01, "a show buy did not go on the card")
+        store.addLedger(-20, .tax, "Test tax")
+        check(abs(store.data.cash - 30) < 0.01 && abs((store.card?.owed ?? 0) - 200) < 0.01, "a tax payment went on the card")
+        check(store.coverWithLine(300, for: "Rent"), "Pay with card did not cover the rent")
+        store.addLedger(-300, .rent, "Test rent")
+        check(abs((store.card?.owed ?? 0) - 500) < 0.01 && abs(store.data.cash - 30) < 0.01, "the rent did not go on the card")
+        store.addLedger(-900, .sealed, "Test buy over the limit")
+        check(abs((store.card?.owed ?? 0) - 500) < 0.01, "a buy over the card's room went on the card")
+        store.setPayWithCard(false)
     }
 
     // MARK: - Show info and Sunday shows (docs/20-card-shows.md, Show info)

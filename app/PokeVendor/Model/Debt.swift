@@ -520,7 +520,7 @@ extension GameStore {
     func redeemPawn(_ id: UUID) {
         guard let i = data.debt.pawns.firstIndex(where: { $0.id == id }) else { return }
         let ticket = data.debt.pawns[i]
-        guard canAfford(ticket.loan + ticket.fee) else { return }
+        guard canAffordCash(ticket.loan + ticket.fee) else { return }
         addLedger(-ticket.loan, .loan, "Pawn redeemed · \(ticket.name)")
         addLedger(-ticket.fee, .interest, "Pawn fee · \(ticket.name)")
         data.debt.interestPaid += ticket.fee
@@ -537,7 +537,7 @@ extension GameStore {
     func extendPawn(_ id: UUID) {
         guard let i = data.debt.pawns.firstIndex(where: { $0.id == id }) else { return }
         let ticket = data.debt.pawns[i]
-        guard canAfford(ticket.fee) else { return }
+        guard canAffordCash(ticket.fee) else { return }
         addLedger(-ticket.fee, .interest, "Pawn fee · \(ticket.name)")
         data.debt.interestPaid += ticket.fee
         data.debt.pawns[i].dueDay += Balance.loanCycleDays
@@ -624,11 +624,11 @@ extension GameStore {
     private func settle(_ loan: inout Loan) -> (line: String, collections: Bool) {
         if loan.kind == .payday {
             let due = loan.payoff
-            if canAfford(due) {
+            if canAffordCash(due) {
                 book(due, accrued: &loan.accrued, balance: &loan.balance, category: .interest, label: "Payday loan")
                 return ("Payday loan paid: \(money(due)).", false)
             }
-            if loan.rollovers < Balance.paydayMaxRollovers, canAfford(loan.accrued) {
+            if loan.rollovers < Balance.paydayMaxRollovers, canAffordCash(loan.accrued) {
                 let fee = loan.accrued
                 book(fee, accrued: &loan.accrued, balance: &loan.balance, category: .interest, label: "Payday loan rollover")
                 loan.rollovers += 1
@@ -640,7 +640,7 @@ extension GameStore {
             return ("The payday loan payment bounced.", true)
         }
         let due = cents(min(loan.payment + loan.pastDue, loan.payoff))
-        if canAfford(due) {
+        if canAffordCash(due) {
             book(due, accrued: &loan.accrued, balance: &loan.balance, category: loan.category, label: loan.kind.rawValue)
             loan.pastDue = 0
             loan.missed = 0
@@ -648,7 +648,7 @@ extension GameStore {
             loan.nextDueDay += Balance.loanCycleDays
             changeScore(Balance.scoreOnTime)
             // The last payment clears what the rounding left.
-            if loan.paymentsLeft == 0, loan.payoff > 0, canAfford(loan.payoff) {
+            if loan.paymentsLeft == 0, loan.payoff > 0, canAffordCash(loan.payoff) {
                 book(loan.payoff, accrued: &loan.accrued, balance: &loan.balance, category: loan.category, label: loan.kind.rawValue)
             }
             return ("\(loan.kind.rawValue) payment: \(money(due)).", false)
@@ -671,7 +671,7 @@ extension GameStore {
         let minimum = min(line.payoff, max(Balance.lineMinPayment, line.accrued + line.balance * Balance.lineMinShare))
         let due = cents(min(line.payoff, minimum + line.pastDue))
         line.nextDueDay += Balance.loanCycleDays
-        if canAfford(due) {
+        if canAffordCash(due) {
             book(due, accrued: &line.accrued, balance: &line.balance, category: .interest, label: "Line of credit")
             line.pastDue = 0
             line.missed = 0
@@ -769,14 +769,14 @@ extension GameStore {
             guard days <= Balance.loanWarningDays else { continue }
             let due = loan.kind == .payday ? loan.payoff : min(loan.payment + loan.pastDue, loan.payoff)
             out.append(DebtWarning(text: "\(loan.kind.rawValue) payment of \(money(due)) is due in \(days) day\(days == 1 ? "" : "s").",
-                                   affordable: canAfford(due)))
+                                   affordable: canAffordCash(due)))
         }
         if let line = data.debt.line, line.payoff >= 0.01 {
             let days = line.nextDueDay - today
             if days <= Balance.loanWarningDays {
                 let minimum = min(line.payoff, max(Balance.lineMinPayment, line.accrued + line.balance * Balance.lineMinShare)) + line.pastDue
                 out.append(DebtWarning(text: "Line of credit payment of \(money(minimum)) is due in \(days) day\(days == 1 ? "" : "s").",
-                                       affordable: canAfford(minimum)))
+                                       affordable: canAffordCash(minimum)))
             }
         }
         if let c = data.debt.card, let due = c.dueDay, cardMinimumLeft > 0.005 {
@@ -790,7 +790,7 @@ extension GameStore {
             let days = ticket.dueDay - today + 1
             if days <= Balance.loanWarningDays {
                 out.append(DebtWarning(text: "The pawn shop keeps \(ticket.name) in \(days) day\(days == 1 ? "" : "s"). Pay \(money(ticket.loan + ticket.fee)) to get it back.",
-                                       affordable: canAfford(ticket.loan + ticket.fee)))
+                                       affordable: canAffordCash(ticket.loan + ticket.fee)))
             }
         }
         if let first = data.debt.collections.first {

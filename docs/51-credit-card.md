@@ -30,13 +30,19 @@ The other debt (loans, the line of credit, payday loans, the pawn shop, and coll
 
 The card is a money account. A buy on the card raises the card balance. The cash does not change.
 
+- **Pay with card:** one switch for the whole game. It is on the card box, on the store screens, and on each vendor at a
+  show. AJ asked for the card everywhere on 2026-12-01. With the switch on, every personal cost goes on the card while
+  the card has room: store runs, game shops, shows, flea markets, meets, trades, collections, fees, upgrades, rent, and
+  refunds that the player pays. A cost bigger than the room left on the card is paid in cash.
+- **Cash only:** debt payments, pawn payments, taxes, transfers, and the money that comes off a sale (payment fees and
+  sale reversals) never go on the card. Their buttons check the cash only.
 - **The Buy screen:** the "Pay from" picker has Cash, Business (with a store), and Card. Online stores, case splits,
-  supplies, the plug, drawings, and auction bids pay from it. The card shows the credit that is left.
-- **Store runs and game shops:** the "Pay with card" switch on the store screen. Store credit still pays first.
+  supplies, the plug, drawings, and auction bids pay from it.
 - **The graders:** "Graders charge the card" on the card box, or the graders picker in Finances.
-- **Bills:** with "Cash advance for bills" on, when the cash is short for rent or a bill, the card pays the gap after the
-  line of credit. The fee is 5%, at least $10. A cash advance ends the grace period.
-- Shows, flea markets, meets, collections, and trades with people take cash only.
+- **Cash advance:** with "Cash advance for bills" on and "Pay with card" off, when the cash is short for rent or a bill,
+  the card pays the gap after the line of credit. The fee is 5%, at least $10. A cash advance ends the grace period.
+- At a show with "Pay with card" on, the header shows "Card left" in place of the cash.
+- The business account never uses the card. Store costs stay on the business account.
 - A buy on the card keeps its ledger category, so income tax counts it as a cost on the day of the buy. A payment to
   the card is a transfer: it is not a cost and not income.
 - A refund of a buy that the card paid goes back to the card.

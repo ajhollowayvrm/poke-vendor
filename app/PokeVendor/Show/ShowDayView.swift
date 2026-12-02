@@ -155,7 +155,12 @@ struct ShowDayView: View {
             HStack(spacing: 0) {
                 StatCell(label: "Sold", value: money(session.soldTotal), color: Theme.green)
                 StatCell(label: "Bought", value: money(session.boughtTotal))
-                StatCell(label: "Cash", value: money(store.cash))
+                // With "Pay with card" on, the header shows the card's credit that is left (Model/CreditCard.swift).
+                if store.cardCovers(0.01), let card = store.card {
+                    StatCell(label: "Card left", value: money(card.available), color: Theme.cyan)
+                } else {
+                    StatCell(label: "Cash", value: money(store.cash))
+                }
             }
             // Walk-ins who grab something small and pay while you handle the counter (docs/39-store-shift.md).
             if session.venue.kind == .store, session.registerCount > 0 {

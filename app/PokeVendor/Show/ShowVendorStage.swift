@@ -46,6 +46,7 @@ struct VendorStage: View {
                         }
                     }
                     Text(vendor.kind.tagline).font(.subheadline).foregroundStyle(Theme.muted)
+                    PayWithCardToggle()
                     if vendor.kind.trades {
                         Button { trading = true } label: {
                             Label("Trade with \(vendor.name)", systemImage: "arrow.left.arrow.right").frame(maxWidth: .infinity)

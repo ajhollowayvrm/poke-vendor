@@ -67,7 +67,7 @@ extension GameStore {
     var hasSellerPermit: Bool { data.taxes.permit || data.cardStore != nil }
 
     func getSellerPermit() {
-        guard !hasSellerPermit, canAfford(Balance.sellerPermitFee) else { return }
+        guard !hasSellerPermit, canAffordCash(Balance.sellerPermitFee) else { return }
         addLedger(-Balance.sellerPermitFee, .tax, "Seller's permit")
         data.taxes.permit = true
         log("Got a seller's permit. A landlord wants one before a lease.", cash: -Balance.sellerPermitFee)
@@ -124,7 +124,7 @@ extension GameStore {
         }
         let owed = data.taxes.salesTaxOwed
         guard owed >= 0.01 else { return bizPart >= 0.01 ? "Sales tax paid: \(money(bizPart)) from the business account." : nil }
-        if (data.taxes.businessSalesTaxOwed ?? 0) < 0.01, canAfford(owed) {
+        if (data.taxes.businessSalesTaxOwed ?? 0) < 0.01, canAffordCash(owed) {
             addLedger(-owed, .tax, "Sales tax paid")
             data.taxes.salesTaxOwed = 0
             return "Sales tax paid: \(money(owed))."
@@ -168,7 +168,7 @@ extension GameStore {
         data.taxes.incomeTaxOwed += result.tax
         let owed = data.taxes.incomeTaxOwed
         guard owed >= 0.01 else { return ["No income tax was due for this quarter."] }
-        if canAfford(owed) {
+        if canAffordCash(owed) {
             addLedger(-owed, .tax, "Estimated income tax")
             data.taxes.incomeTaxOwed = 0
             return ["Estimated income tax paid: \(money(owed))."]
@@ -184,7 +184,7 @@ extension GameStore {
         let restore = paying(from: from ?? activeAccount)
         defer { restore() }
         let owed = income ? data.taxes.incomeTaxOwed : data.taxes.salesTaxOwed
-        guard owed >= 0.01, canAfford(owed) else { return }
+        guard owed >= 0.01, canAffordCash(owed) else { return }
         addLedger(-owed, .tax, income ? "Income tax paid" : "Sales tax paid")
         if income { data.taxes.incomeTaxOwed = 0 } else {
             data.taxes.salesTaxOwed = 0
@@ -202,12 +202,12 @@ extension GameStore {
         let sales = data.taxes.salesTaxOwed
         if sales >= 0.01, daysUntilSalesTax <= Balance.taxWarningDays {
             out.append(TaxWarning(text: "Sales tax of \(money(sales)) is due in \(daysUntilSalesTax) day\(daysUntilSalesTax == 1 ? "" : "s"). You have \(money(cash)).",
-                                  affordable: canAfford(sales)))
+                                  affordable: canAffordCash(sales)))
         }
         let income = data.taxes.incomeTaxOwed + incomeTaxEstimate
         if income >= 0.01, daysUntilIncomeTax <= Balance.taxWarningDays {
             out.append(TaxWarning(text: "Estimated income tax of about \(money(income)) is due in \(daysUntilIncomeTax) day\(daysUntilIncomeTax == 1 ? "" : "s"). You have \(money(cash)).",
-                                  affordable: canAfford(income)))
+                                  affordable: canAffordCash(income)))
         }
         return out
     }

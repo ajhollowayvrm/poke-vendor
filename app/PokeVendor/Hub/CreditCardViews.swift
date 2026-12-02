@@ -66,10 +66,10 @@ struct CreditCardBox: View {
                 Text("On the due day, autopay pays what is left of the minimum or the statement, when the cash is enough. Pay the whole statement to keep the grace period: then new buys accrue no interest.")
                     .font(.caption).foregroundStyle(Theme.muted)
             }
-            Toggle(isOn: Binding(get: { store.payStoresWithCard }, set: { store.setPayStoresWithCard($0) })) {
+            Toggle(isOn: Binding(get: { store.payWithCard }, set: { store.setPayWithCard($0) })) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Pay with card at stores").font(.subheadline)
-                    Text("Store runs and game shops charge the card. Shows, flea markets, and people take cash.").font(.caption).foregroundStyle(Theme.muted)
+                    Text("Pay with card").font(.subheadline)
+                    Text("Every buy and bill goes on the card while it has room: stores, shows, flea markets, trades, fees, and rent. Debt payments and taxes stay cash.").font(.caption).foregroundStyle(Theme.muted)
                 }
             }
             .tint(Theme.cyan)

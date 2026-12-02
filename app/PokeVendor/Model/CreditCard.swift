@@ -366,11 +366,29 @@ extension GameStore {
 
 @MainActor
 extension GameStore {
-    /// Store runs and game shops charge the card (Settings.cardAtStores).
-    var payStoresWithCard: Bool { hasCard && data.settings.cardAtStores == true }
+    /// "Pay with card": every personal cost goes on the card when the card has room (Settings.payWithCard).
+    var payWithCard: Bool { hasCard && data.settings.payWithCard == true }
 
-    func setPayStoresWithCard(_ on: Bool) {
-        data.settings.cardAtStores = on
+    func setPayWithCard(_ on: Bool) {
+        data.settings.payWithCard = on
         save()
+    }
+
+    /// Money that is not a cost of a buy or a bill. It never goes on the card: debt payments, taxes, transfers, and the
+    /// money that comes off a sale (the payment fees and a sale reversal). A refund that the player pays can go on the card.
+    private static let cashOnlyCategories: Set<LedgerEntry.Category> = [
+        .loan, .interest, .businessInterest, .transfer, .tax, .startingCapital, .sale, .paymentFees,
+    ]
+
+    /// True when "Pay with card" puts this cost on the card: a personal cost of a buy or a bill, and the card has room.
+    func cardTakes(_ cost: Double, _ category: LedgerEntry.Category) -> Bool {
+        guard cost > 0, payWithCard, !Self.cashOnlyCategories.contains(category) else { return false }
+        return cardCovers(cost)
+    }
+
+    /// True when "Pay with card" is on, the active account is the player's own, and the card has room for the cost.
+    func cardCovers(_ cost: Double) -> Bool {
+        guard payWithCard, activeAccount == .personal, let card = data.debt.card else { return false }
+        return card.available >= cost - 0.001
     }
 }

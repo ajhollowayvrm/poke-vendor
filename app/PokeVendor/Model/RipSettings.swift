@@ -50,8 +50,8 @@ struct Settings: Codable, Hashable {
     var buyAccount: MoneyAccount?
     /// The account that the graders charge: PSA's bills and the fees of CGC and BGS. Nil: the player's own.
     var gradingAccount: MoneyAccount?
-    /// Store runs and game shops charge the credit card (Model/CreditCard.swift). Nil: cash.
-    var cardAtStores: Bool?
+    /// Every personal cost goes on the credit card when the card has room (Model/CreditCard.swift). Nil: cash.
+    var payWithCard: Bool?
 }
 
 extension Balance {

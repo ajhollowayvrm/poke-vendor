@@ -105,12 +105,12 @@ struct LoansView: View {
                             let due = min(loan.payment + loan.pastDue, loan.payoff)
                             Button("Pay \(money(due))") { store.payLoan(loan.id, amount: due) }
                                 .buttonStyle(.bordered)
-                                .disabled(!store.canAfford(due))
+                                .disabled(!store.canAffordCash(due))
                         }
                         Button("Pay off · \(money(loan.payoff))") { store.payLoan(loan.id, amount: loan.payoff) }
                             .buttonStyle(.bordered)
                             .tint(Theme.green)
-                            .disabled(!store.canAfford(loan.payoff))
+                            .disabled(!store.canAffordCash(loan.payoff))
                     }
                 }
                 .padding(.vertical, 4)
@@ -151,7 +151,7 @@ struct LoansView: View {
                     Button("Pay it all · \(money(line.payoff))") { store.payLine(line.payoff) }
                         .buttonStyle(.bordered)
                         .tint(Theme.green)
-                        .disabled(!store.canAfford(line.payoff))
+                        .disabled(!store.canAffordCash(line.payoff))
                 } else {
                     Button("Close the line") { store.closeLine() }
                         .buttonStyle(.bordered)
@@ -216,10 +216,10 @@ struct LoansView: View {
                         Button("Get it back") { store.redeemPawn(ticket.id) }
                             .buttonStyle(.bordered)
                             .tint(Theme.green)
-                            .disabled(!store.canAfford(ticket.loan + ticket.fee))
+                            .disabled(!store.canAffordCash(ticket.loan + ticket.fee))
                         Button("Pay the fee · \(money(ticket.fee))") { store.extendPawn(ticket.id) }
                             .buttonStyle(.bordered)
-                            .disabled(!store.canAfford(ticket.fee))
+                            .disabled(!store.canAffordCash(ticket.fee))
                     }
                 }
                 .padding(.vertical, 4)
