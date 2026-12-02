@@ -25,6 +25,7 @@ final class GameTests {
         }
         timed("collection", collection)
         timed("shorts", shorts)
+        timed("newFormats", newSeriesFormats)
         timed("listings", listings)
         timed("psa", psaBills)
         timed("upcharges", psaUpcharges)
@@ -2065,6 +2066,55 @@ final class GameTests {
         } else {
             check(false, "could not buy from a shelf")
         }
+    }
+
+    // MARK: - New series formats (docs/52-series-update.md)
+
+    /// The Pokédex records the Pokémon of new cards, pulled or bought. Opening Cool Stuff posts an opening and a keep
+    /// video. The master set chase counts the packs of its set. Four series can run at once.
+    private func newSeriesFormats() {
+        fresh()
+        check(Pokedex.dex(for: "Charizard ex") == [6], "the Pokédex does not know Charizard ex")
+        check(Pokedex.dex(for: "Gengar & Mimikyu GX") == [94, 778], "a TAG TEAM card does not count for both Pokémon")
+        check(Pokedex.dex(for: "Ultra Ball").isEmpty, "a trainer card counts as a Pokémon")
+        check(Pokedex.goalDex("Kanto", irPlus: false).count == 151, "the Kanto goal is not 151")
+        let irKanto = Pokedex.goalDex("Kanto", irPlus: true).count
+        check(irKanto > 0 && irKanto < 151, "the IR or better Kanto goal is \(irKanto)")
+
+        store.startPokedex(goal: "Kanto", irPlus: false)
+        guard store.series(.pokedex) != nil else { return check(false, "the Pokédex challenge did not start") }
+        if let p = SetLibrary.set("151").prints.first(where: { !Pokedex.dex(for: $0.name).isEmpty }) {
+            store.addTestCard(p, slug: "151")
+            store.registerPokedex()
+            let got = store.series(.pokedex)?.dexGot ?? [:]
+            check(got.count == 1 && got.values.allSatisfy { $0 }, "a pulled Kanto card did not go in the Pokédex as pulled")
+            check(store.postPokedexEpisode() != nil, "the Pokédex episode did not post")
+            check(store.series(.pokedex)?.dexNew?.isEmpty == true, "the episode did not clear the new Pokémon")
+        }
+
+        store.startCoolStuff()
+        store.addTestPack()
+        store.addTestPack()
+        let packs = store.data.sealed.filter { $0.source == "Test pack" }
+        if packs.count >= 2 {
+            check(store.recordableSeries([packs[0]]).contains(.coolStuff), "Opening Cool Stuff cannot record one item")
+            check(!store.recordableSeries(packs).contains(.coolStuff), "Opening Cool Stuff can record two items")
+            store.prepareRecording([packs[0]], for: [.coolStuff])
+            let open = RipEpisode(packs: 1, spent: 5, bestValue: 3, bestName: "Test", hitCardID: nil, pullValue: 2)
+            check(store.postCoolStuffOpen(open) != nil && store.data.shorts.coolPending == nil, "the Cool Stuff opening did not post")
+            store.data.day += 1
+            check(store.postCoolStuffKeep(packs[1].id) != nil, "the keep-it-sealed video did not post")
+            check(store.series(.coolStuff)?.keptIDs?.contains(packs[1].id) == true, "the kept item was not recorded")
+            check(store.postCoolStuffKeep(packs[1].id) == nil, "an item had two keep videos")
+        }
+
+        store.data.shorts.series.append(ShortSeries(format: .masterSet, name: "Test chase", startDay: store.day, setSlug: "151"))
+        store.notePackOpened("151")
+        store.notePackOpened("prismatic-evolutions")
+        check(store.series(.masterSet)?.packs == 1, "the master set chase did not count only the packs of its set")
+        check(store.dailySeriesCount == 3 && store.seriesBlock(.ripUntil) == nil, "a fourth series cannot start")
+        store.startRipSeries(target: 500)
+        check(store.seriesBlock(.pnl) != nil, "a fifth series can start")
     }
 
     // MARK: - Record today's episode (docs/32-short-form-video.md)

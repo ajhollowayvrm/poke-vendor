@@ -13,6 +13,8 @@ struct ShortsSection: View {
     @State private var sponsored = false
     @State private var note: String?
     @State private var ending: ShortSeries?
+    @State private var dexOpen = false
+    @State private var keepOpen = false
 
     var body: some View {
         DetailBox(title: "Shorts") {
@@ -47,7 +49,10 @@ struct ShortsSection: View {
         #if DEBUG
         .onAppear { if ProcessInfo.processInfo.arguments.contains("-recordsheet"), store.series(.pnl) != nil { recordFor = .pnl } }
         #endif
+        .onAppear { store.registerPokedex() }
         .sheet(isPresented: $starting) { StartSeriesSheet() }
+        .sheet(isPresented: $dexOpen) { PokedexSheet() }
+        .sheet(isPresented: $keepOpen) { CoolKeepSheet(sponsored: sponsored) { report($0) } }
         .sheet(isPresented: Binding(get: { recordFor != nil }, set: { if !$0 { recordFor = nil } }), onDismiss: startRecordedRip) {
             if let recordFor {
                 RecordEpisodeSheet(format: recordFor) { toRip = ($0, recordFor) }
@@ -121,7 +126,7 @@ struct ShortsSection: View {
                     let p = store.masterSetProgress(slug)
                     let added = max(0, p.have - (s.lastHave ?? p.have))
                     ProgressView(value: Double(p.have), total: Double(max(1, p.total))).tint(Theme.green)
-                    Text("\(p.have) of \(p.total) · binder \(money(p.value))\(added > 0 ? " · +\(added) since the last episode" : "")")
+                    Text("\(p.have) of \(p.total) · binder \(money(p.value))\(added > 0 ? " · +\(added) since the last episode" : "")\(s.packs > 0 ? " · \(s.packs) packs" : "")")
                         .font(.caption.monospaced()).foregroundStyle(Theme.muted)
                 }
                 let finale = store.masterSetFinaleReady(s)
@@ -134,6 +139,33 @@ struct ShortsSection: View {
                 .disabled(block != nil)
                 if let block, s.lastEpisodeDay != store.day { Text(block).font(.caption2).foregroundStyle(Theme.muted) }
                 if s.lastEpisodeDay == store.day { Text("Today's episode is up.").font(.caption).foregroundStyle(Theme.green) }
+            case .pokedex:
+                let goal = store.pokedexGoal(s)
+                let got = s.dexGot ?? [:]
+                let new = s.dexNew ?? []
+                ProgressView(value: Double(got.count), total: Double(max(1, goal.count))).tint(Theme.green)
+                Text("\(got.count) of \(goal.count) · \(got.values.filter { $0 }.count) pulled\(new.isEmpty ? "" : " · +\(new.count) since the last episode")")
+                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                Button("Open the Pokédex") { dexOpen = true }.font(.caption)
+                let finale = store.pokedexFinaleReady(s)
+                let block = store.shortBlock(s, long: finale)
+                Button(finale ? "Post the finale" : "Post today's episode") { report(store.postPokedexEpisode(sponsored: sponsored)) }
+                    .buttonStyle(.borderedProminent)
+                    .tint(finale ? Theme.green : .red)
+                    .disabled(block != nil)
+                if let block, s.lastEpisodeDay != store.day { Text(block).font(.caption2).foregroundStyle(Theme.muted) }
+                if s.lastEpisodeDay == store.day { Text("Today's episode is up.").font(.caption).foregroundStyle(Theme.green) }
+            case .coolStuff:
+                Text("\(s.episodes) item\(s.episodes == 1 ? "" : "s") featured · \((s.keptIDs ?? []).count) kept sealed")
+                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                if s.lastEpisodeDay == store.day {
+                    Text("Today's episode is up.").font(.caption).foregroundStyle(Theme.green)
+                } else {
+                    recordButton(.coolStuff)
+                    Button("Keep it sealed: post a video") { keepOpen = true }
+                        .buttonStyle(.bordered)
+                        .disabled(store.shortBlock(s, long: false) != nil)
+                }
             case .vlog, .reveal:
                 Text("\(s.views.formatted()) views · \(s.followers >= 0 ? "+" : "")\(s.followers) followers")
                     .font(.caption.monospaced()).foregroundStyle(Theme.muted)
@@ -211,16 +243,17 @@ struct StartSeriesSheet: View {
     @State private var days = 30
     @State private var chaseSlug: String?
     @State private var schedule = SeriesSchedule()
+    @State private var dexGoal = "Kanto"
+    @State private var dexIRPlus = false
 
     var body: some View {
         NavigationStack {
             Form {
                 Picker("Format", selection: $format) {
-                    Text(SeriesFormat.ripUntil.label).tag(SeriesFormat.ripUntil)
-                    Text(SeriesFormat.pnl.label).tag(SeriesFormat.pnl)
-                    Text("Master set").tag(SeriesFormat.masterSet)
+                    ForEach(SeriesFormat.allCases.filter(\.daily), id: \.self) { f in
+                        Text(f.label + (store.series(f) != nil ? " (running)" : "")).tag(f)
+                    }
                 }
-                .pickerStyle(.segmented)
                 switch format {
                 case .ripUntil:
                     Section {
@@ -229,6 +262,28 @@ struct StartSeriesSheet: View {
                         }
                     } footer: {
                         Text("Each day, film a rip in Normal or Fast mode. The finale is the rip that pulls a card of the target value or more. You can give that card away for big follower and authenticity gains. After \(money(Balance.gamblingSpend)) spent with no hit, some viewers call it gambling.")
+                    }
+                case .pokedex:
+                    Section {
+                        Picker("Goal", selection: $dexGoal) {
+                            ForEach(Pokedex.goals, id: \.self) { g in
+                                Text("\(g) · \(Pokedex.goalDex(g, irPlus: dexIRPlus).count)").tag(g)
+                            }
+                        }
+                        Toggle("IR or better only", isOn: $dexIRPlus)
+                        let count = Pokedex.goalDex(dexGoal, irPlus: dexIRPlus).count
+                        let total = Pokedex.range(dexGoal).count
+                        Text("\(count) Pokémon to get\(count < total ? ", of \(total): the rest have no card of this rule in the game" : "").")
+                            .font(.caption)
+                    } footer: {
+                        Text("Get one card of each Pokémon, from today on. Pulled and bought cards both count, but a pull makes a stronger episode. Old Pokémon need old product or singles: the Pokédex shows where each one is. A bigger goal reaches more viewers and adds more fatigue. The finale is the complete Pokédex.")
+                    }
+                case .coolStuff:
+                    Section {
+                        Text("Feature one sealed item in each episode. Open it with Record & Rip: the video ends with the verdict, the pulls against the sealed price. Or post a video on why it stays sealed: it reaches less far. Older and dearer items make better episodes.")
+                            .font(.caption)
+                    } footer: {
+                        Text("There is no finale. After \(Balance.coolFreeEnd) episodes, you can end the series with no penalty.")
                     }
                 case .masterSet:
                     Section {
@@ -243,7 +298,7 @@ struct StartSeriesSheet: View {
                             }
                         }
                     } footer: {
-                        Text("Post one episode a day on the binder. New cards since the last episode make a better episode, and so does a set close to done. The finale is the day the set is complete: a long video that reaches twice as far.")
+                        Text("Post episodes on the binder. Pulled and bought cards both fill it, but a pulled card makes a stronger episode. The episode shows the packs of the set that you opened. A set close to done makes a better episode. The finale is the day the set is complete: a long video that reaches twice as far.")
                     }
                 default:
                     Section {
@@ -272,6 +327,8 @@ struct StartSeriesSheet: View {
                         case .ripUntil: store.startRipSeries(target: target, schedule: schedule)
                         case .masterSet:
                             if let slug = chaseSlug ?? store.chaseableMasterSets.first?.slug { store.startMasterSetSeries(slug, schedule: schedule) }
+                        case .pokedex: store.startPokedex(goal: dexGoal, irPlus: dexIRPlus, schedule: schedule)
+                        case .coolStuff: store.startCoolStuff(schedule: schedule)
                         default: store.startPnL(days: days, schedule: schedule)
                         }
                         dismiss()
@@ -291,6 +348,7 @@ struct RipEpisodeButtons: View {
     let model: RipModel
     @State private var posted: SocialPost?
     @State private var pnlPosted: SocialPost?
+    @State private var coolPosted: SocialPost?
 
     var body: some View {
         if let rip = model.episode {
@@ -302,6 +360,7 @@ struct RipEpisodeButtons: View {
                 }
                 ripUntil(rip)
                 pnl(rip)
+                cool(rip)
             }
         }
     }
@@ -344,6 +403,22 @@ struct RipEpisodeButtons: View {
         }
     }
 
+    /// A rip filmed for Opening Cool Stuff posts the verdict: the pulls against the sealed market.
+    @ViewBuilder private func cool(_ rip: RipEpisode) -> some View {
+        if let coolPosted {
+            result("Cool Stuff episode up", coolPosted)
+        } else if model.recording.contains(.coolStuff), let s = store.series(.coolStuff), let item = store.data.shorts.coolPending {
+            let block = store.shortBlock(s, long: false)
+            Button("Post the verdict: \(money(rip.pullValue)) against \(money(item.market)) sealed") {
+                coolPosted = store.postCoolStuffOpen(rip)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(rip.pullValue >= item.market ? Theme.green : Theme.orange)
+            .disabled(block != nil)
+            if let block { Text(block).font(.caption2).foregroundStyle(Theme.muted) }
+        }
+    }
+
     private func result(_ title: String, _ post: SocialPost) -> some View {
         Text("\(title): \(post.views.formatted()) views, \(post.followerChange >= 0 ? "+" : "")\(post.followerChange) followers")
             .font(.caption.monospaced())
@@ -371,6 +446,7 @@ struct ScheduleSection: View {
                             schedule.days = days.sorted()
                         }
                         .buttonStyle(.bordered)
+                        .controlSize(.mini)
                         .tint(on ? Theme.cyan : Theme.muted)
                         .font(.caption2)
                     }
@@ -405,5 +481,89 @@ struct FatigueMeter: View {
             }
         }
         .padding(.vertical, 4)
+    }
+}
+
+/// The Pokédex of the running challenge: each Pokémon of the goal, got or missing, with the sets that have a card of it.
+struct PokedexSheet: View {
+    @Environment(GameStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State private var missingOnly = false
+
+    var body: some View {
+        NavigationStack {
+            if let s = store.series(.pokedex) {
+                let got = s.dexGot ?? [:]
+                let irPlus = s.dexIRPlus == true
+                let goal = store.pokedexGoal(s).filter { !missingOnly || got[$0] == nil }
+                List {
+                    Toggle("Missing only", isOn: $missingOnly)
+                    ForEach(goal, id: \.self) { dex in
+                        HStack {
+                            Text(String(format: "#%03d", dex)).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            Text(Pokedex.name(dex)).font(.subheadline)
+                            Spacer()
+                            if let pulled = got[dex] {
+                                Text(pulled ? "pulled" : "bought").font(.caption).foregroundStyle(pulled ? Theme.green : Theme.cyan)
+                            } else {
+                                let sets = Pokedex.sets(for: dex, irPlus: irPlus)
+                                Text("in \(sets.count) set\(sets.count == 1 ? "" : "s")").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            }
+                        }
+                    }
+                }
+                .scrollContentBackground(.hidden)
+                .background(Theme.background)
+                .navigationTitle("\(got.count) of \(store.pokedexGoal(s).count)")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
+            } else {
+                Text("No Pokédex challenge runs.").foregroundStyle(Theme.muted)
+            }
+        }
+    }
+}
+
+/// "Keep it sealed": the player picks a sealed item and posts a video on why it stays sealed.
+struct CoolKeepSheet: View {
+    @Environment(GameStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let sponsored: Bool
+    let onPost: (SocialPost?) -> Void
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    let items = store.coolKeepCandidates
+                    if items.isEmpty { Text("You have no sealed item to feature.").foregroundStyle(Theme.muted) }
+                    ForEach(items.prefix(60)) { item in
+                        Button {
+                            let post = store.postCoolStuffKeep(item.id, sponsored: sponsored)
+                            dismiss()
+                            onPost(post)
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(item.name).font(.subheadline).lineLimit(2)
+                                    Text("\(SetLibrary.info(item.setSlug)?.year ?? "") · \(money(store.market(of: item)))")
+                                        .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                }
+                                Spacer()
+                                Text("Keep").font(.caption.weight(.semibold)).foregroundStyle(Theme.cyan)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                } footer: {
+                    Text("A keep video reaches \(Int(Balance.coolKeepReach * 100))% as far as an opening. Each item can have one keep video. Older and dearer items make better videos.")
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .background(Theme.background)
+            .navigationTitle("Keep it sealed")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
+        }
     }
 }

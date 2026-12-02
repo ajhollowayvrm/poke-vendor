@@ -997,6 +997,7 @@ final class GameStore {
                     save saves: Bool = true) -> [CardPrint] {
         var extras: [CardPrint] = []
         var newIDs: [UUID] = []
+        notePackOpened(setSlug)
         // A product that a viewer bought on Rip & Ship: its cards stay locked to that order.
         var order: UUID?
         if let i = data.sealed.firstIndex(where: { $0.id == sourceID }) {

@@ -50,6 +50,7 @@ struct RecordEpisodeSheet: View {
         guard let series else { return "The series ended." }
         if series.lastEpisodeDay == store.day { return "Today's episode is up." }
         if chosen.isEmpty { return "Pick something to rip." }
+        if format == .coolStuff, chosen.count != 1 { return "Opening Cool Stuff features one item. Pick one." }
         return nil
     }
 
@@ -64,6 +65,8 @@ struct RecordEpisodeSheet: View {
                 } footer: {
                     Text(format == .pnl
                          ? "Items join the challenge before the rip. What you paid for each one is a cost of the challenge. The pulls and the bulk join too, at market."
+                         : format == .coolStuff
+                         ? "Pick one sealed item to open on camera. When the last pack is done, post the verdict from the summary: the pulls against the sealed price."
                          : "The rip is filmed in Normal or Fast mode. When the last pack is done, post the episode from the summary.")
                 }
             }

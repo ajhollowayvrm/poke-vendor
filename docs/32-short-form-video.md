@@ -1,5 +1,9 @@
 # Short-form video
 
+> **Changed on 2026-12-02:** schedules, creator fatigue, the P&L from $0, the Pokédex challenge, Opening Cool Stuff,
+> and the master set chase changes are in [52-series-update.md](52-series-update.md). Where they disagree, that file is
+> correct.
+
 **Status: built** (`Model/Shorts.swift`, `Social/ShortsViews.swift`). The numbers are first guesses. See
 [Open topics](#open-topics).
 

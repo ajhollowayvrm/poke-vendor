@@ -26,7 +26,8 @@ This file changes [32-short-form-video.md](32-short-form-video.md). Where they d
 
 ## Schedules
 
-- The player can run **4 series** at a time, one of each format. A vlog or reveal series counts too.
+- The player can run **4 scheduled series** at a time, one of each format. Show vlogs and grading reveals post when
+  something happens, so they do not count.
 - Each daily format has a **schedule**, picked at the start:
 
 | Schedule | Days |
@@ -139,7 +140,7 @@ Like "should I open it or keep it sealed". Each episode features one sealed item
 
 | Value | Number |
 | --- | --- |
-| Series at a time | 4 |
+| Scheduled series at a time | 4 |
 | Fatigue per short / long video | +4 / +8 |
 | Fatigue recovery | −5 each End Day |
 | Tired | 70 or more: quality × 0.85 |

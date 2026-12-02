@@ -34,6 +34,8 @@ extension Balance {
     static let pnlWinBonus = 1.0
     /// Master set chase: quality for each new card since the last episode, for a set near done (at 100%), and the finale.
     static let chaseCardStep = 0.15
+    /// A bought card adds less to a master set episode than a pull (docs/52-series-update.md).
+    static let chaseBoughtStep = 0.07
     static let chaseNearDone = 0.4
     static let chaseFinaleBonus = 1.0
     static let revealDays = 7
@@ -61,6 +63,8 @@ enum SeriesFormat: String, Codable, CaseIterable, Hashable {
     case ripUntil, pnl, vlog, reveal
     /// Master set chase: a daily episode on the progress of one master set. The finale is the completed set.
     case masterSet
+    /// The Pokédex challenge and Opening Cool Stuff (docs/52-series-update.md).
+    case pokedex, coolStuff
 
     var label: String {
         switch self {
@@ -69,11 +73,13 @@ enum SeriesFormat: String, Codable, CaseIterable, Hashable {
         case .vlog: "Card show vlogs"
         case .reveal: "Grading reveals"
         case .masterSet: "Master set chase"
+        case .pokedex: "Pokédex challenge"
+        case .coolStuff: "Opening Cool Stuff"
         }
     }
 
     /// A daily format expects an episode each day. An event format posts when something happens.
-    var daily: Bool { self == .ripUntil || self == .pnl || self == .masterSet }
+    var daily: Bool { self != .vlog && self != .reveal }
 }
 
 struct ShortSeries: Codable, Identifiable, Hashable {
@@ -114,6 +120,16 @@ struct ShortSeries: Codable, Identifiable, Hashable {
     /// P&L: challenge cards that went to a grader, at their raw market on that day. A card counts at this value until
     /// the player posts the grade reveal of its submission.
     var gradeHold: [UUID: Double]?
+    /// Master set chase: the binder cards at the last episode. Nil on an old series.
+    var binderIDs: [UUID]?
+    /// Pokédex challenge: the goal (a region or the National Dex), the rule, the Pokémon got (true: pulled), and the
+    /// Pokémon that are new since the last episode.
+    var dexGoal: String?
+    var dexIRPlus: Bool?
+    var dexGot: [Int: Bool]?
+    var dexNew: [Int]?
+    /// Opening Cool Stuff: the items that had a "keep it sealed" video.
+    var keptIDs: [UUID]?
 
     /// The last day of a P&L challenge.
     var lastDay: Int { startDay + dayLimit - 1 }
@@ -162,6 +178,8 @@ struct ShortsState: Codable, Hashable {
     /// Creator fatigue, 0 to 100, and the first day after a burnout (Model/SeriesSchedule.swift). Optional for old saves.
     var fatigue: Double?
     var burnedOutUntil: Int?
+    /// The item of a recorded Opening Cool Stuff rip (Model/CoolStuff.swift).
+    var coolPending: CoolPending?
 }
 
 /// What a filmed rip gives a Rip until I hit episode.
@@ -172,6 +190,8 @@ struct RipEpisode {
     let bestName: String
     /// The card that hit the target: the one a giveaway gives away.
     let hitCardID: UUID?
+    /// The market of all the pulls: the Opening Cool Stuff verdict.
+    var pullValue = 0.0
 }
 
 @MainActor
@@ -234,6 +254,7 @@ extension GameStore {
         var s = ShortSeries(format: .masterSet, name: "Completing the \(SetLibrary.set(slug).name) master set", startDay: data.day)
         s.setSlug = slug
         s.schedule = schedule
+        s.binderIDs = masterSetCards.filter { $0.setSlug == slug }.map(\.id)
         s.lastHave = progress.have
         s.lastValue = progress.value
         data.shorts.series.append(s)
@@ -255,13 +276,23 @@ extension GameStore {
         let added = max(0, p.have - (s.lastHave ?? p.have))
         let addedValue = max(0, p.value - (s.lastValue ?? p.value))
         let share = p.total > 0 ? Double(p.have) / Double(p.total) : 0
-        var quality = 0.5 + min(1.0, Double(added) * Balance.chaseCardStep) + min(0.6, log10(addedValue + 1) * 0.25) + share * Balance.chaseNearDone
+        // A pulled card makes a stronger episode than a bought one. An old series with no binder list counts pulls.
+        let binder = masterSetCards.filter { $0.setSlug == slug }
+        let known = Set(s.binderIDs ?? binder.map(\.id))
+        let newCards = binder.filter { !known.contains($0.id) }
+        let pulledNew = s.binderIDs == nil ? added : newCards.filter { $0.paid == nil }.count
+        let boughtNew = s.binderIDs == nil ? 0 : newCards.count - pulledNew
+        let cardsQuality = Double(pulledNew) * Balance.chaseCardStep + Double(boughtNew) * Balance.chaseBoughtStep
+        var quality = 0.5 + min(1.0, cardsQuality) + min(0.6, log10(addedValue + 1) * 0.25) + share * Balance.chaseNearDone
         if finale { quality += Balance.chaseFinaleBonus }
         let day = data.day - s.startDay + 1
-        let subject = finale ? "\(s.name): complete, \(p.total) of \(p.total)"
-            : "\(s.name), day \(day): \(p.have) of \(p.total)\(added > 0 ? ", +\(added) card\(added == 1 ? "" : "s")" : ", no new cards")"
+        let packs = s.packs > 0 ? ", \(s.packs) pack\(s.packs == 1 ? "" : "s")" : ""
+        let detail = added > 0 ? ", +\(added) card\(added == 1 ? "" : "s") (\(pulledNew) pulled)" : ", no new cards"
+        let subject = finale ? "\(s.name): complete, \(p.total) of \(p.total)" : "\(s.name), day \(day): \(p.have) of \(p.total)\(detail)\(packs)"
         data.shorts.series[si].lastHave = p.have
         data.shorts.series[si].lastValue = p.value
+        data.shorts.series[si].binderIDs = binder.map(\.id)
+        data.shorts.series[si].packs = 0
         let post = postShort(seriesID: s.id, subject: subject, quality: quality, long: finale, finale: finale, sponsored: sponsored)
         if post != nil, finale {
             data.shorts.series.removeAll { $0.id == s.id }
@@ -275,7 +306,9 @@ extension GameStore {
     func endSeries(_ id: UUID, quit: Bool = true) {
         guard let s = data.shorts.series.first(where: { $0.id == id }) else { return }
         data.shorts.series.removeAll { $0.id == id }
-        if quit, s.format.daily, hasAccount {
+        // Opening Cool Stuff has no finale: after 10 episodes it can end with no penalty.
+        let freeEnd = s.format == .coolStuff && s.episodes >= Balance.coolFreeEnd
+        if quit, s.format.daily, !freeEnd, hasAccount {
             data.social.authenticity = max(0, data.social.authenticity - Balance.seriesQuitAuthenticity)
             log("You ended \(s.name) before the finale. Your followers noticed.")
         }
@@ -306,7 +339,7 @@ extension GameStore {
     /// Posts a short. `quality` is the content quality. A long video pays more for each view. A finale reaches 2 times
     /// as far. `gainFactor` raises the follower limit (a giveaway). Returns the post.
     @discardableResult
-    private func postShort(seriesID: UUID, subject: String, quality: Double, long: Bool, finale: Bool,
+    func postShort(seriesID: UUID, subject: String, quality: Double, long: Bool, finale: Bool,
                            gainFactor: Double = 1, sponsored: Bool = false) -> SocialPost? {
         guard let si = data.shorts.series.firstIndex(where: { $0.id == seriesID }),
               shortBlock(data.shorts.series[si], long: long) == nil else { return nil }
@@ -369,11 +402,17 @@ extension GameStore {
         return post
     }
 
+    /// A pack of the chased set counts for the master set chase episode (docs/52-series-update.md).
+    func notePackOpened(_ setSlug: String) {
+        guard let i = data.shorts.series.firstIndex(where: { $0.format == .masterSet && $0.setSlug == setSlug }) else { return }
+        data.shorts.series[i].packs += 1
+    }
+
     /// The sponsor deal can pay for an episode.
     var canSponsorEpisode: Bool { activeDeal != nil }
 
     /// A bigger challenge reaches further and tires the creator more. Only the Pokédex challenge has a size.
-    func sizeFactor(_ s: ShortSeries) -> Double { 1 }
+    func sizeFactor(_ s: ShortSeries) -> Double { s.format == .pokedex ? pokedexSizeFactor(s) : 1 }
 
     // MARK: Rip until I hit
 
@@ -438,6 +477,8 @@ extension GameStore {
            items.allSatisfy({ s.items.contains($0.id) || challengeBlock($0.id) == nil }) {
             formats.append(.pnl)
         }
+        // Opening Cool Stuff features one item in each episode.
+        if let s = series(.coolStuff), s.lastEpisodeDay != data.day, items.count == 1 { formats.append(.coolStuff) }
         return formats
     }
 
@@ -448,6 +489,7 @@ extension GameStore {
 
     /// Readies a recorded rip. For the P&L challenge, the items join it first, so the pulls and the bulk join too.
     func prepareRecording(_ items: [SealedItem], for formats: [SeriesFormat]) {
+        if formats.contains(.coolStuff) { prepareCoolStuff(items) }
         guard formats.contains(.pnl) else { return }
         addToChallenge(Set(items.map(\.id)).filter { !isChallengeItem($0) })
     }
@@ -648,6 +690,7 @@ extension GameStore {
     /// Momentum, dead series, and the view payout. Runs at End Day, before the day changes.
     func shortsEndDay() -> [String] {
         var lines: [String] = []
+        registerPokedex()
         let today = data.day
         var kept: [ShortSeries] = []
         for var s in data.shorts.series {

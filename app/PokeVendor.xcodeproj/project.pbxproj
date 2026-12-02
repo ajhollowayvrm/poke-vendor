@@ -218,6 +218,7 @@
 		9DDE7C89D98F006D16FC7EBB /* StoreHours.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE329925B6FADAD214AC1AB4 /* StoreHours.swift */; };
 		9E137F2DE0EED4CCFDA16759 /* sandstorm.json in Resources */ = {isa = PBXBuildFile; fileRef = FE24D22F379B1A8349AED4A6 /* sandstorm.json */; };
 		9E264DB7991475D250875154 /* crystal-guardians.json in Resources */ = {isa = PBXBuildFile; fileRef = 51D032B98E3876431FC5F38E /* crystal-guardians.json */; };
+		9EE2772C976277CF112BA32C /* Pokedex.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2CEFE22EF3592D7865C7D88 /* Pokedex.swift */; };
 		9F7A7EEC92E897F9D8F97EC2 /* ResealedBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F1814D1AECBB8B1DC0276EA /* ResealedBanner.swift */; };
 		A03A2647A68562243044C49B /* secret-wonders.json in Resources */ = {isa = PBXBuildFile; fileRef = BCBC0A3F8F99FFC559E3BBC3 /* secret-wonders.json */; };
 		A07A114ABDEBAD8A2DAF8EB4 /* black-white.json in Resources */ = {isa = PBXBuildFile; fileRef = CE9178C1573E5068893700E2 /* black-white.json */; };
@@ -256,6 +257,7 @@
 		B3C2C938CCDDCE663A45170D /* neo-discovery.json in Resources */ = {isa = PBXBuildFile; fileRef = FAF0483A8B75F89A628B7214 /* neo-discovery.json */; };
 		B3E96DBC625CE0339D0C6A71 /* deoxys.json in Resources */ = {isa = PBXBuildFile; fileRef = 42F6EF496DC38B97131F0BBF /* deoxys.json */; };
 		B4523C2769E07A40AC0C28E7 /* StoreBuying.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38BFDCD9D1F6132AB9C527A7 /* StoreBuying.swift */; };
+		B489826F9B5B9738E56B0915 /* CoolStuff.swift in Sources */ = {isa = PBXBuildFile; fileRef = B817247505D57EEF3CC9D407 /* CoolStuff.swift */; };
 		B4A27C292EC6E96D9E472C48 /* Milestones.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2C37728A75E9DAA553E18ED /* Milestones.swift */; };
 		B574984675130D590BEAD607 /* BusinessName.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EC023F730B535CA4C51E537 /* BusinessName.swift */; };
 		B5DF57BB6A2D434514AFA71A /* RentedSpace.swift in Sources */ = {isa = PBXBuildFile; fileRef = A39B2444807A7273767AF2EA /* RentedSpace.swift */; };
@@ -610,6 +612,7 @@
 		B2AC5F4521315B8D910BC433 /* holon-phantoms.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "holon-phantoms.json"; sourceTree = "<group>"; };
 		B39FE2287AB7BA7F1781A41B /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		B5511559E1A3A95108659987 /* prismatic-evolutions.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "prismatic-evolutions.json"; sourceTree = "<group>"; };
+		B817247505D57EEF3CC9D407 /* CoolStuff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoolStuff.swift; sourceTree = "<group>"; };
 		B93519BCFCB8D5128925352A /* chilling-reign.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "chilling-reign.json"; sourceTree = "<group>"; };
 		B9400ABD48A2925CE3BE6865 /* xy.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = xy.json; sourceTree = "<group>"; };
 		BAF60357FA4FAA72BFA22BAB /* CreditCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreditCard.swift; sourceTree = "<group>"; };
@@ -685,6 +688,7 @@
 		EF7FFEBF9985028B8340B74E /* plasma-blast.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "plasma-blast.json"; sourceTree = "<group>"; };
 		EFEB00B5E3B98AFB182E5118 /* RipModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RipModel.swift; sourceTree = "<group>"; };
 		F01CCED216C743810AE8DAB0 /* Distributor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Distributor.swift; sourceTree = "<group>"; };
+		F2CEFE22EF3592D7865C7D88 /* Pokedex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pokedex.swift; sourceTree = "<group>"; };
 		F471F41FA61B19EC6E2D9C66 /* CalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarView.swift; sourceTree = "<group>"; };
 		F52ED77C7307D16459401032 /* team-rocket.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "team-rocket.json"; sourceTree = "<group>"; };
 		F608F1C0EB11E6D8282E4752 /* 151.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 151.json; sourceTree = "<group>"; };
@@ -959,6 +963,7 @@
 				086CD5486126C0FE54AF794E /* Collections.swift */,
 				FAFC1AB6090289298D64A7E6 /* Condition.swift */,
 				3284779D32F44C664EE1950F /* Consignment.swift */,
+				B817247505D57EEF3CC9D407 /* CoolStuff.swift */,
 				FF100F010E5835C802FAC78D /* CounterEvents.swift */,
 				4755B9D1944633247C22C671 /* Counterfeits.swift */,
 				BAF60357FA4FAA72BFA22BAB /* CreditCard.swift */,
@@ -1000,6 +1005,7 @@
 				9881C74F0228AC7C882E6679 /* Payments.swift */,
 				B1321113F37B7D300C763312 /* PersonalCollection.swift */,
 				6748344097107575A0EA8B89 /* Plug.swift */,
+				F2CEFE22EF3592D7865C7D88 /* Pokedex.swift */,
 				0892155B07C10C47B42D6134 /* PriceCycle.swift */,
 				E31479E39C7B363F7E989E45 /* PrintRuns.swift */,
 				67FE4025BD5E9F261F56E632 /* PsaBox.swift */,
@@ -1432,6 +1438,7 @@
 				A212371EC2DF99306F380ECA /* ConditionViews.swift in Sources */,
 				54A70B6EF7C7CDBAC3EE142E /* Consignment.swift in Sources */,
 				E1DF8021616BDFAE59B368AF /* ContactsView.swift in Sources */,
+				B489826F9B5B9738E56B0915 /* CoolStuff.swift in Sources */,
 				A4A382AAD48458F412CD9312 /* CounterEventViews.swift in Sources */,
 				1760B48C9A91D05FFCC38ADC /* CounterEvents.swift in Sources */,
 				EDECE585BE210F65109E48BD /* Counterfeits.swift in Sources */,
@@ -1500,6 +1507,7 @@
 				792379EDEB29916CD81A5483 /* Plug.swift in Sources */,
 				504DE9EDE44E73F9071E33BA /* PlugViews.swift in Sources */,
 				8657332C44D3CF23F4759D40 /* PokeVendorApp.swift in Sources */,
+				9EE2772C976277CF112BA32C /* Pokedex.swift in Sources */,
 				F85DCACE4F481C99EAC7F29B /* PriceCycle.swift in Sources */,
 				90D63B86C64FE5FAC5353460 /* PrintRuns.swift in Sources */,
 				159B023866172F86D916BE89 /* PsaBox.swift in Sources */,
