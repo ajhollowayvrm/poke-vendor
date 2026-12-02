@@ -99,10 +99,10 @@ struct CardShow: Codable, Identifiable, Hashable {
 }
 
 /// One line on the calendar.
-struct CalendarEntry: Identifiable {
+/// A view lists entries by their position, not an ID: the calendar builds new entries on each refresh.
+struct CalendarEntry {
     enum Kind { case work, paycheck, rent, show, delivery, grading, auction, meet, league, sale, restock, stream, timeOff, meetup, store }
 
-    let id = UUID()
     let kind: Kind
     let title: String
     var detail: String = ""

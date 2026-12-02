@@ -8,7 +8,8 @@ struct CalendarView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            // Lazy: only the weeks on the screen build their day rows.
+            LazyVStack(alignment: .leading, spacing: 14) {
                 if let next = store.upcomingShows.first {
                     Button { nav.path.append(.show(next.id)) } label: { NextShowBox(show: next) }
                         .buttonStyle(.plain)
@@ -60,7 +61,8 @@ private struct DayRow: View {
                 if entries.isEmpty {
                     Text(day % 7 >= 5 ? "Free weekend day" : "Free").font(.caption).foregroundStyle(Theme.muted)
                 }
-                ForEach(entries) { entry in
+                // By position: an entry gets a new ID each time the calendar builds it, and a new ID rebuilds its view.
+                ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in
                     if let id = entry.showID {
                         Button { openShow(id) } label: { EntryLine(entry: entry, highlight: true) }
                             .buttonStyle(.plain)

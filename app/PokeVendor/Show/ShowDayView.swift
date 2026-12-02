@@ -86,7 +86,11 @@ struct ShowDayView: View {
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: session.justBought?.id)
         #if DEBUG
         .task {
-            if ProcessInfo.processInfo.arguments.contains("-showbench") { await ShowAutoplay.run(session) }
+            if ProcessInfo.processInfo.arguments.contains("-showbench") {
+                await ShowAutoplay.run(session)
+                // `-close` closes the show after the run, to check the hub that comes back.
+                if ProcessInfo.processInfo.arguments.contains("-close") { finish() }
+            }
         }
         #endif
         .onAppear {

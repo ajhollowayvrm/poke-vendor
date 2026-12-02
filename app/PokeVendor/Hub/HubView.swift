@@ -15,6 +15,15 @@ struct HubView: View {
     @State private var decisionOpen = false
     /// The Bills popup from the quick tiles.
     @State private var showBills = false
+    /// True a moment after a full-screen cover opens. The hub content then leaves, so a change to the data under the
+    /// cover does not run the hub's boxes. A clear space of the same height keeps the scroll position.
+    @State private var frozen = false
+    @State private var contentHeight: CGFloat = 0
+
+    /// A show, a visit, a rip, a stream, or a store run covers the hub.
+    private var coverOpen: Bool {
+        nav.showDay != nil || nav.encounter != nil || nav.rip != nil || nav.stream != nil || nav.storeRun != nil
+    }
 
     /// Opens the stream setup, for a new stream or for today's scheduled one.
     struct StreamSetupRequest: Identifiable {
@@ -26,6 +35,9 @@ struct HubView: View {
         @Bindable var nav = nav
         NavigationStack(path: $nav.path) {
             ScrollView {
+                if coverOpen && frozen {
+                    Color.clear.frame(height: contentHeight)
+                } else {
                 VStack(spacing: 12) {
                     dayHeader
                     YesterdayLine()
@@ -43,11 +55,13 @@ struct HubView: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+                }
             }
             // Screenshot aid: `-hubbottom` opens the hub at the bottom (DEBUG only).
             .defaultScrollAnchor(Self.startAtBottom ? .bottom : .top)
             .background(Theme.background.ignoresSafeArea())
-            .safeAreaInset(edge: .bottom) { endDayBar }
+            .safeAreaInset(edge: .bottom) { if !(coverOpen && frozen) { endDayBar } }
             .navigationTitle(store.data.businessName ?? "PokeVendor")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -59,6 +73,12 @@ struct HubView: View {
             .appDestinations()
         }
         .tint(Theme.cyan)
+        // The freeze waits for the cover to finish its slide up, so no blank hub shows under it.
+        .task(id: coverOpen) {
+            guard coverOpen else { return frozen = false }
+            try? await Task.sleep(for: .milliseconds(600))
+            if !Task.isCancelled, coverOpen { frozen = true }
+        }
         .saleReceipts(active: store.report == nil && haul == nil && streamSetup == nil)
         .fullScreenCover(item: $nav.rip) { session in
             RipView(session: session, store: store) { nav.rip = nil }
@@ -604,7 +624,8 @@ struct HubView: View {
     }
 
     @ViewBuilder private func calendarInfoRows(_ info: [CalendarEntry]) -> some View {
-        ForEach(info) { e in
+        // By position: an entry gets a new ID each time the calendar builds it, and a new ID rebuilds its view.
+        ForEach(Array(info.enumerated()), id: \.offset) { _, e in
             Button { nav.path.append(.calendar) } label: {
                 ChevronRow(icon: e.icon, title: e.title, detail: e.detail)
             }
