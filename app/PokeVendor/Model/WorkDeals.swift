@@ -149,6 +149,7 @@ extension GameStore {
         switch m.kind {
         case .wantsYourCard, .lookingFor:
             guard let card = cardForMessage(m) else { return "You do not have a card to sell them." }
+            registerPokedex()   // before the card leaves (Model/Pokedex.swift)
             data.raw.removeAll { $0.id == card.id }
             data.slabs.removeAll { $0.id == card.id }
             let name = card.print.name + (card.grade.map { " " + $0.label } ?? "")

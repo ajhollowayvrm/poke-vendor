@@ -443,7 +443,7 @@ final class GameStore {
 
     // MARK: - Calendar and clock
 
-    static let weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    nonisolated static let weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
     var day: Int { data.day }
     var weekday: Int { data.day % 7 }
@@ -998,8 +998,9 @@ final class GameStore {
         var extras: [CardPrint] = []
         var newIDs: [UUID] = []
         notePackOpened(setSlug)
-        // The Pokédex records the pulls of this pack at the end of the function (Model/Pokedex.swift).
-        defer { registerPokedex() }
+        // The Pokédex records the pulls of this pack at the end of the function (Model/Pokedex.swift). A Hits only rip
+        // (save false) records once for all its packs.
+        defer { if saves { registerPokedex() } }
         // A product that a viewer bought on Rip & Ship: its cards stay locked to that order.
         var order: UUID?
         if let i = data.sealed.firstIndex(where: { $0.id == sourceID }) {
@@ -1049,6 +1050,7 @@ final class GameStore {
             newIDs.append(data.bulk[i].id)
         } else if !bulk.isEmpty {
             var group = BulkGroup(ripID: ripID, setSlug: setSlug, date: .now, cards: bulk, day: data.day)
+            group.pulled = true
             group.shipOrder = order
             newIDs.append(group.id)
             data.bulk.append(group)
@@ -1295,6 +1297,7 @@ final class GameStore {
             return false
         }
         let price = (card.realMarket * standing(store).buylistRate * 100).rounded() / 100
+        registerPokedex()   // before the card leaves (Model/Pokedex.swift)
         data.raw.removeAll { $0.id == id }
         data.slabs.removeAll { $0.id == id }
         addLedger(price, .sale, "\(card.print.name)\(card.grade.map { " " + $0.label } ?? "") · \(store.rawValue) buylist")

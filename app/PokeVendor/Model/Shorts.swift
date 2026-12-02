@@ -182,6 +182,9 @@ struct ShortsState: Codable, Hashable {
     /// Creator fatigue, 0 to 100, and the first day after a burnout (Model/SeriesSchedule.swift). Optional for old saves.
     var fatigue: Double?
     var burnedOutUntil: Int?
+    /// The first day of the burnout: the day after the episode that reached 100. Nil on an old save: the burnout runs
+    /// to `burnedOutUntil`.
+    var burnedOutFrom: Int?
     /// The item of a recorded Opening Cool Stuff rip (Model/CoolStuff.swift).
     var coolPending: CoolPending?
 }
@@ -616,8 +619,9 @@ extension GameStore {
         let day = data.day - s.startDay + 1
         let ripped = rip.map { ", rip of \($0.packs) pack\($0.packs == 1 ? "" : "s"), best \($0.bestName)" } ?? ""
         let subject = "\(s.name), day \(day): spent \(money(s.spent)), worth \(money(worth)) (\(signedMoney(pnl)))\(ripped)\(finale ? ", the result" : "")"
-        data.shorts.series[si].lastValue = pnl
         let post = postShort(seriesID: s.id, subject: subject, quality: quality, long: finale, finale: finale, sponsored: sponsored)
+        // The last value changes only after the episode is up, so a failed post loses nothing.
+        if post != nil { data.shorts.series[si].lastValue = pnl }
         if post != nil, finale {
             data.shorts.series.removeAll { $0.id == s.id }
             log("The P&L challenge is over: \(money(s.spent)) spent, worth \(money(worth)), \(signedMoney(pnl)).")

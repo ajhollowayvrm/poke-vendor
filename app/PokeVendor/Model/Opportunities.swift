@@ -262,6 +262,7 @@ extension GameStore {
                 return .failed("You no longer have the card.")
             }
             guard spendHours(o.hours, at: o.hours > 0 ? .opportunity(o.id) : nil) else { return .failed("Not enough time today.") }
+            registerPokedex()   // before the card leaves (Model/Pokedex.swift)
             data.raw.removeAll { $0.id == cardID }
             data.slabs.removeAll { $0.id == cardID }
             addLedger(o.price, .sale, "\(card.print.name) · private buyer")
@@ -291,6 +292,7 @@ extension GameStore {
             // The offer was for `o.cards` cards. The teacher pays the same rate for the bulk the player has now.
             let pay = o.cards.map { ShowSession.round(o.price * Double(count) / Double(max(1, $0))) } ?? o.price
             let groups = Dictionary(own.map { ($0.id, $0.value) }, uniquingKeysWith: { a, _ in a })
+            registerPokedex()   // before the bulk leaves (Model/Pokedex.swift)
             data.bulk.removeAll { $0.shipOrder == nil }
             addLedger(pay, .sale, "\(count) bulk cards · a card club")
             addReceipt(name: "\(count) bulk cards", venue: "A card club", price: pay, net: pay, paid: nil,

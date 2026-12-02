@@ -1041,11 +1041,18 @@ final class GameTests {
 
         // Creator fatigue: an episode adds it, the night takes some off, and 100 is a burnout.
         store.data.shorts.fatigue = 98
+        let burnDay = store.day
         store.addFatigue(long: false, factor: 1)
-        check(store.burnedOut && store.shortBlock(nil, long: false) != nil, "fatigue at 100 did not burn the creator out")
-        for _ in 0...Balance.burnoutDays {
+        // The burnout starts tomorrow: the other series can still post today.
+        check(!store.burnedOut && store.data.shorts.burnedOutUntil != nil, "the burnout blocked the rest of the day it started")
+        check(store.burnoutEndText == GameCalendar.date(burnDay + 1 + Balance.burnoutDays).text, "the burnout end date is wrong")
+        for night in 0...Balance.burnoutDays {
             _ = store.fatigueEndDay()
             store.data.day += 1
+            // Days burnDay + 1 to burnDay + 2 are blocked; burnDay + 3 is free.
+            if night < Balance.burnoutDays {
+                check(store.burnedOut && store.shortBlock(nil, long: false) != nil, "the burnout ended too soon, on day \(store.day - burnDay) after it started")
+            }
         }
         check(!store.burnedOut && abs(store.fatigue - Balance.fatigueAfterBurnout) < 0.01, "the burnout did not end with fatigue at 50")
         _ = store.fatigueEndDay()

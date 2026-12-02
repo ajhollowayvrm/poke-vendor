@@ -447,7 +447,8 @@ extension GameStore {
             }
         }
         let groups = withBulk ? lot.bulk.map { slug, prints in
-            BulkGroup(ripID: UUID(), setSlug: slug, date: .now, cards: prints, day: day, moved: true, wearFactor: lot.bulkWear)
+            BulkGroup(ripID: UUID(), setSlug: slug, date: .now, cards: prints, day: day, moved: true, wearFactor: lot.bulkWear,
+                      pulled: false)
         } : []
         let bulkPaid = price * bulkWeight / market
 

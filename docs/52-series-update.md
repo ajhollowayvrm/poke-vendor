@@ -57,7 +57,8 @@ A new meter, 0 to 100, on the social hub. It is the creator's own energy. The au
 | Each End Day | −5 |
 
 - At **70 or more**, the creator is tired: episode quality is × 0.85.
-- At **100**, the creator **burns out**: no episodes on the next 2 days. Scheduled days in those 2 days are missed
+- At **100**, the creator **burns out**: no episodes on the next 2 days. The rest of the day of that episode stays open,
+  so the other series can still post that day. Scheduled days in those 2 days are missed
   days. A series dies after 3 missed scheduled days in a row, so a series dies only when it also missed a scheduled day
   before the burnout. After the burnout, fatigue is 50. (The review on 2026-12-02 found that 3 days killed every daily
   series at every burnout, which did not match "the series can die".)
@@ -104,8 +105,9 @@ The player collects one card of each Pokémon in a goal, and posts the progress.
 - **What counts:** a card that the player gets on or after the start day, pulled or bought, that shows the Pokémon. A
   common or uncommon pull that goes to bulk counts as a pull. A card that shows two or three Pokémon (a TAG TEAM GX, a
   LEGEND) counts for each one. Trainer and tool cards with a Pokémon name (a Spirit Link, a Rotom Phone) do not count.
-- **When it records:** after each pack, before each sale, at each episode, and at End Day. A card that the player sells
-  later still counts.
+- **When it records:** after each pack (once for a Hits only rip), before each sale, at each episode, and at End Day. A
+  card that the player sells later still counts. Bought bulk (the filler of a mystery pack, the bulk of a collection)
+  counts as bought.
 - **The Pokédex screen** lists the goal with each Pokémon: got (pulled or bought), or missing, with the number of sets
   in the game that have a card of the rule. This is the hard part: an old Pokémon needs old product or singles.
 - **An episode:** "Kanto Pokédex, day 12: 48 of 151, +3 (Pidgey pulled)". Quality: 0.5, plus 0.2 for each new pulled

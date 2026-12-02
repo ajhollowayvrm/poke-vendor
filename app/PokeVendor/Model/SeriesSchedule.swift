@@ -92,7 +92,12 @@ extension GameStore {
     // MARK: Creator fatigue
 
     var fatigue: Double { data.shorts.fatigue ?? 0 }
-    var burnedOut: Bool { (data.shorts.burnedOutUntil ?? 0) > data.day }
+    /// The burnout blocks the days from `burnedOutFrom` to the day before `burnedOutUntil`. The day of the episode that
+    /// reached 100 stays open, so the other series can still post that day.
+    var burnedOut: Bool {
+        guard let until = data.shorts.burnedOutUntil else { return false }
+        return (data.shorts.burnedOutFrom ?? 0) <= data.day && data.day < until
+    }
     /// The date the player can record again, after a burnout.
     var burnoutEndText: String { GameCalendar.date(data.shorts.burnedOutUntil ?? data.day).text }
     var creatorTired: Bool { fatigue >= Balance.fatigueTired }
@@ -102,10 +107,11 @@ extension GameStore {
         let added = (long ? Balance.fatigueLong : Balance.fatigueShort) * factor
         let now = min(Balance.fatigueMax, fatigue + added)
         data.shorts.fatigue = now
-        if now >= Balance.fatigueMax, !burnedOut {
-            let until = data.day + 1 + Balance.burnoutDays
-            data.shorts.burnedOutUntil = until
-            log("You burned out. No new episodes for \(Balance.burnoutDays) days. Scheduled days in that time are missed days.")
+        if now >= Balance.fatigueMax, data.shorts.burnedOutUntil == nil {
+            let from = data.day + 1
+            data.shorts.burnedOutFrom = from
+            data.shorts.burnedOutUntil = from + Balance.burnoutDays
+            log("You burned out. No new episodes for \(Balance.burnoutDays) days from tomorrow. Scheduled days in that time are missed days.")
         }
     }
 
@@ -116,6 +122,7 @@ extension GameStore {
         if let until = data.shorts.burnedOutUntil {
             if tomorrow >= until {
                 data.shorts.burnedOutUntil = nil
+                data.shorts.burnedOutFrom = nil
                 data.shorts.fatigue = Balance.fatigueAfterBurnout
                 return ["Your burnout is over. You can record episodes again."]
             }

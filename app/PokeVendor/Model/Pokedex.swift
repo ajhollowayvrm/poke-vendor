@@ -92,8 +92,8 @@ extension GameStore {
     }
 
     /// Records the Pokémon of the cards that came in since the challenge started: raw cards, slabs, and the bulk of each
-    /// rip (bulk cards are pulls). A card that the player sells later still counts. Runs after each pack, before each
-    /// sale, at each episode, and at End Day.
+    /// rip (pulled) and bought bulk (bought). A card that the player sells later still counts. Runs after each pack (once
+    /// for a Hits only rip), before each sale, at each episode, and at End Day.
     func registerPokedex() {
         guard let i = data.shorts.series.firstIndex(where: { $0.format == .pokedex }) else { return }
         let s = data.shorts.series[i]
@@ -114,8 +114,9 @@ extension GameStore {
             }
         }
         for card in data.raw + data.slabs where card.acquiredDay >= s.startDay { note(card.print, pulled: card.paid == nil) }
-        for group in data.bulk where group.day >= s.startDay && !group.moved {
-            for print in group.cards { note(print, pulled: true) }
+        for group in data.bulk where group.day >= s.startDay {
+            let pulled = group.pulled ?? !group.moved
+            for print in group.cards { note(print, pulled: pulled) }
         }
         guard got != (s.dexGot ?? [:]) || new != (s.dexNew ?? []) else { return }
         data.shorts.series[i].dexGot = got

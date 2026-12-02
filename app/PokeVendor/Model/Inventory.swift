@@ -690,6 +690,9 @@ struct BulkGroup: Codable, Identifiable, Hashable {
     // A new field must be Optional. This type decodes inside an array.
     /// The Rip & Ship order that these cards belong to. Nil: the player owns them.
     var shipOrder: UUID?
+    /// True for the bulk of the player's own rip, false for bought bulk (a mystery pack's filler, a collection). Nil on
+    /// an old group: a group that was not moved from Raw counts as pulled. The Pokédex reads it (Model/Pokedex.swift).
+    var pulled: Bool?
 
     var value: Double { cards.reduce(0) { $0 + ($1.market ?? 0) } * (wearFactor ?? 1) }
 

@@ -421,7 +421,8 @@ extension GameStore {
         addLedger(-price, .singles, "\(pack.name) · \(vendor)")
         if hit.grade == nil { data.raw.append(hit) } else { data.slabs.append(hit) }
         if !filler.isEmpty {
-            data.bulk.append(BulkGroup(ripID: UUID(), setSlug: fillerSlug, date: .now, cards: filler, day: data.day))
+            // A mystery pack is bought: its filler counts as bought, the same as its hit.
+            data.bulk.append(BulkGroup(ripID: UUID(), setSlug: fillerSlug, date: .now, cards: filler, day: data.day, pulled: false))
         }
         log("Opened a \(pack.name.lowercased()) from \(vendor): \(hit.print.name)\(hit.grade.map { " (\($0.label))" } ?? "") worth \(money(hit.market)).",
             cash: -price)

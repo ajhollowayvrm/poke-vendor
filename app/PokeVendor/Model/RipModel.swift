@@ -428,6 +428,8 @@ final class RipModel {
         specialIDs = firstSpecialIndex.map { i in
             firstSpecial?.isGod == true ? [] : Set(hits.filter { packOf[$0.id] == i }.map(\.id))
         } ?? []
+        // The Pokédex records all the packs of the rip once (Model/Pokedex.swift).
+        store?.registerPokedex()
         store?.save()
         for pack in fakes { store?.foundResealed(sourceID: pack.sourceID, name: pack.productName) }
         if !fakes.isEmpty { resealedMoment = UUID() }
