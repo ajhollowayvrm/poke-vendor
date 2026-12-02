@@ -8,7 +8,7 @@
 AJ's choices: every run starts with a card; the card pays for buys and for bills; the statement follows real card
 rules; the player can upgrade the card, up to a business purchase card with better rewards.
 
-The other debt (loans, the line of credit, payday loans, the pawn shop, and collections) is in
+The other debt (loans, payday loans, the pawn shop, and collections) is in
 [27-debt-and-loans.md](27-debt-and-loans.md).
 
 ## The cards
@@ -39,8 +39,12 @@ The card is a money account. A buy on the card raises the card balance. The cash
 - **The Buy screen:** the "Pay from" picker has Cash, Business (with a store), and Card. Online stores, case splits,
   supplies, the plug, drawings, and auction bids pay from it.
 - **The graders:** "Graders charge the card" on the card box, or the graders picker in Finances.
-- **Cash advance:** with "Cash advance for bills" on and "Pay with card" off, when the cash is short for rent or a bill,
-  the card pays the gap after the line of credit. The fee is 5%, at least $10. A cash advance ends the grace period.
+- **Cash advance:** with "Cash advance" on, when the cash is short for a payment that the card cannot take directly, the
+  card pays the gap as cash. This covers loan and payday payments and the tax that comes due, and rent and bills when
+  "Pay with card" is off. The fee is 5%, at least $10. A cash advance ends the grace period. The card never pays
+  itself, the pawn shop, or collections.
+- **No line of credit:** the card replaced it on 2026-12-01 (see
+  [27-debt-and-loans.md](27-debt-and-loans.md#the-line-of-credit-removed)).
 - At a show with "Pay with card" on, the header shows "Card left" in place of the cash.
 - The business account never uses the card. Store costs stay on the business account.
 - A buy on the card keeps its ledger category, so income tax counts it as a cost on the day of the buy. A payment to
@@ -76,8 +80,7 @@ The card is a money account. A buy on the card raises the card balance. The cash
 
 ## The credit score
 
-The card counts with the line of credit for the score. The penalty uses the card balance plus the line balance,
-against the card limit plus the line limit: more than 30% is −15, more than 70% is −35.
+The card balance against the card limit lowers the score that lenders see: more than 30% is −15, more than 70% is −35.
 
 ## The Loans screen
 

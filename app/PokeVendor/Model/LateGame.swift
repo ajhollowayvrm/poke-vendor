@@ -29,7 +29,7 @@ extension GameStore {
         var lines: [String] = []
         func charge(_ amount: Double, _ label: String) {
             guard amount >= 0.01 else { return }
-            if coverWithLine(amount, for: label) {
+            if coverBill(amount, for: label) {
                 addLedger(-amount, .businessCosts, label)
                 lines.append("\(label): \(money(amount)).")
             } else {

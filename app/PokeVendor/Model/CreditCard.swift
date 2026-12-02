@@ -196,6 +196,28 @@ extension GameStore {
         return true
     }
 
+    /// Cash for a payment that the card cannot take (a loan, a tax): the cash, or a cash advance for the gap.
+    func cashFor(_ amount: Double, _ what: String) -> Bool {
+        if canAffordCash(amount) { return true }
+        guard activeAccount == .personal else { return false }
+        return cardAdvance(amount - data.cash, for: what) && canAffordCash(amount)
+    }
+
+    /// An old save's line of credit moves onto the card: its balance and its limit. The line is gone from the game.
+    func retireLine() {
+        guard let line = data.debt.line else { return }
+        if data.debt.card == nil {
+            let today = data.day
+            data.debt.card = CreditCard(tier: .starter, limit: 0, openedDay: today, nextStatementDay: today + Balance.cardStatementDays)
+            data.debt.cardIssued = true
+        }
+        let owed = cardCents(line.payoff)
+        data.debt.card?.limit += line.limit
+        if owed >= 0.01 { addLedger(-owed, .loan, "Line of credit moved to the card", account: .card) }
+        data.debt.line = nil
+        log("The line of credit is now part of your card: \(money(line.limit)) more limit\(owed >= 0.01 ? " and \(money(owed)) of balance" : "").")
+    }
+
     // MARK: - Upgrades
 
     /// The better cards, with the limit each would have and why the bank says no.

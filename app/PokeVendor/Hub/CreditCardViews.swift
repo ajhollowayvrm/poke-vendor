@@ -82,8 +82,8 @@ struct CreditCardBox: View {
             .tint(Theme.cyan)
             Toggle(isOn: Binding(get: { card.coversBills }, set: { store.setCardCoversBills($0) })) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Cash advance for bills").font(.subheadline)
-                    Text("When the cash is short for rent or a bill, the card pays the gap. The fee is \(Int(Balance.cardAdvanceFeeRate * 100))% (at least \(money(Balance.cardAdvanceMinFee))), and the card loses its grace period.")
+                    Text("Cash advance").font(.subheadline)
+                    Text("When the cash is short for rent, a bill, a tax, or a loan payment, the card pays the gap. The fee is \(Int(Balance.cardAdvanceFeeRate * 100))% (at least \(money(Balance.cardAdvanceMinFee))), and the card loses its grace period.")
                         .font(.caption).foregroundStyle(Theme.muted)
                 }
             }

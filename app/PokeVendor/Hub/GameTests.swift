@@ -3594,7 +3594,7 @@ final class GameTests {
         // A cash advance pays a bill when the cash is short.
         fresh()
         store.data.cash = 10
-        check(store.coverWithLine(300, for: "Rent") && store.data.cash >= 300 - 0.01, "the card did not cover a bill")
+        check(store.coverBill(300, for: "Rent") && store.data.cash >= 300 - 0.01, "the card did not cover a bill")
         check((store.card?.owed ?? 0) > 290 && store.card?.grace == false, "a cash advance did not go on the card")
         // An upgrade, and cash back on a buy.
         fresh()
@@ -3622,12 +3622,33 @@ final class GameTests {
         check(abs((store.card?.owed ?? 0) - 200) < 0.01 && abs(store.data.cash - 50) < 0.01, "a show buy did not go on the card")
         store.addLedger(-20, .tax, "Test tax")
         check(abs(store.data.cash - 30) < 0.01 && abs((store.card?.owed ?? 0) - 200) < 0.01, "a tax payment went on the card")
-        check(store.coverWithLine(300, for: "Rent"), "Pay with card did not cover the rent")
+        check(store.coverBill(300, for: "Rent"), "Pay with card did not cover the rent")
         store.addLedger(-300, .rent, "Test rent")
         check(abs((store.card?.owed ?? 0) - 500) < 0.01 && abs(store.data.cash - 30) < 0.01, "the rent did not go on the card")
         store.addLedger(-900, .sealed, "Test buy over the limit")
         check(abs((store.card?.owed ?? 0) - 500) < 0.01, "a buy over the card's room went on the card")
         store.setPayWithCard(false)
+        // The card pays the gap of a loan payment and a tax as a cash advance.
+        fresh()
+        let loanOffer = LoanOffer(kind: .personal, lender: "Test Bank", apr: 0.1, feeRate: 0, maxAmount: 1_000, terms: [6])
+        store.takeLoan(loanOffer, amount: 600, periods: 6)
+        store.data.cash = 5
+        let before = store.card?.owed ?? 0
+        if var loan = store.data.debt.loans.first {
+            loan.nextDueDay = store.day
+            store.data.debt.loans = [loan]
+        }
+        _ = store.debtEndDay()
+        check(store.data.debt.loans.first?.missed == 0 && (store.card?.owed ?? 0) > before, "the card did not pay the gap of a loan payment")
+        // An old save's line of credit moves onto the card.
+        fresh()
+        let lineDay = store.day
+        var line = CreditLine(apr: 0.29, limit: 500, openedDay: lineDay, nextDueDay: lineDay + 28)
+        line.balance = 120
+        store.data.debt.line = line
+        store.retireLine()
+        check(store.data.debt.line == nil && abs((store.card?.limit ?? 0) - 1_500) < 0.01 && abs((store.card?.owed ?? 0) - 120) < 0.01,
+              "the old line did not move onto the card")
     }
 
     // MARK: - Show info and Sunday shows (docs/20-card-shows.md, Show info)

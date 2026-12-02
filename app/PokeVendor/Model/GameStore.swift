@@ -421,6 +421,7 @@ final class GameStore {
             openLegacyBusinessAccount()
             // A save from before the credit card gets the starter card now (Model/CreditCard.swift).
             issueStarterCardIfNeeded()
+            retireLine()
         } else {
             data = GameData()
             startRun()
@@ -1590,7 +1591,7 @@ final class GameStore {
             let rent = rentNow
             if rent <= 0 {
                 // The player owns a home.
-            } else if coverWithLine(rent, for: "Rent") {
+            } else if coverBill(rent, for: "Rent") {
                 addLedger(-rent, .rent, "Rent")
                 lines.append("Rent paid: \(money(rent)).")
             } else {

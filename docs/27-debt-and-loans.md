@@ -1,7 +1,7 @@
 # Debt and Loans
 
-**Status: built.** The credit score, personal and business loans, the
-line of credit with overdraft protection, payday loans, the pawn shop,
+**Status: built.** The credit score, personal and business loans,
+payday loans, the pawn shop,
 collections, and wage garnishment (`Model/Debt.swift`, `Hub/LoansView.swift`,
 with small hooks in `Model/GameStore.swift`, `Hub/WalletView.swift`,
 `Hub/HubView.swift`, and `Model/Events.swift`). The numbers are in
@@ -32,9 +32,9 @@ limit.
 | A later missed payment in a row | −25 |
 | A debt that goes to collections | −100 |
 
-A line of credit near its limit also lowers the score that lenders see.
+A credit card near its limit also lowers the score that lenders see.
 More than 30% of the limit in use is −15. More than 70% is −35. The
-penalty goes away when the player pays the line down.
+penalty goes away when the player pays the card down.
 
 A payday loan and the pawn shop do not report to the credit bureau.
 They do not change the score, except when a payday loan goes to
@@ -92,23 +92,11 @@ loan, and the interest lowers the income tax.
   $25,000.
 - The term is 12, 24, or 36 payments. The origination fee is 2%.
 
-## The line of credit
+## The line of credit (removed)
 
-A line that the player draws from and pays back at any time, up to its
-limit.
-
-- The score must be 580 or more. The score sets the limit and the APR.
-- A draw adds to the balance and puts the cash in the Wallet.
-- Every 4 weeks, autopay takes the minimum payment: the interest plus
-  3% of the balance, and not less than $25.
-- With no balance, the player can close the line.
-
-### Overdraft protection
-
-When the cash is short for home rent, the line pays the gap. The draw
-is a ledger entry, "Overdraft draw · Rent". When the gap is more than
-the credit that is available, the line pays nothing, and the run ends
-as before. The player can turn the protection off on the Loans screen.
+AJ removed the line of credit on 2026-12-01: "Let's just put it ask through the card". The credit card does its job
+(see [51-credit-card.md](51-credit-card.md)). A save with a line moves it onto the card one time: the card limit goes
+up by the line limit, and the line balance goes on the card.
 
 ## Payday loan
 
@@ -183,6 +171,5 @@ the collector.
 ## Open topics
 
 - Bankruptcy, as a way out of collections.
-- A credit card for purchases in the storefronts.
-- A limit raise on the line of credit after on-time payments.
+- A limit raise on the credit card after on-time payments.
 - An inventory loan from a distributor, against sealed stock.

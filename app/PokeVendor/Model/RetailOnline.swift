@@ -388,7 +388,7 @@ extension GameStore {
         if GameCalendar.isFirstOfMonth(today), tier == .none { data.retail.alertPaid = 0 }
         if tier != .none, GameCalendar.isFirstOfMonth(today),
            !data.ledger.contains(where: { $0.day == today && $0.label.hasPrefix("Restock alerts") }) {
-            if coverWithLine(tier.fee, for: "Restock alerts") {
+            if coverBill(tier.fee, for: "Restock alerts") {
                 addLedger(-tier.fee, .businessCosts, "Restock alerts · \(tier.name)")
                 data.retail.alertPaid = tier.fee
                 lines.append("Restock alerts: \(money(tier.fee)).")

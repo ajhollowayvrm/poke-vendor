@@ -124,7 +124,7 @@ extension GameStore {
         }
         let owed = data.taxes.salesTaxOwed
         guard owed >= 0.01 else { return bizPart >= 0.01 ? "Sales tax paid: \(money(bizPart)) from the business account." : nil }
-        if (data.taxes.businessSalesTaxOwed ?? 0) < 0.01, canAffordCash(owed) {
+        if (data.taxes.businessSalesTaxOwed ?? 0) < 0.01, cashFor(owed, "Sales tax") {
             addLedger(-owed, .tax, "Sales tax paid")
             data.taxes.salesTaxOwed = 0
             return "Sales tax paid: \(money(owed))."
@@ -168,7 +168,7 @@ extension GameStore {
         data.taxes.incomeTaxOwed += result.tax
         let owed = data.taxes.incomeTaxOwed
         guard owed >= 0.01 else { return ["No income tax was due for this quarter."] }
-        if canAffordCash(owed) {
+        if cashFor(owed, "Income tax") {
             addLedger(-owed, .tax, "Estimated income tax")
             data.taxes.incomeTaxOwed = 0
             return ["Estimated income tax paid: \(money(owed))."]

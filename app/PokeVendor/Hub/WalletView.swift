@@ -156,7 +156,7 @@ extension WalletView {
             if !debt.collections.isEmpty {
                 Text("A debt is in collections. The collector takes part of each paycheck.").font(.caption).foregroundStyle(Theme.orange)
             }
-            Text("\(debt.loans.count) loan\(debt.loans.count == 1 ? "" : "s") · \(debt.line == nil ? "no line of credit" : "line of credit open") · \(debt.pawns.count) pawn ticket\(debt.pawns.count == 1 ? "" : "s")")
+            Text("\(debt.loans.count) loan\(debt.loans.count == 1 ? "" : "s") · \(debt.card.map { "card \(money($0.owed)) of \(money($0.limit))" } ?? "no card") · \(debt.pawns.count) pawn ticket\(debt.pawns.count == 1 ? "" : "s")")
                 .font(.caption.monospaced()).foregroundStyle(Theme.muted)
             NavigationLink(value: AppRoute.loans) {
                 Text("Loans and the pawn shop").frame(maxWidth: .infinity)

@@ -1,10 +1,9 @@
 import SwiftUI
 
-/// Credit, the credit card, loans, the line of credit, payday loans, and the pawn shop (docs/27-debt-and-loans.md,
+/// Credit, the credit card, loans, payday loans, and the pawn shop (docs/27-debt-and-loans.md,
 /// docs/51-credit-card.md).
 struct LoansView: View {
     @Environment(GameStore.self) private var store
-    @State private var drawAmount = 100.0
     @State private var paydayAmount = 100.0
     @State private var pawnNote: String?
 
@@ -15,7 +14,6 @@ struct LoansView: View {
                 CreditCardBox()
                 if !store.data.debt.collections.isEmpty { collectionsBox }
                 if !store.data.debt.loans.isEmpty { loansBox }
-                lineBox
                 DetailBox(title: "Personal loan") {
                     if let offer = store.personalLoanOffer {
                         LoanOfferForm(offer: offer, note: "The interest is a personal cost. Income tax does not count it.")
@@ -55,7 +53,7 @@ struct LoansView: View {
                 StatCell(label: "You owe", value: money(store.totalDebt), color: store.totalDebt > 0 ? Theme.orange : Theme.text)
                 StatCell(label: "Net worth", value: money(store.netWorth), color: store.netWorth >= 0 ? Theme.green : Theme.orange)
             }
-            Text("\(store.creditRating). On-time payments raise the score. A missed payment, an application, and a line of credit near its limit lower it.")
+            Text("\(store.creditRating). On-time payments raise the score. A missed payment, an application, and a card near its limit lower it.")
                 .font(.caption).foregroundStyle(Theme.muted)
             if store.data.debt.interestPaid > 0 {
                 Text("Interest and fees paid: \(money(store.data.debt.interestPaid))")
@@ -126,52 +124,6 @@ struct LoansView: View {
         var text = "\(due) · \(money(loan.payment)) · \(percent(loan.apr)) APR · \(loan.paymentsLeft) left"
         if loan.pastDue > 0 { text += " · past due \(money(loan.pastDue))" }
         return text
-    }
-
-    // MARK: - The line of credit
-
-    private var lineBox: some View {
-        DetailBox(title: "Line of credit") {
-            if let line = store.data.debt.line {
-                HStack(spacing: 0) {
-                    StatCell(label: "Balance", value: money(line.payoff), color: line.payoff > 0 ? Theme.orange : Theme.text)
-                    StatCell(label: "Available", value: money(line.available), color: Theme.cyan)
-                    StatCell(label: "APR", value: percent(line.apr))
-                }
-                Text("Limit \(money(line.limit)). The minimum payment is due on day \(line.nextDueDay + 1). Autopay takes it when the cash is enough.\(line.pastDue > 0 ? " Past due \(money(line.pastDue))." : "")")
-                    .font(.caption).foregroundStyle(line.missed > 0 ? Theme.orange : Theme.muted)
-                if line.available >= 1, !store.inCollections {
-                    Stepper("Draw \(money(min(drawAmount, line.available)))", value: $drawAmount, in: 50...max(50, line.available), step: 50)
-                        .font(.subheadline)
-                    Button("Draw the cash") { store.drawLine(drawAmount) }
-                        .primaryButton()
-                        .tint(Theme.cyan)
-                }
-                if line.payoff >= 0.01 {
-                    Button("Pay it all · \(money(line.payoff))") { store.payLine(line.payoff) }
-                        .buttonStyle(.bordered)
-                        .tint(Theme.green)
-                        .disabled(!store.canAffordCash(line.payoff))
-                } else {
-                    Button("Close the line") { store.closeLine() }
-                        .buttonStyle(.bordered)
-                }
-                Toggle(isOn: Binding(get: { line.overdraft }, set: { store.setOverdraft($0) })) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Overdraft protection").font(.subheadline)
-                        Text("When the cash is short for rent, the line pays the gap.").font(.caption).foregroundStyle(Theme.muted)
-                    }
-                }
-            } else if let offer = store.lineOffer {
-                Text("Borrow up to \(money(offer.limit)) at \(percent(offer.apr)) APR when you need it. Pay the interest and \(Int(Balance.lineMinShare * 100))% of the balance every 4 weeks. The application lowers your score by \(-Balance.scoreInquiry).")
-                    .font(.caption).foregroundStyle(Theme.muted)
-                Button("Open the line") { store.openLine() }
-                    .primaryButton()
-                    .tint(Theme.cyan)
-            } else {
-                blocked(store.lineBlock() ?? "The bank has no offer for you now.")
-            }
-        }
     }
 
     // MARK: - Payday loans

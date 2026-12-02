@@ -1,6 +1,7 @@
 import Foundation
 
-// Credit, loans, the line of credit, payday loans, the pawn shop, and collections (docs/27-debt-and-loans.md).
+// Credit, loans, payday loans, the pawn shop, and collections (docs/27-debt-and-loans.md). The credit card is in
+// Model/CreditCard.swift. The line of credit is gone: an old save moves its line onto the card (`retireLine`).
 
 extension Balance {
     /// The credit score: the range, the start, and the changes.
@@ -12,7 +13,7 @@ extension Balance {
     static let scoreLaterMiss = -25
     static let scoreInquiry = -5
     static let scoreCollections = -100
-    /// A line of credit that uses more than this share of its limit lowers the score by the amount.
+    /// A credit card that uses more than this share of its limit lowers the score by the amount.
     static let utilizationPenalties: [(share: Double, points: Int)] = [(0.7, 35), (0.3, 15)]
     /// A loan payment comes due every 4 weeks. A payday loan comes due after 2 weeks.
     static let loanCycleDays = 28
@@ -36,12 +37,6 @@ extension Balance {
     static let businessMinSales = 1_000.0
     static let businessSalesShare = 0.5
     static let businessCap = 25_000.0
-    /// The line of credit: (score, APR, limit) from the best tier down.
-    static let lineMinScore = 580
-    static let lineTiers: [(score: Int, apr: Double, limit: Double)] = [(740, 0.18, 5_000), (670, 0.22, 2_000), (580, 0.29, 500)]
-    /// The minimum payment of the line: the interest plus this share of the balance, and not less than the floor.
-    static let lineMinShare = 0.03
-    static let lineMinPayment = 25.0
     /// A missed payment adds this fee, or this share of the payment when it is more.
     static let lateFee = 30.0
     static let lateFeeRate = 0.05
@@ -93,7 +88,7 @@ struct Loan: Codable, Identifiable, Hashable {
     var category: LedgerEntry.Category { kind == .business ? .businessInterest : .interest }
 }
 
-/// A revolving line of credit (docs/27-debt-and-loans.md, The line of credit).
+/// A revolving line of credit from an old save. The game has no line now: `retireLine` moves it onto the card.
 struct CreditLine: Codable, Hashable {
     let apr: Double
     let limit: Double
@@ -139,6 +134,7 @@ struct CollectionAccount: Codable, Identifiable, Hashable {
 struct DebtState: Codable, Hashable {
     var score = Balance.startingCreditScore
     var loans: [Loan] = []
+    /// Only in an old save, until `retireLine` moves it onto the card.
     var line: CreditLine?
     var pawns: [PawnTicket] = []
     var collections: [CollectionAccount] = []
@@ -185,12 +181,11 @@ extension GameStore {
 
     // MARK: - The credit score
 
-    /// The score that lenders see: the stored score, less the penalty for a line of credit and a card near their limits.
+    /// The score that lenders see: the stored score, less the penalty for a card near its limit.
     var creditScore: Int {
         var score = data.debt.score
-        let limit = (data.debt.line?.limit ?? 0) + (data.debt.card?.limit ?? 0)
-        if limit > 0 {
-            let share = ((data.debt.line?.balance ?? 0) + (data.debt.card?.owed ?? 0)) / limit
+        if let card = data.debt.card, card.limit > 0 {
+            let share = card.owed / card.limit
             score -= Balance.utilizationPenalties.first { share > $0.share }?.points ?? 0
         }
         return min(Balance.creditScoreRange.upperBound, max(Balance.creditScoreRange.lowerBound, score))
@@ -217,7 +212,7 @@ extension GameStore {
     /// Everything the player owes to a lender, a collector, or the pawn shop.
     var totalDebt: Double {
         let d = data.debt
-        return d.loans.reduce(0) { $0 + $1.payoff } + (d.line?.payoff ?? 0) + (d.card.map { $0.owed + $0.accrued } ?? 0)
+        return d.loans.reduce(0) { $0 + $1.payoff } + (d.card.map { $0.owed + $0.accrued } ?? 0)
             + d.pawns.reduce(0) { $0 + $1.loan + $1.fee } + d.collections.reduce(0) { $0 + $1.owed }
     }
 
@@ -312,18 +307,6 @@ extension GameStore {
         return min(Balance.paydayCap, (job.weeklyPay / 2 / 100).rounded(.down) * 100)
     }
 
-    func lineBlock() -> String? {
-        if data.debt.line != nil { return "You have a line of credit." }
-        if inCollections { return "A debt is in collections. Pay it first." }
-        if creditScore < Balance.lineMinScore { return "The bank wants a score of \(Balance.lineMinScore) or more." }
-        return nil
-    }
-
-    var lineOffer: (apr: Double, limit: Double)? {
-        guard lineBlock() == nil, let tier = Balance.lineTiers.first(where: { creditScore >= $0.score }) else { return nil }
-        return (tier.apr, tier.limit)
-    }
-
     // MARK: - Borrowing
 
     func takeLoan(_ offer: LoanOffer, amount: Double, periods: Int) {
@@ -356,39 +339,6 @@ extension GameStore {
         save()
     }
 
-    func openLine() {
-        guard let offer = lineOffer else { return }
-        changeScore(Balance.scoreInquiry)
-        data.debt.line = CreditLine(apr: offer.apr, limit: offer.limit, openedDay: data.day,
-                                    nextDueDay: data.day + Balance.loanCycleDays)
-        log("Opened a line of credit: \(money(offer.limit)) at \(percent(offer.apr)) APR.")
-        save()
-    }
-
-    func drawLine(_ amount: Double) {
-        guard var line = data.debt.line, !inCollections else { return }
-        let amount = cents(min(amount, line.available))
-        guard amount > 0 else { return }
-        line.balance += amount
-        data.debt.line = line
-        addLedger(amount, .loan, "Line of credit draw")
-        log("Drew \(money(amount)) from the line of credit.", cash: amount)
-        save()
-    }
-
-    func setOverdraft(_ on: Bool) {
-        data.debt.line?.overdraft = on
-        save()
-    }
-
-    /// Closes a line with no balance.
-    func closeLine() {
-        guard let line = data.debt.line, line.payoff < 0.01 else { return }
-        data.debt.line = nil
-        log("Closed the line of credit.")
-        save()
-    }
-
     // MARK: - Paying
 
     /// Splits a payment into interest and principal, and books each part. Interest and fees go first.
@@ -414,18 +364,6 @@ extension GameStore {
         if loan.pastDue < 0.01 { loan.missed = 0 }
         log("Paid \(money(amount)) on the \(loan.kind.rawValue.lowercased()).", cash: -amount)
         closeOrKeep(loan, at: i)
-        save()
-    }
-
-    func payLine(_ amount: Double) {
-        guard var line = data.debt.line else { return }
-        let amount = cents(min(amount, line.payoff, data.cash))
-        guard amount > 0 else { return }
-        book(amount, accrued: &line.accrued, balance: &line.balance, category: .interest, label: "Line of credit")
-        line.pastDue = max(0, line.pastDue - amount)
-        if line.pastDue < 0.01 { line.missed = 0 }
-        data.debt.line = line
-        log("Paid \(money(amount)) on the line of credit.", cash: -amount)
         save()
     }
 
@@ -547,22 +485,12 @@ extension GameStore {
 
     // MARK: - Overdraft and garnishment
 
-    /// Draws the gap from the line of credit when the cash is short for `amount`. Returns true when the cash is
-    /// now enough.
-    /// When the line cannot, the credit card pays the gap as a cash advance (Model/CreditCard.swift).
-    func coverWithLine(_ amount: Double, for what: String) -> Bool {
+    /// Pays a bill when the cash is short: with "Pay with card" on, the card pays it; with it off, the card pays the gap
+    /// as a cash advance (Model/CreditCard.swift). Returns true when the bill can be paid now.
+    func coverBill(_ amount: Double, for what: String) -> Bool {
         if canAfford(amount) { return true }
-        // The player's line of credit and card never cover a bill of the business account (Model/BusinessAccount.swift).
+        // The card never covers a bill of the business account (Model/BusinessAccount.swift).
         guard activeAccount == .personal else { return false }
-        if let line = data.debt.line, line.overdraft, !inCollections {
-            let gap = cents(amount - data.cash + 0.005)
-            if gap <= line.available {
-                data.debt.line?.balance += gap
-                addLedger(gap, .loan, "Overdraft draw · \(what)")
-                log("The line of credit covered \(money(gap)) of the \(what.lowercased()).", cash: gap)
-                return true
-            }
-        }
         return cardAdvance(amount - data.cash, for: what) && canAfford(amount)
     }
 
@@ -624,7 +552,7 @@ extension GameStore {
     private func settle(_ loan: inout Loan) -> (line: String, collections: Bool) {
         if loan.kind == .payday {
             let due = loan.payoff
-            if canAffordCash(due) {
+            if cashFor(due, "Payday loan") {
                 book(due, accrued: &loan.accrued, balance: &loan.balance, category: .interest, label: "Payday loan")
                 return ("Payday loan paid: \(money(due)).", false)
             }
@@ -640,7 +568,7 @@ extension GameStore {
             return ("The payday loan payment bounced.", true)
         }
         let due = cents(min(loan.payment + loan.pastDue, loan.payoff))
-        if canAffordCash(due) {
+        if cashFor(due, loan.kind.rawValue) {
             book(due, accrued: &loan.accrued, balance: &loan.balance, category: loan.category, label: loan.kind.rawValue)
             loan.pastDue = 0
             loan.missed = 0
@@ -663,30 +591,6 @@ extension GameStore {
         return ("You missed a \(loan.kind.rawValue.lowercased()) payment of \(money(due)). A late fee of \(money(fee)) is added, and your credit score dropped.", false)
     }
 
-    private func settleLine(_ line: inout CreditLine) -> (line: String?, collections: Bool) {
-        guard line.payoff >= 0.01 else {
-            line.nextDueDay += Balance.loanCycleDays
-            return (nil, false)
-        }
-        let minimum = min(line.payoff, max(Balance.lineMinPayment, line.accrued + line.balance * Balance.lineMinShare))
-        let due = cents(min(line.payoff, minimum + line.pastDue))
-        line.nextDueDay += Balance.loanCycleDays
-        if canAffordCash(due) {
-            book(due, accrued: &line.accrued, balance: &line.balance, category: .interest, label: "Line of credit")
-            line.pastDue = 0
-            line.missed = 0
-            changeScore(Balance.scoreOnTime)
-            return ("Line of credit minimum payment: \(money(due)).", false)
-        }
-        let fee = lateFee(on: minimum)
-        line.accrued += fee
-        line.pastDue = due
-        line.missed += 1
-        missScore(line.missed)
-        if line.missed >= Balance.missesToCollections { return ("You missed a third line of credit payment.", true) }
-        return ("You missed the line of credit payment of \(money(due)). A late fee of \(money(fee)) is added, and your credit score dropped.", false)
-    }
-
     /// Interest, due payments, pawn deadlines, and warnings, after the clock moves. Debt never ends the run.
     func debtEndDay() -> [String] {
         var lines: [String] = []
@@ -695,10 +599,6 @@ extension GameStore {
         // Interest accrues for the day that just ended. The payday fee is fixed for the term.
         for i in debt.loans.indices where debt.loans[i].kind != .payday {
             debt.loans[i].accrued += debt.loans[i].balance * debt.loans[i].apr / Balance.interestYearDays
-        }
-        if var line = debt.line {
-            line.accrued += line.balance * line.apr / Balance.interestYearDays
-            debt.line = line
         }
         // The loans pay one at a time, so each payment sees the cash that the one before it left.
         var kept: [Loan] = []
@@ -724,17 +624,6 @@ extension GameStore {
         }
         debt.loans = kept
         data.debt.loans = kept
-        data.debt.line = debt.line
-        if var line = debt.line, line.nextDueDay == today {
-            let result = settleLine(&line)
-            if let text = result.line { lines.append(text) }
-            if result.collections {
-                data.debt.line = nil
-                sent.append(("The line of credit bank", line.balance, line.accrued))
-            } else {
-                data.debt.line = line
-            }
-        }
         for (creditor, balance, accrued) in sent {
             lines.append(sendToCollections(creditor: creditor, balance: balance, accrued: accrued))
         }
@@ -771,14 +660,6 @@ extension GameStore {
             out.append(DebtWarning(text: "\(loan.kind.rawValue) payment of \(money(due)) is due in \(days) day\(days == 1 ? "" : "s").",
                                    affordable: canAffordCash(due)))
         }
-        if let line = data.debt.line, line.payoff >= 0.01 {
-            let days = line.nextDueDay - today
-            if days <= Balance.loanWarningDays {
-                let minimum = min(line.payoff, max(Balance.lineMinPayment, line.accrued + line.balance * Balance.lineMinShare)) + line.pastDue
-                out.append(DebtWarning(text: "Line of credit payment of \(money(minimum)) is due in \(days) day\(days == 1 ? "" : "s").",
-                                       affordable: canAffordCash(minimum)))
-            }
-        }
         if let c = data.debt.card, let due = c.dueDay, cardMinimumLeft > 0.005 {
             let days = due - today
             if days <= Balance.loanWarningDays {
@@ -812,9 +693,6 @@ extension GameStore {
                       (day - loan.nextDueDay) / Balance.loanCycleDays < max(loan.paymentsLeft, 1) {
                 out.append(CalendarEntry(kind: .rent, title: "\(loan.kind.rawValue) payment", detail: money(loan.payment)))
             }
-        }
-        if let line = data.debt.line, line.payoff >= 0.01, repeats(line.nextDueDay, every: Balance.loanCycleDays) {
-            out.append(CalendarEntry(kind: .rent, title: "Line of credit payment", detail: "Minimum payment"))
         }
         if let c = data.debt.card {
             if day == c.dueDay { out.append(CalendarEntry(kind: .rent, title: "Card payment due", detail: money(c.minimumDue))) }
