@@ -253,7 +253,7 @@ extension HubView {
         if args.contains("-series") {
             if !store.hasAccount { store.createAccount("ajrips") }
             if store.series(.ripUntil) == nil { store.startRipSeries(target: 500) }
-            if store.series(.pnl) == nil { store.startPnL(start: 1_000, goal: 2, days: 30) }
+            if store.series(.pnl) == nil { store.startPnL(days: 30) }
         }
         if args.contains("-social") {
             store.startRun()
@@ -350,7 +350,7 @@ extension HubView {
         if args.contains("-recordsheet") {
             store.startRun()
             store.createAccount("ajrips")
-            store.startPnL(start: 1_000, goal: 2, days: 30)
+            store.startPnL(days: 30)
             store.startRipSeries(target: 500)
             for _ in 0..<3 { store.addTestPack() }
             store.addTestProduct("565630")

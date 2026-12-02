@@ -25,7 +25,7 @@ struct RecordEpisodeSheet: View {
     /// it or can join it.
     private var stacks: [Stack] {
         let free = store.data.sealed.filter { $0.status == nil && !$0.setAside }
-            .filter { format != .pnl || store.isChallengeItem($0.id) || store.challengeBlock($0.id) == nil || blockedOnlyByCash($0) }
+            .filter { format != .pnl || store.isChallengeItem($0.id) || store.challengeBlock($0.id) == nil }
         let groups = Dictionary(grouping: free) { "\($0.productID ?? $0.setSlug)|\($0.name)" }
         return groups.map { key, items in
             Stack(id: key, name: items[0].name, image: SetLibrary.product(items[0].productID)?.image,
@@ -34,12 +34,8 @@ struct RecordEpisodeSheet: View {
         .sorted { $0.name < $1.name }
     }
 
-    /// An item that would join if the challenge had more cash. It shows, and the total check stops it.
-    private func blockedOnlyByCash(_ item: SealedItem) -> Bool {
-        store.challengeBlock(item.id)?.hasPrefix("The challenge cash") == true
-    }
-
-    /// What an item takes from the challenge cash. Zero outside the P&L challenge, and for an item already in it.
+    /// What an item adds to the challenge costs: what the player paid. Zero outside the P&L challenge, and for an item
+    /// already in it.
     private func cost(_ item: SealedItem) -> Double {
         format == .pnl && !store.isChallengeItem(item.id) ? store.joinCost(item.id) : 0
     }
@@ -54,7 +50,6 @@ struct RecordEpisodeSheet: View {
         guard let series else { return "The series ended." }
         if series.lastEpisodeDay == store.day { return "Today's episode is up." }
         if chosen.isEmpty { return "Pick something to rip." }
-        if format == .pnl, total > series.cash + 0.001 { return "The challenge cash is \(money(series.cash)). This rip needs \(money(total))." }
         return nil
     }
 
@@ -68,7 +63,7 @@ struct RecordEpisodeSheet: View {
                     ForEach(stacks) { stack in row(stack) }
                 } footer: {
                     Text(format == .pnl
-                         ? "Items join the challenge before the rip. An item that you bought during the challenge costs what you paid. An older item joins at today's market. The pulls and the bulk join too."
+                         ? "Items join the challenge before the rip. What you paid for each one is a cost of the challenge. The pulls and the bulk join too, at market."
                          : "The rip is filmed in Normal or Fast mode. When the last pack is done, post the episode from the summary.")
                 }
             }
@@ -82,9 +77,9 @@ struct RecordEpisodeSheet: View {
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 6) {
                     if format == .pnl, let series {
-                        Text("Challenge cash \(money(series.cash)) · this rip \(money(total))")
+                        Text("Spent so far \(money(series.spent)) · this rip \(money(total))")
                             .font(.caption.monospaced())
-                            .foregroundStyle(total > series.cash + 0.001 ? Theme.orange : Theme.muted)
+                            .foregroundStyle(Theme.muted)
                     }
                     if let block, !chosen.isEmpty { Text(block).font(.caption).foregroundStyle(Theme.orange) }
                     Button {

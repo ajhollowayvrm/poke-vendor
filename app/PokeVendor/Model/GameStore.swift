@@ -424,6 +424,8 @@ final class GameStore {
             // A save from before the credit card gets the starter card now (Model/CreditCard.swift).
             issueStarterCardIfNeeded()
             retireLine()
+            // An old P&L challenge moves to the $0 rules (docs/52-series-update.md).
+            migrateSeries()
         } else {
             data = GameData()
             startRun()
@@ -1470,6 +1472,9 @@ final class GameStore {
             orderID = addLedger(-fee, .grading, label, pending: true)
             restore()
         }
+        // A P&L challenge card: its fee is a cost, and it counts at its raw market until the reveal (Model/Shorts.swift).
+        let perCard = fee / Double(cards.count)
+        chargeChallengeGrading(Dictionary(uniqueKeysWithValues: cards.map { ($0.id, perCard) }))
         for i in data.raw.indices where ids.contains(data.raw[i].id) && Self.gradable(data.raw[i].status) {
             data.raw[i].status = .atGrader(company: company, tier: tier.name, daysLeft: days, ledgerID: orderID)
         }

@@ -23,6 +23,7 @@ struct ShortsSection: View {
                     .foregroundStyle(Theme.muted)
             }
             ForEach(series) { s in seriesCard(s) }
+            FatigueMeter()
             ready
             if store.canSponsorEpisode {
                 Toggle("Sponsored episode (\(store.activeDeal?.brand ?? ""))", isOn: $sponsored)
@@ -35,6 +36,7 @@ struct ShortsSection: View {
             }
             .buttonStyle(.bordered)
             .disabled(store.dailySeriesCount >= Balance.maxSeries)
+            Text("\(store.dailySeriesCount) of \(Balance.maxSeries) series").font(.caption2).foregroundStyle(Theme.muted)
             if store.followerTier < 2 {
                 Text("View pay starts at \(Balance.viewPayFollowers.formatted()) followers.").font(.caption2).foregroundStyle(Theme.muted)
             } else if store.shorts.pendingPay >= 0.01 {
@@ -69,6 +71,11 @@ struct ShortsSection: View {
                 Spacer()
                 Text("\(s.episodes) ep").font(.caption.monospaced()).foregroundStyle(Theme.muted)
             }
+            if s.format.daily {
+                let next = store.nextScheduledDay(s)
+                Text("\(store.schedule(of: s).label(startDay: s.startDay)) · \(store.isScheduled(s) ? "scheduled today" : "next: \(GameCalendar.date(next).text)")")
+                    .font(.caption2).foregroundStyle(store.isScheduled(s) && s.lastEpisodeDay != store.day ? Theme.orange : Theme.muted)
+            }
             HStack(spacing: 6) {
                 Text("Momentum").font(.caption2).foregroundStyle(Theme.muted)
                 ProgressView(value: s.momentum - 1, total: Balance.momentumMax - 1).tint(Theme.cyan)
@@ -92,11 +99,12 @@ struct ShortsSection: View {
                     recordButton(.ripUntil)
                 }
             case .pnl:
-                let value = store.challengeValue(s)
-                Text("Day \(store.day - s.startDay + 1) of \(s.dayLimit) · \(money(value)) (\(signedMoney(value - s.start))) · goal \(money(s.goal))")
+                let pnl = store.challengeValue(s)
+                let held = (s.gradeHold ?? [:]).count
+                Text("Day \(store.day - s.startDay + 1) of \(s.dayLimit) · spent \(money(s.spent)) · worth \(money(store.challengeWorth(s))) · \(signedMoney(pnl))")
                     .font(.caption.monospaced())
-                    .foregroundStyle(value >= s.start ? Theme.green : Theme.orange)
-                Text("Cash \(money(s.cash)) · \(s.items.count) item\(s.items.count == 1 ? "" : "s") in the challenge")
+                    .foregroundStyle(pnl >= 0 ? Theme.green : Theme.orange)
+                Text("Sales \(money(s.cash)) · \(s.items.count) item\(s.items.count == 1 ? "" : "s") in the challenge\(held > 0 ? " · \(held) graded card\(held == 1 ? "" : "s") count raw until the reveal" : "")")
                     .font(.caption2).foregroundStyle(Theme.muted)
                 if s.lastEpisodeDay != store.day { recordButton(.pnl) }
                 let finale = store.pnlFinaleReady(s)
@@ -200,10 +208,9 @@ struct StartSeriesSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var format: SeriesFormat = .ripUntil
     @State private var target = 500.0
-    @State private var start = 100.0
-    @State private var goal = 5.0
     @State private var days = 30
     @State private var chaseSlug: String?
+    @State private var schedule = SeriesSchedule()
 
     var body: some View {
         NavigationStack {
@@ -240,23 +247,18 @@ struct StartSeriesSheet: View {
                     }
                 default:
                     Section {
-                        Picker("Start", selection: $start) {
-                            ForEach(Balance.pnlStarts, id: \.self) { Text(money($0)).tag($0) }
-                        }
-                        Picker("Goal", selection: $goal) {
-                            ForEach(Balance.pnlGoals, id: \.self) { Text("\(Int($0))× · \(money(start * $0))").tag($0) }
-                        }
                         Picker("Days", selection: $days) {
                             ForEach(Balance.pnlDayLimits, id: \.self) { Text("\($0) days").tag($0) }
                         }
                     } footer: {
-                        Text("The start is a book number. Add items that you buy from today on: Inventory, Select, Challenge. Each one takes its price out of the challenge cash. Sales put the money back. Post one episode a day. Challenge items do not trade.")
+                        Text("The P&L starts at $0 and shows the true gain or loss of ripping. Record & Rip sealed product for the challenge: what you paid is a cost, and the pulls count at market. A grading fee is a cost too. A graded card counts at its slab value only after you post its grade reveal. Sales lock in the real price. Challenge items do not trade.")
                     }
                 }
+                ScheduleSection(schedule: $schedule, startDay: store.day)
                 if let block = store.seriesBlock(format) {
                     Text(block).foregroundStyle(Theme.orange)
                 }
-                Text("Miss \(Balance.seriesDeadAfter) days in a row and the series dies. Ending it early costs authenticity.")
+                Text("Miss \(Balance.seriesDeadAfter) scheduled days in a row and the series dies. Ending it early costs authenticity. Each episode adds creator fatigue.")
                     .font(.caption)
                     .foregroundStyle(Theme.muted)
             }
@@ -267,13 +269,15 @@ struct StartSeriesSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Start") {
                         switch format {
-                        case .ripUntil: store.startRipSeries(target: target)
-                        case .masterSet: if let slug = chaseSlug ?? store.chaseableMasterSets.first?.slug { store.startMasterSetSeries(slug) }
-                        default: store.startPnL(start: start, goal: goal, days: days)
+                        case .ripUntil: store.startRipSeries(target: target, schedule: schedule)
+                        case .masterSet:
+                            if let slug = chaseSlug ?? store.chaseableMasterSets.first?.slug { store.startMasterSetSeries(slug, schedule: schedule) }
+                        default: store.startPnL(days: days, schedule: schedule)
                         }
                         dismiss()
                     }
-                    .disabled(store.seriesBlock(format) != nil || (format == .masterSet && store.chaseableMasterSets.isEmpty))
+                    .disabled(store.seriesBlock(format) != nil || !schedule.isValid
+                              || (format == .masterSet && store.chaseableMasterSets.isEmpty))
                 }
             }
         }
@@ -330,7 +334,7 @@ struct RipEpisodeButtons: View {
         } else if model.recording.contains(.pnl), let s = store.series(.pnl) {
             let finale = store.pnlFinaleReady(s)
             let block = store.shortBlock(s, long: finale)
-            Button(finale ? "Post the P&L finale: \(money(store.challengeValue(s)))" : "Post to the challenge: \(s.name)") {
+            Button(finale ? "Post the P&L finale: \(signedMoney(store.challengeValue(s)))" : "Post to the challenge: \(s.name)") {
                 pnlPosted = store.postPnLEpisode(rip: rip)
             }
             .buttonStyle(.borderedProminent)
@@ -344,5 +348,62 @@ struct RipEpisodeButtons: View {
         Text("\(title): \(post.views.formatted()) views, \(post.followerChange >= 0 ? "+" : "")\(post.followerChange) followers")
             .font(.caption.monospaced())
             .foregroundStyle(Theme.cyan)
+    }
+}
+
+/// The schedule of a new series (docs/52-series-update.md, Schedules).
+struct ScheduleSection: View {
+    @Binding var schedule: SeriesSchedule
+    let startDay: Int
+
+    var body: some View {
+        Section {
+            Picker("Schedule", selection: $schedule.kind) {
+                ForEach(SeriesScheduleKind.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+            }
+            if schedule.kind == .chosen {
+                HStack(spacing: 6) {
+                    ForEach(0..<7, id: \.self) { d in
+                        let on = (schedule.days ?? []).contains(d)
+                        Button(SeriesSchedule.weekdayShort[d]) {
+                            var days = Set(schedule.days ?? [])
+                            if on { days.remove(d) } else { days.insert(d) }
+                            schedule.days = days.sorted()
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(on ? Theme.cyan : Theme.muted)
+                        .font(.caption2)
+                    }
+                }
+            }
+        } header: {
+            Text("Schedule")
+        } footer: {
+            Text("\(schedule.label(startDay: startDay)): about \(String(format: "%g", schedule.perWeek)) episodes a week. A missed day counts only on a scheduled day. You can post on other days too.\(schedule.isValid ? "" : " Pick at least one day.")")
+        }
+    }
+}
+
+/// Creator fatigue on the social hub (docs/52-series-update.md, Creator fatigue).
+struct FatigueMeter: View {
+    @Environment(GameStore.self) private var store
+
+    var body: some View {
+        let f = store.fatigue
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                Text("Creator fatigue").font(.caption2).foregroundStyle(Theme.muted)
+                ProgressView(value: f, total: Balance.fatigueMax).tint(f >= Balance.fatigueTired ? Theme.orange : Theme.cyan)
+                Text("\(Int(f.rounded()))").font(.caption2.monospaced())
+            }
+            if store.burnedOut {
+                Text("You burned out. No new episodes until day \((store.data.shorts.burnedOutUntil ?? store.day) + 1). Scheduled days are missed days.")
+                    .font(.caption2).foregroundStyle(Theme.orange)
+            } else if store.creatorTired {
+                Text("You are tired: episodes are weaker. At \(Int(Balance.fatigueMax)) you burn out for \(Balance.burnoutDays) days. Each night takes \(Int(Balance.fatigueRecovery)) off.")
+                    .font(.caption2).foregroundStyle(Theme.orange)
+            }
+        }
+        .padding(.vertical, 4)
     }
 }

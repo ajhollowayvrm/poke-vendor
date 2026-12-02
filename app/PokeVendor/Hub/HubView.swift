@@ -221,8 +221,10 @@ struct HubView: View {
                                 text: "\(d.kind.title): \(d.kind.yes.lowercased()) or \(d.kind.no.lowercased()). If you wait, the second choice happens.",
                                 color: Theme.orange, action: { decisionOpen = true }))
         }
-        for s in store.shorts.series where s.format.daily && s.lastEpisodeDay != today && (s.format != .pnl || today <= s.lastDay) {
-            out.append(HubAlert(id: "series-\(s.id)", icon: "film", text: "Record today's episode of \(s.name). A missed day costs momentum.",
+        // Only a scheduled day asks for an episode (docs/52-series-update.md).
+        for s in store.shorts.series where s.format.daily && s.lastEpisodeDay != today && store.isScheduled(s) && !store.burnedOut
+            && (s.format != .pnl || today <= s.lastDay) {
+            out.append(HubAlert(id: "series-\(s.id)", icon: "film", text: "Record today's episode of \(s.name). A missed scheduled day costs momentum.",
                                 color: Theme.orange, action: go(.social)))
         }
         if let vlog = store.data.shorts.vlog, !vlog.posted, vlog.day == today {

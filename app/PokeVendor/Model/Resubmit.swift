@@ -73,6 +73,8 @@ extension GameStore {
             orderID = addLedger(-fee, .grading, label, pending: true)
             restore()
         }
+        let perCard = fee / Double(max(1, slabs.count))
+        chargeChallengeGrading(Dictionary(uniqueKeysWithValues: slabs.map { ($0.id, perCard) }))
         let sent = Set(slabs.map(\.id))
         for i in data.slabs.indices where sent.contains(data.slabs[i].id) {
             data.slabs[i].status = .atGrader(company: company, tier: tier.name, daysLeft: days, ledgerID: orderID)

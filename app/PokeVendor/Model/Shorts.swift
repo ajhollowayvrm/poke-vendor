@@ -8,7 +8,8 @@ extension Balance {
     /// Editing time, in hours: a normal episode, and a long video (a finale or a vlog). No short after 11 PM.
     static let shortEditHours = 20.0 / 60.0
     static let longEditHours = 45.0 / 60.0
-    static let maxSeries = 2
+    /// Scheduled (daily-format) series at a time. Vlogs and reveals do not count (docs/52-series-update.md).
+    static let maxSeries = 4
     static let momentumStep = 0.1
     static let momentumMax = 2.0
     static let momentumMissed = 0.15
@@ -29,9 +30,7 @@ extension Balance {
     static let gamblingSpend = 1_000.0
     static let gamblingChance = 0.2
     static let gamblingAuthenticity = 0.03
-    static let pnlStarts: [Double] = [50, 100, 500, 1_000]
-    static let pnlGoals: [Double] = [2, 5, 10]
-    static let pnlDayLimits = [14, 30, 60]
+    static let pnlDayLimits = [14, 30, 60, 90]
     static let pnlWinBonus = 1.0
     /// Master set chase: quality for each new card since the last episode, for a set near done (at 100%), and the finale.
     static let chaseCardStep = 0.15
@@ -109,6 +108,12 @@ struct ShortSeries: Codable, Identifiable, Hashable {
     var setSlug: String?
     /// The cards in the binder at the last episode, or at the start.
     var lastHave: Int?
+    // Added on 2026-12-02 (docs/52-series-update.md). Optional, so old saves still load.
+    /// The days a daily format expects an episode. Nil: every day.
+    var schedule: SeriesSchedule?
+    /// P&L: challenge cards that went to a grader, at their raw market on that day. A card counts at this value until
+    /// the player posts the grade reveal of its submission.
+    var gradeHold: [UUID: Double]?
 
     /// The last day of a P&L challenge.
     var lastDay: Int { startDay + dayLimit - 1 }
@@ -129,6 +134,8 @@ struct GradingReveal: Codable, Identifiable, Hashable {
     var best: String?
     var bestValue = 0.0
     var posted = false
+    /// The cards of the submission. Optional, so old saves still load.
+    var cardIDs: [UUID]?
 }
 
 /// A show or meet visit, for a vlog short.
@@ -152,6 +159,9 @@ struct ShortsState: Codable, Hashable {
     var vlog: ShowVlog?
     /// The next stream before this day gets more viewers.
     var streamBoostUntil: Int?
+    /// Creator fatigue, 0 to 100, and the first day after a burnout (Model/SeriesSchedule.swift). Optional for old saves.
+    var fatigue: Double?
+    var burnedOutUntil: Int?
 }
 
 /// What a filmed rip gives a Rip until I hit episode.
@@ -178,39 +188,52 @@ extension GameStore {
     func seriesBlock(_ format: SeriesFormat) -> String? {
         if !hasAccount { return "Start a social account first." }
         if series(format) != nil { return "A \(format.label) series is running." }
-        if dailySeriesCount >= Balance.maxSeries { return "You run \(Balance.maxSeries) daily series already." }
+        if dailySeriesCount >= Balance.maxSeries { return "You run \(Balance.maxSeries) series already." }
         return nil
     }
 
-    func startRipSeries(target: Double) {
-        guard seriesBlock(.ripUntil) == nil else { return }
+    func startRipSeries(target: Double, schedule: SeriesSchedule = SeriesSchedule()) {
+        guard seriesBlock(.ripUntil) == nil, schedule.isValid else { return }
         var s = ShortSeries(format: .ripUntil, name: "Rip until I hit \(money(target))", startDay: data.day)
         s.target = target
+        s.schedule = schedule
         data.shorts.series.append(s)
         log("Started a series: \(s.name).")
         save()
     }
 
-    func startPnL(start: Double, goal: Double, days: Int) {
-        guard seriesBlock(.pnl) == nil else { return }
-        var s = ShortSeries(format: .pnl, name: "\(money(start)) to \(money(start * goal)) in \(days) days", startDay: data.day)
-        s.start = start
-        s.goal = start * goal
+    /// A P&L challenge starts at $0. It shows the true gain or loss of ripping (docs/52-series-update.md).
+    func startPnL(days: Int, schedule: SeriesSchedule = SeriesSchedule()) {
+        guard seriesBlock(.pnl) == nil, schedule.isValid else { return }
+        var s = ShortSeries(format: .pnl, name: "P&L from $0 in \(days) days", startDay: data.day)
         s.dayLimit = days
-        s.cash = start
+        s.schedule = schedule
         data.shorts.series.append(s)
         log("Started a P&L challenge: \(s.name).")
         save()
     }
 
+    /// An old P&L challenge (a start amount and a goal) moves to the $0 rules. Its start amount becomes a cost, so its
+    /// P&L stays the same: cash + items − start.
+    func migrateSeries() {
+        for i in data.shorts.series.indices where data.shorts.series[i].format == .pnl && data.shorts.series[i].start > 0 {
+            let start = data.shorts.series[i].start
+            data.shorts.series[i].spent += start
+            data.shorts.series[i].lastValue = data.shorts.series[i].lastValue.map { $0 - start }
+            data.shorts.series[i].start = 0
+            data.shorts.series[i].goal = 0
+        }
+    }
+
     /// The sets a master set chase can start on: started in the Master sets tab, and not complete.
     var chaseableMasterSets: [MasterSetProgress] { startedMasterSets.filter { !$0.complete } }
 
-    func startMasterSetSeries(_ slug: String) {
-        guard seriesBlock(.masterSet) == nil, chaseableMasterSets.contains(where: { $0.slug == slug }) else { return }
+    func startMasterSetSeries(_ slug: String, schedule: SeriesSchedule = SeriesSchedule()) {
+        guard seriesBlock(.masterSet) == nil, schedule.isValid, chaseableMasterSets.contains(where: { $0.slug == slug }) else { return }
         let progress = masterSetProgress(slug)
         var s = ShortSeries(format: .masterSet, name: "Completing the \(SetLibrary.set(slug).name) master set", startDay: data.day)
         s.setSlug = slug
+        s.schedule = schedule
         s.lastHave = progress.have
         s.lastValue = progress.value
         data.shorts.series.append(s)
@@ -272,6 +295,7 @@ extension GameStore {
     /// Why a short cannot go up now, or nil when it can: an account, an episode a day, and time to edit.
     func shortBlock(_ series: ShortSeries?, long: Bool) -> String? {
         if !hasAccount { return "Start a social account first." }
+        if burnedOut { return "You burned out. You can record again on day \((data.shorts.burnedOutUntil ?? data.day) + 1)." }
         if let series, series.lastEpisodeDay == data.day { return "This series has an episode today." }
         let hours = editHours(long: long)
         // Editing is at home: the drive home comes first (docs/proposals/travel.md).
@@ -295,8 +319,11 @@ extension GameStore {
         var luck = exp((Double.random(in: -1...1) + Double.random(in: -1...1)) / 2 * 0.5)
         let viral = Double.random(in: 0..<1) < Balance.shortViralChance
         if viral { luck *= Double.random(in: Balance.shortViralRange) }
+        // A tired creator makes weaker episodes. A big challenge reaches further (docs/52-series-update.md).
+        let quality = quality * (creatorTired ? Balance.fatigueTiredQuality : 1)
+        let size = sizeFactor(series)
         let base = Balance.shortBaseReach + Double(s.followers) * Balance.shortReachPerFollower
-        let reach = base * quality * series.momentum * timing * luck * (finale ? Balance.finaleReach : 1)
+        let reach = base * quality * size * series.momentum * timing * luck * (finale ? Balance.finaleReach : 1)
             * (1 - s.burnout * 0.7) * (0.4 + s.authenticity) * productionQuality
         let views = max(1, Int(reach))
         let gainRate = 0.02 * (quality - 0.7) * (0.5 + s.authenticity)
@@ -328,6 +355,7 @@ extension GameStore {
             if data.social.offers[i].postsDone >= offer.posts { data.social.offers.remove(at: i) }
             data.social.authenticity = max(0, data.social.authenticity - Balance.sponsoredEpisodeAuthenticity)
         }
+        addFatigue(long: long, factor: size)
         var updated = data.shorts.series[si]
         updated.episodes += 1
         updated.momentum = min(Balance.momentumMax, updated.momentum + Balance.momentumStep)
@@ -343,6 +371,9 @@ extension GameStore {
 
     /// The sponsor deal can pay for an episode.
     var canSponsorEpisode: Bool { activeDeal != nil }
+
+    /// A bigger challenge reaches further and tires the creator more. Only the Pokédex challenge has a size.
+    func sizeFactor(_ s: ShortSeries) -> Double { 1 }
 
     // MARK: Rip until I hit
 
@@ -403,24 +434,16 @@ extension GameStore {
         guard hasAccount, !items.isEmpty else { return [] }
         var formats: [SeriesFormat] = []
         if let s = series(.ripUntil), s.lastEpisodeDay != data.day { formats.append(.ripUntil) }
-        if let s = series(.pnl), s.lastEpisodeDay != data.day {
-            let joining = items.filter { !s.items.contains($0.id) }
-            if joining.allSatisfy({ challengeBlock($0.id) == nil }), joining.reduce(0, { $0 + joinCost($1.id) }) <= s.cash + 0.001 {
-                formats.append(.pnl)
-            }
+        if let s = series(.pnl), s.lastEpisodeDay != data.day,
+           items.allSatisfy({ s.items.contains($0.id) || challengeBlock($0.id) == nil }) {
+            formats.append(.pnl)
         }
         return formats
     }
 
-    /// What an item costs the challenge cash when it joins. An item bought during the challenge costs what the player
-    /// paid. An older item buys in at today's market, so an old cheap buy cannot pad the P&L.
+    /// What a sealed item costs the challenge when it joins with its rip: what the player paid (AJ, 2026-12-02).
     func joinCost(_ id: UUID) -> Double {
-        let s = series(.pnl)
-        if let c = card(id) {
-            return c.acquiredDay >= (s?.startDay ?? 0) ? (c.paid ?? c.market) : c.market
-        }
-        guard let item = data.sealed.first(where: { $0.id == id }) else { return 0 }
-        return item.acquiredDay >= (s?.startDay ?? 0) ? item.paid : market(of: item)
+        data.sealed.first(where: { $0.id == id })?.paid ?? 0
     }
 
     /// Readies a recorded rip. For the P&L challenge, the items join it first, so the pulls and the bulk join too.
@@ -431,14 +454,19 @@ extension GameStore {
 
     // MARK: P&L challenge
 
-    /// The value of the challenge: the challenge cash, plus the market of the challenge items in hand.
-    func challengeValue(_ s: ShortSeries) -> Double {
+    /// What the challenge holds: the sales, plus the market of the challenge items in hand. A graded card counts at
+    /// its raw market until its reveal (`gradeHold`).
+    func challengeWorth(_ s: ShortSeries) -> Double {
         let ids = Set(s.items)
+        let hold = s.gradeHold ?? [:]
         return s.cash
-            + (data.raw + data.slabs).filter { ids.contains($0.id) }.reduce(0) { $0 + $1.market }
+            + (data.raw + data.slabs).filter { ids.contains($0.id) }.reduce(0) { $0 + (hold[$1.id] ?? $1.market) }
             + data.sealed.filter { ids.contains($0.id) }.reduce(0) { $0 + market(of: $1) }
             + data.bulk.filter { ids.contains($0.id) }.reduce(0) { $0 + $1.value }
     }
+
+    /// The P&L of the challenge: what it holds, less the costs (the rips and the grading fees). It starts at $0.
+    func challengeValue(_ s: ShortSeries) -> Double { challengeWorth(s) - s.spent }
 
     func isChallengeItem(_ id: UUID) -> Bool { series(.pnl)?.items.contains(id) == true }
 
@@ -451,21 +479,20 @@ extension GameStore {
         else if let item = data.sealed.first(where: { $0.id == id }) { found = (item.paid, item.acquiredDay, item.status, item.pc) }
         else { found = nil }
         guard let found else { return "The item is not in Inventory." }
-        // A card pulled before the challenge has no price paid. It joins at market, as other older items do.
-        if found.paid == nil, found.day >= s.startDay { return "A pulled card joins only with its rip." }
+        // The challenge counts rips: only sealed product joins, and its cards join with the rip.
+        if card(id) != nil { return found.paid == nil ? "A pulled card joins only with its rip." : "Only sealed product joins. Its pulls join with the rip." }
         if found.status != nil { return "The item has a status." }
         if found.aside { return "The item is in the PC, a master set, or the showcase." }
-        if joinCost(id) > s.cash + 0.001 { return "The challenge cash is \(money(s.cash))." }
         return nil
     }
 
-    /// Adds items to the challenge. Each one takes its join cost out of the challenge cash (`joinCost`). Returns the count.
+    /// Adds sealed items to the challenge. Each one adds what the player paid to the costs (`joinCost`). Returns the count.
     @discardableResult
     func addToChallenge(_ ids: Set<UUID>) -> Int {
         var added = 0
         for id in ids.sorted(by: { $0.uuidString < $1.uuidString }) {
             guard challengeBlock(id) == nil, let i = data.shorts.series.firstIndex(where: { $0.format == .pnl }) else { continue }
-            data.shorts.series[i].cash -= joinCost(id)
+            data.shorts.series[i].spent += joinCost(id)
             data.shorts.series[i].items.append(id)
             added += 1
         }
@@ -498,10 +525,31 @@ extension GameStore {
         }
         data.shorts.series[i].cash += net * share
         data.shorts.series[i].items.removeAll { mine.contains($0) }
+        for id in mine { data.shorts.series[i].gradeHold?[id] = nil }
     }
 
-    /// The P&L finale is ready: the goal reached, or the last day.
-    func pnlFinaleReady(_ s: ShortSeries) -> Bool { challengeValue(s) >= s.goal - 0.001 || data.day >= s.lastDay }
+    /// Challenge cards that go to a grader: each grading fee is a cost, and each card counts at its value now until the
+    /// grade reveal. `fees` is the fee of each card.
+    func chargeChallengeGrading(_ fees: [UUID: Double]) {
+        guard let i = data.shorts.series.firstIndex(where: { $0.format == .pnl }) else { return }
+        let s = data.shorts.series[i]
+        let mine = fees.filter { s.items.contains($0.key) }
+        guard !mine.isEmpty else { return }
+        var hold = s.gradeHold ?? [:]
+        for (id, _) in mine where hold[id] == nil { hold[id] = card(id)?.market ?? 0 }
+        let fee = mine.values.reduce(0, +)
+        data.shorts.series[i].spent += fee
+        data.shorts.series[i].gradeHold = hold
+    }
+
+    /// A posted grade reveal adds the grades of its challenge cards to the P&L.
+    func revealChallengeGrades(_ ids: [UUID]) {
+        guard let i = data.shorts.series.firstIndex(where: { $0.format == .pnl }), data.shorts.series[i].gradeHold != nil else { return }
+        for id in ids { data.shorts.series[i].gradeHold?[id] = nil }
+    }
+
+    /// The P&L finale is the last day.
+    func pnlFinaleReady(_ s: ShortSeries) -> Bool { data.day >= s.lastDay }
 
     /// Posts today's P&L episode. `rip` is a recorded rip of challenge items: the episode shows the rip, so its
     /// quality is the better of the P&L story and the best pull.
@@ -510,21 +558,22 @@ extension GameStore {
         guard let s = series(.pnl), let si = data.shorts.series.firstIndex(where: { $0.id == s.id }) else { return nil }
         let finale = pnlFinaleReady(s)
         guard shortBlock(s, long: finale) == nil else { return nil }
-        let value = challengeValue(s)
-        let change = abs(value - (s.lastValue ?? s.start)) / max(s.start, 1)
-        let pnl = value - s.start
+        let pnl = challengeValue(s)
+        let worth = challengeWorth(s)
+        // A big swing since the last episode, up or down, makes a better episode.
+        let change = abs(pnl - (s.lastValue ?? 0)) / max(s.spent, 50)
         var quality = 0.6 + min(1.6, change * 3) + (pnl > 0 ? 0.2 : 0)
         if let rip { quality = max(quality, Self.contentQuality(type: .pullReveal, value: rip.bestValue)) }
-        let won = value >= s.goal - 0.001
+        let won = pnl > 0
         if finale, won { quality += Balance.pnlWinBonus }
         let day = data.day - s.startDay + 1
         let ripped = rip.map { ", rip of \($0.packs) pack\($0.packs == 1 ? "" : "s"), best \($0.bestName)" } ?? ""
-        let subject = "\(s.name), day \(day): \(money(value)) (\(signedMoney(pnl)))\(ripped)\(finale ? won ? ", goal reached" : ", the result" : "")"
-        data.shorts.series[si].lastValue = value
+        let subject = "\(s.name), day \(day): spent \(money(s.spent)), worth \(money(worth)) (\(signedMoney(pnl)))\(ripped)\(finale ? ", the result" : "")"
+        data.shorts.series[si].lastValue = pnl
         let post = postShort(seriesID: s.id, subject: subject, quality: quality, long: finale, finale: finale, sponsored: sponsored)
         if post != nil, finale {
             data.shorts.series.removeAll { $0.id == s.id }
-            log("The P&L challenge is over: \(money(s.start)) became \(money(value)).")
+            log("The P&L challenge is over: \(money(s.spent)) spent, worth \(money(worth)), \(signedMoney(pnl)).")
             save()
         }
         return post
@@ -559,6 +608,7 @@ extension GameStore {
         guard hasAccount else { return }
         var r = data.shorts.reveals.first { $0.id == ledgerID } ?? GradingReveal(id: ledgerID, day: data.day, company: company)
         r.cards += 1
+        r.cardIDs = (r.cardIDs ?? []) + [card.id]
         if card.grade?.grade == 10 { r.tens += 1 }
         if card.grade?.blackLabel == true || card.grade?.pristine == true { r.special += 1 }
         r.before += before
@@ -587,6 +637,7 @@ extension GameStore {
                              quality: Self.revealQuality(r), long: false, finale: false, sponsored: sponsored)
         if post != nil, let i = data.shorts.reveals.firstIndex(where: { $0.id == id }) {
             data.shorts.reveals[i].posted = true
+            revealChallengeGrades(r.cardIDs ?? [])
             save()
         }
         return post
@@ -601,8 +652,8 @@ extension GameStore {
         var kept: [ShortSeries] = []
         for var s in data.shorts.series {
             if s.format.daily {
-                // The start day with no episode yet is not a missed day.
-                if s.lastEpisodeDay != today && s.startDay != today {
+                // The start day with no episode yet is not a missed day. A day that is not scheduled is not missed.
+                if s.lastEpisodeDay != today && s.startDay != today && isScheduled(s, day: today) {
                     s.missed += 1
                     s.momentum = max(1, s.momentum - Balance.momentumMissed)
                 }
@@ -612,7 +663,7 @@ extension GameStore {
                         data.social.followers = max(0, data.social.followers - lost)
                         data.social.authenticity = max(0, data.social.authenticity - Balance.seriesDeadAuthenticity)
                     }
-                    lines.append("\(s.name) died after \(Balance.seriesDeadAfter) days with no episode. Followers and authenticity dropped.")
+                    lines.append("\(s.name) died after \(Balance.seriesDeadAfter) scheduled days with no episode. Followers and authenticity dropped.")
                     continue
                 }
             } else if let last = s.lastEpisodeDay, today > last, (today - last) % 7 == 0 {
@@ -621,6 +672,7 @@ extension GameStore {
             kept.append(s)
         }
         data.shorts.series = kept
+        lines += fatigueEndDay()
         data.shorts.reveals.removeAll { today - $0.day >= Balance.revealDays }
         if let v = data.shorts.vlog, v.day <= today { data.shorts.vlog = nil }
         if today - data.shorts.lastPayDay >= Balance.viewPayDays {

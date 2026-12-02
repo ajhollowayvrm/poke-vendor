@@ -966,14 +966,16 @@ final class GameTests {
 
     private func shorts() {
         fresh()
-        store.startPnL(start: 500, goal: 5, days: 30)
+        store.startPnL(days: 30)
         for _ in 0..<3 { store.addTestPack() }
         let packs = store.data.sealed.filter { $0.source == "Test pack" }
-        guard store.series(.pnl) != nil, packs.count == 3 else { return check(false, "the P&L test did not start") }
+        guard let started = store.series(.pnl), packs.count == 3 else { return check(false, "the P&L test did not start") }
+        check(abs(store.challengeValue(started)) < 0.01, "a new P&L challenge did not start at $0")
         func cash() -> Double { store.series(.pnl)?.cash ?? 0 }
+        func spent() -> Double { store.series(.pnl)?.spent ?? 0 }
 
         store.addToChallenge([packs[0].id])
-        check(abs(cash() - (500 - packs[0].paid)) < 0.01, "adding a pack moved the challenge cash to \(money(cash()))")
+        check(abs(spent() - packs[0].paid) < 0.01, "adding a pack added \(money(spent())) to the costs, not what was paid")
 
         let formats = store.recordableSeries([packs[1]])
         check(formats == [.pnl], "a pack that can join the challenge records for \(formats)")
@@ -982,6 +984,18 @@ final class GameTests {
         let model = ripAll([packs[1]])
         let pulled = store.data.raw.filter { $0.ripID == model.ripID }
         check(!pulled.isEmpty && pulled.allSatisfy { store.isChallengeItem($0.id) }, "the pulls of a challenge pack did not join it")
+        if let s = store.series(.pnl) {
+            check(abs(store.challengeValue(s) - (store.challengeWorth(s) - s.spent)) < 0.01, "the P&L is not the worth less the costs")
+        }
+        // A graded challenge card: the fee is a cost, and the card counts raw until its reveal posts.
+        if let graded = pulled.min(by: { $0.realMarket < $1.realMarket }) {
+            let before = spent()
+            store.chargeChallengeGrading([graded.id: 25])
+            check(abs(spent() - before - 25) < 0.01 && store.series(.pnl)?.gradeHold?[graded.id] != nil, "a grading fee did not count, or the card did not hold its raw value")
+            store.revealChallengeGrades([graded.id])
+            check(store.series(.pnl)?.gradeHold?[graded.id] == nil, "a posted reveal did not add the grade")
+        }
+        check(store.challengeBlock(pulled[0].id) != nil, "a card joined the challenge without a rip")
 
         if let card = pulled.max(by: { $0.realMarket < $1.realMarket }) {
             let before = cash()
@@ -1000,6 +1014,41 @@ final class GameTests {
         let hit = RipEpisode(packs: 1, spent: 5, bestValue: 150, bestName: "Test card", hitCardID: nil)
         check(store.postRipEpisode(hit) != nil, "the Rip until I hit finale did not post")
         check(store.series(.ripUntil) == nil, "the rip series stayed after its finale")
+
+        // An old P&L challenge keeps its P&L under the $0 rules.
+        var old = ShortSeries(format: .pnl, name: "Old", startDay: store.day)
+        old.start = 100
+        old.cash = 150
+        store.data.shorts.series = [old]
+        store.migrateSeries()
+        if let s = store.series(.pnl) { check(abs(store.challengeValue(s) - 50) < 0.01, "an old challenge lost its P&L in the move to $0") }
+
+        // Schedules: a day that is not scheduled is not a missed day.
+        fresh()
+        let weekends = SeriesSchedule(kind: .weekends)
+        store.startRipSeries(target: 500, schedule: weekends)
+        guard let s = store.series(.ripUntil) else { return check(false, "a scheduled series did not start") }
+        let monday = (store.day / 7 + 1) * 7
+        store.data.shorts.series = [ShortSeries(format: .ripUntil, name: s.name, startDay: monday - 7, schedule: weekends)]
+        store.data.day = monday
+        _ = store.shortsEndDay()
+        check(store.series(.ripUntil)?.missed == 0, "a weekday counted as a missed day for a weekend series")
+        store.data.day = monday + 5
+        _ = store.shortsEndDay()
+        check(store.series(.ripUntil)?.missed == 1, "a scheduled Saturday with no episode was not a missed day")
+        check(SeriesSchedule(kind: .chosen, days: []).isValid == false, "a schedule with no day can start")
+
+        // Creator fatigue: an episode adds it, the night takes some off, and 100 is a burnout.
+        store.data.shorts.fatigue = 98
+        store.addFatigue(long: false, factor: 1)
+        check(store.burnedOut && store.shortBlock(nil, long: false) != nil, "fatigue at 100 did not burn the creator out")
+        for _ in 0...Balance.burnoutDays {
+            _ = store.fatigueEndDay()
+            store.data.day += 1
+        }
+        check(!store.burnedOut && abs(store.fatigue - Balance.fatigueAfterBurnout) < 0.01, "the burnout did not end with fatigue at 50")
+        _ = store.fatigueEndDay()
+        check(abs(store.fatigue - (Balance.fatigueAfterBurnout - Balance.fatigueRecovery)) < 0.01, "the night did not lower fatigue")
     }
 
     // MARK: - Bulk unlist (docs/08-ui-direction.md, Bulk unlist)
@@ -2020,25 +2069,24 @@ final class GameTests {
 
     // MARK: - Record today's episode (docs/32-short-form-video.md)
 
-    /// An item bought before the P&L challenge joins at today's market. One bought during it joins at its price paid.
+    /// Every ripped item costs the P&L challenge what the player paid, an old item too (docs/52-series-update.md).
     private func seriesJoin() {
         fresh()
-        store.startPnL(start: 1_000, goal: 2, days: 14)
+        store.startPnL(days: 14)
         guard let s = store.series(.pnl), let product = SetLibrary.catalog.first(where: { $0.market > 20 && $0.market < 300 }),
               let old = store.addTestProduct(product.id), let new = store.addTestProduct(product.id),
               let i = store.data.sealed.firstIndex(where: { $0.id == old.id }) else {
             return check(false, "no P&L challenge or product for the join test")
         }
         store.data.sealed[i].acquiredDay = s.startDay - 1
-        let market = store.market(of: store.data.sealed[i])
         check(store.challengeBlock(old.id) == nil, "an older item cannot join the challenge: \(store.challengeBlock(old.id) ?? "")")
-        check(abs(store.joinCost(old.id) - market) < 0.01, "an older item joins at \(money(store.joinCost(old.id))), not its market \(money(market))")
+        check(abs(store.joinCost(old.id) - old.paid) < 0.01, "an older item joins at \(money(store.joinCost(old.id))), not what was paid \(money(old.paid))")
         check(abs(store.joinCost(new.id) - new.paid) < 0.01, "a new item joins at \(money(store.joinCost(new.id))), not its price \(money(new.paid))")
         let items = store.data.sealed.filter { $0.id == old.id || $0.id == new.id }
         check(store.recordableSeries(items).contains(.pnl), "the P&L challenge cannot record a rip of these items")
         store.prepareRecording(items, for: [.pnl])
-        let cash = store.series(.pnl)?.cash ?? 0
-        check(abs(1_000 - cash - market - new.paid) < 0.01, "the challenge cash is \(money(cash)) after the join")
+        let spent = store.series(.pnl)?.spent ?? 0
+        check(abs(spent - old.paid - new.paid) < 0.01, "the challenge costs are \(money(spent)) after the join")
         check(store.isChallengeItem(old.id) && store.isChallengeItem(new.id), "the recorded items did not join the challenge")
     }
 

@@ -151,6 +151,7 @@
 		697C57E1692D53608533B285 /* Losses.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA2426C0050E11BB75D79A1E /* Losses.swift */; };
 		698B4217C58A357D7D697A6F /* double-crisis.json in Resources */ = {isa = PBXBuildFile; fileRef = 1718AD49ACFAC7CB8765DBE9 /* double-crisis.json */; };
 		6D1B44A2BAF21D26EF791583 /* expedition-base-set.json in Resources */ = {isa = PBXBuildFile; fileRef = 17793FF1EF0947404D07714D /* expedition-base-set.json */; };
+		6D9425092125FD0E39A2D08F /* pokedex.json in Resources */ = {isa = PBXBuildFile; fileRef = 9ADC7149D90BD04093DB2489 /* pokedex.json */; };
 		6E2A8D52A0ECA681B52E1AB6 /* Bills.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8512BA8F17AEC4183B414F02 /* Bills.swift */; };
 		70DF3A3E570528BDFD6AA2D0 /* gym-heroes.json in Resources */ = {isa = PBXBuildFile; fileRef = DEFF895D495560C72743EFB4 /* gym-heroes.json */; };
 		72C182746A4405977ED499E5 /* unseen-forces.json in Resources */ = {isa = PBXBuildFile; fileRef = A0F8FE73178F1D0515A4ECD8 /* unseen-forces.json */; };
@@ -199,6 +200,7 @@
 		8B93B7752A835F53E31C6494 /* BusinessAccountViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86B93740442EC563F4B1841D /* BusinessAccountViews.swift */; };
 		8BE6DCC1F148B3943D8C0127 /* PackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11814C73AA917A111DD8EC6A /* PackView.swift */; };
 		8C190C529EDF9E2919F7750F /* CreditCardViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 623110907A0603E754303863 /* CreditCardViews.swift */; };
+		8D9CD92A923D609114A13F02 /* SeriesSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = A51B1197436685A0909B3D55 /* SeriesSchedule.swift */; };
 		9051563439DF4BC0856C9957 /* StoreOpening.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A2BADDF7157E101C4CE6CC6 /* StoreOpening.swift */; };
 		90D63B86C64FE5FAC5353460 /* PrintRuns.swift in Sources */ = {isa = PBXBuildFile; fileRef = E31479E39C7B363F7E989E45 /* PrintRuns.swift */; };
 		916AD6EC6D7E3822A7EAA51E /* CardStoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 693B97517632F808C60DEBC0 /* CardStoreView.swift */; };
@@ -568,6 +570,7 @@
 		9A10F5C4AE81F84DCCB0FB86 /* ShowSetupStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowSetupStage.swift; sourceTree = "<group>"; };
 		9A3F8FDD2CE737F599D33A89 /* Haggling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Haggling.swift; sourceTree = "<group>"; };
 		9A433BDD5A3BD9A5C9E8F46A /* VendingViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VendingViews.swift; sourceTree = "<group>"; };
+		9ADC7149D90BD04093DB2489 /* pokedex.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = pokedex.json; sourceTree = "<group>"; };
 		9B2447127F65338C5A35C8B0 /* champions-path.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "champions-path.json"; sourceTree = "<group>"; };
 		9C25C4A7C5553E5A77DE8ACA /* Meetups.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Meetups.swift; sourceTree = "<group>"; };
 		9DC6A7C92B5A8D55CF5286FD /* detective-pikachu.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "detective-pikachu.json"; sourceTree = "<group>"; };
@@ -581,6 +584,7 @@
 		A2FEE93EA960D45592596386 /* Travel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Travel.swift; sourceTree = "<group>"; };
 		A39B2444807A7273767AF2EA /* RentedSpace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RentedSpace.swift; sourceTree = "<group>"; };
 		A3F552694C9F4F5D41E1A6AC /* fossil-1st-edition.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "fossil-1st-edition.json"; sourceTree = "<group>"; };
+		A51B1197436685A0909B3D55 /* SeriesSchedule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeriesSchedule.swift; sourceTree = "<group>"; };
 		A54CEBF267C5CF60E282DE79 /* journey-together.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "journey-together.json"; sourceTree = "<group>"; };
 		A57A043178AAD3F6388A8E3D /* StoreStaff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreStaff.swift; sourceTree = "<group>"; };
 		A6EF564C070D1FD83CA14733 /* CaseOpenSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaseOpenSheet.swift; sourceTree = "<group>"; };
@@ -1015,6 +1019,7 @@
 				5BC5E06D2611E27D5195B7E9 /* Sales.swift */,
 				9E806A5D2CAC20EF3493CB08 /* Seasons.swift */,
 				A19EB692CB2316D200691A6C /* SellerLevels.swift */,
+				A51B1197436685A0909B3D55 /* SeriesSchedule.swift */,
 				4473746B05B5FA0E51C41885 /* SetData.swift */,
 				DB2DF2F13CFBE2D91FD804A1 /* ShopEncounters.swift */,
 				5AD99836073CF32159E62094 /* Shorts.swift */,
@@ -1068,6 +1073,7 @@
 				D5A73274FF00A599902EDFFF /* cases.json */,
 				33CED089D9AD4D92AB2AAA7C /* catalog.json */,
 				459FE3BD9876271D53A9CD87 /* destamp.json */,
+				9ADC7149D90BD04093DB2489 /* pokedex.json */,
 				383520ADD17820B56C2198FB /* set-index.json */,
 				7A7341C8A80847AE81A54F71 /* Sets */,
 			);
@@ -1341,6 +1347,7 @@
 				DB212A7D96AAEC02B3230909 /* plasma-freeze.json in Resources */,
 				1491A903A92DB128281D9D47 /* plasma-storm.json in Resources */,
 				11FAB08F8FB8CBC9E40A5676 /* platinum.json in Resources */,
+				6D9425092125FD0E39A2D08F /* pokedex.json in Resources */,
 				DE127BF53B694C9C1ADE6494 /* pokemon-go.json in Resources */,
 				CE1998E35759637232B010E7 /* power-keepers.json in Resources */,
 				EB3B2F38020CF5410186DF4C /* primal-clash.json in Resources */,
@@ -1525,6 +1532,7 @@
 				470F79925CFB90DC77F29629 /* SellGradeSheets.swift in Sources */,
 				0A643BCAA312B20EC1CDD5C0 /* SellerLevelViews.swift in Sources */,
 				D2F5C9B1B5E98D88EF09F65C /* SellerLevels.swift in Sources */,
+				8D9CD92A923D609114A13F02 /* SeriesSchedule.swift in Sources */,
 				4D1A679475A8125D7E29A1C8 /* SetData.swift in Sources */,
 				1F4DF34D41F7780E560BF034 /* SetSections.swift in Sources */,
 				A12FA90603696A823D4B70CE /* SettingsView.swift in Sources */,
