@@ -347,7 +347,7 @@ struct LadderBox: View {
                     Spacer()
                     Button("Pay \(money(p.amount))") { store.payPayable(p.id) }
                         .buttonStyle(.bordered).controlSize(.small)
-                        .disabled(!store.canAfford(p.amount))
+                        .disabled(store.balance(store.distributorAccount) < p.amount - 0.001)
                 }
             }
             Divider().overlay(Theme.line)
@@ -394,7 +394,7 @@ struct OpeningBox: View {
         switch id {
         case "license" where p?.licenseReadyDay == nil:
             Button("File") { store.fileLicense() }.buttonStyle(.bordered).controlSize(.small)
-                .disabled(!store.canAfford(Balance.licenseFee))
+                .disabled(!store.bizAfford(Balance.licenseFee))
         case "inspection" where !(p?.inspectionPassed ?? true):
             Button(p?.inspectionFailed == true ? "Fix & book" : "Book") { store.bookInspection() }.buttonStyle(.bordered).controlSize(.small)
                 .disabled(store.inspectionBlock != nil)
@@ -402,7 +402,7 @@ struct OpeningBox: View {
             Button("Set up") { store.setupPOS() }.buttonStyle(.bordered).controlSize(.small)
         case "buzz" where !(p?.buzzDone ?? true):
             Button("Buy") { store.preOpeningBuzz() }.buttonStyle(.bordered).controlSize(.small)
-                .disabled(!store.canAfford(Balance.buzzCost))
+                .disabled(!store.bizAfford(Balance.buzzCost))
         default:
             EmptyView()
         }
@@ -420,7 +420,7 @@ struct InvestorBox: View {
                     .font(.caption)
                 Button("Buy them out · \(money(store.investorBuyoutCost))") { store.buyOutInvestor() }
                     .buttonStyle(.bordered)
-                    .disabled(!store.canAfford(store.investorBuyoutCost))
+                    .disabled(!store.bizAfford(store.investorBuyoutCost))
             }
         }
     }

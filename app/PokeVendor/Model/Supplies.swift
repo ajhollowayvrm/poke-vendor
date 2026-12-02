@@ -155,7 +155,7 @@ extension GameStore {
         defer { restore() }
         guard packs > 0 else { return nil }
         let total = supplyPackPrice(item) * Double(packs)
-        guard canAfford(total) else { return "You need \(money(total)). You have \(money(cash))." }
+        guard canAfford(total) else { return "You need \(money(total)). You can spend \(money(spendable(from: activeAccount)))." }
         let pieces = item.packSize * packs
         addLedger(-total, .supplies, "\(pieces) \(item.name.lowercased()) · Supplies")
         var s = data.supplies

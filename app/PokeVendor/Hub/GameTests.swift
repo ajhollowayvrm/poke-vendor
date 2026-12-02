@@ -3569,6 +3569,21 @@ final class GameTests {
         _ = store.cardEndDay()
         check(store.card?.grace == true && store.card?.onTimeStreak == 1 && store.data.debt.score > score, "a statement paid in full was not on time")
         check((store.card?.owed ?? 1) < 0.01 && abs(store.data.cash - (cash - 100)) < 0.01, "the payment did not move cash to the card")
+        // A part payment of the statement meets the minimum but loses the grace period.
+        do {
+            let restore = store.payAsBuyer()
+            store.addLedger(-1_000 + 100, .sealed, "Test buy on the card")
+            restore()
+        }
+        store.testSetCardStatementDay(store.day)
+        _ = store.cardEndDay()
+        let statement = store.card?.statementBalance ?? 0
+        store.payCard(statement / 2)
+        check(abs(store.cardStatementLeft - statement / 2) < 0.01, "a part payment counted two times against the statement")
+        store.data.debt.card?.dueDay = today
+        _ = store.cardEndDay()
+        check(store.card?.grace == false && store.card?.missed == 0, "a half payment kept the grace period")
+        store.payCard(store.card?.owed ?? 0)
         // A missed minimum: a fee, no grace, and interest.
         store.setCardAutopay(.off)
         do {
@@ -3658,6 +3673,38 @@ final class GameTests {
         }
         _ = store.debtEndDay()
         check(store.data.debt.loans.first?.missed == 0 && (store.card?.owed ?? 0) > before, "the card did not pay the gap of a loan payment")
+        // A cancelled order refunds each part to the account that paid it, and the cash back of the card part comes off.
+        fresh()
+        store.data.cash = 50
+        store.setCardPayMode(.cardFirst)
+        var box = SealedItem(setSlug: "prismatic-evolutions", name: "Test box", packs: 9, paid: 120, acquired: .now, source: "Test")
+        box.status = .onTheWay(daysLeft: 3, store: .pokemonCenter)
+        store.data.sealed.append(box)
+        store.addLedger(-1_100, .sealed, "Test order")
+        store.addDropOrder(item: box, source: "Pokemon Center", bot: false, refund: 1_100, deliveryDays: 3)
+        let cashAfterBuy = store.data.cash
+        if let order = store.dropOrder(for: box.id) { _ = store.cancelOrder(order) }
+        check(abs((store.card?.owed ?? 1) - 0) < 0.01 && abs(store.data.cash - (cashAfterBuy + 100)) < 0.01,
+              "a cancelled split order did not refund the card part to the card and the cash part to cash")
+        // Authentication and grading fees split through the pay mode, so the cash never goes below zero.
+        fresh()
+        store.data.cash = 3
+        store.setCardPayMode(.cardFirst)
+        if let p = SetLibrary.set("prismatic-evolutions").prints.first(where: { ($0.market ?? 0) > 2 }) {
+            store.addTestCard(p)
+            store.addTestCard(p)
+        }
+        if let first = store.data.raw.last?.id {
+            store.authenticate([first])
+            check(store.data.cash >= -0.001 && (store.card?.owed ?? 0) > 0, "the authentication fee did not go on the card")
+        }
+        let owedBefore = store.card?.owed ?? 0
+        if let second = store.data.raw.first(where: { $0.status == nil })?.id,
+           let tier = Balance.gradingTiers[.cgc]?.first(where: { $0.minCards <= 1 }) {
+            store.submit([second], to: .cgc, tier: tier)
+            check(store.data.cash >= -0.001 && (store.card?.owed ?? 0) > owedBefore, "the grading fee did not go on the card")
+        }
+        store.setCardPayMode(.cash)
         // An old save's line of credit moves onto the card.
         fresh()
         let lineDay = store.day

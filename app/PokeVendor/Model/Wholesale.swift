@@ -109,8 +109,8 @@ extension GameStore {
         // A player with a store buys from a distributor with the business account: the hobby account and the secondary
         // wholesaler both (Model/BusinessAccount.swift). Without a store, the player's own account pays.
         let account = distributorAccount
-        guard onTerms || balance(account) >= requested - 0.001 else {
-            return "You need \(money(requested)). \(account == .business ? "The business account has" : "You have") \(money(balance(account)))."
+        guard onTerms || canPay(requested, from: account) else {
+            return "You need \(money(requested)). \(account == .business ? "The business account has" : "You can spend") \(money(spendable(from: account)))."
         }
         // 1. The fill roll. Read every value into locals first.
         let hot = isHot(offer.product)
@@ -139,7 +139,15 @@ extension GameStore {
         // 2. The charge, for the filled cases only.
         let total = offer.casePrice * Double(filled)
         let orderName = "\(filled) case\(filled == 1 ? "" : "s") of \(offer.product.name)"
-        addLedger(-total, .wholesale, "\(orderName) · Distributor", account: account)
+        // The player's own account (no store) follows the card rules. An order on terms names its account, so it never splits.
+        if account == .personal, !onTerms {
+            let restore = paying(from: .personal)
+            addLedger(-total, .wholesale, "\(orderName) · Distributor")
+            restore()
+        } else {
+            lastCardPart = 0
+            addLedger(-total, .wholesale, "\(orderName) · Distributor", account: account)
+        }
         if onTerms { takeOnTerms(total, label: orderName) }
         // 3. The missing-shipment roll. No items, no hot records, no rep credit, no spend.
         #if DEBUG
@@ -148,7 +156,8 @@ extension GameStore {
         let missing = Double.random(in: 0..<1) < Balance.wholesaleMissingChance
         #endif
         if missing {
-            registerMissingShipment(name: orderName, refund: total, learnIn: Balance.wholesaleDeliveryDays, account: account)
+            registerMissingShipment(name: orderName, refund: total, learnIn: Balance.wholesaleDeliveryDays, account: account,
+                                    cardPart: lastCardPart)
             log("Ordered \(orderName) from the distributor for \(money(total)). It should arrive in \(Balance.wholesaleDeliveryDays) days.", cash: -total)
             save()
             return nil
@@ -209,7 +218,7 @@ extension GameStore {
         guard split.closesDay >= data.day else { return "The split closed." }
         guard boxes > 0, boxes <= splitLimit(split) - split.mine else { return "You can take up to \(splitLimit(split)) boxes." }
         let total = split.pricePerBox * Double(boxes)
-        guard canAfford(total) else { return "You need \(money(total)). You have \(money(cash))." }
+        guard canAfford(total) else { return "You need \(money(total)). You can spend \(money(spendable(from: activeAccount)))." }
         guard let product = SetLibrary.product(split.productID) else { return "The product is gone." }
         addLedger(-total, .wholesale, "\(boxes) box\(boxes == 1 ? "" : "es") · case split with \(split.organizer)")
         data.splits[i].mine += boxes
@@ -287,6 +296,6 @@ extension GameStore {
 extension GameStore {
     /// True when a distributor order of this amount can go through: on net-30 terms, or paid by the distributor account.
     func canAffordWholesale(_ amount: Double) -> Bool {
-        (buyingOnTerms && termsBlock(amount) == nil) || balance(distributorAccount) >= amount - 0.001
+        (buyingOnTerms && termsBlock(amount) == nil) || canPay(amount, from: distributorAccount)
     }
 }

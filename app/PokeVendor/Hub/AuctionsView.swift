@@ -141,7 +141,7 @@ struct AuctionsView: View {
             .font(.caption).foregroundStyle(Theme.muted)
         let held = store.committedBids(account: store.buyAccount)
         if held > 0 {
-            Text("Your top bids hold \(money(held)) of your cash. A new bid can use \(money(max(0, store.buyCash - held))).")
+            Text("Your top bids hold \(money(held)). A new bid can use \(money(max(0, store.spendable(from: store.buyAccount) - held))).")
                 .font(.caption.monospaced()).foregroundStyle(Theme.cyan)
         }
         ForEach(store.ebayLots) { lot in lotRow(lot) }

@@ -180,7 +180,7 @@ struct ShowDetailView: View {
                             .controlSize(.large)
                             .disabled(!store.canAfford(Balance.vendorKitCost))
                             if !store.canAfford(Balance.vendorKitCost) {
-                                Text("You have \(money(store.cash)).").font(.caption).foregroundStyle(Theme.orange)
+                                Text("\(store.payWithCard ? "You can spend" : "You have") \(money(store.spendable)).").font(.caption).foregroundStyle(Theme.orange)
                             }
                         }
                     } else if show.lastBookingDay >= store.day {
@@ -192,7 +192,7 @@ struct ShowDetailView: View {
                         .controlSize(.large)
                         .disabled(!store.canBook(show))
                         if !store.canAfford(show.tableFee) {
-                            Text("You have \(money(store.cash)).").font(.caption).foregroundStyle(Theme.orange)
+                            Text("\(store.payWithCard ? "You can spend" : "You have") \(money(store.spendable)).").font(.caption).foregroundStyle(Theme.orange)
                         }
                     } else {
                         Text("Tables are sold out. You can still walk in on the day and buy on the floor.")

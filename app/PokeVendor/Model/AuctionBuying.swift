@@ -306,10 +306,11 @@ extension GameStore {
         let least = minimumBid(lot)
         if max < least - 0.004 { return "The lowest bid you can place is \(money(least))." }
         let total = lotTotal(lot, hammer: max)
-        let free = cash - committedBids(except: lot.id)
-        if total > free {
-            let held = cash - free
-            return "If you win at \(money(max)), you pay \(money(total)). You have \(money(cash))\(held > 0 ? ", and your other top bids hold \(money(held))" : "")."
+        // The cash, plus the card's room when the card pays for buys (Model/CreditCard.swift).
+        let power = spendable(from: activeAccount)
+        let held = committedBids(except: lot.id)
+        if total > power - held {
+            return "If you win at \(money(max)), you pay \(money(total)). You can spend \(money(power))\(held > 0 ? ", and your other top bids hold \(money(held))" : "")."
         }
         return nil
     }
@@ -328,7 +329,7 @@ extension GameStore {
         let restore = payAsBuyer()
         defer { restore() }
         guard let price = lot.buyNow, lot.endDay >= data.day, lot.playerMax == nil else { return false }
-        return lotView(lot).bids == 0 && lotTotal(lot, hammer: price) <= cash - committedBids(except: lot.id)
+        return lotView(lot).bids == 0 && lotTotal(lot, hammer: price) <= spendable(from: activeAccount) - committedBids(except: lot.id)
     }
 
     /// Buys a lot at its Buy It Now price. The lot closes.

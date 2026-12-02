@@ -131,7 +131,11 @@ struct BillsBox: View {
                         .buttonStyle(.bordered)
                         .tint(bill.urgent ? Theme.orange : Theme.cyan)
                         .controlSize(.small)
-                        .disabled(store.balance(from) < bill.amount - 0.001)
+                        // A grading bill follows the card rules (payGradingBill). Taxes and distributor bills are cash only.
+                        .disabled({
+                            if case .grading = payment { return !store.canPay(bill.amount, from: from) }
+                            return store.balance(from) < bill.amount - 0.001
+                        }())
                     } else if store.hasBusinessAccount {
                         Text(bill.account == .business ? "The business account pays it on its day." : "Your own account pays it on its day.")
                             .font(.caption2).foregroundStyle(Theme.muted)

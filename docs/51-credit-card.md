@@ -54,7 +54,15 @@ The card is a money account. A buy on the card raises the card balance. The cash
 - The business account never uses the card. Store costs stay on the business account.
 - A buy on the card keeps its ledger category, so income tax counts it as a cost on the day of the buy. A payment to
   the card is a transfer: it is not a cost and not income.
-- A refund of a buy that the card paid goes back to the card.
+- A refund goes back the way the buy paid. The card part goes back to the card, and its cash back comes off. The rest goes
+  to the account that paid. This covers cancelled Pokemon Center and Target.com orders, missing distributor shipments,
+  and short plug shipments.
+- **The graders** follow the card rules of the account they charge. The Card account pays with the card, then cash.
+  The player's own account follows the Pay with choice. PSA bills, CGC and BGS fees, and the authenticator all split.
+- **The distributor** before a store follows the Pay with choice. With a store, the business account pays it, and the
+  card is never used.
+- **Business costs** (the license, the buzz, the investor buyout, distributor bills) check the business account only.
+- **The lease** is cash only, because the seed money is a transfer into the business account.
 
 ## The statement
 

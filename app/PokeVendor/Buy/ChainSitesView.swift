@@ -90,7 +90,7 @@ struct ChainSitesView: View {
 
     private func attempt(_ offer: StoreOffer, bot: Bool) {
         guard store.canAffordBuy(offer.price) else {
-            message = "You need \(money(offer.price)). You have \(money(store.buyCash))."
+            message = "You need \(money(offer.price)). You can spend \(money(store.spendable(from: store.buyAccount)))."
             return
         }
         let used = { store.data.retail.targetAttemptDay == store.day ? store.data.retail.targetAttempts : 0 }

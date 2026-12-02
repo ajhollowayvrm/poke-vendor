@@ -222,7 +222,7 @@ struct StoreView: View {
     private func purchase(_ offer: StoreOffer, bot: Bool = false) {
         let total = offer.price + offer.shipping
         guard store.canAffordBuy(total) else {
-            message = "You need \(money(total)). You have \(money(store.buyCash))."
+            message = "You need \(money(total)). You can spend \(money(store.spendable(from: store.buyAccount)))."
             return
         }
         if store_ == .pokemonCenter {

@@ -298,7 +298,8 @@ extension GameStore {
     /// The player's own cash pays the cost to sign and the seed money for the business account.
     func canSignLease(_ location: StoreLocation, term: Int, investor: Bool = false, seed: Double = 0) -> Bool {
         data.cardStore == nil && storeRequirementsMet
-            && canAfford(location.upfront(term: term) - (investor ? investorMoney(location) : 0) + seed)
+            // The seed money moves into the business account as a transfer, so only cash can pay it.
+            && canAffordCash(location.upfront(term: term) - (investor ? investorMoney(location) : 0) + seed)
     }
 
     /// Signs the lease for `term` periods of 28 days: the first rent, the deposit, and the build-out. The store opens

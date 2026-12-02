@@ -332,7 +332,7 @@ struct HubView: View {
         }
         if store.daysUntilRent <= Balance.rentWarningDays {
             out.append(HubAlert(id: "rent", icon: "house",
-                                text: "Rent of \(money(store.rentNow)) is due in \(store.daysUntilRent) day\(store.daysUntilRent == 1 ? "" : "s"). You have \(money(store.cash)).",
+                                text: "Rent of \(money(store.rentNow)) is due in \(store.daysUntilRent) day\(store.daysUntilRent == 1 ? "" : "s"). \(store.payWithCard ? "You can spend" : "You have") \(money(store.spendable)).",
                                 color: store.canAfford(store.rentNow) ? Theme.cyan : Theme.orange, action: { showBills = true }))
         }
         if let shop = store.cardStore, let days = store.daysUntilStoreRent, days <= Balance.rentWarningDays {

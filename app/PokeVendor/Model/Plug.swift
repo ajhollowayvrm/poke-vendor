@@ -19,6 +19,9 @@ struct PlugOrder: Codable, Identifiable, Hashable {
     /// Fixed when the order goes in, so the order row can show the risk the player took.
     let vanishChance: Double
     var state: PlugOrderState = .waiting
+    /// The account that paid, and the part that the card paid. A short shipment refunds to them. Nil: cash, no card.
+    var account: MoneyAccount?
+    var cardPart: Double?
     /// The units that arrived.
     var shippedUnits: Int?
     var deliveredIDs: [UUID] = []
@@ -127,7 +130,7 @@ extension GameStore {
         guard plugOpen, cases > 0, cases <= Balance.plugMaxCases else { return nil }
         let total = offer.casePrice * Double(cases)
         guard total <= Balance.plugMaxOrder else { return "The plug does not take orders over \(money(Balance.plugMaxOrder))." }
-        guard canAfford(total) else { return "You need \(money(total)). You have \(money(cash))." }
+        guard canAfford(total) else { return "You need \(money(total)). You can spend \(money(spendable(from: activeAccount)))." }
         let chance = plugVanishChance(total: total)
         let name = data.plug.name ?? "The plug"
         let today = data.day
@@ -135,6 +138,8 @@ extension GameStore {
         addLedger(-total, .grayMarket, "\(cases) case\(cases == 1 ? "" : "s") of \(offer.product.name) · \(name) · prepaid")
         var order = PlugOrder(productID: offer.product.id, productName: offer.product.name, cases: cases, caseUnits: offer.caseSize,
                               unitPrice: offer.unitPrice, total: total, orderedDay: today, arrivesDay: arrives, vanishChance: chance)
+        order.account = activeAccount == .personal ? nil : activeAccount
+        order.cardPart = lastCardPart >= 0.005 ? lastCardPart : nil
         order.actID = recordHiddenAct(.plugPurchase, weight: max(0.3, min(2.0, total / 2000)),
                                       note: "Bought \(cases) case\(cases == 1 ? "" : "s") of \(offer.product.name) from \(name)",
                                       sourceID: order.id)
@@ -196,7 +201,9 @@ extension GameStore {
             let shipped = short ? max(1, Int(Double(ordered) * Double.random(in: Balance.plugShortShare))) : ordered
             if shipped < ordered {
                 let refund = o.unitPrice * Double(ordered - shipped)
-                addLedger(refund, .grayMarket, "Short shipment refund · \(o.productName)")
+                // The refund goes back the way the order paid, in the same share between the card and the rest.
+                refundPurchase(refund, cardPart: o.total > 0 ? (o.cardPart ?? 0) * refund / o.total : 0, category: .grayMarket,
+                               label: "Short shipment refund · \(o.productName)", account: o.account)
                 lines.append("The plug came up short: \(shipped) of \(ordered) units. It sent back \(money(refund)).")
             }
             var ids: [UUID] = []

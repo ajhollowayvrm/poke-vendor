@@ -146,14 +146,15 @@ extension GameStore {
     var cardPayAccount: MoneyAccount { card?.tier == .business && hasBusinessAccount ? .business : .personal }
 
     /// What is still due on the current statement: the minimum and the statement balance, less the payments since.
+    /// A payment already lowers `owed`, so `owed` only caps the result. It must not count the payment a second time.
     var cardMinimumLeft: Double {
         guard let c = card, c.dueDay != nil else { return 0 }
-        return max(0, min(c.minimumDue, c.owed) - c.paidSinceStatement)
+        return max(0, min(c.minimumDue - c.paidSinceStatement, c.owed))
     }
 
     var cardStatementLeft: Double {
         guard let c = card, c.dueDay != nil else { return 0 }
-        return max(0, min(c.statementBalance, c.owed) - c.paidSinceStatement)
+        return max(0, min(c.statementBalance - c.paidSinceStatement, c.owed))
     }
 
     /// Pays the card from the pay account. Returns the amount paid.
@@ -407,6 +408,39 @@ extension GameStore {
     private static let cashOnlyCategories: Set<LedgerEntry.Category> = [
         .loan, .interest, .businessInterest, .transfer, .tax, .startingCapital, .sale, .paymentFees,
     ]
+
+    func isCashOnly(_ category: LedgerEntry.Category) -> Bool { Self.cashOnlyCategories.contains(category) }
+
+    /// True when a cost from `account` can be paid now, with the card rules of that account (`canAfford`).
+    func canPay(_ amount: Double, from account: MoneyAccount) -> Bool {
+        let restore = paying(from: account)
+        defer { restore() }
+        return canAfford(amount)
+    }
+
+    /// What a buy from `account` can spend now: the cash, plus the card's room when the card pays there.
+    func spendable(from account: MoneyAccount) -> Double {
+        switch resolve(account) {
+        case .card: (card?.available ?? 0) + max(0, data.cash)
+        case .personal: spendable
+        case .business: balance(.business)
+        }
+    }
+
+    /// Refunds a buy. The card part goes back to the card, and the cash back of that part comes off. The rest goes to
+    /// `account` (the account that paid; the player's own when the card account paid).
+    func refundPurchase(_ amount: Double, cardPart: Double?, category: LedgerEntry.Category, label: String, account: MoneyAccount?) {
+        let onCard = hasCard ? cardCents(min(amount, max(0, cardPart ?? 0))) : 0
+        if onCard >= 0.005, let c = card {
+            addLedger(onCard, category, label + " · to card", account: .card)
+            let reward = onCard * c.tier.reward(category)
+            data.debt.card?.rewardsPending = max(0, c.rewardsPending - reward)
+        }
+        let rest = cardCents(amount - onCard)
+        guard rest >= 0.005 else { return }
+        let to: MoneyAccount = account == .business ? .business : .personal
+        addLedger(rest, category, label, account: to)
+    }
 
     /// The card part and the cash part of a cost, or nil when the cost does not touch the card. `account` is the account
     /// that the cost resolved to. The card account (a buy screen set to Card) pays what the card can, then cash. The

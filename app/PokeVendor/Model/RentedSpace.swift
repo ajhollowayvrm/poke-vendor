@@ -252,7 +252,7 @@ extension GameStore {
         }
         // The rent on its day. An unpaid rent ends the rental, and the items come home.
         for r in data.rentals where today >= r.nextRentDay {
-            if balance(.personal) >= r.spot.rent - 0.001 {
+            if canPay(r.spot.rent, from: .personal) {
                 addLedger(-r.spot.rent, .rent, "Rent · \(r.spot.title)")
                 if let i = data.rentals.firstIndex(where: { $0.spot == r.spot }) { data.rentals[i].nextRentDay += Balance.rentalDays }
                 lines.append("You paid \(money(r.spot.rent)) rent for \(r.spot.name).")
@@ -328,8 +328,8 @@ extension GameStore {
     /// The rentals whose rent comes soon while the personal account cannot pay it, for a hub alert.
     var rentalsAtRisk: [Rental] {
         let today = data.day
-        let cash = balance(.personal)
-        return data.rentals.filter { $0.nextRentDay - today <= Balance.rentalWarningDays && cash < $0.spot.rent - 0.001 }
+        // The same check as the rent day: the cash, plus the card when a pay mode uses it.
+        return data.rentals.filter { $0.nextRentDay - today <= Balance.rentalWarningDays && !canPay($0.spot.rent, from: .personal) }
     }
 }
 

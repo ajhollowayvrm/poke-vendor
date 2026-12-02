@@ -963,7 +963,7 @@ struct GradingBillsBox: View {
                     if bill.held {
                         Button("Pay \(money(bill.amount))") { store.payGradingBill(bill.id) }
                             .primaryButton()
-                            .disabled(store.balance(store.gradingAccount) < bill.amount - 0.001)
+                            .disabled(!store.canPay(bill.amount, from: store.gradingAccount))
                     } else {
                         Text(money(bill.amount)).font(.subheadline.monospaced())
                     }

@@ -329,7 +329,7 @@ struct StoreRunView: View {
                 HStack {
                     Text(s.rawValue).font(.title2.bold())
                     Spacer()
-                    Text("Cash \(money(store.cash))").font(.caption.monospaced())
+                    Text(store.payWithCard ? "Cash + card \(money(store.spendable))" : "Cash \(money(store.cash))").font(.caption.monospaced())
                 }
                 if s.isHunt {
                     VStack(alignment: .leading, spacing: 4) {

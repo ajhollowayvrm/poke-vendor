@@ -16,6 +16,8 @@ struct DrawingEntry: Codable, Identifiable, Hashable {
 struct DropOrder: Codable, Identifiable, Hashable {
     /// The account that paid. The refund of a cancelled order goes back to it. Nil: the player's own.
     var account: MoneyAccount?
+    /// The part of the buy that the card paid. The refund sends it back to the card. Nil: none.
+    var cardPart: Double?
     var id = UUID()
     let itemID: UUID
     /// "Pokemon Center" or "Target.com".
@@ -60,6 +62,8 @@ struct MissingShipment: Codable, Identifiable, Hashable {
     var noticed = false
     /// The account that paid for the order. The refund goes back to it (Model/BusinessAccount.swift).
     var account: MoneyAccount?
+    /// The part of the order that the card paid. Nil: none.
+    var cardPart: Double?
 }
 
 /// A drawing that the player can enter now. Not saved: the seed makes it.
@@ -193,6 +197,8 @@ extension GameStore {
                               chance: bot ? Balance.dropCancelBotChance : Balance.dropCancelChance, refund: refund, bot: bot)
         // The buy runs inside payAsBuyer, so the active account is the one that paid.
         order.account = activeAccount == .personal ? nil : activeAccount
+        // `addDropOrder` runs right after the buy's ledger entry, so `lastCardPart` is that buy's card part.
+        order.cardPart = lastCardPart >= 0.005 ? lastCardPart : nil
         data.retail.dropOrders.append(order)
     }
 
@@ -208,7 +214,8 @@ extension GameStore {
         default: return nil
         }
         data.sealed.removeAll { $0.id == id }
-        addLedger(order.refund, .sealed, "Order cancelled · \(order.name) · \(order.source)", account: order.account ?? .personal)
+        refundPurchase(order.refund, cardPart: order.cardPart, category: .sealed, label: "Order cancelled · \(order.name) · \(order.source)",
+                       account: order.account)
         if order.bot {
             recordHiddenAct(.botOrderCancelled, weight: 0.5, note: "\(order.source) flagged your bot order for \(order.name)")
         }
@@ -256,11 +263,12 @@ extension GameStore {
 
     /// The order is lost on the way. `learnIn` is the days until the player learns it: the normal delivery days.
     /// The refund comes `missingShipmentRefundDays` after that.
-    func registerMissingShipment(name: String, refund: Double, learnIn: Int, account: MoneyAccount? = nil) {
+    func registerMissingShipment(name: String, refund: Double, learnIn: Int, account: MoneyAccount? = nil, cardPart: Double? = nil) {
         let notice = data.day + learnIn
         data.retail.missingShipments.append(MissingShipment(name: name, noticeDay: notice,
                                                             refundDay: notice + Balance.missingShipmentRefundDays, refund: refund,
-                                                            account: account == .personal ? nil : account))
+                                                            account: account == .personal ? nil : account,
+                                                            cardPart: (cardPart ?? 0) >= 0.005 ? cardPart : nil))
     }
 
     /// Tells the player about a lost order, and pays each refund once. A refund counts as a wholesale credit, so it
@@ -276,7 +284,7 @@ extension GameStore {
         let paid = all.filter { $0.refundDay <= today }
         data.retail.missingShipments = all.filter { $0.refundDay > today }
         for s in paid {
-            addLedger(s.refund, .wholesale, "Missing shipment refund · \(s.name)", account: s.account ?? .personal)
+            refundPurchase(s.refund, cardPart: s.cardPart, category: .wholesale, label: "Missing shipment refund · \(s.name)", account: s.account)
             lines.append("The distributor refunded \(money(s.refund)) for the missing \(s.name).")
         }
         return lines

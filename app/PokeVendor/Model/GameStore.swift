@@ -347,6 +347,8 @@ final class GameStore {
     /// The account that money uses now, when a call sets it (`asBusiness`, Model/BusinessAccount.swift). Nil: the
     /// counter session decides, or the personal account.
     @ObservationIgnored var accountOverride: MoneyAccount?
+    /// The card part of the last cost that `addLedger` split or put on the card. A refund uses it (`refundPurchase`).
+    @ObservationIgnored var lastCardPart = 0.0
     /// The counter session that runs now at the player's store. Its money uses the business account.
     @ObservationIgnored weak var counterSession: ShowSession?
     /// The visit that runs now, on screen or stepped out of. The save holds its snapshot (Model/EventResume.swift).
@@ -526,14 +528,22 @@ final class GameStore {
     @discardableResult
     func addLedger(_ amount: Double, _ category: LedgerEntry.Category, _ label: String, pending: Bool = false,
                    account: MoneyAccount? = nil) -> UUID {
-        let resolved = resolve(account)
+        var resolved = resolve(account)
+        // A buy screen set to Card puts only costs of buys on the card. Income and cash-only money stay cash.
+        if account == nil, resolved == .card, amount >= 0 || isCashOnly(category) { resolved = .personal }
         // A cost with no named account can split between the card and cash (Model/CreditCard.swift, cardParts). A call
         // that names the account (a card payment, a cash advance, the statement) posts to that account only.
-        if account == nil, !pending, amount < 0, let parts = cardParts(cost: -amount, category: category, account: resolved) {
+        if account == nil, amount < 0 { lastCardPart = 0 }
+        if account == nil, amount < 0, let parts = cardParts(cost: -amount, category: category, account: resolved) {
             let split = parts.card >= 0.005 && parts.cash >= 0.005
+            let hasCash = parts.cash >= 0.005
             var id: UUID?
-            if parts.card >= 0.005 { id = addLedger(-parts.card, category, label + (split ? " · on card" : ""), account: .card) }
-            if parts.cash >= 0.005 { id = addLedger(-parts.cash, category, label + (split ? " · in cash" : ""), account: .personal) }
+            // The returned entry is the last part. Only that part is pending, so a grader or an authenticator can find it.
+            if parts.card >= 0.005 {
+                id = addLedger(-parts.card, category, label + (split ? " · on card" : ""), pending: pending && !hasCash, account: .card)
+            }
+            if hasCash { id = addLedger(-parts.cash, category, label + (split ? " · in cash" : ""), pending: pending, account: .personal) }
+            lastCardPart = parts.card
             if let id { return id }
         }
         let business = resolved == .business
@@ -1446,8 +1456,9 @@ final class GameStore {
         let fee = gradingFee(tier, company) * Double(cards.count)
         let days = gradingDays(tier, company)
         let label = "\(cards.count) card\(cards.count == 1 ? "" : "s") to \(company.rawValue) \(tier.name)"
-        // A grader that takes the fee now charges the grading account (the card on file).
-        if !company.billsOnReturn, balance(gradingAccount) < fee - 0.001 { return }
+        // A grader that takes the fee now charges the grading account (the card on file), with the card rules of that
+        // account: the card account pays with the card, then cash; the player's own account follows the pay mode.
+        if !company.billsOnReturn, !canPay(fee, from: gradingAccount) { return }
         // PSA bills when the grades come back. The order's ID ties its cards to the bill (docs/10, Paying PSA).
         let orderID: UUID
         if company.billsOnReturn {
@@ -1455,7 +1466,9 @@ final class GameStore {
             data.gradingBills.append(GradingBill(id: orderID, company: company, tier: tier.name, cards: cards.count, amount: fee,
                                                  dueDay: data.day + days))
         } else {
-            orderID = addLedger(-fee, .grading, label, pending: true, account: gradingAccount)
+            let restore = paying(from: gradingAccount)
+            orderID = addLedger(-fee, .grading, label, pending: true)
+            restore()
         }
         for i in data.raw.indices where ids.contains(data.raw[i].id) && Self.gradable(data.raw[i].status) {
             data.raw[i].status = .atGrader(company: company, tier: tier.name, daysLeft: days, ledgerID: orderID)
