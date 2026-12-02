@@ -64,7 +64,7 @@ struct HubView: View {
             RipView(items: session.items, store: store, hitsOnly: session.hitsOnly, recording: session.recording) { nav.rip = nil }
         }
         .fullScreenCover(item: $nav.showDay) { session in
-            ShowDayView(show: session.show, store: store) { nav.showDay = nil }
+            ShowDayView(session: session.session) { nav.showDay = nil }
                 .saleReceipts()
         }
         .onAppear {
@@ -751,7 +751,7 @@ struct HubView: View {
                     if let event = store.activeEvent, event.show?.id == show.id {
                         nav.encounter = EncounterSession(session: event)
                     } else if store.canGoToShowToday, let started = store.startShowDay() {
-                        nav.showDay = ShowDaySession(show: started)
+                        nav.showDay = ShowDaySession(show: started, store: store)
                     } else {
                         nav.path.append(.show(show.id))
                     }

@@ -8,12 +8,8 @@ struct ShowDayView: View {
     @State private var rip: RipSession?
     let onClose: () -> Void
 
-    init(show: CardShow, store: GameStore, onClose: @escaping () -> Void) {
-        _session = State(initialValue: ShowSession(show: show, store: store))
-        self.onClose = onClose
-    }
-
-    /// Any venue: a meet, league night, a sale, or an opportunity.
+    /// Any venue: a show, a meet, league night, a sale, or an opportunity. The caller builds the session once
+    /// (`ShowDaySession`, `EncounterSession`), because this init runs each time the parent body runs.
     init(session: ShowSession, onClose: @escaping () -> Void) {
         _session = State(initialValue: session)
         self.onClose = onClose
@@ -88,6 +84,11 @@ struct ShowDayView: View {
             }
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: session.justBought?.id)
+        #if DEBUG
+        .task {
+            if ProcessInfo.processInfo.arguments.contains("-showbench") { await ShowAutoplay.run(session) }
+        }
+        #endif
         .onAppear {
             // The visit is the active event: the save holds it, and the hub can bring it back (docs/40-resume-events.md).
             store.enterEvent(session)

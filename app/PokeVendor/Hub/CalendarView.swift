@@ -201,7 +201,7 @@ struct ShowDetailView: View {
                     }
                     if show.covers(store.day) {
                         Button {
-                            if let started = store.startShowDay() { nav.showDay = ShowDaySession(show: started) }
+                            if let started = store.startShowDay() { nav.showDay = ShowDaySession(show: started, store: store) }
                         } label: {
                             Text(show.booked ? "Go to the show" : "Walk in · \(money(show.size.entryFee))")
                                 .frame(maxWidth: .infinity)

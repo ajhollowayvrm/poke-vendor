@@ -374,8 +374,7 @@ enum VendorFloor {
             add(12...18) { sealed(from: sealedPool(vintage: 0.3, older: 0.35), kind: kind) }
             // One case 20% of the time (docs/12, Cases). The show start rolls its fake, like every item.
             if Double.random(in: 0..<1) < Balance.dealerCaseChance,
-               let p = SetLibrary.catalog.filter({ Balance.wholesaleKinds.contains($0.kind) && Balance.modernSets.contains($0.homeSlug)
-                                                   && !$0.isStoreExclusive && CaseMath.units($0) != nil }).randomElement(),
+               let p = casePool.randomElement(),
                let units = CaseMath.units(p) {
                 let market = CaseMath.market(p, units: units)
                 var item = VendorItem(goods: .sealed(p), price: price(market, kind), market: market)
@@ -455,10 +454,23 @@ enum VendorFloor {
         return roll < vintage ? Balance.vintageSets : roll < vintage + older ? Balance.olderSets : Balance.modernSets
     }
 
+    /// The products a sealed dealer can bring as a case. The list does not change, so it is built once.
+    private static let casePool = SetLibrary.catalog.filter {
+        Balance.wholesaleKinds.contains($0.kind) && Balance.modernSets.contains($0.homeSlug) && !$0.isStoreExclusive && CaseMath.units($0) != nil
+    }
+
+    /// One random product of the sets, with a market in range. The market is slow to compute, so the pick shuffles the
+    /// products first and computes the market only until one fits. Each product that fits has the same chance.
     private static func sealed(from sets: [String], kind: VendorKind, maxMarket: Double = .infinity) -> VendorItem? {
-        let products = SetLibrary.catalog.filter { sets.contains($0.homeSlug) && $0.market > 0 && $0.market <= maxMarket }
-        guard let product = products.randomElement() else { return nil }
-        return VendorItem(goods: .sealed(product), price: price(product.market, kind), market: product.market)
+        var seen: Set<String> = []
+        let products = sets.filter { seen.insert($0).inserted }.flatMap { SetLibrary.products(homeSlug: $0) }
+        for product in products.shuffled() {
+            let market = product.market
+            if market > 0 && market <= maxMarket {
+                return VendorItem(goods: .sealed(product), price: price(market, kind), market: market)
+            }
+        }
+        return nil
     }
 
     /// A hit from the sets. Cheaper cards are more common, so a big card is a real find.

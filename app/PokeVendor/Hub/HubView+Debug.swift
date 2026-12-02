@@ -2,6 +2,17 @@ import SwiftUI
 
 #if DEBUG
 extension HubView {
+    /// A big save for the speed aids: 3,000 raw cards, 300 sealed items, and 500 slabs.
+    private func fillBenchSave() {
+        store.startRun()
+        let prints = SetLibrary.set("prismatic-evolutions").prints
+        for i in 0..<3000 { store.data.raw.append(OwnedCard(print: prints[i % prints.count], setSlug: "prismatic-evolutions", acquired: .now, paid: nil, ripID: nil)) }
+        for _ in 0..<300 { _ = store.addTestProduct("565630") }
+        // Slabs too: the auction-house entries and the market pulse scan them.
+        for i in 0..<500 { _ = store.addTestSlab(prints[i % prints.count], grade: SlabGrade(company: .psa, grade: 9)) }
+        store.refreshLots()
+    }
+
     /// Screenshot aid: `-demo` rips a pack at launch.
     func runDemo() {
         let args = ProcessInfo.processInfo.arguments
@@ -23,14 +34,16 @@ extension HubView {
             return
         }
         // Speed aid: `-bench` fills a big save and times the hub's storage and auction numbers.
+        // Speed aid: `-showbench` opens a regional show on the big save and plays it (Show/ShowAutoplay.swift).
+        if args.contains("-showbench") {
+            fillBenchSave()
+            store.addTestCash(20_000)
+            store.addTestShow(.regional)
+            if let show = store.startShowDay() { nav.showDay = ShowDaySession(show: show, store: store) }
+            return
+        }
         if args.contains("-bench") {
-            store.startRun()
-            let prints = SetLibrary.set("prismatic-evolutions").prints
-            for i in 0..<3000 { store.data.raw.append(OwnedCard(print: prints[i % prints.count], setSlug: "prismatic-evolutions", acquired: .now, paid: nil, ripID: nil)) }
-            for _ in 0..<300 { _ = store.addTestProduct("565630") }
-            // Slabs too: the auction-house entries and the market pulse scan them.
-            for i in 0..<500 { _ = store.addTestSlab(prints[i % prints.count], grade: SlabGrade(company: .psa, grade: 9)) }
-            store.refreshLots()
+            fillBenchSave()
             func time(_ name: String, _ f: () -> Any) {
                 let t = Date()
                 for _ in 0..<20 { _ = f() }
@@ -303,7 +316,7 @@ extension HubView {
             if store.showStock.sealed.count < 3 {
                 for id in ["593294", "593294", "593355", "593466", "565638"] { store.addTestProduct(id) }
             }
-            if let show = store.startShowDay() { nav.showDay = ShowDaySession(show: show) }
+            if let show = store.startShowDay() { nav.showDay = ShowDaySession(show: show, store: store) }
         }
         // Screenshot aid: `-browse` opens trade night as a player who only browses. `-browsefloor` opens the binders.
         if args.contains("-browse") || args.contains("-browsefloor") {

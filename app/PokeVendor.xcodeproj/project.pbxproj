@@ -156,6 +156,7 @@
 		70DF3A3E570528BDFD6AA2D0 /* gym-heroes.json in Resources */ = {isa = PBXBuildFile; fileRef = DEFF895D495560C72743EFB4 /* gym-heroes.json */; };
 		72C182746A4405977ED499E5 /* unseen-forces.json in Resources */ = {isa = PBXBuildFile; fileRef = A0F8FE73178F1D0515A4ECD8 /* unseen-forces.json */; };
 		7596F82261D15C4D25D7DA64 /* Condition.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAFC1AB6090289298D64A7E6 /* Condition.swift */; };
+		75CD57C5B5E4F3B780CFD012 /* ShowAutoplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 575E2E7733B14394577A82A1 /* ShowAutoplay.swift */; };
 		75EC48BEDB2DC3BCA32D8ABA /* CalloutViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186173697205F56B279E1419 /* CalloutViews.swift */; };
 		764DDD1B888525828922C2F5 /* StoreTrips.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5185A7DA52A2C0423DF7B9B2 /* StoreTrips.swift */; };
 		76C05A5741135E258BF8809F /* Sales.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BC5E06D2611E27D5195B7E9 /* Sales.swift */; };
@@ -481,6 +482,7 @@
 		55AB0D2FABBE0297520AD440 /* StreamView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamView.swift; sourceTree = "<group>"; };
 		56E647BE8C027106C56398C6 /* team-up.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "team-up.json"; sourceTree = "<group>"; };
 		56EE5582CFBBA45162D5DFFC /* stormfront.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = stormfront.json; sourceTree = "<group>"; };
+		575E2E7733B14394577A82A1 /* ShowAutoplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowAutoplay.swift; sourceTree = "<group>"; };
 		57BDC5003DC71C23C0479421 /* MasterSets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MasterSets.swift; sourceTree = "<group>"; };
 		57C938A56BB535142EA1BE4B /* Shows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shows.swift; sourceTree = "<group>"; };
 		585A7A8FDDE5569CC01A874D /* EventResume.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventResume.swift; sourceTree = "<group>"; };
@@ -723,6 +725,7 @@
 				DFCAA7018CABF3E161025536 /* CoinFlipView.swift */,
 				EEB33981612CBC52FCFA0A2B /* CollectionBuyViews.swift */,
 				D5AA5DD4E1BD96EE50971780 /* CounterEventViews.swift */,
+				575E2E7733B14394577A82A1 /* ShowAutoplay.swift */,
 				E20845FB5280BA69E0BC46DC /* ShowDayView.swift */,
 				0F00430F0834556CB005AAA2 /* ShowFloorStage.swift */,
 				72F1BB13FF5067254ABE6CDE /* ShowGoodsDetail.swift */,
@@ -1548,6 +1551,7 @@
 				20BDD6C4DF69AA6B6AFD2C47 /* ShopEncounters.swift in Sources */,
 				403146ABA26241C2139E9290 /* Shorts.swift in Sources */,
 				E52E815BE6C24DE5EBA27591 /* ShortsViews.swift in Sources */,
+				75CD57C5B5E4F3B780CFD012 /* ShowAutoplay.swift in Sources */,
 				0DEB20EFC77A0CE1EDB51B4E /* ShowDayView.swift in Sources */,
 				F02229EEA06E9E4ACAC5F2AE /* ShowFloorStage.swift in Sources */,
 				C3659F9450E024207098B552 /* ShowGoodsDetail.swift in Sources */,

@@ -139,7 +139,8 @@ private struct FoldingGroup<Content: View>: View {
             .buttonStyle(.plain)
             .accessibilityLabel("\(title), \(folded ? "folded" : "open")")
             if !folded {
-                VStack(spacing: 0) { content() }
+                // Lazy: a group can hold thousands of rows, and only the rows on the screen are built.
+                LazyVStack(spacing: 0) { content() }
                     .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }

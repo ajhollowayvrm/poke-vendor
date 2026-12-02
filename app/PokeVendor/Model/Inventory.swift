@@ -96,8 +96,16 @@ enum SetLibrary {
 
     static func product(_ id: String?, in slug: String = "") -> Product? {
         guard let id else { return nil }
-        return catalog.first { $0.id == id }
+        return productsByID[id]
     }
+
+    /// The products of a set, by the set of their first pack (`Product.homeSlug`).
+    static func products(homeSlug slug: String) -> [Product] { productsBySlug[slug] ?? [] }
+
+    private static let productsBySlug: [String: [Product]] = Dictionary(grouping: catalog, by: \.homeSlug)
+
+    /// The catalog by product ID, for a fast lookup. With a duplicate ID, the first product wins, as in a scan.
+    private static let productsByID: [String: Product] = Dictionary(catalog.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
 
     /// The products that hold promo cards. A one-pack blister with a promo is not a loose pack: it breaks into its pack
     /// and its promo (docs/38-loose-packs-and-straight-buys.md).

@@ -150,7 +150,7 @@ struct DayPlanView: View {
             if store.travel(to: .home) == nil { message = store.departureBlock(to: .home) ?? "You cannot go now." }
         case .show:
             if store.canGoToShowToday, let started = store.startShowDay() {
-                nav.showDay = ShowDaySession(show: started)
+                nav.showDay = ShowDaySession(show: started, store: store)
             } else { message = "You cannot go to the show now." }
         case .sale(let id):
             if let sale = store.salesToday.first(where: { $0.id == id }) {

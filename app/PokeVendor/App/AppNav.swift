@@ -51,7 +51,12 @@ struct StoreRunSession: Identifiable {
 
 struct ShowDaySession: Identifiable {
     let id = UUID()
-    let show: CardShow
+    /// The session is built once, here. A view init runs each time the hub body runs, so it must not build one.
+    let session: ShowSession
+
+    @MainActor init(show: CardShow, store: GameStore) {
+        session = ShowSession(show: show, store: store)
+    }
 }
 
 struct RipSession: Identifiable {
