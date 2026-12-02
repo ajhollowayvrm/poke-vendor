@@ -56,5 +56,24 @@ enum ShowAutoplay {
         let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("showbench.txt")
         try? log.write(to: url, atomically: true, encoding: .utf8)
     }
+
+    /// Changes the cash by a cent 30 times, and writes the time of each change with its SwiftUI update to
+    /// `Documents/churn.txt`. Run it with `-route` to measure one screen.
+    static func churn(_ store: GameStore) async {
+        try? await Task.sleep(for: .seconds(3))
+        var times: [Double] = []
+        for i in 0..<30 {
+            try? await Task.sleep(for: .milliseconds(400))
+            let start = CACurrentMediaTime()
+            store.addTestCash(i % 2 == 0 ? 0.01 : -0.01)
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(1))
+            times.append((CACurrentMediaTime() - start) * 1000)
+        }
+        let sorted = times.sorted()
+        let line = "CHURN median \(String(format: "%.1f", sorted[sorted.count / 2])) ms max \(String(format: "%.1f", sorted.last ?? 0)) ms\n"
+        let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("churn.txt")
+        try? line.write(to: url, atomically: true, encoding: .utf8)
+    }
 }
 #endif

@@ -54,7 +54,7 @@ struct ShowDayView: View {
         }
         .sheet(item: Bindable(session).reveal) { MysteryRevealView(reveal: $0) }
         .fullScreenCover(item: $rip) { rip in
-            RipView(items: rip.items, store: store) { self.rip = nil }
+            RipView(session: rip, store: store) { self.rip = nil }
         }
         .overlay(alignment: .bottom) {
             if let item = session.justBought {

@@ -462,12 +462,14 @@ extension GameStore {
     /// The calendar entries for a day: the player's bids that close, and the house auctions with a catalog.
     func lotEntries(day: Int) -> [CalendarEntry] {
         var out: [CalendarEntry] = []
-        let mine = openLots.filter { $0.playerMax != nil && $0.endDay == day }
+        // One pass: the open lots that close on this day. The calendar calls this for each of its 42 days.
+        let closing = day >= data.day ? data.auctionLots.filter { $0.endDay == day } : []
+        let mine = closing.filter { $0.playerMax != nil }
         if !mine.isEmpty {
             out.append(CalendarEntry(kind: .auction, title: "Your bids close",
                                      detail: mine.prefix(2).map(\.name).joined(separator: ", ") + (mine.count > 2 ? " and \(mine.count - 2) more" : "")))
         }
-        for house in AuctionHouse.allCases where openLots.contains(where: { $0.venue == .house(house) && $0.endDay == day }) {
+        for house in AuctionHouse.allCases where closing.contains(where: { $0.venue == .house(house) }) {
             out.append(CalendarEntry(kind: .auction, title: "\(house.rawValue) catalog auction", detail: "Bid in Auctions"))
         }
         return out

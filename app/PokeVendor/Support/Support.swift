@@ -82,7 +82,17 @@ enum Destamp {
 
 final class ImageStore: @unchecked Sendable {
     static let shared = ImageStore()
-    private let cache = NSCache<NSURL, UIImage>()
+    /// The decoded images, up to about 150 MB. Each image costs its decoded size, so the cache drops the oldest
+    /// images when the player scrolls through thousands of cards.
+    private let cache: NSCache<NSURL, UIImage> = {
+        let cache = NSCache<NSURL, UIImage>()
+        cache.totalCostLimit = 150 * 1024 * 1024
+        return cache
+    }()
+
+    private static func cost(_ image: UIImage) -> Int {
+        Int(image.size.width * image.scale * image.size.height * image.scale * 4)
+    }
 
     func cached(_ url: URL) -> UIImage? {
         cache.object(forKey: url as NSURL)
@@ -99,7 +109,7 @@ final class ImageStore: @unchecked Sendable {
         let fixed = Destamp.apply(loaded, url: url)
         let image = upright ? Self.upright(fixed) : fixed
         let prepared = await image.byPreparingForDisplay() ?? image
-        cache.setObject(prepared, forKey: url as NSURL)
+        cache.setObject(prepared, forKey: url as NSURL, cost: Self.cost(prepared))
         return prepared
     }
 
@@ -125,7 +135,7 @@ final class ImageStore: @unchecked Sendable {
         guard let (data, _) = try? await URLSession.shared.data(from: url), let loaded = UIImage(data: data),
               let cut = Self.cutOut(loaded) else { return nil }
         let prepared = await cut.byPreparingForDisplay() ?? cut
-        cache.setObject(prepared, forKey: key as NSURL)
+        cache.setObject(prepared, forKey: key as NSURL, cost: Self.cost(prepared))
         return prepared
     }
 
@@ -228,5 +238,18 @@ struct SeededRandom {
     mutating func next() -> CGFloat {
         state = state &* 6364136223846793005 &+ 1442695040888963407
         return CGFloat((state >> 33) % 10_000) / 10_000
+    }
+}
+
+extension Sequence {
+    /// Sorts by a key that is computed once for each element. Use it when the key is slow, as a market price is: a
+    /// comparator that computes the key runs it about 2·n·log n times. Equal keys keep their order.
+    func sorted<Key>(byKey key: (Element) -> Key, by areInIncreasingOrder: (Key, Key) -> Bool) -> [Element] {
+        // The sort moves positions, not elements: an element such as OwnedCard is large to copy.
+        let items = Array(self)
+        let keys = items.map(key)
+        return items.indices
+            .sorted { areInIncreasingOrder(keys[$0], keys[$1]) || (!areInIncreasingOrder(keys[$1], keys[$0]) && $0 < $1) }
+            .map { items[$0] }
     }
 }

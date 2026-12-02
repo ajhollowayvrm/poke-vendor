@@ -69,6 +69,14 @@ struct RipSession: Identifiable {
     /// A Rip & Ship rip: the rip ID that the order holds, and the order. Every card goes to the buyer.
     var ripID = UUID()
     var shipOrder: RipShipOrder?
+    /// The rip's model. The first RipView init builds it, and each later init uses it again. A view init runs each
+    /// time the parent body runs, so a model built in the init would be a new rip each time.
+    let model = RipModelBox()
+}
+
+/// Holds a rip's model for its `RipSession`.
+final class RipModelBox {
+    var model: RipModel?
 }
 
 /// A meet, league night, a garage or estate sale, or an opportunity, in the show day screen.

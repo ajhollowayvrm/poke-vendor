@@ -12,8 +12,8 @@ struct PCSection: View {
     @Binding var selection: Set<UUID>
 
     var body: some View {
-        let sealed = store.data.sealed.filter(\.pc).sorted { store.market(of: $0) > store.market(of: $1) }
-        let cards = (store.data.slabs + store.data.raw).filter(\.pc).sorted { $0.market > $1.market }
+        let sealed = store.data.sealed.filter(\.pc).sorted(byKey: { store.market(of: $0) }, by: >)
+        let cards = (store.data.slabs + store.data.raw).filter(\.pc).sorted(byKey: \.market, by: >)
         VStack(spacing: 0) {
             if sealed.isEmpty && cards.isEmpty {
                 EmptyTab(text: "Your PC is empty. Select items in Inventory and tap PC. PC items can go to shows and meets, "
@@ -415,12 +415,12 @@ struct ShowcaseSection: View {
             if showStore {
                 caseView(cards: store.storeShowcaseCards, value: store.storeShowcaseValue,
                          note: "The store showcase sells at the store at each card's price, and brings more customers. A card on the shelf goes in where it is. A personal card moves to the store.",
-                         candidates: (store.data.slabs + store.data.raw).filter { $0.market >= Balance.showcaseMinValue && store.storeShowcaseBlock($0) == nil }.sorted { $0.market > $1.market },
+                         candidates: (store.data.slabs + store.data.raw).filter { $0.market >= Balance.showcaseMinValue && store.storeShowcaseBlock($0) == nil }.sorted(byKey: \.market, by: >),
                          add: { store.addToStoreShowcase($0) })
             } else if store.hasUpgrade(.showcaseCase) {
                 caseView(cards: store.showcaseCards, value: store.showcaseValue,
                          note: "Bring the table showcase to a show for more visitors and whales. A whale can ask to buy a card at its price.",
-                         candidates: (store.data.slabs + store.data.raw).filter { $0.market >= Balance.showcaseMinValue && store.showcaseBlock($0) == nil }.sorted { $0.market > $1.market },
+                         candidates: (store.data.slabs + store.data.raw).filter { $0.market >= Balance.showcaseMinValue && store.showcaseBlock($0) == nil }.sorted(byKey: \.market, by: >),
                          add: { store.addToShowcase($0) })
             } else {
                 VStack(spacing: 10) {

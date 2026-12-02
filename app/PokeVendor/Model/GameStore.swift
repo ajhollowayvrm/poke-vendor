@@ -333,12 +333,31 @@ struct DayReport: Identifiable {
 
 @MainActor @Observable
 final class GameStore {
-    var data: GameData
+    var data: GameData {
+        didSet { dataRevision &+= 1 }
+    }
+    /// Goes up on each change to `data`, in place or whole. A cache keys on it (`valueTotals`).
+    @ObservationIgnored private(set) var dataRevision = 0
+    /// Totals that price the whole collection, until `data` or the prices change (`memoized`).
+    @ObservationIgnored private var memo: [String: (key: [Int], value: Double)] = [:]
+
+    /// A total that prices the whole collection is slow, and the hub and the Inventory read it several times for each
+    /// change. This keeps the value until `data` or the price cycle changes.
+    func memoized(_ name: String, _ compute: () -> Double) -> Double {
+        let key = [dataRevision, PriceCycle.version]
+        if let hit = memo[name], hit.key == key { return hit.value }
+        let value = compute()
+        memo[name] = (key, value)
+        return value
+    }
     var report: DayReport?
     /// A notice from the last buy at a big store or camp: a heat hint or a ban. The view shows it, then clears it.
     var retailNotice: String?
     /// The peak viewers of the stream that runs now. A palm in a Rip & Ship rip reads it for its witnesses.
     @ObservationIgnored var currentStreamPeakViewers = 0
+    /// Where each raw card, slab, and sealed item is in `data` (`itemSlot(_:)`). A lookup checks its hit, so a stale
+    /// entry cannot give the wrong item.
+    @ObservationIgnored private var itemIndex: [UUID: ItemSlot] = [:]
     /// The hub's market pulse, by the day and the card counts (Model/HubSummary.swift). The trend moves only at End Day.
     @ObservationIgnored var hubMoverCache: (key: [Int], mover: HubMover?)?
     /// The gas price by day (Model/Travel.swift). The seeded walk is the same each time, so the cache never goes stale
@@ -610,7 +629,9 @@ final class GameStore {
         return false
     }
 
-    var marketValue: Double {
+    var marketValue: Double { memoized("marketValue") { computeMarketValue() } }
+
+    private func computeMarketValue() -> Double {
         data.sealed.reduce(0) { Self.soldToViewer($1.status) ? $0 : $0 + market(of: $1) }
             + data.raw.reduce(0) { Self.soldToViewer($1.status) ? $0 : $0 + $1.market }
             + data.slabs.reduce(0) { $0 + $1.market }
@@ -630,21 +651,57 @@ final class GameStore {
     var net: Double { marketValue - paid }
 
     /// Collection value counts the PC, the master sets, and the showcase (docs/03-currencies.md, Collection value).
-    var collectionValue: Double {
+    var collectionValue: Double { memoized("collectionValue") { computeCollectionValue() } }
+
+    private func computeCollectionValue() -> Double {
         data.sealed.filter(\.pc).reduce(0) { $0 + market(of: $1) }
             + data.raw.filter { $0.setAside && !Self.isInStore($0.status) }.reduce(0) { $0 + $1.market }
             + data.slabs.filter { $0.setAside && !Self.isInStore($0.status) }.reduce(0) { $0 + $1.market }
     }
 
+    /// The array and the position of an item in `data`.
+    enum ItemSlot { case raw(Int), slab(Int), sealed(Int) }
+
+    /// Finds an item in O(1) with the index. A miss or a stale hit scans once, and rebuilds the index if the item is
+    /// there. An ID that is not a raw card, a slab, or a sealed item costs one scan, as before the index.
+    func itemSlot(_ id: UUID) -> ItemSlot? {
+        if let slot = itemIndex[id], holds(slot, id) { return slot }
+        guard data.raw.contains(where: { $0.id == id }) || data.slabs.contains(where: { $0.id == id })
+                || data.sealed.contains(where: { $0.id == id }) else { return nil }
+        var index: [UUID: ItemSlot] = [:]
+        index.reserveCapacity(data.raw.count + data.slabs.count + data.sealed.count)
+        for (i, c) in data.raw.enumerated() { index[c.id] = .raw(i) }
+        for (i, c) in data.slabs.enumerated() { index[c.id] = .slab(i) }
+        for (i, item) in data.sealed.enumerated() { index[item.id] = .sealed(i) }
+        itemIndex = index
+        return index[id]
+    }
+
+    private func holds(_ slot: ItemSlot, _ id: UUID) -> Bool {
+        switch slot {
+        case .raw(let i): data.raw.indices.contains(i) && data.raw[i].id == id
+        case .slab(let i): data.slabs.indices.contains(i) && data.slabs[i].id == id
+        case .sealed(let i): data.sealed.indices.contains(i) && data.sealed[i].id == id
+        }
+    }
+
+    func sealedItem(_ id: UUID) -> SealedItem? {
+        if case .sealed(let i) = itemSlot(id) { return data.sealed[i] }
+        return nil
+    }
+
     func isPC(_ id: UUID) -> Bool {
-        data.sealed.contains { $0.id == id && $0.pc }
-            || data.raw.contains { $0.id == id && $0.pc }
-            || data.slabs.contains { $0.id == id && $0.pc }
+        switch itemSlot(id) {
+        case .raw(let i): data.raw[i].pc
+        case .slab(let i): data.slabs[i].pc
+        case .sealed(let i): data.sealed[i].pc
+        case nil: false
+        }
     }
 
     /// True when the item cannot go into a rip. An item that a game shop opened (`.openedAtShop`) can.
     func ripBlocked(_ id: UUID) -> Bool {
-        if let item = data.sealed.first(where: { $0.id == id }) {
+        if let item = sealedItem(id) {
             if case .openedAtShop = item.status { return false }
             return item.status != nil
         }
@@ -652,13 +709,20 @@ final class GameStore {
     }
 
     func hasStatus(_ id: UUID) -> Bool {
-        data.sealed.contains { $0.id == id && $0.status != nil }
-            || data.raw.contains { $0.id == id && $0.status != nil }
-            || data.slabs.contains { $0.id == id && $0.status != nil }
+        switch itemSlot(id) {
+        case .raw(let i): data.raw[i].status != nil
+        case .slab(let i): data.slabs[i].status != nil
+        case .sealed(let i): data.sealed[i].status != nil
+        case nil: false
+        }
     }
 
     func card(_ id: UUID) -> OwnedCard? {
-        data.raw.first { $0.id == id } ?? data.slabs.first { $0.id == id }
+        switch itemSlot(id) {
+        case .raw(let i): data.raw[i]
+        case .slab(let i): data.slabs[i]
+        default: nil
+        }
     }
 
     /// Moves items into the PC, or back to the regular Inventory. Only an item with no status moves into the PC.

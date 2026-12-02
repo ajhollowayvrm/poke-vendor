@@ -126,15 +126,16 @@ extension GameStore {
     /// What the business is worth now: the business account and the store's stock at market (the shelves and the back
     /// room), less what the business owes (distributor bills, customers' store credit, and the business sales tax).
     var businessWorth: Double {
-        let cards = (data.raw + data.slabs).filter { Self.isInStore($0.status) }.reduce(0) { $0 + $1.realMarket }
-        let sealed = data.sealed.filter { Self.isInStore($0.status) }.reduce(0) { $0 + realMarket(of: $1) }
-        return businessCash + cards + sealed - payablesTotal - storeCreditOwed - (data.taxes.businessSalesTaxOwed ?? 0)
+        businessCash + storeStockWorth - payablesTotal - storeCreditOwed - (data.taxes.businessSalesTaxOwed ?? 0)
     }
 
     /// The store's stock at market, for the Business tile.
     var storeStockWorth: Double {
-        (data.raw + data.slabs).filter { Self.isInStore($0.status) }.reduce(0) { $0 + $1.realMarket }
-            + data.sealed.filter { Self.isInStore($0.status) }.reduce(0) { $0 + realMarket(of: $1) }
+        memoized("storeStockWorth") {
+            data.raw.reduce(0) { Self.isInStore($1.status) ? $0 + $1.realMarket : $0 }
+                + data.slabs.reduce(0) { Self.isInStore($1.status) ? $0 + $1.realMarket : $0 }
+                + data.sealed.reduce(0) { Self.isInStore($1.status) ? $0 + realMarket(of: $1) : $0 }
+        }
     }
 
     // MARK: - Transfers

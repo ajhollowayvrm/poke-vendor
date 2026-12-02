@@ -215,7 +215,7 @@ struct StoreRunView: View {
         }
         .tint(Theme.cyan)
         .fullScreenCover(item: $rip) { session in
-            RipView(items: session.items, store: store) { rip = nil }
+            RipView(session: session, store: store) { rip = nil }
         }
         .sheet(isPresented: $leaving) { leaveSheet }
         .onAppear {

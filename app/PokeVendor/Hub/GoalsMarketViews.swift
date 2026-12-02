@@ -16,7 +16,8 @@ struct MarketView: View {
         let change: Double
     }
 
-    private var movers: [Mover] {
+    /// Slow: a trend for each card. The body reads it once.
+    private var computeMovers: [Mover] {
         (store.data.raw + store.data.slabs)
             .filter { $0.market >= 5 }
             .map { Mover(id: $0.id, name: $0.print.name, value: $0.market, change: $0.print.trend()) }
@@ -25,6 +26,7 @@ struct MarketView: View {
     }
 
     var body: some View {
+        let movers = computeMovers
         ScrollView {
             VStack(spacing: 14) {
                 DetailBox(title: "The card market") {

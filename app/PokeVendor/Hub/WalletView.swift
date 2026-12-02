@@ -114,6 +114,8 @@ struct WalletView: View {
                     ForEach(SellerPlatform.allCases, id: \.self) { SellerLevelLine(platform: $0) }
                 }
                 DetailBox(title: "Ledger") {
+                    // Lazy: the ledger keeps 182 days, which can be thousands of rows.
+                    LazyVStack(alignment: .leading, spacing: 8) {
                     ForEach(entries.reversed()) { entry in
                         HStack(alignment: .top) {
                             VStack(alignment: .leading, spacing: 2) {
@@ -131,6 +133,7 @@ struct WalletView: View {
                                 .foregroundStyle(entry.amount >= 0 ? Theme.green : Theme.text)
                         }
                         .padding(.vertical, 4)
+                    }
                     }
                 }
             }

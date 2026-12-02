@@ -60,7 +60,7 @@ struct StreamView: View {
             .presentationDetents([.medium, .large])
         }
         .fullScreenCover(item: $rip) { rip in
-            RipView(items: rip.items, store: store, allowedModes: [.normal, .fast], ripID: rip.ripID, shipOrder: rip.shipOrder,
+            RipView(session: rip, store: store, allowedModes: [.normal, .fast],
                     onHits: { hits, line in session.ripDone(hits: hits, ripShipLine: line) }) { self.rip = nil }
         }
         .confirmationDialog("End the stream?", isPresented: $confirmEnd, titleVisibility: .visible) {

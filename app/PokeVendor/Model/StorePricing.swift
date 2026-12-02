@@ -91,7 +91,8 @@ extension GameStore {
 
     /// The own price of a slab, as a share of market. Nil when it has none.
     func slabPrice(_ id: UUID) -> Double? {
-        data.slabs.first { $0.id == id }?.shelfFactor
+        if case .slab(let i) = itemSlot(id) { return data.slabs[i].shelfFactor }
+        return nil
     }
 
     /// The shelf price of a single with this market value. A slab can have its own price: see `storePrice(item:)`.
@@ -201,10 +202,10 @@ extension GameStore {
     /// order is cancelled, and reputation goes down.
     func settleOnlineListing(_ id: UUID, name: String) {
         var wouldSell = false
-        if let card = (data.raw + data.slabs).first(where: { $0.id == id }), Self.isInStore(card.status),
+        if let card = card(id), Self.isInStore(card.status),
            let listing = card.onlineListing ?? websiteListing(card) {
             wouldSell = rollSale(listing, card: card) != nil
-        } else if let item = data.sealed.first(where: { $0.id == id }), Self.isInStore(item.status),
+        } else if let item = sealedItem(id), Self.isInStore(item.status),
                   let listing = item.onlineListing {
             wouldSell = rollSale(listing, market: realMarket(of: item), sealed: true, name: item.name) != nil
         }

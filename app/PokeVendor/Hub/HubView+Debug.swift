@@ -44,10 +44,16 @@ extension HubView {
         }
         if args.contains("-bench") {
             fillBenchSave()
+            // The console can drop lines, so the lines also go to Documents/bench.txt.
+            var lines: [String] = []
+            func say(_ line: String) {
+                print(line)
+                lines.append(line)
+            }
             func time(_ name: String, _ f: () -> Any) {
                 let t = Date()
                 for _ in 0..<20 { _ = f() }
-                print("BENCH \(name): \(String(format: "%.2f", Date().timeIntervalSince(t) * 1000 / 20)) ms")
+                say("BENCH \(name): \(String(format: "%.2f", Date().timeIntervalSince(t) * 1000 / 20)) ms")
             }
             time("homeSpaceUsed") { store.homeSpaceUsed }
             time("storageUsed") { store.storageUsed }
@@ -67,9 +73,23 @@ extension HubView {
             time("store list drives") { LocalStore.allCases.map { store.drive(from: .home, to: .store($0), hour: 10).minutes }.count }
             for s in [LocalStore.target, .castle, .barnes, .walmart, .club, .topDeck] { store.addPlanStop(.store(s)) }
             time("plan rows 6 stops") { store.planRows.count }
+            // End Day with a store: 2,000 raw cards and the slabs on its shelves, timed once.
+            store.addTestCash(100_000)
+            store.testOpenCardStore(.mainStreet)
+            for i in store.data.raw.indices.prefix(2000) { store.data.raw[i].status = .inStore(since: store.day) }
+            for i in store.data.slabs.indices { store.data.slabs[i].status = .inStore(since: store.day) }
+            let t = Date()
+            store.endDay()
+            say("BENCH endDay with store: \(String(format: "%.0f", Date().timeIntervalSince(t) * 1000)) ms")
+            let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("bench.txt")
+            try? lines.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
             fflush(stdout)
             return
         }
+        // Speed aid: `-churn` changes the data 30 times and times each change with the next frame (Show/ShowAutoplay.swift).
+        if args.contains("-churn") { Task { await ShowAutoplay.churn(store) } }
+        // Speed aid: `-bigsave` fills the big save first, so a `-route` screen can be profiled on it.
+        if args.contains("-bigsave") { fillBenchSave() }
         // Screenshot aid: `-regular` makes every contact Regular first.
         if args.contains("-regular") { store.testMakeRegular() }
         // Screenshot aid: `-newscrew` makes today's store decision the news crew interview.

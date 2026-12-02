@@ -173,6 +173,8 @@ struct StepTier {
 enum PriceCycle {
     nonisolated(unsafe) private(set) static var seed: UInt64 = 0
     nonisolated(unsafe) private(set) static var today = 0
+    /// Goes up on each `sync`. A cache of prices keys on it (`GameStore.memoized`).
+    nonisolated(unsafe) private(set) static var version = 0
     nonisolated(unsafe) private static var events: [MarketEvent] = []
     nonisolated(unsafe) private static var boosts: Set<String> = []
     /// The print changes of each set, oldest first (Model/PrintRuns.swift).
@@ -195,6 +197,7 @@ enum PriceCycle {
 
     static func sync(seed: UInt64, day: Int, events: [MarketEvent], boosts: Set<String>, printChanges: [PrintChange] = [],
                      msrpStepDay: Int? = nil, winterScales: [Int: Double] = [:]) {
+        version &+= 1
         if seed != self.seed || regimes.isEmpty {
             walkCache = [:]
             checkpoints = [:]

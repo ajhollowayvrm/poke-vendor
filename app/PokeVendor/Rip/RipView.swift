@@ -5,22 +5,15 @@ struct RipView: View {
     let onClose: () -> Void
 
     /// `onHits` gets every hit of the rip when the screen closes. A live stream uses it.
-    /// `recording` films the rip for these series. A filmed rip allows Normal and Fast only, as on a live stream.
-    /// `shipOrder`: a Rip & Ship rip. Every card goes to that order's buyer. The rip has no recording and no Hits only.
+    /// `session.recording` films the rip for these series. A filmed rip allows Normal and Fast only, as on a live stream.
+    /// `session.shipOrder`: a Rip & Ship rip. Every card goes to that order's buyer. The rip has no recording and no Hits only.
     /// `onHits` also gets the line that `finishRipShip` returns.
-    init(items: [SealedItem], store: GameStore, allowedModes: [RipMode] = RipMode.allCases, hitsOnly: Bool = false,
-         recording: [SeriesFormat] = [], ripID: UUID = UUID(), shipOrder: RipShipOrder? = nil,
+    /// The session's model box keeps one model for the whole rip (`RipSession.model`).
+    init(session: RipSession, store: GameStore, allowedModes: [RipMode] = RipMode.allCases,
          onHits: (([RipCard], String?) -> Void)? = nil, onClose: @escaping () -> Void) {
-        let model = RipModel(items: items, store: store, hitsOnly: shipOrder == nil && hitsOnly, ripID: ripID)
-        if let shipOrder {
-            model.shipOrderID = shipOrder.id
-            model.shipBuyer = shipOrder.buyer
-            model.shipPrice = shipOrder.price
-            model.unboxOnce = shipOrder.caseUnits != nil
-        }
-        model.recording = shipOrder == nil ? recording : []
-        model.allowedModes = shipOrder != nil ? [.normal, .fast]
-            : recording.isEmpty ? allowedModes : allowedModes.filter { $0 != .sift }
+        let shipOrder = session.shipOrder
+        let model = session.model.model ?? Self.makeModel(session, store: store, allowedModes: allowedModes)
+        session.model.model = model
         _model = State(initialValue: model)
         self.onClose = {
             // Move the buyer's cards first, then tell the stream.
@@ -28,6 +21,21 @@ struct RipView: View {
             onHits?(model.allHits, line)
             onClose()
         }
+    }
+
+    private static func makeModel(_ session: RipSession, store: GameStore, allowedModes: [RipMode]) -> RipModel {
+        let shipOrder = session.shipOrder
+        let model = RipModel(items: session.items, store: store, hitsOnly: shipOrder == nil && session.hitsOnly, ripID: session.ripID)
+        if let shipOrder {
+            model.shipOrderID = shipOrder.id
+            model.shipBuyer = shipOrder.buyer
+            model.shipPrice = shipOrder.price
+            model.unboxOnce = shipOrder.caseUnits != nil
+        }
+        model.recording = shipOrder == nil ? session.recording : []
+        model.allowedModes = shipOrder != nil ? [.normal, .fast]
+            : session.recording.isEmpty ? allowedModes : allowedModes.filter { $0 != .sift }
+        return model
     }
 
     @State var tearProgress: Double = 0

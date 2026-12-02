@@ -770,7 +770,16 @@ extension GameStore {
         let kidShare = min(0.6, event.league / crowd)
         let playerShare = min(0.6, (event.tournament + event.glow) / crowd)
         // The pack display: one list of loose packs for the day. A sale takes its packs off the list.
-        var packs = packDisplaySlots > 0 ? storeShelf().filter(\.isPack) : []
+        // The shelf is built once for the day. A sale takes its items off this list, so no customer sees a sold item.
+        var shelf = storeShelf()
+        var prices: [UUID: Double] = [:]
+        func dayPrice(_ item: StoreShelfItem) -> Double {
+            if let p = prices[item.id] { return p }
+            let p = shelfPrice(item)
+            prices[item.id] = p
+            return p
+        }
+        var packs = packDisplaySlots > 0 ? shelf.filter(\.isPack) : []
         for _ in 0..<customers {
             let browses = Double.random(in: 0..<1) < Balance.storeBrowseChance
             // The clerk loses some sales that the owner would close.
@@ -783,13 +792,18 @@ extension GameStore {
             let casual = type?.smallBudget ?? false
             // Many customers, browsers too, grab a few packs from the display on the way out (docs/38).
             if !packs.isEmpty, Double.random(in: 0..<1) < Balance.packBuyChance(type), Double.random(in: 0..<1) < clerk * clerkPaymentFactor {
+                let before = Set(packs.map(\.id))
                 let lot = sellPackLot(&packs, casual: casual, storeName: storeName)
                 sold += lot.count
                 revenue += lot.revenue
+                if lot.count > 0 {
+                    let gone = before.subtracting(packs.map(\.id))
+                    shelf.removeAll { gone.contains($0.id) }
+                }
             }
             guard !browses else { continue }
             guard Double.random(in: 0..<1) < clerk * clerkPaymentFactor else { continue }
-            var items = storeShelf().filter { !casual || shelfPrice($0) <= Balance.storeCasualBudget }
+            var items = casual ? shelf.filter { dayPrice($0) <= Balance.storeCasualBudget } : shelf
             switch type {
             case .collectors?:
                 let better = items.filter { $0.market >= Balance.collectorMinValue }
@@ -806,10 +820,11 @@ extension GameStore {
             // A showcase buyer pays at most the showcase top over market.
             let limit = item.market * Double.random(in: item.showcase ? Balance.showcaseBuyerTop
                                                     : type == .investors ? Balance.investorBuyerLimit : Balance.storeBuyerLimit)
-            let price = shelfPrice(item)
+            let price = dayPrice(item)
             guard perceivedPrice(item, price: price) <= limit else { continue }
             revenue += sellFromStore(item, price: price, storeName: storeName)
             sold += 1
+            shelf.removeAll { $0.id == item.id }
             if item.isPack { packs.removeAll { $0.id == item.id } }
         }
         return (customers, sold, revenue)

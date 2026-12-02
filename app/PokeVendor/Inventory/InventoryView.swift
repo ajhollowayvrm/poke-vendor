@@ -333,7 +333,8 @@ struct InventoryView: View {
     }
 
     @ViewBuilder private var rows: some View {
-        VStack(spacing: 0) {
+        // Lazy: a tab can hold thousands of rows, and only the rows on the screen are built.
+        LazyVStack(spacing: 0) {
             switch tab {
             case .sealed:
                 let items = sortedSealed
@@ -620,7 +621,7 @@ struct InventoryView: View {
         switch sort {
         case .newest, .condition: return items.sorted { $0.acquired > $1.acquired }
         // Sealed product has no PSA 10 price, so it sorts by value.
-        case .value, .psa10: return items.sorted { store.market(of: $0) > store.market(of: $1) }
+        case .value, .psa10: return items.sorted(byKey: { store.market(of: $0) }, by: >)
         case .setOrder: return items.sorted { $0.name < $1.name }
         }
     }
@@ -629,15 +630,14 @@ struct InventoryView: View {
         let items = cards.filter { filter.matches($0) }
         switch sort {
         case .newest: return items.sorted { $0.acquired > $1.acquired }
-        case .value: return items.sorted { $0.market > $1.market }
+        case .value: return items.sorted(byKey: \.market, by: >)
         // A card with no PSA 10 price goes last. Value breaks a tie.
-        case .psa10: return items.sorted {
-            let a = $0.print.gradedPrice("psa10") ?? -1, b = $1.print.gradedPrice("psa10") ?? -1
-            return a != b ? a > b : $0.market > $1.market
+        case .psa10: return items.sorted(byKey: { ($0.print.gradedPrice("psa10") ?? -1, $0.market) }) {
+            $0.0 != $1.0 ? $0.0 > $1.0 : $0.1 > $1.1
         }
         case .setOrder: return items.sorted { setOrder($0.print.num) < setOrder($1.print.num) }
         // A slab's condition is its grade, so slabs sort by value.
-        case .condition: return tab == .raw || tab == .grading ? items.sorted(by: store.conditionOrder) : items.sorted { $0.market > $1.market }
+        case .condition: return tab == .raw || tab == .grading ? items.sorted(by: store.conditionOrder) : items.sorted(byKey: \.market, by: >)
         }
     }
 
@@ -768,7 +768,7 @@ struct ItemActions<Extra: View>: View {
         let ripFree = !ids.isEmpty && !all.contains { store.ripBlocked($0) } && !aside
         ActionGrid {
             // A closed case opens first. It has no rip tiles.
-            if kind == .sealed && (all.isEmpty || !all.allSatisfy({ id in store.data.sealed.first { $0.id == id }?.isCase == true })) {
+            if kind == .sealed && (all.isEmpty || !all.allSatisfy({ store.sealedItem($0)?.isCase == true })) {
                 ActionTile(title: "Rip", icon: "scissors", filled: true) { run { nav.startRip(sealed(ids)) } }
                     .disabled(!ripFree)
                 // One swipe opens every pack, and the stack holds only the hit slots (docs/18, Hits only).
@@ -923,11 +923,11 @@ struct ItemActions<Extra: View>: View {
 
     private func isInStore(_ id: UUID) -> Bool {
         if let c = store.card(id) { return GameStore.isInStore(c.status) }
-        return GameStore.isInStore(store.data.sealed.first { $0.id == id }?.status)
+        return GameStore.isInStore(store.sealedItem(id)?.status)
     }
 
     private func isSetAside(_ id: UUID) -> Bool {
-        store.card(id)?.setAside ?? store.data.sealed.first { $0.id == id }?.setAside ?? false
+        store.card(id)?.setAside ?? store.sealedItem(id)?.setAside ?? false
     }
 }
 
