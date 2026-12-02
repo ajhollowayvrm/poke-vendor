@@ -185,7 +185,7 @@ extension GameStore {
         guard let i = data.sealed.firstIndex(where: { $0.id == id }) else { return false }
         let item = data.sealed[i]
         if !ignoreGate, auctionBlock(house, sealed: item) != nil { return false }
-        guard item.status == nil, data.cash >= Balance.auctionShipping else { return false }
+        guard item.status == nil, canAfford(Balance.auctionShipping) else { return false }
         let market = realMarket(of: item)
         let consignment = AuctionConsignment(house: house, consignDay: data.day, auctionDay: nextAuctionDay(house, after: data.day),
                                              reserve: reserveShare.map { ShowSession.round(market * $0) },
@@ -234,7 +234,7 @@ extension GameStore {
         guard let i = data.slabs.firstIndex(where: { $0.id == id }) else { return false }
         let card = data.slabs[i]
         if !ignoreGate, auctionBlock(house, card: card) != nil { return false }
-        guard card.grade != nil, card.status == nil, data.cash >= Balance.auctionShipping else { return false }
+        guard card.grade != nil, card.status == nil, canAfford(Balance.auctionShipping) else { return false }
         let market = card.realMarket
         let consignment = AuctionConsignment(house: house, consignDay: data.day, auctionDay: nextAuctionDay(house, after: data.day),
                                              reserve: reserveShare.map { ShowSession.round(market * $0) },

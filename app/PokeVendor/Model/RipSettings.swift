@@ -52,6 +52,8 @@ struct Settings: Codable, Hashable {
     var gradingAccount: MoneyAccount?
     /// Every personal cost goes on the credit card when the card has room (Model/CreditCard.swift). Nil: cash.
     var payWithCard: Bool?
+    /// With `payWithCard`: cash pays first, and the card pays the rest. Nil: the card pays first.
+    var cashFirst: Bool?
 }
 
 extension Balance {

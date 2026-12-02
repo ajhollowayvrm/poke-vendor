@@ -117,7 +117,7 @@ struct AuctionConsignSheet: View {
                 .primaryButton()
                 .controlSize(.large)
                 .frame(maxWidth: .infinity)
-                .disabled(block != nil || store.cash < Balance.auctionShipping)
+                .disabled(block != nil || !store.canAfford(Balance.auctionShipping))
             }
             .padding(16)
         }

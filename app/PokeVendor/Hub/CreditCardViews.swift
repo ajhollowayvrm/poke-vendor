@@ -66,13 +66,12 @@ struct CreditCardBox: View {
                 Text("On the due day, autopay pays what is left of the minimum or the statement, when the cash is enough. Pay the whole statement to keep the grace period: then new buys accrue no interest.")
                     .font(.caption).foregroundStyle(Theme.muted)
             }
-            Toggle(isOn: Binding(get: { store.payWithCard }, set: { store.setPayWithCard($0) })) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Pay with card").font(.subheadline)
-                    Text("Every buy and bill goes on the card while it has room: stores, shows, flea markets, trades, fees, and rent. Debt payments and taxes stay cash.").font(.caption).foregroundStyle(Theme.muted)
-                }
+            VStack(alignment: .leading, spacing: 4) {
+                Text("PAY WITH").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
+                PayWithCardToggle()
+                Text("Every buy and bill can split between the card and cash: stores, shows, flea markets, trades, fees, and rent. Debt payments and taxes stay cash.")
+                    .font(.caption).foregroundStyle(Theme.muted)
             }
-            .tint(Theme.cyan)
             Toggle(isOn: Binding(get: { store.gradingAccount == .card }, set: { store.setGradingAccount($0 ? .card : .personal) })) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Graders charge the card").font(.subheadline)

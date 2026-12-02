@@ -155,9 +155,9 @@ struct ShowDayView: View {
             HStack(spacing: 0) {
                 StatCell(label: "Sold", value: money(session.soldTotal), color: Theme.green)
                 StatCell(label: "Bought", value: money(session.boughtTotal))
-                // With "Pay with card" on, the header shows the card's credit that is left (Model/CreditCard.swift).
-                if store.cardCovers(0.01), let card = store.card {
-                    StatCell(label: "Card left", value: money(card.available), color: Theme.cyan)
+                // With a card pay mode, the header shows the cash plus the card's room (Model/CreditCard.swift).
+                if store.payWithCard {
+                    StatCell(label: "Cash + card", value: money(store.spendable), color: Theme.cyan)
                 } else {
                     StatCell(label: "Cash", value: money(store.cash))
                 }

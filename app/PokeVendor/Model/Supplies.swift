@@ -208,7 +208,8 @@ extension GameStore {
             return 0
         }
         let due = (rush * 100).rounded() / 100
-        let paid = max(0, min(due, (data.cash * 100).rounded(.down) / 100))
+        // The cash, plus the card's room when a pay mode uses the card (Model/CreditCard.swift).
+        let paid = max(0, min(due, (spendable * 100).rounded(.down) / 100))
         s.spent += paid
         s.rushSpent += paid
         data.supplies = s

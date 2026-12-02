@@ -103,7 +103,7 @@ private struct MachineBox: View {
                     } else {
                         Button(money(addOn.cost)) { store.buyAddOn(addOn, for: machine.id) }
                             .buttonStyle(.bordered)
-                            .disabled(store.cash < addOn.cost)
+                            .disabled(!store.canAfford(addOn.cost))
                     }
                 }
             }

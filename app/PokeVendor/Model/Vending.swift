@@ -156,7 +156,7 @@ extension GameStore {
 
     func machine(_ id: UUID) -> VendingMachine? { data.machines.first { $0.id == id } }
 
-    var canBuyMachine: Bool { data.machines.count < Balance.vendMachinesMax && data.cash >= Balance.vendMachineCost }
+    var canBuyMachine: Bool { data.machines.count < Balance.vendMachinesMax && canAfford(Balance.vendMachineCost) }
 
     func buyMachine() {
         guard canBuyMachine else { return }
@@ -286,7 +286,7 @@ extension GameStore {
     }
 
     func buyAddOn(_ addOn: VendingAddOn, for id: UUID) {
-        guard let i = data.machines.firstIndex(where: { $0.id == id }), data.cash >= addOn.cost else { return }
+        guard let i = data.machines.firstIndex(where: { $0.id == id }), canAfford(addOn.cost) else { return }
         switch addOn {
         case .cardReader: guard !data.machines[i].cardReader else { return }; data.machines[i].cardReader = true
         case .camera: guard !data.machines[i].camera else { return }; data.machines[i].camera = true

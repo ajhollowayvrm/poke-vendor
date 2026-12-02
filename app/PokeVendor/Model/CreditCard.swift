@@ -388,11 +388,17 @@ extension GameStore {
 
 @MainActor
 extension GameStore {
-    /// "Pay with card": every personal cost goes on the card when the card has room (Settings.payWithCard).
-    var payWithCard: Bool { hasCard && data.settings.payWithCard == true }
+    /// How a personal cost pays (Settings.payWithCard and Settings.cashFirst). Without a card, it is always cash.
+    var cardPayMode: CardPayMode {
+        guard hasCard, data.settings.payWithCard == true else { return .cash }
+        return data.settings.cashFirst == true ? .cashFirst : .cardFirst
+    }
 
-    func setPayWithCard(_ on: Bool) {
-        data.settings.payWithCard = on
+    var payWithCard: Bool { cardPayMode != .cash }
+
+    func setCardPayMode(_ mode: CardPayMode) {
+        data.settings.payWithCard = mode != .cash
+        data.settings.cashFirst = mode == .cashFirst
         save()
     }
 
@@ -402,15 +408,42 @@ extension GameStore {
         .loan, .interest, .businessInterest, .transfer, .tax, .startingCapital, .sale, .paymentFees,
     ]
 
-    /// True when "Pay with card" puts this cost on the card: a personal cost of a buy or a bill, and the card has room.
-    func cardTakes(_ cost: Double, _ category: LedgerEntry.Category) -> Bool {
-        guard cost > 0, payWithCard, !Self.cashOnlyCategories.contains(category) else { return false }
-        return cardCovers(cost)
+    /// The card part and the cash part of a cost, or nil when the cost does not touch the card. `account` is the account
+    /// that the cost resolved to. The card account (a buy screen set to Card) pays what the card can, then cash. The
+    /// player's own account splits by the pay mode. A cost bigger than both puts the rest in cash, below zero.
+    func cardParts(cost: Double, category: LedgerEntry.Category, account: MoneyAccount) -> (card: Double, cash: Double)? {
+        guard cost >= 0.005, let card = data.debt.card, !Self.cashOnlyCategories.contains(category) else { return nil }
+        let room = card.available
+        let onCard: Double
+        switch (account, cardPayMode) {
+        case (.card, _), (.personal, .cardFirst):
+            onCard = min(cost, room)
+        case (.personal, .cashFirst):
+            onCard = min(cost - min(cost, max(0, data.cash)), room)
+        default:
+            return nil
+        }
+        let cardPart = cardCents(onCard)
+        guard cardPart >= 0.005 else { return account == .card ? (0, cost) : nil }
+        return (cardPart, cardCents(cost - cardPart))
     }
 
-    /// True when "Pay with card" is on, the active account is the player's own, and the card has room for the cost.
-    func cardCovers(_ cost: Double) -> Bool {
-        guard payWithCard, activeAccount == .personal, let card = data.debt.card else { return false }
-        return card.available >= cost - 0.001
+    /// What the player can spend on a personal cost now: the cash, plus the card's room when a pay mode uses the card.
+    var spendable: Double {
+        let cash = max(0, data.cash)
+        return payWithCard ? cash + (card?.available ?? 0) : cash
+    }
+}
+
+/// How a personal cost pays: cash only, the card then cash, or cash then the card.
+enum CardPayMode: String, CaseIterable {
+    case cash = "Cash", cardFirst = "Card first", cashFirst = "Cash first"
+
+    var detail: String {
+        switch self {
+        case .cash: "Cash pays. When the cash is short for a bill, a cash advance can pay the gap."
+        case .cardFirst: "The card pays what it can. Cash pays the rest."
+        case .cashFirst: "Cash pays what it can. The card pays the rest, with no cash advance fee."
+        }
     }
 }

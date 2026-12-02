@@ -906,19 +906,20 @@ struct HuntBox: View {
     }
 }
 
-/// "Pay with card": every personal buy and bill goes on the credit card while it has room (Model/CreditCard.swift).
+/// "Pay with": cash only, the card then cash, or cash then the card (Model/CreditCard.swift, CardPayMode).
 struct PayWithCardToggle: View {
     @Environment(GameStore.self) private var store
 
     var body: some View {
         if let card = store.card {
-            Toggle(isOn: Binding(get: { store.payWithCard }, set: { store.setPayWithCard($0) })) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Pay with card").font(.subheadline)
-                    Text("\(money(card.available)) left on the \(card.tier.rawValue.lowercased())").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+            VStack(alignment: .leading, spacing: 4) {
+                Picker("Pay with", selection: Binding(get: { store.cardPayMode }, set: { store.setCardPayMode($0) })) {
+                    ForEach(CardPayMode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                 }
+                .pickerStyle(.segmented)
+                Text("\(store.cardPayMode.detail) Cash \(money(store.data.cash)) · card \(money(card.available)) left.")
+                    .font(.caption).foregroundStyle(Theme.muted)
             }
-            .tint(Theme.cyan)
         }
     }
 }

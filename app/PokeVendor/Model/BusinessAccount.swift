@@ -86,11 +86,15 @@ extension GameStore {
     var buyCashLabel: String {
         switch buyAccount {
         case .business: "Business \(money(buyCash))"
-        case .card: "Card \(money(buyCash)) left"
-        case .personal: "Cash \(money(buyCash))"
+        case .card: "Card \(money(buyCash)) left + cash \(money(data.cash))"
+        case .personal: payWithCard ? "Cash \(money(buyCash)) + card \(money(card?.available ?? 0))" : "Cash \(money(buyCash))"
         }
     }
-    func canAffordBuy(_ amount: Double) -> Bool { buyCash >= amount - 0.001 }
+    func canAffordBuy(_ amount: Double) -> Bool {
+        let restore = payAsBuyer()
+        defer { restore() }
+        return canAfford(amount)
+    }
 
     /// The account that pays the distributor: the business account when the player has one (Model/Wholesale.swift).
     var distributorAccount: MoneyAccount { hasBusinessAccount ? .business : .personal }

@@ -526,9 +526,16 @@ final class GameStore {
     @discardableResult
     func addLedger(_ amount: Double, _ category: LedgerEntry.Category, _ label: String, pending: Bool = false,
                    account: MoneyAccount? = nil) -> UUID {
-        var resolved = resolve(account)
-        // With "Pay with card" on, a personal cost goes on the card when the card has room (Model/CreditCard.swift).
-        if resolved == .personal, !pending, cardTakes(-amount, category) { resolved = .card }
+        let resolved = resolve(account)
+        // A cost with no named account can split between the card and cash (Model/CreditCard.swift, cardParts). A call
+        // that names the account (a card payment, a cash advance, the statement) posts to that account only.
+        if account == nil, !pending, amount < 0, let parts = cardParts(cost: -amount, category: category, account: resolved) {
+            let split = parts.card >= 0.005 && parts.cash >= 0.005
+            var id: UUID?
+            if parts.card >= 0.005 { id = addLedger(-parts.card, category, label + (split ? " · on card" : ""), account: .card) }
+            if parts.cash >= 0.005 { id = addLedger(-parts.cash, category, label + (split ? " · in cash" : ""), account: .personal) }
+            if let id { return id }
+        }
         let business = resolved == .business
         var entry = LedgerEntry(day: data.day, amount: amount, category: category, label: label, pending: pending)
         if resolved == .card {
@@ -550,7 +557,14 @@ final class GameStore {
     }
 
     /// With "Pay with card" on, the card's credit counts too (Model/CreditCard.swift).
-    func canAfford(_ amount: Double) -> Bool { balance(activeAccount) >= amount - 0.001 || cardCovers(amount) }
+    func canAfford(_ amount: Double) -> Bool {
+        switch activeAccount {
+        // A buy screen set to Card: the card's room, then the cash.
+        case .card: (data.debt.card?.available ?? 0) + max(0, data.cash) >= amount - 0.001
+        case .personal: spendable >= amount - 0.001
+        case .business: balance(.business) >= amount - 0.001
+        }
+    }
 
     /// Cash only: debt payments and taxes never go on the card.
     func canAffordCash(_ amount: Double) -> Bool { balance(activeAccount) >= amount - 0.001 }

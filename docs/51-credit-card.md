@@ -30,22 +30,27 @@ The other debt (loans, payday loans, the pawn shop, and collections) is in
 
 The card is a money account. A buy on the card raises the card balance. The cash does not change.
 
-- **Pay with card:** one switch for the whole game. It is on the card box, on the store screens, and on each vendor at a
-  show. AJ asked for the card everywhere on 2026-12-01. With the switch on, every personal cost goes on the card while
-  the card has room: store runs, game shops, shows, flea markets, meets, trades, collections, fees, upgrades, rent, and
-  refunds that the player pays. A cost bigger than the room left on the card is paid in cash.
+- **Pay with:** one setting for the whole game, with three choices. It is on the card box, on the store screens, and on
+  each vendor at a show. AJ asked for the card everywhere on 2026-12-01, and for the card and cash together in every
+  buy on 2026-12-02.
+  - **Cash:** cash pays. When the cash is short for a bill, a cash advance can pay the gap.
+  - **Card first:** the card pays what its room allows, and cash pays the rest.
+  - **Cash first:** cash pays what it can, and the card pays the rest, with no cash advance fee.
+- A split cost makes two ledger entries with the same category: "· on card" and "· in cash".
+- With Card first or Cash first, a buy is possible when the cash plus the card's room covers it. This covers store
+  runs, game shops, shows, flea markets, meets, trades, collections, fees, upgrades, vending machines, auction house
+  shipping, rush supplies, rent, and refunds that the player pays. At a show, the header shows "Cash + card".
 - **Cash only:** debt payments, pawn payments, taxes, transfers, and the money that comes off a sale (payment fees and
   sale reversals) never go on the card. Their buttons check the cash only.
 - **The Buy screen:** the "Pay from" picker has Cash, Business (with a store), and Card. Online stores, case splits,
-  supplies, the plug, drawings, and auction bids pay from it.
+  supplies, the plug, drawings, and auction bids pay from it. Card pays with the card first, and cash pays the rest.
 - **The graders:** "Graders charge the card" on the card box, or the graders picker in Finances.
 - **Cash advance:** with "Cash advance" on, when the cash is short for a payment that the card cannot take directly, the
-  card pays the gap as cash. This covers loan and payday payments and the tax that comes due, and rent and bills when
-  "Pay with card" is off. The fee is 5%, at least $10. A cash advance ends the grace period. The card never pays
+  card pays the gap as cash. This covers loan and payday payments and the tax that comes due, and rent and bills in
+  the Cash mode. The fee is 5%, at least $10. A cash advance ends the grace period. The card never pays
   itself, the pawn shop, or collections.
 - **No line of credit:** the card replaced it on 2026-12-01 (see
   [27-debt-and-loans.md](27-debt-and-loans.md#the-line-of-credit-removed)).
-- At a show with "Pay with card" on, the header shows "Card left" in place of the cash.
 - The business account never uses the card. Store costs stay on the business account.
 - A buy on the card keeps its ledger category, so income tax counts it as a cost on the day of the buy. A payment to
   the card is a transfer: it is not a cost and not income.

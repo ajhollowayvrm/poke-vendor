@@ -3550,7 +3550,8 @@ final class GameTests {
         store.setBuyAccount(.card)
         do {
             let restore = store.payAsBuyer()
-            check(store.canAfford(900) && !store.canAfford(1_100), "the card limit does not set what a buy can afford")
+            // The card pays first, and cash pays the rest, so a buy over the limit is still possible.
+            check(store.canAfford(900) && store.canAfford(1_100), "the Card buy account did not count the card and the cash")
             store.addLedger(-100, .sealed, "Test buy on the card")
             restore()
         }
@@ -3612,22 +3613,39 @@ final class GameTests {
         check(abs((store.card?.rewardsPending ?? 0) - 3) < 0.01, "a cash back card earned the wrong cash back")
         check(store.cardUpgradeBlock(.business) != nil, "the business card came with no seller's permit")
         store.setBuyAccount(.personal)
-        // "Pay with card": every personal buy and bill goes on the card while it has room. Debt and tax stay cash.
+        // Pay modes: a cost splits between the card and cash. Debt and tax stay cash.
         fresh()
-        store.data.cash = 50
-        check(!store.canAfford(200), "the card paid with Pay with card off")
-        store.setPayWithCard(true)
-        check(store.canAfford(200) && !store.canAffordCash(200), "Pay with card did not count the card's credit")
+        store.data.cash = 300
+        check(!store.canAfford(400), "the card paid in the Cash mode")
+        store.setCardPayMode(.cardFirst)
+        check(store.canAfford(1_300) && !store.canAfford(1_301) && !store.canAffordCash(400), "Card first did not count the cash and the card")
         store.addLedger(-200, .singles, "Test buy at a show")
-        check(abs((store.card?.owed ?? 0) - 200) < 0.01 && abs(store.data.cash - 50) < 0.01, "a show buy did not go on the card")
+        check(abs((store.card?.owed ?? 0) - 200) < 0.01 && abs(store.data.cash - 300) < 0.01, "Card first did not put a show buy on the card")
         store.addLedger(-20, .tax, "Test tax")
-        check(abs(store.data.cash - 30) < 0.01 && abs((store.card?.owed ?? 0) - 200) < 0.01, "a tax payment went on the card")
-        check(store.coverBill(300, for: "Rent"), "Pay with card did not cover the rent")
-        store.addLedger(-300, .rent, "Test rent")
-        check(abs((store.card?.owed ?? 0) - 500) < 0.01 && abs(store.data.cash - 30) < 0.01, "the rent did not go on the card")
-        store.addLedger(-900, .sealed, "Test buy over the limit")
-        check(abs((store.card?.owed ?? 0) - 500) < 0.01, "a buy over the card's room went on the card")
-        store.setPayWithCard(false)
+        check(abs(store.data.cash - 280) < 0.01 && abs((store.card?.owed ?? 0) - 200) < 0.01, "a tax payment went on the card")
+        store.addLedger(-1_000, .sealed, "Test buy bigger than the card")
+        check(abs((store.card?.owed ?? 0) - 1_000) < 0.01 && abs(store.data.cash - 80) < 0.01, "Card first did not split a buy: card, then cash")
+        fresh()
+        store.data.cash = 300
+        store.setCardPayMode(.cashFirst)
+        check(store.coverBill(500, for: "Rent"), "Cash first did not cover the rent with cash and the card")
+        store.addLedger(-500, .rent, "Test rent")
+        check(store.data.cash < 0.01 && abs((store.card?.owed ?? 0) - 200) < 0.01, "Cash first did not split the rent: cash, then card")
+        store.addLedger(-50, .singles, "Test buy with no cash")
+        check(abs((store.card?.owed ?? 0) - 250) < 0.01, "Cash first did not put a buy on the card when the cash is gone")
+        store.setCardPayMode(.cash)
+        // A buy screen set to Card pays with the card, then cash.
+        fresh()
+        store.data.cash = 300
+        store.setBuyAccount(.card)
+        check(store.canAffordBuy(1_200) && !store.canAffordBuy(1_400), "the Card buy account did not count the card and the cash")
+        do {
+            let restore = store.payAsBuyer()
+            store.addLedger(-1_200, .sealed, "Test online buy")
+            restore()
+        }
+        check(abs((store.card?.owed ?? 0) - 1_000) < 0.01 && abs(store.data.cash - 100) < 0.01, "the Card buy account did not split: card, then cash")
+        store.setBuyAccount(.personal)
         // The card pays the gap of a loan payment and a tax as a cash advance.
         fresh()
         let loanOffer = LoanOffer(kind: .personal, lender: "Test Bank", apr: 0.1, feeRate: 0, maxAmount: 1_000, terms: [6])
