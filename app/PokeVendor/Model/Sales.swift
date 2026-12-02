@@ -29,11 +29,13 @@ extension GameStore {
         return data.sealed.first { $0.id == id }?.paid
     }
 
-    /// `ids` are the items that sold. A P&L challenge item puts the net into the challenge cash. `markets` splits a lot.
+    /// `ids` are the items that sold. A P&L challenge item puts the net into the challenge sales. `markets` splits a lot.
     /// `offShelf`: the sale went to an outside reseller channel. A hot unit from the distributor that sells so counts
     /// against the shelf share (Model/Distributor.swift). Every other sale counts as a retail sale.
     func addReceipt(name: String, venue: String, price: Double, net: Double, paid: Double?, overstated: Bool = false,
                     ids: [UUID] = [], markets: [UUID: Double]? = nil, offShelf: Bool = false) {
+        // The Pokédex records a card before it leaves (Model/Pokedex.swift).
+        registerPokedex()
         receipts.append(SaleReceipt(name: name, venue: venue, price: price, net: net, paid: paid, overstatedCondition: overstated))
         creditChallenge(ids, net: net, markets: markets)
         noteAllocationSold(ids, offShelf: offShelf)

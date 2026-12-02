@@ -20,17 +20,15 @@ struct CoolPending: Codable, Hashable {
     let market: Double
     let setSlug: String
     let day: Int
+
+    /// The verdict of the opening: the pulls are worth at least the sealed market.
+    func worthIt(_ pullValue: Double) -> Bool { pullValue >= market }
 }
 
 @MainActor
 extension GameStore {
     func startCoolStuff(schedule: SeriesSchedule = SeriesSchedule()) {
-        guard seriesBlock(.coolStuff) == nil, schedule.isValid else { return }
-        var s = ShortSeries(format: .coolStuff, name: "Open it or keep it sealed?", startDay: data.day)
-        s.schedule = schedule
-        data.shorts.series.append(s)
-        log("Started a series: \(s.name).")
-        save()
+        beginSeries(ShortSeries(format: .coolStuff, name: "Open it or keep it sealed?", startDay: data.day), schedule: schedule)
     }
 
     /// The age of a set's product in years, from its release year to the game year.
@@ -61,13 +59,11 @@ extension GameStore {
     /// Posts the opening. The verdict compares the pulls with the sealed market. A big swing, up or down, is good content.
     @discardableResult
     func postCoolStuffOpen(_ rip: RipEpisode, sponsored: Bool = false) -> SocialPost? {
-        guard let s = series(.coolStuff), let item = data.shorts.coolPending, item.day == data.day,
-              shortBlock(s, long: false) == nil else { return nil }
+        guard let s = series(.coolStuff), let item = data.shorts.coolPending, item.day == data.day else { return nil }
         let swing = abs(rip.pullValue - item.market) / max(item.market, 1)
         let quality = coolBaseQuality(market: item.market, setSlug: item.setSlug) + Balance.coolOpenBonus + min(0.4, swing * 0.8)
-        let worth = rip.pullValue >= item.market
         let subject = "Opening Cool Stuff: \(item.name). Pulls \(money(rip.pullValue)) against \(money(item.market)) sealed: "
-            + (worth ? "worth it" : "should have kept it sealed")
+            + (item.worthIt(rip.pullValue) ? "worth it" : "should have kept it sealed")
         let post = postShort(seriesID: s.id, subject: subject, quality: quality, long: false, finale: false, sponsored: sponsored)
         if post != nil {
             data.shorts.coolPending = nil
@@ -76,14 +72,17 @@ extension GameStore {
         return post
     }
 
-    /// Posts a "keep it sealed" video of one item. It reaches less far than an opening, and the item keeps its seal.
+    /// Posts a "keep it sealed" video of one item. It reaches less far than an opening (the reach, not the quality),
+    /// and the item keeps its seal. Each item can have one keep video.
     @discardableResult
     func postCoolStuffKeep(_ itemID: UUID, sponsored: Bool = false) -> SocialPost? {
-        guard let s = series(.coolStuff), let si = data.shorts.series.firstIndex(where: { $0.id == s.id }),
-              let item = coolKeepCandidates.first(where: { $0.id == itemID }), shortBlock(s, long: false) == nil else { return nil }
-        let quality = coolBaseQuality(market: market(of: item), setSlug: item.setSlug) * Balance.coolKeepReach
-        let subject = "Opening Cool Stuff: \(item.name) (\(money(market(of: item)))). Why it stays sealed"
-        let post = postShort(seriesID: s.id, subject: subject, quality: quality, long: false, finale: false, sponsored: sponsored)
+        guard let s = series(.coolStuff), let si = seriesIndex(.coolStuff),
+              let item = data.sealed.first(where: { $0.id == itemID }), item.status == nil, !item.pc,
+              !(s.keptIDs ?? []).contains(itemID) else { return nil }
+        let value = market(of: item)
+        let subject = "Opening Cool Stuff: \(item.name) (\(money(value))). Why it stays sealed"
+        let post = postShort(seriesID: s.id, subject: subject, quality: coolBaseQuality(market: value, setSlug: item.setSlug), long: false,
+                             finale: false, reachFactor: Balance.coolKeepReach, sponsored: sponsored)
         if post != nil {
             data.shorts.series[si].keptIDs = (s.keptIDs ?? []) + [item.id]
             save()

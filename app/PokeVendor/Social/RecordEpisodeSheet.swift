@@ -49,6 +49,7 @@ struct RecordEpisodeSheet: View {
     private var block: String? {
         guard let series else { return "The series ended." }
         if series.lastEpisodeDay == store.day { return "Today's episode is up." }
+        if store.burnedOut { return "You burned out. You can record again on \(store.burnoutEndText)." }
         if chosen.isEmpty { return "Pick something to rip." }
         if format == .coolStuff, chosen.count != 1 { return "Opening Cool Stuff features one item. Pick one." }
         return nil
@@ -116,7 +117,11 @@ struct RecordEpisodeSheet: View {
                     .foregroundStyle(Theme.muted)
             }
             Spacer()
-            Stepper(value: Binding(get: { picked[stack.id] ?? 0 }, set: { picked[stack.id] = $0 }), in: 0...stack.items.count) {
+            // Opening Cool Stuff features one item: picking one clears the other picks.
+            Stepper(value: Binding(get: { picked[stack.id] ?? 0 }, set: { n in
+                if format == .coolStuff, n > 0 { picked = [:] }
+                picked[stack.id] = n
+            }), in: 0...(format == .coolStuff ? min(1, stack.items.count) : stack.items.count)) {
                 Text("\(n)").font(.subheadline.monospaced()).foregroundStyle(n > 0 ? Theme.cyan : Theme.muted)
             }
             .fixedSize()

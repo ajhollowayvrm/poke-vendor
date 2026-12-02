@@ -222,8 +222,7 @@ struct HubView: View {
                                 color: Theme.orange, action: { decisionOpen = true }))
         }
         // Only a scheduled day asks for an episode (docs/52-series-update.md).
-        for s in store.shorts.series where s.format.daily && s.lastEpisodeDay != today && store.isScheduled(s) && !store.burnedOut
-            && (s.format != .pnl || today <= s.lastDay) {
+        for s in store.shorts.series where store.episodeDue(s) {
             out.append(HubAlert(id: "series-\(s.id)", icon: "film", text: "Record today's episode of \(s.name). A missed scheduled day costs momentum.",
                                 color: Theme.orange, action: go(.social)))
         }

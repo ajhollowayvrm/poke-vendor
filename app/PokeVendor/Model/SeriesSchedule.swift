@@ -11,7 +11,9 @@ extension Balance {
     static let fatigueTired = 70.0
     static let fatigueMax = 100.0
     static let fatigueTiredQuality = 0.85
-    static let burnoutDays = 3
+    /// A burnout blocks this many days after the day it starts. Two missed days alone do not kill a series: a series
+    /// dies only when it had a missed scheduled day before the burnout too.
+    static let burnoutDays = 2
     static let fatigueAfterBurnout = 50.0
 }
 
@@ -26,7 +28,7 @@ struct SeriesSchedule: Codable, Hashable {
     /// The weekdays of a "Chosen days" schedule, 0 (Monday) to 6 (Sunday). Nil for the other kinds.
     var days: [Int]?
 
-    static let weekdayShort = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    static let weekdayShort = GameStore.weekdays.map { String($0.prefix(3)) }
 
     func isScheduled(day: Int, startDay: Int) -> Bool {
         let weekday = day % 7
@@ -81,13 +83,21 @@ extension GameStore {
         return today
     }
 
+    /// True when the series asks for an episode today: a scheduled format, a scheduled day, no episode yet, no burnout,
+    /// and, for a P&L challenge, a day inside its day limit. The hub alert and the series card use it.
+    func episodeDue(_ s: ShortSeries) -> Bool {
+        s.format.scheduled && s.lastEpisodeDay != data.day && isScheduled(s) && !burnedOut && (s.format != .pnl || data.day <= s.lastDay)
+    }
+
     // MARK: Creator fatigue
 
     var fatigue: Double { data.shorts.fatigue ?? 0 }
     var burnedOut: Bool { (data.shorts.burnedOutUntil ?? 0) > data.day }
+    /// The date the player can record again, after a burnout.
+    var burnoutEndText: String { GameCalendar.date(data.shorts.burnedOutUntil ?? data.day).text }
     var creatorTired: Bool { fatigue >= Balance.fatigueTired }
 
-    /// Adds the fatigue of one episode. At 100 the creator burns out: no episodes for 3 days.
+    /// Adds the fatigue of one episode. At 100 the creator burns out: no episodes for the next 2 days.
     func addFatigue(long: Bool, factor: Double) {
         let added = (long ? Balance.fatigueLong : Balance.fatigueShort) * factor
         let now = min(Balance.fatigueMax, fatigue + added)
@@ -99,7 +109,8 @@ extension GameStore {
         }
     }
 
-    /// The fatigue recovery of the night. The last night of a burnout sets fatigue to 50.
+    /// The fatigue recovery of the night. The last night of a burnout sets fatigue to 50. `burnedOutUntil` is the first
+    /// day with no burnout.
     func fatigueEndDay() -> [String] {
         let tomorrow = data.day + 1
         if let until = data.shorts.burnedOutUntil {

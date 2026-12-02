@@ -59,7 +59,7 @@ struct RipShipOrder: Codable, Identifiable, Hashable {
     /// The Part C acts of this order, so a ship or a refund can retire them.
     var lateActID: UUID?
     var palmActID: UUID?
-    /// What the sale added to the P&L challenge cash. A refund takes it back.
+    /// What the sale added to the P&L challenge sales. A refund takes it back.
     var challengeCredit: Double?
 
     var net: Double { price - fees.total }
@@ -374,7 +374,7 @@ extension GameStore {
         }
     }
 
-    /// A refund takes back what the sale added to the P&L challenge cash. It takes it back once.
+    /// A refund takes back what the sale added to the P&L challenge sales. It takes it back once.
     private func takeBackChallengeCredit(_ orderID: UUID) {
         guard let k = data.ripShip.orders.firstIndex(where: { $0.id == orderID }),
               let credit = data.ripShip.orders[k].challengeCredit, credit != 0,

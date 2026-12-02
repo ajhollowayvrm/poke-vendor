@@ -998,6 +998,8 @@ final class GameStore {
         var extras: [CardPrint] = []
         var newIDs: [UUID] = []
         notePackOpened(setSlug)
+        // The Pokédex records the pulls of this pack at the end of the function (Model/Pokedex.swift).
+        defer { registerPokedex() }
         // A product that a viewer bought on Rip & Ship: its cards stay locked to that order.
         var order: UUID?
         if let i = data.sealed.firstIndex(where: { $0.id == sourceID }) {
@@ -1474,8 +1476,7 @@ final class GameStore {
             restore()
         }
         // A P&L challenge card: its fee is a cost, and it counts at its raw market until the reveal (Model/Shorts.swift).
-        let perCard = fee / Double(cards.count)
-        chargeChallengeGrading(Dictionary(uniqueKeysWithValues: cards.map { ($0.id, perCard) }))
+        chargeChallengeGrading(cards.map(\.id), fee: fee / Double(cards.count))
         for i in data.raw.indices where ids.contains(data.raw[i].id) && Self.gradable(data.raw[i].status) {
             data.raw[i].status = .atGrader(company: company, tier: tier.name, daysLeft: days, ledgerID: orderID)
         }

@@ -37,8 +37,8 @@ struct ShortsSection: View {
                 Label("Start a series", systemImage: "film.stack").frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
-            .disabled(store.dailySeriesCount >= Balance.maxSeries)
-            Text("\(store.dailySeriesCount) of \(Balance.maxSeries) series").font(.caption2).foregroundStyle(Theme.muted)
+            .disabled(store.scheduledSeriesCount >= Balance.maxSeries)
+            Text("\(store.scheduledSeriesCount) of \(Balance.maxSeries) series").font(.caption2).foregroundStyle(Theme.muted)
             if store.followerTier < 2 {
                 Text("View pay starts at \(Balance.viewPayFollowers.formatted()) followers.").font(.caption2).foregroundStyle(Theme.muted)
             } else if store.shorts.pendingPay >= 0.01 {
@@ -49,6 +49,7 @@ struct ShortsSection: View {
         #if DEBUG
         .onAppear { if ProcessInfo.processInfo.arguments.contains("-recordsheet"), store.series(.pnl) != nil { recordFor = .pnl } }
         #endif
+        // The Pokédex records cards after each pack and before each sale. This catches a card that came in another way.
         .onAppear { store.registerPokedex() }
         .sheet(isPresented: $starting) { StartSeriesSheet() }
         .sheet(isPresented: $dexOpen) { PokedexSheet() }
@@ -65,7 +66,7 @@ struct ShortsSection: View {
                 ending = nil
             }
         } message: {
-            Text(ending?.format.daily == true ? "A daily series that ends before its finale costs authenticity." : "You can start it again with your next post.")
+            Text(ending?.format.scheduled == true ? "A scheduled series that ends before its finale costs authenticity." : "You can start it again with your next post.")
         }
     }
 
@@ -76,10 +77,12 @@ struct ShortsSection: View {
                 Spacer()
                 Text("\(s.episodes) ep").font(.caption.monospaced()).foregroundStyle(Theme.muted)
             }
-            if s.format.daily {
-                let next = store.nextScheduledDay(s)
-                Text("\(store.schedule(of: s).label(startDay: s.startDay)) · \(store.isScheduled(s) ? "scheduled today" : "next: \(GameCalendar.date(next).text)")")
-                    .font(.caption2).foregroundStyle(store.isScheduled(s) && s.lastEpisodeDay != store.day ? Theme.orange : Theme.muted)
+            if s.format.scheduled {
+                // Read the schedule once. The next day is found only when today is not scheduled.
+                let today = store.isScheduled(s)
+                let when = today ? "scheduled today" : "next: \(GameCalendar.date(store.nextScheduledDay(s)).text)"
+                Text("\(store.schedule(of: s).label(startDay: s.startDay)) · \(when)")
+                    .font(.caption2).foregroundStyle(store.episodeDue(s) ? Theme.orange : Theme.muted)
             }
             HStack(spacing: 6) {
                 Text("Momentum").font(.caption2).foregroundStyle(Theme.muted)
@@ -98,13 +101,9 @@ struct ShortsSection: View {
                     .font(.caption.monospaced()).foregroundStyle(Theme.muted)
                 Text("The finale is a filmed rip with one card worth \(money(s.target)) or more at its raw market price. A card at \(Int(Balance.nearMissShare * 100))% is a near miss.")
                     .font(.caption2).foregroundStyle(Theme.muted)
-                if s.lastEpisodeDay == store.day {
-                    Text("Today's episode is up.").font(.caption).foregroundStyle(Theme.green)
-                } else {
-                    recordButton(.ripUntil)
-                }
+                if s.lastEpisodeDay == store.day { episodeUp } else { recordButton(.ripUntil) }
             case .pnl:
-                let pnl = store.challengeValue(s)
+                let pnl = store.challengePnL(s)
                 let held = (s.gradeHold ?? [:]).count
                 Text("Day \(store.day - s.startDay + 1) of \(s.dayLimit) · spent \(money(s.spent)) · worth \(money(store.challengeWorth(s))) · \(signedMoney(pnl))")
                     .font(.caption.monospaced())
@@ -112,33 +111,19 @@ struct ShortsSection: View {
                 Text("Sales \(money(s.cash)) · \(s.items.count) item\(s.items.count == 1 ? "" : "s") in the challenge\(held > 0 ? " · \(held) graded card\(held == 1 ? "" : "s") count raw until the reveal" : "")")
                     .font(.caption2).foregroundStyle(Theme.muted)
                 if s.lastEpisodeDay != store.day { recordButton(.pnl) }
-                let finale = store.pnlFinaleReady(s)
-                let block = store.shortBlock(s, long: finale)
-                Button(finale ? "Post the finale" : "Post today's episode without a rip") {
-                    report(store.postPnLEpisode(sponsored: sponsored))
+                postBlock(s, finale: store.pnlFinaleReady(s), title: "Post today's episode without a rip", prominent: false) {
+                    store.postPnLEpisode(sponsored: sponsored)
                 }
-                .buttonStyle(.bordered)
-                .tint(finale ? Theme.green : Theme.cyan)
-                .disabled(block != nil)
-                if let block, s.lastEpisodeDay != store.day { Text(block).font(.caption2).foregroundStyle(Theme.muted) }
             case .masterSet:
                 if let slug = s.setSlug {
                     let p = store.masterSetProgress(slug)
                     let added = max(0, p.have - (s.lastHave ?? p.have))
                     ProgressView(value: Double(p.have), total: Double(max(1, p.total))).tint(Theme.green)
-                    Text("\(p.have) of \(p.total) · binder \(money(p.value))\(added > 0 ? " · +\(added) since the last episode" : "")\(s.packs > 0 ? " · \(s.packs) packs" : "")")
+                    let packs = s.packsSinceEpisode ?? 0
+                    Text("\(p.have) of \(p.total) · binder \(money(p.value))\(added > 0 ? " · +\(added) since the last episode" : "")\(packs > 0 ? " · \(packs) packs" : "")")
                         .font(.caption.monospaced()).foregroundStyle(Theme.muted)
                 }
-                let finale = store.masterSetFinaleReady(s)
-                let block = store.shortBlock(s, long: finale)
-                Button(finale ? "Post the finale" : "Post today's episode") {
-                    report(store.postMasterSetEpisode(sponsored: sponsored))
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(finale ? Theme.green : .red)
-                .disabled(block != nil)
-                if let block, s.lastEpisodeDay != store.day { Text(block).font(.caption2).foregroundStyle(Theme.muted) }
-                if s.lastEpisodeDay == store.day { Text("Today's episode is up.").font(.caption).foregroundStyle(Theme.green) }
+                postBlock(s, finale: store.masterSetFinaleReady(s)) { store.postMasterSetEpisode(sponsored: sponsored) }
             case .pokedex:
                 let goal = store.pokedexGoal(s)
                 let got = s.dexGot ?? [:]
@@ -147,19 +132,12 @@ struct ShortsSection: View {
                 Text("\(got.count) of \(goal.count) · \(got.values.filter { $0 }.count) pulled\(new.isEmpty ? "" : " · +\(new.count) since the last episode")")
                     .font(.caption.monospaced()).foregroundStyle(Theme.muted)
                 Button("Open the Pokédex") { dexOpen = true }.font(.caption)
-                let finale = store.pokedexFinaleReady(s)
-                let block = store.shortBlock(s, long: finale)
-                Button(finale ? "Post the finale" : "Post today's episode") { report(store.postPokedexEpisode(sponsored: sponsored)) }
-                    .buttonStyle(.borderedProminent)
-                    .tint(finale ? Theme.green : .red)
-                    .disabled(block != nil)
-                if let block, s.lastEpisodeDay != store.day { Text(block).font(.caption2).foregroundStyle(Theme.muted) }
-                if s.lastEpisodeDay == store.day { Text("Today's episode is up.").font(.caption).foregroundStyle(Theme.green) }
+                postBlock(s, finale: store.pokedexFinaleReady(s, goalCount: goal.count)) { store.postPokedexEpisode(sponsored: sponsored) }
             case .coolStuff:
                 Text("\(s.episodes) item\(s.episodes == 1 ? "" : "s") featured · \((s.keptIDs ?? []).count) kept sealed")
                     .font(.caption.monospaced()).foregroundStyle(Theme.muted)
                 if s.lastEpisodeDay == store.day {
-                    Text("Today's episode is up.").font(.caption).foregroundStyle(Theme.green)
+                    episodeUp
                 } else {
                     recordButton(.coolStuff)
                     Button("Keep it sealed: post a video") { keepOpen = true }
@@ -176,6 +154,27 @@ struct ShortsSection: View {
         }
         .padding(.vertical, 6)
         .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+    }
+
+    /// The post button of a series that posts from its card, the reason it cannot post, and "Today's episode is up."
+    @ViewBuilder private func postBlock(_ s: ShortSeries, finale: Bool, title: String = "Post today's episode", prominent: Bool = true,
+                                        post: @escaping () -> SocialPost?) -> some View {
+        let block = store.shortBlock(s, long: finale)
+        let button = Button(finale ? "Post the finale" : title) { report(post()) }
+        if prominent {
+            button.buttonStyle(.borderedProminent).tint(finale ? Theme.green : .red).disabled(block != nil)
+        } else {
+            button.buttonStyle(.bordered).tint(finale ? Theme.green : Theme.cyan).disabled(block != nil)
+        }
+        if s.lastEpisodeDay == store.day {
+            episodeUp
+        } else if let block {
+            Text(block).font(.caption2).foregroundStyle(Theme.muted)
+        }
+    }
+
+    private var episodeUp: some View {
+        Text("Today's episode is up.").font(.caption).foregroundStyle(Theme.green)
     }
 
     /// Opens the picker: the player chooses sealed product, then the rip records for this series.
@@ -234,7 +233,8 @@ struct ShortsSection: View {
     }
 }
 
-/// Starts a daily series: Rip until I hit, a P&L challenge, or a master set chase.
+/// Starts a scheduled series: Rip until I hit, a P&L challenge, a master set chase, a Pokédex challenge, or Opening Cool
+/// Stuff, with its schedule.
 struct StartSeriesSheet: View {
     @Environment(GameStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -250,7 +250,7 @@ struct StartSeriesSheet: View {
         NavigationStack {
             Form {
                 Picker("Format", selection: $format) {
-                    ForEach(SeriesFormat.allCases.filter(\.daily), id: \.self) { f in
+                    ForEach(SeriesFormat.allCases.filter(\.scheduled), id: \.self) { f in
                         Text(f.label + (store.series(f) != nil ? " (running)" : "")).tag(f)
                     }
                 }
@@ -300,7 +300,7 @@ struct StartSeriesSheet: View {
                     } footer: {
                         Text("Post episodes on the binder. Pulled and bought cards both fill it, but a pulled card makes a stronger episode. The episode shows the packs of the set that you opened. A set close to done makes a better episode. The finale is the day the set is complete: a long video that reaches twice as far.")
                     }
-                default:
+                case .pnl:
                     Section {
                         Picker("Days", selection: $days) {
                             ForEach(Balance.pnlDayLimits, id: \.self) { Text("\($0) days").tag($0) }
@@ -308,6 +308,9 @@ struct StartSeriesSheet: View {
                     } footer: {
                         Text("The P&L starts at $0 and shows the true gain or loss of ripping. Record & Rip sealed product for the challenge: what you paid is a cost, and the pulls count at market. A grading fee is a cost too. A graded card counts at its slab value only after you post its grade reveal. Sales lock in the real price. Challenge items do not trade.")
                     }
+                case .vlog, .reveal:
+                    // Vlogs and reveals start the first time the player posts one. The picker does not list them.
+                    EmptyView()
                 }
                 ScheduleSection(schedule: $schedule, startDay: store.day)
                 if let block = store.seriesBlock(format) {
@@ -329,7 +332,8 @@ struct StartSeriesSheet: View {
                             if let slug = chaseSlug ?? store.chaseableMasterSets.first?.slug { store.startMasterSetSeries(slug, schedule: schedule) }
                         case .pokedex: store.startPokedex(goal: dexGoal, irPlus: dexIRPlus, schedule: schedule)
                         case .coolStuff: store.startCoolStuff(schedule: schedule)
-                        default: store.startPnL(days: days, schedule: schedule)
+                        case .pnl: store.startPnL(days: days, schedule: schedule)
+                        case .vlog, .reveal: break
                         }
                         dismiss()
                     }
@@ -393,7 +397,7 @@ struct RipEpisodeButtons: View {
         } else if model.recording.contains(.pnl), let s = store.series(.pnl) {
             let finale = store.pnlFinaleReady(s)
             let block = store.shortBlock(s, long: finale)
-            Button(finale ? "Post the P&L finale: \(signedMoney(store.challengeValue(s)))" : "Post to the challenge: \(s.name)") {
+            Button(finale ? "Post the P&L finale: \(signedMoney(store.challengePnL(s)))" : "Post to the challenge: \(s.name)") {
                 pnlPosted = store.postPnLEpisode(rip: rip)
             }
             .buttonStyle(.borderedProminent)
@@ -413,7 +417,7 @@ struct RipEpisodeButtons: View {
                 coolPosted = store.postCoolStuffOpen(rip)
             }
             .buttonStyle(.borderedProminent)
-            .tint(rip.pullValue >= item.market ? Theme.green : Theme.orange)
+            .tint(item.worthIt(rip.pullValue) ? Theme.green : Theme.orange)
             .disabled(block != nil)
             if let block { Text(block).font(.caption2).foregroundStyle(Theme.muted) }
         }
@@ -473,7 +477,7 @@ struct FatigueMeter: View {
                 Text("\(Int(f.rounded()))").font(.caption2.monospaced())
             }
             if store.burnedOut {
-                Text("You burned out. No new episodes until day \((store.data.shorts.burnedOutUntil ?? store.day) + 1). Scheduled days are missed days.")
+                Text("You burned out. You can record again on \(store.burnoutEndText). Scheduled days until then are missed days.")
                     .font(.caption2).foregroundStyle(Theme.orange)
             } else if store.creatorTired {
                 Text("You are tired: episodes are weaker. At \(Int(Balance.fatigueMax)) you burn out for \(Balance.burnoutDays) days. Each night takes \(Int(Balance.fatigueRecovery)) off.")
@@ -495,7 +499,8 @@ struct PokedexSheet: View {
             if let s = store.series(.pokedex) {
                 let got = s.dexGot ?? [:]
                 let irPlus = s.dexIRPlus == true
-                let goal = store.pokedexGoal(s).filter { !missingOnly || got[$0] == nil }
+                let all = store.pokedexGoal(s)
+                let goal = all.filter { !missingOnly || got[$0] == nil }
                 List {
                     Toggle("Missing only", isOn: $missingOnly)
                     ForEach(goal, id: \.self) { dex in
@@ -514,7 +519,7 @@ struct PokedexSheet: View {
                 }
                 .scrollContentBackground(.hidden)
                 .background(Theme.background)
-                .navigationTitle("\(got.count) of \(store.pokedexGoal(s).count)")
+                .navigationTitle("\(got.count) of \(all.count)")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
             } else {

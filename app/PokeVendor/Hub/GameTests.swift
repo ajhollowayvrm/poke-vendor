@@ -971,7 +971,7 @@ final class GameTests {
         for _ in 0..<3 { store.addTestPack() }
         let packs = store.data.sealed.filter { $0.source == "Test pack" }
         guard let started = store.series(.pnl), packs.count == 3 else { return check(false, "the P&L test did not start") }
-        check(abs(store.challengeValue(started)) < 0.01, "a new P&L challenge did not start at $0")
+        check(abs(store.challengePnL(started)) < 0.01, "a new P&L challenge did not start at $0")
         func cash() -> Double { store.series(.pnl)?.cash ?? 0 }
         func spent() -> Double { store.series(.pnl)?.spent ?? 0 }
 
@@ -986,12 +986,12 @@ final class GameTests {
         let pulled = store.data.raw.filter { $0.ripID == model.ripID }
         check(!pulled.isEmpty && pulled.allSatisfy { store.isChallengeItem($0.id) }, "the pulls of a challenge pack did not join it")
         if let s = store.series(.pnl) {
-            check(abs(store.challengeValue(s) - (store.challengeWorth(s) - s.spent)) < 0.01, "the P&L is not the worth less the costs")
+            check(abs(store.challengePnL(s) - (store.challengeWorth(s) - s.spent)) < 0.01, "the P&L is not the worth less the costs")
         }
         // A graded challenge card: the fee is a cost, and the card counts raw until its reveal posts.
         if let graded = pulled.min(by: { $0.realMarket < $1.realMarket }) {
             let before = spent()
-            store.chargeChallengeGrading([graded.id: 25])
+            store.chargeChallengeGrading([graded.id], fee: 25)
             check(abs(spent() - before - 25) < 0.01 && store.series(.pnl)?.gradeHold?[graded.id] != nil, "a grading fee did not count, or the card did not hold its raw value")
             store.revealChallengeGrades([graded.id])
             check(store.series(.pnl)?.gradeHold?[graded.id] == nil, "a posted reveal did not add the grade")
@@ -1022,7 +1022,7 @@ final class GameTests {
         old.cash = 150
         store.data.shorts.series = [old]
         store.migrateSeries()
-        if let s = store.series(.pnl) { check(abs(store.challengeValue(s) - 50) < 0.01, "an old challenge lost its P&L in the move to $0") }
+        if let s = store.series(.pnl) { check(abs(store.challengePnL(s) - 50) < 0.01, "an old challenge lost its P&L in the move to $0") }
 
         // Schedules: a day that is not scheduled is not a missed day.
         fresh()
@@ -2091,6 +2091,19 @@ final class GameTests {
             check(store.postPokedexEpisode() != nil, "the Pokédex episode did not post")
             check(store.series(.pokedex)?.dexNew?.isEmpty == true, "the episode did not clear the new Pokémon")
         }
+        // A common pull goes to bulk. It still counts for the Pokédex (review fix, 2026-12-02).
+        if let common = SetLibrary.set("151").prints.first(where: { p in
+            !Pokedex.dex(for: p.name).isEmpty && store.series(.pokedex)?.dexGot?[Pokedex.dex(for: p.name)[0]] == nil
+        }) {
+            store.data.bulk.append(BulkGroup(ripID: UUID(), setSlug: "151", date: .now, cards: [common], day: store.day))
+            let before = store.series(.pokedex)?.dexGot?.count ?? 0
+            store.registerPokedex()
+            check((store.series(.pokedex)?.dexGot?.count ?? 0) == before + 1, "a bulk pull did not count for the Pokédex")
+        }
+        var irKantoSeries = ShortSeries(format: .pokedex, name: "Test", startDay: store.day)
+        irKantoSeries.dexGoal = "Kanto"
+        irKantoSeries.dexIRPlus = true
+        check(abs(store.pokedexSizeFactor(irKantoSeries) - 1.1 * 1.2) < 0.001, "the IR or better Kanto size factor is not 1.1 × 1.2")
 
         store.startCoolStuff()
         store.addTestPack()
@@ -2111,8 +2124,8 @@ final class GameTests {
         store.data.shorts.series.append(ShortSeries(format: .masterSet, name: "Test chase", startDay: store.day, setSlug: "151"))
         store.notePackOpened("151")
         store.notePackOpened("prismatic-evolutions")
-        check(store.series(.masterSet)?.packs == 1, "the master set chase did not count only the packs of its set")
-        check(store.dailySeriesCount == 3 && store.seriesBlock(.ripUntil) == nil, "a fourth series cannot start")
+        check(store.series(.masterSet)?.packsSinceEpisode == 1, "the master set chase did not count only the packs of its set")
+        check(store.scheduledSeriesCount == 3 && store.seriesBlock(.ripUntil) == nil, "a fourth series cannot start")
         store.startRipSeries(target: 500)
         check(store.seriesBlock(.pnl) != nil, "a fifth series can start")
     }

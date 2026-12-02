@@ -57,8 +57,11 @@ A new meter, 0 to 100, on the social hub. It is the creator's own energy. The au
 | Each End Day | −5 |
 
 - At **70 or more**, the creator is tired: episode quality is × 0.85.
-- At **100**, the creator **burns out**: no episodes for 3 days. Scheduled days in those 3 days are missed days, so a
-  series on a busy schedule can die. After the 3 days, fatigue is 50.
+- At **100**, the creator **burns out**: no episodes on the next 2 days. Scheduled days in those 2 days are missed
+  days. A series dies after 3 missed scheduled days in a row, so a series dies only when it also missed a scheduled day
+  before the burnout. After the burnout, fatigue is 50. (The review on 2026-12-02 found that 3 days killed every daily
+  series at every burnout, which did not match "the series can die".)
+- No Record & Rip and no episode can start during a burnout.
 - The hub shows the meter and a warning at 70.
 
 Example: one daily series adds 4 and End Day takes 5, so fatigue stays near 0. Three daily series add 12 a day, a net
@@ -75,7 +78,8 @@ Example: one daily series adds 4 and End Day takes 5, so fatigue stays near 0. T
   - A rip for the challenge (Record & Rip): **what the player paid** for the ripped items.
   - A grading fee of a challenge card, on the day it goes in.
 - **Challenge items:** the cards and the bulk of each challenge rip. Only sealed product can join, and it joins with its
-  rip. A card that the player bought cannot join.
+  rip, through Record & Rip. Inventory has no "Challenge" tile: an item that joined with no rip would add its market
+  gain to the P&L with no rip. A card that the player bought cannot join.
 - **Graded cards:** a challenge card at a grader, or back as a slab, counts at its **raw market on the day it went in**.
   It counts at its slab market only after the player posts the **grade reveal** of that submission. A reveal that the
   player does not post in 7 days never adds the grade.
@@ -98,13 +102,16 @@ The player collects one card of each Pokémon in a goal, and posts the progress.
 - **The goal count** is the Pokémon in the goal that have a card of the rule in the game. All 1,025 have a card. With
   IR or better, some have none, so the goal is smaller (for example, 81 of the 151 in Kanto).
 - **What counts:** a card that the player gets on or after the start day, pulled or bought, that shows the Pokémon. A
-  card that shows two or three Pokémon (a TAG TEAM GX, a LEGEND) counts for each one. A card that the player sells
-  later still counts: the Pokédex records the Pokémon when the card comes in.
+  common or uncommon pull that goes to bulk counts as a pull. A card that shows two or three Pokémon (a TAG TEAM GX, a
+  LEGEND) counts for each one. Trainer and tool cards with a Pokémon name (a Spirit Link, a Rotom Phone) do not count.
+- **When it records:** after each pack, before each sale, at each episode, and at End Day. A card that the player sells
+  later still counts.
 - **The Pokédex screen** lists the goal with each Pokémon: got (pulled or bought), or missing, with the number of sets
   in the game that have a card of the rule. This is the hard part: an old Pokémon needs old product or singles.
 - **An episode:** "Kanto Pokédex, day 12: 48 of 151, +3 (Pidgey pulled)". Quality: 0.5, plus 0.2 for each new pulled
   Pokémon and 0.1 for each new bought one (at most 1.0), plus up to 0.4 as the goal nears complete.
-- **The size factor** multiplies the reach and the fatigue of each episode:
+- **The size factor** multiplies the reach and the fatigue of each episode. It comes from the region size, not from
+  the Pokémon that the rule leaves in it:
 
 | Goal | Factor |
 | --- | --- |
@@ -124,7 +131,8 @@ Like "should I open it or keep it sealed". Each episode features one sealed item
   the verdict: the pulls against the sealed market. "Worth it" when the pulls are worth more, "should have kept it
   sealed" when less.
 - **Keep it sealed:** the series card has "Keep it sealed". The player picks a sealed item and posts a video on why it
-  stays sealed. An item can have one "keep" video. Its reach is × 0.6 of an opening.
+  stays sealed. An item can have one "keep" video. Its reach is × 0.6 of an opening. The 0.6 changes the reach only,
+  not the quality, so a keep video can still gain followers.
 - **Quality:** 0.4, plus up to 0.8 for the sealed market, plus up to 0.5 for the age of the set, plus 0.3 for an
   opening, plus up to 0.4 for a big swing in the verdict (up or down).
 - There is no finale. The player ends the series when they want, with no penalty after 10 episodes.
@@ -144,7 +152,7 @@ Like "should I open it or keep it sealed". Each episode features one sealed item
 | Fatigue per short / long video | +4 / +8 |
 | Fatigue recovery | −5 each End Day |
 | Tired | 70 or more: quality × 0.85 |
-| Burned out | 100: 3 days with no episodes, then 50 |
+| Burned out | 100: 2 days with no episodes, then 50 |
 | P&L day limits | 14, 30, 60, 90 |
 | Pokédex quality | 0.5 + 0.2 a pulled, 0.1 a bought (≤ 1.0) + ≤ 0.4 near complete |
 | Cool Stuff keep reach | × 0.6 |

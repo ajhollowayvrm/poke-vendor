@@ -841,10 +841,7 @@ struct ItemActions<Extra: View>: View {
                 }
             }
             if kind != .sealed { masterSetTile }
-            if store.series(.pnl) != nil {
-                ActionTile(title: "Challenge", icon: "flag.checkered") { run { store.addToChallenge(ids) } }
-                    .disabled(!ids.contains { store.challengeBlock($0) == nil })
-            }
+            // The P&L challenge counts rips: sealed product joins only through Record & Rip (docs/52-series-update.md).
             pcTile
             holdTile
             extra
