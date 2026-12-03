@@ -113,7 +113,7 @@ struct JobView: View {
 
     private var board: some View {
         DetailBox(title: "Job board") {
-            Text("Applying is free, once a day for each job. Hiring is a dice roll. The next job opens after \(Balance.jobOpensAfterDays / 7) weeks at the job below it or higher.")
+            Text("Applying is free, once a day for each job. Hiring is a dice roll. A better job opens after months of work at the job below it or higher. The office jobs also need a course.")
                 .font(.caption).foregroundStyle(Theme.muted)
             ForEach(Array(Job.ladder.enumerated()), id: \.offset) { i, job in
                 let open = store.jobOpen(i)
@@ -123,9 +123,15 @@ struct JobView: View {
                         Text(job.title).font(.subheadline.weight(.semibold)).foregroundStyle(open ? Theme.text : Theme.muted)
                         Text("\(money(job.weeklyPay)) a week · \(job.sickDays) sick days · \(Int(job.hireChance * 100))% hire chance")
                             .font(.caption.monospaced()).foregroundStyle(Theme.muted)
-                        if !open {
-                            Text("Opens after \(Balance.jobOpensAfterDays) days at \(Job.ladder[i - 1].title) or higher · \(store.daysToward(i)) so far")
-                                .font(.caption2).foregroundStyle(Theme.orange)
+                        ForEach(store.jobNeeds(i), id: \.self) { need in
+                            Text("Needs: \(need)").font(.caption2).foregroundStyle(Theme.orange)
+                        }
+                        if let course = JobCourse.forJob(i), store.data.life.courses[i] == nil {
+                            Button("Enroll · \(course.name) · \(money(course.cost)) · \(course.weeks) weeks") { store.enroll(i) }
+                                .font(.caption)
+                                .buttonStyle(.bordered)
+                                .controlSize(.mini)
+                                .disabled(store.courseBlock(i) != nil)
                         }
                     }
                     Spacer()

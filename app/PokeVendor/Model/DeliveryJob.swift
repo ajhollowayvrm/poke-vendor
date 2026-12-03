@@ -57,6 +57,8 @@ extension GameStore {
     /// Why the player cannot start a shift of `hours` now, or nil.
     func deliveryBlock(hours: Int) -> String? {
         guard hasDeliveryApp else { return "Sign up for the app on the job board" }
+        // Deliveries need a car that runs (docs/53-cost-of-living.md).
+        guard carUsable else { return car == nil ? "Deliveries need a car" : "Your car is not running" }
         return slot(for: Double(hours)) == nil ? "No free block of \(hours) hour\(hours == 1 ? "" : "s") today" : nil
     }
 
@@ -68,7 +70,8 @@ extension GameStore {
     @discardableResult
     func workDeliveryShift(hours: Int) -> DeliveryShift? {
         let hours = min(Balance.deliveryShiftHours.upperBound, max(Balance.deliveryShiftHours.lowerBound, hours))
-        guard hasDeliveryApp, let start = slot(for: Double(hours)) else { return nil }
+        guard hasDeliveryApp, carUsable, let start = slot(for: Double(hours)) else { return nil }
+        data.life.droveDay = data.day
         // The work shift first when the block comes after it.
         goTo(nil, startingAt: start)
         data.hour = start
@@ -132,10 +135,10 @@ extension GameStore {
     func drive(from a: MapPoint, to b: MapPoint, hour: Double, day: Int) -> Drive {
         let miles = a.miles(to: b)
         guard miles > 0.01 else { return Drive(minutes: 0, miles: 0, gas: 0, event: nil) }
-        let perMile = hasUpgrade(.betterCar) ? Balance.betterCarMinutesPerMile : Balance.minutesPerMile
+        let tier = car?.tier ?? .used
         let factor = trafficCurve(hour: hour, weekday: day % 7, nearMall: false) * trafficMood(day: day)
-        let minutes = max(Balance.minDriveMinutes, miles * perMile * factor) + 3
-        let mpg = hasUpgrade(.betterCar) ? Balance.betterCarMPG : Balance.carMPG
+        let minutes = max(Balance.minDriveMinutes, miles * tier.minutesPerMile * factor) + 3
+        let mpg = tier.mpg
         let gas = (miles / mpg * gasPrice(day: day) * 100).rounded() / 100
         return Drive(minutes: minutes.rounded(), miles: (miles * 10).rounded() / 10, gas: gas, event: nil)
     }

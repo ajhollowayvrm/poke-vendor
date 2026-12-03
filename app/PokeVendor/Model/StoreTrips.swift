@@ -38,11 +38,12 @@ extension GameStore {
         guard departureBlock(to: place) == nil else { return nil }
         let from = location
         let d = drive(from: from, to: place, hour: data.hour)
-        if d.gas > 0 { addLedger(-d.gas, .gas, "Gas · \(d.miles) mi to \(placeName(place))") }
+        payForTrip(d, to: "to \(placeName(place))")
         data.hour += d.hours
         data.location = place == .home ? nil : place
         markPlanVisited(place)
-        if from == .home, place != .home { rollCarBreakIn(trip: "your trip to \(placeName(place))") }
+        // A break-in needs a car. The bus and a rideshare leave nothing in a parked car.
+        if from == .home, place != .home, case .car = d.mode { rollCarBreakIn(trip: "your trip to \(placeName(place))") }
         if let e = d.event { log("\(e.title): +\(Int(e.delay))m on the drive to \(placeName(place)).") }
         save()
         return d
@@ -102,7 +103,7 @@ extension GameStore {
             if travel(to: place) == nil {
                 // The drive is blocked only by the clock. The block was checked, so drive anyway and keep the clock.
                 let d = drive(from: location, to: place, hour: data.hour)
-                if d.gas > 0 { addLedger(-d.gas, .gas, "Gas · \(d.miles) mi to \(placeName(place))") }
+                payForTrip(d, to: "to \(placeName(place))")
                 data.hour = min(Balance.lateNightLimit, data.hour + d.hours)
                 data.location = place == .home ? nil : place
                 markPlanVisited(place)
@@ -119,7 +120,7 @@ extension GameStore {
             // The player leaves just in time, or now when it is already late.
             let leave = max(data.hour, Balance.workStart - d.hours)
             let arrive = leave + d.hours
-            if d.gas > 0 { addLedger(-d.gas, .gas, "Gas · \(d.miles) mi to work") }
+            payForTrip(d, to: "to work")
             if let e = d.event { log("\(e.title): +\(Int(e.delay))m on the drive to work.") }
             let late = max(0, arrive - Balance.workStart)
             if late >= 1.0 / 60 { noteLateToWork(minutes: (late * 60).rounded()) }
@@ -162,7 +163,7 @@ extension GameStore {
         if worksToday, data.hour < Balance.workEnd { runWorkShift() }
         guard location != .home else { return }
         let d = drive(from: location, to: .home, hour: data.hour)
-        if d.gas > 0 { addLedger(-d.gas, .gas, "Gas · \(d.miles) mi home") }
+        payForTrip(d, to: "home")
         data.hour = min(Balance.lateNightLimit, data.hour + d.hours)
         data.location = nil
         markPlanVisited(.home)
@@ -240,7 +241,7 @@ extension GameStore {
         guard var run = data.activeStoreRun, run.index < run.stops.count else { return }
         data.hour = min(Balance.lateNightLimit, data.hour + currentVisitMinutes / 60)
         let d = drive(from: location, to: place, hour: data.hour)
-        if d.gas > 0 { addLedger(-d.gas, .gas, "Gas · \(d.miles) mi to \(placeName(place))") }
+        payForTrip(d, to: "to \(placeName(place))")
         data.hour = min(Balance.lateNightLimit, data.hour + d.hours)
         if let e = d.event { log("\(e.title): +\(Int(e.delay))m on the drive to \(placeName(place)).") }
         data.location = place == .home ? nil : place

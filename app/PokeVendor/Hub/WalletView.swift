@@ -41,6 +41,16 @@ struct WalletView: View {
                     }
                 }
                 .padding(.top, 8)
+                // The car and the way to travel (docs/53-cost-of-living.md).
+                NavigationLink(value: AppRoute.car) {
+                    ChevronRow(icon: "car.side", title: "Car and travel",
+                               detail: store.car.map { "\($0.tier.name)\(store.carUsable ? "" : " · not running")" } ?? "No car · \(store.data.life.transit.name.lowercased())",
+                               accent: store.car != nil && !store.carUsable)
+                        .padding(12)
+                }
+                .buttonStyle(.plain)
+                .background(Theme.surface)
+                .framed()
                 // The transfers between the two accounts (Model/BusinessAccount.swift).
                 if store.hasBusinessAccount {
                     BusinessAccountBox()

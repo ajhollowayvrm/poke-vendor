@@ -8,6 +8,8 @@ enum WalletPayment: Hashable {
     case salesTax, incomeTax
     case grading(UUID)
     case distributor(UUID)
+    /// A medical bill or a phone replacement (Model/LivingCosts.swift).
+    case life(UUID)
 }
 
 /// One bill to come, or one that waits for the player.
@@ -35,6 +37,17 @@ extension GameStore {
         if rentNow > 0 {
             out.append(WalletBill(id: "rent", title: "Rent", detail: "Your home · paid on the 1st", amount: rentNow,
                                   dueIn: daysUntilRent, account: .personal, payment: nil))
+        }
+        // The living costs and the car insurance come with the rent (docs/53-cost-of-living.md).
+        out.append(WalletBill(id: "living", title: "Living costs", detail: "Food, utilities, and the phone · on the 1st", amount: livingCosts,
+                              dueIn: daysUntilRent, account: .personal, payment: nil))
+        if carInsurance > 0 {
+            out.append(WalletBill(id: "carInsurance", title: "Car insurance", detail: "\(car?.tier.name ?? "Your car") · on the 1st", amount: carInsurance,
+                                  dueIn: daysUntilRent, account: .personal, payment: nil))
+        }
+        for bill in data.life.bills {
+            out.append(WalletBill(id: "life-\(bill.id)", title: bill.title, detail: "The game pays it on its due day · pay it early here",
+                                  amount: bill.amount, dueIn: max(0, bill.dueDay - today), account: .personal, payment: .life(bill.id)))
         }
         if let s = data.cardStore, let left = daysUntilStoreRent {
             out.append(WalletBill(id: "storeRent", title: "Store rent and overhead", detail: s.name, amount: s.rent + storeOverhead(s).total,
@@ -103,6 +116,7 @@ extension GameStore {
             return data.taxes.incomeTaxOwed < 0.01
         case .grading(let id): return payGradingBill(id, from: account)
         case .distributor(let id): return payPayable(id, from: account)
+        case .life(let id): return payLifeBill(id, from: account)
         }
     }
 }

@@ -166,6 +166,7 @@ extension HubView {
             case "slabs": nav.path = [.inventory(.slabs)]
             case "activity": nav.path = [.activity]
             case "calendar": nav.path = [.calendar]
+            case "car": nav.path = [.car]
             case "plan":
                 // Screenshot aid: a plan of three stores shows the drives, the vendor checks, and the drive home.
                 store.addPlanStop(.store(.topDeck))

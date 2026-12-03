@@ -9,6 +9,30 @@ struct EarlySim {
 
     func run() {
         var out: [String] = []
+        // The cost of living (docs/53-cost-of-living.md): a year on the starting job with no trading, by bus and with a
+        // beater. The line gives the cash left each month, on average, and the cash at the end.
+        GameStore.noLifeBills = false
+        GameStore.noCarBreakdowns = false
+        for tier in [nil, CarTier.beater] as [CarTier?] {
+            var left = 0.0, end = 0.0, over = 0
+            let runs = 10
+            for _ in 0..<runs {
+                store.startRun()
+                if let tier { store.testGiveCar(tier) }
+                let start = store.data.cash
+                for _ in 0..<364 {
+                    store.endDay()
+                    store.report = nil
+                    // A broken car gets a repair when the cash covers it, else the scrap.
+                    if store.car?.problem != nil { if store.canAfford(store.car?.problem?.repair ?? 0) { store.repairCar() } else { store.scrapCar() } }
+                    if store.data.gameOver != nil { over += 1; break }
+                }
+                end += store.data.cash - (store.card?.balance ?? 0)
+                left += (store.data.cash - (store.card?.balance ?? 0) - start) / 12
+            }
+            out.append(String(format: "a year, %@, no trading: $%.0f left a month, $%.0f at the end, %d of %d runs over",
+                              tier?.name.lowercased() ?? "by bus", left / Double(runs), end / Double(runs), over, runs))
+        }
         // Delivery: the net for each hour, at lunch and at dinner, over many shifts.
         for start in [11.0, 17.0] {
             var net = 0.0, drops = 0, gas = 0.0
@@ -19,6 +43,7 @@ struct EarlySim {
                 store.data.day = 7 * (i % 20) + 5
                 store.data.hour = start
                 store.joinDeliveryApp()
+                store.testGiveCar(.used)
                 if let s = store.workDeliveryShift(hours: 3) { net += s.net; drops += s.drops; gas += s.gas }
             }
             out.append(String(format: "delivery from %.0f:00, 3 h: net $%.2f/h, %.2f drops/h, gas $%.2f/h", start,

@@ -40,8 +40,6 @@ extension Job {
 extension Balance {
     /// Late days in one week that count as one skipped day.
     static let lateDaysForSkip = 3
-    /// The next job opens after 8 weeks at the job below it.
-    static let jobOpensAfterDays = 56
     /// The chance of being fired on the first, second, and third unexcused skip in 4 weeks.
     static let firedChances = [0.25, 0.50, 1.0]
     static let unexcusedResetDays = 28
@@ -71,12 +69,13 @@ extension GameStore {
 
     // MARK: - The job board
 
-    /// Every job the player's history has opened: the start job always, and each next job after 8 weeks at the
-    /// job below it or higher (docs/16, Finding a better job).
+    /// Every job the player's history has opened: the start job always, and each next job after its workdays at the
+    /// job below it or higher, with its course done (docs/53-cost-of-living.md, The job ladder). A job that an old save
+    /// had open stays open.
     func jobOpen(_ index: Int) -> Bool {
         guard index > 0 else { return true }
-        let days = data.jobState.daysWorked.filter { $0.key >= index - 1 }.values.reduce(0, +)
-        return days >= Balance.jobOpensAfterDays
+        if data.life.openedJobs.contains(index) { return true }
+        return daysToward(index) >= workdaysNeeded(index) && courseDone(index)
     }
 
     func daysToward(_ index: Int) -> Int {
@@ -98,7 +97,7 @@ extension GameStore {
             payFinalWages()
             data.jobIndex = index
             // A quit and a new hire inside 8 weeks does not refill the sick days.
-            let recentQuit = data.day - data.jobState.quitDay < Balance.jobOpensAfterDays
+            let recentQuit = data.day - data.jobState.quitDay < Balance.sickRefillDays
             data.sickDaysLeft = recentQuit ? min(data.sickDaysLeft, job.sickDays) : job.sickDays
             data.jobState.timeOff = 0
             data.jobState.timeOffBooked = []
@@ -206,8 +205,9 @@ extension GameStore {
             data.jobState.daysWorked[index, default: 0] += 1
             lines += rollWorkDeal()
             // The next job opens the day the 8 weeks are up.
-            if index + 1 < Job.ladder.count, daysToward(index + 1) == Balance.jobOpensAfterDays {
-                lines.append("\(Job.ladder[index + 1].title) is open on the job board now.")
+            if index + 1 < Job.ladder.count, !data.life.openedJobs.contains(index + 1), daysToward(index + 1) == workdaysNeeded(index + 1) {
+                lines.append(courseDone(index + 1) ? "\(Job.ladder[index + 1].title) is open on the job board now."
+                             : "You have the workdays for \(Job.ladder[index + 1].title). It also needs the \(JobCourse.forJob(index + 1)?.name.lowercased() ?? "course").")
             }
         }
         if let job, endedDay > data.jobState.hiredDay, (endedDay - data.jobState.hiredDay) % (job.timeOffWeeks * 7) == 0 {

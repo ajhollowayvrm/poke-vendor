@@ -46,7 +46,11 @@ struct UpgradesView: View {
                     upgradeRow(.bigContactBook)
                 }
                 DetailBox(title: "Buying") {
-                    upgradeRow(.betterCar)
+                    // Cars are on the Car screen (docs/53-cost-of-living.md). The Better car upgrade is gone.
+                    Button { nav.path.append(.car) } label: {
+                        ChevronRow(icon: "car.side", title: "A car", detail: store.car?.tier.name ?? "Buy a used car on the Car screen")
+                    }
+                    .buttonStyle(.plain)
                     upgradeRow(.dropDiscord)
                     upgradeRow(.restockBot)
                     upgradeRow(.checkoutBot)
@@ -123,7 +127,7 @@ struct UpgradesView: View {
     }
 
     private func upgradeRow(_ u: Upgrade) -> some View {
-        row(name: u.name, detail: u.detail + (u.requires.map { " Needs the \($0.name.lowercased())." } ?? ""), cost: u.cost,
+        row(name: u.name, detail: u.detail + (u.requires.map { " Needs the \($0.name.lowercased())." } ?? "") + (u == .cargoVan ? " Needs a car." : ""), cost: u.cost,
             owned: store.hasUpgrade(u), icon: u.icon, canBuy: store.canBuyUpgrade(u)) { store.buyUpgrade(u) }
     }
 

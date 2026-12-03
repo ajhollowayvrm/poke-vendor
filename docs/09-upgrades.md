@@ -12,8 +12,8 @@ It is not a consumable, a subscription, or a fee for each use. Stock,
 entry fees, rent, wages, and insurance premiums are recurring costs,
 not upgrades.
 
-- An upgrade can need another upgrade first. The cargo van needs the
-  better car, the camera kit needs the studio lights, and the big
+- An upgrade can need another upgrade first. The cargo van needs a
+  car, the camera kit needs the studio lights, and the big
   contact book needs the contact book. The hand truck needs the folding
   cart, the overhead camera needs the camera kit, and the reprint radar
   needs the price tracker app. The row on the Upgrades screen says so.
@@ -60,7 +60,7 @@ See [14-counterfeit-risk.md](14-counterfeit-risk.md).
 | Slab case | $90 | Carry 20 slabs instead of 3. |
 | Folding cart | $120 | Carry 30 spaces of sealed product instead of 8. |
 | Hand truck | $180 | A sealed case takes 60% of the space of its units, not 80%. A case of 10 Elite Trainer Boxes takes 30 spaces, not 40. Needs the folding cart. |
-| Cargo van | $6,500 | 50% more carry space in each bin. Needs the better car. |
+| Cargo van | $6,500 | 50% more carry space in each bin. Needs a car (see [53-cost-of-living.md](53-cost-of-living.md)). |
 | Premium booth | $3,000 | A better spot at a booked show table: 20% more visitors. |
 | Showcase case | $750 | Opens the Showcase section: a lit case for 6 cards of $1,000 or more. See [20-card-shows.md](20-card-shows.md#the-showcase). |
 
@@ -83,7 +83,7 @@ See [15-selling.md](15-selling.md).
 
 | Upgrade | Cost | What it does |
 | --- | --- | --- |
-| A better car | $900 | Drives take about 20% less time (1.8 minutes a mile, not 2.2), and the car gets 32 miles per gallon, not 24. A far garage sale takes 6 hours instead of 8. |
+| ~~A better car~~ | — | Removed on 2026-12-02. The Car screen sells cars: the newer car is the old better car (see [53-cost-of-living.md](53-cost-of-living.md)). |
 | Drop alert Discord | $60 | The morning report tells the player the day before a Pokemon Center drop. |
 | Restock alert bot | $150 | 25% more chance of getting product at a camped restock. |
 | Checkout bot | $400 | Pokemon Center drop odds are 2.5 times higher, up to 60%, and Target.com gives a second attempt each day. Each use adds scalper heat. Stores cancel 35% of bot orders, and a cancelled bot order is a hidden act. See [34-flippers-and-retail-limits.md](34-flippers-and-retail-limits.md). |

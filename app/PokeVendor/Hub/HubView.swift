@@ -236,6 +236,15 @@ struct HubView: View {
                                 text: "\(unhappy.count == 1 ? first.name : "\(unhappy.count) staff") \(unhappy.count == 1 ? "has" : "have") low morale and can quit at the end of the week. A raise lifts morale.",
                                 color: Theme.orange, action: go(.business)))
         }
+        // A broken car waits for a choice, and a life bill comes due (docs/53-cost-of-living.md).
+        if let p = store.car?.problem {
+            out.append(HubAlert(id: "car", icon: "car.side", text: "Your car will not start: \(p.title.lowercased()). Repair it or scrap it.",
+                                color: Theme.orange, action: go(.car)))
+        }
+        if let bill = store.data.life.bills.first(where: { $0.dueDay - today <= 3 }) {
+            out.append(HubAlert(id: "lifeBill", icon: "doc.text", text: "\(bill.title) of \(money(bill.amount)) is due \(bill.dueDay <= today + 1 ? "tomorrow" : "in \(bill.dueDay - today) days").",
+                                color: Theme.orange, action: go(.wallet)))
+        }
         if let d = store.pendingDecision {
             out.append(HubAlert(id: "decision", icon: "questionmark.bubble",
                                 text: "\(d.kind.title): \(d.kind.yes.lowercased()) or \(d.kind.no.lowercased()). If you wait, the second choice happens.",

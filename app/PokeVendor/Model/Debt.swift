@@ -61,7 +61,11 @@ extension Balance {
 
 /// A loan with a fixed payment, or a payday loan. Interest accrues every day on the balance.
 struct Loan: Codable, Identifiable, Hashable {
-    enum Kind: String, Codable { case personal = "Personal loan", business = "Business loan", payday = "Payday loan" }
+    enum Kind: String, Codable {
+        case personal = "Personal loan", business = "Business loan", payday = "Payday loan"
+        /// A car loan (Model/Cars.swift). A car loan in collections loses the car.
+        case auto = "Car loan"
+    }
 
     var id = UUID()
     let kind: Kind
@@ -602,13 +606,13 @@ extension GameStore {
         }
         // The loans pay one at a time, so each payment sees the cash that the one before it left.
         var kept: [Loan] = []
-        var sent: [(String, Double, Double)] = []
+        var sent: [(String, Double, Double, Loan)] = []
         for var loan in debt.loans {
             if loan.nextDueDay == today {
                 let result = settle(&loan)
                 lines.append(result.line)
                 if result.collections {
-                    sent.append((loan.lender, loan.balance, loan.accrued))
+                    sent.append((loan.lender, loan.balance, loan.accrued, loan))
                     continue
                 }
                 if loan.payoff < 0.01 {
@@ -624,8 +628,14 @@ extension GameStore {
         }
         debt.loans = kept
         data.debt.loans = kept
-        for (creditor, balance, accrued) in sent {
-            lines.append(sendToCollections(creditor: creditor, balance: balance, accrued: accrued))
+        for (creditor, balance, accrued, loan) in sent {
+            // A car loan in collections loses the car. The sale pays part of the balance (Model/Cars.swift).
+            let taken: (balance: Double, accrued: Double, line: String?) = loan.kind == .auto ? repossess(loan: loan) : (balance, accrued, nil)
+            if let line = taken.line { lines.append(line) }
+            // A repossession that paid the whole debt opens no collections account.
+            if taken.balance + taken.accrued >= 0.01 {
+                lines.append(sendToCollections(creditor: creditor, balance: taken.balance, accrued: taken.accrued))
+            }
         }
         lines += cardEndDay()
         // The pawn shop keeps an item on the day after its due day.

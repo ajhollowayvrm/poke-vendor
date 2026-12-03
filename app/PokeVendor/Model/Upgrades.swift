@@ -231,7 +231,6 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         switch self {
         case .cameraKit: .studioLights
         case .bigContactBook: .contactBook
-        case .cargoVan: .betterCar
         case .handTruck: .foldingCart
         case .overheadCamera: .cameraKit
         case .reprintRadar: .priceTracker
@@ -335,6 +334,9 @@ extension GameStore {
     func canBuyUpgrade(_ upgrade: Upgrade) -> Bool {
         // The store website needs an open store, and the business account pays for it.
         if upgrade == .storeWebsite { return !hasUpgrade(upgrade) && data.cardStore != nil && bizAfford(upgrade.cost) }
+        // The cargo van needs a car (docs/53-cost-of-living.md). The Better car upgrade is gone: the Car screen sells cars.
+        if upgrade == .cargoVan, car == nil { return false }
+        if upgrade == .betterCar { return false }
         return !hasUpgrade(upgrade) && canAfford(upgrade.cost) && (upgrade.requires.map(hasUpgrade) ?? true)
     }
 

@@ -72,10 +72,12 @@ Every wait that is measured in days moves forward by 1 day on End Day:
 
 ## Travel
 
-The player is always at one place, and drives between places (see
-[proposals/travel.md](proposals/travel.md)). Each drive takes the
-distance on the town map at about 2.2 minutes a mile (1.8 with the
-better car), times the traffic, plus parking. The traffic has rush
+The player is always at one place, and travels between places (see
+[proposals/travel.md](proposals/travel.md)). A new run has no car: the
+player takes the bus or a rideshare until they buy one (see
+[53-cost-of-living.md](53-cost-of-living.md)). Each drive takes the
+distance on the town map at the car's minutes a mile (2.4, 2.2, or 1.8),
+times the traffic, plus parking. The traffic has rush
 hours on weekdays, a daily mood, and on some days an accident or
 roadwork. Each drive costs gas at the day's price.
 
@@ -153,8 +155,10 @@ starting point for balancing.
 ### Finding a better job
 
 - A **job board** lists open jobs. Applying is a free action.
-- A job on the ladder opens to the player after **8 weeks** at the job
-  below it. Time at a higher job also counts.
+- A job on the ladder opens to the player after **26, 39, or 52 weeks** of
+  work at the job below it (130, 195, or 260 workdays). Time at a higher job
+  also counts. The office jobs also need a course (see
+  [53-cost-of-living.md](53-cost-of-living.md#the-job-ladder)).
 - A player without a job can apply to any job that their past work
   history has opened.
 
@@ -221,15 +225,16 @@ The player must pay rent. Rent is a fixed cost that does not stop when
 the player quits the job or when sales are slow. Rent is a cash-out
 entry in the Wallet ledger.
 
-- **Amount**: $1,200.
+- **Amount**: $1,400 (it was $1,200 before [53-cost-of-living.md](53-cost-of-living.md)).
 - **Due**: on the 1st of each month. The first rent is due on
   February 1. The storage unit, the bookkeeper, and the home upkeep are
   due on the same day.
 - **Rise**: +5% on each January 1.
 - **Warning**: the game warns the player 3 days before rent is due.
 
-With the starting job, a month of pay is about $2,770. After rent, about
-$1,570 is left for trading and other costs.
+With the starting job, a month of pay is about $2,770. After rent, the
+living costs, and the car, about $700 is left for trading (see
+[53-cost-of-living.md](53-cost-of-living.md)).
 
 **If the player cannot pay rent, the game is over.** The run ends. A line of
 credit with overdraft protection pays the gap when it has the credit

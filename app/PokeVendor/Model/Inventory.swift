@@ -755,6 +755,9 @@ struct LedgerEntry: Codable, Identifiable, Hashable {
         case gas = "Gas"
         /// The delivery side job: take-home pay that the game's income tax does not count (Model/DeliveryJob.swift).
         case sideJob = "Side job"
+        /// The cost of living (docs/53-cost-of-living.md): food, utilities, and the phone; the car, its repairs, and its
+        /// insurance; the bus and rideshares; and medical bills. Income tax does not count them.
+        case living = "Living costs", car = "Car", transit = "Transit", medical = "Medical"
 
         /// A category from a newer build decodes as a business cost, so one unknown entry does not empty the ledger.
         init(from decoder: Decoder) throws {

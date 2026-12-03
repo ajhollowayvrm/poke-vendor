@@ -49,8 +49,8 @@ struct DayPlanView: View {
                 .framed()
 
                 if let last = rows.last {
-                    let gas = rows.reduce(0) { $0 + ($1.drive?.gas ?? 0) }
-                    Text("Gas for the day: about \(money(gas)). Home at \(GameStore.clock(last.kind == .home ? last.arrive : last.leaveAfter)).")
+                    let cost = rows.reduce(0) { $0 + ($1.drive?.cost ?? 0) }
+                    Text("\(store.carUsable ? "Gas" : "Fares") for the day: about \(money(cost)). Home at \(GameStore.clock(last.kind == .home ? last.arrive : last.leaveAfter)).")
                         .font(.caption.monospaced()).foregroundStyle(Theme.muted)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -82,7 +82,7 @@ struct DayPlanView: View {
                 Text("arrive \(GameStore.clock(row.arrive))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
             }
             if let d = row.drive, d.minutes > 0 {
-                Text("Leave \(GameStore.clock(row.leave)) · \(formatHours(d.hours)) drive · \(d.miles) mi · \(money(d.gas))"
+                Text("Leave \(GameStore.clock(row.leave)) · \(formatHours(d.hours)) \(d.mode == .bus ? "bus" : d.mode == .rideshare ? "ride" : "drive") · \(d.miles) mi · \(money(d.cost))"
                      + (d.event.map { " · \($0.title) +\(Int($0.delay))m" } ?? ""))
                     .font(.caption.monospaced()).foregroundStyle(Theme.muted)
             }

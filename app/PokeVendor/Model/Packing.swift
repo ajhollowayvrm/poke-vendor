@@ -345,8 +345,9 @@ extension GameStore {
         case .slabBox: Balance.slabBoxSpace[hasUpgrade(.slabCase) ? 1 : 0]
         case .tote: Balance.toteSpace[hasUpgrade(.foldingCart) ? 1 : 0]
         }
-        // The cargo van carries more of each bin.
-        return hasUpgrade(.cargoVan) ? Int((Double(space) * Balance.cargoVanFactor).rounded()) : space
+        // The cargo van carries more of each bin. Without a car, the tote holds half: a big box on a bus is hard.
+        let van = hasUpgrade(.cargoVan) && car != nil ? Int((Double(space) * Balance.cargoVanFactor).rounded()) : space
+        return bin == .tote && car == nil ? Int((Double(van) * Balance.toteNoCarFactor).rounded()) : van
     }
 
     /// The space one item takes in its bin, with the hand truck.

@@ -32,7 +32,7 @@ struct StoreTripRow: View {
                     }
                     Spacer()
                     VStack(alignment: .trailing, spacing: 2) {
-                        Text(here ? "You are here" : block ?? "\(formatHours(d.hours)) · \(money(d.gas))").font(.caption.monospaced())
+                        Text(here ? "You are here" : block ?? "\(formatHours(d.hours)) · \(money(d.cost))").font(.caption.monospaced())
                             .foregroundStyle(block == nil ? Theme.cyan : Theme.muted)
                         if block == nil, !here {
                             Text("arrive \(GameStore.clock(arrive))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
@@ -82,7 +82,7 @@ struct OwnStoreTripRow: View {
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(here ? "You are here" : block ?? "\(formatHours(d.hours)) · \(money(d.gas))").font(.caption.monospaced())
+                    Text(here ? "You are here" : block ?? "\(formatHours(d.hours)) · \(money(d.cost))").font(.caption.monospaced())
                         .foregroundStyle(block == nil ? Theme.cyan : Theme.muted)
                     if block == nil, !here {
                         Text("arrive \(GameStore.clock(leaveHour + d.hours))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
@@ -257,7 +257,7 @@ struct StoreRunView: View {
                             Text("Go home").font(.subheadline.weight(.medium))
                             Spacer()
                             VStack(alignment: .trailing, spacing: 2) {
-                                Text("\(formatHours(home.hours)) · \(money(home.gas))").font(.caption.monospaced()).foregroundStyle(Theme.cyan)
+                                Text("\(formatHours(home.hours)) · \(money(home.cost))").font(.caption.monospaced()).foregroundStyle(Theme.cyan)
                                 Text("home \(GameStore.clock(leaveHour + home.hours))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                             }
                         }
@@ -278,7 +278,7 @@ struct StoreRunView: View {
                                 Text("Go to \(store.data.cardStore?.name ?? "your store")").font(.subheadline.weight(.medium))
                                 Spacer()
                                 VStack(alignment: .trailing, spacing: 2) {
-                                    Text("\(formatHours(shop.hours)) · \(money(shop.gas))").font(.caption.monospaced()).foregroundStyle(Theme.cyan)
+                                    Text("\(formatHours(shop.hours)) · \(money(shop.cost))").font(.caption.monospaced()).foregroundStyle(Theme.cyan)
                                     Text("arrive \(GameStore.clock(leaveHour + shop.hours)) · ends the run").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                                 }
                             }

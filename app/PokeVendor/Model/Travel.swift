@@ -55,13 +55,18 @@ struct TrafficEvent: Hashable {
     var title: String { "\(kind.rawValue) on \(road)" }
 }
 
-/// One drive: the minutes, the miles, the gas cost, and the event it hits.
+/// One trip: the minutes, the miles, the gas cost, and the event it hits. Without a car, the trip is a bus or a
+/// rideshare: it has a fare and no gas (Model/Cars.swift).
 struct Drive: Hashable {
     let minutes: Double
     let miles: Double
     let gas: Double
     let event: TrafficEvent?
+    var mode: TripMode = .car(.used)
+    var fare = 0.0
     var hours: Double { minutes / 60 }
+    /// What the trip costs: the gas, or the fare.
+    var cost: Double { gas + fare }
 }
 
 extension Balance {
@@ -267,19 +272,39 @@ extension GameStore {
         let day = day ?? data.day
         let a = point(of: from), b = point(of: to)
         let miles = a.miles(to: b)
-        guard miles > 0.01 else { return Drive(minutes: 0, miles: 0, gas: 0, event: nil) }
-        let perMile = hasUpgrade(.betterCar) ? Balance.betterCarMinutesPerMile : Balance.minutesPerMile
+        let mode = tripMode(hour: hour)
+        guard miles > 0.01 else { return Drive(minutes: 0, miles: 0, gas: 0, event: nil, mode: mode) }
         let factor = trafficCurve(hour: hour, weekday: day % 7, nearMall: from.nearMall || to.nearMall) * trafficMood(day: day)
-        var minutes = max(Balance.minDriveMinutes, miles * perMile * factor) + to.parkingMinutes
+        var minutes: Double
+        switch mode {
+        case .car(let tier):
+            minutes = max(Balance.minDriveMinutes, miles * tier.minutesPerMile * factor) + to.parkingMinutes
+        case .bus:
+            // The wait at the stop and the walk do not change with traffic. The ride does.
+            minutes = Balance.busWaitMinutes + Balance.busWalkMinutes + max(Balance.minDriveMinutes, miles * Balance.busMinutesPerMile * factor)
+        case .rideshare:
+            // The driver drops the player at the door, so there is no parking.
+            minutes = Balance.rideWaitMinutes + max(Balance.minDriveMinutes, miles * Balance.minutesPerMile * factor)
+        }
         var hit: TrafficEvent?
         if knowsEvents, let e = trafficEvent(day: day), hour >= e.from - minutes / 60, hour < e.to,
            Self.distance(from: e.point, toSegment: a, b) <= Balance.trafficEventMiles {
             minutes += e.delay
             hit = e
         }
-        let mpg = hasUpgrade(.betterCar) ? Balance.betterCarMPG : Balance.carMPG
-        let gas = (miles / mpg * gasPrice(day: day) * 100).rounded() / 100
-        return Drive(minutes: minutes.rounded(), miles: (miles * 10).rounded() / 10, gas: gas, event: hit)
+        let gas: Double
+        var fare = 0.0
+        switch mode {
+        case .car(let tier): gas = (miles / tier.mpg * gasPrice(day: day) * 100).rounded() / 100
+        case .bus:
+            gas = 0
+            fare = Balance.busFare
+        case .rideshare:
+            gas = 0
+            let rideMinutes = minutes - Balance.rideWaitMinutes
+            fare = ((Balance.rideBase + miles * Balance.ridePerMile + rideMinutes * Balance.ridePerMinute) * 100).rounded() / 100
+        }
+        return Drive(minutes: minutes.rounded(), miles: (miles * 10).rounded() / 10, gas: gas, event: hit, mode: mode, fare: fare)
     }
 
     /// The distance from a point to the straight segment from `a` to `b`, in miles.

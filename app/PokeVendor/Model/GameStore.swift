@@ -194,6 +194,9 @@ struct GameData: Codable {
     /// The delivery app, and the point of the last drop of a shift as x and y (Model/DeliveryJob.swift).
     var deliveryApp: Bool?
     var dropPoint: [Double]?
+    /// The car, the bus, the life bills, and the job courses (docs/53-cost-of-living.md). A save from before it has no
+    /// such field: it decodes with the car it had (`GameStore.legacyLife`).
+    var life = LifeState()
 }
 
 /// A save from an older build can miss newer fields. Each missing field takes its default, so an update never wipes a run.
@@ -225,6 +228,15 @@ extension GameData {
         businessName = v(.businessName, businessName)
         deliveryApp = v(.deliveryApp, deliveryApp)
         dropPoint = v(.dropPoint, dropPoint)
+        // An older save keeps its car and its open jobs. It needs the upgrades and the job state, so it reads them first.
+        if c.contains(.life) {
+            life = v(.life, life)
+        } else {
+            upgrades = v(.upgrades, upgrades)
+            jobState = v(.jobState, jobState)
+            day = v(.day, day)
+            life = GameStore.legacyLife(self)
+        }
         ledger = v(.ledger, ledger)
         activity = v(.activity, activity)
         jobIndex = v(.jobIndex, jobIndex)
@@ -1699,9 +1711,18 @@ final class GameStore {
                 data.gameOver = "Rent was due on \(date.text), \(date.year), and you had \(money(data.cash)). You could not pay it."
                 lines.append("You could not pay rent. The run is over.")
             }
-        } else if daysUntilRent == Balance.rentWarningDays, rentNow > 0 {
-            lines.append("Rent of \(money(rentNow)) is due in \(Balance.rentWarningDays) days.")
+        } else if daysUntilRent == Balance.rentWarningDays {
+            let monthly = livingCosts + carInsurance
+            lines.append(rentNow > 0 ? "Rent of \(money(rentNow)) and living costs of \(money(monthly)) are due in \(Balance.rentWarningDays) days."
+                                     : "Living costs of \(money(monthly)) are due in \(Balance.rentWarningDays) days.")
         }
+        // The cost of living (docs/53-cost-of-living.md): the living costs and the car insurance on the 1st, the landlord's
+        // notice, the life bills, and the car.
+        if data.gameOver == nil { lines += livingCostsEndDay() }
+        if let notice = rentNoticeLine() { lines.append(notice) }
+        if data.gameOver == nil { lines += lifeBillsEndDay() }
+        lines += carEndDay(endedDay: data.day - 1)
+        lines += coursesEndDay()
         if data.gameOver == nil { lines += asBusiness { storeRentDue() } }
         lines += taxesEndDay()
         // Debt payments come after rent and taxes. A missed debt payment adds a fee, and the run goes on.

@@ -16,6 +16,10 @@ final class GameTests {
 
     func run() {
         let start = Date()
+        // Random life bills and car breakdowns would change the cash of many checks. The cost-of-living group turns
+        // them on where it needs them (docs/53-cost-of-living.md).
+        GameStore.noLifeBills = true
+        GameStore.noCarBreakdowns = true
         var times: [String] = []
         func timed(_ name: String, _ group: () -> Void) {
             let t = Date()
@@ -67,6 +71,7 @@ final class GameTests {
         timed("editions", editions)
         timed("listLines", listLines)
         timed("savedPrints", savedPrints)
+        timed("costOfLiving", costOfLiving)
         timed("storeWebsite", storeWebsite)
         timed("storeShowcase", storeShowcase)
         timed("seasons", seasonsAndSave)
@@ -318,10 +323,11 @@ final class GameTests {
         store.data.lateHours = 0
         store.data.jobIndex = nil
 
-        // The Better car drives faster and uses less gas.
-        store.data.upgrades.append(Upgrade.betterCar.rawValue)
+        // The newer car drives faster and uses less gas than the used car (docs/53-cost-of-living.md).
+        store.testGiveCar(.newer)
         let better = store.drive(from: .home, to: .store(.target), hour: 10, day: 0, knowsEvents: false)
-        check(better.minutes < midday.minutes && better.gas < midday.gas, "the Better car was not faster or cheaper")
+        check(better.minutes < midday.minutes && better.gas < midday.gas, "the newer car was not faster or cheaper")
+        store.testGiveCar(.used)
     }
 
     /// The early game, phase 1 (docs/proposals/early-game.md, section 3): thrift stores, the antique mall, and the pawn
@@ -657,6 +663,8 @@ final class GameTests {
         store.startRun()
         store.addTestCash(20_000)
         store.testFollowers(1_200)
+        // A new run has no car. Most checks were written with the old car, which the used car matches.
+        store.testGiveCar(.used)
     }
 
     /// List all online splits raw singles to TCGplayer and slabs to eBay. The store website needs a store, the
@@ -784,6 +792,129 @@ final class GameTests {
     }
 
     /// The short line on a card row: rarity code, variant, and set name.
+    /// The cost of living (docs/53-cost-of-living.md): no car at the start, the bus and rideshares, the monthly costs,
+    /// life bills, buying, selling, and losing a car, and the slower job ladder.
+    private func costOfLiving() {
+        store.startRun()
+        store.addTestCash(30_000)
+        store.data.jobIndex = nil
+        check(store.car == nil, "a new run started with a car")
+        // The bus by day, a rideshare after midnight. Both pay a fare and no gas. The bus is slower than a car.
+        let bus = store.drive(from: .home, to: .store(.target), hour: 10, knowsEvents: false)
+        let late = store.drive(from: .home, to: .store(.target), hour: 24.5, knowsEvents: false)
+        check(bus.mode == .bus && abs(bus.fare - Balance.busFare) < 0.001 && bus.gas == 0, "a day trip without a car was not a bus at the fare: \(bus)")
+        check(late.mode == .rideshare && late.fare > Balance.rideBase && late.gas == 0, "a trip after midnight was not a rideshare: \(late)")
+        let toteWithout = store.capacity(.tote)
+        check(store.deliveryBlock(hours: 1) != nil, "deliveries were open without a car")
+        store.testGiveCar(.used)
+        let byCar = store.drive(from: .home, to: .store(.target), hour: 10, knowsEvents: false)
+        check(bus.minutes > byCar.minutes && byCar.fare == 0 && byCar.gas > 0, "the bus was not slower than the car, or the car paid a fare")
+        check(store.capacity(.tote) > toteWithout, "the tote was not smaller without a car")
+        store.data.life.car = nil
+
+        // The 1st of the month: rent, the living costs, and the car insurance.
+        var day = store.data.day
+        while !GameCalendar.isFirstOfMonth(day + 1) { day += 1 }
+        store.data.day = day
+        store.testGiveCar(.beater)
+        store.endDay()
+        store.report = nil
+        let today = store.data.day
+        let living = store.data.ledger.filter { $0.day == today && $0.category == .living }.reduce(0) { $0 + $1.amount }
+        let insurance = store.data.ledger.filter { $0.day == today && $0.category == .car }.reduce(0) { $0 + $1.amount }
+        let rent = store.data.ledger.filter { $0.day == today && $0.category == .rent }.reduce(0) { $0 + $1.amount }
+        check(abs(living + store.livingCosts) < 0.01, "the living costs were \(living), not −\(store.livingCosts)")
+        check(abs(insurance + CarTier.beater.insurance) < 0.01, "the beater's insurance was \(insurance)")
+        check(rent <= -Balance.rent, "the rent was \(rent)")
+        // With no cash and no card, the living costs go to collections, and the run goes on.
+        let collections = store.data.debt.collections.count
+        let savedCard = store.data.debt.card
+        store.data.debt.card = nil
+        store.addTestCash(-store.data.cash)
+        _ = store.livingCostsEndDay()
+        check(store.data.debt.collections.count == collections + 2 && store.data.gameOver == nil,
+              "unpaid living costs did not go to collections, or ended the run")
+        store.data.debt.card = savedCard
+        store.data.debt.collections = []
+        store.addTestCash(30_000)
+
+        // A life bill is paid on its due day.
+        store.data.life.bills = [LifeBill(kind: .medical, title: "Medical bill", amount: 300, dueDay: store.data.day + 1)]
+        store.endDay()
+        store.report = nil
+        check(store.data.life.bills.isEmpty && store.data.ledger.contains { $0.category == .medical && abs($0.amount + 300) < 0.01 },
+              "a medical bill was not paid on its due day")
+
+        // Buying, a breakdown, the repair, and the shop.
+        store.data.life.car = nil
+        store.buyCar(.beater)
+        check(store.car?.tier == .beater && store.carUsable, "the beater was not bought")
+        var car = store.data.life.car
+        car?.problem = CarProblem(severity: .medium, title: "A failed alternator", repair: 800, shopDays: 2, scrap: 500)
+        store.data.life.car = car
+        check(!store.carUsable && store.tripMode(hour: 10) == .bus, "a broken car still drove")
+        store.repairCar()
+        check(store.car?.problem == nil && !store.carUsable, "the repaired car was not in the shop")
+        store.data.day += 2
+        check(store.carUsable, "the car was not back after its shop days")
+        // A sale pays 60% of the price.
+        let before = store.data.cash
+        store.sellCar()
+        check(store.car == nil && abs(store.data.cash - before - CarTier.beater.price * Balance.carResaleShare) < 0.01, "the car did not sell for 60% of its price")
+
+        // A car loan: the down payment, the loan, and the repossession when it goes to collections.
+        let cash = store.data.cash
+        store.buyCar(.used, loanTerm: Balance.carLoanTerms[0])
+        let loan = store.carLoan
+        check(loan?.kind == .auto && abs(cash - store.data.cash - store.carDownPayment(.used)) < 0.01, "the car loan did not take only the down payment")
+        if let loan {
+            let taken = store.repossess(loan: loan)
+            check(store.car == nil && taken.balance < loan.balance && taken.line != nil, "repossession did not take the car and lower the debt")
+            store.data.debt.loans.removeAll { $0.id == loan.id }
+        }
+        // Late in a loan, the sale is more than the debt: the player gets the rest, and nothing goes to collections.
+        store.buyCar(.used, loanTerm: Balance.carLoanTerms[0])
+        if var late = store.carLoan {
+            late.balance = 1_000
+            late.accrued = 0
+            let cashBefore = store.data.cash
+            let taken = store.repossess(loan: late)
+            let surplus = CarTier.used.price * Balance.repossessionShare - 1_000
+            check(taken.balance == 0 && taken.accrued == 0 && abs(store.data.cash - cashBefore - surplus) < 0.01,
+                  "a repossession did not pay the surplus to the player: \(taken)")
+            store.data.debt.loans.removeAll { $0.id == late.id }
+        } else { check(false, "the second car loan was not made") }
+
+        // The job ladder: 130 workdays for the warehouse job, and a course for the office job.
+        store.data.jobState.daysWorked = [0: 56]
+        check(!store.jobOpen(1), "the warehouse job opened after 56 workdays")
+        store.data.jobState.daysWorked = [0: 130]
+        check(store.jobOpen(1), "the warehouse job did not open after 130 workdays")
+        store.data.jobState.daysWorked = [0: 130, 1: 200]
+        check(!store.jobOpen(2), "the office job opened without its course")
+        store.enroll(2)
+        check(store.courseRunning(2) && !store.jobOpen(2), "the course did not start")
+        store.data.day += (JobCourse.forJob(2)?.weeks ?? 6) * 7
+        check(store.jobOpen(2), "the office job did not open after its course")
+
+        // An old save keeps its car and its open jobs.
+        var old = GameData()
+        old.upgrades = [Upgrade.betterCar.rawValue]
+        old.jobState.daysWorked = [0: 60]
+        if let json = try? JSONEncoder().encode(old), var object = (try? JSONSerialization.jsonObject(with: json)) as? [String: Any] {
+            object.removeValue(forKey: "life")
+            if let data = try? JSONSerialization.data(withJSONObject: object), let back = try? JSONDecoder().decode(GameData.self, from: data) {
+                check(back.life.car?.tier == .newer && back.life.openedJobs.contains(1), "an old save lost its car or its open job: \(back.life)")
+            } else { check(false, "an old save did not decode") }
+        } else { check(false, "an old save did not encode") }
+
+        // The landlord's notice on December 1.
+        var dec = store.data.day
+        while !(GameCalendar.date(dec).month == 12 && GameCalendar.date(dec).day == 1) { dec += 1 }
+        store.data.day = dec
+        check(store.rentNoticeLine() != nil, "no rent notice on December 1")
+    }
+
     /// A print with a set saves as a reference, and loads with the full prices of its set file. A promo saves in full.
     private func savedPrints() {
         guard let hit = prismatic.first(where: { $0.graded.count > 10 && ($0.market ?? 0) > 5 }) else {
