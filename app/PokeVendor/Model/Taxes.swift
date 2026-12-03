@@ -49,6 +49,8 @@ extension Balance {
     static let taxableCategories: Set<LedgerEntry.Category> = [
         .sale, .tips, .sponsorship, .creatorPayouts, .refund, .sealed, .singles, .grading, .showFees, .authentication, .wholesale,
         .storeRent, .storeOverhead, .wages, .storeEvents, .businessInterest, .businessCosts, .auctionFees,
+        // Interest on savings is taxable income (docs/54-bank-accounts.md).
+        .interestEarned,
     ]
 }
 

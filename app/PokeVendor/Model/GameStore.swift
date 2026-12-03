@@ -195,6 +195,8 @@ struct GameData: Codable {
     /// The car, the bus, the life bills, and the job courses (docs/53-cost-of-living.md). A save from before it has no
     /// such field: it decodes with the car it had (`GameStore.legacyLife`).
     var life = LifeState()
+    /// Bank savings, the HYSA, and the checking fee (docs/54-bank-accounts.md). Checking is `cash`.
+    var bank = BankState()
 }
 
 /// A save from an older build can miss newer fields. Each missing field takes its default, so an update never wipes a run.
@@ -225,6 +227,7 @@ extension GameData {
         businessName = v(.businessName, businessName)
         deliveryApp = v(.deliveryApp, deliveryApp)
         dropPoint = v(.dropPoint, dropPoint)
+        bank = v(.bank, bank)
         // An older save keeps its car and its open jobs. It needs the upgrades and the job state, so it reads them first.
         if c.contains(.life) {
             life = v(.life, life)
@@ -1697,6 +1700,8 @@ final class GameStore {
             lines.append("You were up until \(GameStore.clock(Balance.dayEnd + data.lateHours)). Start tired, or sleep in.")
         }
 
+        // The bank first: a HYSA move that arrives today is in checking before the rent (docs/54-bank-accounts.md).
+        lines += bankEndDay()
         if GameCalendar.isFirstOfMonth(data.day) {
             let rent = rentNow
             if rent <= 0 {

@@ -236,7 +236,7 @@ extension GameStore {
 
     /// Cash and stock, less every debt, bill, and tax that the player owes (docs/08-ui-direction.md, Finances).
     var netWorth: Double {
-        personalCash + businessCash + marketValue + pawnedValue + owedToPlayer + shopCreditTotal
+        personalCash + savingsTotal + businessCash + marketValue + pawnedValue + owedToPlayer + shopCreditTotal
             - totalDebt - billsOwed - data.taxes.salesTaxOwed - data.taxes.incomeTaxOwed
     }
 
@@ -495,6 +495,8 @@ extension GameStore {
         if canAfford(amount) { return true }
         // The card never covers a bill of the business account (Model/BusinessAccount.swift).
         guard activeAccount == .personal else { return false }
+        // Bank savings covers the gap first, for a fee (overdraft protection, docs/54-bank-accounts.md).
+        if overdraftFromSavings(amount, for: what) { return true }
         return cardAdvance(amount - data.cash, for: what) && canAfford(amount)
     }
 

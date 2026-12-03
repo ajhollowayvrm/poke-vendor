@@ -662,7 +662,8 @@ struct HubView: View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: shop ? 3 : 2)
         return LazyVGrid(columns: columns, spacing: 8) {
             Tile(label: "Cash", value: money(store.personalCash),
-                 detail: store.hasBusinessAccount ? "Business \(money(store.businessCash))" : "Finances", compact: shop) { nav.path.append(.wallet) }
+                 detail: store.hasBusinessAccount ? "Business \(money(store.businessCash))"
+                     : store.savingsTotal >= 0.01 ? "Savings \(money(store.savingsTotal))" : "Finances", compact: shop) { nav.path.append(.wallet) }
             Tile(label: "PC", value: money(store.collectionValue),
                  detail: "Inventory \(money(store.marketValue))", compact: shop) { nav.path.append(.inventory(.sealed)) }
             if shop {

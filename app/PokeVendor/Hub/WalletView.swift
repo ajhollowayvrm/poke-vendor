@@ -41,6 +41,16 @@ struct WalletView: View {
                     }
                 }
                 .padding(.top, 8)
+                // Checking, bank savings, and the HYSA (docs/54-bank-accounts.md).
+                NavigationLink(value: AppRoute.bank) {
+                    ChevronRow(icon: "building.columns", title: "Bank accounts",
+                               detail: store.savingsTotal >= 0.01 ? "Savings \(money(store.savingsTotal)) · HYSA \(percent(store.apy(.hysa))) APY"
+                                                                  : "Open savings or a HYSA · up to \(percent(store.apy(.hysa))) APY")
+                        .padding(12)
+                }
+                .buttonStyle(.plain)
+                .background(Theme.surface)
+                .framed()
                 // The car and the way to travel (docs/53-cost-of-living.md).
                 NavigationLink(value: AppRoute.car) {
                     ChevronRow(icon: "car.side", title: "Car and travel",

@@ -165,6 +165,7 @@ extension HubView {
             case "activity": nav.path = [.activity]
             case "calendar": nav.path = [.calendar]
             case "car": nav.path = [.car]
+            case "bank": nav.path = [.bank]
             case "go": nav.path = [.go]
             case "contacts": nav.path = [.contacts]
             case "nextshow": nav.path = [.calendar] + (store.upcomingShows.first(where: { $0.startDay > store.day }).map { [.show($0.id)] } ?? [])

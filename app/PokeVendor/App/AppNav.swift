@@ -44,6 +44,8 @@ enum AppRoute: Hashable {
     case rentals
     /// The car, the bus, and the cars for sale (Hub/CarView.swift).
     case car
+    /// Checking, bank savings, and the HYSA (Hub/BankView.swift).
+    case bank
 }
 
 /// The store run cover. The run itself is in the save (`GameData.activeStoreRun`).
@@ -156,6 +158,7 @@ extension View {
             case .business: BusinessView()
             case .go: GoView()
             case .car: CarView()
+            case .bank: BankView()
             }
         }
     }

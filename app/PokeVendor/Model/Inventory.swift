@@ -758,6 +758,8 @@ struct LedgerEntry: Codable, Identifiable, Hashable {
         /// The cost of living (docs/53-cost-of-living.md): food, utilities, and the phone; the car, its repairs, and its
         /// insurance; the bus and rideshares; and medical bills. Income tax does not count them.
         case living = "Living costs", car = "Car", transit = "Transit", medical = "Medical"
+        /// Bank accounts (docs/54-bank-accounts.md): interest on savings (taxable), and bank fees.
+        case interestEarned = "Interest earned", bankFees = "Bank fees"
 
         /// A category from a newer build decodes as a business cost, so one unknown entry does not empty the ledger.
         init(from decoder: Decoder) throws {

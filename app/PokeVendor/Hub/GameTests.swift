@@ -72,6 +72,7 @@ final class GameTests {
         timed("listLines", listLines)
         timed("savedPrints", savedPrints)
         timed("costOfLiving", costOfLiving)
+        timed("bank", bankAccounts)
         timed("storeWebsite", storeWebsite)
         timed("storeShowcase", storeShowcase)
         timed("seasons", seasonsAndSave)
@@ -763,6 +764,57 @@ final class GameTests {
         _ = store.giveShowcaseCard(id, to: "A kid", at: "the store")
         check(store.card(id) == nil && store.data.reputation > rep, "showcase: the gift did not take the card or pay reputation")
         check(Balance.showcaseBuyerTop.upperBound <= 1.2 + 0.0001, "showcase: a buyer pays more than 20% over market")
+    }
+
+    /// Bank accounts (docs/54-bank-accounts.md): moves, the HYSA's business day, interest on the 1st, the rates, the
+    /// checking fee, and overdraft protection.
+    private func bankAccounts() {
+        store.startRun()
+        store.data.jobIndex = nil
+        store.addTestCash(10_000)
+        store.openSavings(.savings)
+        store.openSavings(.hysa)
+        let cash = store.data.cash
+        store.transfer(1_000, kind: .savings, toSavings: true)
+        check(abs(store.savingsBalance(.savings) - 1_000) < 0.01 && abs(cash - store.data.cash - 1_000) < 0.01, "a move to bank savings was not instant")
+        check(store.transferBlock(5_000, kind: .savings, toSavings: false) != nil, "a move out of savings was allowed past its balance")
+        // A HYSA move on a Friday arrives on Monday.
+        var day = store.data.day
+        while day % 7 != 4 { day += 1 }
+        store.data.day = day
+        store.transfer(2_000, kind: .hysa, toSavings: true)
+        check(store.savingsBalance(.hysa) == 0 && store.bank.transfers.first?.arriveDay == day + 3, "a Friday HYSA move did not wait for Monday")
+        store.endDay(); store.report = nil
+        check(store.savingsBalance(.hysa) == 0, "a HYSA move arrived on Saturday")
+        store.endDay(); store.report = nil
+        store.endDay(); store.report = nil
+        check(abs(store.savingsBalance(.hysa) - 2_000) < 0.01 && store.bank.transfers.isEmpty, "a HYSA move did not arrive on Monday")
+        // Interest accrues each day and comes on the 1st, as taxable income. The rates stay in their ranges.
+        store.addTestCash(5_000)
+        while !GameCalendar.isFirstOfMonth(store.data.day) { store.endDay(); store.report = nil }
+        let interest = store.data.ledger.filter { $0.day == store.data.day && $0.category == .interestEarned }.reduce(0) { $0 + $1.amount }
+        check(interest > 0 && Balance.taxableCategories.contains(.interestEarned), "no taxable interest on the 1st (\(interest))")
+        check(Balance.hysaRange.contains(store.apy(.hysa)) && Balance.savingsRange.contains(store.apy(.savings)), "a rate left its range")
+        // With no paycheck and a low checking balance, the fee comes on the 1st.
+        check(!store.data.ledger.contains { $0.day == store.data.day && $0.category == .bankFees }, "checking over the waiver balance paid the fee")
+        store.addTestCash(-(store.data.cash - 200))
+        store.data.bank.monthLow = 200
+        var next = store.data.day + 1
+        while !GameCalendar.isFirstOfMonth(next) { next += 1 }
+        store.data.day = next - 1
+        store.addTestCash(3_000)
+        store.data.bank.monthLow = 200
+        store.endDay(); store.report = nil
+        check(store.data.ledger.contains { $0.day == store.data.day && $0.category == .bankFees && abs($0.amount + Balance.checkingFee) < 0.01 },
+              "a month with no paycheck and a low balance paid no checking fee")
+        // Overdraft protection: bank savings covers a short bill, with the fee.
+        store.addTestCash(-store.data.cash)
+        let savedCard = store.data.debt.card
+        store.data.debt.card = nil
+        let before = store.savingsBalance(.savings)
+        check(store.coverBill(300, for: "Test bill") && abs(store.data.cash - 300) < 0.01
+              && abs(before - store.savingsBalance(.savings) - 300 - Balance.overdraftTransferFee) < 0.01, "bank savings did not cover a short bill")
+        store.data.debt.card = savedCard
     }
 
     /// The cost of living (docs/53-cost-of-living.md): no car at the start, the bus and rideshares, the monthly costs,
