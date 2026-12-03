@@ -814,6 +814,14 @@ final class GameTests {
         let before = store.savingsBalance(.savings)
         check(store.coverBill(300, for: "Test bill") && abs(store.data.cash - 300) < 0.01
               && abs(before - store.savingsBalance(.savings) - 300 - Balance.overdraftTransferFee) < 0.01, "bank savings did not cover a short bill")
+        // Savings short of the gap covers what it can. The rest stays for the card. The move rounds up to the cent.
+        store.data.bank.balances[.savings] = 60
+        store.addTestCash(99.996 - store.data.cash)
+        _ = store.overdraftFromSavings(150, for: "Test bill")
+        check(abs(store.data.cash - 149.996) < 0.001 && store.savingsBalance(.savings) < 0.01, "a short savings did not move what it could")
+        store.data.bank.balances[.savings] = 100
+        store.addTestCash(99.996 - store.data.cash)
+        check(store.overdraftFromSavings(150, for: "Test bill") && store.data.cash >= 150 - 0.001, "a gap with fractional cents was not covered")
         store.data.debt.card = savedCard
     }
 

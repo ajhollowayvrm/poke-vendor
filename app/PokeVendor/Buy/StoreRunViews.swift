@@ -294,7 +294,8 @@ struct StoreRunView: View {
                         .buttonStyle(.plain)
                     }
                     // Work, on a workday before 5 PM: the run ends, and the player goes to the shift (Hub/GoView.swift).
-                    if store.worksToday, leaveHour < Balance.workEnd {
+                    // Only when the trip gets there before 5 PM: a later arrival has no shift left.
+                    if store.worksToday, leaveHour + store.drive(from: here, to: .job, hour: leaveHour).hours < Balance.workEnd {
                         Button {
                             store.endStoreTripToWork()
                             leaving = false

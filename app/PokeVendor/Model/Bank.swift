@@ -127,12 +127,15 @@ extension GameStore {
         save()
     }
 
-    /// Covers a gap in checking from bank savings, for the transfer fee (overdraft protection). The HYSA is at another
-    /// bank, so it cannot. Returns true when checking now holds `amount`.
+    /// Covers a gap in checking from bank savings, for the transfer fee (overdraft protection). It moves what it can, so
+    /// the card covers the rest. The HYSA is at another bank, so it cannot. Returns true when checking now holds `amount`.
     func overdraftFromSavings(_ amount: Double, for what: String) -> Bool {
         let gap = amount - data.cash
-        guard gap > 0, isOpen(.savings), savingsBalance(.savings) >= gap + Balance.overdraftTransferFee - 0.001 else { return false }
-        let moved = cents(gap)
+        guard gap > 0.001, isOpen(.savings) else { return false }
+        // The gap rounds up to the cent, so the move always covers it.
+        let need = (gap * 100).rounded(.up) / 100
+        let moved = cents(min(need, savingsBalance(.savings) - Balance.overdraftTransferFee))
+        guard moved >= 0.01 else { return false }
         data.bank.balances[.savings] = cents(savingsBalance(.savings) - moved - Balance.overdraftTransferFee)
         data.ledger.append(LedgerEntry(day: data.day, amount: -Balance.overdraftTransferFee, category: .bankFees,
                                        label: "Overdraft transfer fee · Bank savings"))
@@ -143,8 +146,8 @@ extension GameStore {
 
     // MARK: - The day
 
-    /// At End Day, after the day moves: the HYSA moves that arrive, the day's interest, the lowest checking balance, and
-    /// on the 1st, the interest, the new rates, and the checking fee. Returns the lines for the report.
+    /// Runs at End Day, after the day moves. The HYSA moves arrive, and the day's interest accrues. Each day records the
+    /// lowest checking balance. On the 1st, the interest pays out, the rates move, and the fee comes. Returns the lines.
     func bankEndDay() -> [String] {
         var lines: [String] = []
         let today = data.day
@@ -164,8 +167,10 @@ extension GameStore {
         for kind in SavingsKind.allCases where savingsBalance(kind) > 0 {
             data.bank.accrued[kind, default: 0] += savingsBalance(kind) * apy(kind) / 365
         }
-        defer { data.bank.monthLow = min(data.bank.monthLow ?? data.cash, data.cash) }
-        guard GameCalendar.isFirstOfMonth(today) else { return lines }
+        guard GameCalendar.isFirstOfMonth(today) else {
+            data.bank.monthLow = min(data.bank.monthLow ?? data.cash, data.cash)
+            return lines
+        }
         // The month's interest goes into each account. It is income, and the income tax counts it.
         for kind in SavingsKind.allCases {
             let interest = cents(data.bank.accrued[kind] ?? 0)
@@ -202,7 +207,8 @@ extension GameStore {
 
     /// The checking fee on the 1st, unless a paycheck came last month or checking never fell below the minimum.
     private func checkingFee() -> [String] {
-        let low = data.bank.monthLow ?? data.cash
+        // The last End Day of the month counts: its balance joins the low before the fee check.
+        let low = min(data.bank.monthLow ?? data.cash, data.cash)
         data.bank.monthLow = nil
         let today = data.day
         let month = 1...GameCalendar.daysInPreviousMonth(today)
@@ -212,7 +218,7 @@ extension GameStore {
         let fee = min(Balance.checkingFee, max(0, data.cash))
         guard fee >= 0.01 else { return [] }
         addLedger(-fee, .bankFees, "Checking monthly fee", account: .personal)
-        return ["Checking fee: \(money(Balance.checkingFee)). A paycheck in direct deposit, or \(money(Balance.checkingFeeWaiverBalance)) in checking all month, waives it."]
+        return ["Checking fee: \(money(fee)). A paycheck in direct deposit, or \(money(Balance.checkingFeeWaiverBalance)) in checking all month, waives it."]
     }
 
     /// The fee waiver for this month so far, for the Bank screen.

@@ -20,6 +20,9 @@ struct HubView: View {
     @State private var frozen = false
     @State private var contentHeight: CGFloat = 0
 
+    /// A show, a visit, or a store run covers the hub. A visit that ends away from home opens Go.
+    private var visitOpen: Bool { nav.showDay != nil || nav.encounter != nil || nav.storeRun != nil }
+
     /// A show, a visit, a rip, a stream, or a store run covers the hub.
     private var coverOpen: Bool {
         nav.showDay != nil || nav.encounter != nil || nav.rip != nil || nav.stream != nil || nav.storeRun != nil
@@ -74,7 +77,7 @@ struct HubView: View {
         }
         .tint(Theme.cyan)
         // A visit that ends away from home opens Go, so the player picks the next place (Hub/GoView.swift).
-        .onChange(of: coverOpen) { _, open in
+        .onChange(of: visitOpen) { _, open in
             guard !open, store.location != .home, store.data.hour < Balance.lateNightLimit - 0.25, store.data.gameOver == nil,
                   nav.path.last != .go else { return }
             nav.path.append(.go)

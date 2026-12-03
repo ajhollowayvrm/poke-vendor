@@ -130,6 +130,8 @@ extension GameStore {
 
     /// Records a late arrival at the job. The third late day since the last payday counts as one skipped day.
     private func noteLateToWork(minutes: Double) {
+        // A shift is 8 hours. A later arrival cannot lose more than the shift.
+        let minutes = min(minutes, (Balance.workEnd - Balance.workStart) * 60)
         var job = data.jobState
         job.lateMinutes = (job.lateMinutes ?? 0) + minutes
         var days = job.lateDays ?? []
@@ -250,11 +252,13 @@ extension GameStore {
     /// Ends the run at work: the trip to the job, the late minutes when the player arrives after 9 AM, and the shift
     /// until 5 PM (Hub/GoView.swift).
     func endStoreTripToWork() {
+        let works = worksToday
         endStoreTrip(to: .job)
-        guard worksToday, data.hour < Balance.workEnd else { return }
-        let late = max(0, data.hour - Balance.workStart)
+        guard works else { return }
+        // An arrival at or after 5 PM misses the whole shift: all 8 hours are late and unpaid.
+        let late = min(Balance.workEnd - Balance.workStart, max(0, data.hour - Balance.workStart))
         if late >= 1.0 / 60 { noteLateToWork(minutes: (late * 60).rounded()) }
-        data.hour = Balance.workEnd
+        data.hour = max(data.hour, Balance.workEnd)
         save()
     }
 

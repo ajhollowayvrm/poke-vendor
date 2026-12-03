@@ -76,7 +76,7 @@ struct GoView: View {
             let late = max(0, arrive - Balance.workStart)
             placeRow(.job, icon: "briefcase", title: "Go to work",
                      detail: "\(job.title) · 9 AM – 5 PM" + (late >= 1.0 / 60 ? " · \(Int((late * 60).rounded()))m late, unpaid" : atWork ? "" : " · on time"),
-                     block: nil, accent: true, arrive: arrive) {
+                     block: store.workBlock, accent: true, arrive: arrive) {
                 message = store.goToWork() ? "You worked until 5 PM. You are at work now." : "There is no shift to go to."
             }
         }
@@ -98,7 +98,8 @@ struct GoView: View {
         }
         ForEach(store.salesToday) { sale in
             placeRow(.sale(sale.id), icon: sale.kind == .garage ? "house" : "house.and.flag", title: sale.name,
-                     detail: "\(sale.hoursText) · \(formatHours(store.saleHours(sale))) there", block: store.saleBlock(sale)) {
+                     detail: "\(sale.hoursText) · \(formatHours(store.saleHours(sale))) there", block: store.saleBlock(sale),
+                     visitHours: store.saleHours(sale)) {
                 if let session = store.startSale(sale) { nav.encounter = EncounterSession(session: session) }
             }
         }
@@ -115,7 +116,8 @@ struct GoView: View {
             let fits = store.slot(for: Balance.facebookPickupHours, at: .meetup(m.id)) != nil
             placeRow(.meetup(m.id), icon: m.isPickup ? "shippingbox" : "figure.wave",
                      title: m.isPickup ? "Pick up \(m.name)" : "Meet \(m.who) for the \(m.name)",
-                     detail: m.isPickup ? "Paid · 15m there" : "\(money(m.price)) cash · 15m there", block: fits ? nil : "No time left today") {
+                     detail: m.isPickup ? "Paid · 15m there" : "\(money(m.price)) cash · 15m there", block: fits ? nil : "No time left today",
+                     visitHours: Balance.facebookPickupHours) {
                 message = store.doMeetup(m.id)
             }
         }
@@ -135,10 +137,17 @@ struct GoView: View {
 
     /// One place: the title and detail, and the trip from here now, or why the player cannot go.
     /// `arrive`: the arrival when the trip does not leave now. Work leaves in time for 9 AM.
+    /// `visitHours`: a visit that `slot(for:at:)` places. A visit that runs into the work shift moves after it, and the
+    /// trip starts at the job.
     private func placeRow(_ place: Place, icon: String, title: String, detail: String, block: String?, accent: Bool = false,
-                          arrive: Double? = nil, action: @escaping () -> Void) -> some View {
+                          arrive: Double? = nil, visitHours: Double? = nil, action: @escaping () -> Void) -> some View {
         let here = store.location == place
-        let d = store.drive(from: store.location, to: place, hour: store.data.hour, knowsEvents: store.hasUpgrade(.routePlanner))
+        let now = store.data.hour
+        let afterWork = visitHours.flatMap { store.slot(for: $0, at: place) }.map { $0 >= Balance.workEnd && now < Balance.workEnd } ?? false
+        let d = afterWork ? store.drive(from: .job, to: place, hour: Balance.workEnd, knowsEvents: store.hasUpgrade(.routePlanner))
+                          : store.drive(from: store.location, to: place, hour: now, knowsEvents: store.hasUpgrade(.routePlanner))
+        let arrive = afterWork ? Balance.workEnd + d.hours : arrive
+        let detail = afterWork ? detail + " · after work" : detail
         return Button(action: action) {
             HStack(spacing: 10) {
                 Image(systemName: icon).foregroundStyle(block == nil ? Theme.cyan : Theme.muted).frame(width: 24)
@@ -176,10 +185,13 @@ struct GoView: View {
 
 @MainActor
 extension GameStore {
+    /// Why the player cannot go to work now: an open visit or a live stream waits. Nil: they can.
+    var workBlock: String? { activeEvent != nil || activeStream != nil ? "Finish your visit first" : nil }
+
     /// Goes to work now: the trip, and the shift until 5 PM (`runWorkShift`). Returns false with no shift to go to.
     @discardableResult
     func goToWork() -> Bool {
-        guard worksToday, data.hour < Balance.workEnd else { return false }
+        guard worksToday, data.hour < Balance.workEnd, workBlock == nil else { return false }
         runWorkShift()
         return location == .job
     }

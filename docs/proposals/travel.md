@@ -168,9 +168,15 @@ the job.
 **Replaced on 2026-12-02 by Go.** AJ asked for a live flow: "start it with just going somewhere then choose where to go
 next with Work being one of those options." The day plan and its screen are gone (`Model/DayPlan.swift`,
 `Hub/DayPlanView.swift`). The Go screen (`Hub/GoView.swift`) lists the places the player can go now, from where they
-are: Work on a workday before 5 PM, home, today's card show, sales, meets, the flea market, meetups, restock camps, and
-every store, each with the trip time, the cost, and the arrival. A tap goes there at once. When a visit ends away from
-home, the hub opens Go again. The store run's Leave sheet also has Go to work, which ends the run at the shift.
+are. Each row shows the trip time, the cost, and the arrival. The places are:
+
+- Work, on a workday before 5 PM.
+- Home.
+- Today's card show, sales, meets, the flea market, meetups, and restock camps.
+- Every store.
+
+A tap goes there at once. When a visit ends away from home, the hub opens Go again. The store run's Leave sheet also
+has Go to work. It ends the run at the shift.
 
 The text below is the old plan, for the record.
 
