@@ -778,6 +778,8 @@ struct LedgerEntry: Codable, Identifiable, Hashable {
     var pending = false
     /// The business account of the store, or nil for the player's own account (Model/BusinessAccount.swift).
     var account: MoneyAccount?
+    /// True for money that stays in savings: interest and the overdraft fee (Model/Bank.swift). Checking does not move.
+    var inSavings: Bool?
 }
 
 struct ActivityEntry: Codable, Identifiable, Hashable {

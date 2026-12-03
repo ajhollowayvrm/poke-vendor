@@ -100,6 +100,9 @@ extension PriceCycle {
             let span = Double(max(0, day))
             return slugs.allSatisfy { defaultInPrint($0) } ? (span, 0) : (0, span)
         }
+        // A price read for each card of a set asks again. The answer changes only at `sync`, so it is cached.
+        let key = slugs.sorted().joined(separator: ",") + "|\(day)"
+        if let cached = printDaysCache[key] { return cached }
         let turns = Set(slugs.flatMap { changes($0, upTo: day).filter(\.isSetLevel).map(\.day) }).filter { $0 > 0 }.sorted()
         var inDays = 0.0, outDays = 0.0
         var from = 0
@@ -108,6 +111,7 @@ extension PriceCycle {
             if slugs.allSatisfy({ inPrint($0, day: from) }) { inDays += span } else { outDays += span }
             from = to
         }
+        printDaysCache[key] = (inDays, outDays)
         return (inDays, outDays)
     }
 

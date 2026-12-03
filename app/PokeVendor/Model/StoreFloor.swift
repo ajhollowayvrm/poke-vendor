@@ -171,7 +171,13 @@ extension GameStore {
         return out.sorted { $0.3 > $1.3 }.map { (id: $0.0, name: $0.1, market: $0.2, days: $0.3) }
     }
 
-    func isOnClearance(_ id: UUID) -> Bool { business.clearance?.contains(id.uuidString) == true }
+    /// Shelf pricing asks for each item. The keys are kept as a set until `data` changes.
+    func isOnClearance(_ id: UUID) -> Bool {
+        if clearanceCache?.revision != dataRevision {
+            clearanceCache = (dataRevision, Set(data.cardStore?.business?.clearance ?? []))
+        }
+        return clearanceCache?.keys.contains(id.uuidString) == true
+    }
 
     /// Puts items on clearance: they sell at 80% of market.
     func markDown(_ ids: [UUID]) {

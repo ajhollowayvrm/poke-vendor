@@ -175,6 +175,8 @@ enum PriceCycle {
     nonisolated(unsafe) private(set) static var today = 0
     /// Goes up on each `sync`. A cache of prices keys on it (`GameStore.memoized`).
     nonisolated(unsafe) private(set) static var version = 0
+    /// The days in and out of print, by the sets and the day (Model/PrintRuns.swift, `printDays`). `sync` clears it.
+    nonisolated(unsafe) static var printDaysCache: [String: (inPrint: Double, outOfPrint: Double)] = [:]
     nonisolated(unsafe) private static var events: [MarketEvent] = []
     nonisolated(unsafe) private static var boosts: Set<String> = []
     /// The print changes of each set, oldest first (Model/PrintRuns.swift).
@@ -198,6 +200,7 @@ enum PriceCycle {
     static func sync(seed: UInt64, day: Int, events: [MarketEvent], boosts: Set<String>, printChanges: [PrintChange] = [],
                      msrpStepDay: Int? = nil, winterScales: [Int: Double] = [:]) {
         version &+= 1
+        printDaysCache = [:]
         if seed != self.seed || regimes.isEmpty {
             walkCache = [:]
             checkpoints = [:]

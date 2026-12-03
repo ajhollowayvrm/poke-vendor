@@ -138,7 +138,7 @@ extension GameStore {
         guard moved >= 0.01 else { return false }
         data.bank.balances[.savings] = cents(savingsBalance(.savings) - moved - Balance.overdraftTransferFee)
         data.ledger.append(LedgerEntry(day: data.day, amount: -Balance.overdraftTransferFee, category: .bankFees,
-                                       label: "Overdraft transfer fee · Bank savings"))
+                                       label: "Overdraft transfer fee · Bank savings", inSavings: true))
         addLedger(moved, .transfer, "Overdraft transfer from Bank savings · \(what)", account: .personal)
         log("Bank savings covered \(money(moved)) for \(what.lowercased()), for a \(money(Balance.overdraftTransferFee)) fee.")
         return data.cash >= amount - 0.001
@@ -178,7 +178,8 @@ extension GameStore {
             guard interest >= 0.01 else { continue }
             data.bank.balances[kind, default: 0] += interest
             data.bank.earned += interest
-            data.ledger.append(LedgerEntry(day: today, amount: interest, category: .interestEarned, label: "Interest earned · \(kind.name)"))
+            data.ledger.append(LedgerEntry(day: today, amount: interest, category: .interestEarned, label: "Interest earned · \(kind.name)",
+                                           inSavings: true))
             lines.append("\(kind.name) paid \(money(interest)) in interest.")
         }
         lines += stepRates()

@@ -350,6 +350,8 @@ final class GameStore {
     }
     /// Goes up on each change to `data`, in place or whole. A cache keys on it (`valueTotals`).
     @ObservationIgnored private(set) var dataRevision = 0
+    /// The clearance keys as a set, until `data` changes (Model/StoreFloor.swift, `isOnClearance`).
+    @ObservationIgnored var clearanceCache: (revision: Int, keys: Set<String>)?
     /// Totals that price the whole collection, until `data` or the prices change (`memoized`).
     @ObservationIgnored private var memo: [String: (key: [Int], value: Double)] = [:]
 

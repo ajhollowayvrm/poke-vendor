@@ -13,8 +13,8 @@ struct WalletView: View {
         let showBusiness = business && store.hasBusinessAccount
         let wanted: MoneyAccount? = showBusiness ? .business : nil
         let entries = store.data.ledger.filter { $0.account == wanted }
-        // A transfer between the two accounts is not money in or out.
-        let period = entries.filter { store.day - $0.day < days && $0.category != .transfer }
+        // A transfer between the two accounts is not money in or out. Money that stays in savings is not cash.
+        let period = entries.filter { store.day - $0.day < days && $0.category != .transfer && $0.inSavings != true }
         let moneyIn = period.filter { $0.amount > 0 }.reduce(0) { $0 + $1.amount }
         let moneyOut = period.filter { $0.amount < 0 }.reduce(0) { $0 - $1.amount }
         let spend = Dictionary(grouping: period.filter { $0.amount < 0 }, by: \.category)
