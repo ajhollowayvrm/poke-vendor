@@ -38,8 +38,8 @@ enum AppRoute: Hashable {
     case auctions
     case storage
     case business
-    /// The day plan (Hub/DayPlanView.swift).
-    case dayPlan
+    /// Go: where the player can go now (Hub/GoView.swift).
+    case go
     /// The rented showcases and the booth (Hub/RentalViews.swift).
     case rentals
     /// The car, the bus, and the cars for sale (Hub/CarView.swift).
@@ -154,7 +154,7 @@ extension View {
             case .storage: StorageView()
             case .rentals: RentalsView()
             case .business: BusinessView()
-            case .dayPlan: DayPlanView()
+            case .go: GoView()
             case .car: CarView()
             }
         }

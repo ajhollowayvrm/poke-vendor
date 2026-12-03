@@ -71,8 +71,6 @@ extension HubView {
             time("homeOverflow") { store.homeOverflow }
             // Travel: the store list computes a drive for each store, and the plan predicts its stops.
             time("store list drives") { LocalStore.allCases.map { store.drive(from: .home, to: .store($0), hour: 10).minutes }.count }
-            for s in [LocalStore.target, .castle, .barnes, .walmart, .club, .topDeck] { store.addPlanStop(.store(s)) }
-            time("plan rows 6 stops") { store.planRows.count }
             // End Day with a store: 2,000 raw cards and the slabs on its shelves, timed once.
             store.addTestCash(100_000)
             store.testOpenCardStore(.mainStreet)
@@ -167,12 +165,7 @@ extension HubView {
             case "activity": nav.path = [.activity]
             case "calendar": nav.path = [.calendar]
             case "car": nav.path = [.car]
-            case "plan":
-                // Screenshot aid: a plan of three stores shows the drives, the vendor checks, and the drive home.
-                store.addPlanStop(.store(.topDeck))
-                store.addPlanStop(.store(.target))
-                store.addPlanStop(.store(.barnes))
-                nav.path = [.dayPlan]
+            case "go": nav.path = [.go]
             case "contacts": nav.path = [.contacts]
             case "nextshow": nav.path = [.calendar] + (store.upcomingShows.first(where: { $0.startDay > store.day }).map { [.show($0.id)] } ?? [])
             case "sealed": nav.path = [.inventory(.sealed)]

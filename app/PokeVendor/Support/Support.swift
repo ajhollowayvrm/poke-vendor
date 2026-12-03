@@ -242,8 +242,8 @@ struct SeededRandom {
 }
 
 extension Sequence {
-    /// Sorts by a key that is computed once for each element. Use it when the key is slow, as a market price is: a
-    /// comparator that computes the key runs it about 2·n·log n times. Equal keys keep their order.
+    /// Sorts by a key. The sort computes the key once for each element. Use it when the key is slow, as a market price
+    /// is: a comparator that computes the key runs it about 2·n·log n times. Equal keys keep their order.
     func sorted<Key>(byKey key: (Element) -> Key, by areInIncreasingOrder: (Key, Key) -> Bool) -> [Element] {
         // The sort moves positions, not elements: an element such as OwnedCard is large to copy.
         let items = Array(self)

@@ -201,13 +201,17 @@ extension GameStore {
         guard let car, carSellBlock == nil else { return }
         let value = carSaleValue
         addLedger(value, .car, "\(car.tier.name) · sold")
+        var payoff = 0.0
         if let loan = carLoan, let i = data.debt.loans.firstIndex(where: { $0.id == loan.id }) {
-            addLedger(-loan.payoff, .loan, "Car loan paid off · \(loan.lender)")
+            payoff = loan.payoff
+            addLedger(-payoff, .loan, "Car loan paid off · \(loan.lender)")
             data.debt.loans.remove(at: i)
             changeScore(Balance.scorePaidOff)
         }
         data.life.car = nil
-        log("Sold your \(car.tier.name.lowercased()) for \(money(value)). You travel by \(data.life.transit.name.lowercased()) now.", cash: value)
+        let loanText = payoff > 0 ? " The sale paid off the car loan of \(money(payoff))." : ""
+        log("Sold your \(car.tier.name.lowercased()) for \(money(value)).\(loanText) You travel by \(data.life.transit.name.lowercased()) now.",
+            cash: value - payoff)
         save()
     }
 
@@ -272,15 +276,26 @@ extension GameStore {
         guard let car = data.life.car, let p = car.problem else { return }
         addLedger(p.scrap, .car, "\(car.tier.name) · scrapped")
         var left = ""
+        var paid = 0.0
         if let loan = carLoan, let i = data.debt.loans.firstIndex(where: { $0.id == loan.id }) {
-            let paid = min(p.scrap, loan.balance)
-            data.debt.loans[i].balance = cents(loan.balance - paid)
+            // The scrap pays the balance, then the unpaid interest. A loan with nothing left closes.
+            let toBalance = min(p.scrap, loan.balance)
+            let toInterest = min(p.scrap - toBalance, loan.accrued)
+            paid = toBalance + toInterest
+            data.debt.loans[i].balance = cents(loan.balance - toBalance)
+            data.debt.loans[i].accrued = cents(loan.accrued - toInterest)
             addLedger(-paid, .loan, "Scrap value to the car loan · \(loan.lender)")
             let owed = data.debt.loans[i].payoff
-            left = owed >= 0.01 ? " You still owe \(money(owed)) on its car loan." : ""
+            if owed < 0.01 {
+                data.debt.loans.remove(at: i)
+                changeScore(Balance.scorePaidOff)
+                left = " The scrap paid off its car loan."
+            } else {
+                left = " You still owe \(money(owed)) on its car loan."
+            }
         }
         data.life.car = nil
-        log("Scrapped your \(car.tier.name.lowercased()) for \(money(p.scrap)).\(left)", cash: p.scrap)
+        log("Scrapped your \(car.tier.name.lowercased()) for \(money(p.scrap)).\(left)", cash: p.scrap - paid)
         save()
     }
 
@@ -312,7 +327,9 @@ extension GameStore {
         var life = LifeState()
         let better = data.upgrades.contains(Upgrade.betterCar.rawValue)
         let tier: CarTier = better ? .newer : .used
-        life.car = Car(tier: tier, boughtDay: data.day, price: tier.price)
+        // The car sells for what the player paid: the $900 Better car upgrade, or nothing for the old free car.
+        let paid = better ? Upgrade.betterCar.cost : 0
+        life.car = Car(tier: tier, boughtDay: data.day, price: (paid / Balance.carResaleShare).rounded())
         let worked = data.jobState.daysWorked
         life.openedJobs = Job.ladder.indices.filter { i in
             i == 0 || worked.filter { $0.key >= i - 1 }.values.reduce(0, +) >= Balance.oldJobOpensAfterDays

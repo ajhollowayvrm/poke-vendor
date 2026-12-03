@@ -50,6 +50,7 @@ extension GameStore {
     /// Why the player cannot enroll in the course of job `index`, or nil.
     func courseBlock(_ index: Int) -> String? {
         guard let course = JobCourse.forJob(index) else { return "No course" }
+        if jobOpen(index) { return "The job is open" }
         if data.life.courses[index] != nil { return courseDone(index) ? "Done" : "Enrolled" }
         return canAfford(course.cost) ? nil : "You need \(money(course.cost))"
     }
@@ -66,7 +67,7 @@ extension GameStore {
     func coursesEndDay() -> [String] {
         data.life.courses.compactMap { index, doneDay in
             guard doneDay == data.day, let course = JobCourse.forJob(index) else { return nil }
-            return "You finished the \(course.name.lowercased()). \(jobOpen(index) ? "\(Job.ladder[index].title) is open on the job board." : "")"
+            return "You finished the \(course.name.lowercased())." + (jobOpen(index) ? " \(Job.ladder[index].title) is open on the job board." : "")
         }
     }
 

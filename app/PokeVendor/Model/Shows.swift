@@ -308,7 +308,6 @@ extension GameStore {
     func finishShowDay(_ show: CardShow, sold: Double, bought: Double, count: Int) {
         data.hour = Balance.dayEnd
         data.location = nil
-        markPlanVisited(.home)
         log("Worked \(show.name): \(count) deal\(count == 1 ? "" : "s"), \(money(sold)) in sales, \(money(bought)) spent on the floor.")
         save()
     }

@@ -126,7 +126,7 @@ struct JobView: View {
                         ForEach(store.jobNeeds(i), id: \.self) { need in
                             Text("Needs: \(need)").font(.caption2).foregroundStyle(Theme.orange)
                         }
-                        if let course = JobCourse.forJob(i), store.data.life.courses[i] == nil {
+                        if let course = JobCourse.forJob(i), store.data.life.courses[i] == nil, !open {
                             Button("Enroll · \(course.name) · \(money(course.cost)) · \(course.weeks) weeks") { store.enroll(i) }
                                 .font(.caption)
                                 .buttonStyle(.bordered)

@@ -73,6 +73,12 @@ struct HubView: View {
             .appDestinations()
         }
         .tint(Theme.cyan)
+        // A visit that ends away from home opens Go, so the player picks the next place (Hub/GoView.swift).
+        .onChange(of: coverOpen) { _, open in
+            guard !open, store.location != .home, store.data.hour < Balance.lateNightLimit - 0.25, store.data.gameOver == nil,
+                  nav.path.last != .go else { return }
+            nav.path.append(.go)
+        }
         // The freeze waits for the cover to finish its slide up, so no blank hub shows under it.
         .task(id: coverOpen) {
             guard coverOpen else { return frozen = false }
@@ -743,15 +749,13 @@ struct HubView: View {
     private var timeActions: some View {
         // Today: what the player can do with time today, then the rest of today's calendar (docs/08-ui-direction.md).
         DetailBox(title: "Today") {
-            // The next stop of the day plan (Model/DayPlan.swift).
-            if let next = store.planStopsLeft.first, let row = store.planRows.first(where: { $0.id == next.id }) {
-                Button { nav.path.append(.dayPlan) } label: {
-                    ChevronRow(icon: "map", title: "Next on your plan: \(row.title)",
-                               detail: "Leave \(GameStore.clock(row.leave)) · arrive \(GameStore.clock(row.arrive))" + (row.warnings.isEmpty ? "" : " · check the plan"),
-                               accent: true)
-                }
-                .buttonStyle(.plain)
+            // Go: where to go now, from here (Hub/GoView.swift).
+            Button { nav.path.append(.go) } label: {
+                ChevronRow(icon: "car", title: store.location == .home ? "Go somewhere" : "Where next?",
+                           detail: "\(store.location == .home ? "At home" : "At \(store.placeName(store.location))") · \(GameStore.clock(store.data.hour)) · by \(store.travelWord)",
+                           accent: true)
             }
+            .buttonStyle(.plain)
             jobRows
             // A visit that waits: the player stepped out, or the app quit during it (docs/40-resume-events.md).
             if let event = store.activeEvent {

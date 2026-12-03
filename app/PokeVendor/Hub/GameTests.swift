@@ -17,7 +17,7 @@ final class GameTests {
     func run() {
         let start = Date()
         // Random life bills and car breakdowns would change the cash of many checks. The cost-of-living group turns
-        // them on where it needs them (docs/53-cost-of-living.md).
+        // them on for its roll checks, and turns them off again (docs/53-cost-of-living.md).
         GameStore.noLifeBills = true
         GameStore.noCarBreakdowns = true
         var times: [String] = []
@@ -220,46 +220,28 @@ final class GameTests {
         check(store.location == .home && store.data.ledger.contains { $0.day == ended && $0.category == .gas && $0.label.hasSuffix("home") },
               "End Day away from home did not drive home")
 
-        // Phase 4: the day plan predicts each stop from the last, and follows the real day.
-        store.data.jobIndex = nil
-        store.data.day = 7 * 5 + 5
-        store.data.hour = 8
-        store.data.location = nil
-        store.data.dayPlan = nil
-        store.addPlanStop(.store(.target))
-        store.addPlanStop(.store(.castle))
-        var rows = store.planRows
-        check(rows.count == 3 && rows[0].kind == .stop && rows[2].kind == .home, "the plan did not list 2 stops and the drive home")
-        if rows.count == 3 {
-            check(abs(rows[0].arrive - (8 + store.drive(from: .home, to: .store(.target), hour: 8, knowsEvents: false).hours)) < 0.001
-                  && abs(rows[1].leave - rows[0].leaveAfter) < 0.001 && abs(rows[2].leave - rows[1].leaveAfter) < 0.001,
-                  "the plan did not chain the stops")
-        }
-        let planned = rows.count == 3 ? rows[1].leave : 0
-        // The real drive runs late: the player reaches Target, then loses 30 minutes. The next stop moves.
-        check(store.startStoreTrip(to: .target) && store.planStopsLeft.map(\.place) == [.store(.castle)], "reaching a stop did not mark it done")
-        store.data.hour += 0.5
-        rows = store.planRows
-        check(rows.first?.kind == .stop && (rows.first?.leave ?? 0) > planned, "a late day did not move the next stop")
-        store.endStoreTripHome()
-        store.endStoreRun()
-        // A stop that starts before 9 AM and runs past it gets a warning. A stop whose drive crosses 9 AM moves after the
-        // shift.
+        // Go (Hub/GoView.swift): Work is a place. Before 9 AM, the trip leaves in time, and the shift runs to 5 PM.
         store.data.jobIndex = 0
-        store.data.day = 7 * 6
-        store.data.hour = 8.65
-        store.data.dayPlan = nil
-        store.addPlanStop(.store(.topDeck))
-        rows = store.planRows
-        check(rows.first?.kind == .stop && !(rows.first?.warnings.isEmpty ?? true) && rows.contains { $0.kind == .work },
-              "a stop into the work shift had no warning, or the plan had no shift")
-        store.data.dayPlan = nil
-        store.addPlanStop(.store(.club))
-        rows = store.planRows
-        check(rows.first?.kind == .work && (rows.first { $0.kind == .stop }?.arrive ?? 0) > Balance.workEnd,
-              "a stop whose drive crosses 9 AM did not move after the shift")
+        store.data.day = 7 * 5 + 1
+        store.data.hour = 7.5
+        store.data.location = nil
+        store.data.jobState.lateMinutes = nil
+        check(store.goToWork() && store.location == .job && store.data.hour == Balance.workEnd && (store.data.jobState.lateMinutes ?? 0) == 0,
+              "going to work before 9 AM did not run the shift on time")
+        check(!store.goToWork(), "work after 5 PM still had a shift to go to")
+        // A store run can end at work. A late arrival counts as late minutes.
+        store.data.day = 7 * 6 + 1
+        store.data.hour = 8.9
+        store.data.location = .store(.target)
+        if store.startStoreTrip(to: .target) {
+            store.endStoreTripToWork()
+            store.endStoreRun()
+            check(store.location == .job && store.data.hour == Balance.workEnd && (store.data.jobState.lateMinutes ?? 0) > 0,
+                  "a run that ended late at work did not count the late minutes")
+        } else { check(false, "no test run before work") }
+        store.data.jobState.lateMinutes = nil
+        store.data.jobState.lateDays = nil
         store.data.jobIndex = nil
-        store.data.dayPlan = nil
 
         // Phase 5: the morning news reports about half of the traffic events, and only on a day with one.
         let eventDays = (0..<600).filter { store.trafficEvent(day: $0) != nil }
@@ -272,7 +254,6 @@ final class GameTests {
         store.data.day = 7 * 7
         store.data.hour = 8.5
         store.data.location = nil
-        store.data.dayPlan = nil
         if store.startStoreTrip(to: .topDeck) {
             store.noteTripItem()
             let before = store.data.hour
@@ -292,13 +273,6 @@ final class GameTests {
         check(store.startStoreTrip(to: .target) && store.data.hour == 14, "a run did not start at the store where the player is")
         store.endStoreTripHome()
         store.endStoreRun()
-        // The plan marks the drive home as done.
-        store.data.dayPlan = nil
-        store.addPlanStop(.store(.castle))
-        store.addPlanStop(.home)
-        if store.startStoreTrip(to: .castle) { store.endStoreTripHome(); store.endStoreRun() }
-        check(store.planStopsLeft.isEmpty, "the plan kept a stop after the player reached it")
-        store.data.dayPlan = nil
         // A hire after 9 AM has no shift that day.
         store.data.jobIndex = 0
         store.data.jobState.hiredDay = store.day
@@ -791,7 +765,6 @@ final class GameTests {
         check(Balance.showcaseBuyerTop.upperBound <= 1.2 + 0.0001, "showcase: a buyer pays more than 20% over market")
     }
 
-    /// The short line on a card row: rarity code, variant, and set name.
     /// The cost of living (docs/53-cost-of-living.md): no car at the start, the bus and rideshares, the monthly costs,
     /// life bills, buying, selling, and losing a car, and the slower job ladder.
     private func costOfLiving() {
@@ -908,6 +881,29 @@ final class GameTests {
             } else { check(false, "an old save did not decode") }
         } else { check(false, "an old save did not encode") }
 
+        // The random rolls: a beater breaks down after enough driving days, and a life bill comes after enough days.
+        GameStore.noCarBreakdowns = false
+        GameStore.noLifeBills = false
+        store.data.life.car = nil
+        store.testGiveCar(.beater)
+        var broke = false
+        for _ in 0..<3_000 where !broke {
+            store.data.life.droveDay = store.data.day - 1
+            _ = store.carEndDay(endedDay: store.data.day - 1)
+            broke = store.car?.problem != nil
+        }
+        store.data.life.bills = []
+        var billed = false
+        for _ in 0..<20_000 where !billed {
+            _ = store.lifeBillsEndDay()
+            billed = !store.data.life.bills.isEmpty
+        }
+        GameStore.noCarBreakdowns = true
+        GameStore.noLifeBills = true
+        check(broke && billed, "the random rolls gave no breakdown (\(broke)) or no life bill (\(billed))")
+        store.data.life.bills = []
+        store.data.life.car = nil
+
         // The landlord's notice on December 1.
         var dec = store.data.day
         while !(GameCalendar.date(dec).month == 12 && GameCalendar.date(dec).day == 1) { dec += 1 }
@@ -949,6 +945,7 @@ final class GameTests {
         } else { check(false, "saved prints: a lost print does not decode") }
     }
 
+    /// The short line on a card row: rarity code, variant, and set name.
     private func listLines() {
         let thirty = SetLibrary.set("30th-celebration").prints
         if let classic = thirty.first(where: { $0.rarity == "None" }) {

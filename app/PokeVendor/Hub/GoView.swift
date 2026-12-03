@@ -1,0 +1,186 @@
+import SwiftUI
+
+/// Go (docs/proposals/travel.md, Go): where the player can go now, from where they are. A tap goes there at once and
+/// opens the place. When the visit ends away from home, this screen comes back, so the player picks the next stop.
+/// Work is one of the places on a workday. It replaced the day plan on 2026-12-02.
+struct GoView: View {
+    @Environment(GameStore.self) private var store
+    @Environment(AppNav.self) private var nav
+    @State private var message: String?
+    @State private var meetChoice: MeetKind?
+    @State private var fleaChoice = false
+    @State private var haul: CampHaul?
+
+    var body: some View {
+        let here = store.location
+        let hour = store.data.hour
+        ScrollView {
+            VStack(spacing: 12) {
+                header(here, hour: hour)
+                if let message { Banner(text: message, color: Theme.cyan, icon: "info.circle") }
+                VStack(spacing: 0) {
+                    workRow(hour: hour)
+                    if here != .home {
+                        placeRow(.home, icon: "house", title: "Go home", detail: "End the trip", block: nil) {
+                            message = store.travel(to: .home) == nil ? (store.departureBlock(to: .home) ?? "You cannot go now.") : nil
+                        }
+                    }
+                    eventRows
+                }
+                .background(Theme.surface)
+                .framed()
+                Text("STORES").font(.system(size: 11, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                StoreTripPicker(header: false)
+            }
+            .padding(16)
+        }
+        .background(Theme.background.ignoresSafeArea())
+        .navigationTitle("Go")
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $haul) { CampView(haul: $0).presentationDetents([.medium, .large]) }
+        .confirmationDialog(meetChoice.map { $0 == .leagueNight ? "League night" : $0.label } ?? "",
+                            isPresented: Binding(get: { meetChoice != nil }, set: { if !$0 { meetChoice = nil } }),
+                            titleVisibility: .visible, presenting: meetChoice) { kind in
+            Button("Set up a spot and deal") { goToMeet(kind, browse: false) }
+            Button("Just browse") { goToMeet(kind, browse: true) }
+        } message: { _ in
+            Text("Just browse: no spot. Pack a bag, look through other people's binders, and buy or trade. Nothing of yours is for sale.")
+        }
+        .confirmationDialog("Flea market", isPresented: $fleaChoice, titleVisibility: .visible) {
+            if store.fleaBlock(table: true) == nil {
+                Button(store.fleaTableBooked(day: store.day) ? "Sell at your table" : "Rent a table at the gate · \(money(Balance.fleaTableFee))") { goToFlea(table: true) }
+            }
+            if store.fleaBlock(table: false) == nil {
+                Button("Walk in and browse · \(money(Balance.fleaParking)) parking") { goToFlea(table: false) }
+            }
+        }
+    }
+
+    private func header(_ here: Place, hour: Double) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("\(here == .home ? "At home" : "At \(store.placeName(here))") · \(GameStore.clock(hour))").font(.headline)
+            Text("Traffic \(store.trafficWord(day: store.day)) · " + (store.carUsable ? "by car · gas \(money(store.gasPrice(day: store.day))) a gallon" : "by \(store.travelWord)"))
+                .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+            Text("Pick where to go now. When you leave there, you pick the next place.").font(.caption).foregroundStyle(Theme.muted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Work, on a workday before 5 PM. The trip leaves in time for 9 AM, or now when it is already late.
+    @ViewBuilder private func workRow(hour: Double) -> some View {
+        if let job = store.job, store.worksToday, hour < Balance.workEnd {
+            let atWork = store.location == .job
+            let d = store.drive(from: store.location, to: .job, hour: max(hour, Balance.workStart - 1), knowsEvents: store.hasUpgrade(.routePlanner))
+            let arrive = max(hour, Balance.workStart - d.hours) + d.hours
+            let late = max(0, arrive - Balance.workStart)
+            placeRow(.job, icon: "briefcase", title: "Go to work",
+                     detail: "\(job.title) · 9 AM – 5 PM" + (late >= 1.0 / 60 ? " · \(Int((late * 60).rounded()))m late, unpaid" : atWork ? "" : " · on time"),
+                     block: nil, accent: true, arrive: arrive) {
+                message = store.goToWork() ? "You worked until 5 PM. You are at work now." : "There is no shift to go to."
+            }
+        }
+    }
+
+    /// Today's places: the card show, sales, meets, the flea market, meetups, and restocks.
+    @ViewBuilder private var eventRows: some View {
+        if let show = store.showToday {
+            let waiting = store.activeEvent?.show?.id == show.id
+            placeRow(.show(show.size), icon: "tablecells", title: "Card show: \(show.name)",
+                     detail: show.booked ? "Your table is booked · takes the rest of the day" : "Walk in for \(money(show.size.entryFee)) · takes the rest of the day",
+                     block: waiting || store.canGoToShowToday ? nil : "Done for today") {
+                if let event = store.activeEvent, event.show?.id == show.id {
+                    nav.encounter = EncounterSession(session: event)
+                } else if let started = store.startShowDay() {
+                    nav.showDay = ShowDaySession(show: started, store: store)
+                }
+            }
+        }
+        ForEach(store.salesToday) { sale in
+            placeRow(.sale(sale.id), icon: sale.kind == .garage ? "house" : "house.and.flag", title: sale.name,
+                     detail: "\(sale.hoursText) · \(formatHours(store.saleHours(sale))) there", block: store.saleBlock(sale)) {
+                if let session = store.startSale(sale) { nav.encounter = EncounterSession(session: session) }
+            }
+        }
+        ForEach(store.meetsToday, id: \.self) { kind in
+            placeRow(.meet(kind), icon: kind.icon, title: kind == .leagueNight ? "League night at \(store.leagueShop(day: store.day).rawValue)" : kind.label,
+                     detail: "\(kind.hoursText) · \(kind.crowd.short)", block: store.meetBlock(kind)) { meetChoice = kind }
+        }
+        if store.fleaToday {
+            let block = store.fleaBlock(table: true) != nil && store.fleaBlock(table: false) != nil ? store.fleaBlock(table: false) : nil
+            placeRow(.fleaMarket, icon: "tent", title: "Flea market",
+                     detail: "\(GameStore.clock(Balance.fleaOpen)) – \(GameStore.clock(Balance.fleaClose))", block: block) { fleaChoice = true }
+        }
+        ForEach(store.meetupsToday) { m in
+            let fits = store.slot(for: Balance.facebookPickupHours, at: .meetup(m.id)) != nil
+            placeRow(.meetup(m.id), icon: m.isPickup ? "shippingbox" : "figure.wave",
+                     title: m.isPickup ? "Pick up \(m.name)" : "Meet \(m.who) for the \(m.name)",
+                     detail: m.isPickup ? "Paid · 15m there" : "\(money(m.price)) cash · 15m there", block: fits ? nil : "No time left today") {
+                message = store.doMeetup(m.id)
+            }
+        }
+        ForEach(store.restocksNow) { restock in
+            placeRow(.store(restock.store), icon: "cart.badge.clock", title: "Camp the \(restock.store.rawValue) restock",
+                     detail: "Doors at \(GameStore.clock(Balance.campStart)) · \(formatHours(Balance.campHours))", block: store.campBlock(restock.store)) {
+                if let result = store.camp(restock.store) { haul = result }
+            }
+        }
+        ForEach(store.machineRestocksNow) { restock in
+            placeRow(.machine(restock.machine), icon: "square.grid.3x3", title: "Wait at the \(restock.machine.rawValue.lowercased())",
+                     detail: "About \(GameStore.clock(restock.hour)) · \(formatHours(Balance.machineCampHours))", block: store.machineCampBlock(restock)) {
+                if let result = store.campMachine(restock) { haul = result }
+            }
+        }
+    }
+
+    /// One place: the title and detail, and the trip from here now, or why the player cannot go.
+    /// `arrive`: the arrival when the trip does not leave now. Work leaves in time for 9 AM.
+    private func placeRow(_ place: Place, icon: String, title: String, detail: String, block: String?, accent: Bool = false,
+                          arrive: Double? = nil, action: @escaping () -> Void) -> some View {
+        let here = store.location == place
+        let d = store.drive(from: store.location, to: place, hour: store.data.hour, knowsEvents: store.hasUpgrade(.routePlanner))
+        return Button(action: action) {
+            HStack(spacing: 10) {
+                Image(systemName: icon).foregroundStyle(block == nil ? Theme.cyan : Theme.muted).frame(width: 24)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.subheadline.weight(accent ? .semibold : .medium))
+                    Text(block ?? detail).font(.caption.monospaced()).foregroundStyle(block == nil ? Theme.muted : Theme.orange)
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(here ? "You are here" : "\(formatHours(d.hours)) · \(money(d.cost))").font(.caption.monospaced())
+                        .foregroundStyle(block == nil ? Theme.cyan : Theme.muted)
+                    if !here {
+                        Text("arrive \(GameStore.clock(arrive ?? store.data.hour + d.hours))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                    }
+                }
+            }
+            .padding(12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(block != nil)
+        .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+    }
+
+    private func goToFlea(table: Bool) {
+        fleaChoice = false
+        if let session = store.startFleaMarket(table: table) { nav.encounter = EncounterSession(session: session) }
+    }
+
+    private func goToMeet(_ kind: MeetKind, browse: Bool) {
+        meetChoice = nil
+        if let session = store.startMeet(kind, browse: browse) { nav.encounter = EncounterSession(session: session) }
+    }
+}
+
+@MainActor
+extension GameStore {
+    /// Goes to work now: the trip, and the shift until 5 PM (`runWorkShift`). Returns false with no shift to go to.
+    @discardableResult
+    func goToWork() -> Bool {
+        guard worksToday, data.hour < Balance.workEnd else { return false }
+        runWorkShift()
+        return location == .job
+    }
+}

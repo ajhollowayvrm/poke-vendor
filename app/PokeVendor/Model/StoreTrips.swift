@@ -41,7 +41,6 @@ extension GameStore {
         payForTrip(d, to: "to \(placeName(place))")
         data.hour += d.hours
         data.location = place == .home ? nil : place
-        markPlanVisited(place)
         // A break-in needs a car. The bus and a rideshare leave nothing in a parked car.
         if from == .home, place != .home, case .car = d.mode { rollCarBreakIn(trip: "your trip to \(placeName(place))") }
         if let e = d.event { log("\(e.title): +\(Int(e.delay))m on the drive to \(placeName(place)).") }
@@ -85,7 +84,8 @@ extension GameStore {
     /// The drive time to `place` as a short note for a row, for example "18m drive". Empty when the player is there.
     func driveNote(to place: Place) -> String {
         guard place != location else { return "" }
-        return "\(formatHours(drive(from: location, to: place, hour: data.hour, knowsEvents: hasUpgrade(.routePlanner)).hours)) drive"
+        let d = drive(from: location, to: place, hour: data.hour, knowsEvents: hasUpgrade(.routePlanner))
+        return "\(formatHours(d.hours)) \(d.mode == .bus ? "by bus" : d.mode == .rideshare ? "ride" : "drive")"
     }
 
     /// The drive note with its separator, for the middle of a detail line: " · 18m drive", or empty when here.
@@ -98,7 +98,6 @@ extension GameStore {
     /// it, then the drive. With no place, only the work shift.
     func goTo(_ place: Place?, startingAt start: Double) {
         if worksToday, data.hour < Balance.workEnd, start >= Balance.workEnd { runWorkShift() }
-        if let place, place == location { markPlanVisited(place) }
         if let place, place != location {
             if travel(to: place) == nil {
                 // The drive is blocked only by the clock. The block was checked, so drive anyway and keep the clock.
@@ -106,7 +105,6 @@ extension GameStore {
                 payForTrip(d, to: "to \(placeName(place))")
                 data.hour = min(Balance.lateNightLimit, data.hour + d.hours)
                 data.location = place == .home ? nil : place
-                markPlanVisited(place)
             }
         }
     }
@@ -166,7 +164,6 @@ extension GameStore {
         payForTrip(d, to: "home")
         data.hour = min(Balance.lateNightLimit, data.hour + d.hours)
         data.location = nil
-        markPlanVisited(.home)
     }
 
     // MARK: - The visit time
@@ -202,7 +199,6 @@ extension GameStore {
         if location != .store(first) {
             guard travel(to: .store(first)) != nil else { return false }
         } else {
-            markPlanVisited(.store(first))
         }
         // Both game shops get their start points now, so the summary counts any game shop the run visits.
         let points = Dictionary(uniqueKeysWithValues: LocalStore.allCases.filter(\.isGameShop).map { ($0.rawValue, shop($0).points) })
@@ -245,10 +241,20 @@ extension GameStore {
         data.hour = min(Balance.lateNightLimit, data.hour + d.hours)
         if let e = d.event { log("\(e.title): +\(Int(e.delay))m on the drive to \(placeName(place)).") }
         data.location = place == .home ? nil : place
-        markPlanVisited(place)
         run.index = run.stops.count
         data.activeStoreRun = run
         log("Store run: \(run.stops.map(\.rawValue).joined(separator: ", ")). At \(placeName(place)) at \(GameStore.clock(data.hour)).")
+        save()
+    }
+
+    /// Ends the run at work: the trip to the job, the late minutes when the player arrives after 9 AM, and the shift
+    /// until 5 PM (Hub/GoView.swift).
+    func endStoreTripToWork() {
+        endStoreTrip(to: .job)
+        guard worksToday, data.hour < Balance.workEnd else { return }
+        let late = max(0, data.hour - Balance.workStart)
+        if late >= 1.0 / 60 { noteLateToWork(minutes: (late * 60).rounded()) }
+        data.hour = Balance.workEnd
         save()
     }
 

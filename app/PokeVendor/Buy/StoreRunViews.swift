@@ -104,6 +104,8 @@ struct StoreTripPicker: View {
     @Environment(GameStore.self) private var store
     @Environment(AppNav.self) private var nav
     @State private var message: String?
+    /// The traffic line on top. Go has its own (Hub/GoView.swift).
+    var header = true
 
     var body: some View {
         let here = store.location
@@ -113,9 +115,11 @@ struct StoreTripPicker: View {
                 < store.drive(from: here, to: .store($1), hour: hour, knowsEvents: false).minutes
         }
         VStack(spacing: 12) {
-            Text("Traffic today: \(store.trafficWord(day: store.day)) · gas \(money(store.gasPrice(day: store.day))) a gallon")
-                .font(.caption.monospaced()).foregroundStyle(Theme.muted)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            if header {
+                Text("Traffic today: \(store.trafficWord(day: store.day)) · " + (store.carUsable ? "gas \(money(store.gasPrice(day: store.day))) a gallon" : "by \(store.travelWord)"))
+                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             if store.data.cardStore != nil { OwnStoreTripRow(leaveHour: hour, from: here) { message = $0 } }
             VStack(spacing: 0) {
                 ForEach(shops, id: \.self) { s in
@@ -281,6 +285,25 @@ struct StoreRunView: View {
                                     Text("\(formatHours(shop.hours)) · \(money(shop.cost))").font(.caption.monospaced()).foregroundStyle(Theme.cyan)
                                     Text("arrive \(GameStore.clock(leaveHour + shop.hours)) · ends the run").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                                 }
+                            }
+                            .padding(12)
+                            .background(Theme.surface)
+                            .framed()
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    // Work, on a workday before 5 PM: the run ends, and the player goes to the shift (Hub/GoView.swift).
+                    if store.worksToday, leaveHour < Balance.workEnd {
+                        Button {
+                            store.endStoreTripToWork()
+                            leaving = false
+                        } label: {
+                            HStack {
+                                Image(systemName: "briefcase").foregroundStyle(Theme.cyan)
+                                Text("Go to work").font(.subheadline.weight(.medium))
+                                Spacer()
+                                Text("9 AM – 5 PM · ends the run").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                             }
                             .padding(12)
                             .background(Theme.surface)

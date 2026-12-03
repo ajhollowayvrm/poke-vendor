@@ -73,7 +73,7 @@ struct QuickTiles: View {
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                tile("Plan", "map") { nav.path.append(.dayPlan) }
+                tile("Go", "car") { nav.path.append(.go) }
                 tile(store.unreadMessages > 0 ? "Messages · \(store.unreadMessages)" : "Messages", "bubble.left.and.text.bubble.right") {
                     nav.path.append(.messages)
                 }

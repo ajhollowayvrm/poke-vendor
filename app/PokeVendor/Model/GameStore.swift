@@ -176,8 +176,6 @@ struct GameData: Codable {
     var morningWorth: Double?
     /// The place the player is at now (docs/proposals/travel.md). Nil: home. An older save decodes it as home.
     var location: Place?
-    /// Today's day plan (Model/DayPlan.swift). A plan from an earlier day does not count.
-    var dayPlan: DayPlan?
     /// The thrift stores, the antique mall, and the pawn shop: the stock of the week and what the player learned, by
     /// store name (Model/Hunting.swift).
     var huntStock: [String: HuntStock] = [:]
@@ -218,7 +216,6 @@ extension GameData {
         dayTally = v(.dayTally, dayTally)
         morningWorth = v(.morningWorth, morningWorth)
         location = v(.location, location)
-        dayPlan = v(.dayPlan, dayPlan)
         huntStock = v(.huntStock, huntStock)
         huntPlaces = v(.huntPlaces, huntPlaces)
         rentals = v(.rentals, rentals)
