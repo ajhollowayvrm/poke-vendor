@@ -345,13 +345,28 @@ extension CardDetailView {
 /// centering tool can read it, and eyeball notes. A BGS slab shows its subgrades.
 struct ConditionBox: View {
     @Environment(GameStore.self) private var store
-    let card: OwnedCard
+    let condition: Condition
+    let grade: SlabGrade?
+    /// The offer of the next centering tool. A sheet in the middle of a deal leaves it out.
+    var toolOffer = true
+
+    init(card: OwnedCard) {
+        condition = card.condition
+        grade = card.grade
+    }
+
+    /// A raw card that the player does not own, for example one on a vendor's table.
+    init(condition: Condition, toolOffer: Bool) {
+        self.condition = condition
+        grade = nil
+        self.toolOffer = toolOffer
+    }
 
     var body: some View {
-        DetailBox(title: card.grade == nil ? "Condition" : "Grade") {
-            if let g = card.grade {
+        DetailBox(title: grade == nil ? "Condition" : "Grade") {
+            if let g = grade {
                 if g.company == .bgs {
-                    let c = card.condition
+                    let c = condition
                     row("Centering", String(format: "%.1f", c.centering))
                     row("Corners", String(format: "%.1f", c.corners))
                     row("Edges", String(format: "%.1f", c.edges))
@@ -360,7 +375,7 @@ struct ConditionBox: View {
                     Text("\(g.company.rawValue) prints only the overall grade.").font(.subheadline).foregroundStyle(Theme.muted)
                 }
             } else {
-                let c = card.condition
+                let c = condition
                 let tool = store.data.centeringTool
                 HStack(alignment: .firstTextBaseline) {
                     Text("Wear").font(.subheadline).foregroundStyle(Theme.muted)
@@ -388,7 +403,7 @@ struct ConditionBox: View {
                     : c.edges <= 8 ? "Visible chips" : "Look clean · micro-whitening needs a loupe")
                 row("Surface", store.hasUpgrade(.surfaceLamp) ? String(format: "%.1f · raking lamp", c.surface)
                     : c.surface <= 7 ? "A visible scratch" : "Unknown without a raking light")
-                if let next = store.nextCenteringTool {
+                if toolOffer, let next = store.nextCenteringTool {
                     Button {
                         store.buyCenteringTool()
                     } label: {

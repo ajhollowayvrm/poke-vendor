@@ -8,6 +8,8 @@ struct GoodsRow: View {
     let buy: () -> Void
     let ask: () -> Void
     @State private var checked = false
+    /// The full details of a card or a slab (GoodsDetailSheet).
+    @State private var detail = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -58,10 +60,39 @@ struct GoodsRow: View {
                 .controlSize(.small)
             }
             Spacer(minLength: 0)
+            if isCard {
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.muted).padding(.top, 4)
+            }
         }
         .padding(12)
         .background(Theme.surface)
         .framed()
+        // A tap on a card or a slab opens its details. The buttons in the row keep their own taps.
+        .contentShape(Rectangle())
+        .onTapGesture { if isCard { detail = true } }
+        .sheet(isPresented: $detail) {
+            GoodsDetailSheet(item: item, canAfford: canAfford, buy: buy, ask: ask)
+        }
+        #if DEBUG
+        // Screenshot aid: `carddetail` opens the details of the first card row, once.
+        .onAppear {
+            if isCard, !Self.debugDetailShown, ProcessInfo.processInfo.arguments.contains("carddetail") {
+                Self.debugDetailShown = true
+                detail = true
+            }
+        }
+        #endif
+    }
+
+    #if DEBUG
+    private static var debugDetailShown = false
+    #endif
+
+    private var isCard: Bool {
+        switch item.goods {
+        case .single, .slab: true
+        case .sealed, .mystery: false
+        }
     }
 
     private var isMystery: Bool {

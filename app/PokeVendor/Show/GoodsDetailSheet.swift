@@ -1,0 +1,151 @@
+import SwiftUI
+
+/// The full details of a card or a slab for sale: the big image, the prices, every graded price, the condition that
+/// the player can read, and what the player already owns. A tap on a card row at a vendor's table opens it (GoodsRow).
+struct GoodsDetailSheet: View {
+    @Environment(GameStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let item: VendorItem
+    let canAfford: Bool
+    let buy: () -> Void
+    let ask: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                if let card = Card(item.goods) {
+                    VStack(spacing: 14) {
+                        picture(card).shadow(color: .black.opacity(0.5), radius: 10, y: 6)
+                        header(card)
+                        if item.looksOff { LooksOffLine(sealed: false) }
+                        prices(card)
+                        if let condition = card.condition {
+                            ConditionBox(condition: condition, toolOffer: false)
+                        } else if let grade = card.grade {
+                            DetailBox(title: "Grade") {
+                                Text("\(grade.label). The label shows the overall grade. A crack and a regrade can come back higher or lower.")
+                                    .font(.subheadline).foregroundStyle(Theme.muted)
+                            }
+                        }
+                        owned(card)
+                    }
+                    .padding(16)
+                }
+            }
+            .background(Theme.background.ignoresSafeArea())
+            .safeAreaInset(edge: .bottom) { actions }
+            .navigationTitle(Card(item.goods)?.print.name ?? item.name)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        }
+    }
+
+    /// A single or a slab, in one shape for the sheet.
+    private struct Card {
+        let print: CardPrint
+        let slug: String
+        let condition: Condition?
+        let grade: SlabGrade?
+
+        init?(_ goods: VendorGoods) {
+            switch goods {
+            case .single(let p, let s, let c): (print, slug, condition, grade) = (p, s, c, nil)
+            case .slab(let p, let s, let g): (print, slug, condition, grade) = (p, s, nil, g)
+            case .sealed, .mystery: return nil
+            }
+        }
+    }
+
+    @ViewBuilder private func picture(_ card: Card) -> some View {
+        if let grade = card.grade {
+            SlabView(image: card.print.image, name: card.print.name, grade: grade).frame(width: 200)
+        } else {
+            RemoteCardImage(url: card.print.image.flatMap(URL.init(string:)), name: card.print.name)
+                .aspectRatio(63.0 / 88.0, contentMode: .fit)
+                .frame(width: 220)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+        }
+    }
+
+    private func header(_ card: Card) -> some View {
+        VStack(spacing: 4) {
+            Text(card.print.name).font(.title2.bold())
+            Text(card.print.setName(card.slug)).font(.subheadline).foregroundStyle(Theme.muted)
+            Text("\(card.print.rarityName(in: card.slug)) · \(card.print.variant) · \(card.print.num)")
+                .font(.caption.monospaced())
+                .foregroundStyle(Theme.muted)
+            if let grade = card.grade {
+                Text(grade.label).font(.headline).foregroundStyle(Theme.cyan)
+            }
+        }
+    }
+
+    private func prices(_ card: Card) -> some View {
+        DetailBox(title: "Prices") {
+            row("THEIR PRICE", money(item.price), big: true,
+                color: (item.market ?? .infinity) > item.price ? Theme.green : Theme.text)
+            if let market = item.market {
+                row(card.grade == nil ? "THIS COPY" : "THIS SLAB", money(market),
+                    note: card.grade == nil && card.print.marketEstimated == true ? "est." : nil)
+            }
+            // The worn copy's market is a share of the Near Mint price.
+            if let condition = card.condition, condition.wear != .nearMint, let nearMint = card.print.market {
+                row("NEAR MINT", money(nearMint))
+            }
+            if card.grade != nil, let raw = card.print.market {
+                row("RAW", money(raw))
+            }
+            GradedPricesGrid(print: card.print)
+        }
+    }
+
+    /// The copies the player owns, and the master set.
+    private func owned(_ card: Card) -> some View {
+        let same = { (c: OwnedCard) in
+            c.print.num == card.print.num && c.print.name == card.print.name && c.print.variant == card.print.variant && c.setSlug == card.slug
+        }
+        let raw = store.data.raw.filter(same).count
+        let slabs = store.data.slabs.filter(same).count
+        let needed = GameStore.needed(store.masterSetNeeds([card.slug]), card.print, slug: card.slug)
+        return DetailBox(title: "Your collection") {
+            Text(raw + slabs == 0 ? "You own no copy of this card."
+                 : "You own \(raw) raw and \(slabs) graded cop\(raw + slabs == 1 ? "y" : "ies").")
+                .font(.subheadline)
+            if needed {
+                HStack(spacing: 6) {
+                    MasterSetTag()
+                    Text("Your master set needs this card.").font(.caption).foregroundStyle(Theme.muted)
+                }
+            }
+        }
+    }
+
+    private var actions: some View {
+        HStack(spacing: 10) {
+            Button {
+                dismiss()
+                buy()
+            } label: { Text("Buy · \(money(item.price))").frame(maxWidth: .infinity) }
+                .primaryButton()
+                .tint(Theme.cyan)
+                .disabled(!canAfford)
+            Button(item.askedForDeal ? "Asked" : "Ask for a deal", action: ask)
+                .buttonStyle(.bordered)
+                .disabled(item.askedForDeal)
+        }
+        .controlSize(.large)
+        .padding(16)
+        .background(Theme.background)
+    }
+
+    private func row(_ label: String, _ value: String, big: Bool = false, color: Color = Theme.text, note: String? = nil) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(label).font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
+            Spacer()
+            if let note { Text(note).font(.caption).foregroundStyle(Theme.muted) }
+            Text(value)
+                .font(big ? .title3.monospaced().weight(.semibold) : .subheadline.monospaced())
+                .foregroundStyle(color)
+        }
+    }
+}
