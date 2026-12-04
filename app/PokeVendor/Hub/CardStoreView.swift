@@ -12,6 +12,7 @@ struct CardStoreView: View {
     @State private var term = Balance.leaseTerms[0]
     @State private var stocking = false
     @State private var closing = false
+    @State private var offerResult: String?
     @State private var onlineSheet: SellRequest?
     @State private var caseRequest: CaseRequest?
 
@@ -134,7 +135,7 @@ struct CardStoreView: View {
         var parts = ["\(location.name): \(term) periods of 28 days, to day \(endDay)."]
         parts.append("You pay the first rent, a deposit, and the build-out now, and \(money(seed)) goes into the business account.")
         parts.append("Rent of \(rent) is due every 28 days, with about \(overhead) of overhead and a \(fee)% card fee.")
-        parts.append("The lease renews on the same terms unless you close in the last \(Balance.leaseNoticeDays) days of a term.")
+        parts.append("The lease renews at the end of a term, at a higher rent: about 3% more for each year of the term. The landlord sends the new rent \(Balance.leaseOfferDays) days before. To leave without a buyout, close in the last \(Balance.leaseNoticeDays) days of a term.")
         parts.append("If you close sooner, you pay a buyout of up to \(Balance.leaseBuyoutRents) rents, and the landlord keeps the deposit.")
         parts.append("If the business account cannot pay, the landlord locks the store and keeps the deposit.")
         parts.append("Cardboard Castle and Top Deck Games see you as a competitor. Your standing with each goes down by \(Balance.rivalStandingLoss) points, and they do not consign for you while you own a store.")
@@ -182,7 +183,7 @@ struct CardStoreView: View {
                 }
             }
             .pickerStyle(.segmented)
-            Text("A period is 28 days. \(termDiscountText) If you close before the term ends, you pay a buyout of up to \(Balance.leaseBuyoutRents) rents, and the landlord keeps the deposit. The lease renews on the same terms unless you close in the last \(Balance.leaseNoticeDays) days of a term. Then the landlord gives back the deposit.")
+            Text("A period is 28 days. \(termDiscountText) If you close before the term ends, you pay a buyout of up to \(Balance.leaseBuyoutRents) rents, and the landlord keeps the deposit. The lease renews at a higher rent: about 3% more for each year of the term. The landlord sends the new rent \(Balance.leaseOfferDays) days before the end. Close in the last \(Balance.leaseNoticeDays) days of a term to leave without a buyout. Then the landlord gives back the deposit.")
                 .font(.caption)
                 .foregroundStyle(Theme.muted)
         }
@@ -256,9 +257,10 @@ struct CardStoreView: View {
     @ViewBuilder private func rentBanner(_ s: CardStoreState) -> some View {
         if let days = store.daysUntilStoreRent, days <= Balance.rentWarningDays {
             let overhead = store.storeOverhead(s).total
-            Banner(text: "Store rent of \(money(s.rent)) and about \(money(overhead)) of overhead are due in \(days) day\(days == 1 ? "" : "s"). The business account has \(money(store.businessCash)).",
-                   color: store.bizAfford(s.rent + overhead) ? Theme.cyan : Theme.orange)
+            Banner(text: "Store rent of \(money(store.nextRentDue(s))) and about \(money(overhead)) of overhead are due in \(days) day\(days == 1 ? "" : "s"). The business account has \(money(store.businessCash)).",
+                   color: store.bizAfford(store.nextRentDue(s) + overhead) ? Theme.cyan : Theme.orange)
         }
+        if let offer = s.lease?.offer { DetailBox(title: "Lease offer") { leaseOfferBox(s, offer) } }
     }
 
     private func todayBox(_ s: CardStoreState) -> some View {
@@ -847,6 +849,33 @@ struct CardStoreView: View {
         }
     }
 
+    /// The landlord's offer for the next term: accept, negotiate once, or leave by closing in the notice window.
+    private func leaseOfferBox(_ s: CardStoreState, _ offer: LeaseOffer) -> some View {
+        let old = s.lease?.rent ?? 0
+        let rise = old > 0 ? (offer.rent / old - 1) * 100 : 0
+        return VStack(alignment: .leading, spacing: 6) {
+            Text("THE LANDLORD'S OFFER").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
+            Text("New rent \(money(offer.rent)) a period, up \(String(format: "%.1f", rise))% from \(money(old)). It starts on day \((s.lease?.endDay ?? 0) + 1).\(offer.high ? " This is a high ask." : "")")
+                .font(.subheadline).foregroundStyle(offer.high ? Theme.orange : Theme.cyan)
+            if offer.accepted {
+                Text("You accepted this rent.").font(.caption).foregroundStyle(Theme.muted)
+            } else {
+                HStack {
+                    Button("Accept") { store.acceptLeaseOffer() }.buttonStyle(.bordered)
+                    Button("Negotiate") { offerResult = store.negotiateLeaseOffer() }.buttonStyle(.bordered).disabled(offer.negotiated)
+                    Button("Leave", role: .destructive) { closing = true }.buttonStyle(.bordered).disabled(store.leaseBuyout(s) > 0)
+                }
+                Text(offer.negotiated ? "You tried to negotiate once." : "Negotiate once: the chance is \(Int((Balance.leaseNegotiateChance * 100).rounded()))%, and \(Int((Balance.leaseNegotiateYearStep * 100).rounded()))% more for each full year in the space. A win cuts the rise by half.")
+                    .font(.caption).foregroundStyle(Theme.muted)
+                if store.leaseBuyout(s) > 0 {
+                    Text("Leave opens in the last \(Balance.leaseNoticeDays) days of the term. It costs no buyout, and the landlord gives back the deposit.")
+                        .font(.caption).foregroundStyle(Theme.muted)
+                }
+            }
+            if let offerResult { Text(offerResult).font(.caption).foregroundStyle(Theme.cyan) }
+        }
+    }
+
     private func leaseBox(_ s: CardStoreState) -> some View {
         DetailBox(title: "Lease") {
             HStack {
@@ -863,7 +892,7 @@ struct CardStoreView: View {
                 Text("Term \(lease.periods) periods · ends on day \(lease.endDay + 1) (\(left) day\(left == 1 ? "" : "s") left)")
                     .font(.caption.monospaced())
                     .foregroundStyle(Theme.cyan)
-                Text(store.leaseBuyout(s) > 0 ? "It renews on the same terms at the end. To leave without a buyout, close in the last \(Balance.leaseNoticeDays) days of the term. A close now costs \(money(store.leaseBuyout(s))), and the landlord keeps the deposit." : "The term ends soon. Close now and the landlord gives back the deposit. If you do not, the lease renews on the same terms.")
+                Text(store.leaseBuyout(s) > 0 ? "It renews at the end at a new rent that the landlord offers \(Balance.leaseOfferDays) days before. To leave without a buyout, close in the last \(Balance.leaseNoticeDays) days of the term. A close now costs \(money(store.leaseBuyout(s))), and the landlord keeps the deposit." : "The term ends soon. Close now and the landlord gives back the deposit. If you do not, the lease renews at the offered rent.")
                     .font(.caption)
                     .foregroundStyle(Theme.muted)
             } else {

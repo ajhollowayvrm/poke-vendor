@@ -974,32 +974,37 @@ extension GameStore {
     }
 
     /// Store rent and overhead, after the clock moves. A missed payment closes the store, but the run goes on.
-    /// A lease that reaches the end of its term renews on the same terms.
+    /// A lease that reaches the end of its term renews at the rent of the landlord's offer (`leaseOfferDue`). The
+    /// renewal comes before the rent charge, so the first period of the new term pays the new rent.
     func storeRentDue() -> [String] {
+        let offerLines = leaseOfferDue()
         guard var s = data.cardStore else { return [] }
         let since = data.day - s.leaseDay
-        guard since > 0 else { return [] }
-        let rent = s.rent
+        guard since > 0 else { return offerLines }
         if since % Balance.rentCycleDays == 0 {
+            var lines = offerLines
+            if let lease = s.lease, data.day >= lease.endDay {
+                let newEnd = lease.endDay + lease.periods * Balance.rentCycleDays
+                s.lease?.endDay = newEnd
+                if let offer = lease.offer { s.lease?.rent = offer.rent }
+                s.lease?.offer = nil
+                lines.append("The lease of \(s.name) renewed for \(lease.periods) periods at \(money(s.rent)) a period. It ends on day \(newEnd + 1).")
+            }
+            let rent = s.rent
             let overhead = storeOverhead(s)
             guard bizAfford(rent + overhead.total) else { return closeStore(evicted: true) }
             bizLedger(-rent, .storeRent, "Store rent · \(s.name)")
             bizLedger(-overhead.total, .storeOverhead, "Store overhead · \(s.name)")
             addStoreCost(rent + overhead.total, to: &s)
-            var lines = ["Store rent paid: \(money(rent)) for \(s.name).",
-                         "Store overhead paid: \(money(overhead.total)). Card fees \(money(overhead.fees)), insurance \(money(overhead.insurance)), utilities \(money(overhead.utilities)), software \(money(overhead.software))\(overhead.website > 0 ? ", website hosting \(money(overhead.website))" : "")."]
-            if let lease = s.lease, data.day >= lease.endDay {
-                let newEnd = lease.endDay + lease.periods * Balance.rentCycleDays
-                s.lease?.endDay = newEnd
-                lines.append("The lease of \(s.name) renewed for \(lease.periods) periods. It ends on day \(newEnd + 1).")
-            }
+            lines = ["Store rent paid: \(money(rent)) for \(s.name).",
+                     "Store overhead paid: \(money(overhead.total)). Card fees \(money(overhead.fees)), insurance \(money(overhead.insurance)), utilities \(money(overhead.utilities)), software \(money(overhead.software))\(overhead.website > 0 ? ", website hosting \(money(overhead.website))" : "")."] + lines
             data.cardStore = s
             return lines
         }
         if Balance.rentCycleDays - since % Balance.rentCycleDays == Balance.rentWarningDays {
-            return ["Store rent of \(money(rent)) for \(s.name) is due in \(Balance.rentWarningDays) days."]
+            return offerLines + ["Store rent of \(money(nextRentDue(s))) for \(s.name) is due in \(Balance.rentWarningDays) days."]
         }
-        return []
+        return offerLines
     }
 
     // MARK: - Numbers for the store screen

@@ -45,6 +45,7 @@ final class GameTests {
         timed("opening", opening)
         timed("staff", staffing)
         timed("stock theft", stockTheft)
+        timed("lease renewal", leaseRenewal)
         timed("floor", floor)
         timed("account", businessAccount)
         timed("counter", counterEvents)
@@ -1777,6 +1778,45 @@ final class GameTests {
         check(wages.allSatisfy { abs($0.amount + daily) < 0.01 } || store.staff.count != 1, "a day's wage is not the staff wage")
         store.fire(e.id)
         check(store.staff.isEmpty && store.cardStore?.clerk == false, "letting everyone go left the clerk flag on")
+    }
+
+    /// The landlord sends an offer 60 days before the end. The renewal comes before the rent charge, so the first rent of
+    /// the new term is the new rent. One try to negotiate. A store with no lease gets no offer and no rise.
+    private func leaseRenewal() {
+        fresh()
+        openTestStore()
+        guard let lease = store.cardStore?.lease, let leaseDay = store.cardStore?.leaseDay else { return check(false, "the test store has no lease") }
+        store.data.day = lease.endDay - Balance.leaseOfferDays - 1
+        check(store.storeRentDue().isEmpty && store.cardStore?.lease?.offer == nil, "an offer came before 60 days")
+        store.data.day += 1
+        let lines = store.storeRentDue()
+        guard let offer = store.cardStore?.lease?.offer else { return check(false, "no offer 60 days before the end") }
+        check(lines.count == 1 && offer.rent > lease.rent && offer.rent <= (lease.rent * 1.16).rounded(), "the offer rent \(offer.rent) is outside the rise range")
+        check(offer.high || offer.rent <= (lease.rent * 1.026).rounded(), "a normal offer rose more than 2.6%")
+        check(store.storeRentDue().isEmpty && store.cardStore?.lease?.offer == offer, "a second offer came")
+        // One try to negotiate. A win cuts the rise by half.
+        check(store.negotiateLeaseOffer() != nil && store.negotiateLeaseOffer() == nil, "negotiating ran twice")
+        guard let after = store.cardStore?.lease?.offer else { return }
+        check(after.negotiated && (after.rent == offer.rent || abs(after.rent - (lease.rent + (offer.rent - lease.rent) / 2)) < 1.01), "a negotiated rent is not half the rise or the offer")
+        // The renewal day: the first rent of the new term is the new rent.
+        store.data.day = lease.endDay
+        guard (store.data.day - leaseDay) % Balance.rentCycleDays == 0 else { return check(false, "the end day is not a rent day") }
+        let before = store.data.ledger.count
+        let renewal = store.storeRentDue()
+        let charged = store.data.ledger[before...].first { $0.category == .storeRent }
+        check(store.cardStore?.lease?.rent == after.rent && store.cardStore?.lease?.offer == nil, "the renewal did not set the new rent")
+        check(charged.map { abs($0.amount + after.rent) < 0.01 } ?? false, "the first rent of the new term is not the new rent")
+        check(store.cardStore?.lease?.endDay == lease.endDay + lease.periods * Balance.rentCycleDays && renewal.contains { $0.hasPrefix("The lease") }, "the renewal did not move the end day")
+        // A store with no lease (month to month) keeps its rent and gets no offer.
+        fresh()
+        openTestStore()
+        guard var old = store.data.cardStore else { return }
+        let rent = old.rent
+        old.lease = nil
+        store.data.cardStore = old
+        store.data.day = old.leaseDay + 28 * 6
+        _ = store.storeRentDue()
+        check(store.cardStore?.lease == nil && abs((store.cardStore?.rent ?? 0) - rent) < 0.01, "a month-to-month store got an offer or a new rent")
     }
 
     /// A missing item (a clerk took it) is hidden from every shelf, load, and sale path. The stock count removes it, books

@@ -8,8 +8,24 @@ struct StoreLease: Codable, Hashable {
     let periods: Int
     /// The day the term ends. A renewal moves it forward by one term.
     var endDay: Int
-    /// The rent for each period, after the discount for the term.
-    let rent: Double
+    /// The rent for each period, after the discount for the term. A renewal sets the offered rent.
+    var rent: Double
+    /// The landlord's offer for the next term (`leaseOfferDue`). Nil: no offer yet.
+    var offer: LeaseOffer?
+}
+
+/// The landlord's offer for the next term, sent `Balance.leaseOfferDays` before the term ends.
+struct LeaseOffer: Codable, Hashable {
+    /// The new rent for each period, before the space factor.
+    var rent: Double
+    /// The day the landlord sent the offer.
+    let day: Int
+    /// The rise was a high ask.
+    var high = false
+    /// The player tried to negotiate. One try only.
+    var negotiated = false
+    /// The player accepted. The offer stands the same after that.
+    var accepted = false
 }
 
 /// What the store pays every 28 days, apart from rent.
@@ -37,6 +53,17 @@ extension Balance {
     static let storeInsurance: [StoreLocation: Double] = [.stripMall: 90, .mainStreet: 130, .mall: 200]
     static let storeUtilities: [StoreLocation: Double] = [.stripMall: 140, .mainStreet: 220, .mall: 380]
     static let storeSoftware: [StoreLocation: Double] = [.stripMall: 60, .mainStreet: 80, .mall: 100]
+    /// The landlord sends the offer for the next term this many days before the term ends (docs/22-own-store.md).
+    static let leaseOfferDays = 60
+    /// The rise: this share for each period of the term (3% a year), plus or minus the spread. 1.5% for 6 periods, 3% for 12.
+    static let leaseRisePerPeriod = 0.0025
+    static let leaseRiseSpread = 0.01
+    /// A high ask: this chance, and a rise in this range.
+    static let leaseHighChance = 0.10
+    static let leaseHighRise = 0.10...0.15
+    /// Negotiating cuts the rise by half with this chance, plus a step for each full year in the space.
+    static let leaseNegotiateChance = 0.5
+    static let leaseNegotiateYearStep = 0.1
     /// Each game shop takes this many standing points from the player at a lease.
     static let rivalStandingLoss = 15
 }
@@ -68,6 +95,59 @@ extension GameStore {
 
     /// The player can close the store: the buyout, if any, must fit in cash.
     var canCloseStore: Bool { data.cardStore.map { bizAfford(leaseBuyout($0)) } ?? false }
+
+    /// The rent of the next payment: the offered rent when the renewal comes first.
+    func nextRentDue(_ s: CardStoreState) -> Double {
+        guard let lease = s.lease, let offer = lease.offer, let days = daysUntilStoreRent, lease.endDay <= data.day + days else { return s.rent }
+        return (offer.rent * s.spaceRentFactor).rounded()
+    }
+
+    /// Sends the landlord's offer for the next term once, `leaseOfferDays` before the end. Returns the End Day line.
+    func leaseOfferDue() -> [String] {
+        guard var s = data.cardStore, var lease = s.lease, lease.offer == nil,
+              data.day >= lease.endDay - Balance.leaseOfferDays, data.day <= lease.endDay else { return [] }
+        let high = Double.random(in: 0..<1) < Balance.leaseHighChance
+        let rise = high ? Double.random(in: Balance.leaseHighRise)
+            : Balance.leaseRisePerPeriod * Double(lease.periods) + Double.random(in: -Balance.leaseRiseSpread...Balance.leaseRiseSpread)
+        var offer = LeaseOffer(rent: (lease.rent * (1 + rise)).rounded(), day: data.day)
+        offer.high = high
+        lease.offer = offer
+        s.lease = lease
+        data.cardStore = s
+        return ["The landlord of \(s.name) sent an offer for the next term: rent \(money(offer.rent)), up from \(money(lease.rent)). Answer in the store screen before day \(lease.endDay + 1)."]
+    }
+
+    /// The player accepts the offer. The rent in it starts on the renewal day.
+    func acceptLeaseOffer() {
+        guard var s = data.cardStore, var offer = s.lease?.offer, !offer.accepted else { return }
+        offer.accepted = true
+        s.lease?.offer = offer
+        data.cardStore = s
+        log("You accepted the new rent of \(money(offer.rent)) for \(s.name). It starts on day \((s.lease?.endDay ?? 0) + 1).")
+        save()
+    }
+
+    /// The player tries to cut the rise. One try. The chance is 50%, plus 10% for each full year in the space. A win cuts
+    /// the rise by half. A loss leaves the offer as it is. Returns the result text.
+    @discardableResult
+    func negotiateLeaseOffer() -> String? {
+        guard var s = data.cardStore, var offer = s.lease?.offer, !offer.negotiated, !offer.accepted, let lease = s.lease else { return nil }
+        let years = (data.day - s.leaseDay) / 365
+        let chance = min(0.95, Balance.leaseNegotiateChance + Balance.leaseNegotiateYearStep * Double(years))
+        offer.negotiated = true
+        let text: String
+        if Double.random(in: 0..<1) < chance {
+            offer.rent = (lease.rent + (offer.rent - lease.rent) / 2).rounded()
+            text = "The landlord of \(s.name) agreed to a smaller rise. The new rent is \(money(offer.rent))."
+        } else {
+            text = "The landlord of \(s.name) said no. The offer stands at \(money(offer.rent))."
+        }
+        s.lease?.offer = offer
+        data.cardStore = s
+        log(text)
+        save()
+        return text
+    }
 
     /// The overhead for the period that just ended: the fee on its sales, and the fixed costs.
     func storeOverhead(_ s: CardStoreState) -> StoreOverhead {

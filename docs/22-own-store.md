@@ -78,8 +78,15 @@ and the sign dialog show the term and the end day.
   buyout.
 - **Notice window**: in the last 7 days of a term, the player can
   close with no buyout. The landlord gives back the deposit.
-- **Renewal**: on the end day, the lease renews for the same term, at
-  the same rent. The player must close in the notice window to leave.
+- **The offer**: 60 days before the end day, the landlord sends an offer for the next term. The End Day report has a
+  line, and the store screen has a "Lease offer" box. The rise is about 3% for each year of the term: 1.5% for a
+  6-period lease and 3% for a 12-period lease, plus or minus 1%. With a 10% chance, the landlord asks for a high rise of
+  10% to 15%.
+- **The answers**: Accept, Negotiate, or Leave. Negotiate has one try. The chance is 50%, plus 10% for each full year
+  in the space. A win cuts the rise by half. A loss leaves the offer as it is. Leave is the close in the notice window.
+- **Renewal**: on the end day, the lease renews for the same term at the offered rent. The renewal comes before the
+  rent charge, so the first rent of the new term is the new rent. A reply is not needed: with no answer, the offer
+  stands. The player must close in the notice window to leave.
 - **Old saves**: a store from an older save has no term. Its lease
   runs month to month. The player can close at any time, and the
   landlord gives back the deposit.

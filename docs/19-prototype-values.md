@@ -494,7 +494,7 @@ Other values:
 | To sign | Reputation Trusted, $2,500 in sales over the run, and the first rent, a deposit of one rent, and the build-out |
 | Locations | Strip mall: rent $1,400, build-out $3,500, 12 customers. Main Street: $2,400, $5,000, 20. Mall: $3,800, $7,000, 32 |
 | Lease term | 6 periods of 28 days at the listed rent, or 12 periods at 10% less. The deposit is one rent of the term |
-| Buyout | Closing early: 3 rents, or the rest of the term if less. The landlord keeps the deposit. The last 7 days of a term: no buyout, deposit back. The lease renews on the same terms |
+| Buyout | Closing early: 3 rents, or the rest of the term if less. The landlord keeps the deposit. The last 7 days of a term: no buyout, deposit back. The lease renews at the offered rent: the offer comes 60 days before the end, up about 3% for each year of the term (±1%), with a 10% chance of a 10% to 15% rise. Negotiate: one try, 50% plus 10% for each full year in the space, and a win halves the rise |
 | Overhead, every 28 days | Insurance $90 / $130 / $200, utilities $140 / $220 / $380, POS software $60 / $80 / $100, card fees 3% of the period's store sales |
 | Rival game shops | Each loses 15 standing with the player at a lease. No consignment while the store stands |
 | Small-budget customers | 30% / 25% / 50%. They look only at items of $30 or less |

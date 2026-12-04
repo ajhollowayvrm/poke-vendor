@@ -396,3 +396,13 @@ Phase 2 (feature 7, built 2026-12-03):
 - **One central filter.** `storeStock` skips a missing item. The other paths (`storeLoanable`, online listings, holds,
   special orders, pull boxes, the break check, dead stock) have their own `isMissing` check.
 - **Closing the store.** A missing item never comes home. The close report says how many the clerk took.
+
+Phase 3 (feature 6, built 2026-12-03):
+
+- **Leave is the existing close.** The plan says Leave closes in the 7-day notice window, as now. The "Leave" button
+  opens the same close dialog, and it is active only in the notice window. The game does not close the store by itself.
+- **Accept changes nothing but the screen.** With no answer, the offer stands and the lease renews at that rent.
+  Accept only hides the buttons.
+- **The rise per period.** 0.25% for each period of the term, so 6 periods give 1.5% and 12 periods give 3%.
+- **The offer box shows on every tab.** It sits under the rent banner, and the Setup tab keeps the lease text.
+- **The rent warning and banner** show the offered rent when the renewal comes first.
