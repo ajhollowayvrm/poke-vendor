@@ -366,6 +366,7 @@ final class GameTests {
         check(store.startStoreTrip(to: .thriftWest), "the drive to the thrift store failed")
         if let lot = store.huntStock(.thriftWest).first(where: { $0.lot != nil }) {
             let bulk = store.data.bulk.count
+            store.data.cash += lot.price  // The random days before can leave too little cash for the lot.
             check(store.buyHuntItem(lot, at: .thriftWest) && store.data.bulk.count > bulk, "a thrift store lot did not bring its bulk")
         }
         check(store.shelf(at: .thriftWest, hour: store.data.hour).isEmpty && store.limitLeft(ShelfItem(id: "x", product: SetLibrary.catalog[0], price: 1, quantity: 1), at: .thriftWest) == Int.max,

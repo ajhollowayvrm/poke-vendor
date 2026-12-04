@@ -1534,7 +1534,8 @@ final class ShowSession {
             if Double.random(in: 0..<1) < nonBuyerShare {
                 held.insert(time)
             } else {
-                arrivals.removeAll { $0 == time }
+                // Remove one arrival only: two buyers can arrive in the same minute.
+                if let i = arrivals.firstIndex(of: time) { arrivals.remove(at: i) }
                 helperServe()
             }
         }
