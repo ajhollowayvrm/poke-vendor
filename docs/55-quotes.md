@@ -174,7 +174,8 @@ The helpers are in `Support/QuotedPrice.swift`.
   price.
 - **The cache.** `Quotes.cached` holds a quote for each print, wear or grade, and base price. It clears when the price
   version, the day, the flag, the subscription, or the lookups change. A total over 3,000 cards and 500 slabs takes
-  about 4 ms more than the true total (`-bench`: "totals": 3.2 ms true, 7.0 ms seen, after the dealer and error views).
+  about 4 ms more than the true total (`-bench`: "totals": 3.2 ms true, 6.8 to 7.0 ms seen, after the dealer and error
+  views). The seen line computes three totals (market, collection, and net worth). The true line computes two.
 - **A test that turns the flag on or off** sets it back to on at the end. The memoized totals do not clear when the
   flag changes, so such a test changes the data first.
 
