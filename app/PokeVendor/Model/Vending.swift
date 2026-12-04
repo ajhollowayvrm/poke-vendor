@@ -224,7 +224,7 @@ extension GameStore {
     private func collect(_ i: Int) {
         let m = data.machines[i]
         if m.cashBox > 0, let host = m.host {
-            addLedger(m.cashBox, .sale, "Vending · \(host.rawValue) · cash box")
+            addLedger(m.cashBox, .sale, "Vending · \(host.rawValue) · cash box", cash: true)
         }
         data.machines[i].cashBox = 0
         data.machines[i].salesSinceVisit = 0
@@ -309,7 +309,7 @@ extension GameStore {
         for k in items.indices { items[k].status = .arriving(daysLeft: 1, from: "the \(host.rawValue.lowercased())") }
         data.sealed += items
         machine.returnedCount += items.count
-        if machine.cashBox > 0 { addLedger(machine.cashBox, .sale, "Vending · \(host.rawValue) · cash box") }
+        if machine.cashBox > 0 { addLedger(machine.cashBox, .sale, "Vending · \(host.rawValue) · cash box", cash: true) }
         machine.stock = []
         machine.cashBox = 0
         machine.host = nil

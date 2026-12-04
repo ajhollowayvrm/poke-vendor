@@ -265,7 +265,7 @@ extension GameStore {
             registerPokedex()   // before the card leaves (Model/Pokedex.swift)
             data.raw.removeAll { $0.id == cardID }
             data.slabs.removeAll { $0.id == cardID }
-            addLedger(o.price, .sale, "\(card.print.name) · private buyer")
+            addLedger(o.price, .sale, "\(card.print.name) · private buyer", cash: true)
             addReceipt(name: card.print.name, venue: "A private buyer", price: o.price, net: o.price, paid: card.paid, ids: [card.id])
             addReputation(2)
             if let fake = card.fake {
@@ -308,7 +308,7 @@ extension GameStore {
             }
             guard spendHours(o.hours, at: o.hours > 0 ? .opportunity(o.id) : nil) else { return .failed("Not enough time today.") }
             data.sealed.removeAll { $0.id == id }
-            addLedger(o.price, .sale, "\(item.name) · a sealed collector")
+            addLedger(o.price, .sale, "\(item.name) · a sealed collector", cash: true)
             addReceipt(name: item.name, venue: "A sealed collector", price: o.price, net: o.price, paid: item.paid, ids: [item.id])
             addReputation(2)
             if let fake = item.fake {

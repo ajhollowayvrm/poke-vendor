@@ -348,7 +348,9 @@ extension GameStore {
     }
 
     /// `venue` is the name of the place: a show, a meet, or a sale.
-    func sellAtShow(_ item: ShowItem, price: Double, at venue: String) {
+    /// `method`: how the buyer paid. Nil: the deal has no payment roll, so the game rolls a method from the shares.
+    func sellAtShow(_ item: ShowItem, price: Double, at venue: String, method: PaymentMethod? = nil) {
+        let cash = (method ?? rollCounterMethod()).isCash
         settleOnlineListing(item.id, name: item.name)
         addReceipt(name: item.name, venue: venue, price: price, net: price, paid: paidFor(item.id), ids: [item.id])
         switch item.kind {
@@ -361,12 +363,12 @@ extension GameStore {
         // Store stock pays the business account, wherever it sells (Model/StoreLoans.swift).
         if item.fromStore {
             asBusiness {
-                bizLedger(price, .sale, "\(item.name) · \(venue)")
+                bizLedger(price, .sale, "\(item.name) · \(venue)", cash: cash)
                 collectSalesTax(on: price, at: venue)
             }
             log("Sold \(item.name) at \(venue) for \(money(price)), from the store's stock. The money went to the business account.")
         } else {
-            addLedger(price, .sale, "\(item.name) · \(venue)")
+            addLedger(price, .sale, "\(item.name) · \(venue)", cash: cash)
             collectSalesTax(on: price, at: venue)
             log("Sold \(item.name) at \(venue) for \(money(price)).", cash: price)
         }
@@ -1568,7 +1570,7 @@ final class ShowSession {
         }
         for one in items {
             let price = asking(one)
-            store.sellAtShow(one, price: price, at: venue.name)
+            store.sellAtShow(one, price: price, at: venue.name, method: pay.method)
             sold.append((one.name, price))
             table.removeAll { $0.id == one.id }
             if let fake = one.fake {
@@ -2072,7 +2074,7 @@ final class ShowSession {
             for (i, one) in items.enumerated() {
                 let part = i == items.count - 1 ? left : Self.round(v.offer * asks[i] / total)
                 left -= part
-                store.sellAtShow(one, price: part, at: venue.name)
+                store.sellAtShow(one, price: part, at: venue.name, method: pay.method)
                 if one.showcase { showcaseSales += 1 }
                 sold.append((one.name, part))
                 table.removeAll { $0.id == one.id }

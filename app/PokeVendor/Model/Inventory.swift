@@ -791,6 +791,8 @@ struct LedgerEntry: Codable, Identifiable, Hashable {
     var account: MoneyAccount?
     /// True for money that stays in savings: interest and the overdraft fee (Model/Bank.swift). Checking does not move.
     var inSavings: Bool?
+    /// True for a sale that the buyer paid in cash (cash or Friends and Family). Nil: not cash, or no record.
+    var cash: Bool?
 }
 
 struct ActivityEntry: Codable, Identifiable, Hashable {

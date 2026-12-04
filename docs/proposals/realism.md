@@ -454,6 +454,16 @@ Phase 7 (feature 5, built 2026-12-03):
 - **The test for `makeTrader`** checks `pick(_:want:)` and `giveValue`, which `makeTrader` calls, because `makeTrader` is
   private and its picks use random rolls.
 
+Phase 8 (feature 9, payment methods into the ledger, built 2026-12-04):
+
+- **The ledger entry holds the flag.** `LedgerEntry.cash` (optional) is true for a cash sale. It is not a per-quarter
+  total: phase 9 needs a flag on the entry, so the audit can skip the entry in `taxableProfit`.
+- **A deal with no roll gets a roll.** Counter events, special orders, holds, and clerk and register sales have no
+  payment roll. `rollCounterMethod()` rolls from the `payMix` shares, with no policy and no fee. It changes no money.
+- **A sealed collector counts as a private buyer** and is cash. The bulk buyer (a card club), the bulk broker, and
+  trade cash are not marked. The plan does not name them.
+- **Accessories at the counter** (`Supplies.swift`) are not marked. The plan names only item sales.
+
 ## 15. Answers on the error cards (AJ, 2026-12-03)
 
 The research gate wrote `tools/export/errors.json`. AJ answered three questions:

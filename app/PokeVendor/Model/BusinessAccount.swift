@@ -116,8 +116,9 @@ extension GameStore {
 
     /// A ledger entry on the business account. Store code uses it for every store cost and sale.
     @discardableResult
-    func bizLedger(_ amount: Double, _ category: LedgerEntry.Category, _ label: String, pending: Bool = false) -> UUID {
-        addLedger(amount, category, label, pending: pending, account: .business)
+    func bizLedger(_ amount: Double, _ category: LedgerEntry.Category, _ label: String, pending: Bool = false,
+                   cash: Bool = false) -> UUID {
+        addLedger(amount, category, label, pending: pending, account: .business, cash: cash)
     }
 
     /// The business account can pay this amount.

@@ -104,6 +104,7 @@ final class GameTests {
         timed("workDeals", workDeals)
         timed("businessName", businessName)
         timed("delivery", delivery)
+        timed("cashSales", cashSales)
         timed("days", days)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
@@ -6409,6 +6410,28 @@ final class GameTests {
         let plainAsked = Visitor(type: .trader, name: "Trader", intent: .trade, item: unwanted, limit: 100, offer: 0, patience: 1, line: "")
         check(abs(bait.giveValue(asked) - 100 * Balance.baitValueFactor) < 0.001 && abs(bait.giveValue(plainAsked) - 100) < 0.001,
               "a wanted item did not get 10% more trade value")
+    }
+
+    /// Cash sales (docs/26-taxes.md): a sale entry knows whether the buyer paid in cash.
+    private func cashSales() {
+        fresh()
+        func item(_ name: String) -> ShowItem {
+            ShowItem(id: UUID(), kind: .card, name: name, detail: "", market: 100, image: nil, condition: nil, graded: false, setSlug: "base1")
+        }
+        func lastSale() -> LedgerEntry? { store.data.ledger.last { $0.category == .sale } }
+        store.sellAtShow(item("Cash card"), price: 40, at: "Test meet", method: .cash)
+        check(lastSale()?.cash == true, "a cash sale at a meet is not marked as cash")
+        store.sellAtShow(item("Friends card"), price: 40, at: "Test meet", method: .appFriends)
+        check(lastSale()?.cash == true, "a Friends and Family sale is not marked as cash")
+        store.sellAtShow(item("Card card"), price: 40, at: "Test meet", method: .card)
+        check(lastSale()?.cash == nil, "a card sale is marked as cash")
+        store.sellAtShow(item("Goods card"), price: 40, at: "Test meet", method: .appGoods)
+        check(lastSale()?.cash == nil, "a Goods and Services sale is marked as cash")
+        _ = store.completeSaleNow(name: "Online", channel: .ebay, price: 20, sealed: false, insured: false, paid: nil)
+        check(lastSale()?.cash == nil, "an online sale is marked as cash")
+        _ = store.completeSaleNow(name: "Meetup", channel: .facebook, price: 20, sealed: false, insured: false, paid: nil, method: .cash)
+        check(lastSale()?.cash == true, "a cash Facebook sale is not marked as cash")
+        check(PaymentMethod.allCases.filter(\.isCash) == [.cash, .appFriends], "the cash methods are wrong")
     }
 
     /// Plays one show, meet, or counter session with simple moves. The load must fit its bins, and every item that

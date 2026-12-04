@@ -962,7 +962,7 @@ extension GameStore {
         } else {
             data.sealed.removeAll { $0.id == id }
         }
-        bizLedger(price, .sale, "\(item.name) · \(storeName)")
+        bizLedger(price, .sale, "\(item.name) · \(storeName)", cash: rollCounterMethod().isCash)
         collectSalesTax(on: price, at: storeName)
         addReceipt(name: item.name, venue: storeName, price: price, net: price, paid: item.paid, ids: [item.id])
         if !receipt { receipts.removeLast() }

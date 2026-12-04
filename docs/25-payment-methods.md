@@ -59,6 +59,20 @@ Goods and Services has less risk than Friends and Family, because the app protec
 
 The bad-sale system in [14-counterfeit-risk.md](14-counterfeit-risk.md) stays as it was. One value changes. When a buyer pays by card or with Goods and Services, and the buyer later finds a fake, the processor refunds the buyer from the player's account (`refunds` is true, the same as on Whatnot). With cash and Friends and Family, there is no refund. When a reversal is already coming for the sale, the bad sale does not refund, so the buyer does not get the money twice.
 
+## The method reaches the ledger
+
+A sale entry in the ledger has an optional field, `cash`. It is true when the buyer paid in cash or with Friends and
+Family (`PaymentMethod.isCash`). The tax audit reads it (see [26-taxes.md](26-taxes.md#report-cash-sales)). The field
+changes no money. The method comes from these places:
+
+| Sale | Method |
+|---|---|
+| Show, meet, and counter deals, and the table helper | The method that `rollPayment` rolled. `sellAtShow` and `completeSaleNow` take it. |
+| A counter event, a special order, a hold, and a clerk or register sale | A method from `rollCounterMethod()`: the shares of `payMix`, with no policy. |
+| A Facebook Marketplace meetup | The rolled method. |
+| The vending cash box, a private buyer, and a sealed collector | Cash. |
+| The vending card reader, consignment, the buylist, pawn, and every online platform | Not cash. |
+
 ## Reversals in the save
 
 `GameData.payments` holds the policy and the list of reversals. An old save has no such field, so it decodes with the default policy and no reversals.

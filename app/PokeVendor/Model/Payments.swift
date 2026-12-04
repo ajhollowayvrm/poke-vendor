@@ -21,6 +21,9 @@ enum PaymentMethod: String, Codable, CaseIterable, Hashable {
         }
     }
 
+    /// The money is cash: the buyer paid in cash, or with Friends and Family. No platform or card company reports it.
+    var isCash: Bool { self == .cash || self == .appFriends }
+
     /// The part of the label that fits in a sentence.
     var phrase: String {
         switch self {
@@ -195,6 +198,15 @@ extension GameStore {
             result.line = "\(buyer) paid \(method.phrase)." + (result.fee > 0 ? " Fee: \(money(result.fee))." : "")
         }
         return result
+    }
+
+    /// Rolls a method for a sale that has no payment roll of its own: a clerk sale, a register sale, or a counter event.
+    /// It uses the shares of the buyers and no policy. It changes no money.
+    func rollCounterMethod() -> PaymentMethod {
+        let roll = Double.random(in: 0..<1)
+        if roll < Balance.payMix[0] { return .cash }
+        if roll < Balance.payMix[0] + Balance.payMix[1] { return .card }
+        return Double.random(in: 0..<1) < Balance.friendsFamilyAsk ? .appFriends : .appGoods
     }
 
     /// Takes the fee of a paid sale from the cash, and books a reversal if one is coming. Call it after the sale.

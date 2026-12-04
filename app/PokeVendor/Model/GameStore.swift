@@ -565,7 +565,7 @@ final class GameStore {
 
     @discardableResult
     func addLedger(_ amount: Double, _ category: LedgerEntry.Category, _ label: String, pending: Bool = false,
-                   account: MoneyAccount? = nil) -> UUID {
+                   account: MoneyAccount? = nil, cash isCash: Bool = false) -> UUID {
         var resolved = resolve(account)
         // A buy screen set to Card puts only costs of buys on the card. Income and cash-only money stay cash.
         if account == nil, resolved == .card, amount >= 0 || isCashOnly(category) { resolved = .personal }
@@ -586,6 +586,7 @@ final class GameStore {
         }
         let business = resolved == .business
         var entry = LedgerEntry(day: data.day, amount: amount, category: category, label: label, pending: pending)
+        if isCash { entry.cash = true }
         if resolved == .card {
             entry.account = .card
             postToCard(amount, category)
@@ -2062,11 +2063,13 @@ final class GameStore {
 
     /// Takes the money for a sale on a channel, less its fees and shipping. Returns the line for the report.
     /// `paid` is what the player paid for the item, for the receipt. Nil for a pulled card.
+    /// `method`: how the buyer paid, for a sale face to face. Nil: an online or shop sale, which is not cash.
     func completeSaleNow(name: String, channel: Listing.Channel, price: Double, sealed: Bool, insured: Bool, paid: Double?,
-                         slab: Bool = false, overstated: Bool = false, ids: [UUID] = [], markets: [UUID: Double]? = nil) -> String {
+                         slab: Bool = false, overstated: Bool = false, ids: [UUID] = [], markets: [UUID: Double]? = nil,
+                         method: PaymentMethod? = nil) -> String {
         let costs = saleCosts(price: price, channel: channel, sealed: sealed, insured: insured)
         let net = price - costs.fees - costs.shipping - costs.insurance
-        addLedger(net, .sale, "\(name) · \(channel.rawValue) · sold \(money(price))")
+        addLedger(net, .sale, "\(name) · \(channel.rawValue) · sold \(money(price))", cash: method?.isCash ?? false)
         // eBay, TCGplayer, and Facebook are outside reseller channels. Lots sell through this path too.
         addReceipt(name: name, venue: channel.rawValue, price: price, net: net, paid: paid, overstated: overstated, ids: ids,
                    markets: markets, offShelf: [.ebay, .ebayAuction, .tcgplayer, .facebook].contains(channel))
