@@ -84,17 +84,17 @@ struct GoodsDetailSheet: View {
     private func prices(_ card: Card) -> some View {
         DetailBox(title: "Prices") {
             row("THEIR PRICE", money(item.price), big: true,
-                color: (item.market ?? .infinity) > item.price ? Theme.green : Theme.text)
-            if let market = item.market {
-                row(card.grade == nil ? "THIS COPY" : "THIS SLAB", money(market),
+                color: (item.seen ?? .infinity) > item.price ? Theme.green : Theme.text)
+            if let seen = item.seen {
+                row(card.grade == nil ? "THIS COPY" : "THIS SLAB", quoteText(seen, spread: item.quoteSpread),
                     note: card.grade == nil && card.print.marketEstimated == true ? "est." : nil)
             }
             // The worn copy's market is a share of the Near Mint price.
-            if let condition = card.condition, condition.wear != .nearMint, let nearMint = card.print.market {
-                row("NEAR MINT", money(nearMint))
+            if let condition = card.condition, condition.wear != .nearMint, card.print.market != nil {
+                row("NEAR MINT", quoteText(Quotes.price(of: card.print), spread: card.print.quoteSpread()))
             }
-            if card.grade != nil, let raw = card.print.market {
-                row("RAW", money(raw))
+            if card.grade != nil, card.print.market != nil {
+                row("RAW", quoteText(Quotes.price(of: card.print), spread: card.print.quoteSpread()))
             }
             GradedPricesGrid(print: card.print)
         }

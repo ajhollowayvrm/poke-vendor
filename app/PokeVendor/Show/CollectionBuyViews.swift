@@ -10,8 +10,8 @@ struct CollectionSummary: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("THEY BROUGHT · \(lot.theme.label.uppercased())").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
             Text(lot.summary).font(.subheadline)
-            Text(lot.bulkCount == 0 ? "worth \(money(lot.dealValue)) at market"
-                 : "worth \(money(lot.dealValue)) to a dealer · bulk at \(Int(Balance.collectionBulkShare * 100))% of its \(money(lot.bulkValue))")
+            Text(lot.bulkCount == 0 ? "worth \(money(lot.seenDealValue)) at market"
+                 : "worth \(money(lot.seenDealValue)) to a dealer · bulk at \(Int(Balance.collectionBulkShare * 100))% of its \(money(lot.bulkValue))")
                 .font(.caption.monospaced())
                 .foregroundStyle(Theme.muted)
             HStack(spacing: 6) {
@@ -38,7 +38,7 @@ struct CollectionPanel: View {
         if let lot = visitor.collection {
             let chosen = picked.intersection(Set(lot.pieces.map(\.id)))
             let target: Set<UUID>? = chosen.isEmpty ? nil : chosen
-            let market = session.collectionMarket(visitor, target)
+            let market = session.collectionSeen(visitor, target)
             let ask = session.collectionAsk(visitor, target)
             let counter = target != nil && visitor.stashCounterFor == chosen ? visitor.stashCounter : nil
             let price = ShowSession.round(market * percent / 100)
@@ -105,7 +105,7 @@ struct CollectionPanel: View {
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 10))
             .onAppear {
                 // Start one step under the seller's price for all of it.
-                let worth = session.collectionMarket(visitor, nil)
+                let worth = session.collectionSeen(visitor, nil)
                 if worth > 0 { percent = min(110, max(20, ((visitor.offer / worth * 100) / 5).rounded(.down) * 5 - 5)) }
             }
             .sheet(isPresented: $trading) {
@@ -131,7 +131,7 @@ struct CollectionPanel: View {
                     GoodsDetail(goods: piece.goods, tool: store.data.centeringTool)
                 }
                 Spacer()
-                Text(money(piece.market)).font(.caption.monospaced())
+                Text(quoteText(piece.seen, spread: piece.quoteSpread)).font(.caption.monospaced())
             }
             .contentShape(Rectangle())
         }
@@ -220,7 +220,6 @@ struct CollectionTradeSheet: View {
 struct AdviceCardView: View {
     @Environment(GameStore.self) private var store
     let ask: AdviceAsk
-    let raw: Double
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -234,7 +233,7 @@ struct AdviceCardView: View {
                     Text(ask.print.name).font(.subheadline.weight(.semibold))
                     Text(ask.print.listLine(ask.slug)).font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
                     RawLooks(condition: ask.condition)
-                    Text("raw \(money(raw)) · PSA 10 \(ask.print.gradedPrice("psa10").map(money) ?? "—") · PSA 9 \(ask.print.gradedPrice("psa9").map(money) ?? "—")")
+                    Text("raw \(quoteText(Quotes.price(of: ask.print, wear: ask.condition.wear), spread: ask.print.quoteSpread(wear: ask.condition.wear))) · PSA 10 \(Quotes.price(of: ask.print, graded: "psa10").map { quoteText($0, spread: ask.print.quoteSpread(graded: "psa10")) } ?? "—") · PSA 9 \(Quotes.price(of: ask.print, graded: "psa9").map { quoteText($0, spread: ask.print.quoteSpread(graded: "psa9")) } ?? "—")")
                         .font(.caption.monospaced())
                         .foregroundStyle(Theme.muted)
                     if let tier = Optional(GradingTier.psaStandard) {
@@ -468,7 +467,7 @@ struct EbayLotSheet: View {
                                 .overlay { GoodsThumb(goods: piece.goods) }
                                 .clipShape(RoundedRectangle(cornerRadius: 4))
                             Text(piece.name).font(.caption2).lineLimit(1)
-                            Text(money(piece.market)).font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                            Text(quoteText(piece.seen, spread: piece.quoteSpread)).font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                         }
                     }
                 }
@@ -493,7 +492,7 @@ struct EbayLotSheet: View {
                             GoodsDetail(goods: piece.goods, tool: store.data.centeringTool)
                         }
                         Spacer()
-                        Text(money(piece.market)).font(.caption.monospaced())
+                        Text(quoteText(piece.seen, spread: piece.quoteSpread)).font(.caption.monospaced())
                     }
                 }
                 Text("Bulk: \(listing.lot.bulkCount) cards. Front and back photos of every card.").font(.caption).foregroundStyle(Theme.muted)

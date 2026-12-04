@@ -342,7 +342,7 @@ extension CardDetailView {
 
     func request(_ type: PostType, _ card: OwnedCard) -> NewPostRequest {
         NewPostRequest(type: type, subject: PostSubject(id: card.id, name: card.grade.map { "\(card.print.name) \($0.label)" } ?? card.print.name,
-                                                        value: card.seen, isCard: true, pulled: card.paid == nil,
+                                                        value: card.market, seen: card.seen, spread: card.quoteSpread, isCard: true, pulled: card.paid == nil,
                                                         free: card.status == nil && !card.setAside, image: card.print.image))
     }
 }

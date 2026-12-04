@@ -248,7 +248,7 @@ struct DealButtons: View {
         VStack(spacing: 8) {
             switch visitor.intent {
             case .buy:
-                let market = visitor.item == nil ? visitor.offer : session.marketTotal(visitor)
+                let market = visitor.item == nil ? visitor.offer : visitor.buyItems.reduce(0) { $0 + $1.dealQuoted }
                 if visitor.straight {
                     // A straight buy: they pay the price on the item, and there is nothing to haggle (docs/38).
                     primary("Ring it up · \(money(visitor.offer))", color: Theme.green) { session.accept() }
@@ -314,7 +314,7 @@ struct DealButtons: View {
                     .buttonStyle(.bordered)
                     .tint(Color(red: 0.7, green: 0.55, blue: 1))
                 }
-                CounterSlider(market: visitor.goodsMarket, offer: visitor.offer, range: 30...110, startAbove: false,
+                CounterSlider(market: visitor.seenGoodsMarket, offer: visitor.offer, range: 30...110, startAbove: false,
                               verb: "Offer", passTitle: "Pass", pass: { session.decline() },
                               final: visitor.finalUsed ? nil : { session.finalOffer($0) }) { session.counter($0) }
                     .id(visitor.id)
@@ -425,7 +425,7 @@ struct VisitorCard: View {
                                 CutLine(reading: .front(c.cut, tool: tool))
                             }
                         }
-                        Text("\(asking.map { "Your price \(money($0)) · " } ?? "")market \(money(item.market))")
+                        Text("\(asking.map { "Your price \(money($0)) · " } ?? "")market \(item.quotedText)")
                             .font(.caption.monospaced())
                             .foregroundStyle(Theme.muted)
                         OwnedItemLines(item: item)
@@ -442,13 +442,13 @@ struct VisitorCard: View {
                             Text("AND").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
                             Text(extra.name).font(.subheadline.weight(.semibold))
                             Text(extra.detail).font(.caption.monospaced()).foregroundStyle(Theme.muted)
-                            Text("market \(money(extra.market))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            Text("market \(extra.quotedText)").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                         }
                     }
                 }
             }
             if let lot = visitor.collection { CollectionSummary(lot: lot) }
-            if let ask = visitor.advice { AdviceCardView(ask: ask, raw: visitor.goodsMarket) }
+            if let ask = visitor.advice { AdviceCardView(ask: ask) }
             if let goods = visitor.goods {
                 Text("THEY'RE SELLING").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
                 HStack(alignment: .top, spacing: 12) {
@@ -456,8 +456,8 @@ struct VisitorCard: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(VendorItem(goods: goods, price: 0, market: nil).name).font(.subheadline.weight(.semibold))
                         GoodsDetail(goods: goods, tool: tool)
-                        Text("market \(money(visitor.goodsMarket))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
-                        GoodsValueLines(goods: goods, market: visitor.goodsMarket)
+                        Text("market \(quoteText(visitor.seenGoodsMarket, spread: goods.quoteSpread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        GoodsValueLines(goods: goods, market: visitor.seenGoodsMarket)
                         if visitor.goodsLooksOff {
                             LooksOffLine(sealed: { if case .sealed = goods { return true }; return false }())
                         }
@@ -486,7 +486,7 @@ struct VisitorCard: View {
                             Text(SetLibrary.set(card.setSlug).name).font(.caption).foregroundStyle(Theme.muted)
                             HStack(spacing: 6) {
                                 WearText(wear: card.condition.wear)
-                                Text("worth \(money(card.market))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                Text("worth \(card.seenText)").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                             }
                         }
                     }
@@ -521,7 +521,7 @@ struct VisitorCard: View {
     private var good: Bool {
         switch visitor.intent {
         case .buy: visitor.offer >= (asking ?? .infinity)
-        case .sell: visitor.offer < visitor.goodsMarket
+        case .sell: visitor.offer < visitor.seenGoodsMarket
         case .trade: false
         }
     }
@@ -555,7 +555,7 @@ struct PackageOfferSheet: View {
 
     var body: some View {
         // A P&L challenge item cannot go in a trade (ShowSession.proposePackage).
-        let items = session.table.filter { !store.isChallengeItem($0.id) }.sorted { $0.market > $1.market }
+        let items = session.table.filter { !store.isChallengeItem($0.id) }.sorted { $0.quoted > $1.quoted }
         let goodsPart = items.filter { picked.contains($0.id) }.reduce(0) { $0 + session.packageValue($1, for: visitor) }
         let total = goodsPart + cash
         let cashShort = cash > 0 && !store.canAfford(cash)
@@ -568,7 +568,7 @@ struct PackageOfferSheet: View {
                             Spacer()
                             Text("asks \(money(visitor.offer))").font(.subheadline.monospaced())
                         }
-                        Text("Market \(money(visitor.goodsMarket)). Your stock counts at \(Int(Balance.tradeInstead * 100))% of market to them\(visitor.type == .closetCleaner ? ", less to someone who wants cash" : "").")
+                        Text("Market \(quoteText(visitor.seenGoodsMarket, spread: visitor.goods?.quoteSpread ?? 0)). Your stock counts at \(Int(Balance.tradeInstead * 100))% of market to them\(visitor.type == .closetCleaner ? ", less to someone who wants cash" : "").")
                             .font(.caption).foregroundStyle(Theme.muted)
                     }
                     Section("Cash") {

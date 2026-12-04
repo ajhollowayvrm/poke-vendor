@@ -70,8 +70,8 @@ struct RipShipSummaryBox: View {
                         Text(money(order.price)).font(.subheadline.monospaced())
                     }
                     Text("You get \(money(order.net)) after Whatnot fees.").font(.caption.monospaced()).foregroundStyle(Theme.muted)
-                    if let top = session.ripShipHits[order.id]?.max(by: { $0.market < $1.market }) {
-                        Text("Top card: \(top.name) \(money(top.market)) · ships to \(order.buyer)").font(.caption).lineLimit(2)
+                    if let top = session.ripShipHits[order.id]?.max(by: { $0.seen < $1.seen }) {
+                        Text("Top card: \(top.name) \(top.seenText) · ships to \(order.buyer)").font(.caption).lineLimit(2)
                     }
                     status(order)
                 }

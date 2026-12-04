@@ -1,6 +1,6 @@
 # Quotes
 
-**Status: steps 1 to 4 built, flag off** (`Model/Quotes.swift`; the plan is in `proposals/realism.md`, section 1).
+**Status: steps 1 to 5 built, flag off** (`Model/Quotes.swift`; the plan is in `proposals/realism.md`, section 1).
 
 The player sees a quote, not the true price. A quote is a recent sold price with an error and a lag. The true price is
 what items really sell for. Good price data is an edge, and a bad quote can cost the player money.
@@ -125,3 +125,24 @@ The helpers are in `Support/QuotedPrice.swift`.
 - **Left on the true price.** Some numbers come from a model function that the screens must match: the pawn loan, the
   kid's fair offer at a game shop, the Open EV, and the price of a customer's consigned card. See section 14 of the
   proposal.
+
+## The show, rip, stream, and social screens (step 5)
+
+| Item | Quote and spread |
+|---|---|
+| `ShowItem` | `quoted` (market times `quoteRatio`), `shownSpread`, `quotedText`, `dealQuoted` (with the PC premium) |
+| `StreamItem` | `quoted`, `shownSpread`, `quotedText` (same fields, set in `streamStock` and `streamItem(for:)`) |
+| `RipCard` | `seen`, `quoteSpread`, `seenText` (a card in its pack condition) |
+| `FloorListing` | `seen`, `quoteSpread`, `seenText` (a trader's card) |
+| `CollectionLot` | `seenPiecesMarket`, `seenDealValue`; `ShowSession.collectionSeen(_:_:)` |
+| `PostSubject` | `value` stays true for the post model. `seen` and `spread` are for the list and the sale price |
+
+- **The offer sliders start from the quote.** `CounterSlider` and the collection panel get the quote as their "market". They
+  send a price in dollars, so the model sees the player's price. A seller or a buyer judges that price against the true value.
+- **The stream start price and the Buy Now price are a share of the quote.** `startShare` is the price over the true market,
+  so the auction starts at the price that the screen shows.
+- **`GradedPricesGrid` shows quoted graded prices** (the card detail screen, the show goods sheet, the rip). The Black Label and
+  the CGC Pristine 10 come from the quotes of their base grades.
+- **Left on the true price.** The trade value of the player's items to a seller (`tradeValue`, `tradeInsteadValue`) and the
+  credit that a trade-in pays: the model pays them. The Rip & Ship buyer meter (`shipValue`) and the Cool Stuff verdict
+  line: the post model prints the true numbers. Hit tiers and hit effects: the game's own drama reads the true price.

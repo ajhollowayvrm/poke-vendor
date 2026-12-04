@@ -136,7 +136,7 @@ struct HitBanner: View {
                 .font(.system(size: big ? 19 : 15, weight: .black, design: .rounded))
                 .kerning(1.5)
                 .foregroundStyle(gradient)
-            Text(money(card.market))
+            Text(card.seenText)
                 .font(.system(size: big ? 18 : 14, weight: .bold, design: .monospaced))
                 .foregroundStyle(.white)
         }

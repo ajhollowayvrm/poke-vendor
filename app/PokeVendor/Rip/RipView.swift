@@ -397,7 +397,7 @@ struct RipView: View {
                     Text(top.name)
                         .font(.caption.weight(.semibold))
                         .lineLimit(2)
-                    Text(money(top.market))
+                    Text(top.seenText)
                         .font(.caption.monospaced())
                         .foregroundStyle(top.isHit ? Theme.green : Theme.text)
                     Text("Tap to put back")

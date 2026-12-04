@@ -34,9 +34,9 @@ struct GoodsRow: View {
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(money(item.price)).font(.subheadline.monospaced().weight(.semibold))
-                        .foregroundStyle((item.market ?? .infinity) > item.price ? Theme.green : Theme.text)
-                    if let market = item.market {
-                        Text("mkt \(money(market))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        .foregroundStyle((item.seen ?? .infinity) > item.price ? Theme.green : Theme.text)
+                    if let seen = item.seen {
+                        Text("mkt \(quoteText(seen, spread: item.quoteSpread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                     }
                 }
                 if item.looksOff { LooksOffLine(sealed: item.isSealed) }
@@ -170,7 +170,7 @@ struct MysteryRevealView: View {
                 // An overlay, so the burst does not take up room in the layout.
                 .overlay {
                     if burst {
-                        SparkleBurst(tier: reveal.hit.market >= reveal.price ? .big : .small).frame(width: 500, height: 500)
+                        SparkleBurst(tier: reveal.hit.seen >= reveal.price ? .big : .small).frame(width: 500, height: 500)
                     }
                 }
             if shown >= total {
@@ -181,9 +181,9 @@ struct MysteryRevealView: View {
                     } else {
                         RawLooks(condition: reveal.hit.condition)
                     }
-                    Text("Worth \(money(reveal.hit.market))").font(.title3.monospaced().weight(.semibold))
-                        .foregroundStyle(reveal.hit.market >= reveal.price ? Theme.green : Theme.orange)
-                    Text(reveal.hit.market >= reveal.price ? "A win." : "Most mystery packs lose money.")
+                    Text("Worth \(quoteText(reveal.hit.seen, spread: reveal.hit.quoteSpread))").font(.title3.monospaced().weight(.semibold))
+                        .foregroundStyle(reveal.hit.seen >= reveal.price ? Theme.green : Theme.orange)
+                    Text(reveal.hit.seen >= reveal.price ? "A win." : "Most mystery packs lose money.")
                         .font(.caption).foregroundStyle(Theme.muted)
                 }
                 .transition(.opacity)
@@ -205,7 +205,7 @@ struct MysteryRevealView: View {
             }
             try? await Task.sleep(for: .milliseconds(250))
             burst = true
-            if reveal.hit.market >= reveal.price { Haptics.hit() }
+            if reveal.hit.seen >= reveal.price { Haptics.hit() }
         }
     }
 }

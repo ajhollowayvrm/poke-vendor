@@ -223,9 +223,9 @@ struct SetupStage: View {
                     VStack(alignment: .trailing, spacing: 2) {
                         if session.hasTable {
                             Text(money(session.asking(item))).font(.subheadline.monospaced())
-                            Text("each · mkt \(money(item.market))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                            Text("each · mkt \(item.quotedText)").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                         } else {
-                            Text(money(item.market)).font(.subheadline.monospaced())
+                            Text(item.quotedText).font(.subheadline.monospaced())
                             Text("each").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                         }
                     }
@@ -274,9 +274,9 @@ struct SetupStage: View {
                 VStack(alignment: .trailing, spacing: 2) {
                     if session.hasTable {
                         Text(money(session.asking(item))).font(.subheadline.monospaced())
-                        Text("mkt \(money(item.market))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                        Text("mkt \(item.quotedText)").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                     } else {
-                        Text(money(item.market)).font(.subheadline.monospaced())
+                        Text(item.quotedText).font(.subheadline.monospaced())
                     }
                 }
             }

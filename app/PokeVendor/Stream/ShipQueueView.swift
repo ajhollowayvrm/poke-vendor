@@ -44,7 +44,7 @@ struct ShipQueueView: View {
     private func card(_ order: RipShipOrder) -> some View {
         let by = store.shipByDay(order)
         let color = store.day > by ? Color.red : store.day == by ? Theme.orange : Theme.green
-        let top = order.cards.sorted { $0.market > $1.market }.prefix(3)
+        let top = order.cards.sorted(byKey: { store.seenPrice(of: $0) }, by: >).prefix(3)
         let bulk = order.bulk.reduce(0) { $0 + $1.cards.count }
         return DetailBox(title: "\(order.buyer) · sold day \(order.soldDay + 1)") {
             HStack {
@@ -56,7 +56,7 @@ struct ShipQueueView: View {
                 HStack {
                     Text(c.print.name).font(.caption).lineLimit(1)
                     Spacer()
-                    Text(money(c.market)).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text(quoteText(store.seenPrice(of: c), spread: c.quoteSpread)).font(.caption.monospaced()).foregroundStyle(Theme.muted)
                 }
             }
             if bulk > 0 { Text("and \(bulk) bulk cards").font(.caption).foregroundStyle(Theme.muted) }

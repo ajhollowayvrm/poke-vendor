@@ -434,9 +434,9 @@ struct PromoTile: View {
                 }
             }
             Text(promo.name).font(.caption.weight(.medium)).lineLimit(1)
-            Text(money(promo.market ?? 0))
+            Text(quoteText(Quotes.price(of: promo), spread: promo.quoteSpread()))
                 .font(.caption.monospaced())
-                .foregroundStyle((promo.market ?? 0) >= 1 ? Theme.green : Theme.muted)
+                .foregroundStyle(Quotes.price(of: promo) >= 1 ? Theme.green : Theme.muted)
         }
         .foregroundStyle(Theme.text)
         .opacity(faceUp ? 1 : 0.9)
@@ -660,7 +660,7 @@ struct PromoInfoSheet: View {
                             .font(.system(size: 10, weight: .semibold))
                             .foregroundStyle(Theme.muted)
                         Spacer()
-                        Text(money(print.market ?? 0)).font(.title3.monospaced().weight(.semibold))
+                        Text(quoteText(Quotes.price(of: print), spread: print.quoteSpread())).font(.title3.monospaced().weight(.semibold))
                     }
                     GradedPricesGrid(print: print)
                 }

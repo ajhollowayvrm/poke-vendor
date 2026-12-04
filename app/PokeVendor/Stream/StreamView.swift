@@ -152,7 +152,7 @@ struct StreamView: View {
                 .frame(width: 150, height: 210)
                 .shadow(color: .black.opacity(0.5), radius: 10, y: 6)
                 Text(item.name).font(.subheadline.weight(.semibold))
-                Text("market \(money(item.market))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                Text("market \(item.quotedText)").font(.caption.monospaced()).foregroundStyle(Theme.muted)
             } else {
                 Image(systemName: "video").font(.system(size: 40)).foregroundStyle(Theme.muted)
                     .frame(width: 150, height: 210)
@@ -202,12 +202,12 @@ struct StreamView: View {
     private func auctionPanel(_ a: StreamAuction) -> some View {
         DetailBox(title: "Auction · \(a.item.name)") {
             HStack(spacing: 0) {
-                StatCell(label: "Top bid", value: money(a.top), color: a.top >= a.item.market ? Theme.green : Theme.text)
+                StatCell(label: "Top bid", value: money(a.top), color: a.top >= a.item.quoted ? Theme.green : Theme.text)
                 StatCell(label: "Bidder", value: a.topBidder ?? "—")
                 StatCell(label: "Bids", value: "\(a.bids.count)")
                 StatCell(label: "Ends in", value: "\(Int(max(0, a.endsAt - session.minute))) min", color: Theme.orange)
             }
-            Text("Market \(money(a.item.market)) · \(Int(a.top / max(a.item.market, 0.01) * 100))% of it · \(a.bidders) bidder\(a.bidders == 1 ? "" : "s") in chat")
+            Text("Market \(a.item.quotedText) · \(Int(a.top / max(a.item.quoted, 0.01) * 100))% of it · \(a.bidders) bidder\(a.bidders == 1 ? "" : "s") in chat")
                 .font(.caption.monospaced())
                 .foregroundStyle(Theme.muted)
             ProgressView(value: min(1, (session.minute - (a.endsAt - Balance.auctionMinutes)) / Balance.auctionMinutes)).tint(Theme.orange)
@@ -227,7 +227,7 @@ struct StreamView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(money(b.price)).font(.title3.monospaced().weight(.semibold))
-                    Text("market \(money(b.item.market)) · \(Int(max(0, b.expiresAt - session.minute))) min left").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text("market \(b.item.quotedText) · \(Int(max(0, b.expiresAt - session.minute))) min left").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                 }
                 Spacer()
                 Button("Take it down") { session.cancelBuyNow() }.buttonStyle(.bordered).controlSize(.small)
@@ -323,7 +323,7 @@ struct StreamPickSheet: View {
         guard mode == .ripShip, item.isCase, session.minutesLeft < Double(item.packs) * Balance.ripShipCaseMinutesPerPack else { return nil }
         return "Not enough stream time to open the whole case."
     }
-    private var price: Double { ShowSession.round(max(0.5, (chosen?.market ?? 0) * percent / 100)) }
+    private var price: Double { ShowSession.round(max(0.5, (chosen?.quoted ?? 0) * percent / 100)) }
 
     var body: some View {
         NavigationStack {
@@ -345,7 +345,7 @@ struct StreamPickSheet: View {
                         }
                         if mode == .ripShip {
                             // An auction ends near market, so its fees show at market.
-                            RipShipFeeBox(item: item, price: ripShipAuction ? item.market : price)
+                            RipShipFeeBox(item: item, price: ripShipAuction ? item.quoted : price)
                             Text("Rip & Ship: one viewer buys the whole product. You open it on stream. Every card ships to that viewer.")
                                 .font(.caption).foregroundStyle(Theme.muted)
                             Text("Viewers pay about 95% to 120% of market for hot product, 90% to 105% for the rest.")
@@ -380,7 +380,7 @@ struct StreamPickSheet: View {
                                         Text(item.name).foregroundStyle(Theme.text).lineLimit(1)
                                         if item.fakeKnown { Tag(text: "FAKE", color: .red) }
                                         Spacer()
-                                        Text(money(item.market)).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                        Text(item.quotedText).font(.caption.monospaced()).foregroundStyle(Theme.muted)
                                     }
                                     if let block = caseBlock(item) { Text(block).font(.caption).foregroundStyle(Theme.orange) }
                                 }
@@ -435,11 +435,11 @@ struct StreamSummaryView: View {
                     }
                     if !session.pulls.isEmpty {
                         DetailBox(title: "Pulls · \(session.pulls.count) hits") {
-                            ForEach(session.pulls.sorted { $0.market > $1.market }.prefix(8)) { card in
+                            ForEach(session.pulls.sorted(byKey: \.seen, by: >).prefix(8)) { card in
                                 HStack {
                                     Text(card.name).font(.subheadline).lineLimit(1)
                                     Spacer()
-                                    Text(money(card.market)).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                    Text(card.seenText).font(.caption.monospaced()).foregroundStyle(Theme.muted)
                                 }
                             }
                         }
@@ -552,7 +552,7 @@ struct StreamSetupView: View {
                             Text(item.name).foregroundStyle(Theme.text).lineLimit(1)
                             if item.sealed { Tag(text: "SEALED") }
                             Spacer()
-                            Text(money(item.market)).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            Text(item.quotedText).font(.caption.monospaced()).foregroundStyle(Theme.muted)
                             if chosen.contains(item.id), item.sealed, store.followerTier >= 1, store.ripShipBlock(item.id) == nil {
                                 Button {
                                     if ripShip.contains(item.id) { ripShip.remove(item.id) } else { ripShip.insert(item.id) }

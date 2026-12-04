@@ -189,3 +189,66 @@ extension CardPrint {
         Quotes.price(of: self, graded: "bgs10").map { OwnedCard.blackLabelPrice(bgs10: $0, psa10: Quotes.price(of: self, graded: "psa10")) }
     }
 }
+
+extension CollectionLot {
+    /// The quote of the good pieces, and of the lot as a dealer counts it (the bulk at its share).
+    var seenPiecesMarket: Double { pieces.reduce(0) { $0 + $1.seen } }
+    var seenDealValue: Double { seenPiecesMarket + bulkValue * Balance.collectionBulkShare }
+}
+
+extension ShowSession {
+    /// The quote of the whole collection (`picked` nil), or of the picked pieces. The offer slider starts from it.
+    func collectionSeen(_ v: Visitor, _ picked: Set<UUID>?) -> Double {
+        guard let lot = v.collection else { return 0 }
+        guard let picked else { return lot.seenDealValue }
+        return lot.pieces.filter { picked.contains($0.id) }.reduce(0) { $0 + $1.seen }
+    }
+}
+
+extension ShowItem {
+    /// The shown spread of the item, set when the item goes on the table. 0 with the flag off.
+    var quoteSpread: Double { shownSpread ?? 0 }
+    /// The quote of the item as text, with a "~" for a wide spread.
+    var quotedText: String { quoteText(quoted, spread: quoteSpread) }
+}
+
+extension StreamItem {
+    var quoteSpread: Double { shownSpread ?? 0 }
+    var quotedText: String { quoteText(quoted, spread: quoteSpread) }
+}
+
+extension FloorListing {
+    /// The quote of the card in its condition.
+    var seen: Double { Quotes.price(of: print, wear: condition.wear) }
+    var quoteSpread: Double { print.quoteSpread(wear: condition.wear) }
+    var seenText: String { quoteText(seen, spread: quoteSpread) }
+}
+
+extension ShowItem {
+    /// What the item counts for in a deal, as the player sees it: the quote, with the PC premium or the showcase price.
+    var dealQuoted: Double { dealMarket * (quoteRatio ?? 1) }
+}
+
+extension Visitor {
+    /// The quote of the goods that this visitor sells. The market of a visitor with no goods stays as it is.
+    var seenGoodsMarket: Double { goods.map { $0.seen(goodsMarket) } ?? goodsMarket }
+}
+
+extension RipCard {
+    /// The quote of the card in its condition. An Energy has no price.
+    var seen: Double { print.map { Quotes.price(of: $0, wear: condition.wear) } ?? 0 }
+    var quoteSpread: Double { print?.quoteSpread(wear: condition.wear) ?? 0 }
+    var seenText: String { quoteText(seen, spread: quoteSpread) }
+}
+
+extension CardPrint {
+    /// The quote of the CGC Pristine 10 price, from the quotes of the CGC 10 and the PSA 10.
+    var seenCgcPristinePrice: Double? {
+        Quotes.price(of: self, graded: "cgc10").map { OwnedCard.cgcPristinePrice(cgc10: $0, psa10: Quotes.price(of: self, graded: "psa10")) }
+    }
+
+    /// The quote of a graded price as text, or nil with no price for the key.
+    func seenGradedText(_ key: String) -> String? {
+        Quotes.price(of: self, graded: key).map { quoteText($0, spread: quoteSpread(graded: key)) }
+    }
+}

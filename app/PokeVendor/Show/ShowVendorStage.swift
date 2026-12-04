@@ -74,7 +74,7 @@ struct VendorStage: View {
                                     VStack(alignment: .leading, spacing: 3) {
                                         Text(item.name).font(.subheadline.weight(.semibold))
                                         GoodsDetail(goods: item.goods, tool: store.data.centeringTool)
-                                        Text("mkt \(money(item.market))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                        Text("mkt \(quoteText(item.goods.seen(item.market), spread: item.goods.quoteSpread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                                     }
                                     Spacer()
                                     Button(money(item.price)) { withAnimation { session.pickUp(item) } }

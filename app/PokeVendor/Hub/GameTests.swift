@@ -110,6 +110,7 @@ final class GameTests {
         timed("quotes", quotes)
         timed("quotePaths", quotePaths)
         timed("quoteViews", quoteViews)
+        timed("quoteShowScreens", quoteShowScreens)
         timed("days", days)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
@@ -6672,6 +6673,42 @@ final class GameTests {
         check(store.lookUpComps(print), "the lookup for the views failed")
         check(card.quoteSpread == 0 && abs(card.seen - card.market) < 0.001, "a lookup left a spread or a quote on the card")
         check(store.seenPrice(ofItem: UUID(), market: 7) == 7, "the price of an unknown ID is not the row's market")
+    }
+
+    /// The show, rip, and stream screens (docs/55-quotes.md): an item holds its quote and its shown spread, and the true
+    /// market stays for the buyer.
+    private func quoteShowScreens() {
+        fresh()
+        defer {
+            Balance.quotesOn = false
+            store.syncQuotes()
+        }
+        store.data.day = 100
+        store.syncMarket()
+        guard let print = (prismatic + SetLibrary.set("base-set").prints).first(where: { ($0.market ?? 0) >= 5 && !$0.isErrorCard }) else {
+            return check(false, "no print for the show screens")
+        }
+        store.addTestCard(print)
+        guard let card = store.data.raw.last else { return check(false, "no card for the show screens") }
+        let plain = store.showItems((cards: [card], sealed: [])).first
+        let plainStream = store.streamStock.first { $0.id == card.id }
+        check(plain?.shownSpread == nil && plain?.quotedText == money(plain?.market ?? -1), "the flag off changed the show item text")
+        check(plainStream.map { $0.quoted == $0.market && $0.quotedText == money($0.market) } == true, "the flag off changed the stream item")
+        let plainRip = RipCard(print: print, energy: nil)
+        check(plainRip.seenText == money(plainRip.market), "the flag off changed the rip card text")
+        Balance.quotesOn = true
+        store.syncQuotes()
+        guard let item = store.showItems((cards: [card], sealed: [])).first, let stream = store.streamStock.first(where: { $0.id == card.id }) else {
+            return check(false, "no show item or stream item")
+        }
+        check(item.shownSpread == card.quoteSpread && item.quotedText == quoteText(card.seenRealPrice, spread: card.quoteSpread),
+              "the show item does not show the quote of the card")
+        check(abs(item.dealQuoted - item.quoted) < 0.001, "a plain item deals at a price other than its quote")
+        check(abs(stream.quoted - card.seenRealPrice) < 0.01 && abs(stream.market - card.realMarket) < 0.001, "the stream item holds the wrong price")
+        let rip = RipCard(print: print, energy: nil)
+        check(abs(rip.seen - Quotes.price(of: print, wear: rip.condition.wear)) < 0.001 && rip.seenText == quoteText(rip.seen, spread: print.quoteSpread(wear: rip.condition.wear)), "the rip card shows the wrong price")
+        let floor = FloorListing(print: print, setSlug: "base-set", condition: .played(), price: 5)
+        check(abs(floor.seen - Quotes.price(of: print, wear: floor.condition.wear)) < 0.001, "a trade card shows the wrong price")
     }
 
     /// The price paths (docs/55-quotes.md, who uses which price): a price that the player sets starts from the quote. A

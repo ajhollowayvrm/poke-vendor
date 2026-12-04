@@ -81,7 +81,7 @@ struct TopBar: View {
                 .padding(.vertical, 3)
                 .background((value >= price ? Theme.green : Theme.muted).opacity(0.15), in: Capsule())
             if let unit = model.unitProgress {
-                Text("Unit \(unit.index) of \(unit.count) · best so far: \(model.bestHit.map { "\($0.name) \(money($0.market))" } ?? "none")")
+                Text("Unit \(unit.index) of \(unit.count) · best so far: \(model.bestHit.map { "\($0.name) \($0.seenText)" } ?? "none")")
                     .font(.caption2.monospaced())
                     .foregroundStyle(Theme.muted)
                     .lineLimit(1)
@@ -132,7 +132,7 @@ struct CardInfo: View {
                 }
                 Spacer(minLength: 8)
                 Text("RAW").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
-                Text(card.map { money($0.market) } ?? " ")
+                Text(card.map { $0.seenText } ?? " ")
                     .font(.system(size: 20, weight: .semibold, design: .monospaced))
                     .foregroundStyle(card?.isHit == true ? Theme.green : Theme.text)
             }
@@ -212,9 +212,9 @@ struct CardInfo: View {
                 if gradesOpen {
                     GradedPricesGrid(print: print)
                 } else {
-                    grade("PSA 10", print?.gradedPrice("psa10"))
-                    grade("CGC 10", print?.gradedPrice("cgc10"))
-                    grade("BGS 10", print?.gradedPrice("bgs10"))
+                    grade("PSA 10", print?.seenGradedText("psa10"))
+                    grade("CGC 10", print?.seenGradedText("cgc10"))
+                    grade("BGS 10", print?.seenGradedText("bgs10"))
                     Spacer(minLength: 0)
                 }
                 Image(systemName: gradesOpen ? "chevron.up" : "chevron.down")
@@ -228,10 +228,10 @@ struct CardInfo: View {
         .accessibilityLabel(gradesOpen ? "Hide the graded prices" : "Show all graded prices")
     }
 
-    private func grade(_ label: String, _ price: Double?) -> some View {
+    private func grade(_ label: String, _ price: String?) -> some View {
         HStack(spacing: 4) {
             Text(label).foregroundStyle(Theme.muted)
-            Text(price.map(money) ?? "—").foregroundStyle(price == nil ? Theme.muted : Theme.text)
+            Text(price ?? "—").foregroundStyle(price == nil ? Theme.muted : Theme.text)
         }
         .font(.system(size: 12, design: .monospaced))
         .lineLimit(1)
@@ -249,9 +249,11 @@ struct GradedPricesGrid: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            GradeColumn(company: "CGC", rows: [("P10", print?.cgcPristinePrice), ("10", print?.gradedPrice("cgc10")), ("9", print?.gradedPrice("cgc9"))])
-            GradeColumn(company: "PSA", rows: [("10", print?.gradedPrice("psa10")), ("9", print?.gradedPrice("psa9"))])
-            GradeColumn(company: "BGS", rows: [("BL", print?.blackLabelPrice), ("10", print?.gradedPrice("bgs10")), ("9.5", print?.gradedPrice("bgs9_5"))])
+            GradeColumn(company: "CGC", rows: [("P10", print?.seenCgcPristinePrice.map { quoteText($0, spread: print?.quoteSpread(graded: "cgc10") ?? 0) }),
+                                               ("10", print?.seenGradedText("cgc10")), ("9", print?.seenGradedText("cgc9"))])
+            GradeColumn(company: "PSA", rows: [("10", print?.seenGradedText("psa10")), ("9", print?.seenGradedText("psa9"))])
+            GradeColumn(company: "BGS", rows: [("BL", print?.seenBlackLabelPrice.map { quoteText($0, spread: print?.quoteSpread(graded: "bgs10") ?? 0) }),
+                                               ("10", print?.seenGradedText("bgs10")), ("9.5", print?.seenGradedText("bgs9_5"))])
         }
     }
 }
@@ -259,7 +261,7 @@ struct GradedPricesGrid: View {
 /// The graded prices of one grading company.
 struct GradeColumn: View {
     let company: String
-    let rows: [(String, Double?)]
+    let rows: [(String, String?)]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
@@ -272,7 +274,7 @@ struct GradeColumn: View {
                     Text(grade)
                         .foregroundStyle(Theme.muted)
                         .frame(width: 30, alignment: .leading)
-                    Text(price.map(money) ?? "—")
+                    Text(price ?? "—")
                         .foregroundStyle(price == nil ? Theme.muted : Theme.text)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -323,7 +325,7 @@ struct SummaryView: View {
 
     var body: some View {
         let cards = model.everyCard
-        let hits = cards.filter(\.isHit).sorted { $0.market > $1.market }
+        let hits = cards.filter(\.isHit).sorted(byKey: \.seen, by: >)
         let bulk = cards.filter { $0.print != nil && !$0.isHit }.count
         let fresh = model.newMasterSetCards(cards)
         VStack(alignment: .leading, spacing: 14) {
@@ -402,7 +404,7 @@ struct SummaryView: View {
                             Text("\(card.print?.num ?? "") · \(card.print?.shownVariant ?? "")").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                         }
                         Spacer()
-                        Text(money(card.market)).font(.subheadline.monospaced())
+                        Text(card.seenText).font(.subheadline.monospaced())
                     }
                 }
                 Text("Add them in Inventory: select, then Master set.").font(.caption).foregroundStyle(Theme.muted)
@@ -419,7 +421,7 @@ struct SummaryView: View {
                             Text("\(promo.rarityCode) · \(promo.num)").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                         }
                         Spacer()
-                        Text(money(promo.market ?? 0)).font(.subheadline.monospaced())
+                        Text(quoteText(Quotes.price(of: promo), spread: promo.quoteSpread())).font(.subheadline.monospaced())
                     }
                 }
             }
@@ -440,7 +442,7 @@ struct SummaryView: View {
                             CutLine(reading: .front(card.condition.cut, tool: model.centeringTool))
                         }
                         Spacer()
-                        Text(money(card.market)).font(.subheadline.monospaced())
+                        Text(card.seenText).font(.subheadline.monospaced())
                     }
                     .padding(.vertical, 8)
                     .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }

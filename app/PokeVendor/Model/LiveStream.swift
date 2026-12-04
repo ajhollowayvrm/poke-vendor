@@ -73,6 +73,11 @@ struct StreamItem: Identifiable, Hashable, Codable {
     var isCase = false
     /// The player marked it for Rip & Ship: one viewer can buy it whole.
     var ripShip = false
+    /// The quote of the item as a share of its market, and the shown spread. Nil with the quotes off (Model/Quotes.swift).
+    /// The player sets a stream price from the quote. A viewer reads `market`.
+    var quoteRatio: Double? = nil
+    var shownSpread: Double? = nil
+    var quoted: Double { market * (quoteRatio ?? 1) }
 }
 
 struct ChatLine: Identifiable, Hashable, Codable {
@@ -560,8 +565,11 @@ final class StreamSession {
     #endif
 
     private func streamItem(for s: SealedItem) -> StreamItem {
-        StreamItem(id: s.id, name: s.name, market: store.realMarket(of: s), image: SetLibrary.product(s.productID, in: s.setSlug)?.image,
-                   sealed: true, packs: s.packs, fake: s.fake, fakeKnown: s.isKnownFake, isCase: s.isCase)
+        let market = store.realMarket(of: s)
+        return StreamItem(id: s.id, name: s.name, market: market, image: SetLibrary.product(s.productID, in: s.setSlug)?.image,
+                          sealed: true, packs: s.packs, fake: s.fake, fakeKnown: s.isKnownFake, isCase: s.isCase,
+                          quoteRatio: Balance.quotesOn && market > 0 ? store.seenRealPrice(of: s) / market : nil,
+                          shownSpread: Balance.quotesOn ? s.quoteSpread : nil)
     }
 
     /// Starts the rip of the waiting order. The clock stops until `ripDone`, because `ripping` is set.
@@ -621,13 +629,18 @@ extension GameStore {
         let cards = (data.raw + data.slabs).filter { $0.status == nil && !$0.setAside }.map { c in
             StreamItem(id: c.id, name: c.grade.map { "\(c.print.name) \($0.label)" } ?? c.print.name, market: c.realMarket,
                        image: c.print.image, sealed: false, packs: 0, fake: c.fake, fakeKnown: c.isKnownFake,
-                       cardName: c.print.name, grade: c.grade, subgrades: c.slabSubgrades)
+                       cardName: c.print.name, grade: c.grade, subgrades: c.slabSubgrades,
+                       quoteRatio: Balance.quotesOn && c.realMarket > 0 ? c.seenRealPrice / c.realMarket : nil,
+                       shownSpread: Balance.quotesOn ? c.quoteSpread : nil)
         }
         let sealed = data.sealed.filter { $0.status == nil && !$0.setAside }.map { s in
-            StreamItem(id: s.id, name: s.name, market: realMarket(of: s), image: SetLibrary.product(s.productID, in: s.setSlug)?.image,
-                       sealed: true, packs: s.packs, fake: s.fake, fakeKnown: s.isKnownFake, isCase: s.isCase)
+            let market = realMarket(of: s)
+            return StreamItem(id: s.id, name: s.name, market: market, image: SetLibrary.product(s.productID, in: s.setSlug)?.image,
+                              sealed: true, packs: s.packs, fake: s.fake, fakeKnown: s.isKnownFake, isCase: s.isCase,
+                              quoteRatio: Balance.quotesOn && market > 0 ? seenRealPrice(of: s) / market : nil,
+                              shownSpread: Balance.quotesOn ? s.quoteSpread : nil)
         }
-        return (cards + sealed).sorted { $0.market > $1.market }
+        return (cards + sealed).sorted { $0.quoted > $1.quoted }
     }
 
     var streamToday: StreamPlan? { data.streams.first { $0.day == data.day } }

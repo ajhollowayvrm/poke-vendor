@@ -729,7 +729,7 @@ extension GameStore {
                      pc: card.pc)
             one.fromStore = card.fromStore == true || Self.isInStore(card.status)
             one.sleeved = card.sleeved
-            if Balance.quotesOn, card.realMarket > 0 { one.quoteRatio = card.seenRealPrice / card.realMarket }
+            if Balance.quotesOn, card.realMarket > 0 { one.quoteRatio = card.seenRealPrice / card.realMarket; one.shownSpread = card.quoteSpread }
             if card.inShowcase {
                 one.showcase = true
                 one.showcasePrice = showcasePrice(card)
@@ -741,7 +741,7 @@ extension GameStore {
                      image: SetLibrary.product(item.productID)?.image, condition: nil, graded: false, setSlug: item.setSlug,
                      fake: item.fake, fakeKnown: item.isKnownFake, packs: item.packs, productID: item.productID, isCase: item.isCase, pc: item.pc)
             one.fromStore = item.fromStore == true || Self.isInStore(item.status)
-            if Balance.quotesOn, one.market > 0 { one.quoteRatio = seenRealPrice(of: item) / one.market }
+            if Balance.quotesOn, one.market > 0 { one.quoteRatio = seenRealPrice(of: item) / one.market; one.shownSpread = item.quoteSpread }
             return one
         }
         return (cards + sealed).sorted { $0.market > $1.market }
@@ -797,6 +797,8 @@ struct ShowItem: Identifiable, Hashable, Codable {
     /// (Model/Quotes.swift). A price that the game sets for the player starts from `quoted`. A buyer reads `market`.
     var quoteRatio: Double? = nil
     var quoted: Double { market * (quoteRatio ?? 1) }
+    /// The shown spread of the quote, set with `quoteRatio`.
+    var shownSpread: Double? = nil
     /// One plain pack: it sells at the pack price (docs/38-loose-packs-and-straight-buys.md).
     var isLoosePack: Bool { kind == .sealed && packs == 1 && !isCase && !SetLibrary.promoProductIDs.contains(productID ?? "") }
 }

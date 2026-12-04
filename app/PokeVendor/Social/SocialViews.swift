@@ -234,7 +234,10 @@ struct NewPostRequest: Identifiable {
 struct PostSubject: Identifiable, Hashable {
     let id: UUID
     let name: String
+    /// The true market, for the post. `seen` is the quote, for the list and the sale price.
     let value: Double
+    let seen: Double
+    let spread: Double
     let isCard: Bool
     let pulled: Bool
     let free: Bool
@@ -263,22 +266,22 @@ struct NewPostSheet: View {
 
     private var subjects: [PostSubject] {
         let cards = (store.data.raw + store.data.slabs).map { c in
-            PostSubject(id: c.id, name: c.grade.map { "\(c.print.name) \($0.label)" } ?? c.print.name, value: c.market, isCard: true,
+            PostSubject(id: c.id, name: c.grade.map { "\(c.print.name) \($0.label)" } ?? c.print.name, value: c.market, seen: store.seenPrice(of: c), spread: c.quoteSpread, isCard: true,
                         pulled: c.paid == nil, free: c.status == nil && !c.setAside, image: c.print.image)
         }
         let sealed = store.data.sealed.filter { $0.status == nil }.map { s in
-            PostSubject(id: s.id, name: s.name, value: store.market(of: s), isCard: false, pulled: false, free: false,
+            PostSubject(id: s.id, name: s.name, value: store.market(of: s), seen: store.seenPrice(of: s), spread: s.quoteSpread, isCard: false, pulled: false, free: false,
                         image: SetLibrary.product(s.productID, in: s.setSlug)?.image)
         }
         switch type {
-        case .pullReveal: return cards.filter(\.pulled).sorted { $0.value > $1.value }
-        case .collectionFlex: return (cards + sealed).sorted { $0.value > $1.value }
-        case .forSale: return cards.filter(\.free).sorted { $0.value > $1.value }
+        case .pullReveal: return cards.filter(\.pulled).sorted { $0.seen > $1.seen }
+        case .collectionFlex: return (cards + sealed).sorted { $0.seen > $1.seen }
+        case .forSale: return cards.filter(\.free).sorted { $0.seen > $1.seen }
         default: return []
         }
     }
 
-    private var salePrice: Double { ((subject?.value ?? 0) * percent / 100 * 100).rounded() / 100 }
+    private var salePrice: Double { ((subject?.seen ?? 0) * percent / 100 * 100).rounded() / 100 }
 
     var body: some View {
         NavigationStack {
@@ -324,7 +327,7 @@ struct NewPostSheet: View {
                                 HStack {
                                     Text(s.name).foregroundStyle(Theme.text)
                                     Spacer()
-                                    Text(money(s.value)).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                    Text(quoteText(s.seen, spread: s.spread)).font(.caption.monospaced()).foregroundStyle(Theme.muted)
                                 }
                             }
                         }

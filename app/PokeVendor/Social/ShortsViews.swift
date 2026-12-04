@@ -551,7 +551,7 @@ struct CoolKeepSheet: View {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(item.name).font(.subheadline).lineLimit(2)
-                                    Text("\(SetLibrary.info(item.setSlug)?.year ?? "") · \(money(store.market(of: item)))")
+                                    Text("\(SetLibrary.info(item.setSlug)?.year ?? "") · \(quoteText(store.seenPrice(of: item), spread: item.quoteSpread))")
                                         .font(.caption.monospaced()).foregroundStyle(Theme.muted)
                                 }
                                 Spacer()

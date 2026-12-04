@@ -108,7 +108,7 @@ struct CounterEventPanel: View {
             header("WHAT DO YOU DO?")
             ItemLine(item: item)
             wide("Tell them about it", primary: true) { session.answerShoplifter(.tell) }
-            wide("Give it to them · \(money(item.market)) market", tint: Theme.green) { session.answerShoplifter(.give) }
+            wide("Give it to them · \(item.quotedText) market", tint: Theme.green) { session.answerShoplifter(.give) }
             wide("Let them look", tint: Theme.muted) { session.answerShoplifter(.ignore) }
             hint("Telling them takes 5 minutes, and earns loyalty. Giving them the card costs you the card, and earns reputation, loyalty, followers, and a story.")
         } else {
@@ -128,7 +128,7 @@ struct CounterEventPanel: View {
     @ViewBuilder private var priceCheck: some View {
         if let goods = event.goods {
             cardRow(goods, market: event.market)
-            wide("Tell the truth · about \(money(event.market))", primary: true) { session.priceCheckHonest() }
+            wide("Tell the truth · about \(quoteText(goods.seen(event.market), spread: goods.quoteSpread))", primary: true) { session.priceCheckHonest() }
             let low = session.priceCheckLowball
             wide("Say it's worth \(money(low)), and offer that", tint: Theme.orange) { session.priceCheckLowballBuy() }
                 .disabled(!store.canAfford(low))
@@ -147,10 +147,10 @@ struct CounterEventPanel: View {
                 HStack {
                     ItemLine(item: item)
                     Spacer()
-                    Text(money(item.market)).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text(item.quotedText).font(.caption.monospaced()).foregroundStyle(Theme.muted)
                 }
             }
-            Text("Your items: \(money(event.wants.reduce(0) { $0 + $1.market })) at market. Their slab: \(money(event.market)).")
+            Text("Your items: \(money(event.wants.reduce(0) { $0 + $1.quoted })) at market. Their slab: \(quoteText(goods.seen(event.market), spread: goods.quoteSpread)).")
                 .font(.caption.monospaced()).foregroundStyle(Theme.muted)
             wide("Trade", primary: true) { session.answerTradeUp(accept: true) }
             if !event.asked {
@@ -165,14 +165,14 @@ struct CounterEventPanel: View {
             header("THEY WANT")
             ItemLine(item: item)
             Text("Your price \(money(session.asking(item)))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
-            header("THEIR CARDS · \(money(event.cardsMarket)) AT MARKET")
+            header("THEIR CARDS · \(money(event.cards.reduce(0) { $0 + $1.seen })) AT MARKET")
             ForEach(event.cards) { card in
                 HStack {
                     Text(card.print.name).font(.caption)
                     if card.looksOff { Tag(text: "LOOKS OFF", color: Theme.orange) }
                     Spacer()
                     WearText(wear: card.condition.wear)
-                    Text(money(card.market)).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text(card.seenText).font(.caption.monospaced()).foregroundStyle(Theme.muted)
                 }
             }
             HStack(spacing: 8) {
@@ -209,7 +209,7 @@ struct CounterEventPanel: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(VendorItem(goods: goods, price: 0, market: nil).name).font(.subheadline.weight(.semibold))
                 GoodsDetail(goods: goods, tool: store.data.centeringTool)
-                Text("market \(money(market))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                Text("market \(quoteText(goods.seen(market), spread: goods.quoteSpread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
             }
         }
     }

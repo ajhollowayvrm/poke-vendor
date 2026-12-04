@@ -37,8 +37,8 @@ struct VendorTradeSheet: View {
                                         Spacer(minLength: 0)
                                         VStack(alignment: .trailing, spacing: 2) {
                                             Text(money(item.price)).font(.subheadline.monospaced())
-                                            if let market = item.market {
-                                                Text("mkt \(money(market))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                                            if let seen = item.seen {
+                                                Text("mkt \(quoteText(seen, spread: item.quoteSpread))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                                             }
                                         }
                                     }
@@ -53,7 +53,7 @@ struct VendorTradeSheet: View {
                                         Spacer(minLength: 0)
                                         VStack(alignment: .trailing, spacing: 2) {
                                             Text(money(session.tradeValue(item, at: vendor))).font(.subheadline.monospaced())
-                                            Text("mkt \(money(item.market))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                                            Text("mkt \(item.quotedText)").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                                         }
                                     }
                                 }

@@ -22,7 +22,7 @@ struct GradingBoothSheet: View {
                                 RawLooks(condition: card.condition)
                             }
                             Spacer()
-                            Text("raw \(money(card.market))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            Text("raw \(quoteText(store.seenPrice(of: card), spread: card.quoteSpread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                             Button("Grade") { session.gradeOnSite(card.id) }
                                 .primaryButton()
                                 .controlSize(.small)
@@ -56,7 +56,7 @@ struct OwnedItemLines: View {
             if let owned = store.data.sealed.first(where: { $0.id == item.id }) {
                 InfoLine(text: "Paid \(money(owned.paid))")
                 if let product = SetLibrary.product(owned.productID, in: owned.setSlug) {
-                    OpenEVLine(product: product, market: item.market)
+                    OpenEVLine(product: product, market: item.quoted)
                 }
             }
         }
@@ -90,7 +90,7 @@ private struct Psa10Line: View {
     let print: CardPrint
 
     var body: some View {
-        InfoLine(text: "PSA 10 \(print.gradedPrice("psa10").map(money) ?? "—")\(print.isGradedEstimated("psa10") ? " est." : "")")
+        InfoLine(text: "PSA 10 \(Quotes.price(of: print, graded: "psa10").map { quoteText($0, spread: print.quoteSpread(graded: "psa10")) } ?? "—")\(print.isGradedEstimated("psa10") ? " est." : "")")
     }
 }
 
