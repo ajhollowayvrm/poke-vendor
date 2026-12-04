@@ -41,6 +41,17 @@ notoriety. A buyer pays 2% more for each point.
   under Plans for today. A callout shows as a hub banner, not as a
   message.
 
+### Rumors
+
+One or two days before a show or a meet, a message can say what the crowd will be: "Heard the Riverside Card Show on
+Saturday will have a lot of vintage collectors." A rumor is a message with no answer. It ends on the day of the event.
+
+- Each event on the calendar 1 to 2 days ahead has a 25% chance, plus 3% for each point of notoriety, at most 50%. An
+  event gets one rumor.
+- A meet counts only when the player can go to it. A show counts on its first day.
+- 75% of rumors are true. A true rumor multiplies the weight of one buyer type by 1.6 at that event only (see
+  [29-packing-and-crowds.md](29-packing-and-crowds.md#rumors)). A false rumor changes nothing. The player cannot tell.
+
 ## Encounters at a game shop
 
 At each game shop stop on a store run, someone can come up to the

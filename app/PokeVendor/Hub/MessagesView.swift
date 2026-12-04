@@ -105,6 +105,8 @@ private struct MessageCard: View {
                         .buttonStyle(.bordered)
                 }
                 .controlSize(.small)
+            case .rumor:
+                EmptyView()
             case .tradeOffer:
                 Text("Theirs: \(m.print?.name ?? "") · market \(money(store.tradeOfferMarket(m))) · \((m.condition ?? .packFresh()).wear.rawValue)")
                     .font(.caption.monospaced()).foregroundStyle(Theme.muted)
@@ -166,6 +168,7 @@ private struct MessageCard: View {
         case .lookingFor: "magnifyingglass"
         case .offersCard: "tag"
         case .tradeOffer: "arrow.left.arrow.right"
+        case .rumor: "ear"
         }
     }
 
@@ -174,6 +177,7 @@ private struct MessageCard: View {
         case .wantsYourCard, .lookingFor: Theme.green
         case .offersCard: Theme.cyan
         case .tradeOffer: Theme.green
+        case .rumor: Theme.cyan
         }
     }
 }

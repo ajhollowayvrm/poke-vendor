@@ -12,6 +12,8 @@ enum MessageKind: String, Codable, Hashable {
     case offersCard
     /// A coworker offers their card for one of the player's (Model/WorkDeals.swift).
     case tradeOffer
+    /// A rumor about the crowd at a show or a meet in the next 2 days (Model/Rumors.swift). It has no answer.
+    case rumor
 }
 
 struct DirectMessage: Codable, Identifiable, Hashable {
@@ -48,6 +50,12 @@ struct DirectMessage: Codable, Identifiable, Hashable {
     var lot: CollectionLot?
     /// For `tradeOffer`: the condition of the coworker's card.
     var condition: Condition?
+    /// For `rumor`: the day of the event, its key, the visitor type that the crowd has more of, and whether the rumor is
+    /// true. All optional, so an older save decodes.
+    var eventDay: Int?
+    var venueKey: String?
+    var visitorType: VisitorType?
+    var isTrue: Bool?
 }
 
 extension Balance {
@@ -89,8 +97,9 @@ extension GameStore {
             data.messages.append(m)
             made += 1
         }
-        guard made > 0 else { return [] }
-        return [made == 1 ? "You have a new message about a card." : "You have \(made) new messages about cards."]
+        let rumors = rumorsEndDay()
+        guard made > 0 else { return rumors }
+        return [made == 1 ? "You have a new message about a card." : "You have \(made) new messages about cards."] + rumors
     }
 
     /// One message that fits the player now.
@@ -149,7 +158,7 @@ extension GameStore {
             let fake = Counterfeit.roll(source: .stranger, sealed: false, slug: slug, market: market)
             return DirectMessage(kind: kind, sender: sender, day: data.day, expiresDay: data.day + Int.random(in: 1...3), text: text,
                                  price: price, limit: price, print: print, slug: slug, grade: grade, fake: fake)
-        case .tradeOffer:
+        case .tradeOffer, .rumor:
             return nil
         }
     }
@@ -185,7 +194,7 @@ extension GameStore {
             guard let id = m.cardID, let c = card(id), c.status == nil, !c.setAside else { return nil }
             return c
         case .lookingFor: return matchingCard(m)
-        case .offersCard: return nil
+        case .offersCard, .rumor: return nil
         }
     }
 
@@ -224,6 +233,8 @@ extension GameStore {
             return line
         case .tradeOffer:
             return acceptWorkDeal(i)
+        case .rumor:
+            return "A rumor has no answer."
         case .offersCard:
             guard canAfford(m.price) else { return "You do not have \(money(m.price))." }
             if let product = m.product {

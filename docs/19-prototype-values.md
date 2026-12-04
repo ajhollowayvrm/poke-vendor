@@ -840,6 +840,11 @@ Table helper (Model/Shows.swift): a friend is free, 1 show day in 28 days (`frie
 for each show day (`paidHelperFee`). The setup takes 60% of the time (`helperSetupFactor`). The helper closes a sale
 with the clerk chance (`clerkSalesFactor`, 85%).
 
+Rumors and trade bait (Model/Rumors.swift): a rumor comes with 25% for each event 1 to 2 days ahead (`rumorChance`), +3%
+for each point of notoriety (`rumorNotorietyStep`), at most 50% (`rumorMaxChance`). 75% are true (`rumorTrueShare`). A
+true rumor lifts one visitor type ×1.6 (`rumorBoost`). A trader picks a matching item ×3 (`baitWeight`) and gives ×1.1
+trade value for it (`baitValueFactor`).
+
 ## The save file
 
 | Value | Number |

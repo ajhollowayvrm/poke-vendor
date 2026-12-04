@@ -139,6 +139,12 @@ struct SetupStage: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("THE CROWD").font(.system(size: 11, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
             Text(session.venue.crowd.summary).font(.subheadline)
+            if let type = session.venue.rumorType {
+                Text("A rumor was true: more \(type.rumorWords) than usual.").font(.caption).foregroundStyle(Theme.green)
+            }
+            if let want = session.tradeWant {
+                Text("Traders want \(want.label).").font(.caption).foregroundStyle(Theme.muted)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -49,6 +49,7 @@ final class GameTests {
         timed("rival shop", rivalShop)
         timed("handling wear", handlingWear)
         timed("table helper", tableHelper)
+        timed("rumors", rumorsAndBait)
         timed("floor", floor)
         timed("account", businessAccount)
         timed("counter", counterEvents)
@@ -6324,6 +6325,89 @@ final class GameTests {
         check(late.missed == 2 && late.held.isEmpty, "a seller who waited over 30 minutes was not missed")
         late.packUp()
         store.finishEncounter(late)
+    }
+
+    /// A rumor comes 1 to 2 days before an event. A true rumor lifts one visitor type at its event only, and the saved visit
+    /// keeps it. A trader weighs an item that matches the venue's want more, and gives 10% more value for it.
+    private func rumorsAndBait() {
+        fresh()
+        let day = store.day
+        let show = CardShow(name: "Rumor Show", venue: "Hall", size: .local, startDay: day + 1)
+        let other = CardShow(name: "Other Show", venue: "Hall", size: .local, startDay: day + 1)
+        store.data.shows = [show, other]
+        let events = store.rumorEvents()
+        check(events.contains { $0.key == GameStore.showKey(show) } && events.allSatisfy { $0.day == day + 1 || $0.day == day + 2 },
+              "the rumor events are not the events 1 to 2 days ahead")
+        // End Day: some events get a rumor and some do not, each with its fields, and no event gets two.
+        var made = 0
+        var fieldsOK = true
+        for _ in 0..<200 {
+            store.data.messages = []
+            _ = store.rumorsEndDay()
+            for m in store.data.messages {
+                made += 1
+                fieldsOK = fieldsOK && m.kind == .rumor && m.venueKey != nil && m.visitorType != nil && m.isTrue != nil
+                    && m.eventDay == m.expiresDay && (m.expiresDay == day + 1 || m.expiresDay == day + 2)
+            }
+            fieldsOK = fieldsOK && Set(store.data.messages.compactMap(\.venueKey)).count == store.data.messages.count
+        }
+        check(made > 0 && made < events.count * 200 && fieldsOK, "the rumors at End Day have the wrong count (\(made)) or fields")
+        // A true rumor lifts one type at its event only.
+        let event = RumorEvent(key: GameStore.showKey(show), day: day + 1, name: "the Rumor Show", crowd: .localShow)
+        guard let truth = store.makeRumor(event, isTrue: true, type: .vintageFan) else { return check(false, "no rumor was made") }
+        store.data.messages = [truth]
+        for _ in 0..<30 { _ = store.rumorsEndDay() }
+        check(store.data.messages.filter { $0.venueKey == event.key }.count == 1, "an event with a rumor got a second rumor")
+        store.data.messages = [truth]
+        store.data.day = show.startDay
+        let boosted = ShowSession(show: show, store: store)
+        let plain = ShowSession(show: other, store: store)
+        let lifted = zip(boosted.venue.weights, boosted.venue.crowd.weights).allSatisfy { w, base in
+            abs(w.1 - (w.0 == .vintageFan ? base.1 * Balance.rumorBoost : base.1)) < 0.0001
+        }
+        check(boosted.venue.rumorType == .vintageFan && lifted && plain.venue.rumorType == nil
+              && zip(plain.venue.weights, plain.venue.crowd.weights).allSatisfy { $0.1 == $1.1 }, "a true rumor did not lift one type at its event only")
+        check(ShowSession(snapshot: boosted.snapshot(), store: store).venue.rumorType == .vintageFan, "a saved visit lost the rumor")
+        // A false rumor changes nothing.
+        var lie = truth
+        lie.isTrue = false
+        store.data.messages = [lie]
+        check(store.rumorType(forKey: event.key) == nil && ShowSession(show: show, store: store).venue.rumorType == nil, "a false rumor changed the crowd")
+        // A rumor saves, and a message from an older save (no rumor fields) still loads.
+        if let data = try? JSONEncoder().encode(truth), var json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
+            let again = try? JSONDecoder().decode(DirectMessage.self, from: data)
+            check(again?.visitorType == .vintageFan && again?.isTrue == true && again?.venueKey == event.key, "a rumor did not survive a save and a load")
+            for key in ["eventDay", "venueKey", "visitorType", "isTrue"] { json[key] = nil }
+            if let old = try? JSONSerialization.data(withJSONObject: json) {
+                check((try? JSONDecoder().decode(DirectMessage.self, from: old))?.kind == .rumor, "a message with no rumor fields did not load")
+            }
+        } else { check(false, "a rumor did not encode") }
+        check(store.acceptMessage(truth.id) == "A rumor has no answer." || store.message(truth.id) == nil, "a rumor has an answer")
+
+        // Trade bait: the same venue and day give the same want, and a new day can give a new one.
+        store.data.day = day
+        let venue = Venue(kind: .meet, name: "Bait meet", open: 10, close: 16, hours: 6, visitorsMean: 4, hasFloor: false, hasTable: true)
+        let bait = ShowSession(venue: venue, store: store, vendors: [], regulars: [])
+        let want = TradeWant.today(venue: "Bait meet", day: day)
+        check(bait.tradeWant == want && want == TradeWant.today(venue: "Bait meet", day: day)
+              && (0..<40).contains { TradeWant.today(venue: "Bait meet", day: $0) != want }, "the trade want is not stable for one venue and day")
+        func item(_ name: String, slug: String = "base1") -> ShowItem {
+            ShowItem(id: UUID(), kind: .card, name: name, detail: "", market: 100, image: nil, condition: nil, graded: false, setSlug: slug)
+        }
+        let vintage = Balance.vintageSets.first ?? "base1", modern = Balance.modernSets.first ?? "base1"
+        check(TradeWant(kind: .era, value: "vintage").matches(item("x", slug: vintage)) && !TradeWant(kind: .era, value: "modern").matches(item("x", slug: vintage))
+              && TradeWant(kind: .era, value: "modern").matches(item("x", slug: modern)) && TradeWant(kind: .set, value: "abc").matches(item("x", slug: "abc"))
+              && TradeWant(kind: .pokemon, value: "Charizard").matches(item("Charizard ex")) && !TradeWant(kind: .pokemon, value: "Charizard").matches(item("Rattata")),
+              "a trade want matched the wrong items")
+        bait.testWant(TradeWant(kind: .pokemon, value: "Charizard"))
+        let wanted = item("Charizard"), unwanted = item("Rattata")
+        let withWant = (0..<600).filter { _ in bait.pick([wanted, unwanted], want: bait.tradeWant)?.id == wanted.id }.count
+        let without = (0..<600).filter { _ in bait.pick([wanted, unwanted])?.id == wanted.id }.count
+        check(withWant > 390 && without < 360, "a trader did not pick a wanted item more often (\(withWant) of 600 against \(without))")
+        let asked = Visitor(type: .trader, name: "Trader", intent: .trade, item: wanted, limit: 100, offer: 0, patience: 1, line: "")
+        let plainAsked = Visitor(type: .trader, name: "Trader", intent: .trade, item: unwanted, limit: 100, offer: 0, patience: 1, line: "")
+        check(abs(bait.giveValue(asked) - 100 * Balance.baitValueFactor) < 0.001 && abs(bait.giveValue(plainAsked) - 100) < 0.001,
+              "a wanted item did not get 10% more trade value")
     }
 
     /// Plays one show, meet, or counter session with simple moves. The load must fit its bins, and every item that

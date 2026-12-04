@@ -985,9 +985,15 @@ struct Venue: Hashable, Codable {
     var eventID: UUID?
     /// Who comes, what they spend, and how many trade (docs/29-packing-and-crowds.md).
     var crowd = Crowd.general
+    /// A true rumor lifts this visitor type at this event (Model/Rumors.swift). Optional, so a saved visit still loads.
+    var rumorType: VisitorType?
     /// A show's big spenders (CardShow.spendFactor and whaleShare). Nil: as before.
     var spendFactor: Double?
     var whaleShare: Double?
+    /// The visitor types and their weights at this event: the crowd, and a true rumor on top.
+    var weights: [(VisitorType, Double)] {
+        crowd.weights.map { ($0.0, $0.0 == rumorType ? $0.1 * Balance.rumorBoost : $0.1) }
+    }
     /// The table rules apply: setup time, the crowd's turnout, buyers who find nothing, and the stale record. Not at
     /// the player's own store.
     var tableRules: Bool { hasTable && kind != .store }
@@ -1097,6 +1103,8 @@ final class ShowSession {
     private(set) var theftLine: String?
     /// One line for each card that lost condition to handling (docs/23-supplies.md, Handling wear).
     private(set) var worn: [String] = []
+    /// What the traders at this venue want today (Model/Rumors.swift). Nil at the player's own store.
+    private(set) var tradeWant: TradeWant?
     /// The person at the table while the player walks the floor. Set it in the setup. The hire happens at `openTable()`.
     var helper: ShowHelper?
     /// The sales that the helper made, for the summary.
@@ -1105,13 +1113,14 @@ final class ShowSession {
     private(set) var held: Set<Double> = []
 
     convenience init(show: CardShow, store: GameStore) {
-        let venue = Venue(kind: .show, name: show.name,
+        var venue = Venue(kind: .show, name: show.name,
                           detail: "\(show.size.label)\(show.size.days > 1 ? " · day \(store.day - show.startDay + 1) of 2" : "") · \(show.booked ? "your table" : "walk-in")",
                           open: show.size.open, close: show.size.close, hours: show.size.close - show.size.open,
                           visitorsMean: show.buyersPerDay * (show.booked && store.hasUpgrade(.premiumBooth) ? Balance.premiumBoothFactor : 1),
                           hasFloor: true, hasTable: show.booked, showID: show.id,
                           crowd: show.size == .regional ? .regionalShow : .localShow,
                           spendFactor: show.spendFactor, whaleShare: show.whaleShare)
+        venue.rumorType = store.rumorType(forKey: GameStore.showKey(show))
         store.seedContacts()
         var vendors = VendorFloor.tables(for: show.size, recurring: store.attendingVendors(show), total: show.booths)
         // At a show with the rule, no floor vendor sells in-print sealed. A sealed dealer then carries only older sealed.
@@ -1160,6 +1169,7 @@ final class ShowSession {
         bring = Set(stock.cards.filter { !$0.pc && $0.fromStore != true }.map(\.id) + stock.sealed.filter { !$0.pc && $0.fromStore != true }.map(\.id))
         self.vendors = vendors
         self.regulars = regulars
+        tradeWant = Self.want(for: venue, store: store)
         for i in self.vendors.indices {
             // A recurring vendor prices better for a player they know.
             let bonus = store.level(self.vendors[i].contactID).priceBonus
@@ -1226,6 +1236,7 @@ final class ShowSession {
         theftRolled = x.theftRolled
         theftLine = x.theftLine
         regulars = x.regulars
+        tradeWant = Self.want(for: x.venue, store: store)
         worn = x.worn ?? []
         helper = x.helper
         helperSales = x.helperSales ?? 0
@@ -1443,7 +1454,7 @@ final class ShowSession {
 
     /// The share of the crowd that wants the item at its asking price.
     func appeal(_ item: ShowItem) -> Double {
-        let weights = venue.crowd.weights
+        let weights = venue.weights
         let total = weights.reduce(0) { $0 + $1.1 }
         guard total > 0 else { return 0 }
         let ask = asking(item)
@@ -1702,7 +1713,7 @@ final class ShowSession {
     /// looks at fresh stock first, and can pass on stock that they saw before (docs/29-packing-and-crowds.md).
     private func makeBuyer(regular: String? = nil) -> Visitor? {
         let crowd = venue.crowd
-        var type = Self.weighted(crowd.weights) ?? .collector
+        var type = Self.weighted(venue.weights) ?? .collector
         if let packs = makePackBuyer(type) { return packs }
         let budget = crowd.spendCap.map { $0 * (venue.spendFactor ?? 1) * Double.random(in: Balance.budgetRange) }
         // A showcase card has its own buyers (Model/Showcase.swift).
@@ -1889,7 +1900,7 @@ final class ShowSession {
 
     /// A trade: one or two of their cards, and sometimes cash, for one of the player's items.
     private func makeTrader() -> Visitor? {
-        guard let item = pick(table.filter { $0.market >= 8 && !$0.showcase && !store.isChallengeItem($0.id) }) else { return nil }
+        guard let item = pick(table.filter { $0.market >= 8 && !$0.showcase && !store.isChallengeItem($0.id) }, want: tradeWant) else { return nil }
         let target = item.dealMarket * Double.random(in: 0.8...1.02)
         var cards: [FloorListing] = []
         if let first = tradeCard(max: target * Double.random(in: 0.5...0.95)) { cards.append(first) }
@@ -1971,8 +1982,11 @@ final class ShowSession {
     }
 
     /// `fresh`: an item that was on a table before weighs less, 1 / (1 + the times).
-    func pick(_ items: [ShowItem], fresh: Bool = false) -> ShowItem? {
-        let weights = items.map { sqrt(max($0.market, 0.5)) / (fresh ? Double(1 + store.tableShowings($0.id)) : 1) }
+    /// `want`: an item that matches it weighs more. Only a trader passes it.
+    func pick(_ items: [ShowItem], fresh: Bool = false, want: TradeWant? = nil) -> ShowItem? {
+        let weights = items.map {
+            sqrt(max($0.market, 0.5)) / (fresh ? Double(1 + store.tableShowings($0.id)) : 1) * (want?.matches($0) == true ? Balance.baitWeight : 1)
+        }
         let total = weights.reduce(0, +)
         guard total > 0 else { return items.first }
         var roll = Double.random(in: 0..<total)
@@ -2425,7 +2439,15 @@ final class ShowSession {
     /// The value of the player's side: the asked item at its deal value, and each extra at `extraValue`.
     func giveValue(_ v: Visitor) -> Double {
         let given = giveItems(v)
-        return (given.first?.dealMarket ?? 0) + given.dropFirst().reduce(0) { $0 + extraValue($1) }
+        return (given.first.map { $0.dealMarket * baitFactor($0) } ?? 0) + given.dropFirst().reduce(0) { $0 + extraValue($1) * baitFactor($1) }
+    }
+
+    /// A trader gives more trade value for an item that matches the venue's want.
+    func baitFactor(_ item: ShowItem) -> Double { tradeWant?.matches(item) == true ? Balance.baitValueFactor : 1 }
+
+    /// The want of a venue today. Not at the player's own store, where the trade rules differ.
+    private static func want(for venue: Venue, store: GameStore) -> TradeWant? {
+        venue.kind == .store ? nil : TradeWant.today(venue: venue.name, day: store.day)
     }
 
     /// Adds a table item to the player's side of a trade, or takes it out. The cash follows, at the trader's valuation.
@@ -2757,6 +2779,9 @@ final class ShowSession {
     }
 
     #if DEBUG
+    /// Tests only: a fixed trade want.
+    func testWant(_ want: TradeWant?) { tradeWant = want }
+
     /// Tests only: the arrival minutes of the rest of the day.
     func testArrivals(_ times: [Double]) { arrivals = times }
 

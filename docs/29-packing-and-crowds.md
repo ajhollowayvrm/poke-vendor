@@ -210,6 +210,22 @@ appeal of the whole table brings people:
 - The meet row on the hub, in short form.
 - The show detail on the calendar.
 
+### Rumors
+
+A direct message can tell the player what the crowd at an event will be, 1 to 2 days before a show or a meet (see
+[28-messages-and-encounters.md](28-messages-and-encounters.md#rumors)). A true rumor multiplies the weight of one
+buyer type by 1.6 at that event only. The venue keeps the type, so a saved visit keeps it too. The setup screen says
+when a rumor was true. A false rumor changes nothing.
+
+### Trade bait
+
+Each venue has a want for the day: an era (vintage, older, or new), a set, or a Pokémon name. The same venue and day
+always give the same want. The setup screen and the show detail on the calendar show it. Only a trader uses it:
+
+- A trader picks an item that matches the want 3 times as often as one that does not.
+- A trader gives 10% more trade value for a matching item, the asked item and each extra item.
+- Buyers, pack buyers, and sellers ignore the want. The player's own store has no want.
+
 ## Stale stock
 
 Regulars remember what was on the player's table.
@@ -362,9 +378,7 @@ Run `-test` after a change to this system.
 
 | Idea | Why not now |
 | --- | --- |
-| Rumors before an event | A message can say what a crowd wants this week. It builds on the crowds in this doc. |
 | Weather at the park swap | Rain lowers the turnout and puts raw cards at risk. It needs a canopy upgrade. |
-| Trade bait | Traders at some venues ask for certain items. |
 
 ## Values
 
@@ -382,3 +396,5 @@ Run `-test` after a change to this system.
 | Turnout | Mean × (0.7 + appeal ÷ 20), at most 1.3 |
 | Stale record | 21 days |
 | Regular passes on a stale item | 30% for each time on a table, at most 75% |
+| Rumor | 25% for each event 1 to 2 days ahead, +3% for each point of notoriety, at most 50%. 75% are true. A true rumor: one buyer type ×1.6 |
+| Trade bait | A trader picks a matching item ×3 as often, and gives +10% trade value for it |

@@ -254,6 +254,7 @@ struct ShowDetailView: View {
                     Text(Balance.showSpenderWords[stars - 1]).font(.subheadline.monospaced())
                 }
             }
+            row("Traders want", TradeWant.today(venue: show.name, day: show.startDay).label)
             row("Buyers at a table", "About \(Int(show.buyersPerDay.rounded())) a day")
             let confirmed = store.confirmedBooths(show)
             row("Booths", confirmed >= show.boothCount ? "\(show.boothCount), all confirmed" : "\(confirmed) of \(show.boothCount) confirmed")

@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		0191A177B9D9F22F7729EA6B /* noble-victories.json in Resources */ = {isa = PBXBuildFile; fileRef = E6189A16D1D0CA7A824D0A89 /* noble-victories.json */; };
 		01B52477A653B94A932BC9D1 /* great-encounters.json in Resources */ = {isa = PBXBuildFile; fileRef = F704E86B4D99E71629CF9403 /* great-encounters.json */; };
+		026E93CC2632E85CB269D69F /* Rumors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92B7D0D260A4A65D6C7A8ECF /* Rumors.swift */; };
 		02FDC2C400CC7F8D85AD622F /* Demand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 531934AE1683B48C6717CC3A /* Demand.swift */; };
 		03C5FD12045AE513A1988157 /* pitch-black.json in Resources */ = {isa = PBXBuildFile; fileRef = 6867FD072F0DC5CEAE46690F /* pitch-black.json */; };
 		049E20C9365F83E7B52D85D0 /* breakthrough.json in Resources */ = {isa = PBXBuildFile; fileRef = EEEB387BE91E6437D08702D6 /* breakthrough.json */; };
@@ -574,6 +575,7 @@
 		8FC50C93732086290DFAC1F5 /* hidden-legends.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "hidden-legends.json"; sourceTree = "<group>"; };
 		915F98D6A385AE0C6AD57D98 /* BoxContents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoxContents.swift; sourceTree = "<group>"; };
 		917BD5729F252442572920DA /* white-flare.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "white-flare.json"; sourceTree = "<group>"; };
+		92B7D0D260A4A65D6C7A8ECF /* Rumors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rumors.swift; sourceTree = "<group>"; };
 		93A0BCABB4AA9FD6C9E14979 /* Wholesale.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wholesale.swift; sourceTree = "<group>"; };
 		946CC77705EA5072E1E4B4B2 /* dragons-exalted.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "dragons-exalted.json"; sourceTree = "<group>"; };
 		9585374A5165787745D53792 /* call-of-legends.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "call-of-legends.json"; sourceTree = "<group>"; };
@@ -1042,6 +1044,7 @@
 				3DDA3B83589268718F6EE970 /* RipSettings.swift */,
 				7E807C89D8CAF0F0F443F59A /* RipShip.swift */,
 				0A4E804C9F95960A07F5BA90 /* Rivals.swift */,
+				92B7D0D260A4A65D6C7A8ECF /* Rumors.swift */,
 				DCC08691AB0384D342F8CF4F /* SaleProblems.swift */,
 				5BC5E06D2611E27D5195B7E9 /* Sales.swift */,
 				9E806A5D2CAC20EF3493CB08 /* Seasons.swift */,
@@ -1563,6 +1566,7 @@
 				F09EFDDFD8790FA639C566F4 /* RipView+Tear.swift in Sources */,
 				EEB80B5D9820D375FBB5A972 /* RipView.swift in Sources */,
 				BD8B422EF86B53DA7596CB69 /* Rivals.swift in Sources */,
+				026E93CC2632E85CB269D69F /* Rumors.swift in Sources */,
 				0CFAD014F3343BA39A16ABE0 /* SaleProblems.swift in Sources */,
 				290A84E7043308C76B2FD6A9 /* SaleReceiptView.swift in Sources */,
 				76C05A5741135E258BF8809F /* Sales.swift in Sources */,

@@ -441,6 +441,19 @@ Phase 6 (feature 4, built 2026-12-03):
   a helper sale. The buyer must have a limit at or above the asking price. A buyer who sees a fake ends the deal.
 - **The picker.** The friend choice is not in the list when the friend is not free.
 
+Phase 7 (feature 5, built 2026-12-03):
+
+- **The saved crowd is the venue.** The plan says the snapshot saves the changed crowd weights. `Venue.rumorType` holds
+  the visitor type, and the snapshot already saves the venue. `Venue.weights` applies the ×1.6.
+- **A rumor is about a show's first day.** A 2-day show gets one rumor, and a true rumor applies to both days.
+- **Only meets the player can go to.** A meet that the reputation tier locks gets no rumor.
+- **The notoriety step is 3%** for each point, with a cap of 50%. The plan says only "raised by notoriety".
+- **The want shows in two places:** the show detail on the calendar (for the first day) and the setup screen. The hub
+  row of a meet does not show it. The want comes from the venue name and the day, so a day 2 of a show can have a new want.
+- **The player's own store has no want.** Its trade rules differ.
+- **The test for `makeTrader`** checks `pick(_:want:)` and `giveValue`, which `makeTrader` calls, because `makeTrader` is
+  private and its picks use random rolls.
+
 ## 15. Answers on the error cards (AJ, 2026-12-03)
 
 The research gate wrote `tools/export/errors.json`. AJ answered three questions:

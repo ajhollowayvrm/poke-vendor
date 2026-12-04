@@ -76,6 +76,8 @@ extension GameStore {
             m.lot = lot
             m.atWork = true
             return m
+        case .rumor:
+            return nil
         case .tradeOffer:
             guard let card = mine.randomElement(),
                   let (print, slug) = VendorFloor.randomPrint(from: Balance.modernSets + Balance.olderSets, minMarket: card.market * 0.8,
@@ -175,6 +177,8 @@ extension GameStore {
             data.raw.append(theirs)
             data.messages[i].reply = "Deal! Thanks."
             log("Traded your \(card.print.name) to \(m.sender) for their \(print.name).")
+        case .rumor:
+            return "A rumor has no answer."
         }
         data.messages[i].answered = true
         var line = data.messages[i].reply ?? ""

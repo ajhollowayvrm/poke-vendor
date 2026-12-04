@@ -158,6 +158,7 @@ extension GameStore {
                           hasFloor: browse, hasTable: !browse, fakeSource: .stranger, shop: shop, crowd: kind.crowd)
         // Only a player who browses walks around, so only they get stopped (docs/17, Browse a meet).
         if browse { venue.approachChance = Balance.meetBrowseApproach }
+        venue.rumorType = rumorType(forKey: Self.meetKey(kind, day: data.day))
         save()
         return ShowSession(venue: venue, store: self, vendors: browse ? meetBinders(kind, shop: shop) : [],
                            regulars: browse ? [] : meetRegulars(kind))
