@@ -63,6 +63,7 @@ struct UpgradesView: View {
                     upgradeRow(.supplyAccount)
                     upgradeRow(.priceTracker)
                     upgradeRow(.errorGuide)
+                    upgradeRow(.compsSubscription)
                     upgradeRow(.reprintRadar)
                     upgradeRow(.sealInspectionKit)
                     upgradeRow(.routePlanner)
@@ -129,10 +130,11 @@ struct UpgradesView: View {
 
     private func upgradeRow(_ u: Upgrade) -> some View {
         row(name: u.name, detail: u.detail + (u.requires.map { " Needs the \($0.name.lowercased())." } ?? "") + (u == .cargoVan ? " Needs a car." : ""), cost: u.cost,
-            owned: store.hasUpgrade(u), icon: u.icon, canBuy: store.canBuyUpgrade(u)) { store.buyUpgrade(u) }
+            owned: store.hasUpgrade(u), icon: u.icon, canBuy: store.canBuyUpgrade(u),
+            cancel: u == .compsSubscription ? { store.cancelComps() } : nil) { store.buyUpgrade(u) }
     }
 
-    private func row(name: String, detail: String, cost: Double, owned: Bool, icon: String, canBuy: Bool, buy: @escaping () -> Void) -> some View {
+    private func row(name: String, detail: String, cost: Double, owned: Bool, icon: String, canBuy: Bool, cancel: (() -> Void)? = nil, buy: @escaping () -> Void) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon).font(.title3).foregroundStyle(owned ? Theme.green : Theme.cyan).frame(width: 28)
             VStack(alignment: .leading, spacing: 3) {
@@ -141,7 +143,11 @@ struct UpgradesView: View {
             }
             Spacer()
             if owned {
-                Tag(text: "OWNED", color: Theme.green)
+                if let cancel {
+                    Button("Cancel", action: cancel).controlSize(.small).buttonStyle(.bordered)
+                } else {
+                    Tag(text: "OWNED", color: Theme.green)
+                }
             } else {
                 Button(money(cost), action: buy)
                     .primaryButton()

@@ -1,0 +1,253 @@
+import Foundation
+
+// Quotes (docs/55-quotes.md, docs/proposals/realism.md section 1). The player sees a quote, not the true price. A
+// quote is the true price of 2 days ago, with an error. The error has one stable roll for each item and each week.
+// The roll does not hold the grade, so the quoted ladder keeps the order of the true ladder. With `Balance.quotesOn`
+// off, every quote is the true price.
+
+extension Balance {
+    /// The flag for the quotes. It stays off until the last step of the proposal turns it on.
+    nonisolated(unsafe) static var quotesOn = false
+    static let quoteLagDays = 2
+    /// The spread (±) of a quote by how often the item sells.
+    static let quoteSpreadRawCheap = 0.04
+    static let quoteSpreadRawDear = 0.08
+    static let quoteDearFrom = 50.0
+    static let quoteSpreadPlayed = 0.15
+    static let quoteSpreadSlabReal = 0.10
+    static let quoteSpreadSlabEstimated = 0.25
+    static let quoteSpreadSealedInPrint = 0.05
+    static let quoteSpreadSealedOut = 0.12
+    static let quoteSpreadError = 0.30
+    /// The noise of a vendor or a rival on top of the quote (±).
+    static let quoteDealerNoise = 0.05
+    /// The comps subscription: the cost, the days between bills, and the factor on the spread.
+    static let compsCost = 15.0
+    static let compsDays = 28
+    static let compsSpreadFactor = 0.5
+    /// A look at the comps of one item costs this many hours (10 minutes).
+    static let compsLookupHours = 10.0 / 60
+}
+
+enum Quotes {
+    /// The state that a quote reads. `GameStore.syncQuotes` sets both.
+    nonisolated(unsafe) static var comps = false
+    nonisolated(unsafe) static var lookups: [String: Int] = [:]
+
+    /// The days that the quote is behind the true price.
+    static var lag: Int { comps ? 0 : Balance.quoteLagDays }
+
+    /// The day of the quote: the true price of this day.
+    static var quoteDay: Int { PriceCycle.today - lag }
+
+    /// The player looked up the true price of this item today.
+    static func isRevealed(_ key: String) -> Bool { lookups[key] == PriceCycle.today }
+
+    /// One roll in -1...1 for an item and a week. The hash is stable between launches (FNV-1a in `PriceCycle.hash`,
+    /// then the run's seed). It never holds the grade.
+    static func roll(_ id: String) -> Double {
+        let week = UInt64(max(0, PriceCycle.today / 7))
+        return PriceCycle.unit(PriceCycle.hash("quote", id), salt: week) * 2 - 1
+    }
+
+    /// The roll of a dealer (a vendor or a rival) for an item. It is its own stable roll, on top of the quote.
+    static func dealerRoll(_ dealer: String, _ id: String) -> Double {
+        let week = UInt64(max(0, PriceCycle.today / 7))
+        return PriceCycle.unit(PriceCycle.hash("dealer", dealer, id), salt: week) * 2 - 1
+    }
+
+    /// The factor of a quote: 1 plus the spread times the roll. The subscription halves the spread.
+    static func band(_ spread: Double, id: String) -> Double {
+        1 + spread * (comps ? Balance.compsSpreadFactor : 1) * roll(id)
+    }
+
+    static func money(_ value: Double) -> Double { value > 0 ? max(0.01, (value * 100).rounded() / 100) : 0 }
+
+    // MARK: Spreads
+
+    /// The spread of a raw card in a condition. `nearMint` is the Near Mint price that the quote starts from.
+    static func spread(of print: CardPrint, wear: Wear = .nearMint, nearMint: Double? = nil) -> Double {
+        if print.isErrorCard { return Balance.quoteSpreadError }
+        if wear != .nearMint { return Balance.quoteSpreadPlayed }
+        let base = nearMint ?? print.market(day: quoteDay) ?? 0
+        return base >= Balance.quoteDearFrom ? Balance.quoteSpreadRawDear : Balance.quoteSpreadRawCheap
+    }
+
+    /// The spread of a graded price: 10% for a real price, 25% for an estimate.
+    static func spread(of print: CardPrint, graded key: String) -> Double {
+        if print.isErrorCard { return Balance.quoteSpreadError }
+        return print.isGradedEstimated(key) ? Balance.quoteSpreadSlabEstimated : Balance.quoteSpreadSlabReal
+    }
+
+    static func spread(of product: Product) -> Double {
+        product.isInPrint ? Balance.quoteSpreadSealedInPrint : Balance.quoteSpreadSealedOut
+    }
+
+    // MARK: Quotes
+
+    /// The quote of a raw card in a condition. A graded card has no condition: use `price(of:graded:)`.
+    static func price(of print: CardPrint, wear: Wear = .nearMint) -> Double {
+        guard Balance.quotesOn, !isRevealed(print.quoteKey) else { return (print.market ?? 0) * wear.valueFactor }
+        let base = print.market(day: quoteDay) ?? 0
+        return money(base * wear.valueFactor * band(spread(of: print, wear: wear, nearMint: base), id: print.quoteKey))
+    }
+
+    /// The quote of a graded price by its key ("psa10", "bgs9_5"). Nil when the print has no price for the key.
+    /// A quoted grade is never under the quoted grade below it (same company).
+    static func price(of print: CardPrint, graded key: String) -> Double? {
+        guard Balance.quotesOn, !isRevealed(print.quoteKey) else { return print.gradedPrice(key) }
+        guard print.gradedPrice(key, day: quoteDay) != nil else { return nil }
+        let (company, number) = split(key)
+        var best = 0.0
+        let roll = roll(print.quoteKey)
+        let ladder = print.graded.compactMap { k, v -> (key: String, number: Double)? in
+            let (c, n) = split(k)
+            return v != nil && c == company && n <= number ? (k, n) : nil
+        }.sorted { $0.number < $1.number }
+        for rung in ladder {
+            guard let raw = print.gradedPrice(rung.key, day: quoteDay) else { continue }
+            best = max(best, money(raw * (1 + spread(of: print, graded: rung.key) * (comps ? Balance.compsSpreadFactor : 1) * roll)))
+        }
+        return best
+    }
+
+    /// The quote of a sealed product.
+    static func price(of product: Product) -> Double {
+        guard Balance.quotesOn, !isRevealed(product.id) else { return product.market }
+        return money(product.market(day: quoteDay) * band(spread(of: product), id: product.id))
+    }
+
+    /// "psa9_5" is ("psa", 9.5).
+    private static func split(_ key: String) -> (String, Double) {
+        let letters = key.prefix { $0.isLetter }
+        let number = key.dropFirst(letters.count).replacingOccurrences(of: "_", with: ".")
+        return (String(letters), Double(number) ?? 0)
+    }
+
+    /// A vendor or a rival prices from the quote with its own noise, ±5%.
+    static func dealerPrice(_ quote: Double, dealer: String, id: String) -> Double {
+        guard Balance.quotesOn else { return quote }
+        return money(quote * (1 + Balance.quoteDealerNoise * dealerRoll(dealer, id)))
+    }
+}
+
+extension CardPrint {
+    /// The key of a quote and a lookup: one for each print, whatever the grade.
+    var quoteKey: String { "\(setSlug ?? "")|\(num)|\(name)|\(variant)" }
+
+    /// A print with a printing error (docs/13-sets.md, Error prints). Its quote has the widest spread.
+    var isErrorCard: Bool { errorOf != nil || errorName != nil }
+}
+
+@MainActor
+extension GameStore {
+    /// Sends the comps subscription and today's lookups to the quotes. Call it after a change to either.
+    func syncQuotes() {
+        Quotes.comps = hasUpgrade(.compsSubscription)
+        Quotes.lookups = data.compsLookups ?? [:]
+    }
+
+    /// The raw quote of a card, in the wear that the player sees. A known fake is worth nothing.
+    func seenPrice(of card: OwnedCard) -> Double {
+        card.isKnownFake ? 0 : seenRealPrice(of: card)
+    }
+
+    /// The quote of a card as if it were real.
+    func seenRealPrice(of card: OwnedCard) -> Double {
+        guard Balance.quotesOn else { return card.realMarket }
+        let print = card.print
+        guard let grade = card.grade else { return Quotes.price(of: print, wear: card.condition.wear) }
+        if Quotes.isRevealed(print.quoteKey) { return card.realMarket }
+        if grade.blackLabel, let bgs10 = Quotes.price(of: print, graded: "bgs10") {
+            return OwnedCard.blackLabelPrice(bgs10: bgs10, psa10: Quotes.price(of: print, graded: "psa10"))
+        }
+        if grade.pristine, let cgc10 = Quotes.price(of: print, graded: "cgc10") {
+            return OwnedCard.cgcPristinePrice(cgc10: cgc10, psa10: Quotes.price(of: print, graded: "psa10"))
+        }
+        if let price = Quotes.price(of: print, graded: grade.priceKey) { return price }
+        // No price in the set file: the fitted ratios on the lagged raw price. It is an estimate, so the spread is wide.
+        let raw = print.market(day: Quotes.quoteDay) ?? 0
+        let estimate = OwnedCard.fallbackGradedPrice(raw: raw, grade: grade)
+        return Quotes.money(estimate * Quotes.band(Balance.quoteSpreadSlabEstimated, id: print.quoteKey))
+    }
+
+    /// The quote of a sealed item. A known resealed product is worth nothing.
+    func seenPrice(of item: SealedItem) -> Double {
+        item.isKnownFake ? 0 : seenRealPrice(of: item)
+    }
+
+    func seenRealPrice(of item: SealedItem) -> Double {
+        let truth = realMarket(of: item)
+        guard Balance.quotesOn else { return truth }
+        if let product = SetLibrary.product(item.productID, in: item.setSlug) ?? SetLibrary.product(item.productID) {
+            let today = product.market
+            guard today > 0 else { return truth }
+            // A case follows the unit's quote: the ratio of the quote to the true price moves the case price too.
+            return Quotes.money(truth * Quotes.price(of: product) / today)
+        }
+        return Quotes.money(truth * Quotes.band(Balance.quoteSpreadSealedOut, id: item.setSlug))
+    }
+
+    // MARK: Comps
+
+    /// The subscription needs a Rated seller level (level 2) on eBay or TCGplayer.
+    var compsUnlocked: Bool {
+        SellerPlatform.allCases.contains { [.rated, .topRated].contains(sellerStanding($0).level) }
+    }
+
+    /// Ends the subscription. The money already paid stays paid.
+    func cancelComps() {
+        guard hasUpgrade(.compsSubscription) else { return }
+        data.upgrades.removeAll { $0 == Upgrade.compsSubscription.rawValue }
+        data.compsNextDay = nil
+        syncQuotes()
+        log("Cancelled the comps subscription.")
+        save()
+    }
+
+    /// The player looked up the comps of this print today: its quote is the true price.
+    func compsRevealed(_ print: CardPrint) -> Bool { Quotes.isRevealed(print.quoteKey) }
+    func compsRevealed(_ product: Product) -> Bool { Quotes.isRevealed(product.id) }
+
+    /// Looks up the comps of a print for the rest of the day. It takes 10 minutes. False when the time does not fit,
+    /// or the price is already shown.
+    @discardableResult
+    func lookUpComps(_ print: CardPrint) -> Bool { lookUpComps(key: print.quoteKey) }
+
+    @discardableResult
+    func lookUpComps(_ product: Product) -> Bool { lookUpComps(key: product.id) }
+
+    private func lookUpComps(key: String) -> Bool {
+        guard !Quotes.isRevealed(key), spendHours(Balance.compsLookupHours) else { return false }
+        var lookups = data.compsLookups ?? [:]
+        lookups[key] = data.day
+        data.compsLookups = lookups
+        syncQuotes()
+        save()
+        return true
+    }
+
+    /// End Day: drops the lookups of past days, then bills the subscription when it is due. A player who cannot pay
+    /// loses the subscription.
+    func quotesEndDay() -> [String] {
+        let day = data.day
+        if let old = data.compsLookups {
+            let kept = old.filter { $0.value >= day }
+            data.compsLookups = kept.isEmpty ? nil : kept
+        }
+        var lines: [String] = []
+        if hasUpgrade(.compsSubscription), day >= (data.compsNextDay ?? day) {
+            if canAfford(Balance.compsCost) {
+                addLedger(-Balance.compsCost, .upgrade, "Comps subscription")
+                data.compsNextDay = day + Balance.compsDays
+                lines.append("Comps subscription paid: \(money(Balance.compsCost)).")
+            } else {
+                data.upgrades.removeAll { $0 == Upgrade.compsSubscription.rawValue }
+                data.compsNextDay = nil
+                lines.append("You could not pay the comps subscription of \(money(Balance.compsCost)). It ended.")
+            }
+        }
+        syncQuotes()
+        return lines
+    }
+}

@@ -107,6 +107,7 @@ final class GameTests {
         timed("cashSales", cashSales)
         timed("taxAudit", taxAudit)
         timed("errorCards", errorCards)
+        timed("quotes", quotes)
         timed("days", days)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
@@ -6530,6 +6531,108 @@ final class GameTests {
             check(!store.errorSeen(plain), "a normal card showed an error")
             check(Balance.upgradeCosts[.errorGuide] == 40, "the Error card guide does not cost $40")
         }
+    }
+
+    /// Quotes (docs/55-quotes.md): a stable error, a rising ladder, a spread, a lookup, and the comps subscription.
+    private func quotes() {
+        fresh()
+        Balance.quotesOn = true
+        defer {
+            Balance.quotesOn = false
+            store.data.upgrades.removeAll { $0 == Upgrade.compsSubscription.rawValue }
+            store.syncQuotes()
+        }
+        store.data.day = 100
+        store.syncMarket()
+        let prints = (prismatic + SetLibrary.set("base-set").prints).filter { ($0.market ?? 0) > 1 }
+        guard prints.count > 40 else { check(false, "too few priced prints for the quote checks"); return }
+        let sample = Array(prints.prefix(60))
+        // The same item gives the same quote on two reads in one week, and with the flag off the quote is the true price.
+        for print in sample.prefix(10) {
+            check(Quotes.price(of: print) == Quotes.price(of: print), "two reads of one quote differed")
+            store.data.day = 101
+            store.syncMarket()
+            let sameWeek = Quotes.roll(print.quoteKey)
+            store.data.day = 102
+            store.syncMarket()
+            check(Quotes.roll(print.quoteKey) == sameWeek, "the roll changed inside a week")
+            store.data.day = 100
+            store.syncMarket()
+        }
+        check(Quotes.roll("a") != Quotes.roll("b") && abs(Quotes.roll("a")) <= 1, "the roll is not a number in -1...1")
+        Balance.quotesOn = false
+        check(sample.allSatisfy { Quotes.price(of: $0) == ($0.market ?? 0) }, "a quote differed from the true price with the flag off")
+        Balance.quotesOn = true
+        // A quote is within its spread of the true price of 2 days ago.
+        for print in sample {
+            let lagged = print.market(day: 98) ?? 0
+            let spread = Quotes.spread(of: print, nearMint: lagged)
+            let quote = Quotes.price(of: print)
+            check(abs(quote - lagged) <= lagged * spread + 0.011, "the quote \(quote) of \(print.name) is not within \(spread) of \(lagged)")
+        }
+        // A quoted PSA 10 is above the quoted PSA 9, and each quoted grade is at or above the one under it. Several weeks.
+        var ladders = 0
+        for week in [14, 15, 16, 20] {
+            store.data.day = week * 7 + 3
+            store.syncMarket()
+            for print in sample {
+                guard let ten = Quotes.price(of: print, graded: "psa10"), let nine = Quotes.price(of: print, graded: "psa9"),
+                      let trueTen = print.gradedPrice("psa10"), let trueNine = print.gradedPrice("psa9"), trueTen > trueNine else { continue }
+                ladders += 1
+                check(ten > nine, "the quoted PSA 10 \(ten) of \(print.name) is not above the quoted PSA 9 \(nine)")
+                if let eight = Quotes.price(of: print, graded: "psa8") { check(nine >= eight, "the quoted PSA 9 is under the quoted PSA 8") }
+                if let bgs10 = Quotes.price(of: print, graded: "bgs10"), let bgs9 = Quotes.price(of: print, graded: "bgs9_5") {
+                    check(bgs10 >= bgs9, "the quoted BGS 10 is under the quoted BGS 9.5")
+                }
+            }
+        }
+        check(ladders > 20, "only \(ladders) ladders were checked")
+        store.data.day = 100
+        store.syncMarket()
+        // A lookup shows the true price of that print for the day, and costs 10 minutes. It ends at End Day.
+        if let print = sample.first(where: { abs(Quotes.price(of: $0) - ($0.market ?? 0)) > 0.02 }) {
+            let hour = store.data.hour
+            check(store.lookUpComps(print), "the comps lookup failed")
+            check(abs(store.data.hour - hour - Balance.compsLookupHours) < 0.001, "the lookup did not cost 10 minutes")
+            check(Quotes.price(of: print) == print.market, "the quote after a lookup is not the true price")
+            check(Quotes.price(of: print, graded: "psa10") == print.gradedPrice("psa10"), "the graded quote after a lookup is not true")
+            check(!store.lookUpComps(print), "a second lookup of the same item cost time")
+            _ = store.quotesEndDay()
+            check(store.data.compsLookups?[print.quoteKey] != nil, "End Day dropped a lookup of today")
+            store.data.day = 101
+            _ = store.quotesEndDay()
+            store.syncMarket()
+            check(store.data.compsLookups == nil && Quotes.price(of: print) != print.market, "a lookup lasted past its day")
+            store.data.day = 100
+            store.syncMarket()
+        } else {
+            check(false, "no print had a quote different from its price")
+        }
+        // The comps subscription needs a Rated seller level. With it the spread halves and the lag is 0.
+        check(!store.canBuyUpgrade(.compsSubscription), "a new seller could buy the comps subscription")
+        check(Balance.upgradeCosts[.compsSubscription] == 15, "the comps subscription does not cost $15")
+        store.data.upgrades.append(Upgrade.compsSubscription.rawValue)
+        store.data.compsNextDay = store.data.day + Balance.compsDays
+        store.syncQuotes()
+        check(Quotes.lag == 0, "the comps subscription left a lag")
+        for print in sample {
+            let truth = print.market ?? 0
+            let spread = Quotes.spread(of: print, nearMint: truth)
+            check(abs(Quotes.price(of: print) - truth) <= truth * spread / 2 + 0.011, "the comps quote of \(print.name) is wider than half the spread")
+        }
+        // The bill runs when due, and a player with no cash loses the subscription.
+        let cash = store.data.cash
+        store.data.day = store.data.compsNextDay ?? 128
+        let lines = store.quotesEndDay()
+        check(abs(cash - store.data.cash - 15) < 0.001 && !lines.isEmpty && store.data.compsNextDay == store.data.day + Balance.compsDays,
+              "the comps subscription did not bill $15 and move its next day")
+        store.data.cash = 0
+        store.data.day = store.data.compsNextDay ?? 156
+        _ = store.quotesEndDay()
+        check(!store.hasUpgrade(.compsSubscription) && Quotes.lag == Balance.quoteLagDays, "a player with no cash kept the subscription")
+        store.data.upgrades.append(Upgrade.compsSubscription.rawValue)
+        store.cancelComps()
+        check(!store.hasUpgrade(.compsSubscription) && store.data.compsNextDay == nil, "cancel did not end the subscription")
     }
 
     /// The tax audit (docs/26-taxes.md, Report cash sales). The checks use forced values, not luck.

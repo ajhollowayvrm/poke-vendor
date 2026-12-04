@@ -97,6 +97,10 @@ extension GameStore {
             out.append(WalletBill(id: "insurance", title: "Insurance premium", detail: "Collection insurance", amount: insurancePremium,
                                   dueIn: max(0, data.insurance.nextPremiumDay - today), account: .personal, payment: nil))
         }
+        if hasUpgrade(.compsSubscription), let next = data.compsNextDay {
+            out.append(WalletBill(id: "comps", title: "Comps subscription", detail: "Each \(Balance.compsDays) days · cancel it on the Upgrades screen",
+                                  amount: Balance.compsCost, dueIn: max(0, next - today), account: .personal, payment: nil))
+        }
         return out.sorted { ($0.dueIn ?? -1) < ($1.dueIn ?? -1) }
     }
 

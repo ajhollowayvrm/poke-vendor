@@ -191,6 +191,29 @@ enum PriceCycle {
     nonisolated(unsafe) private static var checkpoints: [UInt64: [Double]] = [:]
     nonisolated(unsafe) private static var walkCache: [UInt64: (day: Int, value: Double)] = [:]
     static let checkpointDays = 16
+    private struct LagKey: Hashable {
+        let key: UInt64
+        let base: UInt64
+        let day: Int
+    }
+    /// The factor of a day before today, by print, base price, and day. It holds for one `version`: `sync` can change
+    /// the events, the print changes, and the seed. A list that reads the quote of each row must not sum the daily
+    /// steps again for each read (docs/55-quotes.md). `boosts` and `walkCache` cover only today, so a lagged read leaves them out.
+    nonisolated(unsafe) private static var lagCache: [LagKey: Double] = [:]
+    nonisolated(unsafe) private static var lagVersion = -1
+
+    /// The factor of a day before today. `compute` runs only when the cache has no value for this version.
+    static func lagged(_ key: UInt64, base: Double, day: Int, _ compute: () -> Double) -> Double {
+        if lagVersion != version || lagCache.count > 200_000 {
+            lagCache = [:]
+            lagVersion = version
+        }
+        let k = LagKey(key: key, base: base.bitPattern, day: day)
+        if let hit = lagCache[k] { return hit }
+        let value = compute()
+        lagCache[k] = value
+        return value
+    }
     /// Today's values that every card read uses: the regime log and the short wave. `sync` sets them.
     nonisolated(unsafe) private static var todayRegimeLog = 0.0
     nonisolated(unsafe) private static var todayFastWave = 0.0
@@ -470,7 +493,13 @@ enum PriceCycle {
 
 extension CardPrint {
     func marketFactor(day: Int? = nil) -> Double {
-        PriceCycle.cardFactor(name: name, num: num, variant: variant, base: baseMarket ?? 0, slug: setSlug, key: priceKey, day: day)
+        guard let day, day != PriceCycle.today else {
+            return PriceCycle.cardFactor(name: name, num: num, variant: variant, base: baseMarket ?? 0, slug: setSlug, key: priceKey, day: day)
+        }
+        let key = priceKey ?? PriceCycle.hash(name, num, variant, setSlug ?? "")
+        return PriceCycle.lagged(key, base: baseMarket ?? 0, day: day) {
+            PriceCycle.cardFactor(name: name, num: num, variant: variant, base: baseMarket ?? 0, slug: setSlug, key: key, day: day)
+        }
     }
 
     /// The change in this card's price over the last days. 0.1 is +10%.
@@ -481,7 +510,12 @@ extension CardPrint {
 
 extension Product {
     func marketFactor(day: Int? = nil) -> Double {
-        PriceCycle.sealedFactor(id: id, slug: homeSlug, slugs: Set(mix.map(\.slug)), name: name, day: day)
+        guard let day, day != PriceCycle.today else {
+            return PriceCycle.sealedFactor(id: id, slug: homeSlug, slugs: Set(mix.map(\.slug)), name: name, day: day)
+        }
+        return PriceCycle.lagged(PriceCycle.hash("sealed", id), base: baseMarket, day: day) {
+            PriceCycle.sealedFactor(id: id, slug: homeSlug, slugs: Set(mix.map(\.slug)), name: name, day: day)
+        }
     }
 }
 
@@ -494,6 +528,7 @@ extension GameStore {
         PriceCycle.sync(seed: data.marketSeed, day: day, events: data.marketEvents, boosts: boosts, printChanges: data.printChanges,
                        msrpStepDay: data.retail.msrpStepDay, winterScales: data.retail.winterScales)
         GameCalendar.sync(startOffset: calendarStartOffset)
+        syncQuotes()
     }
 
     var activeMarketEvents: [MarketEvent] {

@@ -62,6 +62,7 @@ tracks four separate currencies, and any one of them can be your route there.
 - [47-deals-at-work.md](47-deals-at-work.md) — coworkers who buy, sell, and trade, and the boss's warnings.
 - [48-business-name.md](48-business-name.md) — the business name and business cards.
 - [49-delivery-side-job.md](49-delivery-side-job.md) — the delivery app: shifts, drops on the town map, pay, and gas.
+- [55-quotes.md](55-quotes.md) — uncertain prices: the quote, its spread and lag, the comps subscription, and the lookup.
 
 ## Open topics
 

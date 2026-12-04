@@ -60,6 +60,8 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
     case storeWebsite
     /// Shows the error of an error card at a vendor table, in hunting stock, and in a lot (docs/09-upgrades.md).
     case errorGuide
+    /// A subscription to price comps: the quotes are tighter and have no lag (docs/55-quotes.md). It bills every 28 days.
+    case compsSubscription
 
     var name: String {
         switch self {
@@ -103,6 +105,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .supplyAccount: "Supply wholesale account"
         case .priceTracker: "Price tracker app"
         case .errorGuide: "Error card guide"
+        case .compsSubscription: "Comps subscription"
         case .editingSoftware: "Editing software"
         case .premiumBinder: "Premium master set binder"
         case .handTruck: "Hand truck"
@@ -158,6 +161,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .bulkBroker: "Sell bulk at a game shop stop for cash, at \(Int(Balance.bulkCashRate * 100))% of market, not only for store credit."
         case .supplyAccount: "Supplies cost \(Int(((1 - Balance.supplyAccountFactor) * 100).rounded()))% less."
         case .priceTracker: "Market news arrives \(Balance.priceTrackerLead) days before prices start to move."
+        case .compsSubscription: "Prices of cards and sealed product show half the error and no 2-day delay. It costs \(money(Balance.compsCost)) every \(Balance.compsDays) days. You can cancel it. It needs a Rated seller level on eBay or TCGplayer."
         case .errorGuide: "A card with a printing error shows its error at vendor tables, in hunting stock, and in lots. Without the guide, you see the error only after you own the card for one day."
         case .editingSoftware: "Shorts take \(Int(((1 - Balance.editingFactor) * 100).rounded()))% less editing time."
         case .premiumBinder: "A completed master set pays \(Int(((Balance.premiumBinderFactor - 1) * 100).rounded()))% more reputation and followers."
@@ -217,6 +221,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .supplyAccount: "shippingbox.circle"
         case .priceTracker: "chart.line.uptrend.xyaxis.circle"
         case .errorGuide: "exclamationmark.magnifyingglass"
+        case .compsSubscription: "chart.line.uptrend.xyaxis"
         case .editingSoftware: "film"
         case .premiumBinder: "books.vertical.circle"
         case .handTruck: "cart.badge.plus"
@@ -255,7 +260,7 @@ extension Balance {
         .cargoVan: 6_500, .premiumBooth: 3_000, .sortingTrays: 90, .bulkBroker: 250, .supplyAccount: 150, .priceTracker: 200,
         .editingSoftware: 150, .premiumBinder: 60,
         .handTruck: 180, .sealInspectionKit: 160, .routePlanner: 120, .machineMap: 60, .shippingStation: 350, .overheadCamera: 450,
-        .purchaseRecords: 120, .reprintRadar: 200, .storeWebsite: 1_500, .errorGuide: 40,
+        .purchaseRecords: 120, .reprintRadar: 200, .storeWebsite: 1_500, .errorGuide: 40, .compsSubscription: Balance.compsCost,
     ]
     /// Contact book room: no upgrade, the contact book, and the big contact book.
     static let contactBookSizes = [4, 8, 15]
@@ -342,6 +347,7 @@ extension GameStore {
         // The cargo van needs a car (docs/53-cost-of-living.md). The Better car upgrade is gone: the Car screen sells cars.
         if upgrade == .cargoVan, car == nil { return false }
         if upgrade == .betterCar { return false }
+        if upgrade == .compsSubscription { return !hasUpgrade(upgrade) && compsUnlocked && canAfford(upgrade.cost) }
         return !hasUpgrade(upgrade) && canAfford(upgrade.cost) && (upgrade.requires.map(hasUpgrade) ?? true)
     }
 
@@ -349,6 +355,10 @@ extension GameStore {
         guard canBuyUpgrade(upgrade) else { return }
         addLedger(-upgrade.cost, .upgrade, upgrade.name, account: upgrade == .storeWebsite ? .business : nil)
         data.upgrades.append(upgrade.rawValue)
+        if upgrade == .compsSubscription {
+            data.compsNextDay = data.day + Balance.compsDays
+            syncQuotes()
+        }
         log("Bought the \(upgrade.name.lowercased()).", cash: -upgrade.cost)
         save()
     }

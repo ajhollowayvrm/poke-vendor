@@ -57,6 +57,11 @@ struct GameData: Codable {
     var messages: [DirectMessage] = []
     /// The upgrades the player owns, by `Upgrade.rawValue` (docs/09-upgrades.md).
     var upgrades: [String] = []
+    /// The items whose true price the player looked up, by `Quotes` key, and the day of the look (Model/Quotes.swift).
+    /// Optional: an old save has none.
+    var compsLookups: [String: Int]?
+    /// The next day that the comps subscription bills. Nil with no subscription.
+    var compsNextDay: Int?
     /// Sales of fakes that the buyer will find out about (docs/14-counterfeit-risk.md).
     var badSales: [BadSale] = []
     /// Buyer problems that arrive some days after an online sale (docs/15-selling.md, Buyer problems).
@@ -235,6 +240,8 @@ extension GameData {
             life = v(.life, life)
         } else {
             upgrades = v(.upgrades, upgrades)
+        compsLookups = v(.compsLookups, compsLookups)
+        compsNextDay = v(.compsNextDay, compsNextDay)
             jobState = v(.jobState, jobState)
             day = v(.day, day)
             life = GameStore.legacyLife(self)
@@ -1745,6 +1752,7 @@ final class GameStore {
         if data.gameOver == nil { lines += debtEndDay() }
         if data.gameOver == nil { lines += collectionsEndDay() }
         if data.gameOver == nil { lines += lossesEndDay() }
+        lines += quotesEndDay()
         if data.gameOver == nil { lines += storageEndDay() }
         if data.gameOver == nil { lines += asBusiness { storeBreakInEndDay() } }
         if data.gameOver == nil { lines += asBusiness { storeGrowthDay() } }

@@ -205,6 +205,7 @@
 		8BE6DCC1F148B3943D8C0127 /* PackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11814C73AA917A111DD8EC6A /* PackView.swift */; };
 		8C190C529EDF9E2919F7750F /* CreditCardViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 623110907A0603E754303863 /* CreditCardViews.swift */; };
 		8D9CD92A923D609114A13F02 /* SeriesSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = A51B1197436685A0909B3D55 /* SeriesSchedule.swift */; };
+		8EA2B28FB0E6812C4D053D85 /* Quotes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D4A969877518DCA4A67F22A /* Quotes.swift */; };
 		9051563439DF4BC0856C9957 /* StoreOpening.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A2BADDF7157E101C4CE6CC6 /* StoreOpening.swift */; };
 		90D63B86C64FE5FAC5353460 /* PrintRuns.swift in Sources */ = {isa = PBXBuildFile; fileRef = E31479E39C7B363F7E989E45 /* PrintRuns.swift */; };
 		916AD6EC6D7E3822A7EAA51E /* CardStoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 693B97517632F808C60DEBC0 /* CardStoreView.swift */; };
@@ -478,6 +479,7 @@
 		4CCA5C2B1616094ED4BED6D6 /* Relationships.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Relationships.swift; sourceTree = "<group>"; };
 		4CD3B410588AC949381EBBA1 /* ShowGoodsRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowGoodsRows.swift; sourceTree = "<group>"; };
 		4D314A3803CBF79CDBF1B10B /* Hunting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hunting.swift; sourceTree = "<group>"; };
+		4D4A969877518DCA4A67F22A /* Quotes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Quotes.swift; sourceTree = "<group>"; };
 		4DB852494E5092892E066499 /* crimson-invasion.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "crimson-invasion.json"; sourceTree = "<group>"; };
 		4DD5E1F23E40B91260779107 /* chaos-rising.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "chaos-rising.json"; sourceTree = "<group>"; };
 		4E3B1A90DAD9E3AEDEE99C48 /* neo-revelation-1st-edition.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "neo-revelation-1st-edition.json"; sourceTree = "<group>"; };
@@ -1037,6 +1039,7 @@
 				67FE4025BD5E9F261F56E632 /* PsaBox.swift */,
 				23D7D092A793895D57C01D44 /* PullBoxes.swift */,
 				97847C4D6D2636B60D6AC05E /* QuickShift.swift */,
+				4D4A969877518DCA4A67F22A /* Quotes.swift */,
 				4CCA5C2B1616094ED4BED6D6 /* Relationships.swift */,
 				A39B2444807A7273767AF2EA /* RentedSpace.swift */,
 				AF84B18F04BA2E67662A34FD /* Resubmit.swift */,
@@ -1551,6 +1554,7 @@
 				FDE2B3664ABFC4C0C00B3CFF /* PullBoxes.swift in Sources */,
 				FEBB6EC7E9603C076D9B9B09 /* PullListBox.swift in Sources */,
 				F3420065B25B0A858570F3DD /* QuickShift.swift in Sources */,
+				8EA2B28FB0E6812C4D053D85 /* Quotes.swift in Sources */,
 				E59F8F1D361FBFE16C552755 /* RecordEpisodeSheet.swift in Sources */,
 				A3F05B2C47782C107816FDA9 /* Relationships.swift in Sources */,
 				574F45A516BD83BA16DF60F6 /* RentalViews.swift in Sources */,

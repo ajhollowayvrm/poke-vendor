@@ -99,9 +99,12 @@ extension CardPrint {
 }
 
 extension CardPrint {
-    var market: Double? { baseMarket.map { PriceCycle.price($0, marketFactor()) } }
+    var market: Double? { market(day: nil) }
 
-    func gradedPrice(_ key: String) -> Double? { (graded[key] ?? nil).map { PriceCycle.price($0, marketFactor()) } }
+    /// The raw price on a day (today when nil). A day before today reads the lag cache (`PriceCycle.lagged`).
+    func market(day: Int?) -> Double? { baseMarket.map { PriceCycle.price($0, marketFactor(day: day)) } }
+
+    func gradedPrice(_ key: String, day: Int? = nil) -> Double? { (graded[key] ?? nil).map { PriceCycle.price($0, marketFactor(day: day)) } }
 
     /// The price of this key is an estimate. It is not an estimate when the price is real or the file has no list.
     func isGradedEstimated(_ key: String) -> Bool {
@@ -230,7 +233,10 @@ struct Product: Codable, Hashable, Identifiable {
         case id, name, kind, packs, mix, promos, pickOnePromo, baseMarket = "market", msrp, image, inPrint, known, pools, mixGuess
     }
 
-    var market: Double { PriceCycle.price(baseMarket, marketFactor()) }
+    var market: Double { market(day: nil) }
+
+    /// The price on a day (today when nil). A day before today reads the lag cache (`PriceCycle.lagged`).
+    func market(day: Int?) -> Double { PriceCycle.price(baseMarket, marketFactor(day: day)) }
 
     /// The set of each pack, in order.
     var packSlugs: [String] { mix.flatMap { Array(repeating: $0.slug, count: $0.packs) } }
