@@ -31,7 +31,7 @@ struct HoldSection: View {
                     TitledGroup(title: "Sealed", count: sealed.count, list: "hold") {
                         ForEach(stacks(sealed, key: store.stackKey)) { stack in
                             row(stack.ids, route: .sealed(stack.id)) {
-                                SealedRow(item: stack.items[0], market: store.market(of: stack.items[0]), count: stack.items.count,
+                                SealedRow(item: stack.items[0], market: store.seenPrice(of: stack.items[0]), count: stack.items.count,
                                           paid: stack.items.reduce(0) { $0 + $1.paid })
                             }
                         }

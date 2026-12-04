@@ -1,6 +1,6 @@
 # Quotes
 
-**Status: steps 1 and 2 built, flag off** (`Model/Quotes.swift`; the plan is in `proposals/realism.md`, section 1).
+**Status: steps 1 to 4 built, flag off** (`Model/Quotes.swift`; the plan is in `proposals/realism.md`, section 1).
 
 The player sees a quote, not the true price. A quote is a recent sold price with an error and a lag. The true price is
 what items really sell for. Good price data is an edge, and a bad quote can cost the player money.
@@ -99,3 +99,29 @@ decides starts from the true price. With the flag off, every row reads the true 
 - **The vendor's noise** is ±5% (`Balance.quoteDealerNoise`). A vendor item holds its price, so the noise is rolled once
   when the item is made. An online store offer and a rival table are rebuilt from a seed, so they use a stable roll
   (`Quotes.dealerRoll`) of the dealer, the item, and the week.
+
+## The screens (steps 3 and 4)
+
+The helpers are in `Support/QuotedPrice.swift`.
+
+| Helper | Use |
+|---|---|
+| `quoteText(_:spread:)` | The text of a quote: "~$12.00" when the spread is over 5% (`Quotes.tildeAbove`), and "$12.00" when it is not |
+| `spreadText(_:)` | "±8%", or nil when the price is exact |
+| `OwnedCard.seen`, `.quoteSpread` | The quote of a card (a known fake is 0), and its shown spread |
+| `SealedItem.quoteSpread`, `Product.quoteSpread`, `CardPrint.quoteSpread(wear:)`, `CardPrint.quoteSpread(graded:)` | The shown spread of an item |
+| `VendorGoods.seen(_:)`, `.quoteSpread` | The quote of a market value that goods hold, and its spread |
+| `VendorItem.seen`, `StoreOffer.seen`, `AuctionLot.seen`, `ShopEncounter.seen` | The quote of the item's market |
+| `GameStore.seenPrice(ofItem:market:)`, `quoteSpread(ofItem:)` | The same, for a row that holds only an item ID and a market (a rental, a loan, a store row) |
+| `CompsLookupRow` | The spread label and the "Look up comps" button |
+
+- **The shown spread** is not the table spread. It is 0 with the flag off and 0 after a lookup, and half with the
+  comps subscription. Use `Quotes.shown(_:key:)` for a new item type.
+- **A price that the player sees as "market"** goes through `quoteText`. A number that feeds a model call, a sort key, or
+  a filter uses the quote too, so the order of a list does not show the true price. A sort uses `sorted(byKey:)`.
+- **A total** (the collection value, the market value) has no "~". The next step changes it.
+- **The detail screen** of a card and of a sealed item shows `CompsLookupRow`. The button needs the quotes on, and it
+  is off when the lookup does not fit in the day.
+- **Left on the true price.** Some numbers come from a model function that the screens must match: the pawn loan, the
+  kid's fair offer at a game shop, the Open EV, and the price of a customer's consigned card. See section 14 of the
+  proposal.

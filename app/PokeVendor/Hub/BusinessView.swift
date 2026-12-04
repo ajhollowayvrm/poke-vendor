@@ -602,7 +602,7 @@ struct FloorBox: View {
                     HStack {
                         Text(d.name).font(.caption).lineLimit(1)
                         Spacer()
-                        Text("\(d.days)d · \(money(d.market))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                        Text("\(d.days)d · \(quoteText(store.seenPrice(ofItem: d.id, market: d.market), spread: store.quoteSpread(ofItem: d.id)))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                         if store.isOnClearance(d.id) { Tag(text: "CLEARANCE", color: Theme.orange) }
                     }
                 }

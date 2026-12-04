@@ -18,15 +18,16 @@ struct AuctionConsignSheet: View {
     private struct Target {
         let name: String
         let market: Double
+        let spread: Double
         let sealed: Bool
     }
 
     private var target: Target? {
         if let card = store.data.slabs.first(where: { $0.id == cardID }) {
-            return Target(name: "\(card.print.name) \(card.grade?.label ?? "")", market: card.realMarket, sealed: false)
+            return Target(name: "\(card.print.name) \(card.grade?.label ?? "")", market: card.seenRealPrice, spread: card.quoteSpread, sealed: false)
         }
         if let item = store.data.sealed.first(where: { $0.id == cardID }) {
-            return Target(name: item.name, market: store.realMarket(of: item), sealed: true)
+            return Target(name: item.name, market: store.seenRealPrice(of: item), spread: item.quoteSpread, sealed: true)
         }
         return nil
     }
@@ -63,7 +64,7 @@ struct AuctionConsignSheet: View {
             VStack(alignment: .leading, spacing: 14) {
                 DetailBox(title: t.sealed ? "The sealed item" : "The slab") {
                     Text(t.name).font(.subheadline.weight(.semibold))
-                    Text("Market \(money(market))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text("Market \(quoteText(market, spread: t.spread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                 }
                 DetailBox(title: "House") {
                     ForEach(AuctionHouse.allCases) { h in

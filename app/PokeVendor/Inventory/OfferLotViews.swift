@@ -168,7 +168,7 @@ struct LotSheet: View {
     private var count: Int { raw.count + slabs.count + sealed.count }
 
     private var market: Double {
-        (raw + slabs).reduce(0) { $0 + $1.realMarket } + sealed.reduce(0) { $0 + store.realMarket(of: $1) }
+        (raw + slabs).reduce(0) { $0 + $1.seenRealPrice } + sealed.reduce(0) { $0 + store.seenRealPrice(of: $1) }
     }
 
     private var price: Double { max(0.5, (market * percent / 100 * 100).rounded() / 100) }

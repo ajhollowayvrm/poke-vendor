@@ -120,6 +120,7 @@ struct StorageView: View {
         let name: String
         let detail: String
         let value: Double
+        let spread: Double
     }
 
     private func rows(sealed: [SealedItem], cards: [OwnedCard]) -> [Row] {
@@ -128,12 +129,12 @@ struct StorageView: View {
             let item = st.items[0]
             out.append(Row(id: st.id, ids: st.items.map(\.id), name: item.name,
                            detail: "\(store.space(of: item)) space\(store.space(of: item) == 1 ? "" : "s") each",
-                           value: store.realMarket(of: item)))
+                           value: store.seenRealPrice(of: item), spread: item.quoteSpread))
         }
         for st in stacks(cards, key: store.stackKey) {
             let card = st.items[0]
             out.append(Row(id: st.id, ids: st.items.map(\.id), name: card.print.name + (card.grade.map { " \($0.label)" } ?? ""),
-                           detail: card.grade == nil ? "Raw" : "Slab", value: card.market))
+                           detail: card.grade == nil ? "Raw" : "Slab", value: card.seen, spread: card.quoteSpread))
         }
         return out.sorted { $0.value * Double($0.ids.count) > $1.value * Double($1.ids.count) }
     }
@@ -163,7 +164,7 @@ struct StorageView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(row.ids.count > 1 ? "\(row.name) ×\(row.ids.count)" : row.name).font(.subheadline).lineLimit(1)
-                        Text("\(row.detail) · \(money(row.value))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        Text("\(row.detail) · \(quoteText(row.value, spread: row.spread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                     }
                     Spacer()
                     if store.atStorageToday {

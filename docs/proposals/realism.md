@@ -419,6 +419,30 @@ Feature 1, steps 1 and 2 (built 2026-12-04):
 - **Tests with the flag on.** Four checks in the existing tests read the true price and fail when the flag is on: the shop sale in
   the challenge, the clearance price, the pull price, and the showcase default. Step 6 changes them when it turns the flag on.
 
+Feature 1, steps 3 and 4 (built 2026-12-04):
+
+- **One helper file.** `Support/QuotedPrice.swift` holds `quoteText(_:spread:)`, `spreadText(_:)`, the spread of each item
+  type, and `CompsLookupRow`. Steps 5 and 6 reuse them.
+- **The "~" uses a shown spread.** The shown spread is 0 with the flag off and after a lookup, and half with the
+  subscription. The plan says "more than 5%" and does not say this. With the subscription, a Near Mint card loses its "~".
+- **A lookup button on two screens.** The plan names the card detail screen. The sealed detail screen has the same row, as
+  the lookup works for a product too.
+- **The detail screen still shows true prices in `GradedPricesGrid`.** The grid is in `Rip/Panels.swift`, and the rip,
+  the show goods sheet, and the detail screen share it. It is not in the files of steps 3 and 4. Step 6 must change it.
+- **A price that the model decides stays true on the screen.** The pawn loan button shows the true loan, as the model pays
+  it. The kid's fair offer at a game shop and the lowball offer show the true share, as the model charges it. The Open EV
+  of a sealed item comes from `expectedValue`, which reads true prices. The auction reserve text uses the quote, but the
+  model sets the reserve from the true market, so the shown reserve can differ from the real one. The player sees the
+  quote and the model uses the truth, as for any quote.
+- **The consigned card of a customer stays true.** `ConsignedCard` holds no print, so the store growth screen cannot make
+  a quote. It shows the true market and the shelf price from it.
+- **The pawn list and the dead stock list keep the model order.** `pawnable` sorts by the true market. The screen keeps
+  that order. The rental lists and the store stock list sort by the quote again in the view.
+- **The showcase list filters on the quote.** The showcase takes a card at $1,000 or more. The screen shows a card
+  whose quote is $1,000 or more, but the model checks the true market. A card with a quote above and a true price below is
+  refused with the model's line.
+- **The bulk group value sums the quotes of its prints.** The bulk detail screen groups a bulk box by rarity and sums each group.
+
 Phase 2 (feature 7, built 2026-12-03):
 
 - **The shrink is a ledger entry with $0.** The plan says the count "books it in the Wallet". The player paid for the

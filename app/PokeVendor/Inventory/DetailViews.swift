@@ -216,16 +216,17 @@ struct CardDetailView: View {
                             if card.isGradedEstimated || (card.grade == nil && card.print.marketEstimated == true) {
                                 Text("est.").font(.caption).foregroundStyle(Theme.muted)
                             }
-                            Text(money(card.market)).font(.title3.monospaced().weight(.semibold))
+                            Text(quoteText(card.seen, spread: card.quoteSpread)).font(.title3.monospaced().weight(.semibold))
                         }
                         if card.grade != nil {
                             HStack {
                                 Text("RAW").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
                                 Spacer()
-                                Text(money(card.rawMarket)).font(.subheadline.monospaced())
+                                Text(quoteText(Quotes.price(of: card.print), spread: card.print.quoteSpread())).font(.subheadline.monospaced())
                             }
                         }
                         GradedPricesGrid(print: card.print)
+                        CompsLookupRow(spread: card.quoteSpread, print: card.print)
                     }
                     ConditionBox(card: card)
                     if card.paid != nil || card.fake != nil {
@@ -262,8 +263,8 @@ struct CardDetailView: View {
                     }
                     if card.inShowcase { ShowcasePriceBox(card: card) }
                     let stack = store.mates(of: card).filter { $0.status == nil && !$0.setAside }.map(\.id)
-                    let showcaseOK = card.market >= Balance.showcaseMinValue && store.hasUpgrade(.showcaseCase)
-                    let storeCaseOK = card.market >= Balance.showcaseMinValue && store.hasStoreShowcase
+                    let showcaseOK = card.seen >= Balance.showcaseMinValue && store.hasUpgrade(.showcaseCase)
+                    let storeCaseOK = card.seen >= Balance.showcaseMinValue && store.hasStoreShowcase
                     ItemActions(kind: card.grade == nil ? .raw : .slab, ids: [card.id],
                                 stackIDs: Set(stack.isEmpty ? [card.id] : stack), present: present) {
                         if card.inShowcase {
@@ -278,7 +279,7 @@ struct CardDetailView: View {
                                     .disabled(store.storeShowcaseBlock(card) != nil)
                             }
                         }
-                        if card.grade != nil, card.realMarket >= Balance.auctionMinValue {
+                        if card.grade != nil, card.seenRealPrice >= Balance.auctionMinValue {
                             ActionTile(title: "Auction", icon: "hammer") { auction = AuctionRequest(id: card.id) }
                                 .disabled(!free || card.setAside || card.isKnownFake)
                         }
@@ -341,7 +342,7 @@ extension CardDetailView {
 
     func request(_ type: PostType, _ card: OwnedCard) -> NewPostRequest {
         NewPostRequest(type: type, subject: PostSubject(id: card.id, name: card.grade.map { "\(card.print.name) \($0.label)" } ?? card.print.name,
-                                                        value: card.market, isCard: true, pulled: card.paid == nil,
+                                                        value: card.seen, isCard: true, pulled: card.paid == nil,
                                                         free: card.status == nil && !card.setAside, image: card.print.image))
     }
 }
@@ -542,8 +543,10 @@ struct SealedDetailView: View {
                         if let product {
                             // Print runs change during a run (docs/05-pricing-and-market.md, Print runs).
                             let upcoming = store.upcomingPrintChanges.first { $0.slug == product.homeSlug }
-                            Text((product.isInPrint ? "In print" : "Out of print")
-                                 + (upcoming.map { " · \($0.inPrint ? "reprint" : "out of print") in \($0.day - store.day) days" } ?? ""))
+                            let printNote: String = upcoming.map { change in
+                                " · \(change.inPrint ? "reprint" : "out of print") in \(change.day - store.day) days"
+                            } ?? ""
+                            Text((product.isInPrint ? "In print" : "Out of print") + printNote)
                                 .font(.caption.monospaced())
                                 .foregroundStyle(product.isInPrint ? Theme.muted : Theme.green)
                             if store.hasUpgrade(.reprintRadar) {
@@ -578,24 +581,25 @@ struct SealedDetailView: View {
                                 HStack {
                                     Text("\(promo.name) · \(promo.num)").font(.subheadline)
                                     Spacer()
-                                    Text(money(promo.market ?? 0)).font(.subheadline.monospaced()).foregroundStyle(Theme.muted)
+                                    Text(quoteText(Quotes.price(of: promo.print), spread: promo.print.quoteSpread())).font(.subheadline.monospaced()).foregroundStyle(Theme.muted)
                                 }
                             }
                         }
                     }
                     DetailBox(title: "Prices") {
                         HStack(spacing: 0) {
-                            StatCell(label: "Sealed market", value: money(store.market(of: item)))
+                            StatCell(label: "Sealed market", value: quoteText(store.seenPrice(of: item), spread: item.quoteSpread))
                             StatCell(label: "Paid", value: money(item.paid))
                             if store.hasUpgrade(.evReadout), let product {
                                 let ev = store.expectedValue(of: product) * Double(item.caseUnits ?? 1)
-                                StatCell(label: "Open EV", value: money(ev), color: ev >= store.market(of: item) ? Theme.green : Theme.orange)
+                                StatCell(label: "Open EV", value: money(ev), color: ev >= store.seenPrice(of: item) ? Theme.green : Theme.orange)
                             }
                             if store.hasUpgrade(.evReadout) {
-                                let flip = store.flipMargin(market: store.market(of: item), cost: item.paid)
+                                let flip = store.flipMargin(market: store.seenPrice(of: item), cost: item.paid)
                                 StatCell(label: "Flip on eBay", value: money(flip), color: flip >= 0 ? Theme.green : Theme.orange)
                             }
                         }
+                        if let product { CompsLookupRow(spread: item.quoteSpread, product: product) }
                         if store.hasUpgrade(.evReadout) {
                             Text("Open EV: the expected value of the cards inside, from the pull rates and today's prices. Flip on eBay: the market price less what you paid, the eBay fee, and the shipping.")
                                 .font(.caption2).foregroundStyle(Theme.muted)
@@ -630,7 +634,7 @@ struct SealedDetailView: View {
                         Text("This item is in your PC. Tap Leave PC to rip or sell it.").font(.caption).foregroundStyle(Theme.muted)
                     }
                     ItemActions(kind: .sealed, ids: [item.id], stackIDs: Set(mates.map(\.id)), present: present) {
-                        if store.realMarket(of: item) >= Balance.auctionMinValue {
+                        if store.seenRealPrice(of: item) >= Balance.auctionMinValue {
                             ActionTile(title: "Auction", icon: "hammer") { auctionSealed = AuctionRequest(id: item.id) }
                                 .disabled(item.status != nil || item.setAside || item.isKnownFake)
                         }
@@ -660,8 +664,8 @@ struct SealedDetailView: View {
 
     /// The "Open the case" button, and what opening gives and costs.
     @ViewBuilder private func caseOpenBox(_ item: SealedItem, product: Product, units: Int) -> some View {
-        let caseMarket = store.realMarket(of: item)
-        let unitsMarket = product.market * Double(units)
+        let caseMarket = store.seenRealPrice(of: item)
+        let unitsMarket = Quotes.price(of: product) * Double(units)
         let premium = caseMarket - unitsMarket
         let openable: Bool = {
             switch item.status {
@@ -670,7 +674,7 @@ struct SealedDetailView: View {
             }
         }()
         DetailBox(title: "Open the case") {
-            Text("You get \(units) sealed \(product.name) at \(money(product.market)) each. The case trades at \(money(caseMarket)). "
+            Text("You get \(units) sealed \(product.name) at \(quoteText(Quotes.price(of: product), spread: product.quoteSpread)) each. The case trades at \(quoteText(caseMarket, spread: item.quoteSpread)). "
                  + "The \(units) units trade at \(money(unitsMarket)). "
                  + (premium > 0 ? "Opening ends the case premium." : "Opening adds \(money(-premium)) of value."))
                 .font(.subheadline)
@@ -732,7 +736,7 @@ struct BulkDetailView: View {
     var body: some View {
         if let group = store.data.bulk.first(where: { $0.id == id }) {
             let groups = Dictionary(grouping: group.cards) { "\($0.rarity) · \($0.variant)" }
-                .map { RarityGroup(name: $0.key, count: $0.value.count, value: $0.value.reduce(0) { $0 + ($1.market ?? 0) }) }
+                .map { RarityGroup(name: $0.key, count: $0.value.count, value: $0.value.reduce(0) { $0 + Quotes.price(of: $1) }) }
                 .sorted { $0.count > $1.count }
             ScrollView {
                 VStack(spacing: 14) {

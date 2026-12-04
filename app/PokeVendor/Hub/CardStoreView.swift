@@ -302,7 +302,7 @@ struct CardStoreView: View {
     private var shelvesBox: some View {
         let stock = store.storeStock
         let room = store.sealedRoom(stock.sealed)
-        let all = store.showItems(stock)
+        let all = store.showItems(stock).sorted(byKey: \.quoted, by: >)
         let value = all.reduce(0) { $0 + store.storePrice(item: $1) }
         let items = all.filter { item in
             switch shelfKind {
@@ -519,7 +519,7 @@ struct CardStoreView: View {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.name).font(.subheadline).lineLimit(2)
-                        Text("case mkt \(money(store.realMarket(of: item)))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                        Text("case mkt \(quoteText(store.seenRealPrice(of: item), spread: item.quoteSpread))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                     }
                     Spacer()
                     if item.onlineListing == nil {
@@ -573,7 +573,7 @@ struct CardStoreView: View {
     private func priceColumn(_ item: ShowItem, count: Int) -> some View {
         VStack(alignment: .trailing, spacing: 2) {
             Text(money(store.storePrice(item: item))).font(.subheadline.monospaced())
-            Text((count > 1 ? "each · " : "") + "mkt \(money(item.market))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+            Text((count > 1 ? "each · " : "") + "mkt \(quoteText(item.quoted, spread: store.quoteSpread(ofItem: item.id)))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
             if let listing = store.onlineListing(of: item.id) {
                 Text("also \(listing.channel.rawValue) \(money(listing.price))")
                     .font(.caption2.monospaced())
@@ -919,7 +919,7 @@ struct StockShelvesSheet: View {
 
     var body: some View {
         let stockable = store.stockable
-        let items = store.showItems(stockable)
+        let items = store.showItems(stockable).sorted(byKey: \.quoted, by: >)
         let stock = store.storeStock
         let cardRoom = max(0, store.storeCardSlots - store.storeCardsUsed)
         let room = store.sealedRoom(stock.sealed)
@@ -1013,7 +1013,7 @@ struct StockShelvesSheet: View {
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(money(store.storePrice(item: item))).font(.subheadline.monospaced())
-                    Text("mkt \(money(item.market))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                    Text("mkt \(quoteText(item.quoted, spread: store.quoteSpread(ofItem: item.id)))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                 }
             }
             .contentShape(Rectangle())

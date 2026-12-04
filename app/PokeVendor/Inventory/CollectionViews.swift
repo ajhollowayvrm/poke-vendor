@@ -12,8 +12,8 @@ struct PCSection: View {
     @Binding var selection: Set<UUID>
 
     var body: some View {
-        let sealed = store.data.sealed.filter(\.pc).sorted(byKey: { store.market(of: $0) }, by: >)
-        let cards = (store.data.slabs + store.data.raw).filter(\.pc).sorted(byKey: \.market, by: >)
+        let sealed = store.data.sealed.filter(\.pc).sorted(byKey: { store.seenPrice(of: $0) }, by: >)
+        let cards = (store.data.slabs + store.data.raw).filter(\.pc).sorted(byKey: \.seen, by: >)
         VStack(spacing: 0) {
             if sealed.isEmpty && cards.isEmpty {
                 EmptyTab(text: "Your PC is empty. Select items in Inventory and tap PC. PC items can go to shows and meets, "
@@ -31,7 +31,7 @@ struct PCSection: View {
                 TitledGroup(title: "Sealed", count: sealed.count, list: "pc") {
                     ForEach(stacks(sealed, key: store.stackKey)) { stack in
                         row(stack.ids, route: .sealed(stack.id)) {
-                            SealedRow(item: stack.items[0], market: store.market(of: stack.items[0]), count: stack.items.count,
+                            SealedRow(item: stack.items[0], market: store.seenPrice(of: stack.items[0]), count: stack.items.count,
                                       paid: stack.items.reduce(0) { $0 + $1.paid })
                         }
                     }
@@ -319,7 +319,7 @@ struct MasterSetDetailView: View {
     private func addAllMessage(_ cards: [OwnedCard], bulk: Int) -> String {
         let pc = cards.filter(\.pc).count
         let slabs = cards.filter { $0.grade != nil }.count
-        var lines = ["One copy of each missing print leaves Inventory. Market value \(money(cards.reduce(0) { $0 + $1.market }))."]
+        var lines = ["One copy of each missing print leaves Inventory. Market value \(money(cards.reduce(0) { $0 + $1.seen }))."]
         if bulk > 0 { lines.append("\(bulk) of the cards come from your bulk.") }
         if slabs > 0 { lines.append("\(slabs) of the cards \(slabs == 1 ? "is a slab" : "are slabs"). A raw copy goes in first when you have one.") }
         if pc > 0 { lines.append("\(pc) of the cards \(pc == 1 ? "comes" : "come") from your PC.") }
@@ -337,7 +337,7 @@ struct ShowcasePriceBox: View {
 
     var body: some View {
         let price = store.showcasePrice(card)
-        let market = card.realMarket
+        let market = card.seenRealPrice
         let share = market > 0 ? (price / market - 1) * 100 : 0
         let top = (Balance.showcaseBuyerTop.upperBound - 1) * 100
         DetailBox(title: GameStore.isInStore(card.status) ? "Store showcase price" : "Showcase price") {
@@ -356,14 +356,14 @@ struct ShowcasePriceBox: View {
                     Button("Reset") {
                         store.setShowcasePrice(card.id, nil)
                         // The default from the market, not from this view's old copy of the card.
-                        text = String(format: "%.2f", ShowSession.round(card.realMarket * Balance.showcaseDefaultPremium))
+                        text = String(format: "%.2f", ShowSession.round(card.seenRealPrice * Balance.showcaseDefaultPremium))
                     }
                     .font(.caption)
                     .buttonStyle(.borderless)
                 }
             }
-            Text(abs(share) < 0.5 ? "At market (\(money(market)))"
-                 : "\(Int(abs(share).rounded()))% \(share > 0 ? "over" : "under") market (\(money(market)))")
+            Text(abs(share) < 0.5 ? "At market (\(quoteText(market, spread: card.quoteSpread)))"
+                 : "\(Int(abs(share).rounded()))% \(share > 0 ? "over" : "under") market (\(quoteText(market, spread: card.quoteSpread)))")
                 .font(.caption.monospaced())
                 .foregroundStyle(share > top + 0.5 ? Theme.orange : Theme.cyan)
             Text(share > top + 0.5
@@ -415,12 +415,12 @@ struct ShowcaseSection: View {
             if showStore {
                 caseView(cards: store.storeShowcaseCards, value: store.storeShowcaseValue,
                          note: "The store showcase sells at the store at each card's price, and brings more customers. A card on the shelf goes in where it is. A personal card moves to the store.",
-                         candidates: (store.data.slabs + store.data.raw).filter { $0.market >= Balance.showcaseMinValue && store.storeShowcaseBlock($0) == nil }.sorted(byKey: \.market, by: >),
+                         candidates: (store.data.slabs + store.data.raw).filter { $0.seen >= Balance.showcaseMinValue && store.storeShowcaseBlock($0) == nil }.sorted(byKey: \.seen, by: >),
                          add: { store.addToStoreShowcase($0) })
             } else if store.hasUpgrade(.showcaseCase) {
                 caseView(cards: store.showcaseCards, value: store.showcaseValue,
                          note: "Bring the table showcase to a show for more visitors and whales. A whale can ask to buy a card at its price.",
-                         candidates: (store.data.slabs + store.data.raw).filter { $0.market >= Balance.showcaseMinValue && store.showcaseBlock($0) == nil }.sorted(byKey: \.market, by: >),
+                         candidates: (store.data.slabs + store.data.raw).filter { $0.seen >= Balance.showcaseMinValue && store.showcaseBlock($0) == nil }.sorted(byKey: \.seen, by: >),
                          add: { store.addToShowcase($0) })
             } else {
                 VStack(spacing: 10) {
@@ -466,7 +466,7 @@ struct ShowcaseSection: View {
                                 Text(card.grade?.label ?? card.condition.wear.short)
                                     .font(.caption.monospaced()).foregroundStyle(Theme.cyan)
                                 Text(money(store.showcasePrice(card))).font(.subheadline.monospaced().weight(.semibold))
-                                Text("mkt \(money(card.market))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                                Text("mkt \(quoteText(card.seen, spread: card.quoteSpread))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                             }
                             .padding(10)
                             .frame(maxWidth: .infinity)

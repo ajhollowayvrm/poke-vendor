@@ -444,15 +444,15 @@ struct GradeSheet: View {
                             Spacer()
                             VStack(alignment: .trailing) {
                                 if card.grade != nil {
-                                    Text("now \(money(card.market))\(card.isGradedEstimated ? " est." : "")").font(.caption.monospaced())
+                                    Text("now \(quoteText(card.seen, spread: card.quoteSpread))\(card.isGradedEstimated ? " est." : "")").font(.caption.monospaced())
                                 } else {
-                                    Text("raw \(money(card.market))\(card.print.marketEstimated == true ? " est." : "")").font(.caption.monospaced())
+                                    Text("raw \(quoteText(card.seen, spread: card.quoteSpread))\(card.print.marketEstimated == true ? " est." : "")").font(.caption.monospaced())
                                 }
                                 let tenKey = "\(company.rawValue.lowercased())10"
-                                let ten = card.print.gradedPrice(tenKey)
-                                Text("\(company.rawValue) 10 \(ten.map(money) ?? "—")\(card.print.isGradedEstimated(tenKey) ? " est." : "")").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                let ten = Quotes.price(of: card.print, graded: tenKey)
+                                Text("\(company.rawValue) 10 \(ten.map { quoteText($0, spread: card.print.quoteSpread(graded: tenKey)) } ?? "—")\(card.print.isGradedEstimated(tenKey) ? " est." : "")").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                                 if company == .bgs {
-                                    Text("Black Label \(card.print.blackLabelPrice.map(money) ?? "—") est.").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                    Text("Black Label \(card.print.seenBlackLabelPrice.map { quoteText($0, spread: card.print.quoteSpread(graded: "bgs10")) } ?? "—") est.").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                                 }
                             }
                         }
@@ -460,7 +460,7 @@ struct GradeSheet: View {
                         if company == .psa, let up = store.psaUpcharge(tier: tier.name, value: tenValue(card)) {
                             Text("Upcharge if PSA 10: +\(money(up.fee)), to \(up.tier.name)").font(.caption.monospaced()).foregroundStyle(Theme.orange)
                         }
-                        if company == .psa, let nine = card.print.gradedPrice("psa9"), let up = store.psaUpcharge(tier: tier.name, value: nine) {
+                        if company == .psa, let nine = Quotes.price(of: card.print, graded: "psa9"), let up = store.psaUpcharge(tier: tier.name, value: nine) {
                             Text("Upcharge if PSA 9: +\(money(up.fee)), to \(up.tier.name)").font(.caption.monospaced()).foregroundStyle(Theme.orange)
                         }
                         }
@@ -524,7 +524,7 @@ struct GradeSheet: View {
     }
 
     /// The PSA 10 value of a card: what an upcharge would follow if it gets the top grade.
-    private func tenValue(_ card: OwnedCard) -> Double { card.print.gradedPrice("psa10") ?? card.market }
+    private func tenValue(_ card: OwnedCard) -> Double { Quotes.price(of: card.print, graded: "psa10") ?? card.seen }
 
     /// Why the player cannot use this level now, or nil.
     private func tierBlock(_ tier: GradingTier, cards: Int) -> String? {

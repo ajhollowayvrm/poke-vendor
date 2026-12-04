@@ -82,7 +82,7 @@ struct RentalStockSheet: View {
     @State private var picked: Set<UUID> = []
 
     var body: some View {
-        let rows = store.rentableRows(spot)
+        let rows = store.rentableRows(spot).sorted(byKey: { store.seenPrice(ofItem: $0.id, market: $0.market) }, by: >)
         let room = spot.room - store.rentedCount(spot)
         NavigationStack {
             List {
@@ -98,7 +98,7 @@ struct RentalStockSheet: View {
                             Image(systemName: picked.contains(row.id) ? "checkmark.circle.fill" : "circle").foregroundStyle(Theme.cyan)
                             Text(row.name).font(.subheadline).lineLimit(1)
                             Spacer()
-                            Text(money(row.market)).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            Text(quoteText(store.seenPrice(ofItem: row.id, market: row.market), spread: store.quoteSpread(ofItem: row.id))).font(.caption.monospaced()).foregroundStyle(Theme.muted)
                         }
                     }
                     .buttonStyle(.plain)
@@ -136,15 +136,15 @@ struct RentalsView: View {
                             Text("\(store.rentedCount(spot)) of \(spot.room) spaces · rent \(money(spot.rent)) on \(GameCalendar.date(r.nextRentDay).text) · cut \(Int(spot.cut * 100))%")
                                 .font(.caption.monospaced()).foregroundStyle(Theme.muted)
                             Text("Sold \(r.sold) for \(money(r.revenue)) since \(GameCalendar.date(r.startDay).text).").font(.caption).foregroundStyle(Theme.muted)
-                            ForEach(store.rentedRows(spot)) { row in
+                            ForEach(store.rentedRows(spot).sorted(byKey: { store.seenPrice(ofItem: $0.id, market: $0.market) }, by: >)) { row in
                                 VStack(alignment: .leading, spacing: 4) {
                                     HStack {
                                         Text(row.name).font(.subheadline).lineLimit(1)
                                         Spacer()
-                                        Text("mkt \(money(row.market))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                        Text("mkt \(quoteText(store.seenPrice(ofItem: row.id, market: row.market), spread: store.quoteSpread(ofItem: row.id)))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                                     }
                                     HStack {
-                                        RentalPriceRow(id: row.id, item: row.item, market: row.market)
+                                        RentalPriceRow(id: row.id, item: row.item, market: store.seenPrice(ofItem: row.id, market: row.market))
                                         Spacer()
                                         if store.restockBlock(spot) == nil {
                                             Button("Take back") { store.takeFromRental([row.id], spot: spot) }

@@ -207,7 +207,7 @@ struct InventoryView: View {
                let charizard = SetLibrary.set("skyridge").prints.first(where: { $0.num == "146/144" && $0.variant == "Holo" }) {
                 store.addTestCard(charizard, slug: "skyridge")
             }
-            let top = rawInHand.filter { $0.status == nil }.sorted { $0.market > $1.market }.prefix(3)
+            let top = rawInHand.filter { $0.status == nil }.sorted(byKey: \.seen, by: >).prefix(3)
             if !top.isEmpty { gradeIDs = GradeRequest(ids: Set(top.map(\.id))) }
         }
         // Screenshot aid: `-mastersets` opens the Master sets section.
@@ -348,7 +348,7 @@ struct InventoryView: View {
                     SetGroup(slug: group.slug, count: group.items.reduce(0) { $0 + $1.items.count }, list: "inventory.sealed") {
                         ForEach(group.items) { stack in
                             rowButton(stack.ids, route: .sealed(stack.id)) {
-                                SealedRow(item: stack.items[0], market: store.market(of: stack.items[0]), count: stack.items.count,
+                                SealedRow(item: stack.items[0], market: store.seenPrice(of: stack.items[0]), count: stack.items.count,
                                           paid: stack.items.reduce(0) { $0 + $1.paid })
                             }
                             .contextMenu {
@@ -621,7 +621,7 @@ struct InventoryView: View {
         switch sort {
         case .newest, .condition: return items.sorted { $0.acquired > $1.acquired }
         // Sealed product has no PSA 10 price, so it sorts by value.
-        case .value, .psa10: return items.sorted(byKey: { store.market(of: $0) }, by: >)
+        case .value, .psa10: return items.sorted(byKey: { store.seenPrice(of: $0) }, by: >)
         case .setOrder: return items.sorted { $0.name < $1.name }
         }
     }
@@ -630,14 +630,14 @@ struct InventoryView: View {
         let items = cards.filter { filter.matches($0) }
         switch sort {
         case .newest: return items.sorted { $0.acquired > $1.acquired }
-        case .value: return items.sorted(byKey: \.market, by: >)
+        case .value: return items.sorted(byKey: \.seen, by: >)
         // A card with no PSA 10 price goes last. Value breaks a tie.
-        case .psa10: return items.sorted(byKey: { ($0.print.gradedPrice("psa10") ?? -1, $0.market) }) {
+        case .psa10: return items.sorted(byKey: { (Quotes.price(of: $0.print, graded: "psa10") ?? -1, $0.seen) }) {
             $0.0 != $1.0 ? $0.0 > $1.0 : $0.1 > $1.1
         }
         case .setOrder: return items.sorted { setOrder($0.print.num) < setOrder($1.print.num) }
         // A slab's condition is its grade, so slabs sort by value.
-        case .condition: return tab == .raw || tab == .grading ? items.sorted(by: store.conditionOrder) : items.sorted(byKey: \.market, by: >)
+        case .condition: return tab == .raw || tab == .grading ? items.sorted(by: store.conditionOrder) : items.sorted(byKey: \.seen, by: >)
         }
     }
 
@@ -1067,7 +1067,7 @@ struct SealedRow: View {
                     Text(item.name).font(.subheadline.weight(.medium)).lineLimit(2)
                     CountBadge(count: count)
                 }
-                Text(count > 1 ? "\(money(market)) each" : "\(item.packs) pack\(item.packs == 1 ? "" : "s")")
+                Text(count > 1 ? "\(quoteText(market, spread: item.quoteSpread)) each" : "\(item.packs) pack\(item.packs == 1 ? "" : "s")")
                     .font(.caption.monospaced())
                     .foregroundStyle(Theme.muted)
                 Tags(pc: item.pc, status: item.status, fake: item.fake, fakeKnown: item.isKnownFake, verified: item.isVerified, id: item.id,
@@ -1075,7 +1075,7 @@ struct SealedRow: View {
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 3) {
-                Text(money(market * Double(count))).font(.subheadline.monospaced().weight(.semibold))
+                Text(quoteText(market * Double(count), spread: item.quoteSpread)).font(.subheadline.monospaced().weight(.semibold))
                 Text("paid \(money(paid ?? item.paid))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
             }
         }
@@ -1126,11 +1126,11 @@ struct CardRow: View {
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 3) {
-                Text(money(card.market * Double(count))).font(.subheadline.monospaced().weight(.semibold))
+                Text(quoteText(card.seen * Double(count), spread: card.quoteSpread)).font(.subheadline.monospaced().weight(.semibold))
                 if count > 1 {
-                    Text("\(money(card.market)) each").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text("\(quoteText(card.seen, spread: card.quoteSpread)) each").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                 } else if let paid = card.paid {
-                    let gain = card.market - paid
+                    let gain = card.seen - paid
                     Text(signedMoney(gain)).font(.caption.monospaced())
                         .foregroundStyle(gain >= 0 ? Theme.green : Theme.orange)
                 } else {
@@ -1146,7 +1146,7 @@ struct GradedValueLine: View {
     let print: CardPrint
 
     private func value(_ key: String) -> String {
-        "\(print.gradedPrice(key).map(money) ?? "—")\(print.isGradedEstimated(key) ? " est." : "")"
+        "\(Quotes.price(of: print, graded: key).map { quoteText($0, spread: print.quoteSpread(graded: key)) } ?? "—")\(print.isGradedEstimated(key) ? " est." : "")"
     }
 
     var body: some View {

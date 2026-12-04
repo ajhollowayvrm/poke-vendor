@@ -150,6 +150,13 @@ struct LoansView: View {
 
     // MARK: - The pawn shop
 
+    /// The pawned item is in the ticket, not in Inventory, so the quote reads the item in the ticket.
+    private func ticketMarket(_ ticket: PawnTicket) -> String {
+        if let card = ticket.card { return quoteText(card.seen, spread: card.quoteSpread) }
+        if let item = ticket.sealed { return quoteText(store.seenPrice(of: item), spread: item.quoteSpread) }
+        return money(ticket.market)
+    }
+
     private var pawnBox: some View {
         DetailBox(title: "Pawn shop") {
             Text("The pawn shop lends \(Int(Balance.pawnLoanShare * 100))% of market and holds the item. Pay the loan and a \(Int(Balance.pawnFeeRate * 100))% fee within 4 weeks, or pay the fee for 4 more weeks. After that, the shop keeps the item. Your credit score does not change.")
@@ -161,7 +168,7 @@ struct LoansView: View {
                         Spacer()
                         Text(money(ticket.loan + ticket.fee)).font(.subheadline.monospaced().weight(.semibold))
                     }
-                    Text("Market \(money(ticket.market)) · last day \(ticket.dueDay + 1)")
+                    Text("Market \(ticketMarket(ticket)) · last day \(ticket.dueDay + 1)")
                         .font(.caption.monospaced())
                         .foregroundStyle(ticket.dueDay - store.day < Balance.loanWarningDays ? Theme.orange : Theme.muted)
                     HStack {
@@ -188,7 +195,7 @@ struct LoansView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(item.name).font(.subheadline).lineLimit(1)
-                            Text("Market \(money(item.market))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            Text("Market \(quoteText(store.seenPrice(ofItem: item.id, market: item.market), spread: store.quoteSpread(ofItem: item.id)))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                         }
                         Spacer()
                         Button("Pawn · \(money(store.pawnLoan(market: item.market)))") { pawnNote = store.pawn(item.id) }
