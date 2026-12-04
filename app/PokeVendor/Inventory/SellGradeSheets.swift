@@ -87,7 +87,7 @@ struct SellSheet: View {
     private func reference(_ line: Line) -> Double {
         guard line.isRaw, let card = store.card(line.id) else { return line.reference }
         let wear = wear(line)
-        return lineChannel(line) == .tcgplayer ? GameStore.tcgLowest(for: card.print, wear: wear, seen: true) : Quotes.price(of: card.print, wear: wear)
+        return lineChannel(line) == .tcgplayer ? card.scoped { GameStore.tcgLowest(for: $0, wear: wear, seen: true) } : card.scoped { Quotes.price(of: $0, wear: wear) }
     }
 
     /// The condition that a raw stack lists at.
@@ -444,15 +444,15 @@ struct GradeSheet: View {
                             Spacer()
                             VStack(alignment: .trailing) {
                                 if card.grade != nil {
-                                    Text("now \(quoteText(card.seen, spread: card.quoteSpread))\(card.isGradedEstimated ? " est." : "")").font(.caption.monospaced())
+                                    Text("now \(quoteText(card.seen, spread: card.quoteSpread))\(card.seenEstimated ? " est." : "")").font(.caption.monospaced())
                                 } else {
-                                    Text("raw \(quoteText(card.seen, spread: card.quoteSpread))\(card.print.marketEstimated == true ? " est." : "")").font(.caption.monospaced())
+                                    Text("raw \(quoteText(card.seen, spread: card.quoteSpread))\(card.seenEstimated ? " est." : "")").font(.caption.monospaced())
                                 }
                                 let tenKey = "\(company.rawValue.lowercased())10"
-                                let ten = Quotes.price(of: card.print, graded: tenKey)
-                                Text("\(company.rawValue) 10 \(ten.map { quoteText($0, spread: card.print.quoteSpread(graded: tenKey)) } ?? "—")\(card.print.isGradedEstimated(tenKey) ? " est." : "")").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                let ten = card.scoped { p in Quotes.price(of: p, graded: tenKey).map { quoteText($0, spread: p.quoteSpread(graded: tenKey)) } ?? "—" }
+                                Text("\(company.rawValue) 10 \(ten)\(card.scoped { $0.seenGradedEstimated(tenKey) } ? " est." : "")").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                                 if company == .bgs {
-                                    Text("Black Label \(card.print.seenBlackLabelPrice.map { quoteText($0, spread: card.print.quoteSpread(graded: "bgs10")) } ?? "—") est.").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                    Text("Black Label \(card.scoped { p in p.seenBlackLabelPrice.map { quoteText($0, spread: p.quoteSpread(graded: "bgs10")) } ?? "—" }) est.").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                                 }
                             }
                         }
@@ -460,7 +460,7 @@ struct GradeSheet: View {
                         if company == .psa, let up = store.psaUpcharge(tier: tier.name, value: tenValue(card)) {
                             Text("Upcharge if PSA 10: +\(money(up.fee)), to \(up.tier.name)").font(.caption.monospaced()).foregroundStyle(Theme.orange)
                         }
-                        if company == .psa, let nine = Quotes.price(of: card.print, graded: "psa9"), let up = store.psaUpcharge(tier: tier.name, value: nine) {
+                        if company == .psa, let nine = card.scoped({ Quotes.price(of: $0, graded: "psa9") }), let up = store.psaUpcharge(tier: tier.name, value: nine) {
                             Text("Upcharge if PSA 9: +\(money(up.fee)), to \(up.tier.name)").font(.caption.monospaced()).foregroundStyle(Theme.orange)
                         }
                         }
@@ -524,7 +524,7 @@ struct GradeSheet: View {
     }
 
     /// The PSA 10 value of a card: what an upcharge would follow if it gets the top grade.
-    private func tenValue(_ card: OwnedCard) -> Double { Quotes.price(of: card.print, graded: "psa10") ?? card.seen }
+    private func tenValue(_ card: OwnedCard) -> Double { card.scoped { Quotes.price(of: $0, graded: "psa10") } ?? card.seen }
 
     /// Why the player cannot use this level now, or nil.
     private func tierBlock(_ tier: GradingTier, cards: Int) -> String? {

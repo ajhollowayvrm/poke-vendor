@@ -177,3 +177,18 @@ The helpers are in `Support/QuotedPrice.swift`.
   about 2 ms more than the true total (`-bench`: "totals").
 - **A test that turns the flag on or off** sets it back to on at the end. The memoized totals do not clear when the
   flag changes, so such a test changes the data first.
+
+## Dealers and error cards (second review, 2026-12-04)
+
+- **A dealer ignores the comps of the player.** A dealer price starts from `Quotes.dealerQuote(of:)` or
+  `Quotes.dealerRatio(of:)`. These use the lag of 2 days, the full spread, and no lookup, so the subscription and a
+  lookup do not move a dealer price. `Quotes.asDealer { }` runs any quote read in this view. The cache has its own key
+  for it. The paths: `Market.offers`, `shelf`, `buyIns`, `displayCase`, `plugOffers`, the rival table, `VendorFloor`,
+  the stashes, the saved items of a contact, and the hunting stock. The player's own view keeps the player's quote.
+- **The auction gate reads the quote.** `auctionBlock` and the Auction tile read the same quote. The consignment is the
+  decision of the player. The hammer price reads the true price.
+- **An error card shows the normal print until the player sees the error.** Until the Error card guide, or one day of
+  ownership for a card of the player, the quote, the spread, the "est." mark, and the graded grid are those of the
+  normal print (`Quotes.seenPrint`). A card of the player reads them inside `Quotes.withErrors(known: errorKnown)`
+  (`OwnedCard.seenRealPrice`, `seenRaw`, `scoped`). Goods that the player does not own (a table, a lot) read them inside
+  `Quotes.asListing`. A dealer and a buyer use the true price. The cache key holds the dealer view and the error view.

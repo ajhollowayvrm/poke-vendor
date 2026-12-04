@@ -231,10 +231,15 @@ extension GameStore {
     /// The unreported gross of the 12 quarters that an audit checks, up to the quarter that just ended.
     var unreportedTotal: Double { (data.taxes.unreportedByQuarter ?? [:]).values.reduce(0, +) }
 
-    /// The chance of an audit at the next income tax date: 1%, plus 1% for each $5,000 of unreported gross in the last
+    /// The chance of an audit roll on this day: 1%, plus 1% for each $5,000 of unreported gross in the last
     /// 4 quarters, up to 20%.
-    var auditChance: Double {
-        let last = taxQuarter(data.day) - 1
+    var auditChance: Double { auditChance(through: taxQuarter(data.day) - 1) }
+
+    /// The chance at the next tax date, for the screen. It counts the current quarter too, because the next roll (at the end
+    /// of this quarter) uses the quarters up to the current one.
+    var auditChanceAtNextDate: Double { auditChance(through: taxQuarter(data.day)) }
+
+    private func auditChance(through last: Int) -> Double {
         let recent = (data.taxes.unreportedByQuarter ?? [:]).filter { $0.key > last - Balance.auditChanceQuarters && $0.key <= last }
             .values.reduce(0, +)
         let steps = (recent / Balance.auditStepGross).rounded(.down)

@@ -213,7 +213,7 @@ struct CardDetailView: View {
                                 .font(.system(size: 10, weight: .semibold))
                                 .foregroundStyle(Theme.muted)
                             Spacer()
-                            if card.isGradedEstimated || (card.grade == nil && card.print.marketEstimated == true) {
+                            if card.seenEstimated {
                                 Text("est.").font(.caption).foregroundStyle(Theme.muted)
                             }
                             Text(quoteText(card.seen, spread: card.quoteSpread)).font(.title3.monospaced().weight(.semibold))
@@ -222,10 +222,10 @@ struct CardDetailView: View {
                             HStack {
                                 Text("RAW").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
                                 Spacer()
-                                Text(quoteText(Quotes.price(of: card.print), spread: card.print.quoteSpread())).font(.subheadline.monospaced())
+                                Text(quoteText(card.seenRaw, spread: card.seenRawSpread)).font(.subheadline.monospaced())
                             }
                         }
-                        GradedPricesGrid(print: card.print)
+                        GradedPricesGrid(print: card.print, errorKnown: card.errorKnown)
                         CompsLookupRow(spread: card.quoteSpread, print: card.print)
                     }
                     ConditionBox(card: card)

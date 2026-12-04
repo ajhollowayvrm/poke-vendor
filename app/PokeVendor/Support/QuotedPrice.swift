@@ -42,10 +42,13 @@ extension OwnedCard {
     /// The shown spread of the card's price.
     var quoteSpread: Double {
         guard Balance.quotesOn else { return 0 }
-        guard let grade else { return print.quoteSpread(wear: condition.wear) }
-        let key = grade.blackLabel ? "bgs10" : grade.pristine ? "cgc10" : grade.priceKey
-        let spread = (print.graded[key] ?? nil) == nil ? Balance.quoteSpreadSlabEstimated : Quotes.spread(of: print, graded: key)
-        return Quotes.shown(print.isErrorCard ? Balance.quoteSpreadError : spread, key: print.quoteKey)
+        return Quotes.withErrors(known: errorKnown) {
+            guard let grade else { return print.quoteSpread(wear: condition.wear) }
+            let key = grade.blackLabel ? "bgs10" : grade.pristine ? "cgc10" : grade.priceKey
+            let shown = Quotes.seenPrint(print)
+            let spread = (shown.graded[key] ?? nil) == nil ? Balance.quoteSpreadSlabEstimated : Quotes.spread(of: shown, graded: key)
+            return Quotes.shown(spread, key: print.quoteKey)
+        }
     }
 }
 
@@ -67,7 +70,7 @@ extension VendorGoods {
         switch self {
         case .single(let print, _, let condition): return print.quoteSpread(wear: condition.wear)
         case .slab(let print, let slug, let grade):
-            return OwnedCard(print: print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, grade: grade).quoteSpread
+            return Quotes.asListing { OwnedCard(print: print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, grade: grade).quoteSpread }
         case .sealed(let product): return product.quoteSpread
         case .mystery: return 0
         }
@@ -244,6 +247,11 @@ extension RipCard {
 }
 
 extension CardPrint {
+    /// The "est." mark of a graded price and of the raw price, for a print that the player does not own. An error that the
+    /// player cannot see is marked as the normal print.
+    func seenGradedEstimated(_ key: String) -> Bool { Quotes.seenPrint(self).isGradedEstimated(key) }
+    var seenMarketEstimated: Bool { Quotes.seenPrint(self).marketEstimated == true }
+
     /// The quote of the CGC Pristine 10 price, from the quotes of the CGC 10 and the PSA 10.
     var seenCgcPristinePrice: Double? {
         Quotes.price(of: self, graded: "cgc10").map { OwnedCard.cgcPristinePrice(cgc10: $0, psa10: Quotes.price(of: self, graded: "psa10")) }

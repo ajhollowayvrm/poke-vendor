@@ -140,7 +140,7 @@ extension GameStore {
         if card.pc { return "The slab is in your PC." }
         if card.inMasterSet { return "The slab is in a master set." }
         if card.isKnownFake { return "You know the slab is a fake." }
-        if card.realMarket < Balance.auctionMinValue { return "The house takes slabs of \(money(Balance.auctionMinValue)) or more." }
+        if card.seenRealPrice < Balance.auctionMinValue { return "The house takes slabs of \(money(Balance.auctionMinValue)) or more." }
         if let until = data.auctionBans[house.rawValue], data.day < until {
             return "\(house.rawValue) refuses your consignments until day \(until + 1)."
         }
@@ -169,7 +169,7 @@ extension GameStore {
         if item.status != nil { return "The item has a status." }
         if item.setAside { return "The item is set aside." }
         if item.isKnownFake { return "You know the item is resealed." }
-        if realMarket(of: item) < Balance.auctionMinValue { return "The house takes sealed product of \(money(Balance.auctionMinValue)) or more." }
+        if seenRealPrice(of: item) < Balance.auctionMinValue { return "The house takes sealed product of \(money(Balance.auctionMinValue)) or more." }
         if let until = data.auctionBans[house.rawValue], data.day < until {
             return "\(house.rawValue) refuses your consignments until day \(until + 1)."
         }

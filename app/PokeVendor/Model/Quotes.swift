@@ -52,6 +52,7 @@ enum Quotes {
         let key: String
         let base: UInt64
         let tag: String
+        let mode: Int
     }
 
     nonisolated(unsafe) private static var cacheStamp = Stamp(version: -1, today: -1, state: -1, on: false)
@@ -64,21 +65,68 @@ enum Quotes {
             cache = [:]
             cacheStamp = stamp
         }
-        let k = CacheKey(key: key, base: (base ?? -1).bitPattern, tag: tag)
+        let k = CacheKey(key: key, base: (base ?? -1).bitPattern, tag: tag, mode: (dealerView ? 1 : 0) | (errorsVisible ? 2 : 0))
         if let hit = cache[k] { return hit }
         let value = compute()
         cache[k] = value
         return value
     }
 
+    /// True inside `asDealer`: a quote ignores the subscription and the lookups of the player.
+    nonisolated(unsafe) private static var dealerView = false
+
+    /// Runs `body` with the quote of a dealer: always the lag of 2 days, the full spread, and no lookup. A dealer does not
+    /// read the comps of the player, so a lookup or the subscription does not move a dealer price. The cache has its own
+    /// key for it.
+    static func asDealer<T>(_ body: () -> T) -> T {
+        let before = dealerView
+        dealerView = true
+        defer { dealerView = before }
+        return body()
+    }
+
+    /// The player has the Error card guide. `GameStore.syncQuotes` sets it.
+    nonisolated(unsafe) static var errorGuide = false { didSet { state &+= 1 } }
+    nonisolated(unsafe) private static var errorOverride: Bool?
+    nonisolated(unsafe) private static var listingScope = false
+
+    /// A quote shows the error price of an error print only when the player can see the error: the Error card guide, or a
+    /// card that the player owned for a day (`withErrors`). Until then the quote, its spread, and its labels are those of
+    /// the normal print. A dealer knows the error. The buyers pay the true price whatever the player sees.
+    private static var errorsVisible: Bool { dealerView || (errorOverride ?? errorGuide) }
+
+    /// The print that the player sees: an error print that the player cannot see is its normal print.
+    static func seenPrint(_ print: CardPrint) -> CardPrint { print.isErrorCard && !errorsVisible ? print.naivePrint : print }
+
+    /// Runs `body` for a card of the player: the error shows when `known` is true. Inside `asListing` it does nothing.
+    static func withErrors<T>(known: Bool, _ body: () -> T) -> T {
+        guard !listingScope else { return body() }
+        let before = errorOverride
+        errorOverride = known
+        defer { errorOverride = before }
+        return body()
+    }
+
+    /// Runs `body` for goods that the player does not own (a table, a lot, a shop). Only the Error card guide shows the error.
+    static func asListing<T>(_ body: () -> T) -> T {
+        let (beforeScope, beforeOverride) = (listingScope, errorOverride)
+        listingScope = true
+        errorOverride = nil
+        defer { (listingScope, errorOverride) = (beforeScope, beforeOverride) }
+        return body()
+    }
+
+    /// The subscription, as the quote reads it.
+    private static var compsActive: Bool { comps && !dealerView }
+
     /// The days that the quote is behind the true price.
-    static var lag: Int { comps ? 0 : Balance.quoteLagDays }
+    static var lag: Int { compsActive ? 0 : Balance.quoteLagDays }
 
     /// The day of the quote: the true price of this day.
     static var quoteDay: Int { PriceCycle.today - lag }
 
     /// The player looked up the true price of this item today.
-    static func isRevealed(_ key: String) -> Bool { !lookups.isEmpty && lookups[key] == PriceCycle.today }
+    static func isRevealed(_ key: String) -> Bool { !dealerView && !lookups.isEmpty && lookups[key] == PriceCycle.today }
 
     /// One roll in -1...1 for an item and a week. The hash is stable between launches (FNV-1a in `PriceCycle.hash`,
     /// then the run's seed). It never holds the grade.
@@ -98,7 +146,7 @@ enum Quotes {
 
     /// The factor of a quote: 1 plus the spread times the roll. The subscription halves the spread.
     static func band(_ spread: Double, id: String) -> Double {
-        1 + spread * (comps ? Balance.compsSpreadFactor : 1) * roll(id)
+        1 + spread * (compsActive ? Balance.compsSpreadFactor : 1) * roll(id)
     }
 
     static func money(_ value: Double) -> Double { value > 0 ? max(0.01, (value * 100).rounded() / 100) : 0 }
@@ -107,7 +155,8 @@ enum Quotes {
 
     /// The spread of a raw card in a condition. `nearMint` is the Near Mint price that the quote starts from.
     static func spread(of print: CardPrint, wear: Wear = .nearMint, nearMint: Double? = nil) -> Double {
-        if print.isErrorCard { return Balance.quoteSpreadError }
+        let print = seenPrint(print)
+        if errorsVisible && print.isErrorCard { return Balance.quoteSpreadError }
         if wear != .nearMint { return Balance.quoteSpreadPlayed }
         let base = nearMint ?? print.market(day: quoteDay) ?? 0
         return base >= Balance.quoteDearFrom ? Balance.quoteSpreadRawDear : Balance.quoteSpreadRawCheap
@@ -115,7 +164,8 @@ enum Quotes {
 
     /// The spread of a graded price: 10% for a real price, 25% for an estimate.
     static func spread(of print: CardPrint, graded key: String) -> Double {
-        if print.isErrorCard { return Balance.quoteSpreadError }
+        let print = seenPrint(print)
+        if errorsVisible && print.isErrorCard { return Balance.quoteSpreadError }
         return print.isGradedEstimated(key) ? Balance.quoteSpreadSlabEstimated : Balance.quoteSpreadSlabReal
     }
 
@@ -128,11 +178,12 @@ enum Quotes {
     /// The quote of a raw card in a condition. A graded card has no condition: use `price(of:graded:)`.
     static func price(of print: CardPrint, wear: Wear = .nearMint) -> Double {
         guard Balance.quotesOn else { return (print.market ?? 0) * wear.valueFactor }
-        let id = print.quoteKey
-        guard !isRevealed(id) else { return (print.market ?? 0) * wear.valueFactor }
-        return cached(id, base: print.baseMarket, "w" + wear.rawValue) {
-            let base = print.market(day: quoteDay) ?? 0
-            return money(base * wear.valueFactor * band(spread(of: print, wear: wear, nearMint: base), id: id))
+        let shown = seenPrint(print)
+        let id = shown.quoteKey
+        guard !isRevealed(print.quoteKey), !isRevealed(id) else { return (shown.market ?? 0) * wear.valueFactor }
+        return cached(id, base: shown.baseMarket, "w" + wear.rawValue) {
+            let base = shown.market(day: quoteDay) ?? 0
+            return money(base * wear.valueFactor * band(spread(of: shown, wear: wear, nearMint: base), id: id))
         }
     }
 
@@ -140,9 +191,10 @@ enum Quotes {
     /// A quoted grade is never under the quoted grade below it (same company).
     static func price(of print: CardPrint, graded key: String) -> Double? {
         guard Balance.quotesOn else { return print.gradedPrice(key) }
-        let id = print.quoteKey
-        guard !isRevealed(id) else { return print.gradedPrice(key) }
-        let value = cached(id, base: print.baseMarket, "g" + key) { gradedQuote(of: print, graded: key) ?? -1 }
+        let shown = seenPrint(print)
+        let id = shown.quoteKey
+        guard !isRevealed(print.quoteKey), !isRevealed(id) else { return shown.gradedPrice(key) }
+        let value = cached(id, base: shown.baseMarket, "g" + key) { gradedQuote(of: shown, graded: key) ?? -1 }
         return value < 0 ? nil : value
     }
 
@@ -158,7 +210,7 @@ enum Quotes {
         }.sorted { $0.number < $1.number }
         for rung in ladder {
             guard let raw = print.gradedPrice(rung.key, day: quoteDay) else { continue }
-            var quote = money(raw * (1 + spread(of: print, graded: rung.key) * (comps ? Balance.compsSpreadFactor : 1) * roll))
+            var quote = money(raw * (1 + spread(of: print, graded: rung.key) * (compsActive ? Balance.compsSpreadFactor : 1) * roll))
             if best > 0, raw > below + 0.0001 {
                 // A grade that is truly above the grade below is quoted strictly above it (a 10 is always above its 9).
                 if quote <= best { quote = max(best + 0.01, money(best * raw / below)) }
@@ -185,6 +237,12 @@ enum Quotes {
         return today > 0 ? money(truth * price(of: product) / today) : truth
     }
 
+    /// The quote that a dealer uses (a vendor, a rival, an online store, a shop). It ignores the comps of the player.
+    static func dealerQuote(of print: CardPrint, wear: Wear = .nearMint) -> Double { asDealer { price(of: print, wear: wear) } }
+    static func dealerQuote(of product: Product) -> Double { asDealer { price(of: product) } }
+    static func dealerQuote(of product: Product, units: Int) -> Double { asDealer { price(of: product, units: units) } }
+    static func dealerRatio(of goods: VendorGoods, caseUnits: Int? = nil) -> Double { asDealer { ratio(of: goods, caseUnits: caseUnits) } }
+
     /// The quote of an item as a share of its true price, for an item that holds only the true price. 1 with the flag off.
     static func ratio(of goods: VendorGoods, caseUnits: Int? = nil) -> Double {
         guard Balance.quotesOn else { return 1 }
@@ -194,7 +252,7 @@ enum Quotes {
             return share(price(of: print, wear: condition.wear), (print.market ?? 0) * condition.wear.valueFactor)
         case .slab(let print, let slug, let grade):
             let card = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, grade: grade)
-            return share(card.seenRealPrice, card.realMarket)
+            return asListing { share(card.seenRealPrice, card.realMarket) }
         case .sealed(let product):
             if let units = caseUnits { return share(price(of: product, units: units), CaseMath.market(product, units: units)) }
             return share(price(of: product), product.market)
@@ -207,7 +265,7 @@ enum Quotes {
     /// noise is rolled once, because the ask is stored. With the flag off it is the market, and no random call runs.
     static func vendorBase(_ market: Double, goods: VendorGoods, caseUnits: Int? = nil) -> Double {
         guard Balance.quotesOn else { return market }
-        return dealerPrice(market * ratio(of: goods, caseUnits: caseUnits), noise: Double.random(in: -1...1))
+        return dealerPrice(market * dealerRatio(of: goods, caseUnits: caseUnits), noise: Double.random(in: -1...1))
     }
 
     /// "psa9_5" is ("psa", 9.5).
@@ -230,11 +288,24 @@ enum Quotes {
 }
 
 extension OwnedCard {
-    /// The quote of this card as if it were real. With the flag off it is `realMarket`.
+    /// The player can see the error of this card: the Error card guide, or one day of ownership (`GameStore.errorSeen`).
+    var errorKnown: Bool { Quotes.errorGuide || PriceCycle.today > acquiredDay }
+
+    /// The quote of this card as if it were real. With the flag off it is `realMarket`. An error that the player
+    /// cannot see yet is quoted as the normal print.
     var seenRealPrice: Double {
         guard Balance.quotesOn else { return realMarket }
+        return Quotes.withErrors(known: errorKnown) { quotedRealPrice }
+    }
+
+    private var quotedRealPrice: Double {
+        let print = Quotes.seenPrint(self.print)
         guard let grade else { return Quotes.price(of: print, wear: condition.wear) }
-        if Quotes.isRevealed(print.quoteKey) { return realMarket }
+        if Quotes.isRevealed(self.print.quoteKey) || Quotes.isRevealed(print.quoteKey) {
+            var shown = self
+            shown.print = print
+            return shown.realMarket
+        }
         if grade.blackLabel, let bgs10 = Quotes.price(of: print, graded: "bgs10") {
             return Self.blackLabelPrice(bgs10: bgs10, psa10: Quotes.price(of: print, graded: "psa10"))
         }
@@ -246,6 +317,22 @@ extension OwnedCard {
         let raw = print.market(day: Quotes.quoteDay) ?? 0
         let estimate = Self.fallbackGradedPrice(raw: raw, grade: grade)
         return Quotes.money(estimate * Quotes.band(Balance.quoteSpreadSlabEstimated, id: print.quoteKey))
+    }
+
+    /// Runs `body` on the card's print with the error shown as the player sees it. Use it for a price read of the card's print.
+    func scoped<T>(_ body: (CardPrint) -> T) -> T { Quotes.withErrors(known: errorKnown) { body(print) } }
+
+    /// The raw quote of the card's print, and its shown spread, as the player sees them (a slab shows its raw price too).
+    var seenRaw: Double { Quotes.withErrors(known: errorKnown) { Quotes.price(of: print) } }
+    var seenRawSpread: Double { Quotes.withErrors(known: errorKnown) { print.quoteSpread() } }
+
+    /// The "est." mark of the card's price, as the player sees it.
+    var seenEstimated: Bool {
+        Quotes.withErrors(known: errorKnown) {
+            let print = Quotes.seenPrint(self.print)
+            guard let grade else { return print.marketEstimated == true }
+            return print.isGradedEstimated(grade.priceKey)
+        }
     }
 }
 
@@ -267,6 +354,7 @@ extension GameStore {
     /// Sends the comps subscription and today's lookups to the quotes. Call it after a change to either.
     func syncQuotes() {
         Quotes.comps = hasUpgrade(.compsSubscription)
+        Quotes.errorGuide = hasUpgrade(.errorGuide)
         Quotes.lookups = data.compsLookups ?? [:]
     }
 

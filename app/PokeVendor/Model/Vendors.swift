@@ -377,7 +377,7 @@ enum VendorFloor {
                let p = casePool.randomElement(),
                let units = CaseMath.units(p) {
                 let market = CaseMath.market(p, units: units)
-                var item = VendorItem(goods: .sealed(p), price: price(market, kind, quote: Quotes.price(of: p, units: units)), market: market)
+                var item = VendorItem(goods: .sealed(p), price: price(market, kind, quote: Quotes.dealerQuote(of: p, units: units)), market: market)
                 item.caseUnits = units
                 items.append(item)
             }
@@ -443,7 +443,7 @@ enum VendorFloor {
         let priced = kind.isNaiveSeller ? print.naivePrint : print
         let market = (priced.market ?? 0) * condition.wear.valueFactor
         return VendorItem(goods: .single(print, slug: slug, condition: condition),
-                          price: price(market, kind, quote: Quotes.price(of: priced, wear: condition.wear)), market: market)
+                          price: price(market, kind, quote: Quotes.dealerQuote(of: priced, wear: condition.wear)), market: market)
     }
 
     private static func slab(from sets: [String], kind: VendorKind) -> VendorItem? {
@@ -452,7 +452,7 @@ enum VendorFloor {
         let grade: Double = [6.0, 7, 8, 8, 9, 9, 10].randomElement() ?? 8
         let slabGrade = SlabGrade(company: company, grade: grade)
         let card = OwnedCard(print: kind.isNaiveSeller ? print.naivePrint : print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, grade: slabGrade)
-        return VendorItem(goods: .slab(print, slug: slug, grade: slabGrade), price: price(card.market, kind, quote: card.seenRealPrice), market: card.market)
+        return VendorItem(goods: .slab(print, slug: slug, grade: slabGrade), price: price(card.market, kind, quote: Quotes.asDealer { card.seenRealPrice }), market: card.market)
     }
 
     /// The sets for one sealed pick: vintage, older, or modern, by these shares. The rest is modern.
@@ -471,7 +471,7 @@ enum VendorFloor {
     private static func sealed(from sets: [String], kind: VendorKind, maxMarket: Double = .infinity) -> VendorItem? {
         guard let product = SetLibrary.randomProduct(in: sets, where: { $0.market > 0 && $0.market <= maxMarket }) else { return nil }
         let market = product.market
-        return VendorItem(goods: .sealed(product), price: price(market, kind, quote: Quotes.price(of: product)), market: market)
+        return VendorItem(goods: .sealed(product), price: price(market, kind, quote: Quotes.dealerQuote(of: product)), market: market)
     }
 
     /// A hit from the sets. Cheaper cards are more common, so a big card is a real find.

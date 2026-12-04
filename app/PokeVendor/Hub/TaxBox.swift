@@ -34,7 +34,7 @@ struct TaxBox: View {
                 }
             }
             if store.unreportedTotal >= 0.01 {
-                Text("Cash sales not reported: \(money(store.unreportedTotal)). Audit chance at the next tax date: \(Int((store.auditChance * 100).rounded()))%.")
+                Text("Cash sales not reported: \(money(store.unreportedTotal)). Audit chance at the next tax date: \(Int((store.auditChanceAtNextDate * 100).rounded()))%.")
                     .font(.caption).foregroundStyle(Theme.orange)
             }
             Divider().overlay(Theme.line)

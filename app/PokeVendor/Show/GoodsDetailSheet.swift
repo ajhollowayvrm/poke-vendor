@@ -87,7 +87,7 @@ struct GoodsDetailSheet: View {
                 color: (item.seen ?? .infinity) > item.price ? Theme.green : Theme.text)
             if let seen = item.seen {
                 row(card.grade == nil ? "THIS COPY" : "THIS SLAB", quoteText(seen, spread: item.quoteSpread),
-                    note: card.grade == nil && card.print.marketEstimated == true ? "est." : nil)
+                    note: card.grade == nil && card.print.seenMarketEstimated ? "est." : nil)
             }
             // The worn copy's market is a share of the Near Mint price.
             if let condition = card.condition, condition.wear != .nearMint, card.print.market != nil {

@@ -1552,6 +1552,14 @@ final class GameTests {
         check(store.data.auctionPayouts.count == payouts + 1 && !store.data.sealed.contains { $0.id == item.id }, "the sealed item did not sell at the house")
         check(store.data.sealed.first { $0.id == fake.id }?.isKnownFake == true && store.data.auctionBans[AuctionHouse.heritage.rawValue] != nil,
               "a resealed item passed the house's check")
+        // The gate reads the quote, like the Auction tile. It does not leak the true price.
+        let near = SetLibrary.catalog.filter { $0.market > Balance.auctionMinValue * 0.6 && $0.market < Balance.auctionMinValue * 1.6 }
+        let split = near.first { (Quotes.price(of: $0) >= Balance.auctionMinValue) != ($0.market >= Balance.auctionMinValue) } ?? near.first
+        if let split, let gated = store.addTestProduct(split.id) {
+            store.data.auctionBans = [:]
+            check((store.auctionBlock(.goldin, sealed: gated) == nil) == (store.seenRealPrice(of: gated) >= Balance.auctionMinValue),
+                  "the auction gate and the Auction tile disagree on \(split.name)")
+        }
     }
 
     /// A quit job stays quit after the save loads.
@@ -2601,6 +2609,24 @@ final class GameTests {
         store.syncMarket()
         let warm = PriceCycle.walk(key, tier: .mid, day: 41)
         check(abs(warm - PriceCycle.walkCold(key, tier: .mid, day: 41)) < 1e-12, "a warm walk differs from a cold one")
+
+        // Two prints can share a key and have different tiers (an error print and its normal print). The read order must
+        // not change a price. Each order starts from fresh caches (a new seed clears them).
+        let shared = PriceCycle.hash("test-shared-key")
+        func sharedReads(first: StepTier, second: StepTier) -> (Double, Double) {
+            store.data.marketSeed = 4_243
+            store.syncMarket()
+            store.data.marketSeed = 4_242
+            store.syncMarket()
+            let a = PriceCycle.walk(shared, tier: first, day: 41)
+            let b = PriceCycle.walk(shared, tier: second, day: 41)
+            return (a, b)
+        }
+        let forward = sharedReads(first: .mid, second: .top)
+        let reverse = sharedReads(first: .top, second: .mid)
+        check(forward.0 == reverse.1 && forward.1 == reverse.0, "the read order changed a walk that two tiers share")
+        check(abs(forward.0 - PriceCycle.walkCold(shared, tier: .mid, day: 41)) < 1e-12
+              && abs(forward.1 - PriceCycle.walkCold(shared, tier: .top, day: 41)) < 1e-12, "a shared key gave a walk of the wrong tier")
 
         // A card under $1 stays flat. 2,000 price reads are fast.
         let prints = SetLibrary.set("prismatic-evolutions").prints + SetLibrary.set("base-set").prints + SetLibrary.set("evolving-skies").prints
@@ -6580,6 +6606,31 @@ final class GameTests {
             var card = OwnedCard(print: error, setSlug: "gym-challenge", acquired: .now, paid: 100, ripID: nil)
             card.acquiredDay = 10
             check(!store.errorSeen(card), "the error showed on the day the card came in")
+            // An error that the player cannot see has the quote, the spread, and the labels of the normal print.
+            let quotesWere = Balance.quotesOn
+            Balance.quotesOn = true
+            store.syncMarket()
+            store.syncQuotes()
+            if let normal = error.normalPrint {
+                check(Quotes.price(of: error) == Quotes.price(of: normal) && Quotes.price(of: error, graded: "psa10") == Quotes.price(of: normal, graded: "psa10"),
+                      "a quote of an error print not yet seen differs from its normal print")
+                check(error.quoteSpread() == normal.quoteSpread() && error.quoteSpread(graded: "psa10") == normal.quoteSpread(graded: "psa10"),
+                      "the spread of an error print not yet seen differs from its normal print")
+                check(card.seenRealPrice == Quotes.price(of: normal) && card.seenRaw == Quotes.price(of: normal) && card.quoteSpread == normal.quoteSpread(),
+                      "a card with an error not yet seen shows its error price")
+                check(card.market == (error.market ?? 0), "an error card is not worth its true price to a buyer")
+                check(Quotes.dealerQuote(of: error) == Quotes.asDealer { Quotes.price(of: error) }, "the dealer quote of an error print is not its own")
+                store.data.day = 11
+                store.syncMarket()
+                if (error.market ?? 0) != (normal.market ?? 0) {
+                    check(card.seenRealPrice != Quotes.price(of: normal), "a card with a seen error shows the normal price")
+                }
+                check(card.seenRealPrice == Quotes.withErrors(known: true) { Quotes.price(of: error) }, "a card with a seen error shows the wrong quote")
+                store.data.day = 10
+                store.syncMarket()
+            }
+            Balance.quotesOn = quotesWere
+            store.syncQuotes()
             store.data.day = 11
             check(store.errorSeen(card), "the error did not show after one day")
             store.data.day = 10
@@ -6696,6 +6747,27 @@ final class GameTests {
         } else {
             check(false, "no print had a quote different from its price")
         }
+        // A dealer ignores the comps of the player: a lookup or the subscription does not move a dealer price.
+        let product = SetLibrary.catalog.first { $0.market > 5 && $0.isInPrint }
+        Quotes.comps = false
+        Quotes.lookups = [:]
+        let dealerBefore = sample.map { Quotes.dealerQuote(of: $0) } + (product.map { [Quotes.dealerQuote(of: $0)] } ?? [])
+        let freshCondition = Condition.packFresh()
+        let dealerRatioBefore = sample.map { Quotes.dealerRatio(of: .single($0, slug: $0.setSlug ?? "", condition: freshCondition)) }
+        Quotes.lookups = Dictionary(sample.map { ($0.quoteKey, PriceCycle.today) } + (product.map { [($0.id, PriceCycle.today)] } ?? []),
+                                    uniquingKeysWith: { a, _ in a })
+        let playerLooked = sample.map { Quotes.price(of: $0) }
+        check(sample.indices.allSatisfy { playerLooked[$0] == (sample[$0].market ?? 0) }, "a lookup did not show the true price to the player")
+        let dealerLooked = sample.map { Quotes.dealerQuote(of: $0) } + (product.map { [Quotes.dealerQuote(of: $0)] } ?? [])
+        check(dealerLooked == dealerBefore, "a lookup moved a dealer price")
+        Quotes.comps = true
+        let dealerSubscribed = sample.map { Quotes.dealerQuote(of: $0) } + (product.map { [Quotes.dealerQuote(of: $0)] } ?? [])
+        check(dealerSubscribed == dealerBefore, "the subscription moved a dealer price")
+        let dealerRatioAfter = sample.map { Quotes.dealerRatio(of: .single($0, slug: $0.setSlug ?? "", condition: freshCondition)) }
+        let moved = sample.indices.first { dealerRatioAfter[$0] != dealerRatioBefore[$0] }
+        check(moved == nil, "the comps state moved a dealer ratio of \(moved.map { "\(sample[$0].name) \(dealerRatioBefore[$0]) to \(dealerRatioAfter[$0])" } ?? "")")
+        store.syncQuotes()
+        check(Quotes.lag == Balance.quoteLagDays && Quotes.price(of: sample[0]) == Quotes.dealerQuote(of: sample[0]), "the dealer quote is not the plain quote")
         // The comps subscription needs a Rated seller level. With it the spread halves and the lag is 0.
         check(!store.canBuyUpgrade(.compsSubscription), "a new seller could buy the comps subscription")
         check(Balance.upgradeCosts[.compsSubscription] == 15, "the comps subscription does not cost $15")
@@ -6956,6 +7028,15 @@ final class GameTests {
         check(abs(store.auditChance - 0.03) < 0.0001, "the audit chance with $12,000 in the last 4 quarters is not 3%")
         store.data.taxes.unreportedByQuarter = [5: 500_000]
         check(abs(store.auditChance - 0.20) < 0.0001, "the audit chance is not capped at 20%")
+        // The screen shows the chance of the next roll: the current quarter counts. The next roll is one quarter on.
+        store.data.taxes.unreportedByQuarter = [6: 12_000]
+        check(abs(store.auditChance - 0.01) < 0.0001 && abs(store.auditChanceAtNextDate - 0.03) < 0.0001,
+              "the audit chance of the screen leaves out the current quarter")
+        let nextDay = store.data.day
+        store.data.day = cycle * 7
+        check(abs(store.auditChance - 0.03) < 0.0001, "the audit chance at the next tax date is not the value that the screen showed")
+        store.data.day = nextDay
+        store.data.taxes.unreportedByQuarter = [5: 500_000]
         // A forced audit: 20% × 1.75 of the gross, plus 8% a year of interest from the end of each quarter.
         store.data.taxes.unreportedByQuarter = [5: 10_000, 3: 4_000]
         store.data.day = cycle * 7

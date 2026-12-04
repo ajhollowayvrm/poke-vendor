@@ -630,6 +630,25 @@ Review fixes, 2026-12-04 (feature 1, quotes):
 - **K. Goal progress shows the quote.** `seenGoalProgress` reads `seenCollectionValue`. The goal check keeps the true value.
 - **L. Log lines show the quote.** The stream "Pulled" line and the short giveaway line use the quote.
 
+Second review fixes, 2026-12-04 (items 1 to 5):
+
+- **M1. A shared price key keeps one walk for each tier.** An error print and its normal print share a price key, but
+  their base prices can fall in different step tiers. `PriceCycle.walk` keyed its cache and checkpoints by the key only,
+  so the first read set the walk for both. The cache and the checkpoints now hold the tier in the key. The two prints
+  still drift together where the tiers match. The lag cache already holds the base price. Test: "market".
+- **M2. A dealer ignores the comps of the player.** `Quotes.dealerQuote(of:)`, `dealerRatio(of:)`, and `Quotes.asDealer`
+  give the 2-day lag, the full spread, and no lookup. Every dealer path uses them: `Market.offers`, `shelf`, `buyIns`,
+  `displayCase`, `plugOffers`, the rival table, the vendor floor, the stashes, the saved items, and the hunting stock. The
+  player's own view keeps the player's quote. The cache has its own key for the dealer view. Test: "quotes".
+- **M3. The auction gate reads the quote.** `auctionBlock` for a slab and for sealed product reads `seenRealPrice`, like
+  the Auction tile. The consignment is the decision of the player. Test: "sealedAtHouse".
+- **M4. An error card shows the normal print until the player can see the error.** The quote, the spread, the "est."
+  mark, and the graded grid of an error print are those of its normal print, until the Error card guide, or one day of
+  ownership for a card of the player (`Quotes.seenPrint`, `Quotes.withErrors`, `OwnedCard.errorKnown`). A dealer and a
+  buyer use the true price. Goods that the player does not own use `Quotes.asListing`. Test: "errorCards".
+- **M5. The tax box shows the next roll.** `auditChanceAtNextDate` counts the current quarter, because the roll at the
+  end of the quarter uses it. `auditChance` stays the chance of a roll on the day. Test: "taxes".
+
 ## 15. Answers on the error cards (AJ, 2026-12-03)
 
 The research gate wrote `tools/export/errors.json`. AJ answered three questions:

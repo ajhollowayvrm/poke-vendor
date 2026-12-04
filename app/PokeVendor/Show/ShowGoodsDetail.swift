@@ -90,7 +90,7 @@ private struct Psa10Line: View {
     let print: CardPrint
 
     var body: some View {
-        InfoLine(text: "PSA 10 \(Quotes.price(of: print, graded: "psa10").map { quoteText($0, spread: print.quoteSpread(graded: "psa10")) } ?? "—")\(print.isGradedEstimated("psa10") ? " est." : "")")
+        InfoLine(text: "PSA 10 \(Quotes.price(of: print, graded: "psa10").map { quoteText($0, spread: print.quoteSpread(graded: "psa10")) } ?? "—")\(print.seenGradedEstimated("psa10") ? " est." : "")")
     }
 }
 

@@ -632,7 +632,10 @@ struct InventoryView: View {
         case .newest: return items.sorted { $0.acquired > $1.acquired }
         case .value: return items.sorted(byKey: \.seen, by: >)
         // A card with no PSA 10 price goes last. Value breaks a tie.
-        case .psa10: return items.sorted(byKey: { (Quotes.price(of: $0.print, graded: "psa10") ?? -1, $0.seen) }) {
+        case .psa10: return items.sorted(byKey: { (card: OwnedCard) -> (Double, Double) in
+            let ten: Double? = card.scoped { Quotes.price(of: $0, graded: "psa10") }
+            return (ten ?? -1, card.seen)
+        }) {
             $0.0 != $1.0 ? $0.0 > $1.0 : $0.1 > $1.1
         }
         case .setOrder: return items.sorted { setOrder($0.print.num) < setOrder($1.print.num) }
@@ -1120,7 +1123,7 @@ struct CardRow: View {
                     .lineLimit(1)
                 if card.grade == nil {
                     RawLooks(condition: card.condition)
-                    GradedValueLine(print: card.print)
+                    GradedValueLine(print: card.print, errorKnown: card.errorKnown)
                 }
                 Tags(pc: card.pc, status: card.status, fake: card.fake, fakeKnown: card.isKnownFake, verified: card.isVerified, id: card.id)
             }
@@ -1144,9 +1147,12 @@ struct CardRow: View {
 /// The PSA 9 and PSA 10 prices of a raw card: what it can be worth after grading.
 struct GradedValueLine: View {
     let print: CardPrint
+    var errorKnown = false
 
     private func value(_ key: String) -> String {
-        "\(Quotes.price(of: print, graded: key).map { quoteText($0, spread: print.quoteSpread(graded: key)) } ?? "—")\(print.isGradedEstimated(key) ? " est." : "")"
+        Quotes.withErrors(known: errorKnown) {
+            "\(Quotes.price(of: print, graded: key).map { quoteText($0, spread: print.quoteSpread(graded: key)) } ?? "—")\(print.seenGradedEstimated(key) ? " est." : "")"
+        }
     }
 
     var body: some View {

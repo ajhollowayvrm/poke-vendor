@@ -1148,7 +1148,7 @@ final class ShowSession {
             // The cheap tests come first: `isInPrint` and `isHot` read the market, and the catalog is large.
             let pool = SetLibrary.catalog.filter { $0.msrp != nil && !$0.isStoreExclusive && Balance.bigStoreKinds.contains($0.kind) && $0.isInPrint && $0.isHot() }
             let items = pool.shuffled().prefix(Int.random(in: Balance.rivalTableItems)).map {
-                VendorItem(goods: .sealed($0), price: ShowSession.round(Quotes.dealerPrice(Quotes.price(of: $0), dealer: id.uuidString, id: $0.id) * Balance.rivalTablePrice),
+                VendorItem(goods: .sealed($0), price: ShowSession.round(Quotes.dealerPrice(Quotes.dealerQuote(of: $0), dealer: id.uuidString, id: $0.id) * Balance.rivalTablePrice),
                            market: $0.market)
             }
             var table = Vendor(name: "\(rival.name) (rival)", kind: .sealedDealer, items: Array(items))

@@ -207,7 +207,7 @@ extension GameStore {
                 let condition = Condition.played()
                 let market = (print.naivePrint.market ?? 0) * condition.wear.valueFactor
                 guard market >= 1 else { continue }
-                let ask = Quotes.dealerPrice(market * Quotes.ratio(of: .single(print.naivePrint, slug: slug, condition: condition)), noise: noise())
+                let ask = Quotes.dealerPrice(market * Quotes.dealerRatio(of: .single(print.naivePrint, slug: slug, condition: condition)), noise: noise())
                 add(VendorItem(goods: .single(print, slug: slug, condition: condition), price: 0, market: market), price: price(ask),
                     source: .antique)
             }
@@ -220,7 +220,7 @@ extension GameStore {
             if Double.random(in: 0..<1) < 0.5 {
                 let lot = CollectionLot.make(.childhoodBinder, fakes: .antique, tired: tired)
                 if lot.market > 0 {
-                    out.append(HuntItem(id: id(), lot: lot, lotName: "Old collection", price: price(Quotes.dealerPrice(lot.seenDealValue, noise: noise()))))
+                    out.append(HuntItem(id: id(), lot: lot, lotName: "Old collection", price: price(Quotes.dealerPrice(Quotes.asDealer { lot.seenDealValue }, noise: noise()))))
                 }
             }
         case .pawnShop:
@@ -232,7 +232,7 @@ extension GameStore {
                 let grade = SlabGrade(company: Double.random(in: 0..<1) < 0.7 ? .psa : .cgc, grade: [7.0, 8, 9, 9, 10].randomElement() ?? 9)
                 let market = OwnedCard(print: print.naivePrint, setSlug: slug, acquired: .now, paid: nil, ripID: nil, grade: grade).market
                 guard market > 0, market <= Balance.pawnSlabCap else { continue }
-                let ask = Quotes.dealerPrice(market * Quotes.ratio(of: .slab(print.naivePrint, slug: slug, grade: grade)), noise: noise())
+                let ask = Quotes.dealerPrice(market * Quotes.dealerRatio(of: .slab(print.naivePrint, slug: slug, grade: grade)), noise: noise())
                 add(VendorItem(goods: .slab(print, slug: slug, grade: grade), price: 0, market: market),
                     price: ShowSession.round(max(1, ask * Double.random(in: share))), source: .shopCase)
             }

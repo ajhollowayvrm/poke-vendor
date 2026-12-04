@@ -135,7 +135,7 @@ extension Balance {
 }
 
 /// The daily step rule of a price tier (docs/05-pricing-and-market.md, Daily steps).
-struct StepTier {
+struct StepTier: Hashable {
     /// The chance of a step on one day.
     let chance: Double
     /// The median size of a step, as a log change.
@@ -188,8 +188,13 @@ enum PriceCycle {
     /// The booms and corrections of the run, from day 0 on. The seed makes them, so a save keeps none.
     nonisolated(unsafe) private(set) static var regimes: [MarketRegime] = []
     /// The walk value of each key on every 64th day from the origin (`walk`), and the last value read.
-    nonisolated(unsafe) private static var checkpoints: [UInt64: [Double]] = [:]
-    nonisolated(unsafe) private static var walkCache: [UInt64: (day: Int, value: Double)] = [:]
+    /// The key holds the tier: an error print and its normal print share a key but can have different tiers.
+    private struct WalkKey: Hashable {
+        let key: UInt64
+        let tier: StepTier
+    }
+    nonisolated(unsafe) private static var checkpoints: [WalkKey: [Double]] = [:]
+    nonisolated(unsafe) private static var walkCache: [WalkKey: (day: Int, value: Double)] = [:]
     static let checkpointDays = 16
     private struct LagKey: Hashable {
         let key: UInt64
@@ -370,30 +375,31 @@ enum PriceCycle {
     /// (the half-life pulls it back to the real price). The sum always runs day by day from the origin, so every read
     /// of a day gives the same value. Checkpoints every 16 days keep a read short.
     static func walk(_ key: UInt64, tier: StepTier, day: Int) -> Double {
-        if let c = walkCache[key], c.day == day { return c.value }
+        let slot = WalkKey(key: key, tier: tier)
+        if let c = walkCache[slot], c.day == day { return c.value }
         let origin = Balance.stepOrigin
         guard day > origin else { return start(key, tier: tier) }
         let keep = pow(0.5, 1 / Balance.stepHalfLife)
         let index = (day - origin) / checkpointDays
         var value: Double
-        if let points = checkpoints[key], points.count > index {
+        if let points = checkpoints[slot], points.count > index {
             value = points[index]
         } else {
-            var points = checkpoints[key] ?? [start(key, tier: tier)]
+            var points = checkpoints[slot] ?? [start(key, tier: tier)]
             while points.count <= index {
                 var v = points[points.count - 1]
                 let from = origin + checkpointDays * (points.count - 1)
                 for d in (from + 1)...(from + checkpointDays) { v = keep * v + step(key, day: d, tier: tier) }
                 points.append(v)
             }
-            checkpoints[key] = points
+            checkpoints[slot] = points
             value = points[index]
         }
         let from = origin + checkpointDays * index
         if day > from {
             for d in (from + 1)...day { value = keep * value + step(key, day: d, tier: tier) }
         }
-        if day == today { walkCache[key] = (day, value) }
+        if day == today { walkCache[slot] = (day, value) }
         return value
     }
 

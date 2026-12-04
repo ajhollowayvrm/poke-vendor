@@ -359,6 +359,7 @@ extension GameStore {
             data.compsNextDay = data.day + Balance.compsDays
             syncQuotes()
         }
+        if upgrade == .errorGuide { syncQuotes() }
         log("Bought the \(upgrade.name.lowercased()).", cash: -upgrade.cost)
         save()
     }

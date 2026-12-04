@@ -246,14 +246,21 @@ struct CardInfo: View {
 /// CGC Pristine 10, 10, and 9, PSA 10 and 9, and BGS Black Label, 10, and 9.5.
 struct GradedPricesGrid: View {
     let print: CardPrint?
+    /// For a card of the player: the player sees its error (`OwnedCard.errorKnown`). Nil for goods that the player does not own.
+    var errorKnown: Bool? = nil
+
+    private var columns: [(String, [(String, String?)])] {
+        [("CGC", [("P10", print?.seenCgcPristinePrice.map { quoteText($0, spread: print?.quoteSpread(graded: "cgc10") ?? 0) }),
+                  ("10", print?.seenGradedText("cgc10")), ("9", print?.seenGradedText("cgc9"))]),
+         ("PSA", [("10", print?.seenGradedText("psa10")), ("9", print?.seenGradedText("psa9"))]),
+         ("BGS", [("BL", print?.seenBlackLabelPrice.map { quoteText($0, spread: print?.quoteSpread(graded: "bgs10") ?? 0) }),
+                  ("10", print?.seenGradedText("bgs10")), ("9.5", print?.seenGradedText("bgs9_5"))])]
+    }
 
     var body: some View {
+        let shown = errorKnown.map { known in Quotes.withErrors(known: known) { columns } } ?? columns
         HStack(alignment: .top, spacing: 8) {
-            GradeColumn(company: "CGC", rows: [("P10", print?.seenCgcPristinePrice.map { quoteText($0, spread: print?.quoteSpread(graded: "cgc10") ?? 0) }),
-                                               ("10", print?.seenGradedText("cgc10")), ("9", print?.seenGradedText("cgc9"))])
-            GradeColumn(company: "PSA", rows: [("10", print?.seenGradedText("psa10")), ("9", print?.seenGradedText("psa9"))])
-            GradeColumn(company: "BGS", rows: [("BL", print?.seenBlackLabelPrice.map { quoteText($0, spread: print?.quoteSpread(graded: "bgs10") ?? 0) }),
-                                               ("10", print?.seenGradedText("bgs10")), ("9.5", print?.seenGradedText("bgs9_5"))])
+            ForEach(shown, id: \.0) { GradeColumn(company: $0.0, rows: $0.1) }
         }
     }
 }

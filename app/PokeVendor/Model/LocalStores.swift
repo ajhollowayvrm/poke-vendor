@@ -140,7 +140,7 @@ extension Market {
             let p = pool[r.int(0...(pool.count - 1))]
             if out.contains(where: { $0.product.id == p.id }) { continue }
             let qty = p.packs == 1 ? r.int(3...12) : (old ? 1 : r.int(1...3))
-            let base = Quotes.dealerPrice(Quotes.price(of: p), dealer: store.rawValue, id: p.id)
+            let base = Quotes.dealerPrice(Quotes.dealerQuote(of: p), dealer: store.rawValue, id: p.id)
             let price = retail(base * (old ? r.double(1.0...1.2) : r.double(0.92...1.05)))
             out.append(ShelfItem(id: "\(day)-\(store.rawValue)-\(i)", product: p, price: price, quantity: qty))
         }
@@ -185,7 +185,7 @@ extension Market {
             guard let goods, market > 0 else { continue }
             let steal = r.double(0...1) < 0.15
             let itemID = "w\(week)-\(store.rawValue)-in-\(i)"
-            let base = Quotes.dealerPrice(market * Quotes.ratio(of: goods), dealer: store.rawValue, id: itemID)
+            let base = Quotes.dealerPrice(market * Quotes.dealerRatio(of: goods), dealer: store.rawValue, id: itemID)
             let price = retail(base * (steal ? r.double(0.7...0.85) : r.double(1.0...1.2)) * (1 - discount))
             var item = BuyIn(id: itemID, goods: goods, price: price, market: market, steal: steal)
             let (slug, sealed): (String?, Bool) = switch goods {
@@ -238,7 +238,7 @@ extension Market {
             guard !singles.isEmpty else { return nil }
             let c = singles[r.int(0...(singles.count - 1))]
             let caseID = "\(day / 7)-\(store.rawValue)-case-\(i)"
-            let base = Quotes.dealerPrice(Quotes.price(of: c), dealer: store.rawValue, id: caseID)
+            let base = Quotes.dealerPrice(Quotes.dealerQuote(of: c), dealer: store.rawValue, id: caseID)
             var single = CaseSingle(id: caseID, print: c, setSlug: slug,
                                     price: retail(base * Balance.displayCaseMarkup * (1 - discount)))
             single.fake = Counterfeit.roll(source: .shopCase, sealed: false, slug: slug, market: c.market ?? 0, &r)
