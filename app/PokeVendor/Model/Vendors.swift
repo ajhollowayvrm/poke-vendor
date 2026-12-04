@@ -377,7 +377,7 @@ enum VendorFloor {
                let p = casePool.randomElement(),
                let units = CaseMath.units(p) {
                 let market = CaseMath.market(p, units: units)
-                var item = VendorItem(goods: .sealed(p), price: price(market, kind), market: market)
+                var item = VendorItem(goods: .sealed(p), price: price(market, kind, quote: Quotes.price(of: p, units: units)), market: market)
                 item.caseUnits = units
                 items.append(item)
             }
@@ -397,8 +397,12 @@ enum VendorFloor {
         return items.sorted { ($0.market ?? $0.price) > ($1.market ?? $1.price) }
     }
 
-    private static func price(_ market: Double, _ kind: VendorKind) -> Double {
-        ShowSession.round(max(0.5, market * Double.random(in: kind.priceRange)))
+    /// The asking price. With the quotes on, a vendor starts from the quote of the item with its own noise (±5%), not
+    /// from the true price (docs/55-quotes.md). The item holds its price, so the noise is rolled once.
+    private static func price(_ market: Double, _ kind: VendorKind, quote: Double? = nil) -> Double {
+        var base = market
+        if Balance.quotesOn, let quote { base = Quotes.dealerPrice(quote, noise: Double.random(in: -1...1)) }
+        return ShowSession.round(max(0.5, base * Double.random(in: kind.priceRange)))
     }
 
     /// The lot at a garage sale or an estate sale: mostly old singles, some worn, and now and then old sealed
@@ -436,8 +440,10 @@ enum VendorFloor {
         let old = vintage && (Balance.vintageSets.contains(slug) || Balance.olderSets.contains(slug))
         let condition = old ? Condition.played() : (Double.random(in: 0..<1) < 0.25 ? .secondHand() : .packFresh())
         // A naive seller prices an error print as its normal print. A dealer prices it at the error price.
-        let market = ((kind.isNaiveSeller ? print.naivePrint : print).market ?? 0) * condition.wear.valueFactor
-        return VendorItem(goods: .single(print, slug: slug, condition: condition), price: price(market, kind), market: market)
+        let priced = kind.isNaiveSeller ? print.naivePrint : print
+        let market = (priced.market ?? 0) * condition.wear.valueFactor
+        return VendorItem(goods: .single(print, slug: slug, condition: condition),
+                          price: price(market, kind, quote: Quotes.price(of: priced, wear: condition.wear)), market: market)
     }
 
     private static func slab(from sets: [String], kind: VendorKind) -> VendorItem? {
@@ -445,8 +451,8 @@ enum VendorFloor {
         let company: GradingCompany = Double.random(in: 0..<1) < 0.7 ? .psa : .cgc
         let grade: Double = [6.0, 7, 8, 8, 9, 9, 10].randomElement() ?? 8
         let slabGrade = SlabGrade(company: company, grade: grade)
-        let market = OwnedCard(print: kind.isNaiveSeller ? print.naivePrint : print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, grade: slabGrade).market
-        return VendorItem(goods: .slab(print, slug: slug, grade: slabGrade), price: price(market, kind), market: market)
+        let card = OwnedCard(print: kind.isNaiveSeller ? print.naivePrint : print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, grade: slabGrade)
+        return VendorItem(goods: .slab(print, slug: slug, grade: slabGrade), price: price(card.market, kind, quote: card.seenRealPrice), market: card.market)
     }
 
     /// The sets for one sealed pick: vintage, older, or modern, by these shares. The rest is modern.
@@ -465,7 +471,7 @@ enum VendorFloor {
     private static func sealed(from sets: [String], kind: VendorKind, maxMarket: Double = .infinity) -> VendorItem? {
         guard let product = SetLibrary.randomProduct(in: sets, where: { $0.market > 0 && $0.market <= maxMarket }) else { return nil }
         let market = product.market
-        return VendorItem(goods: .sealed(product), price: price(market, kind), market: market)
+        return VendorItem(goods: .sealed(product), price: price(market, kind, quote: Quotes.price(of: product)), market: market)
     }
 
     /// A hit from the sets. Cheaper cards are more common, so a big card is a real find.

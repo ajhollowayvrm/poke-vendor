@@ -386,6 +386,39 @@ An independent review checked the first draft against the code. These are the ch
 
 ## 14. Changes from the plan
 
+Feature 1, steps 1 and 2 (built 2026-12-04):
+
+- **`market` stays a property.** The plan says to add `day:` to `CardPrint.market`. A property takes no argument, so
+  `market` stays and a new `market(day:)` reads a day. `gradedPrice(_:day:)` has a default day. No call site changed.
+- **The lag cache key holds the base price.** The key is the print key, the base price, and the day. An error print has
+  the key of its normal print, with another base price, so the key alone would give a wrong factor. The cache clears when
+  `PriceCycle.version` changes.
+- **The roll uses `PriceCycle.hash` and `PriceCycle.unit`.** The hash is FNV-1a, stable between launches. The run's seed
+  mixes in, so two runs have different rolls.
+- **The ladder clamp runs up the company ladder.** A quoted grade is never under the quoted grade below it, for the same
+  company. The graded keys have up to 20 rungs for BGS, so one read does up to 20 cheap steps.
+- **An error card has 30% on every grade and wear.** A normal print with an `errorName` (Blaine's Charizard) counts as an error card.
+- **The comps subscription bills in the ledger as "Upgrades".** It bills at End Day (`quotesEndDay`), after the losses.
+  The first $15 is paid when the player buys it. The Wallet lists it as a bill.
+- **A lookup covers every wear and grade of one print.** The key is the print key or the product ID.
+- **The vendor noise is a random roll, stored with the item.** The plan says a stable roll of the vendor ID and the item. A
+  vendor item does not know its vendor when the game makes it, and it holds its price, so one random roll is stable. An online
+  store offer and a rival table are rebuilt from a seed, so they use a stable hash roll.
+- **The table asking price uses a ratio, not a new market.** `ShowItem.quoteRatio` holds quote over market. `market` stays
+  true for every buyer rule, and handling wear moves both.
+- **The TCGplayer repricer stays on the true price.** The plan does not name it. It follows the live lowest listing, as the
+  platform does, and `rollSale` compares with the same listing. The listing sheet default uses the quote of the lowest
+  listing (`tcgLowest(seen:)`), so the repricer can correct a bad quote.
+- **More paths use the quote.** The showcase default price, the rental start price, the pull box price, the stash items of a
+  seller, and the saved items of a contact start from the quote. The plan does not name them. They are prices that the game
+  sets for the player, or vendor asking prices.
+- **Not changed, and open.** The stream auction start price (`LiveStream`, a share of the true market that the player picks),
+  the NPC asks of hunting (thrift, antique, pawn, shop case), local store shelf prices (`LocalStores`), `Plug`, `ShopEncounters`,
+  messages, and the liquidation in `Opportunities`. They are not in the plan. AJ decides if the vendor rule covers them.
+- **The PSA upcharge reads the true value.** The text prints the quote.
+- **Tests with the flag on.** Four checks in the existing tests read the true price and fail when the flag is on: the shop sale in
+  the challenge, the clearance price, the pull price, and the showcase default. Step 6 changes them when it turns the flag on.
+
 Phase 2 (feature 7, built 2026-12-03):
 
 - **The shrink is a ledger entry with $0.** The plan says the count "books it in the Wallet". The player paid for the

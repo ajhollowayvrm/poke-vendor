@@ -109,12 +109,14 @@ enum Market {
                 // Usually a little over market, and on some days far over it.
                 let markup = r.double(0...1) < Balance.amazonSpikeChance ? r.double(1.4...1.9) : r.double(1.0...1.25)
                 out.append(StoreOffer(id: id(i), store: store, item: .product(p, p.homeSlug),
-                                      price: retail(p.market * markup), shipping: 0, deliveryDays: delivery))
+                                      price: retail(Quotes.dealerPrice(Quotes.price(of: p), dealer: store.rawValue, id: id(i)) * markup),
+                                      shipping: 0, deliveryDays: delivery))
             }
         case .reseller:
             for (i, p) in pickOf(products, Balance.storeListingCap, &r).enumerated() {
                 var offer = StoreOffer(id: id(i), store: store, item: .product(p, p.homeSlug),
-                                       price: retail(p.market * r.double(2.0...2.6)), shipping: 0, deliveryDays: delivery)
+                                       price: retail(Quotes.dealerPrice(Quotes.price(of: p), dealer: store.rawValue, id: id(i)) * r.double(2.0...2.6)),
+                                       shipping: 0, deliveryDays: delivery)
                 offer.fake = Counterfeit.roll(source: .reseller, sealed: true, slug: p.homeSlug, market: p.market, msrp: p.msrp, &r)
                 out.append(offer)
             }
@@ -137,7 +139,7 @@ enum Market {
                     let fake = Counterfeit.roll(source: .ebay, sealed: true, slug: p.homeSlug, market: p.market, msrp: p.msrp, &r)
                     // The seller rating is the only signal (docs/14, Risk is hidden at purchase).
                     if fake != nil { rating = (r.double(90...97.5) * 10).rounded() / 10 }
-                    var offer = StoreOffer(id: id(i), store: store, item: .product(p, p.homeSlug), price: retail(p.market * cut),
+                    var offer = StoreOffer(id: id(i), store: store, item: .product(p, p.homeSlug), price: retail(Quotes.dealerPrice(Quotes.price(of: p), dealer: store.rawValue, id: id(i)) * cut),
                                            shipping: p.packs <= 2 ? 1.99 : 7.99, deliveryDays: international ? 10 : delivery,
                                            sellerRating: rating, sellerSales: sales,
                                            note: international ? "From another country" : nil)
@@ -150,7 +152,7 @@ enum Market {
                     if !ErrorPrints.candidates(for: c, slug: singlesSet).isEmpty {
                         c = ErrorPrints.swapped(c, slug: singlesSet, roll: r.double(0...1))
                     }
-                    let price = retail((c.market ?? 0) * r.double(0.75...1.05))
+                    let price = retail(Quotes.dealerPrice(Quotes.price(of: c), dealer: store.rawValue, id: id(i)) * r.double(0.75...1.05))
                     let fake = Counterfeit.roll(source: .ebay, sealed: false, slug: singlesSet, market: c.market ?? 0, &r)
                     if fake != nil { rating = (r.double(90...97.5) * 10).rounded() / 10 }
                     var offer = StoreOffer(id: id(i), store: store, item: .single(c, singlesSet), price: price,
@@ -168,7 +170,8 @@ enum Market {
                 // Half of the pickups are set for a later day (docs/12, Facebook Marketplace).
                 let laterDay: Int? = pickup && r.double(0...1) < Balance.fbLaterPickupChance ? day + r.int(1...3) : nil
                 var offer = StoreOffer(id: id(i), store: store, item: .product(p, p.homeSlug),
-                                       price: retail(p.market * r.double(0.55...0.95)), shipping: pickup ? 0 : 7.99,
+                                       price: retail(Quotes.dealerPrice(Quotes.price(of: p), dealer: store.rawValue, id: id(i)) * r.double(0.55...0.95)),
+                                       shipping: pickup ? 0 : 7.99,
                                        deliveryDays: pickup ? 0 : delivery, pickup: pickup,
                                        note: pickup ? (laterDay.map { "Pickup in \($0 - day) day\($0 - day == 1 ? "" : "s") · 1 hour" } ?? "Pickup today · 1 hour")
                                                     : "Ships · \(delivery) days")
@@ -197,6 +200,7 @@ enum Market {
         let p = pool[r.int(0...(pool.count - 1))]
         guard let units = CaseMath.units(p) else { return nil }
         let market = CaseMath.market(p, units: units)
+        let asking = Quotes.dealerPrice(Quotes.price(of: p, units: units), dealer: store.rawValue, id: "\(day)-\(store.rawValue)-case")
         let share = store == .ebay ? r.double(Balance.ebayCaseShare) : r.double(Balance.facebookCaseShare)
         let pickup = store == .facebook && r.double(0...1) < 0.5
         let source: FakeSource = store == .ebay ? .ebay : .facebook
@@ -204,7 +208,7 @@ enum Market {
         let rating = store == .ebay ? (r.double(96...100) * 10).rounded() / 10 : nil
         let sales = store == .ebay ? r.int(5...2000) : nil
         var offer = StoreOffer(id: "\(day)-\(store.rawValue)-case", store: store, item: .product(p, p.homeSlug),
-                               price: retail(market * share), shipping: pickup ? 0 : 24.99,
+                               price: retail(asking * share), shipping: pickup ? 0 : 24.99,
                                deliveryDays: pickup ? 0 : (Balance.deliveryDays[store] ?? 4), pickup: pickup,
                                sellerRating: rating, sellerSales: sales,
                                note: rumor ? "Seller says: \"case fresh, and this case is loaded\"" : "Seller says: \"case fresh, never searched\"")

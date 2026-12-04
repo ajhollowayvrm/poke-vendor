@@ -152,7 +152,7 @@ extension GameStore {
             guard let card = bigCard else { return nil }
             let price = ShowSession.round(card.market * Double.random(in: Balance.privateBuyerShare))
             return Opportunity(kind: kind, postedDay: data.day, day: day, title: "\(who) wants your \(card.print.name)",
-                               detail: "A private buyer offers \(money(price)) for your \(card.print.name)\(card.grade.map { " (\($0.label))" } ?? ""). Market is \(money(card.market)). The meetup takes 1 hour.",
+                               detail: "A private buyer offers \(money(price)) for your \(card.print.name)\(card.grade.map { " (\($0.label))" } ?? ""). Market is \(money(seenPrice(of: card))). The meetup takes 1 hour.",
                                hours: 1, price: price, cardID: card.id)
         case .estateTipOff:
             return Opportunity(kind: kind, postedDay: data.day, day: day, title: "A tip about an estate sale",
@@ -172,7 +172,7 @@ extension GameStore {
             guard let item = bigSealed else { return nil }
             let price = ShowSession.round(market(of: item) * Double.random(in: Balance.sealedBuyerShare))
             return Opportunity(kind: kind, postedDay: data.day, day: day, title: "\(who) wants your \(item.name)",
-                               detail: "A collector is after a sealed \(item.name) and offers \(money(price)) cash. Market is \(money(market(of: item))). The meetup takes 1 hour.",
+                               detail: "A collector is after a sealed \(item.name) and offers \(money(price)) cash. Market is \(money(seenPrice(of: item))). The meetup takes 1 hour.",
                                hours: 1, price: price, sealedID: item.id)
         }
     }

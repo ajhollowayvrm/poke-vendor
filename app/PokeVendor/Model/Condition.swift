@@ -46,7 +46,7 @@ extension GameStore {
     }
 
     /// The lowest competing listing on TCGplayer for a raw card in a condition.
-    static func tcgLowest(for print: CardPrint, wear: Wear) -> Double {
-        max(0.05, (tcgLowest(for: print) * wear.valueFactor * 100).rounded() / 100)
+    static func tcgLowest(for print: CardPrint, wear: Wear, seen: Bool = false) -> Double {
+        max(0.05, (tcgLowest(for: print, seen: seen) * wear.valueFactor * 100).rounded() / 100)
     }
 }

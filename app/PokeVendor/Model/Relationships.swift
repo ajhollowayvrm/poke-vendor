@@ -572,7 +572,7 @@ extension GameStore {
             let lvl = level(id)
             let now = data.saved.filter { $0.contactID == id }.count
             guard now < lvl.savedCount, Double.random(in: 0..<1) < 0.25, let (goods, market) = findForPlayer(c) else { continue }
-            let item = SavedItem(contactID: id, goods: goods, price: Market.retail(market * (1 - lvl.priceBonus)), market: market,
+            let item = SavedItem(contactID: id, goods: goods, price: Market.retail(Quotes.vendorBase(market, goods: goods) * (1 - lvl.priceBonus)), market: market,
                                  untilDay: data.day + 3, showID: nil, accepted: true)
             data.saved.append(item)
             lines.append("\(c.name) saved a \(item.name) for you. Pick it up by day \(item.untilDay + 1).")
@@ -583,7 +583,7 @@ extension GameStore {
                 let lvl = level(c.id)
                 guard data.saved.filter({ $0.contactID == c.id && $0.showID == show.id }).count < lvl.savedCount,
                       let (goods, market) = findForPlayer(c) else { continue }
-                let item = SavedItem(contactID: c.id, goods: goods, price: Market.retail(market * (1 - lvl.priceBonus)),
+                let item = SavedItem(contactID: c.id, goods: goods, price: Market.retail(Quotes.vendorBase(market, goods: goods) * (1 - lvl.priceBonus)),
                                      market: market, untilDay: show.endDay, showID: show.id, accepted: false)
                 data.saved.append(item)
                 lines.append("\(c.name) can bring a \(item.name) to \(show.name) for you. Answer in Contacts.")

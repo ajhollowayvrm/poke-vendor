@@ -148,7 +148,7 @@ extension GameStore {
         return location == .store(spot.host) ? nil : "Go to \(spot.host.rawValue) to move items"
     }
 
-    /// The price an item starts at in a space: its market.
+    /// The price an item starts at in a space: its quote (docs/55-quotes.md).
     func rentalStartPrice(_ market: Double) -> Double { max(0.5, (market * 100).rounded() / 100) }
 
     /// Puts items in the space at their market price, while the room lasts. Returns the count placed.
@@ -162,14 +162,14 @@ extension GameStore {
         for i in data.raw.indices where room > 0 && ids.contains(data.raw[i].id) {
             var card = data.raw[i]
             guard card.status == nil, !card.setAside else { continue }
-            card.status = .rented(RentedItem(spot: spot, price: rentalStartPrice(card.market), since: today))
+            card.status = .rented(RentedItem(spot: spot, price: rentalStartPrice(seenPrice(of: card)), since: today))
             data.raw[i] = card
             room -= 1; count += 1
         }
         for i in data.slabs.indices where room > 0 && ids.contains(data.slabs[i].id) {
             var card = data.slabs[i]
             guard card.status == nil, !card.setAside else { continue }
-            card.status = .rented(RentedItem(spot: spot, price: rentalStartPrice(card.market), since: today))
+            card.status = .rented(RentedItem(spot: spot, price: rentalStartPrice(seenPrice(of: card)), since: today))
             data.slabs[i] = card
             room -= 1; count += 1
         }
@@ -177,7 +177,7 @@ extension GameStore {
             for i in data.sealed.indices where room > 0 && ids.contains(data.sealed[i].id) {
                 var item = data.sealed[i]
                 guard item.status == nil, !item.setAside else { continue }
-                let price = rentalStartPrice(market(of: item))
+                let price = rentalStartPrice(seenPrice(of: item))
                 item.status = .rented(RentedItem(spot: spot, price: price, since: today))
                 data.sealed[i] = item
                 room -= 1; count += 1

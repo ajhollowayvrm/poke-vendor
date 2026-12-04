@@ -645,7 +645,7 @@ extension GameStore {
                 if let fake = lot.pieces[i].fake { lot.pieces[i].looksOff = Counterfeit.eyeballCatches(fake, tired: eyeFactor) }
             }
             receiveCollection(lot, pieces: nil, price: order.listing.total, payment: .prepaid, from: "an eBay seller", at: "eBay")
-            let best = lot.pieces.first.map { " Best: \($0.name), \(money($0.market))." } ?? ""
+            let best = lot.pieces.first.map { " Best: \($0.name), \(money($0.seen))." } ?? ""
             let off = lot.pieces.filter(\.looksOff).count
             lines.append("Your eBay collection lot arrived: \(lot.summary). Worth \(money(lot.dealValue)) to a dealer, and you paid \(money(order.listing.total)).\(best)"
                          + (off > 0 ? " \(off) item\(off == 1 ? " looks" : "s look") off." : ""))

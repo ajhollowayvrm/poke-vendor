@@ -1375,7 +1375,7 @@ final class GameStore {
 
     /// The buylist offer. The shop does not know a fake yet, so it quotes the real price.
     func buylistPrice(_ card: OwnedCard, at store: LocalStore) -> Double {
-        (card.realMarket * standing(store).buylistRate * 100).rounded() / 100
+        (seenRealPrice(of: card) * standing(store).buylistRate * 100).rounded() / 100
     }
 
     /// The buylist: instant cash, well below market (docs/15-selling.md, The local game shop). The shop checks each
@@ -1393,7 +1393,7 @@ final class GameStore {
             save()
             return false
         }
-        let price = (card.realMarket * standing(store).buylistRate * 100).rounded() / 100
+        let price = (seenRealPrice(of: card) * standing(store).buylistRate * 100).rounded() / 100
         registerPokedex()   // before the card leaves (Model/Pokedex.swift)
         data.raw.removeAll { $0.id == id }
         data.slabs.removeAll { $0.id == id }
@@ -1543,8 +1543,10 @@ final class GameStore {
     }
 
     /// The lowest competing listing on TCGplayer for a card. It sits a little under the market price.
-    static func tcgLowest(for print: CardPrint) -> Double {
-        let market = print.market ?? 0
+    /// `seen`: the price comes from the quote, for a price that the player sees and sets (docs/55-quotes.md). The
+    /// buyer and the repricer read the true listing.
+    static func tcgLowest(for print: CardPrint, seen: Bool = false) -> Double {
+        let market = seen ? Quotes.price(of: print) : print.market ?? 0
         var hash: UInt64 = 1469598103934665603
         for b in (print.num + print.variant).utf8 { hash = (hash ^ UInt64(b)) &* 1099511628211 }
         let cut = 0.90 + Double(hash % 1000) / 1000 * 0.09
@@ -1872,13 +1874,13 @@ final class GameStore {
                     // PSA upcharges a card that grades into more value than its level allows. It goes on the bill.
                     if billed, let up = psaUpcharge(tier: tier, value: card.market) {
                         addUpcharge(ledgerID, up.fee)
-                        lines.append("PSA upcharged your \(card.print.name) \(grade.label) (\(money(card.market))) from \(tier) to \(up.tier.name): \(money(up.fee)) more on the bill.")
+                        lines.append("PSA upcharged your \(card.print.name) \(grade.label) (\(money(seenPrice(of: card)))) from \(tier) to \(up.tier.name): \(money(up.fee)) more on the bill.")
                     }
                     card.verified = true
                     noteGradeReturn(ledgerID: ledgerID, company: company.rawValue, card: card, before: before)
                     slabs.append(card)
                     slabsBack.append(card)
-                    lines.append("\(card.print.name) came back from \(company.rawValue): \(grade.label), worth \(money(card.market)).")
+                    lines.append("\(card.print.name) came back from \(company.rawValue): \(grade.label), worth \(money(seenPrice(of: card))).")
                     if let i = data.ledger.firstIndex(where: { $0.id == ledgerID }) {
                         data.ledger[i].label += " · \(card.print.name) \(grade.label)"
                     }

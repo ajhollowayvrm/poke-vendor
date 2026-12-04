@@ -879,6 +879,8 @@ extension GameStore {
         let id: UUID
         let name: String
         let market: Double
+        /// The quote of the item, for its shelf price. Nil with the quotes off (Model/Quotes.swift).
+        var seen: Double? = nil
         let paid: Double?
         let setSlug: String
         let isCard: Bool
@@ -901,12 +903,13 @@ extension GameStore {
         let all = storeStock
         let stock = held.isEmpty ? all : (cards: all.cards.filter { !held.contains($0.id) }, sealed: all.sealed.filter { !held.contains($0.id) })
         let cards = stock.cards.map { c in
-            StoreShelfItem(id: c.id, name: c.print.name + (c.grade.map { " " + $0.label } ?? ""), market: c.realMarket, paid: c.paid,
+            StoreShelfItem(id: c.id, name: c.print.name + (c.grade.map { " " + $0.label } ?? ""), market: c.realMarket,
+                      seen: Balance.quotesOn ? c.seenRealPrice : nil, paid: c.paid,
                       setSlug: c.setSlug, isCard: true, isPack: false, productKey: "", fake: c.fake, known: c.isKnownFake,
                       showcase: c.inShowcase, showcasePrice: c.inShowcase ? showcasePrice(c) : nil)
         }
         let sealed = stock.sealed.map { s in
-            StoreShelfItem(id: s.id, name: s.name, market: realMarket(of: s), paid: s.paid, setSlug: s.setSlug, isCard: false,
+            StoreShelfItem(id: s.id, name: s.name, market: realMarket(of: s), seen: Balance.quotesOn ? seenRealPrice(of: s) : nil, paid: s.paid, setSlug: s.setSlug, isCard: false,
                       isPack: s.isLoosePack, productKey: s.productID ?? s.name, fake: s.fake, known: s.isKnownFake,
                       caseFresh: s.isCaseFresh)
         }

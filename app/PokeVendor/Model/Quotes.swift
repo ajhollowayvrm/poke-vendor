@@ -117,6 +117,39 @@ enum Quotes {
         return money(product.market(day: quoteDay) * band(spread(of: product), id: product.id))
     }
 
+    /// The quote of a sealed case of `units` units. The quote of the unit moves the case price too.
+    static func price(of product: Product, units: Int) -> Double {
+        let truth = CaseMath.market(product, units: units)
+        guard Balance.quotesOn else { return truth }
+        let today = product.market
+        return today > 0 ? money(truth * price(of: product) / today) : truth
+    }
+
+    /// The quote of an item as a share of its true price, for an item that holds only the true price. 1 with the flag off.
+    static func ratio(of goods: VendorGoods, caseUnits: Int? = nil) -> Double {
+        guard Balance.quotesOn else { return 1 }
+        func share(_ quote: Double, _ truth: Double) -> Double { truth > 0 ? quote / truth : 1 }
+        switch goods {
+        case .single(let print, _, let condition):
+            return share(price(of: print, wear: condition.wear), (print.market ?? 0) * condition.wear.valueFactor)
+        case .slab(let print, let slug, let grade):
+            let card = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, grade: grade)
+            return share(card.seenRealPrice, card.realMarket)
+        case .sealed(let product):
+            if let units = caseUnits { return share(price(of: product, units: units), CaseMath.market(product, units: units)) }
+            return share(price(of: product), product.market)
+        case .mystery:
+            return 1
+        }
+    }
+
+    /// The base of a vendor's ask for an item with a known market: the quote of the item with the vendor's noise. The
+    /// noise is rolled once, because the ask is stored. With the flag off it is the market, and no random call runs.
+    static func vendorBase(_ market: Double, goods: VendorGoods, caseUnits: Int? = nil) -> Double {
+        guard Balance.quotesOn else { return market }
+        return dealerPrice(market * ratio(of: goods, caseUnits: caseUnits), noise: Double.random(in: -1...1))
+    }
+
     /// "psa9_5" is ("psa", 9.5).
     private static func split(_ key: String) -> (String, Double) {
         let letters = key.prefix { $0.isLetter }
@@ -124,11 +157,41 @@ enum Quotes {
         return (String(letters), Double(number) ?? 0)
     }
 
-    /// A vendor or a rival prices from the quote with its own noise, ±5%.
+    /// A vendor or a rival prices from the quote with its own noise, ±5%. The noise is a stable roll of the dealer and the item.
     static func dealerPrice(_ quote: Double, dealer: String, id: String) -> Double {
-        guard Balance.quotesOn else { return quote }
-        return money(quote * (1 + Balance.quoteDealerNoise * dealerRoll(dealer, id)))
+        dealerPrice(quote, noise: dealerRoll(dealer, id))
     }
+
+    /// The same, with a roll in -1...1 that the caller holds. A stored price (a vendor item) rolls it once.
+    static func dealerPrice(_ quote: Double, noise: Double) -> Double {
+        guard Balance.quotesOn else { return quote }
+        return money(quote * (1 + Balance.quoteDealerNoise * noise))
+    }
+}
+
+extension OwnedCard {
+    /// The quote of this card as if it were real. With the flag off it is `realMarket`.
+    var seenRealPrice: Double {
+        guard Balance.quotesOn else { return realMarket }
+        guard let grade else { return Quotes.price(of: print, wear: condition.wear) }
+        if Quotes.isRevealed(print.quoteKey) { return realMarket }
+        if grade.blackLabel, let bgs10 = Quotes.price(of: print, graded: "bgs10") {
+            return Self.blackLabelPrice(bgs10: bgs10, psa10: Quotes.price(of: print, graded: "psa10"))
+        }
+        if grade.pristine, let cgc10 = Quotes.price(of: print, graded: "cgc10") {
+            return Self.cgcPristinePrice(cgc10: cgc10, psa10: Quotes.price(of: print, graded: "psa10"))
+        }
+        if let price = Quotes.price(of: print, graded: grade.priceKey) { return price }
+        // No price in the set file: the fitted ratios on the lagged raw price. It is an estimate, so the spread is wide.
+        let raw = print.market(day: Quotes.quoteDay) ?? 0
+        let estimate = Self.fallbackGradedPrice(raw: raw, grade: grade)
+        return Quotes.money(estimate * Quotes.band(Balance.quoteSpreadSlabEstimated, id: print.quoteKey))
+    }
+}
+
+extension CollectionPiece {
+    /// The quote of the piece: its market, with the error of the quote.
+    var seen: Double { market * Quotes.ratio(of: goods) }
 }
 
 extension CardPrint {
@@ -153,23 +216,7 @@ extension GameStore {
     }
 
     /// The quote of a card as if it were real.
-    func seenRealPrice(of card: OwnedCard) -> Double {
-        guard Balance.quotesOn else { return card.realMarket }
-        let print = card.print
-        guard let grade = card.grade else { return Quotes.price(of: print, wear: card.condition.wear) }
-        if Quotes.isRevealed(print.quoteKey) { return card.realMarket }
-        if grade.blackLabel, let bgs10 = Quotes.price(of: print, graded: "bgs10") {
-            return OwnedCard.blackLabelPrice(bgs10: bgs10, psa10: Quotes.price(of: print, graded: "psa10"))
-        }
-        if grade.pristine, let cgc10 = Quotes.price(of: print, graded: "cgc10") {
-            return OwnedCard.cgcPristinePrice(cgc10: cgc10, psa10: Quotes.price(of: print, graded: "psa10"))
-        }
-        if let price = Quotes.price(of: print, graded: grade.priceKey) { return price }
-        // No price in the set file: the fitted ratios on the lagged raw price. It is an estimate, so the spread is wide.
-        let raw = print.market(day: Quotes.quoteDay) ?? 0
-        let estimate = OwnedCard.fallbackGradedPrice(raw: raw, grade: grade)
-        return Quotes.money(estimate * Quotes.band(Balance.quoteSpreadSlabEstimated, id: print.quoteKey))
-    }
+    func seenRealPrice(of card: OwnedCard) -> Double { card.seenRealPrice }
 
     /// The quote of a sealed item. A known resealed product is worth nothing.
     func seenPrice(of item: SealedItem) -> Double {
@@ -179,12 +226,8 @@ extension GameStore {
     func seenRealPrice(of item: SealedItem) -> Double {
         let truth = realMarket(of: item)
         guard Balance.quotesOn else { return truth }
-        if let product = SetLibrary.product(item.productID, in: item.setSlug) ?? SetLibrary.product(item.productID) {
-            let today = product.market
-            guard today > 0 else { return truth }
-            // A case follows the unit's quote: the ratio of the quote to the true price moves the case price too.
-            return Quotes.money(truth * Quotes.price(of: product) / today)
-        }
+        if let units = item.caseUnits, let product = SetLibrary.product(item.productID) { return Quotes.price(of: product, units: units) }
+        if let product = SetLibrary.product(item.productID, in: item.setSlug) { return Quotes.price(of: product) }
         return Quotes.money(truth * Quotes.band(Balance.quoteSpreadSealedOut, id: item.setSlug))
     }
 

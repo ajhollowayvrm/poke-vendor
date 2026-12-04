@@ -113,7 +113,7 @@ extension GameStore {
 
     /// The price of a showcase card: the player's price, or the default premium over market.
     func showcasePrice(_ card: OwnedCard) -> Double {
-        card.showcasePrice ?? ShowSession.round(card.realMarket * Balance.showcaseDefaultPremium)
+        card.showcasePrice ?? ShowSession.round(card.seenRealPrice * Balance.showcaseDefaultPremium)
     }
 
     /// Sets the price of a showcase card. Nil goes back to the default.

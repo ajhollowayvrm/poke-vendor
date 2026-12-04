@@ -1,6 +1,6 @@
 # Quotes
 
-**Status: step 1 built, flag off** (`Model/Quotes.swift`; the plan is in `proposals/realism.md`, section 1).
+**Status: steps 1 and 2 built, flag off** (`Model/Quotes.swift`; the plan is in `proposals/realism.md`, section 1).
 
 The player sees a quote, not the true price. A quote is a recent sold price with an error and a lag. The true price is
 what items really sell for. Good price data is an edge, and a bad quote can cost the player money.
@@ -68,3 +68,34 @@ keeps the highest quote.
 | `GameStore.lookUpComps(_:)` | Look up comps (a print or a product). False when the time does not fit |
 | `GameStore.compsRevealed(_:)` | The player looked up this item today |
 | `GameStore.syncQuotes()` | Call it after a direct change to `data.upgrades` or `data.compsLookups` |
+
+## Who uses which price (step 2)
+
+A price that the player sets, or that the game sets for the player, starts from the quote. A price that a buyer or a seller
+decides starts from the true price. With the flag off, every row reads the true price.
+
+| Path | Code | Price |
+|---|---|---|
+| Table asking price | `ShowSession.asking` (`ShowItem.quoted`) | Quote |
+| Listing sheet default | `SellGradeSheets` (`reference`, `GameStore.tcgLowest(seen:)`) | Quote |
+| Consignment price | `consign` | Quote |
+| Store shelf price | `shelfPrice`, `storePrice` | Quote |
+| Showcase default price | `showcasePrice` | Quote |
+| Rental start price, pull box price | `rentalStartPrice`, `pullPrice` | Quote |
+| Buylist and trade-instead value | `buylistPrice`, `sellToShop`, `tradeInsteadValue` | Quote |
+| Vendor asking price at a show | `VendorFloor.price` | Quote, with the vendor's noise |
+| Stash items, saved items of a contact | `showStash`, `relationshipsEndDay` | Quote, with the vendor's noise |
+| Online store offers | `Market.offers` | Quote, with the store's noise |
+| Rival table price | `ShowSession.init(show:)` | Quote, with the rival's noise |
+| Text that prints a price | `seenPrice(of:)` | Quote |
+| Buyer decision | `rollSale`, `Haggle.fair`, `goodsMarket` | True |
+| Auctions | `AuctionBuying`, `AuctionHouse` | True |
+| Store customers and the clerk | `CardStore` | True |
+| TCGplayer repricer | `reprice` in End Day | True (the live lowest listing) |
+
+- **`ShowItem.quoteRatio`** is the quote of the item as a share of its market. `showItems` sets it. `quoted` is `market` times
+  the ratio. A buyer reads `market`. Handling wear moves both.
+- **`StoreShelfItem.seen`** holds the quote of a shelf item for its shelf price.
+- **The vendor's noise** is ±5% (`Balance.quoteDealerNoise`). A vendor item holds its price, so the noise is rolled once
+  when the item is made. An online store offer and a rival table are rebuilt from a seed, so they use a stable roll
+  (`Quotes.dealerRoll`) of the dealer, the item, and the week.

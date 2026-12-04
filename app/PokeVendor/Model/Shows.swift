@@ -327,9 +327,9 @@ extension GameStore {
         card.verified = true
         data.raw.remove(at: i)
         data.slabs.append(card)
-        log("Graded \(card.print.name) at the show booth: \(card.grade?.label ?? ""), worth \(money(card.market)).", cash: -Balance.onSiteGradingFee)
+        log("Graded \(card.print.name) at the show booth: \(card.grade?.label ?? ""), worth \(money(seenPrice(of: card))).", cash: -Balance.onSiteGradingFee)
         save()
-        return "\(card.print.name) came back \(card.grade?.label ?? ""), worth \(money(card.market))."
+        return "\(card.print.name) came back \(card.grade?.label ?? ""), worth \(money(seenPrice(of: card)))."
     }
 
     /// A booked show day that the player did not go to. Called when the day ends.
@@ -425,7 +425,7 @@ extension GameStore {
             // A mystery pack is bought: its filler counts as bought, the same as its hit.
             data.bulk.append(BulkGroup(ripID: UUID(), setSlug: fillerSlug, date: .now, cards: filler, day: data.day, pulled: false))
         }
-        log("Opened a \(pack.name.lowercased()) from \(vendor): \(hit.print.name)\(hit.grade.map { " (\($0.label))" } ?? "") worth \(money(hit.market)).",
+        log("Opened a \(pack.name.lowercased()) from \(vendor): \(hit.print.name)\(hit.grade.map { " (\($0.label))" } ?? "") worth \(money(seenPrice(of: hit))).",
             cash: -price)
         save()
     }
@@ -729,6 +729,7 @@ extension GameStore {
                      pc: card.pc)
             one.fromStore = card.fromStore == true || Self.isInStore(card.status)
             one.sleeved = card.sleeved
+            if Balance.quotesOn, card.realMarket > 0 { one.quoteRatio = card.seenRealPrice / card.realMarket }
             if card.inShowcase {
                 one.showcase = true
                 one.showcasePrice = showcasePrice(card)
@@ -740,6 +741,7 @@ extension GameStore {
                      image: SetLibrary.product(item.productID)?.image, condition: nil, graded: false, setSlug: item.setSlug,
                      fake: item.fake, fakeKnown: item.isKnownFake, packs: item.packs, productID: item.productID, isCase: item.isCase, pc: item.pc)
             one.fromStore = item.fromStore == true || Self.isInStore(item.status)
+            if Balance.quotesOn, one.market > 0 { one.quoteRatio = seenRealPrice(of: item) / one.market }
             return one
         }
         return (cards + sealed).sorted { $0.market > $1.market }
@@ -791,6 +793,10 @@ struct ShowItem: Identifiable, Hashable, Codable {
     var fromStore = false
     /// A raw card with a penny sleeve takes no handling wear. Nil means no sleeve (optional, so old saves still load).
     var sleeved: Bool? = nil
+    /// The quote of the item as a share of its market, set when the item goes on the table. Nil with the quotes off
+    /// (Model/Quotes.swift). A price that the game sets for the player starts from `quoted`. A buyer reads `market`.
+    var quoteRatio: Double? = nil
+    var quoted: Double { market * (quoteRatio ?? 1) }
     /// One plain pack: it sells at the pack price (docs/38-loose-packs-and-straight-buys.md).
     var isLoosePack: Bool { kind == .sealed && packs == 1 && !isCase && !SetLibrary.promoProductIDs.contains(productID ?? "") }
 }
@@ -1138,7 +1144,8 @@ final class ShowSession {
             // The cheap tests come first: `isInPrint` and `isHot` read the market, and the catalog is large.
             let pool = SetLibrary.catalog.filter { $0.msrp != nil && !$0.isStoreExclusive && Balance.bigStoreKinds.contains($0.kind) && $0.isInPrint && $0.isHot() }
             let items = pool.shuffled().prefix(Int.random(in: Balance.rivalTableItems)).map {
-                VendorItem(goods: .sealed($0), price: ShowSession.round($0.market * Balance.rivalTablePrice), market: $0.market)
+                VendorItem(goods: .sealed($0), price: ShowSession.round(Quotes.dealerPrice(Quotes.price(of: $0), dealer: id.uuidString, id: $0.id) * Balance.rivalTablePrice),
+                           market: $0.market)
             }
             var table = Vendor(name: "\(rival.name) (rival)", kind: .sealedDealer, items: Array(items))
             table.rivalID = id
@@ -1307,8 +1314,8 @@ final class ShowSession {
         // A showcase card has the player's showcase price.
         if item.showcase, let price = item.showcasePrice { return price }
         // A PC item has one fixed price: market and the PC premium, whatever the table markup.
-        if item.pc { return Self.round(item.dealMarket) }
-        return venue.kind == .store ? store.storePrice(item: item) : Self.round(item.market * markup)
+        if item.pc { return Self.round(item.dealMarket * (item.quoteRatio ?? 1)) }
+        return venue.kind == .store ? store.storePrice(item: item) : Self.round(item.quoted * markup)
     }
 
     static func round(_ value: Double) -> Double {
@@ -2489,7 +2496,7 @@ final class ShowSession {
 
     /// The seller can take an item from the player's table instead of cash, valued at 110% of market.
     /// What a table item is worth to a seller in place of cash: 110% of market. A PC item counts at its PC price.
-    func tradeInsteadValue(_ item: ShowItem) -> Double { item.pc ? item.dealMarket : item.market * Balance.tradeInstead }
+    func tradeInsteadValue(_ item: ShowItem) -> Double { item.pc ? item.dealMarket * (item.quoteRatio ?? 1) : item.quoted * Balance.tradeInstead }
 
     func offerTradeForGoods(_ itemID: UUID) {
         guard var v = current, v.intent == .sell, !v.tradeAsked, let goods = v.goods, let item = table.first(where: { $0.id == itemID }),

@@ -88,18 +88,19 @@ extension ShowSession {
         let source = store.fakeSource(contact: v.contactID, fallback: venue.fakeSource == .none ? .stranger : venue.fakeSource)
         var items: [StashItem] = []
         for i in 0..<(count + pcCount) {
-            guard let (goods, market) = sellerGoods() else { continue }
+            guard let (goods, trueMarket) = sellerGoods() else { continue }
             let pc = i >= count
             let ask: Double
             let floor: Double
+            let base = Quotes.vendorBase(trueMarket, goods: goods)
             if pc {
-                floor = market * Balance.pcPremium
+                floor = base * Balance.pcPremium
                 ask = floor * Double.random(in: Balance.stashPCAsk)
             } else {
-                ask = market * Double.random(in: askRange) * (1 - level.priceBonus)
-                floor = min(ask, market * Double.random(in: floorRange) * (1 - level.priceBonus))
+                ask = base * Double.random(in: askRange) * (1 - level.priceBonus)
+                floor = min(ask, base * Double.random(in: floorRange) * (1 - level.priceBonus))
             }
-            var item = VendorItem(goods: goods, price: max(1, Self.round(ask)), market: market)
+            var item = VendorItem(goods: goods, price: max(1, Self.round(ask)), market: trueMarket)
             item.rollFake(source: source, tired: store.eyeFactor)
             items.append(StashItem(item: item, floor: floor, pc: pc))
         }

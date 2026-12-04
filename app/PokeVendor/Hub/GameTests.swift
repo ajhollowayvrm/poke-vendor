@@ -108,6 +108,7 @@ final class GameTests {
         timed("taxAudit", taxAudit)
         timed("errorCards", errorCards)
         timed("quotes", quotes)
+        timed("quotePaths", quotePaths)
         timed("days", days)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
@@ -6633,6 +6634,72 @@ final class GameTests {
         store.data.upgrades.append(Upgrade.compsSubscription.rawValue)
         store.cancelComps()
         check(!store.hasUpgrade(.compsSubscription) && store.data.compsNextDay == nil, "cancel did not end the subscription")
+    }
+
+    /// The price paths (docs/55-quotes.md, who uses which price): a price that the player sets starts from the quote. A
+    /// buyer reads the true price.
+    private func quotePaths() {
+        fresh()
+        defer {
+            Balance.quotesOn = false
+            store.syncQuotes()
+        }
+        store.data.day = 100
+        store.syncMarket()
+        let venue = Venue(kind: .leagueNight, name: "Test table", open: 10, close: 16, hours: 6, visitorsMean: 4, hasFloor: false, hasTable: true)
+        let session = ShowSession(venue: venue, store: store, vendors: [], regulars: [])
+        // With the flag on, find a print whose quote is under its price by 3% or more, and 2 dollars or more.
+        Balance.quotesOn = true
+        let pick = (prismatic + SetLibrary.set("base-set").prints).first { p in
+            let truth = p.market ?? 0
+            return truth >= 20 && Quotes.price(of: p) < truth * 0.97 && truth - Quotes.price(of: p) > 2
+        }
+        Balance.quotesOn = false
+        guard let print = pick else { return check(false, "no print had a quote under its price") }
+        store.addTestCard(print)
+        guard let card = store.data.raw.last else { return check(false, "no card for the price paths") }
+        // The flag off: nothing changes.
+        check(store.seenPrice(of: card) == card.market && card.seenRealPrice == card.realMarket, "the flag off changed the seen price of a card")
+        let plain = store.showItems((cards: [card], sealed: [])).first
+        check(plain?.quoteRatio == nil && plain.map { session.asking($0) == ShowSession.round($0.market * session.markup) } == true,
+              "the flag off changed the table price")
+        check(store.buylistPrice(card, at: .castle) == (card.realMarket * store.standing(.castle).buylistRate * 100).rounded() / 100,
+              "the flag off changed the buylist price")
+        // The flag on: the table price starts from the quote, and the item still holds the true price for a buyer.
+        Balance.quotesOn = true
+        store.syncQuotes()
+        guard let item = store.showItems((cards: [card], sealed: [])).first else { return check(false, "no show item") }
+        check(abs(item.market - card.realMarket) < 0.001, "the table item market is not the true price")
+        check(abs(item.quoted - card.seenRealPrice) < 0.01, "the table item quote is not the quote of the card")
+        check(session.asking(item) == ShowSession.round(card.seenRealPrice * session.markup)
+              && session.asking(item) != ShowSession.round(card.realMarket * session.markup), "the table asking price does not start from the quote")
+        check(store.buylistPrice(card, at: .castle) < (card.realMarket * store.standing(.castle).buylistRate * 100).rounded() / 100,
+              "the buylist price does not start from the quote")
+        // The buyer's chance reads the true price. A listing at the true lowest price sells as often as one under it. A buyer
+        // that read the quote (3% lower) would sell the first listing about 5 times less often.
+        let wear = card.condition.wear
+        let lowest = GameStore.tcgLowest(for: print, wear: wear)
+        func rolls(_ price: Double) -> Int {
+            let listing = Listing(channel: .tcgplayer, price: price, dayListed: 100, auctionEndDay: nil, insured: false)
+            return (0..<3_000).filter { _ in store.rollSale(listing, card: card) != nil }.count
+        }
+        let atTrue = rolls(lowest)
+        let under = rolls(lowest * 0.9)
+        check(under > 100 && Double(atTrue) > Double(under) * 0.75, "rollSale did not read the true price: \(atTrue) sales at the true lowest, \(under) under it")
+        check(Haggle.fair(.sell, share: 1.0) && !Haggle.fair(.sell, share: 1.5), "Haggle.fair changed")
+        // The quote of the listing sheet is the quote: the TCGplayer lowest from the quote is under the true lowest here.
+        check(GameStore.tcgLowest(for: print, wear: wear, seen: true) < lowest, "the seen TCGplayer lowest is not from the quote")
+        // A vendor ask starts from the quote and has its own noise (±5%) on top, so it stays within the range of the true price.
+        Balance.quotesOn = false
+        let truthOnly = Quotes.dealerPrice(100, noise: 1)
+        check(truthOnly == 100, "the dealer noise applied with the flag off")
+        Balance.quotesOn = true
+        check(abs(Quotes.dealerPrice(100, noise: 1) - 105) < 0.001 && abs(Quotes.dealerPrice(100, noise: -1) - 95) < 0.001, "the dealer noise is not 5%")
+        let stable = Quotes.dealerPrice(100, dealer: "a", id: "b")
+        check(stable == Quotes.dealerPrice(100, dealer: "a", id: "b") && stable >= 95 && stable <= 105, "the dealer roll is not stable")
+        // A Market offer of a store is the same on two reads (the day seeds it) and holds the dealer price.
+        let offers = Market.offers(for: .amazon, day: 100)
+        check(offers.map(\.price) == Market.offers(for: .amazon, day: 100).map(\.price), "the Amazon offers changed between two reads")
     }
 
     /// The tax audit (docs/26-taxes.md, Report cash sales). The checks use forced values, not luck.

@@ -102,18 +102,18 @@ extension GameStore {
 
     /// The shelf price of an item on the table at the counter, or in the stock list.
     func storePrice(item: ShowItem) -> Double {
-        shelfPrice(market: item.market, id: item.id, sealed: item.kind == .sealed, pack: item.isLoosePack,
+        shelfPrice(market: item.quoted, id: item.id, sealed: item.kind == .sealed, pack: item.isLoosePack,
                    showcase: item.showcase ? item.showcasePrice : nil)
     }
 
     /// The shelf price of a card in the store.
     func storePrice(card: OwnedCard) -> Double {
-        shelfPrice(market: card.realMarket, id: card.id, sealed: false, showcase: card.inShowcase ? showcasePrice(card) : nil)
+        shelfPrice(market: card.seenRealPrice, id: card.id, sealed: false, showcase: card.inShowcase ? showcasePrice(card) : nil)
     }
 
     /// The shelf price of an item that a customer looks at.
     func shelfPrice(_ item: StoreShelfItem) -> Double {
-        shelfPrice(market: item.market, id: item.id, sealed: !item.isCard, pack: item.isPack, showcase: item.showcasePrice)
+        shelfPrice(market: item.seen ?? item.market, id: item.id, sealed: !item.isCard, pack: item.isPack, showcase: item.showcasePrice)
     }
 
     /// `showcase`: the showcase price of a store showcase card. The caller has the card, so no lookup scans the

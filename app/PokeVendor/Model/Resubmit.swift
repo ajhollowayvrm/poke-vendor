@@ -129,6 +129,6 @@ extension GameStore {
             data.ledger[i].label += " · \(card.print.name) \(new.label)"
         }
         let verb = review ? "\(company.rawValue) raised it to" : "it crossed over to"
-        return ("Your \(card.print.name) \(old.label) came back: \(verb) \(new.label), worth \(money(card.market)).\(upLine)", true)
+        return ("Your \(card.print.name) \(old.label) came back: \(verb) \(new.label), worth \(money(seenPrice(of: card))).\(upLine)", true)
     }
 }

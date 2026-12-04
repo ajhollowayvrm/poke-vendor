@@ -51,12 +51,12 @@ struct SellSheet: View {
         }
         for st in stacks(store.data.slabs.filter { ids.contains($0.id) }, key: store.stackKey) {
             let c = st.items[0]
-            out.append(Line(id: st.id, ids: st.items.map(\.id), name: "\(c.print.name) \(c.grade?.label ?? "")", reference: c.realMarket,
+            out.append(Line(id: st.id, ids: st.items.map(\.id), name: "\(c.print.name) \(c.grade?.label ?? "")", reference: c.seenRealPrice,
                             sealed: false, isRaw: false))
         }
         for st in stacks(store.data.sealed.filter { ids.contains($0.id) }, key: store.stackKey) {
             let s = st.items[0]
-            out.append(Line(id: st.id, ids: st.items.map(\.id), name: s.name, reference: store.realMarket(of: s), sealed: true, isRaw: false))
+            out.append(Line(id: st.id, ids: st.items.map(\.id), name: s.name, reference: store.seenRealPrice(of: s), sealed: true, isRaw: false))
         }
         return out
     }
@@ -83,11 +83,11 @@ struct SellSheet: View {
         splitRawSlabs ? (line.isRaw ? .tcgplayer : .ebay) : channel
     }
 
-    /// TCGplayer prices against the lowest listing. eBay prices against the market price.
+    /// TCGplayer prices against the lowest listing. eBay prices against the market price. Both are quotes (docs/55-quotes.md).
     private func reference(_ line: Line) -> Double {
         guard line.isRaw, let card = store.card(line.id) else { return line.reference }
         let wear = wear(line)
-        return lineChannel(line) == .tcgplayer ? GameStore.tcgLowest(for: card.print, wear: wear) : card.market(as: wear)
+        return lineChannel(line) == .tcgplayer ? GameStore.tcgLowest(for: card.print, wear: wear, seen: true) : Quotes.price(of: card.print, wear: wear)
     }
 
     /// The condition that a raw stack lists at.
