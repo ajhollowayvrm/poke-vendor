@@ -82,6 +82,7 @@
 		31BC2D9EEE9FCACB7719A141 /* DeliveryJob.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2A2161EBCFC3FDB377E3840 /* DeliveryJob.swift */; };
 		3209FBD08DDC8BAF97DF52E0 /* TaxBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E5AB88AEE87E1970C61F07F /* TaxBox.swift */; };
 		32208ECC539710AD0EA71CAD /* Meets.swift in Sources */ = {isa = PBXBuildFile; fileRef = B263211917DE478A8911439F /* Meets.swift */; };
+		33027116268444742A3B4A1C /* YearSim.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB5DE3B43993211C2ACDB73E /* YearSim.swift */; };
 		331F96CAD287A16542AE8507 /* StoreStaff.swift in Sources */ = {isa = PBXBuildFile; fileRef = A57A043178AAD3F6388A8E3D /* StoreStaff.swift */; };
 		33231DFA7628DA76FB2F9107 /* supreme-victors.json in Resources */ = {isa = PBXBuildFile; fileRef = 3300530D0D241B426A6EF827 /* supreme-victors.json */; };
 		336B3AF3DB9F360F1F2186A5 /* BoxContents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 915F98D6A385AE0C6AD57D98 /* BoxContents.swift */; };
@@ -611,6 +612,7 @@
 		A9F4C9816D29FE5052461E66 /* twilight-masquerade.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "twilight-masquerade.json"; sourceTree = "<group>"; };
 		AA0DCB9D1A8DADB810AE091A /* Offers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Offers.swift; sourceTree = "<group>"; };
 		AB1C957636EDC5EFEE0853E3 /* gym-challenge-1st-edition.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "gym-challenge-1st-edition.json"; sourceTree = "<group>"; };
+		AB5DE3B43993211C2ACDB73E /* YearSim.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearSim.swift; sourceTree = "<group>"; };
 		AB5F86050C95B7226F93873C /* Taxes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Taxes.swift; sourceTree = "<group>"; };
 		ABCD791A8D85E01E7FF2A91A /* neo-genesis-1st-edition.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "neo-genesis-1st-edition.json"; sourceTree = "<group>"; };
 		ABEC49B92B688FF0FB93A7E6 /* plasma-freeze.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "plasma-freeze.json"; sourceTree = "<group>"; };
@@ -1152,6 +1154,7 @@
 				07BCE444E4AD984840D93FF6 /* UpgradesView.swift */,
 				9A433BDD5A3BD9A5C9E8F46A /* VendingViews.swift */,
 				50F97256E10C06386BD90E19 /* WalletView.swift */,
+				AB5DE3B43993211C2ACDB73E /* YearSim.swift */,
 			);
 			path = Hub;
 			sourceTree = "<group>";
@@ -1637,6 +1640,7 @@
 				D9DF577EC89779021C377193 /* WholesaleAccount.swift in Sources */,
 				77F46089228046EF2432372E /* WholesaleViews.swift in Sources */,
 				7D831D7F376FB9A6693DE587 /* WorkDeals.swift in Sources */,
+				33027116268444742A3B4A1C /* YearSim.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -28,6 +28,11 @@ extension HubView {
             RetailSim(store: store, flipper: args.contains("flipper"), shop: args.contains("shop")).run(days: days)
             return
         }
+        // Balance aid: `-yearsim` plays the first year with four strategies (Hub/YearSim.swift). It replaces the save.
+        if args.contains("-yearsim") {
+            YearSim(store: store).run()
+            return
+        }
         // Balance aid: `-earlysim` measures the early-game systems (Hub/EarlySim.swift). It replaces the save.
         if args.contains("-earlysim") {
             EarlySim(store: store).run()
