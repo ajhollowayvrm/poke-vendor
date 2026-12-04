@@ -2224,5 +2224,35 @@
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/90708_in_800x800.jpg",
    "gradedReal": ["psa8"]
   }
+ ],
+ "errors": [
+  {
+   "num": "66/95",
+   "name": "Phanpy",
+   "rarity": "Common",
+   "variant": "Normal (Phanphy error)",
+   "market": 2.75,
+   "graded": {"psa1":31.0,"psa2":31.0,"psa3":31.0,"psa4":40.55,"psa5":50.55,"psa6":55.35,"psa7":139.9,"psa8":139.9,"psa9":190.35,"psa10":1585.55,"cgc1":16.25,"cgc1_5":16.25,"cgc2":16.25,"cgc2_5":16.25,"cgc3":18.55,"cgc3_5":21.4,"cgc4":21.4,"cgc4_5":28.75,"cgc5":35.9,"cgc5_5":46.85,"cgc6":46.85,"cgc6_5":46.85,"cgc7":65.0,"cgc7_5":65.0,"cgc8":65.0,"cgc8_5":65.0,"cgc9":65.0,"cgc9_5":121.4,"cgc10":203.1,"bgs1":33.0,"bgs1_5":33.0,"bgs2":33.0,"bgs2_5":33.0,"bgs3":33.0,"bgs3_5":33.0,"bgs4":33.0,"bgs4_5":33.0,"bgs5":33.0,"bgs5_5":33.0,"bgs6":33.0,"bgs6_5":33.0,"bgs7":33.0,"bgs7_5":33.0,"bgs8":33.0,"bgs8_5":63.8,"bgs9":102.55,"bgs9_5":123.25,"bgs10":447.5},
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/88004_in_800x800.jpg",
+   "errorOf": "Normal",
+   "errorName": "Phanphy error",
+   "pullShare": 0.1,
+   "gradedReal": [],
+   "marketEstimated": true
+  },
+  {
+   "num": "66/95",
+   "name": "Phanpy",
+   "rarity": "Common",
+   "variant": "Reverse holo (Phanphy error)",
+   "market": 13.18,
+   "graded": {"psa1":40.2,"psa2":40.2,"psa3":40.2,"psa4":54.64,"psa5":54.64,"psa6":54.64,"psa7":81.72,"psa8":107.78,"psa9":270.0,"psa10":1463.72,"cgc1":16.34,"cgc1_5":16.34,"cgc2":16.34,"cgc2_5":16.34,"cgc3":16.8,"cgc3_5":19.44,"cgc4":19.44,"cgc4_5":28.78,"cgc5":31.74,"cgc5_5":31.74,"cgc6":31.8,"cgc6_5":31.8,"cgc7":33.24,"cgc7_5":33.24,"cgc8":35.18,"cgc8_5":35.18,"cgc9":44.54,"cgc9_5":60.48,"cgc10":194.58,"bgs1":13.2,"bgs1_5":13.2,"bgs2":13.2,"bgs2_5":13.2,"bgs3":13.2,"bgs3_5":13.2,"bgs4":13.2,"bgs4_5":13.26,"bgs5":13.26,"bgs5_5":13.26,"bgs6":13.26,"bgs6_5":15.3,"bgs7":26.06,"bgs7_5":26.06,"bgs8":34.16,"bgs8_5":71.1,"bgs9":71.1,"bgs9_5":111.32,"bgs10":420.62},
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/88004_in_800x800.jpg",
+   "errorOf": "Reverse holo",
+   "errorName": "Phanphy error",
+   "pullShare": 0.1,
+   "gradedReal": [],
+   "marketEstimated": true
+  }
  ]
 }

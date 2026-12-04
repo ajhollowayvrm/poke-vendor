@@ -2642,5 +2642,34 @@
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/87630_in_800x800.jpg",
    "gradedReal": ["psa9","cgc8"]
   }
+ ],
+ "errors": [
+  {
+   "num": "67/112",
+   "name": "Magikarp",
+   "rarity": "Common",
+   "variant": "Normal (Rarity error)",
+   "market": 20.71,
+   "graded": {"psa1":68.75,"psa2":68.75,"psa3":68.75,"psa4":68.75,"psa5":68.75,"psa6":68.75,"psa7":117.01,"psa8":117.01,"psa9":117.01,"psa10":1149.85,"cgc1":29.51,"cgc1_5":29.51,"cgc2":29.51,"cgc2_5":29.51,"cgc3":29.51,"cgc3_5":29.51,"cgc4":29.51,"cgc4_5":35.14,"cgc5":39.6,"cgc5_5":39.6,"cgc6":53.24,"cgc6_5":53.24,"cgc7":55.19,"cgc7_5":56.21,"cgc8":72.85,"cgc8_5":85.8,"cgc9":115.42,"cgc9_5":115.42,"cgc10":324.2,"bgs1":22.14,"bgs1_5":22.14,"bgs2":22.14,"bgs2_5":22.14,"bgs3":22.14,"bgs3_5":22.44,"bgs4":25.08,"bgs4_5":25.08,"bgs5":25.08,"bgs5_5":25.08,"bgs6":25.08,"bgs6_5":31.18,"bgs7":49.78,"bgs7_5":50.98,"bgs8":72.98,"bgs8_5":103.45,"bgs9":103.45,"bgs9_5":962.47,"bgs10":1010.6},
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/87026_in_800x800.jpg",
+   "errorOf": "Normal",
+   "errorName": "Rarity error",
+   "pullShare": 0.1,
+   "gradedReal": ["psa10"]
+  },
+  {
+   "num": "67/112",
+   "name": "Magikarp",
+   "rarity": "Common",
+   "variant": "Reverse holo (Rarity error, Energy)",
+   "market": 209.99,
+   "graded": {"psa1":212.5,"psa2":212.5,"psa3":212.5,"psa4":212.5,"psa5":348.73,"psa6":348.73,"psa7":412.5,"psa8":980.36,"psa9":1582.0,"psa10":12223.51,"cgc1":97.8,"cgc1_5":97.8,"cgc2":97.8,"cgc2_5":97.8,"cgc3":97.8,"cgc3_5":97.8,"cgc4":97.8,"cgc4_5":97.8,"cgc5":97.8,"cgc5_5":97.8,"cgc6":141.48,"cgc6_5":141.48,"cgc7":192.0,"cgc7_5":192.0,"cgc8":254.99,"cgc8_5":284.5,"cgc9":359.89,"cgc9_5":359.89,"cgc10":1577.71,"bgs1":67.86,"bgs1_5":67.86,"bgs2":67.86,"bgs2_5":67.86,"bgs3":67.86,"bgs3_5":67.97,"bgs4":74.8,"bgs4_5":108.02,"bgs5":135.49,"bgs5_5":135.49,"bgs6":135.49,"bgs6_5":147.36,"bgs7":218.86,"bgs7_5":258.73,"bgs8":352.42,"bgs8_5":444.08,"bgs9":628.91,"bgs9_5":1009.57,"bgs10":2188.77},
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/87026_in_800x800.jpg",
+   "errorOf": "Reverse holo (Energy)",
+   "errorName": "Rarity error, Energy",
+   "pullShare": 0.1,
+   "gradedReal": [],
+   "marketEstimated": true
+  }
  ]
 }

@@ -598,7 +598,8 @@
    "market": 41.04,
    "graded": {"psa1":18.5,"psa2":18.5,"psa3":20.5,"psa4":32.5,"psa5":34.48,"psa6":42.75,"psa7":65.0,"psa8":96.75,"psa9":206.25,"psa10":1189.99,"cgc1":9.6,"cgc1_5":9.6,"cgc2":9.6,"cgc2_5":9.6,"cgc3":9.6,"cgc3_5":18.6,"cgc4":18.6,"cgc4_5":18.6,"cgc5":18.6,"cgc5_5":20.45,"cgc6":22.95,"cgc6_5":29.7,"cgc7":32.4,"cgc7_5":42.0,"cgc8":59.0,"cgc8_5":59.54,"cgc9":59.54,"cgc9_5":199.0,"cgc10":505.0,"bgs1":12.36,"bgs1_5":12.36,"bgs2":12.36,"bgs2_5":12.36,"bgs3":12.36,"bgs3_5":12.36,"bgs4":14.25,"bgs4_5":14.68,"bgs5":15.12,"bgs5_5":16.83,"bgs6":18.74,"bgs6_5":23.11,"bgs7":30.5,"bgs7_5":30.5,"bgs8":63.49,"bgs8_5":70.87,"bgs9":141.74,"bgs9_5":331.97,"bgs10":608.55},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/44424_in_800x800.jpg#destamp",
-   "gradedReal": ["psa2","psa3","psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc3","cgc5","cgc6","cgc6_5","cgc7","cgc7_5","cgc8","cgc9","cgc9_5","cgc10","bgs7_5","bgs8","bgs8_5","bgs9","bgs9_5"]
+   "gradedReal": ["psa2","psa3","psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc3","cgc5","cgc6","cgc6_5","cgc7","cgc7_5","cgc8","cgc9","cgc9_5","cgc10","bgs7_5","bgs8","bgs8_5","bgs9","bgs9_5"],
+   "errorName": "Evolution box error, Galaxy"
   },
   {
    "num": "16/62",
@@ -749,6 +750,21 @@
    "graded": {"psa1":16.76,"psa2":16.76,"psa3":16.76,"psa4":19.11,"psa5":27.49,"psa6":28.3,"psa7":28.82,"psa8":34.95,"psa9":75.99,"psa10":462.48,"cgc1":5.0,"cgc1_5":5.0,"cgc2":5.0,"cgc2_5":5.0,"cgc3":5.0,"cgc3_5":5.0,"cgc4":5.0,"cgc4_5":5.0,"cgc5":5.0,"cgc5_5":5.5,"cgc6":5.5,"cgc6_5":5.5,"cgc7":8.75,"cgc7_5":8.75,"cgc8":22.76,"cgc8_5":24.99,"cgc9":24.99,"cgc9_5":41.4,"cgc10":57.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":7.84,"bgs5":9.4,"bgs5_5":9.54,"bgs6":9.68,"bgs6_5":9.77,"bgs7":13.07,"bgs7_5":14.63,"bgs8":21.93,"bgs8_5":45.0,"bgs9":45.0,"bgs9_5":58.8,"bgs10":220.58},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/106532_in_800x800.jpg#destamp",
    "gradedReal": ["psa4","psa5","psa6","psa8","psa9","psa10","cgc5","cgc6_5","cgc7_5","cgc8","cgc8_5","cgc10","bgs8_5"]
+  }
+ ],
+ "errors": [
+  {
+   "num": "15/62",
+   "name": "Zapdos",
+   "rarity": "Rare",
+   "variant": "Holo (Corrected evolution box, Galaxy)",
+   "market": 59.51,
+   "graded": {"psa1":26.82,"psa2":26.82,"psa3":29.72,"psa4":47.12,"psa5":50.0,"psa6":61.99,"psa7":94.25,"psa8":96.75,"psa9":206.25,"psa10":1189.99,"cgc1":13.92,"cgc1_5":13.92,"cgc2":13.92,"cgc2_5":13.92,"cgc3":13.92,"cgc3_5":26.97,"cgc4":26.97,"cgc4_5":26.97,"cgc5":26.97,"cgc5_5":29.65,"cgc6":33.28,"cgc6_5":43.06,"cgc7":46.98,"cgc7_5":60.9,"cgc8":85.55,"cgc8_5":86.33,"cgc9":86.33,"cgc9_5":288.55,"cgc10":732.25,"bgs1":17.92,"bgs1_5":17.92,"bgs2":17.92,"bgs2_5":17.92,"bgs3":17.92,"bgs3_5":17.92,"bgs4":20.66,"bgs4_5":21.29,"bgs5":21.92,"bgs5_5":24.4,"bgs6":27.17,"bgs6_5":33.51,"bgs7":44.23,"bgs7_5":44.23,"bgs8":92.06,"bgs8_5":102.76,"bgs9":205.52,"bgs9_5":481.36,"bgs10":882.4},
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/44424_in_800x800.jpg#destamp",
+   "errorOf": "Holo (Galaxy)",
+   "errorName": "Corrected evolution box, Galaxy",
+   "pullShare": 0.3,
+   "gradedReal": ["psa8","psa9","psa10"]
   }
  ]
 }

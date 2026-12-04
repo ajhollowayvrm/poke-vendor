@@ -988,5 +988,21 @@
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/88551_in_800x800.jpg#destamp",
    "gradedReal": ["cgc5_5","cgc8_5","cgc9","cgc9_5"]
   }
+ ],
+ "errors": [
+  {
+   "num": "5/82",
+   "name": "Dark Dragonite",
+   "rarity": "Rare",
+   "variant": "Holo (No holo error)",
+   "market": 998.72,
+   "graded": {"psa1":242.33,"psa2":242.33,"psa3":450.5,"psa4":450.5,"psa5":450.5,"psa6":645.33,"psa7":955.92,"psa8":955.92,"psa9":1740.7,"psa10":10800.0,"cgc1":254.14,"cgc1_5":254.14,"cgc2":254.14,"cgc2_5":274.68,"cgc3":274.68,"cgc3_5":289.48,"cgc4":337.15,"cgc4_5":350.63,"cgc5":375.83,"cgc5_5":389.83,"cgc6":526.8,"cgc6_5":589.93,"cgc7":781.42,"cgc7_5":781.42,"cgc8":874.36,"cgc8_5":1312.61,"cgc9":1493.74,"cgc9_5":1966.76,"cgc10":4947.49,"bgs1":177.0,"bgs1_5":177.0,"bgs2":177.0,"bgs2_5":177.0,"bgs3":185.35,"bgs3_5":200.67,"bgs4":217.22,"bgs4_5":219.15,"bgs5":221.04,"bgs5_5":264.54,"bgs6":316.65,"bgs6_5":385.35,"bgs7":605.64,"bgs7_5":634.35,"bgs8":862.63,"bgs8_5":1338.91,"bgs9":2414.5,"bgs9_5":3566.7,"bgs10":8710.2},
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/84584_in_800x800.jpg#destamp",
+   "errorOf": "Holo",
+   "errorName": "No holo error",
+   "pullShare": 0.02,
+   "replaces": "45/82|Dark Vaporeon|Normal",
+   "gradedReal": ["psa9","psa10"]
+  }
  ]
 }

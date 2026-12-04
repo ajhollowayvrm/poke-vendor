@@ -1141,7 +1141,8 @@
    "market": 596.76,
    "graded": {"psa1":257.0,"psa2":257.0,"psa3":347.48,"psa4":360.5,"psa5":414.25,"psa6":477.0,"psa7":536.82,"psa8":702.48,"psa9":1309.57,"psa10":6799.99,"cgc1":162.34,"cgc1_5":162.34,"cgc2":162.34,"cgc2_5":168.0,"cgc3":299.0,"cgc3_5":305.5,"cgc4":350.0,"cgc4_5":350.0,"cgc5":350.0,"cgc5_5":362.5,"cgc6":392.5,"cgc6_5":392.5,"cgc7":392.5,"cgc7_5":492.0,"cgc8":632.81,"cgc8_5":714.75,"cgc9":948.98,"cgc9_5":1034.53,"cgc10":2302.57,"bgs1":178.6,"bgs1_5":178.6,"bgs2":178.6,"bgs2_5":184.82,"bgs3":214.9,"bgs3_5":218.89,"bgs4":222.96,"bgs4_5":239.0,"bgs5":252.26,"bgs5_5":320.0,"bgs6":320.0,"bgs6_5":320.0,"bgs7":325.0,"bgs7_5":438.33,"bgs8":560.0,"bgs8_5":702.74,"bgs9":925.0,"bgs9_5":1990.37,"bgs10":4868.86},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/83861_in_800x800.jpg#destamp",
-   "gradedReal": ["psa2","psa3","psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc2_5","cgc3","cgc3_5","cgc4","cgc5","cgc5_5","cgc6","cgc7_5","cgc8_5","cgc9_5","cgc10","bgs4_5","bgs5_5","bgs7","bgs7_5","bgs8","bgs8_5","bgs9"]
+   "gradedReal": ["psa2","psa3","psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc2_5","cgc3","cgc3_5","cgc4","cgc5","cgc5_5","cgc6","cgc7_5","cgc8_5","cgc9_5","cgc10","bgs4_5","bgs5_5","bgs7","bgs7_5","bgs8","bgs8_5","bgs9"],
+   "errorName": "Energy symbol error"
   },
   {
    "num": "3/132",
@@ -1532,6 +1533,21 @@
    "graded": {"psa1":10.32,"psa2":10.32,"psa3":10.32,"psa4":10.86,"psa5":16.0,"psa6":16.0,"psa7":27.77,"psa8":27.77,"psa9":42.0,"psa10":176.14,"cgc1":5.03,"cgc1_5":5.03,"cgc2":5.03,"cgc2_5":5.03,"cgc3":5.03,"cgc3_5":5.03,"cgc4":5.03,"cgc4_5":5.03,"cgc5":5.67,"cgc5_5":5.67,"cgc6":6.0,"cgc6_5":6.0,"cgc7":7.2,"cgc7_5":7.54,"cgc8":9.75,"cgc8_5":10.5,"cgc9":10.5,"cgc9_5":31.09,"cgc10":32.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":7.61,"bgs7_5":8.45,"bgs8":11.47,"bgs8_5":14.68,"bgs9":16.8,"bgs9_5":40.62,"bgs10":127.63},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/88861_in_800x800.jpg#destamp",
    "gradedReal": ["psa5","psa7","psa9","cgc6_5","cgc7","cgc8","cgc9","cgc9_5","cgc10","bgs9"]
+  }
+ ],
+ "errors": [
+  {
+   "num": "2/132",
+   "name": "Blaine's Charizard",
+   "rarity": "Holo Rare",
+   "variant": "Holo (Corrected symbol)",
+   "market": 596.76,
+   "graded": {"psa1":257.0,"psa2":257.0,"psa3":347.48,"psa4":360.5,"psa5":414.25,"psa6":477.0,"psa7":536.82,"psa8":1201.24,"psa9":3915.61,"psa10":230179.66,"cgc1":162.34,"cgc1_5":162.34,"cgc2":162.34,"cgc2_5":168.0,"cgc3":299.0,"cgc3_5":305.5,"cgc4":350.0,"cgc4_5":350.0,"cgc5":350.0,"cgc5_5":362.5,"cgc6":392.5,"cgc6_5":392.5,"cgc7":392.5,"cgc7_5":492.0,"cgc8":632.81,"cgc8_5":714.75,"cgc9":948.98,"cgc9_5":1034.53,"cgc10":2302.57,"bgs1":178.6,"bgs1_5":178.6,"bgs2":178.6,"bgs2_5":184.82,"bgs3":214.9,"bgs3_5":218.89,"bgs4":222.96,"bgs4_5":239.0,"bgs5":252.26,"bgs5_5":320.0,"bgs6":320.0,"bgs6_5":320.0,"bgs7":325.0,"bgs7_5":438.33,"bgs8":560.0,"bgs8_5":702.74,"bgs9":925.0,"bgs9_5":1990.37,"bgs10":4868.86},
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/83861_in_800x800.jpg#destamp",
+   "errorOf": "Holo",
+   "errorName": "Corrected symbol",
+   "pullShare": 0.1,
+   "gradedReal": ["psa8","psa9","psa10"]
   }
  ]
 }

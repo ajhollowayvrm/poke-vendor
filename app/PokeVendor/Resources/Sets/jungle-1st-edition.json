@@ -772,5 +772,33 @@
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/106994_in_800x800.jpg",
    "gradedReal": ["psa1","psa8","psa9","psa10","cgc10","bgs9"]
   }
+ ],
+ "errors": [
+  {
+   "num": "9/64",
+   "name": "Pinsir",
+   "rarity": "Rare",
+   "variant": "Holo (1st Edition scratch error)",
+   "market": 137.31,
+   "graded": {"psa1":110.09,"psa2":110.09,"psa3":110.09,"psa4":110.09,"psa5":131.01,"psa6":156.28,"psa7":218.99,"psa8":287.09,"psa9":344.36,"psa10":5645.57,"cgc1":73.95,"cgc1_5":73.95,"cgc2":73.95,"cgc2_5":73.95,"cgc3":73.95,"cgc3_5":73.95,"cgc4":73.95,"cgc4_5":73.95,"cgc5":73.95,"cgc5_5":74.36,"cgc6":89.88,"cgc6_5":90.39,"cgc7":109.14,"cgc7_5":124.78,"cgc8":211.73,"cgc8_5":211.73,"cgc9":211.73,"cgc9_5":461.14,"cgc10":1461.76,"bgs1":50.88,"bgs1_5":50.88,"bgs2":50.88,"bgs2_5":50.88,"bgs3":50.88,"bgs3_5":50.88,"bgs4":50.88,"bgs4_5":56.23,"bgs5":63.11,"bgs5_5":68.93,"bgs6":75.28,"bgs6_5":89.11,"bgs7":106.05,"bgs7_5":123.59,"bgs8":233.1,"bgs8_5":233.1,"bgs9":394.95,"bgs9_5":1033.32,"bgs10":3600.47},
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/45135_in_800x800.jpg",
+   "errorOf": "Holo (1st Edition)",
+   "errorName": "1st Edition scratch error",
+   "pullShare": 0.1,
+   "gradedReal": ["psa10"]
+  },
+  {
+   "num": "33/64",
+   "name": "Butterfree",
+   "rarity": "Uncommon",
+   "variant": "Normal (D Edition error)",
+   "market": 52.12,
+   "graded": {"psa1":66.42,"psa2":66.42,"psa3":66.42,"psa4":66.42,"psa5":66.42,"psa6":66.42,"psa7":129.54,"psa8":129.54,"psa9":136.17,"psa10":574.05,"cgc1":37.75,"cgc1_5":37.75,"cgc2":37.75,"cgc2_5":37.75,"cgc3":37.75,"cgc3_5":37.75,"cgc4":38.58,"cgc4_5":49.03,"cgc5":56.01,"cgc5_5":65.08,"cgc6":106.46,"cgc6_5":106.46,"cgc7":106.46,"cgc7_5":106.46,"cgc8":106.46,"cgc8_5":106.46,"cgc9":146.89,"cgc9_5":628.3,"cgc10":659.73,"bgs1":45.44,"bgs1_5":45.44,"bgs2":45.44,"bgs2_5":45.44,"bgs3":45.44,"bgs3_5":45.44,"bgs4":47.15,"bgs4_5":47.15,"bgs5":47.15,"bgs5_5":47.15,"bgs6":47.15,"bgs6_5":47.69,"bgs7":64.79,"bgs7_5":64.79,"bgs8":64.79,"bgs8_5":64.79,"bgs9":160.93,"bgs9_5":212.89,"bgs10":1123.33},
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/45136_in_800x800.jpg",
+   "errorOf": "Normal (1st Edition)",
+   "errorName": "D Edition error",
+   "pullShare": 0.15,
+   "gradedReal": ["psa9"]
+  }
  ]
 }
