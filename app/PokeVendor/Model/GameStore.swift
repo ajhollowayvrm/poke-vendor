@@ -586,7 +586,13 @@ final class GameStore {
         }
         let business = resolved == .business
         var entry = LedgerEntry(day: data.day, amount: amount, category: category, label: label, pending: pending)
-        if isCash { entry.cash = true }
+        if isCash {
+            entry.cash = true
+            if category == .sale, amount > 0, !reportsCashSales {
+                entry.unreported = true
+                noteUnreported(amount)
+            }
+        }
         if resolved == .card {
             entry.account = .card
             postToCard(amount, category)

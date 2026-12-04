@@ -105,6 +105,7 @@ final class GameTests {
         timed("businessName", businessName)
         timed("delivery", delivery)
         timed("cashSales", cashSales)
+        timed("taxAudit", taxAudit)
         timed("days", days)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
@@ -6432,6 +6433,74 @@ final class GameTests {
         _ = store.completeSaleNow(name: "Meetup", channel: .facebook, price: 20, sealed: false, insured: false, paid: nil, method: .cash)
         check(lastSale()?.cash == true, "a cash Facebook sale is not marked as cash")
         check(PaymentMethod.allCases.filter(\.isCash) == [.cash, .appFriends], "the cash methods are wrong")
+    }
+
+    /// The tax audit (docs/26-taxes.md, Report cash sales). The checks use forced values, not luck.
+    private func taxAudit() {
+        fresh()
+        func item(_ name: String) -> ShowItem {
+            ShowItem(id: UUID(), kind: .card, name: name, detail: "", market: 100, image: nil, condition: nil, graded: false, setSlug: "base1")
+        }
+        let cycle = Balance.incomeTaxCycleDays
+        // The setting is on by default: a cash sale counts and nothing is unreported.
+        check(store.reportsCashSales, "Report cash sales is not on by default")
+        store.data.day = cycle * 5 + 10
+        let before = store.taxableProfit(from: cycle * 5, to: cycle * 6)
+        store.sellAtShow(item("Reported"), price: 100, at: "Test meet", method: .cash)
+        check((store.data.taxes.unreportedByQuarter ?? [:]).isEmpty, "a cash sale with the setting on changed unreportedByQuarter")
+        check(abs(store.taxableProfit(from: cycle * 5, to: cycle * 6) - before - 100) < 0.01, "a cash sale with the setting on did not count for income tax")
+        // The setting is off: a cash sale adds to the total and does not count. A card sale still counts.
+        store.setReportCashSales(false)
+        let mid = store.taxableProfit(from: cycle * 5, to: cycle * 6)
+        store.sellAtShow(item("Hidden"), price: 200, at: "Test meet", method: .cash)
+        check(abs(store.unreportedTotal - 200) < 0.01 && store.data.taxes.unreportedByQuarter?[5] == 200, "a cash show sale with the setting off did not add to the total")
+        check(abs(store.taxableProfit(from: cycle * 5, to: cycle * 6) - mid) < 0.01, "an unreported sale counted for income tax")
+        store.sellAtShow(item("Card"), price: 50, at: "Test meet", method: .card)
+        check(abs(store.unreportedTotal - 200) < 0.01 && abs(store.taxableProfit(from: cycle * 5, to: cycle * 6) - mid - 50) < 0.01,
+              "a card sale with the setting off was treated as hidden")
+        // The chance: 1%, plus 1% for each $5,000 in the last 4 quarters, up to 20%.
+        store.data.day = cycle * 6
+        check(abs(store.auditChance - 0.01) < 0.0001, "the audit chance with $200 hidden is not 1%")
+        store.data.taxes.unreportedByQuarter = [5: 12_000, 0: 100_000]
+        check(abs(store.auditChance - 0.03) < 0.0001, "the audit chance with $12,000 in the last 4 quarters is not 3%")
+        store.data.taxes.unreportedByQuarter = [5: 500_000]
+        check(abs(store.auditChance - 0.20) < 0.0001, "the audit chance is not capped at 20%")
+        // A forced audit: 20% × 1.75 of the gross, plus 8% a year of interest from the end of each quarter.
+        store.data.taxes.unreportedByQuarter = [5: 10_000, 3: 4_000]
+        store.data.day = cycle * 7
+        store.data.cash = 100_000
+        let cash = store.data.cash
+        let ledger = store.data.ledger.count
+        let lines = store.runAudit()
+        func interest(_ gross: Double, quarter: Int) -> Double {
+            gross * 0.2 * 1.75 * 0.08 * Double(store.data.day - (quarter + 1) * cycle) / 365
+        }
+        let expected = ((14_000 * 0.2 * 1.75 + interest(10_000, quarter: 5) + interest(4_000, quarter: 3)) * 100).rounded() / 100
+        check(abs((cash - store.data.cash) - expected) < 0.02, "the audit charged \(cash - store.data.cash), not \(expected)")
+        check(store.data.taxes.unreportedByQuarter == nil && store.data.ledger.count == ledger + 3 && !lines.isEmpty,
+              "an audit did not clear the quarters, or did not make one ledger entry for each charge")
+        // A player who cannot pay goes to collections.
+        store.data.taxes.unreportedByQuarter = [5: 10_000]
+        store.data.cash = 10
+        let owed = store.data.debt.collections.count
+        _ = store.runAudit()
+        check(store.data.debt.collections.count == owed + 1 && store.data.debt.collections.last?.creditor == "IRS" && abs(store.data.cash - 10) < 0.01,
+              "an audit with no cash did not go to collections")
+        // An audit with no unreported income costs 4 hours.
+        store.data.cash = 100_000
+        store.data.hour = Balance.dayStart
+        _ = store.runAudit()
+        check(abs(store.data.hour - (Balance.dayStart + Balance.auditHours)) < 0.001, "an audit with no hidden income did not cost 4 hours")
+        // The quarters stay at 12.
+        store.data.day = cycle * 30
+        store.noteUnreported(10)
+        store.data.day = cycle * 31
+        store.noteUnreported(10)
+        check((store.data.taxes.unreportedByQuarter?.count ?? 0) == 2, "an old quarter was not dropped")
+        store.data.day = cycle * 42
+        store.noteUnreported(10)
+        check(store.data.taxes.unreportedByQuarter?.keys.contains(30) == false && store.data.taxes.unreportedByQuarter?.keys.contains(31) == true,
+              "the game keeps more than 12 quarters")
     }
 
     /// Plays one show, meet, or counter session with simple moves. The load must fit its bins, and every item that

@@ -14,6 +14,13 @@ extension Balance {
 
 @MainActor
 extension GameStore {
+    /// The player has a bookkeeper: the sales of the last 4 weeks are above the free amount, so the monthly charge applies.
+    /// A bookkeeper does the paperwork of a tax audit with no time cost.
+    var hasBookkeeper: Bool {
+        let today = data.day
+        return data.ledger.reduce(0) { today - $1.day <= 28 && $1.category == .sale ? $0 + $1.amount : $0 } > Balance.bookkeeperFreeSales
+    }
+
     /// Rent today. It rises on each January 1, and it stops when the player owns a home.
     var rentNow: Double {
         guard !hasUpgrade(.ownHome) else { return 0 }

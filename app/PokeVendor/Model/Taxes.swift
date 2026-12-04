@@ -19,6 +19,9 @@ struct TaxState: Codable, Hashable {
     var platformSales = 0.0
     /// The 1099-K note is in the Activity log for this year.
     var platformNoted = false
+    /// The gross of the cash sales that the player did not report, by quarter (`day / 91`). The game keeps 12 quarters.
+    /// An audit looks back at all of them. Optional, so old saves load.
+    var unreportedByQuarter: [Int: Double]?
 }
 
 /// A reminder that a tax payment is close.
@@ -41,6 +44,20 @@ extension Balance {
     static let taxWarningDays = 3
     /// A missed payment adds this share of the amount owed.
     static let taxPenaltyRate = 0.10
+    /// The audit (docs/26-taxes.md, Report cash sales). The chance is the base plus a step for each `auditStepGross` of
+    /// unreported gross in the last 4 quarters, up to the cap.
+    static let auditBaseChance = 0.01
+    static let auditStepChance = 0.01
+    static let auditStepGross = 5_000.0
+    static let auditMaxChance = 0.20
+    static let auditQuarters = 12
+    static let auditChanceQuarters = 4
+    /// The back tax on the unreported gross, the penalty on the back tax, and the interest for a year.
+    static let auditBackTaxRate = 0.20
+    static let auditPenaltyRate = 0.75
+    static let auditInterestRate = 0.08
+    /// An audit with no unreported income costs this many hours of the morning. A bookkeeper takes the time.
+    static let auditHours = 4.0
     static let sellerPermitFee = 50.0
     /// A year of 52 weeks. TCGplayer, eBay, and Whatnot report gross sales above this amount in one year.
     static let platformReportYearDays = 364
@@ -143,7 +160,8 @@ extension GameStore {
     /// The net profit of the days from `start` up to, but not including, `end`.
     func taxableProfit(from start: Int, to end: Int) -> Double {
         var profit = 0.0
-        for entry in data.ledger where entry.day >= start && entry.day < end && Balance.taxableCategories.contains(entry.category) {
+        for entry in data.ledger where entry.day >= start && entry.day < end && entry.unreported != true
+            && Balance.taxableCategories.contains(entry.category) {
             profit += entry.amount
         }
         return profit
@@ -169,15 +187,93 @@ extension GameStore {
         data.taxes.lossCarry = result.carry
         data.taxes.incomeTaxOwed += result.tax
         let owed = data.taxes.incomeTaxOwed
-        guard owed >= 0.01 else { return ["No income tax was due for this quarter."] }
-        if cashFor(owed, "Income tax") {
+        var lines: [String]
+        if owed < 0.01 {
+            lines = ["No income tax was due for this quarter."]
+        } else if cashFor(owed, "Income tax") {
             addLedger(-owed, .tax, "Estimated income tax")
             data.taxes.incomeTaxOwed = 0
-            return ["Estimated income tax paid: \(money(owed))."]
+            lines = ["Estimated income tax paid: \(money(owed))."]
+        } else {
+            let penalty = cents(owed * Balance.taxPenaltyRate)
+            data.taxes.incomeTaxOwed = owed + penalty
+            lines = ["You could not pay the income tax of \(money(owed)). A penalty of \(money(penalty)) is added. Pay it in Finances."]
         }
-        let penalty = cents(owed * Balance.taxPenaltyRate)
-        data.taxes.incomeTaxOwed = owed + penalty
-        return ["You could not pay the income tax of \(money(owed)). A penalty of \(money(penalty)) is added. Pay it in Finances."]
+        if Double.random(in: 0..<1) < auditChance { lines += runAudit() }
+        return lines
+    }
+
+    // MARK: - Report cash sales
+
+    /// The player reports cash sales for income tax. This is the default.
+    var reportsCashSales: Bool { data.settings.reportCashSales ?? true }
+
+    func setReportCashSales(_ report: Bool) {
+        data.settings.reportCashSales = report
+        save()
+    }
+
+    /// The tax quarter of a day. A quarter is one income tax cycle.
+    private func taxQuarter(_ day: Int) -> Int { day / Balance.incomeTaxCycleDays }
+
+    /// Adds the gross of a cash sale that the player did not report. Keeps the last 12 quarters.
+    func noteUnreported(_ gross: Double) {
+        let quarter = taxQuarter(data.day)
+        var byQuarter = data.taxes.unreportedByQuarter ?? [:]
+        byQuarter[quarter, default: 0] += gross
+        byQuarter = byQuarter.filter { $0.key > quarter - Balance.auditQuarters }
+        data.taxes.unreportedByQuarter = byQuarter
+    }
+
+    /// The unreported gross of the 12 quarters that an audit checks, up to the quarter that just ended.
+    var unreportedTotal: Double { (data.taxes.unreportedByQuarter ?? [:]).values.reduce(0, +) }
+
+    /// The chance of an audit at the next income tax date: 1%, plus 1% for each $5,000 of unreported gross in the last
+    /// 4 quarters, up to 20%.
+    var auditChance: Double {
+        let last = taxQuarter(data.day) - 1
+        let recent = (data.taxes.unreportedByQuarter ?? [:]).filter { $0.key > last - Balance.auditChanceQuarters && $0.key <= last }
+            .values.reduce(0, +)
+        let steps = (recent / Balance.auditStepGross).rounded(.down)
+        return min(Balance.auditMaxChance, Balance.auditBaseChance + Balance.auditStepChance * steps)
+    }
+
+    /// An audit, now. It looks back 12 quarters. The back tax is 20% of the unreported gross, the penalty is 75% of the
+    /// back tax, and the interest is 8% a year on both, from the end of each quarter. The player pays from cash. With
+    /// not enough cash, the bill goes to collections. The audit clears the quarters, so the game never bills one twice.
+    /// With no unreported gross, the audit costs hours, and a bookkeeper takes that time.
+    func runAudit() -> [String] {
+        let byQuarter = data.taxes.unreportedByQuarter ?? [:]
+        let gross = byQuarter.values.reduce(0, +)
+        guard gross >= 0.01 else {
+            if hasBookkeeper { return ["The tax office audited you. Your bookkeeper answered it, and it cost you no time."] }
+            data.hour = min(Balance.dayEnd, data.hour + Balance.auditHours)
+            return ["The tax office audited you. You found no unreported income. The audit took \(Int(Balance.auditHours)) hours of your morning."]
+        }
+        var tax = 0.0, penalty = 0.0, interest = 0.0
+        for (quarter, amount) in byQuarter {
+            let due = amount * Balance.auditBackTaxRate
+            let fine = due * Balance.auditPenaltyRate
+            let years = Double(max(0, data.day - (quarter + 1) * Balance.incomeTaxCycleDays)) / 365
+            tax += due
+            penalty += fine
+            interest += (due + fine) * Balance.auditInterestRate * years
+        }
+        tax = cents(tax)
+        penalty = cents(penalty)
+        interest = cents(interest)
+        let total = cents(tax + penalty + interest)
+        data.taxes.unreportedByQuarter = nil
+        let head = "The tax office audited you and found \(money(gross)) of cash sales that you did not report. Back tax \(money(tax)), penalty \(money(penalty)), interest \(money(interest))."
+        if canAffordCash(total) {
+            addLedger(-tax, .tax, "Audit back tax")
+            addLedger(-penalty, .tax, "Audit penalty")
+            if interest >= 0.01 { addLedger(-interest, .tax, "Audit interest") }
+            log("Paid \(money(total)) after a tax audit.", cash: -total)
+            return [head + " You paid \(money(total))."]
+        }
+        let line = sendToCollections(creditor: "IRS", balance: cents(tax + penalty), accrued: interest)
+        return [head + " You could not pay. " + line]
     }
 
     /// The player pays what they owe now: the sales tax, or the income tax that came due and is unpaid.

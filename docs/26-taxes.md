@@ -112,6 +112,37 @@ Activity log has one note for that year. The note says that the income
 tax counts these sales. The sales are already in the net profit, so the
 note changes no number.
 
+## Report cash sales
+
+The tax box has a setting, "Report cash sales". It is on by default, and then every sale counts as above.
+
+With the setting off, a cash sale does not count for income tax. A sale is cash when the buyer paid in cash or with
+Friends and Family (see [25-payment-methods.md](25-payment-methods.md#the-method-reaches-the-ledger)). A card sale, an
+app sale with Goods and Services, and every online, consignment, buylist, and pawn sale still count. A platform or a
+card company reports those.
+
+- **How the sale leaves the tax.** The ledger entry gets `unreported = true`, and `taxableProfit` skips it. A flag on
+  the entry is the simplest correct way: the setting can change between sales, and each sale keeps the setting of its
+  day. The buy costs of the item stay in the profit, so they stay deductible.
+- **The total.** The ledger keeps only 182 days, so `TaxState.unreportedByQuarter` holds the gross of each quarter
+  (`day / 91`). The game keeps 12 quarters.
+- **The audit roll.** On each income tax date, after the quarter settles, the game rolls an audit. The chance is 1%,
+  plus 1% for each $5,000 of unreported gross in the last 4 quarters, up to 20%.
+- **The bill.** An audit looks back 12 quarters. The back tax is 20% of the unreported gross. The penalty is 75% of
+  the back tax. The interest is 8% a year (simple) on the back tax and the penalty, from the end of each quarter to
+  the day of the audit. The player pays from the personal account, the same account that pays the income tax. A sale
+  at the store counter is in the same total, so the personal account pays that audit too.
+- **No cash.** The bill goes to collections (`sendToCollections`, creditor "IRS"). The balance is the back tax and
+  the penalty, and the interest is the accrued fee.
+- **The result.** The audit clears the quarters, so the game never bills one twice. The End Day report has one line.
+  Each charge (back tax, penalty, interest) is a ledger entry in the category "Taxes". Income tax does not count it.
+- **An audit with no unreported income** costs 4 hours of the next morning. A bookkeeper (sales above $25,000 in the
+  last 4 weeks) does it with no time cost.
+- **Not covered.** A Friends and Family sale that the app takes back later (a reversal) still lowers the reported
+  profit as a refund.
+
+The tax box shows the setting, a one-line warning, the hidden total, and the audit chance.
+
 ## The Wallet and the calendar
 
 The tax box in the Wallet shows:

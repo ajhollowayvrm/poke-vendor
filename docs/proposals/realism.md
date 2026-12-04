@@ -464,6 +464,25 @@ Phase 8 (feature 9, payment methods into the ledger, built 2026-12-04):
   trade cash are not marked. The plan does not name them.
 - **Accessories at the counter** (`Supplies.swift`) are not marked. The plan names only item sales.
 
+Phase 9 (feature 9, the setting and the audit, built 2026-12-04):
+
+- **A flag on the entry, plus the quarter total.** `LedgerEntry.unreported` makes `taxableProfit` skip the sale. The
+  plan says only the quarter total. The ledger cannot say which entry to skip from a total, and the setting can change
+  between sales. The total stays for the audit, because the ledger keeps 182 days.
+- **Interest is simple interest** on the back tax and the penalty, from the end of each quarter. The plan says only
+  "8% a year".
+- **The bill is paid from cash only.** `canAffordCash`, with no card advance. A player who cannot pay goes to
+  collections, as the plan says. The balance is the back tax and penalty, and the interest is the accrued fee.
+- **The personal account pays the audit.** `settleIncomeTax` runs at End Day outside the business account, so the
+  audit follows it. A store sale is in the same total.
+- **The 4 hours come off the next morning.** An End Day line says so. The audit adds 4 hours to `data.hour`, up to the
+  end of the day.
+- **The bookkeeper is the existing charge.** The game has no bookkeeper upgrade. `hasBookkeeper` is true when the sales
+  of the last 4 weeks pass the free amount of $25,000, the same rule as the monthly charge.
+- **The audit roll runs for every player,** even with the setting on (1%). The plan says an audit with no unreported
+  income costs 4 hours.
+- **A reversal of an unreported sale is not undone.** The chargeback still counts as a refund in the profit.
+
 ## 15. Answers on the error cards (AJ, 2026-12-03)
 
 The research gate wrote `tools/export/errors.json`. AJ answered three questions:

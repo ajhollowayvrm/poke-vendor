@@ -576,6 +576,11 @@ See [25-payment-methods.md](25-payment-methods.md). The code is in `Model/Paymen
 | Seller's permit | $50, one time. A requirement for a store lease. A store from an old save has one |
 | 1099-K note | $2,000 of gross sales on TCGplayer, eBay, and Whatnot in a year of 364 days |
 | Counted for income tax | Sales, tips, sponsorships, refunds, less sealed product, singles, grading, authentication, show fees, wholesale, store rent, overhead, wages, store events, business interest, and business costs |
+| Report cash sales | On by default. Off: cash and Friends and Family sales skip income tax |
+| Audit chance | 1% at each income tax date, +1% for each $5,000 of unreported gross in the last 4 quarters, at most 20% |
+| Audit look-back | 12 quarters |
+| Audit bill | Back tax 20% of the unreported gross, penalty 75% of the back tax, interest 8% a year (simple) from each quarter end |
+| Audit with no unreported income | 4 hours of the next morning. A bookkeeper removes it |
 
 ## Theft, damage, and insurance
 

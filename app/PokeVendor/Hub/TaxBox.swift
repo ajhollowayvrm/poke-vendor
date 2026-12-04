@@ -26,6 +26,18 @@ struct TaxBox: View {
                 Text("Pay a tax now from either account under Bills.").font(.caption).foregroundStyle(Theme.muted)
             }
             Divider().overlay(Theme.line)
+            Toggle(isOn: Binding(get: { store.reportsCashSales }, set: { store.setReportCashSales($0) })) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Report cash sales").font(.subheadline)
+                    Text("Off: cash and Friends and Family sales do not count for income tax. Each quarter has a chance of an audit. An audit bills 20% of the hidden sales of 3 years, plus a 75% penalty and interest.")
+                        .font(.caption).foregroundStyle(store.reportsCashSales ? Theme.muted : Theme.orange)
+                }
+            }
+            if store.unreportedTotal >= 0.01 {
+                Text("Cash sales not reported: \(money(store.unreportedTotal)). Audit chance at the next tax date: \(Int((store.auditChance * 100).rounded()))%.")
+                    .font(.caption).foregroundStyle(Theme.orange)
+            }
+            Divider().overlay(Theme.line)
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Seller's permit").font(.subheadline)

@@ -54,6 +54,8 @@ struct Settings: Codable, Hashable {
     var payWithCard: Bool?
     /// With `payWithCard`: cash pays first, and the card pays the rest. Nil: the card pays first.
     var cashFirst: Bool?
+    /// Cash sales count for income tax (docs/26-taxes.md, Report cash sales). Nil: they count, as in an older save.
+    var reportCashSales: Bool?
 }
 
 extension Balance {

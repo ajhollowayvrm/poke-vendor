@@ -793,6 +793,8 @@ struct LedgerEntry: Codable, Identifiable, Hashable {
     var inSavings: Bool?
     /// True for a sale that the buyer paid in cash (cash or Friends and Family). Nil: not cash, or no record.
     var cash: Bool?
+    /// True for a cash sale that the player did not report. Income tax skips it (Model/Taxes.swift).
+    var unreported: Bool?
 }
 
 struct ActivityEntry: Codable, Identifiable, Hashable {
