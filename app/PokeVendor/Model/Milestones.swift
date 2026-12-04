@@ -80,9 +80,9 @@ extension GameStore {
         Balance.goals.first { $0.route == route && !isReached($0) }
     }
 
-    /// The goal that is closest to done, for the hub.
+    /// The goal that is closest to done, for the hub. It uses the progress that the player sees (the quote).
     var closestGoal: Goal? {
-        GoalRoute.allCases.compactMap(nextGoal).max { goalProgress($0.route) / $0.target < goalProgress($1.route) / $1.target }
+        GoalRoute.allCases.compactMap(nextGoal).max { seenGoalProgress($0.route) / $0.target < seenGoalProgress($1.route) / $1.target }
     }
 
     /// Marks new goals, and gives their rewards. Runs at End Day, and returns the lines for the report.
