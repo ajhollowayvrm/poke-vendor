@@ -406,3 +406,13 @@ Phase 3 (feature 6, built 2026-12-03):
 - **The rise per period.** 0.25% for each period of the term, so 6 periods give 1.5% and 12 periods give 3%.
 - **The offer box shows on every tab.** It sits under the rent banner, and the Setup tab keeps the lease text.
 - **The rent warning and banner** show the offered rent when the renewal comes first.
+
+Phase 4 (feature 8, built 2026-12-03):
+
+- **The notice is an End Day line, not a news event.** News events (`MarketEvent`) move prices, so they do not fit.
+  The report line starts with "Market news:". The rival is created at the month-end review, with an open day 14 days
+  later. The line comes at that review, so it is 14 days before the opening. A second line comes the day before.
+- **The old rule stays for old data.** A new shop with no `openDay` (an older save, or a legacy store) keeps ×0.95 for
+  good, and it still blocks a second shop.
+- **The close chance** counts full 0.25-star steps, with a cap of 50%.
+- **A closed rival leaves the list** at the next rival move, so the list does not grow.

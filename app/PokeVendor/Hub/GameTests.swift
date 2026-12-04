@@ -46,6 +46,7 @@ final class GameTests {
         timed("staff", staffing)
         timed("stock theft", stockTheft)
         timed("lease renewal", leaseRenewal)
+        timed("rival shop", rivalShop)
         timed("floor", floor)
         timed("account", businessAccount)
         timed("counter", counterEvents)
@@ -1817,6 +1818,57 @@ final class GameTests {
         store.data.day = old.leaseDay + 28 * 6
         _ = store.storeRentDue()
         check(store.cardStore?.lease == nil && abs((store.cardStore?.rent ?? 0) - rent) < 0.01, "a month-to-month store got an offer or a new rent")
+    }
+
+    /// A new shop with a life: no effect before its open day or after it closes, a grand opening that hurts more, a
+    /// different factor at another location, and a close chance that grows with the rating. A new shop from an older
+    /// save keeps the old factor.
+    private func rivalShop() {
+        fresh()
+        openTestStore()
+        guard let s = store.cardStore else { return check(false, "the test store did not open") }
+        let day = store.day
+        let other = StoreLocation.allCases.first { $0 != s.location } ?? .mall
+        func set(_ move: RivalMove) { store.updateBusiness { $0.rivals = [move] } }
+        var move = RivalMove(kind: .newShop, rival: "Test Cards", untilDay: nil)
+        move.location = s.location
+        move.openDay = day + 5
+        set(move)
+        check(store.rivalShopAlive && store.rivalMoves.isEmpty && abs(store.rivalTrafficFactor - 1) < 0.0001, "a shop that has not opened changed the traffic")
+        store.data.day = day + 5
+        check(abs(store.rivalTrafficFactor - Balance.rivalGrandSame) < 0.0001, "the grand opening at the same location is not \(Balance.rivalGrandSame)")
+        store.data.day = day + 5 + Balance.rivalGrandOpeningDays
+        check(abs(store.rivalTrafficFactor - Balance.rivalShopSame) < 0.0001, "an open shop at the same location is not \(Balance.rivalShopSame)")
+        move.location = other
+        set(move)
+        check(abs(store.rivalTrafficFactor - Balance.rivalShopOther) < 0.0001, "an open shop at another location is not \(Balance.rivalShopOther)")
+        store.data.day = day + 6
+        check(abs(store.rivalTrafficFactor - Balance.rivalGrandOther) < 0.0001, "the grand opening at another location is not \(Balance.rivalGrandOther)")
+        move.closedDay = day + 10
+        set(move)
+        store.data.day = day + 10
+        check(!store.rivalShopAlive && store.rivalMoves.isEmpty && abs(store.rivalTrafficFactor - 1) < 0.0001, "a closed shop still changed the traffic")
+        // The old rule: no open day, 0.95 for good, and it stops a second shop.
+        set(RivalMove(kind: .newShop, rival: "Pallet Town Cards", untilDay: nil))
+        check(store.rivalShopAlive && abs(store.rivalTrafficFactor - Balance.newShopTraffic) < 0.0001, "an old new shop lost the old rule")
+        check(abs(GameStore.rivalCloseChance(rating: 4.0) - 0.04) < 0.0001 && abs(GameStore.rivalCloseChance(rating: 4.5) - 0.12) < 0.0001
+              && abs(GameStore.rivalCloseChance(rating: 3.0) - 0.04) < 0.0001, "the close chance does not follow the rating")
+        // Month ends play the roll many times. A new store's shop has a location and opens 14 days after its notice.
+        store.updateBusiness { $0.legacy = false }
+        var made = 0
+        for _ in 0..<150 {
+            store.updateBusiness { $0.rivals = nil }
+            _ = store.floorDayEnd(monthEnd: true)
+            for m in store.business.rivals ?? [] where m.kind == .newShop {
+                made += 1
+                check(m.location != nil && m.openDay == store.day + Balance.rivalNoticeDays && m.closedDay == nil, "a new shop has no place, no open day, or a close day")
+            }
+        }
+        check(made > 0, "150 month ends made no new shop")
+        // A legacy store never gets a shop with an open day.
+        store.updateBusiness { $0.rivals = nil; $0.legacy = true }
+        for _ in 0..<80 { _ = store.floorDayEnd(monthEnd: true); store.updateBusiness { $0.rivals = $0.rivals?.filter { $0.kind == .newShop } } }
+        check(!(store.business.rivals ?? []).contains { $0.openDay != nil }, "a legacy store got a new shop with a life")
     }
 
     /// A missing item (a clerk took it) is hidden from every shelf, load, and sale path. The stock count removes it, books

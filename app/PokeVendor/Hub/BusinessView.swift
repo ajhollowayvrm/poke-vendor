@@ -624,10 +624,11 @@ struct RivalMovesBox: View {
             ForEach(store.rivalMoves, id: \.self) { m in
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(m.kind.title) · \(m.rival)").font(.subheadline)
-                    Text(m.untilDay.map { "Until day \($0 + 1)." } ?? "For good.").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                    Text(m.openDay != nil ? "Open since day \((m.openDay ?? 0) + 1)\(m.location.map { " · \($0.name)" } ?? "")."
+                         : m.untilDay.map { "Until day \($0 + 1)." } ?? "For good.").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                 }
             }
-            Text("A price war costs customers while your singles are over market. An event clash cuts your tournament players. A new shop takes a few customers for good.")
+            Text("A price war costs customers while your singles are over market. An event clash cuts your tournament players. A new shop takes customers while it stays open. Its grand opening takes more. A good rating makes it close sooner.")
                 .font(.caption2).foregroundStyle(Theme.muted)
         }
     }

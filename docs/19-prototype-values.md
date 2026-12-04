@@ -521,6 +521,10 @@ Other values:
 | Bulk box | $0.10 a card. 50% of small-budget customers buy a handful of 5 to 20 cards |
 | Eviction | Reputation −15, and the landlord keeps the deposit |
 
+Rival new shop (Model/StoreFloor.swift): the notice 14 days before it opens. Traffic ×0.85 at the player's location and
+×0.93 elsewhere, ×0.8 and ×0.9 in the first 28 days. It closes at each month end with 4%, plus 4% for each 0.25 stars of
+rating above 4.0 (at most 50%). An older store keeps ×0.95 for good.
+
 Staff theft and notice (Model/StoreStaff.swift): a stock theft takes one item up to $200 (`staffTheftMax`), with the
 cash-theft chance. The stock count takes 2 hours and runs once in 7 days. A clerk who quits gives 14 days' notice with a
 70% chance (`quitNoticeDays`, `quitNoticeChance`).

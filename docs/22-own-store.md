@@ -127,6 +127,23 @@ When the store closes, consignment opens again at the standing that
 the player has. The standing does not come back. The sign dialog tells
 the player all of this.
 
+### A rival shop that opens and closes
+
+Added on 2026-12-03 (docs/proposals/realism.md, feature 8; `Model/StoreFloor.swift`). At each month-end review, a rival
+move can start (25%). One kind of move is a new shop, "Pallet Town Cards".
+
+- **The notice.** The End Day report has a "Market news" line 14 days before the shop opens: "A new card shop is coming
+  to" a place. A line the day before says the shop opens tomorrow.
+- **The place.** One of the three store locations, at random. At the player's location, the traffic factor is ×0.85. At
+  another location, it is ×0.93.
+- **The grand opening.** In the first 4 weeks after it opens, the factor is ×0.8 (same location) or ×0.9 (another
+  location). A shop that has not opened has no effect.
+- **The end.** At each month-end review, an open shop closes with a 4% chance, plus 4% for each full 0.25 stars of the
+  player's rating above 4.0 (1 to 5 stars). A closed shop has no effect. After a close, a new shop can come again. Only
+  one new shop is alive at a time, from the notice to the close.
+- **Older stores.** A store from an older save keeps the old rule: a new shop opens at once, takes ×0.95 of the
+  traffic for good, and a second one never comes. A new shop in an older save keeps that rule too.
+
 ## Stock
 
 The player moves items from Inventory into the store. An item in the
