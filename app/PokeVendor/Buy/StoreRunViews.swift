@@ -887,35 +887,7 @@ struct HuntBox: View {
             Text(blurb).font(.caption).foregroundStyle(Theme.muted)
             if items.isEmpty { Text("Nothing with cards this week.").font(.subheadline).foregroundStyle(Theme.muted) }
             ForEach(items) { hunt in
-                let done = store.data.weekBought.contains(hunt.id)
-                HStack(alignment: .top, spacing: 10) {
-                    if let item = hunt.item {
-                        GoodsImage(item: item, contentsKey: hunt.id).frame(width: 44, height: 62)
-                    } else {
-                        Image(systemName: "books.vertical").font(.title2).foregroundStyle(Theme.cyan).frame(width: 44, height: 62)
-                    }
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(hunt.name).font(.subheadline).lineLimit(2)
-                        if let item = hunt.item {
-                            GoodsDetail(goods: item.goods, tool: store.data.centeringTool)
-                            Text("mkt \(quoteText(item.seen ?? 0, spread: item.quoteSpread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
-                            if item.looksOff { LooksOffLine(sealed: item.isSealed) }
-                        } else if let lot = hunt.lot {
-                            Text(lot.summary).font(.caption).foregroundStyle(Theme.muted)
-                            let top = lot.pieces.prefix(3).map(\.name).joined(separator: ", ")
-                            if !top.isEmpty { Text("Best: \(top)").font(.caption).foregroundStyle(Theme.muted).lineLimit(2) }
-                            Text("worth about \(money(lot.dealValue)) to a dealer").font(.caption.monospaced()).foregroundStyle(Theme.muted)
-                            if lot.pieces.contains(where: \.looksOff) { LooksOffLine(sealed: false) }
-                        }
-                    }
-                    Spacer()
-                    Button(done ? "Bought" : money(hunt.price)) {
-                        if store.buyHuntItem(hunt, at: shop) { bought(hunt) }
-                    }
-                    .primaryButton()
-                    .controlSize(.small)
-                    .disabled(done || !store.canAfford(hunt.price))
-                }
+                HuntRow(hunt: hunt, shop: shop, bought: bought)
             }
         }
     }
@@ -926,6 +898,65 @@ struct HuntBox: View {
         case .antiqueMall: "Dealers' booths with old cards and sealed product. Prices are near market, and some booths price under it."
         case .pawnShop: "Slabs and sealed product that people did not pay back for. The shop sells under market. The loan counter is in Loans."
         default: ""
+        }
+    }
+}
+
+/// One item for sale at a hunting place. A tap on a card or a slab opens its details, with the full condition.
+private struct HuntRow: View {
+    @Environment(GameStore.self) private var store
+    let hunt: HuntItem
+    let shop: LocalStore
+    let bought: (HuntItem) -> Void
+    @State private var detail = false
+
+    var body: some View {
+        let done = store.data.weekBought.contains(hunt.id)
+        let isCard: Bool = {
+            switch hunt.item?.goods {
+            case .single, .slab: true
+            default: false
+            }
+        }()
+        HStack(alignment: .top, spacing: 10) {
+            if let item = hunt.item {
+                GoodsImage(item: item, contentsKey: hunt.id).frame(width: 44, height: 62)
+            } else {
+                Image(systemName: "books.vertical").font(.title2).foregroundStyle(Theme.cyan).frame(width: 44, height: 62)
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Text(hunt.name).font(.subheadline).lineLimit(2)
+                if let item = hunt.item {
+                    GoodsDetail(goods: item.goods, tool: store.data.centeringTool)
+                    Text("mkt \(quoteText(item.seen ?? 0, spread: item.quoteSpread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    if item.looksOff { LooksOffLine(sealed: item.isSealed) }
+                } else if let lot = hunt.lot {
+                    Text(lot.summary).font(.caption).foregroundStyle(Theme.muted)
+                    let top = lot.pieces.prefix(3).map(\.name).joined(separator: ", ")
+                    if !top.isEmpty { Text("Best: \(top)").font(.caption).foregroundStyle(Theme.muted).lineLimit(2) }
+                    Text("worth about \(money(lot.dealValue)) to a dealer").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    if lot.pieces.contains(where: \.looksOff) { LooksOffLine(sealed: false) }
+                }
+            }
+            Spacer()
+            Button(done ? "Bought" : money(hunt.price)) {
+                if store.buyHuntItem(hunt, at: shop) { bought(hunt) }
+            }
+            .primaryButton()
+            .controlSize(.small)
+            .disabled(done || !store.canAfford(hunt.price))
+            if isCard {
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.muted).padding(.top, 4)
+            }
+        }
+        // A tap on a card opens its details. The buy button keeps its own tap.
+        .contentShape(Rectangle())
+        .onTapGesture { if isCard { detail = true } }
+        .sheet(isPresented: $detail) {
+            if let item = hunt.item {
+                GoodsDetailSheet(item: item, canAfford: !done && store.canAfford(hunt.price),
+                                 buy: { if store.buyHuntItem(hunt, at: shop) { bought(hunt) } }, price: hunt.price)
+            }
         }
     }
 }

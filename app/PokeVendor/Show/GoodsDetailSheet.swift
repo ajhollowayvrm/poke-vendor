@@ -8,7 +8,10 @@ struct GoodsDetailSheet: View {
     let item: VendorItem
     let canAfford: Bool
     let buy: () -> Void
-    let ask: () -> Void
+    /// Nil: the seller does not take offers, so the sheet shows no "Ask for a deal" button.
+    var ask: (() -> Void)?
+    /// The price of the buy button, when the seller's price is not the item's price (a hunting place).
+    var price: Double?
 
     var body: some View {
         NavigationStack {
@@ -126,13 +129,15 @@ struct GoodsDetailSheet: View {
             Button {
                 dismiss()
                 buy()
-            } label: { Text("Buy · \(money(item.price))").frame(maxWidth: .infinity) }
+            } label: { Text("Buy · \(money(price ?? item.price))").frame(maxWidth: .infinity) }
                 .primaryButton()
                 .tint(Theme.cyan)
                 .disabled(!canAfford)
-            Button(item.askedForDeal ? "Asked" : "Ask for a deal", action: ask)
-                .buttonStyle(.bordered)
-                .disabled(item.askedForDeal)
+            if let ask {
+                Button(item.askedForDeal ? "Asked" : "Ask for a deal", action: ask)
+                    .buttonStyle(.bordered)
+                    .disabled(item.askedForDeal)
+            }
         }
         .controlSize(.large)
         .padding(16)

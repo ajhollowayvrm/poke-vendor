@@ -137,10 +137,17 @@ struct GoodsDetail: View {
         switch goods {
         case .single(let print, let slug, let condition):
             Text(print.listLine(slug)).font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
-            HStack(spacing: 6) {
-                WearText(wear: condition.wear)
-                Text("·").font(.caption).foregroundStyle(Theme.muted)
-                CutLine(reading: .front(condition.cut, tool: tool))
+            // One line when it fits. A narrow row puts the centering on its own line, so no text breaks.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) {
+                    WearText(wear: condition.wear).fixedSize()
+                    Text("·").font(.caption).foregroundStyle(Theme.muted)
+                    CutLine(reading: .front(condition.cut, tool: tool)).fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    WearText(wear: condition.wear).fixedSize()
+                    CutLine(reading: .front(condition.cut, tool: tool)).fixedSize()
+                }
             }
             ErrorLine(goods: goods)
         case .slab(_, let slug, let grade):
