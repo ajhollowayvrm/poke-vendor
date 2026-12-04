@@ -111,6 +111,7 @@ final class GameTests {
         timed("quotePaths", quotePaths)
         timed("quoteViews", quoteViews)
         timed("quoteShowScreens", quoteShowScreens)
+        timed("quoteTotals", quoteTotals)
         timed("days", days)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
@@ -319,7 +320,7 @@ final class GameTests {
     }
 
     /// The early game, phase 1 (docs/proposals/early-game.md, section 3): thrift stores, the antique mall, and the pawn
-    /// shop. The weekly stock stays on a reload, a visit spends its time, a pawn shop slab is under market, and the
+    /// shop. The weekly stock stays on a reload, a visit spends its time, a pawn shop slab is under its quote, and the
     /// place's note appears after the finds.
     private func hunting() {
         fresh()
@@ -330,7 +331,10 @@ final class GameTests {
         let stock = store.huntStock(.pawnShop)
         check(!stock.isEmpty, "the pawn shop had no stock")
         let slabs = stock.filter { if case .slab = $0.item?.goods { return true }; return false }
-        check(!slabs.isEmpty && slabs.allSatisfy { $0.price < $0.market }, "a pawn shop slab was not under market")
+        check(!slabs.isEmpty && slabs.allSatisfy { hunt in
+            guard case .slab(let print, let slug, let grade)? = hunt.item?.goods else { return false }
+            return hunt.price < hunt.market * Quotes.ratio(of: .slab(print.naivePrint, slug: slug, grade: grade)) * (1 + Balance.quoteDealerNoise)
+        }, "a pawn shop slab was not under its quote")
         check(store.data.huntPlaces[LocalStore.pawnShop.rawValue]?.visits == 1, "the visit did not count")
         // The stock stays the same on a reload, and on a second visit the same week.
         if let json = try? JSONEncoder().encode(store.data), let loaded = try? JSONDecoder().decode(GameData.self, from: json) {
@@ -722,7 +726,7 @@ final class GameTests {
         store.data.businessCash = 10_000
         guard let dear = prismatic.max(by: { ($0.market ?? 0) < ($1.market ?? 0) }) else { return check(false, "showcase: no card") }
         let id = store.addTestSlab(dear, grade: SlabGrade(company: .psa, grade: 10))
-        guard let card = store.card(id), card.market >= Balance.showcaseMinValue else {
+        guard let card = store.card(id), card.seen >= Balance.showcaseMinValue else {
             return check(false, "showcase: the test slab is under \(money(Balance.showcaseMinValue))")
         }
         check(store.storeShowcaseBlock(card) != nil, "showcase: a card went in the store showcase with no fixture")
@@ -734,8 +738,8 @@ final class GameTests {
         check(inCase.inShowcase && GameStore.isInStore(inCase.status) && store.storeShowcaseCards.count == 1 && store.showcaseCards.isEmpty,
               "showcase: the card is not in the store showcase alone")
         check(store.showcaseBlock(inCase) != nil, "showcase: a store showcase card can go in the table showcase too")
-        check(abs(store.storePrice(card: inCase) - ShowSession.round(inCase.realMarket * Balance.showcaseDefaultPremium)) < 0.01,
-              "showcase: the default store price is not \(Balance.showcaseDefaultPremium)× market")
+        check(abs(store.storePrice(card: inCase) - ShowSession.round(inCase.seenRealPrice * Balance.showcaseDefaultPremium)) < 0.01,
+              "showcase: the default store price is not \(Balance.showcaseDefaultPremium)× the quote")
         store.setShowcasePrice(id, inCase.realMarket * 1.05)
         check(abs(store.storePrice(card: store.card(id)!) - (inCase.realMarket * 1.05 * 100).rounded() / 100) < 0.01,
               "showcase: the typed price is not the store price")
@@ -1082,7 +1086,7 @@ final class GameTests {
             check(store.card(id)?.inShowcase == true, "a PSA 10 of the dearest Prismatic card did not go into the showcase")
             check(!store.showStock.cards.contains { $0.id == id }, "a showcase card is in the show stock")
         }
-        if cards[2].market < Balance.showcaseMinValue {
+        if cards[2].seen < Balance.showcaseMinValue {
             check(store.showcaseBlock(cards[2]) != nil, "a card under \(money(Balance.showcaseMinValue)) can go into the showcase")
         }
 
@@ -1237,7 +1241,7 @@ final class GameTests {
 
         if let card = pulled.max(by: { $0.realMarket < $1.realMarket }) {
             let before = cash()
-            let price = (card.realMarket * store.standing(.castle).buylistRate * 100).rounded() / 100
+            let price = (card.seenRealPrice * store.standing(.castle).buylistRate * 100).rounded() / 100
             if store.sellToShop(card.id, at: .castle) {
                 check(abs(cash() - before - price) < 0.01, "a shop sale added \(money(cash() - before)) to the challenge, not \(money(price))")
                 check(!store.isChallengeItem(card.id), "a sold card stayed in the challenge")
@@ -1955,7 +1959,7 @@ final class GameTests {
         store.stockStore([card.id])
         store.markDown([card.id])
         let item = store.storeShelf().first { $0.id == card.id }
-        check(item.map { abs(store.shelfPrice($0) - ShowSession.round($0.market * Balance.clearanceFactor)) < 0.01 } ?? false, "clearance is not 80% of market")
+        check(item.map { abs(store.shelfPrice($0) - ShowSession.round(($0.seen ?? $0.market) * Balance.clearanceFactor)) < 0.01 } ?? false, "clearance is not 80% of the quote")
 
         store.updateBusiness { $0.decision = Decision(kind: .tradeDispute, day: store.day) }
         let before = store.businessCash
@@ -4362,7 +4366,7 @@ final class GameTests {
         guard let unit = store.addTestProduct(box.id) else { return check(false, "no unit for the pull") }
         let biz = store.businessCash
         let price = store.pullPrice(box)
-        check(abs(price - ShowSession.round(box.market * (store.cardStore?.sealedPrice ?? 1) * 0.95)) < 0.01, "the pull price is not the shelf price less 5%")
+        check(abs(price - ShowSession.round(Quotes.price(of: box) * (store.cardStore?.sealedPrice ?? 1) * 0.95)) < 0.01, "the pull price is not the shelf price less 5%")
         nextDay()
         check(!store.data.sealed.contains { $0.id == unit.id } && store.businessCash > biz, "the pull did not pick up the unit")
         check(store.pulls.first?.nextDay == today + 14 && store.pulls.first?.pickups == 1, "the next pickup is not one cycle away")
@@ -4762,8 +4766,8 @@ final class GameTests {
         store.setPackPrice(1.5)
         if let pack = store.showItems(store.storeStock).first(where: \.isLoosePack),
            let boxItem = store.showItems(store.storeStock).first(where: { $0.kind == .sealed && !$0.isLoosePack }) {
-            check(abs(store.storePrice(item: pack) - ShowSession.round(pack.market * 1.5)) < 0.01, "a loose pack did not use the pack price")
-            check(abs(store.storePrice(item: boxItem) - ShowSession.round(boxItem.market * (store.cardStore?.sealedPrice ?? 1))) < 0.01,
+            check(abs(store.storePrice(item: pack) - ShowSession.round(pack.quoted * 1.5)) < 0.01, "a loose pack did not use the pack price")
+            check(abs(store.storePrice(item: boxItem) - ShowSession.round(boxItem.quoted * (store.cardStore?.sealedPrice ?? 1))) < 0.01,
                   "a sealed box used the pack price")
         }
         store.setPackPrice(nil)
@@ -6541,7 +6545,7 @@ final class GameTests {
         fresh()
         Balance.quotesOn = true
         defer {
-            Balance.quotesOn = false
+            Balance.quotesOn = true
             store.data.upgrades.removeAll { $0 == Upgrade.compsSubscription.rawValue }
             store.syncQuotes()
         }
@@ -6605,7 +6609,7 @@ final class GameTests {
             store.data.day = 101
             _ = store.quotesEndDay()
             store.syncMarket()
-            check(store.data.compsLookups == nil && Quotes.price(of: print) != print.market, "a lookup lasted past its day")
+            check(store.data.compsLookups == nil && !store.compsRevealed(print), "a lookup lasted past its day")
             store.data.day = 100
             store.syncMarket()
         } else {
@@ -6641,8 +6645,9 @@ final class GameTests {
     /// The screens (docs/55-quotes.md, The screens): a "~" in front of a quote with a spread over 5%, and the shown spread.
     private func quoteViews() {
         fresh()
+        Balance.quotesOn = false
         defer {
-            Balance.quotesOn = false
+            Balance.quotesOn = true
             store.data.upgrades.removeAll { $0 == Upgrade.compsSubscription.rawValue }
             store.syncQuotes()
         }
@@ -6679,8 +6684,9 @@ final class GameTests {
     /// market stays for the buyer.
     private func quoteShowScreens() {
         fresh()
+        Balance.quotesOn = false
         defer {
-            Balance.quotesOn = false
+            Balance.quotesOn = true
             store.syncQuotes()
         }
         store.data.day = 100
@@ -6711,12 +6717,56 @@ final class GameTests {
         check(abs(floor.seen - Quotes.price(of: print, wear: floor.condition.wear)) < 0.001, "a trade card shows the wrong price")
     }
 
+    /// The totals and the last paths (docs/55-quotes.md, step 6): the screens show the quoted totals, the goals read the true
+    /// total, a dealer prices from the quote, and a player's reserve starts from the quote.
+    private func quoteTotals() {
+        fresh()
+        Balance.quotesOn = false
+        defer {
+            Balance.quotesOn = true
+            store.syncQuotes()
+        }
+        store.data.day = 100
+        store.syncMarket()
+        guard let print = (prismatic + SetLibrary.set("base-set").prints).first(where: { ($0.market ?? 0) >= 20 && !$0.isErrorCard && $0.quoteKey != "" }) else {
+            return check(false, "no print for the totals")
+        }
+        store.addTestCard(print)
+        guard let card = store.data.raw.last, let dear = prismatic.max(by: { ($0.market ?? 0) < ($1.market ?? 0) }) else { return check(false, "no card for the totals") }
+        store.data.raw[store.data.raw.count - 1].pc = true
+        check(store.seenMarketValue == store.marketValue && store.seenCollectionValue == store.collectionValue && store.seenNetWorth == store.netWorth,
+              "the flag off changed a total")
+        Balance.quotesOn = true
+        store.syncQuotes()
+        store.data.day = 100   // the totals are memoized on the data revision, and the test turned the flag on
+        let held = store.data.raw[store.data.raw.count - 1]
+        check(abs((store.seenMarketValue - store.marketValue) - (held.seen - held.market)) < 0.01, "the seen market value is not the sum of the quotes")
+        check(abs((store.seenCollectionValue - store.collectionValue) - (held.seen - held.market)) < 0.01, "the seen collection value is not the sum of the quotes")
+        check(abs((store.seenNetWorth - store.netWorth) - (store.seenMarketValue - store.marketValue)) < 0.01, "the seen net worth does not follow the seen market value")
+        check(store.goalProgress(.collection) == store.collectionValue, "a goal does not read the true collection value")
+        check(abs(card.market - held.market) < 0.001, "the held card changed its market")
+        // A reserve starts from the quote, as the screen shows it.
+        let id = store.addTestSlab(dear, grade: SlabGrade(company: .psa, grade: 10))
+        if let slab = store.card(id), store.consignToAuction(id, house: AuctionHouse.allCases[0], reserveShare: 0.9, ignoreGate: true),
+           case .atAuctionHouse(let consignment)? = store.card(id)?.status {
+            check(consignment.reserve == ShowSession.round(slab.seenRealPrice * 0.9), "the auction reserve does not start from the quote")
+        } else {
+            check(false, "the slab did not go to the auction")
+        }
+        // A game shop prices its display case from the quote, with its own stable noise.
+        let cases = Market.displayCase(.castle, day: 100)
+        check(!cases.isEmpty && cases.allSatisfy { single in
+            abs(single.price - Market.retail(Quotes.dealerPrice(Quotes.price(of: single.print), dealer: LocalStore.castle.rawValue, id: single.id) * Balance.displayCaseMarkup)) < 0.011
+        }, "the display case does not price from the quote")
+    }
+
     /// The price paths (docs/55-quotes.md, who uses which price): a price that the player sets starts from the quote. A
     /// buyer reads the true price.
     private func quotePaths() {
         fresh()
+        Balance.quotesOn = false
         defer {
-            Balance.quotesOn = false
+            Balance.quotesOn = true
             store.syncQuotes()
         }
         store.data.day = 100

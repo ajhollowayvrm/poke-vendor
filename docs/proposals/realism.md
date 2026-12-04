@@ -1,6 +1,6 @@
 # Proposal: the realism pass
 
-**Status: approved, not built** (2026-12-03). AJ chose 9 features: "Let's add 1, 2, 4, 5, 6, 7, 8, 9,
+**Status: built** (2026-12-04). AJ chose 9 features: "Let's add 1, 2, 4, 5, 6, 7, 8, 9,
 10. Make a plan to add those. Challenge the plan and correct." Feature 3 (weather at the park swap) is out. An
 independent review checked the first draft against the code. Section 12 lists what it found and what changed.
 
@@ -442,6 +442,36 @@ Feature 1, steps 3 and 4 (built 2026-12-04):
   whose quote is $1,000 or more, but the model checks the true market. A card with a quote above and a true price below is
   refused with the model's line.
 - **The bulk group value sums the quotes of its prints.** The bulk detail screen groups a bulk box by rarity and sums each group.
+
+Feature 1, steps 5 and 6 (built 2026-12-04):
+
+- **A table item and a stream item hold the quote.** `ShowItem` and `StreamItem` have `quoteRatio` and `shownSpread`, set when the
+  item is made. A lookup of the same day after that does not change an item that is on the table already.
+- **The offer sliders start from the quote.** The slider sends a price in dollars. The seller or buyer judges that price
+  against the true value. The collection panel does the same with `collectionSeen`.
+- **Left on the true price.** The trade value of the player's items to a seller, and the trade-in credit (the model pays them).
+  The Rip & Ship buyer meter. The Cool Stuff verdict line (the post prints the true numbers). Hit tiers and hit effects.
+  The goals and the made-it screen (the model checks the true collection value). A lot, a bulk box, and a pawned item in the seen total.
+- **Open EV is compared with the quote.** The line shows the true EV (a model number). The green and orange color compares it
+  with the quote, as the Inventory detail screen does.
+- **The pawn shop, the antique mall, the game shop shelves, the buy-ins, the display case, and the plug price from the quote.**
+  The First Officer decided this under the rule "dealers price from the quote, naive sellers do not". A hunting stock is saved,
+  so its noise is a random roll. A shelf is rebuilt from a seed, so its noise is a stable hash roll of the shop and the item.
+  The plug uses the quote only for the market floor of its price. The `isHot` check stays true.
+- **The stream start price is the quote.** The auction `startShare` is the price over the true market, so the start price is
+  the price on the screen.
+- **The mismatches of steps 3 and 4 are fixed.** The auction reserve, its seller fee, and its estimate start from the quote, as the
+  screen shows. The showcase minimum of $1,000 reads the quote, as the list shows.
+- **The gouge line reads the quote.** A shelf price of 120% of the quote must not be a gouge. With the true price, a quote 5% high
+  made it 126% of market. The player cannot see the true price, so the line uses the number that the player uses.
+- **Checks changed when the flag went on.** The shop sale in the challenge, the pull price, the clearance price, the loose pack and
+  box price, the showcase default price, and the gouge setup now compare with the quote. The pawn shop slab check compares with the
+  quote of the normal print and the dealer noise. The lookup check tests `compsRevealed`, not a price that can equal the quote by chance.
+- **The totals are quotes.** A total is the sum of `seen`. The saved morning worth uses `seenNetWorth`. The first report after an
+  old save changes its day change, because the old value was true.
+- **The quote cache.** The first measure with the flag on showed the seen totals 9 times slower than the true totals (30 ms for 3,500
+  items). `Quotes.cached` brought it to 5.6 ms (the true totals take 3.3 ms). The hub, the show, and the Inventory churn stay
+  within 6% of the flag off.
 
 Phase 2 (feature 7, built 2026-12-03):
 

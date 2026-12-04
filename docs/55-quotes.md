@@ -1,12 +1,13 @@
 # Quotes
 
-**Status: steps 1 to 5 built, flag off** (`Model/Quotes.swift`; the plan is in `proposals/realism.md`, section 1).
+**Status: built, flag on** (2026-12-04; `Model/Quotes.swift`; the plan is in `proposals/realism.md`, section 1).
 
 The player sees a quote, not the true price. A quote is a recent sold price with an error and a lag. The true price is
 what items really sell for. Good price data is an edge, and a bad quote can cost the player money.
 
-`Balance.quotesOn` is the flag. While it is off, every quote function returns the true price, and the game plays as
-before. The last step of the proposal turns it on.
+`Balance.quotesOn` is the flag, and it is on. With it off, every quote function returns the true price, and the game
+plays as before. The DEBUG launch argument `-quotesoff` turns it off, to compare `-bench` and `-showbench`. The tests
+turn it off for the checks of the old behavior.
 
 ## The spread
 
@@ -85,6 +86,13 @@ decides starts from the true price. With the flag off, every row reads the true 
 | Buylist and trade-instead value | `buylistPrice`, `sellToShop`, `tradeInsteadValue` | Quote |
 | Vendor asking price at a show | `VendorFloor.price` | Quote, with the vendor's noise |
 | Stash items, saved items of a contact | `showStash`, `relationshipsEndDay` | Quote, with the vendor's noise |
+| Pawn shop, antique mall (hunting asks) | `makeHuntStock` | Quote of the normal print, with a noise rolled once |
+| Game shop shelf, buy-ins, display case | `Market.shelf`, `buyIns`, `displayCase` | Quote, with a stable noise of the shop |
+| Gray market plug | `plugOffers` | Quote, with a stable noise of the plug (only the floor on the market) |
+| Stream start price, Buy Now price | `StreamView` (`StreamItem.quoted`) | Quote |
+| Auction reserve, seller fee, estimate | `consignToAuction`, `consignSealedToAuction` | Quote |
+| Showcase minimum ($1,000) | `showcaseBlock`, `storeShowcaseBlock` | Quote |
+| Gouge line (1.25× market) | `noteGouge` (shelf and table) | Quote |
 | Online store offers | `Market.offers` | Quote, with the store's noise |
 | Rival table price | `ShowSession.init(show:)` | Quote, with the rival's noise |
 | Text that prints a price | `seenPrice(of:)` | Quote |
@@ -146,3 +154,25 @@ The helpers are in `Support/QuotedPrice.swift`.
 - **Left on the true price.** The trade value of the player's items to a seller (`tradeValue`, `tradeInsteadValue`) and the
   credit that a trade-in pays: the model pays them. The Rip & Ship buyer meter (`shipValue`) and the Cool Stuff verdict
   line: the post model prints the true numbers. Hit tiers and hit effects: the game's own drama reads the true price.
+
+## The totals, the leftover paths, and the flag (step 6)
+
+- **The shown totals are the sum of the quotes.** `seenMarketValue`, `seenCollectionValue`, `seenNet`, and `seenNetWorth` use
+  `OwnedCard.seen` and `seenPrice(of:)`. They are memoized on `dataRevision` and `PriceCycle.version`, like the true totals.
+  The Hub, the Finances screen, the Loans screen, the Inventory header, and the morning report show them. A lot, a bulk
+  box, and a pawned item stay on the true price in the seen total.
+- **The model reads the true totals.** `collectionValue` stays true, because the goals check it (`goalProgress`), and
+  so does the made-it screen. `marketValue` and `netWorth` stay for the model.
+- **Naive sellers do not use the quote.** Thrift stores, garage sales, estate sales, private sellers in messages,
+  `ShopEncounters`, and the `Opportunities` liquidation price from the true price.
+- **A dealer rule for the pawn shop and the antique mall.** They price the normal print of an error card, so the quote
+  is the quote of the normal print. The slab price at a pawn shop is under the quote, not always under the true price.
+- **The gouge line reads the quote.** The player sets a shelf price as a share of the quote. The line of 1.25× market
+  uses the same number, so a share on the screen means the same share in the rule.
+- **The reserve of an auction, its seller fee, and its estimate start from the quote.** The hammer price reads the true
+  price.
+- **The cache.** `Quotes.cached` holds a quote for each print, wear or grade, and base price. It clears when the price
+  version, the day, the flag, the subscription, or the lookups change. A total over 3,000 cards and 500 slabs takes
+  about 2 ms more than the true total (`-bench`: "totals").
+- **A test that turns the flag on or off** sets it back to on at the end. The memoized totals do not clear when the
+  flag changes, so such a test changes the data first.

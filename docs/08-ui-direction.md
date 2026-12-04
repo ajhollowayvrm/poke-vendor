@@ -663,7 +663,11 @@ A price that the player sees as "market" or "worth" is a quote, not the true pri
   quote with a spread of 5% or less has no "~". `quoteText(_:spread:)` in `Support/QuotedPrice.swift` writes both.
 - **Where it shows.** The label shows on the buy screens, on every Inventory row and sheet, and on the rows of storage,
   loans, rentals, and the store.
-- **A total has no "~".** A sum of many items (the collection total) is plain money.
+- **A total has no "~".** A sum of many items (the market value, the collection value, the net worth) is plain money. It
+  is the sum of the quotes (`seenMarketValue`, `seenCollectionValue`, `seenNetWorth`). The goals read the true collection value.
+- **Show, rip, stream, and social screens.** A table item, a stream item, a trader's card, a pulled card, and a graded
+  price grid show the quote. An offer slider (`CounterSlider`, the collection panel) takes the quote as its "market" and
+  sends a price in dollars. The stream start price and the Buy Now price are a share of the quote.
 - **The card detail screen.** The "Prices" box shows the spread ("±8%") under the price, and a "Look up comps · 10 min"
   button. The sealed detail screen has the same row. After a lookup, the row says that the price is true until End Day.
   The row is hidden when the quotes are off.

@@ -235,8 +235,13 @@ extension GameStore {
     var billsOwed: Double { unpaidGradingTotal + payablesTotal + storeCreditOwed }
 
     /// Cash and stock, less every debt, bill, and tax that the player owes (docs/08-ui-direction.md, Finances).
-    var netWorth: Double {
-        personalCash + savingsTotal + businessCash + marketValue + pawnedValue + owedToPlayer + shopCreditTotal
+    var netWorth: Double { netWorth(stock: marketValue) }
+
+    /// The net worth that the player sees: the stock at its quotes.
+    var seenNetWorth: Double { netWorth(stock: seenMarketValue) }
+
+    private func netWorth(stock: Double) -> Double {
+        personalCash + savingsTotal + businessCash + stock + pawnedValue + owedToPlayer + shopCreditTotal
             - totalDebt - billsOwed - data.taxes.salesTaxOwed - data.taxes.incomeTaxOwed
     }
 

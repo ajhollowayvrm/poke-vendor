@@ -88,6 +88,10 @@ player actually gets sealed product in the first place.
 
 **Status: built** (`Model/PriceCycle.swift`, `Hub/GoalsMarketViews.swift`).
 
+The prices above are true prices. The player does not see them: the screens show a quote, which is the true price of
+2 days ago with a spread (±4% to ±30%) and a weekly error. A buyer pays the true price. A dealer prices from the quote
+with its own noise. See [55-quotes.md](55-quotes.md).
+
 The set files and the catalog keep the real prices. The game does not change
 them. A factor for each day moves a price when the game reads it. All grades of
 a card use the same factor, so a ladder keeps its order and a 10 stays above

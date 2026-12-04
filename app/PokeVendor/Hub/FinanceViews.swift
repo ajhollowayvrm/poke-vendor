@@ -11,8 +11,8 @@ struct NetWorthBox: View {
         let taxes = store.data.taxes.salesTaxOwed + store.data.taxes.incomeTaxOwed
         DetailBox(title: "Net worth") {
             HStack(alignment: .firstTextBaseline) {
-                Text(money(store.netWorth)).font(.system(size: 26, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(store.netWorth >= 0 ? Theme.green : Theme.orange)
+                Text(money(store.seenNetWorth)).font(.system(size: 26, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(store.seenNetWorth >= 0 ? Theme.green : Theme.orange)
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
                     Text("Credit \(store.creditScore)").font(.subheadline.monospaced())
@@ -22,8 +22,8 @@ struct NetWorthBox: View {
             Text("YOU OWN").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted).padding(.top, 2)
             line("Your cash", store.personalCash)
             if store.hasBusinessAccount { line("Business account", store.businessCash) }
-            line("Inventory at market", store.marketValue - store.collectionValue)
-            line("Collection (PC, master sets, showcase)", store.collectionValue)
+            line("Inventory at market", store.seenMarketValue - store.seenCollectionValue)
+            line("Collection (PC, master sets, showcase)", store.seenCollectionValue)
             line("Owed to you (auction payouts, machine cash)", store.owedToPlayer)
             line("Store credit at game shops", store.shopCreditTotal)
             line("Pawned items", store.pawnedValue)

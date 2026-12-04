@@ -986,10 +986,10 @@ struct PortfolioHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 0) {
-                StatCell(label: "Market value", value: money(store.marketValue))
+                StatCell(label: "Market value", value: money(store.seenMarketValue))
                 StatCell(label: "Paid", value: money(store.paid))
-                StatCell(label: "Unrealized", value: signedMoney(store.net),
-                         color: store.net >= 0 ? Theme.green : Theme.orange)
+                StatCell(label: "Unrealized", value: signedMoney(store.seenNet),
+                         color: store.seenNet >= 0 ? Theme.green : Theme.orange)
             }
             HStack {
                 Text("COLLECTION VALUE (PC, MASTER SETS, SHOWCASE)")
@@ -997,7 +997,7 @@ struct PortfolioHeader: View {
                     .kerning(0.8)
                     .foregroundStyle(Theme.muted)
                 Spacer()
-                Text(money(store.collectionValue))
+                Text(money(store.seenCollectionValue))
                     .font(.system(size: 13, weight: .semibold, design: .monospaced))
             }
         }

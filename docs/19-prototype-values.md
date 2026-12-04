@@ -5,6 +5,23 @@ doc lists each value that the app uses today. All values are starting
 values. Change a value here and in `app/PokeVendor/Model/Balance.swift`
 at the same time.
 
+## Quotes
+
+| Value | Number |
+|---|---|
+| Spread, raw Near Mint under $50 / $50 and up | 4% / 8% |
+| Spread, raw played | 15% |
+| Spread, slab real / estimated | 10% / 25% |
+| Spread, sealed in print / out of print | 5% / 12% |
+| Spread, error card | 30% |
+| Lag | 2 days |
+| Dealer noise | ±5% |
+| Comps subscription | $15 every 28 days, spread ×0.5, lag 0 |
+| Comps lookup | 10 minutes, the true price until End Day |
+| "~" shows above a spread of | 5% |
+
+The quotes are on (`Balance.quotesOn`). See [55-quotes.md](55-quotes.md).
+
 ## Money and time
 
 | Value | Prototype value | Design doc |

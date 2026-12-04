@@ -16,6 +16,8 @@ extension HubView {
     /// Screenshot aid: `-demo` rips a pack at launch.
     func runDemo() {
         let args = ProcessInfo.processInfo.arguments
+        // Speed aid: `-quotesoff` turns the quotes off, to compare `-bench` and `-showbench` with them on (docs/55-quotes.md).
+        if args.contains("-quotesoff") { Balance.quotesOn = false }
         // Test aid: `-test` runs the game tests (Hub/GameTests.swift).
         if args.contains("-test") {
             GameTests(store: store).run()
@@ -74,6 +76,9 @@ extension HubView {
             time("hubMover (no cache)") { store.hubMoverCache = nil; return store.hubMover?.value ?? 0 }
             time("week strip 7 days") { let scan = store.calendarScan(); return (0..<7).map { store.calendarEntries(day: store.day + $0, scan: scan) }.count }
             time("homeOverflow") { store.homeOverflow }
+            // The totals are memoized on the data revision, so a data change makes the next read compute them again.
+            time("totals (true)") { store.data.day = store.data.day; return store.marketValue + store.collectionValue }
+            time("totals (seen)") { store.data.day = store.data.day; return store.seenMarketValue + store.seenCollectionValue + store.seenNetWorth }
             // Travel: the store list computes a drive for each store, and the plan predicts its stops.
             time("store list drives") { LocalStore.allCases.map { store.drive(from: .home, to: .store($0), hour: 10).minutes }.count }
             // End Day with a store: 2,000 raw cards and the slabs on its shelves, timed once.

@@ -1494,7 +1494,7 @@ final class ShowSession {
         // The price is set now. A hot in-print sealed item at a high ask is a gouge, even if it never sells.
         let productIDs = Dictionary(store.data.sealed.map { ($0.id, $0.productID) }, uniquingKeysWith: { a, _ in a })
         store.noteGouge(table.filter { $0.kind == .sealed && !$0.pc }.map {
-            SealedSale(productID: productIDs[$0.id] ?? nil, name: $0.name, price: asking($0), market: $0.market)
+            SealedSale(productID: productIDs[$0.id] ?? nil, name: $0.name, price: asking($0), market: $0.quoted)
         })
         if venue.tableRules {
             // A guard: the load must fit the bins, whatever path built it.

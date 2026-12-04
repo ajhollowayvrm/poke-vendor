@@ -105,7 +105,7 @@ extension GameStore {
 
     /// Saves the report and the day's numbers, and starts the next day's tally. End Day calls it last.
     func saveDayReport(lines: [String]) {
-        let worth = netWorth
+        let worth = seenNetWorth
         data.lastReport = SavedReport(day: data.day, lines: lines, sales: data.dayTally.sales,
                                       worthChange: data.morningWorth.map { worth - $0 })
         data.dayTally = DayTally()

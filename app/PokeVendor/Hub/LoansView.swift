@@ -51,7 +51,7 @@ struct LoansView: View {
             HStack(spacing: 0) {
                 StatCell(label: "Score", value: "\(score)", color: score >= 670 ? Theme.green : score >= 580 ? Theme.cyan : Theme.orange)
                 StatCell(label: "You owe", value: money(store.totalDebt), color: store.totalDebt > 0 ? Theme.orange : Theme.text)
-                StatCell(label: "Net worth", value: money(store.netWorth), color: store.netWorth >= 0 ? Theme.green : Theme.orange)
+                StatCell(label: "Net worth", value: money(store.seenNetWorth), color: store.seenNetWorth >= 0 ? Theme.green : Theme.orange)
             }
             Text("\(store.creditRating). On-time payments raise the score. A missed payment, an application, and a card near its limit lower it.")
                 .font(.caption).foregroundStyle(Theme.muted)

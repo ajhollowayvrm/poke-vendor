@@ -667,8 +667,8 @@ struct HubView: View {
             Tile(label: "Cash", value: money(store.personalCash),
                  detail: store.hasBusinessAccount ? "Business \(money(store.businessCash))"
                      : store.savingsTotal >= 0.01 ? "Savings \(money(store.savingsTotal))" : "Finances", compact: shop) { nav.path.append(.wallet) }
-            Tile(label: "PC", value: money(store.collectionValue),
-                 detail: "Inventory \(money(store.marketValue))", compact: shop) { nav.path.append(.inventory(.sealed)) }
+            Tile(label: "PC", value: money(store.seenCollectionValue),
+                 detail: "Inventory \(money(store.seenMarketValue))", compact: shop) { nav.path.append(.inventory(.sealed)) }
             if shop {
                 Tile(label: "Business", value: money(store.businessWorth),
                      detail: "Stock \(money(store.storeStockWorth))", compact: true) { nav.path.append(.business) }
@@ -682,7 +682,7 @@ struct HubView: View {
                 nav.path.append(.contacts)
             }
             if shop {
-                Tile(label: "Net worth", value: money(store.netWorth), detail: "Less debts and bills", compact: true) { nav.path.append(.wallet) }
+                Tile(label: "Net worth", value: money(store.seenNetWorth), detail: "Less debts and bills", compact: true) { nav.path.append(.wallet) }
             }
         }
     }
@@ -1051,8 +1051,8 @@ struct GameOverView: View {
             DetailBox(title: "Your run") {
                 HStack(spacing: 0) {
                     StatCell(label: "Days", value: "\(store.day + 1)")
-                    StatCell(label: "Inventory", value: money(store.marketValue))
-                    StatCell(label: "PC", value: money(store.collectionValue))
+                    StatCell(label: "Inventory", value: money(store.seenMarketValue))
+                    StatCell(label: "PC", value: money(store.seenCollectionValue))
                 }
             }
             Spacer()

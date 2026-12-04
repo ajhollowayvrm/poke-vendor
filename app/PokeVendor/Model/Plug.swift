@@ -110,7 +110,7 @@ extension GameStore {
             let p = pool[r.int(0...(pool.count - 1))]
             guard !out.contains(where: { $0.product.id == p.id }), let size = CaseMath.units(p) else { continue }
             let msrpNow = p.retailMSRP() ?? p.market
-            let unit = Market.retail(max(msrpNow * Balance.plugMsrpShare, p.market * Balance.plugMarketFloor))
+            let unit = Market.retail(max(msrpNow * Balance.plugMsrpShare, Quotes.dealerPrice(Quotes.price(of: p), dealer: "plug", id: p.id) * Balance.plugMarketFloor))
             out.append(WholesaleOffer(id: "plug\(data.day / 7)-\(i)", product: p, caseSize: size, unitPrice: unit,
                                       caseMarket: CaseMath.market(p, units: size)))
         }

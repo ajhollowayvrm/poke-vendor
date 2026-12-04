@@ -663,13 +663,19 @@ final class GameStore {
 
     var marketValue: Double { memoized("marketValue") { computeMarketValue() } }
 
-    private func computeMarketValue() -> Double {
-        data.sealed.reduce(0) { Self.soldToViewer($1.status) ? $0 : $0 + market(of: $1) }
-            + data.raw.reduce(0) { Self.soldToViewer($1.status) ? $0 : $0 + $1.market }
-            + data.slabs.reduce(0) { $0 + $1.market }
+    /// The market value as the player sees it: the quotes. A lot and a bulk box stay on the true price. The model checks
+    /// (`marketValue`) and the screens that show a total use their own number (docs/55-quotes.md, The totals).
+    var seenMarketValue: Double { memoized("seenMarketValue") { computeMarketValue(seen: true) } }
+
+    private func computeMarketValue(seen: Bool = false) -> Double {
+        func price(_ item: SealedItem) -> Double { seen ? seenPrice(of: item) : market(of: item) }
+        func price(_ card: OwnedCard) -> Double { seen ? card.seen : card.market }
+        return data.sealed.reduce(0) { Self.soldToViewer($1.status) ? $0 : $0 + price($1) }
+            + data.raw.reduce(0) { Self.soldToViewer($1.status) ? $0 : $0 + price($1) }
+            + data.slabs.reduce(0) { $0 + price($1) }
             + data.bulk.reduce(0) { $1.shipOrder != nil ? $0 : $0 + $1.value }
             + lotsMarketValue
-            + data.machines.reduce(0) { total, m in total + m.stock.reduce(0) { $0 + market(of: $1.item) } }
+            + data.machines.reduce(0) { total, m in total + m.stock.reduce(0) { $0 + price($1.item) } }
     }
 
     var paid: Double {
@@ -681,14 +687,19 @@ final class GameStore {
     }
 
     var net: Double { marketValue - paid }
+    var seenNet: Double { seenMarketValue - paid }
 
     /// Collection value counts the PC, the master sets, and the showcase (docs/03-currencies.md, Collection value).
+    /// The goals check it, so it stays on the true price.
     var collectionValue: Double { memoized("collectionValue") { computeCollectionValue() } }
+    var seenCollectionValue: Double { memoized("seenCollectionValue") { computeCollectionValue(seen: true) } }
 
-    private func computeCollectionValue() -> Double {
-        data.sealed.filter(\.pc).reduce(0) { $0 + market(of: $1) }
-            + data.raw.filter { $0.setAside && !Self.isInStore($0.status) }.reduce(0) { $0 + $1.market }
-            + data.slabs.filter { $0.setAside && !Self.isInStore($0.status) }.reduce(0) { $0 + $1.market }
+    private func computeCollectionValue(seen: Bool = false) -> Double {
+        func price(_ item: SealedItem) -> Double { seen ? seenPrice(of: item) : market(of: item) }
+        func price(_ card: OwnedCard) -> Double { seen ? card.seen : card.market }
+        return data.sealed.filter(\.pc).reduce(0) { $0 + price($1) }
+            + data.raw.filter { $0.setAside && !Self.isInStore($0.status) }.reduce(0) { $0 + price($1) }
+            + data.slabs.filter { $0.setAside && !Self.isInStore($0.status) }.reduce(0) { $0 + price($1) }
     }
 
     /// The array and the position of an item in `data`.

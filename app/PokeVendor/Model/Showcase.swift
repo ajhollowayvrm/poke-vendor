@@ -86,7 +86,7 @@ extension GameStore {
         if card.status != nil, !Self.isInStore(card.status) { return "The card has a status." }
         if card.onlineListing != nil { return "The card is listed online. Remove the listing first." }
         if card.pc || card.inMasterSet { return "The card is in your PC or a master set." }
-        if card.market < Balance.showcaseMinValue { return "The showcase takes cards of \(money(Balance.showcaseMinValue)) or more." }
+        if card.seen < Balance.showcaseMinValue { return "The showcase takes cards of \(money(Balance.showcaseMinValue)) or more." }
         if card.status == nil, storeCardsUsed >= storeCardSlots { return "The store's cases are full." }
         return showcaseCommonBlock(card, full: self.storeShowcaseCards.count >= Balance.showcaseSlots)
     }
@@ -94,7 +94,7 @@ extension GameStore {
     /// `full` is last and lazy: it scans the collection, so the cheap checks come first.
     private func showcaseCommonBlock(_ card: OwnedCard, full: @autoclosure () -> Bool) -> String? {
         if card.isKnownFake { return "You know the card is a fake." }
-        if card.market < Balance.showcaseMinValue { return "The showcase takes cards of \(money(Balance.showcaseMinValue)) or more." }
+        if card.seen < Balance.showcaseMinValue { return "The showcase takes cards of \(money(Balance.showcaseMinValue)) or more." }
         if full() { return "The showcase is full: \(Balance.showcaseSlots) cards." }
         return nil
     }

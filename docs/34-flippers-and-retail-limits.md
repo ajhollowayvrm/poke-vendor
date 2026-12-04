@@ -243,7 +243,7 @@ A game shop can open a hot in-print product and sell it at MSRP to a player at s
 
 ## Price gouging
 
-A player who posts hot in-print sealed product at 1.25 times its market price or more commits a gouge. The post must be at the player's own store, or at a show table. The game rounds posted prices, so a price within $0.50 of the line counts.
+A player who posts hot in-print sealed product at 1.25 times its market price or more commits a gouge. The post must be at the player's own store, or at a show table. The game rounds posted prices, so a price within $0.50 of the line counts. "Market" is the quote that the player sees (docs/55-quotes.md).
 
 - The product does not need to sell. The post is enough.
 - A gouge is a hidden act, `priceGouge`. At most 1 gouge records each day. The worst post sets its weight.

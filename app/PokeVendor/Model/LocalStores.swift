@@ -140,7 +140,8 @@ extension Market {
             let p = pool[r.int(0...(pool.count - 1))]
             if out.contains(where: { $0.product.id == p.id }) { continue }
             let qty = p.packs == 1 ? r.int(3...12) : (old ? 1 : r.int(1...3))
-            let price = retail(p.market * (old ? r.double(1.0...1.2) : r.double(0.92...1.05)))
+            let base = Quotes.dealerPrice(Quotes.price(of: p), dealer: store.rawValue, id: p.id)
+            let price = retail(base * (old ? r.double(1.0...1.2) : r.double(0.92...1.05)))
             out.append(ShelfItem(id: "\(day)-\(store.rawValue)-\(i)", product: p, price: price, quantity: qty))
         }
         return out
@@ -183,8 +184,10 @@ extension Market {
             }
             guard let goods, market > 0 else { continue }
             let steal = r.double(0...1) < 0.15
-            let price = retail(market * (steal ? r.double(0.7...0.85) : r.double(1.0...1.2)) * (1 - discount))
-            var item = BuyIn(id: "w\(week)-\(store.rawValue)-in-\(i)", goods: goods, price: price, market: market, steal: steal)
+            let itemID = "w\(week)-\(store.rawValue)-in-\(i)"
+            let base = Quotes.dealerPrice(market * Quotes.ratio(of: goods), dealer: store.rawValue, id: itemID)
+            let price = retail(base * (steal ? r.double(0.7...0.85) : r.double(1.0...1.2)) * (1 - discount))
+            var item = BuyIn(id: itemID, goods: goods, price: price, market: market, steal: steal)
             let (slug, sealed): (String?, Bool) = switch goods {
             case .single(_, let s, _), .slab(_, let s, _): (s, false)
             case .sealed(let p): (p.homeSlug, true)
@@ -234,8 +237,10 @@ extension Market {
             let singles = SetLibrary.set(slug).prints.filter { ($0.market ?? 0) >= 5 }
             guard !singles.isEmpty else { return nil }
             let c = singles[r.int(0...(singles.count - 1))]
-            var single = CaseSingle(id: "\(day / 7)-\(store.rawValue)-case-\(i)", print: c, setSlug: slug,
-                                    price: retail((c.market ?? 0) * Balance.displayCaseMarkup * (1 - discount)))
+            let caseID = "\(day / 7)-\(store.rawValue)-case-\(i)"
+            let base = Quotes.dealerPrice(Quotes.price(of: c), dealer: store.rawValue, id: caseID)
+            var single = CaseSingle(id: caseID, print: c, setSlug: slug,
+                                    price: retail(base * Balance.displayCaseMarkup * (1 - discount)))
             single.fake = Counterfeit.roll(source: .shopCase, sealed: false, slug: slug, market: c.market ?? 0, &r)
             if let fake = single.fake { single.looksOff = Counterfeit.eyeballCatches(fake, &r) }
             return single

@@ -6,8 +6,8 @@ import Foundation
 // off, every quote is the true price.
 
 extension Balance {
-    /// The flag for the quotes. It stays off until the last step of the proposal turns it on.
-    nonisolated(unsafe) static var quotesOn = false
+    /// The flag for the quotes. With it off, every quote is the true price. The tests turn it off for the old checks.
+    nonisolated(unsafe) static var quotesOn = true
     static let quoteLagDays = 2
     /// The spread (±) of a quote by how often the item sells.
     static let quoteSpreadRawCheap = 0.04
@@ -31,8 +31,41 @@ extension Balance {
 
 enum Quotes {
     /// The state that a quote reads. `GameStore.syncQuotes` sets both.
-    nonisolated(unsafe) static var comps = false
-    nonisolated(unsafe) static var lookups: [String: Int] = [:]
+    nonisolated(unsafe) static var comps = false { didSet { state &+= 1 } }
+    nonisolated(unsafe) static var lookups: [String: Int] = [:] { didSet { state &+= 1 } }
+    nonisolated(unsafe) private static var state = 0
+
+    /// The quote of an item holds for one stamp: a price sync, a day, the flag, the subscription, and the lookups. A total
+    /// over thousands of cards reads each print once for each stamp (docs/55-quotes.md, The cache).
+    private struct Stamp: Equatable {
+        let version: Int
+        let today: Int
+        let state: Int
+        let on: Bool
+    }
+
+    private struct CacheKey: Hashable {
+        let key: String
+        let base: UInt64
+        let tag: String
+    }
+
+    nonisolated(unsafe) private static var cacheStamp = Stamp(version: -1, today: -1, state: -1, on: false)
+    nonisolated(unsafe) private static var cache: [CacheKey: Double] = [:]
+
+    /// The cached value of a quote. A negative value stands for nil.
+    private static func cached(_ key: String, base: Double?, _ tag: String, _ compute: () -> Double) -> Double {
+        let stamp = Stamp(version: PriceCycle.version, today: PriceCycle.today, state: state, on: Balance.quotesOn)
+        if stamp != cacheStamp || cache.count > 100_000 {
+            cache = [:]
+            cacheStamp = stamp
+        }
+        let k = CacheKey(key: key, base: (base ?? -1).bitPattern, tag: tag)
+        if let hit = cache[k] { return hit }
+        let value = compute()
+        cache[k] = value
+        return value
+    }
 
     /// The days that the quote is behind the true price.
     static var lag: Int { comps ? 0 : Balance.quoteLagDays }
@@ -41,7 +74,7 @@ enum Quotes {
     static var quoteDay: Int { PriceCycle.today - lag }
 
     /// The player looked up the true price of this item today.
-    static func isRevealed(_ key: String) -> Bool { lookups[key] == PriceCycle.today }
+    static func isRevealed(_ key: String) -> Bool { !lookups.isEmpty && lookups[key] == PriceCycle.today }
 
     /// One roll in -1...1 for an item and a week. The hash is stable between launches (FNV-1a in `PriceCycle.hash`,
     /// then the run's seed). It never holds the grade.
@@ -87,15 +120,26 @@ enum Quotes {
 
     /// The quote of a raw card in a condition. A graded card has no condition: use `price(of:graded:)`.
     static func price(of print: CardPrint, wear: Wear = .nearMint) -> Double {
-        guard Balance.quotesOn, !isRevealed(print.quoteKey) else { return (print.market ?? 0) * wear.valueFactor }
-        let base = print.market(day: quoteDay) ?? 0
-        return money(base * wear.valueFactor * band(spread(of: print, wear: wear, nearMint: base), id: print.quoteKey))
+        guard Balance.quotesOn else { return (print.market ?? 0) * wear.valueFactor }
+        let id = print.quoteKey
+        guard !isRevealed(id) else { return (print.market ?? 0) * wear.valueFactor }
+        return cached(id, base: print.baseMarket, "w" + wear.rawValue) {
+            let base = print.market(day: quoteDay) ?? 0
+            return money(base * wear.valueFactor * band(spread(of: print, wear: wear, nearMint: base), id: id))
+        }
     }
 
     /// The quote of a graded price by its key ("psa10", "bgs9_5"). Nil when the print has no price for the key.
     /// A quoted grade is never under the quoted grade below it (same company).
     static func price(of print: CardPrint, graded key: String) -> Double? {
-        guard Balance.quotesOn, !isRevealed(print.quoteKey) else { return print.gradedPrice(key) }
+        guard Balance.quotesOn else { return print.gradedPrice(key) }
+        let id = print.quoteKey
+        guard !isRevealed(id) else { return print.gradedPrice(key) }
+        let value = cached(id, base: print.baseMarket, "g" + key) { gradedQuote(of: print, graded: key) ?? -1 }
+        return value < 0 ? nil : value
+    }
+
+    private static func gradedQuote(of print: CardPrint, graded key: String) -> Double? {
         guard print.gradedPrice(key, day: quoteDay) != nil else { return nil }
         let (company, number) = split(key)
         var best = 0.0
@@ -114,7 +158,7 @@ enum Quotes {
     /// The quote of a sealed product.
     static func price(of product: Product) -> Double {
         guard Balance.quotesOn, !isRevealed(product.id) else { return product.market }
-        return money(product.market(day: quoteDay) * band(spread(of: product), id: product.id))
+        return cached(product.id, base: product.baseMarket, "p") { money(product.market(day: quoteDay) * band(spread(of: product), id: product.id)) }
     }
 
     /// The quote of a sealed case of `units` units. The quote of the unit moves the case price too.

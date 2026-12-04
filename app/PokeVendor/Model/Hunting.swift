@@ -151,6 +151,8 @@ extension GameStore {
             out.append(HuntItem(id: id(), item: item, price: price))
         }
         let old = Balance.vintageSets + Balance.olderSets
+        // A dealer prices from the quote with its own noise. The noise is rolled once, because the save keeps the stock.
+        func noise() -> Double { Balance.quotesOn ? Double.random(in: -1...1) : 0 }
         switch shop {
         case .thriftWest, .thriftEast:
             // An old binder that people picked over: most of the good cards are gone, more so at a poor store.
@@ -205,19 +207,20 @@ extension GameStore {
                 let condition = Condition.played()
                 let market = (print.naivePrint.market ?? 0) * condition.wear.valueFactor
                 guard market >= 1 else { continue }
-                add(VendorItem(goods: .single(print, slug: slug, condition: condition), price: 0, market: market), price: price(market),
+                let ask = Quotes.dealerPrice(market * Quotes.ratio(of: .single(print.naivePrint, slug: slug, condition: condition)), noise: noise())
+                add(VendorItem(goods: .single(print, slug: slug, condition: condition), price: 0, market: market), price: price(ask),
                     source: .antique)
             }
             for _ in 0..<Int.random(in: 1...3) {
                 let pool = VendorFloor.sealedPool(vintage: 0.6, older: 0.4)
                 guard let p = SetLibrary.randomProduct(in: pool, where: { $0.market > 0 && $0.market <= Balance.antiqueSealedCap }),
                       !out.contains(where: { $0.item?.name == p.name }) else { continue }
-                add(VendorItem(goods: .sealed(p), price: 0, market: p.market), price: price(p.market), source: .antique)
+                add(VendorItem(goods: .sealed(p), price: 0, market: p.market), price: price(Quotes.vendorBase(p.market, goods: .sealed(p))), source: .antique)
             }
             if Double.random(in: 0..<1) < 0.5 {
                 let lot = CollectionLot.make(.childhoodBinder, fakes: .antique, tired: tired)
                 if lot.market > 0 {
-                    out.append(HuntItem(id: id(), lot: lot, lotName: "Old collection", price: price(lot.dealValue)))
+                    out.append(HuntItem(id: id(), lot: lot, lotName: "Old collection", price: price(Quotes.dealerPrice(lot.seenDealValue, noise: noise()))))
                 }
             }
         case .pawnShop:
@@ -229,15 +232,16 @@ extension GameStore {
                 let grade = SlabGrade(company: Double.random(in: 0..<1) < 0.7 ? .psa : .cgc, grade: [7.0, 8, 9, 9, 10].randomElement() ?? 9)
                 let market = OwnedCard(print: print.naivePrint, setSlug: slug, acquired: .now, paid: nil, ripID: nil, grade: grade).market
                 guard market > 0, market <= Balance.pawnSlabCap else { continue }
+                let ask = Quotes.dealerPrice(market * Quotes.ratio(of: .slab(print.naivePrint, slug: slug, grade: grade)), noise: noise())
                 add(VendorItem(goods: .slab(print, slug: slug, grade: grade), price: 0, market: market),
-                    price: ShowSession.round(max(1, market * Double.random(in: share))), source: .shopCase)
+                    price: ShowSession.round(max(1, ask * Double.random(in: share))), source: .shopCase)
             }
             for _ in 0..<Int.random(in: 2...4) {
                 let pool = VendorFloor.sealedPool(vintage: 0.05, older: 0.35)
                 guard let p = SetLibrary.randomProduct(in: pool, where: { !$0.isStoreExclusive && $0.market >= 20 && $0.market <= Balance.pawnSealedCap }),
                       !out.contains(where: { $0.item?.name == p.name }) else { continue }
                 add(VendorItem(goods: .sealed(p), price: 0, market: p.market),
-                    price: ShowSession.round(max(1, p.market * Double.random(in: share))), source: .pawn)
+                    price: ShowSession.round(max(1, Quotes.vendorBase(p.market, goods: .sealed(p)) * Double.random(in: share))), source: .pawn)
             }
         default:
             break
