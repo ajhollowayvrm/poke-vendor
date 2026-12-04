@@ -615,6 +615,21 @@ Review fixes, 2026-12-04 (features 2 to 10):
 - **E. The calendar shows the want of each show day.** A two-day show with two different wants shows both, by weekday.
   The session reads the want of the current day, so the two agree.
 
+Review fixes, 2026-12-04 (feature 1, quotes):
+
+- **F. The grader strip shows the quote.** "Back from the grader" uses `quoteText(card.seen, ...)`.
+- **G. A trader's binder shows the quote.** Each row shows the quote × the PC premium (`FloorListing.seenDeal`). The total
+  of the offer is the sum of the shown rows plus the cash.
+- **H. The collection trade value is a quote.** `tradeValue` sums `tradeInsteadValue`, and the screen prints it.
+  docs/55-quotes.md no longer lists the trade value as true.
+- **I. Lists sort by the quote.** Vendor stock, lot pieces (and the "Best:" line), show items, hunt stock, and house
+  lots use `sorted(byKey:by:)` on the quote. The key runs once for each element.
+- **J. A quoted 10 is above its quoted 9.** When a grade is truly above the grade below, `gradedQuote` quotes it at least
+  $0.01 above, and at least the quote below × the true ratio. Test: "quotes" scans Roaring Skies and then other sets
+  (0.8 s) at roll -1 and +1. `Quotes.testRoll` (DEBUG) forces the roll.
+- **K. Goal progress shows the quote.** `seenGoalProgress` reads `seenCollectionValue`. The goal check keeps the true value.
+- **L. Log lines show the quote.** The stream "Pulled" line and the short giveaway line use the quote.
+
 ## 15. Answers on the error cards (AJ, 2026-12-03)
 
 The research gate wrote `tools/export/errors.json`. AJ answered three questions:

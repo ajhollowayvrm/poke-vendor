@@ -746,7 +746,7 @@ extension GameStore {
             if Balance.quotesOn, one.market > 0 { one.quoteRatio = seenRealPrice(of: item) / one.market; one.shownSpread = item.quoteSpread }
             return one
         }
-        return (cards + sealed).sorted { $0.market > $1.market }
+        return (cards + sealed).sorted(byKey: \.quoted, by: >)
     }
 }
 

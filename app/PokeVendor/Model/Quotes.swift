@@ -34,6 +34,10 @@ enum Quotes {
     nonisolated(unsafe) static var comps = false { didSet { state &+= 1 } }
     nonisolated(unsafe) static var lookups: [String: Int] = [:] { didSet { state &+= 1 } }
     nonisolated(unsafe) private static var state = 0
+    #if DEBUG
+    /// Tests only: a fixed roll for every item.
+    nonisolated(unsafe) static var testRoll: Double? { didSet { state &+= 1 } }
+    #endif
 
     /// The quote of an item holds for one stamp: a price sync, a day, the flag, the subscription, and the lookups. A total
     /// over thousands of cards reads each print once for each stamp (docs/55-quotes.md, The cache).
@@ -79,6 +83,9 @@ enum Quotes {
     /// One roll in -1...1 for an item and a week. The hash is stable between launches (FNV-1a in `PriceCycle.hash`,
     /// then the run's seed). It never holds the grade.
     static func roll(_ id: String) -> Double {
+        #if DEBUG
+        if let testRoll { return testRoll }
+        #endif
         let week = UInt64(max(0, PriceCycle.today / 7))
         return PriceCycle.unit(PriceCycle.hash("quote", id), salt: week) * 2 - 1
     }
@@ -143,6 +150,7 @@ enum Quotes {
         guard print.gradedPrice(key, day: quoteDay) != nil else { return nil }
         let (company, number) = split(key)
         var best = 0.0
+        var below = 0.0
         let roll = roll(print.quoteKey)
         let ladder = print.graded.compactMap { k, v -> (key: String, number: Double)? in
             let (c, n) = split(k)
@@ -150,7 +158,15 @@ enum Quotes {
         }.sorted { $0.number < $1.number }
         for rung in ladder {
             guard let raw = print.gradedPrice(rung.key, day: quoteDay) else { continue }
-            best = max(best, money(raw * (1 + spread(of: print, graded: rung.key) * (comps ? Balance.compsSpreadFactor : 1) * roll)))
+            var quote = money(raw * (1 + spread(of: print, graded: rung.key) * (comps ? Balance.compsSpreadFactor : 1) * roll))
+            if best > 0, raw > below + 0.0001 {
+                // A grade that is truly above the grade below is quoted strictly above it (a 10 is always above its 9).
+                if quote <= best { quote = max(best + 0.01, money(best * raw / below)) }
+            } else {
+                quote = max(quote, best)
+            }
+            best = quote
+            below = max(below, raw)
         }
         return best
     }

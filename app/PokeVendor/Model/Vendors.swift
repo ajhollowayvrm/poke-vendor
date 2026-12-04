@@ -394,7 +394,7 @@ enum VendorFloor {
             guard case .sealed(let p) = item.goods else { return true }
             return seen.insert("\(p.id)-\(item.caseUnits ?? 1)").inserted
         }
-        return items.sorted { ($0.market ?? $0.price) > ($1.market ?? $1.price) }
+        return items.sorted(byKey: { $0.seen ?? $0.price }, by: >)
     }
 
     /// The asking price. With the quotes on, a vendor starts from the quote of the item with its own noise (±5%), not
@@ -432,7 +432,7 @@ enum VendorFloor {
             guard case .sealed(let p) = item.goods else { return true }
             return seen.insert(p.id).inserted
         }
-        return items.sorted { ($0.market ?? $0.price) > ($1.market ?? $1.price) }
+        return items.sorted(byKey: { $0.seen ?? $0.price }, by: >)
     }
 
     static func single(from sets: [String], minMarket: Double, kind: VendorKind, vintage: Bool = false) -> VendorItem? {

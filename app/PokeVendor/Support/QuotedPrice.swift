@@ -222,6 +222,8 @@ extension FloorListing {
     var seen: Double { Quotes.price(of: print, wear: condition.wear) }
     var quoteSpread: Double { print.quoteSpread(wear: condition.wear) }
     var seenText: String { quoteText(seen, spread: quoteSpread) }
+    /// What the card counts for in a trade, as the player sees it: the quote, with the PC premium for a PC card.
+    var seenDeal: Double { pc ? seen * Balance.pcPremium : seen }
 }
 
 extension ShowItem {

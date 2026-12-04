@@ -461,8 +461,8 @@ final class StreamSession {
         let best = hits.map(\.hitTier).max() ?? .none
         interest = min(1, interest + Balance.ripHitInterest[best.rawValue])
         if best == .big { rollTips(burst: Int.random(in: Balance.bigHitTips)) }
-        if let top = hits.max(by: { $0.market < $1.market }) {
-            add(.system, "Pulled \(top.name) (\(money(top.market)))\(hits.count > 1 ? " and \(hits.count - 1) more hit\(hits.count == 2 ? "" : "s")" : "").")
+        if let top = hits.max(by: { $0.seen < $1.seen }) {
+            add(.system, "Pulled \(top.name) (\(top.seenText))\(hits.count > 1 ? " and \(hits.count - 1) more hit\(hits.count == 2 ? "" : "s")" : "").")
         } else {
             add(.system, "Nothing big in that one.")
         }

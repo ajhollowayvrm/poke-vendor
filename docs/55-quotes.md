@@ -151,8 +151,9 @@ The helpers are in `Support/QuotedPrice.swift`.
   so the auction starts at the price that the screen shows.
 - **`GradedPricesGrid` shows quoted graded prices** (the card detail screen, the show goods sheet, the rip). The Black Label and
   the CGC Pristine 10 come from the quotes of their base grades.
-- **Left on the true price.** The trade value of the player's items to a seller (`tradeValue`, `tradeInsteadValue`) and the
-  credit that a trade-in pays: the model pays them. The Rip & Ship buyer meter (`shipValue`) and the Cool Stuff verdict
+- **The trade value of the player's items to a seller is a quote.** `tradeValue` (a collection) and `tradeInsteadValue`
+  (one item) use the quote × 110%, so the screen does not show the true price.
+- **Left on the true price.** The credit that a trade-in pays: the model pays it. The Rip & Ship buyer meter (`shipValue`) and the Cool Stuff verdict
   line: the post model prints the true numbers. Hit tiers and hit effects: the game's own drama reads the true price.
 
 ## The totals, the leftover paths, and the flag (step 6)

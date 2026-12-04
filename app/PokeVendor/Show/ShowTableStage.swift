@@ -158,7 +158,7 @@ struct TradeSlider: View {
                                 if card.pc { Tag(text: "PC", color: Theme.green) }
                                 if GameStore.needed(needs, card.print, slug: card.setSlug) { MasterSetTag() }
                                 Spacer()
-                                Text(money(card.dealMarket)).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                Text(quoteText(card.seenDeal, spread: card.quoteSpread)).font(.caption.monospaced()).foregroundStyle(Theme.muted)
                             }
                             .contentShape(Rectangle())
                         }
@@ -497,7 +497,7 @@ struct VisitorCard: View {
                          : visitor.tradeCash < 0 ? "You add \(money(-visitor.tradeCash)) cash" : "No cash").font(.subheadline.monospaced())
                         .foregroundStyle(visitor.tradeCash > 0 ? Theme.green : visitor.tradeCash < 0 ? Theme.orange : Theme.muted)
                     Spacer()
-                    Text("Total \(money(visitor.tradeValue))").font(.subheadline.monospaced().weight(.semibold))
+                    Text("Total \(money(visitor.tradeCards.reduce(visitor.tradeCash) { $0 + $1.seenDeal }))").font(.subheadline.monospaced().weight(.semibold))
                         .contentTransition(.numericText())
                 }
             default:

@@ -176,7 +176,7 @@ struct CollectionTradeSheet: View {
                                     Text(item.detail).font(.caption.monospaced()).foregroundStyle(Theme.muted)
                                 }
                                 Spacer()
-                                Text(money(item.pc ? item.dealMarket : item.market * Balance.tradeInstead)).font(.caption.monospaced())
+                                Text(money(session.tradeInsteadValue(item))).font(.caption.monospaced())
                             }
                         }
                         .buttonStyle(.plain)

@@ -69,6 +69,11 @@ extension GameStore {
         }
     }
 
+    /// The progress that the screens show. The collection shows its quoted value. The goal check reads `goalProgress`.
+    func seenGoalProgress(_ route: GoalRoute) -> Double {
+        route == .collection ? seenCollectionValue : goalProgress(route)
+    }
+
     func isReached(_ goal: Goal) -> Bool { data.goalsReached[goal.id] != nil }
 
     func nextGoal(_ route: GoalRoute) -> Goal? {

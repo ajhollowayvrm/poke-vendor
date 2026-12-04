@@ -239,7 +239,7 @@ extension GameStore {
 
     /// The house lots, by house, with the catalog day of each.
     func houseLots(_ house: AuctionHouse) -> [AuctionLot] {
-        openLots.filter { $0.venue == .house(house) }.sorted { $0.market > $1.market }
+        openLots.filter { $0.venue == .house(house) }.sorted(byKey: \.seen, by: >)
     }
 
     /// The bid step at a price, as on eBay: bigger prices move in bigger steps.

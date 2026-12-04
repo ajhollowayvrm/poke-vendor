@@ -246,7 +246,7 @@ extension GameStore {
         default:
             break
         }
-        return out.sorted { $0.market > $1.market }
+        return out.sorted(byKey: { $0.item?.seen ?? $0.lot?.seenDealValue ?? 0 }, by: >)
     }
 
     /// Buys an item at a hunting place. A lot goes in whole, the same as a collection. Returns false when the player

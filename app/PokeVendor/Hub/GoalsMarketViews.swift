@@ -142,7 +142,7 @@ struct GoalsView: View {
                                     Text(value(goal.target, route)).font(.caption.monospaced()).foregroundStyle(Theme.muted)
                                 }
                                 if !done, store.nextGoal(route)?.id == goal.id {
-                                    ProgressView(value: min(1, max(0, store.goalProgress(route) / goal.target)))
+                                    ProgressView(value: min(1, max(0, store.seenGoalProgress(route) / goal.target)))
                                         .tint(Theme.cyan)
                                 }
                             }
@@ -207,7 +207,7 @@ struct SlabReturnStrip: View {
                             CardOrSlab(image: card.print.image, name: card.print.name, grade: card.grade,
                                        subgrades: card.slabSubgrades, certID: card.id)
                                 .frame(width: 96, height: 150)
-                            Text(money(card.market)).font(.caption.monospaced().weight(.semibold))
+                            Text(quoteText(card.seen, spread: card.quoteSpread)).font(.caption.monospaced().weight(.semibold))
                         }
                         .scaleEffect(shown ? 1 : 0.7)
                         .opacity(shown ? 1 : 0)

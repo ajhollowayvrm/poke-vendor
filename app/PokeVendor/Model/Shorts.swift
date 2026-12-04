@@ -467,7 +467,7 @@ extension GameStore {
                 data.slabs.removeAll { $0.id == id }
                 data.social.authenticity = min(1, data.social.authenticity + Balance.shortGiveawayAuthenticity)
                 addReputation(Balance.shortGiveawayReputation)
-                log("You gave the \(card.print.name) (\(money(card.market))) to a viewer. The comments loved it.")
+                log("You gave the \(card.print.name) (\(quoteText(card.seen, spread: card.quoteSpread))) to a viewer. The comments loved it.")
             }
             data.shorts.series.removeAll { $0.id == s.id }
             log("\(s.name) is done: \(s.packs) packs, \(money(s.spent)) spent.")

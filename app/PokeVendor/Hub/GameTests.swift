@@ -6645,6 +6645,36 @@ final class GameTests {
             }
         }
         check(ladders > 20, "only \(ladders) ladders were checked")
+        // At the extreme rolls, a quoted grade above its true lower grade is quoted strictly above it: all the prints of Roaring
+        // Skies, then other sets until the time budget ends (Zekrom had a quoted CGC 10 equal to its CGC 9).
+        store.data.day = 100
+        store.syncMarket()
+        let scanStart = Date()
+        var rungs = 0
+        let slugs = ["roaring-skies"] + SetLibrary.index.map(\.slug).filter { $0 != "roaring-skies" }
+        scan: for slug in slugs {
+            for print in SetLibrary.set(slug).prints where !print.graded.isEmpty {
+                if slug != "roaring-skies", Date().timeIntervalSince(scanStart) > 0.8 { break scan }
+                for company in ["psa", "bgs", "cgc"] {
+                    let ladder = print.graded.compactMap { k, v -> (String, Double)? in
+                        guard v != nil, k.hasPrefix(company), let n = Double(k.dropFirst(company.count).replacingOccurrences(of: "_", with: ".")) else { return nil }
+                        return (k, n)
+                    }.sorted { $0.1 < $1.1 }.map(\.0)
+                    for roll in [-1.0, 1.0] {
+                        Quotes.testRoll = roll
+                        for (low, high) in zip(ladder, ladder.dropFirst()) {
+                            guard let lowTrue = print.gradedPrice(low, day: Quotes.quoteDay), let highTrue = print.gradedPrice(high, day: Quotes.quoteDay),
+                                  highTrue > lowTrue + 0.0001, let lowQuote = Quotes.price(of: print, graded: low),
+                                  let highQuote = Quotes.price(of: print, graded: high) else { continue }
+                            rungs += 1
+                            if highQuote <= lowQuote { check(false, "the quoted \(high) \(highQuote) of \(print.name) in \(slug) is not above the quoted \(low) \(lowQuote) at roll \(roll)") }
+                        }
+                    }
+                }
+            }
+        }
+        Quotes.testRoll = nil
+        check(rungs > 1000, "only \(rungs) rungs were scanned")
         store.data.day = 100
         store.syncMarket()
         // A lookup shows the true price of that print for the day, and costs 10 minutes. It ends at End Day.
@@ -6801,6 +6831,8 @@ final class GameTests {
         check(abs((store.seenCollectionValue - store.collectionValue) - (held.seen - held.market)) < 0.01, "the seen collection value is not the sum of the quotes")
         check(abs((store.seenNetWorth - store.netWorth) - (store.seenMarketValue - store.marketValue)) < 0.01, "the seen net worth does not follow the seen market value")
         check(store.goalProgress(.collection) == store.collectionValue, "a goal does not read the true collection value")
+        check(store.seenGoalProgress(.collection) == store.seenCollectionValue && store.seenGoalProgress(.cash) == store.goalProgress(.cash),
+              "the goal screens do not show the quoted collection value")
         check(abs(card.market - held.market) < 0.001, "the held card changed its market")
         // A reserve starts from the quote, as the screen shows it.
         let id = store.addTestSlab(dear, grade: SlabGrade(company: .psa, grade: 10))
@@ -6857,6 +6889,16 @@ final class GameTests {
               && session.asking(item) != ShowSession.round(card.realMarket * session.markup), "the table asking price does not start from the quote")
         check(store.buylistPrice(card, at: .castle) < (card.realMarket * store.standing(.castle).buylistRate * 100).rounded() / 100,
               "the buylist price does not start from the quote")
+        // The trade value of a collection uses the quote, the same as the single trade. A binder card shows its quote with the PC premium.
+        check(abs(session.tradeValue([item]) - session.tradeInsteadValue(item)) < 0.001
+              && abs(session.tradeValue([item]) - item.quoted * Balance.tradeInstead) < 0.001, "the collection trade value is not the quote x 110%")
+        let binder = FloorListing(print: print, setSlug: "prismatic-evolutions", condition: .packFresh(), price: 1, pc: true)
+        check(abs(binder.seenDeal - binder.seen * Balance.pcPremium) < 0.001, "a binder card does not show its quote with the PC premium")
+        // The lists that the player sees sort by the quote.
+        let lot = CollectionLot.make(.childhoodBinder, fakes: .ebay, tired: 0)
+        check(zip(lot.pieces, lot.pieces.dropFirst()).allSatisfy { $0.seen >= $1.seen }, "the pieces of a lot are not sorted by the quote")
+        let shown = store.showItems((cards: store.data.raw, sealed: []))
+        check(zip(shown, shown.dropFirst()).allSatisfy { $0.quoted >= $1.quoted }, "the show items are not sorted by the quote")
         // The buyer's chance reads the true price. A listing at the true lowest price sells as often as one under it. A buyer
         // that read the quote (3% lower) would sell the first listing about 5 times less often.
         let wear = card.condition.wear

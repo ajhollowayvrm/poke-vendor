@@ -206,7 +206,7 @@ struct ProgressBox: View {
         if goal != nil || mover != nil {
             VStack(spacing: 8) {
                 if let goal {
-                    let progress = store.goalProgress(goal.route)
+                    let progress = store.seenGoalProgress(goal.route)
                     let share = min(1, max(0, progress / max(goal.target, 1)))
                     Button { nav.path.append(.goals) } label: {
                         VStack(alignment: .leading, spacing: 6) {

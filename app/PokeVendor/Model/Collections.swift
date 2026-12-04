@@ -252,7 +252,7 @@ struct CollectionLot: Codable, Hashable {
             guard let slug = sets.randomElement() else { break }
             if let print = commons[slug]?.randomElement() { bulk[slug, default: []].append(print) }
         }
-        return CollectionLot(theme: theme, pieces: pieces.sorted { $0.market > $1.market }, bulk: bulk,
+        return CollectionLot(theme: theme, pieces: pieces.sorted(byKey: \.seen, by: >), bulk: bulk,
                              bulkWear: played ? Double.random(in: 0.6...0.85) : Double.random(in: 0.9...1.0))
     }
 }
@@ -290,7 +290,7 @@ extension CollectionLot {
             pieces[i].fake = Counterfeit.roll(source: source, sealed: true, slug: pieces[i].slug, market: pieces[i].market)
             if let fake = pieces[i].fake { pieces[i].looksOff = Counterfeit.eyeballCatches(fake, tired: tired) }
         }
-        return CollectionLot(theme: .sealedHoard, pieces: pieces.sorted { $0.market > $1.market }, bulk: [:], bulkWear: 1)
+        return CollectionLot(theme: .sealedHoard, pieces: pieces.sorted(byKey: \.seen, by: >), bulk: [:], bulkWear: 1)
     }
 }
 
@@ -645,7 +645,7 @@ extension GameStore {
                 if let fake = lot.pieces[i].fake { lot.pieces[i].looksOff = Counterfeit.eyeballCatches(fake, tired: eyeFactor) }
             }
             receiveCollection(lot, pieces: nil, price: order.listing.total, payment: .prepaid, from: "an eBay seller", at: "eBay")
-            let best = lot.pieces.first.map { " Best: \($0.name), \(money($0.seen))." } ?? ""
+            let best = lot.pieces.max { $0.seen < $1.seen }.map { " Best: \($0.name), \(money($0.seen))." } ?? ""
             let off = lot.pieces.filter(\.looksOff).count
             lines.append("Your eBay collection lot arrived: \(lot.summary). Worth \(money(lot.dealValue)) to a dealer, and you paid \(money(order.listing.total)).\(best)"
                          + (off > 0 ? " \(off) item\(off == 1 ? " looks" : "s look") off." : ""))
@@ -887,7 +887,7 @@ extension ShowSession {
 
     /// What table items count for in a trade for a collection.
     func tradeValue(_ items: [ShowItem]) -> Double {
-        items.reduce(0) { $0 + ($1.pc ? $1.dealMarket : $1.market * Balance.tradeInstead) }
+        items.reduce(0) { $0 + tradeInsteadValue($1) }
     }
 
     // MARK: Grading advice
