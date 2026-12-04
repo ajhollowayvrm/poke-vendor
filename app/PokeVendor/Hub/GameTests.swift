@@ -6620,6 +6620,12 @@ final class GameTests {
         check(Balance.upgradeCosts[.compsSubscription] == 15, "the comps subscription does not cost $15")
         store.data.upgrades.append(Upgrade.compsSubscription.rawValue)
         store.data.compsNextDay = store.data.day + Balance.compsDays
+        // The save keeps the bill day. A lost bill day charged the subscription again after each launch.
+        if let json = try? JSONEncoder().encode(store.data), let loaded = try? JSONDecoder().decode(GameData.self, from: json) {
+            check(loaded.compsNextDay == store.data.compsNextDay, "the save lost the comps bill day")
+        } else {
+            check(false, "the save with the comps subscription did not round-trip")
+        }
         store.syncQuotes()
         check(Quotes.lag == 0, "the comps subscription left a lag")
         for print in sample {

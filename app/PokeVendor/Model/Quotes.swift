@@ -323,6 +323,8 @@ extension GameStore {
             data.compsLookups = kept.isEmpty ? nil : kept
         }
         var lines: [String] = []
+        // A save from before the decode fix lost the bill day. Give it a new one, with no charge.
+        if hasUpgrade(.compsSubscription), data.compsNextDay == nil { data.compsNextDay = day + Balance.compsDays }
         if hasUpgrade(.compsSubscription), day >= (data.compsNextDay ?? day) {
             if canAfford(Balance.compsCost) {
                 addLedger(-Balance.compsCost, .upgrade, "Comps subscription")

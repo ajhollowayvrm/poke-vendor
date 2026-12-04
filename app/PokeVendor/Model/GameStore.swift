@@ -235,13 +235,13 @@ extension GameData {
         deliveryApp = v(.deliveryApp, deliveryApp)
         dropPoint = v(.dropPoint, dropPoint)
         bank = v(.bank, bank)
+        compsLookups = v(.compsLookups, compsLookups)
+        compsNextDay = v(.compsNextDay, compsNextDay)
         // An older save keeps its car and its open jobs. It needs the upgrades and the job state, so it reads them first.
         if c.contains(.life) {
             life = v(.life, life)
         } else {
             upgrades = v(.upgrades, upgrades)
-        compsLookups = v(.compsLookups, compsLookups)
-        compsNextDay = v(.compsNextDay, compsNextDay)
             jobState = v(.jobState, jobState)
             day = v(.day, day)
             life = GameStore.legacyLife(self)
