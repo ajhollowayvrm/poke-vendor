@@ -116,6 +116,8 @@ struct CollectionPanel: View {
 
     /// `needs`: the master set needs of the lot, from one scan (GameStore.masterSetNeeds).
     private func row(_ piece: CollectionPiece, on: Bool, needs: [String: Set<String>]) -> some View {
+        // A tap on the row picks the piece. Only the chevron opens the details, so the two taps do not compete.
+        HStack(spacing: 4) {
         Button {
             if on { picked.remove(piece.id) } else { picked.insert(piece.id) }
         } label: {
@@ -132,11 +134,15 @@ struct CollectionPanel: View {
                 }
                 Spacer()
                 Text(quoteText(piece.seen, spread: piece.quoteSpread)).font(.caption.monospaced())
-                GoodsChevron(goods: piece.goods)
             }
-            .goodsDetailTap(item: VendorItem(goods: piece.goods, price: 0, market: piece.market, looksOff: piece.looksOff))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        GoodsChevron(goods: piece.goods)
+            .padding(.vertical, 8)
+            .padding(.horizontal, 6)
+            .goodsDetailTap(item: VendorItem(goods: piece.goods, price: 0, market: piece.market, looksOff: piece.looksOff))
+        }
     }
 
     private func footnote(_ lot: CollectionLot, chosen: Set<UUID>, ask: Double, counter: Double?) -> String {

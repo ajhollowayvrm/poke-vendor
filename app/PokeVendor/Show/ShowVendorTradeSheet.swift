@@ -41,9 +41,12 @@ struct VendorTradeSheet: View {
                                                 Text("mkt \(quoteText(seen, spread: item.quoteSpread))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                                             }
                                         }
+                                        // Only the chevron opens the details. A tap on the rest of the row picks the item.
                                         GoodsChevron(goods: item.goods)
+                                            .padding(.vertical, 8)
+                                            .padding(.horizontal, 6)
+                                            .goodsDetailTap(item: item)
                                     }
-                                    .goodsDetailTap(item: item)
                                 }
                             }
                         }
