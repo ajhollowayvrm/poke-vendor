@@ -142,8 +142,10 @@ struct GoodsDetail: View {
                 Text("·").font(.caption).foregroundStyle(Theme.muted)
                 CutLine(reading: .front(condition.cut, tool: tool))
             }
+            ErrorLine(goods: goods)
         case .slab(_, let slug, let grade):
             Text("\(SetLibrary.set(slug).name) · \(grade.label)").font(.caption.weight(.semibold)).foregroundStyle(Theme.cyan)
+            ErrorLine(goods: goods)
         case .sealed(let product):
             Text("Sealed · \(product.kind)").font(.caption).foregroundStyle(Theme.muted)
         case .mystery(let pack):

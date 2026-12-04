@@ -106,6 +106,7 @@ final class GameTests {
         timed("delivery", delivery)
         timed("cashSales", cashSales)
         timed("taxAudit", taxAudit)
+        timed("errorCards", errorCards)
         timed("days", days)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
@@ -6433,6 +6434,102 @@ final class GameTests {
         _ = store.completeSaleNow(name: "Meetup", channel: .facebook, price: 20, sealed: false, insured: false, paid: nil, method: .cash)
         check(lastSale()?.cash == true, "a cash Facebook sale is not marked as cash")
         check(PaymentMethod.allCases.filter(\.isCash) == [.cash, .appFriends], "the cash methods are wrong")
+    }
+
+    /// Error cards (docs/proposals/realism.md, section 10). The swap checks use forced rolls, and the price checks
+    /// loop until a table holds an error print.
+    private func errorCards() {
+        fresh()
+        let sets = ["gym-challenge", "jungle", "jungle-1st-edition", "team-rocket", "team-rocket-1st-edition", "fossil", "firered-leafgreen", "call-of-legends"]
+        // Each error ladder rises with the grade, a 10 is above its 9, and an error print is never below its normal print.
+        var errorCount = 0
+        for slug in sets {
+            let set = SetLibrary.set(slug)
+            check(!(set.prints.contains { $0.errorOf != nil }), "\(slug): an error print is in the normal print list")
+            check(MasterSet.slots(slug).allSatisfy { $0.errorOf == nil }, "\(slug): an error print is in the master set slots")
+            for error in set.errors ?? [] {
+                errorCount += 1
+                guard let normal = error.normalPrint else { check(false, "\(slug): \(error.name) has no normal print"); continue }
+                check((error.baseMarket ?? 0) >= (normal.baseMarket ?? 0), "\(slug): \(error.name) \(error.variant) costs less than its normal print")
+                for company in ["psa", "cgc", "bgs"] {
+                    let ladder = error.graded.compactMap { key, value -> (Double, Double)? in
+                        guard key.hasPrefix(company), let value, let grade = Double(key.dropFirst(3).replacingOccurrences(of: "_", with: ".")) else { return nil }
+                        return (grade, value)
+                    }.sorted { $0.0 < $1.0 }
+                    check(zip(ladder, ladder.dropFirst()).allSatisfy { $0.1 <= $1.1 }, "\(slug): the \(company) ladder of \(error.name) \(error.variant) does not rise")
+                    if let nine = error.graded["\(company)9"] ?? nil, let ten = error.graded["\(company)10"] ?? nil {
+                        check(ten > nine, "\(slug): the \(company) 10 of \(error.name) \(error.variant) is not above its 9")
+                    }
+                }
+            }
+        }
+        check(errorCount == 26, "the set files hold \(errorCount) error prints, not 26")
+
+        // An old save: the card ref of Blaine's Charizard loads the same print as before, and it is not an error print.
+        let blaine = SetLibrary.set("gym-challenge").prints.first { $0.num == "2/132" && $0.variant == "Holo" }
+        let oldRef = #"{"num":"2/132","name":"Blaine's Charizard","variant":"Holo","rarity":"Holo Rare","market":596.76,"set":"gym-challenge","ref":true}"#
+        if let blaine, let back = try? JSONDecoder().decode(CardPrint.self, from: Data(oldRef.utf8)) {
+            check(back.variant == "Holo" && back.errorOf == nil && back.baseMarket == blaine.baseMarket && back.graded == blaine.graded,
+                  "an old save ref of Blaine's Charizard did not load the same print")
+            check(back.shownVariant == "Holo" && back.errorName == "Energy symbol error", "Blaine's Charizard lost its error label")
+        } else {
+            check(false, "an old save ref of Blaine's Charizard did not decode")
+        }
+        // An error print saves as a ref and loads as the same error print.
+        if let error = SetLibrary.set("jungle").errors?.first, let data = try? JSONEncoder().encode(error),
+           let back = try? JSONDecoder().decode(CardPrint.self, from: data) {
+            check(back == error && back.errorOf == "Holo" && back.priceKey == error.priceKey, "an error print did not round-trip through a save")
+            check(back.shownVariant == "Holo" && back.variantShort == back.normalPrint?.variantShort, "an error print does not look like its normal print in lists")
+            check(back.priceKey == back.normalPrint?.priceKey, "an error print does not share the price key of its normal print")
+        } else {
+            check(false, "a Jungle error print did not round-trip")
+        }
+
+        // The pull: the error print takes the place of its normal print at its share, and Dark Dragonite takes Dark Vaporeon's place.
+        if let blaine {
+            check(ErrorPrints.swapped(blaine, slug: "gym-challenge", roll: 0.05).variant == "Holo (Corrected symbol)", "the corrected Blaine's Charizard did not come at a roll of 0.05")
+            check(ErrorPrints.swapped(blaine, slug: "gym-challenge", roll: 0.5) == blaine, "Blaine's Charizard changed at a roll of 0.5")
+        }
+        if let vaporeon = SetLibrary.set("team-rocket").prints.first(where: { $0.num == "45/82" && $0.variant == "Normal" }) {
+            let swapped = ErrorPrints.swapped(vaporeon, slug: "team-rocket", roll: 0.01)
+            check(swapped.name == "Dark Dragonite" && swapped.errorOf == "Holo", "Dark Dragonite did not take the place of Dark Vaporeon")
+            check(ErrorPrints.swapped(vaporeon, slug: "team-rocket", roll: 0.5) == vaporeon, "Dark Vaporeon changed at a roll of 0.5")
+        }
+
+        // A naive seller prices an error print as its normal print. A dealer prices it at the error price.
+        for kind in [VendorKind.garageSale, .collector, .vintageDealer, .gameShop] {
+            var found: VendorItem?
+            for _ in 0..<4_000 {
+                if let item = VendorFloor.single(from: ["jungle"], minMarket: 5, kind: kind, vintage: true),
+                   case .single(let print, _, _) = item.goods, print.errorOf != nil {
+                    found = item
+                    break
+                }
+            }
+            guard let found, case .single(let print, _, let condition) = found.goods, let normal = print.normalPrint else {
+                check(false, "no error print came to a \(kind.label) table in 4,000 picks")
+                continue
+            }
+            let expected = ((kind.isNaiveSeller ? normal : print).market ?? 0) * condition.wear.valueFactor
+            check(abs((found.market ?? 0) - expected) < 0.001, "the \(kind.label) priced an error print at \(money(found.market ?? 0)), not \(money(expected))")
+            check(kind.isNaiveSeller == ((found.market ?? 0) < (print.market ?? 0) * condition.wear.valueFactor), "the \(kind.label) did not price the error print as expected")
+        }
+
+        // The error shows after one day of ownership, or at once with the Error card guide.
+        if let error = SetLibrary.set("gym-challenge").errors?.first {
+            store.data.day = 10
+            var card = OwnedCard(print: error, setSlug: "gym-challenge", acquired: .now, paid: 100, ripID: nil)
+            card.acquiredDay = 10
+            check(!store.errorSeen(card), "the error showed on the day the card came in")
+            store.data.day = 11
+            check(store.errorSeen(card), "the error did not show after one day")
+            store.data.day = 10
+            store.data.upgrades.append(Upgrade.errorGuide.rawValue)
+            check(store.errorSeen(card), "the Error card guide did not show the error")
+            let plain = OwnedCard(print: SetLibrary.set("base-set").prints[0], setSlug: "base-set", acquired: .now, paid: 1, ripID: nil)
+            check(!store.errorSeen(plain), "a normal card showed an error")
+            check(Balance.upgradeCosts[.errorGuide] == 40, "the Error card guide does not cost $40")
+        }
     }
 
     /// The tax audit (docs/26-taxes.md, Report cash sales). The checks use forced values, not luck.

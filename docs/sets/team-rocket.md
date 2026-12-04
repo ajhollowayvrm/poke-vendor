@@ -62,6 +62,12 @@ Team Rocket follows the era pack order. See
   this during the print run. It says the fix differs between 1st
   Edition and Unlimited.
 
+## Error prints in the game
+
+- Dark Dragonite "Holo (No holo error)" takes 2% of the pulls of Dark Vaporeon on the uncommon sheet. It does not take the place of a Dark Dragonite pull. The 1st Edition file has "Holo (No holo error, 1st Edition)" at 0.5%.
+- The raw price is the normal Dark Dragonite price × 4.39 (1st Edition: × 3.57). Each grade has its own premium.
+- A dealer prices the error print at the error price. A naive seller prices it as the normal print. The set file lists the error prints in its `errors` list, and `tools/export/add_errors.py` writes it from `tools/export/errors.json` (docs/13-sets.md, Error prints). An error print is not in the master set count.
+
 ## Sealed products
 
 | Product | Packs | Collation | Source |

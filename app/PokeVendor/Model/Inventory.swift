@@ -73,6 +73,11 @@ enum SetLibrary {
             let p = set.prints[i]
             set.prints[i].priceKey = PriceCycle.hash(p.name, p.num, p.variant, slug)
         }
+        // An error print drifts with its normal print, so its key hashes the normal variant.
+        for i in (set.errors ?? []).indices {
+            set.errors?[i].setSlug = slug
+            if let p = set.errors?[i] { set.errors?[i].priceKey = PriceCycle.hash(p.name, p.num, p.shownVariant, slug) }
+        }
         cache[slug] = set
         return set
     }
@@ -84,7 +89,8 @@ enum SetLibrary {
     static func print(slug: String, num: String, name: String, variant: String) -> CardPrint? {
         guard info(slug) != nil else { return nil }
         if printsByKey[slug] == nil {
-            printsByKey[slug] = Dictionary(set(slug).prints.map { ($0.num + "|" + $0.name + "|" + $0.variant, $0) },
+            let loaded = set(slug)
+            printsByKey[slug] = Dictionary((loaded.prints + (loaded.errors ?? [])).map { ($0.num + "|" + $0.name + "|" + $0.variant, $0) },
                                            uniquingKeysWith: { a, _ in a })
         }
         return printsByKey[slug]?[num + "|" + name + "|" + variant]

@@ -406,7 +406,7 @@ final class GameStore {
             card.print.setSlug = card.setSlug
         }
         if let slug = card.print.setSlug {
-            card.print.priceKey = PriceCycle.hash(card.print.name, card.print.num, card.print.variant, slug)
+            card.print.priceKey = PriceCycle.hash(card.print.name, card.print.num, card.print.shownVariant, slug)
         }
     }
 
@@ -420,7 +420,8 @@ final class GameStore {
         guard let slug = card.print.setSlug else { return }
         if printIndex[slug] == nil {
             var index: [String: CardPrint] = [:]
-            for p in SetLibrary.set(slug).prints { index[p.num + "|" + p.name + "|" + p.variant] = p }
+            let loaded = SetLibrary.set(slug)
+            for p in loaded.prints + (loaded.errors ?? []) { index[p.num + "|" + p.name + "|" + p.variant] = p }
             printIndex[slug] = index
         }
         let old = card.print

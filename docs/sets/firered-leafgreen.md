@@ -117,6 +117,12 @@ matching a single rare slot.
   [eras/ex.md](eras/ex.md#sets-that-break-the-template)).
 - **God packs:** no source found. Confidence: unknown.
 
+## Error prints in the game
+
+- Magikarp 67/112 has two error prints: "Normal (Rarity error)" (10% of the pulls, price × 2.75) and "Reverse holo (Rarity error, Energy)" (10%).
+- The reverse holo has no real sales. Its price is the normal reverse holo price × 1.0, and it shows "est." (AJ approved this estimate on 2026-12-03).
+- A dealer prices the error print at the error price. A naive seller prices it as the normal print. The set file lists the error prints in its `errors` list, and `tools/export/add_errors.py` writes it from `tools/export/errors.json` (docs/13-sets.md, Error prints). An error print is not in the master set count.
+
 ## Sealed products
 
 Follows the era's sealed product template

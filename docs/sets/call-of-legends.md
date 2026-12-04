@@ -109,6 +109,12 @@ The 8 reports total 21 Shiny Legendary cards in 288 packs.
 - **New art reprints.** Many cards reprint earlier HGSS-era cards with new
   artwork (Bulbapedia).
 
+## Error prints in the game
+
+- Phanpy 66/95 has two prints with "Phanphy" on the card: "Normal (Phanphy error)" (10% of the pulls, price × 5) and "Reverse holo (Phanphy error)" (10%, price × 2).
+- Both prices are estimates and show "est." (AJ approved them on 2026-12-03).
+- A dealer prices the error print at the error price. A naive seller prices it as the normal print. The set file lists the error prints in its `errors` list, and `tools/export/add_errors.py` writes it from `tools/export/errors.json` (docs/13-sets.md, Error prints). An error print is not in the master set count.
+
 ## Sealed products
 
 | Product | Release | Packs of this set | Other contents | Collation | Source |

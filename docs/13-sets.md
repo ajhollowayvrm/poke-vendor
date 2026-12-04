@@ -158,6 +158,29 @@ Neo Discovery, Neo Revelation, and Neo Destiny. A pack holds one run.
   the 1st Edition price. Real prices and the ladder rules win, so about
   170 of 40,080 graded prices stay a little below Unlimited.
 
+## Error prints
+
+An error card (Blaine's Charizard with the wrong Energy symbol, a Jungle holo with no expansion symbol) is an error
+print. The research is in `tools/export/errors.json` (28 entries, with the sources and the premium of each). The file
+`tools/export/add_errors.py` adds each error print to the `errors` list of its set file. Run it after `rip_set.py`,
+`catalog.py`, and `fill_graded.py`, because the ladder of an error print comes from the filled ladder of its normal
+print. The script is idempotent.
+
+- **An error print is not in `prints`.** The slot map indexes, the master set count, and the vendor pools never see it.
+  A saved card keeps its set, number, name, and variant, so an old save loads the same print as before.
+- **The price.** The raw price is the normal price × the premium. Each grade is the normal grade price × the premium of
+  that grade (or the raw premium). The ladder rises with the grade, and a 10 is above its 9. An estimated entry shows "est.".
+- **Where the player meets it.** `PackBuilder` swaps an error print in for its normal print at the pull share
+  (`ErrorPrints.swapped`). Vendors, lots, hunting stock, and private sellers use the same swap. A dealer, a game shop, and an
+  online store price it at the error price. A collector, a garage sale, an estate sale, a thrift store, and a private
+  seller price it as the normal print.
+- **Hidden until seen.** Lists and buy screens show the normal variant. The card detail says "Something looks different"
+  after one day of ownership, or at once with the Error card guide ($40, docs/09-upgrades.md).
+- **Blaine's Charizard and Fossil Zapdos.** The common print is the error. The game keeps the normal print and its key,
+  and the print shows the error name (`errorName`). The corrected print is the rare print (90% error, 10% corrected for Blaine's
+  Charizard, and 70% and 30% for Zapdos).
+- **Dark Dragonite.** The error print takes the place of Dark Vaporeon on the uncommon sheet (2%), not a Dark Dragonite pull.
+
 ## Sets done so far
 
 142 set files: 133 in 11 eras, and 9 Play! Pokémon Prize Pack series. Every English

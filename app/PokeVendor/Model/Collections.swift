@@ -220,17 +220,18 @@ struct CollectionLot: Codable, Hashable {
         var pieces: [CollectionPiece] = []
         for _ in 0..<Int.random(in: theme.singles) {
             let hit = Double.random(in: 0..<1) < 0.15
-            guard let (print, slug) = VendorFloor.randomPrint(from: sets, minMarket: hit ? 40 : 1.5, maxMarket: hit ? .infinity : 40)
+            guard let (print, slug) = VendorFloor.randomPrint(from: sets, minMarket: hit ? 40 : 1.5, maxMarket: hit ? .infinity : 40, errors: true)
             else { continue }
             let condition = played ? Condition.played() : .packFresh()
-            let market = (print.market ?? 0) * condition.wear.valueFactor
+            // The seller of a lot does not know the errors: the piece is worth its normal print to the seller.
+            let market = (print.naivePrint.market ?? 0) * condition.wear.valueFactor
             guard market >= 1 else { continue }
             pieces.append(CollectionPiece(goods: .single(print, slug: slug, condition: condition), market: market))
         }
         for _ in 0..<Int.random(in: theme.slabs) {
-            guard let (print, slug) = VendorFloor.randomPrint(from: sets, minMarket: 10) else { continue }
+            guard let (print, slug) = VendorFloor.randomPrint(from: sets, minMarket: 10, errors: true) else { continue }
             let grade = SlabGrade(company: Bool.random() ? .psa : .cgc, grade: [7.0, 8, 9, 9, 10].randomElement() ?? 9)
-            let market = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, grade: grade).market
+            let market = OwnedCard(print: print.naivePrint, setSlug: slug, acquired: .now, paid: nil, ripID: nil, grade: grade).market
             pieces.append(CollectionPiece(goods: .slab(print, slug: slug, grade: grade), market: market))
         }
         let old = theme == .childhoodBinder || theme == .estate

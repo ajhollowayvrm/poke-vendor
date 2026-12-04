@@ -94,6 +94,7 @@ See [15-selling.md](15-selling.md).
 | Bulk broker | $250 | At a game shop stop, bulk sells for cash at 35% of market, as well as for store credit at 50%. The broker does not check for fakes. |
 | Supply wholesale account | $150 | Supplies cost 20% less. |
 | Price tracker app | $200 | Market news comes 2 days before the prices start to move. The morning report says "Price tracker". |
+| Error card guide | $40 | One time. A card with a printing error shows its error ("Error card · Missing expansion symbol") at vendor tables, in hunting stock, and in lots. Without it, the card detail shows the error only after the player owns the card for one day. It changes no price (docs/13-sets.md, Error prints). |
 | Reprint radar | $200 | Shows which sealed products the player holds are in a reprint wave or an out-of-print notice, and the chance of a flipper dump. It shows the lines in the Flippers and stores box on the Market screen, and on the sealed item screen. It reads the print news and the flipper state, and it changes no price. Needs the price tracker app. |
 | Seal inspection kit | $160 | The tape and label check works on any sealed product, not only cases. It shows the tell of a reseal 2 times as often. A professional reseal still shows nothing. Each item gets one check. |
 | Traffic app | $120 | Formerly the route planner app. Drive times include today's traffic event (an accident, roadwork, or a closed lane) before the player leaves. Without it, the player learns about the event only on a drive that hits it. |

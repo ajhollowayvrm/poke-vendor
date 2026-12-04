@@ -144,7 +144,12 @@ enum Market {
                     offer.fake = fake
                     out.append(offer)
                 } else if !singles.isEmpty {
-                    let c = singles[r.int(0...(singles.count - 1))]
+                    var c = singles[r.int(0...(singles.count - 1))]
+                    // An online store is a dealer: it prices an error print at the error price. The extra roll runs
+                    // only for a print that has an error print, so the other listings of the day stay the same.
+                    if !ErrorPrints.candidates(for: c, slug: singlesSet).isEmpty {
+                        c = ErrorPrints.swapped(c, slug: singlesSet, roll: r.double(0...1))
+                    }
                     let price = retail((c.market ?? 0) * r.double(0.75...1.05))
                     let fake = Counterfeit.roll(source: .ebay, sealed: false, slug: singlesSet, market: c.market ?? 0, &r)
                     if fake != nil { rating = (r.double(90...97.5) * 10).rounded() / 10 }

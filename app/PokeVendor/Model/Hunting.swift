@@ -188,9 +188,10 @@ extension GameStore {
                     price: Double([1, 1, 2].randomElement() ?? 1), source: .thrift)
             }
             if Double.random(in: 0..<1) < Balance.thriftGoodSingle * q,
-               let (print, slug) = VendorFloor.randomPrint(from: old, minMarket: 15) {
+               let (print, slug) = VendorFloor.randomPrint(from: old, minMarket: 15, errors: true) {
                 let condition = Condition.played()
-                let market = (print.market ?? 0) * condition.wear.valueFactor
+                // A thrift store, an antique mall, and a pawn shop do not know the errors: they price the normal print.
+                let market = (print.naivePrint.market ?? 0) * condition.wear.valueFactor
                 add(VendorItem(goods: .single(print, slug: slug, condition: condition), price: 0, market: market),
                     price: Double([2, 3, 5].randomElement() ?? 2), source: .thrift)
             }
@@ -200,9 +201,9 @@ extension GameStore {
                 return ShowSession.round(max(1, market * Double.random(in: steal ? Balance.antiqueStealShare : Balance.antiqueShare)))
             }
             for _ in 0..<Int.random(in: 4...8) {
-                guard let (print, slug) = VendorFloor.randomPrint(from: old, minMarket: 5) else { continue }
+                guard let (print, slug) = VendorFloor.randomPrint(from: old, minMarket: 5, errors: true) else { continue }
                 let condition = Condition.played()
-                let market = (print.market ?? 0) * condition.wear.valueFactor
+                let market = (print.naivePrint.market ?? 0) * condition.wear.valueFactor
                 guard market >= 1 else { continue }
                 add(VendorItem(goods: .single(print, slug: slug, condition: condition), price: 0, market: market), price: price(market),
                     source: .antique)
@@ -224,9 +225,9 @@ extension GameStore {
             let top = Balance.pawnSaleShare.upperBound - (q - Balance.huntQuality.lowerBound) / 0.8 * 0.1
             let share = Balance.pawnSaleShare.lowerBound...max(Balance.pawnSaleShare.lowerBound + 0.05, top)
             for _ in 0..<Int.random(in: 3...6) {
-                guard let (print, slug) = VendorFloor.randomPrint(from: old + Balance.modernSets, minMarket: 30, maxMarket: Balance.pawnSlabCap / 3) else { continue }
+                guard let (print, slug) = VendorFloor.randomPrint(from: old + Balance.modernSets, minMarket: 30, maxMarket: Balance.pawnSlabCap / 3, errors: true) else { continue }
                 let grade = SlabGrade(company: Double.random(in: 0..<1) < 0.7 ? .psa : .cgc, grade: [7.0, 8, 9, 9, 10].randomElement() ?? 9)
-                let market = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, grade: grade).market
+                let market = OwnedCard(print: print.naivePrint, setSlug: slug, acquired: .now, paid: nil, ripID: nil, grade: grade).market
                 guard market > 0, market <= Balance.pawnSlabCap else { continue }
                 add(VendorItem(goods: .slab(print, slug: slug, grade: grade), price: 0, market: market),
                     price: ShowSession.round(max(1, market * Double.random(in: share))), source: .shopCase)

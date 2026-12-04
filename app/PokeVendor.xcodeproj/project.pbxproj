@@ -113,6 +113,7 @@
 		4AC5DCD5509DB1181FD37B0D /* BusinessView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2912980D091217A46C3EE3E6 /* BusinessView.swift */; };
 		4D1A679475A8125D7E29A1C8 /* SetData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4473746B05B5FA0E51C41885 /* SetData.swift */; };
 		4D9FB8FB76885393BDADF1FE /* silver-tempest.json in Resources */ = {isa = PBXBuildFile; fileRef = 8A358D246B4A0E231698B762 /* silver-tempest.json */; };
+		4DA520FF52F96806BBFA945F /* ErrorPrints.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4991DC655D59F951B6720410 /* ErrorPrints.swift */; };
 		4E14652814D639209494DB7F /* lost-origin.json in Resources */ = {isa = PBXBuildFile; fileRef = 3B54A884DC3FCF4D498BA581 /* lost-origin.json */; };
 		4E2A75B7C80B790FD05DD90E /* skyridge.json in Resources */ = {isa = PBXBuildFile; fileRef = 5B48285729B6638BC44FA869 /* skyridge.json */; };
 		4F2D4331FA4C2CE30DCDC6AE /* AuctionBuying.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4F98CB3456C827B5A8ED154 /* AuctionBuying.swift */; };
@@ -467,6 +468,7 @@
 		47C2425DE26BECB433DCBB49 /* heartgold-soulsilver.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "heartgold-soulsilver.json"; sourceTree = "<group>"; };
 		4835AA8B2EB45F68262433AF /* BusinessAccount.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BusinessAccount.swift; sourceTree = "<group>"; };
 		483B03AB40A7A04BA84E5617 /* GoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoView.swift; sourceTree = "<group>"; };
+		4991DC655D59F951B6720410 /* ErrorPrints.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorPrints.swift; sourceTree = "<group>"; };
 		49EF347D0CA9A2C689E7D0B9 /* UnboxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnboxView.swift; sourceTree = "<group>"; };
 		4A2BBF1705A78AD1FB2B8A33 /* Messages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Messages.swift; sourceTree = "<group>"; };
 		4B1D85597836B370B32E25FC /* GarageSales.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarageSales.swift; sourceTree = "<group>"; };
@@ -994,6 +996,7 @@
 				531934AE1683B48C6717CC3A /* Demand.swift */,
 				16FAA4E88A8295FD6A18571D /* DistributionLadder.swift */,
 				F01CCED216C743810AE8DAB0 /* Distributor.swift */,
+				4991DC655D59F951B6720410 /* ErrorPrints.swift */,
 				585A7A8FDDE5569CC01A874D /* EventResume.swift */,
 				689EB4A1DA309507FAA552BA /* Events.swift */,
 				3887F8A7328CEA52E3C3E815 /* FleaMarket.swift */,
@@ -1483,6 +1486,7 @@
 				0A66AFC65E7CB88B56AD2DEA /* Distributor.swift in Sources */,
 				2C4E6A94D3341FBCD1CBD30A /* EarlySim.swift in Sources */,
 				A30688FAC3E1D24CCF9ED639 /* Effects.metal in Sources */,
+				4DA520FF52F96806BBFA945F /* ErrorPrints.swift in Sources */,
 				61F0CDC4D2D73816839E7D55 /* EventResume.swift in Sources */,
 				7A35C872266C162E6BEC2E3D /* Events.swift in Sources */,
 				774CD4953474CF3CCC7B771B /* FinanceViews.swift in Sources */,

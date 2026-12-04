@@ -24,9 +24,20 @@ struct CardPrint: Codable, Hashable {
     /// The print's hash for the price rules (`PriceCycle.hash`), kept so a price read does not hash the name again.
     /// `SetLibrary.set` fills it in. It is not saved.
     var priceKey: UInt64? = nil
+    /// An error print only (tools/export/add_errors.py): the variant of its normal print. The error print looks like
+    /// this variant in lists and on buy screens until the player finds the error (`shownVariant`).
+    var errorOf: String? = nil
+    /// The error of an error print, or of a normal print that is itself the error (Blaine's Charizard, Fossil Zapdos).
+    var errorName: String? = nil
+    /// An error print only: the share of the pulls of its normal print (or of `replaces`) that it takes.
+    var pullShare: Double? = nil
+    /// An error print only: the key of the print whose pulls it takes, when it is not its normal print
+    /// (Dark Dragonite takes the place of Dark Vaporeon). The key is number, name, and variant, with "|" between them.
+    var replaces: String? = nil
 
     enum CodingKeys: String, CodingKey {
         case num, name, rarity, variant, baseMarket = "market", graded, image, gradedReal, marketEstimated, setSlug = "set", ref
+        case errorOf, errorName, pullShare, replaces
     }
 }
 
@@ -62,6 +73,10 @@ extension CardPrint {
         graded = try c.decodeIfPresent([String: Double?].self, forKey: .graded) ?? [:]
         gradedReal = try c.decodeIfPresent([String].self, forKey: .gradedReal)
         marketEstimated = try c.decodeIfPresent(Bool.self, forKey: .marketEstimated)
+        errorOf = try c.decodeIfPresent(String.self, forKey: .errorOf)
+        errorName = try c.decodeIfPresent(String.self, forKey: .errorName)
+        pullShare = try c.decodeIfPresent(Double.self, forKey: .pullShare)
+        replaces = try c.decodeIfPresent(String.self, forKey: .replaces)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -128,6 +143,7 @@ extension CardPrint {
 
     /// The variant, without "Normal" when it adds nothing: "Normal" is empty, "Normal (1st Edition)" is "1st Edition".
     var variantShort: String {
+        let variant = shownVariant
         if variant == "Normal" { return "" }
         if variant.hasPrefix("Normal ("), variant.hasSuffix(")") { return String(variant.dropFirst(8).dropLast()) }
         if variant == "Holo", rarityCode == "Holo" { return "" }
@@ -268,6 +284,9 @@ struct SetData: Codable {
     let packImage: String?
     let slots: [PackSlot]
     var prints: [CardPrint]
+    /// The error prints (tools/export/add_errors.py). They are not in `prints`: the slot map indexes, the master set, and
+    /// the vendor pools do not see them. `ErrorPrints` swaps one in for its normal print at its pull share.
+    var errors: [CardPrint]? = nil
     let era: String?
     /// The series name on the wrapper, for example "Sword & Shield".
     let series: String?

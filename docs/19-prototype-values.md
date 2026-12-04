@@ -850,6 +850,13 @@ for each point of notoriety (`rumorNotorietyStep`), at most 50% (`rumorMaxChance
 true rumor lifts one visitor type ×1.6 (`rumorBoost`). A trader picks a matching item ×3 (`baitWeight`) and gives ×1.1
 trade value for it (`baitValueFactor`).
 
+Error cards (Model/ErrorPrints.swift, tools/export/errors.json): the pull share of an error print is 0.5% to 21% of the pulls
+of its normal print (Blaine's Charizard corrected 10%, Fossil Zapdos corrected 30%). The price is the game price of the
+normal print × a premium of 1.0 to 5.17 for the raw price, and a premium for each grade where PriceCharting has sales. Three
+entries are estimates: Magikarp reverse holo ×1.0, Phanpy normal ×5, Phanpy reverse holo ×2. The Error card guide costs $40
+(`upgradeCosts`). A dealer prices an error print at its own price. Naive sellers (collector, garage sale, estate sale, thrift,
+antique mall, pawn shop, lot, private seller online) price it as the normal print.
+
 ## The save file
 
 | Value | Number |

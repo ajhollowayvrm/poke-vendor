@@ -399,7 +399,7 @@ struct SummaryView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(card.name).font(.subheadline.weight(.medium))
-                            Text("\(card.print?.num ?? "") · \(card.print?.variant ?? "")").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            Text("\(card.print?.num ?? "") · \(card.print?.shownVariant ?? "")").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                         }
                         Spacer()
                         Text(money(card.market)).font(.subheadline.monospaced())
@@ -436,7 +436,7 @@ struct SummaryView: View {
                                 WearText(wear: card.condition.wear)
                                 if model.palmedIDs.contains(card.id) { Tag(text: "PALMED", color: Theme.orange) }
                             }
-                            Text(card.print?.variant ?? "").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            Text(card.print?.shownVariant ?? "").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                             CutLine(reading: .front(card.condition.cut, tool: model.centeringTool))
                         }
                         Spacer()

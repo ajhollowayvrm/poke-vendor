@@ -40,6 +40,7 @@ struct GoodsRow: View {
                     }
                 }
                 if item.looksOff { LooksOffLine(sealed: item.isSealed) }
+                ErrorLine(goods: item.goods)
                 // A stranger's case: a free check of the tape and label. A check is never proof.
                 if item.caseUnits != nil || (item.isSealed && store.hasUpgrade(.sealInspectionKit)) {
                     if checked {

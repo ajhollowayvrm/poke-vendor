@@ -48,7 +48,8 @@ struct PackBuilder {
         }
         var bySlot: [String: [RipCard]] = [:]
         for (name, list) in drawn {
-            bySlot[name] = list.map { RipCard(print: cardSet.prints[$0], energy: nil, slot: name) }
+            // An error print takes the place of its normal print at its pull share (ErrorPrints).
+            bySlot[name] = list.map { RipCard(print: ErrorPrints.swapped(cardSet.prints[$0], slug: cardSet.slug), energy: nil, slot: name) }
         }
         // A demigod pack puts a different card from its pool in each of its slots.
         if let special, let slots = special.slots, let pool = special.pool {

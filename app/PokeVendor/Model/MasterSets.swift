@@ -13,7 +13,7 @@ extension Balance {
 
 enum MasterSet {
     /// One slot for each number and variant.
-    static func key(_ print: CardPrint) -> String { "\(print.num)|\(print.variant)" }
+    static func key(_ print: CardPrint) -> String { "\(print.num)|\(print.shownVariant)" }
 
     private static var slotCache: [String: [CardPrint]] = [:]
 

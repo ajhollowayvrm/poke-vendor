@@ -62,6 +62,7 @@ struct UpgradesView: View {
                     upgradeRow(.bulkBroker)
                     upgradeRow(.supplyAccount)
                     upgradeRow(.priceTracker)
+                    upgradeRow(.errorGuide)
                     upgradeRow(.reprintRadar)
                     upgradeRow(.sealInspectionKit)
                     upgradeRow(.routePlanner)

@@ -18,6 +18,7 @@ struct GoodsDetailSheet: View {
                         picture(card).shadow(color: .black.opacity(0.5), radius: 10, y: 6)
                         header(card)
                         if item.looksOff { LooksOffLine(sealed: false) }
+                        ErrorLine(goods: item.goods)
                         prices(card)
                         if let condition = card.condition {
                             ConditionBox(condition: condition, toolOffer: false)
@@ -71,7 +72,7 @@ struct GoodsDetailSheet: View {
         VStack(spacing: 4) {
             Text(card.print.name).font(.title2.bold())
             Text(card.print.setName(card.slug)).font(.subheadline).foregroundStyle(Theme.muted)
-            Text("\(card.print.rarityName(in: card.slug)) · \(card.print.variant) · \(card.print.num)")
+            Text("\(card.print.rarityName(in: card.slug)) · \(card.print.shownVariant) · \(card.print.num)")
                 .font(.caption.monospaced())
                 .foregroundStyle(Theme.muted)
             if let grade = card.grade {

@@ -431,20 +431,21 @@ enum VendorFloor {
         return items.sorted { ($0.market ?? $0.price) > ($1.market ?? $1.price) }
     }
 
-    private static func single(from sets: [String], minMarket: Double, kind: VendorKind, vintage: Bool = false) -> VendorItem? {
-        guard let (print, slug) = randomPrint(from: sets, minMarket: minMarket) else { return nil }
+    static func single(from sets: [String], minMarket: Double, kind: VendorKind, vintage: Bool = false) -> VendorItem? {
+        guard let (print, slug) = randomPrint(from: sets, minMarket: minMarket, errors: true) else { return nil }
         let old = vintage && (Balance.vintageSets.contains(slug) || Balance.olderSets.contains(slug))
         let condition = old ? Condition.played() : (Double.random(in: 0..<1) < 0.25 ? .secondHand() : .packFresh())
-        let market = (print.market ?? 0) * condition.wear.valueFactor
+        // A naive seller prices an error print as its normal print. A dealer prices it at the error price.
+        let market = ((kind.isNaiveSeller ? print.naivePrint : print).market ?? 0) * condition.wear.valueFactor
         return VendorItem(goods: .single(print, slug: slug, condition: condition), price: price(market, kind), market: market)
     }
 
     private static func slab(from sets: [String], kind: VendorKind) -> VendorItem? {
-        guard let (print, slug) = randomPrint(from: sets, minMarket: 10) else { return nil }
+        guard let (print, slug) = randomPrint(from: sets, minMarket: 10, errors: true) else { return nil }
         let company: GradingCompany = Double.random(in: 0..<1) < 0.7 ? .psa : .cgc
         let grade: Double = [6.0, 7, 8, 8, 9, 9, 10].randomElement() ?? 8
         let slabGrade = SlabGrade(company: company, grade: grade)
-        let market = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, grade: slabGrade).market
+        let market = OwnedCard(print: kind.isNaiveSeller ? print.naivePrint : print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, grade: slabGrade).market
         return VendorItem(goods: .slab(print, slug: slug, grade: slabGrade), price: price(market, kind), market: market)
     }
 
@@ -468,7 +469,14 @@ enum VendorFloor {
     }
 
     /// A hit from the sets. Cheaper cards are more common, so a big card is a real find.
-    static func randomPrint(from sets: [String], minMarket: Double, maxMarket: Double = .infinity) -> (CardPrint, String)? {
+    /// `errors` lets an error print take the place of the pick at its pull share (ErrorPrints). The caller prices it:
+    /// a naive seller uses `naivePrint`, and a dealer uses the print.
+    static func randomPrint(from sets: [String], minMarket: Double, maxMarket: Double = .infinity, errors: Bool = false) -> (CardPrint, String)? {
+        guard let (print, slug) = pickPrint(from: sets, minMarket: minMarket, maxMarket: maxMarket) else { return nil }
+        return errors ? (ErrorPrints.swapped(print, slug: slug), slug) : (print, slug)
+    }
+
+    private static func pickPrint(from sets: [String], minMarket: Double, maxMarket: Double) -> (CardPrint, String)? {
         // A 1st Edition set file does not count as its own set: its set can turn up as 1st Edition now and then.
         let base = sets.filter { !SetLibrary.isFirstEdition($0) }
         var slug = (base.isEmpty ? sets : base).randomElement() ?? "prismatic-evolutions"

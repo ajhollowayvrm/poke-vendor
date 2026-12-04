@@ -650,7 +650,7 @@ struct PromoInfoSheet: View {
                     if let setName = info.setName {
                         Text(setName).font(.subheadline).foregroundStyle(Theme.muted)
                     }
-                    Text("\(print.rarityName) · \(print.variant) · \(print.num)")
+                    Text("\(print.rarityName) · \(print.shownVariant) · \(print.num)")
                         .font(.caption.monospaced())
                         .foregroundStyle(Theme.muted)
                 }

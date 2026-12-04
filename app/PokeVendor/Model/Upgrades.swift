@@ -58,6 +58,8 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
     case reprintRadar
     /// The store's own website: every single and slab on the shelves is for sale online too (docs/22-own-store.md).
     case storeWebsite
+    /// Shows the error of an error card at a vendor table, in hunting stock, and in a lot (docs/09-upgrades.md).
+    case errorGuide
 
     var name: String {
         switch self {
@@ -100,6 +102,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .bulkBroker: "Bulk broker"
         case .supplyAccount: "Supply wholesale account"
         case .priceTracker: "Price tracker app"
+        case .errorGuide: "Error card guide"
         case .editingSoftware: "Editing software"
         case .premiumBinder: "Premium master set binder"
         case .handTruck: "Hand truck"
@@ -155,6 +158,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .bulkBroker: "Sell bulk at a game shop stop for cash, at \(Int(Balance.bulkCashRate * 100))% of market, not only for store credit."
         case .supplyAccount: "Supplies cost \(Int(((1 - Balance.supplyAccountFactor) * 100).rounded()))% less."
         case .priceTracker: "Market news arrives \(Balance.priceTrackerLead) days before prices start to move."
+        case .errorGuide: "A card with a printing error shows its error at vendor tables, in hunting stock, and in lots. Without the guide, you see the error only after you own the card for one day."
         case .editingSoftware: "Shorts take \(Int(((1 - Balance.editingFactor) * 100).rounded()))% less editing time."
         case .premiumBinder: "A completed master set pays \(Int(((Balance.premiumBinderFactor - 1) * 100).rounded()))% more reputation and followers."
         case .handTruck: "A sealed case takes \(Int((Balance.handTruckCaseShare * 100).rounded()))% of the space of its units, not \(Int((Balance.caseShare * 100).rounded()))%. A case of 10 Elite Trainer Boxes takes 30 spaces, not 40."
@@ -212,6 +216,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .bulkBroker: "dollarsign.arrow.circlepath"
         case .supplyAccount: "shippingbox.circle"
         case .priceTracker: "chart.line.uptrend.xyaxis.circle"
+        case .errorGuide: "exclamationmark.magnifyingglass"
         case .editingSoftware: "film"
         case .premiumBinder: "books.vertical.circle"
         case .handTruck: "cart.badge.plus"
@@ -250,7 +255,7 @@ extension Balance {
         .cargoVan: 6_500, .premiumBooth: 3_000, .sortingTrays: 90, .bulkBroker: 250, .supplyAccount: 150, .priceTracker: 200,
         .editingSoftware: 150, .premiumBinder: 60,
         .handTruck: 180, .sealInspectionKit: 160, .routePlanner: 120, .machineMap: 60, .shippingStation: 350, .overheadCamera: 450,
-        .purchaseRecords: 120, .reprintRadar: 200, .storeWebsite: 1_500,
+        .purchaseRecords: 120, .reprintRadar: 200, .storeWebsite: 1_500, .errorGuide: 40,
     ]
     /// Contact book room: no upgrade, the contact book, and the big contact book.
     static let contactBookSizes = [4, 8, 15]

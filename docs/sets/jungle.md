@@ -62,6 +62,13 @@ Jungle follows the era pack order. See
 - **Australian print:** the Unlimited packaging uses red "Pokémon"
   lettering (Bulbapedia).
 
+## Error prints in the game
+
+- The 16 holos (Clefable to Wigglytuff) each have a "Holo (Missing expansion symbol)" print. It takes 9% to 21% of the pulls of its normal holo (the share is in `errors.json`).
+- The 1st Edition file has two more: Pinsir "Holo (1st Edition scratch error)" (10%) and Butterfree "Normal (D Edition error)" (15%).
+- The price is the game price of the normal print × the PriceCharting premium. The premium for the raw price is 1.37 to 5.17. Each grade has its own premium where PriceCharting has sales.
+- A dealer prices the error print at the error price. A collector, a garage sale, an estate sale, a thrift store, and a private seller online price it as the normal print. The set file lists the error prints in its `errors` list, and `tools/export/add_errors.py` writes it from `tools/export/errors.json` (docs/13-sets.md, Error prints). An error print is not in the master set count.
+
 ## Sealed products
 
 | Product | Packs | Collation | Source |

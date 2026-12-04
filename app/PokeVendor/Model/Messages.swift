@@ -146,10 +146,11 @@ extension GameStore {
                 }
             }
             let sets = Bool.random() ? Balance.showSets : Balance.vintageSets + Balance.olderSets
-            guard let (print, slug) = VendorFloor.randomPrint(from: sets, minMarket: 10, maxMarket: top) else { return nil }
+            guard let (print, slug) = VendorFloor.randomPrint(from: sets, minMarket: 10, maxMarket: top, errors: true) else { return nil }
             let grade: SlabGrade? = Double.random(in: 0..<1) < 0.3
                 ? SlabGrade(company: Bool.random() ? .psa : .cgc, grade: [8.0, 9, 9, 10].randomElement() ?? 9) : nil
-            let market = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, grade: grade).market
+            // A private seller online does not know the errors: the price is the price of the normal print.
+            let market = OwnedCard(print: print.naivePrint, setSlug: slug, acquired: .now, paid: nil, ripID: nil, grade: grade).market
             guard market > 0 else { return nil }
             let price = ShowSession.round(market * Double.random(in: Balance.messageOffersShare))
             let name = print.name + (grade.map { " " + $0.label } ?? "")

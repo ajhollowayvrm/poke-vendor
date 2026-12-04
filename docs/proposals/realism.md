@@ -486,6 +486,33 @@ Phase 9 (feature 9, the setting and the audit, built 2026-12-04):
 - Feature 9 (review fix): a Friends and Family reversal of a hidden sale is hidden too. It lowers the hidden total,
   not the reported profit. Before the fix, a reversal lowered the tax on sales that the player never reported.
 
+Phase 11 (feature 10, error cards, built 2026-12-04):
+
+- **The error prints are in their own list.** The plan says the exporter adds each error print to the set file. The file
+  has a new `errors` list, not new entries in `prints`. The slot map indexes, the vendor pools, and the master set count
+  never see an error print, and no existing index moves. A saved card keeps the ref (set, number, name, variant), so an
+  old save loads the same print. `SetLibrary.print` and the price refresh at load read `errors` too.
+- **The script runs after `fill_graded.py`,** not right after the set export. The ladder of an error print comes from the
+  filled ladder of its normal print. The script is idempotent: it rebuilds `errors` in full on each run.
+- **Blaine's Charizard and Fossil Zapdos.** The normal print and its key stay. The set file gives the normal print an
+  `errorName` ("Energy symbol error"), and the corrected print is a new error print (10% and 30% of the pulls).
+- **Premiums per grade.** A grade with a premium in `errors.json` uses it. Every other grade (including CGC and BGS) uses the
+  raw premium. A grade that falls under the grade below it takes the lower grade's price, and a 10 that is not above its 9
+  takes the 9 × the ratio of the normal 10 to the normal 9. The grades that come from a PriceCharting premium and kept their
+  value stay real. The other grades are estimates. An estimated entry has no real grade.
+- **The price key follows the normal print.** An error print uses the key of its normal print, so the two prices move together.
+  The factor still reads the print's own base price, so the two can differ a little. An error price is not always above
+  the normal price on every day.
+- **The master set key is the normal print's key.** An error card fills the slot of its normal print. It adds no slot.
+- **Naive sellers.** The collector, the garage sale, the estate sale, the thrift store, the antique mall, the pawn shop, a
+  lot from a seller, and a private seller online (messages) price the normal print. The dealers and the online store
+  (eBay singles) price the error print. A counter event, a show visitor, a shop encounter, and a work deal never hold
+  an error print.
+- **The error line.** The Error card guide shows "Error card" with the error name through `GoodsDetail`, the table rows,
+  and the card sheet. A normal print that is itself the error (Blaine's Charizard, Zapdos) shows it too.
+- **A large price.** The corrected Blaine's Charizard PSA 10 is ×33.85 of the normal PSA 10 (about $230,000). The number comes
+  from `errors.json`. AJ must confirm it.
+
 ## 15. Answers on the error cards (AJ, 2026-12-03)
 
 The research gate wrote `tools/export/errors.json`. AJ answered three questions:

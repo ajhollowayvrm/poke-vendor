@@ -60,6 +60,12 @@ Gym Challenge follows the era pack order. See
   Minefield Gym (no damage counter text) have error versions
   (Bulbapedia).
 
+## Error prints in the game
+
+- The error is the common print of Blaine's Charizard ("Energy symbol error"). The game keeps the normal print and its save key as they are, and the print shows its error name from the set file (`errorName`).
+- The corrected print, "Holo (Corrected symbol)", is the rare print. It takes 10% of the Blaine's Charizard pulls. Its raw price is the normal price × 1.0. Its PSA 8, 9, and 10 prices are ×1.71, ×2.99, and ×33.85 of the normal prices (PriceCharting).
+- A dealer prices the corrected print at its own price. A naive seller prices it as the normal print. The set file lists the error prints in its `errors` list, and `tools/export/add_errors.py` writes it from `tools/export/errors.json` (docs/13-sets.md, Error prints). An error print is not in the master set count.
+
 ## Sealed products
 
 | Product | Packs | Collation | Source |

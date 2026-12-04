@@ -56,6 +56,12 @@ Fossil follows the era pack order. See
 - **Australian print:** Unlimited packaging uses red "Pokémon"
   lettering (Bulbapedia).
 
+## Error prints in the game
+
+- The error is the common print of Zapdos ("Evolution box error"). The game keeps the normal print and its save key as they are, and the print shows its error name from the set file (`errorName`).
+- The corrected print, "Holo (Corrected evolution box, Galaxy)", is the rare print. It takes 30% of the Zapdos pulls. Its raw price is the normal price × 1.45. Its graded prices equal the normal graded prices.
+- A dealer prices the corrected print at its own price. A naive seller prices it as the normal print. The set file lists the error prints in its `errors` list, and `tools/export/add_errors.py` writes it from `tools/export/errors.json` (docs/13-sets.md, Error prints). An error print is not in the master set count.
+
 ## Sealed products
 
 | Product | Packs | Collation | Source |

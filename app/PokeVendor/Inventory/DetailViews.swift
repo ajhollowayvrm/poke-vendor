@@ -189,9 +189,14 @@ struct CardDetailView: View {
                     VStack(spacing: 4) {
                         Text(card.print.name).font(.title2.bold())
                         Text(card.print.setName(card.setSlug)).font(.subheadline).foregroundStyle(Theme.muted)
-                        Text("\(card.print.rarityName(in: card.setSlug)) · \(card.print.variant) · \(card.print.num)")
+                        Text("\(card.print.rarityName(in: card.setSlug)) · \(store.errorSeen(card) ? card.print.variant : card.print.shownVariant) · \(card.print.num)")
                             .font(.caption.monospaced())
                             .foregroundStyle(Theme.muted)
+                        if let error = card.print.errorName, store.errorSeen(card) {
+                            Label("Something looks different · \(error)", systemImage: "exclamationmark.magnifyingglass")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(Theme.green)
+                        }
                         if let g = card.grade {
                             Text(g.label).font(.headline).foregroundStyle(Theme.cyan)
                         }
