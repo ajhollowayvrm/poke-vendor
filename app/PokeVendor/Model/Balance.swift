@@ -71,6 +71,18 @@ enum Balance {
     static let tradeMinItem = 5.0
     /// "Ask for a better rate" adds this to the trade rate when the vendor says yes.
     static let tradeRateAskBonus = 0.05
+    /// Selling to a vendor for cash (docs/20-card-shows.md, Selling to vendors). The top rate is the trade rate minus this gap.
+    static let sellRateGap = 0.15
+    /// The stable roll of each vendor on the top rate, in points: from minus this to plus this.
+    static let sellRollPoints = 5
+    /// The offer, as a share of the dealer quote, goes from 50% to 100% in steps of 5 points.
+    static let sellMinPercent = 50
+    static let sellMaxPercent = 100
+    static let sellStepPercent = 5
+    /// The most offers to one vendor in one show day. The first offer, and one new offer after a walk.
+    static let sellOffersPerDay = 2
+    /// Minutes for one sale to a vendor.
+    static let sellMinutes = 10.0
 
     // Selling (docs/15-selling.md)
     static let listingDays = 28

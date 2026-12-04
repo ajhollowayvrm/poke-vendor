@@ -374,6 +374,15 @@ extension GameStore {
     /// The quote of a card as if it were real.
     func seenRealPrice(of card: OwnedCard) -> Double { card.seenRealPrice }
 
+    /// What a dealer reads as the quote of an item that the player owns: no lookups, and the lag of 2 days.
+    func dealerValue(of item: ShowItem) -> Double {
+        Quotes.asDealer {
+            if let card = card(item.id) { return card.seenRealPrice }
+            if let sealed = sealedItem(item.id) { return seenRealPrice(of: sealed) }
+            return item.market
+        }
+    }
+
     /// The quote of a sealed item. A known resealed product is worth nothing.
     func seenPrice(of item: SealedItem) -> Double {
         item.isKnownFake ? 0 : seenRealPrice(of: item)

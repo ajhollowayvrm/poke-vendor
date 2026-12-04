@@ -1,0 +1,134 @@
+import SwiftUI
+
+/// A sale to one vendor for cash: items from the player's stock, at a share of the dealer quote.
+struct VendorSellSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let session: ShowSession
+    let vendorID: UUID
+    @State private var give: Set<UUID> = []
+    @State private var percent = 70
+    /// The cash that the vendor counters with. Nil when there is no counter.
+    @State private var counterTotal: Double?
+
+    private var vendor: Vendor? { session.vendors.first { $0.id == vendorID } }
+
+    var body: some View {
+        if let vendor {
+            let mine = session.sellStock(at: vendor)
+            // Items that left the stock drop out of the picks.
+            let giving = give.intersection(mine.map(\.id))
+            let rate = Double(percent) / 100
+            let quote = session.sellQuote(give: giving, rate: rate, at: vendor)
+            VStack(spacing: 0) {
+                Text("Sell to \(vendor.name)").font(.title3.bold()).padding(16)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 10) {
+                        FoldAllButton(list: "sell", keys: [FoldKey.title("From your stock")])
+                        TitledGroup(title: "From your stock", count: mine.count, list: "sell") {
+                            ForEach(mine) { item in
+                                pick(selected: giving.contains(item.id), toggle: { flip(item.id) }) {
+                                    HStack(spacing: 10) {
+                                        ItemLine(item: item)
+                                        Spacer(minLength: 0)
+                                        VStack(alignment: .trailing, spacing: 2) {
+                                            Text(money(session.sellValue(item) * rate)).font(.subheadline.monospaced())
+                                            Text("dealer \(money(session.sellValue(item)))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                }
+                footer(vendor, quote: quote, giving: giving)
+            }
+            .background(Theme.background)
+        }
+    }
+
+    private func footer(_ vendor: Vendor, quote: VendorSellQuote, giving: Set<UUID>) -> some View {
+        VStack(spacing: 8) {
+            HStack {
+                Text("Dealer quote").foregroundStyle(Theme.muted)
+                Spacer()
+                Text(money(quote.value)).monospaced()
+            }
+            HStack {
+                Text("Their cash limit").foregroundStyle(Theme.muted)
+                Spacer()
+                Text(money(vendor.kind.sellCashCap)).monospaced()
+            }
+            if let total = counterTotal {
+                HStack {
+                    Text("They offer").font(.headline)
+                    Spacer()
+                    Text(money(total)).font(.headline.monospaced()).foregroundStyle(Theme.green)
+                }
+                HStack(spacing: 10) {
+                    Button { counterTotal = nil } label: { Text("Walk away").frame(maxWidth: .infinity) }
+                        .buttonStyle(.bordered)
+                    Button { accept(vendor, giving: giving) } label: { Text("Accept").frame(maxWidth: .infinity) }
+                        .primaryButton()
+                        .tint(Theme.cyan)
+                }
+                .controlSize(.large)
+            } else {
+                Stepper(value: $percent, in: Balance.sellMinPercent...Balance.sellMaxPercent, step: Balance.sellStepPercent) {
+                    Text("Your price: \(percent)% of the quote").foregroundStyle(Theme.muted)
+                }
+                HStack {
+                    Text("You ask").font(.headline)
+                    Spacer()
+                    Text(money(quote.asked)).font(.headline.monospaced())
+                }
+                if let problem = quote.problem {
+                    Text(problem).font(.caption).foregroundStyle(Theme.orange).frame(maxWidth: .infinity, alignment: .leading)
+                }
+                Button { offer(vendor, giving: giving) } label: {
+                    Text("Make the offer").frame(maxWidth: .infinity)
+                }
+                .primaryButton()
+                .tint(Theme.cyan)
+                .controlSize(.large)
+                .disabled(quote.problem != nil)
+            }
+            Button("Close") { dismiss() }.font(.subheadline).foregroundStyle(Theme.muted)
+        }
+        .font(.subheadline)
+        .padding(16)
+        .background(Theme.surface)
+        .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+    }
+
+    private func offer(_ vendor: Vendor, giving: Set<UUID>) {
+        let outcome = withAnimation { session.offerToSell(give: giving, rate: Double(percent) / 100, at: vendor) }
+        switch outcome {
+        case .sold: dismiss()
+        case .counter(let total, _): counterTotal = total
+        case .refused: give = []
+        }
+    }
+
+    private func accept(_ vendor: Vendor, giving: Set<UUID>) {
+        let done = withAnimation { session.acceptSellCounter(give: giving, at: vendor) }
+        if done { dismiss() } else { counterTotal = nil }
+    }
+
+    private func flip(_ id: UUID) {
+        if give.contains(id) { give.remove(id) } else { give.insert(id) }
+    }
+
+    /// One row with a check mark. The row toggles its pick when tapped.
+    private func pick<Label: View>(selected: Bool, toggle: @escaping () -> Void, @ViewBuilder label: () -> Label) -> some View {
+        Button(action: toggle) {
+            HStack(spacing: 10) {
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle").foregroundStyle(selected ? Theme.cyan : Theme.muted)
+                label()
+            }
+            .padding(12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}

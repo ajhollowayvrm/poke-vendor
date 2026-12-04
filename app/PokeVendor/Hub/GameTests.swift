@@ -71,6 +71,7 @@ final class GameTests {
         timed("masterChase", masterSetChase)
         timed("splitPay", splitPay)
         timed("tradeExtras", tradeExtras)
+        timed("traderCap", traderCashCap)
         timed("smallShows", smallShowsAndShopTrades)
         timed("collections", collections)
         timed("upgrades", upgrades)
@@ -106,6 +107,7 @@ final class GameTests {
         timed("businessName", businessName)
         timed("delivery", delivery)
         timed("cashSales", cashSales)
+        timed("sellToVendors", sellToVendors)
         timed("taxAudit", taxAudit)
         timed("errorCards", errorCards)
         timed("quotes", quotes)
@@ -3918,6 +3920,33 @@ final class GameTests {
         check(store.card(wanted.id) == nil && store.card(extra.id) == nil, "the trade did not take both items")
     }
 
+    /// A trader who cannot add the cash that the player asks adds all the cash that they carry. The offer shows it.
+    private func traderCashCap() {
+        fresh()
+        let slug = "prismatic-evolutions"
+        let prints = SetLibrary.set(slug).prints.filter { ($0.market ?? 0) > 10 && ($0.market ?? 0) < 60 }
+        guard prints.count >= 4 else { return check(false, "no cards for the trader cap test") }
+        let ranked = prints.sorted { ($0.market ?? 0) > ($1.market ?? 0) }
+        for p in ranked.prefix(3) { store.addTestCard(p, slug: slug) }
+        let venue = Venue(kind: .meet, name: "Test meet", open: 10, close: 16, hours: 6, visitorsMean: 4, hasFloor: false, hasTable: true)
+        let session = ShowSession(venue: venue, store: store, vendors: [], regulars: [])
+        let items = session.loadItems
+        for item in items where !session.bring.contains(item.id) { session.toggleBring(item, items: items) }
+        session.openTable()
+        guard let wanted = session.table.first else { return check(false, "the trader cap test table is empty") }
+        let listing = FloorListing(print: ranked[ranked.count - 1], setSlug: slug, condition: .packFresh(), price: 1)
+        var v = Visitor(type: .collector, name: "Trader", intent: .trade, item: wanted, limit: 0, offer: 0, patience: 3, line: "")
+        v.tradeCards = [listing]
+        v.binder = [listing]
+        v.firstOffer = 80
+        v.minValuation = 50
+        v.cashLimit = 1
+        session.testSeat(v)
+        check(session.tradeCash(v, valuing: 80) > v.cashLimit, "the trader cap test asks for no more than the limit")
+        session.proposeTrade(valuing: 80)
+        check(session.current?.tradeCash == v.cashLimit, "a trader's counter at the cash cap does not show the capped cash")
+    }
+
     // MARK: - Store credit and cash in one purchase
 
     /// At a game shop, the player's store credit pays what it can, and cash pays the rest of the same purchase.
@@ -6549,6 +6578,106 @@ final class GameTests {
         _ = store.completeSaleNow(name: "Meetup", channel: .facebook, price: 20, sealed: false, insured: false, paid: nil, method: .cash)
         check(lastSale()?.cash == true, "a cash Facebook sale is not marked as cash")
         check(PaymentMethod.allCases.filter(\.isCash) == [.cash, .appFriends], "the cash methods are wrong")
+    }
+
+    /// Selling to a vendor for cash (docs/20-card-shows.md, Selling to vendors). The top rate of a vendor is stable, so
+    /// the checks read it and offer on both sides of it.
+    private func sellToVendors() {
+        fresh()
+        let mid = prismatic.filter { ($0.market ?? 0) >= 20 && ($0.market ?? 0) <= 80 }
+        let cheap = prismatic.first { ($0.market ?? 0) >= 2 && ($0.market ?? 0) < 4.5 }
+        let big = SetLibrary.set("base-set").prints.sorted { ($0.market ?? 0) > ($1.market ?? 0) }
+        guard mid.count >= 4, let cheap, big.count >= 6 else { return check(false, "no cards for the sell test") }
+        for p in mid.prefix(4) { store.addTestCard(p) }
+        let midIDs = Set(store.data.raw.suffix(4).map(\.id))
+        store.addTestCard(cheap)
+        let cheapID = store.data.raw[store.data.raw.count - 1].id
+        store.addTestCard(mid[0])
+        store.data.raw[store.data.raw.count - 1].pc = true
+        let pcID = store.data.raw[store.data.raw.count - 1].id
+        for p in big.prefix(6) { store.addTestCard(p, slug: "base-set") }
+        let bigIDs = Set(store.data.raw.suffix(6).map(\.id))
+        let dealer = Vendor(name: "Test dealer", kind: .modernDealer, items: [])
+        let shop = Vendor(name: "Test shop", kind: .gameShop, items: [])
+        let collector = Vendor(name: "Test collector", kind: .collector, items: [])
+        let mystery = Vendor(name: "Test packs", kind: .mysteryPacks, items: [])
+        let venue = Venue(kind: .leagueNight, name: "Test table", open: 10, close: 16, hours: 6, visitorsMean: 4, hasFloor: false, hasTable: true)
+        let session = ShowSession(venue: venue, store: store, vendors: [dealer, shop, collector, mystery], regulars: [])
+        // Who gets the button.
+        check(dealer.kind.buysForCash && shop.kind.buysForCash && VendorKind.vintageDealer.buysForCash && VendorKind.sealedDealer.buysForCash,
+              "a dealer or a shop has no Sell button")
+        check(!collector.kind.buysForCash && !mystery.kind.buysForCash, "a collector or mystery packs have a Sell button")
+        check(session.sellQuote(give: midIDs, rate: 0.6, at: collector).problem != nil, "a collector bought for cash")
+        let stock = session.sellStock(at: dealer)
+        let picks = stock.filter { midIDs.contains($0.id) }
+        guard let pick = picks.first, picks.count >= 2 else { return check(false, "the dealer stock has no test cards") }
+        check(!stock.contains { $0.id == pcID }, "a PC item is in the stock that a vendor buys")
+        // A PC item and a $4 item are refused.
+        check(session.sellQuote(give: [pcID], rate: 0.6, at: dealer).problem != nil, "a PC item got a quote from a vendor")
+        check(session.offerToSell(give: [pcID], rate: 0.6, at: dealer) == .refused, "a PC item sold to a vendor")
+        if let low = stock.first(where: { $0.id == cheapID }) {
+            check(low.market < Balance.tradeMinItem && session.sellQuote(give: [cheapID], rate: 0.6, at: dealer).problem != nil,
+                  "a $4 item got a quote from a vendor")
+        } else {
+            check(false, "the $4 item is not in the stock")
+        }
+        // The top rate is the trade rate minus 15 points, with the roll and the contact bonus.
+        let top = session.sellTopRate(pick, at: dealer)
+        let expected = VendorKind.modernDealer.tradeRate(for: pick) - 0.15 + dealer.sellRoll + store.level(dealer.contactID).priceBonus
+        check(abs(top - min(1, expected)) < 0.0001 && abs(dealer.sellRoll) <= 0.05 + 0.0001 && abs(top - 0.65) <= 0.05 + 0.0001,
+              "the top rate of a modern dealer is not 65% with a roll of 5 points")
+        check(session.sellTopRate(pick, at: dealer) == top, "the top rate is not stable")
+        // An offer above the top rate gets a counter at the top rate. The vendor pays nothing yet.
+        let ledger = store.data.ledger.filter { $0.category == .sale }.count
+        let over = session.offerToSell(give: [pick.id], rate: 1.0, at: dealer)
+        let value = session.sellValue(pick)
+        if case .counter(let total, let rate) = over {
+            check(abs(total - ShowSession.round(value * top)) < 0.01 && abs(rate - top) < 0.0001, "the counter is not at the top rate")
+        } else {
+            check(false, "an offer at 100% did not get a counter")
+        }
+        check(store.data.raw.contains { $0.id == pick.id } && store.data.ledger.filter { $0.category == .sale }.count == ledger,
+              "a counter moved the item or the money")
+        // The player walks. One new offer is allowed, and at or under the top rate it pays the asked cash.
+        let percent = Int((session.sellTopRate(pick, at: dealer) * 100 / 5).rounded(.down)) * 5
+        let rate = Double(percent) / 100
+        let quote = session.sellQuote(give: [pick.id], rate: rate, at: dealer)
+        check(quote.problem == nil && abs(quote.asked - ShowSession.round(value * rate)) < 0.01, "the asked total is not the quote at the percent")
+        let day = store.data.ledger.count
+        let minute = session.minute
+        let sold = session.offerToSell(give: [pick.id], rate: rate, at: dealer)
+        check(sold == .sold(quote.asked), "an offer at or under the top rate did not pay the asked total")
+        check(!store.data.raw.contains { $0.id == pick.id } && !session.table.contains { $0.id == pick.id }, "the sold item stayed in the stock")
+        let entries = store.data.ledger.dropFirst(day).filter { $0.category == .sale }
+        check(entries.count == 1 && entries.first.map { abs($0.amount - quote.asked) < 0.01 && $0.cash == true } == true,
+              "the sale is not one cash ledger line of the asked total")
+        check(abs(session.minute - minute - Balance.sellMinutes) < 0.01, "a sale to a vendor did not take 10 minutes")
+        // Two offers in a day is the limit.
+        check(session.sellQuote(give: [picks[1].id], rate: 0.5, at: session.vendors[0]).problem != nil, "a third offer got a quote")
+        // A counter that the player accepts pays the top rate.
+        let other = Vendor(name: "Test dealer 2", kind: .modernDealer, items: [])
+        let session2 = ShowSession(venue: venue, store: store, vendors: [other], regulars: [])
+        guard let two = session2.sellStock(at: other).first(where: { picks.dropFirst().contains($0) }) else { return check(false, "no second test card") }
+        let wantTwo = ShowSession.round(session2.sellValue(two) * session2.sellTopRate(two, at: other))
+        _ = session2.offerToSell(give: [two.id], rate: 1.0, at: other)
+        let before = store.data.ledger.count
+        check(session2.acceptSellCounter(give: [two.id], at: other), "the counter was not accepted")
+        let paid = store.data.ledger.dropFirst(before).first { $0.category == .sale }
+        check(paid.map { abs($0.amount - wantTwo) < 0.01 && $0.cash == true } == true,
+              "an accepted counter did not pay the top rate in cash")
+        // The cash cap blocks an offer above it: $400 at a game shop.
+        let session3 = ShowSession(venue: venue, store: store, vendors: [shop], regulars: [])
+        var load: Set<UUID> = []
+        var worth = 0.0
+        for item in session3.sellStock(at: shop).filter({ bigIDs.contains($0.id) }).sorted(by: { session3.sellValue($0) > session3.sellValue($1) }) {
+            load.insert(item.id)
+            worth += session3.sellValue(item)
+            if worth * 0.5 > 400.01 { break }
+        }
+        let capped = session3.sellQuote(give: load, rate: 0.5, at: shop)
+        check(worth * 0.5 > 400, "the test cards are not worth enough for the cap check")
+        check(capped.problem != nil && session3.offerToSell(give: load, rate: 0.5, at: shop) == .refused, "an offer above the cash cap went through")
+        check(store.data.raw.contains { load.contains($0.id) }, "a capped offer took the items")
     }
 
     /// Error cards (docs/proposals/realism.md, section 10). The swap checks use forced rolls, and the price checks

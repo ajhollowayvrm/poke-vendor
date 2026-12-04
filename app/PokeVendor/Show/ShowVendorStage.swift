@@ -6,6 +6,7 @@ struct VendorStage: View {
     let vendor: Vendor
     @State private var tab: Aisle = .singles
     @State private var trading = false
+    @State private var selling = false
 
     private enum Aisle: String, CaseIterable { case singles = "Singles", sealed = "Sealed" }
 
@@ -50,6 +51,14 @@ struct VendorStage: View {
                     if vendor.kind.trades {
                         Button { trading = true } label: {
                             Label("Trade with \(vendor.name)", systemImage: "arrow.left.arrow.right").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(Theme.cyan)
+                        .controlSize(.large)
+                    }
+                    if vendor.kind.buysForCash {
+                        Button { selling = true } label: {
+                            Label("Sell to \(vendor.name)", systemImage: "dollarsign.circle").frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.bordered)
                         .tint(Theme.cyan)
@@ -142,6 +151,7 @@ struct VendorStage: View {
             .padding(16)
         }
         .sheet(isPresented: $trading) { VendorTradeSheet(session: session, vendorID: vendor.id) }
+        .sheet(isPresented: $selling) { VendorSellSheet(session: session, vendorID: vendor.id) }
         .onAppear {
             #if DEBUG
             // Screenshot aid: `tradesheet` opens the trade sheet.

@@ -290,6 +290,44 @@ vendor.
 The items that come in carry the sticker price as their cost. The wallet
 ledger shows only the cash.
 
+### Selling to vendors
+
+The player can offer items to a vendor for cash. A vintage dealer, a modern
+dealer, a game shop booth, and a sealed dealer have a **Sell to** button next
+to **Trade with**. A sealed dealer buys sealed product only. A collector and
+mystery packs do not buy this way. It works at a card show and at a surprise
+opportunity, where the vendor is one of these kinds.
+
+The player picks items from the stock that they brought, and a price from 50%
+to 100% of the dealer quote, in steps of 5 points. The screen shows the dealer
+quote of each item, the total at the chosen price, and the cash limit of the
+vendor. It uses `Quotes.dealerQuote`, as the vendor does (see
+[55-quotes.md](55-quotes.md)), so the numbers on the screen match the money.
+
+- **The top rate** of the vendor is hidden. It is the trade rate minus 15
+  points, plus a stable roll of -5 to +5 points for each vendor, plus the
+  bonus of a recurring vendor. The trade rate is in the table of
+  [Trading with vendors](#trading-with-vendors). The top rate is 60% (70% for
+  vintage and older sets) at a vintage dealer, 65% at a modern dealer, 60%
+  (70% for sealed) at a game shop booth, and 70% at a sealed dealer.
+- **At or under the top rate,** the vendor pays the asked total in cash.
+- **Over the top rate,** the vendor counters once, at the top rate. The player
+  accepts, or walks away.
+- **Offers:** a vendor hears two offers each show day. After a walk, the
+  player can make one new offer.
+- **The cash limit** is $1,500 for a vintage dealer, $1,000 for a modern
+  dealer, $400 for a game shop booth, and $1,000 for a sealed dealer. An
+  offer above it does not go out.
+- **Not taken:** an item with a market under $5, and a PC item.
+- **Fakes:** the vendor looks at the items as in a trade. A fake that the
+  vendor sees stops the sale. The player loses reputation and standing with
+  the vendor, and the item becomes a known fake. A fake that the vendor does
+  not see can come out later, as with a trade.
+- **Money:** each item gets its own cash ledger line. The total splits by the
+  dealer quotes. The payment method is cash, so **Report cash sales** applies
+  (see [26-taxes.md](26-taxes.md)). The items leave the stock and the table.
+- A sale takes 10 minutes.
+
 ### PC items
 
 The player's PC items can go to a show or a meet (see

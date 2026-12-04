@@ -95,6 +95,30 @@ enum VendorKind: CaseIterable, Hashable, Codable {
         }
     }
 
+    /// True when the vendor buys the player's items for cash (docs/20-card-shows.md, Selling to vendors). A collector and
+    /// mystery packs do not.
+    var buysForCash: Bool {
+        switch self {
+        case .vintageDealer, .modernDealer, .gameShop, .sealedDealer: true
+        case .collector, .mysteryPacks, .garageSale, .estateSale: false
+        }
+    }
+
+    /// True when the vendor buys this item for cash. A sealed dealer buys sealed product only.
+    func buys(_ item: ShowItem) -> Bool {
+        buysForCash && (self != .sealedDealer || item.kind == .sealed)
+    }
+
+    /// The most cash that the vendor pays for one sale.
+    var sellCashCap: Double {
+        switch self {
+        case .vintageDealer: 1500
+        case .modernDealer, .sealedDealer: 1000
+        case .gameShop: 400
+        case .collector, .mysteryPacks, .garageSale, .estateSale: 0
+        }
+    }
+
     var tagline: String {
         switch self {
         case .vintageDealer: "Knows what vintage is worth. Prices high and rarely deals."
@@ -251,8 +275,16 @@ struct Vendor: Identifiable, Hashable, Codable {
     /// What "Ask for a better rate" added to the trade rate (docs/20-card-shows.md, Trading with vendors).
     var tradeRateBonus = 0.0
     var askedForRate = false
+    /// How many offers to buy the player made to this vendor today. Optional, so a saved visit from an older version still loads.
+    var sellOffers: Int? = nil
     /// The named rival who runs this table (Model/Rivals.swift). Runtime only.
     var rivalID: UUID? = nil
+
+    /// A stable roll of -5 to +5 points on the top rate when the vendor buys from the player. The vendor ID sets it.
+    var sellRoll: Double {
+        let u = id.uuid
+        return Double((Int(u.0) << 8 | Int(u.1)) % (2 * Balance.sellRollPoints + 1) - Balance.sellRollPoints) / 100
+    }
 
     /// Short tags for the floor list, for example "Vintage · Slabs · Sealed".
     var tags: String {

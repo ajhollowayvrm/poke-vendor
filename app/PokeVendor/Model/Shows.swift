@@ -1029,6 +1029,23 @@ struct VendorTradeQuote {
     var problem: String?
 }
 
+/// What a sale to a vendor comes to, as the player sees it. The vendor's top rate stays hidden.
+struct VendorSellQuote {
+    /// The dealer quote of the picked items.
+    var value = 0.0
+    /// The cash that the player asks for at the chosen percent.
+    var asked = 0.0
+    /// Why the offer cannot go ahead. Nil when it can.
+    var problem: String?
+}
+
+/// What a vendor answers to an offer to sell.
+enum VendorSellOutcome: Equatable {
+    case sold(Double)
+    case counter(total: Double, rate: Double)
+    case refused
+}
+
 /// One day at a card show, or one visit to another venue: the table, the visitors, and the floor.
 @MainActor @Observable
 final class ShowSession {
@@ -2696,7 +2713,9 @@ final class ShowSession {
         let gap = abs(percent - v.minValuation) / 100
         if percent >= v.minValuation - 0.001 {
             if cash > v.cashLimit + 0.001 {
-                v.line = "I don't have \(money(cash)) on me. I can add \(money(Self.round(v.cashLimit))) at most."
+                // The counter is the cards plus all the cash the trader carries. The offer shows it, and Accept takes it.
+                v.tradeCash = Self.round(v.cashLimit)
+                v.line = "I don't have \(money(cash)) on me. I can add \(money(v.tradeCash)) at most."
                 setCurrent(v)
                 spend(2)
                 return
@@ -3079,6 +3098,114 @@ final class ShowSession {
         spend(10)
         Haptics.tap(.medium)
         return true
+    }
+
+    // MARK: Selling to vendors
+
+    /// The player's items that the vendor can buy for cash: the trade stock that this kind of vendor takes.
+    func sellStock(at vendor: Vendor) -> [ShowItem] { tradeStock.filter { vendor.kind.buys($0) } }
+
+    /// What the vendor reads as the value of one item: the dealer quote. It matches the money that the vendor pays.
+    func sellValue(_ item: ShowItem) -> Double { store.dealerValue(of: item) }
+
+    /// The hidden top rate of the vendor for one item: the trade rate minus 15 points, the stable roll of the vendor,
+    /// and the bonus of a recurring vendor. It never goes over the dealer quote.
+    func sellTopRate(_ item: ShowItem, at vendor: Vendor) -> Double {
+        let rate = vendor.kind.tradeRate(for: item) - Balance.sellRateGap + vendor.sellRoll + store.level(vendor.contactID).priceBonus
+        return min(1, max(0, rate))
+    }
+
+    private func sellTopTotal(_ items: [ShowItem], at vendor: Vendor) -> Double {
+        items.reduce(0) { $0 + sellValue($1) * sellTopRate($1, at: vendor) }
+    }
+
+    /// The offer for these items at this share of the dealer quote, and why it cannot go ahead.
+    func sellQuote(give: Set<UUID>, rate: Double, at vendor: Vendor) -> VendorSellQuote {
+        let mine = sellStock(at: vendor).filter { give.contains($0.id) }
+        var quote = VendorSellQuote()
+        quote.value = mine.reduce(0) { $0 + sellValue($1) }
+        quote.asked = Self.round(quote.value * rate)
+        if !vendor.kind.buysForCash {
+            quote.problem = "\(vendor.name) does not buy for cash."
+        } else if (vendor.sellOffers ?? 0) >= Balance.sellOffersPerDay {
+            quote.problem = "\(vendor.name) will not hear more offers today."
+        } else if mine.isEmpty {
+            quote.problem = "Pick at least one item from your stock."
+        } else if mine.count < give.count {
+            quote.problem = "You can only sell what you brought. A PC item does not sell to a vendor."
+        } else if let low = mine.first(where: { $0.market < Balance.tradeMinItem }) {
+            quote.problem = "\(vendor.name) does not take \(low.name). It is worth less than \(money(Balance.tradeMinItem))."
+        } else if quote.asked > vendor.kind.sellCashCap + 0.001 {
+            quote.problem = "\(vendor.name) can pay \(money(vendor.kind.sellCashCap)) at most. Pick fewer items or a lower percent."
+        }
+        return quote
+    }
+
+    /// The player offers items for cash at a share of the dealer quote. The vendor looks over the items first. At or
+    /// under the top rate, the vendor pays the asked cash. Over it, the vendor counters at the top rate once.
+    @discardableResult
+    func offerToSell(give: Set<UUID>, rate: Double, at vendor: Vendor) -> VendorSellOutcome {
+        guard let v = vendors.firstIndex(where: { $0.id == vendor.id }) else { return .refused }
+        let quote = sellQuote(give: give, rate: rate, at: vendors[v])
+        if let problem = quote.problem {
+            note = problem
+            return .refused
+        }
+        let mine = sellStock(at: vendors[v]).filter { give.contains($0.id) }
+        vendors[v].sellOffers = (vendors[v].sellOffers ?? 0) + 1
+        for item in mine {
+            guard let fake = item.fake, Counterfeit.eyeballCatches(fake) else { continue }
+            fakeCaught(item, contactID: vendor.contactID)
+            note = "\(vendor.name) called your \(item.name) a fake and turned down the sale."
+            spend(3)
+            return .refused
+        }
+        let top = sellTopTotal(mine, at: vendors[v])
+        if quote.value * rate <= top + 0.001 {
+            completeSell(mine, total: quote.asked, at: vendors[v])
+            return .sold(quote.asked)
+        }
+        let counter = Self.round(top)
+        note = "\(vendor.name) counters with \(money(counter))."
+        return .counter(total: counter, rate: quote.value > 0 ? top / quote.value : 0)
+    }
+
+    /// The player takes the counter of the vendor: the same items, at the top rate.
+    @discardableResult
+    func acceptSellCounter(give: Set<UUID>, at vendor: Vendor) -> Bool {
+        guard let v = vendors.firstIndex(where: { $0.id == vendor.id }), vendors[v].kind.buysForCash else { return false }
+        let mine = sellStock(at: vendors[v]).filter { give.contains($0.id) }
+        guard !mine.isEmpty, mine.count == give.count else { return false }
+        completeSell(mine, total: Self.round(sellTopTotal(mine, at: vendors[v])), at: vendors[v])
+        return true
+    }
+
+    /// One cash sale. Each item gets its own ledger line, and the total splits by the dealer quotes.
+    private func completeSell(_ mine: [ShowItem], total: Double, at vendor: Vendor) {
+        store.noteAllocationSold(mine.map(\.id), offShelf: true)
+        let values = mine.map { sellValue($0) }
+        let sum = max(values.reduce(0, +), 0.01)
+        var left = total
+        for (i, item) in mine.enumerated() {
+            let part = i == mine.count - 1 ? left : Self.round(total * values[i] / sum)
+            left -= part
+            store.sellAtShow(item, price: part, at: venue.name, method: .cash)
+            sold.append((item.name, part))
+            // A fake that the vendor did not see can come out later, as with a trade (docs/14-counterfeit-risk.md).
+            if let fake = item.fake {
+                store.recordBadSale(item: item.name, channel: vendor.name, price: part, fake: fake, known: item.fakeKnown,
+                                    refunds: false, contactID: vendor.contactID, sealed: item.kind == .sealed)
+            }
+        }
+        let ids = Set(mine.map(\.id))
+        table.removeAll { ids.contains($0.id) }
+        bring.subtract(ids)
+        let names = mine.map(\.name).joined(separator: " + ")
+        store.recordDeal(vendor.contactID, what: "Sold \(names) to \(vendor.name)", price: total,
+                         market: mine.reduce(0) { $0 + $1.market }, slug: mine.first?.setSlug)
+        note = "\(vendor.name) paid \(money(total)) in cash."
+        spend(Balance.sellMinutes)
+        Haptics.tap(.medium)
     }
 
     /// A card for a trade, worth no more than the value given. Traders often bring older cards.
