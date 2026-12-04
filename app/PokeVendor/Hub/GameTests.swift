@@ -126,6 +126,12 @@ final class GameTests {
         try? report.write(to: file, atomically: true, encoding: .utf8)
     }
 
+    /// The ID of a new card that the player owns. A sale of an item that the player does not own books nothing.
+    private func ownedID() -> UUID {
+        if let print = prismatic.first { store.addTestCard(print) }
+        return store.data.raw.last?.id ?? UUID()
+    }
+
     private func check(_ ok: Bool, _ what: @autoclosure () -> String) {
         checks += 1
         if !ok { fails.append(what()) }
@@ -1833,6 +1839,18 @@ final class GameTests {
         store.data.day = old.leaseDay + 28 * 6
         _ = store.storeRentDue()
         check(store.cardStore?.lease == nil && abs((store.cardStore?.rent ?? 0) - rent) < 0.01, "a month-to-month store got an offer or a new rent")
+        // A legacy store has a lease and no business state. It gets no offer and keeps its rent.
+        fresh()
+        openTestStore()
+        guard var legacy = store.data.cardStore, let lease = legacy.lease else { return }
+        legacy.business = nil
+        store.data.cardStore = legacy
+        store.data.day = lease.endDay
+        let legacyRent = legacy.rent
+        _ = store.leaseOfferDue()
+        _ = store.storeRentDue()
+        check(store.cardStore?.lease?.offer == nil && store.cardStore?.lease?.rent == lease.rent && abs((store.cardStore?.rent ?? 0) - legacyRent) < 0.01,
+              "a legacy store got a rent rise")
     }
 
     /// A new shop with a life: no effect before its open day or after it closes, a grand opening that hurts more, a
@@ -5290,6 +5308,13 @@ final class GameTests {
         check(store.storeStockValue == 0 && abs(store.storeRiderCost - rider) < 0.005 && abs(store.insurancePremium - bare - rider) < 0.005,
               "taking the stock out before the premium cut the rider cost")
         check(store.stockStore([second.id]) == 1, "could not stock the item again")
+        // A missing item (clerk theft) is not stock value, and a break-in cannot take it.
+        if let m = store.data.sealed.firstIndex(where: { $0.id == second.id }) {
+            store.data.sealed[m].missingDay = store.day
+            check(store.storeStockValue == 0, "a missing item counts in the store stock value")
+            check(store.storeBreakInEndDay().isEmpty && store.data.sealed.contains { $0.id == second.id }, "a break-in took a missing item")
+            store.data.sealed[m].missingDay = nil
+        }
         let cashB = store.cash
         let expect = ((value * Balance.policyCoverage - Balance.policyDeductible) * 100).rounded() / 100
         _ = store.storeBreakInEndDay()
@@ -6337,6 +6362,32 @@ final class GameTests {
         check(late.missed == 2 && late.held.isEmpty, "a seller who waited over 30 minutes was not missed")
         late.packUp()
         store.finishEncounter(late)
+        // The helper never sells the item of the visitor at the table, and a deal for an item that left the table stops.
+        let busy = session()
+        busy.helper = .paid
+        busy.testNonBuyerShare = 0
+        busy.markup = 0.9
+        busy.openTable()
+        busy.walkFloor()
+        if let first = busy.table.first {
+            busy.removeFromTable(Set(busy.table.dropFirst().map(\.id)))
+            busy.testSeat(Visitor(type: .collector, name: "Buyer", intent: .buy, item: first, limit: 5000, offer: 20, patience: 2, line: ""))
+            busy.testArrivals((1...40).map { busy.minute + Double($0) })
+            busy.helperSells(until: busy.minute + 60)
+            check(busy.helperSales == 0 && busy.sold.isEmpty && store.data.raw.contains { $0.id == first.id },
+                  "the helper sold the item of the visitor at the table")
+            busy.removeFromTable([first.id])
+            let cashBefore = store.cash, rawBefore = store.data.raw.count
+            busy.accept()
+            check(store.cash == cashBefore && store.data.raw.count == rawBefore && busy.sold.isEmpty,
+                  "a deal for an item that left the table booked a sale")
+            store.sellAtShow(first, price: 10, at: "Test meet")
+            let cashAfter = store.cash
+            store.sellAtShow(first, price: 10, at: "Test meet")
+            check(store.cash == cashAfter, "a sale of an item that the player no longer owns booked a price")
+        }
+        busy.packUp()
+        store.finishEncounter(busy)
     }
 
     /// A rumor comes 1 to 2 days before an event. A true rumor lifts one visitor type at its event only, and the saved visit
@@ -6426,7 +6477,7 @@ final class GameTests {
     private func cashSales() {
         fresh()
         func item(_ name: String) -> ShowItem {
-            ShowItem(id: UUID(), kind: .card, name: name, detail: "", market: 100, image: nil, condition: nil, graded: false, setSlug: "base1")
+            ShowItem(id: ownedID(), kind: .card, name: name, detail: "", market: 100, image: nil, condition: nil, graded: false, setSlug: "base1")
         }
         func lastSale() -> LedgerEntry? { store.data.ledger.last { $0.category == .sale } }
         store.sellAtShow(item("Cash card"), price: 40, at: "Test meet", method: .cash)
@@ -6837,7 +6888,7 @@ final class GameTests {
     private func taxAudit() {
         fresh()
         func item(_ name: String) -> ShowItem {
-            ShowItem(id: UUID(), kind: .card, name: name, detail: "", market: 100, image: nil, condition: nil, graded: false, setSlug: "base1")
+            ShowItem(id: ownedID(), kind: .card, name: name, detail: "", market: 100, image: nil, condition: nil, graded: false, setSlug: "base1")
         }
         let cycle = Balance.incomeTaxCycleDays
         // The setting is on by default: a cash sale counts and nothing is unreported.
@@ -6899,6 +6950,15 @@ final class GameTests {
         store.noteUnreported(10)
         check(store.data.taxes.unreportedByQuarter?.keys.contains(30) == false && store.data.taxes.unreportedByQuarter?.keys.contains(31) == true,
               "the game keeps more than 12 quarters")
+        // A reversal in a later quarter lowers the quarter of the sale.
+        store.data.taxes.unreportedByQuarter = [40: 300, 41: 50]
+        store.data.day = cycle * 41 + 3
+        store.noteUnreported(-100, saleDay: cycle * 40 + 2)
+        check(store.data.taxes.unreportedByQuarter?[40] == 200 && store.data.taxes.unreportedByQuarter?[41] == 50,
+              "a reversal did not lower the quarter of the sale")
+        store.noteUnreported(-900, saleDay: cycle * 40 + 2)
+        check(store.data.taxes.unreportedByQuarter?[40] == 0 && store.data.taxes.unreportedByQuarter?[41] == 50,
+              "a large reversal did not stop at 0")
     }
 
     /// Plays one show, meet, or counter session with simple moves. The load must fit its bins, and every item that

@@ -217,10 +217,13 @@ extension GameStore {
     private func taxQuarter(_ day: Int) -> Int { day / Balance.incomeTaxCycleDays }
 
     /// Adds the gross of a cash sale that the player did not report. Keeps the last 12 quarters.
-    func noteUnreported(_ gross: Double) {
+    /// `saleDay` is the day of the sale that a reversal takes back. A sale from a quarter that is gone changes nothing.
+    func noteUnreported(_ gross: Double, saleDay: Int? = nil) {
         let quarter = taxQuarter(data.day)
+        let target = taxQuarter(saleDay ?? data.day)
         var byQuarter = data.taxes.unreportedByQuarter ?? [:]
-        byQuarter[quarter, default: 0] = max(0, byQuarter[quarter, default: 0] + gross)
+        if gross < 0, byQuarter[target] == nil { return }
+        byQuarter[target, default: 0] = max(0, byQuarter[target, default: 0] + gross)
         byQuarter = byQuarter.filter { $0.key > quarter - Balance.auditQuarters }
         data.taxes.unreportedByQuarter = byQuarter
     }

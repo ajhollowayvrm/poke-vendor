@@ -350,6 +350,8 @@ extension GameStore {
     /// `venue` is the name of the place: a show, a meet, or a sale.
     /// `method`: how the buyer paid. Nil: the deal has no payment roll, so the game rolls a method from the shares.
     func sellAtShow(_ item: ShowItem, price: Double, at venue: String, method: PaymentMethod? = nil) {
+        guard data.raw.contains(where: { $0.id == item.id }) || data.slabs.contains(where: { $0.id == item.id })
+                || data.sealed.contains(where: { $0.id == item.id }) else { return }
         let cash = (method ?? rollCounterMethod()).isCash
         settleOnlineListing(item.id, name: item.name)
         addReceipt(name: item.name, venue: venue, price: price, net: price, paid: paidFor(item.id), ids: [item.id])
@@ -1559,6 +1561,9 @@ final class ShowSession {
         strangerReputation(&v)
         let items = v.buyItems
         let ask = askingTotal(v)
+        // The visitor at the table holds items in a deal now. The helper must not sell them.
+        let busy = current.map { Set($0.buyItems.map(\.id) + giveItems($0).map(\.id)) } ?? []
+        guard items.allSatisfy({ !busy.contains($0.id) }) else { return }
         guard !items.isEmpty, v.limit >= ask - 0.001, Double.random(in: 0..<1) < Balance.clerkSalesFactor else { return }
         if let bad = items.first(where: { one in one.fake.map { Counterfeit.eyeballCatches($0) } ?? false }) {
             fakeCaught(bad, contactID: nil)
@@ -2062,6 +2067,10 @@ final class ShowSession {
             guard let item = v.item else { return }
             // A bundle: the buyer checks each item. A fake that they catch ends the whole deal.
             let items = v.buyItems
+            guard items.allSatisfy({ one in table.contains { $0.id == one.id } }) else {
+                note = "That item is not on your table now."
+                return
+            }
             if !fakeChecked, items.contains(where: { buyerCatchesFake(v, $0) }) { return }
             let names = items.map(\.name).joined(separator: " and ")
             let pay = store.rollPayment(price: v.offer, contactID: v.contactID, atStore: venue.kind == .store, buyer: v.name)
@@ -2106,6 +2115,10 @@ final class ShowSession {
                 return
             }
             let given = giveItems(v)
+            guard table.contains(where: { $0.id == item.id }) else {
+                note = "That item is not on your table now."
+                return
+            }
             for one in given where buyerCatchesFake(v, one) { return }
             store.tradeAtShow(item, for: v.tradeCards, cash: v.tradeCash, at: venue.name, credit: credit, extra: Array(given.dropFirst()))
             for one in given {

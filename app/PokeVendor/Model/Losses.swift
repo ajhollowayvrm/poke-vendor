@@ -107,7 +107,7 @@ extension GameStore {
 
     /// The sealed value in the player's own store that the rider covers. The back room counts. A known fake counts as nothing.
     var storeStockValue: Double {
-        data.sealed.filter { Self.isInStore($0.status) }.reduce(0) { $0 + claimValue($1) }
+        data.sealed.filter { Self.isInStore($0.status) && !$0.isMissing }.reduce(0) { $0 + claimValue($1) }
     }
 
     /// What the store stock rider costs for one 28-day cycle, at the highest stock value of the cycle.
@@ -276,7 +276,7 @@ extension GameStore {
     /// most valuable items, cases included. The player pays the door repair, and a consigner owed for a stolen card.
     func storeBreakInEndDay() -> [String] {
         guard let s = data.cardStore, storeIsBuilt else { return [] }
-        let inStore = data.sealed.filter { Self.isInStore($0.status) }
+        let inStore = data.sealed.filter { Self.isInStore($0.status) && !$0.isMissing }
         guard !inStore.isEmpty else { return [] }
         let value = inStore.reduce(0) { $0 + realMarket(of: $1) }
         var chance = min(Balance.storeBreakInMax, Balance.storeBreakInBase * (1 + value / Balance.storeBreakInValueScale))

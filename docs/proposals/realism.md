@@ -600,6 +600,21 @@ Phase 11 (feature 10, error cards, built 2026-12-04):
 - **A large price.** The corrected Blaine's Charizard PSA 10 is ×33.85 of the normal PSA 10 (about $230,000). The number comes
   from `errors.json`. AJ must confirm it.
 
+Review fixes, 2026-12-04 (features 2 to 10):
+
+- **A. The helper and the player sell one item once.** `helperServe` skips a buyer whose items are in the deal of the
+  visitor at the table (`buyItems` and `giveItems`). `accept` stops a buy or a trade with a note when an item is not on
+  the table. `sellAtShow` returns when the item is in no stock list. Test: "table helper".
+- **B. A legacy store gets no rent rise.** `leaseOfferDue` needs a business state that is not legacy. No business state
+  means a legacy store. Test: "lease renewal".
+- **C. A missing item is not store stock.** `storeBreakInEndDay` and `storeStockValue` skip it, so a break-in and the
+  rider claim do not count it. Test: "break-in".
+- **D. A reversal lowers the quarter of the sale.** `PaymentReversal.saleDay` (optional) holds the day of the sale.
+  `noteUnreported` subtracts from that quarter and stops at 0. A reversal from an old save has no day and uses the
+  current quarter. Test: "taxes".
+- **E. The calendar shows the want of each show day.** A two-day show with two different wants shows both, by weekday.
+  The session reads the want of the current day, so the two agree.
+
 ## 15. Answers on the error cards (AJ, 2026-12-03)
 
 The research gate wrote `tools/export/errors.json`. AJ answered three questions:

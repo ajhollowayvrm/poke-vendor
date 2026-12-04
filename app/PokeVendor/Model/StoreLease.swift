@@ -104,7 +104,7 @@ extension GameStore {
 
     /// Sends the landlord's offer for the next term once, `leaseOfferDays` before the end. Returns the End Day line.
     func leaseOfferDue() -> [String] {
-        guard var s = data.cardStore, var lease = s.lease, lease.offer == nil,
+        guard var s = data.cardStore, s.business.map({ !$0.legacy }) ?? false, var lease = s.lease, lease.offer == nil,
               data.day >= lease.endDay - Balance.leaseOfferDays, data.day <= lease.endDay else { return [] }
         let high = Double.random(in: 0..<1) < Balance.leaseHighChance
         let rise = high ? Double.random(in: Balance.leaseHighRise)
