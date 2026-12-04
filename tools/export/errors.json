@@ -1,0 +1,907 @@
+[
+  {
+    "set": "jungle",
+    "num": "1/64",
+    "name": "Clefable",
+    "normalVariant": "Holo",
+    "variant": "Holo (Missing expansion symbol)",
+    "inPacks": true,
+    "pullShare": 0.2,
+    "pullShareSource": "Estimate from PSA population on the PriceCharting pages (2026-12-03): no-symbol 1235 vs Unlimited 5090 (CGC 298 vs 1940). Collectors submit errors more often, so the true share is probably lower. Bulbapedia: 'a large unlimited run' with no symbol, later corrected.",
+    "market": 30.0,
+    "graded": {
+      "psa8": 95.5,
+      "psa9": 156.25,
+      "psa10": 5641.98
+    },
+    "estimated": false,
+    "premium": null,
+    "premiumBasis": "Real sales.",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-jungle/clefable-no-symbol-1 (2026-12-03)",
+      "https://www.pricecharting.com/game/pokemon-jungle/clefable-1 (2026-12-03)",
+      "https://bulbapedia.bulbagarden.net/wiki/Error_Cards_(TCG) (2026-12-03)"
+    ],
+    "pcNormal": 20.5,
+    "observedPremium": 1.46,
+    "observedPremiumRaw": 1.46,
+    "gradedPremium": {
+      "psa8": 1.59,
+      "psa9": 1.0,
+      "psa10": 1.88
+    }
+  },
+  {
+    "set": "jungle",
+    "num": "2/64",
+    "name": "Electrode",
+    "normalVariant": "Holo",
+    "variant": "Holo (Missing expansion symbol)",
+    "inPacks": true,
+    "pullShare": 0.19,
+    "pullShareSource": "Estimate from PSA population on the PriceCharting pages (2026-12-03): no-symbol 1098 vs Unlimited 4711 (CGC 287 vs 1767). Collectors submit errors more often, so the true share is probably lower. Bulbapedia: 'a large unlimited run' with no symbol, later corrected.",
+    "market": 23.49,
+    "graded": {
+      "psa8": 70.21,
+      "psa9": 133.9,
+      "psa10": 1999.6
+    },
+    "estimated": false,
+    "premium": null,
+    "premiumBasis": "Real sales.",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-jungle/electrode-no-symbol-2 (2026-12-03)",
+      "https://www.pricecharting.com/game/pokemon-jungle/electrode-2 (2026-12-03)",
+      "https://bulbapedia.bulbagarden.net/wiki/Error_Cards_(TCG) (2026-12-03)"
+    ],
+    "pcNormal": 13.99,
+    "observedPremium": 1.68,
+    "observedPremiumRaw": 1.68,
+    "gradedPremium": {
+      "psa8": 1.15,
+      "psa9": 1.42,
+      "psa10": 1.53
+    }
+  },
+  {
+    "set": "jungle",
+    "num": "3/64",
+    "name": "Flareon",
+    "normalVariant": "Holo",
+    "variant": "Holo (Missing expansion symbol)",
+    "inPacks": true,
+    "pullShare": 0.17,
+    "pullShareSource": "Estimate from PSA population on the PriceCharting pages (2026-12-03): no-symbol 1775 vs Unlimited 8702 (CGC 393 vs 2551). Collectors submit errors more often, so the true share is probably lower. Bulbapedia: 'a large unlimited run' with no symbol, later corrected.",
+    "market": 61.5,
+    "graded": {
+      "psa8": 150.79,
+      "psa9": 387.45,
+      "psa10": 4150.0
+    },
+    "estimated": false,
+    "premium": null,
+    "premiumBasis": "Real sales.",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-jungle/flareon-no-symbol-3 (2026-12-03)",
+      "https://www.pricecharting.com/game/pokemon-jungle/flareon-3 (2026-12-03)",
+      "https://bulbapedia.bulbagarden.net/wiki/Error_Cards_(TCG) (2026-12-03)"
+    ],
+    "pcNormal": 45.0,
+    "observedPremium": 1.37,
+    "observedPremiumRaw": 1.37,
+    "gradedPremium": {
+      "psa8": 1.13,
+      "psa9": 1.28,
+      "psa10": 1.0
+    }
+  },
+  {
+    "set": "jungle",
+    "num": "4/64",
+    "name": "Jolteon",
+    "normalVariant": "Holo",
+    "variant": "Holo (Missing expansion symbol)",
+    "inPacks": true,
+    "pullShare": 0.17,
+    "pullShareSource": "Estimate from PSA population on the PriceCharting pages (2026-12-03): no-symbol 1715 vs Unlimited 8304 (CGC 407 vs 2461). Collectors submit errors more often, so the true share is probably lower. Bulbapedia: 'a large unlimited run' with no symbol, later corrected.",
+    "market": 59.96,
+    "graded": {
+      "psa8": 195.1,
+      "psa9": 714.05,
+      "psa10": 2788.58
+    },
+    "estimated": false,
+    "premium": null,
+    "premiumBasis": "Real sales.",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-jungle/jolteon-no-symbol-4 (2026-12-03)",
+      "https://www.pricecharting.com/game/pokemon-jungle/jolteon-4 (2026-12-03)",
+      "https://bulbapedia.bulbagarden.net/wiki/Error_Cards_(TCG) (2026-12-03)"
+    ],
+    "pcNormal": 34.0,
+    "observedPremium": 1.76,
+    "observedPremiumRaw": 1.76,
+    "gradedPremium": {
+      "psa8": 1.26,
+      "psa9": 1.89,
+      "psa10": 1.32
+    }
+  },
+  {
+    "set": "jungle",
+    "num": "5/64",
+    "name": "Kangaskhan",
+    "normalVariant": "Holo",
+    "variant": "Holo (Missing expansion symbol)",
+    "inPacks": true,
+    "pullShare": 0.1,
+    "pullShareSource": "Estimate from PSA population on the PriceCharting pages (2026-12-03): no-symbol 1090 vs Unlimited 9863 (CGC 240 vs 4207). Collectors submit errors more often, so the true share is probably lower. Bulbapedia: 'a large unlimited run' with no symbol, later corrected.",
+    "market": 25.45,
+    "graded": {
+      "psa8": 79.38,
+      "psa9": 250.0,
+      "psa10": 4827.77
+    },
+    "estimated": false,
+    "premium": null,
+    "premiumBasis": "Real sales.",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-jungle/kangaskhan-no-symbol-5 (2026-12-03)",
+      "https://www.pricecharting.com/game/pokemon-jungle/kangaskhan-5 (2026-12-03)",
+      "https://bulbapedia.bulbagarden.net/wiki/Error_Cards_(TCG) (2026-12-03)"
+    ],
+    "pcNormal": 4.92,
+    "observedPremium": 5.17,
+    "observedPremiumRaw": 5.17,
+    "gradedPremium": {
+      "psa8": 1.2,
+      "psa9": 2.9,
+      "psa10": 1.0
+    }
+  },
+  {
+    "set": "jungle",
+    "num": "6/64",
+    "name": "Mr. Mime",
+    "normalVariant": "Holo",
+    "variant": "Holo (Missing expansion symbol)",
+    "inPacks": true,
+    "pullShare": 0.21,
+    "pullShareSource": "Estimate from PSA population on the PriceCharting pages (2026-12-03): no-symbol 1249 vs Unlimited 4589 (CGC 279 vs 1776). Collectors submit errors more often, so the true share is probably lower. Bulbapedia: 'a large unlimited run' with no symbol, later corrected.",
+    "market": 34.46,
+    "graded": {
+      "psa8": 76.49,
+      "psa9": 193.89,
+      "psa10": 1050.0
+    },
+    "estimated": false,
+    "premium": null,
+    "premiumBasis": "Real sales.",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-jungle/mr-mime-no-symbol-6 (2026-12-03)",
+      "https://www.pricecharting.com/game/pokemon-jungle/mr-mime-6 (2026-12-03)",
+      "https://bulbapedia.bulbagarden.net/wiki/Error_Cards_(TCG) (2026-12-03)"
+    ],
+    "pcNormal": 17.83,
+    "observedPremium": 1.93,
+    "observedPremiumRaw": 1.93,
+    "gradedPremium": {
+      "psa8": 1.02,
+      "psa9": 1.31,
+      "psa10": 1.0
+    }
+  },
+  {
+    "set": "jungle",
+    "num": "7/64",
+    "name": "Nidoqueen",
+    "normalVariant": "Holo",
+    "variant": "Holo (Missing expansion symbol)",
+    "inPacks": true,
+    "pullShare": 0.19,
+    "pullShareSource": "Estimate from PSA population on the PriceCharting pages (2026-12-03): no-symbol 1244 vs Unlimited 5422 (CGC 287 vs 1844). Collectors submit errors more often, so the true share is probably lower. Bulbapedia: 'a large unlimited run' with no symbol, later corrected.",
+    "market": 36.0,
+    "graded": {
+      "psa8": 85.0,
+      "psa9": 262.06,
+      "psa10": 8201.0
+    },
+    "estimated": false,
+    "premium": null,
+    "premiumBasis": "Real sales.",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-jungle/nidoqueen-no-symbol-7 (2026-12-03)",
+      "https://www.pricecharting.com/game/pokemon-jungle/nidoqueen-7 (2026-12-03)",
+      "https://bulbapedia.bulbagarden.net/wiki/Error_Cards_(TCG) (2026-12-03)"
+    ],
+    "pcNormal": 19.23,
+    "observedPremium": 1.87,
+    "observedPremiumRaw": 1.87,
+    "gradedPremium": {
+      "psa8": 1.09,
+      "psa9": 1.82,
+      "psa10": 2.19
+    }
+  },
+  {
+    "set": "jungle",
+    "num": "8/64",
+    "name": "Pidgeot",
+    "normalVariant": "Holo",
+    "variant": "Holo (Missing expansion symbol)",
+    "inPacks": true,
+    "pullShare": 0.19,
+    "pullShareSource": "Estimate from PSA population on the PriceCharting pages (2026-12-03): no-symbol 1214 vs Unlimited 5080 (CGC 315 vs 1866). Collectors submit errors more often, so the true share is probably lower. Bulbapedia: 'a large unlimited run' with no symbol, later corrected.",
+    "market": 32.32,
+    "graded": {
+      "psa8": 86.37,
+      "psa9": 254.31,
+      "psa10": 7148.42
+    },
+    "estimated": false,
+    "premium": null,
+    "premiumBasis": "Real sales.",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-jungle/pidgeot-no-symbol-8 (2026-12-03)",
+      "https://www.pricecharting.com/game/pokemon-jungle/pidgeot-8 (2026-12-03)",
+      "https://bulbapedia.bulbagarden.net/wiki/Error_Cards_(TCG) (2026-12-03)"
+    ],
+    "pcNormal": 20.75,
+    "observedPremium": 1.56,
+    "observedPremiumRaw": 1.56,
+    "gradedPremium": {
+      "psa8": 1.0,
+      "psa9": 1.56,
+      "psa10": 3.32
+    }
+  },
+  {
+    "set": "jungle",
+    "num": "9/64",
+    "name": "Pinsir",
+    "normalVariant": "Holo",
+    "variant": "Holo (Missing expansion symbol)",
+    "inPacks": true,
+    "pullShare": 0.19,
+    "pullShareSource": "Estimate from PSA population on the PriceCharting pages (2026-12-03): no-symbol 1136 vs Unlimited 4761 (CGC 292 vs 1774). Collectors submit errors more often, so the true share is probably lower. Bulbapedia: 'a large unlimited run' with no symbol, later corrected.",
+    "market": 27.5,
+    "graded": {
+      "psa8": 95.85,
+      "psa9": 218.31,
+      "psa10": 900.95
+    },
+    "estimated": false,
+    "premium": null,
+    "premiumBasis": "Real sales.",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-jungle/pinsir-no-symbol-9 (2026-12-03)",
+      "https://www.pricecharting.com/game/pokemon-jungle/pinsir-9 (2026-12-03)",
+      "https://bulbapedia.bulbagarden.net/wiki/Error_Cards_(TCG) (2026-12-03)"
+    ],
+    "pcNormal": 17.38,
+    "observedPremium": 1.58,
+    "observedPremiumRaw": 1.58,
+    "gradedPremium": {
+      "psa8": 1.41,
+      "psa9": 1.49,
+      "psa10": 1.0
+    }
+  },
+  {
+    "set": "jungle",
+    "num": "10/64",
+    "name": "Scyther",
+    "normalVariant": "Holo",
+    "variant": "Holo (Missing expansion symbol)",
+    "inPacks": true,
+    "pullShare": 0.19,
+    "pullShareSource": "Estimate from PSA population on the PriceCharting pages (2026-12-03): no-symbol 1434 vs Unlimited 5997 (CGC 344 vs 2045). Collectors submit errors more often, so the true share is probably lower. Bulbapedia: 'a large unlimited run' with no symbol, later corrected.",
+    "market": 39.85,
+    "graded": {
+      "psa8": 125.0,
+      "psa9": 316.6,
+      "psa10": 2024.99
+    },
+    "estimated": false,
+    "premium": null,
+    "premiumBasis": "Real sales.",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-jungle/scyther-no-symbol-10 (2026-12-03)",
+      "https://www.pricecharting.com/game/pokemon-jungle/scyther-10 (2026-12-03)",
+      "https://bulbapedia.bulbagarden.net/wiki/Error_Cards_(TCG) (2026-12-03)"
+    ],
+    "pcNormal": 19.99,
+    "observedPremium": 1.99,
+    "observedPremiumRaw": 1.99,
+    "gradedPremium": {
+      "psa8": 1.42,
+      "psa9": 1.98,
+      "psa10": 1.01
+    }
+  },
+  {
+    "set": "jungle",
+    "num": "11/64",
+    "name": "Snorlax",
+    "normalVariant": "Holo",
+    "variant": "Holo (Missing expansion symbol)",
+    "inPacks": true,
+    "pullShare": 0.16,
+    "pullShareSource": "Estimate from PSA population on the PriceCharting pages (2026-12-03): no-symbol 1732 vs Unlimited 8962 (CGC 397 vs 2591). Collectors submit errors more often, so the true share is probably lower. Bulbapedia: 'a large unlimited run' with no symbol, later corrected.",
+    "market": 116.47,
+    "graded": {
+      "psa8": 366.03,
+      "psa9": 1069.32,
+      "psa10": 7650.0
+    },
+    "estimated": false,
+    "premium": null,
+    "premiumBasis": "Real sales.",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-jungle/snorlax-no-symbol-11 (2026-12-03)",
+      "https://www.pricecharting.com/game/pokemon-jungle/snorlax-11 (2026-12-03)",
+      "https://bulbapedia.bulbagarden.net/wiki/Error_Cards_(TCG) (2026-12-03)"
+    ],
+    "pcNormal": 75.0,
+    "observedPremium": 1.55,
+    "observedPremiumRaw": 1.55,
+    "gradedPremium": {
+      "psa8": 1.44,
+      "psa9": 2.29,
+      "psa10": 1.0
+    }
+  },
+  {
+    "set": "jungle",
+    "num": "12/64",
+    "name": "Vaporeon",
+    "normalVariant": "Holo",
+    "variant": "Holo (Missing expansion symbol)",
+    "inPacks": true,
+    "pullShare": 0.09,
+    "pullShareSource": "Estimate from PSA population on the PriceCharting pages (2026-12-03): no-symbol 1542 vs Unlimited 15518 (CGC 335 vs 5340). Collectors submit errors more often, so the true share is probably lower. Bulbapedia: 'a large unlimited run' with no symbol, later corrected.",
+    "market": 51.47,
+    "graded": {
+      "psa8": 199.77,
+      "psa9": 706.33,
+      "psa10": 11860.22
+    },
+    "estimated": false,
+    "premium": null,
+    "premiumBasis": "Real sales.",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-jungle/vaporeon-no-symbol-12 (2026-12-03)",
+      "https://www.pricecharting.com/game/pokemon-jungle/vaporeon-12 (2026-12-03)",
+      "https://bulbapedia.bulbagarden.net/wiki/Error_Cards_(TCG) (2026-12-03)"
+    ],
+    "pcNormal": 16.99,
+    "observedPremium": 3.03,
+    "observedPremiumRaw": 3.03,
+    "gradedPremium": {
+      "psa8": 1.92,
+      "psa9": 4.04,
+      "psa10": 1.54
+    }
+  },
+  {
+    "set": "jungle",
+    "num": "13/64",
+    "name": "Venomoth",
+    "normalVariant": "Holo",
+    "variant": "Holo (Missing expansion symbol)",
+    "inPacks": true,
+    "pullShare": 0.21,
+    "pullShareSource": "Estimate from PSA population on the PriceCharting pages (2026-12-03): no-symbol 1116 vs Unlimited 4318 (CGC 285 vs 1759). Collectors submit errors more often, so the true share is probably lower. Bulbapedia: 'a large unlimited run' with no symbol, later corrected.",
+    "market": 29.57,
+    "graded": {
+      "psa8": 74.99,
+      "psa9": 219.4,
+      "psa10": 2342.22
+    },
+    "estimated": false,
+    "premium": null,
+    "premiumBasis": "Real sales.",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-jungle/venomoth-no-symbol-13 (2026-12-03)",
+      "https://www.pricecharting.com/game/pokemon-jungle/venomoth-13 (2026-12-03)",
+      "https://bulbapedia.bulbagarden.net/wiki/Error_Cards_(TCG) (2026-12-03)"
+    ],
+    "pcNormal": 17.79,
+    "observedPremium": 1.66,
+    "observedPremiumRaw": 1.66,
+    "gradedPremium": {
+      "psa8": 1.34,
+      "psa9": 2.23,
+      "psa10": 1.35
+    }
+  },
+  {
+    "set": "jungle",
+    "num": "14/64",
+    "name": "Victreebel",
+    "normalVariant": "Holo",
+    "variant": "Holo (Missing expansion symbol)",
+    "inPacks": true,
+    "pullShare": 0.21,
+    "pullShareSource": "Estimate from PSA population on the PriceCharting pages (2026-12-03): no-symbol 1029 vs Unlimited 3953 (CGC 265 vs 1529). Collectors submit errors more often, so the true share is probably lower. Bulbapedia: 'a large unlimited run' with no symbol, later corrected.",
+    "market": 24.74,
+    "graded": {
+      "psa8": 93.0,
+      "psa9": 200.0,
+      "psa10": 1825.0
+    },
+    "estimated": false,
+    "premium": null,
+    "premiumBasis": "Real sales.",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-jungle/victreebel-no-symbol-14 (2026-12-03)",
+      "https://www.pricecharting.com/game/pokemon-jungle/victreebel-14 (2026-12-03)",
+      "https://bulbapedia.bulbagarden.net/wiki/Error_Cards_(TCG) (2026-12-03)"
+    ],
+    "pcNormal": 17.41,
+    "observedPremium": 1.42,
+    "observedPremiumRaw": 1.42,
+    "gradedPremium": {
+      "psa8": 1.35,
+      "psa9": 1.55,
+      "psa10": 2.14
+    }
+  },
+  {
+    "set": "jungle",
+    "num": "15/64",
+    "name": "Vileplume",
+    "normalVariant": "Holo",
+    "variant": "Holo (Missing expansion symbol)",
+    "inPacks": true,
+    "pullShare": 0.21,
+    "pullShareSource": "Estimate from PSA population on the PriceCharting pages (2026-12-03): no-symbol 1129 vs Unlimited 4363 (CGC 272 vs 1815). Collectors submit errors more often, so the true share is probably lower. Bulbapedia: 'a large unlimited run' with no symbol, later corrected.",
+    "market": 28.15,
+    "graded": {
+      "psa8": 91.04,
+      "psa9": 224.5,
+      "psa10": 2062.26
+    },
+    "estimated": false,
+    "premium": null,
+    "premiumBasis": "Real sales.",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-jungle/vileplume-no-symbol-15 (2026-12-03)",
+      "https://www.pricecharting.com/game/pokemon-jungle/vileplume-15 (2026-12-03)",
+      "https://bulbapedia.bulbagarden.net/wiki/Error_Cards_(TCG) (2026-12-03)"
+    ],
+    "pcNormal": 19.3,
+    "observedPremium": 1.46,
+    "observedPremiumRaw": 1.46,
+    "gradedPremium": {
+      "psa8": 1.07,
+      "psa9": 1.61,
+      "psa10": 1.23
+    }
+  },
+  {
+    "set": "jungle",
+    "num": "16/64",
+    "name": "Wigglytuff",
+    "normalVariant": "Holo",
+    "variant": "Holo (Missing expansion symbol)",
+    "inPacks": true,
+    "pullShare": 0.19,
+    "pullShareSource": "Estimate from PSA population on the PriceCharting pages (2026-12-03): no-symbol 969 vs Unlimited 4168 (CGC 244 vs 1491). Collectors submit errors more often, so the true share is probably lower. Bulbapedia: 'a large unlimited run' with no symbol, later corrected.",
+    "market": 29.93,
+    "graded": {
+      "psa8": 99.34,
+      "psa9": 328.76,
+      "psa10": 7600.0
+    },
+    "estimated": false,
+    "premium": null,
+    "premiumBasis": "Real sales.",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-jungle/wigglytuff-no-symbol-16 (2026-12-03)",
+      "https://www.pricecharting.com/game/pokemon-jungle/wigglytuff-16 (2026-12-03)",
+      "https://bulbapedia.bulbagarden.net/wiki/Error_Cards_(TCG) (2026-12-03)"
+    ],
+    "pcNormal": 20.7,
+    "observedPremium": 1.45,
+    "observedPremiumRaw": 1.45,
+    "gradedPremium": {
+      "psa8": 1.41,
+      "psa9": 2.18,
+      "psa10": 2.53
+    }
+  },
+  {
+    "set": "jungle-1st-edition",
+    "num": "9/64",
+    "name": "Pinsir",
+    "normalVariant": "Holo (1st Edition)",
+    "variant": "Holo (1st Edition scratch error)",
+    "inPacks": true,
+    "pullShare": 0.1,
+    "pullShareSource": "Estimate. CGC population on PriceCharting: scratch error 100 vs 1st Edition 618 (about 14%); PSA counts on the page do not match. Bulbapedia lists it as a corrected error, so only part of the 1st Edition run has it. Submission bias lowers the estimate to 10%.",
+    "market": 90.0,
+    "graded": {
+      "psa8": 187.03,
+      "psa9": 229.75,
+      "psa10": 2495.0
+    },
+    "estimated": false,
+    "premium": null,
+    "premiumBasis": "Real sales. PSA 10 rests on one sale (2025-02-16, $2,495).",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-jungle/pinsir-scratch-error-9 (2026-12-03)",
+      "https://www.pricecharting.com/game/pokemon-jungle/pinsir-1st-edition-9 (2026-12-03)",
+      "https://bulbapedia.bulbagarden.net/wiki/Error_Cards_(TCG) (2026-12-03)"
+    ],
+    "pcNormal": 60.0,
+    "observedPremium": 1.5,
+    "observedPremiumRaw": 1.5,
+    "gradedPremium": {
+      "psa8": 1.2,
+      "psa9": 1.0,
+      "psa10": 1.0
+    }
+  },
+  {
+    "set": "jungle-1st-edition",
+    "num": "33/64",
+    "name": "Butterfree",
+    "normalVariant": "Normal (1st Edition)",
+    "variant": "Normal (D Edition error)",
+    "inPacks": true,
+    "pullShare": 0.15,
+    "pullShareSource": "Estimate. Population on PriceCharting: PSA 1378 D Edition vs 2382 normal 1st Edition; CGC 352 vs 680 (about 35%). An ink hickey on the 1st Edition stamp; Bulbapedia calls it one of the most common WotC errors and says it was corrected. Submission bias for a $33 error over an $8 card is large, so the estimate is 15%.",
+    "market": 33.41,
+    "graded": {
+      "psa8": 59.5,
+      "psa9": 142.5,
+      "psa10": 720.0
+    },
+    "estimated": false,
+    "premium": null,
+    "premiumBasis": "Real sales (3 raw sales a week).",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-jungle/butterfree-d-edition-error-33 (2026-12-03)",
+      "https://www.pricecharting.com/game/pokemon-jungle/butterfree-1st-edition-33 (2026-12-03)",
+      "https://bulbapedia.bulbagarden.net/wiki/Error_Cards_(TCG) (2026-12-03)"
+    ],
+    "pcNormal": 7.99,
+    "observedPremium": 4.18,
+    "observedPremiumRaw": 4.18,
+    "gradedPremium": {
+      "psa8": 1.8,
+      "psa9": 2.04,
+      "psa10": 1.3
+    }
+  },
+  {
+    "set": "team-rocket",
+    "num": "5/82",
+    "name": "Dark Dragonite",
+    "normalVariant": "Holo",
+    "variant": "Holo (No holo error)",
+    "inPacks": true,
+    "pullShare": 0.02,
+    "pullShareSource": "Estimate. The error sits on the uncommon sheet in the place of one Dark Vaporeon (uncut sheet, Elite Fourum). The sheet was printed 'for just a few hours before it was corrected'. PSA pop 2023: 221 Unlimited errors; PSA pop of Unlimited Dark Vaporeon now 1106. A $500 error is submitted far more often than a $7 uncommon, so the share of Dark Vaporeon pulls is set at 2%.",
+    "market": 499.99,
+    "graded": {
+      "psa8": 320.0,
+      "psa9": 1206.2,
+      "psa10": 14660.88
+    },
+    "estimated": false,
+    "premium": null,
+    "premiumBasis": "Real sales (raw about 1 a month; PSA 10 sales $13,767-$34,100 in 2026).",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-team-rocket/dark-dragonite-error-5 (2026-12-03)",
+      "https://www.pricecharting.com/game/pokemon-team-rocket/dark-dragonite-holo-5 (2026-12-03)",
+      "https://www.elitefourum.com/t/story-behind-the-dark-dragonite-non-holo-error/20057 (2023-10-14 update)"
+    ],
+    "replaces": {
+      "num": "45/82",
+      "name": "Dark Vaporeon",
+      "variant": "Normal",
+      "slot": "uncommon"
+    },
+    "pcNormal": 113.8,
+    "observedPremium": 4.39,
+    "observedPremiumRaw": 4.39,
+    "gradedPremium": {
+      "psa8": 1.14,
+      "psa9": 2.06,
+      "psa10": 2.0
+    }
+  },
+  {
+    "set": "team-rocket-1st-edition",
+    "num": "5/82",
+    "name": "Dark Dragonite",
+    "normalVariant": "Holo (1st Edition)",
+    "variant": "Holo (No holo error, 1st Edition)",
+    "inPacks": true,
+    "pullShare": 0.005,
+    "pullShareSource": "Estimate. Same sheet error as Unlimited. PSA pop 2023: 61 1st Edition errors vs 221 Unlimited, while PSA has about 3 times more 1st Edition Dark Vaporeon (3062) than Unlimited (1106). So the 1st Edition share is set at about a quarter of the Unlimited share.",
+    "market": 1542.7,
+    "graded": {
+      "psa9": 2196.0,
+      "psa10": 73200.0
+    },
+    "estimated": false,
+    "premium": null,
+    "premiumBasis": "Real sales, but thin: raw = one sale 2025-08-16 ($1,542.70); PSA 9 = last sale 2024-09-22 ($2,196); PSA 10 = one sale 2026-03-29 ($73,200, PSA pop 1-2). PriceCharting's own PSA 8/9/10 values are stale, so they are not used.",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-team-rocket/dark-dragonite-1st-edition-error-5 (2026-12-03)",
+      "https://www.pricecharting.com/game/pokemon-team-rocket/dark-dragonite-error-5 (2026-12-03, the 2026-03-29 1st Edition PSA 10 sale is listed there)",
+      "https://www.elitefourum.com/t/story-behind-the-dark-dragonite-non-holo-error/20057 (2023-10-14 update)"
+    ],
+    "replaces": {
+      "num": "45/82",
+      "name": "Dark Vaporeon",
+      "variant": "Normal (1st Edition)",
+      "slot": "uncommon"
+    },
+    "pcNormal": 431.67,
+    "observedPremium": 3.57,
+    "observedPremiumRaw": 3.57,
+    "gradedPremium": {
+      "psa8": 3.57,
+      "psa9": 1.27,
+      "psa10": 4.15
+    }
+  },
+  {
+    "set": "gym-challenge",
+    "num": "2/132",
+    "name": "Blaine's Charizard",
+    "normalVariant": "Holo",
+    "variant": "Holo (Energy symbol error)",
+    "inPacks": true,
+    "pullShare": 0.9,
+    "pullShareSource": "Estimate. The error is the common print: every 1st Edition copy has it, and the Unlimited run was corrected 'very late' (Bulbapedia). Elite Fourum collectors put error to corrected at about 10 to 1. The rare print is the corrected one (PSA label 'Holo-Corrected Symbol': PSA 10 sold $268,400 on 2026-10-26, PSA 9 $3,150 on 2026-11-30).",
+    "market": 332.17,
+    "graded": {
+      "psa8": 787.81,
+      "psa9": 1362.5,
+      "psa10": 7930.0
+    },
+    "estimated": false,
+    "premium": null,
+    "premiumBasis": "The normal print is the error print (AJ, 2026-12-03). The PriceCharting main page sells mostly error copies, so the error price = the game's normal price (x1.0). The thin 'Energy Misprint' page ($146.01, last raw sale 2025-07-12) is not used.",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-gym-challenge/blaine%27s-charizard-energy-misprint-2 (2026-12-03)",
+      "https://www.pricecharting.com/game/pokemon-gym-challenge/blaine%27s-charizard-2 (2026-12-03)",
+      "https://www.elitefourum.com/t/error-vs-corrected-blaines-charizard/22268 (2018-12)",
+      "https://bulbapedia.bulbagarden.net/wiki/Error_Cards_(TCG) (2026-12-03)"
+    ],
+    "pcNormal": 332.17,
+    "observedPremium": 1.0,
+    "note": "relabelNormal: the exporter renames the existing 'Holo' print to this variant; its price does not change.",
+    "relabelNormal": true,
+    "observedPremiumRaw": 1.0,
+    "gradedPremium": {
+      "psa8": 1.0,
+      "psa9": 1.0,
+      "psa10": 1.0
+    }
+  },
+  {
+    "set": "gym-challenge",
+    "num": "2/132",
+    "name": "Blaine's Charizard",
+    "normalVariant": "Holo",
+    "variant": "Holo (Corrected symbol)",
+    "inPacks": true,
+    "pullShare": 0.1,
+    "pullShareSource": "Estimate: 1 - 0.9. Bulbapedia: Unlimited corrected 'very late' in the run; Elite Fourum collectors give about 10 error copies to 1 corrected. 1st Edition was never corrected, so this print is Unlimited only.",
+    "market": null,
+    "graded": {
+      "psa8": 1343.61,
+      "psa9": 4075.0,
+      "psa10": 268400.0
+    },
+    "estimated": false,
+    "premium": null,
+    "premiumBasis": "Real graded sales, all on the PriceCharting main page by title 'CORRECTED SYMBOL': PSA 8 $1,343.61 (2026-10-17); PSA 9 $3,150 (2026-11-30) and $5,000 (2026-10-23), median shown; PSA 10 $268,400 (2026-10-26, one sale). No raw sale exists. Low grades sell near the normal price (PSA 7 $438.33-$580 vs normal PSA 7 $580.87; PSA 3-5 $335-$500), so the raw premium is x1.0.",
+    "pcNormal": 332.17,
+    "observedPremium": 1.0,
+    "observedPremiumRaw": 0.98,
+    "gradedPremium": {
+      "psa8": 1.71,
+      "psa9": 2.99,
+      "psa10": 33.85
+    },
+    "note": "PSA 10 premium rests on one sale (x33.85). The exporter may want a cap.",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-gym-challenge/blaine%27s-charizard-2 (2026-12-03, corrected sales by title)",
+      "https://www.elitefourum.com/t/error-vs-corrected-blaines-charizard/22268 (2018-12)",
+      "https://bulbapedia.bulbagarden.net/wiki/Error_Cards_(TCG) (2026-12-03)"
+    ]
+  },
+  {
+    "set": "fossil",
+    "num": "15/62",
+    "name": "Zapdos",
+    "normalVariant": "Holo (Galaxy)",
+    "variant": "Holo (Evolution box error, Galaxy)",
+    "inPacks": true,
+    "pullShare": 0.7,
+    "pullShareSource": "Estimate. The error is the common print: every 1st Edition copy has it, and Unlimited was corrected 'late into the print run' (Elite Fourum guide). Bulbapedia says neither Unlimited print is rare. Population counts on PriceCharting conflict (CGC 552 error vs 2046 corrected; PSA 3224 vs 0), so they are not used.",
+    "market": 15.98,
+    "graded": {
+      "psa8": 90.5,
+      "psa9": 199.48,
+      "psa10": 1638.47
+    },
+    "estimated": false,
+    "premium": null,
+    "premiumBasis": "The normal print is the error print (AJ, 2026-12-03). PriceCharting 'zapdos-15' is the error print, so the error price = the game's normal price (x1.0).",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-fossil/zapdos-15 (2026-12-03)",
+      "https://www.pricecharting.com/game/pokemon-fossil/zapdos-corrected-15 (2026-12-03)",
+      "https://www.elitefourum.com/t/guide-to-understanding-fossil-zapdos-15-62-variants/30830 (2020-11-30)"
+    ],
+    "pcNormal": 15.98,
+    "observedPremium": 1.0,
+    "note": "relabelNormal: the exporter renames the existing 'Holo (Galaxy)' print to this variant; its price does not change.",
+    "relabelNormal": true,
+    "observedPremiumRaw": 1.0,
+    "gradedPremium": {
+      "psa8": 1.0,
+      "psa9": 1.0,
+      "psa10": 1.0
+    }
+  },
+  {
+    "set": "fossil",
+    "num": "15/62",
+    "name": "Zapdos",
+    "normalVariant": "Holo (Galaxy)",
+    "variant": "Holo (Corrected evolution box, Galaxy)",
+    "inPacks": true,
+    "pullShare": 0.3,
+    "pullShareSource": "Estimate: 1 - 0.7. Elite Fourum: Unlimited was corrected 'late into the print run'; Bulbapedia: neither Unlimited print is rare. 1st Edition was never corrected.",
+    "market": 23.14,
+    "graded": {
+      "psa8": 89.99,
+      "psa9": 140.0,
+      "psa10": 1045.11
+    },
+    "estimated": false,
+    "premium": null,
+    "premiumBasis": "Real sales on its own PriceCharting page. Raw x1.45 over the error page. Graded corrected copies sell below the error copies (PSA 9 x0.7, PSA 10 x0.64); AJ's rule 'never below normal' sets those to x1.0.",
+    "pcNormal": 15.98,
+    "observedPremium": 1.45,
+    "observedPremiumRaw": 1.45,
+    "gradedPremium": {
+      "psa8": 1.0,
+      "psa9": 1.0,
+      "psa10": 1.0
+    },
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-fossil/zapdos-corrected-15 (2026-12-03)",
+      "https://www.pricecharting.com/game/pokemon-fossil/zapdos-15 (2026-12-03)",
+      "https://www.elitefourum.com/t/guide-to-understanding-fossil-zapdos-15-62-variants/30830 (2020-11-30)"
+    ]
+  },
+  {
+    "set": "firered-leafgreen",
+    "num": "67/112",
+    "name": "Magikarp",
+    "normalVariant": "Normal",
+    "variant": "Normal (Rarity error)",
+    "inPacks": true,
+    "pullShare": 0.1,
+    "pullShareSource": "Estimate. Bulbapedia: Magikarp (and Gastly) printed with the uncommon symbol 'in early print runs'. Troll and Toad sells a 'Corrected Print'. PSA pop on PriceCharting: 25 error vs 135 normal; raw sales 1 a month vs 1 a week. Set at 10%.",
+    "market": 22.0,
+    "graded": {
+      "psa8": 43.25,
+      "psa9": 137.87,
+      "psa10": 950.0
+    },
+    "estimated": false,
+    "premium": null,
+    "premiumBasis": "Real sales (PSA 10 $515-$1,100, 5 a year).",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-fire-red-&-leaf-green/magikarp-incorrect-rarity-67 (2026-12-03)",
+      "https://www.pricecharting.com/game/pokemon-fire-red-&-leaf-green/magikarp-67 (2026-12-03)",
+      "https://www.trollandtoad.com/pokemon/ex-fire-red-leaf-green-singles/magikarp-67-112-common-corrected-print-/165425 (2026-12-03)",
+      "https://bulbapedia.bulbagarden.net/wiki/Error_Cards_(TCG) (2026-12-03)"
+    ],
+    "pcNormal": 8.0,
+    "observedPremium": 2.75,
+    "observedPremiumRaw": 2.75,
+    "gradedPremium": {
+      "psa8": 1.0,
+      "psa9": 1.09,
+      "psa10": 1.84
+    }
+  },
+  {
+    "set": "firered-leafgreen",
+    "num": "67/112",
+    "name": "Magikarp",
+    "normalVariant": "Reverse holo (Energy)",
+    "variant": "Reverse holo (Rarity error, Energy)",
+    "inPacks": true,
+    "pullShare": 0.1,
+    "pullShareSource": "Estimate. Same early print runs as the Normal rarity error. TCGdex lists the variant (ex6-67).",
+    "market": null,
+    "graded": {},
+    "estimated": true,
+    "premium": 1.0,
+    "premiumBasis": "Low confidence. No PriceCharting page. One raw sale titled 'Holo - Incorrect Rarity' sold at $66.88 (2026-11-02), below the normal reverse ($162.28). CGC labels 'Corrected Rarity' reverse copies sold $202-$370. No sale shows a premium, so the premium is 1.0.",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-fire-red-&-leaf-green/magikarp-reverse-holo-67 (2026-12-03)",
+      "https://api.tcgdex.net/v2/en/cards/ex6-67 (2026-12-03)"
+    ],
+    "pcNormal": 162.28,
+    "observedPremium": 1.0,
+    "observedPremiumRaw": null,
+    "gradedPremium": {
+      "psa8": 1.0,
+      "psa9": 1.0,
+      "psa10": 1.0
+    },
+    "gradedPremiumBasis": "No graded error sales: raw premium."
+  },
+  {
+    "set": "call-of-legends",
+    "num": "66/95",
+    "name": "Phanpy",
+    "normalVariant": "Normal",
+    "variant": "Normal (Phanphy error)",
+    "inPacks": true,
+    "pullShare": 0.1,
+    "pullShareSource": "Estimate. Bulbapedia: 'In some early prints' Phanpy is spelled 'Phanphy', and later runs corrected it. No count exists. Set at 10%.",
+    "market": null,
+    "graded": {
+      "psa8": 23.4,
+      "psa9": 135.0
+    },
+    "estimated": true,
+    "premium": 5.0,
+    "premiumBasis": "Raw price is an estimate: normal raw $1.43 x 5. Graded prices are real: PSA labels it 'INCORRECT SPELLING'; PSA 8 sold $20.65, $24.52, $25.02 (2026-07 to 2026-09, median shown); PSA 9 sold $135 (2026-10-11) and $16.05 (2023-02-12). The x5 rests on other cheap-card errors with real sales: Butterfree D Edition x4.2, Magikarp rarity error x2.75, and the PSA 8 sales near $23 (grading cost sets a floor near $20).",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-call-of-legends/phanpy-66 (2026-12-03, error sales are listed on the normal page)",
+      "https://bulbapedia.bulbagarden.net/wiki/Phanpy_(Call_of_Legends_66) (2026-12-03)"
+    ],
+    "pcNormal": 1.43,
+    "observedPremium": 5.0,
+    "observedPremiumRaw": null,
+    "gradedPremium": {
+      "psa8": 1.0,
+      "psa9": 1.41,
+      "psa10": 5.0
+    },
+    "gradedPremiumBasis": "PSA 8 and PSA 9 from real error sales over the PriceCharting normal page values (that page mixes in error sales, so these are low). PSA 10 has no error sale: raw premium x5."
+  },
+  {
+    "set": "call-of-legends",
+    "num": "66/95",
+    "name": "Phanpy",
+    "normalVariant": "Reverse holo",
+    "variant": "Reverse holo (Phanphy error)",
+    "inPacks": true,
+    "pullShare": 0.1,
+    "pullShareSource": "Estimate. Bulbapedia: the misspelling is on both Regular and Mirror Reverse Holo early prints.",
+    "market": null,
+    "graded": {},
+    "estimated": true,
+    "premium": 2.0,
+    "premiumBasis": "No sales found. The reverse holo already costs about 5 times the normal print, so the premium is set lower than the normal print's x5: x2, the low end of the real error premiums (Jungle no-symbol holos x1.4-x5.2, median about x1.6).",
+    "sources": [
+      "https://www.pricecharting.com/game/pokemon-call-of-legends/phanpy-reverse-holo-66 (2026-12-03)",
+      "https://bulbapedia.bulbagarden.net/wiki/Phanpy_(Call_of_Legends_66) (2026-12-03)"
+    ],
+    "pcNormal": 7.47,
+    "observedPremium": 2.0,
+    "observedPremiumRaw": null,
+    "gradedPremium": {
+      "psa8": 2.0,
+      "psa9": 2.0,
+      "psa10": 2.0
+    },
+    "gradedPremiumBasis": "No graded error sales: raw premium."
+  }
+]
