@@ -672,6 +672,47 @@ extension GameStore {
     }
 }
 
+// MARK: - The table helper
+
+/// The person who works the table while the player walks the floor (docs/20-card-shows.md, A helper at the table).
+enum ShowHelper: String, Codable, CaseIterable, Hashable {
+    case friend, paid
+
+    var name: String { self == .friend ? "A friend" : "A paid helper" }
+}
+
+extension Balance {
+    /// A friend helps one show day in this many days. A 2-day show uses 2 of them, so a friend does 1 day only.
+    static let friendHelperGapDays = 28
+    /// A paid helper costs this for each show day.
+    static let paidHelperFee = 90.0
+    /// With a helper, the setup takes this share of the time.
+    static let helperSetupFactor = 0.6
+}
+
+@MainActor
+extension GameStore {
+    /// A friend can help when none helped in the last 28 days.
+    var friendCanHelp: Bool { data.friendHelperDay.map { data.day - $0 >= Balance.friendHelperGapDays } ?? true }
+
+    /// Hires the helper for this show day. A friend is free and uses the day. A paid helper costs money from personal cash.
+    /// Returns false when the friend is not free, or the player cannot pay.
+    func hireHelper(_ helper: ShowHelper) -> Bool {
+        switch helper {
+        case .friend:
+            guard friendCanHelp else { return false }
+            data.friendHelperDay = data.day
+            log("A friend works your table today.")
+        case .paid:
+            guard canAfford(Balance.paidHelperFee) else { return false }
+            addLedger(-Balance.paidHelperFee, .showFees, "Table helper")
+            log("You paid a helper \(money(Balance.paidHelperFee)) to work your table today.", cash: -Balance.paidHelperFee)
+        }
+        save()
+        return true
+    }
+}
+
 // MARK: - The show day
 
 @MainActor
@@ -1056,6 +1097,12 @@ final class ShowSession {
     private(set) var theftLine: String?
     /// One line for each card that lost condition to handling (docs/23-supplies.md, Handling wear).
     private(set) var worn: [String] = []
+    /// The person at the table while the player walks the floor. Set it in the setup. The hire happens at `openTable()`.
+    var helper: ShowHelper?
+    /// The sales that the helper made, for the summary.
+    private(set) var helperSales = 0
+    /// Arrivals that the helper judged to be a seller or a trader. They wait for the player, up to 30 minutes.
+    private(set) var held: Set<Double> = []
 
     convenience init(show: CardShow, store: GameStore) {
         let venue = Venue(kind: .show, name: show.name,
@@ -1180,6 +1227,9 @@ final class ShowSession {
         theftLine = x.theftLine
         regulars = x.regulars
         worn = x.worn ?? []
+        helper = x.helper
+        helperSales = x.helperSales ?? 0
+        held = Set(x.held ?? [])
     }
 
     /// Everything the session needs to come back after a quit. The coin flip and the mystery reveal are only on screen.
@@ -1195,7 +1245,7 @@ final class ShowSession {
                             walkedAway: walkedAway, foundNothing: foundNothing, stalePassed: stalePassed, pcPassed: pcPassed,
                             politePasses: politePasses, dealRep: dealRep, angryWalks: angryWalks, passedBy: passedBy,
                             opened: opened, awayMinutes: awayMinutes, theftRolled: theftRolled, theftLine: theftLine,
-                            regulars: regulars, worn: worn)
+                            regulars: regulars, worn: worn, helper: helper, helperSales: helperSales, held: Array(held))
     }
 
     /// Back at the visit after a quit or a step out. The player can sell, list, or rip items in the meantime, so the
@@ -1381,6 +1431,7 @@ final class ShowSession {
         }
         // The table stayed up overnight only when the player set it up on day 1.
         if dayIndex > 0, show?.attended.contains(dayIndex - 1) == true { total *= Balance.setupDayTwoShare }
+        if helper != nil { total *= Balance.helperSetupFactor }
         return total.rounded()
     }
 
@@ -1409,6 +1460,13 @@ final class ShowSession {
 
     func openTable() {
         if !opened, venue.kind != .store { store.useTableSupplies() }
+        if !opened, let hired = helper {
+            if !venue.tableRules { helper = nil }
+            else if !store.hireHelper(hired) {
+                helper = nil
+                note = hired == .friend ? "Your friend is not free today." : "You cannot pay a helper \(money(Balance.paidHelperFee))."
+            }
+        }
         if phase == .setup { departLoad() }
         table = stockItems.filter { bring.contains($0.id) && $0.market >= 0.5 }
         // The price is set now. A hot in-print sealed item at a high ask is a gouge, even if it never sells.
@@ -1447,12 +1505,78 @@ final class ShowSession {
 
     // MARK: Table
 
+    /// The share of arrivals who come to sell or to trade, not to buy.
+    private var nonBuyerShare: Double {
+        if let forced = testNonBuyerShare { return forced }
+        let sellers = venue.sellerShare + 0.03 * Double(store.reputationTier)
+        return min(1, sellers + (1 - sellers) * venue.crowd.tradeShare)
+    }
+
+    /// Tests only: a fixed share of arrivals who do not come to buy.
+    var testNonBuyerShare: Double?
+
+    /// The helper works the table: each arrival up to `end` that comes to buy gets served at the asking price, with no
+    /// haggle. A seller or a trader waits for the player, up to 30 minutes (docs/20-card-shows.md, A helper at the table).
+    func helperSells(until end: Double) {
+        guard helper != nil, hasTable, opened, phase == .floor || phase == .table else { return }
+        for time in arrivals where time <= end && !held.contains(time) {
+            if Double.random(in: 0..<1) < nonBuyerShare {
+                held.insert(time)
+            } else {
+                arrivals.removeAll { $0 == time }
+                helperServe()
+            }
+        }
+    }
+
+    /// One buyer at the helper. The buyer pays the asking price when it fits their budget, with the clerk's chance to
+    /// close the sale, and no haggle. A fake that the buyer sees ends the deal, and the player loses the standing.
+    private func helperServe() {
+        guard var v = makeBuyer() else { return }
+        strangerReputation(&v)
+        let items = v.buyItems
+        let ask = askingTotal(v)
+        guard !items.isEmpty, v.limit >= ask - 0.001, Double.random(in: 0..<1) < Balance.clerkSalesFactor else { return }
+        if let bad = items.first(where: { one in one.fake.map { Counterfeit.eyeballCatches($0) } ?? false }) {
+            fakeCaught(bad, contactID: nil)
+            walkedAway += 1
+            passed("\(v.name) told your helper that the \(bad.name) is fake, and walked.")
+            return
+        }
+        let pay = store.rollPayment(price: ask, contactID: nil, atStore: false, buyer: v.name)
+        if pay.walked || pay.scam {
+            if pay.scam {
+                for one in items { store.loseToScam(one.id, name: one.name, venue: venue.name) }
+                table.removeAll { one in items.contains { $0.id == one.id } }
+            } else {
+                walkedAway += 1
+            }
+            if !pay.line.isEmpty { passed(pay.line) }
+            return
+        }
+        for one in items {
+            let price = asking(one)
+            store.sellAtShow(one, price: price, at: venue.name)
+            sold.append((one.name, price))
+            table.removeAll { $0.id == one.id }
+            if let fake = one.fake {
+                store.recordBadSale(item: one.name, channel: venue.name, price: price, fake: fake, known: one.fakeKnown,
+                                    refunds: pay.refundsFakes, contactID: nil, sealed: one.kind == .sealed)
+            }
+        }
+        store.settlePayment(pay, item: items.map(\.name).joined(separator: " and "), venue: venue.name, price: ask)
+        helperSales += 1
+    }
+
     /// Brings the next person. The clock jumps to their arrival. People who waited more than half an hour left.
     func nextVisitor() {
         visitor = nil
         guard phase == .table else { return }
+        // A buyer who would wait too long goes to the helper. A seller or a trader still leaves.
+        helperSells(until: minute - 30)
         while let first = arrivals.first, first < minute - 30 {
             arrivals.removeFirst()
+            held.remove(first)
             missed += 1
         }
         guard let first = arrivals.first, first < closeMinute else {
@@ -1462,23 +1586,24 @@ final class ShowSession {
             return
         }
         arrivals.removeFirst()
+        let waited = held.remove(first) != nil
         minute = max(minute, first)
-        visitor = makeVisitor()
+        visitor = makeVisitor(nonBuyer: waited)
         if visitor == nil { nextVisitor() } else { store.save() }
     }
 
     /// Most people want to buy. Some want to trade, and some want to sell to the player. More sellers come at a
     /// higher reputation, because word gets around that the player pays fair. Some visitors are regulars.
-    private func makeVisitor() -> Visitor? {
-        let roll = Double.random(in: 0..<1)
+    private func makeVisitor(nonBuyer: Bool = false) -> Visitor? {
         let sellers = venue.sellerShare + 0.03 * Double(store.reputationTier)
+        let roll = nonBuyer ? Double.random(in: 0...nonBuyerShare) : Double.random(in: 0..<1)
         // A regular comes first, so a regular buyer can look for fresh stock (docs/29-packing-and-crowds.md).
         let regularID: String? = Double.random(in: 0..<1) < venue.regularShare ? regulars.popLast() : nil
         var v: Visitor?
         // With the showcase out, a whale comes more often. Some whales ask about a showcase card.
-        if showcaseOut, Double.random(in: 0..<1) < store.showcaseWhaleChance { v = makeWhale() }
+        if !nonBuyer, showcaseOut, Double.random(in: 0..<1) < store.showcaseWhaleChance { v = makeWhale() }
         // A show with many big spenders sends whales to the table (docs/20-card-shows.md, Show info).
-        if v == nil, !table.isEmpty, let w = venue.whaleShare, Double.random(in: 0..<1) < w { v = makeWhale(showcase: showcaseOut) }
+        if v == nil, !nonBuyer, !table.isEmpty, let w = venue.whaleShare, Double.random(in: 0..<1) < w { v = makeWhale(showcase: showcaseOut) }
         // At the store counter, the store showcase brings its own buyers.
         if v == nil, venue.kind == .store, Double.random(in: 0..<1) < store.storeShowcaseBuyerChance { v = makeStoreShowcaseBuyer() }
         // At the player's store, some people come with a job for the player (Model/CounterEvents.swift).
@@ -2632,6 +2757,9 @@ final class ShowSession {
     }
 
     #if DEBUG
+    /// Tests only: the arrival minutes of the rest of the day.
+    func testArrivals(_ times: [Double]) { arrivals = times }
+
     /// Tests only: puts this person at the table, even when the last visitor ended the session.
     func testSeat(_ v: Visitor) {
         phase = .table
@@ -2650,8 +2778,10 @@ final class ShowSession {
     func packUp() {
         visitor = nil
         approach = nil
-        missed += arrivals.count
+        // The helper leaves with the player: only a seller or a trader who waited counts as missed.
+        missed += helper == nil ? arrivals.count : arrivals.filter { held.contains($0) }.count
         arrivals.removeAll()
+        held.removeAll()
         phase = .summary
     }
 
@@ -2696,12 +2826,15 @@ final class ShowSession {
     }
 
     func spend(_ minutes: Double) {
-        if hasTable, opened, phase == .floor { awayMinutes += min(minutes, closeMinute - minute) }
+        // With a helper, the table is never empty.
+        if hasTable, opened, phase == .floor, helper == nil { awayMinutes += min(minutes, closeMinute - minute) }
         minute = min(closeMinute, minute + minutes)
+        helperSells(until: phase == .floor ? minute : minute - 30)
         ringRegister()
         let gone = arrivals.filter { $0 < minute - 30 }.count
         missed += gone
         arrivals.removeAll { $0 < minute - 30 }
+        held = held.filter { $0 >= minute - 30 }
         if isOver {
             openVendorID = nil
             approach = nil
@@ -3019,4 +3152,8 @@ struct ShowSessionSnapshot: Codable {
     var regulars: [String]
     /// Cards that lost condition to handling. Optional, so a saved visit from an older version still loads.
     var worn: [String]?
+    /// The helper at the table, what the helper sold, and the arrivals that wait for the player. Optional, as above.
+    var helper: ShowHelper?
+    var helperSales: Int?
+    var held: [Double]?
 }

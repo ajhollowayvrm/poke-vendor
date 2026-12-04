@@ -35,6 +35,7 @@ struct SetupStage: View {
                         .pickerStyle(.segmented)
                     }
                     PaymentPolicyPicker()
+                    if session.venue.tableRules { helperBox }
                     if session.venue.tableRules, store.hasUpgrade(.showcaseCase), !store.showcaseCards.isEmpty {
                         VStack(alignment: .leading, spacing: 4) {
                             Toggle(isOn: Bindable(session).showcaseBrought) {
@@ -110,6 +111,26 @@ struct SetupStage: View {
             }
             .controlSize(.large)
             .padding(16)
+        }
+    }
+
+    /// A helper works the table while the player walks the floor (docs/20-card-shows.md, A helper at the table).
+    private var helperBox: some View {
+        let options: [ShowHelper?] = [nil] + (store.friendCanHelp || session.helper == .friend ? [.friend] : []) + [.paid]
+        return VStack(alignment: .leading, spacing: 6) {
+            Text("HELPER").font(.system(size: 11, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
+            Picker("Helper", selection: Bindable(session).helper) {
+                ForEach(options, id: \.self) { option in
+                    Text(option.map { $0 == .friend ? "Friend" : "Paid · \(money(Balance.paidHelperFee))" } ?? "None").tag(option)
+                }
+            }
+            .pickerStyle(.segmented)
+            .disabled(session.opened)
+            Text(session.helper == nil
+                 ? "A helper sells at your asking price while you walk the floor. Setup takes \(Int(((1 - Balance.helperSetupFactor) * 100).rounded()))% less. A friend is free and helps one day in \(Balance.friendHelperGapDays). A paid helper costs \(money(Balance.paidHelperFee)) for each show day."
+                 : "Your helper sells to buyers at your asking price while you are on the floor. A seller or a trader waits for you, up to 30 minutes.")
+                .font(.caption)
+                .foregroundStyle(Theme.muted)
         }
     }
 

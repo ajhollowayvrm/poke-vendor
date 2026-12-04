@@ -836,6 +836,10 @@ Handling wear (Model/Supplies.swift): 3% for each declined look at an unsleeved 
 takes 0.5 off corners or edges (`handlingWearDrop`). No subgrade goes under 3 (`handlingWearFloor`). A sleeve costs
 one penny sleeve for each card, at the pack price, or at the rush price when the stock is short.
 
+Table helper (Model/Shows.swift): a friend is free, 1 show day in 28 days (`friendHelperGapDays`). A paid helper costs $90
+for each show day (`paidHelperFee`). The setup takes 60% of the time (`helperSetupFactor`). The helper closes a sale
+with the clerk chance (`clerkSalesFactor`, 85%).
+
 ## The save file
 
 | Value | Number |

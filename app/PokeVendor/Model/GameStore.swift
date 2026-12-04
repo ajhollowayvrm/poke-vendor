@@ -116,6 +116,8 @@ struct GameData: Codable {
     var lastLoadout: [String] = []
     /// The last bag of a walk-in at a show, by item ID.
     var lastBag: [String] = []
+    /// The last day a friend helped at a table (docs/20-card-shows.md, A helper at the table). Nil: never.
+    var friendHelperDay: Int?
     /// Reputation from deals today, and deal stories that come out later (docs/30-haggling-and-deal-reputation.md).
     var dealRep = DealRepState()
     var dealStories: [DealStory] = []
@@ -307,6 +309,7 @@ extension GameData {
         tableDays = v(.tableDays, tableDays)
         lastLoadout = v(.lastLoadout, lastLoadout)
         lastBag = v(.lastBag, lastBag)
+        friendHelperDay = v(.friendHelperDay, friendHelperDay)
         dealRep = v(.dealRep, dealRep)
         dealStories = v(.dealStories, dealStories)
         auctionPayouts = v(.auctionPayouts, auctionPayouts)

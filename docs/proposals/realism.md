@@ -428,6 +428,19 @@ Phase 5 (feature 2, built 2026-12-03):
 - **The summary text hides the subgrades.** A line says the card lost condition and the wear level, as the player
   cannot see a subgrade.
 
+Phase 6 (feature 4, built 2026-12-03):
+
+- **The theft chance is not 0.** The away time is 0 with a helper, as the plan says for the roll. The base chance of
+  `rollShowTheft` stays, because it covers the time that the player is at the table too.
+- **The helper also serves a buyer who would wait too long.** While the player deals at the table, a buyer who has
+  waited 30 minutes goes to the helper, so no buyer is missed. The plan names only the time on the floor.
+- **A seller or a trader who waits still counts as missed after 30 minutes.** The plan says "as a buyer waits now". The
+  helper decides at the time of the arrival whether it is a buyer (with the seller and trade shares of the crowd). A
+  waiting person is a seller or a trader when the player comes back.
+- **The helper does not haggle and does not score the deal.** No reputation, contact standing, or deal record comes from
+  a helper sale. The buyer must have a limit at or above the asking price. A buyer who sees a fake ends the deal.
+- **The picker.** The friend choice is not in the list when the friend is not free.
+
 ## 15. Answers on the error cards (AJ, 2026-12-03)
 
 The research gate wrote `tools/export/errors.json`. AJ answered three questions:

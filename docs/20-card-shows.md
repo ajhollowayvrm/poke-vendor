@@ -103,6 +103,27 @@ they came.
   buyers, up to 30% more. Regulars pass on stale stock. See
   [29-packing-and-crowds.md](29-packing-and-crowds.md).
 
+### A helper at the table
+
+At a show or a meet with a table, the player can bring a helper. The setup screen has the choice. The helper works the
+table while the player walks the floor.
+
+| Helper | Cost | Limit |
+| --- | --- | --- |
+| A friend | Free | 1 show day in 28 days. A 2-day show uses 2 of those days, so a friend does day 1 only |
+| A paid helper | $90 for each show day, from personal cash when the table opens | None |
+
+- The setup takes 60% of the time.
+- A buyer who comes while the player is on the floor goes to the helper. The helper sells at the asking price with no
+  haggle. The buyer must have a budget for the price. The chance to close is the clerk chance, 85%. The payment method
+  rolls as it does at the table.
+- A seller or a trader waits for the player, up to 30 minutes, then leaves and counts as missed. If the player comes back
+  in time, the person is still there.
+- A buyer who would wait more than 30 minutes while the player deals at the table also goes to the helper. No buyer
+  counts as missed while a helper is at the table.
+- The time with no one at the table is 0, so the theft roll uses no away time. The base theft chance stays.
+- The summary shows how many sales the helper made. A saved visit keeps the helper.
+
 ### Visitors at the table
 
 People come to the table one at a time, and the show clock jumps to
@@ -227,7 +248,8 @@ because this is where most vintage turns up.
 - **Slabs** are PSA or CGC, grade 6 to 10, at the graded price.
 - **Time:** looking over a table the first time takes 15 minutes. A
   buy takes 5 minutes, and asking for a deal takes 2. Buyers who come
-  to the player's table meanwhile leave after half an hour.
+  to the player's table meanwhile leave after half an hour. A helper
+  serves them instead.
 - Each item can be asked about once.
 
 ### Trading with vendors

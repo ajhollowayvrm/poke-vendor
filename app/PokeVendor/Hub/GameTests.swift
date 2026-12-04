@@ -48,6 +48,7 @@ final class GameTests {
         timed("lease renewal", leaseRenewal)
         timed("rival shop", rivalShop)
         timed("handling wear", handlingWear)
+        timed("table helper", tableHelper)
         timed("floor", floor)
         timed("account", businessAccount)
         timed("counter", counterEvents)
@@ -6253,6 +6254,76 @@ final class GameTests {
         check(store.card(id)?.condition == after && session.worn.count == 1, "a sleeved card wore at the table")
         session.packUp()
         store.finishEncounter(session)
+    }
+
+    /// A helper works the table while the player walks the floor: buyers get the asking price, sellers wait, and no buyer is
+    /// missed. A friend helps one day in 28. A paid helper costs $90. The setup takes 40% less.
+    private func tableHelper() {
+        fresh()
+        // The friend: free, one day in 28.
+        let cash = store.cash
+        check(store.friendCanHelp && store.hireHelper(.friend) && store.cash == cash && !store.friendCanHelp && !store.hireHelper(.friend),
+              "the friend was not free once, or helped twice in a row")
+        store.data.day += Balance.friendHelperGapDays - 1
+        check(!store.friendCanHelp, "the friend helped after 27 days")
+        store.data.day += 1
+        check(store.friendCanHelp, "the friend did not come back after 28 days")
+        // The paid helper: $90 from personal cash, as a show fee.
+        check(store.hireHelper(.paid) && abs(cash - store.cash - Balance.paidHelperFee) < 0.001
+              && store.data.ledger.last { $0.category == .showFees }?.amount == -Balance.paidHelperFee, "the paid helper did not cost \(Balance.paidHelperFee)")
+        for print in prismatic.filter({ ($0.market ?? 0) > 5 && ($0.market ?? 0) < 60 }).prefix(30) { store.addTestCard(print) }
+        func session(_ sellerShare: Double = 0.22) -> ShowSession {
+            var venue = Venue(kind: .meet, name: "Test meet", open: 10, close: 16, hours: 6, visitorsMean: 40, hasFloor: true, hasTable: true)
+            venue.sellerShare = sellerShare
+            store.data.hour = 10
+            return ShowSession(venue: venue, store: store, vendors: [], regulars: [])
+        }
+        // The setup takes 40% less.
+        let plain = session()
+        let setup = plain.setupMinutes(plain.loadItems)
+        plain.helper = .paid
+        check(abs(plain.setupMinutes(plain.loadItems) - setup * Balance.helperSetupFactor) <= 1, "a helper did not cut the setup to 60%")
+        // Two hours on the floor with a helper who serves every arrival as a buyer: nobody is missed, and the helper sells.
+        let day = session()
+        day.helper = .paid
+        day.testNonBuyerShare = 0
+        day.markup = 0.9
+        let fees = store.data.ledger.filter { $0.category == .showFees }.count
+        day.openTable()
+        check(day.helper == .paid && store.data.ledger.filter { $0.category == .showFees }.count == fees + 1
+              && store.data.ledger.last { $0.category == .showFees }?.amount == -Balance.paidHelperFee, "opening the table did not pay the helper")
+        day.walkFloor()
+        day.testArrivals((1...40).map { day.minute + Double($0) * 3 })
+        let raw = store.data.raw.count
+        day.spend(120)
+        check(day.phase == .floor && day.missed == 0 && day.helperSales >= 1 && store.data.raw.count < raw && day.sold.count >= day.helperSales,
+              "a walk of 2 hours with a helper missed a buyer, or the helper sold nothing (\(day.missed) missed, \(day.helperSales) sold)")
+        // The saved visit keeps the helper.
+        let loaded = ShowSession(snapshot: day.snapshot(), store: store)
+        check(loaded.helper == .paid && loaded.helperSales == day.helperSales, "a saved visit lost the helper")
+        day.packUp()
+        store.finishEncounter(day)
+        // A seller waits for the player, up to 30 minutes. Then the seller leaves.
+        let wait = session(1)
+        wait.helper = .friend
+        wait.openTable()
+        wait.walkFloor()
+        wait.testArrivals([wait.minute + 5, wait.minute + 10])
+        wait.spend(20)
+        check(wait.held.count == 2 && wait.missed == 0 && wait.helperSales == 0, "the helper took a seller, or counted one as missed")
+        wait.backToTable()
+        check(wait.held.count < 2 && wait.missed == 0, "a waiting seller was not at the table when the player came back")
+        wait.packUp()
+        store.finishEncounter(wait)
+        let late = session(1)
+        late.helper = .paid
+        late.openTable()
+        late.walkFloor()
+        late.testArrivals([late.minute + 5, late.minute + 10])
+        late.spend(60)
+        check(late.missed == 2 && late.held.isEmpty, "a seller who waited over 30 minutes was not missed")
+        late.packUp()
+        store.finishEncounter(late)
     }
 
     /// Plays one show, meet, or counter session with simple moves. The load must fit its bins, and every item that

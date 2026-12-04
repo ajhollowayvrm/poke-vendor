@@ -38,6 +38,11 @@ struct SummaryStage: View {
                             .font(.caption.monospaced())
                             .foregroundStyle(Theme.muted)
                     }
+                    if session.helperSales > 0 {
+                        Text("Your helper made \(session.helperSales) sale\(session.helperSales == 1 ? "" : "s") while you walked the floor")
+                            .font(.caption.monospaced())
+                            .foregroundStyle(Theme.muted)
+                    }
                     if session.politePasses > 0 {
                         Text("\(session.politePasses) passed on good terms").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                     }
