@@ -855,7 +855,7 @@ struct CardStoreView: View {
         let rise = old > 0 ? (offer.rent / old - 1) * 100 : 0
         return VStack(alignment: .leading, spacing: 6) {
             Text("THE LANDLORD'S OFFER").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
-            Text("New rent \(money(offer.rent)) a period, up \(String(format: "%.1f", rise))% from \(money(old)). It starts on day \((s.lease?.endDay ?? 0) + 1).\(offer.high ? " This is a high ask." : "")")
+            Text("New rent \(money(s.paidRent(offer.rent))) a period, up \(String(format: "%.1f", rise))% from \(money(s.paidRent(old))). It starts on day \((s.lease?.endDay ?? 0) + 1).\(offer.high ? " This is a high ask." : "")")
                 .font(.subheadline).foregroundStyle(offer.high ? Theme.orange : Theme.cyan)
             if offer.accepted {
                 Text("You accepted this rent.").font(.caption).foregroundStyle(Theme.muted)

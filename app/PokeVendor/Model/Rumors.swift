@@ -52,7 +52,10 @@ struct TradeWant: Hashable, Codable {
             default: return Balance.modernEras.contains(era)
             }
         case .set: return item.setSlug == value
-        case .pokemon: return item.kind == .card && item.name.localizedCaseInsensitiveContains(value)
+        case .pokemon:
+            // A whole word: "Mew" does not match "Mewtwo".
+            let word = "\\b" + NSRegularExpression.escapedPattern(for: value) + "\\b"
+            return item.kind == .card && item.name.range(of: word, options: [.regularExpression, .caseInsensitive]) != nil
         }
     }
 

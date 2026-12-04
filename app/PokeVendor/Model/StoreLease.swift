@@ -79,7 +79,10 @@ extension StoreLocation {
 
 extension CardStoreState {
     /// Rent for each 28 days.
-    var rent: Double { ((lease?.rent ?? location.rent) * spaceRentFactor).rounded() }
+    var rent: Double { paidRent(lease?.rent ?? location.rent) }
+
+    /// The rent that the store pays for a lease rent: the lease rent times the space factor.
+    func paidRent(_ leaseRent: Double) -> Double { (leaseRent * spaceRentFactor).rounded() }
 }
 
 @MainActor
@@ -99,7 +102,7 @@ extension GameStore {
     /// The rent of the next payment: the offered rent when the renewal comes first.
     func nextRentDue(_ s: CardStoreState) -> Double {
         guard let lease = s.lease, let offer = lease.offer, let days = daysUntilStoreRent, lease.endDay <= data.day + days else { return s.rent }
-        return (offer.rent * s.spaceRentFactor).rounded()
+        return s.paidRent(offer.rent)
     }
 
     /// Sends the landlord's offer for the next term once, `leaseOfferDays` before the end. Returns the End Day line.
@@ -114,7 +117,7 @@ extension GameStore {
         lease.offer = offer
         s.lease = lease
         data.cardStore = s
-        return ["The landlord of \(s.name) sent an offer for the next term: rent \(money(offer.rent)), up from \(money(lease.rent)). Answer in the store screen before day \(lease.endDay + 1)."]
+        return ["The landlord of \(s.name) sent an offer for the next term: rent \(money(s.paidRent(offer.rent))), up from \(money(s.paidRent(lease.rent))). Answer in the store screen before day \(lease.endDay + 1)."]
     }
 
     /// The player accepts the offer. The rent in it starts on the renewal day.
@@ -123,7 +126,7 @@ extension GameStore {
         offer.accepted = true
         s.lease?.offer = offer
         data.cardStore = s
-        log("You accepted the new rent of \(money(offer.rent)) for \(s.name). It starts on day \((s.lease?.endDay ?? 0) + 1).")
+        log("You accepted the new rent of \(money(s.paidRent(offer.rent))) for \(s.name). It starts on day \((s.lease?.endDay ?? 0) + 1).")
         save()
     }
 
@@ -138,9 +141,9 @@ extension GameStore {
         let text: String
         if Double.random(in: 0..<1) < chance {
             offer.rent = (lease.rent + (offer.rent - lease.rent) / 2).rounded()
-            text = "The landlord of \(s.name) agreed to a smaller rise. The new rent is \(money(offer.rent))."
+            text = "The landlord of \(s.name) agreed to a smaller rise. The new rent is \(money(s.paidRent(offer.rent)))."
         } else {
-            text = "The landlord of \(s.name) said no. The offer stands at \(money(offer.rent))."
+            text = "The landlord of \(s.name) said no. The offer stands at \(money(s.paidRent(offer.rent)))."
         }
         s.lease?.offer = offer
         data.cardStore = s

@@ -458,10 +458,10 @@ struct GradeSheet: View {
                         }
                         // A PSA card worth more than the level's cap after grading costs an upcharge. Full width, under the row.
                         if company == .psa, let up = store.psaUpcharge(tier: tier.name, value: tenValue(card)) {
-                            Text("Upcharge if PSA 10: +\(money(up.fee)), to \(up.tier.name)").font(.caption.monospaced()).foregroundStyle(Theme.orange)
+                            Text("Upcharge if PSA 10: est. +\(money(up.fee)), to \(up.tier.name). The bill can differ.").font(.caption.monospaced()).foregroundStyle(Theme.orange)
                         }
                         if company == .psa, let nine = card.scoped({ Quotes.price(of: $0, graded: "psa9") }), let up = store.psaUpcharge(tier: tier.name, value: nine) {
-                            Text("Upcharge if PSA 9: +\(money(up.fee)), to \(up.tier.name)").font(.caption.monospaced()).foregroundStyle(Theme.orange)
+                            Text("Upcharge if PSA 9: est. +\(money(up.fee)), to \(up.tier.name). The bill can differ.").font(.caption.monospaced()).foregroundStyle(Theme.orange)
                         }
                         }
                     }

@@ -2828,8 +2828,8 @@ final class ShowSession {
     func packUp() {
         visitor = nil
         approach = nil
-        // The helper leaves with the player: only a seller or a trader who waited counts as missed.
-        missed += helper == nil ? arrivals.count : arrivals.filter { held.contains($0) }.count
+        // Every arrival that is left counts as missed, with or without a helper: a waiting seller, a waiting buyer, and a later arrival.
+        missed += arrivals.count
         arrivals.removeAll()
         held.removeAll()
         phase = .summary

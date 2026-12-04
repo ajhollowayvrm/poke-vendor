@@ -128,6 +128,12 @@ enum Quotes {
     /// The player looked up the true price of this item today.
     static func isRevealed(_ key: String) -> Bool { !dealerView && !lookups.isEmpty && lookups[key] == PriceCycle.today }
 
+    /// The player looked up the true price of this print (its own key or the key of the print that is shown). The keys are
+    /// built only when a lookup exists, because this runs for each card of a total.
+    static func isRevealed(_ print: CardPrint, shown: CardPrint) -> Bool {
+        !dealerView && !lookups.isEmpty && (lookups[print.quoteKey] == PriceCycle.today || lookups[shown.quoteKey] == PriceCycle.today)
+    }
+
     /// One roll in -1...1 for an item and a week. The hash is stable between launches (FNV-1a in `PriceCycle.hash`,
     /// then the run's seed). It never holds the grade.
     static func roll(_ id: String) -> Double {
@@ -180,7 +186,7 @@ enum Quotes {
         guard Balance.quotesOn else { return (print.market ?? 0) * wear.valueFactor }
         let shown = seenPrint(print)
         let id = shown.quoteKey
-        guard !isRevealed(print.quoteKey), !isRevealed(id) else { return (shown.market ?? 0) * wear.valueFactor }
+        guard !isRevealed(print, shown: shown) else { return (shown.market ?? 0) * wear.valueFactor }
         return cached(id, base: shown.baseMarket, "w" + wear.rawValue) {
             let base = shown.market(day: quoteDay) ?? 0
             return money(base * wear.valueFactor * band(spread(of: shown, wear: wear, nearMint: base), id: id))
@@ -193,7 +199,7 @@ enum Quotes {
         guard Balance.quotesOn else { return print.gradedPrice(key) }
         let shown = seenPrint(print)
         let id = shown.quoteKey
-        guard !isRevealed(print.quoteKey), !isRevealed(id) else { return shown.gradedPrice(key) }
+        guard !isRevealed(print, shown: shown) else { return shown.gradedPrice(key) }
         let value = cached(id, base: shown.baseMarket, "g" + key) { gradedQuote(of: shown, graded: key) ?? -1 }
         return value < 0 ? nil : value
     }
@@ -295,13 +301,15 @@ extension OwnedCard {
     /// cannot see yet is quoted as the normal print.
     var seenRealPrice: Double {
         guard Balance.quotesOn else { return realMarket }
+        // Only an error print needs the scope. A normal print is the common case in a total over thousands of cards.
+        guard print.isErrorCard else { return quotedRealPrice }
         return Quotes.withErrors(known: errorKnown) { quotedRealPrice }
     }
 
     private var quotedRealPrice: Double {
         let print = Quotes.seenPrint(self.print)
         guard let grade else { return Quotes.price(of: print, wear: condition.wear) }
-        if Quotes.isRevealed(self.print.quoteKey) || Quotes.isRevealed(print.quoteKey) {
+        if Quotes.isRevealed(self.print, shown: print) {
             var shown = self
             shown.print = print
             return shown.realMarket

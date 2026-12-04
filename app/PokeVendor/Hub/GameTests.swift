@@ -1819,8 +1819,13 @@ final class GameTests {
         store.data.day = lease.endDay - Balance.leaseOfferDays - 1
         check(store.storeRentDue().isEmpty && store.cardStore?.lease?.offer == nil, "an offer came before 60 days")
         store.data.day += 1
+        let spaceWas = store.data.cardStore?.growth.space ?? 0
+        store.data.cardStore?.growth.space = 3
         let lines = store.storeRentDue()
+        store.data.cardStore?.growth.space = spaceWas
         guard let offer = store.cardStore?.lease?.offer else { return check(false, "no offer 60 days before the end") }
+        let paid = (offer.rent * (1 + Balance.spaceRentStep * 3)).rounded()
+        check(paid > offer.rent && lines.first?.contains(money(paid)) == true, "the offer line shows the rent before the space factor")
         check(lines.count == 1 && offer.rent > lease.rent && offer.rent <= (lease.rent * 1.16).rounded(), "the offer rent \(offer.rent) is outside the rise range")
         check(offer.high || offer.rent <= (lease.rent * 1.026).rounded(), "a normal offer rose more than 2.6%")
         check(store.storeRentDue().isEmpty && store.cardStore?.lease?.offer == offer, "a second offer came")
@@ -6379,6 +6384,15 @@ final class GameTests {
         check(wait.held.count < 2 && wait.missed == 0, "a waiting seller was not at the table when the player came back")
         wait.packUp()
         store.finishEncounter(wait)
+        // Pack-up counts every arrival that is left as missed, also with a helper (buyers that have not come yet included).
+        let leftOver = session()
+        leftOver.helper = .paid
+        leftOver.openTable()
+        leftOver.walkFloor()
+        leftOver.testArrivals([leftOver.minute + 5, leftOver.minute + 10, leftOver.minute + 15])
+        leftOver.packUp()
+        check(leftOver.missed == 3, "pack-up with a helper counted \(leftOver.missed) of 3 arrivals as missed")
+        store.finishEncounter(leftOver)
         let late = session(1)
         late.helper = .paid
         late.openTable()
@@ -6488,6 +6502,9 @@ final class GameTests {
               && TradeWant(kind: .era, value: "modern").matches(item("x", slug: modern)) && TradeWant(kind: .set, value: "abc").matches(item("x", slug: "abc"))
               && TradeWant(kind: .pokemon, value: "Charizard").matches(item("Charizard ex")) && !TradeWant(kind: .pokemon, value: "Charizard").matches(item("Rattata")),
               "a trade want matched the wrong items")
+        let mewWant = TradeWant(kind: .pokemon, value: "Mew")
+        check(mewWant.matches(item("Mew ex")) && !mewWant.matches(item("Mewtwo ex")), "a want for Mew matched Mewtwo")
+        check(TradeWant(kind: .pokemon, value: "mew").matches(item("Dark Mew-GX")), "a want matched a name in a different case")
         bait.testWant(TradeWant(kind: .pokemon, value: "Charizard"))
         let wanted = item("Charizard"), unwanted = item("Rattata")
         let withWant = (0..<600).filter { _ in bait.pick([wanted, unwanted], want: bait.tradeWant)?.id == wanted.id }.count
@@ -6869,6 +6886,13 @@ final class GameTests {
         check(item.shownSpread == card.quoteSpread && item.quotedText == quoteText(card.seenRealPrice, spread: card.quoteSpread),
               "the show item does not show the quote of the card")
         check(abs(item.dealQuoted - item.quoted) < 0.001, "a plain item deals at a price other than its quote")
+        // A showcase price is the price of the player: the quote ratio does not scale it.
+        var showcased = item
+        showcased.showcase = true
+        showcased.showcasePrice = item.quoted * 10
+        check(abs(showcased.dealQuoted - item.quoted * 10) < 0.001, "the quote ratio changed a showcase price")
+        showcased.showcasePrice = item.quoted * 0.1
+        check(abs(showcased.dealQuoted - item.quoted) < 0.001, "a low showcase price lowered the quote of a showcase item")
         check(abs(stream.quoted - card.seenRealPrice) < 0.01 && abs(stream.market - card.realMarket) < 0.001, "the stream item holds the wrong price")
         let rip = RipCard(print: print, energy: nil)
         check(abs(rip.seen - Quotes.price(of: print, wear: rip.condition.wear)) < 0.001 && rip.seenText == quoteText(rip.seen, spread: print.quoteSpread(wear: rip.condition.wear)), "the rip card shows the wrong price")

@@ -230,8 +230,13 @@ extension FloorListing {
 }
 
 extension ShowItem {
-    /// What the item counts for in a deal, as the player sees it: the quote, with the PC premium or the showcase price.
-    var dealQuoted: Double { dealMarket * (quoteRatio ?? 1) }
+    /// What the item counts for in a deal, as the player sees it: the quote, with the PC premium. A showcase item counts at
+    /// the higher of its quote and its showcase price. The ratio applies to the market part only, not to a price that the
+    /// player set.
+    var dealQuoted: Double {
+        if showcase, let showcasePrice { return max(quoted, showcasePrice) }
+        return dealMarket * (quoteRatio ?? 1)
+    }
 }
 
 extension Visitor {

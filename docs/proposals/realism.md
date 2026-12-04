@@ -604,14 +604,14 @@ Review fixes, 2026-12-04 (features 2 to 10):
 
 - **A. The helper and the player sell one item once.** `helperServe` skips a buyer whose items are in the deal of the
   visitor at the table (`buyItems` and `giveItems`). `accept` stops a buy or a trade with a note when an item is not on
-  the table. `sellAtShow` returns when the item is in no stock list. Test: "table helper".
+  the table. `sellAtShow` returns when the item is in no stock list. Test: "tableHelper".
 - **B. A legacy store gets no rent rise.** `leaseOfferDue` needs a business state that is not legacy. No business state
-  means a legacy store. Test: "lease renewal".
+  means a legacy store. Test: "leaseRenewal".
 - **C. A missing item is not store stock.** `storeBreakInEndDay` and `storeStockValue` skip it, so a break-in and the
   rider claim do not count it. Test: "break-in".
 - **D. A reversal lowers the quarter of the sale.** `PaymentReversal.saleDay` (optional) holds the day of the sale.
   `noteUnreported` subtracts from that quarter and stops at 0. A reversal from an old save has no day and uses the
-  current quarter. Test: "taxes".
+  current quarter. Test: "taxAudit".
 - **E. The calendar shows the want of each show day.** A two-day show with two different wants shows both, by weekday.
   The session reads the want of the current day, so the two agree.
 
@@ -647,7 +647,17 @@ Second review fixes, 2026-12-04 (items 1 to 5):
   ownership for a card of the player (`Quotes.seenPrint`, `Quotes.withErrors`, `OwnedCard.errorKnown`). A dealer and a
   buyer use the true price. Goods that the player does not own use `Quotes.asListing`. Test: "errorCards".
 - **M5. The tax box shows the next roll.** `auditChanceAtNextDate` counts the current quarter, because the roll at the
-  end of the quarter uses it. `auditChance` stays the chance of a roll on the day. Test: "taxes".
+  end of the quarter uses it. `auditChance` stays the chance of a roll on the day. Test: "taxAudit".
+- **M6. A trade want matches a whole word.** `TradeWant.matches` finds the name as a word, so "Mew" does not match
+  "Mewtwo". Test: "rumorsAndBait".
+- **M7. The PSA upcharge preview is marked "est.".** The grader decides the upcharge from the true value. The preview
+  uses the quote, so it says "est." and "The bill can differ." The model keeps the true value. Test: none (text only).
+- **M8. The lease offer shows the rent with the space factor.** The offer line, the accept line, the negotiate line, and
+  the store screen show `CardStoreState.paidRent`, the rent that the store pays. Test: "leaseRenewal".
+- **M9. A showcase price is not scaled by the quote ratio.** `ShowItem.dealQuoted` for a showcase item is the higher of
+  its quote and its showcase price. Test: "quoteViews".
+- **M10. Pack-up with a helper counts every arrival that is left as missed.** A waiting buyer and a later arrival count,
+  the same as without a helper. Test: "tableHelper".
 
 ## 15. Answers on the error cards (AJ, 2026-12-03)
 

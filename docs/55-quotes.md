@@ -174,7 +174,7 @@ The helpers are in `Support/QuotedPrice.swift`.
   price.
 - **The cache.** `Quotes.cached` holds a quote for each print, wear or grade, and base price. It clears when the price
   version, the day, the flag, the subscription, or the lookups change. A total over 3,000 cards and 500 slabs takes
-  about 2 ms more than the true total (`-bench`: "totals").
+  about 4 ms more than the true total (`-bench`: "totals": 3.2 ms true, 7.0 ms seen, after the dealer and error views).
 - **A test that turns the flag on or off** sets it back to on at the end. The memoized totals do not clear when the
   flag changes, so such a test changes the data first.
 
@@ -192,3 +192,6 @@ The helpers are in `Support/QuotedPrice.swift`.
   normal print (`Quotes.seenPrint`). A card of the player reads them inside `Quotes.withErrors(known: errorKnown)`
   (`OwnedCard.seenRealPrice`, `seenRaw`, `scoped`). Goods that the player does not own (a table, a lot) read them inside
   `Quotes.asListing`. A dealer and a buyer use the true price. The cache key holds the dealer view and the error view.
+- **The PSA upcharge preview is an estimate.** The grader decides the upcharge from the true value of the card
+  (`psaUpcharge(tier:value: card.market)`). The grading sheet shows a preview from the quote, marked "est." with the line
+  "The bill can differ." The model keeps the true value, so the screen does not show the true price.
