@@ -182,6 +182,8 @@ extension GameStore {
         var lines: [String] = []
         var list = staff
         guard !list.isEmpty else { return [] }
+        // The standard clerk of an older save has no staff list. Writing one would turn on theft and sick days.
+        guard data.cardStore?.business?.staff != nil else { return [] }
         let manager = hasManager
         for i in list.indices {
             list[i].morale = weekEndMorale(list[i], openDays: openDays, manager: manager)

@@ -1668,8 +1668,13 @@ final class GameTests {
         store.data.cardStore = old
         store.updateBusiness { _ in }
         check(store.business.legacy, "an older store is not legacy")
-        for _ in 0..<20 { nextDay() }
+        for _ in 0..<22 { nextDay() }
         check(store.business.awareness >= Balance.bizAwarenessBase - 0.5, "a legacy store's awareness fell to \(store.business.awareness)")
+        // The legacy clerk keeps the old rules: three week ends and a clerk toggle write no staff list.
+        check(store.data.cardStore?.business?.staff == nil, "a legacy store got a staff list after 3 weeks")
+        store.setClerk(false); store.setClerk(true)
+        check(store.data.cardStore?.business?.staff == nil, "turning the legacy clerk back on wrote a staff list")
+        check(store.staff.count == 1, "the legacy clerk is gone after the toggle")
     }
 
     /// A tier sets the price. An order on terms costs no cash now and makes a bill. A bill paid late puts the account on

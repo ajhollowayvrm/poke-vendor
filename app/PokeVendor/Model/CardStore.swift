@@ -420,7 +420,8 @@ extension GameStore {
         guard var s = data.cardStore, s.clerk != on else { return }
         s.clerk = on
         var b = s.business ?? { var x = BusinessState(); x.legacy = true; return x }()
-        b.staff = on ? [.standard] : []
+        // A legacy store keeps no staff list for its clerk, so the clerk keeps the old rules (no theft, no sick days).
+        b.staff = on ? (b.legacy ? nil : [.standard]) : []
         s.business = b
         data.cardStore = s
         log(on ? "Hired a clerk for \(s.name) at \(money(Employee.standard.wage * storeHoursLength)) a day." : "Let the clerk at \(s.name) go.")
