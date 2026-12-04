@@ -41,7 +41,9 @@ struct VendorTradeSheet: View {
                                                 Text("mkt \(quoteText(seen, spread: item.quoteSpread))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                                             }
                                         }
+                                        GoodsChevron(goods: item.goods)
                                     }
+                                    .goodsDetailTap(item: item)
                                 }
                             }
                         }

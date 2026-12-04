@@ -122,6 +122,11 @@ extension HubView {
                 store.addTestCash(5_000)
                 store.testUnlockPlug()
                 nav.path = [.buy]
+            case "gameshop", "antique":
+                // A store trip that stops at a game shop (its "Just came in" list) or at the antique mall.
+                store.startRun()
+                store.addTestCash(2_000)
+                if store.startStoreTrip(to: args[i + 1] == "gameshop" ? .castle : .antiqueMall) { nav.storeRun = StoreRunSession() }
             case "callouts":
                 // A Known player with a social account, hidden acts that came out, a false callout, and a record.
                 store.startRun()

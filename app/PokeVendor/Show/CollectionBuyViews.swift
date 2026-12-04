@@ -132,8 +132,9 @@ struct CollectionPanel: View {
                 }
                 Spacer()
                 Text(quoteText(piece.seen, spread: piece.quoteSpread)).font(.caption.monospaced())
+                GoodsChevron(goods: piece.goods)
             }
-            .contentShape(Rectangle())
+            .goodsDetailTap(item: VendorItem(goods: piece.goods, price: 0, market: piece.market, looksOff: piece.looksOff))
         }
         .buttonStyle(.plain)
     }
@@ -493,7 +494,9 @@ struct EbayLotSheet: View {
                         }
                         Spacer()
                         Text(quoteText(piece.seen, spread: piece.quoteSpread)).font(.caption.monospaced())
+                        GoodsChevron(goods: piece.goods)
                     }
+                    .goodsDetailTap(item: VendorItem(goods: piece.goods, price: 0, market: piece.market, looksOff: piece.looksOff))
                 }
                 Text("Bulk: \(listing.lot.bulkCount) cards. Front and back photos of every card.").font(.caption).foregroundStyle(Theme.muted)
             }

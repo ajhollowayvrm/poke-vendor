@@ -197,11 +197,14 @@ struct Cut: Codable, Hashable {
 
     /// A cut from the factory. Top to bottom is less even than left to right, and the back is the least even.
     /// The spreads are fitted to the real grade populations of modern sets (docs/10-grading.md, Measured grade rates).
-    static func random() -> Cut {
+    static func random() -> Cut { random(widen: 1, limit: 80) }
+
+    /// A cut with the spreads times `widen`. `limit` is the worse side of a share, so 75 is 75/25 at worst.
+    static func random(widen: Double, limit: Int) -> Cut {
         func share(_ spread: Double) -> Int {
             // A normal random value (Box-Muller).
             let z = sqrt(-2 * log(Double.random(in: 0.0001..<1))) * cos(2 * .pi * Double.random(in: 0..<1))
-            return max(20, min(80, Int((50 + z * spread).rounded())))
+            return max(100 - limit, min(limit, Int((50 + z * spread * widen).rounded())))
         }
         return Cut(frontLR: share(3.6), frontTB: share(5.3), backLR: share(7), backTB: share(7))
     }
@@ -373,6 +376,13 @@ struct Condition: Codable, Hashable {
         c.corners = max(5, c.corners - Double(Int.random(in: 0...2)) * 0.5)
         c.edges = max(5, c.edges - Double(Int.random(in: 0...2)) * 0.5)
         return c
+    }
+
+    /// A single bought online. The player cannot hold it before it arrives, so its centering varies about twice as
+    /// much as a second-hand card. The worst front is 75/25. Corners, edges, and surface are as in `secondHand()`.
+    static func online() -> Condition {
+        let c = secondHand()
+        return Condition(cut: .random(widen: 2, limit: 75), corners: c.corners, edges: c.edges, surface: c.surface)
     }
 }
 

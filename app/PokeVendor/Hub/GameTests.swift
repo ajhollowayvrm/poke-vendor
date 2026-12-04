@@ -92,6 +92,7 @@ final class GameTests {
         timed("distro", distro)
         timed("retail", retail)
         timed("online", online)
+        timed("onlineCentering", onlineCentering)
         timed("ripship", ripShip)
         timed("sealedUpgrades", sealedUpgrades)
         timed("sealedSizes", sealedSizes)
@@ -4948,6 +4949,18 @@ final class GameTests {
 
     /// Sealed product phase 3: cancellations, drawings and claims, the checkout bot, Target.com gating, alerts, and
     /// waiting for the vendor (docs/proposals/sealed-product, Part A 7.1: T4, T5, T12).
+    /// An online single varies more in centering than a second-hand card, and stays a real card (75/25 at worst).
+    private func onlineCentering() {
+        func meanOff(_ roll: () -> Condition) -> Double {
+            (0..<2000).map { _ in let c = roll().cut; return Double(abs(c.frontLR - 50) + abs(c.frontTB - 50)) }.reduce(0, +) / 2000
+        }
+        let held = meanOff { .secondHand() }
+        let web = meanOff { .online() }
+        check(web > held * 1.5, "the online centering was \(web) off, the second-hand \(held)")
+        check((0..<2000).allSatisfy { _ in let c = Condition.online().cut; return Cut.worse(c.frontLR) <= 75 && Cut.worse(c.frontTB) <= 75 },
+              "an online card was worse than 75/25 on the front")
+    }
+
     private func online() {
         fresh()
         guard let product = SetLibrary.catalog.first(where: { $0.isInPrint && $0.msrp != nil && !$0.isStoreExclusive }) else {

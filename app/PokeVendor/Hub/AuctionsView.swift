@@ -165,8 +165,9 @@ struct AuctionsView: View {
 
     private func lotRow(_ lot: AuctionLot) -> some View {
         let view = store.lotView(lot)
+        let detail = VendorItem(goods: lot.goods, price: view.bid, market: lot.market)
         return HStack(alignment: .top, spacing: 10) {
-            GoodsImage(item: VendorItem(goods: lot.goods, price: view.bid, market: lot.market), contentsKey: lot.id.uuidString)
+            GoodsImage(item: detail, contentsKey: lot.id.uuidString)
                 .frame(width: 44, height: 62)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
@@ -196,7 +197,9 @@ struct AuctionsView: View {
                         .disabled(!store.canBuyNow(lot))
                 }
             }
+            GoodsChevron(goods: lot.goods)
         }
+        .goodsDetailTap(item: detail)
         .padding(10)
         .background(Theme.surface)
         .framed()

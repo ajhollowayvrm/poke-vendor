@@ -44,6 +44,8 @@ in real life:
   delivery time (see "Where bought product goes" below).
 
 eBay and Facebook Marketplace sell singles too, not only sealed product.
+An online single shows no condition, and its centering varies more than
+a card the player can hold (`Condition.online()`, 75/25 at worst).
 
 eBay and Facebook Marketplace have the best deals of all the channels.
 They also have the highest chance of a fake or a resealed product (see

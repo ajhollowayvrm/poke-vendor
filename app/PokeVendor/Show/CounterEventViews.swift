@@ -211,7 +211,10 @@ struct CounterEventPanel: View {
                 GoodsDetail(goods: goods, tool: store.data.centeringTool)
                 Text("market \(quoteText(goods.seen(market), spread: goods.quoteSpread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
             }
+            Spacer(minLength: 0)
+            GoodsChevron(goods: goods)
         }
+        .goodsDetailTap(item: VendorItem(goods: goods, price: 0, market: market))
     }
 
     private func wide(_ title: String, primary: Bool = false, tint: Color = Theme.cyan, action: @escaping () -> Void) -> some View {

@@ -419,11 +419,7 @@ struct VisitorCard: View {
                         }
                         Text(item.detail).font(.caption.monospaced()).foregroundStyle(Theme.muted)
                         if let c = item.condition {
-                            HStack(spacing: 6) {
-                                WearText(wear: c.wear)
-                                Text("·").font(.caption).foregroundStyle(Theme.muted)
-                                CutLine(reading: .front(c.cut, tool: tool))
-                            }
+                            ConditionLine(condition: c, tool: tool)
                         }
                         Text("\(asking.map { "Your price \(money($0)) · " } ?? "")market \(item.quotedText)")
                             .font(.caption.monospaced())
@@ -462,7 +458,10 @@ struct VisitorCard: View {
                             LooksOffLine(sealed: { if case .sealed = goods { return true }; return false }())
                         }
                     }
+                    Spacer(minLength: 0)
+                    GoodsChevron(goods: goods)
                 }
+                .goodsDetailTap(item: VendorItem(goods: goods, price: 0, market: visitor.seenGoodsMarket, looksOff: visitor.goodsLooksOff))
             }
             Text("“\(visitor.line)”")
                 .font(.body.italic())

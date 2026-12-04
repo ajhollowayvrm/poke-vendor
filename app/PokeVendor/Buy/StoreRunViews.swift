@@ -627,6 +627,9 @@ struct ShopView: View {
                     PayWithCardToggle()
                     ForEach(Market.displayCase(shop, day: store.day, discount: store.shopDiscount(shop))) { single in
                         let bought = store.data.weekBought.contains(single.id)
+                        let detail = VendorItem(goods: .single(single.print, slug: single.setSlug, condition: single.condition), price: single.price,
+                                                market: (single.print.market ?? 0) * single.condition.wear.valueFactor,
+                                                fake: single.fake, looksOff: single.looksOff)
                         HStack(spacing: 10) {
                             RemoteCardImage(url: single.print.image.flatMap(URL.init(string:)), name: "")
                                 .frame(width: 40, height: 56)
@@ -634,6 +637,7 @@ struct ShopView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(single.print.name).font(.subheadline)
                                 Text("\(single.print.rarityCode) · \(single.print.setName()) · mkt \(quoteText(Quotes.price(of: single.print), spread: single.print.quoteSpread()))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                ConditionLine(condition: single.condition, tool: store.data.centeringTool)
                                 if single.looksOff { LooksOffLine(sealed: false) }
                             }
                             Spacer()
@@ -643,7 +647,9 @@ struct ShopView: View {
                             .primaryButton()
                             .controlSize(.small)
                             .disabled(bought)
+                            GoodsChevron(goods: detail.goods)
                         }
+                        .goodsDetailTap(item: detail, canAfford: !bought, buy: { store.buyCaseSingle(single, at: shop, credit: useCredit) })
                     }
                     Text("Buying from the case here needs no store run in this build.").font(.caption2).foregroundStyle(Theme.muted)
                 }
@@ -678,8 +684,9 @@ struct BuyInBox: View {
                 .foregroundStyle(Theme.muted)
             ForEach(items) { item in
                 let bought = store.data.weekBought.contains(item.id)
+                let detail = VendorItem(goods: item.goods, price: item.price, market: item.market, fake: item.fake, looksOff: item.looksOff)
                 HStack(alignment: .top, spacing: 10) {
-                    GoodsImage(item: VendorItem(goods: item.goods, price: item.price, market: item.market), contentsKey: item.id)
+                    GoodsImage(item: detail, contentsKey: item.id)
                         .frame(width: 44, height: 62)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(item.name).font(.subheadline).lineLimit(2)
@@ -704,7 +711,10 @@ struct BuyInBox: View {
                     .primaryButton()
                     .controlSize(.small)
                     .disabled(bought)
+                    GoodsChevron(goods: item.goods)
                 }
+                .goodsDetailTap(item: detail, canAfford: !bought,
+                                buy: { if store.buyBuyIn(item, at: shop, credit: useCredit) { store.noteTripExtra(at: shop) } })
             }
         }
     }
@@ -755,8 +765,9 @@ struct SavedBox: View {
         if !items.isEmpty {
             DetailBox(title: "Saved for you") {
                 ForEach(items) { item in
+                    let detail = VendorItem(goods: item.goods, price: item.price, market: item.market)
                     HStack(alignment: .top, spacing: 10) {
-                        GoodsImage(item: VendorItem(goods: item.goods, price: item.price, market: item.market))
+                        GoodsImage(item: detail)
                             .frame(width: 44, height: 62)
                         VStack(alignment: .leading, spacing: 3) {
                             Text(item.name).font(.subheadline).lineLimit(2)
@@ -769,7 +780,10 @@ struct SavedBox: View {
                             .primaryButton()
                             .tint(Theme.green)
                             .controlSize(.small)
+                        GoodsChevron(goods: item.goods)
                     }
+                    .goodsDetailTap(item: detail, canAfford: true,
+                                    buy: { if store.pickUp(item, credit: useCredit) { store.noteTripExtra(at: shop) } })
                 }
                 Text("A hold you do not pick up costs standing.").font(.caption2).foregroundStyle(Theme.muted)
             }
@@ -908,17 +922,10 @@ private struct HuntRow: View {
     let hunt: HuntItem
     let shop: LocalStore
     let bought: (HuntItem) -> Void
-    @State private var detail = false
 
     var body: some View {
         let done = store.data.weekBought.contains(hunt.id)
-        let isCard: Bool = {
-            switch hunt.item?.goods {
-            case .single, .slab: true
-            default: false
-            }
-        }()
-        HStack(alignment: .top, spacing: 10) {
+        let row = HStack(alignment: .top, spacing: 10) {
             if let item = hunt.item {
                 GoodsImage(item: item, contentsKey: hunt.id).frame(width: 44, height: 62)
             } else {
@@ -945,18 +952,13 @@ private struct HuntRow: View {
             .primaryButton()
             .controlSize(.small)
             .disabled(done || !store.canAfford(hunt.price))
-            if isCard {
-                Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.muted).padding(.top, 4)
-            }
+            if let item = hunt.item { GoodsChevron(goods: item.goods) }
         }
-        // A tap on a card opens its details. The buy button keeps its own tap.
-        .contentShape(Rectangle())
-        .onTapGesture { if isCard { detail = true } }
-        .sheet(isPresented: $detail) {
-            if let item = hunt.item {
-                GoodsDetailSheet(item: item, canAfford: !done && store.canAfford(hunt.price),
-                                 buy: { if store.buyHuntItem(hunt, at: shop) { bought(hunt) } }, price: hunt.price)
-            }
+        if let item = hunt.item {
+            row.goodsDetailTap(item: item, price: hunt.price, canAfford: !done && store.canAfford(hunt.price),
+                               buy: { if store.buyHuntItem(hunt, at: shop) { bought(hunt) } })
+        } else {
+            row
         }
     }
 }

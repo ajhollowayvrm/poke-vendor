@@ -1201,7 +1201,7 @@ final class GameStore {
         case .single(let print, let slug):
             addLedger(-total, .singles, "\(print.name) · \(offer.store.rawValue)")
             var card = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: total, ripID: nil,
-                                 condition: .secondHand(), status: status, acquiredDay: data.day)
+                                 condition: .online(), status: status, acquiredDay: data.day)
             card.fake = offer.fake
             data.raw.append(card)
         }
@@ -1300,7 +1300,7 @@ final class GameStore {
         recordDeal(shopContactID(store), what: "Bought \(single.print.name)", price: single.price, market: single.print.market ?? 0,
                    slug: single.setSlug)
         var card = OwnedCard(print: single.print, setSlug: single.setSlug, acquired: .now, paid: single.price, ripID: nil,
-                             condition: .secondHand(), acquiredDay: data.day)
+                             condition: single.condition, acquiredDay: data.day)
         card.fake = single.fake
         if single.looksOff, single.fake != nil { card.fakeKnown = true }
         data.raw.append(card)

@@ -655,6 +655,12 @@ Claude Design canvas
 (now and scheduled), the stream screen, the rip panel, an auction, the
 Buy Now panel, and the summary. The review on 2026-09-26 approved it.
 
+## A card row opens the details (2026-12-04)
+
+A card row in any store opens the details of the card. The details show both faces of the centering, the corners, the
+edges, and the surface. The row shows a small arrow at its end. A row where the player cannot see the card, such as an
+online single, does not open.
+
 ## Quoted prices (2026-12-04)
 
 A price that the player sees as "market" or "worth" is a quote, not the true price (see [55-quotes.md](55-quotes.md)).

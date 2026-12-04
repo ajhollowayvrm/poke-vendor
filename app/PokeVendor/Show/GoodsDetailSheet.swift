@@ -7,7 +7,8 @@ struct GoodsDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     let item: VendorItem
     let canAfford: Bool
-    let buy: () -> Void
+    /// Nil: the player cannot buy this one piece (a piece of a lot, an auction lot), so the sheet shows no "Buy" button.
+    var buy: (() -> Void)?
     /// Nil: the seller does not take offers, so the sheet shows no "Ask for a deal" button.
     var ask: (() -> Void)?
     /// The price of the buy button, when the seller's price is not the item's price (a hunting place).
@@ -37,7 +38,7 @@ struct GoodsDetailSheet: View {
                 }
             }
             .background(Theme.background.ignoresSafeArea())
-            .safeAreaInset(edge: .bottom) { actions }
+            .safeAreaInset(edge: .bottom) { if buy != nil || ask != nil { actions } }
             .navigationTitle(Card(item.goods)?.print.name ?? item.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
@@ -126,13 +127,15 @@ struct GoodsDetailSheet: View {
 
     private var actions: some View {
         HStack(spacing: 10) {
-            Button {
-                dismiss()
-                buy()
-            } label: { Text("Buy · \(money(price ?? item.price))").frame(maxWidth: .infinity) }
-                .primaryButton()
-                .tint(Theme.cyan)
-                .disabled(!canAfford)
+            if let buy {
+                Button {
+                    dismiss()
+                    buy()
+                } label: { Text("Buy · \(money(price ?? item.price))").frame(maxWidth: .infinity) }
+                    .primaryButton()
+                    .tint(Theme.cyan)
+                    .disabled(!canAfford)
+            }
             if let ask {
                 Button(item.askedForDeal ? "Asked" : "Ask for a deal", action: ask)
                     .buttonStyle(.bordered)
@@ -153,5 +156,54 @@ struct GoodsDetailSheet: View {
                 .font(big ? .title3.monospaced().weight(.semibold) : .subheadline.monospaced())
                 .foregroundStyle(color)
         }
+    }
+}
+
+extension VendorGoods {
+    /// A card or a slab has details to open. Sealed product and a mystery pack have none.
+    var hasCardDetails: Bool {
+        switch self {
+        case .single, .slab: true
+        case .sealed, .mystery: false
+        }
+    }
+}
+
+/// The small arrow at the end of a row that opens the details of a card. A row of sealed product shows none.
+struct GoodsChevron: View {
+    let goods: VendorGoods
+
+    var body: some View {
+        if goods.hasCardDetails {
+            Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.muted).padding(.top, 4)
+        }
+    }
+}
+
+private struct GoodsDetailTap: ViewModifier {
+    let item: VendorItem
+    let price: Double?
+    let canAfford: Bool
+    let buy: (() -> Void)?
+    let ask: (() -> Void)?
+    @State private var open = false
+
+    func body(content: Content) -> some View {
+        // A tap on a card or a slab opens its details. A button in the row keeps its own tap.
+        content
+            .contentShape(Rectangle())
+            .onTapGesture { if item.goods.hasCardDetails { open = true } }
+            .sheet(isPresented: $open) {
+                GoodsDetailSheet(item: item, canAfford: canAfford, buy: buy, ask: ask, price: price)
+            }
+    }
+}
+
+extension View {
+    /// A tap on the row opens the details of a card or a slab, with the full condition. Pass `buy: nil` when the player
+    /// cannot buy this one piece. Add `GoodsChevron` at the end of the row.
+    func goodsDetailTap(item: VendorItem, price: Double? = nil, canAfford: Bool = false,
+                        buy: (() -> Void)? = nil, ask: (() -> Void)? = nil) -> some View {
+        modifier(GoodsDetailTap(item: item, price: price, canAfford: canAfford, buy: buy, ask: ask))
     }
 }

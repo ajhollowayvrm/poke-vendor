@@ -19,11 +19,7 @@ struct GoodsRow: View {
                 switch item.goods {
                 case .single(let print, let slug, let condition):
                     Text(print.listLine(slug)).font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
-                    HStack(spacing: 6) {
-                        WearText(wear: condition.wear)
-                        Text("·").font(.caption).foregroundStyle(Theme.muted)
-                        CutLine(reading: .front(condition.cut, tool: tool))
-                    }
+                    ConditionLine(condition: condition, tool: tool)
                 case .slab(_, let slug, let grade):
                     Text("\(SetLibrary.set(slug).name) · \(grade.label)").font(.caption.weight(.semibold)).foregroundStyle(Theme.cyan)
                 case .sealed(let product):

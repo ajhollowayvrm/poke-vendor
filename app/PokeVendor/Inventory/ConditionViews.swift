@@ -35,6 +35,29 @@ struct CutLine: View {
             Text(text)
         }
         .font(.caption.monospaced())
+        .lineLimit(1)
+        .fixedSize()
+    }
+}
+
+/// The wear and the front cut of a raw card. One line when it fits. Else the wear has one line and the cut has the
+/// next, so no value breaks in the middle.
+struct ConditionLine: View {
+    let condition: Condition
+    let tool: Int
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) {
+                WearText(wear: condition.wear).fixedSize()
+                Text("·").font(.caption).foregroundStyle(Theme.muted)
+                CutLine(reading: .front(condition.cut, tool: tool)).fixedSize()
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                WearText(wear: condition.wear).fixedSize()
+                CutLine(reading: .front(condition.cut, tool: tool)).fixedSize()
+            }
+        }
     }
 }
 

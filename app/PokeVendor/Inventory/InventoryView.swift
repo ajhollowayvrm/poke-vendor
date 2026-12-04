@@ -1208,12 +1208,7 @@ struct RawLooks: View {
     let condition: Condition
 
     var body: some View {
-        HStack(spacing: 6) {
-            WearText(wear: condition.wear)
-            Text("·").font(.caption).foregroundStyle(Theme.muted)
-            CutLine(reading: .front(condition.cut, tool: store.data.centeringTool))
-        }
-        .lineLimit(1)
+        ConditionLine(condition: condition, tool: store.data.centeringTool)
     }
 }
 

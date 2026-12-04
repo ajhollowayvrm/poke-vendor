@@ -137,18 +137,7 @@ struct GoodsDetail: View {
         switch goods {
         case .single(let print, let slug, let condition):
             Text(print.listLine(slug)).font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
-            // One line when it fits. A narrow row puts the centering on its own line, so no text breaks.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 6) {
-                    WearText(wear: condition.wear).fixedSize()
-                    Text("·").font(.caption).foregroundStyle(Theme.muted)
-                    CutLine(reading: .front(condition.cut, tool: tool)).fixedSize()
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    WearText(wear: condition.wear).fixedSize()
-                    CutLine(reading: .front(condition.cut, tool: tool)).fixedSize()
-                }
-            }
+            ConditionLine(condition: condition, tool: tool)
             ErrorLine(goods: goods)
         case .slab(_, let slug, let grade):
             Text("\(SetLibrary.set(slug).name) · \(grade.label)").font(.caption.weight(.semibold)).foregroundStyle(Theme.cyan)

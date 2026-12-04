@@ -68,8 +68,9 @@ struct VendorStage: View {
                     if !saved.isEmpty {
                         TitledGroup(title: "Saved for you", count: saved.count, list: "show") {
                             ForEach(saved) { item in
+                                let detail = VendorItem(goods: item.goods, price: item.price, market: item.market)
                                 HStack(alignment: .top, spacing: 10) {
-                                    GoodsImage(item: VendorItem(goods: item.goods, price: item.price, market: item.market))
+                                    GoodsImage(item: detail)
                                         .frame(width: 44, height: 62)
                                     VStack(alignment: .leading, spacing: 3) {
                                         Text(item.name).font(.subheadline.weight(.semibold))
@@ -82,7 +83,10 @@ struct VendorStage: View {
                                         .tint(Theme.green)
                                         .controlSize(.small)
                                         .disabled(!store.canAfford(item.price))
+                                    GoodsChevron(goods: item.goods)
                                 }
+                                .goodsDetailTap(item: detail, canAfford: store.canAfford(item.price),
+                                                buy: { withAnimation { session.pickUp(item) } })
                                 .padding(12)
                             }
                         }
