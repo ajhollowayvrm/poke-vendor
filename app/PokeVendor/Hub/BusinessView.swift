@@ -430,6 +430,7 @@ struct InvestorBox: View {
 struct StaffList: View {
     @Environment(GameStore.self) private var store
     @State private var showCandidates = false
+    @State private var countResult: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -439,6 +440,7 @@ struct StaffList: View {
                 Text("No staff. The store opens only while you work the counter.").font(.subheadline).foregroundStyle(Theme.orange)
             }
             ForEach(store.staff) { e in employeeRow(e, hired: true) }
+            if store.stockCountVisible { stockCount }
             Button(showCandidates ? "Hide candidates" : "Candidates this week (\(store.candidates.count))") { showCandidates.toggle() }
                 .buttonStyle(.bordered).font(.caption)
             if showCandidates {
@@ -446,6 +448,22 @@ struct StaffList: View {
                 Text("New candidates come each Monday. A manager brings \(Int(((Balance.managerEventPlayers - 1) * 100).rounded()))% more event players and watches the others. Up to \(Balance.staffMax) staff.")
                     .font(.caption2).foregroundStyle(Theme.muted)
             }
+        }
+    }
+
+    /// The stock count: it finds what a clerk took (Model/StoreStaff.swift).
+    private var stockCount: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Button("Count the stock · \(formatHours(Balance.stockCountHours))") { countResult = store.countStock() }
+                .buttonStyle(.bordered).controlSize(.small)
+                .disabled(store.stockCountBlock != nil)
+            if let block = store.stockCountBlock {
+                Text(block).font(.caption2).foregroundStyle(Theme.muted)
+            } else {
+                Text("A count takes \(formatHours(Balance.stockCountHours)) at the store, once every \(Balance.stockCountDays) days. It finds items that staff took.")
+                    .font(.caption2).foregroundStyle(Theme.muted)
+            }
+            if let countResult { Text(countResult).font(.caption).foregroundStyle(Theme.cyan) }
         }
     }
 
@@ -512,6 +530,9 @@ struct StaffList: View {
                 HStack {
                     Text("Morale \(Int(e.morale.rounded()))").font(.caption2.monospaced())
                         .foregroundStyle(e.morale < Balance.quitMorale + 10 ? Theme.orange : Theme.muted)
+                    if let last = e.quitDay {
+                        Text("Leaves after day \(last + 1)").font(.caption2.monospaced()).foregroundStyle(Theme.orange)
+                    }
                     Spacer()
                     Button("Raise +\(money(Balance.raiseStep))/h") { store.giveRaise(e.id) }.buttonStyle(.bordered).controlSize(.small)
                     Button("Let go", role: .destructive) { store.fire(e.id) }.buttonStyle(.bordered).controlSize(.small)

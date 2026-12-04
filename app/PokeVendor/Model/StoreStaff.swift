@@ -24,6 +24,8 @@ struct Employee: Codable, Hashable, Identifiable {
     var hiredDay = 0
     /// The days and the half of the day this person works (Model/StoreHours.swift). Nil: every open day, all day.
     var schedule: StaffSchedule?
+    /// The last day this person works: a quit with notice (`staffWeekEnd`). Nil: no notice given.
+    var quitDay: Int?
 
     /// The old clerk: average traits and the old wage.
     static let standard = Employee(name: "Sam", role: .clerk, knowledge: 3, sales: 3, honesty: 3, reliability: 3,
@@ -53,6 +55,12 @@ extension Balance {
     /// Morale under this, and the chance each week to quit.
     static let quitMorale = 25.0
     static let quitChance = 0.15
+    /// A clerk who quits gives this many days of notice, with this chance. Otherwise the clerk stops coming at once.
+    static let quitNoticeDays = 14
+    static let quitNoticeChance = 0.7
+    /// The stock count (docs/39-store-shift.md, The stock count): its hours, and the days between two counts.
+    static let stockCountHours = 2.0
+    static let stockCountDays = 7
     static let managerEventPlayers = 1.1
 }
 
@@ -149,18 +157,30 @@ extension GameStore {
         // The sick calls came in the morning (`staffMorning`, Model/StoreHours.swift).
         let working = staffOnToday
         let present = !working.isEmpty
-        // Theft: a dishonest employee takes cash from the register. A manager halves the chance. Cameras catch it.
+        // Theft: a dishonest employee takes cash from the register, or an item from the shelf. A manager halves the chance.
+        // Cameras catch both at once. A stolen item is hidden until the stock count (`stockTheft`).
         if present, let thief = working.randomElement() {
             var chance = Double(5 - thief.honesty) * Balance.staffTheftStep + (thief.morale < 30 ? 0.01 : 0)
             if hasManager, thief.role != .manager { chance /= 2 }
+            let cameras = data.cardStore?.has(.cameras) == true
+            var caught = false
             if Double.random(in: 0..<1) < chance {
                 let taken = (Double.random(in: 20...Balance.staffTheftMax)).rounded()
-                if data.cardStore?.has(.cameras) == true {
+                if cameras {
                     setStaff(staff.filter { $0.id != thief.id })
+                    caught = true
                     lines.append("The cameras caught \(thief.name) taking \(money(taken)) from the register. You let them go, and got the money back.")
                 } else {
                     bizLedger(-taken, .wages, "Register short · \(storeName)")
                     lines.append("The register at \(storeName) came up \(money(taken)) short. Someone on the staff took it.")
+                }
+            }
+            if !caught, Double.random(in: 0..<1) < chance, let item = stockTheftTarget() {
+                if cameras {
+                    setStaff(staff.filter { $0.id != thief.id })
+                    lines.append("The cameras caught \(thief.name) taking \(item.name) from the shelf. You let them go, and the item stayed.")
+                } else {
+                    markMissing(item.id)
                 }
             }
         }
@@ -188,10 +208,99 @@ extension GameStore {
         for i in list.indices {
             list[i].morale = weekEndMorale(list[i], openDays: openDays, manager: manager)
         }
-        let quitters = list.filter { $0.morale < Balance.quitMorale && Double.random(in: 0..<1) < Balance.quitChance }
-        for q in quitters { lines.append("\(q.name) quit \(storeName). Morale was low.") }
-        list.removeAll { e in quitters.contains { $0.id == e.id } }
+        // A clerk who gave notice does not quit again. Most quitters give notice, and work until their last day.
+        let today = data.day
+        let quitters = list.filter { $0.quitDay == nil && $0.morale < Balance.quitMorale && Double.random(in: 0..<1) < Balance.quitChance }
+        for q in quitters {
+            if Double.random(in: 0..<1) < Balance.quitNoticeChance, let i = list.firstIndex(where: { $0.id == q.id }) {
+                list[i].quitDay = today + Balance.quitNoticeDays
+                lines.append("\(q.name) gave notice at \(storeName). Morale was low. The last day is day \(today + Balance.quitNoticeDays + 1).")
+            } else {
+                list.removeAll { $0.id == q.id }
+                lines.append("\(q.name) quit \(storeName) with no notice. Morale was low.")
+            }
+        }
         setStaff(list)
         return lines
+    }
+
+    /// The end of a notice: a clerk who gave notice leaves after the last day.
+    func staffNoticeEnd(storeName: String) -> [String] {
+        guard data.cardStore?.business?.staff != nil else { return [] }
+        let today = data.day
+        let gone = staff.filter { ($0.quitDay ?? .max) <= today }
+        guard !gone.isEmpty else { return [] }
+        setStaff(staff.filter { e in !gone.contains { $0.id == e.id } })
+        return gone.map { "\($0.name) left \(storeName). The notice ended." }
+    }
+
+    // MARK: - Stock theft and the count
+
+    /// An item that a clerk can take: on the shelf, up to the theft limit, with no online listing, no hold, and not in
+    /// the showcase.
+    private func stockTheftTarget() -> (id: UUID, name: String)? {
+        let held = heldItemIDs
+        let stock = storeStock
+        let cards = stock.cards.filter { !$0.inShowcase && $0.onlineListing == nil && !held.contains($0.id) && $0.realMarket <= Balance.staffTheftMax }
+            .map { (id: $0.id, name: $0.print.name + ($0.grade.map { " " + $0.label } ?? "")) }
+        let packs = stock.sealed.filter { $0.isLoosePack && $0.onlineListing == nil && !held.contains($0.id) && realMarket(of: $0) <= Balance.staffTheftMax }
+            .map { (id: $0.id, name: $0.name) }
+        return (cards + packs).randomElement()
+    }
+
+    private func markMissing(_ id: UUID) {
+        let today = data.day
+        for i in data.raw.indices where data.raw[i].id == id { data.raw[i].missingDay = today }
+        for i in data.slabs.indices where data.slabs[i].id == id { data.slabs[i].missingDay = today }
+        for i in data.sealed.indices where data.sealed[i].id == id { data.sealed[i].missingDay = today }
+    }
+
+    /// Takes the missing items out of the collection. Returns how many, and their market value.
+    func removeMissingItems() -> (count: Int, value: Double) {
+        let cards = (data.raw + data.slabs).filter(\.isMissing)
+        let sealed = data.sealed.filter(\.isMissing)
+        let ids = Set(cards.map(\.id) + sealed.map(\.id))
+        guard !ids.isEmpty else { return (0, 0) }
+        let value = cards.reduce(0) { $0 + $1.realMarket } + sealed.reduce(0) { $0 + realMarket(of: $1) }
+        cancelHolds(ids)
+        data.raw.removeAll { $0.isMissing }
+        data.slabs.removeAll { $0.isMissing }
+        data.sealed.removeAll { $0.isMissing }
+        return (ids.count, value)
+    }
+
+    /// The stock count shows on a store that keeps a staff list. A store from an older save with its standard clerk has none.
+    var stockCountVisible: Bool { data.cardStore?.business?.staff != nil }
+
+    /// Why the player cannot count the stock now, or nil when they can.
+    var stockCountBlock: String? {
+        guard stockCountVisible else { return "No staff have worked here yet" }
+        if let last = business.lastCountDay, data.day - last < Balance.stockCountDays {
+            return "Counted on day \(last + 1). The next count is on day \(last + Balance.stockCountDays + 1)."
+        }
+        if slot(for: Balance.stockCountHours, at: .ownStore) == nil { return "There is no time left today." }
+        return nil
+    }
+
+    /// The count: 2 hours at the store. It removes the missing items and books the loss. No cash moves, because the
+    /// stock was paid for when the player bought it. The ledger entry records the loss for the Wallet.
+    @discardableResult
+    func countStock() -> String? {
+        guard stockCountBlock == nil, let s = data.cardStore, spendHours(Balance.stockCountHours, at: .ownStore) else { return nil }
+        let today = data.day
+        let since = business.lastCountDay
+        let gone = removeMissingItems()
+        updateBusiness { $0.lastCountDay = today }
+        let period = since.map { " since the count on day \($0 + 1)" } ?? ""
+        let text: String
+        if gone.count == 0 {
+            text = "You counted the stock at \(s.name). Nothing is missing."
+        } else {
+            text = "You counted the stock at \(s.name). \(gone.count) item\(gone.count == 1 ? " is" : "s are") missing\(period), worth \(money(gone.value))."
+            bizLedger(0, .businessCosts, "Stock shrink · \(gone.count) item\(gone.count == 1 ? "" : "s"), \(money(gone.value)) · \(s.name)")
+        }
+        log(text)
+        save()
+        return text
     }
 }

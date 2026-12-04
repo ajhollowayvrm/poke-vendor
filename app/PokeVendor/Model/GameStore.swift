@@ -984,6 +984,7 @@ final class GameStore {
         if item.packs < 1 || item.isLoosePack { return "This is already a loose pack." }
         if item.onlineListing != nil { return "End the online listing first." }
         if storeHolds.contains(where: { $0.itemID == item.id }) { return "A customer has it on hold." }
+        if item.isMissing { return "We cannot find it in the store." }
         switch item.status {
         case nil, .inStore: return nil
         default: return "The product is not free."

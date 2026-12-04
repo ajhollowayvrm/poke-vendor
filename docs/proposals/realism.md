@@ -383,3 +383,16 @@ An independent review checked the first draft against the code. These are the ch
    the list of estimates before the code. An estimate comes from the normal print's price × a premium. The premium
    comes from real sales of errors of the same kind (for example, the Jungle no-symbol holos that do have sales). The
    research step writes the source of each premium in `tools/export/errors.json`.
+
+## 14. Changes from the plan
+
+Phase 2 (feature 7, built 2026-12-03):
+
+- **The shrink is a ledger entry with $0.** The plan says the count "books it in the Wallet". The player paid for the
+  stock when they bought it, so a cash charge would count the loss twice. The "Stock shrink" entry holds the value in
+  its label and moves no cash.
+- **Stock theft is its own roll.** It uses the cash-theft chance, with the same clerk, but it rolls a second time. The
+  cash-theft rate stays as it was.
+- **One central filter.** `storeStock` skips a missing item. The other paths (`storeLoanable`, online listings, holds,
+  special orders, pull boxes, the break check, dead stock) have their own `isMissing` check.
+- **Closing the store.** A missing item never comes home. The close report says how many the clerk took.

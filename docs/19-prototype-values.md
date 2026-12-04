@@ -521,6 +521,10 @@ Other values:
 | Bulk box | $0.10 a card. 50% of small-budget customers buy a handful of 5 to 20 cards |
 | Eviction | Reputation −15, and the landlord keeps the deposit |
 
+Staff theft and notice (Model/StoreStaff.swift): a stock theft takes one item up to $200 (`staffTheftMax`), with the
+cash-theft chance. The stock count takes 2 hours and runs once in 7 days. A clerk who quits gives 14 days' notice with a
+70% chance (`quitNoticeDays`, `quitNoticeChance`).
+
 ## Supplies and accessories
 
 The values are in `app/PokeVendor/Model/Supplies.swift`.

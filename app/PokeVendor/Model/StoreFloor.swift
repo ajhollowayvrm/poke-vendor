@@ -159,12 +159,12 @@ extension GameStore {
     var deadStock: [(id: UUID, name: String, market: Double, days: Int)] {
         var out: [(UUID, String, Double, Int)] = []
         for c in data.raw + data.slabs {
-            if case .inStore(let since) = c.status, data.day - since >= Balance.deadStockDays {
+            if case .inStore(let since) = c.status, !c.isMissing, data.day - since >= Balance.deadStockDays {
                 out.append((c.id, c.print.name + (c.grade.map { " \($0.label)" } ?? ""), c.market, data.day - since))
             }
         }
         for s in data.sealed {
-            if case .inStore(let since) = s.status, data.day - since >= Balance.deadStockDays {
+            if case .inStore(let since) = s.status, !s.isMissing, data.day - since >= Balance.deadStockDays {
                 out.append((s.id, s.name, market(of: s), data.day - since))
             }
         }

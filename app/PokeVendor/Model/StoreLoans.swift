@@ -11,8 +11,8 @@ extension GameStore {
         guard data.cardStore != nil else { return ([], []) }
         let held = heldItemIDs
         // A store showcase card stays in its locked case (Model/Showcase.swift).
-        return ((data.raw + data.slabs).filter { Self.isInStore($0.status) && $0.onlineListing == nil && !$0.inShowcase && !held.contains($0.id) },
-                data.sealed.filter { Self.isInStore($0.status) && $0.onlineListing == nil && !held.contains($0.id) })
+        return ((data.raw + data.slabs).filter { Self.isInStore($0.status) && !$0.isMissing && $0.onlineListing == nil && !$0.inShowcase && !held.contains($0.id) },
+                data.sealed.filter { Self.isInStore($0.status) && !$0.isMissing && $0.onlineListing == nil && !held.contains($0.id) })
     }
 
     /// The packed store items leave the shelf for the visit.

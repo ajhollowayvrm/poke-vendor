@@ -84,7 +84,7 @@ extension GameStore {
     private func pullUnit(_ productID: String) -> SealedItem? {
         let held = heldItemIDs
         return data.sealed.filter { s in
-            s.productID == productID && !s.isCase && !s.isKnownFake && !s.pc && s.onlineListing == nil && !held.contains(s.id)
+            s.productID == productID && !s.isCase && !s.isMissing && !s.isKnownFake && !s.pc && s.onlineListing == nil && !held.contains(s.id)
                 && (s.status == nil || Self.isInStore(s.status))
         }.min { $0.acquiredDay < $1.acquiredDay }
     }

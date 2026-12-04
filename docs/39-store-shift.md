@@ -55,6 +55,8 @@ Added on 2026-11-25 (docs/proposals/shop-experience.md, parts 3 to 5; `Model/Sto
   open day with no staff is the owner's shift. The store screen shows the week: "Staff", "You AM", "You PM", or "You".
 - **Sick calls come in the morning.** After End Day moves the day, each scheduled staff member can call in sick. The
   report says which part of the day is now the owner's shift. The standard clerk of an older save never calls in.
+- **The stock count.** A store with a staff list can count its stock: 2 hours at the store, once every 7 days. It
+  finds items that staff took (docs/22-own-store.md, Staff theft, the stock count, and notice).
 - **Late start or early exit.** In the owner's shift, each hour that the counter did not cover costs loyalty, at
   4 × the missed hours ÷ the posted length. It counts only an hour or more.
 
@@ -75,6 +77,7 @@ Added on 2026-11-25 (docs/proposals/shop-experience.md, part 2; `Model/QuickShif
 |---|---|
 | `lockUpLoyalty` 4, `lockUpReviewChance` 0.4, `lockUpRegulars` 2, `lockUpRegularPoints` 1 | `Model/StoreShift.swift` |
 | `lockUpRepeatStep` 0.5, `lockUpWindowDays` 28 | `Model/StoreShift.swift` |
+| `stockCountHours` 2, `stockCountDays` 7 | `Model/StoreStaff.swift` |
 
 ## Notes
 

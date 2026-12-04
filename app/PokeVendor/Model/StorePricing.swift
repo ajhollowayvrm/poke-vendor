@@ -145,7 +145,7 @@ extension GameStore {
     /// at the shelf price. It is not saved, and it never ends.
     func websiteListing(_ card: OwnedCard) -> Listing? {
         // A held card waits for its customer (Model/CounterEvents.swift).
-        guard hasStoreWebsite, Self.isInStore(card.status), card.onlineListing == nil, !card.inShowcase,
+        guard hasStoreWebsite, Self.isInStore(card.status), !card.isMissing, card.onlineListing == nil, !card.inShowcase,
               !heldItemIDs.contains(card.id) else { return nil }
         return Listing(channel: .website, price: storePrice(card: card), dayListed: data.day, insured: false)
     }
@@ -172,15 +172,15 @@ extension GameStore {
         }
         var count = 0
         // A store showcase card sells at the store only (Model/Showcase.swift).
-        for i in data.raw.indices where ids.contains(data.raw[i].id) && Self.isInStore(data.raw[i].status) && !data.raw[i].inShowcase {
+        for i in data.raw.indices where ids.contains(data.raw[i].id) && Self.isInStore(data.raw[i].status) && !data.raw[i].isMissing && !data.raw[i].inShowcase {
             data.raw[i].onlineListing = listing(data.raw[i].id)
             count += 1
         }
-        for i in data.slabs.indices where ids.contains(data.slabs[i].id) && Self.isInStore(data.slabs[i].status) && !data.slabs[i].inShowcase {
+        for i in data.slabs.indices where ids.contains(data.slabs[i].id) && Self.isInStore(data.slabs[i].status) && !data.slabs[i].isMissing && !data.slabs[i].inShowcase {
             data.slabs[i].onlineListing = listing(data.slabs[i].id)
             count += 1
         }
-        for i in data.sealed.indices where ids.contains(data.sealed[i].id) && Self.isInStore(data.sealed[i].status) {
+        for i in data.sealed.indices where ids.contains(data.sealed[i].id) && Self.isInStore(data.sealed[i].status) && !data.sealed[i].isMissing {
             data.sealed[i].onlineListing = listing(data.sealed[i].id)
             count += 1
         }
@@ -217,7 +217,7 @@ extension GameStore {
     /// End Day: rolls the online listing of a card in the store like a normal listing. A sale takes the card out of
     /// the store. Returns the report line, and true when the card sold.
     func advanceOnlineListing(_ card: inout OwnedCard) -> (line: String, sold: Bool)? {
-        guard Self.isInStore(card.status), let listing = card.onlineListing ?? websiteListing(card) else { return nil }
+        guard Self.isInStore(card.status), !card.isMissing, let listing = card.onlineListing ?? websiteListing(card) else { return nil }
         let name = card.print.name + (card.grade.map { " " + $0.label } ?? "")
         if let sale = rollSale(listing, card: card) {
             let line = completeSale(name: name, listing: listing, price: sale, sealed: false, paid: card.paid, fake: card.fake,
@@ -234,7 +234,7 @@ extension GameStore {
 
     /// The same for a sealed item in the store.
     func advanceOnlineListing(_ item: inout SealedItem) -> (line: String, sold: Bool)? {
-        guard Self.isInStore(item.status), let listing = item.onlineListing else { return nil }
+        guard Self.isInStore(item.status), !item.isMissing, let listing = item.onlineListing else { return nil }
         if let sale = rollSale(listing, market: realMarket(of: item), sealed: true, name: item.name) {
             let line = completeSale(name: item.name, listing: listing, price: sale, sealed: true, paid: item.paid, fake: item.fake,
                                     known: item.isKnownFake, sealedItem: item)

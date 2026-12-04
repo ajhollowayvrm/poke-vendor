@@ -44,6 +44,7 @@ final class GameTests {
         timed("ladder", ladder)
         timed("opening", opening)
         timed("staff", staffing)
+        timed("stock theft", stockTheft)
         timed("floor", floor)
         timed("account", businessAccount)
         timed("counter", counterEvents)
@@ -1776,6 +1777,59 @@ final class GameTests {
         check(wages.allSatisfy { abs($0.amount + daily) < 0.01 } || store.staff.count != 1, "a day's wage is not the staff wage")
         store.fire(e.id)
         check(store.staff.isEmpty && store.cardStore?.clerk == false, "letting everyone go left the clerk flag on")
+    }
+
+    /// A missing item (a clerk took it) is hidden from every shelf, load, and sale path. The stock count removes it, books
+    /// the loss, and runs once in 7 days. A clerk with notice leaves after the last day. Cameras stop stock theft.
+    private func stockTheft() {
+        fresh()
+        openTestStore()
+        guard let pick = store.candidates.first(where: { $0.role == .clerk }) else { return check(false, "no clerk candidate") }
+        store.hire(pick)
+        check(store.stockCountVisible, "a store with a staff list has no stock count")
+        for print in prismatic.filter({ ($0.market ?? 0) > 5 && ($0.market ?? 0) < 150 }).prefix(2) { store.addTestCard(print) }
+        let ids = store.data.raw.suffix(2).map(\.id)
+        guard ids.count == 2 else { return check(false, "no cards for the stock theft test") }
+        store.stockStore(Set(ids))
+        check(store.storeStock.cards.count == 2, "the cards did not go in the store")
+        guard let i = store.data.raw.firstIndex(where: { $0.id == ids[0] }) else { return }
+        store.data.raw[i].missingDay = store.day
+        check(store.storeStock.cards.map(\.id) == [ids[1]], "a missing card is still in the store stock")
+        check(!store.storeShelf().contains { $0.id == ids[0] } && !store.storeLoanable.cards.contains { $0.id == ids[0] }, "a missing card is on the shelf or in a load")
+        check(store.data.raw.contains { $0.id == ids[0] && GameStore.isInStore($0.status) }, "a missing card left the Inventory before the count")
+        store.takeBackFromStore([ids[0]])
+        check(store.card(ids[0]).map { GameStore.isInStore($0.status) } ?? false, "the player took a missing card back from the store")
+        let worth = store.storeStockWorth
+        store.data.hour = Balance.dayStart
+        let hour = store.data.hour
+        let cash = store.businessCash
+        check(store.countStock() != nil, "the stock count did not run")
+        check(store.card(ids[0]) == nil && store.card(ids[1]) != nil, "the count did not remove only the missing card")
+        check(store.storeStockWorth < worth - 1 && store.data.hour >= hour + Balance.stockCountHours, "the count did not drop the stock worth or take \(Balance.stockCountHours) hours")
+        check(abs(store.businessCash - cash) < 0.001 && store.data.ledger.contains { $0.label.hasPrefix("Stock shrink") }, "the count moved cash or did not book the shrink")
+        check(store.business.lastCountDay == store.day && store.stockCountBlock != nil && store.countStock() == nil, "a second count ran in the same week")
+        // A notice ends on its last day, and not before.
+        guard let e = store.staff.first else { return check(false, "no staff") }
+        store.updateBusiness { b in b.staff = b.staff?.map { var x = $0; x.quitDay = store.day + 2; return x } }
+        check(store.staffNoticeEnd(storeName: "Test").isEmpty && store.staff.count == 1, "a clerk left before the last day")
+        store.updateBusiness { b in b.staff = b.staff?.map { var x = $0; x.quitDay = store.day; return x } }
+        check(store.staffNoticeEnd(storeName: "Test").count == 1 && !store.staff.contains { $0.id == e.id }, "a clerk stayed after the notice ended")
+        // Cameras catch a stock thief at once: no item goes missing.
+        guard var s = store.data.cardStore else { return }
+        s.fixtures.append(.cameras)
+        store.data.cardStore = s
+        let rogue = Employee(name: "Rogue", role: .clerk, knowledge: 3, sales: 3, honesty: 1, reliability: 5, wage: 13, morale: 0)
+        store.updateBusiness { $0.staff = [rogue] }
+        for _ in 0..<300 { _ = store.staffDay(storeName: "Test") }
+        check(!store.data.raw.contains(where: \.isMissing), "a camera store lost stock to a clerk")
+        // An older store with its standard clerk has no count.
+        fresh()
+        openTestStore()
+        guard var old = store.data.cardStore else { return }
+        old.clerk = true
+        old.business?.staff = nil
+        store.data.cardStore = old
+        check(!store.stockCountVisible && store.stockCountBlock != nil, "a legacy store has a stock count")
     }
 
     /// The floor takes two setups and costs money. Clearance sells at 80% of market. A decision does what it says. A price

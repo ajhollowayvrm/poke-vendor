@@ -353,6 +353,8 @@ extension GameStore {
         let buyout = evicted ? 0 : leaseBuyout(s)
         guard evicted || bizAfford(buyout) else { return ["The business account needs \(money(buyout)) to buy out the lease."] }
         let back = ItemStatus.arriving(daysLeft: 1, from: s.name)
+        // Items that a clerk took never come home.
+        let gone = removeMissingItems()
         var count = 0
         for i in data.raw.indices where Self.isInStore(data.raw[i].status) {
             data.raw[i].status = back
@@ -376,6 +378,7 @@ extension GameStore {
         }
         data.bulk += s.source.bulkBox
         var lines: [String] = []
+        if gone.count > 0 { lines.append("\(gone.count) item\(gone.count == 1 ? " was" : "s were") missing from \(s.name), worth \(money(gone.value)). A clerk took \(gone.count == 1 ? "it" : "them").") }
         let stock = count > 0 ? " \(count) item\(count == 1 ? "" : "s") come\(count == 1 ? "s" : "") home tomorrow." : ""
         // Customers get their order and hold deposits back (Model/CounterEvents.swift).
         refundCounterDeposits()
@@ -445,8 +448,10 @@ extension GameStore {
     }
 
     /// Everything on the store's shelves and in its cases. A case in the back room is not here: no customer sees it.
+    /// A missing item is not here either (`missingDay`): every sale, load, and shelf path reads this list.
     var storeStock: (cards: [OwnedCard], sealed: [SealedItem]) {
-        ((data.raw + data.slabs).filter { Self.isInStore($0.status) }, data.sealed.filter { Self.isInStore($0.status) && !$0.inBackRoom })
+        ((data.raw + data.slabs).filter { Self.isInStore($0.status) && !$0.isMissing },
+         data.sealed.filter { Self.isInStore($0.status) && !$0.inBackRoom && !$0.isMissing })
     }
 
     /// What the player can put in the store: free, not in the PC or a master set, and not a known fake.
@@ -537,6 +542,10 @@ extension GameStore {
     /// Takes items off the shelves. They are in hand at once.
     func takeBackFromStore(_ ids: Set<UUID>) {
         cancelHolds(ids)
+        // A missing item is not on the shelf: the staff cannot find it (Model/StoreStaff.swift).
+        let missing = (data.raw + data.slabs).filter { ids.contains($0.id) && $0.isMissing }.count + data.sealed.filter { ids.contains($0.id) && $0.isMissing }.count
+        if missing > 0 { log("We cannot find \(missing) of those item\(missing == 1 ? "" : "s") in the store.") }
+        let ids = ids.filter { id in !(card(id)?.isMissing ?? sealedItem(id)?.isMissing ?? false) }
         // An item with an online listing stays listed.
         for i in data.raw.indices where ids.contains(data.raw[i].id) && Self.isInStore(data.raw[i].status) {
             data.raw[i].status = data.raw[i].onlineListing.map(ItemStatus.listed)

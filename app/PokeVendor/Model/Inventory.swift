@@ -544,12 +544,17 @@ struct OwnedCard: Codable, Identifiable, Hashable {
     var showcasePrice: Double?
     /// Store stock that is out at a show or a meet. It goes back to the store when the visit ends (Model/StoreLoans.swift).
     var fromStore: Bool?
+    /// Hidden: a clerk took the card from the store on this day (Model/StoreStaff.swift). It still shows in the Inventory
+    /// until the stock count removes it. Every sale, listing, load, and shelf path skips it (`isMissing`).
+    var missingDay: Int?
 
     /// The save key of `pc` stays "keep", so old saves still load.
     enum CodingKeys: String, CodingKey {
         case id, print, setSlug, acquired, paid, ripID, pc = "keep", condition, grade, status, acquiredDay, fake, fakeKnown
-        case verified, onlineListing, shelfFactor, masterSet, showcase, showcasePrice, fromStore
+        case verified, onlineListing, shelfFactor, masterSet, showcase, showcasePrice, fromStore, missingDay
     }
+
+    var isMissing: Bool { missingDay != nil }
 
     var isKnownFake: Bool { fake != nil && fakeKnown == true }
     var isVerified: Bool { verified == true }
@@ -680,12 +685,16 @@ struct SealedItem: Codable, Identifiable, Hashable {
     var backRoom: Bool?
     /// Store stock that is out at a show or a meet (Model/StoreLoans.swift).
     var fromStore: Bool?
+    /// Hidden: a clerk took the item from the store on this day (Model/StoreStaff.swift). See `OwnedCard.missingDay`.
+    var missingDay: Int?
 
     enum CodingKeys: String, CodingKey {
         case id, setSlug, name, packs, paid, acquired, source, pc = "keep", productID, status, brokenFrom, acquiredDay
         case fake, fakeKnown, verified, onlineListing, contents, caseUnits, caseFresh, caseChecked, checkedWithKit, grayOrder, backRoom
-        case fromStore
+        case fromStore, missingDay
     }
+
+    var isMissing: Bool { missingDay != nil }
 
     var isCase: Bool { caseUnits != nil }
     /// One pack out of its product: it can go on the pack display (docs/38-loose-packs-and-straight-buys.md).

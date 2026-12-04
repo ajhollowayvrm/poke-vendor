@@ -398,6 +398,25 @@ What the thief takes:
 If the store has no item of the chosen kind, the thief takes another
 kind.
 
+## Staff theft, the stock count, and notice
+
+Added on 2026-12-03 (docs/proposals/realism.md, feature 7; `Model/StoreStaff.swift`). A store from an older save with
+its standard clerk (no staff list) gets none of this.
+
+- **Stock theft.** A dishonest clerk can take one item from the shelf: a single, a slab, or a loose pack, up to $200 of
+  market value. The chance is the cash-theft chance of the clerk, and it rolls once more each open day. The clerk never
+  takes an item that is on hold, in the store showcase, or listed online.
+- **The hidden day.** The item gets a `missingDay`. It still shows in the Inventory as "In your store". No sale, online
+  listing, show load, shelf, hold, special order, or pull box uses it. A player who tries to take it back hears "We
+  cannot find" it. The value totals keep it until the count.
+- **Cameras.** Cameras catch a stock thief at once, the same as a cash thief. The player lets the clerk go, and the item
+  stays on the shelf.
+- **The stock count.** It takes 2 hours at the store, once every 7 days. It removes the missing items and shows the
+  loss since the last count. The Wallet gets a "Stock shrink" entry with the value. No cash moves, because the player
+  paid for the stock when they bought it. A store that closes loses the missing items the same way.
+- **Notice.** A clerk who quits gives 14 days' notice with a 70% chance, and works until the last day. Otherwise the
+  clerk stops coming at once. A clerk with notice does not roll a quit again. The standard clerk never quits.
+
 ## Buylist
 
 A real shop makes its best margin when it buys collections for less

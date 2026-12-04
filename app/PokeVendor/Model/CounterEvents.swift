@@ -651,7 +651,7 @@ extension GameStore {
     func orderMatch(_ o: SpecialOrder) -> OwnedCard? {
         let fits: (OwnedCard) -> Bool = {
             $0.print.name == o.print.name && $0.print.num == o.print.num && $0.setSlug == o.slug
-                && ($0.status == nil || Self.isInStore($0.status)) && !$0.pc && !$0.inMasterSet && !$0.inShowcase && !$0.isKnownFake
+                && ($0.status == nil || Self.isInStore($0.status)) && !$0.isMissing && !$0.pc && !$0.inMasterSet && !$0.inShowcase && !$0.isKnownFake
         }
         return data.raw.first(where: fits) ?? data.slabs.first(where: fits)
     }
