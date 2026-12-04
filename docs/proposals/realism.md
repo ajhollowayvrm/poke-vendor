@@ -416,3 +416,28 @@ Phase 4 (feature 8, built 2026-12-03):
   good, and it still blocks a second shop.
 - **The close chance** counts full 0.25-star steps, with a cap of 50%.
 - **A closed rival leaves the list** at the next rival move, so the list does not grow.
+
+Phase 5 (feature 2, built 2026-12-03):
+
+- **Not at the player's own store.** The roll runs only at a show, a meet, or another venue with a table. The store
+  counter shows stock behind the counter, and the player controls it.
+- **A trader's look counts.** A decline, a polite pass, or a walk-away by a buyer or a trader rolls once, on one item of
+  the deal. A seller never rolls.
+- **The hit also lowers the table price.** The table copy gets the new market with the new condition, so the asking
+  price follows the wear.
+- **The summary text hides the subgrades.** A line says the card lost condition and the wear level, as the player
+  cannot see a subgrade.
+
+## 15. Answers on the error cards (AJ, 2026-12-03)
+
+The research gate wrote `tools/export/errors.json`. AJ answered three questions:
+
+1. **Blaine's Charizard and Fossil Zapdos:** "Corrected is the rare". The error is the common print of these two cards.
+   The game's normal print becomes the error print. The corrected print is the rare variant, with its real price.
+2. **The price of an error print:** "Normal × premium". The price is the game's normal price × the premium seen on
+   PriceCharting (the error price / the normal price, both from PriceCharting). An error print is never below its
+   normal print.
+3. **The three estimates:** approved. Magikarp reverse holo (FireRed & LeafGreen) ×1.0, Phanpy "Phanphy" normal ×5,
+   and Phanpy "Phanphy" reverse holo ×2. Each one is marked "est.".
+
+Left out: Dark Exeggutor, Psyduck 74, and Weepinbell 53. The error is on every copy, so the normal price covers them.

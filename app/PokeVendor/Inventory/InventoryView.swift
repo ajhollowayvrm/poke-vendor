@@ -809,6 +809,8 @@ struct ItemActions<Extra: View>: View {
                     .disabled(!free)
                 ActionTile(title: "Bulk", icon: "archivebox") { run { store.moveToBulk(ids) } }
                     .disabled(!free)
+                ActionTile(title: "Sleeve", icon: "rectangle.portrait") { run { store.sleeveCards(ids) } }
+                    .disabled(ids.isEmpty || store.unsleevedCount(ids) == 0)
                 // The grading box: cards set aside for the next grading order (Model/PsaBox.swift).
                 if !ids.isEmpty, ids.allSatisfy({ store.card($0)?.status == .inPsaBox }) {
                     ActionTile(title: "Leave box", icon: "tray.and.arrow.up") { run { store.removeFromPsaBox(ids) } }

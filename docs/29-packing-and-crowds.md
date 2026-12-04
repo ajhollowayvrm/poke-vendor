@@ -364,7 +364,6 @@ Run `-test` after a change to this system.
 | --- | --- |
 | Hire a helper | A good upgrade later: it cuts setup time, and the table is not empty while the player walks the floor. It needs the costs in this doc first. |
 | Rumors before an event | A message can say what a crowd wants this week. It builds on the crowds in this doc. |
-| Handling wear | A raw card can lose condition at a table. It ties into supplies, and it needs its own balance pass. |
 | Weather at the park swap | Rain lowers the turnout and puts raw cards at risk. It needs a canopy upgrade. |
 | Trade bait | Traders at some venues ask for certain items. |
 

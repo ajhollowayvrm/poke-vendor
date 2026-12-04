@@ -47,6 +47,7 @@ final class GameTests {
         timed("stock theft", stockTheft)
         timed("lease renewal", leaseRenewal)
         timed("rival shop", rivalShop)
+        timed("handling wear", handlingWear)
         timed("floor", floor)
         timed("account", businessAccount)
         timed("counter", counterEvents)
@@ -6190,6 +6191,68 @@ final class GameTests {
         } else {
             check(false, "a new fixture or upgrade did not encode and decode")
         }
+    }
+
+    /// A declined look can wear an unsleeved raw card: 0.5 off the corners or the edges, never under 3. A sleeve stops it.
+    /// The table copy and the card in Raw both change. The sleeve action takes one sleeve for each card.
+    private func handlingWear() {
+        fresh()
+        guard let print = prismatic.first(where: { ($0.market ?? 0) > 5 && ($0.market ?? 0) < 150 }) else { return check(false, "no card for the wear test") }
+        for _ in 0..<4 { store.addTestCard(print) }
+        let ids = store.data.raw.suffix(4).map(\.id)
+        func set(_ id: UUID, corners: Double, edges: Double) {
+            guard let i = store.data.raw.firstIndex(where: { $0.id == id }) else { return }
+            store.data.raw[i].condition.corners = corners
+            store.data.raw[i].condition.edges = edges
+        }
+        // A hit lowers exactly one of corners and edges by 0.5, and the wear level follows.
+        set(ids[0], corners: 8.5, edges: 8.5)
+        let hit = store.wearCard(ids[0])
+        let now = store.card(ids[0])?.condition
+        check(hit != nil && now.map { ($0.corners == 8 && $0.edges == 8.5) || ($0.corners == 8.5 && $0.edges == 8) } == true
+              && now?.wear == .lightlyPlayed, "a handling hit did not take 0.5 off one of corners and edges")
+        // At the floor, nothing changes.
+        set(ids[1], corners: 3, edges: 3)
+        check(store.wearCard(ids[1]) == nil && store.card(ids[1])?.condition.corners == 3 && store.card(ids[1])?.condition.edges == 3,
+              "a card at the floor lost condition")
+        // The sleeve action: one sleeve for each card, none for a card with a sleeve already.
+        store.data.supplies.have[SupplyItem.pennySleeve.rawValue] = 5
+        check(store.unsleevedCount([ids[2], ids[3]]) == 2 && store.sleeveCards([ids[2], ids[3]]) == 2
+              && store.supplyCount(.pennySleeve) == 3 && store.sleeveCards([ids[2]]) == 0 && store.supplyCount(.pennySleeve) == 3,
+              "the sleeve action did not take one sleeve for each card")
+        set(ids[2], corners: 8.5, edges: 8.5)
+        check(store.wearCard(ids[2]) == nil && store.card(ids[2])?.condition.corners == 8.5, "a sleeved card wore")
+        // Not enough sleeves: the rush price buys the rest.
+        store.data.supplies.have[SupplyItem.pennySleeve.rawValue] = 1
+        store.addTestCard(print)
+        store.addTestCard(print)
+        let more = Set(store.data.raw.suffix(2).map(\.id))
+        let cash = store.cash
+        store.sleeveCards(more)
+        check(store.supplyCount(.pennySleeve) == 0 && abs(cash - store.cash - SupplyItem.pennySleeve.rushPrice) < 0.011
+              && more.allSatisfy { store.card($0)?.sleeved == true }, "a short stock did not buy one sleeve at the rush price")
+        // At a table, a declined look with a forced roll changes the table copy and the card in Raw. A sleeved card does not wear.
+        fresh()
+        store.addTestCard(print)
+        let id = store.data.raw[0].id
+        set(id, corners: 9, edges: 9)
+        let venue = Venue(kind: .meet, name: "Test meet", open: 10, close: 16, hours: 6, visitorsMean: 4, hasFloor: false, hasTable: true)
+        let session = ShowSession(venue: venue, store: store, vendors: [], regulars: [])
+        session.openTable()
+        guard let item = session.table.first(where: { $0.id == id }) else { return check(false, "the wear card is not on the table") }
+        check(session.unsleevedLoad(session.loadItems) == [id], "the load did not list the card with no sleeve")
+        let buyer = Visitor(type: .collector, name: "Buyer", intent: .buy, item: item, limit: item.market, offer: item.market, patience: 1, line: "")
+        session.handled(buyer, chance: 1)
+        let raw = store.card(id)?.condition
+        let copy = session.table.first(where: { $0.id == id })
+        check(raw.map { $0.corners + $0.edges == 17.5 } == true && copy?.condition == raw && copy?.market == store.card(id)?.realMarket
+              && session.worn.count == 1, "a declined look did not change both copies of the card")
+        store.sleeveCards([id])
+        let after = store.card(id)?.condition
+        session.handled(buyer, chance: 1)
+        check(store.card(id)?.condition == after && session.worn.count == 1, "a sleeved card wore at the table")
+        session.packUp()
+        store.finishEncounter(session)
     }
 
     /// Plays one show, meet, or counter session with simple moves. The load must fit its bins, and every item that

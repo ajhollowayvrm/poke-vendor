@@ -41,6 +41,21 @@ the total spent, and the part of it that the player paid at a rush price.
 | A grading submission | 1 card saver for each card |
 | A booked show table, at the set-up | 30 penny sleeves, 15 top loaders, and 6 team bags |
 
+## Sleeves and handling wear
+
+A penny sleeve stays on a card. The Inventory action "Sleeve" puts one penny sleeve on each selected raw card that has
+none. If the stock is short, the rush price buys the rest. A card from a pack or a vendor has no sleeve.
+
+The setup screen of a table has a step, "Sleeve the load". It sleeves each raw card in the load that has none. The
+player can skip it and pay nothing. The table set-up above still uses its 30 penny sleeves.
+
+A buyer or a trader can handle an unsleeved raw card and give it back. The roll happens only when the person looked at
+the card and did not buy it: the player taps Pass or Decline, or the person leaves after a counter. A sale moves the
+card out of the stock, so it never rolls. Each declined look has a 3% chance. A hit takes 0.5 off the corners or the
+edges. No subgrade goes under 3. A hit can drop the wear level, for example from NM to LP, and it lowers the chance of
+a high grade. The table copy and the card in Raw both change, and the summary lists each card that lost condition.
+Slabs, sealed product, and the player's own store counter do not wear.
+
 A sale in person (Facebook Marketplace) ships nothing, so it uses
 nothing. A sale at the counter of the player's own store, and the table
 at the store, use nothing.
@@ -84,6 +99,6 @@ no limit of stock.
 
 - Delivery time. Supplies and accessories arrive at once. A delay of one
   or two days is possible.
-- Used supplies do not change the price a buyer pays or the condition of a
-  card. A sleeve or a top loader has no effect on grading.
+- A sleeve stops handling wear on a raw card (see above). It does not change the price a buyer pays. A sleeve or a top
+  loader has no effect on grading.
 - Team bags and magnetic cases have one use each. More uses are possible.

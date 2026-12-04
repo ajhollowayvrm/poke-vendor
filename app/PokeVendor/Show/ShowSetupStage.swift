@@ -137,6 +137,15 @@ struct SetupStage: View {
             if late {
                 Text("The setup ends after the doors close. Bring less.").font(.caption).foregroundStyle(Theme.orange)
             }
+            let bare = session.unsleevedLoad(items).count
+            if bare > 0 {
+                let short = max(0, bare - store.supplyCount(.pennySleeve))
+                Button("Sleeve the load · \(bare) card\(bare == 1 ? "" : "s")") { session.sleeveLoad(items) }
+                    .font(.caption.weight(.semibold))
+                Text("A sleeve stops handling wear. It uses \(bare) penny sleeve\(bare == 1 ? "" : "s")\(short > 0 ? ", and you buy \(short) at the rush price" : "").")
+                    .font(.caption2)
+                    .foregroundStyle(Theme.muted)
+            }
             }
         }
     }

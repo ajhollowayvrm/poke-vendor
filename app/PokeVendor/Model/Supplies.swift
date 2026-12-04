@@ -119,6 +119,11 @@ extension Balance {
     static let tablePennySleeves = 30
     static let tableTopLoaders = 15
     static let tableTeamBags = 6
+    /// Handling wear: a buyer or a trader looks at an unsleeved raw card and does not buy it. Each look has this chance
+    /// to take this much off the corners or the edges. No subgrade goes under the floor.
+    static let handlingWearChance = 0.03
+    static let handlingWearDrop = 0.5
+    static let handlingWearFloor = 3.0
 
     static let accessoryRetail: [StoreAccessory: Double] = [.sleeves: 9, .binder: 24, .deckBox: 12, .playmat: 25]
     static let accessoryCaseSizes: [StoreAccessory: Int] = [.sleeves: 24, .binder: 6, .deckBox: 12, .playmat: 6]
@@ -248,6 +253,41 @@ extension GameStore {
     func useTableSupplies() {
         useSupplies([(.pennySleeve, Balance.tablePennySleeves), (.topLoader, Balance.tableTopLoaders),
                      (.teamBag, Balance.tableTeamBags)], for: "your show table")
+    }
+
+    /// Puts a penny sleeve on each raw card in `ids` that has none, one sleeve for each card. A shortfall buys sleeves at the
+    /// rush price, as the other uses do. The sleeve stays on the card. Returns the number of cards sleeved.
+    @discardableResult
+    func sleeveCards(_ ids: Set<UUID>) -> Int {
+        let todo = data.raw.indices.filter { ids.contains(data.raw[$0].id) && data.raw[$0].sleeved != true }
+        guard !todo.isEmpty else { return 0 }
+        useSupplies([(.pennySleeve, todo.count)], for: "sleeving \(todo.count) card\(todo.count == 1 ? "" : "s")")
+        for i in todo { data.raw[i].sleeved = true }
+        save()
+        return todo.count
+    }
+
+    /// The raw cards in `ids` that have no sleeve.
+    func unsleevedCount(_ ids: Set<UUID>) -> Int {
+        data.raw.reduce(0) { $0 + (ids.contains($1.id) && $1.sleeved != true ? 1 : 0) }
+    }
+
+    /// A buyer handled an unsleeved raw card and gave it back. The card loses `handlingWearDrop` on its corners or its
+    /// edges (the subgrades are hidden). Returns the card as it is now, and a summary line. Nil when the card has a sleeve,
+    /// is not a raw card, or has both subgrades at the floor.
+    func wearCard(_ id: UUID) -> (card: OwnedCard, line: String)? {
+        guard case .raw(let i) = itemSlot(id), data.raw[i].sleeved != true else { return nil }
+        var condition = data.raw[i].condition
+        let drop = Balance.handlingWearDrop
+        let floor = Balance.handlingWearFloor
+        guard let corners = [true, false].shuffled().first(where: { ($0 ? condition.corners : condition.edges) - drop >= floor }) else { return nil }
+        let before = condition.wear
+        if corners { condition.corners -= drop } else { condition.edges -= drop }
+        data.raw[i].condition = condition
+        let card = data.raw[i]
+        let line = "\(card.print.name) lost condition. " + (condition.wear == before ? "It is still \(before.short), but it is less likely to grade high."
+                                                           : "It went from \(before.short) to \(condition.wear.short).")
+        return (card, line)
     }
 
     // MARK: - The store shelf

@@ -685,6 +685,7 @@ extension GameStore {
                      setSlug: card.setSlug, fake: card.fake, fakeKnown: card.isKnownFake, grade: card.grade, subgrades: card.slabSubgrades,
                      pc: card.pc)
             one.fromStore = card.fromStore == true || Self.isInStore(card.status)
+            one.sleeved = card.sleeved
             if card.inShowcase {
                 one.showcase = true
                 one.showcasePrice = showcasePrice(card)
@@ -710,10 +711,11 @@ struct ShowItem: Identifiable, Hashable, Codable {
     let kind: Kind
     let name: String
     let detail: String
-    let market: Double
+    /// A raw card that handling wear hits gets a new market (docs/23-supplies.md).
+    var market: Double
     let image: String?
-    /// Nil for sealed product and slabs.
-    let condition: Condition?
+    /// Nil for sealed product and slabs. Handling wear can lower it.
+    var condition: Condition?
     let graded: Bool
     let setSlug: String
     /// Hidden: the item is a fake. A buyer who catches it walks (docs/14-counterfeit-risk.md).
@@ -744,6 +746,8 @@ struct ShowItem: Identifiable, Hashable, Codable {
     var isVintage: Bool { Balance.vintageSets.contains(setSlug) || Balance.olderSets.contains(setSlug) }
     /// Store stock at a show or a meet: it goes back to the store unsold, and its sale pays the business (Model/StoreLoans.swift).
     var fromStore = false
+    /// A raw card with a penny sleeve takes no handling wear. Nil means no sleeve (optional, so old saves still load).
+    var sleeved: Bool? = nil
     /// One plain pack: it sells at the pack price (docs/38-loose-packs-and-straight-buys.md).
     var isLoosePack: Bool { kind == .sealed && packs == 1 && !isCase && !SetLibrary.promoProductIDs.contains(productID ?? "") }
 }
@@ -1050,6 +1054,8 @@ final class ShowSession {
     private var awayMinutes = 0.0
     private var theftRolled = false
     private(set) var theftLine: String?
+    /// One line for each card that lost condition to handling (docs/23-supplies.md, Handling wear).
+    private(set) var worn: [String] = []
 
     convenience init(show: CardShow, store: GameStore) {
         let venue = Venue(kind: .show, name: show.name,
@@ -1173,6 +1179,7 @@ final class ShowSession {
         theftRolled = x.theftRolled
         theftLine = x.theftLine
         regulars = x.regulars
+        worn = x.worn ?? []
     }
 
     /// Everything the session needs to come back after a quit. The coin flip and the mystery reveal are only on screen.
@@ -1188,7 +1195,7 @@ final class ShowSession {
                             walkedAway: walkedAway, foundNothing: foundNothing, stalePassed: stalePassed, pcPassed: pcPassed,
                             politePasses: politePasses, dealRep: dealRep, angryWalks: angryWalks, passedBy: passedBy,
                             opened: opened, awayMinutes: awayMinutes, theftRolled: theftRolled, theftLine: theftLine,
-                            regulars: regulars)
+                            regulars: regulars, worn: worn)
     }
 
     /// Back at the visit after a quit or a step out. The player can sell, list, or rip items in the meantime, so the
@@ -1350,6 +1357,16 @@ final class ShowSession {
     }
 
     func clearBring() { bring = [] }
+
+    /// The raw cards in the load that have no sleeve.
+    func unsleevedLoad(_ items: [ShowItem]) -> [UUID] {
+        items.filter { bring.contains($0.id) && $0.kind == .card && !$0.graded && $0.sleeved != true }.map(\.id)
+    }
+
+    /// Puts a penny sleeve on each raw card in the load that has none (docs/23-supplies.md, Handling wear).
+    func sleeveLoad(_ items: [ShowItem]) {
+        store.sleeveCards(Set(unsleevedLoad(items)))
+    }
 
     /// The minutes to lay out the load. Day 2 of a regional show takes half.
     func setupMinutes(_ items: [ShowItem]) -> Double {
@@ -2203,9 +2220,21 @@ final class ShowSession {
         spend(3)
     }
 
+    /// A buyer or a trader looked at the item and did not buy it. An unsleeved raw card can lose a little condition. A sale
+    /// moves the card out of the stock, so only a declined look rolls. Not at the player's own store.
+    func handled(_ v: Visitor, chance: Double = Balance.handlingWearChance) {
+        guard venue.kind != .store, v.intent != .sell, let one = v.buyItems.randomElement(), one.kind == .card, !one.graded,
+              one.sleeved != true, Double.random(in: 0..<1) < chance,
+              let hit = store.wearCard(one.id), let i = table.firstIndex(where: { $0.id == one.id }) else { return }
+        table[i].condition = hit.card.condition
+        table[i].market = hit.card.realMarket
+        worn.append(hit.line)
+    }
+
     /// They turned down a fair number twice. They leave on good terms: no standing lost, and not "walked away".
     private func leavePolitely(_ visitor: Visitor) {
         var v = visitor
+        handled(v)
         v.line = "I can't do it. No hard feelings."
         setCurrent(v)
         politePasses += 1
@@ -2216,6 +2245,7 @@ final class ShowSession {
     /// They walk away. A contact loses standing.
     private func walkAway(_ visitor: Visitor, line: String) {
         var v = visitor
+        handled(v)
         v.line = line
         setCurrent(v)
         store.walkedAway(v.contactID)
@@ -2546,6 +2576,7 @@ final class ShowSession {
 
     func decline() {
         guard let v = current else { return }
+        handled(v)
         note = "\(v.name) moved on."
         finish(minutes: .random(in: 2...5))
     }
@@ -2986,4 +3017,6 @@ struct ShowSessionSnapshot: Codable {
     var theftRolled: Bool
     var theftLine: String?
     var regulars: [String]
+    /// Cards that lost condition to handling. Optional, so a saved visit from an older version still loads.
+    var worn: [String]?
 }

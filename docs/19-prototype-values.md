@@ -830,6 +830,12 @@ stock.
 | Business cards | $20 for 250. One for each buyer at a table. Contact chance × 1.25 |
 | Delivery | $4 a drop, $1.10 a mile, tips 0% to 30%, shifts of 1 to 4 hours, 2.5 orders an hour (× 1.4 from 5 to 8 PM), 5% bad rating days at 70% pay. Measured: about $16 net an hour at lunch, $18 at dinner |
 
+## The realism pass
+
+Handling wear (Model/Supplies.swift): 3% for each declined look at an unsleeved raw card (`handlingWearChance`). A hit
+takes 0.5 off corners or edges (`handlingWearDrop`). No subgrade goes under 3 (`handlingWearFloor`). A sleeve costs
+one penny sleeve for each card, at the pack price, or at the rush price when the stock is short.
+
 ## The save file
 
 | Value | Number |

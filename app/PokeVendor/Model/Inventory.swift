@@ -547,11 +547,13 @@ struct OwnedCard: Codable, Identifiable, Hashable {
     /// Hidden: a clerk took the card from the store on this day (Model/StoreStaff.swift). It still shows in the Inventory
     /// until the stock count removes it. Every sale, listing, load, and shelf path skips it (`isMissing`).
     var missingDay: Int?
+    /// A penny sleeve protects the card from handling wear. The sleeve stays on the card (docs/23-supplies.md). Nil means no.
+    var sleeved: Bool?
 
     /// The save key of `pc` stays "keep", so old saves still load.
     enum CodingKeys: String, CodingKey {
         case id, print, setSlug, acquired, paid, ripID, pc = "keep", condition, grade, status, acquiredDay, fake, fakeKnown
-        case verified, onlineListing, shelfFactor, masterSet, showcase, showcasePrice, fromStore, missingDay
+        case verified, onlineListing, shelfFactor, masterSet, showcase, showcasePrice, fromStore, missingDay, sleeved
     }
 
     var isMissing: Bool { missingDay != nil }

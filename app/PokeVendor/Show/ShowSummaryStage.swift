@@ -46,6 +46,7 @@ struct SummaryStage: View {
                             .font(.caption.monospaced())
                             .foregroundStyle(Theme.green)
                     }
+                    list("LOST CONDITION", session.worn.map { ($0, "") })
                     list("PASSED YOUR TABLE", session.passedBy.map { ($0, "") })
                 }
                 .padding(16)
