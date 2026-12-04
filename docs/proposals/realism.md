@@ -483,6 +483,9 @@ Phase 9 (feature 9, the setting and the audit, built 2026-12-04):
   income costs 4 hours.
 - **A reversal of an unreported sale is not undone.** The chargeback still counts as a refund in the profit.
 
+- Feature 9 (review fix): a Friends and Family reversal of a hidden sale is hidden too. It lowers the hidden total,
+  not the reported profit. Before the fix, a reversal lowered the tax on sales that the player never reported.
+
 ## 15. Answers on the error cards (AJ, 2026-12-03)
 
 The research gate wrote `tools/export/errors.json`. AJ answered three questions:

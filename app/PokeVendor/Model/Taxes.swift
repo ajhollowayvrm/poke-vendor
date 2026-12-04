@@ -220,7 +220,7 @@ extension GameStore {
     func noteUnreported(_ gross: Double) {
         let quarter = taxQuarter(data.day)
         var byQuarter = data.taxes.unreportedByQuarter ?? [:]
-        byQuarter[quarter, default: 0] += gross
+        byQuarter[quarter, default: 0] = max(0, byQuarter[quarter, default: 0] + gross)
         byQuarter = byQuarter.filter { $0.key > quarter - Balance.auditQuarters }
         data.taxes.unreportedByQuarter = byQuarter
     }

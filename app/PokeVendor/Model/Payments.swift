@@ -74,6 +74,8 @@ struct PaymentReversal: Codable, Identifiable, Hashable {
     let method: PaymentMethod
     let price: Double
     let dayDue: Int
+    /// The sale was a cash sale that the player did not report. Its reversal must not lower the reported profit.
+    var unreported: Bool?
 }
 
 struct PaymentState: Codable, Hashable {
@@ -218,7 +220,8 @@ extension GameStore {
             }
         }
         if let day = pay.reversalDay {
-            data.payments.reversals.append(PaymentReversal(item: item, method: pay.method, price: price, dayDue: day))
+            let hidden: Bool? = pay.method.isCash && !reportsCashSales ? true : nil
+            data.payments.reversals.append(PaymentReversal(item: item, method: pay.method, price: price, dayDue: day, unreported: hidden))
         }
         save()
     }
@@ -242,7 +245,12 @@ extension GameStore {
         guard !due.isEmpty else { return [] }
         var lines: [String] = []
         for reversal in due {
-            addLedger(-reversal.price, .refund, "Chargeback · \(reversal.item)")
+            let id = addLedger(-reversal.price, .refund, "Chargeback · \(reversal.item)")
+            // A reversal of a hidden sale stays out of the reported profit, and lowers the hidden total.
+            if reversal.unreported == true, let i = data.ledger.lastIndex(where: { $0.id == id }) {
+                data.ledger[i].unreported = true
+                noteUnreported(-reversal.price)
+            }
             let kind = reversal.method == .appGoods ? "Goods and Services" : "Friends and Family"
             lines.append("The \(kind) payment for your \(reversal.item) was reversed. The app took back \(money(reversal.price)).")
         }
