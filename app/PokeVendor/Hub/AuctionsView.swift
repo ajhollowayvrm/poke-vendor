@@ -174,7 +174,7 @@ struct AuctionsView: View {
                     if lot.looksOff == true { Tag(text: "LOOKS OFF", color: Theme.orange) }
                 }
                 GoodsDetail(goods: lot.goods, tool: store.data.centeringTool)
-                Text("mkt \(money(lot.market)) · \(view.bids) bid\(view.bids == 1 ? "" : "s") · \(view.daysLeft == 0 ? "ends tonight" : "\(view.daysLeft)d left")")
+                Text("mkt \(quoteText(lot.seen, spread: lot.quoteSpread)) · \(view.bids) bid\(view.bids == 1 ? "" : "s") · \(view.daysLeft == 0 ? "ends tonight" : "\(view.daysLeft)d left")")
                     .font(.caption.monospaced()).foregroundStyle(Theme.muted)
                 if let mine = lot.playerMax {
                     Text(view.playerLeads ? "You lead · your top bid \(money(mine))" : "Outbid · your top bid \(money(mine))")
@@ -247,7 +247,7 @@ struct BidSheet: View {
                 Form {
                     Section {
                         Text(lot.name).font(.headline)
-                        Text("\(lot.venue.name) · market \(money(lot.market)) · current bid \(money(view.bid))").font(.caption.monospaced())
+                        Text("\(lot.venue.name) · market \(quoteText(lot.seen, spread: lot.quoteSpread)) · current bid \(money(view.bid))").font(.caption.monospaced())
                         if let mine = lot.playerMax {
                             Text("Your top bid now: \(money(mine)). \(view.playerLeads ? "You lead." : "You are outbid.")")
                                 .font(.caption).foregroundStyle(view.playerLeads ? Theme.green : Theme.orange)
@@ -261,7 +261,7 @@ struct BidSheet: View {
                         HStack {
                             Button("Lowest") { amount = least }.buttonStyle(.bordered)
                             ForEach([0.8, 1.0, 1.1], id: \.self) { f in
-                                Button("\(Int((f * 100).rounded()))% mkt") { amount = max(least, ShowSession.round(lot.market * f)) }
+                                Button("\(Int((f * 100).rounded()))% mkt") { amount = max(least, ShowSession.round(lot.seen * f)) }
                                     .buttonStyle(.bordered)
                             }
                         }

@@ -77,7 +77,7 @@ struct ChainSitesView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 3))
             VStack(alignment: .leading, spacing: 3) {
                 Text(product.name).font(.subheadline.weight(.semibold)).lineLimit(2)
-                Text("MSRP \(money(price)) · mkt \(money(product.market))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                Text("MSRP \(money(price)) · mkt \(quoteText(Quotes.price(of: product), spread: product.quoteSpread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                 Text(closes).font(.caption2).foregroundStyle(Theme.cyan)
             }
             Spacer()

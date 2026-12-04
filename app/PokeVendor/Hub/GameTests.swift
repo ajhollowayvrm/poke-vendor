@@ -109,6 +109,7 @@ final class GameTests {
         timed("errorCards", errorCards)
         timed("quotes", quotes)
         timed("quotePaths", quotePaths)
+        timed("quoteViews", quoteViews)
         timed("days", days)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
@@ -6634,6 +6635,43 @@ final class GameTests {
         store.data.upgrades.append(Upgrade.compsSubscription.rawValue)
         store.cancelComps()
         check(!store.hasUpgrade(.compsSubscription) && store.data.compsNextDay == nil, "cancel did not end the subscription")
+    }
+
+    /// The screens (docs/55-quotes.md, The screens): a "~" in front of a quote with a spread over 5%, and the shown spread.
+    private func quoteViews() {
+        fresh()
+        defer {
+            Balance.quotesOn = false
+            store.data.upgrades.removeAll { $0 == Upgrade.compsSubscription.rawValue }
+            store.syncQuotes()
+        }
+        check(quoteText(10, spread: 0) == money(10) && quoteText(10, spread: 0.05) == money(10), "a spread of 5% or less shows a tilde")
+        check(quoteText(10, spread: 0.08) == "~" + money(10), "a spread over 5% shows no tilde")
+        check(spreadText(0) == nil && spreadText(0.08) == "±8%" && spreadText(0.275) == "±28%", "the spread label is wrong")
+        store.data.day = 100
+        store.syncMarket()
+        let prints = (prismatic + SetLibrary.set("base-set").prints).filter { ($0.market ?? 0) > 1 && !$0.isErrorCard }
+        guard let print = prints.first(where: { ($0.market ?? 0) >= 5 }) else { return check(false, "no print for the quote views") }
+        store.addTestCard(print)
+        guard let card = store.data.raw.last else { return check(false, "no card for the quote views") }
+        check(card.quoteSpread == 0 && print.quoteSpread() == 0, "the flag off shows a spread")
+        Balance.quotesOn = true
+        store.syncQuotes()
+        let nearMint = print.quoteSpread()
+        check(nearMint == Balance.quoteSpreadRawCheap || nearMint == Balance.quoteSpreadRawDear, "the Near Mint shown spread is wrong")
+        check(print.quoteSpread(wear: .heavilyPlayed) == Balance.quoteSpreadPlayed, "the played shown spread is not 15%")
+        check(quoteText(5, spread: print.quoteSpread(wear: .heavilyPlayed)).hasPrefix("~"), "a played quote has no tilde")
+        // The subscription halves the spread. A lookup drops it to 0, and the quote is true.
+        let wide = print.quoteSpread(wear: .heavilyPlayed)
+        store.data.upgrades.append(Upgrade.compsSubscription.rawValue)
+        store.syncQuotes()
+        check(abs(print.quoteSpread(wear: .heavilyPlayed) - wide / 2) < 0.0001, "the subscription did not halve the shown spread")
+        store.data.upgrades.removeAll { $0 == Upgrade.compsSubscription.rawValue }
+        store.syncQuotes()
+        check(store.seenPrice(ofItem: card.id, market: 0) == store.seenPrice(of: card), "the price by ID is not the price of the card")
+        check(store.lookUpComps(print), "the lookup for the views failed")
+        check(card.quoteSpread == 0 && abs(card.seen - card.market) < 0.001, "a lookup left a spread or a quote on the card")
+        check(store.seenPrice(ofItem: UUID(), market: 7) == 7, "the price of an unknown ID is not the row's market")
     }
 
     /// The price paths (docs/55-quotes.md, who uses which price): a price that the player sets starts from the quote. A

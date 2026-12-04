@@ -84,7 +84,7 @@ private struct MessageCard: View {
             switch m.kind {
             case .wantsYourCard, .lookingFor:
                 if let card {
-                    Text("Your card: market \(money(card.market))\(card.grade == nil ? " · \(card.condition.wear.rawValue)" : "")")
+                    Text("Your card: market \(quoteText(store.seenPrice(of: card), spread: card.quoteSpread))\(card.grade == nil ? " · \(card.condition.wear.rawValue)" : "")")
                         .font(.caption.monospaced())
                         .foregroundStyle(Theme.muted)
                 } else if m.kind == .lookingFor {
@@ -108,10 +108,10 @@ private struct MessageCard: View {
             case .rumor:
                 EmptyView()
             case .tradeOffer:
-                Text("Theirs: \(m.print?.name ?? "") · market \(money(store.tradeOfferMarket(m))) · \((m.condition ?? .packFresh()).wear.rawValue)")
+                Text("Theirs: \(m.print?.name ?? "") · market \(m.print.map { quoteText(Quotes.price(of: $0, wear: (m.condition ?? .packFresh()).wear), spread: $0.quoteSpread(wear: (m.condition ?? .packFresh()).wear)) } ?? money(0)) · \((m.condition ?? .packFresh()).wear.rawValue)")
                     .font(.caption.monospaced()).foregroundStyle(Theme.muted)
                 if let card {
-                    Text("Yours: \(card.print.name) · market \(money(card.market))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text("Yours: \(card.print.name) · market \(quoteText(store.seenPrice(of: card), spread: card.quoteSpread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                 } else {
                     Text("You no longer have the card.").font(.caption).foregroundStyle(Theme.orange)
                 }
@@ -139,10 +139,10 @@ private struct MessageCard: View {
                 }
                 .controlSize(.small)
             case .offersCard:
-                let market = m.product?.market ?? m.print.map { p in
-                    OwnedCard(print: p, setSlug: m.slug ?? "", acquired: .now, paid: nil, ripID: nil, grade: m.grade).market
-                } ?? 0
-                Text("Market \(money(market)) · it arrives in \(Balance.messageShipDays) days · no way to check it first")
+                let offered = m.print.map { OwnedCard(print: $0, setSlug: m.slug ?? "", acquired: .now, paid: nil, ripID: nil, grade: m.grade) }
+                let market = m.product.map { quoteText(Quotes.price(of: $0), spread: $0.quoteSpread) }
+                    ?? offered.map { quoteText(store.seenPrice(of: $0), spread: $0.quoteSpread) } ?? money(0)
+                Text("Market \(market) · it arrives in \(Balance.messageShipDays) days · no way to check it first")
                     .font(.caption.monospaced())
                     .foregroundStyle(Theme.muted)
                 HStack(spacing: 8) {

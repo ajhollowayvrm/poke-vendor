@@ -276,6 +276,7 @@
 		BD8B422EF86B53DA7596CB69 /* Rivals.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A4E804C9F95960A07F5BA90 /* Rivals.swift */; };
 		BDEC51C239A1F0178FF4F56A /* delta-species.json in Resources */ = {isa = PBXBuildFile; fileRef = 3A569E4A6BF6ADE917EC538F /* delta-species.json */; };
 		BDF93E32D155D521D1F428B1 /* StoreEvents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71039722F060097A21B22BB3 /* StoreEvents.swift */; };
+		BF28D1869254B71CA3763488 /* QuotedPrice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16595B06C940A15EAA732640 /* QuotedPrice.swift */; };
 		BF40EF0C7B89584AA1DB15F8 /* base-set.json in Resources */ = {isa = PBXBuildFile; fileRef = 05ED658C6E7349BE468EC9FE /* base-set.json */; };
 		BF74587E305FC99201C8A2F5 /* AppNav.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36B1FFEB95C34CF4A3CF1A74 /* AppNav.swift */; };
 		BFC68D97F7D850226BA5D35F /* CarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CBC9F2556B7E56729853D1F /* CarView.swift */; };
@@ -390,6 +391,7 @@
 		15A32604F844F3E6458391A9 /* TableLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TableLayout.swift; sourceTree = "<group>"; };
 		15D1F5A53A1CE37803DC7C50 /* PackBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackBuilder.swift; sourceTree = "<group>"; };
 		1609B9EA9F5FFAD79CFC36D8 /* LookInsideSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookInsideSheet.swift; sourceTree = "<group>"; };
+		16595B06C940A15EAA732640 /* QuotedPrice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuotedPrice.swift; sourceTree = "<group>"; };
 		16CBB7E6644B3D89DEBD6A19 /* mega-evolution.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "mega-evolution.json"; sourceTree = "<group>"; };
 		16FAA4E88A8295FD6A18571D /* DistributionLadder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DistributionLadder.swift; sourceTree = "<group>"; };
 		1718AD49ACFAC7CB8765DBE9 /* double-crisis.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "double-crisis.json"; sourceTree = "<group>"; };
@@ -795,6 +797,7 @@
 			isa = PBXGroup;
 			children = (
 				706996EC960CDBFD05E8A4BC /* Components.swift */,
+				16595B06C940A15EAA732640 /* QuotedPrice.swift */,
 				1E4991D07DE453E2A0BC35E7 /* SetSections.swift */,
 				C05325B42F9797DF7460D557 /* SoundFX.swift */,
 				2E04FD006DB8B88A9342A378 /* Support.swift */,
@@ -1554,6 +1557,7 @@
 				FDE2B3664ABFC4C0C00B3CFF /* PullBoxes.swift in Sources */,
 				FEBB6EC7E9603C076D9B9B09 /* PullListBox.swift in Sources */,
 				F3420065B25B0A858570F3DD /* QuickShift.swift in Sources */,
+				BF28D1869254B71CA3763488 /* QuotedPrice.swift in Sources */,
 				8EA2B28FB0E6812C4D053D85 /* Quotes.swift in Sources */,
 				E59F8F1D361FBFE16C552755 /* RecordEpisodeSheet.swift in Sources */,
 				A3F05B2C47782C107816FDA9 /* Relationships.swift in Sources */,

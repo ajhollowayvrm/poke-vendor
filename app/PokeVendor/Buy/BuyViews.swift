@@ -197,7 +197,7 @@ struct StoreView: View {
     }
 
     private func confirmText(_ offer: StoreOffer) -> String {
-        var parts = ["Market price \(money(offer.market))."]
+        var parts = ["Market price \(quoteText(offer.seen, spread: offer.quoteSpread))."]
         if store_ == .pokemonCenter {
             let chance = store.dropChance(offer, bot: false)
             var line = "Your chance: about \(Int((chance * 100).rounded()))%"
@@ -267,7 +267,7 @@ struct OfferRow: View {
             .looksInside(offer.caseUnits == nil ? offer.product : nil) { nil }
             VStack(alignment: .leading, spacing: 3) {
                 Text(offer.title).font(.subheadline.weight(.medium)).lineLimit(2)
-                Text("mkt \(money(offer.market))\(offer.shipping > 0 ? " · ship \(money(offer.shipping))" : "")")
+                Text("mkt \(quoteText(offer.seen, spread: offer.quoteSpread))\(offer.shipping > 0 ? " · ship \(money(offer.shipping))" : "")")
                     .font(.caption.monospaced())
                     .foregroundStyle(Theme.muted)
                 if let rating = offer.sellerRating, let sales = offer.sellerSales {

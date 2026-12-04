@@ -655,6 +655,20 @@ Claude Design canvas
 (now and scheduled), the stream screen, the rip panel, an auction, the
 Buy Now panel, and the summary. The review on 2026-09-26 approved it.
 
+## Quoted prices (2026-12-04)
+
+A price that the player sees as "market" or "worth" is a quote, not the true price (see [55-quotes.md](55-quotes.md)).
+
+- **The "~" label.** A quote with a spread of more than 5% has "~" in front of the number, for example "~$12.00". A
+  quote with a spread of 5% or less has no "~". `quoteText(_:spread:)` in `Support/QuotedPrice.swift` writes both.
+- **Where it shows.** The label shows on the buy screens, on every Inventory row and sheet, and on the rows of storage,
+  loans, rentals, and the store.
+- **A total has no "~".** A sum of many items (the collection total) is plain money.
+- **The card detail screen.** The "Prices" box shows the spread ("±8%") under the price, and a "Look up comps · 10 min"
+  button. The sealed detail screen has the same row. After a lookup, the row says that the price is true until End Day.
+  The row is hidden when the quotes are off.
+- **Order.** A list sorts by the quote, so the order does not show the true price.
+
 ## What's next
 
 The buy screen, Inventory, and the social media hub (above) have

@@ -501,14 +501,14 @@ struct StoreRunView: View {
     }
 
     private func shelfCaption(_ item: ShelfItem, left: Int, allowed: Int, game: Bool) -> String {
-        game ? "\(left) left · mkt \(money(item.product.market))"
-             : "\(left) left · limit \(allowed) · mkt \(money(item.product.market))" + flipText(item)
+        game ? "\(left) left · mkt \(quoteText(Quotes.price(of: item.product), spread: item.product.quoteSpread))"
+             : "\(left) left · limit \(allowed) · mkt \(quoteText(Quotes.price(of: item.product), spread: item.product.quoteSpread))" + flipText(item)
     }
 
     /// The flip margin on eBay, with the expected value readout.
     private func flipText(_ item: ShelfItem) -> String {
         guard store.hasUpgrade(.evReadout) else { return "" }
-        return " · flip \(money(store.flipMargin(market: item.product.market, cost: item.price)))"
+        return " · flip \(money(store.flipMargin(market: Quotes.price(of: item.product), cost: item.price)))"
     }
 
     private func rollEncounter() {
@@ -557,7 +557,7 @@ struct SellToShopBox: View {
     let shop: LocalStore
 
     var body: some View {
-        let cards = (store.data.raw + store.data.slabs).filter { $0.status == nil && !$0.setAside }.sorted { $0.market > $1.market }
+        let cards = (store.data.raw + store.data.slabs).filter { $0.status == nil && !$0.setAside }.sorted(byKey: { store.seenPrice(of: $0) }, by: >)
         DetailBox(title: "Sell to the shop · buylist \(Int(store.standing(shop).buylistRate * 100))% of market") {
             if cards.isEmpty && store.movableBulk.isEmpty {
                 Text("You have nothing the shop can buy.").font(.subheadline).foregroundStyle(Theme.muted)
@@ -566,7 +566,7 @@ struct SellToShopBox: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("\(card.print.name)\(card.grade.map { " · " + $0.label } ?? "")").font(.subheadline).lineLimit(1)
-                        Text("mkt \(money(card.market))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        Text("mkt \(quoteText(store.seenPrice(of: card), spread: card.quoteSpread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                     }
                     Spacer()
                     Button("Sell \(money(store.buylistPrice(card, at: shop)))") { if store.sellToShop(card.id, at: shop) { store.noteTripExtra(at: shop) } }
@@ -633,7 +633,7 @@ struct ShopView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 3))
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(single.print.name).font(.subheadline)
-                                Text("\(single.print.rarityCode) · \(single.print.setName()) · mkt \(money(single.print.market ?? 0))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                Text("\(single.print.rarityCode) · \(single.print.setName()) · mkt \(quoteText(Quotes.price(of: single.print), spread: single.print.quoteSpread()))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                                 if single.looksOff { LooksOffLine(sealed: false) }
                             }
                             Spacer()
@@ -685,7 +685,7 @@ struct BuyInBox: View {
                         Text(item.name).font(.subheadline).lineLimit(2)
                         GoodsDetail(goods: item.goods, tool: store.data.centeringTool)
                         HStack(spacing: 6) {
-                            Text("mkt \(money(item.market))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            Text("mkt \(quoteText(item.goods.seen(item.market), spread: item.goods.quoteSpread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                             if item.steal {
                                 Text("PRICED TO MOVE")
                                     .font(.system(size: 9, weight: .bold, design: .monospaced))
@@ -761,7 +761,7 @@ struct SavedBox: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(item.name).font(.subheadline).lineLimit(2)
                             GoodsDetail(goods: item.goods, tool: store.data.centeringTool)
-                            Text("mkt \(money(item.market)) · held until day \(item.untilDay + 1)")
+                            Text("mkt \(quoteText(item.goods.seen(item.market), spread: item.goods.quoteSpread)) · held until day \(item.untilDay + 1)")
                                 .font(.caption.monospaced()).foregroundStyle(Theme.muted)
                         }
                         Spacer()
@@ -798,7 +798,7 @@ struct ShopEncounterBox: View {
                     Text(e.who).font(.subheadline.weight(.semibold))
                     Text("“\(e.line)”").font(.subheadline.italic())
                     if e.market > 0 {
-                        Text("Market \(money(e.market))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        Text("Market \(quoteText(e.seen, spread: e.quoteSpread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                     }
                 }
             }
@@ -898,7 +898,7 @@ struct HuntBox: View {
                         Text(hunt.name).font(.subheadline).lineLimit(2)
                         if let item = hunt.item {
                             GoodsDetail(goods: item.goods, tool: store.data.centeringTool)
-                            Text("mkt \(money(item.market ?? 0))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            Text("mkt \(quoteText(item.seen ?? 0, spread: item.quoteSpread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                             if item.looksOff { LooksOffLine(sealed: item.isSealed) }
                         } else if let lot = hunt.lot {
                             Text(lot.summary).font(.caption).foregroundStyle(Theme.muted)

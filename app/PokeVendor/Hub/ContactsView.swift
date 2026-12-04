@@ -73,7 +73,7 @@ struct ContactsView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("\(c?.name ?? "A vendor") can bring a \(item.name) to \(showName(item)) for \(money(item.price)).")
                             .font(.subheadline)
-                        Text("mkt \(money(item.market))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        Text("mkt \(quoteText(item.goods.seen(item.market), spread: item.goods.quoteSpread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                         HStack(spacing: 8) {
                             Button("Hold it for me") { store.answerOffer(item.id, hold: true) }
                                 .primaryButton()

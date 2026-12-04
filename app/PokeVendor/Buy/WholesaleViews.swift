@@ -194,7 +194,7 @@ struct CaseSplitsView: View {
                             Spacer()
                             Text(money(split.pricePerBox) + " a box").font(.subheadline.monospaced())
                         }
-                        Text("\(split.organizer)'s split · \(split.boxes) boxes · \(split.taken) taken by others · \(split.mine) yours · mkt \(money(SetLibrary.product(split.productID)?.market ?? 0)) a box")
+                        Text("\(split.organizer)'s split · \(split.boxes) boxes · \(split.taken) taken by others · \(split.mine) yours · mkt \(SetLibrary.product(split.productID).map { quoteText(Quotes.price(of: $0), spread: $0.quoteSpread) } ?? money(0)) a box")
                             .font(.caption.monospaced()).foregroundStyle(Theme.muted)
                         Text(split.closesDay >= store.day ? "Closes day \(split.closesDay + 1) · arrives day \(split.arrivesDay + 1)" : "Closed · arrives day \(split.arrivesDay + 1)")
                             .font(.caption.monospaced()).foregroundStyle(Theme.cyan)
@@ -236,7 +236,7 @@ struct ConsignSheet: View {
     @State private var percent: Double = 110
 
     var body: some View {
-        let cards = (store.data.raw + store.data.slabs).filter { $0.status == nil && !$0.setAside && $0.realMarket >= 1 }.sorted(byKey: \.realMarket, by: >)
+        let cards = (store.data.raw + store.data.slabs).filter { $0.status == nil && !$0.setAside }.map { ($0, $0.seenRealPrice) }.filter { $0.1 >= 1 }.sorted { $0.1 > $1.1 }.map(\.0)
         let cut = store.consignCut(at: shop)
         NavigationStack {
             Form {
@@ -260,11 +260,11 @@ struct ConsignSheet: View {
                                         .foregroundStyle(chosen.contains(card.id) ? Theme.cyan : Theme.muted)
                                     Text(card.grade.map { "\(card.print.name) \($0.label)" } ?? card.print.name).foregroundStyle(Theme.text).lineLimit(1)
                                     Spacer()
-                                    Text("\(money(card.realMarket * percent / 100)) · you get \(money(card.realMarket * percent / 100 * (1 - cut)))")
+                                    Text("\(money(card.seenRealPrice * percent / 100)) · you get \(money(card.seenRealPrice * percent / 100 * (1 - cut)))")
                                         .font(.caption.monospaced()).foregroundStyle(Theme.muted)
                                 }
                                 if store.hasSalesAnalytics {
-                                    ProfitLine(net: card.realMarket * percent / 100 * (1 - cut), paid: card.paid)
+                                    ProfitLine(net: card.seenRealPrice * percent / 100 * (1 - cut), paid: card.paid)
                                 }
                             }
                         }
