@@ -109,15 +109,8 @@ enum VendorKind: CaseIterable, Hashable, Codable {
         buysForCash && (self != .sealedDealer || item.kind == .sealed)
     }
 
-    /// The most cash that the vendor pays for one sale.
-    var sellCashCap: Double {
-        switch self {
-        case .vintageDealer: 1500
-        case .modernDealer, .sealedDealer: 1000
-        case .gameShop: 400
-        case .collector, .mysteryPacks, .garageSale, .estateSale: 0
-        }
-    }
+    /// The most cash that the vendor pays for one sale: the cash they carry, the same as for a trade.
+    var sellCashCap: Double { buysForCash ? tradeCashCap : 0 }
 
     var tagline: String {
         switch self {

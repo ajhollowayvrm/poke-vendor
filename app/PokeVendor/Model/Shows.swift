@@ -3038,7 +3038,7 @@ final class ShowSession {
             quote.problem = "Pick at least one item from your stock."
         } else if mine.count < give.count {
             quote.problem = "You can only trade what you brought."
-        } else if let low = mine.first(where: { $0.market < Balance.tradeMinItem }) {
+        } else if let low = mine.first(where: { sellValue($0) < Balance.tradeMinItem }) {
             quote.problem = "\(vendor.name) does not take \(low.name). It is worth less than \(money(Balance.tradeMinItem))."
         } else if -quote.cash > vendor.kind.tradeCashCap + 0.001 {
             quote.problem = "They can only add \(money(vendor.kind.tradeCashCap)). Take more from their table."
@@ -3133,7 +3133,7 @@ final class ShowSession {
             quote.problem = "Pick at least one item from your stock."
         } else if mine.count < give.count {
             quote.problem = "You can only sell what you brought. A PC item does not sell to a vendor."
-        } else if let low = mine.first(where: { $0.market < Balance.tradeMinItem }) {
+        } else if let low = mine.first(where: { sellValue($0) < Balance.tradeMinItem }) {
             quote.problem = "\(vendor.name) does not take \(low.name). It is worth less than \(money(Balance.tradeMinItem))."
         } else if quote.asked > vendor.kind.sellCashCap + 0.001 {
             quote.problem = "\(vendor.name) can pay \(money(vendor.kind.sellCashCap)) at most. Pick fewer items or a lower percent."

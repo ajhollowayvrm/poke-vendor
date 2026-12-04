@@ -878,7 +878,7 @@ Selling to vendors (Model/Shows.swift, Model/Vendors.swift): the top rate is the
 (`sellRateGap`), plus a stable roll of -5 to +5 points for each vendor (`sellRollPoints`), plus the recurring-vendor bonus.
 The player offers 50% to 100% of the dealer quote in steps of 5 (`sellMinPercent`, `sellMaxPercent`, `sellStepPercent`).
 A vendor hears 2 offers each show day (`sellOffersPerDay`). The cash limit is $1,500 at a vintage dealer, $1,000 at a modern
-dealer, $400 at a game shop booth, and $1,000 at a sealed dealer (`sellCashCap`). A sale takes 10 minutes (`sellMinutes`).
+dealer, $400 at a game shop booth, and $1,200 at a sealed dealer (`sellCashCap`, the same as `tradeCashCap`). A sale takes 10 minutes (`sellMinutes`).
 
 ## The save file
 

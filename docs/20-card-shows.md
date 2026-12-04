@@ -316,8 +316,8 @@ vendor. It uses `Quotes.dealerQuote`, as the vendor does (see
 - **Offers:** a vendor hears two offers each show day. After a walk, the
   player can make one new offer.
 - **The cash limit** is $1,500 for a vintage dealer, $1,000 for a modern
-  dealer, $400 for a game shop booth, and $1,000 for a sealed dealer. An
-  offer above it does not go out.
+  dealer, $400 for a game shop booth, and $1,200 for a sealed dealer: the same
+  cash that the vendor carries for a trade. An offer above it does not go out.
 - **Not taken:** an item with a market under $5, and a PC item.
 - **Fakes:** the vendor looks at the items as in a trade. A fake that the
   vendor sees stops the sale. The player loses reputation and standing with
