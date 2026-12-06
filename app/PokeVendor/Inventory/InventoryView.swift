@@ -435,7 +435,7 @@ struct InventoryView: View {
                     .font(.caption.monospaced())
                     .foregroundStyle(Theme.muted)
                 ItemActions(kind: tab == .sealed ? .sealed : tab == .raw ? .raw : .slab, ids: chosen,
-                            present: present, done: finishSelecting)
+                            present: present, done: finishSelecting) { EmptyView() }
             case .bulk:
                 Text("Sell bulk at a game shop stop.").font(.caption).foregroundStyle(Theme.muted)
             case .grading:
@@ -731,6 +731,8 @@ struct ItemActions<Extra: View>: View {
     @State private var confirmBreak = false
     @State private var confirmBreakAll = false
 
+    // One init only: with a second init that has no `extra`, a trailing closure went to `done`, and the extra tiles
+    // never showed.
     init(kind: Kind, ids: Set<UUID>, stackIDs: Set<UUID>? = nil, present: @escaping (ItemSheet) -> Void,
          done: @escaping () -> Void = {}, @ViewBuilder extra: () -> Extra) {
         self.kind = kind
@@ -961,13 +963,6 @@ struct ItemActions<Extra: View>: View {
 
     private func isSetAside(_ id: UUID) -> Bool {
         store.card(id)?.setAside ?? store.sealedItem(id)?.setAside ?? false
-    }
-}
-
-extension ItemActions where Extra == EmptyView {
-    init(kind: Kind, ids: Set<UUID>, stackIDs: Set<UUID>? = nil, present: @escaping (ItemSheet) -> Void,
-         done: @escaping () -> Void = {}) {
-        self.init(kind: kind, ids: ids, stackIDs: stackIDs, present: present, done: done) { EmptyView() }
     }
 }
 
