@@ -3,6 +3,7 @@ import UIKit
 import CoreMotion
 import Observation
 import Synchronization
+import CoreHaptics
 
 enum Theme {
     static let background = Color(red: 0.04, green: 0.06, blue: 0.08)
@@ -82,6 +83,62 @@ enum Haptics {
                 generator.impactOccurred(intensity: 0.3 + 0.4 * Double(i) / Double(ticks))
             }
             end?()
+        }
+    }
+}
+
+extension Haptics {
+    /// A rumble that grows for `duration`, then a sharp peak: a grade reveal. `top` (a 10, a Pristine, or a Black Label)
+    /// ends with a stronger peak and two quick taps. With no Core Haptics, ticks that slow down take its place.
+    static func crescendo(duration: Double, top: Bool) {
+        func value(_ id: CHHapticEvent.ParameterID, _ v: Float) -> CHHapticEventParameter { .init(parameterID: id, value: v) }
+        func point(_ t: Double, _ v: Float) -> CHHapticParameterCurve.ControlPoint { .init(relativeTime: t, value: v) }
+        var events = [
+            CHHapticEvent(eventType: .hapticContinuous, parameters: [value(.hapticIntensity, 0.8), value(.hapticSharpness, 0.3)],
+                          relativeTime: 0, duration: duration),
+            CHHapticEvent(eventType: .hapticTransient, parameters: [value(.hapticIntensity, 1), value(.hapticSharpness, top ? 1 : 0.6)],
+                          relativeTime: duration),
+        ]
+        if top {
+            for delay in [0.12, 0.24] {
+                events.append(CHHapticEvent(eventType: .hapticTransient, parameters: [value(.hapticIntensity, 0.8), value(.hapticSharpness, 0.9)],
+                                            relativeTime: duration + delay))
+            }
+        }
+        let curves = [
+            CHHapticParameterCurve(parameterID: .hapticIntensityControl, controlPoints: [point(0, 0.15), point(duration, 1)], relativeTime: 0),
+            CHHapticParameterCurve(parameterID: .hapticSharpnessControl, controlPoints: [point(0, 0.1), point(duration, 0.7)], relativeTime: 0),
+        ]
+        guard !HapticPlayer.shared.play(events, curves: curves) else { return }
+        countUp(duration: duration, ticks: 8) { top ? hit() : tap(.heavy) }
+    }
+}
+
+/// Plays Core Haptics patterns. The engine stops by itself when it is idle, and each pattern starts it again.
+@MainActor
+final class HapticPlayer {
+    static let shared = HapticPlayer()
+    private let engine: CHHapticEngine?
+
+    private init() {
+        if CHHapticEngine.capabilitiesForHardware().supportsHaptics, let made = try? CHHapticEngine() {
+            made.isAutoShutdownEnabled = true
+            engine = made
+        } else {
+            engine = nil
+        }
+    }
+
+    /// Plays the pattern now. False when the device has no Core Haptics or the pattern fails.
+    func play(_ events: [CHHapticEvent], curves: [CHHapticParameterCurve] = []) -> Bool {
+        guard let engine else { return false }
+        do {
+            let pattern = try CHHapticPattern(events: events, parameterCurves: curves)
+            try engine.start()
+            try engine.makePlayer(with: pattern).start(atTime: CHHapticTimeImmediate)
+            return true
+        } catch {
+            return false
         }
     }
 }

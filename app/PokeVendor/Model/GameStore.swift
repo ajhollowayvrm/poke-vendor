@@ -351,6 +351,8 @@ struct DayReport: Identifiable {
     var lines: [String]
     /// The slabs that came back from a grader overnight.
     var slabs: [OwnedCard] = []
+    /// The lines that tell a grade of `slabs`. The morning report hides them until the player reveals every slab.
+    var revealLines: Set<String> = []
 }
 
 @MainActor @Observable
@@ -401,6 +403,8 @@ final class GameStore {
     /// The route of a top goal the player just reached. It opens the "you made it" screen.
     var madeIt: GoalRoute?
     private var slabsBack: [OwnedCard] = []
+    /// The End Day lines that tell the grade of a slab in `slabsBack`.
+    private var revealLinesBack: Set<String> = []
     /// Sales that the receipt screen has not shown yet.
     var receipts: [SaleReceipt] = []
     private let url: URL
@@ -894,6 +898,7 @@ final class GameStore {
         madeIt = nil
         receipts = []
         slabsBack = []
+        revealLinesBack = []
         startRun()
         saveNow()
     }
@@ -1785,8 +1790,9 @@ final class GameStore {
         for line in lines { log(line) }
         trimHistory()
         saveDayReport(lines: lines)
-        report = DayReport(day: data.day, lines: lines, slabs: slabsBack)
+        report = DayReport(day: data.day, lines: lines, slabs: slabsBack, revealLines: revealLinesBack)
         slabsBack = []
+        revealLinesBack = []
         save()
     }
 
@@ -1891,13 +1897,17 @@ final class GameStore {
                     // PSA upcharges a card that grades into more value than its level allows. It goes on the bill.
                     if billed, let up = psaUpcharge(tier: tier, value: card.market) {
                         addUpcharge(ledgerID, up.fee)
-                        lines.append("PSA upcharged your \(card.print.name) \(grade.label) (\(money(seenPrice(of: card)))) from \(tier) to \(up.tier.name): \(money(up.fee)) more on the bill.")
+                        let line = "PSA upcharged your \(card.print.name) \(grade.label) (\(money(seenPrice(of: card)))) from \(tier) to \(up.tier.name): \(money(up.fee)) more on the bill."
+                        lines.append(line)
+                        revealLinesBack.insert(line)
                     }
                     card.verified = true
                     noteGradeReturn(ledgerID: ledgerID, company: company.rawValue, card: card, before: before)
                     slabs.append(card)
                     slabsBack.append(card)
-                    lines.append("\(card.print.name) came back from \(company.rawValue): \(grade.label), worth \(money(seenPrice(of: card))).")
+                    let line = "\(card.print.name) came back from \(company.rawValue): \(grade.label), worth \(money(seenPrice(of: card)))."
+                    lines.append(line)
+                    revealLinesBack.insert(line)
                     if let i = data.ledger.firstIndex(where: { $0.id == ledgerID }) {
                         data.ledger[i].label += " · \(card.print.name) \(grade.label)"
                     }
@@ -1954,7 +1964,10 @@ final class GameStore {
                 if days <= 1 {
                     let result = returnResubmitted(&card, company: company, tier: tier, ledgerID: ledgerID)
                     lines.append(result.line)
-                    if result.changed { slabsBack.append(card) }
+                    if result.changed {
+                        slabsBack.append(card)
+                        revealLinesBack.insert(result.line)
+                    }
                 } else {
                     card.status = .atGrader(company: company, tier: tier, daysLeft: days - 1, ledgerID: ledgerID)
                 }

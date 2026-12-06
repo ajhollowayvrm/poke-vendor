@@ -127,8 +127,9 @@ struct HubView: View {
                 .saleReceipts()
         }
         .sheet(item: Binding(get: { store.report }, set: { store.report = $0 })) { report in
+            // Slabs back fill half the sheet, so a report with slabs opens at full height.
             DayReportView(report: report)
-                .presentationDetents([.medium, .large])
+                .presentationDetents(report.slabs.isEmpty ? [.medium, .large] : [.large])
         }
         .sheet(isPresented: $showBills) {
             NavigationStack {
@@ -1034,6 +1035,15 @@ struct DayReportView: View {
     let report: DayReport
     /// The lines come in one at a time.
     @State private var appeared = false
+    /// The slabs that the player revealed in the strip.
+    @State private var revealed: Set<UUID> = []
+
+    /// The grade lines wait until every slab is revealed, so the text does not tell a grade first.
+    /// Each line keeps its place in the whole report as its ID, because two lines can have the same text.
+    private var shownLines: [(offset: Int, element: String)] {
+        let allRevealed = report.slabs.allSatisfy { revealed.contains($0.id) }
+        return report.lines.enumerated().filter { allRevealed || !report.revealLines.contains($0.element) }
+    }
 
     var body: some View {
         let late = store.data.lateHours
@@ -1047,13 +1057,13 @@ struct DayReportView: View {
                                     : "Start at 7 AM tired: haggling and your eye are \(Int(Balance.tiredPenalty * 100))% worse today.")
                                     + (store.sleepInWarning.map { " " + $0 } ?? ""))
             }
-            if !report.slabs.isEmpty { SlabReturnStrip(slabs: report.slabs) }
+            if !report.slabs.isEmpty { SlabReturnStrip(slabs: report.slabs, revealed: $revealed) }
             if report.lines.isEmpty {
                 Text("Nothing happened overnight.").foregroundStyle(Theme.muted)
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
-                    ForEach(Array(report.lines.enumerated()), id: \.offset) { index, line in
+                    ForEach(shownLines, id: \.offset) { index, line in
                         HStack(alignment: .top, spacing: 8) {
                             Circle().fill(Theme.cyan).frame(width: 6, height: 6).padding(.top, 7)
                             Text(line).font(.subheadline)

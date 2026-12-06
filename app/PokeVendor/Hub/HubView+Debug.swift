@@ -108,6 +108,18 @@ extension HubView {
                 store.addReceipt(name: "Booster pack", venue: "Card show · cash", price: 6, net: 6, paid: nil)
             }
         }
+        // Screenshot aid: `-reveal` opens a morning report with three slabs back: a PSA 10, a PSA 8, and a BGS Black Label.
+        // `-reveal auto` also presses Reveal all (Hub/GoalsMarketViews.swift).
+        if args.contains("-reveal") {
+            let prints = SetLibrary.set("prismatic-evolutions").prints.filter { ($0.market ?? 0) > 5 }
+            let grades = [SlabGrade(company: .psa, grade: 10), SlabGrade(company: .psa, grade: 8),
+                          SlabGrade(company: .bgs, grade: 10, blackLabel: true)]
+            let ids = zip(prints, grades).map { store.addTestSlab($0, grade: $1) }
+            let slabs = ids.compactMap { id in store.data.slabs.first { $0.id == id } }
+            let gradeLines = slabs.map { "\($0.print.name) came back from \($0.grade?.company.rawValue ?? ""): \($0.grade?.label ?? "")." }
+            store.report = DayReport(day: store.day, lines: ["Your vending machine sold 4 packs."] + gradeLines, slabs: slabs,
+                                     revealLines: Set(gradeLines))
+        }
         // Screenshot aid: `-regular` makes every contact Regular first.
         if args.contains("-regular") { store.testMakeRegular() }
         // Screenshot aid: `-newscrew` makes today's store decision the news crew interview.

@@ -192,34 +192,197 @@ struct MadeItView: View {
     }
 }
 
-/// The slabs that came back from a grader overnight.
+/// The slabs that came back from a grader overnight. Each label is covered until the player taps the slab: a rumble
+/// grows, the cover shakes, and then it lifts off. A top grade gets a shine and a gold edge.
 struct SlabReturnStrip: View {
     let slabs: [OwnedCard]
+    /// The slabs that the player revealed. The morning report shows the grade lines when every slab is in it.
+    @Binding var revealed: Set<UUID>
     @State private var shown = false
+    /// The slab whose rumble plays now. Taps wait until it ends.
+    @State private var revealing: UUID?
+    /// Reveal all runs. Its button stays off until the last slab.
+    @State private var revealingAll = false
+
+    /// The time that the rumble grows before the cover lifts.
+    private static let build = 0.75
+    /// The shorter rumble of Reveal all.
+    private static let quickBuild = 0.45
+
+    private var hidden: Int { slabs.filter { !revealed.contains($0.id) }.count }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("BACK FROM THE GRADER").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
+            HStack {
+                Text(hidden > 0 ? "BACK FROM THE GRADER · TAP TO REVEAL" : "BACK FROM THE GRADER")
+                    .font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
+                Spacer()
+                if hidden > 1 {
+                    Button("Reveal all", action: revealAll)
+                        .font(.caption.weight(.semibold))
+                        .tint(Theme.cyan)
+                        .disabled(revealing != nil || revealingAll)
+                }
+            }
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
+                HStack(spacing: 12) {
                     ForEach(Array(slabs.enumerated()), id: \.element.id) { index, card in
-                        VStack(spacing: 4) {
-                            CardOrSlab(image: card.print.image, name: card.print.name, grade: card.grade,
-                                       subgrades: card.slabSubgrades, certID: card.id)
-                                .frame(width: 96, height: 150)
-                            Text(quoteText(card.seen, spread: card.quoteSpread)).font(.caption.monospaced().weight(.semibold))
-                        }
-                        .scaleEffect(shown ? 1 : 0.7)
-                        .opacity(shown ? 1 : 0)
-                        .animation(.spring(response: 0.4, dampingFraction: 0.65).delay(Double(index) * 0.08), value: shown)
+                        RevealSlab(card: card, revealed: revealed.contains(card.id), building: revealing == card.id)
+                            .onTapGesture { reveal(card) }
+                            .scaleEffect(shown ? 1 : 0.7)
+                            .opacity(shown ? 1 : 0)
+                            .animation(.spring(response: 0.4, dampingFraction: 0.65).delay(Double(index) * 0.08), value: shown)
                     }
                 }
+                .padding(.vertical, 6)
             }
         }
         .onAppear {
             shown = true
             Haptics.tap(.heavy)
             SoundFX.shared.play(.slab)
+            #if DEBUG
+            // Screenshot aid: `-reveal auto` presses Reveal all (Hub/HubView+Debug.swift).
+            if ProcessInfo.processInfo.arguments.contains("auto"), ProcessInfo.processInfo.arguments.contains("-reveal") {
+                Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(2))
+                    revealAll()
+                }
+            }
+            #endif
         }
+    }
+
+    private func reveal(_ card: OwnedCard, build: Double = Self.build) {
+        guard !revealed.contains(card.id), revealing == nil else { return }
+        revealing = card.id
+        Haptics.crescendo(duration: build, top: RevealSlab.isTop(card))
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(build))
+            withAnimation(Anim.of(.spring(response: 0.35, dampingFraction: 0.62))) { _ = revealed.insert(card.id) }
+            revealing = nil
+        }
+    }
+
+    /// Reveals the hidden slabs one after the other, with a shorter rumble.
+    private func revealAll() {
+        let left = slabs.filter { !revealed.contains($0.id) }
+        revealingAll = true
+        Task { @MainActor in
+            for card in left {
+                reveal(card, build: Self.quickBuild)
+                try? await Task.sleep(for: .seconds(Self.quickBuild + 0.35))
+            }
+            revealingAll = false
+        }
+    }
+}
+
+/// One slab of the reveal strip: the label is under a cover until `revealed`.
+private struct RevealSlab: View {
+    let card: OwnedCard
+    let revealed: Bool
+    /// The rumble plays: the cover shakes more and more.
+    let building: Bool
+    @State private var pop = false
+
+    private static let width: CGFloat = 112
+    private static let gold = Color(red: 1, green: 0.82, blue: 0.35)
+
+    /// A 10, a Pristine, or a Black Label.
+    static func isTop(_ card: OwnedCard) -> Bool {
+        guard let g = card.grade else { return false }
+        return g.blackLabel || g.pristine || g.grade >= 10
+    }
+
+    private var top: Bool { Self.isTop(card) }
+    private var edge: Color { card.grade?.blackLabel == true ? Color(white: 0.92) : Self.gold }
+
+    var body: some View {
+        let w = Self.width
+        VStack(spacing: 4) {
+            CardOrSlab(image: card.print.image, name: card.print.name, grade: card.grade,
+                       subgrades: card.slabSubgrades, certID: card.id)
+                .frame(width: w, height: w / SlabView.ratio)
+                .overlay(alignment: .top) {
+                    if !revealed {
+                        cover(w)
+                            .modifier(BuildShake(active: building))
+                            .transition(.asymmetric(insertion: .identity, removal: .move(edge: .top).combined(with: .opacity)))
+                    }
+                }
+                .overlay {
+                    if revealed && top { ShineSweep(color: edge) }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: w * 0.06))
+                .overlay {
+                    if revealed && top {
+                        RoundedRectangle(cornerRadius: w * 0.06).stroke(edge, lineWidth: 2)
+                            .shadow(color: edge.opacity(0.6), radius: 6)
+                    }
+                }
+                .scaleEffect(pop ? 1.08 : 1)
+            Text(revealed ? quoteText(card.seen, spread: card.quoteSpread) : "?")
+                .font(.caption.monospaced().weight(.semibold))
+                .foregroundStyle(revealed && top ? edge : Theme.text)
+                .contentTransition(.numericText())
+        }
+        .contentShape(Rectangle())
+        .onChange(of: revealed) { _, now in
+            guard now, !Anim.reduced else { return }
+            withAnimation(.spring(response: 0.18, dampingFraction: 0.5)) { pop = true }
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.7).delay(0.18)) { pop = false }
+        }
+    }
+
+    /// The cover over the label: the grader's name and a hint.
+    private func cover(_ w: CGFloat) -> some View {
+        let bgs = card.grade?.company == .bgs
+        return VStack(spacing: 2) {
+            Text(card.grade?.company.rawValue ?? "").font(.system(size: 11, weight: .heavy)).kerning(1)
+            Text("TAP TO REVEAL").font(.system(size: 7, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
+        }
+        .foregroundStyle(Theme.text)
+        .frame(maxWidth: .infinity)
+        .frame(height: w * (0.06 + (bgs ? 0.36 : 0.27) + 0.025))
+        .background(Theme.surface)
+        .overlay(alignment: .bottom) { Rectangle().fill(Theme.cyan.opacity(0.6)).frame(height: 1) }
+    }
+}
+
+/// A shake that grows while the reveal rumble plays. With Reduce Motion it does not move.
+private struct BuildShake: ViewModifier {
+    let active: Bool
+
+    func body(content: Content) -> some View {
+        let still = Anim.reduced
+        return content.keyframeAnimator(initialValue: 0.0, trigger: active) { view, x in
+            view.offset(x: still || !active ? 0 : x)
+        } keyframes: { _ in
+            KeyframeTrack {
+                for (i, a) in [0.4, 0.7, 1.0, 1.3, 1.6, 2.0, 2.4].enumerated() {
+                    LinearKeyframe(i.isMultiple(of: 2) ? a : -a, duration: 0.055)
+                }
+                LinearKeyframe(0, duration: 0.05)
+            }
+        }
+    }
+}
+
+/// One band of light that crosses a slab once.
+private struct ShineSweep: View {
+    let color: Color
+    @State private var x: CGFloat = -1
+
+    var body: some View {
+        GeometryReader { geo in
+            LinearGradient(colors: [.clear, color.opacity(0.7), .clear], startPoint: .leading, endPoint: .trailing)
+                .frame(width: geo.size.width * 0.45, height: geo.size.height * 1.4)
+                .rotationEffect(.degrees(20))
+                .offset(x: x * geo.size.width * 1.3, y: -geo.size.height * 0.2)
+                .blendMode(.screen)
+        }
+        .allowsHitTesting(false)
+        .onAppear { withAnimation(Anim.of(.easeInOut(duration: 0.9).delay(0.1))) { x = 1.2 } }
     }
 }
