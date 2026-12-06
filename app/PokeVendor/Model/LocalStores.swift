@@ -240,12 +240,14 @@ extension Market {
             guard !singles.isEmpty else { return nil }
             let c = singles[r.int(0...(singles.count - 1))]
             let caseID = "\(day / 7)-\(store.rawValue)-case-\(i)"
-            let base = Quotes.dealerPrice(Quotes.dealerQuote(of: c), dealer: store.rawValue, id: caseID)
-            // The condition has its own seed, so it does not move the other rolls of the case.
+            // The condition has its own seed, so it does not move the other rolls of the case. It rolls first, so the
+            // price is the quote at that condition, not at Near Mint.
             var cr = SeededRandom(seed: PriceCycle.hash("case-condition", caseID))
+            let condition = seededCondition(old: !Balance.modernSets.contains(slug), &cr)
+            let base = Quotes.dealerPrice(Quotes.dealerQuote(of: c, wear: condition.wear), dealer: store.rawValue, id: caseID)
             var single = CaseSingle(id: caseID, print: c, setSlug: slug,
                                     price: retail(base * Balance.displayCaseMarkup * (1 - discount)),
-                                    condition: seededCondition(old: !Balance.modernSets.contains(slug), &cr))
+                                    condition: condition)
             single.fake = Counterfeit.roll(source: .shopCase, sealed: false, slug: slug, market: c.market ?? 0, &r)
             if let fake = single.fake { single.looksOff = Counterfeit.eyeballCatches(fake, &r) }
             return single

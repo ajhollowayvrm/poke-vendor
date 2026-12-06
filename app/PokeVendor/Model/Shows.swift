@@ -1531,7 +1531,7 @@ final class ShowSession {
             // With no time left, no buyer sees the table: no stale record, and no theft roll.
             if minute < closeMinute { store.recordTable(table) } else { theftRolled = true }
             // Price stickers: one for each item, only when the stock covers the whole table. No rush price.
-            if tableGear, !table.isEmpty, store.supplyCount(.priceSticker) >= table.count {
+            if tableGear, minute < closeMinute, !table.isEmpty, store.supplyCount(.priceSticker) >= table.count {
                 store.data.supplies.have[SupplyItem.priceSticker.rawValue, default: 0] -= table.count
                 stickered = true
             }
@@ -3190,6 +3190,8 @@ final class ShowSession {
             return .sold(quote.asked)
         }
         let counter = Self.round(top)
+        // A counter is a short talk, like a refusal.
+        spend(3)
         note = "\(vendor.name) counters with \(money(counter))."
         return .counter(total: counter, rate: quote.value > 0 ? top / quote.value : 0)
     }
@@ -3200,7 +3202,11 @@ final class ShowSession {
         guard let v = vendors.firstIndex(where: { $0.id == vendor.id }), vendors[v].kind.buysForCash else { return false }
         let mine = sellStock(at: vendors[v]).filter { give.contains($0.id) }
         guard !mine.isEmpty, mine.count == give.count else { return false }
-        completeSell(mine, total: Self.round(sellTopTotal(mine, at: vendors[v])), at: vendors[v])
+        // The same rules as the offer: the $5 minimum for each item and the cash limit for the total.
+        let total = Self.round(sellTopTotal(mine, at: vendors[v]))
+        guard !mine.contains(where: { sellValue($0) < Balance.tradeMinItem }),
+              total <= vendors[v].kind.sellCashCap + 0.001 else { return false }
+        completeSell(mine, total: total, at: vendors[v])
         return true
     }
 

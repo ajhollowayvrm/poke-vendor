@@ -423,9 +423,14 @@ final class Motion {
     private let manager = CMMotionManager()
     private var baseline: (roll: Double, pitch: Double)?
 
+    /// The screens that use the tilt now. The updates stop when the last one goes.
+    private var users = 0
+
     private init() {}
 
+    /// Starts the updates for one more screen. Each start needs a `stop` when that screen goes.
     func start() {
+        users += 1
         guard manager.isDeviceMotionAvailable, !manager.isDeviceMotionActive else { return }
         manager.deviceMotionUpdateInterval = 1.0 / 60
         manager.startDeviceMotionUpdates(to: .main) { [weak self] data, _ in
@@ -438,6 +443,16 @@ final class Motion {
                 self.pitch = max(-1, min(1, (attitude.pitch - base.pitch) / 0.5))
             }
         }
+    }
+
+    /// One screen no longer uses the tilt. With no screen left, the updates stop, and the tilt goes back to level.
+    func stop() {
+        users = max(0, users - 1)
+        guard users == 0, manager.isDeviceMotionActive else { return }
+        manager.stopDeviceMotionUpdates()
+        baseline = nil
+        roll = 0
+        pitch = 0
     }
 }
 

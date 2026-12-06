@@ -219,8 +219,9 @@ extension GameStore {
             data.raw.removeAll { $0.id == card.id }
             data.slabs.removeAll { $0.id == card.id }
             let name = card.print.name + (card.grade.map { " " + $0.label } ?? "")
+            // A raw card in a holder ships in that holder, with only a mailer (docs/56-card-protection.md).
             let line = completeSaleNow(name: name, channel: .social, price: m.price, sealed: false, insured: false, paid: card.paid,
-                                       slab: card.grade != nil, ids: [card.id])
+                                       slab: card.grade != nil, ids: [card.id], holder: card.holder)
             if let fake = card.fake {
                 recordBadSale(item: name, channel: "a message", price: m.price, fake: fake, known: card.isKnownFake,
                               refunds: Listing.Channel.social.refundsFakes)

@@ -410,6 +410,9 @@ final class GameTests {
     /// price less the cut, an unpaid rent sends the items home, theft takes items, and a store owner gets no showcase.
     private func rentals() {
         fresh()
+        // A car break-in on the drive can take a test card before it reaches the showcase.
+        GameStore.noCarBreakIn = true
+        defer { GameStore.noCarBreakIn = false }
         store.data.jobIndex = nil
         store.data.day = 7 * 3 + 1
         store.data.hour = 10
@@ -6390,6 +6393,25 @@ final class GameTests {
         check(store.shippingSupplies(price: 200, slab: false, sealed: false, holder: .magneticCase).map(\.0) == [.mailer]
               && store.shippingSupplies(price: 200, slab: false, sealed: false).count == 3, "a card in a holder did not ship with only a mailer")
         check(GameStore.holderKeepsOutWater(.magneticCase) && !GameStore.holderKeepsOutWater(nil), "a magnetic case let water in")
+        // A card in a holder that sells by message ships in that holder: no new top loader, sleeve, or rush buy.
+        store.addTestCard(print)
+        let sold = store.data.raw[store.data.raw.count - 1].id
+        _ = store.protectCards([sold], with: .topLoader)
+        let loadersBefore = store.supplyCount(.topLoader)
+        let sleevesBefore = store.supplyCount(.pennySleeve)
+        store.data.supplies.have[SupplyItem.mailer.rawValue] = 3
+        store.data.messages.append(DirectMessage(kind: .wantsYourCard, sender: "Test buyer", day: store.day, expiresDay: store.day + 2,
+                                                 text: "test", price: 40, limit: 40, cardID: sold))
+        _ = store.acceptMessage(store.data.messages[store.data.messages.count - 1].id)
+        check(store.card(sold) == nil && store.supplyCount(.topLoader) == loadersBefore && store.supplyCount(.pennySleeve) == sleevesBefore
+              && store.supplyCount(.mailer) == 2, "a card in a top loader that sold by message took new supplies")
+        // A card that moves to bulk gives its holder back to the supplies.
+        store.addTestCard(print)
+        let bulked = store.data.raw[store.data.raw.count - 1].id
+        _ = store.protectCards([bulked], with: .topLoader)
+        let loadersOn = store.supplyCount(.topLoader)
+        store.moveToBulk([bulked])
+        check(store.card(bulked) == nil && store.supplyCount(.topLoader) == loadersOn + 1, "a card that moved to bulk kept its top loader")
         // A slab takes only a slab holder. A crack takes the guard off and puts it back in the stock.
         let s = store.addTestSlab(print, grade: SlabGrade(company: .psa, grade: 9))
         check(store.protectCards([s], with: .topLoader) == 0 && store.protectCards([s], with: .slabGuard) == 1
@@ -6475,6 +6497,10 @@ final class GameTests {
         check(!short.stickered && store.supplyCount(.priceSticker) == 1 && short.table.count == 2, "a short sticker stock put stickers on the table")
         short.packUp()
         store.finishEncounter(short)
+        // A fresh day for the second table: the first one used the time, and a setup that ends at the close takes no stickers.
+        fresh()
+        store.addTestCard(tableCard)
+        store.addTestCard(tableCard)
         store.data.supplies.have[SupplyItem.priceSticker.rawValue] = 10
         let full = ShowSession(venue: venue, store: store, vendors: [], regulars: [])
         full.openTable()
@@ -6795,6 +6821,11 @@ final class GameTests {
         check(worth * 0.5 > 400, "the test cards are not worth enough for the cap check")
         check(capped.problem != nil && session3.offerToSell(give: load, rate: 0.5, at: shop) == .refused, "an offer above the cash cap went through")
         check(store.data.raw.contains { load.contains($0.id) }, "a capped offer took the items")
+        // Accept checks the rules again: a set above the cash cap, or an item under $5, does not sell.
+        check(!session3.acceptSellCounter(give: load, at: shop) && store.data.raw.contains { load.contains($0.id) },
+              "an accepted counter above the cash cap sold")
+        check(!session3.acceptSellCounter(give: [cheapID], at: shop) && store.data.raw.contains { $0.id == cheapID },
+              "an accepted counter sold an item under $5")
     }
 
     /// Error cards (docs/proposals/realism.md, section 10). The swap checks use forced rolls, and the price checks
@@ -6881,6 +6912,10 @@ final class GameTests {
             store.data.day = 10
             var card = OwnedCard(print: error, setSlug: "gym-challenge", acquired: .now, paid: 100, ripID: nil)
             card.acquiredDay = 10
+            // A fixed clean condition: a random pack-fresh roll can come out under Near Mint, and the checks below price at it.
+            card.condition.corners = 10
+            card.condition.edges = 10
+            card.condition.surface = 10
             check(!store.errorSeen(card), "the error showed on the day the card came in")
             // An error that the player cannot see has the quote, the spread, and the labels of the normal print.
             let quotesWere = Balance.quotesOn
@@ -7197,11 +7232,12 @@ final class GameTests {
         } else {
             check(false, "the slab did not go to the auction")
         }
-        // A game shop prices its display case from the quote, with its own stable noise.
+        // A game shop prices its display case from the quote at each card's condition, with its own stable noise.
         let cases = Market.displayCase(.castle, day: 100)
         check(!cases.isEmpty && cases.allSatisfy { single in
-            abs(single.price - Market.retail(Quotes.dealerPrice(Quotes.price(of: single.print), dealer: LocalStore.castle.rawValue, id: single.id) * Balance.displayCaseMarkup)) < 0.011
-        }, "the display case does not price from the quote")
+            let quote = Quotes.dealerQuote(of: single.print, wear: single.condition.wear)
+            return abs(single.price - Market.retail(Quotes.dealerPrice(quote, dealer: LocalStore.castle.rawValue, id: single.id) * Balance.displayCaseMarkup)) < 0.011
+        }, "the display case does not price from the quote at the card's condition")
     }
 
     /// The price paths (docs/55-quotes.md, who uses which price): a price that the player sets starts from the quote. A

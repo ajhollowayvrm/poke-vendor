@@ -821,8 +821,10 @@ final class GameStore {
     }
 
     func moveToBulk(_ ids: Set<UUID>) {
-        let cards = data.raw.filter { ids.contains($0.id) && $0.status == nil && !$0.setAside && !$0.isKnownFake }
+        var cards = data.raw.filter { ids.contains($0.id) && $0.status == nil && !$0.setAside && !$0.isKnownFake }
         guard !cards.isEmpty else { return }
+        // A holder or a sleeve goes back to the supplies. A bulk card has no protection (docs/56-card-protection.md).
+        for i in cards.indices { releaseProtection(&cards[i]) }
         for card in cards {
             data.openedPaid += card.paid ?? 0
             if let rip = card.ripID, let i = data.bulk.firstIndex(where: { $0.ripID == rip && $0.setSlug == card.setSlug }) {

@@ -9,6 +9,8 @@ struct VendorSellSheet: View {
     @State private var percent = 70
     /// The cash that the vendor counters with. Nil when there is no counter.
     @State private var counterTotal: Double?
+    /// The items of the counter. The picks lock while the counter shows, and Accept sells only these items.
+    @State private var counterSet: Set<UUID> = []
 
     private var vendor: Vendor? { session.vendors.first { $0.id == vendorID } }
 
@@ -26,7 +28,7 @@ struct VendorSellSheet: View {
                         FoldAllButton(list: "sell", keys: [FoldKey.title("From your stock")])
                         TitledGroup(title: "From your stock", count: mine.count, list: "sell") {
                             ForEach(mine) { item in
-                                pick(selected: giving.contains(item.id), toggle: { flip(item.id) }) {
+                                pick(selected: giving.contains(item.id), locked: counterTotal != nil, toggle: { flip(item.id) }) {
                                     HStack(spacing: 10) {
                                         ItemLine(item: item)
                                         Spacer(minLength: 0)
@@ -68,7 +70,7 @@ struct VendorSellSheet: View {
                 HStack(spacing: 10) {
                     Button { counterTotal = nil } label: { Text("Walk away").frame(maxWidth: .infinity) }
                         .buttonStyle(.bordered)
-                    Button { accept(vendor, giving: giving) } label: { Text("Accept").frame(maxWidth: .infinity) }
+                    Button { accept(vendor) } label: { Text("Accept").frame(maxWidth: .infinity) }
                         .primaryButton()
                         .tint(Theme.cyan)
                 }
@@ -105,13 +107,15 @@ struct VendorSellSheet: View {
         let outcome = withAnimation { session.offerToSell(give: giving, rate: Double(percent) / 100, at: vendor) }
         switch outcome {
         case .sold: dismiss()
-        case .counter(let total, _): counterTotal = total
+        case .counter(let total, _):
+            counterSet = giving
+            counterTotal = total
         case .refused: give = []
         }
     }
 
-    private func accept(_ vendor: Vendor, giving: Set<UUID>) {
-        let done = withAnimation { session.acceptSellCounter(give: giving, at: vendor) }
+    private func accept(_ vendor: Vendor) {
+        let done = withAnimation { session.acceptSellCounter(give: counterSet, at: vendor) }
         if done { dismiss() } else { counterTotal = nil }
     }
 
@@ -119,8 +123,9 @@ struct VendorSellSheet: View {
         if give.contains(id) { give.remove(id) } else { give.insert(id) }
     }
 
-    /// One row with a check mark. The row toggles its pick when tapped.
-    private func pick<Label: View>(selected: Bool, toggle: @escaping () -> Void, @ViewBuilder label: () -> Label) -> some View {
+    /// One row with a check mark. The row toggles its pick when tapped. A locked row (during a counter) does not.
+    private func pick<Label: View>(selected: Bool, locked: Bool, toggle: @escaping () -> Void,
+                                   @ViewBuilder label: () -> Label) -> some View {
         Button(action: toggle) {
             HStack(spacing: 10) {
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle").foregroundStyle(selected ? Theme.cyan : Theme.muted)
@@ -130,5 +135,6 @@ struct VendorSellSheet: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .disabled(locked)
     }
 }

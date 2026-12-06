@@ -780,7 +780,8 @@ struct HubView: View {
             withAnimation(.easeOut(duration: 0.4)) { night?.shown = false }
             try? await Task.sleep(for: .seconds(0.45))
             night = nil
-            // With no report (the run ended), the tiles roll now.
+            // The report is already closed (closed in the fade, or none because the run ended): the tiles roll now.
+            // The report-close handler skips a close while `night` is set.
             if store.report == nil { rollTiles() }
         }
     }

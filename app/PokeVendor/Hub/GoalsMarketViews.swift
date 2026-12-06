@@ -408,6 +408,8 @@ struct SlabReturnStrip: View {
         revealingAll = true
         Task { @MainActor in
             for card in left {
+                // A slab that the player tapped by hand can still lift. Wait for it, so no slab is skipped.
+                while revealing != nil { try? await Task.sleep(for: .milliseconds(50)) }
                 reveal(card, build: Self.quickBuild)
                 try? await Task.sleep(for: .seconds(Self.quickBuild + 0.35))
             }

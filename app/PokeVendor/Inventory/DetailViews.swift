@@ -180,6 +180,7 @@ struct CardDetailView: View {
                                 .overlay(SlabShine().clipShape(RoundedRectangle(cornerRadius: 200 * 0.06)))
                                 .frame(width: 200)
                                 .onAppear { Motion.shared.start() }
+                                .onDisappear { Motion.shared.stop() }
                         } else {
                             RemoteCardImage(url: card.print.image.flatMap(URL.init(string:)), name: card.print.name)
                                 .aspectRatio(63.0 / 88.0, contentMode: .fit)
@@ -790,7 +791,11 @@ struct BulkDetailView: View {
                 Text("Sort it into \(need) box\(need == 1 ? "" : "es") of \(Balance.countBoxCards). A shop and the bulk broker pay \(more)% more for boxed bulk. In hand: \(store.supplyCount(.countBox)).")
                     .font(.caption)
                     .foregroundStyle(Theme.muted)
-                Button("Box it · \(money(SupplyItem.countBox.unitPrice * Double(need)))") { store.boxBulk(group.id) }
+                // Boxes in hand cost nothing now. A shortfall buys boxes at the rush price (docs/57).
+                let short = max(0, need - store.supplyCount(.countBox))
+                Button(short == 0 ? "Box it · uses \(need) in hand" : "Box it · \(money(SupplyItem.countBox.rushPrice * Double(short))) rush for \(short)") {
+                    store.boxBulk(group.id)
+                }
                     .primaryButton()
                     .controlSize(.small)
             }

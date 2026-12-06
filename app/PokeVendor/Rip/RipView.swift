@@ -266,6 +266,7 @@ struct RipView: View {
                            startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
         )
+        .onDisappear { Motion.shared.stop() }
         .onAppear {
             Motion.shared.start()
             #if DEBUG
