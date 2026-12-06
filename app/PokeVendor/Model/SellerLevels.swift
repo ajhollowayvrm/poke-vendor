@@ -146,6 +146,11 @@ extension GameStore {
             data.sellerRecords[p.rawValue] = r
             let now = sellerStanding(p).level
             let before = r.level ?? .new
+            // A level that goes up to Rated or Top Rated is a milestone.
+            if now == .topRated || (now == .rated && (before == .new || before == .belowStandard)), now != before {
+                milestonesBack.append(Milestone(kind: .seller, icon: now == .topRated ? "rosette" : "checkmark.seal.fill",
+                                                title: p.rawValue, detail: now.rawValue))
+            }
             if now != before {
                 switch now {
                 case .belowStandard:

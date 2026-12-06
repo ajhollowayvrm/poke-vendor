@@ -155,9 +155,9 @@ struct HubView: View {
             }
         }
         .sheet(item: Binding(get: { night?.shown == true ? nil : store.report }, set: { store.report = $0 })) { report in
-            // Slabs back fill half the sheet, so a report with slabs opens at full height.
+            // Slabs and milestones fill half the sheet, so a report with them opens at full height.
             DayReportView(report: report)
-                .presentationDetents(report.slabs.isEmpty ? [.medium, .large] : [.large])
+                .presentationDetents(report.slabs.isEmpty && report.milestones.isEmpty ? [.medium, .large] : [.large])
         }
         .sheet(isPresented: $showBills) {
             NavigationStack {
@@ -1155,6 +1155,7 @@ struct DayReportView: View {
                                     : "Start at 7 AM tired: haggling and your eye are \(Int(Balance.tiredPenalty * 100))% worse today.")
                                     + (store.sleepInWarning.map { " " + $0 } ?? ""))
             }
+            if !report.milestones.isEmpty { MilestoneStrip(milestones: report.milestones) }
             if !report.slabs.isEmpty { SlabReturnStrip(slabs: report.slabs, revealed: $revealed) }
             if report.lines.isEmpty {
                 Text("Nothing happened overnight.").foregroundStyle(Theme.muted)

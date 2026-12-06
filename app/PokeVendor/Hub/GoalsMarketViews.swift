@@ -158,6 +158,147 @@ struct GoalsView: View {
     }
 }
 
+/// The milestones of the night: a badge for each, one after the other (Model/Milestones.swift).
+struct MilestoneStrip: View {
+    let milestones: [Milestone]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("MILESTONES").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 12) {
+                    ForEach(Array(milestones.enumerated()), id: \.element.id) { index, m in
+                        MilestoneBadge(icon: m.icon, title: m.title, detail: m.detail, color: Self.color(m.kind),
+                                       delay: 0.3 + Double(index) * 0.7)
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+            // The confetti flies past the badges.
+            .scrollClipDisabled()
+        }
+    }
+
+    static func color(_ kind: Milestone.Kind) -> Color {
+        switch kind {
+        case .goal, .followers: Theme.cyan
+        case .seller: CelebrationRing.gold
+        case .reputation: Theme.green
+        case .store: Theme.orange
+        }
+    }
+}
+
+/// One milestone: the ring draws in, the icon bounces, and confetti bursts, with the celebrate haptic.
+private struct MilestoneBadge: View {
+    let icon: String
+    let title: String
+    let detail: String
+    let color: Color
+    /// The wait before this badge starts, so the badges go one after the other.
+    let delay: Double
+
+    var body: some View {
+        VStack(spacing: 6) {
+            CelebrationRing(icon: icon, color: color, size: 64, delay: delay)
+            Text(title.uppercased())
+                .font(.system(size: 9, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
+                .lineLimit(1).minimumScaleFactor(0.7)
+            Text(detail)
+                .font(.caption.weight(.semibold))
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+        }
+        .frame(width: 120)
+    }
+}
+
+/// An icon in a ring that draws in. Then the icon bounces, confetti bursts, and the celebrate haptic plays.
+struct CelebrationRing: View {
+    let icon: String
+    let color: Color
+    let size: CGFloat
+    var delay = 0.0
+    @State private var drawn = false
+    @State private var bounce = 0
+    @State private var burst = 0
+
+    static let gold = Color(red: 1, green: 0.82, blue: 0.35)
+
+    var body: some View {
+        ZStack {
+            Circle().stroke(Theme.line, lineWidth: size * 0.05)
+            Circle()
+                .trim(from: 0, to: drawn ? 1 : 0)
+                .stroke(color, style: StrokeStyle(lineWidth: size * 0.05, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            Image(systemName: icon)
+                .font(.system(size: size * 0.4))
+                .foregroundStyle(color)
+                .symbolEffect(.bounce, value: bounce)
+            ConfettiBurst(trigger: burst, colors: [color, Theme.cyan, Self.gold, Theme.green], reach: size * 0.75)
+        }
+        .frame(width: size, height: size)
+        .task {
+            try? await Task.sleep(for: .seconds(delay))
+            withAnimation(Anim.of(.easeOut(duration: 0.6))) { drawn = true }
+            try? await Task.sleep(for: .seconds(Anim.reduced ? 0 : 0.6))
+            Haptics.celebrate()
+            guard !Anim.reduced else { return }
+            bounce += 1
+            burst += 1
+        }
+    }
+}
+
+/// Small pieces that fly out from the middle and fade, once for each change of `trigger`.
+private struct ConfettiBurst: View {
+    let trigger: Int
+    let colors: [Color]
+    /// How far the pieces fly from the middle.
+    let reach: CGFloat
+    @State private var t: CGFloat = 0
+
+    var body: some View {
+        ConfettiPieces(t: t, colors: colors, reach: reach)
+            .allowsHitTesting(false)
+            .onChange(of: trigger) {
+                t = 0
+                withAnimation(.easeOut(duration: 0.9)) { t = 1 }
+            }
+    }
+}
+
+/// The confetti pieces at time `t`, from 0 (in the middle) to 1 (gone). At 0 and at 1 nothing shows. The view is
+/// Animatable, so SwiftUI builds it again for each frame with the time between, and each piece follows it.
+private struct ConfettiPieces: View, Animatable {
+    var t: CGFloat
+    let colors: [Color]
+    let reach: CGFloat
+
+    private static let count = 14
+
+    nonisolated var animatableData: CGFloat {
+        get { t }
+        set { t = newValue }
+    }
+
+    var body: some View {
+        ZStack {
+            ForEach(0..<Self.count, id: \.self) { i in
+                let angle = Double(i) / Double(Self.count) * 2 * .pi + (i.isMultiple(of: 2) ? 0.2 : -0.15)
+                let distance = reach * (0.8 + 0.15 * CGFloat(i % 3))
+                RoundedRectangle(cornerRadius: 1)
+                    .fill(colors[i % colors.count])
+                    .frame(width: 4, height: 7)
+                    .rotationEffect(.degrees(Double(i) * 40 + Double(t) * 220))
+                    .offset(x: cos(angle) * distance * t, y: sin(angle) * distance * t + t * t * reach * 0.25)
+                    .opacity(t <= 0 ? 0 : Double(1 - t))
+            }
+        }
+    }
+}
+
 /// The moment the player reaches the top goal of a route. The run goes on.
 struct MadeItView: View {
     @Environment(GameStore.self) private var store
@@ -166,7 +307,7 @@ struct MadeItView: View {
     var body: some View {
         VStack(spacing: 18) {
             Spacer()
-            Image(systemName: route.icon).font(.system(size: 56)).foregroundStyle(Theme.cyan)
+            CelebrationRing(icon: route.icon, color: Theme.cyan, size: 120, delay: 0.2)
             Text("You made it").font(.largeTitle.bold())
             Text(route.madeItText).multilineTextAlignment(.center).foregroundStyle(Theme.muted)
             DetailBox(title: "Your run") {
@@ -185,10 +326,8 @@ struct MadeItView: View {
         }
         .padding(24)
         .background(Theme.background.ignoresSafeArea())
-        .onAppear {
-            Haptics.hit()
-            SoundFX.shared.play(.goal)
-        }
+        // CelebrationRing gives the haptic when its ring closes.
+        .onAppear { SoundFX.shared.play(.goal) }
     }
 }
 

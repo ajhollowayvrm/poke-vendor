@@ -127,6 +127,15 @@ extension HubView {
                 startNight()
             }
         }
+        // Screenshot aid: `-milestones` opens a morning report with four milestones.
+        if args.contains("-milestones") {
+            store.report = DayReport(day: store.day, lines: ["Goal reached: Sell $10,000 of cards."], milestones: [
+                Milestone(kind: .goal, icon: "dollarsign.circle.fill", title: "Goal reached", detail: "Sell $10,000 of cards"),
+                Milestone(kind: .seller, icon: "rosette", title: "eBay", detail: "Top Rated"),
+                Milestone(kind: .reputation, icon: "star.circle.fill", title: "Reputation", detail: "Respected"),
+                Milestone(kind: .followers, icon: "person.3.fill", title: "Follower tier 2", detail: "10,000 followers"),
+            ])
+        }
         // Screenshot aid: `-regular` makes every contact Regular first.
         if args.contains("-regular") { store.testMakeRegular() }
         // Screenshot aid: `-newscrew` makes today's store decision the news crew interview.

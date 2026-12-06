@@ -204,6 +204,9 @@ struct GameData: Codable {
     var life = LifeState()
     /// Bank savings, the HYSA, and the checking fee (docs/54-bank-accounts.md). Checking is `cash`.
     var bank = BankState()
+    /// The highest tier that the morning report celebrated, by kind: "reputation", "followers", and "store". Nil in a
+    /// save from before milestones: the first End Day records the tiers and celebrates nothing.
+    var tierMarks: [String: Int]?
 }
 
 /// A save from an older build can miss newer fields. Each missing field takes its default, so an update never wipes a run.
@@ -235,6 +238,7 @@ extension GameData {
         deliveryApp = v(.deliveryApp, deliveryApp)
         dropPoint = v(.dropPoint, dropPoint)
         bank = v(.bank, bank)
+        tierMarks = v(.tierMarks, tierMarks)
         compsLookups = v(.compsLookups, compsLookups)
         compsNextDay = v(.compsNextDay, compsNextDay)
         // An older save keeps its car and its open jobs. It needs the upgrades and the job state, so it reads them first.
@@ -353,6 +357,18 @@ struct DayReport: Identifiable {
     var slabs: [OwnedCard] = []
     /// The lines that tell a grade of `slabs`. The morning report hides them until the player reveals every slab.
     var revealLines: Set<String> = []
+    /// Goals, seller levels, and new tier highs from tonight. The morning report celebrates each one.
+    var milestones: [Milestone] = []
+}
+
+/// One thing to celebrate in the morning report.
+struct Milestone: Identifiable {
+    enum Kind { case goal, seller, reputation, followers, store }
+    let id = UUID()
+    let kind: Kind
+    let icon: String
+    let title: String
+    let detail: String
 }
 
 @MainActor @Observable
@@ -405,6 +421,8 @@ final class GameStore {
     private var slabsBack: [OwnedCard] = []
     /// The End Day lines that tell the grade of a slab in `slabsBack`.
     private var revealLinesBack: Set<String> = []
+    /// The milestones of tonight's End Day, for the morning report.
+    var milestonesBack: [Milestone] = []
     /// Sales that the receipt screen has not shown yet.
     var receipts: [SaleReceipt] = []
     private let url: URL
@@ -899,6 +917,7 @@ final class GameStore {
         receipts = []
         slabsBack = []
         revealLinesBack = []
+        milestonesBack = []
         startRun()
         saveNow()
     }
@@ -1789,10 +1808,12 @@ final class GameStore {
         }
         for line in lines { log(line) }
         trimHistory()
+        tierMilestones()
         saveDayReport(lines: lines)
-        report = DayReport(day: data.day, lines: lines, slabs: slabsBack, revealLines: revealLinesBack)
+        report = DayReport(day: data.day, lines: lines, slabs: slabsBack, revealLines: revealLinesBack, milestones: milestonesBack)
         slabsBack = []
         revealLinesBack = []
+        milestonesBack = []
         save()
     }
 

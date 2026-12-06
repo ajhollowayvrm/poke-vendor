@@ -93,9 +93,41 @@ extension GameStore {
             if goal.reputation > 0 { addReputation(goal.reputation) }
             if goal.followers > 0, hasAccount { data.social.followers += goal.followers }
             lines.append("Goal reached: \(goal.title).")
+            milestonesBack.append(Milestone(kind: .goal, icon: goal.route.icon, title: "Goal reached", detail: goal.title))
             let top = Balance.goals.last { $0.route == goal.route }
             if goal.id == top?.id { madeIt = goal.route }
         }
         return lines
+    }
+
+    /// A new high of the reputation tier, the follower tier, or the store level becomes a milestone. The marks keep the
+    /// highest tier, so a tier that drops and comes back is not celebrated again.
+    func tierMilestones() {
+        var now: [String: Int] = ["reputation": reputationTier]
+        if hasAccount { now["followers"] = followerTier }
+        if cardStore != nil { now["store"] = storeLevel.rawValue }
+        guard var marks = data.tierMarks else {
+            data.tierMarks = now
+            return
+        }
+        for (kind, tier) in now.sorted(by: { $0.key < $1.key }) {
+            guard let mark = marks[kind] else {
+                // A new kind (the first account, or the store opens) starts at its tier, with no milestone.
+                marks[kind] = tier
+                continue
+            }
+            guard tier > mark else { continue }
+            marks[kind] = tier
+            switch kind {
+            case "reputation":
+                milestonesBack.append(Milestone(kind: .reputation, icon: "star.circle.fill", title: "Reputation", detail: reputationName))
+            case "followers":
+                milestonesBack.append(Milestone(kind: .followers, icon: "person.3.fill", title: "Follower tier \(tier)",
+                                                detail: "\(FollowerTier.thresholds[tier].formatted()) followers"))
+            default:
+                milestonesBack.append(Milestone(kind: .store, icon: "storefront.fill", title: "Store level", detail: storeLevel.name))
+            }
+        }
+        data.tierMarks = marks
     }
 }

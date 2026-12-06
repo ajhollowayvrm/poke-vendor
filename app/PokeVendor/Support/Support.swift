@@ -62,6 +62,18 @@ enum Haptics {
         UISelectionFeedbackGenerator().selectionChanged()
     }
 
+    /// Three quick taps, the first a success: a goal, a level, or a new tier.
+    static func celebrate() {
+        hit()
+        Task { @MainActor in
+            let generator = UIImpactFeedbackGenerator(style: .rigid)
+            for intensity in [0.8, 0.6] {
+                try? await Task.sleep(for: .seconds(0.12))
+                generator.impactOccurred(intensity: intensity)
+            }
+        }
+    }
+
     /// One heavy, low tap: End Day starts, or a slab lands.
     static func thunk() {
         UIImpactFeedbackGenerator(style: .heavy).impactOccurred(intensity: 1)
