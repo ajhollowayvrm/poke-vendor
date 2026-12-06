@@ -98,6 +98,16 @@ extension HubView {
         if args.contains("-churn") { Task { await ShowAutoplay.churn(store) } }
         // Speed aid: `-bigsave` fills the big save first, so a `-route` screen can be profiled on it.
         if args.contains("-bigsave") { fillBenchSave() }
+        // Screenshot aid: `-receipt` shows a sale receipt with three sales on the hub. `-receipt loss` shows a loss.
+        if let i = args.firstIndex(of: "-receipt") {
+            let loss = i + 1 < args.count && args[i + 1] == "loss"
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(1.5))
+                store.addReceipt(name: "Charizard ex 199/165", venue: "Card show · cash", price: 412, net: 412, paid: loss ? 480 : 300)
+                store.addReceipt(name: "Umbreon VMAX 215/203", venue: "Online · fees", price: 1180, net: 1032.5, paid: loss ? 1100 : 860)
+                store.addReceipt(name: "Booster pack", venue: "Card show · cash", price: 6, net: 6, paid: nil)
+            }
+        }
         // Screenshot aid: `-regular` makes every contact Regular first.
         if args.contains("-regular") { store.testMakeRegular() }
         // Screenshot aid: `-newscrew` makes today's store decision the news crew interview.

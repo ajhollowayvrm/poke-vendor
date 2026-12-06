@@ -73,7 +73,10 @@ struct ActionTile: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button {
+            Haptics.press()
+            action()
+        } label: {
             VStack(spacing: 6) {
                 Image(systemName: icon).font(.title3)
                 Text(title)
@@ -88,7 +91,7 @@ struct ActionTile: View {
             .overlay(Rectangle().stroke(filled ? tint : Theme.line))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleStyle())
         .opacity(isEnabled ? 1 : 0.35)
     }
 }

@@ -35,6 +35,100 @@ enum Haptics {
     static func hit() {
         UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
+
+    /// A loss or a new warning: the warning notification.
+    static func loss() {
+        UINotificationFeedbackGenerator().notificationOccurred(.warning)
+    }
+
+    /// A pick in a list, a tab change, or a toggle.
+    static func select() {
+        UISelectionFeedbackGenerator().selectionChanged()
+    }
+
+    /// A soft tap when a tile or a card button is tapped.
+    static func press() {
+        UIImpactFeedbackGenerator(style: .soft).impactOccurred(intensity: 0.6)
+    }
+
+    /// Ticks that follow a number as it counts up with an ease-out curve: close together at the start, farther apart
+    /// at the end, as the number slows. `end` runs when the count stops. With Reduce Motion, only `end` runs.
+    @MainActor static func countUp(duration: Double, ticks: Int = 10, end: (@MainActor () -> Void)? = nil) {
+        guard !Anim.reduced, ticks > 0 else { end?(); return }
+        Task { @MainActor in
+            let generator = UIImpactFeedbackGenerator(style: .rigid)
+            generator.prepare()
+            var last = 0.0
+            for i in 1...ticks {
+                // The ease-out curve 1 - (1 - t)^2 reaches i/ticks of the value at this time.
+                let at = duration * (1 - (1 - Double(i) / Double(ticks)).squareRoot())
+                try? await Task.sleep(for: .seconds(at - last))
+                last = at
+                generator.impactOccurred(intensity: 0.3 + 0.4 * Double(i) / Double(ticks))
+            }
+            end?()
+        }
+    }
+}
+
+/// The animations of the screens outside the rip and the show. Each one is off with Reduce Motion.
+enum Anim {
+    static var reduced: Bool { UIAccessibility.isReduceMotionEnabled }
+
+    /// The animation, or nil with Reduce Motion. Nil makes `withAnimation` and `.animation` change at once.
+    static func of(_ animation: Animation) -> Animation? { reduced ? nil : animation }
+
+    /// The delay for row `index` in a list that comes in one row at a time. Rows after the tenth come in with the tenth.
+    static func stagger(_ index: Int, step: Double = 0.04) -> Double { Double(min(index, 10)) * step }
+}
+
+/// The ease-out curve that `Haptics.countUp` follows.
+extension Animation {
+    static func countUp(_ duration: Double) -> Animation { .timingCurve(0.33, 0.67, 0.67, 1, duration: duration) }
+}
+
+/// A money amount that counts to its value when the value changes inside an animation.
+struct RollingMoney: View, Animatable {
+    var value: Double
+    /// Shows "+" or "−" in front of the amount.
+    var signed = false
+
+    var animatableData: Double {
+        get { value }
+        set { value = newValue }
+    }
+
+    var body: some View {
+        Text(signed ? signedMoney(value) : money(value))
+    }
+}
+
+/// A short side-to-side shake. Each change of `trigger` shakes the view once. With Reduce Motion it does not move.
+struct ShakeOnChange: ViewModifier {
+    let trigger: Int
+
+    func body(content: Content) -> some View {
+        content.keyframeAnimator(initialValue: 0.0, trigger: trigger) { view, x in
+            view.offset(x: Anim.reduced ? 0 : x)
+        } keyframes: { _ in
+            KeyframeTrack {
+                LinearKeyframe(-8, duration: 0.06)
+                LinearKeyframe(7, duration: 0.08)
+                LinearKeyframe(-5, duration: 0.08)
+                LinearKeyframe(3, duration: 0.07)
+                SpringKeyframe(0, duration: 0.15)
+            }
+        }
+    }
+}
+
+/// A tile or a card button that sinks a little while the finger holds it.
+struct PressScaleStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !Anim.reduced ? 0.97 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
+    }
 }
 
 /// Loads card images once and keeps them in memory.

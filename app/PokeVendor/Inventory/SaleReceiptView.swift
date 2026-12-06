@@ -8,6 +8,17 @@ struct SaleReceiptView: View {
     private var net: Double { receipts.reduce(0) { $0 + $1.net } }
     private var profit: Double { receipts.reduce(0) { $0 + $1.profit } }
 
+    /// The card slides up, and then the rows come in one at a time.
+    @State private var appeared = false
+    /// The profit that shows. It counts from 0 to the profit.
+    @State private var shownProfit = 0.0
+    /// The profit pops up a little when the count stops on a gain.
+    @State private var pop = false
+    /// The profit shakes when the count stops on a loss.
+    @State private var shake = 0
+
+    private static let countTime = 0.9
+
     var body: some View {
         ZStack {
             Color.black.opacity(0.65).ignoresSafeArea()
@@ -20,7 +31,12 @@ struct SaleReceiptView: View {
                 }
                 ScrollView {
                     VStack(spacing: 0) {
-                        ForEach(receipts) { row($0) }
+                        ForEach(Array(receipts.enumerated()), id: \.element.id) { index, r in
+                            row(r)
+                                .opacity(appeared ? 1 : 0)
+                                .offset(y: appeared ? 0 : 8)
+                                .animation(Anim.of(.easeOut(duration: 0.25).delay(0.1 + Anim.stagger(index))), value: appeared)
+                        }
                     }
                 }
                 .frame(maxHeight: 320)
@@ -34,9 +50,11 @@ struct SaleReceiptView: View {
                     HStack(alignment: .firstTextBaseline) {
                         Text("PROFIT").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                         Spacer()
-                        Text(signedMoney(profit))
+                        RollingMoney(value: shownProfit, signed: true)
                             .font(.largeTitle.monospaced().weight(.semibold))
                             .foregroundStyle(profit >= 0 ? Theme.green : Theme.orange)
+                            .scaleEffect(pop ? 1.08 : 1, anchor: .trailing)
+                            .modifier(ShakeOnChange(trigger: shake))
                     }
                 }
                 Button(action: onDone) {
@@ -50,6 +68,37 @@ struct SaleReceiptView: View {
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
             .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.line))
             .padding(.horizontal, 16)
+            .offset(y: appeared || Anim.reduced ? 0 : 60)
+        }
+        .onAppear(perform: start)
+        // A sale that comes while the receipt shows adds a row. The profit counts to the new total.
+        .onChange(of: receipts.count) {
+            withAnimation(Anim.of(.countUp(0.5))) { shownProfit = profit }
+        }
+    }
+
+    /// The card slides up, the profit counts up with ticks, and the count ends on a pop and a success tap, or on a
+    /// shake and a warning tap.
+    private func start() {
+        let gain = profit >= 0
+        withAnimation(Anim.of(.spring(response: 0.4, dampingFraction: 0.82))) { appeared = true }
+        withAnimation(Anim.of(.countUp(Self.countTime).delay(0.15))) { shownProfit = profit }
+        guard !Anim.reduced else {
+            gain ? Haptics.hit() : Haptics.loss()
+            return
+        }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(0.15))
+            Haptics.countUp(duration: Self.countTime) {
+                if gain {
+                    Haptics.hit()
+                    withAnimation(.spring(response: 0.18, dampingFraction: 0.5)) { pop = true }
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7).delay(0.16)) { pop = false }
+                } else {
+                    Haptics.loss()
+                    shake += 1
+                }
+            }
         }
     }
 
@@ -88,8 +137,8 @@ private struct SaleReceiptsModifier: ViewModifier {
                 }
                 .transition(.opacity.combined(with: .scale(scale: 0.96)))
                 .onAppear {
+                    // SaleReceiptView gives the haptics when its profit count stops.
                     let profit = store.receipts.reduce(0) { $0 + $1.profit }
-                    UINotificationFeedbackGenerator().notificationOccurred(profit < 0 ? .warning : .success)
                     SoundFX.shared.play(profit < 0 ? .loss : .sale)
                 }
             }

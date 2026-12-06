@@ -204,11 +204,18 @@ struct HubView: View {
                 Text("Nothing you must do today.").font(.caption).foregroundStyle(Theme.muted)
             }
             ForEach(items) { a in
-                Button(action: a.action) { Banner(text: a.text, color: a.color, icon: a.icon) }
-                    .buttonStyle(.plain)
+                Button {
+                    Haptics.press()
+                    a.action()
+                } label: { Banner(text: a.text, color: a.color, icon: a.icon) }
+                    .buttonStyle(PressScaleStyle())
+                    .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity),
+                                            removal: .opacity.combined(with: .scale(scale: 0.96))))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        // An alert that comes or goes moves the others, and does not jump.
+        .animation(Anim.of(.spring(response: 0.35, dampingFraction: 0.85)), value: items.map(\.id))
         .confirmationDialog(store.pendingDecision?.kind.title ?? "", isPresented: $decisionOpen, titleVisibility: .visible,
                             presenting: store.pendingDecision) { d in
             Button(d.kind.yes) { store.answerDecision(true) }
@@ -992,7 +999,10 @@ struct Tile: View {
     let action: (() -> Void)?
 
     var body: some View {
-        Button { action?() } label: {
+        Button {
+            Haptics.press()
+            action?()
+        } label: {
             VStack(alignment: .leading, spacing: 4) {
                 Text(label.uppercased())
                     .font(.system(size: 10, weight: .semibold))
@@ -1003,6 +1013,9 @@ struct Tile: View {
                     .foregroundStyle(action == nil ? Theme.muted : Theme.text)
                     .lineLimit(1)
                     .minimumScaleFactor(compact ? 0.55 : 0.7)
+                    // A new amount rolls to its digits.
+                    .contentTransition(.numericText())
+                    .animation(Anim.of(.snappy(duration: 0.4)), value: value)
                 Text(detail).font(.caption2).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(compact ? 0.8 : 1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1010,7 +1023,7 @@ struct Tile: View {
             .background(Theme.surface)
             .framed()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleStyle())
         .disabled(action == nil)
     }
 }
@@ -1019,6 +1032,8 @@ struct DayReportView: View {
     @Environment(GameStore.self) var store
     @Environment(\.dismiss) private var dismiss
     let report: DayReport
+    /// The lines come in one at a time.
+    @State private var appeared = false
 
     var body: some View {
         let late = store.data.lateHours
@@ -1038,11 +1053,14 @@ struct DayReportView: View {
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
-                    ForEach(report.lines, id: \.self) { line in
+                    ForEach(Array(report.lines.enumerated()), id: \.offset) { index, line in
                         HStack(alignment: .top, spacing: 8) {
                             Circle().fill(Theme.cyan).frame(width: 6, height: 6).padding(.top, 7)
                             Text(line).font(.subheadline)
                         }
+                        .opacity(appeared ? 1 : 0)
+                        .offset(x: appeared ? 0 : -10)
+                        .animation(Anim.of(.easeOut(duration: 0.3).delay(0.15 + Anim.stagger(index, step: 0.06))), value: appeared)
                     }
                 }
             }
@@ -1056,6 +1074,7 @@ struct DayReportView: View {
         .padding(20)
         .background(Theme.surface.ignoresSafeArea())
         .interactiveDismissDisabled(late > 0)
+        .onAppear { appeared = true }
     }
 }
 
