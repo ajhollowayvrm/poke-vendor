@@ -17,7 +17,7 @@ struct FlipCard<Front: View, Back: View>: View, Animatable {
     let front: Front
     let back: Back
 
-    var animatableData: Double {
+    nonisolated var animatableData: Double {
         get { angle }
         set { angle = newValue }
     }

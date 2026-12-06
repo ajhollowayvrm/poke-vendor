@@ -5,22 +5,22 @@ import SwiftUI
 
 enum ErrorPrints {
     /// The error prints of each loaded set, by the key of the print whose pulls they take.
-    private static var bySwapKey: [String: [String: [CardPrint]]] = [:]
+    private static let bySwapKey = LockedCache<String, [String: [CardPrint]]>()
 
     static func key(_ print: CardPrint) -> String { print.num + "|" + print.name + "|" + print.variant }
 
     /// The error prints that can take the place of this print in a pull.
     static func candidates(for print: CardPrint, slug: String) -> [CardPrint] {
         guard SetLibrary.info(slug) != nil else { return [] }
-        if bySwapKey[slug] == nil {
+        let table = bySwapKey.value(slug) {
             var table: [String: [CardPrint]] = [:]
             for error in SetLibrary.set(slug).errors ?? [] {
                 guard let share = error.pullShare, share > 0 else { continue }
                 table[error.replaces ?? (error.num + "|" + error.name + "|" + (error.errorOf ?? error.variant)), default: []].append(error)
             }
-            bySwapKey[slug] = table
+            return table
         }
-        return bySwapKey[slug]?[key(print)] ?? []
+        return table[key(print)] ?? []
     }
 
     /// The print that a pull of `print` gives. An error print takes the place of its normal print at its pull share.

@@ -116,7 +116,7 @@ extension HubView {
             switch args[i + 1] {
             case "wallet": nav.path = [.wallet]
             // A raw card's detail, with a social account, so the Flex post and Sale post tiles show.
-            case "card":
+            case "cardtiles":
                 if !store.hasAccount { store.createAccount("ajrips") }
                 if let print = SetLibrary.set("prismatic-evolutions").prints.first(where: { ($0.market ?? 0) > 5 }) {
                     store.addTestCard(print)
@@ -451,12 +451,14 @@ extension HubView {
             nav.startRip(store.data.sealed)
         }
         if args.contains("-demo") && !args.contains("-collrip") && !args.contains("-rip") {
+            // The demo rips a new test pack. The first sealed item of a save can be a closed case, which a rip skips.
             if let i = args.firstIndex(of: "-set"), i + 1 < args.count {
                 store.startRun()
                 store.addTestPack(slug: args[i + 1])
+            } else {
+                store.addTestPack()
             }
-            if store.data.sealed.filter({ $0.status == nil }).isEmpty { store.addTestPack() }
-            nav.startRip(Array(store.data.sealed.filter { $0.status == nil }.prefix(1)))
+            if let pack = store.data.sealed.last { nav.startRip([pack]) }
         }
     }
 }

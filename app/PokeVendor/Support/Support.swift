@@ -2,6 +2,7 @@ import SwiftUI
 import UIKit
 import CoreMotion
 import Observation
+import Synchronization
 
 enum Theme {
     static let background = Color(red: 0.04, green: 0.06, blue: 0.08)
@@ -14,6 +15,19 @@ enum Theme {
     static let orange = Color(red: 0.98, green: 0.57, blue: 0.24)
 }
 
+/// A cache that any thread can read and fill. A lock guards the table. `make` runs outside the lock, so a `make` that
+/// reads another cache cannot lock up. Two threads can make the same value at the same time: the last one stays.
+final class LockedCache<Key: Hashable & Sendable, Value: Sendable>: Sendable {
+    private let table = Mutex<[Key: Value]>([:])
+
+    func value(_ key: Key, make: () -> Value) -> Value {
+        if let found = table.withLock({ $0[key] }) { return found }
+        let made = make()
+        table.withLock { $0[key] = made }
+        return made
+    }
+}
+
 func money(_ value: Double) -> String {
     value.formatted(.currency(code: "USD"))
 }
@@ -22,6 +36,7 @@ func signedMoney(_ value: Double) -> String {
     (value < 0 ? "−" : "+") + money(abs(value))
 }
 
+@MainActor
 enum Haptics {
     static func tap(_ style: UIImpactFeedbackGenerator.FeedbackStyle = .light) {
         UIImpactFeedbackGenerator(style: style).impactOccurred()
@@ -53,7 +68,7 @@ enum Haptics {
 
     /// Ticks that follow a number as it counts up with an ease-out curve: close together at the start, farther apart
     /// at the end, as the number slows. `end` runs when the count stops. With Reduce Motion, only `end` runs.
-    @MainActor static func countUp(duration: Double, ticks: Int = 10, end: (@MainActor () -> Void)? = nil) {
+    static func countUp(duration: Double, ticks: Int = 10, end: (@MainActor () -> Void)? = nil) {
         guard !Anim.reduced, ticks > 0 else { end?(); return }
         Task { @MainActor in
             let generator = UIImpactFeedbackGenerator(style: .rigid)
@@ -72,6 +87,7 @@ enum Haptics {
 }
 
 /// The animations of the screens outside the rip and the show. Each one is off with Reduce Motion.
+@MainActor
 enum Anim {
     static var reduced: Bool { UIAccessibility.isReduceMotionEnabled }
 
@@ -93,7 +109,7 @@ struct RollingMoney: View, Animatable {
     /// Shows "+" or "−" in front of the amount.
     var signed = false
 
-    var animatableData: Double {
+    nonisolated var animatableData: Double {
         get { value }
         set { value = newValue }
     }
@@ -108,8 +124,9 @@ struct ShakeOnChange: ViewModifier {
     let trigger: Int
 
     func body(content: Content) -> some View {
-        content.keyframeAnimator(initialValue: 0.0, trigger: trigger) { view, x in
-            view.offset(x: Anim.reduced ? 0 : x)
+        let still = Anim.reduced
+        return content.keyframeAnimator(initialValue: 0.0, trigger: trigger) { view, x in
+            view.offset(x: still ? 0 : x)
         } keyframes: { _ in
             KeyframeTrack {
                 LinearKeyframe(-8, duration: 0.06)

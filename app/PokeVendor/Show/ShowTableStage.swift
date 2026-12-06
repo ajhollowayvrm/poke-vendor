@@ -54,7 +54,7 @@ struct TableStage: View {
                 }
                 // At the store: ring up the routine buyers until someone needs you (Model/QuickShift.swift).
                 if session.venue.kind == .store {
-                    Button("Quick shift") { withAnimation { session.quickShift() } }
+                    Button("Quick shift") { _ = withAnimation { session.quickShift() } }
                         .buttonStyle(.bordered)
                         .disabled(!(session.current.map(session.isRoutine) ?? false))
                 }

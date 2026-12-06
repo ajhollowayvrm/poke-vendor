@@ -15,17 +15,16 @@ enum MasterSet {
     /// One slot for each number and variant.
     static func key(_ print: CardPrint) -> String { "\(print.num)|\(print.shownVariant)" }
 
-    private static var slotCache: [String: [CardPrint]] = [:]
+    private static let slotCache = LockedCache<String, [CardPrint]>()
 
     /// The prints of a set, one for each slot, in set order.
     static func slots(_ slug: String) -> [CardPrint] {
-        if let cached = slotCache[slug] { return cached }
-        var seen: Set<String> = []
-        let slots = SetLibrary.set(slug).prints
-            .filter { seen.insert(key($0)).inserted }
-            .sorted { setOrder($0.num) != setOrder($1.num) ? setOrder($0.num) < setOrder($1.num) : $0.variant < $1.variant }
-        slotCache[slug] = slots
-        return slots
+        slotCache.value(slug) {
+            var seen: Set<String> = []
+            return SetLibrary.set(slug).prints
+                .filter { seen.insert(key($0)).inserted }
+                .sorted { setOrder($0.num) != setOrder($1.num) ? setOrder($0.num) < setOrder($1.num) : $0.variant < $1.variant }
+        }
     }
 
     /// The value of a set: one copy of each print at its market price.

@@ -2173,7 +2173,7 @@ final class GameTests {
         var kid: ShopEncounter?
         for _ in 0..<20 where kid == nil { kid = store.makeShopEncounter(.castle, kind: .kidWithHit) }
         if let e = kid {
-            store.lowballKid(e)
+            _ = store.lowballKid(e)
             check(store.data.scams.count == scams && store.data.hiddenActs.filter { $0.kind == .lowballKid }.count == 1,
                   "the kid lowball did not record exactly one act and no scam")
         } else {
@@ -2351,7 +2351,7 @@ final class GameTests {
             store.notePalm(orderID: o.id, ripID: pid, print: big, value: big.market ?? 0)
             store.finishRipShip(o.id)
             if let act = store.data.hiddenActs.first(where: { $0.kind == .palmedHit && $0.sourceID == o.id }) {
-                store.openCallout(from: act)
+                _ = store.openCallout(from: act)
                 let due = store.palmRefundDue(o.id)
                 let cash = store.cash
                 if let c = store.data.callouts.open.first(where: { $0.sourceID == o.id }) {
@@ -2414,7 +2414,7 @@ final class GameTests {
         let lateAct = store.recordHiddenAct(.unshippedOrder, weight: 1, note: "test", refund: 20)
         let palmAct = store.recordHiddenAct(.palmedHit, weight: 1.5, note: "test", refund: 40)
         for id in [lateAct, palmAct] {
-            if let a = store.data.hiddenActs.first(where: { $0.id == id }) { store.openCallout(from: a) }
+            if let a = store.data.hiddenActs.first(where: { $0.id == id }) { _ = store.openCallout(from: a) }
         }
         check(store.data.callouts.open.count == Balance.calloutMaxOpen + 2
               && store.data.callouts.open.contains { $0.actID == lateAct } && store.data.callouts.open.contains { $0.actID == palmAct },

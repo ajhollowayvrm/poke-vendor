@@ -533,7 +533,7 @@ struct PeelEffect: ViewModifier, Animatable {
     let page: CGSize
     var back = Color(red: 0.72, green: 0.78, blue: 0.86)
 
-    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+    nonisolated var animatableData: AnimatablePair<CGFloat, CGFloat> {
         get { AnimatablePair(finger.x, finger.y) }
         set { finger = CGPoint(x: newValue.first, y: newValue.second) }
     }

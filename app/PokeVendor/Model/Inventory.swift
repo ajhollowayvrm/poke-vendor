@@ -16,7 +16,7 @@ struct SetInfo: Codable, Hashable {
 }
 
 enum SetLibrary {
-    private static var cache: [String: SetData] = [:]
+    private static let cache = LockedCache<String, SetData>()
 
     /// Every set in the game, oldest era first.
     static let index: [SetInfo] = {
@@ -66,7 +66,10 @@ enum SetLibrary {
     }
 
     static func set(_ slug: String) -> SetData {
-        if let set = cache[slug] { return set }
+        cache.value(slug) { load(slug) }
+    }
+
+    private static func load(_ slug: String) -> SetData {
         var set = SetData.load(slug)
         for i in set.prints.indices {
             set.prints[i].setSlug = slug
@@ -78,22 +81,21 @@ enum SetLibrary {
             set.errors?[i].setSlug = slug
             if let p = set.errors?[i] { set.errors?[i].priceKey = PriceCycle.hash(p.name, p.num, p.shownVariant, slug) }
         }
-        cache[slug] = set
         return set
     }
 
     /// The prints of each loaded set by number, name, and variant, for a saved print reference (`CardPrint` decoding).
-    private static var printsByKey: [String: [String: CardPrint]] = [:]
+    private static let printsByKey = LockedCache<String, [String: CardPrint]>()
 
     /// A print of a set file, or nil when the set or the print is not in the app.
     static func print(slug: String, num: String, name: String, variant: String) -> CardPrint? {
         guard info(slug) != nil else { return nil }
-        if printsByKey[slug] == nil {
+        let prints = printsByKey.value(slug) {
             let loaded = set(slug)
-            printsByKey[slug] = Dictionary((loaded.prints + (loaded.errors ?? [])).map { ($0.num + "|" + $0.name + "|" + $0.variant, $0) },
-                                           uniquingKeysWith: { a, _ in a })
+            return Dictionary((loaded.prints + (loaded.errors ?? [])).map { ($0.num + "|" + $0.name + "|" + $0.variant, $0) },
+                              uniquingKeysWith: { a, _ in a })
         }
-        return printsByKey[slug]?[num + "|" + name + "|" + variant]
+        return prints[num + "|" + name + "|" + variant]
     }
 
     static let catalog: [Product] = {

@@ -15,7 +15,7 @@ extension View {
 
 extension Binding where Value == Bool {
     /// True while `item` holds a value. Setting it to false clears `item`.
-    init<Item>(isPresent item: Binding<Item?>) {
+    init<Item: Sendable>(isPresent item: Binding<Item?>) {
         self.init(get: { item.wrappedValue != nil }, set: { if !$0 { item.wrappedValue = nil } })
     }
 }

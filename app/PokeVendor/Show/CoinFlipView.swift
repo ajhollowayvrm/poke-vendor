@@ -45,7 +45,7 @@ struct CoinFlipView: View {
 private struct SpinningCoin: View, Animatable {
     var angle: Double
 
-    var animatableData: Double {
+    nonisolated var animatableData: Double {
         get { angle }
         set { angle = newValue }
     }
