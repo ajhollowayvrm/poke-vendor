@@ -62,6 +62,11 @@ enum Haptics {
         UISelectionFeedbackGenerator().selectionChanged()
     }
 
+    /// One heavy, low tap: End Day starts, or a slab lands.
+    static func thunk() {
+        UIImpactFeedbackGenerator(style: .heavy).impactOccurred(intensity: 1)
+    }
+
     /// A soft tap when a tile or a card button is tapped.
     static func press() {
         UIImpactFeedbackGenerator(style: .soft).impactOccurred(intensity: 0.6)

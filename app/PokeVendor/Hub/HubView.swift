@@ -19,6 +19,19 @@ struct HubView: View {
     /// cover does not run the hub's boxes. A clear space of the same height keeps the scroll position.
     @State private var frozen = false
     @State private var contentHeight: CGFloat = 0
+    /// The night between two days: a dark curtain while End Day runs (`startNight`).
+    @State private var night: Night?
+    /// The tile amounts from before End Day. The tiles show them until the morning report closes, and then roll.
+    @State private var tileSnapshot: [String: String]?
+
+    struct Night {
+        var clock: String
+        var day: Int
+        /// The clock moved to the morning: the moon turns into a sunrise.
+        var morning = false
+        /// The curtain shows. The morning report waits until it starts to fade.
+        var shown = false
+    }
 
     /// A show, a visit, or a store run covers the hub. A visit that ends away from home opens Go.
     private var visitOpen: Bool { nav.showDay != nil || nav.encounter != nil || nav.storeRun != nil }
@@ -126,7 +139,22 @@ struct HubView: View {
             StoreRunView { nav.storeRun = nil }
                 .saleReceipts()
         }
-        .sheet(item: Binding(get: { store.report }, set: { store.report = $0 })) { report in
+        // The night curtain covers the hub and the navigation bar. The morning report waits until the curtain fades.
+        .overlay {
+            if let night {
+                NightCurtain(night: night)
+                    .opacity(night.shown ? 1 : 0)
+            }
+        }
+        // The tiles roll to the new amounts when the morning report closes.
+        .onChange(of: store.report == nil) { _, closed in
+            guard closed, night == nil, tileSnapshot != nil else { return }
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(0.35))
+                rollTiles()
+            }
+        }
+        .sheet(item: Binding(get: { night?.shown == true ? nil : store.report }, set: { store.report = $0 })) { report in
             // Slabs back fill half the sheet, so a report with slabs opens at full height.
             DayReportView(report: report)
                 .presentationDetents(report.slabs.isEmpty ? [.medium, .large] : [.large])
@@ -686,21 +714,68 @@ struct HubView: View {
         return "Nothing today. The calendar has the week."
     }
 
+    /// The tile amounts now. `tileSnapshot` keeps a copy of them through End Day.
+    private var liveTileValues: [String: String] {
+        ["Cash": money(store.personalCash),
+         "PC": money(store.seenCollectionValue),
+         "Business": store.cardStore != nil ? money(store.businessWorth) : "",
+         "Followers": store.hasAccount ? store.social.followers.formatted() : "Start posting",
+         "Net worth": store.cardStore != nil ? money(store.seenNetWorth) : ""]
+    }
+
+    /// The tiles roll from the amounts before End Day to the amounts now, with ticks.
+    private func rollTiles() {
+        guard let before = tileSnapshot else { return }
+        let changed = before != liveTileValues
+        withAnimation(Anim.of(.snappy(duration: 0.5))) { tileSnapshot = nil }
+        if changed { Haptics.countUp(duration: 0.5, ticks: 6) }
+    }
+
+    /// End Day with a night between the days: a heavy tap, a dark curtain, End Day under it, the clock rolls to the
+    /// morning, and the curtain fades as the morning report rises. With Reduce Motion, End Day runs at once.
+    func startNight() {
+        guard night == nil else { return }
+        Haptics.thunk()
+        SoundFX.shared.play(.endDay)
+        guard !Anim.reduced else { return store.endDay() }
+        tileSnapshot = liveTileValues
+        night = Night(clock: GameStore.clock(store.data.hour), day: store.day + 1)
+        withAnimation(.easeIn(duration: 0.45)) { night?.shown = true }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(0.55))
+            store.endDay()
+            withAnimation(.snappy(duration: 0.6)) {
+                night?.clock = GameStore.clock(store.data.hour)
+                night?.day = store.day + 1
+                night?.morning = true
+            }
+            Haptics.press()
+            try? await Task.sleep(for: .seconds(1.0))
+            withAnimation(.easeOut(duration: 0.4)) { night?.shown = false }
+            try? await Task.sleep(for: .seconds(0.45))
+            night = nil
+            // With no report (the run ended), the tiles roll now.
+            if store.report == nil { rollTiles() }
+        }
+    }
+
     private var tiles: some View {
         // With a store, two more tiles: the business and net worth, three in a row.
         let shop = store.cardStore != nil
+        let live = liveTileValues
+        let value = { (label: String) in tileSnapshot?[label] ?? live[label] ?? "" }
         let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: shop ? 3 : 2)
         return LazyVGrid(columns: columns, spacing: 8) {
-            Tile(label: "Cash", value: money(store.personalCash),
+            Tile(label: "Cash", value: value("Cash"),
                  detail: store.hasBusinessAccount ? "Business \(money(store.businessCash))"
                      : store.savingsTotal >= 0.01 ? "Savings \(money(store.savingsTotal))" : "Finances", compact: shop) { nav.path.append(.wallet) }
-            Tile(label: "PC", value: money(store.seenCollectionValue),
+            Tile(label: "PC", value: value("PC"),
                  detail: "Inventory \(money(store.seenMarketValue))", compact: shop) { nav.path.append(.inventory(.sealed)) }
             if shop {
-                Tile(label: "Business", value: money(store.businessWorth),
+                Tile(label: "Business", value: value("Business"),
                      detail: "Stock \(money(store.storeStockWorth))", compact: true) { nav.path.append(.business) }
             }
-            Tile(label: "Followers", value: store.hasAccount ? store.social.followers.formatted() : "Start posting",
+            Tile(label: "Followers", value: value("Followers"),
                  detail: store.hasAccount ? "Tier \(store.followerTier) · \(store.social.handle ?? "")" : "Social media", compact: shop) { nav.path.append(.social) }
             Tile(label: "Reputation", value: store.reputationName,
                  detail: !store.activeRecords.isEmpty ? "Busted thread · \(max(0, (store.activeRecords.map(\.untilDay).max() ?? store.day) - store.day + 1)) days"
@@ -709,7 +784,7 @@ struct HubView: View {
                 nav.path.append(.contacts)
             }
             if shop {
-                Tile(label: "Net worth", value: money(store.seenNetWorth), detail: "Less debts and bills", compact: true) { nav.path.append(.wallet) }
+                Tile(label: "Net worth", value: value("Net worth"), detail: "Less debts and bills", compact: true) { nav.path.append(.wallet) }
             }
         }
     }
@@ -947,18 +1022,14 @@ struct HubView: View {
         return VStack(spacing: 4) {
             // The owner's shift at the store comes first (Model/StoreShift.swift).
             if let block { Text(block).font(.caption).foregroundStyle(Theme.orange) }
-            Button {
-                Haptics.tap(.medium)
-                SoundFX.shared.play(.endDay)
-                store.endDay()
-            } label: {
+            Button(action: startNight) {
                 Text("End Day \(store.day + 1)")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
             }
             .primaryButton()
             .controlSize(.large)
-            .disabled(block != nil)
+            .disabled(block != nil || night != nil)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
@@ -971,6 +1042,33 @@ func formatHours(_ h: Double) -> String {
     let m = Int((h * 60).rounded())
     if m < 60 { return "\(m)m" }
     return m % 60 == 0 ? "\(m / 60)h" : "\(m / 60)h \(m % 60)m"
+}
+
+/// The night between two days: darker than the hub, never brighter. The clock and the day roll to the morning.
+private struct NightCurtain: View {
+    let night: HubView.Night
+
+    var body: some View {
+        ZStack {
+            Color(red: 0.01, green: 0.02, blue: 0.05).ignoresSafeArea()
+            VStack(spacing: 12) {
+                Image(systemName: night.morning ? "sunrise.fill" : "moon.stars.fill")
+                    .font(.system(size: 40))
+                    .foregroundStyle(night.morning ? Theme.orange.opacity(0.8) : Theme.cyan.opacity(0.7))
+                    .contentTransition(.symbolEffect(.replace))
+                Text(night.clock)
+                    .font(.system(size: 40, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(Theme.text)
+                    .contentTransition(.numericText())
+                Text("Day \(night.day)")
+                    .font(.subheadline.monospaced())
+                    .foregroundStyle(Theme.muted)
+                    .contentTransition(.numericText())
+            }
+        }
+        // The curtain takes every tap while it shows.
+        .contentShape(Rectangle())
+    }
 }
 
 struct Banner: View {

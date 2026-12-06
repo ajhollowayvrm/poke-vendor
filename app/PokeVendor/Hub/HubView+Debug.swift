@@ -120,6 +120,13 @@ extension HubView {
             store.report = DayReport(day: store.day, lines: ["Your vending machine sold 4 packs."] + gradeLines, slabs: slabs,
                                      revealLines: Set(gradeLines))
         }
+        // Screenshot aid: `-night` presses End Day 1.5 seconds after launch, so the night curtain shows.
+        if args.contains("-night") {
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(1.5))
+                startNight()
+            }
+        }
         // Screenshot aid: `-regular` makes every contact Regular first.
         if args.contains("-regular") { store.testMakeRegular() }
         // Screenshot aid: `-newscrew` makes today's store decision the news crew interview.
