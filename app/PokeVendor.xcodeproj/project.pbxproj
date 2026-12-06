@@ -275,6 +275,7 @@
 		BC32A63615F2F7C0D4F2FF6A /* ShowVendorSellSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A123A7A961E7BEE5413713F /* ShowVendorSellSheet.swift */; };
 		BD5A2FACC5DD80A8909BFF55 /* black-bolt.json in Resources */ = {isa = PBXBuildFile; fileRef = F78F3275EFDE7F3E896A5E91 /* black-bolt.json */; };
 		BD8B422EF86B53DA7596CB69 /* Rivals.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A4E804C9F95960A07F5BA90 /* Rivals.swift */; };
+		BDA7F6665ACF67D4C6C3C19B /* Charts.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEA69500E908493413F1387A /* Charts.swift */; };
 		BDEC51C239A1F0178FF4F56A /* delta-species.json in Resources */ = {isa = PBXBuildFile; fileRef = 3A569E4A6BF6ADE917EC538F /* delta-species.json */; };
 		BDF93E32D155D521D1F428B1 /* StoreEvents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71039722F060097A21B22BB3 /* StoreEvents.swift */; };
 		BF28D1869254B71CA3763488 /* QuotedPrice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16595B06C940A15EAA732640 /* QuotedPrice.swift */; };
@@ -625,6 +626,7 @@
 		AB5F86050C95B7226F93873C /* Taxes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Taxes.swift; sourceTree = "<group>"; };
 		ABCD791A8D85E01E7FF2A91A /* neo-genesis-1st-edition.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "neo-genesis-1st-edition.json"; sourceTree = "<group>"; };
 		ABEC49B92B688FF0FB93A7E6 /* plasma-freeze.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "plasma-freeze.json"; sourceTree = "<group>"; };
+		AEA69500E908493413F1387A /* Charts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Charts.swift; sourceTree = "<group>"; };
 		AEF22D5F29B5F8AC42F419C3 /* neo-discovery-1st-edition.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "neo-discovery-1st-edition.json"; sourceTree = "<group>"; };
 		AF84B18F04BA2E67662A34FD /* Resubmit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Resubmit.swift; sourceTree = "<group>"; };
 		B0187D483A5C15351A60C863 /* RipView+Reveal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RipView+Reveal.swift"; sourceTree = "<group>"; };
@@ -797,6 +799,7 @@
 		54BBAE50F56DF76DD790B949 /* Support */ = {
 			isa = PBXGroup;
 			children = (
+				AEA69500E908493413F1387A /* Charts.swift */,
 				706996EC960CDBFD05E8A4BC /* Components.swift */,
 				16595B06C940A15EAA732640 /* QuotedPrice.swift */,
 				1E4991D07DE453E2A0BC35E7 /* SetSections.swift */,
@@ -1469,6 +1472,7 @@
 				3B1B4327CBD56622839E5A5C /* CaseOpenSheet.swift in Sources */,
 				2C508A8D9AEF8E80B5B1731B /* Cases.swift in Sources */,
 				52596B73E475216F5AE6ECA4 /* ChainSitesView.swift in Sources */,
+				BDA7F6665ACF67D4C6C3C19B /* Charts.swift in Sources */,
 				3A68CE1ED539CB1AAE1C6303 /* CoinFlipView.swift in Sources */,
 				195C11923ACA6B27DE48E506 /* CollectionBuyViews.swift in Sources */,
 				B13E1AE5766E1D27A21A8FB9 /* CollectionViews.swift in Sources */,

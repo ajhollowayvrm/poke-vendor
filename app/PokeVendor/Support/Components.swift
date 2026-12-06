@@ -70,6 +70,8 @@ struct ActionTile: View {
     let icon: String
     var tint: Color = Theme.cyan
     var filled = false
+    /// The icon wiggles every few seconds while something waits here, for example unread messages.
+    var attention = false
     let action: () -> Void
 
     var body: some View {
@@ -79,6 +81,7 @@ struct ActionTile: View {
         } label: {
             VStack(spacing: 6) {
                 Image(systemName: icon).font(.title3)
+                    .symbolEffect(.wiggle, options: .repeat(.periodic(delay: 6)), isActive: attention && !Anim.reduced)
                 Text(title)
                     .font(.caption.weight(.semibold))
                     .lineLimit(1)

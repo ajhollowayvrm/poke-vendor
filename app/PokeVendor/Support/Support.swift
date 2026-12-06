@@ -193,6 +193,23 @@ struct RollingMoney: View, Animatable {
     }
 }
 
+/// A whole number that counts to its value when the value changes inside an animation. `signed` shows "+" or "-".
+struct RollingCount: View, Animatable {
+    var value: Double
+    var signed = false
+    var suffix = ""
+
+    nonisolated var animatableData: Double {
+        get { value }
+        set { value = newValue }
+    }
+
+    var body: some View {
+        let n = Int(value.rounded())
+        Text((signed && n >= 0 ? "+" : "") + n.formatted() + suffix)
+    }
+}
+
 /// A short side-to-side shake. Each change of `trigger` shakes the view once. With Reduce Motion it does not move.
 struct ShakeOnChange: ViewModifier {
     let trigger: Int

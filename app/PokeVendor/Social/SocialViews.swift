@@ -288,10 +288,7 @@ struct NewPostSheet: View {
             Form {
                 if let result {
                     Section("Posted") {
-                        Text("\(result.views.formatted()) views").font(.title2.monospaced())
-                        Text("\(result.followerChange >= 0 ? "+" : "")\(result.followerChange) followers")
-                            .foregroundStyle(result.followerChange >= 0 ? Theme.green : Theme.orange)
-                        if result.luck > 5 { Text("It went viral!").foregroundStyle(Theme.cyan) }
+                        PostedResult(post: result)
                         Button("Done") { dismiss() }
                     }
                 } else if type == nil {
@@ -362,6 +359,41 @@ struct NewPostSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(result == nil ? "Cancel" : "Close") { dismiss() } }
+            }
+        }
+    }
+}
+
+/// The result of a new post: the views and the follower change count up from 0 with ticks. A viral post ends with the
+/// celebrate haptic and a pop of its line. Another post ends with a success tap.
+private struct PostedResult: View {
+    let post: SocialPost
+    @State private var views = 0.0
+    @State private var followers = 0.0
+    @State private var done = false
+
+    private static let countTime = 1.2
+    private var viral: Bool { post.luck > 5 }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            RollingCount(value: views, suffix: " views").font(.title2.monospaced())
+            RollingCount(value: followers, signed: true, suffix: " followers")
+                .foregroundStyle(post.followerChange >= 0 ? Theme.green : Theme.orange)
+            if viral && done {
+                Text("It went viral!")
+                    .foregroundStyle(Theme.cyan)
+                    .transition(.scale(scale: 0.6).combined(with: .opacity))
+            }
+        }
+        .onAppear {
+            withAnimation(Anim.of(.countUp(Self.countTime))) {
+                views = Double(post.views)
+                followers = Double(post.followerChange)
+            }
+            Haptics.countUp(duration: Self.countTime, ticks: 10) {
+                viral ? Haptics.celebrate() : Haptics.hit()
+                withAnimation(Anim.of(.spring(response: 0.3, dampingFraction: 0.55))) { done = true }
             }
         }
     }

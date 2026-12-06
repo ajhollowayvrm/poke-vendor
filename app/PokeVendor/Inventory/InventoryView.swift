@@ -416,6 +416,8 @@ struct InventoryView: View {
         }
         .buttonStyle(.plain)
         .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+        // A row that leaves the list (sold, held, moved) slides out to the side.
+        .transition(.asymmetric(insertion: .opacity, removal: .move(edge: .trailing).combined(with: .opacity)))
     }
 
     private var actionBar: some View {
@@ -920,9 +922,13 @@ struct ItemActions<Extra: View>: View {
         }
     }
 
+    /// An action on the selected rows. It runs inside an animation, so the rows that leave the list slide out and the
+    /// rest close the gap.
     private func run(_ action: () -> Void) {
-        action()
-        done()
+        withAnimation(Anim.of(.snappy(duration: 0.35))) {
+            action()
+            done()
+        }
     }
 
     /// "Protect" puts a sleeve or a holder on the selected cards (docs/56-card-protection.md). Each choice shows its cost.

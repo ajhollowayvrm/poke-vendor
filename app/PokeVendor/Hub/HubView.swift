@@ -243,7 +243,7 @@ struct HubView: View {
                     Haptics.press()
                     a.action()
                 } label: {
-                    Banner(text: a.text, color: a.color, icon: a.icon)
+                    Banner(text: a.text, color: a.color, icon: a.icon, bounce: pulseIDs.contains(a.id) ? pulseRound : 0)
                         .modifier(AlertPulse(round: pulseIDs.contains(a.id) ? pulseRound : 0))
                 }
                     .buttonStyle(PressScaleStyle())
@@ -1118,10 +1118,13 @@ struct Banner: View {
     let text: String
     let color: Color
     var icon = "exclamationmark.circle.fill"
+    /// Each change bounces the icon once.
+    var bounce = 0
 
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: icon)
+                .symbolEffect(.bounce, value: bounce)
             Text(text).font(.subheadline).multilineTextAlignment(.leading)
             Spacer(minLength: 0)
         }

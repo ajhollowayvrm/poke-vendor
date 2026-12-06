@@ -262,6 +262,30 @@ private struct SlabLabel: View {
 }
 
 /// A card image, or its slab when it has a grade. Use it wherever a card that can be graded shows.
+/// A soft band of light across a slab's plastic case. It drifts slowly and follows the tilt of the phone. Use it only
+/// on one big slab (the detail screen), because it draws each frame. With Reduce Motion the band stays still.
+struct SlabShine: View {
+    var body: some View {
+        if Anim.reduced {
+            band(at: -0.1)
+        } else {
+            TimelineView(.animation(minimumInterval: 1.0 / 30)) { timeline in
+                let t = timeline.date.timeIntervalSinceReferenceDate
+                band(at: sin(t * 0.5) * 0.25 + Motion.shared.roll * 0.6 - Motion.shared.pitch * 0.2)
+            }
+        }
+    }
+
+    /// The band at `shift`: 0 crosses the middle, -1 and 1 are off the edges.
+    private func band(at shift: Double) -> some View {
+        LinearGradient(stops: [.init(color: .clear, location: 0.35), .init(color: .white.opacity(0.3), location: 0.5),
+                               .init(color: .clear, location: 0.65)],
+                       startPoint: UnitPoint(x: -0.2 + shift, y: 0), endPoint: UnitPoint(x: 0.8 + shift, y: 1))
+            .blendMode(.screen)
+            .allowsHitTesting(false)
+    }
+}
+
 struct CardOrSlab: View {
     let image: String?
     let name: String

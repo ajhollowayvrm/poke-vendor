@@ -177,7 +177,9 @@ struct CardDetailView: View {
                     Group {
                         if let g = card.grade {
                             SlabView(image: card.print.image, name: card.print.name, grade: g, subgrades: card.slabSubgrades, certID: card.id)
+                                .overlay(SlabShine().clipShape(RoundedRectangle(cornerRadius: 200 * 0.06)))
                                 .frame(width: 200)
+                                .onAppear { Motion.shared.start() }
                         } else {
                             RemoteCardImage(url: card.print.image.flatMap(URL.init(string:)), name: card.print.name)
                                 .aspectRatio(63.0 / 88.0, contentMode: .fit)
@@ -226,6 +228,7 @@ struct CardDetailView: View {
                                 Text(quoteText(card.seenRaw, spread: card.seenRawSpread)).font(.subheadline.monospaced())
                             }
                         }
+                        PriceTrendRow(print: card.print)
                         GradedPricesGrid(print: card.print, errorKnown: card.errorKnown)
                         CompsLookupRow(spread: card.quoteSpread, print: card.print)
                     }

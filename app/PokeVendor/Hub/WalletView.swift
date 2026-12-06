@@ -87,6 +87,11 @@ struct WalletView: View {
                         StatCell(label: "Net", value: signedMoney(moneyIn - moneyOut),
                                  color: moneyIn >= moneyOut ? Theme.green : Theme.orange)
                     }
+                    // The net of each day in the period, from the same entries as the totals above.
+                    let byDay = Dictionary(grouping: period, by: \.day).mapValues { $0.reduce(0) { $0 + $1.amount } }
+                    DailyBars(values: (0..<days).map { byDay[store.day - days + 1 + $0] ?? 0 }, id: "\(month)-\(showBusiness)")
+                        .frame(height: 44)
+                        .padding(.vertical, 4)
                     if !earned.isEmpty {
                         Text("WHERE IT CAME FROM").font(.system(size: 10, weight: .semibold)).kerning(0.8)
                             .foregroundStyle(Theme.muted).padding(.top, 6)

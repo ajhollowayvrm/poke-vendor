@@ -1,6 +1,7 @@
 import SwiftUI
 
-private func marketPercent(_ change: Double) -> String {
+/// A market change as "+4%", "−2%", or "flat".
+func marketPercent(_ change: Double) -> String {
     let value = Int((abs(change) * 100).rounded())
     return value == 0 ? "flat" : "\(change > 0 ? "+" : "−")\(value)%"
 }

@@ -74,7 +74,8 @@ struct QuickTiles: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 tile("Go", "car") { nav.path.append(.go) }
-                tile(store.unreadMessages > 0 ? "Messages · \(store.unreadMessages)" : "Messages", "bubble.left.and.text.bubble.right") {
+                tile(store.unreadMessages > 0 ? "Messages · \(store.unreadMessages)" : "Messages", "bubble.left.and.text.bubble.right",
+                     attention: store.unreadMessages > 0) {
                     nav.path.append(.messages)
                 }
                 tile("Store", "storefront") { nav.path.append(.cardStore) }
@@ -85,10 +86,12 @@ struct QuickTiles: View {
                 }
                 tile("Auctions", "hammer") { nav.path.append(.auctions) }
                 if !store.data.ripShip.orders.isEmpty {
-                    tile("Ship queue", "shippingbox.and.arrow.backward") { nav.path.append(.shipQueue) }
+                    tile("Ship queue", "shippingbox.and.arrow.backward", attention: !store.ordersToShip.isEmpty) { nav.path.append(.shipQueue) }
                 }
                 if !store.data.machines.isEmpty {
-                    tile("Vending", "cabinet") { nav.path.append(.vending) }
+                    // A placed machine that is empty or jammed needs a visit.
+                    let waiting = store.data.machines.contains { $0.host != nil && ($0.stock.isEmpty || $0.jammed) }
+                    tile("Vending", "cabinet", attention: waiting) { nav.path.append(.vending) }
                 }
                 if !store.data.rentals.isEmpty {
                     tile("Rented", "square.grid.2x2") { nav.path.append(.rentals) }
@@ -102,8 +105,8 @@ struct QuickTiles: View {
         .scrollClipDisabled()
     }
 
-    private func tile(_ title: String, _ icon: String, action: @escaping () -> Void) -> some View {
-        ActionTile(title: title, icon: icon, action: action).frame(width: 74)
+    private func tile(_ title: String, _ icon: String, attention: Bool = false, action: @escaping () -> Void) -> some View {
+        ActionTile(title: title, icon: icon, attention: attention, action: action).frame(width: 74)
     }
 }
 
