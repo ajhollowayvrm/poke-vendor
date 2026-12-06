@@ -40,7 +40,7 @@ final class SoundFX {
         start()
         guard ready, let buffer = buffer(for: sound) else { return }
         player.scheduleBuffer(buffer, at: nil, options: .interrupts)
-        player.play()
+        try? player.playAudio()
     }
 
     private func start() {
@@ -48,7 +48,7 @@ final class SoundFX {
         try? AVAudioSession.sharedInstance().setCategory(.ambient, options: .mixWithOthers)
         try? AVAudioSession.sharedInstance().setActive(true)
         engine.attach(player)
-        engine.connect(player, to: engine.mainMixerNode, format: format)
+        guard (try? engine.connectNode(player, to: engine.mainMixerNode, format: format)) != nil else { return }
         ready = (try? engine.start()) != nil
     }
 

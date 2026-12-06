@@ -115,6 +115,13 @@ extension HubView {
         if let i = args.firstIndex(of: "-route"), i + 1 < args.count {
             switch args[i + 1] {
             case "wallet": nav.path = [.wallet]
+            // A raw card's detail, with a social account, so the Flex post and Sale post tiles show.
+            case "card":
+                if !store.hasAccount { store.createAccount("ajrips") }
+                if let print = SetLibrary.set("prismatic-evolutions").prints.first(where: { ($0.market ?? 0) > 5 }) {
+                    store.addTestCard(print)
+                    if let card = store.data.raw.last { nav.path = [.inventory(.raw), .card(card.id)] }
+                }
             case "loans": nav.path = [.wallet, .loans]
             case "buy": nav.path = [.buy]
             case "distributor":
