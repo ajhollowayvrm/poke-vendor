@@ -14,6 +14,9 @@ struct StatCell: View {
             Text(value)
                 .font(.system(size: 15, weight: .semibold, design: .monospaced))
                 .foregroundStyle(color)
+                // A new value rolls to its digits.
+                .contentTransition(.numericText())
+                .animation(Anim.of(.snappy(duration: 0.35)), value: value)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -105,7 +105,7 @@ struct StreamAuction: Codable {
 }
 
 /// One bid in a stream auction.
-struct StreamBid: Codable {
+struct StreamBid: Codable, Hashable {
     let name: String
     let amount: Double
 }

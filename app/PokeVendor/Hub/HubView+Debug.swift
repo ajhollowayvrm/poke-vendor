@@ -136,6 +136,14 @@ extension HubView {
                 Milestone(kind: .followers, icon: "person.3.fill", title: "Follower tier 2", detail: "10,000 followers"),
             ])
         }
+        // Screenshot aid: `-stream` goes live for an hour with five stream items, so the chat and the header move.
+        if args.contains("-stream") {
+            if let session = store.startStream(hours: 1, itemIDs: store.streamStock.prefix(5).map(\.id), scheduled: false) {
+                nav.stream = StreamCover(session: session)
+            } else {
+                print("STREAM AID: \(store.streamBlock(hours: 1) ?? "no slot")")
+            }
+        }
         // Screenshot aid: `-regular` makes every contact Regular first.
         if args.contains("-regular") { store.testMakeRegular() }
         // Screenshot aid: `-newscrew` makes today's store decision the news crew interview.

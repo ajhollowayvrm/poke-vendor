@@ -15,6 +15,16 @@ struct StreamView: View {
     @State private var buyerCase: CaseRequest?
     @State private var pendingShip: RipSession?
     @State private var confirmEnd = false
+    /// The newest chat line that the haptics looked at. A tip, a bid, or a buy after it gives one tap.
+    @State private var lastChatID: UUID?
+
+    /// The app is in front. A headless simulator keeps the scene inactive, so the `-stream` screenshot aid ticks then too.
+    private var isLive: Bool {
+        #if DEBUG
+        if scenePhase == .inactive, ProcessInfo.processInfo.arguments.contains("-stream") { return true }
+        #endif
+        return scenePhase == .active
+    }
 
     enum PickMode: Identifiable {
         case show, giveaway, rip, auction, buyNow, ripShip
@@ -33,7 +43,7 @@ struct StreamView: View {
         .task {
             while !session.ended {
                 try? await Task.sleep(for: .seconds(1))
-                if scenePhase == .active, session.ripping == nil, pick == nil { session.tick() }
+                if isLive, session.ripping == nil, pick == nil { session.tick() }
             }
         }
         .sheet(item: $pick, onDismiss: {
@@ -171,11 +181,27 @@ struct StreamView: View {
                 Text("Quiet so far.").font(.caption).foregroundStyle(Theme.muted)
             }
             ForEach(session.chat.suffix(10)) { line in
-                HStack(alignment: .top, spacing: 6) {
-                    Image(systemName: icon(line.kind)).font(.caption2).foregroundStyle(color(line.kind)).frame(width: 14).padding(.top, 2)
-                    Text(line.text).font(.caption).foregroundStyle(line.kind == .chat ? Theme.text : color(line.kind))
-                }
+                ChatRow(line: line, icon: icon(line.kind), color: color(line.kind))
+                    .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
             }
+        }
+        // New lines slide in from the bottom, and the oldest line fades.
+        .animation(Anim.of(.spring(response: 0.35, dampingFraction: 0.85)), value: session.chat.last?.id)
+        .onChange(of: session.chat.last?.id) { chatHaptic() }
+    }
+
+    /// One tap for the new lines since the last look: a success tap for a buy, a tick for a bid, a light tap for a tip.
+    private func chatHaptic() {
+        let lines = session.chat
+        let start = lastChatID.flatMap { id in lines.lastIndex { $0.id == id } }.map { $0 + 1 } ?? max(0, lines.count - 1)
+        lastChatID = lines.last?.id
+        let kinds = Set(lines[min(start, lines.count)...].map(\.kind))
+        if kinds.contains(.buy) {
+            Haptics.hit()
+        } else if kinds.contains(.bid) {
+            Haptics.select()
+        } else if kinds.contains(.tip) {
+            Haptics.tap(.light)
         }
     }
 
@@ -211,14 +237,17 @@ struct StreamView: View {
                 .font(.caption.monospaced())
                 .foregroundStyle(Theme.muted)
             ProgressView(value: min(1, (session.minute - (a.endsAt - Balance.auctionMinutes)) / Balance.auctionMinutes)).tint(Theme.orange)
-            ForEach(Array(a.bids.suffix(4).reversed().enumerated()), id: \.offset) { _, bid in
+            // A bid list row keys on its name and amount, so a new bid slides in at the top.
+            ForEach(Array(a.bids.suffix(4).reversed()), id: \.self) { bid in
                 HStack {
                     Text(bid.name).font(.caption)
                     Spacer()
                     Text(money(bid.amount)).font(.caption.monospaced())
                 }
+                .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .opacity))
             }
         }
+        .animation(Anim.of(.spring(response: 0.3, dampingFraction: 0.8)), value: a.bids.count)
         .overlay(Rectangle().stroke(Theme.orange.opacity(0.6)))
     }
 
@@ -631,5 +660,31 @@ struct StreamSetupView: View {
             h += 1
         }
         return out
+    }
+}
+
+/// One chat line. A tip, a bid, or a buy glows in its color for a moment when it comes in.
+private struct ChatRow: View {
+    let line: ChatLine
+    let icon: String
+    let color: Color
+    @State private var glow = false
+
+    private var stands: Bool { line.kind == .tip || line.kind == .bid || line.kind == .buy }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 6) {
+            Image(systemName: icon).font(.caption2).foregroundStyle(color).frame(width: 14).padding(.top, 2)
+            Text(line.text).font(.caption).foregroundStyle(line.kind == .chat ? Theme.text : color)
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 2)
+        .padding(.horizontal, 4)
+        .background(color.opacity(glow ? 0.22 : 0), in: RoundedRectangle(cornerRadius: 4))
+        .onAppear {
+            guard stands, !Anim.reduced else { return }
+            glow = true
+            withAnimation(.easeOut(duration: 1.2).delay(0.2)) { glow = false }
+        }
     }
 }
