@@ -84,7 +84,7 @@ struct WalletLinkRow: View {
                        accent: short)
                 .padding(12)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(RowPressStyle())
         .background(Theme.surface)
         .framed()
     }

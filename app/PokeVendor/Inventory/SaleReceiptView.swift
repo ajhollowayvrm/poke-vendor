@@ -135,12 +135,8 @@ private struct SaleReceiptsModifier: ViewModifier {
                 SaleReceiptView(receipts: store.receipts) {
                     withAnimation(.easeOut(duration: 0.2)) { store.clearReceipts() }
                 }
+                // SaleReceiptView gives the haptics when its profit count stops.
                 .transition(.opacity.combined(with: .scale(scale: 0.96)))
-                .onAppear {
-                    // SaleReceiptView gives the haptics when its profit count stops.
-                    let profit = store.receipts.reduce(0) { $0 + $1.profit }
-                    SoundFX.shared.play(profit < 0 ? .loss : .sale)
-                }
             }
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: store.receipts.isEmpty)

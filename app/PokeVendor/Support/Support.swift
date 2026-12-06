@@ -213,6 +213,16 @@ struct ShakeOnChange: ViewModifier {
     }
 }
 
+/// A full-width row (a ChevronRow) that sinks a very little and shows a faint highlight while the finger holds it.
+struct RowPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(Theme.cyan.opacity(configuration.isPressed ? 0.07 : 0))
+            .scaleEffect(configuration.isPressed && !Anim.reduced ? 0.985 : 1)
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+    }
+}
+
 /// A tile or a card button that sinks a little while the finger holds it.
 struct PressScaleStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {

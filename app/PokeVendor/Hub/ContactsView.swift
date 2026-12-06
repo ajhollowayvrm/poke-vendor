@@ -57,7 +57,7 @@ struct ContactsView: View {
                 NavigationLink(value: AppRoute.callouts) {
                     ChevronRow(icon: "megaphone", title: "Callouts · \(open) open", detail: "Read and answer", accent: open > 0)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(RowPressStyle())
             }
         }
     }

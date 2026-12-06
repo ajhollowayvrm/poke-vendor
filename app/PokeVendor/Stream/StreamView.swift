@@ -180,12 +180,13 @@ struct StreamView: View {
             if session.chat.isEmpty {
                 Text("Quiet so far.").font(.caption).foregroundStyle(Theme.muted)
             }
-            ForEach(session.chat.suffix(10)) { line in
+            // The newest line is at the top, so it shows above the action buttons.
+            ForEach(Array(session.chat.suffix(10).reversed())) { line in
                 ChatRow(line: line, icon: icon(line.kind), color: color(line.kind))
-                    .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
+                    .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .opacity))
             }
         }
-        // New lines slide in from the bottom, and the oldest line fades.
+        // New lines slide in at the top, and the oldest line fades at the bottom.
         .animation(Anim.of(.spring(response: 0.35, dampingFraction: 0.85)), value: session.chat.last?.id)
         .onChange(of: session.chat.last?.id) { chatHaptic() }
     }

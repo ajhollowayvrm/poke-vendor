@@ -48,7 +48,7 @@ struct WalletView: View {
                                                                   : "Open savings or a HYSA · up to \(percent(store.apy(.hysa))) APY")
                         .padding(12)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(RowPressStyle())
                 .background(Theme.surface)
                 .framed()
                 // The car and the way to travel (docs/53-cost-of-living.md).
@@ -58,7 +58,7 @@ struct WalletView: View {
                                accent: store.car != nil && !store.carUsable)
                         .padding(12)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(RowPressStyle())
                 .background(Theme.surface)
                 .framed()
                 // The transfers between the two accounts (Model/BusinessAccount.swift).
@@ -68,7 +68,7 @@ struct WalletView: View {
                         ChevronRow(icon: "chart.bar", title: "Store numbers", detail: "Sales, costs, and the month by month")
                             .padding(12)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(RowPressStyle())
                     .background(Theme.surface)
                     .framed()
                 }

@@ -325,9 +325,8 @@ struct MadeItView: View {
             .controlSize(.large)
         }
         .padding(24)
-        .background(Theme.background.ignoresSafeArea())
         // CelebrationRing gives the haptic when its ring closes.
-        .onAppear { SoundFX.shared.play(.goal) }
+        .background(Theme.background.ignoresSafeArea())
     }
 }
 
@@ -379,7 +378,6 @@ struct SlabReturnStrip: View {
         .onAppear {
             shown = true
             Haptics.tap(.heavy)
-            SoundFX.shared.play(.slab)
             #if DEBUG
             // Screenshot aid: `-reveal auto` presses Reveal all (Hub/HubView+Debug.swift).
             if ProcessInfo.processInfo.arguments.contains("auto"), ProcessInfo.processInfo.arguments.contains("-reveal") {

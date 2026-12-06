@@ -282,7 +282,6 @@
 		BF74587E305FC99201C8A2F5 /* AppNav.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36B1FFEB95C34CF4A3CF1A74 /* AppNav.swift */; };
 		BFC68D97F7D850226BA5D35F /* CarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CBC9F2556B7E56729853D1F /* CarView.swift */; };
 		C13E4D86A349AC573D8646EC /* phantom-forces.json in Resources */ = {isa = PBXBuildFile; fileRef = 754F7D2C37FC137EEECF52E0 /* phantom-forces.json */; };
-		C1CC43A88E2E3D16D54DD9D1 /* SoundFX.swift in Sources */ = {isa = PBXBuildFile; fileRef = C05325B42F9797DF7460D557 /* SoundFX.swift */; };
 		C24F01B2269CEB657A5CFC81 /* Seasons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E806A5D2CAC20EF3493CB08 /* Seasons.swift */; };
 		C2563602FFC29B44B43D9F1B /* StoreSealedBuylist.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C63F8F979B2B12C15A4D0A /* StoreSealedBuylist.swift */; };
 		C2A3C99456CF04BAA77DB975 /* ancient-origins.json in Resources */ = {isa = PBXBuildFile; fileRef = 7FF6E2CD1F4B368D29E4A58A /* ancient-origins.json */; };
@@ -648,7 +647,6 @@
 		BD567FF6A1AB5571EA47AA26 /* aquapolis.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = aquapolis.json; sourceTree = "<group>"; };
 		BEE883B7CE36E2F72E9892DA /* shining-fates.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "shining-fates.json"; sourceTree = "<group>"; };
 		BFDE58CA33D37B69E7FAA730 /* RetailOnline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RetailOnline.swift; sourceTree = "<group>"; };
-		C05325B42F9797DF7460D557 /* SoundFX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundFX.swift; sourceTree = "<group>"; };
 		C2C4C4C911F2B838DDE4AB9E /* phantasmal-flames.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "phantasmal-flames.json"; sourceTree = "<group>"; };
 		C3BCA4C74E6FDCE0E761604E /* WholesaleViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WholesaleViews.swift; sourceTree = "<group>"; };
 		C48C1D5FF1B74BD664CD16E2 /* dragon-vault.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "dragon-vault.json"; sourceTree = "<group>"; };
@@ -802,7 +800,6 @@
 				706996EC960CDBFD05E8A4BC /* Components.swift */,
 				16595B06C940A15EAA732640 /* QuotedPrice.swift */,
 				1E4991D07DE453E2A0BC35E7 /* SetSections.swift */,
-				C05325B42F9797DF7460D557 /* SoundFX.swift */,
 				2E04FD006DB8B88A9342A378 /* Support.swift */,
 			);
 			path = Support;
@@ -1614,7 +1611,6 @@
 				2E0650596BCA2527E709DADE /* SlabViews.swift in Sources */,
 				484DB0AF7BC480439CDBAACC /* Social.swift in Sources */,
 				F7624A4AB352DEBA5FC67044 /* SocialViews.swift in Sources */,
-				C1CC43A88E2E3D16D54DD9D1 /* SoundFX.swift in Sources */,
 				2A110313E4DF48760D91C70F /* StashPanel.swift in Sources */,
 				18D0A389AC8681EB12B78A9B /* Stashes.swift in Sources */,
 				EED71301BCF076AC933B473A /* Storage.swift in Sources */,
@@ -1731,7 +1727,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.2;
 				MARKETING_VERSION = 0.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
@@ -1813,7 +1809,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.2;
 				MARKETING_VERSION = 0.1;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;

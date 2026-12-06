@@ -133,7 +133,7 @@ struct InventoryView: View {
                     ChevronRow(icon: "shippingbox", title: "Storage", detail: space.text, accent: space.over)
                         .padding(12)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(RowPressStyle())
                 .background(Theme.surface)
                 .framed()
                 Picker("Section", selection: $section) {

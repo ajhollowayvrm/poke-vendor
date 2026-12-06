@@ -23,6 +23,12 @@ struct HubView: View {
     @State private var night: Night?
     /// The tile amounts from before End Day. The tiles show them until the morning report closes, and then roll.
     @State private var tileSnapshot: [String: String]?
+    /// The alerts that showed in this session. An orange alert pulses once, the first time it shows.
+    @State private var seenAlerts: Set<String> = []
+    @State private var alertsLoaded = false
+    /// The orange alerts that pulse now, and a count that starts their pulse.
+    @State private var pulseIDs: Set<String> = []
+    @State private var pulseRound = 0
 
     struct Night {
         var clock: String
@@ -236,7 +242,10 @@ struct HubView: View {
                 Button {
                     Haptics.press()
                     a.action()
-                } label: { Banner(text: a.text, color: a.color, icon: a.icon) }
+                } label: {
+                    Banner(text: a.text, color: a.color, icon: a.icon)
+                        .modifier(AlertPulse(round: pulseIDs.contains(a.id) ? pulseRound : 0))
+                }
                     .buttonStyle(PressScaleStyle())
                     .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity),
                                             removal: .opacity.combined(with: .scale(scale: 0.96))))
@@ -245,6 +254,7 @@ struct HubView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         // An alert that comes or goes moves the others, and does not jump.
         .animation(Anim.of(.spring(response: 0.35, dampingFraction: 0.85)), value: items.map(\.id))
+        .onChange(of: items.map(\.id), initial: true) { _, ids in noteAlerts(items) }
         .confirmationDialog(store.pendingDecision?.kind.title ?? "", isPresented: $decisionOpen, titleVisibility: .visible,
                             presenting: store.pendingDecision) { d in
             Button(d.kind.yes) { store.answerDecision(true) }
@@ -252,6 +262,23 @@ struct HubView: View {
             Button("Later", role: .cancel) {}
         } message: { d in
             Text("\(d.kind.text) If you do not choose today, the second choice happens.")
+        }
+    }
+
+    /// Marks the alerts as seen. A new orange alert pulses once. One that comes while the hub is open also gives the
+    /// warning tap. The pulse list clears after the pulse, so a hub that shows again does not pulse the same alert.
+    private func noteAlerts(_ items: [HubAlert]) {
+        let fresh = items.filter { $0.color == Theme.orange && !seenAlerts.contains($0.id) }.map(\.id)
+        seenAlerts.formUnion(items.map(\.id))
+        defer { alertsLoaded = true }
+        guard !fresh.isEmpty else { return }
+        if alertsLoaded { Haptics.loss() }
+        pulseIDs = Set(fresh)
+        pulseRound += 1
+        let round = pulseRound
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.5))
+            if pulseRound == round { pulseIDs = [] }
         }
     }
 
@@ -551,7 +578,7 @@ struct HubView: View {
                         detail: fits ? "\(m.isPickup ? "Paid" : money(m.price) + " cash")\(store.driveTag(to: .meetup(m.id))) · 15m there" : "No time left today",
                         accent: fits)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RowPressStyle())
             .disabled(!fits)
         }
         if let meetupMessage {
@@ -566,7 +593,7 @@ struct HubView: View {
                         detail: block ?? "\(sale.hoursText)\(store.driveTag(to: .sale(sale.id))) · \(formatHours(store.saleHours(sale))) there · early gets the best",
                         accent: block == nil)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RowPressStyle())
             .disabled(block != nil)
         }
         ForEach(store.restocksNow) { restock in
@@ -578,7 +605,7 @@ struct HubView: View {
                         detail: block ?? "Doors at \(GameStore.clock(Balance.campStart))\(store.driveTag(to: .store(restock.store))) · \(formatHours(Balance.campHours)) · product at MSRP if you get in",
                         accent: block == nil)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RowPressStyle())
             .disabled(block != nil)
         }
         ForEach(store.machineRestocksNow) { restock in
@@ -590,7 +617,7 @@ struct HubView: View {
                         detail: block ?? "About \(GameStore.clock(restock.hour))\(store.driveTag(to: .machine(restock.machine))) · \(formatHours(Balance.machineCampHours)) · limit \(Balance.machineLimit) of each",
                         accent: block == nil)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RowPressStyle())
             .disabled(block != nil)
         }
         ForEach(store.data.retail.drawingWins) { win in
@@ -603,7 +630,7 @@ struct HubView: View {
                            detail: "Pay \(money(win.price))\(store.buyAccount == .card ? " with the card" : store.hasBusinessAccount ? " from \(store.buyAccount == .business ? "the business" : "your own") account" : "") · until \(GameCalendar.date(win.claimUntil).text)",
                            accent: store.canAffordBuy(win.price))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RowPressStyle())
             .disabled(!store.canAffordBuy(win.price))
         }
     }
@@ -624,7 +651,7 @@ struct HubView: View {
                 ChevronRow(icon: "cart.badge.clock", title: "\(shop.rawValue) vendor stock",
                            detail: "About \(GameStore.clock(store.vendorSlot(shop).hour)) · from your alert · go on a store run", accent: true)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RowPressStyle())
         }
     }
 
@@ -663,13 +690,13 @@ struct HubView: View {
                 ChevronRow(icon: "shippingbox", title: "\(store.data.plug.name ?? "The plug") delivers tonight",
                            detail: "\(cases) case\(cases == 1 ? "" : "s") · \(t.plugOrders.map(\.productName).joined(separator: ", ")) · \(money(t.plugOrders.reduce(0) { $0 + $1.total })) prepaid")
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RowPressStyle())
         }
         ForEach(t.watched, id: \.self) { shop in
             Button { nav.path.append(.buyLocal) } label: {
                 ChevronRow(icon: "eye", title: "The \(shop.rawValue) staff watch you", detail: "One more push and they stop selling to you")
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RowPressStyle())
         }
         ForEach(t.bansEnd, id: \.self) { shop in
             ChevronRow(icon: "checkmark.circle", title: "\(shop.rawValue) sells you cards again tomorrow", detail: "Your ban ends tonight")
@@ -682,7 +709,7 @@ struct HubView: View {
                 ChevronRow(icon: "megaphone", title: "\(store.name(of: c.accuser)) can answer your reply tonight",
                            detail: "Heat \(Int(c.heat)) · an answer adds heat")
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RowPressStyle())
         }
     }
 
@@ -702,7 +729,7 @@ struct HubView: View {
             Button { nav.path.append(.calendar) } label: {
                 ChevronRow(icon: e.icon, title: e.title, detail: e.detail)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RowPressStyle())
         }
     }
 
@@ -736,7 +763,6 @@ struct HubView: View {
     func startNight() {
         guard night == nil else { return }
         Haptics.thunk()
-        SoundFX.shared.play(.endDay)
         guard !Anim.reduced else { return store.endDay() }
         tileSnapshot = liveTileValues
         night = Night(clock: GameStore.clock(store.data.hour), day: store.day + 1)
@@ -861,7 +887,7 @@ struct HubView: View {
                            detail: "\(store.location == .home ? "At home" : "At \(store.placeName(store.location))") · \(GameStore.clock(store.data.hour)) · by \(store.travelWord)",
                            accent: true)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RowPressStyle())
             jobRows
             // A visit that waits: the player stepped out, or the app quit during it (docs/40-resume-events.md).
             if let event = store.activeEvent {
@@ -869,21 +895,21 @@ struct HubView: View {
                     ChevronRow(icon: "arrow.uturn.backward.circle", title: "Back to \(event.venue.name)",
                                detail: "\(event.clock) · the visit waits for you", accent: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(RowPressStyle())
             }
             if let stream = store.activeStream {
                 Button { nav.stream = StreamCover(session: stream) } label: {
                     ChevronRow(icon: "dot.radiowaves.left.and.right", title: "Back to your stream",
                                detail: "\(stream.clock) · chat is waiting", accent: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(RowPressStyle())
             }
             if let run = store.data.activeStoreRun {
                 Button { nav.storeRun = StoreRunSession() } label: {
                     ChevronRow(icon: "car", title: "Back to your store run",
                                detail: run.index < run.stops.count ? "At \(run.stops[run.index].rawValue) · stop \(run.index + 1)" : "Back home · see the summary", accent: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(RowPressStyle())
             }
             if let show = store.showToday {
                 Button {
@@ -904,7 +930,7 @@ struct HubView: View {
                                 : store.storeShiftPending ? "You run the store today · lock up to go" : "Done for today",
                             accent: waiting || store.canGoToShowToday)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(RowPressStyle())
             }
             if let shop = store.cardStore, store.storeOpenToday {
                 let block = store.counterBlock
@@ -917,7 +943,7 @@ struct HubView: View {
                                 ?? block ?? "\(GameStore.clock(store.counterStart)) – \(GameStore.clock(store.storeCloseHour))\(store.driveTag(to: .ownStore)) · walk-ins buy, trade, and sell",
                             accent: block == nil)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(RowPressStyle())
                 .disabled(block != nil)
                 // With no staff, the counter is the owner's job. The only way out is to lock up (Model/StoreShift.swift).
                 if store.storeShiftPending {
@@ -942,7 +968,7 @@ struct HubView: View {
                             detail: block ?? "\(kind.hoursText) · \(kind.place)\(store.driveTag(to: .meet(kind))) · \(kind.crowd.short)",
                             accent: block == nil)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(RowPressStyle())
                 .disabled(block != nil)
             }
             fleaRows
@@ -983,7 +1009,7 @@ struct HubView: View {
                            detail: (walk ?? "\(GameStore.clock(Balance.fleaOpen)) – \(GameStore.clock(Balance.fleaClose))\(store.driveTag(to: .fleaMarket)) · \(store.fleaTableBooked(day: store.day) ? "your table is booked" : "walk in \(money(Balance.fleaParking))")") + " · \(Crowd.fleaMarket.short)",
                            accent: table == nil || walk == nil)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RowPressStyle())
             .disabled(table != nil && walk != nil)
             .confirmationDialog("Flea market", isPresented: $fleaChoice, titleVisibility: .visible) {
                 if store.fleaBlock(table: true) == nil {
@@ -1002,7 +1028,7 @@ struct HubView: View {
                            detail: store.fleaBookBlock ?? "\(money(Balance.fleaTableFee)) · the gate tables go fast at 7 AM",
                            accent: store.fleaBookBlock == nil)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RowPressStyle())
             .disabled(store.fleaBookBlock != nil)
         }
     }
@@ -1068,6 +1094,23 @@ private struct NightCurtain: View {
         }
         // The curtain takes every tap while it shows.
         .contentShape(Rectangle())
+    }
+}
+
+/// One pulse of an orange edge: it shows, grows a little, and fades. A round above 0 starts it, also when the view
+/// first shows. With Reduce Motion it does not pulse.
+private struct AlertPulse: ViewModifier {
+    let round: Int
+    @State private var on = false
+
+    func body(content: Content) -> some View {
+        content
+            .overlay(Rectangle().stroke(Theme.orange, lineWidth: 2).opacity(on ? 0.9 : 0).scaleEffect(on ? 1 : 1.04))
+            .onChange(of: round, initial: true) { _, now in
+                guard now > 0, !Anim.reduced else { return }
+                on = true
+                withAnimation(.easeOut(duration: 1.0).delay(0.25)) { on = false }
+            }
     }
 }
 

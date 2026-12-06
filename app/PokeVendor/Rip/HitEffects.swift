@@ -186,7 +186,6 @@ struct HitShockwave: View {
 
 extension Haptics {
     @MainActor static func celebrate(_ tier: HitTier) {
-        if tier >= .medium { SoundFX.shared.play(.hitBig) } else if tier == .small { SoundFX.shared.play(.hitSmall) }
         switch tier {
         case .none:
             break

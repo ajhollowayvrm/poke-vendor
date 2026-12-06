@@ -53,7 +53,7 @@ struct UpgradesView: View {
                     Button { nav.path.append(.car) } label: {
                         ChevronRow(icon: "car.side", title: "A car", detail: store.car?.tier.name ?? "Buy a used car on the Car screen")
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(RowPressStyle())
                     upgradeRow(.dropDiscord)
                     upgradeRow(.restockBot)
                     upgradeRow(.checkoutBot)

@@ -274,7 +274,7 @@ struct CardStoreView: View {
                            detail: store.waitingCounter.map { "Your counter waits · \($0.clock)" } ?? block ?? "From \(GameStore.clock(store.counterStart)) to \(GameStore.clock(store.storeCloseHour)) · buy, sell, and trade with walk-ins",
                            accent: block == nil)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RowPressStyle())
             .disabled(block != nil)
             if store.storeOpenToday {
                 Text("About \(Int(store.expectedCustomers(day: store.day).rounded())) customers come in today. \(s.clerk ? "The clerk covers the hours you are not there." : "With no clerk, the store is open only while you work the counter.")")

@@ -8,7 +8,6 @@ struct SettingsView: View {
     @State private var search = ""
     @State private var resetting = false
     @State private var businessName = ""
-    @AppStorage(SoundFX.settingKey) private var soundOn = true
 
     private func link(_ title: String, icon: String, detail: String?, to route: AppRoute) -> some View {
         Button { nav.path.append(route) } label: {
@@ -57,11 +56,6 @@ struct SettingsView: View {
                 }
                 link("Rented space", icon: "square.grid.2x2", detail: store.data.rentals.isEmpty ? nil : "\(store.data.rentals.count) rented", to: .rentals)
                 link("Vending machines", icon: "cabinet", detail: store.machines.isEmpty ? nil : "\(store.machines.filter { $0.host != nil }.count) placed", to: .vending)
-            }
-            Section {
-                Toggle("Sounds", isOn: $soundOn)
-            } footer: {
-                Text("The sounds follow the mute switch.")
             }
             Section {
                 Picker("Rip mode", selection: Binding(get: { store.data.settings.ripMode }, set: { store.setRipMode($0) })) {
