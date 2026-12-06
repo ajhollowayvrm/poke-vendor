@@ -565,12 +565,20 @@ struct OwnedCard: Codable, Identifiable, Hashable {
     var missingDay: Int?
     /// A penny sleeve protects the card from handling wear. The sleeve stays on the card (docs/23-supplies.md). Nil means no.
     var sleeved: Bool?
+    /// A top loader or a magnetic case on a raw card, or a slab sleeve or a slab guard on a slab (docs/56-card-protection.md).
+    /// Nil means none.
+    var holder: CardHolder?
 
     /// The save key of `pc` stays "keep", so old saves still load.
     enum CodingKeys: String, CodingKey {
         case id, print, setSlug, acquired, paid, ripID, pc = "keep", condition, grade, status, acquiredDay, fake, fakeKnown
-        case verified, onlineListing, shelfFactor, masterSet, showcase, showcasePrice, fromStore, missingDay, sleeved
+        case verified, onlineListing, shelfFactor, masterSet, showcase, showcasePrice, fromStore, missingDay, sleeved, holder
     }
+
+    /// A sleeve or a raw holder: the card takes no handling wear.
+    var isProtected: Bool { sleeved == true || (holder.map { !$0.forSlab } ?? false) }
+    /// The protection, for a tag: the holder, or "SLEEVED".
+    var protectionTag: String? { holder?.tag ?? (sleeved == true ? "SLEEVED" : nil) }
 
     var isMissing: Bool { missingDay != nil }
 
@@ -589,11 +597,17 @@ struct OwnedCard: Codable, Identifiable, Hashable {
     var market: Double { isKnownFake ? 0 : realMarket }
 
     /// The subgrades a BGS label prints. Other companies print only the overall grade.
+    /// The grader's subgrades agree with the overall grade: each one is from 1 under it to 0.5 over it, in half steps.
     /// Four 10s always mean a Black Label, so any other slab with four perfect subgrades prints a 9.5 surface.
+    /// The true condition stays on the card, and a crack shows it again.
     var slabSubgrades: [Double]? {
         guard let grade, grade.company == .bgs else { return nil }
-        let subs = condition.subgrades
-        return !grade.blackLabel && subs.allSatisfy { $0 == 10 } ? [10, 10, 10, 9.5] : subs
+        if grade.blackLabel { return [10, 10, 10, 10] }
+        let low = max(1, grade.grade - 1)
+        let high = min(10, grade.grade + 0.5)
+        var subs = condition.subgrades.map { min(high, max(low, ($0 * 2).rounded() / 2)) }
+        if subs.allSatisfy({ $0 == 10 }) { subs[3] = 9.5 }
+        return subs
     }
 
     /// What a real copy sells for: the price a buyer who does not know pays.
@@ -755,6 +769,11 @@ struct BulkGroup: Codable, Identifiable, Hashable {
     /// True for the bulk of the player's own rip, false for bought bulk (a mystery pack's filler, a collection). Nil on
     /// an old group: a group that was not moved from Raw counts as pulled. The Pokédex reads it (Model/Pokedex.swift).
     var pulled: Bool?
+    /// The 800-count boxes that hold the group (docs/57). Nil: none.
+    var boxes: Int?
+
+    /// Every card of the group is in a box. A rip that adds cards can leave some out of the boxes.
+    var isBoxed: Bool { (boxes ?? 0) > 0 && (boxes ?? 0) * Balance.countBoxCards >= cards.count }
 
     var value: Double { cards.reduce(0) { $0 + ($1.market ?? 0) } * (wearFactor ?? 1) }
 

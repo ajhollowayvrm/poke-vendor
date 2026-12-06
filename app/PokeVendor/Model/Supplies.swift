@@ -7,6 +7,11 @@ enum SupplyItem: String, Codable, CaseIterable, Hashable {
     case pennySleeve, topLoader, teamBag, cardSaver, mailer, magneticCase
     /// Business cards with the business name (Model/BusinessName.swift).
     case businessCard
+    /// Holders for a slab (docs/56-card-protection.md).
+    case slabSleeve, slabGuard
+    /// Boxes for shipped sealed product, price stickers for a show table, and 800-count boxes for bulk
+    /// (docs/57-shipping-boxes-table-gear-bulk-boxes.md).
+    case smallBox, largeBox, priceSticker, countBox
 
     var name: String {
         switch self {
@@ -17,6 +22,12 @@ enum SupplyItem: String, Codable, CaseIterable, Hashable {
         case .mailer: "Bubble mailers"
         case .magneticCase: "Magnetic one-touch cases"
         case .businessCard: "Business cards"
+        case .slabSleeve: "Slab sleeves"
+        case .slabGuard: "Slab guards"
+        case .smallBox: "Small shipping boxes"
+        case .largeBox: "Large shipping boxes"
+        case .priceSticker: "Price stickers"
+        case .countBox: "800-count boxes"
         }
     }
 
@@ -30,17 +41,29 @@ enum SupplyItem: String, Codable, CaseIterable, Hashable {
         case .mailer: "bubble mailer"
         case .magneticCase: "magnetic case"
         case .businessCard: "business card"
+        case .slabSleeve: "slab sleeve"
+        case .slabGuard: "slab guard"
+        case .smallBox: "small box"
+        case .largeBox: "large box"
+        case .priceSticker: "price sticker"
+        case .countBox: "800-count box"
         }
     }
 
     var detail: String {
         switch self {
         case .pennySleeve: "A thin sleeve for every card you ship or put on a table."
-        case .topLoader: "A rigid holder for a card you ship or put on a table."
+        case .topLoader: "A rigid holder for a card you ship or put on a table. A card in one takes less water damage."
         case .teamBag: "A resealable bag for a stack of sleeved cards on a table."
         case .cardSaver: "The holder that a grading company wants. One for each card you send."
         case .mailer: "A padded envelope for each shipped sale."
-        case .magneticCase: "A one-touch case. It replaces the top loader for a card that sells for a high price."
+        case .magneticCase: "A one-touch case. It replaces the top loader for a card that sells for a high price. A card in one takes no water damage, and a buyer sends it back less often."
+        case .slabSleeve: "A snug sleeve for a slab. A slab in one comes back from a buyer less often."
+        case .slabGuard: "A hard case around a slab. A slab in one comes back from a buyer half as often."
+        case .smallBox: "A box with bubble wrap for a shipped booster box or tin. With none in hand, the item ships in a mailer, and more buyers send it back with crushed corners."
+        case .largeBox: "A box with bubble wrap for a shipped Elite Trainer Box, a collection box, or a sealed case. With none in hand, the item ships in a mailer, and more buyers send it back with crushed corners."
+        case .priceSticker: "A price on each item at a show table. With one for each item, buyers open closer to your price. Without enough, the table has no stickers."
+        case .countBox: "Sorts a bulk group into boxes of 800. A shop and the bulk broker pay more for boxed bulk."
         case .businessCard: "Hand one to each buyer at a table. Buyers with your card keep in touch more often. Name your business in Settings."
         }
     }
@@ -54,6 +77,12 @@ enum SupplyItem: String, Codable, CaseIterable, Hashable {
         case .mailer: "envelope"
         case .magneticCase: "magnet"
         case .businessCard: "person.text.rectangle"
+        case .slabSleeve: "square.on.square.dashed"
+        case .slabGuard: "shield.lefthalf.filled"
+        case .smallBox: "shippingbox"
+        case .largeBox: "shippingbox.fill"
+        case .priceSticker: "tag"
+        case .countBox: "archivebox"
         }
     }
 
@@ -64,9 +93,78 @@ enum SupplyItem: String, Codable, CaseIterable, Hashable {
     var rushPrice: Double { unitPrice * Balance.supplyRushFactor }
 }
 
+/// A holder on one card (docs/56-card-protection.md). A raw card takes a top loader or a magnetic case. A slab takes a
+/// slab sleeve or a slab guard. The holder stays on the card until a grader, a crack, or a sale takes it off.
+enum CardHolder: String, Codable, Hashable, CaseIterable {
+    case topLoader, magneticCase, slabSleeve, slabGuard
+
+    static let raw: [CardHolder] = [.topLoader, .magneticCase]
+    static let slab: [CardHolder] = [.slabSleeve, .slabGuard]
+
+    var forSlab: Bool { Self.slab.contains(self) }
+    var supply: SupplyItem {
+        switch self {
+        case .topLoader: .topLoader
+        case .magneticCase: .magneticCase
+        case .slabSleeve: .slabSleeve
+        case .slabGuard: .slabGuard
+        }
+    }
+    var name: String {
+        switch self {
+        case .topLoader: "Top loader"
+        case .magneticCase: "Magnetic case"
+        case .slabSleeve: "Slab sleeve"
+        case .slabGuard: "Slab guard"
+        }
+    }
+    var tag: String {
+        switch self {
+        case .topLoader: "TOP LOADER"
+        case .magneticCase: "MAG CASE"
+        case .slabSleeve: "SLAB SLEEVE"
+        case .slabGuard: "SLAB GUARD"
+        }
+    }
+    var icon: String { supply.icon }
+    /// The chance of a "not as described" return for a shipped sale, against a card with no holder.
+    var returnFactor: Double {
+        switch self {
+        case .topLoader: 1
+        case .magneticCase: Balance.magneticReturnFactor
+        case .slabSleeve: Balance.slabSleeveReturnFactor
+        case .slabGuard: Balance.slabGuardReturnFactor
+        }
+    }
+}
+
+/// The protection that the player can put on a card. A sleeve alone, or a sleeve and a holder.
+enum ProtectChoice: Hashable, CaseIterable {
+    case sleeve, topLoader, magneticCase, slabSleeve, slabGuard
+
+    static let raw: [ProtectChoice] = [.sleeve, .topLoader, .magneticCase]
+    static let slab: [ProtectChoice] = [.slabSleeve, .slabGuard]
+
+    var holder: CardHolder? {
+        switch self {
+        case .sleeve: nil
+        case .topLoader: .topLoader
+        case .magneticCase: .magneticCase
+        case .slabSleeve: .slabSleeve
+        case .slabGuard: .slabGuard
+        }
+    }
+    var name: String { holder?.name ?? "Penny sleeve" }
+    var icon: String { holder?.icon ?? SupplyItem.pennySleeve.icon }
+    /// One piece, at the pack price. A top loader also needs a sleeve on a card that has none.
+    var unitCost: Double { holder?.supply.unitPrice ?? SupplyItem.pennySleeve.unitPrice }
+}
+
 /// Something the player's store sells to customers.
 enum StoreAccessory: String, Codable, CaseIterable, Hashable {
     case sleeves, binder, deckBox, playmat
+    /// Card protection for customers (docs/56-card-protection.md).
+    case topLoaders, magneticCases, slabGuards, storageBox
 
     var name: String {
         switch self {
@@ -74,6 +172,10 @@ enum StoreAccessory: String, Codable, CaseIterable, Hashable {
         case .binder: "Binders"
         case .deckBox: "Deck boxes"
         case .playmat: "Playmats"
+        case .topLoaders: "Top loader packs"
+        case .magneticCases: "Magnetic cases"
+        case .slabGuards: "Slab guards"
+        case .storageBox: "Card storage boxes"
         }
     }
 
@@ -83,6 +185,10 @@ enum StoreAccessory: String, Codable, CaseIterable, Hashable {
         case .binder: "book.closed"
         case .deckBox: "shippingbox"
         case .playmat: "rectangle.dashed"
+        case .topLoaders: "rectangle.portrait.fill"
+        case .magneticCases: "magnet"
+        case .slabGuards: "shield.lefthalf.filled"
+        case .storageBox: "archivebox"
         }
     }
 
@@ -108,9 +214,12 @@ struct SupplyState: Codable, Hashable {
 
 extension Balance {
     static let supplyPackSizes: [SupplyItem: Int] = [.pennySleeve: 100, .topLoader: 25, .teamBag: 100, .cardSaver: 50, .mailer: 25,
-                                                      .magneticCase: 10, .businessCard: 250]
+                                                      .magneticCase: 10, .businessCard: 250, .slabSleeve: 100, .slabGuard: 10,
+                                                      .smallBox: 25, .largeBox: 10, .priceSticker: 500, .countBox: 10]
     static let supplyPackPrices: [SupplyItem: Double] = [.pennySleeve: 3.50, .topLoader: 6.00, .teamBag: 5.00, .cardSaver: 14.00,
-                                                          .mailer: 13.00, .magneticCase: 18.00, .businessCard: 20.00]
+                                                          .mailer: 13.00, .magneticCase: 18.00, .businessCard: 20.00,
+                                                          .slabSleeve: 8.00, .slabGuard: 25.00,
+                                                          .smallBox: 20.00, .largeBox: 22.00, .priceSticker: 6.00, .countBox: 9.00]
     /// With no supply in hand, the player buys a piece at once, at this many times the pack price.
     static let supplyRushFactor = 3.0
     /// A single that sells for this much or more ships in a magnetic case, not a top loader.
@@ -124,13 +233,34 @@ extension Balance {
     static let handlingWearChance = 0.03
     static let handlingWearDrop = 0.5
     static let handlingWearFloor = 3.0
+    /// Card protection (docs/56-card-protection.md). Water damage skips a card in a top loader at this chance, and
+    /// always skips a card in a magnetic case.
+    static let topLoaderWaterSkip = 0.5
+    /// A holder multiplies the chance of a "not as described" return of a shipped sale by this.
+    static let magneticReturnFactor = 0.5
+    static let slabSleeveReturnFactor = 0.75
+    static let slabGuardReturnFactor = 0.5
+    /// Shipping boxes (docs/57). A sealed item of this many carry spaces or more needs a small box, and of the second
+    /// number or more, a large box. A sealed case needs a large box. Smaller items ship in a mailer.
+    static let smallBoxMinSpace = 3
+    static let largeBoxMinSpace = 5
+    /// A sealed item that needs a box and ships in a mailer comes back "not as described" at this chance.
+    static let unboxedReturnChance = 0.12
+    /// Bulk boxes (docs/57): one box holds this many cards. A shop and the bulk broker pay this factor for boxed bulk.
+    static let countBoxCards = 800
+    static let boxedBulkFactor = 1.15
+    /// Price stickers (docs/57): a buyer's opening offer moves this share of the way to the asking price.
+    static let stickerOfferPull = 0.35
 
-    static let accessoryRetail: [StoreAccessory: Double] = [.sleeves: 9, .binder: 24, .deckBox: 12, .playmat: 25]
-    static let accessoryCaseSizes: [StoreAccessory: Int] = [.sleeves: 24, .binder: 6, .deckBox: 12, .playmat: 6]
+    static let accessoryRetail: [StoreAccessory: Double] = [.sleeves: 9, .binder: 24, .deckBox: 12, .playmat: 25,
+                                                            .topLoaders: 5, .magneticCases: 4, .slabGuards: 5, .storageBox: 6]
+    static let accessoryCaseSizes: [StoreAccessory: Int] = [.sleeves: 24, .binder: 6, .deckBox: 12, .playmat: 6,
+                                                            .topLoaders: 24, .magneticCases: 25, .slabGuards: 20, .storageBox: 12]
     /// The distributor charges this share of the shelf price.
     static let accessoryCostShare = 0.55
     /// How often each accessory sells, against the others.
-    static let accessoryWeights: [StoreAccessory: Double] = [.sleeves: 0.45, .deckBox: 0.25, .binder: 0.15, .playmat: 0.15]
+    static let accessoryWeights: [StoreAccessory: Double] = [.sleeves: 0.45, .deckBox: 0.25, .binder: 0.15, .playmat: 0.15,
+                                                             .topLoaders: 0.30, .magneticCases: 0.20, .slabGuards: 0.08, .storageBox: 0.12]
     /// The share of customers who buy an accessory. A casual customer buys one more often.
     static let accessoryBuyBase = 0.10
     static let accessoryBuyCasual = 0.15
@@ -228,9 +358,12 @@ extension GameStore {
         return paid
     }
 
-    /// What one shipped sale uses. A slab or a sealed product needs only a mailer.
-    func shippingSupplies(price: Double, slab: Bool, sealed: Bool) -> [(SupplyItem, Int)] {
-        if slab || sealed { return [(.mailer, 1)] }
+    /// What one shipped sale uses. A slab or a sealed product needs only a mailer. A raw card that is already in a
+    /// top loader or a magnetic case needs only a mailer too: its holder ships with it (docs/56-card-protection.md).
+    /// A sealed item in `box` ships in the box, not in a mailer (docs/57).
+    func shippingSupplies(price: Double, slab: Bool, sealed: Bool, holder: CardHolder? = nil, box: SupplyItem? = nil) -> [(SupplyItem, Int)] {
+        if sealed, let box { return [(box, 1)] }
+        if slab || sealed || (holder.map { !$0.forSlab } ?? false) { return [(.mailer, 1)] }
         return [(.mailer, 1), (.pennySleeve, 1), (price >= Balance.magneticMinPrice ? .magneticCase : .topLoader, 1)]
     }
 
@@ -240,8 +373,53 @@ extension GameStore {
     }
 
     @discardableResult
-    func useShippingSupplies(name: String, price: Double, slab: Bool, sealed: Bool) -> Double {
-        useSupplies(shippingSupplies(price: price, slab: slab, sealed: sealed), for: "shipping \(name)")
+    func useShippingSupplies(name: String, price: Double, slab: Bool, sealed: Bool, holder: CardHolder? = nil,
+                             box: SupplyItem? = nil) -> Double {
+        useSupplies(shippingSupplies(price: price, slab: slab, sealed: sealed, holder: holder, box: box), for: "shipping \(name)")
+    }
+
+    // MARK: - Shipping boxes (docs/57)
+
+    /// The box that a shipped sealed item needs. Nil: a mailer is enough (a pack, a blister, a bundle, a mini tin).
+    static func shipBox(for item: SealedItem) -> SupplyItem? {
+        if item.isCase { return .largeBox }
+        let product = SetLibrary.product(item.productID)
+        let space = Balance.sealedSpace(name: product?.name ?? item.name, kind: product?.kind, packs: product?.packs ?? item.packs,
+                                        setSlug: product?.homeSlug ?? item.setSlug)
+        if space >= Balance.largeBoxMinSpace { return .largeBox }
+        if space >= Balance.smallBoxMinSpace { return .smallBox }
+        return nil
+    }
+
+    /// The box for a sealed sale now. `unboxed`: the item needs a box, the stock has none, and it ships in a mailer.
+    /// A box has no rush price: a shop does not sell one on the spot.
+    func boxPlan(_ item: SealedItem?) -> (box: SupplyItem?, unboxed: Bool) {
+        guard let item, let box = Self.shipBox(for: item) else { return (nil, false) }
+        return supplyCount(box) > 0 ? (box, false) : (nil, true)
+    }
+
+    // MARK: - Bulk boxes (docs/57)
+
+    /// The 800-count boxes that a bulk group needs.
+    static func countBoxesNeeded(_ group: BulkGroup) -> Int {
+        (group.cards.count + Balance.countBoxCards - 1) / Balance.countBoxCards
+    }
+
+    /// Sorts a bulk group into 800-count boxes. A group that has some boxes takes only the boxes it still needs. A
+    /// shortfall buys boxes at the rush price. Returns the boxes used.
+    @discardableResult
+    func boxBulk(_ id: UUID) -> Int {
+        guard let i = data.bulk.firstIndex(where: { $0.id == id }), data.bulk[i].shipOrder == nil else { return 0 }
+        let need = Self.countBoxesNeeded(data.bulk[i]) - (data.bulk[i].boxes ?? 0)
+        guard need > 0 else { return 0 }
+        let count = data.bulk[i].cards.count
+        useSupplies([(.countBox, need)], for: "boxing \(count) bulk cards")
+        // Find the group again after the purchase, so no index is held across another write to `data`.
+        guard let j = data.bulk.firstIndex(where: { $0.id == id }) else { return 0 }
+        data.bulk[j].boxes = (data.bulk[j].boxes ?? 0) + need
+        log("Sorted \(count) bulk cards into \(need) 800-count box\(need == 1 ? "" : "es").")
+        save()
+        return need
     }
 
     /// A grading submission uses one card saver for each card.
@@ -259,7 +437,7 @@ extension GameStore {
     /// rush price, as the other uses do. The sleeve stays on the card. Returns the number of cards sleeved.
     @discardableResult
     func sleeveCards(_ ids: Set<UUID>) -> Int {
-        let todo = data.raw.indices.filter { ids.contains(data.raw[$0].id) && data.raw[$0].sleeved != true }
+        let todo = data.raw.indices.filter { ids.contains(data.raw[$0].id) && !data.raw[$0].isProtected && Self.canProtect(data.raw[$0]) }
         guard !todo.isEmpty else { return 0 }
         useSupplies([(.pennySleeve, todo.count)], for: "sleeving \(todo.count) card\(todo.count == 1 ? "" : "s")")
         for i in todo { data.raw[i].sleeved = true }
@@ -267,16 +445,87 @@ extension GameStore {
         return todo.count
     }
 
-    /// The raw cards in `ids` that have no sleeve.
+    /// The raw cards in `ids` that have no sleeve and no holder.
     func unsleevedCount(_ ids: Set<UUID>) -> Int {
-        data.raw.reduce(0) { $0 + (ids.contains($1.id) && $1.sleeved != true ? 1 : 0) }
+        data.raw.reduce(0) { $0 + (ids.contains($1.id) && !$1.isProtected && Self.canProtect($1) ? 1 : 0) }
+    }
+
+    // MARK: - Holders (docs/56-card-protection.md)
+
+    /// The player has the card in hand: at home, listed, in the store, on hold, or in the grading box.
+    static func canProtect(_ card: OwnedCard) -> Bool {
+        guard !card.isMissing else { return false }
+        switch card.status {
+        case nil, .listed, .inStore, .onHold, .inPsaBox: return true
+        default: return false
+        }
+    }
+
+    /// The cards in `ids` that `choice` would change: a raw card for a raw choice, a slab for a slab choice, in hand,
+    /// and not already in that protection.
+    func protectTargets(_ ids: Set<UUID>, _ choice: ProtectChoice) -> [OwnedCard] {
+        let pool = choice.holder?.forSlab == true ? data.slabs : data.raw
+        return pool.filter { card in
+            guard ids.contains(card.id), Self.canProtect(card) else { return false }
+            guard let holder = choice.holder else { return !card.isProtected }
+            return card.holder != holder
+        }
+    }
+
+    /// What `choice` costs for the cards in `ids`, at pack prices.
+    func protectCost(_ ids: Set<UUID>, _ choice: ProtectChoice) -> Double {
+        let cards = protectTargets(ids, choice)
+        let sleeves = choice == .topLoader ? cards.filter { $0.sleeved != true }.count : 0
+        return choice.unitCost * Double(cards.count) + SupplyItem.pennySleeve.unitPrice * Double(sleeves)
+    }
+
+    /// Puts `choice` on each card in `ids` that can take it. A top loader also puts a penny sleeve on a card with none.
+    /// A card that had another holder gets it off, and that holder goes back to the stock. A shortfall buys pieces at the
+    /// rush price, as the other uses do. Returns the number of cards that changed.
+    @discardableResult
+    func protectCards(_ ids: Set<UUID>, with choice: ProtectChoice) -> Int {
+        guard let holder = choice.holder else { return sleeveCards(ids) }
+        let todo = Set(protectTargets(ids, choice).map(\.id))
+        guard !todo.isEmpty else { return 0 }
+        let slab = holder.forSlab
+        let cards = slab ? data.slabs : data.raw
+        let needSleeves = holder == .topLoader ? cards.filter { todo.contains($0.id) && $0.sleeved != true }.count : 0
+        let returned = cards.compactMap { todo.contains($0.id) ? $0.holder : nil }
+        let n = todo.count
+        useSupplies([(holder.supply, n), (.pennySleeve, needSleeves)],
+                    for: "\(n) \(holder.supply.single)\(n == 1 ? "" : "s")")
+        var s = data.supplies
+        for old in returned { s.have[old.supply.rawValue, default: 0] += 1 }
+        data.supplies = s
+        if slab {
+            for i in data.slabs.indices where todo.contains(data.slabs[i].id) { data.slabs[i].holder = holder }
+        } else {
+            for i in data.raw.indices where todo.contains(data.raw[i].id) {
+                data.raw[i].holder = holder
+                if holder == .topLoader { data.raw[i].sleeved = true }
+            }
+        }
+        save()
+        return n
+    }
+
+    /// Takes the sleeve and the holder off a card that a grader opens or a crack breaks. The holder goes back to the stock.
+    /// Call it on a card that is out of `data`, so the stock write does not overlap a write to the card.
+    func releaseProtection(_ card: inout OwnedCard) {
+        if let old = card.holder {
+            var s = data.supplies
+            s.have[old.supply.rawValue, default: 0] += 1
+            data.supplies = s
+        }
+        card.holder = nil
+        card.sleeved = nil
     }
 
     /// A buyer handled an unsleeved raw card and gave it back. The card loses `handlingWearDrop` on its corners or its
     /// edges (the subgrades are hidden). Returns the card as it is now, and a summary line. Nil when the card has a sleeve,
     /// is not a raw card, or has both subgrades at the floor.
     func wearCard(_ id: UUID) -> (card: OwnedCard, line: String)? {
-        guard case .raw(let i) = itemSlot(id), data.raw[i].sleeved != true else { return nil }
+        guard case .raw(let i) = itemSlot(id), !data.raw[i].isProtected else { return nil }
         var condition = data.raw[i].condition
         let drop = Balance.handlingWearDrop
         let floor = Balance.handlingWearFloor

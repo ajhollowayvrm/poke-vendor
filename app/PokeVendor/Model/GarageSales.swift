@@ -49,6 +49,9 @@ extension Balance {
     static let estateHours = 3.5
     /// Each hour after the doors open keeps this share of the good cards.
     static let arrivalKeep = 0.75
+    /// The player can walk in to a sale or the flea market until this many hours before it closes. A late arrival finds
+    /// fewer good cards (`arrivalKeep`). A table at the flea market still needs an hour for its setup.
+    static let lastEntryHours = 0.25
     /// The chance that a sale has nothing at all, even at the door.
     static let garageBustChance = 0.15
     /// The share of good cards left on each day of an estate sale, and the price for each day.
@@ -140,7 +143,10 @@ extension GameStore {
         if sale.visited.contains(data.day) { return "Been there today" }
         if let block = eventBlock { return block }
         guard let start = slot(for: saleHours(sale), at: .sale(sale.id)) else { return "Not enough time today" }
-        if start > sale.kind.close - 1 { return worksToday ? "You work today" : "Over for today" }
+        if start > sale.kind.close - Balance.lastEntryHours {
+            if worksToday { return "You work today" }
+            return data.hour < sale.kind.close ? "Closes at \(GameStore.clock(sale.kind.close)) before you get there" : "Over for today"
+        }
         return nil
     }
 

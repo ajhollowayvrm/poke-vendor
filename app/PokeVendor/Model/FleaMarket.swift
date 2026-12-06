@@ -56,7 +56,10 @@ extension GameStore {
         if data.fleaVisits.contains(data.day) { return "Done for today" }
         if let block = eventBlock { return block }
         let arrive = arrivalHour(at: .fleaMarket)
-        if arrive > Balance.fleaClose - 1 { return "Over for today" }
+        // A walk-in can come until 15 minutes before close. A table needs an hour for its setup.
+        if arrive > Balance.fleaClose - (table ? 1 : Balance.lastEntryHours) {
+            return data.hour < Balance.fleaClose ? "Closes at \(GameStore.clock(Balance.fleaClose)) before you get there" : "Over for today"
+        }
         if worksToday, Balance.fleaOpen < Balance.workEnd, Balance.fleaClose > Balance.workStart { return "You work today" }
         if let block = storeShiftBlock(from: max(data.hour, Balance.fleaOpen), to: Balance.fleaClose) { return block }
         if table, !fleaTableBooked(day: data.day) {

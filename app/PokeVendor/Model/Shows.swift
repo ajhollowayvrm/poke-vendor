@@ -324,6 +324,7 @@ extension GameStore {
             return "The booth called your \(card.print.name) a fake."
         }
         card.grade = Self.gradeResult(card.condition, company: .psa)
+        releaseProtection(&card)
         card.verified = true
         data.raw.remove(at: i)
         data.slabs.append(card)
@@ -730,7 +731,7 @@ extension GameStore {
                      setSlug: card.setSlug, fake: card.fake, fakeKnown: card.isKnownFake, grade: card.grade, subgrades: card.slabSubgrades,
                      pc: card.pc)
             one.fromStore = card.fromStore == true || Self.isInStore(card.status)
-            one.sleeved = card.sleeved
+            one.sleeved = card.isProtected ? true : nil
             if Balance.quotesOn, card.realMarket > 0 { one.quoteRatio = card.seenRealPrice / card.realMarket; one.shownSpread = card.quoteSpread }
             if card.inShowcase {
                 one.showcase = true
@@ -1079,6 +1080,8 @@ final class ShowSession {
     var showcaseBrought = true
     /// The showcase paid its followers and reputation for this visit.
     var showcasePaid = false
+    /// Each item on the table has a price sticker (docs/57). Set when the table opens.
+    var stickered = false
     /// For the vlog: showcase cards sold, and stash buys, in this visit (docs/32-short-form-video.md).
     var showcaseSales = 0
     var stashBuys = 0
@@ -1271,6 +1274,7 @@ final class ShowSession {
         helper = x.helper
         helperSales = x.helperSales ?? 0
         held = Set(x.held ?? [])
+        stickered = x.stickered ?? false
     }
 
     /// Everything the session needs to come back after a quit. The coin flip and the mystery reveal are only on screen.
@@ -1286,7 +1290,8 @@ final class ShowSession {
                             walkedAway: walkedAway, foundNothing: foundNothing, stalePassed: stalePassed, pcPassed: pcPassed,
                             politePasses: politePasses, dealRep: dealRep, angryWalks: angryWalks, passedBy: passedBy,
                             opened: opened, awayMinutes: awayMinutes, theftRolled: theftRolled, theftLine: theftLine,
-                            regulars: regulars, worn: worn, helper: helper, helperSales: helperSales, held: Array(held))
+                            regulars: regulars, worn: worn, helper: helper, helperSales: helperSales, held: Array(held),
+                            stickered: stickered)
     }
 
     /// Back at the visit after a quit or a step out. The player can sell, list, or rip items in the meantime, so the
@@ -1525,6 +1530,11 @@ final class ShowSession {
             minute = min(closeMinute, minute + setupMinutes(table) + (showcaseOut ? Balance.showcaseSetupMinutes : 0))
             // With no time left, no buyer sees the table: no stale record, and no theft roll.
             if minute < closeMinute { store.recordTable(table) } else { theftRolled = true }
+            // Price stickers: one for each item, only when the stock covers the whole table. No rush price.
+            if tableGear, !table.isEmpty, store.supplyCount(.priceSticker) >= table.count {
+                store.data.supplies.have[SupplyItem.priceSticker.rawValue, default: 0] -= table.count
+                stickered = true
+            }
         }
         // More of what the crowd wants on the table draws more people, up to a point.
         var mean = venue.visitorsMean * max(0, 1 - minute / closeMinute)
@@ -1532,6 +1542,7 @@ final class ShowSession {
         // A promo post and a good table spot bring more people (docs/20, docs/04).
         if show?.promoted == true { mean *= Balance.showPromoVisitorBonus }
         if show?.goodSpot == true { mean *= Balance.goodSpotBonus }
+        if tableGear, store.hasUpgrade(.lightBar) { mean *= Balance.lightBarFactor }
         // The showcase draws a crowd, and people post about it.
         if showcaseOut {
             mean *= 1 + store.showcaseDraw
@@ -1545,6 +1556,14 @@ final class ShowSession {
     }
 
     // MARK: Table
+
+    /// Table gear works at a table with the table rules, away from the player's own store (docs/57).
+    var tableGear: Bool { venue.tableRules && venue.kind != .store }
+
+    /// The banner shows the business name, so strangers trust the table more.
+    private var bannerBonus: Double {
+        tableGear && store.hasUpgrade(.tableBanner) && store.businessName != nil ? Balance.tableBannerBonus : 0
+    }
 
     /// The share of arrivals who come to sell or to trade, not to buy.
     private var nonBuyerShare: Double {
@@ -1733,6 +1752,7 @@ final class ShowSession {
     /// Follower tier 2 adds a little more: people know the name (docs/04).
     private func strangerReputation(_ v: inout Visitor) {
         let bonus = 0.02 * Double(store.reputationTier) + (store.hasAccount && store.followerTier >= 2 ? Balance.followerDealBonus : 0)
+            + bannerBonus
         guard bonus > 0 else { return }
         switch v.intent {
         case .buy: v.limit *= 1 + bonus
@@ -1840,6 +1860,8 @@ final class ShowSession {
         if let extra { top += extra.market * top / max(item.market, 0.25) }
         let ask = asking(item) + (extra.map(asking) ?? 0)
         var offer = max(0.25, Self.round(min(ask, top * Double.random(in: 0.72...0.9))))
+        // A price sticker anchors the buyer: the opening offer moves toward the asking price, but not over the top.
+        if stickered, offer < ask { offer = Self.round(min(ask, top, offer + (ask - offer) * Balance.stickerOfferPull)) }
         // A PC item never goes under its PC price, so the buyer opens there.
         if item.pc { offer = ask }
         let pair = extra.map { "I'd take both, the \(item.name) and the \($0.name). " } ?? ""
@@ -2018,8 +2040,10 @@ final class ShowSession {
     /// `fresh`: an item that was on a table before weighs less, 1 / (1 + the times).
     /// `want`: an item that matches it weighs more. Only a trader passes it.
     func pick(_ items: [ShowItem], fresh: Bool = false, want: TradeWant? = nil) -> ShowItem? {
+        let stands = tableGear && store.hasUpgrade(.slabStands)
         let weights = items.map {
             sqrt(max($0.market, 0.5)) / (fresh ? Double(1 + store.tableShowings($0.id)) : 1) * (want?.matches($0) == true ? Balance.baitWeight : 1)
+                * (stands && $0.graded ? Balance.slabStandWeight : 1)
         }
         let total = weights.reduce(0, +)
         guard total > 0 else { return items.first }
@@ -3333,4 +3357,6 @@ struct ShowSessionSnapshot: Codable {
     var helper: ShowHelper?
     var helperSales: Int?
     var held: [Double]?
+    /// Price stickers on the table (docs/57). Optional, as above.
+    var stickered: Bool? = nil
 }

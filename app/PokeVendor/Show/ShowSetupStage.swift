@@ -164,6 +164,14 @@ struct SetupStage: View {
             if late {
                 Text("The setup ends after the doors close. Bring less.").font(.caption).foregroundStyle(Theme.orange)
             }
+            // Price stickers go on at the setup when the stock covers the load (docs/57).
+            if session.tableGear, !items.isEmpty {
+                let have = store.supplyCount(.priceSticker)
+                Text(have >= items.count ? "Price stickers: \(items.count) of \(have) go on the load. Buyers open closer to your price."
+                                         : "Price stickers: \(have) in hand, and the load needs \(items.count). The table goes without stickers.")
+                    .font(.caption2)
+                    .foregroundStyle(have >= items.count ? Theme.muted : Theme.orange)
+            }
             let bare = session.unsleevedLoad(items).count
             if bare > 0 {
                 let short = max(0, bare - store.supplyCount(.pennySleeve))

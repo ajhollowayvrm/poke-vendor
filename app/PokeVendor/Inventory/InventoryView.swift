@@ -727,6 +727,7 @@ struct ItemActions<Extra: View>: View {
     let done: () -> Void
     let extra: Extra
     @State private var confirmCrack = false
+    @State private var confirmProtect = false
     @State private var confirmBreak = false
     @State private var confirmBreakAll = false
 
@@ -812,8 +813,7 @@ struct ItemActions<Extra: View>: View {
                     .disabled(!free)
                 ActionTile(title: "Bulk", icon: "archivebox") { run { store.moveToBulk(ids) } }
                     .disabled(!free)
-                ActionTile(title: "Sleeve", icon: "rectangle.portrait") { run { store.sleeveCards(ids) } }
-                    .disabled(ids.isEmpty || store.unsleevedCount(ids) == 0)
+                protectTile(ProtectChoice.raw)
                 // The grading box: cards set aside for the next grading order (Model/PsaBox.swift).
                 if !ids.isEmpty, ids.allSatisfy({ store.card($0)?.status == .inPsaBox }) {
                     ActionTile(title: "Leave box", icon: "tray.and.arrow.up") { run { store.removeFromPsaBox(ids) } }
@@ -826,6 +826,7 @@ struct ItemActions<Extra: View>: View {
                 // Crack and resubmit (docs/10-grading.md). The sheet reviews or crosses over the slabs.
                 ActionTile(title: "Resubmit", icon: "arrow.triangle.2.circlepath") { run { present(.grade(ids)) } }
                     .disabled(!free)
+                protectTile(ProtectChoice.slab)
                 ActionTile(title: "Crack", icon: "hammer.circle") { confirmCrack = true }
                     .disabled(!free)
                     .confirmationDialog(ids.count == 1 ? "Crack this slab?" : "Crack \(ids.count) slabs?", isPresented: $confirmCrack,
@@ -920,6 +921,33 @@ struct ItemActions<Extra: View>: View {
     private func run(_ action: () -> Void) {
         action()
         done()
+    }
+
+    /// "Protect" puts a sleeve or a holder on the selected cards (docs/56-card-protection.md). Each choice shows its cost.
+    private func protectTile(_ choices: [ProtectChoice]) -> some View {
+        let open = choices.filter { !store.protectTargets(ids, $0).isEmpty }
+        return ActionTile(title: "Protect", icon: "shield.lefthalf.filled") { confirmProtect = true }
+            .disabled(open.isEmpty)
+            .confirmationDialog("Protect \(ids.count == 1 ? "this card" : "\(ids.count) cards")", isPresented: $confirmProtect,
+                                titleVisibility: .visible) {
+                ForEach(open, id: \.self) { choice in
+                    let n = store.protectTargets(ids, choice).count
+                    Button("\(choice.name) · \(n) · \(money(store.protectCost(ids, choice)))") {
+                        run { store.protectCards(ids, with: choice) }
+                    }
+                }
+            } message: {
+                Text(protectMessage(choices))
+            }
+    }
+
+    private func protectMessage(_ choices: [ProtectChoice]) -> String {
+        let stock = Set(choices.flatMap { c in [c.holder?.supply ?? .pennySleeve] + (c == .topLoader ? [.pennySleeve] : []) })
+        let have = SupplyItem.allCases.filter { stock.contains($0) }.map { "\(store.supplyCount($0)) \($0.name.lowercased())" }
+        let why = choices == ProtectChoice.slab
+            ? "A slab in a sleeve or a guard comes back from a buyer less often."
+            : "A protected card takes no handling wear. A card in a holder takes less water damage and ships with only a mailer."
+        return "\(why) In hand: \(have.joined(separator: ", ")). A shortfall pays the rush price."
     }
 
     private func sealed(_ ids: Set<UUID>) -> [SealedItem] {
@@ -1036,9 +1064,12 @@ struct Tags: View {
     /// A sealed case: its unit count, and the trusted-case tag (Model/Cases.swift).
     var caseUnits: Int?
     var caseFresh = false
+    /// The sleeve or holder on a card (docs/56-card-protection.md).
+    var protection: String?
 
     var body: some View {
         HStack(spacing: 4) {
+            if let protection { Tag(text: protection, color: Theme.muted) }
             if let caseUnits { Tag(text: "CASE ×\(caseUnits)", color: Theme.orange) }
             if caseFresh { Tag(text: "CASE FRESH") }
             if pc { Tag(text: "PC", color: Theme.green) }
@@ -1125,7 +1156,8 @@ struct CardRow: View {
                     RawLooks(condition: card.condition)
                     GradedValueLine(print: card.print, errorKnown: card.errorKnown)
                 }
-                Tags(pc: card.pc, status: card.status, fake: card.fake, fakeKnown: card.isKnownFake, verified: card.isVerified, id: card.id)
+                Tags(pc: card.pc, status: card.status, fake: card.fake, fakeKnown: card.isKnownFake, verified: card.isVerified, id: card.id,
+                     protection: card.protectionTag)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 3) {
@@ -1176,7 +1208,10 @@ struct BulkRow: View {
                 .foregroundStyle(Theme.muted)
                 .frame(width: 43, height: 60)
             VStack(alignment: .leading, spacing: 3) {
-                Text("Bulk · \(SetLibrary.set(group.setSlug).name)").font(.subheadline.weight(.medium))
+                HStack(spacing: 6) {
+                    Text("Bulk · \(SetLibrary.set(group.setSlug).name)").font(.subheadline.weight(.medium))
+                    if group.isBoxed { Tag(text: "BOXED", color: Theme.muted) }
+                }
                 Text("\(group.cards.count) card\(group.cards.count == 1 ? "" : "s") · \(group.moved ? "moved" : "rip") on day \(group.day + 1)")
                     .font(.caption.monospaced())
                     .foregroundStyle(Theme.muted)

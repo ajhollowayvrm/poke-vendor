@@ -34,6 +34,9 @@ struct UpgradesView: View {
                     upgradeRow(.cargoVan)
                     upgradeRow(.premiumBooth)
                     upgradeRow(.showcaseCase)
+                    upgradeRow(.slabStands)
+                    upgradeRow(.lightBar)
+                    upgradeRow(.tableBanner)
                 }
                 DetailBox(title: "Selling online") {
                     upgradeRow(.shippingKit)

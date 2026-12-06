@@ -203,7 +203,8 @@ struct CardDetailView: View {
                         if count > 1 {
                             Text("×\(count) in Inventory").font(.caption.monospaced()).foregroundStyle(Theme.cyan)
                         }
-                        Tags(pc: card.pc, status: card.status, fake: card.fake, fakeKnown: card.isKnownFake, verified: card.isVerified, id: card.id)
+                        Tags(pc: card.pc, status: card.status, fake: card.fake, fakeKnown: card.isKnownFake, verified: card.isVerified, id: card.id,
+                             protection: card.protectionTag)
                         if card.inMasterSet { Tag(text: "MASTER SET", color: Theme.green) }
                         if card.inShowcase { Tag(text: "SHOWCASE", color: Theme.green) }
                     }
@@ -353,12 +354,15 @@ struct ConditionBox: View {
     @Environment(GameStore.self) private var store
     let condition: Condition
     let grade: SlabGrade?
+    /// The subgrades on a BGS label. The box shows the label, not the hidden condition.
+    var labelSubgrades: [Double]?
     /// The offer of the next centering tool. A sheet in the middle of a deal leaves it out.
     var toolOffer = true
 
     init(card: OwnedCard) {
         condition = card.condition
         grade = card.grade
+        labelSubgrades = card.slabSubgrades
     }
 
     /// A raw card that the player does not own, for example one on a vendor's table.
@@ -371,12 +375,10 @@ struct ConditionBox: View {
     var body: some View {
         DetailBox(title: grade == nil ? "Condition" : "Grade") {
             if let g = grade {
-                if g.company == .bgs {
-                    let c = condition
-                    row("Centering", String(format: "%.1f", c.centering))
-                    row("Corners", String(format: "%.1f", c.corners))
-                    row("Edges", String(format: "%.1f", c.edges))
-                    row("Surface", String(format: "%.1f", c.surface))
+                if g.company == .bgs, let subs = labelSubgrades, subs.count == 4 {
+                    ForEach(Array(zip(["Centering", "Corners", "Edges", "Surface"], subs)), id: \.0) { name, value in
+                        row(name, String(format: "%.1f", value))
+                    }
                 } else {
                     Text("\(g.company.rawValue) prints only the overall grade.").font(.subheadline).foregroundStyle(Theme.muted)
                 }
@@ -758,6 +760,7 @@ struct BulkDetailView: View {
                             }
                         }
                     }
+                    if group.shipOrder == nil { boxBox(group) }
                     Text("Sell bulk for store credit at a game shop stop on a store run.")
                         .font(.caption)
                         .foregroundStyle(Theme.muted)
@@ -769,6 +772,25 @@ struct BulkDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
         } else {
             GoneView()
+        }
+    }
+
+    /// 800-count boxes (docs/57): boxed bulk sells for more.
+    private func boxBox(_ group: BulkGroup) -> some View {
+        let need = GameStore.countBoxesNeeded(group) - (group.boxes ?? 0)
+        let more = Int(((Balance.boxedBulkFactor - 1) * 100).rounded())
+        return DetailBox(title: "800-count boxes") {
+            if group.isBoxed {
+                Text("Boxed in \(group.boxes ?? 0) box\((group.boxes ?? 0) == 1 ? "" : "es"). A shop and the bulk broker pay \(more)% more.")
+                    .font(.subheadline)
+            } else {
+                Text("Sort it into \(need) box\(need == 1 ? "" : "es") of \(Balance.countBoxCards). A shop and the bulk broker pay \(more)% more for boxed bulk. In hand: \(store.supplyCount(.countBox)).")
+                    .font(.caption)
+                    .foregroundStyle(Theme.muted)
+                Button("Box it · \(money(SupplyItem.countBox.unitPrice * Double(need)))") { store.boxBulk(group.id) }
+                    .primaryButton()
+                    .controlSize(.small)
+            }
         }
     }
 }

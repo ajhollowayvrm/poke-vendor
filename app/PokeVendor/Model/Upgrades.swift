@@ -62,6 +62,8 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
     case errorGuide
     /// A subscription to price comps: the quotes are tighter and have no lag (docs/55-quotes.md). It bills every 28 days.
     case compsSubscription
+    /// Table gear for a show table away from the store (docs/57): stands for slabs, a light bar, and a table cloth with a banner.
+    case slabStands, lightBar, tableBanner
 
     var name: String {
         switch self {
@@ -106,6 +108,9 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .priceTracker: "Price tracker app"
         case .errorGuide: "Error card guide"
         case .compsSubscription: "Comps subscription"
+        case .slabStands: "Slab stands"
+        case .lightBar: "LED light bar"
+        case .tableBanner: "Table cloth and banner"
         case .editingSoftware: "Editing software"
         case .premiumBinder: "Premium master set binder"
         case .handTruck: "Hand truck"
@@ -162,6 +167,9 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .supplyAccount: "Supplies cost \(Int(((1 - Balance.supplyAccountFactor) * 100).rounded()))% less."
         case .priceTracker: "Market news arrives \(Balance.priceTrackerLead) days before prices start to move."
         case .compsSubscription: "Prices of cards and sealed product show half the error and no 2-day delay. It costs \(money(Balance.compsCost)) every \(Balance.compsDays) days. You can cancel it. It needs a Rated seller level on eBay or TCGplayer."
+        case .slabStands: "Slabs stand up at your show table. Buyers look at a slab \(Int(((Balance.slabStandWeight - 1) * 100).rounded()))% more often."
+        case .lightBar: "Lights your show table. \(Int(((Balance.lightBarFactor - 1) * 100).rounded()))% more people stop."
+        case .tableBanner: "A cloth and a banner with your business name. Strangers at your show table trust you more: they pay \(Int((Balance.tableBannerBonus * 100).rounded()))% more and ask \(Int((Balance.tableBannerBonus * 100).rounded()))% less. It needs a business name (Settings)."
         case .errorGuide: "A card with a printing error shows its error at vendor tables, in hunting stock, and in lots. Without the guide, you see the error only after you own the card for one day."
         case .editingSoftware: "Shorts take \(Int(((1 - Balance.editingFactor) * 100).rounded()))% less editing time."
         case .premiumBinder: "A completed master set pays \(Int(((Balance.premiumBinderFactor - 1) * 100).rounded()))% more reputation and followers."
@@ -222,6 +230,9 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .priceTracker: "chart.line.uptrend.xyaxis.circle"
         case .errorGuide: "exclamationmark.magnifyingglass"
         case .compsSubscription: "chart.line.uptrend.xyaxis"
+        case .slabStands: "rectangle.portrait.on.rectangle.portrait"
+        case .lightBar: "lightbulb.led"
+        case .tableBanner: "flag"
         case .editingSoftware: "film"
         case .premiumBinder: "books.vertical.circle"
         case .handTruck: "cart.badge.plus"
@@ -261,7 +272,13 @@ extension Balance {
         .editingSoftware: 150, .premiumBinder: 60,
         .handTruck: 180, .sealInspectionKit: 160, .routePlanner: 120, .machineMap: 60, .shippingStation: 350, .overheadCamera: 450,
         .purchaseRecords: 120, .reprintRadar: 200, .storeWebsite: 1_500, .errorGuide: 40, .compsSubscription: Balance.compsCost,
+        .slabStands: 45, .lightBar: 80, .tableBanner: 70,
     ]
+    /// Table gear (docs/57): the pick weight of a slab with the stands, the visitor factor of the light bar, and the
+    /// stranger bonus of the banner.
+    static let slabStandWeight = 1.5
+    static let lightBarFactor = 1.08
+    static let tableBannerBonus = 0.02
     /// Contact book room: no upgrade, the contact book, and the big contact book.
     static let contactBookSizes = [4, 8, 15]
     static let restockBotBonus = 0.25

@@ -324,6 +324,7 @@ struct PeekView: View {
 }
 
 struct SummaryView: View {
+    @Environment(GameStore.self) private var store
     let model: RipModel
     let onNext: () -> Void
     let onDone: () -> Void
@@ -395,6 +396,70 @@ struct SummaryView: View {
         .padding(16)
     }
 
+    /// The player can protect the hits straight out of the pack. A Rip & Ship rip sends every card to the viewer.
+    private var canProtect: Bool { model.shipBuyer == nil && model.shipOrderID == nil }
+
+    /// A menu on one hit: a penny sleeve, a top loader, or a magnetic case (docs/56-card-protection.md).
+    private func protectMenu(_ card: RipCard) -> some View {
+        let owned = store.card(card.id)
+        let ids: Set<UUID> = [card.id]
+        return Menu {
+            ForEach(ProtectChoice.raw, id: \.self) { choice in
+                let open = !store.protectTargets(ids, choice).isEmpty
+                Button {
+                    store.protectCards(ids, with: choice)
+                } label: {
+                    Label("\(choice.name) · \(money(choice == .topLoader && owned?.sleeved != true ? choice.unitCost + SupplyItem.pennySleeve.unitPrice : choice.unitCost))",
+                          systemImage: choice.icon)
+                }
+                .disabled(!open)
+            }
+        } label: {
+            if let tag = owned?.protectionTag {
+                Tag(text: tag, color: Theme.green)
+            } else {
+                Image(systemName: "shield.lefthalf.filled")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.cyan)
+                    .frame(width: 32, height: 32)
+            }
+        }
+        .disabled(owned.map { !GameStore.canProtect($0) } ?? true)
+    }
+
+    /// One tap for every hit: sleeve all, top load all, or a magnetic case on each hit at the magnetic price and up.
+    private func protectAll(_ hits: [RipCard]) -> some View {
+        let all = Set(hits.map(\.id))
+        let big = Set(hits.filter { $0.seen >= Balance.magneticMinPrice }.map(\.id))
+        return VStack(alignment: .leading, spacing: 6) {
+            Text("PROTECT THE HITS · \(store.supplyCount(.pennySleeve)) sleeves · \(store.supplyCount(.topLoader)) top loaders · \(store.supplyCount(.magneticCase)) mag cases")
+                .font(.system(size: 10, weight: .semibold))
+                .kerning(0.6)
+                .foregroundStyle(Theme.muted)
+            HStack(spacing: 6) {
+                protectAllButton("Sleeve all", all, .sleeve)
+                protectAllButton("Top load all", all, .topLoader)
+                if !big.isEmpty { protectAllButton("Mag case \(money(Balance.magneticMinPrice))+", big, .magneticCase) }
+            }
+        }
+    }
+
+    private func protectAllButton(_ title: String, _ ids: Set<UUID>, _ choice: ProtectChoice) -> some View {
+        let n = store.protectTargets(ids, choice).count
+        return Button {
+            store.protectCards(ids, with: choice)
+        } label: {
+            VStack(spacing: 2) {
+                Text(title).font(.caption.weight(.semibold))
+                Text(n == 0 ? "Done" : "\(n) · \(money(store.protectCost(ids, choice)))").font(.caption2.monospaced())
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .tint(Theme.cyan)
+        .disabled(n == 0)
+    }
+
     /// The promos, the hits, the bulk count, and the post button.
     private func details(hits: [RipCard], bulk: Int, fresh: [RipCard]) -> some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -450,11 +515,13 @@ struct SummaryView: View {
                         }
                         Spacer()
                         Text(card.seenText).font(.subheadline.monospaced())
+                        if canProtect { protectMenu(card) }
                     }
                     .padding(.vertical, 8)
                     .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
                 }
             }
+            if canProtect, !hits.isEmpty { protectAll(hits) }
             Text(model.shipBuyer.map { "Every card ships to \($0). Bulk · \(bulk) cards." } ?? "Hits go to Raw. Bulk · \(bulk) cards go to the rip's bulk group.")
                 .font(.caption)
                 .foregroundStyle(Theme.muted)

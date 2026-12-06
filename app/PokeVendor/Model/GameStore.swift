@@ -1144,7 +1144,8 @@ final class GameStore {
         for card in cards {
             guard let print = card.print else { continue }
             if card.isHit {
-                var owned = OwnedCard(print: print, setSlug: setSlug, acquired: .now, paid: nil, ripID: ripID,
+                // The card keeps the ID of the rip card, so the rip summary can protect it (docs/56-card-protection.md).
+                var owned = OwnedCard(id: card.id, print: print, setSlug: setSlug, acquired: .now, paid: nil, ripID: ripID,
                                       condition: card.condition, acquiredDay: data.day)
                 if let order { owned.status = .soldToViewer(orderID: order) }
                 newIDs.append(owned.id)
@@ -1421,13 +1422,14 @@ final class GameStore {
         return true
     }
 
+    /// Boxed bulk pays more (docs/57).
     func bulkCredit(_ group: BulkGroup) -> Double {
-        (group.value * Balance.bulkCreditRate * 100).rounded() / 100
+        (group.value * Balance.bulkCreditRate * (group.isBoxed ? Balance.boxedBulkFactor : 1) * 100).rounded() / 100
     }
 
     /// The bulk broker's cash price for a bulk group.
     func bulkCash(_ group: BulkGroup) -> Double {
-        (group.value * Balance.bulkCashRate * 100).rounded() / 100
+        (group.value * Balance.bulkCashRate * (group.isBoxed ? Balance.boxedBulkFactor : 1) * 100).rounded() / 100
     }
 
     /// With the bulk broker, bulk sells for cash. The broker does not check for fakes.
@@ -1591,7 +1593,11 @@ final class GameStore {
         // A P&L challenge card: its fee is a cost, and it counts at its raw market until the reveal (Model/Shorts.swift).
         chargeChallengeGrading(cards.map(\.id), fee: fee / Double(cards.count))
         for i in data.raw.indices where ids.contains(data.raw[i].id) && Self.gradable(data.raw[i].status) {
-            data.raw[i].status = .atGrader(company: company, tier: tier.name, daysLeft: days, ledgerID: orderID)
+            // The card leaves its sleeve and holder for a card saver. The holder goes back to the stock.
+            var card = data.raw[i]
+            releaseProtection(&card)
+            card.status = .atGrader(company: company, tier: tier.name, daysLeft: days, ledgerID: orderID)
+            data.raw[i] = card
         }
         if company.billsOnReturn {
             log("Sent \(cards.count) card\(cards.count == 1 ? "" : "s") to \(company.rawValue) (\(tier.name), \(days) days). The bill of \(money(fee)) comes with the grades.")
@@ -2075,8 +2081,11 @@ final class GameStore {
             ids += items.map(\.0)
             markets = Dictionary(items, uniquingKeysWith: { a, _ in a })
         }
+        // A booster box or bigger ships in a box. With none in hand, it ships in a mailer (docs/57).
+        let plan = listing.channel.ships ? boxPlan(sealedItem) : (box: nil, unboxed: false)
         let line = completeSaleNow(name: name, channel: listing.channel, price: price, sealed: sealed, insured: listing.insured,
-                                   paid: paid, slab: slab, overstated: overstated, ids: ids, markets: markets)
+                                   paid: paid, slab: slab, overstated: overstated, ids: ids, markets: markets, holder: card?.holder,
+                                   box: plan.box)
         if let fake {
             recordBadSale(item: name, channel: listing.channel.rawValue, price: price, fake: fake, known: known,
                           refunds: listing.channel.refundsFakes, sealed: sealed)
@@ -2085,7 +2094,8 @@ final class GameStore {
             addReputation(Balance.onlineSaleReputation)
         }
         scheduleSaleProblems(name: name, channel: listing.channel, price: price, insured: listing.insured,
-                             overstated: overstated || listing.overstatedCondition == true, card: card, sealed: sealedItem, lot: lot)
+                             overstated: overstated || listing.overstatedCondition == true, card: card, sealed: sealedItem, lot: lot,
+                             unboxed: plan.unboxed)
         return line
     }
 
@@ -2094,7 +2104,7 @@ final class GameStore {
     /// `method`: how the buyer paid, for a sale face to face. Nil: an online or shop sale, which is not cash.
     func completeSaleNow(name: String, channel: Listing.Channel, price: Double, sealed: Bool, insured: Bool, paid: Double?,
                          slab: Bool = false, overstated: Bool = false, ids: [UUID] = [], markets: [UUID: Double]? = nil,
-                         method: PaymentMethod? = nil) -> String {
+                         method: PaymentMethod? = nil, holder: CardHolder? = nil, box: SupplyItem? = nil) -> String {
         let costs = saleCosts(price: price, channel: channel, sealed: sealed, insured: insured)
         let net = price - costs.fees - costs.shipping - costs.insurance
         addLedger(net, .sale, "\(name) · \(channel.rawValue) · sold \(money(price))", cash: method?.isCash ?? false)
@@ -2102,7 +2112,7 @@ final class GameStore {
         addReceipt(name: name, venue: channel.rawValue, price: price, net: net, paid: paid, overstated: overstated, ids: ids,
                    markets: markets, offShelf: [.ebay, .ebayAuction, .tcgplayer, .facebook].contains(channel))
         noteDemand(name, channel: channel)
-        let rushed = channel.ships && useShippingSupplies(name: name, price: price, slab: slab, sealed: sealed) > 0
+        let rushed = channel.ships && useShippingSupplies(name: name, price: price, slab: slab, sealed: sealed, holder: holder, box: box) > 0
         noteSellerSale(channel, rushed: rushed)
         notePlatformSale(channel: channel, price: price)
         let after = channel.ships ? "after fees and shipping" : "in cash"

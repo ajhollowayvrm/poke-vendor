@@ -43,8 +43,9 @@ the total spent, and the part of it that the player paid at a rush price.
 
 ## Sleeves and handling wear
 
-A penny sleeve stays on a card. The Inventory action "Sleeve" puts one penny sleeve on each selected raw card that has
-none. If the stock is short, the rush price buys the rest. A card from a pack or a vendor has no sleeve.
+A penny sleeve stays on a card. The Inventory action "Protect" puts one penny sleeve on each selected raw card that has
+none. It can also put a top loader or a magnetic case on a raw card, or a slab sleeve or a slab guard on a slab
+([56-card-protection.md](56-card-protection.md)). If the stock is short, the rush price buys the rest. A card from a pack or a vendor has no sleeve.
 
 The setup screen of a table has a step, "Sleeve the load". It sleeves each raw card in the load that has none. The
 player can skip it and pay nothing. The table set-up above still uses its 30 penny sleeves.
@@ -101,4 +102,5 @@ no limit of stock.
   or two days is possible.
 - A sleeve stops handling wear on a raw card (see above). It does not change the price a buyer pays. A sleeve or a top
   loader has no effect on grading.
-- Team bags and magnetic cases have one use each. More uses are possible.
+- Team bags have one use. Magnetic cases and top loaders can also go on a card in Inventory or in the rip summary
+  ([56-card-protection.md](56-card-protection.md)).

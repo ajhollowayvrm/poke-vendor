@@ -31,6 +31,8 @@ struct SaleProblem: Codable, Identifiable, Hashable {
     var sealed: SealedItem?
     /// The sold lot. A problem with a lot covers its one shipment.
     var lot: Lot?
+    /// A sealed item that shipped in a mailer, not a box (docs/57). Optional, so old saves still load.
+    var unboxed: Bool?
 }
 
 extension Balance {
@@ -67,20 +69,22 @@ extension Balance {
 extension GameStore {
     /// Rolls the problems for one finished sale. Call it after the sale. A fake has its own bad-sale roll, so it gets none here.
     func scheduleSaleProblems(name: String, channel: Listing.Channel, price: Double, insured: Bool, overstated: Bool,
-                              card: OwnedCard?, sealed: SealedItem?, lot: Lot? = nil) {
+                              card: OwnedCard?, sealed: SealedItem?, lot: Lot? = nil, unboxed: Bool = false) {
         let lotHasFake = lot.map { l in (l.raw + l.slabs).contains { $0.fake != nil } || l.sealed.contains { $0.fake != nil } } ?? false
         guard channel.ships, card != nil || sealed != nil || lot != nil, card?.fake == nil, sealed?.fake == nil, !lotHasFake else { return }
         let tracked = price >= Balance.trackedFromPrice
         func add(_ kind: SaleProblemKind, _ days: ClosedRange<Int>) {
             data.saleProblems.append(SaleProblem(kind: kind, name: name, channel: channel, price: price, insured: insured,
                                                  tracked: tracked, overstated: overstated, day: data.day + Int.random(in: days),
-                                                 card: card, sealed: sealed, lot: lot))
+                                                 card: card, sealed: sealed, lot: lot, unboxed: unboxed ? true : nil))
         }
         if Double.random(in: 0..<1) < Balance.lossChance {
             add(.lost, Balance.lostDays)
         } else if Double.random(in: 0..<1) < Balance.inrChance {
             add(.notReceived, Balance.inrDays)
-        } else if Double.random(in: 0..<1) < (overstated ? Balance.inadOverstatedChance : Balance.inadBaseChance) {
+        } else if Double.random(in: 0..<1) < (overstated ? Balance.inadOverstatedChance
+                                               : unboxed ? Balance.unboxedReturnChance
+                                               : Balance.inadBaseChance * (card?.holder?.returnFactor ?? 1)) {
             add(.notAsDescribed, Balance.inadDays)
         } else if Double.random(in: 0..<1) < Balance.scamReturnChance {
             add(.scamReturn, Balance.scamReturnDays)
@@ -167,7 +171,9 @@ extension GameStore {
             case .notAsDescribed:
                 noteSellerProblem(problem.channel)
                 refundBuyer(problem, "Return")
-                line = "The buyer of your \(name) on \(channel) returned it as not as described. You refunded \(money(problem.price))."
+                line = problem.unboxed == true
+                    ? "The buyer of your \(name) on \(channel) returned it: it shipped in a mailer, and the corners came crushed. You refunded \(money(problem.price))."
+                    : "The buyer of your \(name) on \(channel) returned it as not as described. You refunded \(money(problem.price))."
                 if problem.channel == .ebay || problem.channel == .ebayAuction {
                     let shipping = Balance.shippingCost(for: problem.price, sealed: problem.sealed != nil || problem.lot?.hasSealed == true)
                     addLedger(-shipping, .refund, "Return shipping · \(name)")

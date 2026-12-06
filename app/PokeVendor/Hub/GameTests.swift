@@ -48,6 +48,9 @@ final class GameTests {
         timed("lease renewal", leaseRenewal)
         timed("rival shop", rivalShop)
         timed("handling wear", handlingWear)
+        timed("card protection", cardProtection)
+        timed("boxes and gear", boxesAndGear)
+        timed("bgs labels", bgsLabels)
         timed("table helper", tableHelper)
         timed("rumors", rumorsAndBait)
         timed("floor", floor)
@@ -547,8 +550,11 @@ final class GameTests {
         store.data.location = nil
         store.data.hour = 10
         check(store.fleaBlock(table: true) != nil && store.fleaBlock(table: false) == nil, "the gate rented a table at 10 AM")
-        store.data.hour = 12.5
-        check(store.fleaBlock(table: false) != nil, "the market let a walk-in arrive after 12 PM")
+        // A walk-in can arrive until 12:45 PM, 15 minutes before close. AJ was turned away at 12:02 PM on 2026-12-06.
+        store.data.hour = 11.5
+        check(store.fleaBlock(table: false) == nil, "the market turned away a walk-in who left at 11:30 AM")
+        store.data.hour = 12.8
+        check(store.fleaBlock(table: false) != nil, "the market let a walk-in arrive after 12:45 PM")
         store.data.hour = 6.8
         let before = store.personalCash
         if store.startFleaMarket(table: false) != nil {
@@ -6365,6 +6371,117 @@ final class GameTests {
         check(store.card(id)?.condition == after && session.worn.count == 1, "a sleeved card wore at the table")
         session.packUp()
         store.finishEncounter(session)
+    }
+
+    /// Holders (docs/56-card-protection.md): a top loader adds a sleeve, a swap puts the old holder back in the stock, a raw
+    /// holder stops wear and ships with only a mailer, and a crack takes a slab guard off. The holder survives a save.
+    private func cardProtection() {
+        fresh()
+        guard let print = prismatic.first(where: { ($0.market ?? 0) > 5 && ($0.market ?? 0) < 150 }) else { return check(false, "no card for the protection test") }
+        for item in [SupplyItem.pennySleeve, .topLoader, .magneticCase, .slabGuard] { store.data.supplies.have[item.rawValue] = 5 }
+        store.addTestCard(print)
+        let a = store.data.raw[store.data.raw.count - 1].id
+        check(store.protectCards([a], with: .topLoader) == 1 && store.card(a)?.holder == .topLoader && store.card(a)?.sleeved == true
+              && store.supplyCount(.pennySleeve) == 4 && store.supplyCount(.topLoader) == 4, "a top loader did not take one top loader and one sleeve")
+        check(store.wearCard(a) == nil, "a card in a top loader wore")
+        check(store.protectCards([a], with: .magneticCase) == 1 && store.card(a)?.holder == .magneticCase
+              && store.supplyCount(.topLoader) == 5 && store.supplyCount(.magneticCase) == 4, "a swap to a magnetic case did not return the top loader")
+        check(store.protectCards([a], with: .magneticCase) == 0 && store.protectCards([a], with: .sleeve) == 0, "a protected card took a second piece")
+        check(store.shippingSupplies(price: 200, slab: false, sealed: false, holder: .magneticCase).map(\.0) == [.mailer]
+              && store.shippingSupplies(price: 200, slab: false, sealed: false).count == 3, "a card in a holder did not ship with only a mailer")
+        check(GameStore.holderKeepsOutWater(.magneticCase) && !GameStore.holderKeepsOutWater(nil), "a magnetic case let water in")
+        // A slab takes only a slab holder. A crack takes the guard off and puts it back in the stock.
+        let s = store.addTestSlab(print, grade: SlabGrade(company: .psa, grade: 9))
+        check(store.protectCards([s], with: .topLoader) == 0 && store.protectCards([s], with: .slabGuard) == 1
+              && store.card(s)?.holder == .slabGuard && store.supplyCount(.slabGuard) == 4, "a slab guard did not go on the slab")
+        store.data.slabs[store.data.slabs.count - 1].verified = true
+        store.crack([s])
+        check(store.card(s)?.grade == nil && store.card(s)?.holder == nil && store.supplyCount(.slabGuard) == 5,
+              "a crack did not take the slab guard off")
+        if let card = store.card(a), let saved = try? JSONEncoder().encode(card), let loaded = try? JSONDecoder().decode(OwnedCard.self, from: saved) {
+            check(loaded.holder == .magneticCase, "the holder did not survive a save")
+        } else {
+            check(false, "a protected card did not encode")
+        }
+    }
+
+    /// A BGS label agrees with its overall grade: each subgrade is from 1 under it to 0.5 over it, and four 10s mean a
+    /// Black Label. AJ saw a BGS 9.5 with four 10s in the Grade box on 2026-12-06.
+    private func bgsLabels() {
+        guard let print = prismatic.first(where: { ($0.market ?? 0) > 5 }) else { return check(false, "no print for the label test") }
+        var bad = 0
+        for i in 0..<400 {
+            var card = OwnedCard(print: print, setSlug: "prismatic-evolutions", acquired: .now, paid: nil, ripID: nil)
+            card.condition = i % 2 == 0 ? .packFresh() : .played()
+            if i % 5 == 0 { card.condition.centeringFront = 10; card.condition.centeringBack = 10; card.condition.corners = 10; card.condition.edges = 10; card.condition.surface = 10 }
+            let grade = GameStore.gradeResult(card.condition, company: .bgs)
+            card.grade = grade
+            guard let subs = card.slabSubgrades else { bad += 1; continue }
+            let fits = subs.allSatisfy { $0 >= grade.grade - 1 && $0 <= grade.grade + 0.5 }
+            if !fits || (subs.allSatisfy { $0 == 10 } != grade.blackLabel) { bad += 1 }
+        }
+        check(bad == 0, "\(bad) BGS labels did not agree with the overall grade")
+    }
+
+    /// Shipping boxes, price stickers, and bulk boxes (docs/57): a booster box or bigger ships in a box and never rushes
+    /// one, stickers go on only when the stock covers the table, and boxed bulk pays 15% more until a rip adds cards.
+    private func boxesAndGear() {
+        fresh()
+        let catalog = SetLibrary.catalog
+        guard let etbP = catalog.first(where: { $0.kind == "Elite Trainer Box" && $0.market > 0 }),
+              let boxP = catalog.first(where: { $0.kind == "Booster box" && $0.packs >= 36 && $0.market > 0 }),
+              let packP = catalog.first(where: { $0.kind == "Booster pack" && $0.market > 0 }),
+              let etb = store.addTestProduct(etbP.id), let bb = store.addTestProduct(boxP.id), let pack = store.addTestProduct(packP.id)
+        else { return check(false, "no products for the box test") }
+        check(GameStore.shipBox(for: etb) == .largeBox && GameStore.shipBox(for: bb) == .smallBox && GameStore.shipBox(for: pack) == nil,
+              "the wrong box for an ETB, a booster box, or a pack")
+        store.data.supplies.have = [:]
+        let none = store.boxPlan(etb)
+        check(none.unboxed && none.box == nil && !store.boxPlan(pack).unboxed, "a short box stock did not ship the ETB in a mailer")
+        store.data.supplies.have[SupplyItem.largeBox.rawValue] = 2
+        store.data.supplies.have[SupplyItem.mailer.rawValue] = 2
+        let plan = store.boxPlan(etb)
+        let cash = store.cash
+        store.useShippingSupplies(name: "test", price: 50, slab: false, sealed: true, box: plan.box)
+        check(!plan.unboxed && store.supplyCount(.largeBox) == 1 && store.supplyCount(.mailer) == 2 && store.cash == cash,
+              "a boxed sale did not take one large box and no mailer")
+        // An unboxed problem keeps its flag through a save.
+        let problem = SaleProblem(kind: .notAsDescribed, name: "x", channel: .ebay, price: 50, insured: false, tracked: true,
+                                  overstated: false, day: 0, sealed: etb, unboxed: true)
+        let back = (try? JSONEncoder().encode(problem)).flatMap { try? JSONDecoder().decode(SaleProblem.self, from: $0) }
+        check(back?.unboxed == true, "the unboxed flag did not survive a save")
+
+        // Bulk boxes: 900 cards need 2 boxes. A rip that adds 800 cards needs 1 more.
+        guard let print = prismatic.first(where: { ($0.market ?? 0) > 0 }) else { return check(false, "no print for the bulk box test") }
+        store.data.bulk = [BulkGroup(ripID: UUID(), setSlug: "prismatic-evolutions", date: .now, cards: Array(repeating: print, count: 900), day: store.day)]
+        let id = store.data.bulk[0].id
+        let plain = store.bulkCash(store.data.bulk[0])
+        store.data.supplies.have[SupplyItem.countBox.rawValue] = 5
+        check(store.boxBulk(id) == 2 && store.supplyCount(.countBox) == 3 && store.data.bulk[0].isBoxed && store.boxBulk(id) == 0,
+              "900 bulk cards did not take 2 boxes")
+        check(abs(store.bulkCash(store.data.bulk[0]) - plain * Balance.boxedBulkFactor) < 0.02, "boxed bulk did not pay more")
+        store.data.bulk[0].cards += Array(repeating: print, count: 800)
+        check(!store.data.bulk[0].isBoxed && store.boxBulk(id) == 1 && store.data.bulk[0].isBoxed, "added bulk did not need one more box")
+
+        // Price stickers: they go on only when the stock covers the table. A table takes items of $0.50 or more.
+        fresh()
+        guard let tableCard = prismatic.first(where: { ($0.market ?? 0) > 5 && ($0.market ?? 0) < 150 }) else { return check(false, "no table card") }
+        store.addTestCard(tableCard)
+        store.addTestCard(tableCard)
+        let venue = Venue(kind: .meet, name: "Test meet", open: 10, close: 16, hours: 6, visitorsMean: 4, hasFloor: false, hasTable: true)
+        store.data.supplies.have[SupplyItem.priceSticker.rawValue] = 1
+        let short = ShowSession(venue: venue, store: store, vendors: [], regulars: [])
+        short.openTable()
+        check(!short.stickered && store.supplyCount(.priceSticker) == 1 && short.table.count == 2, "a short sticker stock put stickers on the table")
+        short.packUp()
+        store.finishEncounter(short)
+        store.data.supplies.have[SupplyItem.priceSticker.rawValue] = 10
+        let full = ShowSession(venue: venue, store: store, vendors: [], regulars: [])
+        full.openTable()
+        check(full.stickered && store.supplyCount(.priceSticker) == 10 - full.table.count && full.table.count > 0,
+              "the stickers did not go on, one for each item")
+        full.packUp()
+        store.finishEncounter(full)
     }
 
     /// A helper works the table while the player walks the floor: buyers get the asking price, sellers wait, and no buyer is

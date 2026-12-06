@@ -115,6 +115,10 @@ buyers arrive too, and they take the good cards first.
 - Each hour after the start keeps **75%** of the chance from the hour
   before. For example: 100% at the start, 75% after 1 hour, 56% after
   2 hours, and 32% after 4 hours.
+- The player can arrive until 15 minutes before the sale closes. A
+  later arrival shows "Closes at ... before you get there". The flea
+  market has the same rule for a walk-in. A flea market table still
+  needs an arrival 1 hour before close for its setup.
 
 - **Sealed product:** a garage sale has 1 to 3 chances at an old
   sealed item, and an estate sale has 1 to 4. Each chance hits 75% of

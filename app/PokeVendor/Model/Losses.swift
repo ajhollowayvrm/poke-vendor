@@ -320,6 +320,15 @@ extension GameStore {
         return lines
     }
 
+    /// A magnetic case keeps water out. A top loader keeps it out at `topLoaderWaterSkip` (docs/56-card-protection.md).
+    static func holderKeepsOutWater(_ holder: CardHolder?) -> Bool {
+        switch holder {
+        case .magneticCase: true
+        case .topLoader: Double.random(in: 0..<1) < Balance.topLoaderWaterSkip
+        default: false
+        }
+    }
+
     /// Water or humidity hits a few raw cards in storage. They lose condition, and with it value.
     private func homeDamage() -> String? {
         guard !hasUpgrade(.fireSafe) else { return nil }
@@ -328,6 +337,7 @@ extension GameStore {
         let pool = data.raw.indices.filter {
             let card = data.raw[$0]
             return Self.freeOrOnHold(card.status) && card.fake == nil && card.rawMarket >= 1 && card.condition.wear != .moderatelyPlayed
+                && !Self.holderKeepsOutWater(card.holder)
         }
         let hit = pool.shuffled().prefix(Int.random(in: 1...Balance.homeDamageMaxCards))
         guard !hit.isEmpty else { return nil }

@@ -35,6 +35,7 @@ extension GameStore {
         for var card in cracked {
             let label = card.grade?.label ?? ""
             card.grade = nil
+            releaseProtection(&card)
             if Double.random(in: 0..<1) < Self.crackDamageChance {
                 if Bool.random() { card.condition.corners = max(1, card.condition.corners - 0.5) } else {
                     card.condition.edges = max(1, card.condition.edges - 0.5)
@@ -76,7 +77,11 @@ extension GameStore {
         chargeChallengeGrading(slabs.map(\.id), fee: fee / Double(slabs.count))
         let sent = Set(slabs.map(\.id))
         for i in data.slabs.indices where sent.contains(data.slabs[i].id) {
-            data.slabs[i].status = .atGrader(company: company, tier: tier.name, daysLeft: days, ledgerID: orderID)
+            // The slab leaves its sleeve or guard at home. The holder goes back to the stock.
+            var card = data.slabs[i]
+            releaseProtection(&card)
+            card.status = .atGrader(company: company, tier: tier.name, daysLeft: days, ledgerID: orderID)
+            data.slabs[i] = card
         }
         let what = "\(slabs.count) slab\(slabs.count == 1 ? "" : "s") to \(company.rawValue) (\(tier.name), \(days) days)"
         if company.billsOnReturn {

@@ -433,13 +433,32 @@ struct HubView: View {
         // Each listing on a channel that ships uses its supplies when it sells.
         var needs: [SupplyItem: Int] = [:]
         var listings = 0
-        func add(_ status: ItemStatus?, slab: Bool, sealed: Bool) {
+        func add(_ status: ItemStatus?, slab: Bool, sealed: Bool, holder: CardHolder? = nil) {
             guard case .listed(let l) = status, l.channel.ships else { return }
             listings += 1
-            for (item, count) in store.shippingSupplies(price: l.price, slab: slab, sealed: sealed) { needs[item, default: 0] += count }
+            for (item, count) in store.shippingSupplies(price: l.price, slab: slab, sealed: sealed, holder: holder) { needs[item, default: 0] += count }
         }
-        for item in store.data.sealed { add(item.status, slab: false, sealed: true) }
-        for card in store.data.raw { add(card.status, slab: false, sealed: false) }
+        // A sealed listing that needs a box (docs/57). A box has no rush price, so a short stock ships in a mailer.
+        var boxes: [SupplyItem: Int] = [:]
+        for item in store.data.sealed {
+            guard case .listed(let l) = item.status, l.channel.ships else { continue }
+            if let box = GameStore.shipBox(for: item) {
+                listings += 1
+                boxes[box, default: 0] += 1
+            } else {
+                add(item.status, slab: false, sealed: true)
+            }
+        }
+        let boxShort = boxes.compactMap { box, need in
+            let short = need - store.supplyCount(box)
+            return short > 0 ? "\(short) \(box.single)\(short == 1 ? "" : "es")" : nil
+        }.sorted()
+        if !boxShort.isEmpty {
+            out.append(HubAlert(id: "shipBoxes", icon: "shippingbox",
+                                text: "Your sealed listings need \(boxShort.joined(separator: " and ")) more. Without a box, a sale ships in a mailer and comes back more often.",
+                                color: Theme.orange, action: go(.supplies)))
+        }
+        for card in store.data.raw { add(card.status, slab: false, sealed: false, holder: card.holder) }
         for card in store.data.slabs { add(card.status, slab: true, sealed: false) }
         let short = shortText(needs)
         if !short.isEmpty {
