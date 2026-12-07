@@ -23,13 +23,41 @@ struct FlipCard<Front: View, Back: View>: View, Animatable {
     }
 
     var body: some View {
+        // How far each face has turned away from the viewer, from 0 (flat) to 1 (edge-on).
+        let frontTurn = min(1, abs(angle) / 90)
+        let backTurn = min(1, abs(180 - angle) / 90)
         ZStack {
-            front.opacity(angle < 90 ? 1 : 0)
+            front
+                .overlay { if angle > 0.5 && angle < 90 { FlipLight(turn: frontTurn) } }
+                .opacity(angle < 90 ? 1 : 0)
             back
+                .overlay { if angle < 179.5 && angle >= 90 { FlipLight(turn: backTurn) } }
                 .rotation3DEffect(.degrees(180), axis: (x: 0, y: 1, z: 0))
                 .opacity(angle < 90 ? 0 : 1)
         }
         .rotation3DEffect(.degrees(angle), axis: (x: 0, y: 1, z: 0), perspective: 0.45)
+    }
+}
+
+/// The light on a card face while it turns: the face darkens as it turns away, and a band of light crosses it.
+struct FlipLight: View {
+    /// 0 when the face is flat to the viewer, 1 when it is edge-on.
+    let turn: Double
+
+    var body: some View {
+        GeometryReader { geo in
+            let band = 1.3 - turn * 1.6
+            ZStack {
+                Color.black.opacity(turn * 0.4)
+                LinearGradient(stops: [.init(color: .clear, location: 0.35), .init(color: .white.opacity(0.55), location: 0.5),
+                                       .init(color: .clear, location: 0.65)],
+                               startPoint: UnitPoint(x: band - 0.6, y: 0), endPoint: UnitPoint(x: band + 0.6, y: 1))
+                    .opacity(sin(turn * .pi))
+                    .blendMode(.plusLighter)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: geo.size.width * 0.05))
+        }
+        .allowsHitTesting(false)
     }
 }
 

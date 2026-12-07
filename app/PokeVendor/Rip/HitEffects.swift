@@ -512,11 +512,12 @@ struct InspectView: View {
         let tx = max(-1, min(1, drag.width / (width * 0.6))) + motion.roll * 0.4
         let ty = max(-1, min(1, drag.height / (height * 0.6))) + motion.pitch * 0.4
         ZStack {
-            Color.black.opacity(0.75).ignoresSafeArea()
-            HitGlow(tier: card.hitTier, cardSize: CGSize(width: width, height: height))
+            Color.black.opacity(0.88).ignoresSafeArea()
             VStack(spacing: 14) {
                 CardFace(card: card)
                     .frame(width: width, height: height)
+                    // In the background, the glow takes no room, so the card stays in the middle.
+                    .background { HitGlow(tier: card.hitTier, cardSize: CGSize(width: width, height: height)) }
                     .overlay(
                         RadialGradient(colors: [.white.opacity(0.45), .clear],
                                        center: UnitPoint(x: 0.5 - tx * 0.6, y: 0.5 - ty * 0.6),
@@ -532,17 +533,100 @@ struct InspectView: View {
                     Text("\(card.print?.rarity ?? "") · \(card.seenText)")
                         .font(.subheadline.monospaced())
                         .foregroundStyle(.white.opacity(0.8))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                     Text("Move your finger to tilt it. Lift to put it back.")
                         .font(.caption)
                         .foregroundStyle(.white.opacity(0.6))
                         .padding(.top, 4)
                 }
             }
+            .padding(.horizontal, 20)
             .scaleEffect(on ? 1 : 0.55)
             .offset(y: on ? 0 : 120)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear {
             withAnimation(Anim.of(.spring(response: 0.42, dampingFraction: 0.72))) { on = true }
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// A big hit turns toward the viewer and settles back, once for each change of `trigger`. Zero does nothing.
+struct HitWobble: ViewModifier {
+    let trigger: Int
+
+    func body(content: Content) -> some View {
+        content.keyframeAnimator(initialValue: 0.0, trigger: trigger) { view, turn in
+            view.rotation3DEffect(.degrees(turn), axis: (x: 0.35, y: 1, z: 0), perspective: 0.5)
+        } keyframes: { _ in
+            KeyframeTrack {
+                LinearKeyframe(0, duration: 0.05)
+                LinearKeyframe(16, duration: 0.2, timingCurve: .easeOut)
+                LinearKeyframe(-9, duration: 0.26, timingCurve: .easeInOut)
+                SpringKeyframe(0, duration: 0.5, spring: .bouncy)
+            }
+        }
+    }
+}
+
+/// The air over the table: a soft glow in the colors of the set, and slow motes of light that drift up.
+/// With Reduce Motion the motes stay still.
+struct TableMotes: View, Animatable {
+    let colors: [Color]
+    /// From 0 to 1: the motes grow brighter and bigger while a big hit shows.
+    var excite = 0.0
+
+    nonisolated var animatableData: Double {
+        get { excite }
+        set { excite = newValue }
+    }
+
+    private struct Mote {
+        let x: CGFloat
+        let y: CGFloat
+        let size: CGFloat
+        let speed: CGFloat
+        let sway: CGFloat
+        let phase: Double
+        let alpha: Double
+        let color: Int
+    }
+
+    private let motes: [Mote] = {
+        var random = SeededRandom(seed: 11)
+        return (0..<22).map { _ in
+            Mote(x: random.next(), y: random.next(), size: 2 + random.next() * 5, speed: 0.008 + random.next() * 0.02,
+                 sway: 6 + random.next() * 18, phase: Double(random.next()) * 6.28, alpha: 0.12 + Double(random.next()) * 0.25,
+                 color: Int(random.next() * 3))
+        }
+    }()
+
+    var body: some View {
+        // The bright middle colors of the wrapper, not its dark edges.
+        let bright = colors.count >= 4 ? Array(colors[1...3]) : colors
+        ZStack {
+            RadialGradient(colors: [bright[0].opacity(0.16 + 0.14 * excite), .clear], center: UnitPoint(x: 0.5, y: 0.35),
+                           startRadius: 0, endRadius: 420)
+            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: Anim.reduced)) { timeline in
+                let t = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 10_000)
+                Canvas { context, size in
+                    for mote in motes {
+                        let rise = (mote.y - mote.speed * CGFloat(t)).truncatingRemainder(dividingBy: 1)
+                        let y = (rise < 0 ? rise + 1 : rise) * (size.height + 40) - 20
+                        let x = mote.x * size.width + sin(t * 0.4 + mote.phase) * mote.sway
+                        let twinkle = 0.6 + 0.4 * sin(t * 1.3 + mote.phase * 3)
+                        let r = mote.size * (1 + 0.5 * excite)
+                        let rect = CGRect(x: x - r * 2, y: y - r * 2, width: r * 4, height: r * 4)
+                        let color = bright[mote.color % bright.count]
+                        context.fill(Path(ellipseIn: rect),
+                                     with: .radialGradient(Gradient(colors: [color.opacity(min(1, mote.alpha * twinkle * (1 + 1.5 * excite))), .clear]),
+                                                           center: CGPoint(x: x, y: y), startRadius: 0, endRadius: r * 2))
+                    }
+                }
+            }
+            .blendMode(.plusLighter)
         }
         .allowsHitTesting(false)
     }

@@ -187,7 +187,7 @@ Normal is a manual rip. The player holds the cards like a real pack:
    choice. The Hits only row of tears has no tell.
 2. The player taps the top of the pack, or swipes across the top, to
    tear it open. A swipe can start at either edge. The strip tears
-   under the finger: the torn part lifts, the torn foil edge shows
+   under the finger: the pack leans back a little, the torn part lifts, the torn foil edge shows
    white, flecks of foil fall, and the phone clicks as the tear moves.
    A warm light shows through the gap and grows as the tear moves.
    When the tear gets to the far edge, the strip flies off with a throw,
@@ -274,7 +274,15 @@ of the phone (`Effects.metal`, `holo`):
 | A silver glitter | Shiny rares, Radiant Rare, Amazing Rare |
 
 The price in the hit banner counts up from $0, with haptic ticks. The
-outline of the pile glows in the colors of the best hit on the pile.
+outline of the pile glows in the colors of the best hit on the pile. A
+big hit turns toward the viewer and settles back once.
+
+**Flips.** As a card turns, its face darkens toward edge-on, and a band of
+light crosses it.
+
+**The table.** Slow motes of light in the set's colors drift up over the
+table. They grow brighter while a big hit shows. With Reduce Motion they
+stay still.
 
 ### Demigod packs and god packs
 
@@ -529,7 +537,9 @@ opened.
 
 The first time the summary of a pack shows, the value and the net count
 up, the hits deal in one by one with ticks, and the best hit gets a
-**Best pull** mark. When the summary shows again, it shows at once.
+**Best pull** mark. A pack that made money gets a **PROFIT** stamp, and a
+pack that made at least its cost again gets **BIG WIN**. The stamp lands
+with a heavy haptic. When the summary shows again, it shows at once.
 
 ## Ripping on a live stream
 

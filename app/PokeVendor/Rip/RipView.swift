@@ -96,6 +96,9 @@ struct RipView: View {
     @State var inspectDrag: CGSize = .zero
     /// The best hit on the pile. The pile outline glows in its colors.
     @State var pileBest: HitTier = .none
+    /// A big hit turns toward the viewer and back once when it shows. The count starts the turn again.
+    @State var wobbleID: UUID?
+    @State var wobbleCount = 0
     /// The last tremble of a sealed pack with a tell.
     @State private var trembleAt: Date?
 
@@ -141,6 +144,7 @@ struct RipView: View {
                         CardView(card: card, faceUp: p.faceUp,
                                  shine: card.id == model.stack.first?.id || card.id == model.pile.last?.id || model.allCards.count <= 24)
                             .frame(width: layout.cardW, height: layout.cardH)
+                            .modifier(HitWobble(trigger: card.id == wobbleID ? wobbleCount : 0))
                             .shadow(color: .black.opacity(0.45), radius: 6, y: 4)
                             .scaleEffect(p.scale)
                             .rotation3DEffect(.degrees(inStack(card) ? stackTurn : 0), axis: (x: 0, y: 1, z: 0), perspective: 0.4)
@@ -165,6 +169,9 @@ struct RipView: View {
                         .id(tearingIndex ?? -1)
                         .frame(width: layout.packW, height: layout.packH)
                         .modifier(PackDrop(enabled: drops))
+                        // The pack leans back a little under the tearing finger.
+                        .rotation3DEffect(.degrees(torn || Anim.reduced ? 0 : -tearProgress * 9), axis: (x: 1, y: 0, z: 0),
+                                          anchor: .bottom, perspective: 0.5)
                         .overlay(alignment: .bottom) { packCount(layout) }
                         .scaleEffect(packGone ? 0.8 : 1)
                         .rotationEffect(.degrees(packGone ? 14 : 0))
@@ -302,9 +309,13 @@ struct RipView: View {
             }
         )
         .background(
-            LinearGradient(colors: [Theme.background, Color(red: 0.07, green: 0.10, blue: 0.14)],
-                           startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea()
+            ZStack {
+                LinearGradient(colors: [Theme.background, Color(red: 0.07, green: 0.10, blue: 0.14)],
+                               startPoint: .top, endPoint: .bottom)
+                TableMotes(colors: PackArt.colors(wrapperSet.slug), excite: burst?.card.hitTier == .big ? 1 : 0)
+                    .animation(.easeInOut(duration: 0.8), value: burst?.card.hitTier == .big)
+            }
+            .ignoresSafeArea()
         )
         .protectShows()
         .onDisappear { Motion.shared.stop() }
@@ -716,6 +727,10 @@ struct RipView: View {
                 skipPack()
             }
             if args.contains("peek") { withAnimation { peeking = true } }
+            if args.contains("inspect") {
+                try? await Task.sleep(for: .seconds(1.5))
+                if let card = glowCard ?? model.stack.first { withAnimation { inspecting = card } }
+            }
             if args.contains("close") {
                 try? await Task.sleep(for: .seconds(1))
                 onClose()

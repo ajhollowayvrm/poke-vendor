@@ -82,6 +82,10 @@ struct ProtectAnimation: View {
     @State private var lidScale: CGFloat = 1.3
     @State private var lidOpacity = 0.0
     @State private var done = false
+    /// The light that crosses the plastic once the piece is on, from 0 to 1.
+    @State private var shine = 0.0
+    /// The small bounce as the piece settles.
+    @State private var settle = false
     @State private var leaving = false
     @State private var moreShown = false
 
@@ -93,6 +97,19 @@ struct ProtectAnimation: View {
                 Color.black.opacity(0.72).ignoresSafeArea()
                 if show.items.indices.contains(index) {
                     piece(show.items[index], w: w, h: h)
+                        .overlay {
+                            PlasticShine(progress: shine)
+                                .frame(width: w + 40, height: h + 40)
+                                .mask(RoundedRectangle(cornerRadius: 12).frame(width: outerSize(w, h).width, height: outerSize(w, h).height))
+                        }
+                        .overlay {
+                            if done {
+                                SparkleBurst(tier: .small)
+                                    .frame(width: 500, height: 600)
+                                    .id(index)
+                            }
+                        }
+                        .scaleEffect(settle ? 1.035 : 1)
                         .scaleEffect(leaving ? 0.55 : 1)
                         .offset(y: leaving ? 90 : 0)
                         .opacity(leaving ? 0 : 1)
@@ -125,6 +142,15 @@ struct ProtectAnimation: View {
         .contentShape(Rectangle())
         .onTapGesture(perform: onDone)
         .task { await play() }
+    }
+
+    /// The size of the outer piece: the holder, or the sleeve.
+    private func outerSize(_ w: CGFloat, _ h: CGFloat) -> CGSize {
+        switch show.choice {
+        case .topLoader: CGSize(width: w + 22, height: h + 26)
+        case .magneticCase: CGSize(width: w + 36, height: h + 36)
+        default: CGSize(width: w + 8, height: h + 10)
+        }
     }
 
     private var caption: String {
@@ -193,6 +219,8 @@ struct ProtectAnimation: View {
                 index = i
                 leaving = false
                 done = false
+                shine = 0
+                settle = false
                 cardY = sleeveStep ? -h * 1.08 : 0
                 groupY = 0
                 groupScale = choice == .magneticCase ? 1.15 : 1
@@ -235,7 +263,11 @@ struct ProtectAnimation: View {
                 Haptics.thunk()
             }
             withAnimation(Anim.of(.spring(response: 0.3, dampingFraction: 0.7))) { done = true }
-            await pause(0.5 * speed)
+            withAnimation(Anim.of(.spring(response: 0.18, dampingFraction: 0.5))) { settle = true }
+            withAnimation(Anim.of(.easeInOut(duration: 0.55))) { shine = 1 }
+            await pause(0.12)
+            withAnimation(Anim.of(.spring(response: 0.3, dampingFraction: 0.6))) { settle = false }
+            await pause(0.55 * speed)
             if i < shown.count - 1 {
                 withAnimation(Anim.of(.easeIn(duration: 0.25))) { leaving = true }
                 await pause(0.25)
@@ -345,5 +377,25 @@ struct MagneticLid: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12))
         }
         .allowsHitTesting(false)
+    }
+}
+
+/// A band of light that crosses the plastic once, from the top left to the bottom right.
+struct PlasticShine: View, Animatable {
+    var progress: Double
+
+    nonisolated var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    var body: some View {
+        let x = -1.0 + progress * 2.6
+        LinearGradient(stops: [.init(color: .clear, location: 0.42), .init(color: .white.opacity(0.6), location: 0.5),
+                               .init(color: .clear, location: 0.58)],
+                       startPoint: UnitPoint(x: x - 0.5, y: 0), endPoint: UnitPoint(x: x + 0.5, y: 1))
+            .opacity(progress > 0 && progress < 1 ? 1 : 0)
+            .blendMode(.plusLighter)
+            .allowsHitTesting(false)
     }
 }

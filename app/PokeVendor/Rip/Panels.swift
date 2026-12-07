@@ -4,6 +4,8 @@ struct StatCell: View {
     let label: String
     let value: String
     var color: Color = Theme.text
+    /// False for a value that counts up frame by frame. The digit roll would fight the count.
+    var rolls = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -15,8 +17,8 @@ struct StatCell: View {
                 .font(.system(size: 15, weight: .semibold, design: .monospaced))
                 .foregroundStyle(color)
                 // A new value rolls to its digits.
-                .contentTransition(.numericText())
-                .animation(Anim.of(.snappy(duration: 0.35)), value: value)
+                .contentTransition(rolls ? .numericText() : .identity)
+                .animation(rolls ? Anim.of(.snappy(duration: 0.35)) : nil, value: value)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -336,6 +338,8 @@ struct SummaryView: View {
     /// The hits deal in and the totals count up the first time the summary of a pack shows.
     @State private var dealt = false
     @State private var counted = 0.0
+    /// The profit stamp has landed.
+    @State private var stamped = false
 
     var body: some View {
         let cards = model.everyCard
@@ -364,6 +368,7 @@ struct SummaryView: View {
                 RollingStat(label: "Net", value: model.net, progress: counted, signed: true,
                             color: model.net >= 0 ? Theme.green : Theme.orange)
             }
+
             if model.queue.count > 1, model.ripPaid != model.packCost {
                 let ripNet = model.ripValue - model.ripPaid
                 HStack(spacing: 0) {
@@ -424,6 +429,7 @@ struct SummaryView: View {
             withTransaction(still) {
                 dealt = true
                 counted = 1
+                stamped = true
             }
             return
         }
@@ -438,6 +444,12 @@ struct SummaryView: View {
                 try? await Task.sleep(for: .milliseconds(k == 0 ? 120 : 70))
                 Haptics.tick(0.3)
             }
+            // The stamp lands after the count, on a pack that made money.
+            guard model.net > 0 else { return }
+            try? await Task.sleep(for: .milliseconds(max(0, 950 - 120 - 70 * max(0, rows - 1))))
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.55)) { stamped = true }
+            try? await Task.sleep(for: .milliseconds(140))
+            Haptics.thunk()
         }
     }
 
@@ -546,6 +558,13 @@ struct SummaryView: View {
                 .font(.system(size: 11, weight: .semibold))
                 .kerning(0.8)
                 .foregroundStyle(Theme.muted)
+                .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
+                .overlay(alignment: .trailing) {
+                    if model.net > 0 {
+                        ProfitStamp(net: model.net, cost: model.packCost, on: stamped)
+                            .padding(.trailing, 8)
+                    }
+                }
             LazyVStack(spacing: 0) {
                 ForEach(Array(hits.enumerated()), id: \.element.id) { i, card in
                     HStack {
@@ -605,7 +624,7 @@ struct RollingStat: View, Animatable {
 
     var body: some View {
         let shown = value * progress
-        StatCell(label: label, value: signed ? signedMoney(shown) : money(shown), color: color)
+        StatCell(label: label, value: signed ? signedMoney(shown) : money(shown), color: color, rolls: false)
     }
 }
 
@@ -646,5 +665,33 @@ struct BestPullRibbon: View {
                 .clipShape(Capsule())
                 .allowsHitTesting(false)
             }
+    }
+}
+
+/// A rubber stamp on a pack that made money. It slams down from above. A pack that doubled its cost says "BIG WIN".
+struct ProfitStamp: View {
+    let net: Double
+    let cost: Double
+    let on: Bool
+
+    var body: some View {
+        let big = cost > 0 && net >= cost
+        let color = big ? Color(red: 1.0, green: 0.8, blue: 0.3) : Theme.green
+        VStack(spacing: 0) {
+            Text(big ? "BIG WIN" : "PROFIT")
+                .font(.system(size: 15, weight: .black, design: .rounded))
+                .kerning(2)
+            Text(signedMoney(net))
+                .font(.system(size: 11, weight: .bold, design: .monospaced))
+        }
+        .foregroundStyle(color)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
+        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(color, lineWidth: 2.5))
+        .background(Theme.surface.opacity(0.85), in: RoundedRectangle(cornerRadius: 6))
+        .rotationEffect(.degrees(-12))
+        .scaleEffect(on ? 1 : 2.6)
+        .opacity(on ? 0.95 : 0)
+        .allowsHitTesting(false)
     }
 }

@@ -190,6 +190,10 @@ extension RipView {
         if card.hitTier >= .medium, model.mode == .normal, model.stack.first?.id == card.id {
             withAnimation(.easeOut(duration: 0.3)) { dimOn = true }
         }
+        if card.hitTier == .big, model.stack.first?.id == card.id, !Anim.reduced {
+            wobbleID = card.id
+            wobbleCount += 1
+        }
         if card.hitTier >= .medium, model.stack.first?.id == card.id {
             withAnimation(.spring(response: 0.25, dampingFraction: 0.5)) { popID = card.id }
             Task {
