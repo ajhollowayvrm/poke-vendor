@@ -16,6 +16,14 @@ struct SaleReceiptView: View {
     @State private var pop = false
     /// The profit shakes when the count stops on a loss.
     @State private var shake = 0
+    /// Money flies up out of the profit when the count stops on a gain.
+    @State private var burst: Date?
+    /// The stamp of a big sale has landed.
+    @State private var stamped = false
+
+    private var paid: Double { receipts.reduce(0) { $0 + ($1.paid ?? 0) } }
+    /// A sale with a profit of $100 or more, or at least the cost again, gets a stamp.
+    private var bigSale: Bool { profit >= 100 || (paid > 0 && profit >= paid) }
 
     private static let countTime = 0.9
 
@@ -26,6 +34,7 @@ struct SaleReceiptView: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
                     Image(systemName: "checkmark.seal.fill").font(.title2).foregroundStyle(Theme.green)
+                        .symbolEffect(.bounce, value: appeared)
                     Text(receipts.count == 1 ? "Sold" : "Sold \(receipts.count) items").font(.title2.bold())
                     Spacer()
                 }
@@ -34,6 +43,7 @@ struct SaleReceiptView: View {
                         ForEach(Array(receipts.enumerated()), id: \.element.id) { index, r in
                             row(r)
                                 .opacity(appeared ? 1 : 0)
+                                .clipped()
                                 .offset(y: appeared ? 0 : 8)
                                 .animation(Anim.of(.easeOut(duration: 0.25).delay(0.1 + Anim.stagger(index))), value: appeared)
                         }
@@ -55,6 +65,14 @@ struct SaleReceiptView: View {
                             .foregroundStyle(profit >= 0 ? Theme.green : Theme.orange)
                             .scaleEffect(pop ? 1.08 : 1, anchor: .trailing)
                             .modifier(ShakeOnChange(trigger: shake))
+                            .overlay {
+                                if let burst {
+                                    MoneyBurst(start: burst, count: bigSale ? 26 : 12)
+                                        .frame(width: 320, height: 360)
+                                        .offset(y: -120)
+                                        .allowsHitTesting(false)
+                                }
+                            }
                     }
                 }
                 Button(action: onDone) {
@@ -65,8 +83,15 @@ struct SaleReceiptView: View {
                 .controlSize(.large)
             }
             .padding(20)
-            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.line))
+            .padding(.bottom, 8)
+            .background(Theme.surface, in: ReceiptShape())
+            .overlay(ReceiptShape().stroke(Theme.line))
+            .overlay(alignment: .topTrailing) {
+                if bigSale {
+                    ProfitStamp(net: profit, cost: paid, on: stamped)
+                        .offset(x: -16, y: 14)
+                }
+            }
             .padding(.horizontal, 16)
             .offset(y: appeared || Anim.reduced ? 0 : 60)
         }
@@ -85,15 +110,32 @@ struct SaleReceiptView: View {
         withAnimation(Anim.of(.countUp(Self.countTime).delay(0.15))) { shownProfit = profit }
         guard !Anim.reduced else {
             gain ? Haptics.hit() : Haptics.loss()
+            stamped = bigSale
             return
+        }
+        // The rows print in, one tick for each row.
+        Task { @MainActor in
+            for i in 0..<min(receipts.count, 8) {
+                try? await Task.sleep(for: .seconds(i == 0 ? 0.1 : 0.04))
+                Haptics.tick(0.25)
+            }
         }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(0.15))
             Haptics.countUp(duration: Self.countTime) {
                 if gain {
                     Haptics.hit()
+                    if profit > 0 { burst = Date() }
                     withAnimation(.spring(response: 0.18, dampingFraction: 0.5)) { pop = true }
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.7).delay(0.16)) { pop = false }
+                    if bigSale {
+                        Task { @MainActor in
+                            try? await Task.sleep(for: .seconds(0.3))
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.55)) { stamped = true }
+                            try? await Task.sleep(for: .seconds(0.14))
+                            Haptics.thunk()
+                        }
+                    }
                 } else {
                     Haptics.loss()
                     shake += 1
@@ -148,5 +190,67 @@ extension View {
     /// End Day report.
     func saleReceipts(active: Bool = true) -> some View {
         modifier(SaleReceiptsModifier(active: active))
+    }
+}
+
+/// A paper receipt: round top corners and a torn, toothed bottom edge.
+struct ReceiptShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let r: CGFloat = 16
+        let tooth: CGFloat = 10
+        let depth: CGFloat = 6
+        var p = Path()
+        p.move(to: CGPoint(x: 0, y: r))
+        p.addArc(center: CGPoint(x: r, y: r), radius: r, startAngle: .degrees(180), endAngle: .degrees(270), clockwise: false)
+        p.addLine(to: CGPoint(x: rect.width - r, y: 0))
+        p.addArc(center: CGPoint(x: rect.width - r, y: r), radius: r, startAngle: .degrees(270), endAngle: .degrees(0), clockwise: false)
+        p.addLine(to: CGPoint(x: rect.width, y: rect.height - depth))
+        var x = rect.width
+        var down = true
+        while x > 0 {
+            x = max(0, x - tooth / 2)
+            p.addLine(to: CGPoint(x: x, y: down ? rect.height : rect.height - depth))
+            down.toggle()
+        }
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// Coins and bills that fly up out of a profit and fall away.
+struct MoneyBurst: View {
+    let start: Date
+    let count: Int
+    private let seed = UInt64.random(in: 1...1_000_000)
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 60, paused: Anim.reduced)) { timeline in
+            let t = timeline.date.timeIntervalSince(start)
+            Canvas { context, size in
+                let icons = (0..<2).compactMap { context.resolveSymbol(id: $0) }
+                guard icons.count == 2, t < 1.8 else { return }
+                var random = SeededRandom(seed: seed)
+                for _ in 0..<count {
+                    let angle = -Double.pi / 2 + (Double(random.next()) - 0.5) * 1.6
+                    let speed = 260 + Double(random.next()) * 260
+                    let spin = (Double(random.next()) - 0.5) * 10
+                    let kind = Int(random.next() * 2) % 2
+                    let delay = Double(random.next()) * 0.15
+                    let age = t - delay
+                    guard age > 0 else { continue }
+                    let x = size.width / 2 + cos(angle) * speed * age
+                    let y = size.height * 0.8 + sin(angle) * speed * age + 700 * age * age
+                    var c = context
+                    c.opacity = max(0, 1 - age / 1.5)
+                    c.translateBy(x: x, y: y)
+                    c.rotate(by: .radians(spin * age))
+                    c.draw(icons[kind], at: .zero)
+                }
+            } symbols: {
+                Image(systemName: "dollarsign.circle.fill").font(.title2).foregroundStyle(Theme.green).tag(0)
+                Image(systemName: "banknote.fill").font(.title3).foregroundStyle(Color(red: 0.45, green: 0.8, blue: 0.45)).tag(1)
+            }
+        }
+        .allowsHitTesting(false)
     }
 }

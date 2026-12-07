@@ -419,6 +419,10 @@ paid, and the profit. At the bottom, it shows the total profit.
 - Sales on a live stream show one receipt after the stream ends.
 - A trade is not a sale, so it shows no receipt. This holds for a trade with a vendor too (docs/20-card-shows.md, Trading with vendors).
 - A lost package with no insurance changes the receipt to a loss.
+- The receipt looks like paper, with a torn bottom edge. Each row prints
+  in with a tick. On a gain, coins and bills fly up out of the profit. A
+  sale with a profit of $100 or more, or at least its cost again, gets a
+  PROFIT or BIG WIN stamp with a heavy haptic.
 
 ## Bad sales and scam accusations
 

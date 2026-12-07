@@ -456,3 +456,21 @@ AJ asked for this on 2026-11-22. It replaces the old rule that a returned grade 
 
 **Why the fee is the limit:** the worst subgrade still caps the grade, so a resubmit gains only the
 grader's random spread. Each try costs the full fee and days.
+
+## The grade reveal
+
+The slabs that come back show in the morning report with the label
+covered. A tap on a slab opens the full-screen reveal
+(`Hub/GradeRevealStage.swift`):
+
+1. The slab comes up close. A haptic rumble grows, the cover shakes more
+   and more, and light leaks out at its edges.
+2. The cover flies off, and the grade lands with its words, for example
+   "GEM MINT".
+3. The effect follows the grade. A 10, a Pristine, or a Black Label gets
+   turning rays, sparkles, a shine, a gold or white edge, and the big
+   celebrate haptic. A 9 or 9.5 gets a smaller glow. A 7 to 8.5 gets a
+   few sparkles. A 6 or lower lands with a thud and the loss haptic.
+4. The slab value counts up, with the raw price and the difference.
+
+"Reveal all" keeps the quick reveal in the strip.

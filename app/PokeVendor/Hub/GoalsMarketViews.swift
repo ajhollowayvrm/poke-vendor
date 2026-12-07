@@ -342,6 +342,8 @@ struct SlabReturnStrip: View {
     @State private var revealing: UUID?
     /// Reveal all runs. Its button stays off until the last slab.
     @State private var revealingAll = false
+    /// The slab in the full-screen grade reveal (GradeRevealStage).
+    @State private var stageCard: OwnedCard?
 
     /// The time that the rumble grows before the cover lifts.
     private static let build = 0.75
@@ -367,7 +369,7 @@ struct SlabReturnStrip: View {
                 HStack(spacing: 12) {
                     ForEach(Array(slabs.enumerated()), id: \.element.id) { index, card in
                         RevealSlab(card: card, revealed: revealed.contains(card.id), building: revealing == card.id)
-                            .onTapGesture { reveal(card) }
+                            .onTapGesture { openStage(card) }
                             .scaleEffect(shown ? 1 : 0.7)
                             .opacity(shown ? 1 : 0)
                             .animation(.spring(response: 0.4, dampingFraction: 0.65).delay(Double(index) * 0.08), value: shown)
@@ -376,11 +378,29 @@ struct SlabReturnStrip: View {
                 .padding(.vertical, 6)
             }
         }
+        .fullScreenCover(item: $stageCard) { card in
+            GradeRevealStage(card: card) {
+                var still = Transaction()
+                still.disablesAnimations = true
+                withTransaction(still) { stageCard = nil }
+                withAnimation(Anim.of(.spring(response: 0.35, dampingFraction: 0.62))) { _ = revealed.insert(card.id) }
+            }
+            .presentationBackground(.clear)
+        }
         .onAppear {
             shown = true
             Haptics.tap(.heavy)
             #if DEBUG
             // Screenshot aid: `-reveal auto` presses Reveal all (Hub/HubView+Debug.swift).
+            // `-reveal stage <n>` opens the full-screen reveal of slab n (0 is the PSA 10, 1 the PSA 8, 2 the Black Label).
+            let args = ProcessInfo.processInfo.arguments
+            if let i = args.firstIndex(of: "stage"), args.contains("-reveal") {
+                let n = i + 1 < args.count ? Int(args[i + 1]) ?? 0 : 0
+                Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(1.5))
+                    if slabs.indices.contains(n) { openStage(slabs[n]) }
+                }
+            }
             if ProcessInfo.processInfo.arguments.contains("auto"), ProcessInfo.processInfo.arguments.contains("-reveal") {
                 Task { @MainActor in
                     try? await Task.sleep(for: .seconds(2))
@@ -389,6 +409,14 @@ struct SlabReturnStrip: View {
             }
             #endif
         }
+    }
+
+    /// A tap opens the full-screen reveal of one slab. The cover shows no slide: the stage fades in by itself.
+    private func openStage(_ card: OwnedCard) {
+        guard !revealed.contains(card.id), revealing == nil, !revealingAll else { return }
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) { stageCard = card }
     }
 
     private func reveal(_ card: OwnedCard, build: Double = Self.build) {

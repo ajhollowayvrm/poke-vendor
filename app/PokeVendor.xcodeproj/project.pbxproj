@@ -111,6 +111,7 @@
 		49D34183874C54A2DE7215FC /* Hold.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C1C82D408D4F30BED8B9FB3 /* Hold.swift */; };
 		4A5CDF2C8DEBD81C3B49508F /* StorePricing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DE930419AE3DBD7DEF58E6C /* StorePricing.swift */; };
 		4AC5DCD5509DB1181FD37B0D /* BusinessView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2912980D091217A46C3EE3E6 /* BusinessView.swift */; };
+		4CAB3CC513B0F95CB0F1613A /* GradeRevealStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 979F696EBF66EB4FAC136547 /* GradeRevealStage.swift */; };
 		4D1A679475A8125D7E29A1C8 /* SetData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4473746B05B5FA0E51C41885 /* SetData.swift */; };
 		4D9FB8FB76885393BDADF1FE /* silver-tempest.json in Resources */ = {isa = PBXBuildFile; fileRef = 8A358D246B4A0E231698B762 /* silver-tempest.json */; };
 		4DA520FF52F96806BBFA945F /* ErrorPrints.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4991DC655D59F951B6720410 /* ErrorPrints.swift */; };
@@ -594,6 +595,7 @@
 		96BDDA1B76A85BD73D8A9400 /* Job.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Job.swift; sourceTree = "<group>"; };
 		96C7926C1973DA524FFEA029 /* arceus.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = arceus.json; sourceTree = "<group>"; };
 		97847C4D6D2636B60D6AC05E /* QuickShift.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickShift.swift; sourceTree = "<group>"; };
+		979F696EBF66EB4FAC136547 /* GradeRevealStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GradeRevealStage.swift; sourceTree = "<group>"; };
 		97AB1FFA507AFF08FBB5D4BE /* StoreLoans.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreLoans.swift; sourceTree = "<group>"; };
 		9814967BDC613C1BD5438238 /* StoreConsignment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreConsignment.swift; sourceTree = "<group>"; };
 		9881C74F0228AC7C882E6679 /* Payments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Payments.swift; sourceTree = "<group>"; };
@@ -1152,6 +1154,7 @@
 				2383AC5B43DFCF54E5DC0845 /* GameTests.swift */,
 				45590D9E41CDC734C72A2FA8 /* GoalsMarketViews.swift */,
 				483B03AB40A7A04BA84E5617 /* GoView.swift */,
+				979F696EBF66EB4FAC136547 /* GradeRevealStage.swift */,
 				CE34913E819896C5C4F423EA /* HubOverview.swift */,
 				22DCF071A80BA4398E968082 /* HubView.swift */,
 				79825428637090327C8725BE /* HubView+Debug.swift */,
@@ -1516,6 +1519,7 @@
 				89C4B8ACC7A54E65505D7B2C /* GoView.swift in Sources */,
 				97A57C396463BC3FEA38FC13 /* GoalsMarketViews.swift in Sources */,
 				CFA9A400E36F9BDCB899F821 /* GoodsDetailSheet.swift in Sources */,
+				4CAB3CC513B0F95CB0F1613A /* GradeRevealStage.swift in Sources */,
 				9A7285B1FEC3B63592FC035D /* GradingBills.swift in Sources */,
 				C3628ED56F834AE0680701D4 /* Haggling.swift in Sources */,
 				FBD484D14432E620994F0A0B /* HitEffects.swift in Sources */,
