@@ -35,6 +35,12 @@ extension RipView {
         settledTopID = open ? model.stack.first.flatMap { model.isShownFaceUp($0) ? $0.id : nil } : nil
     }
 
+    /// The size of the cards inside the pack: 90% of the width of the wrapper that shows, never more than full size.
+    func packCardScale(_ layout: TableLayout) -> CGFloat {
+        let shown = min(layout.packW, layout.packH * (packPhotoAspect ?? TableLayout.packAspect))
+        return min(1, shown * 0.9 / layout.cardW)
+    }
+
     func inStack(_ card: RipCard) -> Bool {
         model.stack.contains { $0.id == card.id }
     }
@@ -64,19 +70,21 @@ extension RipView {
         let i = model.stack.firstIndex(where: { $0.id == card.id }) ?? 0
         let center = layout.stackCenter
         if model.phase == .opening && !cardsOut {
-            let y = cardsRise ? center.y - layout.packH * 0.42 : center.y + 20
+            // Inside the pack, the cards are a little narrower than the wrapper, and they sit under the tear line.
+            let scale = packCardScale(layout)
+            let y = layout.packCenter.y + layout.packH * 0.06
             if cardsFan {
                 // A fan about a point under the cards. The front card is on the right, on top.
                 let n = min(model.stack.count, RipModel.window)
                 let k = Double(min(i, n - 1))
                 let angle = (Double(n - 1) / 2 - k) * min(3.5, 28 / Double(max(n - 1, 1)))
-                let radius = layout.cardH * 0.9
+                let radius = layout.cardH * scale * 0.9
                 let pivot = CGPoint(x: layout.packCenter.x, y: y + radius)
                 let r = angle * .pi / 180
-                return Placement(point: CGPoint(x: pivot.x + radius * sin(r), y: pivot.y - radius * cos(r)), scale: 1,
+                return Placement(point: CGPoint(x: pivot.x + radius * sin(r), y: pivot.y - radius * cos(r)), scale: scale,
                                  rotation: angle, z: 50 - Double(i), faceUp: model.faceUp)
             }
-            return Placement(point: CGPoint(x: layout.packCenter.x, y: y), scale: 1, rotation: 0,
+            return Placement(point: CGPoint(x: layout.packCenter.x, y: y), scale: scale, rotation: 0,
                              z: 50 - Double(i), faceUp: model.faceUp)
         }
         if card.id == model.tuckingID {

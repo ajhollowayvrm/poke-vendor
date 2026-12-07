@@ -99,6 +99,8 @@ struct RipView: View {
     /// A big hit turns toward the viewer and back once when it shows. The count starts the turn again.
     @State var wobbleID: UUID?
     @State var wobbleCount = 0
+    /// The width over the height of the pack photo. The cards inside the pack must be narrower than it.
+    @State var packPhotoAspect: CGFloat?
     /// The last tremble of a sealed pack with a tell.
     @State private var trembleAt: Date?
 
@@ -174,8 +176,8 @@ struct RipView: View {
                                           anchor: .bottom, perspective: 0.5)
                         .overlay(alignment: .bottom) { packCount(layout) }
                         .scaleEffect(packGone ? 0.8 : 1)
-                        .rotationEffect(.degrees(packGone ? 14 : 0))
-                        .position(x: layout.packCenter.x,
+                        .rotationEffect(.degrees(packGone ? 16 : 0))
+                        .position(x: layout.packCenter.x + (packGone ? layout.packW * 0.4 : 0),
                                   y: layout.packCenter.y + (packGone ? geo.size.height : 0))
                         .zIndex(300)
                         .transition(.asymmetric(insertion: drops ? .opacity
@@ -384,6 +386,10 @@ struct RipView: View {
                 try? await Task.sleep(for: .milliseconds(wait))
                 settleReveal()
             }
+        }
+        .task(id: wrapperSet.packImage) {
+            let photo = await PackArt.photo(wrapperSet.packImage)
+            packPhotoAspect = photo.map { $0.size.width / max(1, $0.size.height) }
         }
         .task(id: model.phase == .sealed && model.tell && model.mode == .normal) {
             // A pack with a tell trembles now and then, with a faint tick.

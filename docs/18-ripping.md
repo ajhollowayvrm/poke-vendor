@@ -193,9 +193,12 @@ Normal is a manual rip. The player holds the cards like a real pack:
    When the tear gets to the far edge, the strip flies off with a throw,
    turns over and over, and falls. A light comes out of the top of the
    pack.
-3. The cards rise out of the pack and spread in a fan for a moment, with
-   soft ticks. Then they close into a stack, and the empty pack crumples
-   as it falls away.
+3. The whole wrapper flies off down and to the side, and crumples as it
+   goes. The cards stay where the pack was. Inside the pack, the cards
+   are a little narrower than the wrapper. They spread in a fan for a
+   moment, with soft ticks, then they close into a stack and grow to full
+   size at the stack. A pack photo's bottom seal shows as a clean toothed
+   line.
 4. **Pack trick** moves one card around the stack. Face up, it takes
    the back card to the front. Face down, it takes the top card to the
    bottom. Both are the same move on the physical pack. This is how the

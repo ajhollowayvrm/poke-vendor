@@ -393,6 +393,37 @@ struct PackPhoto: View {
                 .blendMode(.screen)
                 .mask(pack)
         }
+        // A photo's bottom seal is uneven, and the cut-out leaves bits of the photo background there. A clean
+        // toothed seal line trims it.
+        .mask(SealEdges())
+    }
+}
+
+/// The pack with clean seal lines: small teeth along the bottom, a little inside the photo's own ragged edge, and a thin
+/// trim at the sides.
+struct SealEdges: Shape {
+    var bottomInset: CGFloat = 0.024
+    var sideInset: CGFloat = 0.008
+
+    func path(in rect: CGRect) -> Path {
+        let left = rect.width * sideInset
+        let right = rect.width * (1 - sideInset)
+        let bottom = rect.height * (1 - bottomInset)
+        let tooth: CGFloat = 5
+        let depth: CGFloat = 2.5
+        var path = Path()
+        path.move(to: CGPoint(x: left, y: 0))
+        path.addLine(to: CGPoint(x: right, y: 0))
+        path.addLine(to: CGPoint(x: right, y: bottom - depth))
+        var x = right
+        var down = true
+        while x > left {
+            x = max(left, x - tooth / 2)
+            path.addLine(to: CGPoint(x: x, y: down ? bottom : bottom - depth))
+            down.toggle()
+        }
+        path.closeSubpath()
+        return path
     }
 }
 

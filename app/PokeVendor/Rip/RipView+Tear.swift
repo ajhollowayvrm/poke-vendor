@@ -64,16 +64,7 @@ extension RipView {
             withAnimation(.easeOut(duration: 0.12)) { openFlash = 1 }
             withAnimation(.easeIn(duration: 0.6).delay(0.15)) { openFlash = 0.001 }
             try? await Task.sleep(for: .milliseconds(300))
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { cardsRise = true }
-            try? await Task.sleep(for: .milliseconds(500))
-            await fanCards()
-            withAnimation(.easeIn(duration: 0.45)) { packGone = true }
-            withAnimation(.spring(response: 0.55, dampingFraction: 0.8)) {
-                cardsRise = false
-                cardsFan = false
-                cardsOut = true
-            }
-            try? await Task.sleep(for: .milliseconds(450))
+            await wrapperOff()
             model.finishOpening()
             if skipAfterOpen {
                 skipAfterOpen = false
@@ -121,16 +112,8 @@ extension RipView {
                 }
                 if let god = model.godIndex, (first...i).contains(god) { await playGodPack() }
             }
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { cardsRise = true }
-            try? await Task.sleep(for: .milliseconds(500))
-            await fanCards()
-            withAnimation(.easeIn(duration: 0.45)) { packGone = true }
-            withAnimation(.spring(response: 0.55, dampingFraction: 0.8)) {
-                cardsRise = false
-                cardsFan = false
-                cardsOut = true
-            }
-            try? await Task.sleep(for: .milliseconds(450))
+            try? await Task.sleep(for: .milliseconds(200))
+            await wrapperOff()
             tearingIndex = nil
             model.finishOpening()
             if skipAfterOpen {
@@ -138,6 +121,22 @@ extension RipView {
                 skipPack()
             }
         }
+    }
+
+    /// The whole wrapper flies off and leaves the cards where the pack was. The cards fan out, then move to the stack.
+    func wrapperOff() async {
+        // The cards already sit inside the pack, behind the wrapper.
+        cardsRise = true
+        Haptics.tap(.soft)
+        withAnimation(.easeIn(duration: 0.5)) { packGone = true }
+        try? await Task.sleep(for: .milliseconds(380))
+        await fanCards()
+        withAnimation(.spring(response: 0.55, dampingFraction: 0.8)) {
+            cardsRise = false
+            cardsFan = false
+            cardsOut = true
+        }
+        try? await Task.sleep(for: .milliseconds(450))
     }
 
     /// The cards spread in a fan above the pack for a moment, with a soft tick for each card. Fast, Sift, a skip, and
