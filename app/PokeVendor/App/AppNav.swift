@@ -73,9 +73,16 @@ struct RipSession: Identifiable {
     /// A Rip & Ship rip: the rip ID that the order holds, and the order. Every card goes to the buyer.
     var ripID = UUID()
     var shipOrder: RipShipOrder?
+    /// A rip on a live stream: the viewers when it starts. The rip screen shows the live layer (RipView+Live.swift).
+    var live: LiveRip?
     /// The rip's model. The first RipView init builds it, and each later init uses it again. A view init runs each
     /// time the parent body runs, so a model built in the init would be a new rip each time.
     let model = RipModelBox()
+}
+
+/// A rip on a live stream, for the live layer of the rip screen. It is only a look: it changes no number.
+struct LiveRip {
+    let viewers: Int
 }
 
 /// Holds a rip's model for its `RipSession`.

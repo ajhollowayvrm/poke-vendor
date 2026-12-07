@@ -199,6 +199,13 @@ Normal is a manual rip. The player holds the cards like a real pack:
    moment, with soft ticks, then they close into a stack and grow to full
    size at the stack. A pack photo's bottom seal shows as a clean toothed
    line.
+
+**Stamped promos.** A Pokémon Center Elite Trainer Box from the Scarlet &
+Violet or Mega Evolution series holds two promos: the plain promo and a
+copy with a Pokémon Center stamp. The stamped copy is its own card, with
+its own TCGplayer price and its own image. It shows a gold "POKÉMON
+CENTER" mark, and it flips up with a big sparkle. The Sword & Shield PC
+boxes hold no promo, the same as their normal boxes.
 4. **Pack trick** moves one card around the stack. Face up, it takes
    the back card to the front. Face down, it takes the top card to the
    bottom. Both are the same move on the physical pack. This is how the
@@ -549,6 +556,13 @@ with a heavy haptic. When the summary shows again, it shows at once.
 A rip on a live stream allows only the Normal and Fast speeds, because
 the viewers want to see the reveal (see
 [06-social-media.md](06-social-media.md#live-streams-time-cost-action)).
+
+**The live layer.** A rip on a live stream shows a LIVE badge with the
+viewer count, chat lines that react to each card, and hearts, flames,
+claps, and stars that float up the right side on a hit. A medium hit adds
+a few viewers, and a big hit adds more. The layer is only a look: the
+stream's real chat, tips, and followers come when the rip ends
+(`StreamSession.ripDone`).
 
 ### Rip & Ship
 

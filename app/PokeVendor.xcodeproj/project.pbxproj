@@ -307,6 +307,7 @@
 		CEEF4E3A6CDCEFF858C2C41E /* obsidian-flames.json in Resources */ = {isa = PBXBuildFile; fileRef = 7C47B50B9FFDCF815C603661 /* obsidian-flames.json */; };
 		CFA9A400E36F9BDCB899F821 /* GoodsDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7223E15094517D3FE7B016B7 /* GoodsDetailSheet.swift */; };
 		D110EAA94F1CC7FA2125A4A7 /* detective-pikachu.json in Resources */ = {isa = PBXBuildFile; fileRef = 9DC6A7C92B5A8D55CF5286FD /* detective-pikachu.json */; };
+		D19A3D2EB0CF0317F349CFB7 /* RipView+Live.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D84B72AE5059E58A2963949 /* RipView+Live.swift */; };
 		D1C8BBE2F185A0AC1B985FB5 /* sun-moon.json in Resources */ = {isa = PBXBuildFile; fileRef = FFB84E50DD5B533FE4BD8643 /* sun-moon.json */; };
 		D2F5C9B1B5E98D88EF09F65C /* SellerLevels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A19EB692CB2316D200691A6C /* SellerLevels.swift */; };
 		D3B93B18BEA7DF8E26B5B8C3 /* dragons-exalted.json in Resources */ = {isa = PBXBuildFile; fileRef = 946CC77705EA5072E1E4B4B2 /* dragons-exalted.json */; };
@@ -538,6 +539,7 @@
 		6969144BAF6AC96AFF2A0101 /* delta-reign.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "delta-reign.json"; sourceTree = "<group>"; };
 		69B3B59FEFA22014368E0146 /* unleashed.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = unleashed.json; sourceTree = "<group>"; };
 		6A3AD0BCDB38AA494BCC68E2 /* forbidden-light.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "forbidden-light.json"; sourceTree = "<group>"; };
+		6D84B72AE5059E58A2963949 /* RipView+Live.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RipView+Live.swift"; sourceTree = "<group>"; };
 		6E8FF6F80C788BEB617DC1E5 /* gym-challenge.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "gym-challenge.json"; sourceTree = "<group>"; };
 		6EFEFB53E1A625FF4E962C58 /* StoreEventsBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreEventsBox.swift; sourceTree = "<group>"; };
 		6F81D985AF93CBEC5505F10E /* mcdonalds-collection-2021.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "mcdonalds-collection-2021.json"; sourceTree = "<group>"; };
@@ -1221,6 +1223,7 @@
 				2CA6FB9272668A5E8AEF5F78 /* ProtectAnimation.swift */,
 				9F1814D1AECBB8B1DC0276EA /* ResealedBanner.swift */,
 				7DB2E7EA020C2D7260109C7E /* RipView.swift */,
+				6D84B72AE5059E58A2963949 /* RipView+Live.swift */,
 				B0187D483A5C15351A60C863 /* RipView+Reveal.swift */,
 				36A7717FDB86F90E3D73A2C6 /* RipView+Special.swift */,
 				FFCA10E0346065DAC9FB7BF1 /* RipView+Tear.swift */,
@@ -1581,6 +1584,7 @@
 				EE25610F66D60690F7AE0E00 /* RipSettings.swift in Sources */,
 				E61D9A90370E32009F66F4D0 /* RipShip.swift in Sources */,
 				5FBCF201DDF11EB08466D657 /* RipShipViews.swift in Sources */,
+				D19A3D2EB0CF0317F349CFB7 /* RipView+Live.swift in Sources */,
 				B60883AA719B45A9A0FE33D4 /* RipView+Reveal.swift in Sources */,
 				AD9AD35F481816554B112EE4 /* RipView+Special.swift in Sources */,
 				F09EFDDFD8790FA639C566F4 /* RipView+Tear.swift in Sources */,

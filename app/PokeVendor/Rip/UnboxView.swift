@@ -288,7 +288,13 @@ struct UnboxView: View {
                     } else {
                         faceUp.insert(i)
                     }
-                    if (promos[i].market ?? 0) >= 5 { Haptics.hit() } else { Haptics.tap() }
+                    if promos[i].variant.contains("Stamp") {
+                        Haptics.celebrate(.big)
+                    } else if (promos[i].market ?? 0) >= 5 {
+                        Haptics.hit()
+                    } else {
+                        Haptics.tap()
+                    }
                     try? await Task.sleep(for: .milliseconds(260))
                 } else {
                     Haptics.tap()
@@ -420,6 +426,10 @@ struct PromoTile: View {
     var faceUp = true
     @State private var burst = false
 
+    /// A copy with a stamp: a Pokémon Center ETB copy, or a Surprise Box copy.
+    private var stamped: Bool { promo.variant.contains("Stamp") }
+    private var stampText: String { promo.variant.contains("Pokémon Center") ? "POKÉMON CENTER" : "STAMPED" }
+
     var body: some View {
         let card = RipCard(print: promo, energy: nil)
         VStack(spacing: 4) {
@@ -427,11 +437,14 @@ struct PromoTile: View {
                 FlipCard(angle: faceUp ? 0 : 180, front: CardFace(card: card), back: CardBack())
                     .aspectRatio(63.0 / 88.0, contentMode: .fit)
                     .shadow(color: .black.opacity(0.5), radius: 6, y: 4)
-                if burst && card.hitTier >= .medium {
-                    SparkleBurst(tier: .medium)
+                if burst && (card.hitTier >= .medium || stamped) {
+                    SparkleBurst(tier: stamped ? .big : .medium)
                         .frame(width: 260, height: 260)
                         .allowsHitTesting(false)
                 }
+            }
+            .overlay(alignment: .bottom) {
+                if stamped && faceUp { StampMark(text: stampText).offset(y: 6) }
             }
             Text(promo.name).font(.caption.weight(.medium)).lineLimit(1)
             Text(quoteText(Quotes.price(of: promo), spread: promo.quoteSpread()))
@@ -739,5 +752,34 @@ struct TiltCard: View {
                 )
         }
         .aspectRatio(63.0 / 88.0, contentMode: .fit)
+    }
+}
+
+/// The gold mark under a stamped promo, with a shine that crosses it now and then.
+struct StampMark: View {
+    let text: String
+
+    var body: some View {
+        let gold = [Color(red: 1.0, green: 0.84, blue: 0.3), Color(red: 1.0, green: 0.95, blue: 0.7), Color(red: 0.95, green: 0.7, blue: 0.2)]
+        Label(text, systemImage: "seal.fill")
+            .font(.system(size: 8, weight: .black))
+            .kerning(0.5)
+            .lineLimit(1)
+            .foregroundStyle(.black)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 3)
+            .background(LinearGradient(colors: gold, startPoint: .leading, endPoint: .trailing), in: Capsule())
+            .overlay {
+                TimelineView(.animation(minimumInterval: 1.0 / 30, paused: Anim.reduced)) { timeline in
+                    let t = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2.4) / 2.4
+                    LinearGradient(stops: [.init(color: .clear, location: 0.4), .init(color: .white.opacity(0.9), location: 0.5),
+                                           .init(color: .clear, location: 0.6)],
+                                   startPoint: UnitPoint(x: -1.5 + t * 4, y: 0), endPoint: UnitPoint(x: -0.5 + t * 4, y: 1))
+                        .blendMode(.plusLighter)
+                }
+                .clipShape(Capsule())
+            }
+            .shadow(color: .black.opacity(0.5), radius: 3, y: 2)
+            .allowsHitTesting(false)
     }
 }

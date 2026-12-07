@@ -54,6 +54,11 @@ PROMO_GROUPS = {
     "Nintendo Promo": ("1423", "Nintendo Black Star Promos", "{:03d}"),
 }
 MISC_GROUP = "2374"
+# A promo text that ends with this names the copy with a Pokemon Center stamp, for example
+# "Mimikyu (SVP Promo 75) [Pokemon Center stamp]". A Pokemon Center Elite Trainer Box holds one plain copy and one
+# stamped copy (tools/ppt/sealed_overrides.json). TCGplayer lists the stamped copy as its own product.
+PC_TAG = " [Pokemon Center stamp]"
+PC_VARIANT = "Holo · Pokémon Center Stamp"
 STAMP = "Prismatic Evolutions Stamp"
 HOME = "prismatic-evolutions"
 # A box median from fewer sales than this does not count, so one odd sale cannot set a box price (AJ, 2026-11-26).
@@ -93,8 +98,9 @@ def sealed_prices():
     return out
 
 
-def svp_promos(group=SVP_GROUP):
-    """The Black Star promos of one TCGCSV group, by number: SVP (22872) or SWSH (2545)."""
+def svp_promos(group=SVP_GROUP, pokemon_center=False):
+    """The Black Star promos of one TCGCSV group, by number: SVP (22872) or SWSH (2545). With `pokemon_center`, only the
+    copies with a Pokemon Center stamp ("(Pokemon Center Exclusive)", "(Pokemon Center)", or "Pokémon")."""
     products = json.load(open(os.path.join(TCGCSV, f"{group}-products.json")))
     prices = json.load(open(os.path.join(TCGCSV, f"{group}-prices.json")))
     products = products.get("results", products) if isinstance(products, dict) else products
@@ -105,11 +111,15 @@ def svp_promos(group=SVP_GROUP):
         num = next((e["value"] for e in p.get("extendedData", []) if e.get("name") == "Number"), None)
         if not num:
             continue
-        # The plain print wins over a stamped or exclusive print with the same number.
-        plain = "(" not in p["name"]
         key = int(re.sub(r"\D", "", num) or 0)
-        if key in out and not plain:
-            continue
+        if pokemon_center:
+            if not re.search(r"\(Pok[eé]mon Center", p["name"]):
+                continue
+        else:
+            # The plain print wins over a stamped or exclusive print with the same number.
+            plain = "(" not in p["name"]
+            if key in out and not plain:
+                continue
         out[key] = {"name": p["name"].split(" - ")[0], "market": price.get(p["productId"]),
                     "image": f"https://tcgplayer-cdn.tcgplayer.com/product/{p['productId']}_in_800x800.jpg",
                     "productId": p["productId"]}
@@ -385,23 +395,28 @@ def resolve_alternate(text, sets, alternates):
 def promo_groups():
     """{promo set name in the promo text: {number: product}} for every set in PROMO_GROUPS."""
     out = {source: svp_promos(group) for source, (group, _, _) in PROMO_GROUPS.items()}
+    out["pokemonCenter"] = {source: svp_promos(group, pokemon_center=True) for source, (group, _, _) in PROMO_GROUPS.items()}
     out["alternates"] = alternate_prints()
     return out
 
 
 def resolve_promo(text, sets, promos, stamped=None):
+    pc = text.endswith(PC_TAG)
+    if pc:
+        text = text[:-len(PC_TAG)]
     m = re.match(r"^(.*) \((.+) (\d+)\)$", text)
     if not m:
         return resolve_alternate(text, sets, promos["alternates"])
     name, source, num = m.group(1), m.group(2), int(m.group(3))
     if source in PROMO_GROUPS:
         _, set_name, fmt = PROMO_GROUPS[source]
-        p = promos[source].get(num)
+        p = (promos["pokemonCenter"][source] if pc else promos[source]).get(num)
         if not p or p["market"] is None:
             return None
         prices, sales = promo_graded(p.get("productId"))
         return {"name": name, "num": fmt.format(num), "setName": set_name, "rarity": "Promo",
-                "variant": "Holo", "market": p["market"], "graded": prices, "gradedSales": sales, "image": p["image"]}
+                "variant": PC_VARIANT if pc else "Holo", "market": p["market"], "graded": prices, "gradedSales": sales,
+                "image": p["image"]}
     for s in sets.values():
         if s["name"] != source:
             continue

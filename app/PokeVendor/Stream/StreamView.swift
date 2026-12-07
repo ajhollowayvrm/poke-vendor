@@ -49,7 +49,9 @@ struct StreamView: View {
         .sheet(item: $pick, onDismiss: {
             if let sealed = pendingRip {
                 pendingRip = nil
-                rip = RipSession(items: [sealed])
+                var started = RipSession(items: [sealed])
+                started.live = LiveRip(viewers: Int(session.viewers))
+                rip = started
             }
         }) { mode in
             StreamPickSheet(session: session, mode: mode) { item, price, auction in
@@ -112,7 +114,8 @@ struct StreamView: View {
     /// "Rip for the buyer": the clock stops, and the rip opens. A case opens into its units first.
     private func ripForBuyer() {
         guard let started = session.startRipShipRip() else { return }
-        let ripSession = RipSession(items: started.items, ripID: started.ripID, shipOrder: started.order)
+        var ripSession = RipSession(items: started.items, ripID: started.ripID, shipOrder: started.order)
+        ripSession.live = LiveRip(viewers: Int(session.viewers))
         if started.order.caseUnits != nil {
             pendingShip = ripSession
             buyerCase = CaseRequest(source: .forBuyer(units: started.items.map(\.id), buyer: started.order.buyer))

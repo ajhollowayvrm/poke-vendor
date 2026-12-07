@@ -54,6 +54,7 @@ extension RipView {
         }
         Haptics.tap(.medium)
         model.startOpening()
+        liveSay(["rip it!", "here we go", "come on SIR", "good luck"], count: 2)
         // The tear runs to the far edge, then the strip flies off and light comes out of the pack.
         withAnimation(.easeOut(duration: 0.12)) { tearProgress = 1 }
         Task {

@@ -614,7 +614,7 @@ final class StreamSession {
         store.finishStream(self, followers: gained)
     }
 
-    private static let names = ["pikafan22", "holo_hunter", "Jess", "cardboardking", "Nate", "mintyfresh", "Priya", "slabcity",
+    static let names = ["pikafan22", "holo_hunter", "Jess", "cardboardking", "Nate", "mintyfresh", "Priya", "slabcity",
                                 "Theo", "eevee_lover", "Marcus", "psa10dreams", "Rosa", "packrat", "Dev", "shinycharm"]
     private static let idleLines = ["show us something", "any vintage?", "W stream", "first time here", "what set is that",
                                     "rip something!", "hello from the UK", "lets see the binder", "any Charizards?", "GG"]

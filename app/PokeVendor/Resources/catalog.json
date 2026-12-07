@@ -785,11 +785,18 @@
     "num": "SVP 173",
     "setName": "SVP Black Star Promos",
     "rarity": "Promo",
-    "variant": "Holo",
-    "market": 9.18,
-    "graded": {"psa1":8.5,"psa2":8.5,"psa3":8.5,"psa4":8.5,"psa5":8.5,"psa6":12.65,"psa7":12.65,"psa8":16.2,"psa9":28.0,"psa10":100.2,"cgc1":4.73,"cgc1_5":4.73,"cgc2":4.73,"cgc2_5":4.73,"cgc3":4.73,"cgc3_5":4.73,"cgc4":4.73,"cgc4_5":4.73,"cgc5":7.15,"cgc5_5":7.15,"cgc6":7.8,"cgc6_5":7.8,"cgc7":8.4,"cgc7_5":8.79,"cgc8":8.86,"cgc8_5":8.95,"cgc9":12.4,"cgc9_5":15.6,"cgc10":21.6,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":8.79,"bgs8_5":14.5,"bgs9":18.1,"bgs9_5":23.75,"bgs10":119.38},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/610758_in_800x800.jpg",
-    "gradedReal": ["psa5","psa8","psa9","psa10","cgc7","cgc8_5","cgc9","cgc9_5","cgc10","bgs8_5","bgs9_5"]
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 71.82,
+    "graded": {"psa10":596.18,"psa9":92,"psa8":63.5,"cgc10":300,"bgs9_5":152.5},
+    "gradedSales": {
+     "psa10": 52,
+     "psa9": 23,
+     "psa8": 2,
+     "cgc10": 4,
+     "bgs9_5": 4
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/610757_in_800x800.jpg",
+    "gradedReal": ["bgs9_5","cgc10","psa8","psa9","psa10"]
    }
   ],
   "pickOnePromo": false,
@@ -48775,11 +48782,17 @@
     "num": "SVP 051",
     "setName": "SVP Black Star Promos",
     "rarity": "Promo",
-    "variant": "Holo",
-    "market": 18.32,
-    "graded": {"psa1":15.0,"psa2":15.0,"psa3":15.0,"psa4":15.0,"psa5":21.25,"psa6":21.25,"psa7":21.25,"psa8":29.75,"psa9":44.17,"psa10":220.07,"cgc1":9.25,"cgc1_5":9.25,"cgc2":9.25,"cgc2_5":9.25,"cgc3":9.25,"cgc3_5":9.25,"cgc4":9.25,"cgc4_5":9.25,"cgc5":12.0,"cgc5_5":12.0,"cgc6":12.0,"cgc6_5":12.0,"cgc7":12.0,"cgc7_5":15.0,"cgc8":17.3,"cgc8_5":19.92,"cgc9":25.0,"cgc9_5":36.6,"cgc10":65.92,"bgs1":7.54,"bgs1_5":7.54,"bgs2":7.54,"bgs2_5":7.54,"bgs3":7.54,"bgs3_5":7.54,"bgs4":7.54,"bgs4_5":7.54,"bgs5":8.03,"bgs5_5":8.09,"bgs6":8.15,"bgs6_5":8.25,"bgs7":11.23,"bgs7_5":12.69,"bgs8":17.65,"bgs8_5":19.5,"bgs9":45.62,"bgs9_5":60.56,"bgs10":206.33},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/517175_in_800x800.jpg",
-    "gradedReal": ["psa4","psa7","psa8","psa9","psa10","cgc7","cgc7_5","cgc8_5","cgc9","cgc9_5","cgc10","bgs8_5","bgs9","bgs9_5"]
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 263.46,
+    "graded": {"psa10":1700,"psa9":280,"psa8":207.5,"cgc9_5":350},
+    "gradedSales": {
+     "psa10": 23,
+     "psa9": 22,
+     "psa8": 7,
+     "cgc9_5": 2
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/517270_in_800x800.jpg",
+    "gradedReal": ["cgc9_5","psa8","psa9","psa10"]
    }
   ],
   "pickOnePromo": false,
@@ -48842,6 +48855,18 @@
     "graded": {"psa1":7.34,"psa2":7.34,"psa3":7.34,"psa4":10.49,"psa5":10.49,"psa6":10.49,"psa7":13.03,"psa8":13.03,"psa9":19.85,"psa10":96.79,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":5.37,"cgc5_5":6.52,"cgc6":7.07,"cgc6_5":7.26,"cgc7":9.02,"cgc7_5":9.02,"cgc8":9.48,"cgc8_5":9.6,"cgc9":10.8,"cgc9_5":11.17,"cgc10":25.2,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":13.13,"bgs9_5":20.66,"bgs10":83.59},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/713260_in_800x800.jpg",
     "gradedReal": ["cgc8_5","cgc9","cgc10"]
+   },
+   {
+    "name": "Nidorina",
+    "num": "MEP 101",
+    "setName": "Mega Evolution Black Star Promos",
+    "rarity": "Promo",
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 50.4,
+    "graded": {},
+    "gradedSales": {},
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713261_in_800x800.jpg",
+    "gradedReal": []
    }
   ],
   "pickOnePromo": false,
@@ -48929,11 +48954,16 @@
     "num": "MEP 031",
     "setName": "Mega Evolution Black Star Promos",
     "rarity": "Promo",
-    "variant": "Holo",
-    "market": 5.35,
-    "graded": {"psa1":7.23,"psa2":7.23,"psa3":7.23,"psa4":7.23,"psa5":7.23,"psa6":7.23,"psa7":7.23,"psa8":12.5,"psa9":23.38,"psa10":203.75,"cgc1":4.31,"cgc1_5":4.31,"cgc2":4.31,"cgc2_5":4.31,"cgc3":4.31,"cgc3_5":4.31,"cgc4":4.31,"cgc4_5":4.31,"cgc5":6.94,"cgc5_5":6.94,"cgc6":7.5,"cgc6_5":7.5,"cgc7":7.5,"cgc7_5":7.5,"cgc8":10.5,"cgc8_5":12.0,"cgc9":14.05,"cgc9_5":16.57,"cgc10":36.3,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":8.8,"bgs8_5":9.5,"bgs9":16.45,"bgs9_5":120.0,"bgs10":126.0},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/680480_in_800x800.jpg",
-    "gradedReal": ["psa7","psa8","psa9","psa10","cgc7_5","cgc8","cgc8_5","cgc9","cgc10","bgs8_5","bgs9","bgs9_5"]
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 50.59,
+    "graded": {"psa10":4250,"psa9":84.15,"cgc9_5":91.5},
+    "gradedSales": {
+     "psa10": 4,
+     "psa9": 5,
+     "cgc9_5": 2
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/680481_in_800x800.jpg",
+    "gradedReal": ["cgc9_5","psa9","psa10"]
    }
   ],
   "pickOnePromo": false,
@@ -49045,7 +49075,7 @@
   "inPrint": true,
   "mix": [
    {
-    "slug": "white-flare",
+    "slug": "black-bolt",
     "packs": 9
    }
   ],
@@ -49087,7 +49117,7 @@
   "inPrint": true,
   "mix": [
    {
-    "slug": "white-flare",
+    "slug": "black-bolt",
     "packs": 11
    }
   ],
@@ -49104,15 +49134,20 @@
     "gradedReal": ["psa5","psa7","psa8","psa9","psa10","cgc7_5","cgc9","cgc10","bgs8_5","bgs9"]
    },
    {
-    "name": "Tornadus",
-    "num": "SVP 210",
+    "name": "Thundurus",
+    "num": "SVP 209",
     "setName": "SVP Black Star Promos",
     "rarity": "Promo",
-    "variant": "Holo",
-    "market": 1.05,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":7.62,"psa6":10.0,"psa7":10.0,"psa8":10.0,"psa9":10.02,"psa10":46.25,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.39,"cgc5_5":4.92,"cgc6":5.4,"cgc6_5":5.4,"cgc7":6.0,"cgc7_5":6.0,"cgc8":7.35,"cgc8_5":7.66,"cgc9":8.2,"cgc9_5":8.95,"cgc10":25.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.2,"bgs8_5":8.5,"bgs9":11.21,"bgs9_5":19.5,"bgs10":68.29},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/644835_in_800x800.jpg",
-    "gradedReal": ["psa6","psa9","psa10","cgc7_5","cgc8","cgc9","cgc10","bgs8","bgs8_5","bgs9_5"]
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 17.33,
+    "graded": {"psa10":145,"psa9":17.08,"cgc10":33},
+    "gradedSales": {
+     "psa10": 14,
+     "psa9": 10,
+     "cgc10": 5
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/644834_in_800x800.jpg",
+    "gradedReal": ["cgc10","psa9","psa10"]
    }
   ],
   "pickOnePromo": false,
@@ -49398,6 +49433,18 @@
     "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":7.55,"psa5":7.55,"psa6":7.55,"psa7":9.25,"psa8":9.25,"psa9":9.25,"psa10":114.56,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.92,"cgc5_5":5.51,"cgc6":5.89,"cgc6_5":5.89,"cgc7":6.12,"cgc7_5":8.4,"cgc8":8.4,"cgc8_5":8.4,"cgc9":9.0,"cgc9_5":10.2,"cgc10":19.4,"bgs1":5.5,"bgs1_5":5.5,"bgs2":5.5,"bgs2_5":5.5,"bgs3":5.5,"bgs3_5":5.5,"bgs4":5.5,"bgs4_5":5.5,"bgs5":5.5,"bgs5_5":5.5,"bgs6":5.5,"bgs6_5":5.5,"bgs7":5.5,"bgs7_5":5.5,"bgs8":5.5,"bgs8_5":5.5,"bgs9":5.5,"bgs9_5":18.0,"bgs10":69.97},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/694694_in_800x800.jpg",
     "gradedReal": ["psa9","psa10","cgc7_5","cgc9","cgc9_5","cgc10","bgs9","bgs9_5"]
+   },
+   {
+    "name": "Fennekin",
+    "num": "MEP 080",
+    "setName": "Mega Evolution Black Star Promos",
+    "rarity": "Promo",
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 29.97,
+    "graded": {},
+    "gradedSales": {},
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/694695_in_800x800.jpg",
+    "gradedReal": []
    }
   ],
   "pickOnePromo": false,
@@ -49737,11 +49784,12 @@
     "num": "SVP 203",
     "setName": "SVP Black Star Promos",
     "rarity": "Promo",
-    "variant": "Holo",
-    "market": 4.22,
-    "graded": {"psa1":5.0,"psa2":5.0,"psa3":5.0,"psa4":5.0,"psa5":5.0,"psa6":5.0,"psa7":17.48,"psa8":17.48,"psa9":18.1,"psa10":154.87,"cgc1":3.31,"cgc1_5":3.31,"cgc2":3.31,"cgc2_5":3.31,"cgc3":3.31,"cgc3_5":3.31,"cgc4":3.31,"cgc4_5":3.99,"cgc5":5.6,"cgc5_5":7.0,"cgc6":7.0,"cgc6_5":7.0,"cgc7":7.0,"cgc7_5":8.68,"cgc8":8.68,"cgc8_5":8.68,"cgc9":13.2,"cgc9_5":13.2,"cgc10":27.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":8.47,"bgs8_5":10.66,"bgs9":23.12,"bgs9_5":41.7,"bgs10":106.28},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/635467_in_800x800.jpg",
-    "gradedReal": ["psa6","psa7","psa9","psa10","cgc7","cgc8_5","cgc9","cgc10","bgs9","bgs9_5"]
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 91.7,
+    "graded": {},
+    "gradedSales": {},
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/635468_in_800x800.jpg",
+    "gradedReal": []
    }
   ],
   "pickOnePromo": false,
@@ -50226,11 +50274,16 @@
     "num": "SVP 189",
     "setName": "SVP Black Star Promos",
     "rarity": "Promo",
-    "variant": "Holo",
-    "market": 8.05,
-    "graded": {"psa1":12.7,"psa2":12.7,"psa3":12.7,"psa4":12.7,"psa5":12.7,"psa6":13.41,"psa7":13.41,"psa8":13.75,"psa9":18.5,"psa10":81.0,"cgc1":4.57,"cgc1_5":4.57,"cgc2":4.57,"cgc2_5":4.57,"cgc3":4.57,"cgc3_5":4.57,"cgc4":4.57,"cgc4_5":4.57,"cgc5":6.02,"cgc5_5":6.02,"cgc6":7.68,"cgc6_5":7.68,"cgc7":8.68,"cgc7_5":9.31,"cgc8":9.52,"cgc8_5":10.8,"cgc9":17.0,"cgc9_5":17.5,"cgc10":19.12,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":8.26,"bgs8_5":10.65,"bgs9":16.92,"bgs9_5":31.0,"bgs10":101.58},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/625181_in_800x800.jpg",
-    "gradedReal": ["psa6","psa8","psa9","psa10","cgc8_5","cgc9","cgc9_5","cgc10","bgs9_5"]
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 38.82,
+    "graded": {"psa10":410.5,"psa9":37.75,"psa8":35},
+    "gradedSales": {
+     "psa10": 4,
+     "psa9": 2,
+     "psa8": 3
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/625182_in_800x800.jpg",
+    "gradedReal": ["psa8","psa9","psa10"]
    }
   ],
   "pickOnePromo": false,
@@ -50409,11 +50462,15 @@
     "num": "MEP 009",
     "setName": "Mega Evolution Black Star Promos",
     "rarity": "Promo",
-    "variant": "Holo",
-    "market": 7.66,
-    "graded": {"psa1":8.0,"psa2":8.0,"psa3":8.0,"psa4":8.0,"psa5":8.0,"psa6":10.25,"psa7":10.25,"psa8":10.25,"psa9":22.94,"psa10":200.0,"cgc1":4.05,"cgc1_5":4.05,"cgc2":4.05,"cgc2_5":4.05,"cgc3":4.05,"cgc3_5":4.05,"cgc4":4.05,"cgc4_5":4.05,"cgc5":7.5,"cgc5_5":7.5,"cgc6":7.5,"cgc6_5":7.5,"cgc7":7.5,"cgc7_5":7.5,"cgc8":7.5,"cgc8_5":7.5,"cgc9":9.0,"cgc9_5":21.0,"cgc10":48.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":8.47,"bgs8_5":15.0,"bgs9":15.5,"bgs9_5":64.75,"bgs10":132.68},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/656259_in_800x800.jpg",
-    "gradedReal": ["psa5","psa8","psa9","psa10","cgc8_5","cgc9","cgc9_5","cgc10","bgs8_5","bgs9","bgs9_5"]
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 67.62,
+    "graded": {"psa10":712.11,"psa9":62.37},
+    "gradedSales": {
+     "psa10": 4,
+     "psa9": 5
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/656261_in_800x800.jpg",
+    "gradedReal": ["psa9","psa10"]
    }
   ],
   "pickOnePromo": false,
@@ -50451,11 +50508,16 @@
     "num": "MEP 010",
     "setName": "Mega Evolution Black Star Promos",
     "rarity": "Promo",
-    "variant": "Holo",
-    "market": 7.39,
-    "graded": {"psa1":8.5,"psa2":8.5,"psa3":8.5,"psa4":8.5,"psa5":8.5,"psa6":8.5,"psa7":8.5,"psa8":17.25,"psa9":25.75,"psa10":103.75,"cgc1":4.05,"cgc1_5":4.05,"cgc2":4.05,"cgc2_5":4.05,"cgc3":4.05,"cgc3_5":4.05,"cgc4":4.05,"cgc4_5":4.05,"cgc5":6.24,"cgc5_5":6.24,"cgc6":7.46,"cgc6_5":7.46,"cgc7":7.46,"cgc7_5":8.04,"cgc8":8.97,"cgc8_5":9.03,"cgc9":11.0,"cgc9_5":13.25,"cgc10":25.3,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":10.5,"bgs8_5":10.87,"bgs9":17.5,"bgs9_5":22.38,"bgs10":106.14},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/656260_in_800x800.jpg",
-    "gradedReal": ["psa7","psa8","psa9","psa10","cgc9","cgc9_5","cgc10","bgs8","bgs9","bgs9_5"]
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 56.67,
+    "graded": {"psa10":943.98,"psa9":59.99,"cgc10":115.44},
+    "gradedSales": {
+     "psa10": 2,
+     "psa9": 3,
+     "cgc10": 3
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/656262_in_800x800.jpg",
+    "gradedReal": ["cgc10","psa9","psa10"]
    }
   ],
   "pickOnePromo": false,
@@ -50518,6 +50580,22 @@
     "graded": {"psa1":27.9,"psa2":27.9,"psa3":27.9,"psa4":27.9,"psa5":27.9,"psa6":39.36,"psa7":54.0,"psa8":59.4,"psa9":85.5,"psa10":557.5,"cgc1":15.23,"cgc1_5":15.23,"cgc2":15.23,"cgc2_5":15.23,"cgc3":15.23,"cgc3_5":15.23,"cgc4":15.23,"cgc4_5":15.23,"cgc5":15.23,"cgc5_5":15.23,"cgc6":18.81,"cgc6_5":19.56,"cgc7":29.68,"cgc7_5":29.68,"cgc8":36.02,"cgc8_5":42.31,"cgc9":64.5,"cgc9_5":86.34,"cgc10":137.25,"bgs1":10.08,"bgs1_5":10.08,"bgs2":10.08,"bgs2_5":10.08,"bgs3":10.08,"bgs3_5":10.08,"bgs4":10.08,"bgs4_5":10.08,"bgs5":10.33,"bgs5_5":12.48,"bgs6":15.08,"bgs6_5":17.66,"bgs7":23.88,"bgs7_5":23.88,"bgs8":34.89,"bgs8_5":46.0,"bgs9":46.0,"bgs9_5":168.75,"bgs10":413.78},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/512035_in_800x800.jpg",
     "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc7_5","cgc8_5","cgc9","cgc9_5","cgc10","bgs8","bgs9","bgs9_5"]
+   },
+   {
+    "name": "Charmander",
+    "num": "SVP 044",
+    "setName": "SVP Black Star Promos",
+    "rarity": "Promo",
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 217.86,
+    "graded": {"psa10":6300,"psa9":282.68,"psa8":141.84},
+    "gradedSales": {
+     "psa10": 23,
+     "psa9": 28,
+     "psa8": 7
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/512036_in_800x800.jpg",
+    "gradedReal": ["psa8","psa9","psa10"]
    }
   ],
   "pickOnePromo": false,
@@ -50586,11 +50664,17 @@
     "num": "SVP 027",
     "setName": "SVP Black Star Promos",
     "rarity": "Promo",
-    "variant": "Holo",
-    "market": 16.75,
-    "graded": {"psa1":19.12,"psa2":19.12,"psa3":19.12,"psa4":24.99,"psa5":24.99,"psa6":24.99,"psa7":24.99,"psa8":28.17,"psa9":29.4,"psa10":182.5,"cgc1":7.0,"cgc1_5":7.0,"cgc2":7.0,"cgc2_5":7.0,"cgc3":7.0,"cgc3_5":7.0,"cgc4":7.0,"cgc4_5":7.0,"cgc5":7.0,"cgc5_5":7.0,"cgc6":7.0,"cgc6_5":7.0,"cgc7":7.0,"cgc7_5":7.62,"cgc8":7.62,"cgc8_5":16.9,"cgc9":24.0,"cgc9_5":24.65,"cgc10":54.62,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.65,"bgs7":9.31,"bgs7_5":10.53,"bgs8":25.49,"bgs8_5":25.49,"bgs9":37.5,"bgs9_5":74.0,"bgs10":106.25},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/500263_in_800x800.jpg",
-    "gradedReal": ["psa4","psa9","psa10","cgc7","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs8","bgs9","bgs9_5","bgs10"]
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 161.23,
+    "graded": {"psa10":2225,"psa9":154.88,"cgc10":722.49,"cgc9_5":204.99},
+    "gradedSales": {
+     "psa10": 5,
+     "psa9": 10,
+     "cgc10": 2,
+     "cgc9_5": 2
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/500264_in_800x800.jpg",
+    "gradedReal": ["cgc9_5","cgc10","psa9","psa10"]
    }
   ],
   "pickOnePromo": false,
@@ -50659,11 +50743,16 @@
     "num": "SVP 075",
     "setName": "SVP Black Star Promos",
     "rarity": "Promo",
-    "variant": "Holo",
-    "market": 13.14,
-    "graded": {"psa1":11.5,"psa2":11.5,"psa3":11.5,"psa4":11.5,"psa5":11.5,"psa6":11.5,"psa7":16.0,"psa8":22.5,"psa9":39.24,"psa10":157.0,"cgc1":6.81,"cgc1_5":6.81,"cgc2":6.81,"cgc2_5":6.81,"cgc3":6.81,"cgc3_5":6.81,"cgc4":6.81,"cgc4_5":6.81,"cgc5":9.6,"cgc5_5":9.6,"cgc6":10.8,"cgc6_5":10.8,"cgc7":10.8,"cgc7_5":12.06,"cgc8":12.08,"cgc8_5":12.84,"cgc9":14.2,"cgc9_5":25.56,"cgc10":64.5,"bgs1":6.91,"bgs1_5":6.91,"bgs2":6.91,"bgs2_5":6.91,"bgs3":6.91,"bgs3_5":6.91,"bgs4":6.91,"bgs4_5":6.91,"bgs5":6.91,"bgs5_5":6.91,"bgs6":6.91,"bgs6_5":6.91,"bgs7":8.9,"bgs7_5":10.04,"bgs8":13.62,"bgs8_5":19.93,"bgs9":31.0,"bgs9_5":50.91,"bgs10":122.18},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/535952_in_800x800.jpg",
-    "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc5","cgc7","cgc9","cgc9_5","cgc10","bgs9","bgs9_5"]
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 66.94,
+    "graded": {"psa10":347.5,"psa9":48,"cgc9":69.56},
+    "gradedSales": {
+     "psa10": 62,
+     "psa9": 26,
+     "cgc9": 2
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/535953_in_800x800.jpg",
+    "gradedReal": ["cgc9","psa9","psa10"]
    }
   ],
   "pickOnePromo": false,
@@ -50785,11 +50874,14 @@
     "num": "SVP 066",
     "setName": "SVP Black Star Promos",
     "rarity": "Promo",
-    "variant": "Holo",
-    "market": 2.19,
-    "graded": {"psa1":8.12,"psa2":8.12,"psa3":10.02,"psa4":10.5,"psa5":10.5,"psa6":10.84,"psa7":12.23,"psa8":12.99,"psa9":15.5,"psa10":80.0,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.87,"cgc5":5.09,"cgc5_5":6.05,"cgc6":6.05,"cgc6_5":6.05,"cgc7":6.05,"cgc7_5":6.05,"cgc8":8.4,"cgc8_5":8.4,"cgc9":16.5,"cgc9_5":17.95,"cgc10":22.59,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":8.39,"bgs8_5":9.99,"bgs9":23.25,"bgs9_5":23.25,"bgs10":91.34},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/526656_in_800x800.jpg",
-    "gradedReal": ["psa3","psa4","psa7","psa8","psa9","psa10","cgc7_5","cgc8_5","cgc9","cgc9_5","cgc10","bgs9"]
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 31.15,
+    "graded": {"psa9":20.51},
+    "gradedSales": {
+     "psa9": 8
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/526657_in_800x800.jpg",
+    "gradedReal": ["psa9"]
    }
   ],
   "pickOnePromo": false,
@@ -50827,11 +50919,15 @@
     "num": "SVP 065",
     "setName": "SVP Black Star Promos",
     "rarity": "Promo",
-    "variant": "Holo",
-    "market": 5.88,
-    "graded": {"psa1":9.75,"psa2":9.75,"psa3":9.75,"psa4":9.75,"psa5":10.04,"psa6":10.04,"psa7":10.04,"psa8":14.0,"psa9":20.55,"psa10":112.97,"cgc1":3.54,"cgc1_5":3.54,"cgc2":3.54,"cgc2_5":3.54,"cgc3":3.54,"cgc3_5":3.54,"cgc4":3.54,"cgc4_5":3.54,"cgc5":5.01,"cgc5_5":5.01,"cgc6":6.32,"cgc6_5":6.32,"cgc7":6.32,"cgc7_5":7.12,"cgc8":7.64,"cgc8_5":7.64,"cgc9":9.0,"cgc9_5":11.5,"cgc10":14.4,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.11,"bgs8_5":8.68,"bgs9":15.29,"bgs9_5":23.5,"bgs10":93.96},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/526649_in_800x800.jpg",
-    "gradedReal": ["psa4","psa8","psa9","psa10","cgc9","cgc9_5","cgc10","bgs9","bgs9_5"]
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 41.64,
+    "graded": {"psa10":180,"psa9":33},
+    "gradedSales": {
+     "psa10": 8,
+     "psa9": 6
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/526655_in_800x800.jpg",
+    "gradedReal": ["psa9","psa10"]
    }
   ],
   "pickOnePromo": false,
@@ -50869,11 +50965,14 @@
     "num": "SVP 066",
     "setName": "SVP Black Star Promos",
     "rarity": "Promo",
-    "variant": "Holo",
-    "market": 2.19,
-    "graded": {"psa1":8.12,"psa2":8.12,"psa3":10.02,"psa4":10.5,"psa5":10.5,"psa6":10.84,"psa7":12.23,"psa8":12.99,"psa9":15.5,"psa10":80.0,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.87,"cgc5":5.09,"cgc5_5":6.05,"cgc6":6.05,"cgc6_5":6.05,"cgc7":6.05,"cgc7_5":6.05,"cgc8":8.4,"cgc8_5":8.4,"cgc9":16.5,"cgc9_5":17.95,"cgc10":22.59,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":8.39,"bgs8_5":9.99,"bgs9":23.25,"bgs9_5":23.25,"bgs10":91.34},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/526656_in_800x800.jpg",
-    "gradedReal": ["psa3","psa4","psa7","psa8","psa9","psa10","cgc7_5","cgc8_5","cgc9","cgc9_5","cgc10","bgs9"]
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 31.15,
+    "graded": {"psa9":20.51},
+    "gradedSales": {
+     "psa9": 8
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/526657_in_800x800.jpg",
+    "gradedReal": ["psa9"]
    },
    {
     "name": "Scream Tail",
@@ -50891,11 +50990,15 @@
     "num": "SVP 065",
     "setName": "SVP Black Star Promos",
     "rarity": "Promo",
-    "variant": "Holo",
-    "market": 5.88,
-    "graded": {"psa1":9.75,"psa2":9.75,"psa3":9.75,"psa4":9.75,"psa5":10.04,"psa6":10.04,"psa7":10.04,"psa8":14.0,"psa9":20.55,"psa10":112.97,"cgc1":3.54,"cgc1_5":3.54,"cgc2":3.54,"cgc2_5":3.54,"cgc3":3.54,"cgc3_5":3.54,"cgc4":3.54,"cgc4_5":3.54,"cgc5":5.01,"cgc5_5":5.01,"cgc6":6.32,"cgc6_5":6.32,"cgc7":6.32,"cgc7_5":7.12,"cgc8":7.64,"cgc8_5":7.64,"cgc9":9.0,"cgc9_5":11.5,"cgc10":14.4,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.11,"bgs8_5":8.68,"bgs9":15.29,"bgs9_5":23.5,"bgs10":93.96},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/526649_in_800x800.jpg",
-    "gradedReal": ["psa4","psa8","psa9","psa10","cgc9","cgc9_5","cgc10","bgs9","bgs9_5"]
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 41.64,
+    "graded": {"psa10":180,"psa9":33},
+    "gradedSales": {
+     "psa10": 8,
+     "psa9": 6
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/526655_in_800x800.jpg",
+    "gradedReal": ["psa9","psa10"]
    }
   ],
   "pickOnePromo": false,
@@ -50964,11 +51067,12 @@
     "num": "MEP 070",
     "setName": "Mega Evolution Black Star Promos",
     "rarity": "Promo",
-    "variant": "Holo",
-    "market": 1.66,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":9.18,"psa5":9.18,"psa6":9.49,"psa7":13.15,"psa8":18.4,"psa9":19.24,"psa10":108.37,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.71,"cgc5_5":6.92,"cgc6":7.47,"cgc6_5":7.47,"cgc7":8.4,"cgc7_5":8.4,"cgc8":8.4,"cgc8_5":11.0,"cgc9":11.0,"cgc9_5":12.0,"cgc10":16.8,"bgs1":5.5,"bgs1_5":5.5,"bgs2":5.5,"bgs2_5":5.5,"bgs3":5.5,"bgs3_5":5.5,"bgs4":5.5,"bgs4_5":5.5,"bgs5":5.5,"bgs5_5":5.5,"bgs6":5.5,"bgs6_5":5.5,"bgs7":5.5,"bgs7_5":5.5,"bgs8":5.5,"bgs8_5":5.5,"bgs9":16.5,"bgs9_5":19.7,"bgs10":81.41},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/685562_in_800x800.jpg",
-    "gradedReal": ["psa8","psa9","psa10","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs8_5","bgs9","bgs9_5"]
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 29.1,
+    "graded": {},
+    "gradedSales": {},
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/685563_in_800x800.jpg",
+    "gradedReal": []
    }
   ],
   "pickOnePromo": false,
@@ -51037,11 +51141,15 @@
     "num": "MEP 022",
     "setName": "Mega Evolution Black Star Promos",
     "rarity": "Promo",
-    "variant": "Holo",
-    "market": 1.82,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":6.5,"psa8":11.28,"psa9":14.29,"psa10":109.03,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":3.25,"cgc6_5":3.25,"cgc7":3.25,"cgc7_5":4.67,"cgc8":4.67,"cgc8_5":4.67,"cgc9":4.9,"cgc9_5":12.5,"cgc10":13.75,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":10.0,"bgs9_5":11.28,"bgs10":58.36},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/666538_in_800x800.jpg",
-    "gradedReal": ["psa7","psa8","psa9","psa10","cgc7","cgc8_5","cgc9","cgc9_5","cgc10","bgs9","bgs9_5"]
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 28.75,
+    "graded": {"psa10":750,"psa9":13.5},
+    "gradedSales": {
+     "psa10": 3,
+     "psa9": 3
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/665053_in_800x800.jpg",
+    "gradedReal": ["psa9","psa10"]
    }
   ],
   "pickOnePromo": false,
@@ -51129,11 +51237,12 @@
     "num": "MEP 088",
     "setName": "Mega Evolution Black Star Promos",
     "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.76,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.93,"psa7":14.8,"psa8":16.71,"psa9":18.5,"psa10":574.75,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":6.65,"cgc5_5":7.35,"cgc6":7.35,"cgc6_5":7.5,"cgc7":7.5,"cgc7_5":7.5,"cgc8":9.6,"cgc8_5":9.6,"cgc9":13.2,"cgc9_5":25.5,"cgc10":26.78,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.08,"bgs8_5":7.57,"bgs9":8.0,"bgs9_5":8.0,"bgs10":87.43},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/706193_in_800x800.jpg",
-    "gradedReal": ["psa9","psa10","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","bgs9_5"]
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 20.66,
+    "graded": {},
+    "gradedSales": {},
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/706199_in_800x800.jpg",
+    "gradedReal": []
    }
   ],
   "pickOnePromo": false,
@@ -51314,11 +51423,15 @@
     "num": "SVP 014",
     "setName": "SVP Black Star Promos",
     "rarity": "Promo",
-    "variant": "Holo",
-    "market": 4.21,
-    "graded": {"psa1":6.59,"psa2":6.59,"psa3":6.59,"psa4":7.5,"psa5":9.95,"psa6":10.66,"psa7":11.62,"psa8":11.62,"psa9":19.29,"psa10":90.5,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.63,"cgc5":4.86,"cgc5_5":7.21,"cgc6":7.31,"cgc6_5":7.31,"cgc7":9.12,"cgc7_5":9.6,"cgc8":10.24,"cgc8_5":10.24,"cgc9":10.25,"cgc9_5":13.5,"cgc10":22.2,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.46,"bgs8_5":12.0,"bgs9":16.2,"bgs9_5":22.76,"bgs10":88.26},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/490721_in_800x800.jpg",
-    "gradedReal": ["psa4","psa8","psa9","psa10","cgc7_5","cgc9","cgc9_5","cgc10","bgs8_5","bgs9"]
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 51.86,
+    "graded": {"psa10":1318.23,"psa9":63},
+    "gradedSales": {
+     "psa10": 2,
+     "psa9": 7
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/490725_in_800x800.jpg",
+    "gradedReal": ["psa9","psa10"]
    }
   ],
   "pickOnePromo": false,
@@ -51356,11 +51469,15 @@
     "num": "SVP 013",
     "setName": "SVP Black Star Promos",
     "rarity": "Promo",
-    "variant": "Holo",
-    "market": 5.21,
-    "graded": {"psa1":10.5,"psa2":10.5,"psa3":10.5,"psa4":13.51,"psa5":14.0,"psa6":14.0,"psa7":14.0,"psa8":14.0,"psa9":22.87,"psa10":96.84,"cgc1":4.31,"cgc1_5":4.31,"cgc2":4.31,"cgc2_5":4.31,"cgc3":4.31,"cgc3_5":4.31,"cgc4":4.31,"cgc4_5":4.31,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":7.33,"cgc7":7.33,"cgc7_5":8.55,"cgc8":8.85,"cgc8_5":10.8,"cgc9":10.8,"cgc9_5":11.78,"cgc10":21.6,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":8.88,"bgs8_5":10.87,"bgs9":14.5,"bgs9_5":59.75,"bgs10":107.77},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/490719_in_800x800.jpg",
-    "gradedReal": ["psa3","psa5","psa8","psa9","psa10","cgc6","cgc8_5","cgc9","cgc9_5","cgc10","bgs9","bgs9_5"]
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 60.91,
+    "graded": {"psa10":382.5,"psa9":45},
+    "gradedSales": {
+     "psa10": 3,
+     "psa9": 9
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/490730_in_800x800.jpg",
+    "gradedReal": ["psa9","psa10"]
    }
   ],
   "pickOnePromo": false,
@@ -51491,11 +51608,15 @@
     "num": "SVP 129",
     "setName": "SVP Black Star Promos",
     "rarity": "Promo",
-    "variant": "Holo",
-    "market": 1.61,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":7.5,"psa5":7.5,"psa6":7.5,"psa7":10.48,"psa8":13.4,"psa9":15.4,"psa10":62.33,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":7.2,"cgc5_5":7.2,"cgc6":7.2,"cgc6_5":7.2,"cgc7":7.64,"cgc7_5":8.21,"cgc8":8.56,"cgc8_5":9.08,"cgc9":9.6,"cgc9_5":14.8,"cgc10":18.94,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.62,"bgs8_5":7.75,"bgs9":12.71,"bgs9_5":18.44,"bgs10":77.1},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/564137_in_800x800.jpg",
-    "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc5","cgc9","cgc9_5","cgc10"]
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 18.8,
+    "graded": {"psa10":77,"psa9":22.01},
+    "gradedSales": {
+     "psa10": 19,
+     "psa9": 5
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/573720_in_800x800.jpg",
+    "gradedReal": ["psa9","psa10"]
    }
   ],
   "pickOnePromo": false,
@@ -51621,11 +51742,15 @@
     "num": "SVP 141",
     "setName": "SVP Black Star Promos",
     "rarity": "Promo",
-    "variant": "Holo",
-    "market": 2.19,
-    "graded": {"psa1":6.36,"psa2":6.36,"psa3":6.36,"psa4":8.97,"psa5":8.97,"psa6":9.72,"psa7":13.25,"psa8":13.25,"psa9":21.27,"psa10":72.0,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.58,"cgc5":4.78,"cgc5_5":8.24,"cgc6":8.24,"cgc6_5":8.24,"cgc7":8.4,"cgc7_5":8.4,"cgc8":8.4,"cgc8_5":8.4,"cgc9":16.5,"cgc9_5":16.5,"cgc10":19.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.02,"bgs8_5":12.0,"bgs9":15.6,"bgs9_5":21.41,"bgs10":85.98},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/578811_in_800x800.jpg",
-    "gradedReal": ["psa9","psa10","cgc7_5","cgc8_5","cgc9","cgc10","bgs8_5","bgs9"]
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 29.01,
+    "graded": {"psa10":188.59,"psa9":26.5},
+    "gradedSales": {
+     "psa10": 15,
+     "psa9": 13
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/578812_in_800x800.jpg",
+    "gradedReal": ["psa9","psa10"]
    }
   ],
   "pickOnePromo": false,
@@ -51726,6 +51851,29 @@
     "graded": {"psa1":9.9,"psa2":9.9,"psa3":9.9,"psa4":9.9,"psa5":9.9,"psa6":11.5,"psa7":11.5,"psa8":12.54,"psa9":25.95,"psa10":137.37,"cgc1":3.98,"cgc1_5":3.98,"cgc2":3.98,"cgc2_5":3.98,"cgc3":3.98,"cgc3_5":3.98,"cgc4":3.98,"cgc4_5":3.98,"cgc5":6.41,"cgc5_5":6.41,"cgc6":6.41,"cgc6_5":6.83,"cgc7":6.83,"cgc7_5":8.4,"cgc8":8.4,"cgc8_5":8.4,"cgc9":10.31,"cgc9_5":11.4,"cgc10":24.5,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.37,"bgs8_5":8.5,"bgs9":10.0,"bgs9_5":30.0,"bgs10":86.59},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/594386_in_800x800.jpg",
     "gradedReal": ["psa6","psa8","psa9","psa10","cgc7_5","cgc8_5","cgc9","cgc9_5","cgc10","bgs8_5","bgs9","bgs9_5"]
+   },
+   {
+    "name": "Magneton",
+    "num": "SVP 159",
+    "setName": "SVP Black Star Promos",
+    "rarity": "Promo",
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 53.9,
+    "graded": {"psa10":132.47,"psa9":27,"psa8":12.54,"psa6":10,"cgc10":30.51,"cgc9_5":12.5,"cgc9":3.25,"bgs9_5":30,"bgs9":10,"bgs8_5":8.5},
+    "gradedSales": {
+     "psa10": 818,
+     "psa9": 675,
+     "psa8": 112,
+     "psa6": 3,
+     "cgc10": 119,
+     "cgc9_5": 12,
+     "cgc9": 41,
+     "bgs9_5": 14,
+     "bgs9": 23,
+     "bgs8_5": 3
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/594468_in_800x800.jpg",
+    "gradedReal": ["bgs8_5","bgs9","bgs9_5","cgc9","cgc9_5","cgc10","psa6","psa8","psa9","psa10"]
    }
   ],
   "pickOnePromo": false,
@@ -52073,11 +52221,15 @@
     "num": "SVP 098",
     "setName": "SVP Black Star Promos",
     "rarity": "Promo",
-    "variant": "Holo",
-    "market": 1.79,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":9.61,"psa5":9.61,"psa6":9.61,"psa7":10.5,"psa8":10.5,"psa9":15.25,"psa10":99.5,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.38,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":7.76,"cgc7_5":8.4,"cgc8":8.4,"cgc8_5":8.4,"cgc9":8.4,"cgc9_5":14.1,"cgc10":19.3,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":7.27,"bgs9":19.99,"bgs9_5":19.99,"bgs10":81.24},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/543948_in_800x800.jpg",
-    "gradedReal": ["psa8","psa9","psa10","cgc6_5","cgc9","cgc9_5","cgc10","bgs9"]
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 36.12,
+    "graded": {"psa10":306.31,"psa9":34.33},
+    "gradedSales": {
+     "psa10": 3,
+     "psa9": 4
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/543949_in_800x800.jpg",
+    "gradedReal": ["psa9","psa10"]
    }
   ],
   "pickOnePromo": false,
@@ -52115,11 +52267,15 @@
     "num": "SVP 097",
     "setName": "SVP Black Star Promos",
     "rarity": "Promo",
-    "variant": "Holo",
-    "market": 2.93,
-    "graded": {"psa1":6.26,"psa2":6.26,"psa3":6.26,"psa4":10.66,"psa5":10.66,"psa6":10.66,"psa7":13.57,"psa8":13.8,"psa9":22.49,"psa10":75.5,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.51,"cgc5_5":6.59,"cgc6":7.27,"cgc6_5":7.41,"cgc7":9.33,"cgc7_5":9.33,"cgc8":9.6,"cgc8_5":9.6,"cgc9":9.6,"cgc9_5":9.99,"cgc10":27.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":7.66,"bgs9":14.78,"bgs9_5":22.49,"bgs10":90.16},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/543946_in_800x800.jpg",
-    "gradedReal": ["psa8","psa9","psa10","cgc9","cgc9_5","cgc10"]
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 33.6,
+    "graded": {"psa10":613.05,"psa9":28.36},
+    "gradedSales": {
+     "psa10": 8,
+     "psa9": 9
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/543947_in_800x800.jpg",
+    "gradedReal": ["psa9","psa10"]
    }
   ],
   "pickOnePromo": false,
@@ -52188,11 +52344,15 @@
     "num": "SVP 123",
     "setName": "SVP Black Star Promos",
     "rarity": "Promo",
-    "variant": "Holo",
-    "market": 1.22,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":8.04,"psa5":8.25,"psa6":8.85,"psa7":11.0,"psa8":11.0,"psa9":17.5,"psa10":46.0,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.12,"cgc5_5":6.3,"cgc6":6.3,"cgc6_5":6.3,"cgc7":8.1,"cgc7_5":8.1,"cgc8":8.6,"cgc8_5":8.6,"cgc9":9.6,"cgc9_5":11.8,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":7.15,"bgs9":13.0,"bgs9_5":17.0,"bgs10":71.94},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/552785_in_800x800.jpg",
-    "gradedReal": ["psa6","psa8","psa9","psa10","cgc7","cgc8","cgc9","cgc9_5","cgc10","bgs9"]
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 21.21,
+    "graded": {"psa10":295,"psa9":30.5},
+    "gradedSales": {
+     "psa10": 10,
+     "psa9": 8
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/552786_in_800x800.jpg",
+    "gradedReal": ["psa9","psa10"]
    }
   ],
   "pickOnePromo": false,
@@ -52352,17 +52512,6 @@
   ],
   "promos": [
    {
-    "name": "Thundurus",
-    "num": "SVP 209",
-    "setName": "SVP Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 1.53,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":7.63,"psa5":8.01,"psa6":8.23,"psa7":14.5,"psa8":14.7,"psa9":16.75,"psa10":89.66,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.08,"cgc5_5":6.24,"cgc6":6.68,"cgc6_5":6.68,"cgc7":8.25,"cgc7_5":10.2,"cgc8":10.2,"cgc8_5":10.2,"cgc9":10.7,"cgc9_5":10.7,"cgc10":14.0,"bgs1":3.25,"bgs1_5":3.25,"bgs2":3.25,"bgs2_5":3.25,"bgs3":3.25,"bgs3_5":3.25,"bgs4":3.25,"bgs4_5":3.25,"bgs5":3.25,"bgs5_5":3.25,"bgs6":3.25,"bgs6_5":3.25,"bgs7":3.25,"bgs7_5":3.25,"bgs8":3.25,"bgs8_5":3.25,"bgs9":15.95,"bgs9_5":19.91,"bgs10":71.83},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/644833_in_800x800.jpg",
-    "gradedReal": ["psa5","psa7","psa8","psa9","psa10","cgc7_5","cgc9","cgc10","bgs8_5","bgs9"]
-   },
-   {
     "name": "Tornadus",
     "num": "SVP 210",
     "setName": "SVP Black Star Promos",
@@ -52372,6 +52521,20 @@
     "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":7.62,"psa6":10.0,"psa7":10.0,"psa8":10.0,"psa9":10.02,"psa10":46.25,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.39,"cgc5_5":4.92,"cgc6":5.4,"cgc6_5":5.4,"cgc7":6.0,"cgc7_5":6.0,"cgc8":7.35,"cgc8_5":7.66,"cgc9":8.2,"cgc9_5":8.95,"cgc10":25.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.2,"bgs8_5":8.5,"bgs9":11.21,"bgs9_5":19.5,"bgs10":68.29},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/644835_in_800x800.jpg",
     "gradedReal": ["psa6","psa9","psa10","cgc7_5","cgc8","cgc9","cgc10","bgs8","bgs8_5","bgs9_5"]
+   },
+   {
+    "name": "Tornadus",
+    "num": "SVP 210",
+    "setName": "SVP Black Star Promos",
+    "rarity": "Promo",
+    "variant": "Holo · Pokémon Center Stamp",
+    "market": 14.49,
+    "graded": {"psa8":16.4},
+    "gradedSales": {
+     "psa8": 3
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/644836_in_800x800.jpg",
+    "gradedReal": ["psa8"]
    }
   ],
   "pickOnePromo": false,

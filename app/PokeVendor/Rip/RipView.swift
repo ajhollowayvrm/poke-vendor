@@ -3,6 +3,8 @@ import SwiftUI
 struct RipView: View {
     @State var model: RipModel
     let onClose: () -> Void
+    /// A rip on a live stream shows the live layer: the viewers, chat, and floating reactions.
+    let live: LiveRip?
 
     /// `onHits` gets every hit of the rip when the screen closes. A live stream uses it.
     /// `session.recording` films the rip for these series. A filmed rip allows Normal and Fast only, as on a live stream.
@@ -12,6 +14,13 @@ struct RipView: View {
     init(session: RipSession, store: GameStore, allowedModes: [RipMode] = RipMode.allCases,
          onHits: (([RipCard], String?) -> Void)? = nil, onClose: @escaping () -> Void) {
         let shipOrder = session.shipOrder
+        var live = session.live
+        #if DEBUG
+        // Screenshot aid: `-live` shows the live layer on any rip.
+        if live == nil, ProcessInfo.processInfo.arguments.contains("-live") { live = LiveRip(viewers: 240) }
+        #endif
+        self.live = live
+        _liveViewers = State(initialValue: live?.viewers ?? 0)
         let model = session.model.model ?? Self.makeModel(session, store: store, allowedModes: allowedModes)
         session.model.model = model
         _model = State(initialValue: model)
@@ -101,6 +110,10 @@ struct RipView: View {
     @State var wobbleCount = 0
     /// The width over the height of the pack photo. The cards inside the pack must be narrower than it.
     @State var packPhotoAspect: CGFloat?
+    /// The live layer: the chat lines that show, the reaction bursts, and the viewer count.
+    @State var liveLines: [LiveLine] = []
+    @State var liveBursts: [ReactionBurst] = []
+    @State var liveViewers = 0
     /// The last tremble of a sealed pack with a tell.
     @State private var trembleAt: Date?
 
@@ -285,6 +298,11 @@ struct RipView: View {
                         .zIndex(500)
                 }
 
+                if live != nil, model.phase != .unbox {
+                    liveLayer(layout)
+                        .zIndex(380)
+                }
+
                 if let inspecting {
                     InspectView(card: inspecting, drag: inspectDrag, width: min(geo.size.width * 0.78, 360))
                         .transition(.opacity)
@@ -352,6 +370,13 @@ struct RipView: View {
             }
         }
         .onChange(of: model.lastReveal) { _, reveal in
+            if live != nil, let card = reveal?.card {
+                let wait = Self.revealDelay + revealExtra
+                Task {
+                    try? await Task.sleep(for: .milliseconds(wait))
+                    liveReact(to: card)
+                }
+            }
             guard let card = reveal?.card, card.hitTier >= .medium else { return }
             let wait = Self.revealDelay + revealExtra
             Task {
