@@ -118,6 +118,17 @@ struct StatusBox: View {
                     Button("Leave hold") { store.releaseHold([id]) }
                         .buttonStyle(.bordered)
                 }
+            case .inGiveaway(let end):
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("The prize of your social giveaway · the draw is at End Day on day \(end + 1)").font(.subheadline)
+                    if let g = store.giveaway {
+                        Text("\(g.entries.formatted()) entries · +\(g.gained) followers so far").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    }
+                    Text("A cancelled giveaway costs trust, and every follower it brought leaves.").font(.caption).foregroundStyle(Theme.muted)
+                    Button("Cancel the giveaway") { store.cancelGiveaway(); Haptics.loss() }
+                        .buttonStyle(.bordered)
+                        .tint(Theme.orange)
+                }
             case .inPsaBox:
                 VStack(alignment: .leading, spacing: 6) {
                     Text("In your grading box · \(store.psaBox.count) card\(store.psaBox.count == 1 ? "" : "s") for the next grading order").font(.subheadline)

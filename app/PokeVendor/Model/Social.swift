@@ -13,8 +13,10 @@ enum PostType: String, Codable, CaseIterable, Hashable {
     case short = "Short"
     /// A reply to a callout (docs/35-callouts.md). It posts from the reply sheet, not from the new post sheet.
     case response = "Response"
+    /// A giveaway of one item (docs/58-social-giveaway.md). It posts from its own picker, then runs for days.
+    case giveaway = "Giveaway"
 
-    var needsItem: Bool { self == .pullReveal || self == .collectionFlex || self == .forSale }
+    var needsItem: Bool { self == .pullReveal || self == .collectionFlex || self == .forSale || self == .giveaway }
     var needsShow: Bool { self == .showPromo }
 }
 
@@ -61,6 +63,10 @@ struct SocialState: Codable, Hashable {
     var offers: [SponsorOffer] = []
     var analytics = false
     var lastPostDay = 0
+    /// The giveaway that runs now, and the start day of the last one (docs/58-social-giveaway.md). Optional, so old
+    /// saves still load.
+    var giveaway: SocialGiveaway?
+    var lastGiveawayDay: Int?
 }
 
 enum FollowerTier {
@@ -141,13 +147,16 @@ extension GameStore {
         case .sponsored: 0.8
         case .showPromo: 0.9
         case .stream, .short, .response: 1.0
+        // People want a free item: a bigger prize draws more (docs/58-social-giveaway.md).
+        case .giveaway: 1.2 + min(2.0, log10(value + 1) * 0.8)
         }
     }
 
-    /// A quick post: a free action (docs/06-social-media.md, Quick posts).
+    /// A quick post: a free action (docs/06-social-media.md, Quick posts). `reachFactor` and `gainFactor` change the
+    /// reach and the follower limit (a giveaway).
     @discardableResult
     func post(_ type: PostType, subject: String?, value: Double, saleCardID: UUID? = nil, salePrice: Double? = nil,
-              showID: UUID? = nil) -> SocialPost? {
+              showID: UUID? = nil, reachFactor: Double = 1, gainFactor: Double = 1) -> SocialPost? {
         guard hasAccount else { return nil }
         var s = data.social
         let today = data.day
@@ -158,12 +167,13 @@ extension GameStore {
         var luck = exp((Double.random(in: -1...1) + Double.random(in: -1...1)) / 2 * 0.5)
         if Double.random(in: 0..<1) < 0.02 { luck *= Double.random(in: 8...20) }
         let base = 40 + Double(s.followers) * 0.35
-        let reach = base * quality * timing * luck * (1 - s.burnout * 0.7) * (0.4 + s.authenticity) * productionQuality
+        let reach = base * quality * timing * luck * (1 - s.burnout * 0.7) * (0.4 + s.authenticity) * productionQuality * reachFactor
         let views = max(1, Int(reach))
         let gainRate = 0.02 * (quality - 0.7) * (0.5 + s.authenticity)
         // Only the first posts of a day gain followers, and one post gains a small share of the audience. A viral post gains more.
         let postsToday = s.posts.filter { $0.day == today }.count
         let gainLimit = max(Balance.postGainFloor, Double(s.followers) * Balance.postGainShare) * (luck >= 5 ? Balance.postViralGain : 1)
+            * gainFactor
         let gain = postsToday >= Balance.postsWithGain ? 0 : min(gainLimit, Double(views) * gainRate)
         let change = Int(gain.rounded()) - (s.burnout > 0.8 ? Int(Double(s.followers) * 0.01) : 0)
         let likes = Int(Double(views) * Double.random(in: 0.04...0.12) * min(2, quality))

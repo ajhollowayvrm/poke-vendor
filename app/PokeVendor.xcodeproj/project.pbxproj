@@ -88,6 +88,7 @@
 		33231DFA7628DA76FB2F9107 /* supreme-victors.json in Resources */ = {isa = PBXBuildFile; fileRef = 3300530D0D241B426A6EF827 /* supreme-victors.json */; };
 		336B3AF3DB9F360F1F2186A5 /* BoxContents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 915F98D6A385AE0C6AD57D98 /* BoxContents.swift */; };
 		351DC793C3969007906440D0 /* neo-genesis.json in Resources */ = {isa = PBXBuildFile; fileRef = D94C7BEAEDFB974E1CE01EE2 /* neo-genesis.json */; };
+		3605269C58C497D2247F9B7C /* Giveaway.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2D148AC16F5C819FD77FC33 /* Giveaway.swift */; };
 		36AB26CDEBC9E7E4B8CF79D8 /* 151.json in Resources */ = {isa = PBXBuildFile; fileRef = F608F1C0EB11E6D8282E4752 /* 151.json */; };
 		36E3C77980CF4B7B642EC5A3 /* jungle-1st-edition.json in Resources */ = {isa = PBXBuildFile; fileRef = 6F8350F19FCD62A934D4409F /* jungle-1st-edition.json */; };
 		388EDFCE5AEA4B78871B2D4C /* neo-destiny-1st-edition.json in Resources */ = {isa = PBXBuildFile; fileRef = 3CBB15631162BD3EB2FBA5F2 /* neo-destiny-1st-edition.json */; };
@@ -660,6 +661,7 @@
 		BEE883B7CE36E2F72E9892DA /* shining-fates.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "shining-fates.json"; sourceTree = "<group>"; };
 		BFDE58CA33D37B69E7FAA730 /* RetailOnline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RetailOnline.swift; sourceTree = "<group>"; };
 		C2C4C4C911F2B838DDE4AB9E /* phantasmal-flames.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "phantasmal-flames.json"; sourceTree = "<group>"; };
+		C2D148AC16F5C819FD77FC33 /* Giveaway.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Giveaway.swift; sourceTree = "<group>"; };
 		C3BCA4C74E6FDCE0E761604E /* WholesaleViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WholesaleViews.swift; sourceTree = "<group>"; };
 		C48C1D5FF1B74BD664CD16E2 /* dragon-vault.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "dragon-vault.json"; sourceTree = "<group>"; };
 		C4F98CB3456C827B5A8ED154 /* AuctionBuying.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuctionBuying.swift; sourceTree = "<group>"; };
@@ -1022,6 +1024,7 @@
 				72B8DDD2771C5F7B9863D6CE /* GameCalendar.swift */,
 				38152100E3F21C13B7C61E1B /* GameStore.swift */,
 				4B1D85597836B370B32E25FC /* GarageSales.swift */,
+				C2D148AC16F5C819FD77FC33 /* Giveaway.swift */,
 				FB5203F6759EAD53285517DF /* GradingBills.swift */,
 				9A3F8FDD2CE737F599D33A89 /* Haggling.swift */,
 				8C1C82D408D4F30BED8B9FB3 /* Hold.swift */,
@@ -1524,6 +1527,7 @@
 				57856FEC663D96592E925B4F /* GameStore.swift in Sources */,
 				8A7B672CD6647283B94B2B24 /* GameTests.swift in Sources */,
 				4186AB00830515F6A83B0998 /* GarageSales.swift in Sources */,
+				3605269C58C497D2247F9B7C /* Giveaway.swift in Sources */,
 				89C4B8ACC7A54E65505D7B2C /* GoView.swift in Sources */,
 				97A57C396463BC3FEA38FC13 /* GoalsMarketViews.swift in Sources */,
 				CFA9A400E36F9BDCB899F821 /* GoodsDetailSheet.swift in Sources */,

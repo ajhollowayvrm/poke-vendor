@@ -490,6 +490,9 @@ enum ItemStatus: Codable, Hashable {
     /// Held to wait for a better price (Model/Hold.swift). It stays home, out of the regular tabs, and no sell path offers it.
     /// `market` is the market price on the day the hold started.
     case onHold(since: Int, market: Double)
+    /// The prize of a social giveaway until the draw at End Day on `endDay` (Model/Giveaway.swift). It stays home, and
+    /// no sell path offers it.
+    case inGiveaway(endDay: Int)
 
     /// A listing that the player can take down: any listing except a running eBay auction.
     var isRemovableListing: Bool {
@@ -514,6 +517,7 @@ enum ItemStatus: Codable, Hashable {
         case .inPsaBox: "IN YOUR GRADING BOX"
         case .rented(let r): r.spot == .booth ? "IN YOUR BOOTH" : "IN YOUR SHOWCASE"
         case .onHold: "ON HOLD"
+        case .inGiveaway(let end): "GIVEAWAY · DRAW DAY \(end + 1)"
         }
     }
 }

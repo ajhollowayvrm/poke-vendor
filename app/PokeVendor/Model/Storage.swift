@@ -90,7 +90,7 @@ extension GameStore {
     private func atHome(_ status: ItemStatus?) -> Bool {
         guard let status else { return true }
         switch status {
-        case .listed, .openedAtShop, .onHold: return true
+        case .listed, .openedAtShop, .onHold, .inGiveaway: return true
         default: return false
         }
     }

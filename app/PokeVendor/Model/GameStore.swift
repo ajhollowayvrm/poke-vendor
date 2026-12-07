@@ -1745,6 +1745,7 @@ final class GameStore {
         lines += lotOrdersEndDay()
         refreshEbayLots()
         lines += advanceSocial()
+        lines += giveawayEndDay()
         scheduleShows()
         scheduleSales()
         lines += relationshipsEndDay()

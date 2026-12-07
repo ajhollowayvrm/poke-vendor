@@ -69,6 +69,7 @@ final class GameTests {
         timed("hold", holdTest)
         timed("card", creditCardTest)
         timed("package", packageOffer)
+        timed("giveaway", socialGiveaway)
         timed("register", registerSales)
         timed("walletBills", walletBills)
         timed("masterChase", masterSetChase)
@@ -3867,6 +3868,49 @@ final class GameTests {
     }
 
     // MARK: - Package offers at the store counter
+
+    /// A social giveaway holds its prize for 3 days, then the draw gives it away, pays the shipping, and the hunters
+    /// leave. Only one runs at a time, a cancel puts the item back, and a known fake cannot be the prize.
+    private func socialGiveaway() {
+        fresh()
+        let prints = SetLibrary.set("prismatic-evolutions").prints.filter { ($0.market ?? 0) > 30 && ($0.market ?? 0) < 200 }
+        guard prints.count >= 3 else { return check(false, "no cards for the giveaway test") }
+        for p in prints.prefix(3) {
+            store.data.raw.append(OwnedCard(print: p, setSlug: "prismatic-evolutions", acquired: .now, paid: 40, ripID: nil, acquiredDay: store.day))
+        }
+        let ids = store.data.raw.suffix(3).map(\.id)
+        if let i = store.data.raw.firstIndex(where: { $0.id == ids[2] }) {
+            store.data.raw[i].fake = .bootleg
+            store.data.raw[i].fakeKnown = true
+        }
+        let pool = Set(store.giveawayCandidates.map(\.id))
+        check(pool.contains(ids[0]) && !pool.contains(ids[2]), "the giveaway picker offered a known fake or left out a free card")
+        let followers = store.social.followers, opened = store.data.openedPaid
+        guard store.startGiveaway(ids[0]) != nil, let g = store.giveaway else { return check(false, "the giveaway did not start") }
+        check(GameStore.isInGiveaway(store.card(ids[0])?.status) && g.endDay == store.day + Balance.giveawayDays - 1,
+              "the prize did not get the giveaway status and the draw day")
+        check(store.social.followers - followers == g.gained, "the giveaway post did not record the followers it brought")
+        check(store.startGiveaway(ids[1]) == nil && store.giveawayBlock != nil, "a second giveaway started while one runs")
+        check(!store.giveawayCandidates.contains { $0.id == ids[0] }, "the prize is still offered for another post")
+        for _ in 0..<(Balance.giveawayDays - 1) { store.endDay() }
+        check(store.giveaway?.itemID == ids[0] && store.card(ids[0]) != nil, "the giveaway drew before its last day")
+        store.endDay()
+        check(store.giveaway == nil && store.card(ids[0]) == nil, "the draw did not give the prize away")
+        check(abs(store.data.openedPaid - opened - 40) < 0.01, "the prize's cost did not go to the costs")
+        check(store.data.ledger.contains { $0.category == .businessCosts && $0.label.hasPrefix("Giveaway shipping") },
+              "the draw did not pay the shipping")
+        check(abs(GameStore.hunterShare(prize: 25) - Balance.giveawayHunterBase) < 0.001
+              && GameStore.hunterShare(prize: 250) > GameStore.hunterShare(prize: 25)
+              && GameStore.hunterShare(prize: 1_000_000) <= Balance.giveawayHunterCap, "the hunter share does not grow with the prize")
+        // A second giveaway soon after is tired. A cancel puts the item back and costs trust.
+        check(store.giveawayFatigued && store.giveawayFactor(prize: 50) < 1 && store.giveawayFactor(prize: 5) < store.giveawayFactor(prize: 50),
+              "the fatigue or the cheap prize limit did not cut the giveaway")
+        let trust = store.social.authenticity
+        guard store.startGiveaway(ids[1]) != nil else { return check(false, "the second giveaway did not start") }
+        store.cancelGiveaway()
+        check(store.giveaway == nil && store.card(ids[1])?.status == nil && store.social.authenticity < trust,
+              "a cancelled giveaway did not free the item or cost trust")
+    }
 
     /// A seller at the store takes counter stock plus cash when the value reaches their lowest price, and not under it.
     private func packageOffer() {

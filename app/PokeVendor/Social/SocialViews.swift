@@ -33,6 +33,7 @@ struct SocialHubView: View {
                         .buttonStyle(.bordered)
                         .controlSize(.large)
                     }
+                    if let g = store.giveaway { GiveawayCard(giveaway: g) }
                     ShortsSection()
                     if !store.data.callouts.open.isEmpty || !store.activeRecords.isEmpty { CalloutsSection() }
                     inbox
@@ -277,6 +278,7 @@ struct NewPostSheet: View {
         case .pullReveal: return cards.filter(\.pulled).sorted { $0.seen > $1.seen }
         case .collectionFlex: return (cards + sealed).sorted { $0.seen > $1.seen }
         case .forSale: return cards.filter(\.free).sorted { $0.seen > $1.seen }
+        case .giveaway: return store.giveawayCandidates
         default: return []
         }
     }
@@ -301,6 +303,9 @@ struct NewPostSheet: View {
                         }
                         if store.activeDeal != nil {
                             Button(PostType.sponsored.rawValue) { type = .sponsored }
+                        }
+                        if store.giveawayBlock == nil {
+                            Button(PostType.giveaway.rawValue) { type = .giveaway }
                         }
                     }
                 } else if let t = type, t.needsShow, show == nil {
@@ -338,6 +343,9 @@ struct NewPostSheet: View {
                             Text("More people come to your table at that show. Book a table there to make it count.")
                                 .font(.caption).foregroundStyle(Theme.muted)
                         }
+                        if t == .giveaway, let subject {
+                            GiveawayTerms(prize: subject.value, sealed: !subject.isCard)
+                        }
                         if t == .forSale {
                             HStack {
                                 Slider(value: $percent, in: 70...140, step: 1)
@@ -347,7 +355,11 @@ struct NewPostSheet: View {
                                 .font(.caption)
                                 .foregroundStyle(Theme.muted)
                         }
-                        Button("Post") {
+                        Button(t == .giveaway ? "Post the giveaway" : "Post") {
+                            if t == .giveaway {
+                                result = subject.flatMap { store.startGiveaway($0.id) }
+                                return
+                            }
                             result = store.post(t, subject: subject?.name ?? show?.name, value: subject?.value ?? 0,
                                                 saleCardID: t == .forSale ? subject?.id : nil,
                                                 salePrice: t == .forSale ? salePrice : nil, showID: show?.id)
@@ -360,6 +372,55 @@ struct NewPostSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(result == nil ? "Cancel" : "Close") { dismiss() } }
             }
+        }
+    }
+}
+
+/// What a giveaway costs and brings, before the player posts it (docs/58-social-giveaway.md).
+private struct GiveawayTerms: View {
+    @Environment(GameStore.self) private var store
+    let prize: Double
+    let sealed: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("People enter for \(Balance.giveawayDays) days. The draw is at End Day on day \(store.day + Balance.giveawayDays). Until then, the item cannot sell.")
+            Text("You give the item away and pay about \(money(Balance.shippingCost(for: prize, sealed: sealed))) to ship it.")
+            Text("About \(Int(GameStore.hunterShare(prize: prize) * 100))% of the new followers are giveaway hunters. They unfollow after the draw.")
+            if prize < Balance.giveawayMinPrize {
+                Text("A prize under \(money(Balance.giveawayMinPrize)) gets almost no entries.").foregroundStyle(Theme.orange)
+            }
+            if store.giveawayFatigued {
+                Text("Your last giveaway was less than \(Balance.giveawayFatigueDays) days ago. Your followers are tired of giveaways, so this one reaches fewer people.")
+                    .foregroundStyle(Theme.orange)
+            }
+        }
+        .font(.caption)
+        .foregroundStyle(Theme.muted)
+    }
+}
+
+/// The giveaway that runs now, on the social hub.
+struct GiveawayCard: View {
+    @Environment(GameStore.self) private var store
+    let giveaway: SocialGiveaway
+
+    var body: some View {
+        DetailBox(title: "Giveaway") {
+            HStack {
+                Text(giveaway.name).font(.subheadline.weight(.semibold))
+                Spacer()
+                Text(giveaway.endDay == store.day ? "Draw tonight" : "Draw day \(giveaway.endDay + 1)")
+                    .font(.caption.monospaced()).foregroundStyle(Theme.cyan)
+            }
+            Text("\(giveaway.entries.formatted()) entries · +\(giveaway.gained) followers so far")
+                .font(.caption.monospaced())
+            Text("About \(Int(GameStore.hunterShare(prize: giveaway.value) * 100))% of them unfollow after the draw.")
+                .font(.caption).foregroundStyle(Theme.muted)
+            Button("Cancel the giveaway") { store.cancelGiveaway(); Haptics.loss() }
+                .buttonStyle(.bordered)
+                .tint(Theme.orange)
+                .controlSize(.small)
         }
     }
 }
