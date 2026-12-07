@@ -83,6 +83,7 @@ final class GameTests {
         timed("clock", clockText)
         timed("vlog", vlogKeeps)
         timed("whatnotUse", whatnotUse)
+        timed("tradeCashCap", tradeCashCap)
         timed("savedPrints", savedPrints)
         timed("costOfLiving", costOfLiving)
         timed("bank", bankAccounts)
@@ -1081,6 +1082,13 @@ final class GameTests {
         d.ripShip.banReason = "a product integrity callout"
         GameStore.repairWhatnotUse(&d)
         check(d.ripShip.bannedUntil == d.day + 20, "whatnot: the repair lifted the ban of a Whatnot seller")
+    }
+
+    /// A trader's cash cap rounds down, so "I don't have $81 on me. I can add $81 at most." cannot happen.
+    private func tradeCashCap() {
+        check(ShowSession.roundDown(80.9) == 80 && ShowSession.roundDown(15.3) == 15.25 && ShowSession.roundDown(81) == 81,
+              "trade cash: roundDown is wrong (\(ShowSession.roundDown(80.9)), \(ShowSession.roundDown(15.3)))")
+        check(ShowSession.round(81.48) > ShowSession.roundDown(80.9), "trade cash: a need over the cap rounds to the cap")
     }
 
     private func listLines() {

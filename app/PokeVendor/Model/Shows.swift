@@ -1359,6 +1359,12 @@ final class ShowSession {
         value >= 20 ? value.rounded() : (value * 4).rounded() / 4
     }
 
+    /// The most cash that someone can add: their limit, rounded down in the same steps as `round`. Rounding the limit
+    /// to the nearest step could go over it.
+    static func roundDown(_ value: Double) -> Double {
+        value >= 20 ? value.rounded(.down) : (value * 4).rounded(.down) / 4
+    }
+
     // MARK: Setup
 
     var stockItems: [ShowItem] {
@@ -2515,6 +2521,17 @@ final class ShowSession {
     /// trader did not ask for it.
     func extraValue(_ item: ShowItem) -> Double { item.market * Balance.traderExtraShare }
 
+    /// The quotes of the trade, for the screen. The trade itself uses the real values; the player sees the quotes
+    /// (docs/55-quotes.md).
+    func extraQuoted(_ item: ShowItem) -> Double { item.quoted * Balance.traderExtraShare }
+
+    func giveQuoted(_ v: Visitor) -> Double {
+        let given = giveItems(v)
+        return (given.first.map { $0.dealQuoted * baitFactor($0) } ?? 0) + given.dropFirst().reduce(0) { $0 + extraQuoted($1) * baitFactor($1) }
+    }
+
+    func tradeCardsQuoted(_ v: Visitor) -> Double { v.tradeCards.reduce(0) { $0 + $1.seenDeal } }
+
     /// The value of the player's side: the asked item at its deal value, and each extra at `extraValue`.
     func giveValue(_ v: Visitor) -> Double {
         let given = giveItems(v)
@@ -2537,8 +2554,9 @@ final class ShowSession {
         if extra.contains(id) { extra.removeAll { $0 == id } } else { extra.append(id) }
         v.extraGive = extra
         let wanted = giveValue(v) - tradeCardsValue(v) * v.firstOffer / 100
-        v.tradeCash = Self.round(min(v.cashLimit, wanted))
-        v.line = wanted > v.cashLimit + 0.001 ? "That's a lot. I can add \(money(v.tradeCash)) at most."
+        let most = Self.roundDown(v.cashLimit)
+        v.tradeCash = min(most, Self.round(wanted))
+        v.line = Self.round(wanted) > most + 0.001 ? "That's a lot. I can add \(money(v.tradeCash)) at most."
             : v.tradeCash >= 0 ? "Sure. Then I add \(money(v.tradeCash))." : "Sure. Then you add \(money(-v.tradeCash))."
         setCurrent(v)
     }
@@ -2556,9 +2574,10 @@ final class ShowSession {
             v.tradeCards.append(card)
         }
         let cards = tradeCardsValue(v)
-        let wanted = giveValue(v) - cards * valuation / 100
-        v.tradeCash = Self.round(min(v.cashLimit, wanted))
-        v.line = wanted > v.cashLimit + 0.001 ? "Sure, but I don't have that much on me. I can add \(money(v.tradeCash)) at most."
+        let wanted = Self.round(giveValue(v) - cards * valuation / 100)
+        let most = Self.roundDown(v.cashLimit)
+        v.tradeCash = min(most, wanted)
+        v.line = wanted > most + 0.001 ? "Sure, but I don't have that much on me. I can add \(money(v.tradeCash)) at most."
             : v.tradeCash >= 0 ? "Sure. Then I add \(money(v.tradeCash))." : "Sure. Then you add \(money(-v.tradeCash))."
         setCurrent(v)
     }
@@ -2751,9 +2770,11 @@ final class ShowSession {
         let cash = tradeCash(v, valuing: percent)
         let gap = abs(percent - v.minValuation) / 100
         if percent >= v.minValuation - 0.001 {
-            if cash > v.cashLimit + 0.001 {
+            // Compare in the rounded steps that the player sees, so the line never says "$81 … $81".
+            let most = Self.roundDown(v.cashLimit)
+            if cash > most + 0.001 {
                 // The counter is the cards plus all the cash the trader carries. The offer shows it, and Accept takes it.
-                v.tradeCash = Self.round(v.cashLimit)
+                v.tradeCash = most
                 v.line = "I don't have \(money(cash)) on me. I can add \(money(v.tradeCash)) at most."
                 setCurrent(v)
                 spend(2)

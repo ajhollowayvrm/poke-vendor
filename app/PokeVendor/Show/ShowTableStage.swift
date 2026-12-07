@@ -135,14 +135,14 @@ struct TradeSlider: View {
     @State private var credit = false
 
     var body: some View {
-        let cards = session.tradeCardsValue(visitor)
+        let cards = session.tradeCardsQuoted(visitor)
         let cash = session.tradeCash(visitor, valuing: percent)
         let needs = store.masterSetNeeds(Set(visitor.binder.map(\.setSlug)))
         VStack(spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Their cards at \(Int(percent))%").font(.subheadline.monospaced())
                 Spacer()
-                Text(money(ShowSession.round(cards * percent / 100))).font(.headline.monospaced()).contentTransition(.numericText())
+                Text(money(cards * percent / 100)).font(.headline.monospaced()).contentTransition(.numericText())
             }
             if visitor.binder.count > visitor.tradeCards.count || visitor.binder.count > 1 {
                 // Their binder: tap a card to add it to the trade or take it out.
@@ -179,7 +179,7 @@ struct TradeSlider: View {
                                     Image(systemName: on ? "checkmark.circle.fill" : "circle").foregroundStyle(on ? Theme.cyan : Theme.muted)
                                     Text(item.name).font(.caption).lineLimit(1)
                                     Spacer()
-                                    Text(money(session.extraValue(item))).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                    Text(money(session.extraQuoted(item))).font(.caption.monospaced()).foregroundStyle(Theme.muted)
                                 }
                                 .contentShape(Rectangle())
                             }
@@ -202,7 +202,7 @@ struct TradeSlider: View {
                     .foregroundStyle(cash >= 0 ? Theme.green : Theme.orange)
                 Spacer()
                 let given = session.giveItems(visitor)
-                Text(given.count == 1 ? "for your \(money(session.giveValue(visitor))) item" : "for your \(given.count) items · \(money(session.giveValue(visitor)))")
+                Text(given.count == 1 ? "for your \(money(session.giveQuoted(visitor))) item" : "for your \(given.count) items · \(money(session.giveQuoted(visitor)))")
                     .font(.caption.monospaced()).foregroundStyle(Theme.muted)
             }
             if session.canPayCredit, cash < 0 {
