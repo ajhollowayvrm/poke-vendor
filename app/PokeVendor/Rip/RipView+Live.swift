@@ -43,7 +43,7 @@ extension RipView {
                 .padding(.vertical, 4)
                 .background(.black.opacity(0.55), in: Capsule())
                 ForEach(liveLines) { line in
-                    (Text(line.name).foregroundStyle(Theme.cyan).fontWeight(.semibold) + Text(" " + line.text))
+                    Text("\(Text(line.name).foregroundStyle(Theme.cyan).fontWeight(.semibold)) \(line.text)")
                         .font(.system(size: line.loud ? 13 : 11, weight: line.loud ? .bold : .regular))
                         .foregroundStyle(.white)
                         .lineLimit(1)

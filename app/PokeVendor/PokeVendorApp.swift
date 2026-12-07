@@ -11,12 +11,27 @@ struct PokeVendorApp: App {
         URLCache.shared = URLCache(memoryCapacity: 64 << 20, diskCapacity: 512 << 20)
     }
 
+    private var game: some View {
+        HubView()
+            .environment(store)
+            .environment(nav)
+            .preferredColorScheme(.dark)
+    }
+
     var body: some Scene {
         WindowGroup {
-            HubView()
-                .environment(store)
-                .environment(nav)
-                .preferredColorScheme(.dark)
+            #if DEBUG
+            if let i = ProcessInfo.processInfo.arguments.firstIndex(of: "-foils") {
+                let args = ProcessInfo.processInfo.arguments
+                let num = { (k: Int) in k < args.count ? Double(args[k]) : nil }
+                FoilGallery(page: Int(num(i + 1) ?? 0), tilt: (num(i + 2) ?? 0, num(i + 3) ?? 0))
+                    .preferredColorScheme(.dark)
+            } else {
+                game
+            }
+            #else
+            game
+            #endif
         }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { store.saveNow() }

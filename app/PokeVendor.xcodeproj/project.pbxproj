@@ -212,6 +212,7 @@
 		90D63B86C64FE5FAC5353460 /* PrintRuns.swift in Sources */ = {isa = PBXBuildFile; fileRef = E31479E39C7B363F7E989E45 /* PrintRuns.swift */; };
 		916AD6EC6D7E3822A7EAA51E /* CardStoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 693B97517632F808C60DEBC0 /* CardStoreView.swift */; };
 		918C9CA0CCCFAC311B8E8095 /* flashfire.json in Resources */ = {isa = PBXBuildFile; fileRef = 8331C960F48E73F49D7795EA /* flashfire.json */; };
+		91F41334DDF1F0E475D6D3D7 /* FoilGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20B64B0E4E1CBDC1B644E3B0 /* FoilGallery.swift */; };
 		91F76C21C2B3ABFF49543E30 /* Wholesale.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93A0BCABB4AA9FD6C9E14979 /* Wholesale.swift */; };
 		94D4D216B5171391265B5753 /* Vendors.swift in Sources */ = {isa = PBXBuildFile; fileRef = E045FCAD07023E23A8B677B4 /* Vendors.swift */; };
 		95BC6AA92A776C8DAF0608FB /* FlipperViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0678AC2694235093064DEC7 /* FlipperViews.swift */; };
@@ -329,6 +330,7 @@
 		DE127BF53B694C9C1ADE6494 /* pokemon-go.json in Resources */ = {isa = PBXBuildFile; fileRef = 26D896AE01B12460672CC225 /* pokemon-go.json */; };
 		DE2A97B90FEB666FB025C651 /* neo-revelation-1st-edition.json in Resources */ = {isa = PBXBuildFile; fileRef = 4E3B1A90DAD9E3AEDEE99C48 /* neo-revelation-1st-edition.json */; };
 		E1DF8021616BDFAE59B368AF /* ContactsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F3BA8BD31DC2985216CD192 /* ContactsView.swift */; };
+		E20FAC78C0D14E27E65C941F /* CardFinish.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99EC6D3575353F1063ED1DC6 /* CardFinish.swift */; };
 		E2DE7F1C1A266CD5F832269C /* paradox-rift.json in Resources */ = {isa = PBXBuildFile; fileRef = DEC953034EF1E1F20EFEF7D0 /* paradox-rift.json */; };
 		E35DFC53EC82DCEE02ECC9BB /* HubView+Debug.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79825428637090327C8725BE /* HubView+Debug.swift */; };
 		E3EB2628FB161B844BE56FE1 /* TableLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15A32604F844F3E6458391A9 /* TableLayout.swift */; };
@@ -412,6 +414,7 @@
 		1EF3AC3DB36D178D2AA44CF4 /* ShowVendorStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowVendorStage.swift; sourceTree = "<group>"; };
 		1F3BA8BD31DC2985216CD192 /* ContactsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactsView.swift; sourceTree = "<group>"; };
 		201CF0C8665BF1729BF4B106 /* paldean-fates.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "paldean-fates.json"; sourceTree = "<group>"; };
+		20B64B0E4E1CBDC1B644E3B0 /* FoilGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoilGallery.swift; sourceTree = "<group>"; };
 		20D2A072C747DEAB8413196A /* Supplies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Supplies.swift; sourceTree = "<group>"; };
 		22DCF071A80BA4398E968082 /* HubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubView.swift; sourceTree = "<group>"; };
 		23710A2A0152CA9BD54BEE1D /* EarlySim.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarlySim.swift; sourceTree = "<group>"; };
@@ -600,6 +603,7 @@
 		9814967BDC613C1BD5438238 /* StoreConsignment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreConsignment.swift; sourceTree = "<group>"; };
 		9881C74F0228AC7C882E6679 /* Payments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Payments.swift; sourceTree = "<group>"; };
 		99D48054DE8D081D34F8C24C /* fossil.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = fossil.json; sourceTree = "<group>"; };
+		99EC6D3575353F1063ED1DC6 /* CardFinish.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardFinish.swift; sourceTree = "<group>"; };
 		9A10F5C4AE81F84DCCB0FB86 /* ShowSetupStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowSetupStage.swift; sourceTree = "<group>"; };
 		9A3F8FDD2CE737F599D33A89 /* Haggling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Haggling.swift; sourceTree = "<group>"; };
 		9A433BDD5A3BD9A5C9E8F46A /* VendingViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VendingViews.swift; sourceTree = "<group>"; };
@@ -1218,8 +1222,10 @@
 		F5C1AC9B977941A9F77C4039 /* Rip */ = {
 			isa = PBXGroup;
 			children = (
+				99EC6D3575353F1063ED1DC6 /* CardFinish.swift */,
 				297BD4F44B83A77E160F288F /* CardViews.swift */,
 				77CD37AEDEDAD5767A419067 /* Effects.metal */,
+				20B64B0E4E1CBDC1B644E3B0 /* FoilGallery.swift */,
 				523EE1F5C13F88A7FDA88127 /* HitEffects.swift */,
 				11814C73AA917A111DD8EC6A /* PackView.swift */,
 				367966CB515F1D60E1380F07 /* Panels.swift */,
@@ -1474,6 +1480,7 @@
 				673A89D5FB03A05FF35F40E7 /* Callouts.swift in Sources */,
 				AE80D65ED6605B15A934D2E7 /* Camping.swift in Sources */,
 				BFC68D97F7D850226BA5D35F /* CarView.swift in Sources */,
+				E20FAC78C0D14E27E65C941F /* CardFinish.swift in Sources */,
 				FEA35C320FDFF001C8BA3998 /* CardStore.swift in Sources */,
 				916AD6EC6D7E3822A7EAA51E /* CardStoreView.swift in Sources */,
 				85166D520FAE8485D3DEF431 /* CardViews.swift in Sources */,
@@ -1512,6 +1519,7 @@
 				9CA22944B6B661508BC9955D /* FleaMarket.swift in Sources */,
 				95BC6AA92A776C8DAF0608FB /* FlipperViews.swift in Sources */,
 				2474D77CBA5F11637FA113BC /* Flippers.swift in Sources */,
+				91F41334DDF1F0E475D6D3D7 /* FoilGallery.swift in Sources */,
 				0DA16800B91CA2E47D1F10BC /* GameCalendar.swift in Sources */,
 				57856FEC663D96592E925B4F /* GameStore.swift in Sources */,
 				8A7B672CD6647283B94B2B24 /* GameTests.swift in Sources */,

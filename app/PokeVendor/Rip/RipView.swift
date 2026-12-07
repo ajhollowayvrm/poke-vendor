@@ -155,9 +155,9 @@ struct RipView: View {
                 if model.phase != .sealed && model.phase != .unbox {
                     ForEach(visibleCards) { card in
                         let p = placement(for: card, layout: layout)
-                        // Only the cards on top shine. The foil animation is costly, and the cards under them do not show.
+                        // Only the cards on top shine. The foil shader is costly, and the cards under them do not show.
                         CardView(card: card, faceUp: p.faceUp,
-                                 shine: card.id == model.stack.first?.id || card.id == model.pile.last?.id || model.allCards.count <= 24)
+                                 shine: card.id == model.stack.first?.id || card.id == model.pile.last?.id)
                             .frame(width: layout.cardW, height: layout.cardH)
                             .modifier(HitWobble(trigger: card.id == wobbleID ? wobbleCount : 0))
                             .shadow(color: .black.opacity(0.45), radius: 6, y: 4)

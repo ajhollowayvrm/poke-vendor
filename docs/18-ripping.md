@@ -275,16 +275,36 @@ the hit slides away slowly. The dim stays while the hit effect plays.
 The table dims; the screen never flashes. Fast, Sift, and Reduce Motion
 skip the build-up.
 
-**Finishes.** The top card of a hit has a finish that follows the tilt
-of the phone (`Effects.metal`, `holo`):
+**Finishes.** Every foil card has the finish of its real foil, and it follows
+the tilt of the phone (`Rip/CardFinish.swift` picks it, the `holo` shader in
+`Rip/Effects.metal` draws it). A real card has a foil pattern, the area
+that the foil covers, and on a full art an etched texture: fine contour
+lines, about 210 across the card. The textures are procedural; no texture
+image or CSS from another project is in the app.
 
-| Finish | Rarities |
-| --- | --- |
-| A gold rim and a light foil | Double Rare, V, VMAX, VSTAR, LV.X, Prime, LEGEND, ACE SPEC, and other rule-box rares |
-| A rainbow prism texture | Illustration Rare, Special Illustration Rare, Secret Rare, Ultra Rare, full-art Trainers |
-| A gold foil | Gold cards |
-| A gold foil with dense glitter | Hyper Rare, Mega Hyper Rare |
-| A silver glitter | Shiny rares, Radiant Rare, Amazing Rare |
+| Finish | Cards | Where |
+|---|---|---|
+| Starlight (soft stars) | WOTC Base Set, Jungle, Fossil holos; XY Evolutions | art |
+| Cosmos (orbs of foil) | other WOTC, e-card, EX, DP, HGSS holos; promos; LEGEND (whole card); EX-era ex, LV.X, Prime (border and art) | art |
+| Tinsel (fine stripes) | Black & White holos; Black Bolt and White Flare | art |
+| Sheen (one smooth band) | XY holos | art |
+| Water Web (threads) | Sun & Moon holos | art |
+| Line (vertical bars) | Sword & Shield holos | art |
+| Mirage (smooth sweep) | Scarlet & Violet and Mega Evolution holos, Pikachu Rare | art |
+| Reverse (silver, light band) | reverse holos; Sword & Shield and Scarlet & Violet add a diamond tile | outside the art |
+| Ball pattern | Poké Ball, Master Ball, Dusk, Love, Friend, Quick, Team Rocket reverses; Prismatic Evolutions ones are etched on the whole card | outside the art |
+| Cracked Ice (shards) | Cracked Ice holo and reverse | art or outside |
+| Smooth whole card | ex Double Rare, Illustration Rare, V, regular EX and GX | whole card |
+| Etched whole card | Ultra Rare, full arts, VMAX, VSTAR, Mega ex | whole card |
+| Special Illustration Rare | etched, with glitter | whole card |
+| Rainbow Rare | pastel rainbow, glitter, etch | whole card |
+| Gold / Hyper / Mega Hyper | gold tint, glitter, sparkles; a geometric, a wavy, or a round ornate etch | whole card |
+| Radiant, Amazing, Shiny, Shiny full art, ACE SPEC, Trainer Gallery, Classic Collection confetti, Black White Rare, Futuristic, BREAK gold | each its own recipe | by card |
+
+A full art is a card numbered above the highest Common, Uncommon, or Rare
+of its set. That separates a regular EX or GX from its full art. Fine
+textures fade on a small card, where the lines would alias. `-foils <page>
+[roll pitch]` (DEBUG) shows one card of each finish.
 
 The price in the hit banner counts up from $0, with haptic ticks. The
 outline of the pile glows in the colors of the best hit on the pile. A
