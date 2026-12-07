@@ -671,6 +671,7 @@ extension GameStore {
         log("Went live for \(formatHours(hours)).")
         let session = StreamSession(store: self, hours: hours, items: items, scheduled: scheduled)
         activeStream = session
+        data.ripShip.usedWhatnot = true
         save()
         return session
     }

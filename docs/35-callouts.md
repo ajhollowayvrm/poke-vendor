@@ -111,7 +111,7 @@ The cost depends on the peak heat. It comes when the callout ends.
 - A sold-fake post already took its reputation, so its callout takes none.
 - A true callout also costs 15 points with the contact that the act harmed.
 - A true callout that peaked at 50 or more leaves a record (see The record).
-- A true product integrity callout that peaked at 80 or more bans Whatnot streams for 4 to 8 weeks. A palm found through the log, at 80 or more, bans for 8 weeks. A palm caught on camera is banned when it is caught.
+- A true product integrity callout that peaked at 80 or more bans Whatnot streams for 4 to 8 weeks, but only for a player who has streamed on Whatnot (`ripShip.usedWhatnot`). A player who never used Whatnot has nothing to ban; the reputation cost and the busted thread stay. A save that got this ban with no Whatnot use loses it at load. A palm found through the log, at 80 or more, bans for 8 weeks. A palm caught on camera is banned when it is caught.
 
 ## The four replies
 

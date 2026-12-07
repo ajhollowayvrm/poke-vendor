@@ -78,6 +78,9 @@ struct RipShipState: Codable, Hashable {
     var ripShipClosed = false
     /// Gross Rip & Ship sales by day, for the 4-week commission tier.
     var grossByDay: [Int: Double] = [:]
+    /// The player has streamed on Whatnot. Only a Whatnot seller can get a Whatnot ban from a callout. A save from before
+    /// this field learns it from its stream posts and its Rip & Ship orders (GameStore.init).
+    var usedWhatnot = false
 
     init() {}
 
@@ -91,6 +94,7 @@ struct RipShipState: Codable, Hashable {
         strikes = v(.strikes, [])
         ripShipClosed = v(.ripShipClosed, false)
         grossByDay = v(.grossByDay, [:])
+        usedWhatnot = v(.usedWhatnot, false)
     }
 }
 

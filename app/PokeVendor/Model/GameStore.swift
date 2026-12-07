@@ -461,6 +461,19 @@ final class GameStore {
         card.print = fresh
     }
 
+    /// A save from before `usedWhatnot` learns it from its stream posts and its Rip & Ship orders. A product integrity
+    /// callout once banned a player who never used Whatnot; that ban goes away.
+    static func repairWhatnotUse(_ saved: inout GameData) {
+        if !saved.ripShip.usedWhatnot {
+            saved.ripShip.usedWhatnot = saved.social.posts.contains { $0.type == .stream } || !saved.ripShip.orders.isEmpty
+                || saved.activeStream != nil
+        }
+        if !saved.ripShip.usedWhatnot, saved.ripShip.banReason == "a product integrity callout" {
+            saved.ripShip.bannedUntil = nil
+            saved.ripShip.banReason = nil
+        }
+    }
+
     init() {
         url = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("game.json")
@@ -484,6 +497,7 @@ final class GameStore {
             }
             // A store from before the application keeps its distributor account.
             Self.grandfatherDistributor(&saved)
+            Self.repairWhatnotUse(&saved)
             data = saved
             // A store from before the business account gets its account now (Model/BusinessAccount.swift).
             openLegacyBusinessAccount()

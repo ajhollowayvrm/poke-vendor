@@ -892,7 +892,8 @@ extension GameStore {
             // A palm found later through the log gets the same ban as a palm caught on camera. A caught palm has no
             // act (`actID == nil`): `settlePalm` already banned it.
             let palmFromLog = c.actKind == .palmedHit && c.actID != nil
-            if c.peak >= Balance.calloutBanPeak, palmFromLog || c.type == .productIntegrity {
+            // Whatnot bans only its own sellers: a player who never streamed there has nothing to ban.
+            if c.peak >= Balance.calloutBanPeak, palmFromLog || (c.type == .productIntegrity && data.ripShip.usedWhatnot) {
                 let days = palmFromLog ? Balance.palmBanDays : Int.random(in: Balance.calloutBanDays)
                 banFromWhatnot(days: days, reason: palmFromLog ? "a palmed hit" : "a product integrity callout")
                 line += " Whatnot banned you from streams for \(days / 7) weeks."

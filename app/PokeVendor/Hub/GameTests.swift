@@ -82,6 +82,7 @@ final class GameTests {
         timed("listLines", listLines)
         timed("clock", clockText)
         timed("vlog", vlogKeeps)
+        timed("whatnotUse", whatnotUse)
         timed("savedPrints", savedPrints)
         timed("costOfLiving", costOfLiving)
         timed("bank", bankAccounts)
@@ -1062,6 +1063,24 @@ final class GameTests {
         check(store.openVlog?.venue == "Test show", "vlog: a vlog did not keep to the next day")
         store.endDay()
         check(store.openVlog == nil, "vlog: a vlog kept past the next day")
+    }
+
+    /// Only a Whatnot seller gets a Whatnot ban from a callout. A save that got one with no Whatnot use loses it.
+    private func whatnotUse() {
+        fresh()
+        var d = store.data
+        d.ripShip.usedWhatnot = false
+        d.ripShip.orders = []
+        d.social.posts.removeAll { $0.type == .stream }
+        d.ripShip.bannedUntil = d.day + 20
+        d.ripShip.banReason = "a product integrity callout"
+        GameStore.repairWhatnotUse(&d)
+        check(d.ripShip.bannedUntil == nil, "whatnot: a ban stayed on a player who never used Whatnot")
+        d.ripShip.usedWhatnot = true
+        d.ripShip.bannedUntil = d.day + 20
+        d.ripShip.banReason = "a product integrity callout"
+        GameStore.repairWhatnotUse(&d)
+        check(d.ripShip.bannedUntil == d.day + 20, "whatnot: the repair lifted the ban of a Whatnot seller")
     }
 
     private func listLines() {
