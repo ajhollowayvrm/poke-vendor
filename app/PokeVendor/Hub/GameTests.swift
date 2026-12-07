@@ -81,6 +81,7 @@ final class GameTests {
         timed("editions", editions)
         timed("listLines", listLines)
         timed("clock", clockText)
+        timed("vlog", vlogKeeps)
         timed("savedPrints", savedPrints)
         timed("costOfLiving", costOfLiving)
         timed("bank", bankAccounts)
@@ -1048,6 +1049,19 @@ final class GameTests {
         for (hour, text) in [(9.9999, "10 AM"), (9.5, "9:30 AM"), (23.9999, "12 AM"), (13.25, "1:15 PM"), (11.995, "12 PM")] {
             check(GameStore.clock(hour) == text, "clock: \(hour) hours shows \(GameStore.clock(hour)), not \(text)")
         }
+    }
+
+    /// A show vlog keeps through the next day, because a show can end too late to edit, and not past it.
+    private func vlogKeeps() {
+        fresh()
+        if !store.hasAccount { store.createAccount("vlogtest") }
+        store.recordVlog(ShowVlog(day: store.day, venue: "Test show", deals: 5, volume: 500, showcase: false, showcaseSales: 0,
+                                  stashBuys: 0))
+        check(store.openVlog != nil, "vlog: a new vlog is not open")
+        store.endDay()
+        check(store.openVlog?.venue == "Test show", "vlog: a vlog did not keep to the next day")
+        store.endDay()
+        check(store.openVlog == nil, "vlog: a vlog kept past the next day")
     }
 
     private func listLines() {

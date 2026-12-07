@@ -339,8 +339,11 @@ struct HubView: View {
             out.append(HubAlert(id: "series-\(s.id)", icon: "film", text: "Record today's episode of \(s.name). A missed scheduled day costs momentum.",
                                 color: Theme.orange, action: go(.social)))
         }
-        if let vlog = store.data.shorts.vlog, !vlog.posted, vlog.day == today {
-            out.append(HubAlert(id: "vlog", icon: "video", text: "Post your vlog of \(vlog.venue). It is only good today.",
+        // The vlog alert shows only when there is time to edit it now. A show that ends late keeps its vlog for tomorrow.
+        if let vlog = store.openVlog, store.shortBlock(store.series(.vlog), long: true) == nil {
+            out.append(HubAlert(id: "vlog", icon: "video",
+                                text: vlog.day == today ? "Post your vlog of \(vlog.venue). It keeps until tomorrow."
+                                    : "Post your vlog of \(vlog.venue) today. Tomorrow it is too old.",
                                 color: Theme.orange, action: go(.social)))
         }
         if let plan = store.streamToday {

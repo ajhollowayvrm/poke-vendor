@@ -44,6 +44,9 @@ extension Balance {
     static let shortBaseReach = 200.0
     static let shortReachPerFollower = 0.25
     static let shortViralChance = 0.04
+    /// A show vlog keeps through the next day, for a show that ends too late to edit. A day-old vlog has this share
+    /// of its quality (docs/32-short-form-video.md, Show vlogs).
+    static let vlogNextDayQuality = 0.85
     static let shortViralRange = 8.0...30.0
     static let finaleReach = 2.0
     static let finaleGain = 2.0
@@ -643,12 +646,20 @@ extension GameStore {
             + Double(v.showcaseSales) * 0.3 + min(0.3, Double(v.stashBuys) * 0.1)
     }
 
+    /// The vlog that the player can still post: today's, or yesterday's. A show can end too late to edit the same night.
+    var openVlog: ShowVlog? {
+        guard let v = data.shorts.vlog, !v.posted, data.day - v.day <= 1 else { return nil }
+        return v
+    }
+
     @discardableResult
     func postVlog(sponsored: Bool = false) -> SocialPost? {
-        guard let v = data.shorts.vlog, !v.posted, v.day == data.day else { return nil }
+        guard let v = openVlog else { return nil }
         let s = eventSeries(.vlog)
         guard shortBlock(s, long: true) == nil else { return nil }
-        let post = postShort(seriesID: s.id, subject: "Card show vlog: \(v.venue)", quality: Self.vlogQuality(v), long: true,
+        // A day-old vlog is a little less fresh.
+        let quality = Self.vlogQuality(v) * (v.day < data.day ? Balance.vlogNextDayQuality : 1)
+        let post = postShort(seriesID: s.id, subject: "Card show vlog: \(v.venue)", quality: quality, long: true,
                              finale: false, sponsored: sponsored)
         if post != nil { data.shorts.vlog?.posted = true; save() }
         return post
@@ -726,7 +737,8 @@ extension GameStore {
         data.shorts.series = kept
         lines += fatigueEndDay()
         data.shorts.reveals.removeAll { today - $0.day >= Balance.revealDays }
-        if let v = data.shorts.vlog, v.day <= today { data.shorts.vlog = nil }
+        // A vlog keeps through the day after its visit.
+        if let v = data.shorts.vlog, v.posted || v.day < today { data.shorts.vlog = nil }
         if today - data.shorts.lastPayDay >= Balance.viewPayDays {
             data.shorts.lastPayDay = today
             let pay = (data.shorts.pendingPay * 100).rounded() / 100

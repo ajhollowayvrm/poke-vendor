@@ -235,6 +235,12 @@ that is started and not complete (Inventory, Master sets).
   deal (the most market value over the price), the counters that the
   player won, the trades, the stash buys, a showcase sale, and the
   showcase on the table. A visit with no deal makes a weak vlog.
+- **A vlog keeps through the next day.** A vlog needs 45 minutes of
+  editing at home, and a show can end too late for that. The player can
+  post it the same day or the day after, from Social (Shorts). A day-old
+  vlog has 85% of its quality. The hub reminder shows only when there is
+  time to edit now. When it is too late tonight, the show summary says to
+  post it tomorrow.
 
 ### Grading reveals
 

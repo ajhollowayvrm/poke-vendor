@@ -196,10 +196,10 @@ struct ShortsSection: View {
 
     /// The shorts that the player can post now: today's vlog and the grading reveals.
     @ViewBuilder private var ready: some View {
-        if let v = store.shorts.vlog, !v.posted, v.day == store.day {
+        if let v = store.openVlog {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Vlog: \(v.venue)").font(.subheadline)
+                    Text("Vlog: \(v.venue)\(v.day < store.day ? " · yesterday" : "")").font(.subheadline)
                     Text("\(v.deals) deals · \(money(v.volume))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                 }
                 Spacer()
