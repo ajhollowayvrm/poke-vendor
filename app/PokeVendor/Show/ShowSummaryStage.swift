@@ -29,7 +29,7 @@ struct SummaryStage: View {
                                      color: session.showResult >= 0 ? Theme.green : Theme.orange)
                             Spacer().frame(maxWidth: .infinity)
                         }
-                        Text("A trade counts the quotes of what you got, less what you gave, plus any cash in it.")
+                        Text("A trade counts what you got, plus any cash, less what you paid for what you gave.")
                             .font(.caption)
                             .foregroundStyle(Theme.muted)
                     }

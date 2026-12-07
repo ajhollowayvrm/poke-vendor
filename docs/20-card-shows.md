@@ -455,10 +455,12 @@ The summary shows the sales, the floor buys, the trades, the buyers
 missed, and the buyers who walked away. After day 1 of a regional show,
 the player ends the day from the hub and comes back for day 2.
 
-**Trades count as money gained or lost.** Each trade records the quotes
-of what the player gave, the quotes of what they got, and the cash in
-the trade (`TradeValue`). Its result is what they got, less what they
-gave, plus the cash to them. A trade-in's store credit that the customer
+**Trades count as money gained or lost.** Each trade records the cost
+basis of what the player gave, the quotes of what they got, and the cash
+in the trade (`TradeValue`). Its result is what they got, plus the cash
+to them, less the cost basis of what they gave. For example, an item
+with a $150 cost basis, traded for a $100 item and $60, is a $10 gain.
+An item with no known cost, such as a pulled card, counts at its quote. A trade-in's store credit that the customer
 keeps counts as cash out. The summary shows each trade's result, a
 **Trades** total, and the **Show result**: the net cash from sales and
 buys, plus the trades. The cash part of a package trade is in Bought

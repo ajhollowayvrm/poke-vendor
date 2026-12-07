@@ -873,7 +873,7 @@ extension ShowSession {
         }
         removeFromTable(Set(items.map(\.id)))
         recordTrade("\(items.map(\.name).joined(separator: " + "))\(cash > 0 ? " + \(money(cash))" : "") → \(picked == nil ? "a collection" : "\(picked?.count ?? 0) cards from a collection")",
-                    value: TradeValue(gave: items.reduce(0) { $0 + $1.quoted },
+                    value: TradeValue(gave: items.reduce(0) { $0 + $1.basis },
                                       got: picked.map { p in lot.pieces.filter { p.contains($0.id) }.reduce(0) { $0 + $1.seen } }
                                           ?? lot.seenDealValue,
                                       cash: -cash))

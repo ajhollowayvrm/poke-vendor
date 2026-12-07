@@ -732,6 +732,7 @@ extension GameStore {
                      pc: card.pc)
             one.fromStore = card.fromStore == true || Self.isInStore(card.status)
             one.sleeved = card.isProtected ? true : nil
+            one.paid = card.paid
             if Balance.quotesOn, card.realMarket > 0 { one.quoteRatio = card.seenRealPrice / card.realMarket; one.shownSpread = card.quoteSpread }
             if card.inShowcase {
                 one.showcase = true
@@ -744,6 +745,7 @@ extension GameStore {
                      image: SetLibrary.product(item.productID)?.image, condition: nil, graded: false, setSlug: item.setSlug,
                      fake: item.fake, fakeKnown: item.isKnownFake, packs: item.packs, productID: item.productID, isCase: item.isCase, pc: item.pc)
             one.fromStore = item.fromStore == true || Self.isInStore(item.status)
+            one.paid = item.paid
             if Balance.quotesOn, one.market > 0 { one.quoteRatio = seenRealPrice(of: item) / one.market; one.shownSpread = item.quoteSpread }
             return one
         }
@@ -800,6 +802,10 @@ struct ShowItem: Identifiable, Hashable, Codable {
     /// (Model/Quotes.swift). A price that the game sets for the player starts from `quoted`. A buyer reads `market`.
     var quoteRatio: Double? = nil
     var quoted: Double { market * (quoteRatio ?? 1) }
+    /// What the player paid for the item: its cost basis. Nil for an item with no known cost, such as a pulled card.
+    var paid: Double? = nil
+    /// What a trade counts the item at: its cost basis, or its quote when the cost is not known.
+    var basis: Double { paid ?? quoted }
     /// The shown spread of the quote, set with `quoteRatio`.
     var shownSpread: Double? = nil
     /// One plain pack: it sells at the pack price (docs/38-loose-packs-and-straight-buys.md).
@@ -1337,8 +1343,8 @@ final class ShowSession {
     var isOver: Bool { minute >= closeMinute }
     var soldTotal: Double { sold.reduce(0) { $0 + $1.price } }
     var boughtTotal: Double { bought.reduce(0) { $0 + $1.price } }
-    /// What the trades gained or lost: the quotes of what the player got, less the quotes of what they gave, plus the
-    /// cash in the trades.
+    /// What the trades gained or lost: the quotes of what the player got, less the cost basis of what they gave, plus
+    /// the cash in the trades.
     var tradeTotal: Double { tradeValues.reduce(0) { $0 + ($1?.gain ?? 0) } }
     /// The whole result of the visit: the cash from sales and buys, plus the trades. The cash part of a package trade
     /// is in `bought` already, so it is added back once here and counted in its trade.
@@ -2186,7 +2192,7 @@ final class ShowSession {
             }
             let extra = v.tradeCash > 0 ? " + \(money(v.tradeCash))" : v.tradeCash < 0 ? ", you added \(money(-v.tradeCash))" : ""
             recordTrade("\(given.map(\.name).joined(separator: " + ")) → \(v.tradeCards.map(\.print.name).joined(separator: " + "))\(extra)",
-                        value: TradeValue(gave: given.reduce(0) { $0 + $1.quoted }, got: v.tradeCards.reduce(0) { $0 + $1.seen },
+                        value: TradeValue(gave: given.reduce(0) { $0 + $1.basis }, got: v.tradeCards.reduce(0) { $0 + $1.seen },
                                           cash: v.tradeCash))
             let givenIDs = Set(given.map(\.id))
             table.removeAll { givenIDs.contains($0.id) }
@@ -2609,7 +2615,7 @@ final class ShowSession {
             }
             table.removeAll { $0.id == item.id }
             bring.remove(item.id)
-            recordTrade("\(item.name) → \(got.name)", value: TradeValue(gave: item.quoted, got: got.seen ?? v.goodsMarket, cash: 0))
+            recordTrade("\(item.name) → \(got.name)", value: TradeValue(gave: item.basis, got: got.seen ?? v.goodsMarket, cash: 0))
             store.recordDeal(v.contactID, what: "Traded \(item.name) for \(got.name)", price: item.market, market: v.goodsMarket,
                              slug: goodsSlug(goods), scored: true)
             score(.buy, price: item.market, market: v.goodsMarket, pushed: false, v)
@@ -2674,7 +2680,7 @@ final class ShowSession {
             bring.subtract(itemIDs)
             let gave = items.map(\.name).joined(separator: " + ") + (cash > 0 ? " + \(money(cash))" : "")
             recordTrade("\(gave) → \(got.name)",
-                        value: TradeValue(gave: items.reduce(0) { $0 + $1.quoted }, got: got.seen ?? v.goodsMarket, cash: -cash,
+                        value: TradeValue(gave: items.reduce(0) { $0 + $1.basis }, got: got.seen ?? v.goodsMarket, cash: -cash,
                                           cashInBought: cash))
             // The cash part counts in the shift's spending.
             if cash > 0 { bought.append((name: "\(got.name) (trade)", price: cash)) }
@@ -3154,7 +3160,7 @@ final class ShowSession {
         bring.subtract(give)
         let extra = quote.cash > 0 ? " + \(money(quote.cash))" : quote.cash < 0 ? ", they added \(money(-quote.cash))" : ""
         recordTrade("\(mine.map(\.name).joined(separator: " + ")) → \(theirs.map(\.name).joined(separator: " + "))\(extra)",
-                    value: TradeValue(gave: mine.reduce(0) { $0 + $1.quoted }, got: theirs.reduce(0) { $0 + ($1.seen ?? $1.price) },
+                    value: TradeValue(gave: mine.reduce(0) { $0 + $1.basis }, got: theirs.reduce(0) { $0 + ($1.seen ?? $1.price) },
                                       cash: -quote.cash))
         let best = theirs.max { ($0.market ?? $0.price) < ($1.market ?? $1.price) }
         store.recordDeal(vendor.contactID, what: "Traded with \(vendor.name)",
@@ -3412,7 +3418,7 @@ struct ShowSessionSnapshot: Codable {
 
 /// The value of one trade at a visit, in the quotes that the player sees.
 struct TradeValue: Codable, Hashable {
-    /// The quotes of what the player gave and of what they got.
+    /// The cost basis of what the player gave (its quote when the cost is not known), and the quote of what they got.
     let gave: Double
     let got: Double
     /// The cash to the player: positive when the other side added cash, negative when the player did. A trade-in's

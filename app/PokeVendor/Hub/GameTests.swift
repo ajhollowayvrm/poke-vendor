@@ -3877,7 +3877,10 @@ final class GameTests {
         // Over the register limit, so no register sale takes the stock while the clock moves (Balance.registerMaxPrice).
         let prints = SetLibrary.set("prismatic-evolutions").prints.filter { ($0.market ?? 0) > Balance.registerMaxPrice + 10 && ($0.market ?? 0) < 90 }
         guard prints.count >= 3 else { return check(false, "no cards for the package test") }
-        for p in prints.prefix(2) { store.addTestCard(p) }
+        // Each card has a cost basis, so the trade's value can count it.
+        for p in prints.prefix(2) {
+            store.data.raw.append(OwnedCard(print: p, setSlug: "prismatic-evolutions", acquired: .now, paid: 150, ripID: nil, acquiredDay: store.day))
+        }
         let stockIDs = Set(store.data.raw.suffix(2).map(\.id))
         store.stockStore(stockIDs)
         let venue = Venue(kind: .store, name: "Test store", open: 11, close: 19, hours: 8, visitorsMean: 4, hasFloor: false, hasTable: true)
@@ -3904,10 +3907,15 @@ final class GameTests {
         session.proposePackage(items: [cheap.id], cash: 35)
         check(store.card(cheap.id) == nil && store.data.raw.count == rawBefore && store.businessCash < business - 34.99,
               "a package at the seller's price did not trade the stock and the cash for the item")
+        // A $150 cost basis traded for a $100 item and $60 is a $10 gain.
+        check(abs(TradeValue(gave: 150, got: 100, cash: 60).gain - 10) < 0.01, "a trade did not count its cost basis")
         // The trade's value: the cash is in the trade and in Bought, and the visit's result counts it once.
         if let value = session.tradeValues.last ?? nil {
             check(abs(value.cash + 35) < 0.01 && abs(value.cashInBought - 35) < 0.01 && abs(value.gain - (value.got - value.gave - 35)) < 0.01,
                   "a package trade's value did not hold its cash (\(value))")
+            // The item that the player gave counts at its cost basis, not at its quote.
+            check(abs(value.gave - 150) < 0.01,
+                  "a package trade counted the item at \(value.gave), not at its cost basis \(cheap.paid ?? -1)")
             let expected = session.soldTotal - session.boughtTotal + 35 + session.tradeTotal
             check(abs(session.showResult - expected) < 0.01 && abs(session.tradeTotal - value.gain) < 0.01,
                   "the visit's result counted the package cash twice or not at all (\(session.showResult) vs \(expected))")
