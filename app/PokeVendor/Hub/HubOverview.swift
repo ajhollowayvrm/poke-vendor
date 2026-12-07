@@ -107,7 +107,6 @@ struct QuickTiles: View {
     private func tile(_ title: String, _ icon: String, to route: AppRoute, attention: Bool = false) -> some View {
         ActionTile(title: title, icon: icon, attention: attention) { nav.zoom(to: route) }
             .frame(width: 74)
-            .zoomSource(route)
     }
 }
 
@@ -120,7 +119,7 @@ struct WeekStrip: View {
         let today = store.day
         let scan = store.calendarScan()
         let shopName = store.cardStore?.name
-        Button { nav.path.append(.calendar) } label: {
+        ZoomLink(to: .calendar) {
             HStack(spacing: 4) {
                 ForEach(today..<(today + 7), id: \.self) { day in
                     // The job and the store's open hours repeat every week, so they do not show here.
@@ -179,7 +178,7 @@ struct InProgressBox: View {
     @ViewBuilder
     private func chip(_ title: String, _ icon: String, _ group: HubPipeline.Group, action: @escaping () -> Void) -> some View {
         if group.count > 0 {
-            Button(action: action) {
+            ZoomButton(action: action) {
                 HStack(spacing: 8) {
                     Image(systemName: icon).foregroundStyle(Theme.cyan)
                     VStack(alignment: .leading, spacing: 1) {
@@ -212,7 +211,7 @@ struct ProgressBox: View {
                 if let goal {
                     let progress = store.seenGoalProgress(goal.route)
                     let share = min(1, max(0, progress / max(goal.target, 1)))
-                    Button { nav.path.append(.goals) } label: {
+                    ZoomLink(to: .goals) {
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
                                 Image(systemName: "flag.checkered").foregroundStyle(Theme.cyan)
@@ -228,7 +227,7 @@ struct ProgressBox: View {
                     .buttonStyle(.plain)
                 }
                 if let mover {
-                    Button { nav.path.append(.market) } label: {
+                    ZoomLink(to: .market) {
                         HStack {
                             Image(systemName: mover.change >= 0 ? "arrow.up.right" : "arrow.down.right")
                                 .foregroundStyle(mover.change >= 0 ? Theme.green : Theme.orange)

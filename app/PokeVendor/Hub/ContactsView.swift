@@ -54,7 +54,7 @@ struct ContactsView: View {
         if open > 0 || !store.activeRecords.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 RecordBadge()
-                NavigationLink(value: AppRoute.callouts) {
+                ZoomLink(to: .callouts) {
                     ChevronRow(icon: "megaphone", title: "Callouts · \(open) open", detail: "Read and answer", accent: open > 0)
                 }
                 .buttonStyle(RowPressStyle())

@@ -44,13 +44,13 @@ struct PCSection: View {
 
     private func row<Content: View>(_ ids: Set<UUID>, route: AppRoute, @ViewBuilder content: () -> Content) -> some View {
         let chosen = ids.isSubset(of: selection)
-        return Button {
+        return ZoomButton(action: {
             if selecting {
                 if chosen { selection.subtract(ids) } else { selection.formUnion(ids) }
             } else {
                 nav.path.append(route)
             }
-        } label: {
+        }) {
             HStack(spacing: 10) {
                 if selecting {
                     Image(systemName: chosen ? "checkmark.circle.fill" : "circle")
@@ -87,7 +87,7 @@ struct MasterSetsSection: View {
                                  + "Tap Start a master set and pick a set.")
                 }
                 ForEach(sets) { progress in
-                    Button { nav.path.append(.masterSet(progress.slug)) } label: {
+                    ZoomLink(to: .masterSet(progress.slug)) {
                         MasterSetRow(progress: progress, completed: store.isMasterSetCompleted(progress.slug))
                             .padding(12)
                             .contentShape(Rectangle())
@@ -256,10 +256,10 @@ struct MasterSetDetailView: View {
                         let card = filled[MasterSet.key(print)]
                         let owned = card == nil ? spares[MasterSet.key(print)] : nil
                         let inBulk = card == nil && owned == nil ? bulkSpares[MasterSet.key(print)] : nil
-                        Button {
+                        ZoomButton(action: {
                             if let card { nav.path.append(.card(card.id)) } else if let owned { nav.path.append(.card(owned.id)) }
                             else if let inBulk { nav.path.append(.bulk(inBulk.groupID)) }
-                        } label: {
+                        }) {
                             VStack(spacing: 3) {
                                 RemoteCardImage(url: print.image.flatMap(URL.init(string:)), name: print.name)
                                     .aspectRatio(63.0 / 88.0, contentMode: .fit)
@@ -427,7 +427,7 @@ struct ShowcaseSection: View {
                     EmptyTab(text: "The showcase holds your biggest cards: \(money(Balance.showcaseMinValue)) or more each. "
                                  + "Bring it to a table for more visitors, more whales, and followers. Buy the showcase case "
                                  + "(\(money(Balance.showcaseCost))) in Upgrades. With a store, the store showcase is on the store's Setup tab.")
-                    Button("Open Upgrades") { nav.path.append(.upgrades) }
+                    ZoomLink(to: .upgrades) { Text("Open Upgrades") }
                         .buttonStyle(.bordered)
                         .padding(.bottom, 16)
                 }
@@ -456,7 +456,7 @@ struct ShowcaseSection: View {
             } else {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 16) {
                     ForEach(cards) { card in
-                        Button { nav.path.append(.card(card.id)) } label: {
+                        ZoomLink(to: .card(card.id)) {
                             VStack(spacing: 6) {
                                 CardOrSlab(image: card.print.image, name: card.print.name, grade: card.grade,
                                            subgrades: card.slabSubgrades, certID: card.id)

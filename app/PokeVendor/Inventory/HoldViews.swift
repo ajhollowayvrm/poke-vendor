@@ -64,13 +64,13 @@ struct HoldSection: View {
         let start = entries.reduce(0) { $0 + $1.start }
         let now = entries.reduce(0) { $0 + $1.now }
         let since = entries.map(\.since).min() ?? store.day
-        return Button {
+        return ZoomButton(action: {
             if selecting {
                 if chosen { selection.subtract(ids) } else { selection.formUnion(ids) }
             } else {
                 nav.path.append(route)
             }
-        } label: {
+        }) {
             HStack(spacing: 10) {
                 if selecting {
                     Image(systemName: chosen ? "checkmark.circle.fill" : "circle")

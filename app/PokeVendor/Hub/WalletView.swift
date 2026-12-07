@@ -42,7 +42,7 @@ struct WalletView: View {
                 }
                 .padding(.top, 8)
                 // Checking, bank savings, and the HYSA (docs/54-bank-accounts.md).
-                NavigationLink(value: AppRoute.bank) {
+                ZoomLink(to: .bank) {
                     ChevronRow(icon: "building.columns", title: "Bank accounts",
                                detail: store.savingsTotal >= 0.01 ? "Savings \(money(store.savingsTotal)) · HYSA \(percent(store.apy(.hysa))) APY"
                                                                   : "Open savings or a HYSA · up to \(percent(store.apy(.hysa))) APY")
@@ -52,7 +52,7 @@ struct WalletView: View {
                 .background(Theme.surface)
                 .framed()
                 // The car and the way to travel (docs/53-cost-of-living.md).
-                NavigationLink(value: AppRoute.car) {
+                ZoomLink(to: .car) {
                     ChevronRow(icon: "car.side", title: "Car and travel",
                                detail: store.car.map { "\($0.tier.name)\(store.carUsable ? "" : " · not running")" } ?? "No car · \(store.data.life.transit.name.lowercased())",
                                accent: store.car != nil && !store.carUsable)
@@ -64,7 +64,7 @@ struct WalletView: View {
                 // The transfers between the two accounts (Model/BusinessAccount.swift).
                 if store.hasBusinessAccount {
                     BusinessAccountBox()
-                    NavigationLink(value: AppRoute.business) {
+                    ZoomLink(to: .business) {
                         ChevronRow(icon: "chart.bar", title: "Store numbers", detail: "Sales, costs, and the month by month")
                             .padding(12)
                     }
@@ -186,7 +186,7 @@ extension WalletView {
             }
             Text("\(debt.loans.count) loan\(debt.loans.count == 1 ? "" : "s") · \(debt.card.map { "card \(money($0.owed)) of \(money($0.limit))" } ?? "no card") · \(debt.pawns.count) pawn ticket\(debt.pawns.count == 1 ? "" : "s")")
                 .font(.caption.monospaced()).foregroundStyle(Theme.muted)
-            NavigationLink(value: AppRoute.loans) {
+            ZoomLink(to: .loans) {
                 Text("Loans and the pawn shop").frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)

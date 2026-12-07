@@ -11,7 +11,7 @@ struct CalendarView: View {
             // Lazy: only the weeks on the screen build their day rows.
             LazyVStack(alignment: .leading, spacing: 14) {
                 if let next = store.upcomingShows.first {
-                    Button { nav.path.append(.show(next.id)) } label: { NextShowBox(show: next) }
+                    ZoomLink(to: .show(next.id)) { NextShowBox(show: next) }
                         .buttonStyle(.plain)
                 }
                 let first = store.day - store.weekday
@@ -64,7 +64,7 @@ private struct DayRow: View {
                 // By position: an entry gets a new ID each time the calendar builds it, and a new ID rebuilds its view.
                 ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in
                     if let id = entry.showID {
-                        Button { openShow(id) } label: { EntryLine(entry: entry, highlight: true) }
+                        ZoomButton(action: { openShow(id) }) { EntryLine(entry: entry, highlight: true) }
                             .buttonStyle(.plain)
                     } else {
                         EntryLine(entry: entry, highlight: false)

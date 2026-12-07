@@ -18,7 +18,7 @@ struct StoreTripRow: View {
         // The player at this store (after a camp) starts the run here, with no drive.
         let block = here ? nil : store.departureBlock(to: .store(shop), leaving: leaveHour)
         HStack(spacing: 10) {
-            Button(action: go) {
+            ZoomButton(action: go) {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(shop.rawValue).font(.subheadline.weight(.medium))
@@ -44,7 +44,7 @@ struct StoreTripRow: View {
             .buttonStyle(.plain)
             .disabled(block != nil)
             if shop.isGameShop {
-                Button("Shop") { nav.path.append(.shop(shop)) }
+                ZoomLink(to: .shop(shop)) { Text("Shop") }
                     .buttonStyle(.bordered)
                     .controlSize(.small)
             } else if shop.isClub, !store.isClubMember {
@@ -71,9 +71,9 @@ struct OwnStoreTripRow: View {
         let here = from == .ownStore
         let d = store.drive(from: from, to: .ownStore, hour: leaveHour, knowsEvents: store.hasUpgrade(.routePlanner))
         let block = here ? nil : store.departureBlock(to: .ownStore, leaving: leaveHour)
-        Button {
+        ZoomButton(action: {
             if store.goToOwnStore() { nav.path.append(.cardStore) } else { failed(block ?? "You cannot go now.") }
-        } label: {
+        }) {
             HStack(spacing: 10) {
                 Image(systemName: "storefront").foregroundStyle(Theme.cyan)
                 VStack(alignment: .leading, spacing: 2) {

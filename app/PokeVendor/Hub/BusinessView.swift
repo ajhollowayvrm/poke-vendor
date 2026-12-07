@@ -271,7 +271,7 @@ struct BusinessLink: View {
 
     var body: some View {
         let b = store.business
-        Button { nav.path.append(.business) } label: {
+        ZoomLink(to: .business) {
             HStack(spacing: 12) {
                 Image(systemName: "chart.bar.xaxis").foregroundStyle(Theme.cyan)
                 VStack(alignment: .leading, spacing: 2) {

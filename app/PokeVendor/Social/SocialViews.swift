@@ -26,7 +26,7 @@ struct SocialHubView: View {
                     .tint(.red)
                     .controlSize(.large)
                     if !store.data.ripShip.orders.isEmpty || store.recentStrikes > 0 {
-                        NavigationLink(value: AppRoute.shipQueue) {
+                        ZoomLink(to: .shipQueue) {
                             Label("Rip & Ship queue · \(store.ordersToShip.count) to ship", systemImage: "shippingbox")
                                 .frame(maxWidth: .infinity)
                         }

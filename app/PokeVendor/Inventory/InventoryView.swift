@@ -129,7 +129,7 @@ struct InventoryView: View {
                 PortfolioHeader()
                 // The home space and the storage unit (Model/Storage.swift).
                 let space = store.storageSummary
-                Button { nav.path.append(.storage) } label: {
+                ZoomLink(to: .storage) {
                     ChevronRow(icon: "shippingbox", title: "Storage", detail: space.text, accent: space.over)
                         .padding(12)
                 }
@@ -779,15 +779,13 @@ struct ItemActions<Extra: View>: View {
         ActionGrid {
             // A closed case opens first. It has no rip tiles.
             if kind == .sealed && (all.isEmpty || !all.allSatisfy({ store.sealedItem($0)?.isCase == true })) {
-                ActionTile(title: "Rip", icon: "scissors", filled: true) { run { nav.startRip(sealed(ids), zoomFrom: "rip.rip") } }
+                ActionTile(title: "Rip", icon: "scissors", filled: true) { run { nav.startRip(sealed(ids)) } }
                     .disabled(!ripFree)
-                    .zoomSource(id: "rip.rip")
                 // One swipe opens every pack, and the stack holds only the hit slots (docs/18, Hits only).
                 ActionTile(title: "Hits only", icon: "sparkles", tint: Theme.orange, filled: true) {
-                    run { nav.startRip(sealed(ids), hitsOnly: true, zoomFrom: "rip.hits") }
+                    run { nav.startRip(sealed(ids), hitsOnly: true) }
                 }
                 .disabled(!ripFree)
-                .zoomSource(id: "rip.hits")
                 // Record & Rip films the rip for each running series that can take it (docs/32, Record & Rip).
                 let recordable = store.recordableSeries(sealed(ids))
                 if !recordable.isEmpty {
@@ -795,23 +793,20 @@ struct ItemActions<Extra: View>: View {
                         run {
                             let items = sealed(ids)
                             store.prepareRecording(items, for: recordable)
-                            nav.startRip(items, recording: recordable, zoomFrom: "rip.record")
+                            nav.startRip(items, recording: recordable)
                         }
                     }
                     .disabled(!ripFree)
-                    .zoomSource(id: "rip.record")
                 }
                 if stackIDs.count > ids.count {
                     ActionTile(title: "Rip all \(stackIDs.count)", icon: "scissors", filled: true) {
-                        run { nav.startRip(sealed(stackIDs), zoomFrom: "rip.all") }
+                        run { nav.startRip(sealed(stackIDs)) }
                     }
                     .disabled(!ripFree)
-                    .zoomSource(id: "rip.all")
                     ActionTile(title: "Hits all \(stackIDs.count)", icon: "sparkles", tint: Theme.orange, filled: true) {
-                        run { nav.startRip(sealed(stackIDs), hitsOnly: true, zoomFrom: "rip.hitsall") }
+                        run { nav.startRip(sealed(stackIDs), hitsOnly: true) }
                     }
                     .disabled(!ripFree)
-                    .zoomSource(id: "rip.hitsall")
                 }
             }
             if kind == .sealed { breakTile }

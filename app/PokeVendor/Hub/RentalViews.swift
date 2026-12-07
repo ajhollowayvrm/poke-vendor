@@ -51,7 +51,7 @@ struct RentalBox: View {
                     Button("Stock items") { stocking = true }
                         .buttonStyle(.bordered)
                         .disabled(store.restockBlock(spot) != nil)
-                    if !inRun { Button("Prices and items") { nav.path.append(.rentals) }.buttonStyle(.bordered) }
+                    if !inRun { ZoomLink(to: .rentals) { Text("Prices and items") }.buttonStyle(.bordered) }
                 }
                 if let block = store.restockBlock(spot) { Text(block).font(.caption).foregroundStyle(Theme.muted) }
             } else {

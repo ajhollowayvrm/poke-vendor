@@ -77,7 +77,7 @@ struct BuyView: View {
     }
 
     private func channelRow(title: String, detail: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+        ZoomButton(action: action) {
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title).font(.headline)

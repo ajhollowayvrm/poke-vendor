@@ -98,33 +98,62 @@ struct StreamCover: Identifiable {
 /// The navigation path and the rip cover, shared by every screen.
 @MainActor @Observable
 final class AppNav {
-    var path: [AppRoute] = []
-    var rip: RipSession?
-    var storeRun: StoreRunSession?
-    var showDay: ShowDaySession?
-    var encounter: EncounterSession?
-    var stream: StreamCover?
+    /// A push while a zoom source is armed zooms out of that source, also through a plain `path.append`. A pop drops the
+    /// zoom records of the routes that left.
+    var path: [AppRoute] = [] {
+        didSet {
+            if path.count > oldValue.count, let last = path.last, zoomed[last] == nil, let source = armed {
+                zoomed[last] = source
+                armed = nil
+            } else if path.count < oldValue.count {
+                zoomed = zoomed.filter { path.contains($0.key) }
+            }
+        }
+    }
+    // Each cover takes the armed zoom source when it opens (`takeCoverZoom`).
+    var rip: RipSession? { didSet { takeCoverZoom(opened: oldValue == nil && rip != nil) } }
+    var storeRun: StoreRunSession? { didSet { takeCoverZoom(opened: oldValue == nil && storeRun != nil) } }
+    var showDay: ShowDaySession? { didSet { takeCoverZoom(opened: oldValue == nil && showDay != nil) } }
+    var encounter: EncounterSession? { didSet { takeCoverZoom(opened: oldValue == nil && encounter != nil) } }
+    var stream: StreamCover? { didSet { takeCoverZoom(opened: oldValue == nil && stream != nil) } }
     /// The hub reopened the visit from the save at launch (docs/40-resume-events.md).
     var launchResumeDone = false
-    /// The routes on the path that a zoom source pushed. Their page zooms out of the source, and back into it on the
-    /// way back. A route that another tap pushed slides in as usual.
-    var zoomed: Set<AppRoute> = []
 
-    /// Opens a route with the zoom from its source (`zoomSource`). With Reduce Motion it slides in as usual.
-    func zoom(to route: AppRoute) {
-        if !Anim.reduced { zoomed.insert(route) }
+    /// The routes on the path that a zoom source pushed, with the ID of that source. Their page zooms out of the source,
+    /// and back into it on the way back. A route that another tap pushed slides in as usual.
+    var zoomed: [AppRoute: AnyHashable] = [:]
+    /// The zoom source of the open cover. It stays until the next cover opens, so the cover zooms back into it.
+    private(set) var coverZoom: AnyHashable?
+    /// The source of the tap that runs now (`ZoomButton`). The next page or cover takes it. It clears on the next turn
+    /// of the main actor, so a tap that opens nothing leaves nothing behind.
+    @ObservationIgnored private var armed: AnyHashable?
+
+    /// The tap that runs now came from this zoom source.
+    func arm(_ id: AnyHashable) {
+        guard !Anim.reduced else { return }
+        armed = id
+        Task { @MainActor [weak self] in self?.armed = nil }
+    }
+
+    /// Opens a route. It zooms out of `from`, or out of the armed source, or out of the route's own source
+    /// (`zoomSource(_:)`). With Reduce Motion it slides in as usual.
+    func zoom(to route: AppRoute, from: AnyHashable? = nil) {
+        if !Anim.reduced { zoomed[route] = from ?? armed ?? AnyHashable(route) }
+        armed = nil
         path.append(route)
     }
 
-    /// The rip tile that the open rip zooms out of. Nil: the rip slides up as usual.
-    var ripZoom: String?
+    private func takeCoverZoom(opened: Bool) {
+        guard opened else { return }
+        coverZoom = armed
+        armed = nil
+    }
 
-    /// `zoomFrom` names the rip tile (`zoomSource(id:)`) that the rip screen zooms out of.
-    func startRip(_ items: [SealedItem], hitsOnly: Bool = false, recording: [SeriesFormat] = [], zoomFrom: String? = nil) {
+    /// A rip from a `ZoomButton` (a rip tile) zooms out of it, through the armed source.
+    func startRip(_ items: [SealedItem], hitsOnly: Bool = false, recording: [SeriesFormat] = []) {
         // A closed case opens first (Model/Cases.swift). It never goes into a rip.
         let items = items.filter { !$0.isCase }
         guard !items.isEmpty else { return }
-        ripZoom = Anim.reduced ? nil : zoomFrom
         rip = RipSession(items: items, hitsOnly: hitsOnly && recording.isEmpty, recording: recording)
     }
 }
@@ -140,13 +169,13 @@ extension View {
         modifier(ZoomSource(id: AnyHashable(route)))
     }
 
-    /// Marks a view as the place that a cover zooms out of, for example a rip tile (`AppNav.ripZoom`).
-    func zoomSource(id: String) -> some View {
+    /// Marks a view as a zoom source with its own ID, for example a rip tile (`AppNav.arm`, `AppNav.zoom(to:from:)`).
+    func zoomSource<ID: Hashable>(id: ID) -> some View {
         modifier(ZoomSource(id: AnyHashable(id)))
     }
 
-    /// A cover that zooms out of the source `id` (`zoomSource(id:)`). Nil: the cover slides up as usual.
-    func zoomCover(from id: String?) -> some View {
+    /// A cover that zooms out of the source `id`. Nil: the cover slides up as usual.
+    func zoomCover(from id: AnyHashable?) -> some View {
         modifier(ZoomCover(id: id))
     }
 
@@ -179,8 +208,8 @@ private struct ZoomPage: ViewModifier {
     @Environment(\.zoomSpace) private var space
 
     func body(content: Content) -> some View {
-        if let space, nav.zoomed.contains(route) {
-            content.navigationTransition(.zoom(sourceID: AnyHashable(route), in: space))
+        if let space, let source = nav.zoomed[route] {
+            content.navigationTransition(.zoom(sourceID: source, in: space))
         } else {
             content
         }
@@ -188,15 +217,56 @@ private struct ZoomPage: ViewModifier {
 }
 
 private struct ZoomCover: ViewModifier {
-    let id: String?
+    let id: AnyHashable?
     @Environment(\.zoomSpace) private var space
 
     func body(content: Content) -> some View {
         if let space, let id {
-            content.navigationTransition(.zoom(sourceID: AnyHashable(id), in: space))
+            content.navigationTransition(.zoom(sourceID: id, in: space))
         } else {
             content
         }
+    }
+}
+
+/// A button that is its own zoom source. A tap arms its source, then runs the action, so a page or a cover that the
+/// action opens zooms out of the button. Use `ZoomLink` to open a route.
+struct ZoomButton<Label: View>: View {
+    @Environment(AppNav.self) private var nav
+    let action: () -> Void
+    let label: Label
+    /// The button's own source ID, so two buttons on one screen can open the same page.
+    @State private var source = UUID()
+
+    init(action: @escaping () -> Void, @ViewBuilder label: () -> Label) {
+        self.action = action
+        self.label = label()
+    }
+
+    var body: some View {
+        Button {
+            nav.arm(source)
+            action()
+        } label: {
+            label
+        }
+        .zoomSource(id: source)
+    }
+}
+
+/// A button that opens a route with the zoom out of the button.
+struct ZoomLink<Label: View>: View {
+    @Environment(AppNav.self) private var nav
+    let route: AppRoute
+    let label: Label
+
+    init(to route: AppRoute, @ViewBuilder label: () -> Label) {
+        self.route = route
+        self.label = label()
+    }
+
+    var body: some View {
+        ZoomButton(action: { nav.zoom(to: route) }) { label }
     }
 }
 

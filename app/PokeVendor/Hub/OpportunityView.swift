@@ -38,7 +38,7 @@ struct OpportunityView: View {
                     } else if o.answered {
                         Text("Answered.").font(.subheadline).foregroundStyle(Theme.muted)
                     } else {
-                        Button {
+                        ZoomButton(action: {
                             switch store.acceptOpportunity(o.id) {
                             case .encounter(let session):
                                 nav.path.removeAll()
@@ -48,7 +48,7 @@ struct OpportunityView: View {
                             case .failed(let text):
                                 result = text
                             }
-                        } label: {
+                        }) {
                             Text(block ?? "Accept").frame(maxWidth: .infinity)
                         }
                         .primaryButton()

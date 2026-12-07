@@ -161,7 +161,8 @@ extension HubView {
                 nav.path = [.sealed(pack.id)]
                 Task { @MainActor in
                     try? await Task.sleep(for: .seconds(2))
-                    nav.startRip([pack], zoomFrom: "rip.rip")
+                    nav.arm("debug.rip")
+                    nav.startRip([pack])
                 }
             }
         }

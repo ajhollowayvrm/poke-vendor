@@ -75,10 +75,10 @@ struct ActionTile: View {
     let action: () -> Void
 
     var body: some View {
-        Button {
+        ZoomButton(action: {
             Haptics.press()
             action()
-        } label: {
+        }) {
             VStack(spacing: 6) {
                 Image(systemName: icon).font(.title3)
                     .symbolEffect(.wiggle, options: .repeat(.periodic(delay: 6)), isActive: attention && !Anim.reduced)

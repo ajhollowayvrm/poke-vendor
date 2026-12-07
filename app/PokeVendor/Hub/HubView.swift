@@ -98,8 +98,6 @@ struct HubView: View {
             .appDestinations()
         }
         .tint(Theme.cyan)
-        // A route that leaves the path leaves the zoom record, so a later slide to it does not zoom.
-        .onChange(of: nav.path) { _, path in nav.zoomed.formIntersection(path) }
         // A visit that ends away from home opens Go, so the player picks the next place (Hub/GoView.swift).
         .onChange(of: visitOpen) { _, open in
             guard !open, store.location != .home, store.data.hour < Balance.lateNightLimit - 0.25, store.data.gameOver == nil,
@@ -116,11 +114,12 @@ struct HubView: View {
         .fullScreenCover(item: $nav.rip) { session in
             // A rip from a rip tile zooms out of the tile (Inventory/InventoryView.swift, ItemActions).
             RipView(session: session, store: store) { nav.rip = nil }
-                .zoomCover(from: nav.ripZoom)
+                .zoomCover(from: nav.coverZoom)
         }
         .fullScreenCover(item: $nav.showDay) { session in
             ShowDayView(session: session.session) { nav.showDay = nil }
                 .saleReceipts()
+                .zoomCover(from: nav.coverZoom)
         }
         .onAppear {
             // After a quit during a visit, the app opens the visit again, once (docs/40-resume-events.md). The test run
@@ -141,9 +140,11 @@ struct HubView: View {
         .fullScreenCover(item: $nav.encounter) { encounter in
             ShowDayView(session: encounter.session) { nav.encounter = nil }
                 .saleReceipts()
+                .zoomCover(from: nav.coverZoom)
         }
         .fullScreenCover(item: $nav.stream) { cover in
             StreamView(session: cover.session) { nav.stream = nil }
+                .zoomCover(from: nav.coverZoom)
         }
         .sheet(item: $streamSetup) { request in
             StreamSetupView(plan: request.plan)
@@ -151,6 +152,7 @@ struct HubView: View {
         .fullScreenCover(item: $nav.storeRun) { session in
             StoreRunView { nav.storeRun = nil }
                 .saleReceipts()
+                .zoomCover(from: nav.coverZoom)
         }
         // The night curtain covers the hub and the navigation bar. The morning report waits until the curtain fades.
         .overlay {
@@ -248,10 +250,10 @@ struct HubView: View {
                 Text("Nothing you must do today.").font(.caption).foregroundStyle(Theme.muted)
             }
             ForEach(items) { a in
-                Button {
+                ZoomButton(action: {
                     Haptics.press()
                     a.action()
-                } label: {
+                }) {
                     Banner(text: a.text, color: a.color, icon: a.icon, bounce: pulseIDs.contains(a.id) ? pulseRound : 0)
                         .modifier(AlertPulse(round: pulseIDs.contains(a.id) ? pulseRound : 0))
                 }
@@ -595,9 +597,9 @@ struct HubView: View {
         }
         ForEach(store.salesToday) { sale in
             let block = store.saleBlock(sale)
-            Button {
+            ZoomButton(action: {
                 if let session = store.startSale(sale) { nav.encounter = EncounterSession(session: session) }
-            } label: {
+            }) {
                 ChevronRow(icon: sale.kind == .garage ? "house" : "house.and.flag", title: sale.name,
                         detail: block ?? "\(sale.hoursText)\(store.driveTag(to: .sale(sale.id))) · \(formatHours(store.saleHours(sale))) there · early gets the best",
                         accent: block == nil)
@@ -656,7 +658,7 @@ struct HubView: View {
     /// opens its sale.
     @ViewBuilder private var vendorRows: some View {
         ForEach(store.alertedStores.filter { store.vendorSlot($0).weekday == store.weekday }, id: \.self) { shop in
-            Button { nav.path.append(.buyLocal) } label: {
+            ZoomLink(to: .buyLocal) {
                 ChevronRow(icon: "cart.badge.clock", title: "\(shop.rawValue) vendor stock",
                            detail: "About \(GameStore.clock(store.vendorSlot(shop).hour)) · from your alert · go on a store run", accent: true)
             }
@@ -695,14 +697,14 @@ struct HubView: View {
     @ViewBuilder private func tonightRows(_ t: Tonight) -> some View {
         if !t.plugOrders.isEmpty {
             let cases = t.plugOrders.reduce(0) { $0 + $1.cases }
-            Button { nav.path.append(.wholesale) } label: {
+            ZoomLink(to: .wholesale) {
                 ChevronRow(icon: "shippingbox", title: "\(store.data.plug.name ?? "The plug") delivers tonight",
                            detail: "\(cases) case\(cases == 1 ? "" : "s") · \(t.plugOrders.map(\.productName).joined(separator: ", ")) · \(money(t.plugOrders.reduce(0) { $0 + $1.total })) prepaid")
             }
             .buttonStyle(RowPressStyle())
         }
         ForEach(t.watched, id: \.self) { shop in
-            Button { nav.path.append(.buyLocal) } label: {
+            ZoomLink(to: .buyLocal) {
                 ChevronRow(icon: "eye", title: "The \(shop.rawValue) staff watch you", detail: "One more push and they stop selling to you")
             }
             .buttonStyle(RowPressStyle())
@@ -714,7 +716,7 @@ struct HubView: View {
             ChevronRow(icon: "checkmark.circle", title: "Your Whatnot ban ends tomorrow", detail: "Rip & Ship opens again")
         }
         ForEach(t.answers) { c in
-            Button { nav.path.append(.callouts) } label: {
+            ZoomLink(to: .callouts) {
                 ChevronRow(icon: "megaphone", title: "\(store.name(of: c.accuser)) can answer your reply tonight",
                            detail: "Heat \(Int(c.heat)) · an answer adds heat")
             }
@@ -735,7 +737,7 @@ struct HubView: View {
     @ViewBuilder private func calendarInfoRows(_ info: [CalendarEntry]) -> some View {
         // By position: an entry gets a new ID each time the calendar builds it, and a new ID rebuilds its view.
         ForEach(Array(info.enumerated()), id: \.offset) { _, e in
-            Button { nav.path.append(.calendar) } label: {
+            ZoomLink(to: .calendar) {
                 ChevronRow(icon: e.icon, title: e.title, detail: e.detail)
             }
             .buttonStyle(RowPressStyle())
@@ -805,25 +807,20 @@ struct HubView: View {
             Tile(label: "Cash", value: value("Cash"),
                  detail: store.hasBusinessAccount ? "Business \(money(store.businessCash))"
                      : store.savingsTotal >= 0.01 ? "Savings \(money(store.savingsTotal))" : "Finances", compact: shop) { nav.zoom(to: .wallet) }
-                .zoomSource(.wallet)
             Tile(label: "PC", value: value("PC"),
                  detail: "Inventory \(money(store.seenMarketValue))", compact: shop) { nav.zoom(to: .inventory(.sealed)) }
-                .zoomSource(.inventory(.sealed))
             if shop {
                 Tile(label: "Business", value: value("Business"),
                      detail: "Stock \(money(store.storeStockWorth))", compact: true) { nav.zoom(to: .business) }
-                    .zoomSource(.business)
             }
             Tile(label: "Followers", value: value("Followers"),
                  detail: store.hasAccount ? "Tier \(store.followerTier) · \(store.social.handle ?? "")" : "Social media", compact: shop) { nav.zoom(to: .social) }
-                .zoomSource(.social)
             Tile(label: "Reputation", value: store.reputationName,
                  detail: !store.activeRecords.isEmpty ? "Busted thread · \(max(0, (store.activeRecords.map(\.untilDay).max() ?? store.day) - store.day + 1)) days"
                      : store.pendingOffers.isEmpty ? "\(store.data.contacts.count) contacts" : "\(store.pendingOffers.count) new offer\(store.pendingOffers.count == 1 ? "" : "s")",
                  compact: shop) {
                 nav.zoom(to: .contacts)
             }
-            .zoomSource(.contacts)
             if shop {
                 Tile(label: "Net worth", value: value("Net worth"), detail: "Less debts and bills", compact: true) { nav.path.append(.wallet) }
             }
@@ -834,7 +831,7 @@ struct HubView: View {
     /// its shift shows in the plans. A store owner who keeps a day job sees both.
     @ViewBuilder private var jobRows: some View {
         if store.job != nil || store.cardStore == nil {
-            Button { nav.path.append(.job) } label: {
+            ZoomLink(to: .job) {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         if let job = store.job {
@@ -897,7 +894,7 @@ struct HubView: View {
         // Today: what the player can do with time today, then the rest of today's calendar (docs/08-ui-direction.md).
         DetailBox(title: "Today") {
             // Go: where to go now, from here (Hub/GoView.swift).
-            Button { nav.path.append(.go) } label: {
+            ZoomLink(to: .go) {
                 ChevronRow(icon: "car", title: store.location == .home ? "Go somewhere" : "Where next?",
                            detail: "\(store.location == .home ? "At home" : "At \(store.placeName(store.location))") · \(GameStore.clock(store.data.hour)) · by \(store.travelWord)",
                            accent: true)
@@ -906,28 +903,28 @@ struct HubView: View {
             jobRows
             // A visit that waits: the player stepped out, or the app quit during it (docs/40-resume-events.md).
             if let event = store.activeEvent {
-                Button { nav.encounter = EncounterSession(session: event) } label: {
+                ZoomButton(action: { nav.encounter = EncounterSession(session: event) }) {
                     ChevronRow(icon: "arrow.uturn.backward.circle", title: "Back to \(event.venue.name)",
                                detail: "\(event.clock) · the visit waits for you", accent: true)
                 }
                 .buttonStyle(RowPressStyle())
             }
             if let stream = store.activeStream {
-                Button { nav.stream = StreamCover(session: stream) } label: {
+                ZoomButton(action: { nav.stream = StreamCover(session: stream) }) {
                     ChevronRow(icon: "dot.radiowaves.left.and.right", title: "Back to your stream",
                                detail: "\(stream.clock) · chat is waiting", accent: true)
                 }
                 .buttonStyle(RowPressStyle())
             }
             if let run = store.data.activeStoreRun {
-                Button { nav.storeRun = StoreRunSession() } label: {
+                ZoomButton(action: { nav.storeRun = StoreRunSession() }) {
                     ChevronRow(icon: "car", title: "Back to your store run",
                                detail: run.index < run.stops.count ? "At \(run.stops[run.index].rawValue) · stop \(run.index + 1)" : "Back home · see the summary", accent: true)
                 }
                 .buttonStyle(RowPressStyle())
             }
             if let show = store.showToday {
-                Button {
+                ZoomButton(action: {
                     // The show the player stepped out of opens again (Model/EventResume.swift).
                     if let event = store.activeEvent, event.show?.id == show.id {
                         nav.encounter = EncounterSession(session: event)
@@ -936,7 +933,7 @@ struct HubView: View {
                     } else {
                         nav.path.append(.show(show.id))
                     }
-                } label: {
+                }) {
                     let waiting = store.activeEvent?.show?.id == show.id
                     ChevronRow(icon: "tablecells", title: "Card show today: \(show.name)",
                             detail: waiting ? "Your show waits · \(store.activeEvent?.clock ?? "")" : store.canGoToShowToday
@@ -949,10 +946,10 @@ struct HubView: View {
             }
             if let shop = store.cardStore, store.storeOpenToday {
                 let block = store.counterBlock
-                Button {
+                ZoomButton(action: {
                     if let waiting = store.waitingCounter { nav.encounter = EncounterSession(session: waiting) }
                     else if let session = store.startCounter() { nav.encounter = EncounterSession(session: session) }
-                } label: {
+                }) {
                     ChevronRow(icon: "storefront", title: store.storeShiftPending ? "Your shift at \(shop.name)" : "Work the counter at \(shop.name)",
                             detail: store.waitingCounter.map { "Your counter waits · \($0.clock)" }
                                 ?? block ?? "\(GameStore.clock(store.counterStart)) – \(GameStore.clock(store.storeCloseHour))\(store.driveTag(to: .ownStore)) · walk-ins buy, trade, and sell",
@@ -996,7 +993,7 @@ struct HubView: View {
             if nothingToday(tonight: tonight, info: info) {
                 Text(nextEventText).font(.caption2).foregroundStyle(Theme.muted)
             }
-            Button { nav.path.append(.calendar) } label: {
+            ZoomLink(to: .calendar) {
                 HStack {
                     Text("The whole calendar").font(.caption.weight(.semibold)).foregroundStyle(Theme.cyan)
                     Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.cyan)
@@ -1159,10 +1156,10 @@ struct Tile: View {
     let action: (() -> Void)?
 
     var body: some View {
-        Button {
+        ZoomButton(action: {
             Haptics.press()
             action?()
-        } label: {
+        }) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(label.uppercased())
                     .font(.system(size: 10, weight: .semibold))

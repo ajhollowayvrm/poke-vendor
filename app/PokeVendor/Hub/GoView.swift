@@ -148,7 +148,7 @@ struct GoView: View {
                           : store.drive(from: store.location, to: place, hour: now, knowsEvents: store.hasUpgrade(.routePlanner))
         let arrive = afterWork ? Balance.workEnd + d.hours : arrive
         let detail = afterWork ? detail + " · after work" : detail
-        return Button(action: action) {
+        return ZoomButton(action: action) {
             HStack(spacing: 10) {
                 Image(systemName: icon).foregroundStyle(block == nil ? Theme.cyan : Theme.muted).frame(width: 24)
                 VStack(alignment: .leading, spacing: 2) {

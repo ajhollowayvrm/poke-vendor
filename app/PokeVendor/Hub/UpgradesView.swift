@@ -50,7 +50,7 @@ struct UpgradesView: View {
                 }
                 DetailBox(title: "Buying") {
                     // Cars are on the Car screen (docs/53-cost-of-living.md). The Better car upgrade is gone.
-                    Button { nav.path.append(.car) } label: {
+                    ZoomLink(to: .car) {
                         ChevronRow(icon: "car.side", title: "A car", detail: store.car?.tier.name ?? "Buy a used car on the Car screen")
                     }
                     .buttonStyle(RowPressStyle())
@@ -115,7 +115,7 @@ struct UpgradesView: View {
     }
 
     private func elsewhere(_ name: String, detail: String, icon: String, enabled: Bool, open: @escaping () -> Void) -> some View {
-        Button(action: open) {
+        ZoomButton(action: open) {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: icon).font(.title3).foregroundStyle(Theme.cyan).frame(width: 28)
                 VStack(alignment: .leading, spacing: 3) {

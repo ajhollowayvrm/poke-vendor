@@ -10,7 +10,7 @@ struct SettingsView: View {
     @State private var businessName = ""
 
     private func link(_ title: String, icon: String, detail: String?, to route: AppRoute) -> some View {
-        Button { nav.path.append(route) } label: {
+        ZoomLink(to: route) {
             HStack {
                 Label(title, systemImage: icon)
                 Spacer()
@@ -24,7 +24,7 @@ struct SettingsView: View {
         let rule = store.data.settings.stopRule
         Form {
             Section {
-                Button { nav.path.append(.upgrades) } label: {
+                ZoomLink(to: .upgrades) {
                     HStack {
                         Label("Upgrades", systemImage: "wrench.and.screwdriver")
                         Spacer()

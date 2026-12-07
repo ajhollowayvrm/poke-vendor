@@ -266,10 +266,10 @@ struct CardStoreView: View {
     private func todayBox(_ s: CardStoreState) -> some View {
         DetailBox(title: "Today") {
             let block = store.counterBlock
-            Button {
+            ZoomButton(action: {
                 if let waiting = store.waitingCounter { nav.encounter = EncounterSession(session: waiting) }
                 else if let session = store.startCounter() { nav.encounter = EncounterSession(session: session) }
-            } label: {
+            }) {
                 ChevronRow(icon: "person.crop.square", title: "Work the counter",
                            detail: store.waitingCounter.map { "Your counter waits · \($0.clock)" } ?? block ?? "From \(GameStore.clock(store.counterStart)) to \(GameStore.clock(store.storeCloseHour)) · buy, sell, and trade with walk-ins",
                            accent: block == nil)

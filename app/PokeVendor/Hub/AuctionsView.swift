@@ -75,7 +75,7 @@ struct AuctionsView: View {
                 Text("None now. Select items in Inventory, tap Sell, and pick eBay auction.").font(.subheadline).foregroundStyle(Theme.muted)
             }
             ForEach(myAuctions, id: \.id) { a in
-                Button { nav.path.append(a.route) } label: { OwnAuctionRow(name: a.name, listing: a.listing, id: a.id) }
+                ZoomLink(to: a.route) { OwnAuctionRow(name: a.name, listing: a.listing, id: a.id) }
                     .buttonStyle(.plain)
             }
         }
@@ -86,7 +86,7 @@ struct AuctionsView: View {
             }
             ForEach(consigned, id: \.id) { c in
                 let a = c.a
-                Button { nav.path.append(c.route) } label: {
+                ZoomLink(to: c.route) {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(c.name).font(.subheadline.weight(.medium)).lineLimit(1)
