@@ -461,6 +461,7 @@ struct ShowcaseSection: View {
                                 CardOrSlab(image: card.print.image, name: card.print.name, grade: card.grade,
                                            subgrades: card.slabSubgrades, certID: card.id)
                                     .aspectRatio(card.grade == nil ? 63.0 / 88.0 : SlabView.ratio, contentMode: .fit)
+                                    .protectionLook(card, reserve: true)
                                     .shadow(color: Theme.cyan.opacity(0.35), radius: 10)
                                 Text(card.print.name).font(.subheadline.weight(.medium)).lineLimit(1)
                                 Text(card.grade?.label ?? card.condition.wear.short)

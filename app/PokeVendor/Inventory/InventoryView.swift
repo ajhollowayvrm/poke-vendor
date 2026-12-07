@@ -1145,6 +1145,7 @@ struct CardRow: View {
         HStack(spacing: 12) {
             CardOrSlab(image: card.print.image, name: card.print.name, grade: card.grade, subgrades: card.slabSubgrades, certID: card.id)
                 .frame(width: 43, height: 60)
+                .protectionLook(card)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(card.print.name).font(.subheadline.weight(.medium)).lineLimit(1)

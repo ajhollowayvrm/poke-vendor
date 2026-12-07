@@ -180,6 +180,26 @@ extension HubView {
                     store.addTestCard(print)
                     if let card = store.data.raw.last { nav.path = [.inventory(.raw), .card(card.id)] }
                 }
+            // `protected` and `protectedslab`: one card of each protection, in the Raw or the Slabs tab.
+            // `protecteddetail`: the detail of a card in a magnetic case.
+            case "protected", "protectedslab", "protecteddetail":
+                store.addTestCash(1_000)
+                let prints = SetLibrary.set("prismatic-evolutions").prints.filter { ($0.market ?? 0) > 5 }
+                let choices: [ProtectChoice?] = [nil, .sleeve, .topLoader, .magneticCase]
+                for (print, choice) in zip(prints, choices) {
+                    store.addTestCard(print)
+                    if let id = store.data.raw.last?.id, let choice { store.protectCards([id], with: choice) }
+                }
+                for (print, choice) in zip(prints.dropFirst(4), [ProtectChoice.slabSleeve, .slabGuard]) {
+                    let id = store.addTestSlab(print, grade: SlabGrade(company: .psa, grade: 10))
+                    store.protectCards([id], with: choice)
+                }
+                switch args[i + 1] {
+                case "protectedslab": nav.path = [.inventory(.slabs)]
+                case "protecteddetail":
+                    if let card = store.data.raw.first(where: { $0.holder == .magneticCase }) { nav.path = [.inventory(.raw), .card(card.id)] }
+                default: nav.path = [.inventory(.raw)]
+                }
             case "loans": nav.path = [.wallet, .loans]
             case "buy": nav.path = [.buy]
             case "distributor":

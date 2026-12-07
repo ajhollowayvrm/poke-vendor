@@ -399,3 +399,133 @@ struct PlasticShine: View, Animatable {
             .allowsHitTesting(false)
     }
 }
+
+extension View {
+    /// Draws the card's protection over its picture: a penny sleeve, a top loader, or a magnetic case on a raw card, and
+    /// a slab sleeve or a slab guard on a slab. The sizes follow the picture's width, so a small row picture and the big
+    /// detail picture both look right. The holder reaches a little past the picture and takes no room in the layout.
+    /// `reserve` adds room around the picture for the holder, so it covers nothing next to it.
+    func protectionLook(_ card: OwnedCard, reserve: Bool = false) -> some View {
+        modifier(ProtectionLook(sleeved: card.sleeved == true, holder: card.holder, reserve: reserve))
+    }
+}
+
+struct ProtectionLook: ViewModifier {
+    let sleeved: Bool
+    let holder: CardHolder?
+    var reserve = false
+
+    /// How far the protection reaches past the picture, as a part of its width.
+    private var reach: CGFloat {
+        switch holder {
+        case .magneticCase: 0.14
+        case .topLoader: 0.1
+        case .slabGuard: 0.05
+        case .slabSleeve: 0.03
+        case nil: sleeved ? 0.035 : 0
+        }
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .background {
+                if holder == .magneticCase {
+                    GeometryReader { g in
+                        let w = g.size.width
+                        RoundedRectangle(cornerRadius: w * 0.08)
+                            .fill(Color(white: 0.16))
+                            .padding(-w * 0.14)
+                            .shadow(color: .black.opacity(0.4), radius: w * 0.04, y: w * 0.02)
+                    }
+                }
+            }
+            .overlay {
+                GeometryReader { g in
+                    let w = g.size.width
+                    ZStack {
+                        if sleeved || holder == .topLoader { sleeve(w, pad: 0.035, corner: 0.02) }
+                        switch holder {
+                        case .topLoader: topLoader(w)
+                        case .magneticCase: magnetic(w)
+                        case .slabSleeve: sleeve(w, pad: 0.03, corner: 0.05)
+                        case .slabGuard: guardFrame(w)
+                        case nil: EmptyView()
+                        }
+                    }
+                }
+                .allowsHitTesting(false)
+            }
+            .modifier(Reserve(reach: reserve ? reach : 0))
+    }
+
+    /// Room around the picture: the reach times the picture's width, on every side.
+    private struct Reserve: ViewModifier {
+        let reach: CGFloat
+        @State private var width: CGFloat = 0
+
+        func body(content: Content) -> some View {
+            content
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+                .padding(reach * width)
+        }
+    }
+
+    private func glare(_ w: CGFloat, strength: Double) -> some View {
+        LinearGradient(stops: [.init(color: .clear, location: 0.22), .init(color: .white.opacity(strength), location: 0.34),
+                               .init(color: .clear, location: 0.46)],
+                       startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+
+    /// Thin clear plastic, a little larger than the card, with a soft shine.
+    private func sleeve(_ w: CGFloat, pad: CGFloat, corner: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: w * corner)
+        return ZStack {
+            shape.fill(.white.opacity(0.07))
+            glare(w, strength: 0.18).clipShape(shape)
+            shape.stroke(.white.opacity(0.4), lineWidth: max(0.5, w * 0.007))
+        }
+        .padding(-w * pad)
+    }
+
+    /// Stiff clear plastic with a thick edge, a thumb notch at the top, and a glare.
+    private func topLoader(_ w: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: w * 0.05)
+        return ZStack {
+            shape.fill(.white.opacity(0.05))
+            glare(w, strength: 0.28).clipShape(shape)
+            shape.strokeBorder(.white.opacity(0.55), lineWidth: max(1, w * 0.022))
+            Capsule()
+                .fill(.black.opacity(0.4))
+                .frame(width: w * 0.24, height: max(2, w * 0.04))
+                .frame(maxHeight: .infinity, alignment: .top)
+        }
+        .padding(-w * 0.1)
+    }
+
+    /// The black ring that holds the card, and the thick clear lid over the tray.
+    private func magnetic(_ w: CGFloat) -> some View {
+        let lid = RoundedRectangle(cornerRadius: w * 0.08)
+        return ZStack {
+            RoundedRectangle(cornerRadius: w * 0.04)
+                .strokeBorder(.black, lineWidth: max(1.5, w * 0.035))
+                .padding(-w * 0.05)
+            ZStack {
+                lid.fill(.white.opacity(0.05))
+                glare(w, strength: 0.3).clipShape(lid)
+                lid.strokeBorder(.white.opacity(0.5), lineWidth: max(1, w * 0.02))
+            }
+            .padding(-w * 0.14)
+        }
+    }
+
+    /// A slab guard: a stiff frame with bumpers that hugs the slab.
+    private func guardFrame(_ w: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: w * 0.08)
+        return ZStack {
+            shape.fill(.white.opacity(0.04))
+            glare(w, strength: 0.2).clipShape(shape)
+            shape.strokeBorder(Color(white: 0.85).opacity(0.6), lineWidth: max(1.5, w * 0.035))
+        }
+        .padding(-w * 0.05)
+    }
+}

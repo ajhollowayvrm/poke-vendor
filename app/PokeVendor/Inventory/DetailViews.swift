@@ -179,6 +179,7 @@ struct CardDetailView: View {
                             SlabView(image: card.print.image, name: card.print.name, grade: g, subgrades: card.slabSubgrades, certID: card.id)
                                 .overlay(SlabShine().clipShape(RoundedRectangle(cornerRadius: 200 * 0.06)))
                                 .frame(width: 200)
+                                .protectionLook(card, reserve: true)
                                 .onAppear { Motion.shared.start() }
                                 .onDisappear { Motion.shared.stop() }
                         } else {
@@ -186,6 +187,7 @@ struct CardDetailView: View {
                                 .aspectRatio(63.0 / 88.0, contentMode: .fit)
                                 .frame(width: 220)
                                 .clipShape(RoundedRectangle(cornerRadius: 12))
+                                .protectionLook(card, reserve: true)
                         }
                     }
                     .shadow(color: .black.opacity(0.5), radius: 10, y: 6)
