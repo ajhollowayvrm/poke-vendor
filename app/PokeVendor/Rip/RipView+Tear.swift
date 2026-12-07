@@ -124,32 +124,30 @@ extension RipView {
         }
     }
 
-    /// The whole wrapper flies off and leaves the cards where the pack was. The cards fan out, then move to the stack.
+    /// The whole wrapper flies off and leaves the cards where the pack was. The cards then move to the stack.
+    /// The cards never spread out, so no face shows early.
     func wrapperOff() async {
         // The cards already sit inside the pack, behind the wrapper.
         cardsRise = true
         Haptics.tap(.soft)
         withAnimation(.easeIn(duration: 0.5)) { packGone = true }
         try? await Task.sleep(for: .milliseconds(380))
-        await fanCards()
+        await edgeTease()
         withAnimation(.spring(response: 0.55, dampingFraction: 0.8)) {
             cardsRise = false
-            cardsFan = false
             cardsOut = true
         }
         try? await Task.sleep(for: .milliseconds(450))
     }
 
-    /// The cards spread in a fan above the pack for a moment, with a soft tick for each card. Fast, Sift, a skip, and
-    /// Reduce Motion leave it out.
-    func fanCards() async {
-        guard model.mode == .normal, !skipAfterOpen, !Anim.reduced, model.stack.count > 1 else { return }
-        withAnimation(.spring(response: 0.38, dampingFraction: 0.72)) { cardsFan = true }
-        let n = min(model.stack.count, RipModel.window)
-        for i in 0..<min(n, 6) {
-            Haptics.tick(0.2 + 0.05 * Double(i))
-            try? await Task.sleep(for: .milliseconds(30))
-        }
-        try? await Task.sleep(for: .milliseconds(max(0, 420 - min(n, 6) * 30)))
+    /// "Did I see something?" A quick rainbow glint runs down the edge of the stack, with a faint tick. It shows no
+    /// card face, and it is not proof: most packs with a big hit have it, and a few packs without one have it too
+    /// (`RipModel.edgeTease`). Fast, Sift, a skip, and Reduce Motion leave it out.
+    func edgeTease() async {
+        guard model.edgeTease, model.mode == .normal, !skipAfterOpen, !Anim.reduced else { return }
+        try? await Task.sleep(for: .milliseconds(120))
+        glintAt = Date()
+        Haptics.tick(0.3)
+        try? await Task.sleep(for: .milliseconds(EdgeGlint.life))
     }
 }

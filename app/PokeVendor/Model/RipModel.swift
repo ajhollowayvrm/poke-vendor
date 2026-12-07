@@ -105,6 +105,9 @@ final class RipModel {
     /// The sealed pack trembles now and then, and a faint light shows at its top seal. It is only a look: most packs
     /// with a big hit have it, and a few packs without one have it too. The Hits only row of tears has none.
     private(set) var tell = false
+    /// After the wrapper flies off, a rainbow glint runs down the edge of the stack (RipView.edgeTease). Only a look:
+    /// half the packs with a big hit have it, and a few packs without one have it too.
+    private(set) var edgeTease = false
     /// The summary of this pack has played its deal-in. It plays once for each pack.
     var summaryDealt = false
 
@@ -299,6 +302,11 @@ final class RipModel {
         summaryDealt = false
         let big = built.cards.contains { $0.hitTier == .big }
         tell = !willCombine && Double.random(in: 0..<1) < (big ? 0.55 : 0.08)
+        edgeTease = Double.random(in: 0..<1) < (big ? 0.5 : 0.12)
+        #if DEBUG
+        // Screenshot aid: `-tease` gives every pack the edge glint.
+        if ProcessInfo.processInfo.arguments.contains("-tease") { edgeTease = true }
+        #endif
         // A face-down stack is the same cards turned over, so the back card (the Energy) is on top.
         stack = faceUp ? built.cards : built.cards.reversed()
         pile = []

@@ -73,17 +73,6 @@ extension RipView {
             // Inside the pack, the cards are a little narrower than the wrapper, and they sit under the tear line.
             let scale = packCardScale(layout)
             let y = layout.packCenter.y + layout.packH * 0.06
-            if cardsFan {
-                // A fan about a point under the cards. The front card is on the right, on top.
-                let n = min(model.stack.count, RipModel.window)
-                let k = Double(min(i, n - 1))
-                let angle = (Double(n - 1) / 2 - k) * min(3.5, 28 / Double(max(n - 1, 1)))
-                let radius = layout.cardH * scale * 0.9
-                let pivot = CGPoint(x: layout.packCenter.x, y: y + radius)
-                let r = angle * .pi / 180
-                return Placement(point: CGPoint(x: pivot.x + radius * sin(r), y: pivot.y - radius * cos(r)), scale: scale,
-                                 rotation: angle, z: 50 - Double(i), faceUp: model.faceUp)
-            }
             return Placement(point: CGPoint(x: layout.packCenter.x, y: y), scale: scale, rotation: 0,
                              z: 50 - Double(i), faceUp: model.faceUp)
         }

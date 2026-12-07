@@ -195,9 +195,12 @@ Normal is a manual rip. The player holds the cards like a real pack:
    pack.
 3. The whole wrapper flies off down and to the side, and crumples as it
    goes. The cards stay where the pack was. Inside the pack, the cards
-   are a little narrower than the wrapper. They spread in a fan for a
-   moment, with soft ticks, then they close into a stack and grow to full
-   size at the stack. A pack photo's bottom seal shows as a clean toothed
+   are a little narrower than the wrapper. They never spread out, so no
+   face shows early. They move to the stack and grow to full size there.
+   **The edge tease.** On some packs, a quick rainbow glint runs down the
+   edge of the stack, with a faint tick: "did I see something?" Half the
+   packs with a big hit have it, and 12% of the packs with no big hit
+   have it too, so it is only a hint. A pack photo's bottom seal shows as a clean toothed
    line.
 
 **Stamped promos.** A Pokémon Center Elite Trainer Box from the Scarlet &

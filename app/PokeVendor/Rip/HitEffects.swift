@@ -631,3 +631,29 @@ struct TableMotes: View, Animatable {
         .allowsHitTesting(false)
     }
 }
+
+/// A quick rainbow glint that runs down the right edge of the stack, like light on a holo edge. It shows no card face.
+struct EdgeGlint: View {
+    let start: Date
+    /// How long the glint runs, in milliseconds.
+    static let life = 520
+
+    var body: some View {
+        TimelineView(.animation) { timeline in
+            let p = min(1, timeline.date.timeIntervalSince(start) / (Double(Self.life) / 1000))
+            GeometryReader { geo in
+                let h = geo.size.height
+                Capsule()
+                    .fill(LinearGradient(colors: [.clear, .pink, .yellow, .green, .cyan, .purple, .clear],
+                                         startPoint: .top, endPoint: .bottom))
+                    .frame(width: 4, height: h * 0.35)
+                    .blur(radius: 1.5)
+                    .shadow(color: .white.opacity(0.8), radius: 4)
+                    .position(x: geo.size.width - 1, y: -h * 0.2 + p * h * 1.4)
+                    .opacity(sin(p * .pi))
+                    .blendMode(.plusLighter)
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}

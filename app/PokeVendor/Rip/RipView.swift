@@ -67,8 +67,8 @@ struct RipView: View {
     /// The demigod or god pack moment, while it shows.
     @State var celebration: SpecialPack?
     @State var cardsRise = false
-    /// The cards spread in a fan for a moment as they come out of the pack.
-    @State var cardsFan = false
+    /// The moment of the edge glint on the stack, when the pack has the tease.
+    @State var glintAt: Date?
     @State var cardsOut = false
     @State var packGone = false
     /// Hits only: the pack in the row of tears that shows now.
@@ -170,6 +170,14 @@ struct RipView: View {
                             .opacity(tearingIndex != nil && !cardsRise && !cardsOut ? 0 : model.palmedIDs.contains(card.id) ? 0 : 1)
                             .allowsHitTesting(false)
                     }
+                }
+
+                if let glintAt, model.phase == .opening {
+                    let scale = packCardScale(layout)
+                    EdgeGlint(start: glintAt)
+                        .frame(width: layout.cardW * scale, height: layout.cardH * scale)
+                        .position(x: layout.packCenter.x, y: layout.packCenter.y + layout.packH * 0.06)
+                        .zIndex(60)
                 }
 
                 if model.phase == .sealed || model.phase == .opening {
@@ -779,7 +787,7 @@ struct RipView: View {
         torn = false
         tearFromLeft = true
         tearTicks = 0
-        cardsFan = false
+        glintAt = nil
         dimOn = false
         liftID = nil
         revealExtra = 0
