@@ -872,7 +872,11 @@ extension ShowSession {
             }
         }
         removeFromTable(Set(items.map(\.id)))
-        recordTrade("\(items.map(\.name).joined(separator: " + "))\(cash > 0 ? " + \(money(cash))" : "") → \(picked == nil ? "a collection" : "\(picked?.count ?? 0) cards from a collection")")
+        recordTrade("\(items.map(\.name).joined(separator: " + "))\(cash > 0 ? " + \(money(cash))" : "") → \(picked == nil ? "a collection" : "\(picked?.count ?? 0) cards from a collection")",
+                    value: TradeValue(gave: items.reduce(0) { $0 + $1.quoted },
+                                      got: picked.map { p in lot.pieces.filter { p.contains($0.id) }.reduce(0) { $0 + $1.seen } }
+                                          ?? lot.seenDealValue,
+                                      cash: -cash))
         store.recordDeal(v.contactID, what: "Traded for their collection", price: cost, market: market, slug: lot.pieces.first?.slug, scored: true)
         score(.buy, price: cost, market: market, pushed: false, v)
         maybePromote(v, points: 15)

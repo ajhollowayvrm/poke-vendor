@@ -526,8 +526,10 @@ final class GameStore {
     var daysUntilRent: Int { GameCalendar.daysToNextFirst(after: data.day) }
 
     nonisolated static func clock(_ hour: Double) -> String {
-        let h = Int(hour) % 24
-        let m = Int(((hour - Double(Int(hour))) * 60).rounded())
+        // Round the whole time to the minute first. Rounding only the minutes turned 9.999 hours into "9:60".
+        let total = Int((hour * 60).rounded())
+        let h = (total / 60) % 24
+        let m = total % 60
         let suffix = h < 12 ? "AM" : "PM"
         let h12 = h % 12 == 0 ? 12 : h % 12
         return m == 0 ? "\(h12) \(suffix)" : String(format: "%d:%02d %@", h12, m, suffix)

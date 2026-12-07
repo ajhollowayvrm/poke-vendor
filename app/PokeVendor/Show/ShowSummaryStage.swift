@@ -21,12 +21,26 @@ struct SummaryStage: View {
                         StatCell(label: "Net cash", value: signedMoney(session.soldTotal - session.boughtTotal),
                                  color: session.soldTotal >= session.boughtTotal ? Theme.green : Theme.orange)
                     }
+                    if !session.trades.isEmpty {
+                        HStack(spacing: 0) {
+                            StatCell(label: "Trades", value: signedMoney(session.tradeTotal),
+                                     color: session.tradeTotal >= 0 ? Theme.green : Theme.orange)
+                            StatCell(label: "Show result", value: signedMoney(session.showResult),
+                                     color: session.showResult >= 0 ? Theme.green : Theme.orange)
+                            Spacer().frame(maxWidth: .infinity)
+                        }
+                        Text("A trade counts the quotes of what you got, less what you gave, plus any cash in it.")
+                            .font(.caption)
+                            .foregroundStyle(Theme.muted)
+                    }
                     if let theft = session.theftLine {
                         Text(theft).font(.subheadline).foregroundStyle(Theme.orange)
                     }
                     list("SOLD", session.sold.map { ($0.name, money($0.price)) })
                     list(session.venue.isShow ? "BOUGHT ON THE FLOOR" : "BOUGHT", session.bought.map { ($0.name, money($0.price)) })
-                    list("TRADES", session.trades.map { ($0, "") })
+                    list("TRADES", session.trades.enumerated().map { i, line in
+                        (line, session.tradeValues.indices.contains(i) ? session.tradeValues[i].map { signedMoney($0.gain) } ?? "" : "")
+                    })
                     VlogButton(session: session)
                     if session.hasTable {
                         Text("\(session.missed) buyer\(session.missed == 1 ? "" : "s") missed · \(session.walkedAway) walked away")

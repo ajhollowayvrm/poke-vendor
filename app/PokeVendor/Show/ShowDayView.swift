@@ -167,6 +167,12 @@ struct ShowDayView: View {
                     StatCell(label: "Cash", value: money(store.cash))
                 }
             }
+            if !session.trades.isEmpty {
+                Text("Trades \(signedMoney(session.tradeTotal)) · result \(signedMoney(session.showResult))")
+                    .font(.caption.monospaced())
+                    .foregroundStyle(session.showResult >= 0 ? Theme.green : Theme.orange)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             // Walk-ins who grab something small and pay while you handle the counter (docs/39-store-shift.md).
             if session.venue.kind == .store, session.registerCount > 0 {
                 Text("Register · \(session.registerCount) small sale\(session.registerCount == 1 ? "" : "s") · \(money(session.registerTotal))")

@@ -1111,6 +1111,8 @@ final class ShowSession {
     private var registerMinute = 0.0
     private(set) var bought: [(name: String, price: Double)] = []
     private(set) var trades: [String] = []
+    /// The value of each trade, by the place of its line in `trades`. Nil for a trade from a save before values.
+    private(set) var tradeValues: [TradeValue?] = []
     private(set) var walkedAway = 0
     /// Buyers who found nothing for them, and regulars who passed on stale stock (docs/29-packing-and-crowds.md).
     private(set) var foundNothing = 0
@@ -1256,6 +1258,7 @@ final class ShowSession {
         sold = x.sold.map { ($0.name, $0.price) }
         bought = x.bought.map { ($0.name, $0.price) }
         trades = x.trades
+        tradeValues = x.tradeValues ?? Array(repeating: nil, count: x.trades.count)
         walkedAway = x.walkedAway
         foundNothing = x.foundNothing
         stalePassed = x.stalePassed
@@ -1291,7 +1294,7 @@ final class ShowSession {
                             politePasses: politePasses, dealRep: dealRep, angryWalks: angryWalks, passedBy: passedBy,
                             opened: opened, awayMinutes: awayMinutes, theftRolled: theftRolled, theftLine: theftLine,
                             regulars: regulars, worn: worn, helper: helper, helperSales: helperSales, held: Array(held),
-                            stickered: stickered)
+                            stickered: stickered, tradeValues: tradeValues)
     }
 
     /// Back at the visit after a quit or a step out. The player can sell, list, or rip items in the meantime, so the
@@ -1334,6 +1337,14 @@ final class ShowSession {
     var isOver: Bool { minute >= closeMinute }
     var soldTotal: Double { sold.reduce(0) { $0 + $1.price } }
     var boughtTotal: Double { bought.reduce(0) { $0 + $1.price } }
+    /// What the trades gained or lost: the quotes of what the player got, less the quotes of what they gave, plus the
+    /// cash in the trades.
+    var tradeTotal: Double { tradeValues.reduce(0) { $0 + ($1?.gain ?? 0) } }
+    /// The whole result of the visit: the cash from sales and buys, plus the trades. The cash part of a package trade
+    /// is in `bought` already, so it is added back once here and counted in its trade.
+    var showResult: Double {
+        soldTotal - boughtTotal + tradeValues.reduce(0) { $0 + ($1?.cashInBought ?? 0) } + tradeTotal
+    }
 
     /// At the player's own store, the ask is the shelf price of the item.
     func asking(_ item: ShowItem) -> Double {
@@ -2168,7 +2179,9 @@ final class ShowSession {
                                     refunds: false, contactID: v.contactID, sealed: one.kind == .sealed)
             }
             let extra = v.tradeCash > 0 ? " + \(money(v.tradeCash))" : v.tradeCash < 0 ? ", you added \(money(-v.tradeCash))" : ""
-            trades.append("\(given.map(\.name).joined(separator: " + ")) → \(v.tradeCards.map(\.print.name).joined(separator: " + "))\(extra)")
+            recordTrade("\(given.map(\.name).joined(separator: " + ")) → \(v.tradeCards.map(\.print.name).joined(separator: " + "))\(extra)",
+                        value: TradeValue(gave: given.reduce(0) { $0 + $1.quoted }, got: v.tradeCards.reduce(0) { $0 + $1.seen },
+                                          cash: v.tradeCash))
             let givenIDs = Set(given.map(\.id))
             table.removeAll { givenIDs.contains($0.id) }
             bring.subtract(givenIDs)
@@ -2577,7 +2590,7 @@ final class ShowSession {
             }
             table.removeAll { $0.id == item.id }
             bring.remove(item.id)
-            trades.append("\(item.name) → \(got.name)")
+            recordTrade("\(item.name) → \(got.name)", value: TradeValue(gave: item.quoted, got: got.seen ?? v.goodsMarket, cash: 0))
             store.recordDeal(v.contactID, what: "Traded \(item.name) for \(got.name)", price: item.market, market: v.goodsMarket,
                              slug: goodsSlug(goods), scored: true)
             score(.buy, price: item.market, market: v.goodsMarket, pushed: false, v)
@@ -2641,7 +2654,9 @@ final class ShowSession {
             table.removeAll { itemIDs.contains($0.id) }
             bring.subtract(itemIDs)
             let gave = items.map(\.name).joined(separator: " + ") + (cash > 0 ? " + \(money(cash))" : "")
-            trades.append("\(gave) → \(got.name)")
+            recordTrade("\(gave) → \(got.name)",
+                        value: TradeValue(gave: items.reduce(0) { $0 + $1.quoted }, got: got.seen ?? v.goodsMarket, cash: -cash,
+                                          cashInBought: cash))
             // The cash part counts in the shift's spending.
             if cash > 0 { bought.append((name: "\(got.name) (trade)", price: cash)) }
             store.recordDeal(v.contactID, what: "Traded \(gave) for \(got.name)", price: total, market: v.goodsMarket,
@@ -2829,7 +2844,10 @@ final class ShowSession {
 
     /// Records for the summary, for deals that live in other files.
     func recordBought(_ name: String, _ price: Double) { bought.append((name, price)) }
-    func recordTrade(_ line: String) { trades.append(line) }
+    func recordTrade(_ line: String, value: TradeValue? = nil) {
+        trades.append(line)
+        tradeValues.append(value)
+    }
     func recordWalkAway() { walkedAway += 1 }
 
     /// Sells one table item at a price, for a deal that lives in another file.
@@ -3114,7 +3132,9 @@ final class ShowSession {
         table.removeAll { give.contains($0.id) }
         bring.subtract(give)
         let extra = quote.cash > 0 ? " + \(money(quote.cash))" : quote.cash < 0 ? ", they added \(money(-quote.cash))" : ""
-        trades.append("\(mine.map(\.name).joined(separator: " + ")) → \(theirs.map(\.name).joined(separator: " + "))\(extra)")
+        recordTrade("\(mine.map(\.name).joined(separator: " + ")) → \(theirs.map(\.name).joined(separator: " + "))\(extra)",
+                    value: TradeValue(gave: mine.reduce(0) { $0 + $1.quoted }, got: theirs.reduce(0) { $0 + ($1.seen ?? $1.price) },
+                                      cash: -quote.cash))
         let best = theirs.max { ($0.market ?? $0.price) < ($1.market ?? $1.price) }
         store.recordDeal(vendor.contactID, what: "Traded with \(vendor.name)",
                          price: mine.reduce(0) { $0 + $1.market } + quote.cash,
@@ -3365,4 +3385,20 @@ struct ShowSessionSnapshot: Codable {
     var held: [Double]?
     /// Price stickers on the table (docs/57). Optional, as above.
     var stickered: Bool? = nil
+    /// The value of each trade (TradeValue). Optional, as above.
+    var tradeValues: [TradeValue?]? = nil
+}
+
+/// The value of one trade at a visit, in the quotes that the player sees.
+struct TradeValue: Codable, Hashable {
+    /// The quotes of what the player gave and of what they got.
+    let gave: Double
+    let got: Double
+    /// The cash to the player: positive when the other side added cash, negative when the player did. A trade-in's
+    /// store credit that the customer keeps counts as negative.
+    let cash: Double
+    /// The cash part that the visit counts in `bought` already (a package trade).
+    var cashInBought = 0.0
+
+    var gain: Double { got - gave + cash }
 }

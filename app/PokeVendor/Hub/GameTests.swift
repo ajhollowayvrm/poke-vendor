@@ -80,6 +80,7 @@ final class GameTests {
         timed("upgrades", upgrades)
         timed("editions", editions)
         timed("listLines", listLines)
+        timed("clock", clockText)
         timed("savedPrints", savedPrints)
         timed("costOfLiving", costOfLiving)
         timed("bank", bankAccounts)
@@ -1042,6 +1043,13 @@ final class GameTests {
     }
 
     /// The short line on a card row: rarity code, variant, and set name.
+    /// The clock rounds the whole time to the minute. Rounding only the minutes showed "9:60 AM" at a show.
+    private func clockText() {
+        for (hour, text) in [(9.9999, "10 AM"), (9.5, "9:30 AM"), (23.9999, "12 AM"), (13.25, "1:15 PM"), (11.995, "12 PM")] {
+            check(GameStore.clock(hour) == text, "clock: \(hour) hours shows \(GameStore.clock(hour)), not \(text)")
+        }
+    }
+
     private func listLines() {
         let thirty = SetLibrary.set("30th-celebration").prints
         if let classic = thirty.first(where: { $0.rarity == "None" }) {
@@ -3855,6 +3863,16 @@ final class GameTests {
         session.proposePackage(items: [cheap.id], cash: 35)
         check(store.card(cheap.id) == nil && store.data.raw.count == rawBefore && store.businessCash < business - 34.99,
               "a package at the seller's price did not trade the stock and the cash for the item")
+        // The trade's value: the cash is in the trade and in Bought, and the visit's result counts it once.
+        if let value = session.tradeValues.last ?? nil {
+            check(abs(value.cash + 35) < 0.01 && abs(value.cashInBought - 35) < 0.01 && abs(value.gain - (value.got - value.gave - 35)) < 0.01,
+                  "a package trade's value did not hold its cash (\(value))")
+            let expected = session.soldTotal - session.boughtTotal + 35 + session.tradeTotal
+            check(abs(session.showResult - expected) < 0.01 && abs(session.tradeTotal - value.gain) < 0.01,
+                  "the visit's result counted the package cash twice or not at all (\(session.showResult) vs \(expected))")
+        } else {
+            check(false, "a package trade recorded no value")
+        }
         store.counterSession = nil
     }
 
