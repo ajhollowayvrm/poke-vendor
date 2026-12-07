@@ -349,7 +349,7 @@ struct UnboxView: View {
                                     .scaleEffect(chosen == i ? 1.2 : 1)
                                     .opacity(chosen == nil || chosen == i ? 1 : 0.35)
                                     .zIndex(chosen == i ? 1 : 0)
-                                    .transition(.offset(y: 80).combined(with: .opacity))
+                                    .transition(Anim.reduced ? .opacity : ArcFly.transition(column: i % 5, of: 5))
                             }
                         }
                     }
@@ -604,6 +604,34 @@ struct HalfPlane: Shape {
         path.addLine(to: CGPoint(x: point.x + along.dx * big + normal.dx * big, y: point.y + along.dy * big + normal.dy * big))
         path.closeSubpath()
         return path
+    }
+}
+
+/// A pack flies out of the box: up, over, and down into its place in the grid, as it turns and grows.
+struct ArcFly: ViewModifier, Animatable {
+    var progress: Double
+    /// Where the pack starts, from its place in the grid.
+    let from: CGSize
+
+    nonisolated var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        let p = progress
+        let lift = 140 * 4 * p * (1 - p)
+        content
+            .rotationEffect(.degrees((1 - p) * (from.width >= 0 ? 50 : -50)))
+            .scaleEffect(0.55 + 0.45 * p)
+            .offset(x: from.width * (1 - p), y: from.height * (1 - p) - lift)
+            .opacity(min(1, p * 3))
+    }
+
+    /// The packs start above the middle of the grid, where the box was.
+    static func transition(column: Int, of columns: Int) -> AnyTransition {
+        let from = CGSize(width: (Double(columns - 1) / 2 - Double(column)) * 66, height: -300)
+        return .modifier(active: ArcFly(progress: 0, from: from), identity: ArcFly(progress: 1, from: from))
     }
 }
 

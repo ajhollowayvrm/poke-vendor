@@ -23,6 +23,14 @@ extension RipView {
         // No card shows before the pack is open, also when the Hits only tear builds the stack early.
         let open = model.phase == .open || model.phase == .done
         infoCard = open ? model.focusCard : nil
+        // The best hit on the pile. One new card checks only that card; any other change checks the whole pile.
+        if model.pile.isEmpty {
+            pileBest = .none
+        } else if let last = model.pile.last, pileTop.map({ top in model.pile.dropLast().last?.id == top.id }) == true {
+            pileBest = max(pileBest, last.hitTier)
+        } else if model.pile.last?.id != pileTop?.id {
+            pileBest = model.pile.lazy.map(\.hitTier).max() ?? .none
+        }
         pileTop = model.pile.last
         settledTopID = open ? model.stack.first.flatMap { model.isShownFaceUp($0) ? $0.id : nil } : nil
     }
@@ -57,6 +65,17 @@ extension RipView {
         let center = layout.stackCenter
         if model.phase == .opening && !cardsOut {
             let y = cardsRise ? center.y - layout.packH * 0.42 : center.y + 20
+            if cardsFan {
+                // A fan about a point under the cards. The front card is on the right, on top.
+                let n = min(model.stack.count, RipModel.window)
+                let k = Double(min(i, n - 1))
+                let angle = (Double(n - 1) / 2 - k) * min(3.5, 28 / Double(max(n - 1, 1)))
+                let radius = layout.cardH * 0.9
+                let pivot = CGPoint(x: layout.packCenter.x, y: y + radius)
+                let r = angle * .pi / 180
+                return Placement(point: CGPoint(x: pivot.x + radius * sin(r), y: pivot.y - radius * cos(r)), scale: 1,
+                                 rotation: angle, z: 50 - Double(i), faceUp: model.faceUp)
+            }
             return Placement(point: CGPoint(x: layout.packCenter.x, y: y), scale: 1, rotation: 0,
                              z: 50 - Double(i), faceUp: model.faceUp)
         }
@@ -66,8 +85,9 @@ extension RipView {
                              rotation: -9, z: model.tuckFromBack ? -10 : 200, faceUp: model.faceUp)
         }
         let depth = CGFloat(min(i, 10))
-        return Placement(point: CGPoint(x: center.x + depth * 0.5, y: center.y - depth * 1.3),
-                         scale: card.id == popID ? 1.08 : 1,
+        let lifted = card.id == liftID
+        return Placement(point: CGPoint(x: center.x + depth * 0.5, y: center.y - depth * 1.3 - (lifted ? 14 : 0)),
+                         scale: card.id == popID ? 1.08 : lifted ? 1.04 : 1,
                          rotation: 0, z: 50 - Double(i), faceUp: model.isShownFaceUp(card))
     }
 
@@ -81,10 +101,18 @@ extension RipView {
                         try? await Task.sleep(for: .milliseconds(350))
                         guard !Task.isCancelled else { return }
                         Haptics.tap(.medium)
-                        withAnimation(.easeOut(duration: 0.2)) { peeking = true }
+                        // A hit that shows face up lifts up close. Any other card shows the peek.
+                        if let hit = glowCard {
+                            inspectDrag = .zero
+                            withAnimation(.easeOut(duration: 0.2)) { inspecting = hit }
+                        } else {
+                            withAnimation(.easeOut(duration: 0.2)) { peeking = true }
+                        }
                     }
                 }
-                if !peeking && hypot(value.translation.width, value.translation.height) > 14 {
+                if inspecting != nil {
+                    inspectDrag = value.translation
+                } else if !peeking && hypot(value.translation.width, value.translation.height) > 14 {
                     peekTask?.cancel()
                 }
             }
@@ -92,7 +120,9 @@ extension RipView {
                 peekTask?.cancel()
                 pressing = false
                 let distance = hypot(value.translation.width, value.translation.height)
-                if peeking {
+                if inspecting != nil {
+                    withAnimation(.easeIn(duration: 0.2)) { inspecting = nil }
+                } else if peeking {
                     withAnimation(.easeIn(duration: 0.18)) { peeking = false }
                 } else if model.mode != .normal, !model.paused {
                     // A tap pauses Fast and Sift (docs/18, Picking the mode).
@@ -106,20 +136,60 @@ extension RipView {
     }
 
     func sendFront() {
-        guard model.phase == .open, model.tuckingID == nil, let card = model.stack.first else { return }
+        guard model.phase == .open, model.tuckingID == nil, liftID == nil, let card = model.stack.first else { return }
+        if dimOn { withAnimation(.easeOut(duration: 0.3)) { dimOn = false } }
+        let slow = model.mode == .normal && !Anim.reduced
         // A face-down medium or big hit flips in place first, so the player sees it at full size.
         if !model.faceUp, card.hitTier >= .medium, model.showcaseID != card.id {
-            withAnimation(.spring(response: 0.55, dampingFraction: 0.7)) { model.showcaseFront() }
+            guard slow else {
+                withAnimation(.spring(response: 0.55, dampingFraction: 0.7)) { model.showcaseFront() }
+                return
+            }
+            // The slow reveal: the card lifts, the table dims, the haptics build, then the card turns over slowly.
+            suspense(on: card) {
+                revealExtra = 160
+                withAnimation(.easeInOut(duration: 0.8)) { model.showcaseFront() }
+            }
             return
         }
+        // Face up, the card under the front card shows as the front card slides away. A hit under it slides out slowly.
+        if model.faceUp, slow, let next = model.stack.dropFirst().first, next.hitTier >= .medium {
+            suspense(on: card) {
+                revealExtra = 220
+                Haptics.tap()
+                withAnimation(.spring(response: 0.8, dampingFraction: 0.86)) { model.sendFrontToPile() }
+            }
+            return
+        }
+        revealExtra = 0
         Haptics.tap()
         withAnimation(.spring(response: 0.45, dampingFraction: 0.84)) { model.sendFrontToPile() }
+    }
+
+    /// The build-up before a medium or big hit: the front card lifts, the table dims, and a rumble grows.
+    /// Then `then` shows the hit.
+    private func suspense(on card: RipCard, then: @escaping @MainActor () -> Void) {
+        let big = (model.faceUp ? model.stack.dropFirst().first : card)?.hitTier == .big
+        let wait = big ? 0.55 : 0.35
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { liftID = card.id }
+        withAnimation(.easeIn(duration: wait)) { dimOn = true }
+        Haptics.crescendo(duration: wait, top: false)
+        Task {
+            try? await Task.sleep(for: .seconds(wait))
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { liftID = nil }
+            then()
+        }
     }
 
     func celebrate(_ card: RipCard) {
         let next = HitBurst(card: card)
         burst = next
+        revealExtra = 0
         Haptics.celebrate(card.hitTier)
+        // The table dims behind a hit that shows on the stack.
+        if card.hitTier >= .medium, model.mode == .normal, model.stack.first?.id == card.id {
+            withAnimation(.easeOut(duration: 0.3)) { dimOn = true }
+        }
         if card.hitTier >= .medium, model.stack.first?.id == card.id {
             withAnimation(.spring(response: 0.25, dampingFraction: 0.5)) { popID = card.id }
             Task {
@@ -131,6 +201,7 @@ extension RipView {
             try? await Task.sleep(for: .seconds(card.hitTier == .big ? 3.0 : 2.2))
             if burst?.id == next.id {
                 withAnimation(.easeOut(duration: 0.4)) { burst = nil }
+                withAnimation(.easeOut(duration: 0.6)) { dimOn = false }
             }
         }
     }

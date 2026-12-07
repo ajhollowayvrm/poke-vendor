@@ -1,0 +1,349 @@
+import SwiftUI
+
+/// One protect animation: the cards and the piece that goes on them (docs/56-card-protection.md).
+struct ProtectShow: Identifiable {
+    struct Item {
+        let card: RipCard
+        /// The card had a penny sleeve before. A top loader puts a sleeve on the other cards first.
+        let sleeved: Bool
+    }
+
+    let id = UUID()
+    let items: [Item]
+    let choice: ProtectChoice
+}
+
+/// Protects cards and plays the animation on the top screen. Each screen that can show it has `.protectShows()`.
+@MainActor @Observable
+final class ProtectShows {
+    static let shared = ProtectShows()
+    var current: ProtectShow?
+    /// The screens that can show the animation. The last one is on top, and only it shows the animation.
+    fileprivate var hosts: [UUID] = []
+
+    private init() {}
+
+    /// Puts `choice` on the cards in `ids`, then plays the animation for a sleeve, a top loader, or a magnetic case.
+    /// A slab holder has no animation. Returns the number of cards that the store protected.
+    @discardableResult
+    func protect(_ ids: Set<UUID>, with choice: ProtectChoice, store: GameStore) -> Int {
+        let targets = store.protectTargets(ids, choice)
+        let n = store.protectCards(ids, with: choice)
+        if n > 0, ProtectChoice.raw.contains(choice), !targets.isEmpty {
+            current = ProtectShow(items: targets.map { ProtectShow.Item(card: RipCard(print: $0.print, energy: nil),
+                                                                        sleeved: $0.sleeved == true) },
+                                  choice: choice)
+        }
+        return n
+    }
+}
+
+/// Shows the protect animation over this screen when the screen is on top.
+struct ProtectShowHost: ViewModifier {
+    @State private var id = UUID()
+
+    func body(content: Content) -> some View {
+        let center = ProtectShows.shared
+        content
+            .overlay {
+                if let show = center.current, center.hosts.last == id {
+                    ProtectAnimation(show: show) { center.current = nil }
+                        .id(show.id)
+                        .transition(.opacity)
+                }
+            }
+            .animation(.easeInOut(duration: 0.25), value: center.current?.id)
+            .onAppear { center.hosts.append(id) }
+            .onDisappear { center.hosts.removeAll { $0 == id } }
+    }
+}
+
+extension View {
+    func protectShows() -> some View { modifier(ProtectShowHost()) }
+}
+
+/// The card slides down into a penny sleeve. For a top loader, the sleeved card then slides down into the top loader.
+/// For a magnetic case, the card settles into the base and the lid snaps shut. A tap skips the rest.
+struct ProtectAnimation: View {
+    let show: ProtectShow
+    let onDone: () -> Void
+
+    /// The animation shows this many cards. The rest show as a count.
+    private static let shownMax = 4
+
+    @State private var index = 0
+    /// The card inside its group, and the group (the card and its sleeve).
+    @State private var cardY: CGFloat = 0
+    @State private var groupY: CGFloat = 0
+    @State private var groupScale: CGFloat = 1
+    @State private var groupOpacity = 0.0
+    @State private var sleeveOpacity = 0.0
+    @State private var holderOpacity = 0.0
+    @State private var lidScale: CGFloat = 1.3
+    @State private var lidOpacity = 0.0
+    @State private var done = false
+    @State private var leaving = false
+    @State private var moreShown = false
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = min(geo.size.width * 0.46, 190)
+            let h = w * 88 / 63
+            ZStack {
+                Color.black.opacity(0.72).ignoresSafeArea()
+                if show.items.indices.contains(index) {
+                    piece(show.items[index], w: w, h: h)
+                        .scaleEffect(leaving ? 0.55 : 1)
+                        .offset(y: leaving ? 90 : 0)
+                        .opacity(leaving ? 0 : 1)
+                }
+                VStack(spacing: 6) {
+                    Spacer()
+                    HStack(spacing: 6) {
+                        Image(systemName: done ? "checkmark.circle.fill" : show.choice.icon)
+                            .foregroundStyle(done ? Theme.green : Theme.cyan)
+                            .contentTransition(.symbolEffect(.replace))
+                        Text(caption)
+                            .font(.headline)
+                            .foregroundStyle(.white)
+                    }
+                    if show.items.count > 1 {
+                        Text(moreShown ? "+\(show.items.count - Self.shownMax) more" : "\(min(index + 1, show.items.count)) of \(show.items.count)")
+                            .font(.caption.monospaced())
+                            .foregroundStyle(.white.opacity(0.7))
+                            .contentTransition(.numericText())
+                    }
+                    Text("Tap to skip")
+                        .font(.caption2)
+                        .foregroundStyle(.white.opacity(0.5))
+                }
+                .padding(.bottom, geo.size.height * 0.12)
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+        }
+        .ignoresSafeArea()
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onDone)
+        .task { await play() }
+    }
+
+    private var caption: String {
+        switch show.choice {
+        case .sleeve: done ? "Sleeved" : "Penny sleeve"
+        case .topLoader: done ? "Top loaded" : "Top loader"
+        default: done ? "In a magnetic case" : "Magnetic case"
+        }
+    }
+
+    /// The layers, back to front: the back of the holder, the card and its sleeve, then the front of the holder.
+    /// The front of a sleeve or a holder covers only the part of the card that is inside it.
+    private func piece(_ item: ProtectShow.Item, w: CGFloat, h: CGFloat) -> some View {
+        let choice = show.choice
+        let hasSleeve = choice != .magneticCase || item.sleeved
+        return ZStack {
+            if choice == .topLoader {
+                RoundedRectangle(cornerRadius: 7)
+                    .fill(.white.opacity(0.06))
+                    .frame(width: w + 22, height: h + 26)
+                    .opacity(holderOpacity)
+            }
+            if choice == .magneticCase {
+                MagneticBase(w: w, h: h).opacity(holderOpacity)
+            }
+            ZStack {
+                CardFace(card: item.card)
+                    .frame(width: w, height: h)
+                    .shadow(color: .black.opacity(0.35), radius: 6, y: 4)
+                    .offset(y: cardY)
+                if hasSleeve {
+                    SleeveFront()
+                        .frame(width: w + 8, height: h + 10)
+                        .offset(y: -2)
+                        .opacity(sleeveOpacity)
+                }
+            }
+            .scaleEffect(groupScale)
+            .offset(y: groupY)
+            .opacity(groupOpacity)
+            if choice == .topLoader {
+                TopLoaderFront()
+                    .frame(width: w + 22, height: h + 26)
+                    .opacity(holderOpacity)
+            }
+            if choice == .magneticCase {
+                MagneticLid()
+                    .frame(width: w + 36, height: h + 36)
+                    .scaleEffect(lidScale)
+                    .opacity(lidOpacity)
+            }
+        }
+    }
+
+    private func play() async {
+        let shown = Array(show.items.prefix(Self.shownMax))
+        let h = 190.0 * 88 / 63
+        for (i, item) in shown.enumerated() {
+            let speed = i == 0 ? 1.0 : 0.7
+            let choice = show.choice
+            let sleeveStep = choice == .sleeve || (choice == .topLoader && !item.sleeved)
+            // Each card starts from a clean state, with no animation.
+            var still = Transaction()
+            still.disablesAnimations = true
+            withTransaction(still) {
+                index = i
+                leaving = false
+                done = false
+                cardY = sleeveStep ? -h * 1.08 : 0
+                groupY = 0
+                groupScale = choice == .magneticCase ? 1.15 : 1
+                groupOpacity = choice == .magneticCase ? 0 : 1
+                sleeveOpacity = sleeveStep ? 0 : 1
+                holderOpacity = 0
+                lidScale = 1.3
+                lidOpacity = 0
+            }
+            if sleeveStep {
+                withAnimation(Anim.of(.easeOut(duration: 0.2))) { sleeveOpacity = 1 }
+                await pause(0.2 * speed)
+                withAnimation(Anim.of(.easeOut(duration: 0.5 * speed))) { cardY = 0 }
+                await slide(0.5 * speed, ticks: 4)
+                Haptics.tap(.light)
+            }
+            if choice == .topLoader {
+                await pause(0.12)
+                withAnimation(Anim.of(.spring(response: 0.35, dampingFraction: 0.8))) { groupY = -h * 1.14 }
+                withAnimation(Anim.of(.easeOut(duration: 0.25))) { holderOpacity = 1 }
+                await pause(0.35 * speed)
+                withAnimation(Anim.of(.easeIn(duration: 0.42 * speed))) { groupY = 0 }
+                await slide(0.42 * speed, ticks: 3)
+                Haptics.tap(.medium)
+            }
+            if choice == .magneticCase {
+                withAnimation(Anim.of(.easeOut(duration: 0.25))) { holderOpacity = 1 }
+                await pause(0.2 * speed)
+                withAnimation(Anim.of(.spring(response: 0.35, dampingFraction: 0.75))) {
+                    groupScale = 1
+                    groupOpacity = 1
+                }
+                Haptics.tap(.soft)
+                await pause(0.35 * speed)
+                withAnimation(Anim.of(.spring(response: 0.28, dampingFraction: 0.62))) {
+                    lidScale = 1
+                    lidOpacity = 1
+                }
+                await pause(0.12)
+                Haptics.thunk()
+            }
+            withAnimation(Anim.of(.spring(response: 0.3, dampingFraction: 0.7))) { done = true }
+            await pause(0.5 * speed)
+            if i < shown.count - 1 {
+                withAnimation(Anim.of(.easeIn(duration: 0.25))) { leaving = true }
+                await pause(0.25)
+            }
+        }
+        if show.items.count > Self.shownMax {
+            withAnimation(Anim.of(.snappy)) { moreShown = true }
+            Haptics.tap()
+            await pause(0.7)
+        }
+        await pause(0.25)
+        guard !Task.isCancelled else { return }
+        onDone()
+    }
+
+    private func pause(_ seconds: Double) async {
+        try? await Task.sleep(for: .seconds(seconds))
+    }
+
+    /// Soft ticks while the card slides, as the plastic catches.
+    private func slide(_ seconds: Double, ticks: Int) async {
+        for k in 0..<ticks {
+            Haptics.tick(0.18 + 0.06 * Double(k))
+            await pause(seconds / Double(ticks))
+        }
+    }
+}
+
+/// The front of a penny sleeve: thin clear plastic, open at the top, with a soft shine.
+struct SleeveFront: View {
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+            ZStack {
+                Rectangle().fill(.white.opacity(0.07))
+                LinearGradient(stops: [.init(color: .clear, location: 0.3), .init(color: .white.opacity(0.22), location: 0.45),
+                                       .init(color: .clear, location: 0.55)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                // The open top: the edge has three sides.
+                Path { p in
+                    p.move(to: CGPoint(x: 0, y: 0))
+                    p.addLine(to: CGPoint(x: 0, y: h))
+                    p.addLine(to: CGPoint(x: w, y: h))
+                    p.addLine(to: CGPoint(x: w, y: 0))
+                }
+                .stroke(.white.opacity(0.4), lineWidth: 1)
+                Rectangle().fill(.white.opacity(0.25)).frame(height: 1).frame(maxHeight: .infinity, alignment: .top)
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// The front of a top loader: stiff clear plastic with a thick edge, a thumb notch at the top, and a glare.
+struct TopLoaderFront: View {
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            ZStack {
+                RoundedRectangle(cornerRadius: 7).fill(.white.opacity(0.05))
+                RoundedRectangle(cornerRadius: 7).strokeBorder(.white.opacity(0.55), lineWidth: 3)
+                RoundedRectangle(cornerRadius: 5).strokeBorder(.white.opacity(0.15), lineWidth: 1).padding(5)
+                LinearGradient(stops: [.init(color: .clear, location: 0.2), .init(color: .white.opacity(0.28), location: 0.32),
+                                       .init(color: .clear, location: 0.44)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                    .clipShape(RoundedRectangle(cornerRadius: 7))
+                Capsule()
+                    .fill(.black.opacity(0.35))
+                    .frame(width: w * 0.22, height: 7)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .offset(y: -1)
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// The base of a magnetic case: a dark tray with the black ring that holds the card.
+struct MagneticBase: View {
+    let w: CGFloat
+    let h: CGFloat
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color(white: 0.16).opacity(0.9))
+                .frame(width: w + 36, height: h + 36)
+            RoundedRectangle(cornerRadius: 6)
+                .strokeBorder(.black, lineWidth: 6)
+                .frame(width: w + 12, height: h + 12)
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// The lid of a magnetic case: thick clear plastic with a bright edge and a glare.
+struct MagneticLid: View {
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 12).fill(.white.opacity(0.06))
+            RoundedRectangle(cornerRadius: 12).strokeBorder(.white.opacity(0.5), lineWidth: 3)
+            RoundedRectangle(cornerRadius: 9).strokeBorder(.white.opacity(0.18), lineWidth: 1).padding(6)
+            LinearGradient(stops: [.init(color: .clear, location: 0.25), .init(color: .white.opacity(0.3), location: 0.36),
+                                   .init(color: .clear, location: 0.47)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+        }
+        .allowsHitTesting(false)
+    }
+}

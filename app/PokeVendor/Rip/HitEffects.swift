@@ -127,6 +127,7 @@ struct SparkleBurst: View {
 struct HitBanner: View {
     let card: RipCard
     @State private var on = false
+    @State private var price = 0.0
 
     var body: some View {
         let big = card.hitTier == .big
@@ -136,7 +137,7 @@ struct HitBanner: View {
                 .font(.system(size: big ? 19 : 15, weight: .black, design: .rounded))
                 .kerning(1.5)
                 .foregroundStyle(gradient)
-            Text(card.seenText)
+            RollingQuote(value: price, spread: card.quoteSpread)
                 .font(.system(size: big ? 18 : 14, weight: .bold, design: .monospaced))
                 .foregroundStyle(.white)
         }
@@ -148,8 +149,34 @@ struct HitBanner: View {
         .opacity(on ? 1 : 0)
         .onAppear {
             withAnimation(.spring(response: 0.4, dampingFraction: 0.55)) { on = true }
+            // The price counts up from $0 once the banner lands.
+            let duration = big ? 0.9 : 0.6
+            guard !Anim.reduced else {
+                price = card.seen
+                return
+            }
+            Task {
+                try? await Task.sleep(for: .milliseconds(220))
+                withAnimation(.countUp(duration)) { price = card.seen }
+                Haptics.countUp(duration: duration, ticks: big ? 8 : 5)
+            }
         }
         .allowsHitTesting(false)
+    }
+}
+
+/// A quote that counts to its value when the value changes inside an animation. It keeps the "~" of a wide quote.
+struct RollingQuote: View, Animatable {
+    var value: Double
+    var spread: Double
+
+    nonisolated var animatableData: Double {
+        get { value }
+        set { value = newValue }
+    }
+
+    var body: some View {
+        Text(quoteText(value, spread: spread))
     }
 }
 
@@ -386,5 +413,137 @@ struct SpecialPackCelebration: View {
             try? await Task.sleep(for: .seconds(god ? 4.5 : 3.5))
             onDone()
         }
+    }
+}
+
+/// The pack falls onto the table, squashes, and settles. Its shadow on the table grows as it comes down.
+struct PackDrop: ViewModifier {
+    let enabled: Bool
+    @State private var go = false
+
+    private struct Fall {
+        var y: CGFloat = 0
+        var sx: CGFloat = 1
+        var sy: CGFloat = 1
+        var shadow: CGFloat = 1
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .keyframeAnimator(initialValue: enabled ? Fall(y: -280, sx: 0.96, sy: 1.04, shadow: 0.25) : Fall(), trigger: go) { view, fall in
+                view
+                    .scaleEffect(x: fall.sx, y: fall.sy, anchor: .bottom)
+                    .offset(y: fall.y)
+                    .background(alignment: .bottom) {
+                        Ellipse()
+                            .fill(.black.opacity(0.5 * fall.shadow))
+                            .frame(height: 22)
+                            .blur(radius: 10)
+                            .scaleEffect(x: 0.4 + 0.6 * fall.shadow, y: 1)
+                            .offset(y: 12)
+                    }
+            } keyframes: { _ in
+                KeyframeTrack(\.y) {
+                    LinearKeyframe(0, duration: 0.3, timingCurve: .easeIn)
+                    LinearKeyframe(-9, duration: 0.09, timingCurve: .easeOut)
+                    LinearKeyframe(0, duration: 0.09, timingCurve: .easeIn)
+                }
+                KeyframeTrack(\.sy) {
+                    LinearKeyframe(1.04, duration: 0.3)
+                    LinearKeyframe(0.9, duration: 0.06)
+                    SpringKeyframe(1, duration: 0.4, spring: .bouncy)
+                }
+                KeyframeTrack(\.sx) {
+                    LinearKeyframe(0.96, duration: 0.3)
+                    LinearKeyframe(1.07, duration: 0.06)
+                    SpringKeyframe(1, duration: 0.4, spring: .bouncy)
+                }
+                KeyframeTrack(\.shadow) {
+                    LinearKeyframe(1.0, duration: 0.3, timingCurve: .easeIn)
+                    LinearKeyframe(1.2, duration: 0.06)
+                    SpringKeyframe(1, duration: 0.3)
+                }
+            }
+            .onAppear {
+                guard enabled else { return }
+                go = true
+                Task {
+                    try? await Task.sleep(for: .milliseconds(300))
+                    Haptics.tap(.soft)
+                }
+            }
+    }
+}
+
+/// A soft glow around the pile in the colors of its best hit. It breathes slowly.
+struct PileGlow: View {
+    let tier: HitTier
+    let size: CGSize
+    @State private var on = false
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 8)
+            .stroke(AngularGradient(colors: tier.colors + [tier.colors[0]], center: .center), lineWidth: tier == .big ? 4 : 3)
+            .frame(width: size.width + 6, height: size.height + 6)
+            .blur(radius: tier == .small ? 6 : 8)
+            .opacity(on ? (tier == .small ? 0.55 : 0.9) : (tier == .small ? 0.25 : 0.45))
+            .onAppear {
+                guard !Anim.reduced else {
+                    on = true
+                    return
+                }
+                withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) { on = true }
+            }
+            .allowsHitTesting(false)
+    }
+}
+
+/// A hit held up close: the table goes dark, and the card tilts with the finger and with the phone.
+/// The finish and a glare follow the tilt.
+struct InspectView: View {
+    let card: RipCard
+    let drag: CGSize
+    let width: CGFloat
+    @State private var on = false
+
+    var body: some View {
+        let height = width * 88 / 63
+        let motion = Motion.shared
+        let tx = max(-1, min(1, drag.width / (width * 0.6))) + motion.roll * 0.4
+        let ty = max(-1, min(1, drag.height / (height * 0.6))) + motion.pitch * 0.4
+        ZStack {
+            Color.black.opacity(0.75).ignoresSafeArea()
+            HitGlow(tier: card.hitTier, cardSize: CGSize(width: width, height: height))
+            VStack(spacing: 14) {
+                CardFace(card: card)
+                    .frame(width: width, height: height)
+                    .overlay(
+                        RadialGradient(colors: [.white.opacity(0.45), .clear],
+                                       center: UnitPoint(x: 0.5 - tx * 0.6, y: 0.5 - ty * 0.6),
+                                       startRadius: 0, endRadius: width * 0.9)
+                            .blendMode(.overlay)
+                            .clipShape(RoundedRectangle(cornerRadius: width * 0.05))
+                    )
+                    .rotation3DEffect(.degrees(tx * 18), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
+                    .rotation3DEffect(.degrees(-ty * 18), axis: (x: 1, y: 0, z: 0), perspective: 0.5)
+                    .shadow(color: .black.opacity(0.6), radius: 20, x: -tx * 12, y: 16 - ty * 8)
+                VStack(spacing: 2) {
+                    Text(card.name).font(.headline).foregroundStyle(.white)
+                    Text("\(card.print?.rarity ?? "") · \(card.seenText)")
+                        .font(.subheadline.monospaced())
+                        .foregroundStyle(.white.opacity(0.8))
+                    Text("Move your finger to tilt it. Lift to put it back.")
+                        .font(.caption)
+                        .foregroundStyle(.white.opacity(0.6))
+                        .padding(.top, 4)
+                }
+            }
+            .scaleEffect(on ? 1 : 0.55)
+            .offset(y: on ? 0 : 120)
+        }
+        .onAppear {
+            withAnimation(Anim.of(.spring(response: 0.42, dampingFraction: 0.72))) { on = true }
+        }
+        .allowsHitTesting(false)
     }
 }

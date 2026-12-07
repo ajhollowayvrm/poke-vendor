@@ -144,6 +144,7 @@
 		5FB9D02054882C35C7069D88 /* SuppliesViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB1E0ED5929316FCA0813654 /* SuppliesViews.swift */; };
 		5FBCF201DDF11EB08466D657 /* RipShipViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2512F281A5420EEEAC982FD8 /* RipShipViews.swift */; };
 		61F0CDC4D2D73816839E7D55 /* EventResume.swift in Sources */ = {isa = PBXBuildFile; fileRef = 585A7A8FDDE5569CC01A874D /* EventResume.swift */; };
+		62694D05632DF09020DE18B5 /* ProtectAnimation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CA6FB9272668A5E8AEF5F78 /* ProtectAnimation.swift */; };
 		63FF61559D09CC5ED1FE13DD /* Inventory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B3A5E9B134DA765470B7666 /* Inventory.swift */; };
 		6530A7A91713B7B7F2E51FAC /* team-magma-vs-team-aqua.json in Resources */ = {isa = PBXBuildFile; fileRef = A766A195BEFED131D6BFA971 /* team-magma-vs-team-aqua.json */; };
 		66F84AAE77B66E974C6B2FE9 /* unbroken-bonds.json in Resources */ = {isa = PBXBuildFile; fileRef = 12F19AAA7C46A6E7F1E32D73 /* unbroken-bonds.json */; };
@@ -425,6 +426,7 @@
 		29666B46E0F524E81D932375 /* Packing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Packing.swift; sourceTree = "<group>"; };
 		297BD4F44B83A77E160F288F /* CardViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardViews.swift; sourceTree = "<group>"; };
 		2BB5E54A48F045F4D8D408CD /* plasma-storm.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "plasma-storm.json"; sourceTree = "<group>"; };
+		2CA6FB9272668A5E8AEF5F78 /* ProtectAnimation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtectAnimation.swift; sourceTree = "<group>"; };
 		2D3E9F9E012F05AC4B3E9A5B /* Stashes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stashes.swift; sourceTree = "<group>"; };
 		2E04FD006DB8B88A9342A378 /* Support.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Support.swift; sourceTree = "<group>"; };
 		3284779D32F44C664EE1950F /* Consignment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Consignment.swift; sourceTree = "<group>"; };
@@ -1216,6 +1218,7 @@
 				523EE1F5C13F88A7FDA88127 /* HitEffects.swift */,
 				11814C73AA917A111DD8EC6A /* PackView.swift */,
 				367966CB515F1D60E1380F07 /* Panels.swift */,
+				2CA6FB9272668A5E8AEF5F78 /* ProtectAnimation.swift */,
 				9F1814D1AECBB8B1DC0276EA /* ResealedBanner.swift */,
 				7DB2E7EA020C2D7260109C7E /* RipView.swift */,
 				B0187D483A5C15351A60C863 /* RipView+Reveal.swift */,
@@ -1557,6 +1560,7 @@
 				9EE2772C976277CF112BA32C /* Pokedex.swift in Sources */,
 				F85DCACE4F481C99EAC7F29B /* PriceCycle.swift in Sources */,
 				90D63B86C64FE5FAC5353460 /* PrintRuns.swift in Sources */,
+				62694D05632DF09020DE18B5 /* ProtectAnimation.swift in Sources */,
 				159B023866172F86D916BE89 /* PsaBox.swift in Sources */,
 				FDE2B3664ABFC4C0C00B3CFF /* PullBoxes.swift in Sources */,
 				FEBB6EC7E9603C076D9B9B09 /* PullListBox.swift in Sources */,

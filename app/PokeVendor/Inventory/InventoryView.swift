@@ -943,7 +943,7 @@ struct ItemActions<Extra: View>: View {
                 ForEach(open, id: \.self) { choice in
                     let n = store.protectTargets(ids, choice).count
                     Button("\(choice.name) · \(n) · \(money(store.protectCost(ids, choice)))") {
-                        run { store.protectCards(ids, with: choice) }
+                        run { ProtectShows.shared.protect(ids, with: choice, store: store) }
                     }
                 }
             } message: {

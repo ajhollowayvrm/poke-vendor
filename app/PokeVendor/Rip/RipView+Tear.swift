@@ -66,9 +66,11 @@ extension RipView {
             try? await Task.sleep(for: .milliseconds(300))
             withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { cardsRise = true }
             try? await Task.sleep(for: .milliseconds(500))
+            await fanCards()
             withAnimation(.easeIn(duration: 0.45)) { packGone = true }
             withAnimation(.spring(response: 0.55, dampingFraction: 0.8)) {
                 cardsRise = false
+                cardsFan = false
                 cardsOut = true
             }
             try? await Task.sleep(for: .milliseconds(450))
@@ -121,9 +123,11 @@ extension RipView {
             }
             withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { cardsRise = true }
             try? await Task.sleep(for: .milliseconds(500))
+            await fanCards()
             withAnimation(.easeIn(duration: 0.45)) { packGone = true }
             withAnimation(.spring(response: 0.55, dampingFraction: 0.8)) {
                 cardsRise = false
+                cardsFan = false
                 cardsOut = true
             }
             try? await Task.sleep(for: .milliseconds(450))
@@ -134,5 +138,18 @@ extension RipView {
                 skipPack()
             }
         }
+    }
+
+    /// The cards spread in a fan above the pack for a moment, with a soft tick for each card. Fast, Sift, a skip, and
+    /// Reduce Motion leave it out.
+    func fanCards() async {
+        guard model.mode == .normal, !skipAfterOpen, !Anim.reduced, model.stack.count > 1 else { return }
+        withAnimation(.spring(response: 0.38, dampingFraction: 0.72)) { cardsFan = true }
+        let n = min(model.stack.count, RipModel.window)
+        for i in 0..<min(n, 6) {
+            Haptics.tick(0.2 + 0.05 * Double(i))
+            try? await Task.sleep(for: .milliseconds(30))
+        }
+        try? await Task.sleep(for: .milliseconds(max(0, 420 - min(n, 6) * 30)))
     }
 }

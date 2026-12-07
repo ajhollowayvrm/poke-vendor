@@ -58,6 +58,8 @@ struct RipView: View {
     /// The demigod or god pack moment, while it shows.
     @State var celebration: SpecialPack?
     @State var cardsRise = false
+    /// The cards spread in a fan for a moment as they come out of the pack.
+    @State var cardsFan = false
     @State var cardsOut = false
     @State var packGone = false
     /// Hits only: the pack in the row of tears that shows now.
@@ -83,6 +85,19 @@ struct RipView: View {
     @State var infoCard: RipCard?
     @State var pileTop: RipCard?
     @State var settledTopID: UUID?
+    /// The table dims while a medium or big hit shows. The hit and its glow stay above the dim.
+    @State var dimOn = false
+    /// The card that lifts a little before a hit shows, in the slow reveal.
+    @State var liftID: UUID?
+    /// Extra wait for the reveal effects, in milliseconds, while a slow reveal plays.
+    @State var revealExtra = 0
+    /// The hit that the player holds up to look at, and the drag of the finger that tilts it.
+    @State var inspecting: RipCard?
+    @State var inspectDrag: CGSize = .zero
+    /// The best hit on the pile. The pile outline glows in its colors.
+    @State var pileBest: HitTier = .none
+    /// The last tremble of a sealed pack with a tell.
+    @State private var trembleAt: Date?
 
     var body: some View {
         GeometryReader { geo in
@@ -97,13 +112,26 @@ struct RipView: View {
                 if model.phase == .open || model.phase == .done {
                     pileOutline(layout)
                     pileSlot(layout)
+                    if pileBest >= .small, !model.pile.isEmpty {
+                        PileGlow(tier: pileBest, size: layout.pileSize)
+                            .id(pileBest)
+                            .position(layout.pileCenter)
+                            .zIndex(99)
+                    }
                 }
+
+                // The dim of the table while a hit shows. It is a dim, never a flash.
+                Color.black
+                    .opacity(dimOn ? 0.5 : 0)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                    .zIndex(290)
 
                 if let front = glowCard {
                     HitGlow(tier: front.hitTier, cardSize: CGSize(width: layout.cardW, height: layout.cardH))
                         .id(front.id)
                         .position(layout.stackCenter)
-                        .zIndex(30)
+                        .zIndex(dimOn ? 291 : 30)
                 }
 
                 if model.phase != .sealed && model.phase != .unbox {
@@ -118,7 +146,7 @@ struct RipView: View {
                             .rotation3DEffect(.degrees(inStack(card) ? stackTurn : 0), axis: (x: 0, y: 1, z: 0), perspective: 0.4)
                             .rotationEffect(.degrees(p.rotation))
                             .position(p.point)
-                            .zIndex(p.z)
+                            .zIndex(dimOn && card.id == model.stack.first?.id ? 292 : p.z)
                             // The Hits only row of tears hides the cards until they rise out of the last pack.
                             .opacity(tearingIndex != nil && !cardsRise && !cardsOut ? 0 : model.palmedIDs.contains(card.id) ? 0 : 1)
                             .allowsHitTesting(false)
@@ -127,18 +155,24 @@ struct RipView: View {
 
                 if model.phase == .sealed || model.phase == .opening {
                     let wrapper = wrapperSet
+                    let drops = packDrops
                     PackView(setName: wrapper.name, slug: wrapper.slug, series: wrapper.series,
                              label: wrapper.packLabel, image: wrapper.packImage,
                              tearProgress: tearProgress, torn: torn,
-                             fromLeft: tearFromLeft)
+                             fromLeft: tearFromLeft, rainbow: godLight,
+                             tell: model.tell && model.phase == .sealed, trembleAt: trembleAt,
+                             crumple: packGone ? 1 : 0)
                         .id(tearingIndex ?? -1)
                         .frame(width: layout.packW, height: layout.packH)
+                        .modifier(PackDrop(enabled: drops))
                         .overlay(alignment: .bottom) { packCount(layout) }
+                        .scaleEffect(packGone ? 0.8 : 1)
                         .rotationEffect(.degrees(packGone ? 14 : 0))
                         .position(x: layout.packCenter.x,
                                   y: layout.packCenter.y + (packGone ? geo.size.height : 0))
                         .zIndex(300)
-                        .transition(.asymmetric(insertion: .offset(y: 140).combined(with: .scale(scale: 0.85)).combined(with: .opacity),
+                        .transition(.asymmetric(insertion: drops ? .opacity
+                                                    : .offset(y: 140).combined(with: .scale(scale: 0.85)).combined(with: .opacity),
                                                 removal: .opacity))
                 }
 
@@ -242,6 +276,12 @@ struct RipView: View {
                         .zIndex(500)
                 }
 
+                if let inspecting {
+                    InspectView(card: inspecting, drag: inspectDrag, width: min(geo.size.width * 0.78, 360))
+                        .transition(.opacity)
+                        .zIndex(505)
+                }
+
                 if showSummary {
                     ZStack {
                         Color.black.opacity(0.55).ignoresSafeArea()
@@ -266,6 +306,7 @@ struct RipView: View {
                            startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
         )
+        .protectShows()
         .onDisappear { Motion.shared.stop() }
         .onAppear {
             Motion.shared.start()
@@ -299,8 +340,9 @@ struct RipView: View {
         }
         .onChange(of: model.lastReveal) { _, reveal in
             guard let card = reveal?.card, card.hitTier >= .medium else { return }
+            let wait = Self.revealDelay + revealExtra
             Task {
-                try? await Task.sleep(for: .milliseconds(Self.revealDelay))
+                try? await Task.sleep(for: .milliseconds(wait))
                 celebrate(card)
             }
         }
@@ -326,9 +368,20 @@ struct RipView: View {
             }
         }
         .onChange(of: revealKey) { _, _ in
+            let wait = Self.revealDelay + revealExtra
             Task {
-                try? await Task.sleep(for: .milliseconds(Self.revealDelay))
+                try? await Task.sleep(for: .milliseconds(wait))
                 settleReveal()
+            }
+        }
+        .task(id: model.phase == .sealed && model.tell && model.mode == .normal) {
+            // A pack with a tell trembles now and then, with a faint tick.
+            guard model.phase == .sealed, model.tell, model.mode == .normal else { return }
+            try? await Task.sleep(for: .seconds(1.2))
+            while !Task.isCancelled, model.phase == .sealed, tearProgress == 0 {
+                trembleAt = Date()
+                Haptics.tick(0.22)
+                try? await Task.sleep(for: .seconds(Double.random(in: 2.0...3.4)))
             }
         }
         .onChange(of: model.phase) { _, phase in
@@ -356,6 +409,11 @@ struct RipView: View {
     private var wrapperSet: SetData {
         if let i = tearingIndex, let slugs = model.combinedSlugs, slugs.indices.contains(i) { return SetLibrary.set(slugs[i]) }
         return model.cardSet
+    }
+
+    /// The pack drops onto the table with a squash. Fast and Sift, the Hits only row of tears, and Reduce Motion skip it.
+    private var packDrops: Bool {
+        model.mode == .normal && tearingIndex == nil && model.phase == .sealed && !Anim.reduced
     }
 
     /// Hits only: how many packs the tear opens, and which pack of the row is tearing.
@@ -675,6 +733,11 @@ struct RipView: View {
         torn = false
         tearFromLeft = true
         tearTicks = 0
+        cardsFan = false
+        dimOn = false
+        liftID = nil
+        revealExtra = 0
+        pileBest = .none
         flecks = []
         openFlash = 0
         skipAfterOpen = false

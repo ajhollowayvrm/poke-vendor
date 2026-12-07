@@ -45,11 +45,12 @@ struct CardFace: View {
                 } else {
                     RemoteCardImage(url: card.imageURL, name: card.name)
                 }
-                if card.foil != .none, shine {
+                if card.foil != .none, shine, card.finish == .none {
                     FoilSheen(foil: card.foil)
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)
+            .modifier(HoloFinish(finish: shine ? card.finish : .none, size: geo.size))
             .clipShape(RoundedRectangle(cornerRadius: geo.size.width * 0.05))
         }
     }
@@ -102,6 +103,56 @@ struct RemoteCardImage: View {
             guard image == nil, let url else { return }
             image = await ImageStore.shared.load(url, upright: upright)
             failed = image == nil && !Task.isCancelled
+        }
+    }
+}
+
+/// The finish of a hit card (Effects.metal, `holo`). Each rarity gets its own look.
+enum CardFinish: Float {
+    case none = 0, rim = 1, prism = 2, gold = 3, hyper = 4, shiny = 5
+
+    init(_ print: CardPrint?) {
+        guard let print else {
+            self = .none
+            return
+        }
+        switch print.rarity {
+        case "Hyper rare", "Mega Hyper Rare":
+            self = .hyper
+        case "Special illustration rare", "Illustration rare", "Secret Rare", "Ultra Rare", "Shiny Ultra Rare", "Full Art Trainer":
+            self = print.variant.contains("Gold") ? .gold : .prism
+        case "Shiny rare", "Shiny rare V", "Shiny rare VMAX", "Radiant Rare", "Amazing Rare":
+            self = .shiny
+        case "Double rare", "Holo Rare V", "Holo Rare VMAX", "Holo Rare VSTAR", "Rare Holo LV.X", "Rare PRIME", "LEGEND",
+             "ACE SPEC Rare", "Black White Rare", "Futuristic Rare":
+            self = .rim
+        default:
+            self = print.variant.contains("Gold") ? .gold : .none
+        }
+    }
+}
+
+extension RipCard {
+    var finish: CardFinish { CardFinish(print) }
+}
+
+/// Runs the `holo` shader on a card face. The finish follows the tilt of the phone, and it slowly drifts.
+/// With Reduce Motion the drift stops, and the finish still follows the tilt.
+struct HoloFinish: ViewModifier {
+    let finish: CardFinish
+    let size: CGSize
+    var strength = 1.0
+
+    func body(content: Content) -> some View {
+        if finish == .none {
+            content
+        } else {
+            TimelineView(.animation(minimumInterval: 1.0 / 30)) { timeline in
+                let t = Anim.reduced ? 0 : timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 600)
+                let motion = Motion.shared
+                content.colorEffect(ShaderLibrary.holo(.float2(size), .float2(motion.roll, motion.pitch), .float(t),
+                                                       .float(finish.rawValue), .float(strength)))
+            }
         }
     }
 }

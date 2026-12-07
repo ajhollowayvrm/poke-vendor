@@ -13,15 +13,29 @@ struct PackView: View {
     var torn: Bool
     /// True when the tear starts at the left edge.
     var fromLeft = true
+    /// The god pack light: rainbow, not warm white.
+    var rainbow = false
+    /// A pack with a tell: a faint light at the top seal, brightest when it trembles.
+    var tell = false
+    /// The moment of the last tremble of a pack with a tell.
+    var trembleAt: Date?
+    /// The empty wrapper crumples as it leaves, from 0 (flat) to 1.
+    var crumple = 0.0
 
     static let tearLine: CGFloat = 0.11
     @State private var photo: UIImage?
+    /// The moment the strip came off. The strip tumbles from this moment.
+    @State private var tornAt: Date?
 
     var body: some View {
         TimelineView(.animation) { timeline in
             let t = timeline.date.timeIntervalSinceReferenceDate
             let motion = Motion.shared
             let sheen = sin(t * 0.7) * 0.25 + motion.roll * 0.7
+            // The tremble of a pack with a tell: a short shake that dies away.
+            let trembleAge = trembleAt.map { t - $0.timeIntervalSinceReferenceDate } ?? 9
+            let trembleLeft = max(0, 1 - trembleAge / 0.45)
+            let shake = Anim.reduced ? 0 : sin(trembleAge * 55) * 2.2 * trembleLeft
             GeometryReader { geo in
                 let size = geo.size
                 let cut = CGFloat(torn ? 1 : tearProgress)
@@ -29,8 +43,19 @@ struct PackView: View {
                 // The torn part of the strip runs from the start edge to the cut.
                 let tornFrom = fromLeft ? 0 : 1 - cut
                 let tornTo = fromLeft ? cut : 1
+                // The strip leaves with a throw: up and out, then it falls and turns over and over.
+                let age = torn ? max(0, t - (tornAt?.timeIntervalSinceReferenceDate ?? t)) : 0
+                let stripX = side * size.width * 0.9 * age
+                let stripY = -4 - size.height * 0.9 * age + size.height * 1.6 * age * age
+                let stripTurn = -side * 16 + side * 320 * age
+                let stripOpacity = torn ? (Anim.reduced ? 0 : max(0, min(1, (1.25 - age) / 0.3))) : 1
                 ZStack {
-                    art(sheen).mask(TearSplit(top: false, fraction: Self.tearLine))
+                    art(sheen)
+                        .mask(TearSplit(top: false, fraction: Self.tearLine))
+                        .modifier(CrumpleEffect(amount: crumple))
+                    if tell && !torn && cut == 0 {
+                        SealGlow(fraction: Self.tearLine, strength: 0.25 + 0.75 * trembleLeft)
+                    }
                     art(sheen)
                         .mask(TearSplit(top: true, fraction: Self.tearLine))
                         .mask(Stripe(from: fromLeft ? cut : 0, to: fromLeft ? 1 : 1 - cut))
@@ -39,11 +64,12 @@ struct PackView: View {
                         .mask(TearSplit(top: true, fraction: Self.tearLine))
                         .mask(Stripe(from: tornFrom, to: tornTo))
                         .shadow(color: .black.opacity(cut > 0 ? 0.35 : 0), radius: 3, y: 2)
-                        .rotationEffect(.degrees(torn ? side * 38 : -side * Double(cut) * 16),
+                        .rotationEffect(.degrees(torn ? stripTurn : -side * Double(cut) * 16),
                                         anchor: UnitPoint(x: fromLeft ? cut : 1 - cut, y: Self.tearLine))
-                        .offset(x: torn ? side * size.width * 0.75 : 0,
-                                y: torn ? -size.height * 0.5 : -cut * 4)
-                        .opacity(torn ? 0 : 1)
+                        .offset(x: torn ? stripX : 0, y: torn ? stripY : -cut * 4)
+                        .opacity(stripOpacity)
+                    TearLight(fraction: Self.tearLine, from: tornFrom, to: tornTo, rainbow: rainbow)
+                        .opacity(torn ? 0 : min(1, Double(cut) * 1.6))
                     // The white torn edge of the foil, where the strip came away.
                     TearEdge(fraction: Self.tearLine, from: tornFrom, to: tornTo)
                         .stroke(.white.opacity(0.85), style: StrokeStyle(lineWidth: 1.4, lineJoin: .round))
@@ -60,13 +86,99 @@ struct PackView: View {
             .aspectRatio(photo.map { $0.size.width / $0.size.height }, contentMode: .fit)
             .rotation3DEffect(.degrees(motion.roll * 8 + sin(t * 0.5) * 2), axis: (x: 0, y: 1, z: 0), perspective: 0.6)
             .rotation3DEffect(.degrees(-motion.pitch * 6), axis: (x: 1, y: 0, z: 0), perspective: 0.6)
+            .rotationEffect(.degrees(shake), anchor: .bottom)
         }
         .shadow(color: .black.opacity(0.6), radius: 18, y: 12)
         .task(id: image) { photo = await PackArt.photo(image) }
+        .onChange(of: torn) { _, torn in tornAt = torn ? Date() : nil }
     }
 
     private func art(_ sheen: Double) -> some View {
         PackArt(setName: setName, sheen: sheen, slug: slug, series: series, label: label, image: image)
+    }
+}
+
+/// The light that shows through the gap as the tear runs across the top of the pack. It grows with the tear.
+struct TearLight: View {
+    var fraction: CGFloat
+    var from: CGFloat
+    var to: CGFloat
+    var rainbow: Bool
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let width = max(0, (to - from) * w)
+            let colors: [Color] = rainbow
+                ? [.white, .pink, .yellow, .cyan, .purple, .white]
+                : [Color(red: 1.0, green: 0.85, blue: 0.5), .white, Color(red: 1.0, green: 0.92, blue: 0.7)]
+            let warm = Color(red: 1.0, green: 0.78, blue: 0.32)
+            ZStack {
+                // A glow that spills up out of the gap, over the top of the pack and onto the table.
+                Ellipse()
+                    .fill(RadialGradient(colors: [(rainbow ? Color.pink : warm).opacity(0.85), .clear], center: .center,
+                                         startRadius: 0, endRadius: max(1, width * 0.55)))
+                    .frame(width: width * 1.3, height: geo.size.height * 0.32)
+                    .blur(radius: 12)
+                    .offset(y: -geo.size.height * 0.05)
+                    .blendMode(.plusLighter)
+                // A warm band along the gap. It is not additive, so it shows on a pale wrapper too.
+                Capsule()
+                    .fill(LinearGradient(colors: rainbow ? colors : [warm, Color(red: 1.0, green: 0.93, blue: 0.7), warm],
+                                         startPoint: .leading, endPoint: .trailing))
+                    .frame(width: width, height: 5 + 10 * (to - from))
+                    .blur(radius: 4)
+                    .opacity(0.9)
+                // The white-hot line at the center of the gap.
+                Capsule()
+                    .fill(.white)
+                    .frame(width: width * 0.92, height: 2)
+                    .blur(radius: 1)
+                    .blendMode(.plusLighter)
+            }
+            .position(x: (from + to) / 2 * w, y: geo.size.height * fraction)
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// A faint warm light along the top seal of a pack with a tell.
+struct SealGlow: View {
+    var fraction: CGFloat
+    var strength: Double
+
+    var body: some View {
+        GeometryReader { geo in
+            Capsule()
+                .fill(LinearGradient(colors: [.clear, Color(red: 1.0, green: 0.88, blue: 0.55), .white,
+                                              Color(red: 1.0, green: 0.88, blue: 0.55), .clear],
+                                     startPoint: .leading, endPoint: .trailing))
+                .frame(width: geo.size.width * 0.9, height: 4)
+                .blur(radius: 4)
+                .opacity(0.55 * strength)
+                .position(x: geo.size.width / 2, y: geo.size.height * fraction)
+                .blendMode(.plusLighter)
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// Crumples a view (Effects.metal, `crumple`). The amount animates.
+struct CrumpleEffect: ViewModifier, Animatable {
+    var amount: Double
+
+    nonisolated var animatableData: Double {
+        get { amount }
+        set { amount = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        let amount = amount
+        return content
+            .visualEffect { view, proxy in
+                view.layerEffect(ShaderLibrary.crumple(.float2(proxy.size), .float(amount)),
+                                 maxSampleOffset: CGSize(width: 14, height: 14), isEnabled: amount > 0.001)
+            }
     }
 }
 

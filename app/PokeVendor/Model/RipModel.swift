@@ -102,6 +102,11 @@ final class RipModel {
     private(set) var resealed = false
     /// Changes when a resealed pack opens, so the screen shows the banner once for each pack.
     private(set) var resealedMoment: UUID?
+    /// The sealed pack trembles now and then, and a faint light shows at its top seal. It is only a look: most packs
+    /// with a big hit have it, and a few packs without one have it too. The Hits only row of tears has none.
+    private(set) var tell = false
+    /// The summary of this pack has played its deal-in. It plays once for each pack.
+    var summaryDealt = false
 
     init(items: [SealedItem], store: GameStore?, hitsOnly: Bool = false, ripID: UUID = UUID()) {
         self.ripID = ripID
@@ -291,6 +296,9 @@ final class RipModel {
         specialSeen = 0
         resealed = built.resealed
         resealedMoment = nil
+        summaryDealt = false
+        let big = built.cards.contains { $0.hitTier == .big }
+        tell = !willCombine && Double.random(in: 0..<1) < (big ? 0.55 : 0.08)
         // A face-down stack is the same cards turned over, so the back card (the Energy) is on top.
         stack = faceUp ? built.cards : built.cards.reversed()
         pile = []

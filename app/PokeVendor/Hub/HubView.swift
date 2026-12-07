@@ -98,6 +98,7 @@ struct HubView: View {
             .appDestinations()
         }
         .tint(Theme.cyan)
+        .protectShows()
         // A visit that ends away from home opens Go, so the player picks the next place (Hub/GoView.swift).
         .onChange(of: visitOpen) { _, open in
             guard !open, store.location != .home, store.data.hour < Balance.lateNightLimit - 0.25, store.data.gameOver == nil,

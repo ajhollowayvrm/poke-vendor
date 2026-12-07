@@ -333,6 +333,9 @@ struct SummaryView: View {
     let onDone: () -> Void
     let onClose: () -> Void
     @State private var posted: SocialPost?
+    /// The hits deal in and the totals count up the first time the summary of a pack shows.
+    @State private var dealt = false
+    @State private var counted = 0.0
 
     var body: some View {
         let cards = model.everyCard
@@ -356,9 +359,10 @@ struct SummaryView: View {
                 }
             }
             HStack(spacing: 0) {
-                StatCell(label: "Value", value: money(model.valueSoFar))
+                RollingStat(label: "Value", value: model.valueSoFar, progress: counted)
                 StatCell(label: "Paid", value: money(model.packCost))
-                StatCell(label: "Net", value: signedMoney(model.net), color: model.net >= 0 ? Theme.green : Theme.orange)
+                RollingStat(label: "Net", value: model.net, progress: counted, signed: true,
+                            color: model.net >= 0 ? Theme.green : Theme.orange)
             }
             if model.queue.count > 1, model.ripPaid != model.packCost {
                 let ripNet = model.ripValue - model.ripPaid
@@ -397,6 +401,44 @@ struct SummaryView: View {
         .background(Theme.surface)
         .framed()
         .padding(16)
+        .onAppear(perform: dealIn)
+    }
+
+    /// The first time a pack's summary shows, the hits deal in one by one and the totals count up. Later it shows at once.
+    private func dealIn() {
+        #if DEBUG
+        // Screenshot aid: `-protectdemo <sleeve|toploader|mag>` protects every hit soon after the summary shows.
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-protectdemo"), i + 1 < args.count, canProtect {
+            let choice: ProtectChoice = args[i + 1] == "sleeve" ? .sleeve : args[i + 1] == "mag" ? .magneticCase : .topLoader
+            let ids = Set(model.everyCard.filter(\.isHit).map(\.id))
+            Task {
+                try? await Task.sleep(for: .seconds(1.5))
+                ProtectShows.shared.protect(ids, with: choice, store: store)
+            }
+        }
+        #endif
+        guard !model.summaryDealt, !Anim.reduced else {
+            var still = Transaction()
+            still.disablesAnimations = true
+            withTransaction(still) {
+                dealt = true
+                counted = 1
+            }
+            return
+        }
+        model.summaryDealt = true
+        let rows = min(model.everyCard.filter(\.isHit).count, 8)
+        withAnimation(.countUp(0.9).delay(0.15)) { counted = 1 }
+        dealt = true
+        Task {
+            try? await Task.sleep(for: .milliseconds(150))
+            Haptics.countUp(duration: 0.9, ticks: 7)
+            for k in 0..<rows {
+                try? await Task.sleep(for: .milliseconds(k == 0 ? 120 : 70))
+                Haptics.tick(0.3)
+            }
+        }
     }
 
     /// The player can protect the hits straight out of the pack. A Rip & Ship rip sends every card to the viewer.
@@ -410,7 +452,7 @@ struct SummaryView: View {
             ForEach(ProtectChoice.raw, id: \.self) { choice in
                 let open = !store.protectTargets(ids, choice).isEmpty
                 Button {
-                    store.protectCards(ids, with: choice)
+                    ProtectShows.shared.protect(ids, with: choice, store: store)
                 } label: {
                     Label("\(choice.name) · \(money(choice == .topLoader && owned?.sleeved != true ? choice.unitCost + SupplyItem.pennySleeve.unitPrice : choice.unitCost))",
                           systemImage: choice.icon)
@@ -450,7 +492,7 @@ struct SummaryView: View {
     private func protectAllButton(_ title: String, _ ids: Set<UUID>, _ choice: ProtectChoice) -> some View {
         let n = store.protectTargets(ids, choice).count
         return Button {
-            store.protectCards(ids, with: choice)
+            ProtectShows.shared.protect(ids, with: choice, store: store)
         } label: {
             VStack(spacing: 2) {
                 Text(title).font(.caption.weight(.semibold))
@@ -505,9 +547,12 @@ struct SummaryView: View {
                 .kerning(0.8)
                 .foregroundStyle(Theme.muted)
             LazyVStack(spacing: 0) {
-                ForEach(hits) { card in
+                ForEach(Array(hits.enumerated()), id: \.element.id) { i, card in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
+                            if i == 0, hits.count > 1 || card.hitTier >= .medium {
+                                BestPullRibbon(tier: card.hitTier)
+                            }
                             HStack(spacing: 6) {
                                 Text(card.name).font(.subheadline.weight(.medium))
                                 WearText(wear: card.condition.wear)
@@ -522,6 +567,7 @@ struct SummaryView: View {
                     }
                     .padding(.vertical, 8)
                     .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+                    .modifier(DealIn(on: dealt, delay: 0.12 + Anim.stagger(i, step: 0.07)))
                 }
             }
             if canProtect, !hits.isEmpty { protectAll(hits) }
@@ -541,5 +587,64 @@ struct SummaryView: View {
             if model.canPost, model.shipOrderID == nil { RipEpisodeButtons(model: model) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// A stat that counts up from zero as `progress` goes from 0 to 1.
+struct RollingStat: View, Animatable {
+    let label: String
+    let value: Double
+    var progress: Double
+    var signed = false
+    var color: Color = Theme.text
+
+    nonisolated var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    var body: some View {
+        let shown = value * progress
+        StatCell(label: label, value: signed ? signedMoney(shown) : money(shown), color: color)
+    }
+}
+
+/// A row that slides in from the right and fades in, after `delay`.
+struct DealIn: ViewModifier {
+    let on: Bool
+    let delay: Double
+
+    func body(content: Content) -> some View {
+        content
+            .offset(x: on ? 0 : 60)
+            .opacity(on ? 1 : 0)
+            .animation(Anim.of(.spring(response: 0.45, dampingFraction: 0.8).delay(delay)), value: on)
+    }
+}
+
+/// The mark on the best hit of the summary, in the hit's colors, with a shine that crosses it now and then.
+struct BestPullRibbon: View {
+    let tier: HitTier
+
+    var body: some View {
+        let colors = tier >= .small ? tier.colors : [Theme.cyan, Theme.green]
+        Label("BEST PULL", systemImage: "crown.fill")
+            .font(.system(size: 10, weight: .black))
+            .kerning(0.8)
+            .foregroundStyle(.black)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing), in: Capsule())
+            .overlay {
+                TimelineView(.animation(minimumInterval: 1.0 / 30, paused: Anim.reduced)) { timeline in
+                    let t = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2.8) / 2.8
+                    LinearGradient(stops: [.init(color: .clear, location: 0.4), .init(color: .white.opacity(0.8), location: 0.5),
+                                           .init(color: .clear, location: 0.6)],
+                                   startPoint: UnitPoint(x: -1.5 + t * 4, y: 0), endPoint: UnitPoint(x: -0.5 + t * 4, y: 1))
+                        .blendMode(.plusLighter)
+                }
+                .clipShape(Capsule())
+                .allowsHitTesting(false)
+            }
     }
 }

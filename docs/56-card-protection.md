@@ -38,6 +38,11 @@ Rules:
 - **Inventory.** The "Protect" action replaces "Sleeve". On raw cards, it offers the three raw choices. On slabs, it
   offers the two slab choices. Each choice shows the number of cards that change and the cost at pack prices.
 - A card row and the card detail show a tag: SLEEVED, TOP LOADER, MAG CASE, SLAB SLEEVE, or SLAB GUARD.
+- **The animation.** A raw choice plays an animation over the top screen (`Rip/ProtectAnimation.swift`). The card
+  slides down into a penny sleeve. For a top loader, a card with no sleeve gets the sleeve first, then the sleeved card
+  slides down into the top loader and clicks. For a magnetic case, the card settles into the base and the lid snaps
+  shut. Each step has haptics. The animation shows the first 4 cards and counts the rest. A tap skips it. A slab
+  choice has no animation.
 
 ## Supplies
 

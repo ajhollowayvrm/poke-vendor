@@ -176,16 +176,26 @@ prints, so a pack can hold both.
 
 Normal is a manual rip. The player holds the cards like a real pack:
 
-1. The sealed pack shows, with a moving reflection. The pack is the real
-   wrapper photo of the set (the set file's `packImage`). A set with no
-   photo, for example Southern Islands, shows a drawn wrapper.
+1. The sealed pack drops onto the table, squashes a little, and settles,
+   with a soft haptic. It shows with a moving reflection. The pack is the
+   real wrapper photo of the set (the set file's `packImage`). A set with
+   no photo, for example Southern Islands, shows a drawn wrapper.
+   **The tell.** Some packs tremble now and then, with a faint tick, and
+   a faint light shows at the top seal. Most packs with a big hit have
+   the tell (55%), and a few packs with no big hit have it too (8%). The
+   tell is only a look. The pack is already paid for, so it changes no
+   choice. The Hits only row of tears has no tell.
 2. The player taps the top of the pack, or swipes across the top, to
    tear it open. A swipe can start at either edge. The strip tears
    under the finger: the torn part lifts, the torn foil edge shows
    white, flecks of foil fall, and the phone clicks as the tear moves.
-   When the tear gets to the far edge, the strip flies off and a light
-   comes out of the top of the pack.
-3. The cards come out as a stack, and the empty pack falls away.
+   A warm light shows through the gap and grows as the tear moves.
+   When the tear gets to the far edge, the strip flies off with a throw,
+   turns over and over, and falls. A light comes out of the top of the
+   pack.
+3. The cards rise out of the pack and spread in a fan for a moment, with
+   soft ticks. Then they close into a stack, and the empty pack crumples
+   as it falls away.
 4. **Pack trick** moves one card around the stack. Face up, it takes
    the back card to the front. Face down, it takes the top card to the
    bottom. Both are the same move on the physical pack. This is how the
@@ -202,6 +212,9 @@ Normal is a manual rip. The player holds the cards like a real pack:
    A rainbow or holo border tells the player that a hit is coming, the
    same as looking at the top edges of a real Prismatic Evolutions
    pack. The peek closes when the player lifts the finger.
+   A long press on a medium or big hit that shows face up lifts the hit
+   up close in place of the peek. The card tilts with the finger and
+   with the phone, and it goes back when the player lifts the finger.
 
 **Skip pack.** A Skip pack button works at any time. It puts every
 card left in the pack on the pile, face up, and goes to the summary.
@@ -241,6 +254,27 @@ Other hits, for example a holo Rare, play no effect.
 | Big | Special Illustration Rare, Hyper Rare, Master Ball pattern, or $25 or more | A rainbow glow and rays, more sparkles, the banner, rings of color that grow out from the card, and a strong haptic sequence. The screen does not flash |
 
 The glow stays while the hit is the top card.
+
+**The slow reveal (Normal only).** Before a medium or big hit shows, the
+card on top lifts a little, the table dims, and a haptic rumble grows.
+Face down, the hit then turns over slowly. Face up, the card that covers
+the hit slides away slowly. The dim stays while the hit effect plays.
+The table dims; the screen never flashes. Fast, Sift, and Reduce Motion
+skip the build-up.
+
+**Finishes.** The top card of a hit has a finish that follows the tilt
+of the phone (`Effects.metal`, `holo`):
+
+| Finish | Rarities |
+| --- | --- |
+| A gold rim and a light foil | Double Rare, V, VMAX, VSTAR, LV.X, Prime, LEGEND, ACE SPEC, and other rule-box rares |
+| A rainbow prism texture | Illustration Rare, Special Illustration Rare, Secret Rare, Ultra Rare, full-art Trainers |
+| A gold foil | Gold cards |
+| A gold foil with dense glitter | Hyper Rare, Mega Hyper Rare |
+| A silver glitter | Shiny rares, Radiant Rare, Amazing Rare |
+
+The price in the hit banner counts up from $0, with haptic ticks. The
+outline of the pile glows in the colors of the best hit on the pile.
 
 ### Demigod packs and god packs
 
@@ -492,6 +526,10 @@ After the last pack, a summary shows:
 
 If the player stops early, the summary covers the packs that the rip
 opened.
+
+The first time the summary of a pack shows, the value and the net count
+up, the hits deal in one by one with ticks, and the best hit gets a
+**Best pull** mark. When the summary shows again, it shows at once.
 
 ## Ripping on a live stream
 
