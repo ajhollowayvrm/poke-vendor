@@ -19,6 +19,8 @@ struct HubView: View {
     /// cover does not run the hub's boxes. A clear space of the same height keeps the scroll position.
     @State private var frozen = false
     @State private var contentHeight: CGFloat = 0
+    /// Pairs each zoom source with its page (`AppNav.zoom(to:)`).
+    @Namespace private var zoomSpace
     /// The night between two days: a dark curtain while End Day runs (`startNight`).
     @State private var night: Night?
     /// The tile amounts from before End Day. The tiles show them until the morning report closes, and then roll.
@@ -88,13 +90,16 @@ struct HubView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button { nav.path.append(.settings) } label: { Image(systemName: "gearshape") }
+                    Button { nav.zoom(to: .settings) } label: { Image(systemName: "gearshape") }
                         .accessibilityLabel("Settings")
+                        .zoomSource(.settings)
                 }
             }
             .appDestinations()
         }
         .tint(Theme.cyan)
+        // A route that leaves the path leaves the zoom record, so a later slide to it does not zoom.
+        .onChange(of: nav.path) { _, path in nav.zoomed.formIntersection(path) }
         // A visit that ends away from home opens Go, so the player picks the next place (Hub/GoView.swift).
         .onChange(of: visitOpen) { _, open in
             guard !open, store.location != .home, store.data.hour < Balance.lateNightLimit - 0.25, store.data.gameOver == nil,
@@ -109,7 +114,9 @@ struct HubView: View {
         }
         .saleReceipts(active: store.report == nil && haul == nil && streamSetup == nil)
         .fullScreenCover(item: $nav.rip) { session in
+            // A rip from a rip tile zooms out of the tile (Inventory/InventoryView.swift, ItemActions).
             RipView(session: session, store: store) { nav.rip = nil }
+                .zoomCover(from: nav.ripZoom)
         }
         .fullScreenCover(item: $nav.showDay) { session in
             ShowDayView(session: session.session) { nav.showDay = nil }
@@ -190,6 +197,8 @@ struct HubView: View {
             runDemo()
             #endif
         }
+        // Last in the chain, so the covers (the rip) get the zoom namespace too, not only the navigation stack.
+        .environment(\.zoomSpace, zoomSpace)
     }
 
     private static var startAtBottom: Bool {
@@ -795,21 +804,26 @@ struct HubView: View {
         return LazyVGrid(columns: columns, spacing: 8) {
             Tile(label: "Cash", value: value("Cash"),
                  detail: store.hasBusinessAccount ? "Business \(money(store.businessCash))"
-                     : store.savingsTotal >= 0.01 ? "Savings \(money(store.savingsTotal))" : "Finances", compact: shop) { nav.path.append(.wallet) }
+                     : store.savingsTotal >= 0.01 ? "Savings \(money(store.savingsTotal))" : "Finances", compact: shop) { nav.zoom(to: .wallet) }
+                .zoomSource(.wallet)
             Tile(label: "PC", value: value("PC"),
-                 detail: "Inventory \(money(store.seenMarketValue))", compact: shop) { nav.path.append(.inventory(.sealed)) }
+                 detail: "Inventory \(money(store.seenMarketValue))", compact: shop) { nav.zoom(to: .inventory(.sealed)) }
+                .zoomSource(.inventory(.sealed))
             if shop {
                 Tile(label: "Business", value: value("Business"),
-                     detail: "Stock \(money(store.storeStockWorth))", compact: true) { nav.path.append(.business) }
+                     detail: "Stock \(money(store.storeStockWorth))", compact: true) { nav.zoom(to: .business) }
+                    .zoomSource(.business)
             }
             Tile(label: "Followers", value: value("Followers"),
-                 detail: store.hasAccount ? "Tier \(store.followerTier) · \(store.social.handle ?? "")" : "Social media", compact: shop) { nav.path.append(.social) }
+                 detail: store.hasAccount ? "Tier \(store.followerTier) · \(store.social.handle ?? "")" : "Social media", compact: shop) { nav.zoom(to: .social) }
+                .zoomSource(.social)
             Tile(label: "Reputation", value: store.reputationName,
                  detail: !store.activeRecords.isEmpty ? "Busted thread · \(max(0, (store.activeRecords.map(\.untilDay).max() ?? store.day) - store.day + 1)) days"
                      : store.pendingOffers.isEmpty ? "\(store.data.contacts.count) contacts" : "\(store.pendingOffers.count) new offer\(store.pendingOffers.count == 1 ? "" : "s")",
                  compact: shop) {
-                nav.path.append(.contacts)
+                nav.zoom(to: .contacts)
             }
+            .zoomSource(.contacts)
             if shop {
                 Tile(label: "Net worth", value: value("Net worth"), detail: "Less debts and bills", compact: true) { nav.path.append(.wallet) }
             }

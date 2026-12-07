@@ -144,6 +144,27 @@ extension HubView {
                 print("STREAM AID: \(store.streamBlock(hours: 1) ?? "no slot")")
             }
         }
+        // Screenshot aid: `-zoomto wallet|settings|messages|inventory` opens the page with the zoom 1.5 seconds after launch.
+        if let i = args.firstIndex(of: "-zoomto"), i + 1 < args.count {
+            let routes: [String: AppRoute] = ["wallet": .wallet, "settings": .settings, "messages": .messages, "inventory": .inventory(.sealed)]
+            if let route = routes[args[i + 1]] {
+                Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(1.5))
+                    nav.zoom(to: route)
+                }
+            }
+        }
+        // Screenshot aid: `-zoomrip` opens a test pack's page, then starts its rip from the Rip tile with the zoom.
+        if args.contains("-zoomrip") {
+            store.addTestPack()
+            if let pack = store.data.sealed.last {
+                nav.path = [.sealed(pack.id)]
+                Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(2))
+                    nav.startRip([pack], zoomFrom: "rip.rip")
+                }
+            }
+        }
         // Screenshot aid: `-regular` makes every contact Regular first.
         if args.contains("-regular") { store.testMakeRegular() }
         // Screenshot aid: `-newscrew` makes today's store decision the news crew interview.

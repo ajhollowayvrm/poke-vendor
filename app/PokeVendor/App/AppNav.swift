@@ -106,60 +106,144 @@ final class AppNav {
     var stream: StreamCover?
     /// The hub reopened the visit from the save at launch (docs/40-resume-events.md).
     var launchResumeDone = false
+    /// The routes on the path that a zoom source pushed. Their page zooms out of the source, and back into it on the
+    /// way back. A route that another tap pushed slides in as usual.
+    var zoomed: Set<AppRoute> = []
 
-    func startRip(_ items: [SealedItem], hitsOnly: Bool = false, recording: [SeriesFormat] = []) {
+    /// Opens a route with the zoom from its source (`zoomSource`). With Reduce Motion it slides in as usual.
+    func zoom(to route: AppRoute) {
+        if !Anim.reduced { zoomed.insert(route) }
+        path.append(route)
+    }
+
+    /// The rip tile that the open rip zooms out of. Nil: the rip slides up as usual.
+    var ripZoom: String?
+
+    /// `zoomFrom` names the rip tile (`zoomSource(id:)`) that the rip screen zooms out of.
+    func startRip(_ items: [SealedItem], hitsOnly: Bool = false, recording: [SeriesFormat] = [], zoomFrom: String? = nil) {
         // A closed case opens first (Model/Cases.swift). It never goes into a rip.
         let items = items.filter { !$0.isCase }
         guard !items.isEmpty else { return }
+        ripZoom = Anim.reduced ? nil : zoomFrom
         rip = RipSession(items: items, hitsOnly: hitsOnly && recording.isEmpty, recording: recording)
     }
 }
 
+extension EnvironmentValues {
+    /// The namespace that pairs a zoom source with its page. The navigation stack of the hub sets it.
+    @Entry var zoomSpace: Namespace.ID?
+}
+
 extension View {
+    /// Marks a tile or a row as the place that its route's page zooms out of (`AppNav.zoom(to:)`).
+    func zoomSource(_ route: AppRoute) -> some View {
+        modifier(ZoomSource(id: AnyHashable(route)))
+    }
+
+    /// Marks a view as the place that a cover zooms out of, for example a rip tile (`AppNav.ripZoom`).
+    func zoomSource(id: String) -> some View {
+        modifier(ZoomSource(id: AnyHashable(id)))
+    }
+
+    /// A cover that zooms out of the source `id` (`zoomSource(id:)`). Nil: the cover slides up as usual.
+    func zoomCover(from id: String?) -> some View {
+        modifier(ZoomCover(id: id))
+    }
+
     /// Every destination in the app.
     func appDestinations() -> some View {
         navigationDestination(for: AppRoute.self) { route in
-            switch route {
-            case .inventory(let tab): InventoryView(startTab: tab)
-            case .inventoryFiltered(let tab, let filter): InventoryView(startTab: tab, filter: filter, owner: .personal)
-            case .wallet: WalletView()
-            case .activity: ActivityView()
-            case .market: MarketView()
-            case .vending: VendingView()
-            case .goals: GoalsView()
-            case .messages: MessagesView()
-            case .buy: BuyView()
-            case .buyLocal: BuyView(local: true)
-            case .social: SocialHubView()
-            case .store(let store): StoreView(store: store)
-            case .shop(let shop): ShopView(shop: shop)
-            case .card(let id): CardDetailView(id: id)
-            case .sealed(let id): SealedDetailView(id: id)
-            case .bulk(let id): BulkDetailView(id: id)
-            case .masterSet(let slug): MasterSetDetailView(slug: slug)
-            case .calendar: CalendarView()
-            case .show(let id): ShowDetailView(id: id)
-            case .contacts: ContactsView()
-            case .opportunity(let id): OpportunityView(id: id)
-            case .settings: SettingsView()
-            case .job: JobView()
-            case .upgrades: UpgradesView()
-            case .wholesale: WholesaleView()
-            case .chainSites: ChainSitesView()
-            case .caseSplits: CaseSplitsView()
-            case .cardStore: CardStoreView()
-            case .supplies: SuppliesView()
-            case .loans: LoansView()
-            case .shipQueue: ShipQueueView()
-            case .callouts: CalloutsView()
-            case .auctions: AuctionsView()
-            case .storage: StorageView()
-            case .rentals: RentalsView()
-            case .business: BusinessView()
-            case .go: GoView()
-            case .car: CarView()
-            case .bank: BankView()
-            }
+            destination(route).modifier(ZoomPage(route: route))
+        }
+    }
+}
+
+private struct ZoomSource: ViewModifier {
+    let id: AnyHashable
+    @Environment(\.zoomSpace) private var space
+
+    func body(content: Content) -> some View {
+        if let space {
+            content.matchedTransitionSource(id: id, in: space)
+        } else {
+            content
+        }
+    }
+}
+
+/// A page zooms out of its source only when a zoom source pushed it. The choice holds while the page is on the path,
+/// so the page zooms back into the same source.
+private struct ZoomPage: ViewModifier {
+    let route: AppRoute
+    @Environment(AppNav.self) private var nav
+    @Environment(\.zoomSpace) private var space
+
+    func body(content: Content) -> some View {
+        if let space, nav.zoomed.contains(route) {
+            content.navigationTransition(.zoom(sourceID: AnyHashable(route), in: space))
+        } else {
+            content
+        }
+    }
+}
+
+private struct ZoomCover: ViewModifier {
+    let id: String?
+    @Environment(\.zoomSpace) private var space
+
+    func body(content: Content) -> some View {
+        if let space, let id {
+            content.navigationTransition(.zoom(sourceID: AnyHashable(id), in: space))
+        } else {
+            content
+        }
+    }
+}
+
+/// The page of each route.
+@MainActor @ViewBuilder
+private func destination(_ route: AppRoute) -> some View {
+    Group {
+        switch route {
+        case .inventory(let tab): InventoryView(startTab: tab)
+        case .inventoryFiltered(let tab, let filter): InventoryView(startTab: tab, filter: filter, owner: .personal)
+        case .wallet: WalletView()
+        case .activity: ActivityView()
+        case .market: MarketView()
+        case .vending: VendingView()
+        case .goals: GoalsView()
+        case .messages: MessagesView()
+        case .buy: BuyView()
+        case .buyLocal: BuyView(local: true)
+        case .social: SocialHubView()
+        case .store(let store): StoreView(store: store)
+        case .shop(let shop): ShopView(shop: shop)
+        case .card(let id): CardDetailView(id: id)
+        case .sealed(let id): SealedDetailView(id: id)
+        case .bulk(let id): BulkDetailView(id: id)
+        case .masterSet(let slug): MasterSetDetailView(slug: slug)
+        case .calendar: CalendarView()
+        case .show(let id): ShowDetailView(id: id)
+        case .contacts: ContactsView()
+        case .opportunity(let id): OpportunityView(id: id)
+        case .settings: SettingsView()
+        case .job: JobView()
+        case .upgrades: UpgradesView()
+        case .wholesale: WholesaleView()
+        case .chainSites: ChainSitesView()
+        case .caseSplits: CaseSplitsView()
+        case .cardStore: CardStoreView()
+        case .supplies: SuppliesView()
+        case .loans: LoansView()
+        case .shipQueue: ShipQueueView()
+        case .callouts: CalloutsView()
+        case .auctions: AuctionsView()
+        case .storage: StorageView()
+        case .rentals: RentalsView()
+        case .business: BusinessView()
+        case .go: GoView()
+        case .car: CarView()
+        case .bank: BankView()
         }
     }
 }

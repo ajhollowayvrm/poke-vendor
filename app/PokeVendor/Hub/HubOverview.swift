@@ -73,40 +73,41 @@ struct QuickTiles: View {
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                tile("Go", "car") { nav.path.append(.go) }
+                tile("Go", "car", to: .go)
                 tile(store.unreadMessages > 0 ? "Messages · \(store.unreadMessages)" : "Messages", "bubble.left.and.text.bubble.right",
-                     attention: store.unreadMessages > 0) {
-                    nav.path.append(.messages)
-                }
-                tile("Store", "storefront") { nav.path.append(.cardStore) }
-                tile("Buy", "cart") { nav.path.append(.buy) }
-                tile("Bills", "doc.text", action: showBills)
+                     to: .messages, attention: store.unreadMessages > 0)
+                tile("Store", "storefront", to: .cardStore)
+                tile("Buy", "cart", to: .buy)
+                ActionTile(title: "Bills", icon: "doc.text", action: showBills).frame(width: 74)
                 if store.hubMover == nil {
-                    tile("Market", "chart.line.uptrend.xyaxis") { nav.path.append(.market) }
+                    tile("Market", "chart.line.uptrend.xyaxis", to: .market)
                 }
-                tile("Auctions", "hammer") { nav.path.append(.auctions) }
+                tile("Auctions", "hammer", to: .auctions)
                 if !store.data.ripShip.orders.isEmpty {
-                    tile("Ship queue", "shippingbox.and.arrow.backward", attention: !store.ordersToShip.isEmpty) { nav.path.append(.shipQueue) }
+                    tile("Ship queue", "shippingbox.and.arrow.backward", to: .shipQueue, attention: !store.ordersToShip.isEmpty)
                 }
                 if !store.data.machines.isEmpty {
                     // A placed machine that is empty or jammed needs a visit.
                     let waiting = store.data.machines.contains { $0.host != nil && ($0.stock.isEmpty || $0.jammed) }
-                    tile("Vending", "cabinet", attention: waiting) { nav.path.append(.vending) }
+                    tile("Vending", "cabinet", to: .vending, attention: waiting)
                 }
                 if !store.data.rentals.isEmpty {
-                    tile("Rented", "square.grid.2x2") { nav.path.append(.rentals) }
+                    tile("Rented", "square.grid.2x2", to: .rentals)
                 }
                 if store.closestGoal == nil {
-                    tile("Goals", "flag.checkered") { nav.path.append(.goals) }
+                    tile("Goals", "flag.checkered", to: .goals)
                 }
-                tile("Activity", "list.bullet.rectangle") { nav.path.append(.activity) }
+                tile("Activity", "list.bullet.rectangle", to: .activity)
             }
         }
         .scrollClipDisabled()
     }
 
-    private func tile(_ title: String, _ icon: String, attention: Bool = false, action: @escaping () -> Void) -> some View {
-        ActionTile(title: title, icon: icon, attention: attention, action: action).frame(width: 74)
+    /// A quick tile that opens its page with a zoom out of the tile.
+    private func tile(_ title: String, _ icon: String, to route: AppRoute, attention: Bool = false) -> some View {
+        ActionTile(title: title, icon: icon, attention: attention) { nav.zoom(to: route) }
+            .frame(width: 74)
+            .zoomSource(route)
     }
 }
 

@@ -400,7 +400,7 @@ struct InventoryView: View {
             if selecting {
                 if chosen { selection.subtract(ids) } else { selection.formUnion(ids) }
             } else {
-                nav.path.append(route)
+                nav.zoom(to: route)
             }
         } label: {
             HStack(spacing: 10) {
@@ -416,6 +416,8 @@ struct InventoryView: View {
         }
         .buttonStyle(.plain)
         .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+        // The detail page zooms out of the row.
+        .zoomSource(route)
         // A row that leaves the list (sold, held, moved) slides out to the side.
         .transition(.asymmetric(insertion: .opacity, removal: .move(edge: .trailing).combined(with: .opacity)))
     }
@@ -777,13 +779,15 @@ struct ItemActions<Extra: View>: View {
         ActionGrid {
             // A closed case opens first. It has no rip tiles.
             if kind == .sealed && (all.isEmpty || !all.allSatisfy({ store.sealedItem($0)?.isCase == true })) {
-                ActionTile(title: "Rip", icon: "scissors", filled: true) { run { nav.startRip(sealed(ids)) } }
+                ActionTile(title: "Rip", icon: "scissors", filled: true) { run { nav.startRip(sealed(ids), zoomFrom: "rip.rip") } }
                     .disabled(!ripFree)
+                    .zoomSource(id: "rip.rip")
                 // One swipe opens every pack, and the stack holds only the hit slots (docs/18, Hits only).
                 ActionTile(title: "Hits only", icon: "sparkles", tint: Theme.orange, filled: true) {
-                    run { nav.startRip(sealed(ids), hitsOnly: true) }
+                    run { nav.startRip(sealed(ids), hitsOnly: true, zoomFrom: "rip.hits") }
                 }
                 .disabled(!ripFree)
+                .zoomSource(id: "rip.hits")
                 // Record & Rip films the rip for each running series that can take it (docs/32, Record & Rip).
                 let recordable = store.recordableSeries(sealed(ids))
                 if !recordable.isEmpty {
@@ -791,20 +795,23 @@ struct ItemActions<Extra: View>: View {
                         run {
                             let items = sealed(ids)
                             store.prepareRecording(items, for: recordable)
-                            nav.startRip(items, recording: recordable)
+                            nav.startRip(items, recording: recordable, zoomFrom: "rip.record")
                         }
                     }
                     .disabled(!ripFree)
+                    .zoomSource(id: "rip.record")
                 }
                 if stackIDs.count > ids.count {
                     ActionTile(title: "Rip all \(stackIDs.count)", icon: "scissors", filled: true) {
-                        run { nav.startRip(sealed(stackIDs)) }
+                        run { nav.startRip(sealed(stackIDs), zoomFrom: "rip.all") }
                     }
                     .disabled(!ripFree)
+                    .zoomSource(id: "rip.all")
                     ActionTile(title: "Hits all \(stackIDs.count)", icon: "sparkles", tint: Theme.orange, filled: true) {
-                        run { nav.startRip(sealed(stackIDs), hitsOnly: true) }
+                        run { nav.startRip(sealed(stackIDs), hitsOnly: true, zoomFrom: "rip.hitsall") }
                     }
                     .disabled(!ripFree)
+                    .zoomSource(id: "rip.hitsall")
                 }
             }
             if kind == .sealed { breakTile }
