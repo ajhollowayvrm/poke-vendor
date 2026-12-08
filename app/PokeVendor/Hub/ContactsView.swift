@@ -274,6 +274,7 @@ struct AddWantSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                Group {
                 Picker("What", selection: $sealed) {
                     Text("Cards").tag(false)
                     Text("Sealed").tag(true)
@@ -289,7 +290,10 @@ struct AddWantSheet: View {
                         Text("\(info.name) (\(String(info.year)))").tag(info.slug)
                     }
                 }
+                }
+                .listRowBackground(Theme.surface)
             }
+            .navyForm()
             .navigationTitle("Want list")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

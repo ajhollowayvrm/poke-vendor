@@ -102,7 +102,9 @@ struct RentalStockSheet: View {
                     }
                     .buttonStyle(.plain)
                 }
+                .listRowBackground(Theme.surface)
             }
+            .navyForm()
             .navigationTitle("Stock \(spot == .booth ? "the booth" : "the showcase")")
             .navigationBarTitleDisplayMode(.inline)
             .hintBar(picked.isEmpty ? "Pick at least one item." : nil)

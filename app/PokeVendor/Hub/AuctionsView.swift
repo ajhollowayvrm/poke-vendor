@@ -261,6 +261,7 @@ struct BidSheet: View {
                                 .font(.caption).foregroundStyle(view.playerLeads ? Theme.green : Theme.orange)
                         }
                     }
+                    .listRowBackground(Theme.surface)
                     Section("Your top bid") {
                         TextField("Top bid", value: $amount, format: .currency(code: "USD"))
                             .keyboardType(.decimalPad)
@@ -280,7 +281,9 @@ struct BidSheet: View {
                             Text(block).font(.caption).foregroundStyle(Theme.orange)
                         }
                     }
+                    .listRowBackground(Theme.surface)
                 }
+                .navyForm()
                 .navigationTitle("Bid")
                 .navigationBarTitleDisplayMode(.inline)
                 .onAppear { amount = least }

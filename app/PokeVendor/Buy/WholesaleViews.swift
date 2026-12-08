@@ -261,6 +261,7 @@ struct ConsignSheet: View {
                     Text("\(Int(percent))% of market. The shop takes \(Int(cut * 100))% of the sale. The card sits in the case for \(Balance.consignDays) days. A higher price sells less often. Each sale is +\(Balance.consignStandingPoints) standing.")
                         .font(.caption).foregroundStyle(Theme.muted)
                 }
+                .listRowBackground(Theme.surface)
                 Section("Cards ·\u{00A0}\(chosen.count)") {
                     if cards.isEmpty { Text("No free cards.").foregroundStyle(Theme.muted) }
                     ForEach(cards) { card in
@@ -283,7 +284,9 @@ struct ConsignSheet: View {
                         }
                     }
                 }
+                .listRowBackground(Theme.surface)
             }
+            .navyForm()
             .navigationTitle("Consign at \(shop.rawValue)")
             .navigationBarTitleDisplayMode(.inline)
             .hintBar(chosen.isEmpty ? "Pick a card to consign." : nil)

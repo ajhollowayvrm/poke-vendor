@@ -290,6 +290,7 @@ struct NewPostSheet: View {
                         PostedResult(post: result)
                         Button("Done") { dismiss() }
                     }
+                    .listRowBackground(Theme.surface)
                 } else if type == nil {
                     Section("Type") {
                         ForEach([PostType.pullReveal, .collectionFlex, .hotTake, .forSale], id: \.self) { t in
@@ -305,6 +306,7 @@ struct NewPostSheet: View {
                             Button(PostType.giveaway.rawValue) { type = .giveaway }
                         }
                     }
+                    .listRowBackground(Theme.surface)
                 } else if let t = type, t.needsShow, show == nil {
                     Section("Pick a show") {
                         ForEach(shows) { s in
@@ -318,6 +320,7 @@ struct NewPostSheet: View {
                             }
                         }
                     }
+                    .listRowBackground(Theme.surface)
                 } else if let t = type, t.needsItem, subject == nil {
                     Section("Pick an item") {
                         if subjects.isEmpty { Text("You have nothing that fits this post.").foregroundStyle(Theme.muted) }
@@ -331,6 +334,7 @@ struct NewPostSheet: View {
                             }
                         }
                     }
+                    .listRowBackground(Theme.surface)
                 } else if let t = type {
                     Section("Confirm") {
                         Text(t.rawValue).font(.headline)
@@ -362,8 +366,10 @@ struct NewPostSheet: View {
                                                 salePrice: t == .forSale ? salePrice : nil, showID: show?.id)
                         }
                     }
+                    .listRowBackground(Theme.surface)
                 }
             }
+            .navyForm()
             .navigationTitle("New post")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

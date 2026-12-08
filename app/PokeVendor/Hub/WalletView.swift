@@ -253,10 +253,10 @@ struct ActivityView: View {
                         }
                     }
                 }
+                .listRowBackground(Theme.surface)
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Theme.background.ignoresSafeArea())
+        .navyForm()
         .navigationTitle("Activity")
         .navigationBarTitleDisplayMode(.inline)
     }

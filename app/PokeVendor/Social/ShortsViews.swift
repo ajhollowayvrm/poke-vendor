@@ -350,6 +350,7 @@ struct StartSeriesSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                Group {
                 Picker("Format", selection: $format) {
                     ForEach(SeriesFormat.allCases.filter(\.scheduled), id: \.self) { f in
                         Text(f.label + (store.series(f) != nil ? " (running)" : "")).tag(f)
@@ -436,7 +437,10 @@ struct StartSeriesSheet: View {
                 Text("Miss \(Balance.seriesDeadAfter) scheduled days in a row and the series dies. Ending it early costs authenticity. Each episode adds creator fatigue.")
                     .font(.caption)
                     .foregroundStyle(Theme.muted)
+                }
+                .listRowBackground(Theme.surface)
             }
+            .navyForm()
             .navigationTitle("Start a series")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -645,7 +649,7 @@ struct PokedexSheet: View {
                 let all = store.pokedexGoal(s)
                 let goal = all.filter { !missingOnly || got[$0] == nil }
                 List {
-                    Toggle("Missing only", isOn: $missingOnly)
+                    Toggle("Missing only", isOn: $missingOnly).listRowBackground(Theme.surface)
                     ForEach(goal, id: \.self) { dex in
                         HStack {
                             Text(String(format: "#%03d", dex)).font(.caption.monospaced()).foregroundStyle(Theme.muted)
@@ -658,10 +662,10 @@ struct PokedexSheet: View {
                                 Text(sets.isEmpty ? "promo only" : "in \(sets.count) set\(sets.count == 1 ? "" : "s")").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                             }
                         }
+                        .listRowBackground(Theme.surface)
                     }
                 }
-                .scrollContentBackground(.hidden)
-                .background(Theme.background)
+                .navyForm()
                 .navigationTitle("\(got.count) of \(all.count)")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
@@ -707,8 +711,7 @@ struct CoolKeepSheet: View {
                     Text("A keep video reaches \(Int(Balance.coolKeepReach * 100))% as far as an opening. Each item can have one keep video. Older and dearer items make better videos.")
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background(Theme.background)
+            .navyForm()
             .navigationTitle("Keep it sealed")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }

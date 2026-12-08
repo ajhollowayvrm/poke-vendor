@@ -1122,13 +1122,18 @@ struct SplitRow<Lead: View, Price: View>: View {
         if size.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 6) {
                 lead
-                price.frame(maxWidth: .infinity, alignment: .leading)
+                HStack {
+                    price
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.muted)
+                }
             }
         } else {
             HStack(spacing: 12) {
                 lead
                 Spacer()
                 price
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.muted).frame(width: 12)
             }
         }
     }
@@ -1144,10 +1149,11 @@ struct SealedRow: View {
         SplitRow {
             HStack(spacing: 12) {
             ProductImage(url: SetLibrary.product(item.productID, in: item.setSlug)?.image, setName: SetLibrary.set(item.setSlug).name)
-                .frame(width: 48, height: 60)
+                .frame(width: 43, height: 60)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .top, spacing: 6) {
-                    Text(item.name).font(.subheadline.weight(.medium)).lineLimit(2)
+                    Text(item.name).font(.subheadline.weight(.medium)).lineLimit(3)
+                    Spacer(minLength: 0)
                     CountBadge(count: count)
                 }
                 Text(count > 1 ? "\(quoteText(market, spread: item.quoteSpread)) each" : "\(item.packs) pack\(item.packs == 1 ? "" : "s")")
@@ -1198,6 +1204,7 @@ struct CardRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(card.print.name).font(.subheadline.weight(.medium)).lineLimit(size.isAccessibilitySize ? 3 : 1)
+                    Spacer(minLength: 0)
                     CountBadge(count: count)
                 }
                 Text(card.grade.map { "\($0.label) ·\u{00A0}\(card.print.rarityCode(in: card.setSlug)) ·\u{00A0}\(card.print.setName(card.setSlug))" }

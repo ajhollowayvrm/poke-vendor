@@ -31,6 +31,7 @@ struct BestOfferSection: View {
                 .font(.caption)
                 .foregroundStyle(Theme.muted)
         }
+        .listRowBackground(Theme.surface)
     }
 }
 
@@ -107,7 +108,9 @@ struct CounterSheet: View {
                         .font(.caption)
                         .foregroundStyle(Theme.muted)
                 }
+                .listRowBackground(Theme.surface)
             }
+            .navyForm()
             .navigationTitle("Counter")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -186,6 +189,7 @@ struct LotSheet: View {
                             .font(.subheadline)
                             .foregroundStyle(Theme.orange)
                     }
+                    .listRowBackground(Theme.surface)
                 }
                 Section("Channel") {
                     Picker("Channel", selection: $channel) {
@@ -199,6 +203,7 @@ struct LotSheet: View {
                         .font(.caption)
                         .foregroundStyle(Theme.muted)
                 }
+                .listRowBackground(Theme.surface)
                 Section("Price vs. market value") {
                     HStack {
                         Slider(value: $percent, in: (Balance.lotPriceRange.lowerBound * 100)...(Balance.lotPriceRange.upperBound * 100), step: 1)
@@ -208,8 +213,10 @@ struct LotSheet: View {
                         .font(.caption)
                         .foregroundStyle(Theme.muted)
                 }
+                .listRowBackground(Theme.surface)
                 if channel.ships {
                     Section { Toggle("Shipping insurance", isOn: $insured) }
+                    .listRowBackground(Theme.surface)
                 }
                 Section("Lot") {
                     row("Items", "\(count)")
@@ -222,7 +229,9 @@ struct LotSheet: View {
                             .foregroundStyle(Theme.muted)
                     }
                 }
+                .listRowBackground(Theme.surface)
             }
+            .navyForm()
             .navigationTitle("List as a lot")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

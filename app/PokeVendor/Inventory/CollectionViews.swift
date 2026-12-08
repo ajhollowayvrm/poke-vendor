@@ -136,19 +136,20 @@ struct StartMasterSetSheet: View {
                     Section("You own cards from these sets") {
                         ForEach(withCards, id: \.slug) { row($0, have: owned[$0.slug, default: 0]) }
                     }
+                    .listRowBackground(Theme.surface)
                 }
                 if !others.isEmpty {
                     Section("Other sets") {
                         ForEach(others, id: \.slug) { row($0, have: 0) }
                     }
+                    .listRowBackground(Theme.surface)
                 }
                 if withCards.isEmpty && others.isEmpty {
                     Text(search.isEmpty ? "You started a master set for every set." : "No set matches \"\(search)\".")
                         .foregroundStyle(Theme.muted)
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background(Theme.background.ignoresSafeArea())
+            .navyForm()
             .searchable(text: $search, prompt: "Set or series")
             .navigationTitle("Start a master set")
             .navigationBarTitleDisplayMode(.inline)

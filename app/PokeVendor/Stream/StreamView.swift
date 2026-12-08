@@ -394,6 +394,7 @@ struct StreamPickSheet: View {
                             dismiss()
                         }
                     }
+                    .listRowBackground(Theme.surface)
                 } else {
                     Section(mode == .giveaway ? "The item leaves your Inventory" : "Pick an item") {
                         if items.isEmpty { Text("Nothing fits.").foregroundStyle(Theme.muted) }
@@ -421,8 +422,10 @@ struct StreamPickSheet: View {
                             .disabled(caseBlock(item) != nil)
                         }
                     }
+                    .listRowBackground(Theme.surface)
                 }
             }
+            .navyForm()
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
@@ -528,6 +531,7 @@ struct StreamSetupView: View {
                     Text("End early and the unused hours go back to the day. A rip on stream takes about \(Int(Balance.streamRipMinutesPerPack)) minutes a pack.")
                         .font(.caption).foregroundStyle(Theme.muted)
                 }
+                .listRowBackground(Theme.surface)
                 if plan == nil {
                     Section("When") {
                         Picker("When", selection: $later) {
@@ -575,6 +579,7 @@ struct StreamSetupView: View {
                             Text("Starts at \(GameStore.clock(start))\(store.location == .home ? "" : " · \(store.driveNote(to: .home)) home first").").font(.caption).foregroundStyle(Theme.muted)
                         }
                     }
+                    .listRowBackground(Theme.surface)
                 }
                 Section("Bring ·\u{00A0}\(chosen.count) of \(stock.count)") {
                     if stock.isEmpty { Text("You have nothing free to bring. PC items, master set cards, and listed items stay home.").foregroundStyle(Theme.muted) }
@@ -620,7 +625,9 @@ struct StreamSetupView: View {
                             .font(.caption).foregroundStyle(Theme.muted)
                     }
                 }
+                .listRowBackground(Theme.surface)
             }
+            .navyForm()
             .navigationTitle(plan == nil ? "Go live" : "Your scheduled stream")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

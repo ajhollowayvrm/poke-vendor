@@ -37,6 +37,14 @@ extension View {
         }
     }
 
+    /// The navy look for a `Form` or a `List`: the page color behind and a line color between rows.
+    /// Use it on every grouped list. Each row or section needs `.listRowBackground(Theme.surface)`, so no screen shows the system grey.
+    func navyForm() -> some View {
+        scrollContentBackground(.hidden)
+            .background(Theme.background.ignoresSafeArea())
+            .listRowSeparatorTint(Theme.line)
+    }
+
     /// A square frame in the line color. Cards and boxes use it.
     func framed() -> some View {
         overlay(Rectangle().stroke(Theme.line))

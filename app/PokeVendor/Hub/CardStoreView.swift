@@ -128,6 +128,13 @@ struct CardStoreView: View {
         }
     }
 
+    private func leaseLine(_ title: String, _ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(title).font(.caption.weight(.semibold)).foregroundStyle(Theme.text).frame(width: 64, alignment: .leading)
+            Text(text).font(.caption).foregroundStyle(Theme.muted)
+        }
+    }
+
     /// The terms of the lease, for the signing dialog.
     private func leaseMessage(_ location: StoreLocation) -> String {
         let endDay = store.day + term * Balance.rentCycleDays + 1
@@ -185,9 +192,12 @@ struct CardStoreView: View {
                 }
             }
             .pickerStyle(.segmented)
-            Text("A period is 28 days. \(termDiscountText) If you close before the term ends, you pay a buyout of up to \(Balance.leaseBuyoutRents) rents, and the landlord keeps the deposit. The lease renews at a higher rent: about 3% more for each year of the term. The landlord sends the new rent \(Balance.leaseOfferDays) days before the end. Close in the last \(Balance.leaseNoticeDays) days of a term to leave without a buyout. Then the landlord gives back the deposit.")
-                .font(.caption)
-                .foregroundStyle(Theme.muted)
+            VStack(alignment: .leading, spacing: 4) {
+                leaseLine("Rent", "A period is 28 days. \(termDiscountText)")
+                leaseLine("Deposit", "The landlord gives it back when you close in the notice window. It is lost when you close sooner.")
+                leaseLine("Buyout", "Close before the term ends and you pay up to \(Balance.leaseBuyoutRents) rents.")
+                leaseLine("Renewal", "The rent rises about 3% for each year of the term. The new rent comes \(Balance.leaseOfferDays) days early. Close in the last \(Balance.leaseNoticeDays) days to leave with no buyout.")
+            }
         }
         DetailBox(title: "Money to open") {
             Text("THE BUSINESS ACCOUNT").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)

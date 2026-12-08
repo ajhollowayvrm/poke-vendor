@@ -13,6 +13,7 @@ struct GradingBoothSheet: View {
                     Text("PSA, one tier: \(money(Balance.onSiteGradingFee)) a card, back in about 20 minutes of show time. A fake comes back flagged, and the fee is gone.")
                         .font(.caption).foregroundStyle(Theme.muted)
                 }
+                .listRowBackground(Theme.surface)
                 Section("Your raw cards") {
                     if session.gradableCards.isEmpty { Text("No raw cards to grade.").foregroundStyle(Theme.muted) }
                     ForEach(session.gradableCards) { card in
@@ -29,7 +30,9 @@ struct GradingBoothSheet: View {
                         }
                     }
                 }
+                .listRowBackground(Theme.surface)
             }
+            .navyForm()
             .navigationTitle("Grading booth")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }

@@ -131,7 +131,9 @@ struct PlaceMachineSheet: View {
                     }
                 }
                 .disabled(block != nil || store.slot(for: host.visitHours, at: .vending(host)) == nil)
+                .listRowBackground(Theme.surface)
             }
+            .navyForm()
             .navigationTitle("Place the machine")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
@@ -165,6 +167,7 @@ struct RestockSheet: View {
                             }
                         }
                     }
+                    .listRowBackground(Theme.surface)
                     Section("From Inventory") {
                         let room = Balance.vendCapacity - m.stock.count
                         ForEach(store.vendableSealed) { item in
@@ -182,7 +185,9 @@ struct RestockSheet: View {
                             .buttonStyle(.plain)
                         }
                     }
+                    .listRowBackground(Theme.surface)
                 }
+                .navyForm()
                 .navigationTitle("Restock")
                 .navigationBarTitleDisplayMode(.inline)
                 .hintBar(chosen.isEmpty ? "Pick at least one item." : nil)

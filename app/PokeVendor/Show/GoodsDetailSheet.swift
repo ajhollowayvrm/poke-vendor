@@ -17,7 +17,9 @@ struct GoodsDetailSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                if let card = Card(item.goods) {
+                if case .sealed(let product) = item.goods {
+                    sealedBody(product)
+                } else if let card = Card(item.goods) {
                     VStack(spacing: 14) {
                         picture(card).shadow(color: .black.opacity(0.5), radius: 10, y: 6)
                         header(card)
@@ -43,6 +45,29 @@ struct GoodsDetailSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
+    }
+
+    /// A sealed product: the picture, the prices, and how many the player owns.
+    private func sealedBody(_ product: Product) -> some View {
+        VStack(spacing: 14) {
+            ProductImage(url: item.image, setName: item.name)
+                .frame(width: 180, height: 180)
+                .shadow(color: .black.opacity(0.5), radius: 10, y: 6)
+            VStack(spacing: 4) {
+                Text(item.name).font(.title2.bold()).multilineTextAlignment(.center)
+                if let slug = item.slug { Text(SetLibrary.set(slug).name).font(.subheadline).foregroundStyle(Theme.muted) }
+            }
+            if item.looksOff { LooksOffLine(sealed: true) }
+            DetailBox(title: "Prices") {
+                row("THEIR PRICE", money(item.price), big: true, color: (item.market ?? .infinity) > item.price ? Theme.green : Theme.text)
+                if let market = item.market { row("MARKET", money(market)) }
+            }
+            let owned = store.data.sealed.filter { $0.productID == product.id }.count
+            DetailBox(title: "Your collection") {
+                Text(owned == 0 ? "You own none of this product." : "You own \(owned) sealed.").font(.subheadline)
+            }
+        }
+        .padding(16)
     }
 
     /// A single or a slab, in one shape for the sheet.
@@ -159,16 +184,16 @@ struct GoodsDetailSheet: View {
 }
 
 extension VendorGoods {
-    /// A card or a slab has details to open. Sealed product and a mystery pack have none.
+    /// A card, a slab, or a sealed product has details to open. A mystery pack has none.
     var hasCardDetails: Bool {
         switch self {
-        case .single, .slab: true
-        case .sealed, .mystery: false
+        case .single, .slab, .sealed: true
+        case .mystery: false
         }
     }
 }
 
-/// The small arrow at the end of a row that opens the details of a card. A row of sealed product shows none.
+/// The small arrow at the end of a row that opens the details of a card, a slab, or a sealed product.
 struct GoodsChevron: View {
     let goods: VendorGoods
 

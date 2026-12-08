@@ -614,6 +614,7 @@ struct PackageOfferSheet: View {
                         Text("Market \(quoteText(visitor.seenGoodsMarket, spread: visitor.goods?.quoteSpread ?? 0)). Your stock counts at \(Int(Balance.tradeInstead * 100))% of market to them\(visitor.type == .closetCleaner ? ", less to someone who wants cash" : "").")
                             .font(.caption).foregroundStyle(Theme.muted)
                     }
+                    .listRowBackground(Theme.surface)
                     Section("Cash") {
                         HStack {
                             Text(money(cash)).font(.title3.monospaced())
@@ -629,6 +630,7 @@ struct PackageOfferSheet: View {
                         Text("\(store.activeAccount == .business ? "Business" : "Cash") \(money(store.cash))")
                             .font(.caption.monospaced()).foregroundStyle(cashShort ? Theme.orange : Theme.muted)
                     }
+                    .listRowBackground(Theme.surface)
                     Section("Stock from the counter") {
                         ForEach(items) { item in
                             Button {
@@ -646,7 +648,9 @@ struct PackageOfferSheet: View {
                             .buttonStyle(.plain)
                         }
                     }
+                    .listRowBackground(Theme.surface)
                 }
+                .navyForm()
                 VStack(spacing: 6) {
                     HStack {
                         Text("Your offer").font(.subheadline)

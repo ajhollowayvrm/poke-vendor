@@ -146,6 +146,7 @@ struct SellSheet: View {
                             .font(.subheadline)
                             .foregroundStyle(Theme.orange)
                     }
+                    .listRowBackground(Theme.surface)
                 }
                 if alsoOnline {
                     Section {
@@ -153,6 +154,7 @@ struct SellSheet: View {
                             .font(.caption)
                             .foregroundStyle(Theme.muted)
                     }
+                    .listRowBackground(Theme.surface)
                 }
                 if splitRawSlabs {
                     Section("Channel") {
@@ -160,6 +162,7 @@ struct SellSheet: View {
                         Text("Fees: TCGplayer \(Balance.tcgFeeRate.formatted(.percent.precision(.fractionLength(2)))) + \(money(Balance.tcgFeeFlat)). eBay has the highest fees.")
                             .font(.caption).foregroundStyle(Theme.muted)
                     }
+                    .listRowBackground(Theme.surface)
                 } else {
                 Section("Channel") {
                     Picker("Channel", selection: $channel) {
@@ -173,6 +176,7 @@ struct SellSheet: View {
                     Text(channelNote).font(.caption).foregroundStyle(Theme.muted)
                     if let platform = SellerPlatform(channel) { SellerLevelLine(platform: platform) }
                 }
+                .listRowBackground(Theme.surface)
                 }
                 if channel == .ebayAuction {
                     Section("Auction length") {
@@ -181,6 +185,7 @@ struct SellSheet: View {
                         }
                         .pickerStyle(.segmented)
                     }
+                    .listRowBackground(Theme.surface)
                     Section("Starting bid") {
                         HStack {
                             Slider(value: $startShare, in: 0...100, step: 5)
@@ -192,6 +197,7 @@ struct SellSheet: View {
                             .font(.caption)
                             .foregroundStyle(Theme.muted)
                     }
+                    .listRowBackground(Theme.surface)
                 } else {
                     Section(splitRawSlabs ? "Price vs. the lowest listing (raw) or market (slabs)"
                             : channel == .tcgplayer ? "Price vs. the lowest listing" : "Price vs. market") {
@@ -206,6 +212,7 @@ struct SellSheet: View {
                             .font(.caption)
                             .foregroundStyle(Theme.muted)
                     }
+                    .listRowBackground(Theme.surface)
                 }
                 if channel == .ebay, !alsoOnline {
                     BestOfferSection(acceptOffers: $acceptOffers, autoAcceptOn: $autoAcceptOn, autoDeclineOn: $autoDeclineOn,
@@ -215,6 +222,7 @@ struct SellSheet: View {
                     Section {
                         Toggle("Shipping insurance", isOn: $insured)
                     }
+                    .listRowBackground(Theme.surface)
                 }
                 if store.hasSalesAnalytics {
                     Section("Sales analytics") {
@@ -230,6 +238,7 @@ struct SellSheet: View {
                             .font(.caption)
                             .foregroundStyle(Theme.muted)
                     }
+                    .listRowBackground(Theme.surface)
                 }
                 Section("Items") {
                     ForEach(lines) { line in
@@ -295,7 +304,9 @@ struct SellSheet: View {
                         }
                     }
                 }
+                .listRowBackground(Theme.surface)
             }
+            .navyForm()
             .navigationTitle(alsoOnline ? "List online too" : "Sell")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -404,6 +415,7 @@ struct GradeSheet: View {
                         Text(resubmitNote(cards)).font(.caption).foregroundStyle(Theme.cyan)
                     }
                 }
+                .listRowBackground(Theme.surface)
                 Section("Service") {
                     Picker("Service", selection: $tierIndex) {
                         ForEach(tiers.indices, id: \.self) { i in
@@ -415,6 +427,7 @@ struct GradeSheet: View {
                     .pickerStyle(.inline)
                     .labelsHidden()
                 }
+                .listRowBackground(Theme.surface)
                 Section("Cards") {
                     ForEach(cards) { card in
                         VStack(alignment: .leading, spacing: 4) {
@@ -466,6 +479,7 @@ struct GradeSheet: View {
                         }
                     }
                 }
+                .listRowBackground(Theme.surface)
                 Section {
                     HStack {
                         Text(company.billsOnReturn ? "Bill when the grades come back" : "Total fee")
@@ -497,7 +511,9 @@ struct GradeSheet: View {
                         Text("You have \(money(store.balance(store.gradingAccount))) there. That is not enough.").foregroundStyle(Theme.orange)
                     }
                 }
+                .listRowBackground(Theme.surface)
             }
+            .navyForm()
             .navigationTitle(resubmit ? "Resubmit" : "Grade")
             .navigationBarTitleDisplayMode(.inline)
             .onChange(of: company) { _, _ in tierIndex = firstUsable(cards: cards.count) }

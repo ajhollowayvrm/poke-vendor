@@ -188,6 +188,7 @@ struct CollectionTradeSheet: View {
                 } footer: {
                     Text("Your items count at 110% of market to them. Their price for \(picked == nil ? "all of it" : "the picks") is \(money(ask)) in cash.")
                 }
+                .listRowBackground(Theme.surface)
                 // Cash on top of the items (ShowSession.tradeForCollection).
                 Section("Cash") {
                     HStack {
@@ -203,7 +204,9 @@ struct CollectionTradeSheet: View {
                         }
                     }
                 }
+                .listRowBackground(Theme.surface)
             }
+            .navyForm()
             .navigationTitle("Trade \(money(value))")
             .navigationBarTitleDisplayMode(.inline)
             .hintBar(give.isEmpty ? "Pick at least one item from your table." : nil)

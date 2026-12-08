@@ -100,8 +100,7 @@ struct RecordEpisodeSheet: View {
                          : "The rip is filmed in Normal or Fast mode. When the last pack is done, post the episode from the summary.")
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background(Theme.background)
+            .navyForm()
             .navigationTitle(series?.name ?? format.label)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

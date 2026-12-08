@@ -73,7 +73,7 @@ struct PokemonSetSheet: View {
                 let got = s.slotGot ?? [:]
                 let rules = s.challengeRules
                 List {
-                    Toggle("Missing only", isOn: $missingOnly)
+                    Toggle("Missing only", isOn: $missingOnly).listRowBackground(Theme.surface)
                     if let groups {
                         ForEach(groups, id: \.slug) { group in
                             let filled = group.slots.filter { got[$0.key] != nil }.count
@@ -100,8 +100,7 @@ struct PokemonSetSheet: View {
                         ProgressView()
                     }
                 }
-                .scrollContentBackground(.hidden)
-                .background(Theme.background)
+                .navyForm()
                 .navigationTitle("\(got.count) of \(store.pokemonSetSize(s))")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }

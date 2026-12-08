@@ -144,6 +144,7 @@ struct CarBuySheet: View {
                     Text(tier.detail).font(.subheadline)
                     Text("Price \(money(tier.price))").font(.headline.monospacedDigit())
                 }
+                .listRowBackground(Theme.surface)
                 Section("How to pay") {
                     Picker("Pay", selection: $loan) {
                         Text("Cash and card").tag(false)
@@ -162,6 +163,7 @@ struct CarBuySheet: View {
                     }
                     Text("Insurance is \(money(tier.insurance)) a month, on the 1st.").font(.caption).foregroundStyle(Theme.muted)
                 }
+                .listRowBackground(Theme.surface)
                 Section {
                     let block = store.carBuyBlock(tier, loanTerm: loan ? term : nil)
                     Button(loan ? "Buy with a car loan" : "Buy for \(money(tier.price))") {
@@ -171,7 +173,9 @@ struct CarBuySheet: View {
                     .disabled(block != nil)
                     if let block { Text(block).font(.caption).foregroundStyle(Theme.muted) }
                 }
+                .listRowBackground(Theme.surface)
             }
+            .navyForm()
             .navigationTitle(tier.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
