@@ -39,13 +39,17 @@ struct JobView: View {
                 Stepper("Shift: \(deliveryHours) hour\(deliveryHours == 1 ? "" : "s")", value: $deliveryHours, in: Balance.deliveryShiftHours)
                     .font(.subheadline)
                 let start = store.deliveryStart(hours: deliveryHours)
+                let block = store.deliveryBlock(hours: deliveryHours)
                 Button(start.map { "Start at \(GameStore.clock($0)) ·\u{00A0}until \(GameStore.clock($0 + Double(deliveryHours)))" } ?? "No free block today") {
                     if let shift = store.workDeliveryShift(hours: deliveryHours) {
                         message = "\(shift.drops) drop\(shift.drops == 1 ? "" : "s"), \(String(format: "%.1f", shift.miles)) miles. You made \(money(shift.pay + shift.tips)) and paid \(money(shift.gas)) in gas: \(money(shift.net)) net.\(shift.badDay ? " A bad rating cut the pay." : "")"
+                    } else {
+                        message = block ?? "The shift did not start."
                     }
                 }
                 .primaryButton()
-                .disabled(start == nil)
+                .disabled(block != nil)
+                if let block { Text(block).font(.caption).foregroundStyle(Theme.muted) }
             } else {
                 Button("Sign up ·\u{00A0}free") { store.joinDeliveryApp() }.buttonStyle(.bordered)
             }
