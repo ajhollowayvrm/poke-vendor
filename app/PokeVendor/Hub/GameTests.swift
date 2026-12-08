@@ -2685,6 +2685,23 @@ final class GameTests {
         check(abs(ChallengeRules(floor: sir, pullsOnly: true).sizeFactor - 1.35 * 1.1) < 0.001
               && abs(ChallengeRules(floor: "Shiny Ultra Rare").sizeFactor - 1.2) < 0.001 && ChallengeRules().sizeFactor == 1,
               "the size factors are wrong")
+        // Both master set goals have the rule factors. An old series has none (its rules are any card, no pulls only).
+        store.startMasterSet("prismatic-evolutions")
+        store.startMasterSetSeries("prismatic-evolutions", rules: ChallengeRules(floor: sir, pullsOnly: true))
+        if let chase = store.series(.masterSet) {
+            check(abs(store.sizeFactor(chase) - 1.35 * 1.1) < 0.001, "the master set chase has no size factor: \(store.sizeFactor(chase))")
+            store.endSeries(chase.id, quit: false)
+        } else {
+            check(false, "the master set chase with a floor did not start")
+        }
+        store.startPokemonMasterSet(197, rules: ChallengeRules(floor: "Illustration rare"))
+        if let set = store.pokemonSetSeries() {
+            check(abs(store.sizeFactor(set) - 1.2) < 0.001, "the Pokémon master set has no size factor: \(store.sizeFactor(set))")
+            store.endSeries(set.id, quit: false)
+        } else {
+            check(false, "the Pokémon master set with a floor did not start")
+        }
+        check(store.sizeFactor(ShortSeries(format: .masterSet, name: "Old", startDay: store.day)) == 1, "an old chase changed its size factor")
         check(ChallengeRules(floor: sir, pullsOnly: true).suffix == " (SIR+, pulls only)", "the rules suffix is \(ChallengeRules(floor: sir, pullsOnly: true).suffix)")
 
         // The Pokémon master set sizes (any card, IR or better, SIR or better), with and without promos.

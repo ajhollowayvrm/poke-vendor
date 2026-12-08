@@ -120,7 +120,12 @@ The player collects one card of each Pokémon in a goal, and posts the progress.
 | A region with under 100 | 1.0 |
 | A region with 100 to 156 | 1.1 |
 | The National Dex | 1.5 |
-| IR or better | × 1.2 more |
+| Floor Illustration rare or Shiny Ultra Rare | × 1.2 more |
+| Floor Special illustration rare or rarer | × 1.35 more |
+| Pulls only | × 1.1 more |
+
+  The rule factors also apply to the master set chase and the Pokémon master set. See
+  [59-wheel-challenges.md](59-wheel-challenges.md).
 
 - **The finale** is the episode after the goal is complete: a long video, a 1.0 quality bonus, and the series ends.
 - There is no day limit.
@@ -141,8 +146,10 @@ Like "should I open it or keep it sealed". Each episode features one sealed item
 
 ## Master set chase (changed)
 
-- Pulled and bought cards both fill the binder, as before.
+- Pulled and bought cards both fill the binder, as before. With the pulls only rule, only pulled cards count.
 - A new pulled card adds 0.15 to the episode quality, as before. A new bought card adds 0.07.
+- The rules, the Pokémon master set goal, the wheels, and the giveaway pile are in
+  [59-wheel-challenges.md](59-wheel-challenges.md). The size factor of the rules applies to the chase.
 - The episode shows the packs of the set that the player opened since the last episode, for example
   "day 4: 37 of 102, +5 cards (4 pulled), 12 packs".
 
@@ -157,6 +164,7 @@ Like "should I open it or keep it sealed". Each episode features one sealed item
 | Burned out | 100: 2 days with no episodes, then 50 |
 | P&L day limits | 14, 30, 60, 90 |
 | Pokédex quality | 0.5 + 0.2 a pulled, 0.1 a bought (≤ 1.0) + ≤ 0.4 near complete |
+| Size factor of the rules (all goals) | Floor IR or SUR × 1.2, floor SIR or rarer × 1.35, pulls only × 1.1 |
 | Cool Stuff keep reach | × 0.6 |
 | Master set bought card | +0.07 |
 

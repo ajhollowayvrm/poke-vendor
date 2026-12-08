@@ -1,7 +1,9 @@
 # 59. Challenge rules, the Pokémon master set, and the wheels
 
-Built 2026-12-07 (phases 1 to 4 of [proposals/wheel-challenges.md](proposals/wheel-challenges.md)). The other number
-changes are not built yet.
+Built 2026-12-07 (all five phases of [proposals/wheel-challenges.md](proposals/wheel-challenges.md)). This file is the
+complete reference for the feature: the rules, the goals, the wheels, the pack sourcing, the giveaway pile, the quality
+table, and the values table. [52-series-update.md](52-series-update.md) and [19-prototype-values.md](19-prototype-values.md)
+point here.
 
 ## The rules
 
@@ -24,8 +26,11 @@ on the start sheet. They do not change after the start. `ChallengeRules` (`Model
 - **The series name** shows the rules, for example "Kanto Pokédex (SIR+, pulls only)". A name has "promos" when promos
   count.
 - **A goal of size 0 cannot start.** The start sheet says why.
-- **The size factor** applies to the Pokédex only: x1.2 for the floor Illustration rare or Shiny Ultra Rare, x1.35 for
-  Special illustration rare or rarer, and x1.1 for pulls only. The region factor stays.
+- **The size factor** applies to all three goals: x1.2 for the floor Illustration rare or Shiny Ultra Rare, x1.35 for
+  Special illustration rare or rarer, and x1.1 for pulls only (`ChallengeRules.sizeFactor`, read by
+  `GameStore.sizeFactor`). The Pokédex also keeps its region factor. The master set chase and the Pokémon master set have
+  no region factor. An old series has the rules of its saved fields, so a chase from before the rules keeps a factor of 1.
+  The factor multiplies the reach and the fatigue of each episode.
 
 ## Old saves
 
@@ -172,11 +177,44 @@ Code: `Model/GiveawayPile.swift`. The Pokédex challenge and the master set chas
   one counts as a take-back act. The finale cannot end it, because the pile is empty then. The simple rule is fair: the
   viewers were promised the cards, and a quit breaks the promise.
 
+## Quality and values
+
+The quality of an episode starts from the goal. The wheel and the pile then change it. Each value is a constant in the
+code: `Balance` in `Model/Shorts.swift` (`chase...`), `Model/WheelChallenge.swift` (`wheel...`), and
+`Model/GiveawayPile.swift` (`pile...`).
+
+| Goal | Quality of an episode |
+| --- | --- |
+| Pokédex | 0.5, plus 0.2 for each new pulled Pokémon and 0.1 for each new bought one (at most 1.0), plus the share done x 0.4, plus 1.0 for the finale |
+| Master set chase, set goal | 0.5, plus 0.15 for each new pulled slot and 0.07 for each new bought slot (at most 1.0), plus `log10(value added + 1) x 0.25` (at most 0.6), plus the share done x 0.4, plus 1.0 for the finale |
+| Pokémon master set | 0.5, plus 0.15 for each new pulled slot and 0.07 for each new bought slot (at most 1.0), plus the share done x 0.4, plus 1.0 for the finale |
+| Pile giveaway | 0.5, plus `log10(value + 1) x 0.3` (at most 0.8) |
+
+The wheel changes the quality of a recorded rip. The order is: the goal quality, plus 0.6 for a hit, less 0.03 for each pack
+over the wheel, then x the share for a partial episode, with a floor of 0.2 (the quality table in "Wheel mode").
+
+| Value | Number |
+| --- | --- |
+| Size factor, floor Illustration rare or Shiny Ultra Rare | x1.2 |
+| Size factor, floor Special illustration rare or rarer | x1.35 |
+| Size factor, pulls only | x1.1 |
+| Pack ranges | 1–10, 10–30, 20–40, Rip till you hit |
+| Free re-spins in one episode | 1 |
+| A later re-spin | -0.02 authenticity |
+| Hit of the target | +0.6 quality |
+| Each pack over the wheel | -0.03 quality |
+| Partial episode | x the share of the packs, at least x0.5 |
+| Quality floor of a wheel episode | 0.2 |
+| Pile giveaway episode | 0.5 + up to 0.8 |
+| Take-back act weight | `log10(market) x 1.2 - 0.5`, from 0.1 to 3 |
+| Take-back chance each day | 2% at weight 1, with no witnesses |
+| Take-back decay and proof chance | 5% a day, 80% |
+
 ## Tests
 
 `challengeRules` in `Hub/GameTests.swift`: the floor lists, the goal sizes, the size factors, the sizes above, the slot
 lists, an old series and its save, pulls only, promos on and off, the Pokémon master set (slot fill, episode, finale),
-and the chase with a floor.
+the chase with a floor, and the size factor of both master set goals (and an old chase).
 
 `wheelMode`: a series with no wheel mode, the suffix and an old save, the spin that holds for the day and resets the next
 day, the free first re-spin and the paid second one, the counting packs for each goal (a product that does not count is

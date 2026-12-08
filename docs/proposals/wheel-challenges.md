@@ -1,6 +1,6 @@
 # Proposal: wheel challenges for the master set chase and the Pokédex challenge
 
-**Status: proposal, approved** (2026-12-07). Phases 1 to 3 are built ([59-wheel-challenges.md](../59-wheel-challenges.md)). Phase 4 is next. AJ asked for it: "There's a format I love watching on YouTube where you start with
+**Status: built** (2026-12-07). All five phases are built. The reference is [59-wheel-challenges.md](../59-wheel-challenges.md). AJ asked for it: "There's a format I love watching on YouTube where you start with
 either a particular in-progress masterset or a particular Pokemon (Pokédex challenge) and you're trying to finish the
 masterset or get a card for each Pokemon. Sometimes it's all IRs and SIRs, sometimes promos count etc. the extra cards
 or dupes get given away. Then you pick a random Pokemon if you're doing the Pokédex and a random amount of packs. Of
@@ -43,7 +43,7 @@ sourcing check, and the giveaway pile.
 | Pokémon master set (new) | One copy of each print in the game that shows one Pokémon | Umbreon 56 / 4 / 1 · Gengar 75 / 5 / 2 · Charizard 106 / 16 / 7 · Pikachu 183 / 16 / 7 |
 | Pokédex | One card of each Pokémon in a region or the National Dex (exists) | Kanto 151 with any card, 81 with IR+ |
 
-The example sizes come from the game's set data on 2026-12-07, before promos.
+The example sizes come from the game's set data on 2026-12-07, before promos. The built SIR+ sizes are 4, 5, 16, and 15, because the ladder counts Secret Rare (see 59).
 
 - **The Pokémon master set** uses the card-to-Pokémon map that the Pokédex already has (`Pokedex.dex(for:)`). A
   TAG TEAM or a LEGEND that shows the Pokémon counts. The player picks the Pokémon from a searchable list that shows
@@ -192,7 +192,7 @@ New save fields are optional, so an existing save keeps its series.
 4. **The giveaway pile. Done 2026-12-07.** The `.inGiveawayPile` status, a list prize in `SocialGiveaway`, the pile giveaway as an
    episode, and the finale gate. Tests: a duplicate pull goes to the pile, the pile giveaway gives every card away,
    and the finale waits for an empty pile.
-5. **Numbers and docs.** The quality changes in section 6, the size factors, `docs/52-series-update.md`, and a new
+5. **Numbers and docs. Done 2026-12-07.** The quality changes in section 6, the size factors, `docs/52-series-update.md`, and a new
    doc for the feature.
 
 ## 8. Open choices for AJ

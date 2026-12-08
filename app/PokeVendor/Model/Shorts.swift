@@ -463,8 +463,15 @@ extension GameStore {
     /// The sponsor deal can pay for an episode.
     var canSponsorEpisode: Bool { activeDeal != nil }
 
-    /// A bigger challenge reaches further and tires the creator more. Only the Pokédex challenge has a size.
-    func sizeFactor(_ s: ShortSeries) -> Double { s.format == .pokedex ? pokedexSizeFactor(s) : 1 }
+    /// A bigger challenge reaches further and tires the creator more. The Pokédex challenge has the region size and the
+    /// rule factors. Both master set goals have the rule factors only (docs/59-wheel-challenges.md).
+    func sizeFactor(_ s: ShortSeries) -> Double {
+        switch s.format {
+        case .pokedex: pokedexSizeFactor(s)
+        case .masterSet: s.challengeRules.sizeFactor
+        default: 1
+        }
+    }
 
     // MARK: Rip until I hit
 
