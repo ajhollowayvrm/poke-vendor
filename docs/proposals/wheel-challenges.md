@@ -1,6 +1,6 @@
 # Proposal: wheel challenges for the master set chase and the Pokédex challenge
 
-**Status: proposal** (2026-12-07). AJ asked for it: "There's a format I love watching on YouTube where you start with
+**Status: proposal, approved** (2026-12-07). Phase 1 is next. AJ asked for it: "There's a format I love watching on YouTube where you start with
 either a particular in-progress masterset or a particular Pokemon (Pokédex challenge) and you're trying to finish the
 masterset or get a card for each Pokemon. Sometimes it's all IRs and SIRs, sometimes promos count etc. the extra cards
 or dupes get given away. Then you pick a random Pokemon if you're doing the Pokédex and a random amount of packs. Of
@@ -13,7 +13,9 @@ Let's plan it."
 | --- | --- |
 | Structure | Upgrade the existing **Master set chase** and **Pokédex challenge**. Do not add a new format. |
 | Goals | Three goals: a **set master set** (exists), a **Pokémon master set** (new: every card of one Pokémon), and the **Pokédex** (exists). |
-| Rules | All of these are settings, and the player can combine them: **IR and better**, **SIR and better**, **promos count**, **pulls only**. |
+| Rules | All of these are settings, and the player can combine them: a **rarity floor**, **promos count**, and **pulls only**. |
+| Rarity floor | One list of the top rarities, rarest last. The player picks one, and that rarity or a rarer one counts. |
+| Pile cards | The player can take a pile card back, but people may notice: a callout costs trust, viewers, and credibility. |
 | Extras | A **giveaway pile**. The player gives the pile away with the giveaway post ([58-social-giveaway.md](../58-social-giveaway.md)). |
 | Pack ranges | 1–10, 10–30, 20–40, and **Rip till you hit**: open packs until the target hits or the packs run out. |
 | Re-spin | One free re-spin each episode. A second re-spin costs a little trust. |
@@ -57,20 +59,33 @@ example "Umbreon master set (SIR+, pulls only)".
 
 | Rule | What counts |
 | --- | --- |
-| Rarity: any | Every print (today's default) |
-| Rarity: IR and better | Illustration rare, Special illustration rare, Hyper rare, Mega Hyper Rare, Secret Rare, Shiny Ultra Rare (today's `irPlus` list) |
-| Rarity: SIR and better | Special illustration rare, Hyper rare, Mega Hyper Rare, and the old Secret Rare (see open choice 1) |
+| Rarity floor | The player picks one rarity in the list below, or "any card". That rarity and every rarer one count. |
 | Promos count | The promo cards of products (1,072 catalog products have promos) count as slots: a stamped promo in an ETB, a collection box, or a blister. With the rule off, promos are not in the goal. |
 | Pulls only | Only cards that the player pulls on or after the start day count. A bought single, a trade, and bought bulk do not count. |
 
+- **The rarity list** (AJ), in the order of the game's pull rates (median packs for one pull, from `Resources/Sets`):
+
+  | Rarity | Packs for one pull | Sets |
+  | --- | --- | --- |
+  | Any card | — | all |
+  | Illustration rare | about 12 | 23 |
+  | Shiny Ultra Rare (Paldean Fates only) | 13 | 1 |
+  | Special illustration rare | about 80 | 24 |
+  | Secret Rare (sets before Scarlet & Violet) | about 94 | 82 |
+  | Hyper rare | about 150 | 21 |
+  | Mega Hyper Rare | about 1,100 | 7 |
+
+  For example, the floor "Special illustration rare" counts SIR, Secret Rare, Hyper rare, and Mega Hyper Rare. The
+  floor "Illustration rare" is today's "IR or better". The order is a table in the code, so a new rarity takes one
+  line.
 - **The goal size** comes from the rules. A goal with no card under the rules cannot start. The start sheet shows the
   size before the player starts.
 - **A set master set with a rarity rule** chases only the slots of that rarity. For example, "Prismatic Evolutions,
   SIR+" is the SIR and better slots of that set.
 - **Pulls only** marks each slot with how it filled. The binder still takes a bought card, but the challenge count does
   not.
-- **The size factor** (`docs/52`) grows with a harder rule: × 1.2 for IR+ (as now), × 1.35 for SIR+, × 1.1 for pulls
-  only. A harder challenge reaches more people but adds more creator fatigue.
+- **The size factor** (`docs/52`) grows with a harder rule: × 1.2 for the Illustration rare floor or the Shiny Ultra
+  Rare floor (as now), × 1.35 for the SIR floor or a rarer one, and × 1.1 for pulls only. A harder challenge reaches more people but adds more creator fatigue.
 
 ## 3. The wheels (challenge mode)
 
@@ -126,8 +141,13 @@ The spin says what to open. The player must have the packs in hand to record the
   slot goes to the pile: a duplicate of a filled slot, or a card of a Pokémon that the Pokédex has already. Bulk
   (commons and uncommons that go to bulk) does not go in the pile.
 - **The pile is promised to the viewers.** Pile cards get a new status, `.inGiveawayPile`. No sell, list, shelf, show,
-  grade, rip, or trade path offers them. They stay home, so home space, losses, and insurance count them. Taking a card
-  out of the pile costs trust (see open choice 2).
+  grade, rip, or trade path offers them. They stay home, so home space, losses, and insurance count them.
+- **Taking a card back** (AJ): the player can take a pile card back, but people may notice. The take-back goes into the
+  callout hidden log ([35-callouts.md](../35-callouts.md)) as a new act, `pileTakeBack` ("Kept a card from the
+  giveaway pile"). Its witnesses are the series viewers. Its weight grows with the card's market, so a $300 SIR is more
+  likely to come out than a $3 card. When it comes out, the callout costs trust, followers, and reputation, as every
+  callout does, and the player answers with one of the four replies. The proof chance is high (80%), because the
+  viewers saw the card go in the pile.
 - **The pile giveaway** is a giveaway post with the pile as the prize. The giveaway system takes a list of items in
   place of one item. The prize value is the sum of the pile. It runs 3 days and draws at End Day, as now. Shipping is
   one package for the pile. Hunters unfollow as now.
@@ -177,21 +197,4 @@ New save fields are optional, so an existing save keeps its series.
 
 ## 8. Open choices for AJ
 
-1. **SIR and better.** The game's pull rates (median packs for one pull, from `Resources/Sets`):
-
-   | Rarity | Packs for one pull | Sets |
-   | --- | --- | --- |
-   | Mega Hyper Rare | about 1,100 | 7 |
-   | Hyper rare | about 150 | 21 |
-   | Secret Rare (sets before Scarlet & Violet) | about 94 | 82 |
-   | Special illustration rare | about 80 | 24 |
-   | Shiny Ultra Rare (Paldean Fates only) | 13 | 1 |
-   | Illustration rare | about 12 | 23 |
-
-   Recommended: SIR and better is SIR, Hyper rare, Mega Hyper Rare, and the old Secret Rare. The old Secret Rare is
-   the top tier of the older sets, and it pulls at about the SIR rate. Shiny Ultra Rare pulls at about the IR rate, so
-   it stays only in IR and better.
-2. **Taking a card back out of the giveaway pile.** The pile is promised to the viewers. If the player wants to keep or
-   sell a pile card (for example, a duplicate SIR worth $300), can they take it back? Recommended: yes, with a trust
-   cost of 0.05 for each card, because the viewers saw it go in the pile. The other choice: a pile card can never come
-   out.
+None. AJ answered every choice on 2026-12-07.
