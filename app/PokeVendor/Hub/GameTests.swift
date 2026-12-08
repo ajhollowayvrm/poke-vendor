@@ -1106,6 +1106,24 @@ final class GameTests {
         check(store.data.lateHours > 0 && store.data.editLostHours == nil, "edit: lost sleep did not reach the next morning")
         store.chooseMorning(sleepIn: false)
 
+        // No cap on lost sleep: 1, 3, and 6 lost hours give a growing penalty, and the hours reach the morning whole.
+        let p1 = GameStore.tiredPenalty(lateHours: 1), p3 = GameStore.tiredPenalty(lateHours: 3), p6 = GameStore.tiredPenalty(lateHours: 6)
+        check(p1 > 0 && p1 < p3 && p3 < p6 && p6 < Balance.tiredMaxPenalty, "sleep: the penalty did not grow with 1, 3, and 6 hours (\(p1), \(p3), \(p6))")
+        check(p6 - p3 > 0.1, "sleep: 6 lost hours were not clearly worse than 3 (\(p3), \(p6))")
+        check(GameStore.tiredFactor(lateHours: 0) == 1, "sleep: no lost sleep changed the factor")
+        store.data.hour = 25.8
+        store.data.editLostHours = 4
+        store.endDay()
+        check(abs(store.data.lateHours - 6.8) < 0.01, "sleep: the lost hours were capped (\(store.data.lateHours))")
+        store.chooseMorning(sleepIn: false)
+        check(abs(store.data.tiredToday - GameStore.tiredFactor(lateHours: 6.8)) < 0.001 && store.data.tiredToday < 1 - p3,
+              "sleep: 6.8 lost hours did not make the day worse than 3 (\(store.data.tiredToday))")
+        store.data.hour = 25.0
+        store.data.editLostHours = 4
+        store.endDay()
+        store.chooseMorning(sleepIn: true)
+        check(abs(store.data.hour - (Balance.dayStart + 6)) < 0.01, "sleep: sleeping in did not cost the lost hours (\(store.data.hour))")
+
         // During the work shift: the post goes up and the clock does not stop inside the shift.
         store.data.jobIndex = 0
         var guardDays = 0

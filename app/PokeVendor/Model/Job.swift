@@ -45,9 +45,13 @@ extension Balance {
     static let unexcusedResetDays = 28
     /// Time-cost actions can run this late. 26 is 2 AM. The hours past 11 PM come out of sleep.
     static let lateNightLimit = 26.0
-    static let tiredPenalty = 0.15
-    static let exhaustedPenalty = 0.30
-    static let exhaustedFrom = 3.0
+    /// The tired penalty grows with the hours of lost sleep: `max` x (1 - e^(-hours / scale)). One hour costs 13%, three
+    /// hours 32%, six hours 47%. It never passes `max` (docs/16-time-and-day.md, Late nights).
+    static let tiredMaxPenalty = 0.6
+    static let tiredScaleHours = 4.0
+    /// The penalty from which the label says Tired, and Exhausted.
+    static let tiredLabelFrom = 0.10
+    static let exhaustedLabelFrom = 0.25
 }
 
 @MainActor
@@ -222,16 +226,20 @@ extension GameStore {
 
     // MARK: - Late nights
 
-    /// 1 rested, 0.85 tired, 0.70 exhausted (docs/16, Late nights).
-    static func tiredFactor(lateHours: Double) -> Double {
-        if lateHours >= Balance.exhaustedFrom { return 1 - Balance.exhaustedPenalty }
-        if lateHours >= 1 { return 1 - Balance.tiredPenalty }
-        return 1
+    /// The share that lost sleep takes off haggling and the eye for fakes. It has no cap on the hours, and a ceiling on the
+    /// share (docs/16, Late nights).
+    static func tiredPenalty(lateHours: Double) -> Double {
+        guard lateHours > 0 else { return 0 }
+        return Balance.tiredMaxPenalty * (1 - exp(-lateHours / Balance.tiredScaleHours))
     }
 
+    /// 1 rested, less as the lost sleep grows (docs/16, Late nights).
+    static func tiredFactor(lateHours: Double) -> Double { 1 - tiredPenalty(lateHours: lateHours) }
+
     var tiredLabel: String? {
-        if data.tiredToday <= 1 - Balance.exhaustedPenalty { return "Exhausted" }
-        if data.tiredToday < 1 { return "Tired" }
+        let penalty = 1 - data.tiredToday
+        if penalty >= Balance.exhaustedLabelFrom { return "Exhausted" }
+        if penalty >= Balance.tiredLabelFrom { return "Tired" }
         return nil
     }
 

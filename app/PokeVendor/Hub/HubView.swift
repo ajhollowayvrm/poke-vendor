@@ -1223,9 +1223,7 @@ struct DayReportView: View {
             if late > 0 {
                 // The late-night choice (docs/16-time-and-day.md, Late nights).
                 LateNightChoice(lateHours: late,
-                                message: (late >= Balance.exhaustedFrom
-                                    ? "Start at 7 AM exhausted: haggling and your eye are \(Int(Balance.exhaustedPenalty * 100))% worse today."
-                                    : "Start at 7 AM tired: haggling and your eye are \(Int(Balance.tiredPenalty * 100))% worse today.")
+                                message: "Start at 7 AM \(GameStore.tiredPenalty(lateHours: late) >= Balance.exhaustedLabelFrom ? "exhausted" : "tired"): haggling and your eye are \(Int((GameStore.tiredPenalty(lateHours: late) * 100).rounded()))% worse today."
                                     + (store.sleepInWarning.map { " " + $0 } ?? ""))
             }
             if !report.milestones.isEmpty { MilestoneStrip(milestones: report.milestones) }

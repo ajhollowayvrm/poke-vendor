@@ -259,7 +259,7 @@ weekend hire is paid for the whole next week.
 
 The player can stay up past 11 PM. The hours after 11 PM come out of
 sleep. A video edit that has no free slot also adds its hours to the late
-hours at End Day (`editLostHours`). The total stays at 3 hours or less.
+hours at End Day (`editLostHours`). The lost hours have no cap: `lateHours` is the hours past 11 PM plus `editLostHours`.
 
 The next morning, the player chooses one of two options:
 
@@ -273,11 +273,27 @@ The next morning, the player chooses one of two options:
 
 ### How tired
 
-A later night makes the tired penalty worse:
+The tired penalty grows smoothly with the hours of lost sleep. It has no step and no cap on the hours. It has a ceiling on
+the penalty itself:
 
-| Hours past 11 PM | State | Haggling and eyeball estimates |
+penalty = 0.6 x (1 - e^(-hours / 4))
+
+`GameStore.tiredPenalty(lateHours:)` computes it. `tiredFactor` is 1 less the penalty. Haggling and the eye for fakes
+multiply by the factor.
+
+| Hours lost | Penalty (haggling and eyeball estimates) | Label |
 | --- | --- | --- |
-| 1 to 2 | Tired | 15% worse |
-| 3 or more | Exhausted | 30% worse |
+| 0.5 | 7% | none |
+| 1 | 13% | Tired |
+| 2 | 24% | Tired |
+| 3 | 32% | Exhausted |
+| 6 | 47% | Exhausted |
+| 12 | 57% | Exhausted |
 
-These values are a starting point for balancing.
+The label is Tired from a 10% penalty and Exhausted from 25%. The ceiling is 60%.
+
+**Sleep in** costs time in a straight line: the day starts `lateHours` after 7 AM, and never after 11 PM. Six lost hours
+start the day at 1 PM. Sleeping in has no other penalty.
+
+These values are a starting point for balancing. They are in `Balance` (`Model/Job.swift`): `tiredMaxPenalty`,
+`tiredScaleHours`, `tiredLabelFrom`, `exhaustedLabelFrom`.

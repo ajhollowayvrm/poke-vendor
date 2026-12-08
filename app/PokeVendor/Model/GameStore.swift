@@ -1731,8 +1731,8 @@ final class GameStore {
         lines += shortsEndDay()
 
         // A late night: the hours past 11 PM wait for the morning choice (docs/16, Late nights).
-        // Edit hours with no free slot count too. The total stays inside the late window (11 PM to 2 AM).
-        data.lateHours = min(Balance.lateNightLimit - Balance.dayEnd, lateHoursSoFar + (data.editLostHours ?? 0))
+        // Edit hours with no free slot count too. The hours have no cap: more lost sleep costs more.
+        data.lateHours = lateHoursSoFar + (data.editLostHours ?? 0)
         data.editLostHours = nil
         data.tiredToday = 1
         data.day += 1
