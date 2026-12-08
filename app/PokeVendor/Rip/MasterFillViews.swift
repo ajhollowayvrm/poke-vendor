@@ -96,7 +96,7 @@ struct MasterFillReview: View {
         var lead = 0.7
         #if DEBUG
         // The UI walker needs time to see the start of the animation.
-        if ProcessInfo.processInfo.arguments.contains("-uiwalk") { lead = 3.0 }
+        if ProcessInfo.processInfo.arguments.contains("-uiwalk") { lead = 8.0 }
         #endif
         try? await Task.sleep(for: .seconds(lead))
         let step = max(0.1, min(0.45, 5.0 / Double(max(n, 1))))

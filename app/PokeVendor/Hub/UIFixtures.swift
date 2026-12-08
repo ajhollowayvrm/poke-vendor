@@ -123,7 +123,12 @@ enum UIFixtures {
             while store.weekday != want { store.data.day += 1 }
         }
         if args.contains("-uistream") {
-            if let session = store.startStream(hours: 1, itemIDs: store.streamStock.prefix(5).map(\.id), scheduled: false) {
+            // `-uistream ship`: a viewer bought the sealed case on Rip & Ship, so the buyer case sheet can open.
+            let ship = args.contains("ship")
+            var ids = store.streamStock.prefix(5).map(\.id)
+            if ship, let c = caseID { ids = [c] + ids.filter { $0 != c } }
+            if let session = store.startStream(hours: 1, itemIDs: ids, scheduled: false, ripShipIDs: ship ? ids : []) {
+                if ship, let c = caseID, let item = session.items.first(where: { $0.id == c }) { session.testRipShipSale(item, price: 120) }
                 nav.stream = StreamCover(session: session)
             }
         }
@@ -161,8 +166,8 @@ enum UIFixtures {
                 store.setClerk(false)
             case "rental":
                 // A rented showcase at the Castle, with the player at the Castle, so End the rental shows.
-                _ = store.rent(.showcase(.castle))
                 _ = store.travel(to: .store(.castle))
+                _ = store.rent(.showcase(.castle))
             case "mixedstock":
                 let pick = store.stockable
                 _ = store.stockStore(Set(pick.cards.filter { $0.grade != nil }.map(\.id)))
@@ -254,6 +259,15 @@ enum UIFixtures {
             if let product = SetLibrary.catalog.first(where: { $0.kind == kind && $0.market > 0 && !$0.isStoreExclusive }),
                let item = store.addTestProduct(product.id) {
                 nav.startRip([item], hitsOnly: variant == "hits")
+            }
+        case "ship":
+            // A Rip & Ship rip for a buyer. With `-sir -demo 2`, a big hit shows and the Palm it button is on screen.
+            store.addTestPack()
+            if let pack = store.data.sealed.last,
+               let order = store.createRipShipOrder(itemID: pack.id, price: 60, buyer: "Jess", buyerContactID: nil, auction: false) {
+                let ripID = UUID()
+                let items = store.beginRipShipRip(order.id, ripID: ripID)
+                if !items.isEmpty { nav.rip = RipSession(items: items, ripID: ripID, shipOrder: order) }
             }
         case "binder":
             // A regular rip while a master set is started: the summary offers "Add N".
