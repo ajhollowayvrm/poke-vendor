@@ -33,13 +33,14 @@ struct JobView: View {
     /// The delivery side job (Model/DeliveryJob.swift).
     private var delivery: some View {
         DetailBox(title: "Delivery app ·\u{00A0}side job") {
-            Text("Deliver food in a free block of 1 to 4 hours. \(money(Balance.deliveryBasePay)) a drop, \(money(Balance.deliveryPerMile)) a mile, and tips. You pay the gas. Dinner (5 PM to 8 PM) is busiest. The pay is take-home, like your paycheck.")
+            Text("Deliver food in a free block of 1 to 4 hours, by car, motorcycle, moped, e-bike, e-scooter, or bike. \(money(Balance.deliveryBasePay)) a drop, \(money(Balance.deliveryPerMile)) a mile, and tips. You pay the gas. Dinner (5 PM to 8 PM) is busiest. The pay is take-home, like your paycheck.")
                 .font(.caption).foregroundStyle(Theme.muted)
             if store.hasDeliveryApp {
                 Stepper("Shift: \(deliveryHours) hour\(deliveryHours == 1 ? "" : "s")", value: $deliveryHours, in: Balance.deliveryShiftHours)
                     .font(.subheadline)
                 let start = store.deliveryStart(hours: deliveryHours)
                 let block = store.deliveryBlock(hours: deliveryHours)
+                if let line = store.deliveryModeLine() { Text(line).font(.caption).foregroundStyle(Theme.muted) }
                 Button(start.map { "Start at \(GameStore.clock($0)) ·\u{00A0}until \(GameStore.clock($0 + Double(deliveryHours)))" } ?? "No free block today") {
                     if let shift = store.workDeliveryShift(hours: deliveryHours) {
                         message = "\(shift.drops) drop\(shift.drops == 1 ? "" : "s"), \(String(format: "%.1f", shift.miles)) miles. You made \(money(shift.pay + shift.tips)) and paid \(money(shift.gas)) in gas: \(money(shift.net)) net.\(shift.badDay ? " A bad rating cut the pay." : "")"

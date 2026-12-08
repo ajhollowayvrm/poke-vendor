@@ -101,6 +101,7 @@ final class GameTests {
         timed("carry", carryLimits)
         timed("weather", weatherChecks)
         timed("theft", theftChecks)
+        timed("deliveryModes", deliveryModes)
         timed("bank", bankAccounts)
         timed("storeWebsite", storeWebsite)
         timed("storeShowcase", storeShowcase)
@@ -1317,6 +1318,97 @@ final class GameTests {
     }
 
 
+    /// The delivery side job by mode: the drops in an hour, the reach, the range, the cost, the weather, and the one check
+    /// that the Start button and the shift share.
+    private func deliveryModes() {
+        store.startRun()
+        store.addTestCash(30_000)
+        store.data.jobIndex = nil
+        store.joinDeliveryApp()
+        store.data.life.licensed = true
+        var rates: [String: Double] = [:]
+        var tipShares: [String: Double] = [:]
+        func shifts(_ kind: VehicleKind?, weather: Weather = .clear, runs: Int = 80) -> (drops: Double, gasPerMile: Double, farthest: Double, tipShare: Double) {
+            GameStore.forcedWeather = weather
+            store.data.life.vehicles = []
+            store.data.life.car = nil
+            if let kind {
+                store.testGiveVehicle(kind)
+                store.setDefaultMode(kind.choice)
+            } else {
+                store.testGiveCar(.used)
+                store.data.life.defaultMode = .car
+            }
+            var drops = 0, miles = 0.0, gas = 0.0, farthest = 0.0, tips = 0.0, pay = 0.0
+            for i in 0..<runs {
+                store.data.day = 7 * (i % 20) + 5
+                store.data.hour = 17
+                store.data.location = nil
+                store.data.life.vehicles.indices.forEach { store.data.life.vehicles[$0].rangeUsed = 0 }
+                guard let shift = store.workDeliveryShift(hours: 3) else { continue }
+                drops += shift.drops
+                miles += shift.miles
+                gas += shift.gas
+                tips += shift.tips
+                pay += shift.pay
+                if let p = store.data.dropPoint, p.count == 2 { farthest = max(farthest, MapPoint(x: p[0], y: p[1]).miles(to: store.point(of: .home))) }
+            }
+            GameStore.forcedWeather = nil
+            return (Double(drops) / Double(runs) / 3, miles > 0 ? gas / miles : 0, farthest, pay > 0 ? tips / pay : 0)
+        }
+        let car = shifts(nil)
+        check(car.drops > 1.5 && car.gasPerMile > 0, "the car did not make drops and pay gas: \(car)")
+        rates["car"] = car.drops
+        for (kind, factor, reach) in [(VehicleKind.moped, 1.0, 99.0), (.motorcycle, 1.0, 99.0), (.eBike, 0.8, 4.0), (.eScooter, 0.75, 3.0), (.usedBike, 0.6, 3.0), (.commuterBike, 0.6, 3.0)] {
+            let r = shifts(kind)
+            rates[kind.rawValue] = r.drops
+            check(abs(r.drops / car.drops - factor) < 0.18, "the \(kind.word) made \(r.drops) drops an hour against \(car.drops) for a car, not \(factor) of it")
+            check(r.farthest <= reach + 0.5, "a \(kind.word) shift went \(r.farthest) miles from home, over its reach of \(reach)")
+            check((r.gasPerMile > 0) == kind.hasEngine && (!kind.hasEngine || r.gasPerMile < car.gasPerMile), "the \(kind.word) paid the wrong gas: \(r.gasPerMile) a mile against \(car.gasPerMile) for a car")
+        }
+        // Rain lowers the drops of a rider in the open and lifts the tips. A car feels neither.
+        let dry = shifts(.eBike, runs: 150), wet = shifts(.eBike, weather: .rain, runs: 150), wetCar = shifts(nil, weather: .rain)
+        tipShares["dry"] = dry.tipShare
+        check(wet.drops < dry.drops && abs(wet.drops / dry.drops - 0.85) < 0.2 && wet.tipShare > dry.tipShare * 0.98,
+              "rain did not cut an e-bike's drops and lift its tips: drops \(dry.drops) to \(wet.drops), tips \(dry.tipShare) to \(wet.tipShare)")
+        check(abs(wetCar.drops / car.drops - 1) < 0.2, "rain changed a car's drops")
+        // Storms and snow block a two-wheeler. A car goes on. A moped is out in snow too.
+        store.data.day = 7 * 3 + 5
+        store.data.hour = 17
+        store.data.life.vehicles = []
+        store.testGiveVehicle(.eBike)
+        store.testGiveVehicle(.moped)
+        store.setDefaultMode(.eBike)
+        GameStore.forcedWeather = .snow
+        check(store.deliveryBlock(hours: 2)?.contains("snow") == true && store.workDeliveryShift(hours: 2) == nil, "a snow day did not block the e-bike and the moped: \(store.deliveryBlock(hours: 2) ?? "open")")
+        GameStore.forcedWeather = .storm
+        check(store.deliveryBlock(hours: 2)?.contains("stormy") == true, "a storm did not block the two-wheelers: \(store.deliveryBlock(hours: 2) ?? "open")")
+        store.testGiveCar(.used)
+        store.data.life.defaultMode = .car
+        check(store.deliveryPlan().terms?.mode == .car(.used) && store.deliveryBlock(hours: 2) == nil, "a car did not deliver in a storm")
+        store.data.life.car = nil
+        GameStore.forcedWeather = nil
+        // The mode, the reasons, and the same check for the button and the shift.
+        store.data.life.vehicles = []
+        store.testGiveVehicle(.eScooter)
+        store.setDefaultMode(.walk)
+        check(store.deliveryPlan().terms?.mode == .ride(.eScooter) && store.deliveryModeLine()?.contains("e-scooter") == true, "a walker with an e-scooter did not deliver by it: \(store.deliveryModeLine() ?? "nothing")")
+        store.data.life.vehicles[0].rangeDay = store.data.day
+        store.data.life.vehicles[0].rangeUsed = 14
+        check(store.deliveryBlock(hours: 2)?.contains("range") == true && store.workDeliveryShift(hours: 2) == nil, "an e-scooter with no range left started a shift: \(store.deliveryBlock(hours: 2) ?? "open")")
+        store.data.life.vehicles[0].rangeUsed = 8
+        store.data.location = nil
+        let ranged = store.workDeliveryShift(hours: 3)
+        check(ranged != nil && (ranged?.miles ?? 99) <= 7.1 && store.rangeLeft(store.data.life.vehicles[0]) ?? 99 < 1 + (7 - (ranged?.miles ?? 0)),
+              "a shift went past the e-scooter's range: \(String(describing: ranged))")
+        store.data.life.vehicles = []
+        store.setDefaultMode(.bus)
+        check(store.deliveryBlock(hours: 1) == "Deliveries need a car, a bike, or another vehicle" && store.workDeliveryShift(hours: 1) == nil, "a rider with no vehicle could deliver")
+        store.testGiveVehicle(.usedBike)
+        check((store.deliveryBlock(hours: 2) == nil) == (store.workDeliveryShift(hours: 2) != nil), "the delivery check and the shift disagreed")
+    }
+
+
     /// The cost of living (docs/53-cost-of-living.md): no car at the start, the bus and rideshares, the monthly costs,
     /// life bills, buying, selling, and losing a car, and the slower job ladder.
     private func costOfLiving() {
@@ -1332,7 +1424,7 @@ final class GameTests {
         let toteWithout = store.capacity(.tote)
         check(store.deliveryBlock(hours: 1) != nil, "deliveries were open without a car")
         store.joinDeliveryApp()
-        check(store.deliveryBlock(hours: 1) == "Deliveries need a car", "the delivery block with an app and no car said: \(store.deliveryBlock(hours: 1) ?? "nothing")")
+        check(store.deliveryBlock(hours: 1) == "Deliveries need a car, a bike, or another vehicle", "the delivery block with an app and no vehicle said: \(store.deliveryBlock(hours: 1) ?? "nothing")")
         check(store.workDeliveryShift(hours: 1) == nil, "a delivery shift ran with no car")
         store.testGiveCar(.used)
         let byCar = store.drive(from: .home, to: .store(.target), hour: 10, knowsEvents: false)
