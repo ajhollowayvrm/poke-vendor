@@ -169,3 +169,7 @@ Like "should I open it or keep it sealed". Each episode features one sealed item
 | Master set bought card | +0.07 |
 
 The rarity floor, the promos rule, and the pulls only rule replace the IR or better switch. See [59-wheel-challenges.md](59-wheel-challenges.md).
+
+## Editing at any hour
+
+No hour blocks an episode, a finale, a vlog, a reveal, or a giveaway video. Each still follows its own limits: one episode a day per series, burnout, and fatigue. The edit hours follow the rule in [32-short-form-video.md](32-short-form-video.md#what-a-short-is). A late edit costs sleep. An edit with no free slot posts now and counts as lost sleep tonight (`GameData.editLostHours`, added to the late hours at End Day).

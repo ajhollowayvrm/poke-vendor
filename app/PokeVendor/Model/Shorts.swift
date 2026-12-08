@@ -44,7 +44,7 @@ extension Balance {
     static let shortBaseReach = 200.0
     static let shortReachPerFollower = 0.25
     static let shortViralChance = 0.04
-    /// A show vlog keeps through the next day, for a show that ends too late to edit. A day-old vlog has this share
+    /// A show vlog keeps through the next day, for a show that ends late. A day-old vlog has this share
     /// of its quality (docs/32-short-form-video.md, Show vlogs).
     static let vlogNextDayQuality = 0.85
     static let shortViralRange = 8.0...30.0
@@ -376,15 +376,23 @@ extension GameStore {
 
     // MARK: Posting
 
-    /// Why a short cannot go up now, or nil when it can: an account, an episode a day, and time to edit.
+    /// Why a short cannot go up now, or nil when it can: an account, an episode a day, and burnout.
+    /// The hour never blocks a post: an edit with no free slot costs sleep (`spendEditHours`).
     func shortBlock(_ series: ShortSeries?, long: Bool) -> String? {
         if !hasAccount { return "Start a social account first." }
         if burnedOut { return "You burned out. You can record again on \(burnoutEndText)." }
         if let series, series.lastEpisodeDay == data.day { return "This series has an episode today." }
-        let hours = editHours(long: long)
-        // Editing is at home: the drive home comes first (docs/proposals/travel.md).
-        guard let start = slot(for: hours, at: .home), start + hours <= Balance.dayEnd else { return "It is too late to edit a video today." }
         return nil
+    }
+
+    /// Spends the edit hours of a video. Editing is at home: the drive home comes first (docs/proposals/travel.md).
+    /// With a free slot, the hours come off the day, and hours past 11 PM come out of sleep (docs/16, Late nights).
+    /// With no free slot (a visit, a stream, a shift at the store, or past 2 AM), the clock stays and the hours
+    /// count as lost sleep tonight. `endDay` adds them to `lateHours`.
+    func spendEditHours(_ hours: Double) {
+        if spendHours(hours, at: .home) { return }
+        data.editLostHours = (data.editLostHours ?? 0) + hours
+        save()
     }
 
     /// Posts a short. `quality` is the content quality. A long video pays more for each view. A finale reaches 2 times
@@ -395,8 +403,7 @@ extension GameStore {
                    gainFactor: Double = 1, reachFactor: Double = 1, sponsored: Bool = false) -> SocialPost? {
         guard let si = data.shorts.series.firstIndex(where: { $0.id == seriesID }),
               shortBlock(data.shorts.series[si], long: long) == nil else { return nil }
-        let hours = editHours(long: long)
-        guard spendHours(hours, at: .home) else { return nil }
+        spendEditHours(editHours(long: long))
         var s = data.social
         let today = data.day
         let series = data.shorts.series[si]
@@ -712,7 +719,7 @@ extension GameStore {
             + Double(v.showcaseSales) * 0.3 + min(0.3, Double(v.stashBuys) * 0.1)
     }
 
-    /// The vlog that the player can still post: today's, or yesterday's. A show can end too late to edit the same night.
+    /// The vlog that the player can still post: today's, or yesterday's. A show can end late, so the vlog keeps one more day.
     var openVlog: ShowVlog? {
         guard let v = data.shorts.vlog, !v.posted, data.day - v.day <= 1 else { return nil }
         return v

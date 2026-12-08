@@ -87,6 +87,7 @@ final class GameTests {
         timed("listLines", listLines)
         timed("clock", clockText)
         timed("vlog", vlogKeeps)
+        timed("editAnyTime", editAnyTime)
         timed("whatnotUse", whatnotUse)
         timed("tradeCashCap", tradeCashCap)
         timed("savedPrints", savedPrints)
@@ -1070,6 +1071,50 @@ final class GameTests {
         check(store.openVlog?.venue == "Test show", "vlog: a vlog did not keep to the next day")
         store.endDay()
         check(store.openVlog == nil, "vlog: a vlog kept past the next day")
+    }
+
+    /// The hour never blocks a post. A late edit costs sleep, an edit with no free slot costs lost sleep, and one
+    /// episode a day per series still holds (docs/32-short-form-video.md).
+    private func editAnyTime() {
+        fresh()
+        if !store.hasAccount { store.createAccount("edittest") }
+        store.startPnL(days: 30)
+        guard let id = store.series(.pnl)?.id else { return check(false, "edit: the P&L did not start") }
+        func post() -> SocialPost? {
+            store.postShort(seriesID: id, subject: "Edit test", quality: 1, long: false, finale: false)
+        }
+        func nextDay() {
+            store.endDay()
+            if store.data.lateHours > 0 { store.chooseMorning(sleepIn: false) }
+        }
+        // 11:30 PM: the edit runs late and the hours past 11 PM come out of sleep.
+        store.data.hour = 23.5
+        check(store.shortBlock(store.series(.pnl), long: false) == nil, "edit: 11:30 PM blocked a post")
+        check(post() != nil, "edit: no post at 11:30 PM")
+        check(store.data.hour > 23.8 && store.data.editLostHours == nil, "edit: a late edit did not move the clock past 11 PM")
+        check(post() == nil, "edit: a second episode posted on one day")
+        store.endDay()
+        check(store.data.lateHours > 0.8, "edit: a late edit did not record lost sleep (\(store.data.lateHours))")
+        store.chooseMorning(sleepIn: false)
+
+        // Past the late limit: no slot. The video posts, the clock stays, the hours count as lost sleep.
+        store.data.hour = 25.8
+        check(post() != nil, "edit: no post past the late limit")
+        check(store.data.hour == 25.8, "edit: a post with no slot moved the clock to \(store.data.hour)")
+        check(abs((store.data.editLostHours ?? 0) - store.editHours(long: false)) < 0.001, "edit: the lost sleep was not recorded")
+        store.endDay()
+        check(store.data.lateHours > 0 && store.data.editLostHours == nil, "edit: lost sleep did not reach the next morning")
+        store.chooseMorning(sleepIn: false)
+
+        // During the work shift: the post goes up and the clock does not stop inside the shift.
+        store.data.jobIndex = 0
+        var guardDays = 0
+        while !store.worksToday && guardDays < 8 { nextDay(); guardDays += 1 }
+        guard store.worksToday else { return check(false, "edit: no work day in 8 days") }
+        store.data.hour = 8.8
+        check(post() != nil, "edit: no post before the shift")
+        check(store.data.hour < Balance.workStart || store.data.hour >= Balance.workEnd, "edit: the clock stopped inside the work shift (\(store.data.hour))")
+        nextDay()
     }
 
     /// Only a Whatnot seller gets a Whatnot ban from a callout. A save that got one with no Whatnot use loses it.

@@ -258,7 +258,8 @@ weekend hire is paid for the whole next week.
 ## Late nights
 
 The player can stay up past 11 PM. The hours after 11 PM come out of
-sleep.
+sleep. A video edit that has no free slot also adds its hours to the late
+hours at End Day (`editLostHours`). The total stays at 3 hours or less.
 
 The next morning, the player chooses one of two options:
 

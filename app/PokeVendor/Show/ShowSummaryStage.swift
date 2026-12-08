@@ -113,9 +113,7 @@ struct VlogButton: View {
                     .buttonStyle(.bordered)
                     .disabled(block != nil)
                 if let block {
-                    // Too late tonight: the vlog keeps for tomorrow (Social, Shorts).
-                    Text(block.hasPrefix("It is too late") ? "Too late to edit tonight. The vlog keeps until tomorrow: post it from Social."
-                         : block)
+                    Text(block)
                         .font(.caption2)
                         .foregroundStyle(Theme.muted)
                 }

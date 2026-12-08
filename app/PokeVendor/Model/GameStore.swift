@@ -70,6 +70,9 @@ struct GameData: Codable {
     var tiredToday = 1.0
     /// Hours past 11 PM last night, waiting for the morning choice.
     var lateHours = 0.0
+    /// Edit hours of videos that posted with no free slot today. They count as lost sleep at End Day (Model/Shorts.swift).
+    /// Optional: an old save has none.
+    var editLostHours: Double?
     /// Scheduled live streams (docs/06-social-media.md, Live streams).
     var streams: [StreamPlan] = []
     /// Cards the player posted about at follower tier 4, by name, and the last day the boost holds.
@@ -289,6 +292,7 @@ extension GameData {
         saleProblems = v(.saleProblems, saleProblems)
         tiredToday = v(.tiredToday, tiredToday)
         lateHours = v(.lateHours, lateHours)
+        editLostHours = v(.editLostHours, editLostHours)
         streams = v(.streams, streams)
         priceBoosts = v(.priceBoosts, priceBoosts)
         lastFreeProductDay = v(.lastFreeProductDay, lastFreeProductDay)
@@ -1727,7 +1731,9 @@ final class GameStore {
         lines += shortsEndDay()
 
         // A late night: the hours past 11 PM wait for the morning choice (docs/16, Late nights).
-        data.lateHours = lateHoursSoFar
+        // Edit hours with no free slot count too. The total stays inside the late window (11 PM to 2 AM).
+        data.lateHours = min(Balance.lateNightLimit - Balance.dayEnd, lateHoursSoFar + (data.editLostHours ?? 0))
+        data.editLostHours = nil
         data.tiredToday = 1
         data.day += 1
         if let line = trafficNewsLine(day: data.day) { lines.append(line) }

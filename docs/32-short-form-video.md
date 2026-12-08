@@ -60,7 +60,12 @@ Influence (brand deals), Branvas (affiliate commission).
 - **A short needs a social account**, as every post does.
 - **A short takes editing time:** 20 minutes for a normal episode, and
   45 minutes for a long video (a finale or a show vlog). The time comes
-  out of the day. A short cannot start after 11 PM.
+  out of the day. The hour never blocks a post. After 11 PM, the edit runs
+  late, and the hours past 11 PM come out of sleep (see
+  [16-time-and-day.md](16-time-and-day.md#late-nights)). With no free
+  slot (a visit, a stream, a shift at the store, or past 2 AM), the video
+  posts now. The clock stays, and the edit hours count as lost sleep
+  tonight. End Day adds them to the late hours, up to 3 hours.
 - **A short reaches people through the algorithm, not only through
   followers.** A small account can get many views, and a short goes
   viral more often than a quick post. See [Reach](#reach).
@@ -244,11 +249,9 @@ that is started and not complete (Inventory, Master sets).
   player won, the trades, the stash buys, a showcase sale, and the
   showcase on the table. A visit with no deal makes a weak vlog.
 - **A vlog keeps through the next day.** A vlog needs 45 minutes of
-  editing at home, and a show can end too late for that. The player can
-  post it the same day or the day after, from Social (Shorts). A day-old
-  vlog has 85% of its quality. The hub reminder shows only when there is
-  time to edit now. When it is too late tonight, the show summary says to
-  post it tomorrow.
+  editing at home. The player can post it the same day or the day after,
+  from Social (Shorts). A day-old vlog has 85% of its quality. The hour
+  does not block the post. The hub reminder shows while the vlog can post.
 
 ### Grading reveals
 
@@ -312,7 +315,7 @@ about $1,200. A normal episode of 20,000 views pays about $1.20.
 
 | Value | Number |
 | --- | --- |
-| Editing time | 20 minutes. A long video: 45 minutes. None after 11 PM |
+| Editing time | 20 minutes. A long video: 45 minutes. Never blocked by the hour; late edits cost sleep |
 | Burnout | 0.05 a short |
 | Series | 2 at a time, one of each format. One episode a day |
 | Momentum | Starts 1.0, +0.1 an episode, at most 2.0. Daily formats: −0.15 a missed day, dead after 3. Event formats: −0.1 a week |

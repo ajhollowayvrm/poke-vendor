@@ -344,7 +344,7 @@ struct HubView: View {
                                 text: "Record today's episode for the series \(names). A missed scheduled day costs momentum.",
                                 color: Theme.orange, action: go(.social)))
         }
-        // The vlog alert shows only when there is time to edit it now. A show that ends late keeps its vlog for tomorrow.
+        // The vlog alert shows while the vlog can post. A vlog keeps through the next day.
         if let vlog = store.openVlog, store.shortBlock(store.series(.vlog), long: true) == nil {
             out.append(HubAlert(id: "vlog", icon: "video",
                                 text: vlog.day == today ? "Post your vlog of \(vlog.venue). It keeps until tomorrow."
