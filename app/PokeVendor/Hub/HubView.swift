@@ -119,7 +119,8 @@ struct HubView: View {
         }
         .fullScreenCover(item: $nav.showDay) { session in
             ShowDayView(session: session.session) { nav.showDay = nil }
-                .saleReceipts()
+                // The receipt waits for the coin to land and the player to continue, so it does not show the price first.
+                .saleReceipts(active: session.session.coinFlip == nil)
                 .zoomCover(from: nav.coverZoom)
         }
         .onAppear {
@@ -140,7 +141,8 @@ struct HubView: View {
         }
         .fullScreenCover(item: $nav.encounter) { encounter in
             ShowDayView(session: encounter.session) { nav.encounter = nil }
-                .saleReceipts()
+                // The receipt waits for the coin to land and the player to continue, so it does not show the price first.
+                .saleReceipts(active: encounter.session.coinFlip == nil)
                 .zoomCover(from: nav.coverZoom)
         }
         .fullScreenCover(item: $nav.stream) { cover in
