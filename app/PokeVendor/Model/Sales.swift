@@ -20,6 +20,8 @@ struct SaleReceipt: Identifiable, Hashable {
     /// A trade, not a sale: `price` is the quote of what the player got, `net` adds the cash to them, and `paid` is the
     /// cost basis of what they gave. The profit is the trade's gain (`TradeValue.gain`).
     var trade = false
+    /// The game day the money arrives, when the sale pays later (an auction house payout). Nil: the player got the money.
+    var paidOnDay: Int?
 
     var profit: Double { net - (paid ?? 0) }
 }
@@ -36,10 +38,11 @@ extension GameStore {
     /// `offShelf`: the sale went to an outside reseller channel. A hot unit from the distributor that sells so counts
     /// against the shelf share (Model/Distributor.swift). Every other sale counts as a retail sale.
     func addReceipt(name: String, venue: String, price: Double, net: Double, paid: Double?, overstated: Bool = false,
-                    ids: [UUID] = [], markets: [UUID: Double]? = nil, offShelf: Bool = false) {
+                    ids: [UUID] = [], markets: [UUID: Double]? = nil, offShelf: Bool = false, paidOnDay: Int? = nil) {
         // The Pokédex records a card before it leaves (Model/Pokedex.swift).
         registerPokedex()
-        receipts.append(SaleReceipt(name: name, venue: venue, price: price, net: net, paid: paid, overstatedCondition: overstated))
+        receipts.append(SaleReceipt(name: name, venue: venue, price: price, net: net, paid: paid, overstatedCondition: overstated,
+                                    paidOnDay: paidOnDay))
         creditChallenge(ids, net: net, markets: markets)
         noteAllocationSold(ids, offShelf: offShelf)
     }

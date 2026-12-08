@@ -67,6 +67,7 @@ struct ComingInBox: View {
             + store.data.sealed.compactMap { s -> Double? in if case .listed(let l) = s.status { return l.price }; return nil }
         let consigned = items.compactMap { c -> Double? in if case .consigned(let x) = c.status { return x.price * (1 - x.cut) }; return nil }
         let atHouse = items.compactMap { c -> Double? in if case .atAuctionHouse(let a) = c.status { return a.estimate }; return nil }
+            + store.data.sealed.compactMap { s -> Double? in if case .atAuctionHouse(let a) = s.status { return a.estimate }; return nil }
         let empty = payouts.isEmpty && refunds.isEmpty && machineCash < 0.01 && shopCredit.isEmpty && listed.isEmpty && consigned.isEmpty && atHouse.isEmpty
         if !empty {
             DetailBox(title: "Coming in") {
@@ -82,7 +83,7 @@ struct ComingInBox: View {
                 }
                 if !listed.isEmpty { row("\(listed.count) item\(listed.count == 1 ? "" : "s") listed online", "at your prices, before fees", listed.reduce(0, +)) }
                 if !consigned.isEmpty { row("\(consigned.count) card\(consigned.count == 1 ? "" : "s") on consignment", "your share if they sell", consigned.reduce(0, +)) }
-                if !atHouse.isEmpty { row("\(atHouse.count) slab\(atHouse.count == 1 ? "" : "s") at an auction house", "the house's estimate", atHouse.reduce(0, +)) }
+                if !atHouse.isEmpty { row("\(atHouse.count) item\(atHouse.count == 1 ? "" : "s") at an auction house", "the house's estimate", atHouse.reduce(0, +)) }
             }
         }
     }

@@ -41,6 +41,7 @@ final class GameTests {
         timed("storage", storage)
         timed("quitJob", quitJobSaves)
         timed("sealedHouse", sealedAtHouse)
+        timed("housePayout", housePayout)
         timed("business", business)
         timed("marketing", marketingChannels)
         timed("ladder", ladder)
@@ -1624,6 +1625,47 @@ final class GameTests {
             check((store.auctionBlock(.goldin, sealed: gated) == nil) == (store.seenRealPrice(of: gated) >= Balance.auctionMinValue),
                   "the auction gate and the Auction tile disagree on \(split.name)")
         }
+    }
+
+    /// A house sale pays 14 days later. The receipt says so, and the money comes once, even after a late End Day.
+    private func housePayout() {
+        fresh()
+        store.data.reputation = 10_000
+        store.data.jobIndex = nil
+        guard let dear = prismatic.max(by: { ($0.market ?? 0) < ($1.market ?? 0) }) else { return check(false, "no card") }
+        let id = store.addTestSlab(dear, grade: SlabGrade(company: .psa, grade: 10))
+        check(store.consignToAuction(id, house: .fanatics, reserveShare: nil, ignoreGate: true), "could not consign a slab")
+        guard case .atAuctionHouse(let a) = store.card(id)?.status else { return check(false, "no consignment") }
+        // The save keeps the consignment.
+        if let json = try? JSONEncoder().encode(store.data), let loaded = try? JSONDecoder().decode(GameData.self, from: json) {
+            check(loaded.slabs.contains { if case .atAuctionHouse = $0.status { return true }; return false }, "a consignment was lost in the save")
+        } else { check(false, "the save did not round-trip") }
+        store.receipts = []
+        let cashAtConsign = store.cash
+        while store.day <= a.auctionDay { nextDay() }
+        check(store.card(id) == nil, "the slab did not leave at the auction")
+        check(store.data.auctionPayouts.count == 1, "expected one payout, got \(store.data.auctionPayouts.count)")
+        guard let payout = store.data.auctionPayouts.first else { return }
+        check(store.receipts.last?.paidOnDay == payout.day, "the receipt has no pay day")
+        check(store.cash <= cashAtConsign + 0.01, "the sale paid cash on the auction day")
+        check(!store.data.ledger.contains { $0.category == .sale && $0.label.hasSuffix("payout") }, "a payout paid early")
+        if let json = try? JSONEncoder().encode(store.data), let loaded = try? JSONDecoder().decode(GameData.self, from: json) {
+            check(loaded.auctionPayouts.count == 1 && loaded.auctionPayouts[0].amount == payout.amount, "a payout was lost in the save")
+        } else { check(false, "the save did not round-trip") }
+        let before = store.cash
+        while store.day < payout.day { nextDay() }
+        nextDay()
+        let paid = store.data.ledger.filter { $0.category == .sale && $0.label.hasSuffix("\(payout.house.rawValue) payout") }
+        check(paid.count == 1 && abs(paid[0].amount - payout.amount) < 0.01, "the payout paid \(paid.count) times")
+        check(store.cash > before, "the cash did not rise after the pay day")
+        check(store.data.auctionPayouts.isEmpty, "the payout stayed after it paid")
+
+        // A late End Day still pays.
+        store.data.auctionPayouts.append(AuctionPayout(day: store.day + 100, amount: 123, name: "Late test", house: .fanatics))
+        store.data.day += 400
+        nextDay()
+        check(store.data.auctionPayouts.isEmpty && store.data.ledger.contains { $0.label == "Late test · \(AuctionHouse.fanatics.rawValue) payout" },
+              "a late payout did not pay")
     }
 
     /// A quit job stays quit after the save loads.

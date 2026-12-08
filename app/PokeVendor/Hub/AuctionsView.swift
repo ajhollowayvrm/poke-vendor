@@ -117,6 +117,13 @@ struct AuctionsView: View {
         }
         if !store.data.auctionPayouts.isEmpty {
             DetailBox(title: "Payouts on the way") {
+                HStack {
+                    Text("Total \(money(store.data.auctionPayouts.reduce(0) { $0 + $1.amount }))").font(.subheadline.weight(.semibold))
+                    Spacer()
+                    if let next = store.data.auctionPayouts.map(\.day).min() {
+                        Text("next pay day \(next + 1)").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    }
+                }
                 ForEach(store.data.auctionPayouts) { p in
                     HStack {
                         Text("\(p.name) · \(p.house.rawValue)").font(.caption).lineLimit(1)

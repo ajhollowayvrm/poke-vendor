@@ -222,7 +222,8 @@ extension GameStore {
         }
         let net = (hammer * (1 - a.sellerFee) * 100).rounded() / 100
         data.auctionPayouts.append(AuctionPayout(day: day + Balance.auctionPayoutDays, amount: net, name: item.name, house: a.house))
-        addReceipt(name: item.name, venue: a.house.rawValue, price: hammer, net: net, paid: item.paid, ids: [item.id], offShelf: true)
+        addReceipt(name: item.name, venue: a.house.rawValue, price: hammer, net: net, paid: item.paid, ids: [item.id], offShelf: true,
+                   paidOnDay: day + Balance.auctionPayoutDays)
         data.demand.items[item.name, default: 0] += 1
         addReputation(Balance.onlineSaleReputation)
         return ("Your \(item.name) sold at \(a.house.rawValue) for \(money(hammer)). After the \(Int((a.sellerFee * 100).rounded()))% seller fee, \(money(net)) comes on day \(day + Balance.auctionPayoutDays + 1).", true)
@@ -276,7 +277,8 @@ extension GameStore {
         }
         let net = (hammer * (1 - a.sellerFee) * 100).rounded() / 100
         data.auctionPayouts.append(AuctionPayout(day: day + Balance.auctionPayoutDays, amount: net, name: name, house: a.house))
-        addReceipt(name: name, venue: a.house.rawValue, price: hammer, net: net, paid: card.paid, ids: [card.id], offShelf: true)
+        addReceipt(name: name, venue: a.house.rawValue, price: hammer, net: net, paid: card.paid, ids: [card.id], offShelf: true,
+                   paidOnDay: day + Balance.auctionPayoutDays)
         // The sale uses up some buyers of the card. It does not touch the demand of any channel of the player.
         data.demand.items[card.print.name, default: 0] += 1
         addReputation(Balance.onlineSaleReputation)

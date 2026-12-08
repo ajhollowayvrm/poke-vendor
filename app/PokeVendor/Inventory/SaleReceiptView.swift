@@ -6,6 +6,10 @@ struct SaleReceiptView: View {
     let onDone: () -> Void
 
     private var net: Double { receipts.reduce(0) { $0 + $1.net } }
+    /// The money the player has now. A payout that comes later is not in it.
+    private var cashNow: Double { receipts.filter { $0.paidOnDay == nil }.reduce(0) { $0 + $1.net } }
+    private var later: Double { net - cashNow }
+    private var allLater: Bool { receipts.allSatisfy { $0.paidOnDay != nil } }
     private var profit: Double { receipts.reduce(0) { $0 + $1.profit } }
 
     /// The card slides up, and then the rows come in one at a time.
@@ -61,9 +65,16 @@ struct SaleReceiptView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
-                        Text("YOU GOT").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        Text(allLater ? "COMES LATER" : "YOU GOT").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                         Spacer()
-                        Text(money(net)).font(.subheadline.monospaced())
+                        Text(money(allLater ? later : cashNow)).font(.subheadline.monospaced())
+                    }
+                    if later > 0, !allLater {
+                        HStack {
+                            Text("COMES LATER").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            Spacer()
+                            Text(money(later)).font(.subheadline.monospaced())
+                        }
                     }
                     HStack(alignment: .firstTextBaseline) {
                         Text("PROFIT").font(.caption.monospaced()).foregroundStyle(Theme.muted)
@@ -133,7 +144,7 @@ struct SaleReceiptView: View {
             Haptics.countUp(duration: Self.countTime) {
                 if gain {
                     Haptics.hit()
-                    if profit > 0 { burst = Date() }
+                    if profit > 0, !allLater { burst = Date() }
                     withAnimation(.spring(response: 0.18, dampingFraction: 0.5)) { pop = true }
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.7).delay(0.16)) { pop = false }
                     if bigSale {
@@ -174,6 +185,9 @@ struct SaleReceiptView: View {
             let cash = r.net - r.price
             let extra = cash > 0.005 ? " + \(money(cash)) cash" : cash < -0.005 ? " · you added \(money(-cash))" : ""
             return "Got \(money(r.price)) in value\(extra) · paid \(money(r.paid ?? 0)) for what you gave"
+        }
+        if let day = r.paidOnDay {
+            return "Sold \(money(r.price)) · \(money(r.net)) paid on day \(day + 1) · " + (r.paid.map { "paid \(money($0))" } ?? "pulled from a pack")
         }
         let sold = r.net == r.price ? "Sold \(money(r.price))" : "Sold \(money(r.price)) · got \(money(r.net))"
         return sold + " · " + (r.paid.map { "paid \(money($0))" } ?? "pulled from a pack")

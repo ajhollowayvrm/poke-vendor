@@ -297,6 +297,7 @@ auction.
   have no status, it must not be in the PC or a master set, and it must
   not be a known fake. The
   button "Consign to an auction house" is on the slab's detail screen.
+- **The receipt**: a house sale shows "paid on day N". The cash comes on that day, and the receipt does not count it as cash in hand.
 - **Reputation gate**: Fanatics Collect takes Known sellers (tier 1).
   Goldin and Heritage take Trusted sellers (tier 2).
 - **The houses**:
