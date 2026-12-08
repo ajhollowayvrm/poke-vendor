@@ -8,10 +8,10 @@ struct BankView: View {
         ScrollView {
             VStack(spacing: 14) {
                 DetailBox(title: "Checking") {
-                    HStack(alignment: .firstTextBaseline) {
+                    AdaptiveRow(alignment: .firstTextBaseline) {
                         Text("The cash you spend").font(.subheadline).foregroundStyle(Theme.muted)
-                        Spacer()
-                        Text(money(store.personalCash)).font(.title3.monospaced().weight(.semibold))
+                        Spacer(minLength: 0)
+                        Text(money(store.personalCash)).font(.title3.monospaced().weight(.semibold)).lineLimit(1).minimumScaleFactor(0.5)
                     }
                     Text(store.checkingFeeStatus).font(.caption).foregroundStyle(Theme.muted)
                 }
@@ -88,10 +88,10 @@ private struct SavingsBox: View {
                     .font(.caption).foregroundStyle(Theme.muted)
                 if let note { Text(note).font(.caption).foregroundStyle(Theme.cyan) }
             } else {
-                Text(kind == .hysa ? "An online bank pays \(percent(store.apy(kind))) APY. Moves to and from checking take 1 business day."
-                                   : "Your own bank pays \(percent(store.apy(kind))) APY. Moves are instant, and it covers a short bill for a fee.")
+                Text(kind == .hysa ? "An online bank pays \(percent(store.apy(kind))) APY. Moves to and from checking take 1 business day. It is free, with no minimum."
+                                   : "Your own bank pays \(percent(store.apy(kind))) APY. Moves are instant, and it covers a short bill for a fee. It is free, with no minimum.")
                     .font(.caption).foregroundStyle(Theme.muted)
-                Button { store.openSavings(kind) } label: { Text("Open · free, no minimum").frame(maxWidth: .infinity) }
+                Button { store.openSavings(kind) } label: { Text(kind == .hysa ? "Open HYSA" : "Open savings").frame(maxWidth: .infinity) }
                     .primaryButton()
             }
         }

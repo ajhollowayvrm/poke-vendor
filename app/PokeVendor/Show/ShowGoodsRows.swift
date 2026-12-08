@@ -56,9 +56,8 @@ struct GoodsRow: View {
                 }
             }
             Spacer(minLength: 0)
-            if isCard {
-                Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.muted).padding(.top, 4)
-            }
+            Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.muted).padding(.top, 4)
+                .opacity(isCard ? 1 : 0)
         }
         .padding(12)
         .background(Theme.surface)

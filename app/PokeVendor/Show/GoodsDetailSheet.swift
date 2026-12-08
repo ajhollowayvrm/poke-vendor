@@ -173,9 +173,9 @@ struct GoodsChevron: View {
     let goods: VendorGoods
 
     var body: some View {
-        if goods.hasCardDetails {
-            Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.muted).padding(.top, 4)
-        }
+        // A row with no details keeps the chevron width, so the prices line up down the list.
+        Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.muted).padding(.top, 4)
+            .opacity(goods.hasCardDetails ? 1 : 0)
     }
 }
 

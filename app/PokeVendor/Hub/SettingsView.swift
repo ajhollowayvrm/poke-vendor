@@ -11,11 +11,13 @@ struct SettingsView: View {
 
     private func link(_ title: String, icon: String, detail: String?, to route: AppRoute) -> some View {
         ZoomLink(to: route) {
-            HStack {
+            AdaptiveRow {
                 Label(title, systemImage: icon)
-                Spacer()
-                if let detail { Text(detail).font(.caption).foregroundStyle(Theme.muted).lineLimit(1) }
-                Image(systemName: "chevron.right").foregroundStyle(Theme.muted)
+                Spacer(minLength: 0)
+                HStack {
+                    if let detail { Text(detail).font(.caption).foregroundStyle(Theme.muted).lineLimit(1) }
+                    Image(systemName: "chevron.right").foregroundStyle(Theme.muted)
+                }
             }
         }
     }
@@ -25,11 +27,13 @@ struct SettingsView: View {
         Form {
             Section {
                 ZoomLink(to: .upgrades) {
-                    HStack {
+                    AdaptiveRow {
                         Label("Upgrades", systemImage: "wrench.and.screwdriver")
-                        Spacer()
-                        Text("\(store.upgradesOwned) owned").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
-                        Image(systemName: "chevron.right").foregroundStyle(Theme.muted)
+                        Spacer(minLength: 0)
+                        HStack {
+                            Text("\(store.upgradesOwned) owned").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                            Image(systemName: "chevron.right").foregroundStyle(Theme.muted)
+                        }
                     }
                 }
             }

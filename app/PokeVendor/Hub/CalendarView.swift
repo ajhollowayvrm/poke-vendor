@@ -50,12 +50,13 @@ private struct DayRow: View {
     let openShow: (UUID) -> Void
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        AdaptiveRow(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(String(GameStore.weekdays[day % 7].prefix(3))).font(.subheadline.weight(.semibold))
-                Text(GameCalendar.date(day).shortText).font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                Text(GameCalendar.date(day).shortText).font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
             }
-            .frame(width: 52, alignment: .leading)
+            .frame(minWidth: 52, alignment: .leading)
+            .fixedSize()
             .foregroundStyle(today ? Theme.cyan : Theme.text)
             VStack(alignment: .leading, spacing: 6) {
                 if entries.isEmpty {
@@ -89,7 +90,7 @@ private struct EntryLine: View {
             Image(systemName: entry.icon)
                 .font(.caption)
                 .foregroundStyle(highlight ? Theme.cyan : Theme.muted)
-                .frame(width: 16)
+                .iconColumn(18)
             VStack(alignment: .leading, spacing: 1) {
                 Text(entry.title)
                     .font(.subheadline.weight(highlight ? .semibold : .regular))

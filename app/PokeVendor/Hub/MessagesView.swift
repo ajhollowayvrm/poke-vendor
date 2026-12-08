@@ -92,7 +92,7 @@ private struct MessageCard: View {
                 } else {
                     Text("You no longer have the card.").font(.caption).foregroundStyle(Theme.orange)
                 }
-                HStack(spacing: 8) {
+                AdaptiveRow(spacing: 8) {
                     Button("Sell · \(money(m.price))") { result = store.acceptMessage(m.id) }
                         .buttonStyle(PillStyle(prominent: true))
                         .tint(Theme.green)
@@ -114,7 +114,7 @@ private struct MessageCard: View {
                 } else {
                     Text("You no longer have the card.").font(.caption).foregroundStyle(Theme.orange)
                 }
-                HStack(spacing: 8) {
+                AdaptiveRow(spacing: 8) {
                     Button("Trade") { result = store.acceptMessage(m.id) }
                         .buttonStyle(PillStyle(prominent: true))
                         .tint(Theme.green)
@@ -127,7 +127,7 @@ private struct MessageCard: View {
                     Text("\(lot.summary) · worth about \(money(lot.dealValue)) to a dealer · in person at work")
                         .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
-                HStack(spacing: 8) {
+                AdaptiveRow(spacing: 8) {
                     Button("Buy · \(money(m.price))") { result = store.acceptMessage(m.id) }
                         .buttonStyle(PillStyle(prominent: true))
                         .disabled(!store.canAfford(m.price))
@@ -141,7 +141,7 @@ private struct MessageCard: View {
                 Text("Market \(market) · it arrives in \(Balance.messageShipDays) days · no way to check it first")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(Theme.muted)
-                HStack(spacing: 8) {
+                AdaptiveRow(spacing: 8) {
                     Button("Buy · \(money(m.price))") { result = store.acceptMessage(m.id) }
                         .buttonStyle(PillStyle(prominent: true))
                         .disabled(!store.canAfford(m.price))

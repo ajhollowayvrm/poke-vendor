@@ -82,14 +82,35 @@ extension Binding where Value == Bool {
 
 extension View {
     /// A fixed width for the icon at the start of a row, so the titles line up. It grows with the text size.
-    func iconColumn() -> some View { modifier(IconColumn()) }
+    func iconColumn(_ base: CGFloat = 28) -> some View { modifier(IconColumn(base: base)) }
 }
 
 private struct IconColumn: ViewModifier {
-    @ScaledMetric(relativeTo: .body) private var width = 32
+    @ScaledMetric(relativeTo: .body) private var width: CGFloat = 28
+
+    init(base: CGFloat) {
+        _width = ScaledMetric(wrappedValue: base, relativeTo: .body)
+    }
 
     func body(content: Content) -> some View {
         content.frame(width: width)
+    }
+}
+
+/// A row that lays out side by side, and stacks at accessibility text sizes so no part wraps one letter at a time.
+/// Use `Spacer(minLength: 0)` between the parts: the spacer shrinks in the stack.
+struct AdaptiveRow<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var size
+    var alignment: VerticalAlignment = .center
+    var spacing: CGFloat = 8
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        if size.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: spacing) { content }
+        } else {
+            HStack(alignment: alignment, spacing: spacing) { content }
+        }
     }
 }
 

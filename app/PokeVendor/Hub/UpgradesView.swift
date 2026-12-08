@@ -117,7 +117,7 @@ struct UpgradesView: View {
     private func elsewhere(_ name: String, detail: String, icon: String, enabled: Bool, open: @escaping () -> Void) -> some View {
         ZoomButton(action: open) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: icon).font(.title3).foregroundStyle(Theme.cyan).frame(width: 28)
+                Image(systemName: icon).font(.title3).foregroundStyle(Theme.cyan).iconColumn(28)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(name).font(.subheadline.weight(.semibold))
                     Text(enabled ? detail : detail + " Not open yet.").font(.caption).foregroundStyle(Theme.muted)
@@ -139,10 +139,11 @@ struct UpgradesView: View {
 
     private func row(name: String, detail: String, cost: Double, owned: Bool, icon: String, canBuy: Bool, cancel: (() -> Void)? = nil, buy: @escaping () -> Void) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: icon).font(.title3).foregroundStyle(owned ? Theme.green : Theme.cyan).frame(width: 28)
+            Image(systemName: icon).font(.title3).foregroundStyle(owned ? Theme.green : Theme.cyan).iconColumn(28)
             VStack(alignment: .leading, spacing: 3) {
                 Text(name).font(.subheadline.weight(.semibold))
                 Text(detail).font(.caption).foregroundStyle(Theme.muted)
+                if !owned, !canBuy { Text("You need more cash, or a missing part.").font(.caption2).foregroundStyle(Theme.muted) }
             }
             Spacer()
             if owned {

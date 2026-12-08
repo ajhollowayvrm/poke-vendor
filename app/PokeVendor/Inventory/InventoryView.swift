@@ -265,9 +265,9 @@ struct InventoryView: View {
     }
 
     private var controls: some View {
-        HStack {
+        AdaptiveRow {
             if tab != .bulk && tab != .grading { filterMenu }
-            Spacer()
+            Spacer(minLength: 0)
             if tab == .sealed, !selecting {
                 // The player holds 2 or more closed cases: open them in one step, with one summary.
                 let cases = store.data.sealed.filter { $0.isCase && !$0.pc && $0.status == nil && $0.onlineListing == nil }

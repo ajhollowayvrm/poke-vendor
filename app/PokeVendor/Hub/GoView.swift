@@ -166,13 +166,13 @@ struct GoView: View {
         let arrive = afterWork ? Balance.workEnd + d.hours : arrive
         let detail = afterWork ? detail + " · after work" : detail
         return ZoomButton(action: action) {
-            HStack(spacing: 10) {
-                Image(systemName: icon).foregroundStyle(block == nil ? Theme.cyan : Theme.muted).frame(width: 24)
+            AdaptiveRow(alignment: .center, spacing: 10) {
+                Image(systemName: icon).foregroundStyle(block == nil ? Theme.cyan : Theme.muted).iconColumn(24)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.subheadline.weight(accent ? .semibold : .medium))
                     Text(block ?? detail).font(.caption).foregroundStyle(block == nil ? Theme.muted : Theme.orange)
                 }
-                Spacer()
+                Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(here ? "You are here" : "\(formatHours(d.hours)) · \(money(d.cost))").font(.caption.monospacedDigit())
                         .foregroundStyle(block == nil ? Theme.cyan : Theme.muted)
