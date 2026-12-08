@@ -78,4 +78,7 @@ struct StoreRunState: Codable, Hashable {
     var itemsHere: Int?
     /// Game shop deals at the stop, for the visit time.
     var extrasHere: Int?
+    /// The tote spaces of the sealed product bought on this run. A load that the trip's mode cannot carry forces a
+    /// rideshare home (docs/61-getting-around.md).
+    var load: Int?
 }

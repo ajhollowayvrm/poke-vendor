@@ -281,11 +281,11 @@ extension GameStore {
 
     /// The drive from one place to another, leaving at `hour` on `day`. With `knowsEvents` false, the drive does not
     /// include the event: the plan uses that, without the Traffic app. The real drive always includes it.
-    func drive(from: Place, to: Place, hour: Double, day: Int? = nil, knowsEvents: Bool = true) -> Drive {
+    func drive(from: Place, to: Place, hour: Double, day: Int? = nil, knowsEvents: Bool = true, hauler: Bool? = nil) -> Drive {
         let day = day ?? data.day
         let a = point(of: from), b = point(of: to)
         let miles = a.miles(to: b)
-        let plan = modePlan(TripNeed(miles: miles, hour: hour, day: day))
+        let plan = modePlan(TripNeed(miles: miles, hour: hour, day: day, load: haulLoad(from: from), hauler: hauler ?? haulTrip))
         let mode = plan.mode
         guard miles > 0.01 else { return Drive(minutes: 0, miles: 0, gas: 0, event: nil, mode: mode, blocks: plan.blocks) }
         let factor = trafficCurve(hour: hour, weekday: day % 7, nearMall: from.nearMall || to.nearMall) * trafficMood(day: day)

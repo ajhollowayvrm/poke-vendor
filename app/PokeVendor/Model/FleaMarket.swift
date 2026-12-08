@@ -74,7 +74,9 @@ extension GameStore {
     /// player walks in, pays for parking, and browses the sellers.
     func startFleaMarket(table: Bool) -> ShowSession? {
         guard fleaBlock(table: table) == nil else { return nil }
+        haulTrip = table
         goTo(.fleaMarket, startingAt: max(arrivalHour(at: .fleaMarket), Balance.fleaOpen))
+        haulTrip = false
         data.hour = max(data.hour, Balance.fleaOpen)
         if table, !fleaTableBooked(day: data.day) {
             addLedger(-Balance.fleaTableFee, .showFees, "Flea market table · at the gate")

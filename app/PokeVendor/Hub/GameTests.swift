@@ -96,6 +96,7 @@ final class GameTests {
         timed("promoFinishes", promoFinishes)
         timed("costOfLiving", costOfLiving)
         timed("gettingAround", gettingAround)
+        timed("carry", carryLimits)
         timed("bank", bankAccounts)
         timed("storeWebsite", storeWebsite)
         timed("storeShowcase", storeShowcase)
@@ -877,6 +878,7 @@ final class GameTests {
 
     // MARK: - Getting around (docs/61-getting-around.md)
 
+
     /// Modes, speeds, costs, the fallback order and its reasons, range, the license step, buying and selling, and an old
     /// save with a car.
     private func gettingAround() {
@@ -1025,6 +1027,85 @@ final class GameTests {
                       "an old save with a car did not keep the car as the default")
             } else { check(false, "the old save did not decode") }
         } else { check(false, "the old save did not encode") }
+    }
+
+
+    /// The carry of each mode sets the tote. A cart adds to a slow mode. A big haul and table gear force a rideshare.
+    private func carryLimits() {
+        store.startRun()
+        store.addTestCash(30_000)
+        store.data.jobIndex = nil
+        store.data.day = 7 * 3 + 2
+        store.data.hour = 10
+        let target = Place.store(.target)
+        let carries: [(ModeChoice, Int)] = [(.walk, 6), (.bus, 8), (.rideshare, 30)]
+        for (choice, room) in carries {
+            store.setDefaultMode(choice)
+            check(store.toteCarry == room, "the \(choice.name) tote was \(store.toteCarry), not \(room)")
+        }
+        for kind in VehicleKind.allCases {
+            store.data.life.vehicles = []
+            store.testGiveVehicle(kind)
+            store.data.life.licensed = true
+            store.setDefaultMode(kind.choice)
+            check(store.toteCarry == kind.carry, "the \(kind.word) tote was \(store.toteCarry), not \(kind.carry)")
+        }
+        store.data.life.vehicles = []
+        store.testGiveCar(.used)
+        store.data.life.defaultMode = .car
+        check(store.toteCarry == Balance.carCarry && store.capacity(.tote) == Balance.carCarry, "the car tote was not \(Balance.carCarry)")
+        // The tote of a show is the carry of the trip that got the player there, even when the range ran out on the way.
+        store.data.life.car = nil
+        store.testGiveVehicle(.eScooter)
+        store.setDefaultMode(.eScooter)
+        store.data.life.defaultMode = .eScooter
+        let ride = store.drive(from: .home, to: target, hour: 10, knowsEvents: false)
+        store.payForTrip(ride, to: "to Target")
+        store.data.location = target
+        store.data.life.vehicles[0].rangeDay = store.data.day
+        store.data.life.vehicles[0].rangeUsed = 15
+        check(store.toteCarry == VehicleKind.eScooter.carry, "the tote changed after the ride used the range: \(store.toteCarry)")
+        // A folding cart adds 8 to a slow mode and nothing to a car.
+        store.data.upgrades.append(Upgrade.foldingCart.rawValue)
+        check(store.toteCarry == VehicleKind.eScooter.carry + Balance.foldingCartBonus, "the cart did not add to the e-scooter tote")
+        store.data.location = nil
+        store.data.life.vehicles = []
+        store.testGiveCar(.used)
+        store.data.life.defaultMode = .car
+        check(store.toteCarry == Balance.carCarry, "the cart changed the car tote: \(store.toteCarry)")
+        store.data.upgrades.removeAll { $0 == Upgrade.foldingCart.rawValue }
+
+        // Fit: a load over the carry of the mode falls to the next mode, and says why. A rideshare takes 30.
+        store.data.life.car = nil
+        store.testGiveVehicle(.eBike)
+        store.setDefaultMode(.eBike)
+        let light = store.modePlan(TripNeed(miles: 2, hour: 10, day: store.data.day, load: 12))
+        check(light.mode == .ride(.eBike) && light.blocks.isEmpty, "a load of 12 did not fit an e-bike: \(light)")
+        let heavy = store.modePlan(TripNeed(miles: 2, hour: 10, day: store.data.day, load: 20))
+        check(heavy.mode == .rideshare && heavy.blocks.first?.reason.contains("Too much to carry") == true, "a load of 20 did not force a rideshare: \(heavy)")
+        // Table gear needs a car or a rideshare.
+        let table = store.modePlan(TripNeed(miles: 2, hour: 10, day: store.data.day, hauler: true))
+        check(table.mode == .rideshare && table.blocks.first?.reason.contains("table") == true, "table gear went by e-bike: \(table)")
+        store.testGiveCar(.used)
+        check(store.modePlan(TripNeed(miles: 2, hour: 10, day: store.data.day, hauler: true)).mode == .car(.used), "table gear did not go by car")
+        store.data.life.car = nil
+        // A store run keeps the load of its sealed product. The drive home falls to a rideshare when it does not fit.
+        store.data.life.defaultMode = .eBike
+        store.data.location = .store(.target)
+        store.data.activeStoreRun = StoreRunState(stops: [.target], startHour: 10, arrivalHere: 10, itemsHere: 0)
+        check(store.drive(from: .store(.target), to: .home, hour: 11, knowsEvents: false).mode == .ride(.eBike), "an empty run did not ride home")
+        store.noteTripLoad(20)
+        let home = store.drive(from: .store(.target), to: .home, hour: 11, knowsEvents: false)
+        check(home.mode == .rideshare && home.blocks.first?.reason.contains("Too much to carry") == true, "a big haul did not go home by rideshare: \(home.mode), \(home.blocks)")
+        check(store.drive(from: .home, to: .store(.target), hour: 11, knowsEvents: false).mode == .ride(.eBike), "a trip from home carried the haul")
+        store.data.activeStoreRun = nil
+        // A booked table trip goes by rideshare, and the tote there is 30.
+        store.data.location = nil
+        store.data.life.defaultMode = .eBike
+        store.haulTrip = true
+        let toShow = store.drive(from: .home, to: .show(.small), hour: 10, knowsEvents: false)
+        store.haulTrip = false
+        check(toShow.mode == .rideshare, "a table trip did not go by rideshare: \(toShow.mode)")
     }
 
 

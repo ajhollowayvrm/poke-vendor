@@ -291,7 +291,9 @@ extension GameStore {
             return nil
         }
         // The drive to the show comes first (docs/proposals/travel.md). A trip from home rolls the car break-in.
+        haulTrip = show.booked
         goTo(.show(show.size), startingAt: max(arrivalHour(at: .show(show.size)), show.size.open))
+        haulTrip = false
         data.shows[i].attended.append(data.day - show.startDay)
         if !show.booked {
             addLedger(-show.size.entryFee, .showFees, "Entry · \(show.name)")

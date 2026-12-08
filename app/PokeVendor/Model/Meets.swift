@@ -145,7 +145,9 @@ extension GameStore {
     /// no spot: they pack a bag, look through other people's binders, and meet people who sell (docs/17, Browse a meet).
     func startMeet(_ kind: MeetKind, browse: Bool = false) -> ShowSession? {
         guard canGoToMeet(kind) else { return nil }
+        haulTrip = !browse
         goTo(.meet(kind), startingAt: max(arrivalHour(at: .meet(kind)), kind.open))
+        haulTrip = false
         data.hour = max(data.hour, kind.open)
         seedContacts()
         let league = kind == .leagueNight

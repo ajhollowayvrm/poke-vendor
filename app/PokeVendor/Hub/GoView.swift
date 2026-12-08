@@ -57,7 +57,7 @@ struct GoView: View {
         .confirmationDialog(meetChoice.map { $0 == .leagueNight ? "League night" : $0.label } ?? "",
                             isPresented: Binding(get: { meetChoice != nil }, set: { if !$0 { meetChoice = nil } }),
                             titleVisibility: .visible, presenting: meetChoice) { kind in
-            Button("Set up a spot and deal") { goToMeet(kind, browse: false) }
+            Button("Set up a spot and deal · by car or rideshare") { goToMeet(kind, browse: false) }
             Button("Just browse") { goToMeet(kind, browse: true) }
             Button("Cancel") {}
         } message: { _ in
@@ -65,7 +65,7 @@ struct GoView: View {
         }
         .confirmationDialog("Flea market", isPresented: $fleaChoice, titleVisibility: .visible) {
             if store.fleaBlock(table: true) == nil {
-                Button(store.fleaTableBooked(day: store.day) ? "Sell at your table" : "Rent a table at the gate ·\u{00A0}\(money(Balance.fleaTableFee))") { goToFlea(table: true) }
+                Button((store.fleaTableBooked(day: store.day) ? "Sell at your table" : "Rent a table at the gate ·\u{00A0}\(money(Balance.fleaTableFee))") + " · by car or rideshare") { goToFlea(table: true) }
             }
             if store.fleaBlock(table: false) == nil {
                 Button("Walk in and browse ·\u{00A0}\(money(Balance.fleaParking)) parking") { goToFlea(table: false) }
@@ -105,7 +105,7 @@ struct GoView: View {
             let waiting = store.activeEvent?.show?.id == show.id
             placeRow(.show(show.size), icon: "tablecells", title: "Card show: \(show.name)",
                      detail: show.booked ? "Your table is booked ·\u{00A0}takes the rest of the day" : "Walk in for \(money(show.size.entryFee)) ·\u{00A0}takes the rest of the day",
-                     block: waiting || store.canGoToShowToday ? nil : "Done for today") {
+                     block: waiting || store.canGoToShowToday ? nil : "Done for today", hauler: show.booked) {
                 if let event = store.activeEvent, event.show?.id == show.id {
                     nav.encounter = EncounterSession(session: event)
                 } else if let started = store.startShowDay() {
@@ -164,12 +164,12 @@ struct GoView: View {
     /// `visitHours`: a visit that `slot(for:at:)` places. A visit that runs into the work shift moves after it, and the
     /// trip starts at the job.
     private func placeRow(_ place: Place, icon: String, title: String, detail: String, block: String?, accent: Bool = false,
-                          arrive: Double? = nil, visitHours: Double? = nil, action: @escaping () -> Void) -> some View {
+                          arrive: Double? = nil, visitHours: Double? = nil, hauler: Bool = false, action: @escaping () -> Void) -> some View {
         let here = store.location == place
         let now = store.data.hour
         let afterWork = visitHours.flatMap { store.slot(for: $0, at: place) }.map { $0 >= Balance.workEnd && now < Balance.workEnd } ?? false
-        let d = afterWork ? store.drive(from: .job, to: place, hour: Balance.workEnd, knowsEvents: store.hasUpgrade(.routePlanner))
-                          : store.drive(from: store.location, to: place, hour: now, knowsEvents: store.hasUpgrade(.routePlanner))
+        let d = afterWork ? store.drive(from: .job, to: place, hour: Balance.workEnd, knowsEvents: store.hasUpgrade(.routePlanner), hauler: hauler)
+                          : store.drive(from: store.location, to: place, hour: now, knowsEvents: store.hasUpgrade(.routePlanner), hauler: hauler)
         let arrive = afterWork ? Balance.workEnd + d.hours : arrive
         let detail = afterWork ? detail + " ·\u{00A0}after work" : detail
         return ZoomButton(action: action) {

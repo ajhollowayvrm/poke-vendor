@@ -146,7 +146,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .lockedCase: "Cuts the chance of theft at a show table, and from your car, by \(Int(((1 - Balance.lockedCaseFactor) * 100).rounded()))%."
         case .vendorBinder: "Carry \(Balance.binderSpace[1]) raw cards to a table instead of \(Balance.binderSpace[0])."
         case .slabCase: "Carry \(Balance.slabBoxSpace[1]) slabs to a table instead of \(Balance.slabBoxSpace[0])."
-        case .foldingCart: "Carry \(Balance.toteSpace[1]) spaces of sealed product to a table instead of \(Balance.toteSpace[0]). A booster box takes \(Balance.space(volume: Balance.boosterBoxVolume))."
+        case .foldingCart: "Carry \(Balance.foldingCartBonus) more spaces of sealed product to a table, on foot, by bike, by moped, or by bus. A booster box takes \(Balance.space(volume: Balance.boosterBoxVolume))."
         case .dehumidifier: "Cuts the chance of water damage to raw cards in storage by \(Int(((1 - Balance.dehumidifierFactor) * 100).rounded()))%."
         case .fireSafe: "A sealed safe for your cards. Water damage to raw cards in storage cannot happen."
         case .warehouse: "Room for any amount of stock at home. No home space limit, and no clutter fee."

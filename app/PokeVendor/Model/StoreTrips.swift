@@ -243,6 +243,9 @@ extension GameStore {
         payForTrip(d, to: "to \(placeName(place))")
         data.hour = min(Balance.lateNightLimit, data.hour + d.hours)
         if let e = d.event { log("\(e.title): +\(Int(e.delay))m on the drive to \(placeName(place)).") }
+        if let first = d.blocks.first(where: { $0.reason.hasPrefix("Too much to carry") }) {
+            log("Your haul did not fit by \(first.choice.name.lowercased()). You went by \(d.mode.name).")
+        }
         data.location = place == .home ? nil : place
         run.index = run.stops.count
         data.activeStoreRun = run
@@ -266,6 +269,18 @@ extension GameStore {
     /// Counts an item bought at the stop, for the visit time.
     func noteTripItem() {
         updateStoreRun { $0.itemsHere = ($0.itemsHere ?? 0) + 1 }
+    }
+
+    /// Adds the space of a sealed product that the player bought on the run to the load.
+    func noteTripLoad(_ spaces: Int) {
+        updateStoreRun { $0.load = ($0.load ?? 0) + spaces }
+    }
+
+    /// The tote spaces that the player carries on a trip that leaves `from`: the sealed product of the store run. A trip
+    /// from home carries none.
+    func haulLoad(from: Place) -> Int {
+        guard from != .home, let run = data.activeStoreRun, run.index < run.stops.count else { return 0 }
+        return run.load ?? 0
     }
 
     /// Counts a deal at a game shop on a run (a sale to the shop, a buy-in, a consignment, a pickup), for the visit time.

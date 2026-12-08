@@ -17,8 +17,6 @@ extension Balance {
     static let ridePerMile = 1.40
     static let ridePerMinute = 0.35
     static let rideWaitMinutes = 6.0
-    /// Without a car, the tote holds this share of its space.
-    static let toteNoCarFactor = 0.5
     /// A car sells for this share of its price, less the repair it needs. A repossessed car sells for less.
     static let carResaleShare = 0.6
     static let repossessionShare = 0.5
@@ -160,6 +158,9 @@ extension GameStore {
         if d.gas > 0 { addLedger(-d.gas, .gas, "Gas · \(d.miles) mi \(label)") }
         if d.fare > 0 { addLedger(-d.fare, .transit, "\(d.mode == .bus ? "Bus fare" : "Rideshare") · \(d.miles) mi \(label)") }
         guard d.miles > 0 else { return }
+        data.life.legCarry = carry(of: d.mode)
+        if case .car = d.mode { data.life.legByCar = true } else { data.life.legByCar = false }
+        data.life.legDay = data.day
         switch d.mode {
         case .car: data.life.droveDay = data.day
         case .ride(let kind):

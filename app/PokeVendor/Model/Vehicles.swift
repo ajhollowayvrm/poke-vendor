@@ -352,7 +352,10 @@ extension GameStore {
     func modePlan(_ need: TripNeed) -> ModePlan {
         let start = defaultChoice
         let order: [ModeChoice]
-        if start == .walk {
+        if need.hauler {
+            // Table gear goes by car or by rideshare, whatever the default is.
+            order = [start] + [ModeChoice.car, .rideshare].filter { $0 != start }
+        } else if start == .walk {
             order = [.walk] + Self.modeOrder
         } else {
             order = Array(Self.modeOrder[(Self.modeOrder.firstIndex(of: start) ?? 0)...])

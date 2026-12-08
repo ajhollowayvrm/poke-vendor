@@ -417,6 +417,9 @@ final class GameStore {
     /// The gas price by day (Model/Travel.swift). The seeded walk is the same each time, so the cache never goes stale
     /// for a run. A new run clears it.
     @ObservationIgnored var gasPriceCache: [Int: Double] = [:]
+    /// The trip now carries table gear, so only a car or a rideshare can take it (docs/61-getting-around.md). A show, a
+    /// meet, or the flea market sets it while the player goes there with a table.
+    @ObservationIgnored var haulTrip = false
     /// The account that money uses now, when a call sets it (`asBusiness`, Model/BusinessAccount.swift). Nil: the
     /// counter session decides, or the personal account.
     @ObservationIgnored var accountOverride: MoneyAccount?
@@ -1353,6 +1356,7 @@ final class GameStore {
         // The player takes the front box: the copy that the look-inside view showed.
         let key = BoxContents.shelfKey(item.id, copy: shelfCopy(item))
         data.shelfBought[item.id, default: 0] += 1
+        noteTripLoad(Balance.sealedSpace(name: item.product.name, kind: item.product.kind, packs: item.product.packs, setSlug: item.product.homeSlug))
         if store.isChain { notePurchase(item, at: store) }
         recordDeal(shopContactID(store), what: "Bought \(item.product.name)", price: item.price, market: item.product.market,
                    slug: item.product.homeSlug)

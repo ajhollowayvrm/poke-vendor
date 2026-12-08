@@ -312,7 +312,8 @@ extension Balance {
 extension Balance {
     static let binderSpace = [40, 160]
     static let slabBoxSpace = [3, 20]
-    static let toteSpace = [8, 30]
+    /// A folding cart adds these spaces to the tote of any mode but a car or a rideshare (docs/61-getting-around.md).
+    static let foldingCartBonus = 8
     /// Setup: a base, then minutes for each raw card, each slab, and each space of sealed.
     static let setupBaseMinutes = 10.0
     static let setupMinutesPerRaw = 0.2
@@ -343,12 +344,27 @@ extension GameStore {
         let space = switch bin {
         case .binder: Balance.binderSpace[hasUpgrade(.vendorBinder) ? 1 : 0]
         case .slabBox: Balance.slabBoxSpace[hasUpgrade(.slabCase) ? 1 : 0]
-        case .tote: Balance.toteSpace[hasUpgrade(.foldingCart) ? 1 : 0]
+        case .tote: toteCarry
         }
-        // The cargo van carries more of each bin. Without a car, the tote holds half: a big box on a bus is hard.
-        // A broken car, or a car in the shop, carries nothing: the player goes by bus.
-        let van = hasUpgrade(.cargoVan) && carUsable ? Int((Double(space) * Balance.cargoVanFactor).rounded()) : space
-        return bin == .tote && !carUsable ? Int((Double(van) * Balance.toteNoCarFactor).rounded()) : van
+        // The cargo van carries more of each bin, when the player came by car.
+        return hasUpgrade(.cargoVan) && arrivedByCar ? Int((Double(space) * Balance.cargoVanFactor).rounded()) : space
+    }
+
+    /// The tote space of the trip that brought the player here: the carry of its mode (docs/61-getting-around.md). At
+    /// home, or on a new day, it is the carry of the mode that the next trip uses. A folding cart adds to a mode that
+    /// is not a car or a rideshare.
+    var toteCarry: Int {
+        let leg = location != .home && data.life.legDay == data.day ? data.life.legCarry : nil
+        let base = leg ?? carry(of: tripMode(hour: data.hour))
+        let roomy = base >= Balance.carCarry
+        return base + (hasUpgrade(.foldingCart) && !roomy ? Balance.foldingCartBonus : 0)
+    }
+
+    /// The player came here by car, or will leave by car.
+    var arrivedByCar: Bool {
+        if location != .home, data.life.legDay == data.day, let byCar = data.life.legByCar { return byCar }
+        if case .car = tripMode(hour: data.hour) { return true }
+        return false
     }
 
     /// The space one item takes in its bin, with the hand truck.

@@ -52,6 +52,11 @@ struct LifeState: Codable, Hashable {
     var licensed: Bool?
     /// The day the player last rode a moped or a motorcycle. A breakdown can come only after a day that the player rode.
     var rodeDay: Int?
+    /// The carry of the last trip leg and whether it was a car, with its day. A bag is packed from this
+    /// (Model/Packing.swift, `capacity`).
+    var legCarry: Int?
+    var legByCar: Bool?
+    var legDay: Int?
 
     init() {}
 
@@ -68,6 +73,9 @@ struct LifeState: Codable, Hashable {
         defaultMode = try? c.decodeIfPresent(ModeChoice.self, forKey: .defaultMode)
         licensed = try? c.decodeIfPresent(Bool.self, forKey: .licensed)
         rodeDay = try? c.decodeIfPresent(Int.self, forKey: .rodeDay)
+        legCarry = try? c.decodeIfPresent(Int.self, forKey: .legCarry)
+        legByCar = try? c.decodeIfPresent(Bool.self, forKey: .legByCar)
+        legDay = try? c.decodeIfPresent(Int.self, forKey: .legDay)
     }
 }
 
