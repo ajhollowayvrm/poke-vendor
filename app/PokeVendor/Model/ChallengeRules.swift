@@ -42,6 +42,9 @@ struct ChallengeRules: Codable, Hashable {
     var promos = false
     /// Only cards that the player pulls on or after the start day count.
     var pullsOnly = false
+    /// Wheel mode (Model/WheelChallenge.swift): the pack range of the pack wheel. Nil: no wheel mode. Optional, so a save
+    /// from before wheel mode loads.
+    var wheel: PackRange?
 
     /// The rules of a series from before the rules: IR or better, or any card with promos. Nothing else changes.
     static func legacy(irPlus: Bool?) -> ChallengeRules {
@@ -55,7 +58,7 @@ struct ChallengeRules: Codable, Hashable {
 
     /// The rules for a series name, for example " (SIR+, pulls only)". Empty for the plain rules.
     var suffix: String {
-        let parts = [RarityFloor.label(floor), promos ? "promos" : "", pullsOnly ? "pulls only" : ""].filter { !$0.isEmpty }
+        let parts = [RarityFloor.label(floor), promos ? "promos" : "", pullsOnly ? "pulls only" : "", wheel?.label ?? ""].filter { !$0.isEmpty }
         return parts.isEmpty ? "" : " (\(parts.joined(separator: ", ")))"
     }
 
@@ -169,7 +172,7 @@ extension GameStore {
     /// Posts the Pokémon master set episode, with the quality rules of the master set chase. A new pulled slot makes a
     /// better episode than a bought one, and so does a goal that is close to complete. The complete goal is the finale.
     @discardableResult
-    func postPokemonSetEpisode(sponsored: Bool = false) -> SocialPost? {
+    func postPokemonSetEpisode(sponsored: Bool = false, rip: RipEpisode? = nil) -> SocialPost? {
         registerPokedex()
         guard let s = pokemonSetSeries(), let si = data.shorts.series.firstIndex(where: { $0.id == s.id }) else { return nil }
         let size = pokemonSetSize(s)
@@ -183,7 +186,11 @@ extension GameStore {
         if finale { quality += Balance.chaseFinaleBonus }
         let day = data.day - s.startDay + 1
         let detail = new.isEmpty ? ", no new cards" : ", +\(new.count) card\(new.count == 1 ? "" : "s") (\(pulledNew) pulled)"
-        let subject = finale ? "\(s.name): complete, \(size) of \(size)" : "\(s.name), day \(day): \(got.count) of \(size)\(detail)"
+        var subject = finale ? "\(s.name): complete, \(size) of \(size)" : "\(s.name), day \(day): \(got.count) of \(size)\(detail)"
+        if let wheel = rip.flatMap({ wheelOutcome(s, rip: $0) }) {
+            quality = wheel.quality(quality)
+            if !finale { subject = "\(s.name), day \(day): \(wheel.says). \(got.count) of \(size)\(detail). \(wheel.tail)" }
+        }
         let post = postShort(seriesID: s.id, subject: subject, quality: quality, long: finale, finale: finale, sponsored: sponsored)
         guard post != nil else { return nil }
         data.shorts.series[si].slotNew = []

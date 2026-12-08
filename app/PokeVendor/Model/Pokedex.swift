@@ -150,7 +150,7 @@ extension GameStore {
     /// Posts the Pokédex episode. A new pulled Pokémon makes a better episode than a bought one, and so does a goal that
     /// is close to complete. The complete goal is the finale: a long video, and the series ends.
     @discardableResult
-    func postPokedexEpisode(sponsored: Bool = false) -> SocialPost? {
+    func postPokedexEpisode(sponsored: Bool = false, rip: RipEpisode? = nil) -> SocialPost? {
         registerPokedex()
         guard let s = series(.pokedex), let si = seriesIndex(.pokedex) else { return nil }
         let goal = pokedexGoal(s)
@@ -164,7 +164,11 @@ extension GameStore {
         let day = data.day - s.startDay + 1
         let names = new.prefix(3).map { "\(Pokedex.name($0)) \(got[$0] == true ? "pulled" : "bought")" }.joined(separator: ", ")
         let detail = new.isEmpty ? ", no new Pokémon" : ", +\(new.count) (\(names)\(new.count > 3 ? ", and more" : ""))"
-        let subject = finale ? "\(s.name): complete, \(goal.count) of \(goal.count)" : "\(s.name), day \(day): \(got.count) of \(goal.count)\(detail)"
+        var subject = finale ? "\(s.name): complete, \(goal.count) of \(goal.count)" : "\(s.name), day \(day): \(got.count) of \(goal.count)\(detail)"
+        if let wheel = rip.flatMap({ wheelOutcome(s, rip: $0) }) {
+            quality = wheel.quality(quality)
+            if !finale { subject = "\(s.name), day \(day): \(wheel.says). \(got.count) of \(goal.count)\(detail). \(wheel.tail)" }
+        }
         let post = postShort(seriesID: s.id, subject: subject, quality: quality, long: finale, finale: finale, sponsored: sponsored)
         guard post != nil else { return nil }
         data.shorts.series[si].dexNew = []

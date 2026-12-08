@@ -31,6 +31,7 @@ final class GameTests {
         timed("shorts", shorts)
         timed("newFormats", newSeriesFormats)
         timed("challengeRules", challengeRules)
+        timed("wheelMode", wheelMode)
         timed("listings", listings)
         timed("psa", psaBills)
         timed("upcharges", psaUpcharges)
@@ -2778,6 +2779,188 @@ final class GameTests {
         if let s = store.series(.masterSet) { store.endSeries(s.id, quit: false) }
         store.startMasterSetSeries(slug, rules: ChallengeRules(floor: "Mega Hyper Rare"))
         check(store.series(.masterSet) == nil, "a chase with no slot under the floor started")
+    }
+
+    // MARK: - Wheel mode (docs/59-wheel-challenges.md)
+
+    private func wheelMode() {
+        fresh()
+        store.data.social.authenticity = 0.5
+        let gengar = 94
+        let gengarPrint = SetLibrary.set("151").prints.first { Pokedex.dex(for: $0.name) == [gengar] && $0.rarity != "Common" }
+
+        // A series with no wheel mode works as before: no spin, no wheel line, no wheel recording.
+        store.startPokedex(goal: "Kanto", rules: ChallengeRules())
+        guard let plain = store.series(.pokedex) else { return check(false, "the plain Pokédex did not start") }
+        check(!store.isWheel(plain) && !store.needsSpin(plain) && store.wheelReady(plain) && store.spinWheel(plain.id) == nil,
+              "a Pokédex with no wheel mode has a wheel")
+        let box = SetLibrary.catalog.first { $0.packs > 0 && !$0.packSlugs.isEmpty && ($0.pools ?? []).isEmpty }
+        if let box, let item = store.addTestProduct(box.id) {
+            check(!store.recordableSeries([item]).contains(.pokedex) && store.wheelOutcome(plain, rip: RipEpisode(packs: 1, spent: 0, bestValue: 0, bestName: "", hitCardID: nil)) == nil,
+                  "a Pokédex with no wheel mode takes a wheel rip")
+            store.data.sealed.removeAll { $0.id == item.id }
+        }
+        let plainPost = store.postPokedexEpisode()
+        check(plainPost?.subject?.contains("the wheel says") == false && plainPost?.subject?.contains("day 1") == true, "a plain Pokédex episode line changed: \(plainPost?.subject ?? "no post")")
+        if let s = store.series(.pokedex) { store.endSeries(s.id, quit: false) }
+
+        // The suffix and an old save: the new field is optional.
+        check(ChallengeRules(wheel: .to30).suffix == " (wheel 10–30)" && ChallengeRules(wheel: .tillHit).suffix == " (rip till you hit)", "the wheel suffix is wrong")
+        let oldRules = #"{"floor":"Any card","promos":true,"pullsOnly":false}"#
+        check((try? JSONDecoder().decode(ChallengeRules.self, from: Data(oldRules.utf8)))?.wheel == nil, "rules from before wheel mode did not load")
+
+        // The Pokédex in wheel mode: the spin holds for the day, and the next day resets it.
+        store.data.day += 1
+        let rules = ChallengeRules(wheel: .to30)
+        store.startPokedex(goal: "Kanto", rules: rules)
+        guard let dex = store.series(.pokedex) else { return check(false, "the wheel Pokédex did not start") }
+        check(store.isWheel(dex) && store.needsSpin(dex) && !store.wheelReady(dex) && dex.name == "Kanto Pokédex (wheel 10–30)", "the wheel Pokédex is wrong: \(dex.name)")
+        guard let first = store.spinWheel(dex.id) else { return check(false, "the wheel did not spin") }
+        let goal = store.pokedexGoal(dex)
+        check(first.day == store.day && first.respins == 0 && (10...30).contains(first.packs) && first.dex.map(goal.contains) == true,
+              "the spin is wrong: \(first)")
+        check(store.spinWheel(dex.id) == first && store.currentSpin(store.series(.pokedex) ?? dex) == first, "a second spin changed the spin of the day")
+        check(store.wheelReady(store.series(.pokedex) ?? dex), "a spin did not make the series ready to record")
+        store.data.day += 1
+        check(store.currentSpin(store.series(.pokedex) ?? dex) == nil && !store.wheelReady(store.series(.pokedex) ?? dex), "the spin held into the next day")
+        guard let next = store.spinWheel(dex.id), next.day == store.day, next.respins == 0 else { return check(false, "the next day did not spin again") }
+
+        // The re-spin: the first is free, and the second costs authenticity. The packs stay.
+        let before = store.data.social.authenticity
+        guard let one = store.spinWheel(dex.id, respin: true) else { return check(false, "the first re-spin did not run") }
+        check(one.respins == 1 && one.dex != next.dex && one.packs == next.packs && store.data.social.authenticity == before, "the first re-spin is wrong or it cost authenticity: \(one)")
+        check(!store.respinFree(store.series(.pokedex) ?? dex), "a second re-spin is free")
+        guard let two = store.spinWheel(dex.id, respin: true) else { return check(false, "the second re-spin did not run") }
+        check(two.respins == 2 && abs(store.data.social.authenticity - (before - Balance.wheelRespinAuthenticity)) < 0.0001, "the second re-spin did not cost 0.02 authenticity")
+
+        // The counting packs of a Pokédex: packs of a set with a card of the target under the rules.
+        guard var index = store.data.shorts.series.firstIndex(where: { $0.format == .pokedex }) else { return }
+        store.data.shorts.series[index].spin = WheelSpin(day: store.day, dex: gengar, packs: 12)
+        var series = store.data.shorts.series[index]
+        let sets = Set(Pokedex.sets(for: gengar, rules: rules))
+        check(!sets.isEmpty && store.wheelSets(series, store.currentSpin(series)) == sets, "the Pokédex counting sets are wrong")
+        let inside = SetLibrary.catalog.first { $0.packs > 0 && !$0.packSlugs.isEmpty && ($0.pools ?? []).isEmpty && $0.packSlugs.allSatisfy(sets.contains) }
+        let outside = SetLibrary.catalog.first { $0.packs > 0 && !$0.packSlugs.isEmpty && ($0.pools ?? []).isEmpty && $0.packSlugs.allSatisfy { !sets.contains($0) } }
+        guard let inside, let outside, let inItem = store.addTestProduct(inside.id), let outItem = store.addTestProduct(outside.id) else {
+            return check(false, "no counting product or no other product for the sourcing test")
+        }
+        check(store.wheelPackCount(inItem, sets: sets) == inside.packs && store.wheelPackCount(outItem, sets: sets) == 0, "a product counts the wrong packs")
+        check(store.wheelPacksInHand(series, store.currentSpin(series)) == inside.packs, "the packs in hand count a product that does not count")
+        check(store.wheelShortfall(series, store.currentSpin(series)) == max(0, 12 - inside.packs), "the shortfall is wrong")
+        check(store.wheelRecordable(series, [inItem]) && !store.wheelRecordable(series, [inItem, outItem]) && !store.wheelRecordable(series, [outItem]),
+              "the wheel records a product that does not count")
+        check(store.recordableSeries([inItem]).contains(.pokedex) && !store.recordableSeries([outItem]).contains(.pokedex), "Record & Rip lists the wrong series")
+
+        // A rip for the Pokédex is Hits only, so the nav starts it that way.
+        let nav = AppNav()
+        nav.startRip([inItem], recording: [.pokedex])
+        check(nav.rip?.hitsOnly == true, "a wheel rip is not Hits only")
+        nav.rip = nil
+        nav.startRip([inItem], recording: [.pnl])
+        check(nav.rip?.hitsOnly == false, "a recorded P&L rip changed")
+        nav.rip = nil
+
+        // The episode: a hit, an exact match, packs over the wheel, and a partial episode.
+        guard let gp = gengarPrint, let slug = sets.first else { return check(false, "no Gengar card for the episode test") }
+        let miss = RipPackPulls(slug: slug, prints: [])
+        let hitPack = RipPackPulls(slug: slug, prints: [gp])
+        func rip(_ pulls: [RipPackPulls]) -> RipEpisode { RipEpisode(packs: pulls.count, spent: 0, bestValue: 0, bestName: "", hitCardID: nil, pulls: pulls) }
+        let exact = store.wheelOutcome(series, rip: rip(Array(repeating: miss, count: 12)))
+        check(exact?.opened == 12 && exact?.over == 0 && exact?.share == 1 && exact?.hit == false && exact?.quality(1.0) == 1.0, "an exact miss changes the quality: \(String(describing: exact))")
+        check(exact?.says == "the wheel says Gengar and 12 packs" && exact?.tail == "No Gengar.", "the miss line is \(exact?.says ?? "") / \(exact?.tail ?? "")")
+        let hit = store.wheelOutcome(series, rip: rip(Array(repeating: miss, count: 3) + [hitPack] + Array(repeating: miss, count: 8)))
+        check(hit?.hit == true && abs((hit?.quality(1.0) ?? 0) - 1.6) < 0.0001 && hit?.tail == "Got Gengar.", "a hit does not add 0.6: \(String(describing: hit))")
+        let over = store.wheelOutcome(series, rip: rip(Array(repeating: miss, count: 15)))
+        check(over?.over == 3 && abs((over?.quality(1.0) ?? 0) - 0.91) < 0.0001, "3 packs over did not take 0.09 off: \(String(describing: over?.quality(1.0)))")
+        let part = store.wheelOutcome(series, rip: rip(Array(repeating: miss, count: 9)))
+        check(part?.share == 0.75 && abs((part?.quality(1.0) ?? 0) - 0.75) < 0.0001 && part?.tail.hasSuffix("I only found 9 of the 12 packs.") == true, "a partial episode is wrong: \(String(describing: part))")
+        let low = store.wheelOutcome(series, rip: rip(Array(repeating: miss, count: 3)))
+        check(low?.share == Balance.wheelMinShare, "a partial episode went below one half: \(String(describing: low?.share))")
+        // Packs of a set that does not count do not count as opened.
+        let other = RipPackPulls(slug: "prismatic-evolutions", prints: [])
+        check(store.wheelOutcome(series, rip: rip([other, hitPack]))?.opened == (sets.contains("prismatic-evolutions") ? 2 : 1), "a pack of another set counted")
+
+        // A hit of a Pokémon that the Pokédex already has is not a hit.
+        check(store.wheelOutcome(series, rip: RipEpisode(packs: 1, spent: 0, bestValue: 0, bestName: "", hitCardID: nil, pulls: [hitPack], known: ["d:\(gengar)"]))?.hit == false,
+              "a Pokémon that the Pokédex had counted as a hit")
+
+        // The episode post: the line and the quality.
+        index = store.data.shorts.series.firstIndex { $0.format == .pokedex } ?? index
+        series = store.data.shorts.series[index]
+        let post = store.postPokedexEpisode(rip: rip(Array(repeating: miss, count: 9)))
+        check(post?.subject?.contains("the wheel says Gengar and 12 packs") == true && post?.subject?.contains("I only found 9 of the 12 packs.") == true && post?.subject?.contains("No Gengar.") == true,
+              "the wheel episode line is \(post?.subject ?? "no post")")
+        if let s = store.series(.pokedex) { store.endSeries(s.id, quit: false) }
+
+        // Rip till you hit: no pack wheel, and the pack of the first hit.
+        store.data.day += 1
+        store.startPokedex(goal: "Kanto", rules: ChallengeRules(wheel: .tillHit))
+        guard let till = store.series(.pokedex), let spin = store.spinWheel(till.id) else { return check(false, "the Rip till you hit Pokédex did not spin") }
+        check(spin.packs == 0 && spin.dex != nil && !store.hasPackWheel(till) && store.hasTargetWheel(till), "Rip till you hit has a pack wheel: \(spin)")
+        guard let t = store.data.shorts.series.firstIndex(where: { $0.id == till.id }) else { return }
+        store.data.shorts.series[t].spin = WheelSpin(day: store.day, dex: gengar, packs: 0)
+        let tillSeries = store.data.shorts.series[t]
+        let stopped = store.wheelOutcome(tillSeries, rip: rip([miss, miss, hitPack, miss, hitPack]))
+        check(stopped?.hit == true && stopped?.hitPack == 3 && stopped?.opened == 5 && stopped?.over == 0 && stopped?.tail == "Got Gengar on pack 3.", "Rip till you hit did not stop at the hit: \(String(describing: stopped))")
+        let ran = store.wheelOutcome(tillSeries, rip: rip([miss, miss, miss]))
+        check(ran?.hit == false && ran?.tail == "No Gengar in 3 packs." && ran?.share == 1, "Rip till you hit with no hit is wrong: \(String(describing: ran))")
+        if let s = store.series(.pokedex) { store.endSeries(s.id, quit: false) }
+
+        // The Pokémon master set: the wheel picks a set with a missing slot. Its packs count.
+        store.data.day += 1
+        let umbreon = 197
+        let open = ChallengeRules(wheel: .to10)
+        store.startPokemonMasterSet(umbreon, rules: open)
+        guard let pm = store.pokemonSetSeries(), let pmSpin = store.spinWheel(pm.id) else { return check(false, "the Pokémon master set did not spin") }
+        let slots = Pokedex.slots(for: umbreon, rules: open)
+        check(pmSpin.slug.map { slug in slots.contains { $0.slug == slug } } == true && pmSpin.dex == nil && (1...10).contains(pmSpin.packs), "the Pokémon set spin is wrong: \(pmSpin)")
+        check(store.wheelSets(store.pokemonSetSeries() ?? pm, pmSpin) == [pmSpin.slug ?? ""], "the Pokémon master set counts the wrong sets")
+        // Fill every slot of the set of the spin: no set is missing a slot, so wheel 1 has nothing to spin to.
+        if let slug = pmSpin.slug, let target = slots.first(where: { $0.slug == slug }), let i = store.data.shorts.series.firstIndex(where: { $0.id == pm.id }) {
+            let pmSeries = store.data.shorts.series[i]
+            let pmHit = store.wheelOutcome(pmSeries, rip: rip([RipPackPulls(slug: slug, prints: [target.print])]))
+            check(pmHit?.hit == true && pmHit?.tail.hasPrefix("Got a new Umbreon.") == true, "a missing slot of the set was not a hit: \(String(describing: pmHit))")
+            let dupe = store.wheelOutcome(pmSeries, rip: RipEpisode(packs: 1, spent: 0, bestValue: 0, bestName: "", hitCardID: nil,
+                                                                    pulls: [RipPackPulls(slug: slug, prints: [target.print])], known: ["s:" + target.key]))
+            check(dupe?.hit == false, "a filled slot was a hit")
+            let elsewhere = slots.first { $0.slug != nil && $0.slug != slug }
+            if let elsewhere, let other = elsewhere.slug {
+                check(store.wheelOutcome(pmSeries, rip: rip([RipPackPulls(slug: other, prints: [elsewhere.print])]))?.opened == 0, "a pack of another set counted for the Pokémon set")
+            }
+        }
+        if let s = store.pokemonSetSeries() { store.endSeries(s.id, quit: false) }
+
+        // The set master set: no wheel 1, a pack wheel; Rip till you hit has no wheel at all.
+        store.data.day += 1
+        let setSlug = "prismatic-evolutions"
+        store.startMasterSet(setSlug)
+        store.startMasterSetSeries(setSlug, rules: ChallengeRules(wheel: .to40))
+        guard let chase = store.series(.masterSet), let chaseSpin = store.spinWheel(chase.id) else { return check(false, "the set master set did not spin") }
+        check(chaseSpin.dex == nil && chaseSpin.slug == nil && (20...40).contains(chaseSpin.packs) && !store.hasTargetWheel(chase) && store.spinWheel(chase.id, respin: true) == nil,
+              "the set master set has a wheel 1: \(chaseSpin)")
+        check(store.wheelSets(chase, chaseSpin) == [setSlug], "the set master set counts the wrong sets")
+        check(store.wheelOutcome(chase, rip: rip([RipPackPulls(slug: setSlug, prints: [])]))?.hit == false, "a set master set with a pack wheel has a target")
+        if let s = store.series(.masterSet) { store.endSeries(s.id, quit: false) }
+        store.data.day += 1
+        store.startMasterSetSeries(setSlug, rules: ChallengeRules(wheel: .tillHit))
+        guard let chaseTill = store.series(.masterSet), let slot = MasterSet.slots(setSlug).first else { return check(false, "the set master set in Rip till you hit did not start") }
+        check(!store.needsSpin(chaseTill) && store.wheelReady(chaseTill) && store.spinWheel(chaseTill.id) == nil, "a set master set in Rip till you hit has a spin")
+        let slotHit = store.wheelOutcome(chaseTill, rip: rip([RipPackPulls(slug: setSlug, prints: []), RipPackPulls(slug: setSlug, prints: [slot])]))
+        check(slotHit?.hit == true && slotHit?.hitPack == 2 && slotHit?.tail == "Got a new card on pack 2.", "any empty slot is not a hit: \(String(describing: slotHit))")
+        let filled = store.wheelOutcome(chaseTill, rip: RipEpisode(packs: 1, spent: 0, bestValue: 0, bestName: "", hitCardID: nil,
+                                                                   pulls: [RipPackPulls(slug: setSlug, prints: [slot])], known: ["c:" + MasterSet.key(slot)]))
+        check(filled?.hit == false && filled?.tail == "No new card in 1 pack.", "a filled slot was a hit: \(String(describing: filled?.tail))")
+        if let s = store.series(.masterSet) { store.endSeries(s.id, quit: false) }
+
+        // A Hits only rip shows every card of a god pack, the Energy card too.
+        let loose = SealedItem(setSlug: setSlug, name: "Test pack", packs: 1, paid: 5, acquired: .now, source: "Test", acquiredDay: store.day)
+        store.data.sealed.append(loose)
+        RipModel.forcedSpecial = "god"
+        let model = RipModel(items: [loose], store: store, hitsOnly: true)
+        model.startOpening()
+        check(model.special?.isGod == true && model.aside.isEmpty && model.stack.count == SetLibrary.set(setSlug).order?.count,
+              "a Hits only god pack hides cards: \(model.stack.count) shown, \(model.aside.count) aside")
+        RipModel.forcedSpecial = nil
     }
 
     // MARK: - Record today's episode (docs/32-short-form-video.md)

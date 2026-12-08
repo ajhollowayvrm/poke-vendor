@@ -146,6 +146,8 @@ struct ShortSeries: Codable, Identifiable, Hashable {
     var dexPokemon: Int?
     var slotGot: [String: Bool]?
     var slotNew: [String]?
+    /// Wheel mode: the spin of the day (Model/WheelChallenge.swift). Optional, so old saves still load.
+    var spin: WheelSpin?
 
     /// The last day of a P&L challenge.
     var lastDay: Int { startDay + dayLimit - 1 }
@@ -211,6 +213,17 @@ struct RipEpisode {
     let hitCardID: UUID?
     /// The market of all the pulls: the Opening Cool Stuff verdict.
     var pullValue = 0.0
+    /// The pulls of each pack in queue order, the promos of the products, and what the series had before the rip. Wheel
+    /// mode reads them (Model/WheelChallenge.swift).
+    var pulls: [RipPackPulls] = []
+    var extras: [CardPrint] = []
+    var known: Set<String> = []
+}
+
+/// The prints that one pack gave, with the set of the pack.
+struct RipPackPulls {
+    let slug: String
+    let prints: [CardPrint]
 }
 
 @MainActor
@@ -295,8 +308,8 @@ extension GameStore {
     /// Posts today's master set episode. New cards since the last episode and their value make a better episode, and so
     /// does a set that is close to done. The completed set is the finale, a long video, and the series ends.
     @discardableResult
-    func postMasterSetEpisode(sponsored: Bool = false) -> SocialPost? {
-        if series(.masterSet)?.dexPokemon != nil { return postPokemonSetEpisode(sponsored: sponsored) }
+    func postMasterSetEpisode(sponsored: Bool = false, rip: RipEpisode? = nil) -> SocialPost? {
+        if series(.masterSet)?.dexPokemon != nil { return postPokemonSetEpisode(sponsored: sponsored, rip: rip) }
         guard let s = series(.masterSet), let slug = s.setSlug, let si = seriesIndex(.masterSet) else { return nil }
         let finale = masterSetFinaleReady(s)
         let p = chaseProgress(s, slug: slug)
@@ -316,7 +329,11 @@ extension GameStore {
         let opened = s.packsSinceEpisode ?? 0
         let packs = opened > 0 ? ", \(opened) pack\(opened == 1 ? "" : "s")" : ""
         let detail = added > 0 ? ", +\(added) card\(added == 1 ? "" : "s") (\(pulledNew) pulled)" : ", no new cards"
-        let subject = finale ? "\(s.name): complete, \(p.total) of \(p.total)" : "\(s.name), day \(day): \(p.have) of \(p.total)\(detail)\(packs)"
+        var subject = finale ? "\(s.name): complete, \(p.total) of \(p.total)" : "\(s.name), day \(day): \(p.have) of \(p.total)\(detail)\(packs)"
+        if let wheel = rip.flatMap({ wheelOutcome(s, rip: $0) }) {
+            quality = wheel.quality(quality)
+            if !finale { subject = "\(s.name), day \(day): \(wheel.says). \(p.have) of \(p.total)\(detail)\(packs). \(wheel.tail)" }
+        }
         let post = postShort(seriesID: s.id, subject: subject, quality: quality, long: finale, finale: finale, sponsored: sponsored)
         guard post != nil else { return nil }
         // The episode's counts reset only after it is up, so a failed post loses nothing.
@@ -510,6 +527,10 @@ extension GameStore {
         }
         // Opening Cool Stuff features one item in each episode.
         if let s = series(.coolStuff), s.lastEpisodeDay != data.day, items.count == 1 { formats.append(.coolStuff) }
+        // A wheel series takes a rip of packs that count for today's spin (Model/WheelChallenge.swift).
+        for format in [SeriesFormat.pokedex, .masterSet] {
+            if let s = series(format), wheelRecordable(s, items) { formats.append(format) }
+        }
         return formats
     }
 

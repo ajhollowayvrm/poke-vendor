@@ -21,11 +21,21 @@ struct RecordEpisodeSheet: View {
 
     private var series: ShortSeries? { store.series(format) }
 
+    /// Wheel mode: the series is in wheel mode, so the sheet shows the spin and lists only the products that count.
+    private var wheel: Bool { series.map(store.isWheel) ?? false }
+    private var spin: WheelSpin? { series.flatMap(store.currentSpin) }
+    private var wheelSets: Set<String> { series.map { store.wheelSets($0, spin) } ?? [] }
+
+    /// The packs that count in the items picked.
+    private var pickedPacks: Int { chosen.reduce(0) { $0 + store.wheelPackCount($1, sets: wheelSets) } }
+
     /// Sealed items that can be in the rip: no status, not in the PC. For the P&L challenge, only items that are in
     /// it or can join it.
     private var stacks: [Stack] {
+        let sets = wheelSets
         let free = store.data.sealed.filter { $0.status == nil && !$0.setAside }
             .filter { format != .pnl || store.isChallengeItem($0.id) || store.challengeBlock($0.id) == nil }
+            .filter { !wheel || store.wheelPackCount($0, sets: sets) > 0 }
         let groups = Dictionary(grouping: free) { "\($0.productID ?? $0.setSlug)|\($0.name)" }
         return groups.map { key, items in
             Stack(id: key, name: items[0].name, image: SetLibrary.product(items[0].productID)?.image,
@@ -50,6 +60,7 @@ struct RecordEpisodeSheet: View {
         guard let series else { return "The series ended." }
         if series.lastEpisodeDay == store.day { return "Today's episode is up." }
         if store.burnedOut { return "You burned out. You can record again on \(store.burnoutEndText)." }
+        if wheel, !store.wheelReady(series) { return "Spin the wheel first." }
         if chosen.isEmpty { return "Pick something to rip." }
         if format == .coolStuff, chosen.count != 1 { return "Opening Cool Stuff features one item. Pick one." }
         return nil
@@ -58,13 +69,16 @@ struct RecordEpisodeSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                if wheel, let series { wheelSection(series) }
                 Section {
                     if stacks.isEmpty {
-                        Text("You have no sealed product to rip.").foregroundStyle(Theme.muted)
+                        Text(wheel ? "You have no sealed product with packs that count." : "You have no sealed product to rip.").foregroundStyle(Theme.muted)
                     }
                     ForEach(stacks) { stack in row(stack) }
                 } footer: {
-                    Text(format == .pnl
+                    Text(wheel
+                         ? "The rip is Hits only: one tear opens every pack. The cards are yours, and the series counts them. Whole products open. Packs over the wheel lower the quality a little. Fewer packs make a weaker episode."
+                         : format == .pnl
                          ? "Items join the challenge before the rip. What you paid for each one is a cost of the challenge. The pulls and the bulk join too, at market."
                          : format == .coolStuff
                          ? "Pick one sealed item to open on camera. When the last pack is done, post the verdict from the summary: the pulls against the sealed price."
@@ -85,6 +99,7 @@ struct RecordEpisodeSheet: View {
                             .font(.caption.monospaced())
                             .foregroundStyle(Theme.muted)
                     }
+                    if wheel, !chosen.isEmpty { Text(packLine).font(.caption.monospaced()).foregroundStyle(Theme.muted) }
                     if let block, !chosen.isEmpty { Text(block).font(.caption).foregroundStyle(Theme.orange) }
                     Button {
                         let items = chosen
@@ -105,6 +120,40 @@ struct RecordEpisodeSheet: View {
         }
     }
 
+    /// For example "5 packs of 8: a weaker episode". A wheel with no number has no match line.
+    private var packLine: String {
+        let picked = pickedPacks
+        guard let needed = spin?.packs, needed > 0 else { return "\(WheelChallenge.packs(picked)) to open." }
+        if picked < needed { return "\(picked) of \(needed) packs: a weaker episode (x\(String(format: "%.2f", max(Balance.wheelMinShare, Double(picked) / Double(needed)))))." }
+        if picked > needed { return "\(picked) of \(needed) packs: \(picked - needed) over, -\(String(format: "%.2f", Double(picked - needed) * Balance.wheelOverPack)) quality." }
+        return "\(picked) of \(needed) packs: it matches the wheel."
+    }
+
+    /// The spin result, the packs in hand that count, and the shortfall.
+    private func wheelSection(_ series: ShortSeries) -> some View {
+        Section {
+            if let spin {
+                Text("The wheel says \(store.spinText(series, spin)).").font(.headline).foregroundStyle(Theme.cyan)
+                let have = store.wheelPacksInHand(series, spin)
+                if spin.packs > 0 {
+                    let short = store.wheelShortfall(series, spin)
+                    Text("Packs in hand that count: \(have) of \(spin.packs)").font(.caption.monospaced())
+                    if short > 0 {
+                        Text("\(short) short. Buy packs: a store run, a game shop, a show, or an online order. The spin holds until the end of today. Or record fewer packs: the episode is weaker.")
+                            .font(.caption).foregroundStyle(Theme.orange)
+                    }
+                } else {
+                    Text("Rip till you hit. Packs in hand that count: \(have)").font(.caption.monospaced())
+                }
+            } else if store.needsSpin(series) {
+                Text("Spin the wheel on the series card first.").foregroundStyle(Theme.orange)
+            } else {
+                Text("Rip till you hit: open packs until a card fills an empty slot. Packs in hand that count: \(store.wheelPacksInHand(series, nil))")
+                    .font(.caption)
+            }
+        }
+    }
+
     private func row(_ stack: Stack) -> some View {
         let n = picked[stack.id] ?? 0
         return HStack(spacing: 12) {
@@ -112,7 +161,7 @@ struct RecordEpisodeSheet: View {
                 .frame(width: 40, height: 52)
             VStack(alignment: .leading, spacing: 2) {
                 Text(stack.name).font(.subheadline).lineLimit(2)
-                Text("\(stack.items.count) in Inventory\(format == .pnl && n > 0 ? " · \(money(stack.items.prefix(n).reduce(0) { $0 + cost($1) }))" : "")")
+                Text("\(stack.items.count) in Inventory\(wheel ? " · \(store.wheelPackCount(stack.items[0], sets: wheelSets)) packs each" : "")\(format == .pnl && n > 0 ? " · \(money(stack.items.prefix(n).reduce(0) { $0 + cost($1) }))" : "")")
                     .font(.caption.monospaced())
                     .foregroundStyle(Theme.muted)
             }

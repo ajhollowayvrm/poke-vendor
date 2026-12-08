@@ -16,6 +16,7 @@ struct ShortsSection: View {
     @State private var dexOpen = false
     @State private var pokemonOpen = false
     @State private var keepOpen = false
+    @State private var spinning: SpinRequest?
 
     var body: some View {
         DetailBox(title: "Shorts") {
@@ -56,6 +57,7 @@ struct ShortsSection: View {
         .sheet(isPresented: $dexOpen) { PokedexSheet() }
         .sheet(isPresented: $pokemonOpen) { PokemonSetSheet() }
         .sheet(isPresented: $keepOpen) { CoolKeepSheet(sponsored: sponsored) { report($0) } }
+        .fullScreenCover(item: $spinning) { WheelSpinView(request: $0) }
         .sheet(isPresented: Binding(get: { recordFor != nil }, set: { if !$0 { recordFor = nil } }), onDismiss: startRecordedRip) {
             if let recordFor {
                 RecordEpisodeSheet(format: recordFor) { toRip = ($0, recordFor) }
@@ -125,6 +127,7 @@ struct ShortsSection: View {
                     Text("\(got.count) of \(size) · \(got.values.filter { $0 }.count) pulled\(new.isEmpty ? "" : " · +\(new.count) since the last episode")")
                         .font(.caption.monospaced()).foregroundStyle(Theme.muted)
                     Button("Open the slots") { pokemonOpen = true }.font(.caption)
+                    wheelBlock(s)
                 } else if let slug = s.setSlug {
                     let p = store.chaseProgress(s, slug: slug)
                     let added = max(0, p.have - (s.lastHave ?? p.have))
@@ -132,8 +135,12 @@ struct ShortsSection: View {
                     let packs = s.packsSinceEpisode ?? 0
                     Text("\(p.have) of \(p.total) · binder \(money(p.value))\(added > 0 ? " · +\(added) since the last episode" : "")\(packs > 0 ? " · \(packs) packs" : "")")
                         .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    wheelBlock(s)
                 }
-                postBlock(s, finale: store.masterSetFinaleReady(s)) { store.postMasterSetEpisode(sponsored: sponsored) }
+                // A wheel series posts its episode from a recorded rip. Only the finale posts from the card.
+                if !store.isWheel(s) || store.masterSetFinaleReady(s) {
+                    postBlock(s, finale: store.masterSetFinaleReady(s)) { store.postMasterSetEpisode(sponsored: sponsored) }
+                }
             case .pokedex:
                 let goal = store.pokedexGoal(s)
                 let got = s.dexGot ?? [:]
@@ -142,7 +149,10 @@ struct ShortsSection: View {
                 Text("\(got.count) of \(goal.count) · \(got.values.filter { $0 }.count) pulled\(new.isEmpty ? "" : " · +\(new.count) since the last episode")")
                     .font(.caption.monospaced()).foregroundStyle(Theme.muted)
                 Button("Open the Pokédex") { dexOpen = true }.font(.caption)
-                postBlock(s, finale: store.pokedexFinaleReady(s, goalCount: goal.count)) { store.postPokedexEpisode(sponsored: sponsored) }
+                wheelBlock(s)
+                if !store.isWheel(s) || store.pokedexFinaleReady(s, goalCount: goal.count) {
+                    postBlock(s, finale: store.pokedexFinaleReady(s, goalCount: goal.count)) { store.postPokedexEpisode(sponsored: sponsored) }
+                }
             case .coolStuff:
                 Text("\(s.episodes) item\(s.episodes == 1 ? "" : "s") featured · \((s.keptIDs ?? []).count) kept sealed")
                     .font(.caption.monospaced()).foregroundStyle(Theme.muted)
@@ -180,6 +190,45 @@ struct ShortsSection: View {
             episodeUp
         } else if let block {
             Text(block).font(.caption2).foregroundStyle(Theme.muted)
+        }
+    }
+
+    /// Wheel mode: the spin of the day, the packs in hand, the re-spin, and the record button.
+    @ViewBuilder private func wheelBlock(_ s: ShortSeries) -> some View {
+        if store.isWheel(s) {
+            let spin = store.currentSpin(s)
+            let today = s.lastEpisodeDay == store.day
+            VStack(alignment: .leading, spacing: 4) {
+                if let spin {
+                    Text("The wheel says \(store.spinText(s, spin)).").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.cyan)
+                    let have = store.wheelPacksInHand(s, spin)
+                    if spin.packs > 0 {
+                        let short = store.wheelShortfall(s, spin)
+                        Text("Packs in hand that count: \(have) of \(spin.packs)\(short > 0 ? ". \(short) short: buy more, or record fewer for a weaker episode." : ".")")
+                            .font(.caption).foregroundStyle(short > 0 ? Theme.orange : Theme.muted)
+                    } else {
+                        Text("Rip till you hit. Packs in hand that count: \(have). Open them until you pull the target.").font(.caption).foregroundStyle(Theme.muted)
+                    }
+                    if store.hasTargetWheel(s), !today {
+                        Button(store.respinFree(s) ? "Re-spin the target (free)" : "Re-spin the target (\(Balance.wheelRespinAuthenticity.formatted()) authenticity)") {
+                            spinning = SpinRequest(seriesID: s.id, respin: true)
+                        }
+                        .font(.caption)
+                    }
+                } else if store.needsSpin(s) {
+                    if !today {
+                        Button { spinning = SpinRequest(seriesID: s.id, respin: false) } label: {
+                            Label("Spin the wheel", systemImage: "arrow.triangle.2.circlepath").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(Theme.cyan)
+                    }
+                } else {
+                    Text("Rip till you hit. Open packs of the set until a card fills an empty slot. Packs in hand that count: \(store.wheelPacksInHand(s, nil)).")
+                        .font(.caption).foregroundStyle(Theme.muted)
+                }
+                if today { episodeUp } else if store.wheelReady(s) { recordButton(s.format) }
+            }
         }
     }
 
@@ -405,6 +454,7 @@ struct RipEpisodeButtons: View {
     @State private var posted: SocialPost?
     @State private var pnlPosted: SocialPost?
     @State private var coolPosted: SocialPost?
+    @State private var wheelPosted: [SeriesFormat: SocialPost] = [:]
 
     var body: some View {
         if let rip = model.episode {
@@ -417,6 +467,7 @@ struct RipEpisodeButtons: View {
                 ripUntil(rip)
                 pnl(rip)
                 cool(rip)
+                ForEach([SeriesFormat.pokedex, .masterSet].filter { model.recording.contains($0) }, id: \.self) { wheel($0, rip) }
             }
         }
     }
@@ -470,6 +521,28 @@ struct RipEpisodeButtons: View {
             }
             .buttonStyle(.borderedProminent)
             .tint(item.worthIt(rip.pullValue) ? Theme.green : Theme.orange)
+            .disabled(block != nil)
+            if let block { Text(block).font(.caption2).foregroundStyle(Theme.muted) }
+        }
+    }
+
+    /// A rip filmed for a wheel series posts the episode of the day: the pulls, the target, and the packs against the wheel.
+    @ViewBuilder private func wheel(_ format: SeriesFormat, _ rip: RipEpisode) -> some View {
+        if let post = wheelPosted[format] {
+            result("Episode up", post)
+        } else if let s = store.series(format), let outcome = store.wheelOutcome(s, rip: rip) {
+            let finale = format == .pokedex ? store.pokedexFinaleReady(s) : store.masterSetFinaleReady(s)
+            let block = store.shortBlock(s, long: finale)
+            Text("\(outcome.says.prefix(1).uppercased() + outcome.says.dropFirst()). \(outcome.tail)")
+                .font(.caption)
+                .foregroundStyle(outcome.hit ? Theme.green : Theme.muted)
+            Button(finale ? "Post the finale: \(s.name)" : "Post to the series: \(s.name)") {
+                let post = format == .pokedex ? store.postPokedexEpisode(rip: rip) : store.postMasterSetEpisode(rip: rip)
+                wheelPosted[format] = post
+                if post != nil { if outcome.hit { Haptics.celebrate() } else { Haptics.hit() } }
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(outcome.hit || finale ? Theme.green : Theme.cyan)
             .disabled(block != nil)
             if let block { Text(block).font(.caption2).foregroundStyle(Theme.muted) }
         }

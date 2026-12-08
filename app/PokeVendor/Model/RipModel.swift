@@ -63,6 +63,10 @@ final class RipModel {
     private var combinedCost: Double?
     /// The cards outside the hit slots. They do not show, but the totals and the summary count them.
     private(set) var aside: [RipCard] = []
+    /// The prints that each pack gave, in queue order, and what the wheel series had before the first pack (wheel mode,
+    /// Model/WheelChallenge.swift).
+    private var packPulls: [RipPackPulls] = []
+    private var knownBefore: Set<String> = []
     /// Hits only: the pack of each card, by queue order from 0. The stack keeps every pack together.
     private var packOf: [UUID: Int] = [:]
     /// Hits only: the place of each card in the face-up stack.
@@ -267,7 +271,7 @@ final class RipModel {
                 .max { $0.market < $1.market }
         }
         return RipEpisode(packs: queue.count, spent: ripPaid, bestValue: best?.market ?? 0, bestName: best?.name ?? "no hit",
-                          hitCardID: hit?.id, pullValue: ripValue)
+                          hitCardID: hit?.id, pullValue: ripValue, pulls: packPulls, extras: packExtras, known: knownBefore)
     }
 
     func postPull(_ card: RipCard) -> SocialPost? {
@@ -410,6 +414,7 @@ final class RipModel {
     /// slots go aside, and the hit slots of all the packs make one stack in queue order (docs/18, Hits only).
     private func openAll() {
         let packs = Array(queue[packIndex...])
+        noteWheelBaseline()
         var extras: [CardPrint] = []
         for pack in packs where pack.unbox && !unboxed.contains(pack.sourceID) {
             unboxed.insert(pack.sourceID)
@@ -428,15 +433,17 @@ final class RipModel {
             extras += store?.commitPack(from: pack.sourceID, setSlug: pack.setSlug, paidPerPack: pack.paidPerPack,
                                         ripID: ripID, cards: built.cards, save: false) ?? []
             packCards[i] = built.cards
+            packPulls.append(RipPackPulls(slug: pack.setSlug, prints: built.cards.compactMap(\.print)))
             if built.resealed, !fakes.contains(where: { $0.sourceID == pack.sourceID }) { fakes.append(pack) }
             if firstSpecial == nil, let special = built.special {
                 firstSpecial = special
                 firstSpecialIndex = i
             }
             for card in built.cards { packOf[card.id] = i }
-            // A resealed pack holds only filler, so all of it goes aside. A god pack keeps every card.
-            hits += built.resealed ? [] : built.cards.filter(\.keptInHitsOnly)
-            bulk += built.resealed ? built.cards : built.cards.filter { !$0.keptInHitsOnly }
+            // A resealed pack holds only filler, so all of it goes aside. A god pack keeps every card, the Energy too.
+            let god = built.special?.isGod == true && !built.resealed
+            hits += built.resealed ? [] : god ? built.cards : built.cards.filter(\.keptInHitsOnly)
+            bulk += built.resealed ? built.cards : god ? [] : built.cards.filter { !$0.keptInHitsOnly }
         }
         for (i, card) in hits.enumerated() { rankOf[card.id] = i }
         godIndex = firstSpecial?.isGod == true ? firstSpecialIndex : nil
@@ -464,6 +471,12 @@ final class RipModel {
         ImageStore.shared.prefetch(stack.prefix(Self.window).compactMap(\.imageURL), upright: true)
     }
 
+    /// Wheel mode: what the series had before the first pack of the rip.
+    private func noteWheelBaseline() {
+        guard packPulls.isEmpty, recording.contains(where: { $0 == .pokedex || $0 == .masterSet }) else { return }
+        knownBefore = store?.wheelKnown(for: recording) ?? []
+    }
+
     /// Turning the stack over reverses its order. `remember` saves the choice for the next rip. Sift turns the
     /// cards up for itself and does not save it.
     func setFaceUp(_ value: Bool, remember: Bool = true) {
@@ -481,6 +494,8 @@ final class RipModel {
         if willCombine {
             openAll()
         } else if let pack = currentPack {
+            noteWheelBaseline()
+            packPulls.append(RipPackPulls(slug: pack.setSlug, prints: stack.compactMap(\.print)))
             let extras = store?.commitPack(from: pack.sourceID, setSlug: pack.setSlug, paidPerPack: pack.paidPerPack,
                                            ripID: ripID, cards: stack) ?? []
             if !extras.isEmpty { packExtras = extras }

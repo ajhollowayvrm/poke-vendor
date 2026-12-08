@@ -161,7 +161,9 @@ final class AppNav {
         // A closed case opens first (Model/Cases.swift). It never goes into a rip.
         let items = items.filter { !$0.isCase }
         guard !items.isEmpty else { return }
-        rip = RipSession(items: items, hitsOnly: hitsOnly && recording.isEmpty, recording: recording)
+        // A rip for a wheel series is always Hits only (docs/59-wheel-challenges.md). Other recorded rips are not.
+        let wheel = recording.contains { $0 == .pokedex || $0 == .masterSet }
+        rip = RipSession(items: items, hitsOnly: wheel || (hitsOnly && recording.isEmpty), recording: recording)
     }
 }
 

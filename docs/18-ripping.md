@@ -64,7 +64,8 @@ no stop rule. The player turns every hit by hand, face up.
   and a short note mark each new pack. Face down, each pack turns over
   on its own, and the packs stay in queue order.
 - **A god pack is the exception.** All its cards are hits, so it keeps
-  every card. Its moment plays right after its own tear, before the
+  every card, the Energy card too (fixed 2026-12-07: the Energy card used
+  to go aside). Its moment plays right after its own tear, before the
   stack comes out. Only that tear has the rainbow light. The moment
   does not play again in the stack.
 - A demigod pack is 3 cards like any other pack. Its moment plays when
@@ -81,6 +82,8 @@ no stop rule. The player turns every hit by hand, face up.
   of its cards go in the stack. The resealed banner still shows.
 - A live stream has no Hits only, because the viewers want to see
   every card.
+- A rip filmed for a wheel challenge is always Hits only
+  ([59-wheel-challenges.md](59-wheel-challenges.md)).
 
 ### Picking the mode
 

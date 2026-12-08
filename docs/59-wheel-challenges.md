@@ -1,7 +1,7 @@
-# 59. Challenge rules and the Pokémon master set
+# 59. Challenge rules, the Pokémon master set, and the wheels
 
-Built 2026-12-07 (phases 1 and 2 of [proposals/wheel-challenges.md](proposals/wheel-challenges.md)). The wheels, the pack
-sourcing, and the giveaway pile are not built yet.
+Built 2026-12-07 (phases 1 to 3 of [proposals/wheel-challenges.md](proposals/wheel-challenges.md)). The giveaway pile
+and the other number changes are not built yet.
 
 ## The rules
 
@@ -74,8 +74,73 @@ Any card, Illustration rare or better, and Special illustration rare or better, 
 | Charizard | 106 | 16 | 16 | 25 |
 | Pikachu | 183 | 16 | 15 | 44 |
 
+## Wheel mode
+
+Wheel mode is a start-time setting of `ChallengeRules` (`wheel`, a `PackRange`). The Pokédex challenge and both master set
+goals have it. The code is in `Model/WheelChallenge.swift`, `Social/WheelSpinView.swift`, and
+`Social/RecordEpisodeSheet.swift`. With wheel mode off, the series works as before.
+
+| Goal | Wheel 1 (target) | Wheel 2 |
+| --- | --- | --- |
+| Set master set | none | The pack count |
+| Pokémon master set | A set with a missing slot of the Pokémon | The pack count |
+| Pokédex | A missing Pokémon of the goal | The pack count |
+
+- **Pack ranges:** 1–10, 10–30, 20–40, and "Rip till you hit". Rip till you hit has no pack wheel. The player opens the
+  counting packs in hand. For a set master set, it has no wheel at all: the target is any empty slot.
+- **The spin** is on the series (`ShortSeries.spin`: the day, the Pokémon or set, the packs, and the re-spins used). It
+  holds until the end of the day. The next day, it is gone and the player spins again. A day with no episode is a missed
+  day, as before.
+- **The re-spin** spins wheel 1 again. It picks another target. The first re-spin of a day is free. Each later re-spin
+  costs 0.02 authenticity (`Balance.wheelRespinAuthenticity`). The pack count stays.
+- **The spin screen** (`WheelSpinView`) is a full-screen cover. The wheel turns, slows, and lands, with haptic ticks that
+  follow the slices, so they slow down. A hit haptic marks the result. It has no sound. With Reduce Motion, the wheel
+  lands at once. The result is saved before the wheel turns. Reading the sets of a Pokémon is slow, so the screen reads
+  the wheel 1 options off the main thread.
+- **Counting packs:** set master set, the packs of the set. Pokémon master set, the packs of the wheel 1 set. Pokédex, the
+  packs of every set that has a card of the target under the rules (`Pokedex.sets(for:rules:)`). A product counts the
+  packs of those sets in its contents (`wheelPackCount`). The player opens whole products. A closed case counts none.
+- **Record today's episode** shows the spin, the packs in hand that count, and the shortfall. It lists only the products
+  that count. With fewer packs than the wheel says, the player can record a partial episode. Inventory "Record & Rip"
+  lists a wheel series when every item counts.
+- **Every wheel rip is Hits only.** `AppNav.startRip` makes a rip for a wheel series Hits only. The rip keeps the cards
+  and the series counts them, as for any rip.
+- **The episode** comes from the recorded rip (`RipEpisode.pulls`, `known`). `wheelOutcome` counts the packs that count
+  and finds the first pack with a hit.
+
+| Event | Quality |
+| --- | --- |
+| A pull of the target | + 0.6, and a celebrate haptic |
+| Each pack over the wheel | - 0.03 |
+| A partial episode | x the share of the packs opened, at least x0.5 |
+| Any of them | The quality never goes below 0.2 |
+
+- **A hit** is a pull that fills an empty slot of the target. Pokédex: a card of the Pokémon that counts under the rules,
+  when the Pokédex had no card of it before the rip. Pokémon master set: a missing slot from the wheel 1 set. Set master
+  set in Rip till you hit: any empty slot. A set master set with a pack wheel has no target.
+- **Rip till you hit** has no wheel number, so it has no over-the-wheel penalty and no partial episode. The line says the
+  pack of the first hit. Hits only opens every pack at once, so the packs after the hit are open already. They count
+  for the series as usual. A run with no hit is still an episode.
+- **The episode line:** "Kanto Pokédex (wheel 10–30), day 12: the wheel says Gengar and 8 packs. 49 of 151, +1 (...). No
+  Gengar." A partial episode adds "I only found 4 of the 8 packs." Rip till you hit: "Got Gengar on pack 23." or "No
+  Gengar in 18 packs."
+- **A wheel series posts only from a recorded rip.** The card hides "Post today's episode". Only the finale can post from
+  the card.
+- **Old saves:** `ChallengeRules.wheel` and `ShortSeries.spin` are optional.
+
+### Hits only and the god pack
+
+The Hits only rip kept a card when it was in a hit slot or a hit. A god pack holds an Energy card, which is neither, so the
+Energy went aside and did not show. The rip now keeps every card of a god pack (`RipModel.openAll`), as docs/18 says.
+
 ## Tests
 
 `challengeRules` in `Hub/GameTests.swift`: the floor lists, the goal sizes, the size factors, the sizes above, the slot
 lists, an old series and its save, pulls only, promos on and off, the Pokémon master set (slot fill, episode, finale),
 and the chase with a floor.
+
+`wheelMode`: a series with no wheel mode, the suffix and an old save, the spin that holds for the day and resets the next
+day, the free first re-spin and the paid second one, the counting packs for each goal (a product that does not count is
+out), the Hits only start from the nav, the quality rules (hit, over, partial, the half floor), the episode line, Rip
+till you hit (the first hit pack, no hit), the Pokémon master set hit, the set master set in both modes, and a Hits only
+god pack that shows every card.

@@ -14,6 +14,17 @@ struct ChallengeRulesFields: View {
             Toggle("Promos count", isOn: $rules.promos)
         }
         Toggle("Pulls only", isOn: $rules.pullsOnly)
+        Toggle("Wheel mode", isOn: Binding(get: { rules.wheel != nil }, set: { rules.wheel = $0 ? (rules.wheel ?? .to10) : nil }))
+        if let range = rules.wheel {
+            Picker("Pack range", selection: Binding(get: { range }, set: { rules.wheel = $0 })) {
+                ForEach(PackRange.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+            }
+            Text(range == .tillHit
+                 ? "Each episode, open packs until you pull the target, or until your packs run out."
+                 : "Each episode, a wheel picks the number of packs. Another wheel picks the target.")
+                .font(.caption)
+                .foregroundStyle(Theme.muted)
+        }
     }
 }
 
