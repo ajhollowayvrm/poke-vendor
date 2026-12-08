@@ -23,10 +23,19 @@ struct FloorStage: View {
                             Text("Someone stops you").font(.headline).padding(.top, 8)
                             VisitorCard(visitor: approach, asking: nil, tool: store.data.centeringTool)
                             StashPanel(session: session, visitor: approach)
+                            DealButtons(session: session, visitor: approach, part: .more)
                         }
                         .padding(16)
                     }
-                    DealButtons(session: session, visitor: approach)
+                    VStack(spacing: 8) {
+                        DealButtons(session: session, visitor: approach, part: .pinned)
+                        Button(approach.intent == .sell ? "Pass" : "Decline") { withAnimation { session.decline() } }
+                            .buttonStyle(.bordered)
+                            .controlSize(.large)
+                            .padding(.horizontal, 16)
+                            .padding(.bottom, 12)
+                    }
+                    .pinnedFooter()
                 }
                 .background(Theme.background)
                 .transition(.move(edge: .bottom).combined(with: .opacity))

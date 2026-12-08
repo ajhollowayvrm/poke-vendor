@@ -7,9 +7,46 @@ extension View {
             .foregroundStyle(.black)
     }
 
+    /// A bar pinned to the bottom edge. It fills the full width with the page color and has a hairline on top.
+    /// Use it as the content of `safeAreaInset(edge: .bottom)`: the content above gets an inset of the bar height.
+    func pinnedFooter() -> some View {
+        frame(maxWidth: .infinity)
+            .background(Theme.background.ignoresSafeArea(edges: .bottom))
+            .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+    }
+
+    /// Disables the control and shows one muted line under it that says why. A nil reason leaves the control on.
+    func disabledWhy(_ reason: String?) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            disabled(reason != nil)
+            if let reason {
+                Text(reason).font(.caption).foregroundStyle(Theme.muted)
+            }
+        }
+    }
+
     /// A square frame in the line color. Cards and boxes use it.
     func framed() -> some View {
         overlay(Rectangle().stroke(Theme.line))
+    }
+}
+
+/// A small pill button. It looks small, and its hit area is at least 44 pt high and wide.
+/// It takes the color from `.tint`. `prominent` fills the pill and sets black text.
+struct PillStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+    var prominent = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 5)
+            .foregroundStyle(prominent ? AnyShapeStyle(Color.black) : AnyShapeStyle(.tint))
+            .background(Capsule().fill(prominent ? AnyShapeStyle(.tint) : AnyShapeStyle(.tint.opacity(0.2))))
+            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.55)
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
     }
 }
 
@@ -17,6 +54,19 @@ extension Binding where Value == Bool {
     /// True while `item` holds a value. Setting it to false clears `item`.
     init<Item: Sendable>(isPresent item: Binding<Item?>) {
         self.init(get: { item.wrappedValue != nil }, set: { if !$0 { item.wrappedValue = nil } })
+    }
+}
+
+extension View {
+    /// A fixed width for the icon at the start of a row, so the titles line up. It grows with the text size.
+    func iconColumn() -> some View { modifier(IconColumn()) }
+}
+
+private struct IconColumn: ViewModifier {
+    @ScaledMetric(relativeTo: .body) private var width = 32
+
+    func body(content: Content) -> some View {
+        content.frame(width: width)
     }
 }
 
@@ -29,7 +79,7 @@ struct ChevronRow: View {
 
     var body: some View {
         HStack {
-            Image(systemName: icon).foregroundStyle(Theme.cyan)
+            Image(systemName: icon).foregroundStyle(Theme.cyan).iconColumn()
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.subheadline.weight(.medium)).foregroundStyle(accent ? Theme.cyan : Theme.text)
                 Text(detail).font(.caption).foregroundStyle(Theme.muted)

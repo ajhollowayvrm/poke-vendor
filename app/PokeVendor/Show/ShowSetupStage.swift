@@ -116,7 +116,7 @@ struct SetupStage: View {
             .padding(16)
         }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .background(Theme.background)
+        .pinnedFooter()
     }
 
     /// A helper works the table while the player walks the floor (docs/20-card-shows.md, A helper at the table).

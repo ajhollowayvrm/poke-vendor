@@ -12,7 +12,7 @@ struct CoinFlipView: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.6).ignoresSafeArea()
+            Color.black.opacity(0.88).ignoresSafeArea()
             VStack(spacing: 20) {
                 SpinningCoin(angle: angle)
                     .frame(width: 140, height: 140)
@@ -25,11 +25,15 @@ struct CoinFlipView: View {
                 .opacity(landed ? 1 : 0)
                 Button("Continue", action: done)
                     .primaryButton()
-                    .tint(Theme.line)
+                    .tint(Theme.cyan)
+                    .controlSize(.large)
                     .opacity(landed ? 1 : 0)
                     .disabled(!landed)
             }
             .padding(24)
+            .frame(maxWidth: 320)
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.line))
         }
         .task {
             withAnimation(.easeOut(duration: 1.4)) { angle = target }

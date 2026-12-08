@@ -20,6 +20,9 @@ struct TableStage: View {
                         } else {
                             StashPanel(session: session, visitor: visitor)
                         }
+                        if visitor.event == nil, visitor.advice == nil, visitor.collection == nil {
+                            DealButtons(session: session, visitor: visitor, part: .more)
+                        }
                     } else {
                         Text("No one at your table.").font(.subheadline).foregroundStyle(Theme.muted).padding(.top, 40)
                     }
@@ -51,10 +54,14 @@ struct TableStage: View {
                         .padding(.horizontal, 16)
                         .padding(.bottom, 10)
                 } else {
-                    DealButtons(session: session, visitor: visitor)
+                    DealButtons(session: session, visitor: visitor, part: .pinned)
                 }
             }
             HStack(spacing: 10) {
+                if let visitor = session.visitor, visitor.event == nil, visitor.advice == nil, visitor.collection == nil {
+                    Button(visitor.intent == .sell ? "Pass" : "Decline") { withAnimation { session.decline() } }
+                        .buttonStyle(.bordered)
+                }
                 if session.venue.hasFloor {
                     Button("Walk the floor") { withAnimation { session.walkFloor() } }
                         .buttonStyle(.bordered)
@@ -70,8 +77,11 @@ struct TableStage: View {
                     .tint(Theme.orange)
             }
             .controlSize(.regular)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
             .padding(.horizontal, 16)
-            .padding(.bottom, session.venue.kind == .store && !quickShiftReady ? 4 : 16)
+            .padding(.vertical, 8)
+            .padding(.bottom, session.venue.kind == .store && !quickShiftReady ? 0 : 8)
             if session.venue.kind == .store, !quickShiftReady {
                 Text(session.current == nil ? "Quick shift: no buyer is at the counter." : "Quick shift: this buyer needs you.")
                     .font(.caption).foregroundStyle(Theme.muted)
@@ -80,7 +90,7 @@ struct TableStage: View {
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .background(Theme.background)
+        .pinnedFooter()
     }
 
     private var quickShiftReady: Bool { session.current.map(session.isRoutine) ?? false }
@@ -94,8 +104,6 @@ struct CounterSlider: View {
     /// True to start above the offer (a buyer), false to start below it (a seller).
     let startAbove: Bool
     let verb: String
-    let passTitle: String
-    let pass: () -> Void
     /// The final offer at the slider price, once for each visitor (docs/30-haggling-and-deal-reputation.md). Nil: none.
     var final: ((Double) -> Void)? = nil
     let send: (Double) -> Void
@@ -113,15 +121,11 @@ struct CounterSlider: View {
             Slider(value: $percent, in: range, step: 5)
                 .padding(.vertical, -4)
                 .onChange(of: percent) { _, _ in Haptics.tick(0.35) }
-            HStack(spacing: 8) {
-                Button { withAnimation { send(price) } } label: {
-                    Text("\(verb) \(money(price))").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(Theme.line)
-                Button { withAnimation { pass() } } label: { Text(passTitle).frame(maxWidth: .infinity) }
-                    .buttonStyle(.bordered)
+            Button { withAnimation { send(price) } } label: {
+                Text("\(verb) \(money(price))").frame(maxWidth: .infinity)
             }
+            .primaryButton()
+            .tint(Theme.cyan)
             if let final {
                 Button { withAnimation { final(price) } } label: {
                     Text("Final offer · \(money(price))").frame(maxWidth: .infinity)
@@ -225,15 +229,11 @@ struct TradeSlider: View {
                 Toggle("Add store credit instead · \(money(store.storeCreditOffer(cash: -cash)))", isOn: $credit)
                     .font(.caption)
             }
-            HStack(spacing: 8) {
-                Button { withAnimation { session.proposeTrade(valuing: percent, credit: credit && cash < 0) } } label: {
-                    Text("Propose").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(Theme.line)
-                Button { withAnimation { session.decline() } } label: { Text("Decline").frame(maxWidth: .infinity) }
-                    .buttonStyle(.bordered)
+            Button { withAnimation { session.proposeTrade(valuing: percent, credit: credit && cash < 0) } } label: {
+                Text("Propose").frame(maxWidth: .infinity)
             }
+            .primaryButton()
+            .tint(Theme.cyan)
         }
         .padding(10)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 10))
@@ -258,32 +258,58 @@ struct DealButtons: View {
         }
     }
 
+    /// `pinned`: the main button, in the footer. `more`: the other offers, in the scrolling content.
+    enum Part { case pinned, more }
+    let part: Part
+
     var body: some View {
+        if part == .pinned { pinnedBody } else { moreBody }
+    }
+
+    private var pinnedBody: some View {
         VStack(spacing: 8) {
+            switch visitor.intent {
+            case .buy:
+                if visitor.straight {
+                    // A straight buy: they pay the price on the item, and there is nothing to haggle (docs/38).
+                    primary("Ring it up · \(money(visitor.offer))", color: Theme.green) { session.accept() }
+                } else {
+                    primary("Sell for \(money(visitor.offer))", color: Theme.green) { session.accept() }
+                }
+            case .trade:
+                primary("Accept the trade", color: Theme.green) { session.accept() }
+            case .sell:
+                primary("Buy for \(money(visitor.offer))", color: Theme.cyan) { session.accept() }
+                    .disabledWhy(store.canAfford(visitor.offer) ? nil : "Not enough cash for this offer.")
+            }
+        }
+        .controlSize(.large)
+        .padding(.horizontal, 16)
+        .padding(.top, 10)
+    }
+
+    private var moreBody: some View {
+        VStack(spacing: 8) {
+            HStack {
+                Text("MORE OFFERS").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
+                Spacer()
+            }
             switch visitor.intent {
             case .buy:
                 let market = visitor.item == nil ? visitor.offer : visitor.buyItems.reduce(0) { $0 + $1.dealQuoted }
                 if visitor.straight {
-                    // A straight buy: they pay the price on the item, and there is nothing to haggle (docs/38).
-                    primary("Ring it up · \(money(visitor.offer))", color: Theme.green) { session.accept() }
                     giveToKidButton
-                    Button { withAnimation { session.decline() } } label: { Text("Decline").frame(maxWidth: .infinity) }
-                        .buttonStyle(.bordered)
+                    Text("This buyer pays the price on the item. There is nothing to haggle.").font(.caption).foregroundStyle(Theme.muted)
                 } else {
-                primary("Sell for \(money(visitor.offer))", color: Theme.green) { session.accept() }
-                flipRow
-                giveToKidButton
-                CounterSlider(market: market, offer: visitor.offer, range: 50...150, startAbove: true,
-                              verb: "Counter", passTitle: "Decline", pass: { session.decline() },
-                              final: visitor.finalUsed ? nil : { session.finalOffer($0) }) { session.counter($0) }
-                    .id(visitor.id)
+                    flipRow
+                    giveToKidButton
+                    CounterSlider(market: market, offer: visitor.offer, range: 50...150, startAbove: true, verb: "Counter",
+                                  final: visitor.finalUsed ? nil : { session.finalOffer($0) }) { session.counter($0) }
+                        .id(visitor.id)
                 }
             case .trade:
-                primary("Accept the trade", color: Theme.green) { session.accept() }
                 TradeSlider(session: session, visitor: visitor).id(visitor.id)
             case .sell:
-                primary("Buy for \(money(visitor.offer))", color: Theme.cyan) { session.accept() }
-                    .disabled(!store.canAfford(visitor.offer))
                 flipRow
                 if session.canPayCredit {
                     Button { withAnimation { session.acceptWithCredit() } } label: {
@@ -327,15 +353,12 @@ struct DealButtons: View {
                     .buttonStyle(.bordered)
                     .tint(Color(red: 0.7, green: 0.55, blue: 1))
                 }
-                CounterSlider(market: visitor.seenGoodsMarket, offer: visitor.offer, range: 30...110, startAbove: false,
-                              verb: "Offer", passTitle: "Pass", pass: { session.decline() },
+                CounterSlider(market: visitor.seenGoodsMarket, offer: visitor.offer, range: 30...110, startAbove: false, verb: "Offer",
                               final: visitor.finalUsed ? nil : { session.finalOffer($0) }) { session.counter($0) }
                     .id(visitor.id)
             }
         }
         .controlSize(.large)
-        .padding(.horizontal, 16)
-        .padding(.bottom, 10)
     }
 
     /// A coin flip for the deal: the visitor's offer to flip, or the player's offer (docs/20-card-shows.md, Coin flips).

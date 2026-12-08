@@ -130,7 +130,7 @@ struct RecordEpisodeSheet: View {
                     .disabled(block != nil)
                 }
                 .padding(16)
-                .background(.bar)
+                .pinnedFooter()
             }
         }
     }

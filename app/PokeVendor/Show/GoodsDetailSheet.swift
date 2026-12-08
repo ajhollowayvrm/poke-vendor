@@ -143,7 +143,7 @@ struct GoodsDetailSheet: View {
         }
         .controlSize(.large)
         .padding(16)
-        .background(Theme.background)
+        .pinnedFooter()
     }
 
     private func row(_ label: String, _ value: String, big: Bool = false, color: Color = Theme.text, note: String? = nil) -> some View {
