@@ -72,7 +72,15 @@ struct OwnStoreTripRow: View {
         let d = store.drive(from: from, to: .ownStore, hour: leaveHour, knowsEvents: store.hasUpgrade(.routePlanner))
         let block = here ? nil : store.departureBlock(to: .ownStore, leaving: leaveHour)
         ZoomButton(action: {
-            if store.goToOwnStore() { nav.path.append(.cardStore) } else { failed(block ?? "You cannot go now.") }
+            if store.data.activeStoreRun.map({ $0.index < $0.stops.count }) == true, !here {
+                // On a store run, the drive to the player's store ends the run, as in the Leave sheet.
+                store.endStoreTrip(to: .ownStore)
+                nav.storeRun = StoreRunSession()
+            } else if store.goToOwnStore() {
+                nav.path.append(.cardStore)
+            } else {
+                failed(block ?? "You cannot go now.")
+            }
         }) {
             HStack(spacing: 10) {
                 Image(systemName: "storefront").foregroundStyle(Theme.cyan)
@@ -109,7 +117,10 @@ struct StoreTripPicker: View {
 
     var body: some View {
         let here = store.location
-        let hour = store.data.hour
+        // On a store run, Go is the next stop of the run: the player leaves after the visit time at this stop.
+        let run = store.data.activeStoreRun
+        let onRun = run.map { $0.index < $0.stops.count } ?? false
+        let hour = onRun ? min(Balance.lateNightLimit, store.data.hour + store.currentVisitMinutes / 60) : store.data.hour
         let shops = LocalStore.allCases.sorted {
             store.drive(from: here, to: .store($0), hour: hour, knowsEvents: false).minutes
                 < store.drive(from: here, to: .store($1), hour: hour, knowsEvents: false).minutes
@@ -124,7 +135,17 @@ struct StoreTripPicker: View {
             VStack(spacing: 0) {
                 ForEach(shops, id: \.self) { s in
                     StoreTripRow(shop: s, leaveHour: hour, from: here) {
-                        if store.startStoreTrip(to: s) {
+                        if run != nil, !onRun {
+                            // The run is over and waits for its summary. The summary comes first.
+                            nav.storeRun = StoreRunSession()
+                        } else if onRun {
+                            if store.continueStoreTrip(to: s) {
+                                message = nil
+                                nav.storeRun = StoreRunSession()
+                            } else {
+                                message = store.departureBlock(to: .store(s), leaving: hour) ?? "You cannot go there now."
+                            }
+                        } else if store.startStoreTrip(to: s) {
                             message = nil
                             nav.storeRun = StoreRunSession()
                         } else {

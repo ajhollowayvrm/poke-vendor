@@ -21,15 +21,16 @@ struct SummaryStage: View {
                         StatCell(label: "Net cash", value: signedMoney(session.soldTotal - session.boughtTotal),
                                  color: session.soldTotal >= session.boughtTotal ? Theme.green : Theme.orange)
                     }
-                    if !session.trades.isEmpty {
+                    if !session.trades.isEmpty || !session.sold.isEmpty {
                         HStack(spacing: 0) {
+                            StatCell(label: "Sales profit", value: signedMoney(session.salesProfit),
+                                     color: session.salesProfit >= 0 ? Theme.green : Theme.orange)
                             StatCell(label: "Trades", value: signedMoney(session.tradeTotal),
                                      color: session.tradeTotal >= 0 ? Theme.green : Theme.orange)
                             StatCell(label: "Show result", value: signedMoney(session.showResult),
                                      color: session.showResult >= 0 ? Theme.green : Theme.orange)
-                            Spacer().frame(maxWidth: .infinity)
                         }
-                        Text("A trade counts what you got, plus any cash, less what you paid for what you gave.")
+                        Text("The show result is your profit. A sale counts its price less what you paid for the item. A trade counts what you got, plus any cash, less what you paid for what you gave. A buy is not a gain or a loss.")
                             .font(.caption)
                             .foregroundStyle(Theme.muted)
                     }

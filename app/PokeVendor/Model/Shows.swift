@@ -804,8 +804,8 @@ struct ShowItem: Identifiable, Hashable, Codable {
     var quoted: Double { market * (quoteRatio ?? 1) }
     /// What the player paid for the item: its cost basis. Nil for an item with no known cost, such as a pulled card.
     var paid: Double? = nil
-    /// What a trade counts the item at: its cost basis, or its quote when the cost is not known.
-    var basis: Double { paid ?? quoted }
+    /// What a trade counts the item at: its cost basis. An item with no known cost counts at $0, as on a sale receipt.
+    var basis: Double { paid ?? 0 }
     /// The shown spread of the quote, set with `quoteRatio`.
     var shownSpread: Double? = nil
     /// One plain pack: it sells at the pack price (docs/38-loose-packs-and-straight-buys.md).
@@ -1110,7 +1110,8 @@ final class ShowSession {
     var justBought: SealedItem?
     private var arrivals: [Double] = []
     private(set) var missed = 0
-    private(set) var sold: [(name: String, price: Double)] = []
+    /// Each sale, with the cost basis of the item that sold. Nil cost: not known (a pulled card, or a save from before).
+    private(set) var sold: [(name: String, price: Double, cost: Double?)] = []
     /// Register sales at the player's store: walk-ins who grab something small and pay (GameStore.registerCustomer).
     private(set) var registerCount = 0
     private(set) var registerTotal = 0.0
@@ -1261,7 +1262,7 @@ final class ShowSession {
         justBought = x.justBought
         arrivals = x.arrivals
         missed = x.missed
-        sold = x.sold.map { ($0.name, $0.price) }
+        sold = x.sold.map { ($0.name, $0.price, $0.cost) }
         bought = x.bought.map { ($0.name, $0.price) }
         trades = x.trades
         tradeValues = x.tradeValues ?? Array(repeating: nil, count: x.trades.count)
@@ -1294,7 +1295,7 @@ final class ShowSession {
                             stashBuys: stashBuys, vlogPosted: vlogPosted, bring: bring, packed: packed, table: table,
                             visitor: visitor, approach: approach, vendors: vendors, openVendorID: openVendorID,
                             justBought: justBought, arrivals: arrivals, missed: missed,
-                            sold: sold.map { .init(name: $0.name, price: $0.price) },
+                            sold: sold.map { .init(name: $0.name, price: $0.price, cost: $0.cost) },
                             bought: bought.map { .init(name: $0.name, price: $0.price) }, trades: trades,
                             walkedAway: walkedAway, foundNothing: foundNothing, stalePassed: stalePassed, pcPassed: pcPassed,
                             politePasses: politePasses, dealRep: dealRep, angryWalks: angryWalks, passedBy: passedBy,
@@ -1346,11 +1347,12 @@ final class ShowSession {
     /// What the trades gained or lost: the quotes of what the player got, less the cost basis of what they gave, plus
     /// the cash in the trades.
     var tradeTotal: Double { tradeValues.reduce(0) { $0 + ($1?.gain ?? 0) } }
-    /// The whole result of the visit: the cash from sales and buys, plus the trades. The cash part of a package trade
-    /// is in `bought` already, so it is added back once here and counted in its trade.
-    var showResult: Double {
-        soldTotal - boughtTotal + tradeValues.reduce(0) { $0 + ($1?.cashInBought ?? 0) } + tradeTotal
-    }
+    /// The profit of the sales: each price less the cost basis of the item. An item with no known cost counts at $0,
+    /// as on a sale receipt (Model/Sales.swift).
+    var salesProfit: Double { sold.reduce(0) { $0 + $1.price - ($1.cost ?? 0) } }
+    /// The P&L of the visit: the profit of the sales, plus the trades. A buy is not a gain or a loss: the item joins
+    /// the inventory at its price. The cash part of a package trade is in its trade.
+    var showResult: Double { salesProfit + tradeTotal }
 
     /// At the player's own store, the ask is the shelf price of the item.
     func asking(_ item: ShowItem) -> Double {
@@ -1644,7 +1646,7 @@ final class ShowSession {
         for one in items {
             let price = asking(one)
             store.sellAtShow(one, price: price, at: venue.name, method: pay.method)
-            sold.append((one.name, price))
+            sold.append((one.name, price, one.paid))
             table.removeAll { $0.id == one.id }
             if let fake = one.fake {
                 store.recordBadSale(item: one.name, channel: venue.name, price: price, fake: fake, known: one.fakeKnown,
@@ -2158,7 +2160,7 @@ final class ShowSession {
                 left -= part
                 store.sellAtShow(one, price: part, at: venue.name, method: pay.method)
                 if one.showcase { showcaseSales += 1 }
-                sold.append((one.name, part))
+                sold.append((one.name, part, one.paid))
                 table.removeAll { $0.id == one.id }
                 if let fake = one.fake {
                     store.recordBadSale(item: one.name, channel: venue.name, price: part, fake: fake, known: one.fakeKnown,
@@ -2740,7 +2742,7 @@ final class ShowSession {
         }
         for _ in 0..<count {
             for sale in store.registerCustomer(storeName: venue.name) {
-                sold.append((name: sale.name, price: sale.price))
+                sold.append((name: sale.name, price: sale.price, cost: table.first { $0.id == sale.id }?.paid))
                 table.removeAll { $0.id == sale.id }
                 registerCount += 1
                 registerTotal += sale.price
@@ -2850,7 +2852,7 @@ final class ShowSession {
         store.settleOnlineListing(item.id, name: item.name)       // the same step as `sellAtShow`
         store.giveAway(item.id, at: "to a kid at \(venue.name)")
         table.removeAll { $0.id == item.id }
-        sold.append(("\(item.name) (gift to a kid)", 0))           // shows in the summary and the vlog
+        sold.append(("\(item.name) (gift to a kid)", 0, item.paid))  // shows in the summary and the vlog; its cost is a loss
         store.kidGift(name: v.name, venue: venue.name)
         note = "The kid could not believe it. The parent took a photo."
         finish(minutes: .random(in: 3...6))
@@ -2880,7 +2882,7 @@ final class ShowSession {
     /// Sells one table item at a price, for a deal that lives in another file.
     func sellTableItem(_ item: ShowItem, price: Double) {
         store.sellAtShow(item, price: price, at: venue.name)
-        sold.append((item.name, price))
+        sold.append((item.name, price, item.paid))
         table.removeAll { $0.id == item.id }
         bring.remove(item.id)
     }
@@ -3267,7 +3269,7 @@ final class ShowSession {
             let part = i == mine.count - 1 ? left : Self.round(total * values[i] / sum)
             left -= part
             store.sellAtShow(item, price: part, at: venue.name, method: .cash)
-            sold.append((item.name, part))
+            sold.append((item.name, part, item.paid))
             // A fake that the vendor did not see can come out later, as with a trade (docs/14-counterfeit-risk.md).
             if let fake = item.fake {
                 store.recordBadSale(item: item.name, channel: vendor.name, price: part, fake: fake, known: item.fakeKnown,
@@ -3361,6 +3363,8 @@ struct ShowSessionSnapshot: Codable {
     struct Deal: Codable {
         var name: String
         var price: Double
+        /// The cost basis of a sold item. Optional, so old saves still load.
+        var cost: Double? = nil
     }
     var venue: Venue
     var show: CardShow?
@@ -3418,7 +3422,7 @@ struct ShowSessionSnapshot: Codable {
 
 /// The value of one trade at a visit, in the quotes that the player sees.
 struct TradeValue: Codable, Hashable {
-    /// The cost basis of what the player gave (its quote when the cost is not known), and the quote of what they got.
+    /// The cost basis of what the player gave ($0 when the cost is not known), and the quote of what they got.
     let gave: Double
     let got: Double
     /// The cash to the player: positive when the other side added cash, negative when the player did. A trade-in's

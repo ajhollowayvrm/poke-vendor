@@ -3960,9 +3960,17 @@ final class GameTests {
             // The item that the player gave counts at its cost basis, not at its quote.
             check(abs(value.gave - 150) < 0.01,
                   "a package trade counted the item at \(value.gave), not at its cost basis \(cheap.paid ?? -1)")
-            let expected = session.soldTotal - session.boughtTotal + 35 + session.tradeTotal
+            let expected = session.salesProfit + session.tradeTotal
             check(abs(session.showResult - expected) < 0.01 && abs(session.tradeTotal - value.gain) < 0.01,
                   "the visit's result counted the package cash twice or not at all (\(session.showResult) vs \(expected))")
+            // A sale counts its price less the cost basis: a $150 card sold for $160 is a $10 profit.
+            if let other = session.table.first(where: { stockIDs.contains($0.id) }) {
+                let before = session.salesProfit
+                session.sellTableItem(other, price: 160)
+                check(abs(session.salesProfit - before - 10) < 0.01, "a show sale did not count its cost basis (\(session.salesProfit - before))")
+            } else {
+                check(false, "the package test has no card left to sell")
+            }
         } else {
             check(false, "a package trade recorded no value")
         }

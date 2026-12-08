@@ -167,8 +167,8 @@ struct ShowDayView: View {
                     StatCell(label: "Cash", value: money(store.cash))
                 }
             }
-            if !session.trades.isEmpty {
-                Text("Trades \(signedMoney(session.tradeTotal)) · result \(signedMoney(session.showResult))")
+            if !session.trades.isEmpty || !session.sold.isEmpty {
+                Text("Profit: sales \(signedMoney(session.salesProfit)) · trades \(signedMoney(session.tradeTotal)) · result \(signedMoney(session.showResult))")
                     .font(.caption.monospaced())
                     .foregroundStyle(session.showResult >= 0 ? Theme.green : Theme.orange)
                     .frame(maxWidth: .infinity, alignment: .leading)

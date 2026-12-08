@@ -18,11 +18,26 @@ struct GoView: View {
             VStack(spacing: 12) {
                 header(here, hour: hour)
                 if let message { Banner(text: message, color: Theme.cyan, icon: "info.circle") }
+                if let run = store.data.activeStoreRun {
+                    ZoomButton(action: { nav.storeRun = StoreRunSession() }) {
+                        ChevronRow(icon: "car", title: "Back to your store run",
+                                   detail: run.index < run.stops.count ? "At \(run.stops[run.index].rawValue) · stop \(run.index + 1)" : "See the summary",
+                                   accent: true)
+                    }
+                    .buttonStyle(RowPressStyle())
+                }
                 VStack(spacing: 0) {
                     workRow(hour: hour)
                     if here != .home {
                         placeRow(.home, icon: "house", title: "Go home", detail: "End the trip", block: nil) {
-                            message = store.travel(to: .home) == nil ? (store.departureBlock(to: .home) ?? "You cannot go now.") : nil
+                            if let run = store.data.activeStoreRun {
+                                // On a store run, Go home ends the run and shows its summary.
+                                if run.index < run.stops.count { store.endStoreTripHome() }
+                                nav.storeRun = StoreRunSession()
+                                message = nil
+                            } else {
+                                message = store.travel(to: .home) == nil ? (store.departureBlock(to: .home) ?? "You cannot go now.") : nil
+                            }
                         }
                     }
                     eventRows
@@ -192,6 +207,11 @@ extension GameStore {
     @discardableResult
     func goToWork() -> Bool {
         guard worksToday, data.hour < Balance.workEnd, workBlock == nil else { return false }
+        // On a store run, the trip to work ends the run, as in the Leave sheet.
+        if let run = data.activeStoreRun, run.index < run.stops.count {
+            endStoreTripToWork()
+            return location == .job
+        }
         runWorkShift()
         return location == .job
     }
