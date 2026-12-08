@@ -134,7 +134,7 @@ extension RipView {
 
     func sendFront() {
         guard model.phase == .open, model.tuckingID == nil, liftID == nil, let card = model.stack.first else { return }
-        if dimOn { withAnimation(.easeOut(duration: 0.3)) { dimOn = false } }
+        if dimOn { setDim(false, .easeOut(duration: 0.3)) }
         let slow = model.mode == .normal && !Anim.reduced
         // A face-down medium or big hit flips in place first, so the player sees it at full size.
         if !model.faceUp, card.hitTier >= .medium, model.showcaseID != card.id {
@@ -163,13 +163,24 @@ extension RipView {
         withAnimation(.spring(response: 0.45, dampingFraction: 0.84)) { model.sendFrontToPile() }
     }
 
+    /// Turns the table dim on or off. The hit goes above the dim when the dim starts, and it goes back down only when
+    /// the dim has faded out.
+    func setDim(_ on: Bool, _ animation: Animation) {
+        if on {
+            dimRaised = true
+            withAnimation(animation) { dimOn = true }
+        } else {
+            withAnimation(animation) { dimOn = false } completion: { if !dimOn { dimRaised = false } }
+        }
+    }
+
     /// The build-up before a medium or big hit: the front card lifts, the table dims, and a rumble grows.
     /// Then `then` shows the hit.
     private func suspense(on card: RipCard, then: @escaping @MainActor () -> Void) {
         let big = (model.faceUp ? model.stack.dropFirst().first : card)?.hitTier == .big
         let wait = big ? 0.55 : 0.35
         withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { liftID = card.id }
-        withAnimation(.easeIn(duration: wait)) { dimOn = true }
+        setDim(true, .easeIn(duration: wait))
         Haptics.crescendo(duration: wait, top: false)
         Task {
             try? await Task.sleep(for: .seconds(wait))
@@ -185,7 +196,7 @@ extension RipView {
         Haptics.celebrate(card.hitTier)
         // The table dims behind a hit that shows on the stack.
         if card.hitTier >= .medium, model.mode == .normal, model.stack.first?.id == card.id {
-            withAnimation(.easeOut(duration: 0.3)) { dimOn = true }
+            setDim(true, .easeOut(duration: 0.3))
         }
         if card.hitTier == .big, model.stack.first?.id == card.id, !Anim.reduced {
             wobbleID = card.id
@@ -202,7 +213,7 @@ extension RipView {
             try? await Task.sleep(for: .seconds(card.hitTier == .big ? 3.0 : 2.2))
             if burst?.id == next.id {
                 withAnimation(.easeOut(duration: 0.4)) { burst = nil }
-                withAnimation(.easeOut(duration: 0.6)) { dimOn = false }
+                setDim(false, .easeOut(duration: 0.6))
             }
         }
     }

@@ -97,6 +97,9 @@ struct RipView: View {
     @State var settledTopID: UUID?
     /// The table dims while a medium or big hit shows. The hit and its glow stay above the dim.
     @State var dimOn = false
+    /// The hit and its glow stay above the dim until the dim has faded out. A change of zIndex does not animate, so a
+    /// hit that dropped under the dim at once went dark while the dim faded.
+    @State var dimRaised = false
     /// The card that lifts a little before a hit shows, in the slow reveal.
     @State var liftID: UUID?
     /// Extra wait for the reveal effects, in milliseconds, while a slow reveal plays.
@@ -154,7 +157,7 @@ struct RipView: View {
                     HitGlow(tier: front.hitTier, cardSize: CGSize(width: layout.cardW, height: layout.cardH))
                         .id(front.id)
                         .position(layout.stackCenter)
-                        .zIndex(dimOn ? 291 : 30)
+                        .zIndex(dimRaised ? 291 : 30)
                 }
 
                 if model.phase != .sealed && model.phase != .unbox {
@@ -170,7 +173,7 @@ struct RipView: View {
                             .rotation3DEffect(.degrees(inStack(card) ? stackTurn : 0), axis: (x: 0, y: 1, z: 0), perspective: 0.4)
                             .rotationEffect(.degrees(p.rotation))
                             .position(p.point)
-                            .zIndex(dimOn && card.id == model.stack.first?.id ? 292 : p.z)
+                            .zIndex(dimRaised && card.id == model.stack.first?.id ? 292 : p.z)
                             // The Hits only row of tears hides the cards until they rise out of the last pack.
                             .opacity(tearingIndex != nil && !cardsRise && !cardsOut ? 0 : model.palmedIDs.contains(card.id) ? 0 : 1)
                             .allowsHitTesting(false)
@@ -789,6 +792,7 @@ struct RipView: View {
         tearTicks = 0
         glintAt = nil
         dimOn = false
+        dimRaised = false
         liftID = nil
         revealExtra = 0
         pileBest = .none
