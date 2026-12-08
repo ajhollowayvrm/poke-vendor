@@ -274,7 +274,7 @@ struct OfferRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(offer.title).font(.subheadline.weight(.medium)).lineLimit(3)
                 Text("mkt \(quoteText(offer.seen, spread: offer.quoteSpread))\(offer.shipping > 0 ? " · ship \(money(offer.shipping))" : "")")
-                    .font(.caption.monospaced())
+                    .font(.caption.monospacedDigit())
                     .foregroundStyle(Theme.muted)
                 if let rating = offer.sellerRating, let sales = offer.sellerSales {
                     Text("Seller \(String(format: "%.1f", rating))% · \(sales) sales")

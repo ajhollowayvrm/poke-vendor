@@ -75,12 +75,13 @@ struct StorageView: View {
                         }
                     }
                     .buttonStyle(.bordered)
-                    .disabled(store.storageUsed > size.capacity)
+                    .disabledWhy(store.storageUsed > size.capacity ? "Your \(store.storageUsed) items do not fit in \(size.capacity) spaces." : nil)
                 }
             }
             if store.storageSize != nil {
                 Button("End the rental", role: .destructive) { confirmEnd = true }
                     .buttonStyle(.bordered)
+                    .tint(.red)
                     .disabled(store.hasItemsInStorage)
                 if store.hasItemsInStorage {
                     Text("Empty the unit first.").font(.caption).foregroundStyle(Theme.muted)
@@ -90,6 +91,8 @@ struct StorageView: View {
         .confirmationDialog("End the rental?", isPresented: $confirmEnd, titleVisibility: .visible) {
             Button("End it", role: .destructive) { store.endStorage() }
             Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The unit holds \(store.storageUsed) items. You stop paying \(money(store.storageSize?.rent ?? 0)) a month.")
         }
     }
 

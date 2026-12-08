@@ -85,7 +85,7 @@ private struct MessageCard: View {
             case .wantsYourCard, .lookingFor:
                 if let card {
                     Text("Your card: market \(quoteText(store.seenPrice(of: card), spread: card.quoteSpread))\(card.grade == nil ? " · \(card.condition.wear.rawValue)" : "")")
-                        .font(.caption.monospaced())
+                        .font(.caption.monospacedDigit())
                         .foregroundStyle(Theme.muted)
                 } else if m.kind == .lookingFor {
                     Text("You do not have one yet. Find it before the message ends.").font(.caption).foregroundStyle(Theme.muted)
@@ -108,9 +108,9 @@ private struct MessageCard: View {
                 EmptyView()
             case .tradeOffer:
                 Text("Theirs: \(m.print?.name ?? "") · market \(m.print.map { quoteText(Quotes.price(of: $0, wear: (m.condition ?? .packFresh()).wear), spread: $0.quoteSpread(wear: (m.condition ?? .packFresh()).wear)) } ?? money(0)) · \((m.condition ?? .packFresh()).wear.rawValue)")
-                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 if let card {
-                    Text("Yours: \(card.print.name) · market \(quoteText(store.seenPrice(of: card), spread: card.quoteSpread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text("Yours: \(card.print.name) · market \(quoteText(store.seenPrice(of: card), spread: card.quoteSpread))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 } else {
                     Text("You no longer have the card.").font(.caption).foregroundStyle(Theme.orange)
                 }

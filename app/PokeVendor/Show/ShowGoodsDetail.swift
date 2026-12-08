@@ -22,7 +22,7 @@ struct GradingBoothSheet: View {
                                 RawLooks(condition: card.condition)
                             }
                             Spacer()
-                            Text("raw \(quoteText(store.seenPrice(of: card), spread: card.quoteSpread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            Text("raw \(quoteText(store.seenPrice(of: card), spread: card.quoteSpread))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                             Button("Grade") { session.gradeOnSite(card.id) }
                                 .buttonStyle(PillStyle(prominent: true))
                                 .disabled(!store.canAfford(Balance.onSiteGradingFee))

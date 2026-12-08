@@ -206,6 +206,7 @@ struct CollectionTradeSheet: View {
             }
             .navigationTitle("Trade \(money(value))")
             .navigationBarTitleDisplayMode(.inline)
+            .hintBar(give.isEmpty ? "Pick at least one item from your table." : nil)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
@@ -435,7 +436,7 @@ struct EbayLotSheet: View {
                             Text("Buy · \(money(listing.total))").frame(maxWidth: .infinity)
                         }
                         .primaryButton()
-                        .disabled(!store.canAffordBuy(listing.total))
+                        .disabledWhy(store.canAffordBuy(listing.total) ? nil : "You need more cash for this lot.")
                         Text("\(money(listing.price)) and \(money(Balance.ebayLotShipping)) shipping. It arrives in \(Balance.ebayLotShipDays.lowerBound) to \(Balance.ebayLotShipDays.upperBound) days. You cannot return it.")
                             .font(.caption)
                             .foregroundStyle(Theme.muted)
@@ -446,8 +447,10 @@ struct EbayLotSheet: View {
                 .background(Theme.background.ignoresSafeArea())
                 .navigationTitle(money(listing.price))
                 .navigationBarTitleDisplayMode(.inline)
+                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
             } else {
                 Text("That lot sold.").foregroundStyle(Theme.muted)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             }
         }
     }

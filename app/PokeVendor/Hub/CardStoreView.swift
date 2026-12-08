@@ -223,7 +223,8 @@ struct CardStoreView: View {
                     Text("Sign the lease · \(money(location.upfront(term: term) - (withInvestor ? store.investorMoney(location) : 0) + seed))").frame(maxWidth: .infinity)
                 }
                 .primaryButton()
-                .disabled(!store.canSignLease(location, term: term, investor: withInvestor, seed: seed))
+                .disabledWhy(store.canSignLease(location, term: term, investor: withInvestor, seed: seed) ? nil
+                             : !store.storeRequirementsMet ? "Meet the store requirements first." : "You need more cash to sign.")
             }
         }
     }
@@ -522,7 +523,7 @@ struct CardStoreView: View {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.name).font(.subheadline).lineLimit(2)
-                        Text("case mkt \(quoteText(store.seenRealPrice(of: item), spread: item.quoteSpread))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                        Text("case mkt \(quoteText(store.seenRealPrice(of: item), spread: item.quoteSpread))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                     }
                     Spacer()
                     if item.onlineListing == nil {
@@ -576,7 +577,7 @@ struct CardStoreView: View {
     private func priceColumn(_ item: ShowItem, count: Int) -> some View {
         VStack(alignment: .trailing, spacing: 2) {
             Text(money(store.storePrice(item: item))).font(.subheadline.monospaced())
-            Text((count > 1 ? "each · " : "") + "mkt \(quoteText(item.quoted, spread: store.quoteSpread(ofItem: item.id)))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+            Text((count > 1 ? "each · " : "") + "mkt \(quoteText(item.quoted, spread: store.quoteSpread(ofItem: item.id)))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
             if let listing = store.onlineListing(of: item.id) {
                 Text("also \(listing.channel.rawValue) \(money(listing.price))")
                     .font(.caption2.monospacedDigit())
@@ -991,7 +992,7 @@ struct StockShelvesSheet: View {
                 }
                 .primaryButton()
                 .controlSize(.large)
-                .disabled(fits == 0)
+                .disabledWhy(fits == 0 ? "Pick at least one item to stock." : nil)
                 .padding(16)
             }
             .background(Theme.background.ignoresSafeArea())
@@ -1014,7 +1015,7 @@ struct StockShelvesSheet: View {
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(money(store.storePrice(item: item))).font(.subheadline.monospaced())
-                    Text("mkt \(quoteText(item.quoted, spread: store.quoteSpread(ofItem: item.id)))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                    Text("mkt \(quoteText(item.quoted, spread: store.quoteSpread(ofItem: item.id)))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
             }
             .contentShape(Rectangle())

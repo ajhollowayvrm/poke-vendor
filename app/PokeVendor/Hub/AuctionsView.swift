@@ -183,7 +183,7 @@ struct AuctionsView: View {
                 }
                 GoodsDetail(goods: lot.goods, tool: store.data.centeringTool)
                 Text("mkt \(quoteText(lot.seen, spread: lot.quoteSpread)) · \(view.bids) bid\(view.bids == 1 ? "" : "s") · \(view.daysLeft == 0 ? "ends tonight" : "\(view.daysLeft)d left")")
-                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 if let mine = lot.playerMax {
                     Text(view.playerLeads ? "You lead · your top bid \(money(mine))" : "Outbid · your top bid \(money(mine))")
                         .font(.caption.weight(.semibold))
@@ -224,7 +224,7 @@ struct OwnAuctionRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(name).font(.subheadline.weight(.medium)).lineLimit(1)
                 Text("\(view?.bids ?? 0) bid\(view?.bids == 1 ? "" : "s") · \(view?.watchers ?? 0) watching · \(daysText(view?.daysLeft ?? 0))")
-                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
@@ -255,7 +255,7 @@ struct BidSheet: View {
                 Form {
                     Section {
                         Text(lot.name).font(.headline)
-                        Text("\(lot.venue.name) · market \(quoteText(lot.seen, spread: lot.quoteSpread)) · current bid \(money(view.bid))").font(.caption.monospaced())
+                        Text("\(lot.venue.name) · market \(quoteText(lot.seen, spread: lot.quoteSpread)) · current bid \(money(view.bid))").font(.caption.monospacedDigit())
                         if let mine = lot.playerMax {
                             Text("Your top bid now: \(money(mine)). \(view.playerLeads ? "You lead." : "You are outbid.")")
                                 .font(.caption).foregroundStyle(view.playerLeads ? Theme.green : Theme.orange)

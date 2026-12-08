@@ -1149,7 +1149,7 @@ struct SealedRow: View {
                     CountBadge(count: count)
                 }
                 Text(count > 1 ? "\(quoteText(market, spread: item.quoteSpread)) each" : "\(item.packs) pack\(item.packs == 1 ? "" : "s")")
-                    .font(.caption.monospaced())
+                    .font(.caption.monospacedDigit())
                     .foregroundStyle(Theme.muted)
                 Tags(pc: item.pc, status: item.status, fake: item.fake, fakeKnown: item.isKnownFake, verified: item.isVerified, id: item.id,
                      caseUnits: item.caseUnits, caseFresh: item.isCaseFresh)
@@ -1215,7 +1215,7 @@ struct CardRow: View {
             VStack(alignment: .trailing, spacing: 3) {
                 Text(quoteText(card.seen * Double(count), spread: card.quoteSpread)).font(.subheadline.monospaced().weight(.semibold))
                 if count > 1 {
-                    Text("\(quoteText(card.seen, spread: card.quoteSpread)) each").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text("\(quoteText(card.seen, spread: card.quoteSpread)) each").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 } else if let paid = card.paid {
                     let gain = card.seen - paid
                     Text(signedMoney(gain)).font(.caption.monospaced())

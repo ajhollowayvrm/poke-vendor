@@ -151,7 +151,7 @@ struct CounterEventPanel: View {
                 }
             }
             Text("Your items: \(money(event.wants.reduce(0) { $0 + $1.quoted })) at market. Their slab: \(quoteText(goods.seen(event.market), spread: goods.quoteSpread)).")
-                .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             wide("Trade", primary: true) { session.answerTradeUp(accept: true) }
             if !event.asked {
                 wide("Ask them to add 10% cash") { session.answerTradeUp(accept: true, askCash: true) }
@@ -208,7 +208,7 @@ struct CounterEventPanel: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(VendorItem(goods: goods, price: 0, market: nil).name).font(.subheadline.weight(.semibold))
                 GoodsDetail(goods: goods, tool: store.data.centeringTool)
-                Text("market \(quoteText(goods.seen(market), spread: goods.quoteSpread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                Text("market \(quoteText(goods.seen(market), spread: goods.quoteSpread))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
             Spacer(minLength: 0)
             GoodsChevron(goods: goods)

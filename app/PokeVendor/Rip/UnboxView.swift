@@ -707,11 +707,14 @@ struct PromoInfoSheet: View {
                 Text("This promo is now in Inventory, under Raw.")
                     .font(.caption)
                     .foregroundStyle(Theme.muted)
-                Button("Close") { dismiss() }
-                    .buttonStyle(.bordered)
-                    .controlSize(.large)
             }
             .padding(16)
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            HStack {
+                Spacer()
+                Button("Done") { dismiss() }.padding(.horizontal, 16).padding(.top, 12)
+            }
         }
         .background(Theme.background.ignoresSafeArea())
         .presentationDragIndicator(.visible)

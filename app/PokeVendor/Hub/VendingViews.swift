@@ -185,6 +185,7 @@ struct RestockSheet: View {
                 }
                 .navigationTitle("Restock")
                 .navigationBarTitleDisplayMode(.inline)
+                .hintBar(chosen.isEmpty ? "Pick at least one item." : nil)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
                     ToolbarItem(placement: .confirmationAction) {

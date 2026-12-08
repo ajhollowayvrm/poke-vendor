@@ -64,7 +64,7 @@ struct AuctionConsignSheet: View {
             VStack(alignment: .leading, spacing: 14) {
                 DetailBox(title: t.sealed ? "The sealed item" : "The slab") {
                     Text(t.name).font(.subheadline.weight(.semibold))
-                    Text("Market \(quoteText(market, spread: t.spread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text("Market \(quoteText(market, spread: t.spread))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
                 DetailBox(title: "House") {
                     ForEach(AuctionHouse.allCases) { h in

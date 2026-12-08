@@ -366,7 +366,7 @@ struct ShowcasePriceBox: View {
             }
             Text(abs(share) < 0.5 ? "At market (\(quoteText(market, spread: card.quoteSpread)))"
                  : "\(Int(abs(share).rounded()))% \(share > 0 ? "over" : "under") market (\(quoteText(market, spread: card.quoteSpread)))")
-                .font(.caption.monospaced())
+                .font(.caption.monospacedDigit())
                 .foregroundStyle(share > top + 0.5 ? Theme.orange : Theme.cyan)
             Text(share > top + 0.5
                  ? "Buyers pay at most \(Int(top))% over market. At this price, the card does not sell."
@@ -469,7 +469,7 @@ struct ShowcaseSection: View {
                                 Text(card.grade?.label ?? card.condition.wear.short)
                                     .font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
                                 Text(money(store.showcasePrice(card))).font(.subheadline.monospaced().weight(.semibold))
-                                Text("mkt \(quoteText(card.seen, spread: card.quoteSpread))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                                Text("mkt \(quoteText(card.seen, spread: card.quoteSpread))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                             }
                             .padding(10)
                             .frame(maxWidth: .infinity)

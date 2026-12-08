@@ -50,7 +50,7 @@ struct StashPanel: View {
                                 if one.item.looksOff { Tag(text: "LOOKS OFF", color: Theme.orange) }
                                 if GameStore.needed(needs, one.item.goods) { MasterSetTag() }
                             }
-                            Text("market \(quoteText(one.item.goods.seen(one.market), spread: one.item.goods.quoteSpread))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                            Text("market \(quoteText(one.item.goods.seen(one.market), spread: one.item.goods.quoteSpread))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                         }
                         Spacer()
                         Text(money(one.item.price)).font(.caption.monospaced())

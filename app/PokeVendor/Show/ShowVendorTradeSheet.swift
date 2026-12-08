@@ -20,7 +20,7 @@ struct VendorTradeSheet: View {
             let getting = get.intersection(theirs.map(\.id))
             let quote = session.tradeQuote(give: giving, get: getting, at: vendor)
             VStack(spacing: 0) {
-                Text("Trade with \(vendor.name)").font(.title3.bold()).padding(16)
+                sheetTitle("Trade with \(vendor.name)")
                 ScrollView {
                     VStack(alignment: .leading, spacing: 10) {
                         FoldAllButton(list: "trade", keys: [FoldKey.title("From their table"), FoldKey.title("From your stock")])
@@ -38,7 +38,7 @@ struct VendorTradeSheet: View {
                                         VStack(alignment: .trailing, spacing: 2) {
                                             Text(money(item.price)).font(.subheadline.monospaced())
                                             if let seen = item.seen {
-                                                Text("mkt \(quoteText(seen, spread: item.quoteSpread))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                                                Text("mkt \(quoteText(seen, spread: item.quoteSpread))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                                             }
                                         }
                                         // Only the chevron opens the details. A tap on the rest of the row picks the item.
@@ -78,6 +78,17 @@ struct VendorTradeSheet: View {
         }
     }
 
+    private func sheetTitle(_ title: String) -> some View {
+        ZStack {
+            Text(title).font(.title3.bold()).lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 80)
+            HStack {
+                Button("Cancel") { dismiss() }
+                Spacer()
+            }
+        }
+        .padding(16)
+    }
+
     private func footer(_ vendor: Vendor, quote: VendorTradeQuote, giving: Set<UUID>, getting: Set<UUID>) -> some View {
         VStack(spacing: 8) {
             HStack {
@@ -110,7 +121,6 @@ struct VendorTradeSheet: View {
                 .disabled(quote.problem != nil)
             }
             .controlSize(.large)
-            Button("Close") { dismiss() }.font(.subheadline).foregroundStyle(Theme.muted)
         }
         .font(.subheadline)
         .padding(16)

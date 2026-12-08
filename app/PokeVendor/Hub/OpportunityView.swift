@@ -116,7 +116,7 @@ struct CampView: View {
                                 }
                                 Text("MSRP \(money(item.price)) · mkt \(quoteText(Quotes.price(of: item.product), spread: item.product.quoteSpread)) · \(left) left · limit \(allowed)"
                                      + (store.hasUpgrade(.evReadout) ? " · flip \(money(store.flipMargin(market: Quotes.price(of: item.product), cost: item.price)))" : ""))
-                                    .font(.caption.monospaced())
+                                    .font(.caption.monospacedDigit())
                                     .foregroundStyle(Theme.muted)
                             }
                             Spacer()

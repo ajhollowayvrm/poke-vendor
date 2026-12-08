@@ -488,7 +488,7 @@ struct VisitorCard: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(VendorItem(goods: goods, price: 0, market: nil).name).font(.subheadline.weight(.semibold))
                         GoodsDetail(goods: goods, tool: tool)
-                        Text("market \(quoteText(visitor.seenGoodsMarket, spread: goods.quoteSpread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        Text("market \(quoteText(visitor.seenGoodsMarket, spread: goods.quoteSpread))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         GoodsValueLines(goods: goods, market: visitor.seenGoodsMarket)
                         if visitor.goodsLooksOff {
                             LooksOffLine(sealed: { if case .sealed = goods { return true }; return false }())
@@ -654,7 +654,7 @@ struct PackageOfferSheet: View {
                             .frame(maxWidth: .infinity)
                     }
                     .primaryButton()
-                    .disabled(total <= 0 || cashShort)
+                    .disabledWhy(cashShort ? "You need more cash for this offer." : total <= 0 ? "Pick an item or add cash." : nil)
                 }
                 .padding(16)
                 .background(Theme.background)

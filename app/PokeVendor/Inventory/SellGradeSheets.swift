@@ -444,9 +444,9 @@ struct GradeSheet: View {
                             Spacer()
                             VStack(alignment: .trailing) {
                                 if card.grade != nil {
-                                    Text("now \(quoteText(card.seen, spread: card.quoteSpread))\(card.seenEstimated ? " est." : "")").font(.caption.monospaced())
+                                    Text("now \(quoteText(card.seen, spread: card.quoteSpread))\(card.seenEstimated ? " est." : "")").font(.caption.monospacedDigit())
                                 } else {
-                                    Text("raw \(quoteText(card.seen, spread: card.quoteSpread))\(card.seenEstimated ? " est." : "")").font(.caption.monospaced())
+                                    Text("raw \(quoteText(card.seen, spread: card.quoteSpread))\(card.seenEstimated ? " est." : "")").font(.caption.monospacedDigit())
                                 }
                                 let tenKey = "\(company.rawValue.lowercased())10"
                                 let ten = card.scoped { p in Quotes.price(of: p, graded: tenKey).map { quoteText($0, spread: p.quoteSpread(graded: tenKey)) } ?? "—" }

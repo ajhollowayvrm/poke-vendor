@@ -160,7 +160,7 @@ struct WholesaleView: View {
                     .font(.caption)
                 Button("Order") { message = store.buyWholesale(offer, cases: n) ?? "Ordered. It arrives in \(Balance.wholesaleDeliveryDays) days." }
                     .buttonStyle(PillStyle(prominent: true))
-                    .disabled(left == 0 || !store.canAffordWholesale(offer.casePrice * Double(n)))
+                    .disabledWhy(left == 0 ? "No cases are left this week." : store.canAffordWholesale(offer.casePrice * Double(n)) ? nil : "You need more cash for this order.")
             }
         }
         .padding(12)
@@ -174,6 +174,13 @@ struct CaseSplitsView: View {
     @Environment(GameStore.self) private var store
     @State private var boxes: [UUID: Int] = [:]
     @State private var message: String?
+    @State private var takeAsk: SplitAsk?
+
+    struct SplitAsk: Identifiable {
+        let split: CaseSplit
+        let boxes: Int
+        var id: UUID { split.id }
+    }
 
     var body: some View {
         ScrollView {
@@ -194,7 +201,7 @@ struct CaseSplitsView: View {
                             Text(money(split.pricePerBox) + " a box").font(.subheadline.monospacedDigit())
                         }
                         Text("\(split.organizer)'s split · \(split.boxes) boxes · \(split.taken) taken by others · \(split.mine) yours · mkt \(SetLibrary.product(split.productID).map { quoteText(Quotes.price(of: $0), spread: $0.quoteSpread) } ?? money(0)) a box")
-                            .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         Text(split.closesDay >= store.day ? "Closes day \(split.closesDay + 1) · arrives day \(split.arrivesDay + 1)" : "Closed · arrives day \(split.arrivesDay + 1)")
                             .font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
                         if split.closesDay >= store.day, limit > 0 {
@@ -203,9 +210,9 @@ struct CaseSplitsView: View {
                                     .font(.caption)
                             }
                             HStack {
-                                Button("Take \(n)") { message = store.joinSplit(split.id, boxes: n) ?? "You are in. The boxes arrive on day \(split.arrivesDay + 1)." }
+                                Button("Take \(n)") { takeAsk = SplitAsk(split: split, boxes: n) }
                                     .buttonStyle(PillStyle(prominent: true))
-                                    .disabled(!store.canAffordBuy(split.pricePerBox * Double(n)))
+                                    .disabledWhy(store.canAffordBuy(split.pricePerBox * Double(n)) ? nil : "You need more cash for this.")
                                 if split.mine == 0 {
                                     Button("Pass") { store.declineSplit(split.id) }.buttonStyle(PillStyle())
                                 }
@@ -222,6 +229,14 @@ struct CaseSplitsView: View {
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle("Case splits")
         .navigationBarTitleDisplayMode(.inline)
+        .confirmationDialog("Join this split?", isPresented: Binding(isPresent: $takeAsk), titleVisibility: .visible, presenting: takeAsk) { ask in
+            Button("Pay \(money(ask.split.pricePerBox * Double(ask.boxes)))") {
+                message = store.joinSplit(ask.split.id, boxes: ask.boxes) ?? "You are in. The boxes arrive on day \(ask.split.arrivesDay + 1)."
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { ask in
+            Text("\(ask.boxes) box\(ask.boxes == 1 ? "" : "es") of \(ask.split.productName).")
+        }
     }
 }
 
@@ -271,6 +286,7 @@ struct ConsignSheet: View {
             }
             .navigationTitle("Consign at \(shop.rawValue)")
             .navigationBarTitleDisplayMode(.inline)
+            .hintBar(chosen.isEmpty ? "Pick a card to consign." : nil)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {

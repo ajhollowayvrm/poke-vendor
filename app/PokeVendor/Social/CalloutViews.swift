@@ -128,13 +128,13 @@ struct CalloutReplySheet: View {
                         Text(result).font(.subheadline).foregroundStyle(Theme.cyan)
                             .transition(.opacity)
                     }
-                    Button("Done") { dismiss() }.buttonStyle(.bordered)
                 }
                 .padding(16)
             }
             .background(Theme.background.ignoresSafeArea())
             .navigationTitle("Reply")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
         .presentationDetents([.medium, .large])
     }

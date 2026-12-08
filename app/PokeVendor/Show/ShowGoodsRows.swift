@@ -32,7 +32,7 @@ struct GoodsRow: View {
                     Text(money(item.price)).font(.subheadline.monospaced().weight(.semibold))
                         .foregroundStyle((item.seen ?? .infinity) > item.price ? Theme.green : Theme.text)
                     if let seen = item.seen {
-                        Text("mkt \(quoteText(seen, spread: item.quoteSpread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        Text("mkt \(quoteText(seen, spread: item.quoteSpread))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     }
                 }
                 if item.looksOff { LooksOffLine(sealed: item.isSealed) }
@@ -176,7 +176,7 @@ struct MysteryRevealView: View {
                     } else {
                         RawLooks(condition: reveal.hit.condition)
                     }
-                    Text("Worth \(quoteText(reveal.hit.seen, spread: reveal.hit.quoteSpread))").font(.title3.monospaced().weight(.semibold))
+                    Text("Worth \(quoteText(reveal.hit.seen, spread: reveal.hit.quoteSpread))").font(.title3.monospacedDigit().weight(.semibold))
                         .foregroundStyle(reveal.hit.seen >= reveal.price ? Theme.green : Theme.orange)
                     Text(reveal.hit.seen >= reveal.price ? "A win." : "Most mystery packs lose money.")
                         .font(.caption).foregroundStyle(Theme.muted)

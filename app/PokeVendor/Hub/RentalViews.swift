@@ -105,6 +105,7 @@ struct RentalStockSheet: View {
             }
             .navigationTitle("Stock \(spot == .booth ? "the booth" : "the showcase")")
             .navigationBarTitleDisplayMode(.inline)
+            .hintBar(picked.isEmpty ? "Pick at least one item." : nil)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
@@ -122,6 +123,7 @@ struct RentalStockSheet: View {
 /// Every rented space: the terms, the items, and their prices (docs/proposals/early-game.md, section 1).
 struct RentalsView: View {
     @Environment(GameStore.self) private var store
+    @State private var endSpot: RentSpot?
 
     var body: some View {
         ScrollView {
@@ -140,7 +142,7 @@ struct RentalsView: View {
                                     HStack {
                                         Text(row.name).font(.subheadline).lineLimit(1)
                                         Spacer()
-                                        Text("mkt \(quoteText(store.seenPrice(ofItem: row.id, market: row.market), spread: store.quoteSpread(ofItem: row.id)))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                        Text("mkt \(quoteText(store.seenPrice(ofItem: row.id, market: row.market), spread: store.quoteSpread(ofItem: row.id)))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                                     }
                                     HStack {
                                         RentalPriceRow(id: row.id, item: row.item, market: store.seenPrice(ofItem: row.id, market: row.market))
@@ -155,7 +157,7 @@ struct RentalsView: View {
                             }
                             if let block = store.restockBlock(spot) { Text(block + ".").font(.caption).foregroundStyle(Theme.muted) }
                             if store.restockBlock(spot) == nil {
-                                Button("End the rental") { store.endRental(spot) }
+                                Button("End the rental") { endSpot = spot }
                                     .buttonStyle(.bordered)
                                     .tint(Theme.orange)
                             }
@@ -171,6 +173,12 @@ struct RentalsView: View {
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle("Rented space")
         .navigationBarTitleDisplayMode(.inline)
+        .confirmationDialog("End the rental at \(endSpot?.title ?? "this stop")?", isPresented: Binding(isPresent: $endSpot), titleVisibility: .visible, presenting: endSpot) { spot in
+            Button("End the rental", role: .destructive) { store.endRental(spot) }
+            Button("Cancel", role: .cancel) {}
+        } message: { spot in
+            Text("\(store.rentedCount(spot)) items come home. You stop paying \(money(spot.rent)) rent.")
+        }
     }
 }
 

@@ -590,7 +590,7 @@ struct RipView: View {
                     .frame(maxWidth: .infinity, minHeight: 38)
                 }
                 .buttonStyle(.borderedProminent)
-                .foregroundStyle(model.trickDone || !model.trickNeeded ? Theme.muted : .black)
+                .foregroundStyle(model.phase != .open || model.trickCount == 0 || model.trickDone ? Theme.muted : .black)
                 .disabled(model.phase != .open || model.trickCount == 0 || model.trickDone)
             }
             Button { stopRuleShown = true } label: {

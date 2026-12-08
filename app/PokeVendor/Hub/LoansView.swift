@@ -195,7 +195,7 @@ struct LoansView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(item.name).font(.subheadline).lineLimit(1)
-                            Text("Market \(quoteText(store.seenPrice(ofItem: item.id, market: item.market), spread: store.quoteSpread(ofItem: item.id)))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            Text("Market \(quoteText(store.seenPrice(ofItem: item.id, market: item.market), spread: store.quoteSpread(ofItem: item.id)))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         }
                         Spacer()
                         Button("Pawn · \(money(store.pawnLoan(market: item.market)))") { pawnNote = store.pawn(item.id) }

@@ -22,7 +22,7 @@ struct VendorSellSheet: View {
             let rate = Double(percent) / 100
             let quote = session.sellQuote(give: giving, rate: rate, at: vendor)
             VStack(spacing: 0) {
-                Text("Sell to \(vendor.name)").font(.title3.bold()).padding(16)
+                sheetTitle("Sell to \(vendor.name)")
                 ScrollView {
                     VStack(alignment: .leading, spacing: 10) {
                         FoldAllButton(list: "sell", keys: [FoldKey.title("From your stock")])
@@ -47,6 +47,17 @@ struct VendorSellSheet: View {
             }
             .background(Theme.background)
         }
+    }
+
+    private func sheetTitle(_ title: String) -> some View {
+        ZStack {
+            Text(title).font(.title3.bold()).lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 80)
+            HStack {
+                Button("Cancel") { dismiss() }
+                Spacer()
+            }
+        }
+        .padding(16)
     }
 
     private func footer(_ vendor: Vendor, quote: VendorSellQuote, giving: Set<UUID>) -> some View {
@@ -93,7 +104,6 @@ struct VendorSellSheet: View {
                 .controlSize(.large)
                 .disabled(quote.problem != nil)
             }
-            Button("Close") { dismiss() }.font(.subheadline).foregroundStyle(Theme.muted)
         }
         .font(.subheadline)
         .padding(16)

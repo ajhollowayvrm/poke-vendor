@@ -104,14 +104,20 @@ struct PokemonSetSheet: View {
                 .background(Theme.background)
                 .navigationTitle("\(got.count) of \(store.pokemonSetSize(s))")
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
+                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
                 .task(id: s.id) {
                     // The set files of a Pokémon in many sets load slowly, so the list loads off the main thread.
                     let slots = await Task.detached { Pokedex.slots(for: dex, rules: rules) }.value
                     groups = SetLibrary.grouped(slots, by: { $0.slug ?? Self.promoGroup }).map { (slug: $0.slug, slots: $0.items) }
                 }
             } else {
-                Text("No Pokémon master set runs.").foregroundStyle(Theme.muted)
+                Text("No Pokémon master set runs.")
+                    .foregroundStyle(Theme.muted)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Theme.background.ignoresSafeArea())
+                    .navigationTitle("Pokémon master set")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             }
         }
     }

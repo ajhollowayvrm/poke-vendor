@@ -54,7 +54,16 @@ struct CaseOpenSheet: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            Text(title).font(.headline).multilineTextAlignment(.center)
+            HStack {
+                // The way out before the tape is cut.
+                if step == .carton {
+                    Button("Cancel") { dismiss() }
+                } else {
+                    Button("Cancel") {}.hidden()
+                }
+                Spacer()
+            }
+            .overlay { Text(title).font(.headline).multilineTextAlignment(.center).padding(.horizontal, 70) }
             switch step {
             case .carton: carton
             case .units, .summary: grid

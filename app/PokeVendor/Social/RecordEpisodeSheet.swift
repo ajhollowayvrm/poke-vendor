@@ -127,6 +127,7 @@ struct RecordEpisodeSheet: View {
                     // White text: the black text of `primaryButton` does not show on red, or on the disabled fill.
                     .buttonStyle(.borderedProminent)
                     .tint(.red)
+                    .foregroundStyle(.white)
                     .disabled(block != nil)
                 }
                 .padding(16)

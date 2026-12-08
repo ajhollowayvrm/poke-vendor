@@ -2,10 +2,7 @@ import SwiftUI
 
 extension View {
     /// The main button of a screen: a filled button with black text. Add `.tint` for another color.
-    func primaryButton() -> some View {
-        buttonStyle(.borderedProminent)
-            .foregroundStyle(.black)
-    }
+    func primaryButton() -> some View { modifier(PrimaryButtonStyle()) }
 
     /// A bar pinned to the bottom edge. It fills the full width with the page color and has a hairline on top.
     /// Use it as the content of `safeAreaInset(edge: .bottom)`: the content above gets an inset of the bar height.
@@ -25,9 +22,35 @@ extension View {
         }
     }
 
+    /// One muted line under the navigation bar. A nil text shows nothing. A sheet uses it to say why its action is off.
+    func hintBar(_ text: String?) -> some View {
+        safeAreaInset(edge: .top, spacing: 0) {
+            if let text {
+                Text(text)
+                    .font(.caption)
+                    .foregroundStyle(Theme.muted)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 6)
+                    .background(Theme.background)
+            }
+        }
+    }
+
     /// A square frame in the line color. Cards and boxes use it.
     func framed() -> some View {
         overlay(Rectangle().stroke(Theme.line))
+    }
+}
+
+/// The main button. A disabled one keeps a light label, so the label stays readable on the dim fill.
+private struct PrimaryButtonStyle: ViewModifier {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func body(content: Content) -> some View {
+        content
+            .buttonStyle(.borderedProminent)
+            .foregroundStyle(isEnabled ? Color.black : Theme.muted)
     }
 }
 
