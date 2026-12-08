@@ -197,4 +197,7 @@ struct GradingTier: Hashable {
 enum Storefront: String, Codable, CaseIterable, Hashable {
     case pokemonCenter = "Pokemon Center", amazon = "Amazon", reseller = "Hyped Reseller"
     case ebay = "eBay", facebook = "Facebook Marketplace"
+
+    /// The name on screen. The raw value stays "Pokemon Center", because saves hold it.
+    var title: String { self == .pokemonCenter ? "Pokémon Center" : rawValue }
 }

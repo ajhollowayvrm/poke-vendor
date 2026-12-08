@@ -82,7 +82,7 @@ struct SetGroup<Content: View>: View {
         let info = SetLibrary.info(slug)
         FoldingGroup(key: FoldKey.set(slug), list: list,
                      title: info?.name ?? SetLibrary.set(slug).name,
-                     detail: [info?.series, info?.year].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "),
+                     detail: [info?.series, info?.year].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ·\u{00A0}"),
                      count: count, content: content)
     }
 }

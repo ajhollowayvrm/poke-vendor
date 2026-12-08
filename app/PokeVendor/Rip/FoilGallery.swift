@@ -16,7 +16,7 @@ struct FoilGallery: View {
                         CardFace(card: RipCard(print: sample.1, energy: nil))
                             .aspectRatio(63.0 / 88.0, contentMode: .fit)
                         Text(String(describing: sample.0)).font(.caption.bold())
-                        Text("\(sample.1.name) · \(sample.1.rarity) · \(sample.1.variant)").font(.system(size: 8)).lineLimit(1)
+                        Text("\(sample.1.name) ·\u{00A0}\(sample.1.rarity) ·\u{00A0}\(sample.1.variant)").font(.system(size: 8)).lineLimit(1)
                     }
                 }
             }

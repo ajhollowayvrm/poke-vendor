@@ -39,7 +39,7 @@ struct SetupStage: View {
                     if session.venue.tableRules, store.hasUpgrade(.showcaseCase), !store.showcaseCards.isEmpty {
                         VStack(alignment: .leading, spacing: 4) {
                             Toggle(isOn: Bindable(session).showcaseBrought) {
-                                Text("Bring the showcase · \(store.showcaseCards.count) card\(store.showcaseCards.count == 1 ? "" : "s") · \(money(store.showcaseValue))")
+                                Text("Bring the showcase ·\u{00A0}\(store.showcaseCards.count) card\(store.showcaseCards.count == 1 ? "" : "s") ·\u{00A0}\(money(store.showcaseValue))")
                                     .font(.subheadline)
                             }
                             Text("\(Int((store.showcaseDraw * 100).rounded()))% more people, whales \(Int((store.showcaseWhaleChance * 100).rounded()))% of visitors, and \(Int(Balance.showcaseSetupMinutes)) more minutes to set up. Showcase cards are not on the table, but a whale can ask to buy one. Each card has your showcase price, and a buyer pays at most \(Int(((Balance.showcaseBuyerTop.upperBound - 1) * 100).rounded()))% over market.")
@@ -55,15 +55,17 @@ struct SetupStage: View {
                             .foregroundStyle(Theme.muted)
                     }
                     HStack {
-                        Text("\(table ? "BRING" : "CARRY") · \(session.bring.count) of \(items.count)")
+                        Text("\(table ? "BRING" : "CARRY") ·\u{00A0}\(session.bring.count) of \(items.count)")
                             .font(.system(size: 11, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
                         Spacer()
-                        Button("Fill") { session.fillBring() }
-                            .font(.caption.weight(.semibold))
-                            .disabled(session.packed)
-                        Button("Clear") { session.clearBring() }
-                            .font(.caption.weight(.semibold))
-                            .padding(.leading, 8)
+                        if !items.isEmpty {
+                            Button("Fill") { session.fillBring() }
+                                .font(.caption.weight(.semibold))
+                                .disabled(session.packed)
+                            Button("Clear") { session.clearBring() }
+                                .font(.caption.weight(.semibold))
+                                .padding(.leading, 8)
+                        }
                     }
                     if session.venue.limitsLoad { loadBox(items, used: used) }
                     let cards = items.filter { $0.kind == .card }
@@ -126,7 +128,7 @@ struct SetupStage: View {
             Text("HELPER").font(.system(size: 11, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
             Picker("Helper", selection: Bindable(session).helper) {
                 ForEach(options, id: \.self) { option in
-                    Text(option.map { $0 == .friend ? "Friend" : "Paid · \(money(Balance.paidHelperFee))" } ?? "None").tag(option)
+                    Text(option.map { $0 == .friend ? "Friend" : "Paid ·\u{00A0}\(money(Balance.paidHelperFee))" } ?? "None").tag(option)
                 }
             }
             .pickerStyle(.segmented)
@@ -160,10 +162,10 @@ struct SetupStage: View {
         let minutes = Int(setup)
         let late = session.setupRunsLate(setup: setup)
         return VStack(alignment: .leading, spacing: 4) {
-            Text(CarryBin.allCases.map { "\($0.name) \(used[$0, default: 0])/\(store.capacity($0))" }.joined(separator: " · "))
+            Text(CarryBin.allCases.map { "\($0.name) \(used[$0, default: 0])/\(store.capacity($0))" }.joined(separator: " ·\u{00A0}"))
                 .font(.caption.monospaced())
             if session.venue.tableRules {
-            Text("Setup \(minutes) min · open at \(session.openingClock(setup: setup)) · turnout \(Int((session.turnout(items) * 100).rounded()))%")
+            Text("Setup \(minutes) min ·\u{00A0}open at \(session.openingClock(setup: setup)) ·\u{00A0}turnout \(Int((session.turnout(items) * 100).rounded()))%")
                 .font(.caption)
                 .foregroundStyle(late ? Theme.orange : Theme.muted)
             if late {
@@ -180,7 +182,7 @@ struct SetupStage: View {
             let bare = session.unsleevedLoad(items).count
             if bare > 0 {
                 let short = max(0, bare - store.supplyCount(.pennySleeve))
-                Button("Sleeve the load · \(bare) card\(bare == 1 ? "" : "s")") { session.sleeveLoad(items) }
+                Button("Sleeve the load ·\u{00A0}\(bare) card\(bare == 1 ? "" : "s")") { session.sleeveLoad(items) }
                     .font(.caption.weight(.semibold))
                 Text("A sleeve stops handling wear. It uses \(bare) penny sleeve\(bare == 1 ? "" : "s")\(short > 0 ? ", and you buy \(short) at the rush price" : "").")
                     .font(.caption2)
@@ -236,7 +238,7 @@ struct SetupStage: View {
                     VStack(alignment: .trailing, spacing: 2) {
                         if session.hasTable {
                             Text(money(session.asking(item))).font(.subheadline.monospaced())
-                            Text("each · mkt \(item.quotedText)").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
+                            Text("each ·\u{00A0}mkt \(item.quotedText)").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                         } else {
                             Text(item.quotedText).font(.subheadline.monospaced())
                             Text("each").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)

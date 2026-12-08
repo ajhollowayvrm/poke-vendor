@@ -70,7 +70,8 @@ route("sealed", "", "case .sealed(let id)", "Rich save, a sealed item")
 route("bulk", "", "case .bulk(let id)", "Rich save, a bulk group")
 for s in ["amazon", "ebay", "facebook", "reseller", "pokemon"]:
     route("store", s, "case .store(let store)", f"Rich save, the {s} storefront")
-for shop in ["target", "walmart", "bestBuy", "gamestop", "barnes", "castle", "topDeck", "club", "thriftWest", "thriftEast", "antiqueMall", "pawnShop"]:
+# Only the two game shops open ShopView (Buy/StoreRunViews.swift, the Shop link). The chain and thrift stops open no route.
+for shop in ["castle", "topDeck"]:
     route("shop", shop, "case .shop(let shop)", f"Rich save, the {shop} shop")
 for tab in ["selling", "ebay", "houses"]:
     add(f"route-auctions-{tab}", "route", "route", f"auctions {tab}", NAV, "case .auctions", "Rich save",

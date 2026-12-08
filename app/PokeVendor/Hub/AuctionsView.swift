@@ -90,7 +90,7 @@ struct AuctionsView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(c.name).font(.subheadline.weight(.medium)).lineLimit(1)
-                            Text("\(a.house.rawValue) · auction day \(a.auctionDay + 1) · in \(dayCount(max(0, a.auctionDay - store.day)))")
+                            Text("\(a.house.rawValue) ·\u{00A0}auction day \(a.auctionDay + 1) ·\u{00A0}in \(dayCount(max(0, a.auctionDay - store.day)))")
                                 .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         }
                         Spacer()
@@ -126,9 +126,9 @@ struct AuctionsView: View {
                 }
                 ForEach(store.data.auctionPayouts) { p in
                     HStack {
-                        Text("\(p.name) · \(p.house.rawValue)").font(.caption).lineLimit(1)
+                        Text("\(p.name) ·\u{00A0}\(p.house.rawValue)").font(.caption).lineLimit(1)
                         Spacer()
-                        Text("\(money(p.amount)) · day \(p.day + 1)").font(.caption.monospacedDigit())
+                        Text("\(money(p.amount)) ·\u{00A0}day \(p.day + 1)").font(.caption.monospacedDigit())
                     }
                 }
             }
@@ -144,7 +144,7 @@ struct AuctionsView: View {
     // MARK: - Buying
 
     @ViewBuilder private var ebay: some View {
-        Text("Set your top bid. eBay bids for you, one step at a time, up to it. Other bidders often wait for the last day. A lot can be a fake. Buy It Now goes away with the first bid.")
+        Text("Set your top bid. eBay bids for you, one step at a time, up to it. Other bidders often wait for the last day. Some lots are fake. Buy It Now goes away with the first bid.")
             .font(.caption).foregroundStyle(Theme.muted)
         let held = store.committedBids(account: store.buyAccount)
         if held > 0 {
@@ -160,7 +160,7 @@ struct AuctionsView: View {
         ForEach(AuctionHouse.allCases) { house in
             let lots = store.houseLots(house)
             let day = store.nextCatalogDay(house)
-            DetailBox(title: "\(house.rawValue) · day \(day + 1)") {
+            DetailBox(title: "\(house.rawValue) ·\u{00A0}day \(day + 1)") {
                 Text("\(house.blurb) Buyer's premium \(Int((house.buyerPremium * 100).rounded()))%.").font(.caption).foregroundStyle(Theme.muted)
                 if lots.isEmpty {
                     Text("The catalog opens on day \(day - Balance.lotHousePreviewDays + 1).").font(.subheadline).foregroundStyle(Theme.muted)
@@ -182,10 +182,10 @@ struct AuctionsView: View {
                     if lot.looksOff == true { Tag(text: "LOOKS OFF", color: Theme.orange) }
                 }
                 GoodsDetail(goods: lot.goods, tool: store.data.centeringTool)
-                Text("mkt \(quoteText(lot.seen, spread: lot.quoteSpread)) · \(view.bids) bid\(view.bids == 1 ? "" : "s") · \(view.daysLeft == 0 ? "ends tonight" : "\(view.daysLeft)d left")")
+                Text("mkt \(quoteText(lot.seen, spread: lot.quoteSpread)) ·\u{00A0}\(view.bids) bid\(view.bids == 1 ? "" : "s") ·\u{00A0}\(view.daysLeft == 0 ? "ends tonight" : "\(view.daysLeft)d left")")
                     .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 if let mine = lot.playerMax {
-                    Text(view.playerLeads ? "You lead · your top bid \(money(mine))" : "Outbid · your top bid \(money(mine))")
+                    Text(view.playerLeads ? "You lead ·\u{00A0}your top bid \(money(mine))" : "Outbid ·\u{00A0}your top bid \(money(mine))")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(view.playerLeads ? Theme.green : Theme.orange)
                 }
@@ -223,7 +223,7 @@ struct OwnAuctionRow: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(name).font(.subheadline.weight(.medium)).lineLimit(1)
-                Text("\(view?.bids ?? 0) bid\(view?.bids == 1 ? "" : "s") · \(view?.watchers ?? 0) watching · \(daysText(view?.daysLeft ?? 0))")
+                Text("\(view?.bids ?? 0) bid\(view?.bids == 1 ? "" : "s") ·\u{00A0}\(view?.watchers ?? 0) watching ·\u{00A0}\(daysText(view?.daysLeft ?? 0))")
                     .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
             Spacer()
@@ -255,7 +255,7 @@ struct BidSheet: View {
                 Form {
                     Section {
                         Text(lot.name).font(.headline)
-                        Text("\(lot.venue.name) · market \(quoteText(lot.seen, spread: lot.quoteSpread)) · current bid \(money(view.bid))").font(.caption.monospacedDigit())
+                        Text("\(lot.venue.name) ·\u{00A0}market \(quoteText(lot.seen, spread: lot.quoteSpread)) ·\u{00A0}current bid \(money(view.bid))").font(.caption.monospacedDigit())
                         if let mine = lot.playerMax {
                             Text("Your top bid now: \(money(mine)). \(view.playerLeads ? "You lead." : "You are outbid.")")
                                 .font(.caption).foregroundStyle(view.playerLeads ? Theme.green : Theme.orange)

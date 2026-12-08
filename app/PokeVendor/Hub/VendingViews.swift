@@ -13,7 +13,7 @@ struct VendingView: View {
                 DetailBox(title: "Vending machines") {
                     Text("A machine sells sealed product at its host, mostly at night. The host takes a share. Visit to collect the cash box, restock, and clear a jam.")
                         .font(.caption).foregroundStyle(Theme.muted)
-                    Button("Buy a machine · \(money(Balance.vendMachineCost))") { store.buyMachine() }
+                    Button("Buy a machine ·\u{00A0}\(money(Balance.vendMachineCost))") { store.buyMachine() }
                         .primaryButton()
                         .disabled(!store.canBuyMachine)
                     Text("\(store.machines.count) of \(Balance.vendMachinesMax) machines").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
@@ -64,14 +64,14 @@ private struct MachineBox: View {
                     Text("Without remote stock data, you see the sales and a jam only when you visit.")
                         .font(.caption).foregroundStyle(Theme.muted)
                 }
-                Text("The host takes \(Int(host.share * 100))% · about \(Int(host.nightShare * 100))% of sales come after dark · lifetime \(money(machine.lifetimeGross))")
+                Text("The host takes \(Int(host.share * 100))% ·\u{00A0}about \(Int(host.nightShare * 100))% of sales come after dark ·\u{00A0}lifetime \(money(machine.lifetimeGross))")
                     .font(.caption).foregroundStyle(Theme.muted)
                 HStack(spacing: 8) {
                     if here {
                         Button("Restock") { restock() }
                             .primaryButton()
                     } else {
-                        Button("Visit · \(formatHours(host.visitHours))") { note = store.visitMachine(machine.id) }
+                        Button("Visit ·\u{00A0}\(formatHours(host.visitHours))") { note = store.visitMachine(machine.id) }
                             .primaryButton()
                             .disabled(store.slot(for: host.visitHours, at: .vending(host)) == nil)
                     }
@@ -125,7 +125,7 @@ struct PlaceMachineSheet: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(host.rawValue).font(.subheadline.weight(.semibold))
-                        Text("About \(String(format: "%.1f", host.traffic)) sales a day · the host takes \(Int(host.share * 100))% · a visit takes \(formatHours(host.visitHours))")
+                        Text("About \(String(format: "%.1f", host.traffic)) sales a day ·\u{00A0}the host takes \(Int(host.share * 100))% ·\u{00A0}a visit takes \(formatHours(host.visitHours))")
                             .font(.caption).foregroundStyle(Theme.muted)
                         if let block { Text(block).font(.caption).foregroundStyle(Theme.orange) }
                     }
@@ -150,7 +150,7 @@ struct RestockSheet: View {
         NavigationStack {
             if let m = store.machine(machineID) {
                 List {
-                    Section("In the machine · \(m.stock.count)/\(Balance.vendCapacity)") {
+                    Section("In the machine ·\u{00A0}\(m.stock.count)/\(Balance.vendCapacity)") {
                         Picker("Prices", selection: Binding(get: { m.priceMarkup }, set: { store.setVendMarkup(machineID, markup: $0) })) {
                             ForEach(Balance.vendMarkups, id: \.self) { Text("\(Int((($0 - 1) * 100).rounded()))% over").tag($0) }
                         }

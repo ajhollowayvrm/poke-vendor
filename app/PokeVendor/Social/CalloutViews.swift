@@ -28,9 +28,9 @@ struct CalloutCard: View {
             ProgressView(value: min(100, max(0, callout.heat)), total: 100)
                 .tint(heatColor)
                 .animation(.easeOut(duration: 0.4), value: callout.heat)
-            Text("Heat \(Int(callout.heat)) · \(callout.reason)").font(.caption).foregroundStyle(Theme.muted)
+            Text("Heat \(Int(callout.heat)) ·\u{00A0}\(callout.reason)").font(.caption).foregroundStyle(Theme.muted)
             if let reply = callout.reply, let day = callout.replyDay {
-                Text("\(reply.label) · day \(day + 1)").font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
+                Text("\(reply.label) ·\u{00A0}day \(day + 1)").font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
             }
             if callout.fallFrom == nil, let onReply {
                 Button { onReply(callout.id) } label: { Text("Reply").frame(maxWidth: .infinity) }
@@ -52,7 +52,7 @@ struct RecordBadge: View {
         let records = store.activeRecords
         if let last = records.max(by: { $0.untilDay < $1.untilDay }) {
             VStack(alignment: .leading, spacing: 4) {
-                Tag(text: "BUSTED THREAD · \(max(0, last.untilDay - store.day + 1)) DAYS", color: Theme.orange)
+                Tag(text: "BUSTED THREAD ·\u{00A0}\(max(0, last.untilDay - store.day + 1)) DAYS", color: Theme.orange)
                 Text("New contacts start \(Balance.calloutRecordContactCost) points lower for each record.")
                     .font(.caption).foregroundStyle(Theme.muted)
             }
@@ -180,6 +180,9 @@ struct RivalCalloutBox: View {
 
     var body: some View {
         DetailBox(title: "Call out a rival") {
+            if !store.data.rivals.contains(where: { $0.lastSeenDay >= 0 }) {
+                Text("No rival to call out yet.").font(.subheadline).foregroundStyle(Theme.muted)
+            }
             ForEach(store.data.rivals.filter { $0.lastSeenDay >= 0 }) { r in
                 let block = store.playerCalloutBlock(r.id)
                 let proof = store.receipts(against: r.id).count

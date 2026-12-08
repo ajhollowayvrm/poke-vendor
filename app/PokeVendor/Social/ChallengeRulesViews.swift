@@ -81,9 +81,9 @@ struct PokemonSetSheet: View {
                                 Section {
                                     ForEach(group.slots.filter { !missingOnly || got[$0.key] == nil }) { slot in
                                         HStack {
-                                            Text("\(slot.print.num) · \(slot.print.name)").font(.subheadline).lineLimit(1)
+                                            Text("\(slot.print.num) ·\u{00A0}\(slot.print.name)").font(.subheadline).lineLimit(1)
                                             Spacer()
-                                            Text([slot.print.rarityCode, slot.print.variantShort].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption2).foregroundStyle(Theme.muted).lineLimit(1)
+                                            Text([slot.print.rarityCode, slot.print.variantShort].filter { !$0.isEmpty }.joined(separator: " ·\u{00A0}")).font(.caption2).foregroundStyle(Theme.muted).lineLimit(1)
                                             if let pulled = got[slot.key] {
                                                 Text(pulled ? "pulled" : "bought").font(.caption).foregroundStyle(pulled ? Theme.green : Theme.cyan)
                                             } else {
@@ -92,7 +92,7 @@ struct PokemonSetSheet: View {
                                         }
                                     }
                                 } header: {
-                                    Text("\(group.slug == Self.promoGroup ? "Product promos" : SetLibrary.info(group.slug)?.name ?? group.slug) · \(filled) of \(group.slots.count)")
+                                    Text("\(group.slug == Self.promoGroup ? "Product promos" : SetLibrary.info(group.slug)?.name ?? group.slug) ·\u{00A0}\(filled) of \(group.slots.count)")
                                 }
                             }
                         }

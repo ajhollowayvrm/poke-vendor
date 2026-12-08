@@ -81,7 +81,7 @@ struct StoreConsignmentBox: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(card.name).font(.subheadline)
-                            Text("day \(card.dayIn + 1) · back to the owner on day \(card.dayIn + Balance.ownConsignDays + 1)")
+                            Text("day \(card.dayIn + 1) ·\u{00A0}back to the owner on day \(card.dayIn + Balance.ownConsignDays + 1)")
                                 .font(.caption2.monospacedDigit())
                                 .foregroundStyle(Theme.muted)
                         }

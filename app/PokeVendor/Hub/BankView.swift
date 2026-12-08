@@ -22,7 +22,7 @@ struct BankView: View {
                             HStack {
                                 Text(t.toSavings ? "Checking → HYSA" : "HYSA → checking").font(.subheadline)
                                 Spacer()
-                                Text("\(money(t.amount)) · \(GameCalendar.date(t.arriveDay).text)").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                Text("\(money(t.amount)) ·\u{00A0}\(GameCalendar.date(t.arriveDay).text)").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                             }
                         }
                     }

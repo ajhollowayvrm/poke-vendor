@@ -32,14 +32,14 @@ struct JobView: View {
 
     /// The delivery side job (Model/DeliveryJob.swift).
     private var delivery: some View {
-        DetailBox(title: "Delivery app · side job") {
+        DetailBox(title: "Delivery app ·\u{00A0}side job") {
             Text("Deliver food in a free block of 1 to 4 hours. \(money(Balance.deliveryBasePay)) a drop, \(money(Balance.deliveryPerMile)) a mile, and tips. You pay the gas. Dinner (5 PM to 8 PM) is busiest. The pay is take-home, like your paycheck.")
                 .font(.caption).foregroundStyle(Theme.muted)
             if store.hasDeliveryApp {
                 Stepper("Shift: \(deliveryHours) hour\(deliveryHours == 1 ? "" : "s")", value: $deliveryHours, in: Balance.deliveryShiftHours)
                     .font(.subheadline)
                 let start = store.deliveryStart(hours: deliveryHours)
-                Button(start.map { "Start at \(GameStore.clock($0)) · until \(GameStore.clock($0 + Double(deliveryHours)))" } ?? "No free block today") {
+                Button(start.map { "Start at \(GameStore.clock($0)) ·\u{00A0}until \(GameStore.clock($0 + Double(deliveryHours)))" } ?? "No free block today") {
                     if let shift = store.workDeliveryShift(hours: deliveryHours) {
                         message = "\(shift.drops) drop\(shift.drops == 1 ? "" : "s"), \(String(format: "%.1f", shift.miles)) miles. You made \(money(shift.pay + shift.tips)) and paid \(money(shift.gas)) in gas: \(money(shift.net)) net.\(shift.badDay ? " A bad rating cut the pay." : "")"
                     }
@@ -47,7 +47,7 @@ struct JobView: View {
                 .primaryButton()
                 .disabled(start == nil)
             } else {
-                Button("Sign up · free") { store.joinDeliveryApp() }.buttonStyle(.bordered)
+                Button("Sign up ·\u{00A0}free") { store.joinDeliveryApp() }.buttonStyle(.bordered)
             }
         }
     }
@@ -74,7 +74,7 @@ struct JobView: View {
     }
 
     private var timeOff: some View {
-        DetailBox(title: "Time off · \(store.timeOffDays) day\(store.timeOffDays == 1 ? "" : "s") in the bank") {
+        DetailBox(title: "Time off ·\u{00A0}\(store.timeOffDays) day\(store.timeOffDays == 1 ? "" : "s") in the bank") {
             if let job = store.job {
                 Text("You earn 1 day every \(job.timeOffWeeks) weeks. Book it in advance for a work day. A sick day is for the same morning.")
                     .font(.caption).foregroundStyle(Theme.muted)
@@ -121,14 +121,14 @@ struct JobView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(job.title).font(.subheadline.weight(.semibold)).foregroundStyle(open ? Theme.text : Theme.muted)
-                        Text("\(money(job.weeklyPay)) a week · \(job.sickDays) sick days · \(Int(job.hireChance * 100))% hire chance")
+                        Text("\(money(job.weeklyPay)) a week ·\u{00A0}\(job.sickDays) sick days ·\u{00A0}\(Int(job.hireChance * 100))% hire chance")
                             .font(.caption).foregroundStyle(Theme.muted)
                         ForEach(store.jobNeeds(i), id: \.self) { need in
                             Text("Needs: \(need)").font(.caption2).foregroundStyle(Theme.orange)
                         }
                         if let course = JobCourse.forJob(i), store.data.life.courses[i] == nil, !open {
                             Button { store.enroll(i) } label: {
-                                Text("Enroll · \(course.name) · \(money(course.cost)) · \(course.weeks) weeks")
+                                Text("Enroll ·\u{00A0}\(course.name) ·\u{00A0}\(money(course.cost)) ·\u{00A0}\(course.weeks) weeks")
                                     .multilineTextAlignment(.leading)
                                     .fixedSize(horizontal: false, vertical: true)
                             }

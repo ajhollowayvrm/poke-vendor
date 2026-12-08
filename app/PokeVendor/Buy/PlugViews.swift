@@ -12,7 +12,7 @@ struct PlugSection: View {
         let plug = store.data.plug
         let name = plug.name ?? "The plug"
         VStack(spacing: 12) {
-            DetailBox(title: "Gray market · \(name)") {
+            DetailBox(title: "Gray market ·\u{00A0}\(name)") {
                 Text("Prepaid. No invoice. Full cases only. The plug can vanish with your money, ship short, ship resealed boxes, or ship stolen stock.")
                     .font(.caption).foregroundStyle(Theme.muted)
                 if store.plugOpen {
@@ -40,7 +40,7 @@ struct PlugSection: View {
                                 Spacer()
                                 Text(money(order.total)).font(.subheadline.monospaced())
                             }
-                            Text("Risk taken \(Int((order.vanishChance * 100).rounded()))% · \(state(order))")
+                            Text("Risk taken \(Int((order.vanishChance * 100).rounded()))% ·\u{00A0}\(state(order))")
                                 .font(.caption.monospacedDigit())
                                 .foregroundStyle(order.state == .vanished || order.state == .seized ? Theme.orange : Theme.muted)
                         }
@@ -68,9 +68,9 @@ struct PlugSection: View {
             ProductImage(url: offer.product.image, setName: offer.product.name).frame(width: 50, height: 64)
             VStack(alignment: .leading, spacing: 4) {
                 Text(offer.product.name).font(.subheadline.weight(.medium)).lineLimit(2)
-                Text("Case of \(offer.caseSize) · \(money(offer.unitPrice)) each · case mkt \(money(offer.caseMarket))")
+                Text("Case of \(offer.caseSize) ·\u{00A0}\(money(offer.unitPrice)) each ·\u{00A0}case mkt \(money(offer.caseMarket))")
                     .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
-                Stepper("\(n) case\(n == 1 ? "" : "s") · \(money(total))", value: Binding(get: { n }, set: { cases[offer.id] = $0 }), in: 1...Balance.plugMaxCases)
+                Stepper("\(n) case\(n == 1 ? "" : "s") ·\u{00A0}\(money(total))", value: Binding(get: { n }, set: { cases[offer.id] = $0 }), in: 1...Balance.plugMaxCases)
                     .font(.caption)
                 Text("Vanish risk on this order: \(Int((store.plugVanishChance(total: total) * 100).rounded()))%")
                     .font(.caption2.monospacedDigit()).foregroundStyle(Theme.orange)

@@ -173,7 +173,7 @@ struct CompsLookupRow: View {
                 }
                 Spacer()
                 if !revealed {
-                    Button("Look up comps · 10 min") {
+                    Button("Look up comps ·\u{00A0}10 min") {
                         if let print { store.lookUpComps(print) } else if let product { store.lookUpComps(product) }
                     }
                     .font(.caption.weight(.semibold))

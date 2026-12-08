@@ -36,7 +36,7 @@ struct TopBar: View {
             HStack(spacing: 8) {
                 let sets = Set(model.combinedSlugs ?? []).count
                 let pack = model.shownPack.map { "Pack \($0.index + 1) of \($0.count)" } ?? "Pack \(model.packIndex + 1) of \(model.queue.count)"
-                Text("\(sets > 1 ? "\(sets) sets" : model.cardSet.name) · \(pack)")
+                Text("\(sets > 1 ? "\(sets) sets" : model.cardSet.name) ·\u{00A0}\(pack)")
                     .font(.headline)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -79,14 +79,14 @@ struct TopBar: View {
     private func shipChips(buyer: String, price: Double) -> some View {
         let value = model.shipValue
         return VStack(alignment: .leading, spacing: 3) {
-            Text("FOR \(buyer.uppercased()) · \(money(value)) of \(money(price))")
+            Text("FOR \(buyer.uppercased()) ·\u{00A0}\(money(value)) of \(money(price))")
                 .font(.caption.monospacedDigit().weight(.semibold))
                 .foregroundStyle(value >= price ? Theme.green : Theme.muted)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
                 .background((value >= price ? Theme.green : Theme.muted).opacity(0.15), in: Capsule())
             if let unit = model.unitProgress {
-                Text("Unit \(unit.index) of \(unit.count) · best so far: \(model.bestHit.map { "\($0.name) \($0.seenText)" } ?? "none")")
+                Text("Unit \(unit.index) of \(unit.count) ·\u{00A0}best so far: \(model.bestHit.map { "\($0.name) \($0.seenText)" } ?? "none")")
                     .font(.caption2.monospacedDigit())
                     .foregroundStyle(Theme.muted)
                     .lineLimit(1)
@@ -311,7 +311,7 @@ struct PeekView: View {
         ZStack {
             Color.black.opacity(0.8).ignoresSafeArea()
             VStack(spacing: 10) {
-                Text("PEEK · \(cards.count) CARDS")
+                Text("PEEK ·\u{00A0}\(cards.count) CARDS")
                     .font(.caption.monospacedDigit().weight(.semibold))
                     .foregroundStyle(Theme.muted)
                     .padding(.bottom, 6)
@@ -465,7 +465,7 @@ struct SummaryView: View {
                 Button {
                     ProtectShows.shared.protect(ids, with: choice, store: store)
                 } label: {
-                    Label("\(choice.name) · \(money(choice == .topLoader && owned?.sleeved != true ? choice.unitCost + SupplyItem.pennySleeve.unitPrice : choice.unitCost))",
+                    Label("\(choice.name) ·\u{00A0}\(money(choice == .topLoader && owned?.sleeved != true ? choice.unitCost + SupplyItem.pennySleeve.unitPrice : choice.unitCost))",
                           systemImage: choice.icon)
                 }
                 .disabled(!open)
@@ -488,7 +488,7 @@ struct SummaryView: View {
         let all = Set(hits.map(\.id))
         let big = Set(hits.filter { $0.seen >= Balance.magneticMinPrice }.map(\.id))
         return VStack(alignment: .leading, spacing: 6) {
-            Text("PROTECT THE HITS · \(store.supplyCount(.pennySleeve)) sleeves · \(store.supplyCount(.topLoader)) top loaders · \(store.supplyCount(.magneticCase)) mag cases")
+            Text("PROTECT THE HITS ·\u{00A0}\(store.supplyCount(.pennySleeve)) sleeves ·\u{00A0}\(store.supplyCount(.topLoader)) top loaders ·\u{00A0}\(store.supplyCount(.magneticCase)) mag cases")
                 .font(.system(size: 10, weight: .semibold))
                 .kerning(0.6)
                 .foregroundStyle(Theme.muted)
@@ -507,7 +507,7 @@ struct SummaryView: View {
         } label: {
             VStack(spacing: 2) {
                 Text(title).font(.caption.weight(.semibold))
-                Text(n == 0 ? "Done" : "\(n) · \(money(store.protectCost(ids, choice)))").font(.caption2.monospacedDigit())
+                Text(n == 0 ? "Done" : "\(n) ·\u{00A0}\(money(store.protectCost(ids, choice)))").font(.caption2.monospacedDigit())
             }
             .frame(maxWidth: .infinity)
         }
@@ -520,7 +520,7 @@ struct SummaryView: View {
         VStack(alignment: .leading, spacing: 14) {
             // The cards that an active master set still needs (docs/33-collections.md, Master sets).
             if !fresh.isEmpty {
-                Label("NEW FOR YOUR MASTER SET · \(fresh.count)", systemImage: "star.fill")
+                Label("NEW FOR YOUR MASTER SET ·\u{00A0}\(fresh.count)", systemImage: "star.fill")
                     .font(.system(size: 11, weight: .semibold))
                     .kerning(0.8)
                     .foregroundStyle(Theme.cyan)
@@ -528,7 +528,7 @@ struct SummaryView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(card.name).font(.subheadline.weight(.medium))
-                            Text("\(card.print?.num ?? "") · \(card.print?.shownVariant ?? "")").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            Text("\(card.print?.num ?? "") ·\u{00A0}\(card.print?.shownVariant ?? "")").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                         }
                         Spacer()
                         Text(card.seenText).font(.subheadline.monospaced())
@@ -537,7 +537,7 @@ struct SummaryView: View {
                 Text("Add them in Inventory: select, then Master set.").font(.caption).foregroundStyle(Theme.muted)
             }
             if !model.packExtras.isEmpty {
-                Text("ALSO IN THE BOX · \(model.packExtras.count)")
+                Text("ALSO IN THE BOX ·\u{00A0}\(model.packExtras.count)")
                     .font(.system(size: 11, weight: .semibold))
                     .kerning(0.8)
                     .foregroundStyle(Theme.muted)
@@ -545,14 +545,14 @@ struct SummaryView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(promo.name).font(.subheadline.weight(.medium))
-                            Text("\(promo.rarityCode) · \(promo.num)").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            Text("\(promo.rarityCode) ·\u{00A0}\(promo.num)").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                         }
                         Spacer()
                         Text(quoteText(Quotes.price(of: promo), spread: promo.quoteSpread())).font(.subheadline.monospaced())
                     }
                 }
             }
-            Text("HITS · \(hits.count)")
+            Text("HITS ·\u{00A0}\(hits.count)")
                 .font(.system(size: 11, weight: .semibold))
                 .kerning(0.8)
                 .foregroundStyle(Theme.muted)
@@ -588,7 +588,7 @@ struct SummaryView: View {
                 }
             }
             if canProtect, !hits.isEmpty { protectAll(hits) }
-            Text(model.shipBuyer.map { "Every card ships to \($0). Bulk · \(bulk) cards." } ?? "Hits go to Raw. Bulk · \(bulk) cards go to the rip's bulk group.")
+            Text(model.shipBuyer.map { "Every card ships to \($0). Bulk ·\u{00A0}\(bulk) cards." } ?? "Hits go to Raw. Bulk ·\u{00A0}\(bulk) cards go to the rip's bulk group.")
                 .font(.caption)
                 .foregroundStyle(Theme.muted)
             if model.canPost, let best = hits.first {
@@ -674,9 +674,10 @@ struct ProfitStamp: View {
 
     var body: some View {
         let big = cost > 0 && net >= cost
-        let color = big ? Color(red: 1.0, green: 0.8, blue: 0.3) : Theme.green
+        let loss = net < 0
+        let color = loss ? Theme.orange : big ? Color(red: 1.0, green: 0.8, blue: 0.3) : Theme.green
         VStack(spacing: 0) {
-            Text(big ? "BIG WIN" : "PROFIT")
+            Text(loss ? "LOSS" : big ? "BIG WIN" : "PROFIT")
                 .font(.system(size: 15, weight: .black, design: .rounded))
                 .kerning(2)
             Text(signedMoney(net))

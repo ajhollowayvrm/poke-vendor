@@ -172,7 +172,7 @@ struct StartMasterSetSheet: View {
                         .font(.subheadline.monospacedDigit().weight(.semibold))
                         .foregroundStyle(have > 0 ? Theme.cyan : Theme.muted)
                 }
-                Text("\(set.series) · \(String(set.year))").font(.caption).foregroundStyle(Theme.muted)
+                Text("\(set.series) ·\u{00A0}\(String(set.year))").font(.caption).foregroundStyle(Theme.muted)
                 if have > 0 {
                     ProgressView(value: Double(have), total: Double(max(set.prints, 1))).tint(Theme.cyan)
                 }
@@ -252,7 +252,7 @@ struct MasterSetDetailView: View {
                 }
                 Toggle("Missing prints only", isOn: $missingOnly).font(.subheadline)
                 let shown = missingOnly ? slots.filter { filled[MasterSet.key($0)] == nil } : slots
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], spacing: 10) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8, alignment: .top)], spacing: 10) {
                     ForEach(shown, id: \.self) { print in
                         let card = filled[MasterSet.key(print)]
                         let owned = card == nil ? spares[MasterSet.key(print)] : nil
@@ -266,11 +266,11 @@ struct MasterSetDetailView: View {
                                     .aspectRatio(63.0 / 88.0, contentMode: .fit)
                                     .clipShape(RoundedRectangle(cornerRadius: 5))
                                     .opacity(card == nil ? 0.25 : 1)
-                                    .overlay(alignment: .topTrailing) {
-                                        if let grade = card?.grade { Tag(text: grade.label) } else if owned != nil { Tag(text: "OWNED", color: Theme.orange) } else if inBulk != nil { Tag(text: "IN BULK", color: Theme.orange) }
+                                    .overlay(alignment: .bottomTrailing) {
+                                        if let grade = card?.grade { Tag(text: grade.label) } else if owned != nil { Tag(text: "OWNED", color: Theme.green) } else if inBulk != nil { Tag(text: "IN BULK", color: Theme.orange) }
                                     }
                                 Text(print.num).font(.caption2.monospaced()).foregroundStyle(Theme.muted)
-                                Text(print.variant).font(.caption2).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.7)
+                                Text(print.variant).font(.caption2).foregroundStyle(Theme.muted).lineLimit(2).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                             }
                         }
                         .buttonStyle(.plain)

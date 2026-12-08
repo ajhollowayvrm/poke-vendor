@@ -41,17 +41,17 @@ struct LocationLine: View {
     var body: some View {
         let here = store.location
         // Without a running car, the line says how the player travels (docs/53-cost-of-living.md).
-        let traffic = "Traffic \(store.trafficWord(day: store.day)) · " + (store.carUsable ? "gas \(money(store.gasPrice(day: store.day)))" : "by \(store.travelWord)")
-        HStack(spacing: 6) {
+        let traffic = "Traffic \(store.trafficWord(day: store.day)) ·\u{00A0}" + (store.carUsable ? "gas \(money(store.gasPrice(day: store.day)))" : "by \(store.travelWord)")
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
             Image(systemName: here == .home ? "house" : "mappin.and.ellipse").foregroundStyle(Theme.cyan)
-            Text(here == .home ? "Home" : "At \(store.placeName(here))").lineLimit(1)
+            Text(here == .home ? "Home" : "At \(store.placeName(here))").lineLimit(2)
             Text("·").foregroundStyle(Theme.muted)
-            Text(traffic).foregroundStyle(Theme.muted).lineLimit(1)
+            Text(traffic).foregroundStyle(Theme.muted).lineLimit(2)
             Spacer()
             // A visit or a store run has its own way home.
             if here != .home, store.activeEvent == nil, store.data.activeStoreRun == nil {
                 let d = store.drive(from: here, to: .home, hour: store.data.hour, knowsEvents: store.hasUpgrade(.routePlanner))
-                Button("Go home · \(formatHours(d.hours))") { store.travel(to: .home) }
+                Button("Go home ·\u{00A0}\(formatHours(d.hours))") { store.travel(to: .home) }
                     .buttonStyle(PillStyle())
                     .disabled(store.departureBlock(to: .home) != nil)
             }
@@ -77,8 +77,8 @@ struct QuickTiles: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 tile("Go", "car", to: .go)
-                tile(store.unreadMessages > 0 ? "Messages · \(store.unreadMessages)" : "Messages", "bubble.left.and.text.bubble.right",
-                     to: .messages, attention: store.unreadMessages > 0)
+                tile("Messages", "bubble.left.and.text.bubble.right",
+                     to: .messages, attention: store.unreadMessages > 0, badge: store.unreadMessages)
                 tile("Store", "storefront", to: .cardStore)
                 tile("Buy", "cart", to: .buy)
                 ActionTile(title: "Bills", icon: "doc.text", action: showBills).frame(width: tileWidth)
@@ -107,9 +107,21 @@ struct QuickTiles: View {
     }
 
     /// A quick tile that opens its page with a zoom out of the tile.
-    private func tile(_ title: String, _ icon: String, to route: AppRoute, attention: Bool = false) -> some View {
+    private func tile(_ title: String, _ icon: String, to route: AppRoute, attention: Bool = false, badge: Int = 0) -> some View {
         ActionTile(title: title, icon: icon, attention: attention) { nav.zoom(to: route) }
             .frame(width: tileWidth, height: size.isAccessibilitySize ? 120 : nil)
+            .overlay(alignment: .topTrailing) {
+                if badge > 0 {
+                    Text("\(badge)")
+                        .font(.caption2.bold().monospacedDigit())
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Theme.orange, in: Capsule())
+                        .padding(4)
+                        .accessibilityLabel("\(badge) unread")
+                }
+            }
     }
 }
 
@@ -185,7 +197,7 @@ struct InProgressBox: View {
                 HStack(spacing: 8) {
                     Image(systemName: icon).foregroundStyle(Theme.cyan)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("\(title) · \(group.count)").font(.caption.weight(.semibold)).foregroundStyle(Theme.text)
+                        Text("\(title) ·\u{00A0}\(group.count)").font(.caption.weight(.semibold)).foregroundStyle(Theme.text)
                         Text(money(group.value)).font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                     }
                     Spacer(minLength: 0)
@@ -236,7 +248,7 @@ struct ProgressBox: View {
                                 .foregroundStyle(mover.change >= 0 ? Theme.green : Theme.orange)
                             Text(mover.name).font(.caption.weight(.semibold)).foregroundStyle(Theme.text).lineLimit(1)
                             Spacer()
-                            Text("\(money(mover.value)) · \(mover.change >= 0 ? "+" : "−")\(Int((abs(mover.change) * 100).rounded()))% in 4 weeks")
+                            Text("\(money(mover.value)) ·\u{00A0}\(mover.change >= 0 ? "+" : "−")\(Int((abs(mover.change) * 100).rounded()))% in 4 weeks")
                                 .font(.caption.monospacedDigit())
                                 .foregroundStyle(mover.change >= 0 ? Theme.green : Theme.orange)
                             Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.muted)

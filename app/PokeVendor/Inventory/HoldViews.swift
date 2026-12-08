@@ -80,7 +80,7 @@ struct HoldSection: View {
                 VStack(alignment: .leading, spacing: 6) {
                     content()
                     HStack {
-                        Text("Since day \(since + 1) · \(money(start)) → \(money(now))")
+                        Text("Since day \(since + 1) ·\u{00A0}\(money(start)) → \(money(now))")
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(Theme.muted)
                         Spacer()

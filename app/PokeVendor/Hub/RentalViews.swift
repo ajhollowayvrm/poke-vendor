@@ -43,7 +43,7 @@ struct RentalBox: View {
     var body: some View {
         DetailBox(title: spot == .booth ? "Rent a booth" : "Rent a showcase") {
             if let r = store.rental(spot) {
-                Text("\(store.rentedCount(spot)) of \(spot.room) spaces used · rent \(money(spot.rent)) on \(GameCalendar.date(r.nextRentDay).text)")
+                Text("\(store.rentedCount(spot)) of \(spot.room) spaces used ·\u{00A0}rent \(money(spot.rent)) on \(GameCalendar.date(r.nextRentDay).text)")
                     .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 Text("Sold \(r.sold) for \(money(r.revenue)) so far.").font(.caption).foregroundStyle(Theme.muted)
                 HStack {
@@ -55,7 +55,7 @@ struct RentalBox: View {
                 if let block = store.restockBlock(spot) { Text(block).font(.caption).foregroundStyle(Theme.muted) }
             } else {
                 Text(RentalTerms.text(spot)).font(.caption).foregroundStyle(Theme.muted)
-                Button("Rent · \(money(spot.rent)) for 4 weeks") { store.rent(spot) }
+                Button("Rent ·\u{00A0}\(money(spot.rent)) for 4 weeks") { store.rent(spot) }
                     .primaryButton()
                     .disabled(store.rentBlock(spot) != nil)
                 if let block = store.rentBlock(spot) { Text(block).font(.caption).foregroundStyle(Theme.orange) }
@@ -68,7 +68,7 @@ struct RentalBox: View {
 enum RentalTerms {
     static func text(_ spot: RentSpot) -> String {
         let what = spot.holdsSealed ? "\(spot.room) items, sealed product too" : "\(spot.room) cards or slabs"
-        let buyers = spot == .booth ? "Casual buyers and collectors, more on weekends." : "The shop's walk-ins: players and collectors."
+        let buyers = spot == .booth ? "Casual buyers and collectors, more on weekends." : "Players and collectors walk in to the shop."
         return "Room for \(what). You set each price, and the host takes \(Int(spot.cut * 100))% of a sale. The rent is due every 4 weeks, even with no sales. An unpaid rent ends the rental. \(buyers)"
     }
 }
@@ -134,7 +134,7 @@ struct RentalsView: View {
                 ForEach(RentSpot.all, id: \.self) { spot in
                     DetailBox(title: spot.title) {
                         if let r = store.rental(spot) {
-                            Text("\(store.rentedCount(spot)) of \(spot.room) spaces · rent \(money(spot.rent)) on \(GameCalendar.date(r.nextRentDay).text) · cut \(Int(spot.cut * 100))%")
+                            Text("\(store.rentedCount(spot)) of \(spot.room) spaces ·\u{00A0}rent \(money(spot.rent)) on \(GameCalendar.date(r.nextRentDay).text) ·\u{00A0}cut \(Int(spot.cut * 100))%")
                                 .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                             Text("Sold \(r.sold) for \(money(r.revenue)) since \(GameCalendar.date(r.startDay).text).").font(.caption).foregroundStyle(Theme.muted)
                             ForEach(store.rentedRows(spot).sorted(byKey: { store.seenPrice(ofItem: $0.id, market: $0.market) }, by: >)) { row in

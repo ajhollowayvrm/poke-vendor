@@ -47,8 +47,8 @@ struct WholesaleView: View {
     private var header: String {
         let pct = Int((store.wholesaleDiscountNow * 100).rounded())
         return store.hasStoreAccount
-            ? "\(pct)% of MSRP · hobby account · \(Balance.wholesaleDeliveryDays)-day delivery"
-            : "\(pct)% of MSRP · secondary wholesaler · minimum \(money(Balance.wholesaleMinOrder)) · \(Balance.wholesaleDeliveryDays)-day delivery"
+            ? "\(pct)% of MSRP ·\u{00A0}hobby account ·\u{00A0}\(Balance.wholesaleDeliveryDays)-day delivery"
+            : "\(pct)% of MSRP ·\u{00A0}secondary wholesaler ·\u{00A0}minimum \(money(Balance.wholesaleMinOrder)) ·\u{00A0}\(Balance.wholesaleDeliveryDays)-day delivery"
     }
 
     /// The application, its checklist, and what the player waits for.
@@ -74,7 +74,7 @@ struct WholesaleView: View {
                     }
                 }
                 Button { store.applyToDistributor() } label: {
-                    Text("Apply · decision in \(Balance.distributorReviewDays) days").frame(maxWidth: .infinity)
+                    Text("Apply ·\u{00A0}decision in \(Balance.distributorReviewDays) days").frame(maxWidth: .infinity)
                 }
                 .primaryButton()
                 .disabled(!store.canApplyToDistributor)
@@ -99,7 +99,7 @@ struct WholesaleView: View {
     private var repBox: some View {
         let hot = store.wholesaleOffers.filter { store.isHot($0.product) }
         let share = store.hotShelfShare
-        return DetailBox(title: "Your rep · \(store.repName)") {
+        return DetailBox(title: "Your rep ·\u{00A0}\(store.repName)") {
             ProgressView(value: Double(store.repPoints), total: 100).tint(Theme.cyan)
             HStack {
                 Text("Relationship \(store.repPoints) of 100").font(.caption.monospacedDigit())
@@ -124,7 +124,7 @@ struct WholesaleView: View {
                     Button(offer.product.name) { message = store.pushForAllocation(offer.product.id) ?? "You pushed your rep for \(offer.product.name). Its fill is better this week." }
                 }
             } label: {
-                Text(store.pushWaitUntil.map { "Push for more allocation · wait until day \($0 + 1)" } ?? "Push for more allocation (−\(Balance.pushCost))")
+                Text(store.pushWaitUntil.map { "Push for more allocation ·\u{00A0}wait until day \($0 + 1)" } ?? "Push for more allocation (−\(Balance.pushCost))")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
@@ -143,20 +143,20 @@ struct WholesaleView: View {
                 .looksInside(offer.product) { nil }
             VStack(alignment: .leading, spacing: 4) {
                 Text(offer.product.name).font(.subheadline.weight(.medium)).lineLimit(2)
-                Text("Case of \(offer.caseSize) · \(money(offer.unitPrice)) each · case mkt \(money(offer.caseMarket)) · MSRP \(money(offer.product.retailMSRP() ?? 0))")
+                Text("Case of \(offer.caseSize) ·\u{00A0}\(money(offer.unitPrice)) each ·\u{00A0}case mkt \(money(offer.caseMarket)) ·\u{00A0}MSRP \(money(offer.product.retailMSRP() ?? 0))")
                     .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 if let left {
                     Text("Allocation this week: \(left) of \(store.wholesaleCap(offer.product)) case\(store.wholesaleCap(offer.product) == 1 ? "" : "s") left\(hot ? " · hot product" : "")")
                         .font(.caption.monospacedDigit()).foregroundStyle(left == 0 ? Theme.orange : Theme.cyan)
                 }
                 if hot {
-                    Text("hot · fill about \(Int((store.hotFillRate(offer.product) * 100).rounded()))% · you pay only for the cases that fill")
+                    Text("hot ·\u{00A0}fill about \(Int((store.hotFillRate(offer.product) * 100).rounded()))% ·\u{00A0}you pay only for the cases that fill")
                         .font(.caption2.monospacedDigit()).foregroundStyle(Theme.orange)
                     if store.eliteCaseOpen {
                         Text("Elite: 1 hot case this week skips the fill.").font(.caption2.monospacedDigit()).foregroundStyle(Theme.cyan)
                     }
                 }
-                Stepper("\(n) case\(n == 1 ? "" : "s") · \(money(offer.casePrice * Double(n)))", value: Binding(get: { n }, set: { cases[offer.id] = $0 }), in: 1...top)
+                Stepper("\(n) case\(n == 1 ? "" : "s") ·\u{00A0}\(money(offer.casePrice * Double(n)))", value: Binding(get: { n }, set: { cases[offer.id] = $0 }), in: 1...top)
                     .font(.caption)
                 Button("Order") { message = store.buyWholesale(offer, cases: n) ?? "Ordered. It arrives in \(Balance.wholesaleDeliveryDays) days." }
                     .buttonStyle(PillStyle(prominent: true))
@@ -200,13 +200,13 @@ struct CaseSplitsView: View {
                             Spacer()
                             Text(money(split.pricePerBox) + " a box").font(.subheadline.monospacedDigit())
                         }
-                        Text("\(split.organizer)'s split · \(split.boxes) boxes · \(split.taken) taken by others · \(split.mine) yours · mkt \(SetLibrary.product(split.productID).map { quoteText(Quotes.price(of: $0), spread: $0.quoteSpread) } ?? money(0)) a box")
+                        Text("\(split.organizer)'s split ·\u{00A0}\(split.boxes) boxes ·\u{00A0}\(split.taken) taken by others ·\u{00A0}\(split.mine) yours ·\u{00A0}mkt \(SetLibrary.product(split.productID).map { quoteText(Quotes.price(of: $0), spread: $0.quoteSpread) } ?? money(0)) a box")
                             .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
-                        Text(split.closesDay >= store.day ? "Closes day \(split.closesDay + 1) · arrives day \(split.arrivesDay + 1)" : "Closed · arrives day \(split.arrivesDay + 1)")
+                        Text(split.closesDay >= store.day ? "Closes day \(split.closesDay + 1) ·\u{00A0}arrives day \(split.arrivesDay + 1)" : "Closed ·\u{00A0}arrives day \(split.arrivesDay + 1)")
                             .font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
                         if split.closesDay >= store.day, limit > 0 {
                             HStack {
-                                Stepper("\(n) box\(n == 1 ? "" : "es") · \(money(split.pricePerBox * Double(n)))", value: Binding(get: { n }, set: { boxes[split.id] = $0 }), in: 1...max(1, limit))
+                                Stepper("\(n) box\(n == 1 ? "" : "es") ·\u{00A0}\(money(split.pricePerBox * Double(n)))", value: Binding(get: { n }, set: { boxes[split.id] = $0 }), in: 1...max(1, limit))
                                     .font(.caption)
                             }
                             HStack {
@@ -261,7 +261,7 @@ struct ConsignSheet: View {
                     Text("\(Int(percent))% of market. The shop takes \(Int(cut * 100))% of the sale. The card sits in the case for \(Balance.consignDays) days. A higher price sells less often. Each sale is +\(Balance.consignStandingPoints) standing.")
                         .font(.caption).foregroundStyle(Theme.muted)
                 }
-                Section("Cards · \(chosen.count)") {
+                Section("Cards ·\u{00A0}\(chosen.count)") {
                     if cards.isEmpty { Text("No free cards.").foregroundStyle(Theme.muted) }
                     ForEach(cards) { card in
                         Button {
@@ -273,7 +273,7 @@ struct ConsignSheet: View {
                                         .foregroundStyle(chosen.contains(card.id) ? Theme.cyan : Theme.muted)
                                     Text(card.grade.map { "\(card.print.name) \($0.label)" } ?? card.print.name).foregroundStyle(Theme.text).lineLimit(1)
                                     Spacer()
-                                    Text("\(money(card.seenRealPrice * percent / 100)) · you get \(money(card.seenRealPrice * percent / 100 * (1 - cut)))")
+                                    Text("\(money(card.seenRealPrice * percent / 100)) ·\u{00A0}you get \(money(card.seenRealPrice * percent / 100 * (1 - cut)))")
                                         .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                                 }
                                 if store.hasSalesAnalytics {

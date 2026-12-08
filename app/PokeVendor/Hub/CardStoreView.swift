@@ -213,14 +213,14 @@ struct CardStoreView: View {
                     StatCell(label: "Weekday", value: "~\(Int(location.traffic)) ppl")
                 }
                 // The business plan: who shops there, and the nearest rival.
-                Text(CustomerType.allCases.map { "\($0.rawValue) \(Int(((location.customerMix[$0] ?? 0) * 100).rounded()))%" }.joined(separator: " · "))
+                Text(CustomerType.allCases.map { "\($0.rawValue) \(Int(((location.customerMix[$0] ?? 0) * 100).rounded()))%" }.joined(separator: " ·\u{00A0}"))
                     .font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                 Text(location.rivalNote).font(.caption2).foregroundStyle(Theme.muted)
                 if withInvestor {
                     Text("The investor pays \(money(store.investorMoney(location))).").font(.caption2.monospacedDigit()).foregroundStyle(Theme.cyan)
                 }
                 Button { signing = location } label: {
-                    Text("Sign the lease · \(money(location.upfront(term: term) - (withInvestor ? store.investorMoney(location) : 0) + seed))").frame(maxWidth: .infinity)
+                    Text("Sign the lease ·\u{00A0}\(money(location.upfront(term: term) - (withInvestor ? store.investorMoney(location) : 0) + seed))").frame(maxWidth: .infinity)
                 }
                 .primaryButton()
                 .disabledWhy(store.canSignLease(location, term: term, investor: withInvestor, seed: seed) ? nil
@@ -274,7 +274,7 @@ struct CardStoreView: View {
                 else if let session = store.startCounter() { nav.encounter = EncounterSession(session: session) }
             }) {
                 ChevronRow(icon: "person.crop.square", title: "Work the counter",
-                           detail: store.waitingCounter.map { "Your counter waits · \($0.clock)" } ?? block ?? "From \(GameStore.clock(store.counterStart)) to \(GameStore.clock(store.storeCloseHour)) · buy, sell, and trade with walk-ins",
+                           detail: store.waitingCounter.map { "Your counter waits ·\u{00A0}\($0.clock)" } ?? block ?? "From \(GameStore.clock(store.counterStart)) to \(GameStore.clock(store.storeCloseHour)) ·\u{00A0}buy, sell, and trade with walk-ins",
                            accent: block == nil)
             }
             .buttonStyle(RowPressStyle())
@@ -296,7 +296,7 @@ struct CardStoreView: View {
                 StatCell(label: "Net", value: signedMoney(week.revenue - week.costs),
                          color: week.revenue >= week.costs ? Theme.green : Theme.orange)
             }
-            Text("\(week.customers) customer\(week.customers == 1 ? "" : "s") · \(week.sold) item\(week.sold == 1 ? "" : "s") sold. Costs are wages, rent, and overhead. Sales are the price paid, before what you paid for the stock.")
+            Text("\(week.customers) customer\(week.customers == 1 ? "" : "s") ·\u{00A0}\(week.sold) item\(week.sold == 1 ? "" : "s") sold. Costs are wages, rent, and overhead. Sales are the price paid, before what you paid for the stock.")
                 .font(.caption)
                 .foregroundStyle(Theme.muted)
         }
@@ -432,7 +432,7 @@ struct CardStoreView: View {
         let allPicked = !shown.isEmpty && picked.count == shown.count
         return VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("PICKED · \(picked.count) of \(shown.count)")
+                Text("PICKED ·\u{00A0}\(picked.count) of \(shown.count)")
                     .font(.system(size: 11, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
                 Spacer()
                 Button(allPicked ? "None" : "All") {
@@ -471,7 +471,7 @@ struct CardStoreView: View {
                         Button(Self.percent(p)) { slabs.forEach { store.setSlabPrice($0, p) } }
                     }
                 } label: {
-                    Text("Slab price · \(slabs.count)").lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity)
+                    Text("Slab price ·\u{00A0}\(slabs.count)").lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
                 .disabled(slabs.isEmpty)
@@ -577,7 +577,7 @@ struct CardStoreView: View {
     private func priceColumn(_ item: ShowItem, count: Int) -> some View {
         VStack(alignment: .trailing, spacing: 2) {
             Text(money(store.storePrice(item: item))).font(.subheadline.monospaced())
-            Text((count > 1 ? "each · " : "") + "mkt \(quoteText(item.quoted, spread: store.quoteSpread(ofItem: item.id)))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
+            Text((count > 1 ? "each ·\u{00A0}" : "") + "mkt \(quoteText(item.quoted, spread: store.quoteSpread(ofItem: item.id)))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
             if let listing = store.onlineListing(of: item.id) {
                 Text("also \(listing.channel.rawValue) \(money(listing.price))")
                     .font(.caption2.monospacedDigit())
@@ -857,7 +857,7 @@ struct CardStoreView: View {
         let rise = old > 0 ? (offer.rent / old - 1) * 100 : 0
         return VStack(alignment: .leading, spacing: 6) {
             Text("THE LANDLORD'S OFFER").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
-            Text("New rent \(money(s.paidRent(offer.rent))) a period, up \(String(format: "%.1f", rise))% from \(money(s.paidRent(old))). It starts on day \((s.lease?.endDay ?? 0) + 1).\(offer.high ? " This is a high ask." : "")")
+            Text("\(abs(rise) < 0.05 ? "The rent stays the same: \(money(s.paidRent(offer.rent))) a period." : "New rent \(money(s.paidRent(offer.rent))) a period, \(rise > 0 ? "up" : "down") \(String(format: "%.1f", abs(rise)))% from \(money(s.paidRent(old))).") It starts on day \((s.lease?.endDay ?? 0) + 1).\(offer.high ? " This is a high ask." : "")")
                 .font(.subheadline).foregroundStyle(offer.high ? Theme.orange : Theme.cyan)
             if offer.accepted {
                 Text("You accepted this rent.").font(.caption).foregroundStyle(Theme.muted)
@@ -891,7 +891,7 @@ struct CardStoreView: View {
             }
             if let lease = s.lease {
                 let left = max(0, lease.endDay - store.day)
-                Text("Term \(lease.periods) periods · ends on day \(lease.endDay + 1) (\(left) day\(left == 1 ? "" : "s") left)")
+                Text("Term \(lease.periods) periods ·\u{00A0}ends on day \(lease.endDay + 1) (\(left) day\(left == 1 ? "" : "s") left)")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(Theme.cyan)
                 Text(store.leaseBuyout(s) > 0 ? "It renews at the end at a new rent that the landlord offers \(Balance.leaseOfferDays) days before. To leave without a buyout, close in the last \(Balance.leaseNoticeDays) days of the term. A close now costs \(money(store.leaseBuyout(s))), and the landlord keeps the deposit." : "The term ends soon. Close now and the landlord gives back the deposit. If you do not, the lease renews at the offered rent.")
@@ -904,7 +904,7 @@ struct CardStoreView: View {
             Text("Overhead every 28 days: insurance \(money(overhead.insurance)), utilities \(money(overhead.utilities)), software \(money(overhead.software)), and a \(Int(Balance.cardFeeRate * 100))% card fee on sales.")
                 .font(.caption)
                 .foregroundStyle(Theme.muted)
-            Text("Deposit \(money(s.deposit)) · signed on day \(s.leaseDay + 1). If you miss a payment, the landlord locks the store, keeps the deposit, and word gets around. The two game shops do not consign for you while you own a store.")
+            Text("Deposit \(money(s.deposit)) ·\u{00A0}signed on day \(s.leaseDay + 1). If you miss a payment, the landlord locks the store, keeps the deposit, and word gets around. The two game shops do not consign for you while you own a store.")
                 .font(.caption)
                 .foregroundStyle(Theme.muted)
             Button("Close the store", role: .destructive) { closing = true }
@@ -960,7 +960,7 @@ struct StockShelvesSheet: View {
                             .font(.caption)
                             .foregroundStyle(Theme.muted)
                         HStack {
-                            Text("PICKED · \(picked.count) of \(items.count)")
+                            Text("PICKED ·\u{00A0}\(picked.count) of \(items.count)")
                                 .font(.system(size: 11, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
                             Spacer()
                             Button(picked.count == items.count ? "None" : "All") {

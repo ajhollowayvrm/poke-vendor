@@ -51,7 +51,7 @@ struct CounterEventPanel: View {
     @ViewBuilder private var packRip: some View {
         if let pack = event.item {
             ItemLine(item: pack)
-            wide("Sell it · \(money(session.asking(pack)))", primary: true) { session.sellPackToRip() }
+            wide("Sell it ·\u{00A0}\(money(session.asking(pack)))", primary: true) { session.sellPackToRip() }
             hint("They open it at the counter. With a good hit, they may offer to sell it to you.")
             pass("Pass")
         }
@@ -76,7 +76,7 @@ struct CounterEventPanel: View {
         if let print = event.print {
             cardRow(.single(print, slug: event.slug, condition: .packFresh()), market: event.market)
             let deposit = ShowSession.round(event.price * Balance.specialOrderDeposit)
-            wide("Take the order · \(money(deposit)) deposit", primary: true) { session.takeSpecialOrder() }
+            wide("Take the order ·\u{00A0}\(money(deposit)) deposit", primary: true) { session.takeSpecialOrder() }
             hint("Find the card in \(Balance.specialOrderDays) days: buy it anywhere, and keep it in Inventory or in the store. At the end of a day, the store sells it to them for \(money(event.price)). If you miss the day, you refund the deposit, and they leave a bad review.")
             pass("I can't get it")
         }
@@ -86,7 +86,7 @@ struct CounterEventPanel: View {
     @ViewBuilder private var pullRequest: some View {
         if let id = event.productID, let product = SetLibrary.product(id) {
             cardRow(.sealed(product), market: product.market)
-            wide("Start the pull · \(money(event.price)) every \(event.cycle / 7) weeks", primary: true) { session.acceptPull() }
+            wide("Start the pull ·\u{00A0}\(money(event.price)) every \(event.cycle / 7) weeks", primary: true) { session.acceptPull() }
             hint("Keep one in Inventory or on the shelf for each pickup day. They pay the shelf price less your pull discount. With none on the day, they are let down, and two misses in a row end the pull. Pulls: \(store.pulls.count) of \(store.pullLimit).")
             pass("Not now")
         }
@@ -96,7 +96,7 @@ struct CounterEventPanel: View {
         if let item = event.item {
             ItemLine(item: item)
             let deposit = ShowSession.round(event.price * Balance.holdDeposit)
-            wide("Hold it · \(money(deposit)) now", primary: true) { session.holdItem() }
+            wide("Hold it ·\u{00A0}\(money(deposit)) now", primary: true) { session.holdItem() }
             hint("The item leaves the shelf for up to \(Balance.holdDays) days. If they come back, they pay the rest. If they do not, you keep the deposit, and the item goes back on sale.")
             pass("Full price only")
         }
@@ -108,7 +108,7 @@ struct CounterEventPanel: View {
             header("WHAT DO YOU DO?")
             ItemLine(item: item)
             wide("Tell them about it", primary: true) { session.answerShoplifter(.tell) }
-            wide("Give it to them · \(item.quotedText) market", tint: Theme.green) { session.answerShoplifter(.give) }
+            wide("Give it to them ·\u{00A0}\(item.quotedText) market", tint: Theme.green) { session.answerShoplifter(.give) }
             wide("Let them look", tint: Theme.muted) { session.answerShoplifter(.ignore) }
             hint("Telling them takes 5 minutes, and earns loyalty. Giving them the card costs you the card, and earns reputation, loyalty, followers, and a story.")
         } else {
@@ -128,7 +128,7 @@ struct CounterEventPanel: View {
     @ViewBuilder private var priceCheck: some View {
         if let goods = event.goods {
             cardRow(goods, market: event.market)
-            wide("Tell the truth · about \(quoteText(goods.seen(event.market), spread: goods.quoteSpread))", primary: true) { session.priceCheckHonest() }
+            wide("Tell the truth ·\u{00A0}about \(quoteText(goods.seen(event.market), spread: goods.quoteSpread))", primary: true) { session.priceCheckHonest() }
             let low = session.priceCheckLowball
             wide("Say it's worth \(money(low)), and offer that", tint: Theme.orange) { session.priceCheckLowballBuy() }
                 .disabled(!store.canAfford(low))
@@ -165,7 +165,7 @@ struct CounterEventPanel: View {
             header("THEY WANT")
             ItemLine(item: item)
             Text("Your price \(money(session.asking(item)))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
-            header("THEIR CARDS · \(money(event.cards.reduce(0) { $0 + $1.seen })) AT MARKET")
+            header("THEIR CARDS ·\u{00A0}\(money(event.cards.reduce(0) { $0 + $1.seen })) AT MARKET")
             ForEach(event.cards) { card in
                 HStack {
                     Text(card.print.name).font(.caption)
@@ -254,8 +254,8 @@ struct OrdersAndHoldsBox: View {
                         Image(systemName: found ? "checkmark.circle.fill" : "magnifyingglass")
                             .foregroundStyle(found ? Theme.green : Theme.orange)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("\(o.print.name) · \(SetLibrary.set(o.slug).name)").font(.subheadline).lineLimit(2)
-                            Text("for \(o.customer) · due day \(o.dueDay + 1) · \(found ? "in hand, sells tonight" : "not found yet")")
+                            Text("\(o.print.name) ·\u{00A0}\(SetLibrary.set(o.slug).name)").font(.subheadline).lineLimit(2)
+                            Text("for \(o.customer) ·\u{00A0}due day \(o.dueDay + 1) ·\u{00A0}\(found ? "in hand, sells tonight" : "not found yet")")
                                 .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         }
                         Spacer()
@@ -267,7 +267,7 @@ struct OrdersAndHoldsBox: View {
                         Image(systemName: "tag").foregroundStyle(Theme.cyan)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(h.name).font(.subheadline).lineLimit(2)
-                            Text("held for \(h.customer) · to day \(h.dueDay + 1) · \(money(h.deposit)) paid")
+                            Text("held for \(h.customer) ·\u{00A0}to day \(h.dueDay + 1) ·\u{00A0}\(money(h.deposit)) paid")
                                 .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         }
                         Spacer()

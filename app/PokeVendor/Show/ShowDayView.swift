@@ -165,14 +165,14 @@ struct ShowDayView: View {
                 }
             }
             if !session.trades.isEmpty || !session.sold.isEmpty {
-                Text("Profit: sales \(signedMoney(session.salesProfit)) · trades \(signedMoney(session.tradeTotal)) · result \(signedMoney(session.showResult))")
+                Text("Profit: sales \(signedMoney(session.salesProfit)) ·\u{00A0}trades \(signedMoney(session.tradeTotal)) ·\u{00A0}result \(signedMoney(session.showResult))")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(session.showResult >= 0 ? Theme.green : Theme.orange)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             // Walk-ins who grab something small and pay while you handle the counter (docs/39-store-shift.md).
             if session.venue.kind == .store, session.registerCount > 0 {
-                Text("Register · \(session.registerCount) small sale\(session.registerCount == 1 ? "" : "s") · \(money(session.registerTotal))")
+                Text("Register ·\u{00A0}\(session.registerCount) small sale\(session.registerCount == 1 ? "" : "s") ·\u{00A0}\(money(session.registerTotal))")
                     .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
         }

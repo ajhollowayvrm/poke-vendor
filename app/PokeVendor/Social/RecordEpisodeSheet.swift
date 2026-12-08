@@ -110,7 +110,7 @@ struct RecordEpisodeSheet: View {
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 6) {
                     if format == .pnl, let series {
-                        Text("Spent so far \(money(series.spent)) · this rip \(money(total))")
+                        Text("Spent so far \(money(series.spent)) ·\u{00A0}this rip \(money(total))")
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(Theme.muted)
                     }

@@ -22,9 +22,9 @@ struct BusinessAccountBox: View {
                     .foregroundStyle(Theme.orange)
             }
             HStack(spacing: 0) {
-                StatCell(label: "In · 28 d", value: money(flow.moneyIn), color: Theme.green)
-                StatCell(label: "Out · 28 d", value: money(flow.moneyOut), color: Theme.orange)
-                StatCell(label: "Net · 28 d", value: signedMoney(flow.moneyIn - flow.moneyOut),
+                StatCell(label: "In ·\u{00A0}28 d", value: money(flow.moneyIn), color: Theme.green)
+                StatCell(label: "Out ·\u{00A0}28 d", value: money(flow.moneyOut), color: Theme.orange)
+                StatCell(label: "Net ·\u{00A0}28 d", value: signedMoney(flow.moneyIn - flow.moneyOut),
                          color: flow.moneyIn >= flow.moneyOut ? Theme.green : Theme.orange)
             }
             Text("Last 28 days: you put in \(money(flow.putIn)), and you took \(money(flow.drawn)).")
@@ -80,7 +80,7 @@ struct WalletLinkRow: View {
         let short = store.businessBillsDue(within: 14) > store.businessCash + 0.001
         ZoomLink(to: .wallet) {
             ChevronRow(icon: "dollarsign.circle", title: "Finances",
-                       detail: "Business \(money(store.businessCash)) · yours \(money(store.personalCash))" + (short ? " · bills due soon" : ""),
+                       detail: "Business \(money(store.businessCash)) ·\u{00A0}yours \(money(store.personalCash))" + (short ? " ·\u{00A0}bills due soon" : ""),
                        accent: short)
                 .padding(12)
         }
@@ -105,8 +105,8 @@ struct BillsBox: View {
             }
             if store.hasBusinessAccount, bills.contains(where: { $0.payment != nil }) {
                 Picker("Pay from", selection: $payFrom) {
-                    Text("Pay from yours · \(money(store.personalCash))").tag(MoneyAccount.personal)
-                    Text("Business · \(money(store.businessCash))").tag(MoneyAccount.business)
+                    Text("Pay from yours ·\u{00A0}\(money(store.personalCash))").tag(MoneyAccount.personal)
+                    Text("Business ·\u{00A0}\(money(store.businessCash))").tag(MoneyAccount.business)
                 }
                 .pickerStyle(.segmented)
             }
@@ -148,7 +148,7 @@ struct BillsBox: View {
                 // The card on file for PSA, CGC, and BGS (GameStore.gradingAccount).
                 Text("GRADERS CHARGE").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
                 Picker("Graders charge", selection: Binding(get: { store.gradingAccount }, set: { store.setGradingAccount($0) })) {
-                    Text("Yours").tag(MoneyAccount.personal)
+                    Text("Cash").tag(MoneyAccount.personal)
                     if store.hasBusinessAccount { Text("Business").tag(MoneyAccount.business) }
                     if store.hasCard { Text("Card").tag(MoneyAccount.card) }
                 }

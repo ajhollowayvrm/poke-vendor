@@ -44,12 +44,12 @@ struct SummaryStage: View {
                     })
                     VlogButton(session: session)
                     if session.hasTable {
-                        Text("\(session.missed) buyer\(session.missed == 1 ? "" : "s") missed · \(session.walkedAway) walked away")
+                        Text("\(session.missed) buyer\(session.missed == 1 ? "" : "s") missed ·\u{00A0}\(session.walkedAway) walked away")
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(Theme.muted)
                     }
                     if session.foundNothing + session.stalePassed > 0 {
-                        Text("\(session.foundNothing) found nothing for them · \(session.stalePassed) regular\(session.stalePassed == 1 ? "" : "s") saw nothing new")
+                        Text("\(session.foundNothing) found nothing for them ·\u{00A0}\(session.stalePassed) regular\(session.stalePassed == 1 ? "" : "s") saw nothing new")
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(Theme.muted)
                     }
@@ -81,7 +81,7 @@ struct SummaryStage: View {
     @ViewBuilder
     private func list(_ title: String, _ rows: [(String, String)]) -> some View {
         if !rows.isEmpty {
-            Text("\(title) · \(rows.count)").font(.system(size: 11, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
+            Text("\(title) ·\u{00A0}\(rows.count)").font(.system(size: 11, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 HStack {
                     Text(row.0).font(.subheadline)

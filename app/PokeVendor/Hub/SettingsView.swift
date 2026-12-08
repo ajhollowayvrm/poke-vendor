@@ -47,7 +47,7 @@ struct SettingsView: View {
                     if store.setBusinessName(businessName) { businessName = "" }
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(store.businessNameFee > 0 ? "Rename · \(money(store.businessNameFee))" : "Save the name · free")
+                        Text(store.businessNameFee > 0 ? "Rename ·\u{00A0}\(money(store.businessNameFee))" : "Save the name ·\u{00A0}free")
                         if let nameBlock { Text(nameBlock).font(.caption).foregroundStyle(Theme.muted) }
                     }
                 }
@@ -62,7 +62,7 @@ struct SettingsView: View {
                 HStack {
                     Text("Played")
                     Spacer()
-                    Text("Day \(store.day + 1) · Week \(store.week)").font(.subheadline.monospacedDigit()).foregroundStyle(Theme.muted)
+                    Text("Day \(store.day + 1) ·\u{00A0}Week \(store.week)").font(.subheadline.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
                 link("Rented space", icon: "square.grid.2x2", detail: store.data.rentals.isEmpty ? nil : "\(store.data.rentals.count) rented", to: .rentals)
                 link("Vending machines", icon: "cabinet", detail: store.machines.isEmpty ? nil : "\(store.machines.filter { $0.host != nil }.count) placed", to: .vending)
@@ -88,7 +88,7 @@ struct SettingsView: View {
                     }
                 }
             } header: {
-                Text("Stop rule · dollar amount")
+                Text("Stop rule ·\u{00A0}dollar amount")
             } footer: {
                 Text("Fast and Sift stop on a card worth this much or more. It applies to every set.")
             }
@@ -100,10 +100,10 @@ struct SettingsView: View {
                     }
                 }
             } header: {
-                Text("Stop rule · rarities · your sets")
+                Text("Stop rule ·\u{00A0}rarities ·\u{00A0}your sets")
             } footer: {
                 Text(rule.isEmpty ? "Both parts are off. Sift runs straight to the summary, and Fast never stops."
-                     : "Pick the rarities that stop the rip, for each set. With no rarities picked, a hit stops it: rare or higher, or $1 or more. A rip always stops on a resealed pack.")
+                     : "Pick the rarities that stop the rip, for each set. With no rarities picked, a hit stops it: rare or higher, or $1.00 or more. A rip always stops on a resealed pack.")
             }
             if rule.raritiesOn {
                 Section("All sets") {
@@ -118,7 +118,7 @@ struct SettingsView: View {
             } header: {
                 Text("Save")
             } footer: {
-                Text("Deletes this run and starts again on Day 1. The rip mode, the stop rule, and the payment rules go back to the defaults. Sounds stay.")
+                Text("Deletes this run and starts again on Day 1. The rip mode, the stop rule, and the payment rules go back to the defaults.")
             }
         }
         .confirmationDialog("Reset your save?", isPresented: $resetting, titleVisibility: .visible) {
@@ -184,7 +184,7 @@ struct StopRuleSheet: View {
         NavigationStack {
             List {
                 Section {
-                    Text(picked.isEmpty ? "No rarities picked. A hit stops the rip: rare or higher, or $1 or more."
+                    Text(picked.isEmpty ? "No rarities picked. A hit stops the rip: rare or higher, or $1.00 or more."
                                         : "The rip stops on \(picked.count) of \(ladder.entries.count) entries.")
                         .font(.caption).foregroundStyle(Theme.muted)
                     if !picked.isEmpty {
@@ -207,12 +207,14 @@ struct StopRuleSheet: View {
                             }
                             .buttonStyle(.plain)
                             Spacer()
-                            Button("or higher") {
-                                let set = picked.union(ladder.orHigher(entry))
-                                store.setStopEntries(ladder.entries.filter { set.contains($0) }, for: slug)
+                            if entry != ladder.entries.last {
+                                Button("or higher") {
+                                    let set = picked.union(ladder.orHigher(entry))
+                                    store.setStopEntries(ladder.entries.filter { set.contains($0) }, for: slug)
+                                }
+                                .buttonStyle(PillStyle())
+                                .font(.caption)
                             }
-                            .buttonStyle(PillStyle())
-                            .font(.caption)
                         }
                     }
                 }

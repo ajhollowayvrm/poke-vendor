@@ -36,19 +36,19 @@ struct CreditCardBox: View {
             if card.owed >= 0.01 {
                 VStack(spacing: 8) {
                     if minimum >= 0.01 {
-                        Button("Pay the minimum · \(money(minimum))") { store.payCard(minimum) }
+                        Button("Pay the minimum ·\u{00A0}\(money(minimum))") { store.payCard(minimum) }
                             .buttonStyle(.bordered)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .disabled(cash < 0.01)
                     }
                     if statement >= 0.01, statement > minimum + 0.005 {
-                        Button("Pay the statement · \(money(statement))") { store.payCard(statement) }
+                        Button("Pay the statement ·\u{00A0}\(money(statement))") { store.payCard(statement) }
                             .buttonStyle(.bordered)
                             .tint(Theme.green)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .disabled(cash < 0.01)
                     }
-                    Button("Pay it all · \(money(card.owed))") { store.payCard(card.owed) }
+                    Button("Pay it all ·\u{00A0}\(money(card.owed))") { store.payCard(card.owed) }
                         .buttonStyle(.bordered)
                         .tint(Theme.green)
                         .frame(maxWidth: .infinity, alignment: .leading)

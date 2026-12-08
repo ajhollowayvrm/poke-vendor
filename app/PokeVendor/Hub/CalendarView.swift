@@ -20,7 +20,7 @@ struct CalendarView: View {
                 ForEach(0..<6, id: \.self) { w in
                     let start = first + w * 7
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("WEEK \(start / 7 + 1) · \(PriceCycle.monthName(day: max(start, store.day)).uppercased())")
+                        Text("WEEK \(start / 7 + 1) ·\u{00A0}\(PriceCycle.monthName(day: max(start, store.day)).uppercased())")
                             .font(.system(size: 11, weight: .semibold))
                             .kerning(0.8)
                             .foregroundStyle(Theme.muted)
@@ -118,9 +118,9 @@ struct NextShowBox: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(show.name).font(.headline)
-                    Text("\(show.size.label) · \(show.venue)").font(.caption).foregroundStyle(Theme.muted)
+                    Text("\(show.size.label) ·\u{00A0}\(show.venue)").font(.caption).foregroundStyle(Theme.muted)
                     if show.noInPrintSealed == true { NoInPrintTag() }
-                    Text(days <= 0 ? "Today" : days == 1 ? "Tomorrow" : "In \(days) days · \(GameStore.weekdays[show.startDay % 7])")
+                    Text(days <= 0 ? "Today" : days == 1 ? "Tomorrow" : "In \(days) days ·\u{00A0}\(GameStore.weekdays[show.startDay % 7])")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(Theme.cyan)
                 }
@@ -149,7 +149,7 @@ struct ShowDetailView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(show.name).font(.title2.bold())
-                        Text("\(show.size.label) · \(show.venue)").font(.subheadline).foregroundStyle(Theme.muted)
+                        Text("\(show.size.label) ·\u{00A0}\(show.venue)").font(.subheadline).foregroundStyle(Theme.muted)
                         if show.noInPrintSealed == true {
                             NoInPrintTag()
                             Text("This show bans sealed product that stores sell now. Bring singles, slabs, or out-of-print sealed.")
@@ -176,7 +176,7 @@ struct ShowDetailView: View {
                                 .font(.subheadline)
                             Text(Balance.vendorKitDetail).font(.caption).foregroundStyle(Theme.muted)
                             Button { store.buyVendorKit() } label: {
-                                Text("Buy the vendor kit · \(money(Balance.vendorKitCost))").frame(maxWidth: .infinity)
+                                Text("Buy the vendor kit ·\u{00A0}\(money(Balance.vendorKitCost))").frame(maxWidth: .infinity)
                             }
                             .primaryButton()
                             .controlSize(.large)
@@ -187,7 +187,7 @@ struct ShowDetailView: View {
                         }
                     } else if show.lastBookingDay >= store.day {
                         Button { store.bookTable(show.id) } label: {
-                            Text("Book a table · \(money(show.tableFee))").frame(maxWidth: .infinity)
+                            Text("Book a table ·\u{00A0}\(money(show.tableFee))").frame(maxWidth: .infinity)
                         }
                         .primaryButton()
                         .controlSize(.large)
@@ -204,7 +204,7 @@ struct ShowDetailView: View {
                         Button {
                             if let started = store.startShowDay() { nav.showDay = ShowDaySession(show: started, store: store) }
                         } label: {
-                            Text(show.booked ? "Go to the show" : "Walk in · \(money(show.size.entryFee))")
+                            Text(show.booked ? "Go to the show" : "Walk in ·\u{00A0}\(money(show.size.entryFee))")
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
@@ -237,8 +237,8 @@ struct ShowDetailView: View {
     private func dates(_ show: CardShow) -> String {
         let days = show.startDay - store.day
         let when = days <= 0 ? "Today" : days == 1 ? "Tomorrow" : "In \(days) days"
-        return show.size.days == 2 ? "\(when) · Sat \(GameCalendar.date(show.startDay).shortText) and Sun \(GameCalendar.date(show.endDay).shortText)"
-                                   : "\(when) · \(GameStore.weekdays[show.startDay % 7]), \(GameCalendar.date(show.startDay).text)"
+        return show.size.days == 2 ? "\(when) ·\u{00A0}Sat \(GameCalendar.date(show.startDay).shortText) and Sun \(GameCalendar.date(show.endDay).shortText)"
+                                   : "\(when) ·\u{00A0}\(GameStore.weekdays[show.startDay % 7]), \(GameCalendar.date(show.startDay).text)"
     }
 
     /// What the organizer expects: big spenders, the crowd, and the booths that have confirmed (docs/20-card-shows.md).
@@ -255,11 +255,11 @@ struct ShowDetailView: View {
             }
             let wants = (show.startDay...max(show.startDay, show.endDay)).map { TradeWant.today(venue: show.name, day: $0).label }
             row("Traders want", Set(wants).count <= 1 ? wants[0]
-                : zip(show.startDay..., wants).map { "\(GameStore.weekdays[$0 % 7]): \($1)" }.joined(separator: " · "))
+                : zip(show.startDay..., wants).map { "\(GameStore.weekdays[$0 % 7]): \($1)" }.joined(separator: " ·\u{00A0}"))
             row("Buyers at a table", "About \(Int(show.buyersPerDay.rounded())) a day")
             let confirmed = store.confirmedBooths(show)
             row("Booths", confirmed >= show.boothCount ? "\(show.boothCount), all confirmed" : "\(confirmed) of \(show.boothCount) confirmed")
-            Text(VendorFloor.plan(show.size, total: show.booths).map { "\($0.1) \(Self.boothWord($0.0, $0.1))" }.joined(separator: " · "))
+            Text(VendorFloor.plan(show.size, total: show.booths).map { "\($0.1) \(Self.boothWord($0.0, $0.1))" }.joined(separator: " ·\u{00A0}"))
                 .font(.caption).foregroundStyle(Theme.muted)
             let friends = store.attendingVendors(show).map(\.name)
             if !friends.isEmpty {

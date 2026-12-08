@@ -12,7 +12,7 @@ struct RipShipWaitingPanel: View {
                 ProductImage(url: SetLibrary.product(order.productID)?.image, setName: order.itemName)
                     .frame(width: 64, height: 64)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("SOLD to \(order.buyer) · \(money(order.price))").font(.headline).lineLimit(1).minimumScaleFactor(0.8)
+                    Text("SOLD to \(order.buyer) ·\u{00A0}\(money(order.price))").font(.headline).lineLimit(1).minimumScaleFactor(0.8)
                     Text(order.itemName).font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
                     Text("Rip it now. Every card ships to \(order.buyer).").font(.caption)
                 }
@@ -44,8 +44,8 @@ struct RipShipFeeBox: View {
         let paid = store.data.sealed.first { $0.id == item.id }?.paid ?? 0
         let rate = Int((store.ripShipCommissionRate * 1000).rounded()) 
         VStack(alignment: .leading, spacing: 3) {
-            Text("Price \(money(price)) · commission \(money(fees.commission)) (\(Double(rate) / 10)%) · processing \(money(fees.processing)) · \(money(fees.flat)) · supplies \(money(fees.supplies))")
-            Text("You get \(money(net)) · paid \(money(paid)) · profit \(signedMoney(net - paid))")
+            Text("Price \(money(price)) ·\u{00A0}commission \(money(fees.commission)) (\(Double(rate) / 10)%) ·\u{00A0}processing \(money(fees.processing)) ·\u{00A0}\(money(fees.flat)) ·\u{00A0}supplies \(money(fees.supplies))")
+            Text("You get \(money(net)) ·\u{00A0}paid \(money(paid)) ·\u{00A0}profit \(signedMoney(net - paid))")
                 .foregroundStyle(net - paid >= 0 ? Theme.green : Theme.orange)
         }
         .font(.caption.monospacedDigit())
@@ -60,18 +60,18 @@ struct RipShipSummaryBox: View {
     let onQueue: () -> Void
 
     var body: some View {
-        DetailBox(title: "Rip & Ship · \(session.ripShipOrders.count)") {
+        DetailBox(title: "Rip & Ship ·\u{00A0}\(session.ripShipOrders.count)") {
             ForEach(session.ripShipOrders) { snap in
                 let order = store.data.ripShip.orders.first { $0.id == snap.id } ?? snap
                 VStack(alignment: .leading, spacing: 3) {
                     HStack {
-                        Text("\(order.buyer) · \(order.itemName)").font(.subheadline).lineLimit(1)
+                        Text("\(order.buyer) ·\u{00A0}\(order.itemName)").font(.subheadline).lineLimit(1)
                         Spacer()
                         Text(money(order.price)).font(.subheadline.monospaced())
                     }
                     Text("You get \(money(order.net)) after Whatnot fees.").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     if let top = session.ripShipHits[order.id]?.max(by: { $0.seen < $1.seen }) {
-                        Text("Top card: \(top.name) \(top.seenText) · ships to \(order.buyer)").font(.caption).lineLimit(2)
+                        Text("Top card: \(top.name) \(top.seenText) ·\u{00A0}ships to \(order.buyer)").font(.caption).lineLimit(2)
                     }
                     status(order)
                 }

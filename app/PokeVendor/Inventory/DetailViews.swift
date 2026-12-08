@@ -45,9 +45,9 @@ struct StatusBox: View {
             case nil:
                 Text("In hand").font(.subheadline)
             case .onTheWay(let days, let from):
-                Text("On the way from \(from.rawValue) · arrives in \(days) day\(days == 1 ? "" : "s")").font(.subheadline)
+                Text("On the way from \(from.rawValue) ·\u{00A0}arrives in \(days) day\(days == 1 ? "" : "s")").font(.subheadline)
             case .atGrader(let company, let tier, let days, let orderID):
-                Text("At \(company.rawValue) (\(tier)) · back in \(days) day\(days == 1 ? "" : "s")").font(.subheadline)
+                Text("At \(company.rawValue) (\(tier)) ·\u{00A0}back in \(days) day\(days == 1 ? "" : "s")").font(.subheadline)
                 if let bill = store.gradingBills.first(where: { $0.id == orderID }) {
                     Text("The bill of \(money(bill.amount)) comes with the grades. Keep the cash for it, or \(company.rawValue) holds the order.")
                         .font(.caption)
@@ -64,13 +64,13 @@ struct StatusBox: View {
                     }
                 }
             case .atAuthenticator(let days, _):
-                Text("At the authenticator · back in \(days) day\(days == 1 ? "" : "s")").font(.subheadline)
+                Text("At the authenticator ·\u{00A0}back in \(days) day\(days == 1 ? "" : "s")").font(.subheadline)
             case .arriving(let days, let from):
-                Text("On the way from \(from) · arrives in \(days) day\(days == 1 ? "" : "s")").font(.subheadline)
+                Text("On the way from \(from) ·\u{00A0}arrives in \(days) day\(days == 1 ? "" : "s")").font(.subheadline)
             case .consigned(let c):
                 VStack(alignment: .leading, spacing: 6) {
                     Text("On consignment at \(c.shop.rawValue) for \(money(c.price))").font(.subheadline)
-                    Text("Day \(store.day - c.dayListed + 1) of \(Balance.consignDays) · the shop takes \(Int(c.cut * 100))%")
+                    Text("Day \(store.day - c.dayListed + 1) of \(Balance.consignDays) ·\u{00A0}the shop takes \(Int(c.cut * 100))%")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(Theme.muted)
                     Button("Take it back") { store.endConsignment(id) }
@@ -112,7 +112,7 @@ struct StatusBox: View {
                 VStack(alignment: .leading, spacing: 6) {
                     let now = store.holdEntry(id)?.now ?? start
                     Text("On hold since day \(since + 1)").font(.subheadline)
-                    Text("\(money(start)) at hold → \(money(now)) now · \(HoldChange.text(now - start, share: start > 0 ? (now - start) / start : 0))")
+                    Text("\(money(start)) at hold → \(money(now)) now ·\u{00A0}\(HoldChange.text(now - start, share: start > 0 ? (now - start) / start : 0))")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(HoldChange.color(now - start))
                     Button("Leave hold") { store.releaseHold([id]) }
@@ -120,9 +120,9 @@ struct StatusBox: View {
                 }
             case .inGiveaway(let end):
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("The prize of your social giveaway · the draw is at End Day on day \(end + 1)").font(.subheadline)
+                    Text("The prize of your social giveaway ·\u{00A0}the draw is at End Day on day \(end + 1)").font(.subheadline)
                     if let g = store.giveaway {
-                        Text("\(g.entries.formatted()) entries · +\(g.gained) followers so far").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                        Text("\(g.entries.formatted()) entries ·\u{00A0}+\(g.gained) followers so far").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     }
                     Text("A cancelled giveaway costs trust, and every follower it brought leaves.").font(.caption).foregroundStyle(Theme.muted)
                     Button("Cancel the giveaway") { store.cancelGiveaway(); Haptics.loss() }
@@ -140,14 +140,14 @@ struct StatusBox: View {
                 }
             case .inPsaBox:
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("In your grading box · \(store.psaBox.count) card\(store.psaBox.count == 1 ? "" : "s") for the next grading order").font(.subheadline)
+                    Text("In your grading box ·\u{00A0}\(store.psaBox.count) card\(store.psaBox.count == 1 ? "" : "s") for the next grading order").font(.subheadline)
                     Button("Take it out") { store.removeFromPsaBox([id]) }
                         .buttonStyle(.bordered)
                 }
             case .atAuctionHouse(let a):
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("At \(a.house.rawValue) · auction on day \(a.auctionDay + 1)").font(.subheadline)
-                    Text("Estimate \(money(a.estimate)) · seller fee \(percent(a.sellerFee))\(a.reserve.map { " · reserve \(money($0))" } ?? " · no reserve")")
+                    Text("At \(a.house.rawValue) ·\u{00A0}auction on day \(a.auctionDay + 1)").font(.subheadline)
+                    Text("Estimate \(money(a.estimate)) ·\u{00A0}seller fee \(percent(a.sellerFee))\(a.reserve.map { " · reserve \(money($0))" } ?? " · no reserve")")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(Theme.muted)
                     Text("The slab cannot come back before its auction.").font(.caption).foregroundStyle(Theme.muted)
@@ -155,7 +155,7 @@ struct StatusBox: View {
             case .listed(let listing):
                 VStack(alignment: .leading, spacing: 6) {
                     if let end = listing.auctionEndDay {
-                        Text("Auction on eBay · ends day \(end + 1)").font(.subheadline)
+                        Text("Auction on eBay ·\u{00A0}ends day \(end + 1)").font(.subheadline)
                         OwnAuctionRow(name: "Current bid", listing: listing, id: id)
                     } else {
                         Text("Listed on \(listing.channel.rawValue) for \(money(listing.price))").font(.subheadline)
@@ -214,11 +214,11 @@ struct CardDetailView: View {
                     VStack(spacing: 4) {
                         Text(card.print.name).font(.title2.bold())
                         Text(card.print.setName(card.setSlug)).font(.subheadline).foregroundStyle(Theme.muted)
-                        Text("\(card.print.rarityName(in: card.setSlug)) · \(store.errorSeen(card) ? card.print.variant : card.print.shownVariant) · \(card.print.num)")
+                        Text("\(card.print.rarityName(in: card.setSlug)) ·\u{00A0}\(store.errorSeen(card) ? card.print.variant : card.print.shownVariant) ·\u{00A0}\(card.print.num)")
                             .font(.caption.monospaced())
                             .foregroundStyle(Theme.muted)
                         if let error = card.print.errorName, store.errorSeen(card) {
-                            Label("Something looks different · \(error)", systemImage: "exclamationmark.magnifyingglass")
+                            Label("Something looks different ·\u{00A0}\(error)", systemImage: "exclamationmark.magnifyingglass")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(Theme.green)
                         }
@@ -431,18 +431,18 @@ struct ConditionBox: View {
                     .font(.caption)
                     .foregroundStyle(Theme.muted)
                 // The reveal tools give the number (docs/10-grading.md, Eyeball vs. paid reveal vs. permanent upgrade).
-                row("Corners", store.hasUpgrade(.cornerLoupe) ? String(format: "%.1f · loupe", c.corners)
-                    : c.corners <= 8 ? "Visible whitening" : "Look sharp · fine wear needs a loupe")
-                row("Edges", store.hasUpgrade(.edgeLight) ? String(format: "%.1f · edge light", c.edges)
-                    : c.edges <= 8 ? "Visible chips" : "Look clean · micro-whitening needs a loupe")
-                row("Surface", store.hasUpgrade(.surfaceLamp) ? String(format: "%.1f · raking lamp", c.surface)
+                row("Corners", store.hasUpgrade(.cornerLoupe) ? String(format: "%.1f ·\u{00A0}loupe", c.corners)
+                    : c.corners <= 8 ? "Visible whitening" : "Look sharp ·\u{00A0}fine wear needs a loupe")
+                row("Edges", store.hasUpgrade(.edgeLight) ? String(format: "%.1f ·\u{00A0}edge light", c.edges)
+                    : c.edges <= 8 ? "Visible chips" : "Look clean ·\u{00A0}micro-whitening needs a loupe")
+                row("Surface", store.hasUpgrade(.surfaceLamp) ? String(format: "%.1f ·\u{00A0}raking lamp", c.surface)
                     : c.surface <= 7 ? "A visible scratch" : "Unknown without a raking light")
                 if toolOffer, let next = store.nextCenteringTool {
                     Button {
                         store.buyCenteringTool()
                     } label: {
                         VStack(spacing: 2) {
-                            Text("Buy the \(next.name.lowercased()) · \(money(next.cost))").font(.subheadline.weight(.semibold))
+                            Text("Buy the \(next.name.lowercased()) ·\u{00A0}\(money(next.cost))").font(.subheadline.weight(.semibold))
                             Text(next.detail).font(.caption2).foregroundStyle(Theme.muted)
                         }
                         .frame(maxWidth: .infinity)
@@ -482,10 +482,10 @@ struct AuthenticityBox: View {
     var body: some View {
         DetailBox(title: "Authenticity") {
             if known {
-                Label(fake.map { "Fake · \($0.label.lowercased())" } ?? "Fake", systemImage: "xmark.octagon.fill")
+                Label(fake.map { "Fake ·\u{00A0}\($0.label.lowercased())" } ?? "Fake", systemImage: "xmark.octagon.fill")
                     .font(.subheadline.weight(.semibold)).foregroundStyle(.red)
             } else if verified {
-                Label("Real · checked", systemImage: "checkmark.seal.fill").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.green)
+                Label("Real ·\u{00A0}checked", systemImage: "checkmark.seal.fill").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.green)
             } else {
                 HStack(alignment: .firstTextBaseline) {
                     Text("By eye").font(.subheadline).foregroundStyle(Theme.muted)
@@ -514,7 +514,7 @@ struct AuthenticityBox: View {
                     Text("A look by eye catches a bootleg, not a good fake. A paid check takes \(Balance.authenticationDays) days. A grader catches every fake, but keeps the fee.")
                         .font(.caption)
                         .foregroundStyle(Theme.muted)
-                    Button("Authenticate · \(money(Balance.authenticationFee)) · \(Balance.authenticationDays) days") {
+                    Button("Authenticate ·\u{00A0}\(money(Balance.authenticationFee)) ·\u{00A0}\(Balance.authenticationDays) days") {
                         store.authenticate([cardID])
                     }
                     .buttonStyle(.bordered)
@@ -572,7 +572,7 @@ struct SealedDetailView: View {
                             // Print runs change during a run (docs/05-pricing-and-market.md, Print runs).
                             let upcoming = store.upcomingPrintChanges.first { $0.slug == product.homeSlug }
                             let printNote: String = upcoming.map { change in
-                                " · \(change.inPrint ? "reprint" : "out of print") in \(change.day - store.day) day\(change.day - store.day == 1 ? "" : "s")"
+                                " ·\u{00A0}\(change.inPrint ? "reprint" : "out of print") in \(change.day - store.day) day\(change.day - store.day == 1 ? "" : "s")"
                             } ?? ""
                             Text((product.isInPrint ? "In print" : "Out of print") + printNote)
                                 .font(.caption.monospacedDigit())
@@ -607,7 +607,7 @@ struct SealedDetailView: View {
                                 .padding(.top, 4)
                             ForEach(product.promos, id: \.self) { promo in
                                 HStack {
-                                    Text("\(promo.name) · \(promo.num)").font(.subheadline)
+                                    Text("\(promo.name) ·\u{00A0}\(promo.num)").font(.subheadline)
                                     Spacer()
                                     Text(quoteText(Quotes.price(of: promo.print), spread: promo.print.quoteSpread())).font(.subheadline.monospaced()).foregroundStyle(Theme.muted)
                                 }
@@ -656,7 +656,7 @@ struct SealedDetailView: View {
                             .disabled(item.status != nil)
                     }
                     DetailBox(title: "Where it came from") {
-                        Text("\(item.source) · day \(item.acquiredDay + 1)").font(.subheadline)
+                        Text("\(item.source) ·\u{00A0}day \(item.acquiredDay + 1)").font(.subheadline)
                     }
                     if item.pc {
                         Text("This item is in your PC. Tap Leave PC to rip or sell it.").font(.caption).foregroundStyle(Theme.muted)
@@ -713,10 +713,12 @@ struct SealedDetailView: View {
                     if premium > Balance.caseOpenConfirmPremium { confirmOpen = true } else { caseRequest = CaseRequest(source: .closed(item.id)) }
                 }
                 .primaryButton()
-                .confirmationDialog("Opening loses \(money(premium)) of case premium. You cannot close the case again.",
+                .confirmationDialog("Open the case?",
                                     isPresented: $confirmOpen, titleVisibility: .visible) {
                     Button("Open the case", role: .destructive) { caseRequest = CaseRequest(source: .closed(item.id)) }
                     Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text("Opening loses \(money(premium)) of case premium. You cannot close the case again.")
                 }
             }
             tapeCheck(item)
@@ -762,13 +764,13 @@ struct BulkDetailView: View {
 
     var body: some View {
         if let group = store.data.bulk.first(where: { $0.id == id }) {
-            let groups = Dictionary(grouping: group.cards) { "\($0.rarity) · \($0.variant)" }
+            let groups = Dictionary(grouping: group.cards) { "\($0.rarity) ·\u{00A0}\($0.variant)" }
                 .map { RarityGroup(name: $0.key, count: $0.value.count, value: $0.value.reduce(0) { $0 + Quotes.price(of: $1) }) }
                 .sorted { $0.count > $1.count }
             ScrollView {
                 VStack(spacing: 14) {
                     DetailBox(title: group.moved ? "Moved from Raw" : "The rip") {
-                        Text("\(SetLibrary.set(group.setSlug).name) · day \(group.day + 1)")
+                        Text("\(SetLibrary.set(group.setSlug).name) ·\u{00A0}day \(group.day + 1)")
                             .font(.subheadline)
                         HStack(spacing: 0) {
                             StatCell(label: "Cards", value: "\(group.cards.count)")
@@ -814,7 +816,7 @@ struct BulkDetailView: View {
                     .foregroundStyle(Theme.muted)
                 // Boxes in hand cost nothing now. A shortfall buys boxes at the rush price (docs/57).
                 let short = max(0, need - store.supplyCount(.countBox))
-                Button(short == 0 ? "Box it · uses \(need) in hand" : "Box it · \(money(SupplyItem.countBox.rushPrice * Double(short))) rush for \(short)") {
+                Button(short == 0 ? "Box it ·\u{00A0}uses \(need) in hand" : "Box it ·\u{00A0}\(money(SupplyItem.countBox.rushPrice * Double(short))) rush for \(short)") {
                     store.boxBulk(group.id)
                 }
                     .buttonStyle(PillStyle(prominent: true))

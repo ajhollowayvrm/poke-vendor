@@ -179,7 +179,7 @@ struct StreamView: View {
     }
 
     private var chat: some View {
-        DetailBox(title: "Chat · \(session.viewerCount) watching") {
+        DetailBox(title: "Chat ·\u{00A0}\(session.viewerCount) watching") {
             if session.chat.isEmpty {
                 Text("Quiet so far.").font(.caption).foregroundStyle(Theme.muted)
             }
@@ -230,14 +230,14 @@ struct StreamView: View {
     }
 
     private func auctionPanel(_ a: StreamAuction) -> some View {
-        DetailBox(title: "Auction · \(a.item.name)") {
+        DetailBox(title: "Auction ·\u{00A0}\(a.item.name)") {
             HStack(spacing: 0) {
                 StatCell(label: "Top bid", value: money(a.top), color: a.top >= a.item.quoted ? Theme.green : Theme.text)
                 StatCell(label: "Bidder", value: a.topBidder ?? "—")
                 StatCell(label: "Bids", value: "\(a.bids.count)")
                 StatCell(label: "Ends in", value: "\(Int(max(0, a.endsAt - session.minute))) min", color: Theme.orange)
             }
-            Text("Market \(a.item.quotedText) · \(Int(a.top / max(a.item.quoted, 0.01) * 100))% of it · \(a.bidders) bidder\(a.bidders == 1 ? "" : "s") in chat")
+            Text("Market \(a.item.quotedText) ·\u{00A0}\(Int(a.top / max(a.item.quoted, 0.01) * 100))% of it ·\u{00A0}\(a.bidders) bidder\(a.bidders == 1 ? "" : "s") in chat")
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(Theme.muted)
             ProgressView(value: min(1, (session.minute - (a.endsAt - Balance.auctionMinutes)) / Balance.auctionMinutes)).tint(Theme.orange)
@@ -256,11 +256,11 @@ struct StreamView: View {
     }
 
     private func buyNowPanel(_ b: StreamBuyNow) -> some View {
-        DetailBox(title: "Buy Now · \(b.item.name)") {
+        DetailBox(title: "Buy now ·\u{00A0}\(b.item.name)") {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(money(b.price)).font(.title3.monospaced().weight(.semibold))
-                    Text("market \(b.item.quotedText) · \(Int(max(0, b.expiresAt - session.minute))) min left").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                    Text("market \(b.item.quotedText) ·\u{00A0}\(Int(max(0, b.expiresAt - session.minute))) min left").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
                 Spacer()
                 Button("Take it down") { session.cancelBuyNow() }.buttonStyle(PillStyle())
@@ -281,15 +281,15 @@ struct StreamView: View {
             }
             // The three Whatnot actions have their own row. An order that waits for its rip blocks the other sales.
             HStack(spacing: 8) {
-                action(whatnot ? "Auction" : "Auction · 1k followers", "hammer", enabled: whatnot && free && session.auction == nil && !session.items.isEmpty) { pick = .auction }
-                action(whatnot ? "Buy Now" : "Buy Now · 1k followers", "tag", enabled: whatnot && free && session.buyNow == nil && !session.items.isEmpty) { pick = .buyNow }
+                action(whatnot ? "Auction" : "Auction ·\u{00A0}1k followers", "hammer", enabled: whatnot && free && session.auction == nil && !session.items.isEmpty) { pick = .auction }
+                action(whatnot ? "Buy now" : "Buy now ·\u{00A0}1k followers", "tag", enabled: whatnot && free && session.buyNow == nil && !session.items.isEmpty) { pick = .buyNow }
                 action("Rip & Ship", "shippingbox", enabled: session.ripShipOpen && session.items.contains(where: \.ripShip)) { pick = .ripShip }
             }
             if store.whatnotBanned {
-                Text("Whatnot banned you until day \((store.data.ripShip.bannedUntil ?? 0) + 1). Auctions, Buy Now, and Rip & Ship are closed.")
+                Text("Whatnot banned you until day \((store.data.ripShip.bannedUntil ?? 0) + 1). Auctions, Buy now, and Rip & Ship are closed.")
                     .font(.caption2).foregroundStyle(Theme.orange)
             } else if !whatnot {
-                Text("Auctions, Buy Now, and Rip & Ship use Whatnot. It opens at 1,000 followers.").font(.caption2).foregroundStyle(Theme.muted)
+                Text("Auctions, Buy now, and Rip & Ship use Whatnot. It opens at 1,000 followers.").font(.caption2).foregroundStyle(Theme.muted)
             } else if store.data.ripShip.ripShipClosed {
                 Text("Whatnot ended your Rip & Ship access.").font(.caption2).foregroundStyle(Theme.orange)
             } else if !session.items.contains(where: \.ripShip) {
@@ -316,7 +316,7 @@ struct StreamView: View {
     }
 }
 
-/// Picks an item for a stream action, and a price for an auction or a Buy Now.
+/// Picks an item for a stream action, and a price for an auction or a Buy now.
 struct StreamPickSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(GameStore.self) private var store
@@ -326,7 +326,7 @@ struct StreamPickSheet: View {
     let onPick: (StreamItem, Double, Bool) -> Void
     @State private var chosen: StreamItem?
     @State private var percent: Double = 100
-    /// Rip & Ship: Buy Now or auction.
+    /// Rip & Ship: Buy now or auction.
     @State private var ripShipAuction = false
 
     private var items: [StreamItem] {
@@ -343,13 +343,13 @@ struct StreamPickSheet: View {
         case .giveaway: "Give away"
         case .rip: "Rip on stream"
         case .auction: "Auction"
-        case .buyNow: "Buy Now"
+        case .buyNow: "Buy now"
         case .ripShip: "Rip & Ship"
         }
     }
 
     private var needsPrice: Bool { mode == .auction || mode == .buyNow || mode == .ripShip }
-    /// Rip & Ship Buy Now runs from 80% to 130% of market. Every other price runs from 20% to 150%.
+    /// Rip & Ship Buy now runs from 80% to 130% of market. Every other price runs from 20% to 150%.
     private var range: ClosedRange<Double> { mode == .ripShip && !ripShipAuction ? 80...130 : 20...150 }
     /// A whole case needs stream time: 0.75 minutes for each pack.
     private func caseBlock(_ item: StreamItem) -> String? {
@@ -366,7 +366,7 @@ struct StreamPickSheet: View {
                         Text(item.name).font(.headline)
                         if mode == .ripShip {
                             Picker("Sale", selection: $ripShipAuction) {
-                                Text("Buy Now").tag(false)
+                                Text("Buy now").tag(false)
                                 Text("Auction").tag(true)
                             }
                             .pickerStyle(.segmented)
@@ -441,7 +441,7 @@ struct StreamSummaryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     Text("Stream over").font(.title2.bold())
-                    Text("\(formatHours(ceil(session.minute / 15) / 4)) live.").font(.subheadline).foregroundStyle(Theme.muted)
+                    Text("You were live for \(session.minute < 1 ? "0 minutes" : formatHours(ceil(session.minute / 15) / 4)).").font(.subheadline).foregroundStyle(Theme.muted)
                     HStack(spacing: 0) {
                         StatCell(label: "Peak viewers", value: "\(session.peakViewers)")
                         StatCell(label: "Tips", value: money(session.tips), color: Theme.green)
@@ -449,12 +449,12 @@ struct StreamSummaryView: View {
                                  color: session.followersGained >= 0 ? Theme.green : Theme.orange)
                     }
                     if !session.liveSold.isEmpty {
-                        DetailBox(title: "Sold on Whatnot · \(session.liveSold.count)") {
+                        DetailBox(title: "Sold on Whatnot ·\u{00A0}\(session.liveSold.count)") {
                             ForEach(Array(session.liveSold.enumerated()), id: \.offset) { _, s in
                                 HStack {
                                     Text(s.name).font(.subheadline).lineLimit(1)
                                     Spacer()
-                                    Text("\(money(s.price)) · fees \(money(s.fees))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                                    Text("\(money(s.price)) ·\u{00A0}fees \(money(s.fees))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                                 }
                             }
                             Text("Total \(money(session.soldTotal)), fees and shipping \(money(session.feesTotal)).").font(.caption.monospacedDigit())
@@ -467,7 +467,7 @@ struct StreamSummaryView: View {
                         }
                     }
                     if !session.pulls.isEmpty {
-                        DetailBox(title: "Pulls · \(session.pulls.count) hits") {
+                        DetailBox(title: "Pulls ·\u{00A0}\(session.pulls.count) hits") {
                             ForEach(session.pulls.sorted(byKey: \.seen, by: >).prefix(8)) { card in
                                 HStack {
                                     Text(card.name).font(.subheadline).lineLimit(1)
@@ -488,7 +488,7 @@ struct StreamSummaryView: View {
                             }
                         }
                     }
-                    Text("\(session.tipCount) tip\(session.tipCount == 1 ? "" : "s") · the tips are in your Wallet.")
+                    Text("\(session.tipCount) tip\(session.tipCount == 1 ? "" : "s") ·\u{00A0}the tips are in Finances.")
                         .font(.caption).foregroundStyle(Theme.muted)
                 }
                 .padding(16)
@@ -576,7 +576,7 @@ struct StreamSetupView: View {
                         }
                     }
                 }
-                Section("Bring · \(chosen.count) of \(stock.count)") {
+                Section("Bring ·\u{00A0}\(chosen.count) of \(stock.count)") {
                     if stock.isEmpty { Text("You have nothing free to bring. PC items, master set cards, and listed items stay home.").foregroundStyle(Theme.muted) }
                     ForEach(stock) { item in
                         HStack {

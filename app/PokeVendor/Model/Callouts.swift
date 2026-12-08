@@ -106,7 +106,7 @@ enum HiddenActKind: String, Codable, CaseIterable, Hashable {
         case .limitEvasion: "{who} says you went back to the store to get around the purchase limit."
         case .botCheckout: "{who} says you use a checkout bot on drops."
         case .storeBan: "{who} says a store banned you for scalping."
-        case .botOrderCancelled: "{who} says the Pokemon Center cancelled a pile of your bot orders."
+        case .botOrderCancelled: "{who} says the Pokémon Center cancelled a pile of your bot orders."
         case .priceGouge: "{who} posted your prices next to retail and called it gouging."
         case .backDoorAllocation: "{who} says your shop sells its allocation out the back door to flippers."
         case .plugPurchase: "{who} says your sealed stock comes from a sketchy plug."

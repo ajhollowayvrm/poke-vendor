@@ -62,7 +62,7 @@ private struct FloorList: View {
                                     .background(Theme.green.opacity(0.15), in: RoundedRectangle(cornerRadius: 8)).foregroundStyle(Theme.green)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("PSA grading booth").font(.subheadline.weight(.semibold))
-                                    Text("\(money(Balance.onSiteGradingFee)) a card · the slab in hand the same day · about 20 minutes").font(.caption).foregroundStyle(Theme.muted)
+                                    Text("\(money(Balance.onSiteGradingFee)) a card ·\u{00A0}the slab in hand the same day ·\u{00A0}about 20 minutes").font(.caption).foregroundStyle(Theme.muted)
                                 }
                                 Spacer()
                                 Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.muted)
@@ -75,7 +75,7 @@ private struct FloorList: View {
                         .buttonStyle(.plain)
                         .sheet(isPresented: $booth) { GradingBoothSheet(session: session) }
                     }
-                    Text(session.venue.isShow ? "The floor · \(session.vendors.count) tables" : session.venue.name).font(.title3.bold())
+                    Text(session.venue.isShow ? "The floor ·\u{00A0}\(session.vendors.count) tables" : session.venue.name).font(.title3.bold())
                     Text(session.venue.isShow
                          ? "Each table is a dealer, a shop, or a person. Looking over a table takes about \(Int(Balance.vendorVisitMinutes)) minutes\(session.hasTable ? ", and buyers who come to your table meanwhile leave" : "")."
                          : session.venue.walkIn

@@ -135,7 +135,7 @@ struct GradeRevealStage: View {
         let bgs = grade?.company == .bgs
         return VStack(spacing: 4) {
             Text(grade?.company.rawValue ?? "").font(.system(size: w * 0.1, weight: .heavy)).kerning(2)
-            Text(step == .build ? "· · ·" : "GRADE INSIDE").font(.system(size: w * 0.045, weight: .semibold)).kerning(1)
+            Text(step == .build ? "· ·\u{00A0}·" : "GRADE INSIDE").font(.system(size: w * 0.045, weight: .semibold)).kerning(1)
                 .foregroundStyle(Theme.muted)
         }
         .foregroundStyle(Theme.text)
@@ -176,7 +176,7 @@ struct GradeRevealStage: View {
             RollingQuote(value: value, spread: card.quoteSpread)
                 .font(.system(size: 30, weight: .semibold, design: .monospaced))
                 .foregroundStyle(slab >= raw ? Theme.green : Theme.orange)
-            Text("Raw \(money(raw)) · \(signedMoney(slab - raw)) as a slab")
+            Text("Raw \(money(raw)) ·\u{00A0}\(signedMoney(slab - raw)) as a slab")
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(Theme.muted)
         }

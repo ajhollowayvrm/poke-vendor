@@ -28,7 +28,7 @@ struct StoreShelfControls: View {
             }
             if let listing = store.onlineListing(of: id) {
                 if let end = listing.auctionEndDay {
-                    Text("Also on eBay auction · ends day \(end + 1) · expected near \(money(listing.price))").font(.subheadline)
+                    Text("Also on eBay auction ·\u{00A0}ends day \(end + 1) ·\u{00A0}expected near \(money(listing.price))").font(.subheadline)
                 } else {
                     Text("Also listed on \(listing.channel.rawValue) for \(money(listing.price))").font(.subheadline)
                     Text("Day \(store.day - listing.dayListed + 1) of \(Balance.listingDays)\(listing.insured ? " · insured" : "")")

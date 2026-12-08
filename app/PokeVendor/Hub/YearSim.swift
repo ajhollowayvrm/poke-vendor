@@ -42,8 +42,8 @@ struct YearSim {
                 sold += store.data.ledger.filter { $0.amount > 0 && $0.category == .sale }.reduce(0) { $0 + $1.amount }
             }
             let n = Double(runs)
-            let months = [1, 3, 6, 9, 12].map { "m\($0) $\(Int(worth[$0] / n))" }.joined(separator: " · ")
-            out.append("\(strategy.rawValue): net worth \(months) · cash at m12 $\(Int(cash[12] / n)) · bought $\(Int(bought / n)) sold $\(Int(sold / n)) · \(over) runs over")
+            let months = [1, 3, 6, 9, 12].map { "m\($0) $\(Int(worth[$0] / n))" }.joined(separator: " ·\u{00A0}")
+            out.append("\(strategy.rawValue): net worth \(months) ·\u{00A0}cash at m12 $\(Int(cash[12] / n)) ·\u{00A0}bought $\(Int(bought / n)) sold $\(Int(sold / n)) ·\u{00A0}\(over) runs over")
         }
         let text = out.map { "YEAR " + $0 }.joined(separator: "\n")
         print(text)

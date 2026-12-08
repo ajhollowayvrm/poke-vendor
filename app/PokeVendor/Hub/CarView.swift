@@ -55,10 +55,10 @@ struct CarView: View {
                         .font(.caption).foregroundStyle(Theme.orange)
                 }
                 HStack(spacing: 8) {
-                    Button { store.repairCar() } label: { Text("Repair · \(money(p.repair))").frame(maxWidth: .infinity) }
+                    Button { store.repairCar() } label: { Text("Repair ·\u{00A0}\(money(p.repair))").frame(maxWidth: .infinity) }
                         .primaryButton()
                         .disabled(!store.canAfford(p.repair))
-                    Button { confirmScrap = true } label: { Text("Scrap · \(money(p.scrap))").frame(maxWidth: .infinity) }
+                    Button { confirmScrap = true } label: { Text("Scrap ·\u{00A0}\(money(p.scrap))").frame(maxWidth: .infinity) }
                         .buttonStyle(.bordered).tint(Theme.orange)
                 }
                 .controlSize(.regular)
@@ -69,14 +69,14 @@ struct CarView: View {
                     Text(store.carLoan.map { "The scrap pays part of the car loan. You still owe the rest: \(money(max(0, $0.payoff - p.scrap)))." } ?? "You will have no car.")
                 }
             } else if let until = car.shopUntil, until > store.day {
-                Text("In the shop · back in \(until - store.day) day\(until - store.day == 1 ? "" : "s"). You travel by \(store.data.life.transit.name.lowercased()) until then.")
+                Text("In the shop ·\u{00A0}back in \(until - store.day) day\(until - store.day == 1 ? "" : "s"). You travel by \(store.data.life.transit.name.lowercased()) until then.")
                     .font(.subheadline).foregroundStyle(Theme.orange)
             }
             if let loan = store.carLoan {
-                Text("Car loan: \(money(loan.payoff)) left · \(money(loan.payment)) every 4 weeks · \(percent(loan.apr)) APR")
+                Text("Car loan: \(money(loan.payoff)) left ·\u{00A0}\(money(loan.payment)) every 4 weeks ·\u{00A0}\(percent(loan.apr)) APR")
                     .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
-            Button { confirmSell = true } label: { Text("Sell the car · \(money(store.carSaleValue))").frame(maxWidth: .infinity) }
+            Button { confirmSell = true } label: { Text("Sell the car ·\u{00A0}\(money(store.carSaleValue))").frame(maxWidth: .infinity) }
                 .buttonStyle(.bordered)
                 .disabled(store.carSellBlock != nil)
                 .confirmationDialog("Sell your \(car.tier.name.lowercased()) for \(money(store.carSaleValue))?", isPresented: $confirmSell, titleVisibility: .visible) {
@@ -97,7 +97,7 @@ struct CarView: View {
                 ForEach(TransitMode.allCases, id: \.self) { Text($0.name).tag($0) }
             }
             .pickerStyle(.segmented)
-            Text("Bus: \(money(Balance.busFare)) a trip, a \(Int(Balance.busWaitMinutes)) minute wait and a walk, and slow. It runs from 6 AM to midnight.")
+            Text("Bus: \(money(Balance.busFare)) a trip, a \(Int(Balance.busWaitMinutes))-minute wait, a walk, and slow trips. It runs from 6 AM to midnight.")
                 .font(.caption).foregroundStyle(Theme.muted)
             Text("Rideshare: \(money(Balance.rideBase)) plus \(money(Balance.ridePerMile)) a mile and \(money(Balance.ridePerMinute)) a minute. Fast, at any hour. After midnight, every trip is a rideshare.")
                 .font(.caption).foregroundStyle(Theme.muted)

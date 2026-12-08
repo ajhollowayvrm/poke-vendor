@@ -582,7 +582,7 @@ struct RipView: View {
                         Label("Pack trick", systemImage: "arrow.uturn.down")
                             .font(.subheadline.weight(.semibold))
                         Text(model.trickDone ? "done" : !model.trickNeeded ? "rare is last"
-                             : "\(model.trickCount) · \(model.faceUp ? "back → front" : "top → bottom")")
+                             : "\(model.trickCount) ·\u{00A0}\(model.faceUp ? "back → front" : "top → bottom")")
                             .font(.caption2.monospacedDigit())
                     }
                     .lineLimit(1)

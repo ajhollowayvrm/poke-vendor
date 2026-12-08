@@ -48,7 +48,7 @@ struct TaxBox: View {
                 if store.hasSellerPermit {
                     Tag(text: "HAVE IT", color: Theme.green)
                 } else {
-                    Button("Get it · \(money(Balance.sellerPermitFee))") { store.getSellerPermit() }
+                    Button("Get it ·\u{00A0}\(money(Balance.sellerPermitFee))") { store.getSellerPermit() }
                         .buttonStyle(.bordered)
                         .disabled(!store.canAffordCash(Balance.sellerPermitFee))
                 }

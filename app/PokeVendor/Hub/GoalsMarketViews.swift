@@ -65,7 +65,7 @@ struct MarketView: View {
                     ForEach(store.activeMarketEvents) { event in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(event.title).font(.subheadline)
-                            Text("\(marketPercent(event.factor(day: store.day) - 1)) now · \(dayCount(event.startDay + event.days - store.day)) left")
+                            Text("\(marketPercent(event.factor(day: store.day) - 1)) now ·\u{00A0}\(dayCount(event.startDay + event.days - store.day)) left")
                                 .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         }
                     }
@@ -80,8 +80,8 @@ struct MarketView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(store.printTitle(c)).font(.subheadline)
                             Text(c.inPrint
-                                 ? "On shelves in \(c.day - store.day) day\(c.day - store.day == 1 ? "" : "s") · sealed \(marketPercent(c.jump)) from the news"
-                                 : "In \(c.day - store.day) day\(c.day - store.day == 1 ? "" : "s") · sealed \(marketPercent(c.jump)) over a month after")
+                                 ? "On shelves in \(c.day - store.day) day\(c.day - store.day == 1 ? "" : "s") ·\u{00A0}sealed \(marketPercent(c.jump)) from the news"
+                                 : "In \(c.day - store.day) day\(c.day - store.day == 1 ? "" : "s") ·\u{00A0}sealed \(marketPercent(c.jump)) over a month after")
                                 .font(.caption.monospacedDigit()).foregroundStyle(c.inPrint ? Theme.orange : Theme.green)
                         }
                     }
@@ -351,7 +351,7 @@ struct SlabReturnStrip: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text(hidden > 0 ? "BACK FROM THE GRADER · TAP TO REVEAL" : "BACK FROM THE GRADER")
+                Text(hidden > 0 ? "BACK FROM THE GRADER ·\u{00A0}TAP TO REVEAL" : "BACK FROM THE GRADER")
                     .font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
                 Spacer()
                 if hidden > 1 {

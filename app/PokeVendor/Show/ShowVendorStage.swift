@@ -10,6 +10,15 @@ struct VendorStage: View {
 
     private enum Aisle: String, CaseIterable { case singles = "Singles", sealed = "Sealed" }
 
+    /// The aisles that hold items. An empty aisle has no tab.
+    private var aisles: [Aisle] {
+        let open = Aisle.allCases.filter { aisle in vendor.items.contains { inAisle($0, aisle) && !$0.firstLook } }
+        return open.isEmpty ? Aisle.allCases : open
+    }
+
+    /// The chosen tab, or the first aisle with items when the chosen one is empty.
+    private var activeTab: Aisle { aisles.contains(tab) ? tab : aisles[0] }
+
     /// Singles and slabs, or sealed product and mystery packs.
     private func inAisle(_ item: VendorItem, _ aisle: Aisle) -> Bool {
         switch item.goods {
@@ -22,8 +31,8 @@ struct VendorStage: View {
     private func vendorFoldKeys(saved: Bool) -> [String] {
         var keys: [String] = []
         if saved { keys.append(FoldKey.title("Saved for you")) }
-        if vendor.items.contains(where: \.firstLook) { keys.append(FoldKey.title("First look · for you, before the table opens")) }
-        if tab == .sealed {
+        if vendor.items.contains(where: \.firstLook) { keys.append(FoldKey.title("First look ·\u{00A0}for you, before the table opens")) }
+        if activeTab == .sealed {
             let shown = vendor.items.filter { inAisle($0, .sealed) && !$0.firstLook }
             if shown.contains(where: { if case .mystery = $0.goods { return true }; return false }) { keys.append(FoldKey.title("Mystery packs")) }
             var slugs: [String] = []
@@ -101,23 +110,25 @@ struct VendorStage: View {
                     let firstLook = vendor.items.filter(\.firstLook)
                     if !firstLook.isEmpty {
                         // Reputation Trusted: a first look before the public table (docs/04).
-                        TitledGroup(title: "First look · for you, before the table opens", count: firstLook.count, list: "show") {
+                        TitledGroup(title: "First look ·\u{00A0}for you, before the table opens", count: firstLook.count, list: "show") {
                             ForEach(firstLook) { item in row(item) }
                         }
                         .overlay(Rectangle().stroke(Theme.cyan.opacity(0.5)))
                     }
-                    Picker("Aisle", selection: $tab) {
-                        ForEach(Aisle.allCases, id: \.self) { aisle in
-                            Text("\(aisle.rawValue) · \(vendor.items.filter { inAisle($0, aisle) && !$0.firstLook }.count)").tag(aisle)
+                    if aisles.count > 1 {
+                        Picker("Aisle", selection: Binding(get: { activeTab }, set: { tab = $0 })) {
+                            ForEach(aisles, id: \.self) { aisle in
+                                Text("\(aisle.rawValue) ·\u{00A0}\(vendor.items.filter { inAisle($0, aisle) && !$0.firstLook }.count)").tag(aisle)
+                            }
                         }
+                        .pickerStyle(.segmented)
                     }
-                    .pickerStyle(.segmented)
-                    let shown = vendor.items.filter { inAisle($0, tab) && !$0.firstLook }
+                    let shown = vendor.items.filter { inAisle($0, activeTab) && !$0.firstLook }
                     if shown.isEmpty {
-                        Text(tab == .singles ? "No singles left at this table." : "No sealed product left at this table.")
+                        Text(activeTab == .singles ? "No singles left at this table." : "No sealed product left at this table.")
                             .font(.subheadline).foregroundStyle(Theme.muted)
                     }
-                    if tab == .sealed {
+                    if activeTab == .sealed {
                         // Sealed shows by set, newest set first. Mystery packs have no set, so they come first.
                         let mystery = shown.filter { if case .mystery = $0.goods { return true }; return false }
                         if !mystery.isEmpty {

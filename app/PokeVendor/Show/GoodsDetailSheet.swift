@@ -76,7 +76,7 @@ struct GoodsDetailSheet: View {
         VStack(spacing: 4) {
             Text(card.print.name).font(.title2.bold())
             Text(card.print.setName(card.slug)).font(.subheadline).foregroundStyle(Theme.muted)
-            Text("\(card.print.rarityName(in: card.slug)) · \(card.print.shownVariant) · \(card.print.num)")
+            Text("\(card.print.rarityName(in: card.slug)) ·\u{00A0}\(card.print.shownVariant) ·\u{00A0}\(card.print.num)")
                 .font(.caption.monospaced())
                 .foregroundStyle(Theme.muted)
             if let grade = card.grade {
@@ -131,7 +131,7 @@ struct GoodsDetailSheet: View {
                 Button {
                     dismiss()
                     buy()
-                } label: { Text("Buy · \(money(price ?? item.price))").frame(maxWidth: .infinity) }
+                } label: { Text("Buy ·\u{00A0}\(money(price ?? item.price))").frame(maxWidth: .infinity) }
                     .primaryButton()
                     .disabled(!canAfford)
             }

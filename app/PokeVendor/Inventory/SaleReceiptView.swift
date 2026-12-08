@@ -76,11 +76,13 @@ struct SaleReceiptView: View {
                             Text(money(later)).font(.subheadline.monospaced())
                         }
                     }
-                    HStack(alignment: .firstTextBaseline) {
-                        Text("PROFIT").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
-                        Spacer()
+                    HStack(alignment: .lastTextBaseline) {
+                        Text(profit < 0 ? "LOSS" : "PROFIT").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                        Spacer(minLength: 8)
                         RollingMoney(value: shownProfit, signed: true)
                             .font(.largeTitle.monospaced().weight(.semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
                             .foregroundStyle(profit >= 0 ? Theme.green : Theme.orange)
                             .scaleEffect(pop ? 1.08 : 1, anchor: .trailing)
                             .modifier(ShakeOnChange(trigger: shake))
@@ -105,7 +107,7 @@ struct SaleReceiptView: View {
             .background(Theme.surface, in: ReceiptShape())
             .overlay(ReceiptShape().stroke(Theme.line))
             .overlay(alignment: .topTrailing) {
-                if bigSale {
+                if bigSale || profit < 0 {
                     ProfitStamp(net: profit, cost: paid, on: stamped)
                         .offset(x: -16, y: 14)
                 }
@@ -128,7 +130,7 @@ struct SaleReceiptView: View {
         withAnimation(Anim.of(.countUp(Self.countTime).delay(0.15))) { shownProfit = profit }
         guard !Anim.reduced else {
             gain ? Haptics.hit() : Haptics.loss()
-            stamped = bigSale
+            stamped = bigSale || !gain
             return
         }
         // The rows print in, one tick for each row.
@@ -157,6 +159,10 @@ struct SaleReceiptView: View {
                 } else {
                     Haptics.loss()
                     shake += 1
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .seconds(0.3))
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.55)) { stamped = true }
+                    }
                 }
             }
         }
@@ -182,14 +188,14 @@ struct SaleReceiptView: View {
     private func detail(_ r: SaleReceipt) -> String {
         if r.trade {
             let cash = r.net - r.price
-            let extra = cash > 0.005 ? " + \(money(cash)) cash" : cash < -0.005 ? " · you added \(money(-cash))" : ""
-            return "Got \(money(r.price)) in value\(extra) · paid \(money(r.paid ?? 0)) for what you gave"
+            let extra = cash > 0.005 ? " + \(money(cash)) cash" : cash < -0.005 ? " ·\u{00A0}you added \(money(-cash))" : ""
+            return "Got \(money(r.price)) in value\(extra) ·\u{00A0}paid \(money(r.paid ?? 0)) for what you gave"
         }
         if let day = r.paidOnDay {
-            return "Sold \(money(r.price)) · \(money(r.net)) paid on day \(day + 1) · " + (r.paid.map { "paid \(money($0))" } ?? "pulled from a pack")
+            return "Sold \(money(r.price)) ·\u{00A0}\(money(r.net)) paid on day \(day + 1) ·\u{00A0}" + (r.paid.map { "paid \(money($0))" } ?? "pulled from a pack")
         }
-        let sold = r.net == r.price ? "Sold \(money(r.price))" : "Sold \(money(r.price)) · got \(money(r.net))"
-        return sold + " · " + (r.paid.map { "paid \(money($0))" } ?? "pulled from a pack")
+        let sold = r.net == r.price ? "Sold \(money(r.price))" : "Sold \(money(r.price)) ·\u{00A0}got \(money(r.net))"
+        return sold + " ·\u{00A0}" + (r.paid.map { "paid \(money($0))" } ?? "pulled from a pack")
     }
 }
 

@@ -114,7 +114,7 @@ struct BusinessView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(String(repeating: "★", count: r.stars) + String(repeating: "☆", count: 5 - r.stars))
                         .font(.caption).foregroundStyle(r.stars >= 4 ? Theme.green : r.stars <= 2 ? Theme.orange : Theme.muted)
-                    Text("\"\(r.text)\" · day \(r.day + 1)").font(.caption)
+                    Text("\"\(r.text)\" ·\u{00A0}day \(r.day + 1)").font(.caption)
                 }
             }
         }
@@ -132,7 +132,7 @@ struct BusinessView: View {
                         Text("Grade \(m.grade)").font(.subheadline.weight(.bold))
                             .foregroundStyle(m.grade == "A" || m.grade == "B" ? Theme.green : m.grade == "C" ? Theme.cyan : Theme.orange)
                     }
-                    Text("Sales \(money(m.revenue)) · costs \(money(m.costs)) · net \(signedMoney(m.net))").font(.caption.monospacedDigit())
+                    Text("Sales \(money(m.revenue)) ·\u{00A0}costs \(money(m.costs)) ·\u{00A0}net \(signedMoney(m.net))").font(.caption.monospacedDigit())
                     ForEach(m.notes, id: \.self) { Text("• \($0)").font(.caption2).foregroundStyle(Theme.muted) }
                 }
             }
@@ -276,7 +276,7 @@ struct BusinessLink: View {
                 Image(systemName: "chart.bar.xaxis").foregroundStyle(Theme.cyan)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Business").font(.subheadline.weight(.semibold))
-                    Text("Awareness \(Int(b.awareness.rounded())) · \(String(format: "%.1f", b.rating))★ · loyalty \(Int(b.loyalty.rounded()))")
+                    Text("Awareness \(Int(b.awareness.rounded())) ·\u{00A0}\(String(format: "%.1f", b.rating))★ ·\u{00A0}loyalty \(Int(b.loyalty.rounded()))")
                         .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
                 Spacer()
@@ -308,7 +308,7 @@ struct LadderBox: View {
                     Image(systemName: t.rawValue <= tier.rawValue ? "checkmark.circle.fill" : "circle").foregroundStyle(t.rawValue <= tier.rawValue ? Theme.green : Theme.muted)
                     Text(t.name).font(.caption)
                     Spacer()
-                    Text(t == .store ? "\(Int(t.discount * 100))%" : "\(Int(t.discount * 100))% · +\(t.extraCases) case\(t.extraCases == 1 ? "" : "s") · net 30\(t == .premier ? " · better hot fill" : "")")
+                    Text(t == .store ? "\(Int(t.discount * 100))%" : "\(Int(t.discount * 100))% ·\u{00A0}+\(t.extraCases) case\(t.extraCases == 1 ? "" : "s") ·\u{00A0}net 30\(t == .premier ? " · better hot fill" : "")")
                         .font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
             }
@@ -341,7 +341,7 @@ struct LadderBox: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(p.label).font(.caption).lineLimit(1)
-                        Text(p.late ? "LATE · was due day \(p.dueDay + 1)" : "Due day \(p.dueDay + 1)").font(.caption2.monospacedDigit())
+                        Text(p.late ? "LATE ·\u{00A0}was due day \(p.dueDay + 1)" : "Due day \(p.dueDay + 1)").font(.caption2.monospacedDigit())
                             .foregroundStyle(p.late ? Theme.orange : Theme.muted)
                     }
                     Spacer()
@@ -374,7 +374,7 @@ struct OpeningBox: View {
                     Image(systemName: t.done ? "checkmark.circle.fill" : t.required ? "exclamationmark.circle" : "circle")
                         .foregroundStyle(t.done ? Theme.green : t.required ? Theme.orange : Theme.muted)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(t.title + (t.required ? " · needed to open" : "")).font(.subheadline.weight(.medium))
+                        Text(t.title + (t.required ? " ·\u{00A0}needed to open" : "")).font(.subheadline.weight(.medium))
                         Text(t.detail).font(.caption).foregroundStyle(Theme.muted)
                     }
                     Spacer(minLength: 0)
@@ -418,7 +418,7 @@ struct InvestorBox: View {
             DetailBox(title: "Investor") {
                 Text("Invested \(money(inv.invested)). Takes \(Int(inv.share * 100))% of each profitable month. Paid so far: \(money(inv.paidOut)).")
                     .font(.caption)
-                Button("Buy them out · \(money(store.investorBuyoutCost))") { store.buyOutInvestor() }
+                Button("Buy them out ·\u{00A0}\(money(store.investorBuyoutCost))") { store.buyOutInvestor() }
                     .buttonStyle(.bordered)
                     .disabled(!store.bizAfford(store.investorBuyoutCost))
             }
@@ -454,7 +454,7 @@ struct StaffList: View {
     /// The stock count: it finds what a clerk took (Model/StoreStaff.swift).
     private var stockCount: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Button("Count the stock · \(formatHours(Balance.stockCountHours))") { countResult = store.countStock() }
+            Button("Count the stock ·\u{00A0}\(formatHours(Balance.stockCountHours))") { countResult = store.countStock() }
                 .buttonStyle(PillStyle())
                 .disabled(store.stockCountBlock != nil)
             if let block = store.stockCountBlock {
@@ -511,9 +511,9 @@ struct StaffList: View {
     private func employeeRow(_ e: Employee, hired: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text("\(e.name) · \(e.role.rawValue)").font(.subheadline.weight(.medium))
+                Text("\(e.name) ·\u{00A0}\(e.role.rawValue)").font(.subheadline.weight(.medium))
                 Spacer()
-                Text("\(money(e.wage))/h · \(money(store.dailyWage(e)))/day").font(.caption.monospacedDigit())
+                Text("\(money(e.wage))/h ·\u{00A0}\(money(store.dailyWage(e)))/day").font(.caption.monospacedDigit())
             }
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -554,7 +554,7 @@ struct DecisionCard: View {
 
     var body: some View {
         if let d = store.pendingDecision {
-            DetailBox(title: "Decision today · \(d.kind.title)") {
+            DetailBox(title: "Decision today ·\u{00A0}\(d.kind.title)") {
                 Text(d.kind.text).font(.subheadline)
                 HStack {
                     Button(d.kind.yes) { store.answerDecision(true) }.primaryButton()
@@ -591,7 +591,7 @@ struct FloorBox: View {
                 }
             }
             Divider().overlay(Theme.line)
-            Text("DEAD STOCK · \(dead.count)").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
+            Text("DEAD STOCK ·\u{00A0}\(dead.count)").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
             if dead.isEmpty {
                 Text("Nothing has sat \(Balance.deadStockDays) days.").font(.caption).foregroundStyle(Theme.muted)
             } else {
@@ -601,7 +601,7 @@ struct FloorBox: View {
                     HStack {
                         Text(d.name).font(.caption).lineLimit(1)
                         Spacer()
-                        Text("\(d.days)d · \(quoteText(store.seenPrice(ofItem: d.id, market: d.market), spread: store.quoteSpread(ofItem: d.id)))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                        Text("\(d.days)d ·\u{00A0}\(quoteText(store.seenPrice(ofItem: d.id, market: d.market), spread: store.quoteSpread(ofItem: d.id)))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                         if store.isOnClearance(d.id) { Tag(text: "CLEARANCE", color: Theme.orange) }
                     }
                 }
@@ -622,7 +622,7 @@ struct RivalMovesBox: View {
         DetailBox(title: "Rivals") {
             ForEach(store.rivalMoves, id: \.self) { m in
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(m.kind.title) · \(m.rival)").font(.subheadline)
+                    Text("\(m.kind.title) ·\u{00A0}\(m.rival)").font(.subheadline)
                     Text(m.openDay != nil ? "Open since day \((m.openDay ?? 0) + 1)\(m.location.map { " · \($0.name)" } ?? "")."
                          : m.untilDay.map { "Until day \($0 + 1)." } ?? "For good.").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                 }

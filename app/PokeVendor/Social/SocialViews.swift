@@ -27,7 +27,7 @@ struct SocialHubView: View {
                     .controlSize(.large)
                     if !store.data.ripShip.orders.isEmpty || store.recentStrikes > 0 {
                         ZoomLink(to: .shipQueue) {
-                            Label("Rip & Ship queue · \(store.ordersToShip.count) to ship", systemImage: "shippingbox")
+                            Label("Rip & Ship queue ·\u{00A0}\(store.ordersToShip.count) to ship", systemImage: "shippingbox")
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.bordered)
@@ -122,11 +122,11 @@ struct SocialHubView: View {
                         Text(money(offer.pay)).font(.subheadline.monospaced()).foregroundStyle(Theme.green)
                     }
                     if offer.accepted, let end = offer.deadlineDay {
-                        Text("\(offer.postsDone) of \(offer.posts) paid posts · due day \(end + 1)").font(.caption.monospacedDigit())
+                        Text("\(offer.postsDone) of \(offer.posts) paid posts ·\u{00A0}due day \(end + 1)").font(.caption.monospacedDigit())
                         Button("Make a paid post") { newPost = NewPostRequest(type: .sponsored, subject: nil) }
                             .buttonStyle(.bordered)
                     } else {
-                        Text("\(offer.posts) paid post\(offer.posts == 1 ? "" : "s") in \(offer.days) day\(offer.days == 1 ? "" : "s") · a missed deadline costs authenticity")
+                        Text("\(offer.posts) paid post\(offer.posts == 1 ? "" : "s") in \(offer.days) day\(offer.days == 1 ? "" : "s") ·\u{00A0}a missed deadline costs authenticity")
                             .font(.caption)
                             .foregroundStyle(Theme.muted)
                         HStack {
@@ -148,7 +148,7 @@ struct SocialHubView: View {
             ForEach(store.saleTips) { sale in
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Text("Garage sale · \(sale.address)").font(.subheadline.weight(.semibold))
+                        Text("Garage sale ·\u{00A0}\(sale.address)").font(.subheadline.weight(.semibold))
                         Spacer()
                         Text(sale.startDay == store.day ? "Today" : sale.startDay == store.day + 1 ? "Tomorrow" : GameStore.weekdays[sale.startDay % 7])
                             .font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
@@ -170,7 +170,7 @@ struct SocialHubView: View {
             Text("See the likes and the reach factors of each post, plus burnout and authenticity meters. Without it, you only see falling reach.")
                 .font(.caption)
                 .foregroundStyle(Theme.muted)
-            Button("Buy · \(money(Balance.analyticsUpgradeCost))") { store.buyAnalytics() }
+            Button("Buy ·\u{00A0}\(money(Balance.analyticsUpgradeCost))") { store.buyAnalytics() }
                 .buttonStyle(.bordered)
                 .disabled(!store.canAfford(Balance.analyticsUpgradeCost))
         }
@@ -214,7 +214,7 @@ struct PostRow: View {
                 }
             }
             if analytics {
-                Text(String(format: "Quality %.1f · timing %.1f · luck %.1f", post.quality, post.timing, post.luck))
+                Text(String(format: "Quality %.1f ·\u{00A0}timing %.1f ·\u{00A0}luck %.1f", post.quality, post.timing, post.luck))
                     .font(.caption2.monospacedDigit())
                     .foregroundStyle(Theme.muted)
             }
@@ -410,7 +410,7 @@ struct GiveawayCard: View {
                 Text(giveaway.endDay == store.day ? "Draw tonight" : "Draw day \(giveaway.endDay + 1)")
                     .font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
             }
-            Text("\(giveaway.entries.formatted()) entries · +\(giveaway.gained) followers so far")
+            Text("\(giveaway.entries.formatted()) entries ·\u{00A0}+\(giveaway.gained) followers so far")
                 .font(.caption.monospacedDigit())
             Text("About \(Int(GameStore.hunterShare(prize: giveaway.value) * 100))% of them unfollow after the draw.")
                 .font(.caption).foregroundStyle(Theme.muted)

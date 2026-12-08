@@ -21,7 +21,7 @@ struct SuppliesView: View {
                 DetailBox(title: "What it costs") {
                     Text("A shipped single: \(money(store.shippingSupplyCost(price: 20, slab: false, sealed: false))) in supplies. A shipped single over \(money(Balance.magneticMinPrice)): \(money(store.shippingSupplyCost(price: Balance.magneticMinPrice, slab: false, sealed: false))). A slab or sealed product: \(money(store.shippingSupplyCost(price: 20, slab: true, sealed: false))). A grading submission: \(money(SupplyItem.cardSaver.unitPrice)) a card. A show table: \(money(tableCost)).")
                         .font(.caption).foregroundStyle(Theme.muted)
-                    Text("Spent on supplies: \(money(store.data.supplies.spent)) · at a rush price: \(money(store.data.supplies.rushSpent))")
+                    Text("Spent on supplies: \(money(store.data.supplies.spent)) ·\u{00A0}at a rush price: \(money(store.data.supplies.rushSpent))")
                         .font(.caption.monospacedDigit())
                 }
                 ForEach(SupplyItem.allCases, id: \.self) { item in
@@ -31,10 +31,10 @@ struct SuppliesView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(item.name).font(.subheadline.weight(.medium))
                             Text(item.detail).font(.caption).foregroundStyle(Theme.muted)
-                            Text("In hand \(store.supplyCount(item)) · pack of \(item.packSize) · \(money(store.supplyPackPrice(item))) · \(money(store.supplyPackPrice(item) / Double(item.packSize))) each")
+                            Text("In hand \(store.supplyCount(item)) ·\u{00A0}pack of \(item.packSize) ·\u{00A0}\(money(store.supplyPackPrice(item))) ·\u{00A0}\(money(store.supplyPackPrice(item) / Double(item.packSize))) each")
                                 .font(.caption.monospacedDigit())
-                                .foregroundStyle(store.supplyCount(item) == 0 ? Theme.orange : Theme.muted)
-                            Stepper("\(n) pack\(n == 1 ? "" : "s") · \(money(store.supplyPackPrice(item) * Double(n)))",
+                                .foregroundStyle(Theme.muted)
+                            Stepper("\(n) pack\(n == 1 ? "" : "s") ·\u{00A0}\(money(store.supplyPackPrice(item) * Double(n)))",
                                     value: Binding(get: { n }, set: { packs[item.rawValue] = $0 }), in: 1...20)
                                 .font(.caption)
                             Button("Buy") { message = store.buySupply(item, packs: n) ?? "Bought \(n * item.packSize) \(item.name.lowercased())." }
@@ -57,10 +57,10 @@ struct SuppliesView: View {
                             Image(systemName: item.icon).font(.title3).foregroundStyle(Theme.cyan).frame(width: 36)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(item.name).font(.subheadline.weight(.medium))
-                                Text("On the shelf \(store.shelfCount(item)) · case of \(item.caseSize) · \(money(item.cost)) each · sells for \(money(item.retail))")
+                                Text("On the shelf \(store.shelfCount(item)) ·\u{00A0}case of \(item.caseSize) ·\u{00A0}\(money(item.cost)) each ·\u{00A0}sells for \(money(item.retail))")
                                     .font(.caption.monospacedDigit())
                                     .foregroundStyle(store.shelfCount(item) == 0 ? Theme.orange : Theme.muted)
-                                Stepper("\(n) case\(n == 1 ? "" : "s") · \(money(item.casePrice * Double(n)))",
+                                Stepper("\(n) case\(n == 1 ? "" : "s") ·\u{00A0}\(money(item.casePrice * Double(n)))",
                                         value: Binding(get: { n }, set: { cases[item.rawValue] = $0 }), in: 1...10)
                                     .font(.caption)
                                 Button("Order") {

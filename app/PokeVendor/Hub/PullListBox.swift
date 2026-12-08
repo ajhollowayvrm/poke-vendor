@@ -5,15 +5,15 @@ struct PullListBox: View {
     @Environment(GameStore.self) private var store
 
     var body: some View {
-        DetailBox(title: "Pull boxes · \(store.pulls.count) of \(store.pullLimit)") {
+        DetailBox(title: "Pull boxes ·\u{00A0}\(store.pulls.count) of \(store.pullLimit)") {
             if store.pulls.isEmpty {
                 Text("No pulls yet. A regular can ask for one at the counter.").font(.caption).foregroundStyle(Theme.muted)
             }
             ForEach(store.pulls) { p in
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("\(store.contact(p.contactID)?.name ?? "A regular") · \(p.name)").font(.subheadline).lineLimit(2)
-                        Text("Every \(p.cycle / 7) weeks · next \(GameCalendar.date(p.nextDay).text)\(p.misses > 0 ? " · missed \(p.misses)" : "")")
+                        Text("\(store.contact(p.contactID)?.name ?? "A regular") ·\u{00A0}\(p.name)").font(.subheadline).lineLimit(2)
+                        Text("Every \(p.cycle / 7) weeks ·\u{00A0}next \(GameCalendar.date(p.nextDay).text)\(p.misses > 0 ? " · missed \(p.misses)" : "")")
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(p.misses > 0 ? Theme.orange : Theme.muted)
                     }

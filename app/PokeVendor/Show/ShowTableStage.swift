@@ -26,7 +26,7 @@ struct TableStage: View {
                     } else {
                         Text("No one at your table.").font(.subheadline).foregroundStyle(Theme.muted).padding(.top, 40)
                     }
-                    Text("\(session.table.count) item\(session.table.count == 1 ? "" : "s") out · \(session.missed) visitor\(session.missed == 1 ? "" : "s") missed")
+                    Text("\(session.table.count) item\(session.table.count == 1 ? "" : "s") out ·\u{00A0}\(session.missed) visitor\(session.missed == 1 ? "" : "s") missed")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(Theme.muted)
                 }
@@ -128,7 +128,7 @@ struct CounterSlider: View {
             .tint(Theme.cyan)
             if let final {
                 Button { withAnimation { final(price) } } label: {
-                    Text("Final offer · \(money(price))").frame(maxWidth: .infinity)
+                    Text("Final offer ·\u{00A0}\(money(price))").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
                 .tint(Theme.orange)
@@ -167,7 +167,7 @@ struct TradeSlider: View {
             if visitor.binder.count > visitor.tradeCards.count || visitor.binder.count > 1 {
                 // Their binder: tap a card to add it to the trade or take it out.
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("THEIR BINDER · TAP TO PICK").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
+                    Text("THEIR BINDER ·\u{00A0}TAP TO PICK").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
                     ForEach(visitor.binder) { card in
                         let inTrade = visitor.tradeCards.contains { $0.id == card.id }
                         Button { withAnimation { session.toggleTradeCard(card.id) } } label: {
@@ -207,7 +207,7 @@ struct TradeSlider: View {
                         }
                     }
                 } label: {
-                    Text("YOUR SIDE · ADD FROM YOUR TABLE\((visitor.extraGive ?? []).isEmpty ? "" : " · \(visitor.extraGive?.count ?? 0)")")
+                    Text("YOUR SIDE ·\u{00A0}ADD FROM YOUR TABLE\((visitor.extraGive ?? []).isEmpty ? "" : " · \(visitor.extraGive?.count ?? 0)")")
                         .font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
                 }
                 .tint(Theme.muted)
@@ -222,11 +222,11 @@ struct TradeSlider: View {
                     .foregroundStyle(cash >= 0 ? Theme.green : Theme.orange)
                 Spacer()
                 let given = session.giveItems(visitor)
-                Text(given.count == 1 ? "for your \(money(session.giveQuoted(visitor))) item" : "for your \(given.count) items · \(money(session.giveQuoted(visitor)))")
+                Text(given.count == 1 ? "for your \(money(session.giveQuoted(visitor))) item" : "for your \(given.count) items ·\u{00A0}\(money(session.giveQuoted(visitor)))")
                     .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
             if session.canPayCredit, cash < 0 {
-                Toggle("Add store credit instead · \(money(store.storeCreditOffer(cash: -cash)))", isOn: $credit)
+                Toggle("Add store credit instead ·\u{00A0}\(money(store.storeCreditOffer(cash: -cash)))", isOn: $credit)
                     .font(.caption)
             }
             Button { withAnimation { session.proposeTrade(valuing: percent, credit: credit && cash < 0) } } label: {
@@ -272,7 +272,7 @@ struct DealButtons: View {
             case .buy:
                 if visitor.straight {
                     // A straight buy: they pay the price on the item, and there is nothing to haggle (docs/38).
-                    primary("Ring it up · \(money(visitor.offer))", color: Theme.green) { session.accept() }
+                    primary("Ring it up ·\u{00A0}\(money(visitor.offer))", color: Theme.green) { session.accept() }
                 } else {
                     primary("Sell for \(money(visitor.offer))", color: Theme.green) { session.accept() }
                 }
@@ -313,7 +313,7 @@ struct DealButtons: View {
                 flipRow
                 if session.canPayCredit {
                     Button { withAnimation { session.acceptWithCredit() } } label: {
-                        Text("Pay in store credit · \(money(session.creditOffer(visitor)))").frame(maxWidth: .infinity)
+                        Text("Pay in store credit ·\u{00A0}\(money(session.creditOffer(visitor)))").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
                 }
@@ -321,7 +321,7 @@ struct DealButtons: View {
                     // They do not know what they have. The player chooses how to deal with that.
                     HStack(spacing: 8) {
                         Button { withAnimation { session.payFair() } } label: {
-                            Text("Pay fair · \(money(session.fairPrice(visitor)))").frame(maxWidth: .infinity)
+                            Text("Pay fair ·\u{00A0}\(money(session.fairPrice(visitor)))").frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.bordered)
                         .tint(Theme.green)
@@ -345,7 +345,7 @@ struct DealButtons: View {
                     // Offer an item from the table instead of cash, at 110% of its market (docs/30).
                     Menu {
                         ForEach(session.table) { item in
-                            Button("\(item.name) · worth \(money(session.tradeInsteadValue(item))) to them") { withAnimation { session.offerTradeForGoods(item.id) } }
+                            Button("\(item.name) ·\u{00A0}worth \(money(session.tradeInsteadValue(item))) to them") { withAnimation { session.offerTradeForGoods(item.id) } }
                         }
                     } label: {
                         Text("Offer a trade instead").frame(maxWidth: .infinity)
@@ -499,11 +499,13 @@ struct VisitorCard: View {
                 }
                 .goodsDetailTap(item: VendorItem(goods: goods, price: 0, market: visitor.seenGoodsMarket, looksOff: visitor.goodsLooksOff))
             }
-            Text("“\(visitor.line)”")
-                .font(.body.italic())
-                .padding(12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Theme.background, in: RoundedRectangle(cornerRadius: 10))
+            if !visitor.line.isEmpty {
+                Text("“\(visitor.line)”")
+                    .font(.body.italic())
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Theme.background, in: RoundedRectangle(cornerRadius: 10))
+            }
             switch visitor.event == nil ? visitor.intent : nil {
             case .trade:
                 Text("THEY OFFER").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)

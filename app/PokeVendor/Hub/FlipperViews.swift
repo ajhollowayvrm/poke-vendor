@@ -68,7 +68,7 @@ struct FlipperMarketBox: View {
             ForEach(strict, id: \.self) { s in
                 let level = store.strictness(s)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(s.rawValue) · level \(level.level) · \(GameStore.levelText(level.level))").font(.subheadline)
+                    Text("\(s.rawValue) ·\u{00A0}level \(level.level) ·\u{00A0}\(GameStore.levelText(level.level))").font(.subheadline)
                     if let incident = level.lastIncident {
                         Text(incident).font(.caption).foregroundStyle(Theme.muted)
                     }
@@ -126,7 +126,7 @@ struct RivalsBox: View {
                             Spacer()
                             Text(mood.0).font(.caption.monospacedDigit()).foregroundStyle(mood.1)
                         }
-                        Text(r.kind == .creator ? "Creator" : "Flipper · " + r.homeStores.map(\.rawValue).joined(separator: ", "))
+                        Text(r.kind == .creator ? "Creator" : "Flipper ·\u{00A0}" + r.homeStores.map(\.rawValue).joined(separator: ", "))
                             .font(.caption).foregroundStyle(Theme.muted)
                         if let last = r.memory.last { Text(last.note).font(.caption).foregroundStyle(Theme.muted) }
                     }
@@ -160,7 +160,7 @@ struct RestockAlertsBox: View {
                     ForEach(LocalStore.allCases.filter(\.isBigStore), id: \.self) { Text($0.rawValue).tag($0) }
                 }
             }
-            Text("\(money(Balance.alertFeeOneChain)) a month for one chain, \(money(Balance.alertFeeAllChains)) for every chain · charged on the 1st with rent. With more than \(Balance.alertProrateDays) days to the 1st, the first fee is charged now. A dearer tier charges the difference now.")
+            Text("\(money(Balance.alertFeeOneChain)) a month for one chain, \(money(Balance.alertFeeAllChains)) for every chain ·\u{00A0}charged on the 1st with rent. With more than \(Balance.alertProrateDays) days to the 1st, the first fee is charged now. A dearer tier charges the difference now.")
                 .font(.caption2).foregroundStyle(Theme.muted)
             if waiting {
                 Text("Your alerts start on \(GameCalendar.date(store.data.retail.alertStartDay).text).")

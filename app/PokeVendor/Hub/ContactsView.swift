@@ -54,10 +54,12 @@ struct ContactsView: View {
         if open > 0 || !store.activeRecords.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 RecordBadge()
-                ZoomLink(to: .callouts) {
-                    ChevronRow(icon: "megaphone", title: "Callouts · \(open) open", detail: "Read and answer", accent: open > 0)
+                DetailBox(title: "Callouts") {
+                    ZoomLink(to: .callouts) {
+                        ChevronRow(icon: "megaphone", title: "\(open) open", detail: "Read and answer", accent: open > 0)
+                    }
+                    .buttonStyle(RowPressStyle())
                 }
-                .buttonStyle(RowPressStyle())
             }
         }
     }
@@ -172,7 +174,7 @@ struct ContactsView: View {
     }
 
     private var wantBox: some View {
-        DetailBox(title: "Want list · \(store.data.wantList.count) of \(Balance.wantListSize)") {
+        DetailBox(title: "Want list ·\u{00A0}\(store.data.wantList.count) of \(Balance.wantListSize)") {
             Text("Contacts in your book at Regular and up look for these and save them for you. They also save things like what you bought from them.")
                 .font(.caption)
                 .foregroundStyle(Theme.muted)
@@ -257,7 +259,7 @@ private struct ContactRow: View {
             if !at.isEmpty { parts.append("At \(at.joined(separator: " and ")) shows") }
         }
         if contact.deals > 0 { parts.append("\(contact.deals) deal\(contact.deals == 1 ? "" : "s")") }
-        return parts.joined(separator: " · ")
+        return parts.joined(separator: " ·\u{00A0}")
     }
 }
 

@@ -43,7 +43,7 @@ enum PaymentPolicy: String, Codable, CaseIterable, Hashable {
         switch self {
         case .cashOnly: "Cash only"
         case .cashAndCard: "Cash and card"
-        case .noFriendsFamily: "No Friends and Family"
+        case .noFriendsFamily: "Goods and Services only"
         case .acceptAll: "Accept everything"
         }
     }

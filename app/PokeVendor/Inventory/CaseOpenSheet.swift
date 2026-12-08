@@ -268,8 +268,8 @@ struct CaseOpenSheet: View {
 
     private var summaryText: String {
         switch source {
-        case .closed: "\(units) × \(product?.name ?? "units") · \(product.map { quoteText(Quotes.price(of: $0), spread: $0.quoteSpread) } ?? money(0)) each · now in Sealed."
-        case .opened: "\(unitIDs.count) units · now in Sealed."
+        case .closed: "\(units) × \(product?.name ?? "units") ·\u{00A0}\(product.map { quoteText(Quotes.price(of: $0), spread: $0.quoteSpread) } ?? money(0)) each ·\u{00A0}now in Sealed."
+        case .opened: "\(unitIDs.count) units ·\u{00A0}now in Sealed."
         case .forBuyer(_, let buyer): "\(unitIDs.count) units. Every card ships to \(buyer)."
         }
     }

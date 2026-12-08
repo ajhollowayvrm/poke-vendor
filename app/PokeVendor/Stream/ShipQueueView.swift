@@ -46,7 +46,7 @@ struct ShipQueueView: View {
         let color = store.day > by ? Color.red : store.day == by ? Theme.orange : Theme.green
         let top = order.cards.sorted(byKey: { store.seenPrice(of: $0) }, by: >).prefix(3)
         let bulk = order.bulk.reduce(0) { $0 + $1.cards.count }
-        return DetailBox(title: "\(order.buyer) · sold day \(order.soldDay + 1)") {
+        return DetailBox(title: "\(order.buyer) ·\u{00A0}sold day \(order.soldDay + 1)") {
             HStack {
                 Text(order.itemName).font(.subheadline).lineLimit(2)
                 Spacer()
@@ -64,7 +64,7 @@ struct ShipQueueView: View {
                 Text("\(order.loose.count) sealed pack\(order.loose.count == 1 ? "" : "s") ship too").font(.caption).foregroundStyle(Theme.muted)
             }
             HStack {
-                Text(store.day > by ? "Late · was due day \(by + 1)" : "Ship by day \(by + 1)")
+                Text(store.day > by ? "Late ·\u{00A0}was due day \(by + 1)" : "Ship by day \(by + 1)")
                     .font(.caption.monospacedDigit().weight(.semibold))
                     .foregroundStyle(color)
                 Spacer()
@@ -78,7 +78,7 @@ struct ShipQueueView: View {
         Button {
             message = store.shipRipShipOrders(orders.map(\.id))
         } label: {
-            Text("Ship all · \(orders.count * Int(store.ripShipShipMinutes)) min").frame(maxWidth: .infinity)
+            Text("Ship all ·\u{00A0}\(orders.count * Int(store.ripShipShipMinutes)) min").frame(maxWidth: .infinity)
         }
         .primaryButton()
         .controlSize(.large)

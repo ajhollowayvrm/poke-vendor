@@ -33,8 +33,8 @@ struct BuyView: View {
                         .pickerStyle(.segmented)
                         // The amounts sit under the picker: three amounts do not fit in the segments.
                         Text("Cash \(money(store.personalCash))"
-                             + (store.hasBusinessAccount ? " · Business \(money(store.businessCash))" : "")
-                             + (store.card.map { " · Card \(money($0.available))" } ?? ""))
+                             + (store.hasBusinessAccount ? " ·\u{00A0}Business \(money(store.businessCash))" : "")
+                             + (store.card.map { " ·\u{00A0}Card \(money($0.available))" } ?? ""))
                             .font(.caption.monospacedDigit()).foregroundStyle(Theme.text)
                         Text("Online buys, case splits, supplies, and auction bids pay from this account.\(store.hasBusinessAccount ? " The distributor always bills the business account." : "")\(store.hasCard ? " The card shows the credit that is left." : "")")
                             .font(.caption).foregroundStyle(Theme.muted)
@@ -45,7 +45,7 @@ struct BuyView: View {
                 } else {
                     VStack(spacing: 0) {
                         ForEach(Storefront.allCases, id: \.self) { s in
-                            channelRow(title: s.rawValue, detail: status(s)) { nav.path.append(.store(s)) }
+                            channelRow(title: s.title, detail: status(s)) { nav.path.append(.store(s)) }
                         }
                         channelRow(title: "Big-store sites", detail: sitesDetail) { nav.path.append(.chainSites) }
                         channelRow(title: "Supplies", detail: store.suppliesSummary) { nav.path.append(.supplies) }
@@ -55,8 +55,8 @@ struct BuyView: View {
                         if store.wholesaleOpen || store.plugOpen {
                             channelRow(title: store.wholesaleOpen ? "Distributor" : "Gray market",
                                        detail: store.wholesaleOpen
-                                           ? "\(store.distributorTier.name) · cases at \(Int((store.wholesaleDiscountNow * 100).rounded()))% of MSRP · \(store.wholesaleOffers.count) this week"
-                                           : "\(store.data.plug.name ?? "The plug") · cash up front") {
+                                           ? "\(store.distributorTier.name) ·\u{00A0}cases at \(Int((store.wholesaleDiscountNow * 100).rounded()))% of MSRP ·\u{00A0}\(store.wholesaleOffers.count) this week"
+                                           : "\(store.data.plug.name ?? "The plug") ·\u{00A0}cash up front") {
                                 nav.path.append(.wholesale)
                             }
                         }
@@ -106,7 +106,7 @@ struct BuyView: View {
         } else {
             drawing = "Walmart drawing: next Monday"
         }
-        return drawing + " · " + (store.targetDrop(day: store.day) != nil ? "Target.com drop today" : "No Target.com drop")
+        return drawing + " ·\u{00A0}" + (store.targetDrop(day: store.day) != nil ? "Target.com drop today" : "No Target.com drop")
     }
 
     private func status(_ s: Storefront) -> String {
@@ -114,11 +114,11 @@ struct BuyView: View {
         switch s {
         case .pokemonCenter:
             guard store.isPokemonCenterDropLive, let o = offers.first else { return "No drop live" }
-            return store.data.pokemonCenterAttempted ? "Drop live · you already tried" : "Drop live: \(o.title)"
-        case .amazon: return "\(offers.count) items in stock · \(Balance.deliveryDays[s] ?? 0)-day delivery"
-        case .reseller: return "Always in stock · 2x market or more"
-        case .ebay: return "\(offers.count) listings today · sealed and singles"
-        case .facebook: return "\(offers.count) listings nearby · pickup or shipped"
+            return store.data.pokemonCenterAttempted ? "Drop live ·\u{00A0}you already tried" : "Drop live: \(o.title)"
+        case .amazon: return "\(offers.count) items in stock ·\u{00A0}\(Balance.deliveryDays[s] ?? 0)-day delivery"
+        case .reseller: return "Always in stock ·\u{00A0}2x market or more"
+        case .ebay: return "\(offers.count) listings today ·\u{00A0}sealed and singles"
+        case .facebook: return "\(offers.count) listings nearby ·\u{00A0}pickup or shipped"
         }
     }
 }
@@ -172,13 +172,13 @@ struct StoreView: View {
             .padding(16)
         }
         .background(Theme.background.ignoresSafeArea())
-        .navigationTitle(store_.rawValue)
+        .navigationTitle(store_.title)
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(confirm?.title ?? "", isPresented: Binding(isPresent: $confirm),
                             titleVisibility: .visible, presenting: confirm) { offer in
             Button(buttonTitle(offer)) { purchase(offer) }
             if store_ == .pokemonCenter, store.hasUpgrade(.checkoutBot) {
-                Button("Try with the bot · \(money(offer.price + offer.shipping))") { purchase(offer, bot: true) }
+                Button("Try with the bot ·\u{00A0}\(money(offer.price + offer.shipping))") { purchase(offer, bot: true) }
             }
             Button("Cancel", role: .cancel) {}
         } message: { offer in
@@ -188,18 +188,18 @@ struct StoreView: View {
 
     private var header: String {
         switch store_ {
-        case .pokemonCenter: "MSRP · drops only · one attempt · the hotter the product, the lower the chance · 5-day delivery · orders can be cancelled"
-        case .amazon: "At or over market, sometimes far over · 2-day delivery"
-        case .reseller: "Always in stock at 2x market or more · 3-day delivery"
-        case .ebay: "Individual sellers · check the seller rating · 4-day delivery"
-        case .facebook: "Local sellers · pickups cost 1 hour today"
+        case .pokemonCenter: "MSRP ·\u{00A0}drops only ·\u{00A0}one attempt ·\u{00A0}the hotter the product, the lower the chance ·\u{00A0}5-day delivery ·\u{00A0}orders can be cancelled"
+        case .amazon: "At or over market, sometimes far over ·\u{00A0}2‑day delivery"
+        case .reseller: "Always in stock at 2x market or more ·\u{00A0}3-day delivery"
+        case .ebay: "Individual sellers ·\u{00A0}check the seller rating ·\u{00A0}4-day delivery"
+        case .facebook: "Local sellers ·\u{00A0}pickups cost 1 hour today"
         }
     }
 
     private func buttonTitle(_ offer: StoreOffer) -> String {
         let total = money(offer.price + offer.shipping)
-        if store_ == .pokemonCenter { return "Try the drop · \(total)" }
-        return offer.pickup ? "Pick up · \(total)" : "Buy · \(total)"
+        if store_ == .pokemonCenter { return "Try the drop ·\u{00A0}\(total)" }
+        return offer.pickup ? "Pick up ·\u{00A0}\(total)" : "Buy ·\u{00A0}\(total)"
     }
 
     private func confirmText(_ offer: StoreOffer) -> String {
@@ -277,7 +277,7 @@ struct OfferRow: View {
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(Theme.muted)
                 if let rating = offer.sellerRating, let sales = offer.sellerSales {
-                    Text("Seller \(String(format: "%.1f", rating))% · \(sales) sales")
+                    Text("Seller \(String(format: "%.1f", rating))% ·\u{00A0}\(sales) sales")
                         .font(.caption2.monospacedDigit())
                         .foregroundStyle(rating < 97 ? Theme.orange : Theme.muted)
                 }

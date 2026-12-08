@@ -93,7 +93,7 @@ private struct MessageCard: View {
                     Text("You no longer have the card.").font(.caption).foregroundStyle(Theme.orange)
                 }
                 AdaptiveRow(spacing: 8) {
-                    Button("Sell · \(money(m.price))") { result = store.acceptMessage(m.id) }
+                    Button("Sell ·\u{00A0}\(money(m.price))") { result = store.acceptMessage(m.id) }
                         .buttonStyle(PillStyle(prominent: true))
                         .tint(Theme.green)
                         .disabled(card == nil)
@@ -107,10 +107,10 @@ private struct MessageCard: View {
             case .rumor:
                 EmptyView()
             case .tradeOffer:
-                Text("Theirs: \(m.print?.name ?? "") · market \(m.print.map { quoteText(Quotes.price(of: $0, wear: (m.condition ?? .packFresh()).wear), spread: $0.quoteSpread(wear: (m.condition ?? .packFresh()).wear)) } ?? money(0)) · \((m.condition ?? .packFresh()).wear.rawValue)")
+                Text("Theirs: \(m.print?.name ?? "") ·\u{00A0}market \(m.print.map { quoteText(Quotes.price(of: $0, wear: (m.condition ?? .packFresh()).wear), spread: $0.quoteSpread(wear: (m.condition ?? .packFresh()).wear)) } ?? money(0)) ·\u{00A0}\((m.condition ?? .packFresh()).wear.rawValue)")
                     .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 if let card {
-                    Text("Yours: \(card.print.name) · market \(quoteText(store.seenPrice(of: card), spread: card.quoteSpread))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                    Text("Yours: \(card.print.name) ·\u{00A0}market \(quoteText(store.seenPrice(of: card), spread: card.quoteSpread))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 } else {
                     Text("You no longer have the card.").font(.caption).foregroundStyle(Theme.orange)
                 }
@@ -124,11 +124,11 @@ private struct MessageCard: View {
                 }
             case .offersCard where m.lot != nil:
                 if let lot = m.lot {
-                    Text("\(lot.summary) · worth about \(money(lot.dealValue)) to a dealer · in person at work")
+                    Text("\(lot.summary) ·\u{00A0}worth about \(money(lot.dealValue)) to a dealer ·\u{00A0}in person at work")
                         .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
                 AdaptiveRow(spacing: 8) {
-                    Button("Buy · \(money(m.price))") { result = store.acceptMessage(m.id) }
+                    Button("Buy ·\u{00A0}\(money(m.price))") { result = store.acceptMessage(m.id) }
                         .buttonStyle(PillStyle(prominent: true))
                         .disabled(!store.canAfford(m.price))
                     Button("No") { store.declineMessage(m.id) }
@@ -138,11 +138,11 @@ private struct MessageCard: View {
                 let offered = m.print.map { OwnedCard(print: $0, setSlug: m.slug ?? "", acquired: .now, paid: nil, ripID: nil, grade: m.grade) }
                 let market = m.product.map { quoteText(Quotes.price(of: $0), spread: $0.quoteSpread) }
                     ?? offered.map { quoteText(store.seenPrice(of: $0), spread: $0.quoteSpread) } ?? money(0)
-                Text("Market \(market) · it arrives in \(Balance.messageShipDays) days · no way to check it first")
+                Text("Market \(market) ·\u{00A0}it arrives in \(Balance.messageShipDays) days ·\u{00A0}no way to check it first")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(Theme.muted)
                 AdaptiveRow(spacing: 8) {
-                    Button("Buy · \(money(m.price))") { result = store.acceptMessage(m.id) }
+                    Button("Buy ·\u{00A0}\(money(m.price))") { result = store.acceptMessage(m.id) }
                         .buttonStyle(PillStyle(prominent: true))
                         .disabled(!store.canAfford(m.price))
                     Button("No") { store.declineMessage(m.id) }

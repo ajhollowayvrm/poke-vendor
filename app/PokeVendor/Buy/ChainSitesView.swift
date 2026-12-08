@@ -15,9 +15,9 @@ struct ChainSitesView: View {
                 }
                 if let message { Banner(text: message, color: Theme.cyan) }
 
-                DetailBox(title: "Walmart Collectibles Draw · weekly") {
+                DetailBox(title: "Walmart Collectibles Draw ·\u{00A0}weekly") {
                     if let offer = store.walmartDrawing {
-                        drawingRow(offer, closes: "Entries close Wednesday · results Thursday morning · 1 entry")
+                        drawingRow(offer, closes: "Entries close Wednesday ·\u{00A0}results Thursday morning ·\u{00A0}1 entry")
                     } else if store.data.day / 7 * 7 + Balance.drawingWeekday < store.day {
                         Text("The next drawing opens Monday.").font(.subheadline).foregroundStyle(Theme.muted)
                     } else {
@@ -29,18 +29,18 @@ struct ChainSitesView: View {
                 if !offers.isEmpty {
                     DetailBox(title: "Store drawings") {
                         ForEach(offers) { offer in
-                            drawingRow(offer, closes: "\(offer.chain.rawValue) draws on \(GameStore.weekdays[offer.drawDay % 7]) · results the next morning · 1 entry")
+                            drawingRow(offer, closes: "\(offer.chain.rawValue) draws on \(GameStore.weekdays[offer.drawDay % 7]) ·\u{00A0}results the next morning ·\u{00A0}1 entry")
                         }
                     }
                 }
 
-                DetailBox(title: "Target.com · most drops on Friday") {
+                DetailBox(title: "Target.com ·\u{00A0}most drops on Friday") {
                     if let offer = store.targetDrop(day: store.day) {
                         let left = store.targetAttemptsLeft
                         OfferRow(offer: offer, bought: store.data.boughtToday.contains(offer.id), locked: left <= (store.hasUpgrade(.checkoutBot) ? 1 : 0)) {
                             attempt(offer, bot: false)
                         }
-                        Text("\(max(0, left)) attempt\(left == 1 ? "" : "s") left today · success \(Int(Balance.targetDropSuccess * 100))%")
+                        Text("\(max(0, left)) attempt\(left == 1 ? "" : "s") left today ·\u{00A0}success \(Int(Balance.targetDropSuccess * 100))%")
                             .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         if store.hasUpgrade(.checkoutBot) {
                             Button("Try with the bot") { attempt(offer, bot: true) }
@@ -76,7 +76,7 @@ struct ChainSitesView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 3))
             VStack(alignment: .leading, spacing: 3) {
                 Text(product.name).font(.subheadline.weight(.semibold)).lineLimit(2)
-                Text("MSRP \(money(price)) · mkt \(quoteText(Quotes.price(of: product), spread: product.quoteSpread))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                Text("MSRP \(money(price)) ·\u{00A0}mkt \(quoteText(Quotes.price(of: product), spread: product.quoteSpread))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 Text(closes).font(.caption2).foregroundStyle(Theme.cyan)
             }
             Spacer()

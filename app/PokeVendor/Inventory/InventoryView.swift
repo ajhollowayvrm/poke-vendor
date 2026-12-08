@@ -54,7 +54,7 @@ enum InventoryFilter: String, CaseIterable, Hashable {
     case onTheWay = "On the way", arriving = "Arriving", atGrader = "At grader", authenticating = "Authenticating"
     case listed = "Listed", consigned = "Consigned", inStore = "In your store", atAuction = "At auction"
     case soldToViewer = "Sold to a viewer"
-    case openedAtShop = "Opened · rip it"
+    case openedAtShop = "Opened ·\u{00A0}rip it"
     case inStorage = "In storage"
     case inPsaBox = "In your grading box"
     case rented = "In your showcase or booth"
@@ -279,10 +279,12 @@ struct InventoryView: View {
                         Label("Open all cases", systemImage: "shippingbox").font(.subheadline)
                     }
                     .foregroundStyle(Theme.cyan)
-                    .confirmationDialog("Opening loses \(money(premium)) of case premium. You cannot close the cases again.",
+                    .confirmationDialog("Open all cases?",
                                         isPresented: $confirmOpenAll, titleVisibility: .visible) {
                         Button("Open all cases", role: .destructive) { openAll(cases.map(\.id)) }
                         Button("Cancel", role: .cancel) {}
+                    } message: {
+                        Text("Opening loses \(money(premium)) of case premium. You cannot close the cases again.")
                     }
                 }
             }
@@ -961,7 +963,7 @@ struct ItemActions<Extra: View>: View {
                                 titleVisibility: .visible) {
                 ForEach(open, id: \.self) { choice in
                     let n = store.protectTargets(ids, choice).count
-                    Button("\(choice.name) · \(n) · \(money(store.protectCost(ids, choice)))") {
+                    Button("\(choice.name) for \(n) card\(n == 1 ? "" : "s") ·\u{00A0}\(money(store.protectCost(ids, choice)))") {
                         run { ProtectShows.shared.protect(ids, with: choice, store: store) }
                     }
                 }
@@ -973,11 +975,11 @@ struct ItemActions<Extra: View>: View {
 
     private func protectMessage(_ choices: [ProtectChoice]) -> String {
         let stock = Set(choices.flatMap { c in [c.holder?.supply ?? .pennySleeve] + (c == .topLoader ? [.pennySleeve] : []) })
-        let have = SupplyItem.allCases.filter { stock.contains($0) }.map { "\(store.supplyCount($0)) \($0.name.lowercased())" }
+        let have = SupplyItem.allCases.filter { stock.contains($0) }.map { "\($0.name.lowercased()) \(store.supplyCount($0)) in hand" }
         let why = choices == ProtectChoice.slab
             ? "A slab in a sleeve or a guard comes back from a buyer less often."
             : "A protected card takes no handling wear. A card in a holder takes less water damage and ships with only a mailer."
-        return "\(why) In hand: \(have.joined(separator: ", ")). A shortfall pays the rush price."
+        return "\(why) Supplies: \(have.joined(separator: ", ")). A shortfall pays the rush price."
     }
 
     private func sealed(_ ids: Set<UUID>) -> [SealedItem] {
@@ -1006,8 +1008,8 @@ struct GradingBillsBox: View {
             ForEach(bills) { bill in
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("\(bill.cards) card\(bill.cards == 1 ? "" : "s") · \(bill.tier)").font(.subheadline)
-                        Text(bill.held ? "Graded · held until you pay"
+                        Text("\(bill.cards) card\(bill.cards == 1 ? "" : "s") ·\u{00A0}\(bill.tier)").font(.subheadline)
+                        Text(bill.held ? "Graded ·\u{00A0}held until you pay"
                              : "Due in \(max(0, bill.dueDay - store.day)) day\(bill.dueDay - store.day == 1 ? "" : "s"), with the grades")
                             .font(.caption)
                             .foregroundStyle(bill.held ? Theme.orange : Theme.muted)
@@ -1198,7 +1200,7 @@ struct CardRow: View {
                     Text(card.print.name).font(.subheadline.weight(.medium)).lineLimit(size.isAccessibilitySize ? 3 : 1)
                     CountBadge(count: count)
                 }
-                Text(card.grade.map { "\($0.label) · \(card.print.rarityCode(in: card.setSlug)) · \(card.print.setName(card.setSlug))" }
+                Text(card.grade.map { "\($0.label) ·\u{00A0}\(card.print.rarityCode(in: card.setSlug)) ·\u{00A0}\(card.print.setName(card.setSlug))" }
                      ?? card.print.listLine(card.setSlug))
                     .font(.caption.monospaced())
                     .foregroundStyle(card.grade == nil ? Theme.muted : Theme.cyan)
@@ -1264,10 +1266,10 @@ struct BulkRow: View {
                 .frame(width: 43, height: 60)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
-                    Text("Bulk · \(SetLibrary.set(group.setSlug).name)").font(.subheadline.weight(.medium))
+                    Text("Bulk ·\u{00A0}\(SetLibrary.set(group.setSlug).name)").font(.subheadline.weight(.medium))
                     if group.isBoxed { Tag(text: "BOXED", color: Theme.muted) }
                 }
-                Text("\(group.cards.count) card\(group.cards.count == 1 ? "" : "s") · \(group.moved ? "moved" : "rip") on day \(group.day + 1)")
+                Text("\(group.cards.count) card\(group.cards.count == 1 ? "" : "s") ·\u{00A0}\(group.moved ? "moved" : "rip") on day \(group.day + 1)")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(Theme.muted)
                     .lineLimit(1)
@@ -1316,10 +1318,10 @@ struct PsaBoxBanner: View {
         let need = tier?.minCards ?? 20
         let risk = store.psaBoxUpchargeRisk.count
         let bulkReady = store.psaBoxBlock == nil
-        DetailBox(title: "Grading box · \(box.count) card\(box.count == 1 ? "" : "s")") {
+        DetailBox(title: "Grading box ·\u{00A0}\(box.count) card\(box.count == 1 ? "" : "s")") {
             Text("Cards in the box stay home. Send them to any grader, at any level.").font(.caption).foregroundStyle(Theme.muted)
             HStack {
-                Text("PSA Value Bulk · \(min(box.count, need)) of \(need)").font(.caption.monospacedDigit())
+                Text("PSA Value Bulk ·\u{00A0}\(min(box.count, need)) of \(need)").font(.caption.monospacedDigit())
                 ProgressView(value: Double(min(box.count, need)), total: Double(need)).tint(Theme.cyan)
             }
             if let tier {

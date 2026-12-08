@@ -286,7 +286,7 @@ struct SellSheet: View {
                                     .foregroundStyle(Theme.green)
                             }
                             .font(.caption.monospacedDigit())
-                            Text("Fees \(money(costs.fees)) · shipping \(money(costs.shipping))\(insured ? " · insurance \(money(costs.insurance))" : "")")
+                            Text("Fees \(money(costs.fees)) ·\u{00A0}shipping \(money(costs.shipping))\(insured ? " · insurance \(money(costs.insurance))" : "")")
                                 .font(.caption2.monospacedDigit())
                                 .foregroundStyle(Theme.muted)
                             if store.hasSalesAnalytics {
@@ -408,8 +408,8 @@ struct GradeSheet: View {
                     Picker("Service", selection: $tierIndex) {
                         ForEach(tiers.indices, id: \.self) { i in
                             let t = tiers[i]
-                            let cap = t.maxValue.map { " · up to \($0.formatted(.currency(code: "USD").precision(.fractionLength(0))))" } ?? ""
-                            Text("\(t.name) · \(money(store.gradingFee(t, company)))\(cap) · \(store.gradingDays(t, company)) days\(t.minCards > 1 ? " · \(t.minCards)+ cards" : "")").tag(i)
+                            let cap = t.maxValue.map { " ·\u{00A0}up to \($0.formatted(.currency(code: "USD").precision(.fractionLength(0))))" } ?? ""
+                            Text("\(t.name) ·\u{00A0}\(money(store.gradingFee(t, company)))\(cap) ·\u{00A0}\(store.gradingDays(t, company)) days\(t.minCards > 1 ? " · \(t.minCards)+ cards" : "")").tag(i)
                         }
                     }
                     .pickerStyle(.inline)

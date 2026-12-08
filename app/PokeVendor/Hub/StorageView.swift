@@ -31,7 +31,7 @@ struct StorageView: View {
         DetailBox(title: "Home") {
             let used = store.homeSpaceUsed
             HStack {
-                Text(store.homeSpaceLimit.map { "\(used) of \($0) spaces" } ?? "\(used) spaces · no limit").font(.subheadline.monospacedDigit())
+                Text(store.homeSpaceLimit.map { "\(used) of \($0) spaces" } ?? "\(used) spaces ·\u{00A0}no limit").font(.subheadline.monospacedDigit())
                 Spacer()
                 if store.homeOverflow > 0 { Tag(text: "\(store.homeOverflow) OVER", color: Theme.orange) }
             }
@@ -49,7 +49,7 @@ struct StorageView: View {
         DetailBox(title: "Storage unit") {
             if let size = store.storageSize {
                 HStack {
-                    Text("\(size.rawValue) · \(money(size.rent)) a month").font(.subheadline)
+                    Text("\(size.rawValue) ·\u{00A0}\(money(size.rent)) a month").font(.subheadline)
                     Spacer()
                     Text("\(store.storageUsed) of \(size.capacity)").font(.subheadline.monospacedDigit())
                 }
@@ -71,7 +71,7 @@ struct StorageView: View {
                         HStack {
                             Text("\(store.storageSize == nil ? "Rent" : "Change to") \(size.rawValue)")
                             Spacer()
-                            Text("\(size.capacity) spaces · \(money(size.rent))/mo").font(.caption.monospacedDigit())
+                            Text("\(size.capacity) spaces ·\u{00A0}\(money(size.rent))/mo").font(.caption.monospacedDigit())
                         }
                     }
                     .buttonStyle(.bordered)
@@ -155,7 +155,7 @@ struct StorageView: View {
     }
 
     private func itemsBox(title: String, items: [Row], move: String, action: @escaping (Set<UUID>) -> Int) -> some View {
-        DetailBox(title: "\(title) · \(items.reduce(0) { $0 + $1.ids.count })") {
+        DetailBox(title: "\(title) ·\u{00A0}\(items.reduce(0) { $0 + $1.ids.count })") {
             if items.isEmpty {
                 Text("Nothing here.").font(.subheadline).foregroundStyle(Theme.muted)
             }
@@ -168,7 +168,7 @@ struct StorageView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(row.ids.count > 1 ? "\(row.name) ×\(row.ids.count)" : row.name).font(.subheadline).lineLimit(1)
-                        Text("\(row.detail) · \(quoteText(row.value, spread: row.spread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        Text("\(row.detail) ·\u{00A0}\(quoteText(row.value, spread: row.spread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                     }
                     Spacer()
                     if store.atStorageToday {

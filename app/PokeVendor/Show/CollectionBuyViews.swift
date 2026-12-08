@@ -8,10 +8,10 @@ struct CollectionSummary: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("THEY BROUGHT · \(lot.theme.label.uppercased())").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
+            Text("THEY BROUGHT ·\u{00A0}\(lot.theme.label.uppercased())").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
             Text(lot.summary).font(.subheadline)
             Text(lot.bulkCount == 0 ? "worth \(money(lot.seenDealValue)) at market"
-                 : "worth \(money(lot.seenDealValue)) to a dealer · bulk at \(Int(Balance.collectionBulkShare * 100))% of its \(money(lot.bulkValue))")
+                 : "worth \(money(lot.seenDealValue)) to a dealer ·\u{00A0}bulk at \(Int(Balance.collectionBulkShare * 100))% of its \(money(lot.bulkValue))")
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(Theme.muted)
             HStack(spacing: 6) {
@@ -43,13 +43,13 @@ struct CollectionPanel: View {
             let counter = target != nil && visitor.stashCounterFor == chosen ? visitor.stashCounter : nil
             let price = ShowSession.round(market * percent / 100)
             VStack(alignment: .leading, spacing: 8) {
-                Text("THE COLLECTION · TAP TO CHERRY-PICK").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
+                Text("THE COLLECTION ·\u{00A0}TAP TO CHERRY-PICK").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
                 let needs = store.masterSetNeeds(Set(lot.pieces.compactMap(\.goods.cardSlug)))
                 ForEach(lot.pieces) { piece in row(piece, on: chosen.contains(piece.id), needs: needs) }
                 if lot.bulkCount > 0 {
                     HStack {
                         Image(systemName: "square.stack.3d.down.right").foregroundStyle(Theme.muted)
-                        Text("Bulk · \(lot.bulkCount) cards").font(.caption)
+                        Text("Bulk ·\u{00A0}\(lot.bulkCount) cards").font(.caption)
                         Spacer()
                         Text("\(money(lot.bulkValue * Balance.collectionBulkShare)) of \(money(lot.bulkValue))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     }
@@ -70,7 +70,7 @@ struct CollectionPanel: View {
                     .padding(.vertical, -4)
                     .onChange(of: percent) { _, _ in Haptics.tick(0.35) }
                 if session.canPayCredit {
-                    Toggle("Pay in store credit · \(money(store.storeCreditOffer(cash: price)))", isOn: $credit)
+                    Toggle("Pay in store credit ·\u{00A0}\(money(store.storeCreditOffer(cash: price)))", isOn: $credit)
                         .font(.caption)
                 }
                 HStack(spacing: 8) {
@@ -238,7 +238,7 @@ struct AdviceCardView: View {
                     Text(ask.print.name).font(.subheadline.weight(.semibold))
                     Text(ask.print.listLine(ask.slug)).font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
                     RawLooks(condition: ask.condition)
-                    Text("raw \(quoteText(Quotes.price(of: ask.print, wear: ask.condition.wear), spread: ask.print.quoteSpread(wear: ask.condition.wear))) · PSA 10 \(Quotes.price(of: ask.print, graded: "psa10").map { quoteText($0, spread: ask.print.quoteSpread(graded: "psa10")) } ?? "—") · PSA 9 \(Quotes.price(of: ask.print, graded: "psa9").map { quoteText($0, spread: ask.print.quoteSpread(graded: "psa9")) } ?? "—")")
+                    Text("raw \(quoteText(Quotes.price(of: ask.print, wear: ask.condition.wear), spread: ask.print.quoteSpread(wear: ask.condition.wear))) ·\u{00A0}PSA 10 \(Quotes.price(of: ask.print, graded: "psa10").map { quoteText($0, spread: ask.print.quoteSpread(graded: "psa10")) } ?? "—") ·\u{00A0}PSA 9 \(Quotes.price(of: ask.print, graded: "psa9").map { quoteText($0, spread: ask.print.quoteSpread(graded: "psa9")) } ?? "—")")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(Theme.muted)
                     if let tier = Optional(GradingTier.psaStandard) {
@@ -304,7 +304,7 @@ struct EbayLotsSection: View {
             }
             ForEach(store.data.lotOrders) { order in
                 let days = max(0, order.arrivalDay - store.day)
-                Text("On the way: \(order.listing.title) · arrives in \(days) day\(days == 1 ? "" : "s")")
+                Text("On the way: \(order.listing.title) ·\u{00A0}arrives in \(days) day\(days == 1 ? "" : "s")")
                     .font(.caption)
                     .foregroundStyle(Theme.muted)
             }
@@ -343,7 +343,7 @@ struct EbayLotRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .top) {
-                Text("\(listing.title) · \(listing.listedCards)+ cards").font(.subheadline.weight(.semibold)).multilineTextAlignment(.leading)
+                Text("\(listing.title) ·\u{00A0}\(listing.listedCards)+ cards").font(.subheadline.weight(.semibold)).multilineTextAlignment(.leading)
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(money(listing.price)).font(.subheadline.monospaced().weight(.semibold))
@@ -407,7 +407,7 @@ struct EbayLotSheet: View {
             if let listing = store.data.ebayLots.first(where: { $0.id == id }) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
-                        Text("\(listing.title) · \(listing.listedCards)+ cards").font(.headline)
+                        Text("\(listing.title) ·\u{00A0}\(listing.listedCards)+ cards").font(.headline)
                         LotBadges(listing: listing)
                         contents(listing)
                         seller(listing)
@@ -433,7 +433,7 @@ struct EbayLotSheet: View {
                         Button {
                             if let issue = store.buyEbayLot(id) { problem = issue } else { dismiss() }
                         } label: {
-                            Text("Buy · \(money(listing.total))").frame(maxWidth: .infinity)
+                            Text("Buy ·\u{00A0}\(money(listing.total))").frame(maxWidth: .infinity)
                         }
                         .primaryButton()
                         .disabledWhy(store.canAffordBuy(listing.total) ? nil : "You need more cash for this lot.")
@@ -508,7 +508,7 @@ struct EbayLotSheet: View {
 
     private func seller(_ listing: EbayLot) -> some View {
         DetailBox(title: "Seller") {
-            Text("\(listing.feedback.formatted(.number.precision(.fractionLength(1))))% positive · \(listing.sales.formatted()) sales")
+            Text("\(listing.feedback.formatted(.number.precision(.fractionLength(1))))% positive ·\u{00A0}\(listing.sales.formatted()) sales")
                 .font(.subheadline.monospacedDigit())
             if store.hasUpgrade(.sellerResearch) {
                 Text(listing.sellsSingles ? "Seller research: this seller also sells singles from their lots. \"Unsearched\" may not be true."

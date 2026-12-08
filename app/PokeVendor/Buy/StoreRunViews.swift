@@ -32,7 +32,7 @@ struct StoreTripRow: View {
                     }
                     Spacer()
                     VStack(alignment: .trailing, spacing: 2) {
-                        Text(here ? "You are here" : block ?? "\(formatHours(d.hours)) · \(money(d.cost))").font(.caption.monospacedDigit())
+                        Text(here ? "You are here" : block ?? "\(formatHours(d.hours)) ·\u{00A0}\(money(d.cost))").font(.caption.monospacedDigit())
                             .foregroundStyle(block == nil ? Theme.cyan : Theme.muted)
                         if block == nil, !here {
                             Text("arrive \(GameStore.clock(arrive))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
@@ -84,11 +84,11 @@ struct OwnStoreTripRow: View {
                 Image(systemName: "storefront").foregroundStyle(Theme.cyan)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(store.data.cardStore?.name ?? "Your store").font(.subheadline.weight(.medium))
-                    Text("Your store · \(store.data.cardStore?.location.name ?? "")").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                    Text("Your store ·\u{00A0}\(store.data.cardStore?.location.name ?? "")").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(here ? "You are here" : block ?? "\(formatHours(d.hours)) · \(money(d.cost))").font(.caption.monospacedDigit())
+                    Text(here ? "You are here" : block ?? "\(formatHours(d.hours)) ·\u{00A0}\(money(d.cost))").font(.caption.monospacedDigit())
                         .foregroundStyle(block == nil ? Theme.cyan : Theme.muted)
                     if block == nil, !here {
                         Text("arrive \(GameStore.clock(leaveHour + d.hours))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
@@ -125,7 +125,7 @@ struct StoreTripPicker: View {
         }
         VStack(spacing: 12) {
             if header {
-                Text("Traffic today: \(store.trafficWord(day: store.day)) · " + (store.carUsable ? "gas \(money(store.gasPrice(day: store.day))) a gallon" : "by \(store.travelWord)"))
+                Text("Traffic today: \(store.trafficWord(day: store.day)) ·\u{00A0}" + (store.carUsable ? "gas \(money(store.gasPrice(day: store.day))) a gallon" : "by \(store.travelWord)"))
                     .font(.caption).foregroundStyle(Theme.muted)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -165,13 +165,13 @@ struct StoreTripPicker: View {
 extension GameStore {
     /// The detail line of a store in a trip list.
     func storeDetail(_ s: LocalStore) -> String {
-        if s.isGameShop { return "Game shop · near market · \(standing(s).rawValue) · credit \(money(shop(s).credit))" }
-        if s.isHunt { return "\(s.huntKind) · \(s.huntPricing)" + (huntNote(s).map { " · \($0)" } ?? "") }
+        if s.isGameShop { return "Game shop ·\u{00A0}near market ·\u{00A0}\(standing(s).rawValue) ·\u{00A0}credit \(money(shop(s).credit))" }
+        if s.isHunt { return "\(s.huntKind) ·\u{00A0}\(s.huntPricing)" + (huntNote(s).map { " ·\u{00A0}\($0)" } ?? "") }
         if s.isClub {
             return isClubMember ? "Member until \(GameCalendar.date(data.retail.clubUntil ?? day).text)"
-                                : "Members only · \(money(Balance.clubFee)) a year"
+                                : "Members only ·\u{00A0}\(money(Balance.clubFee)) a year"
         }
-        return "Big store · MSRP · \(limitText(s))" + (s == .gamestop ? " · hot items over MSRP" : "")
+        return "Big store ·\u{00A0}MSRP ·\u{00A0}\(limitText(s))" + (s == .gamestop ? " ·\u{00A0}hot items over MSRP" : "")
     }
 
     /// The tags of a store in a trip list: strictness, a ban, the vendor day, and the vendor today against the arrival.
@@ -179,7 +179,7 @@ extension GameStore {
         guard s.isChain else { return [] }
         var out: [(text: String, color: Color)] = []
         let level = strictness(s)
-        if level.level > 0 { out.append(("Strict · level \(level.level)", Theme.orange)) }
+        if level.level > 0 { out.append(("Strict ·\u{00A0}level \(level.level)", Theme.orange)) }
         if isBanned(s) {
             out.append(("Refused until \(GameCalendar.date(data.retail.bannedUntil[s.rawValue] ?? day).text)", Theme.orange))
         }
@@ -187,10 +187,10 @@ extension GameStore {
         let slot = vendorSlot(s)
         if vendorKnown(s), slot.weekday == weekday {
             if arrive >= slot.hour {
-                out.append(("Vendor came ~\(GameStore.clock(slot.hour)) · you arrive after it", Theme.cyan))
+                out.append(("Vendor came ~\(GameStore.clock(slot.hour)) ·\u{00A0}you arrive after it", Theme.cyan))
             } else {
                 let gap = vendorWaitGap(s, arrival: arrive)
-                out.append(("Vendor comes ~\(GameStore.clock(slot.hour)) · you arrive before it" + (gap.map { " · wait \(formatHours($0))" } ?? ""), Theme.orange))
+                out.append(("Vendor comes ~\(GameStore.clock(slot.hour)) ·\u{00A0}you arrive before it" + (gap.map { " ·\u{00A0}wait \(formatHours($0))" } ?? ""), Theme.orange))
             }
         } else if let w = data.retail.seenSlot[s.rawValue] {
             out.append(("Vendor day: \(GameStore.weekdays[w]) (you saw it)", Theme.cyan))
@@ -279,7 +279,7 @@ struct StoreRunView: View {
                             Text("Go home").font(.subheadline.weight(.medium))
                             Spacer()
                             VStack(alignment: .trailing, spacing: 2) {
-                                Text("\(formatHours(home.hours)) · \(money(home.cost))").font(.caption.monospaced()).foregroundStyle(Theme.cyan)
+                                Text("\(formatHours(home.hours)) ·\u{00A0}\(money(home.cost))").font(.caption.monospaced()).foregroundStyle(Theme.cyan)
                                 Text("home \(GameStore.clock(leaveHour + home.hours))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                             }
                         }
@@ -300,8 +300,8 @@ struct StoreRunView: View {
                                 Text("Go to \(store.data.cardStore?.name ?? "your store")").font(.subheadline.weight(.medium))
                                 Spacer()
                                 VStack(alignment: .trailing, spacing: 2) {
-                                    Text("\(formatHours(shop.hours)) · \(money(shop.cost))").font(.caption.monospaced()).foregroundStyle(Theme.cyan)
-                                    Text("arrive \(GameStore.clock(leaveHour + shop.hours)) · ends the run").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
+                                    Text("\(formatHours(shop.hours)) ·\u{00A0}\(money(shop.cost))").font(.caption.monospaced()).foregroundStyle(Theme.cyan)
+                                    Text("arrive \(GameStore.clock(leaveHour + shop.hours)) ·\u{00A0}ends the run").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                                 }
                             }
                             .padding(12)
@@ -322,7 +322,7 @@ struct StoreRunView: View {
                                 Image(systemName: "briefcase").foregroundStyle(Theme.cyan)
                                 Text("Go to work").font(.subheadline.weight(.medium))
                                 Spacer()
-                                Text("9 AM – 5 PM · ends the run").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
+                                Text("9 AM – 5 PM ·\u{00A0}ends the run").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                             }
                             .padding(12)
                             .background(Theme.surface)
@@ -375,7 +375,7 @@ struct StoreRunView: View {
                 }
                 if s.isHunt {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("\(s.huntKind) · \(s.huntPricing) · here since \(GameStore.clock(run?.arrivalHere ?? store.data.hour)) · now \(GameStore.clock(store.data.hour))")
+                        Text("\(s.huntKind) ·\u{00A0}\(s.huntPricing) ·\u{00A0}here since \(GameStore.clock(run?.arrivalHere ?? store.data.hour)) ·\u{00A0}now \(GameStore.clock(store.data.hour))")
                             .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         if let note = store.huntNote(s) { Text(note).font(.caption).foregroundStyle(Theme.cyan) }
                     }
@@ -388,7 +388,7 @@ struct StoreRunView: View {
                 }
                 if s.isChain {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("\(store.limitText(s)) · here since \(GameStore.clock(run?.arrivalHere ?? store.data.hour)) · now \(GameStore.clock(store.data.hour))")
+                        Text("\(store.limitText(s)) ·\u{00A0}here since \(GameStore.clock(run?.arrivalHere ?? store.data.hour)) ·\u{00A0}now \(GameStore.clock(store.data.hour))")
                             .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         if let hint = store.heatHint(s) { Text(hint).font(.caption).foregroundStyle(Theme.orange) }
                     }
@@ -399,14 +399,14 @@ struct StoreRunView: View {
                     } else if s.isClub && !store.isClubMember {
                         HStack {
                             Banner(text: "The club sells to members only.", color: Theme.orange)
-                            Button("Join · \(money(Balance.clubFee))") { store.joinClub() }
+                            Button("Join ·\u{00A0}\(money(Balance.clubFee))") { store.joinClub() }
                                 .buttonStyle(PillStyle())
                                 .disabled(!store.canAfford(Balance.clubFee))
                         }
                     }
                     if let notice = store.retailNotice { Banner(text: notice, color: Theme.orange) }
                     if let gap = store.vendorWaitGap(s, arrival: store.data.hour) {
-                        Button("Wait for the vendor · \(formatHours(gap))") {
+                        Button("Wait for the vendor ·\u{00A0}\(formatHours(gap))") {
                             _ = store.waitForVendor(s, arrival: store.data.hour)
                         }
                         .buttonStyle(.bordered)
@@ -416,12 +416,12 @@ struct StoreRunView: View {
                 PayWithCardToggle()
                 if s.isGameShop {
                     HStack {
-                        Text("\(store.standing(s).rawValue) · \(store.shop(s).points) pts · credit \(money(store.shop(s).credit))")
+                        Text("\(store.standing(s).rawValue) ·\u{00A0}\(store.shop(s).points) pts ·\u{00A0}credit \(money(store.shop(s).credit))")
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(Theme.muted)
                         Spacer()
                         Toggle("Use credit", isOn: $useCredit).labelsHidden()
-                        Text("Credit first").font(.caption)
+                        Text("Use store credit first").font(.caption)
                     }
                 }
                 if let encounter, encounter.shop == s {
@@ -507,7 +507,7 @@ struct StoreRunView: View {
                     store.retailNotice = nil
                     leaving = true
                 } label: {
-                    Text("Leave · \(formatHours(store.currentVisitMinutes / 60)) here").frame(maxWidth: .infinity)
+                    Text("Leave ·\u{00A0}\(formatHours(store.currentVisitMinutes / 60)) here").frame(maxWidth: .infinity)
                 }
                 .primaryButton()
                 .controlSize(.large)
@@ -517,14 +517,14 @@ struct StoreRunView: View {
     }
 
     private func shelfCaption(_ item: ShelfItem, left: Int, allowed: Int, game: Bool) -> String {
-        game ? "\(left) left · mkt \(quoteText(Quotes.price(of: item.product), spread: item.product.quoteSpread))"
-             : "\(left) left · limit \(allowed) · mkt \(quoteText(Quotes.price(of: item.product), spread: item.product.quoteSpread))" + flipText(item)
+        game ? "\(left) left ·\u{00A0}mkt \(quoteText(Quotes.price(of: item.product), spread: item.product.quoteSpread))"
+             : "\(left) left ·\u{00A0}limit \(allowed) ·\u{00A0}mkt \(quoteText(Quotes.price(of: item.product), spread: item.product.quoteSpread))" + flipText(item)
     }
 
     /// The flip margin on eBay, with the expected value readout.
     private func flipText(_ item: ShelfItem) -> String {
         guard store.hasUpgrade(.evReadout) else { return "" }
-        return " · flip \(money(store.flipMargin(market: Quotes.price(of: item.product), cost: item.price)))"
+        return " ·\u{00A0}flip \(money(store.flipMargin(market: Quotes.price(of: item.product), cost: item.price)))"
     }
 
     private func rollEncounter() {
@@ -548,7 +548,7 @@ struct StoreRunView: View {
                             HStack {
                                 Text(s.rawValue).font(.subheadline)
                                 Spacer()
-                                Text("\(gained >= 0 ? "+" : "")\(gained) · \(store.standing(s).rawValue)").font(.subheadline.monospaced())
+                                Text("\(gained >= 0 ? "+" : "")\(gained) ·\u{00A0}\(store.standing(s).rawValue)").font(.subheadline.monospaced())
                             }
                         }
                     }
@@ -574,7 +574,7 @@ struct SellToShopBox: View {
 
     var body: some View {
         let cards = (store.data.raw + store.data.slabs).filter { $0.status == nil && !$0.setAside }.sorted(byKey: { store.seenPrice(of: $0) }, by: >)
-        DetailBox(title: "Sell to the shop · buylist \(Int(store.standing(shop).buylistRate * 100))% of market") {
+        DetailBox(title: "Sell to the shop ·\u{00A0}buylist \(Int(store.standing(shop).buylistRate * 100))% of market") {
             if cards.isEmpty && store.movableBulk.isEmpty {
                 Text("You have nothing the shop can buy.").font(.subheadline).foregroundStyle(Theme.muted)
             }
@@ -592,7 +592,7 @@ struct SellToShopBox: View {
             ForEach(store.movableBulk) { group in
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Bulk · \(group.cards.count) cards").font(.subheadline)
+                        Text("Bulk ·\u{00A0}\(group.cards.count) cards").font(.subheadline)
                         Text("mkt \(money(group.value))\(store.hasUpgrade(.bulkBroker) ? "" : " · store credit only")").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     }
                     Spacer()
@@ -635,8 +635,8 @@ struct ShopView: View {
                 BuyInBox(shop: shop, useCredit: useCredit)
                 ConsignBox(shop: shop)
                 RentalBox(spot: .showcase(shop))
-                DetailBox(title: "Display case · changes weekly") {
-                    Toggle("Use store credit first, cash for the rest", isOn: $useCredit).font(.subheadline)
+                DetailBox(title: "Display case ·\u{00A0}changes weekly") {
+                    Toggle("Use store credit first", isOn: $useCredit).font(.subheadline)
                     PayWithCardToggle()
                     ForEach(Market.displayCase(shop, day: store.day, discount: store.shopDiscount(shop))) { single in
                         let bought = store.data.weekBought.contains(single.id)
@@ -649,7 +649,7 @@ struct ShopView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 3))
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(single.print.name).font(.subheadline)
-                                Text("\(single.print.rarityCode) · \(single.print.setName()) · mkt \(quoteText(Quotes.price(of: single.print), spread: single.print.quoteSpread()))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                                Text("\(single.print.rarityCode) ·\u{00A0}\(single.print.setName()) ·\u{00A0}mkt \(quoteText(Quotes.price(of: single.print), spread: single.print.quoteSpread()))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                                 ConditionLine(condition: single.condition, tool: store.data.centeringTool)
                                 if single.looksOff { LooksOffLine(sealed: false) }
                             }
@@ -663,7 +663,6 @@ struct ShopView: View {
                         }
                         .goodsDetailTap(item: detail, canAfford: !bought, buy: { store.buyCaseSingle(single, at: shop, credit: useCredit) })
                     }
-                    Text("Buying from the case here needs no store run in this build.").font(.caption2).foregroundStyle(Theme.muted)
                 }
                 DetailBox(title: "League night") {
                     let mine = store.leagueShop(day: store.day) == shop
@@ -690,7 +689,7 @@ struct BuyInBox: View {
 
     var body: some View {
         let items = Market.buyIns(shop, day: store.day, discount: store.shopDiscount(shop))
-        DetailBox(title: "Just came in · changes weekly") {
+        DetailBox(title: "Just came in ·\u{00A0}changes weekly") {
             Text("People sell their collections to the shop. Sometimes it is old and good.")
                 .font(.caption)
                 .foregroundStyle(Theme.muted)
@@ -748,7 +747,7 @@ struct ConsignBox: View {
                         HStack {
                             Text(card.grade.map { "\(card.print.name) \($0.label)" } ?? card.print.name).font(.subheadline).lineLimit(1)
                             Spacer()
-                            Text("\(money(c.price)) · day \(store.day - c.dayListed + 1) of \(Balance.consignDays)").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                            Text("\(money(c.price)) ·\u{00A0}day \(store.day - c.dayListed + 1) of \(Balance.consignDays)").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                             Button("Take back") { store.endConsignment(card.id) }.buttonStyle(PillStyle())
                         }
                     }
@@ -783,7 +782,7 @@ struct SavedBox: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(item.name).font(.subheadline).lineLimit(2)
                             GoodsDetail(goods: item.goods, tool: store.data.centeringTool)
-                            Text("mkt \(quoteText(item.goods.seen(item.market), spread: item.goods.quoteSpread)) · held until day \(item.untilDay + 1)")
+                            Text("mkt \(quoteText(item.goods.seen(item.market), spread: item.goods.quoteSpread)) ·\u{00A0}held until day \(item.untilDay + 1)")
                                 .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         }
                         Spacer()
@@ -838,26 +837,26 @@ struct ShopEncounterBox: View {
             VStack(spacing: 6) {
                 HStack(spacing: 8) {
                     choice("Tell them the value", tint: Theme.green) { store.tellKidValue(e) }
-                    choice("Offer fair · \(money(fair))", tint: Theme.cyan) { store.buyKidFair(e) }
+                    choice("Offer fair ·\u{00A0}\(money(fair))", tint: Theme.cyan) { store.buyKidFair(e) }
                         .disabled(!store.canAfford(fair))
                 }
-                choice("Say it's not worth much · \(money(low))", tint: Theme.orange) { store.lowballKid(e) }
+                choice("Say it's not worth much ·\u{00A0}\(money(low))", tint: Theme.orange) { store.lowballKid(e) }
                     .disabled(!store.canAfford(low))
             }
         case .buyer:
             HStack(spacing: 8) {
-                choice("Sell · \(money(e.price))", tint: Theme.green) { store.sellToShopBuyer(e) }
+                choice("Sell ·\u{00A0}\(money(e.price))", tint: Theme.green) { store.sellToShopBuyer(e) }
                 choice("No thanks", tint: Theme.muted) { "\(e.who) nodded and went back to their game." }
             }
         case .seller, .ownerHold:
             HStack(spacing: 8) {
-                choice("Buy · \(money(e.price))", tint: Theme.cyan) { store.buyFromShopEncounter(e) }
+                choice("Buy ·\u{00A0}\(money(e.price))", tint: Theme.cyan) { store.buyFromShopEncounter(e) }
                     .disabled(!store.canAfford(e.price))
                 choice("Pass", tint: Theme.muted) { "You passed." }
             }
         case .trader:
             HStack(spacing: 8) {
-                choice(e.price > 0 ? "Trade · +\(money(e.price))" : e.price < 0 ? "Trade · you add \(money(-e.price))" : "Trade", tint: Theme.green) {
+                choice(e.price > 0 ? "Trade ·\u{00A0}+\(money(e.price))" : e.price < 0 ? "Trade ·\u{00A0}you add \(money(-e.price))" : "Trade", tint: Theme.green) {
                     store.tradeWithShopPlayer(e)
                 }
                 .disabled(e.price < 0 && !store.canAfford(-e.price))
@@ -906,7 +905,7 @@ struct HuntBox: View {
 
     var body: some View {
         let items = store.huntStock(shop)
-        DetailBox(title: "For sale · changes weekly") {
+        DetailBox(title: "For sale ·\u{00A0}changes weekly") {
             Text(blurb).font(.caption).foregroundStyle(Theme.muted)
             if items.isEmpty { Text("Nothing with cards this week.").font(.subheadline).foregroundStyle(Theme.muted) }
             ForEach(items) { hunt in
@@ -982,7 +981,7 @@ struct PayWithCardToggle: View {
                     ForEach(CardPayMode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                Text("\(store.cardPayMode.detail) Cash \(money(store.data.cash)) · card \(money(card.available)) left.")
+                Text("\(store.cardPayMode.detail) Cash \(money(store.data.cash)) ·\u{00A0}card \(money(card.available)) left.")
                     .font(.caption).foregroundStyle(Theme.muted)
             }
         }

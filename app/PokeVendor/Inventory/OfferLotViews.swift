@@ -66,7 +66,7 @@ struct BestOfferBox: View {
                     HStack {
                         Text(o.itemName).font(.subheadline).lineLimit(1)
                         Spacer()
-                        Text("Counter \(money(o.counter ?? 0)) · \(o.buyer) answers at End Day")
+                        Text("Counter \(money(o.counter ?? 0)) ·\u{00A0}\(o.buyer) answers at End Day")
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(Theme.muted)
                     }
@@ -96,7 +96,7 @@ struct CounterSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Counter") {
+                Section {
                     Text("\(offer.buyer) offers \(money(offer.amount)) for \(offer.itemName). Your price is \(money(offer.listPrice)).")
                         .font(.subheadline)
                     HStack {
@@ -139,7 +139,7 @@ struct LotsBox: View {
                             Spacer()
                             Text(money(lot.price)).font(.subheadline.monospaced()).foregroundStyle(Theme.green)
                         }
-                        Text("\(lot.channel.rawValue) · day \(store.day - lot.dayListed + 1) of \(Balance.listingDays) · market \(money(store.lotMarket(lot)))\(lot.insured ? " · insured" : "")")
+                        Text("\(lot.channel.rawValue) ·\u{00A0}day \(store.day - lot.dayListed + 1) of \(Balance.listingDays) ·\u{00A0}market \(money(store.lotMarket(lot)))\(lot.insured ? " · insured" : "")")
                             .font(.caption).foregroundStyle(Theme.muted)
                         Button("Take down") { store.removeLot(lot.id) }
                             .buttonStyle(PillStyle())
@@ -217,7 +217,7 @@ struct LotSheet: View {
                     row("Lot price", money(price))
                     row(channel.ships ? "You get about" : "You get", money(net))
                     if channel.ships {
-                        Text("Fees \(money(costs.fees)) · shipping \(money(costs.shipping))\(insured ? " · insurance \(money(costs.insurance))" : "")")
+                        Text("Fees \(money(costs.fees)) ·\u{00A0}shipping \(money(costs.shipping))\(insured ? " · insurance \(money(costs.insurance))" : "")")
                             .font(.caption2.monospacedDigit())
                             .foregroundStyle(Theme.muted)
                     }

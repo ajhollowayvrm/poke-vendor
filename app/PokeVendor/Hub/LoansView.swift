@@ -70,7 +70,7 @@ struct LoansView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(debt.creditor).font(.subheadline)
-                        Text("Since day \(debt.day + 1) · fees \(money(debt.fees))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                        Text("Since day \(debt.day + 1) ·\u{00A0}fees \(money(debt.fees))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     }
                     Spacer()
                     Text(money(debt.owed)).font(.subheadline.monospaced().weight(.semibold))
@@ -105,7 +105,7 @@ struct LoansView: View {
                                 .buttonStyle(.bordered)
                                 .disabled(!store.canAffordCash(due))
                         }
-                        Button("Pay off · \(money(loan.payoff))") { store.payLoan(loan.id, amount: loan.payoff) }
+                        Button("Pay off ·\u{00A0}\(money(loan.payoff))") { store.payLoan(loan.id, amount: loan.payoff) }
                             .buttonStyle(.bordered)
                             .tint(Theme.green)
                             .disabled(!store.canAffordCash(loan.payoff))
@@ -119,10 +119,10 @@ struct LoansView: View {
     private func detail(_ loan: Loan) -> String {
         let due = "Due day \(loan.nextDueDay + 1)"
         if loan.kind == .payday {
-            return "\(due) · fee \(money(loan.payment)) · rolled over \(loan.rollovers)×"
+            return "\(due) ·\u{00A0}fee \(money(loan.payment)) ·\u{00A0}rolled over \(loan.rollovers)×"
         }
-        var text = "\(due) · \(money(loan.payment)) · \(percent(loan.apr)) APR · \(loan.paymentsLeft) left"
-        if loan.pastDue > 0 { text += " · past due \(money(loan.pastDue))" }
+        var text = "\(due) ·\u{00A0}\(money(loan.payment)) ·\u{00A0}\(percent(loan.apr)) APR ·\u{00A0}\(loan.paymentsLeft) left"
+        if loan.pastDue > 0 { text += " ·\u{00A0}past due \(money(loan.pastDue))" }
         return text
     }
 
@@ -168,7 +168,7 @@ struct LoansView: View {
                         Spacer()
                         Text(money(ticket.loan + ticket.fee)).font(.subheadline.monospaced().weight(.semibold))
                     }
-                    Text("Market \(ticketMarket(ticket)) · last day \(ticket.dueDay + 1)")
+                    Text("Market \(ticketMarket(ticket)) ·\u{00A0}last day \(ticket.dueDay + 1)")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(ticket.dueDay - store.day < Balance.loanWarningDays ? Theme.orange : Theme.muted)
                     HStack {
@@ -176,7 +176,7 @@ struct LoansView: View {
                             .buttonStyle(.bordered)
                             .tint(Theme.green)
                             .disabled(!store.canAffordCash(ticket.loan + ticket.fee))
-                        Button("Pay the fee · \(money(ticket.fee))") { store.extendPawn(ticket.id) }
+                        Button("Pay the fee ·\u{00A0}\(money(ticket.fee))") { store.extendPawn(ticket.id) }
                             .buttonStyle(.bordered)
                             .disabled(!store.canAffordCash(ticket.fee))
                     }
@@ -198,7 +198,7 @@ struct LoansView: View {
                             Text("Market \(quoteText(store.seenPrice(ofItem: item.id, market: item.market), spread: store.quoteSpread(ofItem: item.id)))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         }
                         Spacer()
-                        Button("Pawn · \(money(store.pawnLoan(market: item.market)))") { pawnNote = store.pawn(item.id) }
+                        Button("Pawn ·\u{00A0}\(money(store.pawnLoan(market: item.market)))") { pawnNote = store.pawn(item.id) }
                             .buttonStyle(.bordered)
                     }
                 }

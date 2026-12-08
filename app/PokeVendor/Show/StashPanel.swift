@@ -34,7 +34,7 @@ struct StashPanel: View {
         let price = ShowSession.round(market * percent / 100)
         let counter = visitor.stashCounterFor == chosen ? visitor.stashCounter : nil
         return VStack(alignment: .leading, spacing: 6) {
-            Text("THEIR STASH · TAP TO PICK").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
+            Text("THEIR STASH ·\u{00A0}TAP TO PICK").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
             let needs = store.masterSetNeeds(Set(visitor.stash.compactMap(\.item.goods.cardSlug)))
             ForEach(visitor.stash) { one in
                 let on = chosen.contains(one.id)
@@ -69,7 +69,7 @@ struct StashPanel: View {
                     .padding(.vertical, -4)
                     .onChange(of: percent) { _, _ in Haptics.tick(0.35) }
                 if session.canPayCredit {
-                    Toggle("Pay in store credit · \(money(store.storeCreditOffer(cash: price)))", isOn: $credit)
+                    Toggle("Pay in store credit ·\u{00A0}\(money(store.storeCreditOffer(cash: price)))", isOn: $credit)
                         .font(.caption)
                 }
                 HStack(spacing: 8) {

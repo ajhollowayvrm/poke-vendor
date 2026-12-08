@@ -21,7 +21,7 @@ struct GoView: View {
                 if let run = store.data.activeStoreRun {
                     ZoomButton(action: { nav.storeRun = StoreRunSession() }) {
                         ChevronRow(icon: "car", title: "Back to your store run",
-                                   detail: run.index < run.stops.count ? "At \(run.stops[run.index].rawValue) · stop \(run.index + 1)" : "See the summary",
+                                   detail: run.index < run.stops.count ? "At \(run.stops[run.index].rawValue) ·\u{00A0}stop \(run.index + 1)" : "See the summary",
                                    accent: true)
                     }
                     .buttonStyle(RowPressStyle())
@@ -65,10 +65,10 @@ struct GoView: View {
         }
         .confirmationDialog("Flea market", isPresented: $fleaChoice, titleVisibility: .visible) {
             if store.fleaBlock(table: true) == nil {
-                Button(store.fleaTableBooked(day: store.day) ? "Sell at your table" : "Rent a table at the gate · \(money(Balance.fleaTableFee))") { goToFlea(table: true) }
+                Button(store.fleaTableBooked(day: store.day) ? "Sell at your table" : "Rent a table at the gate ·\u{00A0}\(money(Balance.fleaTableFee))") { goToFlea(table: true) }
             }
             if store.fleaBlock(table: false) == nil {
-                Button("Walk in and browse · \(money(Balance.fleaParking)) parking") { goToFlea(table: false) }
+                Button("Walk in and browse ·\u{00A0}\(money(Balance.fleaParking)) parking") { goToFlea(table: false) }
             }
             Button("Cancel", role: .cancel) {}
         }
@@ -76,8 +76,8 @@ struct GoView: View {
 
     private func header(_ here: Place, hour: Double) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("\(here == .home ? "At home" : "At \(store.placeName(here))") · \(GameStore.clock(hour))").font(.headline)
-            Text("Traffic \(store.trafficWord(day: store.day)) · " + (store.carUsable ? "by car · gas \(money(store.gasPrice(day: store.day))) a gallon" : "by \(store.travelWord)"))
+            Text("\(here == .home ? "At home" : "At \(store.placeName(here))") ·\u{00A0}\(GameStore.clock(hour))").font(.headline)
+            Text("Traffic \(store.trafficWord(day: store.day)) ·\u{00A0}" + (store.carUsable ? "by car ·\u{00A0}gas \(money(store.gasPrice(day: store.day))) a gallon" : "by \(store.travelWord)"))
                 .font(.caption).foregroundStyle(Theme.muted)
             Text("Pick where to go now. When you leave there, you pick the next place.").font(.caption).foregroundStyle(Theme.muted)
         }
@@ -92,7 +92,7 @@ struct GoView: View {
             let arrive = max(hour, Balance.workStart - d.hours) + d.hours
             let late = max(0, arrive - Balance.workStart)
             placeRow(.job, icon: "briefcase", title: "Go to work",
-                     detail: "\(job.title) · 9 AM – 5 PM" + (late >= 1.0 / 60 ? " · \(Int((late * 60).rounded()))m late, unpaid" : atWork ? "" : " · on time"),
+                     detail: "\(job.title) ·\u{00A0}9 AM – 5 PM" + (late >= 1.0 / 60 ? " ·\u{00A0}\(Int((late * 60).rounded()))m late, unpaid" : atWork ? "" : " ·\u{00A0}on time"),
                      block: store.workBlock, accent: true, arrive: arrive) {
                 message = store.goToWork() ? "You worked until 5 PM. You are at work now." : "There is no shift to go to."
             }
@@ -104,7 +104,7 @@ struct GoView: View {
         if let show = store.showToday {
             let waiting = store.activeEvent?.show?.id == show.id
             placeRow(.show(show.size), icon: "tablecells", title: "Card show: \(show.name)",
-                     detail: show.booked ? "Your table is booked · takes the rest of the day" : "Walk in for \(money(show.size.entryFee)) · takes the rest of the day",
+                     detail: show.booked ? "Your table is booked ·\u{00A0}takes the rest of the day" : "Walk in for \(money(show.size.entryFee)) ·\u{00A0}takes the rest of the day",
                      block: waiting || store.canGoToShowToday ? nil : "Done for today") {
                 if let event = store.activeEvent, event.show?.id == show.id {
                     nav.encounter = EncounterSession(session: event)
@@ -115,14 +115,14 @@ struct GoView: View {
         }
         ForEach(store.salesToday) { sale in
             placeRow(.sale(sale.id), icon: sale.kind == .garage ? "house" : "house.and.flag", title: sale.name,
-                     detail: "\(sale.hoursText) · \(formatHours(store.saleHours(sale))) there", block: store.saleBlock(sale),
+                     detail: "\(sale.hoursText) ·\u{00A0}\(formatHours(store.saleHours(sale))) there", block: store.saleBlock(sale),
                      visitHours: store.saleHours(sale)) {
                 if let session = store.startSale(sale) { nav.encounter = EncounterSession(session: session) }
             }
         }
         ForEach(store.meetsToday, id: \.self) { kind in
             placeRow(.meet(kind), icon: kind.icon, title: kind == .leagueNight ? "League night at \(store.leagueShop(day: store.day).rawValue)" : kind.label,
-                     detail: "\(kind.hoursText) · \(kind.crowd.short)", block: store.meetBlock(kind)) { meetChoice = kind }
+                     detail: "\(kind.hoursText) ·\u{00A0}\(kind.crowd.short)", block: store.meetBlock(kind)) { meetChoice = kind }
         }
         if store.fleaToday {
             let block = store.fleaBlock(table: true) != nil && store.fleaBlock(table: false) != nil ? store.fleaBlock(table: false) : nil
@@ -133,20 +133,20 @@ struct GoView: View {
             let fits = store.slot(for: Balance.facebookPickupHours, at: .meetup(m.id)) != nil
             placeRow(.meetup(m.id), icon: m.isPickup ? "shippingbox" : "figure.wave",
                      title: m.isPickup ? "Pick up \(m.name)" : "Meet \(m.who) for the \(m.name)",
-                     detail: m.isPickup ? "Paid · 15m there" : "\(money(m.price)) cash · 15m there", block: fits ? nil : "No time left today",
+                     detail: m.isPickup ? "Paid ·\u{00A0}15m there" : "\(money(m.price)) cash ·\u{00A0}15m there", block: fits ? nil : "No time left today",
                      visitHours: Balance.facebookPickupHours) {
                 message = store.doMeetup(m.id)
             }
         }
         ForEach(store.restocksNow) { restock in
             placeRow(.store(restock.store), icon: "cart.badge.clock", title: "Camp the \(restock.store.rawValue) restock",
-                     detail: "Doors at \(GameStore.clock(Balance.campStart)) · \(formatHours(Balance.campHours))", block: store.campBlock(restock.store)) {
+                     detail: "Doors at \(GameStore.clock(Balance.campStart)) ·\u{00A0}\(formatHours(Balance.campHours))", block: store.campBlock(restock.store)) {
                 if let result = store.camp(restock.store) { haul = result }
             }
         }
         ForEach(store.machineRestocksNow) { restock in
             placeRow(.machine(restock.machine), icon: "square.grid.3x3", title: "Wait at the \(restock.machine.rawValue.lowercased())",
-                     detail: "About \(GameStore.clock(restock.hour)) · \(formatHours(Balance.machineCampHours))", block: store.machineCampBlock(restock)) {
+                     detail: "About \(GameStore.clock(restock.hour)) ·\u{00A0}\(formatHours(Balance.machineCampHours))", block: store.machineCampBlock(restock)) {
                 if let result = store.campMachine(restock) { haul = result }
             }
         }
@@ -164,7 +164,7 @@ struct GoView: View {
         let d = afterWork ? store.drive(from: .job, to: place, hour: Balance.workEnd, knowsEvents: store.hasUpgrade(.routePlanner))
                           : store.drive(from: store.location, to: place, hour: now, knowsEvents: store.hasUpgrade(.routePlanner))
         let arrive = afterWork ? Balance.workEnd + d.hours : arrive
-        let detail = afterWork ? detail + " · after work" : detail
+        let detail = afterWork ? detail + " ·\u{00A0}after work" : detail
         return ZoomButton(action: action) {
             AdaptiveRow(alignment: .center, spacing: 10) {
                 Image(systemName: icon).foregroundStyle(block == nil ? Theme.cyan : Theme.muted).iconColumn(24)
@@ -174,7 +174,7 @@ struct GoView: View {
                 }
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(here ? "You are here" : "\(formatHours(d.hours)) · \(money(d.cost))").font(.caption.monospacedDigit())
+                    Text(here ? "You are here" : "\(formatHours(d.hours)) ·\u{00A0}\(money(d.cost))").font(.caption.monospacedDigit())
                         .foregroundStyle(block == nil ? Theme.cyan : Theme.muted)
                     if !here {
                         Text("arrive \(GameStore.clock(arrive ?? store.data.hour + d.hours))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)

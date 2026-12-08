@@ -33,8 +33,8 @@ struct WalletView: View {
                     if store.hasBusinessAccount {
                         Text("Both accounts \(money(store.personalCash + store.businessCash))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         Picker("Account", selection: $business) {
-                            Text("Yours · \(money(store.personalCash))").tag(false)
-                            Text("Business · \(money(store.businessCash))").tag(true)
+                            Text("Yours ·\u{00A0}\(money(store.personalCash))").tag(false)
+                            Text("Business ·\u{00A0}\(money(store.businessCash))").tag(true)
                         }
                         .pickerStyle(.segmented)
                         .padding(.top, 4)
@@ -44,8 +44,8 @@ struct WalletView: View {
                 // Checking, bank savings, and the HYSA (docs/54-bank-accounts.md).
                 ZoomLink(to: .bank) {
                     ChevronRow(icon: "building.columns", title: "Bank accounts",
-                               detail: store.savingsTotal >= 0.01 ? "Savings \(money(store.savingsTotal)) · HYSA \(percent(store.apy(.hysa))) APY"
-                                                                  : "Open savings or a HYSA · up to \(percent(store.apy(.hysa))) APY")
+                               detail: store.savingsTotal >= 0.01 ? "Savings \(money(store.savingsTotal)) ·\u{00A0}HYSA \(percent(store.apy(.hysa))) APY"
+                                                                  : "Open savings or a HYSA ·\u{00A0}up to \(percent(store.apy(.hysa))) APY")
                         .padding(12)
                 }
                 .buttonStyle(RowPressStyle())
@@ -54,7 +54,7 @@ struct WalletView: View {
                 // The car and the way to travel (docs/53-cost-of-living.md).
                 ZoomLink(to: .car) {
                     ChevronRow(icon: "car.side", title: "Car and travel",
-                               detail: store.car.map { "\($0.tier.name)\(store.carUsable ? "" : " · not running")" } ?? "No car · \(store.data.life.transit.name.lowercased())",
+                               detail: store.car.map { "\($0.tier.name)\(store.carUsable ? "" : " · not running")" } ?? "No car ·\u{00A0}\(store.data.life.transit.name.lowercased())",
                                accent: store.car != nil && !store.carUsable)
                         .padding(12)
                 }
@@ -146,7 +146,7 @@ struct WalletView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(entry.label).font(.subheadline).lineLimit(2)
                                 HStack(spacing: 6) {
-                                    Text("\(entry.category.rawValue) · day \(entry.day + 1)")
+                                    Text("\(entry.category.rawValue) ·\u{00A0}day \(entry.day + 1)")
                                         .font(.caption.monospacedDigit())
                                         .foregroundStyle(Theme.muted)
                                     if entry.pending { Tag(text: "PENDING", color: Theme.orange) }
@@ -184,7 +184,7 @@ extension WalletView {
             if !debt.collections.isEmpty {
                 Text("A debt is in collections. The collector takes part of each paycheck.").font(.caption).foregroundStyle(Theme.orange)
             }
-            Text("\(debt.loans.count) loan\(debt.loans.count == 1 ? "" : "s") · \(debt.card.map { "card \(money($0.owed)) of \(money($0.limit))" } ?? "no card") · \(debt.pawns.count) pawn ticket\(debt.pawns.count == 1 ? "" : "s")")
+            Text("\(debt.loans.count) loan\(debt.loans.count == 1 ? "" : "s") ·\u{00A0}\(debt.card.map { "card \(money($0.owed)) of \(money($0.limit))" } ?? "no card") ·\u{00A0}\(debt.pawns.count) pawn ticket\(debt.pawns.count == 1 ? "" : "s")")
                 .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             ZoomLink(to: .loans) {
                 Text("Loans and the pawn shop").frame(maxWidth: .infinity)
@@ -210,7 +210,7 @@ extension WalletView {
             if store.storeIsBuilt {
                 VStack(alignment: .leading, spacing: 4) {
                     Toggle(isOn: Binding(get: { store.data.insurance.storeRider }, set: { store.setStoreRider($0) })) {
-                        Text("Cover store stock · \(money(store.storeRiderCost)) every 4 weeks").font(.subheadline)
+                        Text("Cover store stock ·\u{00A0}\(money(store.storeRiderCost)) every 4 weeks").font(.subheadline)
                     }
                     .disabled(!store.canToggleStoreRider)
                     Text(policy.active
@@ -220,12 +220,12 @@ extension WalletView {
                 }
             }
             if policy.active {
-                Text("Premiums paid \(money(policy.premiumsPaid)) · Payouts \(money(policy.payouts))")
+                Text("Premiums paid \(money(policy.premiumsPaid)) ·\u{00A0}Payouts \(money(policy.payouts))")
                     .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 Button("Cancel the policy") { store.cancelInsurance() }
                     .buttonStyle(.bordered)
             } else {
-                Button("Sign up · \(money(store.insurancePremium))") { store.signInsurance() }
+                Button("Sign up ·\u{00A0}\(money(store.insurancePremium))") { store.signInsurance() }
                     .primaryButton()
                     .disabled(!store.canSignInsurance)
             }
@@ -241,7 +241,7 @@ struct ActivityView: View {
         let days = Dictionary(grouping: store.data.activity, by: \.day).sorted { $0.key > $1.key }
         List {
             ForEach(days, id: \.key) { day, entries in
-                Section("Day \(day + 1) · \(GameStore.weekdays[day % 7])") {
+                Section("Day \(day + 1) ·\u{00A0}\(GameStore.weekdays[day % 7])") {
                     ForEach(entries.reversed()) { entry in
                         HStack(alignment: .top) {
                             Text(entry.text).font(.subheadline)

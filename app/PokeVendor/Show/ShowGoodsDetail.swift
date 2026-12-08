@@ -111,7 +111,7 @@ struct LooksOffLine: View {
     let sealed: Bool
 
     var body: some View {
-        Label(sealed ? "Looks off · the wrap seam is wrong" : "Looks off · soft cardstock, flat colors", systemImage: "eye.trianglebadge.exclamationmark")
+        Label(sealed ? "Looks off ·\u{00A0}the wrap seam is wrong" : "Looks off ·\u{00A0}soft cardstock, flat colors", systemImage: "eye.trianglebadge.exclamationmark")
             .font(.caption.weight(.semibold))
             .foregroundStyle(Theme.orange)
     }
@@ -139,10 +139,10 @@ struct GoodsDetail: View {
             ConditionLine(condition: condition, tool: tool)
             ErrorLine(goods: goods)
         case .slab(_, let slug, let grade):
-            Text("\(SetLibrary.set(slug).name) · \(grade.label)").font(.caption.weight(.semibold)).foregroundStyle(Theme.cyan)
+            Text("\(SetLibrary.set(slug).name) ·\u{00A0}\(grade.label)").font(.caption.weight(.semibold)).foregroundStyle(Theme.cyan)
             ErrorLine(goods: goods)
         case .sealed(let product):
-            Text("Sealed · \(product.kind)").font(.caption).foregroundStyle(Theme.muted)
+            Text("Sealed ·\u{00A0}\(product.kind)").font(.caption).foregroundStyle(Theme.muted)
         case .mystery(let pack):
             Text(pack.detail).font(.caption).foregroundStyle(Theme.muted)
         }

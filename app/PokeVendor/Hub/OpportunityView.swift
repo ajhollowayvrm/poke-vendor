@@ -114,8 +114,8 @@ struct CampView: View {
                                     Text(item.product.name).font(.subheadline.weight(.semibold)).lineLimit(2)
                                     if item.hot { HotTag() }
                                 }
-                                Text("MSRP \(money(item.price)) · mkt \(quoteText(Quotes.price(of: item.product), spread: item.product.quoteSpread)) · \(left) left · limit \(allowed)"
-                                     + (store.hasUpgrade(.evReadout) ? " · flip \(money(store.flipMargin(market: Quotes.price(of: item.product), cost: item.price)))" : ""))
+                                Text("MSRP \(money(item.price)) ·\u{00A0}mkt \(quoteText(Quotes.price(of: item.product), spread: item.product.quoteSpread)) ·\u{00A0}\(left) left ·\u{00A0}limit \(allowed)"
+                                     + (store.hasUpgrade(.evReadout) ? " ·\u{00A0}flip \(money(store.flipMargin(market: Quotes.price(of: item.product), cost: item.price)))" : ""))
                                     .font(.caption.monospacedDigit())
                                     .foregroundStyle(Theme.muted)
                             }

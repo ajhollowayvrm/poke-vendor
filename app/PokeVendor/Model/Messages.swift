@@ -121,7 +121,7 @@ extension GameStore {
             let name = card.print.name + (card.grade.map { " " + $0.label } ?? "")
             let posted = data.social.posts.contains { $0.subject?.contains(card.print.name) == true }
             let text = posted ? "Saw your post with the \(name). Would you sell it? I can do \(money(price)). You ship it."
-                              : "Heard you have a \(name). Is it for sale? \(money(price)), and you ship it."
+                              : "Heard you have \("aeiouAEIOU".contains(name.first ?? "x") ? "an" : "a") \(name). Is it for sale? \(money(price)), and you ship it."
             return DirectMessage(kind: kind, sender: sender, day: data.day, expiresDay: data.day + Int.random(in: 2...4), text: text,
                                  price: price, limit: price * Double.random(in: 1.0...1.2), cardID: card.id)
         case .lookingFor:

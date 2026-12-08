@@ -1301,7 +1301,7 @@ final class GameStore {
                          deliveryDays: offer.deliveryDays)
             return true
         }
-        log("Missed the Pokemon Center drop for \(offer.title).")
+        log("Missed the Pokémon Center drop for \(offer.title).")
         save()
         return false
     }
@@ -1842,7 +1842,7 @@ final class GameStore {
         if data.gameOver == nil { lines += goalsEndDay() }
 
         if isPokemonCenterDropLive {
-            lines.append("A Pokemon Center drop is live today.")
+            lines.append("A Pokémon Center drop is live today.")
         }
         for line in lines { log(line) }
         trimHistory()

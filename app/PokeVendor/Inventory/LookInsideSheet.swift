@@ -57,7 +57,7 @@ struct LookInsideSheet: View {
     /// One slot for each pack, front first. A pack the player can see shows its art. The rest show a question mark.
     private var packRow: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("PACKS · \(product.packs)").font(.system(size: 11, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
+            Text("PACKS ·\u{00A0}\(product.packs)").font(.system(size: 11, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(0..<product.packs, id: \.self) { i in
@@ -154,6 +154,7 @@ private struct LookInsideTap: ViewModifier {
                         .foregroundStyle(.white)
                         .padding(2)
                         .allowsHitTesting(false)
+                        .accessibilityLabel("Look inside")
                 }
                 .contentShape(Rectangle())
                 .onTapGesture { open = LookInside(product: product, packs: packs()) }

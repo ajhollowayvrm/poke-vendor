@@ -324,7 +324,7 @@ struct UnboxView: View {
                             .foregroundStyle(Theme.muted)
                     }
                     if !promos.isEmpty {
-                        Text(product.pickOnePromo ? "PROMO CARD · 1 FROM \(product.promos.count)" : "PROMO CARDS · \(promos.count)")
+                        Text(product.pickOnePromo ? "PROMO CARD ·\u{00A0}1 FROM \(product.promos.count)" : "PROMO CARDS ·\u{00A0}\(promos.count)")
                             .font(.system(size: 11, weight: .semibold))
                             .kerning(0.8)
                             .foregroundStyle(Theme.muted)
@@ -343,7 +343,7 @@ struct UnboxView: View {
                             }
                         }
                     }
-                    Text("PACKS · \(packSlugs.count)")
+                    Text("PACKS ·\u{00A0}\(packSlugs.count)")
                         .font(.system(size: 11, weight: .semibold))
                         .kerning(0.8)
                         .foregroundStyle(Theme.muted)
@@ -690,7 +690,7 @@ struct PromoInfoSheet: View {
                     if let setName = info.setName {
                         Text(setName).font(.subheadline).foregroundStyle(Theme.muted)
                     }
-                    Text("\(print.rarityName) · \(print.shownVariant) · \(print.num)")
+                    Text("\(print.rarityName) ·\u{00A0}\(print.shownVariant) ·\u{00A0}\(print.num)")
                         .font(.caption.monospaced())
                         .foregroundStyle(Theme.muted)
                 }

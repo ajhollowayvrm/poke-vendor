@@ -530,7 +530,7 @@ struct InspectView: View {
                     .shadow(color: .black.opacity(0.6), radius: 20, x: -tx * 12, y: 16 - ty * 8)
                 VStack(spacing: 2) {
                     Text(card.name).font(.headline).foregroundStyle(.white)
-                    Text("\(card.print?.rarity ?? "") · \(card.seenText)")
+                    Text("\(card.print?.rarity ?? "") ·\u{00A0}\(card.seenText)")
                         .font(.subheadline.monospaced())
                         .foregroundStyle(.white.opacity(0.8))
                         .lineLimit(1)

@@ -21,9 +21,9 @@ struct GoodsRow: View {
                     Text(print.listLine(slug)).font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
                     ConditionLine(condition: condition, tool: tool)
                 case .slab(_, let slug, let grade):
-                    Text("\(SetLibrary.set(slug).name) · \(grade.label)").font(.caption.weight(.semibold)).foregroundStyle(Theme.cyan)
+                    Text("\(SetLibrary.set(slug).name) ·\u{00A0}\(grade.label)").font(.caption.weight(.semibold)).foregroundStyle(Theme.cyan)
                 case .sealed(let product):
-                    Text(item.caseUnits.map { "Sealed case · \($0) × \(product.kind)" } ?? "Sealed · \(product.kind)")
+                    Text(item.caseUnits.map { "Sealed case ·\u{00A0}\($0) × \(product.kind)" } ?? "Sealed ·\u{00A0}\(product.kind)")
                         .font(.caption).foregroundStyle(Theme.muted)
                 case .mystery(let pack):
                     Text(pack.detail).font(.caption).foregroundStyle(Theme.muted)

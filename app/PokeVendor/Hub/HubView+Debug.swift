@@ -110,9 +110,9 @@ extension HubView {
             let loss = i + 1 < args.count && args[i + 1] == "loss"
             Task { @MainActor in
                 try? await Task.sleep(for: .seconds(1.5))
-                store.addReceipt(name: "Charizard ex 199/165", venue: "Card show · cash", price: 412, net: 412, paid: loss ? 480 : 300)
-                store.addReceipt(name: "Umbreon VMAX 215/203", venue: "Online · fees", price: 1180, net: 1032.5, paid: loss ? 1100 : 860)
-                store.addReceipt(name: "Booster pack", venue: "Card show · cash", price: 6, net: 6, paid: nil)
+                store.addReceipt(name: "Charizard ex 199/165", venue: "Card show ·\u{00A0}cash", price: 412, net: 412, paid: loss ? 480 : 300)
+                store.addReceipt(name: "Umbreon VMAX 215/203", venue: "Online ·\u{00A0}fees", price: 1180, net: 1032.5, paid: loss ? 1100 : 860)
+                store.addReceipt(name: "Booster pack", venue: "Card show ·\u{00A0}cash", price: 6, net: 6, paid: nil)
             }
         }
         // Screenshot aid: `-reveal` opens a morning report with three slabs back: a PSA 10, a PSA 8, and a BGS Black Label.
