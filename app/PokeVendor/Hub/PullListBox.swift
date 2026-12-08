@@ -28,7 +28,7 @@ struct PullListBox: View {
                 Picker("Pull discount", selection: Binding(get: { store.pullDiscount }, set: { store.setPullDiscount($0) })) {
                     ForEach(Balance.pullDiscounts, id: \.self) { d in Text("\(Int((d * 100).rounded()))%").tag(d) }
                 }
-                .pickerStyle(.segmented)
+                .adaptiveSegmented()
                 .frame(maxWidth: 220)
             }
             Text("On the pickup day, the store sells them one at the sealed shelf price less the discount. Keep one in Inventory or on the shelf.")

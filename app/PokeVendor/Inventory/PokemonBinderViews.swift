@@ -101,7 +101,7 @@ struct PokemonBinderView: View {
                     Button(role: .destructive) { confirmStop = true } label: {
                         Text("Stop this master set").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .tint(Theme.orange)
                     .padding(.top, 8)
                     .confirmationDialog("Stop the \(Pokedex.name(dex)) master set?", isPresented: $confirmStop, titleVisibility: .visible) {

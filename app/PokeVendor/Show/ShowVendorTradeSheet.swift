@@ -112,7 +112,7 @@ struct VendorTradeSheet: View {
             }
             HStack(spacing: 10) {
                 Button(vendor.askedForRate ? "Asked" : "Ask for a better rate") { session.askForBetterRate(at: vendor) }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .disabled(vendor.askedForRate)
                 Button { propose(vendor, giving: giving, getting: getting) } label: {
                     Text("Propose").frame(maxWidth: .infinity)

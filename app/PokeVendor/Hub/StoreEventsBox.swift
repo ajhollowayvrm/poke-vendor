@@ -48,12 +48,12 @@ struct StoreEventsBox: View {
                     Picker("Day", selection: Binding(get: { plan.leagueWeekday }, set: { store.setLeagueDay($0) })) {
                         ForEach(Balance.leagueWeekdays, id: \.self) { Text(GameStore.weekdays[$0]).tag($0) }
                     }
-                    .pickerStyle(.segmented)
+                    .adaptiveSegmented()
                 }
                 Picker("Entry fee", selection: Binding(get: { fee }, set: { store.setEventFee(kind, $0) })) {
                     ForEach(fees, id: \.self) { Text($0 == 0 ? "Free" : money($0)).tag($0) }
                 }
-                .pickerStyle(.segmented)
+                .adaptiveSegmented()
                 let players = Int(store.expectedPlayers(kind, plan: plan, hosted: false).rounded())
                 Text("About \(players) players. A higher fee brings fewer players. If you work the counter that day, a few more come.")
                     .font(.caption)

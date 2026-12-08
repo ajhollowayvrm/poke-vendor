@@ -21,7 +21,7 @@ struct AuctionsView: View {
                 Picker("Tab", selection: $tab) {
                     ForEach(Tab.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                 }
-                .pickerStyle(.segmented)
+                .adaptiveSegmented()
                 HStack {
                     Text(store.buyCashLabel).font(.subheadline.monospacedDigit())
                     Spacer()
@@ -268,10 +268,10 @@ struct BidSheet: View {
                             .font(.title3.monospaced())
                         // Quick picks: the lowest bid, or a share of the market. A pick never goes under the lowest bid.
                         HStack {
-                            Button("Lowest") { amount = least }.buttonStyle(.bordered)
+                            Button("Lowest") { amount = least }.buttonStyle(.borderedTap)
                             ForEach([0.8, 1.0, 1.1], id: \.self) { f in
                                 Button("\(Int((f * 100).rounded()))% mkt") { amount = max(least, ShowSession.round(lot.seen * f)) }
-                                    .buttonStyle(.bordered)
+                                    .buttonStyle(.borderedTap)
                             }
                         }
                         .font(.caption)

@@ -251,13 +251,13 @@ struct CaseOpenSheet: View {
                                 nav.startRip(item)
                             }
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                         if store.cardStore != nil {
                             Button("Put on the shelf") {
                                 store.stockStore(Set(unitIDs))
                                 finish()
                             }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.borderedTap)
                         }
                     }
                 }
@@ -288,7 +288,7 @@ struct CaseOpenSheet: View {
                     for id in unitIDs { store.markFakeKnown(sealedID: id) }
                     withAnimation { marked = true }
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedTap)
                 .tint(Theme.orange)
             }
         }

@@ -22,7 +22,7 @@ struct SocialHubView: View {
                     Button { goLive = true } label: {
                         Label(store.streamToday == nil ? "Go live" : "Your scheduled stream", systemImage: "dot.radiowaves.left.and.right").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .tint(.red)
                     .controlSize(.large)
                     if !store.data.ripShip.orders.isEmpty || store.recentStrikes > 0 {
@@ -30,7 +30,7 @@ struct SocialHubView: View {
                             Label("Rip & Ship queue ·\u{00A0}\(store.ordersToShip.count) to ship", systemImage: "shippingbox")
                                 .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                         .controlSize(.large)
                     }
                     if let g = store.giveaway { GiveawayCard(giveaway: g) }
@@ -124,7 +124,7 @@ struct SocialHubView: View {
                     if offer.accepted, let end = offer.deadlineDay {
                         Text("\(offer.postsDone) of \(offer.posts) paid posts ·\u{00A0}due day \(end + 1)").font(.caption.monospacedDigit())
                         Button("Make a paid post") { newPost = NewPostRequest(type: .sponsored, subject: nil) }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.borderedTap)
                     } else {
                         Text("\(offer.posts) paid post\(offer.posts == 1 ? "" : "s") in \(offer.days) day\(offer.days == 1 ? "" : "s") ·\u{00A0}a missed deadline costs authenticity")
                             .font(.caption)
@@ -171,7 +171,7 @@ struct SocialHubView: View {
                 .font(.caption)
                 .foregroundStyle(Theme.muted)
             Button("Buy ·\u{00A0}\(money(Balance.analyticsUpgradeCost))") { store.buyAnalytics() }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedTap)
                 .disabled(!store.canAfford(Balance.analyticsUpgradeCost))
         }
     }

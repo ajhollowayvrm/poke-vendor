@@ -32,7 +32,7 @@ struct SetupStage: View {
                             Text("110%").tag(1.10)
                             Text("125%").tag(1.25)
                         }
-                        .pickerStyle(.segmented)
+                        .adaptiveSegmented()
                     }
                     PaymentPolicyPicker()
                     if session.venue.tableRules { helperBox }
@@ -103,10 +103,10 @@ struct SetupStage: View {
                         .primaryButton()
                 } else if session.venue.hasFloor {
                     Button("Walk the floor") { session.walkFloor() }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                 } else {
                     Button("Leave") { session.packUp() }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                 }
                 if table {
                     Button { session.openTable() } label: { Text(session.venue.isShow ? "Open the table" : "Start dealing").frame(maxWidth: .infinity) }
@@ -131,7 +131,7 @@ struct SetupStage: View {
                     Text(option.map { $0 == .friend ? "Friend" : "Paid ·\u{00A0}\(money(Balance.paidHelperFee))" } ?? "None").tag(option)
                 }
             }
-            .pickerStyle(.segmented)
+            .adaptiveSegmented()
             .disabled(session.opened)
             Text(session.helper == nil
                  ? "A helper sells at your asking price while you walk the floor. Setup takes \(Int(((1 - Balance.helperSetupFactor) * 100).rounded()))% less. A friend is free and helps one day in \(Balance.friendHelperGapDays). A paid helper costs \(money(Balance.paidHelperFee)) for each show day."

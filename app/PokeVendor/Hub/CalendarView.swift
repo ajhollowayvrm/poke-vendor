@@ -126,7 +126,7 @@ struct NextShowBox: View {
                 }
                 Spacer()
                 Text(show.booked ? "BOOKED" : "NO TABLE")
-                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                    .font(.system(size: 10, weight: .bold))
                     .padding(.horizontal, 6)
                     .padding(.vertical, 3)
                     .background((show.booked ? Theme.green : Theme.muted).opacity(0.2))

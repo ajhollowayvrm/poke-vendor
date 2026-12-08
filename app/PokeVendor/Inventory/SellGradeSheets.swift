@@ -183,7 +183,7 @@ struct SellSheet: View {
                         Picker("Days", selection: $auctionDays) {
                             ForEach(Balance.auctionLengths, id: \.self) { Text("\($0) d").tag($0) }
                         }
-                        .pickerStyle(.segmented)
+                        .adaptiveSegmented()
                     }
                     .listRowBackground(Theme.surface)
                     Section("Starting bid") {
@@ -409,7 +409,7 @@ struct GradeSheet: View {
                     Picker("Company", selection: $company) {
                         ForEach(GradingCompany.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                     }
-                    .pickerStyle(.segmented)
+                    .adaptiveSegmented()
                     Text(companyNote).font(.caption).foregroundStyle(Theme.muted)
                     if resubmit {
                         Text(resubmitNote(cards)).font(.caption).foregroundStyle(Theme.cyan)

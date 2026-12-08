@@ -369,7 +369,7 @@ struct StreamPickSheet: View {
                                 Text("Buy now").tag(false)
                                 Text("Auction").tag(true)
                             }
-                            .pickerStyle(.segmented)
+                            .adaptiveSegmented()
                             .onChange(of: ripShipAuction) { _, auction in percent = auction ? Balance.auctionStartShare * 100 : 95 }
                         }
                         HStack {
@@ -527,7 +527,7 @@ struct StreamSetupView: View {
                     Picker("Hours", selection: $hours) {
                         ForEach(Balance.streamHours, id: \.self) { Text(formatHours($0)).tag($0) }
                     }
-                    .pickerStyle(.segmented)
+                    .adaptiveSegmented()
                     Text("End early and the unused hours go back to the day. A rip on stream takes about \(Int(Balance.streamRipMinutesPerPack)) minutes a pack.")
                         .font(.caption).foregroundStyle(Theme.muted)
                 }
@@ -538,7 +538,7 @@ struct StreamSetupView: View {
                             Text("Now").tag(false)
                             Text("A later day").tag(true)
                         }
-                        .pickerStyle(.segmented)
+                        .adaptiveSegmented()
                         if later {
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 8) {
@@ -596,7 +596,7 @@ struct StreamSetupView: View {
                                     if ripShip.contains(item.id) { ripShip.remove(item.id) } else { ripShip.insert(item.id) }
                                 } label: {
                                     Text("R&S")
-                                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+                                        .font(.system(size: 11, weight: .bold))
                                         .padding(.horizontal, 6)
                                         .padding(.vertical, 3)
                                         .foregroundStyle(ripShip.contains(item.id) ? Color.black : Theme.cyan)

@@ -77,7 +77,7 @@ struct RipShipSummaryBox: View {
                 }
             }
             if !store.ordersToShip.isEmpty {
-                Button("Go to the ship queue", action: onQueue).buttonStyle(.bordered)
+                Button("Go to the ship queue", action: onQueue).buttonStyle(.borderedTap)
             }
         }
     }

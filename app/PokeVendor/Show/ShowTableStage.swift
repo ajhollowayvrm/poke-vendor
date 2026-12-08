@@ -49,7 +49,7 @@ struct TableStage: View {
                 } else if visitor.collection != nil {
                     // The collection deal is in the panel above. Here the player can only pass.
                     Button { withAnimation { session.decline() } } label: { Text("Pass").frame(maxWidth: .infinity) }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                         .controlSize(.large)
                         .padding(.horizontal, 16)
                         .padding(.bottom, 10)
@@ -60,20 +60,20 @@ struct TableStage: View {
             HStack(spacing: 10) {
                 if let visitor = session.visitor, visitor.event == nil, visitor.advice == nil, visitor.collection == nil {
                     Button(visitor.intent == .sell ? "Pass" : "Decline") { withAnimation { session.decline() } }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                 }
                 if session.venue.hasFloor {
                     Button("Walk the floor") { withAnimation { session.walkFloor() } }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                 }
                 // At the store: ring up the routine buyers until someone needs you (Model/QuickShift.swift).
                 if session.venue.kind == .store {
                     Button("Quick shift") { _ = withAnimation { session.quickShift() } }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                         .disabled(!quickShiftReady)
                 }
                 Button(session.venue.isShow ? "Pack up" : "Leave") { withAnimation { session.packUp() } }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .tint(Theme.orange)
             }
             .controlSize(.regular)
@@ -130,7 +130,7 @@ struct CounterSlider: View {
                 Button { withAnimation { final(price) } } label: {
                     Text("Final offer ·\u{00A0}\(money(price))").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedTap)
                 .tint(Theme.orange)
             }
         }
@@ -253,7 +253,7 @@ struct DealButtons: View {
             Button { withAnimation { session.giveToKid() } } label: {
                 Text("Give it to them").frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedTap)
             Text("Free. Once a day. Word can get around.").font(.caption).foregroundStyle(Theme.muted)
         }
     }
@@ -321,7 +321,7 @@ struct DealButtons: View {
                     Button { withAnimation { session.acceptWithCredit() } } label: {
                         Text("Pay in store credit ·\u{00A0}\(money(session.creditOffer(visitor)))").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                 }
                 if visitor.naive {
                     // They do not know what they have. The player chooses how to deal with that.
@@ -329,13 +329,13 @@ struct DealButtons: View {
                         Button { withAnimation { session.payFair() } } label: {
                             Text("Pay fair ·\u{00A0}\(money(session.fairPrice(visitor)))").frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                         .tint(Theme.green)
                         .disabled(!store.canAfford(session.fairPrice(visitor)))
                         Button { withAnimation { session.lieAboutValue() } } label: {
                             Text("Say it's not worth much").frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                         .tint(Theme.orange)
                     }
                 }
@@ -344,7 +344,7 @@ struct DealButtons: View {
                     Button { buildingPackage = true } label: {
                         Text("Offer trade + cash").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .tint(Color(red: 0.7, green: 0.55, blue: 1))
                     .sheet(isPresented: $buildingPackage) { PackageOfferSheet(session: session, visitor: visitor) }
                 } else if session.hasTable, !session.table.isEmpty, !visitor.tradeAsked {
@@ -356,7 +356,7 @@ struct DealButtons: View {
                     } label: {
                         Text("Offer a trade instead").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .tint(Color(red: 0.7, green: 0.55, blue: 1))
                 }
                 CounterSlider(market: visitor.seenGoodsMarket, offer: visitor.offer, range: 30...110, startAbove: false, verb: "Offer",
@@ -378,7 +378,7 @@ struct DealButtons: View {
                     Label(visitor.flipPrice != nil ? "Flip for it" : "Offer a flip", systemImage: "circle.circle")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedTap)
                 .tint(Theme.orange)
                 .disabled(visitor.flipAsked || short)
                 Text(selling ? "You win: they pay \(money(full)). They win: they pay \(money(half))."
@@ -397,7 +397,7 @@ struct DealButtons: View {
 
     private func secondary(_ title: String, action: @escaping () -> Void) -> some View {
         Button { withAnimation { action() } } label: { Text(title).frame(maxWidth: .infinity) }
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedTap)
     }
 }
 
@@ -437,7 +437,7 @@ struct VisitorCard: View {
                 Spacer()
                 VStack(alignment: .trailing, spacing: 4) {
                     Text(intentLabel)
-                        .font(.system(size: 9, weight: .bold, design: .monospaced))
+                        .font(.system(size: 9, weight: .bold))
                         .padding(.horizontal, 6)
                         .padding(.vertical, 3)
                         .background(accent.opacity(0.18))

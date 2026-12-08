@@ -4,7 +4,7 @@ import SwiftUI
 struct HotTag: View {
     var body: some View {
         Text("HOT")
-            .font(.system(size: 9, weight: .bold, design: .monospaced))
+            .font(.system(size: 9, weight: .bold))
             .padding(.horizontal, 5)
             .padding(.vertical, 2)
             .background(Theme.orange.opacity(0.2))
@@ -17,7 +17,7 @@ struct HotTag: View {
 struct OpenedTag: View {
     var body: some View {
         Text(ItemStatus.openedAtShop.tag)
-            .font(.system(size: 9, weight: .bold, design: .monospaced))
+            .font(.system(size: 9, weight: .bold))
             .padding(.horizontal, 5)
             .padding(.vertical, 2)
             .background(Theme.cyan.opacity(0.2))
@@ -30,7 +30,7 @@ struct OpenedTag: View {
 struct NoInPrintTag: View {
     var body: some View {
         Text("No in-print sealed")
-            .font(.system(size: 9, weight: .bold, design: .monospaced))
+            .font(.system(size: 9, weight: .bold))
             .padding(.horizontal, 5)
             .padding(.vertical, 2)
             .background(Theme.orange.opacity(0.2))
@@ -154,7 +154,7 @@ struct RestockAlertsBox: View {
             Picker("Tier", selection: $tier) {
                 ForEach(AlertTier.allCases, id: \.self) { Text($0.name).tag($0) }
             }
-            .pickerStyle(.segmented)
+            .adaptiveSegmented()
             if tier == .oneChain {
                 Picker("Chain", selection: $chain) {
                     ForEach(LocalStore.allCases.filter(\.isBigStore), id: \.self) { Text($0.rawValue).tag($0) }

@@ -36,7 +36,7 @@ struct WalletView: View {
                             Text("Yours ·\u{00A0}\(money(store.personalCash))").tag(false)
                             Text("Business ·\u{00A0}\(money(store.businessCash))").tag(true)
                         }
-                        .pickerStyle(.segmented)
+                        .adaptiveSegmented()
                         .padding(.top, 4)
                     }
                 }
@@ -80,7 +80,7 @@ struct WalletView: View {
                         Text("Week").tag(false)
                         Text("Month").tag(true)
                     }
-                    .pickerStyle(.segmented)
+                    .adaptiveSegmented()
                     HStack(spacing: 0) {
                         StatCell(label: "Money in", value: money(moneyIn), color: Theme.green)
                         StatCell(label: "Money out", value: money(moneyOut), color: Theme.orange)
@@ -189,7 +189,7 @@ extension WalletView {
             ZoomLink(to: .loans) {
                 Text("Loans and the pawn shop").frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedTap)
         }
     }
 
@@ -223,7 +223,7 @@ extension WalletView {
                 Text("Premiums paid \(money(policy.premiumsPaid)) ·\u{00A0}Payouts \(money(policy.payouts))")
                     .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 Button("Cancel the policy") { store.cancelInsurance() }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
             } else {
                 Button("Sign up ·\u{00A0}\(money(store.insurancePremium))") { store.signInsurance() }
                     .primaryButton()

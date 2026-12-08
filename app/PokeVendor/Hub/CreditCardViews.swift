@@ -37,19 +37,19 @@ struct CreditCardBox: View {
                 VStack(spacing: 8) {
                     if minimum >= 0.01 {
                         Button("Pay the minimum ·\u{00A0}\(money(minimum))") { store.payCard(minimum) }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.borderedTap)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .disabled(cash < 0.01)
                     }
                     if statement >= 0.01, statement > minimum + 0.005 {
                         Button("Pay the statement ·\u{00A0}\(money(statement))") { store.payCard(statement) }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.borderedTap)
                             .tint(Theme.green)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .disabled(cash < 0.01)
                     }
                     Button("Pay it all ·\u{00A0}\(money(card.owed))") { store.payCard(card.owed) }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                         .tint(Theme.green)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .disabled(cash < 0.01)
@@ -62,7 +62,7 @@ struct CreditCardBox: View {
                 Picker("Autopay", selection: Binding(get: { card.autopay }, set: { store.setCardAutopay($0) })) {
                     ForEach(CardAutopay.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                 }
-                .pickerStyle(.segmented)
+                .adaptiveSegmented()
                 Text("On the due day, autopay pays what is left of the minimum or the statement, when the cash is enough. Pay the whole statement to keep the grace period: then new buys accrue no interest.")
                     .font(.caption).foregroundStyle(Theme.muted)
             }

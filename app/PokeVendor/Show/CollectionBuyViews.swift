@@ -91,7 +91,7 @@ struct CollectionPanel: View {
                     Button { trading = true } label: {
                         Text("Offer a trade from your table").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .tint(Color(red: 0.7, green: 0.55, blue: 1))
                 }
                 Text(footnote(lot, chosen: chosen, ask: ask, counter: counter))
@@ -274,13 +274,13 @@ struct AdviceButtons: View {
                 Button { withAnimation { session.advise(grade: false) } } label: {
                     Text("Keep it raw").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedTap)
             }
             let price = session.adviceBuyPrice(visitor)
             Button { withAnimation { session.adviseAndBuy() } } label: {
                 Text("Keep it raw. I'll buy it for \(money(price))").frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedTap)
             .tint(Theme.orange)
             .disabled(!store.canAfford(price))
             Button("I'm not sure") { withAnimation { session.decline() } }
@@ -430,7 +430,7 @@ struct EbayLotSheet: View {
                                 Label(listing.asked ? "You asked for more photos" : "Ask for more photos", systemImage: "envelope")
                                     .frame(maxWidth: .infinity)
                             }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.borderedTap)
                             .disabled(listing.asked)
                         }
                         Button {

@@ -44,12 +44,12 @@ struct StoreSealedBuylistBox: View {
                 Text("Off").tag(0.0)
                 ForEach(Balance.sealedBuyRates, id: \.self) { r in Text("\(Int((r * 100).rounded()))%").tag(r) }
             }
-            .pickerStyle(.segmented)
+            .adaptiveSegmented()
             Picker("Sealed budget", selection: Binding(get: { g.sealedBudget },
                                                        set: { store.setSealedBuylist(rate: g.sealedRate, budget: $0) })) {
                 ForEach(Balance.sealedBuyBudgets, id: \.self) { b in Text(money(b)).tag(b) }
             }
-            .pickerStyle(.segmented)
+            .adaptiveSegmented()
             Text("On each open day with a clerk, walk-in customers sell sealed product only. The clerk pays this share of market, in cash, up to the daily budget. A higher share brings more sellers. The clerk does not check for resealed or fake product. Bought items go to Inventory.")
                 .font(.caption)
                 .foregroundStyle(Theme.muted)
@@ -75,7 +75,7 @@ struct StoreConsignmentBox: View {
             Picker("Store cut", selection: Binding(get: { g.consignCut }, set: { store.setConsignment(on: g.consignOn, cut: $0) })) {
                 ForEach(Balance.ownConsignCuts, id: \.self) { c in Text("\(Int((c * 100).rounded()))%").tag(c) }
             }
-            .pickerStyle(.segmented)
+            .adaptiveSegmented()
             if !g.consigned.isEmpty {
                 ForEach(g.consigned) { card in
                     HStack {

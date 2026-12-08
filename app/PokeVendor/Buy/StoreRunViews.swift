@@ -409,7 +409,7 @@ struct StoreRunView: View {
                         Button("Wait for the vendor ·\u{00A0}\(formatHours(gap))") {
                             _ = store.waitForVendor(s, arrival: store.data.hour)
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
@@ -706,7 +706,7 @@ struct BuyInBox: View {
                             Text("mkt \(quoteText(item.goods.seen(item.market), spread: item.goods.quoteSpread))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                             if item.steal {
                                 Text("PRICED TO MOVE")
-                                    .font(.system(size: 9, weight: .bold, design: .monospaced))
+                                    .font(.system(size: 9, weight: .bold))
                                     .padding(.horizontal, 5)
                                     .padding(.vertical, 2)
                                     .background(Theme.green.opacity(0.2))
@@ -753,7 +753,7 @@ struct ConsignBox: View {
                     }
                 }
                 Button("Consign cards") { sheet = true }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
             } else if store.cardStore != nil {
                 Text("We don't consign for the competition. Close your store and the case opens again.").font(.caption).foregroundStyle(Theme.muted)
             } else {
@@ -877,7 +877,7 @@ struct ShopEncounterBox: View {
         } label: {
             Text(title).frame(maxWidth: .infinity)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.borderedTap)
         .tint(tint)
     }
 
@@ -980,7 +980,7 @@ struct PayWithCardToggle: View {
                 Picker("Pay with", selection: Binding(get: { store.cardPayMode }, set: { store.setCardPayMode($0) })) {
                     ForEach(CardPayMode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                 }
-                .pickerStyle(.segmented)
+                .adaptiveSegmented()
                 Text("\(store.cardPayMode.detail) Cash \(money(store.data.cash)) ·\u{00A0}card \(money(card.available)) left.")
                     .font(.caption).foregroundStyle(Theme.muted)
             }

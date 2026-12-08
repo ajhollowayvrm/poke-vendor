@@ -61,14 +61,14 @@ struct VendorStage: View {
                         Button { trading = true } label: {
                             Label("Trade with \(vendor.name)", systemImage: "arrow.left.arrow.right").frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                         .controlSize(.large)
                     }
                     if vendor.kind.buysForCash {
                         Button { selling = true } label: {
                             Label("Sell to \(vendor.name)", systemImage: "dollarsign.circle").frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                         .controlSize(.large)
                     }
                     if let id = vendor.contactID {
@@ -121,7 +121,7 @@ struct VendorStage: View {
                                 Text("\(aisle.rawValue) ·\u{00A0}\(vendor.items.filter { inAisle($0, aisle) && !$0.firstLook }.count)").tag(aisle)
                             }
                         }
-                        .pickerStyle(.segmented)
+                        .adaptiveSegmented()
                     }
                     let shown = vendor.items.filter { inAisle($0, activeTab) && !$0.firstLook }
                     if shown.isEmpty {
@@ -154,7 +154,7 @@ struct VendorStage: View {
             Button { withAnimation(.easeInOut(duration: 0.25)) { session.closeVendor() } } label: {
                 Label("Back to the floor", systemImage: "chevron.left").frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedTap)
             .controlSize(.large)
             .padding(16)
         }

@@ -39,7 +39,7 @@ struct ShortsSection: View {
             Button { starting = true } label: {
                 Label("Start a series", systemImage: "film.stack").frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedTap)
             .disabled(store.scheduledSeriesCount >= Balance.maxSeries)
             Text("\(store.scheduledSeriesCount) of \(Balance.maxSeries) series").font(.caption2).foregroundStyle(Theme.muted)
             if store.followerTier < 2 {
@@ -169,7 +169,7 @@ struct ShortsSection: View {
                 } else {
                     recordButton(.coolStuff)
                     Button("Keep it sealed: post a video") { keepOpen = true }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                         .disabled(store.shortBlock(s, long: false) != nil)
                 }
             case .vlog, .reveal:
@@ -192,7 +192,7 @@ struct ShortsSection: View {
         if prominent {
             button.buttonStyle(.borderedProminent).tint(finale ? Theme.green : .red).disabled(block != nil)
         } else {
-            button.buttonStyle(.bordered).tint(finale ? Theme.green : Theme.cyan).disabled(block != nil)
+            button.buttonStyle(.borderedTap).tint(finale ? Theme.green : Theme.cyan).disabled(block != nil)
         }
         if s.lastEpisodeDay == store.day {
             episodeUp
@@ -213,7 +213,7 @@ struct ShortsSection: View {
             Button("Give away the pile (\(cards.count) card\(cards.count == 1 ? "" : "s"), \(money(value)))") {
                 report(store.startPileGiveaway(s.id))
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedTap)
             .disabled(block != nil)
             if let block { Text(block).font(.caption2).foregroundStyle(Theme.muted) }
             Text("The pile is a promise to your viewers. A card that you keep may come out later.")
@@ -294,7 +294,7 @@ struct ShortsSection: View {
                 }
                 Spacer()
                 Button("Post") { report(store.postVlog(sponsored: sponsored)) }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .disabled(store.shortBlock(store.series(.vlog), long: true) != nil)
             }
         }
@@ -306,7 +306,7 @@ struct ShortsSection: View {
                 }
                 Spacer()
                 Button("Post") { report(store.postReveal(r.id, sponsored: sponsored)) }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .disabled(store.shortBlock(store.series(.reveal), long: false) != nil)
             }
         }
@@ -523,7 +523,7 @@ struct RipEpisodeButtons: View {
             .disabled(block != nil)
             if finale {
                 Button("Post the finale and give the card away") { posted = store.postRipEpisode(rip, giveAway: true) }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .disabled(block != nil || rip.hitCardID == nil)
             }
             if let block { Text(block).font(.caption2).foregroundStyle(Theme.muted) }

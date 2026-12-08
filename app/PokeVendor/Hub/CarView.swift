@@ -59,7 +59,7 @@ struct CarView: View {
                         .primaryButton()
                         .disabled(!store.canAfford(p.repair))
                     Button { confirmScrap = true } label: { Text("Scrap ·\u{00A0}\(money(p.scrap))").frame(maxWidth: .infinity) }
-                        .buttonStyle(.bordered).tint(Theme.orange)
+                        .buttonStyle(.borderedTap).tint(Theme.orange)
                 }
                 .controlSize(.regular)
                 .confirmationDialog("Scrap your \(car.tier.name.lowercased()) for \(money(p.scrap))?", isPresented: $confirmScrap, titleVisibility: .visible) {
@@ -77,7 +77,7 @@ struct CarView: View {
                     .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
             Button { confirmSell = true } label: { Text("Sell the car ·\u{00A0}\(money(store.carSaleValue))").frame(maxWidth: .infinity) }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedTap)
                 .disabled(store.carSellBlock != nil)
                 .confirmationDialog("Sell your \(car.tier.name.lowercased()) for \(money(store.carSaleValue))?", isPresented: $confirmSell, titleVisibility: .visible) {
                     Button("Sell it", role: .destructive) { store.sellCar() }
@@ -96,7 +96,7 @@ struct CarView: View {
             Picker("Travel by", selection: Binding(get: { store.data.life.transit }, set: { store.setTransit($0) })) {
                 ForEach(TransitMode.allCases, id: \.self) { Text($0.name).tag($0) }
             }
-            .pickerStyle(.segmented)
+            .adaptiveSegmented()
             Text("Bus: \(money(Balance.busFare)) a trip, a \(Int(Balance.busWaitMinutes))-minute wait, a walk, and slow trips. It runs from 6 AM to midnight.")
                 .font(.caption).foregroundStyle(Theme.muted)
             Text("Rideshare: \(money(Balance.rideBase)) plus \(money(Balance.ridePerMile)) a mile and \(money(Balance.ridePerMinute)) a minute. Fast, at any hour. After midnight, every trip is a rideshare.")
@@ -150,12 +150,12 @@ struct CarBuySheet: View {
                         Text("Cash and card").tag(false)
                         Text("Car loan").tag(true)
                     }
-                    .pickerStyle(.segmented)
+                    .adaptiveSegmented()
                     if loan {
                         Picker("Term", selection: $term) {
                             ForEach(Balance.carLoanTerms, id: \.self) { Text("\(Int((Double($0) * 28 / 30.4).rounded())) months").tag($0) }
                         }
-                        .pickerStyle(.segmented)
+                        .adaptiveSegmented()
                         let payment = store.carLoanPayment(tier, term: term)
                         Text("\(money(store.carDownPayment(tier))) down. \(term) payments of \(money(payment)) every 4 weeks at \(percent(store.carLoanAPR)) APR. Total \(money(store.carDownPayment(tier) + payment * Double(term))).")
                             .font(.caption).foregroundStyle(Theme.muted)

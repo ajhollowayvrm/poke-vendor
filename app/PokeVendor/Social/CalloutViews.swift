@@ -34,7 +34,7 @@ struct CalloutCard: View {
             }
             if callout.fallFrom == nil, let onReply {
                 Button { onReply(callout.id) } label: { Text("Reply").frame(maxWidth: .infinity) }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .tint(Theme.orange)
             }
         }

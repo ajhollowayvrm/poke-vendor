@@ -86,7 +86,7 @@ struct MasterSetsSection: View {
                 Button { pickingPokemon = true } label: {
                     Label("New Pokémon", systemImage: "plus").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedTap)
             }
             .controlSize(.large)
             VStack(spacing: 0) {
@@ -328,7 +328,7 @@ struct MasterSetDetailView: View {
                     Button(role: .destructive) { confirmStop = true } label: {
                         Text("Stop this master set").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .tint(Theme.orange)
                     .padding(.top, 8)
                     .confirmationDialog("Stop the \(SetLibrary.set(slug).name) master set?", isPresented: $confirmStop,
@@ -457,7 +457,7 @@ struct ShowcaseSection: View {
                     Text("Table case").tag(false)
                     Text("Store case").tag(true)
                 }
-                .pickerStyle(.segmented)
+                .adaptiveSegmented()
             }
             if showStore {
                 caseView(cards: store.storeShowcaseCards, value: store.storeShowcaseValue,
@@ -475,7 +475,7 @@ struct ShowcaseSection: View {
                                  + "Bring it to a table for more visitors, more whales, and followers. Buy the showcase case "
                                  + "(\(money(Balance.showcaseCost))) in Upgrades. With a store, the store showcase is on the store's Setup tab.")
                     ZoomLink(to: .upgrades) { Text("Open Upgrades") }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                         .padding(.bottom, 16)
                 }
                 .background(Theme.surface)
@@ -531,7 +531,7 @@ struct ShowcaseSection: View {
                         HStack(spacing: 10) {
                             CardRow(card: card)
                             Button("Add") { add(card.id) }
-                                .buttonStyle(.bordered)
+                                .buttonStyle(.borderedTap)
                         }
                         .padding(12)
                         .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }

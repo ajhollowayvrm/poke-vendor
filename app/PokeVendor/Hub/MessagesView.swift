@@ -63,7 +63,7 @@ private struct MessageCard: View {
             HStack {
                 Image(systemName: icon).foregroundStyle(accent)
                 Text(m.sender).font(.subheadline.weight(.semibold))
-                if m.atWork == true { Text("AT WORK").font(.system(size: 9, weight: .bold, design: .monospaced)).foregroundStyle(Theme.muted) }
+                if m.atWork == true { Text("AT WORK").font(.system(size: 9, weight: .bold)).foregroundStyle(Theme.muted) }
                 Spacer()
                 Text(m.expiresDay == store.day ? "Ends today" : "Ends in \(m.expiresDay - store.day) day\(m.expiresDay - store.day == 1 ? "" : "s")")
                     .font(.caption.monospacedDigit())

@@ -94,7 +94,7 @@ struct AuctionConsignSheet: View {
                             Text("\(Int(share * 100))%").tag(Double?.some(share))
                         }
                     }
-                    .pickerStyle(.segmented)
+                    .adaptiveSegmented()
                     Text(reserveShare.map { "It sells only at \(money(market * $0)) or more. If no bid gets there, it comes back, and you pay \(Int(Balance.auctionReserveFee * 100))% of the reserve." }
                          ?? "With no reserve, it sells to the top bid.")
                         .font(.caption).foregroundStyle(Theme.muted)

@@ -21,7 +21,7 @@ struct StashPanel: View {
                       systemImage: "rectangle.stack.badge.person.crop")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedTap)
         } else if visitor.intent == .sell, !visitor.stash.isEmpty {
             stash
         }
@@ -82,7 +82,7 @@ struct StashPanel: View {
                     Button { withAnimation { session.offerOnStash(chosen, price: counter ?? ask, credit: credit) } } label: {
                         Text("Pay \(money(credit ? store.storeCreditOffer(cash: counter ?? ask) : counter ?? ask))").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .disabled(!credit && !store.canAfford(counter ?? ask))
                 }
                 Text("Their price \(money(ask)) for \(chosen.count) item\(chosen.count == 1 ? "" : "s")."

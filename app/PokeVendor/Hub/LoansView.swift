@@ -76,7 +76,7 @@ struct LoansView: View {
                     Text(money(debt.owed)).font(.subheadline.monospaced().weight(.semibold))
                 }
                 Button("Pay \(money(min(debt.owed, max(store.cash, 0))))") { store.payCollection(debt.id, amount: debt.owed) }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .tint(Theme.orange)
                     .disabled(store.cash < 0.01)
             }
@@ -102,11 +102,11 @@ struct LoansView: View {
                         if loan.kind != .payday {
                             let due = min(loan.payment + loan.pastDue, loan.payoff)
                             Button("Pay \(money(due))") { store.payLoan(loan.id, amount: due) }
-                                .buttonStyle(.bordered)
+                                .buttonStyle(.borderedTap)
                                 .disabled(!store.canAffordCash(due))
                         }
                         Button("Pay off ·\u{00A0}\(money(loan.payoff))") { store.payLoan(loan.id, amount: loan.payoff) }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.borderedTap)
                             .tint(Theme.green)
                             .disabled(!store.canAffordCash(loan.payoff))
                     }
@@ -141,7 +141,7 @@ struct LoansView: View {
                 Stepper("Borrow \(money(amount))", value: $paydayAmount, in: 100...max(100, store.paydayCap), step: 100)
                     .font(.subheadline)
                 Button("Take it") { store.takePayday(amount) }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .tint(Theme.orange)
                     .disabled(store.paydayCap < 100)
             }
@@ -173,11 +173,11 @@ struct LoansView: View {
                         .foregroundStyle(ticket.dueDay - store.day < Balance.loanWarningDays ? Theme.orange : Theme.muted)
                     HStack {
                         Button("Get it back") { store.redeemPawn(ticket.id) }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.borderedTap)
                             .tint(Theme.green)
                             .disabled(!store.canAffordCash(ticket.loan + ticket.fee))
                         Button("Pay the fee ·\u{00A0}\(money(ticket.fee))") { store.extendPawn(ticket.id) }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.borderedTap)
                             .disabled(!store.canAffordCash(ticket.fee))
                     }
                 }
@@ -199,7 +199,7 @@ struct LoansView: View {
                         }
                         Spacer()
                         Button("Pawn ·\u{00A0}\(money(store.pawnLoan(market: item.market)))") { pawnNote = store.pawn(item.id) }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.borderedTap)
                     }
                 }
             }
@@ -232,7 +232,7 @@ private struct LoanOfferForm: View {
             Picker("Term", selection: Binding(get: { term }, set: { self.term = $0 })) {
                 ForEach(offer.terms, id: \.self) { Text("\($0) payments").tag($0) }
             }
-            .pickerStyle(.segmented)
+            .adaptiveSegmented()
             HStack(spacing: 0) {
                 StatCell(label: "Every 4 weeks", value: money(payment))
                 StatCell(label: "Interest", value: money(interest), color: Theme.orange)

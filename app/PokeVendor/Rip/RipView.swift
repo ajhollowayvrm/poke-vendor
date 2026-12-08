@@ -567,7 +567,7 @@ struct RipView: View {
                 }
                 .frame(width: 64, height: 38)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedTap)
             .disabled(flipping || model.tuckingID != nil || model.trickDone)
             .accessibilityLabel("Flip the stack")
             if model.mode != .normal {
@@ -601,7 +601,7 @@ struct RipView: View {
             Button { stopRuleShown = true } label: {
                 Image(systemName: "line.3.horizontal.decrease.circle").font(.title3).frame(height: 38)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedTap)
             .accessibilityLabel("Stop rule")
         }
         .overlay(alignment: .top) { noteView }
@@ -633,7 +633,7 @@ struct RipView: View {
             }
             .frame(minWidth: 64, minHeight: 38)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.borderedTap)
         .accessibilityLabel("Rip mode: \(model.mode.label)")
     }
 

@@ -49,7 +49,7 @@ struct TaxBox: View {
                     Tag(text: "HAVE IT", color: Theme.green)
                 } else {
                     Button("Get it ·\u{00A0}\(money(Balance.sellerPermitFee))") { store.getSellerPermit() }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                         .disabled(!store.canAffordCash(Balance.sellerPermitFee))
                 }
             }

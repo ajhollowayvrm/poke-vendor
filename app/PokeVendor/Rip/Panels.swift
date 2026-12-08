@@ -54,7 +54,7 @@ struct TopBar: View {
                 Button(action: onClose) { Image(systemName: "xmark") }
                     .accessibilityLabel("Done")
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedTap)
             .buttonBorderShape(.circle)
             .controlSize(.large)
             Text(model.shownPack != nil ? "Hits only" : model.currentPack?.productName ?? "Booster pack")
@@ -129,7 +129,7 @@ struct CardInfo: View {
                 Text(card?.name ?? " ").font(.headline).lineLimit(1)
                 if card?.isHit == true {
                     Text("HIT")
-                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .font(.system(size: 10, weight: .bold))
                         .padding(.horizontal, 5)
                         .padding(.vertical, 2)
                         .background(Theme.green.opacity(0.2))
@@ -393,7 +393,7 @@ struct SummaryView: View {
                 Button(action: onClose) {
                     Text("See the cards").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedTap)
                 Button(action: model.hasNextPack ? onNext : onDone) {
                     Text(model.hasNextPack ? "Next pack" : "Done").frame(maxWidth: .infinity)
                 }
@@ -511,7 +511,7 @@ struct SummaryView: View {
             }
             .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.borderedTap)
         .disabled(n == 0)
     }
 
@@ -598,7 +598,7 @@ struct SummaryView: View {
                         .foregroundStyle(Theme.cyan)
                 } else {
                     Button("Post this pull: \(best.name)") { posted = model.postPull(best) }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                 }
             }
             if model.shipOrderID == nil { MasterFillBox(model: model) }

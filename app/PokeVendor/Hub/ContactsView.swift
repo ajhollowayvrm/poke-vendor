@@ -189,7 +189,7 @@ struct ContactsView: View {
                 }
             }
             Button { adding = true } label: { Label("Add to the want list", systemImage: "plus").frame(maxWidth: .infinity) }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedTap)
                 .disabled(store.data.wantList.count >= Balance.wantListSize)
         }
     }
@@ -279,7 +279,7 @@ struct AddWantSheet: View {
                     Text("Cards").tag(false)
                     Text("Sealed").tag(true)
                 }
-                .pickerStyle(.segmented)
+                .adaptiveSegmented()
                 if !sealed {
                     TextField("Card name, for example Umbreon", text: $cardName)
                         .textInputAutocapitalization(.words)

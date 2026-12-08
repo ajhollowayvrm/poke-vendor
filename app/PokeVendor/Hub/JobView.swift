@@ -51,7 +51,7 @@ struct JobView: View {
                 .disabled(block != nil)
                 if let block { Text(block).font(.caption).foregroundStyle(Theme.muted) }
             } else {
-                Button("Sign up ·\u{00A0}free") { store.joinDeliveryApp() }.buttonStyle(.bordered)
+                Button("Sign up ·\u{00A0}free") { store.joinDeliveryApp() }.buttonStyle(.borderedTap)
             }
         }
     }
@@ -69,7 +69,7 @@ struct JobView: View {
                 Text("Days worked here: \(store.data.jobState.daysWorked[store.data.jobIndex ?? -1] ?? 0).")
                     .font(.caption).foregroundStyle(Theme.muted)
                 Button("Quit", role: .destructive) { confirmQuit = true }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .tint(Theme.orange)
             } else {
                 Text("No job. Apply on the board below. Rent is still due every 4 weeks.").font(.subheadline).foregroundStyle(Theme.orange)

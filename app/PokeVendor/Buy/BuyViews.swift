@@ -17,7 +17,7 @@ struct BuyView: View {
                     Text("Online").tag(false)
                     Text("Local").tag(true)
                 }
-                .pickerStyle(.segmented)
+                .adaptiveSegmented()
                 // The account that online buys and auction bids pay from (Model/BusinessAccount.swift, buyAccount).
                 if !local, store.hasBusinessAccount || store.hasCard {
                     VStack(alignment: .leading, spacing: 6) {
@@ -30,7 +30,7 @@ struct BuyView: View {
                                 Text("Card").tag(MoneyAccount.card)
                             }
                         }
-                        .pickerStyle(.segmented)
+                        .adaptiveSegmented()
                         // The amounts sit under the picker: three amounts do not fit in the segments.
                         Text("Cash \(money(store.personalCash))"
                              + (store.hasBusinessAccount ? " ·\u{00A0}Business \(money(store.businessCash))" : "")

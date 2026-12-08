@@ -49,7 +49,7 @@ struct CardStoreView: View {
                     Picker("Section", selection: $tab) {
                         ForEach(StoreTab.allCases, id: \.self) { t in Text(t.rawValue).tag(t) }
                     }
-                    .pickerStyle(.segmented)
+                    .adaptiveSegmented()
                     switch tab {
                     case .today:
                         if store.openingInProgress { OpeningBox() }
@@ -191,7 +191,7 @@ struct CardStoreView: View {
                     Text("\(t) periods").tag(t)
                 }
             }
-            .pickerStyle(.segmented)
+            .adaptiveSegmented()
             VStack(alignment: .leading, spacing: 4) {
                 leaseLine("Rent", "A period is 28 days. \(termDiscountText)")
                 leaseLine("Deposit", "The landlord gives it back when you close in the notice window. It is lost when you close sooner.")
@@ -204,7 +204,7 @@ struct CardStoreView: View {
             Picker("Seed", selection: $seed) {
                 ForEach(Balance.accountSeeds, id: \.self) { a in Text(money(a)).tag(a) }
             }
-            .pickerStyle(.segmented)
+            .adaptiveSegmented()
             Text("The store gets its own bank account. You pay the cost to sign into it, plus this much to run on. After that, store sales go in, and rent, wages, and other store bills come out. A bill that it cannot pay fails, so start with enough for the second rent.")
                 .font(.caption).foregroundStyle(Theme.muted)
             Toggle("Take an investor", isOn: $withInvestor).font(.subheadline)
@@ -369,7 +369,7 @@ struct CardStoreView: View {
                     selectingShelf.toggle()
                     shelfPick = []
                 } label: { Text(selectingShelf ? "Done" : "Select").frame(maxWidth: .infinity) }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .disabled(all.isEmpty)
             }
             if all.isEmpty {
@@ -378,7 +378,7 @@ struct CardStoreView: View {
                 Picker("Kind", selection: $shelfKind) {
                     ForEach(ShelfKind.allCases, id: \.self) { k in Text(k.rawValue).tag(k) }
                 }
-                .pickerStyle(.segmented)
+                .adaptiveSegmented()
             }
             if selectingShelf { shelfActions(items) }
             onlineBox(items, stock: stock.cards)
@@ -415,7 +415,7 @@ struct CardStoreView: View {
                     onlineSheet = SellRequest(ids: ids, startAll: true, channel: raw > 0 ? .tcgplayer : .ebay)
                 }
             } label: { Text("List all \(open.count) online").frame(maxWidth: .infinity) }
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedTap)
             .confirmationDialog("Where do these go?", isPresented: Binding(isPresent: $listAllMixed), titleVisibility: .visible,
                                 presenting: listAllMixed) { ids in
                 Button("Raw singles on TCGplayer, slabs on eBay") { onlineSheet = SellRequest(ids: ids, startAll: true, split: true) }
@@ -464,7 +464,7 @@ struct CardStoreView: View {
                     onlineSheet = SellRequest(ids: unlisted, startAll: true)
                     shelfPick = []
                 } label: { Text("List \(unlisted.count) online").lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity) }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedTap)
                 .disabled(unlisted.isEmpty)
             }
             HStack(spacing: 8) {
@@ -472,7 +472,7 @@ struct CardStoreView: View {
                     store.markDown(Array(ids))
                     shelfPick = []
                 } label: { Text("Clearance \(Int(Balance.clearanceFactor * 100))%").lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity) }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedTap)
                 .tint(Theme.orange)
                 .disabled(ids.isEmpty)
                 Menu {
@@ -483,7 +483,7 @@ struct CardStoreView: View {
                 } label: {
                     Text("Slab price ·\u{00A0}\(slabs.count)").lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedTap)
                 .disabled(slabs.isEmpty)
             }
             // A sealed product on the shelf breaks into loose packs (docs/38-loose-packs-and-straight-buys.md).
@@ -493,7 +493,7 @@ struct CardStoreView: View {
                 Button { confirmShelfBreak = true } label: {
                     Text("Break \(breakable.count) into packs").lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedTap)
                 .disabled(breakable.isEmpty)
                 .confirmationDialog(store.breakTitle(breakable), isPresented: $confirmShelfBreak, titleVisibility: .visible) {
                     Button("Break into packs", role: .destructive) {
@@ -650,12 +650,12 @@ struct CardStoreView: View {
             Picker("Singles", selection: Binding(get: { s.singlesPrice }, set: { store.setSinglesPrice($0) })) {
                 ForEach(Balance.storePrices, id: \.self) { p in Text(Self.percent(p)).tag(p) }
             }
-            .pickerStyle(.segmented)
+            .adaptiveSegmented()
             Text("SEALED").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted).padding(.top, 4)
             Picker("Sealed", selection: Binding(get: { s.sealedPrice }, set: { store.setSealedPrice($0) })) {
                 ForEach(Balance.storeSealedPrices, id: \.self) { p in Text(Self.percent(p)).tag(p) }
             }
-            .pickerStyle(.segmented)
+            .adaptiveSegmented()
             // Loose packs have their own price (docs/38-loose-packs-and-straight-buys.md).
             HStack {
                 Text("Loose packs").font(.subheadline)
@@ -797,12 +797,12 @@ struct CardStoreView: View {
                 Text("Off").tag(0.0)
                 ForEach(Balance.buylistRates, id: \.self) { r in Text("\(Int((r * 100).rounded()))%").tag(r) }
             }
-            .pickerStyle(.segmented)
+            .adaptiveSegmented()
             Picker("Budget", selection: Binding(get: { src.buylistBudget },
                                                 set: { store.setBuylist(rate: src.buylistRate, budget: $0, offerCredit: src.offerCredit) })) {
                 ForEach(Balance.buylistBudgets, id: \.self) { b in Text(money(b)).tag(b) }
             }
-            .pickerStyle(.segmented)
+            .adaptiveSegmented()
             Toggle(isOn: Binding(get: { src.offerCredit },
                                  set: { store.setBuylist(rate: src.buylistRate, budget: src.buylistBudget, offerCredit: $0) })) {
                 Text("The clerk offers store credit at \(Int((Balance.creditBonus * 100).rounded()))% of the cash offer")
@@ -828,7 +828,7 @@ struct CardStoreView: View {
                     .primaryButton()
                     .disabled(groups.isEmpty)
                 Button { store.takeBulkBack() } label: { Text("Take the box back").frame(maxWidth: .infinity) }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .disabled(src.bulkBox.isEmpty)
             }
             Text("Small-budget customers buy handfuls of \(Balance.bulkHandful.lowerBound) to \(Balance.bulkHandful.upperBound) cards at \(money(Balance.bulkBoxPrice)) each.")
@@ -873,9 +873,9 @@ struct CardStoreView: View {
                 Text("You accepted this rent.").font(.caption).foregroundStyle(Theme.muted)
             } else {
                 HStack {
-                    Button("Accept") { store.acceptLeaseOffer() }.buttonStyle(.bordered)
-                    Button("Negotiate") { offerResult = store.negotiateLeaseOffer() }.buttonStyle(.bordered).disabled(offer.negotiated)
-                    Button("Leave", role: .destructive) { closing = true }.buttonStyle(.bordered).disabled(store.leaseBuyout(s) > 0)
+                    Button("Accept") { store.acceptLeaseOffer() }.buttonStyle(.borderedTap)
+                    Button("Negotiate") { offerResult = store.negotiateLeaseOffer() }.buttonStyle(.borderedTap).disabled(offer.negotiated)
+                    Button("Leave", role: .destructive) { closing = true }.buttonStyle(.borderedTap).disabled(store.leaseBuyout(s) > 0)
                 }
                 Text(offer.negotiated ? "You tried to negotiate once." : "Negotiate once: the chance is \(Int((Balance.leaseNegotiateChance * 100).rounded()))%, and \(Int((Balance.leaseNegotiateYearStep * 100).rounded()))% more for each full year in the space. A win cuts the rise by half.")
                     .font(.caption).foregroundStyle(Theme.muted)
@@ -918,7 +918,7 @@ struct CardStoreView: View {
                 .font(.caption)
                 .foregroundStyle(Theme.muted)
             Button("Close the store", role: .destructive) { closing = true }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedTap)
         }
     }
 }
@@ -964,7 +964,7 @@ struct StockShelvesSheet: View {
                             Label("Quick pick \(quick.ids.count) single\(quick.ids.count == 1 ? "" : "s")", systemImage: "bolt.fill")
                                 .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                         .disabled(quick.ids.isEmpty)
                         Text("Keeps \(quick.kept) card\(quick.kept == 1 ? "" : "s") home for grading: Near Mint, centered by eye, and \(money(Balance.gradeKeepPSA10)) or more in a PSA 10. Then the most valuable singles go in first, up to the free card slots.")
                             .font(.caption)

@@ -75,7 +75,7 @@ struct StatusBox: View {
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(Theme.muted)
                     Button("Take it back") { store.endConsignment(id) }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                 }
             case .inStore(let since):
                 VStack(alignment: .leading, spacing: 6) {
@@ -89,7 +89,7 @@ struct StatusBox: View {
                     }
                     StoreShelfControls(id: id, ids: Array(copies.prefix(n)), sheet: $onlineSheet)
                     Button(n > 1 ? "Take \(n) back" : "Take it back") { store.takeBackFromStore(Set(copies.prefix(n))) }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                 }
             case .soldToViewer:
                 Text("Sold to a viewer on Rip & Ship. It ships to them.").font(.subheadline)
@@ -106,7 +106,7 @@ struct StatusBox: View {
                     if let block = store.restockBlock(r.spot) {
                         Text(block + " and take it back.").font(.caption).foregroundStyle(Theme.muted)
                     } else {
-                        Button("Take it back") { store.takeFromRental([id], spot: r.spot) }.buttonStyle(.bordered)
+                        Button("Take it back") { store.takeFromRental([id], spot: r.spot) }.buttonStyle(.borderedTap)
                     }
                 }
             case .onHold(let since, let start):
@@ -117,7 +117,7 @@ struct StatusBox: View {
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(HoldChange.color(now - start))
                     Button("Leave hold") { store.releaseHold([id]) }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                 }
             case .inGiveaway(let end):
                 VStack(alignment: .leading, spacing: 6) {
@@ -127,7 +127,7 @@ struct StatusBox: View {
                     }
                     Text("A cancelled giveaway costs trust, and every follower it brought leaves.").font(.caption).foregroundStyle(Theme.muted)
                     Button("Cancel the giveaway") { store.cancelGiveaway(); Haptics.loss() }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                         .tint(Theme.orange)
                 }
             case .inGiveawayPile:
@@ -136,14 +136,14 @@ struct StatusBox: View {
                     Text("If you take it back, your viewers may notice. A dear card is more likely to come out.")
                         .font(.caption).foregroundStyle(Theme.muted)
                     Button("Take it back") { store.takeBackFromPile(id); Haptics.loss() }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                         .tint(Theme.orange)
                 }
             case .inPsaBox:
                 VStack(alignment: .leading, spacing: 6) {
                     Text("In your grading box ·\u{00A0}\(store.psaBox.count) card\(store.psaBox.count == 1 ? "" : "s") for the next grading order").font(.subheadline)
                     Button("Take it out") { store.removeFromPsaBox([id]) }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                 }
             case .atAuctionHouse(let a):
                 VStack(alignment: .leading, spacing: 6) {
@@ -166,7 +166,7 @@ struct StatusBox: View {
                     }
                     if listing.auctionEndDay == nil {
                         Button("Remove listing") { store.removeListing(id) }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.borderedTap)
                     }
                 }
             }
@@ -276,7 +276,7 @@ struct CardDetailView: View {
                         Banner(text: "You know this card is a fake. It is worth nothing. If you sell it and the buyer finds out, it is a scam.",
                                color: .red)
                         Button("Throw it away") { store.discardFake(card.id) }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.borderedTap)
                             .tint(.red)
                             .disabled(!free)
                     }
@@ -448,7 +448,7 @@ struct ConditionBox: View {
                         }
                         .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .disabled(!store.canAfford(next.cost))
                     .padding(.top, 4)
                 }
@@ -508,7 +508,7 @@ struct AuthenticityBox: View {
                         Button("Mark it as a fake") {
                             if sealed { store.markFakeKnown(sealedID: cardID) } else { store.markFakeKnown(cardID: cardID) }
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                         .tint(.red)
                     }
                 } else if !sealed {
@@ -518,7 +518,7 @@ struct AuthenticityBox: View {
                     Button("Authenticate ·\u{00A0}\(money(Balance.authenticationFee)) ·\u{00A0}\(Balance.authenticationDays) days") {
                         store.authenticate([cardID])
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .disabled(status != nil || !store.canAfford(Balance.authenticationFee))
                 } else {
                     Text("A resealed product shows itself when you open it. Every pack inside is filler.")
@@ -529,7 +529,7 @@ struct AuthenticityBox: View {
                     Button("I'm sure it's fake") {
                         if sealed { store.markFakeKnown(sealedID: cardID) } else { store.markFakeKnown(cardID: cardID) }
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .tint(Theme.orange)
                 }
             }
@@ -652,7 +652,7 @@ struct SealedDetailView: View {
                         Banner(text: "You know this product is resealed. It is worth nothing. If you sell it and the buyer finds out, it is a scam.",
                                color: .red)
                         Button("Throw it away") { store.discardFake(item.id) }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.borderedTap)
                             .tint(.red)
                             .disabled(item.status != nil)
                     }

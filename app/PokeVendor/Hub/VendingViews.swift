@@ -76,7 +76,7 @@ private struct MachineBox: View {
                             .disabled(store.slot(for: host.visitHours, at: .vending(host)) == nil)
                     }
                     Button("Bring home") { store.pullMachine(machine.id) }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                         .disabled(store.slot(for: host.visitHours, at: .vending(host)) == nil)
                 }
                 .controlSize(.large)
@@ -102,7 +102,7 @@ private struct MachineBox: View {
                         Text("Owned").font(.caption.monospacedDigit()).foregroundStyle(Theme.green)
                     } else {
                         Button(money(addOn.cost)) { store.buyAddOn(addOn, for: machine.id) }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.borderedTap)
                             .disabled(!store.canAfford(addOn.cost))
                     }
                 }
@@ -156,14 +156,14 @@ struct RestockSheet: View {
                         Picker("Prices", selection: Binding(get: { m.priceMarkup }, set: { store.setVendMarkup(machineID, markup: $0) })) {
                             ForEach(Balance.vendMarkups, id: \.self) { Text("\(Int((($0 - 1) * 100).rounded()))% over").tag($0) }
                         }
-                        .pickerStyle(.segmented)
+                        .adaptiveSegmented()
                         ForEach(m.stock) { v in
                             HStack {
                                 Text(v.item.name).font(.subheadline).lineLimit(2)
                                 Spacer()
                                 Text(money(v.price)).font(.caption.monospaced())
                                 Button("Out") { store.unstockMachine(machineID, item: v.id) }
-                                    .buttonStyle(.bordered)
+                                    .buttonStyle(.borderedTap)
                             }
                         }
                     }

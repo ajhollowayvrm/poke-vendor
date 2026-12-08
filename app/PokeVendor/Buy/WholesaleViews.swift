@@ -127,7 +127,7 @@ struct WholesaleView: View {
                 Text(store.pushWaitUntil.map { "Push for more allocation ·\u{00A0}wait until day \($0 + 1)" } ?? "Push for more allocation (−\(Balance.pushCost))")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedTap)
             .disabled(hot.isEmpty || store.pushWaitUntil != nil)
         }
     }

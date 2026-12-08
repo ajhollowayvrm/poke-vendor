@@ -160,7 +160,7 @@ struct LevelBadge: View {
         case .friend: Color(red: 1, green: 0.8, blue: 0.3)
         }
         Text(level.rawValue.uppercased())
-            .font(.system(size: 9, weight: .bold, design: .monospaced))
+            .font(.system(size: 9, weight: .bold))
             .padding(.horizontal, 5)
             .padding(.vertical, 2)
             .background(color.opacity(0.18))

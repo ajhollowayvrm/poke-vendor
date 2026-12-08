@@ -371,7 +371,7 @@ struct UnboxView: View {
                 Button(action: onDone) {
                     Text("Done for now").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedTap)
                 Button { choose(0) } label: {
                     Text("Rip packs (\(packSlugs.count))").frame(maxWidth: .infinity)
                 }

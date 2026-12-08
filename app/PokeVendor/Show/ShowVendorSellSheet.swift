@@ -80,7 +80,7 @@ struct VendorSellSheet: View {
                 }
                 HStack(spacing: 10) {
                     Button { counterTotal = nil } label: { Text("Walk away").frame(maxWidth: .infinity) }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                     Button { accept(vendor) } label: { Text("Accept").frame(maxWidth: .infinity) }
                         .primaryButton()
                 }

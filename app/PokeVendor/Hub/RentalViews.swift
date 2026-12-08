@@ -48,9 +48,9 @@ struct RentalBox: View {
                 Text("Sold \(r.sold) for \(money(r.revenue)) so far.").font(.caption).foregroundStyle(Theme.muted)
                 HStack {
                     Button("Stock items") { stocking = true }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                         .disabled(store.restockBlock(spot) != nil)
-                    if !inRun { ZoomLink(to: .rentals) { Text("Prices and items") }.buttonStyle(.bordered) }
+                    if !inRun { ZoomLink(to: .rentals) { Text("Prices and items") }.buttonStyle(.borderedTap) }
                 }
                 if let block = store.restockBlock(spot) { Text(block).font(.caption).foregroundStyle(Theme.muted) }
             } else {
@@ -160,7 +160,7 @@ struct RentalsView: View {
                             if let block = store.restockBlock(spot) { Text(block + ".").font(.caption).foregroundStyle(Theme.muted) }
                             if store.restockBlock(spot) == nil {
                                 Button("End the rental") { endSpot = spot }
-                                    .buttonStyle(.bordered)
+                                    .buttonStyle(.borderedTap)
                                     .tint(Theme.orange)
                             }
                         } else {

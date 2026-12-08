@@ -74,7 +74,7 @@ struct SettingsView: View {
                 Picker("Rip mode", selection: Binding(get: { store.data.settings.ripMode }, set: { store.setRipMode($0) })) {
                     ForEach(RipMode.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
-                .pickerStyle(.segmented)
+                .adaptiveSegmented()
                 Text(store.data.settings.ripMode.detail).font(.caption).foregroundStyle(Theme.muted)
             } header: {
                 Text("Default rip mode")

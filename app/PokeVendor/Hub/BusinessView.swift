@@ -237,7 +237,7 @@ struct MarketingBox: View {
                     Picker("Budget", selection: $socialLevel) {
                         ForEach(0..<3, id: \.self) { Text(money(Balance.mktSocial[$0])).tag($0) }
                     }
-                    .pickerStyle(.segmented)
+                    .adaptiveSegmented()
                     .frame(maxWidth: 200)
                 }
                 if let c = running {
@@ -419,7 +419,7 @@ struct InvestorBox: View {
                 Text("Invested \(money(inv.invested)). Takes \(Int(inv.share * 100))% of each profitable month. Paid so far: \(money(inv.paidOut)).")
                     .font(.caption)
                 Button("Buy them out ·\u{00A0}\(money(store.investorBuyoutCost))") { store.buyOutInvestor() }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .disabled(!store.bizAfford(store.investorBuyoutCost))
             }
         }
@@ -442,7 +442,7 @@ struct StaffList: View {
             ForEach(store.staff) { e in employeeRow(e, hired: true) }
             if store.stockCountVisible { stockCount }
             Button(showCandidates ? "Hide candidates" : "Candidates this week (\(store.candidates.count))") { showCandidates.toggle() }
-                .buttonStyle(.bordered).font(.caption)
+                .buttonStyle(.borderedTap).font(.caption)
             if showCandidates {
                 ForEach(store.candidates) { e in employeeRow(e, hired: false) }
                 Text("New candidates come each Monday. A manager brings \(Int(((Balance.managerEventPlayers - 1) * 100).rounded()))% more event players and watches the others. Up to \(Balance.staffMax) staff.")
@@ -558,7 +558,7 @@ struct DecisionCard: View {
                 Text(d.kind.text).font(.subheadline)
                 HStack {
                     Button(d.kind.yes) { store.answerDecision(true) }.primaryButton()
-                    Button(d.kind.no) { store.answerDecision(false) }.buttonStyle(.bordered)
+                    Button(d.kind.no) { store.answerDecision(false) }.buttonStyle(.borderedTap)
                 }
                 Text("If you do not choose today, the second choice happens.").font(.caption2).foregroundStyle(Theme.muted)
             }
@@ -607,7 +607,7 @@ struct FloorBox: View {
                 }
                 let marked = dead.filter { !store.isOnClearance($0.id) }
                 if !marked.isEmpty {
-                    Button("Mark down \(marked.count)") { store.markDown(marked.map(\.id)) }.buttonStyle(.bordered).font(.caption)
+                    Button("Mark down \(marked.count)") { store.markDown(marked.map(\.id)) }.buttonStyle(.borderedTap).font(.caption)
                 }
             }
         }

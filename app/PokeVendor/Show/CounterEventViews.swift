@@ -184,7 +184,7 @@ struct CounterEventPanel: View {
                         }
                         .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                 }
             }
             hint("The credit goes toward the item. They pay the rest in cash, or keep the extra as store credit. Under their lowest rate, they ask once for more.")
@@ -224,7 +224,7 @@ struct CounterEventPanel: View {
                     .tint(tint)
             } else {
                 Button { withAnimation { action() } } label: { Text(title).frame(maxWidth: .infinity) }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .tint(tint)
             }
         }

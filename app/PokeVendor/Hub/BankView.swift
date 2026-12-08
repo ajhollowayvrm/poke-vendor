@@ -75,7 +75,7 @@ private struct SavingsBox: View {
                         .primaryButton()
                         .disabled(store.transferBlock(amount, kind: kind, toSavings: true) != nil)
                     Button { move(toSavings: false) } label: { Text("Move to checking").frame(maxWidth: .infinity) }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                         .disabled(store.transferBlock(amount, kind: kind, toSavings: false) != nil)
                 }
                 .controlSize(.regular)

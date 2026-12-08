@@ -34,7 +34,7 @@ struct BusinessAccountBox: View {
             Picker("Amount", selection: $amount) {
                 ForEach(Balance.accountTransferSteps, id: \.self) { a in Text(money(a)).tag(a) }
             }
-            .pickerStyle(.segmented)
+            .adaptiveSegmented()
             HStack(spacing: 8) {
                 Button { store.moveToBusiness(amount) } label: {
                     Text("Move in \(money(min(amount, store.personalCash)))").lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity)
@@ -44,7 +44,7 @@ struct BusinessAccountBox: View {
                 Button { store.payYourself(amount) } label: {
                     Text("Pay yourself \(money(min(amount, store.businessCash)))").lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedTap)
                 .disabled(store.businessCash < 0.01)
             }
             Text("Store sales, the counter, the buylist, and the distributor use the business account. So do rent, wages, overhead, marketing, fixtures, and events. Shows, eBay, rips, and everything else use your own cash. If a move is more than an account has, all of it moves.")
@@ -108,7 +108,7 @@ struct BillsBox: View {
                     Text("Pay from yours ·\u{00A0}\(money(store.personalCash))").tag(MoneyAccount.personal)
                     Text("Business ·\u{00A0}\(money(store.businessCash))").tag(MoneyAccount.business)
                 }
-                .pickerStyle(.segmented)
+                .adaptiveSegmented()
             }
             ForEach(bills) { bill in
                 VStack(alignment: .leading, spacing: 4) {
@@ -152,7 +152,7 @@ struct BillsBox: View {
                     if store.hasBusinessAccount { Text("Business").tag(MoneyAccount.business) }
                     if store.hasCard { Text("Card").tag(MoneyAccount.card) }
                 }
-                .pickerStyle(.segmented)
+                .adaptiveSegmented()
                 Text("PSA's bills when the grades come back, and the fees of CGC and BGS when the cards go in.")
                     .font(.caption).foregroundStyle(Theme.muted)
             }

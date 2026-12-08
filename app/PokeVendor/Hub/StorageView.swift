@@ -74,13 +74,13 @@ struct StorageView: View {
                             Text("\(size.capacity) spaces ·\u{00A0}\(money(size.rent))/mo").font(.caption.monospacedDigit())
                         }
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .disabledWhy(store.storageUsed > size.capacity ? "Your \(store.storageUsed) items do not fit in \(size.capacity) spaces." : nil)
                 }
             }
             if store.storageSize != nil {
                 Button("End the rental", role: .destructive) { confirmEnd = true }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .tint(.red)
                     .disabled(store.hasItemsInStorage)
                 if store.hasItemsInStorage {
@@ -161,7 +161,7 @@ struct StorageView: View {
             }
             if store.atStorageToday, items.count > 1 {
                 Button("\(move) all") { _ = action(Set(items.flatMap(\.ids))) }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .font(.caption)
             }
             ForEach(items) { row in

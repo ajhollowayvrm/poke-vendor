@@ -162,7 +162,7 @@ struct GoodsDetailSheet: View {
             }
             if let ask {
                 Button(item.askedForDeal ? "Asked" : "Ask for a deal", action: ask)
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .disabled(item.askedForDeal)
             }
         }

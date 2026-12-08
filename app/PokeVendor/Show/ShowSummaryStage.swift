@@ -110,7 +110,7 @@ struct VlogButton: View {
             } else if !session.vlogPosted {
                 let block = store.shortBlock(store.series(.vlog), long: true)
                 Button("Post a show vlog") { posted = session.postVlog() }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .disabled(block != nil)
                 if let block {
                     Text(block)

@@ -62,6 +62,45 @@ private struct PrimaryButtonStyle: ViewModifier {
     }
 }
 
+/// The bordered button with a hit area of at least 44 pt high (50 pt at the large control size). It takes the color from `.tint`
+/// and shows a destructive role in red.
+struct BorderedTapStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.controlSize) private var controlSize
+
+    func makeBody(configuration: Configuration) -> some View {
+        let large = controlSize == .large
+        configuration.label
+            .padding(.horizontal, large ? 20 : 14)
+            .frame(minWidth: 44, minHeight: large ? 50 : 44)
+            .foregroundStyle(configuration.role == .destructive ? AnyShapeStyle(Color.red) : AnyShapeStyle(.tint))
+            .background(Capsule().fill(configuration.role == .destructive ? AnyShapeStyle(Color.red.opacity(0.2)) : AnyShapeStyle(.tint.opacity(0.2))))
+            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.45)
+            .contentShape(Rectangle())
+    }
+}
+
+extension ButtonStyle where Self == BorderedTapStyle {
+    static var borderedTap: BorderedTapStyle { BorderedTapStyle() }
+}
+
+/// A segmented picker that becomes a menu picker at accessibility text sizes, where segments do not fit.
+private struct AdaptiveSegmented: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var size
+
+    func body(content: Content) -> some View {
+        if size.isAccessibilitySize {
+            content.pickerStyle(.menu)
+        } else {
+            content.pickerStyle(.segmented)
+        }
+    }
+}
+
+extension View {
+    func adaptiveSegmented() -> some View { modifier(AdaptiveSegmented()) }
+}
+
 /// A small pill button. It looks small, and its hit area is at least 44 pt high and wide.
 /// It takes the color from `.tint`. `prominent` fills the pill and sets black text.
 struct PillStyle: ButtonStyle {
@@ -175,7 +214,7 @@ struct LateNightChoice: View {
             Text(message).font(.caption).foregroundStyle(Theme.muted)
             HStack(spacing: 8) {
                 Button("Start tired") { store.chooseMorning(sleepIn: false) }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
                     .tint(Theme.orange)
                 Button("Sleep in until \(GameStore.clock(Balance.dayStart + lateHours))") { store.chooseMorning(sleepIn: true) }
                     .primaryButton()

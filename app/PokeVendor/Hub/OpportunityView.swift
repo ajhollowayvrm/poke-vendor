@@ -61,7 +61,7 @@ struct OpportunityView: View {
                         } label: {
                             Text("Ignore").frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                         .controlSize(.large)
                     }
                     Text("Surprise opportunities come 1 or 2 times a month, with a day of notice at most. They do not wait.")

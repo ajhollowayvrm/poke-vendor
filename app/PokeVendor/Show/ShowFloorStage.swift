@@ -30,7 +30,7 @@ struct FloorStage: View {
                     VStack(spacing: 8) {
                         DealButtons(session: session, visitor: approach, part: .pinned)
                         Button(approach.intent == .sell ? "Pass" : "Decline") { withAnimation { session.decline() } }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.borderedTap)
                             .controlSize(.large)
                             .padding(.horizontal, 16)
                             .padding(.bottom, 12)
@@ -101,7 +101,7 @@ private struct FloorList: View {
                                     LevelBadge(level: store.level(id))
                                 }
                                 if vendor.visited {
-                                    Text("SEEN").font(.system(size: 9, weight: .bold, design: .monospaced)).foregroundStyle(Theme.muted)
+                                    Text("SEEN").font(.system(size: 9, weight: .bold)).foregroundStyle(Theme.muted)
                                 }
                                 Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.muted)
                             }

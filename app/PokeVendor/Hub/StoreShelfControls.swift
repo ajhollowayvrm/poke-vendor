@@ -38,7 +38,7 @@ struct StoreShelfControls: View {
                 // A running auction cannot come down, as on eBay.
                 if listing.auctionEndDay == nil {
                     Button("Remove online listing") { store.removeOnlineListing(id) }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedTap)
                 }
             } else if store.card(id)?.inShowcase == true {
                 // A store showcase card sells at the store only (Model/Showcase.swift).
@@ -50,7 +50,7 @@ struct StoreShelfControls: View {
                 }
                 let list = ids.isEmpty ? [id] : ids
                 Button(list.count > 1 ? "List \(list.count) online too" : "List online too") { sheet = SellRequest(ids: Set(list), startAll: false) }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedTap)
             }
         }
     }

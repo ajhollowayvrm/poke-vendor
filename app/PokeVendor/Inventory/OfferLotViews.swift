@@ -196,7 +196,7 @@ struct LotSheet: View {
                         Text("eBay").tag(Listing.Channel.ebay)
                         Text("Facebook Marketplace").tag(Listing.Channel.facebook)
                     }
-                    .pickerStyle(.segmented)
+                    .adaptiveSegmented()
                     Text(channel == .ebay
                          ? "One listing, one shipment. eBay fees apply to the whole price."
                          : "Cash, no fees, no shipping. The buyer takes the whole lot. No meetup in this version: the sale happens at End Day.")

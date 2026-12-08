@@ -143,7 +143,7 @@ struct InventoryView: View {
                 Picker("Section", selection: $section) {
                     ForEach(InventorySection.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
-                .pickerStyle(.segmented)
+                .adaptiveSegmented()
                 switch section {
                 case .stock:
                     // Personal or the store's stock (docs/42-two-inventories.md).
@@ -151,7 +151,7 @@ struct InventoryView: View {
                         Picker("Owner", selection: $owner) {
                             ForEach(InventoryOwner.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                         }
-                        .pickerStyle(.segmented)
+                        .adaptiveSegmented()
                     }
                     tabPicker
                     controls
@@ -261,7 +261,7 @@ struct InventoryView: View {
                 Text("\(t.label) \(count(t))").tag(t)
             }
         }
-        .pickerStyle(.segmented)
+        .adaptiveSegmented()
     }
 
     private var controls: some View {
@@ -481,7 +481,7 @@ struct InventoryView: View {
             Button {
                 selection = allChosen ? [] : listable
             } label: { wideLabel(allChosen ? "Clear" : "Select all \(listable.count)") }
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedTap)
             .disabled(listable.isEmpty)
             // The sell sheet opens on TCGplayer at the lowest listing. The player can set a price for each card.
             Button {
@@ -512,7 +512,7 @@ struct InventoryView: View {
         return Button {
             selection = allChosen ? [] : shown
         } label: { wideLabel(allChosen ? "Clear" : "Select all \(shown.count)") }
-        .buttonStyle(.bordered)
+        .buttonStyle(.borderedTap)
         .disabled(shown.isEmpty)
     }
 
@@ -536,12 +536,12 @@ struct InventoryView: View {
             Button {
                 selection = allChosen ? [] : listed
             } label: { wideLabel(allChosen ? "Clear" : "Select listed \(listed.count)") }
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedTap)
             Button {
                 store.removeListings(removable)
                 finishSelecting()
             } label: { wideLabel("Unlist \(removable.count)") }
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedTap)
             .tint(Theme.orange)
             .disabled(removable.isEmpty)
         }
@@ -1087,7 +1087,8 @@ struct Tag: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 10, weight: .bold, design: .monospaced))
+            .font(.system(size: 10, weight: .bold))
+            .monospacedDigit()
             .padding(.horizontal, 5)
             .padding(.vertical, 2)
             .background(color.opacity(0.15))
