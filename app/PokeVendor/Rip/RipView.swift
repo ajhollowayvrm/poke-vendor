@@ -563,7 +563,6 @@ struct RipView: View {
                 .frame(width: 64, height: 38)
             }
             .buttonStyle(.bordered)
-            .tint(Theme.cyan)
             .disabled(flipping || model.tuckingID != nil || model.trickDone)
             .accessibilityLabel("Flip the stack")
             if model.mode != .normal {
@@ -576,7 +575,6 @@ struct RipView: View {
                         .frame(maxWidth: .infinity, minHeight: 38)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(Theme.cyan)
                 .foregroundStyle(.black)
             } else {
                 Button(action: moveToBack) {
@@ -592,7 +590,6 @@ struct RipView: View {
                     .frame(maxWidth: .infinity, minHeight: 38)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(Theme.cyan)
                 .foregroundStyle(model.trickDone || !model.trickNeeded ? Theme.muted : .black)
                 .disabled(model.phase != .open || model.trickCount == 0 || model.trickDone)
             }
@@ -600,7 +597,6 @@ struct RipView: View {
                 Image(systemName: "line.3.horizontal.decrease.circle").font(.title3).frame(height: 38)
             }
             .buttonStyle(.bordered)
-            .tint(Theme.cyan)
             .accessibilityLabel("Stop rule")
         }
         .overlay(alignment: .top) { noteView }
@@ -633,7 +629,6 @@ struct RipView: View {
             .frame(minWidth: 64, minHeight: 38)
         }
         .buttonStyle(.bordered)
-        .tint(Theme.cyan)
         .accessibilityLabel("Rip mode: \(model.mode.label)")
     }
 

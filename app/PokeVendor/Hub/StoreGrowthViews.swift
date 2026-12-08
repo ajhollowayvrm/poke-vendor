@@ -72,7 +72,6 @@ struct StoreConsignmentBox: View {
             Toggle(isOn: Binding(get: { g.consignOn }, set: { store.setConsignment(on: $0, cut: g.consignCut) })) {
                 Text("Take cards on consignment").font(.subheadline.weight(.medium))
             }
-            .tint(Theme.cyan)
             Picker("Store cut", selection: Binding(get: { g.consignCut }, set: { store.setConsignment(on: g.consignOn, cut: $0) })) {
                 ForEach(Balance.ownConsignCuts, id: \.self) { c in Text("\(Int((c * 100).rounded()))%").tag(c) }
             }

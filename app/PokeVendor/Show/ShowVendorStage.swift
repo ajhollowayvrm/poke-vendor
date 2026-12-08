@@ -53,7 +53,6 @@ struct VendorStage: View {
                             Label("Trade with \(vendor.name)", systemImage: "arrow.left.arrow.right").frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.bordered)
-                        .tint(Theme.cyan)
                         .controlSize(.large)
                     }
                     if vendor.kind.buysForCash {
@@ -61,7 +60,6 @@ struct VendorStage: View {
                             Label("Sell to \(vendor.name)", systemImage: "dollarsign.circle").frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.bordered)
-                        .tint(Theme.cyan)
                         .controlSize(.large)
                     }
                     if let id = vendor.contactID {

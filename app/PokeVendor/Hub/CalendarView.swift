@@ -178,7 +178,6 @@ struct ShowDetailView: View {
                                 Text("Buy the vendor kit · \(money(Balance.vendorKitCost))").frame(maxWidth: .infinity)
                             }
                             .primaryButton()
-                            .tint(Theme.cyan)
                             .controlSize(.large)
                             .disabled(!store.canAfford(Balance.vendorKitCost))
                             if !store.canAfford(Balance.vendorKitCost) {
@@ -190,7 +189,6 @@ struct ShowDetailView: View {
                             Text("Book a table · \(money(show.tableFee))").frame(maxWidth: .infinity)
                         }
                         .primaryButton()
-                        .tint(Theme.cyan)
                         .controlSize(.large)
                         .disabled(!store.canBook(show))
                         if !store.canAfford(show.tableFee) {

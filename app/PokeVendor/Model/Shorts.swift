@@ -545,6 +545,24 @@ extension GameStore {
         return formats
     }
 
+    /// True when a series is running that a recorded rip could join. Without one, Inventory shows no Record & Rip tile.
+    var canRecordSomething: Bool { hasAccount && !data.shorts.series.isEmpty }
+
+    /// Why no running series takes a rip of these items (`recordableSeries` is empty).
+    func recordBlock(_ items: [SealedItem]) -> String {
+        if burnedOut { return "You burned out. You can record again on \(burnoutEndText)." }
+        if items.isEmpty { return "Pick an item to record." }
+        let running = data.shorts.series
+        if running.allSatisfy({ $0.lastEpisodeDay == data.day }) { return "Today's episode is up." }
+        for s in running where isWheel(s) && s.lastEpisodeDay != data.day {
+            if !wheelReady(s) { return "Spin the wheel on the series card first." }
+            if s.challengeRules.wheel == .tillHit {
+                return "Pick all \(wheelPacksInHand(s, currentSpin(s))) counting packs."
+            }
+        }
+        return "No running series takes this item."
+    }
+
     /// What a sealed item costs the challenge when it joins with its rip: what the player paid (AJ, 2026-12-02).
     func joinCost(_ id: UUID) -> Double {
         data.sealed.first(where: { $0.id == id })?.paid ?? 0

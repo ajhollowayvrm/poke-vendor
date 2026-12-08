@@ -78,7 +78,6 @@ struct CreditCardBox: View {
                     Text("PSA's bills, and the fees of CGC and BGS.").font(.caption).foregroundStyle(Theme.muted)
                 }
             }
-            .tint(Theme.cyan)
             Toggle(isOn: Binding(get: { card.coversBills }, set: { store.setCardCoversBills($0) })) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Cash advance").font(.subheadline)
@@ -86,7 +85,6 @@ struct CreditCardBox: View {
                         .font(.caption).foregroundStyle(Theme.muted)
                 }
             }
-            .tint(Theme.cyan)
             Text(card.tier.rewardText + (card.rewardsEarned > 0 ? ". Earned so far: \(money(card.rewardsEarned))." : "."))
                 .font(.caption).foregroundStyle(card.tier == .starter ? Theme.muted : Theme.green)
             upgrades
@@ -121,7 +119,6 @@ struct CreditCardBox: View {
                                 Button("Upgrade") { store.upgradeCard(offer.tier) }
                                     .buttonStyle(.bordered)
                                     .controlSize(.small)
-                                    .tint(Theme.cyan)
                             }
                         }
                         Text("\(offer.tier.rewardText). \(percent(offer.tier.apr)) APR, limit \(money(offer.limit))\(offer.tier.annualFee > 0 ? ", \(money(offer.tier.annualFee)) a year" : ", no annual fee").")

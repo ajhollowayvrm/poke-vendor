@@ -30,6 +30,13 @@ struct TableStage: View {
                 .padding(16)
                 .animation(.spring(response: 0.4, dampingFraction: 0.85), value: session.visitor?.id)
             }
+            .safeAreaInset(edge: .bottom, spacing: 0) { footer }
+        }
+    }
+
+    /// The deal buttons and the exit row. The scroll above ends clear of them (safeAreaInset).
+    private var footer: some View {
+        VStack(spacing: 0) {
             if let visitor = session.visitor {
                 if visitor.event != nil {
                     // The answers are in the event panel above.
@@ -56,7 +63,7 @@ struct TableStage: View {
                 if session.venue.kind == .store {
                     Button("Quick shift") { _ = withAnimation { session.quickShift() } }
                         .buttonStyle(.bordered)
-                        .disabled(!(session.current.map(session.isRoutine) ?? false))
+                        .disabled(!quickShiftReady)
                 }
                 Button(session.venue.isShow ? "Pack up" : "Leave") { withAnimation { session.packUp() } }
                     .buttonStyle(.bordered)
@@ -64,9 +71,18 @@ struct TableStage: View {
             }
             .controlSize(.regular)
             .padding(.horizontal, 16)
-            .padding(.bottom, 16)
+            .padding(.bottom, session.venue.kind == .store && !quickShiftReady ? 4 : 16)
+            if session.venue.kind == .store, !quickShiftReady {
+                Text(session.current == nil ? "Quick shift: no buyer is at the counter." : "Quick shift: this buyer needs you.")
+                    .font(.caption).foregroundStyle(Theme.muted)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 12)
+            }
         }
+        .background(Theme.background)
     }
+
+    private var quickShiftReady: Bool { session.current.map(session.isRoutine) ?? false }
 }
 
 /// A counter as a share of market. It snaps to 5% steps and clicks at each one.
@@ -95,7 +111,6 @@ struct CounterSlider: View {
             }
             Slider(value: $percent, in: range, step: 5)
                 .padding(.vertical, -4)
-                .tint(Theme.cyan)
                 .onChange(of: percent) { _, _ in Haptics.tick(0.35) }
             HStack(spacing: 8) {
                 Button { withAnimation { send(price) } } label: {
@@ -208,7 +223,6 @@ struct TradeSlider: View {
             if session.canPayCredit, cash < 0 {
                 Toggle("Add store credit instead · \(money(store.storeCreditOffer(cash: -cash)))", isOn: $credit)
                     .font(.caption)
-                    .tint(Theme.cyan)
             }
             HStack(spacing: 8) {
                 Button { withAnimation { session.proposeTrade(valuing: percent, credit: credit && cash < 0) } } label: {
@@ -239,7 +253,6 @@ struct DealButtons: View {
                 Text("Give it to them").frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
-            .tint(Theme.cyan)
             Text("Free. Once a day. Word can get around.").font(.caption).foregroundStyle(Theme.muted)
         }
     }
@@ -276,7 +289,6 @@ struct DealButtons: View {
                         Text("Pay in store credit · \(money(session.creditOffer(visitor)))").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
-                    .tint(Theme.cyan)
                 }
                 if visitor.naive {
                     // They do not know what they have. The player chooses how to deal with that.

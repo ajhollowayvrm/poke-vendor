@@ -372,7 +372,6 @@ struct UnboxView: View {
                     Text("Rip packs (\(packSlugs.count))").frame(maxWidth: .infinity)
                 }
                 .primaryButton()
-                .tint(Theme.cyan)
             }
             .controlSize(.large)
             .padding(16)

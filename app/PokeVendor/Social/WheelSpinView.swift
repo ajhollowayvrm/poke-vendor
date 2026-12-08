@@ -103,7 +103,6 @@ struct WheelSpinView: View {
             if finished || failed {
                 Button("Done") { dismiss() }
                     .primaryButton()
-                    .tint(Theme.cyan)
                     .controlSize(.large)
             }
         }

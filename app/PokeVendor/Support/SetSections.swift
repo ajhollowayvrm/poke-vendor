@@ -63,7 +63,6 @@ struct FoldAllButton: View {
                 }
                 .font(.caption.weight(.semibold))
                 .buttonStyle(.borderless)
-                .tint(Theme.cyan)
             }
             .padding(.horizontal, 12)
             .padding(.top, 6)

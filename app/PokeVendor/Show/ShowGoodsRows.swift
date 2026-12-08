@@ -47,7 +47,7 @@ struct GoodsRow: View {
                 }
                 HStack(spacing: 8) {
                     Button(isMystery ? "Buy and open" : "Buy", action: buy)
-                        .primaryButton().tint(Theme.cyan)
+                        .primaryButton()
                         .disabled(!canAfford)
                     if !isMystery {
                         Button(item.askedForDeal ? "Asked" : "Ask for a deal", action: ask).buttonStyle(.bordered)
@@ -187,7 +187,6 @@ struct MysteryRevealView: View {
             Spacer()
             Button { dismiss() } label: { Text(shown >= total ? "Done" : "Skip").frame(maxWidth: .infinity) }
                 .primaryButton()
-                .tint(Theme.cyan)
                 .controlSize(.large)
                 .padding(16)
         }

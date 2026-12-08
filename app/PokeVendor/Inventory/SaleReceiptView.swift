@@ -98,7 +98,6 @@ struct SaleReceiptView: View {
                     Text("Done").font(.headline).frame(maxWidth: .infinity)
                 }
                 .primaryButton()
-                .tint(Theme.cyan)
                 .controlSize(.large)
             }
             .padding(20)

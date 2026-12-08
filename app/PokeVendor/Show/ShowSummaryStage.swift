@@ -73,7 +73,6 @@ struct SummaryStage: View {
             }
             Button(action: onDone) { Text("Head home").frame(maxWidth: .infinity) }
                 .primaryButton()
-                .tint(Theme.cyan)
                 .controlSize(.large)
                 .padding(16)
         }
@@ -112,7 +111,6 @@ struct VlogButton: View {
                 let block = store.shortBlock(store.series(.vlog), long: true)
                 Button("Post a show vlog") { posted = session.postVlog() }
                     .buttonStyle(.bordered)
-                    .tint(Theme.cyan)
                     .disabled(block != nil)
                 if let block {
                     // Too late tonight: the vlog keeps for tomorrow (Social, Shorts).

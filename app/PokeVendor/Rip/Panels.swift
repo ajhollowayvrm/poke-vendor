@@ -56,7 +56,6 @@ struct TopBar: View {
             }
             .buttonStyle(.bordered)
             .buttonBorderShape(.circle)
-            .tint(Theme.cyan)
             Text(model.shownPack != nil ? "Hits only" : model.currentPack?.productName ?? "Booster pack")
                 .font(.caption.monospaced())
                 .foregroundStyle(Theme.muted)
@@ -398,7 +397,6 @@ struct SummaryView: View {
                     Text(model.hasNextPack ? "Next pack" : "Done").frame(maxWidth: .infinity)
                 }
                 .primaryButton()
-                .tint(Theme.cyan)
             }
             .controlSize(.large)
         }
@@ -513,7 +511,6 @@ struct SummaryView: View {
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(.bordered)
-        .tint(Theme.cyan)
         .disabled(n == 0)
     }
 

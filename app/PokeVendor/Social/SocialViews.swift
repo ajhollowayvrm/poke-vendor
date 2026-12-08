@@ -86,7 +86,6 @@ struct SocialHubView: View {
                 let next = FollowerTier.thresholds[tier + 1]
                 ProgressView(value: Double(s.followers - FollowerTier.thresholds[tier]),
                              total: Double(next - FollowerTier.thresholds[tier]))
-                    .tint(Theme.cyan)
                 Text("Next at \(next.formatted()): \(FollowerTier.unlocks[tier + 1])").font(.caption).foregroundStyle(Theme.muted)
             }
             if s.analytics {

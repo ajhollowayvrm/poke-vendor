@@ -68,12 +68,10 @@ struct CollectionPanel: View {
                 }
                 Slider(value: $percent, in: 20...110, step: 5)
                     .padding(.vertical, -4)
-                    .tint(Theme.cyan)
                     .onChange(of: percent) { _, _ in Haptics.tick(0.35) }
                 if session.canPayCredit {
                     Toggle("Pay in store credit · \(money(store.storeCreditOffer(cash: price)))", isOn: $credit)
                         .font(.caption)
-                        .tint(Theme.cyan)
                 }
                 HStack(spacing: 8) {
                     Button { withAnimation { session.offerOnCollection(target, price: price, credit: credit) } } label: {
@@ -86,7 +84,6 @@ struct CollectionPanel: View {
                         Text("Pay \(money(counter ?? ask))").frame(maxWidth: .infinity)
                     }
                     .primaryButton()
-                    .tint(Theme.cyan)
                     .disabled(!credit && !store.canAfford(counter ?? ask))
                 }
                 .controlSize(.large)
@@ -270,12 +267,10 @@ struct AdviceButtons: View {
                     Text("Grade it").frame(maxWidth: .infinity)
                 }
                 .primaryButton()
-                .tint(Theme.cyan)
                 Button { withAnimation { session.advise(grade: false) } } label: {
                     Text("Keep it raw").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
-                .tint(Theme.cyan)
             }
             let price = session.adviceBuyPrice(visitor)
             Button { withAnimation { session.adviseAndBuy() } } label: {
@@ -432,7 +427,6 @@ struct EbayLotSheet: View {
                                     .frame(maxWidth: .infinity)
                             }
                             .buttonStyle(.bordered)
-                            .tint(Theme.cyan)
                             .disabled(listing.asked)
                         }
                         Button {

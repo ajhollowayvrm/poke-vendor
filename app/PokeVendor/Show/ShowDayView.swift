@@ -71,7 +71,6 @@ struct ShowDayView: View {
                             if let ready = session.ripJustBought() { rip = RipSession(items: [ready]) }
                         }
                         .primaryButton()
-                        .tint(Theme.cyan)
                     }
                 }
                 .controlSize(.small)
@@ -156,7 +155,6 @@ struct ShowDayView: View {
                     .foregroundStyle(Theme.cyan)
             }
             ProgressView(value: min(1, session.minute / session.closeMinute))
-                .tint(Theme.cyan)
             HStack(spacing: 0) {
                 StatCell(label: "Sold", value: money(session.soldTotal), color: Theme.green)
                 StatCell(label: "Bought", value: money(session.boughtTotal))

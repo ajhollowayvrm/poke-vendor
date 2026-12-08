@@ -115,7 +115,7 @@ struct RecordEpisodeSheet: View {
                             .foregroundStyle(Theme.muted)
                     }
                     if wheel, !chosen.isEmpty { Text(packLine).font(.caption.monospaced()).foregroundStyle(Theme.muted) }
-                    if let block, !chosen.isEmpty { Text(block).font(.caption).foregroundStyle(Theme.orange) }
+                    if let block { Text(block).font(.caption).foregroundStyle(Theme.orange) }
                     Button {
                         let items = chosen
                         dismiss()

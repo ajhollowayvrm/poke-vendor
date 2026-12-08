@@ -43,7 +43,6 @@ struct StoreEventsBox: View {
                     }
                 }
             }
-            .tint(Theme.cyan)
             if on {
                 if kind == .league {
                     Picker("Day", selection: Binding(get: { plan.leagueWeekday }, set: { store.setLeagueDay($0) })) {

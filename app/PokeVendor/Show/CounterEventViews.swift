@@ -185,7 +185,6 @@ struct CounterEventPanel: View {
                         .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
-                    .tint(Theme.cyan)
                 }
             }
             hint("The credit goes toward the item. They pay the rest in cash, or keep the extra as store credit. Under their lowest rate, they ask once for more.")

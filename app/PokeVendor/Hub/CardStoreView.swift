@@ -794,7 +794,6 @@ struct CardStoreView: View {
                 Text("The clerk offers store credit at \(Int((Balance.creditBonus * 100).rounded()))% of the cash offer")
                     .font(.subheadline)
             }
-            .tint(Theme.cyan)
             Text("On each open day with a clerk, walk-in sellers offer collections. The clerk pays this share of market, up to the daily budget, and does not check for fakes. A higher share brings more sellers. Bought items go to Inventory. Customers pay up to \(Int(Balance.creditRedeemShare * 100))% of a day's sales with credit, so no cash comes in for that part. At the counter, you can pay a seller in store credit.")
                 .font(.caption)
                 .foregroundStyle(Theme.muted)

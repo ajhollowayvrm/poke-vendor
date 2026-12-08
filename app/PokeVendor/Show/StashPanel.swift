@@ -22,7 +22,6 @@ struct StashPanel: View {
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
-            .tint(Theme.cyan)
         } else if visitor.intent == .sell, !visitor.stash.isEmpty {
             stash
         }
@@ -68,12 +67,10 @@ struct StashPanel: View {
                 }
                 Slider(value: $percent, in: 30...130, step: 5)
                     .padding(.vertical, -4)
-                    .tint(Theme.cyan)
                     .onChange(of: percent) { _, _ in Haptics.tick(0.35) }
                 if session.canPayCredit {
                     Toggle("Pay in store credit · \(money(store.storeCreditOffer(cash: price)))", isOn: $credit)
                         .font(.caption)
-                        .tint(Theme.cyan)
                 }
                 HStack(spacing: 8) {
                     Button { withAnimation { session.offerOnStash(chosen, price: price, credit: credit) } } label: {

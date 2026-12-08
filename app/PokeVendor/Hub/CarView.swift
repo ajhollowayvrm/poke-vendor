@@ -56,7 +56,7 @@ struct CarView: View {
                 }
                 HStack(spacing: 8) {
                     Button { store.repairCar() } label: { Text("Repair · \(money(p.repair))").frame(maxWidth: .infinity) }
-                        .primaryButton().tint(Theme.cyan)
+                        .primaryButton()
                         .disabled(!store.canAfford(p.repair))
                     Button { confirmScrap = true } label: { Text("Scrap · \(money(p.scrap))").frame(maxWidth: .infinity) }
                         .buttonStyle(.bordered).tint(Theme.orange)

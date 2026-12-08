@@ -16,6 +16,7 @@ struct PokeVendorApp: App {
             .environment(store)
             .environment(nav)
             .preferredColorScheme(.dark)
+            .tint(Theme.cyan)
     }
 
     var body: some Scene {
@@ -26,6 +27,7 @@ struct PokeVendorApp: App {
                 let num = { (k: Int) in k < args.count ? Double(args[k]) : nil }
                 FoilGallery(page: Int(num(i + 1) ?? 0), tilt: (num(i + 2) ?? 0, num(i + 3) ?? 0))
                     .preferredColorScheme(.dark)
+                    .tint(Theme.cyan)
             } else {
                 game
             }

@@ -144,7 +144,6 @@ struct GoalsView: View {
                                 }
                                 if !done, store.nextGoal(route)?.id == goal.id {
                                     ProgressView(value: min(1, max(0, store.seenGoalProgress(route) / goal.target)))
-                                        .tint(Theme.cyan)
                                 }
                             }
                         }
@@ -361,7 +360,6 @@ struct SlabReturnStrip: View {
                 if hidden > 1 {
                     Button("Reveal all", action: revealAll)
                         .font(.caption.weight(.semibold))
-                        .tint(Theme.cyan)
                         .disabled(revealing != nil || revealingAll)
                 }
             }

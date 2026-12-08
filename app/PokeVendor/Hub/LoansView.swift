@@ -241,7 +241,6 @@ private struct LoanOfferForm: View {
             Text("You get \(money(amount - fee)) today. \(note)").font(.caption).foregroundStyle(Theme.muted)
             Button("Sign for \(money(amount))") { store.takeLoan(offer, amount: amount, periods: term) }
                 .primaryButton()
-                .tint(Theme.cyan)
         }
     }
 }

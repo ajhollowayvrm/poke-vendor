@@ -132,7 +132,6 @@ private struct MessageCard: View {
                 HStack(spacing: 8) {
                     Button("Buy · \(money(m.price))") { result = store.acceptMessage(m.id) }
                         .primaryButton()
-                        .tint(Theme.cyan)
                         .disabled(!store.canAfford(m.price))
                     Button("No") { store.declineMessage(m.id) }
                         .buttonStyle(.bordered)
@@ -148,7 +147,6 @@ private struct MessageCard: View {
                 HStack(spacing: 8) {
                     Button("Buy · \(money(m.price))") { result = store.acceptMessage(m.id) }
                         .primaryButton()
-                        .tint(Theme.cyan)
                         .disabled(!store.canAfford(m.price))
                     Button("No") { store.declineMessage(m.id) }
                         .buttonStyle(.bordered)

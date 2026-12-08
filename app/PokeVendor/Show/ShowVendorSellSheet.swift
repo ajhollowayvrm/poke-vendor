@@ -72,7 +72,6 @@ struct VendorSellSheet: View {
                         .buttonStyle(.bordered)
                     Button { accept(vendor) } label: { Text("Accept").frame(maxWidth: .infinity) }
                         .primaryButton()
-                        .tint(Theme.cyan)
                 }
                 .controlSize(.large)
             } else {
@@ -91,7 +90,6 @@ struct VendorSellSheet: View {
                     Text("Make the offer").frame(maxWidth: .infinity)
                 }
                 .primaryButton()
-                .tint(Theme.cyan)
                 .controlSize(.large)
                 .disabled(quote.problem != nil)
             }

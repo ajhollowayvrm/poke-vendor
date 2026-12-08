@@ -38,10 +38,16 @@ struct SettingsView: View {
             Section {
                 TextField(store.data.businessName ?? "Name your business", text: $businessName)
                     .textInputAutocapitalization(.words)
-                Button(store.businessNameFee > 0 ? "Rename · \(money(store.businessNameFee))" : "Save the name · free") {
+                let nameBlock = store.businessNameBlock(businessName)
+                Button {
                     if store.setBusinessName(businessName) { businessName = "" }
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(store.businessNameFee > 0 ? "Rename · \(money(store.businessNameFee))" : "Save the name · free")
+                        if let nameBlock { Text(nameBlock).font(.caption).foregroundStyle(Theme.muted) }
+                    }
                 }
-                .disabled(store.businessNameBlock(businessName) != nil)
+                .disabled(nameBlock != nil)
                 link("Business cards", icon: "person.text.rectangle", detail: "\(store.supplyCount(.businessCard)) in hand", to: .supplies)
             } header: {
                 Text("Your business")

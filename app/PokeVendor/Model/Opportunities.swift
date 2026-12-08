@@ -113,7 +113,7 @@ extension GameStore {
         }
         guard Double.random(in: 0..<1) < Balance.opportunityRate, let o = makeOpportunity(notice: Int.random(in: 0...1)) else { return lines }
         data.opportunities.append(o)
-        lines.append(o.day == data.day ? "\(o.title) came up today. Answer it from the hub." : "\(o.title) came up for tomorrow. Answer it from the hub.")
+        lines.append(o.day == data.day ? "New today: \(o.title). Answer it from the hub." : "New for tomorrow: \(o.title). Answer it from the hub.")
         return lines
     }
 

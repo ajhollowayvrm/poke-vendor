@@ -212,7 +212,6 @@ extension WalletView {
                     Toggle(isOn: Binding(get: { store.data.insurance.storeRider }, set: { store.setStoreRider($0) })) {
                         Text("Cover store stock · \(money(store.storeRiderCost)) every 4 weeks").font(.subheadline)
                     }
-                    .tint(Theme.cyan)
                     .disabled(!store.canToggleStoreRider)
                     Text(policy.active
                          ? "Pays \(percent)% of the lost market value of the sealed stock in your store after a break-in or shoplifting, less the deductible. The rider costs \(Int(Balance.storeRiderRate * 100))% of that stock's value. Turning it on pays the rest of this cycle now (\(money(store.storeRiderStartCost)))."
@@ -228,7 +227,6 @@ extension WalletView {
             } else {
                 Button("Sign up · \(money(store.insurancePremium))") { store.signInsurance() }
                     .primaryButton()
-                    .tint(Theme.cyan)
                     .disabled(!store.canSignInsurance)
             }
         }

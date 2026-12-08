@@ -238,7 +238,6 @@ struct StoreRunView: View {
             .navigationTitle(index < stops.count ? "Stop \(index + 1)" : "Run summary")
             .navigationBarTitleDisplayMode(.inline)
         }
-        .tint(Theme.cyan)
         .fullScreenCover(item: $rip) { session in
             RipView(session: session, store: store) { rip = nil }
         }

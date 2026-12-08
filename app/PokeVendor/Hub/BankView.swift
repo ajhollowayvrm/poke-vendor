@@ -72,7 +72,7 @@ private struct SavingsBox: View {
                 Stepper("Amount \(money(amount))", value: $amount, in: 0...1_000_000, step: 50).font(.subheadline.monospaced())
                 HStack(spacing: 8) {
                     Button { move(toSavings: true) } label: { Text("Move in").frame(maxWidth: .infinity) }
-                        .primaryButton().tint(Theme.cyan)
+                        .primaryButton()
                         .disabled(store.transferBlock(amount, kind: kind, toSavings: true) != nil)
                     Button { move(toSavings: false) } label: { Text("Move to checking").frame(maxWidth: .infinity) }
                         .buttonStyle(.bordered)
@@ -92,7 +92,7 @@ private struct SavingsBox: View {
                                    : "Your own bank pays \(percent(store.apy(kind))) APY. Moves are instant, and it covers a short bill for a fee.")
                     .font(.caption).foregroundStyle(Theme.muted)
                 Button { store.openSavings(kind) } label: { Text("Open · free, no minimum").frame(maxWidth: .infinity) }
-                    .primaryButton().tint(Theme.cyan)
+                    .primaryButton()
             }
         }
     }

@@ -107,7 +107,6 @@ struct VendorTradeSheet: View {
                     Text("Propose").frame(maxWidth: .infinity)
                 }
                 .primaryButton()
-                .tint(Theme.cyan)
                 .disabled(quote.problem != nil)
             }
             .controlSize(.large)

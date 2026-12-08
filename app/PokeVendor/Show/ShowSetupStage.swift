@@ -42,7 +42,6 @@ struct SetupStage: View {
                                 Text("Bring the showcase · \(store.showcaseCards.count) card\(store.showcaseCards.count == 1 ? "" : "s") · \(money(store.showcaseValue))")
                                     .font(.subheadline)
                             }
-                            .tint(Theme.cyan)
                             Text("\(Int((store.showcaseDraw * 100).rounded()))% more people, whales \(Int((store.showcaseWhaleChance * 100).rounded()))% of visitors, and \(Int(Balance.showcaseSetupMinutes)) more minutes to set up. Showcase cards are not on the table, but a whale can ask to buy one. Each card has your showcase price, and a buyer pays at most \(Int(((Balance.showcaseBuyerTop.upperBound - 1) * 100).rounded()))% over market.")
                                 .font(.caption)
                                 .foregroundStyle(Theme.muted)
@@ -90,11 +89,16 @@ struct SetupStage: View {
                 }
                 .padding(16)
             }
+            .safeAreaInset(edge: .bottom, spacing: 0) { footer(table: table) }
+        }
+    }
+
+    private func footer(table: Bool) -> some View {
+        VStack(spacing: 0) {
             HStack(spacing: 10) {
                 if !table {
                     Button { session.walkFloor() } label: { Text("Walk the floor").frame(maxWidth: .infinity) }
                         .primaryButton()
-                        .tint(Theme.cyan)
                 } else if session.venue.hasFloor {
                     Button("Walk the floor") { session.walkFloor() }
                         .buttonStyle(.bordered)
@@ -105,13 +109,13 @@ struct SetupStage: View {
                 if table {
                     Button { session.openTable() } label: { Text(session.venue.isShow ? "Open the table" : "Start dealing").frame(maxWidth: .infinity) }
                         .primaryButton()
-                        .tint(Theme.cyan)
                         .disabled(session.bring.isEmpty)
                 }
             }
             .controlSize(.large)
             .padding(16)
         }
+        .background(Theme.background)
     }
 
     /// A helper works the table while the player walks the floor (docs/20-card-shows.md, A helper at the table).

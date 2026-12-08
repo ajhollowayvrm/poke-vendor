@@ -158,7 +158,6 @@ struct CaseOpenSheet: View {
             Text("Drag along the tape to cut it.").font(.subheadline).foregroundStyle(Theme.muted)
             Button("Cut") { cut() }
                 .buttonStyle(.bordered)
-                .tint(Theme.cyan)
         }
     }
 

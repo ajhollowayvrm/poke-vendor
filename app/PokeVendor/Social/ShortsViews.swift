@@ -32,7 +32,6 @@ struct ShortsSection: View {
             if store.canSponsorEpisode {
                 Toggle("Sponsored episode (\(store.activeDeal?.brand ?? ""))", isOn: $sponsored)
                     .font(.caption)
-                    .tint(Theme.cyan)
             }
             if let note { Text(note).font(.caption.monospaced()).foregroundStyle(Theme.cyan) }
             Button { starting = true } label: {
@@ -208,7 +207,6 @@ struct ShortsSection: View {
                 report(store.startPileGiveaway(s.id))
             }
             .buttonStyle(.bordered)
-            .tint(Theme.cyan)
             .disabled(block != nil)
             if let block { Text(block).font(.caption2).foregroundStyle(Theme.muted) }
             Text("The pile is a promise to your viewers. A card that you keep may come out later.")
@@ -244,7 +242,6 @@ struct ShortsSection: View {
                             Label("Spin the wheel", systemImage: "arrow.triangle.2.circlepath").frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
-                        .tint(Theme.cyan)
                     }
                 } else {
                     Text("Rip till you hit. Open every pack of the set. Packs in hand that count: \(store.wheelPacksInHand(s, nil)).")

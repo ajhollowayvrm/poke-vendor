@@ -758,7 +758,18 @@ struct ItemActions<Extra: View>: View {
             if let note = storeRoomNote {
                 Text(note).font(.caption).foregroundStyle(Theme.orange)
             }
+            if let note = recordNote {
+                Text("Record & Rip: \(note)").font(.caption).foregroundStyle(Theme.muted)
+            }
         }
+    }
+
+    /// Why the Record & Rip tile is off: no running series takes the selected items.
+    private var recordNote: String? {
+        guard kind == .sealed, store.canRecordSomething, !ids.isEmpty else { return nil }
+        let items = sealed(ids)
+        guard !items.isEmpty, !items.allSatisfy({ $0.isCase }), store.recordableSeries(items).isEmpty else { return nil }
+        return store.recordBlock(items)
     }
 
     /// The selected items that fit in the store, and how many could go in. Nil when "To store" does not show.
@@ -792,7 +803,7 @@ struct ItemActions<Extra: View>: View {
                 .disabled(!ripFree)
                 // Record & Rip films the rip for each running series that can take it (docs/32, Record & Rip).
                 let recordable = store.recordableSeries(sealed(ids))
-                if !recordable.isEmpty {
+                if store.canRecordSomething {
                     ActionTile(title: "Record & Rip", icon: "record.circle", tint: .red, filled: true) {
                         run {
                             let items = sealed(ids)
@@ -800,7 +811,7 @@ struct ItemActions<Extra: View>: View {
                             nav.startRip(items, recording: recordable)
                         }
                     }
-                    .disabled(!ripFree)
+                    .disabled(!ripFree || recordable.isEmpty)
                 }
                 if stackIDs.count > ids.count {
                     ActionTile(title: "Rip all \(stackIDs.count)", icon: "scissors", filled: true) {

@@ -133,7 +133,6 @@ struct GoodsDetailSheet: View {
                     buy()
                 } label: { Text("Buy · \(money(price ?? item.price))").frame(maxWidth: .infinity) }
                     .primaryButton()
-                    .tint(Theme.cyan)
                     .disabled(!canAfford)
             }
             if let ask {

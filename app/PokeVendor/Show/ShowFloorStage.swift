@@ -112,13 +112,11 @@ private struct FloorList: View {
                         Text(session.opened ? "Back to my table" : "Set up the table").frame(maxWidth: .infinity)
                     }
                     .primaryButton()
-                    .tint(Theme.cyan)
                 } else {
                     Button { withAnimation { session.packUp() } } label: {
                         Text(session.venue.isShow ? "Leave the show" : "Leave").frame(maxWidth: .infinity)
                     }
                         .primaryButton()
-                        .tint(Theme.cyan)
                 }
             }
             .controlSize(.large)
