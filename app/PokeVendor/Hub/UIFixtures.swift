@@ -1,0 +1,353 @@
+import SwiftUI
+
+#if DEBUG
+/// A sheet that a UI test opens with no taps (`-uisheet <name>`). The walker also opens the same sheets by taps where
+/// it can. See tools/ui-walk and docs/ui-screens.md.
+enum DebugSheet: String, Identifiable {
+    case sell, grade, lot, caseOpen, lookInside, consignAuction, counter, addWant, stockShelves, placeMachine, restock
+    case carBuy, bid, rentalStock, startSeries, pokedex, pokemonSet, coolKeep, newPost, streamSetup, promoInfo
+    case calloutReply, consign, camp, bills, mystery, recordEpisode, startMasterSet, stopRule
+    var id: String { rawValue }
+}
+
+/// A full-screen cover that a UI test opens with no taps (`-uicover <name>`).
+enum DebugCover: String, Identifiable {
+    case wheelSpin, gameOver, madeIt
+    var id: String { rawValue }
+}
+
+/// DEBUG-only fixtures for the UI walker. Each one puts the game in a known state. None of this code is in a release build.
+@MainActor
+enum UIFixtures {
+    /// The state of the last `-uifx` run. A sheet or a cover reads its inputs from here.
+    static var ids: [UUID] = []
+    static var seriesID: UUID?
+    static var itemID: UUID?
+    static var caseID: UUID?
+    static var haul: CampHaul?
+
+    static func prints(_ n: Int, over price: Double = 5) -> [CardPrint] {
+        Array(SetLibrary.set("prismatic-evolutions").prints.filter { ($0.market ?? 0) > price }.prefix(n))
+    }
+
+    /// A save with a bit of everything outside the store: cards, slabs, sealed, bulk, hold, PC, an account, series, a car,
+    /// storage, a vending machine, messages, contacts, listings, and upgrades.
+    static func rich(_ store: GameStore) {
+        store.startRun()
+        store.data.jobIndex = nil
+        store.data.reputation = 1_200
+        store.data.taxes.permit = true
+        store.addTestCash(60_000)
+        store.addLedger(4_000, .sale, "Test sales")
+        store.testGiveCar(.used)
+        store.testFollowers(1_500)
+        if !store.hasAccount { store.createAccount("ajrips") }
+        for p in prints(14) { store.addTestCard(p) }
+        ids = store.data.raw.map(\.id)
+        let graded = prints(5, over: 8)
+        _ = store.addTestSlab(graded[0], grade: SlabGrade(company: .psa, grade: 10))
+        _ = store.addTestSlab(graded[1], grade: SlabGrade(company: .bgs, grade: 9))
+        _ = store.addTestSlab(graded[2], grade: SlabGrade(company: .cgc, grade: 8))
+        for _ in 0..<3 { store.addTestPack() }
+        for id in ["565630", "576482", "593294"] { _ = store.addTestProduct(id) }
+        store.moveToBulk(Set(ids.suffix(2)))
+        if let i = store.data.raw.firstIndex(where: { $0.id == ids[2] }) { store.data.raw[i].pc = true }
+        store.hold(Set(ids.dropFirst(3).prefix(1)))
+        store.list(Set(ids.prefix(2)), channel: .tcgplayer, price: { id in GameStore.tcgLowest(for: store.card(id)!.print) }, auctionDays: nil, insured: false)
+        store.list(Set(ids.dropFirst(5).prefix(1)), channel: .ebayAuction, price: { id in store.card(id)!.market }, auctionDays: 3, insured: true)
+        store.data.upgrades.append(Upgrade.editingSoftware.rawValue)
+        store.testMakeRegular()
+        for kind in [MessageKind.wantsYourCard, .lookingFor, .offersCard] {
+            if let m = store.makeMessage(kind: kind) { store.data.messages.append(m) }
+        }
+        for p in SetLibrary.set("prismatic-evolutions").prints.filter({ ($0.market ?? 0) > 0 && ($0.market ?? 0) < 0.6 }).prefix(3) { store.addTestCard(p) }
+        if let etb = SetLibrary.catalog.first(where: { $0.kind == "Elite Trainer Box" && $0.market > 0 && !$0.isStoreExclusive }) {
+            caseID = store.testCase(etb, units: 10, fresh: true)
+            _ = store.testCase(etb, units: 10, fresh: true)
+        }
+        store.refreshLots()
+        if let first = ids.first, let card = store.card(first) {
+            store.data.bestOffers.append(BestOffer(itemID: first, itemName: card.print.name, buyer: "Sam", amount: card.market * 0.7,
+                                                   listPrice: card.market, day: store.day, ceiling: card.market * 0.9))
+        }
+        _ = store.testCallout(.greed, truth: true, receipts: true, heat: 0.5)
+        haul = CampHaul(store: .target, items: Array(Market.shelf(.castle, day: store.day).prefix(2)))
+        store.buyMachine()
+        _ = store.rentStorage(.small)
+        store.startMasterSet("prismatic-evolutions")
+        itemID = store.data.sealed.first { $0.status == nil && !$0.isCase && !$0.isLoosePack }?.id
+        store.report = nil
+        store.save()
+    }
+
+    /// `rich` plus a card store with a business account, a clerk, and stocked shelves.
+    static func storeSave(_ store: GameStore) {
+        rich(store)
+        store.testOpenCardStore(.mainStreet, term: 6)
+        store.openBusinessAccount(storeName: "Test Cards", contribution: 3_000)
+        store.setClerk(true)
+        let pick = store.stockable
+        _ = store.stockStore(Set(pick.cards.prefix(6).map(\.id) + pick.sealed.prefix(2).map(\.id)))
+        store.save()
+    }
+
+    /// `rich` plus the series: the P&L, Rip until I hit, a Pokédex, a Pokémon master set, and a master set chase.
+    static func seriesSave(_ store: GameStore) {
+        rich(store)
+        store.startPnL(days: 30)
+        store.startRipSeries(target: 500)
+        var wheel = ChallengeRules()
+        wheel.wheel = .to10
+        store.startPokedex(goal: Pokedex.national, rules: wheel)
+        store.startPokemonMasterSet(25, rules: ChallengeRules())
+        store.startMasterSetSeries("prismatic-evolutions")
+        seriesID = store.series(.pokedex)?.id ?? store.data.shorts.series.first?.id
+        store.save()
+    }
+
+    static func apply(_ args: [String], store: GameStore, nav: AppNav) {
+        guard let i = args.firstIndex(of: "-uifx"), i + 1 < args.count else { return }
+        switch args[i + 1] {
+        case "store": storeSave(store)
+        case "series": seriesSave(store)
+        default: rich(store)
+        }
+        // `-uistate a,b` adds data states: brokencar, offer, decision, shift, mixedstock.
+        if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
+        // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
+        if args.contains("-uijob") { store.data.jobIndex = 0 }
+        if let d = args.firstIndex(of: "-uiday"), d + 1 < args.count, let want = Int(args[d + 1]) {
+            while store.weekday != want { store.data.day += 1 }
+        }
+        if args.contains("-uistream") {
+            if let session = store.startStream(hours: 1, itemIDs: store.streamStock.prefix(5).map(\.id), scheduled: false) {
+                nav.stream = StreamCover(session: session)
+            }
+        }
+        if let j = args.firstIndex(of: "-uishow"), j + 1 < args.count { show(args[j + 1], store: store, nav: nav) }
+        if let j = args.firstIndex(of: "-uirip"), j + 1 < args.count { rip(args[j + 1], store: store, nav: nav) }
+        if let j = args.firstIndex(of: "-uiroute"), j + 1 < args.count { nav.path = route(args[j + 1], store: store) }
+        if let j = args.firstIndex(of: "-uisheet"), j + 1 < args.count, let s = DebugSheet(rawValue: args[j + 1]) {
+            if s == .bills || s == .camp { prepare(s, store: store) }
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(1))
+                nav.debugSheet = s
+            }
+        }
+        if let j = args.firstIndex(of: "-uicover"), j + 1 < args.count, let c = DebugCover(rawValue: args[j + 1]) {
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(1))
+                nav.debugCover = c
+            }
+        }
+    }
+
+    static func states(_ names: [String], store: GameStore) {
+        let today = store.day
+        for name in names {
+            switch name {
+            case "brokencar":
+                store.data.life.car?.problem = CarProblem(severity: .medium, title: "The brakes failed", repair: 450, shopDays: 2, scrap: 600)
+            case "offer":
+                store.data.cardStore?.lease?.offer = LeaseOffer(rent: 2_400, day: today)
+            case "decision":
+                store.updateBusiness { $0.decision = Decision(kind: .newsCrew, day: today) }
+            case "shift":
+                store.setClerk(false)
+            case "mixedstock":
+                let pick = store.stockable
+                _ = store.stockStore(Set(pick.cards.filter { $0.grade != nil }.map(\.id)))
+            default: break
+            }
+        }
+        store.save()
+    }
+
+    /// A regional show day with a seated person. Variants: table, buy, sell, trade, coin, floor, vendor, summary, mystery,
+    /// collection, package.
+    static func show(_ variant: String, store: GameStore, nav: AppNav) {
+        if variant == "package" || variant == "counter" {
+            storeSave(store)
+            store.data.hour = 12
+            guard let s = store.startCounter() else { return }
+            nav.encounter = EncounterSession(session: s)
+            if variant == "package" { s.testSeat(seller(store)) }
+            return
+        }
+        store.addTestShow(.regional)
+        for id in ["593294", "593294", "593355", "593466", "565638"] { _ = store.addTestProduct(id) }
+        guard let show = store.startShowDay() else { return }
+        let day = ShowDaySession(show: show, store: store)
+        nav.showDay = day
+        let s = day.session
+        switch variant {
+        case "floor": s.walkFloor()
+        case "vendor", "mystery":
+            s.walkFloor()
+            if let v = s.vendors.first(where: { $0.kind.trades && $0.kind.buysForCash }) ?? s.vendors.first { s.visit(v) }
+            if variant == "mystery" { s.buyGoods(.mystery(MysteryPack(tier: .modern, price: 20)), price: 20, from: "Test dealer") }
+        case "summary": s.openTable(); s.packUp()
+        default:
+            s.openTable()
+            switch variant {
+            case "buy": if let v = s.testBuyer() { s.testSeat(v) }
+            case "coin":
+                if let v = s.testBuyer() { s.testSeat(v) }
+                s.coinFlip = CoinFlip(playerWon: true, line: "Heads. You win the flip.")
+            case "sell": s.testSeat(seller(store))
+            case "trade":
+                if let wanted = s.table.first, let p = prints(2).last {
+                    let listing = FloorListing(print: p, setSlug: "prismatic-evolutions", condition: .packFresh(), price: p.market ?? 20)
+                    var v = Visitor(type: .collector, name: "Trader", intent: .trade, item: wanted, limit: 0, offer: 0, patience: 3, line: "")
+                    v.tradeCards = [listing]
+                    v.binder = [listing]
+                    v.firstOffer = 80
+                    v.minValuation = 50
+                    v.cashLimit = 10_000
+                    s.testSeat(v)
+                }
+            case "collection": if let v = s.makeCollectionSeller() { s.testSeat(v) }
+            default: break
+            }
+        }
+    }
+
+    static func seller(_ store: GameStore) -> Visitor {
+        var v = Visitor(type: .collector, name: "Seller", intent: .sell, item: nil, limit: 0, offer: 0, patience: 3, line: "")
+        if let p = prints(3).last {
+            v.goods = .single(p, slug: "prismatic-evolutions", condition: Condition.packFresh())
+            v.goodsMarket = (p.market ?? 20) * 3
+            v.limit = v.goodsMarket * 0.8
+            v.offer = v.goodsMarket
+        }
+        return v
+    }
+
+    /// A rip with a known queue. Variants: pack, hits, box, etb, god.
+    static func rip(_ variant: String, store: GameStore, nav: AppNav) {
+        switch variant {
+        case "god":
+            RipModel.forcedSpecial = "god"
+            store.addTestPack()
+            if let pack = store.data.sealed.last { nav.startRip([pack]) }
+        case "etb", "box", "hits":
+            let kind = variant == "etb" ? "Elite Trainer Box" : "Booster Box"
+            if let product = SetLibrary.catalog.first(where: { $0.kind == kind && $0.market > 0 && !$0.isStoreExclusive }),
+               let item = store.addTestProduct(product.id) {
+                nav.startRip([item], hitsOnly: variant == "hits")
+            }
+        default:
+            store.addTestPack()
+            if let pack = store.data.sealed.last { nav.startRip([pack]) }
+        }
+    }
+
+    static func prepare(_ sheet: DebugSheet, store: GameStore) {}
+
+    /// The path for a route name. A name with a colon carries an argument, for example `inventory:raw`.
+    static func route(_ name: String, store: GameStore) -> [AppRoute] {
+        let parts = name.split(separator: ":", maxSplits: 1).map(String.init)
+        let arg = parts.count > 1 ? parts[1] : ""
+        switch parts[0] {
+        case "inventory": return [.inventory(InventoryTab.allCases.first { $0.rawValue.lowercased().hasPrefix(arg) } ?? .sealed)]
+        case "filtered": return [.inventoryFiltered(.raw, .listed)]
+        case "wallet": return [.wallet]
+        case "activity": return [.activity]
+        case "buy": return [.buy]
+        case "buyLocal": return [.buyLocal]
+        case "social": return [.social]
+        case "store": return [.buy, .store(Storefront.allCases.first { $0.rawValue.lowercased().hasPrefix(arg) } ?? .amazon)]
+        case "shop": return [.shop(LocalStore.allCases.first { String(describing: $0) == arg } ?? .castle)]
+        case "card": return [.inventory(.raw)] + (store.data.raw.first.map { [.card($0.id)] } ?? [])
+        case "slab": return [.inventory(.slabs)] + (store.data.slabs.first.map { [.card($0.id)] } ?? [])
+        case "sealed": return [.inventory(.sealed)] + (itemID.map { [.sealed($0)] } ?? [])
+        case "bulk": return [.inventory(.bulk)] + (store.data.bulk.first.map { [.bulk($0.id)] } ?? [])
+        case "sealedcase": return [.inventory(.sealed)] + (caseID.map { [.sealed($0)] } ?? [])
+        case "plug": store.addReputation(60); store.testUnlockPlug(); return [.buy]
+        case "calendar": return [.calendar]
+        case "contacts": return [.contacts]
+        case "settings": return [.settings]
+        case "job": return [.job]
+        case "upgrades": return [.upgrades]
+        case "wholesale": return [.buy, .wholesale]
+        case "chainSites": return [.buy, .chainSites]
+        case "caseSplits": store.testSplitInvite(); return [.buy, .caseSplits]
+        case "cardStore": return [.cardStore]
+        case "supplies": return [.buy, .supplies]
+        case "loans": return [.wallet, .loans]
+        case "market": return [.market]
+        case "goals": return [.goals]
+        case "messages": return [.messages]
+        case "vending": return [.vending]
+        case "masterSet": return [.inventory(.sealed), .masterSet("prismatic-evolutions")]
+        case "shipQueue": return [.shipQueue]
+        case "callouts": return [.callouts]
+        case "auctions": return [.auctions]
+        case "storage": return [.storage]
+        case "business": return [.cardStore, .business]
+        case "go": return [.go]
+        case "rentals": return [.rentals]
+        case "car": return [.car]
+        case "bank": return [.bank]
+        default: return []
+        }
+    }
+}
+
+extension UIFixtures {
+    /// The sheet for a name. A sheet that needs a thing the fixture does not have shows nothing.
+    @ViewBuilder static func sheetView(_ sheet: DebugSheet, store: GameStore) -> some View {
+        switch sheet {
+        case .sell: SellSheet(ids: Set(ids.prefix(3)), startAll: false)
+        case .grade: GradeSheet(ids: Set(ids.prefix(3)))
+        case .lot: LotSheet(ids: Set(ids.prefix(4)))
+        case .caseOpen:
+            if let id = store.data.sealed.first(where: \.isCase)?.id { CaseOpenSheet(source: .closed(id), onDone: { _ in }) }
+        case .lookInside:
+            if let item = store.data.sealed.first(where: { $0.productID != nil && $0.packs > 1 }), let p = SetLibrary.product(item.productID ?? "") {
+                LookInsideSheet(product: p, packs: nil)
+            }
+        case .consignAuction: if let id = ids.first { AuctionConsignSheet(cardID: id) }
+        case .counter:
+            if let o = store.data.bestOffers.first { CounterSheet(offer: o) }
+        case .addWant: AddWantSheet()
+        case .stockShelves: StockShelvesSheet()
+        case .placeMachine: if let m = store.data.machines.first { PlaceMachineSheet(machineID: m.id) }
+        case .restock: if let m = store.data.machines.first { RestockSheet(machineID: m.id) }
+        case .carBuy: CarBuySheet(tier: .newer)
+        case .bid: if let l = store.data.auctionLots.first { BidSheet(lotID: l.id) }
+        case .rentalStock: RentalStockSheet(spot: .showcase(.castle))
+        case .startSeries: StartSeriesSheet()
+        case .pokedex: PokedexSheet()
+        case .pokemonSet: PokemonSetSheet()
+        case .coolKeep: CoolKeepSheet(sponsored: false) { _ in }
+        case .newPost: NewPostSheet(request: NewPostRequest(type: nil, subject: nil))
+        case .streamSetup: StreamSetupView(plan: nil)
+        case .promoInfo:
+            if let p = prints(1).first { PromoInfoSheet(info: PromoInfo(print: p, setName: "Prismatic Evolutions")) }
+        case .calloutReply: if let c = store.data.callouts.open.first { CalloutReplySheet(calloutID: c.id) }
+        case .consign: ConsignSheet(shop: .castle)
+        case .camp: if let h = haul { CampView(haul: h) }
+        case .bills:
+            NavigationStack {
+                ScrollView { BillsBox().padding(16) }
+                    .background(Theme.background.ignoresSafeArea())
+                    .navigationTitle("Bills")
+                    .navigationBarTitleDisplayMode(.inline)
+            }
+        case .startMasterSet: StartMasterSetSheet { _ in }
+        case .stopRule: StopRuleSheet(slug: "prismatic-evolutions")
+        case .mystery, .recordEpisode: EmptyView()
+        }
+    }
+
+    @ViewBuilder static func coverView(_ cover: DebugCover, store: GameStore, nav: AppNav) -> some View {
+        switch cover {
+        case .wheelSpin:
+            if let id = seriesID { WheelSpinView(request: SpinRequest(seriesID: id, respin: false)) }
+        case .gameOver: GameOverView()
+        case .madeIt: MadeItView(route: .cash)
+        }
+    }
+}
+#endif

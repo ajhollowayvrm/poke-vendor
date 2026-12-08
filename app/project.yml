@@ -28,3 +28,23 @@ targets:
         CODE_SIGN_STYLE: Automatic
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1"
+    scheme:
+      testTargets:
+        - PokeVendorUITests
+  PokeVendorUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: PokeVendorUITests
+      - path: ../tools/ui-walk/checklist.json
+        buildPhase: resources
+    dependencies:
+      - target: PokeVendor
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ajholloway.pokevendor.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        DEVELOPMENT_TEAM: 2BY68WLT6R
+        CODE_SIGN_STYLE: Automatic
+        TEST_TARGET_NAME: PokeVendor
+        SWIFT_VERSION: "5.0"

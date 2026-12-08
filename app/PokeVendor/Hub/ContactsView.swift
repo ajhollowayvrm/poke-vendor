@@ -256,7 +256,7 @@ private struct ContactRow: View {
 }
 
 /// Adds a card, cards from a set, or sealed product of a set to the want list.
-private struct AddWantSheet: View {
+struct AddWantSheet: View {
     @Environment(GameStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var cardName = ""

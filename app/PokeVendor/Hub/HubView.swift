@@ -128,7 +128,7 @@ struct HubView: View {
             guard !nav.launchResumeDone else { return }
             nav.launchResumeDone = true
             #if DEBUG
-            if ProcessInfo.processInfo.arguments.contains("-test") { return }
+            if ProcessInfo.processInfo.arguments.contains("-test") || ProcessInfo.processInfo.arguments.contains("-uiwalk") { return }
             #endif
             if let event = store.activeEvent, nav.encounter == nil, nav.showDay == nil {
                 nav.encounter = EncounterSession(session: event)
@@ -190,6 +190,10 @@ struct HubView: View {
             CampView(haul: haul)
                 .presentationDetents([.medium, .large])
         }
+        #if DEBUG
+        .sheet(item: $nav.debugSheet) { UIFixtures.sheetView($0, store: store) }
+        .fullScreenCover(item: $nav.debugCover) { UIFixtures.coverView($0, store: store, nav: nav) }
+        #endif
         .fullScreenCover(isPresented: Binding(get: { store.data.gameOver != nil }, set: { _ in })) {
             GameOverView()
         }

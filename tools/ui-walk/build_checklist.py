@@ -1,0 +1,350 @@
+#!/usr/bin/env python3
+"""Builds tools/ui-walk/checklist.json (the walker's list) and docs/ui-screens.md (the screen checklist).
+
+Run it after you change an entry: python3 tools/ui-walk/build_checklist.py
+Each entry: id, group (route, sheet, cover, dialog, overlay, large), kind, name, src (file and pattern), state,
+launch (launch arguments), steps (taps after launch).
+"""
+import json, os, re, subprocess
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+APP = os.path.join(ROOT, "app", "PokeVendor")
+entries = []
+
+
+def src(file, pattern):
+    """file:line of the first line in the file that has the pattern."""
+    path = os.path.join(APP, file)
+    try:
+        for n, line in enumerate(open(path, encoding="utf-8"), 1):
+            if pattern in line:
+                return f"{file}:{n}"
+    except FileNotFoundError:
+        pass
+    return f"{file}:?"
+
+
+def add(id, group, kind, name, file, pattern, state, launch, steps=None, wait=None, large=False):
+    e = dict(id=id, group=group, kind=kind, name=name, src=src(file, pattern), state=state, launch=launch)
+    if steps: e["steps"] = steps
+    if wait: e["wait"] = wait
+    if large: e["large"] = True
+    entries.append(e)
+
+
+def route(name, arg, case, state, fx="rich", steps=None, id=None, label=None):
+    add(id or f"route-{name}{'-' + arg if arg and not id else ''}", "route", "route", label or f"{name} {arg}".strip(),
+        "App/AppNav.swift", case, state, ["-uifx", fx, "-uiroute", f"{name}:{arg}" if arg else name], steps)
+
+
+NAV = "App/AppNav.swift"
+# --- Routes (AppRoute, App/AppNav.swift) ---
+for tab in ["sealed", "raw", "slabs", "bulk", "grading"]:
+    route("inventory", tab, "case .inventory(let tab)", f"Rich save, the {tab} tab")
+route("filtered", "", "case .inventoryFiltered", "Rich save, Raw tab with the Listed filter", id="route-inventoryFiltered")
+for sec in ["PC", "Hold", "Sets", "Showcase"]:
+    route("inventory", "raw", "case .inventory(let tab)", f"Rich save, Inventory section {sec}", steps=[f"tap:{sec}"],
+          id=f"route-inventory-section-{sec.lower()}")
+route("inventory", "raw", "case .inventory(let tab)", "Rich save with a store, Inventory Store owner", fx="store", steps=["tap:Store"],
+      id="route-inventory-store-owner")
+for n, case, st in [
+    ("wallet", "case .wallet", "Rich save"), ("activity", "case .activity", "Rich save"), ("buy", "case .buy:", "Rich save"),
+    ("buyLocal", "case .buyLocal", "Rich save"), ("social", "case .social", "Rich save with an account"),
+    ("calendar", "case .calendar", "Rich save"), ("contacts", "case .contacts", "Rich save, regular contacts"),
+    ("settings", "case .settings", "Rich save"), ("job", "case .job", "Rich save, no job"), ("upgrades", "case .upgrades", "Rich save"),
+    ("wholesale", "case .wholesale", "Rich save"), ("chainSites", "case .chainSites", "Rich save"),
+    ("caseSplits", "case .caseSplits", "Rich save with a split invite"), ("supplies", "case .supplies", "Rich save"),
+    ("loans", "case .loans", "Rich save"), ("market", "case .market", "Rich save"), ("goals", "case .goals", "Rich save"),
+    ("messages", "case .messages", "Rich save with three messages"), ("vending", "case .vending", "Rich save with one machine"),
+    ("shipQueue", "case .shipQueue", "Rich save"), ("callouts", "case .callouts", "Rich save"), ("auctions", "case .auctions", "Rich save"),
+    ("storage", "case .storage", "Rich save"), ("go", "case .go", "Rich save"), ("rentals", "case .rentals", "Rich save"),
+    ("car", "case .car", "Rich save with a used car"), ("bank", "case .bank", "Rich save"),
+]:
+    route(n, "", case, st)
+for n, case, st in [("cardStore", "case .cardStore", "Store save"), ("business", "case .business", "Store save with a business account")]:
+    route(n, "", case, st, fx="store")
+route("masterSet", "", "case .masterSet", "Rich save with a started master set")
+route("card", "", "case .card(let id)", "Rich save, a raw card")
+route("slab", "", "case .card(let id)", "Rich save, a slab")
+route("sealed", "", "case .sealed(let id)", "Rich save, a sealed item")
+route("bulk", "", "case .bulk(let id)", "Rich save, a bulk group")
+for s in ["amazon", "ebay", "facebook", "reseller", "pokemon"]:
+    route("store", s, "case .store(let store)", f"Rich save, the {s} storefront")
+for shop in ["target", "walmart", "bestBuy", "gamestop", "barnes", "castle", "topDeck", "club", "thriftWest", "thriftEast", "antiqueMall", "pawnShop"]:
+    route("shop", shop, "case .shop(let shop)", f"Rich save, the {shop} shop")
+for tab in ["selling", "ebay", "houses"]:
+    add(f"route-auctions-{tab}", "route", "route", f"auctions {tab}", NAV, "case .auctions", "Rich save",
+        ["-uifx", "rich", "-uiroute", "auctions"], steps=[f"tap:{ {'selling': 'Selling', 'ebay': 'eBay', 'houses': 'Houses'}[tab] }"])
+
+# --- Covers and overlays by the older launch arguments (Hub/HubView+Debug.swift) ---
+def cover(id, name, file, pat, state, launch, group="cover", steps=None, wait=None):
+    add(id, group, group, name, file, pat, state, launch, steps, wait)
+
+cover("overlay-report-reveal", "Morning report with slab reveals", "Hub/HubView.swift", "DayReportView(report: report)", "Three slabs back from grading", ["-reveal"], group="overlay", wait=4)
+cover("overlay-report-milestones", "Morning report with milestones", "Hub/HubView.swift", "DayReportView(report: report)", "Four milestones", ["-milestones"], group="overlay", wait=4)
+cover("overlay-night", "Night curtain", "Hub/HubView.swift", "NightCurtain(night: night)", "End Day pressed", ["-night"], group="overlay", wait=2)
+cover("overlay-receipt", "Sale receipts", "Inventory/SaleReceiptView.swift", "func saleReceipts", "Three sales", ["-receipt"], group="overlay", wait=4)
+cover("overlay-receipt-loss", "Sale receipts, loss", "Inventory/SaleReceiptView.swift", "func saleReceipts", "Three sales at a loss", ["-receipt", "loss"], group="overlay", wait=4)
+
+
+# --- Presentations: one entry per call site (.sheet, .fullScreenCover, .confirmationDialog, .alert, .popover) ---
+# The scan reads every Swift file in app/PokeVendor, except the game tests and the DEBUG fixtures. A call site with no
+# recipe in RECIPES still gets an entry. It carries a "skip" reason, and the coverage report lists it as not reached.
+KINDS = {"sheet": "sheet", "fullScreenCover": "cover", "confirmationDialog": "dialog", "alert": "dialog", "popover": "sheet"}
+SKIP_FILES = {"GameTests.swift", "UIFixtures.swift", "HubView+Debug.swift"}
+NOT_VIEWS = {"Binding", "Bindable", "LotID", "SlugBox", "Button", "NavigationStack", "ScrollView", "Text", "Task", "Set", "String"}
+R = ["-uifx", "rich", "-uiroute"]
+
+
+def sheet(name, fx="rich"):
+    return dict(launch=["-uifx", fx, "-uisheet", name], wait=3)
+
+
+# RECIPES: (file, text in the call line) -> how to open it. The first match wins. "view" is the presented screen.
+RECIPES = [
+    ("Hub/HubView.swift", "$nav.rip", dict(launch=["-demo"], wait=4)),
+    ("Hub/HubView.swift", "$nav.showDay", dict(launch=["-show", "local"], wait=4)),
+    ("Hub/HubView.swift", "$nav.encounter", dict(launch=["-browse"], wait=4)),
+    ("Hub/HubView.swift", "$nav.stream", dict(launch=["-uifx", "rich", "-uistream"], wait=4)),
+    ("Hub/HubView.swift", "$nav.storeRun", dict(launch=["-run"], wait=4)),
+    ("Hub/HubView.swift", "gameOver != nil", dict(launch=["-uifx", "rich", "-uicover", "gameOver"], wait=3)),
+    ("Hub/HubView.swift", "store.madeIt", dict(launch=["-uifx", "rich", "-uicover", "madeIt"], wait=3)),
+    ("Hub/HubView.swift", "$streamSetup", sheet("streamSetup")),
+    ("Hub/HubView.swift", "store.report", dict(launch=["-reveal"], wait=4)),
+    ("Hub/HubView.swift", "$showBills", sheet("bills")),
+    ("Hub/HubView.swift", "$haul", sheet("camp")),
+    ("Social/ShortsViews.swift", "$spinning", dict(launch=["-uifx", "series", "-uicover", "wheelSpin"], wait=4)),
+    ("Social/ShortsViews.swift", "$starting", sheet("startSeries")),
+    ("Social/ShortsViews.swift", "$dexOpen", sheet("pokedex", "series")),
+    ("Social/ShortsViews.swift", "$pokemonOpen", sheet("pokemonSet")),
+    ("Social/ShortsViews.swift", "$keepOpen", sheet("coolKeep")),
+    ("Social/ShortsViews.swift", "ending = nil", dict(launch=["-uifx", "series", "-uiroute", "social"], steps=["tap:End series"])),
+    ("Social/SocialViews.swift", "$newPost", sheet("newPost")),
+    ("Social/SocialViews.swift", "$goLive", sheet("streamSetup")),
+    ("Social/CalloutViews.swift", "$reply", sheet("calloutReply")),
+    ("Rip/UnboxView.swift", "$info", sheet("promoInfo")),
+    ("Inventory/DetailViews.swift", "$onlineSheet", sheet("sell")),
+    ("Inventory/DetailViews.swift", "$sell", sheet("sell")),
+    ("Inventory/DetailViews.swift", "$grade", sheet("grade")),
+    ("Inventory/DetailViews.swift", "$lot", sheet("lot")),
+    ("Inventory/DetailViews.swift", "$post", sheet("newPost")),
+    ("Inventory/DetailViews.swift", "$auction", sheet("consignAuction")),
+    ("Inventory/DetailViews.swift", "$auctionSealed", sheet("consignAuction")),
+    ("Inventory/DetailViews.swift", "$caseRequest", sheet("caseOpen")),
+    ("Inventory/DetailViews.swift", "close the case again", dict(launch=R + ["sealedcase"], steps=["tap:~Open"])),
+    ("Inventory/InventoryView.swift", "close the cases again", dict(launch=R + ["inventory:sealed"], steps=["tap:Open all cases"])),
+    ("Inventory/InventoryView.swift", "confirm, titleVisibility", dict(launch=R + ["sealed"], steps=["tap:Break"])),
+    ("Inventory/InventoryView.swift", "isPresented: confirm", dict(launch=R + ["sealed"], steps=["tap:Break"])),
+    ("Rip/RipView.swift", "$stopRuleShown", dict(launch=["-uifx", "rich", "-uirip", "pack"], steps=["wait:2", "tap:Stop rule"])),
+    ("Inventory/InventoryView.swift", "$sellIDs", sheet("sell")),
+    ("Inventory/InventoryView.swift", "$gradeIDs", sheet("grade")),
+    ("Inventory/InventoryView.swift", "$lotIDs", sheet("lot")),
+    ("Inventory/InventoryView.swift", "$caseRequest", sheet("caseOpen")),
+    ("Inventory/InventoryView.swift", "$confirmCrack", dict(launch=R + ["slab"], steps=["tap:Crack"])),
+    ("Inventory/InventoryView.swift", "$confirmProtect", dict(launch=R + ["card"], steps=["tap:Protect"])),
+    ("Inventory/CollectionViews.swift", "$picking", sheet("startMasterSet")),
+    ("Inventory/CollectionViews.swift", "$confirmStop", dict(launch=R + ["masterSet"], steps=["swipeup:40", "tap:Stop this master set"])),
+    ("Inventory/CollectionViews.swift", "$confirmAddAll", dict(launch=R + ["masterSet"], steps=["tap:~Add all"])),
+    ("Inventory/InventoryView.swift", "$confirmBulk", dict(launch=R + ["inventory:raw"], steps=["tap:~Send"])),
+    ("Hub/HubView.swift", "$fleaChoice", dict(launch=["-uifx", "rich", "-uiday", "5"], steps=["tap:~Flea market"])),
+    ("Hub/HubView.swift", "meetChoice", dict(launch=["-uifx", "rich", "-uiday", "2"], steps=["tap:~Trade night"])),
+    ("Buy/StoreRunViews.swift", "$leaving", dict(launch=["-run"], steps=["tap:~Leave"], wait=4)),
+    ("Stream/StreamView.swift", "$pick", dict(launch=["-uifx", "rich", "-uistream"], steps=["tap:Show a card"])),
+    ("Social/ShortsViews.swift", "recordFor != nil", dict(launch=["-uifx", "series", "-uiroute", "social"], steps=["tap:~Record"])),
+    ("Inventory/LookInsideSheet.swift", "$open", sheet("lookInside")),
+    ("Inventory/OfferLotViews.swift", "$countering", sheet("counter")),
+    ("Buy/StoreRunViews.swift", "$sheet", sheet("consign")),
+    ("Hub/ContactsView.swift", "$adding", sheet("addWant")),
+    ("Hub/CardStoreView.swift", "$stocking", sheet("stockShelves", "store")),
+    ("Hub/CardStoreView.swift", "$onlineSheet", sheet("sell", "store")),
+    ("Hub/CardStoreView.swift", "$caseRequest", sheet("caseOpen", "store")),
+    ("Hub/CardStoreView.swift", "isPresent: $signing", dict(launch=R + ["cardStore"], steps=["tap:~Sign the lease"])),
+    ("Hub/VendingViews.swift", "$placing", sheet("placeMachine")),
+    ("Hub/VendingViews.swift", "$restocking", sheet("restock")),
+    ("Hub/SettingsView.swift", "$resetting", dict(launch=R + ["settings"], steps=["tap:Reset save"])),
+    ("Hub/SettingsView.swift", "SlugBox", sheet("stopRule")),
+    ("Hub/JobView.swift", "$confirmQuit", dict(launch=R + ["job", "-uijob"], steps=["tap:Quit"])),
+    ("Hub/CarView.swift", "$buying", sheet("carBuy")),
+    ("Hub/CarView.swift", "$confirmSell", dict(launch=R + ["car"], steps=["tap:~Sell the car"])),
+    ("Hub/StorageView.swift", "$confirmEnd", dict(launch=R + ["storage"], steps=["tap:End the rental"])),
+    ("Hub/GoView.swift", "$haul", sheet("camp")),
+    ("Hub/GoView.swift", "meetChoice", dict(launch=R + ["go", "-uiday", "2"], steps=["tap:~Trade night"])),
+    ("Hub/GoView.swift", "$fleaChoice", dict(launch=R + ["go", "-uiday", "5"], steps=["tap:~Flea market"])),
+    ("Hub/AuctionsView.swift", "$bidLot", sheet("bid")),
+    ("Hub/RentalViews.swift", "$stocking", sheet("rentalStock")),
+    ("Show/ShowTableStage.swift", "$buildingPackage", dict(launch=["-uifx", "store", "-uishow", "package"], steps=["tap:Offer trade + cash"], wait=4)),
+    ("Show/CollectionBuyViews.swift", "$trading", dict(launch=["-uifx", "rich", "-uishow", "collection"], steps=["tap:Offer a trade from your table"], wait=4)),
+    ("Show/CollectionBuyViews.swift", "openID.map", dict(launch=["-uifx", "rich", "-uiroute", "store:ebay", "-openlot"], wait=4)),
+    ("Show/GoodsDetailSheet.swift", "$open", dict(launch=["-uifx", "rich", "-uishow", "sell"], steps=["tapat:0.5,0.36"], wait=4)),
+    ("Show/ShowGoodsRows.swift", "$detail", dict(launch=["-uifx", "rich", "-uishow", "vendor", "carddetail"], wait=4)),
+    ("Show/ShowDayView.swift", "Bindable(session).reveal", dict(launch=["-uifx", "rich", "-uishow", "mystery"], wait=4)),
+    ("Show/ShowFloorStage.swift", "$booth", dict(launch=["-uifx", "rich", "-uishow", "floor"], steps=["tap:~PSA grading booth"], wait=4)),
+    ("Show/ShowVendorStage.swift", "$trading", dict(launch=["-uifx", "rich", "-uishow", "vendor", "tradesheet"], wait=4)),
+    ("Show/ShowVendorStage.swift", "$selling", dict(launch=["-uifx", "rich", "-uishow", "vendor"], steps=["tap:~Sell to"], wait=4)),
+    ("Hub/GoalsMarketViews.swift", "$stageCard", dict(launch=["-reveal", "stage", "0"], wait=5)),
+    ("Hub/CarView.swift", "Scrap your", dict(launch=["-uifx", "rich", "-uistate", "brokencar", "-uiroute", "car"], steps=["tap:~Scrap"])),
+    ("Hub/CardStoreView.swift", '"Close the store?"', dict(launch=["-uifx", "store", "-uistate", "offer", "-uiroute", "cardStore"], steps=["tap:Leave"])),
+    ("Hub/CardStoreView.swift", '"Where do these go?"', dict(launch=["-uifx", "store", "-uistate", "mixedstock", "-uiroute", "cardStore"], steps=["tap:~List all"])),
+    ("Hub/CardStoreView.swift", "store.breakTitle(breakable)", dict(launch=["-uifx", "store", "-uiroute", "cardStore"], steps=["tap:~Break"])),
+    ("Hub/CardStoreView.swift", '"Close today and lock up?"', dict(launch=["-uifx", "store", "-uistate", "shift", "-uiroute", "cardStore"], steps=["tap:~Lock up"])),
+    ("Hub/HubView.swift", "store.pendingDecision?.kind.title", dict(launch=["-uifx", "store", "-uistate", "decision"], steps=["tap:*If you wait"])),
+    ("Hub/HubView.swift", '"Lock up \\(shop.name) today?"', dict(launch=["-uifx", "store", "-uistate", "shift"], steps=["tap:Lock up today"])),
+    ("Stream/StreamView.swift", "$confirmEnd", dict(launch=["-uifx", "rich", "-uistream"], steps=["tap:End"])),
+]
+SKIP_TEXT = {
+    "Buy/PlugViews.swift:52": "the plug row did not show on the Buy screen in the rich save, and the prepay button lives in it",
+    "Buy/BuyViews.swift:177": "needs a tap on one offer row of a storefront, and the rows have no label the walker can target",
+    "Social/CalloutViews.swift:202": "needs a rival game shop and a tap on its call out button, and the fixture has no rival",
+    "Rip/RipView.swift:365": "the Palm it button shows only in a Rip & Ship rip with a big hit, so it needs a Rip & Ship order with a buyer, and the fixture has none",
+    "Buy/StoreRunViews.swift:241": "a rip cover inside a store run needs a bought pack and a tap on its rip button, and the walker cannot target it",
+    "Show/ShowDayView.swift:56": "a rip cover inside a show needs a bought pack and a tap on its rip button, and the walker cannot target it",
+    "Stream/StreamView.swift:74": "a rip cover inside a stream needs a picked sealed item, and the picker rows have no label the walker can target",
+    "Stream/StreamView.swift:103": "the buyer case sheet needs a Rip & Ship order with a case, and the fixture has none",
+    "Hub/CardStoreView.swift:766": "needs a store shift that waits today and a tap on an open day, and the fixture has no shift",
+}
+SKIPS = {
+    "Rip/RipView.swift": "needs an open rip and a tap path that the walker does not have yet",
+    "Stream/StreamView.swift": "needs a live stream with items and a tap path that the walker does not have yet",
+    "Show/": "needs an active show with a buyer, a vendor, or a trade, and a tap path that the walker does not have yet",
+    "Buy/StoreRunViews.swift": "needs an active store run and a tap path that the walker does not have yet",
+}
+
+
+def scan():
+    sites, counts = [], {}
+    for d, _, files in os.walk(APP):
+        for f in sorted(files):
+            if not f.endswith(".swift") or f in SKIP_FILES:
+                continue
+            path = os.path.join(d, f)
+            rel = os.path.relpath(path, APP)
+            lines = open(path, encoding="utf-8").read().split("\n")
+            for n, line in enumerate(lines, 1):
+                m = re.search(r"\.(sheet|fullScreenCover|confirmationDialog|alert|popover)\(", line)
+                if not m:
+                    continue
+                if "nav.debugSheet" in line or "nav.debugCover" in line:
+                    continue
+                counts[m.group(1)] = counts.get(m.group(1), 0) + 1
+                text = line[m.start():]
+                nxt = lines[n].strip() if n < len(lines) else ""
+                body = text.split("{", 1)[1] if "{" in text else ""
+                view = next((v for v in re.findall(r"\b([A-Z]\w+)\(", body + " " + nxt) if v not in NOT_VIEWS), None)
+                if view is None:
+                    view = next((v for v in re.findall(r"\b(\w*[sS]heet)\b", body) ), None)
+                title = re.search(r'"([^"]+)"', text)
+                sites.append(dict(file=rel, line=n, call=m.group(1), text=text, view=view or "?", title=title.group(1) if title else ""))
+    return sites, counts
+
+
+sites, grep_counts = scan()
+sites.sort(key=lambda x: (x["file"], x["line"]))
+seen_view = {}
+for st in sites:
+    group = KINDS[st["call"]]
+    recipe = next((r for f, needle, r in RECIPES if f == st["file"] and needle in st["text"]), None)
+    base = os.path.splitext(os.path.basename(st["file"]))[0]
+    pid = f"{group}-{base}-{st['line']}"
+    name = st["title"] if group == "dialog" and st["title"] else st["view"]
+    first = seen_view.get((group, st["view"]))
+    seen_view.setdefault((group, st["view"]), pid)
+    note = f" Same screen as `{first}`." if first and group != "dialog" else ""
+    e = dict(id=pid, group=group, kind=st["call"], name=name, src=f"{st['file']}:{st['line']}",
+             state=(recipe or {}).get("state", "Call site " + st["call"] + "." + note), launch=(recipe or {}).get("launch", ["-uifx", "rich"]))
+    if recipe:
+        if recipe.get("steps"): e["steps"] = recipe["steps"]
+        if recipe.get("wait"): e["wait"] = recipe["wait"]
+    else:
+        e["skip"] = SKIP_TEXT.get(f"{st['file']}:{st['line']}") or next((v for k, v in SKIPS.items() if st["file"].startswith(k)), "no fixture or tap path yet")
+    if note: e["note"] = note.strip()
+    entries.append(e)
+
+
+# --- Extra states: the stages of a rip, a stream, and a show that no call site names ---
+def state(id, name, file, pat, st, launch, steps=None, wait=None):
+    add(id, "state", "state", name, file, pat, st, launch, steps, wait)
+
+AR = ["-autorip"]
+state("state-rip-pack-sealed", "Rip, pack sealed", "Rip/RipView.swift", "struct RipView", "One normal pack, before the tear", ["-uifx", "rich", "-uirip", "pack"] + AR, wait=2)
+state("state-rip-pack-opening", "Rip, cards in the stack", "Rip/RipView.swift", "struct RipView", "One normal pack, torn", ["-uifx", "rich", "-uirip", "pack"] + AR, wait=7)
+state("state-rip-pack-summary", "Rip, pack summary", "Rip/RipView.swift", "showSummary", "One normal pack, finished", ["-uifx", "rich", "-uirip", "pack"] + AR, wait=20)
+state("state-rip-god-opening", "Rip, god pack", "Rip/RipView+Special.swift", "isGod", "A forced god pack, torn", ["-uifx", "rich", "-uirip", "god", "-special", "god"] + AR, wait=7)
+state("state-rip-god-summary", "Rip, god pack summary", "Rip/RipView+Special.swift", "isGod", "A forced god pack, finished", ["-uifx", "rich", "-uirip", "god", "-special", "god"] + AR, wait=22)
+state("state-rip-hits", "Rip, Hits only queue", "Rip/RipView.swift", "hitsOnly", "A booster box, Hits only", ["-uifx", "rich", "-uirip", "hits"] + AR, wait=10)
+state("state-rip-etb", "Rip, product with promo", "Rip/UnboxView.swift", "PromoInfoSheet", "An Elite Trainer Box", ["-uifx", "rich", "-uirip", "etb"] + AR, wait=12)
+state("state-rip-live", "Rip, on a stream", "Rip/RipView.swift", "-live", "A pack with the live layer", ["-uifx", "rich", "-uirip", "pack", "-live"] + AR, wait=7)
+for v, label in [("table", "an empty table"), ("buy", "a buyer"), ("sell", "a seller"), ("trade", "a trader"), ("coin", "a coin flip"),
+                 ("floor", "the vendor floor"), ("vendor", "one vendor table"), ("summary", "the show summary"),
+                 ("collection", "a collection seller")]:
+    state(f"state-show-{v}", f"Show day, {label}", "Show/ShowDayView.swift", "struct ShowDayView", f"A regional show, {label}",
+          ["-uifx", "rich", "-uishow", v], wait=4)
+state("state-counter", "Store counter", "Show/ShowDayView.swift", "struct ShowDayView", "Store counter, open", ["-uifx", "store", "-uishow", "counter"], wait=4)
+state("state-counter-seller", "Store counter, a seller", "Show/ShowDayView.swift", "struct ShowDayView", "Store counter, a seller seated", ["-uifx", "store", "-uishow", "package"], wait=4)
+for k, step in [("show", "Show a card"), ("giveaway", "Give away"), ("rip", "Rip"), ("auction", "~Auction"), ("buynow", "~Buy Now")]:
+    state(f"state-stream-pick-{k}", f"Stream picker, {k}", "Stream/StreamView.swift", "StreamPickSheet", "A live stream with items",
+          ["-uifx", "rich", "-uistream"], steps=[f"tap:{step}"], wait=4)
+state("state-stream-ended", "Stream summary", "Stream/StreamView.swift", "session.ended", "A live stream, ended", ["-uifx", "rich", "-uistream"],
+      steps=["tap:End", "tap:End stream"], wait=4)
+
+# --- Large text pass (accessibility L) ---
+for n in ["wallet", "social", "buy", "settings", "go", "calendar", "job", "upgrades", "bank", "car", "market", "messages"]:
+    add(f"large-{n}", "large", "large", f"{n} at large text", NAV, f"case .{n}", "Rich save, Accessibility L text",
+        ["-uifx", "rich", "-uiroute", n], large=True)
+add("large-inventory", "large", "large", "inventory at large text", NAV, "case .inventory(let tab)", "Rich save, Accessibility L text",
+    ["-uifx", "rich", "-uiroute", "inventory:raw"], large=True)
+add("large-cardStore", "large", "large", "cardStore at large text", NAV, "case .cardStore", "Store save, Accessibility L text",
+    ["-uifx", "store", "-uiroute", "cardStore"], large=True)
+add("large-hub", "large", "large", "the hub at large text", "Hub/HubView.swift", "struct HubView", "Rich save, Accessibility L text",
+    ["-uifx", "rich"], large=True)
+add("route-hub", "route", "route", "The hub", "Hub/HubView.swift", "struct HubView", "Rich save", ["-uifx", "rich"])
+
+try:
+    extra = json.load(open(os.path.join(os.path.dirname(__file__), "extra_entries.json")))
+    for e in extra:
+        e["src"] = src(*e["src"]) if isinstance(e.get("src"), list) else e.get("src", "?")
+        entries.append(e)
+except FileNotFoundError:
+    pass
+
+# AppRoute cases: each case name must have a route entry.
+nav = open(os.path.join(APP, "App", "AppNav.swift"), encoding="utf-8").read()
+enum_body = nav.split("enum AppRoute: Hashable {", 1)[1].split("\n}\n", 1)[0]
+route_cases = re.findall(r"^\s+case (\w+)", enum_body, re.M)
+route_text = " ".join(e["id"] + " " + " ".join(e["launch"]) for e in entries if e["group"] == "route")
+missing_cases = [c for c in route_cases if c not in route_text and c not in ("opportunity", "show")]
+by_group = {}
+for e in entries:
+    by_group[e["group"]] = by_group.get(e["group"], 0) + 1
+counts = dict(
+    grep={"sheet (.sheet + .popover)": grep_counts.get("sheet", 0) + grep_counts.get("popover", 0),
+          "cover (.fullScreenCover)": grep_counts.get("fullScreenCover", 0),
+          "dialog (.confirmationDialog + .alert)": grep_counts.get("confirmationDialog", 0) + grep_counts.get("alert", 0),
+          "route (AppRoute cases)": len(route_cases)},
+    checklist={"sheet (.sheet + .popover)": by_group.get("sheet", 0), "cover (.fullScreenCover)": by_group.get("cover", 0),
+               "dialog (.confirmationDialog + .alert)": by_group.get("dialog", 0), "route (AppRoute cases)": by_group.get("route", 0)},
+    route_cases_without_entry=missing_cases)
+json.dump(counts, open(os.path.join(os.path.dirname(__file__), "counts.json"), "w"), indent=1)
+json.dump(entries, open(os.path.join(os.path.dirname(__file__), "checklist.json"), "w"), indent=1)
+
+# --- docs/ui-screens.md ---
+out = ["# UI screen checklist", "",
+       "This list is the source of the UI walker (`tools/ui-walk`). `build_checklist.py` writes it. Each row is one screen or state.",
+       "The walker opens the row with the launch arguments and the steps, then saves a screenshot named by the row ID.",
+       "Run the walker with `tools/ui-walk/run.sh`. The coverage report says which rows it reached.", ""]
+titles = {"route": "Routes and pages (`AppRoute`)", "sheet": "Sheets", "cover": "Full-screen covers", "dialog": "Dialogs and alerts",
+          "overlay": "Overlays and reports", "state": "Extra states (rip, show, stream stages)", "large": "Large text pass"}
+out += ["## Call-site counts", "", "| Kind | Call sites in the code | Checklist entries |", "| --- | --- | --- |"]
+for k in counts["grep"]:
+    out.append(f"| {k} | {counts['grep'][k]} | {counts['checklist'][k]} |")
+out += ["", "A sheet, cover, or dialog has one entry per call site. Two call sites that present the same screen keep two entries. The second one says which entry shows the same screen.", ""]
+for g in ["route", "sheet", "cover", "dialog", "overlay", "state", "large"]:
+    rows = [e for e in entries if e["group"] == g]
+    out += [f"## {titles[g]} ({len(rows)})", "", "| ID | Screen | Source | State | Launch and steps |", "| --- | --- | --- | --- | --- |"]
+    for e in rows:
+        how = " ".join(e["launch"]) + ("; " + ", ".join(e["steps"]) if e.get("steps") else "")
+        if e.get("skip"): how = "not wired: " + e["skip"]
+        if e.get("note"): how += ". " + e["note"]
+        out.append(f"| `{e['id']}` | {e['name']} | `{e['src']}` | {e['state']} | `{how}` |")
+    out.append("")
+open(os.path.join(ROOT, "docs", "ui-screens.md"), "w").write("\n".join(out))
+print(len(entries), "entries")

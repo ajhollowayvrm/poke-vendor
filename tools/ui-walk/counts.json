@@ -1,0 +1,15 @@
+{
+ "grep": {
+  "sheet (.sheet + .popover)": 55,
+  "cover (.fullScreenCover)": 12,
+  "dialog (.confirmationDialog + .alert)": 30,
+  "route (AppRoute cases)": 39
+ },
+ "checklist": {
+  "sheet (.sheet + .popover)": 55,
+  "cover (.fullScreenCover)": 12,
+  "dialog (.confirmationDialog + .alert)": 30,
+  "route (AppRoute cases)": 66
+ },
+ "route_cases_without_entry": []
+}

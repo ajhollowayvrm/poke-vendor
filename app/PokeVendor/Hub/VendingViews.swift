@@ -111,7 +111,7 @@ private struct MachineBox: View {
     }
 }
 
-private struct PlaceMachineSheet: View {
+struct PlaceMachineSheet: View {
     @Environment(GameStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let machineID: UUID
@@ -140,7 +140,7 @@ private struct PlaceMachineSheet: View {
 }
 
 /// Restock during a visit: pick sealed items from Inventory, take items out, and set the markup.
-private struct RestockSheet: View {
+struct RestockSheet: View {
     @Environment(GameStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let machineID: UUID

@@ -17,6 +17,7 @@
 		058F38F720A52D2D38C56CD1 /* champions-path.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B2447127F65338C5A35C8B0 /* champions-path.json */; };
 		064CBF3B931AFC76F493CED8 /* perfect-order.json in Resources */ = {isa = PBXBuildFile; fileRef = DB6AC5DEAC545E0CC2CCF008 /* perfect-order.json */; };
 		0654C54986F63534C9F531FF /* StoreRunViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7653D159E767B267752F265 /* StoreRunViews.swift */; };
+		0815C18571FE1A847CEA8F07 /* UIFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC451B8C06B6A2545A08806E /* UIFixtures.swift */; };
 		085A46C44F6F4811EA21DE23 /* crown-zenith.json in Resources */ = {isa = PBXBuildFile; fileRef = C54A7EE716D8B3165068669F /* crown-zenith.json */; };
 		0995BCAC20317ADD99AB997E /* Taxes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB5F86050C95B7226F93873C /* Taxes.swift */; };
 		0A643BCAA312B20EC1CDD5C0 /* SellerLevelViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23C2B171429CE525639B4B12 /* SellerLevelViews.swift */; };
@@ -334,6 +335,7 @@
 		DCAB7F71458A848ECE4C2955 /* call-of-legends.json in Resources */ = {isa = PBXBuildFile; fileRef = 9585374A5165787745D53792 /* call-of-legends.json */; };
 		DE127BF53B694C9C1ADE6494 /* pokemon-go.json in Resources */ = {isa = PBXBuildFile; fileRef = 26D896AE01B12460672CC225 /* pokemon-go.json */; };
 		DE2A97B90FEB666FB025C651 /* neo-revelation-1st-edition.json in Resources */ = {isa = PBXBuildFile; fileRef = 4E3B1A90DAD9E3AEDEE99C48 /* neo-revelation-1st-edition.json */; };
+		DE3507B12D5EE10109123138 /* WalkerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DD6A5AB42C78A30AB417544 /* WalkerTests.swift */; };
 		E1DF8021616BDFAE59B368AF /* ContactsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F3BA8BD31DC2985216CD192 /* ContactsView.swift */; };
 		E20FAC78C0D14E27E65C941F /* CardFinish.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99EC6D3575353F1063ED1DC6 /* CardFinish.swift */; };
 		E2DE7F1C1A266CD5F832269C /* paradox-rift.json in Resources */ = {isa = PBXBuildFile; fileRef = DEC953034EF1E1F20EFEF7D0 /* paradox-rift.json */; };
@@ -377,12 +379,23 @@
 		F905C1398E75C747E47A1439 /* StreamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55AB0D2FABBE0297520AD440 /* StreamView.swift */; };
 		F9749994E625AD6DF98ECD88 /* BankView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46B580F30F2E1D116DC36AA0 /* BankView.swift */; };
 		FBD484D14432E620994F0A0B /* HitEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 523EE1F5C13F88A7FDA88127 /* HitEffects.swift */; };
+		FCA4E6751ACC5275B07E04E2 /* checklist.json in Resources */ = {isa = PBXBuildFile; fileRef = CC36F30BA36456D8057420DD /* checklist.json */; };
 		FCAD9164775A3F88F8F0FE00 /* Payments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9881C74F0228AC7C882E6679 /* Payments.swift */; };
 		FD0F3CC36A227B7B37433E4F /* Resubmit.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF84B18F04BA2E67662A34FD /* Resubmit.swift */; };
 		FDE2B3664ABFC4C0C00B3CFF /* PullBoxes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23D7D092A793895D57C01D44 /* PullBoxes.swift */; };
 		FEA35C320FDFF001C8BA3998 /* CardStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3553A3A890986D3D87A796A8 /* CardStore.swift */; };
 		FEBB6EC7E9603C076D9B9B09 /* PullListBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = B131C630036E4B341626D40A /* PullListBox.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		1CAA6980CCC21D44876BC3CE /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D26064A697FD2CDEC7034FE9 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FB52DB02B82ACF5830A774CB;
+			remoteInfo = PokeVendor;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		00A495B059EBDAB98021771B /* CollectionViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionViews.swift; sourceTree = "<group>"; };
@@ -466,6 +479,7 @@
 		3CBB15631162BD3EB2FBA5F2 /* neo-destiny-1st-edition.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "neo-destiny-1st-edition.json"; sourceTree = "<group>"; };
 		3CD4C816D189677908B95C65 /* Storage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Storage.swift; sourceTree = "<group>"; };
 		3DAA9319761EC5C721BCC199 /* southern-islands.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "southern-islands.json"; sourceTree = "<group>"; };
+		3DD6A5AB42C78A30AB417544 /* WalkerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalkerTests.swift; sourceTree = "<group>"; };
 		3DDA3B83589268718F6EE970 /* RipSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RipSettings.swift; sourceTree = "<group>"; };
 		3F3268F5FC863D9DCC0EA69C /* ShortsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortsViews.swift; sourceTree = "<group>"; };
 		3F6344A1A670648627BB04E7 /* Retail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Retail.swift; sourceTree = "<group>"; };
@@ -525,6 +539,7 @@
 		5B48285729B6638BC44FA869 /* skyridge.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = skyridge.json; sourceTree = "<group>"; };
 		5B75FBFA8961BCEB1A970A90 /* LiveStream.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveStream.swift; sourceTree = "<group>"; };
 		5BC5E06D2611E27D5195B7E9 /* Sales.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sales.swift; sourceTree = "<group>"; };
+		5CF64D1294A4212504045580 /* PokeVendorUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PokeVendorUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5D8AC9BA20E99FD7B453835C /* Showcase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Showcase.swift; sourceTree = "<group>"; };
 		5E5AB88AEE87E1970C61F07F /* TaxBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaxBox.swift; sourceTree = "<group>"; };
 		5F38B7B3DE47AF76DF106787 /* stellar-crown.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "stellar-crown.json"; sourceTree = "<group>"; };
@@ -680,6 +695,7 @@
 		CB1E0ED5929316FCA0813654 /* SuppliesViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuppliesViews.swift; sourceTree = "<group>"; };
 		CBAAA70DD15AB8D85C728652 /* undaunted.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = undaunted.json; sourceTree = "<group>"; };
 		CC0E8783F786B72E1D0FF385 /* evolutions.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = evolutions.json; sourceTree = "<group>"; };
+		CC36F30BA36456D8057420DD /* checklist.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = checklist.json; sourceTree = "<group>"; };
 		CC667D87E2F82D64D9B1C45F /* MessagesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessagesView.swift; sourceTree = "<group>"; };
 		CCDC5BC3CF78F1FEF20BBAA9 /* gym-heroes-1st-edition.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "gym-heroes-1st-edition.json"; sourceTree = "<group>"; };
 		CD0B8BEE25B23110D7CE1EF2 /* evolving-skies.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "evolving-skies.json"; sourceTree = "<group>"; };
@@ -704,6 +720,7 @@
 		DA5C18FE38F47E61DC1CE03A /* neo-revelation.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "neo-revelation.json"; sourceTree = "<group>"; };
 		DB2DF2F13CFBE2D91FD804A1 /* ShopEncounters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopEncounters.swift; sourceTree = "<group>"; };
 		DB6AC5DEAC545E0CC2CCF008 /* perfect-order.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "perfect-order.json"; sourceTree = "<group>"; };
+		DC451B8C06B6A2545A08806E /* UIFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIFixtures.swift; sourceTree = "<group>"; };
 		DCC08691AB0384D342F8CF4F /* SaleProblems.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaleProblems.swift; sourceTree = "<group>"; };
 		DD8D77A5A8E706D88E3DF2B6 /* emerald.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = emerald.json; sourceTree = "<group>"; };
 		DE329925B6FADAD214AC1AB4 /* StoreHours.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreHours.swift; sourceTree = "<group>"; };
@@ -834,6 +851,7 @@
 			isa = PBXGroup;
 			children = (
 				E1E68A0973ED000EFC2D1072 /* PokeVendor.app */,
+				5CF64D1294A4212504045580 /* PokeVendorUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -1000,6 +1018,23 @@
 			path = Social;
 			sourceTree = "<group>";
 		};
+		922C88A8A9DC2B36FDCAFB71 /* PokeVendorUITests */ = {
+			isa = PBXGroup;
+			children = (
+				3DD6A5AB42C78A30AB417544 /* WalkerTests.swift */,
+			);
+			path = PokeVendorUITests;
+			sourceTree = "<group>";
+		};
+		929722379D101CD4D4A11CED /* ui-walk */ = {
+			isa = PBXGroup;
+			children = (
+				CC36F30BA36456D8057420DD /* checklist.json */,
+			);
+			name = "ui-walk";
+			path = "../tools/ui-walk";
+			sourceTree = "<group>";
+		};
 		96C1692A0ED7B2E72EE64380 /* Model */ = {
 			isa = PBXGroup;
 			children = (
@@ -1133,6 +1168,8 @@
 			isa = PBXGroup;
 			children = (
 				DF36B80999FF4D50908317AF /* PokeVendor */,
+				922C88A8A9DC2B36FDCAFB71 /* PokeVendorUITests */,
+				929722379D101CD4D4A11CED /* ui-walk */,
 				65387EEABD9F915553CABEC9 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -1195,6 +1232,7 @@
 				062B034B3D8890FD6A19F10F /* StoreGrowthViews.swift */,
 				7293221CD3CFD63E3473C7B6 /* StoreShelfControls.swift */,
 				5E5AB88AEE87E1970C61F07F /* TaxBox.swift */,
+				DC451B8C06B6A2545A08806E /* UIFixtures.swift */,
 				07BCE444E4AD984840D93FF6 /* UpgradesView.swift */,
 				9A433BDD5A3BD9A5C9E8F46A /* VendingViews.swift */,
 				50F97256E10C06386BD90E19 /* WalletView.swift */,
@@ -1263,6 +1301,25 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		D1FCB7AB0111C4F193A974B4 /* PokeVendorUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 787A72CBAB1B7709B58E3966 /* Build configuration list for PBXNativeTarget "PokeVendorUITests" */;
+			buildPhases = (
+				3600AF2857ECF2117D5C42AC /* Sources */,
+				3DE16B59CD456B60289FEC4B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				ADB83FD3971B00C25245EBCA /* PBXTargetDependency */,
+			);
+			name = PokeVendorUITests;
+			packageProductDependencies = (
+			);
+			productName = PokeVendorUITests;
+			productReference = 5CF64D1294A4212504045580 /* PokeVendorUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		FB52DB02B82ACF5830A774CB /* PokeVendor */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 98C7367CA39BD4EC3045C781 /* Build configuration list for PBXNativeTarget "PokeVendor" */;
@@ -1290,6 +1347,11 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					D1FCB7AB0111C4F193A974B4 = {
+						DevelopmentTeam = 2BY68WLT6R;
+						ProvisioningStyle = Automatic;
+						TestTargetID = FB52DB02B82ACF5830A774CB;
+					};
 					FB52DB02B82ACF5830A774CB = {
 						DevelopmentTeam = 2BY68WLT6R;
 						ProvisioningStyle = Automatic;
@@ -1311,11 +1373,20 @@
 			projectRoot = "";
 			targets = (
 				FB52DB02B82ACF5830A774CB /* PokeVendor */,
+				D1FCB7AB0111C4F193A974B4 /* PokeVendorUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		3DE16B59CD456B60289FEC4B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FCA4E6751ACC5275B07E04E2 /* checklist.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		C07229539BED0B1D5F9771AD /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -1474,6 +1545,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		3600AF2857ECF2117D5C42AC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DE3507B12D5EE10109123138 /* WalkerTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		F97A837C8A997732FBA622F2 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -1691,6 +1770,7 @@
 				3209FBD08DDC8BAF97DF52E0 /* TaxBox.swift in Sources */,
 				0995BCAC20317ADD99AB997E /* Taxes.swift in Sources */,
 				0C82F670681D63A54F1B9426 /* Travel.swift in Sources */,
+				0815C18571FE1A847CEA8F07 /* UIFixtures.swift in Sources */,
 				55DF9565657BEF05FD62398E /* UnboxView.swift in Sources */,
 				10FF285F3BF4A21924331909 /* Upgrades.swift in Sources */,
 				480ED1135C7167834012A28F /* UpgradesView.swift in Sources */,
@@ -1710,7 +1790,35 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		ADB83FD3971B00C25245EBCA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FB52DB02B82ACF5830A774CB /* PokeVendor */;
+			targetProxy = 1CAA6980CCC21D44876BC3CE /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		10B2A6E37A652FC526E16B2A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 2BY68WLT6R;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ajholloway.pokevendor.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = PokeVendor;
+			};
+			name = Release;
+		};
 		446EBD58ABE86508C75F2704 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1726,6 +1834,26 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.ajholloway.pokevendor;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		8377251B144FB22897F901EB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 2BY68WLT6R;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ajholloway.pokevendor.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = PokeVendor;
 			};
 			name = Debug;
 		};
@@ -1878,6 +2006,15 @@
 			buildConfigurations = (
 				F5D33DD0F0F0D12977753575 /* Debug */,
 				97E802E490AEA59485CABADB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		787A72CBAB1B7709B58E3966 /* Build configuration list for PBXNativeTarget "PokeVendorUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8377251B144FB22897F901EB /* Debug */,
+				10B2A6E37A652FC526E16B2A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

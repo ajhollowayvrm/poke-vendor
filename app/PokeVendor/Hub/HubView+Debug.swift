@@ -23,6 +23,13 @@ extension HubView {
             GameTests(store: store).run()
             return
         }
+        // UI walker aid: `-uiwalk` starts from a clean run, so a visit left in the save does not cover the screen.
+        if args.contains("-uiwalk") { store.startRun() }
+        // UI walker aid: `-uifx rich|store|series` with `-uiroute`, `-uisheet`, or `-uicover` (Hub/UIFixtures.swift).
+        if args.contains("-uifx") {
+            UIFixtures.apply(args, store: store, nav: nav)
+            return
+        }
         // Balance aid: `-retailsim <days> [honest|flipper|shop]` plays End Day with every hook and prints the retail state
         // each week (Hub/RetailSim.swift). It replaces the save.
         if let i = args.firstIndex(of: "-retailsim") {

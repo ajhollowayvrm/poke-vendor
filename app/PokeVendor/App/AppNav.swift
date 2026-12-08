@@ -123,6 +123,11 @@ final class AppNav {
     var showDay: ShowDaySession? { didSet { takeCoverZoom(opened: oldValue == nil && showDay != nil) } }
     var encounter: EncounterSession? { didSet { takeCoverZoom(opened: oldValue == nil && encounter != nil) } }
     var stream: StreamCover? { didSet { takeCoverZoom(opened: oldValue == nil && stream != nil) } }
+    #if DEBUG
+    /// A sheet and a cover that the UI walker opens with no taps (Hub/UIFixtures.swift).
+    var debugSheet: DebugSheet?
+    var debugCover: DebugCover?
+    #endif
     /// The hub reopened the visit from the save at launch (docs/40-resume-events.md).
     var launchResumeDone = false
 

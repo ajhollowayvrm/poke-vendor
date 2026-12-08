@@ -128,7 +128,7 @@ extension CarTier: Identifiable {
 }
 
 /// Buys one car: cash and the card, or a car loan with a term.
-private struct CarBuySheet: View {
+struct CarBuySheet: View {
     @Environment(GameStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let tier: CarTier
