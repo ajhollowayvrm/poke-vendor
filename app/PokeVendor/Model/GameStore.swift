@@ -1655,9 +1655,9 @@ final class GameStore {
             data.raw[i] = card
         }
         if company.billsOnReturn {
-            log("Sent \(cards.count) card\(cards.count == 1 ? "" : "s") to \(company.rawValue) (\(tier.name), \(days) days). The bill of \(money(fee)) comes with the grades.")
+            log("Sent \(cards.count) card\(cards.count == 1 ? "" : "s") to \(company.rawValue) (\(tier.name), \(days) day\(days == 1 ? "" : "s")). The bill of \(money(fee)) comes with the grades.")
         } else {
-            log("Sent \(cards.count) card\(cards.count == 1 ? "" : "s") to \(company.rawValue) (\(tier.name), \(days) days).", cash: -fee)
+            log("Sent \(cards.count) card\(cards.count == 1 ? "" : "s") to \(company.rawValue) (\(tier.name), \(days) day\(days == 1 ? "" : "s")).", cash: -fee)
         }
         useGradingSupplies(cards: cards.count)
         save()

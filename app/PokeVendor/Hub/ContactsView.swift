@@ -184,6 +184,7 @@ struct ContactsView: View {
                     Spacer()
                     Button { store.removeWant(want.id) } label: { Image(systemName: "xmark.circle.fill") }
                         .foregroundStyle(Theme.muted)
+                        .accessibilityLabel("Remove \(want.label) from the want list")
                 }
             }
             Button { adding = true } label: { Label("Add to the want list", systemImage: "plus").frame(maxWidth: .infinity) }
@@ -210,8 +211,8 @@ private struct ContactRow: View {
             ProgressView(value: Double(points), total: 100).tint(Theme.cyan)
             // Two opinions: theirs of the player, and the player's of them. The lower one sets how often they haggle (docs/38).
             if contact.shop == nil {
-                Text("They think: \(StandingLevel(points: points).rawValue) · You think: \(Int(store.opinion(of: contact.id)))")
-                    .font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                Text("They rate you: \(StandingLevel(points: points).rawValue). You rate them: \(Int(store.opinion(of: contact.id))) of 100.")
+                    .font(.caption2).foregroundStyle(Theme.muted)
             }
             Text(details).font(.caption).foregroundStyle(Theme.muted).lineLimit(2)
             if let memory = contact.memory.first {

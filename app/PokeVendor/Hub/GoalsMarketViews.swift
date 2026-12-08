@@ -65,7 +65,7 @@ struct MarketView: View {
                     ForEach(store.activeMarketEvents) { event in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(event.title).font(.subheadline)
-                            Text("\(marketPercent(event.factor(day: store.day) - 1)) now · \(event.startDay + event.days - store.day) days left")
+                            Text("\(marketPercent(event.factor(day: store.day) - 1)) now · \(dayCount(event.startDay + event.days - store.day)) left")
                                 .font(.caption.monospaced()).foregroundStyle(Theme.muted)
                         }
                     }

@@ -81,7 +81,7 @@ extension GameStore {
             out.append("\(need) workdays at \(Job.ladder[index - 1].title) or higher (about \(need / 5) weeks) · \(have) so far")
         }
         if let course = JobCourse.forJob(index), !courseDone(index) {
-            out.append(courseRunning(index) ? "The \(course.name.lowercased()) · done in \(max(0, (data.life.courses[index] ?? 0) - data.day)) days"
+            out.append(courseRunning(index) ? "The \(course.name.lowercased()) · done in \(dayCount(max(0, (data.life.courses[index] ?? 0) - data.day)))"
                                             : "The \(course.name.lowercased())")
         }
         return out

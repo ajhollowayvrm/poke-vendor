@@ -135,3 +135,6 @@ extension String {
         return out
     }
 }
+
+/// "1 day" or "3 days".
+func dayCount(_ n: Int) -> String { "\(n) day\(n == 1 ? "" : "s")" }

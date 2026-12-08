@@ -439,7 +439,7 @@ extension GameStore {
             break
         }
         let premium = lot.venue.buyerPremium > 0 ? ", with the \(Int((lot.venue.buyerPremium * 100).rounded()))% buyer's premium and shipping" : ", with shipping"
-        return "\(how) for \(money(hammer)). You paid \(money(total))\(premium). It arrives in \(lot.venue.deliveryDays) days."
+        return "\(how) for \(money(hammer)). You paid \(money(total))\(premium). It arrives in \(lot.venue.deliveryDays) day\(lot.venue.deliveryDays == 1 ? "" : "s")."
     }
 
     /// Fills eBay up to its lot count, and opens each house catalog in its preview window. Safe to call any time.

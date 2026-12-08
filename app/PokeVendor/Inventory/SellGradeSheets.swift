@@ -479,7 +479,7 @@ struct GradeSheet: View {
                     }
                     if company.billsOnReturn {
                         // PSA bills when the grades come back (docs/10-grading.md, Paying PSA).
-                        Text("You pay nothing now. In \(days) days, PSA charges your cash. If the cash does not cover the bill, PSA holds the slabs until you pay.")
+                        Text("You pay nothing now. In \(days) day\(days == 1 ? "" : "s"), PSA charges your cash. If the cash does not cover the bill, PSA holds the slabs until you pay.")
                             .font(.caption).foregroundStyle(Theme.muted)
                         if store.unpaidGradingTotal > 0 {
                             Text("Unpaid PSA bills: \(money(store.unpaidGradingTotal)).").font(.caption).foregroundStyle(Theme.orange)

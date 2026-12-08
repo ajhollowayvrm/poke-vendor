@@ -626,7 +626,7 @@ extension GameStore {
         data.ebayLots.remove(at: i)
         let days = Int.random(in: Balance.ebayLotShipDays)
         data.lotOrders.append(LotOrder(listing: listing, arrivalDay: data.day + days))
-        log("Bought an eBay collection lot for \(money(listing.total)): \(listing.title). It arrives in \(days) days.", cash: -listing.total)
+        log("Bought an eBay collection lot for \(money(listing.total)): \(listing.title). It arrives in \(days) day\(days == 1 ? "" : "s").", cash: -listing.total)
         save()
         return nil
     }

@@ -241,7 +241,7 @@ struct AdviceCardView: View {
                         .font(.caption.monospaced())
                         .foregroundStyle(Theme.muted)
                     if let tier = Optional(GradingTier.psaStandard) {
-                        Text("PSA \(tier.name): \(money(tier.fee)), \(tier.days) days").font(.caption2).foregroundStyle(Theme.muted)
+                        Text("PSA \(tier.name): \(money(tier.fee)), \(tier.days) day\(tier.days == 1 ? "" : "s")").font(.caption2).foregroundStyle(Theme.muted)
                     }
                     if store.hasUpgrade(.gradeEstimate) {
                         let likely = GameStore.likelyGrades(ask.condition)

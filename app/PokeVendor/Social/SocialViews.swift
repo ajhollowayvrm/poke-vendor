@@ -126,7 +126,7 @@ struct SocialHubView: View {
                         Button("Make a paid post") { newPost = NewPostRequest(type: .sponsored, subject: nil) }
                             .buttonStyle(.bordered)
                     } else {
-                        Text("\(offer.posts) paid post\(offer.posts == 1 ? "" : "s") in \(offer.days) days · a missed deadline costs authenticity")
+                        Text("\(offer.posts) paid post\(offer.posts == 1 ? "" : "s") in \(offer.days) day\(offer.days == 1 ? "" : "s") · a missed deadline costs authenticity")
                             .font(.caption)
                             .foregroundStyle(Theme.muted)
                         HStack {

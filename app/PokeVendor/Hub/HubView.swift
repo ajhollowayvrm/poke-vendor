@@ -336,8 +336,12 @@ struct HubView: View {
                                 color: Theme.orange, action: { decisionOpen = true }))
         }
         // Only a scheduled day asks for an episode (docs/52-series-update.md).
-        for s in store.shorts.series where store.episodeDue(s) {
-            out.append(HubAlert(id: "series-\(s.id)", icon: "film", text: "Record today's episode of \(s.name). A missed scheduled day costs momentum.",
+        // One alert lists every series that needs an episode.
+        let due = store.shorts.series.filter { store.episodeDue($0) }.map { "\"\($0.name)\"" }
+        if !due.isEmpty {
+            let names = due.count == 1 ? due[0] : due.dropLast().joined(separator: ", ") + " and " + due[due.count - 1]
+            out.append(HubAlert(id: "series-due", icon: "film",
+                                text: "Record today's episode for the series \(names). A missed scheduled day costs momentum.",
                                 color: Theme.orange, action: go(.social)))
         }
         // The vlog alert shows only when there is time to edit it now. A show that ends late keeps its vlog for tomorrow.
@@ -565,7 +569,7 @@ struct HubView: View {
             let left = lastDay - Balance.licenseDays - today
             out.append(HubAlert(id: "license", icon: "doc.badge.plus",
                                 text: left < 0 ? "File the business license now. It is too late for the opening day: \(moves.lowercased()), and it must be ready by the new day."
-                                    : "File the business license \(left == 0 ? "today" : "within \(left + 1) days"), or the opening moves.",
+                                    : "File the business license \(left == 0 ? "today" : "within \(dayCount(left + 1))"), or the opening moves.",
                                 color: left <= 1 ? Theme.orange : Theme.cyan, action: go(.cardStore)))
         }
         if !p.inspectionPassed, let d = p.inspectionDay, d > lastDay {
@@ -821,7 +825,7 @@ struct HubView: View {
             Tile(label: "Followers", value: value("Followers"),
                  detail: store.hasAccount ? "Tier \(store.followerTier) · \(store.social.handle ?? "")" : "Social media", compact: shop) { nav.zoom(to: .social) }
             Tile(label: "Reputation", value: store.reputationName,
-                 detail: !store.activeRecords.isEmpty ? "Busted thread · \(max(0, (store.activeRecords.map(\.untilDay).max() ?? store.day) - store.day + 1)) days"
+                 detail: !store.activeRecords.isEmpty ? "Busted thread · \(dayCount(max(0, (store.activeRecords.map(\.untilDay).max() ?? store.day) - store.day + 1)))"
                      : store.pendingOffers.isEmpty ? "\(store.data.contacts.count) contacts" : "\(store.pendingOffers.count) new offer\(store.pendingOffers.count == 1 ? "" : "s")",
                  compact: shop) {
                 nav.zoom(to: .contacts)

@@ -65,7 +65,7 @@ private struct MessageCard: View {
                 Text(m.sender).font(.subheadline.weight(.semibold))
                 if m.atWork == true { Text("AT WORK").font(.system(size: 9, weight: .bold, design: .monospaced)).foregroundStyle(Theme.muted) }
                 Spacer()
-                Text(m.expiresDay == store.day ? "Ends today" : "Ends in \(m.expiresDay - store.day) days")
+                Text(m.expiresDay == store.day ? "Ends today" : "Ends in \(m.expiresDay - store.day) day\(m.expiresDay - store.day == 1 ? "" : "s")")
                     .font(.caption.monospaced())
                     .foregroundStyle(m.expiresDay == store.day ? Theme.orange : Theme.muted)
             }

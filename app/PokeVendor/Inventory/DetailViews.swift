@@ -572,7 +572,7 @@ struct SealedDetailView: View {
                             // Print runs change during a run (docs/05-pricing-and-market.md, Print runs).
                             let upcoming = store.upcomingPrintChanges.first { $0.slug == product.homeSlug }
                             let printNote: String = upcoming.map { change in
-                                " · \(change.inPrint ? "reprint" : "out of print") in \(change.day - store.day) days"
+                                " · \(change.inPrint ? "reprint" : "out of print") in \(change.day - store.day) day\(change.day - store.day == 1 ? "" : "s")"
                             } ?? ""
                             Text((product.isInPrint ? "In print" : "Out of print") + printNote)
                                 .font(.caption.monospaced())

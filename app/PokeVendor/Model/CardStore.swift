@@ -281,8 +281,8 @@ extension GameStore {
     /// What the player needs before a landlord signs. The cash depends on the place, so it is not here.
     var storeRequirements: [StoreRequirement] {
         [
-            StoreRequirement(id: "rep", label: "Reputation \(ReputationTier.names[Balance.storeReputationTier])",
-                             detail: "Now \(reputationName). People must trust you before they shop with you.",
+            StoreRequirement(id: "rep", label: "Needs \(ReputationTier.names[Balance.storeReputationTier]) reputation",
+                             detail: "You are \(reputationName). People must trust you before they shop with you.",
                              met: reputationTier >= Balance.storeReputationTier),
             StoreRequirement(id: "sales", label: "\(money(Balance.storeLifetimeSales)) in sales",
                              detail: "\(money(lifetimeSales)) so far. Show that you can move product.",

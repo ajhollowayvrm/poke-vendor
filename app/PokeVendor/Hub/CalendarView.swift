@@ -164,7 +164,7 @@ struct ShowDetailView: View {
                         row("Table fee", money(show.tableFee) + (show.size.days == 2 ? " for both days" : ""))
                         row("Walk-in entry", money(show.size.entryFee) + " a day")
                         row("Booking closes", show.lastBookingDay < store.day ? "Closed"
-                            : "\(GameCalendar.date(show.lastBookingDay).text) (\(show.lastBookingDay - store.day) days left)")
+                            : "\(GameCalendar.date(show.lastBookingDay).text) (\(dayCount(show.lastBookingDay - store.day)) left)")
                     }
                     if show.booked {
                         Label("Your table is booked.", systemImage: "checkmark.seal.fill")

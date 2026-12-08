@@ -919,7 +919,7 @@ extension GameStore {
         var closed = data.callouts.closed
         closed.append(c)
         data.callouts.closed = Array(closed.suffix(20))
-        if !line.isEmpty { log(line) }
+        // The caller returns the line to End Day, which logs it once.
         return line
     }
 }
@@ -1196,7 +1196,8 @@ extension GameStore {
     func testSettle(_ id: UUID) {
         guard let c = callout(id) else { return }
         data.callouts.open.removeAll { $0.id == id }
-        _ = settle(c)
+        let line = settle(c)
+        if !line.isEmpty { log(line) }
     }
 }
 #endif

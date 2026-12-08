@@ -90,7 +90,7 @@ struct AuctionsView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(c.name).font(.subheadline.weight(.medium)).lineLimit(1)
-                            Text("\(a.house.rawValue) · auction day \(a.auctionDay + 1) · in \(max(0, a.auctionDay - store.day)) days")
+                            Text("\(a.house.rawValue) · auction day \(a.auctionDay + 1) · in \(dayCount(max(0, a.auctionDay - store.day)))")
                                 .font(.caption.monospaced()).foregroundStyle(Theme.muted)
                         }
                         Spacer()
