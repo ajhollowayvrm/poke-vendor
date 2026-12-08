@@ -79,6 +79,7 @@ struct TableStage: View {
                     .padding(.bottom, 12)
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .background(Theme.background)
     }
 

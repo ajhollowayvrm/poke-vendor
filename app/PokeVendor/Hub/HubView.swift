@@ -1153,6 +1153,7 @@ struct Banner: View {
 }
 
 struct Tile: View {
+    @Environment(\.dynamicTypeSize) private var size
     let label: String
     let value: String
     let detail: String
@@ -1178,7 +1179,7 @@ struct Tile: View {
                     // A new amount rolls to its digits.
                     .contentTransition(.numericText())
                     .animation(Anim.of(.snappy(duration: 0.4)), value: value)
-                Text(detail).font(.caption2).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(compact ? 0.8 : 1)
+                Text(detail).font(.caption2).foregroundStyle(Theme.muted).lineLimit(size.isAccessibilitySize ? 2 : 1).minimumScaleFactor(compact ? 0.8 : 1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(compact ? 9 : 12)
@@ -1186,6 +1187,7 @@ struct Tile: View {
             .framed()
         }
         .buttonStyle(PressScaleStyle())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .disabled(action == nil)
     }
 }

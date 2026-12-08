@@ -175,9 +175,9 @@ struct RecordEpisodeSheet: View {
             ProductImage(url: stack.image, setName: stack.name)
                 .frame(width: 40, height: 52)
             VStack(alignment: .leading, spacing: 2) {
-                Text(stack.name).font(.subheadline).lineLimit(2)
+                Text(stack.name).font(.subheadline).lineLimit(3)
                 Text("\(stack.items.count) in Inventory\(wheel ? " · \(store.wheelPackCount(stack.items[0], sets: wheelSets)) packs each" : "")\(format == .pnl && n > 0 ? " · \(money(stack.items.prefix(n).reduce(0) { $0 + cost($1) }))" : "")")
-                    .font(.caption.monospaced())
+                    .font(.caption)
                     .foregroundStyle(Theme.muted)
             }
             Spacer()

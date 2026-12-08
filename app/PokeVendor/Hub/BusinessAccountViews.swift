@@ -28,7 +28,7 @@ struct BusinessAccountBox: View {
                          color: flow.moneyIn >= flow.moneyOut ? Theme.green : Theme.orange)
             }
             Text("Last 28 days: you put in \(money(flow.putIn)), and you took \(money(flow.drawn)).")
-                .font(.caption.monospaced())
+                .font(.caption)
                 .foregroundStyle(Theme.muted)
             Text("AMOUNT").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted).padding(.top, 4)
             Picker("Amount", selection: $amount) {

@@ -165,17 +165,14 @@ struct MilestoneStrip: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("MILESTONES").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 12) {
-                    ForEach(Array(milestones.enumerated()), id: \.element.id) { index, m in
-                        MilestoneBadge(icon: m.icon, title: m.title, detail: m.detail, color: Self.color(m.kind),
-                                       delay: 0.3 + Double(index) * 0.7)
-                    }
+            // The badges wrap in rows, so a fourth milestone shows with no scroll.
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 12, alignment: .top)], alignment: .center, spacing: 12) {
+                ForEach(Array(milestones.enumerated()), id: \.element.id) { index, m in
+                    MilestoneBadge(icon: m.icon, title: m.title, detail: m.detail, color: Self.color(m.kind),
+                                   delay: 0.3 + Double(index) * 0.7)
                 }
-                .padding(.vertical, 4)
             }
-            // The confetti flies past the badges.
-            .scrollClipDisabled()
+            .padding(.vertical, 4)
         }
     }
 
@@ -209,7 +206,7 @@ private struct MilestoneBadge: View {
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
         }
-        .frame(width: 120)
+        .frame(maxWidth: .infinity)
     }
 }
 

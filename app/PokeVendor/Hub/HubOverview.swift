@@ -69,6 +69,10 @@ struct QuickTiles: View {
     @Environment(GameStore.self) private var store
     @Environment(AppNav.self) private var nav
     let showBills: () -> Void
+    @Environment(\.dynamicTypeSize) private var size
+
+    /// A tile is wide enough that the fifth tile shows only in part, so the row reads as a scroll. Wider at large text.
+    private var tileWidth: CGFloat { size.isAccessibilitySize ? 104 : 78 }
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -78,7 +82,7 @@ struct QuickTiles: View {
                      to: .messages, attention: store.unreadMessages > 0)
                 tile("Store", "storefront", to: .cardStore)
                 tile("Buy", "cart", to: .buy)
-                ActionTile(title: "Bills", icon: "doc.text", action: showBills).frame(width: 74)
+                ActionTile(title: "Bills", icon: "doc.text", action: showBills).frame(width: tileWidth)
                 if store.hubMover == nil {
                     tile("Market", "chart.line.uptrend.xyaxis", to: .market)
                 }
@@ -106,7 +110,7 @@ struct QuickTiles: View {
     /// A quick tile that opens its page with a zoom out of the tile.
     private func tile(_ title: String, _ icon: String, to route: AppRoute, attention: Bool = false) -> some View {
         ActionTile(title: title, icon: icon, attention: attention) { nav.zoom(to: route) }
-            .frame(width: 74)
+            .frame(width: tileWidth, height: size.isAccessibilitySize ? 120 : nil)
     }
 }
 

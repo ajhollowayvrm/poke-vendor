@@ -1104,6 +1104,29 @@ struct Tags: View {
     }
 }
 
+/// A list row: the lead (image and text) and the price block. At accessibility text sizes the price moves under the lead,
+/// so it does not run off the edge.
+struct SplitRow<Lead: View, Price: View>: View {
+    @Environment(\.dynamicTypeSize) private var size
+    @ViewBuilder let lead: Lead
+    @ViewBuilder let price: Price
+
+    var body: some View {
+        if size.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 6) {
+                lead
+                price.frame(maxWidth: .infinity, alignment: .leading)
+            }
+        } else {
+            HStack(spacing: 12) {
+                lead
+                Spacer()
+                price
+            }
+        }
+    }
+}
+
 struct SealedRow: View {
     let item: SealedItem
     let market: Double
@@ -1111,7 +1134,8 @@ struct SealedRow: View {
     var paid: Double?
 
     var body: some View {
-        HStack(spacing: 12) {
+        SplitRow {
+            HStack(spacing: 12) {
             ProductImage(url: SetLibrary.product(item.productID, in: item.setSlug)?.image, setName: SetLibrary.set(item.setSlug).name)
                 .frame(width: 48, height: 60)
             VStack(alignment: .leading, spacing: 3) {
@@ -1125,7 +1149,8 @@ struct SealedRow: View {
                 Tags(pc: item.pc, status: item.status, fake: item.fake, fakeKnown: item.isKnownFake, verified: item.isVerified, id: item.id,
                      caseUnits: item.caseUnits, caseFresh: item.isCaseFresh)
             }
-            Spacer()
+            }
+        } price: {
             VStack(alignment: .trailing, spacing: 3) {
                 Text(quoteText(market * Double(count), spread: item.quoteSpread)).font(.subheadline.monospaced().weight(.semibold))
                 Text("paid \(money(paid ?? item.paid))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
@@ -1153,24 +1178,26 @@ struct ProductImage: View {
 }
 
 struct CardRow: View {
+    @Environment(\.dynamicTypeSize) private var size
     let card: OwnedCard
     var count = 1
 
     var body: some View {
-        HStack(spacing: 12) {
+        SplitRow {
+            HStack(spacing: 12) {
             CardOrSlab(image: card.print.image, name: card.print.name, grade: card.grade, subgrades: card.slabSubgrades, certID: card.id)
                 .frame(width: 43, height: 60)
                 .protectionLook(card)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
-                    Text(card.print.name).font(.subheadline.weight(.medium)).lineLimit(1)
+                    Text(card.print.name).font(.subheadline.weight(.medium)).lineLimit(size.isAccessibilitySize ? 3 : 1)
                     CountBadge(count: count)
                 }
                 Text(card.grade.map { "\($0.label) · \(card.print.rarityCode(in: card.setSlug)) · \(card.print.setName(card.setSlug))" }
                      ?? card.print.listLine(card.setSlug))
                     .font(.caption.monospaced())
                     .foregroundStyle(card.grade == nil ? Theme.muted : Theme.cyan)
-                    .lineLimit(1)
+                    .lineLimit(size.isAccessibilitySize ? 3 : 1)
                 if card.grade == nil {
                     RawLooks(condition: card.condition)
                     GradedValueLine(print: card.print, errorKnown: card.errorKnown)
@@ -1178,7 +1205,8 @@ struct CardRow: View {
                 Tags(pc: card.pc, status: card.status, fake: card.fake, fakeKnown: card.isKnownFake, verified: card.isVerified, id: card.id,
                      protection: card.protectionTag)
             }
-            Spacer()
+            }
+        } price: {
             VStack(alignment: .trailing, spacing: 3) {
                 Text(quoteText(card.seen * Double(count), spread: card.quoteSpread)).font(.subheadline.monospaced().weight(.semibold))
                 if count > 1 {
@@ -1197,6 +1225,7 @@ struct CardRow: View {
 
 /// The PSA 9 and PSA 10 prices of a raw card: what it can be worth after grading.
 struct GradedValueLine: View {
+    @Environment(\.dynamicTypeSize) private var size
     let print: CardPrint
     var errorKnown = false
 
@@ -1207,7 +1236,8 @@ struct GradedValueLine: View {
     }
 
     var body: some View {
-        HStack(spacing: 4) {
+        let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 4))
+        layout {
             Text("PSA 9 \(value("psa9")) ·").foregroundStyle(Theme.muted)
             Text("10 \(value("psa10"))").foregroundStyle(Theme.cyan)
         }
@@ -1221,7 +1251,8 @@ struct BulkRow: View {
     let group: BulkGroup
 
     var body: some View {
-        HStack(spacing: 12) {
+        SplitRow {
+            HStack(spacing: 12) {
             Image(systemName: "square.stack.3d.up.fill")
                 .font(.title2)
                 .foregroundStyle(Theme.muted)
@@ -1236,7 +1267,8 @@ struct BulkRow: View {
                     .foregroundStyle(Theme.muted)
                     .lineLimit(1)
             }
-            Spacer()
+            }
+        } price: {
             Text(money(group.value)).font(.subheadline.monospaced().weight(.semibold))
         }
     }

@@ -62,7 +62,7 @@ struct JobView: View {
                 Text("Monday to Friday, 9 AM – 5 PM. Payday is Friday. \(money(job.hourly, decimals: 0)) an hour.")
                     .font(.caption).foregroundStyle(Theme.muted)
                 Text("Days worked here: \(store.data.jobState.daysWorked[store.data.jobIndex ?? -1] ?? 0).")
-                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    .font(.caption).foregroundStyle(Theme.muted)
                 Button("Quit", role: .destructive) { confirmQuit = true }
                     .buttonStyle(.bordered)
                     .tint(Theme.orange)
@@ -77,9 +77,9 @@ struct JobView: View {
             if let job = store.job {
                 Text("You earn 1 day every \(job.timeOffWeeks) weeks. Book it in advance for a work day. A sick day is for the same morning.")
                     .font(.caption).foregroundStyle(Theme.muted)
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(1...14, id: \.self) { offset in
+                // The 14 days wrap in rows, so no day hides off the edge.
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 60), spacing: 8)], spacing: 8) {
+                    ForEach(1...14, id: \.self) { offset in
                             let d = store.day + offset
                             let booked = store.data.jobState.timeOffBooked.contains(d)
                             let weekend = d % 7 >= 5
@@ -92,18 +92,17 @@ struct JobView: View {
                                     Text(weekend ? "off" : booked ? "booked" : "work").font(.caption2)
                                         .foregroundStyle(booked ? Theme.green : weekend ? Theme.muted : Theme.orange)
                                 }
-                                .frame(width: 60, height: 56)
+                                .frame(maxWidth: .infinity, minHeight: 56)
                                 .background(booked ? Theme.green.opacity(0.15) : Theme.background)
                                 .overlay(Rectangle().stroke(booked ? Theme.green : Theme.line))
                             }
                             .buttonStyle(.plain)
                             .disabled(weekend || (!booked && !store.canBookTimeOff(d)))
                         }
-                    }
                 }
                 if !store.data.jobState.timeOffBooked.isEmpty {
                     Text("Booked: \(store.data.jobState.timeOffBooked.sorted().map { "day \($0 + 1)" }.joined(separator: ", ")). Tap a booked day to cancel it.")
-                        .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        .font(.caption).foregroundStyle(Theme.muted)
                 }
             } else {
                 Text("Time off comes with a job.").font(.caption).foregroundStyle(Theme.muted)
@@ -122,12 +121,16 @@ struct JobView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(job.title).font(.subheadline.weight(.semibold)).foregroundStyle(open ? Theme.text : Theme.muted)
                         Text("\(money(job.weeklyPay)) a week · \(job.sickDays) sick days · \(Int(job.hireChance * 100))% hire chance")
-                            .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            .font(.caption).foregroundStyle(Theme.muted)
                         ForEach(store.jobNeeds(i), id: \.self) { need in
                             Text("Needs: \(need)").font(.caption2).foregroundStyle(Theme.orange)
                         }
                         if let course = JobCourse.forJob(i), store.data.life.courses[i] == nil, !open {
-                            Button("Enroll · \(course.name) · \(money(course.cost)) · \(course.weeks) weeks") { store.enroll(i) }
+                            Button { store.enroll(i) } label: {
+                                Text("Enroll · \(course.name) · \(money(course.cost)) · \(course.weeks) weeks")
+                                    .multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                                 .font(.caption)
                                 .buttonStyle(.bordered)
                                 .controlSize(.mini)

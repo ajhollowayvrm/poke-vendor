@@ -145,8 +145,8 @@ struct ShowDayView: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(session.venue.name).font(.headline)
-                    Text(session.venue.detail)
-                        .font(.caption.monospaced())
+                    Text(session.venue.detail.keepingTimesTogether)
+                        .font(.caption)
                         .foregroundStyle(Theme.muted)
                 }
                 Spacer()
@@ -178,6 +178,7 @@ struct ShowDayView: View {
             }
         }
         .padding(16)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .background(Theme.surface)
     }
 

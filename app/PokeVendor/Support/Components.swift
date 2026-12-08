@@ -66,6 +66,7 @@ struct LateNightChoice: View {
 /// A filled tile is the main action of its grid. A disabled tile dims.
 struct ActionTile: View {
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.dynamicTypeSize) private var size
     let title: String
     let icon: String
     var tint: Color = Theme.cyan
@@ -81,20 +82,26 @@ struct ActionTile: View {
         }) {
             VStack(spacing: 6) {
                 Image(systemName: icon).font(.title3)
+                    .frame(height: 24)
                     .symbolEffect(.wiggle, options: .repeat(.periodic(delay: 6)), isActive: attention && !Anim.reduced)
                 Text(title)
                     .font(.caption.weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .lineLimit(size.isAccessibilitySize ? 2 : 1)
+                    .minimumScaleFactor(size.isAccessibilitySize ? 0.6 : 0.7)
+                    .multilineTextAlignment(.center)
+                    .frame(minHeight: 16, alignment: .top)
             }
             .padding(.horizontal, 4)
-            .frame(maxWidth: .infinity, minHeight: 64)
+            .padding(.vertical, size.isAccessibilitySize ? 8 : 0)
+            .frame(maxWidth: .infinity, minHeight: 64, maxHeight: size.isAccessibilitySize ? CGFloat.infinity : nil, alignment: .center)
             .foregroundStyle(filled ? .black : tint)
             .background(filled ? tint : Theme.surface)
             .overlay(Rectangle().stroke(filled ? tint : Theme.line))
             .contentShape(Rectangle())
         }
         .buttonStyle(PressScaleStyle())
+        // A tile is a compact control: its text grows with the text size, up to a cap, and the label wraps to two lines.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .opacity(isEnabled ? 1 : 0.35)
     }
 }
@@ -113,4 +120,18 @@ struct ActionGrid<Content: View>: View {
 /// A card that an active master set still needs (GameStore.isNewForMasterSet).
 struct MasterSetTag: View {
     var body: some View { Tag(text: "MASTER SET", color: Theme.cyan) }
+}
+
+extension String {
+    /// Joins each clock time and each time range with no-break spaces, so a line break never splits "11 AM – 7 PM".
+    var keepingTimesTogether: String {
+        let pattern = #"\d{1,2}(?::\d\d)? [AP]M(?: [–—-] \d{1,2}(?::\d\d)? [AP]M)?"#
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return self }
+        var out = self
+        for match in regex.matches(in: self, range: NSRange(startIndex..., in: self)).reversed() {
+            guard let range = Range(match.range, in: out) else { continue }
+            out.replaceSubrange(range, with: out[range].replacingOccurrences(of: " ", with: "\u{00A0}"))
+        }
+        return out
+    }
 }

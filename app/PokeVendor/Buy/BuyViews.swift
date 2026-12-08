@@ -22,15 +22,20 @@ struct BuyView: View {
                 if !local, store.hasBusinessAccount || store.hasCard {
                     VStack(alignment: .leading, spacing: 6) {
                         Picker("Pay from", selection: Binding(get: { store.buyAccount }, set: { store.setBuyAccount($0) })) {
-                            Text("Cash \(money(store.personalCash))").tag(MoneyAccount.personal)
+                            Text("Cash").tag(MoneyAccount.personal)
                             if store.hasBusinessAccount {
-                                Text("Business \(money(store.businessCash))").tag(MoneyAccount.business)
+                                Text("Business").tag(MoneyAccount.business)
                             }
-                            if let card = store.card {
-                                Text("Card \(money(card.available))").tag(MoneyAccount.card)
+                            if store.card != nil {
+                                Text("Card").tag(MoneyAccount.card)
                             }
                         }
                         .pickerStyle(.segmented)
+                        // The amounts sit under the picker: three amounts do not fit in the segments.
+                        Text("Cash \(money(store.personalCash))"
+                             + (store.hasBusinessAccount ? " · Business \(money(store.businessCash))" : "")
+                             + (store.card.map { " · Card \(money($0.available))" } ?? ""))
+                            .font(.caption.monospacedDigit()).foregroundStyle(Theme.text)
                         Text("Online buys, case splits, supplies, and auction bids pay from this account.\(store.hasBusinessAccount ? " The distributor always bills the business account." : "")\(store.hasCard ? " The card shows the credit that is left." : "")")
                             .font(.caption).foregroundStyle(Theme.muted)
                     }
@@ -81,7 +86,7 @@ struct BuyView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title).font(.headline)
-                    Text(detail).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text(detail).font(.caption).foregroundStyle(Theme.muted)
                 }
                 Spacer()
                 Image(systemName: "chevron.right").foregroundStyle(Theme.muted)
@@ -266,7 +271,7 @@ struct OfferRow: View {
             // An online listing: the player cannot hold the box, so only the odds show.
             .looksInside(offer.caseUnits == nil ? offer.product : nil) { nil }
             VStack(alignment: .leading, spacing: 3) {
-                Text(offer.title).font(.subheadline.weight(.medium)).lineLimit(2)
+                Text(offer.title).font(.subheadline.weight(.medium)).lineLimit(3)
                 Text("mkt \(quoteText(offer.seen, spread: offer.quoteSpread))\(offer.shipping > 0 ? " · ship \(money(offer.shipping))" : "")")
                     .font(.caption.monospaced())
                     .foregroundStyle(Theme.muted)

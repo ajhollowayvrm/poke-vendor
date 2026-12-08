@@ -128,7 +128,7 @@ struct StoreTripPicker: View {
         VStack(spacing: 12) {
             if header {
                 Text("Traffic today: \(store.trafficWord(day: store.day)) · " + (store.carUsable ? "gas \(money(store.gasPrice(day: store.day))) a gallon" : "by \(store.travelWord)"))
-                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    .font(.caption).foregroundStyle(Theme.muted)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             if store.data.cardStore != nil { OwnStoreTripRow(leaveHour: hour, from: here) { message = $0 } }

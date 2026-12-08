@@ -115,6 +115,7 @@ struct SetupStage: View {
             .controlSize(.large)
             .padding(16)
         }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .background(Theme.background)
     }
 
@@ -163,7 +164,7 @@ struct SetupStage: View {
                 .font(.caption.monospaced())
             if session.venue.tableRules {
             Text("Setup \(minutes) min · open at \(session.openingClock(setup: setup)) · turnout \(Int((session.turnout(items) * 100).rounded()))%")
-                .font(.caption.monospaced())
+                .font(.caption)
                 .foregroundStyle(late ? Theme.orange : Theme.muted)
             if late {
                 Text("The setup ends after the doors close. Bring less.").font(.caption).foregroundStyle(Theme.orange)

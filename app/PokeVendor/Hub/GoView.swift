@@ -76,7 +76,7 @@ struct GoView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("\(here == .home ? "At home" : "At \(store.placeName(here))") · \(GameStore.clock(hour))").font(.headline)
             Text("Traffic \(store.trafficWord(day: store.day)) · " + (store.carUsable ? "by car · gas \(money(store.gasPrice(day: store.day))) a gallon" : "by \(store.travelWord)"))
-                .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                .font(.caption).foregroundStyle(Theme.muted)
             Text("Pick where to go now. When you leave there, you pick the next place.").font(.caption).foregroundStyle(Theme.muted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -168,7 +168,7 @@ struct GoView: View {
                 Image(systemName: icon).foregroundStyle(block == nil ? Theme.cyan : Theme.muted).frame(width: 24)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.subheadline.weight(accent ? .semibold : .medium))
-                    Text(block ?? detail).font(.caption.monospaced()).foregroundStyle(block == nil ? Theme.muted : Theme.orange)
+                    Text(block ?? detail).font(.caption).foregroundStyle(block == nil ? Theme.muted : Theme.orange)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
