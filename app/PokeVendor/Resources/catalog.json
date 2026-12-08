@@ -26196,7 +26196,8 @@
     "market": 74.19,
     "graded": {"psa1":34.09,"psa2":34.09,"psa3":34.09,"psa4":34.09,"psa5":34.09,"psa6":39.99,"psa7":39.99,"psa8":39.99,"psa9":39.99,"psa10":118.99,"cgc1":13.43,"cgc1_5":13.43,"cgc2":13.43,"cgc2_5":13.43,"cgc3":13.43,"cgc3_5":13.43,"cgc4":13.43,"cgc4_5":13.43,"cgc5":13.43,"cgc5_5":16.86,"cgc6":16.86,"cgc6_5":21.71,"cgc7":29.81,"cgc7_5":29.81,"cgc8":30.81,"cgc8_5":38.57,"cgc9":46.99,"cgc9_5":55.9,"cgc10":293.0,"bgs1":12.45,"bgs1_5":12.45,"bgs2":12.45,"bgs2_5":12.45,"bgs3":12.45,"bgs3_5":13.23,"bgs4":13.23,"bgs4_5":13.23,"bgs5":13.23,"bgs5_5":13.44,"bgs6":17.71,"bgs6_5":17.71,"bgs7":20.13,"bgs7_5":20.13,"bgs8":21.98,"bgs8_5":52.09,"bgs9":52.09,"bgs9_5":129.29,"bgs10":350.24},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/713257_in_800x800.jpg",
-    "gradedReal": ["psa9","psa10","cgc10"]
+    "gradedReal": ["psa9","psa10","cgc10"],
+    "fullArt": true
    },
    {
     "name": "Espeon ex",
@@ -26207,7 +26208,8 @@
     "market": 129.86,
     "graded": {"psa1":55.07,"psa2":55.07,"psa3":55.07,"psa4":55.07,"psa5":55.93,"psa6":66.2,"psa7":69.51,"psa8":77.6,"psa9":118.78,"psa10":585.58,"cgc1":43.83,"cgc1_5":43.83,"cgc2":43.83,"cgc2_5":43.83,"cgc3":43.83,"cgc3_5":43.83,"cgc4":43.83,"cgc4_5":43.83,"cgc5":43.83,"cgc5_5":43.83,"cgc6":43.83,"cgc6_5":43.83,"cgc7":48.13,"cgc7_5":48.13,"cgc8":48.76,"cgc8_5":56.99,"cgc9":67.75,"cgc9_5":87.87,"cgc10":174.5,"bgs1":36.6,"bgs1_5":36.6,"bgs2":36.6,"bgs2_5":36.6,"bgs3":36.6,"bgs3_5":36.6,"bgs4":36.6,"bgs4_5":36.6,"bgs5":38.73,"bgs5_5":42.14,"bgs6":45.85,"bgs6_5":46.98,"bgs7":64.49,"bgs7_5":64.49,"bgs8":64.49,"bgs8_5":90.34,"bgs9":107.42,"bgs9_5":247.2,"bgs10":547.03},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/713258_in_800x800.jpg",
-    "gradedReal": ["cgc10"]
+    "gradedReal": ["cgc10"],
+    "fullArt": true
    },
    {
     "name": "Pikachu ex",
@@ -26218,7 +26220,8 @@
     "market": 71.27,
     "graded": {"psa1":21.5,"psa2":21.5,"psa3":21.5,"psa4":28.52,"psa5":28.52,"psa6":34.25,"psa7":38.46,"psa8":42.5,"psa9":42.5,"psa10":147.49,"cgc1":13.73,"cgc1_5":13.73,"cgc2":13.73,"cgc2_5":13.73,"cgc3":13.73,"cgc3_5":13.73,"cgc4":13.73,"cgc4_5":13.73,"cgc5":13.73,"cgc5_5":16.81,"cgc6":16.81,"cgc6_5":19.59,"cgc7":24.27,"cgc7_5":24.27,"cgc8":26.92,"cgc8_5":32.0,"cgc9":40.72,"cgc9_5":52.96,"cgc10":264.75,"bgs1":12.03,"bgs1_5":12.03,"bgs2":12.03,"bgs2_5":12.03,"bgs3":12.03,"bgs3_5":12.03,"bgs4":12.03,"bgs4_5":12.03,"bgs5":12.03,"bgs5_5":12.38,"bgs6":16.04,"bgs6_5":17.0,"bgs7":20.08,"bgs7_5":20.08,"bgs8":22.12,"bgs8_5":43.78,"bgs9":43.78,"bgs9_5":74.0,"bgs10":332.3},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/713256_in_800x800.jpg",
-    "gradedReal": ["psa3","psa9","psa10","cgc10","bgs9_5"]
+    "gradedReal": ["psa3","psa9","psa10","cgc10","bgs9_5"],
+    "fullArt": true
    },
    {
     "name": "Umbreon ex",
@@ -26229,7 +26232,8 @@
     "market": 151.62,
     "graded": {"psa1":66.57,"psa2":66.57,"psa3":66.57,"psa4":66.57,"psa5":69.39,"psa6":81.8,"psa7":110.37,"psa8":321.95,"psa9":321.95,"psa10":862.15,"cgc1":53.9,"cgc1_5":53.9,"cgc2":53.9,"cgc2_5":53.9,"cgc3":53.9,"cgc3_5":53.9,"cgc4":53.9,"cgc4_5":53.9,"cgc5":53.9,"cgc5_5":53.9,"cgc6":53.9,"cgc6_5":53.9,"cgc7":71.77,"cgc7_5":72.62,"cgc8":81.44,"cgc8_5":103.91,"cgc9":115.35,"cgc9_5":188.52,"cgc10":207.5,"bgs1":40.59,"bgs1_5":40.59,"bgs2":40.59,"bgs2_5":40.59,"bgs3":40.59,"bgs3_5":40.59,"bgs4":40.59,"bgs4_5":40.59,"bgs5":43.88,"bgs5_5":47.64,"bgs6":51.72,"bgs6_5":60.08,"bgs7":82.86,"bgs7_5":87.52,"bgs8":117.73,"bgs8_5":134.85,"bgs9":148.11,"bgs9_5":399.99,"bgs10":895.72},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/713259_in_800x800.jpg",
-    "gradedReal": ["psa8","cgc10","bgs9_5"]
+    "gradedReal": ["psa8","cgc10","bgs9_5"],
+    "fullArt": true
    }
   ],
   "pickOnePromo": false,
@@ -26260,7 +26264,8 @@
     "market": 74.19,
     "graded": {"psa1":34.09,"psa2":34.09,"psa3":34.09,"psa4":34.09,"psa5":34.09,"psa6":39.99,"psa7":39.99,"psa8":39.99,"psa9":39.99,"psa10":118.99,"cgc1":13.43,"cgc1_5":13.43,"cgc2":13.43,"cgc2_5":13.43,"cgc3":13.43,"cgc3_5":13.43,"cgc4":13.43,"cgc4_5":13.43,"cgc5":13.43,"cgc5_5":16.86,"cgc6":16.86,"cgc6_5":21.71,"cgc7":29.81,"cgc7_5":29.81,"cgc8":30.81,"cgc8_5":38.57,"cgc9":46.99,"cgc9_5":55.9,"cgc10":293.0,"bgs1":12.45,"bgs1_5":12.45,"bgs2":12.45,"bgs2_5":12.45,"bgs3":12.45,"bgs3_5":13.23,"bgs4":13.23,"bgs4_5":13.23,"bgs5":13.23,"bgs5_5":13.44,"bgs6":17.71,"bgs6_5":17.71,"bgs7":20.13,"bgs7_5":20.13,"bgs8":21.98,"bgs8_5":52.09,"bgs9":52.09,"bgs9_5":129.29,"bgs10":350.24},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/713257_in_800x800.jpg",
-    "gradedReal": ["psa9","psa10","cgc10"]
+    "gradedReal": ["psa9","psa10","cgc10"],
+    "fullArt": true
    },
    {
     "name": "Espeon ex",
@@ -26271,7 +26276,8 @@
     "market": 129.86,
     "graded": {"psa1":55.07,"psa2":55.07,"psa3":55.07,"psa4":55.07,"psa5":55.93,"psa6":66.2,"psa7":69.51,"psa8":77.6,"psa9":118.78,"psa10":585.58,"cgc1":43.83,"cgc1_5":43.83,"cgc2":43.83,"cgc2_5":43.83,"cgc3":43.83,"cgc3_5":43.83,"cgc4":43.83,"cgc4_5":43.83,"cgc5":43.83,"cgc5_5":43.83,"cgc6":43.83,"cgc6_5":43.83,"cgc7":48.13,"cgc7_5":48.13,"cgc8":48.76,"cgc8_5":56.99,"cgc9":67.75,"cgc9_5":87.87,"cgc10":174.5,"bgs1":36.6,"bgs1_5":36.6,"bgs2":36.6,"bgs2_5":36.6,"bgs3":36.6,"bgs3_5":36.6,"bgs4":36.6,"bgs4_5":36.6,"bgs5":38.73,"bgs5_5":42.14,"bgs6":45.85,"bgs6_5":46.98,"bgs7":64.49,"bgs7_5":64.49,"bgs8":64.49,"bgs8_5":90.34,"bgs9":107.42,"bgs9_5":247.2,"bgs10":547.03},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/713258_in_800x800.jpg",
-    "gradedReal": ["cgc10"]
+    "gradedReal": ["cgc10"],
+    "fullArt": true
    },
    {
     "name": "Pikachu ex",
@@ -26282,7 +26288,8 @@
     "market": 71.27,
     "graded": {"psa1":21.5,"psa2":21.5,"psa3":21.5,"psa4":28.52,"psa5":28.52,"psa6":34.25,"psa7":38.46,"psa8":42.5,"psa9":42.5,"psa10":147.49,"cgc1":13.73,"cgc1_5":13.73,"cgc2":13.73,"cgc2_5":13.73,"cgc3":13.73,"cgc3_5":13.73,"cgc4":13.73,"cgc4_5":13.73,"cgc5":13.73,"cgc5_5":16.81,"cgc6":16.81,"cgc6_5":19.59,"cgc7":24.27,"cgc7_5":24.27,"cgc8":26.92,"cgc8_5":32.0,"cgc9":40.72,"cgc9_5":52.96,"cgc10":264.75,"bgs1":12.03,"bgs1_5":12.03,"bgs2":12.03,"bgs2_5":12.03,"bgs3":12.03,"bgs3_5":12.03,"bgs4":12.03,"bgs4_5":12.03,"bgs5":12.03,"bgs5_5":12.38,"bgs6":16.04,"bgs6_5":17.0,"bgs7":20.08,"bgs7_5":20.08,"bgs8":22.12,"bgs8_5":43.78,"bgs9":43.78,"bgs9_5":74.0,"bgs10":332.3},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/713256_in_800x800.jpg",
-    "gradedReal": ["psa3","psa9","psa10","cgc10","bgs9_5"]
+    "gradedReal": ["psa3","psa9","psa10","cgc10","bgs9_5"],
+    "fullArt": true
    },
    {
     "name": "Umbreon ex",
@@ -26293,7 +26300,8 @@
     "market": 151.62,
     "graded": {"psa1":66.57,"psa2":66.57,"psa3":66.57,"psa4":66.57,"psa5":69.39,"psa6":81.8,"psa7":110.37,"psa8":321.95,"psa9":321.95,"psa10":862.15,"cgc1":53.9,"cgc1_5":53.9,"cgc2":53.9,"cgc2_5":53.9,"cgc3":53.9,"cgc3_5":53.9,"cgc4":53.9,"cgc4_5":53.9,"cgc5":53.9,"cgc5_5":53.9,"cgc6":53.9,"cgc6_5":53.9,"cgc7":71.77,"cgc7_5":72.62,"cgc8":81.44,"cgc8_5":103.91,"cgc9":115.35,"cgc9_5":188.52,"cgc10":207.5,"bgs1":40.59,"bgs1_5":40.59,"bgs2":40.59,"bgs2_5":40.59,"bgs3":40.59,"bgs3_5":40.59,"bgs4":40.59,"bgs4_5":40.59,"bgs5":43.88,"bgs5_5":47.64,"bgs6":51.72,"bgs6_5":60.08,"bgs7":82.86,"bgs7_5":87.52,"bgs8":117.73,"bgs8_5":134.85,"bgs9":148.11,"bgs9_5":399.99,"bgs10":895.72},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/713259_in_800x800.jpg",
-    "gradedReal": ["psa8","cgc10","bgs9_5"]
+    "gradedReal": ["psa8","cgc10","bgs9_5"],
+    "fullArt": true
    }
   ],
   "pickOnePromo": false,
@@ -29987,7 +29995,8 @@
     "market": 11.2,
     "graded": {"psa1":11.43,"psa2":11.43,"psa3":11.43,"psa4":11.43,"psa5":11.43,"psa6":11.75,"psa7":11.75,"psa8":11.75,"psa9":11.75,"psa10":54.0,"cgc1":3.77,"cgc1_5":3.77,"cgc2":3.77,"cgc2_5":3.77,"cgc3":3.77,"cgc3_5":3.77,"cgc4":3.77,"cgc4_5":3.77,"cgc5":6.22,"cgc5_5":6.22,"cgc6":6.56,"cgc6_5":6.56,"cgc7":7.11,"cgc7_5":8.22,"cgc8":8.22,"cgc8_5":8.22,"cgc9":13.89,"cgc9_5":13.89,"cgc10":25.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":10.2,"bgs9":14.3,"bgs9_5":27.22,"bgs10":91.53},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/489944_in_800x800.jpg",
-    "gradedReal": ["psa9","psa10","cgc9","cgc10"]
+    "gradedReal": ["psa9","psa10","cgc9","cgc10"],
+    "fullArt": true
    },
    {
     "name": "Boss's Orders",
@@ -30075,7 +30084,8 @@
     "market": 11.2,
     "graded": {"psa1":11.43,"psa2":11.43,"psa3":11.43,"psa4":11.43,"psa5":11.43,"psa6":11.75,"psa7":11.75,"psa8":11.75,"psa9":11.75,"psa10":54.0,"cgc1":3.77,"cgc1_5":3.77,"cgc2":3.77,"cgc2_5":3.77,"cgc3":3.77,"cgc3_5":3.77,"cgc4":3.77,"cgc4_5":3.77,"cgc5":6.22,"cgc5_5":6.22,"cgc6":6.56,"cgc6_5":6.56,"cgc7":7.11,"cgc7_5":8.22,"cgc8":8.22,"cgc8_5":8.22,"cgc9":13.89,"cgc9_5":13.89,"cgc10":25.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":10.2,"bgs9":14.3,"bgs9_5":27.22,"bgs10":91.53},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/489944_in_800x800.jpg",
-    "gradedReal": ["psa9","psa10","cgc9","cgc10"]
+    "gradedReal": ["psa9","psa10","cgc9","cgc10"],
+    "fullArt": true
    },
    {
     "name": "Boss's Orders",
@@ -30119,7 +30129,8 @@
     "market": 3.89,
     "graded": {"psa1":6.5,"psa2":6.5,"psa3":6.5,"psa4":6.5,"psa5":6.5,"psa6":6.5,"psa7":6.5,"psa8":6.5,"psa9":29.97,"psa10":31.5,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.77,"cgc5_5":8.18,"cgc6":8.18,"cgc6_5":8.18,"cgc7":9.34,"cgc7_5":9.34,"cgc8":9.78,"cgc8_5":10.29,"cgc9":20.5,"cgc9_5":20.5,"cgc10":21.53,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":7.2,"bgs9":7.2,"bgs9_5":20.96,"bgs10":74.54},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/489692_in_800x800.jpg",
-    "gradedReal": ["psa8","psa9","psa10","cgc9","bgs9"]
+    "gradedReal": ["psa8","psa9","psa10","cgc9","bgs9"],
+    "fullArt": true
    },
    {
     "name": "Klara",
@@ -34492,7 +34503,8 @@
     "market": 76.07,
     "graded": {"psa1":19.59,"psa2":19.59,"psa3":19.59,"psa4":19.59,"psa5":25.35,"psa6":37.2,"psa7":145.43,"psa8":450.0,"psa9":710.0,"psa10":3394.34,"cgc1":10.8,"cgc1_5":10.8,"cgc2":10.8,"cgc2_5":10.8,"cgc3":10.8,"cgc3_5":10.8,"cgc4":10.8,"cgc4_5":10.8,"cgc5":10.8,"cgc5_5":30.31,"cgc6":43.2,"cgc6_5":43.2,"cgc7":43.2,"cgc7_5":48.99,"cgc8":54.0,"cgc8_5":54.0,"cgc9":129.79,"cgc9_5":203.21,"cgc10":560.0,"bgs1":17.23,"bgs1_5":17.23,"bgs2":17.23,"bgs2_5":17.23,"bgs3":17.23,"bgs3_5":17.23,"bgs4":17.23,"bgs4_5":17.23,"bgs5":17.23,"bgs5_5":17.23,"bgs6":18.07,"bgs6_5":35.73,"bgs7":65.69,"bgs7_5":65.69,"bgs8":103.5,"bgs8_5":116.17,"bgs9":182.68,"bgs9_5":381.11,"bgs10":900.36},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/108604_in_800x800.jpg",
-    "gradedReal": ["psa4","psa5","psa6","psa7","psa8","psa9","cgc5","cgc6","cgc8_5","cgc10","bgs7","bgs8"]
+    "gradedReal": ["psa4","psa5","psa6","psa7","psa8","psa9","cgc5","cgc6","cgc8_5","cgc10","bgs7","bgs8"],
+    "fullArt": true
    },
    {
     "name": "Dialga",
@@ -34503,7 +34515,8 @@
     "market": 59.88,
     "graded": {"psa1":29.75,"psa2":29.75,"psa3":29.75,"psa4":29.75,"psa5":29.75,"psa6":41.5,"psa7":93.52,"psa8":144.5,"psa9":385.62,"psa10":52800.0,"cgc1":27.79,"cgc1_5":27.79,"cgc2":27.79,"cgc2_5":27.79,"cgc3":27.79,"cgc3_5":27.79,"cgc4":27.79,"cgc4_5":27.79,"cgc5":32.97,"cgc5_5":32.97,"cgc6":38.0,"cgc6_5":38.0,"cgc7":39.6,"cgc7_5":39.6,"cgc8":39.6,"cgc8_5":131.0,"cgc9":134.34,"cgc9_5":195.35,"cgc10":493.2,"bgs1":25.09,"bgs1_5":25.09,"bgs2":25.09,"bgs2_5":25.09,"bgs3":25.09,"bgs3_5":25.09,"bgs4":25.09,"bgs4_5":25.09,"bgs5":25.09,"bgs5_5":25.09,"bgs6":25.09,"bgs6_5":32.74,"bgs7":50.7,"bgs7_5":53.78,"bgs8":80.32,"bgs8_5":412.25,"bgs9":412.25,"bgs9_5":506.44,"bgs10":1131.11},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/108607_in_800x800.jpg",
-    "gradedReal": ["psa5","psa6","psa7","psa8","psa9","psa10","cgc8","cgc8_5","bgs8_5"]
+    "gradedReal": ["psa5","psa6","psa7","psa8","psa9","psa10","cgc8","cgc8_5","bgs8_5"],
+    "fullArt": true
    },
    {
     "name": "Latios",
@@ -34514,7 +34527,8 @@
     "market": 127.02,
     "graded": {"psa1":30.0,"psa2":30.0,"psa3":30.0,"psa4":50.5,"psa5":63.0,"psa6":100.0,"psa7":134.97,"psa8":242.47,"psa9":830.0,"psa10":12000.0,"cgc1":38.94,"cgc1_5":38.94,"cgc2":38.94,"cgc2_5":38.94,"cgc3":38.94,"cgc3_5":38.94,"cgc4":38.94,"cgc4_5":38.94,"cgc5":38.94,"cgc5_5":38.94,"cgc6":38.94,"cgc6_5":38.94,"cgc7":38.94,"cgc7_5":38.94,"cgc8":72.0,"cgc8_5":130.15,"cgc9":350.0,"cgc9_5":350.0,"cgc10":782.18,"bgs1":21.84,"bgs1_5":21.84,"bgs2":21.84,"bgs2_5":21.84,"bgs3":21.84,"bgs3_5":21.84,"bgs4":21.84,"bgs4_5":23.55,"bgs5":26.3,"bgs5_5":33.14,"bgs6":41.75,"bgs6_5":48.5,"bgs7":78.1,"bgs7_5":88.66,"bgs8":144.39,"bgs8_5":176.68,"bgs9":269.38,"bgs9_5":614.77,"bgs10":1424.21},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/108609_in_800x800.jpg",
-    "gradedReal": ["psa3","psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc7_5","cgc8","cgc9"]
+    "gradedReal": ["psa3","psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc7_5","cgc8","cgc9"],
+    "fullArt": true
    },
    {
     "name": "White Kyurem",
@@ -34525,7 +34539,8 @@
     "market": 57.28,
     "graded": {"psa1":29.99,"psa2":29.99,"psa3":29.99,"psa4":29.99,"psa5":29.99,"psa6":45.6,"psa7":84.48,"psa8":113.0,"psa9":406.25,"psa10":22800.0,"cgc1":27.54,"cgc1_5":27.54,"cgc2":27.54,"cgc2_5":27.54,"cgc3":27.54,"cgc3_5":27.54,"cgc4":27.54,"cgc4_5":27.54,"cgc5":59.0,"cgc5_5":59.0,"cgc6":59.0,"cgc6_5":59.0,"cgc7":59.0,"cgc7_5":59.0,"cgc8":62.22,"cgc8_5":70.57,"cgc9":117.14,"cgc9_5":176.97,"cgc10":498.54,"bgs1":24.47,"bgs1_5":24.47,"bgs2":24.47,"bgs2_5":24.47,"bgs3":24.47,"bgs3_5":24.47,"bgs4":24.47,"bgs4_5":24.47,"bgs5":24.47,"bgs5_5":24.47,"bgs6":24.47,"bgs6_5":32.62,"bgs7":49.76,"bgs7_5":54.08,"bgs8":78.4,"bgs8_5":100.0,"bgs9":166.88,"bgs9_5":438.09,"bgs10":1134.09},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/108611_in_800x800.jpg",
-    "gradedReal": ["psa5","psa6","psa8","psa9","psa10","cgc5","bgs8_5"]
+    "gradedReal": ["psa5","psa6","psa8","psa9","psa10","cgc5","bgs8_5"],
+    "fullArt": true
    },
    {
     "name": "Arceus",
@@ -35899,7 +35914,8 @@
     "market": 3.89,
     "graded": {"psa1":6.5,"psa2":6.5,"psa3":6.5,"psa4":6.5,"psa5":6.5,"psa6":6.5,"psa7":6.5,"psa8":6.5,"psa9":29.97,"psa10":31.5,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.77,"cgc5_5":8.18,"cgc6":8.18,"cgc6_5":8.18,"cgc7":9.34,"cgc7_5":9.34,"cgc8":9.78,"cgc8_5":10.29,"cgc9":20.5,"cgc9_5":20.5,"cgc10":21.53,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":7.2,"bgs9":7.2,"bgs9_5":20.96,"bgs10":74.54},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/489692_in_800x800.jpg",
-    "gradedReal": ["psa8","psa9","psa10","cgc9","bgs9"]
+    "gradedReal": ["psa8","psa9","psa10","cgc9","bgs9"],
+    "fullArt": true
    },
    {
     "name": "Klara",
@@ -35987,7 +36003,8 @@
     "market": 0.95,
     "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":9.45,"psa8":9.94,"psa9":15.71,"psa10":25.12,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.47,"cgc5_5":4.7,"cgc6":4.7,"cgc6_5":5.64,"cgc7":7.49,"cgc7_5":8.2,"cgc8":8.2,"cgc8_5":8.2,"cgc9":9.8,"cgc9_5":9.89,"cgc10":22.5,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":7.58,"bgs9_5":14.4,"bgs10":47.98},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/273938_in_800x800.jpg",
-    "gradedReal": ["psa10","cgc8_5","cgc9","cgc10","bgs9_5"]
+    "gradedReal": ["psa10","cgc8_5","cgc9","cgc10","bgs9_5"],
+    "fullArt": true
    },
    {
     "name": "Kleavor VSTAR",
@@ -36045,7 +36062,8 @@
     "market": 0.95,
     "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":9.45,"psa8":9.94,"psa9":15.71,"psa10":25.12,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.47,"cgc5_5":4.7,"cgc6":4.7,"cgc6_5":5.64,"cgc7":7.49,"cgc7_5":8.2,"cgc8":8.2,"cgc8_5":8.2,"cgc9":9.8,"cgc9_5":9.89,"cgc10":22.5,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":7.58,"bgs9_5":14.4,"bgs10":47.98},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/273938_in_800x800.jpg",
-    "gradedReal": ["psa10","cgc8_5","cgc9","cgc10","bgs9_5"]
+    "gradedReal": ["psa10","cgc8_5","cgc9","cgc10","bgs9_5"],
+    "fullArt": true
    },
    {
     "name": "Kleavor VSTAR",
@@ -42021,7 +42039,8 @@
     "market": 93.56,
     "graded": {"psa1":29.99,"psa2":29.99,"psa3":29.99,"psa4":29.99,"psa5":42.5,"psa6":53.27,"psa7":105.5,"psa8":320.45,"psa9":1710.0,"psa10":3960.0,"cgc1":14.4,"cgc1_5":14.4,"cgc2":14.4,"cgc2_5":14.4,"cgc3":14.4,"cgc3_5":14.4,"cgc4":14.4,"cgc4_5":14.4,"cgc5":14.4,"cgc5_5":14.4,"cgc6":14.4,"cgc6_5":14.4,"cgc7":14.4,"cgc7_5":14.4,"cgc8":62.4,"cgc8_5":140.25,"cgc9":199.0,"cgc9_5":241.73,"cgc10":526.69,"bgs1":24.63,"bgs1_5":24.63,"bgs2":24.63,"bgs2_5":24.63,"bgs3":24.63,"bgs3_5":24.63,"bgs4":24.63,"bgs4_5":24.63,"bgs5":24.63,"bgs5_5":24.63,"bgs6":27.51,"bgs6_5":38.71,"bgs7":55.01,"bgs7_5":56.61,"bgs8":85.3,"bgs8_5":138.65,"bgs9":232.82,"bgs9_5":476.72,"bgs10":1207.06},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/108605_in_800x800.jpg",
-    "gradedReal": ["psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc7_5","cgc8","cgc8_5","cgc9"]
+    "gradedReal": ["psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc7_5","cgc8","cgc8_5","cgc9"],
+    "fullArt": true
    },
    {
     "name": "Zekrom",
@@ -42032,7 +42051,8 @@
     "market": 119.76,
     "graded": {"psa1":48.0,"psa2":48.0,"psa3":48.0,"psa4":52.5,"psa5":52.5,"psa6":104.95,"psa7":155.12,"psa8":562.42,"psa9":1104.15,"psa10":34650.0,"cgc1":25.2,"cgc1_5":25.2,"cgc2":25.2,"cgc2_5":25.2,"cgc3":25.2,"cgc3_5":25.2,"cgc4":25.2,"cgc4_5":38.4,"cgc5":38.4,"cgc5_5":38.4,"cgc6":80.38,"cgc6_5":80.38,"cgc7":101.25,"cgc7_5":139.99,"cgc8":149.5,"cgc8_5":186.08,"cgc9":358.68,"cgc9_5":414.64,"cgc10":1166.04,"bgs1":34.98,"bgs1_5":34.98,"bgs2":34.98,"bgs2_5":34.98,"bgs3":34.98,"bgs3_5":34.98,"bgs4":34.98,"bgs4_5":34.98,"bgs5":34.98,"bgs5_5":39.64,"bgs6":56.04,"bgs6_5":68.13,"bgs7":98.17,"bgs7_5":120.25,"bgs8":313.75,"bgs8_5":313.75,"bgs9":361.21,"bgs9_5":822.17,"bgs10":2608.91},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/108606_in_800x800.jpg",
-    "gradedReal": ["psa3","psa5","psa6","psa7","psa8","psa9","psa10","cgc4","cgc5_5","cgc7_5","cgc8","bgs8"]
+    "gradedReal": ["psa3","psa5","psa6","psa7","psa8","psa9","psa10","cgc4","cgc5_5","cgc7_5","cgc8","bgs8"],
+    "fullArt": true
    },
    {
     "name": "Latias",
@@ -42043,7 +42063,8 @@
     "market": 92.54,
     "graded": {"psa1":14.0,"psa2":14.0,"psa3":14.0,"psa4":31.8,"psa5":60.25,"psa6":72.0,"psa7":100.0,"psa8":225.0,"psa9":2974.11,"psa10":4444.37,"cgc1":24.0,"cgc1_5":24.0,"cgc2":24.0,"cgc2_5":24.0,"cgc3":24.0,"cgc3_5":24.0,"cgc4":24.0,"cgc4_5":42.24,"cgc5":42.24,"cgc5_5":42.24,"cgc6":42.24,"cgc6_5":42.24,"cgc7":49.2,"cgc7_5":73.7,"cgc8":140.0,"cgc8_5":140.0,"cgc9":152.15,"cgc9_5":235.17,"cgc10":471.96,"bgs1":13.2,"bgs1_5":13.2,"bgs2":13.2,"bgs2_5":13.2,"bgs3":13.2,"bgs3_5":13.2,"bgs4":13.2,"bgs4_5":13.2,"bgs5":13.2,"bgs5_5":13.2,"bgs6":13.2,"bgs6_5":13.2,"bgs7":13.2,"bgs7_5":13.2,"bgs8":91.88,"bgs8_5":102.5,"bgs9":234.42,"bgs9_5":476.48,"bgs10":1067.91},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/108608_in_800x800.jpg",
-    "gradedReal": ["psa3","psa4","psa5","psa6","psa7","psa8","psa9","cgc4","cgc7","cgc7_5","cgc8","cgc9","bgs7_5","bgs8_5"]
+    "gradedReal": ["psa3","psa4","psa5","psa6","psa7","psa8","psa9","cgc4","cgc7","cgc7_5","cgc8","cgc9","bgs7_5","bgs8_5"],
+    "fullArt": true
    },
    {
     "name": "Black Kyurem",
@@ -42065,7 +42086,8 @@
     "market": 48.7,
     "graded": {"psa1":21.5,"psa2":21.5,"psa3":29.99,"psa4":29.99,"psa5":29.99,"psa6":41.49,"psa7":53.22,"psa8":73.72,"psa9":126.82,"psa10":25500.0,"cgc1":14.6,"cgc1_5":14.6,"cgc2":14.6,"cgc2_5":15.31,"cgc3":15.31,"cgc3_5":15.31,"cgc4":15.31,"cgc4_5":15.31,"cgc5":17.75,"cgc5_5":18.49,"cgc6":19.85,"cgc6_5":19.85,"cgc7":24.99,"cgc7_5":24.99,"cgc8":36.24,"cgc8_5":43.36,"cgc9":125.0,"cgc9_5":125.0,"cgc10":265.85,"bgs1":9.6,"bgs1_5":9.6,"bgs2":9.6,"bgs2_5":9.6,"bgs3":9.6,"bgs3_5":9.6,"bgs4":9.6,"bgs4_5":9.6,"bgs5":9.6,"bgs5_5":9.6,"bgs6":9.6,"bgs6_5":9.6,"bgs7":9.6,"bgs7_5":32.14,"bgs8":43.15,"bgs8_5":66.01,"bgs9":92.32,"bgs9_5":249.37,"bgs10":762.27},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/108612_in_800x800.jpg",
-    "gradedReal": ["psa1","psa3","psa6","psa7","psa9","psa10","cgc7_5","cgc9","bgs7"]
+    "gradedReal": ["psa1","psa3","psa6","psa7","psa9","psa10","cgc7_5","cgc9","bgs7"],
+    "fullArt": true
    },
    {
     "name": "Pikachu-EX",

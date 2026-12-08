@@ -291,7 +291,7 @@ image or CSS from another project is in the app.
 | Finish | Cards | Where |
 |---|---|---|
 | Starlight (soft stars) | WOTC Base Set, Jungle, Fossil holos; XY Evolutions | art |
-| Cosmos (orbs of foil) | other WOTC, e-card, EX, DP, HGSS holos; promos; LEGEND (whole card); EX-era ex, LV.X, Prime (border and art) | art |
+| Cosmos (orbs of foil) | other WOTC, e-card, EX, DP, HGSS holos; plain promos; LEGEND (whole card); EX-era ex, LV.X, Prime (border and art) | art |
 | Tinsel (fine stripes) | Black & White holos; Black Bolt and White Flare | art |
 | Sheen (one smooth band) | XY holos | art |
 | Water Web (threads) | Sun & Moon holos | art |
@@ -300,12 +300,18 @@ image or CSS from another project is in the app.
 | Reverse (silver, light band) | reverse holos; Sword & Shield and Scarlet & Violet add a diamond tile | outside the art |
 | Ball pattern | Poké Ball, Master Ball, Dusk, Love, Friend, Quick, Team Rocket reverses; Prismatic Evolutions ones are etched on the whole card | outside the art |
 | Cracked Ice (shards) | Cracked Ice holo and reverse | art or outside |
-| Smooth whole card | ex Double Rare, Illustration Rare, V, regular EX and GX | whole card |
-| Etched whole card | Ultra Rare, full arts, VMAX, VSTAR, Mega ex | whole card |
+| Smooth whole card | ex Double Rare, Illustration Rare, V, regular EX and GX; promo ex, V, GX, and EX | whole card |
+| Etched whole card | Ultra Rare, full arts, VMAX, VSTAR, Mega ex; promo Mega ex, VMAX, VSTAR, V-UNION, and full-art promos | whole card |
 | Special Illustration Rare | etched, with glitter | whole card |
 | Rainbow Rare | pastel rainbow, glitter, etch | whole card |
 | Gold / Hyper / Mega Hyper | gold tint, glitter, sparkles; a geometric, a wavy, or a round ornate etch | whole card |
 | Radiant, Amazing, Shiny, Shiny full art, ACE SPEC, Trainer Gallery, Classic Collection confetti, Black White Rare, Futuristic, BREAK gold | each its own recipe | by card |
+
+A promo takes its finish from its name, like a set card. A full-art promo
+has `fullArt` in `catalog.json`. `tools/export/catalog.py` sets it from the
+"(Full Art)" mark in the TCGCSV name and from a short list (MEP 107 to 110).
+`tools/export/add_full_art.py` adds it to the committed file with no price
+change. A promo with a set rarity takes the era of its set (`promoSlug`).
 
 A full art is a card numbered above the highest Common, Uncommon, or Rare
 of its set. That separates a regular EX or GX from its full art. Fine

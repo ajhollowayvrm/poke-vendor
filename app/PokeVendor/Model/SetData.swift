@@ -34,10 +34,14 @@ struct CardPrint: Codable, Hashable {
     /// An error print only: the key of the print whose pulls it takes, when it is not its normal print
     /// (Dark Dragonite takes the place of Dark Vaporeon). The key is number, name, and variant, with "|" between them.
     var replaces: String? = nil
+    /// A promo only: the art covers the whole card (tools/export/catalog.py). Nil means no.
+    var fullArt: Bool? = nil
+    /// A promo only: the slug of its set when the set has a file, for the era of its foil. Not a set effect: a promo gets none.
+    var promoSlug: String? = nil
 
     enum CodingKeys: String, CodingKey {
         case num, name, rarity, variant, baseMarket = "market", graded, image, gradedReal, marketEstimated, setSlug = "set", ref
-        case errorOf, errorName, pullShare, replaces
+        case errorOf, errorName, pullShare, replaces, fullArt, promoSlug
     }
 }
 
@@ -77,6 +81,8 @@ extension CardPrint {
         errorName = try c.decodeIfPresent(String.self, forKey: .errorName)
         pullShare = try c.decodeIfPresent(Double.self, forKey: .pullShare)
         replaces = try c.decodeIfPresent(String.self, forKey: .replaces)
+        fullArt = try c.decodeIfPresent(Bool.self, forKey: .fullArt)
+        promoSlug = try c.decodeIfPresent(String.self, forKey: .promoSlug)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -95,6 +101,8 @@ extension CardPrint {
         try c.encode(graded, forKey: .graded)
         try c.encodeIfPresent(gradedReal, forKey: .gradedReal)
         try c.encodeIfPresent(marketEstimated, forKey: .marketEstimated)
+        try c.encodeIfPresent(fullArt, forKey: .fullArt)
+        try c.encodeIfPresent(promoSlug, forKey: .promoSlug)
     }
 }
 
@@ -200,10 +208,14 @@ struct Product: Codable, Hashable, Identifiable {
         let image: String?
         var gradedReal: [String]? = nil
         var marketEstimated: Bool? = nil
+        var fullArt: Bool? = nil
 
         var print: CardPrint {
-            CardPrint(num: num, name: name, rarity: rarity, variant: variant, baseMarket: market, graded: graded, image: image,
-                      gradedReal: gradedReal, marketEstimated: marketEstimated)
+            var p = CardPrint(num: num, name: name, rarity: rarity, variant: variant, baseMarket: market, graded: graded, image: image,
+                              gradedReal: gradedReal, marketEstimated: marketEstimated)
+            p.fullArt = fullArt
+            p.promoSlug = SetLibrary.slug(named: setName)
+            return p
         }
     }
 

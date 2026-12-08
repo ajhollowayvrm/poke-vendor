@@ -50,7 +50,7 @@ extension CardFinish {
         let variant = print.variant
         let rarity = print.rarity
         let name = print.name
-        let slug = print.setSlug ?? ""
+        let slug = print.setSlug ?? print.promoSlug ?? ""
         let era = SetLibrary.info(slug)?.era ?? ""
         var f = CardFinish(kind: .none)
         f.art = artWindow(era)
@@ -153,11 +153,27 @@ extension CardFinish {
         case "Rare Holo LV.X", "Rare PRIME":
             f.kind = .cosmos; f.cover = .borderAndArt
         case "Promo":
-            // Cosmos is the common promo foil.
-            f.kind = .cosmos
+            f = promoFinish(f, print: print)
         default:
             f = eraHolo(f, print: print, era: era, slug: slug)
         }
+        return f
+    }
+
+    /// A promo: the foil follows the card type, like the set rarities. A plain promo has Cosmos on the art.
+    private static func promoFinish(_ start: CardFinish, print: CardPrint) -> CardFinish {
+        var f = start
+        let name = print.name
+        let upper = name.uppercased()
+        func whole(_ kind: Kind) -> CardFinish { f.kind = kind; f.cover = .whole; return f }
+        if name.hasPrefix("Mega "), name.hasSuffix(" ex") { return whole(.etched) }
+        if print.fullArt == true { return whole(.etched) }
+        if upper.contains("VMAX") || upper.contains("VSTAR") || upper.contains("V-UNION") { return whole(.etched) }
+        if upper.contains("BREAK") { return whole(.breakGold) }
+        if name.hasSuffix(" ex") || name.contains(" ex ") { return whole(.smooth) }
+        if name.hasSuffix(" V") || name.contains(" V ") { return whole(.smooth) }
+        if name.contains("GX") || name.hasSuffix("-EX") || name.hasSuffix(" EX") || name.contains(" EX ") { return whole(.smooth) }
+        f.kind = .cosmos
         return f
     }
 

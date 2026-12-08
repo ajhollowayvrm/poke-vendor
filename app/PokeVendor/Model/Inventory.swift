@@ -29,6 +29,10 @@ enum SetLibrary {
     }()
 
     static func info(_ slug: String) -> SetInfo? { infoBySlug[slug] }
+    private static let slugByName = Dictionary(index.map { ($0.name, $0.slug) }, uniquingKeysWith: { a, _ in a })
+
+    /// The slug of the set with this name. Nil when no set file has the name (a Black Star promo set, for example).
+    static func slug(named name: String) -> String? { slugByName[name] }
     private static let infoBySlug = Dictionary(index.map { ($0.slug, $0) }, uniquingKeysWith: { a, _ in a })
 
     /// Newest set first. A set with no release date goes last.

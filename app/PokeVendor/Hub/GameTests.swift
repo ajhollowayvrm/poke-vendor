@@ -90,6 +90,7 @@ final class GameTests {
         timed("whatnotUse", whatnotUse)
         timed("tradeCashCap", tradeCashCap)
         timed("savedPrints", savedPrints)
+        timed("promoFinishes", promoFinishes)
         timed("costOfLiving", costOfLiving)
         timed("bank", bankAccounts)
         timed("storeWebsite", storeWebsite)
@@ -1094,6 +1095,36 @@ final class GameTests {
         check(ShowSession.roundDown(80.9) == 80 && ShowSession.roundDown(15.3) == 15.25 && ShowSession.roundDown(81) == 81,
               "trade cash: roundDown is wrong (\(ShowSession.roundDown(80.9)), \(ShowSession.roundDown(15.3)))")
         check(ShowSession.round(81.48) > ShowSession.roundDown(80.9), "trade cash: a need over the cap rounds to the cap")
+    }
+
+    /// A promo takes its foil from its card type, not one Cosmos for all (Rip/CardFinish.swift).
+    private func promoFinishes() {
+        var promos: [CardPrint] = []
+        var seen = Set<String>()
+        for product in SetLibrary.catalog {
+            for promo in product.promos where seen.insert(promo.setName + "|" + promo.num + "|" + promo.name).inserted {
+                promos.append(promo.print)
+            }
+        }
+        let special = promos.filter { p in
+            p.rarity == "Promo" && (p.name.hasSuffix(" ex") || p.name.hasSuffix(" V") || p.name.contains("VMAX") || p.name.contains("VSTAR")
+                                    || p.name.contains("GX") || p.name.hasSuffix("EX"))
+        }
+        check(!special.isEmpty, "promo finish: the catalog has no ex, V, GX, or EX promo")
+        let bad = special.filter { CardFinish.of($0).cover != .whole }
+        check(bad.isEmpty, "promo finish: \(bad.count) ex, V, or GX promos have no whole-card foil (\(bad.first.map { $0.num + " " + $0.name } ?? ""))")
+        for num in ["MEP 107", "MEP 108", "MEP 109", "MEP 110"] {
+            let f = promos.first { $0.num == num }.map { CardFinish.of($0) }
+            check(f?.kind == .etched && f?.cover == .whole, "promo finish: \(num) is not etched on the whole card")
+        }
+        let plain = promos.first { $0.num == "MEP 001" }.map { CardFinish.of($0) }
+        check(plain?.kind == .cosmos && plain?.cover == .art, "promo finish: a plain promo is not Cosmos on the art")
+        check(promos.contains { $0.fullArt == true }, "promo finish: no promo has the full-art flag")
+        if let stamped = promos.first(where: { $0.rarity == "Double rare" && $0.variant.contains("Holo") }) {
+            let f = CardFinish.of(stamped)
+            check(f.kind == .smooth && f.cover == .whole, "promo finish: a stamped Double rare promo changed (\(stamped.name))")
+        } else { check(false, "promo finish: no stamped Double rare promo") }
+        check(promos.contains { $0.rarity != "Promo" && $0.promoSlug != nil }, "promo finish: a set-rarity promo has no era")
     }
 
     private func listLines() {

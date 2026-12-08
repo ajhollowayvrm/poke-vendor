@@ -53,6 +53,14 @@ PROMO_GROUPS = {
     "SVE Energy": ("24382", "Scarlet & Violet Energies", "SVE {:03d}"),
     "Nintendo Promo": ("1423", "Nintendo Black Star Promos", "{:03d}"),
 }
+# A full-art promo has art on the whole card. TCGCSV marks most of them with "(Full Art)" or "(Full Art Promo)" in the
+# product name. These promos have no mark, so they are listed here: (set name, number).
+FULL_ART_PROMOS = {
+    ("Mega Evolution Black Star Promos", "MEP 107"),
+    ("Mega Evolution Black Star Promos", "MEP 108"),
+    ("Mega Evolution Black Star Promos", "MEP 109"),
+    ("Mega Evolution Black Star Promos", "MEP 110"),
+}
 MISC_GROUP = "2374"
 # A promo text that ends with this names the copy with a Pokemon Center stamp, for example
 # "Mimikyu (SVP Promo 75) [Pokemon Center stamp]". A Pokemon Center Elite Trainer Box holds one plain copy and one
@@ -122,7 +130,7 @@ def svp_promos(group=SVP_GROUP, pokemon_center=False):
                 continue
         out[key] = {"name": p["name"].split(" - ")[0], "market": price.get(p["productId"]),
                     "image": f"https://tcgplayer-cdn.tcgplayer.com/product/{p['productId']}_in_800x800.jpg",
-                    "productId": p["productId"]}
+                    "productId": p["productId"], "fullArt": "(Full Art" in p["name"]}
     return out
 
 
@@ -414,9 +422,12 @@ def resolve_promo(text, sets, promos, stamped=None):
         if not p or p["market"] is None:
             return None
         prices, sales = promo_graded(p.get("productId"))
-        return {"name": name, "num": fmt.format(num), "setName": set_name, "rarity": "Promo",
-                "variant": PC_VARIANT if pc else "Holo", "market": p["market"], "graded": prices, "gradedSales": sales,
-                "image": p["image"]}
+        out = {"name": name, "num": fmt.format(num), "setName": set_name, "rarity": "Promo",
+               "variant": PC_VARIANT if pc else "Holo", "market": p["market"], "graded": prices, "gradedSales": sales,
+               "image": p["image"]}
+        if p.get("fullArt") or (set_name, out["num"]) in FULL_ART_PROMOS:
+            out["fullArt"] = True
+        return out
     for s in sets.values():
         if s["name"] != source:
             continue
