@@ -7754,7 +7754,8 @@ final class GameTests {
         for item in session3.sellStock(at: shop).filter({ bigIDs.contains($0.id) }).sorted(by: { session3.sellValue($0) > session3.sellValue($1) }) {
             load.insert(item.id)
             worth += session3.sellValue(item)
-            if worth * 0.5 > 400.01 { break }
+            // The asked total rounds to whole dollars, so a total just over the cap can round down to it. Go $1 past.
+            if worth * 0.5 > 401 { break }
         }
         let capped = session3.sellQuote(give: load, rate: 0.5, at: shop)
         check(worth * 0.5 > 400, "the test cards are not worth enough for the cap check")

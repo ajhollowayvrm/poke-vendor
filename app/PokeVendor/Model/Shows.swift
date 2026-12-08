@@ -2904,6 +2904,8 @@ final class ShowSession {
 
     /// Tests only: puts this person at the table, even when the last visitor ended the session.
     func testSeat(_ v: Visitor) {
+        // openTable can end the show when every random arrival leaves at once. A seated test visitor needs time left.
+        if isOver { minute = startMinute }
         phase = .table
         visitor = v
     }
