@@ -2876,6 +2876,8 @@ final class ShowSession {
     func recordTrade(_ line: String, value: TradeValue? = nil) {
         trades.append(line)
         tradeValues.append(value)
+        // The trade gets a receipt, so its profit counts up with the money animation, as a sale does.
+        if let value { store.addTradeReceipt(name: line, venue: venue.name, value: value) }
     }
     func recordWalkAway() { walkedAway += 1 }
 

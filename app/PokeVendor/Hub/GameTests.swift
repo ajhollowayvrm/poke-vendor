@@ -3960,6 +3960,9 @@ final class GameTests {
             // The item that the player gave counts at its cost basis, not at its quote.
             check(abs(value.gave - 150) < 0.01,
                   "a package trade counted the item at \(value.gave), not at its cost basis \(cheap.paid ?? -1)")
+            // The trade gets a receipt, so the money animation plays, and its profit is the trade's gain.
+            check(store.receipts.last.map { $0.trade && abs($0.profit - value.gain) < 0.01 } == true,
+                  "a trade did not get a receipt with its gain")
             let expected = session.salesProfit + session.tradeTotal
             check(abs(session.showResult - expected) < 0.01 && abs(session.tradeTotal - value.gain) < 0.01,
                   "the visit's result counted the package cash twice or not at all (\(session.showResult) vs \(expected))")

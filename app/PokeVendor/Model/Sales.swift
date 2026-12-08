@@ -17,6 +17,9 @@ struct SaleReceipt: Identifiable, Hashable {
     let paid: Double?
     /// The listing said a better condition than the raw card had (docs/10-grading.md, Condition grades).
     var overstatedCondition = false
+    /// A trade, not a sale: `price` is the quote of what the player got, `net` adds the cash to them, and `paid` is the
+    /// cost basis of what they gave. The profit is the trade's gain (`TradeValue.gain`).
+    var trade = false
 
     var profit: Double { net - (paid ?? 0) }
 }
@@ -39,6 +42,13 @@ extension GameStore {
         receipts.append(SaleReceipt(name: name, venue: venue, price: price, net: net, paid: paid, overstatedCondition: overstated))
         creditChallenge(ids, net: net, markets: markets)
         noteAllocationSold(ids, offShelf: offShelf)
+    }
+
+    /// A receipt for a trade, so a trade gets the same profit count and money animation as a sale. It only shows: a
+    /// trade is not a sale, so it does not touch the challenge or the allocation records.
+    func addTradeReceipt(name: String, venue: String, value: TradeValue) {
+        receipts.append(SaleReceipt(name: name, venue: venue, price: value.got, net: value.got + value.cash, paid: value.gave,
+                                    trade: true))
     }
 
     func clearReceipts() { receipts.removeAll() }

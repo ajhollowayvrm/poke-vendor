@@ -467,7 +467,9 @@ customer keeps counts as cash out. A buy is not a gain or a loss: the
 item joins the inventory at its price, so the summary still shows Net
 cash apart. The summary shows **Sales profit**, **Trades**, and the
 **Show result** (the sum). The show header shows the three once a sale
-or a trade happens.
+or a trade happens. Each trade also shows a receipt, as a sale does: the
+profit counts up to the trade's gain, with the money animation on a gain
+and the shake on a loss. A trade receipt does not count as a sale.
 
 ### Coin flips
 

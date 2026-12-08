@@ -27,15 +27,23 @@ struct SaleReceiptView: View {
 
     private static let countTime = 0.9
 
+    private var allTrades: Bool { receipts.allSatisfy(\.trade) }
+    private var title: String {
+        if allTrades { return receipts.count == 1 ? "Traded" : "\(receipts.count) trades" }
+        if receipts.contains(where: \.trade) { return "\(receipts.count) deals" }
+        return receipts.count == 1 ? "Sold" : "Sold \(receipts.count) items"
+    }
+
     var body: some View {
         ZStack {
             Color.black.opacity(0.65).ignoresSafeArea()
                 .onTapGesture(perform: onDone)
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
-                    Image(systemName: "checkmark.seal.fill").font(.title2).foregroundStyle(Theme.green)
+                    Image(systemName: allTrades ? "arrow.left.arrow.right.circle.fill" : "checkmark.seal.fill").font(.title2)
+                        .foregroundStyle(Theme.green)
                         .symbolEffect(.bounce, value: appeared)
-                    Text(receipts.count == 1 ? "Sold" : "Sold \(receipts.count) items").font(.title2.bold())
+                    Text(title).font(.title2.bold())
                     Spacer()
                 }
                 ScrollView {
@@ -162,6 +170,11 @@ struct SaleReceiptView: View {
     }
 
     private func detail(_ r: SaleReceipt) -> String {
+        if r.trade {
+            let cash = r.net - r.price
+            let extra = cash > 0.005 ? " + \(money(cash)) cash" : cash < -0.005 ? " · you added \(money(-cash))" : ""
+            return "Got \(money(r.price)) in value\(extra) · paid \(money(r.paid ?? 0)) for what you gave"
+        }
         let sold = r.net == r.price ? "Sold \(money(r.price))" : "Sold \(money(r.price)) · got \(money(r.net))"
         return sold + " · " + (r.paid.map { "paid \(money($0))" } ?? "pulled from a pack")
     }
