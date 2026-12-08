@@ -146,6 +146,9 @@ extension GameStore {
         if e.price < 0 { addLedger(e.price, .singles, "Cash added in a trade at \(e.shop.rawValue)") }
         addPoints(shopContactID(e.shop), 1)
         recordDeal(nil, what: "Traded \(mine.print.name) for \(print.name)", price: e.market + e.price, market: mine.market, slug: slug)
+        // The trade gets a receipt, so its profit counts up with the money animation, as at a show.
+        addTradeReceipt(name: "\(mine.print.name) → \(print.name)", venue: e.shop.rawValue,
+                        value: TradeValue(gave: mine.paid ?? 0, got: seenPrice(of: theirs), cash: e.price))
         log("Traded your \(mine.print.name) to \(e.who) at \(e.shop.rawValue) for \(print.name)\(e.price > 0 ? " plus \(money(e.price))" : e.price < 0 ? ", adding \(money(-e.price))" : "").",
             cash: e.price != 0 ? e.price : nil)
         save()

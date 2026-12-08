@@ -4012,7 +4012,9 @@ final class GameTests {
         for _ in 0..<20 where offer == nil { offer = store.makeShopEncounter(shop, kind: .trader) }
         guard let e = offer, let mine = e.cardID else { return check(false, "no trader at the game shop") }
         let cash = store.personalCash, raw = store.data.raw.count
+        let receiptsBefore = store.receipts.count
         _ = store.tradeWithShopPlayer(e)
+        check(store.receipts.count == receiptsBefore + 1 && store.receipts.last?.trade == true, "a game shop trade did not get a receipt")
         check(store.card(mine) == nil && store.data.raw.count == raw && abs(store.personalCash - cash - e.price) < 0.01,
               "the shop trade did not swap the cards and the cash")
     }
