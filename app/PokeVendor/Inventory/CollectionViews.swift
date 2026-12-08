@@ -262,7 +262,7 @@ struct MasterSetDetailView: View {
     var body: some View {
         let progress = store.masterSetProgress(slug)
         let slots = MasterSet.slots(slug)
-        let filled = Dictionary(store.masterSetCards.filter { $0.setSlug == slug }.map { ($0.masterKey, $0) },
+        let filled = Dictionary(store.masterSetCards(slug: slug).map { ($0.masterKey, $0) },
                                 uniquingKeysWith: { a, _ in a })
         // A free copy in the regular Inventory or the PC that can fill an empty slot.
         let spareList = store.masterSetSpares(slug)

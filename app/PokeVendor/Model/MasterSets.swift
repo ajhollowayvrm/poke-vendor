@@ -49,14 +49,58 @@ struct MasterSetProgress: Identifiable {
     var complete: Bool { total > 0 && have >= total }
 }
 
+/// The binder cards of one `data` state, grouped once: by set for the set binders and by Pokémon for the Pokémon binders.
+/// A progress is computed on its first read and kept. The store drops the index when `data` or the prices change.
+@MainActor
+final class BinderIndex {
+    let key: [Int]
+    let setCards: [String: [OwnedCard]]
+    let dexCards: [Int: [OwnedCard]]
+    let setBinderCards: [OwnedCard]
+    var setProgress: [String: MasterSetProgress] = [:]
+    var dexProgress: [Int: PokemonBinderProgress?] = [:]
+
+    init(key: [Int], data: GameData) {
+        var sets: [String: [OwnedCard]] = [:]
+        var dex: [Int: [OwnedCard]] = [:]
+        var all: [OwnedCard] = []
+        for list in [data.raw, data.slabs] {
+            for card in list {
+                if card.inSetBinder {
+                    sets[card.setSlug, default: []].append(card)
+                    all.append(card)
+                }
+                if let d = card.dexBinder { dex[d, default: []].append(card) }
+            }
+        }
+        self.key = key
+        setCards = sets
+        dexCards = dex
+        setBinderCards = all
+    }
+}
+
 @MainActor
 extension GameStore {
+    /// The index of the binder cards. One scan of the collection for each state of `data` and the prices, so a view
+    /// body that asks many times does not scan again (memory: project_view_performance).
+    var binderIndex: BinderIndex {
+        let key = [dataRevision, PriceCycle.version]
+        if let hit = binderIndexCache, hit.key == key { return hit }
+        let index = BinderIndex(key: key, data: data)
+        binderIndexCache = index
+        return index
+    }
+
     /// The cards in master set binders.
-    var masterSetCards: [OwnedCard] { (data.raw + data.slabs).filter(\.inSetBinder) }
+    var masterSetCards: [OwnedCard] { binderIndex.setBinderCards }
+
+    /// The cards in the binder of one set.
+    func masterSetCards(slug: String) -> [OwnedCard] { binderIndex.setCards[slug] ?? [] }
 
     /// The card in this print's slot, if the slot is filled.
     func masterSetCard(slug: String, key: String) -> OwnedCard? {
-        masterSetCards.first { $0.setSlug == slug && $0.masterKey == key }
+        masterSetCards(slug: slug).first { $0.masterKey == key }
     }
 
     /// Why the card cannot go into its master set, or nil when it can.
@@ -107,7 +151,7 @@ extension GameStore {
     /// not active. The rip screen marks a pulled card that is in it (Rip/Panels.swift).
     func masterSetMissing(_ slug: String) -> Set<String>? {
         guard isMasterSetStarted(slug) else { return nil }
-        let have = Set(masterSetCards.filter { $0.setSlug == slug }.map(\.masterKey))
+        let have = Set(masterSetCards(slug: slug).map(\.masterKey))
         let missing = Set(MasterSet.slots(slug).map(MasterSet.key)).subtracting(have)
         return missing.isEmpty ? nil : missing
     }
@@ -117,12 +161,11 @@ extension GameStore {
     /// (memory: project_view_performance).
     func masterSetNeeds(_ slugs: Set<String>) -> [String: Set<String>] {
         guard !slugs.isEmpty else { return [:] }
-        let binder = masterSetCards
-        let started = Set(data.startedMasterSets.keys).union(binder.map(\.setSlug)).union(data.completedMasterSets.keys)
+        let started = Set(data.startedMasterSets.keys).union(binderIndex.setCards.keys).union(data.completedMasterSets.keys)
             .subtracting(data.stoppedMasterSets.keys)
         var out: [String: Set<String>] = [:]
         for slug in slugs where started.contains(slug) {
-            let have = Set(binder.filter { $0.setSlug == slug }.map(\.masterKey))
+            let have = Set(masterSetCards(slug: slug).map(\.masterKey))
             let missing = Set(MasterSet.slots(slug).map(MasterSet.key)).subtracting(have)
             if !missing.isEmpty { out[slug] = missing }
         }
@@ -143,15 +186,19 @@ extension GameStore {
     }
 
     func masterSetProgress(_ slug: String) -> MasterSetProgress {
-        let cards = masterSetCards.filter { $0.setSlug == slug }
-        return MasterSetProgress(slug: slug, have: Set(cards.map(\.masterKey)).count, total: MasterSet.slots(slug).count,
-                                 value: cards.reduce(0) { $0 + $1.market })
+        let index = binderIndex
+        if let hit = index.setProgress[slug] { return hit }
+        let cards = index.setCards[slug] ?? []
+        let progress = MasterSetProgress(slug: slug, have: Set(cards.map(\.masterKey)).count, total: MasterSet.slots(slug).count,
+                                         value: cards.reduce(0) { $0 + $1.market })
+        index.setProgress[slug] = progress
+        return progress
     }
 
     /// The started sets: a set started from the Master sets tab, a set with a card in the binder, or a completed set.
     /// A save from an older build has no started sets, so its binders and completed sets count as started.
     var startedMasterSetSlugs: Set<String> {
-        Set(data.startedMasterSets.keys).union(masterSetCards.map(\.setSlug)).union(data.completedMasterSets.keys)
+        Set(data.startedMasterSets.keys).union(binderIndex.setCards.keys).union(data.completedMasterSets.keys)
             .subtracting(data.stoppedMasterSets.keys)
     }
 
@@ -205,7 +252,7 @@ extension GameStore {
     /// comes first. A card in the showcase stays there.
     func masterSetSpares(_ slug: String) -> [OwnedCard] {
         guard isMasterSetStarted(slug) else { return [] }
-        let filled = Set(masterSetCards.filter { $0.setSlug == slug }.map(\.masterKey))
+        let filled = Set(masterSetCards(slug: slug).map(\.masterKey))
         let copies = (data.raw + data.slabs)
             .filter { $0.setSlug == slug && !$0.inShowcase && !filled.contains($0.masterKey) && masterSetBlock($0) == nil }
             .sorted { ($0.pc ? 1 : 0, $0.grade == nil ? 0 : 1, $0.market) < ($1.pc ? 1 : 0, $1.grade == nil ? 0 : 1, $1.market) }
@@ -221,7 +268,7 @@ extension GameStore {
     /// Inventory or the PC fills (`masterSetSpares` comes first).
     func masterSetBulkSpares(_ slug: String, after spares: [OwnedCard]) -> [BulkSpare] {
         guard isMasterSetStarted(slug) else { return [] }
-        var taken = Set(masterSetCards.filter { $0.setSlug == slug }.map(\.masterKey)).union(spares.map(\.masterKey))
+        var taken = Set(masterSetCards(slug: slug).map(\.masterKey)).union(spares.map(\.masterKey))
         var out: [BulkSpare] = []
         for group in data.bulk where group.setSlug == slug && Self.bulkCanFill(group) {
             for print in group.cards {

@@ -34,6 +34,7 @@ final class GameTests {
         timed("wheelMode", wheelMode)
         timed("giveawayPile", giveawayPile)
         timed("masterSetChallenges", masterSetChallenges)
+        timed("binderSpeed", binderSpeed)
         timed("listings", listings)
         timed("psa", psaBills)
         timed("upcharges", psaUpcharges)
@@ -2937,6 +2938,37 @@ final class GameTests {
         if let s = store.series(.masterSet) { store.endSeries(s.id, quit: false) }
         store.startMasterSetSeries(slug, rules: ChallengeRules(floor: "Mega Hyper Rare"))
         check(store.series(.masterSet) == nil, "a chase with no slot under the floor started")
+    }
+
+    /// The binder lookups stay fast. The rip summary and the Master sets screens call them in a view body, and the body runs many
+    /// times for each second during an animation. A watchdog killed the app when each call scanned the collection once for each
+    /// binder. The budget is 5 ms for one call on a save with about 500 binder cards and 5 started sets.
+    private func binderSpeed() {
+        fresh()
+        let rip = store.benchBinderFixture()
+        check(store.startedMasterSets.count == 5, "the fixture started \(store.startedMasterSets.count) master sets, not 5")
+        func ms(_ name: String, _ f: () -> Int) {
+            _ = f()
+            let n = 20
+            let t = Date()
+            var sink = 0
+            for _ in 0..<n { sink &+= f() }
+            let each = Date().timeIntervalSince(t) * 1000 / Double(n)
+            check(each < 5, "\(name) took \(String(format: "%.2f", each)) ms for each call, over the 5 ms budget (\(sink))")
+        }
+        ms("masterFillPlans") { store.masterFillPlans(ripID: rip).count }
+        ms("startedMasterSets") { store.startedMasterSets.count }
+        ms("openBinders") { store.openBinders.count }
+        // A change to the data makes the next call build the index again: that is the slow call.
+        ms("masterFillPlans after a change") { store.data.day = store.data.day; return store.masterFillPlans(ripID: rip).count }
+        // The cached answer must match a scan of the collection.
+        let slug = store.startedMasterSets[0].slug
+        let scan = (store.data.raw + store.data.slabs).filter { $0.inSetBinder && $0.setSlug == slug }
+        check(store.masterSetProgress(slug).have == Set(scan.map(\.masterKey)).count, "the cached progress differs from a scan")
+        if let card = scan.first {
+            store.removeFromMasterSet(card.id)
+            check(store.masterSetCards(slug: slug).count == scan.count - 1, "the index did not change after a card left the binder")
+        }
     }
 
     // MARK: - The giveaway pile (docs/59-wheel-challenges.md)
@@ -8345,6 +8377,32 @@ final class GameTests {
             check(gone.isSubset(of: load), "\(gone.subtracting(load).count) items left the stock at \(session.venue.name) from outside the load")
         }
         store.finishEncounter(session)
+    }
+}
+
+extension GameStore {
+    /// Five started master sets with about 500 binder cards, a Pokémon binder, filler cards, and a rip with 12 pulls. Returns the
+    /// rip ID. `-bench` and the binder speed test use it.
+    func benchBinderFixture() -> UUID {
+        let slugs = SetLibrary.index.map(\.slug).filter { !SetLibrary.isFirstEdition($0) && SetLibrary.set($0).prints.count >= 100 }.prefix(5)
+        var rip = UUID()
+        for slug in slugs {
+            startMasterSet(slug)
+            var seen: Set<String> = []
+            let prints = SetLibrary.set(slug).prints.filter { seen.insert(MasterSet.key($0)).inserted }
+            for print in prints.prefix(100) {
+                var card = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, acquiredDay: data.day)
+                card.masterSet = true
+                data.raw.append(card)
+            }
+        }
+        let pe = "prismatic-evolutions"
+        let loose = SetLibrary.set(pe).prints
+        for i in 0..<400 { data.raw.append(OwnedCard(print: loose[i % loose.count], setSlug: pe, acquired: .now, paid: nil, ripID: nil, acquiredDay: data.day)) }
+        _ = startPokemonBinder(197, rules: ChallengeRules(floor: "Illustration rare"))
+        rip = UUID()
+        _ = commitPack(from: UUID(), setSlug: pe, paidPerPack: 0, ripID: rip, cards: loose.prefix(12).map { RipCard(print: $0, energy: nil) })
+        return rip
     }
 }
 #endif

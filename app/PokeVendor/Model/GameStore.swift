@@ -392,6 +392,8 @@ final class GameStore {
     @ObservationIgnored var clearanceCache: (revision: Int, keys: Set<String>)?
     /// Totals that price the whole collection, until `data` or the prices change (`memoized`).
     @ObservationIgnored private var memo: [String: (key: [Int], value: Double)] = [:]
+    /// The binder cards by set and by Pokémon, until `data` or the prices change (Model/MasterSets.swift, `binderIndex`).
+    @ObservationIgnored var binderIndexCache: BinderIndex?
 
     /// A total that prices the whole collection is slow, and the hub and the Inventory read it several times for each
     /// change. This keeps the value until `data` or the price cycle changes.

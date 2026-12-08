@@ -118,10 +118,17 @@ struct MasterFillBox: View {
     @Environment(GameStore.self) private var store
     let model: RipModel
     @State private var applied: [BinderFill] = []
+    /// The offers, computed once when the box appears and again after a fill. The body only reads them, because the
+    /// rip animations run the body many times for each second (memory: project_view_performance).
+    @State private var plans: [BinderPlan] = []
+
+    private func refreshPlans() {
+        let challenge = model.recording.contains(.masterSet) && model.challengeID != nil
+        plans = model.hasNextPack && challenge ? [] : store.masterFillPlans(ripID: model.ripID)
+    }
 
     var body: some View {
         let challenge = model.recording.contains(.masterSet) && model.challengeID != nil
-        let plans = model.hasNextPack && challenge ? [] : store.masterFillPlans(ripID: model.ripID)
         VStack(alignment: .leading, spacing: 10) {
             if let fill = model.masterFill {
                 MasterFillReview(fill: fill)
@@ -134,6 +141,7 @@ struct MasterFillBox: View {
                     ForEach(plans) { plan in
                         Button {
                             if let fill = store.applyFill(plan) { applied.append(fill) }
+                            refreshPlans()
                         } label: {
                             Label("Add \(plan.count) to \(plan.name)", systemImage: "books.vertical").frame(maxWidth: .infinity)
                         }
@@ -146,6 +154,11 @@ struct MasterFillBox: View {
                 .walkerMarker("fill:offer")
             }
         }
-        .task { model.runMasterFill() }
+        .task {
+            model.runMasterFill()
+            refreshPlans()
+        }
+        .onChange(of: model.masterFillDone) { refreshPlans() }
+        .onChange(of: model.hasNextPack) { refreshPlans() }
     }
 }

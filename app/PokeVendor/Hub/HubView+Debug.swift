@@ -69,6 +69,11 @@ extension HubView {
                 for _ in 0..<20 { _ = f() }
                 say("BENCH \(name): \(String(format: "%.2f", Date().timeIntervalSince(t) * 1000 / 20)) ms")
             }
+            // The rip summary reads the fill plans in its body, and the body runs many times for each second.
+            let benchRip = store.benchBinderFixture()
+            time("masterFillPlans (cached index)") { store.masterFillPlans(ripID: benchRip).count }
+            time("masterFillPlans (index rebuilt)") { store.data.day = store.data.day; return store.masterFillPlans(ripID: benchRip).count }
+            time("startedMasterSets") { store.startedMasterSets.count }
             time("homeSpaceUsed") { store.homeSpaceUsed }
             time("storageUsed") { store.storageUsed }
             time("openLots+views") { store.openLots.map { store.lotView($0) } }

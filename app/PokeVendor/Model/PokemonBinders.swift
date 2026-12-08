@@ -73,7 +73,7 @@ extension GameStore {
 
     func pokemonBinder(_ dex: Int) -> PokemonBinder? { pokemonBinders.first { $0.dex == dex } }
 
-    func pokemonBinderCards(_ dex: Int) -> [OwnedCard] { (data.raw + data.slabs).filter { $0.dexBinder == dex } }
+    func pokemonBinderCards(_ dex: Int) -> [OwnedCard] { binderIndex.dexCards[dex] ?? [] }
 
     /// The slot of a print: a product promo has its own key, a set print has the set and its number and variant.
     nonisolated static func pokemonSlotKey(_ print: CardPrint, slug: String) -> String {
@@ -90,10 +90,16 @@ extension GameStore {
     func pokemonBinderSize(_ binder: PokemonBinder) -> Int { Pokedex.slotCount(binder.dex, rules: binder.rules) }
 
     func pokemonBinderProgress(_ dex: Int) -> PokemonBinderProgress? {
-        guard let binder = pokemonBinder(dex) else { return nil }
-        let cards = pokemonBinderCards(dex)
-        return PokemonBinderProgress(dex: dex, have: Set(cards.map(pokemonSlotKey)).count, total: pokemonBinderSize(binder),
-                                     value: cards.reduce(0) { $0 + $1.market })
+        let index = binderIndex
+        if let hit = index.dexProgress[dex] { return hit }
+        var progress: PokemonBinderProgress?
+        if let binder = pokemonBinder(dex) {
+            let cards = index.dexCards[dex] ?? []
+            progress = PokemonBinderProgress(dex: dex, have: Set(cards.map(pokemonSlotKey)).count, total: pokemonBinderSize(binder),
+                                             value: cards.reduce(0) { $0 + $1.market })
+        }
+        index.dexProgress[dex] = .some(progress)
+        return progress
     }
 
     /// The Pokémon binders. The most complete one comes first.

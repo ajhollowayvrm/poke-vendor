@@ -220,8 +220,8 @@ extension GameStore {
     /// when pulls only is on.
     func chaseCards(_ s: ShortSeries, slug: String) -> [OwnedCard] {
         let rules = s.challengeRules
-        return masterSetCards.filter {
-            $0.setSlug == slug && RarityFloor.counts(rules.floor, rarity: $0.print.rarity)
+        return masterSetCards(slug: slug).filter {
+            RarityFloor.counts(rules.floor, rarity: $0.print.rarity)
                 && (!rules.pullsOnly || ($0.paid == nil && $0.acquiredDay >= s.startDay))
         }
     }
