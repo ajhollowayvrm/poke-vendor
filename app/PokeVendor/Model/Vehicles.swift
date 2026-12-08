@@ -20,6 +20,11 @@ extension Balance {
     static let motoLicenseHours = 4.0
     static let dmvOpen = 8.0
     static let dmvClose = 17.0
+    /// The chance, for each stop, that a thief takes the parked vehicle: a bike, an e-bike, or an e-scooter with no
+    /// lock, with a U-lock, and a moped or a motorcycle.
+    static let bikeTheftChance = 0.008
+    static let bikeLockedTheftChance = 0.0015
+    static let engineTheftChance = 0.003
 }
 
 /// A way to travel that the player can set as the default.
@@ -484,6 +489,36 @@ extension GameStore {
         return true
     }
 
+    // MARK: - Theft
+
+    /// The chance that a thief takes `kind` while it is parked at a stop.
+    func theftChance(_ kind: VehicleKind) -> Double {
+        if kind.hasEngine { return Balance.engineTheftChance }
+        return hasUpgrade(.uLock) ? Balance.bikeLockedTheftChance : Balance.bikeTheftChance
+    }
+
+    /// One roll when the player leaves a stop with a parked vehicle: the one that the last trip leg rode. A theft takes
+    /// the vehicle, so the trip home falls to the next mode, a bus or a rideshare. Insurance does not cover it.
+    @discardableResult
+    func rollVehicleTheft() -> Bool {
+        guard location != .home, location != .job, let kind = data.life.legKind, let v = vehicle(kind) else { return false }
+        data.life.legKind = nil
+        var chance = theftChance(kind)
+        #if DEBUG
+        if GameStore.noVehicleTheft { chance = 0 }
+        if let forced = GameStore.forcedTheft { chance = forced }
+        #endif
+        guard Double.random(in: 0..<1) < chance else {
+            data.life.legKind = kind
+            return false
+        }
+        data.life.vehicles.removeAll { $0.id == v.id }
+        let owed = vehicleLoan(v).map { " You still owe \(money($0.payoff)) on its loan." } ?? ""
+        log("A thief took your \(kind.word) at \(placeName(location)). You go on by \(tripMode(hour: data.hour).name).\(owed)")
+        save()
+        return true
+    }
+
     // MARK: - Breakdowns
 
     /// One breakdown of a two-wheeler: minor 65%, medium 28%, major 7%, as a car. The repair and the scrap cost less.
@@ -584,6 +619,10 @@ extension GameStore {
     }
 
     #if DEBUG
+    /// Test tools: no theft of a parked vehicle, or a forced chance.
+    nonisolated(unsafe) static var noVehicleTheft = false
+    nonisolated(unsafe) static var forcedTheft: Double?
+
     /// Test tool: a vehicle owned outright.
     func testGiveVehicle(_ kind: VehicleKind) {
         data.life.vehicles.removeAll { $0.kind == kind }

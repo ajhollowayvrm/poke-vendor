@@ -46,6 +46,7 @@ struct UpgradesView: View {
                 }
                 DetailBox(title: "Getting around") {
                     upgradeRow(.dryBag)
+                    upgradeRow(.uLock)
                 }
                 DetailBox(title: "Contacts") {
                     upgradeRow(.contactBook)

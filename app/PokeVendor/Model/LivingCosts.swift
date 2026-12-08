@@ -57,6 +57,8 @@ struct LifeState: Codable, Hashable {
     var legCarry: Int?
     var legByCar: Bool?
     var legDay: Int?
+    /// The vehicle that the last trip leg rode, parked where the player is (Model/Vehicles.swift, `rollVehicleTheft`).
+    var legKind: VehicleKind?
 
     init() {}
 
@@ -76,6 +78,7 @@ struct LifeState: Codable, Hashable {
         legCarry = try? c.decodeIfPresent(Int.self, forKey: .legCarry)
         legByCar = try? c.decodeIfPresent(Bool.self, forKey: .legByCar)
         legDay = try? c.decodeIfPresent(Int.self, forKey: .legDay)
+        legKind = try? c.decodeIfPresent(VehicleKind.self, forKey: .legKind)
     }
 }
 

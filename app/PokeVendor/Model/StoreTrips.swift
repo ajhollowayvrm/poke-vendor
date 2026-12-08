@@ -36,6 +36,8 @@ extension GameStore {
     @discardableResult
     func travel(to place: Place) -> Drive? {
         guard departureBlock(to: place) == nil else { return nil }
+        // A parked vehicle can be gone when the player comes back to it (Model/Vehicles.swift).
+        rollVehicleTheft()
         let from = location
         let d = drive(from: from, to: place, hour: data.hour)
         payForTrip(d, to: "to \(placeName(place))")
@@ -239,6 +241,7 @@ extension GameStore {
     func endStoreTrip(to place: Place) {
         guard var run = data.activeStoreRun, run.index < run.stops.count else { return }
         data.hour = min(Balance.lateNightLimit, data.hour + currentVisitMinutes / 60)
+        rollVehicleTheft()
         let d = drive(from: location, to: place, hour: data.hour)
         payForTrip(d, to: "to \(placeName(place))")
         data.hour = min(Balance.lateNightLimit, data.hour + d.hours)

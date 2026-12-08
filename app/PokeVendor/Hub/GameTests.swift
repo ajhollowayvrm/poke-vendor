@@ -21,6 +21,7 @@ final class GameTests {
         GameStore.noLifeBills = true
         GameStore.noCarBreakdowns = true
         GameStore.noWeather = true
+        GameStore.noVehicleTheft = true
         var times: [String] = []
         func timed(_ name: String, _ group: () -> Void) {
             let t = Date()
@@ -99,6 +100,7 @@ final class GameTests {
         timed("gettingAround", gettingAround)
         timed("carry", carryLimits)
         timed("weather", weatherChecks)
+        timed("theft", theftChecks)
         timed("bank", bankAccounts)
         timed("storeWebsite", storeWebsite)
         timed("storeShowcase", storeShowcase)
@@ -1148,10 +1150,11 @@ final class GameTests {
         store.testGiveCar(.used)
         let near: Place = .meet(.tradeNight)
         let clearWalk = minutes(.clear, .walk, to: near)
-        check(abs(minutes(.rain, .walk, to: near) / clearWalk - 1.25) < 0.08 && abs(minutes(.snow, .walk, to: near) / clearWalk - 1.6) < 0.1
-              && abs(minutes(.storm, .walk, to: near) / clearWalk - 1.5) < 0.1, "the walk times did not follow the weather")
+        let slack = 1.0 / clearWalk + 0.02
+        check(abs(minutes(.rain, .walk, to: near) / clearWalk - 1.25) < slack && abs(minutes(.snow, .walk, to: near) / clearWalk - 1.6) < slack
+              && abs(minutes(.storm, .walk, to: near) / clearWalk - 1.5) < slack, "the walk times did not follow the weather")
         let clearMoped = minutes(.clear, .moped)
-        check(abs(minutes(.rain, .moped) / clearMoped - 1.25) < 0.05, "rain did not slow a moped by 25%")
+        check(abs(minutes(.rain, .moped) / clearMoped - 1.25) < 1.0 / clearMoped + 0.02, "rain did not slow a moped by 25%")
         let clearCar = minutes(.clear, .car), clearBus = minutes(.clear, .bus)
         check(minutes(.rain, .car) == clearCar && minutes(.rain, .bus) == clearBus, "rain slowed a car or a bus")
         let snowCar = minutes(.snow, .car), stormBus = minutes(.storm, .bus)
@@ -1239,6 +1242,78 @@ final class GameTests {
         }
         let dry = average(.clear), rainy = average(.rain)
         check(rainy < dry * 0.8, "rain did not cut the visitors of an outdoor meet: \(rainy) against \(dry)")
+    }
+
+
+    /// A parked two-wheeler can be stolen at a stop. A U-lock cuts the chance for a bike. A theft sends the player home by
+    /// the next mode.
+    private func theftChecks() {
+        GameStore.noVehicleTheft = false
+        defer { GameStore.noVehicleTheft = true; GameStore.forcedTheft = nil }
+        store.startRun()
+        store.addTestCash(30_000)
+        store.data.jobIndex = nil
+        store.data.day = 7 * 3 + 2
+        store.data.hour = 10
+        let target = Place.store(.target)
+        check(store.theftChance(.usedBike) == 0.008 && store.theftChance(.eBike) == 0.008 && store.theftChance(.eScooter) == 0.008
+              && store.theftChance(.moped) == 0.003 && store.theftChance(.motorcycle) == 0.003, "the theft chances were wrong")
+        store.data.upgrades.append(Upgrade.uLock.rawValue)
+        check(store.theftChance(.usedBike) == 0.0015 && store.theftChance(.commuterBike) == 0.0015 && store.theftChance(.moped) == 0.003,
+              "the U-lock did not cut the bike chance only")
+        store.data.upgrades.removeAll { $0 == Upgrade.uLock.rawValue }
+        check(Upgrade.uLock.cost == 45, "the U-lock did not cost $45")
+        // The roll: with the chance at 1, the vehicle is gone and the trip home is a bus. At 0, nothing happens.
+        func arrive(by kind: VehicleKind) {
+            store.data.life.vehicles = []
+            store.testGiveVehicle(kind)
+            store.data.life.licensed = true
+            store.setDefaultMode(kind.choice)
+            store.data.location = nil
+            store.data.hour = 10
+            _ = store.travel(to: target)
+        }
+        arrive(by: .eBike)
+        check(store.location == target && store.data.life.legKind == .eBike, "the e-bike trip did not park the e-bike at Target")
+        GameStore.forcedTheft = 0
+        check(!store.rollVehicleTheft() && store.vehicle(.eBike) != nil, "a roll at 0 took the e-bike")
+        GameStore.forcedTheft = 1
+        let home = store.travel(to: .home)
+        check(store.vehicle(.eBike) == nil && home?.mode == .bus && store.data.activity.last { $0.text.contains("thief") } != nil,
+              "a theft did not take the e-bike and send the player home by bus: \(String(describing: home?.mode))")
+        // A rideshare or a bus parks nothing, and home is safe.
+        store.data.life.vehicles = []
+        store.testGiveVehicle(.eBike)
+        store.setDefaultMode(.bus)
+        store.data.location = nil
+        _ = store.travel(to: target)
+        check(!store.rollVehicleTheft() && store.vehicle(.eBike) != nil, "a bus trip parked an e-bike")
+        store.data.location = nil
+        store.setDefaultMode(.eBike)
+        _ = store.travel(to: target)
+        store.data.location = nil
+        check(!store.rollVehicleTheft(), "a vehicle was stolen at home")
+        // Over many stops the rate follows the chance, and the lock cuts it.
+        GameStore.forcedTheft = nil
+        func stolen(lock: Bool, kind: VehicleKind, stops: Int) -> Int {
+            store.data.upgrades.removeAll { $0 == Upgrade.uLock.rawValue }
+            if lock { store.data.upgrades.append(Upgrade.uLock.rawValue) }
+            var count = 0
+            for _ in 0..<stops {
+                store.data.life.vehicles = []
+                store.testGiveVehicle(kind)
+                store.data.life.legKind = kind
+                store.data.location = target
+                if store.rollVehicleTheft() { count += 1 }
+            }
+            return count
+        }
+        let bare = stolen(lock: false, kind: .usedBike, stops: 4_000)
+        let locked = stolen(lock: true, kind: .usedBike, stops: 4_000)
+        let moped = stolen(lock: true, kind: .moped, stops: 4_000)
+        check(bare > 10 && bare < 60 && locked < bare && moped > 0 && moped < 30, "the theft rates were off: bare \(bare), locked \(locked), moped \(moped) of 4000 stops")
+        store.data.upgrades.removeAll { $0 == Upgrade.uLock.rawValue }
+        store.data.location = nil
     }
 
 

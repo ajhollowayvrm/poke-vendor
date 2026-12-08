@@ -66,6 +66,8 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
     case slabStands, lightBar, tableBanner
     /// Getting around (docs/61-getting-around.md): a dry bag keeps rain off the sealed product that a rider carries.
     case dryBag
+    /// A U-lock cuts the chance that a thief takes a parked bike, e-bike, or e-scooter.
+    case uLock
 
     var name: String {
         switch self {
@@ -125,6 +127,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .reprintRadar: "Reprint radar"
         case .storeWebsite: "Store website"
         case .dryBag: "Dry bag"
+        case .uLock: "U-lock"
         }
     }
 
@@ -173,6 +176,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .slabStands: "Slabs stand up at your show table. Buyers look at a slab \(Int(((Balance.slabStandWeight - 1) * 100).rounded()))% more often."
         case .lightBar: "Lights your show table. \(Int(((Balance.lightBarFactor - 1) * 100).rounded()))% more people stop."
         case .tableBanner: "A cloth and a banner with your business name. Strangers at your show table trust you more: they pay \(Int((Balance.tableBannerBonus * 100).rounded()))% more and ask \(Int((Balance.tableBannerBonus * 100).rounded()))% less. It needs a business name (Settings)."
+        case .uLock: "Cuts the chance that a thief takes your parked bike, e-bike, or e-scooter at each stop, from \(String(format: "%g", Balance.bikeTheftChance * 100))% to \(String(format: "%g", Balance.bikeLockedTheftChance * 100))%."
         case .dryBag: "Rain cannot ruin the sealed product that you carry on foot or on a bike, a scooter, or a moped."
         case .errorGuide: "A card with a printing error shows its error at vendor tables, in hunting stock, and in lots. Without the guide, you see the error only after you own the card for one day."
         case .editingSoftware: "Shorts take \(Int(((1 - Balance.editingFactor) * 100).rounded()))% less editing time."
@@ -249,6 +253,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .reprintRadar: "dot.radiowaves.left.and.right"
         case .storeWebsite: "globe"
         case .dryBag: "bag"
+        case .uLock: "lock"
         }
     }
 
@@ -277,7 +282,7 @@ extension Balance {
         .editingSoftware: 150, .premiumBinder: 60,
         .handTruck: 180, .sealInspectionKit: 160, .routePlanner: 120, .machineMap: 60, .shippingStation: 350, .overheadCamera: 450,
         .purchaseRecords: 120, .reprintRadar: 200, .storeWebsite: 1_500, .errorGuide: 40, .compsSubscription: Balance.compsCost,
-        .slabStands: 45, .lightBar: 80, .tableBanner: 70, .dryBag: 25,
+        .slabStands: 45, .lightBar: 80, .tableBanner: 70, .dryBag: 25, .uLock: 45,
     ]
     /// Table gear (docs/57): the pick weight of a slab with the stands, the visitor factor of the light bar, and the
     /// stranger bonus of the banner.

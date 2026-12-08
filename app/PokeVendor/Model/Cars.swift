@@ -162,6 +162,7 @@ extension GameStore {
         data.life.legCarry = carry(of: d.mode)
         if case .car = d.mode { data.life.legByCar = true } else { data.life.legByCar = false }
         data.life.legDay = data.day
+        if case .ride(let kind) = d.mode { data.life.legKind = kind } else { data.life.legKind = nil }
         switch d.mode {
         case .car: data.life.droveDay = data.day
         case .ride(let kind):
