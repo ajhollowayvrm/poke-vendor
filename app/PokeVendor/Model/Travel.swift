@@ -26,6 +26,8 @@ enum Place: Hashable, Codable {
     case fleaMarket
     /// The door of the last delivery of a shift (Model/DeliveryJob.swift).
     case lastDrop
+    /// The DMV, where the player takes the motorcycle test (Model/Vehicles.swift).
+    case dmv
 }
 
 /// A point on the town map, in miles.
@@ -64,7 +66,17 @@ struct Drive: Hashable {
     let event: TrafficEvent?
     var mode: TripMode = .car(.used)
     var fare = 0.0
+    /// The modes that the trip tried first and could not use, and why (Model/Vehicles.swift).
+    var blocks: [ModeBlock] = []
     var hours: Double { minutes / 60 }
+    /// The mode of the trip, and why each mode before it did not go: "By bus. E-bike: out of range today."
+    var modeLine: String {
+        let note = mode.note
+        let head = note.prefix(1).uppercased() + note.dropFirst()
+        guard !blocks.isEmpty else { return head }
+        let why = blocks.map { "\($0.choice.name): \($0.reason.prefix(1).lowercased() + $0.reason.dropFirst())" }
+        return head + ". " + why.joined(separator: ". ") + "."
+    }
     /// What the trip costs: the gas, or the fare.
     var cost: Double { gas + fare }
 }
@@ -172,6 +184,7 @@ extension GameStore {
             default: return MapPoint(x: 8, y: 4.2)
             }
         case .job: return MapPoint(x: 3, y: 8)
+        case .dmv: return MapPoint(x: 5, y: 7.5)
         case .fleaMarket: return MapPoint(x: 10.5, y: 4.5)
         case .lastDrop:
             guard let p = data.dropPoint, p.count == 2 else { return point(of: .home) }
@@ -272,13 +285,23 @@ extension GameStore {
         let day = day ?? data.day
         let a = point(of: from), b = point(of: to)
         let miles = a.miles(to: b)
-        let mode = tripMode(hour: hour)
-        guard miles > 0.01 else { return Drive(minutes: 0, miles: 0, gas: 0, event: nil, mode: mode) }
+        let plan = modePlan(TripNeed(miles: miles, hour: hour, day: day))
+        let mode = plan.mode
+        guard miles > 0.01 else { return Drive(minutes: 0, miles: 0, gas: 0, event: nil, mode: mode, blocks: plan.blocks) }
         let factor = trafficCurve(hour: hour, weekday: day % 7, nearMall: from.nearMall || to.nearMall) * trafficMood(day: day)
         var minutes: Double
+        var eventShare = 1.0
         switch mode {
         case .car(let tier):
             minutes = max(Balance.minDriveMinutes, miles * tier.minutesPerMile * factor) + to.parkingMinutes
+        case .ride(let kind):
+            // A rider feels part of the traffic, and locks up in 2 minutes at most.
+            let share = kind.trafficShare
+            eventShare = share
+            minutes = max(Balance.minDriveMinutes, miles * kind.minutesPerMile * (1 + (factor - 1) * share)) + min(2, to.parkingMinutes)
+        case .walk:
+            eventShare = 0
+            minutes = max(2, miles * Balance.walkMinutesPerMile)
         case .bus:
             // The wait at the stop and the walk do not change with traffic. The ride does.
             minutes = Balance.busWaitMinutes + Balance.busWalkMinutes + max(Balance.minDriveMinutes, miles * Balance.busMinutesPerMile * factor)
@@ -287,24 +310,24 @@ extension GameStore {
             minutes = Balance.rideWaitMinutes + max(Balance.minDriveMinutes, miles * Balance.minutesPerMile * factor)
         }
         var hit: TrafficEvent?
-        if knowsEvents, let e = trafficEvent(day: day), hour >= e.from - minutes / 60, hour < e.to,
+        if knowsEvents, eventShare > 0, let e = trafficEvent(day: day), hour >= e.from - minutes / 60, hour < e.to,
            Self.distance(from: e.point, toSegment: a, b) <= Balance.trafficEventMiles {
-            minutes += e.delay
+            minutes += e.delay * eventShare
             hit = e
         }
-        let gas: Double
+        var gas = 0.0
         var fare = 0.0
         switch mode {
         case .car(let tier): gas = (miles / tier.mpg * gasPrice(day: day) * 100).rounded() / 100
-        case .bus:
-            gas = 0
-            fare = Balance.busFare
+        case .ride(let kind): gas = kind.mpg > 0 ? (miles / kind.mpg * gasPrice(day: day) * 100).rounded() / 100 : 0
+        case .walk: break
+        case .bus: fare = Balance.busFare
         case .rideshare:
-            gas = 0
             let rideMinutes = minutes - Balance.rideWaitMinutes
             fare = ((Balance.rideBase + miles * Balance.ridePerMile + rideMinutes * Balance.ridePerMinute) * 100).rounded() / 100
         }
-        return Drive(minutes: minutes.rounded(), miles: (miles * 10).rounded() / 10, gas: gas, event: hit, mode: mode, fare: fare)
+        return Drive(minutes: minutes.rounded(), miles: (miles * 10).rounded() / 10, gas: gas, event: hit, mode: mode, fare: fare,
+                     blocks: plan.blocks)
     }
 
     /// The distance from a point to the straight segment from `a` to `b`, in miles.

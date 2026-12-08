@@ -40,8 +40,8 @@ struct LocationLine: View {
 
     var body: some View {
         let here = store.location
-        // Without a running car, the line says how the player travels (docs/53-cost-of-living.md).
-        let traffic = "Traffic \(store.trafficWord(day: store.day)) ·\u{00A0}" + (store.carUsable ? "gas \(money(store.gasPrice(day: store.day)))" : "by \(store.travelWord)")
+        // The line says how the player travels now (docs/61-getting-around.md).
+        let traffic = "Traffic \(store.trafficWord(day: store.day)) ·\u{00A0}" + store.travelStatus()
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Image(systemName: here == .home ? "house" : "mappin.and.ellipse").foregroundStyle(Theme.cyan)
             Text(here == .home ? "Home" : "At \(store.placeName(here))").lineLimit(2)

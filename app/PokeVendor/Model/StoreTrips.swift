@@ -64,6 +64,7 @@ extension GameStore {
         case .job: "work"
         case .fleaMarket: "the fairgrounds"
         case .lastDrop: "your last delivery"
+        case .dmv: "the DMV"
         case .opportunity(let id): data.opportunities.first { $0.id == id }?.title ?? "the meeting"
         }
     }
@@ -85,7 +86,7 @@ extension GameStore {
     func driveNote(to place: Place) -> String {
         guard place != location else { return "" }
         let d = drive(from: location, to: place, hour: data.hour, knowsEvents: hasUpgrade(.routePlanner))
-        return "\(formatHours(d.hours)) \(d.mode == .bus ? "by bus" : d.mode == .rideshare ? "ride" : "drive")"
+        return "\(formatHours(d.hours)) \(d.mode.note)"
     }
 
     /// The drive note with its separator, for the middle of a detail line: " · 18m drive", or empty when here.

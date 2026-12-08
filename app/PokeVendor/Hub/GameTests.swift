@@ -95,6 +95,7 @@ final class GameTests {
         timed("savedPrints", savedPrints)
         timed("promoFinishes", promoFinishes)
         timed("costOfLiving", costOfLiving)
+        timed("gettingAround", gettingAround)
         timed("bank", bankAccounts)
         timed("storeWebsite", storeWebsite)
         timed("storeShowcase", storeShowcase)
@@ -873,6 +874,159 @@ final class GameTests {
         check(store.overdraftFromSavings(150, for: "Test bill") && store.data.cash >= 150 - 0.001, "a gap with fractional cents was not covered")
         store.data.debt.card = savedCard
     }
+
+    // MARK: - Getting around (docs/61-getting-around.md)
+
+    /// Modes, speeds, costs, the fallback order and its reasons, range, the license step, buying and selling, and an old
+    /// save with a car.
+    private func gettingAround() {
+        store.startRun()
+        store.addTestCash(30_000)
+        store.data.jobIndex = nil
+        store.data.day = 7 * 3 + 2
+        store.data.hour = 10
+        let target = Place.store(.target)
+        // A new run has no vehicle, and the default is the bus.
+        check(store.data.life.vehicles.isEmpty && store.car == nil && store.defaultChoice == .bus, "a new run did not start with the bus as the default")
+        let bus = store.drive(from: .home, to: target, hour: 10, knowsEvents: false)
+        check(bus.mode == .bus && bus.blocks.isEmpty, "the default bus trip had blocks: \(bus.blocks)")
+        // Walk: free, 20 minutes a mile, 2 miles at most. A longer trip falls to the bus and says why.
+        store.setDefaultMode(.walk)
+        let far = store.drive(from: .home, to: target, hour: 10, knowsEvents: false)
+        check(far.mode == .bus && far.blocks.first?.choice == .walk && far.blocks.first?.reason.contains("Too far") == true,
+              "a long walk did not fall to the bus with a reason: \(far.mode), \(far.blocks)")
+        let near: [Place] = [.meet(.tradeNight), .machine(.grocery), .vending(.laundromat), .store(.castle), .store(.topDeck), .store(.target), .job]
+        if let close = near.first(where: { store.point(of: .home).miles(to: store.point(of: $0)) <= Balance.walkMaxMiles && store.point(of: .home).miles(to: store.point(of: $0)) > 0.3 }) {
+            let miles = store.point(of: .home).miles(to: store.point(of: close))
+            let walk = store.drive(from: .home, to: close, hour: 10, knowsEvents: false)
+            check(walk.mode == .walk && walk.cost == 0 && walk.blocks.isEmpty && abs(walk.minutes - max(2, miles * Balance.walkMinutesPerMile).rounded()) < 1.01,
+                  "a short walk was not free at 20 minutes a mile: \(walk)")
+        } else { check(false, "no place within 2 miles of home for the walk check") }
+
+        // Each vehicle rides at its speed. The faster the vehicle, the shorter the trip. Only an engine burns gas.
+        var minutes: [VehicleKind: Double] = [:]
+        for kind in VehicleKind.allCases {
+            store.data.life.vehicles = []
+            store.testGiveVehicle(kind)
+            store.data.life.licensed = true
+            store.setDefaultMode(kind.choice)
+            let d = store.drive(from: .home, to: target, hour: 10, knowsEvents: false)
+            minutes[kind] = d.minutes
+            check(d.mode == .ride(kind) && d.blocks.isEmpty, "the \(kind.word) trip was \(d.mode) with blocks \(d.blocks)")
+            check((d.gas > 0) == (kind.mpg > 0) && d.fare == 0, "the \(kind.word) trip paid the wrong cost: gas \(d.gas), fare \(d.fare)")
+        }
+        let order: [VehicleKind] = [.motorcycle, .moped, .eBike, .eScooter, .commuterBike, .usedBike]
+        check(zip(order, order.dropFirst()).allSatisfy { (minutes[$0] ?? 0) < (minutes[$1] ?? 0) }, "the vehicle trip times were not in order: \(minutes)")
+        check(VehicleKind.allCases.map(\.price) == [180, 450, 700, 1_400, 2_200, 5_500], "the vehicle prices changed")
+
+        // A mode that the player does not own is not in the blocks. A broken vehicle falls down the order and says so.
+        store.data.life.vehicles = []
+        store.testGiveVehicle(.eBike)
+        store.testGiveVehicle(.eScooter)
+        store.setDefaultMode(.eBike)
+        store.data.life.vehicles[0].problem = CarProblem(severity: .minor, title: "A flat tire", repair: 100, shopDays: 1, scrap: 20)
+        let broken = store.drive(from: .home, to: target, hour: 10, knowsEvents: false)
+        check(broken.mode == .ride(.eScooter) && broken.blocks.map(\.choice) == [.eBike], "a broken e-bike did not fall to the e-scooter: \(broken.mode), \(broken.blocks)")
+        // Range: the e-scooter goes 15 miles a day. Past it, the trip falls to the bus.
+        store.data.life.vehicles[0].problem = nil
+        store.data.life.vehicles[1].rangeDay = store.data.day
+        store.data.life.vehicles[1].rangeUsed = 14.5
+        store.setDefaultMode(.eScooter)
+        let spent = store.drive(from: .home, to: target, hour: 10, knowsEvents: false)
+        check(spent.mode == .bus && spent.blocks.first?.reason.contains("range") == true, "a trip past the range did not fall to the bus: \(spent.mode), \(spent.blocks)")
+        store.data.day += 1
+        check(store.drive(from: .home, to: target, hour: 10, day: store.data.day, knowsEvents: false).mode == .ride(.eScooter), "the range did not reset on a new day")
+        store.data.day -= 1
+        store.data.life.vehicles[1].rangeUsed = 0
+        let cash = store.personalCash
+        let rode = store.drive(from: .home, to: target, hour: 10, knowsEvents: false)
+        store.payForTrip(rode, to: "to Target")
+        check(abs((store.rangeLeft(store.data.life.vehicles[1]) ?? 0) - (15 - rode.miles)) < 0.01 && cash == store.personalCash,
+              "a ride did not use range, or cost cash: left \(store.rangeLeft(store.data.life.vehicles[1]) ?? -1)")
+        // After the last bus, the fallback is a rideshare.
+        store.setDefaultMode(.bus)
+        check(store.drive(from: .home, to: target, hour: 24.5, knowsEvents: false).mode == .rideshare, "a trip after midnight was not a rideshare")
+
+        // The motorcycle needs the license. The test is a timed action at the DMV.
+        store.data.life.vehicles = []
+        store.data.life.licensed = nil
+        store.testGiveVehicle(.motorcycle)
+        store.setDefaultMode(.motorcycle)
+        let unlicensed = store.drive(from: .home, to: target, hour: 10, knowsEvents: false)
+        check(unlicensed.mode == .bus && unlicensed.blocks.first?.reason == "No motorcycle license", "an unlicensed motorcycle rode: \(unlicensed.mode), \(unlicensed.blocks)")
+        store.data.day = 7 * 3 + 6
+        check(store.licenseBlock?.contains("Sunday") == true, "the DMV was open on Sunday: \(store.licenseBlock ?? "open")")
+        store.data.day = 7 * 3 + 1
+        store.data.hour = 14
+        check(store.licenseBlock != nil, "the test fit after 2 PM: \(store.licenseBlock ?? "open")")
+        store.data.hour = 8
+        store.data.location = nil
+        let dmvCash = store.personalCash
+        check(store.licenseBlock == nil && store.takeLicenseTest(), "the license test did not run: \(store.licenseBlock ?? "open")")
+        check(store.data.life.licensed == true && store.location == .dmv && store.data.hour >= 8 + Balance.motoLicenseHours
+              && abs(store.data.ledger.last { $0.category == .car }?.amount ?? 0) == Balance.motoLicenseFee && dmvCash > store.personalCash,
+              "the license test did not take the hours and the fee")
+        check(store.licenseBlock == "You have your license" && !store.takeLicenseTest(), "the test ran twice")
+        store.data.location = nil
+        check(store.drive(from: .home, to: target, hour: 10, knowsEvents: false).mode == .ride(.motorcycle), "a licensed motorcycle did not ride")
+
+        // Buying and selling: a sale pays 60%. A loan is for $1,000 or more. A new vehicle ahead in the order becomes the default.
+        store.data.life.vehicles = []
+        store.data.life.defaultMode = nil
+        store.data.life.licensed = true
+        check(store.vehicleBuyBlock(.usedBike, loanTerm: Balance.carLoanTerms[0]) != nil, "a loan paid for a $180 bike")
+        let before = store.data.cash
+        store.buyVehicle(.usedBike)
+        check(store.vehicle(.usedBike) != nil && abs(before - store.data.cash - 180) < 0.01 && store.defaultChoice == .bike, "the bike was not bought and made the default")
+        store.buyVehicle(.moped, loanTerm: Balance.carLoanTerms[0])
+        let loan = store.vehicleLoan(store.vehicle(.moped) ?? Vehicle(kind: .moped, boughtDay: 0, price: 0))
+        check(loan?.kind == .auto && store.defaultChoice == .moped, "the moped loan was not made, or the moped was not the default")
+        check(store.vehicleBuyBlock(.moped, loanTerm: nil) == "You own one already", "a second moped could be bought")
+        let sold = store.data.cash
+        if let moped = store.vehicle(.moped) {
+            let value = store.vehicleSaleValue(moped)
+            check(abs(value - (2_200 * Balance.carResaleShare).rounded()) < 0.01, "a moped did not sell for 60%")
+            if store.vehicleSellBlock(moped) == nil {
+                store.sellVehicle(.moped)
+                check(store.vehicle(.moped) == nil && store.vehicleLoan(moped) == nil && abs(store.data.cash - sold - (value - (loan?.payoff ?? 0))) < 0.01, "the moped sale did not pay off its loan")
+            }
+        }
+        check(store.defaultChoice == .bike, "the default did not fall back to the bike after the moped sale")
+        // The power and the insurance come on the 1st.
+        store.data.life.vehicles = []
+        store.testGiveVehicle(.eScooter)
+        store.testGiveVehicle(.motorcycle)
+        check(abs(store.carInsurance - 49) < 0.001, "the monthly vehicle cost was \(store.carInsurance), not 49")
+        // A breakdown comes only to an engine that the player rode.
+        GameStore.noCarBreakdowns = false
+        var engineBroke = false, bikeBroke = false
+        store.data.life.vehicles = []
+        store.testGiveVehicle(.eBike)
+        store.testGiveVehicle(.moped)
+        for _ in 0..<4_000 where !engineBroke {
+            store.data.life.rodeDay = store.data.day - 1
+            _ = store.vehiclesEndDay(endedDay: store.data.day - 1)
+            engineBroke = store.vehicle(.moped)?.problem != nil
+            bikeBroke = bikeBroke || store.vehicle(.eBike)?.problem != nil
+        }
+        GameStore.noCarBreakdowns = true
+        check(engineBroke && !bikeBroke, "a moped did not break after riding, or an e-bike broke (\(engineBroke), \(bikeBroke))")
+
+        // A save with a car keeps the car as the default and plays the same.
+        store.data.life = LifeState()
+        store.testGiveCar(.used)
+        if let json = try? JSONEncoder().encode(store.data), var object = (try? JSONSerialization.jsonObject(with: json)) as? [String: Any],
+           var life = object["life"] as? [String: Any] {
+            for key in ["vehicles", "defaultMode", "licensed", "rodeDay"] { life.removeValue(forKey: key) }
+            object["life"] = life
+            if let data = try? JSONSerialization.data(withJSONObject: object), let back = try? JSONDecoder().decode(GameData.self, from: data) {
+                store.data = back
+                check(store.car?.tier == .used && store.defaultChoice == .car && store.drive(from: .home, to: target, hour: 10, knowsEvents: false).mode == .car(.used),
+                      "an old save with a car did not keep the car as the default")
+            } else { check(false, "the old save did not decode") }
+        } else { check(false, "the old save did not encode") }
+    }
+
 
     /// The cost of living (docs/53-cost-of-living.md): no car at the start, the bus and rideshares, the monthly costs,
     /// life bills, buying, selling, and losing a car, and the slower job ladder.

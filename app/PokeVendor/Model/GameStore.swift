@@ -1846,6 +1846,7 @@ final class GameStore {
         if let notice = rentNoticeLine() { lines.append(notice) }
         if data.gameOver == nil { lines += lifeBillsEndDay() }
         lines += carEndDay(endedDay: data.day - 1)
+        lines += vehiclesEndDay(endedDay: data.day - 1)
         lines += coursesEndDay()
         if data.gameOver == nil { lines += asBusiness { storeRentDue() } }
         lines += taxesEndDay()

@@ -44,6 +44,14 @@ struct LifeState: Codable, Hashable {
     var courses: [Int: Int] = [:]
     /// The jobs that an old save had open before the slower ladder. They stay open.
     var openedJobs: [Int] = []
+    /// The vehicles besides a car (Model/Vehicles.swift).
+    var vehicles: [Vehicle] = []
+    /// The mode that each trip tries first. Nil: the car if the player has one, else the bus or the rideshare.
+    var defaultMode: ModeChoice?
+    /// The player passed the motorcycle test.
+    var licensed: Bool?
+    /// The day the player last rode a moped or a motorcycle. A breakdown can come only after a day that the player rode.
+    var rodeDay: Int?
 
     init() {}
 
@@ -56,6 +64,10 @@ struct LifeState: Codable, Hashable {
         bills = (try? c.decodeIfPresent([LifeBill].self, forKey: .bills)) ?? []
         courses = (try? c.decodeIfPresent([Int: Int].self, forKey: .courses)) ?? [:]
         openedJobs = (try? c.decodeIfPresent([Int].self, forKey: .openedJobs)) ?? []
+        vehicles = (try? c.decodeIfPresent([Vehicle].self, forKey: .vehicles)) ?? []
+        defaultMode = try? c.decodeIfPresent(ModeChoice.self, forKey: .defaultMode)
+        licensed = try? c.decodeIfPresent(Bool.self, forKey: .licensed)
+        rodeDay = try? c.decodeIfPresent(Int.self, forKey: .rodeDay)
     }
 }
 
@@ -84,7 +96,7 @@ extension GameStore {
         charge(livingCosts, .living, "Living costs (food \(money(Balance.foodMonthly)), utilities \(money(Balance.utilitiesMonthly)), phone \(money(Balance.phoneMonthly)))",
                creditor: "The utility company")
         let insurance = carInsurance
-        if insurance > 0 { charge(insurance, .car, "Car insurance", creditor: "The insurance company") }
+        if insurance > 0 { charge(insurance, .car, data.life.vehicles.isEmpty ? "Car insurance" : "Vehicle insurance and power", creditor: "The insurance company") }
         return lines
     }
 

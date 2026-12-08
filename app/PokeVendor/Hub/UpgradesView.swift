@@ -49,9 +49,9 @@ struct UpgradesView: View {
                     upgradeRow(.bigContactBook)
                 }
                 DetailBox(title: "Buying") {
-                    // Cars are on the Car screen (docs/53-cost-of-living.md). The Better car upgrade is gone.
+                    // Cars are on the Getting around screen (docs/53-cost-of-living.md). The Better car upgrade is gone.
                     ZoomLink(to: .car) {
-                        ChevronRow(icon: "car.side", title: "A car", detail: store.car?.tier.name ?? "Buy a used car on the Car screen")
+                        ChevronRow(icon: "car.side", title: "A car", detail: store.car?.tier.name ?? "Buy one on the Getting around screen")
                     }
                     .buttonStyle(RowPressStyle())
                     upgradeRow(.dropDiscord)

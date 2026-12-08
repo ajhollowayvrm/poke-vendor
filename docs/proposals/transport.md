@@ -112,7 +112,7 @@ Every mode except walking can do the delivery side job (`Model/DeliveryJob.swift
 ## 6. Build plan
 
 Each phase ends with `-test` at TEST OK, a commit to main, and a push. New save fields are optional.
-1. **Modes and travel:** the vehicle model, the Getting around screen, the default mode and the fallback order,
+1. **Done (2026-12-08).** **Modes and travel:** the vehicle model, the Getting around screen, the default mode and the fallback order,
    `drive(...)` speeds and costs, range, the license step, buying and selling, and migration (a save with a car keeps
    it as the default).
 2. **Carry:** the carry by mode, the large-box rule, and the show table rule.

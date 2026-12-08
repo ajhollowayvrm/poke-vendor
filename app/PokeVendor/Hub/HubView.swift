@@ -330,6 +330,10 @@ struct HubView: View {
             out.append(HubAlert(id: "car", icon: "car.side", text: "Your car will not start: \(p.title.lowercased()). Repair it or scrap it.",
                                 color: Theme.orange, action: go(.car)))
         }
+        if let v = store.data.life.vehicles.first(where: { $0.problem != nil }), let p = v.problem {
+            out.append(HubAlert(id: "vehicle", icon: v.kind.icon, text: "Your \(v.kind.word) will not start: \(p.title.lowercased()). Repair it or scrap it.",
+                                color: Theme.orange, action: go(.car)))
+        }
         if let bill = store.data.life.bills.first(where: { $0.dueDay - today <= 3 }) {
             out.append(HubAlert(id: "lifeBill", icon: "doc.text", text: "\(bill.title) of \(money(bill.amount)) is due \(bill.dueDay <= today + 1 ? "tomorrow" : "in \(bill.dueDay - today) days").",
                                 color: Theme.orange, action: go(.wallet)))

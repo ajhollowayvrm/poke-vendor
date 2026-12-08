@@ -51,10 +51,10 @@ struct WalletView: View {
                 .buttonStyle(RowPressStyle())
                 .background(Theme.surface)
                 .framed()
-                // The car and the way to travel (docs/53-cost-of-living.md).
+                // The way to travel, the car, and the other vehicles (docs/61-getting-around.md).
                 ZoomLink(to: .car) {
-                    ChevronRow(icon: "car.side", title: "Car and travel",
-                               detail: store.car.map { "\($0.tier.name)\(store.carUsable ? "" : " · not running")" } ?? "No car ·\u{00A0}\(store.data.life.transit.name.lowercased())",
+                    ChevronRow(icon: "figure.walk.motion", title: "Getting around",
+                               detail: "By \(store.defaultChoice.name.lowercased())" + (store.travelWord == store.defaultChoice.name.lowercased() ? "" : " ·\u{00A0}today by \(store.travelWord)"),
                                accent: store.car != nil && !store.carUsable)
                         .padding(12)
                 }

@@ -77,7 +77,7 @@ struct GoView: View {
     private func header(_ here: Place, hour: Double) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("\(here == .home ? "At home" : "At \(store.placeName(here))") ·\u{00A0}\(GameStore.clock(hour))").font(.headline)
-            Text("Traffic \(store.trafficWord(day: store.day)) ·\u{00A0}" + (store.carUsable ? "by car ·\u{00A0}gas \(money(store.gasPrice(day: store.day))) a gallon" : "by \(store.travelWord)"))
+            Text("Traffic \(store.trafficWord(day: store.day)) ·\u{00A0}\(store.travelStatus(gallon: true))")
                 .font(.caption).foregroundStyle(Theme.muted)
             Text("Pick where to go now. When you leave there, you pick the next place.").font(.caption).foregroundStyle(Theme.muted)
         }
@@ -123,6 +123,13 @@ struct GoView: View {
         ForEach(store.meetsToday, id: \.self) { kind in
             placeRow(.meet(kind), icon: kind.icon, title: kind == .leagueNight ? "League night at \(store.leagueShop(day: store.day).rawValue)" : kind.label,
                      detail: "\(kind.hoursText) ·\u{00A0}\(kind.crowd.short)", block: store.meetBlock(kind)) { meetChoice = kind }
+        }
+        if store.vehicle(.motorcycle) != nil, store.data.life.licensed != true {
+            placeRow(.dmv, icon: "checkmark.seal", title: "DMV: motorcycle test",
+                     detail: "\(GameStore.clock(Balance.dmvOpen)) – \(GameStore.clock(Balance.dmvClose)) ·\u{00A0}\(formatHours(Balance.motoLicenseHours)) ·\u{00A0}\(money(Balance.motoLicenseFee))",
+                     block: store.licenseBlock, visitHours: Balance.motoLicenseHours) {
+                message = store.takeLicenseTest() ? "You passed the test. You can ride a motorcycle now." : (store.licenseBlock ?? "You cannot take the test now.")
+            }
         }
         if store.fleaToday {
             let block = store.fleaBlock(table: true) != nil && store.fleaBlock(table: false) != nil ? store.fleaBlock(table: false) : nil
@@ -171,6 +178,7 @@ struct GoView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.subheadline.weight(accent ? .semibold : .medium))
                     Text(block ?? detail).font(.caption).foregroundStyle(block == nil ? Theme.muted : Theme.orange)
+                    if !here { Text(d.modeLine).font(.caption2).foregroundStyle(Theme.muted) }
                 }
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: 2) {

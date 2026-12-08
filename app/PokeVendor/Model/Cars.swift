@@ -60,7 +60,45 @@ enum TransitMode: String, Codable, CaseIterable, Hashable {
 
 /// How one trip goes.
 enum TripMode: Hashable {
-    case car(CarTier), bus, rideshare
+    case car(CarTier), ride(VehicleKind), walk, bus, rideshare
+
+    /// The mode in a sentence: "by e-bike".
+    var name: String {
+        switch self {
+        case .car: "car"
+        case .ride(let kind): kind.word
+        case .walk: "foot"
+        case .bus: "bus"
+        case .rideshare: "rideshare"
+        }
+    }
+
+    /// The short note for a row: "18m drive".
+    var note: String {
+        switch self {
+        case .car: "drive"
+        case .rideshare: "ride"
+        case .walk: "walk"
+        case .bus: "by bus"
+        case .ride(let kind): "by \(kind.word)"
+        }
+    }
+
+    /// The mode can carry table gear.
+    var hauls: Bool {
+        switch self {
+        case .car, .rideshare: true
+        default: false
+        }
+    }
+
+    /// The rider is in the open: the weather reaches the rider and the load.
+    var isOpen: Bool {
+        switch self {
+        case .walk, .ride: true
+        default: false
+        }
+    }
 }
 
 /// A breakdown that waits for the player's choice: repair or scrap.
@@ -96,31 +134,44 @@ extension GameStore {
         return car.problem == nil && (car.shopUntil ?? Int.min) <= data.day
     }
 
-    var carInsurance: Double { car?.tier.insurance ?? 0 }
+    /// The insurance of the car, and the insurance and the power of every vehicle, each month.
+    var carInsurance: Double { (car?.tier.insurance ?? 0) + vehicleMonthly }
 
-    /// How a trip that leaves at `hour` goes: the car when it can drive, else the player's transit choice. After the
-    /// last bus, the trip is a rideshare.
-    func tripMode(hour: Double) -> TripMode {
-        if let car, carUsable { return .car(car.tier) }
-        let h = hour.truncatingRemainder(dividingBy: 24)
-        let busRuns = h >= Balance.busFirstHour && hour < Balance.busLastHour
-        return data.life.transit == .bus && busRuns ? .bus : .rideshare
+    /// How a trip of `miles` that leaves at `hour` goes (Model/Vehicles.swift). Without a distance, the trip is 1 mile.
+    func tripMode(hour: Double, miles: Double = 1) -> TripMode {
+        modePlan(TripNeed(miles: miles, hour: hour, day: data.day)).mode
     }
 
     /// A short word for the way the player travels now, for a line or a row.
-    var travelWord: String {
-        switch tripMode(hour: data.hour) {
-        case .car: "car"
-        case .bus: "bus"
-        case .rideshare: "rideshare"
-        }
+    var travelWord: String { tripMode(hour: data.hour).name }
+
+    /// The way the player travels now, with the price of gas when the mode burns it, for the hub and the Go screen.
+    func travelStatus(gallon: Bool = false) -> String {
+        let mode = tripMode(hour: data.hour)
+        var burns = false
+        if case .car = mode { burns = true }
+        if case .ride(let kind) = mode, kind.mpg > 0 { burns = true }
+        guard burns else { return "by \(mode.name)" }
+        return "by \(mode.name) ·\u{00A0}gas \(money(gasPrice(day: day)))\(gallon ? " a gallon" : "")"
     }
 
-    /// Pays for a trip: gas for the car, or the fare for the bus or a rideshare.
+    /// Pays for a trip: gas for the car or an engine, or the fare for the bus or a rideshare.
     func payForTrip(_ d: Drive, to label: String) {
         if d.gas > 0 { addLedger(-d.gas, .gas, "Gas · \(d.miles) mi \(label)") }
         if d.fare > 0 { addLedger(-d.fare, .transit, "\(d.mode == .bus ? "Bus fare" : "Rideshare") · \(d.miles) mi \(label)") }
-        if case .car = d.mode, d.miles > 0 { data.life.droveDay = data.day }
+        guard d.miles > 0 else { return }
+        switch d.mode {
+        case .car: data.life.droveDay = data.day
+        case .ride(let kind):
+            if kind.hasEngine { data.life.rodeDay = data.day }
+            let today = data.day
+            if let i = data.life.vehicles.firstIndex(where: { $0.kind == kind }) {
+                let used = data.life.vehicles[i].rangeDay == today ? data.life.vehicles[i].rangeUsed ?? 0 : 0
+                data.life.vehicles[i].rangeDay = today
+                data.life.vehicles[i].rangeUsed = used + d.miles
+            }
+        default: break
+        }
     }
 
     // MARK: - Buying and selling
@@ -175,6 +226,7 @@ extension GameStore {
             log("Bought a \(tier.name.lowercased()) for \(money(tier.price)).", cash: -tier.price)
         }
         data.life.car = Car(tier: tier, boughtDay: data.day, price: tier.price, loanID: loanID)
+        data.life.defaultMode = .car
         save()
     }
 
@@ -210,13 +262,14 @@ extension GameStore {
         }
         data.life.car = nil
         let loanText = payoff > 0 ? " The sale paid off the car loan of \(money(payoff))." : ""
-        log("Sold your \(car.tier.name.lowercased()) for \(money(value)).\(loanText) You travel by \(data.life.transit.name.lowercased()) now.",
+        log("Sold your \(car.tier.name.lowercased()) for \(money(value)).\(loanText) You travel by \(tripMode(hour: data.hour).name) now.",
             cash: value - payoff)
         save()
     }
 
     func setTransit(_ mode: TransitMode) {
         data.life.transit = mode
+        data.life.defaultMode = mode == .bus ? .bus : .rideshare
         save()
     }
 
@@ -239,7 +292,7 @@ extension GameStore {
         car.problem = Self.rollProblem()
         data.life.car = car
         if let p = car.problem {
-            lines.append("Your \(car.tier.name.lowercased()) will not start: \(p.title.lowercased()). The repair is \(money(p.repair)). Repair it or scrap it on the Car screen. Until then, you travel by \(data.life.transit.name.lowercased()).")
+            lines.append("Your \(car.tier.name.lowercased()) will not start: \(p.title.lowercased()). The repair is \(money(p.repair)). Repair it or scrap it on the Getting around screen.")
         }
         return lines
     }
@@ -303,6 +356,7 @@ extension GameStore {
     /// balance and then the unpaid interest. A real lender must pay any surplus to the borrower, so the rest is the
     /// player's. Returns the balance and the interest left for collections.
     func repossess(loan: Loan) -> (balance: Double, accrued: Double, line: String?) {
+        if let taken = repossessVehicle(loan: loan) { return taken }
         guard let car = data.life.car, car.loanID == loan.id else { return (loan.balance, loan.accrued, nil) }
         let sale = (car.price * Balance.repossessionShare).rounded()
         data.life.car = nil
