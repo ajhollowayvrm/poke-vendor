@@ -291,23 +291,26 @@ extension GameStore {
         let factor = trafficCurve(hour: hour, weekday: day % 7, nearMall: from.nearMall || to.nearMall) * trafficMood(day: day)
         var minutes: Double
         var eventShare = 1.0
+        // Bad weather slows every mode. A rider or a walker in the open loses more (Model/Weather.swift).
+        let wet = weather(day: day)
+        let closed = wet.closedFactor
         switch mode {
         case .car(let tier):
-            minutes = max(Balance.minDriveMinutes, miles * tier.minutesPerMile * factor) + to.parkingMinutes
+            minutes = max(Balance.minDriveMinutes, miles * tier.minutesPerMile * factor * closed) + to.parkingMinutes
         case .ride(let kind):
             // A rider feels part of the traffic, and locks up in 2 minutes at most.
             let share = kind.trafficShare
             eventShare = share
-            minutes = max(Balance.minDriveMinutes, miles * kind.minutesPerMile * (1 + (factor - 1) * share)) + min(2, to.parkingMinutes)
+            minutes = (max(Balance.minDriveMinutes, miles * kind.minutesPerMile * (1 + (factor - 1) * share)) + min(2, to.parkingMinutes)) * wet.openFactor
         case .walk:
             eventShare = 0
-            minutes = max(2, miles * Balance.walkMinutesPerMile)
+            minutes = max(2, miles * Balance.walkMinutesPerMile) * wet.openFactor
         case .bus:
             // The wait at the stop and the walk do not change with traffic. The ride does.
-            minutes = Balance.busWaitMinutes + Balance.busWalkMinutes + max(Balance.minDriveMinutes, miles * Balance.busMinutesPerMile * factor)
+            minutes = Balance.busWaitMinutes + Balance.busWalkMinutes + max(Balance.minDriveMinutes, miles * Balance.busMinutesPerMile * factor * closed)
         case .rideshare:
             // The driver drops the player at the door, so there is no parking.
-            minutes = Balance.rideWaitMinutes + max(Balance.minDriveMinutes, miles * Balance.minutesPerMile * factor)
+            minutes = Balance.rideWaitMinutes + max(Balance.minDriveMinutes, miles * Balance.minutesPerMile * factor * closed)
         }
         var hit: TrafficEvent?
         if knowsEvents, eventShare > 0, let e = trafficEvent(day: day), hour >= e.from - minutes / 60, hour < e.to,

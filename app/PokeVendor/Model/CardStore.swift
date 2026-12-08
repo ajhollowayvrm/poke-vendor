@@ -586,6 +586,8 @@ extension GameStore {
         if day >= s.openDay, day < s.openDay + Balance.grandOpeningDays { mean *= Balance.grandOpeningBonus }
         // A soft opening runs at part of the traffic (Model/StoreOpening.swift).
         if isSoftOpenDay(day) { mean *= Balance.softOpenTraffic }
+        // Rain sends people into a shop, or keeps them home (Model/Weather.swift). A mall or Main Street is busier.
+        mean *= weatherTurnout(.walkIn(busy: s.location != .stripMall), day: day, noun: "shop").factor
         let event = eventTraffic(day: day)
         mean += event.tournament + event.league + event.glow
         // Empty shelves turn people away. A full store draws a few more.
@@ -745,6 +747,7 @@ extension GameStore {
                 lines.append("\(result.customers) customer\(result.customers == 1 ? "" : "s") came into \(s.name), but nobody bought.")
             }
             lines += extra.lines
+            if let line = weatherTurnout(.walkIn(busy: s.location != .stripMall), noun: "shop").line { lines.append(line) }
         } else if worked == 0 {
             lines.append("Nobody worked at \(s.name) today, so it stayed closed.")
         }

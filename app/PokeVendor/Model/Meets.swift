@@ -133,6 +133,7 @@ extension GameStore {
         guard meetUnlocked(kind) else { return "Invite only · reputation \(ReputationTier.names[kind.minReputationTier])" }
         if attendedMeet(kind) { return "Done for today" }
         if let block = eventBlock { return block }
+        if kind == .parkSwap, let block = stormBlock() { return block }
         if arrivalHour(at: .meet(kind)) > kind.close - 1 { return "Over for today" }
         if worksToday, kind.open < Balance.workEnd, kind.close > Balance.workStart { return "You work today" }
         if let block = storeShiftBlock(from: max(data.hour, kind.open), to: kind.close) { return block }
@@ -160,6 +161,7 @@ extension GameStore {
                           hasFloor: browse, hasTable: !browse, fakeSource: .stranger, shop: shop, crowd: kind.crowd)
         // Only a player who browses walks around, so only they get stopped (docs/17, Browse a meet).
         if browse { venue.approachChance = Balance.meetBrowseApproach }
+        if kind == .parkSwap { venue.outdoor = true }
         venue.rumorType = rumorType(forKey: Self.meetKey(kind, day: data.day))
         save()
         return ShowSession(venue: venue, store: self, vendors: browse ? meetBinders(kind, shop: shop) : [],

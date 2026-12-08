@@ -79,6 +79,7 @@ struct GoView: View {
             Text("\(here == .home ? "At home" : "At \(store.placeName(here))") ·\u{00A0}\(GameStore.clock(hour))").font(.headline)
             Text("Traffic \(store.trafficWord(day: store.day)) ·\u{00A0}\(store.travelStatus(gallon: true))")
                 .font(.caption).foregroundStyle(Theme.muted)
+            Label(store.forecastLine, systemImage: store.weatherToday.icon).font(.caption).foregroundStyle(Theme.muted)
             Text("Pick where to go now. When you leave there, you pick the next place.").font(.caption).foregroundStyle(Theme.muted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

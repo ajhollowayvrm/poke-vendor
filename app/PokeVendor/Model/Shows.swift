@@ -1008,6 +1008,8 @@ struct Venue: Hashable, Codable {
     var crowd = Crowd.general
     /// A true rumor lifts this visitor type at this event (Model/Rumors.swift). Optional, so a saved visit still loads.
     var rumorType: VisitorType?
+    /// The event is outdoors: rain and snow cut its turnout (Model/Weather.swift). Optional, so a saved visit still loads.
+    var outdoor: Bool?
     /// A show's big spenders (CardShow.spendFactor and whaleShare). Nil: as before.
     var spendFactor: Double?
     var whaleShare: Double?
@@ -1570,6 +1572,14 @@ final class ShowSession {
         if show?.promoted == true { mean *= Balance.showPromoVisitorBonus }
         if show?.goodSpot == true { mean *= Balance.goodSpotBonus }
         if tableGear, store.hasUpgrade(.lightBar) { mean *= Balance.lightBarFactor }
+        // The weather moves the turnout, and the day's report says why. The own store counts it in its customers already.
+        if venue.visitorsMean > 0 {
+            let place: WeatherPlace = venue.outdoor == true ? .outdoor : venue.kind == .store ? .walkIn(busy: store.data.cardStore?.location != .stripMall) : .planned
+            let noun = venue.kind == .store ? "shop" : venue.kind == .show ? "show" : "meet"
+            let weather = store.weatherTurnout(place, noun: noun)
+            if venue.kind != .store { mean *= weather.factor }
+            if let line = weather.line { store.log(line) }
+        }
         // The showcase draws a crowd, and people post about it.
         if showcaseOut {
             mean *= 1 + store.showcaseDraw
@@ -2903,6 +2913,9 @@ final class ShowSession {
 
     /// Tests only: the arrival minutes of the rest of the day.
     func testArrivals(_ times: [Double]) { arrivals = times }
+
+    /// Tests only: how many people will come to the table.
+    var testArrivalCount: Int { arrivals.count }
 
     /// Tests only: puts this person at the table, even when the last visitor ended the session.
     func testSeat(_ v: Visitor) {

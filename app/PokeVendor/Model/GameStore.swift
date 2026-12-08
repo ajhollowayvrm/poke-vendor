@@ -1356,7 +1356,6 @@ final class GameStore {
         // The player takes the front box: the copy that the look-inside view showed.
         let key = BoxContents.shelfKey(item.id, copy: shelfCopy(item))
         data.shelfBought[item.id, default: 0] += 1
-        noteTripLoad(Balance.sealedSpace(name: item.product.name, kind: item.product.kind, packs: item.product.packs, setSlug: item.product.homeSlug))
         if store.isChain { notePurchase(item, at: store) }
         recordDeal(shopContactID(store), what: "Bought \(item.product.name)", price: item.price, market: item.product.market,
                    slug: item.product.homeSlug)
@@ -1370,6 +1369,7 @@ final class GameStore {
             data.retail.ripHereWeek[store.rawValue] = data.day / 7
         }
         data.sealed.append(bought)
+        noteTripLoad(Balance.sealedSpace(name: item.product.name, kind: item.product.kind, packs: item.product.packs, setSlug: item.product.homeSlug), id: bought.id)
         log("Bought \(item.product.name) at \(store.rawValue) for \(money(item.price))\(splitText(split)).",
             cash: split.cash >= 0.005 ? -split.cash : nil)
         save()

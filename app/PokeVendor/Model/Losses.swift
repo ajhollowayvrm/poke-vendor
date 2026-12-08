@@ -263,6 +263,16 @@ extension GameStore {
         _ = lose(bag, event: "A thief broke into your car on the way to \(trip) and took your bag:")
     }
 
+    /// One roll for each sealed item of the store run on an open trip in rain: the rain can ruin it. A dry bag stops it
+    /// (docs/61-getting-around.md).
+    func rollWaterDamage(trip: String, mode: TripMode) {
+        guard mode.isOpen, weatherToday.wets, !hasUpgrade(.dryBag), let run = data.activeStoreRun else { return }
+        let owned = Set(data.sealed.map(\.id))
+        let ids = Set((run.loadIDs ?? []).filter { owned.contains($0) && Double.random(in: 0..<1) < Balance.waterDamageChance })
+        guard !ids.isEmpty else { return }
+        _ = lose(ids, event: "Rain soaked your haul on the way \(trip) and ruined:")
+    }
+
     // MARK: - Store break-in
 
     #if DEBUG

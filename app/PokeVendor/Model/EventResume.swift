@@ -81,4 +81,6 @@ struct StoreRunState: Codable, Hashable {
     /// The tote spaces of the sealed product bought on this run. A load that the trip's mode cannot carry forces a
     /// rideshare home (docs/61-getting-around.md).
     var load: Int?
+    /// The sealed product bought on this run, for the rain (Model/Losses.swift, `rollWaterDamage`).
+    var loadIDs: [UUID]?
 }

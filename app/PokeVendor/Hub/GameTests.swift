@@ -20,6 +20,7 @@ final class GameTests {
         // them on for its roll checks, and turns them off again (docs/53-cost-of-living.md).
         GameStore.noLifeBills = true
         GameStore.noCarBreakdowns = true
+        GameStore.noWeather = true
         var times: [String] = []
         func timed(_ name: String, _ group: () -> Void) {
             let t = Date()
@@ -97,6 +98,7 @@ final class GameTests {
         timed("costOfLiving", costOfLiving)
         timed("gettingAround", gettingAround)
         timed("carry", carryLimits)
+        timed("weather", weatherChecks)
         timed("bank", bankAccounts)
         timed("storeWebsite", storeWebsite)
         timed("storeShowcase", storeShowcase)
@@ -1094,7 +1096,7 @@ final class GameTests {
         store.data.location = .store(.target)
         store.data.activeStoreRun = StoreRunState(stops: [.target], startHour: 10, arrivalHere: 10, itemsHere: 0)
         check(store.drive(from: .store(.target), to: .home, hour: 11, knowsEvents: false).mode == .ride(.eBike), "an empty run did not ride home")
-        store.noteTripLoad(20)
+        store.noteTripLoad(20, id: UUID())
         let home = store.drive(from: .store(.target), to: .home, hour: 11, knowsEvents: false)
         check(home.mode == .rideshare && home.blocks.first?.reason.contains("Too much to carry") == true, "a big haul did not go home by rideshare: \(home.mode), \(home.blocks)")
         check(store.drive(from: .home, to: .store(.target), hour: 11, knowsEvents: false).mode == .ride(.eBike), "a trip from home carried the haul")
@@ -1106,6 +1108,137 @@ final class GameTests {
         let toShow = store.drive(from: .home, to: .show(.small), hour: 10, knowsEvents: false)
         store.haulTrip = false
         check(toShow.mode == .rideshare, "a table trip did not go by rideshare: \(toShow.mode)")
+    }
+
+
+    /// The forecast, the time factors, the blocks, the water damage, the dry bag, and the turnout by venue.
+    private func weatherChecks() {
+        GameStore.noWeather = false
+        defer { GameStore.noWeather = true; GameStore.forcedWeather = nil }
+        store.startRun()
+        store.addTestCash(30_000)
+        store.data.jobIndex = nil
+        let target = Place.store(.target)
+        // The forecast is stable, and it follows the odds. Snow comes only in winter.
+        let days = Array(0..<2_000)
+        let first = days.map { store.weather(day: $0) }
+        check(days.allSatisfy { store.weather(day: $0) == first[$0] }, "the weather changed for the same day")
+        var winter: [Weather] = [], other: [Weather] = []
+        for d in days {
+            let month = GameCalendar.date(d).month
+            if month == 12 || month <= 2 { winter.append(first[d]) } else { other.append(first[d]) }
+        }
+        func share(_ list: [Weather], _ w: Weather) -> Double { Double(list.filter { $0 == w }.count) / Double(max(1, list.count)) }
+        check(abs(share(other, .clear) - 0.70) < 0.05 && abs(share(other, .rain) - 0.22) < 0.05 && abs(share(other, .storm) - 0.08) < 0.04 && share(other, .snow) == 0,
+              "the weather odds outside winter were off: clear \(share(other, .clear)), rain \(share(other, .rain)), storm \(share(other, .storm))")
+        check(abs(share(winter, .clear) - 0.60) < 0.07 && abs(share(winter, .snow) - 0.20) < 0.06 && abs(share(winter, .rain) - 0.12) < 0.05,
+              "the winter odds were off: clear \(share(winter, .clear)), snow \(share(winter, .snow)), rain \(share(winter, .rain))")
+        check(store.forecastLine.contains("Today") && store.forecastLine.contains("Tomorrow"), "the forecast line did not say today and tomorrow")
+
+        // Time: rain, snow, and a storm slow a walk or a bike. The bus ride and the car slow in snow and storms only.
+        store.data.day = 7 * 3 + 2
+        func minutes(_ w: Weather, _ choice: ModeChoice, to place: Place = target) -> Double {
+            GameStore.forcedWeather = w
+            store.setDefaultMode(choice)
+            return store.drive(from: .home, to: place, hour: 10, knowsEvents: false).minutes
+        }
+        store.data.life.vehicles = []
+        store.testGiveVehicle(.eBike)
+        store.testGiveVehicle(.moped)
+        store.testGiveCar(.used)
+        let near: Place = .meet(.tradeNight)
+        let clearWalk = minutes(.clear, .walk, to: near)
+        check(abs(minutes(.rain, .walk, to: near) / clearWalk - 1.25) < 0.08 && abs(minutes(.snow, .walk, to: near) / clearWalk - 1.6) < 0.1
+              && abs(minutes(.storm, .walk, to: near) / clearWalk - 1.5) < 0.1, "the walk times did not follow the weather")
+        let clearMoped = minutes(.clear, .moped)
+        check(abs(minutes(.rain, .moped) / clearMoped - 1.25) < 0.05, "rain did not slow a moped by 25%")
+        let clearCar = minutes(.clear, .car), clearBus = minutes(.clear, .bus)
+        check(minutes(.rain, .car) == clearCar && minutes(.rain, .bus) == clearBus, "rain slowed a car or a bus")
+        let snowCar = minutes(.snow, .car), stormBus = minutes(.storm, .bus)
+        check(snowCar > clearCar * 1.05 && stormBus > clearBus && stormBus < clearBus * 1.2,
+              "snow or a storm did not slow a car, or slowed the whole bus trip with its wait: car \(clearCar) to \(snowCar), bus \(clearBus) to \(stormBus)")
+
+        // Blocks: snow stops a bike, an e-bike, and an e-scooter, not a moped. A storm stops every two-wheeler.
+        GameStore.forcedWeather = .snow
+        store.setDefaultMode(.eBike)
+        let snowPlan = store.drive(from: .home, to: target, hour: 10, knowsEvents: false)
+        check(snowPlan.mode == .car(.used) || snowPlan.mode == .bus, "snow did not stop an e-bike: \(snowPlan.mode)")
+        check(snowPlan.blocks.first?.reason.contains("snow") == true, "the snow block had no reason: \(snowPlan.blocks)")
+        store.setDefaultMode(.moped)
+        check(store.drive(from: .home, to: target, hour: 10, knowsEvents: false).mode == .ride(.moped), "snow stopped a moped")
+        GameStore.forcedWeather = .storm
+        store.data.life.defaultMode = nil
+        store.setDefaultMode(.moped)
+        let stormPlan = store.drive(from: .home, to: target, hour: 10, knowsEvents: false)
+        check(stormPlan.mode == .car(.used) || stormPlan.mode == .bus || stormPlan.mode == .rideshare, "a storm did not stop the moped: \(stormPlan.mode)")
+        check(stormPlan.blocks.contains { $0.reason.contains("stormy") }, "the storm block had no reason: \(stormPlan.blocks)")
+        store.data.life.car = nil
+
+        // Water damage: rain ruins some sealed product that a rider carries, never with a dry bag, never in a car.
+        GameStore.forcedWeather = .rain
+        func soaked(bag: Bool, mode: TripMode) -> Int {
+            store.data.sealed = []
+            var ids: [UUID] = []
+            for _ in 0..<400 {
+                let item = SealedItem(setSlug: "prismatic-evolutions", name: "Test pack", packs: 1, paid: 5, acquired: .now, source: "Test", acquiredDay: store.day)
+                store.data.sealed.append(item)
+                ids.append(item.id)
+            }
+            store.data.upgrades.removeAll { $0 == Upgrade.dryBag.rawValue }
+            if bag { store.data.upgrades.append(Upgrade.dryBag.rawValue) }
+            store.data.location = .store(.target)
+            var run = StoreRunState(stops: [.target], startHour: 10, arrivalHere: 10, itemsHere: 0)
+            run.loadIDs = ids
+            store.data.activeStoreRun = run
+            store.payForTrip(Drive(minutes: 10, miles: 2, gas: 0, event: nil, mode: mode), to: "to home")
+            store.data.activeStoreRun = nil
+            return 400 - store.data.sealed.count
+        }
+        let wet = soaked(bag: false, mode: .ride(.eBike))
+        check(wet > 0 && wet < 40, "rain ruined \(wet) of 400 sealed items by e-bike, not about 12")
+        check(soaked(bag: true, mode: .ride(.eBike)) == 0, "a dry bag did not stop the rain damage")
+        check(soaked(bag: false, mode: .car(.used)) == 0 && soaked(bag: false, mode: .bus) == 0, "rain ruined sealed product in a car or on a bus")
+        GameStore.forcedWeather = .clear
+        check(soaked(bag: false, mode: .ride(.eBike)) == 0, "a clear day ruined sealed product")
+        check(Upgrade.dryBag.cost == 25, "the dry bag did not cost $25")
+
+        // Turnout: a store in rain moves by a random factor from 0.9 to 1.2, up to 1.25 on a busy street. A planned event
+        // loses 5%. An outdoor place loses 40% in rain and 50% in snow. Storms and snow cut every place.
+        GameStore.forcedWeather = .rain
+        let factors = (0..<60).map { store.weatherTurnout(.walkIn(busy: false), day: $0, noun: "shop").factor }
+        let busy = (0..<60).map { store.weatherTurnout(.walkIn(busy: true), day: $0, noun: "shop").factor }
+        check(factors.allSatisfy { $0 >= 0.9 && $0 <= 1.2 } && (factors.max() ?? 0) - (factors.min() ?? 0) > 0.15 && busy.allSatisfy { $0 >= 0.95 && $0 <= 1.25 },
+              "the walk-in rain turnout left its range")
+        check(store.weatherTurnout(.walkIn(busy: true), day: 3, noun: "shop").factor == store.weatherTurnout(.walkIn(busy: true), day: 3, noun: "shop").factor, "the turnout of a day was not stable")
+        check(store.weatherTurnout(.planned, noun: "show").factor == 0.95 && store.weatherTurnout(.outdoor, noun: "market").factor == 0.6, "the planned or outdoor rain turnout was wrong")
+        check(busy.contains { $0 >= 1.05 } && store.weatherTurnout(.walkIn(busy: true), day: busy.firstIndex { $0 >= 1.05 } ?? 0, noun: "shop").line == "Rain sent people inside: the shop was busy.",
+              "a busy rain day did not say why")
+        GameStore.forcedWeather = .snow
+        check(store.weatherTurnout(.outdoor, noun: "market").factor == 0.5 && store.weatherTurnout(.planned, noun: "show").factor == 0.85, "the snow turnout was wrong")
+        GameStore.forcedWeather = .storm
+        check(store.weatherTurnout(.planned, noun: "show").factor == 0.8 && store.weatherTurnout(.walkIn(busy: false), noun: "shop").factor == 0.8, "the storm turnout was wrong")
+        // An outdoor event closes in a storm.
+        store.data.day = 5
+        check(store.fleaBlock(table: false) == "Closed for the storm", "the flea market stayed open in a storm: \(store.fleaBlock(table: false) ?? "open")")
+        GameStore.forcedWeather = .clear
+        check(store.fleaBlock(table: false) != "Closed for the storm", "the flea market closed on a clear day")
+        // The visitors: an outdoor meet gets fewer people in rain.
+        store.addTestCard(SetLibrary.set("prismatic-evolutions").prints.first { ($0.market ?? 0) > 5 } ?? SetLibrary.set("prismatic-evolutions").prints[0])
+        func average(_ w: Weather) -> Double {
+            GameStore.forcedWeather = w
+            var total = 0
+            for _ in 0..<2 {
+                var venue = Venue(kind: .meet, name: "Test park", open: 10, close: 16, hours: 6, visitorsMean: 60, hasFloor: false, hasTable: true)
+                venue.outdoor = true
+                let session = ShowSession(venue: venue, store: store, vendors: [], regulars: [])
+                for item in session.loadItems where !session.bring.contains(item.id) { session.toggleBring(item, items: session.loadItems) }
+                session.openTable()
+                total += session.testArrivalCount
+            }
+            return Double(total) / 2
+        }
+        let dry = average(.clear), rainy = average(.rain)
+        check(rainy < dry * 0.8, "rain did not cut the visitors of an outdoor meet: \(rainy) against \(dry)")
     }
 
 

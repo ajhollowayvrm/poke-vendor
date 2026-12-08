@@ -158,6 +158,7 @@ extension GameStore {
         if d.gas > 0 { addLedger(-d.gas, .gas, "Gas · \(d.miles) mi \(label)") }
         if d.fare > 0 { addLedger(-d.fare, .transit, "\(d.mode == .bus ? "Bus fare" : "Rideshare") · \(d.miles) mi \(label)") }
         guard d.miles > 0 else { return }
+        rollWaterDamage(trip: label, mode: d.mode)
         data.life.legCarry = carry(of: d.mode)
         if case .car = d.mode { data.life.legByCar = true } else { data.life.legByCar = false }
         data.life.legDay = data.day

@@ -142,6 +142,7 @@ extension GameStore {
         guard sale.covers(data.day) else { return sale.startDay > data.day ? "In \(sale.startDay - data.day) day\(sale.startDay - data.day == 1 ? "" : "s")" : "Over" }
         if sale.visited.contains(data.day) { return "Been there today" }
         if let block = eventBlock { return block }
+        if let block = stormBlock() { return block }
         guard let start = slot(for: saleHours(sale), at: .sale(sale.id)) else { return "Not enough time today" }
         if start > sale.kind.close - Balance.lastEntryHours {
             if worksToday { return "You work today" }
@@ -165,10 +166,15 @@ extension GameStore {
         var vendor = Vendor(name: sale.kind == .garage ? "The folding table" : "The card room", kind: sale.kind.vendorKind, items: items)
         vendor.visited = items.isEmpty
         let dayText = sale.kind == .estate ? " · day \(dayIndex + 1) of 3 · \(Int(priceFactor * 100))% prices" : ""
-        let venue = Venue(kind: sale.kind == .garage ? .garageSale : .estateSale, name: sale.name,
+        var venue = Venue(kind: sale.kind == .garage ? .garageSale : .estateSale, name: sale.name,
                           detail: "\(sale.hoursText)\(dayText)\(sale.far ? " · far" : "")", open: sale.kind.open, close: sale.kind.close,
                           hours: saleHours(sale), visitorsMean: 0, hasFloor: true, hasTable: false,
                           approachChance: Balance.saleHostApproach, hostSells: true, fakeSource: sale.kind.fakeSource, eventID: sale.id)
+        // Rain and snow keep the crowd away from an outdoor sale, so fewer people stop the player.
+        venue.outdoor = true
+        let weather = weatherTurnout(.outdoor, noun: "sale")
+        venue.approachChance *= weather.factor
+        if let line = weather.line { log(line) }
         let session = ShowSession(venue: venue, store: self, vendors: [vendor], regulars: [])
         if items.isEmpty { session.note = "Someone cleaned it out before you got here." }
         save()

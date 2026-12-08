@@ -64,6 +64,8 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
     case compsSubscription
     /// Table gear for a show table away from the store (docs/57): stands for slabs, a light bar, and a table cloth with a banner.
     case slabStands, lightBar, tableBanner
+    /// Getting around (docs/61-getting-around.md): a dry bag keeps rain off the sealed product that a rider carries.
+    case dryBag
 
     var name: String {
         switch self {
@@ -122,6 +124,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .purchaseRecords: "Purchase records app"
         case .reprintRadar: "Reprint radar"
         case .storeWebsite: "Store website"
+        case .dryBag: "Dry bag"
         }
     }
 
@@ -170,6 +173,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .slabStands: "Slabs stand up at your show table. Buyers look at a slab \(Int(((Balance.slabStandWeight - 1) * 100).rounded()))% more often."
         case .lightBar: "Lights your show table. \(Int(((Balance.lightBarFactor - 1) * 100).rounded()))% more people stop."
         case .tableBanner: "A cloth and a banner with your business name. Strangers at your show table trust you more: they pay \(Int((Balance.tableBannerBonus * 100).rounded()))% more and ask \(Int((Balance.tableBannerBonus * 100).rounded()))% less. It needs a business name (Settings)."
+        case .dryBag: "Rain cannot ruin the sealed product that you carry on foot or on a bike, a scooter, or a moped."
         case .errorGuide: "A card with a printing error shows its error at vendor tables, in hunting stock, and in lots. Without the guide, you see the error only after you own the card for one day."
         case .editingSoftware: "Shorts take \(Int(((1 - Balance.editingFactor) * 100).rounded()))% less editing time."
         case .premiumBinder: "A completed master set pays \(Int(((Balance.premiumBinderFactor - 1) * 100).rounded()))% more reputation and followers."
@@ -244,6 +248,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .purchaseRecords: "doc.text.magnifyingglass"
         case .reprintRadar: "dot.radiowaves.left.and.right"
         case .storeWebsite: "globe"
+        case .dryBag: "bag"
         }
     }
 
@@ -272,7 +277,7 @@ extension Balance {
         .editingSoftware: 150, .premiumBinder: 60,
         .handTruck: 180, .sealInspectionKit: 160, .routePlanner: 120, .machineMap: 60, .shippingStation: 350, .overheadCamera: 450,
         .purchaseRecords: 120, .reprintRadar: 200, .storeWebsite: 1_500, .errorGuide: 40, .compsSubscription: Balance.compsCost,
-        .slabStands: 45, .lightBar: 80, .tableBanner: 70,
+        .slabStands: 45, .lightBar: 80, .tableBanner: 70, .dryBag: 25,
     ]
     /// Table gear (docs/57): the pick weight of a slab with the stands, the visitor factor of the light bar, and the
     /// stranger bonus of the banner.

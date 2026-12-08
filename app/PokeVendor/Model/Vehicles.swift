@@ -340,6 +340,7 @@ extension GameStore {
     private func tryVehicle(_ kind: VehicleKind, _ need: TripNeed) -> (kind: VehicleKind?, reason: String?) {
         guard let v = vehicle(kind) else { return (nil, "No \(kind.word)") }
         guard vehicleUsable(v) else { return (nil, "The \(kind.word) is not running") }
+        if let block = weatherBlock(kind, day: need.day) { return (nil, block) }
         if kind == .motorcycle, data.life.licensed != true { return (nil, "No motorcycle license") }
         if let left = rangeLeft(v, day: need.day), left < need.miles {
             return (nil, "Out of range today (\(String(format: "%.1f", left)) miles left)")

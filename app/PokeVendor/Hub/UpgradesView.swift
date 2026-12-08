@@ -44,6 +44,9 @@ struct UpgradesView: View {
                     upgradeRow(.proSeller)
                     upgradeRow(.storeWebsite)
                 }
+                DetailBox(title: "Getting around") {
+                    upgradeRow(.dryBag)
+                }
                 DetailBox(title: "Contacts") {
                     upgradeRow(.contactBook)
                     upgradeRow(.bigContactBook)

@@ -272,8 +272,11 @@ extension GameStore {
     }
 
     /// Adds the space of a sealed product that the player bought on the run to the load.
-    func noteTripLoad(_ spaces: Int) {
-        updateStoreRun { $0.load = ($0.load ?? 0) + spaces }
+    func noteTripLoad(_ spaces: Int, id: UUID) {
+        updateStoreRun {
+            $0.load = ($0.load ?? 0) + spaces
+            $0.loadIDs = ($0.loadIDs ?? []) + [id]
+        }
     }
 
     /// The tote spaces that the player carries on a trip that leaves `from`: the sealed product of the store run. A trip

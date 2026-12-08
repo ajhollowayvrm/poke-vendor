@@ -42,6 +42,7 @@ struct LocationLine: View {
         let here = store.location
         // The line says how the player travels now (docs/61-getting-around.md).
         let traffic = "Traffic \(store.trafficWord(day: store.day)) ·\u{00A0}" + store.travelStatus()
+        VStack(alignment: .leading, spacing: 2) {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Image(systemName: here == .home ? "house" : "mappin.and.ellipse").foregroundStyle(Theme.cyan)
             Text(here == .home ? "Home" : "At \(store.placeName(here))").lineLimit(2)
@@ -55,6 +56,10 @@ struct LocationLine: View {
                     .buttonStyle(PillStyle())
                     .disabled(store.departureBlock(to: .home) != nil)
             }
+        }
+        Label(store.forecastLine, systemImage: store.weatherToday.icon)
+            .foregroundStyle(Theme.muted)
+            .accessibilityIdentifier("forecast")
         }
         .font(.caption.monospacedDigit())
         .minimumScaleFactor(0.8)

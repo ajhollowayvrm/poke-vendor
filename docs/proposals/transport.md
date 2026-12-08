@@ -116,7 +116,7 @@ Each phase ends with `-test` at TEST OK, a commit to main, and a push. New save 
    `drive(...)` speeds and costs, range, the license step, buying and selling, and migration (a save with a car keeps
    it as the default).
 2. **Done (2026-12-08).** **Carry:** the carry by mode, the large-box rule, and the show table rule.
-3. **Weather:** the forecast, the time factors, the blocks, water damage, the dry bag, and the hub and Go display.
+3. **Done (2026-12-08).** **Weather:** the forecast, the time factors, the blocks, water damage, the dry bag, and the hub and Go display.
 4. **Theft:** the per-stop chance, the U-lock, and the way home after a theft.
 5. **Deliveries:** the mode factors and ranges, and the Job screen text.
 6. **Docs and walker:** docs/53-cost-of-living.md and a new doc, tests for each phase, and walker entries for the new

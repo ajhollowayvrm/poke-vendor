@@ -258,6 +258,7 @@
 		A7AE6E1ED427945621321341 /* AuctionViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5188F9BDD662DDFD44100F /* AuctionViews.swift */; };
 		A96D836598F93ED6B092F6B0 /* aquapolis.json in Resources */ = {isa = PBXBuildFile; fileRef = BD567FF6A1AB5571EA47AA26 /* aquapolis.json */; };
 		A99DF683CF20253B0DBA555B /* Showcase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D8AC9BA20E99FD7B453835C /* Showcase.swift */; };
+		ACD6E39852B419F37B959A97 /* Weather.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E84418F33C5DBE637596232 /* Weather.swift */; };
 		ACF5B660614980C8BD8B47D3 /* firered-leafgreen.json in Resources */ = {isa = PBXBuildFile; fileRef = 38930186931A1B4CDBBF0541 /* firered-leafgreen.json */; };
 		AD9AD35F481816554B112EE4 /* RipView+Special.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36A7717FDB86F90E3D73A2C6 /* RipView+Special.swift */; };
 		ADDD53369B7CDB8821600F1A /* set-index.json in Resources */ = {isa = PBXBuildFile; fileRef = 383520ADD17820B56C2198FB /* set-index.json */; };
@@ -485,6 +486,7 @@
 		3DAA9319761EC5C721BCC199 /* southern-islands.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "southern-islands.json"; sourceTree = "<group>"; };
 		3DD6A5AB42C78A30AB417544 /* WalkerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalkerTests.swift; sourceTree = "<group>"; };
 		3DDA3B83589268718F6EE970 /* RipSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RipSettings.swift; sourceTree = "<group>"; };
+		3E84418F33C5DBE637596232 /* Weather.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Weather.swift; sourceTree = "<group>"; };
 		3F3268F5FC863D9DCC0EA69C /* ShortsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortsViews.swift; sourceTree = "<group>"; };
 		3F6344A1A670648627BB04E7 /* Retail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Retail.swift; sourceTree = "<group>"; };
 		3F83F25627755699228CC982 /* ascended-heroes.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "ascended-heroes.json"; sourceTree = "<group>"; };
@@ -1167,6 +1169,7 @@
 				53B97EA252ACDE6C80ABD01C /* Vehicles.swift */,
 				EEB56BD1BA5568BA2330E6A5 /* Vending.swift */,
 				E045FCAD07023E23A8B677B4 /* Vendors.swift */,
+				3E84418F33C5DBE637596232 /* Weather.swift */,
 				9BF7D7F622F36932845A079E /* WheelChallenge.swift */,
 				93A0BCABB4AA9FD6C9E14979 /* Wholesale.swift */,
 				8833683AAA2FC8DCC8F98539 /* WholesaleAccount.swift */,
@@ -1794,6 +1797,7 @@
 				F5AC00EB1CE6D87281F4CBF9 /* VendingViews.swift in Sources */,
 				94D4D216B5171391265B5753 /* Vendors.swift in Sources */,
 				7D71A92431332B26D0BA9ED7 /* WalletView.swift in Sources */,
+				ACD6E39852B419F37B959A97 /* Weather.swift in Sources */,
 				9184FE1A5C252F14953FBBCF /* WheelChallenge.swift in Sources */,
 				3F9DD91925720247BE3A5351 /* WheelSpinView.swift in Sources */,
 				91F76C21C2B3ABFF49543E30 /* Wholesale.swift in Sources */,

@@ -55,6 +55,7 @@ extension GameStore {
         guard fleaToday else { return "The market runs on Saturday and Sunday" }
         if data.fleaVisits.contains(data.day) { return "Done for today" }
         if let block = eventBlock { return block }
+        if let block = stormBlock() { return block }
         let arrive = arrivalHour(at: .fleaMarket)
         // A walk-in can come until 15 minutes before close. A table needs an hour for its setup.
         if arrive > Balance.fleaClose - (table ? 1 : Balance.lastEntryHours) {
@@ -93,6 +94,7 @@ extension GameStore {
                           regularShare: Balance.fleaRegularShare, hasFloor: true, hasTable: table, fakeSource: .garageSale,
                           crowd: .fleaMarket)
         venue.approachChance = Balance.fleaApproach
+        venue.outdoor = true
         venue.hostSells = !table
         save()
         return ShowSession(venue: venue, store: self, vendors: fleaSellers(), regulars: [])
