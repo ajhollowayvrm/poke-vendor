@@ -17,7 +17,7 @@ struct PlugSection: View {
                     .font(.caption).foregroundStyle(Theme.muted)
                 if store.plugOpen {
                     Text("Clean orders: \(plug.cleanOrders). Risk on a \(money(2000)) order: about \(Int((store.plugVanishChance(total: 2000) * 100).rounded()))%.")
-                        .font(.caption.monospaced())
+                        .font(.caption.monospacedDigit())
                 } else {
                     Text("The plug stopped answering. A new plug can message you later.").font(.caption).foregroundStyle(Theme.orange)
                 }
@@ -41,7 +41,7 @@ struct PlugSection: View {
                                 Text(money(order.total)).font(.subheadline.monospaced())
                             }
                             Text("Risk taken \(Int((order.vanishChance * 100).rounded()))% · \(state(order))")
-                                .font(.caption.monospaced())
+                                .font(.caption.monospacedDigit())
                                 .foregroundStyle(order.state == .vanished || order.state == .seized ? Theme.orange : Theme.muted)
                         }
                         .padding(.vertical, 2)
@@ -54,6 +54,7 @@ struct PlugSection: View {
             Button("Send \(money(offer.casePrice * Double(n))) to \(name)", role: .destructive) {
                 message = store.orderFromPlug(offer, cases: n) ?? "Paid. \(name) says it comes in \(Balance.plugDeliveryDays.lowerBound) to \(Balance.plugDeliveryDays.upperBound) days."
             }
+            Button("Cancel", role: .cancel) {}
         } message: { offer in
             let n = min(cases[offer.id] ?? 1, Balance.plugMaxCases)
             Text("Send \(money(offer.casePrice * Double(n))) to \(name) now? You get nothing back if the plug vanishes.")
@@ -68,15 +69,14 @@ struct PlugSection: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(offer.product.name).font(.subheadline.weight(.medium)).lineLimit(2)
                 Text("Case of \(offer.caseSize) · \(money(offer.unitPrice)) each · case mkt \(money(offer.caseMarket))")
-                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 Stepper("\(n) case\(n == 1 ? "" : "s") · \(money(total))", value: Binding(get: { n }, set: { cases[offer.id] = $0 }), in: 1...Balance.plugMaxCases)
                     .font(.caption)
                 Text("Vanish risk on this order: \(Int((store.plugVanishChance(total: total) * 100).rounded()))%")
-                    .font(.caption2.monospaced()).foregroundStyle(Theme.orange)
+                    .font(.caption2.monospacedDigit()).foregroundStyle(Theme.orange)
                 Button("Prepay") { confirm = offer }
-                    .primaryButton()
+                    .buttonStyle(PillStyle(prominent: true))
                     .tint(Theme.orange)
-                    .controlSize(.small)
                     .disabled(!store.canAffordBuy(total) || total > Balance.plugMaxOrder)
             }
         }

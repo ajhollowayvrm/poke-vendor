@@ -163,7 +163,7 @@ struct GradeRevealStage: View {
                                                                                     startPoint: .leading, endPoint: .trailing))
                                      : AnyShapeStyle(level == .low ? Theme.muted : Theme.text))
                 Text(grade.label)
-                    .font(.headline.monospaced())
+                    .font(.headline.monospacedDigit())
                     .foregroundStyle(.white.opacity(0.85))
             }
             .scaleEffect(landed ? 1 : 2.4)
@@ -177,7 +177,7 @@ struct GradeRevealStage: View {
                 .font(.system(size: 30, weight: .semibold, design: .monospaced))
                 .foregroundStyle(slab >= raw ? Theme.green : Theme.orange)
             Text("Raw \(money(raw)) · \(signedMoney(slab - raw)) as a slab")
-                .font(.caption.monospaced())
+                .font(.caption.monospacedDigit())
                 .foregroundStyle(Theme.muted)
         }
         .opacity(landed ? 1 : 0)

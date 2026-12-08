@@ -48,7 +48,7 @@ struct RipShipFeeBox: View {
             Text("You get \(money(net)) · paid \(money(paid)) · profit \(signedMoney(net - paid))")
                 .foregroundStyle(net - paid >= 0 ? Theme.green : Theme.orange)
         }
-        .font(.caption.monospaced())
+        .font(.caption.monospacedDigit())
         .foregroundStyle(Theme.muted)
     }
 }
@@ -69,7 +69,7 @@ struct RipShipSummaryBox: View {
                         Spacer()
                         Text(money(order.price)).font(.subheadline.monospaced())
                     }
-                    Text("You get \(money(order.net)) after Whatnot fees.").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text("You get \(money(order.net)) after Whatnot fees.").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     if let top = session.ripShipHits[order.id]?.max(by: { $0.seen < $1.seen }) {
                         Text("Top card: \(top.name) \(top.seenText) · ships to \(order.buyer)").font(.caption).lineLimit(2)
                     }
@@ -84,13 +84,13 @@ struct RipShipSummaryBox: View {
 
     @ViewBuilder private func status(_ order: RipShipOrder) -> some View {
         if order.refunded {
-            Text("Refunded.").font(.caption.monospaced()).foregroundStyle(Theme.orange)
+            Text("Refunded.").font(.caption.monospacedDigit()).foregroundStyle(Theme.orange)
         } else if order.shipped {
-            Text("Shipped.").font(.caption.monospaced()).foregroundStyle(Theme.green)
+            Text("Shipped.").font(.caption.monospacedDigit()).foregroundStyle(Theme.green)
         } else if order.state == .ripped {
-            Text("Ship by day \(store.shipByDay(order) + 1)").font(.caption.monospaced()).foregroundStyle(Theme.cyan)
+            Text("Ship by day \(store.shipByDay(order) + 1)").font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
         } else {
-            Text("Not ripped yet.").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+            Text("Not ripped yet.").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
         }
     }
 }

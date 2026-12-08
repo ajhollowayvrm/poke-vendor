@@ -33,7 +33,7 @@ struct BankView: View {
                     Text("Overdraft protection: when checking is short for rent or a bill, bank savings covers the gap for a \(money(Balance.overdraftTransferFee)) fee. The HYSA is at another bank, so it cannot.")
                         .font(.caption).foregroundStyle(Theme.muted)
                     if store.bank.earned >= 0.01 {
-                        Text("Interest earned so far: \(money(store.bank.earned)).").font(.caption.monospaced()).foregroundStyle(Theme.green)
+                        Text("Interest earned so far: \(money(store.bank.earned)).").font(.caption.monospacedDigit()).foregroundStyle(Theme.green)
                     }
                 }
             }
@@ -56,7 +56,7 @@ private struct SavingsBox: View {
         DetailBox(title: kind.longName) {
             if store.isOpen(kind) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("\(percent(store.apy(kind))) APY").font(.subheadline.monospaced()).foregroundStyle(Theme.green)
+                    Text("\(percent(store.apy(kind))) APY").font(.subheadline.monospacedDigit()).foregroundStyle(Theme.green)
                     Spacer()
                     Text(money(store.savingsBalance(kind))).font(.title3.monospaced().weight(.semibold))
                 }
@@ -66,7 +66,7 @@ private struct SavingsBox: View {
                 }
                 HStack {
                     ForEach(Balance.accountTransferSteps, id: \.self) { step in
-                        Button(money(step, decimals: 0)) { amount = step }.buttonStyle(.bordered).controlSize(.small)
+                        Button(money(step, decimals: 0)) { amount = step }.buttonStyle(PillStyle())
                     }
                 }
                 Stepper("Amount \(money(amount))", value: $amount, in: 0...1_000_000, step: 50).font(.subheadline.monospaced())

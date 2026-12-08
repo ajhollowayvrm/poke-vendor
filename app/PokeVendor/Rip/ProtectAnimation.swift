@@ -126,7 +126,7 @@ struct ProtectAnimation: View {
                     }
                     if show.items.count > 1 {
                         Text(moreShown ? "+\(show.items.count - Self.shownMax) more" : "\(min(index + 1, show.items.count)) of \(show.items.count)")
-                            .font(.caption.monospaced())
+                            .font(.caption.monospacedDigit())
                             .foregroundStyle(.white.opacity(0.7))
                             .contentTransition(.numericText())
                     }

@@ -66,7 +66,7 @@ private struct MessageCard: View {
                 if m.atWork == true { Text("AT WORK").font(.system(size: 9, weight: .bold, design: .monospaced)).foregroundStyle(Theme.muted) }
                 Spacer()
                 Text(m.expiresDay == store.day ? "Ends today" : "Ends in \(m.expiresDay - store.day) day\(m.expiresDay - store.day == 1 ? "" : "s")")
-                    .font(.caption.monospaced())
+                    .font(.caption.monospacedDigit())
                     .foregroundStyle(m.expiresDay == store.day ? Theme.orange : Theme.muted)
             }
             HStack(alignment: .top, spacing: 12) {
@@ -94,17 +94,16 @@ private struct MessageCard: View {
                 }
                 HStack(spacing: 8) {
                     Button("Sell · \(money(m.price))") { result = store.acceptMessage(m.id) }
-                        .primaryButton()
+                        .buttonStyle(PillStyle(prominent: true))
                         .tint(Theme.green)
                         .disabled(card == nil)
                     let ask = ShowSession.round(m.price * 1.15)
                     Button("Ask \(money(ask))") { result = store.counterMessage(m.id, price: ask) }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(PillStyle())
                         .disabled(m.countered || card == nil)
                     Button("No") { store.declineMessage(m.id) }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(PillStyle())
                 }
-                .controlSize(.small)
             case .rumor:
                 EmptyView()
             case .tradeOffer:
@@ -117,41 +116,38 @@ private struct MessageCard: View {
                 }
                 HStack(spacing: 8) {
                     Button("Trade") { result = store.acceptMessage(m.id) }
-                        .primaryButton()
+                        .buttonStyle(PillStyle(prominent: true))
                         .tint(Theme.green)
                         .disabled(card == nil)
                     Button("No") { store.declineMessage(m.id) }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(PillStyle())
                 }
-                .controlSize(.small)
             case .offersCard where m.lot != nil:
                 if let lot = m.lot {
                     Text("\(lot.summary) · worth about \(money(lot.dealValue)) to a dealer · in person at work")
-                        .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
                 HStack(spacing: 8) {
                     Button("Buy · \(money(m.price))") { result = store.acceptMessage(m.id) }
-                        .primaryButton()
+                        .buttonStyle(PillStyle(prominent: true))
                         .disabled(!store.canAfford(m.price))
                     Button("No") { store.declineMessage(m.id) }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(PillStyle())
                 }
-                .controlSize(.small)
             case .offersCard:
                 let offered = m.print.map { OwnedCard(print: $0, setSlug: m.slug ?? "", acquired: .now, paid: nil, ripID: nil, grade: m.grade) }
                 let market = m.product.map { quoteText(Quotes.price(of: $0), spread: $0.quoteSpread) }
                     ?? offered.map { quoteText(store.seenPrice(of: $0), spread: $0.quoteSpread) } ?? money(0)
                 Text("Market \(market) · it arrives in \(Balance.messageShipDays) days · no way to check it first")
-                    .font(.caption.monospaced())
+                    .font(.caption.monospacedDigit())
                     .foregroundStyle(Theme.muted)
                 HStack(spacing: 8) {
                     Button("Buy · \(money(m.price))") { result = store.acceptMessage(m.id) }
-                        .primaryButton()
+                        .buttonStyle(PillStyle(prominent: true))
                         .disabled(!store.canAfford(m.price))
                     Button("No") { store.declineMessage(m.id) }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(PillStyle())
                 }
-                .controlSize(.small)
             }
             if let result, !result.isEmpty { Text(result).font(.caption).foregroundStyle(Theme.cyan) }
         }

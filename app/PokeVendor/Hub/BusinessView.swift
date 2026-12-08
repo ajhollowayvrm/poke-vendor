@@ -51,7 +51,7 @@ struct BusinessView: View {
             HStack {
                 Text(title).font(.subheadline)
                 Spacer()
-                Text(text).font(.subheadline.monospaced().weight(.semibold))
+                Text(text).font(.subheadline.monospacedDigit().weight(.semibold))
             }
             SpaceBar(used: Int(value * 100), capacity: Int(max * 100))
             Text(note).font(.caption2).foregroundStyle(Theme.muted)
@@ -127,12 +127,12 @@ struct BusinessView: View {
             ForEach(Array(list)) { m in
                 VStack(alignment: .leading, spacing: 3) {
                     HStack {
-                        Text("Day \(m.day + 1)").font(.caption.monospaced())
+                        Text("Day \(m.day + 1)").font(.caption.monospacedDigit())
                         Spacer()
                         Text("Grade \(m.grade)").font(.subheadline.weight(.bold))
                             .foregroundStyle(m.grade == "A" || m.grade == "B" ? Theme.green : m.grade == "C" ? Theme.cyan : Theme.orange)
                     }
-                    Text("Sales \(money(m.revenue)) · costs \(money(m.costs)) · net \(signedMoney(m.net))").font(.caption.monospaced())
+                    Text("Sales \(money(m.revenue)) · costs \(money(m.costs)) · net \(signedMoney(m.net))").font(.caption.monospacedDigit())
                     ForEach(m.notes, id: \.self) { Text("• \($0)").font(.caption2).foregroundStyle(Theme.muted) }
                 }
             }
@@ -180,7 +180,7 @@ struct LevelBox: View {
             HStack {
                 Text(level.name).font(.subheadline.weight(.semibold))
                 Spacer()
-                Text("\(Int(store.business.xp)) XP").font(.caption.monospaced())
+                Text("\(Int(store.business.xp)) XP").font(.caption.monospacedDigit())
             }
             if let next {
                 SpaceBar(used: Int(store.business.xp - level.xp), capacity: Int(next.xp - level.xp))
@@ -214,7 +214,7 @@ struct MarketingBox: View {
             }
             if let w = lastWeek {
                 Text("Last week: \(money(w.spent)) spent, about \(Int(w.customers.values.reduce(0, +).rounded())) customers from marketing.")
-                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
         }
     }
@@ -228,7 +228,7 @@ struct MarketingBox: View {
                 Image(systemName: ch.icon).foregroundStyle(running != nil || effect > 0 ? Theme.green : Theme.cyan).frame(width: 22)
                 Text(ch.rawValue).font(.subheadline)
                 Spacer()
-                Text(ch.costText).font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                Text(ch.costText).font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
             }
             Text(ch.blurb + (ch.targets.isEmpty || ch.targets.count == CustomerType.allCases.count ? "" : " Brings: \(ch.targets.map(\.rawValue).joined(separator: ", ").lowercased()).")
                 ).font(.caption2).foregroundStyle(Theme.muted)
@@ -241,15 +241,15 @@ struct MarketingBox: View {
                     .frame(maxWidth: 200)
                 }
                 if let c = running {
-                    Text("Running since day \(c.startDay + 1)").font(.caption2.monospaced()).foregroundStyle(Theme.green)
+                    Text("Running since day \(c.startDay + 1)").font(.caption2.monospacedDigit()).foregroundStyle(Theme.green)
                     Spacer()
-                    Button("Stop") { store.stopChannel(ch) }.buttonStyle(.bordered).controlSize(.small)
+                    Button("Stop") { store.stopChannel(ch) }.buttonStyle(PillStyle())
                 } else if ch == .maps, m.mapsListed {
-                    Text("Listed").font(.caption2.monospaced()).foregroundStyle(Theme.green)
+                    Text("Listed").font(.caption2.monospacedDigit()).foregroundStyle(Theme.green)
                 } else {
                     Spacer()
                     Button(ch == .window ? "Refresh" : ch == .maps ? "List" : "Start") { store.startChannel(ch, level: socialLevel) }
-                        .buttonStyle(.bordered).controlSize(.small)
+                        .buttonStyle(PillStyle())
                         .disabled(block != nil)
                 }
             }
@@ -257,7 +257,7 @@ struct MarketingBox: View {
                 Text(block).font(.caption2).foregroundStyle(Theme.orange)
             }
             if let n = lastWeek?.customers[ch.rawValue], n >= 0.5 {
-                Text("Last week: about \(Int(n.rounded())) customers").font(.caption2.monospaced()).foregroundStyle(Theme.cyan)
+                Text("Last week: about \(Int(n.rounded())) customers").font(.caption2.monospacedDigit()).foregroundStyle(Theme.cyan)
             }
         }
         .padding(.vertical, 4)
@@ -277,7 +277,7 @@ struct BusinessLink: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Business").font(.subheadline.weight(.semibold))
                     Text("Awareness \(Int(b.awareness.rounded())) · \(String(format: "%.1f", b.rating))★ · loyalty \(Int(b.loyalty.rounded()))")
-                        .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
                 Spacer()
                 Image(systemName: "chevron.right").foregroundStyle(Theme.muted)
@@ -301,7 +301,7 @@ struct LadderBox: View {
             HStack {
                 Text(tier.name).font(.subheadline.weight(.semibold))
                 Spacer()
-                Text("\(Int((tier.discount * 100).rounded()))% of MSRP").font(.caption.monospaced())
+                Text("\(Int((tier.discount * 100).rounded()))% of MSRP").font(.caption.monospacedDigit())
             }
             ForEach(LadderTier.allCases, id: \.rawValue) { t in
                 HStack {
@@ -309,7 +309,7 @@ struct LadderBox: View {
                     Text(t.name).font(.caption)
                     Spacer()
                     Text(t == .store ? "\(Int(t.discount * 100))%" : "\(Int(t.discount * 100))% · +\(t.extraCases) case\(t.extraCases == 1 ? "" : "s") · net 30\(t == .premier ? " · better hot fill" : "")")
-                        .font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                        .font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
             }
             Text("Preferred needs a score of \(Int(Balance.ladderPreferredScore)). Premier needs \(Int(Balance.ladderPremierScore)) and the Destination store level. Under \(Int(Balance.ladderDropScore)), you drop a tier.")
@@ -318,7 +318,7 @@ struct LadderBox: View {
             HStack {
                 Text("Score now").font(.caption)
                 Spacer()
-                Text("\(Int(store.ladderScoreNow.rounded())) of 100").font(.caption.monospaced().weight(.semibold))
+                Text("\(Int(store.ladderScoreNow.rounded())) of 100").font(.caption.monospacedDigit().weight(.semibold))
             }
             ForEach(store.ladderScoreParts, id: \.label) { p in
                 HStack {
@@ -341,12 +341,12 @@ struct LadderBox: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(p.label).font(.caption).lineLimit(1)
-                        Text(p.late ? "LATE · was due day \(p.dueDay + 1)" : "Due day \(p.dueDay + 1)").font(.caption2.monospaced())
+                        Text(p.late ? "LATE · was due day \(p.dueDay + 1)" : "Due day \(p.dueDay + 1)").font(.caption2.monospacedDigit())
                             .foregroundStyle(p.late ? Theme.orange : Theme.muted)
                     }
                     Spacer()
                     Button("Pay \(money(p.amount))") { store.payPayable(p.id) }
-                        .buttonStyle(.bordered).controlSize(.small)
+                        .buttonStyle(PillStyle())
                         .disabled(store.balance(store.distributorAccount) < p.amount - 0.001)
                 }
             }
@@ -393,15 +393,15 @@ struct OpeningBox: View {
         let p = store.openingPlan
         switch id {
         case "license" where p?.licenseReadyDay == nil:
-            Button("File") { store.fileLicense() }.buttonStyle(.bordered).controlSize(.small)
+            Button("File") { store.fileLicense() }.buttonStyle(PillStyle())
                 .disabled(!store.bizAfford(Balance.licenseFee))
         case "inspection" where !(p?.inspectionPassed ?? true):
-            Button(p?.inspectionFailed == true ? "Fix & book" : "Book") { store.bookInspection() }.buttonStyle(.bordered).controlSize(.small)
+            Button(p?.inspectionFailed == true ? "Fix & book" : "Book") { store.bookInspection() }.buttonStyle(PillStyle())
                 .disabled(store.inspectionBlock != nil)
         case "pos" where !(p?.posDone ?? true):
-            Button("Set up") { store.setupPOS() }.buttonStyle(.bordered).controlSize(.small)
+            Button("Set up") { store.setupPOS() }.buttonStyle(PillStyle())
         case "buzz" where !(p?.buzzDone ?? true):
-            Button("Buy") { store.preOpeningBuzz() }.buttonStyle(.bordered).controlSize(.small)
+            Button("Buy") { store.preOpeningBuzz() }.buttonStyle(PillStyle())
                 .disabled(!store.bizAfford(Balance.buzzCost))
         default:
             EmptyView()
@@ -455,7 +455,7 @@ struct StaffList: View {
     private var stockCount: some View {
         VStack(alignment: .leading, spacing: 4) {
             Button("Count the stock · \(formatHours(Balance.stockCountHours))") { countResult = store.countStock() }
-                .buttonStyle(.bordered).controlSize(.small)
+                .buttonStyle(PillStyle())
                 .disabled(store.stockCountBlock != nil)
             if let block = store.stockCountBlock {
                 Text(block).font(.caption2).foregroundStyle(Theme.muted)
@@ -504,8 +504,7 @@ struct StaffList: View {
             } label: {
                 Text(part.rawValue).font(.caption2).lineLimit(1)
             }
-            .buttonStyle(.bordered)
-            .controlSize(.mini)
+            .buttonStyle(PillStyle())
         }
     }
 
@@ -514,7 +513,7 @@ struct StaffList: View {
             HStack {
                 Text("\(e.name) · \(e.role.rawValue)").font(.subheadline.weight(.medium))
                 Spacer()
-                Text("\(money(e.wage))/h · \(money(store.dailyWage(e)))/day").font(.caption.monospaced())
+                Text("\(money(e.wage))/h · \(money(store.dailyWage(e)))/day").font(.caption.monospacedDigit())
             }
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -528,18 +527,18 @@ struct StaffList: View {
             }
             if hired {
                 HStack {
-                    Text("Morale \(Int(e.morale.rounded()))").font(.caption2.monospaced())
+                    Text("Morale \(Int(e.morale.rounded()))").font(.caption2.monospacedDigit())
                         .foregroundStyle(e.morale < Balance.quitMorale + 10 ? Theme.orange : Theme.muted)
                     if let last = e.quitDay {
-                        Text("Leaves after day \(last + 1)").font(.caption2.monospaced()).foregroundStyle(Theme.orange)
+                        Text("Leaves after day \(last + 1)").font(.caption2.monospacedDigit()).foregroundStyle(Theme.orange)
                     }
                     Spacer()
-                    Button("Raise +\(money(Balance.raiseStep))/h") { store.giveRaise(e.id) }.buttonStyle(.bordered).controlSize(.small)
-                    Button("Let go", role: .destructive) { store.fire(e.id) }.buttonStyle(.bordered).controlSize(.small)
+                    Button("Raise +\(money(Balance.raiseStep))/h") { store.giveRaise(e.id) }.buttonStyle(PillStyle())
+                    Button("Let go", role: .destructive) { store.fire(e.id) }.buttonStyle(PillStyle())
                 }
                 scheduleRow(e)
             } else {
-                Button("Hire") { store.hire(e) }.buttonStyle(.bordered).controlSize(.small)
+                Button("Hire") { store.hire(e) }.buttonStyle(PillStyle())
                     .disabled(store.staff.count >= Balance.staffMax)
             }
         }
@@ -587,7 +586,7 @@ struct FloorBox: View {
                     }
                     Spacer()
                     Button(on ? "Remove" : "Set up") { store.toggleFloor(f) }
-                        .buttonStyle(.bordered).controlSize(.small)
+                        .buttonStyle(PillStyle())
                         .disabled(!on && store.floorBlock(f) != nil)
                 }
             }
@@ -625,7 +624,7 @@ struct RivalMovesBox: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(m.kind.title) · \(m.rival)").font(.subheadline)
                     Text(m.openDay != nil ? "Open since day \((m.openDay ?? 0) + 1)\(m.location.map { " · \($0.name)" } ?? "")."
-                         : m.untilDay.map { "Until day \($0 + 1)." } ?? "For good.").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                         : m.untilDay.map { "Until day \($0 + 1)." } ?? "For good.").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
             }
             Text("A price war costs customers while your singles are over market. An event clash cuts your tournament players. A new shop takes customers while it stays open. Its grand opening takes more. A good rating makes it close sooner.")

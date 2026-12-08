@@ -16,7 +16,7 @@ struct VendingView: View {
                     Button("Buy a machine · \(money(Balance.vendMachineCost))") { store.buyMachine() }
                         .primaryButton()
                         .disabled(!store.canBuyMachine)
-                    Text("\(store.machines.count) of \(Balance.vendMachinesMax) machines").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text("\(store.machines.count) of \(Balance.vendMachinesMax) machines").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
                 if let note {
                     Banner(text: note, color: Theme.cyan)
@@ -58,7 +58,7 @@ private struct MachineBox: View {
                 }
                 if machine.telemetry || here {
                     Text("\(machine.salesSinceVisit) sales for \(money(machine.grossSinceVisit)) since the last visit\(machine.jammed ? " · JAMMED" : "")")
-                        .font(.caption.monospaced())
+                        .font(.caption.monospacedDigit())
                         .foregroundStyle(machine.jammed ? Theme.orange : Theme.muted)
                 } else {
                     Text("Without remote stock data, you see the sales and a jam only when you visit.")
@@ -99,7 +99,7 @@ private struct MachineBox: View {
                     }
                     Spacer()
                     if owned {
-                        Text("Owned").font(.caption.monospaced()).foregroundStyle(Theme.green)
+                        Text("Owned").font(.caption.monospacedDigit()).foregroundStyle(Theme.green)
                     } else {
                         Button(money(addOn.cost)) { store.buyAddOn(addOn, for: machine.id) }
                             .buttonStyle(.bordered)

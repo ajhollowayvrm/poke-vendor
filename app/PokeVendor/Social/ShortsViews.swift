@@ -33,7 +33,7 @@ struct ShortsSection: View {
                 Toggle("Sponsored episode (\(store.activeDeal?.brand ?? ""))", isOn: $sponsored)
                     .font(.caption)
             }
-            if let note { Text(note).font(.caption.monospaced()).foregroundStyle(Theme.cyan) }
+            if let note { Text(note).font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan) }
             Button { starting = true } label: {
                 Label("Start a series", systemImage: "film.stack").frame(maxWidth: .infinity)
             }
@@ -68,6 +68,7 @@ struct ShortsSection: View {
                 if let ending { store.endSeries(ending.id) }
                 ending = nil
             }
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text(ending?.format.scheduled == true ? "A scheduled series that ends before its finale costs authenticity." : "You can start it again with your next post.")
         }
@@ -78,7 +79,7 @@ struct ShortsSection: View {
             HStack {
                 Text(s.name).font(.subheadline.weight(.semibold)).lineLimit(1)
                 Spacer()
-                Text("\(s.episodes) ep").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                Text("\(s.episodes) ep").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
             if s.format.scheduled {
                 // Read the schedule once. The next day is found only when today is not scheduled.
@@ -96,12 +97,12 @@ struct ShortsSection: View {
             case .ripUntil:
                 // The target: one card in a filmed rip worth this much at raw market (Model/Shorts.swift, postRipEpisode).
                 HStack(spacing: 6) {
-                    Text("Best \(money(s.bestValue)) of \(money(s.target))").font(.caption.monospaced())
+                    Text("Best \(money(s.bestValue)) of \(money(s.target))").font(.caption.monospacedDigit())
                         .foregroundStyle(s.bestValue >= s.target * Balance.nearMissShare ? Theme.green : Theme.text)
                     ProgressView(value: min(s.bestValue, s.target), total: max(s.target, 1)).tint(Theme.green)
                 }
                 Text("\(s.packs) packs · \(money(s.spent)) spent · best \(s.bestName.map { "\($0) \(money(s.bestValue))" } ?? "none yet")")
-                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 Text("The finale is a filmed rip with one card worth \(money(s.target)) or more at its raw market price. A card at \(Int(Balance.nearMissShare * 100))% is a near miss.")
                     .font(.caption2).foregroundStyle(Theme.muted)
                 if s.lastEpisodeDay == store.day { episodeUp } else { recordButton(.ripUntil) }
@@ -109,7 +110,7 @@ struct ShortsSection: View {
                 let pnl = store.challengePnL(s)
                 let held = (s.gradeHold ?? [:]).count
                 Text("Day \(store.day - s.startDay + 1) of \(s.dayLimit) · spent \(money(s.spent)) · worth \(money(store.challengeWorth(s))) · \(signedMoney(pnl))")
-                    .font(.caption.monospaced())
+                    .font(.caption.monospacedDigit())
                     .foregroundStyle(pnl >= 0 ? Theme.green : Theme.orange)
                 Text("Sales \(money(s.cash)) · \(s.items.count) item\(s.items.count == 1 ? "" : "s") in the challenge\(held > 0 ? " · \(held) graded card\(held == 1 ? "" : "s") count raw until the reveal" : "")")
                     .font(.caption2).foregroundStyle(Theme.muted)
@@ -124,7 +125,7 @@ struct ShortsSection: View {
                     let new = s.slotNew ?? []
                     ProgressView(value: Double(got.count), total: Double(max(1, size))).tint(Theme.green)
                     Text("\(got.count) of \(size) · \(got.values.filter { $0 }.count) pulled\(new.isEmpty ? "" : " · +\(new.count) since the last episode")")
-                        .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     Button("Open the slots") { pokemonOpen = true }.font(.caption)
                     wheelBlock(s)
                 } else if let slug = s.setSlug {
@@ -133,7 +134,7 @@ struct ShortsSection: View {
                     ProgressView(value: Double(p.have), total: Double(max(1, p.total))).tint(Theme.green)
                     let packs = s.packsSinceEpisode ?? 0
                     Text("\(p.have) of \(p.total) · binder \(money(p.value))\(added > 0 ? " · +\(added) since the last episode" : "")\(packs > 0 ? " · \(packs) packs" : "")")
-                        .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     wheelBlock(s)
                 }
                 // A wheel series posts its episode from a recorded rip. Only the finale posts from the card.
@@ -147,7 +148,7 @@ struct ShortsSection: View {
                 let new = s.dexNew ?? []
                 ProgressView(value: Double(got.count), total: Double(max(1, goal.count))).tint(Theme.green)
                 Text("\(got.count) of \(goal.count) · \(got.values.filter { $0 }.count) pulled\(new.isEmpty ? "" : " · +\(new.count) since the last episode")")
-                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 Button("Open the Pokédex") { dexOpen = true }.font(.caption)
                 wheelBlock(s)
                 pileBlock(s)
@@ -156,7 +157,7 @@ struct ShortsSection: View {
                 }
             case .coolStuff:
                 Text("\(s.episodes) item\(s.episodes == 1 ? "" : "s") featured · \((s.keptIDs ?? []).count) kept sealed")
-                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 if s.lastEpisodeDay == store.day {
                     episodeUp
                 } else {
@@ -167,11 +168,11 @@ struct ShortsSection: View {
                 }
             case .vlog, .reveal:
                 Text("\(s.views.formatted()) views · \(s.followers >= 0 ? "+" : "")\(s.followers) followers")
-                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
-            Button("End series") { ending = s }
-                .font(.caption)
-                .foregroundStyle(Theme.orange)
+            Button { ending = s } label: {
+                Text("End series").font(.caption).foregroundStyle(Theme.orange).frame(minHeight: 44).contentShape(Rectangle())
+            }
         }
         .padding(.vertical, 6)
         .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
@@ -279,7 +280,7 @@ struct ShortsSection: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Vlog: \(v.venue)\(v.day < store.day ? " · yesterday" : "")").font(.subheadline)
-                    Text("\(v.deals) deals · \(money(v.volume))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text("\(v.deals) deals · \(money(v.volume))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
                 Spacer()
                 Button("Post") { report(store.postVlog(sponsored: sponsored)) }
@@ -291,7 +292,7 @@ struct ShortsSection: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Reveal: \(r.cards) \(r.company) slab\(r.cards == 1 ? "" : "s")").font(.subheadline)
-                    Text("\(r.tens) ten\(r.tens == 1 ? "" : "s") · best \(r.best ?? "—")").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text("\(r.tens) ten\(r.tens == 1 ? "" : "s") · best \(r.best ?? "—")").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
                 Spacer()
                 Button("Post") { report(store.postReveal(r.id, sponsored: sponsored)) }
@@ -570,7 +571,7 @@ struct RipEpisodeButtons: View {
 
     private func result(_ title: String, _ post: SocialPost) -> some View {
         Text("\(title): \(post.views.formatted()) views, \(post.followerChange >= 0 ? "+" : "")\(post.followerChange) followers")
-            .font(.caption.monospaced())
+            .font(.caption.monospacedDigit())
             .foregroundStyle(Theme.cyan)
     }
 }
@@ -594,8 +595,7 @@ struct ScheduleSection: View {
                             if on { days.remove(d) } else { days.insert(d) }
                             schedule.days = days.sorted()
                         }
-                        .buttonStyle(.bordered)
-                        .controlSize(.mini)
+                        .buttonStyle(PillStyle())
                         .tint(on ? Theme.cyan : Theme.muted)
                         .font(.caption2)
                     }
@@ -657,7 +657,7 @@ struct PokedexSheet: View {
                                 Text(pulled ? "pulled" : "bought").font(.caption).foregroundStyle(pulled ? Theme.green : Theme.cyan)
                             } else {
                                 let sets = Pokedex.sets(for: dex, rules: rules)
-                                Text(sets.isEmpty ? "promo only" : "in \(sets.count) set\(sets.count == 1 ? "" : "s")").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                Text(sets.isEmpty ? "promo only" : "in \(sets.count) set\(sets.count == 1 ? "" : "s")").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                             }
                         }
                     }

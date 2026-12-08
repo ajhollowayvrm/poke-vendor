@@ -86,9 +86,8 @@ struct VendorStage: View {
                                     }
                                     Spacer()
                                     Button(money(item.price)) { withAnimation { session.pickUp(item) } }
-                                        .primaryButton()
+                                        .buttonStyle(PillStyle(prominent: true))
                                         .tint(Theme.green)
-                                        .controlSize(.small)
                                         .disabled(!store.canAfford(item.price))
                                     GoodsChevron(goods: item.goods)
                                 }

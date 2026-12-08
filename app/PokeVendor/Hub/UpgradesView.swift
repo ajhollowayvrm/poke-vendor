@@ -8,7 +8,7 @@ struct UpgradesView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 14) {
-                Text("Cash \(money(store.cash))").font(.caption.monospaced()).frame(maxWidth: .infinity, alignment: .trailing)
+                Text("Cash \(money(store.cash))").font(.caption.monospacedDigit()).frame(maxWidth: .infinity, alignment: .trailing)
                 DetailBox(title: "Grading") {
                     if let next = store.nextCenteringTool {
                         row(name: next.name, detail: next.detail, cost: next.cost, owned: false, icon: "ruler",
@@ -147,14 +147,13 @@ struct UpgradesView: View {
             Spacer()
             if owned {
                 if let cancel {
-                    Button("Cancel", action: cancel).controlSize(.small).buttonStyle(.bordered)
+                    Button("Cancel", action: cancel).buttonStyle(PillStyle())
                 } else {
                     Tag(text: "OWNED", color: Theme.green)
                 }
             } else {
                 Button(money(cost), action: buy)
-                    .primaryButton()
-                    .controlSize(.small)
+                    .buttonStyle(PillStyle(prominent: true))
                     .disabled(!canBuy)
             }
         }

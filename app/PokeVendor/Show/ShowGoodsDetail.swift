@@ -24,8 +24,7 @@ struct GradingBoothSheet: View {
                             Spacer()
                             Text("raw \(quoteText(store.seenPrice(of: card), spread: card.quoteSpread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                             Button("Grade") { session.gradeOnSite(card.id) }
-                                .primaryButton()
-                                .controlSize(.small)
+                                .buttonStyle(PillStyle(prominent: true))
                                 .disabled(!store.canAfford(Balance.onSiteGradingFee))
                         }
                     }
@@ -82,7 +81,7 @@ private struct InfoLine: View {
     var color = Theme.muted
 
     var body: some View {
-        Text(text).font(.caption.monospaced()).foregroundStyle(color)
+        Text(text).font(.caption.monospacedDigit()).foregroundStyle(color)
     }
 }
 

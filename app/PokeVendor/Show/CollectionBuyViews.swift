@@ -12,7 +12,7 @@ struct CollectionSummary: View {
             Text(lot.summary).font(.subheadline)
             Text(lot.bulkCount == 0 ? "worth \(money(lot.seenDealValue)) at market"
                  : "worth \(money(lot.seenDealValue)) to a dealer · bulk at \(Int(Balance.collectionBulkShare * 100))% of its \(money(lot.bulkValue))")
-                .font(.caption.monospaced())
+                .font(.caption.monospacedDigit())
                 .foregroundStyle(Theme.muted)
             HStack(spacing: 6) {
                 ForEach(lot.pieces.prefix(4)) { piece in
@@ -51,7 +51,7 @@ struct CollectionPanel: View {
                         Image(systemName: "square.stack.3d.down.right").foregroundStyle(Theme.muted)
                         Text("Bulk · \(lot.bulkCount) cards").font(.caption)
                         Spacer()
-                        Text("\(money(lot.bulkValue * Balance.collectionBulkShare)) of \(money(lot.bulkValue))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        Text("\(money(lot.bulkValue * Balance.collectionBulkShare)) of \(money(lot.bulkValue))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     }
                     .opacity(target == nil ? 1 : 0.4)
                 }
@@ -59,10 +59,10 @@ struct CollectionPanel: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(target == nil ? "All of it" : "\(chosen.count) picked").font(.subheadline.weight(.semibold))
                     Spacer()
-                    Text("worth \(money(market))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text("worth \(money(market))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
                 HStack(alignment: .firstTextBaseline) {
-                    Text("\(Int(percent))% of worth").font(.subheadline.monospaced())
+                    Text("\(Int(percent))% of worth").font(.subheadline.monospacedDigit())
                     Spacer()
                     Text(money(price)).font(.headline.monospaced()).contentTransition(.numericText())
                 }
@@ -177,7 +177,7 @@ struct CollectionTradeSheet: View {
                                     .foregroundStyle(give.contains(item.id) ? Theme.cyan : Theme.muted)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(item.name).font(.subheadline)
-                                    Text(item.detail).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                    Text(item.detail).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                                 }
                                 Spacer()
                                 Text(money(session.tradeInsteadValue(item))).font(.caption.monospaced())
@@ -199,7 +199,7 @@ struct CollectionTradeSheet: View {
                     HStack {
                         ForEach([0.0, 0.25, 0.5], id: \.self) { share in
                             Button(share == 0 ? "None" : "\(Int(share * 100))% of ask") { cash = min((ask * share).rounded(), max(0, (ask - session.tradeValue(items)).rounded(.up))) }
-                                .buttonStyle(.bordered).controlSize(.small)
+                                .buttonStyle(PillStyle())
                         }
                     }
                 }
@@ -238,14 +238,14 @@ struct AdviceCardView: View {
                     Text(ask.print.listLine(ask.slug)).font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
                     RawLooks(condition: ask.condition)
                     Text("raw \(quoteText(Quotes.price(of: ask.print, wear: ask.condition.wear), spread: ask.print.quoteSpread(wear: ask.condition.wear))) · PSA 10 \(Quotes.price(of: ask.print, graded: "psa10").map { quoteText($0, spread: ask.print.quoteSpread(graded: "psa10")) } ?? "—") · PSA 9 \(Quotes.price(of: ask.print, graded: "psa9").map { quoteText($0, spread: ask.print.quoteSpread(graded: "psa9")) } ?? "—")")
-                        .font(.caption.monospaced())
+                        .font(.caption.monospacedDigit())
                         .foregroundStyle(Theme.muted)
                     if let tier = Optional(GradingTier.psaStandard) {
                         Text("PSA \(tier.name): \(money(tier.fee)), \(tier.days) day\(tier.days == 1 ? "" : "s")").font(.caption2).foregroundStyle(Theme.muted)
                     }
                     if store.hasUpgrade(.gradeEstimate) {
                         let likely = GameStore.likelyGrades(ask.condition)
-                        Text("Likely PSA \(likely.low.formatted()) to \(likely.high.formatted())").font(.caption.monospaced()).foregroundStyle(Theme.cyan)
+                        Text("Likely PSA \(likely.low.formatted()) to \(likely.high.formatted())").font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
                     }
                 }
             }
@@ -346,7 +346,7 @@ struct EbayLotRow: View {
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(money(listing.price)).font(.subheadline.monospaced().weight(.semibold))
-                    Text("+\(money(Balance.ebayLotShipping)) ship").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                    Text("+\(money(Balance.ebayLotShipping)) ship").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
             }
             LotBadges(listing: listing)
@@ -364,7 +364,7 @@ struct EbayLotRow: View {
             if store.hasUpgrade(.lotAppraisal) {
                 let range = store.appraisal(listing)
                 Text("Appraisal \(range.lowerBound == range.upperBound ? money(range.lowerBound) : "\(money(range.lowerBound)) to \(money(range.upperBound))")")
-                    .font(.caption.monospaced())
+                    .font(.caption.monospacedDigit())
                     .foregroundStyle(Theme.cyan)
             }
         }
@@ -478,7 +478,7 @@ struct EbayLotSheet: View {
                     HStack {
                         Text(piece.name).font(.subheadline).lineLimit(1)
                         Spacer()
-                        Text("NM \(money(EbayLot.listedValue(piece)))").font(.caption.monospaced())
+                        Text("NM \(money(EbayLot.listedValue(piece)))").font(.caption.monospacedDigit())
                     }
                 }
                 Text("Bulk: \(listing.lot.bulkCount) cards. The seller does not state the conditions, and prices every card as Near Mint.")
@@ -506,7 +506,7 @@ struct EbayLotSheet: View {
     private func seller(_ listing: EbayLot) -> some View {
         DetailBox(title: "Seller") {
             Text("\(listing.feedback.formatted(.number.precision(.fractionLength(1))))% positive · \(listing.sales.formatted()) sales")
-                .font(.subheadline.monospaced())
+                .font(.subheadline.monospacedDigit())
             if store.hasUpgrade(.sellerResearch) {
                 Text(listing.sellsSingles ? "Seller research: this seller also sells singles from their lots. \"Unsearched\" may not be true."
                      : "Seller research: nothing found.")

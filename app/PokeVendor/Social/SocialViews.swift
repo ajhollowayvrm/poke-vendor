@@ -122,7 +122,7 @@ struct SocialHubView: View {
                         Text(money(offer.pay)).font(.subheadline.monospaced()).foregroundStyle(Theme.green)
                     }
                     if offer.accepted, let end = offer.deadlineDay {
-                        Text("\(offer.postsDone) of \(offer.posts) paid posts · due day \(end + 1)").font(.caption.monospaced())
+                        Text("\(offer.postsDone) of \(offer.posts) paid posts · due day \(end + 1)").font(.caption.monospacedDigit())
                         Button("Make a paid post") { newPost = NewPostRequest(type: .sponsored, subject: nil) }
                             .buttonStyle(.bordered)
                     } else {
@@ -131,11 +131,10 @@ struct SocialHubView: View {
                             .foregroundStyle(Theme.muted)
                         HStack {
                             Button("Accept") { store.acceptOffer(offer.id) }
-                                .primaryButton()
+                                .buttonStyle(PillStyle(prominent: true))
                                 .disabled(store.activeDeal != nil)
-                            Button("Decline") { store.declineOffer(offer.id) }.buttonStyle(.bordered)
+                            Button("Decline") { store.declineOffer(offer.id) }.buttonStyle(PillStyle())
                         }
-                        .controlSize(.small)
                     }
                 }
                 .padding(.vertical, 4)
@@ -152,15 +151,14 @@ struct SocialHubView: View {
                         Text("Garage sale · \(sale.address)").font(.subheadline.weight(.semibold))
                         Spacer()
                         Text(sale.startDay == store.day ? "Today" : sale.startDay == store.day + 1 ? "Tomorrow" : GameStore.weekdays[sale.startDay % 7])
-                            .font(.caption.monospaced()).foregroundStyle(Theme.cyan)
+                            .font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
                     }
                     Text("“\(sale.hint).” \(sale.hoursText)\(sale.far ? " · far" : "")").font(.caption).foregroundStyle(Theme.muted)
                     HStack {
                         Button("Add to calendar") { store.answerTip(sale.id, add: true) }
-                            .primaryButton()
-                        Button("Ignore") { store.answerTip(sale.id, add: false) }.buttonStyle(.bordered)
+                            .buttonStyle(PillStyle(prominent: true))
+                        Button("Ignore") { store.answerTip(sale.id, add: false) }.buttonStyle(PillStyle())
                     }
-                    .controlSize(.small)
                 }
                 .padding(.vertical, 4)
             }
@@ -200,14 +198,14 @@ struct PostRow: View {
                 Text(post.type.rawValue).font(.subheadline.weight(.medium))
                 if let subject = post.subject { Text(subject).font(.subheadline).foregroundStyle(Theme.muted).lineLimit(1) }
                 Spacer()
-                Text("day \(post.day + 1)").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                Text("day \(post.day + 1)").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
             HStack(spacing: 12) {
-                Text("\(post.views.formatted()) views").font(.caption.monospaced())
+                Text("\(post.views.formatted()) views").font(.caption.monospacedDigit())
                 Text("\(post.followerChange >= 0 ? "+" : "")\(post.followerChange) followers")
-                    .font(.caption.monospaced())
+                    .font(.caption.monospacedDigit())
                     .foregroundStyle(post.followerChange >= 0 ? Theme.green : Theme.orange)
-                if analytics { Text("\(post.likes.formatted()) likes").font(.caption.monospaced()) }
+                if analytics { Text("\(post.likes.formatted()) likes").font(.caption.monospacedDigit()) }
                 switch post.sale {
                 case .sold(let price): Tag(text: "SOLD \(money(price))", color: Theme.green)
                 case .noSale: Tag(text: "NO SALE", color: Theme.muted)
@@ -217,7 +215,7 @@ struct PostRow: View {
             }
             if analytics {
                 Text(String(format: "Quality %.1f · timing %.1f · luck %.1f", post.quality, post.timing, post.luck))
-                    .font(.caption2.monospaced())
+                    .font(.caption2.monospacedDigit())
                     .foregroundStyle(Theme.muted)
             }
         }
@@ -315,7 +313,7 @@ struct NewPostSheet: View {
                                     Text(s.name).foregroundStyle(Theme.text)
                                     Spacer()
                                     Text(s.startDay == store.day ? "today" : "in \(s.startDay - store.day) day\(s.startDay - store.day == 1 ? "" : "s")")
-                                        .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                        .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                                 }
                             }
                         }
@@ -410,16 +408,15 @@ struct GiveawayCard: View {
                 Text(giveaway.name).font(.subheadline.weight(.semibold))
                 Spacer()
                 Text(giveaway.endDay == store.day ? "Draw tonight" : "Draw day \(giveaway.endDay + 1)")
-                    .font(.caption.monospaced()).foregroundStyle(Theme.cyan)
+                    .font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
             }
             Text("\(giveaway.entries.formatted()) entries · +\(giveaway.gained) followers so far")
-                .font(.caption.monospaced())
+                .font(.caption.monospacedDigit())
             Text("About \(Int(GameStore.hunterShare(prize: giveaway.value) * 100))% of them unfollow after the draw.")
                 .font(.caption).foregroundStyle(Theme.muted)
             Button("Cancel the giveaway") { store.cancelGiveaway(); Haptics.loss() }
-                .buttonStyle(.bordered)
+                .buttonStyle(PillStyle())
                 .tint(Theme.orange)
-                .controlSize(.small)
         }
     }
 }

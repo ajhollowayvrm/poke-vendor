@@ -23,9 +23,9 @@ struct AuctionsView: View {
                 }
                 .pickerStyle(.segmented)
                 HStack {
-                    Text(store.buyCashLabel).font(.subheadline.monospaced())
+                    Text(store.buyCashLabel).font(.subheadline.monospacedDigit())
                     Spacer()
-                    Text("Day \(store.day + 1)").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text("Day \(store.day + 1)").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
                 switch tab {
                 case .selling: selling
@@ -91,12 +91,12 @@ struct AuctionsView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(c.name).font(.subheadline.weight(.medium)).lineLimit(1)
                             Text("\(a.house.rawValue) · auction day \(a.auctionDay + 1) · in \(dayCount(max(0, a.auctionDay - store.day)))")
-                                .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         }
                         Spacer()
                         VStack(alignment: .trailing, spacing: 2) {
-                            Text("est. \(money(a.estimate))").font(.caption.monospaced())
-                            Text(a.reserve.map { "reserve \(money($0))" } ?? "no reserve").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                            Text("est. \(money(a.estimate))").font(.caption.monospacedDigit())
+                            Text(a.reserve.map { "reserve \(money($0))" } ?? "no reserve").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                         }
                     }
                     .contentShape(Rectangle())
@@ -110,7 +110,7 @@ struct AuctionsView: View {
                     Text(house.rawValue).font(.caption)
                     Spacer()
                     Text(ok ? "takes your slabs" : "needs \(ReputationTier.names[house.minReputationTier]) seller")
-                        .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
             }
             Text("Your reputation: \(store.reputationName).").font(.caption2).foregroundStyle(Theme.muted)
@@ -121,14 +121,14 @@ struct AuctionsView: View {
                     Text("Total \(money(store.data.auctionPayouts.reduce(0) { $0 + $1.amount }))").font(.subheadline.weight(.semibold))
                     Spacer()
                     if let next = store.data.auctionPayouts.map(\.day).min() {
-                        Text("next pay day \(next + 1)").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        Text("next pay day \(next + 1)").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     }
                 }
                 ForEach(store.data.auctionPayouts) { p in
                     HStack {
                         Text("\(p.name) · \(p.house.rawValue)").font(.caption).lineLimit(1)
                         Spacer()
-                        Text("\(money(p.amount)) · day \(p.day + 1)").font(.caption.monospaced())
+                        Text("\(money(p.amount)) · day \(p.day + 1)").font(.caption.monospacedDigit())
                     }
                 }
             }
@@ -149,7 +149,7 @@ struct AuctionsView: View {
         let held = store.committedBids(account: store.buyAccount)
         if held > 0 {
             Text("Your top bids hold \(money(held)). A new bid can use \(money(max(0, store.spendable(from: store.buyAccount) - held))).")
-                .font(.caption.monospaced()).foregroundStyle(Theme.cyan)
+                .font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
         }
         ForEach(store.ebayLots) { lot in lotRow(lot) }
     }
@@ -194,13 +194,11 @@ struct AuctionsView: View {
             VStack(alignment: .trailing, spacing: 4) {
                 Text(money(view.bid)).font(.subheadline.monospaced().weight(.semibold))
                 Button(lot.playerMax == nil ? "Bid" : "Raise") { bidLot = lot }
-                    .primaryButton()
-                    .controlSize(.small)
+                    .buttonStyle(PillStyle(prominent: true))
                 if let price = lot.buyNow, lot.playerMax == nil, view.bids == 0 {
                     Button("Buy \(money(price))") { store.buyNow(lot.id) }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(PillStyle())
                         .tint(Theme.green)
-                        .controlSize(.small)
                         .disabled(!store.canBuyNow(lot))
                 }
             }
@@ -231,9 +229,9 @@ struct OwnAuctionRow: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 Text(view?.bid.map(money) ?? (listing.auctionStart.map { "Starts \(money($0))" } ?? "No bids"))
-                    .font(.subheadline.monospaced().weight(.semibold))
+                    .font(.subheadline.monospacedDigit().weight(.semibold))
                     .foregroundStyle(view?.bid == nil ? Theme.muted : Theme.green)
-                Text("mkt \(money(listing.price))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                Text("mkt \(money(listing.price))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
             }
         }
         .contentShape(Rectangle())

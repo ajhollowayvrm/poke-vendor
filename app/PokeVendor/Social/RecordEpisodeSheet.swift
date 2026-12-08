@@ -111,10 +111,10 @@ struct RecordEpisodeSheet: View {
                 VStack(spacing: 6) {
                     if format == .pnl, let series {
                         Text("Spent so far \(money(series.spent)) · this rip \(money(total))")
-                            .font(.caption.monospaced())
+                            .font(.caption.monospacedDigit())
                             .foregroundStyle(Theme.muted)
                     }
-                    if wheel, !chosen.isEmpty { Text(packLine).font(.caption.monospaced()).foregroundStyle(Theme.muted) }
+                    if wheel, !chosen.isEmpty { Text(packLine).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted) }
                     if let block { Text(block).font(.caption).foregroundStyle(Theme.orange) }
                     Button {
                         let items = chosen
@@ -152,13 +152,13 @@ struct RecordEpisodeSheet: View {
                 let have = store.wheelPacksInHand(series, spin)
                 if spin.packs > 0 {
                     let short = store.wheelShortfall(series, spin)
-                    Text("Packs in hand that count: \(have) of \(spin.packs)").font(.caption.monospaced())
+                    Text("Packs in hand that count: \(have) of \(spin.packs)").font(.caption.monospacedDigit())
                     if short > 0 {
                         Text("\(short) short. Buy packs: a store run, a game shop, a show, or an online order. The spin holds until the end of today. Or record fewer packs: the episode is weaker.")
                             .font(.caption).foregroundStyle(Theme.orange)
                     }
                 } else {
-                    Text("Rip till you hit. The rip opens every pack in hand that counts: \(have)").font(.caption.monospaced())
+                    Text("Rip till you hit. The rip opens every pack in hand that counts: \(have)").font(.caption.monospacedDigit())
                 }
             } else if store.needsSpin(series) {
                 Text("Spin the wheel on the series card first.").foregroundStyle(Theme.orange)
@@ -183,7 +183,7 @@ struct RecordEpisodeSheet: View {
             Spacer()
             // Opening Cool Stuff features one item: picking one clears the other picks.
             if everything {
-                Text("all \(stack.items.count)").font(.subheadline.monospaced()).foregroundStyle(Theme.cyan)
+                Text("all \(stack.items.count)").font(.subheadline.monospacedDigit()).foregroundStyle(Theme.cyan)
             } else {
                 Stepper(value: Binding(get: { picked[stack.id] ?? 0 }, set: { n in
                     if format == .coolStuff, n > 0 { picked = [:] }

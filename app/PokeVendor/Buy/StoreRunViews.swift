@@ -22,9 +22,9 @@ struct StoreTripRow: View {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(shop.rawValue).font(.subheadline.weight(.medium))
-                        Text(store.storeDetail(shop)).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        Text(store.storeDetail(shop)).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         ForEach(store.storeTags(shop, arrive: arrive), id: \.text) { tag in
-                            Text(tag.text).font(.caption.monospaced()).foregroundStyle(tag.color)
+                            Text(tag.text).font(.caption.monospacedDigit()).foregroundStyle(tag.color)
                         }
                         if let e = d.event {
                             Text("\(e.title): +\(Int(e.delay))m").font(.caption).foregroundStyle(Theme.orange)
@@ -32,10 +32,10 @@ struct StoreTripRow: View {
                     }
                     Spacer()
                     VStack(alignment: .trailing, spacing: 2) {
-                        Text(here ? "You are here" : block ?? "\(formatHours(d.hours)) · \(money(d.cost))").font(.caption.monospaced())
+                        Text(here ? "You are here" : block ?? "\(formatHours(d.hours)) · \(money(d.cost))").font(.caption.monospacedDigit())
                             .foregroundStyle(block == nil ? Theme.cyan : Theme.muted)
                         if block == nil, !here {
-                            Text("arrive \(GameStore.clock(arrive))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                            Text("arrive \(GameStore.clock(arrive))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                         }
                     }
                 }
@@ -45,12 +45,10 @@ struct StoreTripRow: View {
             .disabled(block != nil)
             if shop.isGameShop {
                 ZoomLink(to: .shop(shop)) { Text("Shop") }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
+                    .buttonStyle(PillStyle())
             } else if shop.isClub, !store.isClubMember {
                 Button(store.data.retail.clubUntil == nil ? "Join" : "Renew") { store.joinClub() }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
+                    .buttonStyle(PillStyle())
                     .disabled(!store.canAfford(Balance.clubFee))
             }
         }
@@ -86,14 +84,14 @@ struct OwnStoreTripRow: View {
                 Image(systemName: "storefront").foregroundStyle(Theme.cyan)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(store.data.cardStore?.name ?? "Your store").font(.subheadline.weight(.medium))
-                    Text("Your store · \(store.data.cardStore?.location.name ?? "")").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text("Your store · \(store.data.cardStore?.location.name ?? "")").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(here ? "You are here" : block ?? "\(formatHours(d.hours)) · \(money(d.cost))").font(.caption.monospaced())
+                    Text(here ? "You are here" : block ?? "\(formatHours(d.hours)) · \(money(d.cost))").font(.caption.monospacedDigit())
                         .foregroundStyle(block == nil ? Theme.cyan : Theme.muted)
                     if block == nil, !here {
-                        Text("arrive \(GameStore.clock(leaveHour + d.hours))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                        Text("arrive \(GameStore.clock(leaveHour + d.hours))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                     }
                 }
             }
@@ -282,7 +280,7 @@ struct StoreRunView: View {
                             Spacer()
                             VStack(alignment: .trailing, spacing: 2) {
                                 Text("\(formatHours(home.hours)) · \(money(home.cost))").font(.caption.monospaced()).foregroundStyle(Theme.cyan)
-                                Text("home \(GameStore.clock(leaveHour + home.hours))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                                Text("home \(GameStore.clock(leaveHour + home.hours))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                             }
                         }
                         .padding(12)
@@ -303,7 +301,7 @@ struct StoreRunView: View {
                                 Spacer()
                                 VStack(alignment: .trailing, spacing: 2) {
                                     Text("\(formatHours(shop.hours)) · \(money(shop.cost))").font(.caption.monospaced()).foregroundStyle(Theme.cyan)
-                                    Text("arrive \(GameStore.clock(leaveHour + shop.hours)) · ends the run").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                                    Text("arrive \(GameStore.clock(leaveHour + shop.hours)) · ends the run").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                                 }
                             }
                             .padding(12)
@@ -324,7 +322,7 @@ struct StoreRunView: View {
                                 Image(systemName: "briefcase").foregroundStyle(Theme.cyan)
                                 Text("Go to work").font(.subheadline.weight(.medium))
                                 Spacer()
-                                Text("9 AM – 5 PM · ends the run").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                                Text("9 AM – 5 PM · ends the run").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                             }
                             .padding(12)
                             .background(Theme.surface)
@@ -373,12 +371,12 @@ struct StoreRunView: View {
                 HStack {
                     Text(s.rawValue).font(.title2.bold())
                     Spacer()
-                    Text(store.payWithCard ? "Cash + card \(money(store.spendable))" : "Cash \(money(store.cash))").font(.caption.monospaced())
+                    Text(store.payWithCard ? "Cash + card \(money(store.spendable))" : "Cash \(money(store.cash))").font(.caption.monospacedDigit())
                 }
                 if s.isHunt {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(s.huntKind) · \(s.huntPricing) · here since \(GameStore.clock(run?.arrivalHere ?? store.data.hour)) · now \(GameStore.clock(store.data.hour))")
-                            .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         if let note = store.huntNote(s) { Text(note).font(.caption).foregroundStyle(Theme.cyan) }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -391,7 +389,7 @@ struct StoreRunView: View {
                 if s.isChain {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(store.limitText(s)) · here since \(GameStore.clock(run?.arrivalHere ?? store.data.hour)) · now \(GameStore.clock(store.data.hour))")
-                            .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         if let hint = store.heatHint(s) { Text(hint).font(.caption).foregroundStyle(Theme.orange) }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -402,8 +400,7 @@ struct StoreRunView: View {
                         HStack {
                             Banner(text: "The club sells to members only.", color: Theme.orange)
                             Button("Join · \(money(Balance.clubFee))") { store.joinClub() }
-                                .buttonStyle(.bordered)
-                                .controlSize(.small)
+                                .buttonStyle(PillStyle())
                                 .disabled(!store.canAfford(Balance.clubFee))
                         }
                     }
@@ -420,7 +417,7 @@ struct StoreRunView: View {
                 if s.isGameShop {
                     HStack {
                         Text("\(store.standing(s).rawValue) · \(store.shop(s).points) pts · credit \(money(store.shop(s).credit))")
-                            .font(.caption.monospaced())
+                            .font(.caption.monospacedDigit())
                             .foregroundStyle(Theme.muted)
                         Spacer()
                         Toggle("Use credit", isOn: $useCredit).labelsHidden()
@@ -467,7 +464,7 @@ struct StoreRunView: View {
                                             if item.ripHere { OpenedTag() }
                                         }
                                         Text(shelfCaption(item, left: left, allowed: allowed, game: s.isGameShop))
-                                            .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                            .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                                         if item.ripHere {
                                             Text("The shop opened this box and sells it at MSRP. You must rip it here. You cannot sell it or keep it closed.")
                                                 .font(.caption).foregroundStyle(Theme.orange)
@@ -491,8 +488,7 @@ struct StoreRunView: View {
                                             }
                                         }
                                     }
-                                    .primaryButton()
-                                    .controlSize(.small)
+                                    .buttonStyle(PillStyle(prominent: true))
                                     .disabled(left == 0 || allowed == 0)
                                 }
                             }
@@ -542,7 +538,7 @@ struct StoreRunView: View {
                 DetailBox(title: "Bought") {
                     if bought.isEmpty { Text("Nothing. Every shelf was a bust, or you passed.").font(.subheadline).foregroundStyle(Theme.muted) }
                     ForEach(Array(bought.enumerated()), id: \.offset) { _, name in Text(name).font(.subheadline) }
-                    Text("Spent \(money(spent))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text("Spent \(money(spent))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
                 let shops = Array(Set(stops.filter(\.isGameShop))).sorted { $0.rawValue < $1.rawValue }
                 if !shops.isEmpty {
@@ -590,26 +586,23 @@ struct SellToShopBox: View {
                     }
                     Spacer()
                     Button("Sell \(money(store.buylistPrice(card, at: shop)))") { if store.sellToShop(card.id, at: shop) { store.noteTripExtra(at: shop) } }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
+                        .buttonStyle(PillStyle())
                 }
             }
             ForEach(store.movableBulk) { group in
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Bulk · \(group.cards.count) cards").font(.subheadline)
-                        Text("mkt \(money(group.value))\(store.hasUpgrade(.bulkBroker) ? "" : " · store credit only")").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        Text("mkt \(money(group.value))\(store.hasUpgrade(.bulkBroker) ? "" : " · store credit only")").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     }
                     Spacer()
                     Button("Credit \(money(store.bulkCredit(group)))") { store.sellBulk(group.id, at: shop); store.noteTripExtra(at: shop) }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
+                        .buttonStyle(PillStyle())
                     if store.hasUpgrade(.bulkBroker) {
                         // The bulk broker pays cash (docs/09-upgrades.md).
                         Button("Cash \(money(store.bulkCash(group)))") { store.sellBulkForCash(group.id) }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(PillStyle())
                             .tint(Theme.green)
-                            .controlSize(.small)
                     }
                 }
             }
@@ -664,8 +657,7 @@ struct ShopView: View {
                             Button(bought ? "Bought" : money(single.price)) {
                                 store.buyCaseSingle(single, at: shop, credit: useCredit)
                             }
-                            .primaryButton()
-                            .controlSize(.small)
+                            .buttonStyle(PillStyle(prominent: true))
                             .disabled(bought)
                             GoodsChevron(goods: detail.goods)
                         }
@@ -728,8 +720,7 @@ struct BuyInBox: View {
                     Button(bought ? "Bought" : money(item.price)) {
                         if store.buyBuyIn(item, at: shop, credit: useCredit) { store.noteTripExtra(at: shop) }
                     }
-                    .primaryButton()
-                    .controlSize(.small)
+                    .buttonStyle(PillStyle(prominent: true))
                     .disabled(bought)
                     GoodsChevron(goods: item.goods)
                 }
@@ -757,8 +748,8 @@ struct ConsignBox: View {
                         HStack {
                             Text(card.grade.map { "\(card.print.name) \($0.label)" } ?? card.print.name).font(.subheadline).lineLimit(1)
                             Spacer()
-                            Text("\(money(c.price)) · day \(store.day - c.dayListed + 1) of \(Balance.consignDays)").font(.caption.monospaced()).foregroundStyle(Theme.muted)
-                            Button("Take back") { store.endConsignment(card.id) }.buttonStyle(.bordered).controlSize(.small)
+                            Text("\(money(c.price)) · day \(store.day - c.dayListed + 1) of \(Balance.consignDays)").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                            Button("Take back") { store.endConsignment(card.id) }.buttonStyle(PillStyle())
                         }
                     }
                 }
@@ -797,9 +788,8 @@ struct SavedBox: View {
                         }
                         Spacer()
                         Button(money(item.price)) { if store.pickUp(item, credit: useCredit) { store.noteTripExtra(at: shop) } }
-                            .primaryButton()
+                            .buttonStyle(PillStyle(prominent: true))
                             .tint(Theme.green)
-                            .controlSize(.small)
                         GoodsChevron(goods: item.goods)
                     }
                     .goodsDetailTap(item: detail, canAfford: true,
@@ -837,7 +827,6 @@ struct ShopEncounterBox: View {
                 }
             }
             buttons(e)
-                .controlSize(.small)
         }
     }
 
@@ -961,7 +950,7 @@ private struct HuntRow: View {
                     Text(lot.summary).font(.caption).foregroundStyle(Theme.muted)
                     let top = lot.pieces.prefix(3).map(\.name).joined(separator: ", ")
                     if !top.isEmpty { Text("Best: \(top)").font(.caption).foregroundStyle(Theme.muted).lineLimit(2) }
-                    Text("worth about \(money(lot.dealValue)) to a dealer").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text("worth about \(money(lot.dealValue)) to a dealer").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     if lot.pieces.contains(where: \.looksOff) { LooksOffLine(sealed: false) }
                 }
             }
@@ -969,8 +958,7 @@ private struct HuntRow: View {
             Button(done ? "Bought" : money(hunt.price)) {
                 if store.buyHuntItem(hunt, at: shop) { bought(hunt) }
             }
-            .primaryButton()
-            .controlSize(.small)
+            .buttonStyle(PillStyle(prominent: true))
             .disabled(done || !store.canAfford(hunt.price))
             if let item = hunt.item { GoodsChevron(goods: item.goods) }
         }

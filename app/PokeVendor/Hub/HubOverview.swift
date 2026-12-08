@@ -23,7 +23,7 @@ struct YesterdayLine: View {
                     Text("Report").foregroundStyle(Theme.cyan)
                     Image(systemName: "chevron.right").foregroundStyle(Theme.cyan)
                 }
-                .font(.caption.monospaced())
+                .font(.caption.monospacedDigit())
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .contentShape(Rectangle())
@@ -52,12 +52,11 @@ struct LocationLine: View {
             if here != .home, store.activeEvent == nil, store.data.activeStoreRun == nil {
                 let d = store.drive(from: here, to: .home, hour: store.data.hour, knowsEvents: store.hasUpgrade(.routePlanner))
                 Button("Go home · \(formatHours(d.hours))") { store.travel(to: .home) }
-                    .buttonStyle(.bordered)
-                    .controlSize(.mini)
+                    .buttonStyle(PillStyle())
                     .disabled(store.departureBlock(to: .home) != nil)
             }
         }
-        .font(.caption.monospaced())
+        .font(.caption.monospacedDigit())
         .minimumScaleFactor(0.8)
     }
 }
@@ -238,7 +237,7 @@ struct ProgressBox: View {
                             Text(mover.name).font(.caption.weight(.semibold)).foregroundStyle(Theme.text).lineLimit(1)
                             Spacer()
                             Text("\(money(mover.value)) · \(mover.change >= 0 ? "+" : "−")\(Int((abs(mover.change) * 100).rounded()))% in 4 weeks")
-                                .font(.caption.monospaced())
+                                .font(.caption.monospacedDigit())
                                 .foregroundStyle(mover.change >= 0 ? Theme.green : Theme.orange)
                             Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.muted)
                         }

@@ -66,7 +66,7 @@ struct MarketView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(event.title).font(.subheadline)
                             Text("\(marketPercent(event.factor(day: store.day) - 1)) now · \(dayCount(event.startDay + event.days - store.day)) left")
-                                .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         }
                     }
                 }
@@ -82,7 +82,7 @@ struct MarketView: View {
                             Text(c.inPrint
                                  ? "On shelves in \(c.day - store.day) day\(c.day - store.day == 1 ? "" : "s") · sealed \(marketPercent(c.jump)) from the news"
                                  : "In \(c.day - store.day) day\(c.day - store.day == 1 ? "" : "s") · sealed \(marketPercent(c.jump)) over a month after")
-                                .font(.caption.monospaced()).foregroundStyle(c.inPrint ? Theme.orange : Theme.green)
+                                .font(.caption.monospacedDigit()).foregroundStyle(c.inPrint ? Theme.orange : Theme.green)
                         }
                     }
                     ForEach(recent) { c in
@@ -124,7 +124,7 @@ struct GoalsView: View {
     @Environment(GameStore.self) private var store
 
     private func value(_ amount: Double, _ route: GoalRoute) -> String {
-        route == .cash || route == .collection ? money(amount) : "\(Int(amount))"
+        route == .cash || route == .collection ? money(amount) : Int(amount).formatted()
     }
 
     var body: some View {

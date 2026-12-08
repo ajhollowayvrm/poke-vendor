@@ -275,7 +275,7 @@ struct SellSheet: View {
                                 let ref = reference(line)
                                 if ref > 0 {
                                     Text("\(Int((p / ref * 100).rounded()))% of \(lineChannel(line) == .tcgplayer ? "the lowest listing" : "market") (\(money(ref)))\(customPrice[line.id] != nil ? " · your price" : "")")
-                                        .font(.caption2.monospaced())
+                                        .font(.caption2.monospacedDigit())
                                         .foregroundStyle(customPrice[line.id] != nil ? Theme.cyan : Theme.muted)
                                 }
                             }
@@ -285,9 +285,9 @@ struct SellSheet: View {
                                 Text("You get about \(money(p - costs.fees - costs.shipping - costs.insurance))\(each)")
                                     .foregroundStyle(Theme.green)
                             }
-                            .font(.caption.monospaced())
+                            .font(.caption.monospacedDigit())
                             Text("Fees \(money(costs.fees)) · shipping \(money(costs.shipping))\(insured ? " · insurance \(money(costs.insurance))" : "")")
-                                .font(.caption2.monospaced())
+                                .font(.caption2.monospacedDigit())
                                 .foregroundStyle(Theme.muted)
                             if store.hasSalesAnalytics {
                                 ProfitLine(net: p - costs.fees - costs.shipping - costs.insurance, paid: paidEach(line), each: each)
@@ -433,7 +433,7 @@ struct GradeSheet: View {
                                     // The grade estimate service (docs/09-upgrades.md).
                                     let likely = GameStore.likelyGrades(card.condition, company: company)
                                     Text("Likely \(company.rawValue) \(likely.low.formatted()) to \(likely.high.formatted())")
-                                        .font(.caption.monospaced())
+                                        .font(.caption.monospacedDigit())
                                         .foregroundStyle(Theme.cyan)
                                 }
                                 HStack(spacing: 4) {
@@ -452,16 +452,16 @@ struct GradeSheet: View {
                                 let ten = card.scoped { p in Quotes.price(of: p, graded: tenKey).map { quoteText($0, spread: p.quoteSpread(graded: tenKey)) } ?? "—" }
                                 Text("\(company.rawValue) 10 \(ten)\(card.scoped { $0.seenGradedEstimated(tenKey) } ? " est." : "")").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                                 if company == .bgs {
-                                    Text("Black Label \(card.scoped { p in p.seenBlackLabelPrice.map { quoteText($0, spread: p.quoteSpread(graded: "bgs10")) } ?? "—" }) est.").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                    Text("Black Label \(card.scoped { p in p.seenBlackLabelPrice.map { quoteText($0, spread: p.quoteSpread(graded: "bgs10")) } ?? "—" }) est.").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                                 }
                             }
                         }
                         // A PSA card worth more than the level's cap after grading costs an upcharge. Full width, under the row.
                         if company == .psa, let up = store.psaUpcharge(tier: tier.name, value: tenValue(card)) {
-                            Text("Upcharge if PSA 10: est. +\(money(up.fee)), to \(up.tier.name). The bill can differ.").font(.caption.monospaced()).foregroundStyle(Theme.orange)
+                            Text("Upcharge if PSA 10: est. +\(money(up.fee)), to \(up.tier.name). The bill can differ.").font(.caption.monospacedDigit()).foregroundStyle(Theme.orange)
                         }
                         if company == .psa, let nine = card.scoped({ Quotes.price(of: $0, graded: "psa9") }), let up = store.psaUpcharge(tier: tier.name, value: nine) {
-                            Text("Upcharge if PSA 9: est. +\(money(up.fee)), to \(up.tier.name). The bill can differ.").font(.caption.monospaced()).foregroundStyle(Theme.orange)
+                            Text("Upcharge if PSA 9: est. +\(money(up.fee)), to \(up.tier.name). The bill can differ.").font(.caption.monospacedDigit()).foregroundStyle(Theme.orange)
                         }
                         }
                     }

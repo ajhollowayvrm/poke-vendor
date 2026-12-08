@@ -15,7 +15,7 @@ struct NetWorthBox: View {
                     .foregroundStyle(store.seenNetWorth >= 0 ? Theme.green : Theme.orange)
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text("Credit \(store.creditScore)").font(.subheadline.monospaced())
+                    Text("Credit \(store.creditScore)").font(.subheadline.monospacedDigit())
                     Text(store.creditRating).font(.caption).foregroundStyle(Theme.muted)
                 }
             }
@@ -92,7 +92,7 @@ struct ComingInBox: View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.subheadline).lineLimit(2)
-                Text(detail).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                Text(detail).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
             Spacer()
             Text(money(amount)).font(.subheadline.monospaced())

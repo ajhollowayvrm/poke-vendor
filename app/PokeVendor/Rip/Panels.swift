@@ -56,8 +56,9 @@ struct TopBar: View {
             }
             .buttonStyle(.bordered)
             .buttonBorderShape(.circle)
+            .controlSize(.large)
             Text(model.shownPack != nil ? "Hits only" : model.currentPack?.productName ?? "Booster pack")
-                .font(.caption.monospaced())
+                .font(.caption.monospacedDigit())
                 .foregroundStyle(Theme.muted)
                 .lineLimit(1)
             if let buyer = model.shipBuyer, let price = model.shipPrice { shipChips(buyer: buyer, price: price) }
@@ -79,20 +80,20 @@ struct TopBar: View {
         let value = model.shipValue
         return VStack(alignment: .leading, spacing: 3) {
             Text("FOR \(buyer.uppercased()) · \(money(value)) of \(money(price))")
-                .font(.caption.monospaced().weight(.semibold))
+                .font(.caption.monospacedDigit().weight(.semibold))
                 .foregroundStyle(value >= price ? Theme.green : Theme.muted)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
                 .background((value >= price ? Theme.green : Theme.muted).opacity(0.15), in: Capsule())
             if let unit = model.unitProgress {
                 Text("Unit \(unit.index) of \(unit.count) · best so far: \(model.bestHit.map { "\($0.name) \($0.seenText)" } ?? "none")")
-                    .font(.caption2.monospaced())
+                    .font(.caption2.monospacedDigit())
                     .foregroundStyle(Theme.muted)
                     .lineLimit(1)
             }
             if !model.palmedIDs.isEmpty {
                 Text("\(model.palmedIDs.count) card\(model.palmedIDs.count == 1 ? "" : "s") palmed")
-                    .font(.caption2.monospaced())
+                    .font(.caption2.monospacedDigit())
                     .foregroundStyle(Theme.orange)
             }
         }
@@ -174,7 +175,7 @@ struct CardInfo: View {
     /// "Ships to" under the price of every card. A big hit also gets a small, muted palm option: never the main button.
     private func shipRow(_ buyer: String) -> some View {
         HStack {
-            Text(card?.print == nil ? " " : "Ships to \(buyer)").font(.caption.monospaced()).foregroundStyle(Theme.cyan)
+            Text(card?.print == nil ? " " : "Ships to \(buyer)").font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
             Spacer()
             if canPalm {
                 Button("Palm it", action: onPalm)
@@ -197,7 +198,7 @@ struct CardInfo: View {
             Text(back.map(Self.text) ?? " ")
             Spacer(minLength: 0)
         }
-        .font(.caption2.monospaced())
+        .font(.caption2.monospacedDigit())
         .lineLimit(1)
         .minimumScaleFactor(0.7)
         .opacity(card?.print == nil ? 0 : 1)
@@ -311,7 +312,7 @@ struct PeekView: View {
             Color.black.opacity(0.8).ignoresSafeArea()
             VStack(spacing: 10) {
                 Text("PEEK · \(cards.count) CARDS")
-                    .font(.caption.monospaced().weight(.semibold))
+                    .font(.caption.monospacedDigit().weight(.semibold))
                     .foregroundStyle(Theme.muted)
                     .padding(.bottom, 6)
                 ForEach(cards) { card in
@@ -506,7 +507,7 @@ struct SummaryView: View {
         } label: {
             VStack(spacing: 2) {
                 Text(title).font(.caption.weight(.semibold))
-                Text(n == 0 ? "Done" : "\(n) · \(money(store.protectCost(ids, choice)))").font(.caption2.monospaced())
+                Text(n == 0 ? "Done" : "\(n) · \(money(store.protectCost(ids, choice)))").font(.caption2.monospacedDigit())
             }
             .frame(maxWidth: .infinity)
         }
@@ -593,7 +594,7 @@ struct SummaryView: View {
             if model.canPost, let best = hits.first {
                 if let posted {
                     Text("Posted: \(posted.views.formatted()) views, \(posted.followerChange >= 0 ? "+" : "")\(posted.followerChange) followers")
-                        .font(.caption.monospaced())
+                        .font(.caption.monospacedDigit())
                         .foregroundStyle(Theme.cyan)
                 } else {
                     Button("Post this pull: \(best.name)") { posted = model.postPull(best) }

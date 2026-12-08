@@ -42,19 +42,18 @@ struct GoodsRow: View {
                     if checked {
                         CaseCheckResult(fake: item.fake, key: item.id.uuidString)
                     } else {
-                        Button("Check the tape and label") { checked = true }.buttonStyle(.bordered).controlSize(.small)
+                        Button("Check the tape and label") { checked = true }.buttonStyle(PillStyle())
                     }
                 }
                 HStack(spacing: 8) {
                     Button(isMystery ? "Buy and open" : "Buy", action: buy)
-                        .primaryButton()
+                        .buttonStyle(PillStyle(prominent: true))
                         .disabled(!canAfford)
                     if !isMystery {
-                        Button(item.askedForDeal ? "Asked" : "Ask for a deal", action: ask).buttonStyle(.bordered)
+                        Button(item.askedForDeal ? "Asked" : "Ask for a deal", action: ask).buttonStyle(PillStyle())
                             .disabled(item.askedForDeal)
                     }
                 }
-                .controlSize(.small)
             }
             Spacer(minLength: 0)
             if isCard {

@@ -108,6 +108,7 @@ struct CardStoreView: View {
             Button("Sign for \(money(location.upfront(term: term) - (withInvestor ? store.investorMoney(location) : 0) + seed))") {
                 store.signLease(location, term: term, name: name, investor: withInvestor, seed: seed)
             }
+            Button("Cancel", role: .cancel) {}
         } message: { location in
             Text(leaseMessage(location))
         }
@@ -117,6 +118,7 @@ struct CardStoreView: View {
                 Button(buyout > 0 ? "Close and pay \(money(buyout))" : "Close the store", role: .destructive) { store.closeStore() }
                     .disabled(!store.canCloseStore)
             }
+            Button("Cancel", role: .cancel) {}
         } message: {
             if let s = store.cardStore, store.leaseBuyout(s) > 0 {
                 Text("The lease runs to day \((s.lease?.endDay ?? 0) + 1). The business account pays the buyout, and the landlord keeps the \(money(s.deposit)) deposit. The money left in the business account comes to you. Your stock comes home tomorrow. The fixtures stay with the building.")
@@ -215,7 +217,7 @@ struct CardStoreView: View {
                     .font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                 Text(location.rivalNote).font(.caption2).foregroundStyle(Theme.muted)
                 if withInvestor {
-                    Text("The investor pays \(money(store.investorMoney(location))).").font(.caption2.monospaced()).foregroundStyle(Theme.cyan)
+                    Text("The investor pays \(money(store.investorMoney(location))).").font(.caption2.monospacedDigit()).foregroundStyle(Theme.cyan)
                 }
                 Button { signing = location } label: {
                     Text("Sign the lease · \(money(location.upfront(term: term) - (withInvestor ? store.investorMoney(location) : 0) + seed))").frame(maxWidth: .infinity)
@@ -241,7 +243,7 @@ struct CardStoreView: View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(s.name).font(.title2.bold())
-                Text(s.location.name).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                Text(s.location.name).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
             Spacer()
             if store.day < s.openDay {
@@ -330,7 +332,7 @@ struct CardStoreView: View {
                         Button("Off") { store.setPackRefill(nil) }
                         ForEach(Balance.packRefillLevels, id: \.self) { l in Button("Below \(Int(l * 100))%") { store.setPackRefill(l) } }
                     } label: {
-                        Text(store.cardStore?.packRefill.map { "Below \(Int($0 * 100))%" } ?? "Off").font(.caption.monospaced())
+                        Text(store.cardStore?.packRefill.map { "Below \(Int($0 * 100))%" } ?? "Off").font(.caption.monospacedDigit())
                     }
                 }
                 if store.cardStore?.packRefill != nil, !store.hasBackRoom {
@@ -488,6 +490,7 @@ struct CardStoreView: View {
                         store.save()
                         shelfPick = []
                     }
+                    Button("Cancel", role: .cancel) {}
                 } message: {
                     Text(store.breakMessage(breakable, skipped: products.count - breakable.count))
                 }
@@ -511,7 +514,7 @@ struct CardStoreView: View {
                 HStack {
                     Text("\(row.count) × \(row.name)").font(.subheadline).lineLimit(2)
                     Spacer()
-                    Text("loose").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                    Text("loose").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
                 .padding(.vertical, 2)
             }
@@ -523,7 +526,7 @@ struct CardStoreView: View {
                     }
                     Spacer()
                     if item.onlineListing == nil {
-                        Button("Open") { caseRequest = CaseRequest(source: .closed(item.id)) }.buttonStyle(.bordered).controlSize(.small)
+                        Button("Open") { caseRequest = CaseRequest(source: .closed(item.id)) }.buttonStyle(PillStyle())
                     }
                     Button { store.takeBackFromStore([item.id]) } label: { Image(systemName: "arrow.uturn.backward.circle") }
                         .buttonStyle(.plain)
@@ -576,7 +579,7 @@ struct CardStoreView: View {
             Text((count > 1 ? "each · " : "") + "mkt \(quoteText(item.quoted, spread: store.quoteSpread(ofItem: item.id)))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
             if let listing = store.onlineListing(of: item.id) {
                 Text("also \(listing.channel.rawValue) \(money(listing.price))")
-                    .font(.caption2.monospaced())
+                    .font(.caption2.monospacedDigit())
                     .foregroundStyle(Theme.cyan)
             }
         }
@@ -650,7 +653,7 @@ struct CardStoreView: View {
                     Button("Same as sealed") { store.setPackPrice(nil) }
                     ForEach(Balance.storePackPrices, id: \.self) { p in Button(Self.percent(p)) { store.setPackPrice(p) } }
                 } label: {
-                    Text(s.packFactor.map { Self.percent($0) } ?? "Same as sealed").font(.subheadline.monospaced())
+                    Text(s.packFactor.map { Self.percent($0) } ?? "Same as sealed").font(.subheadline.monospacedDigit())
                 }
             }
             Text("A buyer at the pack display pays up to about \(Int(Balance.packBuyerLimit.upperBound * 100))% of market for a pack or two.")
@@ -676,16 +679,15 @@ struct CardStoreView: View {
                             .disabled(store.storeHoursBlock(open: h, length: length) != nil)
                     }
                 } label: { Text("Open \(GameStore.clock((next ?? now).open))").frame(maxWidth: .infinity) }
-                .buttonStyle(.bordered)
+                .buttonStyle(PillStyle())
                 Menu {
                     ForEach(Balance.storeLengthChoices, id: \.self) { l in
                         Button("\(Int(l)) hours") { store.setStoreHours(open: (next ?? now).open, length: l) }
                             .disabled(store.storeHoursBlock(open: (next ?? now).open, length: l) != nil)
                     }
                 } label: { Text("\(Int((next ?? now).length)) hours").frame(maxWidth: .infinity) }
-                .buttonStyle(.bordered)
+                .buttonStyle(PillStyle())
             }
-            .controlSize(.small)
             // The posted hours run into the day job: the store stands locked until the owner gets there.
             if let block = store.storeHoursBlock(open: (next ?? now).open, length: (next ?? now).length) {
                 Text("\(block) The store stands locked until you get there. Pick later hours or schedule staff.")
@@ -765,6 +767,7 @@ struct CardStoreView: View {
         }
         .confirmationDialog("Close today and lock up?", isPresented: $confirmCloseToday, titleVisibility: .visible) {
             Button("Lock up", role: .destructive) { store.toggleOpenDay(store.weekday) }
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text(store.lockUpWarning)
         }
@@ -838,8 +841,7 @@ struct CardStoreView: View {
                         Tag(text: "OWNED", color: Theme.green)
                     } else {
                         Button(money(f.cost)) { store.buyFixture(f) }
-                            .primaryButton()
-                            .controlSize(.small)
+                            .buttonStyle(PillStyle(prominent: true))
                             .disabled(!store.canBuyFixture(f))
                     }
                 }
@@ -882,20 +884,20 @@ struct CardStoreView: View {
                 Spacer()
                 if let days = store.daysUntilStoreRent {
                     Text("due in \(days) day\(days == 1 ? "" : "s")")
-                        .font(.subheadline.monospaced())
+                        .font(.subheadline.monospacedDigit())
                         .foregroundStyle(days <= Balance.rentWarningDays ? Theme.orange : Theme.muted)
                 }
             }
             if let lease = s.lease {
                 let left = max(0, lease.endDay - store.day)
                 Text("Term \(lease.periods) periods · ends on day \(lease.endDay + 1) (\(left) day\(left == 1 ? "" : "s") left)")
-                    .font(.caption.monospaced())
+                    .font(.caption.monospacedDigit())
                     .foregroundStyle(Theme.cyan)
                 Text(store.leaseBuyout(s) > 0 ? "It renews at the end at a new rent that the landlord offers \(Balance.leaseOfferDays) days before. To leave without a buyout, close in the last \(Balance.leaseNoticeDays) days of the term. A close now costs \(money(store.leaseBuyout(s))), and the landlord keeps the deposit." : "The term ends soon. Close now and the landlord gives back the deposit. If you do not, the lease renews at the offered rent.")
                     .font(.caption)
                     .foregroundStyle(Theme.muted)
             } else {
-                Text("Month to month. You can close at any time.").font(.caption.monospaced()).foregroundStyle(Theme.cyan)
+                Text("Month to month. You can close at any time.").font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
             }
             let overhead = store.storeOverhead(s)
             Text("Overhead every 28 days: insurance \(money(overhead.insurance)), utilities \(money(overhead.utilities)), software \(money(overhead.software)), and a \(Int(Balance.cardFeeRate * 100))% card fee on sales.")

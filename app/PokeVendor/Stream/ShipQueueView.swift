@@ -29,7 +29,7 @@ struct ShipQueueView: View {
             Text("Ship within \(Balance.ripShipDeadlineDays) days. From day \(Balance.ripShipDeadlineDays + 1) the buyer can call you out. On day \(Balance.ripShipCancelDays) Whatnot takes the money back and gives you a strike. 2 strikes in \(Balance.whatnotStrikeBanWindow) days bring a \(Balance.whatnotStrikeBanDays / 7)-week ban. 3 strikes in \(Balance.whatnotStrikeCloseWindow) days end Rip & Ship.")
                 .font(.caption).foregroundStyle(Theme.muted)
             Text("Strikes in the last \(Balance.whatnotStrikeCloseWindow) days: \(store.recentStrikes)")
-                .font(.caption.monospaced())
+                .font(.caption.monospacedDigit())
                 .foregroundStyle(store.recentStrikes > 0 ? Theme.orange : Theme.muted)
             if store.data.ripShip.ripShipClosed {
                 Text("Whatnot ended your Rip & Ship access.").font(.caption).foregroundStyle(Theme.orange)
@@ -37,7 +37,7 @@ struct ShipQueueView: View {
                 Text("Whatnot banned you until day \((store.data.ripShip.bannedUntil ?? 0) + 1).").font(.caption).foregroundStyle(Theme.orange)
             }
             Text("\(formatHours(store.hoursLeft)) left today. Each order takes \(Int(store.ripShipShipMinutes)) minutes.")
-                .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
         }
     }
 
@@ -65,12 +65,11 @@ struct ShipQueueView: View {
             }
             HStack {
                 Text(store.day > by ? "Late · was due day \(by + 1)" : "Ship by day \(by + 1)")
-                    .font(.caption.monospaced().weight(.semibold))
+                    .font(.caption.monospacedDigit().weight(.semibold))
                     .foregroundStyle(color)
                 Spacer()
                 Button("Ship") { message = store.shipRipShipOrders([order.id]) }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
+                    .buttonStyle(PillStyle())
             }
         }
     }

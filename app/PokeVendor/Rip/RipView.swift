@@ -471,7 +471,7 @@ struct RipView: View {
         let total = model.combinedSlugs?.count ?? (model.willCombine ? model.packsLeft : 0)
         if total > 1 {
             Text(tearingIndex.map { "\($0 + 1) of \(total)" } ?? "× \(total) packs")
-                .font(.caption.monospaced().weight(.bold))
+                .font(.caption.monospacedDigit().weight(.bold))
                 .foregroundStyle(.black)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 4)
@@ -501,7 +501,7 @@ struct RipView: View {
             if let top = pileTop, model.pile.contains(where: { $0.id == top.id }) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("\(model.pile.count) of \(model.allCards.count)")
-                        .font(.caption2.monospaced())
+                        .font(.caption2.monospacedDigit())
                         .foregroundStyle(Theme.muted)
                     Text(top.name)
                         .font(.caption.weight(.semibold))
@@ -558,7 +558,7 @@ struct RipView: View {
             Button { flipStack() } label: {
                 VStack(spacing: 1) {
                     Image(systemName: "arrow.triangle.2.circlepath").font(.subheadline.weight(.semibold))
-                    Text(model.faceUp ? "face up" : "face down").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                    Text(model.faceUp ? "face up" : "face down").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
                 .frame(width: 64, height: 38)
             }
@@ -583,7 +583,7 @@ struct RipView: View {
                             .font(.subheadline.weight(.semibold))
                         Text(model.trickDone ? "done" : !model.trickNeeded ? "rare is last"
                              : "\(model.trickCount) · \(model.faceUp ? "back → front" : "top → bottom")")
-                            .font(.caption2.monospaced())
+                            .font(.caption2.monospacedDigit())
                     }
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)

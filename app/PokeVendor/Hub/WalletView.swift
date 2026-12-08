@@ -31,7 +31,7 @@ struct WalletView: View {
                         .font(.system(size: 34, weight: .semibold, design: .monospaced))
                         .foregroundStyle(showBusiness ? Theme.cyan : Theme.text)
                     if store.hasBusinessAccount {
-                        Text("Both accounts \(money(store.personalCash + store.businessCash))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        Text("Both accounts \(money(store.personalCash + store.businessCash))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         Picker("Account", selection: $business) {
                             Text("Yours · \(money(store.personalCash))").tag(false)
                             Text("Business · \(money(store.businessCash))").tag(true)
@@ -147,7 +147,7 @@ struct WalletView: View {
                                 Text(entry.label).font(.subheadline).lineLimit(2)
                                 HStack(spacing: 6) {
                                     Text("\(entry.category.rawValue) · day \(entry.day + 1)")
-                                        .font(.caption.monospaced())
+                                        .font(.caption.monospacedDigit())
                                         .foregroundStyle(Theme.muted)
                                     if entry.pending { Tag(text: "PENDING", color: Theme.orange) }
                                 }
@@ -185,7 +185,7 @@ extension WalletView {
                 Text("A debt is in collections. The collector takes part of each paycheck.").font(.caption).foregroundStyle(Theme.orange)
             }
             Text("\(debt.loans.count) loan\(debt.loans.count == 1 ? "" : "s") · \(debt.card.map { "card \(money($0.owed)) of \(money($0.limit))" } ?? "no card") · \(debt.pawns.count) pawn ticket\(debt.pawns.count == 1 ? "" : "s")")
-                .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             ZoomLink(to: .loans) {
                 Text("Loans and the pawn shop").frame(maxWidth: .infinity)
             }
@@ -221,7 +221,7 @@ extension WalletView {
             }
             if policy.active {
                 Text("Premiums paid \(money(policy.premiumsPaid)) · Payouts \(money(policy.payouts))")
-                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 Button("Cancel the policy") { store.cancelInsurance() }
                     .buttonStyle(.bordered)
             } else {

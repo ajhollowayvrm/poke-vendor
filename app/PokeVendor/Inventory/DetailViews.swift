@@ -71,7 +71,7 @@ struct StatusBox: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("On consignment at \(c.shop.rawValue) for \(money(c.price))").font(.subheadline)
                     Text("Day \(store.day - c.dayListed + 1) of \(Balance.consignDays) · the shop takes \(Int(c.cut * 100))%")
-                        .font(.caption.monospaced())
+                        .font(.caption.monospacedDigit())
                         .foregroundStyle(Theme.muted)
                     Button("Take it back") { store.endConsignment(id) }
                         .buttonStyle(.bordered)
@@ -113,7 +113,7 @@ struct StatusBox: View {
                     let now = store.holdEntry(id)?.now ?? start
                     Text("On hold since day \(since + 1)").font(.subheadline)
                     Text("\(money(start)) at hold → \(money(now)) now · \(HoldChange.text(now - start, share: start > 0 ? (now - start) / start : 0))")
-                        .font(.caption.monospaced())
+                        .font(.caption.monospacedDigit())
                         .foregroundStyle(HoldChange.color(now - start))
                     Button("Leave hold") { store.releaseHold([id]) }
                         .buttonStyle(.bordered)
@@ -122,7 +122,7 @@ struct StatusBox: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("The prize of your social giveaway · the draw is at End Day on day \(end + 1)").font(.subheadline)
                     if let g = store.giveaway {
-                        Text("\(g.entries.formatted()) entries · +\(g.gained) followers so far").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        Text("\(g.entries.formatted()) entries · +\(g.gained) followers so far").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     }
                     Text("A cancelled giveaway costs trust, and every follower it brought leaves.").font(.caption).foregroundStyle(Theme.muted)
                     Button("Cancel the giveaway") { store.cancelGiveaway(); Haptics.loss() }
@@ -148,7 +148,7 @@ struct StatusBox: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("At \(a.house.rawValue) · auction on day \(a.auctionDay + 1)").font(.subheadline)
                     Text("Estimate \(money(a.estimate)) · seller fee \(percent(a.sellerFee))\(a.reserve.map { " · reserve \(money($0))" } ?? " · no reserve")")
-                        .font(.caption.monospaced())
+                        .font(.caption.monospacedDigit())
                         .foregroundStyle(Theme.muted)
                     Text("The slab cannot come back before its auction.").font(.caption).foregroundStyle(Theme.muted)
                 }
@@ -160,7 +160,7 @@ struct StatusBox: View {
                     } else {
                         Text("Listed on \(listing.channel.rawValue) for \(money(listing.price))").font(.subheadline)
                         Text("Day \(store.day - listing.dayListed + 1) of \(Balance.listingDays)\(listing.insured ? " · insured" : "")")
-                            .font(.caption.monospaced())
+                            .font(.caption.monospacedDigit())
                             .foregroundStyle(Theme.muted)
                     }
                     if listing.auctionEndDay == nil {
@@ -226,7 +226,7 @@ struct CardDetailView: View {
                             Text(g.label).font(.headline).foregroundStyle(Theme.cyan)
                         }
                         if count > 1 {
-                            Text("×\(count) in Inventory").font(.caption.monospaced()).foregroundStyle(Theme.cyan)
+                            Text("×\(count) in Inventory").font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
                         }
                         Tags(pc: card.pc, status: card.status, fake: card.fake, fakeKnown: card.isKnownFake, verified: card.isVerified, id: card.id,
                              protection: card.protectionTag)
@@ -490,7 +490,7 @@ struct AuthenticityBox: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text("By eye").font(.subheadline).foregroundStyle(Theme.muted)
                     Spacer()
-                    Text(eyeball == nil ? "Looks right" : "Looks off").font(.subheadline.monospaced())
+                    Text(eyeball == nil ? "Looks right" : "Looks off").font(.subheadline.monospacedDigit())
                         .foregroundStyle(eyeball == nil ? Theme.text : Theme.orange)
                 }
                 if let eyeball {
@@ -500,7 +500,7 @@ struct AuthenticityBox: View {
                     HStack(alignment: .firstTextBaseline) {
                         Text("Authentication tool").font(.subheadline).foregroundStyle(Theme.muted)
                         Spacer()
-                        Text(tool ? "Real" : "FAKE").font(.subheadline.monospaced().weight(.semibold))
+                        Text(tool ? "Real" : "FAKE").font(.subheadline.monospacedDigit().weight(.semibold))
                             .foregroundStyle(tool ? Theme.green : .red)
                     }
                     if !tool {
@@ -566,7 +566,7 @@ struct SealedDetailView: View {
                     VStack(spacing: 4) {
                         Text(item.name).font(.title3.bold()).multilineTextAlignment(.center)
                         if mates.count > 1 {
-                            Text("×\(mates.count) in Inventory").font(.caption.monospaced()).foregroundStyle(Theme.cyan)
+                            Text("×\(mates.count) in Inventory").font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
                         }
                         if let product {
                             // Print runs change during a run (docs/05-pricing-and-market.md, Print runs).
@@ -575,7 +575,7 @@ struct SealedDetailView: View {
                                 " · \(change.inPrint ? "reprint" : "out of print") in \(change.day - store.day) day\(change.day - store.day == 1 ? "" : "s")"
                             } ?? ""
                             Text((product.isInPrint ? "In print" : "Out of print") + printNote)
-                                .font(.caption.monospaced())
+                                .font(.caption.monospacedDigit())
                                 .foregroundStyle(product.isInPrint ? Theme.muted : Theme.green)
                             if store.hasUpgrade(.reprintRadar) {
                                 ForEach(store.reprintRadar(product), id: \.self) { Text($0).font(.caption).foregroundStyle(Theme.cyan) }
@@ -716,6 +716,7 @@ struct SealedDetailView: View {
                 .confirmationDialog("Opening loses \(money(premium)) of case premium. You cannot close the case again.",
                                     isPresented: $confirmOpen, titleVisibility: .visible) {
                     Button("Open the case", role: .destructive) { caseRequest = CaseRequest(source: .closed(item.id)) }
+                    Button("Cancel", role: .cancel) {}
                 }
             }
             tapeCheck(item)
@@ -730,13 +731,11 @@ struct SealedDetailView: View {
                 CaseCheckResult(fake: item.fake, key: item.id.uuidString, kit: item.checkedWithKit == true)
                 if Counterfeit.caseCheckLine(item.fake, key: item.id.uuidString, kit: item.checkedWithKit == true) != nil, item.fake != nil {
                     Button("Mark it as resealed") { store.markFakeKnown(sealedID: item.id) }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
+                        .buttonStyle(PillStyle())
                 }
             } else {
                 Button("Check the tape and label") { store.checkCase(item.id) }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
+                    .buttonStyle(PillStyle())
             }
         }
     }
@@ -818,8 +817,7 @@ struct BulkDetailView: View {
                 Button(short == 0 ? "Box it · uses \(need) in hand" : "Box it · \(money(SupplyItem.countBox.rushPrice * Double(short))) rush for \(short)") {
                     store.boxBulk(group.id)
                 }
-                    .primaryButton()
-                    .controlSize(.small)
+                    .buttonStyle(PillStyle(prominent: true))
             }
         }
     }

@@ -177,8 +177,7 @@ struct CompsLookupRow: View {
                         if let print { store.lookUpComps(print) } else if let product { store.lookUpComps(product) }
                     }
                     .font(.caption.weight(.semibold))
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
+                    .buttonStyle(PillStyle())
                     .disabled(store.slot(for: Balance.compsLookupHours) == nil)
                 }
             }

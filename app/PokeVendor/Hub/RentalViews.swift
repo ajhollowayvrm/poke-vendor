@@ -22,11 +22,10 @@ struct RentalPriceRow: View {
                     text = ""
                 }
             }
-            .buttonStyle(.bordered)
-            .controlSize(.small)
+            .buttonStyle(PillStyle())
             .disabled(Double(text.replacingOccurrences(of: "$", with: "")) == nil)
             if let market, market > 0 {
-                Text("\(Int((item.price / market * 100).rounded()))% of mkt").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                Text("\(Int((item.price / market * 100).rounded()))% of mkt").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
         }
     }
@@ -45,7 +44,7 @@ struct RentalBox: View {
         DetailBox(title: spot == .booth ? "Rent a booth" : "Rent a showcase") {
             if let r = store.rental(spot) {
                 Text("\(store.rentedCount(spot)) of \(spot.room) spaces used · rent \(money(spot.rent)) on \(GameCalendar.date(r.nextRentDay).text)")
-                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 Text("Sold \(r.sold) for \(money(r.revenue)) so far.").font(.caption).foregroundStyle(Theme.muted)
                 HStack {
                     Button("Stock items") { stocking = true }
@@ -134,7 +133,7 @@ struct RentalsView: View {
                     DetailBox(title: spot.title) {
                         if let r = store.rental(spot) {
                             Text("\(store.rentedCount(spot)) of \(spot.room) spaces · rent \(money(spot.rent)) on \(GameCalendar.date(r.nextRentDay).text) · cut \(Int(spot.cut * 100))%")
-                                .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                             Text("Sold \(r.sold) for \(money(r.revenue)) since \(GameCalendar.date(r.startDay).text).").font(.caption).foregroundStyle(Theme.muted)
                             ForEach(store.rentedRows(spot).sorted(byKey: { store.seenPrice(ofItem: $0.id, market: $0.market) }, by: >)) { row in
                                 VStack(alignment: .leading, spacing: 4) {
@@ -148,7 +147,7 @@ struct RentalsView: View {
                                         Spacer()
                                         if store.restockBlock(spot) == nil {
                                             Button("Take back") { store.takeFromRental([row.id], spot: spot) }
-                                                .buttonStyle(.bordered).controlSize(.small)
+                                                .buttonStyle(PillStyle())
                                         }
                                     }
                                 }

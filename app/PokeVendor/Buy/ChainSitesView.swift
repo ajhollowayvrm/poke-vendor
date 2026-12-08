@@ -11,7 +11,7 @@ struct ChainSitesView: View {
             VStack(spacing: 14) {
                 HStack {
                     Spacer()
-                    Text(store.buyCashLabel).font(.caption.monospaced())
+                    Text(store.buyCashLabel).font(.caption.monospacedDigit())
                 }
                 if let message { Banner(text: message, color: Theme.cyan) }
 
@@ -41,11 +41,10 @@ struct ChainSitesView: View {
                             attempt(offer, bot: false)
                         }
                         Text("\(max(0, left)) attempt\(left == 1 ? "" : "s") left today · success \(Int(Balance.targetDropSuccess * 100))%")
-                            .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         if store.hasUpgrade(.checkoutBot) {
                             Button("Try with the bot") { attempt(offer, bot: true) }
-                                .buttonStyle(.bordered)
-                                .controlSize(.small)
+                                .buttonStyle(PillStyle())
                                 .disabled(left <= 0 || store.data.boughtToday.contains(offer.id))
                             Text("Stores cancel 35% of bot orders, and each use leaves a trace.")
                                 .font(.caption2).foregroundStyle(Theme.muted)
@@ -82,8 +81,7 @@ struct ChainSitesView: View {
             }
             Spacer()
             Button(entered == nil ? "Enter free" : "Entered") { store.enterDrawing(offer) }
-                .primaryButton()
-                .controlSize(.small)
+                .buttonStyle(PillStyle(prominent: true))
                 .disabled(entered != nil)
         }
     }

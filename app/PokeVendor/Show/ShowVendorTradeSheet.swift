@@ -58,7 +58,7 @@ struct VendorTradeSheet: View {
                                         Spacer(minLength: 0)
                                         VStack(alignment: .trailing, spacing: 2) {
                                             Text(money(session.tradeValue(item, at: vendor))).font(.subheadline.monospaced())
-                                            Text("mkt \(item.quotedText)").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                                            Text("mkt \(item.quotedText)").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                                         }
                                     }
                                 }

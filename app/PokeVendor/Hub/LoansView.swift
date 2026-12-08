@@ -57,7 +57,7 @@ struct LoansView: View {
                 .font(.caption).foregroundStyle(Theme.muted)
             if store.data.debt.interestPaid > 0 {
                 Text("Interest and fees paid: \(money(store.data.debt.interestPaid))")
-                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
         }
     }
@@ -70,7 +70,7 @@ struct LoansView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(debt.creditor).font(.subheadline)
-                        Text("Since day \(debt.day + 1) · fees \(money(debt.fees))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        Text("Since day \(debt.day + 1) · fees \(money(debt.fees))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     }
                     Spacer()
                     Text(money(debt.owed)).font(.subheadline.monospaced().weight(.semibold))
@@ -97,7 +97,7 @@ struct LoansView: View {
                         Spacer()
                         Text(money(loan.payoff)).font(.subheadline.monospaced().weight(.semibold))
                     }
-                    Text(detail(loan)).font(.caption.monospaced()).foregroundStyle(loan.missed > 0 ? Theme.orange : Theme.muted)
+                    Text(detail(loan)).font(.caption.monospacedDigit()).foregroundStyle(loan.missed > 0 ? Theme.orange : Theme.muted)
                     HStack {
                         if loan.kind != .payday {
                             let due = min(loan.payment + loan.pastDue, loan.payoff)
@@ -169,7 +169,7 @@ struct LoansView: View {
                         Text(money(ticket.loan + ticket.fee)).font(.subheadline.monospaced().weight(.semibold))
                     }
                     Text("Market \(ticketMarket(ticket)) · last day \(ticket.dueDay + 1)")
-                        .font(.caption.monospaced())
+                        .font(.caption.monospacedDigit())
                         .foregroundStyle(ticket.dueDay - store.day < Balance.loanWarningDays ? Theme.orange : Theme.muted)
                     HStack {
                         Button("Get it back") { store.redeemPawn(ticket.id) }

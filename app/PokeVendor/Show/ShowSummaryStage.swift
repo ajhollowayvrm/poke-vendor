@@ -45,25 +45,25 @@ struct SummaryStage: View {
                     VlogButton(session: session)
                     if session.hasTable {
                         Text("\(session.missed) buyer\(session.missed == 1 ? "" : "s") missed · \(session.walkedAway) walked away")
-                            .font(.caption.monospaced())
+                            .font(.caption.monospacedDigit())
                             .foregroundStyle(Theme.muted)
                     }
                     if session.foundNothing + session.stalePassed > 0 {
                         Text("\(session.foundNothing) found nothing for them · \(session.stalePassed) regular\(session.stalePassed == 1 ? "" : "s") saw nothing new")
-                            .font(.caption.monospaced())
+                            .font(.caption.monospacedDigit())
                             .foregroundStyle(Theme.muted)
                     }
                     if session.helperSales > 0 {
                         Text("Your helper made \(session.helperSales) sale\(session.helperSales == 1 ? "" : "s") while you walked the floor")
-                            .font(.caption.monospaced())
+                            .font(.caption.monospacedDigit())
                             .foregroundStyle(Theme.muted)
                     }
                     if session.politePasses > 0 {
-                        Text("\(session.politePasses) passed on good terms").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        Text("\(session.politePasses) passed on good terms").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     }
                     if session.dealRep > 0 {
                         Text("Reputation +\(session.dealRep) from fair deals (at most \(Balance.dealRepDailyCap) a day)")
-                            .font(.caption.monospaced())
+                            .font(.caption.monospacedDigit())
                             .foregroundStyle(Theme.green)
                     }
                     list("LOST CONDITION", session.worn.map { ($0, "") })
@@ -86,7 +86,7 @@ struct SummaryStage: View {
                 HStack {
                     Text(row.0).font(.subheadline)
                     Spacer()
-                    Text(row.1).font(.subheadline.monospaced())
+                    Text(row.1).font(.subheadline.monospacedDigit())
                 }
                 .padding(.vertical, 6)
                 .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
@@ -105,7 +105,7 @@ struct VlogButton: View {
         if store.hasAccount, session.canVlog {
             if let posted {
                 Text("Vlog up: \(posted.views.formatted()) views, \(posted.followerChange >= 0 ? "+" : "")\(posted.followerChange) followers")
-                    .font(.caption.monospaced())
+                    .font(.caption.monospacedDigit())
                     .foregroundStyle(Theme.cyan)
             } else if !session.vlogPosted {
                 let block = store.shortBlock(store.series(.vlog), long: true)

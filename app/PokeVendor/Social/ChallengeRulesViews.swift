@@ -43,7 +43,7 @@ struct PokemonPicker: View {
                 HStack {
                     Text(Pokedex.name(dex)).font(.subheadline)
                     Spacer()
-                    Text("\(Pokedex.slotCount(dex, rules: rules)) cards").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text("\(Pokedex.slotCount(dex, rules: rules)) cards").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     if selection == dex { Image(systemName: "checkmark").foregroundStyle(Theme.green) }
                 }
             }

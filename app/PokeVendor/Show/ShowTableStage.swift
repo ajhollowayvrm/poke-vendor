@@ -27,7 +27,7 @@ struct TableStage: View {
                         Text("No one at your table.").font(.subheadline).foregroundStyle(Theme.muted).padding(.top, 40)
                     }
                     Text("\(session.table.count) item\(session.table.count == 1 ? "" : "s") out · \(session.missed) visitor\(session.missed == 1 ? "" : "s") missed")
-                        .font(.caption.monospaced())
+                        .font(.caption.monospacedDigit())
                         .foregroundStyle(Theme.muted)
                 }
                 .padding(16)
@@ -114,7 +114,7 @@ struct CounterSlider: View {
     var body: some View {
         VStack(spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text("\(Int(percent))% of market").font(.subheadline.monospaced())
+                Text("\(Int(percent))% of market").font(.subheadline.monospacedDigit())
                 Spacer()
                 Text(money(price)).font(.headline.monospaced()).contentTransition(.numericText())
             }
@@ -160,7 +160,7 @@ struct TradeSlider: View {
         let needs = store.masterSetNeeds(Set(visitor.binder.map(\.setSlug)))
         VStack(spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Their cards at \(Int(percent))%").font(.subheadline.monospaced())
+                Text("Their cards at \(Int(percent))%").font(.subheadline.monospacedDigit())
                 Spacer()
                 Text(money(cards * percent / 100)).font(.headline.monospaced()).contentTransition(.numericText())
             }
@@ -218,12 +218,12 @@ struct TradeSlider: View {
                 .onChange(of: percent) { _, _ in Haptics.tick(0.35) }
             HStack {
                 Text(cash > 0 ? "They add \(money(cash))" : cash < 0 ? "You add \(money(-cash))" : "Straight across")
-                    .font(.caption.monospaced())
+                    .font(.caption.monospacedDigit())
                     .foregroundStyle(cash >= 0 ? Theme.green : Theme.orange)
                 Spacer()
                 let given = session.giveItems(visitor)
                 Text(given.count == 1 ? "for your \(money(session.giveQuoted(visitor))) item" : "for your \(given.count) items · \(money(session.giveQuoted(visitor)))")
-                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
             if session.canPayCredit, cash < 0 {
                 Toggle("Add store credit instead · \(money(store.storeCreditOffer(cash: -cash)))", isOn: $credit)
@@ -377,7 +377,7 @@ struct DealButtons: View {
                 .disabled(visitor.flipAsked || short)
                 Text(selling ? "You win: they pay \(money(full)). They win: they pay \(money(half))."
                              : "You win: you pay \(money(half)). They win: you pay \(money(full)).")
-                    .font(.caption.monospaced())
+                    .font(.caption.monospacedDigit())
                     .foregroundStyle(Theme.muted)
             }
         }
@@ -453,12 +453,12 @@ struct VisitorCard: View {
                             Text(item.name).font(.subheadline.weight(.semibold))
                             if item.pc || item.showcase { Tag(text: item.showcase ? "SHOWCASE" : "PC", color: Theme.green) }
                         }
-                        Text(item.detail).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        Text(item.detail).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         if let c = item.condition {
                             ConditionLine(condition: c, tool: tool)
                         }
                         Text("\(asking.map { "Your price \(money($0)) · " } ?? "")market \(item.quotedText)")
-                            .font(.caption.monospaced())
+                            .font(.caption.monospacedDigit())
                             .foregroundStyle(Theme.muted)
                         OwnedItemLines(item: item)
                     }
@@ -473,8 +473,8 @@ struct VisitorCard: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("AND").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
                             Text(extra.name).font(.subheadline.weight(.semibold))
-                            Text(extra.detail).font(.caption.monospaced()).foregroundStyle(Theme.muted)
-                            Text("market \(extra.quotedText)").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            Text(extra.detail).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                            Text("market \(extra.quotedText)").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         }
                     }
                 }
@@ -521,7 +521,7 @@ struct VisitorCard: View {
                             Text(SetLibrary.set(card.setSlug).name).font(.caption).foregroundStyle(Theme.muted)
                             HStack(spacing: 6) {
                                 WearText(wear: card.condition.wear)
-                                Text("worth \(card.seenText)").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                Text("worth \(card.seenText)").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                             }
                         }
                     }
@@ -529,10 +529,10 @@ struct VisitorCard: View {
                 HStack {
                     // A negative amount is cash that the player adds.
                     Text(visitor.tradeCash > 0 ? "Plus \(money(visitor.tradeCash)) cash"
-                         : visitor.tradeCash < 0 ? "You add \(money(-visitor.tradeCash)) cash" : "No cash").font(.subheadline.monospaced())
+                         : visitor.tradeCash < 0 ? "You add \(money(-visitor.tradeCash)) cash" : "No cash").font(.subheadline.monospacedDigit())
                         .foregroundStyle(visitor.tradeCash > 0 ? Theme.green : visitor.tradeCash < 0 ? Theme.orange : Theme.muted)
                     Spacer()
-                    Text("Total \(money(visitor.tradeCards.reduce(visitor.tradeCash) { $0 + $1.seenDeal }))").font(.subheadline.monospaced().weight(.semibold))
+                    Text("Total \(money(visitor.tradeCards.reduce(visitor.tradeCash) { $0 + $1.seenDeal }))").font(.subheadline.monospacedDigit().weight(.semibold))
                         .contentTransition(.numericText())
                 }
             default:
@@ -601,7 +601,7 @@ struct PackageOfferSheet: View {
                         HStack {
                             Text(visitor.goods.map { VendorItem(goods: $0, price: visitor.offer, market: visitor.goodsMarket).name } ?? "Their item").font(.subheadline.weight(.medium))
                             Spacer()
-                            Text("asks \(money(visitor.offer))").font(.subheadline.monospaced())
+                            Text("asks \(money(visitor.offer))").font(.subheadline.monospacedDigit())
                         }
                         Text("Market \(quoteText(visitor.seenGoodsMarket, spread: visitor.goods?.quoteSpread ?? 0)). Your stock counts at \(Int(Balance.tradeInstead * 100))% of market to them\(visitor.type == .closetCleaner ? ", less to someone who wants cash" : "").")
                             .font(.caption).foregroundStyle(Theme.muted)
@@ -615,7 +615,7 @@ struct PackageOfferSheet: View {
                         HStack {
                             ForEach([0.0, 0.25, 0.5, 1.0], id: \.self) { share in
                                 Button(share == 0 ? "None" : "\(Int(share * 100))%") { cash = (visitor.offer * share).rounded() }
-                                    .buttonStyle(.bordered).controlSize(.small)
+                                    .buttonStyle(PillStyle())
                             }
                         }
                         Text("\(store.activeAccount == .business ? "Business" : "Cash") \(money(store.cash))")

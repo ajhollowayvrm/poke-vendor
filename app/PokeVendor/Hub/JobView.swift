@@ -24,6 +24,7 @@ struct JobView: View {
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("Quit your job?", isPresented: $confirmQuit, titleVisibility: .visible) {
             Button("Quit", role: .destructive) { store.quitJob() }
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text("No more paychecks. The sick days and the time off are lost. Rent is still due every 4 weeks.")
         }
@@ -132,8 +133,7 @@ struct JobView: View {
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                                 .font(.caption)
-                                .buttonStyle(.bordered)
-                                .controlSize(.mini)
+                                .buttonStyle(PillStyle())
                                 .disabled(store.courseBlock(i) != nil)
                         }
                     }
@@ -145,8 +145,7 @@ struct JobView: View {
                             let hired = store.apply(i)
                             message = hired ? "You got the job: \(job.title)." : "\(job.title): they went with someone else. Try again tomorrow."
                         }
-                        .primaryButton()
-                        .controlSize(.small)
+                        .buttonStyle(PillStyle(prominent: true))
                         .disabled(!store.canApply(i))
                     }
                 }

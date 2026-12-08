@@ -22,7 +22,7 @@ struct StoreShelfControls: View {
                         }
                     } label: {
                         Text(store.slabPrice(id).map(CardStoreView.percent) ?? "Singles price")
-                            .font(.caption.monospaced())
+                            .font(.caption.monospacedDigit())
                     }
                 }
             }
@@ -32,7 +32,7 @@ struct StoreShelfControls: View {
                 } else {
                     Text("Also listed on \(listing.channel.rawValue) for \(money(listing.price))").font(.subheadline)
                     Text("Day \(store.day - listing.dayListed + 1) of \(Balance.listingDays)\(listing.insured ? " · insured" : "")")
-                        .font(.caption.monospaced())
+                        .font(.caption.monospacedDigit())
                         .foregroundStyle(Theme.muted)
                 }
                 // A running auction cannot come down, as on eBay.

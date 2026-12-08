@@ -61,7 +61,7 @@ struct CounterEventPanel: View {
         if let goods = event.goods {
             cardRow(goods, market: event.market)
             if event.looksOff { LooksOffLine(sealed: false) }
-            Text("They say they paid \(money(event.price)).").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+            Text("They say they paid \(money(event.price)).").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             wide("Refund \(money(event.price)) cash", primary: true) { session.answerReturn(.cash) }
                 .disabled(!store.canAfford(event.price))
             if session.canPayCredit {
@@ -164,7 +164,7 @@ struct CounterEventPanel: View {
         if let item = event.item {
             header("THEY WANT")
             ItemLine(item: item)
-            Text("Your price \(money(session.asking(item)))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+            Text("Your price \(money(session.asking(item)))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             header("THEIR CARDS · \(money(event.cards.reduce(0) { $0 + $1.seen })) AT MARKET")
             ForEach(event.cards) { card in
                 HStack {
@@ -256,7 +256,7 @@ struct OrdersAndHoldsBox: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("\(o.print.name) · \(SetLibrary.set(o.slug).name)").font(.subheadline).lineLimit(2)
                             Text("for \(o.customer) · due day \(o.dueDay + 1) · \(found ? "in hand, sells tonight" : "not found yet")")
-                                .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         }
                         Spacer()
                         Text(money(o.price)).font(.subheadline.monospaced())
@@ -268,7 +268,7 @@ struct OrdersAndHoldsBox: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(h.name).font(.subheadline).lineLimit(2)
                             Text("held for \(h.customer) · to day \(h.dueDay + 1) · \(money(h.deposit)) paid")
-                                .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         }
                         Spacer()
                         Text(money(h.price)).font(.subheadline.monospaced())

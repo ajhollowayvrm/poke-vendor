@@ -31,7 +31,7 @@ struct StorageView: View {
         DetailBox(title: "Home") {
             let used = store.homeSpaceUsed
             HStack {
-                Text(store.homeSpaceLimit.map { "\(used) of \($0) spaces" } ?? "\(used) spaces · no limit").font(.subheadline.monospaced())
+                Text(store.homeSpaceLimit.map { "\(used) of \($0) spaces" } ?? "\(used) spaces · no limit").font(.subheadline.monospacedDigit())
                 Spacer()
                 if store.homeOverflow > 0 { Tag(text: "\(store.homeOverflow) OVER", color: Theme.orange) }
             }
@@ -51,7 +51,7 @@ struct StorageView: View {
                 HStack {
                     Text("\(size.rawValue) · \(money(size.rent)) a month").font(.subheadline)
                     Spacer()
-                    Text("\(store.storageUsed) of \(size.capacity)").font(.subheadline.monospaced())
+                    Text("\(store.storageUsed) of \(size.capacity)").font(.subheadline.monospacedDigit())
                 }
                 SpaceBar(used: store.storageUsed, capacity: size.capacity)
                 Toggle("Send sealed deliveries here", isOn: Binding(get: { store.data.storage.deliverHere },
@@ -71,7 +71,7 @@ struct StorageView: View {
                         HStack {
                             Text("\(store.storageSize == nil ? "Rent" : "Change to") \(size.rawValue)")
                             Spacer()
-                            Text("\(size.capacity) spaces · \(money(size.rent))/mo").font(.caption.monospaced())
+                            Text("\(size.capacity) spaces · \(money(size.rent))/mo").font(.caption.monospacedDigit())
                         }
                     }
                     .buttonStyle(.bordered)
@@ -89,6 +89,7 @@ struct StorageView: View {
         }
         .confirmationDialog("End the rental?", isPresented: $confirmEnd, titleVisibility: .visible) {
             Button("End it", role: .destructive) { store.endStorage() }
+            Button("Cancel", role: .cancel) {}
         }
     }
 
@@ -169,8 +170,7 @@ struct StorageView: View {
                     Spacer()
                     if store.atStorageToday {
                         Button(move) { _ = action(Set(row.ids)) }
-                            .buttonStyle(.bordered)
-                            .controlSize(.small)
+                            .buttonStyle(PillStyle())
                     }
                 }
             }

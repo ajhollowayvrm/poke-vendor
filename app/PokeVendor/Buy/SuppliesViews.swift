@@ -15,14 +15,14 @@ struct SuppliesView: View {
                     Text("Packs arrive at once. With none in hand, you pay \(Int(Balance.supplyRushFactor))x for each piece.")
                         .font(.caption).foregroundStyle(Theme.muted)
                     Spacer()
-                    Text(store.buyCashLabel).font(.caption.monospaced())
+                    Text(store.buyCashLabel).font(.caption.monospacedDigit())
                 }
                 if let message { Banner(text: message, color: Theme.cyan, icon: "info.circle.fill") }
                 DetailBox(title: "What it costs") {
                     Text("A shipped single: \(money(store.shippingSupplyCost(price: 20, slab: false, sealed: false))) in supplies. A shipped single over \(money(Balance.magneticMinPrice)): \(money(store.shippingSupplyCost(price: Balance.magneticMinPrice, slab: false, sealed: false))). A slab or sealed product: \(money(store.shippingSupplyCost(price: 20, slab: true, sealed: false))). A grading submission: \(money(SupplyItem.cardSaver.unitPrice)) a card. A show table: \(money(tableCost)).")
                         .font(.caption).foregroundStyle(Theme.muted)
                     Text("Spent on supplies: \(money(store.data.supplies.spent)) · at a rush price: \(money(store.data.supplies.rushSpent))")
-                        .font(.caption.monospaced())
+                        .font(.caption.monospacedDigit())
                 }
                 ForEach(SupplyItem.allCases, id: \.self) { item in
                     let n = packs[item.rawValue] ?? 1
@@ -32,14 +32,13 @@ struct SuppliesView: View {
                             Text(item.name).font(.subheadline.weight(.medium))
                             Text(item.detail).font(.caption).foregroundStyle(Theme.muted)
                             Text("In hand \(store.supplyCount(item)) · pack of \(item.packSize) · \(money(store.supplyPackPrice(item))) · \(money(store.supplyPackPrice(item) / Double(item.packSize))) each")
-                                .font(.caption.monospaced())
+                                .font(.caption.monospacedDigit())
                                 .foregroundStyle(store.supplyCount(item) == 0 ? Theme.orange : Theme.muted)
                             Stepper("\(n) pack\(n == 1 ? "" : "s") · \(money(store.supplyPackPrice(item) * Double(n)))",
                                     value: Binding(get: { n }, set: { packs[item.rawValue] = $0 }), in: 1...20)
                                 .font(.caption)
                             Button("Buy") { message = store.buySupply(item, packs: n) ?? "Bought \(n * item.packSize) \(item.name.lowercased())." }
-                                .primaryButton()
-                                .controlSize(.small)
+                                .buttonStyle(PillStyle(prominent: true))
                                 .disabled(!store.canAffordBuy(store.supplyPackPrice(item) * Double(n)))
                         }
                     }
@@ -59,7 +58,7 @@ struct SuppliesView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(item.name).font(.subheadline.weight(.medium))
                                 Text("On the shelf \(store.shelfCount(item)) · case of \(item.caseSize) · \(money(item.cost)) each · sells for \(money(item.retail))")
-                                    .font(.caption.monospaced())
+                                    .font(.caption.monospacedDigit())
                                     .foregroundStyle(store.shelfCount(item) == 0 ? Theme.orange : Theme.muted)
                                 Stepper("\(n) case\(n == 1 ? "" : "s") · \(money(item.casePrice * Double(n)))",
                                         value: Binding(get: { n }, set: { cases[item.rawValue] = $0 }), in: 1...10)
@@ -67,8 +66,7 @@ struct SuppliesView: View {
                                 Button("Order") {
                                     message = store.buyAccessories(item, cases: n) ?? "Stocked \(n * item.caseSize) \(item.name.lowercased()) on the shelf."
                                 }
-                                .primaryButton()
-                                .controlSize(.small)
+                                .buttonStyle(PillStyle(prominent: true))
                                 .disabled(!store.bizAfford(item.casePrice * Double(n)))
                             }
                         }

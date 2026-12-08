@@ -94,7 +94,7 @@ private struct FloorList: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(vendor.name).font(.subheadline.weight(.semibold))
                                     Text(vendor.kind.label).font(.caption).foregroundStyle(Theme.muted)
-                                    Text(vendor.tags).font(.caption2.monospaced()).foregroundStyle(Theme.muted).lineLimit(1)
+                                    Text(vendor.tags).font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted).lineLimit(1)
                                 }
                                 Spacer()
                                 if let id = vendor.contactID {

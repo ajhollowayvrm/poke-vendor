@@ -77,6 +77,7 @@ struct StreamView: View {
         }
         .confirmationDialog("End the stream?", isPresented: $confirmEnd, titleVisibility: .visible) {
             Button("End stream", role: .destructive) { session.end() }
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text("The unused hours go back to your day.")
         }
@@ -133,11 +134,10 @@ struct StreamView: View {
                     Text(session.clock).font(.caption.monospaced()).foregroundStyle(Theme.muted)
                 }
                 Spacer()
-                Text("\(Int(session.minutesLeft)) min left").font(.subheadline.monospaced()).foregroundStyle(Theme.cyan)
+                Text("\(Int(session.minutesLeft)) min left").font(.subheadline.monospacedDigit()).foregroundStyle(Theme.cyan)
                 Button("End") { confirmEnd = true }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(PillStyle())
                     .tint(Theme.orange)
-                    .controlSize(.small)
             }
             ProgressView(value: min(1, session.minute / session.totalMinutes)).tint(.red)
             HStack(spacing: 0) {
@@ -165,7 +165,7 @@ struct StreamView: View {
                 .frame(width: 150, height: 210)
                 .shadow(color: .black.opacity(0.5), radius: 10, y: 6)
                 Text(item.name).font(.subheadline.weight(.semibold))
-                Text("market \(item.quotedText)").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                Text("market \(item.quotedText)").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             } else {
                 Image(systemName: "video").font(.system(size: 40)).foregroundStyle(Theme.muted)
                     .frame(width: 150, height: 210)
@@ -238,7 +238,7 @@ struct StreamView: View {
                 StatCell(label: "Ends in", value: "\(Int(max(0, a.endsAt - session.minute))) min", color: Theme.orange)
             }
             Text("Market \(a.item.quotedText) · \(Int(a.top / max(a.item.quoted, 0.01) * 100))% of it · \(a.bidders) bidder\(a.bidders == 1 ? "" : "s") in chat")
-                .font(.caption.monospaced())
+                .font(.caption.monospacedDigit())
                 .foregroundStyle(Theme.muted)
             ProgressView(value: min(1, (session.minute - (a.endsAt - Balance.auctionMinutes)) / Balance.auctionMinutes)).tint(Theme.orange)
             // A bid list row keys on its name and amount, so a new bid slides in at the top.
@@ -260,10 +260,10 @@ struct StreamView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(money(b.price)).font(.title3.monospaced().weight(.semibold))
-                    Text("market \(b.item.quotedText) · \(Int(max(0, b.expiresAt - session.minute))) min left").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text("market \(b.item.quotedText) · \(Int(max(0, b.expiresAt - session.minute))) min left").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
                 Spacer()
-                Button("Take it down") { session.cancelBuyNow() }.buttonStyle(.bordered).controlSize(.small)
+                Button("Take it down") { session.cancelBuyNow() }.buttonStyle(PillStyle())
             }
         }
         .overlay(Rectangle().stroke(Theme.cyan.opacity(0.6)))
@@ -454,10 +454,10 @@ struct StreamSummaryView: View {
                                 HStack {
                                     Text(s.name).font(.subheadline).lineLimit(1)
                                     Spacer()
-                                    Text("\(money(s.price)) · fees \(money(s.fees))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                    Text("\(money(s.price)) · fees \(money(s.fees))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                                 }
                             }
-                            Text("Total \(money(session.soldTotal)), fees and shipping \(money(session.feesTotal)).").font(.caption.monospaced())
+                            Text("Total \(money(session.soldTotal)), fees and shipping \(money(session.feesTotal)).").font(.caption.monospacedDigit())
                         }
                     }
                     if !session.ripShipOrders.isEmpty {
@@ -483,7 +483,7 @@ struct StreamSummaryView: View {
                                 HStack {
                                     Text(g.name).font(.subheadline).lineLimit(1)
                                     Spacer()
-                                    Text("+\(g.followers) followers").font(.caption.monospaced()).foregroundStyle(Theme.green)
+                                    Text("+\(g.followers) followers").font(.caption.monospacedDigit()).foregroundStyle(Theme.green)
                                 }
                             }
                         }

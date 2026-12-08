@@ -55,11 +55,10 @@ struct BestOfferBox: View {
                         Text("\(o.buyer) offers \(Int(o.amount / max(o.listPrice, 0.01) * 100))% of your \(money(o.listPrice)). \(left <= 0 ? "Answer today." : "Open for \(left) more day\(left == 1 ? "" : "s").")")
                             .font(.caption).foregroundStyle(Theme.muted)
                         HStack {
-                            Button("Accept") { store.acceptBestOffer(o.id) }.primaryButton()
-                            Button("Counter") { countering = o }.buttonStyle(.bordered)
-                            Button("Decline") { store.declineBestOffer(o.id) }.buttonStyle(.bordered)
+                            Button("Accept") { store.acceptBestOffer(o.id) }.buttonStyle(PillStyle(prominent: true))
+                            Button("Counter") { countering = o }.buttonStyle(PillStyle())
+                            Button("Decline") { store.declineBestOffer(o.id) }.buttonStyle(PillStyle())
                         }
-                        .controlSize(.small)
                     }
                     .padding(.vertical, 4)
                 }
@@ -68,7 +67,7 @@ struct BestOfferBox: View {
                         Text(o.itemName).font(.subheadline).lineLimit(1)
                         Spacer()
                         Text("Counter \(money(o.counter ?? 0)) · \(o.buyer) answers at End Day")
-                            .font(.caption.monospaced())
+                            .font(.caption.monospacedDigit())
                             .foregroundStyle(Theme.muted)
                     }
                     .padding(.vertical, 2)
@@ -143,8 +142,7 @@ struct LotsBox: View {
                         Text("\(lot.channel.rawValue) · day \(store.day - lot.dayListed + 1) of \(Balance.listingDays) · market \(money(store.lotMarket(lot)))\(lot.insured ? " · insured" : "")")
                             .font(.caption).foregroundStyle(Theme.muted)
                         Button("Take down") { store.removeLot(lot.id) }
-                            .buttonStyle(.bordered)
-                            .controlSize(.small)
+                            .buttonStyle(PillStyle())
                     }
                     .padding(.vertical, 4)
                 }
@@ -220,7 +218,7 @@ struct LotSheet: View {
                     row(channel.ships ? "You get about" : "You get", money(net))
                     if channel.ships {
                         Text("Fees \(money(costs.fees)) · shipping \(money(costs.shipping))\(insured ? " · insurance \(money(costs.insurance))" : "")")
-                            .font(.caption2.monospaced())
+                            .font(.caption2.monospacedDigit())
                             .foregroundStyle(Theme.muted)
                     }
                 }

@@ -34,7 +34,7 @@ struct VendorSellSheet: View {
                                         Spacer(minLength: 0)
                                         VStack(alignment: .trailing, spacing: 2) {
                                             Text(money(session.sellValue(item) * rate)).font(.subheadline.monospaced())
-                                            Text("dealer \(money(session.sellValue(item)))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                                            Text("dealer \(money(session.sellValue(item)))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                                         }
                                     }
                                 }

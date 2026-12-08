@@ -88,7 +88,7 @@ struct WholesaleView: View {
                  ? "Hot product: \(Balance.allocationBase) case of each product a week. The rest: \(Balance.allocationBase + 1) cases, and 1 more for each \(money(Balance.allocationStep)) you spend here, up to \(Balance.allocationMax + 1). There is no minimum order."
                  : "With no hobby account, you can buy \(Balance.wholesaleCasesPerWeek) cases a week and 1 case of each product.")
                 .font(.caption).foregroundStyle(Theme.muted)
-            Text("Spent with the distributor: \(money(store.distributorSpent))").font(.caption.monospaced())
+            Text("Spent with the distributor: \(money(store.distributorSpent))").font(.caption.monospacedDigit())
             if store.hotFrozen, let until = store.data.distributor.hotFrozenUntil {
                 Text("No hot product for your account until day \(until + 1).").font(.caption).foregroundStyle(Theme.orange)
             }
@@ -102,10 +102,10 @@ struct WholesaleView: View {
         return DetailBox(title: "Your rep · \(store.repName)") {
             ProgressView(value: Double(store.repPoints), total: 100).tint(Theme.cyan)
             HStack {
-                Text("Relationship \(store.repPoints) of 100").font(.caption.monospaced())
+                Text("Relationship \(store.repPoints) of 100").font(.caption.monospacedDigit())
                 Spacer()
                 if let first = hot.first {
-                    Text("Hot fill about \(Int((store.hotFillRate(first.product) * 100).rounded()))%").font(.caption.monospaced())
+                    Text("Hot fill about \(Int((store.hotFillRate(first.product) * 100).rounded()))%").font(.caption.monospacedDigit())
                         .foregroundStyle(Theme.cyan)
                 }
             }
@@ -144,23 +144,22 @@ struct WholesaleView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(offer.product.name).font(.subheadline.weight(.medium)).lineLimit(2)
                 Text("Case of \(offer.caseSize) · \(money(offer.unitPrice)) each · case mkt \(money(offer.caseMarket)) · MSRP \(money(offer.product.retailMSRP() ?? 0))")
-                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 if let left {
                     Text("Allocation this week: \(left) of \(store.wholesaleCap(offer.product)) case\(store.wholesaleCap(offer.product) == 1 ? "" : "s") left\(hot ? " · hot product" : "")")
-                        .font(.caption.monospaced()).foregroundStyle(left == 0 ? Theme.orange : Theme.cyan)
+                        .font(.caption.monospacedDigit()).foregroundStyle(left == 0 ? Theme.orange : Theme.cyan)
                 }
                 if hot {
                     Text("hot · fill about \(Int((store.hotFillRate(offer.product) * 100).rounded()))% · you pay only for the cases that fill")
-                        .font(.caption2.monospaced()).foregroundStyle(Theme.orange)
+                        .font(.caption2.monospacedDigit()).foregroundStyle(Theme.orange)
                     if store.eliteCaseOpen {
-                        Text("Elite: 1 hot case this week skips the fill.").font(.caption2.monospaced()).foregroundStyle(Theme.cyan)
+                        Text("Elite: 1 hot case this week skips the fill.").font(.caption2.monospacedDigit()).foregroundStyle(Theme.cyan)
                     }
                 }
                 Stepper("\(n) case\(n == 1 ? "" : "s") · \(money(offer.casePrice * Double(n)))", value: Binding(get: { n }, set: { cases[offer.id] = $0 }), in: 1...top)
                     .font(.caption)
                 Button("Order") { message = store.buyWholesale(offer, cases: n) ?? "Ordered. It arrives in \(Balance.wholesaleDeliveryDays) days." }
-                    .primaryButton()
-                    .controlSize(.small)
+                    .buttonStyle(PillStyle(prominent: true))
                     .disabled(left == 0 || !store.canAffordWholesale(offer.casePrice * Double(n)))
             }
         }
@@ -192,12 +191,12 @@ struct CaseSplitsView: View {
                         HStack {
                             Text(split.productName).font(.subheadline.weight(.semibold)).lineLimit(2)
                             Spacer()
-                            Text(money(split.pricePerBox) + " a box").font(.subheadline.monospaced())
+                            Text(money(split.pricePerBox) + " a box").font(.subheadline.monospacedDigit())
                         }
                         Text("\(split.organizer)'s split · \(split.boxes) boxes · \(split.taken) taken by others · \(split.mine) yours · mkt \(SetLibrary.product(split.productID).map { quoteText(Quotes.price(of: $0), spread: $0.quoteSpread) } ?? money(0)) a box")
                             .font(.caption.monospaced()).foregroundStyle(Theme.muted)
                         Text(split.closesDay >= store.day ? "Closes day \(split.closesDay + 1) · arrives day \(split.arrivesDay + 1)" : "Closed · arrives day \(split.arrivesDay + 1)")
-                            .font(.caption.monospaced()).foregroundStyle(Theme.cyan)
+                            .font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
                         if split.closesDay >= store.day, limit > 0 {
                             HStack {
                                 Stepper("\(n) box\(n == 1 ? "" : "es") · \(money(split.pricePerBox * Double(n)))", value: Binding(get: { n }, set: { boxes[split.id] = $0 }), in: 1...max(1, limit))
@@ -205,11 +204,10 @@ struct CaseSplitsView: View {
                             }
                             HStack {
                                 Button("Take \(n)") { message = store.joinSplit(split.id, boxes: n) ?? "You are in. The boxes arrive on day \(split.arrivesDay + 1)." }
-                                    .primaryButton()
-                                    .controlSize(.small)
+                                    .buttonStyle(PillStyle(prominent: true))
                                     .disabled(!store.canAffordBuy(split.pricePerBox * Double(n)))
                                 if split.mine == 0 {
-                                    Button("Pass") { store.declineSplit(split.id) }.buttonStyle(.bordered).controlSize(.small)
+                                    Button("Pass") { store.declineSplit(split.id) }.buttonStyle(PillStyle())
                                 }
                             }
                         }
@@ -261,7 +259,7 @@ struct ConsignSheet: View {
                                     Text(card.grade.map { "\(card.print.name) \($0.label)" } ?? card.print.name).foregroundStyle(Theme.text).lineLimit(1)
                                     Spacer()
                                     Text("\(money(card.seenRealPrice * percent / 100)) · you get \(money(card.seenRealPrice * percent / 100 * (1 - cut)))")
-                                        .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                        .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                                 }
                                 if store.hasSalesAnalytics {
                                     ProfitLine(net: card.seenRealPrice * percent / 100 * (1 - cut), paid: card.paid)

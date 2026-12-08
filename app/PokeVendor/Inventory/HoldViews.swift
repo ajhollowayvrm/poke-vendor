@@ -81,11 +81,11 @@ struct HoldSection: View {
                     content()
                     HStack {
                         Text("Since day \(since + 1) · \(money(start)) → \(money(now))")
-                            .font(.caption.monospaced())
+                            .font(.caption.monospacedDigit())
                             .foregroundStyle(Theme.muted)
                         Spacer()
                         Text(HoldChange.text(now - start, share: start > 0 ? (now - start) / start : 0))
-                            .font(.caption.monospaced())
+                            .font(.caption.monospacedDigit())
                             .foregroundStyle(HoldChange.color(now - start))
                     }
                 }

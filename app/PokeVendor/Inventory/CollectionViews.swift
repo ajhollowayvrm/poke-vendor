@@ -169,10 +169,10 @@ struct StartMasterSetSheet: View {
                     Text(set.name).font(.subheadline.weight(.medium)).lineLimit(1)
                     Spacer()
                     Text("\(have) of \(set.prints)")
-                        .font(.subheadline.monospaced().weight(.semibold))
+                        .font(.subheadline.monospacedDigit().weight(.semibold))
                         .foregroundStyle(have > 0 ? Theme.cyan : Theme.muted)
                 }
-                Text("\(set.series) · \(set.year)").font(.caption).foregroundStyle(Theme.muted)
+                Text("\(set.series) · \(String(set.year))").font(.caption).foregroundStyle(Theme.muted)
                 if have > 0 {
                     ProgressView(value: Double(have), total: Double(max(set.prints, 1))).tint(Theme.cyan)
                 }
@@ -199,7 +199,7 @@ struct MasterSetRow: View {
             ProgressView(value: Double(progress.have), total: Double(max(progress.total, 1)))
                 .tint(progress.complete ? Theme.green : Theme.cyan)
             Text("\(progress.have) of \(progress.total) prints")
-                .font(.caption.monospaced())
+                .font(.caption.monospacedDigit())
                 .foregroundStyle(Theme.muted)
         }
     }
@@ -246,6 +246,7 @@ struct MasterSetDetailView: View {
                         store.addToMasterSet(Set(spareList.map(\.id)))
                         store.addBulkToMasterSet(bulkList)
                     }
+                    Button("Cancel", role: .cancel) {}
                 } message: {
                     Text(addAllMessage(spareList, bulk: bulkList.count))
                 }
@@ -291,6 +292,7 @@ struct MasterSetDetailView: View {
                             store.stopMasterSet(slug)
                             if !nav.path.isEmpty { nav.path.removeLast() }
                         }
+                        Button("Cancel", role: .cancel) {}
                     } message: {
                         Text(stopMessage(cards: filled.count))
                     }
@@ -465,7 +467,7 @@ struct ShowcaseSection: View {
                                     .shadow(color: Theme.cyan.opacity(0.35), radius: 10)
                                 Text(card.print.name).font(.subheadline.weight(.medium)).lineLimit(1)
                                 Text(card.grade?.label ?? card.condition.wear.short)
-                                    .font(.caption.monospaced()).foregroundStyle(Theme.cyan)
+                                    .font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
                                 Text(money(store.showcasePrice(card))).font(.subheadline.monospaced().weight(.semibold))
                                 Text("mkt \(quoteText(card.seen, spread: card.quoteSpread))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                             }

@@ -59,6 +59,7 @@ struct GoView: View {
                             titleVisibility: .visible, presenting: meetChoice) { kind in
             Button("Set up a spot and deal") { goToMeet(kind, browse: false) }
             Button("Just browse") { goToMeet(kind, browse: true) }
+            Button("Cancel", role: .cancel) {}
         } message: { _ in
             Text("Just browse: no spot. Pack a bag, look through other people's binders, and buy or trade. Nothing of yours is for sale.")
         }
@@ -69,6 +70,7 @@ struct GoView: View {
             if store.fleaBlock(table: false) == nil {
                 Button("Walk in and browse · \(money(Balance.fleaParking)) parking") { goToFlea(table: false) }
             }
+            Button("Cancel", role: .cancel) {}
         }
     }
 
@@ -172,10 +174,10 @@ struct GoView: View {
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(here ? "You are here" : "\(formatHours(d.hours)) · \(money(d.cost))").font(.caption.monospaced())
+                    Text(here ? "You are here" : "\(formatHours(d.hours)) · \(money(d.cost))").font(.caption.monospacedDigit())
                         .foregroundStyle(block == nil ? Theme.cyan : Theme.muted)
                     if !here {
-                        Text("arrive \(GameStore.clock(arrive ?? store.data.hour + d.hours))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                        Text("arrive \(GameStore.clock(arrive ?? store.data.hour + d.hours))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                     }
                 }
             }

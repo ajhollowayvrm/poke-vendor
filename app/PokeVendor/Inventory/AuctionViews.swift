@@ -77,7 +77,7 @@ struct AuctionConsignSheet: View {
                                     Text(h.rawValue).font(.subheadline.weight(.semibold))
                                     Text(h.blurb).font(.caption).foregroundStyle(Theme.muted)
                                     Text("Seller fee \(percent(store.auctionSellerFee(h, value: market))) · buyer's premium \(percent(h.buyerPremium)) · auction day \(store.nextAuctionDay(h, after: store.day) + 1)")
-                                        .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                        .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                                     if let hBlock { Text(hBlock).font(.caption).foregroundStyle(Theme.orange) }
                                 }
                                 Spacer()

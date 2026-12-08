@@ -34,7 +34,7 @@ struct CutLine: View {
             Text(label).foregroundStyle(Theme.muted)
             Text(text)
         }
-        .font(.caption.monospaced())
+        .font(.caption.monospacedDigit())
         .lineLimit(1)
         .fixedSize()
     }

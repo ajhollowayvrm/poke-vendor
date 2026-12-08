@@ -14,13 +14,12 @@ struct PullListBox: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("\(store.contact(p.contactID)?.name ?? "A regular") · \(p.name)").font(.subheadline).lineLimit(2)
                         Text("Every \(p.cycle / 7) weeks · next \(GameCalendar.date(p.nextDay).text)\(p.misses > 0 ? " · missed \(p.misses)" : "")")
-                            .font(.caption.monospaced())
+                            .font(.caption.monospacedDigit())
                             .foregroundStyle(p.misses > 0 ? Theme.orange : Theme.muted)
                     }
                     Spacer()
                     Button("End", role: .destructive) { store.endPull(p.id) }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
+                        .buttonStyle(PillStyle())
                 }
             }
             HStack {

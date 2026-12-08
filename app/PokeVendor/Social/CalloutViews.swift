@@ -23,14 +23,14 @@ struct CalloutCard: View {
                 Spacer()
                 if callout.receipts { Tag(text: "RECEIPTS", color: Theme.orange) } else { Tag(text: "NO PROOF YET", color: Theme.muted) }
             }
-            Text(store.name(of: callout.accuser)).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+            Text(store.name(of: callout.accuser)).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             Text(callout.text).font(.subheadline)
             ProgressView(value: min(100, max(0, callout.heat)), total: 100)
                 .tint(heatColor)
                 .animation(.easeOut(duration: 0.4), value: callout.heat)
             Text("Heat \(Int(callout.heat)) · \(callout.reason)").font(.caption).foregroundStyle(Theme.muted)
             if let reply = callout.reply, let day = callout.replyDay {
-                Text("\(reply.label) · day \(day + 1)").font(.caption.monospaced()).foregroundStyle(Theme.cyan)
+                Text("\(reply.label) · day \(day + 1)").font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
             }
             if callout.fallFrom == nil, let onReply {
                 Button { onReply(callout.id) } label: { Text("Reply").frame(maxWidth: .infinity) }
@@ -188,11 +188,10 @@ struct RivalCalloutBox: View {
                         Text(r.name).font(.subheadline.weight(.medium))
                         Text(r.kind == .creator ? "Creator" : "Flipper").font(.caption).foregroundStyle(Theme.muted)
                         Spacer()
-                        Text("Proof: \(proof)").font(.caption.monospaced()).foregroundStyle(proof > 0 ? Theme.green : Theme.muted)
+                        Text("Proof: \(proof)").font(.caption.monospacedDigit()).foregroundStyle(proof > 0 ? Theme.green : Theme.muted)
                     }
                     Button("Call out") { target = r.id }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
+                        .buttonStyle(PillStyle())
                         .disabled(block != nil)
                     if let block { Text(block).font(.caption).foregroundStyle(Theme.muted) }
                 }

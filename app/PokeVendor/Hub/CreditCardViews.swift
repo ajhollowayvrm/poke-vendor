@@ -55,7 +55,7 @@ struct CreditCardBox: View {
                         .disabled(cash < 0.01)
                 }
                 Text("Payments come from \(from == .business ? "the business account" : "your cash"): \(money(cash)).")
-                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text("AUTOPAY").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
@@ -117,8 +117,7 @@ struct CreditCardBox: View {
                             Spacer()
                             if offer.block == nil {
                                 Button("Upgrade") { store.upgradeCard(offer.tier) }
-                                    .buttonStyle(.bordered)
-                                    .controlSize(.small)
+                                    .buttonStyle(PillStyle())
                             }
                         }
                         Text("\(offer.tier.rewardText). \(percent(offer.tier.apr)) APR, limit \(money(offer.limit))\(offer.tier.annualFee > 0 ? ", \(money(offer.tier.annualFee)) a year" : ", no annual fee").")

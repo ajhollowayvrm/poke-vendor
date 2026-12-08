@@ -65,15 +65,14 @@ struct ShowDayView: View {
                     }
                     Spacer()
                     Button("Later") { withAnimation { session.justBought = nil } }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(PillStyle())
                     if !item.isCase {
                         Button("Rip it now") {
                             if let ready = session.ripJustBought() { rip = RipSession(items: [ready]) }
                         }
-                        .primaryButton()
+                        .buttonStyle(PillStyle(prominent: true))
                     }
                 }
-                .controlSize(.small)
                 .padding(12)
                 .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.cyan.opacity(0.5)))
@@ -167,14 +166,14 @@ struct ShowDayView: View {
             }
             if !session.trades.isEmpty || !session.sold.isEmpty {
                 Text("Profit: sales \(signedMoney(session.salesProfit)) · trades \(signedMoney(session.tradeTotal)) · result \(signedMoney(session.showResult))")
-                    .font(.caption.monospaced())
+                    .font(.caption.monospacedDigit())
                     .foregroundStyle(session.showResult >= 0 ? Theme.green : Theme.orange)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             // Walk-ins who grab something small and pay while you handle the counter (docs/39-store-shift.md).
             if session.venue.kind == .store, session.registerCount > 0 {
                 Text("Register · \(session.registerCount) small sale\(session.registerCount == 1 ? "" : "s") · \(money(session.registerTotal))")
-                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
         }
         .padding(16)

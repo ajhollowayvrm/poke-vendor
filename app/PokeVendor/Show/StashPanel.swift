@@ -61,7 +61,7 @@ struct StashPanel: View {
             }
             if !chosen.isEmpty {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("\(Int(percent))% of market").font(.subheadline.monospaced())
+                    Text("\(Int(percent))% of market").font(.subheadline.monospacedDigit())
                     Spacer()
                     Text(money(price)).font(.headline.monospaced()).contentTransition(.numericText())
                 }

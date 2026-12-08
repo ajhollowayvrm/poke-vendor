@@ -65,19 +65,19 @@ struct SaleReceiptView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
-                        Text(allLater ? "COMES LATER" : "YOU GOT").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        Text(allLater ? "COMES LATER" : "YOU GOT").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         Spacer()
                         Text(money(allLater ? later : cashNow)).font(.subheadline.monospaced())
                     }
                     if later > 0, !allLater {
                         HStack {
-                            Text("COMES LATER").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            Text("COMES LATER").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                             Spacer()
                             Text(money(later)).font(.subheadline.monospaced())
                         }
                     }
                     HStack(alignment: .firstTextBaseline) {
-                        Text("PROFIT").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        Text("PROFIT").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         Spacer()
                         RollingMoney(value: shownProfit, signed: true)
                             .font(.largeTitle.monospaced().weight(.semibold))
@@ -172,7 +172,7 @@ struct SaleReceiptView: View {
                     .foregroundStyle(r.profit >= 0 ? Theme.green : Theme.orange)
             }
             Text(r.venue).font(.caption).foregroundStyle(Theme.muted)
-            Text(detail(r)).font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+            Text(detail(r)).font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
         }
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)

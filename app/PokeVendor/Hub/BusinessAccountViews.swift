@@ -68,7 +68,7 @@ struct AccountsLine: View {
                 Text("Cash \(money(store.cash))")
             }
         }
-        .font(.caption.monospaced())
+        .font(.caption.monospacedDigit())
     }
 }
 
@@ -120,7 +120,7 @@ struct BillsBox: View {
                         Spacer()
                         VStack(alignment: .trailing, spacing: 2) {
                             Text(money(bill.amount)).font(.subheadline.monospaced().weight(.semibold))
-                            Text(due(bill)).font(.caption.monospaced()).foregroundStyle(bill.urgent ? Theme.orange : Theme.muted)
+                            Text(due(bill)).font(.caption.monospacedDigit()).foregroundStyle(bill.urgent ? Theme.orange : Theme.muted)
                         }
                     }
                     if let payment = bill.payment {
@@ -128,9 +128,8 @@ struct BillsBox: View {
                         Button("Pay \(money(bill.amount)) now\(store.hasBusinessAccount ? (from == .business ? " from the business" : " from yours") : "")") {
                             note = store.payWalletBill(payment, from: from) ? nil : "That account cannot cover \(money(bill.amount))."
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(PillStyle())
                         .tint(bill.urgent ? Theme.orange : Theme.cyan)
-                        .controlSize(.small)
                         // A grading bill follows the card rules (payGradingBill). Taxes and distributor bills are cash only.
                         .disabled({
                             if case .grading = payment { return !store.canPay(bill.amount, from: from) }

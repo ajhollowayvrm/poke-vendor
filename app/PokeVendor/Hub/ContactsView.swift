@@ -35,11 +35,11 @@ struct ContactsView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(store.reputationName).font(.title2.bold())
                 Spacer()
-                Text("\(points) pts").font(.subheadline.monospaced())
+                Text("\(points) pts").font(.subheadline.monospacedDigit())
             }
             if let next {
                 ProgressView(value: Double(points - floor), total: Double(next - floor)).tint(Theme.cyan)
-                Text("\(next - points) to \(ReputationTier.names[tier + 1])").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                Text("\(next - points) to \(ReputationTier.names[tier + 1])").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
             Text("Fair deals raise it, and paying fair to a seller who does not know what they have raises it most. Scams that come out, fakes, and missed show days lower it. Strangers read it: they pay a little more, ask a little less, and more sellers come to your table.")
                 .font(.caption)
@@ -76,12 +76,11 @@ struct ContactsView: View {
                         Text("mkt \(quoteText(item.goods.seen(item.market), spread: item.goods.quoteSpread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                         HStack(spacing: 8) {
                             Button("Hold it for me") { store.answerOffer(item.id, hold: true) }
-                                .primaryButton()
+                                .buttonStyle(PillStyle(prominent: true))
                                 .tint(Theme.green)
                             Button("No thanks") { store.answerOffer(item.id, hold: false) }
-                                .buttonStyle(.bordered)
+                                .buttonStyle(PillStyle())
                         }
-                        .controlSize(.small)
                     }
                     .padding(.vertical, 4)
                 }
@@ -197,6 +196,7 @@ struct ContactsView: View {
 private struct ContactRow: View {
     @Environment(GameStore.self) private var store
     let contact: Contact
+    @State private var confirmRemove = false
 
     var body: some View {
         let points = store.points(of: contact)
@@ -222,19 +222,25 @@ private struct ContactRow: View {
         }
         .padding(12)
         .overlay(alignment: .bottom) { Rectangle().fill(Theme.line).frame(height: 1) }
+        .confirmationDialog("Remove \(contact.name) from the book?", isPresented: $confirmRemove, titleVisibility: .visible) {
+            Button("Remove", role: .destructive) { store.unregister(contact.id) }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("You must reach their standing level again to add them back.")
+        }
     }
 
     @ViewBuilder
     private var bookAction: some View {
         if contact.inBook {
-            Button("Remove from the book", role: .destructive) { store.unregister(contact.id) }
-                .buttonStyle(.borderless)
-                .font(.caption)
+            Button(role: .destructive) { confirmRemove = true } label: {
+                Text("Remove from the book").font(.caption).frame(minHeight: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
         } else if store.canRegister(contact) {
             Button { store.register(contact.id) } label: { Label("Add to the contact book", systemImage: "plus") }
-                .primaryButton()
+                .buttonStyle(PillStyle(prominent: true))
                 .tint(Theme.green)
-                .controlSize(.small)
         } else {
             let familiar = StandingLevel(points: store.points(of: contact)).rank >= Balance.registerLevel.rank
             Text(familiar ? "Your contact book is full." : "Reach \(Balance.registerLevel.rawValue) to ask for their number.")
@@ -278,7 +284,7 @@ struct AddWantSheet: View {
                 Picker("Set", selection: $setSlug) {
                     Text("Any set").tag("")
                     ForEach(SetLibrary.index.reversed(), id: \.slug) { info in
-                        Text("\(info.name) (\(info.year))").tag(info.slug)
+                        Text("\(info.name) (\(String(info.year)))").tag(info.slug)
                     }
                 }
             }

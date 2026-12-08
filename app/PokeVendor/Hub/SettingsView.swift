@@ -28,7 +28,7 @@ struct SettingsView: View {
                     HStack {
                         Label("Upgrades", systemImage: "wrench.and.screwdriver")
                         Spacer()
-                        Text("\(store.upgradesOwned) owned").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        Text("\(store.upgradesOwned) owned").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         Image(systemName: "chevron.right").foregroundStyle(Theme.muted)
                     }
                 }
@@ -58,7 +58,7 @@ struct SettingsView: View {
                 HStack {
                     Text("Played")
                     Spacer()
-                    Text("Day \(store.day + 1) · Week \(store.week)").font(.subheadline.monospaced()).foregroundStyle(Theme.muted)
+                    Text("Day \(store.day + 1) · Week \(store.week)").font(.subheadline.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
                 link("Rented space", icon: "square.grid.2x2", detail: store.data.rentals.isEmpty ? nil : "\(store.data.rentals.count) rented", to: .rentals)
                 link("Vending machines", icon: "cabinet", detail: store.machines.isEmpty ? nil : "\(store.machines.filter { $0.host != nil }.count) placed", to: .vending)
@@ -122,8 +122,9 @@ struct SettingsView: View {
                 store.resetSave()
                 nav.path = []
             }
+            Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Day \(store.day + 1) (\(store.date.text), \(store.date.year)), \(money(store.cash)) cash. The new run starts on Monday, January 1. You cannot undo this.")
+            Text("Day \(store.day + 1) (\(store.date.text), \(String(store.date.year))), \(money(store.cash)) cash. The new run starts on Monday, January 1. You cannot undo this.")
         }
         .scrollContentBackground(.hidden)
         .background(Theme.background.ignoresSafeArea())
@@ -206,8 +207,7 @@ struct StopRuleSheet: View {
                                 let set = picked.union(ladder.orHigher(entry))
                                 store.setStopEntries(ladder.entries.filter { set.contains($0) }, for: slug)
                             }
-                            .buttonStyle(.bordered)
-                            .controlSize(.small)
+                            .buttonStyle(PillStyle())
                             .font(.caption)
                         }
                     }

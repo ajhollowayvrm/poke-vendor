@@ -282,6 +282,7 @@ struct InventoryView: View {
                     .confirmationDialog("Opening loses \(money(premium)) of case premium. You cannot close the cases again.",
                                         isPresented: $confirmOpenAll, titleVisibility: .visible) {
                         Button("Open all cases", role: .destructive) { openAll(cases.map(\.id)) }
+                        Button("Cancel", role: .cancel) {}
                     }
                 }
             }
@@ -296,6 +297,7 @@ struct InventoryView: View {
                     .confirmationDialog("Move \(losers.count) card\(losers.count == 1 ? "" : "s") to bulk?", isPresented: $confirmBulk,
                                         titleVisibility: .visible) {
                         Button("Move to bulk") { store.moveToBulk(Set(store.unprofitableRaw.map(\.id))) }
+                        Button("Cancel", role: .cancel) {}
                     } message: {
                         Text("These cards make no money on TCGplayer after the fees and the shipping.")
                     }
@@ -440,7 +442,7 @@ struct InventoryView: View {
             switch tab {
             case .sealed, .raw, .slabs:
                 Text("\(chosen.count) selected")
-                    .font(.caption.monospaced())
+                    .font(.caption.monospacedDigit())
                     .foregroundStyle(Theme.muted)
                 ItemActions(kind: tab == .sealed ? .sealed : tab == .raw ? .raw : .slab, ids: chosen,
                             present: present, done: finishSelecting) { EmptyView() }
@@ -853,6 +855,7 @@ struct ItemActions<Extra: View>: View {
                     .confirmationDialog(ids.count == 1 ? "Crack this slab?" : "Crack \(ids.count) slabs?", isPresented: $confirmCrack,
                                         titleVisibility: .visible) {
                         Button("Crack", role: .destructive) { run { store.crack(ids) } }
+                        Button("Cancel", role: .cancel) {}
                     } message: {
                         Text("The grade is gone for good. The card goes back to Raw. Rarely, the case breaks badly and nicks the card.")
                     }
@@ -899,6 +902,7 @@ struct ItemActions<Extra: View>: View {
                             store.save()
                         }
                     }
+                    Button("Cancel", role: .cancel) {}
                 } message: {
                     Text(store.breakMessage(breakable, skipped: items.count - breakable.count))
                 }
@@ -961,6 +965,7 @@ struct ItemActions<Extra: View>: View {
                         run { ProtectShows.shared.protect(ids, with: choice, store: store) }
                     }
                 }
+                Button("Cancel", role: .cancel) {}
             } message: {
                 Text(protectMessage(choices))
             }
@@ -1018,7 +1023,7 @@ struct GradingBillsBox: View {
                 }
             }
             Text("Total due \(money(total)). You have \(money(store.cash)).")
-                .font(.caption.monospaced())
+                .font(.caption.monospacedDigit())
                 .foregroundStyle(store.canAfford(total) ? Theme.muted : Theme.orange)
             Text("PSA bills when the grades come back, and charges your cash when it covers the bill. Keep a reserve, or PSA holds the slabs until you pay.")
                 .font(.caption2)
@@ -1153,7 +1158,7 @@ struct SealedRow: View {
         } price: {
             VStack(alignment: .trailing, spacing: 3) {
                 Text(quoteText(market * Double(count), spread: item.quoteSpread)).font(.subheadline.monospaced().weight(.semibold))
-                Text("paid \(money(paid ?? item.paid))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                Text("paid \(money(paid ?? item.paid))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
         }
     }
@@ -1216,7 +1221,7 @@ struct CardRow: View {
                     Text(signedMoney(gain)).font(.caption.monospaced())
                         .foregroundStyle(gain >= 0 ? Theme.green : Theme.orange)
                 } else {
-                    Text("pulled").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text("pulled").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
             }
         }
@@ -1263,7 +1268,7 @@ struct BulkRow: View {
                     if group.isBoxed { Tag(text: "BOXED", color: Theme.muted) }
                 }
                 Text("\(group.cards.count) card\(group.cards.count == 1 ? "" : "s") · \(group.moved ? "moved" : "rip") on day \(group.day + 1)")
-                    .font(.caption.monospaced())
+                    .font(.caption.monospacedDigit())
                     .foregroundStyle(Theme.muted)
                     .lineLimit(1)
             }
@@ -1314,7 +1319,7 @@ struct PsaBoxBanner: View {
         DetailBox(title: "Grading box · \(box.count) card\(box.count == 1 ? "" : "s")") {
             Text("Cards in the box stay home. Send them to any grader, at any level.").font(.caption).foregroundStyle(Theme.muted)
             HStack {
-                Text("PSA Value Bulk · \(min(box.count, need)) of \(need)").font(.caption.monospaced())
+                Text("PSA Value Bulk · \(min(box.count, need)) of \(need)").font(.caption.monospacedDigit())
                 ProgressView(value: Double(min(box.count, need)), total: Double(need)).tint(Theme.cyan)
             }
             if let tier {

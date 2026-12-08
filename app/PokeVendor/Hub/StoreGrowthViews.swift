@@ -18,7 +18,7 @@ struct StoreCreditBox: View {
             }
             if let next = store.nextCreditExpiry {
                 Text("The oldest credit, \(money(next.amount)), expires on day \(next.day + 1).")
-                    .font(.caption.monospaced())
+                    .font(.caption.monospacedDigit())
                     .foregroundStyle(Theme.cyan)
             }
             Text("Store credit expires \(Balance.creditExpiryDays / 7) weeks after the store gives it. Customers use the oldest credit first. Credit that expires is a gain for the store: the store does not owe it any more.")
@@ -82,13 +82,13 @@ struct StoreConsignmentBox: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(card.name).font(.subheadline)
                             Text("day \(card.dayIn + 1) · back to the owner on day \(card.dayIn + Balance.ownConsignDays + 1)")
-                                .font(.caption2.monospaced())
+                                .font(.caption2.monospacedDigit())
                                 .foregroundStyle(Theme.muted)
                         }
                         Spacer()
                         VStack(alignment: .trailing, spacing: 2) {
                             Text(money(store.storePrice(card.market))).font(.subheadline.monospaced())
-                            Text("mkt \(money(card.market))").font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                            Text("mkt \(money(card.market))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                         }
                     }
                     .padding(.vertical, 2)
@@ -123,8 +123,7 @@ struct StoreSpaceBox: View {
                         }
                         Spacer()
                         Button(money(step.cost)) { store.upgradeSpace() }
-                            .primaryButton()
-                            .controlSize(.small)
+                            .buttonStyle(PillStyle(prominent: true))
                             .disabled(!store.canUpgradeSpace)
                     }
                 } else {

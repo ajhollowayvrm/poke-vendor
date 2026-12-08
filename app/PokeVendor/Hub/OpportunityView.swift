@@ -27,7 +27,7 @@ struct OpportunityView: View {
                     DetailBox(title: "The offer") {
                         Text(o.detail).font(.subheadline)
                         HStack {
-                            Text(o.day == store.day ? "Today only" : "Tomorrow only").font(.caption.monospaced()).foregroundStyle(Theme.cyan)
+                            Text(o.day == store.day ? "Today only" : "Tomorrow only").font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
                             if o.hours > 0 {
                                 Text("· \(formatHours(o.hours))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                             }
@@ -94,10 +94,10 @@ struct CampView: View {
                 .font(.subheadline)
                 .foregroundStyle(Theme.muted)
             if haul.success, let chain = haul.store {
-                Text(store.limitText(chain)).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                Text(store.limitText(chain)).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 if let hint = store.heatHint(chain) { Text(hint).font(.caption).foregroundStyle(Theme.orange) }
             } else if haul.success {
-                Text("Limit \(Balance.machineLimit) of each product. The machine does not track you.").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                Text("Limit \(Balance.machineLimit) of each product. The machine does not track you.").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
             if let notice = store.retailNotice { Banner(text: notice, color: Theme.orange) }
             ScrollView {
@@ -128,8 +128,7 @@ struct CampView: View {
                                     store.buyShelf(item, at: chain, credit: false)
                                 }
                             }
-                            .primaryButton()
-                            .controlSize(.small)
+                            .buttonStyle(PillStyle(prominent: true))
                             .disabled(left == 0 || allowed == 0 || !store.canAfford(item.price))
                         }
                         .padding(10)

@@ -157,7 +157,7 @@ struct CaseOpenSheet: View {
             .frame(height: 190)
             Text("Drag along the tape to cut it.").font(.subheadline).foregroundStyle(Theme.muted)
             Button("Cut") { cut() }
-                .buttonStyle(.bordered)
+                .buttonStyle(PillStyle())
         }
     }
 
@@ -171,8 +171,8 @@ struct CaseOpenSheet: View {
     private var label: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(product?.name ?? "").font(.caption.weight(.bold)).lineLimit(2)
-            Text("QTY \(units)").font(.caption2.monospaced())
-            Text("PKU-\(PriceCycle.hash(productID ?? "") % 100_000)").font(.caption2.monospaced())
+            Text("QTY \(units)").font(.caption2.monospacedDigit())
+            Text(verbatim: "PKU-" + String(format: "%05d", PriceCycle.hash(productID ?? "") % 100_000)).font(.caption2.monospacedDigit())
             if resealHint || knownFake { Tag(text: "RESEALED", color: Theme.orange) }
         }
         .foregroundStyle(.black)

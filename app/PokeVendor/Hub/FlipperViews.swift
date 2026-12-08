@@ -124,7 +124,7 @@ struct RivalsBox: View {
                             Text(r.name).font(.subheadline)
                             Text(r.handle).font(.caption).foregroundStyle(Theme.muted)
                             Spacer()
-                            Text(mood.0).font(.caption.monospaced()).foregroundStyle(mood.1)
+                            Text(mood.0).font(.caption.monospacedDigit()).foregroundStyle(mood.1)
                         }
                         Text(r.kind == .creator ? "Creator" : "Flipper · " + r.homeStores.map(\.rawValue).joined(separator: ", "))
                             .font(.caption).foregroundStyle(Theme.muted)
@@ -177,12 +177,11 @@ struct RestockAlertsBox: View {
                         message = "You cannot pay the fee now."
                     }
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
+                .buttonStyle(PillStyle())
                 .disabled(tier == current && (tier != .oneChain || store.data.retail.alertStore == chain))
                 Spacer()
                 Text("Now: \(current.name)\(current == .oneChain ? " · \(store.data.retail.alertStore?.rawValue ?? "")" : "")")
-                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
         }
         .padding(.vertical, 4)

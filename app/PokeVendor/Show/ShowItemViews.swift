@@ -22,7 +22,7 @@ struct ItemLine: View {
                 if let c = item.condition {
                     RawLooks(condition: c)
                 } else {
-                    Text(item.detail).font(.caption.monospaced()).foregroundStyle(Theme.muted).lineLimit(1)
+                    Text(item.detail).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted).lineLimit(1)
                 }
             }
         }

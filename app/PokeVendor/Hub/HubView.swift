@@ -225,7 +225,7 @@ struct HubView: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 Text(GameStore.clock(store.data.hour)).font(.title3.monospaced().weight(.semibold))
-                Text("\(formatHours(store.hoursLeft)) free today").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                Text("\(formatHours(store.hoursLeft)) free today").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
         }
         .padding(.top, 8)
@@ -849,10 +849,10 @@ struct HubView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         if let job = store.job {
                             Text(store.isWorkDay ? (store.dayOffReason ?? "Work 9 AM – 5 PM") : "Day off").font(.subheadline.weight(.medium))
-                            Text("\(job.title) · payday Friday \(money(job.weeklyPay))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            Text("\(job.title) · payday Friday \(money(job.weeklyPay))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         } else {
                             Text("No job").font(.subheadline.weight(.medium)).foregroundStyle(Theme.orange)
-                            Text("The job board is open").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            Text("The job board is open").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         }
                     }
                     Spacer()
@@ -865,13 +865,12 @@ struct HubView: View {
             if store.isWorkDay, store.worksToday, store.data.hour < Balance.workStart {
                 HStack(spacing: 8) {
                     Button("Call in sick (\(store.data.sickDaysLeft))") { store.callInSick() }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(PillStyle())
                         .disabled(store.data.sickDaysLeft == 0)
                     Button("Skip work") { _ = store.skipWork() }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(PillStyle())
                         .tint(Theme.orange)
                 }
-                .controlSize(.small)
             }
             Divider().overlay(Theme.line)
         }
@@ -892,10 +891,9 @@ struct HubView: View {
                         Text("\(o.buyer) offers \(Int(o.offer / max(o.listPrice, 0.01) * 100))% of your \(money(o.listPrice)). Meetup \(o.meetupDay == store.day ? "today" : "on day \(o.meetupDay + 1)") · 1 hour · cash.")
                             .font(.caption).foregroundStyle(Theme.muted)
                         HStack {
-                            Button("Accept") { store.acceptFBOffer(o.id) }.primaryButton()
-                            Button("Decline") { store.declineFBOffer(o.id) }.buttonStyle(.bordered)
+                            Button("Accept") { store.acceptFBOffer(o.id) }.buttonStyle(PillStyle(prominent: true))
+                            Button("Decline") { store.declineFBOffer(o.id) }.buttonStyle(PillStyle())
                         }
-                        .controlSize(.small)
                     }
                     .padding(.vertical, 4)
                 }
@@ -975,11 +973,11 @@ struct HubView: View {
                     Button { confirmLockUp = true } label: {
                         Text("Lock up today").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(PillStyle())
                     .tint(Theme.orange)
-                    .controlSize(.small)
                     .confirmationDialog("Lock up \(shop.name) today?", isPresented: $confirmLockUp, titleVisibility: .visible) {
                         Button("Lock up", role: .destructive) { store.asBusiness { _ = store.lockUp() } }
+                        Button("Cancel", role: .cancel) {}
                     } message: {
                         Text(store.lockUpWarning)
                     }
@@ -1019,6 +1017,7 @@ struct HubView: View {
                             titleVisibility: .visible, presenting: meetChoice) { kind in
             Button("Set up a spot and deal") { goToMeet(kind, browse: false) }
             Button("Just browse") { goToMeet(kind, browse: true) }
+            Button("Cancel", role: .cancel) {}
         } message: { _ in
             Text("Just browse: no spot. Pack a bag, look through other people's binders, and buy or trade. Nothing of yours is for sale.")
         }
@@ -1043,6 +1042,7 @@ struct HubView: View {
                 if store.fleaBlock(table: false) == nil {
                     Button("Walk in and browse · \(money(Balance.fleaParking)) parking") { goToFlea(table: false) }
                 }
+                Button("Cancel", role: .cancel) {}
             } message: {
                 Text(store.fleaBlock(table: true).map { "Table: \($0)." } ?? "Many casual buyers and kids with small budgets. Some sellers clear out old cards and bulk.")
             }
@@ -1112,7 +1112,7 @@ private struct NightCurtain: View {
                     .foregroundStyle(Theme.text)
                     .contentTransition(.numericText())
                 Text("Day \(night.day)")
-                    .font(.subheadline.monospaced())
+                    .font(.subheadline.monospacedDigit())
                     .foregroundStyle(Theme.muted)
                     .contentTransition(.numericText())
             }

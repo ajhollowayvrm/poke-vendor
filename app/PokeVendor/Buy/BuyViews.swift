@@ -140,7 +140,7 @@ struct StoreView: View {
                 HStack {
                     Text(header).font(.caption).foregroundStyle(Theme.muted)
                     Spacer()
-                    Text(store.buyCashLabel).font(.caption.monospaced())
+                    Text(store.buyCashLabel).font(.caption.monospacedDigit())
                 }
                 if let message {
                     Banner(text: message, color: Theme.cyan)
@@ -180,6 +180,7 @@ struct StoreView: View {
             if store_ == .pokemonCenter, store.hasUpgrade(.checkoutBot) {
                 Button("Try with the bot · \(money(offer.price + offer.shipping))") { purchase(offer, bot: true) }
             }
+            Button("Cancel", role: .cancel) {}
         } message: { offer in
             Text(confirmText(offer))
         }
@@ -277,7 +278,7 @@ struct OfferRow: View {
                     .foregroundStyle(Theme.muted)
                 if let rating = offer.sellerRating, let sales = offer.sellerSales {
                     Text("Seller \(String(format: "%.1f", rating))% · \(sales) sales")
-                        .font(.caption2.monospaced())
+                        .font(.caption2.monospacedDigit())
                         .foregroundStyle(rating < 97 ? Theme.orange : Theme.muted)
                 }
                 if let note = offer.note {
@@ -288,7 +289,7 @@ struct OfferRow: View {
                     if checked {
                         CaseCheckResult(fake: offer.fake, key: offer.id)
                     } else {
-                        Button("Check the tape and label") { checked = true }.buttonStyle(.bordered).controlSize(.mini)
+                        Button("Check the tape and label") { checked = true }.buttonStyle(PillStyle())
                     }
                 }
             }
@@ -296,8 +297,7 @@ struct OfferRow: View {
             VStack(alignment: .trailing, spacing: 6) {
                 Text(money(offer.price)).font(.subheadline.monospaced().weight(.semibold))
                 Button(bought ? "Bought" : offer.store == .pokemonCenter || offer.id.hasPrefix("tgt-") ? "Try" : "Buy", action: onBuy)
-                    .primaryButton()
-                    .controlSize(.small)
+                    .buttonStyle(PillStyle(prominent: true))
                     .disabled(bought || locked)
             }
         }

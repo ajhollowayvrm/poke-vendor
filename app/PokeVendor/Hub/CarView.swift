@@ -42,7 +42,7 @@ struct CarView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(car.tier.name).font(.headline)
-                    Text(car.tier.detail).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text(car.tier.detail).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
                 Spacer()
                 Image(systemName: "car.side").font(.title2).foregroundStyle(store.carUsable ? Theme.cyan : Theme.orange)
@@ -64,6 +64,7 @@ struct CarView: View {
                 .controlSize(.regular)
                 .confirmationDialog("Scrap your \(car.tier.name.lowercased()) for \(money(p.scrap))?", isPresented: $confirmScrap, titleVisibility: .visible) {
                     Button("Scrap it", role: .destructive) { store.scrapCar() }
+                    Button("Cancel", role: .cancel) {}
                 } message: {
                     Text(store.carLoan.map { "The scrap pays part of the car loan. You still owe the rest: \(money(max(0, $0.payoff - p.scrap)))." } ?? "You will have no car.")
                 }
@@ -73,13 +74,14 @@ struct CarView: View {
             }
             if let loan = store.carLoan {
                 Text("Car loan: \(money(loan.payoff)) left · \(money(loan.payment)) every 4 weeks · \(percent(loan.apr)) APR")
-                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
             Button { confirmSell = true } label: { Text("Sell the car · \(money(store.carSaleValue))").frame(maxWidth: .infinity) }
                 .buttonStyle(.bordered)
                 .disabled(store.carSellBlock != nil)
                 .confirmationDialog("Sell your \(car.tier.name.lowercased()) for \(money(store.carSaleValue))?", isPresented: $confirmSell, titleVisibility: .visible) {
                     Button("Sell it", role: .destructive) { store.sellCar() }
+                    Button("Cancel", role: .cancel) {}
                 } message: {
                     Text(store.carLoan == nil ? "You will travel by bus or rideshare." : "The sale pays off the car loan first.")
                 }
@@ -108,7 +110,7 @@ struct CarView: View {
                 Image(systemName: "car.side").foregroundStyle(Theme.cyan).frame(width: 28)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(tier.name).font(.subheadline.weight(.semibold))
-                    Text(tier.detail).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Text(tier.detail).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     Text(tier == .beater ? "Cheap, slow, and it breaks down often." : tier == .used ? "A fair car. It breaks down now and then." : "Fast, good on gas, and it rarely breaks down.")
                         .font(.caption2).foregroundStyle(Theme.muted)
                 }
@@ -140,7 +142,7 @@ struct CarBuySheet: View {
             Form {
                 Section {
                     Text(tier.detail).font(.subheadline)
-                    Text("Price \(money(tier.price))").font(.headline.monospaced())
+                    Text("Price \(money(tier.price))").font(.headline.monospacedDigit())
                 }
                 Section("How to pay") {
                     Picker("Pay", selection: $loan) {

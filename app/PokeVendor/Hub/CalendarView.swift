@@ -120,7 +120,7 @@ struct NextShowBox: View {
                     Text("\(show.size.label) · \(show.venue)").font(.caption).foregroundStyle(Theme.muted)
                     if show.noInPrintSealed == true { NoInPrintTag() }
                     Text(days <= 0 ? "Today" : days == 1 ? "Tomorrow" : "In \(days) days · \(GameStore.weekdays[show.startDay % 7])")
-                        .font(.caption.monospaced())
+                        .font(.caption.monospacedDigit())
                         .foregroundStyle(Theme.cyan)
                 }
                 Spacer()
@@ -154,7 +154,7 @@ struct ShowDetailView: View {
                             Text("This show bans sealed product that stores sell now. Bring singles, slabs, or out-of-print sealed.")
                                 .font(.caption).foregroundStyle(Theme.orange)
                         }
-                        Text(dates(show)).font(.subheadline.monospaced()).foregroundStyle(Theme.cyan)
+                        Text(dates(show)).font(.subheadline.monospacedDigit()).foregroundStyle(Theme.cyan)
                     }
                     expectBox(show)
                     DetailBox(title: "The show") {
@@ -249,7 +249,7 @@ struct ShowDetailView: View {
                     Spacer()
                     Text(String(repeating: "★", count: stars) + String(repeating: "☆", count: 5 - stars))
                         .font(.subheadline).foregroundStyle(stars >= 4 ? Theme.green : stars <= 1 ? Theme.orange : Theme.cyan)
-                    Text(Balance.showSpenderWords[stars - 1]).font(.subheadline.monospaced())
+                    Text(Balance.showSpenderWords[stars - 1]).font(.subheadline.monospacedDigit())
                 }
             }
             let wants = (show.startDay...max(show.startDay, show.endDay)).map { TradeWant.today(venue: show.name, day: $0).label }
