@@ -14,6 +14,7 @@ struct ShortsSection: View {
     @State private var note: String?
     @State private var ending: ShortSeries?
     @State private var dexOpen = false
+    @State private var pokemonOpen = false
     @State private var keepOpen = false
 
     var body: some View {
@@ -53,6 +54,7 @@ struct ShortsSection: View {
         .onAppear { store.registerPokedex() }
         .sheet(isPresented: $starting) { StartSeriesSheet() }
         .sheet(isPresented: $dexOpen) { PokedexSheet() }
+        .sheet(isPresented: $pokemonOpen) { PokemonSetSheet() }
         .sheet(isPresented: $keepOpen) { CoolKeepSheet(sponsored: sponsored) { report($0) } }
         .sheet(isPresented: Binding(get: { recordFor != nil }, set: { if !$0 { recordFor = nil } }), onDismiss: startRecordedRip) {
             if let recordFor {
@@ -115,8 +117,16 @@ struct ShortsSection: View {
                     store.postPnLEpisode(sponsored: sponsored)
                 }
             case .masterSet:
-                if let slug = s.setSlug {
-                    let p = store.masterSetProgress(slug)
+                if s.dexPokemon != nil {
+                    let size = store.pokemonSetSize(s)
+                    let got = s.slotGot ?? [:]
+                    let new = s.slotNew ?? []
+                    ProgressView(value: Double(got.count), total: Double(max(1, size))).tint(Theme.green)
+                    Text("\(got.count) of \(size) · \(got.values.filter { $0 }.count) pulled\(new.isEmpty ? "" : " · +\(new.count) since the last episode")")
+                        .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    Button("Open the slots") { pokemonOpen = true }.font(.caption)
+                } else if let slug = s.setSlug {
+                    let p = store.chaseProgress(s, slug: slug)
                     let added = max(0, p.have - (s.lastHave ?? p.have))
                     ProgressView(value: Double(p.have), total: Double(max(1, p.total))).tint(Theme.green)
                     let packs = s.packsSinceEpisode ?? 0
@@ -244,7 +254,28 @@ struct StartSeriesSheet: View {
     @State private var chaseSlug: String?
     @State private var schedule = SeriesSchedule()
     @State private var dexGoal = "Kanto"
-    @State private var dexIRPlus = false
+    @State private var rules = ChallengeRules()
+    @State private var chasePokemon = false
+    @State private var pokemon: Int?
+
+    private var chaseSet: String? { chaseSlug ?? store.chaseableMasterSets.first?.slug }
+
+    /// Why the goal cannot start under the rules, or nil. A goal of size 0 cannot start.
+    private var goalBlock: String? {
+        switch format {
+        case .pokedex:
+            return Pokedex.goalDex(dexGoal, rules: rules).isEmpty ? "No Pokémon fits the rules." : nil
+        case .masterSet:
+            if chasePokemon {
+                guard let pokemon else { return "Pick a Pokémon." }
+                return Pokedex.slotCount(pokemon, rules: rules) == 0 ? "No card of this Pokémon fits the rules." : nil
+            }
+            guard let slug = chaseSet else { return "Start a master set first." }
+            return store.chaseSlotCount(slug, floor: rules.floor) == 0 ? "No slot of this set fits the rarity floor." : nil
+        default:
+            return nil
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -267,16 +298,16 @@ struct StartSeriesSheet: View {
                     Section {
                         Picker("Goal", selection: $dexGoal) {
                             ForEach(Pokedex.goals, id: \.self) { g in
-                                Text("\(g) · \(Pokedex.goalDex(g, irPlus: dexIRPlus).count)").tag(g)
+                                Text("\(g) · \(Pokedex.goalDex(g, rules: rules).count)").tag(g)
                             }
                         }
-                        Toggle("IR or better only", isOn: $dexIRPlus)
-                        let count = Pokedex.goalDex(dexGoal, irPlus: dexIRPlus).count
+                        ChallengeRulesFields(rules: $rules)
+                        let count = Pokedex.goalDex(dexGoal, rules: rules).count
                         let total = Pokedex.range(dexGoal).count
-                        Text("\(count) Pokémon to get\(count < total ? ", of \(total): the rest have no card of this rule in the game" : "").")
+                        Text("\(count) Pokémon to get\(count < total ? ", of \(total): the rest have no card under these rules in the game" : "").")
                             .font(.caption)
                     } footer: {
-                        Text("Get one card of each Pokémon, from today on. Pulled and bought cards both count, but a pull makes a stronger episode. Old Pokémon need old product or singles: the Pokédex shows where each one is. A bigger goal reaches more viewers and adds more fatigue. The finale is the complete Pokédex.")
+                        Text("Get one card of each Pokémon, from today on. With pulls only, a bought card does not count. Otherwise pulled and bought cards both count, but a pull makes a stronger episode. Old Pokémon need old product or singles: the Pokédex shows where each one is. A bigger goal and harder rules reach more viewers and add more fatigue. The finale is the complete Pokédex.")
                     }
                 case .coolStuff:
                     Section {
@@ -287,18 +318,34 @@ struct StartSeriesSheet: View {
                     }
                 case .masterSet:
                     Section {
-                        let sets = store.chaseableMasterSets
-                        if sets.isEmpty {
-                            Text("Start a master set first: Inventory, Master sets.").foregroundStyle(Theme.orange)
+                        Picker("Goal", selection: $chasePokemon) {
+                            Text("Set master set").tag(false)
+                            Text("Pokémon master set").tag(true)
+                        }
+                        if chasePokemon {
+                            PokemonPicker(selection: $pokemon, rules: rules)
                         } else {
-                            Picker("Set", selection: Binding(get: { chaseSlug ?? sets.first?.slug }, set: { chaseSlug = $0 })) {
-                                ForEach(sets) { p in
-                                    Text("\(SetLibrary.set(p.slug).name) · \(p.have) of \(p.total)").tag(Optional(p.slug))
+                            let sets = store.chaseableMasterSets
+                            if sets.isEmpty {
+                                Text("Start a master set first: Inventory, Master sets.").foregroundStyle(Theme.orange)
+                            } else {
+                                Picker("Set", selection: Binding(get: { chaseSlug ?? sets.first?.slug }, set: { chaseSlug = $0 })) {
+                                    ForEach(sets) { p in
+                                        Text("\(SetLibrary.set(p.slug).name) · \(p.have) of \(p.total)").tag(Optional(p.slug))
+                                    }
                                 }
                             }
                         }
+                        ChallengeRulesFields(rules: $rules, showsPromos: chasePokemon)
+                        if !chasePokemon, let slug = chaseSet {
+                            let total = MasterSet.slots(slug).count
+                            let count = store.chaseSlotCount(slug, floor: rules.floor)
+                            Text("\(count) slot\(count == 1 ? "" : "s") to fill\(count < total ? ", of \(total)" : "").").font(.caption)
+                        }
                     } footer: {
-                        Text("Post episodes on the binder. Pulled and bought cards both fill it, but a pulled card makes a stronger episode. The episode shows the packs of the set that you opened. A set close to done makes a better episode. The finale is the day the set is complete: a long video that reaches twice as far.")
+                        Text(chasePokemon
+                             ? "Get every card of one Pokémon: each print in each set, from today on. The cards stay in your Inventory. Pulled and bought cards both fill a slot, but a pulled card makes a stronger episode. The finale is the day every slot is full: a long video that reaches twice as far."
+                             : "Post episodes on the binder. With a rarity floor, only the slots at or above it count. With pulls only, only cards that you pull from today on count. Pulled and bought cards both fill the binder, but a pulled card makes a stronger episode. The episode shows the packs of the set that you opened. A set close to done makes a better episode. The finale is the day the set is complete: a long video that reaches twice as far.")
                     }
                 case .pnl:
                     Section {
@@ -313,7 +360,7 @@ struct StartSeriesSheet: View {
                     EmptyView()
                 }
                 ScheduleSection(schedule: $schedule, startDay: store.day)
-                if let block = store.seriesBlock(format) {
+                if let block = store.seriesBlock(format) ?? goalBlock {
                     Text(block).foregroundStyle(Theme.orange)
                 }
                 Text("Miss \(Balance.seriesDeadAfter) scheduled days in a row and the series dies. Ending it early costs authenticity. Each episode adds creator fatigue.")
@@ -329,16 +376,21 @@ struct StartSeriesSheet: View {
                         switch format {
                         case .ripUntil: store.startRipSeries(target: target, schedule: schedule)
                         case .masterSet:
-                            if let slug = chaseSlug ?? store.chaseableMasterSets.first?.slug { store.startMasterSetSeries(slug, schedule: schedule) }
-                        case .pokedex: store.startPokedex(goal: dexGoal, irPlus: dexIRPlus, schedule: schedule)
+                            if chasePokemon {
+                                if let pokemon { store.startPokemonMasterSet(pokemon, rules: rules, schedule: schedule) }
+                            } else if let slug = chaseSet {
+                                var chaseRules = rules
+                                chaseRules.promos = false
+                                store.startMasterSetSeries(slug, rules: chaseRules, schedule: schedule)
+                            }
+                        case .pokedex: store.startPokedex(goal: dexGoal, rules: rules, schedule: schedule)
                         case .coolStuff: store.startCoolStuff(schedule: schedule)
                         case .pnl: store.startPnL(days: days, schedule: schedule)
                         case .vlog, .reveal: break
                         }
                         dismiss()
                     }
-                    .disabled(store.seriesBlock(format) != nil || !schedule.isValid
-                              || (format == .masterSet && store.chaseableMasterSets.isEmpty))
+                    .disabled(store.seriesBlock(format) != nil || !schedule.isValid || goalBlock != nil)
                 }
             }
         }
@@ -498,7 +550,7 @@ struct PokedexSheet: View {
         NavigationStack {
             if let s = store.series(.pokedex) {
                 let got = s.dexGot ?? [:]
-                let irPlus = s.dexIRPlus == true
+                let rules = s.challengeRules
                 let all = store.pokedexGoal(s)
                 let goal = all.filter { !missingOnly || got[$0] == nil }
                 List {
@@ -511,8 +563,8 @@ struct PokedexSheet: View {
                             if let pulled = got[dex] {
                                 Text(pulled ? "pulled" : "bought").font(.caption).foregroundStyle(pulled ? Theme.green : Theme.cyan)
                             } else {
-                                let sets = Pokedex.sets(for: dex, irPlus: irPlus)
-                                Text("in \(sets.count) set\(sets.count == 1 ? "" : "s")").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                let sets = Pokedex.sets(for: dex, rules: rules)
+                                Text(sets.isEmpty ? "promo only" : "in \(sets.count) set\(sets.count == 1 ? "" : "s")").font(.caption.monospaced()).foregroundStyle(Theme.muted)
                             }
                         }
                     }

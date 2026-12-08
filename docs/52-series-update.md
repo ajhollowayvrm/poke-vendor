@@ -159,3 +159,5 @@ Like "should I open it or keep it sealed". Each episode features one sealed item
 | Pokédex quality | 0.5 + 0.2 a pulled, 0.1 a bought (≤ 1.0) + ≤ 0.4 near complete |
 | Cool Stuff keep reach | × 0.6 |
 | Master set bought card | +0.07 |
+
+The rarity floor, the promos rule, and the pulls only rule replace the IR or better switch. See [59-wheel-challenges.md](59-wheel-challenges.md).

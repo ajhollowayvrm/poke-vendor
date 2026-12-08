@@ -1,6 +1,6 @@
 # Proposal: wheel challenges for the master set chase and the Pokédex challenge
 
-**Status: proposal, approved** (2026-12-07). Phase 1 is next. AJ asked for it: "There's a format I love watching on YouTube where you start with
+**Status: proposal, approved** (2026-12-07). Phases 1 and 2 are built ([59-wheel-challenges.md](../59-wheel-challenges.md)). Phase 3 is next. AJ asked for it: "There's a format I love watching on YouTube where you start with
 either a particular in-progress masterset or a particular Pokemon (Pokédex challenge) and you're trying to finish the
 masterset or get a card for each Pokemon. Sometimes it's all IRs and SIRs, sometimes promos count etc. the extra cards
 or dupes get given away. Then you pick a random Pokemon if you're doing the Pokédex and a random amount of packs. Of
@@ -179,11 +179,11 @@ The episode line shows the wheel, for example: "Kanto Pokédex, day 12: the whee
 Each phase ends with `-test` at `TEST OK` (read `Documents/test-result.txt`), a commit straight to main, and a push.
 New save fields are optional, so an existing save keeps its series.
 
-1. **Rules.** A `ChallengeRules` struct on `ShortSeries`: rarity (any, IR+, SIR+), promos, pulls only, wheel mode,
+1. **Rules. Done 2026-12-07.** A `ChallengeRules` struct on `ShortSeries`: rarity (any, IR+, SIR+), promos, pulls only, wheel mode,
    and pack range. An old series reads `dexIRPlus` into the rarity. `tools/pokedex/build_dex.py` adds the SIR+ set
    lists and the promo cards for each Pokémon. The goal sizes come from the rules. Tests: the goal sizes under each
    rule, and an old save.
-2. **The Pokémon master set.** The goal list (every print of one Pokémon under the rules), the picker with the sizes,
+2. **The Pokémon master set. Done 2026-12-07.** The goal list (every print of one Pokémon under the rules), the picker with the sizes,
    and the binder screen. Records follow the Pokédex: after each pack, before each sale, at each episode, and at End
    Day. Test: a pull of a matching print fills its slot, and a bought card does not count with pulls only.
 3. **The wheels and the sourcing.** The spin state on the series (the day, the target, and the pack count), the spin

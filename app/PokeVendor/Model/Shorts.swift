@@ -130,6 +130,7 @@ struct ShortSeries: Codable, Identifiable, Hashable {
     /// Pokédex challenge: the goal (a region or the National Dex), the rule, the Pokémon got (true: pulled), and the
     /// Pokémon that are new since the last episode.
     var dexGoal: String?
+    /// The Pokédex rule of a series from before the rules (Model/ChallengeRules.swift). `rules` replaces it.
     var dexIRPlus: Bool?
     var dexGot: [Int: Bool]?
     var dexNew: [Int]?
@@ -137,6 +138,14 @@ struct ShortSeries: Codable, Identifiable, Hashable {
     var keptIDs: [UUID]?
     /// Master set chase: the packs of the set opened since the last episode.
     var packsSinceEpisode: Int?
+    // Added on 2026-12-07 (docs/59-wheel-challenges.md). Optional, so old saves still load.
+    /// The rules of a Pokédex challenge or a master set chase. Nil on an old series: `challengeRules` derives them.
+    var rules: ChallengeRules?
+    /// Pokémon master set (a master set chase with no set): the Pokémon, the slots got by key (true: pulled), and the
+    /// slots that are new since the last episode.
+    var dexPokemon: Int?
+    var slotGot: [String: Bool]?
+    var slotNew: [String]?
 
     /// The last day of a P&L challenge.
     var lastDay: Int { startDay + dayLimit - 1 }
@@ -263,32 +272,39 @@ extension GameStore {
     /// The sets a master set chase can start on: started in the Master sets tab, and not complete.
     var chaseableMasterSets: [MasterSetProgress] { startedMasterSets.filter { !$0.complete } }
 
-    func startMasterSetSeries(_ slug: String, schedule: SeriesSchedule = SeriesSchedule()) {
-        guard chaseableMasterSets.contains(where: { $0.slug == slug }) else { return }
-        let progress = masterSetProgress(slug)
-        var s = ShortSeries(format: .masterSet, name: "Completing the \(SetLibrary.set(slug).name) master set", startDay: data.day)
+    /// Starts a chase on a set. With a rarity floor, the chase counts only the slots at or above the floor. A set with no
+    /// slot under the floor cannot start. Promos do not apply to a set, so the rules keep them off.
+    func startMasterSetSeries(_ slug: String, rules: ChallengeRules = ChallengeRules(), schedule: SeriesSchedule = SeriesSchedule()) {
+        guard chaseableMasterSets.contains(where: { $0.slug == slug }), chaseSlotCount(slug, floor: rules.floor) > 0 else { return }
+        var s = ShortSeries(format: .masterSet, name: "Completing the \(SetLibrary.set(slug).name) master set\(rules.suffix)", startDay: data.day)
         s.setSlug = slug
-        s.binderIDs = masterSetCards.filter { $0.setSlug == slug }.map(\.id)
+        s.rules = rules
+        let progress = chaseProgress(s, slug: slug)
+        s.binderIDs = chaseCards(s, slug: slug).map(\.id)
         s.lastHave = progress.have
         s.lastValue = progress.value
         beginSeries(s, schedule: schedule, log: "Started a series: \(s.name). \(progress.have) of \(progress.total) to start.")
     }
 
-    /// The master set chase's finale is ready when the set is complete.
-    func masterSetFinaleReady(_ s: ShortSeries) -> Bool { s.setSlug.map { masterSetProgress($0).complete } ?? false }
+    /// The master set chase's finale is ready when the set is complete under the rules, or the Pokémon master set is.
+    func masterSetFinaleReady(_ s: ShortSeries) -> Bool {
+        if s.dexPokemon != nil { return pokemonSetFinaleReady(s) }
+        return s.setSlug.map { chaseProgress(s, slug: $0).complete } ?? false
+    }
 
     /// Posts today's master set episode. New cards since the last episode and their value make a better episode, and so
     /// does a set that is close to done. The completed set is the finale, a long video, and the series ends.
     @discardableResult
     func postMasterSetEpisode(sponsored: Bool = false) -> SocialPost? {
+        if series(.masterSet)?.dexPokemon != nil { return postPokemonSetEpisode(sponsored: sponsored) }
         guard let s = series(.masterSet), let slug = s.setSlug, let si = seriesIndex(.masterSet) else { return nil }
         let finale = masterSetFinaleReady(s)
-        let p = masterSetProgress(slug)
+        let p = chaseProgress(s, slug: slug)
         let added = max(0, p.have - (s.lastHave ?? p.have))
         let addedValue = max(0, p.value - (s.lastValue ?? p.value))
         let share = p.total > 0 ? Double(p.have) / Double(p.total) : 0
         // A pulled card makes a stronger episode than a bought one. An old series with no binder list counts pulls.
-        let binder = masterSetCards.filter { $0.setSlug == slug }
+        let binder = chaseCards(s, slug: slug)
         let known = Set(s.binderIDs ?? binder.map(\.id))
         let newCards = binder.filter { !known.contains($0.id) }
         let pulledNew = s.binderIDs == nil ? added : newCards.filter { $0.paid == nil }.count

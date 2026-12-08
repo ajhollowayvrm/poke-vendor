@@ -30,6 +30,7 @@ final class GameTests {
         timed("collection", collection)
         timed("shorts", shorts)
         timed("newFormats", newSeriesFormats)
+        timed("challengeRules", challengeRules)
         timed("listings", listings)
         timed("psa", psaBills)
         timed("upcharges", psaUpcharges)
@@ -2566,11 +2567,11 @@ final class GameTests {
         check(Pokedex.dex(for: "Charizard ex") == [6], "the Pokédex does not know Charizard ex")
         check(Pokedex.dex(for: "Gengar & Mimikyu GX") == [94, 778], "a TAG TEAM card does not count for both Pokémon")
         check(Pokedex.dex(for: "Ultra Ball").isEmpty, "a trainer card counts as a Pokémon")
-        check(Pokedex.goalDex("Kanto", irPlus: false).count == 151, "the Kanto goal is not 151")
-        let irKanto = Pokedex.goalDex("Kanto", irPlus: true).count
+        check(Pokedex.goalDex("Kanto", rules: ChallengeRules()).count == 151, "the Kanto goal is not 151")
+        let irKanto = Pokedex.goalDex("Kanto", rules: ChallengeRules(floor: "Illustration rare")).count
         check(irKanto > 0 && irKanto < 151, "the IR or better Kanto goal is \(irKanto)")
 
-        store.startPokedex(goal: "Kanto", irPlus: false)
+        store.startPokedex(goal: "Kanto", rules: ChallengeRules(promos: true))
         guard store.series(.pokedex) != nil else { return check(false, "the Pokédex challenge did not start") }
         if let p = SetLibrary.set("151").prints.first(where: { !Pokedex.dex(for: $0.name).isEmpty }) {
             store.addTestCard(p, slug: "151")
@@ -2617,6 +2618,166 @@ final class GameTests {
         check(store.scheduledSeriesCount == 3 && store.seriesBlock(.ripUntil) == nil, "a fourth series cannot start")
         store.startRipSeries(target: 500)
         check(store.seriesBlock(.pnl) != nil, "a fifth series can start")
+    }
+
+    // MARK: - Challenge rules and the Pokémon master set (docs/59-wheel-challenges.md)
+
+    /// The rarity floor, promos, and pulls only set the goal sizes and the slots. An old series keeps its rules.
+    private func challengeRules() {
+        fresh()
+        let sir = "Special illustration rare"
+        let oldIRPlus: Set<String> = ["Illustration rare", "Special illustration rare", "Hyper rare", "Mega Hyper Rare", "Secret Rare", "Shiny Ultra Rare"]
+        check(Set(Pokedex.ladder.filter { RarityFloor.counts("Illustration rare", rarity: $0) }) == oldIRPlus, "the IR floor is not the old IR or better list")
+        check(RarityFloor.counts(RarityFloor.any, rarity: "Common"), "any card does not count a Common")
+        check(!RarityFloor.counts(sir, rarity: "Illustration rare") && RarityFloor.counts(sir, rarity: "Mega Hyper Rare")
+              && RarityFloor.counts(sir, rarity: "Secret Rare") && !RarityFloor.counts(sir, rarity: "Shiny Ultra Rare"),
+              "the SIR floor counts the wrong rarities")
+
+        // The goal sizes of the Pokédex.
+        check(Pokedex.goalDex("Kanto", rules: ChallengeRules(floor: "Illustration rare")).count == 81, "the Kanto IR goal is not 81")
+        check(Pokedex.goalDex("Kanto", rules: ChallengeRules(floor: sir)).count < 81, "the Kanto SIR goal is not smaller than the IR goal")
+        check(Pokedex.goalDex(Pokedex.national, rules: ChallengeRules(promos: true)).count >= Pokedex.goalDex(Pokedex.national, rules: ChallengeRules()).count,
+              "promos made the National Dex goal smaller")
+        check(abs(ChallengeRules(floor: sir, pullsOnly: true).sizeFactor - 1.35 * 1.1) < 0.001
+              && abs(ChallengeRules(floor: "Shiny Ultra Rare").sizeFactor - 1.2) < 0.001 && ChallengeRules().sizeFactor == 1,
+              "the size factors are wrong")
+        check(ChallengeRules(floor: sir, pullsOnly: true).suffix == " (SIR+, pulls only)", "the rules suffix is \(ChallengeRules(floor: sir, pullsOnly: true).suffix)")
+
+        // The Pokémon master set sizes (any card, IR or better, SIR or better), with and without promos.
+        let sizes: [(name: String, dex: Int, any: Int, ir: Int, sir: Int, promos: Int)] = [
+            ("Umbreon", 197, 56, 4, 4, 9), ("Gengar", 94, 75, 5, 5, 10), ("Charizard", 6, 106, 16, 16, 25), ("Pikachu", 25, 183, 16, 15, 44),
+        ]
+        for row in sizes {
+            check(Pokedex.name(row.dex) == row.name, "dex \(row.dex) is not \(row.name)")
+            let any = Pokedex.slotCount(row.dex, rules: ChallengeRules())
+            let ir = Pokedex.slotCount(row.dex, rules: ChallengeRules(floor: "Illustration rare"))
+            let hard = Pokedex.slotCount(row.dex, rules: ChallengeRules(floor: sir))
+            let promo = Pokedex.slotCount(row.dex, rules: ChallengeRules(promos: true))
+            check(any == row.any && ir == row.ir && hard == row.sir && promo == row.any + row.promos,
+                  "\(row.name) sizes are \(any)/\(ir)/\(hard)/\(promo), not \(row.any)/\(row.ir)/\(row.sir)/\(row.any + row.promos)")
+        }
+        // The slot lists agree with the sizes.
+        for dex in [197, 94] {
+            for rules in [ChallengeRules(promos: true), ChallengeRules(floor: sir)] {
+                let slots = Pokedex.slots(for: dex, rules: rules)
+                check(slots.count == Pokedex.slotCount(dex, rules: rules) && Set(slots.map(\.key)).count == slots.count,
+                      "the \(Pokedex.name(dex)) slot list has \(slots.count) slots, not \(Pokedex.slotCount(dex, rules: rules))")
+            }
+        }
+
+        // An old series (a Pokédex with only dexIRPlus) keeps its rules and its goal, and its save round trips.
+        var oldIR = ShortSeries(format: .pokedex, name: "Old IR", startDay: store.day)
+        oldIR.dexGoal = "Kanto"
+        oldIR.dexIRPlus = true
+        var oldAny = oldIR
+        oldAny.dexIRPlus = nil
+        check(oldIR.challengeRules == ChallengeRules(floor: "Illustration rare", promos: false) && store.pokedexGoal(oldIR).count == 81,
+              "an old IR or better series changed its goal")
+        check(oldAny.challengeRules == ChallengeRules(promos: true) && store.pokedexGoal(oldAny).count == 151, "an old any card series changed its goal")
+        if let raw = try? JSONEncoder().encode(oldIR), let back = try? JSONDecoder().decode(ShortSeries.self, from: raw) {
+            check(back.rules == nil && back.dexPokemon == nil && back.challengeRules == oldIR.challengeRules, "an old series did not load with its rules")
+        } else {
+            check(false, "an old series did not encode and decode")
+        }
+        var withRules = oldIR
+        withRules.rules = ChallengeRules(floor: sir, promos: true, pullsOnly: true)
+        withRules.dexPokemon = 197
+        withRules.slotGot = ["k": true]
+        if let raw = try? JSONEncoder().encode(withRules), let back = try? JSONDecoder().decode(ShortSeries.self, from: raw) {
+            check(back == withRules, "a series with rules did not round trip")
+        } else {
+            check(false, "a series with rules did not encode and decode")
+        }
+
+        // Pokédex under pulls only: a bought card does not count, a pulled card does.
+        store.startPokedex(goal: "Kanto", rules: ChallengeRules(pullsOnly: true))
+        if let p = SetLibrary.set("151").prints.first(where: { Pokedex.dex(for: $0.name) == [1] }) {
+            store.data.raw.append(OwnedCard(print: p, setSlug: "151", acquired: .now, paid: 5, ripID: nil, acquiredDay: store.day))
+            store.registerPokedex()
+            check((store.series(.pokedex)?.dexGot ?? [:]).isEmpty, "a bought card counted for a pulls only Pokédex")
+            store.addTestCard(p, slug: "151")
+            store.registerPokedex()
+            check(store.series(.pokedex)?.dexGot?[1] == true, "a pulled card did not count for a pulls only Pokédex")
+        }
+        if let s = store.series(.pokedex) { store.endSeries(s.id, quit: false) }
+
+        // The Pokémon master set. Pulls only with the SIR floor: Umbreon has 4 slots.
+        let umbreon = 197
+        let hardRules = ChallengeRules(floor: sir, pullsOnly: true)
+        store.startPokemonMasterSet(umbreon, rules: hardRules)
+        guard let series = store.pokemonSetSeries() else { return check(false, "the Pokémon master set did not start") }
+        check(series.name == "Umbreon master set (SIR+, pulls only)" && store.pokemonSetSize(series) == 4, "the Umbreon set is \(series.name), \(store.pokemonSetSize(series))")
+        let slots = Pokedex.slots(for: umbreon, rules: hardRules)
+        guard slots.count == 4 else { return check(false, "Umbreon has \(slots.count) slots under the SIR floor") }
+        store.data.raw.append(OwnedCard(print: slots[0].print, setSlug: slots[0].slug ?? "", acquired: .now, paid: 40, ripID: nil, acquiredDay: store.day))
+        store.registerPokedex()
+        check((store.pokemonSetSeries()?.slotGot ?? [:]).isEmpty, "a bought card filled a pulls only slot")
+        store.addTestCard(slots[1].print, slug: slots[1].slug ?? "")
+        store.addTestCard(slots[1].print, slug: slots[1].slug ?? "")
+        // A common Umbreon does not fit the SIR floor.
+        if let common = SetLibrary.set("151").prints.first(where: { Pokedex.dex(for: $0.name).isEmpty == false && $0.rarity == "Common" }) {
+            store.addTestCard(common, slug: "151")
+        }
+        store.registerPokedex()
+        check(store.pokemonSetSeries()?.slotGot == [slots[1].key: true], "a pulled print did not fill its slot once: \(store.pokemonSetSeries()?.slotGot ?? [:])")
+        let post = store.postMasterSetEpisode()
+        check(post?.subject?.contains("1 of 4") == true && store.pokemonSetSeries()?.slotNew?.isEmpty == true, "the Pokémon set episode: \(post?.subject ?? "no post")")
+        store.data.shorts.series[store.data.shorts.series.firstIndex { $0.dexPokemon != nil } ?? 0].slotGot = Dictionary(uniqueKeysWithValues: slots.map { ($0.key, true) })
+        check(store.pokemonSetSeries().map(store.masterSetFinaleReady) == true, "the finished Pokémon set is not ready for the finale")
+        if let s = store.pokemonSetSeries() { store.endSeries(s.id, quit: false) }
+
+        // The same set with bought cards allowed, and with promos: a bought card fills a slot and a promo fills a promo slot.
+        let open = ChallengeRules(promos: true)
+        store.data.day += 1
+        store.startPokemonMasterSet(umbreon, rules: open)
+        let openSlots = Pokedex.slots(for: umbreon, rules: open)
+        check(openSlots.count == 65, "Umbreon with promos has \(openSlots.count) slots, not 65")
+        if let setSlot = openSlots.first(where: { $0.slug != nil }), let promo = openSlots.first(where: { $0.slug == nil }) {
+            store.data.raw.append(OwnedCard(print: setSlot.print, setSlug: setSlot.slug ?? "", acquired: .now, paid: 3, ripID: nil, acquiredDay: store.day))
+            store.addTestCard(promo.print, slug: "prismatic-evolutions")
+            store.registerPokedex()
+            let got = store.pokemonSetSeries()?.slotGot ?? [:]
+            check(got[setSlot.key] == false && got[promo.key] == true && got.count == 2, "a bought card or a promo did not fill its slot: \(got)")
+        }
+        if let s = store.pokemonSetSeries() { store.endSeries(s.id, quit: false) }
+        // With promos off, a promo never counts.
+        store.data.day += 1
+        store.startPokemonMasterSet(umbreon, rules: ChallengeRules())
+        store.registerPokedex()
+        check((store.pokemonSetSeries()?.slotGot ?? [:]).isEmpty, "a card from before the start filled a slot")
+        if let promo = ProductPromos.slots(for: umbreon).first {
+            store.addTestCard(promo, slug: "prismatic-evolutions")
+            store.registerPokedex()
+            check((store.pokemonSetSeries()?.slotGot ?? [:]).isEmpty, "a promo counted with promos off")
+        }
+        if let s = store.pokemonSetSeries() { store.endSeries(s.id, quit: false) }
+        store.startPokemonMasterSet(umbreon, rules: ChallengeRules(floor: "Mega Hyper Rare"))
+        check(store.pokemonSetSeries() == nil, "a Pokémon master set of size 0 started")
+
+        // The set master set chase under a floor and pulls only.
+        let slug = "prismatic-evolutions"
+        store.startMasterSet(slug)
+        let all = MasterSet.slots(slug)
+        let hard = all.filter { RarityFloor.counts(sir, rarity: $0.rarity) }
+        guard hard.count >= 2, all.count > hard.count, let plain = all.first(where: { !RarityFloor.counts(sir, rarity: $0.rarity) }) else {
+            return check(false, "no SIR slots in the chase test set")
+        }
+        store.addTestCard(hard[0], slug: slug)
+        store.data.raw.append(OwnedCard(print: hard[1], setSlug: slug, acquired: .now, paid: 9, ripID: nil, acquiredDay: store.day))
+        store.addTestCard(plain, slug: slug)
+        _ = store.addToMasterSet(Set(store.data.raw.suffix(3).map(\.id)))
+        let oldChase = ShortSeries(format: .masterSet, name: "Old", startDay: store.day, setSlug: slug)
+        check(store.chaseProgress(oldChase, slug: slug).have == store.masterSetProgress(slug).have
+              && store.chaseProgress(oldChase, slug: slug).total == store.masterSetProgress(slug).total, "an old chase changed its count")
+        store.startMasterSetSeries(slug, rules: ChallengeRules(floor: sir, pullsOnly: true))
+        guard let chase = store.series(.masterSet) else { return check(false, "the SIR chase did not start") }
+        let progress = store.chaseProgress(chase, slug: slug)
+        check(progress.have == 1 && progress.total == hard.count && chase.name.hasSuffix("(SIR+, pulls only)"),
+              "the SIR chase counts \(progress.have) of \(progress.total): \(chase.name)")
+        check(!store.masterSetFinaleReady(chase), "the SIR chase is ready for the finale")
+        if let s = store.series(.masterSet) { store.endSeries(s.id, quit: false) }
+        store.startMasterSetSeries(slug, rules: ChallengeRules(floor: "Mega Hyper Rare"))
+        check(store.series(.masterSet) == nil, "a chase with no slot under the floor started")
     }
 
     // MARK: - Record today's episode (docs/32-short-form-video.md)

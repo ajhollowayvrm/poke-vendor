@@ -1,9 +1,9 @@
 import Foundation
 
-// The Pokédex challenge (docs/52-series-update.md). The player collects one card of each Pokémon in a goal (a region or
-// the National Dex), with any card or only IR or better. Resources/pokedex.json comes from tools/pokedex/build_dex.py:
-// the IR or better rarities, the species, the Pokémon that each card name shows, and the sets that have a card of each
-// Pokémon.
+// The Pokédex challenge (docs/52-series-update.md, docs/59-wheel-challenges.md). The player collects one card of each
+// Pokémon in a goal (a region or the National Dex) under the challenge rules (Model/ChallengeRules.swift).
+// Resources/pokedex.json comes from tools/pokedex/build_dex.py: the rarity ladder, the species, the Pokémon that each
+// card name shows, the sets that have a card of each Pokémon, and the number of prints of each Pokémon by rarity.
 
 enum Pokedex {
     static let national = "National Dex"
@@ -14,17 +14,13 @@ enum Pokedex {
     /// The goals the player can pick: each region, then the National Dex.
     static let goals: [String] = regions.map(\.name) + [national]
 
-    private struct SetLists: Decodable {
-        let any: [String]
-        let irPlus: [String]
-    }
-
-    /// The shape of Resources/pokedex.json.
+    /// The shape of Resources/pokedex.json. The "any" key holds every rarity.
     private struct Table: Decodable {
-        var irPlus: [String] = []
+        var ladder: [String] = []
         var species: [String: String] = [:]
         var cards: [String: [Int]] = [:]
-        var sets: [String: SetLists] = [:]
+        var sets: [String: [String: [String]]] = [:]
+        var prints: [String: [String: Int]] = [:]
     }
 
     private static let table: Table = {
@@ -34,20 +30,10 @@ enum Pokedex {
         return decoded
     }()
 
-    /// The rarities that count as "IR or better". The data file holds the one list.
-    static let irPlusRarities = Set(table.irPlus)
+    /// The rarities of a rarity floor, rarest last. The data file holds the one list.
+    static let ladder: [String] = table.ladder
 
-    /// The Pokémon of each goal that have a card of the rule in the game, read one time. With IR or better, some have
-    /// none. The key is "goal|irPlus".
-    private static let goalTable: [String: [Int]] = {
-        var out: [String: [Int]] = [:]
-        for goal in goals {
-            for irPlus in [false, true] {
-                out["\(goal)|\(irPlus)"] = range(goal).filter { !sets(for: $0, irPlus: irPlus).isEmpty }
-            }
-        }
-        return out
-    }()
+    private static let goalCache = LockedCache<String, [Int]>()
 
     static func name(_ dex: Int) -> String { table.species[String(dex)] ?? "#\(dex)" }
 
@@ -56,53 +42,81 @@ enum Pokedex {
 
     static func range(_ goal: String) -> ClosedRange<Int> { regions.first { $0.name == goal }?.range ?? 1...1025 }
 
-    /// The sets that have a card of the Pokémon under the rule.
-    static func sets(for dex: Int, irPlus: Bool) -> [String] {
-        guard let entry = table.sets[String(dex)] else { return [] }
-        return irPlus ? entry.irPlus : entry.any
+    /// The rarity keys of the data file that a floor counts.
+    private static func keys(_ floor: String) -> [String] {
+        guard let rank = ladder.firstIndex(of: floor) else { return ["any"] }
+        return Array(ladder[rank...])
     }
 
-    static func goalDex(_ goal: String, irPlus: Bool) -> [Int] { goalTable["\(goal)|\(irPlus)"] ?? [] }
+    /// The sets that have a card of the Pokémon at or above the floor. A product promo is not in a set.
+    static func sets(for dex: Int, rules: ChallengeRules) -> [String] {
+        guard let entry = table.sets[String(dex)] else { return [] }
+        var out: [String] = []
+        var seen: Set<String> = []
+        for key in keys(rules.floor) {
+            for slug in entry[key] ?? [] where seen.insert(slug).inserted { out.append(slug) }
+        }
+        return out
+    }
 
-    /// True when a card of this rarity counts under the rule.
-    static func counts(rarity: String, irPlus: Bool) -> Bool { !irPlus || irPlusRarities.contains(rarity) }
+    /// The prints of the Pokémon in the sets, at or above the floor: one for each number and variant in each set.
+    static func setPrintCount(_ dex: Int, floor: String) -> Int {
+        guard let entry = table.prints[String(dex)] else { return 0 }
+        return keys(floor).reduce(0) { $0 + (entry[$1] ?? 0) }
+    }
 
-    static func title(goal: String, irPlus: Bool) -> String { "\(goal) Pokédex\(irPlus ? " (IR or better)" : "")" }
+    /// The slots of the Pokémon master set under the rules: the set prints, and the product promos when promos count.
+    static func slotCount(_ dex: Int, rules: ChallengeRules) -> Int {
+        setPrintCount(dex, floor: rules.floor) + (rules.promos ? ProductPromos.slots(for: dex).count : 0)
+    }
+
+    /// The Pokémon of the goal that have a card under the rules in the game, read one time for each rule.
+    static func goalDex(_ goal: String, rules: ChallengeRules) -> [Int] {
+        goalCache.value("\(goal)|\(rules.floor)|\(rules.promos)") {
+            range(goal).filter { setPrintCount($0, floor: rules.floor) > 0 || (rules.promos && !ProductPromos.slots(for: $0).isEmpty) }
+        }
+    }
+
+    static func title(goal: String, rules: ChallengeRules) -> String { "\(goal) Pokédex\(rules.suffix)" }
 }
 
 @MainActor
 extension GameStore {
-    func startPokedex(goal: String, irPlus: Bool, schedule: SeriesSchedule = SeriesSchedule()) {
+    /// Starts a Pokédex challenge. A goal with no Pokémon under the rules cannot start.
+    func startPokedex(goal: String, rules: ChallengeRules, schedule: SeriesSchedule = SeriesSchedule()) {
         guard Pokedex.goals.contains(goal) else { return }
-        var s = ShortSeries(format: .pokedex, name: Pokedex.title(goal: goal, irPlus: irPlus), startDay: data.day)
+        let size = Pokedex.goalDex(goal, rules: rules).count
+        guard size > 0 else { return }
+        var s = ShortSeries(format: .pokedex, name: Pokedex.title(goal: goal, rules: rules), startDay: data.day)
         s.dexGoal = goal
-        s.dexIRPlus = irPlus
-        beginSeries(s, schedule: schedule, log: "Started a series: the \(s.name). \(Pokedex.goalDex(goal, irPlus: irPlus).count) Pokémon to get.")
+        s.rules = rules
+        beginSeries(s, schedule: schedule, log: "Started a series: the \(s.name). \(size) Pokémon to get.")
     }
 
-    func pokedexGoal(_ s: ShortSeries) -> [Int] { Pokedex.goalDex(s.dexGoal ?? Pokedex.national, irPlus: s.dexIRPlus == true) }
+    func pokedexGoal(_ s: ShortSeries) -> [Int] { Pokedex.goalDex(s.dexGoal ?? Pokedex.national, rules: s.challengeRules) }
 
     /// A bigger, longer challenge reaches further and tires the creator more. The size comes from the region, not from
-    /// the Pokémon that the rule leaves in it.
+    /// the Pokémon that the rules leave in it. A harder rarity floor and pulls only add to it.
     func pokedexSizeFactor(_ s: ShortSeries) -> Double {
         let goal = s.dexGoal ?? Pokedex.national
         let regionSize = Pokedex.range(goal).count
         let size = goal == Pokedex.national ? 1.5 : regionSize >= 100 ? 1.1 : 1.0
-        return size * (s.dexIRPlus == true ? 1.2 : 1)
+        return size * s.challengeRules.sizeFactor
     }
 
     /// Records the Pokémon of the cards that came in since the challenge started: raw cards, slabs, and the bulk of each
     /// rip (pulled) and bought bulk (bought). A card that the player sells later still counts. Runs after each pack (once
-    /// for a Hits only rip), before each sale, at each episode, and at End Day.
+    /// for a Hits only rip), before each sale, at each episode, and at End Day. It records the Pokémon master set too.
     func registerPokedex() {
+        registerPokemonSet()
         guard let i = data.shorts.series.firstIndex(where: { $0.format == .pokedex }) else { return }
         let s = data.shorts.series[i]
         let goal = Set(pokedexGoal(s))
-        let irPlus = s.dexIRPlus == true
+        let rules = s.challengeRules
         var got = s.dexGot ?? [:]
         var new = s.dexNew ?? []
-        func note(_ print: CardPrint, pulled: Bool) {
-            guard Pokedex.counts(rarity: print.rarity, irPlus: irPlus) else { return }
+        forNewCards(since: s.startDay) { print, _, pulled in
+            guard rules.counts(print), pulled || !rules.pullsOnly else { return }
             for dex in Pokedex.dex(for: print.name) where goal.contains(dex) {
                 if got[dex] == nil {
                     got[dex] = pulled
@@ -113,14 +127,19 @@ extension GameStore {
                 }
             }
         }
-        for card in data.raw + data.slabs where card.acquiredDay >= s.startDay { note(card.print, pulled: card.paid == nil) }
-        for group in data.bulk where group.day >= s.startDay {
-            let pulled = group.pulled ?? !group.moved
-            for print in group.cards { note(print, pulled: pulled) }
-        }
         guard got != (s.dexGot ?? [:]) || new != (s.dexNew ?? []) else { return }
         data.shorts.series[i].dexGot = got
         data.shorts.series[i].dexNew = new
+    }
+
+    /// Runs `body` for each card that came in on or after `day`: the print, the set slug, and true when the player pulled
+    /// it. Raw cards and slabs with no price paid are pulled. A bulk group is pulled when it came from a rip.
+    func forNewCards(since day: Int, _ body: (CardPrint, String, Bool) -> Void) {
+        for card in data.raw + data.slabs where card.acquiredDay >= day { body(card.print, card.setSlug, card.paid == nil) }
+        for group in data.bulk where group.day >= day {
+            let pulled = group.pulled ?? !group.moved
+            for print in group.cards { body(print, group.setSlug, pulled) }
+        }
     }
 
     func pokedexFinaleReady(_ s: ShortSeries, goalCount: Int? = nil) -> Bool {
