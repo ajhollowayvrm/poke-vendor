@@ -68,7 +68,7 @@ struct ShortsSection: View {
                 if let ending { store.endSeries(ending.id) }
                 ending = nil
             }
-            Button("Cancel", role: .cancel) {}
+            Button("Cancel") {}
         } message: {
             Text(ending?.format.scheduled == true ? "A scheduled series that ends before its finale costs authenticity." : "You can start it again with your next post.")
         }

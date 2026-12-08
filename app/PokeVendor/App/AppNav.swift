@@ -331,4 +331,5 @@ private func destination(_ route: AppRoute) -> some View {
         case .bank: BankView()
         }
     }
+    .walkerMarker("route:\(String(describing: route).prefix { $0 != "(" })")
 }

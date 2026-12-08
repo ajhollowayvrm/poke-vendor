@@ -9,6 +9,9 @@ struct WalkEntry: Decodable {
     let wait: Double?
     let large: Bool?
     let skip: String?
+    /// The element that must be on screen before the shot. `route:wallet` is an identifier. `~Text` is a label prefix,
+    /// `*Text` a label part, and any other text an identifier or a label.
+    let expect: String?
 }
 
 /// Walks the app screen by screen and saves a named screenshot of each one (tools/ui-walk/run.sh).
@@ -56,8 +59,41 @@ final class WalkerTests: XCTestCase {
                 return
             }
         }
+        if let problem = verify(entry, in: app) {
+            attach(name: "NOTREACHED-\(entry.id)", text: "walker problem: \(problem)")
+            shoot(app, name: "NOTREACHED-\(entry.id)-last")
+            app.terminate()
+            return
+        }
         shoot(app, name: entry.id)
         app.terminate()
+    }
+
+    /// The shot counts only when the app runs, the screen is not the "item is gone" view, and the expected element is on screen.
+    /// Returns the problem, or nil when the screen is right.
+    private func verify(_ entry: WalkEntry, in app: XCUIApplication) -> String? {
+        guard app.state == .runningForeground else { return "the app is not in the foreground (a crash?)" }
+        if app.descendants(matching: .any).matching(identifier: "gone").firstMatch.exists {
+            return "the screen shows the \"item is no longer in Inventory\" view: the fixture item is missing"
+        }
+        guard let expect = entry.expect else { return "no expected element is defined for this entry" }
+        guard appears(expect, in: app, timeout: 10) else { return "the expected element \"\(expect)\" is not on screen" }
+        // Let a slide or a fade end, then check the element again.
+        Thread.sleep(forTimeInterval: 0.8)
+        guard appears(expect, in: app, timeout: 1) else { return "the expected element \"\(expect)\" went away" }
+        return nil
+    }
+
+    private func appears(_ text: String, in app: XCUIApplication, timeout: Double) -> Bool {
+        let prefix = text.hasPrefix("~")
+        let contains = text.hasPrefix("*")
+        let value = prefix || contains ? String(text.dropFirst()) : text
+        let predicate = contains
+            ? NSPredicate(format: "label CONTAINS %@", value)
+            : prefix
+            ? NSPredicate(format: "label BEGINSWITH %@ OR identifier BEGINSWITH %@", value, value)
+            : NSPredicate(format: "identifier == %@ OR label == %@", value, value)
+        return app.descendants(matching: .any).matching(predicate).firstMatch.waitForExistence(timeout: timeout)
     }
 
     /// Runs one step. Returns a reason when the step fails.

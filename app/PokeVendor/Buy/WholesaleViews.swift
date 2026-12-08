@@ -233,7 +233,7 @@ struct CaseSplitsView: View {
             Button("Pay \(money(ask.split.pricePerBox * Double(ask.boxes)))") {
                 message = store.joinSplit(ask.split.id, boxes: ask.boxes) ?? "You are in. The boxes arrive on day \(ask.split.arrivesDay + 1)."
             }
-            Button("Cancel", role: .cancel) {}
+            Button("Cancel") {}
         } message: { ask in
             Text("\(ask.boxes) box\(ask.boxes == 1 ? "" : "es") of \(ask.split.productName).")
         }

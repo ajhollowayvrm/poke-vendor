@@ -175,7 +175,7 @@ struct RentalsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("End the rental at \(endSpot?.title ?? "this stop")?", isPresented: Binding(isPresent: $endSpot), titleVisibility: .visible, presenting: endSpot) { spot in
             Button("End the rental", role: .destructive) { store.endRental(spot) }
-            Button("Cancel", role: .cancel) {}
+            Button("Cancel") {}
         } message: { spot in
             Text("\(store.rentedCount(spot)) items come home. You stop paying \(money(spot.rent)) rent.")
         }

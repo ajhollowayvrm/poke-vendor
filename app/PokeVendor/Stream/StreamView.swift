@@ -77,7 +77,7 @@ struct StreamView: View {
         }
         .confirmationDialog("End the stream?", isPresented: $confirmEnd, titleVisibility: .visible) {
             Button("End stream", role: .destructive) { session.end() }
-            Button("Cancel", role: .cancel) {}
+            Button("Cancel") {}
         } message: {
             Text("The unused hours go back to your day.")
         }

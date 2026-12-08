@@ -54,7 +54,7 @@ struct PlugSection: View {
             Button("Send \(money(offer.casePrice * Double(n))) to \(name)", role: .destructive) {
                 message = store.orderFromPlug(offer, cases: n) ?? "Paid. \(name) says it comes in \(Balance.plugDeliveryDays.lowerBound) to \(Balance.plugDeliveryDays.upperBound) days."
             }
-            Button("Cancel", role: .cancel) {}
+            Button("Cancel") {}
         } message: { offer in
             let n = min(cases[offer.id] ?? 1, Balance.plugMaxCases)
             Text("Send \(money(offer.casePrice * Double(n))) to \(name) now? You get nothing back if the plug vanishes.")

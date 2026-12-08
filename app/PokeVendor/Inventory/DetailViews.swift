@@ -25,6 +25,7 @@ struct GoneView: View {
             .foregroundStyle(Theme.muted)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Theme.background)
+            .walkerMarker("gone")
     }
 }
 
@@ -716,7 +717,7 @@ struct SealedDetailView: View {
                 .confirmationDialog("Open the case?",
                                     isPresented: $confirmOpen, titleVisibility: .visible) {
                     Button("Open the case", role: .destructive) { caseRequest = CaseRequest(source: .closed(item.id)) }
-                    Button("Cancel", role: .cancel) {}
+                    Button("Cancel") {}
                 } message: {
                     Text("Opening loses \(money(premium)) of case premium. You cannot close the case again.")
                 }

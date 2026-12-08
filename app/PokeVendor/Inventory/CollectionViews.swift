@@ -246,7 +246,7 @@ struct MasterSetDetailView: View {
                         store.addToMasterSet(Set(spareList.map(\.id)))
                         store.addBulkToMasterSet(bulkList)
                     }
-                    Button("Cancel", role: .cancel) {}
+                    Button("Cancel") {}
                 } message: {
                     Text(addAllMessage(spareList, bulk: bulkList.count))
                 }
@@ -292,7 +292,7 @@ struct MasterSetDetailView: View {
                             store.stopMasterSet(slug)
                             if !nav.path.isEmpty { nav.path.removeLast() }
                         }
-                        Button("Cancel", role: .cancel) {}
+                        Button("Cancel") {}
                     } message: {
                         Text(stopMessage(cards: filled.count))
                     }

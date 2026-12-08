@@ -11,7 +11,8 @@
    "rich",
    "-uiroute",
    "inventory:sealed"
-  ]
+  ],
+  "expect": "route:inventory"
  },
  {
   "id": "route-inventory-raw",
@@ -25,7 +26,8 @@
    "rich",
    "-uiroute",
    "inventory:raw"
-  ]
+  ],
+  "expect": "route:inventory"
  },
  {
   "id": "route-inventory-slabs",
@@ -39,7 +41,8 @@
    "rich",
    "-uiroute",
    "inventory:slabs"
-  ]
+  ],
+  "expect": "route:inventory"
  },
  {
   "id": "route-inventory-bulk",
@@ -53,7 +56,8 @@
    "rich",
    "-uiroute",
    "inventory:bulk"
-  ]
+  ],
+  "expect": "route:inventory"
  },
  {
   "id": "route-inventory-grading",
@@ -67,7 +71,8 @@
    "rich",
    "-uiroute",
    "inventory:grading"
-  ]
+  ],
+  "expect": "route:inventory"
  },
  {
   "id": "route-inventoryFiltered",
@@ -81,7 +86,8 @@
    "rich",
    "-uiroute",
    "filtered"
-  ]
+  ],
+  "expect": "route:inventoryFiltered"
  },
  {
   "id": "route-inventory-section-pc",
@@ -98,7 +104,8 @@
   ],
   "steps": [
    "tap:PC"
-  ]
+  ],
+  "expect": "route:inventory"
  },
  {
   "id": "route-inventory-section-hold",
@@ -115,7 +122,8 @@
   ],
   "steps": [
    "tap:Hold"
-  ]
+  ],
+  "expect": "route:inventory"
  },
  {
   "id": "route-inventory-section-sets",
@@ -132,7 +140,8 @@
   ],
   "steps": [
    "tap:Sets"
-  ]
+  ],
+  "expect": "route:inventory"
  },
  {
   "id": "route-inventory-section-showcase",
@@ -149,7 +158,8 @@
   ],
   "steps": [
    "tap:Showcase"
-  ]
+  ],
+  "expect": "route:inventory"
  },
  {
   "id": "route-inventory-store-owner",
@@ -166,7 +176,8 @@
   ],
   "steps": [
    "tap:Store"
-  ]
+  ],
+  "expect": "route:inventory"
  },
  {
   "id": "route-wallet",
@@ -180,7 +191,8 @@
    "rich",
    "-uiroute",
    "wallet"
-  ]
+  ],
+  "expect": "route:wallet"
  },
  {
   "id": "route-activity",
@@ -194,7 +206,8 @@
    "rich",
    "-uiroute",
    "activity"
-  ]
+  ],
+  "expect": "route:activity"
  },
  {
   "id": "route-buy",
@@ -208,7 +221,8 @@
    "rich",
    "-uiroute",
    "buy"
-  ]
+  ],
+  "expect": "route:buy"
  },
  {
   "id": "route-buyLocal",
@@ -222,7 +236,8 @@
    "rich",
    "-uiroute",
    "buyLocal"
-  ]
+  ],
+  "expect": "route:buyLocal"
  },
  {
   "id": "route-social",
@@ -236,7 +251,8 @@
    "rich",
    "-uiroute",
    "social"
-  ]
+  ],
+  "expect": "route:social"
  },
  {
   "id": "route-calendar",
@@ -250,7 +266,8 @@
    "rich",
    "-uiroute",
    "calendar"
-  ]
+  ],
+  "expect": "route:calendar"
  },
  {
   "id": "route-contacts",
@@ -264,7 +281,8 @@
    "rich",
    "-uiroute",
    "contacts"
-  ]
+  ],
+  "expect": "route:contacts"
  },
  {
   "id": "route-settings",
@@ -278,7 +296,8 @@
    "rich",
    "-uiroute",
    "settings"
-  ]
+  ],
+  "expect": "route:settings"
  },
  {
   "id": "route-job",
@@ -292,7 +311,8 @@
    "rich",
    "-uiroute",
    "job"
-  ]
+  ],
+  "expect": "route:job"
  },
  {
   "id": "route-upgrades",
@@ -306,7 +326,8 @@
    "rich",
    "-uiroute",
    "upgrades"
-  ]
+  ],
+  "expect": "route:upgrades"
  },
  {
   "id": "route-wholesale",
@@ -320,7 +341,8 @@
    "rich",
    "-uiroute",
    "wholesale"
-  ]
+  ],
+  "expect": "route:wholesale"
  },
  {
   "id": "route-chainSites",
@@ -334,7 +356,8 @@
    "rich",
    "-uiroute",
    "chainSites"
-  ]
+  ],
+  "expect": "route:chainSites"
  },
  {
   "id": "route-caseSplits",
@@ -348,7 +371,8 @@
    "rich",
    "-uiroute",
    "caseSplits"
-  ]
+  ],
+  "expect": "route:caseSplits"
  },
  {
   "id": "route-supplies",
@@ -362,7 +386,8 @@
    "rich",
    "-uiroute",
    "supplies"
-  ]
+  ],
+  "expect": "route:supplies"
  },
  {
   "id": "route-loans",
@@ -376,7 +401,8 @@
    "rich",
    "-uiroute",
    "loans"
-  ]
+  ],
+  "expect": "route:loans"
  },
  {
   "id": "route-market",
@@ -390,7 +416,8 @@
    "rich",
    "-uiroute",
    "market"
-  ]
+  ],
+  "expect": "route:market"
  },
  {
   "id": "route-goals",
@@ -404,7 +431,8 @@
    "rich",
    "-uiroute",
    "goals"
-  ]
+  ],
+  "expect": "route:goals"
  },
  {
   "id": "route-messages",
@@ -418,7 +446,8 @@
    "rich",
    "-uiroute",
    "messages"
-  ]
+  ],
+  "expect": "route:messages"
  },
  {
   "id": "route-vending",
@@ -432,7 +461,8 @@
    "rich",
    "-uiroute",
    "vending"
-  ]
+  ],
+  "expect": "route:vending"
  },
  {
   "id": "route-shipQueue",
@@ -446,7 +476,8 @@
    "rich",
    "-uiroute",
    "shipQueue"
-  ]
+  ],
+  "expect": "route:shipQueue"
  },
  {
   "id": "route-callouts",
@@ -460,7 +491,8 @@
    "rich",
    "-uiroute",
    "callouts"
-  ]
+  ],
+  "expect": "route:callouts"
  },
  {
   "id": "route-auctions",
@@ -474,7 +506,8 @@
    "rich",
    "-uiroute",
    "auctions"
-  ]
+  ],
+  "expect": "route:auctions"
  },
  {
   "id": "route-storage",
@@ -488,7 +521,8 @@
    "rich",
    "-uiroute",
    "storage"
-  ]
+  ],
+  "expect": "route:storage"
  },
  {
   "id": "route-go",
@@ -502,7 +536,8 @@
    "rich",
    "-uiroute",
    "go"
-  ]
+  ],
+  "expect": "route:go"
  },
  {
   "id": "route-rentals",
@@ -516,7 +551,8 @@
    "rich",
    "-uiroute",
    "rentals"
-  ]
+  ],
+  "expect": "route:rentals"
  },
  {
   "id": "route-car",
@@ -530,7 +566,8 @@
    "rich",
    "-uiroute",
    "car"
-  ]
+  ],
+  "expect": "route:car"
  },
  {
   "id": "route-bank",
@@ -544,7 +581,8 @@
    "rich",
    "-uiroute",
    "bank"
-  ]
+  ],
+  "expect": "route:bank"
  },
  {
   "id": "route-cardStore",
@@ -558,7 +596,8 @@
    "store",
    "-uiroute",
    "cardStore"
-  ]
+  ],
+  "expect": "route:cardStore"
  },
  {
   "id": "route-business",
@@ -572,7 +611,8 @@
    "store",
    "-uiroute",
    "business"
-  ]
+  ],
+  "expect": "route:business"
  },
  {
   "id": "route-masterSet",
@@ -586,7 +626,8 @@
    "rich",
    "-uiroute",
    "masterSet"
-  ]
+  ],
+  "expect": "route:masterSet"
  },
  {
   "id": "route-card",
@@ -600,7 +641,8 @@
    "rich",
    "-uiroute",
    "card"
-  ]
+  ],
+  "expect": "route:card"
  },
  {
   "id": "route-slab",
@@ -614,7 +656,8 @@
    "rich",
    "-uiroute",
    "slab"
-  ]
+  ],
+  "expect": "route:card"
  },
  {
   "id": "route-sealed",
@@ -628,7 +671,8 @@
    "rich",
    "-uiroute",
    "sealed"
-  ]
+  ],
+  "expect": "route:sealed"
  },
  {
   "id": "route-bulk",
@@ -642,7 +686,8 @@
    "rich",
    "-uiroute",
    "bulk"
-  ]
+  ],
+  "expect": "route:bulk"
  },
  {
   "id": "route-store-amazon",
@@ -656,7 +701,8 @@
    "rich",
    "-uiroute",
    "store:amazon"
-  ]
+  ],
+  "expect": "route:store"
  },
  {
   "id": "route-store-ebay",
@@ -670,7 +716,8 @@
    "rich",
    "-uiroute",
    "store:ebay"
-  ]
+  ],
+  "expect": "route:store"
  },
  {
   "id": "route-store-facebook",
@@ -684,7 +731,8 @@
    "rich",
    "-uiroute",
    "store:facebook"
-  ]
+  ],
+  "expect": "route:store"
  },
  {
   "id": "route-store-reseller",
@@ -698,7 +746,8 @@
    "rich",
    "-uiroute",
    "store:reseller"
-  ]
+  ],
+  "expect": "route:store"
  },
  {
   "id": "route-store-pokemon",
@@ -712,77 +761,8 @@
    "rich",
    "-uiroute",
    "store:pokemon"
-  ]
- },
- {
-  "id": "route-shop-target",
-  "group": "route",
-  "kind": "route",
-  "name": "shop target",
-  "src": "App/AppNav.swift:305",
-  "state": "Rich save, the target shop",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uiroute",
-   "shop:target"
-  ]
- },
- {
-  "id": "route-shop-walmart",
-  "group": "route",
-  "kind": "route",
-  "name": "shop walmart",
-  "src": "App/AppNav.swift:305",
-  "state": "Rich save, the walmart shop",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uiroute",
-   "shop:walmart"
-  ]
- },
- {
-  "id": "route-shop-bestBuy",
-  "group": "route",
-  "kind": "route",
-  "name": "shop bestBuy",
-  "src": "App/AppNav.swift:305",
-  "state": "Rich save, the bestBuy shop",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uiroute",
-   "shop:bestBuy"
-  ]
- },
- {
-  "id": "route-shop-gamestop",
-  "group": "route",
-  "kind": "route",
-  "name": "shop gamestop",
-  "src": "App/AppNav.swift:305",
-  "state": "Rich save, the gamestop shop",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uiroute",
-   "shop:gamestop"
-  ]
- },
- {
-  "id": "route-shop-barnes",
-  "group": "route",
-  "kind": "route",
-  "name": "shop barnes",
-  "src": "App/AppNav.swift:305",
-  "state": "Rich save, the barnes shop",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uiroute",
-   "shop:barnes"
-  ]
+  ],
+  "expect": "route:store"
  },
  {
   "id": "route-shop-castle",
@@ -796,7 +776,8 @@
    "rich",
    "-uiroute",
    "shop:castle"
-  ]
+  ],
+  "expect": "route:shop"
  },
  {
   "id": "route-shop-topDeck",
@@ -810,77 +791,8 @@
    "rich",
    "-uiroute",
    "shop:topDeck"
-  ]
- },
- {
-  "id": "route-shop-club",
-  "group": "route",
-  "kind": "route",
-  "name": "shop club",
-  "src": "App/AppNav.swift:305",
-  "state": "Rich save, the club shop",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uiroute",
-   "shop:club"
-  ]
- },
- {
-  "id": "route-shop-thriftWest",
-  "group": "route",
-  "kind": "route",
-  "name": "shop thriftWest",
-  "src": "App/AppNav.swift:305",
-  "state": "Rich save, the thriftWest shop",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uiroute",
-   "shop:thriftWest"
-  ]
- },
- {
-  "id": "route-shop-thriftEast",
-  "group": "route",
-  "kind": "route",
-  "name": "shop thriftEast",
-  "src": "App/AppNav.swift:305",
-  "state": "Rich save, the thriftEast shop",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uiroute",
-   "shop:thriftEast"
-  ]
- },
- {
-  "id": "route-shop-antiqueMall",
-  "group": "route",
-  "kind": "route",
-  "name": "shop antiqueMall",
-  "src": "App/AppNav.swift:305",
-  "state": "Rich save, the antiqueMall shop",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uiroute",
-   "shop:antiqueMall"
-  ]
- },
- {
-  "id": "route-shop-pawnShop",
-  "group": "route",
-  "kind": "route",
-  "name": "shop pawnShop",
-  "src": "App/AppNav.swift:305",
-  "state": "Rich save, the pawnShop shop",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uiroute",
-   "shop:pawnShop"
-  ]
+  ],
+  "expect": "route:shop"
  },
  {
   "id": "route-auctions-selling",
@@ -897,7 +809,8 @@
   ],
   "steps": [
    "tap:Selling"
-  ]
+  ],
+  "expect": "route:auctions"
  },
  {
   "id": "route-auctions-ebay",
@@ -914,7 +827,8 @@
   ],
   "steps": [
    "tap:eBay"
-  ]
+  ],
+  "expect": "route:auctions"
  },
  {
   "id": "route-auctions-houses",
@@ -931,7 +845,8 @@
   ],
   "steps": [
    "tap:Houses"
-  ]
+  ],
+  "expect": "route:auctions"
  },
  {
   "id": "overlay-report-reveal",
@@ -943,7 +858,8 @@
   "launch": [
    "-reveal"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "~Good morning"
  },
  {
   "id": "overlay-report-milestones",
@@ -955,7 +871,8 @@
   "launch": [
    "-milestones"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "~Good morning"
  },
  {
   "id": "overlay-night",
@@ -967,32 +884,35 @@
   "launch": [
    "-night"
   ],
-  "wait": 2
+  "wait": 0.1,
+  "expect": "~Day "
  },
  {
   "id": "overlay-receipt",
   "group": "overlay",
   "kind": "overlay",
   "name": "Sale receipts",
-  "src": "Inventory/SaleReceiptView.swift:217",
+  "src": "Inventory/SaleReceiptView.swift:223",
   "state": "Three sales",
   "launch": [
    "-receipt"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "~YOU GOT"
  },
  {
   "id": "overlay-receipt-loss",
   "group": "overlay",
   "kind": "overlay",
   "name": "Sale receipts, loss",
-  "src": "Inventory/SaleReceiptView.swift:217",
+  "src": "Inventory/SaleReceiptView.swift:223",
   "state": "Three sales at a loss",
   "launch": [
    "-receipt",
    "loss"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "~YOU GOT"
  },
  {
   "id": "dialog-BuyViews-177",
@@ -1021,24 +941,24 @@
   "skip": "the plug row did not show on the Buy screen in the rich save, and the prepay button lives in it"
  },
  {
-  "id": "cover-StoreRunViews-241",
+  "id": "cover-StoreRunViews-239",
   "group": "cover",
   "kind": "fullScreenCover",
   "name": "RipView",
-  "src": "Buy/StoreRunViews.swift:241",
+  "src": "Buy/StoreRunViews.swift:239",
   "state": "Call site fullScreenCover.",
   "launch": [
    "-uifx",
    "rich"
   ],
-  "skip": "a rip cover inside a store run needs a bought pack and a tap on its rip button, and the walker cannot target it"
+  "skip": "needs an active store run and a tap path that the walker does not have yet"
  },
  {
-  "id": "sheet-StoreRunViews-244",
+  "id": "sheet-StoreRunViews-242",
   "group": "sheet",
   "kind": "sheet",
   "name": "leaveSheet",
-  "src": "Buy/StoreRunViews.swift:244",
+  "src": "Buy/StoreRunViews.swift:242",
   "state": "Call site sheet.",
   "launch": [
    "-run"
@@ -1046,14 +966,15 @@
   "steps": [
    "tap:~Leave"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "~You spend"
  },
  {
-  "id": "sheet-StoreRunViews-773",
+  "id": "sheet-StoreRunViews-763",
   "group": "sheet",
   "kind": "sheet",
   "name": "ConsignSheet",
-  "src": "Buy/StoreRunViews.swift:773",
+  "src": "Buy/StoreRunViews.swift:763",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1061,7 +982,26 @@
    "-uisheet",
    "consign"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "sheet:consign"
+ },
+ {
+  "id": "dialog-WholesaleViews-232",
+  "group": "dialog",
+  "kind": "confirmationDialog",
+  "name": "Join this split?",
+  "src": "Buy/WholesaleViews.swift:232",
+  "state": "Call site confirmationDialog.",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uiroute",
+   "caseSplits"
+  ],
+  "steps": [
+   "tap:~Take"
+  ],
+  "expect": "Join this split?"
  },
  {
   "id": "sheet-AuctionsView-47",
@@ -1076,7 +1016,8 @@
    "-uisheet",
    "bid"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "sheet:bid"
  },
  {
   "id": "sheet-CarView-37",
@@ -1091,7 +1032,8 @@
    "-uisheet",
    "carBuy"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "sheet:carBuy"
  },
  {
   "id": "dialog-CarView-65",
@@ -1110,14 +1052,15 @@
   ],
   "steps": [
    "tap:~Scrap"
-  ]
+  ],
+  "expect": "~Scrap your "
  },
  {
-  "id": "dialog-CarView-81",
+  "id": "dialog-CarView-82",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Sell your \\(car.tier.name.lowercased()) for \\(money(store.carSaleValue))?",
-  "src": "Hub/CarView.swift:81",
+  "src": "Hub/CarView.swift:82",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1127,7 +1070,8 @@
   ],
   "steps": [
    "tap:~Sell the car"
-  ]
+  ],
+  "expect": "~Sell your "
  },
  {
   "id": "sheet-CardStoreView-90",
@@ -1142,7 +1086,8 @@
    "-uisheet",
    "stockShelves"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "sheet:stockShelves"
  },
  {
   "id": "sheet-CardStoreView-104",
@@ -1157,7 +1102,8 @@
    "-uisheet",
    "sell"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "sheet:sell"
  },
  {
   "id": "sheet-CardStoreView-105",
@@ -1172,7 +1118,8 @@
    "-uisheet",
    "caseOpen"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "sheet:caseOpen"
  },
  {
   "id": "dialog-CardStoreView-106",
@@ -1189,14 +1136,15 @@
   ],
   "steps": [
    "tap:~Sign the lease"
-  ]
+  ],
+  "expect": "Sign the lease?"
  },
  {
-  "id": "dialog-CardStoreView-114",
+  "id": "dialog-CardStoreView-115",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Close the store?",
-  "src": "Hub/CardStoreView.swift:114",
+  "src": "Hub/CardStoreView.swift:115",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1208,14 +1156,15 @@
   ],
   "steps": [
    "tap:Leave"
-  ]
+  ],
+  "expect": "Close the store?"
  },
  {
-  "id": "dialog-CardStoreView-406",
+  "id": "dialog-CardStoreView-409",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Where do these go?",
-  "src": "Hub/CardStoreView.swift:406",
+  "src": "Hub/CardStoreView.swift:409",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1226,15 +1175,17 @@
    "cardStore"
   ],
   "steps": [
+   "tap:Shelves",
    "tap:~List all"
-  ]
+  ],
+  "expect": "Where do these go?"
  },
  {
-  "id": "dialog-CardStoreView-485",
+  "id": "dialog-CardStoreView-488",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "?",
-  "src": "Hub/CardStoreView.swift:485",
+  "src": "Hub/CardStoreView.swift:488",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1243,27 +1194,33 @@
    "cardStore"
   ],
   "steps": [
+   "tap:Shelves",
    "tap:~Break"
-  ]
+  ],
+  "expect": "~Break"
  },
  {
-  "id": "dialog-CardStoreView-766",
+  "id": "dialog-CardStoreView-769",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Close today and lock up?",
-  "src": "Hub/CardStoreView.swift:766",
+  "src": "Hub/CardStoreView.swift:769",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
    "store",
    "-uistate",
    "shift",
+   "-uiday",
+   "0",
    "-uiroute",
    "cardStore"
   ],
   "steps": [
-   "tap:~Lock up"
-  ]
+   "tap:Setup",
+   "tap:Mo"
+  ],
+  "expect": "Close today and lock up?"
  },
  {
   "id": "sheet-ContactsView-25",
@@ -1278,7 +1235,26 @@
    "-uisheet",
    "addWant"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "sheet:addWant"
+ },
+ {
+  "id": "dialog-ContactsView-227",
+  "group": "dialog",
+  "kind": "confirmationDialog",
+  "name": "Remove \\(contact.name) from the book?",
+  "src": "Hub/ContactsView.swift:227",
+  "state": "Call site confirmationDialog.",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uiroute",
+   "contacts"
+  ],
+  "steps": [
+   "tap:Remove from the book"
+  ],
+  "expect": "~Remove "
  },
  {
   "id": "sheet-GoView-56",
@@ -1293,7 +1269,8 @@
    "-uisheet",
    "camp"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "sheet:camp"
  },
  {
   "id": "dialog-GoView-57",
@@ -1308,18 +1285,19 @@
    "-uiroute",
    "go",
    "-uiday",
-   "2"
+   "3"
   ],
   "steps": [
-   "tap:~Trade night"
-  ]
+   "tap:~League night"
+  ],
+  "expect": "League night"
  },
  {
-  "id": "dialog-GoView-65",
+  "id": "dialog-GoView-66",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Flea market",
-  "src": "Hub/GoView.swift:65",
+  "src": "Hub/GoView.swift:66",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1331,7 +1309,8 @@
   ],
   "steps": [
    "tap:~Flea market"
-  ]
+  ],
+  "expect": "Flea market"
  },
  {
   "id": "cover-GoalsMarketViews-376",
@@ -1345,7 +1324,8 @@
    "stage",
    "0"
   ],
-  "wait": 5
+  "wait": 5,
+  "expect": "Tap to continue"
  },
  {
   "id": "cover-HubView-114",
@@ -1357,7 +1337,8 @@
   "launch": [
    "-demo"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "~rip:"
  },
  {
   "id": "cover-HubView-119",
@@ -1370,7 +1351,8 @@
    "-show",
    "local"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "~show:"
  },
  {
   "id": "cover-HubView-141",
@@ -1383,7 +1365,8 @@
    "-browse"
   ],
   "wait": 4,
-  "note": "Same screen as `cover-HubView-119`."
+  "note": "Same screen as `cover-HubView-119`.",
+  "expect": "~show:"
  },
  {
   "id": "cover-HubView-147",
@@ -1397,7 +1380,8 @@
    "rich",
    "-uistream"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "End"
  },
  {
   "id": "sheet-HubView-151",
@@ -1412,7 +1396,8 @@
    "-uisheet",
    "streamSetup"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "sheet:streamSetup"
  },
  {
   "id": "cover-HubView-154",
@@ -1425,7 +1410,8 @@
    "-run"
   ],
   "wait": 4,
-  "note": "Same screen as `cover-HubView-114`."
+  "note": "Same screen as `cover-HubView-114`.",
+  "expect": "~Leave"
  },
  {
   "id": "sheet-HubView-174",
@@ -1437,7 +1423,8 @@
   "launch": [
    "-reveal"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "~Good morning"
  },
  {
   "id": "sheet-HubView-179",
@@ -1453,7 +1440,8 @@
    "bills"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-HubView-174`."
+  "note": "Same screen as `sheet-HubView-174`.",
+  "expect": "sheet:bills"
  },
  {
   "id": "sheet-HubView-189",
@@ -1469,7 +1457,8 @@
    "camp"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-GoView-56`."
+  "note": "Same screen as `sheet-GoView-56`.",
+  "expect": "sheet:camp"
  },
  {
   "id": "cover-HubView-197",
@@ -1484,7 +1473,8 @@
    "-uicover",
    "gameOver"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "Game over"
  },
  {
   "id": "cover-HubView-200",
@@ -1499,7 +1489,8 @@
    "-uicover",
    "madeIt"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "You made it"
  },
  {
   "id": "dialog-HubView-275",
@@ -1516,14 +1507,15 @@
   ],
   "steps": [
    "tap:*If you wait"
-  ]
+  ],
+  "expect": "Do the interview"
  },
  {
-  "id": "dialog-HubView-981",
+  "id": "dialog-HubView-978",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Lock up \\(shop.name) today?",
-  "src": "Hub/HubView.swift:981",
+  "src": "Hub/HubView.swift:978",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1533,14 +1525,15 @@
   ],
   "steps": [
    "tap:Lock up today"
-  ]
+  ],
+  "expect": "~Lock up "
  },
  {
-  "id": "dialog-HubView-1017",
+  "id": "dialog-HubView-1015",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "League night",
-  "src": "Hub/HubView.swift:1017",
+  "src": "Hub/HubView.swift:1015",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1550,14 +1543,15 @@
   ],
   "steps": [
    "tap:~Trade night"
-  ]
+  ],
+  "expect": "~Trade night"
  },
  {
-  "id": "dialog-HubView-1039",
+  "id": "dialog-HubView-1038",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Flea market",
-  "src": "Hub/HubView.swift:1039",
+  "src": "Hub/HubView.swift:1038",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1567,7 +1561,8 @@
   ],
   "steps": [
    "tap:~Flea market"
-  ]
+  ],
+  "expect": "Flea market"
  },
  {
   "id": "dialog-JobView-25",
@@ -1585,14 +1580,15 @@
   ],
   "steps": [
    "tap:Quit"
-  ]
+  ],
+  "expect": "Quit your job?"
  },
  {
-  "id": "sheet-RentalViews-65",
+  "id": "sheet-RentalViews-64",
   "group": "sheet",
   "kind": "sheet",
   "name": "RentalStockSheet",
-  "src": "Hub/RentalViews.swift:65",
+  "src": "Hub/RentalViews.swift:64",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1600,14 +1596,33 @@
    "-uisheet",
    "rentalStock"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "sheet:rentalStock"
  },
  {
-  "id": "dialog-SettingsView-120",
+  "id": "dialog-RentalViews-176",
+  "group": "dialog",
+  "kind": "confirmationDialog",
+  "name": "End the rental at \\(endSpot?.title ?? ",
+  "src": "Hub/RentalViews.swift:176",
+  "state": "Call site confirmationDialog.",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uiroute",
+   "rentals"
+  ],
+  "steps": [
+   "tap:End the rental"
+  ],
+  "expect": "~End the rental at "
+ },
+ {
+  "id": "dialog-SettingsView-124",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Reset your save?",
-  "src": "Hub/SettingsView.swift:120",
+  "src": "Hub/SettingsView.swift:124",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1617,14 +1632,15 @@
   ],
   "steps": [
    "tap:Reset save"
-  ]
+  ],
+  "expect": "Reset your save?"
  },
  {
-  "id": "sheet-SettingsView-132",
+  "id": "sheet-SettingsView-137",
   "group": "sheet",
   "kind": "sheet",
   "name": "StopRuleSheet",
-  "src": "Hub/SettingsView.swift:132",
+  "src": "Hub/SettingsView.swift:137",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1632,14 +1648,15 @@
    "-uisheet",
    "stopRule"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "sheet:stopRule"
  },
  {
-  "id": "dialog-StorageView-90",
+  "id": "dialog-StorageView-91",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "End the rental?",
-  "src": "Hub/StorageView.swift:90",
+  "src": "Hub/StorageView.swift:91",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1649,7 +1666,8 @@
   ],
   "steps": [
    "tap:End the rental"
-  ]
+  ],
+  "expect": "End the rental?"
  },
  {
   "id": "sheet-VendingViews-34",
@@ -1664,7 +1682,8 @@
    "-uisheet",
    "placeMachine"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "sheet:placeMachine"
  },
  {
   "id": "sheet-VendingViews-35",
@@ -1679,7 +1698,8 @@
    "-uisheet",
    "restock"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "sheet:restock"
  },
  {
   "id": "sheet-CollectionViews-106",
@@ -1695,7 +1715,8 @@
    "startMasterSet"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-HubView-174`."
+  "note": "Same screen as `sheet-HubView-174`.",
+  "expect": "sheet:startMasterSet"
  },
  {
   "id": "dialog-CollectionViews-243",
@@ -1712,14 +1733,15 @@
   ],
   "steps": [
    "tap:~Add all"
-  ]
+  ],
+  "expect": "~Add "
  },
  {
-  "id": "dialog-CollectionViews-288",
+  "id": "dialog-CollectionViews-289",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Stop the \\(SetLibrary.set(slug).name) master set?",
-  "src": "Inventory/CollectionViews.swift:288",
+  "src": "Inventory/CollectionViews.swift:289",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1730,14 +1752,15 @@
   "steps": [
    "swipeup:40",
    "tap:Stop this master set"
-  ]
+  ],
+  "expect": "~Stop the "
  },
  {
-  "id": "sheet-DetailViews-173",
+  "id": "sheet-DetailViews-174",
   "group": "sheet",
   "kind": "sheet",
   "name": "SellSheet",
-  "src": "Inventory/DetailViews.swift:173",
+  "src": "Inventory/DetailViews.swift:174",
   "state": "Call site sheet. Same screen as `sheet-CardStoreView-104`.",
   "launch": [
    "-uifx",
@@ -1746,30 +1769,32 @@
    "sell"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-104`."
- },
- {
-  "id": "sheet-DetailViews-350",
-  "group": "sheet",
-  "kind": "sheet",
-  "name": "SellSheet",
-  "src": "Inventory/DetailViews.swift:350",
-  "state": "Call site sheet. Same screen as `sheet-CardStoreView-104`.",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uisheet",
-   "sell"
-  ],
-  "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-104`."
+  "note": "Same screen as `sheet-CardStoreView-104`.",
+  "expect": "sheet:sell"
  },
  {
   "id": "sheet-DetailViews-351",
   "group": "sheet",
   "kind": "sheet",
-  "name": "GradeSheet",
+  "name": "SellSheet",
   "src": "Inventory/DetailViews.swift:351",
+  "state": "Call site sheet. Same screen as `sheet-CardStoreView-104`.",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uisheet",
+   "sell"
+  ],
+  "wait": 3,
+  "note": "Same screen as `sheet-CardStoreView-104`.",
+  "expect": "sheet:sell"
+ },
+ {
+  "id": "sheet-DetailViews-352",
+  "group": "sheet",
+  "kind": "sheet",
+  "name": "GradeSheet",
+  "src": "Inventory/DetailViews.swift:352",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1777,14 +1802,15 @@
    "-uisheet",
    "grade"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "sheet:grade"
  },
  {
-  "id": "sheet-DetailViews-352",
+  "id": "sheet-DetailViews-353",
   "group": "sheet",
   "kind": "sheet",
   "name": "LotSheet",
-  "src": "Inventory/DetailViews.swift:352",
+  "src": "Inventory/DetailViews.swift:353",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1792,14 +1818,15 @@
    "-uisheet",
    "lot"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "sheet:lot"
  },
  {
-  "id": "sheet-DetailViews-353",
+  "id": "sheet-DetailViews-354",
   "group": "sheet",
   "kind": "sheet",
   "name": "NewPostSheet",
-  "src": "Inventory/DetailViews.swift:353",
+  "src": "Inventory/DetailViews.swift:354",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1807,14 +1834,15 @@
    "-uisheet",
    "newPost"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "sheet:newPost"
  },
  {
-  "id": "sheet-DetailViews-354",
+  "id": "sheet-DetailViews-355",
   "group": "sheet",
   "kind": "sheet",
   "name": "AuctionConsignSheet",
-  "src": "Inventory/DetailViews.swift:354",
+  "src": "Inventory/DetailViews.swift:355",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1822,15 +1850,16 @@
    "-uisheet",
    "consignAuction"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "sheet:consignAuction"
  },
  {
-  "id": "sheet-DetailViews-675",
+  "id": "sheet-DetailViews-676",
   "group": "sheet",
   "kind": "sheet",
   "name": "AuctionConsignSheet",
-  "src": "Inventory/DetailViews.swift:675",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-354`.",
+  "src": "Inventory/DetailViews.swift:676",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-355`.",
   "launch": [
    "-uifx",
    "rich",
@@ -1838,14 +1867,15 @@
    "consignAuction"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-DetailViews-354`."
+  "note": "Same screen as `sheet-DetailViews-355`.",
+  "expect": "sheet:consignAuction"
  },
  {
-  "id": "sheet-DetailViews-685",
+  "id": "sheet-DetailViews-686",
   "group": "sheet",
   "kind": "sheet",
   "name": "SellSheet",
-  "src": "Inventory/DetailViews.swift:685",
+  "src": "Inventory/DetailViews.swift:686",
   "state": "Call site sheet. Same screen as `sheet-CardStoreView-104`.",
   "launch": [
    "-uifx",
@@ -1854,15 +1884,16 @@
    "sell"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-104`."
+  "note": "Same screen as `sheet-CardStoreView-104`.",
+  "expect": "sheet:sell"
  },
  {
-  "id": "sheet-DetailViews-686",
+  "id": "sheet-DetailViews-687",
   "group": "sheet",
   "kind": "sheet",
   "name": "LotSheet",
-  "src": "Inventory/DetailViews.swift:686",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-352`.",
+  "src": "Inventory/DetailViews.swift:687",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-353`.",
   "launch": [
    "-uifx",
    "rich",
@@ -1870,14 +1901,15 @@
    "lot"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-DetailViews-352`."
+  "note": "Same screen as `sheet-DetailViews-353`.",
+  "expect": "sheet:lot"
  },
  {
-  "id": "sheet-DetailViews-687",
+  "id": "sheet-DetailViews-688",
   "group": "sheet",
   "kind": "sheet",
   "name": "CaseOpenSheet",
-  "src": "Inventory/DetailViews.swift:687",
+  "src": "Inventory/DetailViews.swift:688",
   "state": "Call site sheet. Same screen as `sheet-CardStoreView-105`.",
   "launch": [
    "-uifx",
@@ -1886,14 +1918,15 @@
    "caseOpen"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-105`."
+  "note": "Same screen as `sheet-CardStoreView-105`.",
+  "expect": "sheet:caseOpen"
  },
  {
-  "id": "dialog-DetailViews-716",
+  "id": "dialog-DetailViews-717",
   "group": "dialog",
   "kind": "confirmationDialog",
-  "name": "Opening loses \\(money(premium)) of case premium. You cannot close the case again.",
-  "src": "Inventory/DetailViews.swift:716",
+  "name": "Open the case?",
+  "src": "Inventory/DetailViews.swift:717",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1902,8 +1935,9 @@
    "sealedcase"
   ],
   "steps": [
-   "tap:~Open"
-  ]
+   "tap:Open the case"
+  ],
+  "expect": "Open the case?"
  },
  {
   "id": "sheet-InventoryView-235",
@@ -1919,7 +1953,8 @@
    "sell"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-104`."
+  "note": "Same screen as `sheet-CardStoreView-104`.",
+  "expect": "sheet:sell"
  },
  {
   "id": "sheet-InventoryView-238",
@@ -1927,7 +1962,7 @@
   "kind": "sheet",
   "name": "GradeSheet",
   "src": "Inventory/InventoryView.swift:238",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-351`.",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-352`.",
   "launch": [
    "-uifx",
    "rich",
@@ -1935,7 +1970,8 @@
    "grade"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-DetailViews-351`."
+  "note": "Same screen as `sheet-DetailViews-352`.",
+  "expect": "sheet:grade"
  },
  {
   "id": "sheet-InventoryView-241",
@@ -1943,7 +1979,7 @@
   "kind": "sheet",
   "name": "LotSheet",
   "src": "Inventory/InventoryView.swift:241",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-352`.",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-353`.",
   "launch": [
    "-uifx",
    "rich",
@@ -1951,7 +1987,8 @@
    "lot"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-DetailViews-352`."
+  "note": "Same screen as `sheet-DetailViews-353`.",
+  "expect": "sheet:lot"
  },
  {
   "id": "sheet-InventoryView-244",
@@ -1967,13 +2004,14 @@
    "caseOpen"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-105`."
+  "note": "Same screen as `sheet-CardStoreView-105`.",
+  "expect": "sheet:caseOpen"
  },
  {
   "id": "dialog-InventoryView-282",
   "group": "dialog",
   "kind": "confirmationDialog",
-  "name": "Opening loses \\(money(premium)) of case premium. You cannot close the cases again.",
+  "name": "Open all cases?",
   "src": "Inventory/InventoryView.swift:282",
   "state": "Call site confirmationDialog.",
   "launch": [
@@ -1984,14 +2022,15 @@
   ],
   "steps": [
    "tap:Open all cases"
-  ]
+  ],
+  "expect": "Open all cases?"
  },
  {
-  "id": "dialog-InventoryView-296",
+  "id": "dialog-InventoryView-299",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Move \\(losers.count) card\\(losers.count == 1 ? ",
-  "src": "Inventory/InventoryView.swift:296",
+  "src": "Inventory/InventoryView.swift:299",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2001,14 +2040,15 @@
   ],
   "steps": [
    "tap:~Send"
-  ]
+  ],
+  "expect": "~Move "
  },
  {
-  "id": "dialog-InventoryView-853",
+  "id": "dialog-InventoryView-857",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Crack this slab?",
-  "src": "Inventory/InventoryView.swift:853",
+  "src": "Inventory/InventoryView.swift:857",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2018,14 +2058,15 @@
   ],
   "steps": [
    "tap:Crack"
-  ]
+  ],
+  "expect": "Crack this slab?"
  },
  {
-  "id": "dialog-InventoryView-895",
+  "id": "dialog-InventoryView-900",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "?",
-  "src": "Inventory/InventoryView.swift:895",
+  "src": "Inventory/InventoryView.swift:900",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2035,14 +2076,15 @@
   ],
   "steps": [
    "tap:Break"
-  ]
+  ],
+  "expect": "~Break"
  },
  {
-  "id": "dialog-InventoryView-956",
+  "id": "dialog-InventoryView-962",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Protect \\(ids.count == 1 ? ",
-  "src": "Inventory/InventoryView.swift:956",
+  "src": "Inventory/InventoryView.swift:962",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2052,14 +2094,15 @@
   ],
   "steps": [
    "tap:Protect"
-  ]
+  ],
+  "expect": "~Protect "
  },
  {
-  "id": "sheet-LookInsideSheet-160",
+  "id": "sheet-LookInsideSheet-161",
   "group": "sheet",
   "kind": "sheet",
   "name": "LookInsideSheet",
-  "src": "Inventory/LookInsideSheet.swift:160",
+  "src": "Inventory/LookInsideSheet.swift:161",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2067,14 +2110,15 @@
    "-uisheet",
    "lookInside"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "sheet:lookInside"
  },
  {
-  "id": "sheet-OfferLotViews-77",
+  "id": "sheet-OfferLotViews-76",
   "group": "sheet",
   "kind": "sheet",
   "name": "CounterSheet",
-  "src": "Inventory/OfferLotViews.swift:77",
+  "src": "Inventory/OfferLotViews.swift:76",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2082,27 +2126,28 @@
    "-uisheet",
    "counter"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "sheet:counter"
  },
  {
-  "id": "dialog-RipView-365",
+  "id": "dialog-RipView-369",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Palm the \\(palmAsk?.name ?? ",
-  "src": "Rip/RipView.swift:365",
+  "src": "Rip/RipView.swift:369",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
    "rich"
   ],
-  "skip": "the Palm it button shows only in a Rip & Ship rip with a big hit, so it needs a Rip & Ship order with a buyer, and the fixture has none"
+  "skip": "needs an open rip and a tap path that the walker does not have yet"
  },
  {
-  "id": "sheet-RipView-375",
+  "id": "sheet-RipView-379",
   "group": "sheet",
   "kind": "sheet",
   "name": "?",
-  "src": "Rip/RipView.swift:375",
+  "src": "Rip/RipView.swift:379",
   "state": "Call site sheet. Same screen as `sheet-HubView-174`.",
   "launch": [
    "-uifx",
@@ -2114,14 +2159,15 @@
    "wait:2",
    "tap:Stop rule"
   ],
-  "note": "Same screen as `sheet-HubView-174`."
+  "note": "Same screen as `sheet-HubView-174`.",
+  "expect": "Most common first"
  },
  {
-  "id": "sheet-UnboxView-57",
+  "id": "sheet-UnboxView-61",
   "group": "sheet",
   "kind": "sheet",
   "name": "PromoInfoSheet",
-  "src": "Rip/UnboxView.swift:57",
+  "src": "Rip/UnboxView.swift:61",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2129,7 +2175,8 @@
    "-uisheet",
    "promoInfo"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "sheet:promoInfo"
  },
  {
   "id": "sheet-CollectionBuyViews-108",
@@ -2147,14 +2194,15 @@
   "steps": [
    "tap:Offer a trade from your table"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "~Trade $"
  },
  {
-  "id": "sheet-CollectionBuyViews-329",
+  "id": "sheet-CollectionBuyViews-330",
   "group": "sheet",
   "kind": "sheet",
   "name": "EbayLotSheet",
-  "src": "Show/CollectionBuyViews.swift:329",
+  "src": "Show/CollectionBuyViews.swift:330",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2163,7 +2211,8 @@
    "store:ebay",
    "-openlot"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "~Buy "
  },
  {
   "id": "sheet-GoodsDetailSheet-195",
@@ -2181,14 +2230,15 @@
   "steps": [
    "tapat:0.5,0.36"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "Done"
  },
  {
-  "id": "sheet-ShowDayView-55",
+  "id": "sheet-ShowDayView-64",
   "group": "sheet",
   "kind": "sheet",
   "name": "MysteryRevealView",
-  "src": "Show/ShowDayView.swift:55",
+  "src": "Show/ShowDayView.swift:64",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2196,28 +2246,29 @@
    "-uishow",
    "mystery"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "~You paid"
  },
  {
-  "id": "cover-ShowDayView-56",
+  "id": "cover-ShowDayView-65",
   "group": "cover",
   "kind": "fullScreenCover",
   "name": "RipView",
-  "src": "Show/ShowDayView.swift:56",
-  "state": "Call site fullScreenCover. Same screen as `cover-StoreRunViews-241`.",
+  "src": "Show/ShowDayView.swift:65",
+  "state": "Call site fullScreenCover. Same screen as `cover-StoreRunViews-239`.",
   "launch": [
    "-uifx",
    "rich"
   ],
-  "skip": "a rip cover inside a show needs a bought pack and a tap on its rip button, and the walker cannot target it",
-  "note": "Same screen as `cover-StoreRunViews-241`."
+  "skip": "needs an active show with a buyer, a vendor, or a trade, and a tap path that the walker does not have yet",
+  "note": "Same screen as `cover-StoreRunViews-239`."
  },
  {
-  "id": "sheet-ShowFloorStage-67",
+  "id": "sheet-ShowFloorStage-76",
   "group": "sheet",
   "kind": "sheet",
   "name": "GradingBoothSheet",
-  "src": "Show/ShowFloorStage.swift:67",
+  "src": "Show/ShowFloorStage.swift:76",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2228,14 +2279,15 @@
   "steps": [
    "tap:~PSA grading booth"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "Grading booth"
  },
  {
-  "id": "sheet-ShowGoodsRows-70",
+  "id": "sheet-ShowGoodsRows-68",
   "group": "sheet",
   "kind": "sheet",
   "name": "GoodsDetailSheet",
-  "src": "Show/ShowGoodsRows.swift:70",
+  "src": "Show/ShowGoodsRows.swift:68",
   "state": "Call site sheet. Same screen as `sheet-GoodsDetailSheet-195`.",
   "launch": [
    "-uifx",
@@ -2245,14 +2297,15 @@
    "carddetail"
   ],
   "wait": 4,
-  "note": "Same screen as `sheet-GoodsDetailSheet-195`."
+  "note": "Same screen as `sheet-GoodsDetailSheet-195`.",
+  "expect": "Done"
  },
  {
-  "id": "sheet-ShowTableStage-317",
+  "id": "sheet-ShowTableStage-343",
   "group": "sheet",
   "kind": "sheet",
   "name": "PackageOfferSheet",
-  "src": "Show/ShowTableStage.swift:317",
+  "src": "Show/ShowTableStage.swift:343",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2263,14 +2316,15 @@
   "steps": [
    "tap:Offer trade + cash"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "Trade + cash"
  },
  {
-  "id": "sheet-ShowVendorStage-151",
+  "id": "sheet-ShowVendorStage-161",
   "group": "sheet",
   "kind": "sheet",
   "name": "VendorTradeSheet",
-  "src": "Show/ShowVendorStage.swift:151",
+  "src": "Show/ShowVendorStage.swift:161",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2279,14 +2333,15 @@
    "vendor",
    "tradesheet"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "Their items"
  },
  {
-  "id": "sheet-ShowVendorStage-152",
+  "id": "sheet-ShowVendorStage-162",
   "group": "sheet",
   "kind": "sheet",
   "name": "VendorSellSheet",
-  "src": "Show/ShowVendorStage.swift:152",
+  "src": "Show/ShowVendorStage.swift:162",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2297,7 +2352,8 @@
   "steps": [
    "tap:~Sell to"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "Dealer quote"
  },
  {
   "id": "sheet-CalloutViews-86",
@@ -2312,20 +2368,21 @@
    "-uisheet",
    "calloutReply"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "sheet:calloutReply"
  },
  {
-  "id": "dialog-CalloutViews-202",
+  "id": "dialog-CalloutViews-204",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Call out \\(target.flatMap { store.rival($0)?.name } ?? ",
-  "src": "Social/CalloutViews.swift:202",
+  "src": "Social/CalloutViews.swift:204",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
    "rich"
   ],
-  "skip": "needs a rival game shop and a tap on its call out button, and the fixture has no rival"
+  "skip": "no fixture or tap path yet"
  },
  {
   "id": "sheet-ShortsViews-55",
@@ -2340,7 +2397,8 @@
    "-uisheet",
    "startSeries"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "sheet:startSeries"
  },
  {
   "id": "sheet-ShortsViews-56",
@@ -2355,7 +2413,8 @@
    "-uisheet",
    "pokedex"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "sheet:pokedex"
  },
  {
   "id": "sheet-ShortsViews-57",
@@ -2366,11 +2425,12 @@
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
-   "rich",
+   "series",
    "-uisheet",
    "pokemonSet"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "sheet:pokemonSet"
  },
  {
   "id": "sheet-ShortsViews-58",
@@ -2385,7 +2445,8 @@
    "-uisheet",
    "coolKeep"
   ],
-  "wait": 3
+  "wait": 3,
+  "expect": "sheet:coolKeep"
  },
  {
   "id": "cover-ShortsViews-59",
@@ -2400,7 +2461,8 @@
    "-uicover",
    "wheelSpin"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "cover:wheelSpin"
  },
  {
   "id": "sheet-ShortsViews-60",
@@ -2418,7 +2480,8 @@
   "steps": [
    "tap:~Record"
   ],
-  "note": "Same screen as `sheet-HubView-174`."
+  "note": "Same screen as `sheet-HubView-174`.",
+  "expect": "Record & Rip"
  },
  {
   "id": "dialog-ShortsViews-65",
@@ -2435,7 +2498,8 @@
   ],
   "steps": [
    "tap:End series"
-  ]
+  ],
+  "expect": "~End "
  },
  {
   "id": "sheet-SocialViews-55",
@@ -2443,7 +2507,7 @@
   "kind": "sheet",
   "name": "NewPostSheet",
   "src": "Social/SocialViews.swift:55",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-353`.",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-354`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2451,7 +2515,8 @@
    "newPost"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-DetailViews-353`."
+  "note": "Same screen as `sheet-DetailViews-354`.",
+  "expect": "sheet:newPost"
  },
  {
   "id": "sheet-SocialViews-56",
@@ -2467,7 +2532,8 @@
    "streamSetup"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-HubView-151`."
+  "note": "Same screen as `sheet-HubView-151`.",
+  "expect": "sheet:streamSetup"
  },
  {
   "id": "sheet-StreamView-49",
@@ -2484,7 +2550,8 @@
   "steps": [
    "tap:Show a card"
   ],
-  "note": "Same screen as `sheet-HubView-174`."
+  "note": "Same screen as `sheet-HubView-174`.",
+  "expect": "Show a card"
  },
  {
   "id": "cover-StreamView-74",
@@ -2492,13 +2559,13 @@
   "kind": "fullScreenCover",
   "name": "RipView",
   "src": "Stream/StreamView.swift:74",
-  "state": "Call site fullScreenCover. Same screen as `cover-StoreRunViews-241`.",
+  "state": "Call site fullScreenCover. Same screen as `cover-StoreRunViews-239`.",
   "launch": [
    "-uifx",
    "rich"
   ],
   "skip": "a rip cover inside a stream needs a picked sealed item, and the picker rows have no label the walker can target",
-  "note": "Same screen as `cover-StoreRunViews-241`."
+  "note": "Same screen as `cover-StoreRunViews-239`."
  },
  {
   "id": "dialog-StreamView-78",
@@ -2514,20 +2581,21 @@
   ],
   "steps": [
    "tap:End"
-  ]
+  ],
+  "expect": "End the stream?"
  },
  {
-  "id": "sheet-StreamView-103",
+  "id": "sheet-StreamView-104",
   "group": "sheet",
   "kind": "sheet",
   "name": "?",
-  "src": "Stream/StreamView.swift:103",
+  "src": "Stream/StreamView.swift:104",
   "state": "Call site sheet. Same screen as `sheet-HubView-174`.",
   "launch": [
    "-uifx",
    "rich"
   ],
-  "skip": "the buyer case sheet needs a Rip & Ship order with a case, and the fixture has none",
+  "skip": "needs a live stream with items and a tap path that the walker does not have yet",
   "note": "Same screen as `sheet-HubView-174`."
  },
  {
@@ -2541,10 +2609,10 @@
    "-uifx",
    "rich",
    "-uirip",
-   "pack",
-   "-autorip"
+   "pack"
   ],
-  "wait": 2
+  "wait": 3,
+  "expect": "rip:sealed"
  },
  {
   "id": "state-rip-pack-opening",
@@ -2558,9 +2626,11 @@
    "rich",
    "-uirip",
    "pack",
-   "-autorip"
+   "-demo",
+   "0"
   ],
-  "wait": 7
+  "wait": 8,
+  "expect": "rip:open"
  },
  {
   "id": "state-rip-pack-summary",
@@ -2576,7 +2646,8 @@
    "pack",
    "-autorip"
   ],
-  "wait": 20
+  "wait": 20,
+  "expect": "*:summary"
  },
  {
   "id": "state-rip-god-opening",
@@ -2592,9 +2663,11 @@
    "god",
    "-special",
    "god",
-   "-autorip"
+   "-demo",
+   "0"
   ],
-  "wait": 7
+  "wait": 8,
+  "expect": "rip:open"
  },
  {
   "id": "state-rip-god-summary",
@@ -2612,39 +2685,44 @@
    "god",
    "-autorip"
   ],
-  "wait": 22
+  "wait": 22,
+  "expect": "*:summary"
  },
  {
   "id": "state-rip-hits",
   "group": "state",
   "kind": "state",
-  "name": "Rip, Hits only queue",
-  "src": "Rip/RipView.swift:37",
-  "state": "A booster box, Hits only",
+  "name": "Rip, box contents with Hits only",
+  "src": "Rip/UnboxView.swift:324",
+  "state": "A booster box, the packs before the first rip",
   "launch": [
    "-uifx",
    "rich",
    "-uirip",
-   "hits",
-   "-autorip"
+   "hits"
   ],
-  "wait": 10
+  "wait": 10,
+  "expect": "unbox:open"
  },
  {
   "id": "state-rip-etb",
   "group": "state",
   "kind": "state",
   "name": "Rip, product with promo",
-  "src": "Rip/UnboxView.swift:57",
-  "state": "An Elite Trainer Box",
+  "src": "Rip/UnboxView.swift:61",
+  "state": "An Elite Trainer Box, the promo and the packs",
   "launch": [
    "-uifx",
    "rich",
    "-uirip",
-   "etb",
-   "-autorip"
+   "etb"
   ],
-  "wait": 12
+  "steps": [
+   "tap:Tap to lift the lid",
+   "wait:4"
+  ],
+  "wait": 6,
+  "expect": "~PROMO CARD"
  },
  {
   "id": "state-rip-live",
@@ -2652,31 +2730,34 @@
   "kind": "state",
   "name": "Rip, on a stream",
   "src": "Rip/RipView.swift:19",
-  "state": "A pack with the live layer",
+  "state": "A pack with the live layer, torn",
   "launch": [
    "-uifx",
    "rich",
    "-uirip",
    "pack",
    "-live",
-   "-autorip"
+   "-demo",
+   "0"
   ],
-  "wait": 7
+  "wait": 8,
+  "expect": "LIVE"
  },
  {
   "id": "state-show-table",
   "group": "state",
   "kind": "state",
-  "name": "Show day, an empty table",
+  "name": "Show day, the table with its first visitor",
   "src": "Show/ShowDayView.swift:5",
-  "state": "A regional show, an empty table",
+  "state": "A regional show, the table with its first visitor",
   "launch": [
    "-uifx",
    "rich",
    "-uishow",
    "table"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "~show:table"
  },
  {
   "id": "state-show-buy",
@@ -2691,7 +2772,8 @@
    "-uishow",
    "buy"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "show:table|buy|-|-"
  },
  {
   "id": "state-show-sell",
@@ -2706,7 +2788,8 @@
    "-uishow",
    "sell"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "show:table|sell|-|-"
  },
  {
   "id": "state-show-trade",
@@ -2721,7 +2804,8 @@
    "-uishow",
    "trade"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "show:table|trade|-|-"
  },
  {
   "id": "state-show-coin",
@@ -2736,7 +2820,8 @@
    "-uishow",
    "coin"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "*|coin|"
  },
  {
   "id": "state-show-floor",
@@ -2751,7 +2836,8 @@
    "-uishow",
    "floor"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "~show:floor"
  },
  {
   "id": "state-show-vendor",
@@ -2766,7 +2852,8 @@
    "-uishow",
    "vendor"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "*|vendor"
  },
  {
   "id": "state-show-summary",
@@ -2781,7 +2868,8 @@
    "-uishow",
    "summary"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "~show:summary"
  },
  {
   "id": "state-show-collection",
@@ -2796,7 +2884,8 @@
    "-uishow",
    "collection"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "show:table|collection|-|-"
  },
  {
   "id": "state-counter",
@@ -2811,7 +2900,8 @@
    "-uishow",
    "counter"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "~show:table"
  },
  {
   "id": "state-counter-seller",
@@ -2826,7 +2916,8 @@
    "-uishow",
    "package"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "~show:table"
  },
  {
   "id": "state-stream-pick-show",
@@ -2843,7 +2934,8 @@
   "steps": [
    "tap:Show a card"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "Show a card"
  },
  {
   "id": "state-stream-pick-giveaway",
@@ -2860,7 +2952,8 @@
   "steps": [
    "tap:Give away"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "Give away"
  },
  {
   "id": "state-stream-pick-rip",
@@ -2877,7 +2970,8 @@
   "steps": [
    "tap:Rip"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "Rip on stream"
  },
  {
   "id": "state-stream-pick-auction",
@@ -2894,7 +2988,8 @@
   "steps": [
    "tap:~Auction"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "Auction"
  },
  {
   "id": "state-stream-pick-buynow",
@@ -2909,9 +3004,10 @@
    "-uistream"
   ],
   "steps": [
-   "tap:~Buy Now"
+   "tap:~Buy now"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "Buy now"
  },
  {
   "id": "state-stream-ended",
@@ -2929,7 +3025,8 @@
    "tap:End",
    "tap:End stream"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "Stream over"
  },
  {
   "id": "large-wallet",
@@ -2944,7 +3041,8 @@
    "-uiroute",
    "wallet"
   ],
-  "large": true
+  "large": true,
+  "expect": "route:wallet"
  },
  {
   "id": "large-social",
@@ -2959,7 +3057,8 @@
    "-uiroute",
    "social"
   ],
-  "large": true
+  "large": true,
+  "expect": "route:social"
  },
  {
   "id": "large-buy",
@@ -2974,7 +3073,8 @@
    "-uiroute",
    "buy"
   ],
-  "large": true
+  "large": true,
+  "expect": "route:buy"
  },
  {
   "id": "large-settings",
@@ -2989,7 +3089,8 @@
    "-uiroute",
    "settings"
   ],
-  "large": true
+  "large": true,
+  "expect": "route:settings"
  },
  {
   "id": "large-go",
@@ -3004,7 +3105,8 @@
    "-uiroute",
    "go"
   ],
-  "large": true
+  "large": true,
+  "expect": "route:go"
  },
  {
   "id": "large-calendar",
@@ -3019,7 +3121,8 @@
    "-uiroute",
    "calendar"
   ],
-  "large": true
+  "large": true,
+  "expect": "route:calendar"
  },
  {
   "id": "large-job",
@@ -3034,7 +3137,8 @@
    "-uiroute",
    "job"
   ],
-  "large": true
+  "large": true,
+  "expect": "route:job"
  },
  {
   "id": "large-upgrades",
@@ -3049,7 +3153,8 @@
    "-uiroute",
    "upgrades"
   ],
-  "large": true
+  "large": true,
+  "expect": "route:upgrades"
  },
  {
   "id": "large-bank",
@@ -3064,7 +3169,8 @@
    "-uiroute",
    "bank"
   ],
-  "large": true
+  "large": true,
+  "expect": "route:bank"
  },
  {
   "id": "large-car",
@@ -3079,7 +3185,8 @@
    "-uiroute",
    "car"
   ],
-  "large": true
+  "large": true,
+  "expect": "route:car"
  },
  {
   "id": "large-market",
@@ -3094,7 +3201,8 @@
    "-uiroute",
    "market"
   ],
-  "large": true
+  "large": true,
+  "expect": "route:market"
  },
  {
   "id": "large-messages",
@@ -3109,7 +3217,8 @@
    "-uiroute",
    "messages"
   ],
-  "large": true
+  "large": true,
+  "expect": "route:messages"
  },
  {
   "id": "large-inventory",
@@ -3124,7 +3233,8 @@
    "-uiroute",
    "inventory:raw"
   ],
-  "large": true
+  "large": true,
+  "expect": "route:inventory"
  },
  {
   "id": "large-cardStore",
@@ -3139,7 +3249,8 @@
    "-uiroute",
    "cardStore"
   ],
-  "large": true
+  "large": true,
+  "expect": "route:cardStore"
  },
  {
   "id": "large-hub",
@@ -3152,7 +3263,8 @@
    "-uifx",
    "rich"
   ],
-  "large": true
+  "large": true,
+  "expect": "~End Day"
  },
  {
   "id": "route-hub",
@@ -3164,6 +3276,7 @@
   "launch": [
    "-uifx",
    "rich"
-  ]
+  ],
+  "expect": "~End Day"
  }
 ]

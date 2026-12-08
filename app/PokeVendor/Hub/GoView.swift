@@ -59,7 +59,7 @@ struct GoView: View {
                             titleVisibility: .visible, presenting: meetChoice) { kind in
             Button("Set up a spot and deal") { goToMeet(kind, browse: false) }
             Button("Just browse") { goToMeet(kind, browse: true) }
-            Button("Cancel", role: .cancel) {}
+            Button("Cancel") {}
         } message: { _ in
             Text("Just browse: no spot. Pack a bag, look through other people's binders, and buy or trade. Nothing of yours is for sale.")
         }
@@ -70,7 +70,7 @@ struct GoView: View {
             if store.fleaBlock(table: false) == nil {
                 Button("Walk in and browse ·\u{00A0}\(money(Balance.fleaParking)) parking") { goToFlea(table: false) }
             }
-            Button("Cancel", role: .cancel) {}
+            Button("Cancel") {}
         }
     }
 

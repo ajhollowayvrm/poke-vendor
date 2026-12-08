@@ -42,6 +42,10 @@ struct UnboxView: View {
     private var total: Int { promos.count + packSlugs.count }
 
     var body: some View {
+        unboxBody.walkerMarker("unbox:\(stage)")
+    }
+
+    private var unboxBody: some View {
         GeometryReader { geo in
             ZStack {
                 if stage != .open {

@@ -276,7 +276,7 @@ struct HubView: View {
                             presenting: store.pendingDecision) { d in
             Button(d.kind.yes) { store.answerDecision(true) }
             Button(d.kind.no) { store.answerDecision(false) }
-            Button("Later", role: .cancel) {}
+            Button("Decide later") {}
         } message: { d in
             Text("\(d.kind.text) If you do not choose today, the second choice happens.")
         }
@@ -977,7 +977,7 @@ struct HubView: View {
                     .tint(Theme.orange)
                     .confirmationDialog("Lock up \(shop.name) today?", isPresented: $confirmLockUp, titleVisibility: .visible) {
                         Button("Lock up", role: .destructive) { store.asBusiness { _ = store.lockUp() } }
-                        Button("Cancel", role: .cancel) {}
+                        Button("Cancel") {}
                     } message: {
                         Text(store.lockUpWarning)
                     }
@@ -1017,7 +1017,7 @@ struct HubView: View {
                             titleVisibility: .visible, presenting: meetChoice) { kind in
             Button("Set up a spot and deal") { goToMeet(kind, browse: false) }
             Button("Just browse") { goToMeet(kind, browse: true) }
-            Button("Cancel", role: .cancel) {}
+            Button("Cancel") {}
         } message: { _ in
             Text("Just browse: no spot. Pack a bag, look through other people's binders, and buy or trade. Nothing of yours is for sale.")
         }
@@ -1042,7 +1042,7 @@ struct HubView: View {
                 if store.fleaBlock(table: false) == nil {
                     Button("Walk in and browse ·\u{00A0}\(money(Balance.fleaParking)) parking") { goToFlea(table: false) }
                 }
-                Button("Cancel", role: .cancel) {}
+                Button("Cancel") {}
             } message: {
                 Text(store.fleaBlock(table: true).map { "Table: \($0)." } ?? "Many casual buyers and kids with small budgets. Some sellers clear out old cards and bulk.")
             }

@@ -64,7 +64,7 @@ struct CarView: View {
                 .controlSize(.regular)
                 .confirmationDialog("Scrap your \(car.tier.name.lowercased()) for \(money(p.scrap))?", isPresented: $confirmScrap, titleVisibility: .visible) {
                     Button("Scrap it", role: .destructive) { store.scrapCar() }
-                    Button("Cancel", role: .cancel) {}
+                    Button("Cancel") {}
                 } message: {
                     Text(store.carLoan.map { "The scrap pays part of the car loan. You still owe the rest: \(money(max(0, $0.payoff - p.scrap)))." } ?? "You will have no car.")
                 }
@@ -81,7 +81,7 @@ struct CarView: View {
                 .disabled(store.carSellBlock != nil)
                 .confirmationDialog("Sell your \(car.tier.name.lowercased()) for \(money(store.carSaleValue))?", isPresented: $confirmSell, titleVisibility: .visible) {
                     Button("Sell it", role: .destructive) { store.sellCar() }
-                    Button("Cancel", role: .cancel) {}
+                    Button("Cancel") {}
                 } message: {
                     Text(store.carLoan == nil ? "You will travel by bus or rideshare." : "The sale pays off the car loan first.")
                 }

@@ -90,7 +90,7 @@ struct StorageView: View {
         }
         .confirmationDialog("End the rental?", isPresented: $confirmEnd, titleVisibility: .visible) {
             Button("End it", role: .destructive) { store.endStorage() }
-            Button("Cancel", role: .cancel) {}
+            Button("Cancel") {}
         } message: {
             Text("The unit holds \(store.storageUsed) items. You stop paying \(money(store.storageSize?.rent ?? 0)) a month.")
         }

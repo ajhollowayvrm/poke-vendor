@@ -226,7 +226,7 @@ private struct ContactRow: View {
         .overlay(alignment: .bottom) { Rectangle().fill(Theme.line).frame(height: 1) }
         .confirmationDialog("Remove \(contact.name) from the book?", isPresented: $confirmRemove, titleVisibility: .visible) {
             Button("Remove", role: .destructive) { store.unregister(contact.id) }
-            Button("Cancel", role: .cancel) {}
+            Button("Cancel") {}
         } message: {
             Text("You must reach their standing level again to add them back.")
         }

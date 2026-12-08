@@ -207,7 +207,7 @@ struct RivalCalloutBox: View {
             if let id = target {
                 Button("Call out") { message = store.calloutRival(id); target = nil }
             }
-            Button("Cancel", role: .cancel) { target = nil }
+            Button("Cancel") { target = nil }
         } message: {
             if let id = target, store.receipts(against: id).isEmpty {
                 Text("You have no proof. The heat lands on you.")

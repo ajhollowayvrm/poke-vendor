@@ -180,7 +180,7 @@ struct StoreView: View {
             if store_ == .pokemonCenter, store.hasUpgrade(.checkoutBot) {
                 Button("Try with the bot ·\u{00A0}\(money(offer.price + offer.shipping))") { purchase(offer, bot: true) }
             }
-            Button("Cancel", role: .cancel) {}
+            Button("Cancel") {}
         } message: { offer in
             Text(confirmText(offer))
         }

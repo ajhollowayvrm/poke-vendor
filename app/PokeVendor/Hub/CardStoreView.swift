@@ -108,7 +108,7 @@ struct CardStoreView: View {
             Button("Sign for \(money(location.upfront(term: term) - (withInvestor ? store.investorMoney(location) : 0) + seed))") {
                 store.signLease(location, term: term, name: name, investor: withInvestor, seed: seed)
             }
-            Button("Cancel", role: .cancel) {}
+            Button("Cancel") {}
         } message: { location in
             Text(leaseMessage(location))
         }
@@ -118,7 +118,7 @@ struct CardStoreView: View {
                 Button(buyout > 0 ? "Close and pay \(money(buyout))" : "Close the store", role: .destructive) { store.closeStore() }
                     .disabled(!store.canCloseStore)
             }
-            Button("Cancel", role: .cancel) {}
+            Button("Cancel") {}
         } message: {
             if let s = store.cardStore, store.leaseBuyout(s) > 0 {
                 Text("The lease runs to day \((s.lease?.endDay ?? 0) + 1). The business account pays the buyout, and the landlord keeps the \(money(s.deposit)) deposit. The money left in the business account comes to you. Your stock comes home tomorrow. The fixtures stay with the building.")
@@ -410,7 +410,7 @@ struct CardStoreView: View {
                                 presenting: listAllMixed) { ids in
                 Button("Raw singles on TCGplayer, slabs on eBay") { onlineSheet = SellRequest(ids: ids, startAll: true, split: true) }
                 Button("Everything on eBay") { onlineSheet = SellRequest(ids: ids, startAll: true, channel: .ebay) }
-                Button("Cancel", role: .cancel) {}
+                Button("Cancel") {}
             } message: { _ in
                 Text("TCGplayer takes raw singles only.")
             }
@@ -491,7 +491,7 @@ struct CardStoreView: View {
                         store.save()
                         shelfPick = []
                     }
-                    Button("Cancel", role: .cancel) {}
+                    Button("Cancel") {}
                 } message: {
                     Text(store.breakMessage(breakable, skipped: products.count - breakable.count))
                 }
@@ -768,7 +768,7 @@ struct CardStoreView: View {
         }
         .confirmationDialog("Close today and lock up?", isPresented: $confirmCloseToday, titleVisibility: .visible) {
             Button("Lock up", role: .destructive) { store.toggleOpenDay(store.weekday) }
-            Button("Cancel", role: .cancel) {}
+            Button("Cancel") {}
         } message: {
             Text(store.lockUpWarning)
         }

@@ -282,7 +282,7 @@ struct InventoryView: View {
                     .confirmationDialog("Open all cases?",
                                         isPresented: $confirmOpenAll, titleVisibility: .visible) {
                         Button("Open all cases", role: .destructive) { openAll(cases.map(\.id)) }
-                        Button("Cancel", role: .cancel) {}
+                        Button("Cancel") {}
                     } message: {
                         Text("Opening loses \(money(premium)) of case premium. You cannot close the cases again.")
                     }
@@ -299,7 +299,7 @@ struct InventoryView: View {
                     .confirmationDialog("Move \(losers.count) card\(losers.count == 1 ? "" : "s") to bulk?", isPresented: $confirmBulk,
                                         titleVisibility: .visible) {
                         Button("Move to bulk") { store.moveToBulk(Set(store.unprofitableRaw.map(\.id))) }
-                        Button("Cancel", role: .cancel) {}
+                        Button("Cancel") {}
                     } message: {
                         Text("These cards make no money on TCGplayer after the fees and the shipping.")
                     }
@@ -857,7 +857,7 @@ struct ItemActions<Extra: View>: View {
                     .confirmationDialog(ids.count == 1 ? "Crack this slab?" : "Crack \(ids.count) slabs?", isPresented: $confirmCrack,
                                         titleVisibility: .visible) {
                         Button("Crack", role: .destructive) { run { store.crack(ids) } }
-                        Button("Cancel", role: .cancel) {}
+                        Button("Cancel") {}
                     } message: {
                         Text("The grade is gone for good. The card goes back to Raw. Rarely, the case breaks badly and nicks the card.")
                     }
@@ -904,7 +904,7 @@ struct ItemActions<Extra: View>: View {
                             store.save()
                         }
                     }
-                    Button("Cancel", role: .cancel) {}
+                    Button("Cancel") {}
                 } message: {
                     Text(store.breakMessage(breakable, skipped: items.count - breakable.count))
                 }
@@ -967,7 +967,7 @@ struct ItemActions<Extra: View>: View {
                         run { ProtectShows.shared.protect(ids, with: choice, store: store) }
                     }
                 }
-                Button("Cancel", role: .cancel) {}
+                Button("Cancel") {}
             } message: {
                 Text(protectMessage(choices))
             }

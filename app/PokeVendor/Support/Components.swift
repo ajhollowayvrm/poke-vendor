@@ -73,6 +73,26 @@ struct PillStyle: ButtonStyle {
     }
 }
 
+extension View {
+    /// UI walker aid. In a DEBUG build started with `-uiwalk`, this adds a tiny element with the identifier `id`.
+    /// The walker waits for it before it takes a shot, so a screenshot proves the screen is the one it expects.
+    func walkerMarker(_ id: String) -> some View {
+        #if DEBUG
+        overlay(alignment: .topLeading) {
+            if ProcessInfo.processInfo.arguments.contains("-uiwalk") {
+                Color.clear
+                    .frame(width: 2, height: 2)
+                    .accessibilityElement()
+                    .accessibilityLabel(id)
+                    .accessibilityIdentifier(id)
+            }
+        }
+        #else
+        self
+        #endif
+    }
+}
+
 extension Binding where Value == Bool {
     /// True while `item` holds a value. Setting it to false clears `item`.
     init<Item: Sendable>(isPresent item: Binding<Item?>) {
@@ -108,6 +128,7 @@ struct AdaptiveRow<Content: View>: View {
     var body: some View {
         if size.isAccessibilitySize {
             VStack(alignment: .leading, spacing: spacing) { content }
+                .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             HStack(alignment: alignment, spacing: spacing) { content }
         }

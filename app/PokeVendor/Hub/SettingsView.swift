@@ -126,7 +126,7 @@ struct SettingsView: View {
                 store.resetSave()
                 nav.path = []
             }
-            Button("Cancel", role: .cancel) {}
+            Button("Cancel") {}
         } message: {
             Text("Day \(store.day + 1) (\(store.date.text), \(String(store.date.year))), \(money(store.cash)) cash. The new run starts on Monday, January 1. You cannot undo this.")
         }

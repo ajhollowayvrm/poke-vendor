@@ -262,8 +262,15 @@ struct DealButtons: View {
     enum Part { case pinned, more }
     let part: Part
 
-    var body: some View {
-        if part == .pinned { pinnedBody } else { moreBody }
+    @ViewBuilder var body: some View {
+        if part == .pinned {
+            pinnedBody
+        } else if visitor.intent == .buy, visitor.straight, !session.canGiveToKid {
+            // A straight buy has nothing to haggle and no gift, so it has no more offers.
+            EmptyView()
+        } else {
+            moreBody
+        }
     }
 
     private var pinnedBody: some View {
@@ -299,7 +306,6 @@ struct DealButtons: View {
                 let market = visitor.item == nil ? visitor.offer : visitor.buyItems.reduce(0) { $0 + $1.dealQuoted }
                 if visitor.straight {
                     giveToKidButton
-                    Text("This buyer pays the price on the item. There is nothing to haggle.").font(.caption).foregroundStyle(Theme.muted)
                 } else {
                     flipRow
                     giveToKidButton

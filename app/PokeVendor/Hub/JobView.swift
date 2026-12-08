@@ -24,7 +24,7 @@ struct JobView: View {
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("Quit your job?", isPresented: $confirmQuit, titleVisibility: .visible) {
             Button("Quit", role: .destructive) { store.quitJob() }
-            Button("Cancel", role: .cancel) {}
+            Button("Cancel") {}
         } message: {
             Text("No more paychecks. The sick days and the time off are lost. Rent is still due every 4 weeks.")
         }

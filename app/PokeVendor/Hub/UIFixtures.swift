@@ -6,7 +6,7 @@ import SwiftUI
 enum DebugSheet: String, Identifiable {
     case sell, grade, lot, caseOpen, lookInside, consignAuction, counter, addWant, stockShelves, placeMachine, restock
     case carBuy, bid, rentalStock, startSeries, pokedex, pokemonSet, coolKeep, newPost, streamSetup, promoInfo
-    case calloutReply, consign, camp, bills, mystery, recordEpisode, startMasterSet, stopRule
+    case calloutReply, consign, camp, bills, mystery, recordEpisode, startMasterSet, stopRule, consignAuctionSealed
     var id: String { rawValue }
 }
 
@@ -149,6 +149,8 @@ enum UIFixtures {
             case "brokencar":
                 store.data.life.car?.problem = CarProblem(severity: .medium, title: "The brakes failed", repair: 450, shopDays: 2, scrap: 600)
             case "offer":
+                // The offer comes in the last days of the term, so Leave is open.
+                store.data.cardStore?.lease?.endDay = today + 3
                 store.data.cardStore?.lease?.offer = LeaseOffer(rent: 2_400, day: today)
             case "decision":
                 store.updateBusiness { $0.decision = Decision(kind: .newsCrew, day: today) }
@@ -297,6 +299,10 @@ enum UIFixtures {
 extension UIFixtures {
     /// The sheet for a name. A sheet that needs a thing the fixture does not have shows nothing.
     @ViewBuilder static func sheetView(_ sheet: DebugSheet, store: GameStore) -> some View {
+        sheetContent(sheet, store: store).walkerMarker("sheet:\(sheet.rawValue)")
+    }
+
+    @ViewBuilder private static func sheetContent(_ sheet: DebugSheet, store: GameStore) -> some View {
         switch sheet {
         case .sell: SellSheet(ids: Set(ids.prefix(3)), startAll: false)
         case .grade: GradeSheet(ids: Set(ids.prefix(3)))
@@ -307,7 +313,8 @@ extension UIFixtures {
             if let item = store.data.sealed.first(where: { $0.productID != nil && $0.packs > 1 }), let p = SetLibrary.product(item.productID ?? "") {
                 LookInsideSheet(product: p, packs: nil)
             }
-        case .consignAuction: if let id = ids.first { AuctionConsignSheet(cardID: id) }
+        case .consignAuction: if let id = store.data.slabs.first?.id { AuctionConsignSheet(cardID: id) }
+        case .consignAuctionSealed: if let id = store.data.sealed.first?.id { AuctionConsignSheet(cardID: id) }
         case .counter:
             if let o = store.data.bestOffers.first { CounterSheet(offer: o) }
         case .addWant: AddWantSheet()
@@ -342,6 +349,10 @@ extension UIFixtures {
     }
 
     @ViewBuilder static func coverView(_ cover: DebugCover, store: GameStore, nav: AppNav) -> some View {
+        coverContent(cover, store: store, nav: nav).walkerMarker("cover:\(cover.rawValue)")
+    }
+
+    @ViewBuilder private static func coverContent(_ cover: DebugCover, store: GameStore, nav: AppNav) -> some View {
         switch cover {
         case .wheelSpin:
             if let id = seriesID { WheelSpinView(request: SpinRequest(seriesID: id, respin: false)) }

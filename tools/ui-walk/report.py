@@ -31,7 +31,7 @@ for test in manifest:
         elif os.path.exists(src_file):
             shutil.copy(src_file, os.path.join(screens, stem + ext))
             reached[stem] = stem + ext
-rows, ok = [], 0
+rows, ok, problems = [], 0, 0
 for e in entries:
     if e.get("skip"):
         rows.append(f"| `{e['id']}` | {e['name']} | NOT reached | not wired: {e['skip']} |")
@@ -40,12 +40,17 @@ for e in entries:
         rows.append(f"| `{e['id']}` | {e['name']} | reached | `screens/{reached[e['id']]}` |")
     else:
         why = notes.get(e["id"], "no screenshot (the test did not finish, or the app crashed)")
-        rows.append(f"| `{e['id']}` | {e['name']} | NOT reached | {why} |")
+        if why.startswith("walker problem"):
+            problems += 1
+            rows.append(f"| `{e['id']}` | {e['name']} | walker problem | {why[len('walker problem: '):]} |")
+        else:
+            rows.append(f"| `{e['id']}` | {e['name']} | NOT reached | {why} |")
 counts = json.load(open(os.path.join(here, "counts.json")))
 table = ["| Kind | Call sites in the code (grep) | Checklist entries |", "| --- | --- | --- |"]
 table += [f"| {k} | {counts['grep'][k]} | {counts['checklist'][k]} |" for k in counts["grep"]]
-text = ["# UI walk coverage", "", f"Reached {ok} of {len(entries)} entries.", "", "## Call sites and entries", ""] + table + [
+text = ["# UI walk coverage", "", f"Reached {ok} of {len(entries)} entries. A shot counts as reached only when its expected element was on screen.",
+        f"Walker problems: {problems}. Not reached: {len(entries) - ok - problems}.", "", "## Call sites and entries", ""] + table + [
         "", "Route cases with no entry: " + (", ".join(counts["route_cases_without_entry"]) or "none"), "", "## Entries", "",
         "| ID | Screen | Result | Screenshot or reason |", "| --- | --- | --- | --- |"] + rows
 open(os.path.join(out, "coverage.md"), "w").write("\n".join(text) + "\n")
-print(f"Reached {ok} of {len(entries)}")
+print(f"Reached {ok} of {len(entries)}; walker problems {problems}; not reached {len(entries) - ok - problems}")

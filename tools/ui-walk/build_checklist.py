@@ -83,7 +83,7 @@ def cover(id, name, file, pat, state, launch, group="cover", steps=None, wait=No
 
 cover("overlay-report-reveal", "Morning report with slab reveals", "Hub/HubView.swift", "DayReportView(report: report)", "Three slabs back from grading", ["-reveal"], group="overlay", wait=4)
 cover("overlay-report-milestones", "Morning report with milestones", "Hub/HubView.swift", "DayReportView(report: report)", "Four milestones", ["-milestones"], group="overlay", wait=4)
-cover("overlay-night", "Night curtain", "Hub/HubView.swift", "NightCurtain(night: night)", "End Day pressed", ["-night"], group="overlay", wait=2)
+cover("overlay-night", "Night curtain", "Hub/HubView.swift", "NightCurtain(night: night)", "End Day pressed", ["-night"], group="overlay", wait=0.1)
 cover("overlay-receipt", "Sale receipts", "Inventory/SaleReceiptView.swift", "func saleReceipts", "Three sales", ["-receipt"], group="overlay", wait=4)
 cover("overlay-receipt-loss", "Sale receipts, loss", "Inventory/SaleReceiptView.swift", "func saleReceipts", "Three sales at a loss", ["-receipt", "loss"], group="overlay", wait=4)
 
@@ -117,7 +117,7 @@ RECIPES = [
     ("Social/ShortsViews.swift", "$spinning", dict(launch=["-uifx", "series", "-uicover", "wheelSpin"], wait=4)),
     ("Social/ShortsViews.swift", "$starting", sheet("startSeries")),
     ("Social/ShortsViews.swift", "$dexOpen", sheet("pokedex", "series")),
-    ("Social/ShortsViews.swift", "$pokemonOpen", sheet("pokemonSet")),
+    ("Social/ShortsViews.swift", "$pokemonOpen", sheet("pokemonSet", "series")),
     ("Social/ShortsViews.swift", "$keepOpen", sheet("coolKeep")),
     ("Social/ShortsViews.swift", "ending = nil", dict(launch=["-uifx", "series", "-uiroute", "social"], steps=["tap:End series"])),
     ("Social/SocialViews.swift", "$newPost", sheet("newPost")),
@@ -130,10 +130,14 @@ RECIPES = [
     ("Inventory/DetailViews.swift", "$lot", sheet("lot")),
     ("Inventory/DetailViews.swift", "$post", sheet("newPost")),
     ("Inventory/DetailViews.swift", "$auction", sheet("consignAuction")),
-    ("Inventory/DetailViews.swift", "$auctionSealed", sheet("consignAuction")),
+    ("Inventory/DetailViews.swift", "$auctionSealed", sheet("consignAuctionSealed")),
     ("Inventory/DetailViews.swift", "$caseRequest", sheet("caseOpen")),
-    ("Inventory/DetailViews.swift", "close the case again", dict(launch=R + ["sealedcase"], steps=["tap:~Open"])),
-    ("Inventory/InventoryView.swift", "close the cases again", dict(launch=R + ["inventory:sealed"], steps=["tap:Open all cases"])),
+    ("Inventory/DetailViews.swift", '"Open the case?"', dict(launch=R + ["sealedcase"], steps=["tap:Open the case"])),
+    ("Inventory/InventoryView.swift", '"Open all cases?"', dict(launch=R + ["inventory:sealed"], steps=["tap:Open all cases"])),
+    ("Hub/ContactsView.swift", "from the book?", dict(launch=R + ["contacts"], steps=["tap:Remove from the book"])),
+    ("Hub/RentalViews.swift", "End the rental at", dict(launch=R + ["rentals"], steps=["tap:End the rental"])),
+    ("Buy/WholesaleViews.swift", '"Join this split?"', dict(launch=R + ["caseSplits"], steps=["tap:~Take"])),
+    
     ("Inventory/InventoryView.swift", "confirm, titleVisibility", dict(launch=R + ["sealed"], steps=["tap:Break"])),
     ("Inventory/InventoryView.swift", "isPresented: confirm", dict(launch=R + ["sealed"], steps=["tap:Break"])),
     ("Rip/RipView.swift", "$stopRuleShown", dict(launch=["-uifx", "rich", "-uirip", "pack"], steps=["wait:2", "tap:Stop rule"])),
@@ -169,7 +173,7 @@ RECIPES = [
     ("Hub/CarView.swift", "$confirmSell", dict(launch=R + ["car"], steps=["tap:~Sell the car"])),
     ("Hub/StorageView.swift", "$confirmEnd", dict(launch=R + ["storage"], steps=["tap:End the rental"])),
     ("Hub/GoView.swift", "$haul", sheet("camp")),
-    ("Hub/GoView.swift", "meetChoice", dict(launch=R + ["go", "-uiday", "2"], steps=["tap:~Trade night"])),
+    ("Hub/GoView.swift", "meetChoice", dict(launch=R + ["go", "-uiday", "3"], steps=["tap:~League night"])),
     ("Hub/GoView.swift", "$fleaChoice", dict(launch=R + ["go", "-uiday", "5"], steps=["tap:~Flea market"])),
     ("Hub/AuctionsView.swift", "$bidLot", sheet("bid")),
     ("Hub/RentalViews.swift", "$stocking", sheet("rentalStock")),
@@ -185,9 +189,9 @@ RECIPES = [
     ("Hub/GoalsMarketViews.swift", "$stageCard", dict(launch=["-reveal", "stage", "0"], wait=5)),
     ("Hub/CarView.swift", "Scrap your", dict(launch=["-uifx", "rich", "-uistate", "brokencar", "-uiroute", "car"], steps=["tap:~Scrap"])),
     ("Hub/CardStoreView.swift", '"Close the store?"', dict(launch=["-uifx", "store", "-uistate", "offer", "-uiroute", "cardStore"], steps=["tap:Leave"])),
-    ("Hub/CardStoreView.swift", '"Where do these go?"', dict(launch=["-uifx", "store", "-uistate", "mixedstock", "-uiroute", "cardStore"], steps=["tap:~List all"])),
-    ("Hub/CardStoreView.swift", "store.breakTitle(breakable)", dict(launch=["-uifx", "store", "-uiroute", "cardStore"], steps=["tap:~Break"])),
-    ("Hub/CardStoreView.swift", '"Close today and lock up?"', dict(launch=["-uifx", "store", "-uistate", "shift", "-uiroute", "cardStore"], steps=["tap:~Lock up"])),
+    ("Hub/CardStoreView.swift", '"Where do these go?"', dict(launch=["-uifx", "store", "-uistate", "mixedstock", "-uiroute", "cardStore"], steps=["tap:Shelves", "tap:~List all"])),
+    ("Hub/CardStoreView.swift", "store.breakTitle(breakable)", dict(launch=["-uifx", "store", "-uiroute", "cardStore"], steps=["tap:Shelves", "tap:~Break"])),
+    ("Hub/CardStoreView.swift", '"Close today and lock up?"', dict(launch=["-uifx", "store", "-uistate", "shift", "-uiday", "0", "-uiroute", "cardStore"], steps=["tap:Setup", "tap:Mo"])),
     ("Hub/HubView.swift", "store.pendingDecision?.kind.title", dict(launch=["-uifx", "store", "-uistate", "decision"], steps=["tap:*If you wait"])),
     ("Hub/HubView.swift", '"Lock up \\(shop.name) today?"', dict(launch=["-uifx", "store", "-uistate", "shift"], steps=["tap:Lock up today"])),
     ("Stream/StreamView.swift", "$confirmEnd", dict(launch=["-uifx", "rich", "-uistream"], steps=["tap:End"])),
@@ -266,22 +270,23 @@ def state(id, name, file, pat, st, launch, steps=None, wait=None):
     add(id, "state", "state", name, file, pat, st, launch, steps, wait)
 
 AR = ["-autorip"]
-state("state-rip-pack-sealed", "Rip, pack sealed", "Rip/RipView.swift", "struct RipView", "One normal pack, before the tear", ["-uifx", "rich", "-uirip", "pack"] + AR, wait=2)
-state("state-rip-pack-opening", "Rip, cards in the stack", "Rip/RipView.swift", "struct RipView", "One normal pack, torn", ["-uifx", "rich", "-uirip", "pack"] + AR, wait=7)
+OPEN = ["-demo", "0"]
+state("state-rip-pack-sealed", "Rip, pack sealed", "Rip/RipView.swift", "struct RipView", "One normal pack, before the tear", ["-uifx", "rich", "-uirip", "pack"], wait=3)
+state("state-rip-pack-opening", "Rip, cards in the stack", "Rip/RipView.swift", "struct RipView", "One normal pack, torn", ["-uifx", "rich", "-uirip", "pack"] + OPEN, wait=8)
 state("state-rip-pack-summary", "Rip, pack summary", "Rip/RipView.swift", "showSummary", "One normal pack, finished", ["-uifx", "rich", "-uirip", "pack"] + AR, wait=20)
-state("state-rip-god-opening", "Rip, god pack", "Rip/RipView+Special.swift", "isGod", "A forced god pack, torn", ["-uifx", "rich", "-uirip", "god", "-special", "god"] + AR, wait=7)
+state("state-rip-god-opening", "Rip, god pack", "Rip/RipView+Special.swift", "isGod", "A forced god pack, torn", ["-uifx", "rich", "-uirip", "god", "-special", "god"] + OPEN, wait=8)
 state("state-rip-god-summary", "Rip, god pack summary", "Rip/RipView+Special.swift", "isGod", "A forced god pack, finished", ["-uifx", "rich", "-uirip", "god", "-special", "god"] + AR, wait=22)
-state("state-rip-hits", "Rip, Hits only queue", "Rip/RipView.swift", "hitsOnly", "A booster box, Hits only", ["-uifx", "rich", "-uirip", "hits"] + AR, wait=10)
-state("state-rip-etb", "Rip, product with promo", "Rip/UnboxView.swift", "PromoInfoSheet", "An Elite Trainer Box", ["-uifx", "rich", "-uirip", "etb"] + AR, wait=12)
-state("state-rip-live", "Rip, on a stream", "Rip/RipView.swift", "-live", "A pack with the live layer", ["-uifx", "rich", "-uirip", "pack", "-live"] + AR, wait=7)
-for v, label in [("table", "an empty table"), ("buy", "a buyer"), ("sell", "a seller"), ("trade", "a trader"), ("coin", "a coin flip"),
+state("state-rip-hits", "Rip, box contents with Hits only", "Rip/UnboxView.swift", "Inside the", "A booster box, the packs before the first rip", ["-uifx", "rich", "-uirip", "hits"], wait=10)
+state("state-rip-etb", "Rip, product with promo", "Rip/UnboxView.swift", "PromoInfoSheet", "An Elite Trainer Box, the promo and the packs", ["-uifx", "rich", "-uirip", "etb"], steps=["tap:Tap to lift the lid", "wait:4"], wait=6)
+state("state-rip-live", "Rip, on a stream", "Rip/RipView.swift", "-live", "A pack with the live layer, torn", ["-uifx", "rich", "-uirip", "pack", "-live"] + OPEN, wait=8)
+for v, label in [("table", "the table with its first visitor"), ("buy", "a buyer"), ("sell", "a seller"), ("trade", "a trader"), ("coin", "a coin flip"),
                  ("floor", "the vendor floor"), ("vendor", "one vendor table"), ("summary", "the show summary"),
                  ("collection", "a collection seller")]:
     state(f"state-show-{v}", f"Show day, {label}", "Show/ShowDayView.swift", "struct ShowDayView", f"A regional show, {label}",
           ["-uifx", "rich", "-uishow", v], wait=4)
 state("state-counter", "Store counter", "Show/ShowDayView.swift", "struct ShowDayView", "Store counter, open", ["-uifx", "store", "-uishow", "counter"], wait=4)
 state("state-counter-seller", "Store counter, a seller", "Show/ShowDayView.swift", "struct ShowDayView", "Store counter, a seller seated", ["-uifx", "store", "-uishow", "package"], wait=4)
-for k, step in [("show", "Show a card"), ("giveaway", "Give away"), ("rip", "Rip"), ("auction", "~Auction"), ("buynow", "~Buy Now")]:
+for k, step in [("show", "Show a card"), ("giveaway", "Give away"), ("rip", "Rip"), ("auction", "~Auction"), ("buynow", "~Buy now")]:
     state(f"state-stream-pick-{k}", f"Stream picker, {k}", "Stream/StreamView.swift", "StreamPickSheet", "A live stream with items",
           ["-uifx", "rich", "-uistream"], steps=[f"tap:{step}"], wait=4)
 state("state-stream-ended", "Stream summary", "Stream/StreamView.swift", "session.ended", "A live stream, ended", ["-uifx", "rich", "-uistream"],
@@ -306,6 +311,88 @@ try:
         entries.append(e)
 except FileNotFoundError:
     pass
+
+EXPECT = {
+    "state-rip-pack-sealed": "rip:sealed", "state-rip-pack-opening": "rip:open", "state-rip-pack-summary": "*:summary",
+    "state-rip-god-opening": "rip:open", "state-rip-god-summary": "*:summary", "state-rip-hits": "unbox:open",
+    "state-rip-etb": "~PROMO CARD", "state-rip-live": "LIVE",
+    "state-show-table": "~show:table", "state-show-buy": "show:table|buy|-|-", "state-show-sell": "show:table|sell|-|-",
+    "state-show-trade": "show:table|trade|-|-", "state-show-coin": "*|coin|", "state-show-floor": "~show:floor",
+    "state-show-vendor": "*|vendor", "state-show-summary": "~show:summary", "state-show-collection": "show:table|collection|-|-",
+    "state-counter": "~show:table", "state-counter-seller": "~show:table",
+    "state-stream-pick-show": "Show a card", "state-stream-pick-giveaway": "Give away", "state-stream-pick-rip": "Rip on stream",
+    "state-stream-pick-auction": "Auction", "state-stream-pick-buynow": "Buy now", "state-stream-ended": "Stream over",
+    "overlay-report-reveal": "~Good morning", "overlay-report-milestones": "~Good morning", "overlay-night": "~Day ",
+    "overlay-receipt": "~YOU GOT", "overlay-receipt-loss": "~YOU GOT",
+    "cover-HubView-197": "Game over", "cover-HubView-200": "You made it",
+}
+EXPECT.update({
+    "sheet-StoreRunViews-242": "~You spend", "dialog-CardStoreView-488": "~Break", "dialog-InventoryView-900": "~Break",
+    "cover-GoalsMarketViews-376": "Tap to continue", "cover-HubView-114": "~rip:", "cover-HubView-119": "~show:",
+    "cover-HubView-141": "~show:", "cover-HubView-147": "End", "cover-HubView-154": "~Leave", "sheet-HubView-174": "~Good morning",
+    "dialog-HubView-275": "Do the interview", "dialog-HubView-1015": "~Trade night", "dialog-CollectionViews-243": "~Add ", "sheet-RipView-379": "Most common first",
+    "sheet-CollectionBuyViews-108": "~Trade $", "sheet-CollectionBuyViews-330": "~Buy ", "sheet-GoodsDetailSheet-195": "Done",
+    "sheet-ShowDayView-64": "~You paid", "sheet-ShowGoodsRows-68": "Done", "sheet-ShowVendorStage-161": "Their items",
+    "sheet-ShowVendorStage-162": "Dealer quote", "sheet-ShortsViews-60": "Record & Rip", "dialog-ShortsViews-65": "~End ",
+    "sheet-StreamView-49": "Show a card",
+})
+for e in entries:
+    if e["id"] in EXPECT:
+        e["expect"] = EXPECT[e["id"]]
+    elif "-uisheet" in e["launch"] and not e.get("skip"):
+        e["expect"] = "sheet:" + e["launch"][e["launch"].index("-uisheet") + 1]
+    elif "-uicover" in e["launch"] and not e.get("skip"):
+        e["expect"] = "cover:" + e["launch"][e["launch"].index("-uicover") + 1]
+
+# --- Expected elements: the walker takes a shot only when the expected element is on screen ---
+ROUTE_CASE = {"filtered": "inventoryFiltered", "slab": "card", "sealedcase": "sealed"}
+view_file = {}
+for d, _, files in os.walk(APP):
+    for f in files:
+        if f.endswith(".swift") and f not in SKIP_FILES:
+            for m in re.finditer(r"^\s*(?:private |fileprivate )?struct (\w+)\s*(?:<[^>]*>)?\s*:\s*[\w, .]*View\b", open(os.path.join(d, f), encoding="utf-8").read(), re.M):
+                view_file.setdefault(m.group(1), os.path.join(d, f))
+
+
+def title_of(view):
+    """The literal navigation title of a view struct, or None."""
+    path = view_file.get(view)
+    if not path:
+        return None
+    text = open(path, encoding="utf-8").read()
+    start = text.find(f"struct {view}")
+    body = text[start:]
+    m = re.search(r'\.navigationTitle\("([^"\\]+)"\)', body)
+    return m.group(1) if m else None
+
+
+def prefix_of(text):
+    """A dialog title up to its first interpolation: an exact title, or a label prefix."""
+    if "\\(" in text:
+        head = text.split("\\(", 1)[0]
+        return "~" + head if len(head.strip()) >= 4 else None
+    return text or None
+
+
+for e in entries:
+    if e.get("expect") or e.get("skip"):
+        continue
+    launch = e["launch"]
+    if e["group"] in ("route", "large") and "-uiroute" in launch:
+        case = launch[launch.index("-uiroute") + 1].split(":")[0]
+        e["expect"] = "route:" + ROUTE_CASE.get(case, case)
+    elif e["id"] in ("route-hub", "large-hub"):
+        e["expect"] = "~End Day"
+    elif e["group"] == "dialog":
+        t = next((x for x in sites if f"{x['file']}:{x['line']}" == e["src"]), None)
+        if t:
+            e["expect"] = prefix_of(t["title"])
+    elif e["group"] in ("sheet", "cover"):
+        t = next((x for x in sites if f"{x['file']}:{x['line']}" == e["src"]), None)
+        if t and t["view"] != "?":
+            ttl = title_of(t["view"])
+            if ttl:
+                e["expect"] = ttl
 
 # AppRoute cases: each case name must have a route entry.
 nav = open(os.path.join(APP, "App", "AppNav.swift"), encoding="utf-8").read()

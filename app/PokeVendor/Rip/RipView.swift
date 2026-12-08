@@ -118,6 +118,10 @@ struct RipView: View {
     @State private var trembleAt: Date?
 
     var body: some View {
+        ripBody.walkerMarker("rip:\(model.phase)\(showSummary ? ":summary" : "")")
+    }
+
+    private var ripBody: some View {
         GeometryReader { geo in
             let layout = TableLayout(size: geo.size, top: topBarHeight, bottom: panelHeight)
             ZStack {
@@ -368,7 +372,7 @@ struct RipView: View {
                 Haptics.tap(.medium)
                 withAnimation(.easeIn(duration: 0.35)) { model.palm(card) }
             }
-            Button("Leave it", role: .cancel) {}
+            Button("Leave it") {}
         } message: { _ in
             Text("This is a scam. The card stays with you, and \(model.shipBuyer ?? "the buyer") gets a bulk card in its place. The camera catches \(model.store?.hasUpgrade(.overheadCamera) == true ? "about 3 in 4" : "about half of all") palms. If it does, Whatnot bans you and the clip spreads.")
         }
