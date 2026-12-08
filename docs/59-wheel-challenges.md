@@ -1,7 +1,7 @@
 # 59. Challenge rules, the Pokémon master set, and the wheels
 
-Built 2026-12-07 (phases 1 to 3 of [proposals/wheel-challenges.md](proposals/wheel-challenges.md)). The giveaway pile
-and the other number changes are not built yet.
+Built 2026-12-07 (phases 1 to 4 of [proposals/wheel-challenges.md](proposals/wheel-challenges.md)). The other number
+changes are not built yet.
 
 ## The rules
 
@@ -133,6 +133,42 @@ goals have it. The code is in `Model/WheelChallenge.swift`, `Social/WheelSpinVie
 The Hits only rip kept a card when it was in a hit slot or a hit. A god pack holds an Energy card, which is neither, so the
 Energy went aside and did not show. The rip now keeps every card of a god pack (`RipModel.openAll`), as docs/18 says.
 
+## The giveaway pile
+
+Code: `Model/GiveawayPile.swift`. The Pokédex challenge and the master set chase have a pile, with the wheel on or off.
+
+- **What goes in.** A raw card that a rip makes goes to the pile when it matches the rules of a running challenge but
+  fills no empty slot. That is a duplicate of a filled slot, or a card of a Pokémon that the Pokédex has. The same rules
+  decide each case: the rarity floor, promos, and the goal. Bulk (commons and uncommons that go to bulk) never goes in
+  the pile. A card that fills a slot in one series stays out, even when it is a duplicate in the other.
+- **How.** `commitPack` lists the new raw cards in `pendingPulls`. `registerPokedex` calls `sortPulls` first, so the
+  records still show the slots as they were before the pack. A Hits only rip sorts all its packs in pull order. The set
+  chase counts a slot as filled when the binder holds the print, or an earlier card of the chase does (a card pulled on or
+  after the start day).
+- **The status.** `.inGiveawayPile` has the rules of `.inGiveaway`: the card stays home, takes home space, and the
+  insurance and the loss rules count it. `canProtect` is true. No sell, list, shelf, show, grade, rip, or trade path
+  offers it, because each path takes only a card with no status. The Inventory filter is "In the giveaway pile". The
+  series keeps the list (`ShortSeries.pile`). A card that left by another path drops out of the count.
+- **The pile giveaway.** The series card shows "Give away the pile (N cards, $X)". It posts one giveaway of the whole
+  pile (`SocialGiveaway.itemIDs`, optional, so an old save loads). The prize value is the sum of the cards. It runs 3 days
+  and draws at End Day. The player pays one postage and one set of shipping supplies for the pile. Hunters, fatigue,
+  and the one-giveaway-at-a-time limit work as in [58-social-giveaway.md](58-social-giveaway.md). Each card's cost goes to
+  the costs. A cancel gives the cards back to the pile and costs trust, as for one item.
+- **It is an episode.** The post counts as an episode of the series on its post day (`postShort`), so fatigue, the
+  schedule, momentum, and the missed-day rule work. Its quality is 0.5, plus up to 0.8 for the pile value
+  (`log10(value + 1) x 0.3`). It needs a day with no episode yet. For a wheel series, the pile episode uses that day, so
+  the player cannot record a rip on the same day.
+- **The finale waits.** With the goal complete, the finale cannot post while the pile has a card or a pile giveaway
+  runs. The series card says why (`finaleWait`). The post functions refuse too.
+- **Taking a card back.** The item detail of a pile card has "Take it back", with a warning that viewers may notice. It
+  clears the status and adds the hidden act `pileTakeBack` ("Kept a card from the giveaway pile") to the log of
+  [35-callouts.md](35-callouts.md). Witnesses: the series viewers. Weight: `log10(market) x 1.2 - 0.5`, from 0.1 to 3.
+  Comes out each day: 2% at weight 1 and no witnesses. Decay: 5% a day. Proof chance: 80%. When it comes out, the callout
+  system applies its costs and its four replies. The callout type is Fair openings.
+- **A series that ends with cards in the pile** (a quit, or death by missed days): the cards go back to Inventory, and each
+  one counts as a take-back act. The finale cannot end it, because the pile is empty then. The simple rule is fair: the
+  viewers were promised the cards, and a quit breaks the promise.
+
 ## Tests
 
 `challengeRules` in `Hub/GameTests.swift`: the floor lists, the goal sizes, the size factors, the sizes above, the slot
@@ -144,3 +180,9 @@ day, the free first re-spin and the paid second one, the counting packs for each
 out), the Hits only start from the nav, the quality rules (hit, over, partial, the half floor), the episode line, Rip
 till you hit (the first hit pack, no hit), the Pokémon master set hit, the set master set in both modes, and a Hits only
 god pack that shows every card.
+
+`giveawayPile`: a new slot pull stays out of the pile, a duplicate goes in (in the same pack and in a later pack), bulk never
+goes in, no show, store, or giveaway path offers a pile card, a pile card can be protected, the Inventory filter, the
+take-back (the status, the act, the weight that grows with the market), the pile giveaway (an episode, the pile value, one
+postage, every card gone), the finale that waits for an empty pile, a series that ends with a pile, the Pokémon master set
+pile, and an old save with a one-item giveaway that loads and draws.

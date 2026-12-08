@@ -372,6 +372,7 @@
 		F5AC00EB1CE6D87281F4CBF9 /* VendingViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A433BDD5A3BD9A5C9E8F46A /* VendingViews.swift */; };
 		F7384A7B2C2A94AAFECAFAE1 /* ShowVendorTradeSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A673B85CC9B895851554F68 /* ShowVendorTradeSheet.swift */; };
 		F7624A4AB352DEBA5FC67044 /* SocialViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 820C299F6D8FD690239ED0CC /* SocialViews.swift */; };
+		F764814A871785FC21B87608 /* GiveawayPile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C94F90C2FF6593EEE354952 /* GiveawayPile.swift */; };
 		F85DCACE4F481C99EAC7F29B /* PriceCycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0892155B07C10C47B42D6134 /* PriceCycle.swift */; };
 		F905C1398E75C747E47A1439 /* StreamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55AB0D2FABBE0297520AD440 /* StreamView.swift */; };
 		F9749994E625AD6DF98ECD88 /* BankView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46B580F30F2E1D116DC36AA0 /* BankView.swift */; };
@@ -548,6 +549,7 @@
 		6969144BAF6AC96AFF2A0101 /* delta-reign.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "delta-reign.json"; sourceTree = "<group>"; };
 		69B3B59FEFA22014368E0146 /* unleashed.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = unleashed.json; sourceTree = "<group>"; };
 		6A3AD0BCDB38AA494BCC68E2 /* forbidden-light.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "forbidden-light.json"; sourceTree = "<group>"; };
+		6C94F90C2FF6593EEE354952 /* GiveawayPile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GiveawayPile.swift; sourceTree = "<group>"; };
 		6D84B72AE5059E58A2963949 /* RipView+Live.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RipView+Live.swift"; sourceTree = "<group>"; };
 		6E8FF6F80C788BEB617DC1E5 /* gym-challenge.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "gym-challenge.json"; sourceTree = "<group>"; };
 		6EFEFB53E1A625FF4E962C58 /* StoreEventsBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreEventsBox.swift; sourceTree = "<group>"; };
@@ -1036,6 +1038,7 @@
 				38152100E3F21C13B7C61E1B /* GameStore.swift */,
 				4B1D85597836B370B32E25FC /* GarageSales.swift */,
 				C2D148AC16F5C819FD77FC33 /* Giveaway.swift */,
+				6C94F90C2FF6593EEE354952 /* GiveawayPile.swift */,
 				FB5203F6759EAD53285517DF /* GradingBills.swift */,
 				9A3F8FDD2CE737F599D33A89 /* Haggling.swift */,
 				8C1C82D408D4F30BED8B9FB3 /* Hold.swift */,
@@ -1542,6 +1545,7 @@
 				8A7B672CD6647283B94B2B24 /* GameTests.swift in Sources */,
 				4186AB00830515F6A83B0998 /* GarageSales.swift in Sources */,
 				3605269C58C497D2247F9B7C /* Giveaway.swift in Sources */,
+				F764814A871785FC21B87608 /* GiveawayPile.swift in Sources */,
 				89C4B8ACC7A54E65505D7B2C /* GoView.swift in Sources */,
 				97A57C396463BC3FEA38FC13 /* GoalsMarketViews.swift in Sources */,
 				CFA9A400E36F9BDCB899F821 /* GoodsDetailSheet.swift in Sources */,

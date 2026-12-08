@@ -25,6 +25,15 @@ series ([32-short-form-video.md](32-short-form-video.md)). Now the New post shee
 The social hub shows the running giveaway: the prize, the draw day, the entries, and the followers so far. The item's
 detail shows the same giveaway.
 
+## The pile giveaway
+
+A Pokédex challenge or a master set chase can collect a giveaway pile ([59-wheel-challenges.md](59-wheel-challenges.md)).
+The series card posts the pile as one giveaway. The prize is the whole pile, and its value is the sum of the cards.
+`SocialGiveaway.itemIDs` holds the cards. The giveaway runs 3 days and draws at End Day. One winner gets every card. The
+player pays one postage and one set of shipping supplies. Each card's cost goes to the costs. The hunter share, the
+fatigue limit, the minimum prize, and the one-at-a-time limit all apply to the pile value. The post is an episode of the
+series. A cancel gives the cards back to the pile.
+
 ## Giveaway hunters
 
 The hunter share starts at 30% for a $25 prize. It grows by 12 points for each 10 times the prize, up to 65%.

@@ -174,7 +174,7 @@ extension GameStore {
     @discardableResult
     func postPokemonSetEpisode(sponsored: Bool = false, rip: RipEpisode? = nil) -> SocialPost? {
         registerPokedex()
-        guard let s = pokemonSetSeries(), let si = data.shorts.series.firstIndex(where: { $0.id == s.id }) else { return nil }
+        guard let s = pokemonSetSeries(), let si = data.shorts.series.firstIndex(where: { $0.id == s.id }), finaleWait(s) == nil else { return nil }
         let size = pokemonSetSize(s)
         let finale = pokemonSetFinaleReady(s)
         let got = s.slotGot ?? [:]

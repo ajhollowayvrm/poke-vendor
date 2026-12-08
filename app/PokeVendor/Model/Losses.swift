@@ -88,7 +88,7 @@ extension GameStore {
         guard let status else { return true }
         switch status {
         // The policy covers the storage unit too.
-        case .listed, .openedAtShop, .inStorage, .onHold, .inGiveaway: return true
+        case .listed, .openedAtShop, .inStorage, .onHold, .inGiveaway, .inGiveawayPile: return true
         default: return false
         }
     }

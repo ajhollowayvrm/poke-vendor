@@ -32,6 +32,7 @@ final class GameTests {
         timed("newFormats", newSeriesFormats)
         timed("challengeRules", challengeRules)
         timed("wheelMode", wheelMode)
+        timed("giveawayPile", giveawayPile)
         timed("listings", listings)
         timed("psa", psaBills)
         timed("upcharges", psaUpcharges)
@@ -2821,6 +2822,123 @@ final class GameTests {
         if let s = store.series(.masterSet) { store.endSeries(s.id, quit: false) }
         store.startMasterSetSeries(slug, rules: ChallengeRules(floor: "Mega Hyper Rare"))
         check(store.series(.masterSet) == nil, "a chase with no slot under the floor started")
+    }
+
+    // MARK: - The giveaway pile (docs/59-wheel-challenges.md)
+
+    private func giveawayPile() {
+        fresh()
+        store.data.social.authenticity = 0.5
+        // Two different rare prints of one Kanto Pokémon, and a rare print of another.
+        var byDex: [Int: [CardPrint]] = [:]
+        for p in SetLibrary.set("151").prints where !["Common", "Uncommon"].contains(p.rarity) {
+            let dex = Pokedex.dex(for: p.name)
+            if dex.count == 1, (1...151).contains(dex[0]) { byDex[dex[0], default: []].append(p) }
+        }
+        guard let pair = byDex.values.first(where: { $0.count >= 2 }), let other = byDex.values.first(where: { $0[0].name != pair[0].name }) else {
+            return check(false, "no Kanto prints for the pile test")
+        }
+        func pull(_ prints: [CardPrint], slug: String = "151") {
+            _ = store.commitPack(from: UUID(), setSlug: slug, paidPerPack: 0, ripID: UUID(), cards: prints.map { RipCard(print: $0, energy: nil) })
+        }
+        func status(_ p: CardPrint) -> ItemStatus? { store.data.raw.last { $0.print.num == p.num && $0.print.variant == p.variant && $0.print.name == p.name }?.status }
+        store.startPokedex(goal: "Kanto", rules: ChallengeRules())
+        guard let dex = store.series(.pokedex) else { return check(false, "the Pokédex did not start") }
+
+        // A new slot does not go to the pile. A duplicate of a filled slot does, in the same pack too.
+        pull([pair[0], pair[1], other[0]])
+        check(status(pair[0]) == nil && status(other[0]) == nil, "a new slot pull went to the pile")
+        check(status(pair[1]) == .inGiveawayPile && store.series(.pokedex)?.pile?.count == 1, "a duplicate pull did not go to the pile")
+        // A bulk card never goes to the pile.
+        let got = Set([pair[0].name, other[0].name])
+        let commons = SetLibrary.set("151").prints.filter { $0.rarity == "Common" && ($0.market ?? 0) < 1 && !Pokedex.dex(for: $0.name).isEmpty }
+        guard let junk = commons.first(where: { got.contains($0.name) }) ?? commons.first else { return check(false, "no bulk card for the pile test") }
+        pull([junk])
+        check(store.series(.pokedex)?.pile?.count == 1 && store.data.bulk.contains { $0.cards.contains { $0.name == junk.name } },
+              "a bulk card went to the pile or was lost")
+        // A later duplicate goes to the pile, and a pull in a later pack counts once.
+        pull([other[0]])
+        check(store.series(.pokedex)?.pile?.count == 2, "a duplicate of an earlier pack did not go to the pile")
+        let pileIDs = store.pileCards(store.series(.pokedex) ?? dex).map(\.id)
+        check(pileIDs.count == 2, "the pile holds \(pileIDs.count) cards, not 2")
+
+        // No sell, show, store, or giveaway path offers a pile card.
+        let show = Set(store.showItems(store.showStock).map(\.id)), stock = store.stockable
+        check(pileIDs.allSatisfy { !show.contains($0) && !stock.cards.map(\.id).contains($0) && !store.giveawayCandidates.map(\.id).contains($0) },
+              "a pile card was offered to a show, the store, or a giveaway")
+        check(pileIDs.allSatisfy { id in store.card(id).map(GameStore.canProtect) == true }, "a pile card cannot be protected")
+        check(InventoryFilter.inGiveawayPile.matches(store.card(pileIDs[0])!), "the Inventory filter does not match a pile card")
+
+        // The take-back: it clears the status, logs an act, and a dear card weighs more than a cheap one.
+        check(GameStore.pileActWeight(market: 300) > GameStore.pileActWeight(market: 3)
+              && GameStore.pileActWeight(market: 3) == 0.1 && GameStore.pileActWeight(market: 100_000) == 3, "the take-back weight does not grow with the market")
+        store.data.shorts.series[0].views = 5_000
+        let priced = SetLibrary.set("151").prints.filter { ($0.market ?? 0) > 0 }
+        guard let dearPrint = priced.max(by: { ($0.market ?? 0) < ($1.market ?? 0) }), let cheapPrint = priced.min(by: { ($0.market ?? 0) < ($1.market ?? 0) }) else {
+            return check(false, "no priced prints for the pile test")
+        }
+        let dearID = store.addTestPileCard(print: dearPrint)
+        let cheapID = store.addTestPileCard(print: cheapPrint)
+        check(store.takeBackFromPile(dearID) && store.takeBackFromPile(cheapID) && store.card(dearID)?.status == nil
+              && !(store.series(.pokedex)?.pile ?? []).contains(dearID), "a take-back did not clear the status")
+        let acts = store.data.hiddenActs.filter { $0.kind == .pileTakeBack }
+        check(acts.count == 2 && acts.allSatisfy { $0.witnesses == 5_000 && (0.1...3).contains($0.weight) }
+              && (acts.first { $0.sourceID == dearID }?.weight ?? 0) > (acts.first { $0.sourceID == cheapID }?.weight ?? 9),
+              "the take-back acts are wrong: \(acts.map(\.weight))")
+        check(HiddenActKind.pileTakeBack.receipts == 0.8, "the pile act proof chance is not 80%")
+
+        // The pile giveaway: one episode, one postage, every card gone.
+        store.data.jobIndex = nil
+        let episodes = store.series(.pokedex)?.episodes ?? 0
+        store.data.hiddenActs = []
+        check(store.pileGiveawayBlock(store.series(.pokedex)!) == nil, "the pile giveaway is blocked: \(store.pileGiveawayBlock(store.series(.pokedex)!) ?? "")")
+        guard store.startPileGiveaway(dex.id) != nil, let g = store.giveaway else { return check(false, "the pile giveaway did not start") }
+        check(Set(g.itemIDs ?? []) == Set(pileIDs) && (store.series(.pokedex)?.pile ?? []).isEmpty && store.series(.pokedex)?.episodes == episodes + 1
+              && store.series(.pokedex)?.lastEpisodeDay == store.day, "the pile giveaway did not count as an episode or hold the cards")
+        check(abs(g.value - store.pileValue(pileIDs.compactMap(store.card))) < 0.01 && pileIDs.allSatisfy { GameStore.isInGiveaway(store.card($0)?.status) },
+              "the prize is not the pile value")
+        let shipping = store.data.ledger.filter { $0.label.hasPrefix("Giveaway shipping") }.count
+        for _ in 0..<Balance.giveawayDays { store.endDay() }
+        check(store.giveaway == nil && pileIDs.allSatisfy { store.card($0) == nil }, "the draw did not give every pile card away")
+        check(store.data.ledger.filter { $0.label.hasPrefix("Giveaway shipping") }.count == shipping + 1, "the pile giveaway did not pay one postage")
+
+        // The finale waits for an empty pile, and for the pile giveaway.
+        guard let live = store.series(.pokedex), let li = store.seriesIndex(.pokedex) else { return check(false, "the series died during the giveaway") }
+        store.data.shorts.series[li].dexGot = Dictionary(uniqueKeysWithValues: store.pokedexGoal(live).map { ($0, true) })
+        let waiting = store.addTestPileCard(print: pair[1])
+        check(store.finaleWait(store.series(.pokedex)!) != nil && store.postPokedexEpisode() == nil, "the finale posted with a card in the pile")
+        check(store.takeBackFromPile(waiting) && store.finaleWait(store.series(.pokedex)!) == nil, "the finale still waits with an empty pile")
+        check(store.postPokedexEpisode() != nil && store.series(.pokedex) == nil, "the finale did not post with an empty pile")
+
+        // A series that ends with cards in the pile: they go home, and each one is a take-back act.
+        store.startPokedex(goal: "Kanto", rules: ChallengeRules())
+        let leftA = store.addTestPileCard(print: pair[1]), leftB = store.addTestPileCard(print: pair[0])
+        store.data.hiddenActs = []
+        if let s = store.series(.pokedex) { store.endSeries(s.id) }
+        check(store.card(leftA)?.status == nil && store.card(leftB)?.status == nil && store.data.hiddenActs.filter { $0.kind == .pileTakeBack }.count == 2,
+              "a series that ended did not release its pile as take-back acts")
+
+        // The Pokémon master set and the set chase sort the pulls too.
+        store.data.day += 1
+        let umbreon = 197
+        store.startPokemonMasterSet(umbreon, rules: ChallengeRules())
+        if let slot = Pokedex.slots(for: umbreon, rules: ChallengeRules()).first(where: { $0.slug != nil && !["Common", "Uncommon"].contains($0.print.rarity) }) {
+            pull([slot.print, slot.print], slug: slot.slug ?? "")
+            check(store.series(.masterSet)?.pile?.count == 1, "the Pokémon master set did not pile a duplicate slot: \(store.series(.masterSet)?.pile?.count ?? -1)")
+        }
+        if let s = store.series(.masterSet) { store.endSeries(s.id, quit: false) }
+
+        // An old save with a one-item giveaway loads and draws.
+        store.data.shorts.series = []
+        store.data.raw.append(OwnedCard(print: pair[0], setSlug: "151", acquired: .now, paid: 20, ripID: nil, acquiredDay: store.day))
+        guard let oneID = store.data.raw.last?.id, store.startGiveaway(oneID) != nil else { return check(false, "the one-item giveaway did not start") }
+        guard let json = try? JSONEncoder().encode(store.data), let loaded = try? JSONDecoder().decode(GameData.self, from: json) else {
+            return check(false, "the save did not round-trip")
+        }
+        check(loaded.social.giveaway?.itemID == oneID && loaded.social.giveaway?.itemIDs == nil, "a one-item giveaway changed in the save")
+        store.data = loaded
+        for _ in 0..<Balance.giveawayDays { store.endDay() }
+        check(store.giveaway == nil && store.card(oneID) == nil, "a one-item giveaway from an old save did not draw")
     }
 
     // MARK: - Wheel mode (docs/59-wheel-challenges.md)

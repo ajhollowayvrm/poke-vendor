@@ -59,6 +59,7 @@ enum InventoryFilter: String, CaseIterable, Hashable {
     case inPsaBox = "In your grading box"
     case rented = "In your showcase or booth"
     case inGiveaway = "In a giveaway"
+    case inGiveawayPile = "In the giveaway pile"
     case fake = "Fake", looksOff = "Looks off", verified = "Verified"
 
     func matches(_ item: some Tagged) -> Bool {
@@ -87,6 +88,7 @@ enum InventoryFilter: String, CaseIterable, Hashable {
         case .inPsaBox: return self == .inPsaBox
         case .rented: return self == .rented
         case .inGiveaway: return self == .inGiveaway
+        case .inGiveawayPile: return self == .inGiveawayPile
         // A item on hold is out of the regular tabs, so no filter shows it.
         case .onHold: return false
         case nil: return false

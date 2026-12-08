@@ -425,6 +425,8 @@ final class GameStore {
     var milestonesBack: [Milestone] = []
     /// Sales that the receipt screen has not shown yet.
     var receipts: [SaleReceipt] = []
+    /// Raw cards that a rip just made, before the challenge series sorts them (Model/GiveawayPile.swift). Not saved.
+    var pendingPulls: [UUID] = []
     private let url: URL
     private var pendingSave: Task<Void, Never>?
     private nonisolated static let saveQueue = DispatchQueue(label: "pokevendor.save", qos: .utility)
@@ -968,6 +970,17 @@ final class GameStore {
         save()
     }
 
+    /// A card in the giveaway pile of the Pokédex challenge or the master set chase, for tests. Returns its ID.
+    func addTestPileCard(print: CardPrint) -> UUID {
+        var card = OwnedCard(print: print, setSlug: "151", acquired: .now, paid: nil, ripID: nil, acquiredDay: data.day)
+        card.status = .inGiveawayPile
+        data.raw.append(card)
+        if let i = data.shorts.series.firstIndex(where: { $0.format == .pokedex || $0.format == .masterSet }) {
+            data.shorts.series[i].pile = (data.shorts.series[i].pile ?? []) + [card.id]
+        }
+        return card.id
+    }
+
     /// A slab for tests. Returns its ID.
     @discardableResult
     func addTestSlab(_ print: CardPrint, grade: SlabGrade, slug: String = "prismatic-evolutions", fake: FakeTier? = nil) -> UUID {
@@ -1169,7 +1182,7 @@ final class GameStore {
                 for promo in promos {
                     var card = OwnedCard(print: promo.print, setSlug: item.setSlug, acquired: .now, paid: nil, ripID: ripID,
                                          acquiredDay: data.day)
-                    if let order { card.status = .soldToViewer(orderID: order) }
+                    if let order { card.status = .soldToViewer(orderID: order) } else { pendingPulls.append(card.id) }
                     newIDs.append(card.id)
                     data.raw.append(card)
                     extras.append(promo.print)
@@ -1189,7 +1202,7 @@ final class GameStore {
                 // The card keeps the ID of the rip card, so the rip summary can protect it (docs/56-card-protection.md).
                 var owned = OwnedCard(id: card.id, print: print, setSlug: setSlug, acquired: .now, paid: nil, ripID: ripID,
                                       condition: card.condition, acquiredDay: data.day)
-                if let order { owned.status = .soldToViewer(orderID: order) }
+                if let order { owned.status = .soldToViewer(orderID: order) } else { pendingPulls.append(owned.id) }
                 newIDs.append(owned.id)
                 data.raw.append(owned)
             } else {

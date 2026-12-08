@@ -189,7 +189,7 @@ New save fields are optional, so an existing save keeps its series.
 3. **The wheels and the sourcing. Done 2026-12-07.** The spin state on the series (the day, the target, and the pack count), the spin
    screen with its haptics, and the Record sheet with the counting packs and the shortfall. Tests: the spin holds for
    the day, the counting packs per goal, and the partial episode quality.
-4. **The giveaway pile.** The `.inGiveawayPile` status, a list prize in `SocialGiveaway`, the pile giveaway as an
+4. **The giveaway pile. Done 2026-12-07.** The `.inGiveawayPile` status, a list prize in `SocialGiveaway`, the pile giveaway as an
    episode, and the finale gate. Tests: a duplicate pull goes to the pile, the pile giveaway gives every card away,
    and the finale waits for an empty pile.
 5. **Numbers and docs.** The quality changes in section 6, the size factors, `docs/52-series-update.md`, and a new

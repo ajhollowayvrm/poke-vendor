@@ -148,6 +148,9 @@ struct ShortSeries: Codable, Identifiable, Hashable {
     var slotNew: [String]?
     /// Wheel mode: the spin of the day (Model/WheelChallenge.swift). Optional, so old saves still load.
     var spin: WheelSpin?
+    /// The giveaway pile: the pulled cards that matched the rules but filled no slot (Model/GiveawayPile.swift). Optional,
+    /// so old saves still load.
+    var pile: [UUID]?
 
     /// The last day of a P&L challenge.
     var lastDay: Int { startDay + dayLimit - 1 }
@@ -310,7 +313,7 @@ extension GameStore {
     @discardableResult
     func postMasterSetEpisode(sponsored: Bool = false, rip: RipEpisode? = nil) -> SocialPost? {
         if series(.masterSet)?.dexPokemon != nil { return postPokemonSetEpisode(sponsored: sponsored, rip: rip) }
-        guard let s = series(.masterSet), let slug = s.setSlug, let si = seriesIndex(.masterSet) else { return nil }
+        guard let s = series(.masterSet), let slug = s.setSlug, let si = seriesIndex(.masterSet), finaleWait(s) == nil else { return nil }
         let finale = masterSetFinaleReady(s)
         let p = chaseProgress(s, slug: slug)
         let added = max(0, p.have - (s.lastHave ?? p.have))
@@ -352,6 +355,7 @@ extension GameStore {
     /// Ends a series. A scheduled series that ends before its finale costs authenticity.
     func endSeries(_ id: UUID, quit: Bool = true) {
         guard let s = data.shorts.series.first(where: { $0.id == id }) else { return }
+        releasePile(s)
         data.shorts.series.removeAll { $0.id == id }
         // Opening Cool Stuff has no finale: after 10 episodes it can end with no penalty.
         let freeEnd = s.format == .coolStuff && s.episodes >= Balance.coolFreeEnd
@@ -763,6 +767,7 @@ extension GameStore {
                         data.social.followers = max(0, data.social.followers - lost)
                         data.social.authenticity = max(0, data.social.authenticity - Balance.seriesDeadAuthenticity)
                     }
+                    releasePile(s)
                     lines.append("\(s.name) died after \(Balance.seriesDeadAfter) scheduled days with no episode. Followers and authenticity dropped.")
                     continue
                 }

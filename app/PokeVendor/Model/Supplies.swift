@@ -456,7 +456,7 @@ extension GameStore {
     static func canProtect(_ card: OwnedCard) -> Bool {
         guard !card.isMissing else { return false }
         switch card.status {
-        case nil, .listed, .inStore, .onHold, .inPsaBox, .inGiveaway: return true
+        case nil, .listed, .inStore, .onHold, .inPsaBox, .inGiveaway, .inGiveawayPile: return true
         default: return false
         }
     }

@@ -108,6 +108,8 @@ extension GameStore {
     /// rip (pulled) and bought bulk (bought). A card that the player sells later still counts. Runs after each pack (once
     /// for a Hits only rip), before each sale, at each episode, and at End Day. It records the Pokémon master set too.
     func registerPokedex() {
+        // The new pulls go to the pile before they fill a slot, so a duplicate still reads as a duplicate.
+        sortPulls()
         registerPokemonSet()
         guard let i = data.shorts.series.firstIndex(where: { $0.format == .pokedex }) else { return }
         let s = data.shorts.series[i]
@@ -152,7 +154,7 @@ extension GameStore {
     @discardableResult
     func postPokedexEpisode(sponsored: Bool = false, rip: RipEpisode? = nil) -> SocialPost? {
         registerPokedex()
-        guard let s = series(.pokedex), let si = seriesIndex(.pokedex) else { return nil }
+        guard let s = series(.pokedex), let si = seriesIndex(.pokedex), finaleWait(s) == nil else { return nil }
         let goal = pokedexGoal(s)
         let finale = pokedexFinaleReady(s, goalCount: goal.count)
         let got = s.dexGot ?? [:]

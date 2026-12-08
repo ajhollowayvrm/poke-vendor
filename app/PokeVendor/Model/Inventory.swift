@@ -493,6 +493,9 @@ enum ItemStatus: Codable, Hashable {
     /// The prize of a social giveaway until the draw at End Day on `endDay` (Model/Giveaway.swift). It stays home, and
     /// no sell path offers it.
     case inGiveaway(endDay: Int)
+    /// A card in the giveaway pile of a challenge series (Model/GiveawayPile.swift). It stays home, and no sell path
+    /// offers it. The player can take it back, or give the whole pile away.
+    case inGiveawayPile
 
     /// A listing that the player can take down: any listing except a running eBay auction.
     var isRemovableListing: Bool {
@@ -518,6 +521,7 @@ enum ItemStatus: Codable, Hashable {
         case .rented(let r): r.spot == .booth ? "IN YOUR BOOTH" : "IN YOUR SHOWCASE"
         case .onHold: "ON HOLD"
         case .inGiveaway(let end): "GIVEAWAY · DRAW DAY \(end + 1)"
+        case .inGiveawayPile: "IN THE GIVEAWAY PILE"
         }
     }
 }

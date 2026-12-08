@@ -129,6 +129,15 @@ struct StatusBox: View {
                         .buttonStyle(.bordered)
                         .tint(Theme.orange)
                 }
+            case .inGiveawayPile:
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("In the giveaway pile of your series. You promised it to your viewers.").font(.subheadline)
+                    Text("If you take it back, your viewers may notice. A dear card is more likely to come out.")
+                        .font(.caption).foregroundStyle(Theme.muted)
+                    Button("Take it back") { store.takeBackFromPile(id); Haptics.loss() }
+                        .buttonStyle(.bordered)
+                        .tint(Theme.orange)
+                }
             case .inPsaBox:
                 VStack(alignment: .leading, spacing: 6) {
                     Text("In your grading box · \(store.psaBox.count) card\(store.psaBox.count == 1 ? "" : "s") for the next grading order").font(.subheadline)

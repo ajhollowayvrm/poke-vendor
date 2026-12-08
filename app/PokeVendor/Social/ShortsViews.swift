@@ -138,7 +138,8 @@ struct ShortsSection: View {
                     wheelBlock(s)
                 }
                 // A wheel series posts its episode from a recorded rip. Only the finale posts from the card.
-                if !store.isWheel(s) || store.masterSetFinaleReady(s) {
+                pileBlock(s)
+                if !store.isWheel(s) || store.masterSetFinaleReady(s), store.finaleWait(s) == nil {
                     postBlock(s, finale: store.masterSetFinaleReady(s)) { store.postMasterSetEpisode(sponsored: sponsored) }
                 }
             case .pokedex:
@@ -150,7 +151,8 @@ struct ShortsSection: View {
                     .font(.caption.monospaced()).foregroundStyle(Theme.muted)
                 Button("Open the Pokédex") { dexOpen = true }.font(.caption)
                 wheelBlock(s)
-                if !store.isWheel(s) || store.pokedexFinaleReady(s, goalCount: goal.count) {
+                pileBlock(s)
+                if !store.isWheel(s) || store.pokedexFinaleReady(s, goalCount: goal.count), store.finaleWait(s) == nil {
                     postBlock(s, finale: store.pokedexFinaleReady(s, goalCount: goal.count)) { store.postPokedexEpisode(sponsored: sponsored) }
                 }
             case .coolStuff:
@@ -190,6 +192,27 @@ struct ShortsSection: View {
             episodeUp
         } else if let block {
             Text(block).font(.caption2).foregroundStyle(Theme.muted)
+        }
+    }
+
+    /// The giveaway pile of a challenge series: the count, the value, the giveaway button, and why the finale waits.
+    @ViewBuilder private func pileBlock(_ s: ShortSeries) -> some View {
+        let cards = store.pileCards(s)
+        if let wait = store.finaleWait(s) {
+            Text(wait).font(.caption).foregroundStyle(Theme.orange)
+        }
+        if !cards.isEmpty {
+            let value = cards.reduce(0) { $0 + store.seenPrice(of: $1) }
+            let block = store.pileGiveawayBlock(s)
+            Button("Give away the pile (\(cards.count) card\(cards.count == 1 ? "" : "s"), \(money(value)))") {
+                report(store.startPileGiveaway(s.id))
+            }
+            .buttonStyle(.bordered)
+            .tint(Theme.cyan)
+            .disabled(block != nil)
+            if let block { Text(block).font(.caption2).foregroundStyle(Theme.muted) }
+            Text("The pile is a promise to your viewers. A card that you keep may come out later.")
+                .font(.caption2).foregroundStyle(Theme.muted)
         }
     }
 

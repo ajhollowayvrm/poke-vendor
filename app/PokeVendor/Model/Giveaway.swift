@@ -21,6 +21,10 @@ struct SocialGiveaway: Codable, Hashable {
     var entries: Int
     /// The follower gain of the post. The shares on the next days add a part of it.
     let postGain: Int
+    /// A pile giveaway: every card of the pile, and the series that posted it (Model/GiveawayPile.swift). Nil for the
+    /// one-item giveaway, so an old save still loads. `itemID` is the first card.
+    var itemIDs: [UUID]?
+    var seriesID: UUID?
 }
 
 extension Balance {
@@ -134,7 +138,11 @@ extension GameStore {
     /// Ends a giveaway before the draw. Every follower that it brought leaves, and it costs trust.
     func cancelGiveaway() {
         guard let g = giveaway else { return }
-        setGiveawayStatus(g.itemID, nil)
+        if let ids = g.itemIDs {
+            returnToPile(ids, seriesID: g.seriesID)
+        } else {
+            setGiveawayStatus(g.itemID, nil)
+        }
         data.social.followers = max(0, data.social.followers - g.gained)
         data.social.authenticity = max(0, data.social.authenticity - Balance.giveawayCancelAuthenticity)
         data.social.giveaway = nil
@@ -148,7 +156,8 @@ extension GameStore {
         // End Day moves the day before this runs, so the day that ended is the one before.
         let ended = data.day - 1
         // The item left by another path (a loss, a theft): the giveaway ends with no draw and no cost.
-        guard card(g.itemID) != nil || data.sealed.contains(where: { $0.id == g.itemID }) else {
+        let present = (g.itemIDs ?? [g.itemID]).contains { card($0) != nil } || data.sealed.contains(where: { $0.id == g.itemID })
+        guard present else {
             data.social.giveaway = nil
             return ["Your giveaway of the \(g.name) ended with no draw: the item is gone."]
         }
@@ -169,6 +178,7 @@ extension GameStore {
 
     /// The draw: the item goes to the winner, the player pays the shipping, and the hunters leave.
     private func drawGiveaway(_ g: SocialGiveaway) -> [String] {
+        if let ids = g.itemIDs { return drawPileGiveaway(g, ids) }
         let winner = "@" + (StreamSession.names.randomElement() ?? "lucky").lowercased().replacingOccurrences(of: " ", with: "")
         let fake = card(g.itemID)?.fake ?? data.sealed.first { $0.id == g.itemID }?.fake
         let holder = card(g.itemID)?.holder
@@ -195,7 +205,7 @@ extension GameStore {
         return lines
     }
 
-    private func setGiveawayStatus(_ id: UUID, _ status: ItemStatus?) {
+    func setGiveawayStatus(_ id: UUID, _ status: ItemStatus?) {
         for i in data.raw.indices where data.raw[i].id == id { data.raw[i].status = status }
         for i in data.slabs.indices where data.slabs[i].id == id { data.slabs[i].status = status }
         for i in data.sealed.indices where data.sealed[i].id == id { data.sealed[i].status = status }

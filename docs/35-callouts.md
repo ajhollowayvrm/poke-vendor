@@ -17,7 +17,7 @@ Each entry is a hidden act. An act has a kind, a weight, witnesses, and a note.
 
 ### The kinds
 
-There are 14 kinds. Each kind becomes one callout type.
+There are 15 kinds. Each kind becomes one callout type.
 
 | Kind | What the player did | Type | Comes out each day | Weight decay | Proof chance |
 | --- | --- | --- | --- | --- | --- |
@@ -35,10 +35,16 @@ There are 14 kinds. Each kind becomes one callout type.
 | `palmedHit` | Swapped a viewer's hit off camera, and the camera did not catch it | Fair openings | 4.0% | 4% | 80% |
 | `unshippedOrder` | A Rip & Ship order is past its ship deadline | Fair openings | 20% | none | 90% |
 | `lowballKid` | Told a kid that a card is not worth much, and bought it cheap | Treatment of kids | 3.0% | 6% | 50% |
+| `pileTakeBack` | Kept a card from the giveaway pile of a challenge series ("Kept a card from the giveaway pile") | Fair openings | 2.0% | 5% | 80% |
 
 - The "comes out" chance is the base chance for weight 1.0 and no witnesses.
 - A kind with no decay stays in the log until it comes out, or until its order settles.
 - A kid lowball is one path: the act, then a callout.
+- A pile take-back (`pileTakeBack`, [59-wheel-challenges.md](59-wheel-challenges.md)) has the viewers of the series as
+  witnesses (`ShortSeries.views`). Its weight grows with the market of the card:
+  `log10(market) x 1.2 - 0.5`, from 0.1 to 3. A $3 card weighs 0.1, a $30 card about 1.3, a $300 card about 2.5, and a
+  $1,000 card 3. The proof chance is 80%, because the viewers saw the card go in the pile. The act has no retire path: it
+  waits until it comes out or the weight decays away.
 - A sold fake that the buyer finds does not record an act. It costs reputation at once (see [14-counterfeit-risk.md](14-counterfeit-risk.md)).
 
 ### Discovery
