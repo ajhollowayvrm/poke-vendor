@@ -122,7 +122,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `sheet-ShowDayView-64` | MysteryRevealView | `Show/ShowDayView.swift:64` | Call site sheet. | `-uifx rich -uishow mystery` |
 | `sheet-ShowFloorStage-76` | GradingBoothSheet | `Show/ShowFloorStage.swift:76` | Call site sheet. | `-uifx rich -uishow floor; tap:~PSA grading booth` |
 | `sheet-ShowGoodsRows-68` | GoodsDetailSheet | `Show/ShowGoodsRows.swift:68` | Call site sheet. Same screen as `sheet-GoodsDetailSheet-195`. | `-uifx rich -uishow vendor carddetail. Same screen as `sheet-GoodsDetailSheet-195`.` |
-| `sheet-ShowTableStage-343` | PackageOfferSheet | `Show/ShowTableStage.swift:343` | Call site sheet. | `-uifx store -uishow package; tap:Offer trade + cash` |
+| `sheet-ShowTableStage-349` | PackageOfferSheet | `Show/ShowTableStage.swift:349` | Call site sheet. | `-uifx store -uishow package; tap:Offer trade + cash` |
 | `sheet-ShowVendorStage-161` | VendorTradeSheet | `Show/ShowVendorStage.swift:161` | Call site sheet. | `-uifx rich -uishow vendor tradesheet` |
 | `sheet-ShowVendorStage-162` | VendorSellSheet | `Show/ShowVendorStage.swift:162` | Call site sheet. | `-uifx rich -uishow vendor; tap:~Sell to` |
 | `sheet-CalloutViews-86` | CalloutReplySheet | `Social/CalloutViews.swift:86` | Call site sheet. | `-uifx rich -uisheet calloutReply` |
@@ -165,8 +165,8 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `dialog-CardStoreView-106` | Sign the lease? | `Hub/CardStoreView.swift:106` | Call site confirmationDialog. | `-uifx rich -uiroute cardStore; tap:~Sign the lease` |
 | `dialog-CardStoreView-115` | Close the store? | `Hub/CardStoreView.swift:115` | Call site confirmationDialog. | `-uifx store -uistate offer -uiroute cardStore; tap:Leave` |
 | `dialog-CardStoreView-409` | Where do these go? | `Hub/CardStoreView.swift:409` | Call site confirmationDialog. | `-uifx store -uistate mixedstock -uiroute cardStore; tap:Shelves, tap:~List all` |
-| `dialog-CardStoreView-488` | ? | `Hub/CardStoreView.swift:488` | Call site confirmationDialog. | `-uifx store -uiroute cardStore; tap:Shelves, tap:~Break` |
-| `dialog-CardStoreView-769` | Close today and lock up? | `Hub/CardStoreView.swift:769` | Call site confirmationDialog. | `-uifx store -uistate shift -uiday 0 -uiroute cardStore; tap:Setup, tap:Mo` |
+| `dialog-CardStoreView-488` | ? | `Hub/CardStoreView.swift:488` | Call site confirmationDialog. | `not wired: needs select mode on the shelves with a sealed item picked, and the walker has no path there` |
+| `dialog-CardStoreView-769` | Close today and lock up? | `Hub/CardStoreView.swift:769` | Call site confirmationDialog. | `-uifx store -uistate shift -uiday 0 -uiroute cardStore; tap:Staff, tap:Mo` |
 | `dialog-ContactsView-227` | Remove \(contact.name) from the book? | `Hub/ContactsView.swift:227` | Call site confirmationDialog. | `-uifx rich -uiroute contacts; tap:Remove from the book` |
 | `dialog-GoView-57` | League night | `Hub/GoView.swift:57` | Call site confirmationDialog. | `-uifx rich -uiroute go -uiday 3; tap:~League night` |
 | `dialog-GoView-66` | Flea market | `Hub/GoView.swift:66` | Call site confirmationDialog. | `-uifx rich -uiroute go -uiday 5; tap:~Flea market` |
@@ -175,12 +175,12 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `dialog-HubView-1015` | League night | `Hub/HubView.swift:1015` | Call site confirmationDialog. | `-uifx rich -uiday 2; tap:~Trade night` |
 | `dialog-HubView-1038` | Flea market | `Hub/HubView.swift:1038` | Call site confirmationDialog. | `-uifx rich -uiday 5; tap:~Flea market` |
 | `dialog-JobView-25` | Quit your job? | `Hub/JobView.swift:25` | Call site confirmationDialog. | `-uifx rich -uiroute job -uijob; tap:Quit` |
-| `dialog-RentalViews-176` | End the rental at \(endSpot?.title ??  | `Hub/RentalViews.swift:176` | Call site confirmationDialog. | `-uifx rich -uiroute rentals; tap:End the rental` |
+| `dialog-RentalViews-176` | End the rental at \(endSpot?.title ??  | `Hub/RentalViews.swift:176` | Call site confirmationDialog. | `-uifx rich -uistate rental -uiroute rentals; tap:End the rental` |
 | `dialog-SettingsView-124` | Reset your save? | `Hub/SettingsView.swift:124` | Call site confirmationDialog. | `-uifx rich -uiroute settings; tap:Reset save` |
 | `dialog-StorageView-91` | End the rental? | `Hub/StorageView.swift:91` | Call site confirmationDialog. | `-uifx rich -uiroute storage; tap:End the rental` |
 | `dialog-CollectionViews-243` | Add \(addCount) cards to the binder? | `Inventory/CollectionViews.swift:243` | Call site confirmationDialog. | `-uifx rich -uiroute masterSet; tap:~Add all` |
-| `dialog-CollectionViews-289` | Stop the \(SetLibrary.set(slug).name) master set? | `Inventory/CollectionViews.swift:289` | Call site confirmationDialog. | `-uifx rich -uiroute masterSet; swipeup:40, tap:Stop this master set` |
-| `dialog-DetailViews-717` | Open the case? | `Inventory/DetailViews.swift:717` | Call site confirmationDialog. | `-uifx rich -uiroute sealedcase; tap:Open the case` |
+| `dialog-CollectionViews-289` | Stop the \(SetLibrary.set(slug).name) master set? | `Inventory/CollectionViews.swift:289` | Call site confirmationDialog. | `not wired: the Stop button sits under a very long card grid, and the walker cannot scroll that far` |
+| `dialog-DetailViews-717` | Open the case? | `Inventory/DetailViews.swift:717` | Call site confirmationDialog. | `not wired: the fixture case has a premium under the confirm limit, so no dialog shows` |
 | `dialog-InventoryView-282` | Open all cases? | `Inventory/InventoryView.swift:282` | Call site confirmationDialog. | `-uifx rich -uiroute inventory:sealed; tap:Open all cases` |
 | `dialog-InventoryView-299` | Move \(losers.count) card\(losers.count == 1 ?  | `Inventory/InventoryView.swift:299` | Call site confirmationDialog. | `-uifx rich -uiroute inventory:raw; tap:~Send` |
 | `dialog-InventoryView-857` | Crack this slab? | `Inventory/InventoryView.swift:857` | Call site confirmationDialog. | `-uifx rich -uiroute slab; tap:Crack` |
@@ -197,7 +197,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | --- | --- | --- | --- | --- |
 | `overlay-report-reveal` | Morning report with slab reveals | `Hub/HubView.swift:176` | Three slabs back from grading | `-reveal` |
 | `overlay-report-milestones` | Morning report with milestones | `Hub/HubView.swift:176` | Four milestones | `-milestones` |
-| `overlay-night` | Night curtain | `Hub/HubView.swift:162` | End Day pressed | `-night` |
+| `overlay-night` | Night curtain | `Hub/HubView.swift:162` | End Day pressed | `not wired: the curtain shows for under 1 second, so the check cannot hold it` |
 | `overlay-receipt` | Sale receipts | `Inventory/SaleReceiptView.swift:223` | Three sales | `-receipt` |
 | `overlay-receipt-loss` | Sale receipts, loss | `Inventory/SaleReceiptView.swift:223` | Three sales at a loss | `-receipt loss` |
 
@@ -210,7 +210,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `state-rip-pack-summary` | Rip, pack summary | `Rip/RipView.swift:77` | One normal pack, finished | `-uifx rich -uirip pack -autorip` |
 | `state-rip-god-opening` | Rip, god pack | `Rip/RipView+Special.swift:7` | A forced god pack, torn | `-uifx rich -uirip god -special god -demo 0` |
 | `state-rip-god-summary` | Rip, god pack summary | `Rip/RipView+Special.swift:7` | A forced god pack, finished | `-uifx rich -uirip god -special god -autorip` |
-| `state-rip-hits` | Rip, box contents with Hits only | `Rip/UnboxView.swift:324` | A booster box, the packs before the first rip | `-uifx rich -uirip hits` |
+| `state-rip-hits` | Rip, box contents with Hits only | `Rip/UnboxView.swift:324` | A booster box, the packs before the first rip | `not wired: Hits only runs every pack by itself and closes the rip, so the walker sees the hub` |
 | `state-rip-etb` | Rip, product with promo | `Rip/UnboxView.swift:61` | An Elite Trainer Box, the promo and the packs | `-uifx rich -uirip etb; tap:Tap to lift the lid, wait:4` |
 | `state-rip-live` | Rip, on a stream | `Rip/RipView.swift:19` | A pack with the live layer, torn | `-uifx rich -uirip pack -live -demo 0` |
 | `state-show-table` | Show day, the table with its first visitor | `Show/ShowDayView.swift:5` | A regional show, the table with its first visitor | `-uifx rich -uishow table` |

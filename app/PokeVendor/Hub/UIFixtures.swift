@@ -156,6 +156,10 @@ enum UIFixtures {
                 store.updateBusiness { $0.decision = Decision(kind: .newsCrew, day: today) }
             case "shift":
                 store.setClerk(false)
+            case "rental":
+                // A rented showcase at the Castle, with the player at the Castle, so End the rental shows.
+                _ = store.rent(.showcase(.castle))
+                _ = store.travel(to: .store(.castle))
             case "mixedstock":
                 let pick = store.stockable
                 _ = store.stockStore(Set(pick.cards.filter { $0.grade != nil }.map(\.id)))
@@ -192,9 +196,9 @@ enum UIFixtures {
         default:
             s.openTable()
             switch variant {
-            case "buy": if let v = s.testBuyer() { s.testSeat(v) }
+            case "buy": seatBuyer(s)
             case "coin":
-                if let v = s.testBuyer() { s.testSeat(v) }
+                seatBuyer(s)
                 s.coinFlip = CoinFlip(playerWon: true, line: "Heads. You win the flip.")
             case "sell": s.testSeat(seller(store))
             case "trade":
@@ -226,6 +230,16 @@ enum UIFixtures {
     }
 
     /// A rip with a known queue. Variants: pack, hits, box, etb, god.
+    /// Seats a buyer who haggles. A try can return nil, so it tries again.
+    private static func seatBuyer(_ s: ShowSession) {
+        for _ in 0..<40 {
+            if let v = s.testBuyer(), v.intent == .buy, !v.straight, v.event == nil, v.advice == nil, v.collection == nil {
+                s.testSeat(v)
+                return
+            }
+        }
+    }
+
     static func rip(_ variant: String, store: GameStore, nav: AppNav) {
         switch variant {
         case "god":
