@@ -19,7 +19,8 @@ extension Balance {
     static let wheelRespinAuthenticity = 0.02
 }
 
-/// The pack range of wheel mode. The pack wheel lands on one number in the range. "Rip till you hit" has no pack wheel.
+/// The pack range of wheel mode. The pack wheel lands on one number in the range. "Rip till you hit" has no pack wheel:
+/// the episode opens every counting pack in hand.
 enum PackRange: String, Codable, CaseIterable, Hashable {
     case to10 = "1–10"
     case to30 = "10–30"
@@ -223,11 +224,16 @@ extension GameStore {
         max(0, (spin?.packs ?? 0) - wheelPacksInHand(s, spin))
     }
 
-    /// True when a rip of these items can be this wheel series' episode today: the spin is done and every item counts.
+    /// True when a rip of these items can be this wheel series' episode today: the spin is done and every item counts. Rip till you
+    /// hit also needs every counting product in hand.
     func wheelRecordable(_ s: ShortSeries, _ items: [SealedItem]) -> Bool {
         guard isWheel(s), s.lastEpisodeDay != data.day, wheelReady(s) else { return false }
         let sets = wheelSets(s, currentSpin(s))
-        return items.allSatisfy { wheelPackCount($0, sets: sets) > 0 }
+        guard items.allSatisfy({ wheelPackCount($0, sets: sets) > 0 }) else { return false }
+        // Rip till you hit opens every counting pack in hand, so the rip must hold them all.
+        guard s.challengeRules.wheel == .tillHit else { return true }
+        let ids = Set(items.map(\.id))
+        return freeSealed.allSatisfy { ids.contains($0.id) || wheelPackCount($0, sets: sets) == 0 }
     }
 
     // MARK: The episode
@@ -309,7 +315,7 @@ extension GameStore {
         if !target {
             out.tail = "\(WheelChallenge.packs(out.opened)) opened."
         } else if till {
-            out.tail = out.hit ? "\(hitText) on pack \(out.hitPack ?? out.opened)." : "\(missText) in \(WheelChallenge.packs(out.opened))."
+            out.tail = out.hit ? "\(hitText) on pack \(out.hitPack ?? out.opened) of \(out.opened)." : "\(missText) in \(WheelChallenge.packs(out.opened))."
         } else {
             out.tail = out.hit ? "\(hitText)." : "\(missText)."
         }

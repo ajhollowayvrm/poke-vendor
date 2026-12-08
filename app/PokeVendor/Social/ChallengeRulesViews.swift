@@ -20,7 +20,7 @@ struct ChallengeRulesFields: View {
                 ForEach(PackRange.allCases, id: \.self) { Text($0.rawValue).tag($0) }
             }
             Text(range == .tillHit
-                 ? "Each episode, open packs until you pull the target, or until your packs run out."
+                 ? "Each episode, open every pack in hand that counts. A wheel picks the target."
                  : "Each episode, a wheel picks the number of packs. Another wheel picks the target.")
                 .font(.caption)
                 .foregroundStyle(Theme.muted)

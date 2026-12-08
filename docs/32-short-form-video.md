@@ -104,7 +104,8 @@ The player rips, on film, until a card reaches the target.
 - **Settings:** a target value: $100, $250, $500, $1,000, or $5,000.
 - **Filming.** While the series runs, a rip in Normal or Fast mode can be
   an episode. Sift and Hits only cannot, because the viewers want to see
-  each reveal (as on a live stream). The summary of the last pack has
+  each reveal (as on a live stream). A P&L recording and a wheel rip can be
+  Hits only (see Record & Rip). The summary of the last pack has
   "Post episode", or "Post the finale".
 - **An episode** is one rip, the whole queue. The series counts the packs, the
   money spent (the amount paid for the opened product), and the best
@@ -138,7 +139,9 @@ The main way to make a daily episode.
    items that can join, with what each one takes from the challenge
    cash.
 3. "Record & Rip" starts the normal rip, recorded for that series only.
-   P&L items join the challenge first.
+   P&L items join the challenge first. The P&L picker has a "Hits only"
+   toggle. With it on, the rip is a Hits only rip, and the episode keeps
+   full quality.
 4. The summary of the last pack has the post button (see Record & Rip
    below).
 
@@ -161,8 +164,13 @@ The player films a rip on purpose for the running series.
   join the P&L challenge join it before the rip, so the pulls and the
   bulk join too.
 - **A recorded rip** shows "REC" next to the mode control. It allows
-  Normal and Fast only. Sift and Hits only are off, because the viewers
-  want to see each reveal.
+  Normal and Fast only. Sift is off, because the viewers want to see each
+  reveal. Hits only is on only for a P&L recording that the player picks
+  it for in the Record sheet, and for a wheel rip (always Hits only,
+  [59-wheel-challenges.md](59-wheel-challenges.md)). A rip for Rip until I hit
+  has no Hits only.
+- **A Hits only P&L rip** counts as any rip: the cards, the bulk, and the
+  loose packs join the challenge at market, and the costs are the same.
 - **The summary of the last pack** says which series the rip was
   recorded for. It has a post button for each one: "Post episode" (or
   the finale) for Rip until I hit, and "Post to the challenge" (or the

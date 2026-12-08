@@ -83,7 +83,10 @@ no stop rule. The player turns every hit by hand, face up.
 - A live stream has no Hits only, because the viewers want to see
   every card.
 - A rip filmed for a wheel challenge is always Hits only
-  ([59-wheel-challenges.md](59-wheel-challenges.md)).
+  ([59-wheel-challenges.md](59-wheel-challenges.md)). A rip filmed for the P&L
+  challenge is Hits only when the player turns on "Hits only" in the Record
+  sheet. The episode has full quality, and the P&L counts the pulls and the
+  bulk as for any rip. A rip filmed for Rip until I hit has no Hits only.
 
 ### Picking the mode
 

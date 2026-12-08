@@ -6,8 +6,10 @@ struct RecordEpisodeSheet: View {
     @Environment(GameStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let format: SeriesFormat
-    /// Runs after the sheet closes, with the items to rip.
-    let onRecord: ([SealedItem]) -> Void
+    /// Runs after the sheet closes, with the items to rip and whether the rip is Hits only.
+    let onRecord: ([SealedItem], Bool) -> Void
+    /// The P&L challenge can record a Hits only rip. The episode posts at full quality.
+    @State private var hitsOnly = false
     /// How many of each stack the player picked.
     @State private var picked: [String: Int] = [:]
 
@@ -50,8 +52,12 @@ struct RecordEpisodeSheet: View {
         format == .pnl && !store.isChallengeItem(item.id) ? store.joinCost(item.id) : 0
     }
 
+    /// Rip till you hit: the episode opens every counting pack in hand, so the sheet picks every product and the player
+    /// cannot pick fewer.
+    private var everything: Bool { wheel && series?.challengeRules.wheel == .tillHit }
+
     private var chosen: [SealedItem] {
-        stacks.flatMap { Array($0.items.prefix(picked[$0.id] ?? 0)) }
+        everything ? stacks.flatMap(\.items) : stacks.flatMap { Array($0.items.prefix(picked[$0.id] ?? 0)) }
     }
 
     private var total: Double { chosen.reduce(0) { $0 + cost($1) } }
@@ -70,13 +76,22 @@ struct RecordEpisodeSheet: View {
         NavigationStack {
             List {
                 if wheel, let series { wheelSection(series) }
+                if format == .pnl {
+                    Section {
+                        Toggle("Hits only", isOn: $hitsOnly)
+                    } footer: {
+                        Text("One tear opens every pack. Only the hits show. The pulls and the bulk join the challenge at market, as in a normal rip. The episode has full quality.")
+                    }
+                }
                 Section {
                     if stacks.isEmpty {
                         Text(wheel ? "You have no sealed product with packs that count." : "You have no sealed product to rip.").foregroundStyle(Theme.muted)
                     }
                     ForEach(stacks) { stack in row(stack) }
                 } footer: {
-                    Text(wheel
+                    Text(everything
+                         ? "The rip is Hits only: one tear opens every pack. The episode opens every pack in hand that counts. The cards are yours, and the series counts them."
+                         : wheel
                          ? "The rip is Hits only: one tear opens every pack. The cards are yours, and the series counts them. Whole products open. Packs over the wheel lower the quality a little. Fewer packs make a weaker episode."
                          : format == .pnl
                          ? "Items join the challenge before the rip. What you paid for each one is a cost of the challenge. The pulls and the bulk join too, at market."
@@ -104,7 +119,7 @@ struct RecordEpisodeSheet: View {
                     Button {
                         let items = chosen
                         dismiss()
-                        onRecord(items)
+                        onRecord(items, format == .pnl && hitsOnly)
                     } label: {
                         Label("Record & Rip\(chosen.isEmpty ? "" : " · \(chosen.count)")", systemImage: "record.circle")
                             .frame(maxWidth: .infinity)
@@ -123,7 +138,7 @@ struct RecordEpisodeSheet: View {
     /// For example "5 packs of 8: a weaker episode". A wheel with no number has no match line.
     private var packLine: String {
         let picked = pickedPacks
-        guard let needed = spin?.packs, needed > 0 else { return "\(WheelChallenge.packs(picked)) to open." }
+        guard let needed = spin?.packs, needed > 0 else { return "\(WheelChallenge.packs(picked)) to open: every pack in hand that counts." }
         if picked < needed { return "\(picked) of \(needed) packs: a weaker episode (x\(String(format: "%.2f", max(Balance.wheelMinShare, Double(picked) / Double(needed)))))." }
         if picked > needed { return "\(picked) of \(needed) packs: \(picked - needed) over, -\(String(format: "%.2f", Double(picked - needed) * Balance.wheelOverPack)) quality." }
         return "\(picked) of \(needed) packs: it matches the wheel."
@@ -143,12 +158,12 @@ struct RecordEpisodeSheet: View {
                             .font(.caption).foregroundStyle(Theme.orange)
                     }
                 } else {
-                    Text("Rip till you hit. Packs in hand that count: \(have)").font(.caption.monospaced())
+                    Text("Rip till you hit. The rip opens every pack in hand that counts: \(have)").font(.caption.monospaced())
                 }
             } else if store.needsSpin(series) {
                 Text("Spin the wheel on the series card first.").foregroundStyle(Theme.orange)
             } else {
-                Text("Rip till you hit: open packs until a card fills an empty slot. Packs in hand that count: \(store.wheelPacksInHand(series, nil))")
+                Text("Rip till you hit: the rip opens every pack in hand that counts: \(store.wheelPacksInHand(series, nil)). It finds the first card that fills an empty slot.")
                     .font(.caption)
             }
         }
@@ -167,13 +182,17 @@ struct RecordEpisodeSheet: View {
             }
             Spacer()
             // Opening Cool Stuff features one item: picking one clears the other picks.
-            Stepper(value: Binding(get: { picked[stack.id] ?? 0 }, set: { n in
-                if format == .coolStuff, n > 0 { picked = [:] }
-                picked[stack.id] = n
-            }), in: 0...(format == .coolStuff ? min(1, stack.items.count) : stack.items.count)) {
-                Text("\(n)").font(.subheadline.monospaced()).foregroundStyle(n > 0 ? Theme.cyan : Theme.muted)
+            if everything {
+                Text("all \(stack.items.count)").font(.subheadline.monospaced()).foregroundStyle(Theme.cyan)
+            } else {
+                Stepper(value: Binding(get: { picked[stack.id] ?? 0 }, set: { n in
+                    if format == .coolStuff, n > 0 { picked = [:] }
+                    picked[stack.id] = n
+                }), in: 0...(format == .coolStuff ? min(1, stack.items.count) : stack.items.count)) {
+                    Text("\(n)").font(.subheadline.monospaced()).foregroundStyle(n > 0 ? Theme.cyan : Theme.muted)
+                }
+                .fixedSize()
             }
-            .fixedSize()
         }
     }
 }

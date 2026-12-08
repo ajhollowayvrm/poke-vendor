@@ -17,7 +17,7 @@ Let's plan it."
 | Rarity floor | One list of the top rarities, rarest last. The player picks one, and that rarity or a rarer one counts. |
 | Pile cards | The player can take a pile card back, but people may notice: a callout costs trust, viewers, and credibility. |
 | Extras | A **giveaway pile**. The player gives the pile away with the giveaway post ([58-social-giveaway.md](../58-social-giveaway.md)). |
-| Pack ranges | 1–10, 10–30, 20–40, and **Rip till you hit**: open packs until the target hits or the packs run out. |
+| Pack ranges | 1–10, 10–30, 20–40, and **Rip till you hit**: open every counting pack in hand, with no wheel count. |
 | Re-spin | One free re-spin each episode. A second re-spin costs a little trust. |
 | Day limit | No day limit. |
 | Rips | Every challenge rip is **Hits only**. A god pack shows all its cards. |
@@ -101,9 +101,9 @@ Each scheduled episode starts with a spin on the series card. The spin result ho
 | Pokédex | The Pokémon: a missing Pokémon of the goal | The pack count |
 
 - **The pack ranges** (AJ): 1–10, 10–30, or 20–40 packs. The wheel lands on one number in the range.
-- **Rip till you hit** (AJ): no pack wheel. The player opens counting packs one at a time until a pull of the target,
-  or until the counting packs in hand run out. For a set master set, the target is any empty slot. The episode line
-  says how many packs it took, for example "Gengar on pack 23". Running out with no hit is still an episode.
+- **Rip till you hit** (AJ, "pack after pack until we run out"): no pack wheel and no stop at the hit. The episode
+  opens every counting pack in hand. For a set master set, the target is any empty slot. The episode line says the pack
+  of the first hit and the total, for example "Got Gengar on pack 3 of 14". A run with no hit is still an episode.
 - **Hits only** (AJ): every challenge rip uses the Hits only rip (docs/18). A god pack plays its own moment and shows
   all its cards, as the Hits only rip does now. Phase 3 checks that a god pack shows every card.
 - **The target** (the set or the Pokémon from wheel 1) is the episode's story. A pull of the target makes the episode

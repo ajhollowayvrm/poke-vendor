@@ -9,7 +9,7 @@ struct ShortsSection: View {
     /// The series that "Record today's episode" picks items for.
     @State private var recordFor: SeriesFormat?
     /// The items to rip, held until the picker sheet is gone, so the rip can open.
-    @State private var toRip: (items: [SealedItem], format: SeriesFormat)?
+    @State private var toRip: (items: [SealedItem], format: SeriesFormat, hitsOnly: Bool)?
     @State private var sponsored = false
     @State private var note: String?
     @State private var ending: ShortSeries?
@@ -60,7 +60,7 @@ struct ShortsSection: View {
         .fullScreenCover(item: $spinning) { WheelSpinView(request: $0) }
         .sheet(isPresented: Binding(get: { recordFor != nil }, set: { if !$0 { recordFor = nil } }), onDismiss: startRecordedRip) {
             if let recordFor {
-                RecordEpisodeSheet(format: recordFor) { toRip = ($0, recordFor) }
+                RecordEpisodeSheet(format: recordFor) { toRip = ($0, recordFor, $1) }
             }
         }
         .confirmationDialog("End \(ending?.name ?? "the series")?", isPresented: Binding(get: { ending != nil }, set: { if !$0 { ending = nil } }),
@@ -230,7 +230,7 @@ struct ShortsSection: View {
                         Text("Packs in hand that count: \(have) of \(spin.packs)\(short > 0 ? ". \(short) short: buy more, or record fewer for a weaker episode." : ".")")
                             .font(.caption).foregroundStyle(short > 0 ? Theme.orange : Theme.muted)
                     } else {
-                        Text("Rip till you hit. Packs in hand that count: \(have). Open them until you pull the target.").font(.caption).foregroundStyle(Theme.muted)
+                        Text("Rip till you hit. Packs in hand that count: \(have). Open them all.").font(.caption).foregroundStyle(Theme.muted)
                     }
                     if store.hasTargetWheel(s), !today {
                         Button(store.respinFree(s) ? "Re-spin the target (free)" : "Re-spin the target (\(Balance.wheelRespinAuthenticity.formatted()) authenticity)") {
@@ -247,7 +247,7 @@ struct ShortsSection: View {
                         .tint(Theme.cyan)
                     }
                 } else {
-                    Text("Rip till you hit. Open packs of the set until a card fills an empty slot. Packs in hand that count: \(store.wheelPacksInHand(s, nil)).")
+                    Text("Rip till you hit. Open every pack of the set. Packs in hand that count: \(store.wheelPacksInHand(s, nil)).")
                         .font(.caption).foregroundStyle(Theme.muted)
                 }
                 if today { episodeUp } else if store.wheelReady(s) { recordButton(s.format) }
@@ -273,7 +273,7 @@ struct ShortsSection: View {
         guard let pending = toRip else { return }
         toRip = nil
         store.prepareRecording(pending.items, for: [pending.format])
-        nav.startRip(pending.items, recording: [pending.format])
+        nav.startRip(pending.items, hitsOnly: pending.hitsOnly, recording: [pending.format])
     }
 
     /// The shorts that the player can post now: today's vlog and the grading reveals.

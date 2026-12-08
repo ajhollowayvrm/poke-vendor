@@ -3019,6 +3019,16 @@ final class GameTests {
         nav.startRip([inItem], recording: [.pnl])
         check(nav.rip?.hitsOnly == false, "a recorded P&L rip changed")
         nav.rip = nil
+        // A P&L recording is Hits only when the player picks it. Rip until I hit stays Normal or Fast.
+        nav.startRip([inItem], hitsOnly: true, recording: [.pnl])
+        check(nav.rip?.hitsOnly == true, "a P&L recording cannot be Hits only")
+        nav.rip = nil
+        nav.startRip([inItem], hitsOnly: true, recording: [.ripUntil])
+        check(nav.rip?.hitsOnly == false, "a Rip until I hit recording is Hits only")
+        nav.rip = nil
+        nav.startRip([inItem], hitsOnly: true)
+        check(nav.rip?.hitsOnly == true, "a plain Hits only rip changed")
+        nav.rip = nil
 
         // The episode: a hit, an exact match, packs over the wheel, and a partial episode.
         guard let gp = gengarPrint, let slug = sets.first else { return check(false, "no Gengar card for the episode test") }
@@ -3060,8 +3070,21 @@ final class GameTests {
         guard let t = store.data.shorts.series.firstIndex(where: { $0.id == till.id }) else { return }
         store.data.shorts.series[t].spin = WheelSpin(day: store.day, dex: gengar, packs: 0)
         let tillSeries = store.data.shorts.series[t]
+        // The rip opens every counting pack in hand. The line names the first hit pack and the total.
         let stopped = store.wheelOutcome(tillSeries, rip: rip([miss, miss, hitPack, miss, hitPack]))
-        check(stopped?.hit == true && stopped?.hitPack == 3 && stopped?.opened == 5 && stopped?.over == 0 && stopped?.tail == "Got Gengar on pack 3.", "Rip till you hit did not stop at the hit: \(String(describing: stopped))")
+        check(stopped?.hit == true && stopped?.hitPack == 3 && stopped?.opened == 5 && stopped?.over == 0 && stopped?.share == 1 && stopped?.tail == "Got Gengar on pack 3 of 5.",
+              "Rip till you hit is wrong: \(String(describing: stopped))")
+        check(abs((stopped?.quality(1.0) ?? 0) - 1.6) < 0.0001, "Rip till you hit changed the quality of a hit")
+        // Every counting product in hand must be in the rip. A product that does not count stays out.
+        let tillSets = store.wheelSets(tillSeries, store.currentSpin(tillSeries))
+        if let tin = SetLibrary.catalog.first(where: { $0.packs > 0 && !$0.packSlugs.isEmpty && ($0.pools ?? []).isEmpty && $0.packSlugs.allSatisfy(tillSets.contains) }),
+           let one = store.addTestProduct(tin.id), let two = store.addTestProduct(tin.id) {
+            let every = store.data.sealed.filter { $0.status == nil && !$0.setAside && store.wheelPackCount($0, sets: tillSets) > 0 }
+            check(every.count >= 2 && !store.wheelRecordable(tillSeries, [one]) && store.wheelRecordable(tillSeries, every),
+                  "Rip till you hit records a rip with a counting product left in hand")
+            check(store.wheelPacksInHand(tillSeries, store.currentSpin(tillSeries)) >= tin.packs * 2, "the packs in hand are wrong in Rip till you hit")
+            store.data.sealed.removeAll { $0.id == one.id || $0.id == two.id }
+        }
         let ran = store.wheelOutcome(tillSeries, rip: rip([miss, miss, miss]))
         check(ran?.hit == false && ran?.tail == "No Gengar in 3 packs." && ran?.share == 1, "Rip till you hit with no hit is wrong: \(String(describing: ran))")
         if let s = store.series(.pokedex) { store.endSeries(s.id, quit: false) }
@@ -3106,7 +3129,7 @@ final class GameTests {
         guard let chaseTill = store.series(.masterSet), let slot = MasterSet.slots(setSlug).first else { return check(false, "the set master set in Rip till you hit did not start") }
         check(!store.needsSpin(chaseTill) && store.wheelReady(chaseTill) && store.spinWheel(chaseTill.id) == nil, "a set master set in Rip till you hit has a spin")
         let slotHit = store.wheelOutcome(chaseTill, rip: rip([RipPackPulls(slug: setSlug, prints: []), RipPackPulls(slug: setSlug, prints: [slot])]))
-        check(slotHit?.hit == true && slotHit?.hitPack == 2 && slotHit?.tail == "Got a new card on pack 2.", "any empty slot is not a hit: \(String(describing: slotHit))")
+        check(slotHit?.hit == true && slotHit?.hitPack == 2 && slotHit?.tail == "Got a new card on pack 2 of 2.", "any empty slot is not a hit: \(String(describing: slotHit))")
         let filled = store.wheelOutcome(chaseTill, rip: RipEpisode(packs: 1, spent: 0, bestValue: 0, bestName: "", hitCardID: nil,
                                                                    pulls: [RipPackPulls(slug: setSlug, prints: [slot])], known: ["c:" + MasterSet.key(slot)]))
         check(filled?.hit == false && filled?.tail == "No new card in 1 pack.", "a filled slot was a hit: \(String(describing: filled?.tail))")
@@ -3144,6 +3167,29 @@ final class GameTests {
         let spent = store.series(.pnl)?.spent ?? 0
         check(abs(spent - old.paid - new.paid) < 0.01, "the challenge costs are \(money(spent)) after the join")
         check(store.isChallengeItem(old.id) && store.isChallengeItem(new.id), "the recorded items did not join the challenge")
+
+        // A Hits only rip for the P&L challenge counts like any rip: the pulls and the bulk join at market, and the P&L is
+        // the worth of what the rip made, less the costs.
+        store.addTestPack()
+        guard let pack = store.data.sealed.last(where: { $0.source == "Test pack" }) else { return check(false, "no pack for the Hits only P&L test") }
+        check(store.recordableSeries([pack]).contains(.pnl), "the P&L challenge cannot record the Hits only pack")
+        store.prepareRecording([pack], for: [.pnl])
+        guard let before = store.series(.pnl) else { return }
+        let worthBefore = store.challengeWorth(before)
+        let model = RipModel(items: [pack], store: store, hitsOnly: true)
+        model.recording = [.pnl]
+        model.startOpening()
+        guard let after = store.series(.pnl) else { return }
+        let cards = store.data.raw.filter { $0.ripID == model.ripID }
+        let bulk = store.data.bulk.filter { $0.ripID == model.ripID }
+        check(model.hitsOnly && !cards.isEmpty && cards.allSatisfy { after.items.contains($0.id) } && bulk.allSatisfy { after.items.contains($0.id) },
+              "the pulls of a Hits only P&L rip did not join the challenge")
+        let made = cards.reduce(0) { $0 + $1.market } + bulk.reduce(0) { $0 + $1.value }
+        check(!store.data.sealed.contains { $0.id == pack.id } && abs(store.challengeWorth(after) - (worthBefore - store.market(of: pack) + made)) < 0.01,
+              "the worth after a Hits only rip is \(money(store.challengeWorth(after))), not the cards that it pulled")
+        check(abs(store.challengePnL(after) - (store.challengeWorth(after) - after.spent)) < 0.01, "the P&L of a Hits only rip is not the worth less the costs")
+        let hitsPost = store.postPnLEpisode(rip: model.episode)
+        check(hitsPost != nil && model.episode?.packs == 1, "the P&L episode of a Hits only rip did not post")
     }
 
     // MARK: - The moving market (docs/05-pricing-and-market.md)
