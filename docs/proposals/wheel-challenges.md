@@ -15,6 +15,10 @@ Let's plan it."
 | Goals | Three goals: a **set master set** (exists), a **Pokémon master set** (new: every card of one Pokémon), and the **Pokédex** (exists). |
 | Rules | All of these are settings, and the player can combine them: **IR and better**, **SIR and better**, **promos count**, **pulls only**. |
 | Extras | A **giveaway pile**. The player gives the pile away with the giveaway post ([58-social-giveaway.md](../58-social-giveaway.md)). |
+| Pack ranges | 1–10, 10–30, 20–40, and **Rip till you hit**: open packs until the target hits or the packs run out. |
+| Re-spin | One free re-spin each episode. A second re-spin costs a little trust. |
+| Day limit | No day limit. |
+| Rips | Every challenge rip is **Hits only**. A god pack shows all its cards. |
 
 ## What exists now
 
@@ -55,7 +59,7 @@ example "Umbreon master set (SIR+, pulls only)".
 | --- | --- |
 | Rarity: any | Every print (today's default) |
 | Rarity: IR and better | Illustration rare, Special illustration rare, Hyper rare, Mega Hyper Rare, Secret Rare, Shiny Ultra Rare (today's `irPlus` list) |
-| Rarity: SIR and better | Special illustration rare, Hyper rare, Mega Hyper Rare (see open choice 1) |
+| Rarity: SIR and better | Special illustration rare, Hyper rare, Mega Hyper Rare, and the old Secret Rare (see open choice 1) |
 | Promos count | The promo cards of products (1,072 catalog products have promos) count as slots: a stamped promo in an ETB, a collection box, or a blister. With the rule off, promos are not in the goal. |
 | Pulls only | Only cards that the player pulls on or after the start day count. A bought single, a trade, and bought bulk do not count. |
 
@@ -81,7 +85,12 @@ Each scheduled episode starts with a spin on the series card. The spin result ho
 | Pokémon master set | The set: a set that has a missing card of the Pokémon | The pack count |
 | Pokédex | The Pokémon: a missing Pokémon of the goal | The pack count |
 
-- **The pack ranges:** 1–5, 3–10, or 5–20 packs (see open choice 2). The wheel lands on one number in the range.
+- **The pack ranges** (AJ): 1–10, 10–30, or 20–40 packs. The wheel lands on one number in the range.
+- **Rip till you hit** (AJ): no pack wheel. The player opens counting packs one at a time until a pull of the target,
+  or until the counting packs in hand run out. For a set master set, the target is any empty slot. The episode line
+  says how many packs it took, for example "Gengar on pack 23". Running out with no hit is still an episode.
+- **Hits only** (AJ): every challenge rip uses the Hits only rip (docs/18). A god pack plays its own moment and shows
+  all its cards, as the Hits only rip does now. Phase 3 checks that a god pack shows every card.
 - **The target** (the set or the Pokémon from wheel 1) is the episode's story. A pull of the target makes the episode
   a "hit" episode: quality + 0.6 and a celebrate moment. A miss is still content.
 - **The wheel spin** is a full-screen moment: the wheel turns, slows, and lands, with haptic ticks that slow down and a
@@ -107,8 +116,9 @@ The spin says what to open. The player must have the packs in hand to record the
   quality ("I only found 4 of the 8 packs").
 - **A day with no episode** follows the existing missed-day rule. Three missed scheduled days in a row end the series.
 - **An old target** that no store sells in print (for example, a Kanto Pokémon with only vintage cards) is the hard
-  part of the format. The player can buy vintage packs, buy the single (it counts when pulls only is off), or re-spin
-  (see open choice 3).
+  part of the format. The player can buy vintage packs, buy the single (it counts when pulls only is off), or re-spin.
+- **Re-spin** (AJ): one free re-spin of wheel 1 each episode. A second re-spin costs 0.02 trust, because the viewers see
+  it.
 
 ## 5. The giveaway pile
 
@@ -117,7 +127,7 @@ The spin says what to open. The player must have the packs in hand to record the
   (commons and uncommons that go to bulk) does not go in the pile.
 - **The pile is promised to the viewers.** Pile cards get a new status, `.inGiveawayPile`. No sell, list, shelf, show,
   grade, rip, or trade path offers them. They stay home, so home space, losses, and insurance count them. Taking a card
-  out of the pile costs trust (see open choice 4).
+  out of the pile costs trust (see open choice 2).
 - **The pile giveaway** is a giveaway post with the pile as the prize. The giveaway system takes a list of items in
   place of one item. The prize value is the sum of the pile. It runs 3 days and draws at End Day, as now. Shipping is
   one package for the pile. Hunters unfollow as now.
@@ -167,12 +177,21 @@ New save fields are optional, so an existing save keeps its series.
 
 ## 8. Open choices for AJ
 
-1. **SIR and better:** does the list include Secret Rare and Shiny Ultra Rare? Recommended: no. They are a different
-   kind of chase, and IR and better already has them.
-2. **The pack ranges:** 1–5, 3–10, and 5–20? Recommended: yes, and 3–10 as the default.
-3. **Re-spin:** can the player spin wheel 1 again when no pack source exists in the game today (only vintage)?
-   Recommended: one free re-spin per episode. A second re-spin costs a little trust, because viewers see it.
-4. **Taking a card out of the pile:** allow it with a trust cost, or never? Recommended: allow it with a trust cost of
-   0.05 per card.
-5. **A day limit:** the Pokédex has none today. Add an optional day limit for a wheel challenge, as the P&L challenge
-   has? Recommended: no limit. The pack sourcing already makes it hard.
+1. **SIR and better.** The game's pull rates (median packs for one pull, from `Resources/Sets`):
+
+   | Rarity | Packs for one pull | Sets |
+   | --- | --- | --- |
+   | Mega Hyper Rare | about 1,100 | 7 |
+   | Hyper rare | about 150 | 21 |
+   | Secret Rare (sets before Scarlet & Violet) | about 94 | 82 |
+   | Special illustration rare | about 80 | 24 |
+   | Shiny Ultra Rare (Paldean Fates only) | 13 | 1 |
+   | Illustration rare | about 12 | 23 |
+
+   Recommended: SIR and better is SIR, Hyper rare, Mega Hyper Rare, and the old Secret Rare. The old Secret Rare is
+   the top tier of the older sets, and it pulls at about the SIR rate. Shiny Ultra Rare pulls at about the IR rate, so
+   it stays only in IR and better.
+2. **Taking a card back out of the giveaway pile.** The pile is promised to the viewers. If the player wants to keep or
+   sell a pile card (for example, a duplicate SIR worth $300), can they take it back? Recommended: yes, with a trust
+   cost of 0.05 for each card, because the viewers saw it go in the pile. The other choice: a pile card can never come
+   out.
