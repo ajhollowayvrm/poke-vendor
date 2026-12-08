@@ -1,6 +1,6 @@
 # Proposal: more ways to travel
 
-**Status: proposal, approved** (2026-12-08; AJ approved the prices and the speeds). AJ: "I think there should be more transportation options than
+**Status: built (2026-12-08)** (docs/61-getting-around.md). **Was: proposal, approved** (2026-12-08; AJ approved the prices and the speeds). AJ: "I think there should be more transportation options than
 just a car." AJ picked the modes and the rules below. The numbers are starting values.
 
 ## AJ's choices (2026-12-08)
@@ -119,5 +119,5 @@ Each phase ends with `-test` at TEST OK, a commit to main, and a push. New save 
 3. **Done (2026-12-08).** **Weather:** the forecast, the time factors, the blocks, water damage, the dry bag, and the hub and Go display.
 4. **Done (2026-12-08).** **Theft:** the per-stop chance, the U-lock, and the way home after a theft.
 5. **Done (2026-12-08).** **Deliveries:** the mode factors and ranges, and the Job screen text.
-6. **Docs and walker:** docs/53-cost-of-living.md and a new doc, tests for each phase, and walker entries for the new
+6. **Done (2026-12-08).** **Docs and walker:** docs/53-cost-of-living.md and a new doc, tests for each phase, and walker entries for the new
    screens.

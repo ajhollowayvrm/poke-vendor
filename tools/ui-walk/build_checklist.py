@@ -174,8 +174,10 @@ RECIPES = [
     ("Hub/SettingsView.swift", "$resetting", dict(launch=R + ["settings"], steps=["tap:Reset save"])),
     ("Hub/SettingsView.swift", "SlugBox", sheet("stopRule")),
     ("Hub/JobView.swift", "$confirmQuit", dict(launch=R + ["job", "-uijob"], steps=["tap:Quit"])),
-    ("Hub/CarView.swift", "$buying", sheet("carBuy")),
-    ("Hub/CarView.swift", "$confirmSell", dict(launch=R + ["car"], steps=["tap:~Sell the car"])),
+    ("Hub/GettingAroundView.swift", "$buyingVehicle", sheet("vehicleBuy")),
+    ("Hub/GettingAroundView.swift", "$buying", sheet("carBuy")),
+    ("Hub/GettingAroundView.swift", "Sell your \\(car", dict(launch=R + ["car"], steps=["tap:~Sell the car"])),
+    ("Hub/GettingAroundView.swift", "Sell your \\(kind", dict(launch=["-uifx", "rich", "-uistate", "moped", "-uiroute", "car"], steps=["tap:~Sell ·"])),
     ("Hub/StorageView.swift", "$confirmEnd", dict(launch=R + ["storage"], steps=["tap:End the rental"])),
     ("Hub/GoView.swift", "$haul", sheet("camp")),
     ("Hub/GoView.swift", "meetChoice", dict(launch=R + ["go", "-uiday", "3"], steps=["tap:~League night"])),
@@ -192,7 +194,8 @@ RECIPES = [
     ("Show/ShowVendorStage.swift", "$trading", dict(launch=["-uifx", "rich", "-uishow", "vendor", "tradesheet"], wait=4)),
     ("Show/ShowVendorStage.swift", "$selling", dict(launch=["-uifx", "rich", "-uishow", "vendor"], steps=["tap:~Sell to"], wait=4)),
     ("Hub/GoalsMarketViews.swift", "$stageCard", dict(launch=["-reveal", "stage", "0"], wait=5)),
-    ("Hub/CarView.swift", "Scrap your", dict(launch=["-uifx", "rich", "-uistate", "brokencar", "-uiroute", "car"], steps=["tap:~Scrap"])),
+    ("Hub/GettingAroundView.swift", "Scrap your \\(car", dict(launch=["-uifx", "rich", "-uistate", "brokencar", "-uiroute", "car"], steps=["tap:~Scrap"])),
+    ("Hub/GettingAroundView.swift", "Scrap your \\(kind", dict(launch=["-uifx", "rich", "-uistate", "brokenmoped", "-uiroute", "car"], steps=["tap:~Scrap"])),
     ("Hub/CardStoreView.swift", '"Close the store?"', dict(launch=["-uifx", "store", "-uistate", "offer", "-uiroute", "cardStore"], steps=["tap:Leave"])),
     ("Hub/CardStoreView.swift", '"Where do these go?"', dict(launch=["-uifx", "store", "-uistate", "mixedstock", "-uiroute", "cardStore"], steps=["tap:Shelves", "tap:~List all"])),
     ("Hub/CardStoreView.swift", "store.breakTitle(breakable)", dict(launch=["-uifx", "store", "-uiroute", "cardStore"], steps=["tap:Shelves", "tap:~Break"])),
@@ -300,6 +303,10 @@ state("state-stream-ended", "Stream summary", "Stream/StreamView.swift", "sessio
 # --- Master set challenges (docs/60-master-set-challenges.md) ---
 state("state-challenge-picker", "Record sheet, challenge picker", "Social/RecordEpisodeSheet.swift", "Challenge", "Two master set challenges run, so the sheet asks which one",
       ["-uifx", "series", "-uisheet", "recordMasterSet"], wait=9)
+state("state-car-vehicles", "Getting around with a car, a moped, an e-bike, and a bike", "Hub/GettingAroundView.swift", "struct GettingAroundView",
+      "Rich save with three vehicles; the e-bike used 12 miles of range today", ["-uifx", "rich", "-uistate", "vehicles", "-uiroute", "car"], wait=3)
+state("state-job-delivery-ebike", "Job screen, the delivery shift by e-bike", "Hub/JobView.swift", "struct JobView",
+      "Rich save with the delivery app, an e-bike, and no car", ["-uifx", "rich", "-uistate", "deliveryebike", "-uiroute", "job"], wait=3)
 state("state-fill-review-start", "New to the master set, before the animation", "Rip/MasterFillViews.swift", "fill:start", "Six new cards wait above the binder",
       ["-uifx", "series", "-uisheet", "masterFill"], wait=3)
 state("state-fill-review-end", "New to the master set, after the animation", "Rip/MasterFillViews.swift", "fill:end", "Every card is in the binder",
@@ -333,6 +340,7 @@ EXPECT = {
     "state-rip-pack-sealed": "rip:sealed", "state-rip-pack-opening": "rip:open", "state-rip-pack-summary": "*:summary",
     "state-rip-god-opening": "rip:open", "state-rip-god-summary": "*:summary", "state-rip-hits": "unbox:open",
     "state-rip-etb": "~PROMO CARD", "state-rip-live": "LIVE",
+    "state-car-vehicles": "*Range left today", "state-job-delivery-ebike": "~Your shift is by e-bike",
     "state-challenge-picker": "sheet:recordMasterSet", "state-fill-review-start": "fill:start", "state-fill-review-end": "fill:end",
     "state-fill-challenge-summary": "~NEW TO THE MASTER SET", "state-fill-offer": "fill:offer",
     "state-show-table": "~show:table", "state-show-buy": "show:table|buy|-|-", "state-show-sell": "show:table|sell|-|-",

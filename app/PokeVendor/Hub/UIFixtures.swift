@@ -7,7 +7,7 @@ enum DebugSheet: String, Identifiable {
     case sell, grade, lot, caseOpen, lookInside, consignAuction, counter, addWant, stockShelves, placeMachine, restock
     case carBuy, bid, rentalStock, startSeries, pokedex, pokemonSet, coolKeep, newPost, streamSetup, promoInfo
     case calloutReply, consign, camp, bills, mystery, recordEpisode, startMasterSet, stopRule, consignAuctionSealed
-    case startPokemonBinder, masterFill, recordMasterSet
+    case startPokemonBinder, masterFill, recordMasterSet, vehicleBuy
     var id: String { rawValue }
 }
 
@@ -115,7 +115,7 @@ enum UIFixtures {
         case "series": seriesSave(store)
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, offer, decision, shift, mixedstock.
+        // `-uistate a,b` adds data states: brokencar, moped, brokenmoped, vehicles, deliveryebike, offer, decision, shift, mixedstock, rental.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -156,6 +156,24 @@ enum UIFixtures {
             switch name {
             case "brokencar":
                 store.data.life.car?.problem = CarProblem(severity: .medium, title: "The brakes failed", repair: 450, shopDays: 2, scrap: 600)
+            case "moped":
+                store.testGiveVehicle(.moped)
+            case "brokenmoped":
+                store.testGiveVehicle(.moped)
+                store.data.life.vehicles[store.data.life.vehicles.count - 1].problem = CarProblem(severity: .medium, title: "The chain broke", repair: 180, shopDays: 1, scrap: 300)
+            case "vehicles":
+                // A moped, an e-bike with some range used, and a bike, for the Getting around screen.
+                store.testGiveVehicle(.moped)
+                store.testGiveVehicle(.eBike)
+                store.testGiveVehicle(.usedBike)
+                store.data.life.vehicles[store.data.life.vehicles.count - 2].rangeDay = today
+                store.data.life.vehicles[store.data.life.vehicles.count - 2].rangeUsed = 12
+            case "deliveryebike":
+                // The delivery app and an e-bike with no car, so the Job screen shows the mode of the shift.
+                store.joinDeliveryApp()
+                store.data.life.car = nil
+                store.testGiveVehicle(.eBike)
+                store.setDefaultMode(.eBike)
             case "offer":
                 // The offer comes in the last days of the term, so Leave is open.
                 store.data.cardStore?.lease?.endDay = today + 3
@@ -365,6 +383,7 @@ extension UIFixtures {
         case .placeMachine: if let m = store.data.machines.first { PlaceMachineSheet(machineID: m.id) }
         case .restock: if let m = store.data.machines.first { RestockSheet(machineID: m.id) }
         case .carBuy: CarBuySheet(tier: .newer)
+        case .vehicleBuy: VehicleBuySheet(kind: .eBike)
         case .bid: if let l = store.data.auctionLots.first { BidSheet(lotID: l.id) }
         case .rentalStock: RentalStockSheet(spot: .showcase(.castle))
         case .startSeries: StartSeriesSheet()

@@ -2,7 +2,10 @@
 
 **Status: built (2026-12-02).** Rent, monthly living costs, cars, the bus and rideshares, car breakdowns, life bills,
 and a slower job ladder with courses (`Model/LivingCosts.swift`, `Model/Cars.swift`, `Model/JobCourses.swift`,
-`Hub/CarView.swift`).
+`Hub/CarView.swift`, now `Hub/GettingAroundView.swift`).
+
+**Update (2026-12-08):** more ways to travel replace parts of this doc. See
+[61-getting-around.md](61-getting-around.md). The car, the bus, and the rideshare rules below stay.
 
 AJ asked for this on 2026-12-02, after an audit of the money. The audit found that the starting job left about
 $1,530 each month for cards. A real retail worker with the same costs keeps about $250 to $700. This changes the game
@@ -45,7 +48,9 @@ A new run starts **without a car**. A save from before this change keeps its car
 
 ### Without a car
 
-The player picks the way to travel in the Car screen: the bus or a rideshare.
+The player picks the way to travel in the Getting around screen (it was the Car screen). The bus and a rideshare
+are below. A walk, a bike, an e-scooter, an e-bike, a moped, and a motorcycle are in
+[61-getting-around.md](61-getting-around.md).
 
 | | Bus | Rideshare |
 | --- | --- | --- |
@@ -54,9 +59,9 @@ The player picks the way to travel in the Car screen: the bus or a rideshare.
 | Hours | 6 AM to midnight | any hour |
 
 - After midnight, the bus does not run. The trip is a rideshare.
-- Without a car, the tote holds half as much. A large box on a bus is hard to carry.
-- The delivery side job needs a car.
-- A car break-in needs a car.
+- The tote holds the carry of the mode of the trip (docs/61). The car and a rideshare carry 30 spaces, the bus 8.
+- The delivery side job needs a car or a vehicle. A walk, the bus, and a rideshare cannot deliver (docs/61).
+- A car break-in needs a car. A parked two-wheeler has its own theft risk (docs/61).
 
 ### Cars
 

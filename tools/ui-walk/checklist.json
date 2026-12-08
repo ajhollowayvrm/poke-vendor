@@ -1035,60 +1035,6 @@
   "expect": "sheet:bid"
  },
  {
-  "id": "sheet-CarView-37",
-  "group": "sheet",
-  "kind": "sheet",
-  "name": "CarBuySheet",
-  "src": "Hub/CarView.swift:37",
-  "state": "Call site sheet.",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uisheet",
-   "carBuy"
-  ],
-  "wait": 3,
-  "expect": "sheet:carBuy"
- },
- {
-  "id": "dialog-CarView-65",
-  "group": "dialog",
-  "kind": "confirmationDialog",
-  "name": "Scrap your \\(car.tier.name.lowercased()) for \\(money(p.scrap))?",
-  "src": "Hub/CarView.swift:65",
-  "state": "Call site confirmationDialog.",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uistate",
-   "brokencar",
-   "-uiroute",
-   "car"
-  ],
-  "steps": [
-   "tap:~Scrap"
-  ],
-  "expect": "~Scrap your "
- },
- {
-  "id": "dialog-CarView-82",
-  "group": "dialog",
-  "kind": "confirmationDialog",
-  "name": "Sell your \\(car.tier.name.lowercased()) for \\(money(store.carSaleValue))?",
-  "src": "Hub/CarView.swift:82",
-  "state": "Call site confirmationDialog.",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uiroute",
-   "car"
-  ],
-  "steps": [
-   "tap:~Sell the car"
-  ],
-  "expect": "~Sell your "
- },
- {
   "id": "sheet-CardStoreView-90",
   "group": "sheet",
   "kind": "sheet",
@@ -1270,6 +1216,116 @@
    "tap:Remove from the book"
   ],
   "expect": "~Remove "
+ },
+ {
+  "id": "sheet-GettingAroundView-29",
+  "group": "sheet",
+  "kind": "sheet",
+  "name": "CarBuySheet",
+  "src": "Hub/GettingAroundView.swift:29",
+  "state": "Call site sheet.",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uisheet",
+   "carBuy"
+  ],
+  "wait": 3,
+  "expect": "sheet:carBuy"
+ },
+ {
+  "id": "sheet-GettingAroundView-30",
+  "group": "sheet",
+  "kind": "sheet",
+  "name": "VehicleBuySheet",
+  "src": "Hub/GettingAroundView.swift:30",
+  "state": "Call site sheet.",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uisheet",
+   "vehicleBuy"
+  ],
+  "wait": 3,
+  "expect": "sheet:vehicleBuy"
+ },
+ {
+  "id": "dialog-GettingAroundView-87",
+  "group": "dialog",
+  "kind": "confirmationDialog",
+  "name": "Scrap your \\(car.tier.name.lowercased()) for \\(money(p.scrap))?",
+  "src": "Hub/GettingAroundView.swift:87",
+  "state": "Call site confirmationDialog.",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "brokencar",
+   "-uiroute",
+   "car"
+  ],
+  "steps": [
+   "tap:~Scrap"
+  ],
+  "expect": "~Scrap your "
+ },
+ {
+  "id": "dialog-GettingAroundView-104",
+  "group": "dialog",
+  "kind": "confirmationDialog",
+  "name": "Sell your \\(car.tier.name.lowercased()) for \\(money(store.carSaleValue))?",
+  "src": "Hub/GettingAroundView.swift:104",
+  "state": "Call site confirmationDialog.",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uiroute",
+   "car"
+  ],
+  "steps": [
+   "tap:~Sell the car"
+  ],
+  "expect": "~Sell your "
+ },
+ {
+  "id": "dialog-GettingAroundView-227",
+  "group": "dialog",
+  "kind": "confirmationDialog",
+  "name": "Scrap your \\(kind.word) for \\(money(p.scrap))?",
+  "src": "Hub/GettingAroundView.swift:227",
+  "state": "Call site confirmationDialog.",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "brokenmoped",
+   "-uiroute",
+   "car"
+  ],
+  "steps": [
+   "tap:~Scrap"
+  ],
+  "expect": "~Scrap your "
+ },
+ {
+  "id": "dialog-GettingAroundView-245",
+  "group": "dialog",
+  "kind": "confirmationDialog",
+  "name": "Sell your \\(kind.word) for \\(money(store.vehicleSaleValue(vehicle)))?",
+  "src": "Hub/GettingAroundView.swift:245",
+  "state": "Call site confirmationDialog.",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "moped",
+   "-uiroute",
+   "car"
+  ],
+  "steps": [
+   "tap:~Sell \u00b7"
+  ],
+  "expect": "~Sell your "
  },
  {
   "id": "sheet-GoView-56",
@@ -1526,11 +1582,11 @@
   "expect": "Do the interview"
  },
  {
-  "id": "dialog-HubView-978",
+  "id": "dialog-HubView-982",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Lock up \\(shop.name) today?",
-  "src": "Hub/HubView.swift:978",
+  "src": "Hub/HubView.swift:982",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1544,11 +1600,11 @@
   "expect": "~Lock up "
  },
  {
-  "id": "dialog-HubView-1015",
+  "id": "dialog-HubView-1019",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "League night",
-  "src": "Hub/HubView.swift:1015",
+  "src": "Hub/HubView.swift:1019",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1559,14 +1615,14 @@
   "steps": [
    "tap:~Trade night"
   ],
-  "expect": "~Trade night"
+  "expect": "League night"
  },
  {
-  "id": "dialog-HubView-1038",
+  "id": "dialog-HubView-1042",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Flea market",
-  "src": "Hub/HubView.swift:1038",
+  "src": "Hub/HubView.swift:1042",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2210,11 +2266,11 @@
   "expect": "~Stop the "
  },
  {
-  "id": "dialog-RipView-370",
+  "id": "dialog-RipView-373",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Palm the \\(palmAsk?.name ?? ",
-  "src": "Rip/RipView.swift:370",
+  "src": "Rip/RipView.swift:373",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2233,11 +2289,11 @@
   "expect": "~Palm the "
  },
  {
-  "id": "sheet-RipView-380",
+  "id": "sheet-RipView-383",
   "group": "sheet",
   "kind": "sheet",
   "name": "?",
-  "src": "Rip/RipView.swift:380",
+  "src": "Rip/RipView.swift:383",
   "state": "Call site sheet. Same screen as `sheet-HubView-174`.",
   "launch": [
    "-uifx",
@@ -2249,8 +2305,7 @@
    "wait:2",
    "tap:Stop rule"
   ],
-  "note": "Same screen as `sheet-HubView-174`.",
-  "expect": "Most common first"
+  "note": "Same screen as `sheet-HubView-174`."
  },
  {
   "id": "sheet-UnboxView-61",
@@ -3141,6 +3196,42 @@
   "expect": "sheet:recordMasterSet"
  },
  {
+  "id": "state-car-vehicles",
+  "group": "state",
+  "kind": "state",
+  "name": "Getting around with a car, a moped, an e-bike, and a bike",
+  "src": "Hub/GettingAroundView.swift:?",
+  "state": "Rich save with three vehicles; the e-bike used 12 miles of range today",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "vehicles",
+   "-uiroute",
+   "car"
+  ],
+  "wait": 3,
+  "expect": "*Range left today"
+ },
+ {
+  "id": "state-job-delivery-ebike",
+  "group": "state",
+  "kind": "state",
+  "name": "Job screen, the delivery shift by e-bike",
+  "src": "Hub/JobView.swift:4",
+  "state": "Rich save with the delivery app, an e-bike, and no car",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "deliveryebike",
+   "-uiroute",
+   "job"
+  ],
+  "wait": 3,
+  "expect": "~Your shift is by e-bike"
+ },
+ {
   "id": "state-fill-review-start",
   "group": "state",
   "kind": "state",
@@ -3194,7 +3285,7 @@
   "group": "state",
   "kind": "state",
   "name": "Regular rip summary with Add N",
-  "src": "Rip/MasterFillViews.swift:146",
+  "src": "Rip/MasterFillViews.swift:154",
   "state": "A regular rip while a master set is started",
   "launch": [
    "-uifx",
