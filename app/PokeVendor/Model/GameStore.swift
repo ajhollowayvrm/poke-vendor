@@ -138,6 +138,10 @@ struct GameData: Codable {
     var completedMasterSets: [String: Int] = [:]
     /// The master sets the player started from the Master sets tab, by set slug, and the day of each.
     var startedMasterSets: [String: Int] = [:]
+    /// The Pokémon master set binders (Model/PokemonBinders.swift), and the day of each completion, by Pokédex number.
+    /// Optional, so old saves still load.
+    var pokemonBinders: [PokemonBinder]?
+    var completedPokemonBinders: [Int: Int]?
     /// The master sets the player stopped, by set slug, and the day of each. A stopped set is not started, even with a
     /// completed record. Starting it again takes it off this list.
     var stoppedMasterSets: [String: Int] = [:]
@@ -332,6 +336,8 @@ extension GameData {
         machines = v(.machines, machines)
         completedMasterSets = v(.completedMasterSets, completedMasterSets)
         startedMasterSets = v(.startedMasterSets, startedMasterSets)
+        pokemonBinders = v(.pokemonBinders, pokemonBinders)
+        completedPokemonBinders = v(.completedPokemonBinders, completedPokemonBinders)
         stoppedMasterSets = v(.stoppedMasterSets, stoppedMasterSets)
         gradingBills = v(.gradingBills, gradingBills)
         ebayLots = v(.ebayLots, ebayLots)
@@ -512,6 +518,8 @@ final class GameStore {
             retireLine()
             // An old P&L challenge moves to the $0 rules (docs/52-series-update.md).
             migrateSeries()
+            // An old Pokémon master set challenge gets a real binder (Model/PokemonBinders.swift).
+            migratePokemonBinders()
         } else {
             data = GameData()
             startRun()
@@ -820,11 +828,11 @@ final class GameStore {
         }
         for i in data.raw.indices where ids.contains(data.raw[i].id) && (!on || data.raw[i].status == nil) {
             data.raw[i].pc = on
-            if on { data.raw[i].masterSet = nil; data.raw[i].showcase = nil }
+            if on { data.raw[i].masterSet = nil; data.raw[i].dexBinder = nil; data.raw[i].showcase = nil }
         }
         for i in data.slabs.indices where ids.contains(data.slabs[i].id) && (!on || data.slabs[i].status == nil) {
             data.slabs[i].pc = on
-            if on { data.slabs[i].masterSet = nil; data.slabs[i].showcase = nil }
+            if on { data.slabs[i].masterSet = nil; data.slabs[i].dexBinder = nil; data.slabs[i].showcase = nil }
         }
         save()
     }
@@ -972,6 +980,16 @@ final class GameStore {
     func addTestCard(_ print: CardPrint, slug: String = "prismatic-evolutions") {
         data.raw.append(OwnedCard(print: print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, acquiredDay: data.day))
         save()
+    }
+
+    /// Tries to start a Pokémon challenge and keeps no binder, for tests.
+    func testStartPokemonChallengeOnly(_ dex: Int, rules: ChallengeRules) { startPokemonMasterSet(dex, rules: rules) }
+
+    /// A Pokémon master set challenge on a fresh binder with the same rules, for tests.
+    func testStartPokemonSet(_ dex: Int, rules: ChallengeRules) {
+        stopPokemonBinder(dex)
+        startPokemonBinder(dex, rules: rules)
+        startPokemonMasterSet(dex, rules: rules)
     }
 
     /// A card in the giveaway pile of the Pokédex challenge or the master set chase, for tests. Returns its ID.

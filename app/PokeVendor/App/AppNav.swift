@@ -33,6 +33,7 @@ enum AppRoute: Hashable {
     case messages
     case vending
     case masterSet(String)
+    case pokemonBinder(Int)
     case shipQueue
     case callouts
     case auctions
@@ -70,6 +71,8 @@ struct RipSession: Identifiable {
     var hitsOnly = false
     /// Record & Rip: the series that the rip is filmed for (docs/32-short-form-video.md, Record & Rip).
     var recording: [SeriesFormat] = []
+    /// The master set challenge that the rip is filmed for, when several run (docs/60-master-set-challenges.md).
+    var challengeID: UUID?
     /// A Rip & Ship rip: the rip ID that the order holds, and the order. Every card goes to the buyer.
     var ripID = UUID()
     var shipOrder: RipShipOrder?
@@ -162,14 +165,15 @@ final class AppNav {
     }
 
     /// A rip from a `ZoomButton` (a rip tile) zooms out of it, through the armed source.
-    func startRip(_ items: [SealedItem], hitsOnly: Bool = false, recording: [SeriesFormat] = []) {
+    func startRip(_ items: [SealedItem], hitsOnly: Bool = false, recording: [SeriesFormat] = [], challengeID: UUID? = nil, wheel: Bool? = nil) {
         // A closed case opens first (Model/Cases.swift). It never goes into a rip.
         let items = items.filter { !$0.isCase }
         guard !items.isEmpty else { return }
         // A rip for a wheel series is always Hits only (docs/59-wheel-challenges.md). A rip with no recording, or a rip
         // for the P&L challenge only, is Hits only when the player picks it. Other recorded rips are not.
-        let wheel = recording.contains { $0 == .pokedex || $0 == .masterSet }
-        rip = RipSession(items: items, hitsOnly: wheel || (hitsOnly && recording.allSatisfy { $0 == .pnl }), recording: recording)
+        let wheel = wheel ?? recording.contains { $0 == .pokedex || $0 == .masterSet }
+        rip = RipSession(items: items, hitsOnly: wheel || (hitsOnly && recording.allSatisfy { $0 == .pnl }), recording: recording,
+                         challengeID: challengeID)
     }
 }
 
@@ -307,6 +311,7 @@ private func destination(_ route: AppRoute) -> some View {
         case .sealed(let id): SealedDetailView(id: id)
         case .bulk(let id): BulkDetailView(id: id)
         case .masterSet(let slug): MasterSetDetailView(slug: slug)
+        case .pokemonBinder(let dex): PokemonBinderView(dex: dex)
         case .calendar: CalendarView()
         case .show(let id): ShowDetailView(id: id)
         case .contacts: ContactsView()

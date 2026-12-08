@@ -128,11 +128,18 @@ extension Pokedex {
 @MainActor
 extension GameStore {
     /// The running Pokémon master set: the master set chase with a Pokémon as its goal.
+    /// The first running Pokémon master set challenge. `masterSetSeries(for:)` finds the one on a binder.
     func pokemonSetSeries() -> ShortSeries? { data.shorts.series.first { $0.format == .masterSet && $0.dexPokemon != nil } }
 
+    /// Starts a challenge on a Pokémon binder that exists. It never makes a binder. The floor and the promos rule come from
+    /// the binder, because the binder sets the slots. Pulls only and the wheel come from `rules`.
     func startPokemonMasterSet(_ dex: Int, rules: ChallengeRules, schedule: SeriesSchedule = SeriesSchedule()) {
+        guard let binder = pokemonBinder(dex) else { return }
+        var rules = rules
+        rules.floor = binder.floor
+        rules.promos = binder.promos
         let size = Pokedex.slotCount(dex, rules: rules)
-        guard size > 0, (1...1025).contains(dex) else { return }
+        guard size > 0 else { return }
         var s = ShortSeries(format: .masterSet, name: "\(Pokedex.name(dex)) master set\(rules.suffix)", startDay: data.day)
         s.dexPokemon = dex
         s.rules = rules
@@ -148,8 +155,13 @@ extension GameStore {
 
     /// Records the slots that the cards since the start fill. It runs at the same points as `registerPokedex`, which calls it.
     func registerPokemonSet() {
-        guard let i = data.shorts.series.firstIndex(where: { $0.format == .masterSet && $0.dexPokemon != nil }),
-              let target = data.shorts.series[i].dexPokemon else { return }
+        for i in data.shorts.series.indices where data.shorts.series[i].format == .masterSet && data.shorts.series[i].dexPokemon != nil {
+            registerPokemonSet(at: i)
+        }
+    }
+
+    private func registerPokemonSet(at i: Int) {
+        guard let target = data.shorts.series[i].dexPokemon else { return }
         let s = data.shorts.series[i]
         let rules = s.challengeRules
         var got = s.slotGot ?? [:]
@@ -172,9 +184,9 @@ extension GameStore {
     /// Posts the Pokémon master set episode, with the quality rules of the master set chase. A new pulled slot makes a
     /// better episode than a bought one, and so does a goal that is close to complete. The complete goal is the finale.
     @discardableResult
-    func postPokemonSetEpisode(sponsored: Bool = false, rip: RipEpisode? = nil) -> SocialPost? {
+    func postPokemonSetEpisode(seriesID: UUID? = nil, sponsored: Bool = false, rip: RipEpisode? = nil) -> SocialPost? {
         registerPokedex()
-        guard let s = pokemonSetSeries(), let si = data.shorts.series.firstIndex(where: { $0.id == s.id }), finaleWait(s) == nil else { return nil }
+        guard let s = seriesID.flatMap(series(id:)) ?? pokemonSetSeries(), s.dexPokemon != nil, let si = data.shorts.series.firstIndex(where: { $0.id == s.id }), finaleWait(s) == nil else { return nil }
         let size = pokemonSetSize(s)
         let finale = pokemonSetFinaleReady(s)
         let got = s.slotGot ?? [:]

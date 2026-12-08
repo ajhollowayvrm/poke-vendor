@@ -6,12 +6,16 @@ struct RecordEpisodeSheet: View {
     @Environment(GameStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let format: SeriesFormat
-    /// Runs after the sheet closes, with the items to rip and whether the rip is Hits only.
-    let onRecord: ([SealedItem], Bool) -> Void
+    /// The master set challenge to record for. Nil with several challenges: the sheet asks.
+    var challenge: UUID?
+    /// Runs after the sheet closes, with the items to rip, whether the rip is Hits only, and the challenge.
+    let onRecord: ([SealedItem], Bool, UUID?) -> Void
     /// The P&L challenge can record a Hits only rip. The episode posts at full quality.
     @State private var hitsOnly = false
     /// How many of each stack the player picked.
     @State private var picked: [String: Int] = [:]
+    /// The master set challenge that the sheet records for.
+    @State private var chosenChallenge: UUID?
 
     /// One row for each product: the free copies, cheapest join first.
     private struct Stack: Identifiable {
@@ -21,12 +25,23 @@ struct RecordEpisodeSheet: View {
         let items: [SealedItem]
     }
 
-    private var series: ShortSeries? { store.series(format) }
+    /// The challenges that can record today.
+    private var challenges: [ShortSeries] { store.masterSetChallenges.filter { $0.lastEpisodeDay != store.day } }
+    private var challengeID: UUID? { chosenChallenge ?? challenge ?? challenges.first?.id }
+
+    private var series: ShortSeries? {
+        format == .masterSet ? challengeID.flatMap(store.series(id:)) : store.series(format)
+    }
 
     /// Wheel mode: the series is in wheel mode, so the sheet shows the spin and lists only the products that count.
     private var wheel: Bool { series.map(store.isWheel) ?? false }
+    /// A master set challenge lists only the products that count for it, in wheel mode or not.
+    private var counting: Bool { wheel || format == .masterSet }
     private var spin: WheelSpin? { series.flatMap(store.currentSpin) }
-    private var wheelSets: Set<String> { series.map { store.wheelSets($0, spin) } ?? [] }
+    private var wheelSets: Set<String> {
+        guard let series else { return [] }
+        return format == .masterSet ? store.challengeSets(series) : store.wheelSets(series, spin)
+    }
 
     /// The packs that count in the items picked.
     private var pickedPacks: Int { chosen.reduce(0) { $0 + store.wheelPackCount($1, sets: wheelSets) } }
@@ -37,7 +52,7 @@ struct RecordEpisodeSheet: View {
         let sets = wheelSets
         let free = store.data.sealed.filter { $0.status == nil && !$0.setAside }
             .filter { format != .pnl || store.isChallengeItem($0.id) || store.challengeBlock($0.id) == nil }
-            .filter { !wheel || store.wheelPackCount($0, sets: sets) > 0 }
+            .filter { !counting || store.wheelPackCount($0, sets: sets) > 0 }
         let groups = Dictionary(grouping: free) { "\($0.productID ?? $0.setSlug)|\($0.name)" }
         return groups.map { key, items in
             Stack(id: key, name: items[0].name, image: SetLibrary.product(items[0].productID)?.image,
@@ -75,6 +90,17 @@ struct RecordEpisodeSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                if format == .masterSet, challenge == nil, challenges.count > 1 {
+                    Section {
+                        Picker("Challenge", selection: Binding(get: { challengeID }, set: { chosenChallenge = $0; picked = [:] })) {
+                            ForEach(challenges) { Text($0.name).tag(Optional($0.id)) }
+                        }
+                        .pickerStyle(.menu)
+                    } footer: {
+                        Text("Pick the challenge to record for. The list shows only the product that counts for it.")
+                    }
+                    .listRowBackground(Theme.surface)
+                }
                 if wheel, let series { wheelSection(series) }
                 if format == .pnl {
                     Section {
@@ -85,7 +111,7 @@ struct RecordEpisodeSheet: View {
                 }
                 Section {
                     if stacks.isEmpty {
-                        Text(wheel ? "You have no sealed product with packs that count." : "You have no sealed product to rip.").foregroundStyle(Theme.muted)
+                        Text(counting ? "You have no sealed product with packs that count." : "You have no sealed product to rip.").foregroundStyle(Theme.muted)
                     }
                     ForEach(stacks) { stack in row(stack) }
                 } footer: {
@@ -95,6 +121,8 @@ struct RecordEpisodeSheet: View {
                          ? "The rip is Hits only: one tear opens every pack. The cards are yours, and the series counts them. Whole products open. Packs over the wheel lower the quality a little. Fewer packs make a weaker episode."
                          : format == .pnl
                          ? "Items join the challenge before the rip. What you paid for each one is a cost of the challenge. The pulls and the bulk join too, at market."
+                         : format == .masterSet
+                         ? "The rip is filmed in Normal or Fast mode. Only product with packs that count for the challenge shows here. Each card that fills an empty slot of the binder goes in by itself. Then post the episode from the summary."
                          : format == .coolStuff
                          ? "Pick one sealed item to open on camera. When the last pack is done, post the verdict from the summary: the pulls against the sealed price."
                          : "The rip is filmed in Normal or Fast mode. When the last pack is done, post the episode from the summary.")
@@ -118,7 +146,7 @@ struct RecordEpisodeSheet: View {
                     Button {
                         let items = chosen
                         dismiss()
-                        onRecord(items, format == .pnl && hitsOnly)
+                        onRecord(items, format == .pnl && hitsOnly, format == .masterSet ? challengeID : nil)
                     } label: {
                         Label("Record & Rip\(chosen.isEmpty ? "" : " · \(chosen.count)")", systemImage: "record.circle")
                             .frame(maxWidth: .infinity)
@@ -176,7 +204,7 @@ struct RecordEpisodeSheet: View {
                 .frame(width: 40, height: 52)
             VStack(alignment: .leading, spacing: 2) {
                 Text(stack.name).font(.subheadline).lineLimit(3)
-                Text("\(stack.items.count) in Inventory\(wheel ? " · \(store.wheelPackCount(stack.items[0], sets: wheelSets)) packs each" : "")\(format == .pnl && n > 0 ? " · \(money(stack.items.prefix(n).reduce(0) { $0 + cost($1) }))" : "")")
+                Text("\(stack.items.count) in Inventory\(counting ? " · \(store.wheelPackCount(stack.items[0], sets: wheelSets)) packs each" : "")\(format == .pnl && n > 0 ? " · \(money(stack.items.prefix(n).reduce(0) { $0 + cost($1) }))" : "")")
                     .font(.caption)
                     .foregroundStyle(Theme.muted)
             }

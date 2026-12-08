@@ -42,6 +42,7 @@ struct RipView: View {
             model.unboxOnce = shipOrder.caseUnits != nil
         }
         model.recording = shipOrder == nil ? session.recording : []
+        model.challengeID = shipOrder == nil ? session.challengeID : nil
         model.allowedModes = shipOrder != nil ? [.normal, .fast]
             : session.recording.isEmpty ? allowedModes : allowedModes.filter { $0 != .sift }
         return model

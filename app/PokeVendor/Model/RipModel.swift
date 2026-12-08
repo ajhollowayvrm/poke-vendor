@@ -98,6 +98,10 @@ final class RipModel {
     var mode: RipMode
     /// Record & Rip: the series that this rip is filmed for. The last pack's summary posts to each one.
     var recording: [SeriesFormat] = []
+    /// The master set challenge that the rip is filmed for.
+    var challengeID: UUID?
+    /// The cards of this rip that went into a binder, and the review of them (Model/PokemonBinders.swift).
+    var masterFill: BinderFill?
     /// A tap in Fast or Sift pauses. The player changes the mode or continues.
     var paused = false
     /// The card that the stop rule stopped on, so the rip does not stop on it twice.
@@ -471,10 +475,20 @@ final class RipModel {
         ImageStore.shared.prefetch(stack.prefix(Self.window).compactMap(\.imageURL), upright: true)
     }
 
+    /// A master set challenge rip fills the binder by itself at the last summary. It runs once. The review shows the result.
+    private(set) var masterFillDone = false
+
+    func runMasterFill() {
+        guard !masterFillDone, !hasNextPack, recording.contains(.masterSet), let id = challengeID, let store,
+              let s = store.series(id: id) else { return }
+        masterFillDone = true
+        masterFill = store.fillFromRip(ripID: ripID, challenge: s)
+    }
+
     /// Wheel mode: what the series had before the first pack of the rip.
     private func noteWheelBaseline() {
         guard packPulls.isEmpty, recording.contains(where: { $0 == .pokedex || $0 == .masterSet }) else { return }
-        knownBefore = store?.wheelKnown(for: recording) ?? []
+        knownBefore = store?.wheelKnown(for: recording, challengeID: challengeID) ?? []
     }
 
     /// Turning the stack over reverses its order. `remember` saves the choice for the next rip. Sift turns the

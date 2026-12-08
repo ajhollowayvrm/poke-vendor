@@ -52,7 +52,7 @@ struct MasterSetProgress: Identifiable {
 @MainActor
 extension GameStore {
     /// The cards in master set binders.
-    var masterSetCards: [OwnedCard] { (data.raw + data.slabs).filter(\.inMasterSet) }
+    var masterSetCards: [OwnedCard] { (data.raw + data.slabs).filter(\.inSetBinder) }
 
     /// The card in this print's slot, if the slot is filled.
     func masterSetCard(slug: String, key: String) -> OwnedCard? {
@@ -61,7 +61,7 @@ extension GameStore {
 
     /// Why the card cannot go into its master set, or nil when it can.
     func masterSetBlock(_ card: OwnedCard) -> String? {
-        if card.inMasterSet { return "The card is in its master set." }
+        if card.inMasterSet { return "The card is in a master set." }
         if !isMasterSetStarted(card.setSlug) {
             return "Start the \(SetLibrary.set(card.setSlug).name) master set in the Master sets tab first."
         }
@@ -98,8 +98,8 @@ extension GameStore {
 
     /// Takes a card out of its master set, back to the regular Inventory. A completed set keeps its reward.
     func removeFromMasterSet(_ id: UUID) {
-        if let i = data.raw.firstIndex(where: { $0.id == id }) { data.raw[i].masterSet = nil }
-        if let i = data.slabs.firstIndex(where: { $0.id == id }) { data.slabs[i].masterSet = nil }
+        if let i = data.raw.firstIndex(where: { $0.id == id }) { data.raw[i].masterSet = nil; data.raw[i].dexBinder = nil }
+        if let i = data.slabs.firstIndex(where: { $0.id == id }) { data.slabs[i].masterSet = nil; data.slabs[i].dexBinder = nil }
         save()
     }
 
@@ -172,17 +172,17 @@ extension GameStore {
     func stopMasterSet(_ slug: String) {
         guard isMasterSetStarted(slug) else { return }
         var back = 0
-        for i in data.raw.indices where data.raw[i].inMasterSet && data.raw[i].setSlug == slug {
+        for i in data.raw.indices where data.raw[i].inSetBinder && data.raw[i].setSlug == slug {
             data.raw[i].masterSet = nil
             back += 1
         }
-        for i in data.slabs.indices where data.slabs[i].inMasterSet && data.slabs[i].setSlug == slug {
+        for i in data.slabs.indices where data.slabs[i].inSetBinder && data.slabs[i].setSlug == slug {
             data.slabs[i].masterSet = nil
             back += 1
         }
         data.startedMasterSets[slug] = nil
         data.stoppedMasterSets[slug] = data.day
-        if let s = series(.masterSet), s.setSlug == slug { endSeries(s.id, quit: !isMasterSetCompleted(slug)) }
+        if let s = masterSetSeries(for: .set(slug)) { endSeries(s.id, quit: !isMasterSetCompleted(slug)) }
         log("You stopped the \(SetLibrary.set(slug).name) master set. \(back) card\(back == 1 ? "" : "s") went back to your Inventory.")
         save()
     }
@@ -275,7 +275,7 @@ extension GameStore {
 
     /// The first completion of a set pays reputation and followers, scaled by the value of the set. A set pays once,
     /// so a card that leaves and comes back does not pay again.
-    private func completeMasterSetIfDone(_ slug: String) {
+    func completeMasterSetIfDone(_ slug: String) {
         guard !isMasterSetCompleted(slug), masterSetProgress(slug).complete else { return }
         data.completedMasterSets[slug] = data.day
         let root = MasterSet.value(slug).squareRoot()
@@ -291,7 +291,7 @@ extension GameStore {
             reward += ", followers +\(followers)"
         }
         log("You completed the \(SetLibrary.set(slug).name) master set. \(reward).")
-        Haptics.hit()
+        if !Self.quietCompletion { Haptics.hit() }
     }
 }
 

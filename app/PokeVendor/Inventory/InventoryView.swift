@@ -742,6 +742,8 @@ struct ItemActions<Extra: View>: View {
     @State private var confirmProtect = false
     @State private var confirmBreak = false
     @State private var confirmBreakAll = false
+    /// Several master set challenges can take the rip: the player picks one (docs/60-master-set-challenges.md).
+    @State private var pickChallenge = false
 
     // One init only: with a second init that has no `extra`, a trailing closure went to `done`, and the extra tiles
     // never showed.
@@ -808,14 +810,23 @@ struct ItemActions<Extra: View>: View {
                 // Record & Rip films the rip for each running series that can take it (docs/32, Record & Rip).
                 let recordable = store.recordableSeries(sealed(ids))
                 if store.canRecordSomething {
+                    let masters = store.recordableMasterSets(sealed(ids))
                     ActionTile(title: "Record & Rip", icon: "record.circle", tint: .red, filled: true) {
-                        run {
-                            let items = sealed(ids)
-                            store.prepareRecording(items, for: recordable)
-                            nav.startRip(items, recording: recordable)
+                        if masters.count > 1 {
+                            pickChallenge = true
+                        } else {
+                            run { recordRip(recordable, challenge: masters.first?.id) }
                         }
                     }
                     .disabled(!ripFree || recordable.isEmpty)
+                    .confirmationDialog("Record for which challenge?", isPresented: $pickChallenge, titleVisibility: .visible) {
+                        ForEach(masters) { s in
+                            Button(s.name) { run { recordRip(recordable, challenge: s.id) } }
+                        }
+                        Button("Cancel", role: .cancel) {}
+                    } message: {
+                        Text("A rip films for one master set challenge. The cards that fill its binder go in by themselves.")
+                    }
                 }
                 if stackIDs.count > ids.count {
                     ActionTile(title: "Rip all \(stackIDs.count)", icon: "scissors", filled: true) {
@@ -980,6 +991,13 @@ struct ItemActions<Extra: View>: View {
             ? "A slab in a sleeve or a guard comes back from a buyer less often."
             : "A protected card takes no handling wear. A card in a holder takes less water damage and ships with only a mailer."
         return "\(why) Supplies: \(have.joined(separator: ", ")). A shortfall pays the rush price."
+    }
+
+    private func recordRip(_ recordable: [SeriesFormat], challenge: UUID?) {
+        let items = sealed(ids)
+        store.prepareRecording(items, for: recordable)
+        nav.startRip(items, recording: recordable, challengeID: challenge,
+                     wheel: store.recordingIsWheel(recordable, challengeID: challenge))
     }
 
     private func sealed(_ ids: Set<UUID>) -> [SealedItem] {

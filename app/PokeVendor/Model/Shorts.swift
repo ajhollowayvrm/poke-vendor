@@ -154,6 +154,13 @@ struct ShortSeries: Codable, Identifiable, Hashable {
 
     /// The last day of a P&L challenge.
     var lastDay: Int { startDay + dayLimit - 1 }
+
+    /// The binder that a master set challenge runs on: a set, or a Pokémon.
+    var binder: BinderRef? {
+        guard format == .masterSet else { return nil }
+        if let dexPokemon { return .pokemon(dexPokemon) }
+        return setSlug.map { .set($0) }
+    }
 }
 
 /// A grading submission that came back, for a reveal short.
@@ -237,14 +244,27 @@ extension GameStore {
 
     func seriesIndex(_ format: SeriesFormat) -> Int? { data.shorts.series.firstIndex { $0.format == format } }
 
+    func series(id: UUID) -> ShortSeries? { data.shorts.series.first { $0.id == id } }
+
+    /// The running master set challenges. Several run at once: one for each binder (docs/60-master-set-challenges.md).
+    var masterSetChallenges: [ShortSeries] { data.shorts.series.filter { $0.format == .masterSet } }
+
+    /// The challenge that runs on a binder, if any.
+    func masterSetSeries(for ref: BinderRef) -> ShortSeries? { data.shorts.series.first { $0.binder == ref } }
+
     var scheduledSeriesCount: Int { data.shorts.series.filter(\.format.scheduled).count }
 
     // MARK: Series
 
     /// Why a new scheduled series cannot start, or nil when it can.
-    func seriesBlock(_ format: SeriesFormat) -> String? {
+    /// A master set challenge needs a binder that has no challenge yet. Other formats run one at a time.
+    func seriesBlock(_ format: SeriesFormat, binder: BinderRef? = nil) -> String? {
         if !hasAccount { return "Start a social account first." }
-        if series(format) != nil { return "A \(format.label) series is running." }
+        if format == .masterSet {
+            if let binder, masterSetSeries(for: binder) != nil { return "A challenge runs on this master set." }
+        } else if series(format) != nil {
+            return "A \(format.label) series is running."
+        }
         if scheduledSeriesCount >= Balance.maxSeries { return "You run \(Balance.maxSeries) series already." }
         return nil
     }
@@ -252,7 +272,7 @@ extension GameStore {
     /// Starts a scheduled series: the block check, the schedule, the log line, and the save. Every start uses it.
     @discardableResult
     func beginSeries(_ series: ShortSeries, schedule: SeriesSchedule, log line: String? = nil) -> Bool {
-        guard seriesBlock(series.format) == nil, schedule.isValid else { return false }
+        guard seriesBlock(series.format, binder: series.binder) == nil, schedule.isValid else { return false }
         var s = series
         s.schedule = schedule
         data.shorts.series.append(s)
@@ -311,9 +331,10 @@ extension GameStore {
     /// Posts today's master set episode. New cards since the last episode and their value make a better episode, and so
     /// does a set that is close to done. The completed set is the finale, a long video, and the series ends.
     @discardableResult
-    func postMasterSetEpisode(sponsored: Bool = false, rip: RipEpisode? = nil) -> SocialPost? {
-        if series(.masterSet)?.dexPokemon != nil { return postPokemonSetEpisode(sponsored: sponsored, rip: rip) }
-        guard let s = series(.masterSet), let slug = s.setSlug, let si = seriesIndex(.masterSet), finaleWait(s) == nil else { return nil }
+    func postMasterSetEpisode(seriesID: UUID? = nil, sponsored: Bool = false, rip: RipEpisode? = nil) -> SocialPost? {
+        guard let s = seriesID.flatMap(series(id:)) ?? masterSetChallenges.first, s.format == .masterSet else { return nil }
+        if s.dexPokemon != nil { return postPokemonSetEpisode(seriesID: s.id, sponsored: sponsored, rip: rip) }
+        guard let slug = s.setSlug, let si = data.shorts.series.firstIndex(where: { $0.id == s.id }), finaleWait(s) == nil else { return nil }
         let finale = masterSetFinaleReady(s)
         let p = chaseProgress(s, slug: slug)
         let added = max(0, p.have - (s.lastHave ?? p.have))
@@ -546,10 +567,39 @@ extension GameStore {
         // Opening Cool Stuff features one item in each episode.
         if let s = series(.coolStuff), s.lastEpisodeDay != data.day, items.count == 1 { formats.append(.coolStuff) }
         // A wheel series takes a rip of packs that count for today's spin (Model/WheelChallenge.swift).
-        for format in [SeriesFormat.pokedex, .masterSet] {
-            if let s = series(format), wheelRecordable(s, items) { formats.append(format) }
-        }
+        if let s = series(.pokedex), wheelRecordable(s, items) { formats.append(.pokedex) }
+        // A master set challenge takes a rip of packs that count for it, in wheel mode or not (docs/60-master-set-challenges.md).
+        if !recordableMasterSets(items).isEmpty { formats.append(.masterSet) }
         return formats
+    }
+
+    /// The sets whose packs count for a master set challenge. A wheel challenge counts the packs of today's spin. Any other
+    /// challenge counts the packs of its binder (`binderSets`).
+    func challengeSets(_ s: ShortSeries) -> Set<String> {
+        if isWheel(s) { return wheelSets(s, currentSpin(s)) }
+        return s.binder.map(binderSets) ?? []
+    }
+
+    /// True when a rip of these items can be this challenge's episode today: it has no episode yet, and every item holds
+    /// packs that count for it. A wheel challenge follows the wheel rules (`wheelRecordable`).
+    func masterSetRecordable(_ s: ShortSeries, _ items: [SealedItem]) -> Bool {
+        guard s.format == .masterSet, s.lastEpisodeDay != data.day, !items.isEmpty else { return false }
+        if isWheel(s) { return wheelRecordable(s, items) }
+        let sets = challengeSets(s)
+        return items.allSatisfy { wheelPackCount($0, sets: sets) > 0 }
+    }
+
+    /// The running master set challenges that can take a rip of these items.
+    func recordableMasterSets(_ items: [SealedItem]) -> [ShortSeries] {
+        masterSetChallenges.filter { masterSetRecordable($0, items) }
+    }
+
+    /// True when a rip for these formats is a wheel rip: always Hits only. A Pokédex challenge or a master set challenge in
+    /// wheel mode is a wheel series. A master set challenge with no wheel mode records a normal rip.
+    func recordingIsWheel(_ formats: [SeriesFormat], challengeID: UUID?) -> Bool {
+        if formats.contains(.pokedex) { return true }
+        guard formats.contains(.masterSet) else { return false }
+        return challengeID.flatMap(series(id:)).map(isWheel) ?? false
     }
 
     /// True when a series is running that a recorded rip could join. Without one, Inventory shows no Record & Rip tile.

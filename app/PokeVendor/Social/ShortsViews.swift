@@ -8,13 +8,15 @@ struct ShortsSection: View {
     @State private var starting = false
     /// The series that "Record today's episode" picks items for.
     @State private var recordFor: SeriesFormat?
+    /// The master set challenge that the record button of a series card picked.
+    @State private var recordChallenge: UUID?
     /// The items to rip, held until the picker sheet is gone, so the rip can open.
-    @State private var toRip: (items: [SealedItem], format: SeriesFormat, hitsOnly: Bool)?
+    @State private var toRip: (items: [SealedItem], format: SeriesFormat, hitsOnly: Bool, challenge: UUID?)?
     @State private var sponsored = false
     @State private var note: String?
     @State private var ending: ShortSeries?
     @State private var dexOpen = false
-    @State private var pokemonOpen = false
+    @State private var pokemonSlots: UUID?
     @State private var keepOpen = false
     @State private var spinning: SpinRequest?
 
@@ -54,12 +56,12 @@ struct ShortsSection: View {
         .onAppear { store.registerPokedex() }
         .sheet(isPresented: $starting) { StartSeriesSheet() }
         .sheet(isPresented: $dexOpen) { PokedexSheet() }
-        .sheet(isPresented: $pokemonOpen) { PokemonSetSheet() }
+        .sheet(isPresented: Binding(get: { pokemonSlots != nil }, set: { if !$0 { pokemonSlots = nil } })) { PokemonSetSheet(seriesID: pokemonSlots) }
         .sheet(isPresented: $keepOpen) { CoolKeepSheet(sponsored: sponsored) { report($0) } }
         .fullScreenCover(item: $spinning) { WheelSpinView(request: $0) }
         .sheet(isPresented: Binding(get: { recordFor != nil }, set: { if !$0 { recordFor = nil } }), onDismiss: startRecordedRip) {
             if let recordFor {
-                RecordEpisodeSheet(format: recordFor) { toRip = ($0, recordFor, $1) }
+                RecordEpisodeSheet(format: recordFor, challenge: recordChallenge) { toRip = ($0, recordFor, $1, $2) }
             }
         }
         .confirmationDialog("End \(ending?.name ?? "the series")?", isPresented: Binding(get: { ending != nil }, set: { if !$0 { ending = nil } }),
@@ -126,7 +128,7 @@ struct ShortsSection: View {
                     ProgressView(value: Double(got.count), total: Double(max(1, size))).tint(Theme.green)
                     Text("\(got.count) of \(size) ·\u{00A0}\(got.values.filter { $0 }.count) pulled\(new.isEmpty ? "" : " · +\(new.count) since the last episode")")
                         .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
-                    Button("Open the slots") { pokemonOpen = true }.font(.caption)
+                    Button("Open the slots") { pokemonSlots = s.id }.font(.caption)
                     wheelBlock(s)
                 } else if let slug = s.setSlug {
                     let p = store.chaseProgress(s, slug: slug)
@@ -136,6 +138,10 @@ struct ShortsSection: View {
                     Text("\(p.have) of \(p.total) ·\u{00A0}binder \(money(p.value))\(added > 0 ? " · +\(added) since the last episode" : "")\(packs > 0 ? " · \(packs) packs" : "")")
                         .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     wheelBlock(s)
+                }
+                // A master set challenge records any rip. A wheel series posts only from a recorded rip.
+                if !store.isWheel(s) {
+                    if s.lastEpisodeDay == store.day { episodeUp } else { recordButton(.masterSet, challenge: s.id) }
                 }
                 // A wheel series posts its episode from a recorded rip. Only the finale posts from the card.
                 pileBlock(s)
@@ -248,7 +254,7 @@ struct ShortsSection: View {
                     Text("Rip till you hit. Open every pack of the set. Packs in hand that count: \(store.wheelPacksInHand(s, nil)).")
                         .font(.caption).foregroundStyle(Theme.muted)
                 }
-                if today { episodeUp } else if store.wheelReady(s) { recordButton(s.format) }
+                if today { episodeUp } else if store.wheelReady(s) { recordButton(s.format, challenge: s.format == .masterSet ? s.id : nil) }
             }
         }
     }
@@ -258,8 +264,11 @@ struct ShortsSection: View {
     }
 
     /// Opens the picker: the player chooses sealed product, then the rip records for this series.
-    private func recordButton(_ format: SeriesFormat) -> some View {
-        Button { recordFor = format } label: {
+    private func recordButton(_ format: SeriesFormat, challenge: UUID? = nil) -> some View {
+        Button {
+            recordChallenge = challenge
+            recordFor = format
+        } label: {
             Label("Record today's episode", systemImage: "record.circle").frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
@@ -271,7 +280,8 @@ struct ShortsSection: View {
         guard let pending = toRip else { return }
         toRip = nil
         store.prepareRecording(pending.items, for: [pending.format])
-        nav.startRip(pending.items, hitsOnly: pending.hitsOnly, recording: [pending.format])
+        nav.startRip(pending.items, hitsOnly: pending.hitsOnly, recording: [pending.format], challengeID: pending.challenge,
+                     wheel: store.recordingIsWheel([pending.format], challengeID: pending.challenge))
     }
 
     /// The shorts that the player can post now: today's vlog and the grading reveals.
@@ -321,14 +331,27 @@ struct StartSeriesSheet: View {
     @State private var format: SeriesFormat = .ripUntil
     @State private var target = 500.0
     @State private var days = 30
-    @State private var chaseSlug: String?
+    @State private var chaseBinder: BinderRef?
     @State private var schedule = SeriesSchedule()
     @State private var dexGoal = "Kanto"
     @State private var rules = ChallengeRules()
-    @State private var chasePokemon = false
-    @State private var pokemon: Int?
 
-    private var chaseSet: String? { chaseSlug ?? store.chaseableMasterSets.first?.slug }
+    /// The binders that a challenge can start on: started, not complete, and with no challenge yet. A challenge never makes a
+    /// binder (docs/60-master-set-challenges.md).
+    private var binders: [BinderRef] { store.openBinders.filter { store.masterSetSeries(for: $0) == nil } }
+    private var chaseRef: BinderRef? { chaseBinder.flatMap { binders.contains($0) ? $0 : nil } ?? binders.first }
+    private var chaseIsPokemon: Bool { if case .pokemon = chaseRef { true } else { false } }
+
+    private func binderLabel(_ ref: BinderRef) -> String {
+        switch ref {
+        case .set(let slug):
+            let p = store.masterSetProgress(slug)
+            return "\(SetLibrary.set(slug).name) ·\u{00A0}\(p.have) of \(p.total)"
+        case .pokemon(let dex):
+            let p = store.pokemonBinderProgress(dex)
+            return "\(Pokedex.name(dex)) master set ·\u{00A0}\(p?.have ?? 0) of \(p?.total ?? 0)"
+        }
+    }
 
     /// Why the goal cannot start under the rules, or nil. A goal of size 0 cannot start.
     private var goalBlock: String? {
@@ -336,12 +359,9 @@ struct StartSeriesSheet: View {
         case .pokedex:
             return Pokedex.goalDex(dexGoal, rules: rules).isEmpty ? "No Pokémon fits the rules." : nil
         case .masterSet:
-            if chasePokemon {
-                guard let pokemon else { return "Pick a Pokémon." }
-                return Pokedex.slotCount(pokemon, rules: rules) == 0 ? "No card of this Pokémon fits the rules." : nil
-            }
-            guard let slug = chaseSet else { return "Start a master set first." }
-            return store.chaseSlotCount(slug, floor: rules.floor) == 0 ? "No slot of this set fits the rarity floor." : nil
+            guard let ref = chaseRef else { return "Start a master set first: Inventory, Master sets." }
+            if case .set(let slug) = ref { return store.chaseSlotCount(slug, floor: rules.floor) == 0 ? "No slot of this set fits the rarity floor." : nil }
+            return nil
         default:
             return nil
         }
@@ -389,33 +409,22 @@ struct StartSeriesSheet: View {
                     }
                 case .masterSet:
                     Section {
-                        Picker("Goal", selection: $chasePokemon) {
-                            Text("Set master set").tag(false)
-                            Text("Pokémon master set").tag(true)
-                        }
-                        if chasePokemon {
-                            PokemonPicker(selection: $pokemon, rules: rules)
+                        if binders.isEmpty {
+                            Text("Start a master set first: Inventory, Master sets. A challenge runs on a master set that exists.").foregroundStyle(Theme.orange)
                         } else {
-                            let sets = store.chaseableMasterSets
-                            if sets.isEmpty {
-                                Text("Start a master set first: Inventory, Master sets.").foregroundStyle(Theme.orange)
-                            } else {
-                                Picker("Set", selection: Binding(get: { chaseSlug ?? sets.first?.slug }, set: { chaseSlug = $0 })) {
-                                    ForEach(sets) { p in
-                                        Text("\(SetLibrary.set(p.slug).name) ·\u{00A0}\(p.have) of \(p.total)").tag(Optional(p.slug))
-                                    }
-                                }
+                            Picker("Master set", selection: Binding(get: { chaseRef }, set: { chaseBinder = $0 })) {
+                                ForEach(binders, id: \.self) { Text(binderLabel($0)).tag(Optional($0)) }
                             }
+                            ChallengeRulesFields(rules: $rules, showsPromos: false, showsFloor: !chaseIsPokemon)
                         }
-                        ChallengeRulesFields(rules: $rules, showsPromos: chasePokemon)
-                        if !chasePokemon, let slug = chaseSet {
+                        if case .set(let slug) = chaseRef {
                             let total = MasterSet.slots(slug).count
                             let count = store.chaseSlotCount(slug, floor: rules.floor)
                             Text("\(count) slot\(count == 1 ? "" : "s") to fill\(count < total ? ", of \(total)" : "").").font(.caption)
                         }
                     } footer: {
-                        Text(chasePokemon
-                             ? "Get every card of one Pokémon: each print in each set, from today on. The cards stay in your Inventory. Pulled and bought cards both fill a slot, but a pulled card makes a stronger episode. The finale is the day every slot is full: a long video that reaches twice as far."
+                        Text(chaseIsPokemon
+                             ? "Get every card of one Pokémon: each slot of its binder, from today on. The binder sets the rarity floor and the promos. Cards that fill a slot go into the binder. Pulled and bought cards both fill a slot, but a pulled card makes a stronger episode. The finale is the day every slot is full: a long video that reaches twice as far."
                              : "Post episodes on the binder. With a rarity floor, only the slots at or above it count. With pulls only, only cards that you pull from today on count. Pulled and bought cards both fill the binder, but a pulled card makes a stronger episode. The episode shows the packs of the set that you opened. A set close to done makes a better episode. The finale is the day the set is complete: a long video that reaches twice as far.")
                     }
                 case .pnl:
@@ -431,7 +440,7 @@ struct StartSeriesSheet: View {
                     EmptyView()
                 }
                 ScheduleSection(schedule: $schedule, startDay: store.day)
-                if let block = store.seriesBlock(format) ?? goalBlock {
+                if let block = store.seriesBlock(format, binder: format == .masterSet ? chaseRef : nil) ?? goalBlock {
                     Text(block).foregroundStyle(Theme.orange)
                 }
                 Text("Miss \(Balance.seriesDeadAfter) scheduled days in a row and the series dies. Ending it early costs authenticity. Each episode adds creator fatigue.")
@@ -450,12 +459,13 @@ struct StartSeriesSheet: View {
                         switch format {
                         case .ripUntil: store.startRipSeries(target: target, schedule: schedule)
                         case .masterSet:
-                            if chasePokemon {
-                                if let pokemon { store.startPokemonMasterSet(pokemon, rules: rules, schedule: schedule) }
-                            } else if let slug = chaseSet {
+                            switch chaseRef {
+                            case .pokemon(let dex): store.startPokemonMasterSet(dex, rules: rules, schedule: schedule)
+                            case .set(let slug):
                                 var chaseRules = rules
                                 chaseRules.promos = false
                                 store.startMasterSetSeries(slug, rules: chaseRules, schedule: schedule)
+                            case nil: break
                             }
                         case .pokedex: store.startPokedex(goal: dexGoal, rules: rules, schedule: schedule)
                         case .coolStuff: store.startCoolStuff(schedule: schedule)
@@ -464,7 +474,7 @@ struct StartSeriesSheet: View {
                         }
                         dismiss()
                     }
-                    .disabled(store.seriesBlock(format) != nil || !schedule.isValid || goalBlock != nil)
+                    .disabled(store.seriesBlock(format, binder: format == .masterSet ? chaseRef : nil) != nil || !schedule.isValid || goalBlock != nil || (format == .masterSet && chaseRef == nil))
                 }
             }
         }
@@ -480,6 +490,7 @@ struct RipEpisodeButtons: View {
     @State private var pnlPosted: SocialPost?
     @State private var coolPosted: SocialPost?
     @State private var wheelPosted: [SeriesFormat: SocialPost] = [:]
+    @State private var masterPosted: SocialPost?
 
     var body: some View {
         if let rip = model.episode {
@@ -492,7 +503,8 @@ struct RipEpisodeButtons: View {
                 ripUntil(rip)
                 pnl(rip)
                 cool(rip)
-                ForEach([SeriesFormat.pokedex, .masterSet].filter { model.recording.contains($0) }, id: \.self) { wheel($0, rip) }
+                ForEach([SeriesFormat.pokedex].filter { model.recording.contains($0) }, id: \.self) { wheel($0, rip) }
+                masterChallenge(rip)
             }
         }
     }
@@ -551,18 +563,47 @@ struct RipEpisodeButtons: View {
         }
     }
 
+    /// A rip filmed for a master set challenge posts the episode of the day. The binder fill has run before the post, so the
+    /// episode counts the new cards. A wheel challenge adds the wheel line.
+    @ViewBuilder private func masterChallenge(_ rip: RipEpisode) -> some View {
+        if model.recording.contains(.masterSet), let id = model.challengeID {
+            if let masterPosted {
+                result("Episode up", masterPosted)
+            } else if let s = store.series(id: id) {
+                let outcome = store.wheelOutcome(s, rip: rip)
+                let finale = store.masterSetFinaleReady(s)
+                let block = store.shortBlock(s, long: finale)
+                if let outcome {
+                    Text("\(outcome.says.prefix(1).uppercased() + outcome.says.dropFirst()). \(outcome.tail)")
+                        .font(.caption)
+                        .foregroundStyle(outcome.hit ? Theme.green : Theme.muted)
+                }
+                Button(finale ? "Post the finale: \(s.name)" : "Post to the series: \(s.name)") {
+                    model.runMasterFill()
+                    let post = store.postMasterSetEpisode(seriesID: id, rip: rip)
+                    masterPosted = post
+                    if post != nil { if outcome?.hit == true { Haptics.celebrate() } else { Haptics.hit() } }
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(outcome?.hit == true || finale ? Theme.green : Theme.cyan)
+                .disabled(block != nil)
+                if let block { Text(block).font(.caption2).foregroundStyle(Theme.muted) }
+            }
+        }
+    }
+
     /// A rip filmed for a wheel series posts the episode of the day: the pulls, the target, and the packs against the wheel.
     @ViewBuilder private func wheel(_ format: SeriesFormat, _ rip: RipEpisode) -> some View {
         if let post = wheelPosted[format] {
             result("Episode up", post)
         } else if let s = store.series(format), let outcome = store.wheelOutcome(s, rip: rip) {
-            let finale = format == .pokedex ? store.pokedexFinaleReady(s) : store.masterSetFinaleReady(s)
+            let finale = store.pokedexFinaleReady(s)
             let block = store.shortBlock(s, long: finale)
             Text("\(outcome.says.prefix(1).uppercased() + outcome.says.dropFirst()). \(outcome.tail)")
                 .font(.caption)
                 .foregroundStyle(outcome.hit ? Theme.green : Theme.muted)
             Button(finale ? "Post the finale: \(s.name)" : "Post to the series: \(s.name)") {
-                let post = format == .pokedex ? store.postPokedexEpisode(rip: rip) : store.postMasterSetEpisode(rip: rip)
+                let post = store.postPokedexEpisode(rip: rip)
                 wheelPosted[format] = post
                 if post != nil { if outcome.hit { Haptics.celebrate() } else { Haptics.hit() } }
             }

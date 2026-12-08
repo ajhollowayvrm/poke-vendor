@@ -52,7 +52,7 @@ does not change. Promos do not apply to a set, so the start sheet hides the togg
 ## The Pokémon master set
 
 A goal inside the master set chase: one Pokémon, and every print in the game that shows it (a TAG TEAM or a LEGEND
-counts, through `Pokedex.dex(for:)`). The series has `dexPokemon`. Only one master set chase runs at a time.
+counts, through `Pokedex.dex(for:)`). The series has `dexPokemon`. Since 2026-12-08 the Pokémon master set is also a real binder, and a challenge runs on a binder that exists: see [60-master-set-challenges.md](60-master-set-challenges.md). One challenge runs on each binder, and several run at once.
 
 - **The slots** are one for each number and variant in each set, at or above the floor. With promos on, the promos of
   products that show the Pokémon are slots too. `Pokedex.slotCount` gives the size from the table. `Pokedex.slots`

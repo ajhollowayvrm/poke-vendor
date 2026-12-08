@@ -72,23 +72,40 @@ struct MasterSetsSection: View {
     @Environment(GameStore.self) private var store
     @Environment(AppNav.self) private var nav
     @State private var picking = false
+    @State private var pickingPokemon = false
 
     var body: some View {
         let sets = store.startedMasterSets
+        let pokemon = store.pokemonBinderProgressList
         VStack(spacing: 14) {
-            Button { picking = true } label: {
-                Label("Start a master set", systemImage: "plus").frame(maxWidth: .infinity)
+            HStack(spacing: 10) {
+                Button { picking = true } label: {
+                    Label("New set", systemImage: "plus").frame(maxWidth: .infinity)
+                }
+                .primaryButton()
+                Button { pickingPokemon = true } label: {
+                    Label("New Pokémon", systemImage: "plus").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
             }
-            .primaryButton()
             .controlSize(.large)
             VStack(spacing: 0) {
-                if sets.isEmpty {
+                if sets.isEmpty && pokemon.isEmpty {
                     EmptyTab(text: "A master set holds one copy of every print in a set, with each variant. "
                                  + "Tap Start a master set and pick a set.")
                 }
                 ForEach(sets) { progress in
                     ZoomLink(to: .masterSet(progress.slug)) {
                         MasterSetRow(progress: progress, completed: store.isMasterSetCompleted(progress.slug))
+                            .padding(12)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+                }
+                ForEach(pokemon) { progress in
+                    ZoomLink(to: .pokemonBinder(progress.dex)) {
+                        PokemonBinderRow(progress: progress, completed: store.isPokemonBinderCompleted(progress.dex))
                             .padding(12)
                             .contentShape(Rectangle())
                     }
@@ -103,6 +120,12 @@ struct MasterSetsSection: View {
         // Screenshot aid: `-pickset` opens the set picker.
         .onAppear { if ProcessInfo.processInfo.arguments.contains("-pickset") { picking = true } }
         #endif
+        .sheet(isPresented: $pickingPokemon) {
+            StartPokemonBinderSheet { dex in
+                pickingPokemon = false
+                nav.path.append(.pokemonBinder(dex))
+            }
+        }
         .sheet(isPresented: $picking) {
             StartMasterSetSheet { slug in
                 store.startMasterSet(slug)
@@ -193,6 +216,27 @@ struct MasterSetRow: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(SetLibrary.set(progress.slug).name).font(.subheadline.weight(.medium)).lineLimit(1)
+                if completed { Tag(text: progress.complete ? "COMPLETE" : "COMPLETED ONCE", color: Theme.green) }
+                Spacer()
+                Text(money(progress.value)).font(.subheadline.monospaced().weight(.semibold))
+            }
+            ProgressView(value: Double(progress.have), total: Double(max(progress.total, 1)))
+                .tint(progress.complete ? Theme.green : Theme.cyan)
+            Text("\(progress.have) of \(progress.total) prints")
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(Theme.muted)
+        }
+    }
+}
+
+struct PokemonBinderRow: View {
+    let progress: PokemonBinderProgress
+    let completed: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("\(Pokedex.name(progress.dex)) master set").font(.subheadline.weight(.medium)).lineLimit(1)
                 if completed { Tag(text: progress.complete ? "COMPLETE" : "COMPLETED ONCE", color: Theme.green) }
                 Spacer()
                 Text(money(progress.value)).font(.subheadline.monospaced().weight(.semibold))
@@ -310,7 +354,7 @@ struct MasterSetDetailView: View {
     private func stopMessage(cards: Int) -> String {
         var lines = ["The \(cards) card\(cards == 1 ? "" : "s") in the binder go\(cards == 1 ? "es" : "") back to your Inventory."]
         if store.isMasterSetCompleted(slug) { lines.append("You keep the reward for the completed set. It does not pay again.") }
-        if store.series(.masterSet)?.setSlug == slug {
+        if store.masterSetSeries(for: .set(slug)) != nil {
             lines.append(store.isMasterSetCompleted(slug) ? "Your Master set chase series ends."
                          : "Your Master set chase series ends before its finale, and your followers notice.")
         }

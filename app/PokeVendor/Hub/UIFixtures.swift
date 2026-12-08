@@ -7,6 +7,7 @@ enum DebugSheet: String, Identifiable {
     case sell, grade, lot, caseOpen, lookInside, consignAuction, counter, addWant, stockShelves, placeMachine, restock
     case carBuy, bid, rentalStock, startSeries, pokedex, pokemonSet, coolKeep, newPost, streamSetup, promoInfo
     case calloutReply, consign, camp, bills, mystery, recordEpisode, startMasterSet, stopRule, consignAuctionSealed
+    case startPokemonBinder, masterFill, recordMasterSet
     var id: String { rawValue }
 }
 
@@ -95,10 +96,12 @@ enum UIFixtures {
     static func seriesSave(_ store: GameStore) {
         rich(store)
         store.startPnL(days: 30)
-        store.startRipSeries(target: 500)
+        // The limit of four scheduled series holds: P&L, Pokédex, and two master set challenges.
         var wheel = ChallengeRules()
         wheel.wheel = .to10
         store.startPokedex(goal: Pokedex.national, rules: wheel)
+        store.startPokemonBinder(25, rules: ChallengeRules())
+        store.startMasterSet("prismatic-evolutions")
         store.startPokemonMasterSet(25, rules: ChallengeRules())
         store.startMasterSetSeries("prismatic-evolutions")
         seriesID = store.series(.pokedex)?.id ?? store.data.shorts.series.first?.id
@@ -252,6 +255,17 @@ enum UIFixtures {
                let item = store.addTestProduct(product.id) {
                 nav.startRip([item], hitsOnly: variant == "hits")
             }
+        case "binder":
+            // A regular rip while a master set is started: the summary offers "Add N".
+            store.startMasterSet("prismatic-evolutions")
+            store.addTestPack()
+            if let pack = store.data.sealed.last { nav.startRip([pack]) }
+        case "challenge":
+            // A rip recorded for the set challenge: the summary fills the binder by itself.
+            store.addTestPack()
+            if let pack = store.data.sealed.last, let s = store.masterSetSeries(for: .set("prismatic-evolutions")) {
+                nav.startRip([pack], recording: [.masterSet], challengeID: s.id, wheel: false)
+            }
         default:
             store.addTestPack()
             if let pack = store.data.sealed.last { nav.startRip([pack]) }
@@ -296,6 +310,7 @@ enum UIFixtures {
         case "messages": return [.messages]
         case "vending": return [.vending]
         case "masterSet": return [.inventory(.sealed), .masterSet("prismatic-evolutions")]
+        case "pokemonBinder": return [.inventory(.sealed), .pokemonBinder(25)]
         case "shipQueue": return [.shipQueue]
         case "callouts": return [.callouts]
         case "auctions": return [.auctions]
@@ -340,7 +355,7 @@ extension UIFixtures {
         case .rentalStock: RentalStockSheet(spot: .showcase(.castle))
         case .startSeries: StartSeriesSheet()
         case .pokedex: PokedexSheet()
-        case .pokemonSet: PokemonSetSheet()
+        case .pokemonSet: PokemonSetSheet(seriesID: store.pokemonSetSeries()?.id)
         case .coolKeep: CoolKeepSheet(sponsored: false) { _ in }
         case .newPost: NewPostSheet(request: NewPostRequest(type: nil, subject: nil))
         case .streamSetup: StreamSetupView(plan: nil)
@@ -358,6 +373,17 @@ extension UIFixtures {
             }
         case .startMasterSet: StartMasterSetSheet { _ in }
         case .stopRule: StopRuleSheet(slug: "prismatic-evolutions")
+        case .startPokemonBinder: StartPokemonBinderSheet { _ in }
+        case .recordMasterSet: RecordEpisodeSheet(format: .masterSet) { _, _, _ in }
+        case .masterFill:
+            // A fill of six cards into the Prismatic Evolutions binder, for the review and its animation.
+            let cards = prints(6, over: 2).map { FilledCard(id: UUID(), name: $0.name, image: $0.image, detail: "\($0.rarityCode) · \($0.num)") }
+            ScrollView {
+                MasterFillReview(fill: BinderFill(ref: .set("prismatic-evolutions"), name: "Prismatic Evolutions", added: cards, haveBefore: 40,
+                                                  haveAfter: 46, total: MasterSet.slots("prismatic-evolutions").count, completed: false))
+                    .padding(16)
+            }
+            .background(Theme.background.ignoresSafeArea())
         case .mystery, .recordEpisode: EmptyView()
         }
     }

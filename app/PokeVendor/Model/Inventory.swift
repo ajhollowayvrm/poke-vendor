@@ -568,6 +568,8 @@ struct OwnedCard: Codable, Identifiable, Hashable {
     var shelfFactor: Double?
     /// In a master set binder (docs/08-ui-direction.md, Master sets). Optional, so old saves still load.
     var masterSet: Bool?
+    /// In the binder of a Pokémon master set: the Pokédex number (Model/PokemonBinders.swift). Optional, so old saves still load.
+    var dexBinder: Int?
     /// In the showcase (docs/08-ui-direction.md, The showcase). Optional, so old saves still load.
     var showcase: Bool?
     /// The price the player set for a showcase card. Nil: the default showcase price (Model/Showcase.swift).
@@ -586,7 +588,7 @@ struct OwnedCard: Codable, Identifiable, Hashable {
     /// The save key of `pc` stays "keep", so old saves still load.
     enum CodingKeys: String, CodingKey {
         case id, print, setSlug, acquired, paid, ripID, pc = "keep", condition, grade, status, acquiredDay, fake, fakeKnown
-        case verified, onlineListing, shelfFactor, masterSet, showcase, showcasePrice, fromStore, missingDay, sleeved, holder
+        case verified, onlineListing, shelfFactor, masterSet, dexBinder, showcase, showcasePrice, fromStore, missingDay, sleeved, holder
     }
 
     /// A sleeve or a raw holder: the card takes no handling wear.
@@ -598,7 +600,10 @@ struct OwnedCard: Codable, Identifiable, Hashable {
 
     var isKnownFake: Bool { fake != nil && fakeKnown == true }
     var isVerified: Bool { verified == true }
-    var inMasterSet: Bool { masterSet == true }
+    /// In a set binder.
+    var inSetBinder: Bool { masterSet == true }
+    /// In a set binder or a Pokémon binder.
+    var inMasterSet: Bool { masterSet == true || dexBinder != nil }
     var inShowcase: Bool { showcase == true }
     /// In the PC, a master set, or the showcase: out of the regular Inventory, and not for sale.
     var setAside: Bool { pc || inMasterSet || inShowcase }

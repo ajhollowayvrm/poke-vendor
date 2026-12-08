@@ -169,10 +169,12 @@ extension GameStore {
             data.raw[i].showcase = true
             data.raw[i].pc = false
             data.raw[i].masterSet = nil
+            data.raw[i].dexBinder = nil
         } else if let i = data.slabs.firstIndex(where: { $0.id == id }) {
             data.slabs[i].showcase = true
             data.slabs[i].pc = false
             data.slabs[i].masterSet = nil
+            data.slabs[i].dexBinder = nil
         }
         save()
     }

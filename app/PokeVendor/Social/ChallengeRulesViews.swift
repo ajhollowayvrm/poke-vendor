@@ -5,17 +5,25 @@ import SwiftUI
 struct ChallengeRulesFields: View {
     @Binding var rules: ChallengeRules
     var showsPromos = true
+    /// A challenge on a Pokémon binder has no floor: the binder sets it.
+    var showsFloor = true
+    /// Pulls only and wheel mode belong to a challenge. A binder start does not show them.
+    var showsChallenge = true
 
     var body: some View {
-        Picker("Rarity floor", selection: $rules.floor) {
-            ForEach(RarityFloor.options, id: \.self) { Text($0).tag($0) }
+        if showsFloor {
+            Picker("Rarity floor", selection: $rules.floor) {
+                ForEach(RarityFloor.options, id: \.self) { Text($0).tag($0) }
+            }
         }
         if showsPromos {
             Toggle("Promos count", isOn: $rules.promos)
         }
-        Toggle("Pulls only", isOn: $rules.pullsOnly)
-        Toggle("Wheel mode", isOn: Binding(get: { rules.wheel != nil }, set: { rules.wheel = $0 ? (rules.wheel ?? .to10) : nil }))
-        if let range = rules.wheel {
+        if showsChallenge {
+            Toggle("Pulls only", isOn: $rules.pullsOnly)
+            Toggle("Wheel mode", isOn: Binding(get: { rules.wheel != nil }, set: { rules.wheel = $0 ? (rules.wheel ?? .to10) : nil }))
+        }
+        if showsChallenge, let range = rules.wheel {
             Picker("Pack range", selection: Binding(get: { range }, set: { rules.wheel = $0 })) {
                 ForEach(PackRange.allCases, id: \.self) { Text($0.rawValue).tag($0) }
             }
@@ -60,6 +68,8 @@ struct PokemonPicker: View {
 
 /// The slots of the running Pokémon master set: each set with its cards, got or missing.
 struct PokemonSetSheet: View {
+    /// The challenge to show. Nil: the first Pokémon master set challenge.
+    var seriesID: UUID?
     @Environment(GameStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var missingOnly = false
@@ -69,7 +79,7 @@ struct PokemonSetSheet: View {
 
     var body: some View {
         NavigationStack {
-            if let s = store.pokemonSetSeries(), let dex = s.dexPokemon {
+            if let s = seriesID.flatMap(store.series(id:)) ?? store.pokemonSetSeries(), let dex = s.dexPokemon {
                 let got = s.slotGot ?? [:]
                 let rules = s.challengeRules
                 List {

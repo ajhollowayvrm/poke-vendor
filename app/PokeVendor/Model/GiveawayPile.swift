@@ -36,17 +36,24 @@ extension GameStore {
         pendingPulls = []
         let batch = Set(ids)
         let dexSeries = data.shorts.series.first { $0.format == .pokedex }
-        let setSeries = data.shorts.series.first { $0.format == .masterSet }
-        guard dexSeries != nil || setSeries != nil else { return }
+        let setSeriesList = masterSetChallenges
+        guard dexSeries != nil || !setSeriesList.isEmpty else { return }
         let dexGoal = Set(dexSeries.map(pokedexGoal) ?? [])
         var dexGot = dexSeries?.dexGot ?? [:]
-        var slotGot = setSeries?.slotGot ?? [:]
-        // The prints that the binder, or earlier cards of the chase, already hold. The cards of this batch add as they come.
-        var held: Set<String> = []
-        if let s = setSeries, s.dexPokemon == nil, let slug = s.setSlug {
-            for c in data.raw + data.slabs where c.setSlug == slug && !batch.contains(c.id) && Self.canHold(c.status)
-                && (c.inMasterSet || c.acquiredDay >= s.startDay) {
-                held.insert(c.masterKey)
+        // Each master set challenge keeps its own slots: a Pokémon challenge the keys of its slots, a set challenge the
+        // prints that the binder, or earlier cards of the chase, already hold. The cards of this batch add as they come.
+        var slotGot: [UUID: [String: Bool]] = [:]
+        var held: [UUID: Set<String>] = [:]
+        for s in setSeriesList {
+            if s.dexPokemon != nil {
+                slotGot[s.id] = s.slotGot ?? [:]
+            } else if let slug = s.setSlug {
+                var keys: Set<String> = []
+                for c in data.raw + data.slabs where c.setSlug == slug && !batch.contains(c.id) && Self.canHold(c.status)
+                    && (c.inSetBinder || c.acquiredDay >= s.startDay) {
+                    keys.insert(c.masterKey)
+                }
+                held[s.id] = keys
             }
         }
         var piled: [UUID: [UUID]] = [:]
@@ -65,20 +72,20 @@ extension GameStore {
                     }
                 }
             }
-            if let s = setSeries, s.challengeRules.counts(print) {
+            for s in setSeriesList where s.challengeRules.counts(print) {
                 if let target = s.dexPokemon {
                     if Pokedex.dex(for: print.name).contains(target) {
                         owner = owner ?? s.id
-                        let key = ProductPromos.isPromo(print) ? ProductPromos.slotKey(print) : Pokedex.slotKey(print, slug: print.setSlug ?? card.setSlug)
-                        if slotGot[key] == nil {
-                            slotGot[key] = true
+                        let key = Self.pokemonSlotKey(print, slug: card.setSlug)
+                        if slotGot[s.id]?[key] == nil {
+                            slotGot[s.id]?[key] = true
                             fills = true
                         }
                     }
                 } else if let slug = s.setSlug, card.setSlug == slug, !ProductPromos.isPromo(print),
                           RarityFloor.counts(s.challengeRules.floor, rarity: print.rarity) {
                     owner = owner ?? s.id
-                    if held.insert(card.masterKey).inserted { fills = true }
+                    if held[s.id]?.insert(card.masterKey).inserted == true { fills = true }
                 }
             }
             if !fills, let owner { piled[owner, default: []].append(id) }

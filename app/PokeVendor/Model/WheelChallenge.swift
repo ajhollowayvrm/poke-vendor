@@ -240,13 +240,13 @@ extension GameStore {
 
     /// What the series had before a rip, for the hit check. Wheel mode only: the keys of the Pokémon, the slots, or the
     /// binder cards that are filled.
-    func wheelKnown(for formats: [SeriesFormat]) -> Set<String> {
+    func wheelKnown(for formats: [SeriesFormat], challengeID: UUID? = nil) -> Set<String> {
         registerPokedex()
         var out: Set<String> = []
         if formats.contains(.pokedex), let s = series(.pokedex), isWheel(s) {
             out.formUnion((s.dexGot ?? [:]).keys.map { "d:\($0)" })
         }
-        if formats.contains(.masterSet), let s = series(.masterSet), isWheel(s) {
+        if formats.contains(.masterSet), let s = challengeID.flatMap(series(id:)) ?? masterSetChallenges.first, isWheel(s) {
             if s.dexPokemon != nil {
                 out.formUnion((s.slotGot ?? [:]).keys.map { "s:\($0)" })
             } else if let slug = s.setSlug {

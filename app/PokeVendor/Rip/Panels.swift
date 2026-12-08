@@ -534,7 +534,7 @@ struct SummaryView: View {
                         Text(card.seenText).font(.subheadline.monospaced())
                     }
                 }
-                Text("Add them in Inventory: select, then Master set.").font(.caption).foregroundStyle(Theme.muted)
+                Text("Use the Add button below. Or add them later in Inventory: select, then Master set.").font(.caption).foregroundStyle(Theme.muted)
             }
             if !model.packExtras.isEmpty {
                 Text("ALSO IN THE BOX ·\u{00A0}\(model.packExtras.count)")
@@ -601,6 +601,7 @@ struct SummaryView: View {
                         .buttonStyle(.bordered)
                 }
             }
+            if model.shipOrderID == nil { MasterFillBox(model: model) }
             if model.canPost, model.shipOrderID == nil { RipEpisodeButtons(model: model) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -33,6 +33,7 @@ final class GameTests {
         timed("challengeRules", challengeRules)
         timed("wheelMode", wheelMode)
         timed("giveawayPile", giveawayPile)
+        timed("masterSetChallenges", masterSetChallenges)
         timed("listings", listings)
         timed("psa", psaBills)
         timed("upcharges", psaUpcharges)
@@ -2791,7 +2792,7 @@ final class GameTests {
         } else {
             check(false, "the master set chase with a floor did not start")
         }
-        store.startPokemonMasterSet(197, rules: ChallengeRules(floor: "Illustration rare"))
+        store.testStartPokemonSet(197, rules: ChallengeRules(floor: "Illustration rare"))
         if let set = store.pokemonSetSeries() {
             check(abs(store.sizeFactor(set) - 1.2) < 0.001, "the Pokémon master set has no size factor: \(store.sizeFactor(set))")
             store.endSeries(set.id, quit: false)
@@ -2862,7 +2863,7 @@ final class GameTests {
         // The Pokémon master set. Pulls only with the SIR floor: Umbreon has 4 slots.
         let umbreon = 197
         let hardRules = ChallengeRules(floor: sir, pullsOnly: true)
-        store.startPokemonMasterSet(umbreon, rules: hardRules)
+        store.testStartPokemonSet(umbreon, rules: hardRules)
         guard let series = store.pokemonSetSeries() else { return check(false, "the Pokémon master set did not start") }
         check(series.name == "Umbreon master set (SIR+, pulls only)" && store.pokemonSetSize(series) == 4, "the Umbreon set is \(series.name), \(store.pokemonSetSize(series))")
         let slots = Pokedex.slots(for: umbreon, rules: hardRules)
@@ -2887,7 +2888,7 @@ final class GameTests {
         // The same set with bought cards allowed, and with promos: a bought card fills a slot and a promo fills a promo slot.
         let open = ChallengeRules(promos: true)
         store.data.day += 1
-        store.startPokemonMasterSet(umbreon, rules: open)
+        store.testStartPokemonSet(umbreon, rules: open)
         let openSlots = Pokedex.slots(for: umbreon, rules: open)
         check(openSlots.count == 65, "Umbreon with promos has \(openSlots.count) slots, not 65")
         if let setSlot = openSlots.first(where: { $0.slug != nil }), let promo = openSlots.first(where: { $0.slug == nil }) {
@@ -2900,7 +2901,7 @@ final class GameTests {
         if let s = store.pokemonSetSeries() { store.endSeries(s.id, quit: false) }
         // With promos off, a promo never counts.
         store.data.day += 1
-        store.startPokemonMasterSet(umbreon, rules: ChallengeRules())
+        store.testStartPokemonSet(umbreon, rules: ChallengeRules())
         store.registerPokedex()
         check((store.pokemonSetSeries()?.slotGot ?? [:]).isEmpty, "a card from before the start filled a slot")
         if let promo = ProductPromos.slots(for: umbreon).first {
@@ -2909,7 +2910,7 @@ final class GameTests {
             check((store.pokemonSetSeries()?.slotGot ?? [:]).isEmpty, "a promo counted with promos off")
         }
         if let s = store.pokemonSetSeries() { store.endSeries(s.id, quit: false) }
-        store.startPokemonMasterSet(umbreon, rules: ChallengeRules(floor: "Mega Hyper Rare"))
+        store.testStartPokemonSet(umbreon, rules: ChallengeRules(floor: "Mega Hyper Rare"))
         check(store.pokemonSetSeries() == nil, "a Pokémon master set of size 0 started")
 
         // The set master set chase under a floor and pulls only.
@@ -2939,6 +2940,124 @@ final class GameTests {
     }
 
     // MARK: - The giveaway pile (docs/59-wheel-challenges.md)
+
+    /// Master set challenges (docs/60-master-set-challenges.md): a challenge runs on a binder that exists, two run at once,
+    /// the record flow lists only counting packs, a challenge rip fills the binder by itself, a regular rip offers the fill, and
+    /// an old Pokémon challenge gets a binder.
+    private func masterSetChallenges() {
+        fresh()
+        store.data.social.authenticity = 0.5
+        let slug = "151", pe = "prismatic-evolutions", umbreon = 197
+        let irRules = ChallengeRules(floor: "Illustration rare")
+
+        // A challenge on a binder that exists makes no second binder. A binder has one challenge. No binder, no challenge.
+        store.startMasterSet(slug)
+        let before = store.startedMasterSets.count
+        store.startMasterSetSeries(slug)
+        store.startMasterSetSeries(slug)
+        check(store.startedMasterSets.count == before && store.masterSetChallenges.count == 1,
+              "a set challenge made a binder or a second challenge: \(store.startedMasterSets.count) binders, \(store.masterSetChallenges.count) challenges")
+        store.testStartPokemonChallengeOnly(umbreon, rules: irRules)
+        check(store.pokemonBinders.isEmpty && store.masterSetChallenges.count == 1, "a Pokémon challenge made a binder with no binder started")
+
+        // Two challenges run at once: a set and a Pokémon.
+        check(store.startPokemonBinder(umbreon, rules: irRules), "the Pokémon binder did not start")
+        check(!store.startPokemonBinder(umbreon, rules: irRules) && store.pokemonBinders.count == 1, "a Pokémon binder started twice")
+        store.startPokemonMasterSet(umbreon, rules: ChallengeRules())
+        store.startPokemonMasterSet(umbreon, rules: ChallengeRules())
+        check(store.masterSetChallenges.count == 2 && store.pokemonBinders.count == 1 && store.masterSetSeries(for: .pokemon(umbreon))?.dexPokemon == umbreon
+              && store.masterSetSeries(for: .set(slug)) != nil, "two master set challenges did not run at once")
+        check(store.pokemonSetSeries()?.challengeRules.floor == "Illustration rare", "the Pokémon challenge did not take the floor of its binder")
+        guard let setChase = store.masterSetSeries(for: .set(slug)), let dexChase = store.masterSetSeries(for: .pokemon(umbreon)) else { return }
+
+        // The record flow lists only the packs that count for the chosen challenge.
+        let inPack = SealedItem(setSlug: slug, name: "151 pack", packs: 1, paid: 5, acquired: .now, source: "Test", acquiredDay: store.day)
+        let outPack = SealedItem(setSlug: pe, name: "Prismatic pack", packs: 1, paid: 5, acquired: .now, source: "Test", acquiredDay: store.day)
+        store.data.sealed += [inPack, outPack]
+        check(store.recordableMasterSets([inPack]).map(\.id) == [setChase.id], "the 151 pack did not count for the set challenge only")
+        check(store.recordableMasterSets([outPack]).map(\.id) == [dexChase.id], "the Prismatic pack did not count for the Umbreon challenge only")
+        check(store.recordableMasterSets([inPack, outPack]).isEmpty, "a mixed rip was recordable")
+        check(store.recordableSeries([inPack]).contains(.masterSet) && store.wheelPackCount(outPack, sets: store.challengeSets(setChase)) == 0
+              && store.wheelPackCount(inPack, sets: store.challengeSets(setChase)) == 1, "the counting packs of a challenge are wrong")
+        check(!store.recordingIsWheel([.masterSet], challengeID: setChase.id), "a challenge with no wheel mode records a wheel rip")
+
+        // A challenge rip fills empty slots by itself. A duplicate is left out and goes to the giveaway pile.
+        var seen: Set<String> = []
+        let prints = SetLibrary.set(slug).prints.filter { !["Common", "Uncommon"].contains($0.rarity) && seen.insert(MasterSet.key($0)).inserted }
+        guard prints.count >= 3 else { return check(false, "no rare prints for the challenge test") }
+        let rip = UUID()
+        _ = store.commitPack(from: UUID(), setSlug: slug, paidPerPack: 0, ripID: rip,
+                             cards: [prints[0], prints[1], prints[2], prints[0]].map { RipCard(print: $0, energy: nil) })
+        let plan = store.masterFillPlans(ripID: rip, only: .set(slug)).first
+        check(plan?.count == 3, "the fill plan holds \(plan?.count ?? -1) cards, not 3")
+        guard let fill = store.fillFromRip(ripID: rip, challenge: setChase) else { return check(false, "the challenge rip filled nothing") }
+        let ripCards = store.data.raw.filter { $0.ripID == rip }
+        check(fill.added.count == 3 && fill.haveBefore == 0 && fill.haveAfter == 3 && ripCards.filter(\.inSetBinder).count == 3,
+              "the fill moved \(fill.added.count) cards, \(ripCards.filter(\.inSetBinder).count) are in the binder")
+        let dupes = ripCards.filter { !$0.inMasterSet }
+        check(dupes.count == 1 && dupes[0].status == .inGiveawayPile, "the duplicate is not in the giveaway pile: \(dupes.map { String(describing: $0.status) })")
+        check(store.fillFromRip(ripID: rip, challenge: setChase) == nil, "a second fill moved a card")
+        let post = store.postMasterSetEpisode(seriesID: setChase.id)
+        check(post?.subject?.contains("+3 card") == true, "the episode did not count the new cards: \(post?.subject ?? "no post")")
+
+        // The Pokémon challenge fills its own binder from a rip.
+        store.data.day += 1
+        guard let slot = Pokedex.slots(for: umbreon, rules: irRules).first else { return check(false, "no Umbreon slot") }
+        let rip2 = UUID()
+        _ = store.commitPack(from: UUID(), setSlug: slot.slug ?? pe, paidPerPack: 0, ripID: rip2, cards: [RipCard(print: slot.print, energy: nil)])
+        let dexFill = store.fillFromRip(ripID: rip2, challenge: store.masterSetSeries(for: .pokemon(umbreon)) ?? dexChase)
+        check(dexFill?.added.count == 1 && store.pokemonBinderCards(umbreon).count == 1 && store.pokemonBinderProgress(umbreon)?.have == 1,
+              "the Pokémon fill did not fill its binder")
+        check(store.masterSetCards.count == 3, "a Pokémon binder card went into a set binder")
+
+        // A regular rip offers the fill for a binder with no challenge, and it moves only the cards of empty slots.
+        store.startMasterSet(pe)
+        var peSeen: Set<String> = []
+        let peGroup = SetLibrary.set(pe).prints.filter {
+            !["Common", "Uncommon"].contains($0.rarity) && !Pokedex.dex(for: $0.name).contains(umbreon) && peSeen.insert(MasterSet.key($0)).inserted
+        }
+        guard peGroup.count >= 3 else { return check(false, "no Prismatic prints for the offer test") }
+        let first = UUID()
+        _ = store.commitPack(from: UUID(), setSlug: pe, paidPerPack: 0, ripID: first, cards: [RipCard(print: peGroup[0], energy: nil)])
+        if let c = store.data.raw.first(where: { $0.ripID == first }) { store.addToMasterSet([c.id]) }
+        let rip3 = UUID()
+        _ = store.commitPack(from: UUID(), setSlug: pe, paidPerPack: 0, ripID: rip3,
+                             cards: [peGroup[0], peGroup[1], peGroup[2]].map { RipCard(print: $0, energy: nil) })
+        let offers = store.masterFillPlans(ripID: rip3)
+        check(offers.count == 1 && offers[0].ref == .set(pe) && offers[0].count == 2, "the offer holds \(offers.map(\.count)), not 2 for one binder")
+        check(store.data.raw.filter { $0.ripID == rip3 }.allSatisfy { !$0.inMasterSet }, "a card moved before the player tapped Add")
+        let added = offers.first.flatMap(store.applyFill)
+        let rip3Cards = store.data.raw.filter { $0.ripID == rip3 }
+        check(added?.added.count == 2 && rip3Cards.filter(\.inSetBinder).count == 2 && rip3Cards.filter { !$0.inMasterSet }.count == 1,
+              "the Add moved \(added?.added.count ?? -1) cards, and left \(rip3Cards.filter { !$0.inMasterSet }.count)")
+        check(store.masterFillPlans(ripID: rip3).isEmpty, "the offer came back after the cards went in")
+
+        // An old save: a Pokémon challenge with no binder gets a binder with the same progress.
+        fresh()
+        store.data.social.authenticity = 0.5
+        guard let oldSlot = Pokedex.slots(for: umbreon, rules: irRules).first else { return check(false, "no Umbreon slot for the old save") }
+        var old = ShortSeries(format: .masterSet, name: "Umbreon master set (SIR+)", startDay: store.day)
+        old.dexPokemon = umbreon
+        old.rules = irRules
+        old.slotGot = [oldSlot.key: true]
+        store.data.shorts.series.append(old)
+        let oldCard = OwnedCard(print: oldSlot.print, setSlug: oldSlot.slug ?? pe, acquired: .now, paid: nil, ripID: nil, acquiredDay: store.day)
+        store.data.raw.append(oldCard)
+        check(store.pokemonBinders.isEmpty, "a fresh run has a Pokémon binder")
+        store.migratePokemonBinders()
+        store.migratePokemonBinders()
+        check(store.pokemonBinders.count == 1 && store.pokemonBinder(umbreon)?.floor == "Illustration rare" && store.pokemonBinder(umbreon)?.promos == false,
+              "the old challenge got the wrong binder: \(store.pokemonBinders)")
+        check(store.card(oldCard.id)?.dexBinder == umbreon && store.pokemonBinderProgress(umbreon)?.have == 1, "the old card did not move into the binder")
+        check(store.pokemonSetSeries()?.slotGot == [oldSlot.key: true] && store.masterSetChallenges.count == 1, "the old challenge lost its progress")
+        // The binder and the card survive a save.
+        if let blob = try? JSONEncoder().encode(store.data), let back = try? JSONDecoder().decode(GameData.self, from: blob) {
+            check(back.pokemonBinders?.count == 1 && (back.raw + back.slabs).contains { $0.dexBinder == umbreon }, "a Pokémon binder did not survive a save")
+        } else {
+            check(false, "the save did not encode")
+        }
+        store.endSeries(old.id, quit: false)
+    }
 
     private func giveawayPile() {
         fresh()
@@ -3035,7 +3154,7 @@ final class GameTests {
         // The Pokémon master set and the set chase sort the pulls too.
         store.data.day += 1
         let umbreon = 197
-        store.startPokemonMasterSet(umbreon, rules: ChallengeRules())
+        store.testStartPokemonSet(umbreon, rules: ChallengeRules())
         if let slot = Pokedex.slots(for: umbreon, rules: ChallengeRules()).first(where: { $0.slug != nil && !["Common", "Uncommon"].contains($0.print.rarity) }) {
             pull([slot.print, slot.print], slug: slot.slug ?? "")
             check(store.series(.masterSet)?.pile?.count == 1, "the Pokémon master set did not pile a duplicate slot: \(store.series(.masterSet)?.pile?.count ?? -1)")
@@ -3207,7 +3326,7 @@ final class GameTests {
         store.data.day += 1
         let umbreon = 197
         let open = ChallengeRules(wheel: .to10)
-        store.startPokemonMasterSet(umbreon, rules: open)
+        store.testStartPokemonSet(umbreon, rules: open)
         guard let pm = store.pokemonSetSeries(), let pmSpin = store.spinWheel(pm.id) else { return check(false, "the Pokémon master set did not spin") }
         let slots = Pokedex.slots(for: umbreon, rules: open)
         check(pmSpin.slug.map { slug in slots.contains { $0.slug == slug } } == true && pmSpin.dex == nil && (1...10).contains(pmSpin.packs), "the Pokémon set spin is wrong: \(pmSpin)")
