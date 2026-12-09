@@ -140,10 +140,11 @@ private struct FoldingGroup<Content: View>: View {
             if !folded {
                 // Lazy: a group can hold thousands of rows, and only the rows on the screen are built.
                 LazyVStack(spacing: 0) { content() }
-                    .transition(.opacity.combined(with: .move(edge: .top)))
+                    // Fade only. A slide leaves the closed rows over the header above, where `.clipped()` hides them
+                    // but does not stop their taps.
+                    .transition(.opacity)
             }
         }
-        .clipped()
     }
 }
 
