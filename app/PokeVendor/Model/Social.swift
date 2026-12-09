@@ -52,6 +52,14 @@ struct SponsorOffer: Codable, Identifiable, Hashable {
     var deadlineDay: Int?
 }
 
+/// One change of the burnout meter, so the Social screen can say where it came from.
+struct BurnoutChange: Codable, Hashable {
+    var day: Int
+    /// Fraction of the meter: 0.12 is +12%, and a new day is -0.10.
+    var amount: Double
+    var cause: String
+}
+
 struct SocialState: Codable, Hashable {
     var handle: String?
     var followers = 0
@@ -67,6 +75,19 @@ struct SocialState: Codable, Hashable {
     /// saves still load.
     var giveaway: SocialGiveaway?
     var lastGiveawayDay: Int?
+    /// The last changes of the burnout meter, oldest first. Optional, so old saves still load.
+    var burnoutLog: [BurnoutChange]?
+
+    /// Moves the burnout meter and records the change that happened (after the 0 and 1 limits). Keeps the last 8.
+    mutating func addBurnout(_ amount: Double, day: Int, cause: String) {
+        let before = burnout
+        burnout = min(1, max(0, burnout + amount))
+        let change = burnout - before
+        guard abs(change) > 0.0001 else { return }
+        var log = burnoutLog ?? []
+        log.append(BurnoutChange(day: day, amount: change, cause: cause))
+        burnoutLog = Array(log.suffix(8))
+    }
 }
 
 enum FollowerTier {
@@ -158,6 +179,12 @@ extension GameStore {
     func post(_ type: PostType, subject: String?, value: Double, saleCardID: UUID? = nil, salePrice: Double? = nil,
               showID: UUID? = nil, reachFactor: Double = 1, gainFactor: Double = 1) -> SocialPost? {
         guard hasAccount else { return nil }
+        // A creator's feature lifts the next post (Model/Introductions.swift).
+        let reachFactor = reachFactor * (data.perks.creatorBoost ?? 1)
+        if data.perks.creatorBoost != nil {
+            data.perks.creatorBoost = nil
+            log("A creator featured your post.")
+        }
         var s = data.social
         let today = data.day
         // A post about the same subject again is old news (docs/06-social-media.md, Limits on growth).
@@ -178,7 +205,7 @@ extension GameStore {
         let change = Int(gain.rounded()) - (s.burnout > 0.8 ? Int(Double(s.followers) * 0.01) : 0)
         let likes = Int(Double(views) * Double.random(in: 0.04...0.12) * min(2, quality))
         s.followers = max(0, s.followers + change)
-        s.burnout = min(1, s.burnout + (quality < 0.9 ? 0.2 : 0.12))
+        s.addBurnout(quality < 0.9 ? 0.2 : 0.12, day: today, cause: "New post")
         if type == .sponsored { s.authenticity = max(0, s.authenticity - 0.04) }
         if type == .pullReveal && value >= 50 { s.authenticity = min(1, s.authenticity + 0.02) }
         s.lastPostDay = data.day
@@ -238,7 +265,7 @@ extension GameStore {
         var lines: [String] = []
         let hot = hottestCallout     // read before the copy of `data.social`
         var s = data.social
-        s.burnout = max(0, s.burnout - 0.1)
+        s.addBurnout(-0.1, day: data.day, cause: "New day")
         let idle = data.day - s.lastPostDay
         var decay = Double(s.followers) * (idle >= 3 ? 0.01 : 0.003)
         if Double.random(in: 0..<1) < 0.05 {

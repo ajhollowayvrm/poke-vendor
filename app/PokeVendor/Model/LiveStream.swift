@@ -698,7 +698,7 @@ extension GameStore {
         data.activeStream = nil
         if s.tips > 0 { addLedger(s.tips, .tips, "Live-stream tips") }
         data.social.followers = max(0, data.social.followers + followers)
-        data.social.burnout = min(1, data.social.burnout + Balance.streamBurnout)
+        data.social.addBurnout(Balance.streamBurnout, day: data.day, cause: "Live stream")
         data.social.lastPostDay = data.day
         // A stream can run past 11 PM. Those hours come out of sleep (docs/16, Late nights).
         let used = ceil(s.minute / 15) / 4

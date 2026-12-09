@@ -77,6 +77,7 @@ struct MasterSetsSection: View {
     var body: some View {
         let sets = store.startedMasterSets
         let pokemon = store.pokemonBinderProgressList
+        let ready = store.masterSetAddCounts()
         VStack(spacing: 14) {
             HStack(spacing: 10) {
                 Button { picking = true } label: {
@@ -96,7 +97,8 @@ struct MasterSetsSection: View {
                 }
                 ForEach(sets) { progress in
                     ZoomLink(to: .masterSet(progress.slug)) {
-                        MasterSetRow(progress: progress, completed: store.isMasterSetCompleted(progress.slug))
+                        MasterSetRow(progress: progress, completed: store.isMasterSetCompleted(progress.slug),
+                                     ready: ready[progress.slug] ?? 0)
                             .padding(12)
                             .contentShape(Rectangle())
                     }
@@ -105,7 +107,8 @@ struct MasterSetsSection: View {
                 }
                 ForEach(pokemon) { progress in
                     ZoomLink(to: .pokemonBinder(progress.dex)) {
-                        PokemonBinderRow(progress: progress, completed: store.isPokemonBinderCompleted(progress.dex))
+                        PokemonBinderRow(progress: progress, completed: store.isPokemonBinderCompleted(progress.dex),
+                                         ready: store.pokemonBinderSpares(progress.dex).count)
                             .padding(12)
                             .contentShape(Rectangle())
                     }
@@ -208,15 +211,24 @@ struct StartMasterSetSheet: View {
     }
 }
 
+/// "5 TO ADD": cards that you own and the binder can take now.
+struct ReadyTag: View {
+    let count: Int
+    var body: some View { Tag(text: "\(count) TO ADD", color: Theme.green) }
+}
+
 struct MasterSetRow: View {
     let progress: MasterSetProgress
     let completed: Bool
+    /// Cards that "Add all" would add now. The list of sets passes it. The detail screen has its own button.
+    var ready = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(SetLibrary.set(progress.slug).name).font(.subheadline.weight(.medium)).lineLimit(1)
                 if completed { Tag(text: progress.complete ? "COMPLETE" : "COMPLETED ONCE", color: Theme.green) }
+                if ready > 0 { ReadyTag(count: ready) }
                 Spacer()
                 Text(money(progress.value)).font(.subheadline.monospaced().weight(.semibold))
             }
@@ -232,12 +244,14 @@ struct MasterSetRow: View {
 struct PokemonBinderRow: View {
     let progress: PokemonBinderProgress
     let completed: Bool
+    var ready = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text("\(Pokedex.name(progress.dex)) master set").font(.subheadline.weight(.medium)).lineLimit(1)
                 if completed { Tag(text: progress.complete ? "COMPLETE" : "COMPLETED ONCE", color: Theme.green) }
+                if ready > 0 { ReadyTag(count: ready) }
                 Spacer()
                 Text(money(progress.value)).font(.subheadline.monospaced().weight(.semibold))
             }

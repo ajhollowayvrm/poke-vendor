@@ -7,7 +7,7 @@ enum DebugSheet: String, Identifiable {
     case sell, grade, lot, caseOpen, lookInside, consignAuction, counter, addWant, stockShelves, placeMachine, restock
     case carBuy, bid, rentalStock, startSeries, pokedex, pokemonSet, coolKeep, newPost, streamSetup, promoInfo
     case calloutReply, consign, camp, bills, mystery, recordEpisode, startMasterSet, stopRule, consignAuctionSealed
-    case startPokemonBinder, masterFill, recordMasterSet, vehicleBuy
+    case startPokemonBinder, masterFill, recordMasterSet, vehicleBuy, askContact, introduction
     var id: String { rawValue }
 }
 
@@ -127,7 +127,7 @@ enum UIFixtures {
         case "series": seriesSave(store)
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, moped, brokenmoped, vehicles, deliveryebike, offer, decision, shift, mixedstock, rental, rival.
+        // `-uistate a,b` adds data states: brokencar, moped, brokenmoped, vehicles, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -160,6 +160,57 @@ enum UIFixtures {
                 nav.debugCover = c
             }
         }
+    }
+
+    /// The contact network (docs/62-contacts.md): a Trusted contact that owes a favor and remembers a missed one, a Friend with
+    /// a want and an open favor, a Regular with a want and a favor in progress, a friend that a contact brought, a found
+    /// card, a request to ask about, and a private collector from an introduction.
+    static func contactsNetwork(_ store: GameStore) {
+        store.seedContacts()
+        store.upgradeContacts()
+        if !store.hasUpgrade(.contactBook) { store.data.upgrades.append(Upgrade.contactBook.rawValue) }
+        let today = store.day
+        let people = store.data.contacts.indices.filter {
+            let c = store.data.contacts[$0]
+            return c.shop == nil && !c.kind.isVendor && !c.kind.isSupplier && c.kind != .gameShop
+        }
+        guard people.count >= 4, let p = prints(1).first else { return }
+        let slug = "prismatic-evolutions"
+        let want = ContactWant(name: p.name, setSlug: slug, sealed: false, grade: nil, expiresDay: today + 9)
+        let a = people[0], b = people[1], c = people[2]
+        store.data.contacts[a].points = 70
+        store.data.contacts[a].registered = true
+        store.data.contacts[a].influence = 3
+        store.data.contacts[a].owedFavor = true
+        store.data.contacts[a].missedFavorDay = max(0, today - 20)
+        store.data.contacts[b].points = 95
+        store.data.contacts[b].registered = true
+        store.data.contacts[b].influence = 4
+        store.data.contacts[b].wants = [want]
+        store.data.contacts[c].points = 40
+        store.data.contacts[c].registered = true
+        store.data.contacts[c].wants = [ContactWant(name: p.name, setSlug: slug, sealed: false, grade: SlabGrade(company: .psa, grade: 10), expiresDay: today + 14)]
+        let aID = store.data.contacts[a].id, bID = store.data.contacts[b].id, cID = store.data.contacts[c].id
+        var offered = Favor(contactID: bID, kind: .pickUp, askedDay: today, dueDay: today + 3)
+        offered.place = .store(.target)
+        var doing = Favor(contactID: cID, kind: .findThis, askedDay: today - 1, dueDay: today + 5, state: .accepted)
+        doing.print = p
+        doing.slug = slug
+        doing.price = ShowSession.round(p.market ?? 20)
+        store.data.favors = [offered, doing]
+        // A friend that a Regular brought, and a card that a contact found after an ask.
+        store.data.contacts.append(Contact(id: "friend:fixture", name: "Ari", kind: .collector, points: 5, interests: [.vintage], specialty: .vintage,
+                                           influence: 1, bringerID: cID))
+        let asked = DirectMessage(kind: .lookingFor, sender: "@mia42", day: today, expiresDay: today + 6, text: "I'm hunting for a \(p.name). If you find one, I'll pay \(money(p.market ?? 20)).",
+                                  price: p.market ?? 20, limit: p.market ?? 20, print: p, slug: slug)
+        var found = DirectMessage(kind: .offersCard, sender: store.data.contacts[b].name, day: today, expiresDay: today + 4,
+                                  text: "I found a \(p.name). \(money((p.market ?? 20) * 0.8)) shipped. It is yours if you want it.",
+                                  price: ShowSession.round((p.market ?? 20) * 0.8), limit: 0, print: p, slug: slug)
+        found.contactID = bID
+        found.askID = UUID()
+        store.data.messages.append(contentsOf: [asked, found])
+        _ = store.introduce(.privateCollector, by: aID, result: .good)
+        store.save()
     }
 
     static func states(_ names: [String], store: GameStore) {
@@ -198,10 +249,19 @@ enum UIFixtures {
                 // A rented showcase at the Castle, with the player at the Castle, so End the rental shows.
                 _ = store.travel(to: .store(.castle))
                 _ = store.rent(.showcase(.castle))
+            case "burnout":
+                // The Analytics meters and the burnout history on the Social screen.
+                store.data.social.analytics = true
+                store.data.social.addBurnout(0.12, day: today - 2, cause: "New post")
+                store.data.social.addBurnout(-0.1, day: today - 1, cause: "New day")
+                store.data.social.addBurnout(0.12, day: today, cause: "Live stream")
+                store.data.social.addBurnout(0.05, day: today, cause: "Episode: Card show vlogs")
             case "rival":
                 // Every rival is seen, so the Callouts screen can call one out.
                 if store.data.rivals.isEmpty { store.seedRivals() }
                 for i in store.data.rivals.indices { store.data.rivals[i].lastSeenDay = today }
+            case "contacts":
+                contactsNetwork(store)
             case "mixedstock":
                 let pick = store.stockable
                 _ = store.stockStore(Set(pick.cards.filter { $0.grade != nil }.map(\.id)))
@@ -230,9 +290,18 @@ enum UIFixtures {
         let s = day.session
         switch variant {
         case "floor": s.walkFloor()
-        case "vendor", "mystery":
+        case "vendor", "vendorfavor", "mystery":
             s.walkFloor()
-            if let v = s.vendors.first(where: { $0.kind.trades && $0.kind.buysForCash }) ?? s.vendors.first { s.visit(v) }
+            // `vendorfavor` needs a dealer that is a contact, so the favor can name them.
+            let pick = variant == "vendorfavor" ? s.vendors.first(where: { $0.contactID != nil }) : nil
+            if let v = pick ?? s.vendors.first(where: { $0.kind.trades && $0.kind.buysForCash }) ?? s.vendors.first { s.visit(v) }
+            // `vendorfavor`: the player said yes to watch this dealer's table, so the Watch their table button shows.
+            if variant == "vendorfavor", let cid = s.currentVendorContactID, let sid = s.show?.id {
+                var f = Favor(contactID: cid, kind: .watchTable, askedDay: store.day, dueDay: store.day + 1, state: .accepted)
+                f.showID = sid
+                f.showName = s.show?.name
+                store.data.favors.append(f)
+            }
             if variant == "mystery" { s.buyGoods(.mystery(MysteryPack(tier: .modern, price: 20)), price: 20, from: "Test dealer") }
         case "summary": s.openTable(); s.packUp()
         default:
@@ -408,6 +477,11 @@ extension UIFixtures {
         case .counter:
             if let o = store.data.bestOffers.first { CounterSheet(offer: o) }
         case .addWant: AddWantSheet()
+        case .askContact:
+            if let p = prints(1).first {
+                AskContactSheet(request: AskRequest(print: p, slug: "prismatic-evolutions", source: .order(UUID()), deadline: store.day + 5))
+            }
+        case .introduction: IntroSheet()
         case .stockShelves: StockShelvesSheet()
         case .placeMachine: if let m = store.data.machines.first { PlaceMachineSheet(machineID: m.id) }
         case .restock: if let m = store.data.machines.first { RestockSheet(machineID: m.id) }

@@ -1133,11 +1133,11 @@
   "expect": "Close the store?"
  },
  {
-  "id": "dialog-CardStoreView-419",
+  "id": "dialog-CardStoreView-418",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Where do these go?",
-  "src": "Hub/CardStoreView.swift:419",
+  "src": "Hub/CardStoreView.swift:418",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1154,11 +1154,11 @@
   "expect": "Where do these go?"
  },
  {
-  "id": "dialog-CardStoreView-499",
+  "id": "dialog-CardStoreView-498",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "?",
-  "src": "Hub/CardStoreView.swift:499",
+  "src": "Hub/CardStoreView.swift:498",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1175,11 +1175,11 @@
   "expect": "~Break"
  },
  {
-  "id": "dialog-CardStoreView-780",
+  "id": "dialog-CardStoreView-779",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Close today and lock up?",
-  "src": "Hub/CardStoreView.swift:780",
+  "src": "Hub/CardStoreView.swift:779",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1198,11 +1198,11 @@
   "expect": "Close today and lock up?"
  },
  {
-  "id": "sheet-ContactsView-25",
+  "id": "sheet-ContactsView-30",
   "group": "sheet",
   "kind": "sheet",
   "name": "AddWantSheet",
-  "src": "Hub/ContactsView.swift:25",
+  "src": "Hub/ContactsView.swift:30",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1214,11 +1214,11 @@
   "expect": "sheet:addWant"
  },
  {
-  "id": "dialog-ContactsView-227",
+  "id": "dialog-ContactsView-349",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Remove \\(contact.name) from the book?",
-  "src": "Hub/ContactsView.swift:227",
+  "src": "Hub/ContactsView.swift:349",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1650,6 +1650,24 @@
   "expect": "Flea market"
  },
  {
+  "id": "sheet-IntroSheet-25",
+  "group": "sheet",
+  "kind": "sheet",
+  "name": "IntroSheet",
+  "src": "Hub/IntroSheet.swift:25",
+  "state": "Call site sheet.",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "contacts",
+   "-uisheet",
+   "introduction"
+  ],
+  "wait": 4,
+  "expect": "sheet:introduction"
+ },
+ {
   "id": "dialog-JobView-25",
   "group": "dialog",
   "kind": "confirmationDialog",
@@ -1667,6 +1685,24 @@
    "tap:Quit"
   ],
   "expect": "Quit your job?"
+ },
+ {
+  "id": "sheet-MessagesView-167",
+  "group": "sheet",
+  "kind": "sheet",
+  "name": "AskContactSheet",
+  "src": "Hub/MessagesView.swift:167",
+  "state": "Call site sheet.",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "contacts",
+   "-uisheet",
+   "askContact"
+  ],
+  "wait": 4,
+  "expect": "sheet:askContact"
  },
  {
   "id": "sheet-RentalViews-64",
@@ -1789,11 +1825,11 @@
   "expect": "sheet:restock"
  },
  {
-  "id": "sheet-CollectionViews-123",
+  "id": "sheet-CollectionViews-126",
   "group": "sheet",
   "kind": "sheet",
   "name": "?",
-  "src": "Inventory/CollectionViews.swift:123",
+  "src": "Inventory/CollectionViews.swift:126",
   "state": "Call site sheet. Same screen as `sheet-HubView-174`.",
   "launch": [
    "-uifx",
@@ -1806,11 +1842,11 @@
   "expect": "sheet:startMasterSet"
  },
  {
-  "id": "sheet-CollectionViews-129",
+  "id": "sheet-CollectionViews-132",
   "group": "sheet",
   "kind": "sheet",
   "name": "?",
-  "src": "Inventory/CollectionViews.swift:129",
+  "src": "Inventory/CollectionViews.swift:132",
   "state": "Call site sheet. Same screen as `sheet-HubView-174`.",
   "launch": [
    "-uifx",
@@ -1823,11 +1859,11 @@
   "expect": "sheet:startMasterSet"
  },
  {
-  "id": "dialog-CollectionViews-288",
+  "id": "dialog-CollectionViews-302",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Add \\(addCount) cards to the binder?",
-  "src": "Inventory/CollectionViews.swift:288",
+  "src": "Inventory/CollectionViews.swift:302",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1841,11 +1877,11 @@
   "expect": "~Add "
  },
  {
-  "id": "dialog-CollectionViews-334",
+  "id": "dialog-CollectionViews-348",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Stop the \\(SetLibrary.set(slug).name) master set?",
-  "src": "Inventory/CollectionViews.swift:334",
+  "src": "Inventory/CollectionViews.swift:348",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2290,11 +2326,11 @@
   "expect": "~Stop the "
  },
  {
-  "id": "dialog-RipView-373",
+  "id": "dialog-RipView-376",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Palm the \\(palmAsk?.name ?? ",
-  "src": "Rip/RipView.swift:373",
+  "src": "Rip/RipView.swift:376",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2313,11 +2349,11 @@
   "expect": "~Palm the "
  },
  {
-  "id": "sheet-RipView-383",
+  "id": "sheet-RipView-386",
   "group": "sheet",
   "kind": "sheet",
   "name": "?",
-  "src": "Rip/RipView.swift:383",
+  "src": "Rip/RipView.swift:386",
   "state": "Call site sheet. Same screen as `sheet-HubView-174`.",
   "launch": [
    "-uifx",
@@ -2383,6 +2419,25 @@
   ],
   "wait": 4,
   "expect": "~Buy "
+ },
+ {
+  "id": "sheet-CounterEventViews-288",
+  "group": "sheet",
+  "kind": "sheet",
+  "name": "AskContactSheet",
+  "src": "Show/CounterEventViews.swift:288",
+  "state": "Call site sheet. Same screen as `sheet-MessagesView-167`.",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "contacts",
+   "-uisheet",
+   "askContact"
+  ],
+  "wait": 4,
+  "note": "Same screen as `sheet-MessagesView-167`.",
+  "expect": "sheet:askContact"
  },
  {
   "id": "sheet-GoodsDetailSheet-220",
@@ -2494,11 +2549,11 @@
   "expect": "Trade + cash"
  },
  {
-  "id": "sheet-ShowVendorStage-161",
+  "id": "sheet-ShowVendorStage-172",
   "group": "sheet",
   "kind": "sheet",
   "name": "VendorTradeSheet",
-  "src": "Show/ShowVendorStage.swift:161",
+  "src": "Show/ShowVendorStage.swift:172",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2511,11 +2566,11 @@
   "expect": "Their items"
  },
  {
-  "id": "sheet-ShowVendorStage-162",
+  "id": "sheet-ShowVendorStage-173",
   "group": "sheet",
   "kind": "sheet",
   "name": "VendorSellSheet",
-  "src": "Show/ShowVendorStage.swift:162",
+  "src": "Show/ShowVendorStage.swift:173",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2883,7 +2938,7 @@
   "group": "state",
   "kind": "state",
   "name": "Rip, a booster box with Hits only",
-  "src": "Rip/RipView.swift:548",
+  "src": "Rip/RipView.swift:551",
   "state": "A booster box, the combined stack before the swipe",
   "launch": [
    "-uifx",
@@ -3307,7 +3362,7 @@
   "group": "state",
   "kind": "state",
   "name": "Challenge rip summary with the review",
-  "src": "Rip/MasterFillViews.swift:117",
+  "src": "Rip/MasterFillViews.swift:124",
   "state": "A rip recorded for a master set challenge",
   "launch": [
    "-uifx",
@@ -3324,7 +3379,7 @@
   "group": "state",
   "kind": "state",
   "name": "Regular rip summary with Add N",
-  "src": "Rip/MasterFillViews.swift:154",
+  "src": "Rip/MasterFillViews.swift:161",
   "state": "A regular rip while a master set is started",
   "launch": [
    "-uifx",
@@ -3335,6 +3390,103 @@
   ],
   "wait": 24,
   "expect": "fill:offer"
+ },
+ {
+  "id": "state-contacts-top",
+  "group": "state",
+  "kind": "state",
+  "name": "Contacts, filters and the want hint",
+  "src": "Hub/ContactsView.swift:5",
+  "state": "Rich save with the contact network: a Trusted contact that owes a favor, a Friend and a Regular with wants",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "contacts",
+   "-uiroute",
+   "contacts"
+  ],
+  "wait": 3,
+  "expect": "route:contacts"
+ },
+ {
+  "id": "state-contacts-favors",
+  "group": "state",
+  "kind": "state",
+  "name": "Contacts, favors and introductions",
+  "src": "Hub/FavorsBox.swift:4",
+  "state": "An offered favor, a favor in progress, and a contact that owes a favor",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "contacts",
+   "-uiroute",
+   "contacts"
+  ],
+  "steps": [
+   "swipeup:1"
+  ],
+  "wait": 3,
+  "expect": "route:contacts"
+ },
+ {
+  "id": "state-contacts-book",
+  "group": "state",
+  "kind": "state",
+  "name": "Contacts, the book with specialty, influence, wants, and a missed favor",
+  "src": "Hub/ContactsView.swift:310",
+  "state": "The contact book rows: specialty tag, influence, circle, wants, owes a favor, remembers a missed favor, a check-in",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "contacts",
+   "-uiroute",
+   "contacts"
+  ],
+  "steps": [
+   "swipeup:2"
+  ],
+  "wait": 3,
+  "expect": "route:contacts"
+ },
+ {
+  "id": "state-messages-contacts",
+  "group": "state",
+  "kind": "state",
+  "name": "Messages with a favor, a found card, and a lot from an introduction",
+  "src": "Hub/MessagesView.swift:4",
+  "state": "A request to ask a contact about, a card that a contact found, and a private collector's lot",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "contacts",
+   "-uiroute",
+   "messages"
+  ],
+  "steps": [
+   "swipeup:1"
+  ],
+  "wait": 3,
+  "expect": "route:messages"
+ },
+ {
+  "id": "state-show-watch-table",
+  "group": "state",
+  "kind": "state",
+  "name": "Show vendor table with a Watch their table favor",
+  "src": "Show/ShowVendorStage.swift:64",
+  "state": "A regional show, one dealer table, and a favor to watch it",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uishow",
+   "vendorfavor"
+  ],
+  "wait": 4,
+  "expect": "~Watch their table"
  },
  {
   "id": "large-wallet",

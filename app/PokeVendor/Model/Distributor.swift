@@ -88,14 +88,14 @@ extension GameStore {
 
     var distributorDecisionDay: Int? {
         guard let applied = data.distributor.appliedDay, data.distributor.approvedDay == nil else { return nil }
-        return applied + Balance.distributorReviewDays
+        return applied + distributorReviewDays
     }
 
     /// Sends the application. The decision comes in 14 days.
     func applyToDistributor() {
         guard canApplyToDistributor else { return }
         data.distributor.appliedDay = data.day
-        log("Applied for a hobby distributor account. The distributor decides on day \(data.day + Balance.distributorReviewDays + 1).")
+        log("Applied for a hobby distributor account. The distributor decides on day \(data.day + distributorReviewDays + 1).")
         save()
     }
 
@@ -353,7 +353,9 @@ extension GameStore {
             a.eventStore = nil
             a.useTerms = nil
         }
-        if let applied = a.appliedDay, a.approvedDay == nil, today >= applied + Balance.distributorReviewDays {
+        if let applied = a.appliedDay, a.approvedDay == nil, today >= applied + distributorReviewDays {
+            // The introduction helped one decision (Model/Introductions.swift).
+            data.perks.reviewCut = nil
             if built && permit {
                 a.approvedDay = today
                 approvedNow = true

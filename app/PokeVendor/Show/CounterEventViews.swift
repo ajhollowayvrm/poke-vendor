@@ -242,6 +242,7 @@ struct CounterEventPanel: View {
 /// The special orders and the holds from the counter, on the store screen (Model/CounterEvents.swift).
 struct OrdersAndHoldsBox: View {
     @Environment(GameStore.self) private var store
+    @State private var asking: AskRequest?
 
     var body: some View {
         let orders = store.specialOrders.sorted { $0.dueDay < $1.dueDay }
@@ -261,6 +262,13 @@ struct OrdersAndHoldsBox: View {
                         Spacer()
                         Text(money(o.price)).font(.subheadline.monospaced())
                     }
+                    AskStatusLine(source: .order(o.id))
+                    if !found, !store.askableContacts.isEmpty, store.canAsk(.order(o.id)) {
+                        Button { asking = AskRequest(print: o.print, slug: o.slug, source: .order(o.id), deadline: o.dueDay) } label: {
+                            Label("Ask a contact", systemImage: "person.crop.circle.badge.questionmark")
+                        }
+                        .buttonStyle(PillStyle())
+                    }
                 }
                 ForEach(holds) { h in
                     HStack(alignment: .top) {
@@ -277,6 +285,7 @@ struct OrdersAndHoldsBox: View {
                 Text("A special order sells at the end of the day when the card is in your Inventory or in the store. A held item stays off sale until its customer comes back or the hold ends. Take it back from the shelf to cancel the hold and refund the deposit.")
                     .font(.caption).foregroundStyle(Theme.muted)
             }
+            .sheet(item: $asking) { AskContactSheet(request: $0) }
         }
     }
 }

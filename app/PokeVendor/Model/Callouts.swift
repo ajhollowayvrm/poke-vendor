@@ -444,7 +444,6 @@ extension Balance {
     /// At a show, at this heat, this share of buyers mention the callout.
     static let calloutCrowdHeat = 50.0
     static let calloutCrowdChance = 0.125
-    static let responseBurnout = 0.05
     // The hidden log.
     static let hiddenActNotorietyStep = 0.1
     static let hiddenActDailyCap = 0.5
@@ -1095,7 +1094,7 @@ extension GameStore {
         let post = SocialPost(day: data.day, type: .response, subject: subject, views: views, followerChange: 0,
                               likes: Int(Double(views) * 0.05), quality: 1, timing: 1, luck: 1)
         data.social.posts.append(post)
-        data.social.burnout = min(1, data.social.burnout + Balance.responseBurnout)
+        // A reply to a callout is not a post that the player chose, so it adds no burnout.
         data.social.lastPostDay = data.day
     }
 }

@@ -55,6 +55,14 @@ struct GameData: Codable {
     var opportunities: [Opportunity] = []
     /// Direct messages about cards (docs/28-messages-and-encounters.md).
     var messages: [DirectMessage] = []
+    /// Cards that the player asked contacts to find (Model/ContactAsks.swift).
+    var asks: [ContactAsk] = []
+    /// Favors that contacts asked (Model/ContactFavors.swift).
+    var favors: [Favor] = []
+    /// The day of the last favor that a contact asked. The 7 day gap reads it, so a no does not clear it.
+    var lastFavorAskDay: Int?
+    /// What introduced people give (Model/Introductions.swift).
+    var perks = IntroPerks()
     /// The upgrades the player owns, by `Upgrade.rawValue` (docs/09-upgrades.md).
     var upgrades: [String] = []
     /// The items whose true price the player looked up, by `Quotes` key, and the day of the look (Model/Quotes.swift).
@@ -291,6 +299,10 @@ extension GameData {
         testRestocks = v(.testRestocks, testRestocks)
         opportunities = v(.opportunities, opportunities)
         messages = v(.messages, messages)
+        asks = v(.asks, asks)
+        favors = v(.favors, favors)
+        lastFavorAskDay = v(.lastFavorAskDay, lastFavorAskDay)
+        perks = v(.perks, perks)
         upgrades = v(.upgrades, upgrades)
         badSales = v(.badSales, badSales)
         saleProblems = v(.saleProblems, saleProblems)
@@ -1657,11 +1669,13 @@ final class GameStore {
         guard !cards.isEmpty, cards.count >= tier.minCards else { return }
         // The PSA membership lowers the fee and the turnaround.
         let fee = gradingFee(tier, company) * Double(cards.count)
-        let days = gradingDays(tier, company)
+        var days = gradingDays(tier, company)
         let label = "\(cards.count) card\(cards.count == 1 ? "" : "s") to \(company.rawValue) \(tier.name)"
         // A grader that takes the fee now charges the grading account (the card on file), with the card rules of that
         // account: the card account pays with the card, then cash; the player's own account follows the pay mode.
         if !company.billsOnReturn, !canPay(fee, from: gradingAccount) { return }
+        // A waiting slot from a grader contact cuts the days. It runs after the checks, so a failed order keeps it.
+        days = useFastSlot(days: days)
         // PSA bills when the grades come back. The order's ID ties its cards to the bill (docs/10, Paying PSA).
         let orderID: UUID
         if company.billsOnReturn {

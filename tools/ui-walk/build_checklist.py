@@ -166,6 +166,9 @@ RECIPES = [
     ("Inventory/OfferLotViews.swift", "$countering", sheet("counter")),
     ("Buy/StoreRunViews.swift", "$sheet", sheet("consign")),
     ("Hub/ContactsView.swift", "$adding", sheet("addWant")),
+    ("Hub/MessagesView.swift", "$asking", dict(launch=["-uifx", "rich", "-uistate", "contacts", "-uisheet", "askContact"], wait=4)),
+    ("Show/CounterEventViews.swift", "$asking", dict(launch=["-uifx", "rich", "-uistate", "contacts", "-uisheet", "askContact"], wait=4)),
+    ("Hub/IntroSheet.swift", "$asking", dict(launch=["-uifx", "rich", "-uistate", "contacts", "-uisheet", "introduction"], wait=4)),
     ("Hub/CardStoreView.swift", "$stocking", sheet("stockShelves", "store")),
     ("Hub/CardStoreView.swift", "$onlineSheet", sheet("sell", "store")),
     ("Hub/CardStoreView.swift", "$caseRequest", sheet("caseOpen", "store")),
@@ -326,6 +329,19 @@ state("state-fill-challenge-summary", "Challenge rip summary with the review", "
 state("state-fill-offer", "Regular rip summary with Add N", "Rip/MasterFillViews.swift", "fill:offer", "A regular rip while a master set is started",
       ["-uifx", "rich", "-uirip", "binder"] + AR, wait=24)
 
+# --- Contacts expansion (docs/62-contacts.md) ---
+CN = ["-uifx", "rich", "-uistate", "contacts"]
+state("state-contacts-top", "Contacts, filters and the want hint", "Hub/ContactsView.swift", "struct ContactsView",
+      "Rich save with the contact network: a Trusted contact that owes a favor, a Friend and a Regular with wants", CN + ["-uiroute", "contacts"], wait=3)
+state("state-contacts-favors", "Contacts, favors and introductions", "Hub/FavorsBox.swift", "struct FavorsBox",
+      "An offered favor, a favor in progress, and a contact that owes a favor", CN + ["-uiroute", "contacts"], steps=["swipeup:1"], wait=3)
+state("state-contacts-book", "Contacts, the book with specialty, influence, wants, and a missed favor", "Hub/ContactsView.swift", "struct ContactRow",
+      "The contact book rows: specialty tag, influence, circle, wants, owes a favor, remembers a missed favor, a check-in", CN + ["-uiroute", "contacts"], steps=["swipeup:2"], wait=3)
+state("state-messages-contacts", "Messages with a favor, a found card, and a lot from an introduction", "Hub/MessagesView.swift", "struct MessagesView",
+      "A request to ask a contact about, a card that a contact found, and a private collector's lot", CN + ["-uiroute", "messages"], steps=["swipeup:1"], wait=3)
+state("state-show-watch-table", "Show vendor table with a Watch their table favor", "Show/ShowVendorStage.swift", "Watch their table",
+      "A regional show, one dealer table, and a favor to watch it", ["-uifx", "rich", "-uishow", "vendorfavor"], wait=4)
+
 # --- Large text pass (accessibility L) ---
 for n in ["wallet", "social", "buy", "settings", "go", "calendar", "job", "upgrades", "bank", "car", "market", "messages"]:
     add(f"large-{n}", "large", "large", f"{n} at large text", NAV, f"case .{n}", "Rich save, Accessibility L text",
@@ -362,16 +378,18 @@ EXPECT = {
     "overlay-report-reveal": "~Good morning", "overlay-report-milestones": "~Good morning", "overlay-night": "~Day ",
     "overlay-receipt": "~YOU GOT", "overlay-receipt-loss": "~YOU GOT",
     "cover-HubView-197": "Game over", "cover-HubView-200": "You made it",
+    "state-contacts-top": "route:contacts", "state-contacts-favors": "route:contacts", "state-contacts-book": "route:contacts",
+    "state-messages-contacts": "route:messages", "state-show-watch-table": "~Watch their table",
 }
 SKIP_IDS = {}
 EXPECT.update({
-    "sheet-StoreRunViews-248": "~You spend", "dialog-CardStoreView-499": "~Break", "dialog-InventoryView-911": "~Break",
+    "sheet-StoreRunViews-248": "~You spend", "dialog-CardStoreView-498": "~Break", "dialog-InventoryView-911": "~Break",
     "cover-GoalsMarketViews-376": "Tap to continue", "cover-HubView-114": "~rip:", "cover-HubView-119": "~show:",
     "cover-HubView-141": "~show:", "cover-HubView-147": "End", "cover-HubView-154": "~Leave", "sheet-HubView-174": "~Good morning",
-    "dialog-HubView-275": "Do the interview", "dialog-HubView-1023": "~Trade night", "dialog-CollectionViews-288": "~Add ", "sheet-RipView-383": "Most common first",
+    "dialog-HubView-275": "Do the interview", "dialog-HubView-1023": "~Trade night", "dialog-CollectionViews-302": "~Add ", "sheet-RipView-386": "Most common first",
     "sheet-CollectionBuyViews-108": "~Trade $", "sheet-CollectionBuyViews-333": "~Buy ", "sheet-GoodsDetailSheet-220": "Done",
-    "sheet-ShowDayView-64": "~You paid", "sheet-ShowGoodsRows-68": "Done", "sheet-ShowVendorStage-161": "Their items",
-    "sheet-ShowVendorStage-162": "Dealer quote", "sheet-ShortsViews-62": "Record & Rip", "dialog-ShortsViews-67": "~End ",
+    "sheet-ShowDayView-64": "~You paid", "sheet-ShowGoodsRows-68": "Done", "sheet-ShowVendorStage-172": "Their items",
+    "sheet-ShowVendorStage-173": "Dealer quote", "sheet-ShortsViews-62": "Record & Rip", "dialog-ShortsViews-67": "~End ",
     "sheet-StreamView-49": "Show a card", "sheet-StreamView-110": "~Rip all", "dialog-BuyViews-177": "Cancel", "dialog-PokemonBinderViews-84": "*One copy of each missing print",
     "cover-StoreRunViews-239": "~rip:", "cover-ShowDayView-65": "~rip:", "cover-StreamView-74": "~rip:",
 })

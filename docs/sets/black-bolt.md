@@ -218,7 +218,7 @@ TCGplayer group `24325`: 27 products.
 | 685926 | Black Bolt Binder & Unova Poster Collection (Sam's Club) | Collection | 9 | Research | 7 Black Bolt, 2 White Flare | Exact | — | 2025 Q3 (set) | Yes |
 | 630430 | Black Bolt Binder Collection | Collection | 5 | Bulbapedia | 5 Black Bolt | Exact | — | 2025 Q3 | Yes |
 | 630614 | Black Bolt Tech Sticker Collection | Collection | 3 | Description | 3 Black Bolt | Exact | — | 2025 Q3 | Yes |
-| 668632 | Unova Heavy Hitters Premium Collection | Collection | 12 | Description | 12 Scarlet & Violet | Exact | — | 2025 Q3 (set) | Yes |
+| 668632 | Unova Heavy Hitters Premium Collection | Collection | 12 | Research | 6 Black Bolt, 6 White Flare | Exact | — | 2025 Q3 (set) | Yes |
 | 630612 | Unova Poster Collection | Collection | 4 | Description | 2 Black Bolt, 2 White Flare | Exact | — | 2025 Q3 | Yes |
 | 630615 | Unova Victini Illustration Collection | Collection | 4 | Description (raised) | 2 Black Bolt, 2 White Flare | Exact | — | 2025 Q3 | Yes |
 | 630686 | Black Bolt Elite Trainer Box | Elite Trainer Box | 9 | Description | 9 White Flare | Exact | — | 2025 Q3 | Yes |

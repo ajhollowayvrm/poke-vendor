@@ -90,6 +90,16 @@ struct SocialHubView: View {
             }
             if s.analytics {
                 meter("Burnout", s.burnout, bad: true)
+                Text("Posts, episodes, and live streams add burnout. A new day removes 10%.").font(.caption2).foregroundStyle(Theme.muted)
+                ForEach(Array((s.burnoutLog ?? []).suffix(5).enumerated().reversed()), id: \.offset) { _, change in
+                    HStack {
+                        Text("\(change.amount > 0 ? "+" : "−")\(Int((abs(change.amount) * 100).rounded()))% · \(change.cause)")
+                            .foregroundStyle(change.amount > 0 ? Theme.orange : Theme.green)
+                        Spacer()
+                        Text(GameCalendar.date(change.day).text).foregroundStyle(Theme.muted)
+                    }
+                    .font(.caption2)
+                }
                 meter("Authenticity", s.authenticity, bad: false)
             }
         }

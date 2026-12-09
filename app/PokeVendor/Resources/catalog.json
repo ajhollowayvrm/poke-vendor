@@ -12997,7 +12997,7 @@
   "inPrint": true,
   "mix": [
    {
-    "slug": "scarlet-violet",
+    "slug": "journey-together",
     "packs": 36
    }
   ],
@@ -13028,7 +13028,7 @@
   "inPrint": true,
   "mix": [
    {
-    "slug": "scarlet-violet",
+    "slug": "journey-together",
     "packs": 36
    }
   ],
@@ -38085,8 +38085,12 @@
   "inPrint": true,
   "mix": [
    {
-    "slug": "mega-evolution",
-    "packs": 8
+    "slug": "perfect-order",
+    "packs": 2
+   },
+   {
+    "slug": "chaos-rising",
+    "packs": 6
    }
   ],
   "promos": [
@@ -38793,7 +38797,7 @@
   "inPrint": true,
   "mix": [
    {
-    "slug": "mega-evolution",
+    "slug": "perfect-order",
     "packs": 8
    }
   ],
@@ -47394,8 +47398,12 @@
   "inPrint": true,
   "mix": [
    {
-    "slug": "scarlet-violet",
-    "packs": 12
+    "slug": "black-bolt",
+    "packs": 6
+   },
+   {
+    "slug": "white-flare",
+    "packs": 6
    }
   ],
   "promos": [
@@ -47409,17 +47417,6 @@
     "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":9.12,"psa8":16.5,"psa9":19.2,"psa10":59.14,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.52,"cgc5_5":3.95,"cgc6":3.95,"cgc6_5":4.73,"cgc7":5.72,"cgc7_5":6.44,"cgc8":6.44,"cgc8_5":6.44,"cgc9":6.44,"cgc9_5":9.68,"cgc10":18.45,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":12.28,"bgs10":46.59},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/642461_in_800x800.jpg",
     "gradedReal": ["psa8","psa9","cgc9","cgc9_5","cgc10"]
-   },
-   {
-    "name": "Kyurem ex",
-    "num": "028/086",
-    "setName": "Black Bolt",
-    "rarity": "Double rare",
-    "variant": "Holo",
-    "market": 0.6,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":7.17,"psa8":9.48,"psa9":15.0,"psa10":45.0,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.98,"cgc6":3.98,"cgc6_5":4.75,"cgc7":5.06,"cgc7_5":5.73,"cgc8":7.27,"cgc8_5":8.77,"cgc9":8.77,"cgc9_5":10.3,"cgc10":15.6,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":10.2,"bgs10":35.38},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/642480_in_800x800.jpg",
-    "gradedReal": ["psa9","cgc10"]
    },
    {
     "name": "Zekrom ex",

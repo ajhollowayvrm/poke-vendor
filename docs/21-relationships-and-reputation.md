@@ -8,7 +8,9 @@ screen is on the hub's Reputation tile.
 [14-counterfeit-risk.md](14-counterfeit-risk.md)) and regulars at meets
 (see [15-selling.md](15-selling.md#local-meets)). A stranger who
 completes a deal gives their number 1 time in 4. The roster holds at most
-60 contacts.
+100 contacts.
+The contact book now has specialties, asks, favors, introductions, and visits. See
+[62-contacts.md](62-contacts.md). That doc changes the quiet rule below.
 
 The trading world is people. A player who deals fairly with the same
 people again and again gets better prices, more patience, first looks,
@@ -134,7 +136,7 @@ above tells the player where it is.
 | Walking away after a counter outside the fair band | −1. A counter inside the fair band costs nothing (see [30-haggling-and-deal-reputation.md](30-haggling-and-deal-reputation.md#1-the-fair-band)) |
 | A saved item that the player does not pick up | −5 |
 | Selling them a fake | −20 (the game shop rule, for everyone) |
-| No deal for 8 weeks | −1 each week after that |
+| No deal for 8 weeks | −1 each week after that. Changed by [62-contacts.md](62-contacts.md) |
 
 ## Fair dealing
 

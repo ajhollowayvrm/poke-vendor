@@ -775,7 +775,7 @@ See [30-haggling-and-deal-reputation.md](30-haggling-and-deal-reputation.md).
 | No account | A false rival callout starts at half the heat |
 | Sponsor block | No new offer at heat 60 or more |
 | Crowd line | At heat 50 or more, 12.5% of buyers who do not sell. 1 less patience |
-| Response post | Burnout +5%. No followers |
+| Response post | No burnout (changed 2026-12-09). No followers |
 | Weekly rival roll | `(0.008 + 0.06 × hostility) × credibility`. × 0.25 when a rival posted in the last 14 days. 4 in 10 use a real act |
 | Rival credibility | 0.25 to 1. +0.05 a week |
 | Game shop rival | Hostility `0.2 + 0.5 × (1 − standing ÷ 100)`. Only with a store lease |
@@ -888,3 +888,5 @@ dealer, $400 at a game shop booth, and $1,200 at a sealed dealer (`sellCashCap`,
 | Ledger | The last 182 days |
 | Activity | The last 91 days |
 | Posts | The last 60 |
+| Contacts | At most 100 (docs/62-contacts.md) |
+| Asks and favors | A done ask or a done favor stays 14 days |

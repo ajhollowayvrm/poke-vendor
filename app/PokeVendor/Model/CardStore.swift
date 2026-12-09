@@ -326,6 +326,12 @@ extension GameStore {
         if investor { business.investor = Investor(invested: investorPart, share: Balance.investorProfitShare) }
         state.business = business
         state.lease = StoreLease(periods: term, endDay: data.day + term * Balance.rentCycleDays, rent: rent)
+        // A landlord lead knew a space with less rent (Model/Introductions.swift).
+        if let cut = data.perks.landlordCut {
+            state.lease?.rent = (rent * (1 - cut)).rounded()
+            data.perks.landlordCut = nil
+            log("Your landlord lead got you \(Int(cut * 100))% off the rent.")
+        }
         data.cardStore = state
         let contribution = location.upfront(term: term) - investorPart + seed
         openBusinessAccount(storeName: title, contribution: contribution)
@@ -659,7 +665,10 @@ extension GameStore {
     func storeRegulars() -> [String] {
         var r = SeededRandom(seed: UInt64(data.day + 1) &* 48_271 &+ 7)
         return data.contacts.filter { c in
-            !c.kind.isVendor && c.kind != .gameShop && !c.kind.isSupplier && r.next() < 0.4
+            guard !c.kind.isVendor, c.kind != .gameShop, !c.kind.isSupplier else { return false }
+            let roll = r.next()
+            if let chance = visitChance(c) { return roll < max(chance, 0.4) }
+            return !c.kind.isIntroduced && roll < 0.4
         }.map(\.id).shuffled()
     }
 

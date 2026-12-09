@@ -74,7 +74,7 @@ struct WholesaleView: View {
                     }
                 }
                 Button { store.applyToDistributor() } label: {
-                    Text("Apply ·\u{00A0}decision in \(Balance.distributorReviewDays) days").frame(maxWidth: .infinity)
+                    Text("Apply ·\u{00A0}decision in \(store.distributorReviewDays) days").frame(maxWidth: .infinity)
                 }
                 .primaryButton()
                 .disabled(!store.canApplyToDistributor)

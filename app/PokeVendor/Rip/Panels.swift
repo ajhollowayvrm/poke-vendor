@@ -340,6 +340,8 @@ struct SummaryView: View {
     @State private var counted = 0.0
     /// The profit stamp has landed.
     @State private var stamped = false
+    /// The height of the details, so the scroll view is no taller than its content.
+    @State private var detailsHeight: CGFloat?
 
     var body: some View {
         let cards = model.everyCard
@@ -379,15 +381,21 @@ struct SummaryView: View {
             }
             // A long rip holds many hits. The list scrolls, and the buttons stay on the screen. A Hits only rip
             // can hold hundreds, so a long list goes straight to a lazy scroll and is not measured first.
-            if hits.count > 12 {
+            if hits.count > Self.lazyHits {
                 ScrollView { details(hits: hits, bulk: bulk, fresh: fresh) }
                     .scrollIndicators(.visible)
             } else {
-                ViewThatFits(in: .vertical) {
+                // One scroll view that is as tall as its content, up to the room that the card has. It was a
+                // `ViewThatFits` with a plain and a scrolling copy. When the content shrank or grew (the new master set
+                // cards leave the list after "Add"), it swapped copies, and the swap rebuilt `MasterFillBox`: the review
+                // with the flying cards was lost before it played.
+                ScrollView {
                     details(hits: hits, bulk: bulk, fresh: fresh)
-                    ScrollView { details(hits: hits, bulk: bulk, fresh: fresh) }
-                        .scrollIndicators(.visible)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { detailsHeight = $0 }
                 }
+                .scrollIndicators(.visible)
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(maxHeight: detailsHeight ?? .infinity)
             }
             HStack(spacing: 10) {
                 Button(action: onClose) {
@@ -515,6 +523,33 @@ struct SummaryView: View {
         .disabled(n == 0)
     }
 
+    private static let lazyHits = 12
+
+    @ViewBuilder private func hitRows(_ hits: [RipCard]) -> some View {
+        ForEach(Array(hits.enumerated()), id: \.element.id) { i, card in
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    if i == 0, hits.count > 1 || card.hitTier >= .medium {
+                        BestPullRibbon(tier: card.hitTier)
+                    }
+                    HStack(spacing: 6) {
+                        Text(card.name).font(.subheadline.weight(.medium))
+                        WearText(wear: card.condition.wear)
+                        if model.palmedIDs.contains(card.id) { Tag(text: "PALMED", color: Theme.orange) }
+                    }
+                    Text(card.print?.shownVariant ?? "").font(.caption).foregroundStyle(Theme.muted)
+                    CutLine(reading: .front(card.condition.cut, tool: model.centeringTool))
+                }
+                Spacer()
+                Text(card.seenText).font(.subheadline.monospaced())
+                if canProtect { protectMenu(card) }
+            }
+            .padding(.vertical, 8)
+            .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+            .modifier(DealIn(on: dealt, delay: 0.12 + Anim.stagger(i, step: 0.07)))
+        }
+    }
+
     /// The promos, the hits, the bulk count, and the post button.
     private func details(hits: [RipCard], bulk: Int, fresh: [RipCard]) -> some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -563,29 +598,13 @@ struct SummaryView: View {
                             .padding(.trailing, 8)
                     }
                 }
-            LazyVStack(spacing: 0) {
-                ForEach(Array(hits.enumerated()), id: \.element.id) { i, card in
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            if i == 0, hits.count > 1 || card.hitTier >= .medium {
-                                BestPullRibbon(tier: card.hitTier)
-                            }
-                            HStack(spacing: 6) {
-                                Text(card.name).font(.subheadline.weight(.medium))
-                                WearText(wear: card.condition.wear)
-                                if model.palmedIDs.contains(card.id) { Tag(text: "PALMED", color: Theme.orange) }
-                            }
-                            Text(card.print?.shownVariant ?? "").font(.caption).foregroundStyle(Theme.muted)
-                            CutLine(reading: .front(card.condition.cut, tool: model.centeringTool))
-                        }
-                        Spacer()
-                        Text(card.seenText).font(.subheadline.monospaced())
-                        if canProtect { protectMenu(card) }
-                    }
-                    .padding(.vertical, 8)
-                    .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
-                    .modifier(DealIn(on: dealt, delay: 0.12 + Anim.stagger(i, step: 0.07)))
-                }
+            // A short list is a plain VStack: a LazyVStack reports a height that is too small to `ViewThatFits`, which then
+            // picks the layout without a scroll. The rows pile onto the views below, and the Add button of the master set
+            // falls off the card. Only the long list (the scroll branch of `body`) needs the lazy stack.
+            if hits.count > Self.lazyHits {
+                LazyVStack(spacing: 0) { hitRows(hits) }
+            } else {
+                VStack(spacing: 0) { hitRows(hits) }
             }
             if canProtect, !hits.isEmpty { protectAll(hits) }
             Text(model.shipBuyer.map { "Every card ships to \($0). Bulk ·\u{00A0}\(bulk) cards." } ?? "Hits go to Raw. Bulk ·\u{00A0}\(bulk) cards go to the rip's bulk group.")

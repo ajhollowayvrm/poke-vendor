@@ -101,7 +101,7 @@ struct CardShow: Codable, Identifiable, Hashable {
 /// One line on the calendar.
 /// A view lists entries by their position, not an ID: the calendar builds new entries on each refresh.
 struct CalendarEntry {
-    enum Kind { case work, paycheck, rent, show, delivery, grading, auction, meet, league, sale, restock, stream, timeOff, meetup, store }
+    enum Kind { case work, paycheck, rent, show, delivery, grading, auction, meet, league, sale, restock, stream, timeOff, meetup, store, favor }
 
     let kind: Kind
     let title: String
@@ -127,6 +127,7 @@ struct CalendarEntry {
         case .timeOff: "sun.max"
         case .meetup: "figure.wave"
         case .store: "storefront"
+        case .favor: "hand.raised"
         }
     }
 }
@@ -617,6 +618,9 @@ extension GameStore {
         let weekday = day % 7
         if weekday < 5, let job, !data.jobState.timeOffBooked.contains(day) {
             out.append(CalendarEntry(kind: .work, title: "Work shift", detail: "9 AM – 5 PM · \(job.title)"))
+        }
+        for f in openFavors where f.dueDay == day {
+            out.append(CalendarEntry(kind: .favor, title: f.state == .offered ? "Last day to answer a favor" : "Favor due", detail: favorText(f)))
         }
         if weekday == 4, let job {
             out.append(CalendarEntry(kind: .paycheck, title: "Payday", detail: money(job.weeklyPay)))
@@ -1314,8 +1318,10 @@ final class ShowSession {
         let here = Set(stockItems.map(\.id))
         table.removeAll { !here.contains($0.id) }
         if venue.tableRules || venue.limitsLoad { bring = bring.filter { here.contains($0) } }
-        // A buyer or a trader wants the player's item. A seller brings their own.
-        if let v = visitor, v.intent != .sell, v.buyItems.contains(where: { !here.contains($0.id) }) {
+        // A buyer or a trader wants the player's item. A seller brings their own. A whale can want a showcase card,
+        // which is not on the table.
+        let showcaseIDs = Set(store.showcaseCards.map(\.id))
+        if let v = visitor, v.intent != .sell, v.buyItems.contains(where: { !here.contains($0.id) && !showcaseIDs.contains($0.id) }) {
             visitor = nil
             note = "\(v.name) could not wait and left."
             if phase == .table { nextVisitor() }
@@ -1700,6 +1706,7 @@ final class ShowSession {
         let roll = nonBuyer ? Double.random(in: 0...nonBuyerShare) : Double.random(in: 0..<1)
         // A regular comes first, so a regular buyer can look for fresh stock (docs/29-packing-and-crowds.md).
         let regularID: String? = Double.random(in: 0..<1) < venue.regularShare ? regulars.popLast() : nil
+        var bringer: Contact?
         var v: Visitor?
         // With the showcase out, a whale comes more often. Some whales ask about a showcase card.
         if !nonBuyer, showcaseOut, Double.random(in: 0..<1) < store.showcaseWhaleChance { v = makeWhale() }
@@ -1728,10 +1735,18 @@ final class ShowSession {
         }
         guard var visitor = v else { return nil }
         if let id = regularID {
-            personalize(&visitor, id)
+            // A contact in the book sometimes brings a friend: the friend is the visitor (Model/ContactVisits.swift).
+            var who = id
+            if venue.kind == .store || venue.isShow, let friend = store.bringFriend(of: id) {
+                bringer = store.contact(id)
+                who = friend.id
+                store.log("\(bringer?.name ?? "A contact") brought a friend, \(friend.name), to \(venue.kind == .store ? "the store" : "your table").")
+            }
+            personalize(&visitor, who)
         } else {
             strangerReputation(&visitor)
         }
+        if let bringer { visitor.line = "\(bringer.name) told me about your \(venue.kind == .store ? "store" : "table"). " + visitor.line }
         rollGoodsFake(&visitor)
         maybeStraightBuy(&visitor)
         visitor.firstOffer = visitor.intent == .trade ? openingValuation(visitor) : visitor.offer
@@ -2137,6 +2152,12 @@ final class ShowSession {
         table.removeAll { $0.id == item.id }
     }
 
+    /// A buyer's item is still for sale: on the table, or a card in the table showcase. A showcase card is not on the
+    /// table (a whale asks for it), but it is still the player's and it can sell.
+    private func forSale(_ item: ShowItem) -> Bool {
+        table.contains { $0.id == item.id } || (item.showcase && store.showcaseCards.contains { $0.id == item.id })
+    }
+
     /// Closes the deal at the visitor's offer. `fakeChecked` is true when a coin flip already let the buyer look.
     func accept(fakeChecked: Bool = false) {
         guard let v = current else { return }
@@ -2145,7 +2166,7 @@ final class ShowSession {
             guard let item = v.item else { return }
             // A bundle: the buyer checks each item. A fake that they catch ends the whole deal.
             let items = v.buyItems
-            guard items.allSatisfy({ one in table.contains { $0.id == one.id } }) else {
+            guard items.allSatisfy(forSale) else {
                 note = "That item is not on your table now."
                 return
             }
@@ -2182,7 +2203,9 @@ final class ShowSession {
             store.settlePayment(pay, item: names, venue: venue.name, price: v.offer)
             if !pay.line.isEmpty { note = pay.line }
             let market = marketTotal(v)
-            store.recordDeal(v.contactID, what: "Sold them \(names)", price: v.offer, market: market, slug: item.setSlug, scored: true)
+            store.recordDeal(v.contactID, what: "Sold them \(names)", price: v.offer, market: market, slug: item.setSlug, scored: true,
+                             playerSells: true)
+            store.fillWants(contactID: v.contactID, items: items, price: v.offer, market: market)
             score(.sell, price: v.offer, market: market, pushed: v.offer > v.firstOffer + 0.001, v)
             if v.lostFlip { store.lostFlipStory(name: v.name, venue: venue.name, price: v.offer) }
         case .trade:
@@ -2225,7 +2248,8 @@ final class ShowSession {
             buyGoods(goods, price: v.offer, from: v.name, fake: v.goodsFake, looksOff: v.goodsLooksOff,
                      contentsKey: v.id.uuidString)
             store.recordDeal(v.contactID, what: "Bought \(VendorItem(goods: goods, price: v.offer, market: nil).name)", price: v.offer,
-                             market: v.goodsMarket, slug: goodsSlug(goods), scored: true)
+                             market: v.goodsMarket, slug: goodsSlug(goods), scored: true,
+                             playerSells: false)
             score(.buy, price: v.offer, market: v.goodsMarket, pushed: v.offer < v.firstOffer - 0.001, v)
             if v.lostFlip { store.lostFlipStory(name: v.name, venue: venue.name, price: v.offer) }
         }
@@ -2249,7 +2273,8 @@ final class ShowSession {
         buyGoods(goods, price: v.offer, from: v.name, fake: v.goodsFake, looksOff: v.goodsLooksOff, credit: credit,
                  contentsKey: v.id.uuidString)
         store.recordDeal(v.contactID, what: "Bought \(VendorItem(goods: goods, price: v.offer, market: nil).name)", price: v.offer,
-                         market: v.goodsMarket, slug: goodsSlug(goods), scored: true)
+                         market: v.goodsMarket, slug: goodsSlug(goods), scored: true,
+                         playerSells: false)
         score(.credit, price: credit, market: v.goodsMarket, pushed: v.offer < v.firstOffer - 0.001, v)
         maybePromote(v, points: 12)
         finish(minutes: .random(in: 6...12))
@@ -2398,7 +2423,8 @@ final class ShowSession {
             v.contactID = store.promote(name: v.name, kind: .collector, interest: goodsSlug(goods).map { .set($0) }, points: 20)
         }
         store.recordDeal(v.contactID, what: "Paid fair for \(VendorItem(goods: goods, price: price, market: nil).name)", price: price,
-                         market: v.goodsMarket, slug: goodsSlug(goods), scored: true)
+                         market: v.goodsMarket, slug: goodsSlug(goods), scored: true,
+                         playerSells: false)
         note = "\(v.name) couldn't believe it. Word will get around."
         finish(minutes: .random(in: 6...10))
         Haptics.hit()
@@ -2925,6 +2951,15 @@ final class ShowSession {
         visitor = v
     }
 
+    /// Tests only: the contact of the vendor table that is open.
+    var currentVendorContactID: String? { vendors.first { $0.id == openVendorID }?.contactID }
+
+    /// Tests only: the next visitor, with these regulars waiting.
+    func testVisitor(regulars ids: [String]) -> Visitor? {
+        regulars = ids
+        return makeVisitor()
+    }
+
     /// Tests only: a buyer as `makeVisitor` builds one, with the regular's standing and the straight-buy roll.
     func testBuyer(regular: String? = nil) -> Visitor? {
         guard var v = makeBuyer(regular: regular) else { return nil }
@@ -3029,6 +3064,7 @@ final class ShowSession {
         }
         store.recordDeal(vendor.contactID, what: "Bought \(item.name)", price: item.price, market: item.market ?? item.price,
                          slug: goodsSlug(item.goods))
+        store.matchmakingHint(goods: item.goods, from: vendor.contactID)
         // Mystery packs do not run out. Everything else leaves the table.
         if case .mystery = item.goods {} else { vendors[v].items.remove(at: i) }
         spend(5)
@@ -3301,6 +3337,7 @@ final class ShowSession {
         let names = mine.map(\.name).joined(separator: " + ")
         store.recordDeal(vendor.contactID, what: "Sold \(names) to \(vendor.name)", price: total,
                          market: mine.reduce(0) { $0 + $1.market }, slug: mine.first?.setSlug)
+        store.fillWants(contactID: vendor.contactID, items: mine, price: total, market: mine.reduce(0) { $0 + $1.market })
         note = "\(vendor.name) paid \(money(total)) in cash."
         spend(Balance.sellMinutes)
         Haptics.tap(.medium)

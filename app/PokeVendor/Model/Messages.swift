@@ -56,6 +56,11 @@ struct DirectMessage: Codable, Identifiable, Hashable {
     var venueKey: String?
     var visitorType: VisitorType?
     var isTrue: Bool?
+    /// For a card that a contact found: the contact, and the ask that it answers (Model/ContactAsks.swift).
+    var contactID: String?
+    var askID: UUID?
+    /// For an estate lot from a contact: the player cannot see what is in it before the buy.
+    var unseen: Bool?
 }
 
 extension Balance {
@@ -212,6 +217,16 @@ extension GameStore {
         let m = data.messages[i]
         guard !m.answered, m.expiresDay >= data.day else { return "It is too late to answer." }
         if m.atWork == true { return acceptWorkDeal(i) }
+        // A collection from a person that a contact introduced (Model/Introductions.swift).
+        if m.kind == .offersCard, let lot = m.lot, let contactID = m.contactID {
+            guard canAfford(m.price) else { return "You do not have \(money(m.price))." }
+            receiveCollection(lot, pieces: nil, price: m.price, payment: .cash, from: m.sender, at: "a meetup")
+            data.messages[i].answered = true
+            data.messages[i].reply = "Good. Take care of it."
+            recordDeal(contactID, what: "Bought their collection", price: m.price, market: lot.dealValue, slug: nil, scored: true)
+            save()
+            return "Bought the collection from \(m.sender) for \(money(m.price))."
+        }
         switch m.kind {
         case .wantsYourCard, .lookingFor:
             guard let card = cardForMessage(m) else { return "You do not have a card to sell them." }
@@ -227,6 +242,9 @@ extension GameStore {
                               refunds: Listing.Channel.social.refundsFakes)
             } else if m.price >= Balance.fairDealMinPrice {
                 addReputation(Balance.onlineSaleReputation)
+            }
+            if let contactID = m.contactID {
+                recordDeal(contactID, what: "Sold them \(name)", price: m.price, market: card.market, slug: card.setSlug, scored: true)
             }
             data.messages[i].answered = true
             data.messages[i].reply = "Paid. Thanks!"
@@ -255,7 +273,7 @@ extension GameStore {
             guard let print = m.print, let slug = m.slug else { return "The message is gone." }
             var card = m.grade.map { OwnedCard(print: print, setSlug: slug, acquired: .now, paid: m.price, ripID: nil, grade: $0) }
                 ?? OwnedCard(print: print, setSlug: slug, acquired: .now, paid: m.price, ripID: nil,
-                             condition: Balance.modernSets.contains(slug) ? .packFresh() : .played())
+                             condition: Balance.modernSets.contains(slug) || m.askID != nil ? .packFresh() : .played())
             card.fake = m.fake
             card.acquiredDay = data.day
             card.status = .arriving(daysLeft: Balance.messageShipDays, from: m.sender)
@@ -264,6 +282,7 @@ extension GameStore {
             data.messages[i].answered = true
             data.messages[i].reply = "Shipped! It should get there in \(Balance.messageShipDays) days."
             log("Bought \(print.name) from \(m.sender) for \(money(m.price)). It arrives in \(Balance.messageShipDays) days.", cash: -m.price)
+            askBought(m.askID)
             save()
             return "Paid \(money(m.price)). It arrives in \(Balance.messageShipDays) days."
         }

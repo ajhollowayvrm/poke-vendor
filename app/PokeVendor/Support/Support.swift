@@ -74,6 +74,18 @@ enum Haptics {
         }
     }
 
+    /// A warm pattern that rises: a new introduction. It must feel like luck.
+    static func rising() {
+        Task { @MainActor in
+            let generator = UIImpactFeedbackGenerator(style: .soft)
+            for intensity in [0.3, 0.5, 0.7, 0.9] {
+                generator.impactOccurred(intensity: intensity)
+                try? await Task.sleep(for: .seconds(0.11))
+            }
+            hit()
+        }
+    }
+
     /// One heavy, low tap: End Day starts, or a slab lands.
     static func thunk() {
         UIImpactFeedbackGenerator(style: .heavy).impactOccurred(intensity: 1)

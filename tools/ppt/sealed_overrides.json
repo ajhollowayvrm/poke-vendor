@@ -37,6 +37,27 @@
   "note": "The September 2023 Sam's Club version of the Lucario V & Tyranitar V collection. The parser matched the 2025 Unova Heavy Hitters section. The TCGplayer image shows Lost Origin and Silver Tempest packs.",
   "sources": ["https://bulbapedia.bulbagarden.net/wiki/Sword_%26_Shield_TCG_Series_merchandise#Lucario_V_.26_Tyranitar_V_Heavy_Hitters_Premium_Collection", "https://tcgplayer-cdn.tcgplayer.com/product/529698_in_1000x1000.jpg"]},
 
+ "610931": {"name": "Journey Together Booster Box", "packs": 36, "mix": {"journey-together": 36},
+  "note": "The TCGplayer description says \"36 Scarlet & Violet booster packs\" inside a text about the Scarlet & Violet—Journey Together expansion. The parser read the base set. The packs are Journey Together packs.",
+  "sources": ["https://www.tcgplayer.com/product/610931"]},
+ "623628": {"name": "Journey Together Enhanced Booster Box", "packs": 36, "mix": {"journey-together": 36},
+  "note": "The TCGplayer description says \"36 Scarlet & Violet booster packs\" inside a text about the Scarlet & Violet—Journey Together expansion. The parser read the base set. The packs are Journey Together packs.",
+  "sources": ["https://www.tcgplayer.com/product/623628"]},
+
+ "682939": {"name": "Mega Zygarde ex Premium Collection", "packs": 8, "mix": {"perfect-order": 8},
+  "note": "Bulbapedia: eight booster packs from the Mega Evolution Series (typically eight of Perfect Order). The parser read the series name as the Mega Evolution set. A player remembered 6 Perfect Order and 2 Phantasmal Flames, but the source says 8 Perfect Order.",
+  "sources": ["https://bulbapedia.bulbagarden.net/wiki/Mega_Evolution_TCG_Series_merchandise#Mega_Zygarde_ex_Premium_Collection", "https://web.archive.org/web/2026id_/https://bulbapedia.bulbagarden.net/wiki/Mega_Evolution_TCG_Series_merchandise"]},
+ "690660": {"name": "Mega Greninja ex Premium Collection", "packs": 8, "mix": {"perfect-order": 2, "chaos-rising": 6},
+  "note": "Bulbapedia: eight booster packs from the Mega Evolution Series (typically two of Perfect Order and six of Chaos Rising). The parser read the series name as the Mega Evolution set.",
+  "sources": ["https://bulbapedia.bulbagarden.net/wiki/Mega_Evolution_TCG_Series_merchandise#Mega_Greninja_ex_Premium_Collection", "https://web.archive.org/web/2026id_/https://bulbapedia.bulbagarden.net/wiki/Mega_Evolution_TCG_Series_merchandise"]},
+
+ "668632": {"name": "Unova Heavy Hitters Premium Collection", "packs": 12,
+  "mix": {"black-bolt": 6, "white-flare": 6},
+  "promos": ["Victini (Black Bolt 12)", "Zekrom ex (Black Bolt 34)", "Reshiram ex (White Flare 20)", "Zoroark (White Flare 62)"],
+  "other": "Jumbo Kyurem ex (Black Bolt 28), Pokemon TCG Live code card",
+  "note": "Costco, from 2025-11-20. The TCGplayer description says only \"Scarlet & Violet Series\" booster packs, which the parser read as the Scarlet & Violet base set. Bulbapedia says the packs typically are six Black Bolt and six White Flare. Kyurem ex is an oversize card, so it is not a promo.",
+  "sources": ["https://bulbapedia.bulbagarden.net/wiki/Scarlet_%26_Violet_TCG_Series_merchandise#Unova_Heavy_Hitters_Premium_Collection", "https://www.tcgplayer.com/product/668632"]},
+
  "532539": {"name": "Sinnoh Stars Mini Tins 5-Pack", "packs": 10, "mix": {"unknown": 10},
   "note": "Costco, production code C22. Each tin typically holds one Brilliant Stars and one Astral Radiance pack, or one Lost Origin and one Fusion Strike pack. The TCGplayer description gives the count for one tin.",
   "sources": ["https://bulbapedia.bulbagarden.net/wiki/Sword_%26_Shield_TCG_Series_merchandise#Sinnoh_Stars_Mini_Tin_5-Pack", "https://www.costco.com/pok%C3%A9mon-5-pack-mini-tins,-sinnoh-stars-plus-4-promo-cards.product.4000092037.html"]},

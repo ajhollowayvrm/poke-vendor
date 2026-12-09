@@ -175,8 +175,8 @@ TCGplayer group `24073`: 27 products.
 | 626630 | Journey Together Single Pack Blister [Melmetal] | Blister | 1 | Description | 1 Journey Together | Exact | — | 2025 Q1 (set) | Yes |
 | 610949 | Journey Together Single Pack Blister [Scraggy] | Blister | 1 | Description | 1 Journey Together | Exact | — | 2025 Q1 (set) | Yes |
 | 610950 | Journey Together Single Pack Blister [Yanma] | Blister | 1 | Description | 1 Journey Together | Exact | — | 2025 Q1 (set) | Yes |
-| 610931 | Journey Together Booster Box | Booster box | 36 | Description | 36 Scarlet & Violet | Exact | — | 2025 Q1 (set) | Yes |
-| 623628 | Journey Together Enhanced Booster Box | Booster box | 36 | Description | 36 Scarlet & Violet | Exact | — | 2025 Q1 | Yes |
+| 610931 | Journey Together Booster Box | Booster box | 36 | Research | 36 Journey Together | Exact | — | 2025 Q1 (set) | Yes |
+| 623628 | Journey Together Enhanced Booster Box | Booster box | 36 | Research | 36 Journey Together | Exact | — | 2025 Q1 | Yes |
 | 649492 | Journey Together Half Booster Box | Booster box | 18 | Description | 18 Journey Together | Product set | — | 2025 Q1 (set) | Yes |
 | 610953 | Journey Together Booster Bundle | Booster bundle | 6 | Description | 6 Journey Together | Exact | — | 2025 Q1 (set) | Yes |
 | 610935 | Journey Together Booster Pack | Booster pack | 1 | Kind default | 1 Journey Together | Product set | — | 2025 Q1 (set) | Yes |

@@ -309,12 +309,12 @@ TCGplayer group `2374`: 562 products.
 | 629647 | Masks of Ogerpon Premium Collection | Collection | 10 | Description | — | Unknown | — | — | Yes |
 | 606605 | Meddling Sparks Premium Collection | Collection | 12 | Description | 5 Scarlet & Violet, 3 Obsidian Flames, 1 Paldea Evolved, 1 Paradox Rift | Partial | — | — | Yes |
 | 654213 | Mega Charizard X ex Ultra Premium Collection | Collection | 18 | Description | 4 Destined Rivals, 4 Journey Together, 4 Mega Evolution, 4 Phantasmal Flames | Partial | — | — | Yes |
-| 690660 | Mega Greninja ex Premium Collection | Collection | 8 | Description | 8 Mega Evolution | Exact | — | — | Yes |
+| 690660 | Mega Greninja ex Premium Collection | Collection | 8 | Research | 2 Perfect Order, 6 Chaos Rising | Exact | — | — | Yes |
 | 654211 | Mega Kangaskhan ex Box | Collection | 4 | Description | 2 Journey Together, 2 Mega Evolution | Exact | — | 2025 Q4 | Yes |
 | 654188 | Mega Latias ex Box | Collection | 4 | Description | 2 Destined Rivals, 2 Mega Evolution | Exact | — | 2025 Q4 | Yes |
 | 656487 | Mega Lucario ex Premium Figure Collection | Collection | 5 | Description | 2 Mega Evolution, 1 Destined Rivals, 1 Journey Together, 1 Surging Sparks | Exact | — | 2025 Q4 | Yes |
 | 654212 | Mega Venusaur ex Premium Collection | Collection | 8 | Research | 3 Destined Rivals, 3 Journey Together, 2 Mega Evolution | Exact | — | 2025 Q4 | Yes |
-| 682939 | Mega Zygarde ex Premium Collection | Collection | 8 | Description | 8 Mega Evolution | Exact | — | 2026 Q2 | Yes |
+| 682939 | Mega Zygarde ex Premium Collection | Collection | 8 | Research | 8 Perfect Order | Exact | — | 2026 Q2 | Yes |
 | 662750 | Melmetal ex Box | Collection | 4 | Description | — | Unknown | — | — | Yes |
 | 205464 | Meowth VMAX Special Collection | Collection | 5 | Research | 5 unknown set | Partial | — | 2020 Q1 | Yes |
 | 230427 | Meowth VMAX Special Collection (International Version) | Collection | 4 | Description | — | Unknown | — | — | Yes |

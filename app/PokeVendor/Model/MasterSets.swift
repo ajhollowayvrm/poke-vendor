@@ -260,6 +260,30 @@ extension GameStore {
         return copies.filter { seen.insert($0.masterKey).inserted }
     }
 
+    /// For each started set, how many cards "Add all" would add now: the free copies plus the bulk cards, one for each
+    /// empty slot. One pass over the collection, for the list of sets. It counts what `masterSetSpares` and
+    /// `masterSetBulkSpares` would return, and the test `masterSetReady` checks that.
+    func masterSetAddCounts() -> [String: Int] {
+        let started = startedMasterSetSlugs
+        guard !started.isEmpty else { return [:] }
+        var filled: [String: Set<String>] = [:]
+        for slug in started { filled[slug] = Set(masterSetCards(slug: slug).map(\.masterKey)) }
+        var keys: [String: Set<String>] = [:]
+        for list in [data.raw, data.slabs] {
+            for card in list where started.contains(card.setSlug) {
+                guard !card.inShowcase, !card.inMasterSet, card.status == nil, !card.isKnownFake,
+                      filled[card.setSlug]?.contains(card.masterKey) == false else { continue }
+                keys[card.setSlug, default: []].insert(card.masterKey)
+            }
+        }
+        for group in data.bulk where started.contains(group.setSlug) && Self.bulkCanFill(group) {
+            for print in group.cards where filled[group.setSlug]?.contains(MasterSet.key(print)) == false {
+                keys[group.setSlug, default: []].insert(MasterSet.key(print))
+            }
+        }
+        return keys.mapValues(\.count)
+    }
+
     /// A bulk group can give cards to a master set: the player owns it (no Rip & Ship order), and it holds no fake
     /// moved from Raw. The game does not know which card in a group is the fake.
     nonisolated static func bulkCanFill(_ group: BulkGroup) -> Bool { group.shipOrder == nil && (group.fakes ?? []).isEmpty }

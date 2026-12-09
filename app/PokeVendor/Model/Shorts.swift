@@ -449,7 +449,7 @@ extension GameStore {
         s.followers = max(0, s.followers + change)
         // A series is planned content, not spam: a short adds less burnout than a post. Two series with an episode each
         // day add 0.1 a day, the same as the daily recovery.
-        s.burnout = min(1, s.burnout + Balance.shortBurnout)
+        s.addBurnout(Balance.shortBurnout, day: today, cause: "Episode: \(series.name)")
         s.lastPostDay = today
         let post = SocialPost(day: today, type: .short, subject: subject, views: views, followerChange: change,
                               likes: likes, quality: quality * series.momentum, timing: timing, luck: luck)

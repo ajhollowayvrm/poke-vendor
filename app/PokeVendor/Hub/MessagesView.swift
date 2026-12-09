@@ -20,6 +20,7 @@ struct MessagesView: View {
                         .font(.caption)
                         .foregroundStyle(Theme.muted)
                 }
+                FavorsBox()
                 if open.isEmpty {
                     Text("No open messages.").font(.subheadline).foregroundStyle(Theme.muted).padding(.top, 20)
                 }
@@ -55,6 +56,7 @@ private struct MessageCard: View {
     @Environment(GameStore.self) private var store
     let message: DirectMessage
     @State private var result: String?
+    @State private var asking: AskRequest?
 
     var body: some View {
         let m = message
@@ -89,6 +91,13 @@ private struct MessageCard: View {
                         .foregroundStyle(Theme.muted)
                 } else if m.kind == .lookingFor {
                     Text("You do not have one yet. Find it before the message ends.").font(.caption).foregroundStyle(Theme.muted)
+                    AskStatusLine(source: .message(m.id))
+                    if let print = m.print, let slug = m.slug, !store.askableContacts.isEmpty, store.canAsk(.message(m.id)) {
+                        Button { asking = AskRequest(print: print, slug: slug, source: .message(m.id), deadline: m.expiresDay) } label: {
+                            Label("Ask a contact", systemImage: "person.crop.circle.badge.questionmark")
+                        }
+                        .buttonStyle(PillStyle())
+                    }
                 } else {
                     Text("You no longer have the card.").font(.caption).foregroundStyle(Theme.orange)
                 }
@@ -124,7 +133,8 @@ private struct MessageCard: View {
                 }
             case .offersCard where m.lot != nil:
                 if let lot = m.lot {
-                    Text("\(lot.summary) ·\u{00A0}worth about \(money(lot.dealValue)) to a dealer ·\u{00A0}in person at work")
+                    Text(m.unseen == true ? "Contents unknown until you buy ·\u{00A0}in person"
+                         : "\(lot.summary) ·\u{00A0}worth about \(money(lot.dealValue)) to a dealer ·\u{00A0}in person\(m.atWork == true ? " at work" : "")")
                         .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
                 AdaptiveRow(spacing: 8) {
@@ -138,7 +148,7 @@ private struct MessageCard: View {
                 let offered = m.print.map { OwnedCard(print: $0, setSlug: m.slug ?? "", acquired: .now, paid: nil, ripID: nil, grade: m.grade) }
                 let market = m.product.map { quoteText(Quotes.price(of: $0), spread: $0.quoteSpread) }
                     ?? offered.map { quoteText(store.seenPrice(of: $0), spread: $0.quoteSpread) } ?? money(0)
-                Text("Market \(market) ·\u{00A0}it arrives in \(Balance.messageShipDays) days ·\u{00A0}no way to check it first")
+                Text("Market \(market) ·\u{00A0}it arrives in \(Balance.messageShipDays) days\(m.askID == nil ? " ·\u{00A0}no way to check it first" : " ·\u{00A0}found by a contact in your book")")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(Theme.muted)
                 AdaptiveRow(spacing: 8) {
@@ -154,6 +164,7 @@ private struct MessageCard: View {
         .padding(14)
         .background(Theme.surface)
         .framed()
+        .sheet(item: $asking) { AskContactSheet(request: $0) }
     }
 
     private var icon: String {

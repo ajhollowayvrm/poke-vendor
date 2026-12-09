@@ -5,12 +5,17 @@ import SwiftUI
 struct ContactsView: View {
     @Environment(GameStore.self) private var store
     @State private var adding = false
+    @State private var filter = ContactFilter()
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 reputationBox
                 calloutsRow
+                ContactFilterBar(filter: $filter)
+                wantHint
+                FavorsBox()
+                IntroBox()
                 bookBox
                 suppliersBox
                 offersBox
@@ -99,26 +104,47 @@ struct ContactsView: View {
                         Spacer()
                         Text(money(item.price)).font(.subheadline.monospaced())
                     }
+                    if item.keep == true {
+                        Text("Kept for you: it does not run out.").font(.caption2).foregroundStyle(Theme.green)
+                    } else if item.showID == nil, store.owes(item.contactID) {
+                        Button("Keep it with an owed favor") { store.keepHold(item.id) }
+                            .font(.caption.weight(.semibold))
+                            .frame(minHeight: 44)
+                    }
                 }
                 Text("A hold you do not pick up costs the relationship.").font(.caption2).foregroundStyle(Theme.muted)
             }
         }
     }
 
+    /// One line about the book contact whose want ends first.
+    @ViewBuilder
+    private var wantHint: some View {
+        if let first = store.bookWants.first {
+            Label("\(first.contact.name) wants \(first.want.label). Ends day \(first.want.expiresDay + 1).", systemImage: "scope")
+                .font(.caption)
+                .foregroundStyle(Theme.cyan)
+        }
+    }
+
     /// The contact book. The player starts with it empty.
     private var bookBox: some View {
-        let book = store.bookContacts.sorted { store.points(of: $0) > store.points(of: $1) }
+        let all = store.bookContacts
+        let book = store.filtered(all, by: filter)
         return VStack(spacing: 0) {
             TitledGroup(title: "Contact book", count: book.count, list: "contacts") {
-                if book.isEmpty {
+                if book.isEmpty, filter.isActive, !all.isEmpty {
+                    Text("No contact in the book matches.").font(.caption).foregroundStyle(Theme.muted).padding(12)
+                }
+                if all.isEmpty {
                     Text("Your contact book is empty. Deal fairly with a shop, a vendor, or a regular until they are \(Balance.registerLevel.rawValue), then add them here.")
                         .font(.caption)
                         .foregroundStyle(Theme.muted)
                         .padding(12)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                ForEach(book) { c in ContactRow(contact: c) }
-                Text("\(book.count) of \(store.contactBookSize) spaces used. Only contacts in the book save things for you, hold things, and bring things to shows.\(store.contactBookSize < Balance.contactBookSizes.last ?? 0 ? " An upgrade gives more room." : "")")
+                LazyVStack(spacing: 0) { ForEach(book) { c in ContactRow(contact: c) } }
+                Text("\(all.count) of \(store.contactBookSize) spaces used. Only contacts in the book save things for you, hold things, and bring things to shows.\(store.contactBookSize < Balance.contactBookSizes.last ?? 0 ? " An upgrade gives more room." : "")")
                     .font(.caption2)
                     .foregroundStyle(Theme.muted)
                     .padding(12)
@@ -157,11 +183,14 @@ struct ContactsView: View {
     /// People the player dealt with who are not in the book.
     @ViewBuilder
     private var knownBox: some View {
-        let known = store.knownContacts.sorted { store.points(of: $0) > store.points(of: $1) }
+        let known = store.filtered(store.knownContacts, by: filter)
+        if known.isEmpty, filter.isActive, !store.knownContacts.isEmpty {
+            Text("No one you know matches.").font(.caption).foregroundStyle(Theme.muted)
+        }
         if !known.isEmpty {
             VStack(spacing: 0) {
                 TitledGroup(title: "People you know", count: known.count, list: "known") {
-                    ForEach(known) { c in ContactRow(contact: c) }
+                    LazyVStack(spacing: 0) { ForEach(known) { c in ContactRow(contact: c) } }
                 }
             }
             .background(Theme.surface)
@@ -195,6 +224,89 @@ struct ContactsView: View {
     }
 }
 
+/// The search field, the filters, and the sort.
+struct ContactFilterBar: View {
+    @Binding var filter: ContactFilter
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass").foregroundStyle(Theme.muted)
+                TextField("Search name, interests, notes", text: $filter.search)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                if !filter.search.isEmpty {
+                    Button { filter.search = "" } label: { Image(systemName: "xmark.circle.fill").frame(minWidth: 44, minHeight: 44) }
+                        .foregroundStyle(Theme.muted)
+                        .accessibilityLabel("Clear the search")
+                }
+            }
+            .padding(.horizontal, 12)
+            .frame(minHeight: 44)
+            .background(Theme.surface)
+            .framed()
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    menu("Level", filter.level?.rawValue) {
+                        Picker("Level", selection: $filter.level) {
+                            Text("Any level").tag(StandingLevel?.none)
+                            ForEach([StandingLevel.stranger, .familiar, .regular, .trusted, .friend], id: \.self) { Text($0.rawValue).tag(Optional($0)) }
+                        }
+                    }
+                    menu("Specialty", filter.specialty?.label) {
+                        Picker("Specialty", selection: $filter.specialty) {
+                            Text("Any specialty").tag(Specialty?.none)
+                            ForEach(Specialty.allCases, id: \.self) { Text($0.label).tag(Optional($0)) }
+                        }
+                    }
+                    menu("Influence", filter.influence.map(Influence.name)) {
+                        Picker("Influence", selection: $filter.influence) {
+                            Text("Any influence").tag(Int?.none)
+                            ForEach(1...5, id: \.self) { Text("\($0) · \(Influence.name($0))").tag(Optional($0)) }
+                        }
+                    }
+                    menu("Kind", filter.kind?.label) {
+                        Picker("Kind", selection: $filter.kind) {
+                            Text("Any kind").tag(ContactKind?.none)
+                            ForEach(ContactKind.allCases.filter { !$0.isSupplier }, id: \.self) { Text($0.label).tag(Optional($0)) }
+                        }
+                    }
+                    Button { filter.hasWant.toggle() } label: {
+                        Text("Has a want")
+                            .font(.caption.weight(.semibold))
+                            .padding(.horizontal, 12)
+                            .frame(minHeight: 44)
+                            .background(filter.hasWant ? Theme.cyan.opacity(0.25) : Theme.surface, in: Capsule())
+                            .overlay(Capsule().stroke(Theme.line))
+                    }
+                    .buttonStyle(.plain)
+                    menu("Sort", filter.sort.rawValue, active: false) {
+                        Picker("Sort", selection: $filter.sort) {
+                            ForEach(ContactSort.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                        }
+                    }
+                    if filter.isActive {
+                        Button("Clear") { filter.clear() }.font(.caption.weight(.semibold)).frame(minHeight: 44)
+                    }
+                }
+            }
+        }
+    }
+
+    private func menu<P: View>(_ title: String, _ value: String?, active: Bool = true, @ViewBuilder _ picker: () -> P) -> some View {
+        Menu {
+            picker()
+        } label: {
+            Text(value.map { "\(title): \($0)" } ?? title)
+                .font(.caption.weight(.semibold))
+                .padding(.horizontal, 12)
+                .frame(minHeight: 44)
+                .background((value != nil && active ? Theme.cyan.opacity(0.25) : Theme.surface), in: Capsule())
+                .overlay(Capsule().stroke(Theme.line))
+        }
+    }
+}
+
 private struct ContactRow: View {
     @Environment(GameStore.self) private var store
     let contact: Contact
@@ -207,6 +319,10 @@ private struct ContactRow: View {
                 Image(systemName: contact.kind.icon).foregroundStyle(Theme.cyan).frame(width: 18)
                 Text(contact.name).font(.subheadline.weight(.semibold)).lineLimit(1)
                 LevelBadge(level: StandingLevel(points: points))
+                if contact.shop == nil || contact.inBook {
+                    Text(contact.specialtyValue.label).font(.caption2.weight(.semibold)).foregroundStyle(Theme.cyan)
+                        .padding(.horizontal, 6).padding(.vertical, 2).overlay(Capsule().stroke(Theme.cyan.opacity(0.5)))
+                }
                 Spacer()
                 Text("\(points)").font(.caption.monospaced()).foregroundStyle(Theme.muted)
             }
@@ -216,7 +332,13 @@ private struct ContactRow: View {
                 Text("They rate you: \(StandingLevel(points: points).rawValue). You rate them: \(Int(store.opinion(of: contact.id))) of 100.")
                     .font(.caption2).foregroundStyle(Theme.muted)
             }
-            Text(details).font(.caption).foregroundStyle(Theme.muted).lineLimit(2)
+            Text(details).font(.caption).foregroundStyle(Theme.muted).lineLimit(4)
+            if contact.owedFavor == true {
+                Label("Owes you a favor", systemImage: "hand.thumbsup").font(.caption2.weight(.semibold)).foregroundStyle(Theme.green)
+            }
+            if let day = contact.missedFavorDay {
+                Label("Remembers a favor that you missed, day \(day + 1)", systemImage: "exclamationmark.circle").font(.caption2).foregroundStyle(Theme.orange)
+            }
             if let memory = contact.memory.first {
                 Text("Last: \(memory)").font(.caption2).foregroundStyle(Theme.muted).lineLimit(1)
             }
@@ -235,6 +357,12 @@ private struct ContactRow: View {
     @ViewBuilder
     private var bookAction: some View {
         if contact.inBook {
+            if store.canCheckIn(contact) {
+                Button { store.checkIn(contact.id) } label: { Label("Check in · 15 min", systemImage: "phone") }
+                    .buttonStyle(PillStyle())
+            } else {
+                Text("Checked in this week.").font(.caption2).foregroundStyle(Theme.muted)
+            }
             Button(role: .destructive) { confirmRemove = true } label: {
                 Text("Remove from the book").font(.caption).frame(minHeight: 44).contentShape(Rectangle())
             }
@@ -258,6 +386,17 @@ private struct ContactRow: View {
             let at = [contact.atLocalShows ? "local" : nil, contact.atRegionalShows ? "regional" : nil].compactMap { $0 }
             if !at.isEmpty { parts.append("At \(at.joined(separator: " and ")) shows") }
         }
+        if StandingLevel(points: store.points(of: contact)).rank >= StandingLevel.familiar.rank, !contact.kind.isSupplier {
+            parts.append("Influence \(contact.influenceTier) · \(Influence.name(contact.influenceTier))")
+            if StandingLevel(points: store.points(of: contact)).rank >= StandingLevel.trusted.rank {
+                let circle = store.circle(of: contact)
+                if !circle.isEmpty { parts.append("Knows: " + circle.map(\.label).joined(separator: ", ")) }
+            }
+        }
+        if StandingLevel(points: store.points(of: contact)).rank >= StandingLevel.familiar.rank, !contact.openWants.isEmpty {
+            parts.append("Wants " + contact.openWants.map(\.label).joined(separator: ", "))
+        }
+        if let b = contact.bringerID, let name = store.contact(b)?.name { parts.append("Introduced by \(name)") }
         if contact.deals > 0 { parts.append("\(contact.deals) deal\(contact.deals == 1 ? "" : "s")") }
         return parts.joined(separator: " ·\u{00A0}")
     }

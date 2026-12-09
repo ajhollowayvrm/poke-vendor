@@ -130,7 +130,7 @@ The cost depends on the peak heat. It comes when the callout ends.
 
 - A deny and a counter-callout exclude each other, and neither works after the callout starts to fall.
 - A counter-callout does not work on a baseless drama callout that the player started.
-- A deny, a counter-callout, and a make-it-right with an account each add a "Response" post to the post list. The post gives no followers. It adds 5% burnout.
+- A deny, a counter-callout, and a make-it-right with an account each add a "Response" post to the post list. The post gives no followers. It adds no burnout, because the player did not choose to post (changed 2026-12-09).
 
 ### What "make it right" costs
 

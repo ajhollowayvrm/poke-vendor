@@ -3,7 +3,9 @@ import Foundation
 // Relationships and reputation (docs/21-relationships-and-reputation.md).
 
 enum ContactKind: String, Codable, CaseIterable {
-    case gameShop, vintageDealer, modernDealer, shopBooth, collector, trader, buyer, distributorRep, plug
+    case gameShop, vintageDealer, modernDealer, shopBooth, collector, trader, buyer, distributorRep, plug, ripShipper
+    /// People that an introduction brings (Model/Introductions.swift).
+    case privateCollector, estateLead, bigBuyer, graderContact, distributorFriend, landlordLead, creator
 
     var label: String {
         switch self {
@@ -16,6 +18,14 @@ enum ContactKind: String, Codable, CaseIterable {
         case .buyer: "Buyer"
         case .distributorRep: "Distributor rep"
         case .plug: "Plug"
+        case .ripShipper: "Rip & shipper"
+        case .privateCollector: "Private collector"
+        case .estateLead: "Estate lead"
+        case .bigBuyer: "Big buyer"
+        case .graderContact: "Grader contact"
+        case .distributorFriend: "Distributor contact"
+        case .landlordLead: "Landlord lead"
+        case .creator: "Creator"
         }
     }
 
@@ -30,6 +40,14 @@ enum ContactKind: String, Codable, CaseIterable {
         case .buyer: "bag"
         case .distributorRep: "building.2.crop.circle"
         case .plug: "eye.slash"
+        case .ripShipper: "shippingbox"
+        case .privateCollector: "books.vertical"
+        case .estateLead: "house"
+        case .bigBuyer: "banknote"
+        case .graderContact: "seal"
+        case .distributorFriend: "truck.box"
+        case .landlordLead: "building.2"
+        case .creator: "video"
         }
     }
 
@@ -37,6 +55,11 @@ enum ContactKind: String, Codable, CaseIterable {
     var isSupplier: Bool { self == .distributorRep || self == .plug }
 
     var isVendor: Bool { [.vintageDealer, .modernDealer, .shopBooth].contains(self) }
+
+    /// A person that an introduction brings. Only a book contact at Regular or higher visits as a regular.
+    var isIntroduced: Bool {
+        [.privateCollector, .estateLead, .bigBuyer, .graderContact, .distributorFriend, .landlordLead, .creator].contains(self)
+    }
 
     var vendorKind: VendorKind {
         switch self {
@@ -135,6 +158,29 @@ struct Contact: Codable, Identifiable, Hashable {
     /// 0 to 100: the player's opinion of them. `points` is their opinion of the player. Nil: an old save, read as
     /// `Balance.opinionStart` (docs/38-loose-packs-and-straight-buys.md).
     var opinion: Double?
+    /// The product kind that they know best. Nil in a save from before specialties: read `specialtyValue`.
+    var specialty: Specialty?
+    /// 1 to 5: how much they can do, apart from how much they like the player. Nil: an old save, filled by `upgradeContacts`.
+    var influence: Int?
+    /// The day of the last check-in. The quiet rule reads the later of this and `lastDealDay`.
+    var lastTouchDay: Int?
+    /// Items that they hunt for (Model/ContactWants.swift). Nil: not set up yet.
+    var wants: [ContactWant]?
+    /// True when they owe the player a favor (Model/ContactFavors.swift). At most 1.
+    var owedFavor: Bool?
+    /// The day that the player missed a favor for them. They remember it.
+    var missedFavorDay: Int?
+    /// The contact who introduced them, and how the first meeting went (Model/Introductions.swift).
+    var bringerID: String?
+    var firstMeeting: FirstMeeting?
+    /// True once the bringer has seen the player's first deal with them.
+    var introDealDone: Bool?
+    /// The day that this contact last brought a person because the player asked.
+    var lastIntroDay: Int?
+    /// A big buyer: the day of the next offer. A grader contact: the day of the last slot.
+    var nextOfferDay: Int?
+    /// The day that they last brought a friend to the table or the counter (Model/ContactVisits.swift).
+    var lastFriendDay: Int?
 
     var inBook: Bool { registered == true }
 }
@@ -150,6 +196,8 @@ struct SavedItem: Codable, Identifiable, Hashable {
     let untilDay: Int
     /// For a show vendor: the show where it waits. Nil at a game shop.
     let showID: UUID?
+    /// True when the player spent an owed favor, so the hold does not run out.
+    var keep: Bool?
     /// A show vendor asks first. The item waits only when the player says yes.
     var accepted: Bool
 
@@ -194,6 +242,7 @@ extension GameStore {
 
     /// Builds the roster the first time: the two game shops, 12 recurring show vendors, and 20 regulars.
     func seedContacts() {
+        defer { upgradeContacts() }
         guard data.contacts.isEmpty else { return }
         var out: [Contact] = LocalStore.allCases.filter(\.isGameShop).map { shop in
             Contact(id: "shop:\(shop.rawValue)", name: shop.rawValue, kind: .gameShop, points: 0,
@@ -277,6 +326,7 @@ extension GameStore {
         guard let i = data.contacts.firstIndex(where: { $0.id == id }) else { return }
         data.contacts[i].registered = false
         data.saved.removeAll { $0.contactID == id }
+        data.asks.removeAll { $0.contactID == id && !$0.resolved }
         log("Took \(data.contacts[i].name) out of your contact book.")
         save()
     }
@@ -333,10 +383,14 @@ extension GameStore {
     /// A finished deal with a contact or a stranger. A fair price (within 10% of market) counts more, and it raises
     /// reputation too.
     /// `scored`: a table deal gets its reputation from `scoreDeal` instead (docs/30-haggling-and-deal-reputation.md).
-    func recordDeal(_ id: String?, what: String, price: Double, market: Double, slug: String?, scored: Bool = false) {
+    func recordDeal(_ id: String?, what: String, price: Double, market: Double, slug: String?, scored: Bool = false,
+                    playerSells: Bool? = nil) {
         let fair = market > 0 && abs(price - market) / market <= 0.10
         if fair, !scored, price >= Balance.fairDealMinPrice { addReputation(1) }
         guard let id, let i = data.contacts.firstIndex(where: { $0.id == id }) else { return }
+        let firstWithBringer = data.contacts[i].bringerID != nil && data.contacts[i].introDealDone != true
+        let bringer = data.contacts[i].bringerID
+        if firstWithBringer { data.contacts[i].introDealDone = true }
         data.contacts[i].deals += 1
         data.contacts[i].lastDealDay = data.day
         data.contacts[i].memory.insert("\(what) for \(money(price)), day \(data.day + 1)", at: 0)
@@ -347,12 +401,20 @@ extension GameStore {
         }
         // A small deal gives little standing, so a stack of cheap packs does not buy a relationship (docs/21).
         addPoints(id, price < Balance.fairDealMinPrice ? (fair ? 1 : 0) : (fair ? 3 : 2))
+        // The bringer watches the first deal with the person that they introduced (Model/Introductions.swift).
+        let generous = playerSells.map { $0 ? price < market * (1 - Balance.generousMargin) : price > market * (1 + Balance.generousMargin) } ?? false
+        // A small deal gives the bringer nothing, like the deal points above.
+        if firstWithBringer, price >= Balance.fairDealMinPrice, generous, market > 0 { addPoints(bringer, Balance.introGenerousBringer) }
+        else if firstWithBringer, price >= Balance.fairDealMinPrice, fair { addPoints(bringer, Balance.introFairDealBringer) }
         // The player thinks better of a person after a deal: more after a fair one.
         addOpinion(id, price < Balance.fairDealMinPrice ? (fair ? 1 : 0) : (fair ? Balance.opinionFairDeal : Balance.opinionPlainDeal))
         save()
     }
 
-    func lowballed(_ id: String?) { addPoints(id, -2) }
+    func lowballed(_ id: String?) {
+        addPoints(id, -2)
+        watchedByBringer(id, penalty: true)
+    }
     func walkedAway(_ id: String?) {
         addPoints(id, -1)
         addOpinion(id, -Balance.opinionWalkAway)
@@ -558,7 +620,7 @@ extension GameStore {
             } else {
                 expired = item.untilDay < data.day
             }
-            guard expired else { continue }
+            guard expired, item.keep != true else { continue }
             data.saved.removeAll { $0.id == item.id }
             if item.accepted, let c = contact(item.contactID) {
                 addPoints(c.id, -5)
@@ -593,18 +655,18 @@ extension GameStore {
         for scam in data.scams where scam.dayFound == data.day {
             addReputation(-Balance.scamReputationCost)
             addPoints(scam.contactID, -30)
+            watchedByBringer(scam.contactID, penalty: true)
             lines.append("\(scam.sellerName) found out what the \(scam.itemName) was worth. Word is getting around.")
             if hasAccount { data.social.authenticity = max(0, data.social.authenticity - 0.1) }
         }
         let today = data.day
         data.scams.removeAll { $0.dayFound <= today }
-        // A relationship with no deal for 8 weeks fades a little each week.
-        for i in data.contacts.indices where data.contacts[i].shop == nil && data.contacts[i].points > 0 {
-            let quiet = data.day - data.contacts[i].lastDealDay
-            if data.contacts[i].lastDealDay >= 0, quiet > 56, quiet % 7 == 0 {
-                data.contacts[i].points -= 1
-            }
-        }
+        upgradeContacts()
+        lines += asksEndDay()
+        contactWantsEndDay()
+        lines += favorsEndDay()
+        lines += introductionsEndDay()
+        quietFade()
         return lines
     }
 
@@ -624,7 +686,10 @@ extension GameStore {
         return data.contacts.filter { c in
             guard !c.kind.isVendor, c.kind != .gameShop else { return false }
             let roll = r.next()
-            return show.size == .regional ? (c.atRegionalShows && roll < 0.8) : (c.atLocalShows && roll < 0.5)
+            // The older chance, kept when it is higher than the book chance: a contact in the book never comes less often.
+            let old = show.size == .regional ? (c.atRegionalShows ? 0.8 : 0) : (c.atLocalShows ? 0.5 : 0)
+            if let chance = visitChance(c) { return roll < max(chance, old) }
+            return !c.kind.isIntroduced && roll < old
         }
     }
 }
@@ -645,7 +710,7 @@ extension SavedItem {
 }
 
 extension Balance {
-    static let maxContacts = 60
+    static let maxContacts = 100
     /// The lowest standing at which a person gives their number for the contact book.
     static let registerLevel = StandingLevel.familiar
     static let wantListSize = 10

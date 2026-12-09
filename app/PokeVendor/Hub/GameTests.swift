@@ -105,6 +105,7 @@ final class GameTests {
         timed("bank", bankAccounts)
         timed("storeWebsite", storeWebsite)
         timed("storeShowcase", storeShowcase)
+        timed("burnoutLog", burnoutLog)
         timed("seasons", seasonsAndSave)
         timed("opportunities", opportunities)
         timed("boxes", boxes)
@@ -139,6 +140,12 @@ final class GameTests {
         timed("quoteShowScreens", quoteShowScreens)
         timed("quoteTotals", quoteTotals)
         timed("days", days)
+        timed("contactNetwork", contactNetwork)
+        timed("contactAsks", contactAsks)
+        timed("contactWants", contactWants)
+        timed("contactFavors", contactFavors)
+        timed("contactIntros", contactIntros)
+        timed("contactVisits", contactVisits)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
         print("TEST TIMES (ms/checks): " + times.joined(separator: ", "))
@@ -156,6 +163,837 @@ final class GameTests {
     private func ownedID() -> UUID {
         if let print = prismatic.first { store.addTestCard(print) }
         return store.data.raw.last?.id ?? UUID()
+    }
+
+    /// Contacts expansion, phase 1: specialty, influence, circles, the rip & shipper, the roster limit, the quiet rule, and
+    /// check-ins (docs/62-contacts.md).
+    private func contactNetwork() {
+        fresh()
+        store.seedContacts()
+        let people = store.data.contacts.filter { !$0.kind.isSupplier }
+        check(people.allSatisfy { $0.specialty != nil && $0.influence != nil }, "a contact has no specialty or influence")
+        let shippers = store.data.contacts.filter { $0.kind == .ripShipper }
+        check(shippers.count >= Balance.ripShipperSeed, "the roster has no rip & shippers")
+        check(shippers.allSatisfy { $0.specialty == .sealed && ($0.influence ?? 0) >= Balance.ripShipperMinInfluence }, "a rip & shipper is not sealed or not connected")
+        check(store.data.contacts.filter { $0.kind == .vintageDealer }.allSatisfy { $0.specialty == .vintage }, "a vintage dealer is not vintage")
+        check(Balance.maxContacts == 100, "the roster limit is not 100")
+        let high = (0..<2_000).filter { _ in Influence.roll(for: .collector) >= 4 }.count
+        check(high > 100 && high < 320, "tier 4 and 5 are \(high) of 2000, not about 1 in 10")
+
+        // An old save has no new fields and no rip & shippers. The upgrade fills them once.
+        store.data.contacts.removeAll { $0.kind == .ripShipper }
+        for i in store.data.contacts.indices { store.data.contacts[i].specialty = nil; store.data.contacts[i].influence = nil }
+        store.upgradeContacts()
+        store.upgradeContacts()
+        check(store.data.contacts.filter { $0.kind != .ripShipper && !$0.kind.isSupplier }.allSatisfy { $0.specialty != nil && $0.influence != nil }, "the upgrade left a gap")
+        check(store.data.contacts.filter { $0.kind == .ripShipper }.count == Balance.ripShipperSeed, "the upgrade added rip & shippers twice or not at all")
+        let plain = Contact(id: "t", name: "T", kind: .collector, points: 0, interests: [.sealed, .sealed, .vintage])
+        check(plain.specialtyValue == .sealed, "an old contact with no stored specialty did not read the interests")
+
+        // The circle: the kind's list, cut by influence.
+        let dealer = Contact(id: "d", name: "D", kind: .vintageDealer, points: 0, interests: [], influence: 1)
+        var strong = dealer
+        strong.influence = 4
+        check(!store.circle(of: dealer).contains(.graderContact) && store.circle(of: dealer).contains(.privateCollector) == false,
+              "a tier 1 contact can open a tier 2 or 3 door")
+        check(store.circle(of: strong).contains(.graderContact) && store.circle(of: strong).contains(.estateLead), "a tier 4 contact cannot open tier 3 doors")
+        var rip = strong
+        rip = Contact(id: "r", name: "R", kind: .ripShipper, points: 0, interests: [.sealed], influence: 4)
+        check(store.circle(of: rip).contains(.distributorRep), "a tier 4 rip & shipper cannot introduce a distributor rep")
+        rip.influence = 3
+        check(!store.circle(of: rip).contains(.distributorRep), "a tier 3 rip & shipper can introduce a distributor rep")
+
+        // The quiet rule.
+        guard let k = store.data.contacts.firstIndex(where: { $0.kind == .collector }) else { return check(false, "no collector") }
+        func fade(book: Bool, quietDays: Int, points: Int, deals: Int) -> Int {
+            store.data.contacts[k].registered = book
+            store.data.contacts[k].points = points
+            store.data.contacts[k].deals = deals
+            store.data.contacts[k].lastTouchDay = nil
+            store.data.contacts[k].lastDealDay = 100
+            store.data.day = 100 + quietDays
+            store.quietFade()
+            return store.data.contacts[k].points
+        }
+        check(fade(book: false, quietDays: 42, points: 50, deals: 3) == 50, "a contact outside the book faded at 6 weeks")
+        check(fade(book: false, quietDays: 49, points: 50, deals: 3) == 49, "a contact outside the book did not fade after 6 weeks")
+        check(fade(book: false, quietDays: 56, points: 50, deals: 3) == 49, "a contact outside the book did not fade each week")
+        check(fade(book: true, quietDays: 56, points: 50, deals: 3) == 50, "a contact in the book faded at 8 weeks")
+        check(fade(book: true, quietDays: 63, points: 50, deals: 3) == 50, "a contact in the book faded on week 9")
+        check(fade(book: true, quietDays: 70, points: 50, deals: 3) == 49, "a contact in the book did not fade 2 weeks after 8")
+        check(fade(book: false, quietDays: 70, points: Balance.quietFloor, deals: 3) == Balance.quietFloor, "a contact went below Familiar by fading")
+        check(fade(book: false, quietDays: 70, points: 5, deals: 3) == 5, "a betrayal below the floor faded again")
+        check(fade(book: false, quietDays: 70, points: 5, deals: 0) == 4, "a contact with no deal did not fade below the floor")
+
+        // A check-in resets the quiet clock, costs 15 minutes, and gives no points and no deal.
+        store.data.contacts[k].registered = true
+        store.data.contacts[k].points = 50
+        store.data.contacts[k].deals = 3
+        store.data.contacts[k].lastDealDay = 30
+        store.data.contacts[k].lastTouchDay = nil
+        store.data.day = 100
+        store.data.hour = 8
+        let id = store.data.contacts[k].id
+        // The setup must fade with no check-in: 10 quiet weeks in the book.
+        store.quietFade()
+        check(store.data.contacts[k].points == 49, "the check-in setup does not fade without a check-in")
+        store.data.contacts[k].points = 50
+        check(store.checkIn(id), "a check-in with a book contact failed")
+        check(abs(store.data.hour - 8.25) < 0.01, "a check-in did not cost 15 minutes")
+        check(store.data.contacts[k].lastTouchDay == 100 && store.data.contacts[k].lastDealDay == 30 && store.data.contacts[k].deals == 3, "a check-in counted as a deal")
+        check(store.data.contacts[k].points == 50, "a check-in gave points")
+        check(store.data.contacts[k].quietDays(today: 100) == 0, "a check-in did not reset the quiet clock")
+        store.quietFade()
+        check(store.data.contacts[k].points == 50, "a contact faded the day after a check-in")
+        check(!store.checkIn(id), "a second check-in in the same week worked")
+        store.data.day = 100 + Balance.checkInCooldownDays
+        store.data.hour = 8
+        check(store.checkIn(id), "a check-in after 7 days failed")
+        store.data.contacts[k].registered = false
+        store.data.day += Balance.checkInCooldownDays
+        check(!store.checkIn(id), "a check-in with a contact outside the book worked")
+
+        // Search, filters, and sort (phase 2).
+        var all = store.data.contacts.filter { !$0.kind.isSupplier }
+        func ids(_ f: ContactFilter) -> Set<String> { Set(store.filtered(all, by: f).map(\.id)) }
+        check(ids(ContactFilter()) == Set(all.map(\.id)), "an empty filter dropped a contact")
+        let target = all[all.count / 2]
+        var f = ContactFilter()
+        f.search = target.name.lowercased()
+        check(ids(f).contains(target.id) && ids(f).allSatisfy { id in all.first { $0.id == id }.map { $0.name.localizedCaseInsensitiveContains(target.name) || $0.kind.label.localizedCaseInsensitiveContains(target.name) || $0.interests.contains { $0.label.localizedCaseInsensitiveContains(target.name) } || $0.memory.joined().localizedCaseInsensitiveContains(target.name) } == true }, "the name search is wrong")
+        f.search = "zzzz no such"
+        check(ids(f).isEmpty, "a search with no match returned contacts")
+        if let w = all.first(where: { !$0.interests.isEmpty }) {
+            f.search = w.interests[0].label
+            check(ids(f).contains(w.id), "the interest search missed a contact")
+        }
+        store.data.contacts[k].memory = ["Rayquaza VMAX for $40, day 3"]
+        all = store.data.contacts.filter { !$0.kind.isSupplier }
+        let noted = store.data.contacts[k]
+        f.search = "rayquaza vmax"
+        check(ids(f).contains(noted.id), "the memory search missed a note")
+        f.search = "umbreon rayquaza vmax"
+        check(!ids(f).contains(noted.id) || noted.interests.contains { $0.label == "Umbreon" }, "the search did not need every word")
+        f = ContactFilter()
+        f.specialty = .vintage
+        check(!ids(f).isEmpty && ids(f).allSatisfy { id in all.first { $0.id == id }?.specialtyValue == .vintage }, "the specialty filter is wrong")
+        f = ContactFilter()
+        f.kind = .ripShipper
+        check(ids(f) == Set(all.filter { $0.kind == .ripShipper }.map(\.id)) && !ids(f).isEmpty, "the kind filter is wrong")
+        f = ContactFilter()
+        f.influence = 1
+        check(!ids(f).isEmpty && ids(f).allSatisfy { id in all.first { $0.id == id }?.influenceTier == 1 }, "the influence filter is wrong")
+        store.data.contacts[k].points = 95
+        all = store.data.contacts.filter { !$0.kind.isSupplier }
+        f = ContactFilter()
+        f.level = .friend
+        check(ids(f).contains(noted.id) && ids(f).allSatisfy { store.level($0) == .friend }, "the level filter is wrong")
+        f.kind = .trader
+        check(!ids(f).contains(noted.id), "two filters did not both apply")
+        f = ContactFilter()
+        check(store.filtered(all, by: f).first?.id == store.data.contacts[k].id || store.points(of: store.filtered(all, by: f)[0]) >= 95, "the level sort did not put the top level first")
+        f.sort = .influence
+        let tiers = store.filtered(all, by: f).map(\.influenceTier)
+        check(tiers == tiers.sorted(by: >), "the influence sort is not high to low")
+        store.data.contacts[k].lastDealDay = 9_999
+        f.sort = .lastDeal
+        check(store.filtered(all.map { _ in store.data.contacts[k] } + all, by: f).first?.lastDealDay == 9_999, "the last deal sort did not put the newest first")
+        check(f.isActive == false && { var g = f; g.search = "x"; return g.isActive }(), "the filter active flag is wrong")
+
+        // A game shop cannot be checked in with: its decay reads its own visit day.
+        if let shop = store.data.contacts.firstIndex(where: { $0.shop != nil }) {
+            store.data.contacts[shop].registered = true
+            check(!store.canCheckIn(store.data.contacts[shop]), "a check-in with a game shop was allowed")
+        }
+        // A person that a contact brought keeps Familiar, even with no deal and a check-in clock.
+        store.data.day = 100
+        store.data.contacts.append(Contact(id: "kf", name: "Kept", kind: .collector, points: 10, interests: [], registered: true,
+                                           specialty: .vintage, influence: 1, lastTouchDay: 30, bringerID: "x"))
+        store.data.contacts.append(Contact(id: "kd", name: "Idle", kind: .collector, points: 10, interests: [], specialty: .vintage,
+                                           influence: 1, lastTouchDay: 30, bringerID: "x"))
+        store.data.contacts.append(Contact(id: "kb", name: "Booked", kind: .collector, points: 10, interests: [], registered: true,
+                                           specialty: .vintage, influence: 1, lastTouchDay: 30, bringerID: "x"))
+        store.quietFade()
+        check(store.data.contacts.first { $0.id == "kf" }?.points == 10, "a brought person fell below Familiar")
+        check(!store.data.contacts.contains { $0.id == "kd" }, "an idle friend outside the book did not leave")
+        check(store.data.contacts.contains { $0.id == "kb" }, "an idle friend in the book left")
+        store.data.contacts.removeAll { $0.id == "kf" || $0.id == "kb" }
+    }
+
+    /// Contacts expansion, phase 3: ask a contact to find a card (docs/62-contacts.md, part 1b).
+    private func contactAsks() {
+        fresh()
+        store.seedContacts()
+        guard let vSlug = Balance.vintageSets.first, let mSlug = Balance.modernSets.first,
+              let vPrint = SetLibrary.set(vSlug).prints.first(where: { ($0.market ?? 0) > 5 && ($0.market ?? 0) < 90 }),
+              let mPrint = SetLibrary.set(mSlug).prints.first(where: { ($0.market ?? 0) > 5 && ($0.market ?? 0) < 90 })
+        else { return check(false, "no prints for the ask test") }
+        func make(_ id: String, _ kind: ContactKind, _ spec: Specialty, _ interests: [Interest], points: Int = 40, book: Bool = true) {
+            store.data.contacts.removeAll { $0.id == id }
+            store.data.contacts.append(Contact(id: id, name: "Ask " + id, kind: kind, points: points, interests: interests,
+                                               registered: book, specialty: spec, influence: 1))
+        }
+        make("av", .vintageDealer, .vintage, [.vintage])
+        make("am", .modernDealer, .modern, [.set(mSlug)])
+        make("as", .shopBooth, .sealed, [.sealed])
+        func contact(_ id: String) -> Contact { store.data.contacts.first { $0.id == id }! }
+
+        // The fit: specialty, then interest, then off.
+        check(contact("av").fit(print: vPrint, slug: vSlug) == .specialty, "a vintage card is not a vintage dealer's specialty")
+        check(contact("av").fit(print: mPrint, slug: mSlug) == .off, "a modern card is not off for a vintage dealer")
+        check(contact("as").fit(print: vPrint, slug: vSlug) == .interest || contact("as").fit(print: vPrint, slug: vSlug) == .off, "a sealed contact has a specialty fit for a single")
+        make("ai", .collector, .modern, [.vintage])
+        check(contact("ai").fit(print: vPrint, slug: vSlug) == .interest, "an interest in vintage did not give an interest fit")
+        check(store.chance(fit: .specialty, level: .familiar) == 0.5 && abs(store.chance(fit: .specialty, level: .friend) - 0.8) < 0.001, "the specialty chance is wrong")
+        check(store.chance(fit: .interest, level: .familiar) == 0.25 && abs(store.chance(fit: .interest, level: .trusted) - 0.35) < 0.001, "the interest chance is wrong")
+        check(store.chance(fit: .off, level: .friend) == 0.05, "the off chance is wrong")
+
+        // Sending an ask.
+        let src = AskSource.order(UUID())
+        let req = AskRequest(print: vPrint, slug: vSlug, source: src, deadline: store.day + 9)
+        check(store.askContact("av", for: req) != nil, "an ask to a book contact did not send")
+        check(store.askContact("av", for: req) == nil, "a second ask for the same request sent")
+        guard let sent = store.pendingAsk(for: src) else { return check(false, "the ask is not pending") }
+        check(sent.fit == .specialty && (1...3).contains(sent.answerDay - sent.sentDay), "a specialty ask has the wrong answer time")
+        make("off", .collector, .modern, [.pokemon("zzzz")], book: false)
+        check(store.askContact("off", for: AskRequest(print: vPrint, slug: vSlug, source: .order(UUID()), deadline: 99)) == nil, "an ask went to a contact outside the book")
+        // The 3rd ask to one contact in 7 days costs 1.
+        let before = contact("av").points
+        store.askContact("av", for: AskRequest(print: vPrint, slug: vSlug, source: .order(UUID()), deadline: 99))
+        check(contact("av").points == before, "the 2nd ask in a week cost a point")
+        store.askContact("av", for: AskRequest(print: vPrint, slug: vSlug, source: .order(UUID()), deadline: 99))
+        check(contact("av").points == before - 1, "the 3rd ask in a week did not cost a point")
+
+        // Answers. The roll is stored with the ask, so the test sets it.
+        func answer(_ id: String, fit: AskFit, found: Bool, print: CardPrint, slug: String) -> (lines: [String], ask: ContactAsk) {
+            let ask = ContactAsk(contactID: id, print: print, slug: slug, source: .order(UUID()), sentDay: store.day - 1, answerDay: store.day, fit: fit, found: found)
+            store.data.asks.append(ask)
+            return (store.asksEndDay(), ask)
+        }
+        var p0 = contact("am").points
+        var r = answer("am", fit: .specialty, found: false, print: mPrint, slug: mSlug)
+        check(contact("am").points == p0 && r.lines.contains { $0.contains("no luck") }, "a specialty miss cost something or said nothing")
+        r = answer("am", fit: .interest, found: false, print: mPrint, slug: mSlug)
+        check(contact("am").points == p0, "an interest miss cost something")
+        r = answer("am", fit: .off, found: false, print: vPrint, slug: vSlug)
+        check(contact("am").points == p0 - Balance.askOffPenalty && r.lines.contains { $0.contains("Why would I have") }, "an off-fit ask did not cost 3 and get the answer")
+        let msgs = store.data.messages.count
+        // A found card: a message with the market price less the level bonus.
+        p0 = contact("am").points
+        r = answer("am", fit: .specialty, found: true, print: mPrint, slug: mSlug)
+        guard let offer = store.data.messages.last, store.data.messages.count == msgs + 1 else { return check(false, "a found card sent no message") }
+        let market = mPrint.market ?? 0
+        let bonus = StandingLevel(points: p0).priceBonus
+        check(offer.kind == .offersCard && offer.askID == r.ask.id && offer.contactID == "am" && offer.fake == nil, "the offer is not a plain card offer from the contact")
+        check(abs(offer.price - ShowSession.round(market * (1 - bonus))) < 0.01, "the offer price is not the market price less the level bonus")
+        check(offer.expiresDay == store.day + Balance.askOfferDays, "the offer waits the wrong number of days")
+        let cash = store.cash
+        let deals = contact("am").deals
+        store.acceptMessage(offer.id)
+        check(abs(cash - store.cash - offer.price) < 0.01, "buying the found card did not cost the offer price")
+        check(contact("am").points == p0 + 1 && contact("am").deals == deals + 1 && contact("am").lastDealDay == store.day, "buying a specialty find did not give +1 and a deal")
+        check(store.data.asks.first { $0.id == r.ask.id }?.boughtDay == store.day, "the ask does not know that the card was bought")
+        let p1 = contact("ai").points
+        r = answer("ai", fit: .interest, found: true, print: vPrint, slug: vSlug)
+        if let o = store.data.messages.last { store.acceptMessage(o.id) }
+        check(contact("ai").points == p1, "buying an interest find changed the relationship")
+        // A found card can come after the request ended.
+        let late = ContactAsk(contactID: "am", print: mPrint, slug: mSlug, source: .order(UUID()), sentDay: store.day - 9, answerDay: store.day, fit: .specialty, found: true)
+        store.data.asks.append(late)
+        let n = store.data.messages.count
+        _ = store.asksEndDay()
+        check(store.data.messages.count == n + 1, "a late answer sent no offer")
+        check(store.data.asks.first { $0.id == late.id }?.resolved == true, "an ask stayed open after its answer day")
+
+        // One find per request: after a find, the player cannot ask again. A removed contact drops open asks.
+        let done = AskSource.order(UUID())
+        store.data.asks.append(ContactAsk(contactID: "am", print: mPrint, slug: mSlug, source: done, sentDay: store.day - 3, answerDay: store.day - 1,
+                                          fit: .specialty, found: true, resolved: true))
+        check(!store.canAsk(done) && store.askContact("av", for: AskRequest(print: mPrint, slug: mSlug, source: done, deadline: 99)) == nil, "an ask went out after a find")
+        let open = AskSource.order(UUID())
+        store.data.asks.append(ContactAsk(contactID: "am", print: mPrint, slug: mSlug, source: open, sentDay: store.day, answerDay: store.day + 2, fit: .specialty, found: true))
+        store.unregister("am")
+        check(!store.data.asks.contains { $0.source == open }, "a removed contact kept an open ask")
+
+        // A real message request, with a contact picked from the book.
+        let m = DirectMessage(kind: .lookingFor, sender: "@t", day: store.day, expiresDay: store.day + 8, text: "", price: 20, limit: 20, print: vPrint, slug: vSlug)
+        store.data.messages.append(m)
+        check(store.askContact("av", for: AskRequest(print: vPrint, slug: vSlug, source: .message(m.id), deadline: m.expiresDay)) != nil
+              && store.pendingAsk(for: .message(m.id)) != nil, "a message request could not be asked")
+        // The ask list in the save round-trips.
+        if let data = try? JSONEncoder().encode(store.data), let back = try? JSONDecoder().decode(GameData.self, from: data) {
+            check(back.asks.count == store.data.asks.count, "the asks did not survive a save")
+        } else { check(false, "the save did not encode") }
+    }
+
+    /// Contacts expansion, phase 4: contact wants and matchmaking (docs/62-contacts.md, part 5).
+    private func contactWants() {
+        fresh()
+        store.seedContacts()
+        check(store.data.contacts.filter { !$0.kind.isSupplier }.allSatisfy { $0.wants != nil }, "a contact has no want list")
+        check(store.data.contacts.contains { !$0.openWants.isEmpty }, "no contact started with a want")
+        check(store.data.contacts.allSatisfy { $0.openWants.count <= Balance.wantMax }, "a contact has more than 2 wants")
+        guard let slug = Balance.modernSets.first, let print = SetLibrary.set(slug).prints.first(where: { ($0.market ?? 0) > 5 && !["Common", "Uncommon"].contains($0.rarity) })
+        else { return check(false, "no print for the want test") }
+        store.data.contacts.removeAll { $0.id == "w1" || $0.id == "w2" }
+        store.data.contacts.append(Contact(id: "w1", name: "Wanter", kind: .collector, points: 40, interests: [], registered: true, specialty: .modern, influence: 1, wants: []))
+        store.data.contacts.append(Contact(id: "w2", name: "Seller", kind: .collector, points: 40, interests: [], registered: true, specialty: .modern, influence: 1, wants: []))
+        func item(_ name: String, _ slug: String, grade: SlabGrade? = nil, market: Double = 100, image: String? = nil) -> ShowItem {
+            ShowItem(id: UUID(), kind: .card, name: name, detail: "", market: market, image: image, condition: nil, graded: grade != nil, setSlug: slug, grade: grade)
+        }
+        func contact(_ id: String) -> Contact { store.data.contacts.first { $0.id == id }! }
+        func setWants(_ w: [ContactWant]) { if let k = store.data.contacts.firstIndex(where: { $0.id == "w1" }) { store.data.contacts[k].wants = w } }
+        let slab = SlabGrade(company: .psa, grade: 10)
+        let want = ContactWant(name: print.name, setSlug: slug, sealed: false, grade: slab, expiresDay: store.day + 10)
+        check(want.label == "PSA 10 \(print.name)", "a want label is wrong: \(want.label)")
+        check(want.matches(item(print.name, slug, grade: slab)) && !want.matches(item(print.name, slug)) && !want.matches(item(print.name, slug, grade: SlabGrade(company: .psa, grade: 9)))
+              && !want.matches(item("Other", slug, grade: slab)), "a graded want matched the wrong item")
+        check(ContactWant(name: print.name, setSlug: nil, sealed: false, grade: nil, expiresDay: 99).matches(item(print.name, "any-set")), "an open want did not match any set")
+        // A want names one print: another print with the same name in the same set does not fill it.
+        let exact = ContactWant(name: print.name, setSlug: slug, sealed: false, image: "a.png", grade: nil, expiresDay: 99)
+        check(exact.matches(item(print.name, slug, image: "a.png")) && !exact.matches(item(print.name, slug, image: "b.png")) && !exact.matches(item(print.name, slug)),
+              "a want matched another print with the same name")
+        var printA = print, printB = print
+        printA.image = "a.png"
+        printB.image = "b.png"
+        check(!exact.matches(VendorGoods.single(printB, slug: slug, condition: .packFresh())) && exact.matches(VendorGoods.single(printA, slug: slug, condition: .packFresh())),
+              "a want matched another print in the buy hint")
+
+        // A fair sale fills the want: +4 on top of nothing here, because only fillWants runs.
+        setWants([want])
+        var p0 = contact("w1").points
+        check(store.fillWants(contactID: "w1", items: [item("Other", slug)], price: 100, market: 100) == nil && contact("w1").openWants.count == 1, "an item that does not match filled a want")
+        check(store.fillWants(contactID: "w1", items: [item(print.name, slug, grade: slab)], price: 115, market: 100) != nil, "a fair sale did not fill the want")
+        check(contact("w1").points == p0 + Balance.wantFillPoints && contact("w1").openWants.isEmpty, "a fair fill did not give +4 and end the want")
+        // A price above 115% fills it with no bonus.
+        setWants([want])
+        p0 = contact("w1").points
+        store.fillWants(contactID: "w1", items: [item(print.name, slug, grade: slab)], price: 120, market: 100)
+        check(contact("w1").points == p0 && contact("w1").openWants.isEmpty, "a price above 115% gave the bonus or kept the want")
+        check(store.fillWants(contactID: nil, items: [item(print.name, slug, grade: slab)], price: 1, market: 1) == nil, "a sale to nobody filled a want")
+
+        // Wants end after their last day, and new ones come.
+        setWants([ContactWant(name: print.name, setSlug: slug, sealed: false, grade: nil, expiresDay: store.day - 1), want])
+        store.contactWantsEndDay()
+        check(!contact("w1").openWants.contains { $0.expiresDay < store.day } && contact("w1").openWants.contains { $0.id == want.id }, "an old want stayed, or a live one ended")
+        var made = 0
+        for _ in 0..<300 { if store.makeWant(for: contact("w1")) != nil { made += 1 } }
+        check(made > 250, "a modern contact could not make a want: \(made) of 300")
+        if let w = store.makeWant(for: contact("w1")) { check((14...21).contains(w.expiresDay - store.day) && !w.sealed, "a new want has the wrong length or kind") }
+        store.data.contacts.append(Contact(id: "w3", name: "Boxer", kind: .shopBooth, points: 40, interests: [.sealed], registered: true, specialty: .sealed, influence: 1, wants: []))
+        check(store.makeWant(for: contact("w3"))?.sealed == true, "a sealed contact wants a card")
+        store.data.contacts.append(Contact(id: "w4", name: "Slabber", kind: .modernDealer, points: 40, interests: [], registered: true, specialty: .graded, influence: 1, wants: []))
+        check(store.makeWant(for: contact("w4"))?.grade != nil, "a graded contact wants a raw card")
+
+        // Matchmaking: buying what another contact wants says so.
+        for i in store.data.contacts.indices where store.data.contacts[i].id != "w1" { store.data.contacts[i].wants = [] }
+        setWants([ContactWant(name: print.name, setSlug: slug, sealed: false, grade: nil, expiresDay: store.day + 5)])
+        let logs = store.data.activity.count
+        store.matchmakingHint(goods: .single(print, slug: slug, condition: .packFresh()), from: "w2")
+        check(store.data.activity.count == logs + 1, "buying a wanted card gave no hint")
+        store.matchmakingHint(goods: .single(print, slug: slug, condition: .packFresh()), from: "w1")
+        check(store.data.activity.count == logs + 1, "the seller got a hint about their own card")
+        check(store.wanters(of: .single(print, slug: slug, condition: .packFresh()), except: "w2").first?.contact.id == "w1", "the wanter was not found")
+        check(store.bookWants.contains { $0.contact.id == "w1" }, "the book wants list missed a want")
+        // The filter, and a check-in that names a want.
+        var f = ContactFilter()
+        f.hasWant = true
+        let all = store.data.contacts.filter { !$0.kind.isSupplier }
+        check(store.filtered(all, by: f).allSatisfy { !$0.openWants.isEmpty } && store.filtered(all, by: f).contains { $0.id == "w1" } && f.isActive, "the has a want filter is wrong")
+        // A save keeps the wants.
+        if let data = try? JSONEncoder().encode(store.data), let back = try? JSONDecoder().decode(GameData.self, from: data) {
+            check(back.contacts.first { $0.id == "w1" }?.openWants.count == 1, "a want did not survive a save")
+        } else { check(false, "the save did not encode") }
+    }
+
+    /// Contacts expansion, phase 5: favors and owed favors (docs/62-contacts.md, part 2).
+    private func contactFavors() {
+        fresh()
+        store.seedContacts()
+        guard let slug = Balance.modernSets.first,
+              let print = SetLibrary.set(slug).prints.first(where: { ($0.market ?? 0) > 5 && !["Common", "Uncommon"].contains($0.rarity) })
+        else { return check(false, "no print for the favor test") }
+        // One trusted contact only, so the limits are easy to read.
+        for i in store.data.contacts.indices { store.data.contacts[i].registered = false }
+        store.data.contacts.removeAll { $0.id == "f1" }
+        let want = ContactWant(name: print.name, setSlug: slug, sealed: false, grade: nil, expiresDay: store.day + 30)
+        store.data.contacts.append(Contact(id: "f1", name: "Favor Fan", kind: .modernDealer, points: 70, interests: [], registered: true,
+                                           specialty: .modern, influence: 1, wants: [want]))
+        func contact() -> Contact { store.data.contacts.first { $0.id == "f1" }! }
+        func setContact(_ change: (inout Contact) -> Void) { if let k = store.data.contacts.firstIndex(where: { $0.id == "f1" }) { change(&store.data.contacts[k]) } }
+        store.addTestProduct(SetLibrary.catalog.first { $0.kind == "Booster box" && $0.market > 20 }?.id ?? "")
+        store.testFollowers(10)
+
+        // The kinds a contact can ask.
+        var kinds: Set<FavorKind> = []
+        for _ in 0..<400 { if let f = store.newFavor(for: contact()) { kinds.insert(f.kind) } }
+        check(kinds.isSuperset(of: [.findThis, .lendProduct, .pickUp, .vouch]), "the favor kinds are missing: \(kinds)")
+        if let f = (0..<200).compactMap({ _ in store.newFavor(for: contact()) }).first(where: { $0.kind == .findThis }) {
+            check(f.print?.name == print.name && (f.price ?? 0) > 0 && f.dueDay == store.day + Balance.favorFindDays, "a find favor has wrong fields")
+        }
+        if let f = (0..<200).compactMap({ _ in store.newFavor(for: contact()) }).first(where: { $0.kind == .pickUp }) {
+            check(f.place != nil, "a pick-up favor has no place")
+        }
+
+        // The limits: 1 new favor in 7 days, and 1 open favor for each contact.
+        store.data.favors = []
+        var made = 0
+        for _ in 0..<400 where store.data.favors.isEmpty { _ = store.favorsEndDay(); made += 1 }
+        check(store.data.favors.count == 1 && store.data.favors[0].state == .offered, "a trusted contact never asked a favor in \(made) days")
+        for _ in 0..<100 { _ = store.favorsEndDay() }
+        check(store.data.favors.count == 1, "a second favor came before the first ended")
+        // A no removes the favor, but not the 7 day gap.
+        store.data.favors = []
+        store.data.lastFavorAskDay = store.day
+        for _ in 0..<150 { _ = store.favorsEndDay() }
+        check(store.data.favors.isEmpty, "a favor came inside the 7 day gap after a no")
+        store.data.lastFavorAskDay = nil
+        store.data.favors = []
+        setContact { $0.points = 20 }
+        for _ in 0..<300 { _ = store.favorsEndDay() }
+        check(store.data.favors.isEmpty, "a contact below Trusted asked a favor")
+        setContact { $0.points = 70 }
+        store.data.favors = []
+
+        // No is safe.
+        func offer(_ kind: FavorKind, due: Int? = nil, state: FavorState = .offered) -> Favor {
+            var f = Favor(contactID: "f1", kind: kind, askedDay: store.day, dueDay: due ?? store.day + 4, state: state)
+            f.print = print; f.slug = slug; f.price = 50; f.place = .store(.target); f.showID = UUID(); f.showName = "Test Show"
+            store.data.favors.append(f)
+            return f
+        }
+        var f = offer(.pickUp)
+        var p0 = contact().points
+        store.answerFavor(f.id, yes: false)
+        check(store.favor(f.id) == nil && contact().points == p0, "saying no cost something or kept the favor")
+
+        // Yes, and done in time: +6 and an owed favor.
+        f = offer(.pickUp)
+        store.answerFavor(f.id, yes: true)
+        check(store.favor(f.id)?.state == .accepted, "a yes did not accept the favor")
+        store.data.hour = 8
+        p0 = contact().points
+        store.completeFavor(f.id)
+        check(store.favor(f.id)?.state == .done && contact().points == p0 + Balance.favorDonePoints && contact().owedFavor == true, "a done favor did not give +6 and an owed favor")
+        check(store.data.hour > 8, "the pick-up trip cost no time")
+
+        // Yes, and missed: -8, and the contact remembers.
+        f = offer(.pickUp, due: store.day - 1, state: .accepted)
+        p0 = contact().points
+        let lines = store.favorsEndDay()
+        check(store.favor(f.id)?.state == .failed && contact().points == p0 - Balance.favorMissPenalty && contact().missedFavorDay == store.day && !lines.isEmpty, "a missed favor did not cost 8 and stay on the card")
+        // An offer that nobody answered ends with no cost.
+        f = offer(.pickUp, due: store.day - 1)
+        p0 = contact().points
+        _ = store.favorsEndDay()
+        check(store.favor(f.id) == nil && contact().points == p0, "an unanswered offer cost something or stayed")
+
+        // Find me this: the card goes for the price.
+        f = offer(.findThis, state: .accepted)
+        check(store.completeFavor(f.id) == "You do not have the card." && store.favor(f.id)?.state == .accepted, "a find favor finished with no card")
+        store.addTestCard(print, slug: slug)
+        // A played copy is worth less: the contact pays market for the copy, up to the price in the favor.
+        if let k = store.data.raw.indices.last { store.data.raw[k].condition = .played() }
+        let expectPay = min(50.0, ShowSession.round(store.data.raw.last?.market ?? 0))
+        let cash = store.cash
+        store.completeFavor(f.id)
+        check(store.favor(f.id)?.state == .done && abs(store.cash - cash - expectPay) < 0.01, "a find favor did not pay market for the copy: expected \(expectPay)")
+        check(!store.data.raw.contains { $0.print.name == print.name && $0.setSlug == slug && $0.status == nil }, "the card stayed in the stock after the favor")
+
+        // Lend me product: the item leaves, then comes back or is paid for.
+        let sealedBefore = store.data.sealed.count
+        f = offer(.lendProduct)
+        if sealedBefore > 0 {
+            store.answerFavor(f.id, yes: true)
+            check(store.data.sealed.count == sealedBefore - 1 && store.favor(f.id)?.state == .done && store.favor(f.id)?.lent != nil, "a lend favor did not take the item and finish")
+            let back = store.favor(f.id)?.returnDay ?? 0
+            check(back == store.day + Balance.favorLendDays, "the lent item comes back on the wrong day")
+            store.data.day = back
+            let c1 = store.cash
+            _ = store.favorsEndDay()
+            check(store.favor(f.id)?.settled == true && (store.data.sealed.count == sealedBefore || store.cash > c1), "a lent item neither came back nor paid")
+            // It settles once.
+            let sealedAfter = store.data.sealed.count, cashAfter = store.cash
+            _ = store.favorsEndDay()
+            check(store.data.sealed.count == sealedAfter && abs(store.cash - cashAfter) < 0.01, "a lent item settled twice")
+        } else { check(false, "no sealed product for the lend favor") }
+
+        // Vouch: a contact that the player rates poorly costs trust.
+        f = offer(.vouch, state: .accepted)
+        setContact { $0.opinion = 10 }
+        let trust = store.data.social.authenticity
+        store.completeFavor(f.id)
+        check(abs(store.data.social.authenticity - (trust - Balance.favorVouchTrust)) < 0.001, "a post for a bad record cost no trust")
+        f = offer(.vouch, state: .accepted)
+        setContact { $0.opinion = 80 }
+        let trust2 = store.data.social.authenticity
+        store.completeFavor(f.id)
+        check(abs(store.data.social.authenticity - trust2) < 0.001 && store.favor(f.id)?.state == .done, "a post for a good contact cost trust")
+
+        // Watch my table: the favor is found by contact and show.
+        f = offer(.watchTable, state: .accepted)
+        check(store.watchFavor(contactID: "f1", showID: f.showID)?.id == f.id && store.watchFavor(contactID: "f1", showID: UUID()) == nil, "the watch favor lookup is wrong")
+        p0 = contact().points
+        store.completeFavor(f.id)
+        check(store.favor(f.id)?.state == .done && contact().points == p0 + Balance.favorDonePoints, "a watch favor did not finish")
+
+        // The calendar shows an open favor on its last day.
+        f = offer(.pickUp, due: store.day + 3)
+        check(store.calendarEntries(day: store.day + 3).contains { $0.kind == .favor }, "the calendar has no favor entry")
+
+        // The owed favor: one ask with no loss for a poor fit.
+        setContact { $0.owedFavor = true; $0.specialty = .vintage; $0.interests = [.vintage] }
+        let req = AskRequest(print: print, slug: slug, source: .order(UUID()), deadline: store.day + 9)
+        store.askContact("f1", for: req, useOwed: true)
+        check(contact().owedFavor == false && store.pendingAsk(for: req.source)?.noPenalty == true, "an ask did not spend the owed favor")
+        setContact { $0.points = 70 }
+        store.data.asks[store.data.asks.count - 1] = ContactAsk(contactID: "f1", print: print, slug: slug, source: req.source, sentDay: store.day - 1,
+                                                                 answerDay: store.day, fit: .off, found: false, noPenalty: true)
+        _ = store.asksEndDay()
+        check(contact().points == 70, "a free off-fit ask still cost the relationship")
+        let req2 = AskRequest(print: print, slug: slug, source: .order(UUID()), deadline: store.day + 9)
+        store.askContact("f1", for: req2, useOwed: true)
+        check(store.pendingAsk(for: req2.source)?.noPenalty == nil, "an ask with no owed favor got the free pass")
+
+        // The owed favor: a hold that does not run out.
+        // The owed favor covers a poor choice only: a specialty ask keeps it.
+        setContact { $0.owedFavor = true; $0.specialty = .modern; $0.interests = [] }
+        let goodAsk = AskRequest(print: print, slug: slug, source: .order(UUID()), deadline: store.day + 9)
+        store.askContact("f1", for: goodAsk, useOwed: true)
+        check(contact().owedFavor == true && store.pendingAsk(for: goodAsk.source)?.fit == .specialty && store.pendingAsk(for: goodAsk.source)?.noPenalty == nil,
+              "a specialty ask spent the owed favor")
+        setContact { $0.owedFavor = true }
+        let held = SavedItem(contactID: "f1", goods: .single(print, slug: slug, condition: .packFresh()), price: 10, market: 10, untilDay: store.day - 1, showID: nil, accepted: true)
+        let other = SavedItem(contactID: "f1", goods: .single(print, slug: slug, condition: .packFresh()), price: 10, market: 10, untilDay: store.day - 1, showID: nil, accepted: true)
+        store.data.saved = [held, other]
+        check(store.keepHold(held.id) && contact().owedFavor == false && !store.keepHold(other.id), "an owed favor did not keep one hold")
+        _ = store.relationshipsEndDay()
+        check(store.data.saved.contains { $0.id == held.id } && !store.data.saved.contains { $0.id == other.id }, "a kept hold ran out, or an old hold stayed")
+
+        // A hold at a show cannot be kept: it is only for that show.
+        setContact { $0.owedFavor = true }
+        let showHold = SavedItem(contactID: "f1", goods: .single(print, slug: slug, condition: .packFresh()), price: 10, market: 10, untilDay: store.day + 5, showID: UUID(), accepted: true)
+        store.data.saved = [showHold]
+        check(!store.keepHold(showHold.id) && contact().owedFavor == true, "a show hold was kept")
+
+        // A save keeps the favors.
+        if let data = try? JSONEncoder().encode(store.data), let back = try? JSONDecoder().decode(GameData.self, from: data) {
+            check(back.favors.count == store.data.favors.count && back.contacts.first { $0.id == "f1" }?.missedFavorDay == store.data.contacts.first { $0.id == "f1" }?.missedFavorDay, "the favors did not survive a save")
+        } else { check(false, "the save did not encode") }
+    }
+
+    /// Contacts expansion, phase 6: introductions (docs/62-contacts.md, part 3).
+    private func contactIntros() {
+        fresh()
+        store.seedContacts()
+        store.data.day = 100
+        for i in store.data.contacts.indices { store.data.contacts[i].registered = false }
+        func add(_ id: String, _ kind: ContactKind, points: Int, influence: Int, owed: Bool = false) {
+            store.data.contacts.removeAll { $0.id == id }
+            store.data.contacts.append(Contact(id: id, name: "Intro " + id, kind: kind, points: points, interests: [], registered: true,
+                                               specialty: .vintage, influence: influence, owedFavor: owed ? true : nil))
+        }
+        func contact(_ id: String) -> Contact { store.data.contacts.first { $0.id == id }! }
+        add("ib", .vintageDealer, points: 95, influence: 4, owed: true)
+
+        // The odds of the first meeting.
+        store.data.reputation = 0
+        let base = store.meetingOdds(bringer: nil)
+        check(abs(base.good - 0.6) < 0.001 && abs(base.fine - 0.3) < 0.001 && abs(base.cold - 0.1) < 0.001, "the base odds are not 60/30/10")
+        let withFriend = store.meetingOdds(bringer: contact("ib"))
+        check(withFriend.good > base.good && abs(withFriend.good + withFriend.fine + withFriend.cold - 1) < 0.0001, "a friend as bringer did not raise the odds")
+        store.data.reputation = 700
+        check(store.meetingOdds(bringer: nil).good > base.good, "a better reputation did not raise the odds")
+        store.data.reputation = 0
+        var counts: [FirstMeeting: Int] = [:]
+        for _ in 0..<4_000 { counts[store.rollMeeting(bringer: nil), default: 0] += 1 }
+        check(abs(Double(counts[.good] ?? 0) / 4_000 - 0.6) < 0.05 && abs(Double(counts[.cold] ?? 0) / 4_000 - 0.1) < 0.04, "the first meeting rolls are off: \(counts)")
+
+        // Each person kind: the contact, the start points, and the offer.
+        let cold = store.introduce(.privateCollector, by: "ib", result: .cold)
+        check(cold?.points == 0 && cold?.firstMeeting == .cold && cold?.bringerID == "ib" && cold?.registered == nil, "a cold meeting made the wrong contact")
+        check(!store.data.messages.contains { $0.contactID == cold?.id }, "a cold meeting made an offer")
+        let fine = store.introduce(.privateCollector, by: "ib", result: .fine)
+        check(fine?.points == Balance.introStartFine && fine?.kind == .privateCollector && !(fine?.atLocalShows ?? true), "a fine meeting made the wrong contact")
+        let msgs = store.data.messages.count
+        let good = store.introduce(.privateCollector, by: "ib", result: .good)
+        check(good?.points == Balance.introStartGood, "a good meeting did not start at Familiar")
+        guard let good, let offer = store.data.messages.last(where: { $0.contactID == good.id }), let lot = offer.lot, store.data.messages.count > msgs
+        else { return check(false, "a good private collector made no lot offer") }
+        check(abs(offer.price - ShowSession.round(max(5, lot.dealValue * Balance.introCollectorGood))) < 0.01, "the private collector price is wrong")
+        let cash = store.cash, itemsBefore = store.data.raw.count + store.data.slabs.count + store.data.sealed.count, dealsBefore = contact(good.id).deals
+        store.acceptMessage(offer.id)
+        check(abs(cash - store.cash - offer.price) < 0.01 && store.data.raw.count + store.data.slabs.count + store.data.sealed.count > itemsBefore && contact(good.id).deals == dealsBefore + 1, "buying the collection did not pay, deliver, and count as a deal")
+        let estate = store.introduce(.estateLead, by: "ib", result: .good)
+        check(store.data.messages.last(where: { $0.contactID == estate?.id })?.unseen == true, "an estate lot shows its contents")
+        for kind in PersonKind.allCases where kind != .privateCollector && kind != .estateLead {
+            let made = store.introduce(kind, by: "ib", result: .good)
+            check(made?.kind == kind.contactKind && made?.specialty != nil && (made?.influence ?? 0) >= 1, "\(kind) made the wrong contact")
+        }
+        check(store.data.perks.fastSlots == 1 && store.data.perks.fastCut == Balance.fastGradeGood, "a grader contact gave no slot")
+        check(store.data.perks.reviewCut == Balance.distributorCutGood && store.distributorReviewDays == Balance.distributorReviewDays - Balance.distributorCutGood, "a distributor rep did not cut the wait")
+        check(store.data.perks.landlordCut == Balance.landlordCutGood && store.data.perks.creatorBoost == Balance.creatorBoostGood, "the landlord or creator perk is missing")
+
+        // The perks work. A fast slot cuts the days of an order once.
+        guard let slug = Balance.modernSets.first, let print = SetLibrary.set(slug).prints.first(where: { ($0.market ?? 0) > 5 }),
+              let regular = Balance.gradingTiers[.psa]?.first(where: { $0.name == "Regular" }) else { return check(false, "no print for the perk test") }
+        store.addTestCard(print, slug: slug)
+        if let id = store.data.raw.last?.id {
+            store.submit([id], to: .psa, tier: regular)
+            if case .atGrader(_, _, let left, _)? = store.data.raw.first(where: { $0.id == id })?.status {
+                check(left == max(1, Int((Double(regular.days) * (1 - Balance.fastGradeGood)).rounded(.up))), "the fast slot cut the wrong days: \(left)")
+            } else { check(false, "the card did not go to the grader") }
+            check(store.data.perks.fastSlots == 0, "the fast slot did not run out")
+        }
+        add("ig", .graderContact, points: 40, influence: 3)
+        store.data.contacts[store.data.contacts.firstIndex { $0.id == "ig" }!].firstMeeting = .fine
+        store.data.contacts[store.data.contacts.firstIndex { $0.id == "ig" }!].nextOfferDay = store.day - Balance.fastGradeEveryDays
+        _ = store.introductionsEndDay()
+        check(store.data.perks.fastSlots == 1, "a grader contact in the book gave no monthly slot")
+        // A failed order keeps the slot: with no cash, CGC takes no order, and the slot stays.
+        if let cgc = Balance.gradingTiers[.cgc]?.first {
+            store.data.perks.fastSlots = 1
+            store.addTestCard(print, slug: slug)
+            if let id2 = store.data.raw.last?.id {
+                let had = store.cash
+                store.addTestCash(-had)
+                store.submit([id2], to: .cgc, tier: cgc)
+                check(store.data.raw.first { $0.id == id2 }?.status == nil && store.data.perks.fastSlots == 1, "a failed order spent the fast slot")
+                store.addTestCash(had)
+            }
+            store.data.perks.fastSlots = 0
+        }
+        // A creator's feature lifts the next post, once.
+        if let type = PostType.allCases.first {
+            store.post(type, subject: nil, value: 10)
+            check(store.data.perks.creatorBoost == nil, "a creator boost stayed after a post")
+        }
+
+        // A big buyer asks for a slab.
+        add("bb", .bigBuyer, points: 40, influence: 3)
+        // A bought collection can hold a dear slab, so the player starts this check with none.
+        store.data.slabs.removeAll()
+        let k = store.data.contacts.firstIndex { $0.id == "bb" }!
+        store.data.contacts[k].firstMeeting = .good
+        store.data.contacts[k].nextOfferDay = store.day
+        _ = store.introductionsEndDay()
+        check(!store.data.messages.contains { $0.contactID == "bb" } && contact("bb").nextOfferDay == store.day + 7, "a big buyer asked with no slab")
+        store.data.contacts[k].nextOfferDay = store.day
+        if let dear = SetLibrary.set(slug).prints.first(where: { ($0.gradedPrice("psa10") ?? 0) > 150 }) {
+            let slab = store.addTestSlab(dear, grade: SlabGrade(company: .psa, grade: 10), slug: slug)
+            let lines = store.introductionsEndDay()
+            guard let ask = store.data.messages.last(where: { $0.contactID == "bb" }) else { return check(false, "a big buyer made no offer") }
+            check(ask.kind == .wantsYourCard && ask.cardID == slab && !lines.isEmpty && contact("bb").nextOfferDay == store.day + Balance.bigBuyerEveryDays, "the big buyer offer is wrong")
+            check(ask.price > (store.card(slab)?.market ?? 0), "a good big buyer pays no more than market")
+            let c2 = store.cash, d2 = contact("bb").deals
+            store.acceptMessage(ask.id)
+            check(store.cash > c2 && contact("bb").deals == d2 + 1, "selling to the big buyer paid nothing or kept no deal")
+        } else { check(false, "no dear slab for the big buyer test") }
+
+        // The bringer watches the first deal.
+        add("w", .vintageDealer, points: 50, influence: 2)
+        let fair = store.introduce(.trader, by: "w", result: .fine)
+        var p0 = contact("w").points
+        store.recordDeal(fair?.id, what: "Test", price: 100, market: 100, slug: nil)
+        check(contact("w").points == p0 + Balance.introFairDealBringer, "a fair first deal gave the bringer nothing")
+        p0 = contact("w").points
+        store.recordDeal(fair?.id, what: "Test", price: 100, market: 100, slug: nil)
+        check(contact("w").points == p0, "a second deal gave the bringer more")
+        let low = store.introduce(.trader, by: "w", result: .fine)
+        p0 = contact("w").points
+        store.lowballed(low?.id)
+        check(contact("w").points == p0 - Balance.introLowballBringer, "a lowball did not cost the bringer 4")
+        store.lowballed(low?.id)
+        check(contact("w").points == p0 - Balance.introLowballBringer, "a second lowball cost the bringer again")
+
+        // The ask: an owed favor, a circle, a 30 day wait.
+        add("ia", .vintageDealer, points: 70, influence: 3, owed: true)
+        check(store.askIntroduction(from: "ia", kind: .creator) == nil, "a kind outside the circle was introduced")
+        check(store.introducible(by: contact("ia")).contains(.graderContact), "a tier 3 contact cannot open a tier 3 door")
+        check(store.introducers.contains { $0.id == "ia" }, "a contact that owes is not an introducer")
+        check(store.askIntroduction(from: "ia", kind: .graderContact, result: .good) != nil && contact("ia").owedFavor == false && contact("ia").lastIntroDay == store.day, "an ask did not bring the person and spend the favor")
+        store.data.contacts[store.data.contacts.firstIndex { $0.id == "ia" }!].owedFavor = true
+        check(store.askIntroduction(from: "ia", kind: .privateCollector) == nil && !store.introducers.contains { $0.id == "ia" }, "a contact brought a second person in 30 days")
+        store.data.day += Balance.introAskGapDays
+        check(store.askIntroduction(from: "ia", kind: .privateCollector, result: .fine) != nil, "a contact could not bring a person after 30 days")
+        add("in", .collector, points: 70, influence: 2, owed: false)
+        check(store.askIntroduction(from: "in", kind: .privateCollector) == nil, "an ask with no owed favor brought a person")
+        add("il", .vintageDealer, points: 70, influence: 1, owed: true)
+        check(!store.introducible(by: contact("il")).contains(.graderContact), "a tier 1 contact can introduce a tier 3 kind")
+
+        // Luck: Friend at 2% for each tier, Trusted half, plus 1% for each reputation tier above Known. Never outside the book.
+        store.data.reputation = 0
+        add("lf", .vintageDealer, points: 95, influence: 3)
+        add("lt", .vintageDealer, points: 70, influence: 3)
+        add("lr", .vintageDealer, points: 40, influence: 3)
+        check(abs(store.spontaneousChance(contact("lf")) - 0.06) < 0.0001 && abs(store.spontaneousChance(contact("lt")) - 0.03) < 0.0001 && store.spontaneousChance(contact("lr")) == 0, "the spontaneous chances are wrong")
+        store.data.reputation = 350
+        check(abs(store.spontaneousChance(contact("lf")) - 0.08) < 0.0001, "the reputation did not add to the chance")
+        store.data.contacts[store.data.contacts.firstIndex { $0.id == "lf" }!].registered = false
+        check(store.spontaneousChance(contact("lf")) == 0, "a contact outside the book can bring a person")
+        store.data.contacts[store.data.contacts.firstIndex { $0.id == "lf" }!].registered = true
+        let before = store.data.contacts.count
+        let none = store.spontaneousIntroductions(roll: { 0.999 })
+        check(none.isEmpty && store.data.contacts.count == before, "a bad roll still brought a person")
+        let eligible = store.bookContacts.filter { store.spontaneousChance($0) > 0 && !store.introducible(by: $0).isEmpty }.count
+        let some = store.spontaneousIntroductions(roll: { 0 })
+        check(some.count == eligible && store.data.contacts.count == before + eligible && eligible >= 2, "a good roll did not bring a person for each eligible contact: \(some.count) of \(eligible)")
+
+        // The chain: a person that was introduced can bring a person too.
+        check(PersonKind.allCases.allSatisfy { !$0.contactKind.circle.isEmpty || $0 == .trader }, "an introduced person has no circle")
+        check(ContactKind.allCases.filter { !$0.isSupplier }.allSatisfy { !$0.circle.isEmpty }, "a contact kind has no circle")
+
+        // What the player can use now: a landlord lead needs no store, a distributor rep needs one.
+        store.data.perks = IntroPerks()
+        check(store.canMeet(.landlordLead) && !store.canMeet(.distributorRep) && store.canMeet(.creator), "the person kinds do not fit a player with no store")
+        store.data.perks.landlordCut = Balance.landlordCutGood
+        openTestStore()
+        let rent = StoreLocation.stripMall.rent(term: 6)
+        check(store.data.cardStore?.lease?.rent == (rent * (1 - Balance.landlordCutGood)).rounded() && store.data.perks.landlordCut == nil, "the landlord lead did not lower the rent")
+        check(!store.canMeet(.landlordLead) && store.canMeet(.distributorRep), "the person kinds do not fit a player with a store")
+
+        // The roster limit.
+        while store.data.contacts.count < Balance.maxContacts {
+            store.data.contacts.append(Contact(id: "fill\(store.data.contacts.count)", name: "Fill", kind: .collector, points: 0, interests: []))
+        }
+        check(store.introduce(.bigBuyer, by: nil) == nil, "an introduction went past the roster limit")
+        check(store.introducers.isEmpty, "a full roster still lists introducers")
+
+        // A save keeps the new fields.
+        if let data = try? JSONEncoder().encode(store.data), let back = try? JSONDecoder().decode(GameData.self, from: data) {
+            check(back.contacts.first { $0.id == fair?.id }?.bringerID == "w" && back.perks == store.data.perks, "the introduction fields did not survive a save")
+        } else { check(false, "the save did not encode") }
+    }
+
+    /// Contacts expansion, phase 7: contacts at the show table and the store counter (docs/62-contacts.md, part 6).
+    private func contactVisits() {
+        fresh()
+        store.seedContacts()
+        store.data.day = 100
+        // A clean roster, so the 100 contact limit does not stop the friends.
+        store.data.contacts.removeAll { !$0.kind.isSupplier && $0.kind != .gameShop }
+        for i in store.data.contacts.indices { store.data.contacts[i].registered = false }
+        func add(_ id: String, _ kind: ContactKind, points: Int, book: Bool = true) {
+            store.data.contacts.removeAll { $0.id == id }
+            store.data.contacts.append(Contact(id: id, name: "Visit " + id, kind: kind, points: points, interests: [.vintage], registered: book,
+                                               specialty: .vintage, influence: 1))
+        }
+        func contact(_ id: String) -> Contact { store.data.contacts.first { $0.id == id }! }
+
+        // Who visits with the same chance: a book contact at Regular or higher, not a dealer or a shop.
+        add("vr", .collector, points: 40)
+        add("vf", .collector, points: 95)
+        add("vlow", .collector, points: 20)
+        add("vout", .collector, points: 40, book: false)
+        add("vdealer", .vintageDealer, points: 40)
+        check(store.visitChance(contact("vr")) == Balance.bookVisitChance && store.visitChance(contact("vf")) == Balance.bookVisitChance, "a book contact at Regular or higher has no visit chance")
+        check(store.visitChance(contact("vlow")) == nil && store.visitChance(contact("vout")) == nil && store.visitChance(contact("vdealer")) == nil, "a contact outside the rule has a visit chance")
+        // Many book contacts: the share at the show and at the store are the same, near the chance.
+        for i in 0..<70 { add("m\(i)", .collector, points: 40 + i % 50) }
+        let ids = Set((0..<70).map { "m\($0)" })
+        var show = CardShow(name: "Test Show", venue: "Hall", size: .local, startDay: store.day)
+        show.booked = true
+        var atShow = 0, atStore = 0, trials = 0
+        for d in 0..<12 {
+            store.data.day = 100 + d
+            show = CardShow(name: "Test Show", venue: "Hall", size: d % 2 == 0 ? .local : .regional, startDay: store.data.day)
+            atShow += store.attendingRegulars(show).filter { ids.contains($0.id) }.count
+            atStore += store.storeRegulars().filter { ids.contains($0) }.count
+            trials += ids.count
+        }
+        store.data.day = 100
+        let showShare = Double(atShow) / Double(trials), storeShare = Double(atStore) / Double(trials)
+        check(abs(showShare - Balance.bookVisitChance) < 0.08 && abs(storeShare - Balance.bookVisitChance) < 0.08 && abs(showShare - storeShare) < 0.1,
+              "the visit shares differ: show \(showShare), store \(storeShare)")
+        // A contact outside the book keeps the older chance at a store: 40%, not the 50% of the book.
+        for i in 0..<60 { add("o\(i)", .collector, points: 20, book: false) }
+        add("vi", .landlordLead, points: 20, book: false)
+        var outCount = 0, outTrials = 0, introduced = 0
+        for d in 0..<12 {
+            store.data.day = 100 + d
+            let today = store.storeRegulars()
+            outCount += today.filter { $0.hasPrefix("o") }.count
+            outTrials += 60
+            if today.contains("vi") || store.meetRegulars(.tradingCircle).contains("vi") { introduced += 1 }
+        }
+        let outShare = Double(outCount) / Double(outTrials)
+        check(abs(outShare - 0.4) < 0.06, "a contact outside the book has the wrong store chance: \(outShare)")
+        check(introduced == 0, "an introduced person outside the book came as a regular")
+        // A book contact with a regional show habit never comes less often than before: 80% at a regional show.
+        for i in 0..<40 {
+            add("rg\(i)", .collector, points: 40)
+            store.data.contacts[store.data.contacts.indices.last!].atRegionalShows = true
+        }
+        var rgCount = 0
+        for d in 0..<12 {
+            store.data.day = 100 + d
+            let regional = CardShow(name: "Regional", venue: "Hall", size: .regional, startDay: store.data.day)
+            rgCount += store.attendingRegulars(regional).filter { $0.id.hasPrefix("rg") }.count
+        }
+        let rgShare = Double(rgCount) / Double(40 * 12)
+        check(abs(rgShare - 0.8) < 0.07, "a book contact with a regional habit comes less often than 80%: \(rgShare)")
+        store.data.contacts.removeAll { $0.id.hasPrefix("o") || $0.id.hasPrefix("rg") || $0.id == "vi" }
+        store.data.day = 100
+
+        // A friend: the bringer's level sets the start.
+        check(store.bringFriend(of: "vlow", roll: 0) == nil && store.bringFriend(of: "vout", roll: 0) == nil, "a contact outside the rule brought a friend")
+        check(store.bringFriend(of: "vr", roll: 0.99) == nil, "a bad roll brought a friend")
+        let f1 = store.bringFriend(of: "vr", roll: 0)
+        check(f1?.points == 5 && f1?.bringerID == "vr" && f1?.registered == nil && contact("vr").lastFriendDay == store.day, "a Regular's friend is wrong")
+        check(store.bringFriend(of: "vr", roll: 0) == nil, "a contact brought 2 friends in a week")
+        store.data.day += Balance.friendGapDays
+        check(store.bringFriend(of: "vr", roll: 0) != nil, "a contact could not bring a friend after a week")
+        add("vt", .collector, points: 70)
+        check(store.bringFriend(of: "vt", roll: 0)?.points == 10, "a Trusted contact's friend did not start at 10")
+        check(store.bringFriend(of: "vf", roll: 0)?.points == 15, "a Friend contact's friend did not start at 15")
+
+        // The bringer watches: fair +2, generous +3, lowball -4.
+        func bringerPoints(_ act: (Contact) -> Void) -> Int {
+            add("vb", .collector, points: 50)
+            store.data.day += Balance.friendGapDays
+            guard let friend = store.bringFriend(of: "vb", roll: 0) else { return -999 }
+            let p0 = contact("vb").points
+            act(friend)
+            return contact("vb").points - p0
+        }
+        check(bringerPoints { store.recordDeal($0.id, what: "x", price: 100, market: 100, slug: nil, playerSells: true) } == Balance.introFairDealBringer, "a fair deal with a friend did not give the bringer +2")
+        check(bringerPoints { store.recordDeal($0.id, what: "x", price: 80, market: 100, slug: nil, playerSells: true) } == Balance.introGenerousBringer, "a cheap sale to a friend did not give the bringer +3")
+        check(bringerPoints { store.recordDeal($0.id, what: "x", price: 125, market: 100, slug: nil, playerSells: false) } == Balance.introGenerousBringer, "a high buy from a friend did not give the bringer +3")
+        check(bringerPoints { store.recordDeal($0.id, what: "x", price: 125, market: 100, slug: nil, playerSells: true) } == 0, "a high price to a friend gave the bringer something")
+        check(bringerPoints { store.lowballed($0.id) } == -Balance.introLowballBringer, "a lowball to a friend did not cost the bringer 4")
+        check(bringerPoints { store.recordDeal($0.id, what: "x", price: 10, market: 10, slug: nil, playerSells: true) } == 0, "a small deal with a friend gave the bringer points")
+        // A good first deal brings the friend to Familiar: the friend can go in the book.
+        add("vg", .collector, points: 95)
+        store.data.day += Balance.friendGapDays
+        if let friend = store.bringFriend(of: "vg", roll: 0) {
+            store.recordDeal(friend.id, what: "x", price: 100, market: 100, slug: nil, playerSells: true)
+            check(store.points(of: contact(friend.id)) >= 18 && store.canRegister(contact(friend.id)) == (store.bookContacts.count < store.contactBookSize), "a friend after a good deal cannot become a contact")
+        } else { check(false, "no friend for the good deal test") }
+
+        // At the counter: a friend arrives as the visitor, with the bringer's name in the line.
+        openTestStore()
+        store.data.hour = 12
+        store.data.cardStore?.counterDay = -1
+        let today = store.day
+        store.data.cardStore?.openDay = today
+        guard let session = store.startCounter() else { return check(false, "no counter for the friend test") }
+        var arrivals = 0
+        var seen: [Visitor] = []
+        for _ in 0..<250 {
+            store.data.contacts.indices.forEach { if store.data.contacts[$0].id.hasPrefix("m") { store.data.contacts[$0].lastFriendDay = nil } }
+            let before = store.data.contacts.count
+            if let v = session.testVisitor(regulars: Array(ids)), store.data.contacts.count > before { arrivals += 1; seen.append(v) }
+            if arrivals >= 3 { break }
+        }
+        check(arrivals > 0, "no friend came to the counter in 250 visits")
+        check(seen.allSatisfy { v in v.contactID.flatMap { store.contact($0)?.bringerID } != nil && v.name == store.contact(v.contactID)?.name }, "a friend visitor is not the new contact")
+        check(seen.allSatisfy { v in store.contact(store.contact(v.contactID)?.bringerID)?.name.isEmpty == false && v.line.contains("told me about your store") }, "a friend visitor does not name the bringer")
+        session.packUp()
+
+        // A save keeps the field.
+        if let data = try? JSONEncoder().encode(store.data), let back = try? JSONDecoder().decode(GameData.self, from: data) {
+            check(back.contacts.first { $0.id == "vr" }?.lastFriendDay != nil, "lastFriendDay did not survive a save")
+        } else { check(false, "the save did not encode") }
     }
 
     private func check(_ ok: Bool, _ what: @autoclosure () -> String) {
@@ -820,6 +1658,50 @@ final class GameTests {
         _ = store.giveShowcaseCard(id, to: "A kid", at: "the store")
         check(store.card(id) == nil && store.data.reputation > rep, "showcase: the gift did not take the card or pay reputation")
         check(Balance.showcaseBuyerTop.upperBound <= 1.2 + 0.0001, "showcase: a buyer pays more than 20% over market")
+        showcaseWhaleSale()
+    }
+
+    /// The burnout log: each change has its cause, the meter stays between 0 and 1, and the log keeps 8 changes.
+    private func burnoutLog() {
+        var s = SocialState()
+        s.addBurnout(0.12, day: 3, cause: "New post")
+        s.addBurnout(-0.1, day: 3, cause: "New day")
+        check(abs(s.burnout - 0.02) < 0.0001 && s.burnoutLog?.map(\.cause) == ["New post", "New day"], "burnout: the log does not match the changes")
+        s.addBurnout(-0.5, day: 4, cause: "New day")
+        check(s.burnout == 0 && abs((s.burnoutLog?.last?.amount ?? 0) + 0.02) < 0.0001, "burnout: the log holds a change that the 0 limit cut")
+        s.addBurnout(-0.5, day: 5, cause: "New day")
+        check(s.burnoutLog?.count == 3, "burnout: a change of 0 went into the log")
+        for _ in 0..<12 { s.addBurnout(0.05, day: 6, cause: "Episode") }
+        check(s.burnout == 0.6 || abs(s.burnout - 0.6) < 0.0001, "burnout: the meter is wrong after 12 episodes")
+        check(s.burnoutLog?.count == 8, "burnout: the log keeps more than 8 changes")
+    }
+
+    /// A whale at a table asks for a showcase card. The card is not on the table, and the sale must still close
+    /// (it did not from 2026-12-04: "That item is not on your table now").
+    private func showcaseWhaleSale() {
+        fresh()
+        store.data.upgrades.append(Upgrade.showcaseCase.rawValue)
+        guard let dear = prismatic.max(by: { ($0.market ?? 0) < ($1.market ?? 0) }) else { return check(false, "whale: no card") }
+        let id = store.addTestSlab(dear, grade: SlabGrade(company: .psa, grade: 10))
+        store.addToShowcase(id)
+        guard store.showcaseCards.contains(where: { $0.id == id }) else { return check(false, "whale: the card is not in the showcase") }
+        let venue = Venue(kind: .leagueNight, name: "Test table", open: 10, close: 16, hours: 6, visitorsMean: 4, hasFloor: false, hasTable: true)
+        let session = ShowSession(venue: venue, store: store, vendors: [], regulars: [])
+        session.showcaseBrought = true
+        check(session.showcaseOut, "whale: the showcase is not out")
+        whaleSaleByHand(session, id)
+    }
+
+    private func whaleSaleByHand(_ session: ShowSession, _ id: UUID) {
+        guard let card = store.card(id), var item = store.showItems((cards: [card], sealed: [])).first else { return check(false, "whale: no item") }
+        item.showcase = true
+        item.showcasePrice = store.showcasePrice(card)
+        let buyer = Visitor(type: .collector, name: "Whale", intent: .buy, item: item, limit: item.market * 1.1, offer: session.asking(item),
+                            patience: 2, line: "")
+        session.setCurrent(buyer)
+        session.accept(fakeChecked: true)
+        // The payment roll is random: the buyer can pay, walk (no card reader), or scam. None of them is the old failure.
+        check(session.note != "That item is not on your table now.", "whale: a showcase card was refused as not on the table")
     }
 
     /// Bank accounts (docs/54-bank-accounts.md): moves, the HYSA's business day, interest on the 1st, the rates, the
@@ -1806,11 +2688,12 @@ final class GameTests {
         store.startMasterSet(slug)
         let spares = store.masterSetSpares(slug)
         check(spares.count == slots.count, "\(spares.count) spares for \(slots.count) empty slots")
+        check(store.masterSetAddCounts()[slug] == slots.count, "the list badge counts \(store.masterSetAddCounts()[slug] ?? 0) cards to add, not \(slots.count)")
         let rep = store.data.reputation
         store.addToMasterSet(Set(spares.map(\.id)))
         check(store.isMasterSetCompleted(slug), "the \(slug) master set did not complete")
         check(store.data.reputation > rep, "the master set paid no reputation")
-        check(store.masterSetSpares(slug).isEmpty, "a full master set still has spares")
+        check(store.masterSetSpares(slug).isEmpty && store.masterSetAddCounts()[slug] == nil, "a full master set still has spares or a badge")
         if let one = spares.first {
             let paid = store.data.reputation
             store.removeFromMasterSet(one.id)
@@ -1841,6 +2724,8 @@ final class GameTests {
             store.data.bulk.append(fakeGroup)
             let bulkSpares = store.masterSetBulkSpares(bulkSlug, after: store.masterSetSpares(bulkSlug))
             check(bulkSpares.count == 2, "\(bulkSpares.count) bulk spares, not 2 (one for each print, none from a group with a fake)")
+            check((store.masterSetAddCounts()[bulkSlug] ?? 0) == store.masterSetSpares(bulkSlug).count + bulkSpares.count,
+                  "the list badge does not match what Add all adds")
             check(store.ownedPrintsBySet[bulkSlug] ?? 0 >= 2, "the owned prints did not count bulk")
             let bulkCards = store.data.bulk.reduce(0) { $0 + $1.cards.count }
             check(store.addBulkToMasterSet(bulkSpares) == 2 && store.masterSetProgress(bulkSlug).have == filledBefore + 2
@@ -2827,8 +3712,10 @@ final class GameTests {
         guard let rid = store.data.rivals.first(where: { $0.kind == .flipper })?.id else { return check(false, "no flipper rival to test") }
         let followers = store.data.social.followers
         if let id = store.testCallout(.greed, truth: true, receipts: false, heat: 40, accuser: .rival(.rival(rid)), refund: 40) {
+            let burnout = store.data.social.burnout
             store.replyToCallout(id, .counter)
             check(store.data.social.followers > followers, "a counter-callout gave no followers")
+            check(store.data.social.burnout == burnout, "a reply to a callout added burnout")
             check(store.callout(id).flatMap { store.replyBlock($0, .deny) } != nil, "a deny was allowed after a counter")
             let cash = store.cash
             store.replyToCallout(id, .makeRight)

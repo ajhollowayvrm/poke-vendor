@@ -56,6 +56,17 @@ struct VendorStage: View {
                         }
                     }
                     Text(vendor.kind.tagline).font(.subheadline).foregroundStyle(Theme.muted)
+                    if let favor = store.watchFavor(contactID: vendor.contactID, showID: session.show?.id), session.closeMinute - session.minute >= 60 {
+                        Button {
+                            session.spend(60)
+                            store.completeFavor(favor.id)
+                        } label: {
+                            Label("Watch their table ·\u{00A0}1 hour (favor)", systemImage: "hand.raised").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(PillStyle(prominent: true))
+                        .tint(Theme.green)
+                        Text("Your own table is empty for that hour.").font(.caption2).foregroundStyle(Theme.muted)
+                    }
                     PayWithCardToggle()
                     if vendor.kind.trades {
                         Button { trading = true } label: {

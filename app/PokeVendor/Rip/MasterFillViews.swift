@@ -25,11 +25,15 @@ struct MasterFillReview: View {
                 Spacer()
                 Text("+\(fill.added.count)").font(.caption.monospacedDigit().weight(.semibold)).foregroundStyle(Theme.green)
             }
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 56), spacing: 8)], spacing: 8) {
-                ForEach(Array(shown.enumerated()), id: \.element.id) { i, card in cell(i, card) }
-            }
-            if fill.added.count > Self.shownMax {
-                Text("and \(fill.added.count - Self.shownMax) more").font(.caption).foregroundStyle(Theme.muted)
+            // The cards fly out of the grid. When the last one is in the binder, the empty space closes.
+            if !done {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 56), spacing: 8)], spacing: 8) {
+                    ForEach(Array(shown.enumerated()), id: \.element.id) { i, card in cell(i, card) }
+                }
+                .transition(.opacity)
+                if fill.added.count > Self.shownMax {
+                    Text("and \(fill.added.count - Self.shownMax) more").font(.caption).foregroundStyle(Theme.muted)
+                }
             }
             binderBar
             if done, fill.completed {
@@ -111,7 +115,7 @@ struct MasterFillReview: View {
             try? await Task.sleep(for: .seconds(step))
             withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { pulse = false }
         }
-        withAnimation(.easeOut(duration: 0.25)) { done = true }
+        withAnimation(.easeOut(duration: 0.3)) { done = true }
     }
 }
 
