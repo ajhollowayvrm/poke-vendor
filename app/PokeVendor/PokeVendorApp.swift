@@ -9,6 +9,9 @@ struct PokeVendorApp: App {
     init() {
         // Card images come from the TCGplayer CDN. Keep them on disk between launches.
         URLCache.shared = URLCache(memoryCapacity: 64 << 20, diskCapacity: 512 << 20)
+        #if DEBUG
+        HangReports.shared.start()
+        #endif
     }
 
     private var game: some View {

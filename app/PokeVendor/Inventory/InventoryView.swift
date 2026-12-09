@@ -1228,9 +1228,9 @@ struct CardRow: View {
                 }
                 Text(card.grade.map { "\($0.label) ·\u{00A0}\(card.print.rarityCode(in: card.setSlug)) ·\u{00A0}\(card.print.setName(card.setSlug))" }
                      ?? card.print.listLine(card.setSlug))
-                    .font(.caption.monospaced())
+                    .font(.caption.monospacedDigit())
                     .foregroundStyle(card.grade == nil ? Theme.muted : Theme.cyan)
-                    .lineLimit(size.isAccessibilitySize ? 3 : 1)
+                    .lineLimit(size.isAccessibilitySize ? 4 : 2)
                 if card.grade == nil {
                     RawLooks(condition: card.condition)
                     GradedValueLine(print: card.print, errorKnown: card.errorKnown)
@@ -1269,15 +1269,22 @@ struct GradedValueLine: View {
     }
 
     var body: some View {
-        let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 4))
-        layout {
-            Text("PSA 9 \(value("psa9")) ·").foregroundStyle(Theme.muted)
-            Text("10 \(value("psa10"))").foregroundStyle(Theme.cyan)
+        // The two prices share a line when they fit. When they do not, they stack, so no price is cut off.
+        ViewThatFits(in: .horizontal) {
+            if !size.isAccessibilitySize {
+                HStack(spacing: 4) { nine(dot: true); ten }
+            }
+            VStack(alignment: .leading, spacing: 2) { nine(dot: false); ten }
         }
         .font(.caption.monospaced())
         .lineLimit(1)
-        .minimumScaleFactor(0.8)
     }
+
+    private func nine(dot: Bool) -> some View {
+        Text("PSA 9 \(value("psa9"))\(dot ? " ·" : "")").foregroundStyle(Theme.muted)
+    }
+
+    private var ten: some View { Text("10 \(value("psa10"))").foregroundStyle(Theme.cyan) }
 }
 
 struct BulkRow: View {

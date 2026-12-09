@@ -468,8 +468,21 @@ struct StaffList: View {
     }
 
     private func dots(_ label: String, _ n: Int) -> some View {
+        // The label gets its own line when it does not fit beside the dots, so a word never breaks (large text).
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 2) {
+                Text(label).font(.caption2).foregroundStyle(Theme.muted).lineLimit(1).fixedSize().frame(minWidth: 64, alignment: .leading)
+                dotRow(n)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(label).font(.caption2).foregroundStyle(Theme.muted)
+                dotRow(n)
+            }
+        }
+    }
+
+    private func dotRow(_ n: Int) -> some View {
         HStack(spacing: 2) {
-            Text(label).font(.caption2).foregroundStyle(Theme.muted).frame(width: 64, alignment: .leading)
             ForEach(1...5, id: \.self) { i in
                 Circle().fill(i <= n ? Theme.cyan : Theme.line).frame(width: 6, height: 6)
             }

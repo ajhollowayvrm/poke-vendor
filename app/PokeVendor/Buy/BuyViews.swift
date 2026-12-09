@@ -299,6 +299,7 @@ struct OfferRow: View {
                 Button(bought ? "Bought" : offer.store == .pokemonCenter || offer.id.hasPrefix("tgt-") ? "Try" : "Buy", action: onBuy)
                     .buttonStyle(PillStyle(prominent: true))
                     .disabled(bought || locked)
+                    .accessibilityIdentifier("offerBuy")
             }
         }
         .padding(12)

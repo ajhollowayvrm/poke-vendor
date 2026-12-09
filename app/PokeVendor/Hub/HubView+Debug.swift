@@ -56,6 +56,20 @@ extension HubView {
             if let show = store.startShowDay() { nav.showDay = ShowDaySession(show: show, store: store) }
             return
         }
+        // Repro aid: `-benchsave <ripID>` times the rip summary work on the current save, with no bench fixture.
+        if let i = args.firstIndex(of: "-benchsave"), i + 1 < args.count, let rip = UUID(uuidString: args[i + 1]) {
+            func time(_ name: String, _ n: Int = 5, _ f: () -> Any) {
+                let t = Date()
+                for _ in 0..<n { _ = f() }
+                print("BENCHSAVE \(name): \(String(format: "%.1f", Date().timeIntervalSince(t) * 1000 / Double(n))) ms")
+            }
+            time("masterFillPlans (cached index)") { store.masterFillPlans(ripID: rip).count }
+            time("masterFillPlans (index rebuilt)") { store.data.day = store.data.day; return store.masterFillPlans(ripID: rip).count }
+            time("binder index rebuild") { store.data.day = store.data.day; return store.startedMasterSets.count }
+            if let s = store.masterSetSeries(for: .set("30th-celebration")) {
+                time("wheelKnown", 1) { store.wheelKnown(for: [.masterSet], challengeID: s.id).count }
+            }
+        }
         if args.contains("-bench") {
             fillBenchSave()
             // The console can drop lines, so the lines also go to Documents/bench.txt.
@@ -523,6 +537,18 @@ extension HubView {
         if let i = args.firstIndex(of: "-lookinside"), i + 1 < args.count {
             store.startRun()
             if let item = store.addTestProduct(args[i + 1]) { nav.path = [.sealed(item.id)] }
+        }
+        // Repro aid: `-reporip a,b` adds the products to the current save and rips them, filmed for the master set
+        // challenge of their set when one runs.
+        if let i = args.firstIndex(of: "-reporip"), i + 1 < args.count {
+            let items = args[i + 1].split(separator: ",").compactMap { store.addTestProduct(String($0)) }
+            // `-reposocial`: the Social screen sits under the rip, as when the player records from the series card.
+            if args.contains("-reposocial") { nav.path = [.social] }
+            if let slug = items.first?.setSlug, let s = store.masterSetSeries(for: .set(slug)) {
+                nav.startRip(items, recording: [.masterSet], challengeID: s.id, wheel: false)
+            } else {
+                nav.startRip(items)
+            }
         }
         if let i = args.firstIndex(of: "-rip"), i + 1 < args.count {
             store.startRun()

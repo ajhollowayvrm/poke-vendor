@@ -272,6 +272,8 @@ struct BidSheet: View {
                             ForEach([0.8, 1.0, 1.1], id: \.self) { f in
                                 Button("\(Int((f * 100).rounded()))% mkt") { amount = max(least, ShowSession.round(lot.seen * f)) }
                                     .buttonStyle(.borderedTap)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
                             }
                         }
                         .font(.caption)

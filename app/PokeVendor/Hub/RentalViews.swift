@@ -179,7 +179,7 @@ struct RentalsView: View {
             Button("End the rental", role: .destructive) { store.endRental(spot) }
             Button("Cancel") {}
         } message: { spot in
-            Text("\(store.rentedCount(spot)) items come home. You stop paying \(money(spot.rent)) rent.")
+            Text("\(store.rentedCount(spot)) items come home. You stop paying \(money(spot.rent)) rent every 4 weeks.")
         }
     }
 }

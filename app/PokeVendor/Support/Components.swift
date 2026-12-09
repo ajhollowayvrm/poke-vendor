@@ -285,6 +285,18 @@ struct MasterSetTag: View {
 }
 
 extension String {
+    /// True when the text holds a word of three letters or more, for example "Steady" or "Look sharp". Numbers and
+    /// prices ("$12.00", "PSA 10", "5 / 8") hold none.
+    var hasWords: Bool { range(of: #"\p{L}{3,}"#, options: .regularExpression) != nil }
+}
+
+extension Font {
+    /// Only numbers and prices use the monospaced font. A value with words uses the proportional font with
+    /// monospaced digits.
+    func value(_ text: String) -> Font { text.hasWords ? monospacedDigit() : monospaced() }
+}
+
+extension String {
     /// Joins each clock time and each time range with no-break spaces, so a line break never splits "11 AM – 7 PM".
     var keepingTimesTogether: String {
         let pattern = #"\d{1,2}(?::\d\d)? [AP]M(?: [–—-] \d{1,2}(?::\d\d)? [AP]M)?"#

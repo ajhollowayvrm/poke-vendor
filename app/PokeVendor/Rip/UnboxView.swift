@@ -695,7 +695,7 @@ struct PromoInfoSheet: View {
                         Text(setName).font(.subheadline).foregroundStyle(Theme.muted)
                     }
                     Text("\(print.rarityName) ·\u{00A0}\(print.shownVariant) ·\u{00A0}\(print.num)")
-                        .font(.caption.monospaced())
+                        .font(.caption.monospacedDigit())
                         .foregroundStyle(Theme.muted)
                 }
                 DetailBox(title: "Prices") {

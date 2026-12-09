@@ -341,6 +341,14 @@ struct MasterSetDetailView: View {
                     } message: {
                         Text(stopMessage(cards: filled.count))
                     }
+                    #if DEBUG
+                    .task {
+                        // Walker aid: `-uistopset` opens the stop dialog. The button sits under a very long card grid.
+                        guard ProcessInfo.processInfo.arguments.contains("-uistopset") else { return }
+                        try? await Task.sleep(for: .seconds(1.5))
+                        confirmStop = true
+                    }
+                    #endif
                 }
             }
             .padding(16)

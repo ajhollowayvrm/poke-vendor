@@ -115,7 +115,7 @@ struct BillsBox: View {
                     HStack(alignment: .firstTextBaseline) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(bill.title).font(.subheadline).foregroundStyle(bill.urgent ? Theme.orange : Theme.text)
-                            Text(bill.detail).font(.caption).foregroundStyle(Theme.muted).lineLimit(2)
+                            Text(bill.detail).font(.caption).foregroundStyle(Theme.muted)
                         }
                         Spacer()
                         VStack(alignment: .trailing, spacing: 2) {

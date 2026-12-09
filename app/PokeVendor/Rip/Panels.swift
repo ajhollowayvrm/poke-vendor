@@ -14,7 +14,7 @@ struct StatCell: View {
                 .kerning(0.8)
                 .foregroundStyle(Theme.muted)
             Text(value)
-                .font(.system(size: 15, weight: .semibold, design: .monospaced))
+                .font(.system(size: 15, weight: .semibold).value(value))
                 .foregroundStyle(color)
                 // A new value rolls to its digits.
                 .contentTransition(rolls ? .numericText() : .identity)
@@ -528,7 +528,7 @@ struct SummaryView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(card.name).font(.subheadline.weight(.medium))
-                            Text("\(card.print?.num ?? "") ·\u{00A0}\(card.print?.shownVariant ?? "")").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            Text("\(card.print?.num ?? "") ·\u{00A0}\(card.print?.shownVariant ?? "")").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         }
                         Spacer()
                         Text(card.seenText).font(.subheadline.monospaced())
@@ -575,7 +575,7 @@ struct SummaryView: View {
                                 WearText(wear: card.condition.wear)
                                 if model.palmedIDs.contains(card.id) { Tag(text: "PALMED", color: Theme.orange) }
                             }
-                            Text(card.print?.shownVariant ?? "").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            Text(card.print?.shownVariant ?? "").font(.caption).foregroundStyle(Theme.muted)
                             CutLine(reading: .front(card.condition.cut, tool: model.centeringTool))
                         }
                         Spacer()

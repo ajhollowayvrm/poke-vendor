@@ -65,6 +65,12 @@ struct ShowDayView: View {
         .fullScreenCover(item: $rip) { rip in
             RipView(session: rip, store: store) { self.rip = nil }
         }
+        #if DEBUG
+        .task {
+            // Walker aid: `-uiinnerrip` opens this screen's own rip cover with one test pack.
+            if let r = UIFixtures.innerRip(store) { try? await Task.sleep(for: .seconds(1.5)); rip = r }
+        }
+        #endif
         .overlay(alignment: .bottom) {
             if let item = session.justBought {
                 HStack(spacing: 10) {

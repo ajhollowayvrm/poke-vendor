@@ -25,6 +25,8 @@ enum UIFixtures {
     static var seriesID: UUID?
     static var itemID: UUID?
     static var caseID: UUID?
+    /// A case whose premium is over the confirm limit, so "Open the case?" asks first.
+    static var premiumCaseID: UUID?
     static var haul: CampHaul?
 
     static func prints(_ n: Int, over price: Double = 5) -> [CardPrint] {
@@ -66,6 +68,12 @@ enum UIFixtures {
             caseID = store.testCase(etb, units: 10, fresh: true)
             _ = store.testCase(etb, units: 10, fresh: true)
         }
+        if let p = SetLibrary.catalog.first(where: { p in
+            guard p.market > 0, !p.isStoreExclusive, let u = CaseMath.units(p) else { return false }
+            return Quotes.price(of: p, units: u) - Quotes.price(of: p) * Double(u) > Balance.caseOpenConfirmPremium + 20
+        }), let u = CaseMath.units(p) {
+            premiumCaseID = store.testCase(p, units: u, fresh: true)
+        }
         store.refreshLots()
         if let first = ids.first, let card = store.card(first) {
             store.data.bestOffers.append(BestOffer(itemID: first, itemName: card.print.name, buyer: "Sam", amount: card.market * 0.7,
@@ -88,7 +96,9 @@ enum UIFixtures {
         store.openBusinessAccount(storeName: "Test Cards", contribution: 3_000)
         store.setClerk(true)
         let pick = store.stockable
-        _ = store.stockStore(Set(pick.cards.prefix(6).map(\.id) + pick.sealed.prefix(2).map(\.id)))
+        // One loose pack and one product that breaks into packs, so the shelf Break dialog can open.
+        let product = pick.sealed.first { !$0.isLoosePack && !$0.isCase && store.breakRefusal($0) == nil }
+        _ = store.stockStore(Set(pick.cards.prefix(6).map(\.id) + pick.sealed.filter(\.isLoosePack).prefix(1).map(\.id) + [product?.id].compactMap { $0 }))
         store.save()
     }
 
@@ -105,6 +115,8 @@ enum UIFixtures {
         store.startPokemonMasterSet(25, rules: ChallengeRules())
         store.startMasterSetSeries("prismatic-evolutions")
         seriesID = store.series(.pokedex)?.id ?? store.data.shorts.series.first?.id
+        // Free Pikachu cards, so the Pokémon binder can offer "Add all".
+        for p in SetLibrary.set("prismatic-evolutions").prints where p.name.hasPrefix("Pikachu") { store.addTestCard(p) }
         store.save()
     }
 
@@ -115,7 +127,7 @@ enum UIFixtures {
         case "series": seriesSave(store)
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, moped, brokenmoped, vehicles, deliveryebike, offer, decision, shift, mixedstock, rental.
+        // `-uistate a,b` adds data states: brokencar, moped, brokenmoped, vehicles, deliveryebike, offer, decision, shift, mixedstock, rental, rival.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -186,6 +198,10 @@ enum UIFixtures {
                 // A rented showcase at the Castle, with the player at the Castle, so End the rental shows.
                 _ = store.travel(to: .store(.castle))
                 _ = store.rent(.showcase(.castle))
+            case "rival":
+                // Every rival is seen, so the Callouts screen can call one out.
+                if store.data.rivals.isEmpty { store.seedRivals() }
+                for i in store.data.rivals.indices { store.data.rivals[i].lastSeenDay = today }
             case "mixedstock":
                 let pick = store.stockable
                 _ = store.stockStore(Set(pick.cards.filter { $0.grade != nil }.map(\.id)))
@@ -306,6 +322,14 @@ enum UIFixtures {
 
     static func prepare(_ sheet: DebugSheet, store: GameStore) {}
 
+    /// `-uiinnerrip`: a store run, a show, or a stream opens its own rip cover with one test pack.
+    static func innerRip(_ store: GameStore) -> RipSession? {
+        guard ProcessInfo.processInfo.arguments.contains("-uiinnerrip") else { return nil }
+        store.addTestPack()
+        guard let pack = store.data.sealed.last else { return nil }
+        return RipSession(items: [pack])
+    }
+
     /// The path for a route name. A name with a colon carries an argument, for example `inventory:raw`.
     static func route(_ name: String, store: GameStore) -> [AppRoute] {
         let parts = name.split(separator: ":", maxSplits: 1).map(String.init)
@@ -318,14 +342,19 @@ enum UIFixtures {
         case "buy": return [.buy]
         case "buyLocal": return [.buyLocal]
         case "social": return [.social]
-        case "store": return [.buy, .store(Storefront.allCases.first { $0.rawValue.lowercased().hasPrefix(arg) } ?? .amazon)]
+        case "store": return [.buy, .store(Storefront.allCases.first { String(describing: $0).lowercased().hasPrefix(arg) } ?? .amazon)]
         case "shop": return [.shop(LocalStore.allCases.first { String(describing: $0) == arg } ?? .castle)]
         case "card": return [.inventory(.raw)] + (store.data.raw.first.map { [.card($0.id)] } ?? [])
         case "slab": return [.inventory(.slabs)] + (store.data.slabs.first.map { [.card($0.id)] } ?? [])
         case "sealed": return [.inventory(.sealed)] + (itemID.map { [.sealed($0)] } ?? [])
         case "bulk": return [.inventory(.bulk)] + (store.data.bulk.first.map { [.bulk($0.id)] } ?? [])
         case "sealedcase": return [.inventory(.sealed)] + (caseID.map { [.sealed($0)] } ?? [])
-        case "plug": store.addReputation(60); store.testUnlockPlug(); return [.buy]
+        case "pepack":
+            // A Prismatic Evolutions pack: with the series save, both master set challenges can record its rip.
+            let pack = store.data.sealed.first { $0.setSlug == "prismatic-evolutions" && $0.isLoosePack && $0.status == nil }
+            return [.inventory(.sealed)] + (pack.map { [.sealed($0.id)] } ?? [])
+        case "premiumcase": return [.inventory(.sealed)] + (premiumCaseID.map { [.sealed($0)] } ?? [])
+        case "plug": store.addReputation(60); store.testUnlockPlug(); return [.buy, .wholesale]
         case "calendar": return [.calendar]
         case "contacts": return [.contacts]
         case "settings": return [.settings]
@@ -403,6 +432,8 @@ extension UIFixtures {
                     .background(Theme.background.ignoresSafeArea())
                     .navigationTitle("Bills")
                     .navigationBarTitleDisplayMode(.inline)
+                    // The same Done button as the real Bills sheet (Hub/HubView.swift).
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") {} } }
             }
         case .startMasterSet: StartMasterSetSheet { _ in }
         case .stopRule: StopRuleSheet(slug: "prismatic-evolutions")

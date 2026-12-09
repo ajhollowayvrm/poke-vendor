@@ -55,7 +55,8 @@ struct MasterFillReview: View {
                 .clipShape(RoundedRectangle(cornerRadius: 3))
             Text(card.detail).font(.system(size: 9, design: .monospaced)).foregroundStyle(Theme.muted).lineLimit(1)
         }
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("fill")) } action: { cardFrames[i] = $0 }
+        // Each frame write draws the whole review again, so a card keeps the first frame it gets.
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("fill")) } action: { if cardFrames[i] == nil, $0.width > 0 { cardFrames[i] = $0 } }
         .offset(gone ? offset(i) : .zero)
         .scaleEffect(gone ? 0.2 : 1)
         .opacity(gone ? 0 : 1)
@@ -80,8 +81,10 @@ struct MasterFillReview: View {
         .padding(10)
         .background(Theme.surface)
         .framed()
-        .scaleEffect(pulse ? 1.04 : 1)
+        // Measured before the pulse: a scale changes the frame on each animation step, and each change drew the
+        // whole review again.
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("fill")) } action: { binderFrame = $0 }
+        .scaleEffect(pulse ? 1.04 : 1)
     }
 
     /// The cards fly one by one. A long list goes faster, so the whole review takes about five seconds at most.
@@ -158,7 +161,8 @@ struct MasterFillBox: View {
             model.runMasterFill()
             refreshPlans()
         }
+        // No refresh on `hasNextPack`: each pack gets a new summary, and its .task loads the offers. A refresh there ran
+        // in the summary that was fading out, as the last pack loaded, and changed it mid-fade.
         .onChange(of: model.masterFillDone) { refreshPlans() }
-        .onChange(of: model.hasNextPack) { refreshPlans() }
     }
 }

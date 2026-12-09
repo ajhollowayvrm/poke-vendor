@@ -333,6 +333,9 @@ struct RipView: View {
                         }
                     }
                     .transition(.opacity)
+                    // A summary that fades out takes no touch. On a phone, a fade could stop halfway and leave the
+                    // summary on top at zero opacity: it took every swipe, and its Done button closed the rip.
+                    .allowsHitTesting(showSummary)
                     .zIndex(600)
                 }
             }
@@ -566,7 +569,7 @@ struct RipView: View {
             Button { flipStack() } label: {
                 VStack(spacing: 1) {
                     Image(systemName: "arrow.triangle.2.circlepath").font(.subheadline.weight(.semibold))
-                    Text(model.faceUp ? "face up" : "face down").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
+                    Text(model.faceUp ? "Face up" : "Face down").font(.caption2).foregroundStyle(Theme.muted)
                 }
                 .frame(width: 64, height: 38)
             }
@@ -738,6 +741,38 @@ struct RipView: View {
     #if DEBUG
     /// Screenshot aid: `-demo <cards to pile> [peek]` opens the pack and plays it by itself.
     private func runDemo() {
+        // Repro aid: `-autoripall` skips every pack and moves to the next one. It waits 8 seconds on the last sealed pack.
+        if ProcessInfo.processInfo.arguments.contains("-autoripall") {
+            Task {
+                while true {
+                    while model.phase != .sealed {
+                        if model.phase == .unbox { model.openProduct(); model.startPacks() }
+                        try? await Task.sleep(for: .milliseconds(200))
+                    }
+                    if !model.hasNextPack {
+                        print("REPRO: last pack sealed \(Date())")
+                        try? await Task.sleep(for: .seconds(8))
+                    }
+                    try? await Task.sleep(for: .seconds(1))
+                    if ProcessInfo.processInfo.arguments.contains("-turn") {
+                        // Turn the cards one by one, as a player does in Normal mode.
+                        tear()
+                        while model.phase != .open { try? await Task.sleep(for: .milliseconds(100)) }
+                        while model.phase == .open {
+                            try? await Task.sleep(for: .milliseconds(450))
+                            sendFront()
+                        }
+                    } else {
+                        skipPack()
+                    }
+                    while model.phase != .done { try? await Task.sleep(for: .milliseconds(200)) }
+                    try? await Task.sleep(for: .seconds(1.5))
+                    guard model.hasNextPack else { print("REPRO: summary \(Date())"); return }
+                    withAnimation(.easeInOut(duration: 0.25)) { showSummary = false }
+                    nextPack()
+                }
+            }
+        }
         if ProcessInfo.processInfo.arguments.contains("-autorip") {
             Task {
                 while model.phase != .sealed { try? await Task.sleep(for: .milliseconds(200)) }

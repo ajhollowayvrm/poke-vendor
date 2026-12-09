@@ -75,6 +75,12 @@ struct StreamView: View {
             RipView(session: rip, store: store, allowedModes: [.normal, .fast],
                     onHits: { hits, line in session.ripDone(hits: hits, ripShipLine: line) }) { self.rip = nil }
         }
+        #if DEBUG
+        .task {
+            // Walker aid: `-uiinnerrip` opens this screen's own rip cover with one test pack.
+            if let r = UIFixtures.innerRip(store) { try? await Task.sleep(for: .seconds(1.5)); rip = r }
+        }
+        #endif
         .confirmationDialog("End the stream?", isPresented: $confirmEnd, titleVisibility: .visible) {
             Button("End stream", role: .destructive) { session.end() }
             Button("Cancel") {}
@@ -411,7 +417,7 @@ struct StreamPickSheet: View {
                             } label: {
                                 VStack(alignment: .leading, spacing: 2) {
                                     HStack {
-                                        Text(item.name).foregroundStyle(Theme.text).lineLimit(1)
+                                        Text(item.name).foregroundStyle(Theme.text).lineLimit(2)
                                         if item.fakeKnown { Tag(text: "FAKE", color: .red) }
                                         Spacer()
                                         Text(item.quotedText).font(.caption.monospaced()).foregroundStyle(Theme.muted)
@@ -587,7 +593,7 @@ struct StreamSetupView: View {
                         HStack {
                             Image(systemName: chosen.contains(item.id) ? "checkmark.circle.fill" : "circle")
                                 .foregroundStyle(chosen.contains(item.id) ? Theme.cyan : Theme.muted)
-                            Text(item.name).foregroundStyle(Theme.text).lineLimit(1)
+                            Text(item.name).foregroundStyle(Theme.text).lineLimit(2)
                             if item.sealed { Tag(text: "SEALED") }
                             Spacer()
                             Text(item.quotedText).font(.caption.monospaced()).foregroundStyle(Theme.muted)

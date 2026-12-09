@@ -216,7 +216,7 @@ struct CardDetailView: View {
                         Text(card.print.name).font(.title2.bold())
                         Text(card.print.setName(card.setSlug)).font(.subheadline).foregroundStyle(Theme.muted)
                         Text("\(card.print.rarityName(in: card.setSlug)) ·\u{00A0}\(store.errorSeen(card) ? card.print.variant : card.print.shownVariant) ·\u{00A0}\(card.print.num)")
-                            .font(.caption.monospaced())
+                            .font(.caption.monospacedDigit())
                             .foregroundStyle(Theme.muted)
                         if let error = card.print.errorName, store.errorSeen(card) {
                             Label("Something looks different ·\u{00A0}\(error)", systemImage: "exclamationmark.magnifyingglass")
@@ -460,7 +460,7 @@ struct ConditionBox: View {
         HStack(alignment: .firstTextBaseline) {
             Text(label).font(.subheadline).foregroundStyle(Theme.muted)
             Spacer()
-            Text(value).font(.subheadline.monospaced()).multilineTextAlignment(.trailing)
+            Text(value).font(.subheadline.value(value)).multilineTextAlignment(.trailing)
         }
     }
 }
@@ -713,7 +713,7 @@ struct SealedDetailView: View {
                 Button("Open the case") {
                     if premium > Balance.caseOpenConfirmPremium { confirmOpen = true } else { caseRequest = CaseRequest(source: .closed(item.id)) }
                 }
-                .primaryButton()
+                .primaryButton().accessibilityIdentifier("openCase")
                 .confirmationDialog("Open the case?",
                                     isPresented: $confirmOpen, titleVisibility: .visible) {
                     Button("Open the case", role: .destructive) { caseRequest = CaseRequest(source: .closed(item.id)) }

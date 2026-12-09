@@ -111,7 +111,7 @@ struct PokemonBinderView: View {
                         }
                         Button("Cancel") {}
                     } message: {
-                        Text("The \(filled.count) card\(filled.count == 1 ? "" : "s") in the binder go back to your Inventory.\(store.masterSetSeries(for: .pokemon(dex)) != nil ? " Your challenge on it ends." : "")")
+                        Text((filled.isEmpty ? "The binder is empty." : "The \(filled.count) card\(filled.count == 1 ? "" : "s") in the binder \(filled.count == 1 ? "goes" : "go") back to your Inventory.") + "\(store.masterSetSeries(for: .pokemon(dex)) != nil ? " Your challenge on it ends." : "")")
                     }
                 }
                 .padding(16)

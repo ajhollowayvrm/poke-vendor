@@ -895,12 +895,13 @@
   "kind": "overlay",
   "name": "Night curtain",
   "src": "Hub/HubView.swift:162",
-  "state": "End Day pressed",
+  "state": "End Day pressed; the curtain holds",
   "launch": [
-   "-night"
+   "-night",
+   "-nighthold"
   ],
-  "wait": 0.1,
-  "skip": "the curtain shows for under 1 second, so the check cannot hold it"
+  "wait": 3,
+  "expect": "~Day "
  },
  {
   "id": "overlay-receipt",
@@ -938,9 +939,14 @@
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
-   "rich"
+   "rich",
+   "-uiroute",
+   "store:amazon"
   ],
-  "skip": "needs a tap on one offer row of a storefront, and the rows have no label the walker can target"
+  "steps": [
+   "tap:offerBuy"
+  ],
+  "expect": "Cancel"
  },
  {
   "id": "dialog-PlugViews-52",
@@ -951,9 +957,14 @@
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
-   "rich"
+   "rich",
+   "-uiroute",
+   "plug"
   ],
-  "skip": "the plug row did not show on the Buy screen in the rich save, and the prepay button lives in it"
+  "steps": [
+   "tap:Prepay"
+  ],
+  "expect": "Prepay the plug?"
  },
  {
   "id": "cover-StoreRunViews-239",
@@ -963,17 +974,18 @@
   "src": "Buy/StoreRunViews.swift:239",
   "state": "Call site fullScreenCover.",
   "launch": [
-   "-uifx",
-   "rich"
+   "-run",
+   "-uiinnerrip"
   ],
-  "skip": "needs an active store run and a tap path that the walker does not have yet"
+  "wait": 5,
+  "expect": "~rip:"
  },
  {
-  "id": "sheet-StoreRunViews-242",
+  "id": "sheet-StoreRunViews-248",
   "group": "sheet",
   "kind": "sheet",
   "name": "leaveSheet",
-  "src": "Buy/StoreRunViews.swift:242",
+  "src": "Buy/StoreRunViews.swift:248",
   "state": "Call site sheet.",
   "launch": [
    "-run"
@@ -985,11 +997,11 @@
   "expect": "~You spend"
  },
  {
-  "id": "sheet-StoreRunViews-763",
+  "id": "sheet-StoreRunViews-769",
   "group": "sheet",
   "kind": "sheet",
   "name": "ConsignSheet",
-  "src": "Buy/StoreRunViews.swift:763",
+  "src": "Buy/StoreRunViews.swift:769",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1142,11 +1154,11 @@
   "expect": "Where do these go?"
  },
  {
-  "id": "dialog-CardStoreView-498",
+  "id": "dialog-CardStoreView-499",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "?",
-  "src": "Hub/CardStoreView.swift:498",
+  "src": "Hub/CardStoreView.swift:499",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1156,16 +1168,18 @@
   ],
   "steps": [
    "tap:Shelves",
+   "tap:Select",
+   "tap:shelfPickAll",
    "tap:~Break"
   ],
-  "skip": "needs select mode on the shelves with a sealed item picked, and the walker has no path there"
+  "expect": "~Break"
  },
  {
-  "id": "dialog-CardStoreView-779",
+  "id": "dialog-CardStoreView-780",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Close today and lock up?",
-  "src": "Hub/CardStoreView.swift:779",
+  "src": "Hub/CardStoreView.swift:780",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1582,11 +1596,11 @@
   "expect": "Do the interview"
  },
  {
-  "id": "dialog-HubView-982",
+  "id": "dialog-HubView-986",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Lock up \\(shop.name) today?",
-  "src": "Hub/HubView.swift:982",
+  "src": "Hub/HubView.swift:986",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1600,11 +1614,11 @@
   "expect": "~Lock up "
  },
  {
-  "id": "dialog-HubView-1019",
+  "id": "dialog-HubView-1023",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "League night",
-  "src": "Hub/HubView.swift:1019",
+  "src": "Hub/HubView.swift:1023",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1615,14 +1629,14 @@
   "steps": [
    "tap:~Trade night"
   ],
-  "expect": "League night"
+  "expect": "~Trade night"
  },
  {
-  "id": "dialog-HubView-1042",
+  "id": "dialog-HubView-1046",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Flea market",
-  "src": "Hub/HubView.swift:1042",
+  "src": "Hub/HubView.swift:1046",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1837,13 +1851,11 @@
    "-uifx",
    "rich",
    "-uiroute",
-   "masterSet"
+   "masterSet",
+   "-uistopset"
   ],
-  "steps": [
-   "swipeup:40",
-   "tap:Stop this master set"
-  ],
-  "skip": "the Stop button sits under a very long card grid, and the walker cannot scroll that far"
+  "wait": 5,
+  "expect": "~Stop the "
  },
  {
   "id": "sheet-DetailViews-174",
@@ -2022,12 +2034,12 @@
    "-uifx",
    "rich",
    "-uiroute",
-   "sealedcase"
+   "premiumcase"
   ],
   "steps": [
-   "tap:Open the case"
+   "tap:openCase"
   ],
-  "skip": "the fixture case has a premium under the confirm limit, so no dialog shows"
+  "expect": "Open the case?"
  },
  {
   "id": "sheet-InventoryView-235",
@@ -2142,9 +2154,15 @@
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
-   "rich"
+   "series",
+   "-uiroute",
+   "pepack"
   ],
-  "skip": "the challenge dialog needs two challenges that both count for one selected product, and a selection in Inventory"
+  "steps": [
+   "tap:Record & Rip"
+  ],
+  "wait": 5,
+  "expect": "Record for which challenge?"
  },
  {
   "id": "dialog-InventoryView-868",
@@ -2241,9 +2259,15 @@
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
-   "rich"
+   "series",
+   "-uiroute",
+   "pokemonBinder"
   ],
-  "skip": "the Add all button is off when the fixture holds no free Pok\u00e9mon card, so no dialog shows"
+  "steps": [
+   "tap:~Add all"
+  ],
+  "wait": 5,
+  "expect": "*One copy of each missing print"
  },
  {
   "id": "dialog-PokemonBinderViews-107",
@@ -2305,7 +2329,8 @@
    "wait:2",
    "tap:Stop rule"
   ],
-  "note": "Same screen as `sheet-HubView-174`."
+  "note": "Same screen as `sheet-HubView-174`.",
+  "expect": "Most common first"
  },
  {
   "id": "sheet-UnboxView-61",
@@ -2403,10 +2428,14 @@
   "state": "Call site fullScreenCover. Same screen as `cover-StoreRunViews-239`.",
   "launch": [
    "-uifx",
-   "rich"
+   "rich",
+   "-uishow",
+   "table",
+   "-uiinnerrip"
   ],
-  "skip": "needs an active show with a buyer, a vendor, or a trade, and a tap path that the walker does not have yet",
-  "note": "Same screen as `cover-StoreRunViews-239`."
+  "wait": 6,
+  "note": "Same screen as `cover-StoreRunViews-239`.",
+  "expect": "~rip:"
  },
  {
   "id": "sheet-ShowFloorStage-76",
@@ -2525,9 +2554,16 @@
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
-   "rich"
+   "rich",
+   "-uistate",
+   "rival",
+   "-uiroute",
+   "callouts"
   ],
-  "skip": "no fixture or tap path yet"
+  "steps": [
+   "tap:Call out"
+  ],
+  "expect": "~Call out "
  },
  {
   "id": "sheet-ShortsViews-57",
@@ -2707,17 +2743,20 @@
   "state": "Call site fullScreenCover. Same screen as `cover-StoreRunViews-239`.",
   "launch": [
    "-uifx",
-   "rich"
+   "rich",
+   "-uistream",
+   "-uiinnerrip"
   ],
-  "skip": "a rip cover inside a stream needs a picked sealed item, and the picker rows have no label the walker can target",
-  "note": "Same screen as `cover-StoreRunViews-239`."
+  "wait": 6,
+  "note": "Same screen as `cover-StoreRunViews-239`.",
+  "expect": "~rip:"
  },
  {
-  "id": "dialog-StreamView-78",
+  "id": "dialog-StreamView-84",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "End the stream?",
-  "src": "Stream/StreamView.swift:78",
+  "src": "Stream/StreamView.swift:84",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2730,11 +2769,11 @@
   "expect": "End the stream?"
  },
  {
-  "id": "sheet-StreamView-104",
+  "id": "sheet-StreamView-110",
   "group": "sheet",
   "kind": "sheet",
   "name": "?",
-  "src": "Stream/StreamView.swift:104",
+  "src": "Stream/StreamView.swift:110",
   "state": "Call site sheet. Same screen as `sheet-HubView-174`.",
   "launch": [
    "-uifx",
@@ -2843,9 +2882,9 @@
   "id": "state-rip-hits",
   "group": "state",
   "kind": "state",
-  "name": "Rip, box contents with Hits only",
-  "src": "Rip/UnboxView.swift:324",
-  "state": "A booster box, the packs before the first rip",
+  "name": "Rip, a booster box with Hits only",
+  "src": "Rip/RipView.swift:548",
+  "state": "A booster box, the combined stack before the swipe",
   "launch": [
    "-uifx",
    "rich",
@@ -2853,7 +2892,7 @@
    "hits"
   ],
   "wait": 10,
-  "skip": "Hits only runs every pack by itself and closes the rip, so the walker sees the hub"
+  "expect": "*Hits only. One swipe"
  },
  {
   "id": "state-rip-etb",

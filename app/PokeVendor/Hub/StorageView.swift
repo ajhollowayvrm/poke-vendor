@@ -71,7 +71,7 @@ struct StorageView: View {
                         HStack {
                             Text("\(store.storageSize == nil ? "Rent" : "Change to") \(size.rawValue)")
                             Spacer()
-                            Text("\(size.capacity) spaces ·\u{00A0}\(money(size.rent))/mo").font(.caption.monospacedDigit())
+                            Text("\(size.capacity) spaces ·\u{00A0}\(money(size.rent)) a month").font(.caption.monospacedDigit())
                         }
                     }
                     .buttonStyle(.borderedTap)

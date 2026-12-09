@@ -278,7 +278,7 @@ struct HubView: View {
             Button(d.kind.no) { store.answerDecision(false) }
             Button("Decide later") {}
         } message: { d in
-            Text("\(d.kind.text) If you do not choose today, the second choice happens.")
+            Text("\(d.kind.text) If you do not choose today, \"\(d.kind.no)\" happens.")
         }
     }
 
@@ -804,6 +804,10 @@ struct HubView: View {
                 night?.morning = true
             }
             Haptics.press()
+            #if DEBUG
+            // Walker aid: `-nighthold` keeps the curtain up, so the UI walker can check it and take its shot.
+            if ProcessInfo.processInfo.arguments.contains("-nighthold") { return }
+            #endif
             try? await Task.sleep(for: .seconds(1.0))
             withAnimation(.easeOut(duration: 0.4)) { night?.shown = false }
             try? await Task.sleep(for: .seconds(0.45))
@@ -991,7 +995,7 @@ struct HubView: View {
                 let block = store.meetBlock(kind)
                 Button { meetChoice = kind } label: {
                     ChevronRow(icon: kind.icon,
-                            title: kind == .leagueNight ? "League night at \(store.leagueShop(day: store.day).rawValue)" : "\(kind.label) tonight",
+                            title: kind == .leagueNight ? "League night at \(store.leagueShop(day: store.day).rawValue)" : "\(kind.label) today",
                             detail: block ?? "\(kind.hoursText) ·\u{00A0}\(kind.place)\(store.driveTag(to: .meet(kind))) ·\u{00A0}\(kind.crowd.short)",
                             accent: block == nil)
                 }
@@ -1184,7 +1188,7 @@ struct Tile: View {
                     .kerning(0.8)
                     .foregroundStyle(Theme.muted)
                 Text(value)
-                    .font(.system(size: compact ? 15 : 18, weight: .semibold, design: .monospaced))
+                    .font(.system(size: compact ? 15 : 18, weight: .semibold).value(value))
                     .foregroundStyle(action == nil ? Theme.muted : Theme.text)
                     .lineLimit(1)
                     .minimumScaleFactor(compact ? 0.55 : 0.7)

@@ -20,7 +20,7 @@ struct WholesaleView: View {
                         Spacer()
                         // A store owner's distributor orders bill the business account (Model/Wholesale.swift).
                         Text("\(store.distributorAccount == .business ? "Business" : "Cash") \(money(store.balance(store.distributorAccount)))")
-                            .font(.caption.monospaced())
+                            .font(.caption.monospacedDigit())
                     }
                     if store.hasStoreAccount { repBox } else { hobbyBox }
                     if store.hasStoreAccount { LadderBox() }
@@ -235,7 +235,7 @@ struct CaseSplitsView: View {
             }
             Button("Cancel") {}
         } message: { ask in
-            Text("\(ask.boxes) box\(ask.boxes == 1 ? "" : "es") of \(ask.split.productName).")
+            Text("\(ask.boxes) × \(ask.split.productName) at \(money(ask.split.pricePerBox)) each. The boxes arrive on day \(ask.split.arrivesDay + 1).")
         }
     }
 }

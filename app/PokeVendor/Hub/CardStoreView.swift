@@ -144,10 +144,9 @@ struct CardStoreView: View {
         var parts = ["\(location.name): \(term) periods of 28 days, to day \(endDay)."]
         parts.append("You pay the first rent, a deposit, and the build-out now, and \(money(seed)) goes into the business account.")
         parts.append("Rent of \(rent) is due every 28 days, with about \(overhead) of overhead and a \(fee)% card fee.")
-        parts.append("The lease renews at the end of a term, at a higher rent: about 3% more for each year of the term. The landlord sends the new rent \(Balance.leaseOfferDays) days before. To leave without a buyout, close in the last \(Balance.leaseNoticeDays) days of a term.")
-        parts.append("If you close sooner, you pay a buyout of up to \(Balance.leaseBuyoutRents) rents, and the landlord keeps the deposit.")
+        // The deposit, the buyout, and the renewal show in the lease rows on the page, so a dialog that fits leaves them out.
         parts.append("If the business account cannot pay, the landlord locks the store and keeps the deposit.")
-        parts.append("Cardboard Castle and Top Deck Games see you as a competitor. Your standing with each goes down by \(Balance.rivalStandingLoss) points, and they do not consign for you while you own a store.")
+        parts.append("Cardboard Castle and Top Deck Games lose \(Balance.rivalStandingLoss) points of standing with you and stop consigning for you.")
         return parts.joined(separator: " ")
     }
 
@@ -449,6 +448,7 @@ struct CardStoreView: View {
                     shelfPick = allPicked ? [] : Set(shown.map(\.id))
                 }
                 .font(.caption.weight(.semibold))
+                .accessibilityIdentifier("shelfPickAll")
             }
             HStack(spacing: 8) {
                 Button {

@@ -628,7 +628,7 @@ struct PackageOfferSheet: View {
                             }
                         }
                         Text("\(store.activeAccount == .business ? "Business" : "Cash") \(money(store.cash))")
-                            .font(.caption.monospaced()).foregroundStyle(cashShort ? Theme.orange : Theme.muted)
+                            .font(.caption.monospacedDigit()).foregroundStyle(cashShort ? Theme.orange : Theme.muted)
                     }
                     .listRowBackground(Theme.surface)
                     Section("Stock from the counter") {

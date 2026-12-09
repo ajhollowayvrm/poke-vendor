@@ -105,7 +105,7 @@ struct CarView: View {
                     Button("Sell it", role: .destructive) { store.sellCar() }
                     Button("Cancel") {}
                 } message: {
-                    Text(store.carLoan == nil ? "You will travel by the next way in the order." : "The sale pays off the car loan first.")
+                    Text(store.carLoan == nil ? "You will travel by the next way in your travel order on this screen." : "The sale pays off the car loan first.")
                 }
             if let block = store.carSellBlock {
                 Text(block).font(.caption).foregroundStyle(Theme.muted)
@@ -246,7 +246,7 @@ struct VehicleBox: View {
                     Button("Sell it", role: .destructive) { store.sellVehicle(kind) }
                     Button("Cancel") {}
                 } message: {
-                    Text(store.vehicleLoan(vehicle) == nil ? "You will travel by the next way in the order." : "The sale pays off the loan first.")
+                    Text(store.vehicleLoan(vehicle) == nil ? "You will travel by the next way in your travel order on this screen." : "The sale pays off the loan first.")
                 }
             if let block = store.vehicleSellBlock(vehicle) {
                 Text(block).font(.caption).foregroundStyle(Theme.muted)

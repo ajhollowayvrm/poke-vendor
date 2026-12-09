@@ -56,7 +56,7 @@ struct GradeRevealStage: View {
             let w = min(geo.size.width * 0.62, 300)
             let h = w / SlabView.ratio
             ZStack {
-                Color.black.opacity(on ? 0.9 : 0).ignoresSafeArea()
+                Color.black.opacity(on ? 0.97 : 0).ignoresSafeArea()
                 VStack(spacing: 18) {
                     Spacer(minLength: 0)
                     slabView(w: w, h: h)

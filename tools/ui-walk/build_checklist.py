@@ -84,7 +84,8 @@ def cover(id, name, file, pat, state, launch, group="cover", steps=None, wait=No
 
 cover("overlay-report-reveal", "Morning report with slab reveals", "Hub/HubView.swift", "DayReportView(report: report)", "Three slabs back from grading", ["-reveal"], group="overlay", wait=4)
 cover("overlay-report-milestones", "Morning report with milestones", "Hub/HubView.swift", "DayReportView(report: report)", "Four milestones", ["-milestones"], group="overlay", wait=4)
-cover("overlay-night", "Night curtain", "Hub/HubView.swift", "NightCurtain(night: night)", "End Day pressed", ["-night"], group="overlay", wait=0.1)
+cover("overlay-night", "Night curtain", "Hub/HubView.swift", "NightCurtain(night: night)", "End Day pressed; the curtain holds",
+      ["-night", "-nighthold"], group="overlay", wait=3)
 cover("overlay-receipt", "Sale receipts", "Inventory/SaleReceiptView.swift", "func saleReceipts", "Three sales", ["-receipt"], group="overlay", wait=4)
 cover("overlay-receipt-loss", "Sale receipts, loss", "Inventory/SaleReceiptView.swift", "func saleReceipts", "Three sales at a loss", ["-receipt", "loss"], group="overlay", wait=4)
 
@@ -133,7 +134,7 @@ RECIPES = [
     ("Inventory/DetailViews.swift", "$auction", sheet("consignAuction")),
     ("Inventory/DetailViews.swift", "$auctionSealed", sheet("consignAuctionSealed")),
     ("Inventory/DetailViews.swift", "$caseRequest", sheet("caseOpen")),
-    ("Inventory/DetailViews.swift", '"Open the case?"', dict(launch=R + ["sealedcase"], steps=["tap:Open the case"])),
+    ("Inventory/DetailViews.swift", '"Open the case?"', dict(launch=R + ["premiumcase"], steps=["tap:openCase"])),
     ("Inventory/InventoryView.swift", '"Open all cases?"', dict(launch=R + ["inventory:sealed"], steps=["tap:Open all cases"])),
     ("Hub/ContactsView.swift", "from the book?", dict(launch=R + ["contacts"], steps=["tap:Remove from the book"])),
     ("Hub/RentalViews.swift", "End the rental at", dict(launch=["-uifx", "rich", "-uistate", "rental", "-uiroute", "rentals"], steps=["tap:End the rental"])),
@@ -153,7 +154,7 @@ RECIPES = [
     ("Inventory/PokemonBinderViews.swift", "$confirmStop", dict(launch=["-uifx", "series", "-uiroute", "pokemonBinder"], steps=["swipeup:60", "tap:Stop this master set"], wait=5)),
     ("Rip/RipView.swift", "Palm the", dict(launch=["-uifx", "rich", "-uirip", "ship", "-sir", "-demo", "2"], steps=["wait:6", "tap:Palm it"], wait=8)),
     ("Stream/StreamView.swift", "$buyerCase", dict(launch=["-uifx", "rich", "-uistream", "ship"], steps=["tap:Rip for Jess"], wait=5)),
-    ("Inventory/CollectionViews.swift", "$confirmStop", dict(launch=R + ["masterSet"], steps=["swipeup:40", "tap:Stop this master set"])),
+    ("Inventory/CollectionViews.swift", "$confirmStop", dict(launch=R + ["masterSet", "-uistopset"], wait=5)),
     ("Inventory/CollectionViews.swift", "$confirmAddAll", dict(launch=R + ["masterSet"], steps=["tap:~Add all"])),
     ("Inventory/InventoryView.swift", "$confirmBulk", dict(launch=R + ["inventory:raw"], steps=["tap:~Send"])),
     ("Hub/HubView.swift", "$fleaChoice", dict(launch=["-uifx", "rich", "-uiday", "5"], steps=["tap:~Flea market"])),
@@ -198,11 +199,20 @@ RECIPES = [
     ("Hub/GettingAroundView.swift", "Scrap your \\(kind", dict(launch=["-uifx", "rich", "-uistate", "brokenmoped", "-uiroute", "car"], steps=["tap:~Scrap"])),
     ("Hub/CardStoreView.swift", '"Close the store?"', dict(launch=["-uifx", "store", "-uistate", "offer", "-uiroute", "cardStore"], steps=["tap:Leave"])),
     ("Hub/CardStoreView.swift", '"Where do these go?"', dict(launch=["-uifx", "store", "-uistate", "mixedstock", "-uiroute", "cardStore"], steps=["tap:Shelves", "tap:~List all"])),
-    ("Hub/CardStoreView.swift", "store.breakTitle(breakable)", dict(launch=["-uifx", "store", "-uiroute", "cardStore"], steps=["tap:Shelves", "tap:~Break"])),
+    ("Hub/CardStoreView.swift", "store.breakTitle(breakable)", dict(launch=["-uifx", "store", "-uiroute", "cardStore"], steps=["tap:Shelves", "tap:Select", "tap:shelfPickAll", "tap:~Break"])),
     ("Hub/CardStoreView.swift", '"Close today and lock up?"', dict(launch=["-uifx", "store", "-uistate", "shift", "-uiday", "0", "-uiroute", "cardStore"], steps=["tap:Staff", "tap:Monday open"])),
     ("Hub/HubView.swift", "store.pendingDecision?.kind.title", dict(launch=["-uifx", "store", "-uistate", "decision"], steps=["tap:*If you wait"])),
     ("Hub/HubView.swift", '"Lock up \\(shop.name) today?"', dict(launch=["-uifx", "store", "-uistate", "shift"], steps=["tap:Lock up today"])),
     ("Stream/StreamView.swift", "$confirmEnd", dict(launch=["-uifx", "rich", "-uistream"], steps=["tap:End"])),
+    # `-uiinnerrip`: the store run, the show, or the stream opens its own rip cover with a test pack.
+    ("Buy/StoreRunViews.swift", "item: $rip", dict(launch=["-run", "-uiinnerrip"], wait=5)),
+    ("Show/ShowDayView.swift", "item: $rip", dict(launch=["-uifx", "rich", "-uishow", "table", "-uiinnerrip"], wait=6)),
+    ("Stream/StreamView.swift", "item: $rip", dict(launch=["-uifx", "rich", "-uistream", "-uiinnerrip"], wait=6)),
+    ("Buy/BuyViews.swift", "isPresented: Binding(isPresent: $confirm)", dict(launch=R + ["store:amazon"], steps=["tap:offerBuy"])),
+    ("Buy/PlugViews.swift", '"Prepay the plug?"', dict(launch=R + ["plug"], steps=["tap:Prepay"])),
+    ("Inventory/InventoryView.swift", '"Record for which challenge?"', dict(launch=["-uifx", "series", "-uiroute", "pepack"], steps=["tap:Record & Rip"], wait=5)),
+    ("Inventory/PokemonBinderViews.swift", "$confirmAddAll", dict(launch=["-uifx", "series", "-uiroute", "pokemonBinder"], steps=["tap:~Add all"], wait=5)),
+    ("Social/CalloutViews.swift", "Call out \\(target", dict(launch=["-uifx", "rich", "-uistate", "rival", "-uiroute", "callouts"], steps=["tap:Call out"])),
 ]
 SKIP_TEXT = {
     "Buy/PlugViews.swift:52": "the plug row did not show on the Buy screen in the rich save, and the prepay button lives in it",
@@ -284,7 +294,7 @@ state("state-rip-pack-opening", "Rip, cards in the stack", "Rip/RipView.swift", 
 state("state-rip-pack-summary", "Rip, pack summary", "Rip/RipView.swift", "showSummary", "One normal pack, finished", ["-uifx", "rich", "-uirip", "pack"] + AR, wait=20)
 state("state-rip-god-opening", "Rip, god pack", "Rip/RipView+Special.swift", "isGod", "A forced god pack, torn", ["-uifx", "rich", "-uirip", "god", "-special", "god"] + OPEN, wait=8)
 state("state-rip-god-summary", "Rip, god pack summary", "Rip/RipView+Special.swift", "isGod", "A forced god pack, finished", ["-uifx", "rich", "-uirip", "god", "-special", "god"] + AR, wait=22)
-state("state-rip-hits", "Rip, box contents with Hits only", "Rip/UnboxView.swift", "Inside the", "A booster box, the packs before the first rip", ["-uifx", "rich", "-uirip", "hits"], wait=10)
+state("state-rip-hits", "Rip, a booster box with Hits only", "Rip/RipView.swift", "One swipe opens all", "A booster box, the combined stack before the swipe", ["-uifx", "rich", "-uirip", "hits"], wait=10)
 state("state-rip-etb", "Rip, product with promo", "Rip/UnboxView.swift", "PromoInfoSheet", "An Elite Trainer Box, the promo and the packs", ["-uifx", "rich", "-uirip", "etb"], steps=["tap:Tap to lift the lid", "wait:4"], wait=6)
 state("state-rip-live", "Rip, on a stream", "Rip/RipView.swift", "-live", "A pack with the live layer, torn", ["-uifx", "rich", "-uirip", "pack", "-live"] + OPEN, wait=8)
 for v, label in [("table", "the table with its first visitor"), ("buy", "a buyer"), ("sell", "a seller"), ("trade", "a trader"), ("coin", "a coin flip"),
@@ -338,7 +348,7 @@ except FileNotFoundError:
 
 EXPECT = {
     "state-rip-pack-sealed": "rip:sealed", "state-rip-pack-opening": "rip:open", "state-rip-pack-summary": "*:summary",
-    "state-rip-god-opening": "rip:open", "state-rip-god-summary": "*:summary", "state-rip-hits": "unbox:open",
+    "state-rip-god-opening": "rip:open", "state-rip-god-summary": "*:summary", "state-rip-hits": "*Hits only. One swipe",
     "state-rip-etb": "~PROMO CARD", "state-rip-live": "LIVE",
     "state-car-vehicles": "*Range left today", "state-job-delivery-ebike": "~Your shift is by e-bike",
     "state-challenge-picker": "sheet:recordMasterSet", "state-fill-review-start": "fill:start", "state-fill-review-end": "fill:end",
@@ -353,23 +363,23 @@ EXPECT = {
     "overlay-receipt": "~YOU GOT", "overlay-receipt-loss": "~YOU GOT",
     "cover-HubView-197": "Game over", "cover-HubView-200": "You made it",
 }
-SKIP_IDS = {
-    "overlay-night": "the curtain shows for under 1 second, so the check cannot hold it",
-    "state-rip-hits": "Hits only runs every pack by itself and closes the rip, so the walker sees the hub",
-    "dialog-CardStoreView-498": "needs select mode on the shelves with a sealed item picked, and the walker has no path there",
-    "dialog-CollectionViews-334": "the Stop button sits under a very long card grid, and the walker cannot scroll that far",
-    "dialog-DetailViews-717": "the fixture case has a premium under the confirm limit, so no dialog shows",
-}
+SKIP_IDS = {}
 EXPECT.update({
-    "sheet-StoreRunViews-242": "~You spend", "dialog-CardStoreView-498": "~Break", "dialog-InventoryView-911": "~Break",
+    "sheet-StoreRunViews-248": "~You spend", "dialog-CardStoreView-499": "~Break", "dialog-InventoryView-911": "~Break",
     "cover-GoalsMarketViews-376": "Tap to continue", "cover-HubView-114": "~rip:", "cover-HubView-119": "~show:",
     "cover-HubView-141": "~show:", "cover-HubView-147": "End", "cover-HubView-154": "~Leave", "sheet-HubView-174": "~Good morning",
-    "dialog-HubView-275": "Do the interview", "dialog-HubView-1015": "~Trade night", "dialog-CollectionViews-288": "~Add ", "sheet-RipView-380": "Most common first",
+    "dialog-HubView-275": "Do the interview", "dialog-HubView-1023": "~Trade night", "dialog-CollectionViews-288": "~Add ", "sheet-RipView-383": "Most common first",
     "sheet-CollectionBuyViews-108": "~Trade $", "sheet-CollectionBuyViews-333": "~Buy ", "sheet-GoodsDetailSheet-220": "Done",
     "sheet-ShowDayView-64": "~You paid", "sheet-ShowGoodsRows-68": "Done", "sheet-ShowVendorStage-161": "Their items",
     "sheet-ShowVendorStage-162": "Dealer quote", "sheet-ShortsViews-62": "Record & Rip", "dialog-ShortsViews-67": "~End ",
-    "sheet-StreamView-49": "Show a card", "sheet-StreamView-104": "~Rip all",
+    "sheet-StreamView-49": "Show a card", "sheet-StreamView-110": "~Rip all", "dialog-BuyViews-177": "Cancel", "dialog-PokemonBinderViews-84": "*One copy of each missing print",
+    "cover-StoreRunViews-239": "~rip:", "cover-ShowDayView-65": "~rip:", "cover-StreamView-74": "~rip:",
 })
+# A key that names no entry is stale: a line number in an ID moved. Fix the key.
+_ids = {e["id"] for e in entries}
+for _k in list(EXPECT) + list(SKIP_IDS):
+    if _k not in _ids:
+        print("STALE KEY (no entry has this ID):", _k)
 for e in entries:
     if e["id"] in SKIP_IDS:
         e["skip"] = SKIP_IDS[e["id"]]

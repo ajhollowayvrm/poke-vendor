@@ -239,6 +239,12 @@ struct StoreRunView: View {
         .fullScreenCover(item: $rip) { session in
             RipView(session: session, store: store) { rip = nil }
         }
+        #if DEBUG
+        .task {
+            // Walker aid: `-uiinnerrip` opens this screen's own rip cover with one test pack.
+            if let r = UIFixtures.innerRip(store) { try? await Task.sleep(for: .seconds(1.5)); rip = r }
+        }
+        #endif
         .sheet(isPresented: $leaving) { leaveSheet }
         .onAppear {
             // A run from the save picks up where it stopped (docs/40-resume-events.md).

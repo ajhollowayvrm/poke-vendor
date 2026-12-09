@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		008AE655901AA746F1CDEDEF /* HangReports.swift in Sources */ = {isa = PBXBuildFile; fileRef = E55BA2CCE6EE5FCEAE9E0603 /* HangReports.swift */; };
 		0191A177B9D9F22F7729EA6B /* noble-victories.json in Resources */ = {isa = PBXBuildFile; fileRef = E6189A16D1D0CA7A824D0A89 /* noble-victories.json */; };
 		01B52477A653B94A932BC9D1 /* great-encounters.json in Resources */ = {isa = PBXBuildFile; fileRef = F704E86B4D99E71629CF9403 /* great-encounters.json */; };
 		026E93CC2632E85CB269D69F /* Rumors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92B7D0D260A4A65D6C7A8ECF /* Rumors.swift */; };
@@ -746,6 +747,7 @@
 		E31479E39C7B363F7E989E45 /* PrintRuns.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrintRuns.swift; sourceTree = "<group>"; };
 		E389E8E864F1F2802B2B9E76 /* surging-sparks.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "surging-sparks.json"; sourceTree = "<group>"; };
 		E4C3DE0AE86F620B2D63227E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		E55BA2CCE6EE5FCEAE9E0603 /* HangReports.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HangReports.swift; sourceTree = "<group>"; };
 		E6189A16D1D0CA7A824D0A89 /* noble-victories.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "noble-victories.json"; sourceTree = "<group>"; };
 		E7E9769BEE2452CE9114E599 /* breakpoint.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = breakpoint.json; sourceTree = "<group>"; };
 		E8745504DED211BC08CC284A /* steam-siege.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "steam-siege.json"; sourceTree = "<group>"; };
@@ -851,6 +853,7 @@
 			children = (
 				AEA69500E908493413F1387A /* Charts.swift */,
 				706996EC960CDBFD05E8A4BC /* Components.swift */,
+				E55BA2CCE6EE5FCEAE9E0603 /* HangReports.swift */,
 				16595B06C940A15EAA732640 /* QuotedPrice.swift */,
 				1E4991D07DE453E2A0BC35E7 /* SetSections.swift */,
 				2E04FD006DB8B88A9342A378 /* Support.swift */,
@@ -1646,6 +1649,7 @@
 				4CAB3CC513B0F95CB0F1613A /* GradeRevealStage.swift in Sources */,
 				9A7285B1FEC3B63592FC035D /* GradingBills.swift in Sources */,
 				C3628ED56F834AE0680701D4 /* Haggling.swift in Sources */,
+				008AE655901AA746F1CDEDEF /* HangReports.swift in Sources */,
 				FBD484D14432E620994F0A0B /* HitEffects.swift in Sources */,
 				49D34183874C54A2DE7215FC /* Hold.swift in Sources */,
 				AEC94D167CD4D825FEBDF86A /* HoldViews.swift in Sources */,
