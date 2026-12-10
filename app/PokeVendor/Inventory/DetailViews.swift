@@ -789,7 +789,7 @@ struct BulkDetailView: View {
                         }
                     }
                     if group.shipOrder == nil { boxBox(group) }
-                    Text("Sell bulk for store credit at a game shop stop on a store run.")
+                    Text("Sell bulk for store credit when you visit a game shop.")
                         .font(.caption)
                         .foregroundStyle(Theme.muted)
                 }

@@ -8,7 +8,7 @@ Run the walker with `tools/ui-walk/run.sh`. The coverage report says which rows 
 
 | Kind | Call sites in the code | Checklist entries |
 | --- | --- | --- |
-| sheet (.sheet + .popover) | 60 | 60 |
+| sheet (.sheet + .popover) | 59 | 59 |
 | cover (.fullScreenCover) | 12 | 12 |
 | dialog (.confirmationDialog + .alert) | 38 | 38 |
 | route (AppRoute cases) | 40 | 57 |
@@ -77,12 +77,11 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `route-auctions-houses` | auctions houses | `App/AppNav.swift:330` | Rich save | `-uifx rich -uiroute auctions; tap:Houses` |
 | `route-hub` | The hub | `Hub/HubView.swift:4` | Rich save | `-uifx rich` |
 
-## Sheets (60)
+## Sheets (59)
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
-| `sheet-StoreRunViews-248` | leaveSheet | `Buy/StoreRunViews.swift:248` | Call site sheet. | `-run; tap:~Leave` |
-| `sheet-StoreRunViews-769` | ConsignSheet | `Buy/StoreRunViews.swift:769` | Call site sheet. | `-uifx rich -uisheet consign` |
+| `sheet-StoreRunViews-621` | ConsignSheet | `Buy/StoreRunViews.swift:621` | Call site sheet. | `-uifx rich -uisheet consign` |
 | `sheet-AuctionsView-47` | BidSheet | `Hub/AuctionsView.swift:47` | Call site sheet. | `-uifx rich -uisheet bid` |
 | `sheet-CardStoreView-90` | StockShelvesSheet | `Hub/CardStoreView.swift:90` | Call site sheet. | `-uifx store -uisheet stockShelves` |
 | `sheet-CardStoreView-104` | SellSheet | `Hub/CardStoreView.swift:104` | Call site sheet. | `-uifx store -uisheet sell` |
@@ -90,11 +89,11 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `sheet-ContactsView-30` | AddWantSheet | `Hub/ContactsView.swift:30` | Call site sheet. | `-uifx rich -uisheet addWant` |
 | `sheet-GettingAroundView-29` | CarBuySheet | `Hub/GettingAroundView.swift:29` | Call site sheet. | `-uifx rich -uisheet carBuy` |
 | `sheet-GettingAroundView-30` | VehicleBuySheet | `Hub/GettingAroundView.swift:30` | Call site sheet. | `-uifx rich -uisheet vehicleBuy` |
-| `sheet-GoView-56` | CampView | `Hub/GoView.swift:56` | Call site sheet. | `-uifx rich -uisheet camp` |
+| `sheet-GoView-53` | CampView | `Hub/GoView.swift:53` | Call site sheet. | `-uifx rich -uisheet camp` |
 | `sheet-HubView-151` | StreamSetupView | `Hub/HubView.swift:151` | Call site sheet. | `-uifx rich -uisheet streamSetup` |
 | `sheet-HubView-174` | ? | `Hub/HubView.swift:174` | Call site sheet. | `-reveal` |
 | `sheet-HubView-179` | ? | `Hub/HubView.swift:179` | Call site sheet. Same screen as `sheet-HubView-174`. | `-uifx rich -uisheet bills. Same screen as `sheet-HubView-174`.` |
-| `sheet-HubView-189` | CampView | `Hub/HubView.swift:189` | Call site sheet. Same screen as `sheet-GoView-56`. | `-uifx rich -uisheet camp. Same screen as `sheet-GoView-56`.` |
+| `sheet-HubView-189` | CampView | `Hub/HubView.swift:189` | Call site sheet. Same screen as `sheet-GoView-53`. | `-uifx rich -uisheet camp. Same screen as `sheet-GoView-53`.` |
 | `sheet-IntroSheet-25` | IntroSheet | `Hub/IntroSheet.swift:25` | Call site sheet. | `-uifx rich -uistate contacts -uisheet introduction` |
 | `sheet-MessagesView-167` | AskContactSheet | `Hub/MessagesView.swift:167` | Call site sheet. | `-uifx rich -uistate contacts -uisheet askContact` |
 | `sheet-RentalViews-64` | RentalStockSheet | `Hub/RentalViews.swift:64` | Call site sheet. | `-uifx rich -uisheet rentalStock` |
@@ -146,7 +145,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
-| `cover-StoreRunViews-239` | RipView | `Buy/StoreRunViews.swift:239` | Call site fullScreenCover. | `-run -uiinnerrip` |
+| `cover-StoreRunViews-233` | RipView | `Buy/StoreRunViews.swift:233` | Call site fullScreenCover. | `-run -uiinnerrip` |
 | `cover-GoalsMarketViews-376` | GradeRevealStage | `Hub/GoalsMarketViews.swift:376` | Call site fullScreenCover. | `-reveal stage 0` |
 | `cover-HubView-114` | ? | `Hub/HubView.swift:114` | Call site fullScreenCover. | `-demo` |
 | `cover-HubView-119` | ShowDayView | `Hub/HubView.swift:119` | Call site fullScreenCover. | `-show local` |
@@ -155,9 +154,9 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `cover-HubView-154` | ? | `Hub/HubView.swift:154` | Call site fullScreenCover. Same screen as `cover-HubView-114`. | `-run. Same screen as `cover-HubView-114`.` |
 | `cover-HubView-197` | GameOverView | `Hub/HubView.swift:197` | Call site fullScreenCover. | `-uifx rich -uicover gameOver` |
 | `cover-HubView-200` | MadeItView | `Hub/HubView.swift:200` | Call site fullScreenCover. | `-uifx rich -uicover madeIt` |
-| `cover-ShowDayView-65` | RipView | `Show/ShowDayView.swift:65` | Call site fullScreenCover. Same screen as `cover-StoreRunViews-239`. | `-uifx rich -uishow table -uiinnerrip. Same screen as `cover-StoreRunViews-239`.` |
+| `cover-ShowDayView-65` | RipView | `Show/ShowDayView.swift:65` | Call site fullScreenCover. Same screen as `cover-StoreRunViews-233`. | `-uifx rich -uishow table -uiinnerrip. Same screen as `cover-StoreRunViews-233`.` |
 | `cover-ShortsViews-62` | WheelSpinView | `Social/ShortsViews.swift:62` | Call site fullScreenCover. | `-uifx series -uicover wheelSpin` |
-| `cover-StreamView-74` | RipView | `Stream/StreamView.swift:74` | Call site fullScreenCover. Same screen as `cover-StoreRunViews-239`. | `-uifx rich -uistream -uiinnerrip. Same screen as `cover-StoreRunViews-239`.` |
+| `cover-StreamView-74` | RipView | `Stream/StreamView.swift:74` | Call site fullScreenCover. Same screen as `cover-StoreRunViews-233`. | `-uifx rich -uistream -uiinnerrip. Same screen as `cover-StoreRunViews-233`.` |
 
 ## Dialogs and alerts (38)
 
@@ -176,12 +175,12 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `dialog-GettingAroundView-104` | Sell your \(car.tier.name.lowercased()) for \(money(store.carSaleValue))? | `Hub/GettingAroundView.swift:104` | Call site confirmationDialog. | `-uifx rich -uiroute car; tap:~Sell the car` |
 | `dialog-GettingAroundView-227` | Scrap your \(kind.word) for \(money(p.scrap))? | `Hub/GettingAroundView.swift:227` | Call site confirmationDialog. | `-uifx rich -uistate brokenmoped -uiroute car; tap:~Scrap` |
 | `dialog-GettingAroundView-245` | Sell your \(kind.word) for \(money(store.vehicleSaleValue(vehicle)))? | `Hub/GettingAroundView.swift:245` | Call site confirmationDialog. | `-uifx rich -uistate moped -uiroute car; tap:~Sell ·` |
-| `dialog-GoView-57` | League night | `Hub/GoView.swift:57` | Call site confirmationDialog. | `-uifx rich -uiroute go -uiday 3; tap:~League night` |
-| `dialog-GoView-66` | Flea market | `Hub/GoView.swift:66` | Call site confirmationDialog. | `-uifx rich -uiroute go -uiday 5; tap:~Flea market` |
+| `dialog-GoView-54` | League night | `Hub/GoView.swift:54` | Call site confirmationDialog. | `-uifx rich -uiroute go -uiday 3; tap:~League night` |
+| `dialog-GoView-63` | Flea market | `Hub/GoView.swift:63` | Call site confirmationDialog. | `-uifx rich -uiroute go -uiday 5; tap:~Flea market` |
 | `dialog-HubView-275` | ? | `Hub/HubView.swift:275` | Call site confirmationDialog. | `-uifx store -uistate decision; tap:*If you wait` |
-| `dialog-HubView-986` | Lock up \(shop.name) today? | `Hub/HubView.swift:986` | Call site confirmationDialog. | `-uifx store -uistate shift; tap:Lock up today` |
-| `dialog-HubView-1023` | League night | `Hub/HubView.swift:1023` | Call site confirmationDialog. | `-uifx rich -uiday 2; tap:~Trade night` |
-| `dialog-HubView-1046` | Flea market | `Hub/HubView.swift:1046` | Call site confirmationDialog. | `-uifx rich -uiday 5; tap:~Flea market` |
+| `dialog-HubView-985` | Lock up \(shop.name) today? | `Hub/HubView.swift:985` | Call site confirmationDialog. | `-uifx store -uistate shift; tap:Lock up today` |
+| `dialog-HubView-1022` | League night | `Hub/HubView.swift:1022` | Call site confirmationDialog. | `-uifx rich -uiday 2; tap:~Trade night` |
+| `dialog-HubView-1045` | Flea market | `Hub/HubView.swift:1045` | Call site confirmationDialog. | `-uifx rich -uiday 5; tap:~Flea market` |
 | `dialog-JobView-25` | Quit your job? | `Hub/JobView.swift:25` | Call site confirmationDialog. | `-uifx rich -uiroute job -uijob; tap:Quit` |
 | `dialog-RentalViews-178` | End the rental at \(endSpot?.title ??  | `Hub/RentalViews.swift:178` | Call site confirmationDialog. | `-uifx rich -uistate rental -uiroute rentals; tap:End the rental` |
 | `dialog-SettingsView-133` | Reset your save? | `Hub/SettingsView.swift:133` | Call site confirmationDialog. | `-uifx rich -uiroute settings; tap:Reset save` |
@@ -212,7 +211,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `overlay-receipt` | Sale receipts | `Inventory/SaleReceiptView.swift:223` | Three sales | `-receipt` |
 | `overlay-receipt-loss` | Sale receipts, loss | `Inventory/SaleReceiptView.swift:223` | Three sales at a loss | `-receipt loss` |
 
-## Extra states (rip, show, stream stages) (38)
+## Extra states (rip, show, stream stages) (39)
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
@@ -234,6 +233,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `state-show-vendor` | Show day, one vendor table | `Show/ShowDayView.swift:5` | A regional show, one vendor table | `-uifx rich -uishow vendor` |
 | `state-show-summary` | Show day, the show summary | `Show/ShowDayView.swift:5` | A regional show, the show summary | `-uifx rich -uishow summary` |
 | `state-show-collection` | Show day, a collection seller | `Show/ShowDayView.swift:5` | A regional show, a collection seller | `-uifx rich -uishow collection` |
+| `state-store-leave` | Leave a store, then Go | `Hub/GoView.swift:6` | A game shop, then Leave: Go from the store | `-run; tap:~Leave, wait:3` |
 | `state-counter` | Store counter | `Show/ShowDayView.swift:5` | Store counter, open | `-uifx store -uishow counter` |
 | `state-counter-seller` | Store counter, a seller | `Show/ShowDayView.swift:5` | Store counter, a seller seated | `-uifx store -uishow package` |
 | `state-stream-pick-show` | Stream picker, show | `Stream/StreamView.swift:57` | A live stream with items | `-uifx rich -uistream; tap:Show a card` |

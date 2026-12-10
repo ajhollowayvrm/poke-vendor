@@ -677,7 +677,7 @@ struct HubView: View {
         ForEach(store.alertedStores.filter { store.vendorSlot($0).weekday == store.weekday }, id: \.self) { shop in
             ZoomLink(to: .buyLocal) {
                 ChevronRow(icon: "cart.badge.clock", title: "\(shop.rawValue) vendor stock",
-                           detail: "About \(GameStore.clock(store.vendorSlot(shop).hour)) ·\u{00A0}from your alert ·\u{00A0}go on a store run", accent: true)
+                           detail: "About \(GameStore.clock(store.vendorSlot(shop).hour)) ·\u{00A0}from your alert ·\u{00A0}go to the store", accent: true)
             }
             .buttonStyle(RowPressStyle())
         }
@@ -935,10 +935,9 @@ struct HubView: View {
                 }
                 .buttonStyle(RowPressStyle())
             }
-            if let run = store.data.activeStoreRun {
+            if let run = store.data.activeStoreRun, run.index < run.stops.count {
                 ZoomButton(action: { nav.storeRun = StoreRunSession() }) {
-                    ChevronRow(icon: "car", title: "Back to your store run",
-                               detail: run.index < run.stops.count ? "At \(run.stops[run.index].rawValue) ·\u{00A0}stop \(run.index + 1)" : "Back home ·\u{00A0}see the summary", accent: true)
+                    ChevronRow(icon: "cart", title: "Back to \(run.stops[run.index].rawValue)", detail: "You are in the store", accent: true)
                 }
                 .buttonStyle(RowPressStyle())
             }

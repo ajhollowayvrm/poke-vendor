@@ -967,41 +967,24 @@
   "expect": "Prepay the plug?"
  },
  {
-  "id": "cover-StoreRunViews-239",
+  "id": "cover-StoreRunViews-233",
   "group": "cover",
   "kind": "fullScreenCover",
   "name": "RipView",
-  "src": "Buy/StoreRunViews.swift:239",
+  "src": "Buy/StoreRunViews.swift:233",
   "state": "Call site fullScreenCover.",
   "launch": [
    "-run",
    "-uiinnerrip"
   ],
-  "wait": 5,
-  "expect": "~rip:"
+  "wait": 5
  },
  {
-  "id": "sheet-StoreRunViews-248",
-  "group": "sheet",
-  "kind": "sheet",
-  "name": "leaveSheet",
-  "src": "Buy/StoreRunViews.swift:248",
-  "state": "Call site sheet.",
-  "launch": [
-   "-run"
-  ],
-  "steps": [
-   "tap:~Leave"
-  ],
-  "wait": 4,
-  "expect": "~You spend"
- },
- {
-  "id": "sheet-StoreRunViews-769",
+  "id": "sheet-StoreRunViews-621",
   "group": "sheet",
   "kind": "sheet",
   "name": "ConsignSheet",
-  "src": "Buy/StoreRunViews.swift:769",
+  "src": "Buy/StoreRunViews.swift:621",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1342,11 +1325,11 @@
   "expect": "~Sell your "
  },
  {
-  "id": "sheet-GoView-56",
+  "id": "sheet-GoView-53",
   "group": "sheet",
   "kind": "sheet",
   "name": "CampView",
-  "src": "Hub/GoView.swift:56",
+  "src": "Hub/GoView.swift:53",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1358,11 +1341,11 @@
   "expect": "sheet:camp"
  },
  {
-  "id": "dialog-GoView-57",
+  "id": "dialog-GoView-54",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "League night",
-  "src": "Hub/GoView.swift:57",
+  "src": "Hub/GoView.swift:54",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1378,11 +1361,11 @@
   "expect": "League night"
  },
  {
-  "id": "dialog-GoView-66",
+  "id": "dialog-GoView-63",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Flea market",
-  "src": "Hub/GoView.swift:66",
+  "src": "Hub/GoView.swift:63",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1534,7 +1517,7 @@
   "kind": "sheet",
   "name": "CampView",
   "src": "Hub/HubView.swift:189",
-  "state": "Call site sheet. Same screen as `sheet-GoView-56`.",
+  "state": "Call site sheet. Same screen as `sheet-GoView-53`.",
   "launch": [
    "-uifx",
    "rich",
@@ -1542,7 +1525,7 @@
    "camp"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-GoView-56`.",
+  "note": "Same screen as `sheet-GoView-53`.",
   "expect": "sheet:camp"
  },
  {
@@ -1596,11 +1579,11 @@
   "expect": "Do the interview"
  },
  {
-  "id": "dialog-HubView-986",
+  "id": "dialog-HubView-985",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Lock up \\(shop.name) today?",
-  "src": "Hub/HubView.swift:986",
+  "src": "Hub/HubView.swift:985",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1614,11 +1597,11 @@
   "expect": "~Lock up "
  },
  {
-  "id": "dialog-HubView-1023",
+  "id": "dialog-HubView-1022",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "League night",
-  "src": "Hub/HubView.swift:1023",
+  "src": "Hub/HubView.swift:1022",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1629,14 +1612,14 @@
   "steps": [
    "tap:~Trade night"
   ],
-  "expect": "~Trade night"
+  "expect": "League night"
  },
  {
-  "id": "dialog-HubView-1046",
+  "id": "dialog-HubView-1045",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Flea market",
-  "src": "Hub/HubView.swift:1046",
+  "src": "Hub/HubView.swift:1045",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2480,7 +2463,7 @@
   "kind": "fullScreenCover",
   "name": "RipView",
   "src": "Show/ShowDayView.swift:65",
-  "state": "Call site fullScreenCover. Same screen as `cover-StoreRunViews-239`.",
+  "state": "Call site fullScreenCover. Same screen as `cover-StoreRunViews-233`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2489,7 +2472,7 @@
    "-uiinnerrip"
   ],
   "wait": 6,
-  "note": "Same screen as `cover-StoreRunViews-239`.",
+  "note": "Same screen as `cover-StoreRunViews-233`.",
   "expect": "~rip:"
  },
  {
@@ -2794,7 +2777,7 @@
   "kind": "fullScreenCover",
   "name": "RipView",
   "src": "Stream/StreamView.swift:74",
-  "state": "Call site fullScreenCover. Same screen as `cover-StoreRunViews-239`.",
+  "state": "Call site fullScreenCover. Same screen as `cover-StoreRunViews-233`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2802,7 +2785,7 @@
    "-uiinnerrip"
   ],
   "wait": 6,
-  "note": "Same screen as `cover-StoreRunViews-239`.",
+  "note": "Same screen as `cover-StoreRunViews-233`.",
   "expect": "~rip:"
  },
  {
@@ -3146,6 +3129,23 @@
   ],
   "wait": 4,
   "expect": "show:table|collection|-|-"
+ },
+ {
+  "id": "state-store-leave",
+  "group": "state",
+  "kind": "state",
+  "name": "Leave a store, then Go",
+  "src": "Hub/GoView.swift:6",
+  "state": "A game shop, then Leave: Go from the store",
+  "launch": [
+   "-run"
+  ],
+  "steps": [
+   "tap:~Leave",
+   "wait:3"
+  ],
+  "wait": 3,
+  "expect": "~Pick where to go now"
  },
  {
   "id": "state-counter",

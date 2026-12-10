@@ -49,7 +49,7 @@ struct LocationLine: View {
             Text("·").foregroundStyle(Theme.muted)
             Text(traffic).foregroundStyle(Theme.muted).lineLimit(2)
             Spacer()
-            // A visit or a store run has its own way home.
+            // A visit or a store has its own way home.
             if here != .home, store.activeEvent == nil, store.data.activeStoreRun == nil {
                 let d = store.drive(from: here, to: .home, hour: store.data.hour, knowsEvents: store.hasUpgrade(.routePlanner))
                 Button("Go home ·\u{00A0}\(formatHours(d.hours))") { store.travel(to: .home) }

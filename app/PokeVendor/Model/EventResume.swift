@@ -39,7 +39,7 @@ extension GameStore {
     /// Why a timed action, another visit, or End Day must wait, or nil.
     var eventBlock: String? {
         if let event = activeEvent { return "You are at \(event.venue.name) · go back or leave first" }
-        if data.activeStoreRun != nil { return "You are on a store run · finish it first" }
+        if data.activeStoreRun != nil { return "You are in a store · leave it first" }
         if activeStream != nil { return "You are live · end the stream first" }
         return nil
     }
@@ -60,7 +60,8 @@ extension GameStore {
     }
 }
 
-/// A store run in progress: the stops, and how far the player got (docs/40-resume-events.md).
+/// The store visit in progress: the store, and what the player did there (docs/40-resume-events.md). The type keeps its
+/// old name and its old fields, so an old save decodes. A visit has one stop now: leaving ends it.
 struct StoreRunState: Codable, Hashable {
     /// The stops so far. The player adds each one when they leave the last (docs/proposals/travel.md).
     var stops: [LocalStore]

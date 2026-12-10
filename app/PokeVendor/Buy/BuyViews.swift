@@ -69,7 +69,7 @@ struct BuyView: View {
                     .background(Theme.surface)
                     .framed()
                 }
-                Text(local ? "A store run costs time. Each store adds 40 minutes. You learn what a store has only when you get there."
+                Text(local ? "A store visit costs time: the trip there, and more when you buy more. You learn what a store has only when you get there."
                            : "Buying online is a free action. You pay now, and the item arrives after its delivery time.")
                     .font(.caption)
                     .foregroundStyle(Theme.muted)

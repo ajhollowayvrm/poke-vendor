@@ -159,7 +159,6 @@ RECIPES = [
     ("Inventory/InventoryView.swift", "$confirmBulk", dict(launch=R + ["inventory:raw"], steps=["tap:~Send"])),
     ("Hub/HubView.swift", "$fleaChoice", dict(launch=["-uifx", "rich", "-uiday", "5"], steps=["tap:~Flea market"])),
     ("Hub/HubView.swift", "meetChoice", dict(launch=["-uifx", "rich", "-uiday", "2"], steps=["tap:~Trade night"])),
-    ("Buy/StoreRunViews.swift", "$leaving", dict(launch=["-run"], steps=["tap:~Leave"], wait=4)),
     ("Stream/StreamView.swift", "$pick", dict(launch=["-uifx", "rich", "-uistream"], steps=["tap:Show a card"])),
     ("Social/ShortsViews.swift", "recordFor != nil", dict(launch=["-uifx", "series", "-uiroute", "social"], steps=["tap:~Record"])),
     ("Inventory/LookInsideSheet.swift", "$open", sheet("lookInside")),
@@ -305,6 +304,8 @@ for v, label in [("table", "the table with its first visitor"), ("buy", "a buyer
                  ("collection", "a collection seller")]:
     state(f"state-show-{v}", f"Show day, {label}", "Show/ShowDayView.swift", "struct ShowDayView", f"A regional show, {label}",
           ["-uifx", "rich", "-uishow", v], wait=4)
+state("state-store-leave", "Leave a store, then Go", "Hub/GoView.swift", "struct GoView", "A game shop, then Leave: Go from the store",
+      ["-run"], steps=["tap:~Leave", "wait:3"], wait=3)
 state("state-counter", "Store counter", "Show/ShowDayView.swift", "struct ShowDayView", "Store counter, open", ["-uifx", "store", "-uishow", "counter"], wait=4)
 state("state-counter-seller", "Store counter, a seller", "Show/ShowDayView.swift", "struct ShowDayView", "Store counter, a seller seated", ["-uifx", "store", "-uishow", "package"], wait=4)
 for k, step in [("show", "Show a card"), ("giveaway", "Give away"), ("rip", "Rip"), ("auction", "~Auction"), ("buynow", "~Buy now")]:
@@ -372,7 +373,7 @@ EXPECT = {
     "state-show-table": "~show:table", "state-show-buy": "show:table|buy|-|-", "state-show-sell": "show:table|sell|-|-", "state-show-stash": "~THEIR STASH",
     "state-show-trade": "show:table|trade|-|-", "state-show-coin": "*|coin|", "state-show-floor": "~show:floor",
     "state-show-vendor": "*|vendor", "state-show-summary": "~show:summary", "state-show-collection": "show:table|collection|-|-",
-    "state-counter": "~show:table", "state-counter-seller": "~show:table",
+    "state-store-leave": "~Pick where to go now", "state-counter": "~show:table", "state-counter-seller": "~show:table",
     "state-stream-pick-show": "Show a card", "state-stream-pick-giveaway": "Give away", "state-stream-pick-rip": "Rip on stream",
     "state-stream-pick-auction": "Auction", "state-stream-pick-buynow": "Buy now", "state-stream-ended": "Stream over",
     "overlay-report-reveal": "~Good morning", "overlay-report-milestones": "~Good morning", "overlay-night": "~Day ",
@@ -383,7 +384,7 @@ EXPECT = {
 }
 SKIP_IDS = {}
 EXPECT.update({
-    "sheet-StoreRunViews-248": "~You spend", "dialog-CardStoreView-498": "~Break", "dialog-InventoryView-911": "~Break",
+    "dialog-CardStoreView-498": "~Break", "dialog-InventoryView-911": "~Break",
     "cover-GoalsMarketViews-376": "Tap to continue", "cover-HubView-114": "~rip:", "cover-HubView-119": "~show:",
     "cover-HubView-141": "~show:", "cover-HubView-147": "End", "cover-HubView-154": "~Leave", "sheet-HubView-174": "~Good morning",
     "dialog-HubView-275": "Do the interview", "dialog-HubView-1023": "~Trade night", "dialog-CollectionViews-302": "~Add ", "sheet-RipView-386": "Most common first",

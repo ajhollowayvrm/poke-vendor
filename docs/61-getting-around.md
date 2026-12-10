@@ -40,8 +40,9 @@ that doc stay.
 
 - The tote space is the carry of the mode of the trip that brought the player to the place.
 - A **folding cart** upgrade adds 8 spaces to a slow mode (a walk, a bike, a moped, the bus).
-- Sealed product that the player buys on a store run counts as a load. When the mode cannot carry the load, the trip
-  home is a rideshare.
+- Sealed product that the player buys at a store counts as a load. The load goes with the player from place to place
+  (`GameData.carry`) until they get home, and End Day empties it. When the mode cannot carry the load, the trip is a
+  rideshare. The rain roll on an open trip covers every carried item.
 - Table gear at a show, a meet, or the flea market needs a car or a rideshare.
 
 ## Weather

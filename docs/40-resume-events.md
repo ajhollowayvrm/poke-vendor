@@ -39,10 +39,11 @@ Added on 2026-11-25 (docs/proposals/shop-experience.md, part 1).
   `GameData.activeStream`). At launch the stream opens again, and the chat says "Sorry, the connection dropped. We're
   back." A Rip & Ship rip that ran at the quit is finished: its cards go to the buyer. A plain rip is safe already:
   each pack's cards go to Inventory when the pack opens.
-- **A store run** saves its stop, its waits, its spend, and its buys after each change (`StoreRunState`,
-  `GameData.activeStoreRun`). At launch the run opens again at its stop. A shop encounter at that stop rolls again: its
-  deal had not booked. End Day closes a run that is still open, because its hours are already spent.
-- The hub shows **Back to your stream** and **Back to your store run**. While either runs, End Day and the timed
+- **A store visit** saves its store, its waits, its spend, and its buys after each change (`StoreRunState`,
+  `GameData.activeStoreRun`; the names are from the old store run). At launch the store opens again. A shop encounter
+  rolls again: its deal had not booked. End Day closes a visit that is still open, because its hours are already spent.
+  An old save with a finished run that waits for its summary loads with no visit.
+- The hub shows **Back to your stream** and **Back to [the store]**. While either is open, End Day and the timed
   actions wait.
 - **Rips** need no change. A quit loses only the reveal screen.
 

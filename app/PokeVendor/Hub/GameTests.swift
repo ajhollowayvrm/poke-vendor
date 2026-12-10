@@ -1046,7 +1046,7 @@ final class GameTests {
                 check(real.event == e && real.minutes == plan.minutes + e.delay, "the traffic event did not delay the drive")
             }
         }
-        // Phase 2: a store run goes stop by stop. The clock moves by each drive and each visit, and gas is booked.
+        // Phase 2: a store is one visit. The clock moves by each drive and each visit, and gas is booked.
         store.data.day = 7 * 3 + 2
         store.data.hour = 10
         store.data.jobIndex = nil
@@ -1064,12 +1064,22 @@ final class GameTests {
         let leave = store.data.hour + visit / 60
         let second = store.drive(from: .store(.castle), to: .store(.topDeck), hour: leave)
         check(store.continueStoreTrip(to: .topDeck) && abs(store.data.hour - (leave + second.hours)) < 0.001
-              && store.data.activeStoreRun?.index == 1 && store.data.activeStoreRun?.itemsHere == 0,
-              "the second stop did not add the visit time and the drive")
+              && store.data.activeStoreRun?.stops == [.topDeck] && store.data.activeStoreRun?.itemsHere == 0,
+              "the second store did not add the visit time and the drive")
         check(!store.continueStoreTrip(to: .topDeck), "the trip drove to the store it was at")
+        // Leaving a store spends the visit time and keeps the player there. The sealed load goes with them until home.
+        store.updateStoreRun { $0.load = 3; $0.loadIDs = [] }
+        store.noteTripItem()
+        let out = store.data.hour + store.currentVisitMinutes / 60
+        store.leaveStore()
+        check(store.data.activeStoreRun == nil && store.location == .store(.topDeck) && abs(store.data.hour - out) < 0.001
+              && store.data.carry?.load == 3 && store.haulLoad(from: .store(.topDeck)) == 3,
+              "leaving a store did not spend the visit time or keep the load")
+        check(store.startStoreTrip(to: .topDeck) && store.location == .store(.topDeck) && abs(store.data.hour - out) < 0.001,
+              "going back into the store drove or moved the clock")
         store.endStoreTripHome()
-        check(store.location == .home && store.data.activeStoreRun?.index == 2, "the drive home did not end the run at home")
-        store.endStoreRun()
+        check(store.location == .home && store.data.activeStoreRun == nil && store.data.carry == nil,
+              "the trip home did not end the visit or empty the load")
 
         // Phase 3: a home-only block starts after the drive home.
         store.data.location = .store(.club)
@@ -7007,20 +7017,25 @@ final class GameTests {
             check(store.activeStream == nil && store.data.activeStream == nil, "the stream stayed after it ended")
         } else { check(false, "no test stream: \(store.streamBlock(hours: 2) ?? "")") }
 
-        // A store run keeps its stop in the save.
+        // A store visit keeps its store in the save. An old finished run (waiting for a summary) loads as nothing.
         store.data.hour = 8
         store.data.jobIndex = nil
         if store.startStoreTrip(to: .castle), store.continueStoreTrip(to: .target) {
             store.updateStoreRun { $0.spent = 12 }
             if let json = try? JSONEncoder().encode(store.data), let data = try? JSONDecoder().decode(GameData.self, from: json),
                let run = data.activeStoreRun {
-                check(run.index == 1 && run.spent == 12 && run.stops == [.castle, .target] && data.location == .store(.target),
-                      "the store run came back at a different stop")
-            } else { check(false, "the store run did not go into the save") }
-            check(store.endDayBlock != nil, "End Day did not wait for the store run")
+                check(run.index == 0 && run.spent == 12 && run.stops == [.target] && data.location == .store(.target),
+                      "the store visit came back at a different store")
+            } else { check(false, "the store visit did not go into the save") }
+            var old = store.data
+            old.activeStoreRun?.index = 1
+            if let json = try? JSONEncoder().encode(old), let data = try? JSONDecoder().decode(GameData.self, from: json) {
+                check(data.activeStoreRun == nil, "an old finished store run loaded")
+            }
+            check(store.endDayBlock != nil, "End Day did not wait for the store visit")
             store.endStoreRun()
-            check(store.data.activeStoreRun == nil && store.endDayBlock == nil, "the store run stayed after it ended")
-        } else { check(false, "no test store run") }
+            check(store.data.activeStoreRun == nil && store.endDayBlock == nil, "the store visit stayed after it ended")
+        } else { check(false, "no test store visit") }
     }
 
     // MARK: - The owner's shift (docs/39-store-shift.md)

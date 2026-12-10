@@ -233,11 +233,12 @@ player buys sealed product online here (see
   switches between the online store list and the local store list.
   Camping, garage sales, meets, and shows stay hub events, not rows on
   this screen.
-- **The local list starts a store run.** The stores are listed nearest
+- **The local list goes to a store.** The stores are listed nearest
   first, each with the drive time, the gas, and the arrival hour. A tap
-  drives there. Each stop shows the shelf. "Leave" shows the visit time
-  and the next stores with their drives, and "Go home". A summary closes
-  the run. The local game shop row also opens the
+  goes there. The store shows the shelf. "Leave" spends the visit time
+  and opens Go from the store, with every place: home, work, the player's
+  store, a show, a sale, a meet, and the other stores. There is no store
+  run and no summary (AJ, 2026-12-10). The local game shop row also opens the
   shop's own screen (standing, holds, the singles display
   case, and events).
 - **A Pokemon Center drop** gives one attempt per drop. A miss shows
@@ -264,11 +265,9 @@ player buys sealed product online here (see
   display case, and league night. It shows no preorders and no
   prereleases (see
   [17-calendar-and-events.md](17-calendar-and-events.md#no-new-set-releases)).
-- **The game shop stop on a store run** shows the holds, the shelf, and
+- **A visit to a game shop** shows the holds, the shelf, and
   a "Sell to the shop" row. The player pays with cash or with that
   shop's store credit.
-- **The store run summary** shows the standing that the run earned at
-  each game shop.
 
 **Mockup:** the lo-fi mockup is the "PokeVendor Buy Screen" Claude
 Design canvas. The review on 2026-09-13 removed preorders from the game

@@ -12,7 +12,7 @@
 | Old Mill Antique Mall | (1.5, 4) | Vintage singles, old sealed product, an old collection | Near market. Some items are under it | 10% base rate |
 | Center Street Pawn | (8.5, 8) | Slabs and sealed product | 75% to 92% of market | Slabs: the shop case rate (1%). Sealed: 10% base rate |
 
-- Each place is a store on the map and a stop on a store run. The trip list and the Leave sheet show it.
+- Each place is a store on the map. The store list on Go shows it.
 - The base fake rate goes up for vintage and older sets and goes down for sealed product (`Counterfeit.rate`).
 - The pawn shop loan stays in Loans (`Model/Debt.swift`). The same shop now also sells.
 

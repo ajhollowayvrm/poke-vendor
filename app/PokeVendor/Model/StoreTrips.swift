@@ -1,7 +1,8 @@
 import Foundation
 
-// Trips (docs/proposals/travel.md, sections 4 and 6): the player drives one leg at a time. A store visit costs time from
-// what the player buys. This file has the drive itself and the store run, stop by stop.
+// Trips (docs/proposals/travel.md, sections 4 and 6): the player goes one leg at a time, from place to place. A store
+// visit costs time from what the player buys. When the player leaves a store, the Go screen shows every place from
+// there: home, work, a show, a sale, another store. There is no store run: AJ removed it on 2026-12-10.
 
 extension Balance {
     /// The look-around time at a store, in minutes (proposal section 4).
@@ -14,6 +15,13 @@ extension Balance {
     static let checkoutRestockFactor = 2.0
     /// A sale to a game shop, a buy-in, a consignment, or a pickup of a held item.
     static let minutesPerShopDeal = 5.0
+}
+
+/// The sealed product that the player carries from place to place: its tote spaces set the travel mode, and the rain
+/// can ruin it on an open trip (docs/61-getting-around.md). It empties when the player gets home.
+struct CarryState: Codable, Hashable {
+    var load = 0
+    var ids: [UUID] = []
 }
 
 @MainActor
@@ -43,6 +51,7 @@ extension GameStore {
         payForTrip(d, to: "to \(placeName(place))")
         data.hour += d.hours
         data.location = place == .home ? nil : place
+        if place == .home { data.carry = nil }
         // A break-in needs a car. The bus and a rideshare leave nothing in a parked car.
         if from == .home, place != .home, case .car = d.mode { rollCarBreakIn(trip: "your trip to \(placeName(place))") }
         if let e = d.event { log("\(e.title): +\(Int(e.delay))m on the drive to \(placeName(place)).") }
@@ -108,6 +117,7 @@ extension GameStore {
                 payForTrip(d, to: "to \(placeName(place))")
                 data.hour = min(Balance.lateNightLimit, data.hour + d.hours)
                 data.location = place == .home ? nil : place
+                if place == .home { data.carry = nil }
             }
         }
     }
@@ -169,6 +179,7 @@ extension GameStore {
         payForTrip(d, to: "home")
         data.hour = min(Balance.lateNightLimit, data.hour + d.hours)
         data.location = nil
+        data.carry = nil
     }
 
     // MARK: - The visit time
@@ -188,59 +199,65 @@ extension GameStore {
         return minutes.rounded()
     }
 
-    /// The visit minutes at the stop the player is at now, from the run's count of items.
+    /// The visit minutes at the store the player is in now, from the count of items.
     var currentVisitMinutes: Double {
         guard let run = data.activeStoreRun, run.index < run.stops.count else { return 0 }
         return visitMinutes(at: run.stops[run.index], items: run.itemsHere ?? 0, extras: run.extrasHere ?? 0, arrival: run.arrivalHere ?? data.hour)
     }
 
-    // MARK: - The store run, stop by stop
+    // MARK: - A store visit
 
-    /// Drives to the first store of a run and opens it. Returns false when the drive is blocked.
+    /// Goes to a store and opens it. Returns false when the drive is blocked.
     @discardableResult
     func startStoreTrip(to first: LocalStore) -> Bool {
         guard data.activeStoreRun == nil, activeEvent == nil, activeStream == nil else { return false }
-        // After a camp, the player is at the store already, so the run starts there with no drive.
+        // After a camp, or after the player left this store, they are there already: no drive.
         if location != .store(first) {
             guard travel(to: .store(first)) != nil else { return false }
-        } else {
         }
-        // Both game shops get their start points now, so the summary counts any game shop the run visits.
-        let points = Dictionary(uniqueKeysWithValues: LocalStore.allCases.filter(\.isGameShop).map { ($0.rawValue, shop($0).points) })
-        data.activeStoreRun = StoreRunState(stops: [first], startHour: data.hour, startPoints: points, arrivalHere: data.hour, itemsHere: 0)
+        data.activeStoreRun = StoreRunState(stops: [first], startHour: data.hour, arrivalHere: data.hour, itemsHere: 0)
         arriveOnTrip(at: first)
         save()
         return true
     }
 
-    /// Leaves the stop the player is at: the visit time passes. Then drives to the next store.
-    @discardableResult
-    func continueStoreTrip(to shop: LocalStore) -> Bool {
-        guard var run = data.activeStoreRun, run.index < run.stops.count else { return false }
-        let leave = min(Balance.lateNightLimit, data.hour + currentVisitMinutes / 60)
-        // A blocked drive changes nothing: the player stays in the store, and the visit time is not spent.
-        guard departureBlock(to: .store(shop), leaving: leave) == nil else { return false }
-        data.hour = leave
-        guard travel(to: .store(shop)) != nil else { return false }
-        run.stops.append(shop)
-        run.index = run.stops.count - 1
-        run.arrivalHere = data.hour
-        run.itemsHere = 0
-        run.extrasHere = 0
-        data.activeStoreRun = run
-        arriveOnTrip(at: shop)
+    /// True while the player is in a store.
+    var inStore: Bool { data.activeStoreRun.map { $0.index < $0.stops.count } ?? false }
+
+    /// Leaves the store the player is in: the visit time passes, and the player stands outside it. The sealed product
+    /// of the visit goes with them until they get home. The Go screen then shows every place from here.
+    func leaveStore() {
+        guard let run = data.activeStoreRun else { return }
+        if run.index < run.stops.count {
+            data.hour = min(Balance.lateNightLimit, data.hour + currentVisitMinutes / 60)
+            var carry = data.carry ?? CarryState()
+            carry.load += run.load ?? 0
+            carry.ids += run.loadIDs ?? []
+            data.carry = carry.load > 0 || !carry.ids.isEmpty ? carry : nil
+            log("Left \(run.stops[run.index].rawValue) at \(GameStore.clock(data.hour)).")
+        }
+        data.activeStoreRun = nil
         save()
-        return true
     }
 
-    /// Leaves the stop and drives home. The run stays open for its summary until the player closes it.
+    /// Leaves the store, then goes to another store. A blocked drive changes nothing: the player stays in the store, and
+    /// the visit time is not spent. The simulations use it.
+    @discardableResult
+    func continueStoreTrip(to shop: LocalStore) -> Bool {
+        guard inStore else { return false }
+        let leave = min(Balance.lateNightLimit, data.hour + currentVisitMinutes / 60)
+        guard departureBlock(to: .store(shop), leaving: leave) == nil else { return false }
+        leaveStore()
+        return startStoreTrip(to: shop)
+    }
+
+    /// Leaves the store and goes home.
     func endStoreTripHome() { endStoreTrip(to: .home) }
 
-    /// Leaves the stop and drives to `place`: home, or the player's own store. The run stays open for its summary.
-    /// The drive always goes, even late at night.
+    /// Leaves the store and goes to `place`. The trip always goes, even late at night.
     func endStoreTrip(to place: Place) {
-        guard var run = data.activeStoreRun, run.index < run.stops.count else { return }
-        data.hour = min(Balance.lateNightLimit, data.hour + currentVisitMinutes / 60)
+        guard inStore else { return }
+        leaveStore()
         rollVehicleTheft()
         let d = drive(from: location, to: place, hour: data.hour)
         payForTrip(d, to: "to \(placeName(place))")
@@ -250,9 +267,7 @@ extension GameStore {
             log("Your haul did not fit by \(first.choice.name.lowercased()). You went by \(d.mode.name).")
         }
         data.location = place == .home ? nil : place
-        run.index = run.stops.count
-        data.activeStoreRun = run
-        log("Store run: \(run.stops.map(\.rawValue).joined(separator: ", ")). At \(placeName(place)) at \(GameStore.clock(data.hour)).")
+        if place == .home { data.carry = nil }
         save()
     }
 
@@ -282,11 +297,12 @@ extension GameStore {
         }
     }
 
-    /// The tote spaces that the player carries on a trip that leaves `from`: the sealed product of the store run. A trip
-    /// from home carries none.
+    /// The tote spaces that the player carries on a trip that leaves `from`: the sealed product bought since they left
+    /// home, and the product of the store they are in. A trip from home carries none.
     func haulLoad(from: Place) -> Int {
-        guard from != .home, let run = data.activeStoreRun, run.index < run.stops.count else { return 0 }
-        return run.load ?? 0
+        guard from != .home else { return 0 }
+        let open = data.activeStoreRun.map { $0.index < $0.stops.count ? $0.load ?? 0 : 0 } ?? 0
+        return (data.carry?.load ?? 0) + open
     }
 
     /// Counts a deal at a game shop on a run (a sale to the shop, a buy-in, a consignment, a pickup), for the visit time.

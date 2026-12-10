@@ -147,7 +147,7 @@ chance of 70%, and flipper pressure scales it like a camp. A success
 gives 1 to 3 products at MSRP, at most 2 of each. The player pays cash.
 A machine adds no scalper heat.
 
-### Local stores (store run, time-cost)
+### Local stores (time-cost)
 
 Big retail stores sell sealed product at MSRP. GameStop sells hot
 product at 1.35 to 1.6 times MSRP. The local game shop
@@ -158,19 +158,20 @@ player has a restock alert.
 The local stores are Target, Walmart, Best Buy, GameStop, Barnes &
 Noble, and a local game shop.
 
-A store run is a time-cost action (see
-[01-premise-and-loop.md](01-premise-and-loop.md)). The player drives
-to one store at a time (see
+A store visit is a time-cost action (see
+[01-premise-and-loop.md](01-premise-and-loop.md)). The player goes
+to one place at a time (see
 [proposals/travel.md](proposals/travel.md)). The Local list on the Buy
 screen puts the nearest store first, with the drive time, the gas, the
-arrival hour, and the vendor tags against that arrival. At each stop,
-the player sees the shelf and buys. "Leave" then shows the visit time
-and a list of the next stores, each with its drive from here, "Go
-home", and, with a store, "Go to" the player's store (that ends the
-run there). The player's store is also the first row of the Local
-list. After a camp, the player is at that store, so a run can start
-there with no drive. A stop with an empty shelf is a bust that costs the drive and
-the look around.
+arrival hour, and the vendor tags against that arrival. In the store,
+the player sees the shelf and buys. "Leave" spends the visit time, and
+Go opens from the store with every place the player can go next: home,
+work, the player's store, a show, a sale, a meet, the flea market, a
+meetup, and the other stores. There is no store run: on 2026-12-10 AJ
+said that it is only moving from place to place. After a camp, or after
+the player leaves a store, they are at that store, so they can go in
+again with no drive. A visit with an empty shelf is a bust that costs the
+drive and the look around.
 
 The visit time depends on what the player buys: 5 minutes to look at a
 big store (8 at a game shop), 1.5 minutes for each item, and a checkout
@@ -182,10 +183,10 @@ the vendor comes within 2 hours.
 The Traffic app ($120, the old route planner app) puts today's traffic
 event into the drive times before the player leaves.
 
-A store run is different from camping. Camping targets a restock day
+A store visit is different from camping. Camping targets a restock day
 that the calendar posts 2 to 3 days ahead (see
 [17-calendar-and-events.md](17-calendar-and-events.md#posted-entries)).
-A store run is a check with no notice.
+A store visit is a check with no notice.
 
 The full rules for big stores are in
 [34-flippers-and-retail-limits.md](34-flippers-and-retail-limits.md). In short:

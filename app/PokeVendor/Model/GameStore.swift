@@ -191,6 +191,9 @@ struct GameData: Codable {
     /// The store run in progress, and the live stream in progress. Both come back after a quit (docs/40-resume-events.md).
     var activeStoreRun: StoreRunState?
     var activeStream: StreamSnapshot?
+    /// The sealed product that the player carries from place to place since they left home (Model/StoreTrips.swift).
+    /// Nil: nothing, or at home.
+    var carry: CarryState?
     /// The last morning report, the sales since the last End Day, and the net worth at the last End Day, for the
     /// hub's Yesterday line (Model/HubSummary.swift).
     var lastReport: SavedReport?
@@ -238,6 +241,9 @@ extension GameData {
         businessCash = v(.businessCash, businessCash)
         activeEvent = v(.activeEvent, activeEvent)
         activeStoreRun = v(.activeStoreRun, activeStoreRun)
+        // An old save can hold a finished run that waits for its summary. A store visit has no summary now.
+        if let run = activeStoreRun, run.index >= run.stops.count { activeStoreRun = nil }
+        carry = v(.carry, carry)
         activeStream = v(.activeStream, activeStream)
         lastReport = v(.lastReport, lastReport)
         dayTally = v(.dayTally, dayTally)
@@ -1755,9 +1761,10 @@ final class GameStore {
             addReputation(-5)
         }
         lines += jobEndDay(endedDay: data.day)
-        // A store run does not carry into the next day. Its hours are spent, and its buys are booked.
+        // A store visit does not carry into the next day. Its hours are spent, and its buys are booked.
         data.activeStoreRun = nil
         data.location = nil
+        data.carry = nil
         // The hub waits for the shift. Any other path that ends the day with the shift open locks up (Model/StoreShift.swift).
         if storeShiftPending, let line = asBusiness({ lockUp() }) { lines.append(line) }
         lines += asBusiness { openingDayEnd() }

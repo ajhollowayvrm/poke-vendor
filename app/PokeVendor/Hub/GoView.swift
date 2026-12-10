@@ -18,11 +18,9 @@ struct GoView: View {
             VStack(spacing: 12) {
                 header(here, hour: hour)
                 if let message { Banner(text: message, color: Theme.cyan, icon: "info.circle") }
-                if let run = store.data.activeStoreRun {
+                if let run = store.data.activeStoreRun, run.index < run.stops.count {
                     ZoomButton(action: { nav.storeRun = StoreRunSession() }) {
-                        ChevronRow(icon: "car", title: "Back to your store run",
-                                   detail: run.index < run.stops.count ? "At \(run.stops[run.index].rawValue) ·\u{00A0}stop \(run.index + 1)" : "See the summary",
-                                   accent: true)
+                        ChevronRow(icon: "cart", title: "Back to \(run.stops[run.index].rawValue)", detail: "You are in the store", accent: true)
                     }
                     .buttonStyle(RowPressStyle())
                 }
@@ -30,10 +28,9 @@ struct GoView: View {
                     workRow(hour: hour)
                     if here != .home {
                         placeRow(.home, icon: "house", title: "Go home", detail: "End the trip", block: nil) {
-                            if let run = store.data.activeStoreRun {
-                                // On a store run, Go home ends the run and shows its summary.
-                                if run.index < run.stops.count { store.endStoreTripHome() }
-                                nav.storeRun = StoreRunSession()
+                            if store.inStore {
+                                // In a store, the trip home leaves it first.
+                                store.endStoreTripHome()
                                 message = nil
                             } else {
                                 message = store.travel(to: .home) == nil ? (store.departureBlock(to: .home) ?? "You cannot go now.") : nil
@@ -218,8 +215,8 @@ extension GameStore {
     @discardableResult
     func goToWork() -> Bool {
         guard worksToday, data.hour < Balance.workEnd, workBlock == nil else { return false }
-        // On a store run, the trip to work ends the run, as in the Leave sheet.
-        if let run = data.activeStoreRun, run.index < run.stops.count {
+        // In a store, the trip to work leaves it first.
+        if inStore {
             endStoreTripToWork()
             return location == .job
         }

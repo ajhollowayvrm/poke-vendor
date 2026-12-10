@@ -182,7 +182,7 @@ struct RecordEpisodeSheet: View {
                     let short = store.wheelShortfall(series, spin)
                     Text("Packs in hand that count: \(have) of \(spin.packs)").font(.caption.monospacedDigit())
                     if short > 0 {
-                        Text("\(short) short. Buy packs: a store run, a game shop, a show, or an online order. The spin holds until the end of today. Or record fewer packs: the episode is weaker.")
+                        Text("\(short) short. Buy packs: a store, a game shop, a show, or an online order. The spin holds until the end of today. Or record fewer packs: the episode is weaker.")
                             .font(.caption).foregroundStyle(Theme.orange)
                     }
                 } else {
