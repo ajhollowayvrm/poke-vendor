@@ -128,15 +128,15 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `sheet-ShowDayView-64` | MysteryRevealView | `Show/ShowDayView.swift:64` | Call site sheet. | `-uifx rich -uishow mystery` |
 | `sheet-ShowFloorStage-76` | GradingBoothSheet | `Show/ShowFloorStage.swift:76` | Call site sheet. | `-uifx rich -uishow floor; tap:~PSA grading booth` |
 | `sheet-ShowGoodsRows-68` | GoodsDetailSheet | `Show/ShowGoodsRows.swift:68` | Call site sheet. Same screen as `sheet-GoodsDetailSheet-220`. | `-uifx rich -uishow vendor carddetail. Same screen as `sheet-GoodsDetailSheet-220`.` |
-| `sheet-ShowTableStage-349` | PackageOfferSheet | `Show/ShowTableStage.swift:349` | Call site sheet. | `-uifx store -uishow package; tap:Offer trade + cash` |
+| `sheet-ShowTableStage-353` | PackageOfferSheet | `Show/ShowTableStage.swift:353` | Call site sheet. | `-uifx store -uishow package; tap:Offer trade + cash` |
 | `sheet-ShowVendorStage-172` | VendorTradeSheet | `Show/ShowVendorStage.swift:172` | Call site sheet. | `-uifx rich -uishow vendor tradesheet` |
 | `sheet-ShowVendorStage-173` | VendorSellSheet | `Show/ShowVendorStage.swift:173` | Call site sheet. | `-uifx rich -uishow vendor; tap:~Sell to` |
 | `sheet-CalloutViews-86` | CalloutReplySheet | `Social/CalloutViews.swift:86` | Call site sheet. | `-uifx rich -uisheet calloutReply` |
-| `sheet-ShortsViews-57` | StartSeriesSheet | `Social/ShortsViews.swift:57` | Call site sheet. | `-uifx rich -uisheet startSeries` |
-| `sheet-ShortsViews-58` | PokedexSheet | `Social/ShortsViews.swift:58` | Call site sheet. | `-uifx series -uisheet pokedex` |
-| `sheet-ShortsViews-59` | PokemonSetSheet | `Social/ShortsViews.swift:59` | Call site sheet. | `-uifx series -uisheet pokemonSet` |
-| `sheet-ShortsViews-60` | CoolKeepSheet | `Social/ShortsViews.swift:60` | Call site sheet. | `-uifx rich -uisheet coolKeep` |
-| `sheet-ShortsViews-62` | ? | `Social/ShortsViews.swift:62` | Call site sheet. Same screen as `sheet-HubView-174`. | `-uifx series -uiroute social; tap:~Record. Same screen as `sheet-HubView-174`.` |
+| `sheet-ShortsViews-58` | StartSeriesSheet | `Social/ShortsViews.swift:58` | Call site sheet. | `-uifx rich -uisheet startSeries` |
+| `sheet-ShortsViews-59` | PokedexSheet | `Social/ShortsViews.swift:59` | Call site sheet. | `-uifx series -uisheet pokedex` |
+| `sheet-ShortsViews-60` | PokemonSetSheet | `Social/ShortsViews.swift:60` | Call site sheet. | `-uifx series -uisheet pokemonSet` |
+| `sheet-ShortsViews-61` | CoolKeepSheet | `Social/ShortsViews.swift:61` | Call site sheet. | `-uifx rich -uisheet coolKeep` |
+| `sheet-ShortsViews-63` | ? | `Social/ShortsViews.swift:63` | Call site sheet. Same screen as `sheet-HubView-174`. | `-uifx series -uiroute social; tap:~Record. Same screen as `sheet-HubView-174`.` |
 | `sheet-SocialViews-55` | NewPostSheet | `Social/SocialViews.swift:55` | Call site sheet. Same screen as `sheet-DetailViews-354`. | `-uifx rich -uisheet newPost. Same screen as `sheet-DetailViews-354`.` |
 | `sheet-SocialViews-56` | StreamSetupView | `Social/SocialViews.swift:56` | Call site sheet. Same screen as `sheet-HubView-151`. | `-uifx rich -uisheet streamSetup. Same screen as `sheet-HubView-151`.` |
 | `sheet-StreamView-49` | ? | `Stream/StreamView.swift:49` | Call site sheet. Same screen as `sheet-HubView-174`. | `-uifx rich -uistream; tap:Show a card. Same screen as `sheet-HubView-174`.` |
@@ -156,7 +156,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `cover-HubView-197` | GameOverView | `Hub/HubView.swift:197` | Call site fullScreenCover. | `-uifx rich -uicover gameOver` |
 | `cover-HubView-200` | MadeItView | `Hub/HubView.swift:200` | Call site fullScreenCover. | `-uifx rich -uicover madeIt` |
 | `cover-ShowDayView-65` | RipView | `Show/ShowDayView.swift:65` | Call site fullScreenCover. Same screen as `cover-StoreRunViews-239`. | `-uifx rich -uishow table -uiinnerrip. Same screen as `cover-StoreRunViews-239`.` |
-| `cover-ShortsViews-61` | WheelSpinView | `Social/ShortsViews.swift:61` | Call site fullScreenCover. | `-uifx series -uicover wheelSpin` |
+| `cover-ShortsViews-62` | WheelSpinView | `Social/ShortsViews.swift:62` | Call site fullScreenCover. | `-uifx series -uicover wheelSpin` |
 | `cover-StreamView-74` | RipView | `Stream/StreamView.swift:74` | Call site fullScreenCover. Same screen as `cover-StoreRunViews-239`. | `-uifx rich -uistream -uiinnerrip. Same screen as `cover-StoreRunViews-239`.` |
 
 ## Dialogs and alerts (38)
@@ -199,7 +199,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `dialog-PokemonBinderViews-107` | Stop the \(Pokedex.name(dex)) master set? | `Inventory/PokemonBinderViews.swift:107` | Call site confirmationDialog. | `-uifx series -uiroute pokemonBinder; swipeup:60, tap:Stop this master set` |
 | `dialog-RipView-376` | Palm the \(palmAsk?.name ??  | `Rip/RipView.swift:376` | Call site confirmationDialog. | `-uifx rich -uirip ship -sir -demo 2; wait:6, tap:Palm it` |
 | `dialog-CalloutViews-204` | Call out \(target.flatMap { store.rival($0)?.name } ??  | `Social/CalloutViews.swift:204` | Call site confirmationDialog. | `-uifx rich -uistate rival -uiroute callouts; tap:Call out` |
-| `dialog-ShortsViews-67` | End \(ending?.name ??  | `Social/ShortsViews.swift:67` | Call site confirmationDialog. | `-uifx series -uiroute social; tap:End series` |
+| `dialog-ShortsViews-68` | End \(ending?.name ??  | `Social/ShortsViews.swift:68` | Call site confirmationDialog. | `-uifx series -uiroute social; tap:End series` |
 | `dialog-StreamView-84` | End the stream? | `Stream/StreamView.swift:84` | Call site confirmationDialog. | `-uifx rich -uistream; tap:End` |
 
 ## Overlays and reports (5)
@@ -212,7 +212,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `overlay-receipt` | Sale receipts | `Inventory/SaleReceiptView.swift:223` | Three sales | `-receipt` |
 | `overlay-receipt-loss` | Sale receipts, loss | `Inventory/SaleReceiptView.swift:223` | Three sales at a loss | `-receipt loss` |
 
-## Extra states (rip, show, stream stages) (37)
+## Extra states (rip, show, stream stages) (38)
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
@@ -227,6 +227,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `state-show-table` | Show day, the table with its first visitor | `Show/ShowDayView.swift:5` | A regional show, the table with its first visitor | `-uifx rich -uishow table` |
 | `state-show-buy` | Show day, a buyer | `Show/ShowDayView.swift:5` | A regional show, a buyer | `-uifx rich -uishow buy` |
 | `state-show-sell` | Show day, a seller | `Show/ShowDayView.swift:5` | A regional show, a seller | `-uifx rich -uishow sell` |
+| `state-show-stash` | Show day, a seller's stash | `Show/ShowDayView.swift:5` | A regional show, a seller's stash | `-uifx rich -uishow stash` |
 | `state-show-trade` | Show day, a trader | `Show/ShowDayView.swift:5` | A regional show, a trader | `-uifx rich -uishow trade` |
 | `state-show-coin` | Show day, a coin flip | `Show/ShowDayView.swift:5` | A regional show, a coin flip | `-uifx rich -uishow coin` |
 | `state-show-floor` | Show day, the vendor floor | `Show/ShowDayView.swift:5` | A regional show, the vendor floor | `-uifx rich -uishow floor` |
