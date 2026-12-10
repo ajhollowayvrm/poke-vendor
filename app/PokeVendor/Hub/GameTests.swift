@@ -4597,13 +4597,33 @@ final class GameTests {
         check(store.takeBackFromPile(waiting) && store.finaleWait(store.series(.pokedex)!) == nil, "the finale still waits with an empty pile")
         check(store.postPokedexEpisode() != nil && store.series(.pokedex) == nil, "the finale did not post with an empty pile")
 
-        // A series that ends with cards in the pile: they go home, and each one is a take-back act.
+        // A series that ends with cards in the pile keeps the pile: no take-back act, and the pile can still go.
         store.startPokedex(goal: "Kanto", rules: ChallengeRules())
         let leftA = store.addTestPileCard(print: pair[1]), leftB = store.addTestPileCard(print: pair[0])
         store.data.hiddenActs = []
+        let endedName = store.series(.pokedex)?.name ?? ""
         if let s = store.series(.pokedex) { store.endSeries(s.id) }
-        check(store.card(leftA)?.status == nil && store.card(leftB)?.status == nil && store.data.hiddenActs.filter { $0.kind == .pileTakeBack }.count == 2,
-              "a series that ended did not release its pile as take-back acts")
+        check(store.card(leftA)?.status == .inGiveawayPile && store.card(leftB)?.status == .inGiveawayPile
+              && store.data.hiddenActs.isEmpty && store.leftoverPiles.first?.cards.count == 2 && store.leftoverPiles.first?.name == endedName,
+              "a series that ended did not keep its pile")
+        guard let left = store.leftoverPiles.first else { return check(false, "the leftover pile is missing") }
+        // A cancel gives the cards back to the leftover pile.
+        store.data.social.lastGiveawayDay = nil
+        check(store.leftoverGiveawayBlock(left) == nil, "the leftover pile giveaway is blocked: \(store.leftoverGiveawayBlock(left) ?? "")")
+        check(store.startLeftoverPileGiveaway(left.id) != nil && store.leftoverPiles.isEmpty && GameStore.isInGiveaway(store.card(leftA)?.status),
+              "the leftover pile giveaway did not start")
+        store.cancelGiveaway()
+        check(store.leftoverPiles.first?.cards.count == 2 && store.leftoverPiles.first?.name == endedName && store.card(leftA)?.status == .inGiveawayPile,
+              "a cancelled leftover pile giveaway did not give the cards back to the pile")
+        // A take-back from the leftover pile is still an act.
+        check(store.takeBackFromPile(leftA) && store.data.hiddenActs.filter { $0.kind == .pileTakeBack }.count == 1
+              && store.leftoverPiles.first?.cards == [leftB], "a take-back from the leftover pile was not an act")
+        // The rest goes in a draw, and the empty pile goes.
+        store.data.social.lastGiveawayDay = nil
+        check(store.startLeftoverPileGiveaway(left.id) != nil, "the second leftover pile giveaway did not start")
+        for _ in 0..<Balance.giveawayDays { store.endDay() }
+        check(store.card(leftB) == nil && store.giveaway == nil && store.data.shorts.leftoverPiles == nil,
+              "the leftover pile draw did not give the card away or clear the pile")
 
         // The Pokémon master set and the set chase sort the pulls too.
         store.data.day += 1

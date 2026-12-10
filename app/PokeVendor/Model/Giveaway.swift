@@ -139,7 +139,7 @@ extension GameStore {
     func cancelGiveaway() {
         guard let g = giveaway else { return }
         if let ids = g.itemIDs {
-            returnToPile(ids, seriesID: g.seriesID)
+            returnToPile(ids, seriesID: g.seriesID, name: g.name)
         } else {
             setGiveawayStatus(g.itemID, nil)
         }

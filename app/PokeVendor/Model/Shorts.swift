@@ -211,6 +211,9 @@ struct ShortsState: Codable, Hashable {
     var burnedOutFrom: Int?
     /// The item of a recorded Opening Cool Stuff rip (Model/CoolStuff.swift).
     var coolPending: CoolPending?
+    /// The giveaway piles of series that ended before the pile was given away (Model/GiveawayPile.swift). Optional for
+    /// old saves.
+    var leftoverPiles: [LeftoverPile]?
 }
 
 /// What a filmed rip gives a Rip until I hit episode.
@@ -376,7 +379,7 @@ extension GameStore {
     /// Ends a series. A scheduled series that ends before its finale costs authenticity.
     func endSeries(_ id: UUID, quit: Bool = true) {
         guard let s = data.shorts.series.first(where: { $0.id == id }) else { return }
-        releasePile(s)
+        keepPile(s)
         data.shorts.series.removeAll { $0.id == id }
         // Opening Cool Stuff has no finale: after 10 episodes it can end with no penalty.
         let freeEnd = s.format == .coolStuff && s.episodes >= Balance.coolFreeEnd
@@ -849,7 +852,7 @@ extension GameStore {
                         data.social.followers = max(0, data.social.followers - lost)
                         data.social.authenticity = max(0, data.social.authenticity - Balance.seriesDeadAuthenticity)
                     }
-                    releasePile(s)
+                    keepPile(s)
                     lines.append("\(s.name) died after \(Balance.seriesDeadAfter) scheduled days with no episode. Followers and authenticity dropped.")
                     continue
                 }

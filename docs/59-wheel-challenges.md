@@ -173,9 +173,13 @@ Code: `Model/GiveawayPile.swift`. The Pokédex challenge and the master set chas
   [35-callouts.md](35-callouts.md). Witnesses: the series viewers. Weight: `log10(market) x 1.2 - 0.5`, from 0.1 to 3.
   Comes out each day: 2% at weight 1 and no witnesses. Decay: 5% a day. Proof chance: 80%. When it comes out, the callout
   system applies its costs and its four replies. The callout type is Fair openings.
-- **A series that ends with cards in the pile** (a quit, or death by missed days): the cards go back to Inventory, and each
-  one counts as a take-back act. The finale cannot end it, because the pile is empty then. The simple rule is fair: the
-  viewers were promised the cards, and a quit breaks the promise.
+- **A series that ends with cards in the pile** (a quit, or death by missed days) keeps the pile (`keepPile`,
+  `ShortsState.leftoverPiles`). The cards stay in the pile, and no take-back act is logged. The End dialog says that the
+  pile stays. The Shorts box shows a card for each leftover pile, with "Give away the pile (N cards, $X)". That giveaway is
+  a plain giveaway post, not an episode, because the series is gone. A cancel gives the cards back to the leftover pile.
+  "Take it back" still logs the act, with the views of the ended series as the witnesses. The finale cannot end a series
+  with a pile, because the pile is empty then. AJ chose this rule on 2026-12-10. The old rule sent the cards home as
+  take-back acts, and one quit with 79 cards caused 6 callouts.
 
 ## Quality and values
 
@@ -225,5 +229,5 @@ god pack that shows every card.
 `giveawayPile`: a new slot pull stays out of the pile, a duplicate goes in (in the same pack and in a later pack), bulk never
 goes in, no show, store, or giveaway path offers a pile card, a pile card can be protected, the Inventory filter, the
 take-back (the status, the act, the weight that grows with the market), the pile giveaway (an episode, the pile value, one
-postage, every card gone), the finale that waits for an empty pile, a series that ends with a pile, the Pokémon master set
+postage, every card gone), the finale that waits for an empty pile, a series that ends with a pile (the pile stays, a cancel, a take-back, the draw), the Pokémon master set
 pile, and an old save with a one-item giveaway that loads and draws.

@@ -16,6 +16,17 @@ extension Balance {
     static let pileEpisodeValueStep = 0.3
 }
 
+/// The giveaway pile of a series that ended before the pile was given away. The cards keep `.inGiveawayPile`, so the
+/// promise to the viewers stays. The player gives the pile away on the Shorts box, or takes a card back.
+struct LeftoverPile: Codable, Hashable, Identifiable {
+    /// The ID of the series that made the pile. A cancelled pile giveaway finds the pile by it.
+    let id: UUID
+    let name: String
+    var cards: [UUID]
+    /// The views of the series: the witnesses of a take-back.
+    let views: Int
+}
+
 extension GameStore {
     /// The weight of the take-back act of a card with this market.
     nonisolated static func pileActWeight(market: Double) -> Double {
@@ -190,18 +201,23 @@ extension GameStore {
         s.authenticity = min(1, s.authenticity + Balance.socialGiveawayAuthenticity)
         s.giveaway = nil
         data.social = s
+        removeFromLeftoverPiles([])
         let line = "\(winner) won your \(g.name) from \(g.entries.formatted()) entries. You paid \(money(postage)) to ship it. \(hunters) giveaway hunter\(hunters == 1 ? "" : "s") unfollowed."
         log(line, cash: -postage)
         return [line]
     }
 
-    /// A cancelled pile giveaway gives the cards back to the pile. A series that is gone cannot hold them: they go home.
-    func returnToPile(_ ids: [UUID], seriesID: UUID?) {
+    /// A cancelled pile giveaway gives the cards back to the pile. When the series is gone, the cards go to its leftover
+    /// pile, so the promise to the viewers stays.
+    func returnToPile(_ ids: [UUID], seriesID: UUID?, name: String) {
+        for id in ids { setGiveawayStatus(id, .inGiveawayPile) }
         if let seriesID, let si = data.shorts.series.firstIndex(where: { $0.id == seriesID }) {
-            for id in ids { setGiveawayStatus(id, .inGiveawayPile) }
             data.shorts.series[si].pile = (data.shorts.series[si].pile ?? []) + ids
+        } else if let seriesID, let pi = data.shorts.leftoverPiles?.firstIndex(where: { $0.id == seriesID }) {
+            data.shorts.leftoverPiles?[pi].cards += ids
         } else {
-            for id in ids { setGiveawayStatus(id, nil) }
+            let pile = LeftoverPile(id: seriesID ?? UUID(), name: name, cards: ids, views: 0)
+            data.shorts.leftoverPiles = (data.shorts.leftoverPiles ?? []) + [pile]
         }
     }
 
@@ -211,30 +227,88 @@ extension GameStore {
     @discardableResult
     func takeBackFromPile(_ id: UUID) -> Bool {
         guard let c = card(id), c.status == .inGiveawayPile else { return false }
-        let series = pileSeries(of: id)
-        takeBack(c, series: series)
+        let leftover = data.shorts.leftoverPiles?.first { $0.cards.contains(id) }
+        takeBack(c, witnesses: pileSeries(of: id)?.views ?? leftover?.views ?? 0)
         if let si = data.shorts.series.firstIndex(where: { ($0.pile ?? []).contains(id) }) {
             data.shorts.series[si].pile = (data.shorts.series[si].pile ?? []).filter { $0 != id }
         }
+        if leftover != nil { removeFromLeftoverPiles([id]) }
         log("You kept the \(c.print.name) from the giveaway pile.")
         save()
         return true
     }
 
     /// The status goes, and the hidden log gets the act. The viewers of the series are the witnesses.
-    private func takeBack(_ c: OwnedCard, series: ShortSeries?) {
+    private func takeBack(_ c: OwnedCard, witnesses: Int) {
         setGiveawayStatus(c.id, nil)
         recordHiddenAct(.pileTakeBack, weight: Self.pileActWeight(market: c.market), note: "\(c.print.name) from the giveaway pile",
-                        witnesses: series?.views ?? 0, sourceID: c.id)
+                        witnesses: witnesses, sourceID: c.id)
     }
 
-    /// A series that ends with cards in its pile (a quit, or death by missed days): the cards go back to Inventory, and
-    /// each one counts as a take-back act. Call it before the series leaves `data.shorts.series`.
-    func releasePile(_ s: ShortSeries) {
-        let cards = pileCards(s)
-        for c in cards { takeBack(c, series: s) }
-        if !cards.isEmpty {
-            log("\(s.name) ended with \(cards.count) card\(cards.count == 1 ? "" : "s") in the giveaway pile. They went back to Inventory.")
-        }
+    // MARK: The pile of an ended series
+
+    /// A series that ends with cards in its pile (a quit, or death by missed days) keeps the pile. The cards stay in the
+    /// pile, with no take-back act, and the player can still give them away. Call it before the series leaves
+    /// `data.shorts.series`.
+    func keepPile(_ s: ShortSeries) {
+        let ids = pileCards(s).map(\.id)
+        guard !ids.isEmpty else { return }
+        removeFromLeftoverPiles([])
+        data.shorts.leftoverPiles = (data.shorts.leftoverPiles ?? []) + [LeftoverPile(id: s.id, name: s.name, cards: ids, views: s.views)]
+        log("\(s.name) ended with \(ids.count) card\(ids.count == 1 ? "" : "s") in the giveaway pile. The pile stays: give it away from the Shorts box.")
+    }
+
+    /// The piles of ended series that still hold a card.
+    var leftoverPiles: [LeftoverPile] { (data.shorts.leftoverPiles ?? []).filter { !leftoverCards($0).isEmpty } }
+
+    /// The cards of a leftover pile that are still there. A card that left by another path drops out.
+    func leftoverCards(_ p: LeftoverPile) -> [OwnedCard] {
+        let ids = Set(p.cards)
+        return data.raw.filter { ids.contains($0.id) && $0.status == .inGiveawayPile }
+    }
+
+    /// Takes cards out of the leftover piles. A pile with no card left goes, but not while its giveaway runs: a cancel
+    /// gives the cards back to it.
+    private func removeFromLeftoverPiles(_ ids: [UUID]) {
+        guard var piles = data.shorts.leftoverPiles else { return }
+        for i in piles.indices { piles[i].cards.removeAll { ids.contains($0) } }
+        let running = giveaway?.seriesID
+        piles.removeAll { $0.cards.isEmpty && $0.id != running }
+        data.shorts.leftoverPiles = piles.isEmpty ? nil : piles
+    }
+
+    /// Why the giveaway of a leftover pile cannot start now. Nil: it can.
+    func leftoverGiveawayBlock(_ p: LeftoverPile) -> String? {
+        if leftoverCards(p).isEmpty { return "The pile is empty." }
+        if let block = giveawayBlock { return block }
+        if giveawayFatigued { return "A giveaway started less than \(Balance.giveawayFatigueDays) days ago. It reaches half as far." }
+        return nil
+    }
+
+    /// Posts a leftover pile as one giveaway. The series is gone, so the post is a plain giveaway post, not an episode.
+    /// The draw and a cancel work as for the pile of a running series.
+    @discardableResult
+    func startLeftoverPileGiveaway(_ pileID: UUID) -> SocialPost? {
+        guard let p = leftoverPiles.first(where: { $0.id == pileID }), leftoverGiveawayBlock(p) == nil else { return nil }
+        let cards = leftoverCards(p)
+        let ids = cards.map(\.id)
+        let value = pileValue(cards)
+        let factor = giveawayFactor(prize: value)
+        let name = "giveaway pile (\(cards.count) card\(cards.count == 1 ? "" : "s"))"
+        guard let post = post(.giveaway, subject: "\(p.name): \(name)", value: value,
+                              reachFactor: Balance.giveawayReach * factor, gainFactor: Balance.giveawayGainFactor * factor) else { return nil }
+        let today = data.day
+        let endDay = today + Balance.giveawayDays - 1
+        for id in ids { setGiveawayStatus(id, .inGiveaway(endDay: endDay)) }
+        let gain = max(0, post.followerChange)
+        data.social.giveaway = SocialGiveaway(itemID: ids[0], name: name, value: value, sealed: false, slab: false, startDay: today,
+                                              endDay: endDay, gained: gain,
+                                              entries: Int(Double(post.views) * Balance.giveawayEntryShare * factor), postGain: gain,
+                                              itemIDs: ids, seriesID: p.id)
+        removeFromLeftoverPiles(ids)
+        data.social.lastGiveawayDay = today
+        log("Started a giveaway of the \(p.name) pile: \(cards.count) cards. The draw is on day \(endDay + 1).")
+        save()
+        return post
     }
 }

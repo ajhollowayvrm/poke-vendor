@@ -29,6 +29,7 @@ struct ShortsSection: View {
                     .foregroundStyle(Theme.muted)
             }
             ForEach(series) { s in seriesCard(s) }
+            ForEach(store.leftoverPiles) { p in leftoverPileCard(p) }
             FatigueMeter()
             ready
             if store.canSponsorEpisode {
@@ -72,7 +73,7 @@ struct ShortsSection: View {
             }
             Button("Cancel") {}
         } message: {
-            Text(ending?.format.scheduled == true ? "A scheduled series that ends before its finale costs authenticity." : "You can start it again with your next post.")
+            Text(endMessage)
         }
     }
 
@@ -179,6 +180,41 @@ struct ShortsSection: View {
             Button { ending = s } label: {
                 Text("End series").font(.caption).foregroundStyle(Theme.orange).frame(minHeight: 44).contentShape(Rectangle())
             }
+        }
+        .padding(.vertical, 6)
+        .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+    }
+
+    /// The message of the End dialog: the authenticity cost, and the giveaway pile that stays.
+    private var endMessage: String {
+        guard let ending else { return "" }
+        var text = ending.format.scheduled ? "A scheduled series that ends before its finale costs authenticity." : "You can start it again with your next post."
+        let n = store.pileCards(ending).count
+        if n > 0 {
+            text += " Its giveaway pile (\(n) card\(n == 1 ? "" : "s")) stays. You can still give it away here."
+        }
+        return text
+    }
+
+    /// The giveaway pile of a series that ended: the count, the value, and the giveaway button.
+    private func leftoverPileCard(_ p: LeftoverPile) -> some View {
+        let cards = store.leftoverCards(p)
+        let value = cards.reduce(0) { $0 + store.seenPrice(of: $1) }
+        let block = store.leftoverGiveawayBlock(p)
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("\(p.name): giveaway pile").font(.subheadline.weight(.semibold)).lineLimit(1)
+                Spacer()
+                Text("ended").font(.caption).foregroundStyle(Theme.muted)
+            }
+            Button("Give away the pile (\(cards.count) card\(cards.count == 1 ? "" : "s"), \(money(value)))") {
+                report(store.startLeftoverPileGiveaway(p.id))
+            }
+            .buttonStyle(.borderedTap)
+            .disabled(block != nil)
+            if let block { Text(block).font(.caption2).foregroundStyle(Theme.muted) }
+            Text("The series ended, but the pile is still a promise to your viewers. A card that you keep may come out later.")
+                .font(.caption2).foregroundStyle(Theme.muted)
         }
         .padding(.vertical, 6)
         .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
