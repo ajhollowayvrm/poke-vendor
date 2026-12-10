@@ -174,6 +174,10 @@ struct TradeSlider: View {
                             HStack {
                                 Image(systemName: inTrade ? "checkmark.circle.fill" : "circle")
                                     .foregroundStyle(inTrade ? Color(red: 0.7, green: 0.55, blue: 1) : Theme.muted)
+                                // A small picture, so the player can tell two prints of the same name apart.
+                                RemoteCardImage(url: card.print.image.flatMap(URL.init(string:)), name: "")
+                                    .clipShape(RoundedRectangle(cornerRadius: 2))
+                                    .frame(width: 30, height: 42)
                                 Text(card.print.name).font(.caption)
                                 if card.pc { Tag(text: "PC", color: Theme.green) }
                                 if GameStore.needed(needs, card.print, slug: card.setSlug) { MasterSetTag() }

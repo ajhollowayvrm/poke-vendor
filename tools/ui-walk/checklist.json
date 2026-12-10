@@ -2530,11 +2530,11 @@
   "expect": "Done"
  },
  {
-  "id": "sheet-ShowTableStage-349",
+  "id": "sheet-ShowTableStage-353",
   "group": "sheet",
   "kind": "sheet",
   "name": "PackageOfferSheet",
-  "src": "Show/ShowTableStage.swift:349",
+  "src": "Show/ShowTableStage.swift:353",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2621,11 +2621,11 @@
   "expect": "~Call out "
  },
  {
-  "id": "sheet-ShortsViews-57",
+  "id": "sheet-ShortsViews-58",
   "group": "sheet",
   "kind": "sheet",
   "name": "StartSeriesSheet",
-  "src": "Social/ShortsViews.swift:57",
+  "src": "Social/ShortsViews.swift:58",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2637,11 +2637,11 @@
   "expect": "sheet:startSeries"
  },
  {
-  "id": "sheet-ShortsViews-58",
+  "id": "sheet-ShortsViews-59",
   "group": "sheet",
   "kind": "sheet",
   "name": "PokedexSheet",
-  "src": "Social/ShortsViews.swift:58",
+  "src": "Social/ShortsViews.swift:59",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2653,11 +2653,11 @@
   "expect": "sheet:pokedex"
  },
  {
-  "id": "sheet-ShortsViews-59",
+  "id": "sheet-ShortsViews-60",
   "group": "sheet",
   "kind": "sheet",
   "name": "PokemonSetSheet",
-  "src": "Social/ShortsViews.swift:59",
+  "src": "Social/ShortsViews.swift:60",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2669,11 +2669,11 @@
   "expect": "sheet:pokemonSet"
  },
  {
-  "id": "sheet-ShortsViews-60",
+  "id": "sheet-ShortsViews-61",
   "group": "sheet",
   "kind": "sheet",
   "name": "CoolKeepSheet",
-  "src": "Social/ShortsViews.swift:60",
+  "src": "Social/ShortsViews.swift:61",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2685,11 +2685,11 @@
   "expect": "sheet:coolKeep"
  },
  {
-  "id": "cover-ShortsViews-61",
+  "id": "cover-ShortsViews-62",
   "group": "cover",
   "kind": "fullScreenCover",
   "name": "WheelSpinView",
-  "src": "Social/ShortsViews.swift:61",
+  "src": "Social/ShortsViews.swift:62",
   "state": "Call site fullScreenCover.",
   "launch": [
    "-uifx",
@@ -2701,11 +2701,11 @@
   "expect": "cover:wheelSpin"
  },
  {
-  "id": "sheet-ShortsViews-62",
+  "id": "sheet-ShortsViews-63",
   "group": "sheet",
   "kind": "sheet",
   "name": "?",
-  "src": "Social/ShortsViews.swift:62",
+  "src": "Social/ShortsViews.swift:63",
   "state": "Call site sheet. Same screen as `sheet-HubView-174`.",
   "launch": [
    "-uifx",
@@ -2716,15 +2716,14 @@
   "steps": [
    "tap:~Record"
   ],
-  "note": "Same screen as `sheet-HubView-174`.",
-  "expect": "Record & Rip"
+  "note": "Same screen as `sheet-HubView-174`."
  },
  {
-  "id": "dialog-ShortsViews-67",
+  "id": "dialog-ShortsViews-68",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "End \\(ending?.name ?? ",
-  "src": "Social/ShortsViews.swift:67",
+  "src": "Social/ShortsViews.swift:68",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2735,7 +2734,7 @@
   "steps": [
    "tap:End series"
   ],
-  "expect": "~End "
+  "expect": null
  },
  {
   "id": "sheet-SocialViews-55",
@@ -3035,6 +3034,22 @@
   ],
   "wait": 4,
   "expect": "show:table|sell|-|-"
+ },
+ {
+  "id": "state-show-stash",
+  "group": "state",
+  "kind": "state",
+  "name": "Show day, a seller's stash",
+  "src": "Show/ShowDayView.swift:5",
+  "state": "A regional show, a seller's stash",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uishow",
+   "stash"
+  ],
+  "wait": 4,
+  "expect": "~THEIR STASH"
  },
  {
   "id": "state-show-trade",

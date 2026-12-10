@@ -312,6 +312,16 @@ enum UIFixtures {
                 seatBuyer(s)
                 s.coinFlip = CoinFlip(playerWon: true, line: "Heads. You win the flip.")
             case "sell": s.testSeat(seller(store))
+            case "stash":
+                // The stash rows with their pictures, already open.
+                var v = seller(store)
+                v.stashAsked = true
+                v.stash = prints(5).suffix(2).map { p in
+                    let item = VendorItem(goods: .single(p, slug: "prismatic-evolutions", condition: Condition.packFresh()),
+                                          price: ShowSession.round((p.market ?? 5) * 0.75), market: p.market ?? 5)
+                    return StashItem(item: item, floor: (p.market ?? 5) * 0.6, pc: false)
+                }
+                s.testSeat(v)
             case "trade":
                 if let wanted = s.table.first, let p = prints(2).last {
                     let listing = FloorListing(print: p, setSlug: "prismatic-evolutions", condition: .packFresh(), price: p.market ?? 20)

@@ -43,6 +43,8 @@ struct StashPanel: View {
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: on ? "checkmark.circle.fill" : "circle").foregroundStyle(on ? Theme.cyan : Theme.muted)
+                        // A small picture, so the player can tell two prints of the same name apart.
+                        GoodsImage(item: one.item).frame(width: 30, height: 42)
                         VStack(alignment: .leading, spacing: 1) {
                             HStack(spacing: 4) {
                                 Text(one.item.name).font(.caption).lineLimit(1)
