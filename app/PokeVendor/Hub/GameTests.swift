@@ -9125,6 +9125,20 @@ final class GameTests {
         } else {
             check(false, "the $4 item is not in the stock")
         }
+        // A known fake is blocked with a reason, so a second offer does not let the vendor catch it again.
+        if let f = store.data.raw.firstIndex(where: { $0.id == picks[1].id }) {
+            store.data.raw[f].fake = .bootleg
+            store.data.raw[f].fakeKnown = true
+            let reputation = store.data.reputation
+            let sellBlock = session.sellQuote(give: [picks[1].id], rate: 0.6, at: dealer).problem ?? ""
+            check(sellBlock.contains("known fake"), "a known fake got a sell quote from a vendor: \(sellBlock)")
+            check(session.offerToSell(give: [picks[1].id], rate: 0.6, at: dealer) == .refused && store.data.reputation == reputation,
+                  "an offer of a known fake cost reputation")
+            store.data.raw[f].fake = nil
+            store.data.raw[f].fakeKnown = nil
+        } else {
+            check(false, "the fake test card is not in the stock")
+        }
         // The top rate is the trade rate minus 15 points, with the roll and the contact bonus.
         let top = session.sellTopRate(pick, at: dealer)
         let expected = VendorKind.modernDealer.tradeRate(for: pick) - 0.15 + dealer.sellRoll + store.level(dealer.contactID).priceBonus

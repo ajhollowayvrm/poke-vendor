@@ -8,6 +8,9 @@ struct VendorTradeSheet: View {
     let vendorID: UUID
     @State private var give: Set<UUID> = []
     @State private var get: Set<UUID> = []
+    /// Why the vendor turned down the last offer, such as a fake that they caught. The show screen is behind the sheet,
+    /// so the sheet shows the reason itself.
+    @State private var refusal: String?
 
     private var vendor: Vendor? { session.vendors.first { $0.id == vendorID } }
 
@@ -107,6 +110,10 @@ struct VendorTradeSheet: View {
                 Text(money(abs(quote.cash))).font(.headline.monospaced())
                     .foregroundStyle(quote.cash < 0 ? Theme.green : Theme.text)
             }
+            if let refusal {
+                Text(refusal).font(.caption.weight(.semibold)).foregroundStyle(Theme.orange)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             if let problem = quote.problem {
                 Text(problem).font(.caption).foregroundStyle(Theme.orange).frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -141,10 +148,11 @@ struct VendorTradeSheet: View {
 
     private func propose(_ vendor: Vendor, giving: Set<UUID>, getting: Set<UUID>) {
         let done = withAnimation { session.proposeVendorTrade(give: giving, get: getting, at: vendor) }
-        if done { dismiss() }
+        if done { dismiss() } else { refusal = session.note }
     }
 
     private func flip(_ id: UUID, in set: inout Set<UUID>) {
+        refusal = nil
         if set.contains(id) { set.remove(id) } else { set.insert(id) }
     }
 

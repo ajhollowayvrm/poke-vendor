@@ -3164,6 +3164,8 @@ final class ShowSession {
             quote.problem = "Pick at least one item from your stock."
         } else if mine.count < give.count {
             quote.problem = "You can only trade what you brought."
+        } else if let fake = mine.first(where: \.fakeKnown) {
+            quote.problem = Self.knownFakeProblem(fake, vendor: vendor)
         } else if let low = mine.first(where: { sellValue($0) < Balance.tradeMinItem }) {
             quote.problem = "\(vendor.name) does not take \(low.name). It is worth less than \(money(Balance.tradeMinItem))."
         } else if -quote.cash > vendor.kind.tradeCashCap + 0.001 {
@@ -3247,6 +3249,12 @@ final class ShowSession {
         items.reduce(0) { $0 + sellValue($1) * sellTopRate($1, at: vendor) }
     }
 
+    /// A vendor does not take a fake that the player knows about. The block stops a second offer of a caught fake, so
+    /// the vendor does not catch it again and the player does not lose reputation and standing again.
+    static func knownFakeProblem(_ item: ShowItem, vendor: Vendor) -> String {
+        "Your \(item.name) is a known fake. \(vendor.name) does not take it. Take it out of the deal."
+    }
+
     /// The offer for these items at this share of the dealer quote, and why it cannot go ahead.
     func sellQuote(give: Set<UUID>, rate: Double, at vendor: Vendor) -> VendorSellQuote {
         let mine = sellStock(at: vendor).filter { give.contains($0.id) }
@@ -3261,6 +3269,8 @@ final class ShowSession {
             quote.problem = "Pick at least one item from your stock."
         } else if mine.count < give.count {
             quote.problem = "You can only sell what you brought. A PC item does not sell to a vendor."
+        } else if let fake = mine.first(where: \.fakeKnown) {
+            quote.problem = Self.knownFakeProblem(fake, vendor: vendor)
         } else if let low = mine.first(where: { sellValue($0) < Balance.tradeMinItem }) {
             quote.problem = "\(vendor.name) does not take \(low.name). It is worth less than \(money(Balance.tradeMinItem))."
         } else if quote.asked > vendor.kind.sellCashCap + 0.001 {

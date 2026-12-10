@@ -11,6 +11,9 @@ struct VendorSellSheet: View {
     @State private var counterTotal: Double?
     /// The items of the counter. The picks lock while the counter shows, and Accept sells only these items.
     @State private var counterSet: Set<UUID> = []
+    /// Why the vendor turned down the last offer, such as a fake that they caught. The show screen is behind the sheet,
+    /// so the sheet shows the reason itself.
+    @State private var refusal: String?
 
     private var vendor: Vendor? { session.vendors.first { $0.id == vendorID } }
 
@@ -94,6 +97,10 @@ struct VendorSellSheet: View {
                     Spacer()
                     Text(money(quote.asked)).font(.headline.monospaced())
                 }
+                if let refusal {
+                    Text(refusal).font(.caption.weight(.semibold)).foregroundStyle(Theme.orange)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
                 if let problem = quote.problem {
                     Text(problem).font(.caption).foregroundStyle(Theme.orange).frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -118,7 +125,9 @@ struct VendorSellSheet: View {
         case .counter(let total, _):
             counterSet = giving
             counterTotal = total
-        case .refused: give = []
+        case .refused:
+            give = []
+            refusal = session.note
         }
     }
 
@@ -128,6 +137,7 @@ struct VendorSellSheet: View {
     }
 
     private func flip(_ id: UUID) {
+        refusal = nil
         if give.contains(id) { give.remove(id) } else { give.insert(id) }
     }
 
