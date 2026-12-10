@@ -288,6 +288,10 @@ that the foil covers, and on a full art an etched texture: fine contour
 lines, about 210 across the card. The textures are procedural; no texture
 image or CSS from another project is in the app.
 
+The foil light has a soft limit (`limitGlare` in the shader), so a finish
+cannot wash out the print. Dark art takes the full shine. Pale art and text
+boxes take less.
+
 | Finish | Cards | Where |
 |---|---|---|
 | Starlight (soft stars) | WOTC Base Set, Jungle, Fossil holos; XY Evolutions | art |

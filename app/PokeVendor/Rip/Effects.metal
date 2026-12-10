@@ -152,6 +152,16 @@ static float3 softLightBlend(float3 b, float3 s) {
 
 static float lum(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }
 
+/// Keeps the foil light from washing out the print. The brightness that a finish adds has a soft limit: a part of the
+/// room between the print and white. Thus dark art takes the full shine, and pale art and text boxes stay readable.
+static float3 limitGlare(float3 c, float3 out) {
+    float gain = lum(out) - lum(c);
+    if (gain <= 0.0) { return out; }
+    float limit = max(min(0.28, 0.45 * (1.0 - lum(c))), 0.02);
+    float kept = limit * (1.0 - exp(-gain / limit));
+    return c + (out - c) * (kept / gain);
+}
+
 /// 1 inside the rectangle (x0, y0, x1, y1), with a soft edge of about one point.
 static float rectMask(float2 uv, float4 r, float2 soft) {
     float2 a = smoothstep(r.xy - soft, r.xy + soft, uv);
@@ -514,6 +524,7 @@ static float ballTile(float2 q, int kind) {
         out = screenBlend(out, float3(ridge * 0.4 * fine));
     }
 
+    out = limitGlare(c, clamp(out, 0.0, 1.0));
     out = clamp(mix(c, out, saturate(M * strength)), 0.0, 1.0);
     return half4(half3(out) * color.a, color.a);
 }
