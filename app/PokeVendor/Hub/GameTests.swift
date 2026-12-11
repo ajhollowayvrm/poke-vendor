@@ -146,6 +146,7 @@ final class GameTests {
         timed("contactFavors", contactFavors)
         timed("contactIntros", contactIntros)
         timed("contactVisits", contactVisits)
+        timed("storeContacts", storeContacts)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
         print("TEST TIMES (ms/checks): " + times.joined(separator: ", "))
@@ -163,6 +164,69 @@ final class GameTests {
     private func ownedID() -> UUID {
         if let print = prismatic.first { store.addTestCard(print) }
         return store.data.raw.last?.id ?? UUID()
+    }
+
+    /// A store adds to the contacts (docs/63-store-ties.md, part 2): a want on the shelf brings its contact in, book
+    /// contacts drop by on a clerk day, and the store adds to the introduction luck.
+    private func storeContacts() {
+        fresh()
+        openTestStore()
+        store.seedContacts()
+        store.data.contacts.removeAll { !$0.kind.isSupplier && $0.kind != .gameShop }
+        guard var s = store.cardStore, let p = SetLibrary.product("565630"), let item = store.addTestProduct("565630") else {
+            return check(false, "the store contacts test has no store or product")
+        }
+        s.openDay = store.day
+        s.openDays = Array(0..<7)
+        s.counterDay = store.day
+        s.sealedFactor = 1.1
+        s.history.append(StoreDay(day: store.day))
+        store.data.cardStore = s
+        check(store.stockStore([item.id]) == 1, "the test product did not go in the store")
+        func contact(_ id: String) -> Contact? { store.data.contacts.first { $0.id == id } }
+        let want = ContactWant(name: p.name, setSlug: p.homeSlug, sealed: true, image: p.image, grade: nil, expiresDay: store.day + 20)
+        var c = Contact(id: "sw", name: "Shelf Want", kind: .collector, points: 40, interests: [.vintage], registered: true,
+                        specialty: .sealed, influence: 1)
+        c.wants = [want]
+        store.data.contacts.append(c)
+        let alert = store.storeContactsDayEnd()
+        let come = contact("sw")?.wants?.first?.comeDay ?? 0
+        check(contact("sw")?.wants?.first?.shelfItem == item.id && come > store.day && alert.contains { $0.contains("come in for it") },
+              "a want on the shelf got no alert")
+        // On the come day, the contact buys it at the shelf price, and the want fills.
+        store.data.day = come
+        store.data.cardStore?.counterDay = come
+        let biz = store.businessCash
+        let bought = store.storeContactsDayEnd()
+        check(store.sealedItem(item.id) == nil && (contact("sw")?.openWants.isEmpty ?? false) && (contact("sw")?.points ?? 0) > 40
+              && store.businessCash > biz && contact("sw")?.lastTouchDay == come && bought.contains { $0.contains("bought the") },
+              "the contact did not come in and buy the shelf want")
+        // A shelf price over the top: the contact passes, and the want gets no new alert.
+        guard let item2 = store.addTestProduct("565630") else { return check(false, "no second product") }
+        store.data.cardStore?.sealedFactor = 2.0
+        store.stockStore([item2.id])
+        if let k = store.data.contacts.firstIndex(where: { $0.id == "sw" }) { store.data.contacts[k].wants = [want] }
+        _ = store.storeContactsDayEnd()
+        let come2 = contact("sw")?.wants?.first?.comeDay ?? store.day
+        store.data.day = come2
+        store.data.cardStore?.counterDay = come2
+        _ = store.storeContactsDayEnd()
+        check(store.sealedItem(item2.id) != nil && contact("sw")?.wants?.first?.shelfPassed == true, "a contact bought a want over the top price")
+        // A clerk day: book contacts at Regular and up drop by, about half of them. It counts as a check-in.
+        for i in 0..<60 {
+            store.data.contacts.append(Contact(id: "d\(i)", name: "Drop \(i)", kind: .collector, points: 40, interests: [.vintage],
+                                               registered: true, specialty: .vintage, influence: 1))
+        }
+        store.data.day += 1
+        store.data.cardStore?.counterDay = -1
+        let today = store.day
+        var day = StoreDay(day: today)
+        day.customers = 5
+        store.data.cardStore?.history.append(day)
+        _ = store.storeContactsDayEnd()
+        let touched = store.data.contacts.filter { $0.id.hasPrefix("d") && $0.lastTouchDay == store.day }.count
+        check(touched > 15 && touched < 45, "the clerk-day drop-ins are off: \(touched) of 60")
+        check(abs(store.storeIntroBonus - Balance.storeIntroStep) < 0.0001, "a new store did not add to the introduction luck")
     }
 
     /// Contacts expansion, phase 1: specialty, influence, circles, the rip & shipper, the roster limit, the quiet rule, and

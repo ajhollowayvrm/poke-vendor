@@ -394,7 +394,8 @@ private struct ContactRow: View {
             }
         }
         if StandingLevel(points: store.points(of: contact)).rank >= StandingLevel.familiar.rank, !contact.openWants.isEmpty {
-            parts.append("Wants " + contact.openWants.map(\.label).joined(separator: ", "))
+            // A want on the store shelf: the contact comes in for it (Model/StoreContacts.swift).
+            parts.append("Wants " + contact.openWants.map { $0.label + ($0.shelfItem != nil ? " (on your shelf, coming in)" : "") }.joined(separator: ", "))
         }
         if let b = contact.bringerID, let name = store.contact(b)?.name { parts.append("Introduced by \(name)") }
         if contact.deals > 0 { parts.append("\(contact.deals) deal\(contact.deals == 1 ? "" : "s")") }

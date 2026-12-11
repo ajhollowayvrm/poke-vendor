@@ -1769,6 +1769,8 @@ final class GameStore {
         if storeShiftPending, let line = asBusiness({ lockUp() }) { lines.append(line) }
         lines += asBusiness { openingDayEnd() }
         lines += asBusiness { storeDayEnd() }
+        // Book contacts and the store: shelf wants and drop-ins (Model/StoreContacts.swift).
+        lines += asBusiness { storeContactsDayEnd() }
         // Store stock still out with no visit open goes back to the shelf (Model/StoreLoans.swift).
         if activeEvent == nil { returnStoreLoans() }
         lines += asBusiness { businessDayEnd() }

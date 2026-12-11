@@ -209,13 +209,15 @@ extension GameStore {
     // MARK: - Luck
 
     /// The weekly chance that a book contact brings a person with no ask: 2% for each influence tier at Friend, half at
-    /// Trusted, and 1% for each reputation tier above Known. A contact outside the book never brings anyone.
+    /// Trusted, 1% for each reputation tier above Known, and the store's part. A contact outside the book never brings
+    /// anyone.
     func spontaneousChance(_ c: Contact) -> Double {
         guard c.inBook, !c.kind.isSupplier else { return 0 }
         let rank = StandingLevel(points: points(of: c)).rank
         guard rank >= StandingLevel.trusted.rank else { return 0 }
         let base = Balance.spontaneousPerTier * Double(c.influenceTier) * (rank >= StandingLevel.friend.rank ? 1 : 0.5)
-        return base + Balance.spontaneousReputation * Double(max(0, reputationTier - 1))
+        // A store adds to the luck: 1% at New store, and 1% more for each level (Model/StoreContacts.swift).
+        return base + Balance.spontaneousReputation * Double(max(0, reputationTier - 1)) + storeIntroBonus
     }
 
     /// The kind of person that a contact brings by luck. A player with a store gets more big buyers. A player with no

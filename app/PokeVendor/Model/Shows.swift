@@ -1809,6 +1809,8 @@ final class ShowSession {
         v.name = c.name
         v.patience += lvl.patienceBonus
         v.contactID = id
+        // A contact at the store counter counts as a check-in (Model/StoreContacts.swift).
+        if venue.kind == .store, c.inBook { store.touchContact(id) }
         v.naive = false
         switch v.intent {
         case .buy: v.limit *= 1 + lvl.priceBonus

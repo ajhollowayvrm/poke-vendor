@@ -14,6 +14,12 @@ struct ContactWant: Codable, Identifiable, Hashable {
     /// A slab grade, or nil for any condition.
     let grade: SlabGrade?
     let expiresDay: Int
+    /// A store item on the shelf that fills the want, and the day the contact comes in for it (Model/StoreContacts.swift).
+    /// Nil: no shelf alert. Optional, so an older save still loads.
+    var shelfItem: UUID?
+    var comeDay: Int?
+    /// True: the contact came in for a shelf item and the price was too high. No new shelf alert for this want.
+    var shelfPassed: Bool?
 
     var label: String {
         if sealed { return name }
