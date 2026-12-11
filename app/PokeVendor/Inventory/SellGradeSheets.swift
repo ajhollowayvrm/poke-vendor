@@ -7,7 +7,8 @@ struct SellSheet: View {
     let ids: Set<UUID>
     /// True: each stack starts at its full count. False: each stack starts at 1 (a sale from a detail screen).
     var startAll = true
-    /// True: the items are in the player's store and stay there. The listing is online too (docs/22-own-store.md).
+    /// True: the items are in the player's store or the storage unit and stay there. The listing is online too
+    /// (docs/22-own-store.md, docs/37-storage.md).
     var alsoOnline = false
     /// The channel the sheet starts on. Nil: TCGplayer when every item is raw, or eBay.
     var startChannel: Listing.Channel?
@@ -32,6 +33,12 @@ struct SellSheet: View {
     @State private var autoDeclineOn = false
     @State private var autoAccept = Balance.autoAcceptDefault * 100
     @State private var autoDecline = Balance.autoDeclineDefault * 100
+
+    /// True when the items wait in the storage unit.
+    private var fromStorage: Bool {
+        alsoOnline && (store.data.sealed.contains { ids.contains($0.id) && $0.status == .inStorage }
+                       || (store.data.raw + store.data.slabs).contains { ids.contains($0.id) && $0.status == .inStorage })
+    }
 
     /// One stack of identical items.
     private struct Line: Identifiable {
@@ -148,7 +155,14 @@ struct SellSheet: View {
                     }
                     .listRowBackground(Theme.surface)
                 }
-                if alsoOnline {
+                if alsoOnline, fromStorage {
+                    Section {
+                        Text("The items stay in your storage unit. When one sells, visit the unit within \(Balance.storageShipDays) days to ship it. Later, the buyer cancels, you pay the money back, and your seller rating takes a hit.")
+                            .font(.caption)
+                            .foregroundStyle(Theme.muted)
+                    }
+                    .listRowBackground(Theme.surface)
+                } else if alsoOnline {
                     Section {
                         Text("The items stay in your store. If one sells online, it leaves the store. If it sells in the store first, the listing goes away. On rare days both happen: you cancel the online order, and your reputation goes down.")
                             .font(.caption)
@@ -307,7 +321,7 @@ struct SellSheet: View {
                 .listRowBackground(Theme.surface)
             }
             .navyForm()
-            .navigationTitle(alsoOnline ? "List online too" : "Sell")
+            .navigationTitle(fromStorage ? "List from storage" : alsoOnline ? "List online too" : "Sell")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }

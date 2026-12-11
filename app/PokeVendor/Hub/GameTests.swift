@@ -3250,6 +3250,42 @@ final class GameTests {
         check(store.data.sealed.first { $0.id == other.id }?.status == .inStorage, "a delivery did not go to the unit")
         check(store.takeFromStorage([other.id]) == 0, "an item came home with no visit")
 
+        // A stored item lists online from the unit, and it can go on hold there (docs/37-storage.md).
+        store.listOnline([other.id], channel: .ebay, price: { _ in 100 }, auctionDays: nil, insured: false)
+        check(store.sealedItem(other.id)?.onlineListing != nil && store.sealedItem(other.id)?.status == .inStorage
+              && store.onlineListing(of: other.id) != nil, "a stored item did not list online")
+        check(store.holdBlock(other.id) != nil, "a stored item with a listing went on hold")
+        store.removeOnlineListing(other.id)
+        store.hold([other.id])
+        if case .onHold(_, _, let stored)? = store.sealedItem(other.id)?.status, stored == true {
+            check(store.storageUsed == store.space(of: other) && store.holdEntry(other.id)?.stored == true
+                  && GameStore.isStored(store.sealedItem(other.id)?.status), "a hold in the unit left the unit")
+        } else { check(false, "a stored item did not go on hold in the unit") }
+        store.releaseHold([other.id])
+        check(store.sealedItem(other.id)?.status == .inStorage, "leaving the hold took the item out of the unit")
+        // A hold from an old save has no stored flag: it is at home.
+        if let old = try? JSONDecoder().decode(ItemStatus.self, from: Data(#"{"onHold":{"since":3,"market":10}}"#.utf8)),
+           case .onHold(_, _, let stored) = old {
+            check(stored == nil && GameStore.freeOrOnHold(old), "an old hold did not load at home")
+        } else { check(false, "an old hold did not decode") }
+
+        // A sale from the unit waits for a visit. Late, the buyer cancels and the money goes back.
+        let due = store.day
+        if let i = store.data.sealed.firstIndex(where: { $0.id == other.id }) {
+            store.data.sealed[i].status = .shipFromStorage(due: due, refund: 50, channel: .ebay)
+        }
+        check(store.lateStoredOrder(store.sealedItem(other.id)?.status, name: "Test") == nil, "an order was late on its due day")
+        store.data.day += 1
+        if let late = store.lateStoredOrder(store.sealedItem(other.id)?.status, name: "Test") {
+            check(late.status == .inStorage && store.data.ledger.last?.amount == -50, "a late order did not pay the money back")
+        } else { check(false, "a late order did not cancel") }
+        if let i = store.data.sealed.firstIndex(where: { $0.id == other.id }) {
+            store.data.sealed[i].status = .shipFromStorage(due: store.day + 2, refund: 50, channel: .ebay)
+        }
+        store.data.hour = 10
+        store.data.jobIndex = nil
+        check(store.visitStorage() && store.sealedItem(other.id) == nil, "a visit did not ship the sold order")
+
         // The clutter fee: each space over the limit costs the fee each night.
         store.data.storage = StorageState()
         let limit = store.homeSpaceLimit ?? 0

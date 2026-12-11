@@ -11,9 +11,11 @@ struct StorageView: View {
                 homeBox
                 unitBox
                 if store.storageSize != nil { visitBox }
+                if !shipOrders.isEmpty { shipBox }
                 if store.storageSize != nil {
                     itemsBox(title: "In the unit", items: unitItems, move: "Take home") { store.takeFromStorage($0) }
                 }
+                if !storedHolds.isEmpty { holdBox }
                 if store.atStorageToday {
                     itemsBox(title: "At home", items: homeItems, move: "Move in") { store.moveToStorage($0) }
                 }
@@ -125,6 +127,9 @@ struct StorageView: View {
         let detail: String
         let value: Double
         let spread: Double
+        let route: AppRoute
+        /// The online listing of a stored item, for its row.
+        var listed: String?
     }
 
     private func rows(sealed: [SealedItem], cards: [OwnedCard]) -> [Row] {
@@ -132,26 +137,95 @@ struct StorageView: View {
         for st in stacks(sealed, key: store.stackKey) {
             let item = st.items[0]
             out.append(Row(id: st.id, ids: st.items.map(\.id), name: item.name,
-                           detail: "\(store.space(of: item)) space\(store.space(of: item) == 1 ? "" : "s") each",
-                           value: store.seenRealPrice(of: item), spread: item.quoteSpread))
+                           detail: (GameStore.isOnHold(item.status) ? "On hold ·\u{00A0}" : "") + "\(store.space(of: item)) space\(store.space(of: item) == 1 ? "" : "s") each",
+                           value: store.seenRealPrice(of: item), spread: item.quoteSpread, route: .sealed(st.id),
+                           listed: item.onlineListing.map { "Listed on \($0.channel.rawValue) for \(money($0.price))" }))
         }
         for st in stacks(cards, key: store.stackKey) {
             let card = st.items[0]
             out.append(Row(id: st.id, ids: st.items.map(\.id), name: card.print.name + (card.grade.map { " \($0.label)" } ?? ""),
-                           detail: card.grade == nil ? "Raw" : "Slab", value: card.seen, spread: card.quoteSpread))
+                           detail: (GameStore.isOnHold(card.status) ? "On hold ·\u{00A0}" : "") + (card.grade == nil ? "Raw" : "Slab"),
+                           value: card.seen, spread: card.quoteSpread, route: .card(st.id),
+                           listed: card.onlineListing.map { "Listed on \($0.channel.rawValue) for \(money($0.price))" }))
         }
         return out.sorted { $0.value * Double($0.ids.count) > $1.value * Double($1.ids.count) }
     }
 
+    /// The items in the unit that come home on a visit: stored, and on hold there. A sold order ships, so it is not here.
     private var unitItems: [Row] {
-        rows(sealed: store.data.sealed.filter { $0.status == .inStorage },
-             cards: (store.data.slabs + store.data.raw).filter { $0.status == .inStorage })
+        func here(_ status: ItemStatus?) -> Bool { GameStore.isStored(status) && !GameStore.isSoldFromStorage(status) }
+        return rows(sealed: store.data.sealed.filter { here($0.status) },
+                    cards: (store.data.slabs + store.data.raw).filter { here($0.status) })
     }
 
-    /// The items at home that can go to the unit: no status, and not set aside.
+    /// The items at home that can go to the unit: no status or on hold at home, and not set aside.
     private var homeItems: [Row] {
-        rows(sealed: store.data.sealed.filter { $0.status == nil && !$0.setAside },
-             cards: (store.data.slabs + store.data.raw).filter { $0.status == nil && !$0.setAside })
+        func movable(_ status: ItemStatus?) -> Bool { status == nil || GameStore.freeOrOnHold(status) }
+        return rows(sealed: store.data.sealed.filter { movable($0.status) && !$0.setAside },
+                    cards: (store.data.slabs + store.data.raw).filter { movable($0.status) && !$0.setAside })
+    }
+
+    /// The orders that sold online from the unit and wait for a visit to ship.
+    private var shipOrders: [(id: UUID, name: String, due: Int, channel: Listing.Channel)] {
+        func order(_ status: ItemStatus?) -> (Int, Listing.Channel)? {
+            if case .shipFromStorage(let due, _, let channel) = status { return (due, channel) }
+            return nil
+        }
+        let sealed = store.data.sealed.compactMap { s in order(s.status).map { (s.id, s.name, $0.0, $0.1) } }
+        let cards = (store.data.slabs + store.data.raw).compactMap { c in
+            order(c.status).map { (c.id, c.print.name + (c.grade.map { " \($0.label)" } ?? ""), $0.0, $0.1) }
+        }
+        return (sealed + cards).sorted { $0.2 < $1.2 }.map { (id: $0.0, name: $0.1, due: $0.2, channel: $0.3) }
+    }
+
+    /// The items on hold in the unit, with their prices, the dearest first.
+    private var storedHolds: [HoldEntry] { store.onHoldItems.filter(\.stored) }
+
+    private var shipBox: some View {
+        DetailBox(title: "To ship ·\u{00A0}\(shipOrders.count)") {
+            ForEach(shipOrders, id: \.id) { o in
+                let late = o.due <= store.day
+                HStack {
+                    Text(o.name).font(.subheadline).lineLimit(1)
+                    Spacer()
+                    Text("\(o.channel.rawValue) ·\u{00A0}by day \(o.due + 1)").font(.caption.monospacedDigit())
+                        .foregroundStyle(late ? Theme.orange : Theme.muted)
+                }
+            }
+            Text(store.atStorageToday ? "Shipped on today's visit." : "Your next visit ships them. After the day shown, the buyer cancels, you pay the money back, and your seller rating takes a hit.")
+                .font(.caption).foregroundStyle(Theme.muted)
+        }
+    }
+
+    private var holdBox: some View {
+        DetailBox(title: "Long-term holds ·\u{00A0}\(storedHolds.count)") {
+            ForEach(storedHolds) { e in
+                let name = store.card(e.id).map { $0.print.name + ($0.grade.map { " \($0.label)" } ?? "") }
+                    ?? store.sealedItem(e.id)?.name ?? ""
+                ZoomLink(to: store.card(e.id) != nil ? .card(e.id) : .sealed(e.id)) {
+                    HStack(alignment: .firstTextBaseline) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(name).font(.subheadline).lineLimit(1)
+                            Text("Since day \(e.since + 1)\(e.paid.map { " ·\u{00A0}paid \(money($0))" } ?? "") ·\u{00A0}\(money(e.start)) at hold")
+                                .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                        }
+                        Spacer()
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text(money(e.now)).font(.subheadline.monospacedDigit())
+                            Text(HoldChange.text(e.change, share: e.changeShare)).font(.caption.monospacedDigit())
+                                .foregroundStyle(HoldChange.color(e.change))
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            let start = storedHolds.reduce(0) { $0 + $1.start }, now = storedHolds.reduce(0) { $0 + $1.now }
+            Text("Total \(money(start)) at hold → \(money(now)) now ·\u{00A0}\(HoldChange.text(now - start, share: start > 0 ? (now - start) / start : 0))")
+                .font(.caption.monospacedDigit()).foregroundStyle(HoldChange.color(now - start))
+            Text("No sale path offers an item on hold. Leave the hold on the item to sell it.\(store.atStorageToday ? " Take it home in the unit list." : "")")
+                .font(.caption).foregroundStyle(Theme.muted)
+        }
     }
 
     private func itemsBox(title: String, items: [Row], move: String, action: @escaping (Set<UUID>) -> Int) -> some View {
@@ -166,10 +240,17 @@ struct StorageView: View {
             }
             ForEach(items) { row in
                 HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(row.ids.count > 1 ? "\(row.name) ×\(row.ids.count)" : row.name).font(.subheadline).lineLimit(1)
-                        Text("\(row.detail) ·\u{00A0}\(quoteText(row.value, spread: row.spread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                    // A tap on the name opens the item: list it online, or put it on hold.
+                    ZoomLink(to: row.route) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(row.ids.count > 1 ? "\(row.name) ×\(row.ids.count)" : row.name).font(.subheadline).lineLimit(1)
+                            Text("\(row.detail) ·\u{00A0}\(quoteText(row.value, spread: row.spread))").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            if let listed = row.listed { Text(listed).font(.caption).foregroundStyle(Theme.cyan) }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                     Spacer()
                     if store.atStorageToday {
                         Button(move) { _ = action(Set(row.ids)) }

@@ -83,6 +83,18 @@ enum UIFixtures {
         haul = CampHaul(store: .target, items: Array(Market.shelf(.castle, day: store.day).prefix(2)))
         store.buyMachine()
         _ = store.rentStorage(.small)
+        // Stock in the unit: one plain, one listed online, one on hold there, and one sold order to ship.
+        let spare = Array(store.data.sealed.indices.filter { store.data.sealed[$0].status == nil && !store.data.sealed[$0].isCase
+            && !store.data.sealed[$0].pc }.suffix(4))
+        for (k, i) in spare.enumerated() {
+            switch k {
+            case 1: store.data.sealed[i].status = .inStorage
+                store.data.sealed[i].onlineListing = Listing(channel: .ebay, price: 120, dayListed: store.day, insured: false)
+            case 2: store.data.sealed[i].status = .onHold(since: max(0, store.day - 20), market: store.market(of: store.data.sealed[i]) * 0.8, stored: true)
+            case 3: store.data.sealed[i].status = .shipFromStorage(due: store.day + 2, refund: 80, channel: .ebay)
+            default: store.data.sealed[i].status = .inStorage
+            }
+        }
         store.startMasterSet("prismatic-evolutions")
         itemID = store.data.sealed.first { $0.status == nil && !$0.isCase && !$0.isLoosePack }?.id
         store.report = nil

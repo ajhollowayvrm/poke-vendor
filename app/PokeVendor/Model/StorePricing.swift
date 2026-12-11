@@ -150,13 +150,16 @@ extension GameStore {
         return Listing(channel: .website, price: storePrice(card: card), dayListed: data.day, insured: false)
     }
 
-    /// The online listing of an item in the store.
+    /// The online listing of an item in the store or in the storage unit.
     func onlineListing(of id: UUID) -> Listing? {
         let stock = storeStock
-        return (stock.cards.first { $0.id == id }?.onlineListing) ?? stock.sealed.first { $0.id == id }?.onlineListing
+        if let l = (stock.cards.first { $0.id == id }?.onlineListing) ?? stock.sealed.first(where: { $0.id == id })?.onlineListing { return l }
+        if let c = card(id), c.status == .inStorage { return c.onlineListing }
+        if let s = sealedItem(id), s.status == .inStorage { return s.onlineListing }
+        return nil
     }
 
-    /// Lists items that are in the store on a channel too. The items stay in the store.
+    /// Lists items that are in the store or in the storage unit on a channel too. The items stay where they are.
     func listOnline(_ ids: Set<UUID>, channel: Listing.Channel, price: (UUID) -> Double, auctionDays: Int?, insured: Bool,
                     wear: (UUID) -> Wear? = { _ in nil }, auctionStart: (UUID) -> Double? = { _ in nil }) {
         let day = data.day
@@ -171,6 +174,20 @@ extension GameStore {
             return auctionListing(l, id: id)
         }
         var count = 0
+        var stored = 0
+        for i in data.raw.indices where ids.contains(data.raw[i].id) && data.raw[i].status == .inStorage && !data.raw[i].isMissing {
+            data.raw[i].onlineListing = listing(data.raw[i].id)
+            stored += 1
+        }
+        for i in data.slabs.indices where ids.contains(data.slabs[i].id) && data.slabs[i].status == .inStorage && !data.slabs[i].isMissing {
+            data.slabs[i].onlineListing = listing(data.slabs[i].id)
+            stored += 1
+        }
+        for i in data.sealed.indices where ids.contains(data.sealed[i].id) && data.sealed[i].status == .inStorage && !data.sealed[i].isMissing {
+            data.sealed[i].onlineListing = listing(data.sealed[i].id)
+            stored += 1
+        }
+        if stored > 0 { log("Listed \(stored) item\(stored == 1 ? "" : "s") from the storage unit on \(channel.rawValue).") }
         // A store showcase card sells at the store only (Model/Showcase.swift).
         for i in data.raw.indices where ids.contains(data.raw[i].id) && Self.isInStore(data.raw[i].status) && !data.raw[i].isMissing && !data.raw[i].inShowcase {
             data.raw[i].onlineListing = listing(data.raw[i].id)
@@ -184,9 +201,8 @@ extension GameStore {
             data.sealed[i].onlineListing = listing(data.sealed[i].id)
             count += 1
         }
-        guard count > 0 else { return }
-        log("Listed \(count) item\(count == 1 ? "" : "s") from the store on \(channel.rawValue) too.")
-        save()
+        if count > 0 { log("Listed \(count) item\(count == 1 ? "" : "s") from the store on \(channel.rawValue) too.") }
+        if count + stored > 0 { save() }
     }
 
     func removeOnlineListing(_ id: UUID) {

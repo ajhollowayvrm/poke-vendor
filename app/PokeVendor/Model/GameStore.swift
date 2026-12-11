@@ -1948,6 +1948,14 @@ final class GameStore {
                     lines.append(result.line)
                     if result.sold { continue }
                 }
+            case .inStorage:
+                // An online listing from the storage unit (Model/Storage.swift).
+                if let line = advanceStoredListing(&item) { lines.append(line) }
+            case .shipFromStorage:
+                if let late = lateStoredOrder(item.status, name: item.name) {
+                    item.status = late.status
+                    lines.append(late.line)
+                }
             case .arriving(let days, let from):
                 if days <= 1 {
                     item.status = deliveryStatus(for: item, free: &unitFree)
@@ -2043,6 +2051,14 @@ final class GameStore {
                     lines.append(result.line)
                     if result.sold { continue }
                 }
+            case .inStorage:
+                // An online listing from the storage unit (Model/Storage.swift).
+                if let line = advanceStoredListing(&card) { lines.append(line) }
+            case .shipFromStorage:
+                if let late = lateStoredOrder(card.status, name: card.print.name + (card.grade.map { " " + $0.label } ?? "")) {
+                    card.status = late.status
+                    lines.append(late.line)
+                }
             case .listed(var listing):
                 // The repricer follows the lowest TCGplayer listing for the condition.
                 if reprice(&listing, lowest: Self.tcgLowest(for: card.print, wear: card.listedWear(in: listing))) { card.status = .listed(listing) }
@@ -2084,6 +2100,14 @@ final class GameStore {
                 if let result = advanceOnlineListing(&card) {
                     lines.append(result.line)
                     if result.sold { continue }
+                }
+            case .inStorage:
+                // An online listing from the storage unit (Model/Storage.swift).
+                if let line = advanceStoredListing(&card) { lines.append(line) }
+            case .shipFromStorage:
+                if let late = lateStoredOrder(card.status, name: card.print.name + (card.grade.map { " " + $0.label } ?? "")) {
+                    card.status = late.status
+                    lines.append(late.line)
                 }
             case .listed(var listing):
                 if reprice(&listing, lowest: Self.tcgLowest(for: card.print)) { card.status = .listed(listing) }

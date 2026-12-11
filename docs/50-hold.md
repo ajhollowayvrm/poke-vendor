@@ -21,9 +21,11 @@ sealed product can go on hold.
 - The item has the status **On hold**. It is not in the regular tabs. It shows only in the **Hold** section of
   Inventory.
 - No sell, list, lot, shelf, show, trade, grade, rip, or break path offers it. It cannot go in the PC, a master set,
-  the showcase, the store, or the storage unit.
-- The item stays home. It takes home space, and the home losses (the break-in and water damage) can hit it. The
-  collection insurance covers it.
+  the showcase, or the store.
+- The item stays home, or it waits in the storage unit (AJ, 2026-12-11). An item in the unit can go on hold there, and
+  an item on hold at home can move into the unit on a visit (docs/37-storage.md). At home, it takes home space, and the
+  home losses (the break-in and water damage) can hit it. In the unit, it takes unit space, and only the unit break-in
+  can hit it. The collection insurance covers it in both places.
 - The portfolio header counts it. Collection value does not count it, because it is stock that waits for a sale.
 
 ## The Hold section

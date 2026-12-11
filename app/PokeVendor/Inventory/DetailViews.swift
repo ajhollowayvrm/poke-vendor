@@ -96,7 +96,23 @@ struct StatusBox: View {
             case .openedAtShop:
                 Text("Opened at the shop. Rip it to see what is inside.").font(.subheadline)
             case .inStorage:
-                Text("In your storage unit. Drive to the unit to take it home.").font(.subheadline)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("In your storage unit. Visit the unit to take it home.").font(.subheadline)
+                    if let listing = store.onlineListing(of: id) {
+                        Text(listing.auctionEndDay.map { "On eBay auction ·\u{00A0}ends day \($0 + 1)" } ?? "Listed on \(listing.channel.rawValue) for \(money(listing.price))")
+                            .font(.subheadline)
+                        if listing.auctionEndDay == nil {
+                            Button("Remove online listing") { store.removeOnlineListing(id) }.buttonStyle(.borderedTap)
+                        }
+                    } else {
+                        Button("List online") { onlineSheet = SellRequest(ids: [id], startAll: false) }.buttonStyle(.borderedTap)
+                    }
+                    Text("When it sells, visit the unit within \(Balance.storageShipDays) days to ship it. Later, the buyer cancels.")
+                        .font(.caption).foregroundStyle(Theme.muted)
+                }
+            case .shipFromStorage(let due, _, let channel):
+                Text("Sold on \(channel.rawValue). It ships on your next visit to the storage unit. Visit by day \(due + 1), or the buyer cancels.")
+                    .font(.subheadline)
             case .rented(let r):
                 VStack(alignment: .leading, spacing: 6) {
                     Text("In \(r.spot.name) since day \(r.since + 1)").font(.subheadline)
@@ -109,10 +125,10 @@ struct StatusBox: View {
                         Button("Take it back") { store.takeFromRental([id], spot: r.spot) }.buttonStyle(.borderedTap)
                     }
                 }
-            case .onHold(let since, let start):
+            case .onHold(let since, let start, let stored):
                 VStack(alignment: .leading, spacing: 6) {
                     let now = store.holdEntry(id)?.now ?? start
-                    Text("On hold since day \(since + 1)").font(.subheadline)
+                    Text("On hold since day \(since + 1)\(stored == true ? " ·\u{00A0}in your storage unit" : "")").font(.subheadline)
                     Text("\(money(start)) at hold → \(money(now)) now ·\u{00A0}\(HoldChange.text(now - start, share: start > 0 ? (now - start) / start : 0))")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(HoldChange.color(now - start))
@@ -348,7 +364,7 @@ struct CardDetailView: View {
                 }
                 #endif
             }
-            .sheet(item: $sell) { SellSheet(ids: $0.ids, startAll: $0.startAll, startChannel: $0.channel) }
+            .sheet(item: $sell) { SellSheet(ids: $0.ids, startAll: $0.startAll, alsoOnline: $0.alsoOnline, startChannel: $0.channel) }
             .sheet(item: $grade) { GradeSheet(ids: $0.ids) }
             .sheet(item: $lot) { LotSheet(ids: $0.ids) }
             .sheet(item: $post) { NewPostSheet(request: $0) }
@@ -363,6 +379,7 @@ extension CardDetailView {
     func present(_ sheet: ItemSheet) {
         switch sheet {
         case .sell(let ids): sell = SellRequest(ids: ids, startAll: false)
+        case .listStored(let ids): sell = SellRequest(ids: ids, startAll: false, alsoOnline: true)
         case .lot(let ids): lot = SellRequest(ids: ids)
         case .grade(let ids): grade = GradeRequest(ids: ids)
         }
@@ -683,7 +700,7 @@ struct SealedDetailView: View {
                 }
                 #endif
             }
-            .sheet(item: $sell) { SellSheet(ids: $0.ids, startAll: $0.startAll, startChannel: $0.channel) }
+            .sheet(item: $sell) { SellSheet(ids: $0.ids, startAll: $0.startAll, alsoOnline: $0.alsoOnline, startChannel: $0.channel) }
             .sheet(item: $lot) { LotSheet(ids: $0.ids) }
             .sheet(item: $caseRequest) { CaseOpenSheet(source: $0.source, onDone: { _ in }) }
         } else {
@@ -746,6 +763,7 @@ struct SealedDetailView: View {
     private func present(_ sheet: ItemSheet) {
         switch sheet {
         case .sell(let ids): sell = SellRequest(ids: ids, startAll: false)
+        case .listStored(let ids): sell = SellRequest(ids: ids, startAll: false, alsoOnline: true)
         case .lot(let ids): lot = SellRequest(ids: ids)
         case .grade: break
         }

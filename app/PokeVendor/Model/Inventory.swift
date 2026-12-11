@@ -485,15 +485,20 @@ enum ItemStatus: Codable, Hashable {
     /// The player must rip it. No sell, list, shelf, vend, split, or Rip & Ship path offers an item with a status.
     /// Loose packs of the product keep this status until the player rips them.
     case openedAtShop
-    /// In the player's storage unit. A visit to the unit brings it home (Model/Storage.swift).
+    /// In the player's storage unit. A visit to the unit brings it home (Model/Storage.swift). It can have an online
+    /// listing (`onlineListing`) while it waits there.
     case inStorage
+    /// Sold online from the storage unit. The next visit to the unit ships it. On `due` with no visit, the buyer
+    /// cancels: the player pays back `refund`, and the seller rating takes a hit (Model/Storage.swift).
+    case shipFromStorage(due: Int, refund: Double, channel: Listing.Channel)
     /// Set aside for the next PSA Value Bulk order (Model/PsaBox.swift). It stays home, and no sell path offers it.
     case inPsaBox
     /// In a rented showcase or booth, at the player's price (Model/RentedSpace.swift).
     case rented(RentedItem)
     /// Held to wait for a better price (Model/Hold.swift). It stays home, out of the regular tabs, and no sell path offers it.
-    /// `market` is the market price on the day the hold started.
-    case onHold(since: Int, market: Double)
+    /// `market` is the market price on the day the hold started. `stored`: the item waits in the storage unit, not at
+    /// home. Nil for an old save: at home.
+    case onHold(since: Int, market: Double, stored: Bool? = nil)
     /// The prize of a social giveaway until the draw at End Day on `endDay` (Model/Giveaway.swift). It stays home, and
     /// no sell path offers it.
     case inGiveaway(endDay: Int)
@@ -521,9 +526,10 @@ enum ItemStatus: Codable, Hashable {
         case .soldToViewer: "SOLD · SHIPS TO A VIEWER"
         case .openedAtShop: "OPENED · RIP IT"
         case .inStorage: "IN STORAGE"
+        case .shipFromStorage(let due, _, _): "SOLD · SHIP BY DAY \(due + 1)"
         case .inPsaBox: "IN YOUR GRADING BOX"
         case .rented(let r): r.spot == .booth ? "IN YOUR BOOTH" : "IN YOUR SHOWCASE"
-        case .onHold: "ON HOLD"
+        case .onHold(_, _, let stored): stored == true ? "ON HOLD · IN STORAGE" : "ON HOLD"
         case .inGiveaway(let end): "GIVEAWAY · DRAW DAY \(end + 1)"
         case .inGiveawayPile: "IN THE GIVEAWAY PILE"
         }

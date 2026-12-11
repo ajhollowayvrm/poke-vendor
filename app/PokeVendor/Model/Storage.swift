@@ -52,6 +52,8 @@ struct StorageState: Codable, Hashable {
 }
 
 extension Balance {
+    /// The days after an online sale from the unit that the player has to visit and ship it. Later, the buyer cancels.
+    static let storageShipDays = 3
     /// The spaces of stock that the home holds, and with the own home upgrade. The warehouse has no limit.
     static let homeSpaces = 150
     static let ownHomeSpaces = 400
@@ -85,12 +87,22 @@ extension GameStore {
                                 productID: item.productID, isCase: item.isCase, pc: item.pc))
     }
 
-    /// True for an item that takes space at home: in hand, listed, on hold, or at home in the PC. Items away (in transit,
-    /// at a grader, in the store, in the unit) do not.
+    /// True for an item that takes space at home: in hand, listed, on hold at home, or at home in the PC. Items away (in
+    /// transit, at a grader, in the store, in the unit) do not.
     private func atHome(_ status: ItemStatus?) -> Bool {
         guard let status else { return true }
         switch status {
-        case .listed, .openedAtShop, .onHold, .inGiveaway, .inGiveawayPile: return true
+        case .listed, .openedAtShop, .inGiveaway, .inGiveawayPile: return true
+        case .onHold(_, _, let stored): return stored != true
+        default: return false
+        }
+    }
+
+    /// True for an item in the storage unit: stored, on hold there, or sold and waiting to ship from there.
+    nonisolated static func isStored(_ status: ItemStatus?) -> Bool {
+        switch status {
+        case .inStorage, .shipFromStorage: return true
+        case .onHold(_, _, let stored): return stored == true
         default: return false
         }
     }
@@ -115,8 +127,8 @@ extension GameStore {
     var homeOverflow: Int { homeSpaceLimit.map { max(0, homeSpaceUsed - $0) } ?? 0 }
 
     var storageUsed: Int {
-        spaces(sealed: data.sealed.filter { $0.status == .inStorage }, slabs: data.slabs.filter { $0.status == .inStorage }.count,
-               raw: data.raw.filter { $0.status == .inStorage }.count)
+        spaces(sealed: data.sealed.filter { Self.isStored($0.status) }, slabs: data.slabs.filter { Self.isStored($0.status) }.count,
+               raw: data.raw.filter { Self.isStored($0.status) }.count)
     }
 
     var storageFree: Int { max(0, (storageSize?.capacity ?? 0) - storageUsed) }
@@ -151,8 +163,8 @@ extension GameStore {
     }
 
     var hasItemsInStorage: Bool {
-        data.sealed.contains { $0.status == .inStorage } || data.raw.contains { $0.status == .inStorage }
-            || data.slabs.contains { $0.status == .inStorage }
+        data.sealed.contains { Self.isStored($0.status) } || data.raw.contains { Self.isStored($0.status) }
+            || data.slabs.contains { Self.isStored($0.status) }
     }
 
     var atStorageToday: Bool { storageSize != nil && data.storage.visitDay == data.day }
@@ -171,8 +183,24 @@ extension GameStore {
         guard storageSize != nil, !atStorageToday, spendHours(Balance.storageVisitHours, at: .storage) else { return false }
         data.storage.visitDay = data.day
         log("Went to the storage unit (\(Int(Balance.storageVisitHours * 60)) min there).")
+        shipStoredOrders()
         save()
         return true
+    }
+
+    /// A visit ships every order that sold from the unit. The items leave the inventory.
+    private func shipStoredOrders() {
+        func sold(_ status: ItemStatus?) -> Bool {
+            if case .shipFromStorage = status { return true }
+            return false
+        }
+        let count = data.sealed.filter { sold($0.status) }.count + data.raw.filter { sold($0.status) }.count
+            + data.slabs.filter { sold($0.status) }.count
+        guard count > 0 else { return }
+        data.sealed.removeAll { sold($0.status) }
+        data.raw.removeAll { sold($0.status) }
+        data.slabs.removeAll { sold($0.status) }
+        log("Shipped \(count) order\(count == 1 ? "" : "s") from the storage unit.")
     }
 
     func setDeliverToStorage(_ on: Bool) {
@@ -180,26 +208,46 @@ extension GameStore {
         save()
     }
 
-    /// Moves items from home into the unit. It needs a visit today, and room. Returns the number moved.
+    /// The status of an item that goes into the unit: stored, or still on hold there. Nil: it cannot go in (it has
+    /// another status).
+    private func storedStatus(_ status: ItemStatus?) -> ItemStatus? {
+        guard let status else { return .inStorage }
+        if case .onHold(let since, let market, let stored) = status, stored != true { return .onHold(since: since, market: market, stored: true) }
+        return nil
+    }
+
+    /// The status of an item that comes home from the unit. A stored item with an online listing comes home listed.
+    private func homeStatus(_ status: ItemStatus?, listing: Listing?) -> ItemStatus? {
+        if case .onHold(let since, let market, let stored) = status, stored == true { return .onHold(since: since, market: market) }
+        return listing.map { .listed($0) }
+    }
+
+    /// Moves items from home into the unit: free items, and items on hold. It needs a visit today, and room. Returns
+    /// the number moved.
     @discardableResult
     func moveToStorage(_ ids: Set<UUID>) -> Int {
         guard atStorageToday else { return 0 }
         var moved = 0
         var free = storageFree
-        for i in data.sealed.indices where ids.contains(data.sealed[i].id) && data.sealed[i].status == nil {
+        for i in data.sealed.indices where ids.contains(data.sealed[i].id) && !data.sealed[i].pc {
+            guard let next = storedStatus(data.sealed[i].status) else { continue }
             let need = space(of: data.sealed[i])
             guard need <= free else { continue }
-            data.sealed[i].status = .inStorage
+            data.sealed[i].status = next
             free -= need
             moved += 1
         }
         // Cards take a share of a space. Count them against the room once at the end.
-        let cards = (data.slabs + data.raw).filter { ids.contains($0.id) && $0.status == nil }
+        let cards = (data.slabs + data.raw).filter { ids.contains($0.id) && storedStatus($0.status) != nil }
         let cardSpace = Int((Double(cards.filter { $0.grade != nil }.count) * Balance.slabSpace
                              + Double(cards.filter { $0.grade == nil }.count) * Balance.rawSpace).rounded(.up))
         if !cards.isEmpty, cardSpace <= free {
-            for i in data.slabs.indices where ids.contains(data.slabs[i].id) && data.slabs[i].status == nil { data.slabs[i].status = .inStorage }
-            for i in data.raw.indices where ids.contains(data.raw[i].id) && data.raw[i].status == nil { data.raw[i].status = .inStorage }
+            for i in data.slabs.indices where ids.contains(data.slabs[i].id) {
+                if let next = storedStatus(data.slabs[i].status) { data.slabs[i].status = next }
+            }
+            for i in data.raw.indices where ids.contains(data.raw[i].id) {
+                if let next = storedStatus(data.raw[i].status) { data.raw[i].status = next }
+            }
             moved += cards.count
         }
         if moved > 0 { log("Moved \(moved) item\(moved == 1 ? "" : "s") into the storage unit.") }
@@ -212,16 +260,24 @@ extension GameStore {
     func takeFromStorage(_ ids: Set<UUID>) -> Int {
         guard atStorageToday else { return 0 }
         var taken = 0
-        for i in data.sealed.indices where ids.contains(data.sealed[i].id) && data.sealed[i].status == .inStorage {
-            data.sealed[i].status = nil
+        // A sold order ships from the unit: it does not come home.
+        func canTake(_ status: ItemStatus?) -> Bool {
+            if case .shipFromStorage = status { return false }
+            return Self.isStored(status)
+        }
+        for i in data.sealed.indices where ids.contains(data.sealed[i].id) && canTake(data.sealed[i].status) {
+            data.sealed[i].status = homeStatus(data.sealed[i].status, listing: data.sealed[i].onlineListing)
+            data.sealed[i].onlineListing = nil
             taken += 1
         }
-        for i in data.slabs.indices where ids.contains(data.slabs[i].id) && data.slabs[i].status == .inStorage {
-            data.slabs[i].status = nil
+        for i in data.slabs.indices where ids.contains(data.slabs[i].id) && canTake(data.slabs[i].status) {
+            data.slabs[i].status = homeStatus(data.slabs[i].status, listing: data.slabs[i].onlineListing)
+            data.slabs[i].onlineListing = nil
             taken += 1
         }
-        for i in data.raw.indices where ids.contains(data.raw[i].id) && data.raw[i].status == .inStorage {
-            data.raw[i].status = nil
+        for i in data.raw.indices where ids.contains(data.raw[i].id) && canTake(data.raw[i].status) {
+            data.raw[i].status = homeStatus(data.raw[i].status, listing: data.raw[i].onlineListing)
+            data.raw[i].onlineListing = nil
             taken += 1
         }
         if taken > 0 { log("Took \(taken) item\(taken == 1 ? "" : "s") home from the storage unit.") }
@@ -236,6 +292,67 @@ extension GameStore {
         guard data.storage.deliverHere, storageSize != nil, need <= free else { return nil }
         free -= need
         return .inStorage
+    }
+
+    // MARK: - Online listings from the unit
+
+    nonisolated static func isSoldFromStorage(_ status: ItemStatus?) -> Bool {
+        if case .shipFromStorage = status { return true }
+        return false
+    }
+
+    /// The money that a sale from the unit booked: the price less the fees, the shipping, and the insurance. A cancel
+    /// pays it back.
+    private func storedRefund(_ listing: Listing, price: Double, sealed: Bool) -> Double {
+        let costs = saleCosts(price: price, channel: listing.channel, sealed: sealed, insured: listing.insured)
+        return ((price - costs.fees - costs.shipping - costs.insurance) * 100).rounded() / 100
+    }
+
+    /// End Day: the online listing of a card in the unit. A sale books now, and the card waits in the unit for the
+    /// next visit to ship it. Returns the report line.
+    func advanceStoredListing(_ card: inout OwnedCard) -> String? {
+        guard card.status == .inStorage, !card.isMissing, let listing = card.onlineListing else { return nil }
+        let name = card.print.name + (card.grade.map { " " + $0.label } ?? "")
+        if let sale = rollSale(listing, card: card) {
+            let line = completeSale(name: name, listing: listing, price: sale, sealed: false, paid: card.paid, fake: card.fake,
+                                    known: card.isKnownFake, card: card, slab: card.grade != nil, overstated: card.overstates(listing))
+            let due = data.day + Balance.storageShipDays
+            card.onlineListing = nil
+            card.status = .shipFromStorage(due: due, refund: storedRefund(listing, price: sale, sealed: false), channel: listing.channel)
+            return line + " It is in your storage unit: visit by day \(due + 1) to ship it."
+        }
+        if listingExpired(listing) {
+            card.onlineListing = nil
+            return "Your \(listing.channel.rawValue) listing for \(name) ended with no sale. It stays in the storage unit."
+        }
+        return nil
+    }
+
+    /// The same for a sealed item in the unit.
+    func advanceStoredListing(_ item: inout SealedItem) -> String? {
+        guard item.status == .inStorage, !item.isMissing, let listing = item.onlineListing else { return nil }
+        if let sale = rollSale(listing, market: realMarket(of: item), sealed: true, name: item.name) {
+            let line = completeSale(name: item.name, listing: listing, price: sale, sealed: true, paid: item.paid, fake: item.fake,
+                                    known: item.isKnownFake, sealedItem: item)
+            let due = data.day + Balance.storageShipDays
+            item.onlineListing = nil
+            item.status = .shipFromStorage(due: due, refund: storedRefund(listing, price: sale, sealed: true), channel: listing.channel)
+            return line + " It is in your storage unit: visit by day \(due + 1) to ship it."
+        }
+        if listingExpired(listing) {
+            item.onlineListing = nil
+            return "Your \(listing.channel.rawValue) listing for \(item.name) ended with no sale. It stays in the storage unit."
+        }
+        return nil
+    }
+
+    /// End Day: a sold order that the player did not ship in time. The buyer cancels, the player pays the money back,
+    /// and the seller rating takes a hit. The item stays in the unit. Returns the new status and the report line.
+    func lateStoredOrder(_ status: ItemStatus?, name: String) -> (status: ItemStatus, line: String)? {
+        guard case .shipFromStorage(let due, let refund, let channel) = status, data.day > due else { return nil }
+        addLedger(-refund, .refund, "Refund · not shipped · \(name)")
+        noteSellerProblem(channel)
+        return (.inStorage, "You did not ship the \(name) from your storage unit in time. The buyer cancelled, and \(channel.rawValue) took back \(money(refund)). Your seller rating took a hit.")
     }
 
     // MARK: - End Day
@@ -255,7 +372,8 @@ extension GameStore {
     }
 
     private func storageBreakIn() -> String? {
-        let stored = data.sealed.filter { $0.status == .inStorage }
+        // A sold order waits to ship in a marked box. The thieves leave it.
+        let stored = data.sealed.filter { Self.isStored($0.status) && !Self.isSoldFromStorage($0.status) }
         guard !stored.isEmpty, Double.random(in: 0..<1) < Balance.storageBreakInChance else { return nil }
         let taken = Set(stored.shuffled().prefix(Int.random(in: 1...Balance.storageBreakInMaxItems)).map(\.id))
         return loseItems(taken, event: "Someone cut the lock on your storage unit and took")

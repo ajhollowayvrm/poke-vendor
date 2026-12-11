@@ -32,9 +32,20 @@ The hub row **Storage** shows the home space and the unit.
 - The player can change the size at any time, if the items fit. The rental can end only when the unit is empty.
 - **A visit** takes **1 hour** of the day: the drive and the loading. For the rest of that day, the player can move items
   in and out. Without a visit, nothing moves.
-- Items in the unit have the status **In storage**. They cannot be sold, listed, ripped, or taken to a show until they
-  come home. The Inventory filter "In storage" shows them.
-- Only items with no status can go in. Items in the PC, a master set, or the showcase stay home.
+- Items in the unit have the status **In storage**. They cannot be sold in person, ripped, or taken to a show until they
+  come home. The regular Inventory tabs leave them out. A note on top of each tab says how many items are in the unit,
+  and its "show" link and the filter "In storage" show them (AJ, 2026-12-11).
+- **An online listing from the unit.** A stored item can get an online listing (`onlineListing`, as store stock does):
+  the item detail has "List online", and the Inventory selection has "List". The item stays in the unit. When it sells,
+  the sale books at once, and the item gets the status **Sold · ship by day N** (`shipFromStorage`). The next visit
+  ships every sold order, and the items leave the inventory. With no visit within `Balance.storageShipDays` (3) days,
+  the buyer cancels: the player pays back the booked money, the seller rating takes a hit, and the item stays in the
+  unit. A stored item that comes home with a listing comes home listed. A break-in never takes a sold order.
+- **A long-term hold in the unit.** An item can be on hold in the unit (`.onHold(stored: true)`). A stored item can go
+  on hold, and an item on hold at home can move in. It stays on hold: no sale path offers it. Leaving the hold keeps it
+  in the unit. The Storage screen lists the holds in the unit in **Long-term holds**, with the day, the price paid, the
+  price at hold, the price now, and the change.
+- Items with no status and items on hold can go in. Items in the PC, a master set, or the showcase stay home.
 - **Safe from home losses**: water damage and the home break-in never touch the unit. The collection insurance covers
   the unit.
 - **A break-in at the unit**: 0.15% each night. The thief takes 1 to 3 sealed items.

@@ -84,7 +84,7 @@ enum InventoryFilter: String, CaseIterable, Hashable {
         case .atAuctionHouse: return self == .atAuction
         case .soldToViewer: return self == .soldToViewer
         case .openedAtShop: return self == .openedAtShop
-        case .inStorage: return self == .inStorage
+        case .inStorage, .shipFromStorage: return self == .inStorage
         case .inPsaBox: return self == .inPsaBox
         case .rented: return self == .rented
         case .inGiveaway: return self == .inGiveaway
@@ -233,7 +233,7 @@ struct InventoryView: View {
         #endif
         .onChange(of: section) { _, _ in finishSelecting() }
         .sheet(item: $sellIDs) { request in
-            SellSheet(ids: request.ids, startAll: request.startAll, startChannel: request.channel)
+            SellSheet(ids: request.ids, startAll: request.startAll, alsoOnline: request.alsoOnline, startChannel: request.channel)
         }
         .sheet(item: $gradeIDs) { request in
             GradeSheet(ids: request.ids, bulk: request.bulk)
@@ -328,7 +328,8 @@ struct InventoryView: View {
         return Menu {
             Picker("Filter", selection: $filter) {
                 ForEach(InventoryFilter.allCases, id: \.self) { f in
-                    let n = items.filter { f.matches($0) }.count
+                    // The tab leaves the storage unit out, so its filter counts the unit itself.
+                    let n = f == .inStorage ? storedInTab : items.filter { f.matches($0) }.count
                     if f == .all || f == filter || n > 0 { Text("\(f.rawValue) \(n)").tag(f) }
                 }
             }
@@ -343,6 +344,17 @@ struct InventoryView: View {
     @ViewBuilder private var rows: some View {
         // Lazy: a tab can hold thousands of rows, and only the rows on the screen are built.
         LazyVStack(spacing: 0) {
+            // The storage unit is out of the regular tabs. A note says how many items are there, and shows them.
+            if filter == .all, storedInTab > 0 {
+                Button { filter = .inStorage } label: {
+                    Label("\(storedInTab) item\(storedInTab == 1 ? " is" : "s are") in your storage unit ·\u{00A0}show", systemImage: "archivebox")
+                        .font(.caption)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 8)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Theme.cyan)
+            }
             switch tab {
             case .sealed:
                 let items = sortedSealed
@@ -463,6 +475,7 @@ struct InventoryView: View {
     private func present(_ sheet: ItemSheet) {
         switch sheet {
         case .sell(let ids): sellIDs = SellRequest(ids: ids)
+        case .listStored(let ids): sellIDs = SellRequest(ids: ids, alsoOnline: true)
         case .lot(let ids): lotIDs = SellRequest(ids: ids)
         case .grade(let ids): gradeIDs = GradeRequest(ids: ids)
         }
@@ -607,23 +620,39 @@ struct InventoryView: View {
         }
     }
 
-    /// The regular tabs leave out the PC, the hold, and the master sets.
+    /// The regular tabs leave out the PC, the hold, the master sets, and the storage unit. The "In storage" filter shows
+    /// the unit.
+    private func shown(_ status: ItemStatus?) -> Bool {
+        !GameStore.isOnHold(status) && (filter == .inStorage || !GameStore.isStored(status))
+    }
+
+    /// The items of this tab in the storage unit, which the regular tabs leave out (not on hold, not set aside).
+    private var storedInTab: Int {
+        func stored(_ status: ItemStatus?, _ aside: Bool) -> Bool { !aside && GameStore.isStored(status) && !GameStore.isOnHold(status) }
+        return switch tab {
+        case .sealed: store.data.sealed.filter { stored($0.status, $0.setAside) }.count
+        case .raw: store.data.raw.filter { stored($0.status, $0.setAside) }.count
+        case .slabs: store.data.slabs.filter { stored($0.status, $0.setAside) }.count
+        case .bulk, .grading: 0
+        }
+    }
+
     /// True when the Store side shows. Without a store, everything is personal.
     private var showsStore: Bool { owner == .store && store.cardStore != nil }
 
     private var sealedInHand: [SealedItem] {
         let side = showsStore
-        return store.data.sealed.filter { !$0.setAside && !GameStore.isOnHold($0.status) && store.onStoreSide($0.status, fromStore: $0.fromStore) == side }
+        return store.data.sealed.filter { !$0.setAside && shown($0.status) && store.onStoreSide($0.status, fromStore: $0.fromStore) == side }
     }
     /// The raw cards that are not at a grader.
     private var rawInHand: [OwnedCard] {
         let side = showsStore
-        return store.data.raw.filter { !$0.isAtGrader && !$0.setAside && !GameStore.isOnHold($0.status) && store.onStoreSide($0.status, fromStore: $0.fromStore) == side }
+        return store.data.raw.filter { !$0.isAtGrader && !$0.setAside && shown($0.status) && store.onStoreSide($0.status, fromStore: $0.fromStore) == side }
     }
     /// A slab that PSA holds shows in the Grading tab until its bill is paid.
     private var slabsInHand: [OwnedCard] {
         let side = showsStore
-        return store.data.slabs.filter { !$0.setAside && !$0.isAtGrader && !GameStore.isOnHold($0.status) && store.onStoreSide($0.status, fromStore: $0.fromStore) == side }
+        return store.data.slabs.filter { !$0.setAside && !$0.isAtGrader && shown($0.status) && store.onStoreSide($0.status, fromStore: $0.fromStore) == side }
     }
 
     private var atGrading: [OwnedCard] { (store.data.raw + store.data.slabs).filter(\.isAtGrader) }
@@ -705,6 +734,8 @@ struct SellRequest: Identifiable {
     var channel: Listing.Channel?
     /// Raw singles go on TCGplayer and the other items on eBay Buy It Now (List all online in the store).
     var split = false
+    /// The items stay where they are (the store or the storage unit) and get an online listing.
+    var alsoOnline = false
 }
 
 struct GradeRequest: Identifiable {
@@ -717,6 +748,8 @@ struct GradeRequest: Identifiable {
 /// A sheet that an item action opens. The screen that shows the actions owns the sheet.
 enum ItemSheet {
     case sell(Set<UUID>)
+    /// Items in the storage unit: an online listing, and they stay in the unit.
+    case listStored(Set<UUID>)
     case lot(Set<UUID>)
     case grade(Set<UUID>)
 }
@@ -840,8 +873,14 @@ struct ItemActions<Extra: View>: View {
                 }
             }
             if kind == .sealed { breakTile }
-            ActionTile(title: "Sell", icon: "dollarsign.circle", filled: kind != .sealed) { run { present(.sell(stackIDs)) } }
-                .disabled(!free || stackIDs.isEmpty)
+            // Items in the storage unit list online and stay there (Model/Storage.swift).
+            let stored = !stackIDs.isEmpty && stackIDs.allSatisfy { id in
+                (store.card(id)?.status ?? store.sealedItem(id)?.status) == .inStorage && store.onlineListing(of: id) == nil
+            }
+            ActionTile(title: stored ? "List" : "Sell", icon: "dollarsign.circle", filled: kind != .sealed) {
+                run { present(stored ? .listStored(stackIDs) : .sell(stackIDs)) }
+            }
+            .disabled(!(free || stored) || stackIDs.isEmpty)
             ActionTile(title: "Lot", icon: "square.stack.3d.up") { run { present(.lot(stackIDs)) } }
                 .disabled(!free || stackIDs.count < Balance.lotMinItems)
             if kind == .raw {
