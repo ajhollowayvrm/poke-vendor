@@ -942,7 +942,10 @@ struct StockShelvesSheet: View {
         let unitIDs = Set(unit.cards.map(\.id) + unit.sealed.map(\.id))
         let items = store.showItems(stockable).map { item in
             var one = item
-            if unitIDs.contains(item.id) { one.fromStorage = true }
+            if unitIDs.contains(item.id) {
+                one.fromStorage = true
+                if store.isStockroomItem(item.id) { one.fromBackRoom = true }
+            }
             return one
         }.sorted(byKey: \.quoted, by: >)
         let unitNote = store.storageStockNote(picked)
@@ -971,7 +974,7 @@ struct StockShelvesSheet: View {
                         if let unitNote {
                             Text(unitNote.text).font(.caption).foregroundStyle(unitNote.blocked ? Theme.orange : Theme.muted)
                         } else if !unitIDs.isEmpty, !store.atStorageToday {
-                            Text("Items marked IN STORAGE are in your unit. Picking one adds a stop at the unit.").font(.caption).foregroundStyle(Theme.muted)
+                            Text("Items marked IN STORAGE or IN THE BACK ROOM are away from home. Picking one adds a stop.").font(.caption).foregroundStyle(Theme.muted)
                         }
                         if pickedCards > cardRoom || pickedSealed > sealedFits || pickedCases > casesFit {
                             Text("Not everything fits. The dearest cards go in first.").font(.caption).foregroundStyle(Theme.orange)

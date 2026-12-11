@@ -53,6 +53,9 @@ The hub row **Storage** shows the home space and the unit.
   "Put in the store" makes the visit first (the drive and 15 minutes, `visitStorage`). The visit counts as the day's
   visit, so sold orders ship. With no time left for a visit, the items stay in the unit and the sheet says why. The
   home items go in as before.
+- **The store's back room** holds the player's items too, with no rent: see
+  [64-store-back-room-and-upgrades.md](64-store-back-room-and-upgrades.md). On a day with a unit visit and a day at
+  the store, items move from the unit straight to the back room.
 - **A long-term hold in the unit.** An item can be on hold in the unit (`.onHold(stored: true)`). A stored item can go
   on hold, and an item on hold at home can move in. It stays on hold: no sale path offers it. Leaving the hold keeps it
   in the unit. The Storage screen lists the holds in the unit in **Long-term holds**, with the day, the price paid, the

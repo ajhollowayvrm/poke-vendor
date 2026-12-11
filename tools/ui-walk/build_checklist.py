@@ -308,6 +308,9 @@ state("state-store-leave", "Leave a store, then Go", "Hub/GoView.swift", "struct
       ["-run"], steps=["tap:~Leave", "wait:3"], wait=3)
 state("state-shop-ties", "Game shop, Shop to shop", "Buy/ShopTiesViews.swift", "struct ShopTiesBox", "A store, the Castle at Friend with referrals, the player at the Castle",
       ["-uifx", "store", "-uistate", "shopties", "-uiroute", "shop:castle"], steps=["swipeup"], wait=3)
+state("state-back-room", "Back room, items moved in", "Hub/BackRoomView.swift", "struct BackRoomView",
+      "A store with the back room shelving, the player at the store, items in the back room",
+      ["-uifx", "store", "-uistate", "backroomstock", "-uiroute", "backroom"], wait=4)
 state("state-stock-from-storage", "Stock the shelves, items in the storage unit", "Hub/CardStoreView.swift", "struct StockShelvesSheet",
       "A store and a storage unit with sealed items, no visit today", ["-uifx", "store", "-uistate", "storedstock", "-uisheet", "stockShelves"], wait=4)
 state("state-counter", "Store counter", "Show/ShowDayView.swift", "struct ShowDayView", "Store counter, open", ["-uifx", "store", "-uishow", "counter"], wait=4)
@@ -374,7 +377,7 @@ EXPECT = {
     "state-car-vehicles": "*Range left today", "state-job-delivery-ebike": "~Your shift is by e-bike",
     "state-challenge-picker": "sheet:recordMasterSet", "state-fill-review-start": "fill:start", "state-fill-review-end": "fill:end",
     "state-fill-challenge-summary": "~NEW TO THE MASTER SET", "state-fill-offer": "fill:offer",
-    "state-show-table": "~show:table", "state-show-buy": "show:table|buy|-|-", "state-show-sell": "show:table|sell|-|-", "state-show-stash": "~THEIR STASH", "state-show-setup": "~Stop at your storage unit", "state-shop-ties": "~Stock swap", "state-stock-from-storage": "~Items marked IN STORAGE",
+    "state-show-table": "~show:table", "state-show-buy": "show:table|buy|-|-", "state-show-sell": "show:table|sell|-|-", "state-show-stash": "~THEIR STASH", "state-show-setup": "~Stop at your storage unit", "state-shop-ties": "~Stock swap", "state-stock-from-storage": "~Items marked IN STORAGE", "state-back-room": "~Take home all",
     "state-show-trade": "show:table|trade|-|-", "state-show-coin": "*|coin|", "state-show-floor": "~show:floor",
     "state-show-vendor": "*|vendor", "state-show-summary": "~show:summary", "state-show-collection": "show:table|collection|-|-",
     "state-store-leave": "~Pick where to go now", "state-counter": "~show:table", "state-counter-seller": "~show:table",

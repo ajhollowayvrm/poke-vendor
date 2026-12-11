@@ -87,8 +87,8 @@ extension GameStore {
     private func inHand(_ status: ItemStatus?) -> Bool {
         guard let status else { return true }
         switch status {
-        // The policy covers the storage unit too.
-        case .listed, .openedAtShop, .inStorage, .onHold, .inGiveaway, .inGiveawayPile: return true
+        // The policy covers the storage unit and the player's items in the store's back room too.
+        case .listed, .openedAtShop, .inStorage, .stockroom, .onHold, .inGiveaway, .inGiveawayPile: return true
         default: return false
         }
     }
@@ -349,7 +349,12 @@ extension GameStore {
         let names = taken.map(\.name)
         data.sealed.removeAll { ids.contains($0.id) }
         data.slabs.removeAll { ids.contains($0.id) }
+        // The items are the player's own: the claim pays the personal account, not the business (the caller runs in
+        // `asBusiness`).
+        let before = accountOverride
+        accountOverride = .personal
         let paid = fileClaim(loss: claimable, what: nameList(names))
+        accountOverride = before
         return ["Someone broke into the back room of \(storeName) last night and took \(taken.count) of your own item\(taken.count == 1 ? "" : "s") (\(money(lost))).\(claimText(paid))"]
     }
 

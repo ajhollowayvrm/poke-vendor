@@ -635,7 +635,10 @@ extension GameStore {
         if !fromUnit.isEmpty, !atStorageToday, !visitStorage() { plan = stockPlan(ids.subtracting(storedIDs(ids))) }
         // An item from the back room needs a day at the store.
         let fromBack = backRoomIDs(plan.cards.union(plan.sealed))
-        if !fromBack.isEmpty, !atStoreToday, !visitBackRoom() { plan = stockPlan(ids.subtracting(backRoomIDs(ids)).subtracting(storedIDs(ids))) }
+        if !fromBack.isEmpty, !atStoreToday, !visitBackRoom() {
+            // Unit items still go in after a unit visit today.
+            plan = stockPlan(ids.subtracting(backRoomIDs(ids)).subtracting(atStorageToday ? [] : storedIDs(ids)))
+        }
         let cardIDs = plan.cards, sealedIDs = plan.sealed
         let placed = ItemStatus.inStore(since: data.day)
         for i in data.raw.indices where cardIDs.contains(data.raw[i].id) { data.raw[i].status = placed }

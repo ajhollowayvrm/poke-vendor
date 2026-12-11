@@ -27,6 +27,8 @@ extension GameStore {
 
     nonisolated static func isStockroom(_ status: ItemStatus?) -> Bool { status == .stockroom }
 
+    func isStockroomItem(_ id: UUID) -> Bool { (card(id)?.status ?? sealedItem(id)?.status) == .stockroom }
+
     /// The player's own items in the back room.
     var stockroomItems: (cards: [OwnedCard], sealed: [SealedItem]) {
         ((data.raw + data.slabs).filter { $0.status == .stockroom }, data.sealed.filter { $0.status == .stockroom })
@@ -134,15 +136,14 @@ extension GameStore {
         return (mine.cards.filter { !$0.isMissing }, mine.sealed.filter { !$0.isMissing })
     }
 
-    /// The stop at the store on the way to a show: the items come out of the back room. A stop counts as a day at the store.
+    /// The stop at the store on the way to a show: the items come out of the back room. The player goes on to the show,
+    /// so the stop does not open the back room for the rest of the day.
     func takeOutOfBackRoomForShow(_ ids: Set<UUID>) {
         var count = 0
         for i in data.raw.indices where ids.contains(data.raw[i].id) && data.raw[i].status == .stockroom { data.raw[i].status = nil; count += 1 }
         for i in data.slabs.indices where ids.contains(data.slabs[i].id) && data.slabs[i].status == .stockroom { data.slabs[i].status = nil; count += 1 }
         for i in data.sealed.indices where ids.contains(data.sealed[i].id) && data.sealed[i].status == .stockroom { data.sealed[i].status = nil; count += 1 }
         guard count > 0 else { return }
-        let today = data.day
-        updateBusiness { $0.backRoomVisitDay = today }
         log("Stopped at \(data.cardStore?.name ?? "the store") on the way and took \(count) item\(count == 1 ? "" : "s") from the back room.")
         save()
     }

@@ -337,7 +337,9 @@ struct StreamPickSheet: View {
 
     private var items: [StreamItem] {
         switch mode {
-        case .rip: session.items.filter { $0.sealed && !$0.isCase }
+        // Store stock only sells on a stream: no rip and no giveaway (Model/StoreUpgrades.swift).
+        case .rip: session.items.filter { $0.sealed && !$0.isCase && $0.fromStore != true }
+        case .giveaway: session.items.filter { $0.fromStore != true }
         case .ripShip: session.items.filter(\.ripShip)
         default: session.items
         }

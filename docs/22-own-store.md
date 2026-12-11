@@ -337,8 +337,8 @@ when the store closes.
 | Security cameras | $350 | Stops shoplifting, and cuts the chance of a night break-in by 60% |
 | Lighted sign | $300 | ×1.15 customers every day |
 | Point-of-sale system | $900 | The clerk sells as well as the player: customers buy as often as with the player, not 85% as often |
-| Back room | $600 | Room for 12 sealed cases off the shelf. Each night, a product with 1 unit or fewer on the shelf is restocked: first from loose back-room units, then by opening a case of it. The store opens a case when the free shelf room is at least the smaller of the case size and a quarter of the sealed slots. The units that fit go on the shelf. The rest wait in the back room as loose stock. |
-| Back room shelving | $400 | The back room holds 24 cases, not 12. Needs the back room. |
+| Back room | $600 | A stockroom of 120 spaces for cases, back stock, and the player's own items (docs/64). Larger tiers: shelving 300, racking 600, annex 1,200. Each night, a product with 1 unit or fewer on the shelf is restocked: first from loose back-room units, then by opening a case of it. The store opens a case when the free shelf room is at least the smaller of the case size and a quarter of the sealed slots. The units that fit go on the shelf. The rest wait in the back room as loose stock. |
+| Back room shelving | $400 | The back room holds 300 spaces, not 120. Needs the back room. See [64-store-back-room-and-upgrades.md](64-store-back-room-and-upgrades.md) for the racking, the annex, and 8 more store upgrades. |
 | Acrylic sealed cases | $150 | A customer judges the price of a sealed item on the shelf as 5% lower: the buyer check uses the price × 0.95. The store still gets the full price. Cards are not affected. |
 | Loose-pack display | $1,200 | Holds 150 loose packs off the sealed shelf. Many customers buy 1 to 5 packs from it, browsers too. See [38-loose-packs-and-straight-buys.md](38-loose-packs-and-straight-buys.md). |
 

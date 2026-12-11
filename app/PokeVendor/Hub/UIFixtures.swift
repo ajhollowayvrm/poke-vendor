@@ -139,7 +139,7 @@ enum UIFixtures {
         case "series": seriesSave(store)
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, moped, brokenmoped, vehicles, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock.
+        // `-uistate a,b` adds data states: brokencar, moped, brokenmoped, vehicles, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -264,6 +264,13 @@ enum UIFixtures {
                 castle.referrals = true
                 store.data.shops[LocalStore.castle.rawValue] = castle
                 _ = store.travel(to: .store(.castle))
+            case "backroomstock":
+                // A back room with the shelving and the vault, the player at the store, and a few items moved in.
+                store.data.cardStore?.fixtures += [.backRoom, .backRoomShelving, .vault]
+                store.data.location = .ownStore
+                let free = store.data.sealed.filter { $0.status == nil && !$0.pc && !$0.isCase }.prefix(3).map(\.id)
+                let slabs = store.data.slabs.filter { $0.status == nil && !$0.setAside }.prefix(2).map(\.id)
+                store.moveToBackRoom(Set(free + slabs))
             case "storedstock":
                 // A storage unit with sealed items and no visit today: the stock sheet offers them with a stop.
                 store.addTestCash(1_000)

@@ -1969,7 +1969,7 @@ final class GameTests {
             check(session.storageStops(session.loadItems) == [.ownStore] && (session.storageStop(session.loadItems) ?? 0) >= Balance.storageVisitHours * 60,
                   "the back room stop has the wrong place or time")
             session.openTable()
-            check(store.sealedItem(box2.id)?.status == nil && store.atStoreToday, "the stop did not take the box out of the back room")
+            check(store.sealedItem(box2.id)?.status == nil && !store.atStoreToday, "the stop did not take the box out, or it opened the back room")
         } else { check(false, "the show did not offer a back room item") }
         // The annex adds to the rent. Closing the store brings the items home.
         guard var s = store.cardStore else { return check(false, "back room: no store") }
