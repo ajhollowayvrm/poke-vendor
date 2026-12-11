@@ -328,7 +328,7 @@ extension GameStore {
     /// pays it back.
     private func storedRefund(_ listing: Listing, price: Double, sealed: Bool) -> Double {
         let costs = saleCosts(price: price, channel: listing.channel, sealed: sealed, insured: listing.insured)
-        return ((price - costs.fees - costs.shipping - costs.insurance) * 100).rounded() / 100
+        return ((price + costs.shippingPaid - costs.fees - costs.shipping - costs.insurance) * 100).rounded() / 100
     }
 
     /// End Day: the online listing of a card in the unit. A sale books now, and the card waits in the unit for the

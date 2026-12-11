@@ -151,6 +151,7 @@ final class GameTests {
         timed("storeCaseAtShow", storeCaseAtShow)
         timed("shopTies", shopTies)
         timed("backRoom", backRoom)
+        timed("tcgPayout", tcgPayout)
         timed("storeUpgrades", storeUpgrades)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
@@ -5597,6 +5598,18 @@ final class GameTests {
     }
 
     // MARK: - Upgrades (docs/09-upgrades.md)
+
+    /// TCGplayer: the buyer pays the shipping, the fees count the order total, and they never pass it. A 1 cent card pays
+    /// out about 88 cents before the postage and the supplies (AJ, 2026-12-11).
+    private func tcgPayout() {
+        let penny = GameStore.saleCosts(price: 0.01, channel: .tcgplayer, sealed: false, insured: false)
+        let payout = 0.01 + penny.shippingPaid - penny.fees
+        check(penny.shippingPaid > 1 && penny.fees <= 0.01 + penny.shippingPaid && payout >= 0.75,
+              "a 1 cent TCGplayer sale paid out \(payout), with fees of \(penny.fees)")
+        let big = GameStore.saleCosts(price: 100, channel: .tcgplayer, sealed: false, insured: false)
+        check(abs(big.fees - ((100 + big.shippingPaid) * Balance.tcgFeeRate + Balance.tcgFeeFlat)) < 0.011, "the TCGplayer fee did not count the shipping")
+        check(GameStore.saleCosts(price: 0.01, channel: .ebay, sealed: false, insured: false).shippingPaid == 0, "a channel other than TCGplayer got buyer shipping")
+    }
 
     /// Each upgrade with a number changes that number.
     private func upgrades() {

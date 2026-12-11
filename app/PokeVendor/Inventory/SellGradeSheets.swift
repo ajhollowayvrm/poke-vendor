@@ -138,7 +138,7 @@ struct SellSheet: View {
         lines.reduce(0) { sum, line in
             let p = channel == .ebayAuction ? reference(line) : price(line)
             let costs = store.saleCosts(price: p, channel: lineChannel(line), sealed: line.sealed, insured: insured)
-            let net = p - costs.fees - costs.shipping - costs.insurance
+            let net = p + costs.shippingPaid - costs.fees - costs.shipping - costs.insurance
             return sum + (net - (paidEach(line) ?? 0)) * Double(count(line))
         }
     }
@@ -173,7 +173,7 @@ struct SellSheet: View {
                 if splitRawSlabs {
                     Section("Channel") {
                         Text("Raw singles on TCGplayer. Slabs on eBay Buy It Now.").font(.subheadline)
-                        Text("Fees: TCGplayer \(Balance.tcgFeeRate.formatted(.percent.precision(.fractionLength(2)))) + \(money(Balance.tcgFeeFlat)). eBay has the highest fees.")
+                        Text("Fees: TCGplayer \(Balance.tcgFeeRate.formatted(.percent.precision(.fractionLength(2)))) + \(money(Balance.tcgFeeFlat)) on the price and the shipping the buyer pays, never more than the order. eBay has the highest fees.")
                             .font(.caption).foregroundStyle(Theme.muted)
                     }
                     .listRowBackground(Theme.surface)
@@ -305,15 +305,15 @@ struct SellSheet: View {
                             HStack {
                                 if channel == .ebayAuction { Text("Expected \(money(p))\(each)") }
                                 Spacer()
-                                Text("You get about \(money(p - costs.fees - costs.shipping - costs.insurance))\(each)")
+                                Text("You get about \(money(p + costs.shippingPaid - costs.fees - costs.shipping - costs.insurance))\(each)")
                                     .foregroundStyle(Theme.green)
                             }
                             .font(.caption.monospacedDigit())
-                            Text("Fees \(money(costs.fees)) ·\u{00A0}shipping \(money(costs.shipping))\(insured ? " · insurance \(money(costs.insurance))" : "")")
+                            Text("\(costs.shippingPaid > 0 ? "Buyer pays \(money(costs.shippingPaid)) shipping ·\u{00A0}" : "")fees \(money(costs.fees)) ·\u{00A0}postage \(money(costs.shipping))\(insured ? " · insurance \(money(costs.insurance))" : "")")
                                 .font(.caption2.monospacedDigit())
                                 .foregroundStyle(Theme.muted)
                             if store.hasSalesAnalytics {
-                                ProfitLine(net: p - costs.fees - costs.shipping - costs.insurance, paid: paidEach(line), each: each)
+                                ProfitLine(net: p + costs.shippingPaid - costs.fees - costs.shipping - costs.insurance, paid: paidEach(line), each: each)
                             }
                         }
                     }
@@ -375,7 +375,7 @@ struct SellSheet: View {
 
     private var channelNote: String {
         switch channel {
-        case .tcgplayer: "Raw singles. The lowest listing sells first. Fees \(Int(Balance.tcgFeeRate * 1000) / 10)% + \(money(Balance.tcgFeeFlat))."
+        case .tcgplayer: "Raw singles. The lowest listing sells first. The buyer pays the shipping. Fees \(Int(Balance.tcgFeeRate * 1000) / 10)% + \(money(Balance.tcgFeeFlat)) of the order."
         case .ebay: "A fixed price. Slower, but the price is known. The highest fees."
         case .ebayAuction: "The bids set the price. It can end high or well below value."
         case .social: "Post it for sale on the social media hub."

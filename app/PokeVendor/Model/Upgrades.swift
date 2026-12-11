@@ -317,7 +317,8 @@ extension Balance {
 @MainActor
 extension GameStore {
     /// The fees, shipping, and insurance of a sale, with the shipping kit and the Pro seller fee.
-    func saleCosts(price: Double, channel: Listing.Channel, sealed: Bool, insured: Bool) -> (fees: Double, shipping: Double, insurance: Double) {
+    func saleCosts(price: Double, channel: Listing.Channel, sealed: Bool, insured: Bool)
+        -> (fees: Double, shipping: Double, insurance: Double, shippingPaid: Double) {
         var costs = Self.saleCosts(price: price, channel: channel, sealed: sealed, insured: insured)
         if hasUpgrade(.shippingKit) { costs.shipping = (costs.shipping * Balance.shippingKitFactor * 100).rounded() / 100 }
         if shipFromDesk { costs.shipping = (costs.shipping * Balance.shippingDeskFactor * 100).rounded() / 100 }
@@ -325,6 +326,8 @@ extension GameStore {
         // The seller level moves the fee (Model/SellerLevels.swift).
         let points = sellerLevel(channel).feePoints
         if points != 0, costs.fees > 0 { costs.fees = max(0, ((costs.fees + price * points / 100) * 100).rounded() / 100) }
+        // The fees can never be more than the order: the price and the shipping the buyer pays.
+        costs.fees = min(costs.fees, price + costs.shippingPaid)
         return costs
     }
 

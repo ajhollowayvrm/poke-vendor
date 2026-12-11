@@ -101,6 +101,13 @@ enum Balance {
         return price < 20 ? 1.00 : 4.75
     }
 
+    /// The shipping that a TCGplayer buyer pays on top of the price. TCGplayer pays it to the seller with the sale, and its
+    /// fees count it. A plain envelope under $20, a tracked package from $20.
+    static func tcgBuyerShipping(for price: Double, sealed: Bool = false) -> Double {
+        if sealed { return price < 20 ? 1.99 : 6.99 }
+        return price < 20 ? 1.31 : 4.99
+    }
+
     static func insuranceCost(for price: Double) -> Double {
         max(1, (price * insuranceRate * 100).rounded() / 100)
     }

@@ -180,7 +180,7 @@ struct LotSheet: View {
 
     var body: some View {
         let costs = store.saleCosts(price: price, channel: channel, sealed: !sealed.isEmpty, insured: insured && channel.ships)
-        let net = price - costs.fees - costs.shipping - costs.insurance
+        let net = price + costs.shippingPaid - costs.fees - costs.shipping - costs.insurance
         NavigationStack {
             Form {
                 if sellingKnownFake {
@@ -224,7 +224,7 @@ struct LotSheet: View {
                     row("Lot price", money(price))
                     row(channel.ships ? "You get about" : "You get", money(net))
                     if channel.ships {
-                        Text("Fees \(money(costs.fees)) ·\u{00A0}shipping \(money(costs.shipping))\(insured ? " · insurance \(money(costs.insurance))" : "")")
+                        Text("\(costs.shippingPaid > 0 ? "Buyer pays \(money(costs.shippingPaid)) shipping ·\u{00A0}" : "")fees \(money(costs.fees)) ·\u{00A0}postage \(money(costs.shipping))\(insured ? " · insurance \(money(costs.insurance))" : "")")
                             .font(.caption2.monospacedDigit())
                             .foregroundStyle(Theme.muted)
                     }

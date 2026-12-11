@@ -865,15 +865,16 @@ final class GameStore {
 
     /// Moves raw cards into bulk. A pulled card joins the bulk group of its rip. A bought card keeps its
     /// amount paid in the portfolio header.
-    /// What a raw card nets on TCGplayer at this price, after the fees and the shipping.
-    static func tcgNet(price: Double) -> Double {
+    /// What a raw card nets on TCGplayer at this price: the price and the buyer's shipping, less the fees, the postage,
+    /// and the supplies to send it (a sleeve, a top loader, and a mailer at pack prices).
+    func tcgNet(price: Double) -> Double {
         let costs = saleCosts(price: price, channel: .tcgplayer, sealed: false, insured: false)
-        return price - costs.fees - costs.shipping
+        return price + costs.shippingPaid - costs.fees - costs.shipping - shippingSupplyCost(price: price, slab: false, sealed: false)
     }
 
     /// The raw cards that make no money on TCGplayer: free, not in the PC or a master set, and not known fakes.
     var unprofitableRaw: [OwnedCard] {
-        data.raw.filter { $0.status == nil && !$0.setAside && !$0.isKnownFake && Self.tcgNet(price: $0.market) <= 0 }
+        data.raw.filter { $0.status == nil && !$0.setAside && !$0.isKnownFake && tcgNet(price: $0.market) <= 0 }
     }
 
     func moveToBulk(_ ids: Set<UUID>) {
@@ -1645,18 +1646,23 @@ final class GameStore {
     }
 
     /// The fees and shipping for a sale at a price.
-    static func saleCosts(price: Double, channel: Listing.Channel, sealed: Bool, insured: Bool) -> (fees: Double, shipping: Double, insurance: Double) {
+    /// `shipping` is the postage that the seller pays. `shippingPaid` is the shipping that the buyer pays the seller on top of
+    /// the price (TCGplayer only). The net is price + shippingPaid - fees - shipping - insurance.
+    static func saleCosts(price: Double, channel: Listing.Channel, sealed: Bool, insured: Bool)
+        -> (fees: Double, shipping: Double, insurance: Double, shippingPaid: Double) {
+        // A TCGplayer buyer pays the shipping. The fee counts the order total, and it can never be more than the total.
+        let paid = channel == .tcgplayer ? Balance.tcgBuyerShipping(for: price, sealed: sealed) : 0
         let fees = switch channel {
-        case .tcgplayer: price * Balance.tcgFeeRate + Balance.tcgFeeFlat
+        case .tcgplayer: min(price + paid, ((((price + paid) * Balance.tcgFeeRate + Balance.tcgFeeFlat) * 100).rounded() / 100))
         case .ebay, .ebayAuction: price * Balance.ebayFeeRate + Balance.ebayFeeFlat
         case .whatnot: price * Balance.whatnotFeeRate + Balance.whatnotFeeFlat
         case .website: price * Balance.websiteFeeRate + Balance.websiteFeeFlat
         case .social, .facebook: 0.0
         }
         // Facebook Marketplace hands over in person: no shipping, no insurance.
-        guard channel.ships else { return (fees, 0, 0) }
+        guard channel.ships else { return (fees, 0, 0, 0) }
         let shipping = Balance.shippingCost(for: price, sealed: sealed)
-        return (fees, shipping, insured ? Balance.insuranceCost(for: price) : 0)
+        return (fees, shipping, insured ? Balance.insuranceCost(for: price) : 0, paid)
     }
 
     /// The lowest competing listing on TCGplayer for a card. It sits a little under the market price.
@@ -2274,7 +2280,7 @@ final class GameStore {
                          slab: Bool = false, overstated: Bool = false, ids: [UUID] = [], markets: [UUID: Double]? = nil,
                          method: PaymentMethod? = nil, holder: CardHolder? = nil, box: SupplyItem? = nil) -> String {
         let costs = saleCosts(price: price, channel: channel, sealed: sealed, insured: insured)
-        let net = price - costs.fees - costs.shipping - costs.insurance
+        let net = price + costs.shippingPaid - costs.fees - costs.shipping - costs.insurance
         addLedger(net, .sale, "\(name) · \(channel.rawValue) · sold \(money(price))", cash: method?.isCash ?? false)
         // eBay, TCGplayer, and Facebook are outside reseller channels. Lots sell through this path too.
         addReceipt(name: name, venue: channel.rawValue, price: price, net: net, paid: paid, overstated: overstated, ids: ids,
