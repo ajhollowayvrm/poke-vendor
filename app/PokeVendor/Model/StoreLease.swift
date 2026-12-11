@@ -173,7 +173,7 @@ extension GameStore {
         }
     }
 
-    /// The two game shops lose standing with the player at a lease. They stop consigning while the store stands.
+    /// The two game shops lose standing with the player at a lease. Below Trusted, they stop consigning while the store stands (Model/ShopTies.swift).
     func rivalShopsReact() {
         for shop in LocalStore.allCases where shop.isGameShop {
             var state = self.shop(shop)

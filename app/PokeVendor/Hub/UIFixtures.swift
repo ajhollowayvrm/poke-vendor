@@ -139,7 +139,7 @@ enum UIFixtures {
         case "series": seriesSave(store)
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, moped, brokenmoped, vehicles, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout.
+        // `-uistate a,b` adds data states: brokencar, moped, brokenmoped, vehicles, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -257,6 +257,21 @@ enum UIFixtures {
                 store.updateBusiness { $0.decision = Decision(kind: .newsCrew, day: today) }
             case "shift":
                 store.setClerk(false)
+            case "shopties":
+                // The Castle at Friend with the referrals on, and the player at the Castle: the Shop to shop box.
+                var castle = store.shop(.castle)
+                castle.points = 90
+                castle.referrals = true
+                store.data.shops[LocalStore.castle.rawValue] = castle
+                _ = store.travel(to: .store(.castle))
+            case "storedstock":
+                // A storage unit with sealed items and no visit today: the stock sheet offers them with a stop.
+                store.addTestCash(1_000)
+                store.rentStorage(.medium)
+                store.data.storage.visitDay = today
+                let free = store.data.sealed.filter { $0.status == nil && !$0.pc && !$0.isCase }.prefix(4).map(\.id)
+                store.moveToStorage(Set(free))
+                store.data.storage.visitDay = -1
             case "rental":
                 // A rented showcase at the Castle, with the player at the Castle, so End the rental shows.
                 _ = store.travel(to: .store(.castle))

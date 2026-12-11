@@ -178,6 +178,11 @@ an influence tier. They do not visit a table until they are in the book at Regul
   from a Regular bringer reaches Familiar after a good first deal. The bringer rules in phase 6 apply to the
   friend. The show table uses the account that show deals use now. The store counter uses the business account.
 
+## The store
+
+A store adds to the contacts: shelf wants, clerk-day drop-ins, counter check-ins, and more introduction luck. See
+[63-store-ties.md](63-store-ties.md), part 2.
+
 ## Rules for the build
 
 - Each new field on `Contact` and `GameData` is optional or has a default, and decodes with `decodeIfPresent`.

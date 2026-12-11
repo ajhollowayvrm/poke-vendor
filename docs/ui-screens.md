@@ -81,7 +81,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
-| `sheet-StoreRunViews-621` | ConsignSheet | `Buy/StoreRunViews.swift:621` | Call site sheet. | `-uifx rich -uisheet consign` |
+| `sheet-StoreRunViews-622` | ConsignSheet | `Buy/StoreRunViews.swift:622` | Call site sheet. | `-uifx rich -uisheet consign` |
 | `sheet-AuctionsView-47` | BidSheet | `Hub/AuctionsView.swift:47` | Call site sheet. | `-uifx rich -uisheet bid` |
 | `sheet-CardStoreView-90` | StockShelvesSheet | `Hub/CardStoreView.swift:90` | Call site sheet. | `-uifx store -uisheet stockShelves` |
 | `sheet-CardStoreView-104` | SellSheet | `Hub/CardStoreView.swift:104` | Call site sheet. | `-uifx store -uisheet sell` |
@@ -167,9 +167,9 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `dialog-WholesaleViews-232` | Join this split? | `Buy/WholesaleViews.swift:232` | Call site confirmationDialog. | `-uifx rich -uiroute caseSplits; tap:~Take` |
 | `dialog-CardStoreView-106` | Sign the lease? | `Hub/CardStoreView.swift:106` | Call site confirmationDialog. | `-uifx rich -uiroute cardStore; tap:~Sign the lease` |
 | `dialog-CardStoreView-115` | Close the store? | `Hub/CardStoreView.swift:115` | Call site confirmationDialog. | `-uifx store -uistate offer -uiroute cardStore; tap:Leave` |
-| `dialog-CardStoreView-418` | Where do these go? | `Hub/CardStoreView.swift:418` | Call site confirmationDialog. | `-uifx store -uistate mixedstock -uiroute cardStore; tap:Shelves, tap:~List all` |
-| `dialog-CardStoreView-498` | ? | `Hub/CardStoreView.swift:498` | Call site confirmationDialog. | `-uifx store -uiroute cardStore; tap:Shelves, tap:Select, tap:shelfPickAll, tap:~Break` |
-| `dialog-CardStoreView-779` | Close today and lock up? | `Hub/CardStoreView.swift:779` | Call site confirmationDialog. | `-uifx store -uistate shift -uiday 0 -uiroute cardStore; tap:Staff, tap:Monday open` |
+| `dialog-CardStoreView-419` | Where do these go? | `Hub/CardStoreView.swift:419` | Call site confirmationDialog. | `-uifx store -uistate mixedstock -uiroute cardStore; tap:Shelves, tap:~List all` |
+| `dialog-CardStoreView-499` | ? | `Hub/CardStoreView.swift:499` | Call site confirmationDialog. | `-uifx store -uiroute cardStore; tap:Shelves, tap:Select, tap:shelfPickAll, tap:~Break` |
+| `dialog-CardStoreView-780` | Close today and lock up? | `Hub/CardStoreView.swift:780` | Call site confirmationDialog. | `-uifx store -uistate shift -uiday 0 -uiroute cardStore; tap:Staff, tap:Monday open` |
 | `dialog-ContactsView-349` | Remove \(contact.name) from the book? | `Hub/ContactsView.swift:349` | Call site confirmationDialog. | `-uifx rich -uiroute contacts; tap:Remove from the book` |
 | `dialog-GettingAroundView-87` | Scrap your \(car.tier.name.lowercased()) for \(money(p.scrap))? | `Hub/GettingAroundView.swift:87` | Call site confirmationDialog. | `-uifx rich -uistate brokencar -uiroute car; tap:~Scrap` |
 | `dialog-GettingAroundView-104` | Sell your \(car.tier.name.lowercased()) for \(money(store.carSaleValue))? | `Hub/GettingAroundView.swift:104` | Call site confirmationDialog. | `-uifx rich -uiroute car; tap:~Sell the car` |
@@ -190,10 +190,10 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `dialog-DetailViews-734` | Open the case? | `Inventory/DetailViews.swift:734` | Call site confirmationDialog. | `-uifx rich -uiroute premiumcase; tap:openCase` |
 | `dialog-InventoryView-282` | Open all cases? | `Inventory/InventoryView.swift:282` | Call site confirmationDialog. | `-uifx rich -uiroute inventory:sealed; tap:Open all cases` |
 | `dialog-InventoryView-299` | Move \(losers.count) card\(losers.count == 1 ?  | `Inventory/InventoryView.swift:299` | Call site confirmationDialog. | `-uifx rich -uiroute inventory:raw; tap:~Send` |
-| `dialog-InventoryView-855` | Record for which challenge? | `Inventory/InventoryView.swift:855` | Call site confirmationDialog. | `-uifx series -uiroute pepack; tap:Record & Rip` |
-| `dialog-InventoryView-907` | Crack this slab? | `Inventory/InventoryView.swift:907` | Call site confirmationDialog. | `-uifx rich -uiroute slab; tap:Crack` |
-| `dialog-InventoryView-950` | ? | `Inventory/InventoryView.swift:950` | Call site confirmationDialog. | `-uifx rich -uiroute sealed; tap:Break` |
-| `dialog-InventoryView-1012` | Protect \(ids.count == 1 ?  | `Inventory/InventoryView.swift:1012` | Call site confirmationDialog. | `-uifx rich -uiroute card; tap:Protect` |
+| `dialog-InventoryView-859` | Record for which challenge? | `Inventory/InventoryView.swift:859` | Call site confirmationDialog. | `-uifx series -uiroute pepack; tap:Record & Rip` |
+| `dialog-InventoryView-911` | Crack this slab? | `Inventory/InventoryView.swift:911` | Call site confirmationDialog. | `-uifx rich -uiroute slab; tap:Crack` |
+| `dialog-InventoryView-954` | ? | `Inventory/InventoryView.swift:954` | Call site confirmationDialog. | `-uifx rich -uiroute sealed; tap:Break` |
+| `dialog-InventoryView-1016` | Protect \(ids.count == 1 ?  | `Inventory/InventoryView.swift:1016` | Call site confirmationDialog. | `-uifx rich -uiroute card; tap:Protect` |
 | `dialog-PokemonBinderViews-84` | Add \(spareList.count) cards to the binder? | `Inventory/PokemonBinderViews.swift:84` | Call site confirmationDialog. | `-uifx series -uiroute pokemonBinder; tap:~Add all` |
 | `dialog-PokemonBinderViews-107` | Stop the \(Pokedex.name(dex)) master set? | `Inventory/PokemonBinderViews.swift:107` | Call site confirmationDialog. | `-uifx series -uiroute pokemonBinder; swipeup:60, tap:Stop this master set` |
 | `dialog-RipView-376` | Palm the \(palmAsk?.name ??  | `Rip/RipView.swift:376` | Call site confirmationDialog. | `-uifx rich -uirip ship -sir -demo 2; wait:6, tap:Palm it` |
@@ -211,7 +211,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `overlay-receipt` | Sale receipts | `Inventory/SaleReceiptView.swift:223` | Three sales | `-receipt` |
 | `overlay-receipt-loss` | Sale receipts, loss | `Inventory/SaleReceiptView.swift:223` | Three sales at a loss | `-receipt loss` |
 
-## Extra states (rip, show, stream stages) (40)
+## Extra states (rip, show, stream stages) (42)
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
@@ -235,6 +235,8 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `state-show-summary` | Show day, the show summary | `Show/ShowDayView.swift:5` | A regional show, the show summary | `-uifx rich -uishow summary` |
 | `state-show-collection` | Show day, a collection seller | `Show/ShowDayView.swift:5` | A regional show, a collection seller | `-uifx rich -uishow collection` |
 | `state-store-leave` | Leave a store, then Go | `Hub/GoView.swift:6` | A game shop, then Leave: Go from the store | `-run; tap:~Leave, wait:3` |
+| `state-shop-ties` | Game shop, Shop to shop | `Buy/ShopTiesViews.swift:4` | A store, the Castle at Friend with referrals, the player at the Castle | `-uifx store -uistate shopties -uiroute shop:castle; swipeup` |
+| `state-stock-from-storage` | Stock the shelves, items in the storage unit | `Hub/CardStoreView.swift:928` | A store and a storage unit with sealed items, no visit today | `-uifx store -uistate storedstock -uisheet stockShelves` |
 | `state-counter` | Store counter | `Show/ShowDayView.swift:5` | Store counter, open | `-uifx store -uishow counter` |
 | `state-counter-seller` | Store counter, a seller | `Show/ShowDayView.swift:5` | Store counter, a seller seated | `-uifx store -uishow package` |
 | `state-stream-pick-show` | Stream picker, show | `Stream/StreamView.swift:57` | A live stream with items | `-uifx rich -uistream; tap:Show a card` |

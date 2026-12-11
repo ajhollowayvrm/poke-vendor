@@ -980,11 +980,11 @@
   "wait": 5
  },
  {
-  "id": "sheet-StoreRunViews-621",
+  "id": "sheet-StoreRunViews-622",
   "group": "sheet",
   "kind": "sheet",
   "name": "ConsignSheet",
-  "src": "Buy/StoreRunViews.swift:621",
+  "src": "Buy/StoreRunViews.swift:622",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1116,11 +1116,11 @@
   "expect": "Close the store?"
  },
  {
-  "id": "dialog-CardStoreView-418",
+  "id": "dialog-CardStoreView-419",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Where do these go?",
-  "src": "Hub/CardStoreView.swift:418",
+  "src": "Hub/CardStoreView.swift:419",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1137,11 +1137,11 @@
   "expect": "Where do these go?"
  },
  {
-  "id": "dialog-CardStoreView-498",
+  "id": "dialog-CardStoreView-499",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "?",
-  "src": "Hub/CardStoreView.swift:498",
+  "src": "Hub/CardStoreView.swift:499",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1155,14 +1155,14 @@
    "tap:shelfPickAll",
    "tap:~Break"
   ],
-  "expect": "~Break"
+  "expect": null
  },
  {
-  "id": "dialog-CardStoreView-779",
+  "id": "dialog-CardStoreView-780",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Close today and lock up?",
-  "src": "Hub/CardStoreView.swift:779",
+  "src": "Hub/CardStoreView.swift:780",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2165,11 +2165,11 @@
   "expect": "~Move "
  },
  {
-  "id": "dialog-InventoryView-855",
+  "id": "dialog-InventoryView-859",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Record for which challenge?",
-  "src": "Inventory/InventoryView.swift:855",
+  "src": "Inventory/InventoryView.swift:859",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2184,11 +2184,11 @@
   "expect": "Record for which challenge?"
  },
  {
-  "id": "dialog-InventoryView-907",
+  "id": "dialog-InventoryView-911",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Crack this slab?",
-  "src": "Inventory/InventoryView.swift:907",
+  "src": "Inventory/InventoryView.swift:911",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2199,14 +2199,14 @@
   "steps": [
    "tap:Crack"
   ],
-  "expect": "Crack this slab?"
+  "expect": "~Break"
  },
  {
-  "id": "dialog-InventoryView-950",
+  "id": "dialog-InventoryView-954",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "?",
-  "src": "Inventory/InventoryView.swift:950",
+  "src": "Inventory/InventoryView.swift:954",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2220,11 +2220,11 @@
   "expect": null
  },
  {
-  "id": "dialog-InventoryView-1012",
+  "id": "dialog-InventoryView-1016",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Protect \\(ids.count == 1 ? ",
-  "src": "Inventory/InventoryView.swift:1012",
+  "src": "Inventory/InventoryView.swift:1016",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -3162,6 +3162,45 @@
   ],
   "wait": 3,
   "expect": "~Pick where to go now"
+ },
+ {
+  "id": "state-shop-ties",
+  "group": "state",
+  "kind": "state",
+  "name": "Game shop, Shop to shop",
+  "src": "Buy/ShopTiesViews.swift:4",
+  "state": "A store, the Castle at Friend with referrals, the player at the Castle",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "shopties",
+   "-uiroute",
+   "shop:castle"
+  ],
+  "steps": [
+   "swipeup"
+  ],
+  "wait": 3,
+  "expect": "~Stock swap"
+ },
+ {
+  "id": "state-stock-from-storage",
+  "group": "state",
+  "kind": "state",
+  "name": "Stock the shelves, items in the storage unit",
+  "src": "Hub/CardStoreView.swift:928",
+  "state": "A store and a storage unit with sealed items, no visit today",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "storedstock",
+   "-uisheet",
+   "stockShelves"
+  ],
+  "wait": 4,
+  "expect": "~Items marked IN STORAGE"
  },
  {
   "id": "state-counter",

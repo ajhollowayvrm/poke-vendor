@@ -146,7 +146,7 @@ struct CardStoreView: View {
         parts.append("Rent of \(rent) is due every 28 days, with about \(overhead) of overhead and a \(fee)% card fee.")
         // The deposit, the buyout, and the renewal show in the lease rows on the page, so a dialog that fits leaves them out.
         parts.append("If the business account cannot pay, the landlord locks the store and keeps the deposit.")
-        parts.append("Cardboard Castle and Top Deck Games lose \(Balance.rivalStandingLoss) points of standing with you and stop consigning for you.")
+        parts.append("Cardboard Castle and Top Deck Games lose \(Balance.rivalStandingLoss) points of standing with you. Below Trusted, they stop consigning for you. At Trusted and Friend, they work with your store.")
         return parts.joined(separator: " ")
     }
 
@@ -915,7 +915,7 @@ struct CardStoreView: View {
             Text("Overhead every 28 days: insurance \(money(overhead.insurance)), utilities \(money(overhead.utilities)), software \(money(overhead.software)), and a \(Int(Balance.cardFeeRate * 100))% card fee on sales.")
                 .font(.caption)
                 .foregroundStyle(Theme.muted)
-            Text("Deposit \(money(s.deposit)) ·\u{00A0}signed on day \(s.leaseDay + 1). If you miss a payment, the landlord locks the store, keeps the deposit, and word gets around. The two game shops do not consign for you while you own a store.")
+            Text("Deposit \(money(s.deposit)) ·\u{00A0}signed on day \(s.leaseDay + 1). If you miss a payment, the landlord locks the store, keeps the deposit, and word gets around. The two game shops consign for you and rent you a case only at Trusted while you own a store.")
                 .font(.caption)
                 .foregroundStyle(Theme.muted)
             Button("Close the store", role: .destructive) { closing = true }

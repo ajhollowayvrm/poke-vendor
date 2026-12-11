@@ -343,7 +343,7 @@ extension GameStore {
         log("Signed a \(term)-period lease at \(location.name). \(title) opens on day \(data.day + Balance.storeBuildDays + 1).",
             cash: -contribution)
         if seed > 0 { log("The business account of \(title) starts with \(money(seed)).") }
-        log("Cardboard Castle and Top Deck Games lost \(Balance.rivalStandingLoss) standing with you. They do not consign for the competition.")
+        log("Cardboard Castle and Top Deck Games lost \(Balance.rivalStandingLoss) standing with you. Below Trusted, they do not consign for another store.")
         save()
     }
 

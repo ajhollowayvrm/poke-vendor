@@ -117,15 +117,15 @@ When the player signs a lease:
 
 - Each shop takes 15 standing points from the player. Standing does
   not go below 0.
-- The shops stop consigning for the player while the store stands,
-  from the day of the lease, with the build-out. The shop screen says
-  "We don't consign for the competition."
-- Cards that are already on consignment stay there. They sell or come
-  back as before.
+- While the store stands, a shop consigns for the player and rents its
+  case only at Trusted (AJ, 2026-12-11). Below Trusted, cards on
+  consignment come home the next day, and the case rental ends. At
+  Trusted and Friend, the shop also works with the store: referrals, a
+  stock swap, co-hosted events, and an emergency case. See
+  [63-store-ties.md](63-store-ties.md), part 5.
 
-When the store closes, consignment opens again at the standing that
-the player has. The standing does not come back. The sign dialog tells
-the player all of this.
+When the store closes, consignment opens again at Regular. The standing
+does not come back. The sign dialog tells the player all of this.
 
 ### A rival shop that opens and closes
 
@@ -240,8 +240,10 @@ cards. A card is in one case at most.
   in thousands, at most 12% of visitors).
 - **More customers**: 5% times the square root of the store showcase
   value in thousands, at most 15%.
-- **Stays in the case**: a showcase card does not go to shows, is not
-  in "List all online", and is not on the store website. When it leaves
+- **Stays in the case**: a showcase card is not in "List all online",
+  and is not on the store website. The whole case can go to a card show
+  (AJ, 2026-12-11): its cards sell only where the case is. See
+  [63-store-ties.md](63-store-ties.md), part 4. When it leaves
   the store (Take back, To personal, or the store closes), it leaves the
   showcase too.
 - **BY THE CASE**: when the store showcase holds a card, half of these
