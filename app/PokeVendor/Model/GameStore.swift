@@ -1837,6 +1837,8 @@ final class GameStore {
         lines += ownAuctionsEndDay()
         lines += vendingEndDay()
         lines += rentalsEndDay()
+        // Shop to shop with the player's store (Model/ShopTies.swift).
+        lines += shopTiesEndDay()
         let fleaKeep = data.day - 7
         data.fleaTables.removeAll { $0 < fleaKeep }
         data.fleaVisits.removeAll { $0 < fleaKeep }

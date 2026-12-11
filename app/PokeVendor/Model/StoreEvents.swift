@@ -35,6 +35,9 @@ struct StoreEvents: Codable, Hashable {
     var afterglowDay = -100
     /// The event day that a post promoted (Model/StoreAttention.swift). Nil: none.
     var promoDay: Int?
+    /// The event day that a game shop co-hosts, and the shop (Model/ShopTies.swift). Nil: none.
+    var cohostDay: Int?
+    var cohostShop: String?
 }
 
 extension CardStoreState {
@@ -187,6 +190,9 @@ extension GameStore {
         if hasManager { players = Int((Double(players) * Balance.managerEventPlayers).rounded()) }
         // A post about the event brings more players (Model/StoreAttention.swift).
         if plan.promoDay == today { players = Int((Double(players) * Balance.storeEventPromoPlayers).rounded()) }
+        // A game shop co-hosts: more players, and the shop gives part of the prizes (Model/ShopTies.swift).
+        let cohost = cohostShop(plan, today: today)
+        if cohost != nil { players = Int((Double(players) * Balance.cohostPlayers).rounded()) }
         // A rival's tournament on the same night (Model/StoreFloor.swift).
         if kind == .tournament, eventClash { players = Int((Double(players) * Balance.eventClashPlayers).rounded()) }
         noteEventForStatus(kind, players: players)
@@ -196,7 +202,10 @@ extension GameStore {
             let fees = Double(players) * plan.tournamentFee
             // No players, no prizes. One player or more gets at least one pack.
             let wanted = players == 0 ? 0 : max(1, Int((Double(players) * Balance.tournamentPrizePerPlayer).rounded()))
-            let (given, cost) = givePrizePacks(wanted)
+            // A co-host gives its share of the prize packs.
+            let shopPacks = cohost == nil ? 0 : Int((Double(wanted) * Balance.cohostShopShare).rounded(.down))
+            var (given, cost) = givePrizePacks(wanted - shopPacks)
+            given += shopPacks
             if fees > 0 { bizLedger(fees, .storeEvents, "\(kind.name) · \(players) players · \(s.name)") }
             record.revenue += fees
             // The packs left the store at what the player paid for them.
@@ -211,13 +220,19 @@ extension GameStore {
         case .league:
             let fees = Double(players) * plan.leagueFee
             // An official event store gets the league promos free.
-            let promo = isEventStore ? 0 : Double(players) * Balance.leaguePromoCost
+            let promo = (isEventStore ? 0 : Double(players) * Balance.leaguePromoCost) * (cohost == nil ? 1 : 1 - Balance.cohostShopShare)
             if fees > 0 { bizLedger(fees, .storeEvents, "\(kind.name) · \(players) players · \(s.name)") }
             if promo > 0 { bizLedger(-promo, .storeEvents, "League promo cards · \(s.name)") }
             record.revenue += fees
             record.costs += promo
             line = "\(players) players came to the \(kind.name) at \(s.name). You gave each one a promo card."
             if fees > 0 { line += " Entry fees: \(money(fees))." }
+        }
+        if let cohost {
+            addPoints(shopContactID(cohost), Balance.cohostStanding)
+            line += " \(cohost.rawValue) co-hosted and gave its share of the prizes. Standing +\(Balance.cohostStanding)."
+            plan.cohostDay = nil
+            plan.cohostShop = nil
         }
         plan.afterglowPlayers = players
         plan.afterglowDay = today

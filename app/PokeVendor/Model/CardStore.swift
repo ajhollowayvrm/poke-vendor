@@ -632,6 +632,8 @@ extension GameStore {
         mean *= weatherTurnout(.walkIn(busy: s.location != .stripMall), day: day, noun: "shop").factor
         let event = eventTraffic(day: day)
         mean += event.tournament + event.league + event.glow
+        // Game shops send singles buyers (Model/ShopTies.swift).
+        mean += referralTraffic
         // Empty shelves turn people away. A full store draws a few more.
         let stock = storeStock
         mean *= min(1.2, 0.4 + Double(stock.cards.count + stock.sealed.count + consignedCount) / 50)

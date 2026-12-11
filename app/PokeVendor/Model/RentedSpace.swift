@@ -104,7 +104,9 @@ extension GameStore {
     /// Why the player cannot rent the space now, or nil.
     func rentBlock(_ spot: RentSpot) -> String? {
         if rental(spot) != nil { return "You rent it already" }
-        if case .showcase = spot, data.cardStore != nil { return "The shop does not rent a case to the competition" }
+        if case .showcase = spot, data.cardStore != nil, !shopTie(spot.host) {
+            return "With your own store, the shop rents a case to you at \(Balance.shopTieLevel.rawValue) standing"
+        }
         if location != .store(spot.host) { return "Go to \(spot.host.rawValue) to sign up" }
         if !canAfford(spot.rent) { return "You need \(money(spot.rent)) for the first 4 weeks" }
         return nil
@@ -242,12 +244,12 @@ extension GameStore {
         let today = data.day
         // The day that ended sets the traffic.
         let weekday = (today - 1) % 7
-        // A store owner loses the showcase: the shop does not rent to the competition.
+        // A store owner below Trusted loses the showcase: the shop rents to another store only at Trusted (Model/ShopTies.swift).
         if data.cardStore != nil {
-            for r in data.rentals { if case .showcase = r.spot {
+            for r in data.rentals { if case .showcase = r.spot, !shopTie(r.spot.host) {
                 let home = takeAllHome(r.spot)
                 data.rentals.removeAll { $0.spot == r.spot }
-                lines.append("\(r.spot.host.rawValue) ended \(r.spot.name): the shop does not rent to the competition. \(home) item\(home == 1 ? "" : "s") came home.")
+                lines.append("\(r.spot.host.rawValue) ended \(r.spot.name): the shop rents to another store only at \(Balance.shopTieLevel.rawValue). \(home) item\(home == 1 ? "" : "s") came home.")
             } }
         }
         // The rent on its day. An unpaid rent ends the rental, and the items come home.

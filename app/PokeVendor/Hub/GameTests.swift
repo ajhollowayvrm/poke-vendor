@@ -149,6 +149,7 @@ final class GameTests {
         timed("storeContacts", storeContacts)
         timed("storeAttention", storeAttention)
         timed("storeCaseAtShow", storeCaseAtShow)
+        timed("shopTies", shopTies)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
         print("TEST TIMES (ms/checks): " + times.joined(separator: ", "))
@@ -1444,11 +1445,14 @@ final class GameTests {
               "an unpaid rent did not end the rental and bring the items home")
         GameStore.forceRentalSale = nil
         GameStore.forceRentalTheft = nil
-        // A store owner cannot rent a showcase. The booth stays open to them.
+        // A store owner rents a showcase only at Trusted (docs/63-store-ties.md). The booth stays open to them.
         store.addTestCash(5_000)
         store.testOpenCardStore(.stripMall, term: 1)
         store.data.location = .store(.castle)
-        check(store.rentBlock(spot) != nil, "a store owner could rent a showcase")
+        store.data.shops[LocalStore.castle.rawValue] = ShopState()
+        check(store.rentBlock(spot) != nil, "a store owner below Trusted could rent a showcase")
+        store.data.shops[LocalStore.castle.rawValue]?.points = 60
+        check(store.rentBlock(spot) == nil, "a store owner at Trusted could not rent a showcase")
         store.data.location = .store(.antiqueMall)
         check(store.rentBlock(.booth) == nil, "a store owner could not rent the booth")
         store.data.location = nil
@@ -1839,6 +1843,84 @@ final class GameTests {
         other.openTable()
         check(store.storeShowcaseCards.contains { $0.id == id }, "store case: the store showcase left for a table that is not a show")
         store.returnStoreLoans()
+    }
+
+    /// Shop to shop (docs/63-store-ties.md, part 5): the Trusted rule for consignment, referrals, the swap, a co-hosted
+    /// event, and the emergency case.
+    private func shopTies() {
+        fresh()
+        store.data.jobIndex = nil
+        openTestStore()
+        let castle = LocalStore.castle
+        func points(_ p: Int) { var st = store.shop(castle); st.points = p; store.data.shops[castle.rawValue] = st }
+        // Consignment: Trusted with a store. Below it, a consigned card comes home.
+        points(59)
+        check(!store.canConsign(at: castle), "a store owner below Trusted could consign")
+        points(60)
+        check(store.canConsign(at: castle), "a store owner at Trusted could not consign")
+        if let print = prismatic.first {
+            store.addTestCard(print)
+            let today = store.day
+            if let i = store.data.raw.indices.last {
+                store.data.raw[i].status = .consigned(Consignment(shop: castle, price: 10, cut: 0.12, dayListed: today, sellDay: nil))
+            }
+            points(40)
+            _ = store.shopTiesEndDay()
+            if case .arriving? = store.data.raw.last?.status {} else { check(false, "a consignment below Trusted did not end") }
+        }
+        // Referrals: at the shop, at Trusted. They add store customers, and each week standing and awareness.
+        points(60)
+        store.data.location = .store(castle)
+        let before = store.expectedCustomers(day: store.day)
+        store.setReferrals(castle, on: true)
+        check(store.referringShops == [castle] && store.expectedCustomers(day: store.day) > before, "the referrals added no customers")
+        store.data.day = (store.day / 7 + 1) * 7
+        let aware = store.business.awareness
+        _ = store.shopTiesEndDay()
+        check(store.shop(castle).points == 60 + Balance.referralStanding && store.business.awareness > aware, "a referral week gave no standing or awareness")
+        points(50)
+        _ = store.shopTiesEndDay()
+        check(store.shop(castle).referrals == nil, "the referrals stayed on below Trusted")
+        // The swap: store sealed stock for store credit at market, up to the weekly room.
+        points(60)
+        if let item = store.addTestProduct("565630") {
+            store.stockStore([item.id])
+            let value = ShowSession.round(store.seenPrice(of: item))
+            let credit = store.shop(castle).credit
+            if value <= Balance.swapWeekTrusted {
+                check(store.swapToShop(item.id, at: castle) == nil && store.sealedItem(item.id) == nil
+                      && abs(store.shop(castle).credit - credit - value) < 0.01
+                      && abs(store.swapLeft(castle) - (Balance.swapWeekTrusted - value)) < 0.01, "the swap did not give credit")
+            }
+        }
+        // A co-hosted event at Friend: more players, half the prizes from the shop, and standing after it.
+        points(90)
+        guard var s = store.cardStore else { return check(false, "shop ties: no store") }
+        s.fixtures.append(.playTables)
+        s.openDay = store.day
+        s.openDays = Array(0..<7)
+        var plan = s.eventPlan
+        plan.tournamentOn = true
+        s.events = plan
+        store.data.cardStore = s
+        check(store.cohostBlock(castle) == nil, "a Friend shop could not co-host: \(store.cohostBlock(castle) ?? "")")
+        store.cohost(castle)
+        if let day = store.cardStore?.eventPlan.cohostDay, var shopState = store.cardStore {
+            store.data.day = day
+            var record = StoreDay(day: day)
+            let lines = store.runStoreEvents(&shopState, record: &record, worked: 4, today: day)
+            check(store.shop(castle).points >= 90 + Balance.cohostStanding - 1 && lines.contains { $0.contains("co-hosted") }
+                  && shopState.eventPlan.cohostDay == nil, "the co-hosted event gave no standing")
+        } else { check(false, "the co-host set no day") }
+        // The emergency case: hot product only, once each 14 days.
+        if let offer = store.shopCaseOffers.first {
+            store.data.businessCash = (store.data.businessCash ?? 0) + offer.casePrice * 3
+            let biz = store.businessCash
+            check(store.buyShopCase(offer, at: castle) == nil && store.businessCash < biz && store.data.sealed.last?.isCase == true,
+                  "the emergency case did not sell")
+            check(store.buyShopCase(offer, at: castle) != nil, "a second emergency case sold within the gap")
+        }
+        store.data.location = nil
     }
 
     private func whaleSaleByHand(_ session: ShowSession, _ id: UUID) {

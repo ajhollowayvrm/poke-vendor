@@ -14,8 +14,11 @@ extension Balance {
 
 @MainActor
 extension GameStore {
-    /// The game shops do not consign for a player who owns a store.
-    func canConsign(at shop: LocalStore) -> Bool { data.cardStore == nil && standing(shop).rank >= StandingLevel.regular.rank }
+    /// Consignment opens at Regular. A player who owns a store needs Trusted: the shop works with another store only
+    /// then (Model/ShopTies.swift).
+    func canConsign(at shop: LocalStore) -> Bool {
+        standing(shop).rank >= (data.cardStore == nil ? StandingLevel.regular : Balance.shopTieLevel).rank
+    }
 
     func consignCut(at shop: LocalStore) -> Double {
         standing(shop).rank >= StandingLevel.trusted.rank ? Balance.consignCutTrusted : Balance.consignCutRegular

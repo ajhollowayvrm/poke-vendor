@@ -73,6 +73,12 @@ struct ShopState: Codable, Hashable {
     var lastVisitDay = 0
     /// Money spent toward the next standing point (+1 for each $50).
     var spendTowardPoint = 0.0
+    /// Shop to shop, with the player's store (Model/ShopTies.swift). Optional, so an older save still loads.
+    var referrals: Bool?
+    var swapWeek: Int?
+    var swapUsed: Double?
+    var lastCohostDay: Int?
+    var lastCaseDay: Int?
 }
 
 enum StandingLevel: String, Codable {

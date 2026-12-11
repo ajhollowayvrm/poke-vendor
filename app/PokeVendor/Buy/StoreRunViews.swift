@@ -493,6 +493,7 @@ struct ShopView: View {
                 BuyInBox(shop: shop, useCredit: useCredit)
                 ConsignBox(shop: shop)
                 RentalBox(spot: .showcase(shop))
+                ShopTiesBox(shop: shop)
                 DetailBox(title: "Display case ·\u{00A0}changes weekly") {
                     Toggle("Use store credit first", isOn: $useCredit).font(.subheadline)
                     PayWithCardToggle()
@@ -613,7 +614,7 @@ struct ConsignBox: View {
                 Button("Consign cards") { sheet = true }
                     .buttonStyle(.borderedTap)
             } else if store.cardStore != nil {
-                Text("We don't consign for the competition. Close your store and the case opens again.").font(.caption).foregroundStyle(Theme.muted)
+                Text("With your own store, the shop consigns for you at \(Balance.shopTieLevel.rawValue) standing (60 points).").font(.caption).foregroundStyle(Theme.muted)
             } else {
                 Text("Consignment opens at Regular standing (30 points).").font(.caption).foregroundStyle(Theme.muted)
             }
