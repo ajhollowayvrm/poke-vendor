@@ -3302,6 +3302,24 @@ final class GameTests {
                   && showSession.minute >= before + stop, "the stop at the unit did not cost time or take the box out")
         }
 
+        // The store stocks from the unit: the stock pick adds a visit to the unit. With no time for one, the item stays.
+        openTestStore()
+        store.data.jobIndex = nil
+        store.data.hour = 10
+        check(store.moveToStorage([box.id]) == 1, "the box did not go into the unit for the store test")
+        store.data.storage.visitDay = -1
+        check(store.storageStockable.sealed.contains { $0.id == box.id } && store.canStock([box.id]), "the store did not offer a stored item")
+        let hourBefore = store.data.hour
+        check(store.stockStore([box.id]) == 1 && GameStore.isInStore(store.sealedItem(box.id)?.status) && store.atStorageToday
+              && store.data.hour >= hourBefore + Balance.storageVisitHours - 0.01, "stocking from the unit did not visit the unit")
+        store.takeBackFromStore([box.id])
+        check(store.moveToStorage([box.id]) == 1, "the box did not go back into the unit")
+        store.data.storage.visitDay = -1
+        store.data.hour = Balance.lateNightLimit
+        check(store.storageStockNote([box.id])?.blocked == true && store.stockStore([box.id]) == 0
+              && store.sealedItem(box.id)?.status == .inStorage, "a stored item went to the store with no time for a visit")
+        store.data.hour = 10
+
         // The clutter fee: each space over the limit costs the fee each night.
         store.data.storage = StorageState()
         let limit = store.homeSpaceLimit ?? 0

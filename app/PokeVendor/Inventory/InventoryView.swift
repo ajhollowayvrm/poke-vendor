@@ -797,6 +797,10 @@ struct ItemActions<Extra: View>: View {
             if let note = storeRoomNote {
                 Text(note).font(.caption).foregroundStyle(Theme.orange)
             }
+            // "To store" from the storage unit adds a stop at the unit (Model/CardStore.swift).
+            if store.cardStore != nil, let note = store.storageStockNote(ids) {
+                Text(note.text).font(.caption).foregroundStyle(note.blocked ? Theme.orange : Theme.muted)
+            }
             if let note = recordNote {
                 Text("Record & Rip: \(note)").font(.caption).foregroundStyle(Theme.muted)
             }

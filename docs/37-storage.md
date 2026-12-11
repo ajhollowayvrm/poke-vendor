@@ -47,6 +47,12 @@ The hub row **Storage** shows the home space and the unit.
   on to the show, less the direct drive, plus 15 minutes to load. When the load leaves the car, the clock moves by the
   stop, the items come out of the unit (`takeOutForShow`), the stop counts as the day's visit, and sold orders ship.
   Unsold items go home after the show.
+- **Stock the store from the unit** (AJ, 2026-12-11). With a store, the Stock the shelves sheet also lists the items
+  in the unit (no online listing, not on hold), tagged IN STORAGE. The Inventory "To store" tile takes them too, and on
+  a visit day the unit list has a "To store" button. A pick from the unit needs a visit to the unit today: without one,
+  "Put in the store" makes the visit first (the drive and 15 minutes, `visitStorage`). The visit counts as the day's
+  visit, so sold orders ship. With no time left for a visit, the items stay in the unit and the sheet says why. The
+  home items go in as before.
 - **A long-term hold in the unit.** An item can be on hold in the unit (`.onHold(stored: true)`). A stored item can go
   on hold, and an item on hold at home can move in. It stays on hold: no sale path offers it. Leaving the hold keeps it
   in the unit. The Storage screen lists the holds in the unit in **Long-term holds**, with the day, the price paid, the

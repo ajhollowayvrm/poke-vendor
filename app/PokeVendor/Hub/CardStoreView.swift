@@ -363,7 +363,8 @@ struct CardStoreView: View {
             HStack(spacing: 8) {
                 Button { stocking = true } label: { Text("Stock the shelves").frame(maxWidth: .infinity) }
                     .primaryButton()
-                    .disabled(store.stockable.cards.isEmpty && store.stockable.sealed.isEmpty)
+                    .disabled(store.stockable.cards.isEmpty && store.stockable.sealed.isEmpty
+                              && store.storageStockable.cards.isEmpty && store.storageStockable.sealed.isEmpty)
                 Button {
                     selectingShelf.toggle()
                     shelfPick = []
@@ -930,8 +931,17 @@ struct StockShelvesSheet: View {
     @State private var picked: Set<UUID> = []
 
     var body: some View {
-        let stockable = store.stockable
-        let items = store.showItems(stockable).sorted(byKey: \.quoted, by: >)
+        let home = store.stockable
+        // Items in the storage unit can come too, with a stop at the unit (Model/Storage.swift).
+        let unit = store.storageStockable
+        let stockable = (cards: home.cards + unit.cards, sealed: home.sealed + unit.sealed)
+        let unitIDs = Set(unit.cards.map(\.id) + unit.sealed.map(\.id))
+        let items = store.showItems(stockable).map { item in
+            var one = item
+            if unitIDs.contains(item.id) { one.fromStorage = true }
+            return one
+        }.sorted(byKey: \.quoted, by: >)
+        let unitNote = store.storageStockNote(picked)
         let stock = store.storeStock
         let cardRoom = max(0, store.storeCardSlots - store.storeCardsUsed)
         let room = store.sealedRoom(stock.sealed)
@@ -951,6 +961,11 @@ struct StockShelvesSheet: View {
                         Text("Room for \(cardRoom) card\(cardRoom == 1 ? "" : "s") and \(sealedRoom) sealed item\(sealedRoom == 1 ? "" : "s")\(room.display > 0 ? " (\(room.display) on the pack display, for loose packs only)" : "")\(store.hasBackRoom ? ", and \(caseRoom) case\(caseRoom == 1 ? "" : "s") in the back room" : ""). PC items, master set cards, listed items, and known fakes stay home.")
                             .font(.subheadline)
                             .foregroundStyle(Theme.muted)
+                        if let unitNote {
+                            Text(unitNote.text).font(.caption).foregroundStyle(unitNote.blocked ? Theme.orange : Theme.muted)
+                        } else if !unitIDs.isEmpty, !store.atStorageToday {
+                            Text("Items marked IN STORAGE are in your unit. Picking one adds a stop at the unit.").font(.caption).foregroundStyle(Theme.muted)
+                        }
                         if pickedCards > cardRoom || pickedSealed > sealedFits || pickedCases > caseRoom {
                             Text("Not everything fits. The dearest cards go in first.").font(.caption).foregroundStyle(Theme.orange)
                         }

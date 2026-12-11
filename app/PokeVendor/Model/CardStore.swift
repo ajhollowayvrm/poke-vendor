@@ -468,6 +468,31 @@ extension GameStore {
         return (stock.cards.filter { !$0.isKnownFake && !$0.pc }, stock.sealed.filter { !$0.isKnownFake && !$0.pc && (room || !$0.isCase) })
     }
 
+    /// The items in the storage unit that can go in the store: the same items a show can take from the unit, less the
+    /// PC items and the known fakes. A case needs the back room. Stocking one needs a visit to the unit today
+    /// (Model/Storage.swift).
+    var storageStockable: (cards: [OwnedCard], sealed: [SealedItem]) {
+        guard data.cardStore != nil, storageSize != nil else { return ([], []) }
+        let unit = storageLoanable
+        let room = hasBackRoom
+        return (unit.cards.filter { !$0.isKnownFake && !$0.pc }, unit.sealed.filter { !$0.isKnownFake && !$0.pc && (room || !$0.isCase) })
+    }
+
+    /// The IDs in `ids` of items that wait in the storage unit.
+    func storedIDs(_ ids: Set<UUID>) -> Set<UUID> {
+        ids.filter { id in (card(id)?.status ?? sealedItem(id)?.status) == .inStorage }
+    }
+
+    /// What a stock pick from the unit costs, or why it cannot come. Nil: the pick has no item from the unit, or the
+    /// player was at the unit today.
+    func storageStockNote(_ ids: Set<UUID>) -> (text: String, blocked: Bool)? {
+        let stored = storedIDs(ids).count
+        guard stored > 0, !atStorageToday else { return nil }
+        if let block = visitBlock { return ("\(stored) item\(stored == 1 ? "" : "s") from the storage unit stay there: \(block)", true) }
+        let drive = location == .storage ? "" : "\(driveNote(to: .storage)) + "
+        return ("Items marked IN STORAGE need a stop at your unit first: \(drive)\(Int(Balance.storageVisitHours * 60)) min.", false)
+    }
+
     /// A raw card worth keeping for grading, by what the player can see: Near Mint wear, a front that reads centered
     /// (with the player's centering tool), and a PSA 10 price of at least Balance.gradeKeepPSA10.
     func keepForGrading(_ c: OwnedCard) -> Bool {
@@ -516,9 +541,10 @@ extension GameStore {
         let cardRoom = storeCardSlots - storeCardsUsed
         var room = sealedRoom(stock.sealed)
         let caseRoom = backRoomCapacity - backRoomCases.count
-        let pick = stockable
-        let cards = pick.cards.filter { ids.contains($0.id) }
-        let sealed = pick.sealed.filter { ids.contains($0.id) }
+        // Items at home and items in the storage unit (Model/Storage.swift).
+        let home = stockable, unit = storageStockable
+        let cards = (home.cards + unit.cards).filter { ids.contains($0.id) }
+        let sealed = (home.sealed + unit.sealed).filter { ids.contains($0.id) }
         let cardIDs = Set(cards.sorted { $0.market > $1.market }.map(\.id).prefix(max(0, cardRoom)))
         // Units use the shelf room. Cases use the back room.
         let unitIDs = sealed.filter { !$0.isCase && room.take($0) }.map(\.id)
@@ -526,10 +552,19 @@ extension GameStore {
         return (cardIDs, Set(unitIDs + caseIDs), cards.count + sealed.count)
     }
 
+    /// True when at least one of `ids` fits in the store now.
+    func canStock(_ ids: Set<UUID>) -> Bool {
+        let plan = stockPlan(ids)
+        return !plan.cards.isEmpty || !plan.sealed.isEmpty
+    }
+
     /// Puts items in the store, up to the room in the cases and on the shelves. Returns how many went in.
     @discardableResult
     func stockStore(_ ids: Set<UUID>) -> Int {
-        let plan = stockPlan(ids)
+        var plan = stockPlan(ids)
+        // An item from the storage unit needs a visit to the unit today. Without the time for one, it stays there.
+        let fromUnit = storedIDs(plan.cards.union(plan.sealed))
+        if !fromUnit.isEmpty, !atStorageToday, !visitStorage() { plan = stockPlan(ids.subtracting(storedIDs(ids))) }
         let cardIDs = plan.cards, sealedIDs = plan.sealed
         let placed = ItemStatus.inStore(since: data.day)
         for i in data.raw.indices where cardIDs.contains(data.raw[i].id) { data.raw[i].status = placed }
@@ -540,7 +575,8 @@ extension GameStore {
         }
         let count = cardIDs.count + sealedIDs.count
         guard count > 0 else { return 0 }
-        log("Put \(count) item\(count == 1 ? "" : "s") in \(data.cardStore?.name ?? "the store").")
+        let unitCount = fromUnit.intersection(cardIDs.union(sealedIDs)).count
+        log("Put \(count) item\(count == 1 ? "" : "s") in \(data.cardStore?.name ?? "the store")\(unitCount > 0 ? ", \(unitCount) from the storage unit" : "").")
         save()
         return count
     }
