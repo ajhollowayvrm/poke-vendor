@@ -78,8 +78,9 @@ extension Balance {
 
 @MainActor
 extension GameStore {
-    /// Reputation tier plus follower tier, 0 to 8. Followers count only with an account.
-    var notoriety: Int { reputationTier + (hasAccount ? followerTier : 0) }
+    /// Reputation tier plus follower tier plus the store's part, 0 to 10. Followers count only with an account. The store
+    /// adds 1 at Local favorite and 2 at Destination store (Model/StoreAttention.swift).
+    var notoriety: Int { reputationTier + (hasAccount ? followerTier : 0) + storeNotoriety }
 
     var openMessages: [DirectMessage] {
         data.messages.filter { !$0.answered && $0.expiresDay >= data.day }.sorted { $0.day > $1.day }

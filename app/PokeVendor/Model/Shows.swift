@@ -1607,6 +1607,11 @@ final class ShowSession {
         if show?.promoted == true { mean *= Balance.showPromoVisitorBonus }
         if show?.goodSpot == true { mean *= Balance.goodSpotBonus }
         if tableGear, store.hasUpgrade(.lightBar) { mean *= Balance.lightBarFactor }
+        // The store name on a show table draws people, and they learn about the store (Model/StoreAttention.swift).
+        if venue.isShow, venue.tableRules, store.data.cardStore != nil {
+            mean *= store.storeShowDraw
+            if minute < closeMinute { store.noteShowForStore(regional: show?.size == .regional) }
+        }
         // The weather moves the turnout, and the day's report says why. The own store counts it in its customers already.
         if venue.visitorsMean > 0 {
             let place: WeatherPlace = venue.outdoor == true ? .outdoor : venue.kind == .store ? .walkIn(busy: store.data.cardStore?.location != .stripMall) : .planned

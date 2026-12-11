@@ -309,6 +309,10 @@ struct NewPostSheet: View {
                         if !shows.isEmpty {
                             Button(PostType.showPromo.rawValue) { type = .showPromo }
                         }
+                        // The next event at the player's store (Model/StoreAttention.swift).
+                        if store.storeEventSubject != nil {
+                            Button(PostType.storeEvent.rawValue) { type = .storeEvent }
+                        }
                         if store.activeDeal != nil {
                             Button(PostType.sponsored.rawValue) { type = .sponsored }
                         }
@@ -349,6 +353,10 @@ struct NewPostSheet: View {
                     Section("Confirm") {
                         Text(t.rawValue).font(.headline)
                         if let subject { Text(subject.name) }
+                        if t == .storeEvent, let event = store.storeEventSubject {
+                            Text(event)
+                            Text("More players come to that event.").font(.caption).foregroundStyle(Theme.muted)
+                        }
                         if let show {
                             Text(show.name)
                             Text("More people come to your table at that show. Book a table there to make it count.")
@@ -371,7 +379,7 @@ struct NewPostSheet: View {
                                 result = subject.flatMap { store.startGiveaway($0.id) }
                                 return
                             }
-                            result = store.post(t, subject: subject?.name ?? show?.name, value: subject?.value ?? 0,
+                            result = store.post(t, subject: subject?.name ?? show?.name ?? (t == .storeEvent ? store.storeEventSubject : nil), value: subject?.value ?? 0,
                                                 saleCardID: t == .forSale ? subject?.id : nil,
                                                 salePrice: t == .forSale ? salePrice : nil, showID: show?.id)
                         }

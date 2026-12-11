@@ -147,6 +147,7 @@ final class GameTests {
         timed("contactIntros", contactIntros)
         timed("contactVisits", contactVisits)
         timed("storeContacts", storeContacts)
+        timed("storeAttention", storeAttention)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
         print("TEST TIMES (ms/checks): " + times.joined(separator: ", "))
@@ -227,6 +228,49 @@ final class GameTests {
         let touched = store.data.contacts.filter { $0.id.hasPrefix("d") && $0.lastTouchDay == store.day }.count
         check(touched > 15 && touched < 45, "the clerk-day drop-ins are off: \(touched) of 60")
         check(abs(store.storeIntroBonus - Balance.storeIntroStep) < 0.0001, "a new store did not add to the introduction luck")
+    }
+
+    /// A store brings attention (docs/63-store-ties.md, part 3): notoriety by level, weekly reputation, show draw and
+    /// awareness, social reach, and the store event post.
+    private func storeAttention() {
+        fresh()
+        check(store.storeShowDraw == 1 && store.storeSocialFactor == 1 && store.storeNotoriety == 0, "the attention factors work with no store")
+        openTestStore()
+        let before = store.notoriety
+        check(store.storeNotoriety == 0 && abs(store.storeShowDraw - 1.05) < 0.0001 && abs(store.storeSocialFactor - 1.1) < 0.0001,
+              "a new store has the wrong attention factors")
+        store.updateBusiness { $0.xp = Balance.levelLocalFavoriteXP }
+        check(store.notoriety == before + 1 && abs(store.storeShowDraw - 1.10) < 0.0001, "a Local favorite store added no notoriety")
+        // A good week earns reputation. A weak one does not.
+        store.updateBusiness { b in
+            b.awareness = 40
+            b.reviews = (0..<20).map { _ in StoreReview(day: 0, stars: 5, text: "Great") }
+        }
+        check(store.storeWeekReputation() == nil, "a store that few people know earned reputation")
+        store.updateBusiness { $0.awareness = 60 }
+        let rep = store.data.reputation
+        check(store.storeWeekReputation() != nil && store.data.reputation == rep + Balance.storeRepWeekly, "a good store week earned no reputation")
+        // A show day with a table raises the store's awareness, once each day.
+        let aware = store.business.awareness
+        check(store.noteShowForStore(regional: false) != nil && abs(store.business.awareness - aware - Balance.storeShowAwareness) < 0.0001
+              && store.noteShowForStore(regional: false) == nil, "a show day did not raise the awareness once")
+        // A store event post: the next event gets the promo day.
+        guard var s = store.cardStore else { return check(false, "no test store") }
+        s.fixtures.append(.playTables)
+        s.openDay = store.day
+        s.openDays = Array(0..<7)
+        var plan = s.eventPlan
+        plan.tournamentOn = true
+        s.events = plan
+        store.data.cardStore = s
+        if let next = store.nextStoreEvent {
+            store.promoteStoreEvent()
+            check(store.cardStore?.eventPlan.promoDay == next.day && next.kind == .tournament, "the store event post set no promo day")
+        } else { check(false, "the store has no next event") }
+        // A legacy store keeps the old rules: no show awareness and no weekly reputation.
+        store.updateBusiness { $0.legacy = true }
+        store.data.day += 1
+        check(store.noteShowForStore(regional: true) == nil && store.storeWeekReputation() == nil, "a legacy store got a new factor")
     }
 
     /// Contacts expansion, phase 1: specialty, influence, circles, the rip & shipper, the roster limit, the quiet rule, and

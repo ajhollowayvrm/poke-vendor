@@ -13,6 +13,8 @@ enum PostType: String, Codable, CaseIterable, Hashable {
     case short = "Short"
     /// A reply to a callout (docs/35-callouts.md). It posts from the reply sheet, not from the new post sheet.
     case response = "Response"
+    /// A post about the next event at the player's store (Model/StoreAttention.swift). It needs no item.
+    case storeEvent = "Store event"
     /// A giveaway of one item (docs/58-social-giveaway.md). It posts from its own picker, then runs for days.
     case giveaway = "Giveaway"
 
@@ -166,7 +168,7 @@ extension GameStore {
         case .hotTake: Double.random(in: 0.4...1.5)
         case .forSale: 0.5 + min(1.2, log10(value + 1) * 0.5)
         case .sponsored: 0.8
-        case .showPromo: 0.9
+        case .showPromo, .storeEvent: 0.9
         case .stream, .short, .response: 1.0
         // People want a free item: a bigger prize draws more (docs/58-social-giveaway.md).
         case .giveaway: 1.2 + min(2.0, log10(value + 1) * 0.8)
@@ -179,8 +181,9 @@ extension GameStore {
     func post(_ type: PostType, subject: String?, value: Double, saleCardID: UUID? = nil, salePrice: Double? = nil,
               showID: UUID? = nil, reachFactor: Double = 1, gainFactor: Double = 1) -> SocialPost? {
         guard hasAccount else { return nil }
-        // A creator's feature lifts the next post (Model/Introductions.swift).
-        let reachFactor = reachFactor * (data.perks.creatorBoost ?? 1)
+        // A creator's feature lifts the next post (Model/Introductions.swift). A store adds reach (Model/StoreAttention.swift).
+        let storeFactor = storeSocialFactor
+        let reachFactor = reachFactor * (data.perks.creatorBoost ?? 1) * storeFactor
         if data.perks.creatorBoost != nil {
             data.perks.creatorBoost = nil
             log("A creator featured your post.")
@@ -200,7 +203,7 @@ extension GameStore {
         // Only the first posts of a day gain followers, and one post gains a small share of the audience. A viral post gains more.
         let postsToday = s.posts.filter { $0.day == today }.count
         let gainLimit = max(Balance.postGainFloor, Double(s.followers) * Balance.postGainShare) * (luck >= 5 ? Balance.postViralGain : 1)
-            * gainFactor
+            * gainFactor * storeFactor
         let gain = postsToday >= Balance.postsWithGain ? 0 : min(gainLimit, Double(views) * gainRate)
         let change = Int(gain.rounded()) - (s.burnout > 0.8 ? Int(Double(s.followers) * 0.01) : 0)
         let likes = Int(Double(views) * Double.random(in: 0.04...0.12) * min(2, quality))
@@ -228,6 +231,8 @@ extension GameStore {
         if type == .showPromo, let showID, let i = data.shows.firstIndex(where: { $0.id == showID }) {
             data.shows[i].promoted = true
         }
+        // A store event post: more players at that event (Model/StoreAttention.swift).
+        if type == .storeEvent { promoteStoreEvent() }
         // Follower tier 4: a post about a card moves its price for a week (docs/04).
         if followerTier >= 4, type == .pullReveal || type == .collectionFlex, let subject, value > 0 {
             data.priceBoosts[subject] = data.day + Balance.priceBoostDays

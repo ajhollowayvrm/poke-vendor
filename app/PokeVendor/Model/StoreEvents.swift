@@ -33,6 +33,8 @@ struct StoreEvents: Codable, Hashable {
     /// The players at the last event. They keep coming in for a few days.
     var afterglowPlayers = 0
     var afterglowDay = -100
+    /// The event day that a post promoted (Model/StoreAttention.swift). Nil: none.
+    var promoDay: Int?
 }
 
 extension CardStoreState {
@@ -183,6 +185,8 @@ extension GameStore {
         if kind == .tournament, isEventStore { players = Int((Double(players) * Balance.eventStorePlayers).rounded()) }
         // A manager runs a better event (Model/StoreStaff.swift).
         if hasManager { players = Int((Double(players) * Balance.managerEventPlayers).rounded()) }
+        // A post about the event brings more players (Model/StoreAttention.swift).
+        if plan.promoDay == today { players = Int((Double(players) * Balance.storeEventPromoPlayers).rounded()) }
         // A rival's tournament on the same night (Model/StoreFloor.swift).
         if kind == .tournament, eventClash { players = Int((Double(players) * Balance.eventClashPlayers).rounded()) }
         noteEventForStatus(kind, players: players)

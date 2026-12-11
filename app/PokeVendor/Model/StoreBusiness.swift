@@ -137,6 +137,8 @@ struct BusinessState: Codable, Hashable {
     var pulls: [Pull]?
     /// The day of the last stock count (Model/StoreStaff.swift). Nil: no count yet.
     var lastCountDay: Int?
+    /// The last show day that raised the store's awareness (Model/StoreAttention.swift). Nil: none.
+    var lastShowDay: Int?
 
     init() {}
 
@@ -167,6 +169,7 @@ struct BusinessState: Codable, Hashable {
         absentDay = try c.decodeIfPresent(Int.self, forKey: .absentDay)
         pulls = try c.decodeIfPresent([Pull].self, forKey: .pulls)
         lastCountDay = try c.decodeIfPresent(Int.self, forKey: .lastCountDay)
+        lastShowDay = try c.decodeIfPresent(Int.self, forKey: .lastShowDay)
     }
 
     /// The rating: the last reviews, with a prior of a few 4-star reviews, so one bad review does not sink a new store.
@@ -311,7 +314,11 @@ extension GameStore {
         }
         // A clerk whose notice ended leaves. Then the staff week: morale and quits.
         lines += staffNoticeEnd(storeName: s.name)
-        if (today - s.leaseDay) % 7 == 6 { lines += staffWeekEnd(storeName: s.name, openDays: s.openDays.count) }
+        if (today - s.leaseDay) % 7 == 6 {
+            lines += staffWeekEnd(storeName: s.name, openDays: s.openDays.count)
+            // A good store week earns reputation (Model/StoreAttention.swift).
+            if let line = storeWeekReputation() { lines.append(line) }
+        }
         // Store XP and the level.
         let before = storeLevel
         let rating = business.rating
