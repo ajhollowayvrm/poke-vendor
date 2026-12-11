@@ -802,6 +802,9 @@ struct ShowItem: Identifiable, Hashable, Codable {
     var isVintage: Bool { Balance.vintageSets.contains(setSlug) || Balance.olderSets.contains(setSlug) }
     /// Store stock at a show or a meet: it goes back to the store unsold, and its sale pays the business (Model/StoreLoans.swift).
     var fromStore = false
+    /// True: the item waits in the storage unit. Packing it adds a stop at the unit on the way (Model/Storage.swift).
+    /// Optional, so a show saved by an older build still loads.
+    var fromStorage: Bool? = nil
     /// A raw card with a penny sleeve takes no handling wear. Nil means no sleeve (optional, so old saves still load).
     var sleeved: Bool? = nil
     /// The quote of the item as a share of its market, set when the item goes on the table. Nil with the quotes off
@@ -1395,7 +1398,31 @@ final class ShowSession {
         // Store stock can come too (Model/StoreLoans.swift). It leaves the shelf when the load leaves the car.
         let stock = store.showStock
         let shop = store.storeLoanable
-        return store.showItems((stock.cards + shop.cards, (stock.sealed + shop.sealed).filter { !store.bannedAtShow($0, show: show) }))
+        let items = store.showItems((stock.cards + shop.cards, (stock.sealed + shop.sealed).filter { !store.bannedAtShow($0, show: show) }))
+        // At a card show, the player can stop at the storage unit on the way. Only at the first setup: after the load
+        // leaves the car, the items that came are at hand, and the rest stay in the unit.
+        guard venue.isShow, phase == .setup, !packed, !opened else { return items }
+        let unit = store.storageLoanable
+        let stored = store.showItems((unit.cards, unit.sealed.filter { !store.bannedAtShow($0, show: show) })).map { item in
+            var one = item
+            one.fromStorage = true
+            return one
+        }
+        return items + stored
+    }
+
+    /// The clock moves by a stop on the way to the show.
+    func passStop(_ minutes: Double) { minute = min(closeMinute, minute + minutes) }
+
+    /// The minutes of a stop at the storage unit on the way, when the load has an item from the unit: the drive from
+    /// home to the unit and on to the show, less the direct drive, plus the time to load. Nil: no stop.
+    func storageStop(_ items: [ShowItem]) -> Double? {
+        guard items.contains(where: { $0.fromStorage == true && bring.contains($0.id) }) else { return nil }
+        let place = venue.kind == .show ? Place.show(show?.size ?? .small) : .home
+        let hour = venue.open
+        let via = store.drive(from: .home, to: .storage, hour: hour).minutes + store.drive(from: .storage, to: place, hour: hour).minutes
+        let direct = store.drive(from: .home, to: place, hour: hour).minutes
+        return (max(0, via - direct) + Balance.storageVisitHours * 60).rounded()
     }
 
     /// True when this show bans sealed product that is for sale at retail now.
@@ -1443,8 +1470,9 @@ final class ShowSession {
     private func defaultLoad() -> Set<UUID> {
         let items = loadItems
         let last = Set(store.data.lastLoadout)
-        let load = filled([], from: items.filter { last.contains($0.id.uuidString) })
-        return load.isEmpty ? filled([], from: items.filter { !$0.pc && !$0.fromStore }) : load
+        // An item in the storage unit never comes by default: it adds a stop on the way.
+        let load = filled([], from: items.filter { last.contains($0.id.uuidString) && $0.fromStorage != true })
+        return load.isEmpty ? filled([], from: items.filter { !$0.pc && !$0.fromStore && $0.fromStorage != true }) : load
     }
 
     /// A walk-in's bag: the last bag, less what is gone. The first time, the bag is empty.
@@ -1483,8 +1511,9 @@ final class ShowSession {
 
     func fillBring() {
         guard !packed else { return }
-        // Fill never adds a PC item. The player packs PC items one at a time.
-        bring = venue.limitsLoad ? filled(bring, from: loadItems.filter { !$0.pc }) : Set(stockItems.filter { !$0.pc }.map(\.id))
+        // Fill never adds a PC item or an item from the storage unit. The player packs them one at a time.
+        bring = venue.limitsLoad ? filled(bring, from: loadItems.filter { !$0.pc && $0.fromStorage != true })
+                                 : Set(stockItems.filter { !$0.pc && $0.fromStorage != true }.map(\.id))
     }
 
     func clearBring() { bring = [] }
@@ -2985,9 +3014,10 @@ final class ShowSession {
     func walkFloor() {
         // A walk-in leaves the car with the bag. The game keeps it for the next walk-in.
         if phase == .setup, !hasTable, venue.limitsLoad { store.data.lastBag = Array(bring).map(\.uuidString) }
-        // The load leaves the car with the player. Back at the setup, it can only get smaller.
-        if phase == .setup, venue.limitsLoad { packed = true }
+        // The load leaves the car with the player. Back at the setup, it can only get smaller. The load departs first,
+        // so a stop at the storage unit still sees the items from the unit.
         if phase == .setup { departLoad() }
+        if phase == .setup, venue.limitsLoad { packed = true }
         visitor = nil
         openVendorID = nil
         phase = isOver ? .summary : .floor

@@ -71,7 +71,14 @@ extension ShowSession {
     /// The load leaves the car: the packed store items leave the shelf.
     func departLoad() {
         guard venue.kind != .store else { return }
-        let ids = Set(stockItems.filter { $0.fromStore && bring.contains($0.id) }.map(\.id))
+        let items = stockItems
+        // Items from the storage unit: the stop at the unit costs its minutes, and the items come out (Model/Storage.swift).
+        if let stop = storageStop(items) {
+            let ids = Set(items.filter { $0.fromStorage == true && bring.contains($0.id) }.map(\.id))
+            store.takeOutForShow(ids, minutes: stop)
+            passStop(stop)
+        }
+        let ids = Set(items.filter { $0.fromStore && bring.contains($0.id) }.map(\.id))
         guard !ids.isEmpty else { return }
         store.lendToVisit(ids)
     }

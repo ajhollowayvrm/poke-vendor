@@ -211,7 +211,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `overlay-receipt` | Sale receipts | `Inventory/SaleReceiptView.swift:223` | Three sales | `-receipt` |
 | `overlay-receipt-loss` | Sale receipts, loss | `Inventory/SaleReceiptView.swift:223` | Three sales at a loss | `-receipt loss` |
 
-## Extra states (rip, show, stream stages) (39)
+## Extra states (rip, show, stream stages) (40)
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
@@ -225,6 +225,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `state-rip-live` | Rip, on a stream | `Rip/RipView.swift:19` | A pack with the live layer, torn | `-uifx rich -uirip pack -live -demo 0` |
 | `state-show-table` | Show day, the table with its first visitor | `Show/ShowDayView.swift:5` | A regional show, the table with its first visitor | `-uifx rich -uishow table` |
 | `state-show-buy` | Show day, a buyer | `Show/ShowDayView.swift:5` | A regional show, a buyer | `-uifx rich -uishow buy` |
+| `state-show-setup` | Show day, the setup with a stop at the storage unit | `Show/ShowDayView.swift:5` | A regional show, the setup with a stop at the storage unit | `-uifx rich -uishow setup` |
 | `state-show-sell` | Show day, a seller | `Show/ShowDayView.swift:5` | A regional show, a seller | `-uifx rich -uishow sell` |
 | `state-show-stash` | Show day, a seller's stash | `Show/ShowDayView.swift:5` | A regional show, a seller's stash | `-uifx rich -uishow stash` |
 | `state-show-trade` | Show day, a trader | `Show/ShowDayView.swift:5` | A regional show, a trader | `-uifx rich -uishow trade` |

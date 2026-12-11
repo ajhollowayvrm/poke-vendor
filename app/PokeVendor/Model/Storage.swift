@@ -294,6 +294,29 @@ extension GameStore {
         return .inStorage
     }
 
+    // MARK: - A stop at the unit on the way to a show
+
+    /// The items in the unit that can go to a show: stored, with no online listing. A hold or a sold order stays.
+    var storageLoanable: (cards: [OwnedCard], sealed: [SealedItem]) {
+        guard storageSize != nil else { return ([], []) }
+        return ((data.raw + data.slabs).filter { $0.status == .inStorage && $0.onlineListing == nil && !$0.isMissing },
+                data.sealed.filter { $0.status == .inStorage && $0.onlineListing == nil && !$0.isMissing })
+    }
+
+    /// The stop at the unit on the way to a show: the items come out and go with the player. Unsold, they go home.
+    /// The show session moves its own clock by `minutes`. A stop counts as the day's visit, so sold orders ship too.
+    func takeOutForShow(_ ids: Set<UUID>, minutes: Double) {
+        var count = 0
+        for i in data.raw.indices where ids.contains(data.raw[i].id) && data.raw[i].status == .inStorage { data.raw[i].status = nil; count += 1 }
+        for i in data.slabs.indices where ids.contains(data.slabs[i].id) && data.slabs[i].status == .inStorage { data.slabs[i].status = nil; count += 1 }
+        for i in data.sealed.indices where ids.contains(data.sealed[i].id) && data.sealed[i].status == .inStorage { data.sealed[i].status = nil; count += 1 }
+        guard count > 0 else { return }
+        data.storage.visitDay = data.day
+        shipStoredOrders()
+        log("Stopped at the storage unit on the way (\(Int(minutes)) min) and took \(count) item\(count == 1 ? "" : "s") to the show.")
+        save()
+    }
+
     // MARK: - Online listings from the unit
 
     nonisolated static func isSoldFromStorage(_ status: ItemStatus?) -> Bool {

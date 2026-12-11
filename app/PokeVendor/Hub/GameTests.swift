@@ -3286,6 +3286,22 @@ final class GameTests {
         store.data.jobIndex = nil
         check(store.visitStorage() && store.sealedItem(other.id) == nil, "a visit did not ship the sold order")
 
+        // At a card show, a stored item can come on the way: the stop costs time, and the item comes out of the unit.
+        check(store.moveToStorage([box.id]) == 1, "the box did not go back into the unit")
+        store.data.storage.visitDay = -1
+        let showVenue = Venue(kind: .show, name: "Test show", open: 10, close: 16, hours: 6, visitorsMean: 4, hasFloor: true, hasTable: true)
+        let showSession = ShowSession(venue: showVenue, store: store, vendors: [], regulars: [])
+        let fromUnit = showSession.loadItems.filter { $0.fromStorage == true }
+        check(fromUnit.contains { $0.id == box.id } && !showSession.bring.contains(box.id), "a stored item was not offered, or it came by default")
+        if let item = fromUnit.first(where: { $0.id == box.id }) {
+            showSession.toggleBring(item)
+            let stop = showSession.storageStop(showSession.loadItems) ?? 0
+            let before = showSession.minute
+            showSession.openTable()
+            check(stop >= Balance.storageVisitHours * 60 && store.sealedItem(box.id)?.status == nil && store.atStorageToday
+                  && showSession.minute >= before + stop, "the stop at the unit did not cost time or take the box out")
+        }
+
         // The clutter fee: each space over the limit costs the fee each night.
         store.data.storage = StorageState()
         let limit = store.homeSpaceLimit ?? 0

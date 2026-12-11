@@ -3003,6 +3003,22 @@
   "expect": "show:table|buy|-|-"
  },
  {
+  "id": "state-show-setup",
+  "group": "state",
+  "kind": "state",
+  "name": "Show day, the setup with a stop at the storage unit",
+  "src": "Show/ShowDayView.swift:5",
+  "state": "A regional show, the setup with a stop at the storage unit",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uishow",
+   "setup"
+  ],
+  "wait": 4,
+  "expect": "~Stop at your storage unit"
+ },
+ {
   "id": "state-show-sell",
   "group": "state",
   "kind": "state",

@@ -18,6 +18,7 @@ struct ItemLine: View {
                     if item.pc || item.showcase { Tag(text: item.showcase ? "SHOWCASE" : "PC", color: Theme.green) }
                     // Store stock away from the store: it goes back unsold, and its sale pays the business (docs/42).
                     if storeTag, item.fromStore, store.counterSession == nil { Tag(text: "STORE", color: Theme.cyan) }
+                    if item.fromStorage == true { Tag(text: "IN STORAGE", color: Theme.orange) }
                 }
                 if let c = item.condition {
                     RawLooks(condition: c)

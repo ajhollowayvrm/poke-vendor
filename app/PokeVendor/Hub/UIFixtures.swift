@@ -316,6 +316,9 @@ enum UIFixtures {
             }
             if variant == "mystery" { s.buyGoods(.mystery(MysteryPack(tier: .modern, price: 20)), price: 20, from: "Test dealer") }
         case "summary": s.openTable(); s.packUp()
+        case "setup":
+            // The setup with one item from the storage unit packed: the stop on the way shows.
+            if let item = s.loadItems.first(where: { $0.fromStorage == true }) { s.toggleBring(item) }
         default:
             s.openTable()
             switch variant {

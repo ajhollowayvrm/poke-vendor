@@ -158,12 +158,19 @@ struct SetupStage: View {
 
     /// The bins, and at a table, the setup time and the turnout of the load.
     private func loadBox(_ items: [ShowItem], used: [CarryBin: Int]) -> some View {
-        let setup = session.setupMinutes(items)
+        // A stop at the storage unit on the way comes before the setup (Model/Storage.swift).
+        let stop = session.storageStop(items)
+        let setup = session.setupMinutes(items) + (stop ?? 0)
         let minutes = Int(setup)
         let late = session.setupRunsLate(setup: setup)
         return VStack(alignment: .leading, spacing: 4) {
             Text(CarryBin.allCases.map { "\($0.name) \(used[$0, default: 0])/\(store.capacity($0))" }.joined(separator: " ·\u{00A0}"))
                 .font(.caption.monospaced())
+            if let stop {
+                Text("Stop at your storage unit on the way: +\(Int(stop)) min").font(.caption).foregroundStyle(Theme.orange)
+            } else if !store.storageLoanable.cards.isEmpty || !store.storageLoanable.sealed.isEmpty, session.venue.isShow, !session.packed {
+                Text("Items marked IN STORAGE are in your unit. Packing one adds a stop on the way.").font(.caption).foregroundStyle(Theme.muted)
+            }
             if session.venue.tableRules {
             Text("Setup \(minutes) min ·\u{00A0}open at \(session.openingClock(setup: setup)) ·\u{00A0}turnout \(Int((session.turnout(items) * 100).rounded()))%")
                 .font(.caption)
@@ -205,7 +212,7 @@ struct SetupStage: View {
 
     /// Copies of sealed product share a row when they are the same product at the same market price.
     private static func stackKey(_ item: ShowItem) -> String {
-        "\(item.productID ?? item.name)|\(item.detail)|\(item.isCase)|\(item.packs)|\(item.market)|\(item.pc)|\(item.fromStore)|\(item.fakeKnown)"
+        "\(item.productID ?? item.name)|\(item.detail)|\(item.isCase)|\(item.packs)|\(item.market)|\(item.pc)|\(item.fromStore)|\(item.fromStorage == true)|\(item.fakeKnown)"
     }
 
     /// One row for a stack of identical sealed copies. The stepper sets how many copies go in the load.

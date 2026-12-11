@@ -41,6 +41,12 @@ The hub row **Storage** shows the home space and the unit.
   ships every sold order, and the items leave the inventory. With no visit within `Balance.storageShipDays` (3) days,
   the buyer cancels: the player pays back the booked money, the seller rating takes a hit, and the item stays in the
   unit. A stored item that comes home with a listing comes home listed. A break-in never takes a sold order.
+- **A stop on the way to a card show** (AJ, 2026-12-11). At the setup of a card show, the bring list also offers the
+  items in the unit (no online listing, not on hold), tagged IN STORAGE. Fill and the default load never add them. When
+  the load has one, the setup shows "Stop at your storage unit on the way: +N min": the drive from home to the unit and
+  on to the show, less the direct drive, plus 15 minutes to load. When the load leaves the car, the clock moves by the
+  stop, the items come out of the unit (`takeOutForShow`), the stop counts as the day's visit, and sold orders ship.
+  Unsold items go home after the show.
 - **A long-term hold in the unit.** An item can be on hold in the unit (`.onHold(stored: true)`). A stored item can go
   on hold, and an item on hold at home can move in. It stays on hold: no sale path offers it. Leaving the hold keeps it
   in the unit. The Storage screen lists the holds in the unit in **Long-term holds**, with the day, the price paid, the

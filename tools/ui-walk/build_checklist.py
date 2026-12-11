@@ -299,7 +299,7 @@ state("state-rip-god-summary", "Rip, god pack summary", "Rip/RipView+Special.swi
 state("state-rip-hits", "Rip, a booster box with Hits only", "Rip/RipView.swift", "One swipe opens all", "A booster box, the combined stack before the swipe", ["-uifx", "rich", "-uirip", "hits"], wait=10)
 state("state-rip-etb", "Rip, product with promo", "Rip/UnboxView.swift", "PromoInfoSheet", "An Elite Trainer Box, the promo and the packs", ["-uifx", "rich", "-uirip", "etb"], steps=["tap:Tap to lift the lid", "wait:4"], wait=6)
 state("state-rip-live", "Rip, on a stream", "Rip/RipView.swift", "-live", "A pack with the live layer, torn", ["-uifx", "rich", "-uirip", "pack", "-live"] + OPEN, wait=8)
-for v, label in [("table", "the table with its first visitor"), ("buy", "a buyer"), ("sell", "a seller"), ("stash", "a seller's stash"), ("trade", "a trader"), ("coin", "a coin flip"),
+for v, label in [("table", "the table with its first visitor"), ("buy", "a buyer"), ("setup", "the setup with a stop at the storage unit"), ("sell", "a seller"), ("stash", "a seller's stash"), ("trade", "a trader"), ("coin", "a coin flip"),
                  ("floor", "the vendor floor"), ("vendor", "one vendor table"), ("summary", "the show summary"),
                  ("collection", "a collection seller")]:
     state(f"state-show-{v}", f"Show day, {label}", "Show/ShowDayView.swift", "struct ShowDayView", f"A regional show, {label}",
@@ -370,7 +370,7 @@ EXPECT = {
     "state-car-vehicles": "*Range left today", "state-job-delivery-ebike": "~Your shift is by e-bike",
     "state-challenge-picker": "sheet:recordMasterSet", "state-fill-review-start": "fill:start", "state-fill-review-end": "fill:end",
     "state-fill-challenge-summary": "~NEW TO THE MASTER SET", "state-fill-offer": "fill:offer",
-    "state-show-table": "~show:table", "state-show-buy": "show:table|buy|-|-", "state-show-sell": "show:table|sell|-|-", "state-show-stash": "~THEIR STASH",
+    "state-show-table": "~show:table", "state-show-buy": "show:table|buy|-|-", "state-show-sell": "show:table|sell|-|-", "state-show-stash": "~THEIR STASH", "state-show-setup": "~Stop at your storage unit",
     "state-show-trade": "show:table|trade|-|-", "state-show-coin": "*|coin|", "state-show-floor": "~show:floor",
     "state-show-vendor": "*|vendor", "state-show-summary": "~show:summary", "state-show-collection": "show:table|collection|-|-",
     "state-store-leave": "~Pick where to go now", "state-counter": "~show:table", "state-counter-seller": "~show:table",
