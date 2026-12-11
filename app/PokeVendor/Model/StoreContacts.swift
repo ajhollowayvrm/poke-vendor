@@ -80,8 +80,8 @@ extension GameStore {
                         continue
                     }
                     guard today >= (want.comeDay ?? today) else { continue }
+                    // The item stays claimed: it sold, or the contact passed today. No second alert names it today.
                     lines.append(comeInForWant(c, want, item, storeName: storeName))
-                    claimed.remove(itemID)
                 } else if want.shelfPassed != true, let item = items.first(where: { !claimed.contains($0.id) && want.matches($0) }) {
                     claimed.insert(item.id)
                     let day = today + Int.random(in: Balance.shelfWantDays)
@@ -98,7 +98,8 @@ extension GameStore {
         touchContact(c.id)
         guard let shelf = storeShelf().first(where: { $0.id == item.id }) else { return "\(c.name) came in, but the \(item.name) was gone." }
         let price = shelfPrice(shelf)
-        let market = shelf.seen ?? shelf.market
+        // The contact knows the true price (the quote is the player's view, Model/Quotes.swift).
+        let market = shelf.market
         guard price <= market * Balance.shelfWantTop + 0.001 else {
             updateWant(c.id, want.id) { $0.shelfItem = nil; $0.comeDay = nil; $0.shelfPassed = true }
             return "\(c.name) came into \(storeName) for the \(item.name), but \(money(price)) was more than they pay."

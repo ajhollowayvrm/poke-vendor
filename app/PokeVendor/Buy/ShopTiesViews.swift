@@ -48,11 +48,11 @@ struct ShopTiesBox: View {
             let items = Array(store.swappable.prefix(12))
             if items.isEmpty { Text("Your store has no sealed stock to swap.").font(.caption).foregroundStyle(Theme.muted) }
             ForEach(items) { item in
-                let value = store.seenPrice(of: item)
+                // The screen shows the quote. The shop pays the true market (Model/Quotes.swift).
                 HStack {
                     Text(item.name).font(.subheadline).lineLimit(1)
                     Spacer()
-                    Button(money(value)) { store.swapToShop(item.id, at: shop) }
+                    Button(quoteText(store.seenPrice(of: item), spread: item.quoteSpread)) { store.swapToShop(item.id, at: shop) }
                         .buttonStyle(PillStyle())
                         .disabled(store.swapBlock(shop, item: item) != nil)
                 }

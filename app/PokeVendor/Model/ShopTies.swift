@@ -87,7 +87,7 @@ extension GameStore {
 
     func swapBlock(_ shop: LocalStore, item: SealedItem? = nil) -> String? {
         if let block = tieBlock(shop, level: Balance.shopTieLevel) { return block }
-        if let item, seenPrice(of: item) > swapLeft(shop) + 0.005 {
+        if let item, realMarket(of: item) > swapLeft(shop) + 0.005 {
             return "The swap has \(money(swapLeft(shop))) left this week."
         }
         return nil
@@ -98,7 +98,8 @@ extension GameStore {
     func swapToShop(_ id: UUID, at shop: LocalStore) -> String? {
         guard let item = swappable.first(where: { $0.id == id }) else { return "That item cannot go in a swap." }
         if let block = swapBlock(shop, item: item) { return block }
-        let value = ShowSession.round(seenPrice(of: item))
+        // The shop knows the true price.
+        let value = ShowSession.round(realMarket(of: item))
         let week = data.day / 7
         var state = self.shop(shop)
         state.swapUsed = (state.swapWeek == week ? state.swapUsed ?? 0 : 0) + value
@@ -185,7 +186,15 @@ extension GameStore {
     /// With a store: a shop below Trusted ends the consignment, the case rental, and the referrals. Each week, each
     /// referring shop gives store awareness and takes standing for the players the store sends.
     func shopTiesEndDay() -> [String] {
-        guard data.cardStore != nil else { return [] }
+        // With no store, no shop works with one: the referral deals end (a new store starts them again at the shop).
+        guard data.cardStore != nil else {
+            for shop in gameShops where self.shop(shop).referrals == true {
+                var state = self.shop(shop)
+                state.referrals = nil
+                data.shops[shop.rawValue] = state
+            }
+            return []
+        }
         var lines: [String] = []
         let today = data.day
         for shop in gameShops where !shopTie(shop) {

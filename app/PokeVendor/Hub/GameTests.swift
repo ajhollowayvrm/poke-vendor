@@ -272,7 +272,8 @@ final class GameTests {
         // A legacy store keeps the old rules: no show awareness and no weekly reputation.
         store.updateBusiness { $0.legacy = true }
         store.data.day += 1
-        check(store.noteShowForStore(regional: true) == nil && store.storeWeekReputation() == nil, "a legacy store got a new factor")
+        check(store.noteShowForStore(regional: true) == nil && store.storeWeekReputation() == nil && store.storeNotoriety == 0
+              && store.storeShowDraw == 1 && store.storeSocialFactor == 1 && store.storeEventSubject == nil, "a legacy store got a new factor")
     }
 
     /// Contacts expansion, phase 1: specialty, influence, circles, the rip & shipper, the roster limit, the quiet rule, and
@@ -1885,7 +1886,7 @@ final class GameTests {
         points(60)
         if let item = store.addTestProduct("565630") {
             store.stockStore([item.id])
-            let value = ShowSession.round(store.seenPrice(of: item))
+            let value = ShowSession.round(store.realMarket(of: item))
             let credit = store.shop(castle).credit
             if value <= Balance.swapWeekTrusted {
                 check(store.swapToShop(item.id, at: castle) == nil && store.sealedItem(item.id) == nil

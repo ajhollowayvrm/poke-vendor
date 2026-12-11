@@ -14,7 +14,7 @@ struct MessagesView: View {
                         Text("Reputation \(store.reputationName)\(store.hasAccount ? " · follower tier \(store.followerTier)" : "")")
                             .font(.subheadline)
                         Spacer()
-                        Text("\(store.notoriety) / 8").font(.subheadline.monospaced()).foregroundStyle(Theme.cyan)
+                        Text("\(store.notoriety) / 10").font(.subheadline.monospaced()).foregroundStyle(Theme.cyan)
                     }
                     Text("More people message you as your reputation and your followers grow. They ask about bigger cards and pay more.")
                         .font(.caption)

@@ -23,12 +23,16 @@ extension Balance {
 
 @MainActor
 extension GameStore {
+    /// True for a store that gets the attention factors: a store with business state that is not legacy. A legacy store,
+    /// and a store from an older save with no business state yet, keep the old rules (the store business rule).
+    var storeAttentionOn: Bool { data.cardStore?.business.map { !$0.legacy } ?? false }
+
     /// The store's part of notoriety: 1 at Local favorite, and 2 at Destination store.
-    var storeNotoriety: Int { data.cardStore == nil ? 0 : storeLevel.rawValue }
+    var storeNotoriety: Int { storeAttentionOn ? storeLevel.rawValue : 0 }
 
     /// The step count of a store for the attention factors: 1 at New store, 2 at Local favorite, 3 at Destination. 0 with
     /// no store.
-    private var storeSteps: Double { data.cardStore == nil ? 0 : Double(1 + storeLevel.rawValue) }
+    private var storeSteps: Double { storeAttentionOn ? Double(1 + storeLevel.rawValue) : 0 }
 
     /// The factor on the visitors at a show table: the store name on the table.
     var storeShowDraw: Double { 1 + Balance.storeShowDrawStep * storeSteps }
@@ -39,7 +43,7 @@ extension GameStore {
     /// A show day with a table: people learn about the store. Once each day. Returns the line, or nil.
     @discardableResult
     func noteShowForStore(regional: Bool) -> String? {
-        guard let s = data.cardStore, !business.legacy, business.lastShowDay != data.day else { return nil }
+        guard let s = data.cardStore, storeAttentionOn, business.lastShowDay != data.day else { return nil }
         let today = data.day
         let lift = Balance.storeShowAwareness * (regional ? 2 : 1)
         updateBusiness { b in
@@ -53,7 +57,7 @@ extension GameStore {
 
     /// Each week: a good store earns reputation. A legacy store keeps the old rules, so it earns none.
     func storeWeekReputation() -> String? {
-        guard let s = data.cardStore, !business.legacy, storeRating >= Balance.storeRepRating,
+        guard let s = data.cardStore, storeAttentionOn, storeRating >= Balance.storeRepRating,
               business.awareness >= Balance.storeRepAwareness else { return nil }
         addReputation(Balance.storeRepWeekly)
         return "\(s.name) had a good week: \(String(format: "%.1f", storeRating)) stars, and people know it. Reputation +\(Balance.storeRepWeekly)."
@@ -72,13 +76,13 @@ extension GameStore {
 
     /// The post subject for the next store event.
     var storeEventSubject: String? {
-        guard let next = nextStoreEvent, let s = data.cardStore else { return nil }
+        guard storeAttentionOn, let next = nextStoreEvent, let s = data.cardStore else { return nil }
         return "\(next.kind.name) at \(s.name)"
     }
 
     /// A store event post: the event on that day gets more players.
     func promoteStoreEvent() {
-        guard let next = nextStoreEvent, var s = data.cardStore else { return }
+        guard storeAttentionOn, let next = nextStoreEvent, var s = data.cardStore else { return }
         var plan = s.eventPlan
         plan.promoDay = next.day
         s.events = plan
