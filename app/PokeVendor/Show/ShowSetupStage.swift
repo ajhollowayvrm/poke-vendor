@@ -47,6 +47,20 @@ struct SetupStage: View {
                                 .foregroundStyle(Theme.muted)
                         }
                     }
+                    // The store showcase can come to a show. It sells only where it is (docs/63-store-ties.md, part 4).
+                    if session.venue.isShow, session.venue.tableRules, store.hasStoreShowcase, !store.storeShowcaseCards.isEmpty, !session.packed {
+                        let cards = store.storeShowcaseCards
+                        let value = cards.reduce(0) { $0 + $1.market }
+                        VStack(alignment: .leading, spacing: 4) {
+                            Toggle(isOn: Bindable(session).storeCaseBrought) {
+                                Text("Bring the store showcase ·\u{00A0}\(cards.count) card\(cards.count == 1 ? "" : "s") ·\u{00A0}\(money(value))")
+                                    .font(.subheadline)
+                            }
+                            Text("Its cards sell only at this show today, and the sales pay the business. The store has no showcase until it goes back after the show.")
+                                .font(.caption)
+                                .foregroundStyle(Theme.muted)
+                        }
+                    }
                     }
                     if session.venue.tableRules { crowdBox }
                     if items.isEmpty {

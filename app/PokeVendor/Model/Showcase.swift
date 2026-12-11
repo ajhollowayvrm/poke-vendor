@@ -52,9 +52,15 @@ extension Balance {
 
 @MainActor
 extension GameStore {
-    /// The cards in the table showcase (personal cards), dearest first.
+    /// The cards in the table showcase (personal cards), dearest first. A store showcase card out at a show is not here.
     var showcaseCards: [OwnedCard] {
-        (data.slabs + data.raw).filter { $0.inShowcase && !Self.isInStore($0.status) }.sorted { $0.market > $1.market }
+        (data.slabs + data.raw).filter { $0.inShowcase && !Self.isInStore($0.status) && $0.fromStore != true }.sorted { $0.market > $1.market }
+    }
+
+    /// The store showcase cards out at a show (docs/63-store-ties.md, part 4). They sell only at the show until they go
+    /// back to the store.
+    var lentShowcaseCards: [OwnedCard] {
+        (data.slabs + data.raw).filter { $0.inShowcase && $0.fromStore == true && $0.status == nil }.sorted { $0.market > $1.market }
     }
 
     /// The cards in the store showcase (store cards), dearest first.
@@ -186,20 +192,19 @@ extension GameStore {
         save()
     }
 
-    /// The square root of the showcase value in thousands. The showcase effects grow with it.
-    private var showcaseRoot: Double { (showcaseValue / 1_000).squareRoot() }
-
-    /// The share of more visitors that the showcase draws.
-    var showcaseDraw: Double { min(Balance.showcaseDrawCap, Balance.showcaseDrawPerRoot * showcaseRoot) }
+    /// The share of more visitors that the showcase draws. The effects grow with the square root of the value in
+    /// thousands. `value` is the value of the cases at the table (the table showcase, the store showcase, or both).
+    func showcaseDraw(value: Double) -> Double { min(Balance.showcaseDrawCap, Balance.showcaseDrawPerRoot * (value / 1_000).squareRoot()) }
+    var showcaseDraw: Double { showcaseDraw(value: showcaseValue) }
 
     /// The chance that a visitor at the table is a whale.
-    var showcaseWhaleChance: Double {
-        min(Balance.showcaseWhaleCap, Balance.showcaseWhaleBase + Balance.showcaseWhalePerRoot * showcaseRoot)
+    func showcaseWhaleChance(value: Double) -> Double {
+        min(Balance.showcaseWhaleCap, Balance.showcaseWhaleBase + Balance.showcaseWhalePerRoot * (value / 1_000).squareRoot())
     }
+    var showcaseWhaleChance: Double { showcaseWhaleChance(value: showcaseValue) }
 
     /// Followers and reputation for a visit with the showcase out. Returns the line for the summary.
-    func payShowcaseVisit(at venue: String) -> String {
-        let value = showcaseValue
+    func payShowcaseVisit(at venue: String, value: Double) -> String {
         let rep = value >= Balance.showcaseBigValue ? 2 : 1
         addReputation(rep)
         var line = "People crowded around your showcase at \(venue). Reputation +\(rep)"
@@ -215,16 +220,27 @@ extension GameStore {
 
 @MainActor
 extension ShowSession {
-    /// The showcase is at the table: the player brought it to a table with the table rules, and it holds a card.
-    var showcaseOut: Bool {
+    /// The table showcase is at the table: the player brought it to a table with the table rules, and it holds a card.
+    var personalCaseOut: Bool {
         showcaseBrought && venue.tableRules && store.hasUpgrade(.showcaseCase) && !store.showcaseCards.isEmpty
     }
+
+    /// The store showcase is at a show table: its cards left the store with the load (docs/63-store-ties.md, part 4).
+    var storeCaseOut: Bool { venue.isShow && venue.tableRules && !store.lentShowcaseCards.isEmpty }
+
+    /// A showcase is at the table: the table showcase, the store showcase, or both.
+    var showcaseOut: Bool { personalCaseOut || storeCaseOut }
+
+    /// The cards in the cases at the table. Only these sell here. A whale asks about one of them.
+    var tableCaseCards: [OwnedCard] { (personalCaseOut ? store.showcaseCards : []) + (storeCaseOut ? store.lentShowcaseCards : []) }
+
+    var tableCaseValue: Double { tableCaseCards.reduce(0) { $0 + $1.market } }
 
     /// Pays the showcase's followers and reputation once for each visit.
     func payShowcase() {
         guard !showcasePaid else { return }
         showcasePaid = true
-        note = store.payShowcaseVisit(at: venue.name)
+        note = store.payShowcaseVisit(at: venue.name, value: tableCaseValue)
     }
 
     /// A whale: a big buyer with no budget cap. Some ask about a showcase card. The rest want the dearest items on the
@@ -250,7 +266,7 @@ extension ShowSession {
     /// A whale who asks to buy a table showcase card. A buyer pays at most 20% over market: at or over the price, they
     /// take it at the price. Under it, they make an offer at their top.
     private func makeShowcaseBuyer(name: String) -> Visitor? {
-        guard let card = store.showcaseCards.randomElement(), var item = store.showItems((cards: [card], sealed: [])).first
+        guard let card = tableCaseCards.randomElement(), var item = store.showItems((cards: [card], sealed: [])).first
         else { return nil }
         item.showcase = true
         item.showcasePrice = store.showcasePrice(card)

@@ -148,6 +148,7 @@ final class GameTests {
         timed("contactVisits", contactVisits)
         timed("storeContacts", storeContacts)
         timed("storeAttention", storeAttention)
+        timed("storeCaseAtShow", storeCaseAtShow)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
         print("TEST TIMES (ms/checks): " + times.joined(separator: ", "))
@@ -1808,6 +1809,36 @@ final class GameTests {
         session.showcaseBrought = true
         check(session.showcaseOut, "whale: the showcase is not out")
         whaleSaleByHand(session, id)
+    }
+
+    /// The store showcase can go to a show (docs/63-store-ties.md, part 4). Its cards sell only there until they go back.
+    private func storeCaseAtShow() {
+        fresh()
+        openTestStore()
+        guard var s = store.cardStore, let dear = prismatic.max(by: { ($0.market ?? 0) < ($1.market ?? 0) }) else { return check(false, "store case: no store or card") }
+        s.fixtures.append(.showcase)
+        store.data.cardStore = s
+        let id = store.addTestSlab(dear, grade: SlabGrade(company: .psa, grade: 10))
+        store.addToStoreShowcase(id)
+        guard store.storeShowcaseCards.contains(where: { $0.id == id }) else { return check(false, "store case: the card is not in the store showcase") }
+        let venue = Venue(kind: .show, name: "Test show", open: 10, close: 16, hours: 6, visitorsMean: 4, hasFloor: true, hasTable: true)
+        let session = ShowSession(venue: venue, store: store, vendors: [], regulars: [])
+        check(!session.showcaseOut, "store case: the store showcase was out before it was packed")
+        session.storeCaseBrought = true
+        session.openTable()
+        check(store.lentShowcaseCards.contains { $0.id == id } && store.storeShowcaseCards.isEmpty && store.storeShowcaseDraw == 0
+              && !store.storeShelf().contains { $0.id == id } && session.showcaseOut && session.tableCaseCards.contains { $0.id == id }
+              && store.showcaseCards.isEmpty, "store case: the store showcase did not move to the show")
+        // Back at the store after the show: the card is in the store showcase again.
+        store.returnStoreLoans()
+        check(store.storeShowcaseCards.contains { $0.id == id } && store.lentShowcaseCards.isEmpty, "store case: the card did not go back to the store showcase")
+        // At a table that is not a show, the store showcase stays at the store.
+        let meet = Venue(kind: .leagueNight, name: "Test table", open: 10, close: 16, hours: 6, visitorsMean: 4, hasFloor: false, hasTable: true)
+        let other = ShowSession(venue: meet, store: store, vendors: [], regulars: [])
+        other.storeCaseBrought = true
+        other.openTable()
+        check(store.storeShowcaseCards.contains { $0.id == id }, "store case: the store showcase left for a table that is not a show")
+        store.returnStoreLoans()
     }
 
     private func whaleSaleByHand(_ session: ShowSession, _ id: UUID) {

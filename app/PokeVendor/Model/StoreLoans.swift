@@ -78,7 +78,9 @@ extension ShowSession {
             store.takeOutForShow(ids, minutes: stop)
             passStop(stop)
         }
-        let ids = Set(items.filter { $0.fromStore && bring.contains($0.id) }.map(\.id))
+        var ids = Set(items.filter { $0.fromStore && bring.contains($0.id) }.map(\.id))
+        // The store showcase comes to a show with its cards. They sell only here until they go back (Model/Showcase.swift).
+        if storeCaseBrought, venue.isShow, venue.tableRules { ids.formUnion(store.storeShowcaseCards.map(\.id)) }
         guard !ids.isEmpty else { return }
         store.lendToVisit(ids)
     }

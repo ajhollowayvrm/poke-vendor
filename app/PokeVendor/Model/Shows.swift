@@ -1095,6 +1095,9 @@ final class ShowSession {
     var markup = 1.10
     /// The player brings the showcase to the table (docs/08-ui-direction.md, The showcase).
     var showcaseBrought = true
+    /// The player packs the store showcase for this show (docs/63-store-ties.md, part 4). Its cards leave the store when
+    /// the load leaves the car. Only at the setup, so it needs no save: after the departure, the cards carry `fromStore`.
+    var storeCaseBrought = false
     /// The showcase paid its followers and reputation for this visit.
     var showcasePaid = false
     /// Each item on the table has a price sticker (docs/57). Set when the table opens.
@@ -1323,7 +1326,7 @@ final class ShowSession {
         if venue.tableRules || venue.limitsLoad { bring = bring.filter { here.contains($0) } }
         // A buyer or a trader wants the player's item. A seller brings their own. A whale can want a showcase card,
         // which is not on the table.
-        let showcaseIDs = Set(store.showcaseCards.map(\.id))
+        let showcaseIDs = Set(tableCaseCards.map(\.id))
         if let v = visitor, v.intent != .sell, v.buyItems.contains(where: { !here.contains($0.id) && !showcaseIDs.contains($0.id) }) {
             visitor = nil
             note = "\(v.name) could not wait and left."
@@ -1622,7 +1625,7 @@ final class ShowSession {
         }
         // The showcase draws a crowd, and people post about it.
         if showcaseOut {
-            mean *= 1 + store.showcaseDraw
+            mean *= 1 + store.showcaseDraw(value: tableCaseValue)
             if minute < closeMinute { payShowcase() }
         }
         let count = minute < closeMinute ? max(0, Int((mean + Double.random(in: -2...2)).rounded())) : 0
@@ -1743,7 +1746,7 @@ final class ShowSession {
         var bringer: Contact?
         var v: Visitor?
         // With the showcase out, a whale comes more often. Some whales ask about a showcase card.
-        if !nonBuyer, showcaseOut, Double.random(in: 0..<1) < store.showcaseWhaleChance { v = makeWhale() }
+        if !nonBuyer, showcaseOut, Double.random(in: 0..<1) < store.showcaseWhaleChance(value: tableCaseValue) { v = makeWhale() }
         // A show with many big spenders sends whales to the table (docs/20-card-shows.md, Show info).
         if v == nil, !nonBuyer, !table.isEmpty, let w = venue.whaleShare, Double.random(in: 0..<1) < w { v = makeWhale(showcase: showcaseOut) }
         // At the store counter, the store showcase brings its own buyers.
@@ -2191,7 +2194,7 @@ final class ShowSession {
     /// A buyer's item is still for sale: on the table, or a card in the table showcase. A showcase card is not on the
     /// table (a whale asks for it), but it is still the player's and it can sell.
     private func forSale(_ item: ShowItem) -> Bool {
-        table.contains { $0.id == item.id } || (item.showcase && store.showcaseCards.contains { $0.id == item.id })
+        table.contains { $0.id == item.id } || (item.showcase && tableCaseCards.contains { $0.id == item.id })
     }
 
     /// Closes the deal at the visitor's offer. `fakeChecked` is true when a coin flip already let the buyer look.
