@@ -1995,7 +1995,11 @@ final class GameTests {
               "the annex did not raise the rent or the space")
         store.data.location = .ownStore
         _ = store.moveToBackRoom([box2.id])
+        store.listOnline([box2.id], channel: .ebay, price: { _ in 500 }, auctionDays: nil, insured: false)
         check(store.emptyBackRoom() == 1, "the back room did not empty")
+        if case .listed? = store.sealedItem(box2.id)?.status, store.sealedItem(box2.id)?.onlineListing == nil {} else {
+            check(false, "a listed back room item did not come home listed when the store closed")
+        }
         store.data.location = nil
     }
 

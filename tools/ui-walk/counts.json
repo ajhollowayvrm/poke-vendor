@@ -3,7 +3,7 @@
   "sheet (.sheet + .popover)": 59,
   "cover (.fullScreenCover)": 12,
   "dialog (.confirmationDialog + .alert)": 38,
-  "route (AppRoute cases)": 40
+  "route (AppRoute cases)": 41
  },
  "checklist": {
   "sheet (.sheet + .popover)": 59,
@@ -11,5 +11,7 @@
   "dialog (.confirmationDialog + .alert)": 38,
   "route (AppRoute cases)": 57
  },
- "route_cases_without_entry": []
+ "route_cases_without_entry": [
+  "backRoom"
+ ]
 }

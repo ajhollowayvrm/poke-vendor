@@ -196,13 +196,26 @@ extension GameStore {
         save()
     }
 
-    /// When the store closes, the player's items in the back room come home the next day.
+    /// When the store closes, the player's items in the back room come home the next day. A listed item comes home
+    /// listed at once, so its listing stays the one listing it has.
     func emptyBackRoom() -> Int {
         var count = 0
         let back = ItemStatus.arriving(daysLeft: 1, from: "the back room")
-        for i in data.raw.indices where data.raw[i].status == .stockroom { data.raw[i].status = back; count += 1 }
-        for i in data.slabs.indices where data.slabs[i].status == .stockroom { data.slabs[i].status = back; count += 1 }
-        for i in data.sealed.indices where data.sealed[i].status == .stockroom { data.sealed[i].status = back; count += 1 }
+        for i in data.raw.indices where data.raw[i].status == .stockroom {
+            data.raw[i].status = data.raw[i].onlineListing.map { .listed($0) } ?? back
+            data.raw[i].onlineListing = nil
+            count += 1
+        }
+        for i in data.slabs.indices where data.slabs[i].status == .stockroom {
+            data.slabs[i].status = data.slabs[i].onlineListing.map { .listed($0) } ?? back
+            data.slabs[i].onlineListing = nil
+            count += 1
+        }
+        for i in data.sealed.indices where data.sealed[i].status == .stockroom {
+            data.sealed[i].status = data.sealed[i].onlineListing.map { .listed($0) } ?? back
+            data.sealed[i].onlineListing = nil
+            count += 1
+        }
         return count
     }
 }
