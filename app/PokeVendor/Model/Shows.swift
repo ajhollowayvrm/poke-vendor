@@ -805,6 +805,9 @@ struct ShowItem: Identifiable, Hashable, Codable {
     /// True: the item waits in the storage unit. Packing it adds a stop at the unit on the way (Model/Storage.swift).
     /// Optional, so a show saved by an older build still loads.
     var fromStorage: Bool? = nil
+    /// True: the item waits in the back room of the player's store, so the stop is at the store (Model/StoreBackRoom.swift).
+    /// `fromStorage` is true too, so the load rules treat it the same. Optional, so an old save still loads.
+    var fromBackRoom: Bool? = nil
     /// A raw card with a penny sleeve takes no handling wear. Nil means no sleeve (optional, so old saves still load).
     var sleeved: Bool? = nil
     /// The quote of the item as a share of its market, set when the item goes on the table. Nil with the quotes off
@@ -1411,7 +1414,15 @@ final class ShowSession {
             one.fromStorage = true
             return one
         }
-        return items + stored
+        // The back room of the player's store is a stop too.
+        let back = store.backRoomLoanable
+        let backItems = store.showItems((back.cards, back.sealed.filter { !store.bannedAtShow($0, show: show) })).map { item in
+            var one = item
+            one.fromStorage = true
+            one.fromBackRoom = true
+            return one
+        }
+        return items + stored + backItems
     }
 
     /// The clock moves by a stop on the way to the show.
@@ -1420,12 +1431,28 @@ final class ShowSession {
     /// The minutes of a stop at the storage unit on the way, when the load has an item from the unit: the drive from
     /// home to the unit and on to the show, less the direct drive, plus the time to load. Nil: no stop.
     func storageStop(_ items: [ShowItem]) -> Double? {
-        guard items.contains(where: { $0.fromStorage == true && bring.contains($0.id) }) else { return nil }
+        let stops = storageStops(items)
+        guard !stops.isEmpty else { return nil }
         let place = venue.kind == .show ? Place.show(show?.size ?? .small) : .home
         let hour = venue.open
-        let via = store.drive(from: .home, to: .storage, hour: hour).minutes + store.drive(from: .storage, to: place, hour: hour).minutes
+        // Home, each stop in turn, then the show. Less the direct drive, plus the time to load at each stop.
+        var via = 0.0
+        var from = Place.home
+        for stop in stops + [place] {
+            via += store.drive(from: from, to: stop, hour: hour).minutes
+            from = stop
+        }
         let direct = store.drive(from: .home, to: place, hour: hour).minutes
-        return (max(0, via - direct) + Balance.storageVisitHours * 60).rounded()
+        return (max(0, via - direct) + Balance.storageVisitHours * 60 * Double(stops.count)).rounded()
+    }
+
+    /// The stops on the way for the packed items: the storage unit, then the store's back room.
+    func storageStops(_ items: [ShowItem]) -> [Place] {
+        let packed = items.filter { $0.fromStorage == true && bring.contains($0.id) }
+        var stops: [Place] = []
+        if packed.contains(where: { $0.fromBackRoom != true }) { stops.append(.storage) }
+        if packed.contains(where: { $0.fromBackRoom == true }) { stops.append(.ownStore) }
+        return stops
     }
 
     /// True when this show bans sealed product that is for sale at retail now.

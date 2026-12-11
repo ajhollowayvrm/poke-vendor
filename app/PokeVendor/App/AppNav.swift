@@ -38,6 +38,8 @@ enum AppRoute: Hashable {
     case callouts
     case auctions
     case storage
+    /// The back room of the player's store (Hub/BackRoomView.swift).
+    case backRoom
     case business
     /// Go: where the player can go now (Hub/GoView.swift).
     case go
@@ -329,6 +331,7 @@ private func destination(_ route: AppRoute) -> some View {
         case .callouts: CalloutsView()
         case .auctions: AuctionsView()
         case .storage: StorageView()
+        case .backRoom: BackRoomView()
         case .rentals: RentalsView()
         case .business: BusinessView()
         case .go: GoView()

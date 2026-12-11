@@ -150,6 +150,7 @@ final class GameTests {
         timed("storeAttention", storeAttention)
         timed("storeCaseAtShow", storeCaseAtShow)
         timed("shopTies", shopTies)
+        timed("backRoom", backRoom)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
         print("TEST TIMES (ms/checks): " + times.joined(separator: ", "))
@@ -1921,6 +1922,64 @@ final class GameTests {
                   "the emergency case did not sell")
             check(store.buyShopCase(offer, at: castle) != nil, "a second emergency case sold within the gap")
         }
+        store.data.location = nil
+    }
+
+    /// The back room as a stockroom (docs/64-store-back-room-and-upgrades.md, part 1): space by tier, a day at the store,
+    /// moves in and out, stocking from it, a stop on the way to a show, and the annex rent.
+    private func backRoom() {
+        fresh()
+        GameStore.noCarBreakIn = true
+        defer { GameStore.noCarBreakIn = false }
+        store.data.jobIndex = nil
+        openTestStore()
+        let opened = store.day
+        store.data.cardStore?.openDay = opened
+        store.data.cardStore?.fixtures.append(.backRoom)
+        store.data.hour = 10
+        check(store.backRoomSpaceCapacity == Balance.backRoomSpaces[0], "the back room has the wrong space")
+        guard let box = store.addTestProduct("565630"), let box2 = store.addTestProduct("565630") else { return check(false, "back room: no product") }
+        // No day at the store: nothing moves.
+        store.data.location = nil
+        check(!store.atStoreToday && store.moveToBackRoom([box.id]) == 0, "an item moved into the back room with no day at the store")
+        store.data.location = .ownStore
+        let home = store.homeSpaceUsed
+        check(store.moveToBackRoom([box.id]) == 1 && store.sealedItem(box.id)?.status == .stockroom
+              && store.homeSpaceUsed == home - store.space(of: box) && store.backRoomSpaceUsed >= store.space(of: box),
+              "an item did not move into the back room, or it still takes home space")
+        // Stocking from the back room on another day makes a stop at the store first.
+        store.data.location = nil
+        store.data.day += 1
+        store.data.hour = 10
+        check(!store.atStoreToday && store.storageStockable.sealed.contains { $0.id == box.id }, "the stock pick did not offer a back room item")
+        let hour = store.data.hour
+        check(store.stockStore([box.id]) == 1 && GameStore.isInStore(store.sealedItem(box.id)?.status) && store.atStoreToday
+              && store.data.hour > hour, "stocking from the back room made no stop at the store")
+        // A stop on the way to a show takes an item out of the back room.
+        check(store.moveToBackRoom([box2.id]) == 1, "the second box did not go in")
+        store.data.cardStore?.business?.backRoomVisitDay = nil
+        store.data.cardStore?.counterDay = -1
+        store.data.location = nil
+        store.data.day += 1
+        let venue = Venue(kind: .show, name: "Test show", open: 10, close: 16, hours: 6, visitorsMean: 4, hasFloor: true, hasTable: true)
+        let session = ShowSession(venue: venue, store: store, vendors: [], regulars: [])
+        if let item = session.loadItems.first(where: { $0.id == box2.id && $0.fromBackRoom == true }) {
+            session.toggleBring(item)
+            check(session.storageStops(session.loadItems) == [.ownStore] && (session.storageStop(session.loadItems) ?? 0) >= Balance.storageVisitHours * 60,
+                  "the back room stop has the wrong place or time")
+            session.openTable()
+            check(store.sealedItem(box2.id)?.status == nil && store.atStoreToday, "the stop did not take the box out of the back room")
+        } else { check(false, "the show did not offer a back room item") }
+        // The annex adds to the rent. Closing the store brings the items home.
+        guard var s = store.cardStore else { return check(false, "back room: no store") }
+        let factor = s.spaceRentFactor
+        s.fixtures += [.backRoomShelving, .backRoomRacking, .backRoomAnnex]
+        store.data.cardStore = s
+        check(abs(store.cardStore!.spaceRentFactor - factor - Balance.annexRentStep) < 0.0001 && store.backRoomSpaceCapacity == Balance.backRoomSpaces[3],
+              "the annex did not raise the rent or the space")
+        store.data.location = .ownStore
+        _ = store.moveToBackRoom([box2.id])
+        check(store.emptyBackRoom() == 1, "the back room did not empty")
         store.data.location = nil
     }
 
@@ -8961,17 +9020,22 @@ final class GameTests {
               && store.reprintRadar(etb).contains { $0.contains("dips a little") }, "the radar put a product in a wave that names other products")
         store.data.printChanges = []
 
-        // 9. Back room shelving: the back room holds 24 cases. It needs the back room, and it costs $400.
+        // 9. Back room shelving: the back room holds cases by space, 120 spaces, then 300 with the shelving. The shelving
+        // needs the back room, and it costs $400 (docs/64-store-back-room-and-upgrades.md).
         store.testOpenCardStore(.stripMall, term: 1)
         store.data.sealed.removeAll()
-        let caseIDs = (0..<13).map { _ in store.testCase(etb, units: 4, fresh: true) }
+        let caseIDs = (0..<40).map { _ in store.testCase(etb, units: 4, fresh: true) }
+        let caseSpace = store.sealedItem(caseIDs[0]).map { store.space(of: $0) } ?? 1
         check(!store.canBuyFixture(.backRoomShelving), "the shelving sold with no back room")
         store.data.cardStore?.fixtures.append(.backRoom)
-        check(store.stockStore(Set(caseIDs)) == Balance.backRoomCases && store.backRoomCapacity == Balance.backRoomCases, "the plain back room did not stop at 12 cases")
+        let plainFit = min(40, Balance.backRoomSpaces[0] / caseSpace)
+        check(store.stockStore(Set(caseIDs)) == plainFit && store.backRoomSpaceCapacity == Balance.backRoomSpaces[0]
+              && store.backRoomSpaceUsed <= Balance.backRoomSpaces[0], "the plain back room did not stop at its spaces")
         let before = store.cash
         store.buyFixture(.backRoomShelving)
-        check(abs(before - store.cash - 400) < 0.005 && store.backRoomCapacity == 24, "the shelving did not cost $400 or hold 24 cases")
-        check(store.stockStore(Set(caseIDs)) == 1 && store.backRoomCases.count == 13, "the shelving did not take a thirteenth case")
+        check(abs(before - store.cash - 400) < 0.005 && store.backRoomSpaceCapacity == Balance.backRoomSpaces[1], "the shelving did not cost $400 or hold 300 spaces")
+        let shelfFit = min(40, Balance.backRoomSpaces[1] / caseSpace) - plainFit
+        check(store.stockStore(Set(caseIDs)) == shelfFit && store.backRoomCases.count == plainFit + shelfFit, "the shelving did not take more cases")
 
         // 10. Acrylic cases: a customer judges a sealed price at 95%. A card price stays. The player gets the full price.
         let sealedItem = GameStore.StoreShelfItem(id: UUID(), name: "s", market: 100, paid: nil, setSlug: etb.homeSlug, isCard: false, isPack: false,

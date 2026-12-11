@@ -485,6 +485,7 @@ enum UIFixtures {
         case "callouts": return [.callouts]
         case "auctions": return [.auctions]
         case "storage": return [.storage]
+        case "backroom": return [.cardStore, .backRoom]
         case "business": return [.cardStore, .business]
         case "go": return [.go]
         case "rentals": return [.rentals]

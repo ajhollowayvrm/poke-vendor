@@ -181,9 +181,11 @@ struct SetupStage: View {
             Text(CarryBin.allCases.map { "\($0.name) \(used[$0, default: 0])/\(store.capacity($0))" }.joined(separator: " ·\u{00A0}"))
                 .font(.caption.monospaced())
             if let stop {
-                Text("Stop at your storage unit on the way: +\(Int(stop)) min").font(.caption).foregroundStyle(Theme.orange)
-            } else if !store.storageLoanable.cards.isEmpty || !store.storageLoanable.sealed.isEmpty, session.venue.isShow, !session.packed {
-                Text("Items marked IN STORAGE are in your unit. Packing one adds a stop on the way.").font(.caption).foregroundStyle(Theme.muted)
+                let stops = session.storageStops(items).map { $0 == .ownStore ? "your store" : "your storage unit" }.joined(separator: " and ")
+                Text("Stop at \(stops) on the way: +\(Int(stop)) min").font(.caption).foregroundStyle(Theme.orange)
+            } else if !store.storageLoanable.cards.isEmpty || !store.storageLoanable.sealed.isEmpty
+                        || !store.backRoomLoanable.cards.isEmpty || !store.backRoomLoanable.sealed.isEmpty, session.venue.isShow, !session.packed {
+                Text("Items marked IN STORAGE or IN THE BACK ROOM are away from home. Packing one adds a stop on the way.").font(.caption).foregroundStyle(Theme.muted)
             }
             if session.venue.tableRules {
             Text("Setup \(minutes) min ·\u{00A0}open at \(session.openingClock(setup: setup)) ·\u{00A0}turnout \(Int((session.turnout(items) * 100).rounded()))%")
@@ -226,7 +228,7 @@ struct SetupStage: View {
 
     /// Copies of sealed product share a row when they are the same product at the same market price.
     private static func stackKey(_ item: ShowItem) -> String {
-        "\(item.productID ?? item.name)|\(item.detail)|\(item.isCase)|\(item.packs)|\(item.market)|\(item.pc)|\(item.fromStore)|\(item.fromStorage == true)|\(item.fakeKnown)"
+        "\(item.productID ?? item.name)|\(item.detail)|\(item.isCase)|\(item.packs)|\(item.market)|\(item.pc)|\(item.fromStore)|\(item.fromStorage == true)|\(item.fromBackRoom == true)|\(item.fakeKnown)"
     }
 
     /// One row for a stack of identical sealed copies. The stepper sets how many copies go in the load.

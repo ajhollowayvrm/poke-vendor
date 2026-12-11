@@ -95,6 +95,23 @@ struct StatusBox: View {
                 Text("Sold to a viewer on Rip & Ship. It ships to them.").font(.subheadline)
             case .openedAtShop:
                 Text("Opened at the shop. Rip it to see what is inside.").font(.subheadline)
+            case .stockroom:
+                // The back room of the player's store (Model/StoreBackRoom.swift).
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("In the back room of \(store.cardStore?.name ?? "your store"). A day at the store moves it.").font(.subheadline)
+                    if store.atStoreToday {
+                        HStack {
+                            Button("Take it home") { store.takeFromBackRoom([id]) }.buttonStyle(.borderedTap)
+                            if store.canStock([id]) {
+                                Button("Put it on the shelf") { store.stockStore([id]) }.buttonStyle(.borderedTap)
+                            }
+                        }
+                    } else {
+                        Button("Stop at the store") { store.visitBackRoom() }
+                            .buttonStyle(.borderedTap)
+                            .disabledWhy(store.backRoomVisitBlock)
+                    }
+                }
             case .inStorage:
                 VStack(alignment: .leading, spacing: 6) {
                     Text("In your storage unit. Visit the unit to take it home.").font(.subheadline)

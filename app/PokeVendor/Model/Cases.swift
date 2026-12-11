@@ -91,10 +91,8 @@ extension Balance {
     static let sealInspectionFactor = 2.0
     /// The share of stranger case listings that say "this case is loaded". It is never true.
     static let caseRumorChance = 0.10
-    /// The back room holds this many cases. The store opens a case when its product has this many units or fewer on the shelf.
-    static let backRoomCases = 12
-    /// With the back room shelving, the back room holds this many cases.
-    static let backRoomShelvingCases = 24
+    /// The store opens a case when its product has this many units or fewer on the shelf. The back room holds cases by
+    /// space (Model/StoreBackRoom.swift).
     static let backRoomRestockAt = 1
 }
 
@@ -228,10 +226,6 @@ extension GameStore {
 
     // MARK: - The back room
 
-    /// The cases the back room holds: more with the back room shelving.
-    var backRoomCapacity: Int {
-        data.cardStore?.has(.backRoomShelving) == true ? Balance.backRoomShelvingCases : Balance.backRoomCases
-    }
 
     /// The cases in the back room.
     var backRoomCases: [SealedItem] { data.sealed.filter { $0.isCase && Self.isInStore($0.status) } }

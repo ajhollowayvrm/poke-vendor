@@ -46,6 +46,10 @@ enum StoreFixture: String, Codable, CaseIterable, Hashable {
     case backRoomShelving, acrylicCases
     /// A rack of loose packs by the register: room for many packs, and pack buyers (docs/38-loose-packs-and-straight-buys.md).
     case packDisplay
+    /// The bigger back room tiers, after the shelving (Model/StoreBackRoom.swift). The annex adds to the rent.
+    case backRoomRacking, backRoomAnnex
+    /// Store upgrades (docs/64-store-back-room-and-upgrades.md).
+    case vault, shippingDesk, gradingDesk, streamCorner, climateControl, snackBar, tradeKiosk, prizeWall
     /// A lit case for the store's biggest cards: they sell at the player's showcase price (Model/Showcase.swift).
     case showcase
 
@@ -62,6 +66,16 @@ enum StoreFixture: String, Codable, CaseIterable, Hashable {
         case .acrylicCases: "Acrylic sealed cases"
         case .packDisplay: "Loose-pack display"
         case .showcase: "Store showcase"
+        case .backRoomRacking: "Back room racking"
+        case .backRoomAnnex: "Back room annex"
+        case .vault: "Vault safe"
+        case .shippingDesk: "Shipping desk"
+        case .gradingDesk: "Grading drop-off desk"
+        case .streamCorner: "Stream corner"
+        case .climateControl: "Climate control"
+        case .snackBar: "Snack bar and lounge"
+        case .tradeKiosk: "Trade-in kiosk"
+        case .prizeWall: "Prize wall"
         }
     }
 
@@ -73,8 +87,18 @@ enum StoreFixture: String, Codable, CaseIterable, Hashable {
         case .cameras: "Stops shoplifting on the days the clerk is alone."
         case .sign: "\(Int((Balance.signTrafficBonus - 1) * 100))% more customers every day."
         case .pos: "The clerk sells as well as you do: a scanner, prices on screen, and a card terminal."
-        case .backRoom: "Holds up to \(Balance.backRoomCases) sealed cases off the shelf. When a product runs low on the shelf, the store opens a case of it and restocks."
-        case .backRoomShelving: "The back room holds \(Balance.backRoomShelvingCases) cases instead of \(Balance.backRoomCases)."
+        case .backRoom: "A stockroom of \(Balance.backRoomSpaces[0]) spaces: store cases and back stock, and your own items, off the shelf. When a product runs low on the shelf, the store opens a case of it and restocks."
+        case .backRoomShelving: "The back room holds \(Balance.backRoomSpaces[1]) spaces instead of \(Balance.backRoomSpaces[0])."
+        case .backRoomRacking: "Pallet racking: the back room holds \(Balance.backRoomSpaces[2]) spaces."
+        case .backRoomAnnex: "The unit next door: the back room holds \(Balance.backRoomSpaces[3]) spaces. The rent goes up \(Int(Balance.annexRentStep * 100))%."
+        case .vault: "Thieves, a break-in, and the staff never take an item of \(money(Balance.vaultMinValue)) or more from the store or the back room. The store stock rider costs \(Int((1 - Balance.vaultRiderFactor) * 100))% less."
+        case .shippingDesk: "Online sales of store stock ship from the store: no shipping supplies used, no late shipments, and \(Int((1 - Balance.shippingDeskFactor) * 100))% less shipping."
+        case .gradingDesk: "Customers leave cards for you to send to grading: \(money(Balance.gradingDeskFee)) a card to the business. Your own grading fees are \(Int((1 - Balance.gradingDeskDiscount) * 100))% lower."
+        case .streamCorner: "Go live from the store. Store stock can sell on the stream, and a stream on an open day brings people in."
+        case .climateControl: "No water or humidity damage to the cards in the back room."
+        case .snackBar: "People stay longer: loyalty grows each open day, events get \(Int((Balance.snackEventPlayers - 1) * 100))% more players, and snacks bring a little money."
+        case .tradeKiosk: "More sellers come to the counter. On clerk days, the kiosk buys small singles for store credit, and they go on the shelf."
+        case .prizeWall: "Tournament prizes come off the wall as store credit, not packs. The event standing grows \(Int((Balance.prizeWallStanding - 1) * 100))% faster."
         case .acrylicCases: "Sealed items on the shelf sell as if the price were \(Int(((1 - Balance.acrylicPerceivedFactor) * 100).rounded()))% lower. You still get the full price."
         case .packDisplay: "Holds \(Balance.packDisplaySlots) loose packs off the sealed shelf. Many customers grab a few packs on the way out."
         case .showcase: "A lit case for \(Balance.showcaseSlots) store cards of \(money(Balance.showcaseMinValue)) or more, at your own price. It brings up to \(Int(Balance.storeShowcaseDrawCap * 100))% more customers, and people stop to look."
@@ -94,11 +118,30 @@ enum StoreFixture: String, Codable, CaseIterable, Hashable {
         case .acrylicCases: "square.stack.3d.down.right"
         case .packDisplay: "rectangle.stack.fill"
         case .showcase: "star.square"
+        case .backRoomRacking: "square.stack.3d.up.fill"
+        case .backRoomAnnex: "building.2"
+        case .vault: "lock.shield"
+        case .shippingDesk: "shippingbox.circle"
+        case .gradingDesk: "checkmark.seal"
+        case .streamCorner: "video"
+        case .climateControl: "thermometer.snowflake"
+        case .snackBar: "cup.and.saucer"
+        case .tradeKiosk: "arrow.left.arrow.right.square"
+        case .prizeWall: "gift"
         }
     }
 
     /// A fixture that must come first.
-    var requires: StoreFixture? { self == .backRoomShelving ? .backRoom : nil }
+    var requires: StoreFixture? {
+        switch self {
+        case .backRoomShelving: .backRoom
+        case .backRoomRacking: .backRoomShelving
+        case .backRoomAnnex: .backRoomRacking
+        case .climateControl, .vault: .backRoom
+        case .prizeWall: .playTables
+        default: nil
+        }
+    }
 
     var cost: Double { Balance.fixtureCosts[self] ?? 0 }
 }
@@ -226,7 +269,10 @@ extension Balance {
     static let extraCaseSlots = 60
     static let sealedWallSlots = 60
     static let fixtureCosts: [StoreFixture: Double] = [.extraCase: 500, .sealedWall: 400, .playTables: 700, .cameras: 350, .sign: 300, .pos: 900, .backRoom: 600,
-                                                    .backRoomShelving: 400, .acrylicCases: 150, .packDisplay: 1200, .showcase: 1000]
+                                                    .backRoomShelving: 400, .acrylicCases: 150, .packDisplay: 1200, .showcase: 1000,
+                                                    .backRoomRacking: 1500, .backRoomAnnex: 4000, .vault: 2500, .shippingDesk: 800,
+                                                    .gradingDesk: 1000, .streamCorner: 1200, .climateControl: 900, .snackBar: 1500,
+                                                    .tradeKiosk: 1200, .prizeWall: 600]
     /// The loose packs that the pack display holds, off the sealed shelf.
     static let packDisplaySlots = 150
     /// The chance that a store customer buys packs at the pack display, by type. A legacy store's customers have no type.
@@ -361,7 +407,8 @@ extension GameStore {
         let back = ItemStatus.arriving(daysLeft: 1, from: s.name)
         // Items that a clerk took never come home.
         let gone = removeMissingItems()
-        var count = 0
+        // The player's own items in the back room come home too (Model/StoreBackRoom.swift).
+        var count = emptyBackRoom()
         for i in data.raw.indices where Self.isInStore(data.raw[i].status) {
             data.raw[i].status = back
             data.raw[i].onlineListing = nil
@@ -471,11 +518,19 @@ extension GameStore {
     /// The items in the storage unit that can go in the store: the same items a show can take from the unit, less the
     /// PC items and the known fakes. A case needs the back room. Stocking one needs a visit to the unit today
     /// (Model/Storage.swift).
+    /// The player's own items in the back room go in the same way, with a day at the store (Model/StoreBackRoom.swift).
     var storageStockable: (cards: [OwnedCard], sealed: [SealedItem]) {
-        guard data.cardStore != nil, storageSize != nil else { return ([], []) }
-        let unit = storageLoanable
+        guard data.cardStore != nil else { return ([], []) }
+        let unit: (cards: [OwnedCard], sealed: [SealedItem]) = storageSize != nil ? storageLoanable : ([], [])
+        let back = backRoomLoanable
         let room = hasBackRoom
-        return (unit.cards.filter { !$0.isKnownFake && !$0.pc }, unit.sealed.filter { !$0.isKnownFake && !$0.pc && (room || !$0.isCase) })
+        return ((unit.cards + back.cards).filter { !$0.isKnownFake && !$0.pc },
+                (unit.sealed + back.sealed).filter { !$0.isKnownFake && !$0.pc && (room || !$0.isCase) })
+    }
+
+    /// The IDs in `ids` of the player's items in the back room.
+    func backRoomIDs(_ ids: Set<UUID>) -> Set<UUID> {
+        ids.filter { id in (card(id)?.status ?? sealedItem(id)?.status) == .stockroom }
     }
 
     /// The IDs in `ids` of items that wait in the storage unit.
@@ -486,6 +541,12 @@ extension GameStore {
     /// What a stock pick from the unit costs, or why it cannot come. Nil: the pick has no item from the unit, or the
     /// player was at the unit today.
     func storageStockNote(_ ids: Set<UUID>) -> (text: String, blocked: Bool)? {
+        // Items in the back room need a day at the store.
+        let back = backRoomIDs(ids).count
+        if back > 0, !atStoreToday {
+            if let block = backRoomVisitBlock { return ("\(back) item\(back == 1 ? "" : "s") from the back room stay there: \(block)", true) }
+            return ("Items marked IN THE BACK ROOM need a stop at the store first: \(driveNote(to: .ownStore)) + \(Int(Balance.backRoomVisitHours * 60)) min.", false)
+        }
         let stored = storedIDs(ids).count
         guard stored > 0, !atStorageToday else { return nil }
         if let block = visitBlock { return ("\(stored) item\(stored == 1 ? "" : "s") from the storage unit stay there: \(block)", true) }
@@ -540,15 +601,22 @@ extension GameStore {
         let stock = storeStock
         let cardRoom = storeCardSlots - storeCardsUsed
         var room = sealedRoom(stock.sealed)
-        let caseRoom = backRoomCapacity - backRoomCases.count
-        // Items at home and items in the storage unit (Model/Storage.swift).
+        // Cases take back room space. A case that is in the back room already holds its space.
+        var caseFree = backRoomSpaceFree
+        // Items at home, in the storage unit, and in the back room (Model/Storage.swift, Model/StoreBackRoom.swift).
         let home = stockable, unit = storageStockable
         let cards = (home.cards + unit.cards).filter { ids.contains($0.id) }
         let sealed = (home.sealed + unit.sealed).filter { ids.contains($0.id) }
         let cardIDs = Set(cards.sorted { $0.market > $1.market }.map(\.id).prefix(max(0, cardRoom)))
         // Units use the shelf room. Cases use the back room.
         let unitIDs = sealed.filter { !$0.isCase && room.take($0) }.map(\.id)
-        let caseIDs = sealed.filter(\.isCase).map(\.id).prefix(max(0, caseRoom))
+        let caseIDs = sealed.filter(\.isCase).filter { c in
+            if c.status == .stockroom { return true }
+            let need = space(of: c)
+            guard need <= caseFree else { return false }
+            caseFree -= need
+            return true
+        }.map(\.id)
         return (cardIDs, Set(unitIDs + caseIDs), cards.count + sealed.count)
     }
 
@@ -565,6 +633,9 @@ extension GameStore {
         // An item from the storage unit needs a visit to the unit today. Without the time for one, it stays there.
         let fromUnit = storedIDs(plan.cards.union(plan.sealed))
         if !fromUnit.isEmpty, !atStorageToday, !visitStorage() { plan = stockPlan(ids.subtracting(storedIDs(ids))) }
+        // An item from the back room needs a day at the store.
+        let fromBack = backRoomIDs(plan.cards.union(plan.sealed))
+        if !fromBack.isEmpty, !atStoreToday, !visitBackRoom() { plan = stockPlan(ids.subtracting(backRoomIDs(ids)).subtracting(storedIDs(ids))) }
         let cardIDs = plan.cards, sealedIDs = plan.sealed
         let placed = ItemStatus.inStore(since: data.day)
         for i in data.raw.indices where cardIDs.contains(data.raw[i].id) { data.raw[i].status = placed }
@@ -575,8 +646,8 @@ extension GameStore {
         }
         let count = cardIDs.count + sealedIDs.count
         guard count > 0 else { return 0 }
-        let unitCount = fromUnit.intersection(cardIDs.union(sealedIDs)).count
-        log("Put \(count) item\(count == 1 ? "" : "s") in \(data.cardStore?.name ?? "the store")\(unitCount > 0 ? ", \(unitCount) from the storage unit" : "").")
+        let unitCount = fromUnit.union(fromBack).intersection(cardIDs.union(sealedIDs)).count
+        log("Put \(count) item\(count == 1 ? "" : "s") in \(data.cardStore?.name ?? "the store")\(unitCount > 0 ? ", \(unitCount) from storage" : "").")
         save()
         return count
     }

@@ -1,0 +1,159 @@
+import Foundation
+
+// The back room as a stockroom (docs/64-store-back-room-and-upgrades.md, part 1). It holds the store's cases and back
+// stock, and the player's own items, by space: the same spaces as the storage unit. Four tiers grow it. A day at the
+// store (the counter, a visit, or being there) moves the player's items in and out.
+
+extension Balance {
+    /// The spaces of the back room tiers: the back room, the shelving, the racking, and the annex.
+    static let backRoomSpaces = [120, 300, 600, 1_200]
+    /// The annex adds this share of the lease rent.
+    static let annexRentStep = 0.10
+    /// A stop at the store for the back room: the drive and the loading, in hours.
+    static let backRoomVisitHours = 0.25
+}
+
+@MainActor
+extension GameStore {
+    // MARK: - Space
+
+    /// The back room's spaces by its highest tier. 0 with no back room.
+    var backRoomSpaceCapacity: Int {
+        guard hasBackRoom, let s = data.cardStore else { return 0 }
+        let tiers: [StoreFixture] = [.backRoom, .backRoomShelving, .backRoomRacking, .backRoomAnnex]
+        let top = tiers.lastIndex { s.has($0) } ?? 0
+        return Balance.backRoomSpaces[top]
+    }
+
+    nonisolated static func isStockroom(_ status: ItemStatus?) -> Bool { status == .stockroom }
+
+    /// The player's own items in the back room.
+    var stockroomItems: (cards: [OwnedCard], sealed: [SealedItem]) {
+        ((data.raw + data.slabs).filter { $0.status == .stockroom }, data.sealed.filter { $0.status == .stockroom })
+    }
+
+    /// The spaces in use: the store's cases and loose back stock, and the player's own items.
+    var backRoomSpaceUsed: Int {
+        let mine = stockroomItems
+        let sealed = mine.sealed + data.sealed.filter { $0.inBackRoom && !$0.isMissing }
+        let s = sealed.reduce(0) { $0 + space(of: $1) }
+        return s + Int((Double(mine.cards.filter { $0.grade != nil }.count) * Balance.slabSpace
+                        + Double(mine.cards.filter { $0.grade == nil }.count) * Balance.rawSpace).rounded(.up))
+    }
+
+    var backRoomSpaceFree: Int { max(0, backRoomSpaceCapacity - backRoomSpaceUsed) }
+
+    // MARK: - A day at the store
+
+    /// True on a day the player is at the store: there now, at the counter today, or after a stop for the back room.
+    var atStoreToday: Bool {
+        guard let s = data.cardStore else { return false }
+        return location == .ownStore || s.counterDay == data.day || s.business?.backRoomVisitDay == data.day
+    }
+
+    /// Why the player cannot stop at the store now, or nil.
+    var backRoomVisitBlock: String? {
+        if !hasBackRoom { return "Buy the back room first." }
+        if atStoreToday { return nil }
+        if slot(for: Balance.backRoomVisitHours, at: .ownStore) == nil { return "There is no time left today." }
+        return nil
+    }
+
+    /// Drives to the store for the back room. For the rest of the day the player can move items in and out.
+    @discardableResult
+    func visitBackRoom() -> Bool {
+        guard hasBackRoom else { return false }
+        if atStoreToday { return true }
+        guard spendHours(Balance.backRoomVisitHours, at: .ownStore) else { return false }
+        let today = data.day
+        updateBusiness { $0.backRoomVisitDay = today }
+        log("Stopped at \(data.cardStore?.name ?? "the store") for the back room (\(Int(Balance.backRoomVisitHours * 60)) min there).")
+        save()
+        return true
+    }
+
+    // MARK: - Moving items
+
+    /// Moves the player's own items into the back room: free items at home, and items in the storage unit on a unit
+    /// visit day. It needs a day at the store, and room. Returns the number moved.
+    @discardableResult
+    func moveToBackRoom(_ ids: Set<UUID>) -> Int {
+        guard hasBackRoom, atStoreToday else { return 0 }
+        func movable(_ status: ItemStatus?) -> Bool { status == nil || (status == .inStorage && atStorageToday) }
+        var free = backRoomSpaceFree
+        var moved = 0
+        for i in data.sealed.indices where ids.contains(data.sealed[i].id) && !data.sealed[i].pc && movable(data.sealed[i].status)
+            && data.sealed[i].onlineListing == nil {
+            let need = space(of: data.sealed[i])
+            guard need <= free else { continue }
+            data.sealed[i].status = .stockroom
+            free -= need
+            moved += 1
+        }
+        // Cards take a share of a space. Count them against the room once at the end.
+        let cards = (data.slabs + data.raw).filter { ids.contains($0.id) && movable($0.status) && $0.onlineListing == nil && !$0.setAside }
+        let cardSpace = Int((Double(cards.filter { $0.grade != nil }.count) * Balance.slabSpace
+                             + Double(cards.filter { $0.grade == nil }.count) * Balance.rawSpace).rounded(.up))
+        if !cards.isEmpty, cardSpace <= free {
+            let cardIDs = Set(cards.map(\.id))
+            for i in data.slabs.indices where cardIDs.contains(data.slabs[i].id) { data.slabs[i].status = .stockroom }
+            for i in data.raw.indices where cardIDs.contains(data.raw[i].id) { data.raw[i].status = .stockroom }
+            moved += cards.count
+        }
+        if moved > 0 { log("Moved \(moved) item\(moved == 1 ? "" : "s") into the back room of \(data.cardStore?.name ?? "the store").") }
+        save()
+        return moved
+    }
+
+    /// Takes the player's items from the back room home. It needs a day at the store. Returns the number taken.
+    @discardableResult
+    func takeFromBackRoom(_ ids: Set<UUID>) -> Int {
+        guard atStoreToday else { return 0 }
+        var taken = 0
+        for i in data.sealed.indices where ids.contains(data.sealed[i].id) && data.sealed[i].status == .stockroom {
+            data.sealed[i].status = nil
+            taken += 1
+        }
+        for i in data.slabs.indices where ids.contains(data.slabs[i].id) && data.slabs[i].status == .stockroom {
+            data.slabs[i].status = nil
+            taken += 1
+        }
+        for i in data.raw.indices where ids.contains(data.raw[i].id) && data.raw[i].status == .stockroom {
+            data.raw[i].status = nil
+            taken += 1
+        }
+        if taken > 0 { log("Took \(taken) item\(taken == 1 ? "" : "s") home from the back room.") }
+        save()
+        return taken
+    }
+
+    /// The items in the back room that can go to a show or on the shelf: no known fake, not in the PC.
+    var backRoomLoanable: (cards: [OwnedCard], sealed: [SealedItem]) {
+        guard data.cardStore != nil else { return ([], []) }
+        let mine = stockroomItems
+        return (mine.cards.filter { !$0.isMissing }, mine.sealed.filter { !$0.isMissing })
+    }
+
+    /// The stop at the store on the way to a show: the items come out of the back room. A stop counts as a day at the store.
+    func takeOutOfBackRoomForShow(_ ids: Set<UUID>) {
+        var count = 0
+        for i in data.raw.indices where ids.contains(data.raw[i].id) && data.raw[i].status == .stockroom { data.raw[i].status = nil; count += 1 }
+        for i in data.slabs.indices where ids.contains(data.slabs[i].id) && data.slabs[i].status == .stockroom { data.slabs[i].status = nil; count += 1 }
+        for i in data.sealed.indices where ids.contains(data.sealed[i].id) && data.sealed[i].status == .stockroom { data.sealed[i].status = nil; count += 1 }
+        guard count > 0 else { return }
+        let today = data.day
+        updateBusiness { $0.backRoomVisitDay = today }
+        log("Stopped at \(data.cardStore?.name ?? "the store") on the way and took \(count) item\(count == 1 ? "" : "s") from the back room.")
+        save()
+    }
+
+    /// When the store closes, the player's items in the back room come home the next day.
+    func emptyBackRoom() -> Int {
+        var count = 0
+        let back = ItemStatus.arriving(daysLeft: 1, from: "the back room")
+        for i in data.raw.indices where data.raw[i].status == .stockroom { data.raw[i].status = back; count += 1 }
+        for i in data.slabs.indices where data.slabs[i].status == .stockroom { data.slabs[i].status = back; count += 1 }
+        for i in data.sealed.indices where data.sealed[i].status == .stockroom { data.sealed[i].status = back; count += 1 }
+        return count
+    }
+}

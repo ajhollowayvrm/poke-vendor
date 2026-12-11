@@ -74,8 +74,10 @@ extension ShowSession {
         let items = stockItems
         // Items from the storage unit: the stop at the unit costs its minutes, and the items come out (Model/Storage.swift).
         if let stop = storageStop(items) {
-            let ids = Set(items.filter { $0.fromStorage == true && bring.contains($0.id) }.map(\.id))
+            let ids = Set(items.filter { $0.fromStorage == true && $0.fromBackRoom != true && bring.contains($0.id) }.map(\.id))
+            let backIDs = Set(items.filter { $0.fromBackRoom == true && bring.contains($0.id) }.map(\.id))
             store.takeOutForShow(ids, minutes: stop)
+            store.takeOutOfBackRoomForShow(backIDs)
             passStop(stop)
         }
         var ids = Set(items.filter { $0.fromStore && bring.contains($0.id) }.map(\.id))

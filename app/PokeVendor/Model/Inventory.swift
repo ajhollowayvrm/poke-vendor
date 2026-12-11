@@ -488,6 +488,9 @@ enum ItemStatus: Codable, Hashable {
     /// In the player's storage unit. A visit to the unit brings it home (Model/Storage.swift). It can have an online
     /// listing (`onlineListing`) while it waits there.
     case inStorage
+    /// A personal item kept in the back room of the player's store (Model/StoreBackRoom.swift). It is not store stock.
+    /// A day at the store moves it in and out.
+    case stockroom
     /// Sold online from the storage unit. The next visit to the unit ships it. On `due` with no visit, the buyer
     /// cancels: the player pays back `refund`, and the seller rating takes a hit (Model/Storage.swift).
     case shipFromStorage(due: Int, refund: Double, channel: Listing.Channel)
@@ -526,6 +529,7 @@ enum ItemStatus: Codable, Hashable {
         case .soldToViewer: "SOLD · SHIPS TO A VIEWER"
         case .openedAtShop: "OPENED · RIP IT"
         case .inStorage: "IN STORAGE"
+        case .stockroom: "IN THE BACK ROOM"
         case .shipFromStorage(let due, _, _): "SOLD · SHIP BY DAY \(due + 1)"
         case .inPsaBox: "IN YOUR GRADING BOX"
         case .rented(let r): r.spot == .booth ? "IN YOUR BOOTH" : "IN YOUR SHOWCASE"

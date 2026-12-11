@@ -4,7 +4,8 @@ import Foundation
 
 extension CardStoreState {
     /// The rent for each 28 days is the lease rent times this factor.
-    var spaceRentFactor: Double { 1 + Balance.spaceRentStep * Double(growth.space) }
+    /// The back room annex adds its share too (Model/StoreBackRoom.swift).
+    var spaceRentFactor: Double { 1 + Balance.spaceRentStep * Double(growth.space) + (has(.backRoomAnnex) ? Balance.annexRentStep : 0) }
 }
 
 @MainActor

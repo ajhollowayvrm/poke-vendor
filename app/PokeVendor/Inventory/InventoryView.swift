@@ -56,6 +56,7 @@ enum InventoryFilter: String, CaseIterable, Hashable {
     case soldToViewer = "Sold to a viewer"
     case openedAtShop = "Opened ·\u{00A0}rip it"
     case inStorage = "In storage"
+    case stockroom = "In the back room"
     case inPsaBox = "In your grading box"
     case rented = "In your showcase or booth"
     case inGiveaway = "In a giveaway"
@@ -85,6 +86,7 @@ enum InventoryFilter: String, CaseIterable, Hashable {
         case .soldToViewer: return self == .soldToViewer
         case .openedAtShop: return self == .openedAtShop
         case .inStorage, .shipFromStorage: return self == .inStorage
+        case .stockroom: return self == .stockroom
         case .inPsaBox: return self == .inPsaBox
         case .rented: return self == .rented
         case .inGiveaway: return self == .inGiveaway
@@ -329,7 +331,7 @@ struct InventoryView: View {
             Picker("Filter", selection: $filter) {
                 ForEach(InventoryFilter.allCases, id: \.self) { f in
                     // The tab leaves the storage unit out, so its filter counts the unit itself.
-                    let n = f == .inStorage ? storedInTab : items.filter { f.matches($0) }.count
+                    let n = f == .inStorage ? storedInTab : f == .stockroom ? backRoomInTab : items.filter { f.matches($0) }.count
                     if f == .all || f == filter || n > 0 { Text("\(f.rawValue) \(n)").tag(f) }
                 }
             }
@@ -345,6 +347,17 @@ struct InventoryView: View {
         // Lazy: a tab can hold thousands of rows, and only the rows on the screen are built.
         LazyVStack(spacing: 0) {
             // The storage unit is out of the regular tabs. A note says how many items are there, and shows them.
+            // The back room of the player's store is out of the regular tabs too (Model/StoreBackRoom.swift).
+            if filter == .all, backRoomInTab > 0 {
+                Button { filter = .stockroom } label: {
+                    Label("\(backRoomInTab) item\(backRoomInTab == 1 ? " is" : "s are") in the back room of your store ·\u{00A0}show", systemImage: "shippingbox")
+                        .font(.caption)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 8)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Theme.cyan)
+            }
             if filter == .all, storedInTab > 0 {
                 Button { filter = .inStorage } label: {
                     Label("\(storedInTab) item\(storedInTab == 1 ? " is" : "s are") in your storage unit ·\u{00A0}show", systemImage: "archivebox")
@@ -624,6 +637,18 @@ struct InventoryView: View {
     /// the unit.
     private func shown(_ status: ItemStatus?) -> Bool {
         !GameStore.isOnHold(status) && (filter == .inStorage || !GameStore.isStored(status))
+            && (filter == .stockroom || !GameStore.isStockroom(status))
+    }
+
+    /// The items of this tab in the back room of the player's store, which the regular tabs leave out.
+    private var backRoomInTab: Int {
+        func here(_ status: ItemStatus?, _ aside: Bool) -> Bool { !aside && GameStore.isStockroom(status) }
+        return switch tab {
+        case .sealed: store.data.sealed.filter { here($0.status, $0.setAside) }.count
+        case .raw: store.data.raw.filter { here($0.status, $0.setAside) }.count
+        case .slabs: store.data.slabs.filter { here($0.status, $0.setAside) }.count
+        case .bulk, .grading: 0
+        }
     }
 
     /// The items of this tab in the storage unit, which the regular tabs leave out (not on hold, not set aside).

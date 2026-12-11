@@ -520,8 +520,12 @@ struct CardStoreView: View {
             .compactMap { group -> (name: String, count: Int)? in group.value.first.map { ($0.name, group.value.count) } }
             .sorted { $0.name < $1.name }
         return DetailBox(title: "Back room") {
-            Text("\(cases.count) of \(store.backRoomCapacity) cases. When a product has \(Balance.backRoomRestockAt) unit or fewer on the shelf, the store opens a case of it overnight and puts the units out. Customers never see a case.")
+            Text("\(store.backRoomSpaceUsed) of \(store.backRoomSpaceCapacity) spaces in use, \(cases.count) case\(cases.count == 1 ? "" : "s"). When a product has \(Balance.backRoomRestockAt) unit or fewer on the shelf, the store opens a case of it overnight and puts the units out. Customers never see a case.")
                 .font(.caption).foregroundStyle(Theme.muted)
+            // The stockroom: the player's own items, the tiers, and the moves (Hub/BackRoomView.swift).
+            ZoomLink(to: .backRoom) {
+                Label("Open the back room", systemImage: "shippingbox").font(.subheadline)
+            }
             ForEach(loose, id: \.name) { row in
                 HStack {
                     Text("\(row.count) × \(row.name)").font(.subheadline).lineLimit(2)
@@ -949,16 +953,19 @@ struct StockShelvesSheet: View {
         // The same count as `stockStore`: a loose pack can use a display slot, other sealed items cannot.
         var free = room
         let sealedFits = stockable.sealed.filter { picked.contains($0.id) && !$0.isCase && free.take($0) }.count
-        let caseRoom = store.hasBackRoom ? max(0, store.backRoomCapacity - store.backRoomCases.count) : 0
+        // Cases go in the back room by space (Model/StoreBackRoom.swift). The plan is the one `stockStore` uses.
+        let caseSpace = store.backRoomSpaceFree
+        let plan = store.stockPlan(picked)
         let pickedCards = items.filter { $0.kind == .card && picked.contains($0.id) }.count
         let pickedSealed = items.filter { $0.kind == .sealed && !$0.isCase && picked.contains($0.id) }.count
         let pickedCases = items.filter { $0.isCase && picked.contains($0.id) }.count
-        let fits = min(pickedCards, cardRoom) + sealedFits + min(pickedCases, caseRoom)
+        let casesFit = plan.sealed.filter { id in items.contains { $0.id == id && $0.isCase } }.count
+        let fits = plan.cards.count + plan.sealed.count
         NavigationStack {
             VStack(spacing: 0) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("Room for \(cardRoom) card\(cardRoom == 1 ? "" : "s") and \(sealedRoom) sealed item\(sealedRoom == 1 ? "" : "s")\(room.display > 0 ? " (\(room.display) on the pack display, for loose packs only)" : "")\(store.hasBackRoom ? ", and \(caseRoom) case\(caseRoom == 1 ? "" : "s") in the back room" : ""). PC items, master set cards, listed items, and known fakes stay home.")
+                        Text("Room for \(cardRoom) card\(cardRoom == 1 ? "" : "s") and \(sealedRoom) sealed item\(sealedRoom == 1 ? "" : "s")\(room.display > 0 ? " (\(room.display) on the pack display, for loose packs only)" : "")\(store.hasBackRoom ? ", and \(caseSpace) free space\(caseSpace == 1 ? "" : "s") in the back room for cases" : ""). PC items, master set cards, listed items, and known fakes stay home.")
                             .font(.subheadline)
                             .foregroundStyle(Theme.muted)
                         if let unitNote {
@@ -966,7 +973,7 @@ struct StockShelvesSheet: View {
                         } else if !unitIDs.isEmpty, !store.atStorageToday {
                             Text("Items marked IN STORAGE are in your unit. Picking one adds a stop at the unit.").font(.caption).foregroundStyle(Theme.muted)
                         }
-                        if pickedCards > cardRoom || pickedSealed > sealedFits || pickedCases > caseRoom {
+                        if pickedCards > cardRoom || pickedSealed > sealedFits || pickedCases > casesFit {
                             Text("Not everything fits. The dearest cards go in first.").font(.caption).foregroundStyle(Theme.orange)
                         }
                         // The quick pick: every raw card except the ones to keep for grading, the most valuable
