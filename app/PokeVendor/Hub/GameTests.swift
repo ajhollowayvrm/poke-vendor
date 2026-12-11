@@ -1971,6 +1971,21 @@ final class GameTests {
             session.openTable()
             check(store.sealedItem(box2.id)?.status == nil && !store.atStoreToday, "the stop did not take the box out, or it opened the back room")
         } else { check(false, "the show did not offer a back room item") }
+        // A back room item lists online and stays there. The store ships a sale at once.
+        store.data.location = .ownStore
+        if let listed = store.addTestProduct("565630") {
+            check(store.moveToBackRoom([listed.id]) == 1, "the listed box did not go in")
+            store.listOnline([listed.id], channel: .ebay, price: { _ in 1 }, auctionDays: nil, insured: false)
+            check(store.sealedItem(listed.id)?.status == .stockroom && store.onlineListing(of: listed.id) != nil,
+                  "a back room item did not list online")
+            if var item = store.sealedItem(listed.id) {
+                var sold = false
+                for _ in 0..<50 where !sold { sold = store.advanceBackRoomListing(&item)?.sold ?? false }
+                check(sold, "a back room listing at a low price never sold")
+            }
+            // The End Day loop drops a sold item. The test drops it here.
+            store.data.sealed.removeAll { $0.id == listed.id }
+        }
         // The annex adds to the rent. Closing the store brings the items home.
         guard var s = store.cardStore else { return check(false, "back room: no store") }
         let factor = s.spaceRentFactor

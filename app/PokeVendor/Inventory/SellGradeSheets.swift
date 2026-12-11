@@ -36,8 +36,8 @@ struct SellSheet: View {
 
     /// True when the items wait in the storage unit.
     private var fromStorage: Bool {
-        alsoOnline && (store.data.sealed.contains { ids.contains($0.id) && $0.status == .inStorage }
-                       || (store.data.raw + store.data.slabs).contains { ids.contains($0.id) && $0.status == .inStorage })
+        alsoOnline && (store.data.sealed.contains { ids.contains($0.id) && GameStore.listsAway($0.status) }
+                       || (store.data.raw + store.data.slabs).contains { ids.contains($0.id) && GameStore.listsAway($0.status) })
     }
 
     /// One stack of identical items.
@@ -157,7 +157,7 @@ struct SellSheet: View {
                 }
                 if alsoOnline, fromStorage {
                     Section {
-                        Text("The items stay in your storage unit. When one sells, visit the unit within \(Balance.storageShipDays) days to ship it. Later, the buyer cancels, you pay the money back, and your seller rating takes a hit.")
+                        Text("The items stay where they are. From the store's back room, the store ships a sale at once. From the storage unit, visit the unit within \(Balance.storageShipDays) days to ship it. Later, the buyer cancels, you pay the money back, and your seller rating takes a hit.")
                             .font(.caption)
                             .foregroundStyle(Theme.muted)
                     }

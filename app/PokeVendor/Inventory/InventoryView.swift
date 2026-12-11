@@ -904,7 +904,7 @@ struct ItemActions<Extra: View>: View {
             if kind == .sealed { breakTile }
             // Items in the storage unit list online and stay there (Model/Storage.swift).
             let stored = !stackIDs.isEmpty && stackIDs.allSatisfy { id in
-                (store.card(id)?.status ?? store.sealedItem(id)?.status) == .inStorage && store.onlineListing(of: id) == nil
+                GameStore.listsAway(store.card(id)?.status ?? store.sealedItem(id)?.status) && store.onlineListing(of: id) == nil
             }
             ActionTile(title: stored ? "List" : "Sell", icon: "dollarsign.circle", filled: kind != .sealed) {
                 run { present(stored ? .listStored(stackIDs) : .sell(stackIDs)) }

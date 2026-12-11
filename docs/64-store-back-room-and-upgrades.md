@@ -31,6 +31,9 @@ Code: `Model/StoreBackRoom.swift`, `Hub/BackRoomView.swift`, `Model/StoreUpgrade
   store. Without a day at the store, the pick makes the stop first.
 - **To a show**: the setup offers back room items, tagged IN THE BACK ROOM. Packing one adds a stop at the store on the
   way. With unit items too, the route goes to the unit first, then the store.
+- **Online listings** (AJ, 2026-12-11): a back room item can list online and stays in the back room. When it sells,
+  the store ships it at once, with the shipping desk rules when the store has it. A listed item does not go on the
+  shelf or to a show. Taken home, it comes home listed.
 - **When the store closes**, the player's items in the back room come home the next day.
 - **The Back room screen** (store screen, "Open the back room"): the space, the next tier, the stop, and the items in
   the back room, at home, and in the unit on a unit visit day.
@@ -58,6 +61,5 @@ The vault and climate control protect against two risks that the back room bring
 
 ## Not built
 
-- A back room item cannot list online. Put it on the shelf as store stock, or take it home first.
 - A stream from the store corner cannot give away a store item as a store cost. A giveaway is the player's own cost.
 - The staff do not steal from the back room.

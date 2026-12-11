@@ -154,8 +154,8 @@ extension GameStore {
     func onlineListing(of id: UUID) -> Listing? {
         let stock = storeStock
         if let l = (stock.cards.first { $0.id == id }?.onlineListing) ?? stock.sealed.first(where: { $0.id == id })?.onlineListing { return l }
-        if let c = card(id), c.status == .inStorage { return c.onlineListing }
-        if let s = sealedItem(id), s.status == .inStorage { return s.onlineListing }
+        if let c = card(id), c.status == .inStorage || c.status == .stockroom { return c.onlineListing }
+        if let s = sealedItem(id), s.status == .inStorage || s.status == .stockroom { return s.onlineListing }
         return nil
     }
 
@@ -175,19 +175,19 @@ extension GameStore {
         }
         var count = 0
         var stored = 0
-        for i in data.raw.indices where ids.contains(data.raw[i].id) && data.raw[i].status == .inStorage && !data.raw[i].isMissing {
+        for i in data.raw.indices where ids.contains(data.raw[i].id) && GameStore.listsAway(data.raw[i].status) && !data.raw[i].isMissing {
             data.raw[i].onlineListing = listing(data.raw[i].id)
             stored += 1
         }
-        for i in data.slabs.indices where ids.contains(data.slabs[i].id) && data.slabs[i].status == .inStorage && !data.slabs[i].isMissing {
+        for i in data.slabs.indices where ids.contains(data.slabs[i].id) && GameStore.listsAway(data.slabs[i].status) && !data.slabs[i].isMissing {
             data.slabs[i].onlineListing = listing(data.slabs[i].id)
             stored += 1
         }
-        for i in data.sealed.indices where ids.contains(data.sealed[i].id) && data.sealed[i].status == .inStorage && !data.sealed[i].isMissing {
+        for i in data.sealed.indices where ids.contains(data.sealed[i].id) && GameStore.listsAway(data.sealed[i].status) && !data.sealed[i].isMissing {
             data.sealed[i].onlineListing = listing(data.sealed[i].id)
             stored += 1
         }
-        if stored > 0 { log("Listed \(stored) item\(stored == 1 ? "" : "s") from the storage unit on \(channel.rawValue).") }
+        if stored > 0 { log("Listed \(stored) item\(stored == 1 ? "" : "s") from storage on \(channel.rawValue).") }
         // A store showcase card sells at the store only (Model/Showcase.swift).
         for i in data.raw.indices where ids.contains(data.raw[i].id) && Self.isInStore(data.raw[i].status) && !data.raw[i].isMissing && !data.raw[i].inShowcase {
             data.raw[i].onlineListing = listing(data.raw[i].id)

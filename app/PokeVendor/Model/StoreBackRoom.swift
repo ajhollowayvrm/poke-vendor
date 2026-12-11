@@ -27,6 +27,9 @@ extension GameStore {
 
     nonisolated static func isStockroom(_ status: ItemStatus?) -> Bool { status == .stockroom }
 
+    /// An item away from home that can list online and stay where it is: in the storage unit or the back room.
+    nonisolated static func listsAway(_ status: ItemStatus?) -> Bool { status == .inStorage || status == .stockroom }
+
     func isStockroomItem(_ id: UUID) -> Bool { (card(id)?.status ?? sealedItem(id)?.status) == .stockroom }
 
     /// The player's own items in the back room.
@@ -113,15 +116,21 @@ extension GameStore {
         guard atStoreToday else { return 0 }
         var taken = 0
         for i in data.sealed.indices where ids.contains(data.sealed[i].id) && data.sealed[i].status == .stockroom {
-            data.sealed[i].status = nil
+            // A listed item comes home listed.
+            data.sealed[i].status = data.sealed[i].onlineListing.map { .listed($0) }
+            data.sealed[i].onlineListing = nil
             taken += 1
         }
         for i in data.slabs.indices where ids.contains(data.slabs[i].id) && data.slabs[i].status == .stockroom {
-            data.slabs[i].status = nil
+            // A listed item comes home listed.
+            data.slabs[i].status = data.slabs[i].onlineListing.map { .listed($0) }
+            data.slabs[i].onlineListing = nil
             taken += 1
         }
         for i in data.raw.indices where ids.contains(data.raw[i].id) && data.raw[i].status == .stockroom {
-            data.raw[i].status = nil
+            // A listed item comes home listed.
+            data.raw[i].status = data.raw[i].onlineListing.map { .listed($0) }
+            data.raw[i].onlineListing = nil
             taken += 1
         }
         if taken > 0 { log("Took \(taken) item\(taken == 1 ? "" : "s") home from the back room.") }
@@ -130,10 +139,49 @@ extension GameStore {
     }
 
     /// The items in the back room that can go to a show or on the shelf: no known fake, not in the PC.
+    /// A listed item stays for its listing.
     var backRoomLoanable: (cards: [OwnedCard], sealed: [SealedItem]) {
         guard data.cardStore != nil else { return ([], []) }
         let mine = stockroomItems
-        return (mine.cards.filter { !$0.isMissing }, mine.sealed.filter { !$0.isMissing })
+        return (mine.cards.filter { !$0.isMissing && $0.onlineListing == nil }, mine.sealed.filter { !$0.isMissing && $0.onlineListing == nil })
+    }
+
+    // MARK: - Online listings from the back room
+
+    /// End Day: the online listing of a card in the back room. The store ships a sale at once, with the shipping desk
+    /// rules when the store has it. Returns the line, and true when the card sold.
+    func advanceBackRoomListing(_ card: inout OwnedCard) -> (line: String, sold: Bool)? {
+        guard card.status == .stockroom, !card.isMissing, let listing = card.onlineListing else { return nil }
+        let name = card.print.name + (card.grade.map { " " + $0.label } ?? "")
+        if let sale = rollSale(listing, card: card) {
+            shipFromDesk = data.cardStore?.has(.shippingDesk) == true
+            defer { shipFromDesk = false }
+            let line = completeSale(name: name, listing: listing, price: sale, sealed: false, paid: card.paid, fake: card.fake,
+                                    known: card.isKnownFake, card: card, slab: card.grade != nil, overstated: card.overstates(listing))
+            return (line + " The store shipped it from the back room.", true)
+        }
+        if listingExpired(listing) {
+            card.onlineListing = nil
+            return ("Your \(listing.channel.rawValue) listing for \(name) ended with no sale. It stays in the back room.", false)
+        }
+        return nil
+    }
+
+    /// The same for a sealed item in the back room.
+    func advanceBackRoomListing(_ item: inout SealedItem) -> (line: String, sold: Bool)? {
+        guard item.status == .stockroom, !item.isMissing, let listing = item.onlineListing else { return nil }
+        if let sale = rollSale(listing, market: realMarket(of: item), sealed: true, name: item.name) {
+            shipFromDesk = data.cardStore?.has(.shippingDesk) == true
+            defer { shipFromDesk = false }
+            let line = completeSale(name: item.name, listing: listing, price: sale, sealed: true, paid: item.paid, fake: item.fake,
+                                    known: item.isKnownFake, sealedItem: item)
+            return (line + " The store shipped it from the back room.", true)
+        }
+        if listingExpired(listing) {
+            item.onlineListing = nil
+            return ("Your \(listing.channel.rawValue) listing for \(item.name) ended with no sale. It stays in the back room.", false)
+        }
+        return nil
     }
 
     /// The stop at the store on the way to a show: the items come out of the back room. The player goes on to the show,

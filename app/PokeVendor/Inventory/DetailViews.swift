@@ -99,6 +99,16 @@ struct StatusBox: View {
                 // The back room of the player's store (Model/StoreBackRoom.swift).
                 VStack(alignment: .leading, spacing: 6) {
                     Text("In the back room of \(store.cardStore?.name ?? "your store"). A day at the store moves it.").font(.subheadline)
+                    // It can list online from the back room. The store ships a sale at once.
+                    if let listing = store.onlineListing(of: id) {
+                        Text(listing.auctionEndDay.map { "On eBay auction ·\u{00A0}ends day \($0 + 1)" } ?? "Listed on \(listing.channel.rawValue) for \(money(listing.price))")
+                            .font(.subheadline)
+                        if listing.auctionEndDay == nil {
+                            Button("Remove online listing") { store.removeOnlineListing(id) }.buttonStyle(.borderedTap)
+                        }
+                    } else {
+                        Button("List online") { onlineSheet = SellRequest(ids: [id], startAll: false) }.buttonStyle(.borderedTap)
+                    }
                     if store.atStoreToday {
                         HStack {
                             Button("Take it home") { store.takeFromBackRoom([id]) }.buttonStyle(.borderedTap)

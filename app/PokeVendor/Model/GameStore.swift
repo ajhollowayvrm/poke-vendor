@@ -1960,6 +1960,11 @@ final class GameStore {
             case .inStorage:
                 // An online listing from the storage unit (Model/Storage.swift).
                 if let line = advanceStoredListing(&item) { lines.append(line) }
+            case .stockroom:
+                if let result = advanceBackRoomListing(&item) {
+                    lines.append(result.line)
+                    if result.sold { continue }
+                }
             case .shipFromStorage:
                 if let late = lateStoredOrder(item.status, name: item.name) {
                     item.status = late.status
@@ -2063,6 +2068,12 @@ final class GameStore {
             case .inStorage:
                 // An online listing from the storage unit (Model/Storage.swift).
                 if let line = advanceStoredListing(&card) { lines.append(line) }
+            case .stockroom:
+                // An online listing from the store's back room. The store ships a sale at once (Model/StoreBackRoom.swift).
+                if let result = advanceBackRoomListing(&card) {
+                    lines.append(result.line)
+                    if result.sold { continue }
+                }
             case .shipFromStorage:
                 if let late = lateStoredOrder(card.status, name: card.print.name + (card.grade.map { " " + $0.label } ?? "")) {
                     card.status = late.status
@@ -2113,6 +2124,12 @@ final class GameStore {
             case .inStorage:
                 // An online listing from the storage unit (Model/Storage.swift).
                 if let line = advanceStoredListing(&card) { lines.append(line) }
+            case .stockroom:
+                // An online listing from the store's back room. The store ships a sale at once (Model/StoreBackRoom.swift).
+                if let result = advanceBackRoomListing(&card) {
+                    lines.append(result.line)
+                    if result.sold { continue }
+                }
             case .shipFromStorage:
                 if let late = lateStoredOrder(card.status, name: card.print.name + (card.grade.map { " " + $0.label } ?? "")) {
                     card.status = late.status
