@@ -320,6 +320,7 @@ extension GameStore {
     func saleCosts(price: Double, channel: Listing.Channel, sealed: Bool, insured: Bool) -> (fees: Double, shipping: Double, insurance: Double) {
         var costs = Self.saleCosts(price: price, channel: channel, sealed: sealed, insured: insured)
         if hasUpgrade(.shippingKit) { costs.shipping = (costs.shipping * Balance.shippingKitFactor * 100).rounded() / 100 }
+        if shipFromDesk { costs.shipping = (costs.shipping * Balance.shippingDeskFactor * 100).rounded() / 100 }
         if hasUpgrade(.proSeller), channel == .tcgplayer { costs.fees = max(0, costs.fees - price * Balance.proSellerFeeCut) }
         // The seller level moves the fee (Model/SellerLevels.swift).
         let points = sellerLevel(channel).feePoints
@@ -329,7 +330,9 @@ extension GameStore {
 
     /// A grading tier's fee and days, with the PSA membership.
     func gradingFee(_ tier: GradingTier, _ company: GradingCompany) -> Double {
-        company == .psa && hasUpgrade(.psaMembership) ? (tier.fee * Balance.psaMemberFeeFactor * 100).rounded() / 100 : tier.fee
+        let fee = company == .psa && hasUpgrade(.psaMembership) ? (tier.fee * Balance.psaMemberFeeFactor * 100).rounded() / 100 : tier.fee
+        // The grading drop-off desk sends bulk orders, so the player's own fees are lower (Model/StoreUpgrades.swift).
+        return data.cardStore?.has(.gradingDesk) == true ? (fee * Balance.gradingDeskDiscount * 100).rounded() / 100 : fee
     }
 
     func gradingDays(_ tier: GradingTier, _ company: GradingCompany) -> Int {

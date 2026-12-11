@@ -111,8 +111,10 @@ extension GameStore {
     }
 
     /// What the store stock rider costs for one 28-day cycle, at the highest stock value of the cycle.
+    /// The vault safe makes the rider cheaper (Model/StoreUpgrades.swift).
     var storeRiderCost: Double {
-        max(Balance.policyMinPremium, (max(storeStockValue, data.insurance.riderPeakValue) * Balance.storeRiderRate * 100).rounded() / 100)
+        let vault = data.cardStore?.has(.vault) == true ? Balance.vaultRiderFactor : 1
+        return max(Balance.policyMinPremium, (max(storeStockValue, data.insurance.riderPeakValue) * Balance.storeRiderRate * vault * 100).rounded() / 100)
     }
 
     /// The rider is on and it counts in the premium. It needs a built store.
@@ -288,8 +290,14 @@ extension GameStore {
     /// most valuable items, cases included. The player pays the door repair, and a consigner owed for a stolen card.
     func storeBreakInEndDay() -> [String] {
         guard let s = data.cardStore, storeIsBuilt else { return [] }
-        let inStore = data.sealed.filter { Self.isInStore($0.status) && !$0.isMissing }
-        guard !inStore.isEmpty else { return [] }
+        // The vault keeps the items of `vaultMinValue` or more safe (Model/StoreUpgrades.swift).
+        let vault = s.has(.vault)
+        let inStore = data.sealed.filter { Self.isInStore($0.status) && !$0.isMissing && !(vault && realMarket(of: $0) >= Balance.vaultMinValue) }
+        // The player's own items in the back room: sealed product and slabs (Model/StoreBackRoom.swift).
+        let mineSealed = data.sealed.filter { $0.status == .stockroom && !(vault && realMarket(of: $0) >= Balance.vaultMinValue) }
+        let mineSlabs = data.slabs.filter { $0.status == .stockroom && !(vault && $0.realMarket >= Balance.vaultMinValue) }
+        let backLines = backRoomBreakIn(sealed: mineSealed, slabs: mineSlabs, storeName: s.name, cameras: s.has(.cameras))
+        guard !inStore.isEmpty else { return backLines }
         let value = inStore.reduce(0) { $0 + realMarket(of: $1) }
         var chance = min(Balance.storeBreakInMax, Balance.storeBreakInBase * (1 + value / Balance.storeBreakInValueScale))
         if s.has(.cameras) { chance *= Balance.storeBreakInCameraFactor }
@@ -317,7 +325,32 @@ extension GameStore {
         } else {
             line += " You have no store stock rider."
         }
-        return [line]
+        return [line] + backLines
+    }
+
+    /// A break-in into the back room: the thieves take the player's own sealed product and slabs. The chance is the
+    /// store's chance by the value there. The player's own policy pays the claim.
+    private func backRoomBreakIn(sealed: [SealedItem], slabs: [OwnedCard], storeName: String, cameras: Bool) -> [String] {
+        guard !sealed.isEmpty || !slabs.isEmpty else { return [] }
+        let value = sealed.reduce(0) { $0 + realMarket(of: $1) } + slabs.reduce(0) { $0 + $1.realMarket }
+        var chance = min(Balance.storeBreakInMax, Balance.storeBreakInBase * (1 + value / Balance.storeBreakInValueScale))
+        if cameras { chance *= Balance.storeBreakInCameraFactor }
+        #if DEBUG
+        if let forced = Self.forceBreakIn { chance = forced }
+        #endif
+        guard Double.random(in: 0..<1) < chance else { return [] }
+        let pool: [(id: UUID, name: String, value: Double, claim: Double)] =
+            sealed.map { ($0.id, $0.name, realMarket(of: $0), claimValue($0)) }
+            + slabs.map { ($0.id, $0.print.name + ($0.grade.map { " " + $0.label } ?? ""), $0.realMarket, claimValue($0)) }
+        let taken = pool.sorted { $0.value > $1.value }.prefix(Int.random(in: 1...Balance.storeBreakInMaxItems))
+        let ids = Set(taken.map(\.id))
+        let lost = taken.reduce(0) { $0 + $1.value }
+        let claimable = taken.reduce(0) { $0 + $1.claim }
+        let names = taken.map(\.name)
+        data.sealed.removeAll { ids.contains($0.id) }
+        data.slabs.removeAll { ids.contains($0.id) }
+        let paid = fileClaim(loss: claimable, what: nameList(names))
+        return ["Someone broke into the back room of \(storeName) last night and took \(taken.count) of your own item\(taken.count == 1 ? "" : "s") (\(money(lost))).\(claimText(paid))"]
     }
 
     // MARK: - End Day
@@ -328,6 +361,7 @@ extension GameStore {
         // The rider charges the highest stock value of the cycle.
         if riderCounts { data.insurance.riderPeakValue = max(data.insurance.riderPeakValue, storeStockValue) }
         if let line = homeDamage() { lines.append(line) }
+        if let line = backRoomDamage() { lines.append(line) }
         if let line = premiumDue() { lines.append(line) }
         return lines
     }
@@ -346,9 +380,32 @@ extension GameStore {
         guard !hasUpgrade(.fireSafe) else { return nil }
         let chance = Balance.homeDamageChance * (hasUpgrade(.dehumidifier) ? Balance.dehumidifierFactor : 1)
         guard Double.random(in: 0..<1) < chance else { return nil }
+        return waterDamage(place: "your storage") { Self.freeOrOnHold($0) }
+    }
+
+    /// The same risk for the raw cards in the back room of the player's store. Climate control stops it
+    /// (Model/StoreUpgrades.swift).
+    private func backRoomDamage() -> String? {
+        guard let s = data.cardStore, !s.has(.climateControl), data.raw.contains(where: { $0.status == .stockroom }) else { return nil }
+        #if DEBUG
+        let chance = Self.forceBackRoomDamage ?? Balance.homeDamageChance
+        #else
+        let chance = Balance.homeDamageChance
+        #endif
+        guard Double.random(in: 0..<1) < chance else { return nil }
+        return waterDamage(place: "the back room of \(s.name)") { $0 == .stockroom }
+    }
+
+    #if DEBUG
+    /// Test tool: replaces the chance of water damage in the back room.
+    static var forceBackRoomDamage: Double?
+    #endif
+
+    /// Water damage to 1 to 3 raw cards whose status passes `where`. Returns the line, or nil when no card is hit.
+    private func waterDamage(place: String, where here: (ItemStatus?) -> Bool) -> String? {
         let pool = data.raw.indices.filter {
             let card = data.raw[$0]
-            return Self.freeOrOnHold(card.status) && card.fake == nil && card.rawMarket >= 1 && card.condition.wear != .moderatelyPlayed
+            return here(card.status) && card.fake == nil && card.rawMarket >= 1 && card.condition.wear != .moderatelyPlayed
                 && !Self.holderKeepsOutWater(card.holder)
         }
         let hit = pool.shuffled().prefix(Int.random(in: 1...Balance.homeDamageMaxCards))
@@ -369,7 +426,7 @@ extension GameStore {
             names.append(data.raw[i].print.name)
         }
         let payout = fileClaim(loss: lost, what: nameList(names))
-        return "Water got into your storage and damaged \(nameList(names)). The cards lost \(money(lost)) of value.\(claimText(payout))"
+        return "Water got into \(place) and damaged \(nameList(names)). The cards lost \(money(lost)) of value.\(claimText(payout))"
     }
 
     /// Charges the premium when it is due. A player who cannot pay loses the policy.

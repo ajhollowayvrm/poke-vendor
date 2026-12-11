@@ -141,6 +141,9 @@ struct BusinessState: Codable, Hashable {
     var lastShowDay: Int?
     /// The last day the player stopped at the store for the back room (Model/StoreBackRoom.swift). Nil: none.
     var backRoomVisitDay: Int?
+    /// Extra customers from a stream at the store, and the day (Model/StoreUpgrades.swift). Nil: none.
+    var streamWalkIns: Double?
+    var streamDay: Int?
 
     init() {}
 
@@ -173,6 +176,8 @@ struct BusinessState: Codable, Hashable {
         lastCountDay = try c.decodeIfPresent(Int.self, forKey: .lastCountDay)
         lastShowDay = try c.decodeIfPresent(Int.self, forKey: .lastShowDay)
         backRoomVisitDay = try c.decodeIfPresent(Int.self, forKey: .backRoomVisitDay)
+        streamWalkIns = try c.decodeIfPresent(Double.self, forKey: .streamWalkIns)
+        streamDay = try c.decodeIfPresent(Int.self, forKey: .streamDay)
     }
 
     /// The rating: the last reviews, with a prior of a few 4-star reviews, so one bad review does not sink a new store.

@@ -193,10 +193,13 @@ extension GameStore {
         // A game shop co-hosts: more players, and the shop gives part of the prizes (Model/ShopTies.swift).
         let cohost = cohostShop(plan, today: today)
         if cohost != nil { players = Int((Double(players) * Balance.cohostPlayers).rounded()) }
+        // The snack bar keeps players around (Model/StoreUpgrades.swift).
+        if s.has(.snackBar) { players = Int((Double(players) * Balance.snackEventPlayers).rounded()) }
         // A rival's tournament on the same night (Model/StoreFloor.swift).
         if kind == .tournament, eventClash { players = Int((Double(players) * Balance.eventClashPlayers).rounded()) }
         noteEventForStatus(kind, players: players)
         var line: String
+        var prizeCredit = 0.0
         switch kind {
         case .tournament:
             let fees = Double(players) * plan.tournamentFee
@@ -204,18 +207,30 @@ extension GameStore {
             let wanted = players == 0 ? 0 : max(1, Int((Double(players) * Balance.tournamentPrizePerPlayer).rounded()))
             // A co-host gives its share of the prize packs.
             let shopPacks = cohost == nil ? 0 : Int((Double(wanted) * Balance.cohostShopShare).rounded(.down))
-            var (given, cost) = givePrizePacks(wanted - shopPacks)
+            // The prize wall pays the prizes in store credit, at the price of a prize pack (Model/StoreUpgrades.swift).
+            let wall = s.has(.prizeWall)
+            var (given, cost) = wall ? (0, 0.0) : givePrizePacks(wanted - shopPacks)
             given += shopPacks
+            if wall, wanted - shopPacks > 0 {
+                let credit = Double(wanted - shopPacks) * Balance.prizeWallCreditPerPack
+                // Write to `s`: the caller writes `s` back over the store at the end of the day.
+                s.source.creditOwed += credit
+                s.noteCredit(credit, day: today)
+                given = wanted
+                prizeCredit = credit
+            }
             if fees > 0 { bizLedger(fees, .storeEvents, "\(kind.name) · \(players) players · \(s.name)") }
             record.revenue += fees
             // The packs left the store at what the player paid for them.
             record.costs += cost
-            line = "\(players) players came to the \(kind.name) at \(s.name). You gave \(given) pack\(given == 1 ? "" : "s") as prizes."
+            line = prizeCredit > 0
+                ? "\(players) players came to the \(kind.name) at \(s.name). The prize wall gave \(money(prizeCredit)) of store credit as prizes."
+                : "\(players) players came to the \(kind.name) at \(s.name). You gave \(given) pack\(given == 1 ? "" : "s") as prizes."
             if fees > 0 { line += " Entry fees: \(money(fees))." }
             if given < wanted { line += " The store had too few loose packs. Fewer players will come next time." }
             // With no players, the standing does not move.
             let support = wanted == 0 ? Balance.eventStandingTarget : Double(given) / Double(wanted)
-            let moved = plan.standing + (support - Balance.eventStandingTarget) * Balance.eventStandingStep
+            let moved = plan.standing + (support - Balance.eventStandingTarget) * Balance.eventStandingStep * (wall ? Balance.prizeWallStanding : 1)
             plan.standing = min(max(moved, Balance.eventStandingRange.lowerBound), Balance.eventStandingRange.upperBound)
         case .league:
             let fees = Double(players) * plan.leagueFee

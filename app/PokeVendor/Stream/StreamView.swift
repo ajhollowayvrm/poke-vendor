@@ -419,6 +419,7 @@ struct StreamPickSheet: View {
                                     HStack {
                                         Text(item.name).foregroundStyle(Theme.text).lineLimit(2)
                                         if item.fakeKnown { Tag(text: "FAKE", color: .red) }
+                                        if item.fromStore == true { Tag(text: "STORE", color: Theme.cyan) }
                                         Spacer()
                                         Text(item.quotedText).font(.caption.monospaced()).foregroundStyle(Theme.muted)
                                     }
@@ -581,7 +582,7 @@ struct StreamSetupView: View {
                             }
                         } else if let block = store.streamBlock(hours: hours) {
                             Text(block).foregroundStyle(Theme.orange)
-                        } else if let start = store.slot(for: hours, at: .home) {
+                        } else if let start = store.slot(for: hours, at: store.streamPlace) {
                             Text("Starts at \(GameStore.clock(start))\(store.location == .home ? "" : " · \(store.driveNote(to: .home)) home first").").font(.caption).foregroundStyle(Theme.muted)
                         }
                     }
@@ -595,6 +596,7 @@ struct StreamSetupView: View {
                                 .foregroundStyle(chosen.contains(item.id) ? Theme.cyan : Theme.muted)
                             Text(item.name).foregroundStyle(Theme.text).lineLimit(2)
                             if item.sealed { Tag(text: "SEALED") }
+                            if item.fromStore == true { Tag(text: "STORE", color: Theme.cyan) }
                             Spacer()
                             Text(item.quotedText).font(.caption.monospaced()).foregroundStyle(Theme.muted)
                             if chosen.contains(item.id), item.sealed, store.followerTier >= 1, store.ripShipBlock(item.id) == nil {

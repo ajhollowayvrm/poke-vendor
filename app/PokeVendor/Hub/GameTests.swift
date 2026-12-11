@@ -151,6 +151,7 @@ final class GameTests {
         timed("storeCaseAtShow", storeCaseAtShow)
         timed("shopTies", shopTies)
         timed("backRoom", backRoom)
+        timed("storeUpgrades", storeUpgrades)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
         print("TEST TIMES (ms/checks): " + times.joined(separator: ", "))
@@ -1980,6 +1981,115 @@ final class GameTests {
         store.data.location = .ownStore
         _ = store.moveToBackRoom([box2.id])
         check(store.emptyBackRoom() == 1, "the back room did not empty")
+        store.data.location = nil
+    }
+
+    /// Upgrades for the store itself (docs/64-store-back-room-and-upgrades.md, part 2).
+    private func storeUpgrades() {
+        fresh()
+        GameStore.noCarBreakIn = true
+        defer {
+            GameStore.noCarBreakIn = false
+            GameStore.forceBreakIn = nil
+            GameStore.forceBackRoomDamage = nil
+        }
+        store.data.jobIndex = nil
+        openTestStore()
+        let opened = store.day
+        store.data.cardStore?.openDay = opened
+        store.data.cardStore?.fixtures += [.backRoom, .backRoomShelving]
+        store.data.location = .ownStore
+        func add(_ f: StoreFixture) { store.data.cardStore?.fixtures.append(f) }
+        func has(_ id: UUID) -> Bool { store.sealedItem(id) != nil || store.card(id) != nil }
+
+        // The vault: a break-in leaves the items of $500 or more. The rider costs less.
+        let dear = SetLibrary.catalog.first { $0.market >= Balance.vaultMinValue * 1.5 && Balance.caseSize(for: $0) != nil }
+        let cheap = store.addTestProduct("565630")
+        if let dear, let big = store.addTestProduct(dear.id), let cheap {
+            store.stockStore([big.id, cheap.id])
+            let rider = store.storeRiderCost
+            add(.vault)
+            check(store.storeRiderCost <= rider, "the vault did not lower the rider")
+            GameStore.forceBreakIn = 1
+            _ = store.storeBreakInEndDay()
+            check(has(big.id) && !has(cheap.id), "the vault did not keep the dear item, or the thieves took nothing")
+        } else { check(false, "vault: no test products") }
+        // The back room: a break-in takes the player's own slabs there. Climate control stops water damage.
+        if let print = prismatic.first(where: { ($0.market ?? 0) > 5 && ($0.market ?? 0) < 100 }) {
+            let slab = store.addTestSlab(print, grade: SlabGrade(company: .psa, grade: 9))
+            store.addTestCard(print)
+            let rawID = store.data.raw.last?.id ?? UUID()
+            if let i = store.data.raw.indices.last {
+                store.data.raw[i].condition.edges = 9
+                store.data.raw[i].condition.corners = 9
+                store.data.raw[i].condition.surface = 9
+            }
+            check(store.moveToBackRoom([slab, rawID]) == 2, "the slab and the card did not go in the back room")
+            _ = store.storeBreakInEndDay()
+            check(!has(slab), "a break-in did not reach the back room")
+            GameStore.forceBackRoomDamage = 1
+            let edges = store.card(rawID)?.condition.edges ?? 0
+            add(.climateControl)
+            _ = store.lossesEndDay()
+            check(store.card(rawID)?.condition.edges == edges, "climate control did not stop the water damage")
+            store.data.cardStore?.fixtures.removeAll { $0 == .climateControl }
+            _ = store.lossesEndDay()
+            let after = store.card(rawID)?.condition
+            check(after.map { $0.edges < edges || $0.surface < 9 } ?? false, "the back room had no water risk")
+        }
+        GameStore.forceBreakIn = nil
+        // The shipping desk: less shipping on a store sale. The grading desk: lower grading fees.
+        let plain = store.saleCosts(price: 50, channel: .ebay, sealed: false, insured: false)
+        store.shipFromDesk = true
+        let desk = store.saleCosts(price: 50, channel: .ebay, sealed: false, insured: false)
+        store.shipFromDesk = false
+        check(desk.shipping < plain.shipping || plain.shipping == 0, "the shipping desk did not lower the shipping")
+        let fee = store.gradingFee(.psaStandard, .psa)
+        add(.gradingDesk)
+        check(store.gradingFee(.psaStandard, .psa) < fee, "the grading desk did not lower the grading fee")
+        // The stream corner: streams at the store, and store stock on the stream pays the business.
+        add(.streamCorner)
+        check(store.streamPlace == .ownStore, "the stream corner did not move the stream to the store")
+        if let unit = store.addTestProduct("565630") {
+            store.stockStore([unit.id])
+            if let item = store.streamStock.first(where: { $0.id == unit.id && $0.fromStore == true }) {
+                let biz = store.businessCash, mine = store.personalCash
+                store.sellOnStream(item, price: 20)
+                check(store.businessCash > biz && abs(store.personalCash - mine) < 0.01 && !has(unit.id), "a store item sold on stream paid the wrong account")
+            } else { check(false, "the stream did not offer store stock") }
+        }
+        // The grading desk, the snack bar, and the kiosk at End Day.
+        add(.snackBar)
+        add(.tradeKiosk)
+        let today = store.day
+        var record = StoreDay(day: today)
+        record.customers = 200
+        store.data.cardStore?.history.append(record)
+        store.data.cardStore?.counterDay = -1
+        store.data.cardStore?.openDays = Array(0..<7)
+        let loyalty = store.business.loyalty, biz = store.businessCash, credit = store.cardStore?.source.creditOwed ?? 0
+        let lines = store.asBusiness { store.storeUpgradesDayEnd() }
+        check(store.business.loyalty > loyalty && store.businessCash > biz && lines.contains { $0.contains("grading desk") },
+              "the snack bar or the grading desk did nothing")
+        let took = store.data.raw.filter { $0.acquiredDay == today && GameStore.isInStore($0.status) && $0.paid != nil }.count
+        check((took == 0) == ((store.cardStore?.source.creditOwed ?? 0) <= credit + 0.001), "the kiosk cards and the credit do not match")
+        // The prize wall: tournament prizes as store credit, no packs.
+        add(.playTables)
+        add(.prizeWall)
+        guard var s = store.cardStore else { return check(false, "upgrades: no store") }
+        var plan = s.eventPlan
+        plan.tournamentOn = true
+        s.events = plan
+        store.data.cardStore = s
+        var day = store.day
+        while day % 7 != 4 { day += 1 }
+        store.data.day = day
+        if var shop = store.cardStore {
+            let before = shop.source.creditOwed
+            var rec = StoreDay(day: day)
+            let out = store.runStoreEvents(&shop, record: &rec, worked: 4, today: day)
+            check(shop.source.creditOwed > before && out.contains { $0.contains("prize wall") }, "the prize wall gave no credit")
+        }
         store.data.location = nil
     }
 

@@ -78,6 +78,8 @@ struct StreamItem: Identifiable, Hashable, Codable {
     var quoteRatio: Double? = nil
     var shownSpread: Double? = nil
     var quoted: Double { market * (quoteRatio ?? 1) }
+    /// Store stock on a stream from the stream corner (Model/StoreUpgrades.swift). Its sale pays the business.
+    var fromStore: Bool? = nil
 }
 
 struct ChatLine: Identifiable, Hashable, Codable {
@@ -640,23 +642,44 @@ extension GameStore {
                               quoteRatio: Balance.quotesOn && market > 0 ? seenRealPrice(of: s) / market : nil,
                               shownSpread: Balance.quotesOn ? s.quoteSpread : nil)
         }
-        return (cards + sealed).sorted { $0.quoted > $1.quoted }
+        // From the stream corner, store stock can go on the stream too (Model/StoreUpgrades.swift).
+        guard streamPlace == .ownStore else { return (cards + sealed).sorted { $0.quoted > $1.quoted } }
+        let shop = storeLoanable
+        let held = heldItemIDs
+        let storeCards = shop.cards.filter { !held.contains($0.id) }.map { c in
+            StreamItem(id: c.id, name: c.grade.map { "\(c.print.name) \($0.label)" } ?? c.print.name, market: c.realMarket,
+                       image: c.print.image, sealed: false, packs: 0, fake: c.fake, fakeKnown: c.isKnownFake,
+                       cardName: c.print.name, grade: c.grade, subgrades: c.slabSubgrades,
+                       quoteRatio: Balance.quotesOn && c.realMarket > 0 ? c.seenRealPrice / c.realMarket : nil,
+                       shownSpread: Balance.quotesOn ? c.quoteSpread : nil, fromStore: true)
+        }
+        let storeSealed = shop.sealed.filter { !$0.isCase && !held.contains($0.id) }.map { s in
+            let market = realMarket(of: s)
+            return StreamItem(id: s.id, name: s.name, market: market, image: SetLibrary.product(s.productID, in: s.setSlug)?.image,
+                              sealed: true, packs: s.packs, fake: s.fake, fakeKnown: s.isKnownFake,
+                              quoteRatio: Balance.quotesOn && market > 0 ? seenRealPrice(of: s) / market : nil,
+                              shownSpread: Balance.quotesOn ? s.quoteSpread : nil, fromStore: true)
+        }
+        return (cards + sealed + storeCards + storeSealed).sorted { $0.quoted > $1.quoted }
     }
+
+    /// Where a stream happens: at the store with the stream corner, or at home.
+    var streamPlace: Place { data.cardStore?.has(.streamCorner) == true && storeIsBuilt ? .ownStore : .home }
 
     var streamToday: StreamPlan? { data.streams.first { $0.day == data.day } }
 
     /// Why the player cannot go live now, or nil.
     func streamBlock(hours: Double) -> String? {
         guard hasAccount else { return "You need an account" }
-        // A stream is at home: the drive home comes first (docs/proposals/travel.md).
-        guard slot(for: hours, at: .home) != nil else { return "Not enough time today" }
+        // A stream is at home, or at the store with the stream corner: the drive there comes first (docs/proposals/travel.md).
+        guard slot(for: hours, at: streamPlace) != nil else { return "Not enough time today" }
         return nil
     }
 
     /// Goes live now, or starts today's scheduled stream.
     func startStream(hours: Double, itemIDs: [UUID], scheduled: Bool, ripShipIDs: [UUID] = []) -> StreamSession? {
-        guard streamBlock(hours: hours) == nil, let start = slot(for: hours, at: .home) else { return nil }
-        goTo(.home, startingAt: start)
+        guard streamBlock(hours: hours) == nil, let start = slot(for: hours, at: streamPlace) else { return nil }
+        goTo(streamPlace, startingAt: start)
         data.hour = start
         let today = data.day
         if scheduled { data.streams.removeAll { $0.day == today } }
@@ -697,6 +720,8 @@ extension GameStore {
         activeStream = nil
         data.activeStream = nil
         if s.tips > 0 { addLedger(s.tips, .tips, "Live-stream tips") }
+        // A stream from the store on an open day brings people in (Model/StoreUpgrades.swift).
+        noteStreamWalkIns(peak: s.peakViewers)
         data.social.followers = max(0, data.social.followers + followers)
         data.social.addBurnout(Balance.streamBurnout, day: data.day, cause: "Live stream")
         data.social.lastPostDay = data.day
@@ -713,6 +738,18 @@ extension GameStore {
 
     /// A Whatnot sale from a stream. The item leaves at once.
     func sellOnStream(_ item: StreamItem, price: Double) {
+        // Store stock pays the business account (Model/StoreUpgrades.swift).
+        if item.fromStore == true {
+            let before = accountOverride
+            accountOverride = .business
+            defer { accountOverride = before }
+            sellOnStreamNow(item, price: price)
+        } else {
+            sellOnStreamNow(item, price: price)
+        }
+    }
+
+    private func sellOnStreamNow(_ item: StreamItem, price: Double) {
         let line = completeSaleNow(name: item.name, channel: .whatnot, price: price, sealed: item.sealed, insured: false,
                                    paid: paidFor(item.id), slab: data.slabs.contains { $0.id == item.id }, ids: [item.id],
                                    holder: card(item.id)?.holder, box: boxPlan(data.sealed.first { $0.id == item.id }).box)

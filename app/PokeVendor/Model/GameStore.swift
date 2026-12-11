@@ -443,6 +443,9 @@ final class GameStore {
     @ObservationIgnored var accountOverride: MoneyAccount?
     /// The card part of the last cost that `addLedger` split or put on the card. A refund uses it (`refundPurchase`).
     @ObservationIgnored var lastCardPart = 0.0
+    /// True while an online sale of store stock settles and the store has the shipping desk (Model/StoreUpgrades.swift):
+    /// no supplies, no late shipment, and less shipping.
+    @ObservationIgnored var shipFromDesk = false
     /// The counter session that runs now at the player's store. Its money uses the business account.
     @ObservationIgnored weak var counterSession: ShowSession?
     /// The visit that runs now, on screen or stepped out of. The save holds its snapshot (Model/EventResume.swift).
@@ -1771,6 +1774,8 @@ final class GameStore {
         lines += asBusiness { storeDayEnd() }
         // Book contacts and the store: shelf wants and drop-ins (Model/StoreContacts.swift).
         lines += asBusiness { storeContactsDayEnd() }
+        // Upgrades for the store itself (Model/StoreUpgrades.swift).
+        lines += asBusiness { storeUpgradesDayEnd() }
         // Store stock still out with no visit open goes back to the shelf (Model/StoreLoans.swift).
         if activeEvent == nil { returnStoreLoans() }
         lines += asBusiness { businessDayEnd() }
@@ -2258,8 +2263,9 @@ final class GameStore {
         addReceipt(name: name, venue: channel.rawValue, price: price, net: net, paid: paid, overstated: overstated, ids: ids,
                    markets: markets, offShelf: [.ebay, .ebayAuction, .tcgplayer, .facebook].contains(channel))
         noteDemand(name, channel: channel)
-        let rushed = channel.ships && useShippingSupplies(name: name, price: price, slab: slab, sealed: sealed, holder: holder, box: box) > 0
-        noteSellerSale(channel, rushed: rushed)
+        // The shipping desk packs store stock with the store's own supplies, never late (Model/StoreUpgrades.swift).
+        let rushed = !shipFromDesk && channel.ships && useShippingSupplies(name: name, price: price, slab: slab, sealed: sealed, holder: holder, box: box) > 0
+        noteSellerSale(channel, rushed: rushed, neverLate: shipFromDesk)
         notePlatformSale(channel: channel, price: price)
         let after = channel.ships ? "after fees and shipping" : "in cash"
         return "Sold \(name) on \(channel.rawValue) for \(money(price)). You got \(money(net)) \(after)."

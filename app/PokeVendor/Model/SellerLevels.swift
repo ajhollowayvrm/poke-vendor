@@ -118,11 +118,12 @@ extension GameStore {
     }
 
     /// Records a sale on a platform. `rushed` is true when the player had no shipping supplies: a late shipment is likelier.
-    func noteSellerSale(_ channel: Listing.Channel, rushed: Bool) {
+    /// `neverLate`: the shipping desk at the player's store ships it (Model/StoreUpgrades.swift).
+    func noteSellerSale(_ channel: Listing.Channel, rushed: Bool, neverLate: Bool = false) {
         guard let p = SellerPlatform(channel) else { return }
         var r = data.sellerRecords[p.rawValue] ?? SellerRecord()
         r.sales.append(data.day)
-        if Double.random(in: 0..<1) < (rushed ? Balance.lateShipRushedChance : Balance.lateShipChance) { r.late.append(data.day) }
+        if !neverLate, Double.random(in: 0..<1) < (rushed ? Balance.lateShipRushedChance : Balance.lateShipChance) { r.late.append(data.day) }
         data.sellerRecords[p.rawValue] = r
     }
 

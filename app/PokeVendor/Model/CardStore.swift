@@ -91,7 +91,7 @@ enum StoreFixture: String, Codable, CaseIterable, Hashable {
         case .backRoomShelving: "The back room holds \(Balance.backRoomSpaces[1]) spaces instead of \(Balance.backRoomSpaces[0])."
         case .backRoomRacking: "Pallet racking: the back room holds \(Balance.backRoomSpaces[2]) spaces."
         case .backRoomAnnex: "The unit next door: the back room holds \(Balance.backRoomSpaces[3]) spaces. The rent goes up \(Int(Balance.annexRentStep * 100))%."
-        case .vault: "Thieves, a break-in, and the staff never take an item of \(money(Balance.vaultMinValue)) or more from the store or the back room. The store stock rider costs \(Int((1 - Balance.vaultRiderFactor) * 100))% less."
+        case .vault: "A break-in never takes an item of \(money(Balance.vaultMinValue)) or more from the store or the back room. The store stock rider costs \(Int((1 - Balance.vaultRiderFactor) * 100))% less."
         case .shippingDesk: "Online sales of store stock ship from the store: no shipping supplies used, no late shipments, and \(Int((1 - Balance.shippingDeskFactor) * 100))% less shipping."
         case .gradingDesk: "Customers leave cards for you to send to grading: \(money(Balance.gradingDeskFee)) a card to the business. Your own grading fees are \(Int((1 - Balance.gradingDeskDiscount) * 100))% lower."
         case .streamCorner: "Go live from the store. Store stock can sell on the stream, and a stream on an open day brings people in."
@@ -705,6 +705,8 @@ extension GameStore {
         mean += event.tournament + event.league + event.glow
         // Game shops send singles buyers (Model/ShopTies.swift).
         mean += referralTraffic
+        // A stream from the store corner brings viewers in (Model/StoreUpgrades.swift).
+        if let b = s.business, b.streamDay == day { mean += b.streamWalkIns ?? 0 }
         // Empty shelves turn people away. A full store draws a few more.
         let stock = storeStock
         mean *= min(1.2, 0.4 + Double(stock.cards.count + stock.sealed.count + consignedCount) / 50)
@@ -759,7 +761,7 @@ extension GameStore {
                           detail: "\(s.location.name) · \(GameStore.clock(storeOpenHour)) – \(GameStore.clock(storeCloseHour))",
                           open: storeOpenHour, close: storeCloseHour, hours: storeHoursLength,
                           visitorsMean: expectedCustomers(day: data.day) * Balance.counterVisitorShare,
-                          sellerShare: Balance.storeSellerShare, regularShare: 0.35, hasFloor: false, hasTable: true,
+                          sellerShare: Balance.storeSellerShare + (s.has(.tradeKiosk) ? Balance.kioskSellerShare : 0), regularShare: 0.35, hasFloor: false, hasTable: true,
                           fakeSource: .stranger)
         save()
         let session = ShowSession(venue: venue, store: self, vendors: [], regulars: storeRegulars())

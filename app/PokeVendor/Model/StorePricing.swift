@@ -235,6 +235,9 @@ extension GameStore {
     func advanceOnlineListing(_ card: inout OwnedCard) -> (line: String, sold: Bool)? {
         guard Self.isInStore(card.status), !card.isMissing, let listing = card.onlineListing ?? websiteListing(card) else { return nil }
         let name = card.print.name + (card.grade.map { " " + $0.label } ?? "")
+        // The shipping desk ships store stock from the store (Model/StoreUpgrades.swift).
+        shipFromDesk = data.cardStore?.has(.shippingDesk) == true
+        defer { shipFromDesk = false }
         if let sale = rollSale(listing, card: card) {
             let line = completeSale(name: name, listing: listing, price: sale, sealed: false, paid: card.paid, fake: card.fake,
                                     known: card.isKnownFake, card: card, slab: card.grade != nil,
@@ -251,6 +254,8 @@ extension GameStore {
     /// The same for a sealed item in the store.
     func advanceOnlineListing(_ item: inout SealedItem) -> (line: String, sold: Bool)? {
         guard Self.isInStore(item.status), !item.isMissing, let listing = item.onlineListing else { return nil }
+        shipFromDesk = data.cardStore?.has(.shippingDesk) == true
+        defer { shipFromDesk = false }
         if let sale = rollSale(listing, market: realMarket(of: item), sealed: true, name: item.name) {
             let line = completeSale(name: item.name, listing: listing, price: sale, sealed: true, paid: item.paid, fake: item.fake,
                                     known: item.isKnownFake, sealedItem: item)
