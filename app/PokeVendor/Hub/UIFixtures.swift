@@ -137,6 +137,8 @@ enum UIFixtures {
         switch args[i + 1] {
         case "store": storeSave(store)
         case "series": seriesSave(store)
+        // `-uifx keep`: the save on the device as it is, to walk a real save (a bug report from a play save).
+        case "keep": break
         default: rich(store)
         }
         // `-uistate a,b` adds data states: brokencar, moped, brokenmoped, vehicles, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock.

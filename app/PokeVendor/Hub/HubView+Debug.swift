@@ -24,7 +24,9 @@ extension HubView {
             return
         }
         // UI walker aid: `-uiwalk` starts from a clean run, so a visit left in the save does not cover the screen.
-        if args.contains("-uiwalk") { store.startRun() }
+        // `-uifx keep` walks the save as it is (Hub/UIFixtures.swift).
+        let keep = args.firstIndex(of: "-uifx").map { $0 + 1 < args.count && args[$0 + 1] == "keep" } ?? false
+        if args.contains("-uiwalk"), !keep { store.startRun() }
         // UI walker aid: `-uifx rich|store|series` with `-uiroute`, `-uisheet`, or `-uicover` (Hub/UIFixtures.swift).
         if args.contains("-uifx") {
             UIFixtures.apply(args, store: store, nav: nav)

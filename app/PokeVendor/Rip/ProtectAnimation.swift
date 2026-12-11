@@ -459,14 +459,40 @@ struct ProtectionLook: ViewModifier {
     }
 
     /// Room around the picture: the reach times the picture's width, on every side.
+    /// Room around the card for the holder, `reach` times the card's width on each side. The room is computed in one
+    /// layout pass from the space the card gets. A measure-then-pad loop never settled in a fixed-width grid cell (the
+    /// Inventory showcase hung the app, 2026-12-11).
     private struct Reserve: ViewModifier {
         let reach: CGFloat
-        @State private var width: CGFloat = 0
 
         func body(content: Content) -> some View {
-            content
-                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-                .padding(reach * width)
+            ReserveLayout(reach: reach) { content }
+        }
+    }
+
+    private struct ReserveLayout: Layout {
+        let reach: CGFloat
+
+        /// The card's size for a proposal: the width less the room on both sides.
+        private func inner(_ proposal: ProposedViewSize, _ child: LayoutSubview) -> CGSize {
+            let scale = 1 + 2 * reach
+            let width = proposal.width.map { $0 / scale }
+            // The room on the top and the bottom uses the card's width too. Without a width, take the height's share.
+            let height = proposal.height.map { h in max(0, h - 2 * reach * (width ?? h / scale)) }
+            return child.sizeThatFits(ProposedViewSize(width: width, height: height))
+        }
+
+        func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+            guard let child = subviews.first else { return .zero }
+            let size = inner(proposal, child)
+            let room = 2 * reach * size.width
+            return CGSize(width: size.width + room, height: size.height + room)
+        }
+
+        func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+            guard let child = subviews.first else { return }
+            let size = inner(ProposedViewSize(width: bounds.width, height: bounds.height), child)
+            child.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center, proposal: ProposedViewSize(size))
         }
     }
 
