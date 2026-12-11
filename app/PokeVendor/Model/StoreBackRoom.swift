@@ -84,30 +84,67 @@ extension GameStore {
     @discardableResult
     func moveToBackRoom(_ ids: Set<UUID>) -> Int {
         guard hasBackRoom, atStoreToday else { return 0 }
-        func movable(_ status: ItemStatus?) -> Bool { status == nil || (status == .inStorage && atStorageToday) }
-        var free = backRoomSpaceFree
-        var moved = 0
-        for i in data.sealed.indices where ids.contains(data.sealed[i].id) && !data.sealed[i].pc && movable(data.sealed[i].status)
-            && data.sealed[i].onlineListing == nil {
-            let need = space(of: data.sealed[i])
-            guard need <= free else { continue }
-            data.sealed[i].status = .stockroom
-            free -= need
-            moved += 1
-        }
-        // Cards take a share of a space. Count them against the room once at the end.
-        let cards = (data.slabs + data.raw).filter { ids.contains($0.id) && movable($0.status) && $0.onlineListing == nil && !$0.setAside }
-        let cardSpace = Int((Double(cards.filter { $0.grade != nil }.count) * Balance.slabSpace
-                             + Double(cards.filter { $0.grade == nil }.count) * Balance.rawSpace).rounded(.up))
-        if !cards.isEmpty, cardSpace <= free {
-            let cardIDs = Set(cards.map(\.id))
-            for i in data.slabs.indices where cardIDs.contains(data.slabs[i].id) { data.slabs[i].status = .stockroom }
-            for i in data.raw.indices where cardIDs.contains(data.raw[i].id) { data.raw[i].status = .stockroom }
-            moved += cards.count
-        }
+        let plan = backRoomPlan(ids)
+        for i in data.sealed.indices where plan.contains(data.sealed[i].id) { data.sealed[i].status = .stockroom }
+        for i in data.slabs.indices where plan.contains(data.slabs[i].id) { data.slabs[i].status = .stockroom }
+        for i in data.raw.indices where plan.contains(data.raw[i].id) { data.raw[i].status = .stockroom }
+        let moved = plan.count
         if moved > 0 { log("Moved \(moved) item\(moved == 1 ? "" : "s") into the back room of \(data.cardStore?.name ?? "the store").") }
         save()
         return moved
+    }
+
+    /// An item that can go in the back room: at home with no status, or in the storage unit on a unit visit day.
+    private func movableToBackRoom(_ status: ItemStatus?) -> Bool { status == nil || (status == .inStorage && atStorageToday) }
+
+    /// The items of `ids` that fit in the back room now: sealed items one at a time, then the cards as one block (a card
+    /// takes a share of a space). The move and the tile use the same plan, so a stop never moves nothing.
+    func backRoomPlan(_ ids: Set<UUID>) -> Set<UUID> {
+        var free = backRoomSpaceFree
+        var plan = Set<UUID>()
+        for item in data.sealed where ids.contains(item.id) && !item.pc && movableToBackRoom(item.status) && item.onlineListing == nil {
+            let need = space(of: item)
+            guard need <= free else { continue }
+            plan.insert(item.id)
+            free -= need
+        }
+        let cards = (data.slabs + data.raw).filter { ids.contains($0.id) && movableToBackRoom($0.status) && $0.onlineListing == nil && !$0.setAside }
+        let cardSpace = Int((Double(cards.filter { $0.grade != nil }.count) * Balance.slabSpace
+                             + Double(cards.filter { $0.grade == nil }.count) * Balance.rawSpace).rounded(.up))
+        if !cards.isEmpty, cardSpace <= free { plan.formUnion(cards.map(\.id)) }
+        return plan
+    }
+
+    /// Moves items into the back room from anywhere: without a day at the store, it makes the stop first. Returns the
+    /// number moved.
+    @discardableResult
+    func moveToBackRoomWithStop(_ ids: Set<UUID>) -> Int {
+        // No stop when nothing would move: the stop costs time.
+        guard hasBackRoom, backRoomMoveBlock(ids) == nil else { return 0 }
+        if !atStoreToday, !visitBackRoom() { return 0 }
+        return moveToBackRoom(ids)
+    }
+
+    /// Takes items home from the back room from anywhere: without a day at the store, it makes the stop first.
+    @discardableResult
+    func takeFromBackRoomWithStop(_ ids: Set<UUID>) -> Int {
+        guard hasBackRoom else { return 0 }
+        if !atStoreToday, !visitBackRoom() { return 0 }
+        return takeFromBackRoom(ids)
+    }
+
+    /// Why the selected items cannot move into the back room now, or nil.
+    func backRoomMoveBlock(_ ids: Set<UUID>) -> String? {
+        if !hasBackRoom { return "Your store needs a back room." }
+        if !atStoreToday, let block = backRoomVisitBlock { return block }
+        let movable = ids.filter { id in
+            if let c = card(id) { return movableToBackRoom(c.status) && !c.setAside && c.onlineListing == nil }
+            if let s = sealedItem(id) { return movableToBackRoom(s.status) && !s.pc && s.onlineListing == nil }
+            return false
+        }
+        if movable.isEmpty { return "Only items at home with no status can go in." }
+        if backRoomPlan(ids).isEmpty { return "There is no room in the back room." }
+        return nil
     }
 
     /// Takes the player's items from the back room home. It needs a day at the store. Returns the number taken.

@@ -822,6 +822,11 @@ struct ItemActions<Extra: View>: View {
             if let note = storeRoomNote {
                 Text(note).font(.caption).foregroundStyle(Theme.orange)
             }
+            // "To back room" or "Take home" without a day at the store adds a stop there.
+            if store.hasBackRoom, !store.atStoreToday, !ids.isEmpty, backRoomTileOn {
+                Text("The back room needs a stop at the store first: \(store.driveNote(to: .ownStore)) + \(Int(Balance.backRoomVisitHours * 60)) min.")
+                    .font(.caption).foregroundStyle(Theme.muted)
+            }
             // "To store" from the storage unit adds a stop at the unit (Model/CardStore.swift).
             if store.cardStore != nil, let note = store.storageStockNote(ids) {
                 Text(note.text).font(.caption).foregroundStyle(note.blocked ? Theme.orange : Theme.muted)
@@ -845,6 +850,16 @@ struct ItemActions<Extra: View>: View {
         guard store.cardStore != nil, !ids.isEmpty, !ids.allSatisfy({ isInStore($0) }) else { return nil }
         let plan = store.stockPlan(ids)
         return (plan.cards.count + plan.sealed.count, plan.wanted)
+    }
+
+    /// True when every selected item is in the back room: the tile takes them home.
+    private var allStockroom: Bool {
+        ids.allSatisfy { GameStore.isStockroom(store.card($0)?.status ?? store.sealedItem($0)?.status) }
+    }
+
+    /// True when the back room tile can act: a take home, or a move with room. The stop note shows only then.
+    private var backRoomTileOn: Bool {
+        allStockroom ? store.backRoomVisitBlock == nil : store.backRoomMoveBlock(ids) == nil
     }
 
     private var storeRoomNote: String? {
@@ -949,6 +964,17 @@ struct ItemActions<Extra: View>: View {
                 } else {
                     ActionTile(title: "To store", icon: "storefront") { run { store.moveBetweenInventories(ids) } }
                         .disabled(aside || (storePlan?.fits ?? 0) == 0)
+                }
+            }
+            // The store's back room: personal items in, or home again. Without a day at the store, a stop comes first
+            // (Model/StoreBackRoom.swift).
+            if store.hasBackRoom, !ids.isEmpty, !ids.allSatisfy({ isInStore($0) }) {
+                if allStockroom {
+                    ActionTile(title: "Take home", icon: "house") { run { store.takeFromBackRoomWithStop(ids) } }
+                        .disabled(!store.atStoreToday && store.backRoomVisitBlock != nil)
+                } else {
+                    ActionTile(title: "To back room", icon: "shippingbox") { run { store.moveToBackRoomWithStop(ids) } }
+                        .disabled(store.backRoomMoveBlock(ids) != nil)
                 }
             }
             if kind != .sealed { masterSetTile }

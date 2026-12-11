@@ -1971,6 +1971,31 @@ final class GameTests {
             session.openTable()
             check(store.sealedItem(box2.id)?.status == nil && !store.atStoreToday, "the stop did not take the box out, or it opened the back room")
         } else { check(false, "the show did not offer a back room item") }
+        // The Inventory tile: a move from anywhere makes the stop first, then the move.
+        if let far = store.addTestProduct("565630") {
+            store.data.location = nil
+            store.data.cardStore?.counterDay = -1
+            store.data.cardStore?.business?.backRoomVisitDay = nil
+            store.data.hour = 10
+            check(!store.atStoreToday && store.backRoomMoveBlock([far.id]) == nil && store.moveToBackRoomWithStop([far.id]) == 1
+                  && store.sealedItem(far.id)?.status == .stockroom && store.atStoreToday, "the move with a stop did not work")
+            check(store.takeFromBackRoomWithStop([far.id]) == 1 && store.sealedItem(far.id)?.status == nil, "the take home with a stop did not work")
+            store.data.sealed.removeAll { $0.id == far.id }
+        }
+        // A full back room: the tile is off, and the move makes no stop.
+        if let big = store.addTestProduct("565630") {
+            store.data.location = nil
+            store.data.cardStore?.counterDay = -1
+            store.data.cardStore?.business?.backRoomVisitDay = nil
+            let fixtures = store.cardStore?.fixtures ?? []
+            store.data.cardStore?.fixtures = []
+            let hour = store.data.hour
+            check(store.backRoomMoveBlock([big.id]) != nil && store.moveToBackRoomWithStop([big.id]) == 0 && store.data.hour == hour,
+                  "a move with no back room room spent the stop")
+            store.data.cardStore?.fixtures = fixtures
+            check(store.backRoomPlan([big.id]) == [big.id], "the plan did not take an item that fits")
+            store.data.sealed.removeAll { $0.id == big.id }
+        }
         // A back room item lists online and stays there. The store ships a sale at once.
         store.data.location = .ownStore
         if let listed = store.addTestProduct("565630") {

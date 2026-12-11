@@ -10,6 +10,7 @@ struct StorageView: View {
             VStack(alignment: .leading, spacing: 12) {
                 homeBox
                 unitBox
+                backRoomLink
                 if store.storageSize != nil { visitBox }
                 if !shipOrders.isEmpty { shipBox }
                 if store.storageSize != nil {
@@ -28,6 +29,28 @@ struct StorageView: View {
     }
 
     // MARK: - Boxes
+
+    /// The back room of the player's store holds items too (Hub/BackRoomView.swift).
+    @ViewBuilder private var backRoomLink: some View {
+        if let s = store.cardStore {
+            DetailBox(title: "Back room at \(s.name)") {
+                if store.hasBackRoom {
+                    HStack {
+                        Text("\(store.backRoomSpaceUsed) of \(store.backRoomSpaceCapacity) spaces").font(.subheadline.monospacedDigit())
+                        Spacer()
+                    }
+                    SpaceBar(used: store.backRoomSpaceUsed, capacity: store.backRoomSpaceCapacity)
+                    ZoomLink(to: .backRoom) {
+                        Label("Open the back room", systemImage: "shippingbox").font(.subheadline)
+                    }
+                } else if !store.storeIsBuilt, s.has(.backRoom) {
+                    Text("The back room opens when the store's build-out is done.").font(.caption).foregroundStyle(Theme.muted)
+                } else {
+                    Text("Buy the back room on the store's Setup tab: room for your own items with no unit rent.").font(.caption).foregroundStyle(Theme.muted)
+                }
+            }
+        }
+    }
 
     private var homeBox: some View {
         DetailBox(title: "Home") {
