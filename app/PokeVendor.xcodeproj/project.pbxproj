@@ -118,6 +118,7 @@
 		41754DEBB1E847E8C2ACDD13 /* PaymentViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BAC90EF53AF2640A15B85AF /* PaymentViews.swift */; };
 		4186AB00830515F6A83B0998 /* GarageSales.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B1D85597836B370B32E25FC /* GarageSales.swift */; };
 		41FD00786AEA167B942F3092 /* OfferLotViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F885E2CD1858D928F56B9E78 /* OfferLotViews.swift */; };
+		42150B0C4B4A0D0EB10A0E69 /* Placement.swift in Sources */ = {isa = PBXBuildFile; fileRef = F248194F8D4A5878FA5BF4C0 /* Placement.swift */; };
 		470F79925CFB90DC77F29629 /* SellGradeSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35B2FE4A0A51FA88C31F2E4B /* SellGradeSheets.swift */; };
 		475B860FD55F4C5531477F54 /* StoreShelfControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7293221CD3CFD63E3473C7B6 /* StoreShelfControls.swift */; };
 		480ED1135C7167834012A28F /* UpgradesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07BCE444E4AD984840D93FF6 /* UpgradesView.swift */; };
@@ -794,6 +795,7 @@
 		EFEB00B5E3B98AFB182E5118 /* RipModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RipModel.swift; sourceTree = "<group>"; };
 		F01CCED216C743810AE8DAB0 /* Distributor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Distributor.swift; sourceTree = "<group>"; };
 		F0CA8940B3331358258FAAC8 /* WheelSpinView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WheelSpinView.swift; sourceTree = "<group>"; };
+		F248194F8D4A5878FA5BF4C0 /* Placement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Placement.swift; sourceTree = "<group>"; };
 		F2CEFE22EF3592D7865C7D88 /* Pokedex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pokedex.swift; sourceTree = "<group>"; };
 		F471F41FA61B19EC6E2D9C66 /* CalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarView.swift; sourceTree = "<group>"; };
 		F52ED77C7307D16459401032 /* team-rocket.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "team-rocket.json"; sourceTree = "<group>"; };
@@ -1152,6 +1154,7 @@
 				29666B46E0F524E81D932375 /* Packing.swift */,
 				9881C74F0228AC7C882E6679 /* Payments.swift */,
 				B1321113F37B7D300C763312 /* PersonalCollection.swift */,
+				F248194F8D4A5878FA5BF4C0 /* Placement.swift */,
 				6748344097107575A0EA8B89 /* Plug.swift */,
 				F2CEFE22EF3592D7865C7D88 /* Pokedex.swift */,
 				BEF0FDA2F9B48FE12BA7FA08 /* PokemonBinders.swift */,
@@ -1748,6 +1751,7 @@
 				41754DEBB1E847E8C2ACDD13 /* PaymentViews.swift in Sources */,
 				FCAD9164775A3F88F8F0FE00 /* Payments.swift in Sources */,
 				A144BF1527518313ED6C8305 /* PersonalCollection.swift in Sources */,
+				42150B0C4B4A0D0EB10A0E69 /* Placement.swift in Sources */,
 				792379EDEB29916CD81A5483 /* Plug.swift in Sources */,
 				504DE9EDE44E73F9071E33BA /* PlugViews.swift in Sources */,
 				8657332C44D3CF23F4759D40 /* PokeVendorApp.swift in Sources */,

@@ -70,6 +70,7 @@ final class GameTests {
         timed("storeHours", storeHours)
         timed("pulls", pullBoxes)
         timed("inventories", twoInventories)
+        timed("placement", placementMap)
         timed("quickStock", quickStock)
         timed("buyAccount", buyAccount)
         timed("showInfo", showInfo)
@@ -6616,6 +6617,46 @@ final class GameTests {
 
     /// The move action swaps an item between Personal and the Store. Store stock packed for a meet leaves the shelf, pays
     /// the business account when it sells, and goes back to the shelf unsold.
+    /// docs/66, Part 1: the place, the owner, and the lock of each saved status.
+    private func placementMap() {
+        func p(_ s: ItemStatus?, fromStore: Bool? = nil, back: Bool = false, pack: Bool = false, display: Bool = false,
+               listing: Listing? = nil) -> ItemPlacement {
+            ItemPlacement.of(status: s, fromStore: fromStore, inBackRoom: back, isLoosePack: pack, hasPackDisplay: display,
+                         onlineListing: listing)
+        }
+        let listing = Listing(channel: .ebay, price: 10, dayListed: 0, insured: false)
+        let rows: [(String, ItemPlacement, ItemPlace, StoreArea?, AwayGroup?, ItemOwner, Bool)] = [
+            ("free", p(nil), .home, nil, nil, .player, true),
+            ("listed", p(.listed(listing)), .home, nil, nil, .player, true),
+            ("on the shelf", p(.inStore(since: 0)), .store, .floor, nil, .store, true),
+            ("a loose pack with a display", p(.inStore(since: 0), pack: true, display: true), .store, .packDisplay, nil, .store, true),
+            ("a loose pack with no display", p(.inStore(since: 0), pack: true), .store, .floor, nil, .store, true),
+            ("a case in the back room", p(.inStore(since: 0), back: true), .store, .backRoom, nil, .store, true),
+            ("the player's back room item", p(.stockroom), .store, .backRoom, nil, .player, true),
+            ("in the unit", p(.inStorage), .unit, nil, nil, .player, true),
+            ("on hold in the unit", p(.onHold(since: 0, market: 1, stored: true)), .unit, nil, nil, .player, true),
+            ("on hold at home", p(.onHold(since: 0, market: 1)), .home, nil, nil, .player, true),
+            ("at the grader", p(.atGrader(company: .psa, tier: "Regular", daysLeft: 9, ledgerID: UUID())), .away, nil, .grading, .player, false),
+            ("held at the grader", p(.heldAtGrader(company: .psa, billID: UUID())), .away, nil, .grading, .player, false),
+            ("authenticating", p(.atAuthenticator(daysLeft: 4, ledgerID: UUID())), .away, nil, .auth, .player, false),
+            ("on the way", p(.onTheWay(daysLeft: 2, store: .amazon)), .home, nil, nil, .player, false),
+            ("store stock at a show", p(nil, fromStore: true), .store, .floor, nil, .store, false),
+            ("sold from the unit", p(.shipFromStorage(due: 5, refund: 1, channel: .ebay)), .unit, nil, nil, .player, false),
+            ("in a giveaway", p(.inGiveaway(endDay: 3)), .home, nil, nil, .player, false),
+        ]
+        for (name, got, place, area, away, owner, movable) in rows {
+            check(got.place == place && got.area == area && got.away == away && got.owner == owner && got.canMove == movable,
+                  "placement of \(name): \(got.place) \(String(describing: got.area)) \(String(describing: got.away)) \(got.owner) move \(got.canMove)")
+        }
+        check(p(.inStorage, listing: listing).activity == "LISTED · EBAY", "a listed unit item has no LISTED tag")
+        check(p(.atGrader(company: .psa, tier: "Regular", daysLeft: 9, ledgerID: UUID())).word == "Grading", "the search word of a graded card")
+
+        // The switch: Unit only with a unit, Away only with an away item.
+        fresh()
+        check(store.visiblePlaces(awayCount: 0) == [.home], "a new run shows more than Home")
+        check(store.visiblePlaces(awayCount: 1) == [.home, .away], "an away item does not show Away")
+    }
+
     private func twoInventories() {
         fresh()
         openTestStore()
