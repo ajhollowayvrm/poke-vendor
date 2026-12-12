@@ -29,6 +29,15 @@ final class LockedCache<Key: Hashable & Sendable, Value: Sendable>: Sendable {
     }
 }
 
+/// A short amount for a small label: "$58.6K", "$1.2M", or "$412" under a thousand.
+func shortMoney(_ value: Double) -> String {
+    let sign = value < 0 ? "−" : ""
+    let v = abs(value)
+    if v >= 999_950 { return "\(sign)$\(String(format: "%.1f", v / 1_000_000))M" }
+    if v >= 999.5 { return "\(sign)$\(String(format: "%.1f", v / 1_000))K" }
+    return "\(sign)$\(Int(v.rounded()))"
+}
+
 func money(_ value: Double) -> String {
     value.formatted(.currency(code: "USD"))
 }

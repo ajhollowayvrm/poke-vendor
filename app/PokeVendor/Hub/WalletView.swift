@@ -25,44 +25,17 @@ struct WalletView: View {
             .sorted { $0.1 > $1.1 }
         ScrollView {
             VStack(spacing: 14) {
-                VStack(spacing: 4) {
-                    Text(showBusiness ? "BUSINESS ACCOUNT" : store.hasBusinessAccount ? "YOUR CASH" : "CASH").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
-                    Text(money(showBusiness ? store.businessCash : store.personalCash))
-                        .font(.system(size: 34, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(showBusiness ? Theme.cyan : Theme.text)
-                    if store.hasBusinessAccount {
-                        Text("Both accounts \(money(store.personalCash + store.businessCash))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
-                        Picker("Account", selection: $business) {
-                            Text("Yours ·\u{00A0}\(money(store.personalCash))").tag(false)
-                            Text("Business ·\u{00A0}\(money(store.businessCash))").tag(true)
-                        }
-                        .adaptiveSegmented()
-                        .padding(.top, 4)
-                    }
-                }
-                .padding(.top, 8)
-                // Checking, bank savings, and the HYSA (docs/54-bank-accounts.md).
-                ZoomLink(to: .bank) {
-                    ChevronRow(icon: "building.columns", title: "Bank accounts",
-                               detail: store.savingsTotal >= 0.01 ? "Savings \(money(store.savingsTotal)) ·\u{00A0}HYSA \(percent(store.apy(.hysa))) APY"
-                                                                  : "Open savings or a HYSA ·\u{00A0}up to \(percent(store.apy(.hysa))) APY")
-                        .padding(12)
-                }
-                .buttonStyle(RowPressStyle())
-                .background(Theme.surface)
-                .framed()
-                // The way to travel, the car, and the other vehicles (docs/61-getting-around.md).
-                ZoomLink(to: .car) {
-                    ChevronRow(icon: "figure.walk.motion", title: "Getting around",
-                               detail: "By \(store.defaultChoice.name.lowercased())" + (store.travelWord == store.defaultChoice.name.lowercased() ? "" : " ·\u{00A0}today by \(store.travelWord)"),
-                               accent: store.car != nil && !store.carUsable)
-                        .padding(12)
-                }
-                .buttonStyle(RowPressStyle())
-                .background(Theme.surface)
-                .framed()
-                // The transfers between the two accounts (Model/BusinessAccount.swift).
+                // Personal or the store (docs/68-money-screens.md). Without a store, only personal.
                 if store.hasBusinessAccount {
+                    Picker("Side", selection: $business) {
+                        Text("Personal").tag(false)
+                        Text("Store").tag(true)
+                    }
+                    .adaptiveSegmented()
+                    .padding(.top, 8)
+                }
+                if showBusiness {
+                    StoreMoneyCard()
                     BusinessAccountBox()
                     ZoomLink(to: .business) {
                         ChevronRow(icon: "chart.bar", title: "Store numbers", detail: "Sales, costs, and the month by month")
@@ -71,10 +44,33 @@ struct WalletView: View {
                     .buttonStyle(RowPressStyle())
                     .background(Theme.surface)
                     .framed()
+                    BillsBox(account: .business)
+                } else {
+                    PersonalMoneyCard()
+                        .padding(.top, store.hasBusinessAccount ? 0 : 8)
+                    // Checking, bank savings, and the HYSA (docs/54-bank-accounts.md).
+                    ZoomLink(to: .bank) {
+                        ChevronRow(icon: "building.columns", title: "Bank accounts",
+                                   detail: store.savingsTotal >= 0.01 ? "Savings \(money(store.savingsTotal)) ·\u{00A0}HYSA \(percent(store.apy(.hysa))) APY"
+                                                                      : "Open savings or a HYSA ·\u{00A0}up to \(percent(store.apy(.hysa))) APY")
+                            .padding(12)
+                    }
+                    .buttonStyle(RowPressStyle())
+                    .background(Theme.surface)
+                    .framed()
+                    // The way to travel, the car, and the other vehicles (docs/61-getting-around.md).
+                    ZoomLink(to: .car) {
+                        ChevronRow(icon: "figure.walk.motion", title: "Getting around",
+                                   detail: "By \(store.defaultChoice.name.lowercased())" + (store.travelWord == store.defaultChoice.name.lowercased() ? "" : " ·\u{00A0}today by \(store.travelWord)"),
+                                   accent: store.car != nil && !store.carUsable)
+                            .padding(12)
+                    }
+                    .buttonStyle(RowPressStyle())
+                    .background(Theme.surface)
+                    .framed()
+                    BillsBox(account: store.hasBusinessAccount ? .personal : nil)
+                    ComingInBox()
                 }
-                BillsBox()
-                NetWorthBox()
-                ComingInBox()
                 DetailBox(title: month ? "Last 4 weeks" : "Last 7 days") {
                     Picker("Period", selection: $month) {
                         Text("Week").tag(false)
@@ -131,12 +127,14 @@ struct WalletView: View {
                         }
                     }
                 }
-                TaxBox()
-                debtBox
-                insuranceBox
-                PaymentsBox()
-                DetailBox(title: "Seller levels") {
-                    ForEach(SellerPlatform.allCases, id: \.self) { SellerLevelLine(platform: $0) }
+                if !showBusiness {
+                    TaxBox()
+                    debtBox
+                    insuranceBox
+                    PaymentsBox()
+                    DetailBox(title: "Seller levels") {
+                        ForEach(SellerPlatform.allCases, id: \.self) { SellerLevelLine(platform: $0) }
+                    }
                 }
                 DetailBox(title: "Ledger") {
                     // Lazy: the ledger keeps 182 days, which can be thousands of rows.
@@ -168,6 +166,10 @@ struct WalletView: View {
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle("Finances")
         .navigationBarTitleDisplayMode(.inline)
+        #if DEBUG
+        // Screenshot aid: `-walletStore` opens the Store side.
+        .onAppear { if ProcessInfo.processInfo.arguments.contains("-walletStore") { business = true } }
+        #endif
     }
 }
 

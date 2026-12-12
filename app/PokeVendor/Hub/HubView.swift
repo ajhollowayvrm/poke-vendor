@@ -771,11 +771,10 @@ struct HubView: View {
 
     /// The tile amounts now. `tileSnapshot` keeps a copy of them through End Day.
     private var liveTileValues: [String: String] {
-        ["Cash": money(store.personalCash),
-         "PC": money(store.seenCollectionValue),
-         "Business": store.cardStore != nil ? money(store.businessWorth) : "",
-         "Followers": store.hasAccount ? store.social.followers.formatted() : "Start posting",
-         "Net worth": store.cardStore != nil ? money(store.seenNetWorth) : ""]
+        ["Net worth": money(store.seenNetWorth),
+         "Cash": money(store.personalCash + store.businessCash + store.savingsTotal),
+         "Stock": money(store.seenMarketValue - store.seenCollectionValue),
+         "Followers": store.hasAccount ? store.social.followers.formatted() : "Start posting"]
     }
 
     /// The tiles roll from the amounts before End Day to the amounts now, with ticks.
@@ -818,32 +817,34 @@ struct HubView: View {
         }
     }
 
+    /// The money at a glance (docs/68-money-screens.md): net worth, cash, and stock, the last 7 days, and what is owed
+    /// and due. The Finances screen has the rest. Followers and reputation follow in two small tiles.
     private var tiles: some View {
-        // With a store, two more tiles: the business and net worth, three in a row.
-        let shop = store.cardStore != nil
         let live = liveTileValues
         let value = { (label: String) in tileSnapshot?[label] ?? live[label] ?? "" }
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: shop ? 3 : 2)
-        return LazyVGrid(columns: columns, spacing: 8) {
-            Tile(label: "Cash", value: value("Cash"),
-                 detail: store.hasBusinessAccount ? "Business \(money(store.businessCash))"
-                     : store.savingsTotal >= 0.01 ? "Savings \(money(store.savingsTotal))" : "Finances", compact: shop) { nav.zoom(to: .wallet) }
-            Tile(label: "PC", value: value("PC"),
-                 detail: "Inventory \(money(store.seenMarketValue))", compact: shop) { nav.zoom(to: .inventory(.sealed)) }
-            if shop {
-                Tile(label: "Business", value: value("Business"),
-                     detail: "Stock \(money(store.storeStockWorth))", compact: true) { nav.zoom(to: .business) }
+        let change = store.data.lastReport?.worthChange
+        let cashSplit = store.hasBusinessAccount
+            ? "You \(shortMoney(store.personalCash)) ·\u{00A0}Biz \(shortMoney(store.businessCash))"
+            : store.savingsTotal >= 0.01 ? "Saved \(shortMoney(store.savingsTotal))" : "Checking"
+        let stockSplit = store.cardStore != nil ? "Store \(shortMoney(store.storeStockWorth))" : "PC \(shortMoney(store.seenCollectionValue))"
+        return VStack(spacing: 8) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+                Tile(label: "Net worth", value: value("Net worth"),
+                     detail: change.map { "\($0 >= 0 ? "+" : "")\(shortMoney($0)) yesterday" } ?? "Less what you owe", compact: true) { nav.zoom(to: .wallet) }
+                Tile(label: "Cash", value: value("Cash"), detail: cashSplit, compact: true) { nav.zoom(to: .wallet) }
+                Tile(label: "Stock", value: value("Stock"), detail: stockSplit, compact: true) { nav.zoom(to: .inventory(.sealed)) }
             }
-            Tile(label: "Followers", value: value("Followers"),
-                 detail: store.hasAccount ? "Tier \(store.followerTier) ·\u{00A0}\(store.social.handle ?? "")" : "Social media", compact: shop) { nav.zoom(to: .social) }
-            Tile(label: "Reputation", value: store.reputationName,
-                 detail: !store.activeRecords.isEmpty ? "Busted thread ·\u{00A0}\(dayCount(max(0, (store.activeRecords.map(\.untilDay).max() ?? store.day) - store.day + 1)))"
-                     : store.pendingOffers.isEmpty ? "\(store.data.contacts.count) contacts" : "\(store.pendingOffers.count) new offer\(store.pendingOffers.count == 1 ? "" : "s")",
-                 compact: shop) {
-                nav.zoom(to: .contacts)
-            }
-            if shop {
-                Tile(label: "Net worth", value: value("Net worth"), detail: "Less debts and bills", compact: true) { nav.path.append(.wallet) }
+            HubWeekBox()
+            HubMoneyRows()
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 2), spacing: 8) {
+                Tile(label: "Followers", value: value("Followers"),
+                     detail: store.hasAccount ? "Tier \(store.followerTier) ·\u{00A0}\(store.social.handle ?? "")" : "Social media", compact: true) { nav.zoom(to: .social) }
+                Tile(label: "Reputation", value: store.reputationName,
+                     detail: !store.activeRecords.isEmpty ? "Busted thread ·\u{00A0}\(dayCount(max(0, (store.activeRecords.map(\.untilDay).max() ?? store.day) - store.day + 1)))"
+                         : store.pendingOffers.isEmpty ? "\(store.data.contacts.count) contacts" : "\(store.pendingOffers.count) new offer\(store.pendingOffers.count == 1 ? "" : "s")",
+                     compact: true) {
+                    nav.zoom(to: .contacts)
+                }
             }
         }
     }
@@ -1164,6 +1165,76 @@ struct Banner: View {
         .padding(12)
         .background(color.opacity(0.12))
         .overlay(Rectangle().stroke(color.opacity(0.5)))
+    }
+}
+
+/// The change in net worth on each of the last 7 End Days, as bars (docs/68). A loss is orange.
+struct HubWeekBox: View {
+    @Environment(GameStore.self) private var store
+
+    var body: some View {
+        let changes = store.weekWorthChanges
+        let known = changes.compactMap { $0 }
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("THE LAST 7 DAYS").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
+                Spacer()
+                if !known.isEmpty {
+                    let total = known.reduce(0, +)
+                    Text(signedMoney(total)).font(.caption.monospaced()).foregroundStyle(total >= 0 ? Theme.green : Theme.orange)
+                }
+            }
+            DailyBars(values: changes.map { $0 ?? 0 }, id: "hubWeek")
+                .frame(height: 48)
+            Text(known.isEmpty ? "The bars fill in after each End Day: the change in net worth that day."
+                               : "Each bar is the change in net worth that day. Orange is a loss.")
+                .font(.caption2).foregroundStyle(Theme.muted)
+        }
+        .padding(12)
+        .background(Theme.surface)
+        .framed()
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// What the player owes, the next bill, the sales today, and the way to the Finances screen (docs/68).
+struct HubMoneyRows: View {
+    @Environment(GameStore.self) private var store
+
+    var body: some View {
+        let owed = store.owedTotal
+        let next = store.nextBill()
+        VStack(spacing: 6) {
+            if owed >= 0.01 { row("You owe", money(owed), color: Theme.orange) }
+            if let next {
+                let when = next.dueIn.map { $0 == 0 ? "today" : $0 == 1 ? "tomorrow" : "in \($0) days" } ?? "now"
+                row("Next bill ·\u{00A0}\(next.title.lowercased()) \(when)", money(next.amount), color: next.urgent ? Theme.orange : Theme.text)
+            }
+            row("Sales today", money(store.data.dayTally.sales), color: Theme.text)
+            ZoomLink(to: .wallet) {
+                HStack {
+                    Text("All finances").font(.subheadline)
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.caption)
+                }
+                .foregroundStyle(Theme.cyan)
+                .tapTarget()
+            }
+            .buttonStyle(RowPressStyle())
+        }
+        .padding(.horizontal, 12)
+        .padding(.top, 10)
+        .padding(.bottom, 2)
+        .background(Theme.surface)
+        .framed()
+    }
+
+    private func row(_ title: String, _ value: String, color: Color) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title).font(.subheadline).foregroundStyle(Theme.text).lineLimit(2)
+            Spacer()
+            Text(value).font(.subheadline.monospaced()).foregroundStyle(color)
+        }
     }
 }
 

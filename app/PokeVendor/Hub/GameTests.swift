@@ -75,6 +75,7 @@ final class GameTests {
         timed("caseSplit", caseSplit)
         timed("setPoll", setPollTest)
         timed("counterScenes", counterScenes)
+        timed("moneyScreens", moneyScreens)
         timed("quickStock", quickStock)
         timed("buyAccount", buyAccount)
         timed("showInfo", showInfo)
@@ -6951,6 +6952,22 @@ final class GameTests {
             check(store.data.raw.count == raw + 1 && abs(money - (store.data.cash + store.businessCash) - price) < 0.01,
                   "scenes: the raw buy did not add the card for its price")
         } else { check(false, "scenes: no grading question") }
+    }
+
+    /// docs/68: End Day records the net worth, the hub's 7 bars come from it, and the next bill is the soonest.
+    private func moneyScreens() {
+        fresh()
+        check(store.weekWorthChanges.count == 7 && store.weekWorthChanges.allSatisfy { $0 == nil }, "money: a new run has bars")
+        for _ in 0..<3 { store.endDay(); store.report = nil }
+        let h = store.data.worthHistory ?? []
+        check(h.count == 3, "money: End Day did not record the net worth (\(h.count))")
+        let bars = store.weekWorthChanges
+        let last: Double = (bars.last ?? nil) ?? 0
+        check(h.count == 3 && bars.count == 7 && bars.compactMap { $0 }.count == 2 && abs(last - (h[2] - h[1])) < 0.01,
+              "money: the bars do not follow the record")
+        if let next = store.nextBill() {
+            check(store.walletBills.allSatisfy { ($0.dueIn ?? 0) >= (next.dueIn ?? 0) }, "money: the next bill is not the soonest")
+        } else { check(false, "money: no next bill") }
     }
 
     private func twoInventories() {

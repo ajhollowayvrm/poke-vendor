@@ -103,6 +103,22 @@ extension GameStore {
         return best?.mover
     }
 
+    /// The change in net worth on each of the last 7 End Days, oldest first. A day with no record is nil.
+    var weekWorthChanges: [Double?] {
+        let h = data.worthHistory ?? []
+        let changes: [Double?] = h.count < 2 ? [] : (1..<h.count).map { h[$0] - h[$0 - 1] }
+        return Array(repeating: nil, count: max(0, 7 - changes.count)) + changes.suffix(7)
+    }
+
+    /// The next bill of an account: the one with the fewest days left, or nil when nothing is due.
+    func nextBill(_ account: MoneyAccount? = nil) -> WalletBill? {
+        walletBills.filter { account == nil || $0.account == account }
+            .min { ($0.dueIn ?? 0) < ($1.dueIn ?? 0) }
+    }
+
+    /// Everything that the player owes: debt, bills, and taxes. The net worth takes it off.
+    var owedTotal: Double { totalDebt + billsOwed + data.taxes.salesTaxOwed + data.taxes.incomeTaxOwed }
+
     /// Saves the report and the day's numbers, and starts the next day's tally. End Day calls it last.
     func saveDayReport(lines: [String]) {
         let worth = seenNetWorth
@@ -110,6 +126,7 @@ extension GameStore {
                                       worthChange: data.morningWorth.map { worth - $0 })
         data.dayTally = DayTally()
         data.morningWorth = worth
+        data.worthHistory = Array(((data.worthHistory ?? []) + [worth]).suffix(28))
     }
 
     /// Opens the last morning report again, from the hub.

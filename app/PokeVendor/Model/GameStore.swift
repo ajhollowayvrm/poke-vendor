@@ -199,6 +199,8 @@ struct GameData: Codable {
     var lastReport: SavedReport?
     var dayTally = DayTally()
     var morningWorth: Double?
+    /// The net worth at each of the last 28 End Days, oldest first: the hub's 7-day bars (docs/68-money-screens.md).
+    var worthHistory: [Double]?
     /// The place the player is at now (docs/proposals/travel.md). Nil: home. An older save decodes it as home.
     var location: Place?
     /// The thrift stores, the antique mall, and the pawn shop: the stock of the week and what the player learned, by
@@ -248,6 +250,7 @@ extension GameData {
         lastReport = v(.lastReport, lastReport)
         dayTally = v(.dayTally, dayTally)
         morningWorth = v(.morningWorth, morningWorth)
+        worthHistory = v(.worthHistory, worthHistory)
         location = v(.location, location)
         huntStock = v(.huntStock, huntStock)
         huntPlaces = v(.huntPlaces, huntPlaces)

@@ -94,11 +94,13 @@ struct WalletLinkRow: View {
 /// account for a bill they pay now (Model/Bills.swift).
 struct BillsBox: View {
     @Environment(GameStore.self) private var store
+    /// Nil: every bill. Personal or business: the bills that account pays (docs/68).
+    var account: MoneyAccount?
     @State private var payFrom: MoneyAccount = .personal
     @State private var note: String?
 
     var body: some View {
-        let bills = store.walletBills
+        let bills = store.walletBills.filter { account == nil || $0.account == account }
         DetailBox(title: "Bills") {
             if bills.isEmpty {
                 Text("Nothing is due.").font(.subheadline).foregroundStyle(Theme.muted)

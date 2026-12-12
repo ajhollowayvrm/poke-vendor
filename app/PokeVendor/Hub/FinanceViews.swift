@@ -3,53 +3,142 @@ import SwiftUI
 // The Finances screen's own boxes (docs/08-ui-direction.md, Finances): what the player is worth, the money coming in,
 // and how buyers pay.
 
-/// What the player owns and owes, and the net worth that comes from it.
-struct NetWorthBox: View {
+/// The value of the items in each place, at the prices that the player sees (docs/68). The collection is apart.
+struct PlaceWorth {
+    var home = 0.0, unit = 0.0, away = 0.0, backRoomYours = 0.0, floor = 0.0, backRoomStore = 0.0
+    var personal: Double { home + unit + away + backRoomYours }
+    var store: Double { floor + backRoomStore }
+}
+
+@MainActor
+extension GameStore {
+    var placeWorth: PlaceWorth {
+        var w = PlaceWorth()
+        func add(_ at: ItemPlacement, _ value: Double) {
+            switch at.place {
+            case .home: w.home += value
+            case .unit: w.unit += value
+            case .away: w.away += value
+            case .store:
+                if at.owner == .store {
+                    if at.area == .backRoom { w.backRoomStore += value } else { w.floor += value }
+                } else { w.backRoomYours += value }
+            }
+        }
+        for c in data.raw + data.slabs where !c.setAside && !c.isKnownFake { add(placement(of: c), c.seen) }
+        for s in data.sealed where !s.pc && !s.isKnownFake { add(placement(of: s), seenPrice(of: s)) }
+        return w
+    }
+}
+
+/// One money card: a big number, and a row for each part (docs/68, option A). A tap on a row with a route opens it.
+struct MoneyCard: View {
+    struct Row: Identifiable {
+        let id = UUID()
+        let title: String
+        var detail = ""
+        let value: Double
+        var route: AppRoute?
+    }
+
+    let title: String
+    let total: Double
+    var change: Double?
+    let rows: [Row]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(title).font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
+            Text(total < 0 ? "−" + money(-total) : money(total))
+                .font(.system(size: 28, weight: .semibold, design: .monospaced))
+                .foregroundStyle(total >= 0 ? Theme.text : Theme.orange)
+                .padding(.top, 2)
+            if let change {
+                Text("\(signedMoney(change)) since yesterday").font(.caption.monospaced())
+                    .foregroundStyle(change >= 0 ? Theme.green : Theme.orange)
+            }
+            ForEach(rows.filter { abs($0.value) >= 0.01 }) { row in
+                Group {
+                    if let route = row.route {
+                        ZoomLink(to: route) { line(row, chevron: true) }.buttonStyle(RowPressStyle())
+                    } else {
+                        line(row, chevron: false)
+                    }
+                }
+                .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+            }
+            .padding(.top, 8)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.surface)
+        .framed()
+    }
+
+    private func line(_ row: Row, chevron: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(row.title).font(.subheadline).foregroundStyle(Theme.text)
+                if !row.detail.isEmpty { Text(row.detail).font(.caption).foregroundStyle(Theme.muted) }
+            }
+            Spacer()
+            Text(row.value < 0 ? "−" + money(-row.value) : money(row.value)).font(.subheadline.monospaced())
+                .foregroundStyle(row.value < 0 ? Theme.orange : Theme.text)
+            if chevron { Image(systemName: "chevron.right").font(.caption2).foregroundStyle(Theme.muted) }
+        }
+        .padding(.vertical, 9)
+        .contentShape(Rectangle())
+    }
+}
+
+/// The player's own money: cash, savings, the stock that is theirs, the collection, and what they owe.
+struct PersonalMoneyCard: View {
     @Environment(GameStore.self) private var store
 
     var body: some View {
-        let taxes = store.data.taxes.salesTaxOwed + store.data.taxes.incomeTaxOwed
-        DetailBox(title: "Net worth") {
-            HStack(alignment: .firstTextBaseline) {
-                Text(money(store.seenNetWorth)).font(.system(size: 26, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(store.seenNetWorth >= 0 ? Theme.green : Theme.orange)
-                Spacer()
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text("Credit \(store.creditScore)").font(.subheadline.monospacedDigit())
-                    Text(store.creditRating).font(.caption).foregroundStyle(Theme.muted)
-                }
-            }
-            Text("YOU OWN").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted).padding(.top, 2)
-            line("Your cash", store.personalCash)
-            if store.hasBusinessAccount { line("Business account", store.businessCash) }
-            line("Inventory at market", store.seenMarketValue - store.seenCollectionValue)
-            line("Collection (PC, master sets, showcase)", store.seenCollectionValue)
-            line("Owed to you (auction payouts, machine cash)", store.owedToPlayer)
-            line("Store credit at game shops", store.shopCreditTotal)
-            line("Pawned items", store.pawnedValue)
-            Text("YOU OWE").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted).padding(.top, 2)
-            line("Loans, line of credit, pawns, collections", -store.totalDebt)
-            line("Taxes owed", -taxes)
-            line("Unpaid PSA orders", -store.unpaidGradingTotal)
-            line("Distributor bills", -store.payablesTotal)
-            line("Store credit your customers hold", -store.storeCreditOwed)
-            let held = store.committedBids(account: .personal) + (store.hasBusinessAccount ? store.committedBids(account: .business) : 0)
-            if held > 0 {
-                Text("Your auction top bids hold \(money(held)). It is not spent until you win.").font(.caption).foregroundStyle(Theme.muted)
-            }
-        }
+        let w = store.placeWorth
+        let ownedToYou = store.owedToPlayer + store.shopCreditTotal + store.pawnedValue
+        let personalSalesTax = store.data.taxes.salesTaxOwed - (store.data.taxes.businessSalesTaxOwed ?? 0)
+        let owe = store.totalDebt + store.data.taxes.incomeTaxOwed + max(0, personalSalesTax) + store.unpaidGradingTotal
+        let total = store.personalCash + store.savingsTotal + w.personal + store.seenCollectionValue + ownedToYou - owe
+        var stockParts = ["Home \(shortMoney(w.home))"]
+        if w.unit >= 0.01 { stockParts.append("Unit \(shortMoney(w.unit))") }
+        if w.backRoomYours >= 0.01 { stockParts.append("Back room \(shortMoney(w.backRoomYours))") }
+        if w.away >= 0.01 { stockParts.append("Away \(shortMoney(w.away))") }
+        var oweParts: [String] = []
+        if store.totalDebt >= 0.01 { oweParts.append("Debt \(shortMoney(store.totalDebt))") }
+        if store.data.taxes.incomeTaxOwed + max(0, personalSalesTax) >= 0.01 { oweParts.append("Taxes \(shortMoney(store.data.taxes.incomeTaxOwed + max(0, personalSalesTax)))") }
+        if store.unpaidGradingTotal >= 0.01 { oweParts.append("PSA \(shortMoney(store.unpaidGradingTotal))") }
+        return MoneyCard(title: store.hasBusinessAccount ? "YOUR NET WORTH" : "NET WORTH", total: total,
+                         change: store.hasBusinessAccount ? nil : store.data.lastReport?.worthChange, rows: [
+            .init(title: "Cash", detail: "Checking", value: store.personalCash, route: .bank),
+            .init(title: "Savings", detail: "Bank savings and the HYSA", value: store.savingsTotal, route: .bank),
+            .init(title: "Stock at market", detail: stockParts.joined(separator: " ·\u{00A0}"), value: w.personal, route: .inventory(.sealed)),
+            .init(title: "Collection", detail: "PC, sets, showcase", value: store.seenCollectionValue, route: .collection),
+            .init(title: "Owed to you", detail: "Payouts, machine cash, shop credit, pawns", value: ownedToYou),
+            .init(title: "You owe", detail: oweParts.joined(separator: " ·\u{00A0}"), value: -owe, route: .loans),
+        ])
     }
+}
 
-    /// A row with a value. A zero row does not show.
-    @ViewBuilder private func line(_ label: String, _ value: Double) -> some View {
-        if abs(value) >= 0.01 {
-            HStack {
-                Text(label).font(.caption)
-                Spacer()
-                Text(value < 0 ? "−" + money(-value) : money(value)).font(.caption.monospaced())
-                    .foregroundStyle(value < 0 ? Theme.orange : Theme.text)
-            }
-        }
+/// The store's money: the business account, the stock in the store, and what the store owes.
+struct StoreMoneyCard: View {
+    @Environment(GameStore.self) private var store
+
+    var body: some View {
+        let w = store.placeWorth
+        let salesTax = store.data.taxes.businessSalesTaxOwed ?? 0
+        let owe = store.payablesTotal + store.storeCreditOwed + salesTax
+        var oweParts: [String] = []
+        if store.payablesTotal >= 0.01 { oweParts.append("Distributor \(shortMoney(store.payablesTotal))") }
+        if store.storeCreditOwed >= 0.01 { oweParts.append("Customer credit \(shortMoney(store.storeCreditOwed))") }
+        if salesTax >= 0.01 { oweParts.append("Sales tax \(shortMoney(salesTax))") }
+        return MoneyCard(title: "STORE WORTH", total: store.businessCash + w.store - owe, rows: [
+            .init(title: "Business account", detail: store.cardStore?.name ?? "", value: store.businessCash),
+            .init(title: "Stock at market", detail: "Floor \(shortMoney(w.floor)) ·\u{00A0}Back room \(shortMoney(w.backRoomStore))",
+                  value: w.store, route: .inventory(.sealed)),
+            .init(title: "The store owes", detail: oweParts.joined(separator: " ·\u{00A0}"), value: -owe),
+        ])
     }
 }
 
