@@ -5,6 +5,8 @@ enum AppRoute: Hashable {
     case inventory(InventoryTab)
     /// Inventory on a tab, with one filter on, on the personal side (the hub's In progress chips).
     case inventoryFiltered(InventoryTab, InventoryFilter)
+    /// The PC, the master sets, the showcase, and the bulk (docs/66, Part 2).
+    case collection
     case wallet
     case activity
     case buy
@@ -297,7 +299,8 @@ private func destination(_ route: AppRoute) -> some View {
     Group {
         switch route {
         case .inventory(let tab): InventoryView(startTab: tab)
-        case .inventoryFiltered(let tab, let filter): InventoryView(startTab: tab, filter: filter, owner: .personal)
+        case .inventoryFiltered(let tab, let filter): InventoryView(startTab: tab, filter: filter)
+        case .collection: CollectionView()
         case .wallet: WalletView()
         case .activity: ActivityView()
         case .market: MarketView()

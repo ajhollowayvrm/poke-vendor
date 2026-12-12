@@ -1,34 +1,31 @@
 import SwiftUI
 
+/// The old Inventory tabs. Routes still name one: Sealed, Raw, and Slabs pick the type chip, Grading opens Away, and
+/// Bulk opens the Collection.
 enum InventoryTab: String, CaseIterable, Hashable {
     case sealed = "Sealed", raw = "Raw", slabs = "Slabs", bulk = "Bulk", grading = "At Grading"
 
-    /// The tab picker label. "At Grading" is too wide for a segment.
     var label: String { self == .grading ? "Grading" : rawValue }
 }
 
-/// The parts of Inventory. The PC, the hold, the master sets, and the showcase hold items that are out of the regular
-/// tabs (docs/08-ui-direction.md, The PC and Master sets; docs/50-hold.md).
-enum InventorySection: String, CaseIterable, Hashable {
-    case stock = "Inventory", pc = "PC", hold = "Hold", masterSets = "Master sets", showcase = "Showcase"
+/// The type chips of Inventory (docs/66-inventory-by-place.md, Part 2).
+enum ItemKind: String, CaseIterable, Hashable {
+    case all = "All", sealed = "Sealed", raw = "Raw", slabs = "Slabs"
+}
 
-    /// The segment label. "Master sets" is too wide for five segments.
-    var label: String { self == .masterSets ? "Sets" : rawValue }
+/// The owner filter. Only the Store place shows it, because only the store mixes the two owners.
+enum OwnerFilter: String, CaseIterable, Hashable {
+    case all = "All", player = "Yours", store = "Store stock"
 }
 
 extension OwnedCard {
-    /// A raw card at a grader shows in the At Grading tab, not in Raw.
+    /// A raw card at a grader is away, not in Raw.
     var isAtGrader: Bool {
         switch status {
         case .atGrader, .heldAtGrader: true
         default: false
         }
     }
-}
-
-/// The two inventories: the player's own items, and the store's stock (docs/42-two-inventories.md).
-enum InventoryOwner: String, CaseIterable, Hashable {
-    case personal = "Personal", store = "Store"
 }
 
 enum SortOrder: String, CaseIterable {
@@ -48,7 +45,8 @@ protocol Tagged {
 extension OwnedCard: Tagged {}
 extension SealedItem: Tagged {}
 
-/// The Inventory filter: one tag or one status. Each case matches the tag that the row shows.
+/// The Inventory filter: one tag or one status. The filter menu offers only the facts that are not a place (Listed,
+/// Fake, Looks off, Verified). A route can start Inventory on any other filter, for example the hub's In progress chips.
 enum InventoryFilter: String, CaseIterable, Hashable {
     case all = "All", free = "No status"
     case onTheWay = "On the way", arriving = "Arriving", atGrader = "At grader", authenticating = "Authenticating"
@@ -62,6 +60,19 @@ enum InventoryFilter: String, CaseIterable, Hashable {
     case inGiveaway = "In a giveaway"
     case inGiveawayPile = "In the giveaway pile"
     case fake = "Fake", looksOff = "Looks off", verified = "Verified"
+
+    /// The filters in the menu.
+    static let menu: [InventoryFilter] = [.all, .listed, .fake, .looksOff, .verified]
+
+    /// The place that a route filter opens on. Nil: the filter stays a filter.
+    var place: ItemPlace? {
+        switch self {
+        case .inStorage: .unit
+        case .stockroom, .inStore: .store
+        case .atGrader, .authenticating, .consigned, .atAuction, .rented: .away
+        default: nil
+        }
+    }
 
     func matches(_ item: some Tagged) -> Bool {
         switch self {
@@ -91,11 +102,13 @@ enum InventoryFilter: String, CaseIterable, Hashable {
         case .rented: return self == .rented
         case .inGiveaway: return self == .inGiveaway
         case .inGiveawayPile: return self == .inGiveawayPile
-        // A item on hold is out of the regular tabs, so no filter shows it.
         case .onHold: return false
         case nil: return false
         }
     }
+
+    /// The filter matches a listed item in the unit or the back room too: its listing is a field there.
+    func matchesListing(_ listing: Listing?) -> Bool { self == .listed && listing != nil }
 }
 
 /// The order of a card inside its set, from its card number.
@@ -103,14 +116,33 @@ func setOrder(_ num: String) -> Int {
     Int(num.split(separator: "/").first ?? "") ?? 0
 }
 
+/// One group of rows in a place: a header and its sealed and card stacks.
+private struct InvGroup: Identifiable {
+    let id: String
+    let title: String
+    var note = ""
+    var sealed: [ItemStack<SealedItem>] = []
+    var cards: [ItemStack<OwnedCard>] = []
+    var isEmpty: Bool { sealed.isEmpty && cards.isEmpty }
+}
+
+/// The items of each place, scanned once for each body.
+private struct PlacedScan {
+    var sealed: [(item: SealedItem, at: ItemPlacement)] = []
+    var cards: [(item: OwnedCard, at: ItemPlacement)] = []
+    var counts: [ItemPlace: Int] = [:]
+}
+
 struct InventoryView: View {
     @Environment(GameStore.self) private var store
     @Environment(AppNav.self) private var nav
-    @State private var section: InventorySection = .stock
-    @AppStorage("inventoryOwner") private var owner: InventoryOwner = .personal
-    @State private var tab: InventoryTab
+    @AppStorage("inventoryPlace") private var savedPlace: String = ItemPlace.home.rawValue
+    @State private var place: ItemPlace = .home
+    @State private var kind: ItemKind
+    @State private var ownerFilter: OwnerFilter = .all
     @State private var sort: SortOrder = .psa10
     @State private var filter: InventoryFilter = .all
+    @State private var search = ""
     @State private var selecting = false
     @State private var selection: Set<UUID> = []
     @State private var sellIDs: SellRequest?
@@ -120,77 +152,60 @@ struct InventoryView: View {
     @State private var caseRequest: CaseRequest?
     @State private var confirmOpenAll = false
 
-    /// The side to show on open. Nil: the side the player used last.
-    private let startOwner: InventoryOwner?
+    /// The place that the route asks for. Nil: the place the player used last.
+    private let startPlace: ItemPlace?
 
-    init(startTab: InventoryTab = .sealed, filter: InventoryFilter = .all, owner: InventoryOwner? = nil) {
-        _tab = State(initialValue: startTab)
-        _filter = State(initialValue: filter)
-        startOwner = owner
+    init(startTab: InventoryTab = .sealed, filter: InventoryFilter = .all) {
+        let kind: ItemKind = switch startTab {
+        case .sealed: .sealed
+        case .raw: .raw
+        case .slabs: .slabs
+        case .bulk, .grading: .all
+        }
+        _kind = State(initialValue: kind)
+        _filter = State(initialValue: filter.place == nil ? filter : .all)
+        startPlace = startTab == .grading ? .away : filter.place
     }
 
     var body: some View {
+        let scan = placedScan
+        let places = store.visiblePlaces(awayCount: scan.counts[.away] ?? 0)
+        let here = places.contains(place) ? place : .home
         ScrollView {
             VStack(spacing: 14) {
                 PortfolioHeader()
-                // The home space and the storage unit (Model/Storage.swift).
-                let space = store.storageSummary
-                ZoomLink(to: .storage) {
-                    ChevronRow(icon: "shippingbox", title: "Storage", detail: space.text, accent: space.over)
-                        .padding(12)
-                }
-                .buttonStyle(RowPressStyle())
-                .background(Theme.surface)
-                .framed()
-                Picker("Section", selection: $section) {
-                    ForEach(InventorySection.allCases, id: \.self) { Text($0.label).tag($0) }
-                }
-                .adaptiveSegmented()
-                switch section {
-                case .stock:
-                    // Personal or the store's stock (docs/42-two-inventories.md).
-                    if store.cardStore != nil {
-                        Picker("Owner", selection: $owner) {
-                            ForEach(InventoryOwner.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                if !search.isEmpty {
+                    searchResults(scan)
+                } else {
+                    if places.count > 1 {
+                        Picker("Place", selection: $place) {
+                            ForEach(places, id: \.self) { p in Text("\(p.rawValue) \(scan.counts[p] ?? 0)").tag(p) }
                         }
                         .adaptiveSegmented()
                     }
-                    tabPicker
-                    controls
-                    if (tab == .raw || tab == .grading), !showsStore, !store.psaBox.isEmpty {
+                    controls(here)
+                    spaceRow(here)
+                    if here == .home, kind == .raw || kind == .all, !store.psaBox.isEmpty {
                         PsaBoxBanner { bulk in gradeIDs = GradeRequest(ids: Set(store.psaBox.map(\.id)), bulk: bulk) }
                     }
-                    if tab == .grading, !store.gradingBills.isEmpty { GradingBillsBox() }
-                    rows
-                case .pc:
-                    PCSection(selecting: selecting, selection: $selection)
-                case .hold:
-                    HoldSection(selecting: selecting, selection: $selection)
-                case .masterSets:
-                    MasterSetsSection()
-                case .showcase:
-                    ShowcaseSection()
+                    if here == .away, !store.gradingBills.isEmpty { GradingBillsBox() }
+                    rows(groups(scan, place: here), place: here)
+                    collectionRow
                 }
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
         .background(Theme.background.ignoresSafeArea())
+        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Find an item anywhere")
         .safeAreaInset(edge: .bottom) {
-            if selecting {
-                switch section {
-                case .stock: actionBar
-                case .pc: pcActionBar
-                case .hold: holdActionBar
-                case .masterSets, .showcase: EmptyView()
-                }
-            }
+            if selecting { actionBar(scan) }
         }
         .navigationTitle("Inventory")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                if section == .stock || section == .pc || section == .hold {
+                if search.isEmpty {
                     Button(selecting ? "Done" : "Select") {
                         selecting.toggle()
                         selection = []
@@ -198,12 +213,16 @@ struct InventoryView: View {
                 }
             }
         }
-        .onChange(of: tab) { _, _ in selection = [] }
-        .onChange(of: owner) { _, _ in
-            selection = []
-            if showsStore, ![.sealed, .raw, .slabs].contains(tab) { tab = .sealed }
+        .onAppear {
+            place = startPlace ?? ItemPlace(rawValue: savedPlace) ?? .home
         }
-        .onAppear { if let startOwner { owner = startOwner } }
+        .onChange(of: place) { _, new in
+            savedPlace = new.rawValue
+            finishSelecting()
+            if new != .store { ownerFilter = .all }
+        }
+        .onChange(of: kind) { _, _ in selection = [] }
+        .onChange(of: search) { _, new in if !new.isEmpty { finishSelecting() } }
         #if DEBUG
         // Screenshot aid: `-gradesheet` opens the grade sheet with the 3 most valuable free raw cards.
         .onAppear {
@@ -213,27 +232,21 @@ struct InventoryView: View {
                let charizard = SetLibrary.set("skyridge").prints.first(where: { $0.num == "146/144" && $0.variant == "Holo" }) {
                 store.addTestCard(charizard, slug: "skyridge")
             }
-            let top = rawInHand.filter { $0.status == nil }.sorted(byKey: \.seen, by: >).prefix(3)
+            let top = store.data.raw.filter { $0.status == nil && !$0.setAside }.sorted(byKey: \.seen, by: >).prefix(3)
             if !top.isEmpty { gradeIDs = GradeRequest(ids: Set(top.map(\.id))) }
         }
-        // Screenshot aid: `-mastersets` opens the Master sets section.
-        .onAppear {
-            if ProcessInfo.processInfo.arguments.contains("-mastersets") { section = .masterSets }
-        }
-        // Screenshot aid: `-select` opens select mode with the first free stack of the tab selected.
+        // Screenshot aid: `-select` opens select mode with the first free stack of the type selected.
         .onAppear {
             guard ProcessInfo.processInfo.arguments.contains("-select"), !selecting else { return }
             selecting = true
-            let first: [UUID] = switch tab {
-            case .sealed: sortedSealed.first { $0.status == nil }.map { store.mates(of: $0).map(\.id) } ?? []
-            case .raw: sortedCards(rawInHand).first { $0.status == nil }.map { store.mates(of: $0).map(\.id) } ?? []
-            case .slabs: sortedCards(slabsInHand).first { $0.status == nil }.map { store.mates(of: $0).map(\.id) } ?? []
-            case .bulk, .grading: []
+            let first: [UUID] = switch kind {
+            case .sealed: store.data.sealed.first { $0.status == nil && !$0.setAside }.map { store.mates(of: $0).map(\.id) } ?? []
+            case .slabs: store.data.slabs.first { $0.status == nil && !$0.setAside }.map { store.mates(of: $0).map(\.id) } ?? []
+            case .raw, .all: store.data.raw.first { $0.status == nil && !$0.setAside }.map { store.mates(of: $0).map(\.id) } ?? []
             }
             selection = Set(first)
         }
         #endif
-        .onChange(of: section) { _, _ in finishSelecting() }
         .sheet(item: $sellIDs) { request in
             SellSheet(ids: request.ids, startAll: request.startAll, alsoOnline: request.alsoOnline, startChannel: request.channel)
         }
@@ -256,83 +269,57 @@ struct InventoryView: View {
 
     // MARK: - Pieces
 
-    private var tabPicker: some View {
-        Picker("Tab", selection: $tab) {
-            // The store has no bulk and nothing at a grader.
-            ForEach(InventoryTab.allCases.filter { showsStore ? [.sealed, .raw, .slabs].contains($0) : true }, id: \.self) { t in
-                Text("\(t.label) \(count(t))").tag(t)
+    private func controls(_ here: ItemPlace) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                ForEach(ItemKind.allCases, id: \.self) { k in
+                    Button { kind = k } label: {
+                        Text(k.rawValue)
+                            .font(.subheadline)
+                            .padding(.horizontal, 12)
+                            .frame(minHeight: 34)
+                            .background(kind == k ? Theme.cyan.opacity(0.18) : .clear)
+                            .overlay(Capsule().stroke(kind == k ? Theme.cyan : Theme.line, lineWidth: 1))
+                            .clipShape(Capsule())
+                            .foregroundStyle(kind == k ? Theme.cyan : Theme.text)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(kind == k ? .isSelected : [])
+                }
             }
-        }
-        .adaptiveSegmented()
-    }
-
-    private var controls: some View {
-        AdaptiveRow {
-            if tab != .bulk && tab != .grading { filterMenu }
-            Spacer(minLength: 0)
-            if tab == .sealed, !selecting {
-                // The player holds 2 or more closed cases: open them in one step, with one summary.
-                let cases = store.data.sealed.filter { $0.isCase && !$0.pc && $0.status == nil && $0.onlineListing == nil }
-                let premium = cases.reduce(0) { $0 + store.casePremium($1) }
-                if cases.count >= 2 {
-                    Button {
-                        if premium > Balance.caseOpenConfirmPremium { confirmOpenAll = true } else { openAll(cases.map(\.id)) }
+            AdaptiveRow {
+                if here == .store {
+                    Menu {
+                        Picker("Owner", selection: $ownerFilter) {
+                            ForEach(OwnerFilter.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                        }
                     } label: {
-                        Label("Open all cases", systemImage: "shippingbox").font(.subheadline)
+                        Label(ownerFilter == .all ? "Owner" : ownerFilter.rawValue, systemImage: "person.2")
+                            .font(.subheadline)
                     }
-                    .foregroundStyle(Theme.cyan)
-                    .confirmationDialog("Open all cases?",
-                                        isPresented: $confirmOpenAll, titleVisibility: .visible) {
-                        Button("Open all cases", role: .destructive) { openAll(cases.map(\.id)) }
-                        Button("Cancel") {}
-                    } message: {
-                        Text("Opening loses \(money(premium)) of case premium. You cannot close the cases again.")
-                    }
+                    .foregroundStyle(ownerFilter == .all ? Theme.muted : Theme.cyan)
                 }
-            }
-            if tab == .raw, !selecting {
-                // Cards that make no money on TCGplayer after the fees and the shipping.
-                let losers = store.unprofitableRaw
-                if !losers.isEmpty {
-                    Button { confirmBulk = true } label: {
-                        Label("Send \(losers.count) to bulk", systemImage: "tray.and.arrow.down").font(.subheadline)
+                filterMenu
+                Spacer(minLength: 0)
+                if here == .home, kind == .sealed || kind == .all, !selecting { openAllCasesButton }
+                if here == .home, kind == .raw, !selecting { sendToBulkButton }
+                Menu {
+                    Picker("Sort", selection: $sort) {
+                        ForEach(SortOrder.allCases.filter { $0 != .condition || kind == .raw }, id: \.self) { Text($0.rawValue).tag($0) }
                     }
-                    .foregroundStyle(Theme.cyan)
-                    .confirmationDialog("Move \(losers.count) card\(losers.count == 1 ? "" : "s") to bulk?", isPresented: $confirmBulk,
-                                        titleVisibility: .visible) {
-                        Button("Move to bulk") { store.moveToBulk(Set(store.unprofitableRaw.map(\.id))) }
-                        Button("Cancel") {}
-                    } message: {
-                        Text("These cards make no money on TCGplayer after the fees and the shipping.")
-                    }
+                } label: {
+                    Label(sort.rawValue, systemImage: "arrow.up.arrow.down").font(.subheadline)
                 }
-            }
-            Menu {
-                Picker("Sort", selection: $sort) {
-                    // Only raw cards have a condition to sort by.
-                    ForEach(SortOrder.allCases.filter { $0 != .condition || tab == .raw || tab == .grading }, id: \.self) { Text($0.rawValue).tag($0) }
-                }
-            } label: {
-                Label(sort.rawValue, systemImage: "arrow.up.arrow.down")
-                    .font(.subheadline)
             }
         }
     }
 
-    /// The filters that match an item in this tab. All and the current filter always show.
     private var filterMenu: some View {
-        let items: [any Tagged] = switch tab {
-        case .sealed: sealedInHand
-        case .raw: rawInHand
-        case .slabs: slabsInHand
-        case .bulk, .grading: []
-        }
-        return Menu {
+        Menu {
             Picker("Filter", selection: $filter) {
-                ForEach(InventoryFilter.allCases, id: \.self) { f in
-                    // The tab leaves the storage unit out, so its filter counts the unit itself.
-                    let n = f == .inStorage ? storedInTab : f == .stockroom ? backRoomInTab : items.filter { f.matches($0) }.count
-                    if f == .all || f == filter || n > 0 { Text("\(f.rawValue) \(n)").tag(f) }
+                // A route filter that is not in the menu stays in the list while it is on.
+                ForEach(InventoryFilter.menu.contains(filter) ? InventoryFilter.menu : InventoryFilter.menu + [filter], id: \.self) {
+                    Text($0.rawValue).tag($0)
                 }
             }
         } label: {
@@ -343,82 +330,173 @@ struct InventoryView: View {
         .foregroundStyle(filter == .all ? Theme.muted : Theme.cyan)
     }
 
-    @ViewBuilder private var rows: some View {
-        // Lazy: a tab can hold thousands of rows, and only the rows on the screen are built.
+    @ViewBuilder private var openAllCasesButton: some View {
+        // The player holds 2 or more closed cases: open them in one step, with one summary.
+        let cases = store.data.sealed.filter { $0.isCase && !$0.pc && $0.status == nil && $0.onlineListing == nil }
+        let premium = cases.reduce(0) { $0 + store.casePremium($1) }
+        if cases.count >= 2 {
+            Button {
+                if premium > Balance.caseOpenConfirmPremium { confirmOpenAll = true } else { openAll(cases.map(\.id)) }
+            } label: {
+                Label("Open all cases", systemImage: "shippingbox").font(.subheadline)
+            }
+            .foregroundStyle(Theme.cyan)
+            .confirmationDialog("Open all cases?", isPresented: $confirmOpenAll, titleVisibility: .visible) {
+                Button("Open all cases", role: .destructive) { openAll(cases.map(\.id)) }
+                Button("Cancel") {}
+            } message: {
+                Text("Opening loses \(money(premium)) of case premium. You cannot close the cases again.")
+            }
+        }
+    }
+
+    @ViewBuilder private var sendToBulkButton: some View {
+        // Cards that make no money on TCGplayer after the fees and the shipping.
+        let losers = store.unprofitableRaw
+        if !losers.isEmpty {
+            Button { confirmBulk = true } label: {
+                Label("Send \(losers.count) to bulk", systemImage: "tray.and.arrow.down").font(.subheadline)
+            }
+            .foregroundStyle(Theme.cyan)
+            .confirmationDialog("Move \(losers.count) card\(losers.count == 1 ? "" : "s") to bulk?", isPresented: $confirmBulk,
+                                titleVisibility: .visible) {
+                Button("Move to bulk") { store.moveToBulk(Set(store.unprofitableRaw.map(\.id))) }
+                Button("Cancel") {}
+            } message: {
+                Text("These cards make no money on TCGplayer after the fees and the shipping.")
+            }
+        }
+    }
+
+    /// The space of the place, and a link to the screen that manages it.
+    @ViewBuilder private func spaceRow(_ here: ItemPlace) -> some View {
+        switch here {
+        case .home:
+            let used = store.homeSpaceUsed
+            let limit = store.homeSpaceLimit
+            spaceLink(.storage, icon: "house", text: limit.map { "\(used) of \($0) spaces" } ?? "\(used) spaces",
+                      over: limit.map { used > $0 } ?? false)
+        case .unit:
+            spaceLink(.storage, icon: "archivebox", text: "\(store.storageUsed) of \(store.storageSize?.capacity ?? 0) spaces", over: false)
+        case .store:
+            if store.hasBackRoom {
+                spaceLink(.backRoom, icon: "shippingbox",
+                          text: "Back room \(store.backRoomSpaceUsed) of \(store.backRoomSpaceCapacity) spaces", over: false)
+            }
+        case .away:
+            EmptyView()
+        }
+    }
+
+    private func spaceLink(_ route: AppRoute, icon: String, text: String, over: Bool) -> some View {
+        ZoomLink(to: route) {
+            ChevronRow(icon: icon, title: "Space", detail: text, accent: over).padding(12)
+        }
+        .buttonStyle(RowPressStyle())
+        .background(Theme.surface)
+        .framed()
+    }
+
+    /// The PC, the master sets, the showcase, and the bulk: out of the places, and not for sale.
+    private var collectionRow: some View {
+        let pc = store.data.raw.filter(\.pc).count + store.data.slabs.filter(\.pc).count + store.data.sealed.filter(\.pc).count
+        let sets = (store.data.raw + store.data.slabs).filter(\.inMasterSet).count
+        let showcase = (store.data.raw + store.data.slabs).filter(\.inShowcase).count
+        let bulk = store.data.bulk.filter { $0.shipOrder == nil }.count
+        return ZoomLink(to: .collection) {
+            ChevronRow(icon: "star", title: "Collection", detail: "PC \(pc) · Sets \(sets) · Showcase \(showcase) · Bulk \(bulk)")
+                .padding(12)
+        }
+        .buttonStyle(RowPressStyle())
+        .background(Theme.surface)
+        .framed()
+    }
+
+    @ViewBuilder private func rows(_ groups: [InvGroup], place here: ItemPlace) -> some View {
+        // Lazy: a place can hold thousands of rows, and only the rows on the screen are built.
         LazyVStack(spacing: 0) {
-            // The storage unit is out of the regular tabs. A note says how many items are there, and shows them.
-            // The back room of the player's store is out of the regular tabs too (Model/StoreBackRoom.swift).
-            if filter == .all, backRoomInTab > 0 {
-                Button { filter = .stockroom } label: {
-                    Label("\(backRoomInTab) item\(backRoomInTab == 1 ? " is" : "s are") in the back room of your store ·\u{00A0}show", systemImage: "shippingbox")
-                        .font(.caption)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, 8)
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(Theme.cyan)
+            if groups.allSatisfy(\.isEmpty) {
+                EmptyTab(text: emptyText(here))
             }
-            if filter == .all, storedInTab > 0 {
-                Button { filter = .inStorage } label: {
-                    Label("\(storedInTab) item\(storedInTab == 1 ? " is" : "s are") in your storage unit ·\u{00A0}show", systemImage: "archivebox")
-                        .font(.caption)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, 8)
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(Theme.cyan)
-            }
-            switch tab {
-            case .sealed:
-                let items = sortedSealed
-                if items.isEmpty {
-                    EmptyTab(text: filter != .all ? "No sealed product matches the filter." : "No sealed product. Buy some online from the hub.")
-                }
-                // Sealed product shows by set, newest set first. The sort order holds inside each set.
-                let groups = SetLibrary.grouped(stacks(items, key: store.stackKey), by: { $0.items[0].setSlug })
-                FoldAllButton(list: "inventory.sealed", keys: groups.map { FoldKey.set($0.slug) })
-                ForEach(groups, id: \.slug) { group in
-                    SetGroup(slug: group.slug, count: group.items.reduce(0) { $0 + $1.items.count }, list: "inventory.sealed") {
-                        ForEach(group.items) { stack in
-                            rowButton(stack.ids, route: .sealed(stack.id)) {
-                                SealedRow(item: stack.items[0], market: store.seenPrice(of: stack.items[0]), count: stack.items.count,
-                                          paid: stack.items.reduce(0) { $0 + $1.paid })
+            ForEach(groups) { group in
+                if !group.isEmpty {
+                    if !group.title.isEmpty { GroupHeader(title: group.title, note: group.note) }
+                    if here == .home || here == .unit, kind == .sealed {
+                        // Sealed product shows by set, newest set first. The sort order holds inside each set.
+                        let bySet = SetLibrary.grouped(group.sealed, by: { $0.items[0].setSlug })
+                        FoldAllButton(list: "inventory.sealed", keys: bySet.map { FoldKey.set($0.slug) })
+                        ForEach(bySet, id: \.slug) { set in
+                            SetGroup(slug: set.slug, count: set.items.reduce(0) { $0 + $1.items.count }, list: "inventory.sealed") {
+                                ForEach(set.items) { sealedRow($0, place: here) }
                             }
-                            .contextMenu {
-                                if stack.items[0].isCase, stack.items[0].status == nil, stack.items[0].onlineListing == nil {
-                                    Button("Open the case", systemImage: "shippingbox") {
-                                        caseRequest = CaseRequest(source: .closed(stack.items[0].id))
-                                    }
-                                }
-                            }
+                        }
+                    } else {
+                        ForEach(group.sealed) { sealedRow($0, place: here) }
+                    }
+                    ForEach(group.cards) { stack in
+                        rowButton(stack.ids, route: .card(stack.id)) {
+                            CardRow(card: stack.items[0], count: stack.items.count, placement: store.placement(of: stack.items[0]),
+                                    showOwner: here == .store)
                         }
                     }
                 }
-            case .grading:
-                let cards = sortedCards(atGrading)
-                if cards.isEmpty {
-                    EmptyTab(text: "Cards you send to a grader show here until they come back as slabs.")
+            }
+        }
+        .background(Theme.surface)
+        .framed()
+    }
+
+    private func sealedRow(_ stack: ItemStack<SealedItem>, place here: ItemPlace) -> some View {
+        rowButton(stack.ids, route: .sealed(stack.id)) {
+            SealedRow(item: stack.items[0], market: store.seenPrice(of: stack.items[0]), count: stack.items.count,
+                      paid: stack.items.reduce(0) { $0 + $1.paid }, placement: store.placement(of: stack.items[0]),
+                      showOwner: here == .store)
+        }
+        .contextMenu {
+            if stack.items[0].isCase, stack.items[0].status == nil, stack.items[0].onlineListing == nil {
+                Button("Open the case", systemImage: "shippingbox") {
+                    caseRequest = CaseRequest(source: .closed(stack.items[0].id))
                 }
-                ForEach(stacks(cards, key: store.stackKey)) { stack in
-                    rowButton(stack.ids, route: .card(stack.id)) { CardRow(card: stack.items[0], count: stack.items.count) }
+            }
+        }
+    }
+
+    private func emptyText(_ here: ItemPlace) -> String {
+        if filter != .all || ownerFilter != .all { return "Nothing here matches the filter." }
+        switch here {
+        case .home:
+            return switch kind {
+            case .sealed: "No sealed product. Buy some online from the hub."
+            case .slabs: "Graded cards show here. Select raw cards and tap Grade."
+            case .raw: "Hits from your rips and bought singles show here."
+            case .all: "Nothing at home. Buy some product from the hub."
+            }
+        case .store: return "Nothing in the store. Move items to the floor or the back room."
+        case .unit: return "Nothing in the unit."
+        case .away: return "Nothing is away."
+        }
+    }
+
+    /// The search: every place and the collection, by name. Each row shows the word for its place.
+    private func searchResults(_ scan: PlacedScan) -> some View {
+        let words = search.lowercased().split(separator: " ").map(String.init)
+        func hit(_ text: String) -> Bool { let t = text.lowercased(); return words.allSatisfy { t.contains($0) } }
+        let sealed = store.data.sealed.filter { hit("\($0.name) \(SetLibrary.set($0.setSlug).name)") }
+            .sorted(byKey: { store.seenPrice(of: $0) }, by: >).prefix(60)
+        let cards = (store.data.raw + store.data.slabs).filter { hit("\($0.print.name) \($0.print.setName($0.setSlug))") }
+            .sorted(byKey: \.seen, by: >).prefix(60)
+        return LazyVStack(spacing: 0) {
+            if sealed.isEmpty && cards.isEmpty { EmptyTab(text: "No item matches “\(search)”.") }
+            ForEach(Array(sealed)) { item in
+                rowButton([item.id], route: .sealed(item.id)) {
+                    SealedRow(item: item, market: store.seenPrice(of: item), placement: store.placement(of: item),
+                              showOwner: true, placeWord: item.pc ? "Collection" : store.placement(of: item).word)
                 }
-            case .raw, .slabs:
-                let cards = sortedCards(tab == .raw ? rawInHand : slabsInHand)
-                if cards.isEmpty {
-                    EmptyTab(text: filter != .all ? "No cards match the filter."
-                                 : tab == .slabs ? "Graded cards show here. Select raw cards and tap Grade."
-                                                 : "Hits from your rips and bought singles show here.")
-                }
-                ForEach(stacks(cards, key: store.stackKey)) { stack in
-                    rowButton(stack.ids, route: .card(stack.id)) { CardRow(card: stack.items[0], count: stack.items.count) }
-                }
-            case .bulk:
-                let groups = sortedBulk
-                if groups.isEmpty {
-                    EmptyTab(text: "Each rip adds one bulk group.")
-                }
-                ForEach(groups) { group in
-                    rowButton([group.id], route: .bulk(group.id)) { BulkRow(group: group) }
+            }
+            ForEach(Array(cards)) { card in
+                rowButton([card.id], route: .card(card.id)) {
+                    CardRow(card: card, placement: store.placement(of: card), showOwner: true,
+                            placeWord: card.setAside ? "Collection" : store.placement(of: card).word)
                 }
             }
         }
@@ -451,32 +529,36 @@ struct InventoryView: View {
         .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
         // The detail page zooms out of the row.
         .zoomSource(route)
-        // A row that leaves the list (sold, held, moved) slides out to the side.
+        // A row that leaves the list (sold, moved) slides out to the side.
         .transition(.asymmetric(insertion: .opacity, removal: .move(edge: .trailing).combined(with: .opacity)))
     }
 
-    private var actionBar: some View {
+    private func actionBar(_ scan: PlacedScan) -> some View {
         let chosen = selection
         let blocked = chosen.contains { store.hasStatus($0) }
+        let shown = shownIDs(scan)
+        // The kind of the selection: the actions need one kind.
+        let kinds = Set(chosen.map { id -> ItemActions<EmptyView>.Kind in
+            if store.sealedItem(id) != nil { return .sealed }
+            return store.card(id)?.grade == nil ? .raw : .slab
+        })
         return VStack(alignment: .leading, spacing: 10) {
-            // The Personal raw tab lists on TCGplayer. Every other tab, and the Store side, gets Select all.
-            if tab == .raw && !showsStore {
+            if kind == .raw && place == .home {
                 quickListRow(chosen, blocked: blocked)
-            } else if [.sealed, .raw, .slabs].contains(tab) {
-                selectAllRow(chosen)
+            } else {
+                selectAllRow(chosen, shown: shown.all)
             }
-            if !listedInTab.isEmpty { unlistRow(chosen) }
-            switch tab {
-            case .sealed, .raw, .slabs:
-                Text("\(chosen.count) selected")
-                    .font(.caption.monospacedDigit())
+            if !shown.listed.isEmpty { unlistRow(chosen, listed: shown.listed) }
+            Text("\(chosen.count) selected")
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(Theme.muted)
+            if kinds.count > 1 {
+                Text("Pick one type (Sealed, Raw, or Slabs) to act on the selection.")
+                    .font(.caption)
                     .foregroundStyle(Theme.muted)
-                ItemActions(kind: tab == .sealed ? .sealed : tab == .raw ? .raw : .slab, ids: chosen,
+            } else {
+                ItemActions(kind: kinds.first ?? (kind == .sealed ? .sealed : kind == .slabs ? .slab : .raw), ids: chosen,
                             present: present, done: finishSelecting) { EmptyView() }
-            case .bulk:
-                Text("Sell bulk at a game shop stop.").font(.caption).foregroundStyle(Theme.muted)
-            case .grading:
-                Text("These cards come back as slabs when the grades are done and paid.").font(.caption).foregroundStyle(Theme.muted)
             }
         }
         .padding(.horizontal, 16)
@@ -494,14 +576,11 @@ struct InventoryView: View {
         }
     }
 
-    /// The raw cards that a quick listing can take: on the side that shows, not listed or at a grader, and not a known fake.
-    private var listableRaw: [OwnedCard] {
-        sortedCards(rawInHand).filter { $0.status == nil && $0.fromStore != true && !$0.isKnownFake }
-    }
-
-    /// Select every listable raw card, and list the selection on TCGplayer at the lowest listing for its condition.
+    /// Select every listable raw card at home, and list the selection on TCGplayer at the lowest listing for its condition.
     private func quickListRow(_ chosen: Set<UUID>, blocked: Bool) -> some View {
-        let listable = Set(listableRaw.map(\.id))
+        let listable = Set(store.data.raw.filter {
+            $0.status == nil && $0.fromStore != true && !$0.isKnownFake && !$0.setAside && (filter == .all || filter.matches($0))
+        }.map(\.id))
         let allChosen = !listable.isEmpty && listable == chosen
         return HStack(spacing: 8) {
             Button {
@@ -515,25 +594,24 @@ struct InventoryView: View {
                 finishSelecting()
             } label: { wideLabel("List \(chosen.count) on TCGplayer") }
             .primaryButton()
-            .disabled(chosen.isEmpty || blocked || chosen.contains { id in store.data.raw.contains { $0.id == id && $0.isKnownFake } })
+            .disabled(chosen.isEmpty || blocked || chosen.contains { id in store.card(id)?.isKnownFake == true })
         }
     }
 
-    /// Every item that the tab shows, with the filter. Store stock that is out at a show or a meet stays out: it is not on
-    /// the shelf, so it cannot move.
-    private var shownInTab: Set<UUID> {
-        let ids: [UUID] = switch tab {
-        case .sealed: sortedSealed.filter { $0.fromStore != true }.map(\.id)
-        case .raw: sortedCards(rawInHand).filter { $0.fromStore != true }.map(\.id)
-        case .slabs: sortedCards(slabsInHand).filter { $0.fromStore != true }.map(\.id)
-        case .bulk, .grading: []
+    /// Every item that the place shows, and the shown items with a listing that can come down. Store stock that is out
+    /// at a show stays out: it is not on the shelf, so it cannot move.
+    private func shownIDs(_ scan: PlacedScan) -> (all: Set<UUID>, listed: Set<UUID>) {
+        let groups = groups(scan, place: place)
+        var all = Set<UUID>(), listed = Set<UUID>()
+        for g in groups {
+            for s in g.sealed { for i in s.items where i.fromStore != true { all.insert(i.id); if i.status?.isRemovableListing == true { listed.insert(i.id) } } }
+            for s in g.cards { for c in s.items where c.fromStore != true { all.insert(c.id); if c.status?.isRemovableListing == true { listed.insert(c.id) } } }
         }
-        return Set(ids)
+        return (all, listed)
     }
 
-    /// Select every item that the tab shows, or clear the selection.
-    private func selectAllRow(_ chosen: Set<UUID>) -> some View {
-        let shown = shownInTab
+    /// Select every item that the place shows, or clear the selection.
+    private func selectAllRow(_ chosen: Set<UUID>, shown: Set<UUID>) -> some View {
         let allChosen = !shown.isEmpty && shown == chosen
         return Button {
             selection = allChosen ? [] : shown
@@ -542,20 +620,8 @@ struct InventoryView: View {
         .disabled(shown.isEmpty)
     }
 
-    /// The items in this tab with a listing that can come down (not a running eBay auction).
-    private var listedInTab: Set<UUID> {
-        let ids: [UUID] = switch tab {
-        case .sealed: sealedInHand.filter { $0.status?.isRemovableListing == true }.map(\.id)
-        case .raw: rawInHand.filter { $0.status?.isRemovableListing == true }.map(\.id)
-        case .slabs: slabsInHand.filter { $0.status?.isRemovableListing == true }.map(\.id)
-        case .bulk, .grading: []
-        }
-        return Set(ids)
-    }
-
-    /// Select every listed item in the tab, and take the selected listings down.
-    private func unlistRow(_ chosen: Set<UUID>) -> some View {
-        let listed = listedInTab
+    /// Select every listed item in the place, and take the selected listings down.
+    private func unlistRow(_ chosen: Set<UUID>, listed: Set<UUID>) -> some View {
         let allChosen = listed == chosen
         let removable = chosen.filter { store.canRemoveListing($0) }
         return HStack(spacing: 8) {
@@ -578,44 +644,6 @@ struct InventoryView: View {
         Text(title).lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity)
     }
 
-    /// The PC action: move the selection back to the regular Inventory.
-    private var pcActionBar: some View {
-        HStack(spacing: 8) {
-            Button("Back to Inventory") {
-                store.setPC(selection, false)
-                finishSelecting()
-            }
-            .primaryButton()
-            .disabled(selection.isEmpty)
-            Spacer()
-            Text("\(selection.count)").font(.caption.monospaced()).foregroundStyle(Theme.muted)
-        }
-        .controlSize(.large)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .background(Theme.surface)
-        .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
-    }
-
-    /// The hold action: take the selection off hold, back to the regular Inventory.
-    private var holdActionBar: some View {
-        HStack(spacing: 8) {
-            Button("Leave hold") {
-                store.releaseHold(selection)
-                finishSelecting()
-            }
-            .primaryButton()
-            .disabled(selection.isEmpty)
-            Spacer()
-            Text("\(selection.count)").font(.caption.monospaced()).foregroundStyle(Theme.muted)
-        }
-        .controlSize(.large)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .background(Theme.surface)
-        .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
-    }
-
     private func finishSelecting() {
         selecting = false
         selection = []
@@ -623,98 +651,198 @@ struct InventoryView: View {
 
     // MARK: - Data
 
-    private func count(_ t: InventoryTab) -> Int {
-        switch t {
-        case .sealed: sealedInHand.count
-        case .raw: rawInHand.count
-        case .slabs: slabsInHand.count
-        case .bulk: store.data.bulk.filter { $0.shipOrder == nil }.count
-        case .grading: atGrading.count
+    /// Every item that is not in the collection, with its placement. The PC, the master sets, and the showcase are in
+    /// the Collection.
+    private var placedScan: PlacedScan {
+        var scan = PlacedScan()
+        for item in store.data.sealed where !item.setAside {
+            let at = store.placement(of: item)
+            scan.sealed.append((item, at))
+            scan.counts[at.place, default: 0] += 1
+        }
+        for card in store.data.raw + store.data.slabs where !card.setAside {
+            let at = store.placement(of: card)
+            scan.cards.append((card, at))
+            scan.counts[at.place, default: 0] += 1
+        }
+        return scan
+    }
+
+    private func passes(_ item: some Tagged, listing: Listing?, at: ItemPlacement) -> Bool {
+        (filter == .all || filter.matches(item) || filter.matchesListing(listing))
+            && (ownerFilter == .all || (ownerFilter == .store) == (at.owner == .store))
+    }
+
+    /// The groups of a place (docs/66, Part 2): one list at home and in the unit, the floor, the pack display, and the
+    /// back room in the store, and one group for each away kind.
+    private func groups(_ scan: PlacedScan, place here: ItemPlace) -> [InvGroup] {
+        let sealed = sortedSealed(scan.sealed.filter {
+            $0.at.place == here && (kind == .all || kind == .sealed) && passes($0.item, listing: $0.item.onlineListing, at: $0.at)
+        })
+        let cards = sortedCards(scan.cards.filter {
+            $0.at.place == here && passes($0.item, listing: $0.item.onlineListing, at: $0.at)
+                && (kind == .all || (kind == .raw && $0.item.grade == nil) || (kind == .slabs && $0.item.grade != nil))
+        })
+        func group(_ id: String, _ title: String, note: String = "", sealed s: [(item: SealedItem, at: ItemPlacement)],
+                   cards c: [(item: OwnedCard, at: ItemPlacement)]) -> InvGroup {
+            InvGroup(id: id, title: title, note: note, sealed: stacks(s.map(\.item), key: store.stackKey),
+                     cards: stacks(c.map(\.item), key: store.stackKey))
+        }
+        switch here {
+        case .home, .unit:
+            if kind == .all {
+                let raw = cards.filter { $0.item.grade == nil }, slabs = cards.filter { $0.item.grade != nil }
+                return [group("sealed", sealed.isEmpty || (raw.isEmpty && slabs.isEmpty) ? "" : "SEALED", sealed: sealed, cards: []),
+                        group("raw", sealed.isEmpty && slabs.isEmpty ? "" : "RAW", sealed: [], cards: raw),
+                        group("slabs", sealed.isEmpty && raw.isEmpty ? "" : "SLABS", sealed: [], cards: slabs)]
+            }
+            return [group(here.rawValue, "", sealed: sealed, cards: cards)]
+        case .store:
+            return [(StoreArea.floor, "FLOOR"), (.packDisplay, "PACK DISPLAY"), (.backRoom, "BACK ROOM")].map { area, title in
+                let s = sealed.filter { $0.at.area == area }, c = cards.filter { $0.at.area == area }
+                let packs = area == .packDisplay ? " · \(s.count) of \(store.packDisplaySlots)" : ""
+                return group(title, title, note: "\(s.count + c.count) item\(s.count + c.count == 1 ? "" : "s")\(packs)", sealed: s, cards: c)
+            }
+        case .away:
+            return AwayGroup.allCases.map { away in
+                let s = sealed.filter { $0.at.away == away }, c = cards.filter { $0.at.away == away }
+                return group(away.rawValue, away.rawValue, note: "\(s.count + c.count) item\(s.count + c.count == 1 ? "" : "s")", sealed: s, cards: c)
+            }
         }
     }
 
-    /// The regular tabs leave out the PC, the hold, the master sets, and the storage unit. The "In storage" filter shows
-    /// the unit.
-    private func shown(_ status: ItemStatus?) -> Bool {
-        !GameStore.isOnHold(status) && (filter == .inStorage || !GameStore.isStored(status))
-            && (filter == .stockroom || !GameStore.isStockroom(status))
-    }
-
-    /// The items of this tab in the back room of the player's store, which the regular tabs leave out.
-    private var backRoomInTab: Int {
-        func here(_ status: ItemStatus?, _ aside: Bool) -> Bool { !aside && GameStore.isStockroom(status) }
-        return switch tab {
-        case .sealed: store.data.sealed.filter { here($0.status, $0.setAside) }.count
-        case .raw: store.data.raw.filter { here($0.status, $0.setAside) }.count
-        case .slabs: store.data.slabs.filter { here($0.status, $0.setAside) }.count
-        case .bulk, .grading: 0
-        }
-    }
-
-    /// The items of this tab in the storage unit, which the regular tabs leave out (not on hold, not set aside).
-    private var storedInTab: Int {
-        func stored(_ status: ItemStatus?, _ aside: Bool) -> Bool { !aside && GameStore.isStored(status) && !GameStore.isOnHold(status) }
-        return switch tab {
-        case .sealed: store.data.sealed.filter { stored($0.status, $0.setAside) }.count
-        case .raw: store.data.raw.filter { stored($0.status, $0.setAside) }.count
-        case .slabs: store.data.slabs.filter { stored($0.status, $0.setAside) }.count
-        case .bulk, .grading: 0
-        }
-    }
-
-    /// True when the Store side shows. Without a store, everything is personal.
-    private var showsStore: Bool { owner == .store && store.cardStore != nil }
-
-    private var sealedInHand: [SealedItem] {
-        let side = showsStore
-        return store.data.sealed.filter { !$0.setAside && shown($0.status) && store.onStoreSide($0.status, fromStore: $0.fromStore) == side }
-    }
-    /// The raw cards that are not at a grader.
-    private var rawInHand: [OwnedCard] {
-        let side = showsStore
-        return store.data.raw.filter { !$0.isAtGrader && !$0.setAside && shown($0.status) && store.onStoreSide($0.status, fromStore: $0.fromStore) == side }
-    }
-    /// A slab that PSA holds shows in the Grading tab until its bill is paid.
-    private var slabsInHand: [OwnedCard] {
-        let side = showsStore
-        return store.data.slabs.filter { !$0.setAside && !$0.isAtGrader && shown($0.status) && store.onStoreSide($0.status, fromStore: $0.fromStore) == side }
-    }
-
-    private var atGrading: [OwnedCard] { (store.data.raw + store.data.slabs).filter(\.isAtGrader) }
-
-    private var sortedSealed: [SealedItem] {
-        let items = sealedInHand.filter { filter.matches($0) }
+    private func sortedSealed(_ items: [(item: SealedItem, at: ItemPlacement)]) -> [(item: SealedItem, at: ItemPlacement)] {
         switch sort {
-        case .newest, .condition: return items.sorted { $0.acquired > $1.acquired }
+        case .newest, .condition: return items.sorted { $0.item.acquired > $1.item.acquired }
         // Sealed product has no PSA 10 price, so it sorts by value.
-        case .value, .psa10: return items.sorted(byKey: { store.seenPrice(of: $0) }, by: >)
-        case .setOrder: return items.sorted { $0.name < $1.name }
+        case .value, .psa10: return items.sorted(byKey: { store.seenPrice(of: $0.item) }, by: >)
+        case .setOrder: return items.sorted { $0.item.name < $1.item.name }
         }
     }
 
-    private func sortedCards(_ cards: [OwnedCard]) -> [OwnedCard] {
-        let items = cards.filter { filter.matches($0) }
+    private func sortedCards(_ items: [(item: OwnedCard, at: ItemPlacement)]) -> [(item: OwnedCard, at: ItemPlacement)] {
         switch sort {
-        case .newest: return items.sorted { $0.acquired > $1.acquired }
-        case .value: return items.sorted(byKey: \.seen, by: >)
+        case .newest: return items.sorted { $0.item.acquired > $1.item.acquired }
+        case .value: return items.sorted(byKey: { $0.item.seen }, by: >)
         // A card with no PSA 10 price goes last. Value breaks a tie.
-        case .psa10: return items.sorted(byKey: { (card: OwnedCard) -> (Double, Double) in
-            let ten: Double? = card.scoped { Quotes.price(of: $0, graded: "psa10") }
-            return (ten ?? -1, card.seen)
+        case .psa10: return items.sorted(byKey: { (pair: (item: OwnedCard, at: ItemPlacement)) -> (Double, Double) in
+            let ten: Double? = pair.item.scoped { Quotes.price(of: $0, graded: "psa10") }
+            return (ten ?? -1, pair.item.seen)
         }) {
             $0.0 != $1.0 ? $0.0 > $1.0 : $0.1 > $1.1
         }
-        case .setOrder: return items.sorted { setOrder($0.print.num) < setOrder($1.print.num) }
+        case .setOrder: return items.sorted { setOrder($0.item.print.num) < setOrder($1.item.print.num) }
         // A slab's condition is its grade, so slabs sort by value.
-        case .condition: return tab == .raw || tab == .grading ? items.sorted(by: store.conditionOrder) : items.sorted(byKey: \.seen, by: >)
+        case .condition: return items.sorted { store.conditionOrder($0.item, $1.item) }
         }
     }
+}
 
-    private var sortedBulk: [BulkGroup] {
-        switch sort {
-        case .value, .psa10: store.data.bulk.filter { $0.shipOrder == nil }.sorted { $0.value > $1.value }
-        default: store.data.bulk.filter { $0.shipOrder == nil }.sorted { $0.date > $1.date }
+/// A small header over a group of rows: "BACK ROOM" and its note.
+struct GroupHeader: View {
+    let title: String
+    var note = ""
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title).font(.caption.weight(.semibold)).tracking(1.2).foregroundStyle(Theme.muted)
+            Spacer()
+            if !note.isEmpty { Text(note).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted) }
         }
+        .padding(.horizontal, 12)
+        .padding(.top, 14)
+        .padding(.bottom, 6)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// The collection: the PC, the master sets, the showcase, and the bulk. None of it is for sale.
+struct CollectionView: View {
+    enum Section: String, CaseIterable { case pc = "PC", sets = "Sets", showcase = "Showcase", bulk = "Bulk" }
+
+    @Environment(GameStore.self) private var store
+    @Environment(AppNav.self) private var nav
+    @State private var section: Section
+    @State private var selecting = false
+    @State private var selection: Set<UUID> = []
+
+    init(start: Section = .pc) { _section = State(initialValue: start) }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 14) {
+                Picker("Section", selection: $section) {
+                    ForEach(Section.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                }
+                .adaptiveSegmented()
+                switch section {
+                case .pc: PCSection(selecting: selecting, selection: $selection)
+                case .sets: MasterSetsSection()
+                case .showcase: ShowcaseSection()
+                case .bulk: bulkList
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 24)
+        }
+        .background(Theme.background.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom) {
+            if selecting, section == .pc { pcActionBar }
+        }
+        .navigationTitle("Collection")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                if section == .pc {
+                    Button(selecting ? "Done" : "Select") {
+                        selecting.toggle()
+                        selection = []
+                    }
+                }
+            }
+        }
+        .onChange(of: section) { _, _ in selecting = false; selection = [] }
+        #if DEBUG
+        // Screenshot aid: `-mastersets` opens the Master sets section.
+        .onAppear { if ProcessInfo.processInfo.arguments.contains("-mastersets") { section = .sets } }
+        #endif
+    }
+
+    private var bulkList: some View {
+        let groups = store.data.bulk.filter { $0.shipOrder == nil }.sorted { $0.date > $1.date }
+        return LazyVStack(spacing: 0) {
+            if groups.isEmpty { EmptyTab(text: "Each rip adds one bulk group.") }
+            ForEach(groups) { group in
+                Button { nav.zoom(to: .bulk(group.id)) } label: {
+                    BulkRow(group: group).padding(12).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+                .zoomSource(AppRoute.bulk(group.id))
+            }
+        }
+        .background(Theme.surface)
+        .framed()
+    }
+
+    /// The PC action: move the selection back to the regular Inventory.
+    private var pcActionBar: some View {
+        HStack(spacing: 8) {
+            Button("Back to Inventory") {
+                store.setPC(selection, false)
+                selecting = false
+                selection = []
+            }
+            .primaryButton()
+            .disabled(selection.isEmpty)
+            Spacer()
+            Text("\(selection.count)").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+        }
+        .controlSize(.large)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(Theme.surface)
+        .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
     }
 }
 
@@ -1204,9 +1332,15 @@ struct Tags: View {
     var caseFresh = false
     /// The sleeve or holder on a card (docs/56-card-protection.md).
     var protection: String?
+    /// The activity tag from the item's placement (docs/66).
+    var activity: String?
+    /// The owner tag, in the store place only.
+    var owner: ItemOwner?
 
     var body: some View {
         HStack(spacing: 4) {
+            if let owner { Tag(text: owner == .store ? "STORE STOCK" : "YOURS", color: owner == .store ? Theme.orange : Theme.muted) }
+            if let activity { Tag(text: activity, color: Theme.cyan) }
             if let protection { Tag(text: protection, color: Theme.muted) }
             if let caseUnits { Tag(text: "CASE ×\(caseUnits)", color: Theme.orange) }
             if caseFresh { Tag(text: "CASE FRESH") }
@@ -1257,6 +1391,12 @@ struct SealedRow: View {
     let market: Double
     var count = 1
     var paid: Double?
+    /// Inventory by place (docs/66): the row shows the activity tag in place of the status tag.
+    var placement: ItemPlacement?
+    /// The owner tag shows only where the two owners mix: the store.
+    var showOwner = false
+    /// A search result shows the word for its place.
+    var placeWord: String?
 
     var body: some View {
         SplitRow {
@@ -1272,8 +1412,10 @@ struct SealedRow: View {
                 Text(count > 1 ? "\(quoteText(market, spread: item.quoteSpread)) each" : "\(item.packs) pack\(item.packs == 1 ? "" : "s")")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(Theme.muted)
-                Tags(pc: item.pc, status: item.status, fake: item.fake, fakeKnown: item.isKnownFake, verified: item.isVerified, id: item.id,
-                     caseUnits: item.caseUnits, caseFresh: item.isCaseFresh)
+                Tags(pc: item.pc, status: placement == nil ? item.status : nil, fake: item.fake, fakeKnown: item.isKnownFake,
+                     verified: item.isVerified, id: item.id, caseUnits: item.caseUnits, caseFresh: item.isCaseFresh,
+                     activity: placement?.activity, owner: showOwner ? placement?.owner : nil)
+                if let placeWord { Text(placeWord).font(.caption).foregroundStyle(Theme.muted) }
             }
             }
         } price: {
@@ -1307,6 +1449,12 @@ struct CardRow: View {
     @Environment(\.dynamicTypeSize) private var size
     let card: OwnedCard
     var count = 1
+    /// Inventory by place (docs/66): the row shows the activity tag in place of the status tag.
+    var placement: ItemPlacement?
+    /// The owner tag shows only where the two owners mix: the store.
+    var showOwner = false
+    /// A search result shows the word for its place.
+    var placeWord: String?
 
     var body: some View {
         SplitRow {
@@ -1329,8 +1477,10 @@ struct CardRow: View {
                     RawLooks(condition: card.condition)
                     GradedValueLine(print: card.print, errorKnown: card.errorKnown)
                 }
-                Tags(pc: card.pc, status: card.status, fake: card.fake, fakeKnown: card.isKnownFake, verified: card.isVerified, id: card.id,
-                     protection: card.protectionTag)
+                Tags(pc: card.pc, status: placement == nil ? card.status : nil, fake: card.fake, fakeKnown: card.isKnownFake,
+                     verified: card.isVerified, id: card.id, protection: card.protectionTag,
+                     activity: placement?.activity, owner: showOwner ? placement?.owner : nil)
+                if let placeWord { Text(placeWord).font(.caption).foregroundStyle(Theme.muted) }
             }
             }
         } price: {
