@@ -138,16 +138,9 @@ struct StatusBox: View {
                         Button("Take it back") { store.takeFromRental([id], spot: r.spot) }.buttonStyle(.borderedTap)
                     }
                 }
-            case .onHold(let since, let start, let stored):
-                VStack(alignment: .leading, spacing: 6) {
-                    let now = store.holdEntry(id)?.now ?? start
-                    Text("On hold since day \(since + 1)\(stored == true ? " ·\u{00A0}in your storage unit" : "")").font(.subheadline)
-                    Text("\(money(start)) at hold → \(money(now)) now ·\u{00A0}\(HoldChange.text(now - start, share: start > 0 ? (now - start) / start : 0))")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(HoldChange.color(now - start))
-                    Button("Leave hold") { store.releaseHold([id]) }
-                        .buttonStyle(.borderedTap)
-                }
+            case .onHold:
+                // An old hold leaves its status at load (docs/66, Part 5). This shows only before that.
+                Text("In hand").font(.subheadline)
             case .inGiveaway(let end):
                 VStack(alignment: .leading, spacing: 6) {
                     Text("The prize of your social giveaway ·\u{00A0}the draw is at End Day on day \(end + 1)").font(.subheadline)

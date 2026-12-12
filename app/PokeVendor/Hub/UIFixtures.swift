@@ -55,7 +55,6 @@ enum UIFixtures {
         for id in ["565630", "576482", "593294"] { _ = store.addTestProduct(id) }
         store.moveToBulk(Set(ids.suffix(2)))
         if let i = store.data.raw.firstIndex(where: { $0.id == ids[2] }) { store.data.raw[i].pc = true }
-        store.hold(Set(ids.dropFirst(3).prefix(1)))
         store.list(Set(ids.prefix(2)), channel: .tcgplayer, price: { id in GameStore.tcgLowest(for: store.card(id)!.print) }, auctionDays: nil, insured: false)
         store.list(Set(ids.dropFirst(5).prefix(1)), channel: .ebayAuction, price: { id in store.card(id)!.market }, auctionDays: 3, insured: true)
         store.data.upgrades.append(Upgrade.editingSoftware.rawValue)

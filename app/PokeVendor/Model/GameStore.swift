@@ -546,6 +546,8 @@ final class GameStore {
             migrateSeries()
             // An old Pokémon master set challenge gets a real binder (Model/PokemonBinders.swift).
             migratePokemonBinders()
+            // An old hold leaves its status, and keeps its start price (docs/66, Part 5).
+            migrateHolds()
         } else {
             data = GameData()
             startRun()
@@ -2318,6 +2320,7 @@ final class GameStore {
     func saveNow() {
         pendingSave?.cancel()
         pendingSave = nil
+        fillStartPrices()
         // The visit that runs now goes into the save, so a quit can resume it (docs/40-resume-events.md).
         if let event = activeEvent { data.activeEvent = event.snapshot() }
         if let stream = activeStream, !stream.ended { data.activeStream = stream.snapshot() }

@@ -3693,19 +3693,11 @@ final class GameTests {
         check(store.data.sealed.first { $0.id == other.id }?.status == .inStorage, "a delivery did not go to the unit")
         check(store.takeFromStorage([other.id]) == 0, "an item came home with no visit")
 
-        // A stored item lists online from the unit, and it can go on hold there (docs/37-storage.md).
+        // A stored item lists online from the unit (docs/37-storage.md).
         store.listOnline([other.id], channel: .ebay, price: { _ in 100 }, auctionDays: nil, insured: false)
         check(store.sealedItem(other.id)?.onlineListing != nil && store.sealedItem(other.id)?.status == .inStorage
               && store.onlineListing(of: other.id) != nil, "a stored item did not list online")
-        check(store.holdBlock(other.id) != nil, "a stored item with a listing went on hold")
         store.removeOnlineListing(other.id)
-        store.hold([other.id])
-        if case .onHold(_, _, let stored)? = store.sealedItem(other.id)?.status, stored == true {
-            check(store.storageUsed == store.space(of: other) && store.holdEntry(other.id)?.stored == true
-                  && GameStore.isStored(store.sealedItem(other.id)?.status), "a hold in the unit left the unit")
-        } else { check(false, "a stored item did not go on hold in the unit") }
-        store.releaseHold([other.id])
-        check(store.sealedItem(other.id)?.status == .inStorage, "leaving the hold took the item out of the unit")
         // A hold from an old save has no stored flag: it is at home.
         if let old = try? JSONDecoder().decode(ItemStatus.self, from: Data(#"{"onHold":{"since":3,"market":10}}"#.utf8)),
            case .onHold(_, _, let stored) = old {
@@ -7129,6 +7121,8 @@ final class GameTests {
     // MARK: - The hold (Model/Hold.swift)
 
     /// An item on hold leaves the sell paths and the show load, keeps its start price, and comes back free.
+    /// docs/66, Part 5: an old hold leaves its status at load and keeps its start price. A new item gets its start
+    /// price at the next save, and the change follows the market.
     private func holdTest() {
         fresh()
         let prints = SetLibrary.set("prismatic-evolutions").prints.filter { ($0.market ?? 0) > 2 }
@@ -7136,32 +7130,24 @@ final class GameTests {
         let slab = store.addTestSlab(p, grade: SlabGrade(company: .psa, grade: 10))
         store.addTestCard(p)
         guard let raw = store.data.raw.last?.id else { return check(false, "addTestCard added no card") }
-        let start = store.card(slab)?.market ?? 0
-        store.hold([slab, raw])
-        check(store.onHoldCards.count == 2, "the hold did not take a slab and a raw card")
-        check(store.holdEntry(slab).map { abs($0.start - start) < 0.001 } == true, "the hold lost its start price")
-        check(!store.showStock.cards.contains { $0.id == slab || $0.id == raw }, "an item on hold can still go to a show")
-        check(store.hasStatus(slab), "an item on hold has no status, so the sell paths offer it")
-        check(store.holdBlock(slab) != nil, "an item on hold can go on hold again")
-        store.setPC([slab], true)
-        check(!store.isPC(slab), "an item on hold went into the PC")
-        store.releaseHold([slab])
-        check(store.holdEntry(slab) == nil && !store.hasStatus(slab), "Leave hold did not free the slab")
-        check(store.holdEntry(raw) != nil, "Leave hold freed an item that it did not name")
-        store.setPC([raw], false)
-        store.releaseHold([raw])
-        store.setPC([raw], true)
-        store.hold([raw])
-        check(store.holdEntry(raw) == nil, "a PC card went on hold")
-        guard let etb = SetLibrary.catalog.first(where: { $0.kind == "Elite Trainer Box" && $0.market > 0 }) else {
-            return check(false, "no Elite Trainer Box for the hold test")
-        }
-        let box = SealedItem(setSlug: etb.homeSlug, name: etb.name, packs: etb.packs, paid: 30, acquired: .now, source: "Test", productID: etb.id)
-        store.data.sealed.append(box)
-        store.hold([box.id])
-        check(store.onHoldSealed.contains { $0.id == box.id } && !store.showStock.sealed.contains { $0.id == box.id },
-              "a sealed product on hold can still go to a show")
-        check(store.holdEntry(box.id).map { abs($0.start - $0.now) < 0.001 } == true, "a new hold shows a change")
+        let si = store.data.slabs.firstIndex { $0.id == slab }!, ri = store.data.raw.firstIndex { $0.id == raw }!
+        store.data.slabs[si].status = .onHold(since: 3, market: 123)
+        store.data.raw[ri].status = .onHold(since: 5, market: 7, stored: true)
+        store.migrateHolds()
+        check(store.card(slab)?.status == nil && store.card(slab)?.startMarket == 123 && store.card(slab)?.startDay == 3,
+              "an old hold at home did not become a free card with its start price")
+        check(store.card(raw)?.status == .inStorage && store.card(raw)?.startMarket == 7, "an old hold in the unit did not stay in the unit")
+        check(store.priceChange(of: store.card(slab)!).map { abs($0.start - 123) < 0.001 } == true, "the change does not start at the hold price")
+
+        // A new item gets today's market at the next save.
+        store.addTestCard(p)
+        guard let fresh = store.data.raw.last?.id else { return check(false, "addTestCard added no card") }
+        check(store.card(fresh)?.startMarket == nil, "a new card has a start price before a save")
+        store.fillStartPrices()
+        let card = store.card(fresh)!
+        check(card.startMarket.map { abs($0 - card.market) < 0.001 } == true && card.startDay == store.day,
+              "a new card did not get today's market as its start price")
+        check(store.priceChange(of: card).map { abs($0.change) < 0.001 } == true, "a new card shows a change")
     }
 
     // MARK: - The credit card (Model/CreditCard.swift)

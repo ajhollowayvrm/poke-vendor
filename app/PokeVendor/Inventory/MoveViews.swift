@@ -130,6 +130,12 @@ struct WhereBox: View {
                             Text("Doing").foregroundStyle(Theme.muted)
                             Text(at.activity.map { $0.capitalized } ?? "Nothing")
                         }
+                        if let change = card.flatMap({ store.priceChange(of: $0) }) ?? item.flatMap({ store.priceChange(of: $0) }) {
+                            GridRow {
+                                Text("Price").foregroundStyle(Theme.muted)
+                                Text("Since day \(change.startDay + 1) · \(money(change.start)) → \(money(change.now)) \(Text(PriceChange.text(change.change, share: change.share)).foregroundStyle(PriceChange.color(change.change)))")
+                            }
+                        }
                     }
                     .font(.subheadline)
                     if store.moveSource(id) != nil {

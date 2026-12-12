@@ -596,11 +596,14 @@ struct OwnedCard: Codable, Identifiable, Hashable {
     var holder: CardHolder?
     /// The last moves of the card: "Day 44 · Moved to the back room" (docs/66, Part 3). Nil: none yet.
     var trail: [String]?
+    /// The market price on the start day, and the day (docs/66, Part 5). Nil until the next save sets them.
+    var startMarket: Double?
+    var startDay: Int?
 
     /// The save key of `pc` stays "keep", so old saves still load.
     enum CodingKeys: String, CodingKey {
         case id, print, setSlug, acquired, paid, ripID, pc = "keep", condition, grade, status, acquiredDay, fake, fakeKnown
-        case verified, onlineListing, shelfFactor, masterSet, dexBinder, showcase, showcasePrice, fromStore, missingDay, sleeved, holder, trail
+        case verified, onlineListing, shelfFactor, masterSet, dexBinder, showcase, showcasePrice, fromStore, missingDay, sleeved, holder, trail, startMarket, startDay
     }
 
     /// A sleeve or a raw holder: the card takes no handling wear.
@@ -752,11 +755,14 @@ struct SealedItem: Codable, Identifiable, Hashable {
     var missingDay: Int?
     /// The last moves of the item (docs/66, Part 3). Nil: none yet.
     var trail: [String]?
+    /// The market price on the start day, and the day (docs/66, Part 5). Nil until the next save sets them.
+    var startMarket: Double?
+    var startDay: Int?
 
     enum CodingKeys: String, CodingKey {
         case id, setSlug, name, packs, paid, acquired, source, pc = "keep", productID, status, brokenFrom, acquiredDay
         case fake, fakeKnown, verified, onlineListing, contents, caseUnits, caseFresh, caseChecked, checkedWithKit, grayOrder, backRoom
-        case fromStore, missingDay, trail
+        case fromStore, missingDay, trail, startMarket, startDay
     }
 
     var isMissing: Bool { missingDay != nil }

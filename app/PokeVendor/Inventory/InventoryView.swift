@@ -1082,7 +1082,6 @@ struct ItemActions<Extra: View>: View {
             if kind != .sealed { masterSetTile }
             // The P&L challenge counts rips: sealed product joins only through Record & Rip (docs/52-series-update.md).
             pcTile
-            holdTile
             extra
         }
     }
@@ -1139,16 +1138,6 @@ struct ItemActions<Extra: View>: View {
             ActionTile(title: "PC", icon: "heart") { run { store.setPC(ids, true) } }
                 .disabled(ids.isEmpty || ids.contains { store.hasStatus($0) }
                           || cards.contains { $0.inMasterSet || $0.inShowcase })
-        }
-    }
-
-    /// "Hold" sets the items aside to wait for a better price (docs/50-hold.md). A item on hold shows "Leave hold".
-    @ViewBuilder private var holdTile: some View {
-        if !ids.isEmpty, ids.allSatisfy({ store.holdEntry($0) != nil }) {
-            ActionTile(title: "Leave hold", icon: "arrow.uturn.backward") { run { store.releaseHold(ids) } }
-        } else {
-            ActionTile(title: "Hold", icon: "hourglass") { run { store.hold(ids) } }
-                .disabled(!store.canHold(ids))
         }
     }
 
@@ -1361,6 +1350,7 @@ struct SplitRow<Lead: View, Price: View>: View {
 }
 
 struct SealedRow: View {
+    @Environment(GameStore.self) private var store
     let item: SealedItem
     let market: Double
     var count = 1
@@ -1395,7 +1385,12 @@ struct SealedRow: View {
         } price: {
             VStack(alignment: .trailing, spacing: 3) {
                 Text(quoteText(market * Double(count), spread: item.quoteSpread)).font(.subheadline.monospaced().weight(.semibold))
-                Text("paid \(money(paid ?? item.paid))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                // The change since the item arrived (docs/66, Part 5).
+                if let change = store.priceChange(of: item) {
+                    Text(PriceChange.short(change, count: count)).font(.caption.monospaced()).foregroundStyle(PriceChange.color(change.change))
+                } else {
+                    Text("paid \(money(paid ?? item.paid))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                }
             }
         }
     }
@@ -1420,6 +1415,7 @@ struct ProductImage: View {
 }
 
 struct CardRow: View {
+    @Environment(GameStore.self) private var store
     @Environment(\.dynamicTypeSize) private var size
     let card: OwnedCard
     var count = 1
@@ -1462,11 +1458,11 @@ struct CardRow: View {
                 Text(quoteText(card.seen * Double(count), spread: card.quoteSpread)).font(.subheadline.monospaced().weight(.semibold))
                 if count > 1 {
                     Text("\(quoteText(card.seen, spread: card.quoteSpread)) each").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
-                } else if let paid = card.paid {
-                    let gain = card.seen - paid
-                    Text(signedMoney(gain)).font(.caption.monospaced())
-                        .foregroundStyle(gain >= 0 ? Theme.green : Theme.orange)
-                } else {
+                }
+                // The change since the card arrived (docs/66, Part 5).
+                if let change = store.priceChange(of: card) {
+                    Text(PriceChange.short(change, count: count)).font(.caption.monospaced()).foregroundStyle(PriceChange.color(change.change))
+                } else if count == 1, card.paid == nil {
                     Text("pulled").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
             }

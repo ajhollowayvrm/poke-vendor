@@ -16,7 +16,6 @@ struct StorageView: View {
                 if store.storageSize != nil {
                     itemsBox(title: "In the unit", items: unitItems, move: "Take home", toStore: true) { store.moveItems($0, to: .home) }
                 }
-                if !storedHolds.isEmpty { holdBox }
                 if store.atStorageToday {
                     itemsBox(title: "At home", items: homeItems, move: "Move in") { store.moveItems($0, to: .unit) }
                 }
@@ -160,14 +159,14 @@ struct StorageView: View {
         for st in stacks(sealed, key: store.stackKey) {
             let item = st.items[0]
             out.append(Row(id: st.id, ids: st.items.map(\.id), name: item.name,
-                           detail: (GameStore.isOnHold(item.status) ? "On hold ·\u{00A0}" : "") + "\(store.space(of: item)) space\(store.space(of: item) == 1 ? "" : "s") each",
+                           detail: "\(store.space(of: item)) space\(store.space(of: item) == 1 ? "" : "s") each",
                            value: store.seenRealPrice(of: item), spread: item.quoteSpread, route: .sealed(st.id),
                            listed: item.onlineListing.map { "Listed on \($0.channel.rawValue) for \(money($0.price))" }))
         }
         for st in stacks(cards, key: store.stackKey) {
             let card = st.items[0]
             out.append(Row(id: st.id, ids: st.items.map(\.id), name: card.print.name + (card.grade.map { " \($0.label)" } ?? ""),
-                           detail: (GameStore.isOnHold(card.status) ? "On hold ·\u{00A0}" : "") + (card.grade == nil ? "Raw" : "Slab"),
+                           detail: (card.grade == nil ? "Raw" : "Slab"),
                            value: card.seen, spread: card.quoteSpread, route: .card(st.id),
                            listed: card.onlineListing.map { "Listed on \($0.channel.rawValue) for \(money($0.price))" }))
         }
@@ -202,8 +201,6 @@ struct StorageView: View {
     }
 
     /// The items on hold in the unit, with their prices, the dearest first.
-    private var storedHolds: [HoldEntry] { store.onHoldItems.filter(\.stored) }
-
     private var shipBox: some View {
         DetailBox(title: "To ship ·\u{00A0}\(shipOrders.count)") {
             ForEach(shipOrders, id: \.id) { o in
@@ -216,37 +213,6 @@ struct StorageView: View {
                 }
             }
             Text(store.atStorageToday ? "Shipped on today's visit." : "Your next visit ships them. After the day shown, the buyer cancels, you pay the money back, and your seller rating takes a hit.")
-                .font(.caption).foregroundStyle(Theme.muted)
-        }
-    }
-
-    private var holdBox: some View {
-        DetailBox(title: "Long-term holds ·\u{00A0}\(storedHolds.count)") {
-            ForEach(storedHolds) { e in
-                let name = store.card(e.id).map { $0.print.name + ($0.grade.map { " \($0.label)" } ?? "") }
-                    ?? store.sealedItem(e.id)?.name ?? ""
-                ZoomLink(to: store.card(e.id) != nil ? .card(e.id) : .sealed(e.id)) {
-                    HStack(alignment: .firstTextBaseline) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(name).font(.subheadline).lineLimit(1)
-                            Text("Since day \(e.since + 1)\(e.paid.map { " ·\u{00A0}paid \(money($0))" } ?? "") ·\u{00A0}\(money(e.start)) at hold")
-                                .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
-                        }
-                        Spacer()
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text(money(e.now)).font(.subheadline.monospacedDigit())
-                            Text(HoldChange.text(e.change, share: e.changeShare)).font(.caption.monospacedDigit())
-                                .foregroundStyle(HoldChange.color(e.change))
-                        }
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
-            let start = storedHolds.reduce(0) { $0 + $1.start }, now = storedHolds.reduce(0) { $0 + $1.now }
-            Text("Total \(money(start)) at hold → \(money(now)) now ·\u{00A0}\(HoldChange.text(now - start, share: start > 0 ? (now - start) / start : 0))")
-                .font(.caption.monospacedDigit()).foregroundStyle(HoldChange.color(now - start))
-            Text("No sale path offers an item on hold. Leave the hold on the item to sell it.\(store.atStorageToday ? " Take it home in the unit list." : "")")
                 .font(.caption).foregroundStyle(Theme.muted)
         }
     }
