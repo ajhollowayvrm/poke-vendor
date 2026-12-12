@@ -11,8 +11,9 @@ struct SellerLevelLine: View {
             HStack(spacing: 6) {
                 Text("\(platform.rawValue) ·\u{00A0}\(s.level.rawValue)").font(.subheadline.weight(.medium))
                     .foregroundStyle(s.level == .belowStandard ? Theme.orange : s.level == .topRated ? Theme.green : Theme.text)
-                if s.level.feePoints != 0 {
-                    Text("fees \(s.level.feePoints > 0 ? "+" : "")\(s.level.feePoints.formatted()) pts").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                let points = s.level.feePoints(on: platform)
+                if points != 0 {
+                    Text("fees \(points > 0 ? "+" : "")\(points.formatted(.number.precision(.fractionLength(0...2)))) pts").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
             }
             Text("\(s.sales) sales ·\u{00A0}\(s.problems) problem\(s.problems == 1 ? "" : "s") in 90 days ·\u{00A0}\(s.late) late in 30 days")

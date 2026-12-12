@@ -86,30 +86,66 @@ enum Balance {
 
     // Selling (docs/15-selling.md)
     static let listingDays = 28
+    /// TCGplayer, Level 1 to 4 (help.tcgplayer.com, 2026): a 10.75% commission on the item and the buyer's shipping,
+    /// capped at $75 for each item, plus payment processing of 2.5% + $0.30 of the order (docs/65-selling-fees.md).
     static let tcgFeeRate = 0.1075
+    static let tcgCommissionCap = 75.0
+    static let tcgProcessingRate = 0.025
     static let tcgFeeFlat = 0.30
+    /// eBay trading cards: 13.25% of the order total (item, shipping, and tax) up to $7,500, and 2.35% above it. A
+    /// per-order fee of $0.30 for an order of $10 or less, and $0.40 above.
     static let ebayFeeRate = 0.1325
+    static let ebayFeeHighRate = 0.0235
+    static let ebayFeeHighFrom = 7_500.0
+    static let ebayFeeFlatSmall = 0.30
     static let ebayFeeFlat = 0.40
+    static let ebayFeeSmallOrder = 10.0
+    /// PayPal or Venmo Goods and Services on a sale from a social post: 2.99% of the payment.
+    static let socialFeeRate = 0.0299
     static let lossChance = 0.01
     static let insuranceRate = 0.02
     static let auctionLengths = [1, 3, 5, 7, 10]
 
-    /// A plain envelope under $20, a tracked package from $20. Sealed product under $20 (a pack) goes in a
-    /// padded envelope, and bigger sealed product goes in a box.
-    static func shippingCost(for price: Double, sealed: Bool = false) -> Double {
-        if sealed { return price < 20 ? 1.50 : 6.50 }
-        return price < 20 ? 1.00 : 4.75
+    /// USPS postage at the base prices of 2026, without the holiday surcharge (AJ, 2026-12-11; docs/65-selling-fees.md).
+    /// A card under $50 goes in a stamped envelope with a top loader: a Forever stamp and the nonmachinable surcharge.
+    /// From $50, a card needs tracking (TCGplayer requires it above $49.99): Ground Advantage in a bubble mailer.
+    static let envelopePostage = 1.31
+    static let ebayEnvelopePostage = 0.82
+    static let ebayEnvelopeMax = 20.0
+    static let trackedFrom = 50.0
+    static let groundAdvantage = 5.50
+    /// Sealed product: a small item in a bubble mailer, a box in a parcel of 1 to 2 pounds (an estimate).
+    static let sealedSmallPostage = 5.50
+    static let sealedBoxPostage = 8.50
+
+    /// The seller's postage for one shipped item. eBay has the Standard Envelope for a card of $20 or less.
+    static func shippingCost(for price: Double, sealed: Bool = false, channel: Listing.Channel? = nil) -> Double {
+        if sealed { return price < 20 ? sealedSmallPostage : sealedBoxPostage }
+        if channel == .ebay || channel == .ebayAuction, price <= ebayEnvelopeMax { return ebayEnvelopePostage }
+        if channel == .ebay || channel == .ebayAuction { return groundAdvantage }
+        return price < trackedFrom ? envelopePostage : groundAdvantage
     }
 
-    /// The shipping that a TCGplayer buyer pays on top of the price. TCGplayer pays it to the seller with the sale, and its
-    /// fees count it. A plain envelope under $20, a tracked package from $20.
-    static func tcgBuyerShipping(for price: Double, sealed: Bool = false) -> Double {
-        if sealed { return price < 20 ? 1.99 : 6.99 }
-        return price < 20 ? 1.31 : 4.99
+    /// The shipping that the buyer pays on top of the price. TCGplayer sets it by the package size: $1.49 for a card
+    /// (the minimum since 2026-05), $2.99 for a small sealed item, $8.99 for a box. A tracked card order is $4.99 (a
+    /// common seller rate, not a TCGplayer number). On eBay and the store website, the buyer pays the postage at checkout.
+    static func buyerShipping(for price: Double, sealed: Bool, channel: Listing.Channel) -> Double {
+        switch channel {
+        case .tcgplayer:
+            if sealed { return price < 20 ? 2.99 : 8.99 }
+            return price < trackedFrom ? 1.49 : 4.99
+        case .ebay, .ebayAuction, .website:
+            return shippingCost(for: price, sealed: sealed, channel: channel)
+        default:
+            return 0
+        }
     }
 
+    /// USPS insurance by the declared value (Notice 123, 2026). Above $500, about $1.50 for each more $100 (an estimate).
     static func insuranceCost(for price: Double) -> Double {
-        max(1, (price * insuranceRate * 100).rounded() / 100)
+        let tiers: [(upTo: Double, cost: Double)] = [(50, 2.80), (100, 3.50), (200, 4.50), (300, 4.55), (400, 6.05), (500, 7.55)]
+        if let tier = tiers.first(where: { price <= $0.upTo }) { return tier.cost }
+        return 7.55 + 1.50 * ((price - 500) / 100).rounded(.up)
     }
 
     // Buying (docs/12-acquiring-product.md)

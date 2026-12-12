@@ -294,7 +294,7 @@ extension GameStore {
 
     /// What the player pays for a lot at a hammer price: the premium and the shipping.
     func lotTotal(_ lot: AuctionLot, hammer: Double) -> Double {
-        let shipping = lot.venue == .ebay ? Balance.shippingCost(for: hammer, sealed: lot.isSealed) : Balance.auctionShipping
+        let shipping = lot.venue == .ebay ? Balance.shippingCost(for: hammer, sealed: lot.isSealed, channel: .ebay) : Balance.auctionShipping
         return ((hammer * (1 + lot.venue.buyerPremium) + shipping) * 100).rounded() / 100
     }
 

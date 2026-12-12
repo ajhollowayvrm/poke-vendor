@@ -835,9 +835,11 @@ final class GameTests {
         guard let good, let offer = store.data.messages.last(where: { $0.contactID == good.id }), let lot = offer.lot, store.data.messages.count > msgs
         else { return check(false, "a good private collector made no lot offer") }
         check(abs(offer.price - ShowSession.round(max(5, lot.dealValue * Balance.introCollectorGood))) < 0.01, "the private collector price is wrong")
+        // The collection's price is random. A large one can pass the test cash, and the buy is then refused.
+        if store.cash < offer.price + 100 { store.addTestCash(offer.price + 100) }
         let cash = store.cash, itemsBefore = store.data.raw.count + store.data.slabs.count + store.data.sealed.count, dealsBefore = contact(good.id).deals
         store.acceptMessage(offer.id)
-        check(abs(cash - store.cash - offer.price) < 0.01 && store.data.raw.count + store.data.slabs.count + store.data.sealed.count > itemsBefore && contact(good.id).deals == dealsBefore + 1, "buying the collection did not pay, deliver, and count as a deal")
+        check(abs(cash - store.cash - offer.price) < 0.01 && store.data.raw.count + store.data.slabs.count + store.data.sealed.count > itemsBefore && contact(good.id).deals == dealsBefore + 1, "buying the collection did not pay, deliver, and count as a deal: price \(offer.price), cash before \(cash), after \(store.cash)")
         let estate = store.introduce(.estateLead, by: "ib", result: .good)
         check(store.data.messages.last(where: { $0.contactID == estate?.id })?.unseen == true, "an estate lot shows its contents")
         for kind in PersonKind.allCases where kind != .privateCollector && kind != .estateLead {
@@ -1491,9 +1493,12 @@ final class GameTests {
         check(store.sellerStanding(.tcgplayer).level == .new, "sales from 100 days ago counted")
         // The fee moves with the level. eBay has no record, so it stays New.
         set(sales: 80)
+        // TCGplayer has no level fee. eBay Top Rated takes 10% off the rate, and Below Standard adds 6 points.
         let top = store.saleCosts(price: 100, channel: .tcgplayer, sealed: false, insured: false).fees
         let new = GameStore.saleCosts(price: 100, channel: .tcgplayer, sealed: false, insured: false).fees
-        check(abs(new - top - 1.5) < 0.011, "the Top Rated fee was \(top), not 1.5 points under \(new)")
+        check(abs(new - top) < 0.011, "a TCGplayer level changed the fee: \(top), not \(new)")
+        check(abs(SellerLevel.topRated.feePoints(on: .ebay) + 1.325) < 0.0001 && SellerLevel.belowStandard.feePoints(on: .ebay) == 6
+              && SellerLevel.topRated.feePoints(on: .tcgplayer) == 0, "the eBay level fee points are wrong")
         check(store.sellerLevel(.ebay) == .new && store.sellerLevel(.facebook) == .new && SellerLevel.topRated.sellFactor > 1,
               "a platform with no record was not New")
         // The trim and the morning line.
@@ -1708,7 +1713,7 @@ final class GameTests {
         store.updateBusiness { $0.holds = [] }
         check(store.websiteListing(listed) == nil, "website: a card on TCGplayer is on the website too")
         let costs = GameStore.saleCosts(price: 100, channel: .website, sealed: false, insured: false)
-        check(abs(costs.fees - (100 * Balance.websiteFeeRate + Balance.websiteFeeFlat)) < 0.01, "website: the fee is \(costs.fees)")
+        check(abs(costs.fees - ((100 + costs.shippingPaid) * Balance.websiteFeeRate + Balance.websiteFeeFlat)) < 0.01, "website: the fee is \(costs.fees)")
         check(store.websiteAudience >= Balance.websiteAudienceStart && store.websiteAudience <= Balance.websiteAudienceMax,
               "website: the audience is \(store.websiteAudience)")
         // At the shelf price, the website sells some of the time.
@@ -5599,16 +5604,26 @@ final class GameTests {
 
     // MARK: - Upgrades (docs/09-upgrades.md)
 
-    /// TCGplayer: the buyer pays the shipping, the fees count the order total, and they never pass it. A 1 cent card pays
-    /// out about 88 cents before the postage and the supplies (AJ, 2026-12-11).
+    /// The researched fees (docs/65-selling-fees.md, 2026-12-11). TCGplayer: the buyer pays $1.49 shipping, the commission
+    /// and the processing count the order, so a 1 cent card pays out $1.00. eBay: the buyer pays the postage, and the
+    /// per-order fee is $0.30 on a small order. Social sales pay 2.99%. Insurance follows the USPS tiers.
     private func tcgPayout() {
         let penny = GameStore.saleCosts(price: 0.01, channel: .tcgplayer, sealed: false, insured: false)
         let payout = 0.01 + penny.shippingPaid - penny.fees
-        check(penny.shippingPaid > 1 && penny.fees <= 0.01 + penny.shippingPaid && payout >= 0.75,
+        check(abs(penny.shippingPaid - 1.49) < 0.001 && abs(payout - 1.00) < 0.011,
               "a 1 cent TCGplayer sale paid out \(payout), with fees of \(penny.fees)")
         let big = GameStore.saleCosts(price: 100, channel: .tcgplayer, sealed: false, insured: false)
-        check(abs(big.fees - ((100 + big.shippingPaid) * Balance.tcgFeeRate + Balance.tcgFeeFlat)) < 0.011, "the TCGplayer fee did not count the shipping")
-        check(GameStore.saleCosts(price: 0.01, channel: .ebay, sealed: false, insured: false).shippingPaid == 0, "a channel other than TCGplayer got buyer shipping")
+        let total = 100 + big.shippingPaid
+        check(abs(big.fees - (total * (Balance.tcgFeeRate + Balance.tcgProcessingRate) + Balance.tcgFeeFlat)) < 0.011, "the TCGplayer fee is wrong: \(big.fees)")
+        let huge = GameStore.saleCosts(price: 2_000, channel: .tcgplayer, sealed: false, insured: false)
+        check(abs(huge.fees - (Balance.tcgCommissionCap + (2_000 + huge.shippingPaid) * Balance.tcgProcessingRate + Balance.tcgFeeFlat)) < 0.011,
+              "the TCGplayer commission was not capped at $75")
+        let ebay = GameStore.saleCosts(price: 5, channel: .ebay, sealed: false, insured: false)
+        check(abs(ebay.shippingPaid - Balance.ebayEnvelopePostage) < 0.001 && abs(ebay.fees - ((5 + ebay.shippingPaid) * Balance.ebayFeeRate + 0.30)) < 0.011,
+              "the eBay fee or shipping is wrong: \(ebay)")
+        check(abs(GameStore.saleCosts(price: 100, channel: .social, sealed: false, insured: false).fees - 2.99) < 0.011, "the social sale fee is not 2.99%")
+        check(GameStore.saleCosts(price: 100, channel: .facebook, sealed: false, insured: false).fees == 0, "an in-person sale has a fee")
+        check(Balance.insuranceCost(for: 40) == 2.80 && Balance.insuranceCost(for: 500) == 7.55, "the insurance tiers are wrong")
     }
 
     /// Each upgrade with a number changes that number.

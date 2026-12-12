@@ -1650,18 +1650,26 @@ final class GameStore {
     /// the price (TCGplayer only). The net is price + shippingPaid - fees - shipping - insurance.
     static func saleCosts(price: Double, channel: Listing.Channel, sealed: Bool, insured: Bool)
         -> (fees: Double, shipping: Double, insurance: Double, shippingPaid: Double) {
-        // A TCGplayer buyer pays the shipping. The fee counts the order total, and it can never be more than the total.
-        let paid = channel == .tcgplayer ? Balance.tcgBuyerShipping(for: price, sealed: sealed) : 0
-        let fees = switch channel {
-        case .tcgplayer: min(price + paid, ((((price + paid) * Balance.tcgFeeRate + Balance.tcgFeeFlat) * 100).rounded() / 100))
-        case .ebay, .ebayAuction: price * Balance.ebayFeeRate + Balance.ebayFeeFlat
+        // Facebook Marketplace hands over in person: no fee, no shipping, no insurance.
+        guard channel.ships else { return (0, 0, 0, 0) }
+        // The buyer pays the shipping on TCGplayer, eBay, and the store website. The fees count the order total
+        // (docs/65-selling-fees.md).
+        let paid = Balance.buyerShipping(for: price, sealed: sealed, channel: channel)
+        let total = price + paid
+        let raw: Double = switch channel {
+        case .tcgplayer:
+            min(total * Balance.tcgFeeRate, Balance.tcgCommissionCap) + total * Balance.tcgProcessingRate + Balance.tcgFeeFlat
+        case .ebay, .ebayAuction:
+            min(total, Balance.ebayFeeHighFrom) * Balance.ebayFeeRate + max(0, total - Balance.ebayFeeHighFrom) * Balance.ebayFeeHighRate
+                + (total <= Balance.ebayFeeSmallOrder ? Balance.ebayFeeFlatSmall : Balance.ebayFeeFlat)
         case .whatnot: price * Balance.whatnotFeeRate + Balance.whatnotFeeFlat
-        case .website: price * Balance.websiteFeeRate + Balance.websiteFeeFlat
-        case .social, .facebook: 0.0
+        case .website: total * Balance.websiteFeeRate + Balance.websiteFeeFlat
+        case .social: total * Balance.socialFeeRate
+        case .facebook: 0
         }
-        // Facebook Marketplace hands over in person: no shipping, no insurance.
-        guard channel.ships else { return (fees, 0, 0, 0) }
-        let shipping = Balance.shippingCost(for: price, sealed: sealed)
+        // A fee is never more than the order.
+        let fees = min(total, (raw * 100).rounded() / 100)
+        let shipping = Balance.shippingCost(for: price, sealed: sealed, channel: channel)
         return (fees, shipping, insured ? Balance.insuranceCost(for: price) : 0, paid)
     }
 

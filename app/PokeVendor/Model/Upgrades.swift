@@ -323,9 +323,12 @@ extension GameStore {
         if hasUpgrade(.shippingKit) { costs.shipping = (costs.shipping * Balance.shippingKitFactor * 100).rounded() / 100 }
         if shipFromDesk { costs.shipping = (costs.shipping * Balance.shippingDeskFactor * 100).rounded() / 100 }
         if hasUpgrade(.proSeller), channel == .tcgplayer { costs.fees = max(0, costs.fees - price * Balance.proSellerFeeCut) }
-        // The seller level moves the fee (Model/SellerLevels.swift).
-        let points = sellerLevel(channel).feePoints
-        if points != 0, costs.fees > 0 { costs.fees = max(0, ((costs.fees + price * points / 100) * 100).rounded() / 100) }
+        // The seller level moves the eBay fee (Model/SellerLevels.swift). TCGplayer has no level fee. The points count the
+        // order total, as the fee does.
+        let points = sellerLevel(channel).feePoints(on: SellerPlatform(channel))
+        if points != 0, costs.fees > 0 {
+            costs.fees = max(0, ((costs.fees + (price + costs.shippingPaid) * points / 100) * 100).rounded() / 100)
+        }
         // The fees can never be more than the order: the price and the shipping the buyer pays.
         costs.fees = min(costs.fees, price + costs.shippingPaid)
         return costs

@@ -36,13 +36,14 @@ enum SellerPlatform: String, Codable, CaseIterable, Hashable {
 enum SellerLevel: String, Codable, Hashable {
     case new = "New", rated = "Rated", topRated = "Top Rated", belowStandard = "Below standard"
 
-    /// The change to the fee, in percentage points of the price.
-    var feePoints: Double {
+    /// The fee change in percentage points on a platform. Only eBay changes the fee by level: Top Rated Plus takes 10% off
+    /// the 13.25% rate, and Below Standard adds 6 points. TCGplayer has no level fee (docs/65-selling-fees.md).
+    func feePoints(on platform: SellerPlatform?) -> Double {
+        guard platform == .ebay else { return 0 }
         switch self {
-        case .new: 0
-        case .rated: -0.5
-        case .topRated: -1.5
-        case .belowStandard: 2
+        case .new, .rated: return 0
+        case .topRated: return -Balance.ebayFeeRate * 100 * 0.1
+        case .belowStandard: return 6
         }
     }
 
@@ -155,11 +156,12 @@ extension GameStore {
             if now != before {
                 switch now {
                 case .belowStandard:
-                    lines.append("\(p.rawValue) marked you Below standard: fees +\(Int(SellerLevel.belowStandard.feePoints)) points, and fewer buyers see your listings. Ship on time and avoid problems.")
+                    let points = SellerLevel.belowStandard.feePoints(on: p)
+                    lines.append("\(p.rawValue) marked you Below standard: \(points > 0 ? "fees +\(Int(points)) points, and " : "")fewer buyers see your listings. Ship on time and avoid problems.")
                 case .topRated:
-                    lines.append("\(p.rawValue) made you a Top Rated seller: lower fees, and a Top Rated tag on your listings.")
+                    lines.append("\(p.rawValue) made you a Top Rated seller: \(p == .ebay ? "10% off the fee rate, and " : "")a Top Rated tag on your listings.")
                 case .rated:
-                    lines.append("\(p.rawValue) seller level: Rated. Your fees are a little lower.")
+                    lines.append("\(p.rawValue) seller level: Rated. More buyers see your listings.")
                 case .new:
                     lines.append("\(p.rawValue) seller level: back to New.")
                 }

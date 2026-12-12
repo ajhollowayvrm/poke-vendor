@@ -173,7 +173,7 @@ struct SellSheet: View {
                 if splitRawSlabs {
                     Section("Channel") {
                         Text("Raw singles on TCGplayer. Slabs on eBay Buy It Now.").font(.subheadline)
-                        Text("Fees: TCGplayer \(Balance.tcgFeeRate.formatted(.percent.precision(.fractionLength(2)))) + \(money(Balance.tcgFeeFlat)) on the price and the shipping the buyer pays, never more than the order. eBay has the highest fees.")
+                        Text("Fees: TCGplayer \(Balance.tcgFeeRate.formatted(.percent.precision(.fractionLength(2)))) + \(Balance.tcgProcessingRate.formatted(.percent.precision(.fractionLength(1)))) + \(money(Balance.tcgFeeFlat)) of the order. eBay \(Balance.ebayFeeRate.formatted(.percent.precision(.fractionLength(2)))) of the order + \(money(Balance.ebayFeeFlatSmall)) to \(money(Balance.ebayFeeFlat)). The buyer pays the shipping on both.")
                             .font(.caption).foregroundStyle(Theme.muted)
                     }
                     .listRowBackground(Theme.surface)
@@ -375,10 +375,10 @@ struct SellSheet: View {
 
     private var channelNote: String {
         switch channel {
-        case .tcgplayer: "Raw singles. The lowest listing sells first. The buyer pays the shipping. Fees \(Int(Balance.tcgFeeRate * 1000) / 10)% + \(money(Balance.tcgFeeFlat)) of the order."
-        case .ebay: "A fixed price. Slower, but the price is known. The highest fees."
+        case .tcgplayer: "Raw singles. The lowest listing sells first. The buyer pays the shipping. Fees \((Balance.tcgFeeRate + Balance.tcgProcessingRate).formatted(.percent.precision(.fractionLength(2)))) + \(money(Balance.tcgFeeFlat)) of the order."
+        case .ebay: "A fixed price. Slower, but the price is known. The buyer pays the shipping. A card of $20 or less ships in an eBay Standard Envelope."
         case .ebayAuction: "The bids set the price. It can end high or well below value."
-        case .social: "Post it for sale on the social media hub."
+        case .social: "Post it for sale on the social media hub. The buyer pays with PayPal Goods and Services: 2.99%."
         case .whatnot: "Sold live on a stream."
         case .facebook: "Local buyers, cash, no fees, no shipping. Buyers offer low, and the meetup takes 1 hour. Some do not show up."
         case .website: "Your store website. Every single and slab on the shelves is on it at its shelf price."
