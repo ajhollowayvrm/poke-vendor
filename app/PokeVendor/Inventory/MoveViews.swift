@@ -112,6 +112,7 @@ struct WhereBox: View {
     /// The copies in the stack, this one first. Move starts on this one.
     let stack: [UUID]
     @State private var move: MoveRequest?
+    @State private var split: CaseSplitRequest?
 
     var body: some View {
         let card = store.card(id)
@@ -138,6 +139,12 @@ struct WhereBox: View {
                         }
                     }
                     .font(.subheadline)
+                    if let item, store.canSplitCase(item) {
+                        Button { split = CaseSplitRequest(id: id) } label: { Text("Open the case").frame(maxWidth: .infinity) }
+                            .primaryButton()
+                    } else if let item, item.isCase, store.hasBackRoom, at.area != .backRoom {
+                        Text("Move the case to the back room to open it there.").font(.caption).foregroundStyle(Theme.muted)
+                    }
                     if store.moveSource(id) != nil {
                         Button {
                             move = MoveRequest(ids: [id] + stack.filter { $0 != id && store.moveSource($0) != nil }, startCount: 1)
@@ -158,6 +165,7 @@ struct WhereBox: View {
                 }
             }
             .sheet(item: $move) { MoveSheet(request: $0) }
+            .sheet(item: $split) { CaseSplitSheet(caseID: $0.id) }
         }
     }
 }

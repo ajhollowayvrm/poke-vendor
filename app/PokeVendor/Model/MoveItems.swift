@@ -7,6 +7,8 @@ import Foundation
 /// Where a Move can put an item.
 enum MoveDest: String, CaseIterable, Identifiable, Hashable {
     case home, floor, backRoom, unit
+    /// A store unit breaks onto the pack display (docs/66, Part 6).
+    case packDisplay
 
     var id: String { rawValue }
 
@@ -16,6 +18,7 @@ enum MoveDest: String, CaseIterable, Identifiable, Hashable {
         case .floor: "Store floor"
         case .backRoom: "Store back room"
         case .unit: "Storage unit"
+        case .packDisplay: "Pack display"
         }
     }
 }
@@ -84,9 +87,21 @@ extension GameStore {
                                           : "Stays store stock, off the floor." }
             case .home, .unit:
                 owner = storeIDs.isEmpty ? "Stays yours." : "Comes back to you. A sale pays you."
+            case .packDisplay:
+                owner = "Becomes loose packs on the display."
             }
             return MoveChoice(dest: dest, owner: owner, trip: moveTrip(sources, to: dest), block: moveBlock(ids, sources: sources, to: dest))
-        }
+        } + packChoice(ids, sources: sources)
+    }
+
+    /// The pack display choice: only for sealed store units that can break.
+    private func packChoice(_ ids: Set<UUID>, sources: Set<MoveDest>) -> [MoveChoice] {
+        guard canBreakToDisplay(ids) else { return [] }
+        let packs = ids.compactMap { sealedItem($0)?.packs }.reduce(0, +)
+        let free = splitRoom.display
+        let block: String? = free == 0 ? "The pack display is full." : nil
+        return [MoveChoice(dest: .packDisplay, owner: "Breaks into \(packs) loose pack\(packs == 1 ? "" : "s"). \(free) free on the display; the rest wait in the back room.",
+                           trip: moveTrip(sources, to: .packDisplay), block: block)]
     }
 
     private func needsStoreStop(_ sources: Set<MoveDest>, to dest: MoveDest) -> Bool {
@@ -138,6 +153,8 @@ extension GameStore {
             return storageFree <= 0 ? "The unit is full." : nil
         case .home:
             return nil
+        case .packDisplay:
+            return canBreakToDisplay(ids) ? (splitRoom.display == 0 ? "The pack display is full." : nil) : "Only a sealed unit in the store can break onto the display."
         }
     }
 
@@ -203,6 +220,12 @@ extension GameStore {
         for id in ids { before[id] = moveSource(id) }
         let sources = Set(before.values)
         if let block = moveBlock(ids, sources: sources, to: dest) { return block }
+        if dest == .packDisplay {
+            if needsStoreStop(sources, to: dest), !visitBackRoom() { return "There is no time for a stop at the store today." }
+            let packs = breakToDisplay(ids)
+            addTrail(ids, "Broke onto the pack display")
+            return "\(packs) pack\(packs == 1 ? "" : "s") went on the pack display."
+        }
         // The trips first: a failed trip moves nothing.
         if needsUnitVisit(sources, to: dest), !visitStorage() { return "There is no time for a unit visit today." }
         if needsStoreStop(sources, to: dest), !visitBackRoom() { return "There is no time for a stop at the store today." }
@@ -230,6 +253,8 @@ extension GameStore {
             let floorCards = fromFloor.filter { card($0) != nil }
             if !floorCards.isEmpty { takeBackFromStore(floorCards) }
             moveToBackRoom(going.subtracting(fromFloor.subtracting(floorCards)))
+        case .packDisplay:
+            break
         case .home, .unit:
             if !fromFloor.isEmpty || !storeBack.isEmpty { takeBackFromStore(fromFloor.union(storeBack)) }
             if !mineBack.isEmpty { takeFromBackRoom(mineBack) }

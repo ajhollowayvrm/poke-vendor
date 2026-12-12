@@ -72,6 +72,7 @@ final class GameTests {
         timed("inventories", twoInventories)
         timed("placement", placementMap)
         timed("move", moveSheet)
+        timed("caseSplit", caseSplit)
         timed("quickStock", quickStock)
         timed("buyAccount", buyAccount)
         timed("showInfo", showInfo)
@@ -6713,6 +6714,50 @@ final class GameTests {
         let second = store.data.raw.count - 2
         store.data.raw[second].status = .atGrader(company: .psa, tier: "Regular", daysLeft: 5, ledgerID: UUID())
         check(store.moveSource(cardID) == nil && store.moveChoices([cardID]).isEmpty, "move: a card at the grader can move")
+    }
+
+    /// docs/66, Part 6: a case in the back room opens into the shelf, the pack display, and the back room. Units and
+    /// cost are conserved, and the display never goes over its slots.
+    private func caseSplit() {
+        fresh()
+        GameStore.noCarBreakIn = true
+        defer { GameStore.noCarBreakIn = false }
+        store.data.jobIndex = nil
+        openTestStore()
+        let opened = store.day
+        store.data.cardStore?.openDay = opened
+        store.data.cardStore?.fixtures.append(.backRoom)
+        store.data.cardStore?.fixtures.append(.packDisplay)
+        store.data.hour = 9
+        store.data.location = .ownStore
+        guard let product = SetLibrary.catalog.first(where: { $0.market >= 60 && $0.packs >= 6 && $0.packs <= 36 && !$0.isStoreExclusive
+                                                              && SetLibrary.loosePack($0.homeSlug) != nil }) else {
+            return check(false, "case split: no product")
+        }
+        let caseID = store.testCase(product, units: 6, fresh: true)
+        let paid = store.sealedItem(caseID)?.paid ?? 0
+        store.moveItems([caseID], to: .backRoom)
+        guard let c = store.sealedItem(caseID), store.canSplitCase(c) else { return check(false, "case split: the case is not splittable in the back room") }
+        check(c.status == .stockroom, "case split: the player's case is not the player's in the back room")
+        let before = Set(store.data.sealed.map(\.id))
+        let line = store.openCaseSplit(caseID, shelf: 2, display: 1)
+        let new = store.data.sealed.filter { !before.contains($0.id) }
+        let units = new.filter { !$0.isLoosePack }, packs = new.filter(\.isLoosePack)
+        check(store.sealedItem(caseID) == nil && units.count == 5 && packs.count == product.packs, "case split: wrong pieces: \(line)")
+        check(units.filter { GameStore.isInStore($0.status) && !$0.inBackRoom }.count == 2, "case split: the shelf did not get 2 units")
+        check(units.filter { $0.status == .stockroom }.count == 3, "case split: the rest did not stay the player's in the back room")
+        check(packs.allSatisfy { GameStore.isInStore($0.status) }, "case split: the packs are not store stock")
+        let paidNow = new.reduce(0) { $0 + $1.paid } + store.data.raw.filter { !before.contains($0.id) }.reduce(0) { $0 + ($1.paid ?? 0) }
+        check(abs(paidNow - paid) < 0.05, "case split: the cost changed from \(paid) to \(paidNow)")
+        check(store.sealedRoom(store.storeStock.sealed).packsOnDisplay <= store.packDisplaySlots, "case split: the display went over its slots")
+
+        // A shelf unit breaks onto the display from the Move sheet.
+        guard let unit = units.first(where: { GameStore.isInStore($0.status) }) else { return check(false, "case split: no shelf unit") }
+        check(store.moveChoices([unit.id]).contains { $0.dest == .packDisplay }, "case split: no pack display choice for a shelf unit")
+        let shown = store.sealedRoom(store.storeStock.sealed).packsOnDisplay
+        store.moveItems([unit.id], to: .packDisplay)
+        check(store.sealedItem(unit.id) == nil && store.sealedRoom(store.storeStock.sealed).packsOnDisplay > shown,
+              "case split: the break did not put packs on the display")
     }
 
     private func twoInventories() {

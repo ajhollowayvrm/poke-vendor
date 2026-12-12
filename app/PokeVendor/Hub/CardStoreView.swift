@@ -333,22 +333,7 @@ struct CardStoreView: View {
                 }
                 StatCell(label: "At your price", value: money(value))
             }
-            // The store refills the display from the back room each night (Model/Cases.swift, refillPackDisplay).
-            if store.packDisplaySlots > 0 {
-                HStack {
-                    Text("Refill the pack display").font(.caption)
-                    Spacer()
-                    Menu {
-                        Button("Off") { store.setPackRefill(nil) }
-                        ForEach(Balance.packRefillLevels, id: \.self) { l in Button("Below \(Int(l * 100))%") { store.setPackRefill(l) } }
-                    } label: {
-                        Text(store.cardStore?.packRefill.map { "Below \(Int($0 * 100))%" } ?? "Off").font(.caption.monospacedDigit())
-                    }
-                }
-                if store.cardStore?.packRefill != nil, !store.hasBackRoom {
-                    Text("The refill breaks boxes from the back room. Buy the back room first.").font(.caption2).foregroundStyle(Theme.orange)
-                }
-            }
+            // The pack refill setting is on the shelf picture in Inventory, Store (docs/66, Part 6).
             // The rep watches where hot distributor product goes: customers, or resellers.
             if !store.data.distributor.hotRecords.isEmpty {
                 if let share = store.hotShelfShare {

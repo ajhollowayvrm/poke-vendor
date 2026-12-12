@@ -577,6 +577,7 @@ struct SealedDetailView: View {
     @State private var caseRequest: CaseRequest?
     @State private var confirmOpen = false
     @State private var move: MoveRequest?
+    @State private var split: CaseSplitRequest?
 
     /// The item, or the next item of its stack after this one leaves.
     private var resolved: SealedItem? {
@@ -715,6 +716,7 @@ struct SealedDetailView: View {
             }
             .sheet(item: $sell) { SellSheet(ids: $0.ids, startAll: $0.startAll, alsoOnline: $0.alsoOnline, startChannel: $0.channel) }
             .sheet(item: $lot) { LotSheet(ids: $0.ids) }
+            .sheet(item: $split) { CaseSplitSheet(caseID: $0.id) }
             .sheet(item: $move) { MoveSheet(request: $0) }
             .sheet(item: $caseRequest) { CaseOpenSheet(source: $0.source, onDone: { _ in }) }
         } else {
@@ -742,7 +744,9 @@ struct SealedDetailView: View {
                 Text("End the listing to open the case.").font(.caption).foregroundStyle(Theme.orange)
             } else if openable {
                 Button("Open the case") {
-                    if premium > Balance.caseOpenConfirmPremium { confirmOpen = true } else { caseRequest = CaseRequest(source: .closed(item.id)) }
+                    // A case in the back room opens into the shelf, the pack display, and the back room (docs/66, Part 6).
+                    if store.canSplitCase(item) { split = CaseSplitRequest(id: item.id) }
+                    else if premium > Balance.caseOpenConfirmPremium { confirmOpen = true } else { caseRequest = CaseRequest(source: .closed(item.id)) }
                 }
                 .primaryButton().accessibilityIdentifier("openCase")
                 .confirmationDialog("Open the case?",
