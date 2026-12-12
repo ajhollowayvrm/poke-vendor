@@ -7,6 +7,8 @@ enum AppRoute: Hashable {
     case inventoryFiltered(InventoryTab, InventoryFilter)
     /// The PC, the master sets, the showcase, and the bulk (docs/66, Part 2).
     case collection
+    /// The set poll and the counter asks of the store (docs/66, Part 7).
+    case setPoll
     case wallet
     case activity
     case buy
@@ -301,6 +303,7 @@ private func destination(_ route: AppRoute) -> some View {
         case .inventory(let tab): InventoryView(startTab: tab)
         case .inventoryFiltered(let tab, let filter): InventoryView(startTab: tab, filter: filter)
         case .collection: CollectionView()
+        case .setPoll: SetPollView()
         case .wallet: WalletView()
         case .activity: ActivityView()
         case .market: MarketView()

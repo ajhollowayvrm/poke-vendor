@@ -220,6 +220,8 @@ struct CardStoreState: Codable, Hashable {
     var extras: StoreExtras?
     /// The business side: awareness, rating, loyalty, reviews (`Model/StoreBusiness.swift`). Nil: the baseline.
     var business: BusinessState?
+    /// The set poll and the counter asks (Model/SetPoll.swift). Nil: none yet.
+    var polls: StorePolls?
 
     func has(_ fixture: StoreFixture) -> Bool { fixtures.contains(fixture) }
 }

@@ -494,6 +494,18 @@ enum UIFixtures {
         case "auctions": return [.auctions]
         case "storage": return [.storage]
         case "backroom": return [.cardStore, .backRoom]
+        case "setPoll":
+            // A poll with votes and one counter ask, so the screen shows its rows (docs/66, Part 7).
+            if store.data.cardStore != nil, store.storePolls.poll == nil {
+                let sets = store.defaultPollSets
+                store.startPoll(sets: sets, writeIn: true)
+                for (k, slug) in sets.enumerated() { store.data.cardStore?.polls?.poll?.votes[slug] = 14 - k * 2 }
+                if let p = SetLibrary.catalog.first(where: { $0.homeSlug == sets.first && $0.kind == "Booster Box" }) {
+                    let today = store.day
+                    store.data.cardStore?.polls?.asks = [ProductAsk(productID: p.id, day: today)]
+                }
+            }
+            return [.inventory(.sealed), .setPoll]
         case "business": return [.cardStore, .business]
         case "go": return [.go]
         case "rentals": return [.rentals]

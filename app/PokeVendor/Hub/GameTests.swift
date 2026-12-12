@@ -73,6 +73,7 @@ final class GameTests {
         timed("placement", placementMap)
         timed("move", moveSheet)
         timed("caseSplit", caseSplit)
+        timed("setPoll", setPollTest)
         timed("quickStock", quickStock)
         timed("buyAccount", buyAccount)
         timed("showInfo", showInfo)
@@ -6758,6 +6759,53 @@ final class GameTests {
         store.moveItems([unit.id], to: .packDisplay)
         check(store.sealedItem(unit.id) == nil && store.sealedRoom(store.storeStock.sealed).packsOnDisplay > shown,
               "case split: the break did not put packs on the display")
+    }
+
+    /// docs/66, Part 7: votes follow the newest sets, a top set on the floor gives loyalty once, a filled ask sells, and
+    /// an old ask costs loyalty.
+    private func setPollTest() {
+        fresh()
+        store.data.jobIndex = nil
+        openTestStore()
+        let opened = store.day
+        store.data.cardStore?.openDay = opened
+        let sets = store.defaultPollSets
+        guard sets.count == Balance.pollMaxSets else { return check(false, "poll: no default sets") }
+        store.startPoll(sets: sets, writeIn: false)
+        check(store.pollRunning, "poll: the poll did not start")
+        let today = store.day
+        store.data.cardStore?.history.append(StoreDay(day: today, customers: 400))
+        _ = store.pollsDayEnd()
+        let poll = store.storePolls.poll
+        let first = poll?.votes[sets[0]] ?? 0, last = poll?.votes[sets[5]] ?? 0
+        check((poll?.total ?? 0) > 150 && first > last, "poll: the votes do not follow the newest sets (\(first) against \(last))")
+        check(poll?.votes.keys.allSatisfy { sets.contains($0) } == true, "poll: a vote went to a set that is not on the card")
+
+        // The winning set on the floor gives loyalty once.
+        let top = poll?.ranked.first?.slug ?? sets[0]
+        guard let product = SetLibrary.catalog.first(where: { $0.homeSlug == top && $0.market > 0 && $0.packs > 1 }),
+              let item = store.addTestProduct(product.id) else { return check(false, "poll: no product of the top set") }
+        store.stockStore([item.id])
+        let loyalty = store.data.cardStore?.business?.loyalty ?? Balance.bizLoyaltyBase
+        store.data.day = (poll?.endDay ?? today) + 1
+        _ = store.pollsDayEnd()
+        check(store.storePolls.poll?.rewarded == true
+              && abs((store.data.cardStore?.business?.loyalty ?? 0) - min(100, loyalty + Balance.pollLoyalty)) < 0.01,
+              "poll: a top set on the floor gave no loyalty")
+        _ = store.pollsDayEnd()
+        check(abs((store.data.cardStore?.business?.loyalty ?? 0) - min(100, loyalty + Balance.pollLoyalty)) < 0.01, "poll: the loyalty came twice")
+
+        // A filled ask sells. An old ask costs loyalty.
+        let now = store.day
+        let fill = ProductAsk(productID: product.id, day: now)
+        let stale = ProductAsk(productID: "no-such-product", day: now - Balance.askDays)
+        store.data.cardStore?.polls?.asks = [fill, stale]
+        let biz = store.businessCash
+        let before = store.data.cardStore?.business?.loyalty ?? 0
+        _ = store.pollsDayEnd()
+        check(store.sealedItem(item.id) == nil && store.businessCash > biz, "poll: a filled ask did not sell")
+        check(abs((store.data.cardStore?.business?.loyalty ?? 0) - max(0, before - Balance.askLoyaltyLoss)) < 0.01, "poll: an old ask cost no loyalty")
+        check(!store.storePolls.asks.contains { $0.id == fill.id || $0.id == stale.id }, "poll: an ask stayed after it ended")
     }
 
     private func twoInventories() {

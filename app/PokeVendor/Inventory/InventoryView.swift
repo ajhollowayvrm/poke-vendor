@@ -190,7 +190,10 @@ struct InventoryView: View {
                         PsaBoxBanner { bulk in gradeIDs = GradeRequest(ids: Set(store.psaBox.map(\.id)), bulk: bulk) }
                     }
                     if here == .away, !store.gradingBills.isEmpty { GradingBillsBox() }
-                    if here == .store, store.cardStore != nil { ShelfPicture() }
+                    if here == .store, store.cardStore != nil {
+                        ShelfPicture()
+                        SetPollRow()
+                    }
                     rows(groups(scan, place: here), place: here)
                     collectionRow
                 }

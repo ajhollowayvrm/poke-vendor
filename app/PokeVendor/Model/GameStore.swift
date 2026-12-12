@@ -1795,6 +1795,8 @@ final class GameStore {
         // Store stock still out with no visit open goes back to the shelf (Model/StoreLoans.swift).
         if activeEvent == nil { returnStoreLoans() }
         lines += asBusiness { businessDayEnd() }
+        // The set poll and the counter asks (docs/66, Part 7).
+        lines += asBusiness { pollsDayEnd() }
         lines += asBusiness { counterEventsEndDay() }
         lines += shortsEndDay()
 
