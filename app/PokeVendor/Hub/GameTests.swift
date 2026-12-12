@@ -74,6 +74,7 @@ final class GameTests {
         timed("move", moveSheet)
         timed("caseSplit", caseSplit)
         timed("setPoll", setPollTest)
+        timed("counterScenes", counterScenes)
         timed("quickStock", quickStock)
         timed("buyAccount", buyAccount)
         timed("showInfo", showInfo)
@@ -6861,6 +6862,73 @@ final class GameTests {
         check((store.data.cardStore?.history.last?.sold ?? 0) == soldBefore + 1, "poll: an ask sale is not in the day's store record")
         check(abs((store.data.cardStore?.business?.loyalty ?? 0) - max(0, before - Balance.askLoyaltyLoss)) < 0.01, "poll: an old ask cost no loyalty")
         check(!store.storePolls.asks.contains { $0.id == fill.id || $0.id == stale.id }, "poll: an ask stayed after it ended")
+    }
+
+    /// docs/67: each counter scene seats, offers choices, and its key results move the right items and money.
+    private func counterScenes() {
+        fresh()
+        openTestStore()
+        let day = store.day
+        store.data.cardStore?.openDay = day
+        let prints = SetLibrary.set("prismatic-evolutions").prints
+        for print in prints.filter({ ($0.market ?? 0) > 8 && ($0.market ?? 0) < 40 }).prefix(10) { store.addTestCard(print); store.addTestCard(print) }
+        for print in prints.filter({ ($0.market ?? 0) > 40 && ($0.market ?? 0) < 300 }).prefix(4) { store.addTestCard(print) }
+        for print in prints.filter({ ($0.market ?? 0) > 20 }).prefix(2) { _ = store.addTestSlab(print, grade: SlabGrade(company: .psa, grade: 10)) }
+        for _ in 0..<6 { store.addTestPack() }
+        for _ in 0..<3 { _ = store.addTestProduct("565630") }
+        if let small = SetLibrary.catalog.first(where: { $0.market > 5 && $0.market < 20 && $0.packs > 1 && !$0.isStoreExclusive }) { _ = store.addTestProduct(small.id) }
+        let pick = store.stockable
+        store.stockStore(Set(pick.cards.map(\.id) + pick.sealed.map(\.id)))
+        store.data.hour = 12
+        GameStore.registerOff = true
+        defer { GameStore.registerOff = false }
+        guard let session = store.startCounter() else { return check(false, "scenes: no counter session") }
+        func seat(_ scene: CounterScene, honest: Bool? = nil) -> Visitor? {
+            for _ in 0..<20 {
+                if var v = session.makeScene(scene) {
+                    if let honest { v.event?.honest = honest }
+                    session.testSeat(v)
+                    return v
+                }
+            }
+            return nil
+        }
+        // Every scene seats with this table and offers choices.
+        for scene in CounterScene.allCases {
+            guard let v = seat(scene) else { check(false, "scenes: \(scene) did not seat"); continue }
+            check(!session.sceneChoices.isEmpty && v.event?.scene == scene, "scenes: \(scene) has no choices")
+            session.decline()
+        }
+        // A swap scammer who holds the slab takes it.
+        if let v = seat(.slabSwap, honest: false), let slab = v.event?.item {
+            session.answerScene("hand")
+            check(store.card(slab.id) == nil && !session.table.contains { $0.id == slab.id }, "scenes: the slab swap did not take the slab")
+        } else { check(false, "scenes: no slab swap") }
+        // A scalper who gets all of them takes every unit, and the business is paid.
+        if let v = seat(.scalper, honest: false) {
+            let ids = Set(v.event?.wants.map(\.id) ?? []), biz = store.businessCash
+            session.answerScene("all")
+            check(!ids.isEmpty && !session.table.contains { ids.contains($0.id) } && store.businessCash > biz, "scenes: sell all did not sell every unit")
+        } else { check(false, "scenes: no scalper") }
+        // The hurried customer served first: both items sell.
+        if let v = seat(.lineForms, honest: true), let a = v.event?.item, let b = v.event?.wants.first {
+            session.answerScene("first")
+            check(!session.table.contains { $0.id == a.id || $0.id == b.id }, "scenes: serving the hurried one first did not sell both")
+        } else { check(false, "scenes: no line") }
+        // A guaranteed fake comes back: the card is gone and no money comes in.
+        if var v = session.makeScene(.isItReal), let item = v.event?.item {
+            v.event?.honest = false
+            session.testSeat(v)
+            let biz = store.businessCash
+            session.answerScene("guarantee")
+            check(store.card(item.id) == nil && abs(store.businessCash - biz) < 0.01, "scenes: a guaranteed fake paid or stayed")
+        } else { check(false, "scenes: no authenticity scene") }
+        // A raw buy adds their card and costs the price.
+        if seat(.shouldIGrade) != nil {
+            let raw = store.data.raw.count
+            session.answerScene("buy")
+            check(store.data.raw.count == raw + 1, "scenes: the raw buy did not add the card")
+        } else { check(false, "scenes: no grading question") }
     }
 
     private func twoInventories() {

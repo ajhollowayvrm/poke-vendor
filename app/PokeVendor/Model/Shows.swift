@@ -1795,7 +1795,11 @@ final class ShowSession {
             // buyers. The store counter keeps its old flat trade share (docs/29-packing-and-crowds.md).
             else if roll < sellers + (venue.kind == .store ? Balance.storeTradeShare : (1 - sellers) * venue.crowd.tradeShare),
                     let trader = makeTrader() { v = trader }
-            else { v = makeBuyer(regular: regularID) }
+            else {
+                v = makeBuyer(regular: regularID)
+                // At the store counter, about 1 buyer in 5 becomes a scene (docs/67-counter-scenes.md).
+                if venue.kind == .store, Double.random(in: 0..<1) < Balance.sceneShare, let scene = makeScene() { v = scene }
+            }
         }
         guard var visitor = v else { return nil }
         if let id = regularID {
@@ -3452,6 +3456,9 @@ final class ShowSession {
         case "pricecheck": visitor = makeCounterEvent(.priceCheck) ?? visitor
         case "tradeup": visitor = makeCounterEvent(.tradeUp) ?? visitor
         case "tradein": visitor = makeCounterEvent(.tradeIn) ?? visitor
+        case _ where kind.hasPrefix("scene:"):
+            // `-scene twoItems`: a counter scene (docs/67).
+            if let scene = CounterScene(rawValue: String(kind.dropFirst(6))) { visitor = makeScene(scene) ?? visitor }
         case "trader": visitor = makeTrader() ?? visitor
         case "naive":
             for _ in 0..<60 {

@@ -2603,11 +2603,11 @@
   "expect": "~Buy "
  },
  {
-  "id": "sheet-CounterEventViews-288",
+  "id": "sheet-CounterEventViews-301",
   "group": "sheet",
   "kind": "sheet",
   "name": "AskContactSheet",
-  "src": "Show/CounterEventViews.swift:288",
+  "src": "Show/CounterEventViews.swift:301",
   "state": "Call site sheet. Same screen as `sheet-MessagesView-167`.",
   "launch": [
    "-uifx",
@@ -3434,6 +3434,24 @@
   ],
   "wait": 4,
   "expect": "~show:table"
+ },
+ {
+  "id": "state-counter-scene",
+  "group": "state",
+  "kind": "state",
+  "name": "Store counter, a scene",
+  "src": "Model/CounterScenes.swift:8",
+  "state": "Store counter, the two-items scene (docs/67)",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uishow",
+   "counter",
+   "-scene",
+   "twoItems"
+  ],
+  "wait": 4,
+  "expect": "~CAN ONLY GET ONE"
  },
  {
   "id": "state-counter-seller",

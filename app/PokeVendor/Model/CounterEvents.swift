@@ -43,6 +43,8 @@ enum CounterEventKind: CaseIterable, Codable {
     case gift, packRip, returnItem, specialOrder, hold, shoplifter, priceCheck, tradeUp, tradeIn
     /// A regular asks to reserve a product every few weeks (Model/PullBoxes.swift).
     case pullRequest
+    /// A counter scene (docs/67, Model/CounterScenes.swift). The weight is 0: a scene comes from a buyer, not this roll.
+    case scene
 
     var weight: Double {
         switch self {
@@ -56,6 +58,7 @@ enum CounterEventKind: CaseIterable, Codable {
         case .tradeUp: 0.1
         case .tradeIn: 0.1
         case .pullRequest: 0.06
+        case .scene: 0
         }
     }
 
@@ -71,6 +74,7 @@ enum CounterEventKind: CaseIterable, Codable {
         case .tradeUp: "WANTS TO TRADE UP"
         case .tradeIn: "TRADE-IN FOR CREDIT"
         case .pullRequest: "WANTS A PULL BOX"
+        case .scene: "AT THE COUNTER"
         }
     }
 }
@@ -141,6 +145,9 @@ struct CounterEvent: Codable {
     var floorRate = 0.6
     /// The player asked once already (a counter or a cash top-up).
     var asked = false
+    /// A counter scene: which one, and the second customer of a line (docs/67).
+    var scene: CounterScene?
+    var other: String?
 
     var goods: VendorGoods? {
         guard let print else { return nil }
@@ -323,6 +330,9 @@ extension ShowSession {
             v.contactID = ask.contact.id
             v.goodsMarket = e.market
             return v
+        case .scene:
+            // A scene comes from a buyer (`makeScene`), not from the counter event roll.
+            return nil
         }
         var v = Visitor(type: type, name: name, intent: intent, item: nil, limit: 0, offer: 0, patience: 2, line: line)
         v.event = e

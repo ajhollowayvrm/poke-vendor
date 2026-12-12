@@ -574,7 +574,7 @@ struct VisitorCard: View {
     }
 
     private var intentLabel: String {
-        if let event = visitor.event { return event.kind.title }
+        if let event = visitor.event { return event.scene?.title ?? event.kind.title }
         return switch visitor.intent {
         case .buy: "WANTS TO BUY"
         case .trade: "WANTS TO TRADE"

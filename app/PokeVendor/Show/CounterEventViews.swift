@@ -20,6 +20,7 @@ struct CounterEventPanel: View {
             case .tradeUp: tradeUp
             case .tradeIn: tradeIn
             case .pullRequest: pullRequest
+            case .scene: scene
             }
         }
         .padding(10)
@@ -100,6 +101,18 @@ struct CounterEventPanel: View {
             hint("The item leaves the shelf for up to \(Balance.holdDays) days. If they come back, they pay the rest. If they do not, you keep the deposit, and the item goes back on sale.")
             pass("Full price only")
         }
+    }
+
+    /// A counter scene (docs/67): the items it is about, its choices, and a hint about the risks.
+    @ViewBuilder private var scene: some View {
+        header("WHAT DO YOU DO?")
+        if let item = event.item, event.scene != .tournamentRush || event.wants.isEmpty { ItemLine(item: item) }
+        ForEach(event.wants) { ItemLine(item: $0) }
+        if let goods = event.goods { cardRow(goods, market: event.market) }
+        ForEach(session.sceneChoices) { choice in
+            wide(choice.title, primary: choice.primary, tint: choice.warn ? Theme.orange : Theme.cyan) { session.answerScene(choice.id) }
+        }
+        hint(session.sceneHint)
     }
 
     @ViewBuilder private var shoplifter: some View {

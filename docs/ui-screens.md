@@ -134,7 +134,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `sheet-UnboxView-61` | PromoInfoSheet | `Rip/UnboxView.swift:61` | Call site sheet. | `-uifx rich -uisheet promoInfo` |
 | `sheet-CollectionBuyViews-108` | CollectionTradeSheet | `Show/CollectionBuyViews.swift:108` | Call site sheet. | `-uifx rich -uishow collection; tap:Offer a trade from your table` |
 | `sheet-CollectionBuyViews-333` | EbayLotSheet | `Show/CollectionBuyViews.swift:333` | Call site sheet. | `-uifx rich -uiroute store:ebay -openlot` |
-| `sheet-CounterEventViews-288` | AskContactSheet | `Show/CounterEventViews.swift:288` | Call site sheet. Same screen as `sheet-MessagesView-167`. | `-uifx rich -uistate contacts -uisheet askContact. Same screen as `sheet-MessagesView-167`.` |
+| `sheet-CounterEventViews-301` | AskContactSheet | `Show/CounterEventViews.swift:301` | Call site sheet. Same screen as `sheet-MessagesView-167`. | `-uifx rich -uistate contacts -uisheet askContact. Same screen as `sheet-MessagesView-167`.` |
 | `sheet-GoodsDetailSheet-220` | GoodsDetailSheet | `Show/GoodsDetailSheet.swift:220` | Call site sheet. | `-uifx rich -uishow sell; tapat:0.5,0.36` |
 | `sheet-ShowDayView-64` | MysteryRevealView | `Show/ShowDayView.swift:64` | Call site sheet. | `-uifx rich -uishow mystery` |
 | `sheet-ShowFloorStage-76` | GradingBoothSheet | `Show/ShowFloorStage.swift:76` | Call site sheet. | `-uifx rich -uishow floor; tap:~PSA grading booth` |
@@ -223,7 +223,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `overlay-receipt` | Sale receipts | `Inventory/SaleReceiptView.swift:223` | Three sales | `-receipt` |
 | `overlay-receipt-loss` | Sale receipts, loss | `Inventory/SaleReceiptView.swift:223` | Three sales at a loss | `-receipt loss` |
 
-## Extra states (rip, show, stream stages) (43)
+## Extra states (rip, show, stream stages) (44)
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
@@ -251,6 +251,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `state-back-room` | Back room, items moved in | `Hub/BackRoomView.swift:5` | A store with the back room shelving, the player at the store, items in the back room | `-uifx store -uistate backroomstock -uiroute backroom` |
 | `state-stock-from-storage` | Stock the shelves, items in the storage unit | `Hub/CardStoreView.swift:917` | A store and a storage unit with sealed items, no visit today | `-uifx store -uistate storedstock -uisheet stockShelves` |
 | `state-counter` | Store counter | `Show/ShowDayView.swift:5` | Store counter, open | `-uifx store -uishow counter` |
+| `state-counter-scene` | Store counter, a scene | `Model/CounterScenes.swift:8` | Store counter, the two-items scene (docs/67) | `-uifx store -uishow counter -scene twoItems` |
 | `state-counter-seller` | Store counter, a seller | `Show/ShowDayView.swift:5` | Store counter, a seller seated | `-uifx store -uishow package` |
 | `state-stream-pick-show` | Stream picker, show | `Stream/StreamView.swift:57` | A live stream with items | `-uifx rich -uistream; tap:Show a card` |
 | `state-stream-pick-giveaway` | Stream picker, giveaway | `Stream/StreamView.swift:57` | A live stream with items | `-uifx rich -uistream; tap:Give away` |

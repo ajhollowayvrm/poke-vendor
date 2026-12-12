@@ -114,6 +114,8 @@ struct ShowDayView: View {
             let args = ProcessInfo.processInfo.arguments
             if args.contains("floor") { session.walkFloor() }
             for kind in ["seller", "trader", "naive", "collection", "advice", "gift", "packrip", "return", "order", "hold", "shoplifter", "pricecheck", "tradeup", "tradein"] where args.contains(kind) { session.debugVisitor(kind) }
+            // `-scene twoItems`: a counter scene (docs/67).
+            if let i = args.firstIndex(of: "-scene"), i + 1 < args.count { session.debugVisitor("scene:" + args[i + 1]) }
             if args.contains("buysealed"), let v = session.vendors.first(where: { $0.kind == .gameShop }),
                let item = v.items.first(where: { if case .sealed(let p) = $0.goods { return p.market < 80 }; return false }) {
                 session.walkFloor()

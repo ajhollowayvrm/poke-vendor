@@ -328,6 +328,8 @@ state("state-back-room", "Back room, items moved in", "Hub/BackRoomView.swift", 
 state("state-stock-from-storage", "Stock the shelves, items in the storage unit", "Hub/CardStoreView.swift", "struct StockShelvesSheet",
       "A store and a storage unit with sealed items, no visit today", ["-uifx", "store", "-uistate", "storedstock", "-uisheet", "stockShelves"], wait=4)
 state("state-counter", "Store counter", "Show/ShowDayView.swift", "struct ShowDayView", "Store counter, open", ["-uifx", "store", "-uishow", "counter"], wait=4)
+state("state-counter-scene", "Store counter, a scene", "Model/CounterScenes.swift", "enum CounterScene", "Store counter, the two-items scene (docs/67)",
+      ["-uifx", "store", "-uishow", "counter", "-scene", "twoItems"], wait=4)
 state("state-counter-seller", "Store counter, a seller", "Show/ShowDayView.swift", "struct ShowDayView", "Store counter, a seller seated", ["-uifx", "store", "-uishow", "package"], wait=4)
 for k, step in [("show", "Show a card"), ("giveaway", "Give away"), ("rip", "Rip"), ("auction", "~Auction"), ("buynow", "~Buy now")]:
     state(f"state-stream-pick-{k}", f"Stream picker, {k}", "Stream/StreamView.swift", "StreamPickSheet", "A live stream with items",
@@ -385,6 +387,7 @@ except FileNotFoundError:
     pass
 
 EXPECT = {
+    "state-counter-scene": "~CAN ONLY GET ONE",
     "state-rip-pack-sealed": "rip:sealed", "state-rip-pack-opening": "rip:open", "state-rip-pack-summary": "*:summary",
     "state-rip-god-opening": "rip:open", "state-rip-god-summary": "*:summary", "state-rip-hits": "*Hits only. One swipe",
     "state-rip-etb": "~PROMO CARD", "state-rip-live": "LIVE",

@@ -28,6 +28,7 @@
 		0B3C36D61F4A2B88E17758D1 /* Supplies.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20D2A072C747DEAB8413196A /* Supplies.swift */; };
 		0B64F9CA51E7C74EBA58A377 /* gym-challenge-1st-edition.json in Resources */ = {isa = PBXBuildFile; fileRef = AB1C957636EDC5EFEE0853E3 /* gym-challenge-1st-edition.json */; };
 		0B6CE3F969776442C748F954 /* StoreGrowthViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 062B034B3D8890FD6A19F10F /* StoreGrowthViews.swift */; };
+		0B7E0EEA6676DBEB650884CE /* CounterScenes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC864EB8D13CB02A17582033 /* CounterScenes.swift */; };
 		0C4343AE15D1C4DD4B064E5F /* dragon.json in Resources */ = {isa = PBXBuildFile; fileRef = 0F522C90FE86AD311AB076F5 /* dragon.json */; };
 		0C82F670681D63A54F1B9426 /* Travel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2FEE93EA960D45592596386 /* Travel.swift */; };
 		0CFAD014F3343BA39A16ABE0 /* SaleProblems.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCC08691AB0384D342F8CF4F /* SaleProblems.swift */; };
@@ -728,6 +729,7 @@
 		B94C2A18AD36B6E10D7EE47A /* FavorsBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavorsBox.swift; sourceTree = "<group>"; };
 		BAF60357FA4FAA72BFA22BAB /* CreditCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreditCard.swift; sourceTree = "<group>"; };
 		BC815F3A92A7F2CFF7E7BF36 /* platinum.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = platinum.json; sourceTree = "<group>"; };
+		BC864EB8D13CB02A17582033 /* CounterScenes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CounterScenes.swift; sourceTree = "<group>"; };
 		BCBC0A3F8F99FFC559E3BBC3 /* secret-wonders.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "secret-wonders.json"; sourceTree = "<group>"; };
 		BCFB88631EA718ED0E77E2CE /* roaring-skies.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "roaring-skies.json"; sourceTree = "<group>"; };
 		BD567FF6A1AB5571EA47AA26 /* aquapolis.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = aquapolis.json; sourceTree = "<group>"; };
@@ -1127,6 +1129,7 @@
 				B817247505D57EEF3CC9D407 /* CoolStuff.swift */,
 				FF100F010E5835C802FAC78D /* CounterEvents.swift */,
 				4755B9D1944633247C22C671 /* Counterfeits.swift */,
+				BC864EB8D13CB02A17582033 /* CounterScenes.swift */,
 				BAF60357FA4FAA72BFA22BAB /* CreditCard.swift */,
 				F93E91BC33F28004C994B1EE /* Debt.swift */,
 				B2A2161EBCFC3FDB377E3840 /* DeliveryJob.swift */,
@@ -1694,6 +1697,7 @@
 				B489826F9B5B9738E56B0915 /* CoolStuff.swift in Sources */,
 				A4A382AAD48458F412CD9312 /* CounterEventViews.swift in Sources */,
 				1760B48C9A91D05FFCC38ADC /* CounterEvents.swift in Sources */,
+				0B7E0EEA6676DBEB650884CE /* CounterScenes.swift in Sources */,
 				EDECE585BE210F65109E48BD /* Counterfeits.swift in Sources */,
 				CBF687697449D7F80AE6D64D /* CreditCard.swift in Sources */,
 				8C190C529EDF9E2919F7750F /* CreditCardViews.swift in Sources */,
