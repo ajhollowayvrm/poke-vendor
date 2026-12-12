@@ -11,8 +11,8 @@ Code: `Hub/HubView.swift` (`tiles`, `HubWeekBox`, `HubMoneyRows`), `Hub/FinanceV
 
 ## The hub (option B)
 
-- Three tiles: **Net worth** (with the change since yesterday), **Cash** (checking, the business account, and savings,
-  with "You $58.6K · Biz $3.0K"), and **Stock** (the stock at market, with the store's part).
+- **Net worth** on a full-width tile with a large number (with the change since yesterday). Then **Cash** (checking, the business account, and savings,
+  with "You $58.6K · Biz $3.0K"), and **Stock** (the stock at market, with the store's part) share one row. AJ asked for bigger tiles, because a store's amounts grow.
 - **The last 7 days**: one bar for the change in net worth on each End Day. A loss is orange. The bars fill in after each
   End Day. End Day records the net worth (`worthHistory`, the last 28 days).
 - One box: **You owe**, the **next bill** with its day, **Sales today**, and **All finances ›**.

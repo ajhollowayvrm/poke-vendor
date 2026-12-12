@@ -828,11 +828,12 @@ struct HubView: View {
             : store.savingsTotal >= 0.01 ? "Saved \(shortMoney(store.savingsTotal))" : "Checking"
         let stockSplit = store.cardStore != nil ? "Store \(shortMoney(store.storeStockWorth))" : "PC \(shortMoney(store.seenCollectionValue))"
         return VStack(spacing: 8) {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
-                Tile(label: "Net worth", value: value("Net worth"),
-                     detail: change.map { "\($0 >= 0 ? "+" : "")\(shortMoney($0)) yesterday" } ?? "Less what you owe", compact: true) { nav.zoom(to: .wallet) }
-                Tile(label: "Cash", value: value("Cash"), detail: cashSplit, compact: true) { nav.zoom(to: .wallet) }
-                Tile(label: "Stock", value: value("Stock"), detail: stockSplit, compact: true) { nav.zoom(to: .inventory(.sealed)) }
+            // The net worth gets the full width, and cash and stock share a row: the amounts grow with a store.
+            Tile(label: "Net worth", value: value("Net worth"),
+                 detail: change.map { "\(signedMoney($0)) yesterday" } ?? "Less what you owe", hero: true) { nav.zoom(to: .wallet) }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 2), spacing: 8) {
+                Tile(label: "Cash", value: value("Cash"), detail: cashSplit) { nav.zoom(to: .wallet) }
+                Tile(label: "Stock", value: value("Stock"), detail: stockSplit) { nav.zoom(to: .inventory(.sealed)) }
             }
             HubWeekBox()
             HubMoneyRows()
@@ -1245,6 +1246,8 @@ struct Tile: View {
     let detail: String
     /// Three tiles in a row: a smaller value and less padding.
     var compact = false
+    /// A full-width tile with a large value: the net worth on the hub (docs/68).
+    var hero = false
     let action: (() -> Void)?
 
     var body: some View {
@@ -1258,7 +1261,7 @@ struct Tile: View {
                     .kerning(0.8)
                     .foregroundStyle(Theme.muted)
                 Text(value)
-                    .font(.system(size: compact ? 15 : 18, weight: .semibold).value(value))
+                    .font(.system(size: hero ? 28 : compact ? 15 : 18, weight: .semibold).value(value))
                     .foregroundStyle(action == nil ? Theme.muted : Theme.text)
                     .lineLimit(1)
                     .minimumScaleFactor(compact ? 0.55 : 0.7)
