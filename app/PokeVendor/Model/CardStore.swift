@@ -808,7 +808,7 @@ extension GameStore {
         }
         s.counterHours = worked
         var record = s.history.last?.day == data.day ? s.history.removeLast() : StoreDay(day: data.day)
-        record.customers += session.sold.count + session.bought.count + session.trades.count + session.walkedAway
+        record.customers += max(0, session.sold.count + session.bought.count + session.trades.count + session.walkedAway + session.customerAdjust)
         record.sold += session.sold.count
         record.revenue += session.soldTotal
         s.history.append(record)

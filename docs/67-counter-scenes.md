@@ -49,3 +49,14 @@ Each row: the line, the hidden fact and its tell, the choices, and the results.
 
 - No scene on clerk days, at shows, or at a meet.
 - No scene changes a price rule of the store.
+## As built (review fixes, 2026-12-12)
+
+- A scene sale goes through the same steps as a buyer's sale: the payment roll (fees, walks, scams), the fake record,
+  the deal record, and the regular's standing. All the sales of one scene are one payment.
+- A scene counts as one customer in the store's day, whatever it sold.
+- A scene comes back from the visitor roll at once, so a regular's name never replaces the names in its lines. The
+  regular waits for the next visitor.
+- No scene offers a known fake. The visitor card of the scalper shows the same type for a reseller and a collector.
+- The rush offers only copies of the same print. A PC card that a loan loses has its own log line.
+- A scene whose items left the table (a resumed visit) ends with no effect.
+- The new player and the parent scenes pick their products when the scene starts, and the panel shows them.

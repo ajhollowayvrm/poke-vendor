@@ -61,7 +61,8 @@ extension ShowSession {
         return nil
     }
 
-    private func sellable(_ item: ShowItem) -> Bool { !item.pc && !item.showcase && !item.isCase }
+    /// An item that a scene can be about: not in the PC or the showcase, not a case, and not a known fake.
+    private func sellable(_ item: ShowItem) -> Bool { !item.pc && !item.showcase && !item.isCase && !item.fakeKnown }
 
     /// The scene of one kind, or nil when the table has nothing for it.
     func makeScene(_ scene: CounterScene) -> Visitor? {
@@ -102,7 +103,8 @@ extension ShowSession {
             guard let (_, units) = byProduct.filter({ $0.value.count >= 2 }).randomElement() else { return nil }
             e.wants = units
             e.honest = chance(0.3)          // honest: a real collector
-            type = e.honest ? .sealedCollector : .flipper
+            // One type for both, so the visitor card does not give the answer away.
+            type = .sealedCollector
             let tell = chance(e.honest ? 0.2 : 0.7)
             line = "I'll take every \(units[0].name) you have. All \(units.count)." + (tell ? " (Their phone shows a list of sold prices.)" : "")
         case .slabSwap:
@@ -116,22 +118,30 @@ extension ShowSession {
             guard let fave = items.filter({ $0.kind == .card && !$0.graded && asking($0) <= 20 }).randomElement() else { return nil }
             e.item = fave
             e.budget = max(asking(fave), [15.0, 20, 25].randomElement() ?? 20)
+            if let pack = items.filter({ $0.isLoosePack && asking($0) <= e.budget }).randomElement() { e.wants = [pack] }
             type = .kid
             line = "My kid loves \(fave.name). We have about \(money(e.budget)). What do you have?"
         case .newPlayer:
-            guard items.contains(where: { $0.kind == .sealed }) else { return nil }
+            let big = items.filter { $0.kind == .sealed && asking($0) >= 50 }.min { asking($0) < asking($1) }
+            let small = items.filter { $0.kind == .sealed && asking($0) < 25 }.max { asking($0) < asking($1) }
+            guard big != nil || small != nil else { return nil }
+            e.item = big
+            e.wants = small.map { [$0] } ?? []
             e.honest = chance(0.5)          // honest: they stay with the game
             type = .player
             line = "I want to start playing Pokémon. What should I get?"
         case .isItReal:
             guard let item = items.filter({ $0.kind == .card && asking($0) >= 40 }).randomElement() else { return nil }
             e.item = item
-            e.honest = item.fake == nil || item.fakeKnown
+            e.honest = item.fake == nil
             line = "How do I know the \(item.name) is real? I got burned online last month."
         case .tournamentRush:
             guard let card = items.filter({ $0.kind == .card && !$0.graded && asking($0) <= 40 }).randomElement() else { return nil }
             e.item = card
-            e.wants = items.filter { $0.name == card.name && $0.kind == .card && !$0.graded }
+            // The same print: the name, the set, and the line (rarity and variant), not every card of the Pokémon.
+            e.wants = items.filter { $0.name == card.name && $0.setSlug == card.setSlug && $0.detail == card.detail && $0.kind == .card && !$0.graded }
+            e.pcCopy = store.data.raw.first { $0.pc && $0.status == nil && $0.print.name == card.name && $0.setSlug == card.setSlug
+                && $0.print.listLine($0.setSlug) == card.detail }?.id
             type = .player
             line = "I need \(e.wants.count > 1 ? "\(e.wants.count) copies of " : "")\(card.name) for a tournament tonight. Can you help me?"
         case .streamer:
@@ -202,7 +212,7 @@ extension ShowSession {
                     SceneChoice(id: "glass", title: "Through the glass only", warn: true)]
         case .parentKid:
             var c: [SceneChoice] = []
-            if table.contains(where: { sellable($0) && $0.isLoosePack && asking($0) <= e.budget }) { c.append(SceneChoice(id: "pack", title: "Sell a pack")) }
+            if let pack = e.wants.first { c.append(SceneChoice(id: "pack", title: "Sell a pack ·\u{00A0}\(money(asking(pack)))")) }
             if let fave = e.item { c.append(SceneChoice(id: "fave", title: "Find a \(fave.name) card ·\u{00A0}\(money(asking(fave)))", primary: true)) }
             if store.data.bulk.contains(where: { !$0.cards.isEmpty && $0.shipOrder == nil }) {
                 c.append(SceneChoice(id: "bulk", title: "Add a free bulk card"))
@@ -210,8 +220,8 @@ extension ShowSession {
             return c
         case .newPlayer:
             var c: [SceneChoice] = []
-            if sceneBig != nil { c.append(SceneChoice(id: "big", title: "Sell a big product")) }
-            if sceneSmall != nil { c.append(SceneChoice(id: "small", title: "Sell something small", primary: true)) }
+            if let big = e.item { c.append(SceneChoice(id: "big", title: "Sell the \(big.name) ·\u{00A0}\(money(asking(big)))")) }
+            if let small = e.wants.first { c.append(SceneChoice(id: "small", title: "Sell the \(small.name) ·\u{00A0}\(money(asking(small)))", primary: true)) }
             c.append(SceneChoice(id: "league", title: "Invite them to league night"))
             return c
         case .isItReal:
@@ -221,7 +231,7 @@ extension ShowSession {
         case .tournamentRush:
             var c = [SceneChoice(id: "rush", title: "Rush price ·\u{00A0}\(money(e.wants.reduce(0) { $0 + Self.round(asking($1) * Balance.sceneRushPremium) }))"),
                      SceneChoice(id: "contact", title: "Call a contact ·\u{00A0}10 min", primary: true)]
-            if scenePCCopy != nil { c.append(SceneChoice(id: "lend", title: "Lend one from your PC")) }
+            if e.pcCopy.flatMap({ store.card($0) }) != nil { c.append(SceneChoice(id: "lend", title: "Lend one from your PC")) }
             return c
         case .streamer:
             return [SceneChoice(id: "check", title: "Check their account ·\u{00A0}5 min", primary: true),
@@ -266,29 +276,27 @@ extension ShowSession {
         asking(a) / max(0.01, a.market) <= asking(b) / max(0.01, b.market) ? a : b
     }
 
-    private var sceneBig: ShowItem? {
-        table.filter { sellable($0) && $0.kind == .sealed && asking($0) >= 50 }.min { asking($0) < asking($1) }
-    }
-
-    private var sceneSmall: ShowItem? {
-        table.filter { sellable($0) && $0.kind == .sealed && asking($0) < 25 }.max { asking($0) < asking($1) }
-    }
-
-    private var scenePCCopy: OwnedCard? {
-        guard let name = current?.event?.item?.name else { return nil }
-        return store.data.raw.first { $0.pc && $0.print.name == name && $0.status == nil }
-    }
-
     // MARK: - The answers
 
     /// Runs one answer of the scene. `id` is a `SceneChoice` id.
     func answerScene(_ id: String) {
         guard let v = current, let e = v.event, let scene = e.scene else { return }
         func chance(_ p: Double) -> Bool { Double.random(in: 0..<1) < p }
-        func sell(_ item: ShowItem, _ price: Double? = nil) {
-            guard table.contains(where: { $0.id == item.id }) else { return }
-            sellTableItem(item, price: price ?? asking(item))
+        // A visit that resumed can miss a scene item that sold or moved meanwhile. The scene then ends.
+        let needed = ([e.item].compactMap { $0 } + e.wants)
+        if !needed.isEmpty, !needed.allSatisfy({ one in table.contains { $0.id == one.id } }) {
+            note = "\(v.name) looked for the \(needed[0].name), but it is gone now. They left."
+            customerAdjust += 1
+            finish(minutes: 2)
+            return
         }
+        // The sales of the scene go through one payment at the end (`sceneSale`).
+        var sales: [(item: ShowItem, price: Double)] = []
+        func sell(_ item: ShowItem, _ price: Double? = nil) {
+            guard table.contains(where: { $0.id == item.id }), !sales.contains(where: { $0.item.id == item.id }) else { return }
+            sales.append((item, price ?? asking(item)))
+        }
+        let countBefore = sold.count + bought.count
         var minutes = Double.random(in: 3...6)
         switch (scene, id) {
         // 1. Two items, one budget.
@@ -345,7 +353,7 @@ extension ShowSession {
                 sell(item)
                 note = "\(v.name) listened, and bought it at your price."
             } else {
-                store.counterReview(3, "Prices are higher than online.")
+                if e.honest { store.counterReview(3, "Prices are higher than online.") }
                 note = "\(v.name) left to buy it online."
             }
         case (.cheaperOnline, "no"):
@@ -426,7 +434,7 @@ extension ShowSession {
             }
         // 6. The parent and the kid.
         case (.parentKid, "pack"):
-            guard let pack = table.filter({ sellable($0) && $0.isLoosePack && asking($0) <= e.budget }).randomElement() else { return }
+            guard let pack = e.wants.first else { return }
             sell(pack)
             store.nudgeLoyalty(0.5)
             note = "The kid tore the pack open at the counter."
@@ -440,9 +448,11 @@ extension ShowSession {
         case (.parentKid, "bulk"):
             if let i = store.data.bulk.firstIndex(where: { !$0.cards.isEmpty && $0.shipOrder == nil }) {
                 let given = store.data.bulk[i].cards.removeLast()
+                // A bulk group with no cards left goes, the same as on the other paths.
+                if store.data.bulk[i].cards.isEmpty { store.data.bulk.remove(at: i) }
                 note = "You gave the kid a free \(given.name)."
             }
-            if let pack = table.filter({ sellable($0) && $0.isLoosePack && asking($0) <= e.budget }).randomElement() {
+            if let pack = e.wants.first {
                 sell(pack)
                 note = (note ?? "") + " The parent bought a pack too."
             }
@@ -450,12 +460,12 @@ extension ShowSession {
             if chance(0.3) { store.counterReview(5, "The owner gave my kid a free card. We'll be back.") }
         // 7. The new player.
         case (.newPlayer, "big"):
-            guard let big = sceneBig else { return }
+            guard let big = e.item else { return }
             sell(big)
             if !e.honest { store.nudgeLoyalty(-1) }
             note = e.honest ? "\(v.name) bought the \(big.name), and asked about events." : "\(v.name) bought the \(big.name). It looked like a lot for a first day."
         case (.newPlayer, "small"):
-            guard let small = sceneSmall else { return }
+            guard let small = e.wants.first else { return }
             sell(small)
             store.nudgeLoyalty(1.5)
             note = "\(v.name) bought the \(small.name), and asked when league night is."
@@ -512,10 +522,10 @@ extension ShowSession {
             store.nudgeLoyalty(1.5)
             note = "You made a call. A friend can meet \(v.name) before the tournament."
         case (.tournamentRush, "lend"):
-            guard let copy = scenePCCopy else { return }
+            guard let copyID = e.pcCopy, let copy = store.card(copyID) else { return }
             store.nudgeLoyalty(3)
             if chance(0.1) {
-                store.loseToScam(copy.id, name: copy.print.name, venue: venue.name)
+                store.loseLentCard(copy.id, to: v.name)
                 note = "You lent \(v.name) your \(copy.print.name). It never came back."
             } else {
                 note = "You lent \(v.name) your \(copy.print.name). They brought it back the next day with a thank-you note."
@@ -602,6 +612,61 @@ extension ShowSession {
         default:
             return
         }
+        if !sales.isEmpty, !sceneSale(sales, v) {
+            // The payment failed: the buyer walked, or the payment was a scam. `sceneSale` set the note.
+            minutes = .random(in: 6...12)
+        }
+        // A scene counts as one customer in the store's day, whatever it sold (`customerAdjust`).
+        customerAdjust += 1 - (sold.count + bought.count - countBefore)
         finish(minutes: minutes)
+    }
+
+    /// The sales of a scene, through the same steps as a buyer's sale (`accept`): the payment roll, the fake record,
+    /// the deal record, and the regular's standing. Returns false when the payment fails.
+    private func sceneSale(_ sales: [(item: ShowItem, price: Double)], _ v: Visitor) -> Bool {
+        let total = sales.reduce(0) { $0 + $1.price }
+        let names = sales.map(\.item.name).joined(separator: " and ")
+        let pay = store.rollPayment(price: total, contactID: v.contactID, atStore: true, buyer: v.name)
+        if pay.walked || pay.scam {
+            if pay.scam {
+                for one in sales { store.loseToScam(one.item.id, name: one.item.name, venue: venue.name) }
+                removeFromTable(Set(sales.map(\.item.id)))
+            } else {
+                recordWalkAway()
+            }
+            note = pay.line
+            return false
+        }
+        for one in sales {
+            store.sellAtShow(one.item, price: one.price, at: venue.name, method: pay.method)
+            recordSceneSold(one.item, price: one.price)
+            if let fake = one.item.fake {
+                store.recordBadSale(item: one.item.name, channel: venue.name, price: one.price, fake: fake, known: one.item.fakeKnown,
+                                    refunds: pay.refundsFakes, contactID: v.contactID, sealed: one.item.kind == .sealed)
+            }
+        }
+        store.settlePayment(pay, item: names, venue: venue.name, price: total)
+        if !pay.line.isEmpty { note = (note.map { $0 + " " } ?? "") + pay.line }
+        let market = sales.reduce(0) { $0 + $1.item.market }
+        store.recordDeal(v.contactID, what: "Sold them \(names)", price: total, market: market, slug: sales[0].item.setSlug, scored: true,
+                         playerSells: true)
+        store.fillWants(contactID: v.contactID, items: sales.map(\.item), price: total, market: market)
+        maybePromote(v, points: 12)
+        return true
+    }
+}
+
+@MainActor
+extension GameStore {
+    /// A PC card that the player lent at the counter did not come back (docs/67, the tournament rush). Its cost is a
+    /// loss, the same as a scam, but the log says what happened.
+    func loseLentCard(_ id: UUID, to name: String) {
+        guard let card = card(id) else { return }
+        let paid = card.paid ?? 0
+        data.raw.removeAll { $0.id == id }
+        data.slabs.removeAll { $0.id == id }
+        data.openedPaid += paid
+        log("Lent \(card.print.name) to \(name) at the counter. It did not come back.")
+        save()
     }
 }

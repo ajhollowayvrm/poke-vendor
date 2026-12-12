@@ -155,8 +155,13 @@ extension GameStore {
         return (raw * 100).rounded() / 100
     }
 
+    /// Tests only: every payment is plain cash, with no fee, walk, or scam.
+    nonisolated(unsafe) static var plainPayments = false
+
     /// Rolls how a buyer pays for a sale at a face-to-face spot: a table, the counter, or a meetup.
     func rollPayment(price: Double, contactID: String?, atStore: Bool, buyer: String) -> PaymentResult {
+        // Tests that check exact sales turn off the payment rolls: every buyer pays cash.
+        if Self.plainPayments { return PaymentResult(method: .cash) }
         let policy = paymentPolicy
         let roll = Double.random(in: 0..<1)
         var preferred = PaymentMethod.cash

@@ -148,6 +148,8 @@ struct CounterEvent: Codable {
     /// A counter scene: which one, and the second customer of a line (docs/67).
     var scene: CounterScene?
     var other: String?
+    /// The PC copy that the tournament rush can lend, found when the scene starts.
+    var pcCopy: UUID?
 
     var goods: VendorGoods? {
         guard let print else { return nil }
@@ -190,7 +192,8 @@ extension ShowSession {
     /// A visitor with a job for the player, at the player's store only. Nil when the roll finds nothing that fits.
     func makeCounterEvent() -> Visitor? {
         guard venue.kind == .store else { return nil }
-        let kinds = CounterEventKind.allCases
+        // A scene has weight 0: it comes from a buyer (docs/67), so the roll leaves it out.
+        let kinds = CounterEventKind.allCases.filter { $0.weight > 0 }
         var roll = Double.random(in: 0..<kinds.reduce(0) { $0 + $1.weight })
         var kind = kinds[kinds.count - 1]
         for k in kinds {

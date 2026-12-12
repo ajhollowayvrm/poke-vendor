@@ -6881,8 +6881,17 @@ final class GameTests {
         store.stockStore(Set(pick.cards.map(\.id) + pick.sealed.map(\.id)))
         store.data.hour = 12
         GameStore.registerOff = true
-        defer { GameStore.registerOff = false }
+        GameStore.plainPayments = true
+        defer { GameStore.registerOff = false; GameStore.plainPayments = false }
+        // A known fake on the shelf: no scene may offer it.
+        let fakeID = store.data.raw.first { GameStore.isInStore($0.status) && $0.market > 40 }?.id
+        if let i = store.data.raw.firstIndex(where: { $0.id == fakeID }) {
+            store.data.raw[i].fake = .bootleg
+            store.data.raw[i].fakeKnown = true
+        }
         guard let session = store.startCounter() else { return check(false, "scenes: no counter session") }
+        check(fakeID != nil && (0..<40).allSatisfy { _ in session.makeScene(.isItReal)?.event?.item?.id != fakeID },
+              "scenes: a known fake seated the authenticity scene")
         func seat(_ scene: CounterScene, honest: Bool? = nil) -> Visitor? {
             for _ in 0..<20 {
                 if var v = session.makeScene(scene) {
@@ -6915,6 +6924,17 @@ final class GameTests {
             session.answerScene("first")
             check(!session.table.contains { $0.id == a.id || $0.id == b.id }, "scenes: serving the hurried one first did not sell both")
         } else { check(false, "scenes: no line") }
+        // The hurried one waits: only the first item sells.
+        if let v = seat(.lineForms, honest: false), let a = v.event?.item, let b = v.event?.wants.first {
+            session.answerScene("first")
+            check(!session.table.contains { $0.id == a.id } && session.table.contains { $0.id == b.id }, "scenes: the hurried one who waited still bought")
+        } else { check(false, "scenes: no second line") }
+        // The rush offers only copies of the same print.
+        if let v = seat(.tournamentRush), let card = v.event?.item {
+            check(v.event?.wants.allSatisfy { $0.name == card.name && $0.setSlug == card.setSlug && $0.detail == card.detail } == true,
+                  "scenes: the rush offers cards that are not the same print")
+            session.decline()
+        } else { check(false, "scenes: no rush") }
         // A guaranteed fake comes back: the card is gone and no money comes in.
         if var v = session.makeScene(.isItReal), let item = v.event?.item {
             v.event?.honest = false
@@ -6924,10 +6944,12 @@ final class GameTests {
             check(store.card(item.id) == nil && abs(store.businessCash - biz) < 0.01, "scenes: a guaranteed fake paid or stayed")
         } else { check(false, "scenes: no authenticity scene") }
         // A raw buy adds their card and costs the price.
-        if seat(.shouldIGrade) != nil {
-            let raw = store.data.raw.count
+        if let v = seat(.shouldIGrade), let market = v.event?.market {
+            let raw = store.data.raw.count, money = store.data.cash + store.businessCash
             session.answerScene("buy")
-            check(store.data.raw.count == raw + 1, "scenes: the raw buy did not add the card")
+            let price = ShowSession.round(market * Balance.sceneBuyRaw)
+            check(store.data.raw.count == raw + 1 && abs(money - (store.data.cash + store.businessCash) - price) < 0.01,
+                  "scenes: the raw buy did not add the card for its price")
         } else { check(false, "scenes: no grading question") }
     }
 
@@ -10678,6 +10700,14 @@ final class GameTests {
         while session.phase != .summary, steps < 60 {
             steps += 1
             if let v = session.current {
+                // A counter scene takes its first answer. Another counter event has no buy to accept: it passes.
+                if v.event?.scene != nil, let first = session.sceneChoices.first {
+                    session.answerScene(first.id)
+                    continue
+                } else if v.event != nil, v.intent == .buy {
+                    session.decline()
+                    continue
+                }
                 switch v.intent {
                 case .buy: session.accept()
                 case .trade: session.proposeTrade(valuing: 100)

@@ -1138,6 +1138,9 @@ final class ShowSession {
     /// The value of each trade, by the place of its line in `trades`. Nil for a trade from a save before values.
     private(set) var tradeValues: [TradeValue?] = []
     private(set) var walkedAway = 0
+    /// The store's customer count for counter scenes (docs/67): +1 for each scene, less the items it sold, so a scene
+    /// counts as one customer whatever it sold.
+    var customerAdjust = 0
     /// Buyers who found nothing for them, and regulars who passed on stale stock (docs/29-packing-and-crowds.md).
     private(set) var foundNothing = 0
     private(set) var stalePassed = 0
@@ -1284,6 +1287,7 @@ final class ShowSession {
         trades = x.trades
         tradeValues = x.tradeValues ?? Array(repeating: nil, count: x.trades.count)
         walkedAway = x.walkedAway
+        customerAdjust = x.customerAdjust ?? 0
         foundNothing = x.foundNothing
         stalePassed = x.stalePassed
         pcPassed = x.pcPassed
@@ -1314,7 +1318,7 @@ final class ShowSession {
                             justBought: justBought, arrivals: arrivals, missed: missed,
                             sold: sold.map { .init(name: $0.name, price: $0.price, cost: $0.cost) },
                             bought: bought.map { .init(name: $0.name, price: $0.price) }, trades: trades,
-                            walkedAway: walkedAway, foundNothing: foundNothing, stalePassed: stalePassed, pcPassed: pcPassed,
+                            walkedAway: walkedAway, customerAdjust: customerAdjust, foundNothing: foundNothing, stalePassed: stalePassed, pcPassed: pcPassed,
                             politePasses: politePasses, dealRep: dealRep, angryWalks: angryWalks, passedBy: passedBy,
                             opened: opened, awayMinutes: awayMinutes, theftRolled: theftRolled, theftLine: theftLine,
                             regulars: regulars, worn: worn, helper: helper, helperSales: helperSales, held: Array(held),
@@ -1796,9 +1800,14 @@ final class ShowSession {
             else if roll < sellers + (venue.kind == .store ? Balance.storeTradeShare : (1 - sellers) * venue.crowd.tradeShare),
                     let trader = makeTrader() { v = trader }
             else {
+                // At the store counter, about 1 buyer in 5 becomes a scene (docs/67-counter-scenes.md). A scene returns
+                // here, as a counter event does, so no regular's name replaces the names in its lines. The regular
+                // waits for the next visitor.
+                if venue.kind == .store, Double.random(in: 0..<1) < Balance.sceneShare, let scene = makeScene() {
+                    if let regularID { regulars.append(regularID) }
+                    return scene
+                }
                 v = makeBuyer(regular: regularID)
-                // At the store counter, about 1 buyer in 5 becomes a scene (docs/67-counter-scenes.md).
-                if venue.kind == .store, Double.random(in: 0..<1) < Balance.sceneShare, let scene = makeScene() { v = scene }
             }
         }
         guard var visitor = v else { return nil }
@@ -2997,6 +3006,14 @@ final class ShowSession {
         bring.remove(item.id)
     }
 
+    /// A sale that a counter scene already paid for (Model/CounterScenes.swift): the summary line, and the item leaves
+    /// the table.
+    func recordSceneSold(_ item: ShowItem, price: Double) {
+        sold.append((item.name, price, item.paid))
+        table.removeAll { $0.id == item.id }
+        bring.remove(item.id)
+    }
+
     /// Takes items off the table and out of the load, after a trade.
     func removeFromTable(_ ids: Set<UUID>) {
         table.removeAll { ids.contains($0.id) }
@@ -3536,6 +3553,7 @@ struct ShowSessionSnapshot: Codable {
     var bought: [Deal]
     var trades: [String]
     var walkedAway: Int
+    var customerAdjust: Int?
     var foundNothing: Int
     var stalePassed: Int
     var pcPassed: Int
