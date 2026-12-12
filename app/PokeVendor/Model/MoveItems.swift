@@ -17,7 +17,7 @@ enum MoveDest: String, CaseIterable, Identifiable, Hashable {
         case .home: "Home"
         case .floor: "Store floor"
         case .backRoom: "Store back room"
-        case .unit: "Storage unit"
+        case .unit: "Unit"
         case .packDisplay: "Pack display"
         }
     }
@@ -117,11 +117,11 @@ extension GameStore {
         var parts: [String] = []
         if needsUnitVisit(sources, to: dest) {
             let drive = driveNote(to: .storage)
-            parts.append("Unit visit · \(drive.isEmpty ? "" : "\(drive) + ")\(Int(Balance.storageVisitHours * 60)) min")
+            parts.append("Unit visit · \(drive.isEmpty ? "" : "\(drive), then ")\(Int(Balance.storageVisitHours * 60)) min at the unit")
         }
         if needsStoreStop(sources, to: dest) {
             let drive = driveNote(to: .ownStore)
-            parts.append("Stop at the store · \(drive.isEmpty ? "" : "\(drive) + ")\(Int(Balance.backRoomVisitHours * 60)) min")
+            parts.append("Stop at the store · \(drive.isEmpty ? "" : "\(drive), then ")\(Int(Balance.backRoomVisitHours * 60)) min at the store")
         }
         if !parts.isEmpty { return parts.joined(separator: ", then ") }
         if atStoreToday, dest == .backRoom || sources.contains(.backRoom) { return "You are at the store today, so no trip." }
@@ -150,8 +150,8 @@ extension GameStore {
             return nil
         case .backRoom:
             if !hasBackRoom { return "Your store needs a back room." }
-            // Store sealed on the floor stays store stock and takes no new space. Everything else needs room.
-            let need = moveSpace(ids.filter { !(isStoreStock($0) && sealedItem($0) != nil) && moveSource($0) != .backRoom })
+            // Every item that is not in the back room yet needs room there, store sealed from the floor too.
+            let need = moveSpace(ids.filter { moveSource($0) != .backRoom })
             return need > backRoomSpaceFree ? "The back room has room for \(backRoomSpaceFree) space\(backRoomSpaceFree == 1 ? "" : "s"). These need \(need)." : nil
         case .unit:
             let need = moveSpace(ids.filter { moveSource($0) != .unit })

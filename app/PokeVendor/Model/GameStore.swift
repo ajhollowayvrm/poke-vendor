@@ -546,8 +546,8 @@ final class GameStore {
             migrateSeries()
             // An old Pokémon master set challenge gets a real binder (Model/PokemonBinders.swift).
             migratePokemonBinders()
-            // An old hold leaves its status, and keeps its start price (docs/66, Part 5).
-            migrateHolds()
+            // Item repairs of the places (docs/66): an old hold leaves its status, and keeps its start price.
+            migrateItemsOnLoad()
         } else {
             data = GameData()
             startRun()

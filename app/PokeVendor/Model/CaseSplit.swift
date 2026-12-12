@@ -8,7 +8,8 @@ import Foundation
 extension GameStore {
     /// True for a case that the split can open: in the back room (store stock or the player's), with no online listing.
     func canSplitCase(_ item: SealedItem) -> Bool {
-        guard item.isCase, item.onlineListing == nil, hasBackRoom, !item.isMissing else { return false }
+        // A known fake never goes on the floor, the same as every other path to the shelf.
+        guard item.isCase, item.onlineListing == nil, hasBackRoom, !item.isMissing, !item.isKnownFake else { return false }
         return item.status == .stockroom || (Self.isInStore(item.status) && item.inBackRoom)
     }
 

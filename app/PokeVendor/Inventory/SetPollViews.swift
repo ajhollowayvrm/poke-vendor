@@ -10,7 +10,7 @@ struct SetPollRow: View {
         let polls = store.storePolls
         let summary: String = {
             guard let poll = polls.poll else { return "Ask customers which set to stock next" }
-            if store.pollRunning { return "Out at the counter · \(poll.total) vote\(poll.total == 1 ? "" : "s") so far" }
+            if store.pollRunning { return "Poll is out · \(poll.total) vote\(poll.total == 1 ? "" : "s") so far" }
             guard let top = poll.ranked.first else { return "The last poll got no votes" }
             return "Last poll: \(SetLibrary.set(top.slug).name) won · \(poll.total) votes"
         }()
@@ -57,20 +57,26 @@ struct SetPollView: View {
                 DetailBox(title: "Set poll") {
                     VStack(alignment: .leading, spacing: 10) {
                         if let poll = polls.poll {
-                            Text(store.pollRunning ? "Out at the counter · \(poll.endDay - store.day) day\(poll.endDay - store.day == 1 ? "" : "s") left · \(poll.total) votes"
+                            Text(store.pollRunning ? "Poll is out · ends on day \(poll.endDay) · \(poll.total) votes so far"
                                                    : "Ended on day \(poll.endDay) · \(poll.total) votes")
-                                .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                                .font(.subheadline.monospacedDigit()).foregroundStyle(Theme.text)
                             let ranked = poll.ranked
                             let top = max(1, ranked.first?.votes ?? 1)
+                            // One scan of the sealed items for every row.
+                            let statuses = store.pollStatuses(ranked.map(\.slug))
+                            let topTwo = Set(ranked.prefix(2).map(\.slug))
                             if ranked.isEmpty { Text("No votes yet.").font(.subheadline).foregroundStyle(Theme.muted) }
-                            ForEach(ranked, id: \.slug) { row in
-                                let status = store.pollStatus(row.slug)
+                            ForEach(Array(ranked.enumerated()), id: \.element.slug) { k, row in
+                                let status = statuses[row.slug] ?? ("", false, false)
+                                // Orange only where it calls for action: a top-2 set that is not out.
+                                let urgent = topTwo.contains(row.slug) && !status.onFloor
                                 VStack(alignment: .leading, spacing: 4) {
                                     HStack {
-                                        Text(SetLibrary.set(row.slug).name).font(.subheadline)
+                                        Text(SetLibrary.set(row.slug).name).font(.subheadline.weight(k == 0 ? .semibold : .regular))
+                                        if k == 0 { Text(store.pollRunning ? "LEADING" : "WON").font(.caption2.weight(.bold)).foregroundStyle(Theme.cyan) }
                                         if !poll.sets.contains(row.slug) { Text("WRITE-IN").font(.caption2.weight(.bold)).foregroundStyle(Theme.muted) }
                                         Spacer()
-                                        Text("\(row.votes)").font(.subheadline.monospacedDigit())
+                                        Text("\(row.votes) · \(poll.total > 0 ? row.votes * 100 / poll.total : 0)%").font(.subheadline.monospacedDigit())
                                     }
                                     GeometryReader { g in
                                         ZStack(alignment: .leading) {
@@ -80,18 +86,20 @@ struct SetPollView: View {
                                     }
                                     .frame(height: 6)
                                     Text(status.text).font(.caption)
-                                        .foregroundStyle(status.onFloor ? Theme.green : status.have ? Theme.text : Theme.orange)
+                                        .foregroundStyle(status.onFloor ? Theme.green : urgent ? Theme.orange : Theme.muted)
                                 }
                                 .accessibilityElement(children: .combine)
                             }
                         } else {
                             Text("No poll yet.").font(.subheadline).foregroundStyle(Theme.muted)
                         }
-                        Button { setup = true } label: {
-                            Text(store.pollRunning ? "A poll is out now" : "Put out a new poll · \(Balance.pollDays) days").frame(maxWidth: .infinity)
+                        // While a poll runs, the line above says when it ends. The button shows only when no poll runs.
+                        if !store.pollRunning {
+                            Button { setup = true } label: {
+                                Text("Put out a new poll · \(Balance.pollDays) days").frame(maxWidth: .infinity)
+                            }
+                            .primaryButton()
                         }
-                        .primaryButton()
-                        .disabled(store.pollRunning)
                         Text("A set from the top 2 on the floor within \(Balance.pollRewardDays) days after the poll gives a little loyalty.")
                             .font(.caption).foregroundStyle(Theme.muted)
                     }
@@ -169,24 +177,32 @@ struct PollSetupSheet: View {
                     FlowRows(spacing: 6) {
                         ForEach(store.pollCandidates.prefix(14), id: \.self) { slug in
                             let on = picked.contains(slug)
+                            let full = !on && picked.count >= Balance.pollMaxSets
                             Button {
                                 if on { picked.removeAll { $0 == slug } } else if picked.count < Balance.pollMaxSets { picked.append(slug) }
                                 Haptics.select()
                             } label: {
-                                Text(SetLibrary.set(slug).name)
+                                Label(SetLibrary.set(slug).name, systemImage: on ? "checkmark" : "plus")
                                     .font(.footnote)
+                                    .labelStyle(.titleAndIcon)
                                     .padding(.horizontal, 10)
-                                    .frame(minHeight: 34)
+                                    .frame(minHeight: 44)
                                     .background(on ? Theme.cyan.opacity(0.18) : .clear)
                                     .overlay(Capsule().stroke(on ? Theme.cyan : Theme.line, lineWidth: on ? 1.5 : 1))
                                     .clipShape(Capsule())
                                     .foregroundStyle(on ? Theme.text : Theme.muted)
+                                    .opacity(full ? 0.4 : 1)
                             }
                             .buttonStyle(.plain)
+                            .disabled(full)
                             .accessibilityAddTraits(on ? .isSelected : [])
                         }
                     }
+                    if picked.count >= Balance.pollMaxSets {
+                        Text("The card holds \(Balance.pollMaxSets) sets. Take one off to add another.").font(.caption).foregroundStyle(Theme.muted)
+                    }
                     Toggle("Customers can write in a set", isOn: $writeIn).font(.subheadline)
+                    Text("A customer can add a set that is not on the card.").font(.caption).foregroundStyle(Theme.muted)
                     Text("AT THE COUNTER").font(.caption.weight(.semibold)).tracking(1.2).foregroundStyle(Theme.muted)
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Which set should we stock next?").font(.headline)

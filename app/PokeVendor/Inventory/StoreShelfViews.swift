@@ -114,6 +114,8 @@ struct CaseSplitSheet: View {
 /// set. A dark square is a free space. With more than 150 spaces, one square stands for several items.
 struct ShelfPicture: View {
     @Environment(GameStore.self) private var store
+    /// The picture folds to one summary line, so the store list starts near the top. The choice is remembered.
+    @AppStorage("shelfPictureOpen") private var open = false
 
     /// The colors of the sets on the floor, by count. Twelve colors that differ in lightness as well as hue.
     private static let palette: [Color] = [
@@ -136,6 +138,26 @@ struct ShelfPicture: View {
         let order = counts.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.map(\.key)
         let color: [String: Color] = Dictionary(uniqueKeysWithValues: order.enumerated().map { ($1, $0 < Self.palette.count ? Self.palette[$0] : Self.other) })
         VStack(alignment: .leading, spacing: 8) {
+            Button {
+                withAnimation(Anim.of(.snappy(duration: 0.25))) { open.toggle() }
+                Haptics.select()
+            } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("SHELVES").font(.caption.weight(.semibold)).tracking(1.2).foregroundStyle(Theme.muted)
+                        Text("Shelf \(room.used)/\(store.storeSealedSlots)"
+                             + (store.packDisplaySlots > 0 ? " · Packs \(onDisplay.count)/\(store.packDisplaySlots)" : "")
+                             + " · Cases \(store.storeCardsUsed)/\(store.storeCardSlots)")
+                            .font(.subheadline.monospacedDigit()).foregroundStyle(Theme.text)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.down").font(.caption).foregroundStyle(Theme.muted).rotationEffect(.degrees(open ? 180 : 0))
+                }
+                .tapTarget()
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(open ? "Hides the picture of the shelves" : "Shows a picture of the shelves")
+            if open {
             grid("SEALED SHELF", used: room.used, cap: store.storeSealedSlots, slugs: shelf.map(\.setSlug), color: color, columns: 10, ratio: 1.4)
             if store.packDisplaySlots > 0 {
                 grid("PACK DISPLAY", used: onDisplay.count, cap: store.packDisplaySlots, slugs: onDisplay.map(\.setSlug), color: color, columns: 25, ratio: 0.6)
@@ -145,6 +167,7 @@ struct ShelfPicture: View {
                 FlowLegend(items: order.prefix(Self.palette.count).map { (SetLibrary.set($0).name, color[$0] ?? Self.other) })
             }
             if store.packDisplaySlots > 0 { refillRow }
+            }
         }
         .padding(12)
         .background(Theme.surface)
@@ -163,7 +186,7 @@ struct ShelfPicture: View {
             HStack {
                 Text(title).font(.caption.weight(.semibold)).tracking(1.2).foregroundStyle(Theme.muted)
                 Spacer()
-                Text("\(used) / \(cap)\(per > 1 ? " · 1 square = \(per)" : "")").font(.caption.monospacedDigit())
+                Text("\(used) of \(cap) used\(per > 1 ? " · 1 square = \(per)" : "")").font(.caption.monospacedDigit())
             }
             Canvas { context, size in
                 let gap: CGFloat = 2
@@ -171,7 +194,14 @@ struct ShelfPicture: View {
                 let h = w / ratio
                 for k in 0..<squares {
                     let r = CGRect(x: CGFloat(k % cols) * (w + gap), y: CGFloat(k / cols) * (h + gap), width: w, height: h)
-                    context.fill(Path(roundedRect: r, cornerRadius: 2), with: .color(k < fills.count ? fills[k] : Self.empty))
+                    let path = Path(roundedRect: r, cornerRadius: 2)
+                    if k < fills.count {
+                        context.fill(path, with: .color(fills[k]))
+                    } else {
+                        // A free space: a dark square with a light outline, so it shows on the dark card.
+                        context.fill(path, with: .color(Self.empty))
+                        context.stroke(path, with: .color(Theme.line), lineWidth: 0.75)
+                    }
                 }
             }
             .aspectRatio(CGFloat(cols) * ratio / CGFloat(rows), contentMode: .fit)

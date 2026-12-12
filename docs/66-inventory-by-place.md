@@ -289,3 +289,15 @@ The build follows this design, with these differences.
 - **The pack display without a back room.** Packs that do not fit on the display go on the shelf when it has room.
   The rest come back to the player, the same as a break on the shelf.
 - **The Collection screen** holds the PC, the master sets, the showcase, and the bulk.
+- **The review pass (2026-12-12)** added these changes:
+  - The shelf picture folds to one line ("Shelf 1/40 · Packs 12/150 · Cases 6/40"), so the store list starts near the
+    top. A tap opens the grids, and the game remembers the choice.
+  - The Where it is box comes right under the title of a detail screen. Its lines are Owner, Activity, and Price.
+  - The Move sheet marks each choice with a radio circle and says "From: Home". With one open choice, the sheet picks it.
+  - A change of $0.00 shows nothing on a row. A stack row adds up the change of each item in it.
+  - The space row names its place ("Home space", "Unit space", "Back room space") and shows the market value there.
+  - One name for each place on every screen: Home, Store floor, Store back room, Unit, Pack display.
+  - The poll marks the leader (LEADING, or WON when it ended) with its share of the votes. Orange marks only a top-2 set
+    that is not out. While a poll runs, the screen says the day it ends, in place of a grey button.
+  - The hub chips for Listed and On the way open Home, where those items are.
+  - A known-fake case cannot split. A counter ask sells only on an open day, so the sale is in the day's record.

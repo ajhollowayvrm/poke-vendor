@@ -300,6 +300,8 @@ struct ZoomLink<Label: View>: View {
 private func destination(_ route: AppRoute) -> some View {
     Group {
         switch route {
+        // Bulk lives in the Collection now (docs/66, Part 2).
+        case .inventory(.bulk): CollectionView(start: .bulk)
         case .inventory(let tab): InventoryView(startTab: tab)
         case .inventoryFiltered(let tab, let filter): InventoryView(startTab: tab, filter: filter)
         case .collection: CollectionView()

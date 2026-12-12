@@ -92,6 +92,30 @@ extension GameStore {
         save()
     }
 
+    /// The status of many sets with one scan of the sealed items, for the poll screen.
+    func pollStatuses(_ slugs: [String]) -> [String: (text: String, onFloor: Bool, have: Bool)] {
+        let wanted = Set(slugs)
+        var best: [String: Int] = [:]   // 0 floor, 1 back room, 2 home, 3 unit
+        for item in data.sealed where wanted.contains(item.setSlug) && !item.pc && !item.isMissing {
+            let at = placement(of: item)
+            let rank: Int? = switch at.place {
+            case .store: at.area == .backRoom ? 1 : 0
+            case .home: 2
+            case .unit: 3
+            case .away: nil
+            }
+            if let rank { best[item.setSlug] = min(best[item.setSlug] ?? 9, rank) }
+        }
+        let words = [1: "in the back room", 2: "at home", 3: "in the unit"]
+        return Dictionary(uniqueKeysWithValues: slugs.map { slug in
+            switch best[slug] {
+            case 0: (slug, ("On the floor", true, true))
+            case let r?: (slug, ("Not out · you have some \(words[r] ?? "")", false, true))
+            case nil: (slug, ("Not out · you have none", false, false))
+            }
+        })
+    }
+
     /// Where the player has a set: "On the floor", in the back room, at home, in the unit, or none.
     func pollStatus(_ slug: String) -> (text: String, onFloor: Bool, have: Bool) {
         let sealed = data.sealed.filter { $0.setSlug == slug && !$0.pc && !$0.isMissing }
@@ -144,7 +168,9 @@ extension GameStore {
         var asks = s.polls?.asks ?? []
         var keep: [ProductAsk] = []
         for ask in asks {
-            if let item = storeShelf().first(where: { !$0.isCard && $0.productKey == ask.productID }) {
+            // A customer comes back only on an open day, so the sale counts in the day's record.
+            if storeSells(on: today), customers > 0,
+               let item = storeShelf().first(where: { !$0.isCard && $0.productKey == ask.productID }) {
                 let price = shelfPrice(item)
                 sellFromStore(item, price: price, storeName: s.name)
                 // The sale counts in today's store record.

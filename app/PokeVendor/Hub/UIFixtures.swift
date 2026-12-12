@@ -33,7 +33,7 @@ enum UIFixtures {
         Array(SetLibrary.set("prismatic-evolutions").prints.filter { ($0.market ?? 0) > price }.prefix(n))
     }
 
-    /// A save with a bit of everything outside the store: cards, slabs, sealed, bulk, hold, PC, an account, series, a car,
+    /// A save with a bit of everything outside the store: cards, slabs, sealed, bulk, PC, an account, series, a car,
     /// storage, a vending machine, messages, contacts, listings, and upgrades.
     static func rich(_ store: GameStore) {
         store.startRun()
@@ -82,20 +82,22 @@ enum UIFixtures {
         haul = CampHaul(store: .target, items: Array(Market.shelf(.castle, day: store.day).prefix(2)))
         store.buyMachine()
         _ = store.rentStorage(.small)
-        // Stock in the unit: one plain, one listed online, one on hold there, and one sold order to ship.
+        // Stock in the unit: two plain, one listed online, and one sold order to ship.
         let spare = Array(store.data.sealed.indices.filter { store.data.sealed[$0].status == nil && !store.data.sealed[$0].isCase
             && !store.data.sealed[$0].pc }.suffix(4))
         for (k, i) in spare.enumerated() {
             switch k {
             case 1: store.data.sealed[i].status = .inStorage
                 store.data.sealed[i].onlineListing = Listing(channel: .ebay, price: 120, dayListed: store.day, insured: false)
-            case 2: store.data.sealed[i].status = .onHold(since: max(0, store.day - 20), market: store.market(of: store.data.sealed[i]) * 0.8, stored: true)
+            case 2: store.data.sealed[i].status = .inStorage
             case 3: store.data.sealed[i].status = .shipFromStorage(due: store.day + 2, refund: 80, channel: .ebay)
             default: store.data.sealed[i].status = .inStorage
             }
         }
         store.startMasterSet("prismatic-evolutions")
-        itemID = store.data.sealed.first { $0.status == nil && !$0.isCase && !$0.isLoosePack }?.id
+        // The sealed detail route: a free product, or one in the unit when the unit took every free one.
+        itemID = (store.data.sealed.first { $0.status == nil && !$0.isCase && !$0.isLoosePack }
+                  ?? store.data.sealed.first { $0.status == .inStorage && !$0.isCase && !$0.isLoosePack })?.id
         store.report = nil
         store.save()
     }
@@ -133,6 +135,8 @@ enum UIFixtures {
 
     static func apply(_ args: [String], store: GameStore, nav: AppNav) {
         guard let i = args.firstIndex(of: "-uifx"), i + 1 < args.count else { return }
+        // Each walker row starts on the default Inventory place. A launch argument (`-inventoryPlace Store`) still wins.
+        UserDefaults.standard.removeObject(forKey: "inventoryPlace")
         switch args[i + 1] {
         case "store": storeSave(store)
         case "series": seriesSave(store)

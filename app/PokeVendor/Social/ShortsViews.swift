@@ -395,7 +395,7 @@ struct StartSeriesSheet: View {
         case .pokedex:
             return Pokedex.goalDex(dexGoal, rules: rules).isEmpty ? "No Pokémon fits the rules." : nil
         case .masterSet:
-            guard let ref = chaseRef else { return "Start a master set first: Inventory, Master sets." }
+            guard let ref = chaseRef else { return "Start a master set first: Inventory, Collection, Sets." }
             if case .set(let slug) = ref { return store.chaseSlotCount(slug, floor: rules.floor) == 0 ? "No slot of this set fits the rarity floor." : nil }
             return nil
         default:
@@ -446,7 +446,7 @@ struct StartSeriesSheet: View {
                 case .masterSet:
                     Section {
                         if binders.isEmpty {
-                            Text("Start a master set first: Inventory, Master sets. A challenge runs on a master set that exists.").foregroundStyle(Theme.orange)
+                            Text("Start a master set first: Inventory, Collection, Sets. A challenge runs on a master set that exists.").foregroundStyle(Theme.orange)
                         } else {
                             Picker("Master set", selection: Binding(get: { chaseRef }, set: { chaseBinder = $0 })) {
                                 ForEach(binders, id: \.self) { Text(binderLabel($0)).tag(Optional($0)) }

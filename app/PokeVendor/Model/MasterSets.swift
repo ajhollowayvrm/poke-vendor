@@ -1,6 +1,6 @@
 import Foundation
 
-// Master sets (docs/08-ui-direction.md, Master sets). The player starts a master set from the Master sets tab. Then
+// Master sets (docs/08-ui-direction.md, Master sets). The player starts a master set from Inventory, Collection, Sets. Then
 // the player adds a card to it. The card leaves the regular Inventory and fills one slot of its set's binder. A master set holds one copy of every print in the
 // set: each number in each variant, with the reverse holos and the ball patterns.
 
@@ -107,7 +107,7 @@ extension GameStore {
     func masterSetBlock(_ card: OwnedCard) -> String? {
         if card.inMasterSet { return "The card is in a master set." }
         if !isMasterSetStarted(card.setSlug) {
-            return "Start the \(SetLibrary.set(card.setSlug).name) master set in the Master sets tab first."
+            return "Start the \(SetLibrary.set(card.setSlug).name) master set in Inventory, Collection, Sets first."
         }
         if card.status != nil { return "The card has a status." }
         if card.isKnownFake { return "You know the card is a fake." }
@@ -195,7 +195,7 @@ extension GameStore {
         return progress
     }
 
-    /// The started sets: a set started from the Master sets tab, a set with a card in the binder, or a completed set.
+    /// The started sets: a set started from the Sets section of the Collection, a set with a card in the binder, or a completed set.
     /// A save from an older build has no started sets, so its binders and completed sets count as started.
     var startedMasterSetSlugs: Set<String> {
         Set(data.startedMasterSets.keys).union(binderIndex.setCards.keys).union(data.completedMasterSets.keys)

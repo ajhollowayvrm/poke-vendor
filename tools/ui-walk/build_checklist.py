@@ -138,10 +138,6 @@ RECIPES = [
     ("Inventory/DetailViews.swift", "$auction", sheet("consignAuction")),
     ("Inventory/DetailViews.swift", "$auctionSealed", sheet("consignAuctionSealed")),
     ("Inventory/DetailViews.swift", "$caseRequest", sheet("caseOpen")),
-    ("Inventory/DetailViews.swift", "$move", dict(launch=R + ["card", "-opensheet", "move"], wait=4)),
-    ("Inventory/InventoryView.swift", "$moveRequest", dict(launch=R + ["card", "-opensheet", "move"], wait=4)),
-    ("Inventory/MoveViews.swift", "$move", dict(launch=R + ["card", "-opensheet", "move"], wait=4)),
-    ("Inventory/SetPollViews.swift", "$move", dict(launch=R + ["card", "-opensheet", "move"], wait=4)),
     ("Inventory/SetPollViews.swift", "$setup", dict(launch=["-uifx", "store", "-uiroute", "setPoll:empty"], steps=["tap:~Put out a new poll"], wait=4)),
     ("Inventory/DetailViews.swift", '"Open the case?"', dict(launch=R + ["premiumcase"], steps=["tap:openCase"])),
     ("Inventory/InventoryView.swift", '"Open all cases?"', dict(launch=R + ["inventory:sealed"], steps=["tap:Open all cases"])),
@@ -225,6 +221,13 @@ RECIPES = [
     ("Inventory/PokemonBinderViews.swift", "$confirmAddAll", dict(launch=["-uifx", "series", "-uiroute", "pokemonBinder"], steps=["tap:~Add all"], wait=5)),
     ("Social/CalloutViews.swift", "Call out \\(target", dict(launch=["-uifx", "rich", "-uistate", "rival", "-uiroute", "callouts"], steps=["tap:Call out"])),
 ]
+# Recipes by the presented view, for a view that several call sites present (docs/66). They do not depend on line numbers.
+VIEW_RECIPES = {
+    "MoveSheet": dict(launch=R + ["card", "-opensheet", "move"], wait=4, expect="sheet:move"),
+}
+VIEW_SKIPS = {
+    "CaseSplitSheet": "the case split needs a case in the back room of the store, and the store fixture has none",
+}
 SKIP_TEXT = {
     "Buy/PlugViews.swift:52": "the plug row did not show on the Buy screen in the rich save, and the prepay button lives in it",
     "Buy/BuyViews.swift:177": "needs a tap on one offer row of a storefront, and the rows have no label the walker can target",
@@ -235,9 +238,6 @@ SKIP_TEXT = {
     "Show/ShowDayView.swift:56": "a rip cover inside a show needs a bought pack and a tap on its rip button, and the walker cannot target it",
     "Stream/StreamView.swift:74": "a rip cover inside a stream needs a picked sealed item, and the picker rows have no label the walker can target",
     "Hub/CardStoreView.swift:766": "needs a store shift that waits today and a tap on an open day, and the fixture has no shift",
-    "Inventory/DetailViews.swift:719": "the case split needs a case in the back room of the store, and the store fixture has none",
-    "Inventory/MoveViews.swift:168": "the case split needs a case in the back room of the store, and the store fixture has none",
-    "Inventory/SetPollViews.swift:116": "the case split needs a case in the back room of the store, and the store fixture has none",
 }
 SKIPS = {
     "Rip/RipView.swift": "needs an open rip and a tap path that the walker does not have yet",
@@ -280,6 +280,7 @@ seen_view = {}
 for st in sites:
     group = KINDS[st["call"]]
     recipe = next((r for f, needle, r in RECIPES if f == st["file"] and needle in st["text"]), None)
+    recipe = recipe or VIEW_RECIPES.get(st["view"])
     base = os.path.splitext(os.path.basename(st["file"]))[0]
     pid = f"{group}-{base}-{st['line']}"
     name = st["title"] if group == "dialog" and st["title"] else st["view"]
@@ -291,8 +292,9 @@ for st in sites:
     if recipe:
         if recipe.get("steps"): e["steps"] = recipe["steps"]
         if recipe.get("wait"): e["wait"] = recipe["wait"]
+        if recipe.get("expect"): e["expect"] = recipe["expect"]
     else:
-        e["skip"] = SKIP_TEXT.get(f"{st['file']}:{st['line']}") or next((v for k, v in SKIPS.items() if st["file"].startswith(k)), "no fixture or tap path yet")
+        e["skip"] = SKIP_TEXT.get(f"{st['file']}:{st['line']}") or VIEW_SKIPS.get(st["view"]) or next((v for k, v in SKIPS.items() if st["file"].startswith(k)), "no fixture or tap path yet")
     if note: e["note"] = note.strip()
     entries.append(e)
 
@@ -383,9 +385,6 @@ except FileNotFoundError:
     pass
 
 EXPECT = {
-    # The Move sheet title counts the items ("Move 1 item"), so its marker is the expected element (docs/66).
-    "sheet-DetailViews-379": "sheet:move", "sheet-DetailViews-720": "sheet:move", "sheet-InventoryView-269": "sheet:move",
-    "sheet-MoveViews-167": "sheet:move", "sheet-SetPollViews-115": "sheet:move",
     "state-rip-pack-sealed": "rip:sealed", "state-rip-pack-opening": "rip:open", "state-rip-pack-summary": "*:summary",
     "state-rip-god-opening": "rip:open", "state-rip-god-summary": "*:summary", "state-rip-hits": "*Hits only. One swipe",
     "state-rip-etb": "~PROMO CARD", "state-rip-live": "LIVE",

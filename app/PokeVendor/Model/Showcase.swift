@@ -77,7 +77,7 @@ extension GameStore {
     func showcaseBlock(_ card: OwnedCard) -> String? {
         if !hasUpgrade(.showcaseCase) { return "Buy the showcase case in Upgrades first." }
         if card.inShowcase { return Self.isInStore(card.status) ? "The card is in the store showcase." : "The card is in the showcase." }
-        if Self.isInStore(card.status) { return "The card is in the store. Move it to personal first." }
+        if Self.isInStore(card.status) { return "The card is in the store. Move it out of the store first." }
         if card.status != nil { return "The card has a status." }
         return showcaseCommonBlock(card, full: self.showcaseCards.count >= Balance.showcaseSlots)
     }

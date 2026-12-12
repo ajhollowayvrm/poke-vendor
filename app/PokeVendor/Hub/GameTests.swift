@@ -6724,6 +6724,20 @@ final class GameTests {
         let full = store.moveChoices(Set(filler)).first { $0.dest == .backRoom }
         check(full?.block != nil, "move: a back room move with no room has no block")
         for id in filler { if let i = store.data.sealed.firstIndex(where: { $0.id == id }) { store.data.sealed.remove(at: i) } }
+        // Store sealed from the floor needs back room space too, so a full back room blocks the whole move before the
+        // cards leave the floor.
+        store.moveItems([box.id], to: .floor)
+        store.moveItems([listedID], to: .floor)
+        var stuffed: [UUID] = []
+        while store.backRoomSpaceFree >= store.space(of: box), let extra = store.addTestProduct("565630") {
+            if let i = store.data.sealed.firstIndex(where: { $0.id == extra.id }) { store.data.sealed[i].status = .stockroom }
+            stuffed.append(extra.id)
+        }
+        let mixed = store.moveChoices([box.id, listedID]).first { $0.dest == .backRoom }
+        check(mixed?.block != nil, "move: a full back room did not block store sealed from the floor")
+        store.moveItems([box.id, listedID], to: .backRoom)
+        check(GameStore.isInStore(store.card(listedID)?.status), "move: a blocked move took a store card off the floor")
+        for id in stuffed { if let i = store.data.sealed.firstIndex(where: { $0.id == id }) { store.data.sealed.remove(at: i) } }
         // An item at the grader cannot move.
         let second = store.data.raw.count - 2
         store.data.raw[second].status = .atGrader(company: .psa, tier: "Regular", daysLeft: 5, ledgerID: UUID())
@@ -6765,6 +6779,15 @@ final class GameTests {
         check(abs(paidNow - paid) < 0.05, "case split: the cost changed from \(paid) to \(paidNow)")
         check(store.sealedRoom(store.storeStock.sealed).packsOnDisplay <= store.packDisplaySlots, "case split: the display went over its slots")
 
+        // A known-fake case never splits onto the floor.
+        let fakeCase = store.testCase(product, units: 2, fresh: false)
+        if let i = store.data.sealed.firstIndex(where: { $0.id == fakeCase }) {
+            store.data.sealed[i].fake = FakeTier.allCases.first
+            store.data.sealed[i].fakeKnown = true
+            store.data.sealed[i].status = .stockroom
+        }
+        check(store.sealedItem(fakeCase).map { !store.canSplitCase($0) } == true, "case split: a known-fake case can split")
+
         // A shelf unit breaks onto the display from the Move sheet.
         guard let unit = units.first(where: { GameStore.isInStore($0.status) }) else { return check(false, "case split: no shelf unit") }
         check(store.moveChoices([unit.id]).contains { $0.dest == .packDisplay }, "case split: no pack display choice for a shelf unit")
@@ -6772,6 +6795,22 @@ final class GameTests {
         store.moveItems([unit.id], to: .packDisplay)
         check(store.sealedItem(unit.id) == nil && store.sealedRoom(store.storeStock.sealed).packsOnDisplay > shown,
               "case split: the break did not put packs on the display")
+
+        // With no back room, packs that do not fit the display go on the shelf or back to the player.
+        store.data.cardStore?.fixtures.removeAll { $0 == .backRoom }
+        let fill = max(0, store.packDisplaySlots - store.sealedRoom(store.storeStock.sealed).packsOnDisplay - 2)
+        for _ in 0..<fill { store.addTestPack() }
+        let packIDs = Set(store.data.sealed.suffix(fill).map(\.id))
+        for i in store.data.sealed.indices where packIDs.contains(store.data.sealed[i].id) { store.data.sealed[i].status = .inStore(since: opened) }
+        guard let other = units.first(where: { GameStore.isInStore($0.status) && store.sealedItem($0.id) != nil })
+                ?? store.addTestProduct(product.id) else { return check(false, "case split: no unit for the overflow test") }
+        if let i = store.data.sealed.firstIndex(where: { $0.id == other.id }) { store.data.sealed[i].status = .inStore(since: opened); store.data.sealed[i].backRoom = nil }
+        let beforeIDs = Set(store.data.sealed.map(\.id))
+        store.breakToDisplay([other.id])
+        let made = store.data.sealed.filter { !beforeIDs.contains($0.id) }
+        check(store.sealedRoom(store.storeStock.sealed).packsOnDisplay <= store.packDisplaySlots
+              && !made.contains { $0.backRoom == true } && made.count == product.packs,
+              "case split: with no back room the packs went over the display or into a back room that does not exist")
     }
 
     /// docs/66, Part 7: votes follow the newest sets, a top set on the floor gives loyalty once, a filled ask sells, and
@@ -6813,10 +6852,13 @@ final class GameTests {
         let fill = ProductAsk(productID: product.id, day: now)
         let stale = ProductAsk(productID: "no-such-product", day: now - Balance.askDays)
         store.data.cardStore?.polls?.asks = [fill, stale]
+        store.data.cardStore?.history.append(StoreDay(day: now, customers: 5))
+        let soldBefore = store.data.cardStore?.history.last?.sold ?? 0
         let biz = store.businessCash
         let before = store.data.cardStore?.business?.loyalty ?? 0
         _ = store.pollsDayEnd()
         check(store.sealedItem(item.id) == nil && store.businessCash > biz, "poll: a filled ask did not sell")
+        check((store.data.cardStore?.history.last?.sold ?? 0) == soldBefore + 1, "poll: an ask sale is not in the day's store record")
         check(abs((store.data.cardStore?.business?.loyalty ?? 0) - max(0, before - Balance.askLoyaltyLoss)) < 0.01, "poll: an old ask cost no loyalty")
         check(!store.storePolls.asks.contains { $0.id == fill.id || $0.id == stale.id }, "poll: an ask stayed after it ended")
     }
@@ -7239,7 +7281,7 @@ final class GameTests {
         let si = store.data.slabs.firstIndex { $0.id == slab }!, ri = store.data.raw.firstIndex { $0.id == raw }!
         store.data.slabs[si].status = .onHold(since: 3, market: 123)
         store.data.raw[ri].status = .onHold(since: 5, market: 7, stored: true)
-        store.migrateHolds()
+        store.migrateItemsOnLoad()
         check(store.card(slab)?.status == nil && store.card(slab)?.startMarket == 123 && store.card(slab)?.startDay == 3,
               "an old hold at home did not become a free card with its start price")
         check(store.card(raw)?.status == .inStorage && store.card(raw)?.startMarket == 7, "an old hold in the unit did not stay in the unit")

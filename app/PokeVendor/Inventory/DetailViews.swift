@@ -257,6 +257,7 @@ struct CardDetailView: View {
                         if card.inMasterSet { Tag(text: "MASTER SET", color: Theme.green) }
                         if card.inShowcase { Tag(text: "SHOWCASE", color: Theme.green) }
                     }
+                    WhereBox(id: card.id, stack: store.mates(of: card).map(\.id))
                     DetailBox(title: "Prices") {
                         HStack(alignment: .firstTextBaseline) {
                             Text(card.grade == nil ? "RAW" : "THIS SLAB")
@@ -285,7 +286,6 @@ struct CardDetailView: View {
                                         status: card.status, sealed: false, eyeball: store.eyeballWarning(card),
                                         tool: store.toolReading(fake: card.fake, id: card.id))
                     }
-                    WhereBox(id: card.id, stack: store.mates(of: card).map(\.id))
                     StatusBox(id: card.id, status: card.status, stack: store.mates(of: card).map(\.id))
                     DetailBox(title: "Where it came from") {
                         if let paid = card.paid {
@@ -645,6 +645,7 @@ struct SealedDetailView: View {
                             }
                         }
                     }
+                    WhereBox(id: item.id, stack: mates.map(\.id))
                     DetailBox(title: "Prices") {
                         HStack(spacing: 0) {
                             StatCell(label: "Sealed market", value: quoteText(store.seenPrice(of: item), spread: item.quoteSpread))
@@ -677,7 +678,6 @@ struct SealedDetailView: View {
                                         status: item.status, sealed: true, eyeball: store.eyeballWarning(item),
                                         tool: store.toolReading(fake: item.fake, id: item.id))
                     }
-                    WhereBox(id: item.id, stack: mates.map(\.id))
                     StatusBox(id: item.id, status: item.status, stack: mates.map(\.id))
                     if item.isKnownFake {
                         Banner(text: "You know this product is resealed. It is worth nothing. If you sell it and the buyer finds out, it is a scam.",

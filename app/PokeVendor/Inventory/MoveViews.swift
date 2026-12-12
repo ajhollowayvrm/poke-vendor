@@ -35,6 +35,9 @@ struct MoveSheet: View {
                         Stepper("Move \(count) of \(request.ids.count)", value: $count, in: 1...request.ids.count)
                             .font(.subheadline)
                     }
+                    if let from = fromText(movable) {
+                        Text(from).font(.subheadline).foregroundStyle(Theme.muted)
+                    }
                     if movable.count < chosen.count {
                         Text("\(chosen.count - movable.count) of these cannot move now. They stay where they are.")
                             .font(.caption).foregroundStyle(Theme.orange)
@@ -47,6 +50,11 @@ struct MoveSheet: View {
                             pick = choice.dest
                             Haptics.select()
                         } label: {
+                            HStack(alignment: .top, spacing: 10) {
+                            // A radio mark, so the choice does not rest on color alone.
+                            Image(systemName: pick == choice.dest ? "largecircle.fill.circle" : "circle")
+                                .font(.title3)
+                                .foregroundStyle(pick == choice.dest ? Theme.cyan : Theme.muted)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(choice.dest.title).font(.body.weight(.semibold))
                                 Text(choice.owner).font(.subheadline).foregroundStyle(Theme.text)
@@ -54,6 +62,7 @@ struct MoveSheet: View {
                                 if let block = choice.block {
                                     Text(block).font(.caption).foregroundStyle(Theme.orange)
                                 }
+                            }
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(12)
@@ -84,12 +93,14 @@ struct MoveSheet: View {
                     result = line
                     dismiss()
                 } label: {
-                    Text(target.map { "Move to \($0.dest == .home ? "home" : "the \($0.dest.title.lowercased())")" } ?? "Pick a place")
+                    Text(target.map { "Move to \($0.dest == .home ? "home" : "the \($0.dest.title.lowercased())")" } ?? "Pick a place above")
                         .frame(maxWidth: .infinity)
                 }
                 .primaryButton()
                 .controlSize(.large)
                 .disabled(target == nil)
+                // A disabled primary button keeps its shape, so the sheet always shows its one action.
+                .opacity(target == nil ? 0.55 : 1)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
                 .background(Theme.background)
@@ -102,6 +113,22 @@ struct MoveSheet: View {
         }
         .presentationDetents([.medium, .large])
         .walkerMarker("sheet:move")
+        .onAppear {
+            // One open choice: pick it, so one tap on the button moves.
+            let open = store.moveChoices(store.movableIDs(chosen)).filter { $0.block == nil }
+            if pick == nil, open.count == 1 { pick = open[0].dest }
+        }
+    }
+}
+
+extension MoveSheet {
+    /// "From: Home", or nil for a selection from many places.
+    fileprivate func fromText(_ ids: Set<UUID>) -> String? {
+        let words = Set(ids.compactMap { id -> String? in
+            if let c = store.card(id) { return store.placement(of: c).word }
+            return store.sealedItem(id).map { store.placement(of: $0).word }
+        })
+        return words.count == 1 ? "From: \(words.first!)" : nil
     }
 }
 
@@ -128,8 +155,8 @@ struct WhereBox: View {
                             Text(at.owner == .store ? "Store stock (business account)" : "Yours")
                         }
                         GridRow {
-                            Text("Doing").foregroundStyle(Theme.muted)
-                            Text(at.activity.map { $0.capitalized } ?? "Nothing")
+                            Text("Activity").foregroundStyle(Theme.muted)
+                            Text(at.activity.map { $0.capitalized } ?? "None")
                         }
                         if let change = card.flatMap({ store.priceChange(of: $0) }) ?? item.flatMap({ store.priceChange(of: $0) }) {
                             GridRow {

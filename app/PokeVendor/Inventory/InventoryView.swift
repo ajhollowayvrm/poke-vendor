@@ -166,7 +166,8 @@ struct InventoryView: View {
         }
         _kind = State(initialValue: kind)
         _filter = State(initialValue: filter.place == nil ? filter : .all)
-        startPlace = startTab == .grading ? .away : filter.place
+        // A route filter with no place of its own (Listed, On the way) is at home.
+        startPlace = startTab == .grading ? .away : filter.place ?? (filter == .all ? nil : .home)
     }
 
     var body: some View {
@@ -180,13 +181,15 @@ struct InventoryView: View {
                     searchResults(scan)
                 } else {
                     if places.count > 1 {
-                        Picker("Place", selection: $place) {
+                        // Bound to the place on screen: a hidden place (no unit, nothing away) never leaves the picker
+                        // with no matching tag, which showed an empty menu at large text.
+                        Picker("Place", selection: Binding(get: { here }, set: { place = $0 })) {
                             ForEach(places, id: \.self) { p in Text("\(p.rawValue) \(scan.counts[p] ?? 0)").tag(p) }
                         }
                         .adaptiveSegmented()
                     }
                     controls(here)
-                    spaceRow(here)
+                    spaceRow(here, value: placeValue(scan, here))
                     if here == .home, kind == .raw || kind == .all, !store.psaBox.isEmpty {
                         PsaBoxBanner { bulk in gradeIDs = GradeRequest(ids: Set(store.psaBox.map(\.id)), bulk: bulk) }
                     }
@@ -281,7 +284,8 @@ struct InventoryView: View {
 
     private func controls(_ here: ItemPlace) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
+            // The chips wrap at large text. Each one looks small, and its hit area is 44 pt high.
+            FlowRows(spacing: 6) {
                 ForEach(ItemKind.allCases, id: \.self) { k in
                     Button { kind = k } label: {
                         Text(k.rawValue)
@@ -292,6 +296,8 @@ struct InventoryView: View {
                             .overlay(Capsule().stroke(kind == k ? Theme.cyan : Theme.line, lineWidth: 1))
                             .clipShape(Capsule())
                             .foregroundStyle(kind == k ? Theme.cyan : Theme.text)
+                            .padding(.vertical, 5)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(kind == k ? .isSelected : [])
@@ -306,6 +312,7 @@ struct InventoryView: View {
                     } label: {
                         Label(ownerFilter == .all ? "Owner" : ownerFilter.rawValue, systemImage: "person.2")
                             .font(.subheadline)
+                            .tapTarget()
                     }
                     .foregroundStyle(ownerFilter == .all ? Theme.muted : Theme.cyan)
                 }
@@ -318,7 +325,7 @@ struct InventoryView: View {
                         ForEach(SortOrder.allCases.filter { $0 != .condition || kind == .raw }, id: \.self) { Text($0.rawValue).tag($0) }
                     }
                 } label: {
-                    Label(sort.rawValue, systemImage: "arrow.up.arrow.down").font(.subheadline)
+                    Label(sort.rawValue, systemImage: "arrow.up.arrow.down").font(.subheadline).tapTarget()
                 }
             }
         }
@@ -336,6 +343,7 @@ struct InventoryView: View {
             Label(filter == .all ? "Filter" : filter.rawValue,
                   systemImage: filter == .all ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
                 .font(.subheadline)
+                .tapTarget()
         }
         .foregroundStyle(filter == .all ? Theme.muted : Theme.cyan)
     }
@@ -348,7 +356,7 @@ struct InventoryView: View {
             Button {
                 if premium > Balance.caseOpenConfirmPremium { confirmOpenAll = true } else { openAll(cases.map(\.id)) }
             } label: {
-                Label("Open all cases", systemImage: "shippingbox").font(.subheadline)
+                Label("Open all cases", systemImage: "shippingbox").font(.subheadline).tapTarget()
             }
             .foregroundStyle(Theme.cyan)
             .confirmationDialog("Open all cases?", isPresented: $confirmOpenAll, titleVisibility: .visible) {
@@ -365,7 +373,7 @@ struct InventoryView: View {
         let losers = store.unprofitableRaw
         if !losers.isEmpty {
             Button { confirmBulk = true } label: {
-                Label("Send \(losers.count) to bulk", systemImage: "tray.and.arrow.down").font(.subheadline)
+                Label("Send \(losers.count) to bulk", systemImage: "tray.and.arrow.down").font(.subheadline).tapTarget()
             }
             .foregroundStyle(Theme.cyan)
             .confirmationDialog("Move \(losers.count) card\(losers.count == 1 ? "" : "s") to bulk?", isPresented: $confirmBulk,
@@ -379,28 +387,37 @@ struct InventoryView: View {
     }
 
     /// The space of the place, and a link to the screen that manages it.
-    @ViewBuilder private func spaceRow(_ here: ItemPlace) -> some View {
+    /// The space of the place and the market value of what is there (docs/66, Part 2).
+    @ViewBuilder private func spaceRow(_ here: ItemPlace, value: Double) -> some View {
+        let worth = money(value)
         switch here {
         case .home:
             let used = store.homeSpaceUsed
             let limit = store.homeSpaceLimit
-            spaceLink(.storage, icon: "house", text: limit.map { "\(used) of \($0) spaces" } ?? "\(used) spaces",
-                      over: limit.map { used > $0 } ?? false)
+            spaceLink(.storage, icon: "house", title: "Home space",
+                      text: (limit.map { "\(used) of \($0) spaces" } ?? "\(used) spaces") + " · \(worth)", over: limit.map { used > $0 } ?? false)
         case .unit:
-            spaceLink(.storage, icon: "archivebox", text: "\(store.storageUsed) of \(store.storageSize?.capacity ?? 0) spaces", over: false)
+            spaceLink(.storage, icon: "archivebox", title: "Unit space",
+                      text: "\(store.storageUsed) of \(store.storageSize?.capacity ?? 0) spaces · \(worth)", over: false)
         case .store:
             if store.hasBackRoom {
-                spaceLink(.backRoom, icon: "shippingbox",
-                          text: "Back room \(store.backRoomSpaceUsed) of \(store.backRoomSpaceCapacity) spaces", over: false)
+                spaceLink(.backRoom, icon: "shippingbox", title: "Back room space",
+                          text: "\(store.backRoomSpaceUsed) of \(store.backRoomSpaceCapacity) spaces · store \(worth)", over: false)
             }
         case .away:
             EmptyView()
         }
     }
 
-    private func spaceLink(_ route: AppRoute, icon: String, text: String, over: Bool) -> some View {
+    /// The market value of the items in a place.
+    private func placeValue(_ scan: PlacedScan, _ here: ItemPlace) -> Double {
+        scan.sealed.filter { $0.at.place == here }.reduce(0) { $0 + store.seenPrice(of: $1.item) }
+            + scan.cards.filter { $0.at.place == here }.reduce(0) { $0 + $1.item.seen }
+    }
+
+    private func spaceLink(_ route: AppRoute, icon: String, title: String, text: String, over: Bool) -> some View {
         ZoomLink(to: route) {
-            ChevronRow(icon: icon, title: "Space", detail: text, accent: over).padding(12)
+            ChevronRow(icon: icon, title: title, detail: text, accent: over).padding(12)
         }
         .buttonStyle(RowPressStyle())
         .background(Theme.surface)
@@ -413,8 +430,10 @@ struct InventoryView: View {
         let sets = (store.data.raw + store.data.slabs).filter(\.inMasterSet).count
         let showcase = (store.data.raw + store.data.slabs).filter(\.inShowcase).count
         let bulk = store.data.bulk.filter { $0.shipOrder == nil }.count
+        // Only the parts that hold something.
+        let parts = [("PC", pc), ("Sets", sets), ("Showcase", showcase), ("Bulk", bulk)].filter { $0.1 > 0 }.map { "\($0.0) \($0.1)" }
         return ZoomLink(to: .collection) {
-            ChevronRow(icon: "star", title: "Collection", detail: "PC \(pc) · Sets \(sets) · Showcase \(showcase) · Bulk \(bulk)")
+            ChevronRow(icon: "star", title: "Collection", detail: parts.isEmpty ? "Your PC, sets, showcase, and bulk" : parts.joined(separator: " · "))
                 .padding(12)
         }
         .buttonStyle(RowPressStyle())
@@ -446,7 +465,7 @@ struct InventoryView: View {
                     ForEach(group.cards) { stack in
                         rowButton(stack.ids, route: .card(stack.id)) {
                             CardRow(card: stack.items[0], count: stack.items.count, placement: store.placement(of: stack.items[0]),
-                                    showOwner: here == .store)
+                                    showOwner: here == .store, stackChange: stackChange(stack.items.map { store.priceChange(of: $0) }))
                         }
                     }
                 }
@@ -460,7 +479,7 @@ struct InventoryView: View {
         rowButton(stack.ids, route: .sealed(stack.id)) {
             SealedRow(item: stack.items[0], market: store.seenPrice(of: stack.items[0]), count: stack.items.count,
                       paid: stack.items.reduce(0) { $0 + $1.paid }, placement: store.placement(of: stack.items[0]),
-                      showOwner: here == .store)
+                      showOwner: here == .store, stackChange: stackChange(stack.items.map { store.priceChange(of: $0) }))
         }
         .contextMenu {
             if stack.items[0].isCase, stack.items[0].status == nil, stack.items[0].onlineListing == nil {
@@ -756,6 +775,19 @@ struct InventoryView: View {
     }
 }
 
+/// The change of a whole stack: the sum of each item's start and now, so items from different days add up right.
+func stackChange(_ changes: [PriceChangeInfo?]) -> PriceChangeInfo? {
+    let known = changes.compactMap { $0 }
+    guard !known.isEmpty else { return nil }
+    return PriceChangeInfo(startDay: known.map(\.startDay).min() ?? 0, start: known.reduce(0) { $0 + $1.start },
+                           now: known.reduce(0) { $0 + $1.now })
+}
+
+extension View {
+    /// A hit area of at least 44 pt high for a small control (the app's tap target rule).
+    func tapTarget() -> some View { frame(minHeight: 44).contentShape(Rectangle()) }
+}
+
 /// A small header over a group of rows: "BACK ROOM" and its note.
 struct GroupHeader: View {
     let title: String
@@ -978,29 +1010,6 @@ struct ItemActions<Extra: View>: View {
         let items = sealed(ids)
         guard !items.isEmpty, !items.allSatisfy({ $0.isCase }), store.recordableSeries(items).isEmpty else { return nil }
         return store.recordBlock(items)
-    }
-
-    /// The selected items that fit in the store, and how many could go in. Nil when "To store" does not show.
-    private var storePlan: (fits: Int, wanted: Int)? {
-        guard store.cardStore != nil, !ids.isEmpty, !ids.allSatisfy({ isInStore($0) }) else { return nil }
-        let plan = store.stockPlan(ids)
-        return (plan.cards.count + plan.sealed.count, plan.wanted)
-    }
-
-    /// True when every selected item is in the back room: the tile takes them home.
-    private var allStockroom: Bool {
-        ids.allSatisfy { GameStore.isStockroom(store.card($0)?.status ?? store.sealedItem($0)?.status) }
-    }
-
-    /// True when the back room tile can act: a take home, or a move with room. The stop note shows only then.
-    private var backRoomTileOn: Bool {
-        allStockroom ? store.backRoomVisitBlock == nil : store.backRoomMoveBlock(ids) == nil
-    }
-
-    private var storeRoomNote: String? {
-        guard let plan = storePlan, plan.wanted > plan.fits else { return nil }
-        if plan.fits == 0 { return "The store has no room. Take items out on the Store side first." }
-        return "The store has room for \(plan.fits) of \(plan.wanted). The dearest cards go in first."
     }
 
     @ViewBuilder private var tiles: some View {
@@ -1376,6 +1385,8 @@ struct SealedRow: View {
     var showOwner = false
     /// A search result shows the word for its place.
     var placeWord: String?
+    /// The change of the whole stack. Nil: the change of this item times the count.
+    var stackChange: PriceChangeInfo?
 
     var body: some View {
         SplitRow {
@@ -1401,8 +1412,11 @@ struct SealedRow: View {
             VStack(alignment: .trailing, spacing: 3) {
                 Text(quoteText(market * Double(count), spread: item.quoteSpread)).font(.subheadline.monospaced().weight(.semibold))
                 // The change since the item arrived (docs/66, Part 5).
-                if let change = store.priceChange(of: item) {
-                    Text(PriceChange.short(change, count: count)).font(.caption.monospaced()).foregroundStyle(PriceChange.color(change.change))
+                // A change of $0.00 shows nothing: it adds noise to every new item.
+                if let change = stackChange ?? store.priceChange(of: item).map({ PriceChangeInfo(startDay: $0.startDay, start: $0.start * Double(count), now: $0.now * Double(count)) }) {
+                    if abs(change.change) >= 0.005 {
+                        Text(PriceChange.short(change)).font(.caption.monospaced()).foregroundStyle(PriceChange.color(change.change))
+                    }
                 } else {
                     Text("paid \(money(paid ?? item.paid))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
@@ -1440,6 +1454,8 @@ struct CardRow: View {
     var showOwner = false
     /// A search result shows the word for its place.
     var placeWord: String?
+    /// The change of the whole stack. Nil: the change of this item times the count.
+    var stackChange: PriceChangeInfo?
 
     var body: some View {
         SplitRow {
@@ -1475,8 +1491,10 @@ struct CardRow: View {
                     Text("\(quoteText(card.seen, spread: card.quoteSpread)) each").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
                 // The change since the card arrived (docs/66, Part 5).
-                if let change = store.priceChange(of: card) {
-                    Text(PriceChange.short(change, count: count)).font(.caption.monospaced()).foregroundStyle(PriceChange.color(change.change))
+                if let change = stackChange ?? store.priceChange(of: card).map({ PriceChangeInfo(startDay: $0.startDay, start: $0.start * Double(count), now: $0.now * Double(count)) }) {
+                    if abs(change.change) >= 0.005 {
+                        Text(PriceChange.short(change)).font(.caption.monospaced()).foregroundStyle(PriceChange.color(change.change))
+                    }
                 } else if count == 1, card.paid == nil {
                     Text("pulled").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }

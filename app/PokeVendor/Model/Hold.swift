@@ -61,6 +61,11 @@ extension GameStore {
         }
     }
 
+    /// The item repairs that the load runs for docs/66. The test calls this, so a load that loses the call fails a test.
+    func migrateItemsOnLoad() {
+        migrateHolds()
+    }
+
     /// An old hold leaves its status (docs/66, Part 5). The item stays where it was: at home, or in the unit. Its hold
     /// start price becomes its start price.
     func migrateHolds() {
