@@ -6840,12 +6840,14 @@ final class GameTests {
         guard let product = SetLibrary.catalog.first(where: { $0.homeSlug == top && $0.market > 0 && $0.packs > 1 }),
               let item = store.addTestProduct(product.id) else { return check(false, "poll: no product of the top set") }
         store.stockStore([item.id])
+        // The first poll day can make a counter ask by chance. It would expire in the jump below and cost loyalty.
+        store.data.cardStore?.polls?.asks = []
         let loyalty = store.data.cardStore?.business?.loyalty ?? Balance.bizLoyaltyBase
         store.data.day = (poll?.endDay ?? today) + 1
         _ = store.pollsDayEnd()
         check(store.storePolls.poll?.rewarded == true
               && abs((store.data.cardStore?.business?.loyalty ?? 0) - min(100, loyalty + Balance.pollLoyalty)) < 0.01,
-              "poll: a top set on the floor gave no loyalty")
+              "poll: a top set on the floor gave no loyalty: \(product.name) \(String(describing: store.sealedItem(item.id)?.status)) \(store.pollStatus(top).text) loyalty \(loyalty) → \(store.data.cardStore?.business?.loyalty ?? -1)")
         _ = store.pollsDayEnd()
         check(abs((store.data.cardStore?.business?.loyalty ?? 0) - min(100, loyalty + Balance.pollLoyalty)) < 0.01, "poll: the loyalty came twice")
 
