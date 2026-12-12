@@ -177,7 +177,8 @@ store Shelves tab all open it.
   gets `startMarket = market` and `startDay = since`. Its status becomes `nil`, or `.inStorage` when
   `stored == true`.
 - Remove the Hold tile, the Hold section (`Inventory/HoldViews.swift`), and the hold functions in `Model/Hold.swift`.
-  Keep the price change text helper (`HoldChange.text`) and rename it `PriceChange`.
+  Before you delete `Inventory/HoldViews.swift`, move its price change text helper (`HoldChange`) to its own file and
+  rename it `PriceChange`.
 - Do not touch the counter event `.hold` in `Model/CounterEvents.swift`. That is a customer hold, not the player's.
 - Mark docs/50-hold.md as replaced by this doc.
 
