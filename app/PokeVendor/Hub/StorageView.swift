@@ -14,11 +14,11 @@ struct StorageView: View {
                 if store.storageSize != nil { visitBox }
                 if !shipOrders.isEmpty { shipBox }
                 if store.storageSize != nil {
-                    itemsBox(title: "In the unit", items: unitItems, move: "Take home", toStore: true) { store.takeFromStorage($0) }
+                    itemsBox(title: "In the unit", items: unitItems, move: "Take home", toStore: true) { store.moveItems($0, to: .home) }
                 }
                 if !storedHolds.isEmpty { holdBox }
                 if store.atStorageToday {
-                    itemsBox(title: "At home", items: homeItems, move: "Move in") { store.moveToStorage($0) }
+                    itemsBox(title: "At home", items: homeItems, move: "Move in") { store.moveItems($0, to: .unit) }
                 }
             }
             .padding(16)
@@ -252,7 +252,7 @@ struct StorageView: View {
     }
 
     private func itemsBox(title: String, items: [Row], move: String, toStore: Bool = false,
-                          action: @escaping (Set<UUID>) -> Int) -> some View {
+                          action: @escaping (Set<UUID>) -> String) -> some View {
         DetailBox(title: "\(title) ·\u{00A0}\(items.reduce(0) { $0 + $1.ids.count })") {
             if items.isEmpty {
                 Text("Nothing here.").font(.subheadline).foregroundStyle(Theme.muted)
@@ -279,7 +279,7 @@ struct StorageView: View {
                     if store.atStorageToday {
                         // On a visit day, an item in the unit can go straight to the player's store (Model/CardStore.swift).
                         if toStore, store.canStock(Set(row.ids)) {
-                            Button("To store") { store.stockStore(Set(row.ids)) }
+                            Button("To store") { store.moveItems(Set(row.ids), to: .floor) }
                                 .buttonStyle(PillStyle())
                         }
                         Button(move) { _ = action(Set(row.ids)) }

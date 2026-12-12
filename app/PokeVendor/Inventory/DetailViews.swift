@@ -88,8 +88,6 @@ struct StatusBox: View {
                             .font(.subheadline)
                     }
                     StoreShelfControls(id: id, ids: Array(copies.prefix(n)), sheet: $onlineSheet)
-                    Button(n > 1 ? "Take \(n) back" : "Take it back") { store.takeBackFromStore(Set(copies.prefix(n))) }
-                        .buttonStyle(.borderedTap)
                 }
             case .soldToViewer:
                 Text("Sold to a viewer on Rip & Ship. It ships to them.").font(.subheadline)
@@ -108,18 +106,6 @@ struct StatusBox: View {
                         }
                     } else {
                         Button("List online") { onlineSheet = SellRequest(ids: [id], startAll: false) }.buttonStyle(.borderedTap)
-                    }
-                    if store.atStoreToday {
-                        HStack {
-                            Button("Take it home") { store.takeFromBackRoom([id]) }.buttonStyle(.borderedTap)
-                            if store.canStock([id]) {
-                                Button("Put it on the shelf") { store.stockStore([id]) }.buttonStyle(.borderedTap)
-                            }
-                        }
-                    } else {
-                        Button("Stop at the store") { store.visitBackRoom() }
-                            .buttonStyle(.borderedTap)
-                            .disabledWhy(store.backRoomVisitBlock)
                     }
                 }
             case .inStorage:
@@ -227,6 +213,7 @@ struct CardDetailView: View {
     @State private var post: NewPostRequest?
     @State private var key: String?
     @State private var auction: AuctionRequest?
+    @State private var move: MoveRequest?
 
     /// The card, or the next card of its stack after this one leaves.
     private var resolved: OwnedCard? {
@@ -305,6 +292,7 @@ struct CardDetailView: View {
                                         status: card.status, sealed: false, eyeball: store.eyeballWarning(card),
                                         tool: store.toolReading(fake: card.fake, id: card.id))
                     }
+                    WhereBox(id: card.id, stack: store.mates(of: card).map(\.id))
                     StatusBox(id: card.id, status: card.status, stack: store.mates(of: card).map(\.id))
                     DetailBox(title: "Where it came from") {
                         if let paid = card.paid {
@@ -386,6 +374,7 @@ struct CardDetailView: View {
                     switch args[i + 1] {
                     case "resubmit": grade = GradeRequest(ids: Set(store.data.slabs.map(\.id)))
                     case "sell": sell = SellRequest(ids: Set(store.data.raw.map(\.id)), channel: .tcgplayer)
+                    case "move": move = MoveRequest(ids: [id], startCount: 1)
                     default: break
                     }
                 }
@@ -394,6 +383,7 @@ struct CardDetailView: View {
             .sheet(item: $sell) { SellSheet(ids: $0.ids, startAll: $0.startAll, alsoOnline: $0.alsoOnline, startChannel: $0.channel) }
             .sheet(item: $grade) { GradeSheet(ids: $0.ids) }
             .sheet(item: $lot) { LotSheet(ids: $0.ids) }
+            .sheet(item: $move) { MoveSheet(request: $0) }
             .sheet(item: $post) { NewPostSheet(request: $0) }
             .sheet(item: $auction) { AuctionConsignSheet(cardID: $0.id) }
         } else {
@@ -409,6 +399,7 @@ extension CardDetailView {
         case .listStored(let ids): sell = SellRequest(ids: ids, startAll: false, alsoOnline: true)
         case .lot(let ids): lot = SellRequest(ids: ids)
         case .grade(let ids): grade = GradeRequest(ids: ids)
+        case .move(let ids, let all): move = MoveRequest(ids: (ids.contains(id) ? [id] : []) + ids.filter { $0 != id }, startCount: all ? ids.count : 1)
         }
     }
 
@@ -592,6 +583,7 @@ struct SealedDetailView: View {
     @State private var key: String?
     @State private var caseRequest: CaseRequest?
     @State private var confirmOpen = false
+    @State private var move: MoveRequest?
 
     /// The item, or the next item of its stack after this one leaves.
     private var resolved: SealedItem? {
@@ -691,6 +683,7 @@ struct SealedDetailView: View {
                                         status: item.status, sealed: true, eyeball: store.eyeballWarning(item),
                                         tool: store.toolReading(fake: item.fake, id: item.id))
                     }
+                    WhereBox(id: item.id, stack: mates.map(\.id))
                     StatusBox(id: item.id, status: item.status, stack: mates.map(\.id))
                     if item.isKnownFake {
                         Banner(text: "You know this product is resealed. It is worth nothing. If you sell it and the buyer finds out, it is a scam.",
@@ -729,6 +722,7 @@ struct SealedDetailView: View {
             }
             .sheet(item: $sell) { SellSheet(ids: $0.ids, startAll: $0.startAll, alsoOnline: $0.alsoOnline, startChannel: $0.channel) }
             .sheet(item: $lot) { LotSheet(ids: $0.ids) }
+            .sheet(item: $move) { MoveSheet(request: $0) }
             .sheet(item: $caseRequest) { CaseOpenSheet(source: $0.source, onDone: { _ in }) }
         } else {
             GoneView()
@@ -793,6 +787,7 @@ struct SealedDetailView: View {
         case .listStored(let ids): sell = SellRequest(ids: ids, startAll: false, alsoOnline: true)
         case .lot(let ids): lot = SellRequest(ids: ids)
         case .grade: break
+        case .move(let ids, let all): move = MoveRequest(ids: (ids.contains(id) ? [id] : []) + ids.filter { $0 != id }, startCount: all ? ids.count : 1)
         }
     }
 }

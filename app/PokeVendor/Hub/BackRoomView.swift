@@ -12,13 +12,13 @@ struct BackRoomView: View {
                 visitBox
                 if store.hasBackRoom {
                     group(title: "Your items in the back room", sealed: store.stockroomItems.sealed, cards: store.stockroomItems.cards,
-                          move: "Take home", second: "To shelf") { store.takeFromBackRoom($0) } secondAction: { store.stockStore($0) }
+                          move: "Take home", second: "To shelf") { store.moveItems($0, to: .home) } secondAction: { store.moveItems($0, to: .floor) }
                     if store.atStoreToday {
                         let home = homeItems
-                        group(title: "At home", sealed: home.sealed, cards: home.cards, move: "Move in") { store.moveToBackRoom($0) }
+                        group(title: "At home", sealed: home.sealed, cards: home.cards, move: "Move in") { store.moveItems($0, to: .backRoom) }
                         if store.atStorageToday {
                             let unit = unitItems
-                            group(title: "In your storage unit", sealed: unit.sealed, cards: unit.cards, move: "Move in") { store.moveToBackRoom($0) }
+                            group(title: "In your storage unit", sealed: unit.sealed, cards: unit.cards, move: "Move in") { store.moveItems($0, to: .backRoom) }
                         }
                     }
                 }
@@ -104,7 +104,7 @@ struct BackRoomView: View {
     }
 
     private func group(title: String, sealed: [SealedItem], cards: [OwnedCard], move: String, second: String? = nil,
-                       action: @escaping (Set<UUID>) -> Int, secondAction: ((Set<UUID>) -> Int)? = nil) -> some View {
+                       action: @escaping (Set<UUID>) -> String, secondAction: ((Set<UUID>) -> String)? = nil) -> some View {
         let list = rows(sealed: sealed, cards: cards)
         return DetailBox(title: "\(title) ·\u{00A0}\(sealed.count + cards.count)") {
             if list.isEmpty { Text("Nothing here.").font(.subheadline).foregroundStyle(Theme.muted) }

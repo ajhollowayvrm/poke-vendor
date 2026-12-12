@@ -71,6 +71,7 @@ final class GameTests {
         timed("pulls", pullBoxes)
         timed("inventories", twoInventories)
         timed("placement", placementMap)
+        timed("move", moveSheet)
         timed("quickStock", quickStock)
         timed("buyAccount", buyAccount)
         timed("showInfo", showInfo)
@@ -6655,6 +6656,71 @@ final class GameTests {
         fresh()
         check(store.visiblePlaces(awayCount: 0) == [.home], "a new run shows more than Home")
         check(store.visiblePlaces(awayCount: 1) == [.home, .away], "an away item does not show Away")
+    }
+
+    /// docs/66, Part 4: the Move sheet moves between every place, keeps listings, and sets the owner.
+    private func moveSheet() {
+        fresh()
+        GameStore.noCarBreakIn = true
+        defer { GameStore.noCarBreakIn = false }
+        store.data.jobIndex = nil
+        openTestStore()
+        let opened = store.day
+        store.data.cardStore?.openDay = opened
+        store.data.cardStore?.fixtures.append(.backRoom)
+        store.data.hour = 9
+        store.data.location = .ownStore
+        guard let box = store.addTestProduct("565630") else { return check(false, "move: no product") }
+        let prints = SetLibrary.set("prismatic-evolutions").prints.filter { ($0.market ?? 0) > 10 && ($0.market ?? 0) < 80 }
+        guard prints.count >= 2 else { return check(false, "move: no cards") }
+        store.addTestCard(prints[0])
+        store.addTestCard(prints[1])
+        let cardID = store.data.raw[store.data.raw.count - 2].id, listedID = store.data.raw[store.data.raw.count - 1].id
+
+        // Home to the floor: store stock, and the choice says so.
+        let choices = store.moveChoices([cardID])
+        check(choices.map(\.dest) == [.floor, .backRoom], "move: the choices of a home card are \(choices.map(\.dest))")
+        check(choices.first { $0.dest == .floor }?.owner.hasPrefix("Becomes store stock") == true, "move: the floor choice does not say store stock")
+        store.moveItems([cardID], to: .floor)
+        check(store.moveSource(cardID) == .floor && store.placement(of: store.card(cardID)!).owner == .store, "move: the card is not store stock on the floor")
+        check(store.card(cardID)?.trail?.last?.contains("store floor") == true, "move: no trail line")
+
+        // The floor to the back room: a store card comes back to the player there.
+        store.moveItems([cardID], to: .backRoom)
+        check(store.card(cardID)?.status == .stockroom, "move: a store card in the back room is not the player's")
+
+        // A listed card keeps its listing in the back room and at home again.
+        let today = store.day
+        let last = store.data.raw.count - 1
+        store.data.raw[last].status = .listed(Listing(channel: .tcgplayer, price: 30, dayListed: today, insured: false))
+        store.moveItems([listedID], to: .backRoom)
+        check(store.card(listedID)?.status == .stockroom && store.card(listedID)?.onlineListing?.price == 30, "move: the listing did not stay in the back room")
+        store.moveItems([listedID], to: .home)
+        if case .listed(let l) = store.card(listedID)?.status { check(l.price == 30, "move: the listing price changed") }
+        else { check(false, "move: the card did not come home listed") }
+
+        // A sealed unit: floor, then the back room as store stock, then home as the player's.
+        store.moveItems([box.id], to: .floor)
+        check(store.moveSource(box.id) == .floor, "move: the box is not on the floor")
+        store.moveItems([box.id], to: .backRoom)
+        check(GameStore.isInStore(store.sealedItem(box.id)?.status) && store.sealedItem(box.id)?.backRoom == true,
+              "move: store sealed did not stay store stock in the back room")
+        store.moveItems([box.id], to: .floor)
+        check(store.moveSource(box.id) == .floor, "move: the box did not go back out to the floor")
+        store.moveItems([box.id], to: .home)
+        check(store.sealedItem(box.id)?.status == nil, "move: the box did not come home")
+
+        // No back room stop without time: nothing moves, and the trip says why.
+        store.data.location = nil
+        store.data.cardStore?.counterDay = -1
+        store.data.cardStore?.business?.backRoomVisitDay = nil
+        store.data.hour = Balance.lateNightLimit
+        let line = store.moveItems([box.id], to: .backRoom)
+        check(store.sealedItem(box.id)?.status == nil && !line.hasPrefix("Moved"), "move: an item moved with no time for the stop: \(line)")
+        // An item at the grader cannot move.
+        let second = store.data.raw.count - 2
+        store.data.raw[second].status = .atGrader(company: .psa, tier: "Regular", daysLeft: 5, ledgerID: UUID())
+        check(store.moveSource(cardID) == nil && store.moveChoices([cardID]).isEmpty, "move: a card at the grader can move")
     }
 
     private func twoInventories() {

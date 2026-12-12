@@ -151,6 +151,7 @@ struct InventoryView: View {
     @State private var confirmBulk = false
     @State private var caseRequest: CaseRequest?
     @State private var confirmOpenAll = false
+    @State private var moveRequest: MoveRequest?
 
     /// The place that the route asks for. Nil: the place the player used last.
     private let startPlace: ItemPlace?
@@ -257,6 +258,7 @@ struct InventoryView: View {
             LotSheet(ids: request.ids)
         }
         .sheet(item: $caseRequest) { CaseOpenSheet(source: $0.source, onDone: { _ in }) }
+        .sheet(item: $moveRequest) { MoveSheet(request: $0) }
     }
 
     /// Opens every case with one save, then shows one summary.
@@ -573,6 +575,7 @@ struct InventoryView: View {
         case .listStored(let ids): sellIDs = SellRequest(ids: ids, alsoOnline: true)
         case .lot(let ids): lotIDs = SellRequest(ids: ids)
         case .grade(let ids): gradeIDs = GradeRequest(ids: ids)
+        case .move(let ids, _): moveRequest = MoveRequest(ids: Array(ids), startCount: ids.count)
         }
     }
 
@@ -905,6 +908,8 @@ enum ItemSheet {
     case listStored(Set<UUID>)
     case lot(Set<UUID>)
     case grade(Set<UUID>)
+    /// The Move sheet (docs/66, Part 4). `all`: every item moves at the start (select mode), not only the first.
+    case move(Set<UUID>, all: Bool)
 }
 
 /// The actions on Inventory items. Select mode and the detail screens show the same grid, so an item has the same
@@ -946,19 +951,6 @@ struct ItemActions<Extra: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             tiles
-            // "To store" places only what fits. Say so when the cases or shelves are short of room.
-            if let note = storeRoomNote {
-                Text(note).font(.caption).foregroundStyle(Theme.orange)
-            }
-            // "To back room" or "Take home" without a day at the store adds a stop there.
-            if store.hasBackRoom, !store.atStoreToday, !ids.isEmpty, backRoomTileOn {
-                Text("The back room needs a stop at the store first: \(store.driveNote(to: .ownStore)) + \(Int(Balance.backRoomVisitHours * 60)) min.")
-                    .font(.caption).foregroundStyle(Theme.muted)
-            }
-            // "To store" from the storage unit adds a stop at the unit (Model/CardStore.swift).
-            if store.cardStore != nil, let note = store.storageStockNote(ids) {
-                Text(note.text).font(.caption).foregroundStyle(note.blocked ? Theme.orange : Theme.muted)
-            }
             if let note = recordNote {
                 Text("Record & Rip: \(note)").font(.caption).foregroundStyle(Theme.muted)
             }
@@ -1084,27 +1076,9 @@ struct ItemActions<Extra: View>: View {
                         Text("The grade is gone for good. The card goes back to Raw. Rarely, the case breaks badly and nicks the card.")
                     }
             }
-            // Move between the two inventories: personal items to the store, store items back (docs/42-two-inventories.md).
-            if store.cardStore != nil {
-                let inStore = !ids.isEmpty && ids.allSatisfy { isInStore($0) }
-                if inStore {
-                    ActionTile(title: "To personal", icon: "arrow.uturn.backward") { run { store.moveBetweenInventories(ids) } }
-                } else {
-                    ActionTile(title: "To store", icon: "storefront") { run { store.moveBetweenInventories(ids) } }
-                        .disabled(aside || (storePlan?.fits ?? 0) == 0)
-                }
-            }
-            // The store's back room: personal items in, or home again. Without a day at the store, a stop comes first
-            // (Model/StoreBackRoom.swift).
-            if store.hasBackRoom, !ids.isEmpty, !ids.allSatisfy({ isInStore($0) }) {
-                if allStockroom {
-                    ActionTile(title: "Take home", icon: "house") { run { store.takeFromBackRoomWithStop(ids) } }
-                        .disabled(!store.atStoreToday && store.backRoomVisitBlock != nil)
-                } else {
-                    ActionTile(title: "To back room", icon: "shippingbox") { run { store.moveToBackRoomWithStop(ids) } }
-                        .disabled(store.backRoomMoveBlock(ids) != nil)
-                }
-            }
+            // One Move for every place (docs/66, Part 4). The sheet shows the trip and the owner for each place.
+            ActionTile(title: "Move", icon: "arrow.left.arrow.right") { run { present(.move(stackIDs, all: stackIDs == ids)) } }
+                .disabled(store.movableIDs(stackIDs).isEmpty)
             if kind != .sealed { masterSetTile }
             // The P&L challenge counts rips: sealed product joins only through Record & Rip (docs/52-series-update.md).
             pcTile
