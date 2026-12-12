@@ -38,6 +38,11 @@ Code: `Model/StoreBackRoom.swift`, `Hub/BackRoomView.swift`, `Model/StoreUpgrade
 - **The Back room screen** (store screen, "Open the back room"): the space, the next tier, the stop, and the items in
   the back room, at home, and in the unit on a unit visit day.
 
+**Changed by docs/66-inventory-by-place.md (2026-12-12).** Every move in and out of the back room goes through one move
+engine (`Model/MoveItems.swift`): the Move sheet in Inventory, and the row buttons of the Back room and Storage screens.
+A case in the back room opens into the shelf, the pack display, and the back room. The pack refill setting moved from the
+store Setup tab to the shelf picture in Inventory, Store.
+
 ## Part 2. Upgrades for the store
 
 | Upgrade | Cost | Needs | What it does |

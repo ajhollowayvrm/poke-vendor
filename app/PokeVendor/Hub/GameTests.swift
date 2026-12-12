@@ -6711,6 +6711,19 @@ final class GameTests {
         store.data.hour = Balance.lateNightLimit
         let line = store.moveItems([box.id], to: .backRoom)
         check(store.sealedItem(box.id)?.status == nil && !line.hasPrefix("Moved"), "move: an item moved with no time for the stop: \(line)")
+        // Review fixes: a case in a mixed move to the floor stays home, and a full back room blocks before anything moves.
+        store.data.location = .ownStore
+        store.data.hour = 9
+        guard let product = SetLibrary.product("565630") else { return check(false, "move: no case product") }
+        let caseID = store.testCase(product, units: 4, fresh: true)
+        store.moveItems([caseID, box.id], to: .floor)
+        check(store.sealedItem(caseID)?.status == nil, "move: a case in a mixed move went to the store")
+        store.moveItems([box.id], to: .home)
+        let cap = store.backRoomSpaceCapacity
+        let filler = (0..<(cap + 2)).compactMap { _ in store.addTestProduct("565630")?.id }
+        let full = store.moveChoices(Set(filler)).first { $0.dest == .backRoom }
+        check(full?.block != nil, "move: a back room move with no room has no block")
+        for id in filler { if let i = store.data.sealed.firstIndex(where: { $0.id == id }) { store.data.sealed.remove(at: i) } }
         // An item at the grader cannot move.
         let second = store.data.raw.count - 2
         store.data.raw[second].status = .atGrader(company: .psa, tier: "Regular", daysLeft: 5, ledgerID: UUID())

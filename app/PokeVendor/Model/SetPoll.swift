@@ -147,6 +147,12 @@ extension GameStore {
             if let item = storeShelf().first(where: { !$0.isCard && $0.productKey == ask.productID }) {
                 let price = shelfPrice(item)
                 sellFromStore(item, price: price, storeName: s.name)
+                // The sale counts in today's store record.
+                if var st = data.cardStore, let r = st.history.lastIndex(where: { $0.day == today }) {
+                    st.history[r].sold += 1
+                    st.history[r].revenue += price
+                    data.cardStore = st
+                }
                 lines.append("A customer came back for the \(item.name) that they asked for, and bought it for \(money(price)).")
             } else if today >= ask.deadline {
                 updateBusiness { $0.loyalty = max(0, $0.loyalty - Balance.askLoyaltyLoss) }

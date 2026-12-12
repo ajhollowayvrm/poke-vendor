@@ -42,11 +42,15 @@ NAV = "App/AppNav.swift"
 for tab in ["sealed", "raw", "slabs", "bulk", "grading"]:
     route("inventory", tab, "case .inventory(let tab)", f"Rich save, the {tab} tab")
 route("filtered", "", "case .inventoryFiltered", "Rich save, Raw tab with the Listed filter", id="route-inventoryFiltered")
-for sec in ["PC", "Hold", "Sets", "Showcase"]:
-    route("inventory", "raw", "case .inventory(let tab)", f"Rich save, Inventory section {sec}", steps=[f"tap:{sec}"],
-          id=f"route-inventory-section-{sec.lower()}")
-route("inventory", "raw", "case .inventory(let tab)", "Rich save with a store, Inventory Store owner", fx="store", steps=["tap:Store"],
-      id="route-inventory-store-owner")
+# Inventory by place (docs/66): the places, the Collection, and the set poll.
+route("inventory", "raw", "case .inventory(let tab)", "Rich save with a store, Inventory Store place", fx="store", steps=["tap:~Store"],
+      id="route-inventory-store-place")
+route("inventory", "raw", "case .inventory(let tab)", "Rich save, Inventory Unit place", steps=["tap:~Unit"], id="route-inventory-unit-place")
+route("collection", "", "case .collection", "Rich save, Collection PC")
+for sec in ["Sets", "Showcase", "Bulk"]:
+    route("collection", "", "case .collection", f"Rich save, Collection {sec}", steps=[f"tap:{sec}"], id=f"route-collection-{sec.lower()}")
+route("setPoll", "", "case .setPoll", "A store with a poll and one counter ask", fx="store")
+route("setPoll", "empty", "case .setPoll", "A store with no poll", fx="store", id="route-setPoll-empty")
 for n, case, st in [
     ("wallet", "case .wallet", "Rich save"), ("activity", "case .activity", "Rich save"), ("buy", "case .buy:", "Rich save"),
     ("buyLocal", "case .buyLocal", "Rich save"), ("social", "case .social", "Rich save with an account"),
@@ -134,6 +138,11 @@ RECIPES = [
     ("Inventory/DetailViews.swift", "$auction", sheet("consignAuction")),
     ("Inventory/DetailViews.swift", "$auctionSealed", sheet("consignAuctionSealed")),
     ("Inventory/DetailViews.swift", "$caseRequest", sheet("caseOpen")),
+    ("Inventory/DetailViews.swift", "$move", dict(launch=R + ["card", "-opensheet", "move"], wait=4)),
+    ("Inventory/InventoryView.swift", "$moveRequest", dict(launch=R + ["card", "-opensheet", "move"], wait=4)),
+    ("Inventory/MoveViews.swift", "$move", dict(launch=R + ["card", "-opensheet", "move"], wait=4)),
+    ("Inventory/SetPollViews.swift", "$move", dict(launch=R + ["card", "-opensheet", "move"], wait=4)),
+    ("Inventory/SetPollViews.swift", "$setup", dict(launch=["-uifx", "store", "-uiroute", "setPoll:empty"], steps=["tap:~Put out a new poll"], wait=4)),
     ("Inventory/DetailViews.swift", '"Open the case?"', dict(launch=R + ["premiumcase"], steps=["tap:openCase"])),
     ("Inventory/InventoryView.swift", '"Open all cases?"', dict(launch=R + ["inventory:sealed"], steps=["tap:Open all cases"])),
     ("Hub/ContactsView.swift", "from the book?", dict(launch=R + ["contacts"], steps=["tap:Remove from the book"])),
@@ -226,6 +235,9 @@ SKIP_TEXT = {
     "Show/ShowDayView.swift:56": "a rip cover inside a show needs a bought pack and a tap on its rip button, and the walker cannot target it",
     "Stream/StreamView.swift:74": "a rip cover inside a stream needs a picked sealed item, and the picker rows have no label the walker can target",
     "Hub/CardStoreView.swift:766": "needs a store shift that waits today and a tap on an open day, and the fixture has no shift",
+    "Inventory/DetailViews.swift:719": "the case split needs a case in the back room of the store, and the store fixture has none",
+    "Inventory/MoveViews.swift:168": "the case split needs a case in the back room of the store, and the store fixture has none",
+    "Inventory/SetPollViews.swift:116": "the case split needs a case in the back room of the store, and the store fixture has none",
 }
 SKIPS = {
     "Rip/RipView.swift": "needs an open rip and a tap path that the walker does not have yet",
@@ -371,6 +383,9 @@ except FileNotFoundError:
     pass
 
 EXPECT = {
+    # The Move sheet title counts the items ("Move 1 item"), so its marker is the expected element (docs/66).
+    "sheet-DetailViews-379": "sheet:move", "sheet-DetailViews-720": "sheet:move", "sheet-InventoryView-269": "sheet:move",
+    "sheet-MoveViews-167": "sheet:move", "sheet-SetPollViews-115": "sheet:move",
     "state-rip-pack-sealed": "rip:sealed", "state-rip-pack-opening": "rip:open", "state-rip-pack-summary": "*:summary",
     "state-rip-god-opening": "rip:open", "state-rip-god-summary": "*:summary", "state-rip-hits": "*Hits only. One swipe",
     "state-rip-etb": "~PROMO CARD", "state-rip-live": "LIVE",

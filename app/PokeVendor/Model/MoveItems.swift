@@ -135,6 +135,7 @@ extension GameStore {
         switch dest {
         case .floor:
             if ids.allSatisfy({ sealedItem($0)?.isCase == true }) { return "A case stays in the back room. Open it to put the units out." }
+            if ids.allSatisfy({ card($0)?.isKnownFake ?? sealedItem($0)?.isKnownFake ?? false }) { return "A known fake cannot go in the store." }
             let incoming = ids.filter { !isStoreStock($0) }
             let backUnits = ids.filter { isStoreStock($0) && sealedItem($0)?.inBackRoom == true && sealedItem($0)?.isCase != true }
             var room = sealedRoom(storeStock.sealed)
@@ -148,14 +149,26 @@ extension GameStore {
             if !cardsFit, !sealedFit, unitsFit.isEmpty { return incoming.isEmpty ? "The shelf has no room." : "The store has no room." }
             return nil
         case .backRoom:
-            return hasBackRoom ? nil : "Your store needs a back room."
+            if !hasBackRoom { return "Your store needs a back room." }
+            // Store sealed on the floor stays store stock and takes no new space. Everything else needs room.
+            let need = moveSpace(ids.filter { !(isStoreStock($0) && sealedItem($0) != nil) && moveSource($0) != .backRoom })
+            return need > backRoomSpaceFree ? "The back room has room for \(backRoomSpaceFree) space\(backRoomSpaceFree == 1 ? "" : "s"). These need \(need)." : nil
         case .unit:
-            return storageFree <= 0 ? "The unit is full." : nil
+            let need = moveSpace(ids.filter { moveSource($0) != .unit })
+            return need > storageFree ? "The unit has room for \(storageFree) space\(storageFree == 1 ? "" : "s"). These need \(need)." : nil
         case .home:
             return nil
         case .packDisplay:
             return canBreakToDisplay(ids) ? (splitRoom.display == 0 ? "The pack display is full." : nil) : "Only a sealed unit in the store can break onto the display."
         }
+    }
+
+    /// The spaces that `ids` take in the back room or the unit: sealed by size, slabs and raw cards by share.
+    func moveSpace(_ ids: Set<UUID>) -> Int {
+        let sealed = ids.compactMap { sealedItem($0) }.reduce(0) { $0 + space(of: $1) }
+        let cards = ids.compactMap { card($0) }
+        let share = Double(cards.filter { $0.grade != nil }.count) * Balance.slabSpace + Double(cards.filter { $0.grade == nil }.count) * Balance.rawSpace
+        return sealed + Int(share.rounded(.up))
     }
 
     /// Each listing of `ids` waits in `stash` during the move: a listing at home leaves the status, and an online
@@ -246,9 +259,12 @@ extension GameStore {
             for i in data.sealed.indices where storeBack.contains(data.sealed[i].id) && !data.sealed[i].isCase {
                 if room.take(data.sealed[i]) { data.sealed[i].backRoom = nil }
             }
-            stockStore(going.subtracting(storeBack))
+            // A case stays in the back room (docs/66). Open it to put the units out.
+            stockStore(going.subtracting(storeBack).filter { sealedItem($0)?.isCase != true })
         case .backRoom:
             // Store sealed on the floor stays store stock, off the floor. Store cards come back to the player first.
+            // A customer hold ends when the item leaves the floor (Model/CounterEvents.swift).
+            cancelHolds(fromFloor)
             for i in data.sealed.indices where fromFloor.contains(data.sealed[i].id) { data.sealed[i].backRoom = true }
             let floorCards = fromFloor.filter { card($0) != nil }
             if !floorCards.isEmpty { takeBackFromStore(floorCards) }
@@ -274,6 +290,8 @@ extension GameStore {
         save()
         var line = arrived.isEmpty ? "Nothing moved: there is no room." : "Moved \(arrived.count) item\(arrived.count == 1 ? "" : "s") to \(dest == .home ? "home" : "the \(dest.title.lowercased())")."
         if !stuckHome.isEmpty { line += " \(stuckHome.count) did not fit and \(stuckHome.count == 1 ? "is" : "are") at home now." }
+        // The sheet closes at once, so the log keeps the line that says where the rest went.
+        if !stuckHome.isEmpty || arrived.isEmpty { log(line) }
         return line
     }
 }

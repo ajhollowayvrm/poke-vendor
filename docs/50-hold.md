@@ -1,6 +1,8 @@
 # The Hold
 
-**Status: built** (`Model/Hold.swift`, `Inventory/HoldViews.swift`). AJ asked for this on 2026-12-01:
+**Status: replaced by docs/66-inventory-by-place.md, Part 5 (2026-12-12).** The Hold section, the Hold tile, and the
+`.onHold` status are gone. An old hold leaves its status at load and keeps its hold price as its start price. This doc
+keeps the old design for the record. The first build was in `Model/Hold.swift` and `Inventory/HoldViews.swift`. AJ asked for this on 2026-12-01:
 
 - "I want there to be like a Hold section specifically for slabs but for everything. So like if I get a slab and I want
   to hold it to see if the price goes up, I should be able to put that into a place where it's not in my inventory but

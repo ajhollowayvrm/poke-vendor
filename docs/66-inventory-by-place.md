@@ -1,6 +1,9 @@
 # 66. Inventory by place
 
-**Status: designed (2026-12-12). Not built.** AJ said on 2026-12-11: "The inventory management really confuses me
+**Status: built (2026-12-12).** Code: `Model/Placement.swift`, `Model/MoveItems.swift`, `Model/Hold.swift` (the price
+change), `Model/CaseSplit.swift`, `Model/SetPoll.swift`, `Inventory/InventoryView.swift`, `Inventory/MoveViews.swift`,
+`Inventory/StoreShelfViews.swift`, `Inventory/SetPollViews.swift`. Tests: `placement`, `move`, `caseSplit`, `setPoll`,
+and `hold` in `Hub/GameTests.swift`. The section "As built" at the end lists where the build differs from this design. AJ said on 2026-12-11: "The inventory management really confuses me
 sometimes and it gets really rough when you have a store. We need to rethink the whole thing."
 
 AJ chose these problems to fix: finding an item, moving items, and personal stock against store stock. AJ approved the
@@ -264,3 +267,25 @@ Each phase ends with a clean build (0 warnings, Swift 6), the `-test` run with a
 - No change to how a store sale, a show, or a stream pays. The owner rules stay as docs/42 says.
 - No change to the store Shelves tab prices. The tab keeps its price controls and opens the Move sheet for moves.
 - No change to the booth and the showcase rules. They show in Away · RENTED.
+
+## As built
+
+The build follows this design, with these differences.
+
+- **The item detail has no Place line.** The approved mockup had none. The search result shows the place word.
+- **The Storage and Back room screens keep their quick row buttons.** The player is already there, so each row moves at
+  one tap. The buttons call the same move engine (`moveItems`) as the Move sheet, so the rules and the trail are the same.
+- **The set colors come from the floor.** The shelf picture gives the first color to the set with the most items on the
+  floor, the second color to the next set, and so on, for 12 colors. A fixed table for every set would repeat colors.
+- **The loyalty numbers use the store's 0 to 100 scale.** A top-2 set on the floor gives +2 loyalty once. An ask that
+  nobody fills costs 1 loyalty.
+- **A counter ask comes at End Day, not as a counter event.** On an open day with customers, the chance is 0.15. The
+  store keeps at most 3 open asks. The product is a booster box, an ETB, or a booster bundle of one of the 10 newest sets.
+- **The votes follow the newest sets.** The weight of a set is 0.82 to the power of its rank among the 24 newest sets
+  with loose packs, times a random 0.7 to 1.3 for each day. A write-in set has 0.35 of that weight. 60% of a day's
+  customers vote.
+- **Room checks come first.** A move to the back room or the unit checks the space of the whole selection before
+  anything moves. A move to the floor skips a case and a known fake. Items that do not fit come home, and the log says so.
+- **The pack display without a back room.** Packs that do not fit on the display go on the shelf when it has room.
+  The rest come back to the player, the same as a break on the shelf.
+- **The Collection screen** holds the PC, the master sets, the showcase, and the bulk.

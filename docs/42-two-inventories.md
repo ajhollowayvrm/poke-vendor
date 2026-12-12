@@ -11,6 +11,10 @@ business account.
 
 ## Inventory
 
+**Changed by docs/66-inventory-by-place.md (2026-12-12).** The Personal / Store switch is gone. Inventory opens on a
+place switch (Home, Store, Unit, Away), and the owner is a tag in the Store place. "To store" and "To personal" are one
+Move tile. The owner rules and the show rules below stay the same.
+
 - With a store, the Inventory section has a **Personal / Store** switch. The choice is remembered.
 - **Personal:** items that are not in the store. The PC, the master sets, and the showcase stay personal.
 - **Store:** items on the shelf, in the back room, and store items out at a show or a meet right now. The tabs are

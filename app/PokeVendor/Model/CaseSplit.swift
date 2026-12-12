@@ -24,6 +24,7 @@ extension GameStore {
     @discardableResult
     func openCaseSplit(_ id: UUID, shelf: Int, display: Int) -> String {
         guard let item = sealedItem(id), canSplitCase(item) else { return "This case cannot open here." }
+        guard SetLibrary.product(item.productID) != nil else { return "This case cannot open here." }
         let mine = item.status == .stockroom
         // `openCase` opens a case at home or in the store. The player's own case opens as store stock first.
         if mine, let i = data.sealed.firstIndex(where: { $0.id == id }) { data.sealed[i].status = nil }
@@ -72,7 +73,10 @@ extension GameStore {
                     data.sealed[k].backRoom = nil
                     placed += 1
                 } else if !hasBackRoom {
+                    // No back room: a pack that fits on the shelf goes there. The rest come back to the player, the same
+                    // as a break on the shelf (`breakIntoPacks`).
                     data.sealed[k].backRoom = nil
+                    if !room.take(data.sealed[k]) { data.sealed[k].status = nil }
                 }
             }
         }

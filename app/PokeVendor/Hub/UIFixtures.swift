@@ -494,9 +494,10 @@ enum UIFixtures {
         case "auctions": return [.auctions]
         case "storage": return [.storage]
         case "backroom": return [.cardStore, .backRoom]
+        case "collection": return [.inventory(.sealed), .collection]
         case "setPoll":
-            // A poll with votes and one counter ask, so the screen shows its rows (docs/66, Part 7).
-            if store.data.cardStore != nil, store.storePolls.poll == nil {
+            // A poll with votes and one counter ask, so the screen shows its rows (docs/66, Part 7). `setPoll:empty`: no poll.
+            if arg != "empty", store.data.cardStore != nil, store.storePolls.poll == nil {
                 let sets = store.defaultPollSets
                 store.startPoll(sets: sets, writeIn: true)
                 for (k, slug) in sets.enumerated() { store.data.cardStore?.polls?.poll?.votes[slug] = 14 - k * 2 }

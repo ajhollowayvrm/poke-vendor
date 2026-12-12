@@ -152,6 +152,7 @@ struct InventoryView: View {
     @State private var caseRequest: CaseRequest?
     @State private var confirmOpenAll = false
     @State private var moveRequest: MoveRequest?
+    @State private var started = false
 
     /// The place that the route asks for. Nil: the place the player used last.
     private let startPlace: ItemPlace?
@@ -219,6 +220,9 @@ struct InventoryView: View {
             }
         }
         .onAppear {
+            // Once: a return from a detail screen keeps the place that the player picked.
+            guard !started else { return }
+            started = true
             place = startPlace ?? ItemPlace(rawValue: savedPlace) ?? .home
         }
         .onChange(of: place) { _, new in
@@ -469,6 +473,7 @@ struct InventoryView: View {
 
     private func emptyText(_ here: ItemPlace) -> String {
         if filter != .all || ownerFilter != .all { return "Nothing here matches the filter." }
+        if here != .home, kind != .all { return "No \(kind.rawValue.lowercased()) here. Tap All to see everything in this place." }
         switch here {
         case .home:
             return switch kind {
@@ -539,8 +544,14 @@ struct InventoryView: View {
         .transition(.asymmetric(insertion: .opacity, removal: .move(edge: .trailing).combined(with: .opacity)))
     }
 
+    /// The place on screen: the chosen place, or Home when the chosen place is hidden now.
+    private func shownPlace(_ scan: PlacedScan) -> ItemPlace {
+        store.visiblePlaces(awayCount: scan.counts[.away] ?? 0).contains(place) ? place : .home
+    }
+
     private func actionBar(_ scan: PlacedScan) -> some View {
         let chosen = selection
+        let here = shownPlace(scan)
         let blocked = chosen.contains { store.hasStatus($0) }
         let shown = shownIDs(scan)
         // The kind of the selection: the actions need one kind.
@@ -549,7 +560,7 @@ struct InventoryView: View {
             return store.card(id)?.grade == nil ? .raw : .slab
         })
         return VStack(alignment: .leading, spacing: 10) {
-            if kind == .raw && place == .home {
+            if kind == .raw && here == .home {
                 quickListRow(chosen, blocked: blocked)
             } else {
                 selectAllRow(chosen, shown: shown.all)
@@ -608,7 +619,7 @@ struct InventoryView: View {
     /// Every item that the place shows, and the shown items with a listing that can come down. Store stock that is out
     /// at a show stays out: it is not on the shelf, so it cannot move.
     private func shownIDs(_ scan: PlacedScan) -> (all: Set<UUID>, listed: Set<UUID>) {
-        let groups = groups(scan, place: place)
+        let groups = groups(scan, place: shownPlace(scan))
         var all = Set<UUID>(), listed = Set<UUID>()
         for g in groups {
             for s in g.sealed { for i in s.items where i.fromStore != true { all.insert(i.id); if i.status?.isRemovableListing == true { listed.insert(i.id) } } }
