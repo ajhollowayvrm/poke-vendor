@@ -122,6 +122,7 @@ struct UpgradesView: View {
         }
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle("Upgrades")
+        .onAppear { store.markUpgradesSeen() }
         .navigationBarTitleDisplayMode(.inline)
     }
 

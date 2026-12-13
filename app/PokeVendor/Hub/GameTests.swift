@@ -3466,6 +3466,7 @@ final class GameTests {
         var quiet = InboxSummary()
         quiet.total = 3
         check(quiet.tileBadge.count == 3 && quiet.tileBadge.muted && quiet.endDayChip == nil, "a list with nothing to answer shows a wrong badge")
+        check(quiet.alertText == nil, "the hub shows an Inbox alert with nothing to answer")
     }
 
     // MARK: - Features in their homes (docs/69-ui-audit.md, phase 3)
@@ -3475,6 +3476,14 @@ final class GameTests {
     private func uiHomes() {
         fresh()
         // The Upgrades badge: it counts an upgrade that costs less than the cash, and drops it with no cash.
+        // The tile badge counts only what became affordable since the last visit to the Upgrades screen.
+        store.startRun()
+        check(store.upgradesNew == 0, "a new run starts with \(store.upgradesNew) new upgrades on the badge")
+        store.addTestCash(20_000)
+        check(store.upgradesNew > 0, "new cash made no upgrade new on the badge")
+        store.markUpgradesSeen()
+        check(store.upgradesNew == 0, "a visit to the Upgrades screen kept \(store.upgradesNew) upgrades on the badge")
+        fresh()
         let affordable = store.upgradesAffordable
         check(affordable > 0, "the upgrades badge counts nothing with \(money(store.cash)) cash")
         store.data.cash = 0

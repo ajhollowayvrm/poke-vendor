@@ -68,8 +68,8 @@ struct InboxSummary: Equatable {
     var endDayChip: String? { mustAnswer > 0 ? "\(mustAnswer) must answer" : nil }
     /// The tile badge: the must-answer count in orange, or the total in a muted color when none must be answered.
     var tileBadge: (count: Int, muted: Bool) { mustAnswer > 0 ? (mustAnswer, false) : (total, true) }
-    /// The hub alert for the Inbox, or nil when the Inbox is empty.
-    var alertText: String? { total == 0 ? nil : "\(total) in your Inbox · \(mustAnswer) must answer" }
+    /// The hub alert for the Inbox, or nil when nothing must be answered. The tile badge still shows the total.
+    var alertText: String? { mustAnswer == 0 ? nil : "\(total) in your Inbox · \(mustAnswer) must answer" }
 }
 
 @MainActor

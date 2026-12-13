@@ -227,6 +227,9 @@ struct GameData: Codable {
     /// The highest tier that the morning report celebrated, by kind: "reputation", "followers", and "store". Nil in a
     /// save from before milestones: the first End Day records the tiers and celebrates nothing.
     var tierMarks: [String: Int]?
+    /// The keys of the upgrades that cash could pay when the player last opened the Upgrades screen. Nil in an older
+    /// save: the first load records the state (`markUpgradesSeen`).
+    var upgradesSeen: [String]?
 }
 
 /// A save from an older build can miss newer fields. Each missing field takes its default, so an update never wipes a run.
@@ -263,6 +266,7 @@ extension GameData {
         dropPoint = v(.dropPoint, dropPoint)
         bank = v(.bank, bank)
         tierMarks = v(.tierMarks, tierMarks)
+        upgradesSeen = v(.upgradesSeen, upgradesSeen)
         compsLookups = v(.compsLookups, compsLookups)
         compsNextDay = v(.compsNextDay, compsNextDay)
         // An older save keeps its car and its open jobs. It needs the upgrades and the job state, so it reads them first.
@@ -551,6 +555,7 @@ final class GameStore {
             migratePokemonBinders()
             // Item repairs of the places (docs/66): an old hold leaves its status, and keeps its start price.
             migrateItemsOnLoad()
+            if data.upgradesSeen == nil { markUpgradesSeen() }
         } else {
             data = GameData()
             startRun()
@@ -964,6 +969,7 @@ final class GameStore {
         syncMarket()
         addLedger(Balance.startingCash, .startingCapital, "Starting capital")
         issueStarterCardIfNeeded()
+        markUpgradesSeen()
         log("\(weekdayName), \(date.text). You have \(money(Balance.startingCash)) and a job as a retail associate.")
         scheduleShows()
         scheduleSales()

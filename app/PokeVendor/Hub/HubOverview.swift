@@ -117,9 +117,9 @@ struct QuickTiles: View {
         }
     }
 
-    /// The Upgrades tile. Its badge is the number of upgrades the player can buy now.
+    /// The Upgrades tile. Its badge counts the upgrades that became affordable since the player last opened the Upgrades screen.
     private var upgradesTile: some View {
-        tile("Upgrades", "wrench.and.screwdriver", to: .upgrades, badge: store.upgradesAffordable, badgeLabel: "affordable")
+        tile("Upgrades", "wrench.and.screwdriver", to: .upgrades, badge: store.upgradesNew, badgeLabel: "new to buy")
     }
 
     /// A quick tile that opens its page with a zoom out of the tile.

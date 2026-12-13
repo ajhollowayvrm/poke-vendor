@@ -453,12 +453,28 @@ extension GameStore {
         data.upgrades.count + (data.vendorKit ? 1 : 0) + data.centeringTool + (social.analytics ? 1 : 0)
     }
 
-    /// The upgrades the player can buy now, with the vendor kit and the next centering tool (docs/69-ui-audit.md, phase 3).
-    var upgradesAffordable: Int {
-        // Cash only: the credit card would make every upgrade count, and a badge must mean the player can act.
-        var count = Upgrade.allCases.filter { canBuyUpgrade($0) && ($0 == .storeWebsite || canAffordCash($0.cost)) }.count
-        if !data.vendorKit, canAffordCash(Balance.vendorKitCost) { count += 1 }
-        if let tool = nextCenteringTool, canAffordCash(tool.cost) { count += 1 }
-        return count
+    /// The keys of the upgrades the player can buy now with cash, with the vendor kit and the next centering tool.
+    /// Cash only: the credit card would make every upgrade count, and a badge must mean the player can act.
+    var upgradesAffordableKeys: Set<String> {
+        var keys = Set(Upgrade.allCases.filter { canBuyUpgrade($0) && ($0 == .storeWebsite || canAffordCash($0.cost)) }.map(\.rawValue))
+        if !data.vendorKit, canAffordCash(Balance.vendorKitCost) { keys.insert("vendorKit") }
+        if let tool = nextCenteringTool, canAffordCash(tool.cost) { keys.insert("centering\(data.centeringTool)") }
+        return keys
+    }
+
+    /// The upgrades the player can buy now (docs/69-ui-audit.md, phase 3).
+    var upgradesAffordable: Int { upgradesAffordableKeys.count }
+
+    /// The Upgrades tile badge: the upgrades that became affordable since the player last opened the Upgrades screen.
+    /// A save with no record counts none, until `markUpgradesSeen` records the first state.
+    var upgradesNew: Int {
+        guard let seen = data.upgradesSeen else { return 0 }
+        return upgradesAffordableKeys.subtracting(seen).count
+    }
+
+    /// Records the affordable upgrades as seen. The Upgrades screen calls it when it opens, and a new run calls it at the start.
+    func markUpgradesSeen() {
+        let keys = upgradesAffordableKeys
+        data.upgradesSeen = keys.sorted()
     }
 }
