@@ -296,7 +296,7 @@ extension GameStore {
             log("Paid \(money(total)) after a tax audit.", cash: -total)
             return [head + " You paid \(money(total))."]
         }
-        let line = sendToCollections(creditor: "IRS", balance: cents(tax + penalty), accrued: interest)
+        let line = sendToCollections(creditor: "IRS", balance: cents(tax + penalty), accrued: interest, category: .tax)
         return [head + " You could not pay. " + line]
     }
 

@@ -131,6 +131,9 @@ struct CollectionAccount: Codable, Identifiable, Hashable {
     var balance: Double
     /// The collection fee and the old interest. The player pays them first.
     var fees: Double
+    /// The category of the debt before it went to collections. A payment books under it, so a tax bill stays a tax
+    /// (docs/71-financial-audit.md, A14). Nil: a loan.
+    var category: LedgerEntry.Category?
 
     var owed: Double { balance + fees }
 }
@@ -352,11 +355,11 @@ extension GameStore {
 
     /// Splits a payment into interest and principal, and books each part. Interest and fees go first.
     private func book(_ amount: Double, accrued: inout Double, balance: inout Double,
-                      category: LedgerEntry.Category, label: String) {
+                      category: LedgerEntry.Category, label: String, principalCategory: LedgerEntry.Category = .loan) {
         let interest = cents(min(accrued, amount))
         let principal = cents(min(balance, amount - interest))
         if interest > 0 { addLedger(-interest, category, "\(label) · interest") }
-        if principal > 0 { addLedger(-principal, .loan, "\(label) · principal") }
+        if principal > 0 { addLedger(-principal, principalCategory, "\(label) · principal") }
         accrued = max(0, accrued - interest)
         balance = max(0, balance - principal)
         data.debt.interestPaid += interest
@@ -381,7 +384,8 @@ extension GameStore {
         var debt = data.debt.collections[i]
         let amount = cents(min(amount, debt.owed, data.cash))
         guard amount > 0 else { return }
-        book(amount, accrued: &debt.fees, balance: &debt.balance, category: .interest, label: "Collections · \(debt.creditor)")
+        book(amount, accrued: &debt.fees, balance: &debt.balance, category: debt.category ?? .interest,
+             label: "Collections · \(debt.creditor)", principalCategory: debt.category ?? .loan)
         log("Paid \(money(amount)) to the collector for \(debt.creditor).", cash: -amount)
         if debt.owed < 0.01 {
             data.debt.collections.remove(at: i)
@@ -511,7 +515,8 @@ extension GameStore {
         var debt = data.debt.collections[i]
         let take = cents(min(pay * Balance.garnishShare, debt.owed))
         guard take > 0 else { return nil }
-        book(take, accrued: &debt.fees, balance: &debt.balance, category: .interest, label: "Wage garnishment · \(debt.creditor)")
+        book(take, accrued: &debt.fees, balance: &debt.balance, category: debt.category ?? .interest,
+             label: "Wage garnishment · \(debt.creditor)", principalCategory: debt.category ?? .loan)
         if debt.owed < 0.01 {
             data.debt.collections.remove(at: i)
             return "The collector took \(money(take)) from your paycheck. The debt to \(debt.creditor) is paid."
@@ -535,7 +540,8 @@ extension GameStore {
             if job == nil, age > 0, age % 7 == 0, data.cash > 0, debt.owed >= 0.01 {
                 let take = cents(min(data.cash * Balance.garnishShare, debt.owed))
                 if take > 0 {
-                    book(take, accrued: &debt.fees, balance: &debt.balance, category: .interest, label: "Bank levy · \(debt.creditor)")
+                    book(take, accrued: &debt.fees, balance: &debt.balance, category: debt.category ?? .interest,
+                         label: "Bank levy · \(debt.creditor)", principalCategory: debt.category ?? .loan)
                     lines.append("The collector took \(money(take)) from your bank account for \(debt.creditor). You still owe \(money(debt.owed)).")
                 }
             }
@@ -546,9 +552,9 @@ extension GameStore {
     }
 
     /// Moves a debt to collections, with the collection fee.
-    func sendToCollections(creditor: String, balance: Double, accrued: Double) -> String {
+    func sendToCollections(creditor: String, balance: Double, accrued: Double, category: LedgerEntry.Category? = nil) -> String {
         let fees = cents(accrued + balance * Balance.collectionsFeeRate)
-        data.debt.collections.append(CollectionAccount(creditor: creditor, day: data.day, balance: cents(balance), fees: fees))
+        data.debt.collections.append(CollectionAccount(creditor: creditor, day: data.day, balance: cents(balance), fees: fees, category: category))
         changeScore(Balance.scoreCollections)
         return "\(creditor) sent your debt of \(money(balance + fees)) to collections. The collector takes \(Int(Balance.garnishShare * 100))% of each paycheck until it is paid."
     }

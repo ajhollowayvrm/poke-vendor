@@ -101,7 +101,7 @@ extension GameStore {
                 lines.append("\(label): \(money(amount)).")
             } else {
                 lines.append("You could not pay \(money(amount)) for \(label.lowercased()).")
-                lines.append(sendToCollections(creditor: creditor, balance: amount, accrued: 0))
+                lines.append(sendToCollections(creditor: creditor, balance: amount, accrued: 0, category: category))
             }
         }
         charge(livingCosts, .living, "Living costs (food \(money(Balance.foodMonthly)), utilities \(money(Balance.utilitiesMonthly)), phone \(money(Balance.phoneMonthly)))",
@@ -124,7 +124,7 @@ extension GameStore {
                 lines.append("\(bill.title) paid: \(money(bill.amount)).")
             } else {
                 lines.append("You could not pay the \(bill.title.lowercased()).")
-                lines.append(sendToCollections(creditor: bill.creditor, balance: bill.amount, accrued: 0))
+                lines.append(sendToCollections(creditor: bill.creditor, balance: bill.amount, accrued: 0, category: bill.category))
             }
         }
         #if DEBUG

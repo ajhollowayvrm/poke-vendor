@@ -1136,6 +1136,24 @@ final class GameTests {
         auditDeposits()
         auditSalesTaxShare()
         auditCashBackRefund()
+        auditCollectionsCategory()
+    }
+
+    /// A14: a tax bill that the player pays through the collector stays a tax on the ledger.
+    private func auditCollectionsCategory() {
+        fresh()
+        _ = store.sendToCollections(creditor: "IRS", balance: 100, accrued: 5, category: .tax)
+        guard let debt = store.data.debt.collections.first else { return check(false, "A14: no collection account") }
+        store.payCollection(debt.id, amount: debt.owed)
+        let entries = store.data.ledger.filter { $0.label.hasPrefix("Collections · IRS") }
+        check(entries.count >= 2 && entries.allSatisfy { $0.category == .tax } && store.data.debt.collections.isEmpty,
+              "A14: a tax bill paid through collections posted as \(entries.map { $0.category.rawValue })")
+        // A debt with no category stays a loan.
+        _ = store.sendToCollections(creditor: "A bank", balance: 100, accrued: 0)
+        if let loan = store.data.debt.collections.first {
+            store.payCollection(loan.id, amount: 50)
+            check(store.data.ledger.contains { $0.label == "Collections · A bank · principal" && $0.category == .loan }, "A14: a plain debt in collections is not a loan")
+        } else { check(false, "A14: no second collection account") }
     }
 
     /// A12: a $1,000 refund after the statement takes back the $30 of cash back that the statement paid.
