@@ -106,7 +106,7 @@ extension ItemPlacement {
                              lock: "It stays at the auction house until the auction ends.")
         case .rented(let r):
             return ItemPlacement(place: .away, away: .rented, owner: .player,
-                             activity: "\(r.spot == .booth ? "BOOTH" : "SHOWCASE") · \(money(r.price))",
+                             activity: "\(r.spot == .booth ? "BOOTH" : "RENTED CASE") · \(money(r.price))",
                              lock: "Items come out only at the place you rent.")
         case .onTheWay(let days, _):
             return ItemPlacement(place: .home, owner: .player, activity: "ON THE WAY · \(days)D",

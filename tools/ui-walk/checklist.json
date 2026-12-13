@@ -159,12 +159,12 @@
   "expect": "route:collection"
  },
  {
-  "id": "route-collection-showcase",
+  "id": "route-collection-display case",
   "group": "route",
   "kind": "route",
   "name": "collection",
   "src": "App/AppNav.swift:313",
-  "state": "Rich save, Collection Showcase",
+  "state": "Rich save, Collection Display case",
   "launch": [
    "-uifx",
    "rich",
@@ -172,7 +172,7 @@
    "collection"
   ],
   "steps": [
-   "tap:Showcase"
+   "tap:Display case"
   ],
   "expect": "route:collection"
  },
@@ -208,7 +208,7 @@
    "collection"
   ],
   "steps": [
-   "tap:Showcase"
+   "tap:Display case"
   ],
   "expect": "route:collection"
  },
@@ -1058,11 +1058,11 @@
   "expect": "~YOU GOT"
  },
  {
-  "id": "dialog-BuyViews-178",
+  "id": "dialog-BuyViews-159",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "?",
-  "src": "Buy/BuyViews.swift:178",
+  "src": "Buy/BuyViews.swift:159",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1723,11 +1723,11 @@
   "expect": null
  },
  {
-  "id": "dialog-HubView-978",
+  "id": "dialog-HubView-977",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Lock up \\(shop.name) today?",
-  "src": "Hub/HubView.swift:978",
+  "src": "Hub/HubView.swift:977",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1741,11 +1741,11 @@
   "expect": "~Lock up "
  },
  {
-  "id": "dialog-HubView-1015",
+  "id": "dialog-HubView-1014",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "League night",
-  "src": "Hub/HubView.swift:1015",
+  "src": "Hub/HubView.swift:1014",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1759,11 +1759,11 @@
   "expect": "League night"
  },
  {
-  "id": "dialog-HubView-1038",
+  "id": "dialog-HubView-1037",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Flea market",
-  "src": "Hub/HubView.swift:1038",
+  "src": "Hub/HubView.swift:1037",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",

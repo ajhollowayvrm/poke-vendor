@@ -67,7 +67,7 @@ struct VendorStage: View {
                         .tint(Theme.green)
                         Text("Your own table is empty for that hour.").font(.caption2).foregroundStyle(Theme.muted)
                     }
-                    PayWithCardToggle()
+                    PayFromPicker()
                     if vendor.kind.trades {
                         Button { trading = true } label: {
                             Label("Trade with \(vendor.name)", systemImage: "arrow.left.arrow.right").frame(maxWidth: .infinity)

@@ -83,7 +83,7 @@ struct GoView: View {
     private func header(_ here: Place, hour: Double) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("\(here == .home ? "At home" : "At \(store.placeName(here))") ·\u{00A0}\(GameStore.clock(hour))").font(.headline)
-            Text("Traffic \(store.trafficWord(day: store.day)) ·\u{00A0}\(store.travelStatus(gallon: true))")
+            Text(store.trafficLine)
                 .font(.caption).foregroundStyle(Theme.muted)
             Label(store.forecastLine, systemImage: store.weatherToday.icon).font(.caption).foregroundStyle(Theme.muted)
             Text("Pick where to go now. When you leave there, you pick the next place.").font(.caption).foregroundStyle(Theme.muted)
@@ -110,8 +110,8 @@ struct GoView: View {
     @ViewBuilder private var eventRows: some View {
         if let show = store.showToday {
             let waiting = store.activeEvent?.show?.id == show.id
-            placeRow(.show(show.size), icon: "tablecells", title: "Card show: \(show.name)",
-                     detail: show.booked ? "Your table is booked ·\u{00A0}takes the rest of the day" : "Walk in for \(money(show.size.entryFee)) ·\u{00A0}takes the rest of the day",
+            placeRow(.show(show.size), icon: "tablecells", title: store.showTodayTitle(show),
+                     detail: store.showTodayDetail(show),
                      block: waiting || store.canGoToShowToday ? nil : "Done for today", hauler: show.booked) {
                 if let event = store.activeEvent, event.show?.id == show.id {
                     nav.encounter = EncounterSession(session: event)
@@ -122,14 +122,14 @@ struct GoView: View {
         }
         ForEach(store.salesToday) { sale in
             placeRow(.sale(sale.id), icon: sale.kind == .garage ? "house" : "house.and.flag", title: sale.name,
-                     detail: "\(sale.hoursText) ·\u{00A0}\(formatHours(store.saleHours(sale))) there", block: store.saleBlock(sale),
+                     detail: store.saleTodayDetail(sale), block: store.saleBlock(sale),
                      visitHours: store.saleHours(sale)) {
                 if let session = store.startSale(sale) { nav.encounter = EncounterSession(session: session) }
             }
         }
         ForEach(store.meetsToday, id: \.self) { kind in
-            placeRow(.meet(kind), icon: kind.icon, title: kind == .leagueNight ? "League night at \(store.leagueShop(day: store.day).rawValue)" : kind.label,
-                     detail: "\(kind.hoursText) ·\u{00A0}\(kind.crowd.short)", block: store.meetBlock(kind)) { meetChoice = kind }
+            placeRow(.meet(kind), icon: kind.icon, title: store.meetTodayTitle(kind),
+                     detail: store.meetTodayDetail(kind), block: store.meetBlock(kind)) { meetChoice = kind }
         }
         if store.vehicle(.motorcycle) != nil, store.data.life.licensed != true {
             placeRow(.dmv, icon: "checkmark.seal", title: "DMV: motorcycle test",
@@ -140,7 +140,7 @@ struct GoView: View {
         }
         if store.fleaToday {
             let block = store.fleaBlock(table: true) != nil && store.fleaBlock(table: false) != nil ? store.fleaBlock(table: false) : nil
-            placeRow(.fleaMarket, icon: "tent", title: "Flea market",
+            placeRow(.fleaMarket, icon: "tent", title: store.fleaTodayTitle,
                      detail: "\(GameStore.clock(Balance.fleaOpen)) – \(GameStore.clock(Balance.fleaClose))", block: block) { fleaChoice = true }
         }
         ForEach(store.meetupsToday) { m in
@@ -154,13 +154,13 @@ struct GoView: View {
         }
         ForEach(store.restocksNow) { restock in
             placeRow(.store(restock.store), icon: "cart.badge.clock", title: "Camp the \(restock.store.rawValue) restock",
-                     detail: "Doors at \(GameStore.clock(Balance.campStart)) ·\u{00A0}\(formatHours(Balance.campHours))", block: store.campBlock(restock.store)) {
+                     detail: store.restockTodayDetail(), block: store.campBlock(restock.store)) {
                 if let result = store.camp(restock.store) { haul = result }
             }
         }
         ForEach(store.machineRestocksNow) { restock in
             placeRow(.machine(restock.machine), icon: "square.grid.3x3", title: "Wait at the \(restock.machine.rawValue.lowercased())",
-                     detail: "About \(GameStore.clock(restock.hour)) ·\u{00A0}\(formatHours(Balance.machineCampHours))", block: store.machineCampBlock(restock)) {
+                     detail: store.machineRestockTodayDetail(restock), block: store.machineCampBlock(restock)) {
                 if let result = store.campMachine(restock) { haul = result }
             }
         }
@@ -232,4 +232,40 @@ extension GameStore {
         runWorkShift()
         return location == .job
     }
+}
+
+/// One wording for the events of today. The hub Today box and the Go screen both read these (docs/69-ui-audit.md, phase 6).
+/// `tag` is the drive note, for example " · 12 min by car". The hub puts it in the line, and Go shows the trip beside it.
+@MainActor
+extension GameStore {
+    func showTodayTitle(_ show: CardShow) -> String { "Card show today: \(show.name)" }
+
+    func showTodayDetail(_ show: CardShow, tag: String = "") -> String {
+        (show.booked ? "Your table is booked" : "Walk in for \(money(show.size.entryFee))") + tag + " ·\u{00A0}takes the rest of the day"
+    }
+
+    func meetTodayTitle(_ kind: MeetKind) -> String {
+        kind == .leagueNight ? "League night at \(leagueShop(day: day).rawValue)" : "\(kind.label) today"
+    }
+
+    func meetTodayDetail(_ kind: MeetKind, tag: String = "") -> String {
+        "\(kind.hoursText) ·\u{00A0}\(kind.place)\(tag) ·\u{00A0}\(kind.crowd.short)"
+    }
+
+    var fleaTodayTitle: String { "Flea market this morning" }
+
+    func saleTodayDetail(_ sale: PostedSale, tag: String = "") -> String {
+        "\(sale.hoursText)\(tag) ·\u{00A0}\(formatHours(saleHours(sale))) there ·\u{00A0}early gets the best"
+    }
+
+    func restockTodayDetail(tag: String = "") -> String {
+        "Doors at \(Self.clock(Balance.campStart))\(tag) ·\u{00A0}\(formatHours(Balance.campHours)) ·\u{00A0}product at MSRP if you get in"
+    }
+
+    func machineRestockTodayDetail(_ restock: MachineRestock, tag: String = "") -> String {
+        "About \(Self.clock(restock.hour))\(tag) ·\u{00A0}\(formatHours(Balance.machineCampHours)) ·\u{00A0}limit \(Balance.machineLimit) of each"
+    }
+
+    /// The traffic and travel line. Go and Buy, Local show it.
+    var trafficLine: String { "Traffic \(trafficWord(day: day)) ·\u{00A0}\(travelStatus(gallon: true))" }
 }

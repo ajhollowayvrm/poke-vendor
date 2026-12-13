@@ -163,6 +163,7 @@ final class GameTests {
         timed("uiHomes", uiHomes)
         timed("uiActions", uiActions)
         timed("uiDensity", uiDensity)
+        timed("uiNames", uiNames)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
         print("TEST TIMES (ms/checks): " + times.joined(separator: ", "))
@@ -3670,6 +3671,54 @@ final class GameTests {
         } else {
             check(false, "uiDensity: no print with a big PSA 10 premium")
         }
+    }
+
+    // MARK: - Names and duplicates (docs/69-ui-audit.md, phase 6)
+
+    /// Each "Pay from" choice sets the same save field as before, and a cost then pays from the same account.
+    private func uiNames() {
+        fresh()
+        store.data.cash = 300
+        check(store.payFromChoices(.spend) == [.cash, .card, .cardWhenShort], "the spend choices are \(store.payFromChoices(.spend))")
+        // Spend: Cash, Card, and Card when cash is short keep the old pay modes.
+        store.setPayFrom(.spend, .card)
+        check(store.cardPayMode == .cardFirst && store.payFrom(.spend) == .card, "the Card choice is not Card first")
+        store.addLedger(-200, .singles, "Test buy")
+        check(abs((store.card?.owed ?? 0) - 200) < 0.01 && abs(store.data.cash - 300) < 0.01, "the Card choice did not pay from the card")
+        store.setPayFrom(.spend, .cardWhenShort)
+        check(store.cardPayMode == .cashFirst && store.payFrom(.spend) == .cardWhenShort, "the Card if short choice is not Cash first")
+        store.addLedger(-100, .singles, "Test buy")
+        check(abs(store.data.cash - 200) < 0.01 && abs((store.card?.owed ?? 0) - 200) < 0.01, "the Card if short choice did not pay from cash first")
+        store.setPayFrom(.spend, .cash)
+        check(store.cardPayMode == .cash && !store.payWithCard, "the Cash choice is not Cash")
+        store.addLedger(-50, .singles, "Test buy")
+        check(abs(store.data.cash - 150) < 0.01 && abs((store.card?.owed ?? 0) - 200) < 0.01, "the Cash choice did not pay from cash")
+        // Buy and graders: the choices are the accounts, and the old field holds each one.
+        openTestStore()
+        store.moveToBusiness(1_000)
+        check(store.hasBusinessAccount && store.payFromChoices(.buy) == [.cash, .business, .card], "the buy choices are \(store.payFromChoices(.buy))")
+        for (choice, account) in [(PayFromChoice.cash, MoneyAccount.personal), (.business, .business), (.card, .card)] {
+            store.setPayFrom(.buy, choice)
+            check(store.buyAccount == account && store.data.settings.buyAccount == account && store.payFrom(.buy) == choice,
+                  "the buy choice \(choice.rawValue) holds \(store.buyAccount)")
+            store.setPayFrom(.graders, choice)
+            check(store.gradingAccount == account && store.data.settings.gradingAccount == account && store.payFrom(.graders) == choice,
+                  "the graders choice \(choice.rawValue) holds \(store.gradingAccount)")
+        }
+        // The buy account pays: a buy as the buyer takes the money from the chosen account.
+        store.setPayFrom(.buy, .business)
+        let bizBefore = store.businessCash
+        let cashBefore = store.data.cash
+        do {
+            let restore = store.payAsBuyer()
+            defer { restore() }
+            store.addLedger(-10, .sealed, "Test online buy")
+        }
+        check(abs(store.businessCash - (bizBefore - 10)) < 0.01 && abs(store.data.cash - cashBefore) < 0.01, "the Business buy choice did not pay from the business")
+        store.setPayFrom(.buy, .cash)
+        // The shared wording: one title for an event in the Today box and in Go.
+        check(store.meetTodayTitle(.leagueNight).hasPrefix("League night at "), "the league night title is \(store.meetTodayTitle(.leagueNight))")
+        check(store.fleaTodayTitle == "Flea market this morning", "the flea market title changed")
     }
 
     // MARK: - Paying PSA (docs/10-grading.md, Paying PSA)

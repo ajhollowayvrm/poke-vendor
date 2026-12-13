@@ -85,7 +85,7 @@ struct PokemonBinderView: View {
                         Button("Add \(spareList.count) cards") { store.addToPokemonBinder(Set(spareList.map(\.id)), dex: dex) }
                         Button("Cancel") {}
                     } message: {
-                        Text("One copy of each missing print leaves Inventory. Market value \(money(spareList.reduce(0) { $0 + $1.seen })). A raw copy goes in before a slab. Showcase cards stay in the showcase.")
+                        Text("One copy of each missing print leaves Inventory. Market value \(money(spareList.reduce(0) { $0 + $1.seen })). A raw copy goes in before a slab. Display case cards stay in the display case.")
                     }
                     Toggle("Missing prints only", isOn: $missingOnly).font(.subheadline)
                     if let slots {

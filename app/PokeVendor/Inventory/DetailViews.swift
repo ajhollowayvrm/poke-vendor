@@ -255,7 +255,7 @@ struct CardDetailView: View {
                         Tags(pc: card.pc, status: card.status, fake: card.fake, fakeKnown: card.isKnownFake, verified: card.isVerified, id: card.id,
                              protection: card.protectionTag)
                         if card.inMasterSet { Tag(text: "MASTER SET", color: Theme.green) }
-                        if card.inShowcase { Tag(text: "SHOWCASE", color: Theme.green) }
+                        if card.inShowcase { Tag(text: GameStore.isInStore(card.status) ? "STORE CASE" : "DISPLAY CASE", color: Theme.green) }
                     }
                     cardActionRow(card)
                     WhereBox(id: card.id, stack: store.mates(of: card).map(\.id))
@@ -315,8 +315,8 @@ struct CardDetailView: View {
                     if card.setAside {
                         Text(card.pc ? "This card is in your PC. Tap Leave PC to sell, grade, or list it."
                              : card.inShowcase ? (GameStore.isInStore(card.status)
-                                ? "This card is in your store showcase. It sells at the store at its showcase price."
-                                : "This card is in your table showcase. Tap Leave showcase to sell, grade, or list it.")
+                                ? "This card is in your store case. It sells at the store at its case price."
+                                : "This card is in your display case. Tap Leave display case to sell, grade, or list it.")
                              : "This card is in its master set. Tap Leave set to sell, grade, or list it.")
                             .font(.caption)
                             .foregroundStyle(Theme.muted)
@@ -328,10 +328,10 @@ struct CardDetailView: View {
                     ItemActions(kind: card.grade == nil ? .raw : .slab, ids: [card.id],
                                 stackIDs: Set(stack.isEmpty ? [card.id] : stack), present: present) {
                         if card.inShowcase {
-                            ActionTile(title: "Leave showcase", icon: "star.square") { store.removeFromShowcase(card.id) }
+                            ActionTile(title: "Leave display case", icon: "star.square") { store.removeFromShowcase(card.id) }
                         } else {
                             if showcaseOK {
-                                ActionTile(title: "Showcase", icon: "star.square") { store.addToShowcase(card.id) }
+                                ActionTile(title: "Display case", icon: "star.square") { store.addToShowcase(card.id) }
                                     .disabled(store.showcaseBlock(card) != nil)
                             }
                             if storeCaseOK {
@@ -354,7 +354,7 @@ struct CardDetailView: View {
                             Text("Master set: \(block)").font(.caption).foregroundStyle(Theme.muted)
                         }
                         if !card.inShowcase, showcaseOK, let block = store.showcaseBlock(card) {
-                            Text("Showcase: \(block)").font(.caption).foregroundStyle(Theme.muted)
+                            Text("Display case: \(block)").font(.caption).foregroundStyle(Theme.muted)
                         }
                         if !card.inShowcase, storeCaseOK, let block = store.storeShowcaseBlock(card) {
                             Text("Store case: \(block)").font(.caption).foregroundStyle(Theme.muted)

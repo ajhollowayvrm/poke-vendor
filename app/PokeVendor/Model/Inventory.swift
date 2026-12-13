@@ -541,7 +541,7 @@ enum ItemStatus: Codable, Hashable {
         case .stockroom: "IN THE BACK ROOM"
         case .shipFromStorage(let due, _, _): "SOLD · SHIP BY DAY \(due + 1)"
         case .inPsaBox: "IN YOUR GRADING BOX"
-        case .rented(let r): r.spot == .booth ? "IN YOUR BOOTH" : "IN YOUR SHOWCASE"
+        case .rented(let r): r.spot == .booth ? "IN YOUR BOOTH" : "IN YOUR RENTED CASE"
         case .onHold(_, _, let stored): stored == true ? "ON HOLD · IN STORAGE" : "ON HOLD"
         case .inGiveaway(let end): "GIVEAWAY · DRAW DAY \(end + 1)"
         case .inGiveawayPile: "IN THE GIVEAWAY PILE"

@@ -179,15 +179,7 @@ struct BillsBox: View {
             if store.hasBusinessAccount || store.hasCard {
                 Divider().overlay(Theme.line)
                 // The card on file for PSA, CGC, and BGS (GameStore.gradingAccount).
-                Text("GRADERS CHARGE").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
-                Picker("Graders charge", selection: Binding(get: { store.gradingAccount }, set: { store.setGradingAccount($0) })) {
-                    Text("Cash").tag(MoneyAccount.personal)
-                    if store.hasBusinessAccount { Text("Business").tag(MoneyAccount.business) }
-                    if store.hasCard { Text("Card").tag(MoneyAccount.card) }
-                }
-                .adaptiveSegmented()
-                Text("PSA's bills when the grades come back, and the fees of CGC and BGS when the cards go in.")
-                    .font(.caption).foregroundStyle(Theme.muted)
+                PayFromPicker(scope: .graders)
             }
         }
     }

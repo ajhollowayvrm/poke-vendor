@@ -130,7 +130,7 @@ struct StoreTripPicker: View {
         }
         VStack(spacing: 12) {
             if header {
-                Text("Traffic today: \(store.trafficWord(day: store.day)) ·\u{00A0}" + (store.carUsable ? "gas \(money(store.gasPrice(day: store.day))) a gallon" : "by \(store.travelWord)"))
+                Text(store.trafficLine)
                     .font(.caption).foregroundStyle(Theme.muted)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -309,7 +309,7 @@ struct StoreRunView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
-                PayWithCardToggle()
+                PayFromPicker()
                 if s.isGameShop {
                     HStack {
                         Text("\(store.standing(s).rawValue) ·\u{00A0}\(store.shop(s).points) pts ·\u{00A0}credit \(money(store.shop(s).credit))")
@@ -500,9 +500,9 @@ struct ShopView: View {
                 ConsignBox(shop: shop)
                 RentalBox(spot: .showcase(shop))
                 ShopTiesBox(shop: shop)
-                DetailBox(title: "Display case ·\u{00A0}changes weekly") {
+                DetailBox(title: "Shop shelf ·\u{00A0}changes weekly") {
                     Toggle("Use store credit first", isOn: $useCredit).font(.subheadline)
-                    PayWithCardToggle()
+                    PayFromPicker()
                     ForEach(Market.displayCase(shop, day: store.day, discount: store.shopDiscount(shop))) { single in
                         let bought = store.data.weekBought.contains(single.id)
                         let detail = VendorItem(goods: .single(single.print, slug: single.setSlug, condition: single.condition), price: single.price,
@@ -835,20 +835,41 @@ private struct HuntRow: View {
     }
 }
 
-/// "Pay with": cash only, the card then cash, or cash then the card (Model/CreditCard.swift, CardPayMode).
-struct PayWithCardToggle: View {
+/// The one "Pay from" control (docs/69-ui-audit.md, phase 6). The scope picks what it sets: personal costs at stores and
+/// shows (`spend`), online buys and bids (`buy`), or the graders' fees and bills (`graders`). Each scope keeps its own save
+/// field, and the words of the choices are the same everywhere (`PayFromChoice`).
+struct PayFromPicker: View {
     @Environment(GameStore.self) private var store
+    var scope: PayFromScope = .spend
 
     var body: some View {
-        if let card = store.card {
+        let choices = store.payFromChoices(scope)
+        if choices.count > 1 {
             VStack(alignment: .leading, spacing: 4) {
-                Picker("Pay with", selection: Binding(get: { store.cardPayMode }, set: { store.setCardPayMode($0) })) {
-                    ForEach(CardPayMode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                Text(scope == .graders ? "PAY FROM · GRADERS" : scope == .buy ? "PAY FROM · ONLINE BUYS" : "PAY FROM")
+                    .font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
+                Picker("Pay from", selection: Binding(get: { store.payFrom(scope) }, set: { store.setPayFrom(scope, $0) })) {
+                    ForEach(choices, id: \.self) { Text($0.rawValue).tag($0) }
                 }
                 .adaptiveSegmented()
-                Text("\(store.cardPayMode.detail) Cash \(money(store.data.cash)) ·\u{00A0}card \(money(card.available)) left.")
+                Text(detail)
                     .font(.caption).foregroundStyle(Theme.muted)
             }
+        }
+    }
+
+    private var detail: String {
+        switch scope {
+        case .spend:
+            return "\(store.cardPayMode.detail) Cash \(money(store.data.cash)) ·\u{00A0}card \(money(store.card?.available ?? 0)) left."
+        case .buy:
+            return "Cash \(money(store.personalCash))"
+                + (store.hasBusinessAccount ? " ·\u{00A0}Business \(money(store.businessCash))" : "")
+                + (store.card.map { " ·\u{00A0}Card \(money($0.available)) left" } ?? "")
+                + ". Online buys, case splits, supplies, and auction bids pay from this account."
+                + (store.hasBusinessAccount ? " The distributor always bills the business account." : "")
+        case .graders:
+            return "PSA's bills when the grades come back, and the fees of CGC and BGS when the cards go in."
         }
     }
 }

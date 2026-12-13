@@ -55,7 +55,7 @@ enum StoreFixture: String, Codable, CaseIterable, Hashable {
 
     var name: String {
         switch self {
-        case .extraCase: "Second display case"
+        case .extraCase: "Second shelf case"
         case .sealedWall: "Sealed wall"
         case .playTables: "Play tables"
         case .cameras: "Security cameras"
@@ -65,7 +65,7 @@ enum StoreFixture: String, Codable, CaseIterable, Hashable {
         case .backRoomShelving: "Back room shelving"
         case .acrylicCases: "Acrylic sealed cases"
         case .packDisplay: "Loose-pack display"
-        case .showcase: "Store showcase"
+        case .showcase: "Store case"
         case .backRoomRacking: "Back room racking"
         case .backRoomAnnex: "Back room annex"
         case .vault: "Vault safe"

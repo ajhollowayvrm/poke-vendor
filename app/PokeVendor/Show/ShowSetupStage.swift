@@ -39,10 +39,10 @@ struct SetupStage: View {
                     if session.venue.tableRules, store.hasUpgrade(.showcaseCase), !store.showcaseCards.isEmpty {
                         VStack(alignment: .leading, spacing: 4) {
                             Toggle(isOn: Bindable(session).showcaseBrought) {
-                                Text("Bring the showcase ·\u{00A0}\(store.showcaseCards.count) card\(store.showcaseCards.count == 1 ? "" : "s") ·\u{00A0}\(money(store.showcaseValue))")
+                                Text("Bring the display case ·\u{00A0}\(store.showcaseCards.count) card\(store.showcaseCards.count == 1 ? "" : "s") ·\u{00A0}\(money(store.showcaseValue))")
                                     .font(.subheadline)
                             }
-                            Text("\(Int((store.showcaseDraw * 100).rounded()))% more people, whales \(Int((store.showcaseWhaleChance * 100).rounded()))% of visitors, and \(Int(Balance.showcaseSetupMinutes)) more minutes to set up. Showcase cards are not on the table, but a whale can ask to buy one. Each card has your showcase price, and a buyer pays at most \(Int(((Balance.showcaseBuyerTop.upperBound - 1) * 100).rounded()))% over market.")
+                            Text("\(Int((store.showcaseDraw * 100).rounded()))% more people, whales \(Int((store.showcaseWhaleChance * 100).rounded()))% of visitors, and \(Int(Balance.showcaseSetupMinutes)) more minutes to set up. Display case cards are not on the table, but a whale can ask to buy one. Each card has your case price, and a buyer pays at most \(Int(((Balance.showcaseBuyerTop.upperBound - 1) * 100).rounded()))% over market.")
                                 .font(.caption)
                                 .foregroundStyle(Theme.muted)
                         }
@@ -53,10 +53,10 @@ struct SetupStage: View {
                         let value = cards.reduce(0) { $0 + $1.market }
                         VStack(alignment: .leading, spacing: 4) {
                             Toggle(isOn: Bindable(session).storeCaseBrought) {
-                                Text("Bring the store showcase ·\u{00A0}\(cards.count) card\(cards.count == 1 ? "" : "s") ·\u{00A0}\(money(value))")
+                                Text("Bring the store case ·\u{00A0}\(cards.count) card\(cards.count == 1 ? "" : "s") ·\u{00A0}\(money(value))")
                                     .font(.subheadline)
                             }
-                            Text("Its cards sell only at this show today, and the sales pay the business. The store has no showcase until it goes back after the show.")
+                            Text("Its cards sell only at this show today, and the sales pay the business. The store has no case until it goes back after the show.")
                                 .font(.caption)
                                 .foregroundStyle(Theme.muted)
                         }

@@ -392,7 +392,7 @@ struct MasterSetDetailView: View {
         if bulk > 0 { lines.append("\(bulk) of the cards come from your bulk.") }
         if slabs > 0 { lines.append("\(slabs) of the cards \(slabs == 1 ? "is a slab" : "are slabs"). A raw copy goes in first when you have one.") }
         if pc > 0 { lines.append("\(pc) of the cards \(pc == 1 ? "comes" : "come") from your PC.") }
-        lines.append("Showcase cards stay in the showcase.")
+        lines.append("Display case cards stay in the display case.")
         return lines.joined(separator: " ")
     }
 }
@@ -409,7 +409,7 @@ struct ShowcasePriceBox: View {
         let market = card.seenRealPrice
         let share = market > 0 ? (price / market - 1) * 100 : 0
         let top = (Balance.showcaseBuyerTop.upperBound - 1) * 100
-        DetailBox(title: GameStore.isInStore(card.status) ? "Store showcase price" : "Showcase price") {
+        DetailBox(title: GameStore.isInStore(card.status) ? "Store case price" : "Display case price") {
             HStack {
                 Text("$").font(.body.monospaced()).foregroundStyle(Theme.muted)
                 TextField("Price", text: $text)
@@ -478,26 +478,26 @@ struct ShowcaseSection: View {
         VStack(spacing: 14) {
             if both {
                 Picker("Case", selection: $storeCase) {
-                    Text("Table case").tag(false)
+                    Text("Display case").tag(false)
                     Text("Store case").tag(true)
                 }
                 .adaptiveSegmented()
             }
             if showStore {
                 caseView(cards: store.storeShowcaseCards, value: store.storeShowcaseValue,
-                         note: "The store showcase sells at the store at each card's price, and brings more customers. A card on the shelf goes in where it is. A personal card moves to the store.",
+                         note: "The store case sells at the store at each card's price, and brings more customers. A card on the shelf goes in where it is. A personal card moves to the store.",
                          candidates: (store.data.slabs + store.data.raw).filter { $0.seen >= Balance.showcaseMinValue && store.storeShowcaseBlock($0) == nil }.sorted(byKey: \.seen, by: >),
                          add: { store.addToStoreShowcase($0) })
             } else if store.hasUpgrade(.showcaseCase) {
                 caseView(cards: store.showcaseCards, value: store.showcaseValue,
-                         note: "Bring the table showcase to a show for more visitors and whales. A whale can ask to buy a card at its price.",
+                         note: "Bring the display case to a show for more visitors and whales. A whale can ask to buy a card at its price.",
                          candidates: (store.data.slabs + store.data.raw).filter { $0.seen >= Balance.showcaseMinValue && store.showcaseBlock($0) == nil }.sorted(byKey: \.seen, by: >),
                          add: { store.addToShowcase($0) })
             } else {
                 VStack(spacing: 10) {
-                    EmptyTab(text: "The showcase holds your biggest cards: \(money(Balance.showcaseMinValue)) or more each. "
-                                 + "Bring it to a table for more visitors, more whales, and followers. Buy the showcase case "
-                                 + "(\(money(Balance.showcaseCost))) in Upgrades. With a store, the store showcase is on the store's Setup tab.")
+                    EmptyTab(text: "The display case holds your biggest cards: \(money(Balance.showcaseMinValue)) or more each. "
+                                 + "Bring it to a table for more visitors, more whales, and followers. Buy the display case "
+                                 + "(\(money(Balance.showcaseCost))) in Upgrades. With a store, the store case is on the store's Setup tab.")
                     ZoomLink(to: .upgrades) { Text("Open Upgrades") }
                         .buttonStyle(.borderedTap)
                         .padding(.bottom, store.cardStore == nil ? 16 : 0)
@@ -520,7 +520,7 @@ struct ShowcaseSection: View {
         VStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 0) {
-                    StatCell(label: "Showcase value", value: money(value))
+                    StatCell(label: "Display case value", value: money(value))
                     StatCell(label: "Cards", value: "\(cards.count) of \(Balance.showcaseSlots)")
                 }
                 Text(note).font(.caption).foregroundStyle(Theme.muted)

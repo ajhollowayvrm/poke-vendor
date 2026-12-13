@@ -626,7 +626,7 @@ struct HubView: View {
                 if let session = store.startSale(sale) { nav.encounter = EncounterSession(session: session) }
             }) {
                 ChevronRow(icon: sale.kind == .garage ? "house" : "house.and.flag", title: sale.name,
-                        detail: block ?? "\(sale.hoursText)\(store.driveTag(to: .sale(sale.id))) ·\u{00A0}\(formatHours(store.saleHours(sale))) there ·\u{00A0}early gets the best",
+                        detail: block ?? store.saleTodayDetail(sale, tag: store.driveTag(to: .sale(sale.id))),
                         accent: block == nil)
             }
             .buttonStyle(RowPressStyle())
@@ -638,7 +638,7 @@ struct HubView: View {
                 if let result = store.camp(restock.store) { haul = result }
             } label: {
                 ChevronRow(icon: "cart.badge.clock", title: "Camp the \(restock.store.rawValue) restock",
-                        detail: block ?? "Doors at \(GameStore.clock(Balance.campStart))\(store.driveTag(to: .store(restock.store))) ·\u{00A0}\(formatHours(Balance.campHours)) ·\u{00A0}product at MSRP if you get in",
+                        detail: block ?? store.restockTodayDetail(tag: store.driveTag(to: .store(restock.store))),
                         accent: block == nil)
             }
             .buttonStyle(RowPressStyle())
@@ -650,7 +650,7 @@ struct HubView: View {
                 if let result = store.campMachine(restock) { haul = result }
             } label: {
                 ChevronRow(icon: "square.grid.3x3", title: "Wait at the \(restock.machine.rawValue.lowercased())",
-                        detail: block ?? "About \(GameStore.clock(restock.hour))\(store.driveTag(to: .machine(restock.machine))) ·\u{00A0}\(formatHours(Balance.machineCampHours)) ·\u{00A0}limit \(Balance.machineLimit) of each",
+                        detail: block ?? store.machineRestockTodayDetail(restock, tag: store.driveTag(to: .machine(restock.machine))),
                         accent: block == nil)
             }
             .buttonStyle(RowPressStyle())
@@ -946,10 +946,9 @@ struct HubView: View {
                     }
                 }) {
                     let waiting = store.activeEvent?.show?.id == show.id
-                    ChevronRow(icon: "tablecells", title: "Card show today: \(show.name)",
+                    ChevronRow(icon: "tablecells", title: store.showTodayTitle(show),
                             detail: waiting ? "Your show waits ·\u{00A0}\(store.activeEvent?.clock ?? "")" : store.canGoToShowToday
-                                ? (show.booked ? "Your table is booked\(store.driveTag(to: .show(show.size))) ·\u{00A0}takes the rest of the day"
-                                               : "Walk in for \(money(show.size.entryFee))\(store.driveTag(to: .show(show.size))) ·\u{00A0}takes the rest of the day")
+                                ? store.showTodayDetail(show, tag: store.driveTag(to: .show(show.size)))
                                 : store.storeShiftPending ? "You run the store today ·\u{00A0}lock up to go" : "Done for today",
                             accent: waiting || store.canGoToShowToday)
                 }
@@ -987,8 +986,8 @@ struct HubView: View {
                 let block = store.meetBlock(kind)
                 Button { meetChoice = kind } label: {
                     ChevronRow(icon: kind.icon,
-                            title: kind == .leagueNight ? "League night at \(store.leagueShop(day: store.day).rawValue)" : "\(kind.label) today",
-                            detail: block ?? "\(kind.hoursText) ·\u{00A0}\(kind.place)\(store.driveTag(to: .meet(kind))) ·\u{00A0}\(kind.crowd.short)",
+                            title: store.meetTodayTitle(kind),
+                            detail: block ?? store.meetTodayDetail(kind, tag: store.driveTag(to: .meet(kind))),
                             accent: block == nil)
                 }
                 .buttonStyle(RowPressStyle())
@@ -1029,7 +1028,7 @@ struct HubView: View {
             let table = store.fleaBlock(table: true)
             let walk = store.fleaBlock(table: false)
             Button { fleaChoice = true } label: {
-                ChevronRow(icon: "tent", title: "Flea market this morning",
+                ChevronRow(icon: "tent", title: store.fleaTodayTitle,
                            detail: (walk ?? "\(GameStore.clock(Balance.fleaOpen)) – \(GameStore.clock(Balance.fleaClose))\(store.driveTag(to: .fleaMarket)) ·\u{00A0}\(store.fleaTableBooked(day: store.day) ? "your table is booked" : "walk in \(money(Balance.fleaParking))")") + " ·\u{00A0}\(Crowd.fleaMarket.short)",
                            accent: table == nil || walk == nil)
             }

@@ -19,27 +19,8 @@ struct BuyView: View {
                 }
                 .adaptiveSegmented()
                 // The account that online buys and auction bids pay from (Model/BusinessAccount.swift, buyAccount).
-                if !local, store.hasBusinessAccount || store.hasCard {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Picker("Pay from", selection: Binding(get: { store.buyAccount }, set: { store.setBuyAccount($0) })) {
-                            Text("Cash").tag(MoneyAccount.personal)
-                            if store.hasBusinessAccount {
-                                Text("Business").tag(MoneyAccount.business)
-                            }
-                            if store.card != nil {
-                                Text("Card").tag(MoneyAccount.card)
-                            }
-                        }
-                        .adaptiveSegmented()
-                        // The amounts sit under the picker: three amounts do not fit in the segments.
-                        Text("Cash \(money(store.personalCash))"
-                             + (store.hasBusinessAccount ? " ·\u{00A0}Business \(money(store.businessCash))" : "")
-                             + (store.card.map { " ·\u{00A0}Card \(money($0.available))" } ?? ""))
-                            .font(.caption.monospacedDigit()).foregroundStyle(Theme.text)
-                        Text("Online buys, case splits, supplies, and auction bids pay from this account.\(store.hasBusinessAccount ? " The distributor always bills the business account." : "")\(store.hasCard ? " The card shows the credit that is left." : "")")
-                            .font(.caption).foregroundStyle(Theme.muted)
-                    }
-                }
+                // The account that online buys and auction bids pay from (Model/BusinessAccount.swift, buyAccount).
+                if !local { PayFromPicker(scope: .buy) }
                 if local {
                     StoreTripPicker()
                 } else {

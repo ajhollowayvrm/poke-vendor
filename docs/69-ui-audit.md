@@ -1,6 +1,6 @@
 # 69. UI audit: reading the screens and acting on them
 
-**Status: audit (2026-12-12). Phases 1 to 5 are built (see "As built" at the end).** AJ said on 2026-12-12: "I need you to audit every screen over ease of
+**Status: audit (2026-12-12). Phases 1 to 6 are built (see "As built" at the end).** AJ said on 2026-12-12: "I need you to audit every screen over ease of
 discerning information and acting on it. We have a LOT of stuff you can do and so much of it is buried." AJ also asked
 to compare the game with mobile game design principles.
 
@@ -322,3 +322,41 @@ Where it differs from the spec, and why:
   line 2, so such a row has three lines.
 - The rarity code is not on the row. It is on the detail screen.
 - A slab has no Grade tile in the new row (a slab can only resubmit, and that tile is at the bottom).
+
+## As built: phase 6, names and duplicates (2026-12-12, Run C)
+
+- The three showcases have three names. "Display case" is the player's case (Collection, the Upgrades item, the card
+  tile, the tag, and the show setup toggle). "Rented case" is a rental at a shop (the rental name, the tag, and the
+  filter "In your rented case or booth"). "Store case" is the case of the store (the Setup tab fixture, the tag, and
+  the Collection switch). Two other things had "display case" in the name, so they changed too: the store fixture
+  "Second display case" is now "Second shelf case", and the game shop box "Display case · changes weekly" is now
+  "Shop shelf · changes weekly".
+- One "Pay from" control: `PayFromPicker(scope:)` (Buy/StoreRunViews.swift). The words of the choices are in
+  `PayFromChoice` and are the same everywhere: "Cash", "Business", "Card", and "Card if short". The scope says which
+  save field it sets, and the fields did not change:
+  - `spend` (stores, shows, the vendor table, the credit card screen): `Settings.payWithCard` and `Settings.cashFirst`.
+    Cash is the old Cash mode. Card is the old "Card first". "Card if short" is the old "Cash first" (cash pays what it
+    can, and the card pays the rest).
+  - `buy` (the Buy screen): `Settings.buyAccount`.
+  - `graders` (the credit card screen and the Bills box): `Settings.gradingAccount`.
+  It replaces "Pay with" (the show vendor control had no label), "Graders charge", and the "Graders charge the card"
+  toggle. `GameStore.setPayFrom`, `payFrom`, and `payFromChoices` are the model side.
+- The payment policy is set in Settings only. The table options sheet shows it read-only, with "Change the policy in
+  Settings."
+- Buy, Local and Go already used one store list (`StoreTripPicker`), so the trip times match. Now they also show one
+  traffic line (`GameStore.trafficLine`).
+- The Today box and Go use one wording for the same events: `GameStore.showTodayTitle`, `showTodayDetail`,
+  `meetTodayTitle`, `meetTodayDetail`, `fleaTodayTitle`, `saleTodayDetail`, `restockTodayDetail`, and
+  `machineRestockTodayDetail`. The Today box adds the drive note in the line, and Go shows the trip beside the line.
+- Game test: `uiNames` (each choice keeps its old field and its old paying account, and a Business buy takes the money
+  from the business account).
+
+Where it differs from the spec, and why:
+
+- The third choice is "Card if short", not "Card first when cash is short". The long words did not fit in a third of the
+  screen, and a cut label is worse than a short one. The line under the control says what it does.
+- "Card covers bills" was already named "Cash advance" on the credit card screen. It stays as its own toggle. It is not a
+  way to pay: it is a fee-based loan for a bill that the cash cannot cover, and it has its own field
+  (`CreditCard.coversBills`).
+- The three scopes are three fields in one control type, not one field. Buying online can use a business account, and
+  stores and shows cannot, and the saved fields stay as they are (AJ's rule).

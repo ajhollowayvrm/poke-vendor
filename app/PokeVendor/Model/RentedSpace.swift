@@ -43,14 +43,14 @@ enum RentSpot: Codable, Hashable {
 
     var name: String {
         switch self {
-        case .showcase(let shop): "your showcase at \(shop.rawValue)"
+        case .showcase(let shop): "your rented case at \(shop.rawValue)"
         case .booth: "your booth at \(LocalStore.antiqueMall.rawValue)"
         }
     }
 
     var title: String {
         switch self {
-        case .showcase(let shop): "Showcase · \(shop.rawValue)"
+        case .showcase(let shop): "Rented case · \(shop.rawValue)"
         case .booth: "Booth · \(LocalStore.antiqueMall.rawValue)"
         }
     }

@@ -481,3 +481,62 @@ enum CardPayMode: String, CaseIterable {
         }
     }
 }
+
+/// What a "Pay from" control decides. Each scope keeps its own save field (docs/69-ui-audit.md, phase 6):
+/// `spend` is `Settings.payWithCard` and `Settings.cashFirst`, `buy` is `Settings.buyAccount`, and `graders` is
+/// `Settings.gradingAccount`.
+enum PayFromScope { case spend, buy, graders }
+
+/// One word for each way to pay, in every "Pay from" control.
+enum PayFromChoice: String, CaseIterable {
+    case cash = "Cash", business = "Business", card = "Card", cardWhenShort = "Card if short"
+}
+
+@MainActor
+extension GameStore {
+    /// The choices of a "Pay from" control. The spend scope has no choices before the player has a card.
+    func payFromChoices(_ scope: PayFromScope) -> [PayFromChoice] {
+        switch scope {
+        case .spend: hasCard ? [.cash, .card, .cardWhenShort] : []
+        case .buy, .graders: [.cash] + (hasBusinessAccount ? [.business] : []) + (hasCard ? [.card] : [])
+        }
+    }
+
+    func payFrom(_ scope: PayFromScope) -> PayFromChoice {
+        switch scope {
+        case .spend:
+            switch cardPayMode {
+            case .cash: return .cash
+            case .cardFirst: return .card
+            case .cashFirst: return .cardWhenShort
+            }
+        case .buy: return Self.payFromChoice(of: buyAccount)
+        case .graders: return Self.payFromChoice(of: gradingAccount)
+        }
+    }
+
+    func setPayFrom(_ scope: PayFromScope, _ choice: PayFromChoice) {
+        switch scope {
+        case .spend:
+            setCardPayMode(choice == .card ? .cardFirst : choice == .cardWhenShort ? .cashFirst : .cash)
+        case .buy: setBuyAccount(Self.account(of: choice))
+        case .graders: setGradingAccount(Self.account(of: choice))
+        }
+    }
+
+    private static func payFromChoice(of account: MoneyAccount) -> PayFromChoice {
+        switch account {
+        case .personal: .cash
+        case .business: .business
+        case .card: .card
+        }
+    }
+
+    private static func account(of choice: PayFromChoice) -> MoneyAccount {
+        switch choice {
+        case .business: .business
+        case .card: .card
+        case .cash, .cardWhenShort: .personal
+        }
+    }
+}

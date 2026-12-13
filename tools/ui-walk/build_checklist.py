@@ -47,9 +47,9 @@ route("inventory", "raw", "case .inventory(let tab)", "Rich save with a store, I
       id="route-inventory-store-place")
 route("inventory", "raw", "case .inventory(let tab)", "Rich save, Inventory Unit place", steps=["tap:~Unit"], id="route-inventory-unit-place")
 route("collection", "", "case .collection", "Rich save, Collection PC")
-for sec in ["Sets", "Showcase", "Bulk"]:
+for sec in ["Sets", "Display case", "Bulk"]:
     route("collection", "", "case .collection", f"Rich save, Collection {sec}", steps=[f"tap:{sec}"], id=f"route-collection-{sec.lower()}")
-route("collection", "", "case .collection", "Store save, Collection Showcase with no case: the Setup tab button", fx="store", steps=["tap:Showcase"],
+route("collection", "", "case .collection", "Store save, Collection Showcase with no case: the Setup tab button", fx="store", steps=["tap:Display case"],
       id="route-collection-showcase-store")
 route("setPoll", "", "case .setPoll", "A store with a poll and one counter ask", fx="store")
 route("setPoll", "empty", "case .setPoll", "A store with no poll", fx="store", id="route-setPoll-empty")

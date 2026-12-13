@@ -72,7 +72,7 @@ enum InventoryFilter: String, CaseIterable, Hashable {
     case inStorage = "In storage"
     case stockroom = "In the back room"
     case inPsaBox = "In your grading box"
-    case rented = "In your showcase or booth"
+    case rented = "In your rented case or booth"
     case inGiveaway = "In a giveaway"
     case inGiveawayPile = "In the giveaway pile"
     case gradeCandidates = "Grade candidates"
@@ -460,9 +460,9 @@ struct InventoryView: View {
         let showcase = (store.data.raw + store.data.slabs).filter(\.inShowcase).count
         let bulk = store.data.bulk.filter { $0.shipOrder == nil }.count
         // Only the parts that hold something.
-        let parts = [("PC", pc), ("Sets", sets), ("Showcase", showcase), ("Bulk", bulk)].filter { $0.1 > 0 }.map { "\($0.0) \($0.1)" }
+        let parts = [("PC", pc), ("Sets", sets), ("Display case", showcase), ("Bulk", bulk)].filter { $0.1 > 0 }.map { "\($0.0) \($0.1)" }
         return ZoomLink(to: .collection) {
-            ChevronRow(icon: "star", title: "Collection", detail: parts.isEmpty ? "Your PC, sets, showcase, and bulk" : parts.joined(separator: " · "))
+            ChevronRow(icon: "star", title: "Collection", detail: parts.isEmpty ? "Your PC, sets, display case, and bulk" : parts.joined(separator: " · "))
                 .padding(12)
         }
         .buttonStyle(RowPressStyle())
@@ -859,7 +859,7 @@ struct GroupHeader: View {
 
 /// The collection: the PC, the master sets, the showcase, and the bulk. None of it is for sale.
 struct CollectionView: View {
-    enum Section: String, CaseIterable { case pc = "PC", sets = "Sets", showcase = "Showcase", bulk = "Bulk" }
+    enum Section: String, CaseIterable { case pc = "PC", sets = "Sets", showcase = "Display case", bulk = "Bulk" }
 
     @Environment(GameStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -1326,7 +1326,7 @@ struct PortfolioHeader: View {
                          color: store.seenNet >= 0 ? Theme.green : Theme.orange)
             }
             HStack {
-                Text("COLLECTION VALUE (PC, MASTER SETS, SHOWCASE)")
+                Text("COLLECTION VALUE (PC, MASTER SETS, DISPLAY CASE)")
                     .font(.system(size: 10, weight: .semibold))
                     .kerning(0.8)
                     .foregroundStyle(Theme.muted)

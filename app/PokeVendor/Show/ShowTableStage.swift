@@ -470,7 +470,7 @@ struct VisitorCard: View {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 4) {
                             Text(item.name).font(.subheadline.weight(.semibold))
-                            if item.pc || item.showcase { Tag(text: item.showcase ? "SHOWCASE" : "PC", color: Theme.green) }
+                            if item.pc || item.showcase { Tag(text: item.showcase ? "DISPLAY CASE" : "PC", color: Theme.green) }
                         }
                         Text(item.detail).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         if let c = item.condition {

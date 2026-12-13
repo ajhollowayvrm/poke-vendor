@@ -29,9 +29,9 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `route-inventory-unit-place` | inventory raw | `App/AppNav.swift:311` | Rich save, Inventory Unit place | `-uifx rich -uiroute inventory:raw; tap:~Unit` |
 | `route-collection` | collection | `App/AppNav.swift:313` | Rich save, Collection PC | `-uifx rich -uiroute collection` |
 | `route-collection-sets` | collection | `App/AppNav.swift:313` | Rich save, Collection Sets | `-uifx rich -uiroute collection; tap:Sets` |
-| `route-collection-showcase` | collection | `App/AppNav.swift:313` | Rich save, Collection Showcase | `-uifx rich -uiroute collection; tap:Showcase` |
+| `route-collection-display case` | collection | `App/AppNav.swift:313` | Rich save, Collection Display case | `-uifx rich -uiroute collection; tap:Display case` |
 | `route-collection-bulk` | collection | `App/AppNav.swift:313` | Rich save, Collection Bulk | `-uifx rich -uiroute collection; tap:Bulk` |
-| `route-collection-showcase-store` | collection | `App/AppNav.swift:313` | Store save, Collection Showcase with no case: the Setup tab button | `-uifx store -uiroute collection; tap:Showcase` |
+| `route-collection-showcase-store` | collection | `App/AppNav.swift:313` | Store save, Collection Showcase with no case: the Setup tab button | `-uifx store -uiroute collection; tap:Display case` |
 | `route-setPoll` | setPoll | `App/AppNav.swift:314` | A store with a poll and one counter ask | `-uifx store -uiroute setPoll` |
 | `route-setPoll-empty` | setPoll empty | `App/AppNav.swift:314` | A store with no poll | `-uifx store -uiroute setPoll:empty` |
 | `route-wallet` | wallet | `App/AppNav.swift:315` | Rich save | `-uifx rich -uiroute wallet` |
@@ -182,7 +182,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
-| `dialog-BuyViews-178` | ? | `Buy/BuyViews.swift:178` | Call site confirmationDialog. | `-uifx rich -uiroute store:amazon; tap:offerBuy` |
+| `dialog-BuyViews-159` | ? | `Buy/BuyViews.swift:159` | Call site confirmationDialog. | `-uifx rich -uiroute store:amazon; tap:offerBuy` |
 | `dialog-PlugViews-52` | Prepay the plug? | `Buy/PlugViews.swift:52` | Call site confirmationDialog. | `-uifx rich -uiroute plug; tap:Prepay` |
 | `dialog-WholesaleViews-235` | Join this split? | `Buy/WholesaleViews.swift:235` | Call site confirmationDialog. | `-uifx rich -uiroute caseSplits; tap:~Take` |
 | `dialog-CardStoreView-115` | Sign the lease? | `Hub/CardStoreView.swift:115` | Call site confirmationDialog. | `-uifx rich -uiroute cardStore; tap:~Sign the lease` |
@@ -198,9 +198,9 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `dialog-GoView-63` | League night | `Hub/GoView.swift:63` | Call site confirmationDialog. | `-uifx rich -uiroute go -uiday 3; tap:~League night` |
 | `dialog-GoView-72` | Flea market | `Hub/GoView.swift:72` | Call site confirmationDialog. | `-uifx rich -uiroute go -uiday 5; tap:~Flea market` |
 | `dialog-HubView-310` | ? | `Hub/HubView.swift:310` | Call site confirmationDialog. | `-uifx store -uistate decision; tap:*If you wait` |
-| `dialog-HubView-978` | Lock up \(shop.name) today? | `Hub/HubView.swift:978` | Call site confirmationDialog. | `-uifx store -uistate shift; tap:Lock up today` |
-| `dialog-HubView-1015` | League night | `Hub/HubView.swift:1015` | Call site confirmationDialog. | `-uifx rich -uiday 2; tap:~Trade night` |
-| `dialog-HubView-1038` | Flea market | `Hub/HubView.swift:1038` | Call site confirmationDialog. | `-uifx rich -uiday 5; tap:~Flea market` |
+| `dialog-HubView-977` | Lock up \(shop.name) today? | `Hub/HubView.swift:977` | Call site confirmationDialog. | `-uifx store -uistate shift; tap:Lock up today` |
+| `dialog-HubView-1014` | League night | `Hub/HubView.swift:1014` | Call site confirmationDialog. | `-uifx rich -uiday 2; tap:~Trade night` |
+| `dialog-HubView-1037` | Flea market | `Hub/HubView.swift:1037` | Call site confirmationDialog. | `-uifx rich -uiday 5; tap:~Flea market` |
 | `dialog-JobView-25` | Quit your job? | `Hub/JobView.swift:25` | Call site confirmationDialog. | `-uifx rich -uiroute job -uijob; tap:Quit` |
 | `dialog-RentalViews-184` | End the rental at \(endSpot?.title ??  | `Hub/RentalViews.swift:184` | Call site confirmationDialog. | `-uifx rich -uistate rental -uiroute rentals; tap:End the rental` |
 | `dialog-SettingsView-133` | Reset your save? | `Hub/SettingsView.swift:133` | Call site confirmationDialog. | `-uifx rich -uiroute settings; tap:Reset save` |
