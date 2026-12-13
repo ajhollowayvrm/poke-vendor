@@ -260,8 +260,10 @@ extension GameStore {
 
     func buyVendorKit() {
         guard !data.vendorKit, canAfford(Balance.vendorKitCost) else { return }
+        let seen = upgradesNew == 0
         addLedger(-Balance.vendorKitCost, .upgrade, "Vendor kit")
         data.vendorKit = true
+        if seen { markUpgradesSeen() }
         log("Bought a vendor kit. You can book a table at card shows now.", cash: -Balance.vendorKitCost)
         save()
     }

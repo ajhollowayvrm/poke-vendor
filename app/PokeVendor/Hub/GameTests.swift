@@ -3469,6 +3469,30 @@ final class GameTests {
         quiet.total = 3
         check(quiet.tileBadge.count == 3 && quiet.tileBadge.muted && quiet.endDayChip == nil, "a list with nothing to answer shows a wrong badge")
         check(quiet.alertText == nil, "the hub shows an Inbox alert with nothing to answer")
+        // Listings that end on one day in two tabs make two rows, one for each tab.
+        let rowsBefore = store.inboxItems().filter { $0.id.hasPrefix("listings-") }.count
+        let endsSoon = Listing(channel: .ebay, price: 10, dayListed: store.day - Balance.listingDays + 2, insured: false)
+        var soonBox = SealedItem(setSlug: "prismatic-evolutions", name: "Soon box", packs: 9, paid: 10, acquired: .now, source: "Test")
+        soonBox.status = .listed(endsSoon)
+        store.data.sealed.append(soonBox)
+        store.addTestCard(prismatic[0])
+        if let i = store.data.raw.indices.last { store.data.raw[i].status = .listed(endsSoon) }
+        let soonIDs = Set(store.inboxItems().map(\.id))
+        check(soonIDs.contains("listings-\(store.day + 1)-\(InventoryTab.sealed.rawValue)") && soonIDs.contains("listings-\(store.day + 1)-\(InventoryTab.raw.rawValue)"),
+              "listings of two tabs on one day did not make two rows (ids \(soonIDs.filter { $0.hasPrefix("listings") }), day \(store.day), sealed \(store.data.sealed.count))")
+        // A poll shows in its last 2 days, and not after it closes.
+        if store.data.cardStore != nil, let poll = store.storePolls.poll {
+            let saved = store.data.day
+            store.data.day = poll.endDay - 1
+            check(store.inboxItems().contains { $0.id == "poll" }, "the poll is not in the inbox on its last day")
+            store.data.day = poll.endDay
+            check(!store.inboxItems().contains { $0.id == "poll" }, "a closed poll is in the inbox")
+            store.data.day = saved
+        }
+        // A rumor has no button and no answer: it adds nothing to the count.
+        let must = store.inboxSummary.mustAnswer
+        store.data.messages.append(DirectMessage(kind: .rumor, sender: "A dealer", day: store.day, expiresDay: store.day + 2, text: "More slabs at the show.", price: 0, limit: 0))
+        check(store.inboxSummary.mustAnswer == must && !store.inboxItems().contains { $0.title == "A dealer" }, "a rumor is a must-answer item")
     }
 
     // MARK: - Features in their homes (docs/69-ui-audit.md, phase 3)
@@ -3485,6 +3509,15 @@ final class GameTests {
         check(store.upgradesNew > 0, "new cash made no upgrade new on the badge")
         store.markUpgradesSeen()
         check(store.upgradesNew == 0, "a visit to the Upgrades screen kept \(store.upgradesNew) upgrades on the badge")
+        // A buy on the screen does not badge what it unlocks or the next centering tool.
+        if let next = store.nextCenteringTool {
+            store.buyCenteringTool()
+            check(store.data.centeringTool == next.level && store.upgradesNew == 0, "a centering tool buy left \(store.upgradesNew) on the badge")
+        }
+        if let cheap = Upgrade.allCases.first(where: { store.canBuyUpgrade($0) }) {
+            store.buyUpgrade(cheap)
+            check(store.upgradesNew == 0, "buying \(cheap.rawValue) left \(store.upgradesNew) on the badge")
+        }
         fresh()
         let affordable = store.upgradesAffordable
         check(affordable > 0, "the upgrades badge counts nothing with \(money(store.cash)) cash")

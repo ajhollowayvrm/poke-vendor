@@ -198,14 +198,14 @@ extension RentalsView {
         let d = store.drive(from: store.location, to: .store(shop), hour: store.data.hour, knowsEvents: store.hasUpgrade(.routePlanner))
         let block = store.departureBlock(to: .store(shop))
         return VStack(alignment: .leading, spacing: 4) {
-            Button {
+            ZoomButton(action: {
                 if store.startStoreTrip(to: shop) {
                     tripMessage = nil
                     nav.storeRun = StoreRunSession()
                 } else {
                     tripMessage = block ?? "You cannot go now."
                 }
-            } label: {
+            }) {
                 Text("Go to \(shop.rawValue) ·\u{00A0}\(Int(d.minutes.rounded())) min").frame(maxWidth: .infinity)
             }
             .primaryButton()

@@ -53,7 +53,7 @@ struct StoreTripRow: View {
                         .buttonStyle(PillStyle())
                         .disabled(!store.canAfford(Balance.clubFee))
                 }
-                Button("Go", action: go)
+                ZoomButton(action: go) { Text("Go") }
                     .buttonStyle(PillStyle(prominent: true))
                     .disabled(block != nil)
             }

@@ -101,7 +101,8 @@ extension GameStore {
                 lastDay: o.day + Balance.fbOfferDays, must: true)
         }
 
-        for m in openMessages {
+        // A rumor has no answer and no button, so it is not in the list.
+        for m in openMessages where m.kind != .rumor {
             add("msg-\(m.id)", .messages, .message(m.id), title: m.sender, detail: m.text, lastDay: m.expiresDay, must: true)
         }
 
@@ -122,7 +123,8 @@ extension GameStore {
                 detail: last < today ? "Late. A buyer can call it out." : "Ship it, or a buyer can call it out.", lastDay: last, must: true)
         }
         var unitDue: [Int] = []
-        var listingGroups: [Int: (count: Int, tab: InventoryTab)] = [:]
+        struct ListingKey: Hashable { let last: Int; let tab: InventoryTab }
+        var listingGroups: [ListingKey: Int] = [:]
         // The last day that an auction or a listing still runs. End Day ends it after that day.
         func noteListing(_ status: ItemStatus?, tab: InventoryTab) {
             switch status {
@@ -130,7 +132,7 @@ extension GameStore {
             case .listed(let l)?:
                 let last = l.auctionEndDay.map { $0 - 1 } ?? (l.dayListed + Balance.listingDays - 1)
                 guard last - today <= 2 else { return }
-                listingGroups[max(last, today), default: (0, tab)].count += 1
+                listingGroups[ListingKey(last: max(last, today), tab: tab), default: 0] += 1
             default: break
             }
         }
@@ -171,18 +173,19 @@ extension GameStore {
                     title: "A customer asked for the \(SetLibrary.product(a.productID)?.name ?? "product")",
                     detail: "If nobody fills the ask, you lose a little loyalty.", lastDay: a.deadline, must: true, area: .buying)
             }
-            if let poll = polls.poll, poll.endDay - today <= 1, today <= poll.endDay {
+            if let poll = polls.poll, today < poll.endDay, poll.endDay - today <= 2 {
                 add("poll", .store, .open(.setPoll, button: "Open"), title: "The set poll ends",
                     detail: "\(poll.total) vote\(poll.total == 1 ? "" : "s") so far. Put the top set on the floor for loyalty.",
                     lastDay: poll.endDay - 1, must: false, area: .today)
             }
         }
 
-        // Listings that end within 2 days. One row for each end day.
-        for (last, g) in listingGroups.sorted(by: { $0.key < $1.key }) {
-            add("listings-\(last)", .listings, .open(.inventoryFiltered(g.tab, .listed), button: "Open"),
-                title: "\(g.count) listing\(g.count == 1 ? "" : "s") end", detail: "With no sale, the item comes back to Inventory.",
-                lastDay: last, must: false)
+        // Listings that end within 2 days. One row for each end day and tab.
+        // The key is the end day and the tab, so each row opens the tab that holds its items.
+        for (key, count) in listingGroups.sorted(by: { ($0.key.last, $0.key.tab.rawValue) < ($1.key.last, $1.key.tab.rawValue) }) {
+            add("listings-\(key.last)-\(key.tab.rawValue)", .listings, .open(.inventoryFiltered(key.tab, .listed), button: "Open"),
+                title: "\(count) listing\(count == 1 ? "" : "s") end", detail: "With no sale, the item comes back to Inventory.",
+                lastDay: key.last, must: false)
         }
         for lot in data.lots {
             let last = lot.dayListed + Balance.listingDays - 1

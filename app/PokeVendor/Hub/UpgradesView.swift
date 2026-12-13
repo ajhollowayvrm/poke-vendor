@@ -123,6 +123,8 @@ struct UpgradesView: View {
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle("Upgrades")
         .onAppear { store.markUpgradesSeen() }
+        // A buy on this screen can unlock another upgrade or the next tool. The player saw them all, so they do not badge.
+        .onDisappear { store.markUpgradesSeen() }
         .navigationBarTitleDisplayMode(.inline)
     }
 

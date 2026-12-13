@@ -730,9 +730,12 @@ final class GameStore {
 
     func buyCenteringTool() {
         guard let tool = nextCenteringTool, canAfford(tool.cost) else { return }
+        let seen = upgradesNew == 0
         addLedger(-tool.cost, .upgrade, tool.name)
         data.centeringTool = tool.level
         log("Bought the \(tool.name.lowercased()).", cash: -tool.cost)
+        // The next tool is not new to a player who has seen the list: a buy does not badge itself.
+        if seen { markUpgradesSeen() }
         save()
     }
 

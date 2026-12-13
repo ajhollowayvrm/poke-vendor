@@ -389,8 +389,11 @@ extension GameStore {
 
     func buyUpgrade(_ upgrade: Upgrade) {
         guard canBuyUpgrade(upgrade) else { return }
+        let seen = upgradesNew == 0
         addLedger(-upgrade.cost, .upgrade, upgrade.name, account: upgrade == .storeWebsite ? .business : nil)
         data.upgrades.append(upgrade.rawValue)
+        // A buy can unlock another upgrade. A player who has seen the list is not badged for it.
+        if seen { markUpgradesSeen() }
         if upgrade == .compsSubscription {
             data.compsNextDay = data.day + Balance.compsDays
             syncQuotes()

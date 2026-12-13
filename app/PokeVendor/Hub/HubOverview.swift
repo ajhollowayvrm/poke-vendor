@@ -73,11 +73,12 @@ struct LocationLine: View {
 struct QuickTiles: View {
     @Environment(GameStore.self) private var store
     @Environment(AppNav.self) private var nav
+    /// The Inbox counts. The hub reads them one time for each body and passes them down.
+    let inbox: InboxSummary
     let showBills: () -> Void
     @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
-        let inbox = store.inboxSummary
         let hasStore = store.cardStore != nil
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: size.isAccessibilitySize ? 2 : 4), spacing: 8) {
             // The daily tiles.

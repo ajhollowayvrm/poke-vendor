@@ -59,7 +59,9 @@ struct HubView: View {
 
     var body: some View {
         @Bindable var nav = nav
-        NavigationStack(path: $nav.path) {
+        // The Inbox counts are read one time for each body. The alerts, the tiles, and the End Day chip all use this value.
+        let inbox = store.inboxSummary
+        return NavigationStack(path: $nav.path) {
             ScrollView {
                 if coverOpen && frozen {
                     Color.clear.frame(height: contentHeight)
@@ -68,8 +70,8 @@ struct HubView: View {
                     dayHeader
                     YesterdayLine()
                     LocationLine()
-                    alerts
-                    QuickTiles { showBills = true }
+                    alerts(inbox)
+                    QuickTiles(inbox: inbox) { showBills = true }
                     tiles
                     WeekStrip()
                     timeActions
@@ -85,7 +87,7 @@ struct HubView: View {
             // Screenshot aid: `-hubbottom` opens the hub at the bottom (DEBUG only).
             .defaultScrollAnchor(Self.startAtBottom ? .bottom : .top)
             .background(Theme.background.ignoresSafeArea())
-            .safeAreaInset(edge: .bottom) { if !(coverOpen && frozen) { endDayBar } }
+            .safeAreaInset(edge: .bottom) { if !(coverOpen && frozen) { endDayBar(inbox) } }
             .navigationTitle(store.data.businessName ?? "PokeVendor")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -246,14 +248,14 @@ struct HubView: View {
     /// The most alert rows that show before "+N more".
     private static let alertRows = 3
 
-    @ViewBuilder private var alerts: some View {
+    @ViewBuilder private func alerts(_ inbox: InboxSummary) -> some View {
         // The late-night choice waits here too, in case the morning report is gone (a relaunch).
         if store.data.lateHours > 0, store.report == nil {
             LateNightChoice(lateHours: store.data.lateHours,
                             message: "Start tired, or sleep in. Nothing else happens until you choose." + (store.sleepInWarning.map { " " + $0 } ?? ""))
                 .overlay(Rectangle().stroke(Theme.orange.opacity(0.6)))
         }
-        let all = alertItems
+        let all = alertItems(inbox)
         // Must-answer alerts (orange: a consequence today) come first. At most 3 show, and "+N more" opens the rest.
         let items = all.filter { $0.button == nil }
         let ordered = items.filter { $0.color == Theme.orange } + items.filter { $0.color != Theme.orange }
@@ -335,7 +337,7 @@ struct HubView: View {
     }
 
     /// Everything the player must do today. Each one has a consequence at End Day when it waits.
-    private var alertItems: [HubAlert] {
+    private func alertItems(_ inbox: InboxSummary) -> [HubAlert] {
         var out: [HubAlert] = []
         let today = store.day
         func go(_ route: AppRoute) -> () -> Void { { nav.path.append(route) } }
@@ -400,7 +402,6 @@ struct HubView: View {
                                 color: Theme.orange, action: { streamSetup = StreamSetupRequest(plan: plan) }))
         }
         // One alert for everything that the Inbox lists: offers, messages, favors, callouts, Rip & Ship orders, and store work.
-        let inbox = store.inboxSummary
         if let text = inbox.alertText {
             out.append(HubAlert(id: "inbox", icon: "tray", text: text + ".", color: inbox.endsToday ? Theme.orange : Theme.cyan,
                                 action: { nav.zoom(to: .inbox) }))
@@ -1067,9 +1068,9 @@ struct HubView: View {
         if let session = store.startMeet(kind, browse: browse) { nav.encounter = EncounterSession(session: session) }
     }
 
-    private var endDayBar: some View {
+    private func endDayBar(_ inbox: InboxSummary) -> some View {
         let block = store.endDayBlock
-        let waiting = store.inboxSummary.mustAnswer
+        let waiting = inbox.mustAnswer
         return VStack(spacing: 4) {
             // The owner's shift at the store comes first (Model/StoreShift.swift).
             if let block { Text(block).font(.caption).foregroundStyle(Theme.orange) }
@@ -1077,7 +1078,7 @@ struct HubView: View {
                 // Items that need an answer before the day ends. The count opens the Inbox. It never blocks End Day.
                 if waiting > 0 {
                     ZoomLink(to: .inbox) {
-                        Label(store.inboxSummary.endDayChip ?? "", systemImage: "tray.full").lineLimit(1).fixedSize()
+                        Label(inbox.endDayChip ?? "", systemImage: "tray.full").lineLimit(1).fixedSize()
                     }
                     .buttonStyle(PillStyle())
                     .tint(Theme.orange)

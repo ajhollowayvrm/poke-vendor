@@ -111,7 +111,7 @@ struct InboxView: View {
                 }
                 .buttonStyle(PillStyle(prominent: true))
                 .disabled(!ok)
-                if !ok { Text("You have \(money(store.cash)).").font(.caption).foregroundStyle(Theme.orange) }
+                if !ok { Text("You have \(money(store.spendable(from: store.gradingAccount))).").font(.caption).foregroundStyle(Theme.orange) }
             }
         case .show(let id):
             if let show = store.show(id) {

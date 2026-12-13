@@ -360,3 +360,13 @@ Where it differs from the spec, and why:
   (`CreditCard.coversBills`).
 - The three scopes are three fields in one control type, not one field. Buying online can use a business account, and
   stores and shows cannot, and the saved fields stay as they are (AJ's rule).
+
+## As built: review fixes (2026-12-12, Run C)
+
+- A rumor is not an Inbox item. It has no answer and no button.
+- The Go buttons that open the store run are `ZoomButton`s (the store trip row and the rental row).
+- The Upgrades screen marks its state as seen when it closes. A buy (`buyUpgrade`, `buyCenteringTool`, `buyVendorKit`)
+  also marks it, when the player had no new badge before the buy. A buy does not badge what it unlocks.
+- The poll row shows on the last 2 days of the poll (`today < endDay` and `endDay - today <= 2`), not after it closes.
+- A listing row is one row for each end day and tab. The grading bill text shows what the grading account can spend.
+- The hub reads `inboxSummary` one time for each body, and passes it to the alerts, the tiles, and the End Day chip.
