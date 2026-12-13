@@ -2,7 +2,7 @@
 
 **Status: built (2026-12-11).** AJ asked for a back room that can be upgraded: "My intention is to move all my stuff
 to the store and not need a storage unit (unless I just get a ton) and free up the rest." AJ also asked for at least 5
-more upgrades for the store itself. AJ chose the space ladder and all 8 upgrades below. The numbers are starting
+more upgrades for the store itself. AJ chose the space ladder and the first 8 upgrades below. The floor runner came on 2026-12-13. The numbers are starting
 values for balancing.
 
 Code: `Model/StoreBackRoom.swift`, `Hub/BackRoomView.swift`, `Model/StoreUpgrades.swift`, and the fixtures in
@@ -55,6 +55,7 @@ store Setup tab to the shelf picture in Inventory, Store.
 | **Snack bar and lounge** | $1,500 | — | Loyalty +0.1 each open day, 10% more event players, and $2 from 15% of customers |
 | **Trade-in kiosk** | $1,200 | — | More sellers at the counter (+8%). On a clerk day, it buys 0 to 4 small singles ($1 to $8) at half of market in store credit. They go on the shelf |
 | **Prize wall** | $600 | Play tables | Tournament prizes are store credit ($4 for each prize pack), not packs. The event standing moves 50% faster |
+| **Floor runner** | $1,500 | Back room | While the store sells, a sale that frees a shelf space brings the dearest raw card or sealed item from the back room to the shelf. Needs a clerk or the player at the counter (docs/72-floor-runner.md) |
 
 ## The new risks
 

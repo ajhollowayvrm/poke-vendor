@@ -1282,11 +1282,11 @@
   "expect": "Close the store?"
  },
  {
-  "id": "dialog-CardStoreView-514",
+  "id": "dialog-CardStoreView-536",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Where do these go?",
-  "src": "Hub/CardStoreView.swift:514",
+  "src": "Hub/CardStoreView.swift:536",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1303,11 +1303,11 @@
   "expect": "Where do these go?"
  },
  {
-  "id": "dialog-CardStoreView-607",
+  "id": "dialog-CardStoreView-629",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "?",
-  "src": "Hub/CardStoreView.swift:607",
+  "src": "Hub/CardStoreView.swift:629",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1324,11 +1324,11 @@
   "expect": null
  },
  {
-  "id": "dialog-CardStoreView-896",
+  "id": "dialog-CardStoreView-918",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Close today and lock up?",
-  "src": "Hub/CardStoreView.swift:896",
+  "src": "Hub/CardStoreView.swift:918",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -3656,11 +3656,92 @@
   "expect": "~Take home all"
  },
  {
+  "id": "state-floor-runner-shelves",
+  "group": "state",
+  "kind": "state",
+  "name": "Store, Shelves, the floor runner setting",
+  "src": "Hub/CardStoreView.swift:412",
+  "state": "A store with the floor runner and raw cards in the back room: the Both, Singles, Sealed setting on the Shelves tab",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "floorrunner",
+   "-uiroute",
+   "cardStore"
+  ],
+  "steps": [
+   "tap:Shelves"
+  ],
+  "wait": 4,
+  "expect": "~Floor runner refills"
+ },
+ {
+  "id": "state-floor-runner-upgrade",
+  "group": "state",
+  "kind": "state",
+  "name": "Store, Setup, the floor runner upgrade",
+  "src": "Model/CardStore.swift:54",
+  "state": "A store with the back room and no floor runner: the Floor runner row with its price at the end of the Fixtures list",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "floorrunnerbuy",
+   "-uiroute",
+   "cardStore"
+  ],
+  "steps": [
+   "tap:Setup",
+   "swipeup:3"
+  ],
+  "wait": 4,
+  "expect": "~Floor runner"
+ },
+ {
+  "id": "state-floor-runner-report",
+  "group": "state",
+  "kind": "state",
+  "name": "Morning report, the floor runner line",
+  "src": "Model/CardStore.swift:?",
+  "state": "A clerk day with 60 customers, then the morning report with the Floor runner line",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "floorrunnerreport"
+  ],
+  "wait": 4,
+  "expect": "~Floor runner put"
+ },
+ {
+  "id": "state-floor-runner-day",
+  "group": "state",
+  "kind": "state",
+  "name": "Store, Shelves, after a floor runner day",
+  "src": "Hub/CardStoreView.swift:412",
+  "state": "After a clerk day: the Shelves tab shows the last floor runner day under the setting",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "floorrunnerday",
+   "-uiroute",
+   "cardStore"
+  ],
+  "steps": [
+   "tap:Done",
+   "tap:Shelves"
+  ],
+  "wait": 4,
+  "expect": "~Day 1: Floor runner"
+ },
+ {
   "id": "state-stock-from-storage",
   "group": "state",
   "kind": "state",
   "name": "Stock the shelves, items in the storage unit",
-  "src": "Hub/CardStoreView.swift:1052",
+  "src": "Hub/CardStoreView.swift:1074",
   "state": "A store and a storage unit with sealed items, no visit today",
   "launch": [
    "-uifx",
@@ -4115,7 +4196,7 @@
   "group": "state",
   "kind": "state",
   "name": "Store, the lease offer with Renew 24",
-  "src": "Hub/CardStoreView.swift:997",
+  "src": "Hub/CardStoreView.swift:1019",
   "state": "A store save with the landlord's offer in the last days of the term: Accept, Renew 24, Negotiate, Leave",
   "launch": [
    "-uifx",

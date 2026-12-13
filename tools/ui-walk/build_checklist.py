@@ -346,6 +346,18 @@ state("state-shop-ties", "Game shop, Shop to shop", "Buy/ShopTiesViews.swift", "
 state("state-back-room", "Back room, items moved in", "Hub/BackRoomView.swift", "struct BackRoomView",
       "A store with the back room shelving, the player at the store, items in the back room",
       ["-uifx", "store", "-uistate", "backroomstock", "-uiroute", "backroom"], wait=4)
+state("state-floor-runner-shelves", "Store, Shelves, the floor runner setting", "Hub/CardStoreView.swift", "floorRunnerRow",
+      "A store with the floor runner and raw cards in the back room: the Both, Singles, Sealed setting on the Shelves tab",
+      ["-uifx", "store", "-uistate", "floorrunner", "-uiroute", "cardStore"], steps=["tap:Shelves"], wait=4)
+state("state-floor-runner-upgrade", "Store, Setup, the floor runner upgrade", "Model/CardStore.swift", "case floorRunner",
+      "A store with the back room and no floor runner: the Floor runner row with its price at the end of the Fixtures list",
+      ["-uifx", "store", "-uistate", "floorrunnerbuy", "-uiroute", "cardStore"], steps=["tap:Setup", "swipeup:3"], wait=4)
+state("state-floor-runner-report", "Morning report, the floor runner line", "Model/CardStore.swift", "Floor runner put",
+      "A clerk day with 60 customers, then the morning report with the Floor runner line",
+      ["-uifx", "store", "-uistate", "floorrunnerreport"], wait=4)
+state("state-floor-runner-day", "Store, Shelves, after a floor runner day", "Hub/CardStoreView.swift", "floorRunnerRow",
+      "After a clerk day: the Shelves tab shows the last floor runner day under the setting",
+      ["-uifx", "store", "-uistate", "floorrunnerday", "-uiroute", "cardStore"], steps=["tap:Done", "tap:Shelves"], wait=4)
 state("state-stock-from-storage", "Stock the shelves, items in the storage unit", "Hub/CardStoreView.swift", "struct StockShelvesSheet",
       "A store and a storage unit with sealed items, no visit today", ["-uifx", "store", "-uistate", "storedstock", "-uisheet", "stockShelves"], wait=4)
 state("state-counter", "Store counter", "Show/ShowDayView.swift", "struct ShowDayView", "Store counter, open", ["-uifx", "store", "-uishow", "counter"], wait=4)
@@ -520,6 +532,7 @@ EXPECT = {
     "state-messages-contacts": "route:messages", "state-show-watch-table": "~Watch their table", "sheet-ShowSetupStage-112": "~HELPER",
 }
 SKIP_IDS = {}
+EXPECT.update({"state-floor-runner-shelves": "~Floor runner refills", "state-floor-runner-upgrade": "~Floor runner", "state-floor-runner-report": "~Floor runner put", "state-floor-runner-day": "~Day 1: Floor runner"})
 EXPECT.update({
     "dialog-CardStoreView-544": "~Break", "dialog-InventoryView-1181": "~Break",
     "cover-GoalsMarketViews-376": "Tap to continue", "cover-HubView-114": "~rip:", "cover-HubView-119": "~show:",

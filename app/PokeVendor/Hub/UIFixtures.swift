@@ -165,7 +165,7 @@ enum UIFixtures {
         case "keep": break
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, familyloan, communityround, communitydefault, microapply, microoffer, sbaapply, sbaoffer, sbaloan, movecash, movetakeover, moved, partnersoffer, partnerssigned, partnersout, advanceoffer, advanceopen, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock.
+        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, familyloan, communityround, communitydefault, microapply, microoffer, sbaapply, sbaoffer, sbaloan, movecash, movetakeover, moved, partnersoffer, partnerssigned, partnersout, advanceoffer, advanceopen, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock, floorrunner, floorrunnerbuy, floorrunnerreport, floorrunnerday.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -414,6 +414,23 @@ enum UIFixtures {
                 let free = store.data.sealed.filter { $0.status == nil && !$0.pc && !$0.isCase }.prefix(3).map(\.id)
                 let slabs = store.data.slabs.filter { $0.status == nil && !$0.setAside }.prefix(2).map(\.id)
                 store.moveToBackRoom(Set(free + slabs))
+            case "floorrunner", "floorrunnerbuy", "floorrunnerreport", "floorrunnerday":
+                // The floor runner (docs/72-floor-runner.md): a back room with raw cards, and the upgrade. "buy" leaves the upgrade
+                // unbought. "day" runs a clerk day with 60 customers. "report" runs it too, and shows the day report with its Floor runner line.
+                store.data.cardStore?.fixtures += [.backRoom, .backRoomShelving]
+                if name != "floorrunnerbuy" { store.data.cardStore?.fixtures.append(.floorRunner) }
+                store.data.location = .ownStore
+                for print in SetLibrary.set("prismatic-evolutions").prints.filter({ ($0.market ?? 0) > 2 }).prefix(70) { store.addTestCard(print) }
+                let cards = store.data.raw.filter { $0.status == nil && !$0.setAside }.sorted { $0.market > $1.market }.prefix(60).map(\.id)
+                store.moveToBackRoom(Set(cards))
+                store.data.location = nil
+                if name == "floorrunnerreport" || name == "floorrunnerday" {
+                    GameStore.forceStoreCustomers = 60
+                    store.data.cardStore?.counterDay = -1
+                    let lines = store.asBusiness { store.storeDayEnd() }
+                    GameStore.forceStoreCustomers = nil
+                    if name == "floorrunnerreport" { store.report = DayReport(day: today, lines: lines) }
+                }
             case "storedstock":
                 // A storage unit with sealed items and no visit today: the stock sheet offers them with a stop.
                 store.addTestCash(1_000)
