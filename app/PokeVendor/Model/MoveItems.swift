@@ -41,7 +41,7 @@ extension GameStore {
     func moveSource(_ id: UUID) -> MoveDest? {
         let at: ItemPlacement
         if let c = card(id) {
-            guard !c.setAside, !c.isMissing else { return nil }
+            guard !c.inCollection, !c.isMissing else { return nil }
             at = placement(of: c)
         } else if let s = sealedItem(id) {
             guard !s.pc, !s.isMissing else { return nil }
@@ -134,6 +134,7 @@ extension GameStore {
         if needsStoreStop(sources, to: dest), let block = backRoomVisitBlock { return block }
         switch dest {
         case .floor:
+            if ids.contains(where: { card($0)?.isKept ?? sealedItem($0)?.isKept ?? false }) { return "An item kept for a contact cannot go on the floor." }
             if ids.allSatisfy({ sealedItem($0)?.isCase == true }) { return "A case stays in the back room. Open it to put the units out." }
             if ids.allSatisfy({ card($0)?.isKnownFake ?? sealedItem($0)?.isKnownFake ?? false }) { return "A known fake cannot go in the store." }
             let incoming = ids.filter { !isStoreStock($0) }

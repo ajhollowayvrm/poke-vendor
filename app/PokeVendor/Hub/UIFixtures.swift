@@ -355,6 +355,12 @@ enum UIFixtures {
             return
         }
         store.addTestShow(.regional)
+        // A raw card with a big PSA 10 price, for the grade warning on a buyer's offer (docs/70-keep-tags.md).
+        if variant == "keepbuy",
+           let rich = SetLibrary.set("prismatic-evolutions").prints.first(where: { p in
+               guard (p.market ?? 0) >= 3, let ten = Quotes.price(of: p, graded: "psa10") else { return false }
+               return ten - Quotes.price(of: p) * 1.3 >= 60 && ten >= Quotes.price(of: p) * 1.3 * 3.2
+           }) { store.addTestCard(rich) }
         for id in ["593294", "593294", "593355", "593466", "565638"] { _ = store.addTestProduct(id) }
         guard let show = store.startShowDay() else { return }
         let day = ShowDaySession(show: show, store: store)
@@ -383,6 +389,11 @@ enum UIFixtures {
             s.openTable()
             switch variant {
             case "buy": seatBuyer(s)
+            case "keepbuy":
+                if let item = s.table.first(where: { $0.kind == .card && !$0.graded && store.card($0.id)?.gradeCandidateTen(against: s.asking($0)) != nil }) {
+                    s.testSeat(Visitor(type: .collector, name: "Buyer", intent: .buy, item: item, limit: s.asking(item), offer: s.asking(item),
+                                       patience: 2, line: "I'll take it at your price."))
+                }
             case "coin":
                 seatBuyer(s)
                 s.coinFlip = CoinFlip(playerWon: true, line: "Heads. You win the flip.")
@@ -500,6 +511,11 @@ enum UIFixtures {
         case "social": return [.social]
         case "store": return [.buy, .store(Storefront.allCases.first { String(describing: $0).lowercased().hasPrefix(arg) } ?? .amazon)]
         case "shop": return [.shop(LocalStore.allCases.first { String(describing: $0) == arg } ?? .castle)]
+        case "freecard", "keptcard", "keptlist":
+            // A free raw card. `keptcard` and `keptlist` keep it for the first contact first (docs/70-keep-tags.md).
+            guard let card = store.data.raw.first(where: { $0.status == nil && !$0.setAside && $0.onlineListing == nil }) else { return [.inventory(.raw)] }
+            if parts[0] != "freecard", let c = store.bookContacts.first(where: { !$0.kind.isSupplier }) { store.keepItems([card.id], .contact(c.id)) }
+            return parts[0] == "keptlist" ? [.inventory(.raw)] : [.inventory(.raw), .card(card.id)]
         case "card": return [.inventory(.raw)] + (store.data.raw.first.map { [.card($0.id)] } ?? [])
         case "slab": return [.inventory(.slabs)] + (store.data.slabs.first.map { [.card($0.id)] } ?? [])
         case "sealed": return [.inventory(.sealed)] + (itemID.map { [.sealed($0)] } ?? [])

@@ -279,8 +279,8 @@ extension GameStore {
         let stock = storeStock.sealed
         var room = sealedRoom(stock)
         let quarter = max(1, storeSealedSlots / 4)
-        let loose = backRoomUnits.filter { $0.onlineListing == nil && !$0.isKnownFake && !$0.pc }
-        let cases = backRoomCases.filter { $0.onlineListing == nil && !$0.isKnownFake && !$0.pc }
+        let loose = backRoomUnits.filter { $0.onlineListing == nil && !$0.isKnownFake && !$0.setAside }
+        let cases = backRoomCases.filter { $0.onlineListing == nil && !$0.isKnownFake && !$0.setAside }
             .map { (id: $0.id, product: $0.productID, units: $0.caseUnits ?? 0, name: $0.name) }
         var restocked: Set<String> = []
         var lines: [String] = []
@@ -327,7 +327,7 @@ extension GameStore {
         let room = sealedRoom(storeStock.sealed)
         guard Double(room.packsOnDisplay) < level * Double(packDisplaySlots) else { return [] }
         // Read everything into locals first. A break writes `data.sealed`.
-        let units = backRoomUnits.filter { !$0.isLoosePack && !$0.isKnownFake && !$0.pc && breakRefusal($0) == nil
+        let units = backRoomUnits.filter { !$0.isLoosePack && !$0.isKnownFake && !$0.setAside && breakRefusal($0) == nil
             && loosePackValue(of: $0) >= realMarket(of: $0) }.sorted { $0.acquiredDay < $1.acquiredDay }
         var free = room.display
         var broken: [String: Int] = [:]

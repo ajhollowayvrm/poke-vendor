@@ -540,7 +540,7 @@ enum ItemStatus: Codable, Hashable {
         case .inStorage: "IN STORAGE"
         case .stockroom: "IN THE BACK ROOM"
         case .shipFromStorage(let due, _, _): "SOLD · SHIP BY DAY \(due + 1)"
-        case .inPsaBox: "IN YOUR GRADING BOX"
+        case .inPsaBox: "FOR GRADING"
         case .rented(let r): r.spot == .booth ? "IN YOUR BOOTH" : "IN YOUR RENTED CASE"
         case .onHold(_, _, let stored): stored == true ? "ON HOLD · IN STORAGE" : "ON HOLD"
         case .inGiveaway(let end): "GIVEAWAY · DRAW DAY \(end + 1)"
@@ -608,11 +608,17 @@ struct OwnedCard: Codable, Identifiable, Hashable {
     /// The market price on the start day, and the day (docs/66, Part 5). Nil until the next save sets them.
     var startMarket: Double?
     var startDay: Int?
+    /// Kept for one contact (docs/70-keep-tags.md): the contact ID, the want that it fills, and the last day of the tag.
+    /// The item stays in its list, but no sell, list, shelf, or trade path offers it. Optional, so old saves still load.
+    var savedFor: String?
+    var savedWant: UUID?
+    var savedUntil: Int?
 
     /// The save key of `pc` stays "keep", so old saves still load.
     enum CodingKeys: String, CodingKey {
         case id, print, setSlug, acquired, paid, ripID, pc = "keep", condition, grade, status, acquiredDay, fake, fakeKnown
         case verified, onlineListing, shelfFactor, masterSet, dexBinder, showcase, showcasePrice, fromStore, missingDay, sleeved, holder, trail, startMarket, startDay
+        case savedFor, savedWant, savedUntil
     }
 
     /// A sleeve or a raw holder: the card takes no handling wear.
@@ -629,8 +635,12 @@ struct OwnedCard: Codable, Identifiable, Hashable {
     /// In a set binder or a Pokémon binder.
     var inMasterSet: Bool { masterSet == true || dexBinder != nil }
     var inShowcase: Bool { showcase == true }
-    /// In the PC, a master set, or the showcase: out of the regular Inventory, and not for sale.
-    var setAside: Bool { pc || inMasterSet || inShowcase }
+    /// In the PC, a master set, or the showcase: out of the regular Inventory.
+    var inCollection: Bool { pc || inMasterSet || inShowcase }
+    /// Kept for a contact: it stays in the regular Inventory with a tag.
+    var isKept: Bool { savedFor != nil }
+    /// Not for sale: in the collection, or kept for a contact. Every sell, list, shelf, and trade path skips it.
+    var setAside: Bool { inCollection || isKept }
     /// The print's place in its master set: one copy of each number and variant.
     var masterKey: String { MasterSet.key(print) }
 
@@ -767,11 +777,16 @@ struct SealedItem: Codable, Identifiable, Hashable {
     /// The market price on the start day, and the day (docs/66, Part 5). Nil until the next save sets them.
     var startMarket: Double?
     var startDay: Int?
+    /// Kept for one contact (docs/70-keep-tags.md). Optional, so old saves still load.
+    var savedFor: String?
+    var savedWant: UUID?
+    var savedUntil: Int?
 
     enum CodingKeys: String, CodingKey {
         case id, setSlug, name, packs, paid, acquired, source, pc = "keep", productID, status, brokenFrom, acquiredDay
         case fake, fakeKnown, verified, onlineListing, contents, caseUnits, caseFresh, caseChecked, checkedWithKit, grayOrder, backRoom
         case fromStore, missingDay, trail, startMarket, startDay
+        case savedFor, savedWant, savedUntil
     }
 
     var isMissing: Bool { missingDay != nil }
@@ -791,8 +806,11 @@ struct SealedItem: Codable, Identifiable, Hashable {
 
     var isKnownFake: Bool { fake != nil && fakeKnown == true }
     var isVerified: Bool { verified == true }
-    /// Sealed product has no master set, so only the PC sets it aside.
-    var setAside: Bool { pc }
+    /// Sealed product has no master set, so only the PC puts it in the collection.
+    var inCollection: Bool { pc }
+    var isKept: Bool { savedFor != nil }
+    /// Not for sale: in the PC, or kept for a contact.
+    var setAside: Bool { pc || isKept }
 
     var paidPerPack: Double { paid / Double(max(packs, 1)) }
 }

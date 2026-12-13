@@ -789,8 +789,8 @@ final class GameStore {
         func price(_ item: SealedItem) -> Double { seen ? seenPrice(of: item) : market(of: item) }
         func price(_ card: OwnedCard) -> Double { seen ? card.seen : card.market }
         return data.sealed.filter(\.pc).reduce(0) { $0 + price($1) }
-            + data.raw.filter { $0.setAside && !Self.isInStore($0.status) }.reduce(0) { $0 + price($1) }
-            + data.slabs.filter { $0.setAside && !Self.isInStore($0.status) }.reduce(0) { $0 + price($1) }
+            + data.raw.filter { $0.inCollection && !Self.isInStore($0.status) }.reduce(0) { $0 + price($1) }
+            + data.slabs.filter { $0.inCollection && !Self.isInStore($0.status) }.reduce(0) { $0 + price($1) }
     }
 
     /// The array and the position of an item in `data`.

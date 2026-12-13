@@ -54,7 +54,7 @@ extension OwnedCard {
         guard grade == nil, status == nil, !isKnownFake, let ten = Quotes.withErrors(known: errorKnown, { Quotes.price(of: print, graded: "psa10") })
         else { return false }
         let now = seen
-        return ten - now >= 50 && ten >= now * 3
+        return ten - now >= Balance.gradeCandidateGap && ten >= now * Balance.gradeCandidateMultiple
     }
 }
 
@@ -577,7 +577,7 @@ struct InventoryView: View {
             ForEach(Array(cards)) { card in
                 rowButton([card.id], route: .card(card.id)) {
                     CardRow(card: card, placement: store.placement(of: card), showOwner: true,
-                            placeWord: card.setAside ? "Collection" : store.placement(of: card).word)
+                            placeWord: card.inCollection ? "Collection" : store.placement(of: card).word)
                 }
             }
         }
@@ -743,12 +743,12 @@ struct InventoryView: View {
     /// the Collection.
     private var placedScan: PlacedScan {
         var scan = PlacedScan()
-        for item in store.data.sealed where !item.setAside {
+        for item in store.data.sealed where !item.inCollection {
             let at = store.placement(of: item)
             scan.sealed.append((item, at))
             scan.counts[at.place, default: 0] += 1
         }
-        for card in store.data.raw + store.data.slabs where !card.setAside {
+        for card in store.data.raw + store.data.slabs where !card.inCollection {
             let at = store.placement(of: card)
             scan.cards.append((card, at))
             scan.counts[at.place, default: 0] += 1

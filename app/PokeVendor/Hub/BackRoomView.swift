@@ -74,7 +74,7 @@ struct BackRoomView: View {
     // MARK: - Items
 
     private var homeItems: (cards: [OwnedCard], sealed: [SealedItem]) {
-        ((store.data.raw + store.data.slabs).filter { $0.status == nil && !$0.setAside && $0.onlineListing == nil },
+        ((store.data.raw + store.data.slabs).filter { $0.status == nil && !$0.inCollection && $0.onlineListing == nil },
          store.data.sealed.filter { $0.status == nil && !$0.pc && $0.onlineListing == nil })
     }
 
@@ -118,9 +118,11 @@ struct BackRoomView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(row.ids.count > 1 && row.detail != "Raw" ? "\(row.name) ×\(row.ids.count)" : row.name).font(.subheadline).lineLimit(1)
-                            Text(row.detail).font(.caption).foregroundStyle(Theme.muted)
+                            Text(row.detail + (row.ids.first.flatMap { store.keepTag(store.card($0)?.savedFor ?? store.sealedItem($0)?.savedFor) }.map { " · " + $0 } ?? ""))
+                                .font(.caption).foregroundStyle(Theme.muted)
                         }
                         Spacer()
+                        KeepMenu(ids: Set(row.ids), compact: true)
                         if store.atStoreToday {
                             if let second, let secondAction, store.canStock(Set(row.ids)) {
                                 Button(second) { _ = secondAction(Set(row.ids)) }.buttonStyle(PillStyle())

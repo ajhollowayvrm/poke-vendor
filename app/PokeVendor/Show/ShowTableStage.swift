@@ -17,6 +17,7 @@ struct TableStage: View {
                             CounterEventPanel(session: session, visitor: visitor, event: event).id(visitor.id)
                         } else if visitor.collection != nil {
                             CollectionPanel(session: session, visitor: visitor).id(visitor.id)
+                            KeepOnBuyRow(session: session)
                         } else {
                             StashPanel(session: session, visitor: visitor)
                         }
@@ -354,6 +355,7 @@ struct DealButtons: View {
             switch visitor.intent {
             case .buy:
                 let market = visitor.item == nil ? visitor.offer : visitor.buyItems.reduce(0) { $0 + $1.dealQuoted }
+                keepRows
                 if visitor.straight {
                     giveToKidButton
                 } else {
@@ -367,6 +369,7 @@ struct DealButtons: View {
                 TradeSlider(session: session, visitor: visitor).id(visitor.id)
             case .sell:
                 flipRow
+                KeepOnBuyRow(session: session)
                 if session.canPayCredit {
                     Button { withAnimation { session.acceptWithCredit() } } label: {
                         Text("Pay in store credit ·\u{00A0}\(money(session.creditOffer(visitor)))").frame(maxWidth: .infinity)
@@ -415,6 +418,20 @@ struct DealButtons: View {
             }
         }
         .controlSize(.large)
+    }
+
+    /// Keep what the buyer asks for: for grading when it is a candidate, or for a contact (docs/70-keep-tags.md).
+    @ViewBuilder private var keepRows: some View {
+        if let item = visitor.item, visitor.buyItems.count == 1, !item.pc, !item.showcase {
+            if session.gradeCandidateTen(visitor) != nil, store.canBox([item.id]) {
+                Button { withAnimation { session.keepForGrading() } } label: {
+                    Label("Keep for grading", systemImage: "checkmark.seal").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedTap)
+                .tint(Theme.orange)
+            }
+            KeepMenu(ids: [item.id], perform: { choice in withAnimation { session.keepAsked(choice) } })
+        }
     }
 
     /// A coin flip for the deal: the visitor's offer to flip, or the player's offer (docs/20-card-shows.md, Coin flips).
@@ -521,6 +538,14 @@ struct VisitorCard: View {
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(Theme.muted)
                         OwnedItemLines(item: item)
+                        // A raw card with a big PSA 10 price: a warning, so the player can keep it for grading
+                        // (docs/70-keep-tags.md). Quote prices, as the rest of the screen.
+                        if visitor.intent == .buy, visitor.buyItems.count == 1, !item.graded, item.kind == .card,
+                           let card = store.card(item.id), let ten = card.gradeCandidateTen(against: asking ?? item.quoted) {
+                            Text("Grading candidate · PSA 10 ~\(money(ten))")
+                                .font(.caption.weight(.semibold).monospacedDigit())
+                                .foregroundStyle(Theme.orange)
+                        }
                     }
                 }
                 if !visitor.extraPacks.isEmpty {

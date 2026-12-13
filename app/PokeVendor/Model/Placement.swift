@@ -120,7 +120,7 @@ extension ItemPlacement {
         case .openedAtShop:
             return ItemPlacement(place: .home, owner: .player, activity: "OPENED · RIP IT", lock: "Rip it first.")
         case .inPsaBox:
-            return ItemPlacement(place: .home, owner: .player, activity: "IN YOUR GRADING BOX",
+            return ItemPlacement(place: .home, owner: .player, activity: "FOR GRADING",
                              lock: "Take it out of the grading box first.")
         case .inGiveaway(let end):
             return ItemPlacement(place: .home, owner: .player, activity: "GIVEAWAY · DRAW DAY \(end + 1)",
@@ -135,13 +135,18 @@ extension ItemPlacement {
 @MainActor
 extension GameStore {
     func placement(of card: OwnedCard) -> ItemPlacement {
-        ItemPlacement.of(status: card.status, fromStore: card.fromStore, inBackRoom: false, isLoosePack: false,
+        var at = ItemPlacement.of(status: card.status, fromStore: card.fromStore, inBackRoom: false, isLoosePack: false,
                      hasPackDisplay: false, onlineListing: card.onlineListing, today: data.day)
+        // A kept item stays in its list with a tag (docs/70-keep-tags.md).
+        if at.activity == nil, let tag = keepTag(card.savedFor) { at.activity = tag }
+        return at
     }
 
     func placement(of item: SealedItem) -> ItemPlacement {
-        ItemPlacement.of(status: item.status, fromStore: item.fromStore, inBackRoom: item.inBackRoom,
+        var at = ItemPlacement.of(status: item.status, fromStore: item.fromStore, inBackRoom: item.inBackRoom,
                      isLoosePack: item.isLoosePack, hasPackDisplay: packDisplaySlots > 0, onlineListing: item.onlineListing, today: data.day)
+        if at.activity == nil, let tag = keepTag(item.savedFor) { at.activity = tag }
+        return at
     }
 
     /// The places that the Inventory switch shows (docs/66, Part 1): Home always, Store with a store, Unit with a unit,

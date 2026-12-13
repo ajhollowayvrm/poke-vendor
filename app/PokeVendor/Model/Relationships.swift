@@ -664,6 +664,7 @@ extension GameStore {
         upgradeContacts()
         lines += asksEndDay()
         contactWantsEndDay()
+        keepEndDay()
         lines += favorsEndDay()
         lines += introductionsEndDay()
         quietFade()

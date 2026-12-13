@@ -108,7 +108,7 @@ extension GameStore {
             plan.insert(item.id)
             free -= need
         }
-        let cards = (data.slabs + data.raw).filter { ids.contains($0.id) && movableToBackRoom($0.status) && $0.onlineListing == nil && !$0.setAside }
+        let cards = (data.slabs + data.raw).filter { ids.contains($0.id) && movableToBackRoom($0.status) && $0.onlineListing == nil && !$0.inCollection }
         let cardSpace = Int((Double(cards.filter { $0.grade != nil }.count) * Balance.slabSpace
                              + Double(cards.filter { $0.grade == nil }.count) * Balance.rawSpace).rounded(.up))
         if !cards.isEmpty, cardSpace <= free { plan.formUnion(cards.map(\.id)) }
@@ -138,7 +138,7 @@ extension GameStore {
         if !hasBackRoom { return "Your store needs a back room." }
         if !atStoreToday, let block = backRoomVisitBlock { return block }
         let movable = ids.filter { id in
-            if let c = card(id) { return movableToBackRoom(c.status) && !c.setAside && c.onlineListing == nil }
+            if let c = card(id) { return movableToBackRoom(c.status) && !c.inCollection && c.onlineListing == nil }
             if let s = sealedItem(id) { return movableToBackRoom(s.status) && !s.pc && s.onlineListing == nil }
             return false
         }

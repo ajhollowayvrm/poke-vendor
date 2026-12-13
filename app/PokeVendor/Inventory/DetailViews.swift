@@ -312,7 +312,12 @@ struct CardDetailView: View {
                             .tint(.red)
                             .disabled(!free)
                     }
-                    if card.setAside {
+                    if card.isKept, !card.inCollection {
+                        Text("This card is kept for \(store.contact(card.savedFor)?.name ?? "a contact"). No buyer sees it. Tap Keep to change the tag.")
+                            .font(.caption)
+                            .foregroundStyle(Theme.muted)
+                    }
+                    if card.inCollection {
                         Text(card.pc ? "This card is in your PC. Tap Leave PC to sell, grade, or list it."
                              : card.inShowcase ? (GameStore.isInStore(card.status)
                                 ? "This card is in your store case. It sells at the store at its case price."
@@ -400,6 +405,7 @@ extension CardDetailView {
         let mates = store.mates(of: card).filter { $0.status == nil && !$0.setAside }.map(\.id)
         let stackIDs = Set(mates.isEmpty ? [card.id] : mates)
         let stored = GameStore.listsAway(card.status) && store.onlineListing(of: card.id) == nil
+        VStack(spacing: 8) {
         ActionGrid {
             ActionTile(title: stored ? "List" : "Sell", icon: "dollarsign.circle", filled: true, minHeight: 52) {
                 present(stored ? .listStored(stackIDs) : .sell(stackIDs))
@@ -417,6 +423,8 @@ extension CardDetailView {
                 ActionTile(title: "Auction", icon: "hammer", minHeight: 52) { auction = AuctionRequest(id: card.id) }
                     .disabled(!free || card.isKnownFake)
             }
+        }
+        KeepMenu(ids: [card.id])
         }
     }
 
@@ -764,6 +772,7 @@ struct SealedDetailView: View {
         let ids = Set(mates.map(\.id))
         let free = item.status == nil && !item.setAside
         let stored = GameStore.listsAway(item.status) && store.onlineListing(of: item.id) == nil
+        VStack(spacing: 8) {
         ActionGrid {
             ActionTile(title: stored ? "List" : "Sell", icon: "dollarsign.circle", filled: true, minHeight: 52) {
                 present(stored ? .listStored(ids) : .sell(ids))
@@ -784,6 +793,8 @@ struct SealedDetailView: View {
                 ActionTile(title: "Auction", icon: "hammer", minHeight: 52) { auctionSealed = AuctionRequest(id: item.id) }
                     .disabled(item.status != nil || item.setAside || item.isKnownFake)
             }
+        }
+        KeepMenu(ids: [item.id])
         }
     }
 

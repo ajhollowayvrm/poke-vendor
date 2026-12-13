@@ -335,6 +335,10 @@ state("state-show-stash-rows", "Show day, seller stash rows", "Show/StashPanel.s
       ["-uifx", "rich", "-uishow", "stash"], steps=["swipeup:1"], wait=4)
 state("state-show-trade-binder-card", "Show day, a binder card opened", "Show/GoodsDetailSheet.swift", "goodsDetailTap", "The sheet of one card in a trader's binder: big image, condition, PSA 10 price",
       ["-uifx", "rich", "-uishow", "trade"], steps=["swipeup:1", "tapat:0.19,0.454"], wait=4)
+state("state-keep-card", "Card detail, kept for a contact", "Inventory/KeepMenu.swift", "struct KeepMenu", "A raw card kept for a contact: the Keep control shows who, and Sell is off",
+      ["-uifx", "rich", "-uiroute", "keptcard"], wait=4)
+state("state-show-keep-buyer", "Show day, buyer asks for a grade candidate", "Show/ShowTableStage.swift", "keepRows", "A buyer for a raw card with a big PSA 10 price: the orange warning, Keep for grading, and Keep",
+      ["-uifx", "rich", "-uishow", "keepbuy"], wait=4)
 state("state-store-leave", "Leave a store, then Go", "Hub/GoView.swift", "struct GoView", "A game shop, then Leave: Go from the store",
       ["-run"], steps=["tap:~Leave", "wait:3"], wait=3)
 state("state-shop-ties", "Game shop, Shop to shop", "Buy/ShopTiesViews.swift", "struct ShopTiesBox", "A store, the Castle at Friend with referrals, the player at the Castle",
@@ -411,7 +415,7 @@ EXPECT = {
     "state-car-vehicles": "*Range left today", "state-job-delivery-ebike": "~Your shift is by e-bike",
     "state-challenge-picker": "sheet:recordMasterSet", "state-fill-review-start": "fill:start", "state-fill-review-end": "fill:end",
     "state-fill-challenge-summary": "~NEW TO THE MASTER SET", "state-fill-offer": "fill:offer",
-    "state-show-table": "~show:table", "state-show-buy": "show:table|buy|-|-", "state-show-sell": "show:table|sell|-|-", "state-show-stash": "~THEIR STASH", "state-show-trade-binder": "~THEIR BINDER", "state-show-trade-binder-card": "~You own", "state-show-stash-rows": "~THEIR STASH", "state-show-setup": "~Stop at your storage unit", "state-shop-ties": "~Stock swap", "state-stock-from-storage": "~Items marked IN STORAGE", "state-back-room": "~Take home all",
+    "state-show-table": "~show:table", "state-show-buy": "show:table|buy|-|-", "state-show-sell": "show:table|sell|-|-", "state-show-stash": "~THEIR STASH", "state-keep-card": "~Kept for", "state-show-keep-buyer": "~Grading candidate", "state-show-trade-binder": "~THEIR BINDER", "state-show-trade-binder-card": "~You own", "state-show-stash-rows": "~THEIR STASH", "state-show-setup": "~Stop at your storage unit", "state-shop-ties": "~Stock swap", "state-stock-from-storage": "~Items marked IN STORAGE", "state-back-room": "~Take home all",
     "state-show-trade": "show:table|trade|-|-", "state-show-coin": "*|coin|", "state-show-floor": "~show:floor",
     "state-show-vendor": "*|vendor", "state-show-summary": "~show:summary", "state-show-collection": "show:table|collection|-|-",
     "state-store-leave": "~Pick where to go now", "state-counter": "~show:table", "state-counter-seller": "~show:table",

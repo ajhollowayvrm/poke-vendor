@@ -175,15 +175,15 @@ extension GameStore {
         }
         var count = 0
         var stored = 0
-        for i in data.raw.indices where ids.contains(data.raw[i].id) && GameStore.listsAway(data.raw[i].status) && !data.raw[i].isMissing {
+        for i in data.raw.indices where ids.contains(data.raw[i].id) && GameStore.listsAway(data.raw[i].status) && !data.raw[i].isMissing && !data.raw[i].isKept {
             data.raw[i].onlineListing = listing(data.raw[i].id)
             stored += 1
         }
-        for i in data.slabs.indices where ids.contains(data.slabs[i].id) && GameStore.listsAway(data.slabs[i].status) && !data.slabs[i].isMissing {
+        for i in data.slabs.indices where ids.contains(data.slabs[i].id) && GameStore.listsAway(data.slabs[i].status) && !data.slabs[i].isMissing && !data.slabs[i].isKept {
             data.slabs[i].onlineListing = listing(data.slabs[i].id)
             stored += 1
         }
-        for i in data.sealed.indices where ids.contains(data.sealed[i].id) && GameStore.listsAway(data.sealed[i].status) && !data.sealed[i].isMissing {
+        for i in data.sealed.indices where ids.contains(data.sealed[i].id) && GameStore.listsAway(data.sealed[i].status) && !data.sealed[i].isMissing && !data.sealed[i].isKept {
             data.sealed[i].onlineListing = listing(data.sealed[i].id)
             stored += 1
         }

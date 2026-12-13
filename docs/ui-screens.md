@@ -113,31 +113,31 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `sheet-CollectionViews-126` | ? | `Inventory/CollectionViews.swift:126` | Call site sheet. Same screen as `sheet-HubView-176`. | `-uifx rich -uisheet startMasterSet. Same screen as `sheet-HubView-176`.` |
 | `sheet-CollectionViews-132` | ? | `Inventory/CollectionViews.swift:132` | Call site sheet. Same screen as `sheet-HubView-176`. | `-uifx rich -uisheet startMasterSet. Same screen as `sheet-HubView-176`.` |
 | `sheet-DetailViews-196` | SellSheet | `Inventory/DetailViews.swift:196` | Call site sheet. Same screen as `sheet-CardStoreView-118`. | `-uifx rich -uisheet sell. Same screen as `sheet-CardStoreView-118`.` |
-| `sheet-DetailViews-384` | SellSheet | `Inventory/DetailViews.swift:384` | Call site sheet. Same screen as `sheet-CardStoreView-118`. | `-uifx rich -uisheet sell. Same screen as `sheet-CardStoreView-118`.` |
-| `sheet-DetailViews-385` | GradeSheet | `Inventory/DetailViews.swift:385` | Call site sheet. Same screen as `sheet-CardStoreView-120`. | `-uifx rich -uisheet grade. Same screen as `sheet-CardStoreView-120`.` |
-| `sheet-DetailViews-386` | LotSheet | `Inventory/DetailViews.swift:386` | Call site sheet. | `-uifx rich -uisheet lot` |
-| `sheet-DetailViews-387` | MoveSheet | `Inventory/DetailViews.swift:387` | Call site sheet. | `-uifx rich -uiroute card -opensheet move` |
-| `sheet-DetailViews-388` | NewPostSheet | `Inventory/DetailViews.swift:388` | Call site sheet. | `-uifx rich -uisheet newPost` |
-| `sheet-DetailViews-389` | AuctionConsignSheet | `Inventory/DetailViews.swift:389` | Call site sheet. | `-uifx rich -uisheet consignAuction` |
-| `sheet-DetailViews-742` | AuctionConsignSheet | `Inventory/DetailViews.swift:742` | Call site sheet. Same screen as `sheet-DetailViews-389`. | `-uifx rich -uisheet consignAuction. Same screen as `sheet-DetailViews-389`.` |
-| `sheet-DetailViews-752` | SellSheet | `Inventory/DetailViews.swift:752` | Call site sheet. Same screen as `sheet-CardStoreView-118`. | `-uifx rich -uisheet sell. Same screen as `sheet-CardStoreView-118`.` |
-| `sheet-DetailViews-753` | LotSheet | `Inventory/DetailViews.swift:753` | Call site sheet. Same screen as `sheet-DetailViews-386`. | `-uifx rich -uisheet lot. Same screen as `sheet-DetailViews-386`.` |
-| `sheet-DetailViews-754` | CaseSplitSheet | `Inventory/DetailViews.swift:754` | Call site sheet. | `not wired: the case split needs a case in the back room of the store, and the store fixture has none` |
-| `sheet-DetailViews-755` | MoveSheet | `Inventory/DetailViews.swift:755` | Call site sheet. Same screen as `sheet-DetailViews-387`. | `-uifx rich -uiroute card -opensheet move. Same screen as `sheet-DetailViews-387`.` |
-| `sheet-DetailViews-756` | CaseOpenSheet | `Inventory/DetailViews.swift:756` | Call site sheet. Same screen as `sheet-CardStoreView-119`. | `-uifx rich -uisheet caseOpen. Same screen as `sheet-CardStoreView-119`.` |
+| `sheet-DetailViews-389` | SellSheet | `Inventory/DetailViews.swift:389` | Call site sheet. Same screen as `sheet-CardStoreView-118`. | `-uifx rich -uisheet sell. Same screen as `sheet-CardStoreView-118`.` |
+| `sheet-DetailViews-390` | GradeSheet | `Inventory/DetailViews.swift:390` | Call site sheet. Same screen as `sheet-CardStoreView-120`. | `-uifx rich -uisheet grade. Same screen as `sheet-CardStoreView-120`.` |
+| `sheet-DetailViews-391` | LotSheet | `Inventory/DetailViews.swift:391` | Call site sheet. | `-uifx rich -uisheet lot` |
+| `sheet-DetailViews-392` | MoveSheet | `Inventory/DetailViews.swift:392` | Call site sheet. | `-uifx rich -uiroute card -opensheet move` |
+| `sheet-DetailViews-393` | NewPostSheet | `Inventory/DetailViews.swift:393` | Call site sheet. | `-uifx rich -uisheet newPost` |
+| `sheet-DetailViews-394` | AuctionConsignSheet | `Inventory/DetailViews.swift:394` | Call site sheet. | `-uifx rich -uisheet consignAuction` |
+| `sheet-DetailViews-750` | AuctionConsignSheet | `Inventory/DetailViews.swift:750` | Call site sheet. Same screen as `sheet-DetailViews-394`. | `-uifx rich -uisheet consignAuction. Same screen as `sheet-DetailViews-394`.` |
+| `sheet-DetailViews-760` | SellSheet | `Inventory/DetailViews.swift:760` | Call site sheet. Same screen as `sheet-CardStoreView-118`. | `-uifx rich -uisheet sell. Same screen as `sheet-CardStoreView-118`.` |
+| `sheet-DetailViews-761` | LotSheet | `Inventory/DetailViews.swift:761` | Call site sheet. Same screen as `sheet-DetailViews-391`. | `-uifx rich -uisheet lot. Same screen as `sheet-DetailViews-391`.` |
+| `sheet-DetailViews-762` | CaseSplitSheet | `Inventory/DetailViews.swift:762` | Call site sheet. | `not wired: the case split needs a case in the back room of the store, and the store fixture has none` |
+| `sheet-DetailViews-763` | MoveSheet | `Inventory/DetailViews.swift:763` | Call site sheet. Same screen as `sheet-DetailViews-392`. | `-uifx rich -uiroute card -opensheet move. Same screen as `sheet-DetailViews-392`.` |
+| `sheet-DetailViews-764` | CaseOpenSheet | `Inventory/DetailViews.swift:764` | Call site sheet. Same screen as `sheet-CardStoreView-119`. | `-uifx rich -uisheet caseOpen. Same screen as `sheet-CardStoreView-119`.` |
 | `sheet-InventoryView-283` | SellSheet | `Inventory/InventoryView.swift:283` | Call site sheet. Same screen as `sheet-CardStoreView-118`. | `-uifx rich -uisheet sell. Same screen as `sheet-CardStoreView-118`.` |
 | `sheet-InventoryView-286` | GradeSheet | `Inventory/InventoryView.swift:286` | Call site sheet. Same screen as `sheet-CardStoreView-120`. | `-uifx rich -uisheet grade. Same screen as `sheet-CardStoreView-120`.` |
-| `sheet-InventoryView-289` | LotSheet | `Inventory/InventoryView.swift:289` | Call site sheet. Same screen as `sheet-DetailViews-386`. | `-uifx rich -uisheet lot. Same screen as `sheet-DetailViews-386`.` |
+| `sheet-InventoryView-289` | LotSheet | `Inventory/InventoryView.swift:289` | Call site sheet. Same screen as `sheet-DetailViews-391`. | `-uifx rich -uisheet lot. Same screen as `sheet-DetailViews-391`.` |
 | `sheet-InventoryView-292` | CaseOpenSheet | `Inventory/InventoryView.swift:292` | Call site sheet. Same screen as `sheet-CardStoreView-119`. | `-uifx rich -uisheet caseOpen. Same screen as `sheet-CardStoreView-119`.` |
-| `sheet-InventoryView-293` | CaseSplitSheet | `Inventory/InventoryView.swift:293` | Call site sheet. Same screen as `sheet-DetailViews-754`. | `not wired: the case split needs a case in the back room of the store, and the store fixture has none. Same screen as `sheet-DetailViews-754`.` |
-| `sheet-InventoryView-301` | MoveSheet | `Inventory/InventoryView.swift:301` | Call site sheet. Same screen as `sheet-DetailViews-387`. | `-uifx rich -uiroute card -opensheet move. Same screen as `sheet-DetailViews-387`.` |
+| `sheet-InventoryView-293` | CaseSplitSheet | `Inventory/InventoryView.swift:293` | Call site sheet. Same screen as `sheet-DetailViews-762`. | `not wired: the case split needs a case in the back room of the store, and the store fixture has none. Same screen as `sheet-DetailViews-762`.` |
+| `sheet-InventoryView-301` | MoveSheet | `Inventory/InventoryView.swift:301` | Call site sheet. Same screen as `sheet-DetailViews-392`. | `-uifx rich -uiroute card -opensheet move. Same screen as `sheet-DetailViews-392`.` |
 | `sheet-LookInsideSheet-161` | LookInsideSheet | `Inventory/LookInsideSheet.swift:161` | Call site sheet. | `-uifx rich -uisheet lookInside` |
-| `sheet-MoveViews-194` | MoveSheet | `Inventory/MoveViews.swift:194` | Call site sheet. Same screen as `sheet-DetailViews-387`. | `-uifx rich -uiroute card -opensheet move. Same screen as `sheet-DetailViews-387`.` |
-| `sheet-MoveViews-195` | CaseSplitSheet | `Inventory/MoveViews.swift:195` | Call site sheet. Same screen as `sheet-DetailViews-754`. | `not wired: the case split needs a case in the back room of the store, and the store fixture has none. Same screen as `sheet-DetailViews-754`.` |
+| `sheet-MoveViews-194` | MoveSheet | `Inventory/MoveViews.swift:194` | Call site sheet. Same screen as `sheet-DetailViews-392`. | `-uifx rich -uiroute card -opensheet move. Same screen as `sheet-DetailViews-392`.` |
+| `sheet-MoveViews-195` | CaseSplitSheet | `Inventory/MoveViews.swift:195` | Call site sheet. Same screen as `sheet-DetailViews-762`. | `not wired: the case split needs a case in the back room of the store, and the store fixture has none. Same screen as `sheet-DetailViews-762`.` |
 | `sheet-OfferLotViews-53` | CounterSheet | `Inventory/OfferLotViews.swift:53` | Call site sheet. | `-uifx rich -uisheet counter` |
 | `sheet-SetPollViews-128` | PollSetupSheet | `Inventory/SetPollViews.swift:128` | Call site sheet. | `-uifx store -uiroute setPoll:empty; tap:~Put out a new poll` |
-| `sheet-SetPollViews-129` | MoveSheet | `Inventory/SetPollViews.swift:129` | Call site sheet. Same screen as `sheet-DetailViews-387`. | `-uifx rich -uiroute card -opensheet move. Same screen as `sheet-DetailViews-387`.` |
-| `sheet-SetPollViews-130` | CaseSplitSheet | `Inventory/SetPollViews.swift:130` | Call site sheet. Same screen as `sheet-DetailViews-754`. | `not wired: the case split needs a case in the back room of the store, and the store fixture has none. Same screen as `sheet-DetailViews-754`.` |
+| `sheet-SetPollViews-129` | MoveSheet | `Inventory/SetPollViews.swift:129` | Call site sheet. Same screen as `sheet-DetailViews-392`. | `-uifx rich -uiroute card -opensheet move. Same screen as `sheet-DetailViews-392`.` |
+| `sheet-SetPollViews-130` | CaseSplitSheet | `Inventory/SetPollViews.swift:130` | Call site sheet. Same screen as `sheet-DetailViews-762`. | `not wired: the case split needs a case in the back room of the store, and the store fixture has none. Same screen as `sheet-DetailViews-762`.` |
 | `sheet-RipView-386` | ? | `Rip/RipView.swift:386` | Call site sheet. Same screen as `sheet-HubView-176`. | `-uifx rich -uirip pack; wait:2, tap:Stop rule. Same screen as `sheet-HubView-176`.` |
 | `sheet-UnboxView-61` | PromoInfoSheet | `Rip/UnboxView.swift:61` | Call site sheet. | `-uifx rich -uisheet promoInfo` |
 | `sheet-CollectionBuyViews-109` | CollectionTradeSheet | `Show/CollectionBuyViews.swift:109` | Call site sheet. | `-uifx rich -uishow collection; tap:Offer a trade from your table` |
@@ -148,7 +148,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `sheet-ShowFloorStage-76` | GradingBoothSheet | `Show/ShowFloorStage.swift:76` | Call site sheet. | `-uifx rich -uishow floor; tap:~PSA grading booth` |
 | `sheet-ShowGoodsRows-68` | GoodsDetailSheet | `Show/ShowGoodsRows.swift:68` | Call site sheet. Same screen as `sheet-GoodsDetailSheet-225`. | `-uifx rich -uishow vendor carddetail. Same screen as `sheet-GoodsDetailSheet-225`.` |
 | `sheet-ShowSetupStage-112` | tableOptionsSheet | `Show/ShowSetupStage.swift:112` | Call site sheet. | `-uifx rich -uishow setup; tap:~Table options` |
-| `sheet-ShowTableStage-399` | PackageOfferSheet | `Show/ShowTableStage.swift:399` | Call site sheet. | `-uifx store -uishow package; tap:Offer trade + cash` |
+| `sheet-ShowTableStage-402` | PackageOfferSheet | `Show/ShowTableStage.swift:402` | Call site sheet. | `-uifx store -uishow package; tap:Offer trade + cash` |
 | `sheet-ShowVendorStage-172` | VendorTradeSheet | `Show/ShowVendorStage.swift:172` | Call site sheet. | `-uifx rich -uishow vendor tradesheet` |
 | `sheet-ShowVendorStage-173` | VendorSellSheet | `Show/ShowVendorStage.swift:173` | Call site sheet. | `-uifx rich -uishow vendor; tap:~Sell to` |
 | `sheet-CalloutViews-86` | CalloutReplySheet | `Social/CalloutViews.swift:86` | Call site sheet. | `-uifx rich -uisheet calloutReply` |
@@ -157,7 +157,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `sheet-ShortsViews-60` | PokemonSetSheet | `Social/ShortsViews.swift:60` | Call site sheet. | `-uifx series -uisheet pokemonSet` |
 | `sheet-ShortsViews-61` | CoolKeepSheet | `Social/ShortsViews.swift:61` | Call site sheet. | `-uifx rich -uisheet coolKeep` |
 | `sheet-ShortsViews-63` | ? | `Social/ShortsViews.swift:63` | Call site sheet. Same screen as `sheet-HubView-176`. | `-uifx series -uiroute social; tap:~Record. Same screen as `sheet-HubView-176`.` |
-| `sheet-SocialViews-55` | NewPostSheet | `Social/SocialViews.swift:55` | Call site sheet. Same screen as `sheet-DetailViews-388`. | `-uifx rich -uisheet newPost. Same screen as `sheet-DetailViews-388`.` |
+| `sheet-SocialViews-55` | NewPostSheet | `Social/SocialViews.swift:55` | Call site sheet. Same screen as `sheet-DetailViews-393`. | `-uifx rich -uisheet newPost. Same screen as `sheet-DetailViews-393`.` |
 | `sheet-SocialViews-56` | StreamSetupView | `Social/SocialViews.swift:56` | Call site sheet. Same screen as `sheet-HubView-153`. | `-uifx rich -uisheet streamSetup. Same screen as `sheet-HubView-153`.` |
 | `sheet-StreamView-49` | ? | `Stream/StreamView.swift:49` | Call site sheet. Same screen as `sheet-HubView-176`. | `-uifx rich -uistream; tap:Show a card. Same screen as `sheet-HubView-176`.` |
 | `sheet-StreamView-110` | ? | `Stream/StreamView.swift:110` | Call site sheet. Same screen as `sheet-HubView-176`. | `-uifx rich -uistream ship; tap:Rip for Jess. Same screen as `sheet-HubView-176`.` |
@@ -208,7 +208,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `dialog-StorageView-116` | End the rental? | `Hub/StorageView.swift:116` | Call site confirmationDialog. | `-uifx rich -uiroute storage; tap:End the rental` |
 | `dialog-CollectionViews-302` | Add \(addCount) cards to the binder? | `Inventory/CollectionViews.swift:302` | Call site confirmationDialog. | `-uifx rich -uiroute masterSet; tap:~Add all` |
 | `dialog-CollectionViews-348` | Stop the \(SetLibrary.set(slug).name) master set? | `Inventory/CollectionViews.swift:348` | Call site confirmationDialog. | `-uifx rich -uiroute masterSet -uistopset` |
-| `dialog-DetailViews-818` | Open the case? | `Inventory/DetailViews.swift:818` | Call site confirmationDialog. | `-uifx rich -uiroute premiumcase; tap:openCase` |
+| `dialog-DetailViews-829` | Open the case? | `Inventory/DetailViews.swift:829` | Call site confirmationDialog. | `-uifx rich -uiroute premiumcase; tap:openCase` |
 | `dialog-InventoryView-294` | Open the case? | `Inventory/InventoryView.swift:294` | Call site confirmationDialog. | `-uifx rich -uiroute inventory:sealed; tap:~Open · loses` |
 | `dialog-InventoryView-391` | Open all cases? | `Inventory/InventoryView.swift:391` | Call site confirmationDialog. | `-uifx rich -uiroute inventory:sealed; tap:Open all cases` |
 | `dialog-InventoryView-408` | Move \(losers.count) card\(losers.count == 1 ?  | `Inventory/InventoryView.swift:408` | Call site confirmationDialog. | `-uifx rich -uiroute inventory:raw; tap:~Send` |
@@ -233,7 +233,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `overlay-receipt` | Sale receipts | `Inventory/SaleReceiptView.swift:223` | Three sales | `-receipt` |
 | `overlay-receipt-loss` | Sale receipts, loss | `Inventory/SaleReceiptView.swift:223` | Three sales at a loss | `-receipt loss` |
 
-## Extra states (rip, show, stream stages) (47)
+## Extra states (rip, show, stream stages) (49)
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
@@ -256,9 +256,11 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `state-show-vendor` | Show day, one vendor table | `Show/ShowDayView.swift:5` | A regional show, one vendor table | `-uifx rich -uishow vendor` |
 | `state-show-summary` | Show day, the show summary | `Show/ShowDayView.swift:5` | A regional show, the show summary | `-uifx rich -uishow summary` |
 | `state-show-collection` | Show day, a collection seller | `Show/ShowDayView.swift:5` | A regional show, a collection seller | `-uifx rich -uishow collection` |
-| `state-show-trade-binder` | Show day, trader binder rows | `Show/ShowTableStage.swift:194` | A trader's binder: set, condition, PSA 10 price, and a picture that opens the card | `-uifx rich -uishow trade; swipeup:1` |
+| `state-show-trade-binder` | Show day, trader binder rows | `Show/ShowTableStage.swift:195` | A trader's binder: set, condition, PSA 10 price, and a picture that opens the card | `-uifx rich -uishow trade; swipeup:1` |
 | `state-show-stash-rows` | Show day, seller stash rows | `Show/StashPanel.swift:38` | A seller's stash rows: set, condition, PSA 10 price, and a picture that opens the card | `-uifx rich -uishow stash; swipeup:1` |
 | `state-show-trade-binder-card` | Show day, a binder card opened | `Show/GoodsDetailSheet.swift:234` | The sheet of one card in a trader's binder: big image, condition, PSA 10 price | `-uifx rich -uishow trade; swipeup:1, tapat:0.19,0.454` |
+| `state-keep-card` | Card detail, kept for a contact | `Inventory/KeepMenu.swift:6` | A raw card kept for a contact: the Keep control shows who, and Sell is off | `-uifx rich -uiroute keptcard` |
+| `state-show-keep-buyer` | Show day, buyer asks for a grade candidate | `Show/ShowTableStage.swift:358` | A buyer for a raw card with a big PSA 10 price: the orange warning, Keep for grading, and Keep | `-uifx rich -uishow keepbuy` |
 | `state-store-leave` | Leave a store, then Go | `Hub/GoView.swift:6` | A game shop, then Leave: Go from the store | `-run; tap:~Leave, wait:3` |
 | `state-shop-ties` | Game shop, Shop to shop | `Buy/ShopTiesViews.swift:4` | A store, the Castle at Friend with referrals, the player at the Castle | `-uifx store -uistate shopties -uiroute shop:castle; swipeup` |
 | `state-back-room` | Back room, items moved in | `Hub/BackRoomView.swift:5` | A store with the back room shelving, the player at the store, items in the back room | `-uifx store -uistate backroomstock -uiroute backroom` |

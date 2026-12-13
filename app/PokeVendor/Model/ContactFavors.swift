@@ -104,7 +104,7 @@ extension GameStore {
             f.price = ShowSession.round(OwnedCard(print: print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, grade: nil).market)
             options.append(f)
         }
-        if data.sealed.contains(where: { $0.status == nil && !$0.pc && $0.fake == nil }) {
+        if data.sealed.contains(where: { $0.status == nil && !$0.setAside && $0.fake == nil }) {
             options.append(Favor(contactID: c.id, kind: .lendProduct, askedDay: today, dueDay: today + Balance.favorLendAnswerDays))
         }
         options.append({

@@ -18,14 +18,17 @@ extension GameStore {
 
     /// True when one or more of these cards can go in the box: raw, free, not in the PC, and not a known fake.
     func canBox(_ ids: Set<UUID>) -> Bool {
-        data.raw.contains { ids.contains($0.id) && $0.status == nil && !$0.setAside && !$0.isKnownFake }
+        data.raw.contains { ids.contains($0.id) && $0.status == nil && !$0.inCollection && !$0.isKnownFake }
     }
 
     func addToPsaBox(_ ids: Set<UUID>) {
         var count = 0
         for i in data.raw.indices where ids.contains(data.raw[i].id) && data.raw[i].status == nil
-            && !data.raw[i].setAside && !data.raw[i].isKnownFake {
+            && !data.raw[i].inCollection && !data.raw[i].isKnownFake {
             data.raw[i].status = .inPsaBox
+            data.raw[i].savedFor = nil
+            data.raw[i].savedWant = nil
+            data.raw[i].savedUntil = nil
             count += 1
         }
         guard count > 0 else { return }

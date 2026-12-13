@@ -350,7 +350,7 @@ extension GameStore {
     /// grader. PC items can come, and every deal on them carries the PC premium (docs/20-card-shows.md, PC items).
     /// The showcase comes as one case, not as table stock (docs/20-card-shows.md, The showcase).
     var showStock: (cards: [OwnedCard], sealed: [SealedItem]) {
-        ((data.raw + data.slabs).filter { $0.status == nil && !$0.inMasterSet && !$0.inShowcase }, data.sealed.filter { $0.status == nil })
+        ((data.raw + data.slabs).filter { $0.status == nil && !$0.inMasterSet && !$0.inShowcase && !$0.isKept }, data.sealed.filter { $0.status == nil && !$0.isKept })
     }
 
     /// `venue` is the name of the place: a show, a meet, or a sale.
@@ -1158,6 +1158,8 @@ final class ShowSession {
     /// True once the table is set up and open.
     private(set) var opened = false
     var note: String?
+    /// What the player keeps the next purchase for: grading, or a contact (docs/70-keep-tags.md). It resets with each visitor.
+    var keepOnBuy: KeepChoice = .none
     /// The coin flip that just happened. The show screen shows the coin until the player taps Continue.
     var coinFlip: CoinFlip?
     /// Minutes on the floor while the table stood empty, and the theft that happened (docs/24-theft-and-insurance.md).
@@ -1748,6 +1750,7 @@ final class ShowSession {
     /// Brings the next person. The clock jumps to their arrival. People who waited more than half an hour left.
     func nextVisitor() {
         visitor = nil
+        keepOnBuy = .none
         guard phase == .table else { return }
         // A buyer who would wait too long goes to the helper. A seller or a trader still leaves.
         helperSells(until: minute - 30)
@@ -1788,6 +1791,8 @@ final class ShowSession {
         if v == nil, venue.kind == .store, Double.random(in: 0..<1) < Balance.counterEventShare {
             if let event = makeCounterEvent() { return event }
         }
+        // A contact with an item kept for them comes to buy it (docs/70-keep-tags.md).
+        if v == nil, let id = regularID, let saved = makeSavedBuyer(contact: id) { v = saved }
         if v == nil {
             if table.isEmpty || roll < sellers {
                 // Some sellers bring a whole collection, and some only ask about grading (docs/33-collections.md).
@@ -2249,10 +2254,14 @@ final class ShowSession {
     /// table (a whale asks for it), but it is still the player's and it can sell.
     private func forSale(_ item: ShowItem) -> Bool {
         table.contains { $0.id == item.id } || (item.showcase && tableCaseCards.contains { $0.id == item.id })
+            || store.keptItems(for: current?.contactID ?? "").cards.contains { $0.id == item.id }
+            || store.keptItems(for: current?.contactID ?? "").sealed.contains { $0.id == item.id }
     }
 
     /// Closes the deal at the visitor's offer. `fakeChecked` is true when a coin flip already let the buyer look.
     func accept(fakeChecked: Bool = false) {
+        let known = keepMark()
+        defer { keepApply(known) }
         guard let v = current else { return }
         switch v.intent {
         case .buy:
@@ -2361,6 +2370,8 @@ final class ShowSession {
     func creditOffer(cash: Double) -> Double { store.storeCreditOffer(cash: cash) }
 
     func acceptWithCredit() {
+        let known = keepMark()
+        defer { keepApply(known) }
         guard canPayCredit, let v = current, v.intent == .sell, let goods = v.goods else { return }
         let credit = creditOffer(v)
         buyGoods(goods, price: v.offer, from: v.name, fake: v.goodsFake, looksOff: v.goodsLooksOff, credit: credit,
@@ -3152,6 +3163,8 @@ final class ShowSession {
     }
 
     func buy(_ item: VendorItem, from vendor: Vendor) {
+        let known = keepMark()
+        defer { keepApply(known) }
         guard let v = vendors.firstIndex(where: { $0.id == vendor.id }),
               let i = vendors[v].items.firstIndex(where: { $0.id == item.id }) else { return }
         guard store.canAfford(item.price) else {

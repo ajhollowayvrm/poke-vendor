@@ -514,7 +514,7 @@ extension GameStore {
     var stockable: (cards: [OwnedCard], sealed: [SealedItem]) {
         let stock = showStock
         let room = hasBackRoom
-        return (stock.cards.filter { !$0.isKnownFake && !$0.pc }, stock.sealed.filter { !$0.isKnownFake && !$0.pc && (room || !$0.isCase) })
+        return (stock.cards.filter { !$0.isKnownFake && !$0.pc && !$0.isKept }, stock.sealed.filter { !$0.isKnownFake && !$0.pc && !$0.isKept && (room || !$0.isCase) })
     }
 
     /// The items in the storage unit that can go in the store: the same items a show can take from the unit, less the
@@ -526,8 +526,8 @@ extension GameStore {
         let unit: (cards: [OwnedCard], sealed: [SealedItem]) = storageSize != nil ? storageLoanable : ([], [])
         let back = backRoomLoanable
         let room = hasBackRoom
-        return ((unit.cards + back.cards).filter { !$0.isKnownFake && !$0.pc },
-                (unit.sealed + back.sealed).filter { !$0.isKnownFake && !$0.pc && (room || !$0.isCase) })
+        return ((unit.cards + back.cards).filter { !$0.isKnownFake && !$0.pc && !$0.isKept },
+                (unit.sealed + back.sealed).filter { !$0.isKnownFake && !$0.pc && !$0.isKept && (room || !$0.isCase) })
     }
 
     /// The IDs in `ids` of the player's items in the back room.

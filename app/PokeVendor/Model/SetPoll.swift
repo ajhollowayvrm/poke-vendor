@@ -102,7 +102,7 @@ extension GameStore {
     func pollStatuses(_ slugs: [String]) -> [String: (text: String, onFloor: Bool, have: Bool)] {
         let wanted = Set(slugs)
         var best: [String: Int] = [:]   // 0 floor, 1 back room, 2 home, 3 unit
-        for item in data.sealed where wanted.contains(item.setSlug) && !item.pc && !item.isMissing {
+        for item in data.sealed where wanted.contains(item.setSlug) && !item.setAside && !item.isMissing {
             let at = placement(of: item)
             let rank: Int? = switch at.place {
             case .store: at.area == .backRoom ? 1 : 0
@@ -124,7 +124,7 @@ extension GameStore {
 
     /// Where the player has a set: "On the floor", in the back room, at home, in the unit, or none.
     func pollStatus(_ slug: String) -> (text: String, onFloor: Bool, have: Bool) {
-        let sealed = data.sealed.filter { $0.setSlug == slug && !$0.pc && !$0.isMissing }
+        let sealed = data.sealed.filter { $0.setSlug == slug && !$0.setAside && !$0.isMissing }
         if sealed.contains(where: { placement(of: $0).place == .store && placement(of: $0).area != .backRoom }) {
             return ("On the floor", true, true)
         }
@@ -214,12 +214,12 @@ extension GameStore {
 
     /// Where the player has the product of an ask, for its row: the item and its place, or nil.
     func askStock(_ ask: ProductAsk) -> SealedItem? {
-        let items = data.sealed.filter { !$0.pc && !$0.isMissing && ($0.productID == ask.productID) }
+        let items = data.sealed.filter { !$0.setAside && !$0.isMissing && ($0.productID == ask.productID) }
         return items.first { placement(of: $0).place == .store } ?? items.first { placement(of: $0).canMove }
     }
 
     /// The asks for a product that a case holds: the case, when the player has no single unit.
     func askCase(_ ask: ProductAsk) -> SealedItem? {
-        data.sealed.first { $0.isCase && $0.productID == ask.productID && !$0.pc }
+        data.sealed.first { $0.isCase && $0.productID == ask.productID && !$0.setAside }
     }
 }

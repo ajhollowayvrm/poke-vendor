@@ -145,7 +145,7 @@ struct WhereBox: View {
         let card = store.card(id)
         let item = store.sealedItem(id)
         let at: ItemPlacement? = card.map { store.placement(of: $0) } ?? item.map { store.placement(of: $0) }
-        let aside = card?.setAside ?? item?.pc ?? false
+        let aside = card?.inCollection ?? item?.pc ?? false
         if let at {
             DetailBox(title: "Where it is") {
                 VStack(alignment: .leading, spacing: 8) {

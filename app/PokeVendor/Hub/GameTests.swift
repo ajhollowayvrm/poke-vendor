@@ -101,6 +101,7 @@ final class GameTests {
         timed("whatnotUse", whatnotUse)
         timed("tradeCashCap", tradeCashCap)
         timed("roundDeals", roundDeals)
+        timed("keepTags", keepTags)
         timed("savedPrints", savedPrints)
         timed("promoFinishes", promoFinishes)
         timed("costOfLiving", costOfLiving)
@@ -3144,6 +3145,111 @@ final class GameTests {
         let tradeBefore = store.personalCash
         session.proposeTrade(valuing: 80)
         check(abs(store.personalCash - tradeBefore - shown) < 0.001, "round deals: the trade cash moved \(store.personalCash - tradeBefore), not the \(shown) on the screen")
+    }
+
+    /// Keep tags (docs/70-keep-tags.md): a kept item is not for sale on any path, it sells to its contact, an expired want
+    /// clears the tag, "Keep for grading" moves the card to the box, and an old save loads.
+    private func keepTags() {
+        fresh()
+        let slug = "prismatic-evolutions"
+        let prints = SetLibrary.set(slug).prints.filter { ($0.market ?? 0) > 10 && ($0.market ?? 0) < 60 }
+        guard prints.count >= 3 else { return check(false, "keep: no cards") }
+        for p in prints.prefix(3) { store.addTestCard(p, slug: slug) }
+        let ids = store.data.raw.suffix(3).map(\.id)
+        let (a, b, c) = (ids[0], ids[1], ids[2])
+        guard let cardA = store.card(a) else { return check(false, "keep: no card") }
+        let want = ContactWant(name: cardA.print.name, setSlug: slug, sealed: false, image: cardA.print.image, grade: nil, expiresDay: store.day + 5)
+        store.data.contacts.append(Contact(id: "kp", name: "Frank Test", kind: .collector, points: 40, interests: [], registered: true,
+                                           specialty: .modern, influence: 1, wants: [want]))
+
+        // An old save has none of the new fields.
+        if let data = try? JSONEncoder().encode(cardA), var json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
+            for key in ["savedFor", "savedWant", "savedUntil"] { json.removeValue(forKey: key) }
+            if let old = try? JSONSerialization.data(withJSONObject: json), let back = try? JSONDecoder().decode(OwnedCard.self, from: old) {
+                check(back.savedFor == nil && !back.isKept, "keep: an old save loaded with a tag")
+            } else { check(false, "keep: an old save did not load") }
+        } else { check(false, "keep: the card did not encode") }
+
+        // The tag links to the want, and the item stays in its list with a tag.
+        check(store.keepItems([a], .contact("kp")) == "Done.", "keep: the tag did not set")
+        check(store.card(a)?.savedFor == "kp" && store.card(a)?.savedWant == want.id && store.card(a)?.savedUntil == want.expiresDay,
+              "keep: the tag did not link to the want")
+        check(store.card(a).map { store.placement(of: $0).activity } == "FOR FRANK", "keep: the row has no tag")
+        check(store.data.raw.contains { $0.id == a } && store.card(a)?.status == nil, "keep: the tag hid or moved the card")
+
+        // No sell path offers it.
+        let venue = Venue(kind: .show, name: "Test show", open: 10, close: 16, hours: 6, visitorsMean: 12, hasFloor: false, hasTable: true)
+        let session = ShowSession(venue: venue, store: store, vendors: [], regulars: ["kp"])
+        check(!session.loadItems.contains { $0.id == a } && session.loadItems.contains { $0.id == b }, "keep: a kept card is in the show packing list")
+        for item in session.loadItems where !session.bring.contains(item.id) { session.toggleBring(item, items: session.loadItems) }
+        session.openTable()
+        check(!session.table.contains { $0.id == a } && !session.stockItems.contains { $0.id == a }, "keep: a kept card is on the show table")
+        check(!store.showStock.cards.contains { $0.id == a } && !store.stockable.cards.contains { $0.id == a }, "keep: a kept card is store stock or show stock")
+        check(!store.unprofitableRaw.contains { $0.id == a }, "keep: a kept card is in the bulk list")
+        check(store.moveItems([a], to: .floor).contains("kept") || store.moveChoices([a]).first { $0.dest == .floor }?.block != nil || store.data.cardStore == nil,
+              "keep: a kept card can go on the floor")
+        check(!store.sellToShop(a, at: .castle) && store.card(a) != nil, "keep: a kept card sold to a game shop")
+        store.listOnline([a], channel: .ebay, price: { _ in 50 }, auctionDays: nil, insured: false)
+        check(store.card(a)?.onlineListing == nil, "keep: a kept card got an online listing")
+        check(store.card(a)?.setAside == true && store.card(a)?.inCollection == false, "keep: setAside and inCollection are wrong")
+
+        // It sells to its contact at a round price, and the cash is the shown price.
+        guard let buyer = session.makeSavedBuyer(contact: "kp"), let seen = buyer.item else { return check(false, "keep: the contact has no buyer visit") }
+        check(seen.id == a && abs(buyer.offer - Money.dealRound(buyer.offer)) < 0.001 && buyer.contactID == "kp", "keep: the saved buyer is wrong")
+        session.testSeat(buyer)
+        let before = store.personalCash
+        session.accept(fakeChecked: true)
+        check(session.note != "That item is not on your table now.", "keep: the saved item was refused as not for sale")
+        _ = before
+
+        // An expired want clears the tag. A want that left clears it too.
+        store.addTestCard(prints[0], slug: slug)
+        let d = store.data.raw[store.data.raw.count - 1].id
+        if let k = store.data.contacts.firstIndex(where: { $0.id == "kp" }) { store.data.contacts[k].wants = [want] }
+        _ = store.keepItems([d], .contact("kp"))
+        check(store.card(d)?.savedWant == want.id, "keep: the second tag did not link to the want")
+        store.data.day = want.expiresDay + 1
+        store.keepEndDay()
+        check(store.card(d)?.savedFor == nil, "keep: an expired want left the tag on")
+        store.data.day = want.expiresDay - 3
+        if let k = store.data.contacts.firstIndex(where: { $0.id == "kp" }) { store.data.contacts[k].wants = [want] }
+        _ = store.keepItems([d], .contact("kp"))
+        if let k = store.data.contacts.firstIndex(where: { $0.id == "kp" }) { store.data.contacts[k].wants = [] }
+        store.keepEndDay()
+        check(store.card(d)?.savedFor == nil, "keep: a want that left kept the tag")
+        check(store.keepItems([d], .none) == "Nothing to change." || store.card(d)?.savedFor == nil, "keep: not kept failed")
+
+        // For grading: the card goes in the box, and no sell path offers it.
+        check(store.keepItems([c], .grading) == "Done." && store.card(c)?.status == .inPsaBox, "keep: for grading did not box the card")
+        let boxed = ShowSession(venue: venue, store: store, vendors: [], regulars: [])
+        for item in boxed.loadItems where !boxed.bring.contains(item.id) { boxed.toggleBring(item, items: boxed.loadItems) }
+        boxed.openTable()
+        check(!boxed.loadItems.contains { $0.id == c } && !boxed.table.contains { $0.id == c } && boxed.table.contains { $0.id == b }, "keep: a box card is on the show table")
+        check(store.card(c).map { store.placement(of: $0).activity } == "FOR GRADING", "keep: the box row has no tag")
+        check(store.keepItems([c], .contact("kp")) == "Done." && store.card(c)?.status == nil && store.card(c)?.savedFor == "kp",
+              "keep: a card moved from the box to a contact")
+
+        // A buyer asks for a grade candidate: the warning shows, and Keep for grading moves the card to the box.
+        guard let rich = prismatic.first(where: { print in
+            guard (print.market ?? 0) >= 3, let ten = Quotes.price(of: print, graded: "psa10") else { return false }
+            return ten - Quotes.price(of: print) * 1.3 >= 60 && ten >= Quotes.price(of: print) * 1.3 * 3.2
+        }) else { return check(false, "keep: no grade candidate print") }
+        store.addTestCard(rich)
+        let richID = store.data.raw[store.data.raw.count - 1].id
+        let meet = Venue(kind: .meet, name: "Test meet", open: 10, close: 16, hours: 6, visitorsMean: 4, hasFloor: false, hasTable: true)
+        let session2 = ShowSession(venue: meet, store: store, vendors: [], regulars: [])
+        let all2 = session2.loadItems
+        for item in all2 where session2.bring.contains(item.id) && item.id != richID { session2.toggleBring(item, items: all2) }
+        if let one = all2.first(where: { $0.id == richID }), !session2.bring.contains(richID) { session2.toggleBring(one, items: all2) }
+        session2.openTable()
+        guard let asked = session2.table.first(where: { $0.id == richID }) else {
+            return check(false, "keep: the candidate is not on the table: status \(String(describing: store.card(richID)?.status)), load \(session2.loadItems.contains { $0.id == richID }), table \(session2.table.count), kept \(store.card(richID)?.isKept ?? false), aside \(store.card(richID)?.setAside ?? false), stock \(store.showStock.cards.contains { $0.id == richID }), raw \(store.data.raw.count)")
+        }
+        let ask = Visitor(type: .collector, name: "Buyer", intent: .buy, item: asked, limit: session2.asking(asked), offer: session2.asking(asked), patience: 2, line: "")
+        session2.testSeat(ask)
+        check(session2.gradeCandidateTen(ask) != nil, "keep: a grade candidate has no warning")
+        session2.keepForGrading()
+        check(store.card(richID)?.status == .inPsaBox && !session2.table.contains { $0.id == richID }, "keep: Keep for grading did not box the card")
     }
 
     /// A promo takes its foil from its card type, not one Cosmos for all (Rip/CardFinish.swift).

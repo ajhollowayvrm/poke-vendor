@@ -25,7 +25,7 @@ extension GameStore {
                 } else { w.backRoomYours += value }
             }
         }
-        for c in data.raw + data.slabs where !c.setAside && !c.isKnownFake { add(placement(of: c), c.seen) }
+        for c in data.raw + data.slabs where !c.inCollection && !c.isKnownFake { add(placement(of: c), c.seen) }
         for s in data.sealed where !s.pc && !s.isKnownFake { add(placement(of: s), seenPrice(of: s)) }
         return w
     }

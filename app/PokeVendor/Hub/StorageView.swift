@@ -184,8 +184,8 @@ struct StorageView: View {
     /// The items at home that can go to the unit: no status or on hold at home, and not set aside.
     private var homeItems: [Row] {
         func movable(_ status: ItemStatus?) -> Bool { status == nil || GameStore.freeOrOnHold(status) }
-        return rows(sealed: store.data.sealed.filter { movable($0.status) && !$0.setAside },
-                    cards: (store.data.slabs + store.data.raw).filter { movable($0.status) && !$0.setAside })
+        return rows(sealed: store.data.sealed.filter { movable($0.status) && !$0.inCollection },
+                    cards: (store.data.slabs + store.data.raw).filter { movable($0.status) && !$0.inCollection })
     }
 
     /// The orders that sold online from the unit and wait for a visit to ship.

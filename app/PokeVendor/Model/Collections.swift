@@ -761,6 +761,8 @@ extension ShowSession {
     /// An offer on the whole collection (`picked` nil) or on the picked pieces, in cash or store credit. At or over the
     /// seller's lowest price, they sell. Under it, they come down part of the way, or walk away when their patience runs out.
     func offerOnCollection(_ picked: Set<UUID>?, price: Double, credit: Bool) {
+        let known = keepMark()
+        defer { keepApply(known) }
         guard var v = current, v.collection != nil else { return }
         if let picked {
             guard !picked.isEmpty, cherryAllowed(&v, picked) else { return }
@@ -818,6 +820,8 @@ extension ShowSession {
     /// Trades items from the table, plus `cash`, for the whole collection or the picked pieces. Each item counts at 110%
     /// of market, and a PC item at its PC price, the same as a trade instead of cash. The cash counts at its face value.
     func tradeForCollection(_ give: Set<UUID>, picked: Set<UUID>?, cash: Double = 0) {
+        let known = keepMark()
+        defer { keepApply(known) }
         guard var v = current, let lot = v.collection else { return }
         let items = table.filter { give.contains($0.id) && !store.isChallengeItem($0.id) }
         guard !items.isEmpty else { return }
