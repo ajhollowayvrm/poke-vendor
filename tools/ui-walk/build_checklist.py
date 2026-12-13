@@ -444,6 +444,28 @@ state("state-funding-partners-inbox", "Inbox, partner offers and an ask", "Model
       "A store save with an active partner's ask and two offers in the Inbox",
       ["-uifx", "store", "-uistate", "partnerssigned,partnersoffer", "-uiroute", "inbox"], steps=["swipeup:2"], wait=3)
 
+state("state-funding-micro-apply", "Loans, the microloan form", "Hub/BigLoansView.swift", "Button(\"Apply\")",
+      "A rich save with a seller's permit and a score of 720: what the fund offers, the limit, the decision time, and Apply",
+      ["-uifx", "rich", "-uistate", "microapply", "-uiroute", "loans"], steps=["swipeup:1"], wait=3)
+state("state-funding-micro-offer", "Loans, a microloan offer to sign", "Hub/BigLoansView.swift", "Turn it down",
+      "A rich save with a microloan offer: the amount, the term, the payment, the rate, the lien, and Sign",
+      ["-uifx", "rich", "-uistate", "microoffer", "-uiroute", "loans"], steps=["swipeup:1"], wait=3)
+state("state-funding-sba-gaps", "Loans, the SBA checklist with gaps", "Hub/BigLoansView.swift", "store.sbaRequirements",
+      "A store save with no history: each SBA requirement with a check mark or the gap",
+      ["-uifx", "store", "-uiroute", "loans"], steps=["swipeup:2"], wait=3)
+state("state-funding-sba-apply", "Loans, the SBA form", "Hub/BigLoansView.swift", "LoanUse.allCases",
+      "A store save with 12 month-end reviews: every requirement met, the use, the limit, and Apply",
+      ["-uifx", "store", "-uistate", "sbaapply", "-uiroute", "loans"], steps=["swipeup:2"], wait=3)
+state("state-funding-sba-offer", "Loans, an SBA offer to sign", "Hub/BigLoansView.swift", "guaranty fee is",
+      "A store save with an SBA offer: the amount, the term, the payment, the rate, the guaranty fee, the lien, and Sign",
+      ["-uifx", "store", "-uistate", "sbaoffer", "-uiroute", "loans"], steps=["swipeup:1"], wait=3)
+state("state-funding-sba-loan", "Loans, an SBA loan with two missed payments", "Hub/LoansView.swift", "bigLoanNote",
+      "A store save with an SBA loan of the business account: the use, the fee, the lien, the guarantee, and 2 missed payments in a row",
+      ["-uifx", "store", "-uistate", "sbaloan", "-uiroute", "loans"], steps=["swipeup:1"], wait=3)
+state("state-funding-sba-inbox", "Inbox, an SBA offer and a missed payment", "Model/Inbox.swift", "Missed \\(loan.kind",
+      "A store save with an SBA offer and an SBA loan with two missed payments: the default step",
+      ["-uifx", "store", "-uistate", "sbaoffer,sbaloan", "-uiroute", "inbox"], steps=["swipeup:3", "swipedown:1"], wait=3)
+
 # --- Large text pass (accessibility L) ---
 for n in ["wallet", "social", "buy", "settings", "go", "calendar", "job", "upgrades", "bank", "car", "market", "messages", "inbox"]:
     add(f"large-{n}", "large", "large", f"{n} at large text", NAV, f"case .{n}", "Rich save, Accessibility L text",
@@ -481,7 +503,7 @@ EXPECT = {
     "overlay-report-reveal": "~Good morning", "overlay-report-milestones": "~Good morning", "overlay-night": "~Day ",
     "overlay-receipt": "~YOU GOT", "overlay-receipt-loss": "~YOU GOT",
     "cover-HubView-197": "Game over", "cover-HubView-200": "You made it",
-    "state-funding-bizloan": "route:loans", "state-funding-inbox": "route:inbox", "state-funding-bills": "route:business", "state-funding-renew": "route:cardStore", "state-funding-family-box": "route:loans", "state-funding-family-loan": "route:loans", "state-funding-advance-offer": "route:business", "state-funding-partners-offers": "route:business", "state-funding-partners-signed": "route:business", "state-funding-partners-out": "route:business", "state-funding-partners-inbox": "route:inbox", "state-funding-community-box": "route:loans", "state-funding-community-round": "route:loans", "state-funding-community-default": "route:loans", "state-funding-advance-open": "route:business", "state-funding-relief": "route:cardStore", "state-contacts-top": "route:contacts", "state-contacts-favors": "route:contacts", "state-contacts-book": "route:contacts",
+    "state-funding-bizloan": "route:loans", "state-funding-inbox": "route:inbox", "state-funding-bills": "route:business", "state-funding-renew": "route:cardStore", "state-funding-family-box": "route:loans", "state-funding-family-loan": "route:loans", "state-funding-advance-offer": "route:business", "state-funding-partners-offers": "route:business", "state-funding-partners-signed": "route:business", "state-funding-partners-out": "route:business", "state-funding-partners-inbox": "route:inbox", "state-funding-community-box": "route:loans", "state-funding-micro-apply": "route:loans", "state-funding-micro-offer": "route:loans", "state-funding-sba-gaps": "route:loans", "state-funding-sba-apply": "route:loans", "state-funding-sba-offer": "route:loans", "state-funding-sba-loan": "route:loans", "state-funding-sba-inbox": "route:inbox", "state-funding-community-round": "route:loans", "state-funding-community-default": "route:loans", "state-funding-advance-open": "route:business", "state-funding-relief": "route:cardStore", "state-contacts-top": "route:contacts", "state-contacts-favors": "route:contacts", "state-contacts-book": "route:contacts",
     "state-messages-contacts": "route:messages", "state-show-watch-table": "~Watch their table", "sheet-ShowSetupStage-112": "~HELPER",
 }
 SKIP_IDS = {}

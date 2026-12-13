@@ -1,6 +1,6 @@
 # Proposal: business funding, supplier terms, and business deals
 
-**Status: partly built (2026-12-13). Phases 1 to 8 of the build order are built (see "As built: phases 1 to 5" and "As built: phases 6 to 8" at the end). Phases 9 to 16 are not built.**
+**Status: partly built (2026-12-13). Phases 1 to 9 of the build order are built (see "As built: phases 1 to 5", "As built: phases 6 to 8", and "As built: phases 9 and 10" at the end). Phases 10 to 16 are not built.**
 
 AJ asked for proposals for four features that the game does not have:
 
@@ -1154,3 +1154,52 @@ Founders' credit (1E) and every line of credit are not built.
 
 The walker rows are `state-funding-advance-offer`, `state-funding-advance-open`, `state-funding-community-box`, `state-funding-community-round`, `state-funding-community-default`,
 `state-funding-partners-offers`, `state-funding-partners-signed`, `state-funding-partners-out`, and `state-funding-partners-inbox` (`tools/ui-walk/build_checklist.py`, `docs/ui-screens.md`).
+
+## As built: phases 9 and 10 (2026-12-13)
+
+AJ accepted every recommendation on 2026-12-13: one SBA product (7(a) Small), a fixed rate, 336 days of store history, move the store as the large use, and no
+limit on owner's draws. Every new saved field is Optional, so an old save loads. A second store, buying the building, and every line of credit are not built.
+
+### Phase 9: the microloan and the SBA loan (`Model/BigLoans.swift`, `Hub/BigLoansView.swift`)
+
+Game tests, group `funding` in `Hub/GameTests.swift`: `fundingMicroloan`, `fundingSba`, and `fundingBigLoanDefault`.
+
+- **The application.** `DebtState.application` (`LoanApplication`) holds one application. The steps: it waits for the decision (7 days for a microloan, 10 days for an SBA loan),
+  then an offer (`BigLoanOffer`) that stays open for 14 days, or a no that waits until the player reads it. The application lowers the score by 5. The decision looks at the requirements again.
+  The player picks the amount and the term when the player signs. An offer that runs out costs nothing. The Loans screen has a Microloan box and an SBA loan box.
+- **The microloan** ("Main Street Microloan Fund"). The player needs a seller's permit, a score of 600 or more, and no debt in collections. Before a store, the player must also meet the
+  landlord's requirements of docs/22. The limit is the smaller of $50,000 and half a year of card sales at the pace of the last 91 days, less the business loans and microloans now, in steps of $500.
+  It is 0 under $5,000. The rate is 8% at 720 or more, 10.5% at 650 or more, and 13% at 600 or more. The terms are 24, 48, and 72 payments. There is no fee. The money goes into the business account
+  with a store, and into the player's own account before one. The loan has collateral at all times.
+- **The SBA loan** ("Summit Community Bank"). Requirements: an open store, 12 month-end reviews (336 days), $100,000 of store sales in those reviews, a score of 650 or more, no debt in collections,
+  no rent relief, and a limit of $25,001 or more. The limit for a term is the smallest of $350,000, half of the store sales of the last 12 reviews, and the coverage limit, down to $1,000. The coverage
+  limit is the largest amount whose payment, with the payments of the other business loans, stays at 80% of the average net of the last 3 reviews. The rate follows the size (the SBA maximum:
+  15.25%, 14.25%, 13.25%, 12.25%), less 2% at 720 or more and 1% at 680 or more. The terms are 39, 65, and 91 payments. The guaranty fee is 2% of the 85% part up to $150,000, and 3% of the 75%
+  part above it. The money comes the next day, less the fee, into the business account (`LoanApplication.signed`, `SignedLoan`). The use (Move the store, Stock, Pay off debt) shows on the loan
+  and in the ledger label.
+- **The guarantee.** The player guarantees both loans. A partner with 20% or more must guarantee an SBA loan. A silent partner says no with a chance of 30%, and a no ends the application at once
+  (the 5 points stay). An active partner says yes. The loan records the guarantors (`Loan.guarantors`).
+- **A default.** The missed-payment rules of `settle` apply (late fee, score, three misses). The third miss calls `seizeCollateral` (the loan has `collateral`: a microloan always, an SBA loan above
+  $50,000). The lender takes items at 50% of market, the highest first, while the next item fits in the balance that is left. The value pays the balance, and then the interest. The pool is the store stock
+  (`.inStore`, with a store) or the player's own stock at home (with no store). A fake, a missing item, a kept item, an item in the collection, and an item at a show are not in it. What is left goes to
+  collections with the collection fee, and the collector garnishes the player's pay.
+- **Net worth.** A microloan changes net worth by 0. An SBA loan changes it by the guaranty fee. A seizure lowers it by 50% of the market of the items.
+- **The Inbox.** An application, an offer, and a signed loan are rows in Bills (none is a must-answer). A microloan or an SBA loan with a missed payment stays in Bills as a must-answer, with the default
+  rule in its text.
+
+#### Differences from the proposal (phase 9)
+
+- **No late rent (2C):** a missed rent evicts the store (see phase 4), so a late rent never exists. The requirement "No late rent" is met unless rent relief is open. Relief is rent that the store paid late.
+- **The 336 days:** the code counts 12 month-end reviews (12 times 28 days), not days since the opening.
+- **The limit for each term:** the coverage limit depends on the term and the rate, so the offer holds a limit for each term. The headline limit is the largest.
+- **The rate follows the size.** The offer holds the cut for the score, and the rate is set when the player picks the amount.
+
+#### Choices that the proposal did not decide (phase 9)
+
+- A microloan needs no 91 days of history. The limit formula alone sets the sales need: a limit of $5,000 needs $10,000 of card sales a year.
+- The amount of an SBA loan goes in steps of $1,000, so the least that the player can pick is $26,000. The rule is still "above $25,000".
+- The coverage limit counts the payments of every loan on the business account, a business loan, a microloan, and an SBA loan. It does not count the revenue advance.
+- A lender that seizes stock skips an item that is worth more than the balance left, and takes a cheaper one.
+- A partner who guarantees a loan has no duty in a default.
+- The microloan has a collateral lien with a store and before one. With no store, the pool is the player's own stock at home. After a close, an open loan keeps its lien on the player's stock at home.
+- The 5-point application cost is paid at the application. Signing costs no more.

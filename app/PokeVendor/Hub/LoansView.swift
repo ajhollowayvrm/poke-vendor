@@ -32,6 +32,8 @@ struct LoansView: View {
                         blocked(store.businessLoanBlock() ?? "The bank has no offer for you now.")
                     }
                 }
+                BigLoanBox(kind: .microloan)
+                BigLoanBox(kind: .sba)
                 familyBox
                 communityBox
                 paydayBox
@@ -107,6 +109,9 @@ struct LoansView: View {
                     if store.loanAccount(loan) == .business {
                         Text("Paid from the business account. It never uses the card.").font(.caption).foregroundStyle(Theme.cyan)
                     }
+                    if loan.kind == .sba || loan.kind == .microloan {
+                        Text(bigLoanNote(loan)).font(.caption).foregroundStyle(loan.missed > 0 ? Theme.orange : Theme.muted)
+                    }
                     HStack {
                         if loan.kind == .family {
                             // A family loan has no fixed payment: any amount, at any time.
@@ -132,6 +137,18 @@ struct LoansView: View {
         }
     }
 
+    /// What an SBA loan or a microloan holds: the use, the guaranty fee, the collateral, and the guarantee.
+    private func bigLoanNote(_ loan: Loan) -> String {
+        var parts: [String] = []
+        if let use = loan.use { parts.append("Use: \(use.lowercased())") }
+        if let fee = loan.guarantyFee { parts.append("guaranty fee \(money(fee))") }
+        if loan.collateral == true { parts.append("lien on \(store.data.cardStore != nil ? "the store stock" : "your stock")") }
+        parts.append("you guaranteed it" + ((loan.guarantors ?? []).isEmpty ? "" : " with \((loan.guarantors ?? []).joined(separator: " and "))"))
+        var text = parts.joined(separator: " ·\u{00A0}").prefix(1).uppercased() + parts.joined(separator: " ·\u{00A0}").dropFirst() + "."
+        if loan.missed > 0 { text += " \(loan.missed) missed in a row. A third miss is a default." }
+        return text
+    }
+
     private func detail(_ loan: Loan) -> String {
         let due = "Due day \(loan.dueDay + 1)"
         if loan.kind == .community {
@@ -147,7 +164,7 @@ struct LoansView: View {
         if loan.kind == .payday {
             return "\(due) ·\u{00A0}fee \(money(loan.payment)) ·\u{00A0}rolled over \(loan.rollovers)×"
         }
-        var text = "\(due) ·\u{00A0}\(money(loan.payment)) ·\u{00A0}\(percent(loan.apr)) APR ·\u{00A0}\(loan.paymentsLeft) left"
+        var text = "\(due) ·\u{00A0}\(money(loan.payment)) ·\u{00A0}\(preciseRate(loan.apr)) APR ·\u{00A0}\(loan.paymentsLeft) left"
         if loan.pastDue > 0 { text += " ·\u{00A0}past due \(money(loan.pastDue))" }
         return text
     }

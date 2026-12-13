@@ -165,7 +165,7 @@ enum UIFixtures {
         case "keep": break
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, familyloan, communityround, communitydefault, partnersoffer, partnerssigned, partnersout, advanceoffer, advanceopen, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock.
+        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, familyloan, communityround, communitydefault, microapply, microoffer, sbaapply, sbaoffer, sbaloan, partnersoffer, partnerssigned, partnersout, advanceoffer, advanceopen, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -355,6 +355,35 @@ enum UIFixtures {
                 if name == "partnersout" { active.putDueDay = today + 40 } else { active.ask = PartnerAsk(kind: .restock, lastDay: today + 5) }
                 let list = [silent, active]
                 store.updateBusiness { $0.partners = list }
+            case "microapply", "microoffer", "sbaapply", "sbaoffer", "sbaloan":
+                // The microloan and the SBA loan (phase 9): the apply form, an offer to sign, and an SBA loan with two missed payments.
+                // The SBA states need `-uifx store`: 12 month-end reviews give the history and the sales.
+                store.data.taxes.permit = true
+                store.testSetCreditScore(720)
+                store.addLedger(8_000, .sale, "Test sales")
+                store.data.cardStore?.business?.months = (0..<12).map { _ in MonthReview(day: 0, grade: "B", revenue: 10_000, costs: 4_000, customers: 0, notes: []) }
+                if name == "microoffer" {
+                    var a = LoanApplication(kind: .microloan, day: today - 7, decisionDay: today)
+                    a.offer = BigLoanOffer(kind: .microloan, lender: Balance.microLender, minAmount: 5_000, step: 500, terms: Balance.microTerms,
+                                           maxes: [16_000, 16_000, 16_000], apr: 0.08)
+                    a.expiresDay = today + 14
+                    store.data.debt.application = a
+                } else if name == "sbaoffer" {
+                    var a = LoanApplication(kind: .sba, use: .moveStore, day: today - 10, decisionDay: today)
+                    a.offer = BigLoanOffer(kind: .sba, lender: Balance.sbaLender, minAmount: Balance.sbaMin, step: Balance.sbaStep, terms: Balance.sbaTerms,
+                                           maxes: [60_000, 60_000, 60_000], rateCut: 0.02)
+                    a.expiresDay = today + 11
+                    a.guarantors = ["Rocco Alvarez"]
+                    store.data.debt.application = a
+                } else if name == "sbaloan" {
+                    var loan = Loan(kind: .sba, lender: Balance.sbaLender, amount: 80_000, apr: 0.1125, payment: 1_650.10, startDay: today - 70, balance: 76_400,
+                                    accrued: 410, pastDue: 3_300.20, nextDueDay: today + 2, paymentsLeft: 63, missed: 2, account: .business)
+                    loan.collateral = true
+                    loan.use = "Move the store"
+                    loan.guarantyFee = 1_360
+                    loan.guarantors = ["Rocco Alvarez"]
+                    store.data.debt.loans.append(loan)
+                }
             case "decision":
                 store.updateBusiness { $0.decision = Decision(kind: .newsCrew, day: today) }
             case "shift":

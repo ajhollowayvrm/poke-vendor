@@ -4052,7 +4052,7 @@
   "group": "state",
   "kind": "state",
   "name": "Loans, a loan of the business account",
-  "src": "Hub/LoansView.swift:108",
+  "src": "Hub/LoansView.swift:110",
   "state": "A store save with a loan on the business account: the Loans box says that the business account pays it",
   "launch": [
    "-uifx",
@@ -4073,7 +4073,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, the lease offer, a distributor bill, and a loan payment",
-  "src": "Model/Inbox.swift:238",
+  "src": "Model/Inbox.swift:263",
   "state": "A store save: a lease offer 12 days before the term ends, a bill due in 5 days, and a loan payment due in 2 days",
   "launch": [
    "-uifx",
@@ -4151,7 +4151,7 @@
   "group": "state",
   "kind": "state",
   "name": "Loans, the Family box",
-  "src": "Hub/LoansView.swift:35",
+  "src": "Hub/LoansView.swift:37",
   "state": "A rich save with no family loan: the relative by name, the terms, the amount stepper, and Ask",
   "launch": [
    "-uifx",
@@ -4170,7 +4170,7 @@
   "group": "state",
   "kind": "state",
   "name": "Loans, a family loan with a call-back",
-  "src": "Hub/LoansView.swift:145",
+  "src": "Hub/LoansView.swift:162",
   "state": "A rich save with a family loan of $2,000 that the relative called back: Pay $100, Pay $500, Pay off",
   "launch": [
    "-uifx",
@@ -4233,7 +4233,7 @@
   "group": "state",
   "kind": "state",
   "name": "Loans, the community loan form",
-  "src": "Hub/LoansView.swift:215",
+  "src": "Hub/LoansView.swift:232",
   "state": "A rich save: the amount, the term, the lenders needed and the lenders you have, and the risk",
   "launch": [
    "-uifx",
@@ -4252,7 +4252,7 @@
   "group": "state",
   "kind": "state",
   "name": "Loans, a community round that is open",
-  "src": "Hub/LoansView.swift:187",
+  "src": "Hub/LoansView.swift:204",
   "state": "A rich save with a private round open: 4 of 17 lenders joined",
   "launch": [
    "-uifx",
@@ -4273,7 +4273,7 @@
   "group": "state",
   "kind": "state",
   "name": "Loans, a community loan in default",
-  "src": "Hub/LoansView.swift:138",
+  "src": "Hub/LoansView.swift:155",
   "state": "A rich save with a community loan in default: no due day, no more community loans",
   "launch": [
    "-uifx",
@@ -4357,7 +4357,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, partner offers and an ask",
-  "src": "Model/Inbox.swift:256",
+  "src": "Model/Inbox.swift:281",
   "state": "A store save with an active partner's ask and two offers in the Inbox",
   "launch": [
    "-uifx",
@@ -4369,6 +4369,152 @@
   ],
   "steps": [
    "swipeup:2"
+  ],
+  "wait": 3,
+  "expect": "route:inbox"
+ },
+ {
+  "id": "state-funding-micro-apply",
+  "group": "state",
+  "kind": "state",
+  "name": "Loans, the microloan form",
+  "src": "Hub/BigLoansView.swift:70",
+  "state": "A rich save with a seller's permit and a score of 720: what the fund offers, the limit, the decision time, and Apply",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "microapply",
+   "-uiroute",
+   "loans"
+  ],
+  "steps": [
+   "swipeup:1"
+  ],
+  "wait": 3,
+  "expect": "route:loans"
+ },
+ {
+  "id": "state-funding-micro-offer",
+  "group": "state",
+  "kind": "state",
+  "name": "Loans, a microloan offer to sign",
+  "src": "Hub/BigLoansView.swift:136",
+  "state": "A rich save with a microloan offer: the amount, the term, the payment, the rate, the lien, and Sign",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "microoffer",
+   "-uiroute",
+   "loans"
+  ],
+  "steps": [
+   "swipeup:1"
+  ],
+  "wait": 3,
+  "expect": "route:loans"
+ },
+ {
+  "id": "state-funding-sba-gaps",
+  "group": "state",
+  "kind": "state",
+  "name": "Loans, the SBA checklist with gaps",
+  "src": "Hub/BigLoansView.swift:44",
+  "state": "A store save with no history: each SBA requirement with a check mark or the gap",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uiroute",
+   "loans"
+  ],
+  "steps": [
+   "swipeup:2"
+  ],
+  "wait": 3,
+  "expect": "route:loans"
+ },
+ {
+  "id": "state-funding-sba-apply",
+  "group": "state",
+  "kind": "state",
+  "name": "Loans, the SBA form",
+  "src": "Hub/BigLoansView.swift:60",
+  "state": "A store save with 12 month-end reviews: every requirement met, the use, the limit, and Apply",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "sbaapply",
+   "-uiroute",
+   "loans"
+  ],
+  "steps": [
+   "swipeup:2"
+  ],
+  "wait": 3,
+  "expect": "route:loans"
+ },
+ {
+  "id": "state-funding-sba-offer",
+  "group": "state",
+  "kind": "state",
+  "name": "Loans, an SBA offer to sign",
+  "src": "Hub/BigLoansView.swift:124",
+  "state": "A store save with an SBA offer: the amount, the term, the payment, the rate, the guaranty fee, the lien, and Sign",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "sbaoffer",
+   "-uiroute",
+   "loans"
+  ],
+  "steps": [
+   "swipeup:1"
+  ],
+  "wait": 3,
+  "expect": "route:loans"
+ },
+ {
+  "id": "state-funding-sba-loan",
+  "group": "state",
+  "kind": "state",
+  "name": "Loans, an SBA loan with two missed payments",
+  "src": "Hub/LoansView.swift:113",
+  "state": "A store save with an SBA loan of the business account: the use, the fee, the lien, the guarantee, and 2 missed payments in a row",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "sbaloan",
+   "-uiroute",
+   "loans"
+  ],
+  "steps": [
+   "swipeup:1"
+  ],
+  "wait": 3,
+  "expect": "route:loans"
+ },
+ {
+  "id": "state-funding-sba-inbox",
+  "group": "state",
+  "kind": "state",
+  "name": "Inbox, an SBA offer and a missed payment",
+  "src": "Model/Inbox.swift:164",
+  "state": "A store save with an SBA offer and an SBA loan with two missed payments: the default step",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "sbaoffer,sbaloan",
+   "-uiroute",
+   "inbox"
+  ],
+  "steps": [
+   "swipeup:3",
+   "swipedown:1"
   ],
   "wait": 3,
   "expect": "route:inbox"

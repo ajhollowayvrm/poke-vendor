@@ -1927,6 +1927,9 @@ final class GameTests {
         fundingCommunity()
         fundingPartners()
         fundingPartnerAsks()
+        fundingMicroloan()
+        fundingSba()
+        fundingBigLoanDefault()
     }
 
     /// Phase 1, 2A: a loan on the business account pays into it, takes its payments from it, never uses the card, stays out of
@@ -3054,6 +3057,370 @@ final class GameTests {
         store.askForPartners()
         for _ in 0..<(Balance.storeBuildDays + 40) { nextDay() }
         check(store.partners.count == 2 && store.data.gameOver == nil, "funding: End Day with partners lost a partner or ended the run")
+    }
+
+    // MARK: - Phase 9: the microloan and the SBA loan
+
+    private func seedReviews(_ n: Int, revenue: Double, costs: Double) {
+        store.data.cardStore?.business?.months = (0..<n).map { _ in MonthReview(day: 0, grade: "B", revenue: revenue, costs: costs, customers: 0, notes: []) }
+    }
+
+    /// Phase 9, the microloan (docs/proposals/business-funding.md, 2B): the limit, the rate tiers, the application, the offer, the account of the
+    /// money before a store and with a store, and the autopay.
+    private func fundingMicroloan() {
+        fresh()
+        store.data.reputation = 10_000
+        store.testSetCreditScore(720)
+        check(store.microloanBlock()?.contains("permit") == true, "funding: the microloan needs a seller's permit: \(store.microloanBlock() ?? "nil")")
+        store.data.taxes.permit = true
+        check(store.microloanBlock() != nil && store.microloanLimit == 0, "funding: a microloan with no sales was not blocked")
+        store.addLedger(5_000, .sale, "Test sales")
+        // Half of the year pace of 91 days: $5,000 in 91 days is $20,000 a year, so the limit is $10,000.
+        check(abs(store.microloanLimit - 10_000) < 0.01 && store.microloanBlock() == nil, "funding: the microloan limit is \(store.microloanLimit), not $10,000")
+        store.addLedger(3_000, .sale, "More sales")
+        check(abs(store.microloanLimit - 16_000) < 0.01, "funding: the microloan limit with $8,000 of sales is \(store.microloanLimit), not $16,000")
+        // The business loans now come off the limit.
+        store.data.debt.loans.append(Loan(kind: .business, lender: "B", amount: 6_000, apr: 0.1, payment: 300, startDay: 0, balance: 6_000, nextDueDay: 20, paymentsLeft: 24))
+        check(abs(store.microloanLimit - 10_000) < 0.01, "funding: a business loan of $6,000 did not lower the microloan limit")
+        store.data.debt.loans.removeAll()
+        store.addLedger(400_000, .sale, "Big sales")
+        check(abs(store.microloanLimit - Balance.microMax) < 0.01, "funding: the microloan limit is not capped at $50,000")
+        // The rate follows the score: 8% at 720, 10.5% at 650, 13% at 600. Under 600 the fund says no.
+        func apr(_ score: Int) -> Double? { store.testSetCreditScore(score); return store.microloanApr }
+        check(apr(720) == 0.08 && apr(719) == 0.105 && apr(650) == 0.105 && apr(649) == 0.13 && apr(600) == 0.13 && apr(599) == nil,
+              "funding: the microloan rate tiers are wrong")
+        check(store.microloanBlock()?.contains("600") == true, "funding: a score of 599 was not blocked")
+        // Before a store, the fund wants what a landlord wants. A debt in collections blocks it.
+        store.testSetCreditScore(700)
+        store.data.reputation = 0
+        check(store.microloanBlock()?.contains("Before a store") == true, "funding: a microloan before a store needs the landlord's requirements: \(store.microloanBlock() ?? "nil")")
+        store.data.reputation = 10_000
+        store.data.debt.collections = [CollectionAccount(creditor: "X", day: 0, balance: 10, fees: 0)]
+        check(store.microloanBlock()?.contains("collections") == true, "funding: a debt in collections did not block the microloan")
+        store.data.debt.collections = []
+        // Under $5,000 of limit, the fund lends nothing. The sales are 200 days old, so the pace of 91 days has none.
+        store.data.day = 200
+        check(store.microloanLimit == 0 && store.microloanBlock()?.contains("at least") == true, "funding: a limit under $5,000 was not blocked")
+
+        // Applying: 5 points, and the decision in 7 days. A second application is blocked.
+        fresh()
+        store.data.reputation = 10_000
+        store.data.taxes.permit = true
+        store.addLedger(8_000, .sale, "Test sales")
+        store.testSetCreditScore(700)
+        let score0 = store.data.debt.score, day = store.day
+        store.applyForLoan(.microloan)
+        check(store.application?.kind == .microloan && store.application?.decisionDay == day + Balance.microDecisionDays && store.application?.use == nil
+              && store.data.debt.score == score0 + Balance.scoreInquiry, "funding: the microloan application is wrong")
+        check(store.applyForLoan(.microloan)?.contains("waits") == true && store.data.debt.score == score0 + Balance.scoreInquiry, "funding: a second application was allowed")
+        let row = store.inboxItems().first { $0.id == "application" }
+        check(row?.section == .bills && row?.mustAnswer == false && row?.lastDay == day + Balance.microDecisionDays - 1, "funding: the application row of the Inbox is wrong")
+        store.data.day = day + Balance.microDecisionDays - 1
+        _ = store.loanApplicationEndDay()
+        check(store.application?.waiting == true, "funding: the decision came early")
+        store.data.day = day + Balance.microDecisionDays
+        _ = store.loanApplicationEndDay()
+        guard let a = store.application, let offer = a.offer else { return check(false, "funding: no microloan offer at the decision") }
+        check(offer.kind == .microloan && offer.apr == 0.105 && offer.maxes == [16_000, 16_000, 16_000] && offer.terms == [24, 48, 72]
+              && a.expiresDay == day + Balance.microDecisionDays + Balance.loanOfferDays, "funding: the microloan offer is wrong")
+        let offerRow = store.inboxItems().first { $0.id == "application" }
+        check(offerRow?.title.contains("offer") == true && offerRow?.lastDay == (a.expiresDay ?? 0) - 1 && offerRow?.mustAnswer == false, "funding: the offer row of the Inbox is wrong")
+        // A bad amount or term is refused.
+        check(store.signBigLoan(amount: 4_500, periods: 24) == nil && store.signBigLoan(amount: 16_500, periods: 24) == nil
+              && store.signBigLoan(amount: 10_250, periods: 24) == nil && store.signBigLoan(amount: 10_000, periods: 30) == nil && store.application?.offer != nil,
+              "funding: a bad microloan amount or term was signed")
+        // Signing before a store pays the money into the player's own cash, with no fee and no second application cost.
+        let cash = store.personalCash, nw = store.seenNetWorth
+        store.signBigLoan(amount: 10_000, periods: 48)
+        guard let loan = store.data.debt.loans.first else { return check(false, "funding: the microloan was not made") }
+        check(loan.kind == .microloan && loan.account == nil && loan.apr == 0.105 && loan.collateral == true && loan.guarantyFee == nil && loan.paymentsLeft == 48
+              && abs(loan.payment - (amortizedPayment(amount: 10_000, apr: 0.105, periods: 48) * 100).rounded() / 100) < 0.001
+              && abs(store.personalCash - cash - 10_000) < 0.01 && store.data.debt.score == score0 + Balance.scoreInquiry && store.application == nil
+              && abs(store.seenNetWorth - nw) < 0.01 && loan.category == .businessInterest && loan.reportsToBureau,
+              "funding: the microloan before a store is wrong")
+        let entry = store.data.ledger.last { $0.label.hasPrefix("Microloan") }
+        check(entry?.category == .loan && entry?.amount == 10_000, "funding: the microloan money is not a loan entry")
+
+        // An offer that runs out costs nothing. A no at the decision keeps the 5 points and says why. The player reads the no.
+        fresh()
+        store.data.reputation = 10_000
+        store.data.taxes.permit = true
+        store.addLedger(8_000, .sale, "Test sales")
+        store.testSetCreditScore(700)
+        let d1 = store.day
+        store.applyForLoan(.microloan)
+        store.data.day = d1 + Balance.microDecisionDays
+        _ = store.loanApplicationEndDay()
+        let expires = store.application?.expiresDay ?? 0
+        let cash1 = store.personalCash
+        store.data.day = expires - 1
+        check(store.loanApplicationEndDay().isEmpty && store.application?.offer != nil, "funding: the offer ran out early")
+        store.data.day = expires
+        let lines1 = store.loanApplicationEndDay()
+        check(store.application == nil && store.data.debt.loans.isEmpty && abs(store.personalCash - cash1) < 0.01 && lines1.contains { $0.contains("ran out") },
+              "funding: an offer that ran out cost something")
+        let d2 = store.day
+        store.applyForLoan(.microloan)
+        store.testSetCreditScore(590)
+        store.data.day = d2 + Balance.microDecisionDays
+        _ = store.loanApplicationEndDay()
+        check(store.application?.declined?.contains("600") == true && store.inboxItems().first { $0.id == "application" }?.title.contains("turned down") == true,
+              "funding: a no at the decision is wrong")
+        store.dismissApplication()
+        check(store.application == nil, "funding: the player could not read the no")
+
+        // With a store, the money goes into the business account, and the business account pays the loan. The card never takes part.
+        fresh()
+        openPartnerStore()
+        store.testSetCreditScore(700)
+        store.data.debt.card?.limit = 10_000
+        store.setCardPayMode(.cardFirst)
+        defer { store.setCardPayMode(.cash) }
+        let d3 = store.day
+        store.applyForLoan(.microloan)
+        store.data.day = d3 + Balance.microDecisionDays
+        _ = store.loanApplicationEndDay()
+        let biz = store.businessCash, own = store.personalCash
+        store.signBigLoan(amount: 5_000, periods: 24)
+        guard let bl = store.data.debt.loans.first else { return check(false, "funding: the microloan with a store was not made") }
+        check(bl.account == .business && abs(store.businessCash - biz - 5_000) < 0.01 && abs(store.personalCash - own) < 0.01, "funding: the microloan did not go into the business account")
+        store.data.debt.loans[0].nextDueDay = store.day
+        let bizNow = store.businessCash, ownNow = store.personalCash
+        _ = store.debtEndDay()
+        check(abs(bizNow - store.businessCash - bl.payment) < 0.01 && abs(ownNow - store.personalCash) < 0.01 && abs(store.card?.owed ?? 0) < 0.01,
+              "funding: the microloan payment did not come from the business account alone")
+    }
+
+    /// Phase 9, the SBA loan (docs/proposals/business-funding.md, 2C): the requirements, the three limits, the rate, the guaranty fee, the fixed
+    /// payment, the application, the partner guarantee, and the money that comes the next day.
+    private func fundingSba() {
+        fresh()
+        check(store.sbaBlock()?.contains("open store") == true, "funding: the SBA loan with no store was not blocked")
+        openPartnerStore()
+        store.testSetCreditScore(700)
+        check(store.sbaBlock()?.contains("336") == true, "funding: the SBA loan with no history was not blocked: \(store.sbaBlock() ?? "nil")")
+        seedReviews(11, revenue: 10_000, costs: 4_000)
+        check(store.sbaBlock()?.contains("336") == true, "funding: 11 reviews were enough history")
+        seedReviews(12, revenue: 8_000, costs: 4_000)
+        check(store.sbaBlock()?.contains("100,000") == true, "funding: $96,000 of store sales were enough: \(store.sbaBlock() ?? "nil")")
+        seedReviews(12, revenue: 10_000, costs: 4_000)
+        check(store.sbaBlock() == nil && store.sbaRequirements.allSatisfy(\.met), "funding: a store with the history and the sales was blocked: \(store.sbaBlock() ?? "nil")")
+        store.testSetCreditScore(640)
+        check(store.sbaBlock()?.contains("650") == true, "funding: a score of 640 did not block the SBA loan")
+        store.testSetCreditScore(700)
+        store.data.debt.collections = [CollectionAccount(creditor: "X", day: 0, balance: 10, fees: 0)]
+        check(store.sbaBlock()?.contains("collections") == true, "funding: a debt in collections did not block the SBA loan")
+        store.data.debt.collections = []
+        store.data.cardStore?.lease?.relief = RentRelief(halfLeft: 1)
+        check(store.sbaBlock()?.contains("late rent") == true, "funding: rent relief did not count as late rent")
+        store.data.cardStore?.lease?.relief = nil
+
+        // The limit is the smallest of $350,000, half a year of store sales, and the coverage limit.
+        // Here the sales win: $120,000 a year, half is $60,000. The coverage is much more.
+        check(abs(store.sbaLimit(periods: 91) - 60_000) < 0.01 && abs(store.sbaLimit(periods: 39) - 60_000) < 0.01, "funding: the SBA limit is \(store.sbaLimit(periods: 91)), not the sales part of $60,000")
+        // Here the coverage wins: a net of $1,500 a month leaves $1,200 for the payments (80%).
+        seedReviews(12, revenue: 20_000, costs: 18_500)
+        let parts = store.sbaLimitParts(periods: 91)
+        let cover91 = (amortizedAmount(payment: 1_200, apr: 0.1225, periods: 91) / 1_000).rounded(.down) * 1_000
+        let cover39 = (amortizedAmount(payment: 1_200, apr: 0.1325, periods: 39) / 1_000).rounded(.down) * 1_000
+        check(abs(parts.sales - 120_000) < 0.01 && parts.cap == 350_000 && parts.coverage < parts.sales, "funding: the SBA limit parts are wrong: \(parts)")
+        check(abs(store.sbaLimit(periods: 91) - cover91) < 0.01 && abs(store.sbaLimit(periods: 39) - cover39) < 0.01 && cover39 < cover91,
+              "funding: the coverage limit is \(store.sbaLimit(periods: 91)) and \(store.sbaLimit(periods: 39)), not \(cover91) and \(cover39)")
+        // A business loan that the store pays uses part of the room.
+        store.data.debt.loans.append(Loan(kind: .business, lender: "B", amount: 6_000, apr: 0.1, payment: 400, startDay: 0, balance: 6_000, nextDueDay: 20, paymentsLeft: 24))
+        // $800 of room buys under $50,000, so the rate is the tier of $25,001 to $50,000: 14.25% less the cut of 1%.
+        let cover91b = (amortizedAmount(payment: 800, apr: 0.1325, periods: 91) / 1_000).rounded(.down) * 1_000
+        check(abs(store.sbaLimit(periods: 91) - cover91b) < 0.01, "funding: a business loan payment did not lower the coverage limit")
+        store.data.debt.loans.removeAll()
+        // Here the cap wins.
+        seedReviews(12, revenue: 100_000, costs: 50_000)
+        check(abs(store.sbaLimit(periods: 91) - 350_000) < 0.01 && abs(store.sbaLimit(periods: 39) - 350_000) < 0.01, "funding: the SBA limit is not capped at $350,000")
+        // A net that leaves no room gives no limit.
+        seedReviews(12, revenue: 10_000, costs: 10_000)
+        check(store.sbaBestLimit == 0 && store.sbaBlock()?.contains("limit") == true, "funding: a store with no net had an SBA limit")
+
+        // The guaranty fee: 2% of the 85% part up to $150,000, and 3% of the 75% part above. The rate: the SBA maximum for the size, less the cut.
+        check(abs(store.guarantyFee(100_000) - 1_700) < 0.01 && abs(store.guarantyFee(200_000) - 4_500) < 0.01 && abs(store.guarantyFee(75_000) - 1_275) < 0.01,
+              "funding: the guaranty fee is \(store.guarantyFee(100_000)) and \(store.guarantyFee(200_000)), not 1,700 and 4,500")
+        check(store.sbaRateCut == 0.01 && abs(store.sbaRate(amount: 75_000, cut: store.sbaRateCut) - 0.1225) < 0.00001, "funding: a score of 700 and $75,000 is not 12.25%")
+        check(abs(store.sbaRate(amount: 30_000, cut: 0) - 0.1425) < 0.00001 && abs(store.sbaRate(amount: 300_000, cut: 0) - 0.1225) < 0.00001
+              && abs(store.sbaRate(amount: 75_000, cut: 0.02) - 0.1125) < 0.00001, "funding: an SBA rate tier is wrong")
+        store.testSetCreditScore(730)
+        check(store.sbaRateCut == 0.02, "funding: a score of 730 is not a 2% cut")
+        store.testSetCreditScore(660)
+        check(store.sbaRateCut == 0, "funding: a score of 660 got a cut")
+        store.testSetCreditScore(700)
+        // The payment is fixed: $75,000 at 12.25% over 65 payments.
+        check(abs(amortizedPayment(amount: 75_000, apr: 0.1225, periods: 65) - 1_548.32) < 0.05, "funding: the SBA payment is \(amortizedPayment(amount: 75_000, apr: 0.1225, periods: 65)), not $1,548.32")
+
+        // Applying: 5 points, the use, the decision in 10 days, the Inbox. The decision looks at the requirements again.
+        seedReviews(12, revenue: 10_000, costs: 4_000)
+        let score0 = store.data.debt.score, day = store.day
+        store.applyForLoan(.sba, use: .moveStore)
+        check(store.application?.kind == .sba && store.application?.use == .moveStore && store.application?.decisionDay == day + Balance.sbaDecisionDays
+              && store.data.debt.score == score0 + Balance.scoreInquiry && store.application?.guarantors == [], "funding: the SBA application is wrong")
+        check(store.applyForLoan(.sba, use: .stock) != nil && store.application?.use == .moveStore, "funding: a second SBA application replaced the first")
+        store.data.day = day + Balance.sbaDecisionDays - 1
+        _ = store.loanApplicationEndDay()
+        check(store.application?.waiting == true, "funding: the SBA decision came early")
+        store.data.day = day + Balance.sbaDecisionDays
+        _ = store.loanApplicationEndDay()
+        guard let offer = store.application?.offer else { return check(false, "funding: no SBA offer at the decision") }
+        check(offer.kind == .sba && offer.maxes == [60_000, 60_000, 60_000] && offer.rateCut == 0.01 && offer.minAmount == Balance.sbaMin
+              && store.application?.expiresDay == day + Balance.sbaDecisionDays + Balance.loanOfferDays, "funding: the SBA offer is wrong: \(offer)")
+        check(store.signBigLoan(amount: 25_000, periods: 65) == nil && store.signBigLoan(amount: 61_000, periods: 65) == nil && store.signBigLoan(amount: 30_500, periods: 65) == nil,
+              "funding: a bad SBA amount was signed")
+        // Signing: no money today. The money comes the next day, less the fee. Net worth drops by the fee and no more.
+        let biz = store.businessCash, nw = store.seenNetWorth
+        store.signBigLoan(amount: 60_000, periods: 91)
+        check(abs(store.businessCash - biz) < 0.01 && store.data.debt.loans.isEmpty && store.application?.signed?.fundDay == store.day + 1
+              && store.sbaBlock()?.contains("signed") == true, "funding: the SBA loan paid out on the day of the signing")
+        check(store.inboxItems().first { $0.id == "application" }?.title.contains("signed") == true, "funding: the signed row is not in the Inbox")
+        store.data.day += 1
+        _ = store.loanApplicationEndDay()
+        guard let loan = store.data.debt.loans.first else { return check(false, "funding: the SBA loan was not paid out") }
+        check(loan.kind == .sba && loan.account == .business && abs(loan.apr - 0.1225) < 0.00001 && loan.guarantyFee == 1_020 && loan.collateral == true
+              && loan.use == "Move the store" && loan.paymentsLeft == 91 && loan.reportsToBureau && loan.category == .businessInterest
+              && abs(loan.payment - (amortizedPayment(amount: 60_000, apr: 0.1225, periods: 91) * 100).rounded() / 100) < 0.001, "funding: the SBA loan is wrong: \(loan)")
+        check(abs(store.businessCash - biz - 60_000 + 1_020) < 0.01 && abs(store.seenNetWorth - nw + 1_020) < 0.01 && store.application == nil,
+              "funding: the SBA money or the net worth is wrong: \(store.businessCash - biz), \(store.seenNetWorth - nw)")
+        let fee = store.data.ledger.last { $0.label.hasPrefix("Guaranty fee") }
+        let main = store.data.ledger.last { $0.label.hasPrefix("SBA loan") }
+        check(fee?.category == .businessInterest && fee?.amount == -1_020 && fee?.account == .business && main?.label.contains("Move the store") == true && main?.category == .loan,
+              "funding: the SBA ledger entries are wrong")
+        // A loan of $50,000 or less has no collateral.
+        store.data.debt.loans.removeAll()
+        store.applyForLoan(.sba, use: .debt)
+        store.data.day += Balance.sbaDecisionDays
+        _ = store.loanApplicationEndDay()
+        store.signBigLoan(amount: 50_000, periods: 65)
+        store.data.day += 1
+        _ = store.loanApplicationEndDay()
+        check(store.data.debt.loans.first?.amount == 50_000 && store.data.debt.loans.first?.collateral == false && store.data.debt.loans.first?.use == "Pay off debt",
+              "funding: an SBA loan of $50,000 has collateral")
+
+        // The partner guarantee: a partner with 20% or more must guarantee. A silent partner can say no, and a no ends the application.
+        store.data.debt.loans.removeAll()
+        let dana = addTestPartner(share: 0.25, kind: .silent, name: "Dana")
+        addTestPartner(share: 0.15, kind: .silent, name: "Small")
+        check(store.sbaGuarantors.count == 1 && store.sbaGuarantors[0].id == dana, "funding: only a partner with 20% or more guarantees")
+        GameStore.forceGuarantee = false
+        defer { GameStore.forceGuarantee = nil }
+        let score1 = store.data.debt.score
+        store.applyForLoan(.sba, use: .stock)
+        check(store.application?.declined?.contains("Dana") == true && store.data.debt.score == score1 + Balance.scoreInquiry && store.application?.offer == nil,
+              "funding: a partner's no did not end the application: \(store.application?.declined ?? "nil")")
+        store.dismissApplication()
+        GameStore.forceGuarantee = true
+        store.applyForLoan(.sba, use: .stock)
+        check(store.application?.declined == nil && store.application?.guarantors == ["Dana"], "funding: a partner's yes did not stay on the application")
+        store.data.day += Balance.sbaDecisionDays
+        _ = store.loanApplicationEndDay()
+        store.signBigLoan(amount: 30_000, periods: 65)
+        store.data.day += 1
+        _ = store.loanApplicationEndDay()
+        check(store.data.debt.loans.first?.guarantors == ["Dana"], "funding: the loan did not record the guarantor")
+        // An active partner always says yes.
+        store.data.debt.loans.removeAll()
+        store.updatePartners { list in if let i = list.firstIndex(where: { $0.id == dana }) { list[i] = Investor(invested: 10_000, share: 0.25, id: dana, name: "Dana", kind: .active, trust: 50) } }
+        GameStore.forceGuarantee = false
+        store.applyForLoan(.sba, use: .stock)
+        check(store.application?.declined == nil && store.application?.guarantors == ["Dana"], "funding: an active partner said no")
+        store.declineBigOffer()
+        check(store.application != nil, "funding: a waiting application was turned down like an offer")
+    }
+
+    /// Phase 9, a default (docs/proposals/business-funding.md, 2C): a third missed payment of a loan with collateral takes stock at 50% of
+    /// market, highest first, while it fits in the balance, and the rest goes to collections. The player guaranteed the loan, so the collector
+    /// garnishes pay. A loan with no collateral goes to collections whole.
+    private func fundingBigLoanDefault() {
+        fresh()
+        openPartnerStore()
+        store.testSetCreditScore(700)
+        let sorted = prismatic.filter { ($0.market ?? 0) >= 5 }.sorted { ($0.market ?? 0) < ($1.market ?? 0) }
+        guard sorted.count >= 6 else { return check(false, "funding: not enough Prismatic cards for the default test") }
+        let picks = [sorted[0], sorted[1], sorted[2], sorted[sorted.count - 1]]
+        for p in picks { store.addTestCard(p) }
+        let ids = Set(store.data.raw.map(\.id))
+        store.stockStore(ids)
+        check(store.storeStock.cards.count == 4, "funding: the default test store holds \(store.storeStock.cards.count) cards, not 4")
+        store.addTestCard(sorted[3])
+        let homeID = store.data.raw.last!.id
+        let values = store.storeStock.cards.map { $0.market }.sorted(by: >)
+        var loan = Loan(kind: .sba, lender: Balance.sbaLender, amount: 80_000, apr: 0.12, payment: 1_500, startDay: 0, balance: 80_000, accrued: 200,
+                        nextDueDay: store.day, paymentsLeft: 60, account: .business)
+        loan.collateral = true
+        loan.missed = 2
+        loan.pastDue = 3_000
+        loan.use = "Stock"
+        store.data.debt.loans = [loan]
+        store.data.businessCash = 0
+        // The default step is in the Inbox: the next miss is a default.
+        store.data.day = loan.nextDueDay - 1
+        let row = store.inboxItems().first { $0.id == "loan-\(loan.id)" }
+        check(row?.mustAnswer == true && row?.title.contains("Missed") == true && row?.detail.contains("default") == true && row?.detail.contains("store stock") == true,
+              "funding: the default step is not in the Inbox: \(row?.detail ?? "nil")")
+        store.data.day = loan.nextDueDay
+        let score = store.data.debt.score
+        let lines = store.debtEndDay()
+        let credit = values.reduce(0) { $0 + (($1 * Balance.collateralShare) * 100).rounded() / 100 }
+        check(store.storeStock.cards.isEmpty && store.sealedItem(homeID) == nil && store.card(homeID) != nil && store.data.debt.loans.isEmpty,
+              "funding: the default did not take all the store stock and only that")
+        check(lines.contains { $0.contains("took 4 items") && $0.contains("store stock") }, "funding: the seizure line is missing: \(lines)")
+        guard let debt = store.data.debt.collections.first else { return check(false, "funding: a default made no collection account") }
+        let accrued = 200 + 80_000 * 0.12 / Balance.interestYearDays + store.lateFee(on: 1_500)
+        let left = 80_000 - credit
+        check(store.data.debt.collections.count == 1 && debt.creditor == Balance.sbaLender && abs(debt.balance - left) < 0.02
+              && abs(debt.fees - (accrued + left * Balance.collectionsFeeRate)) < 0.05 && store.data.debt.score <= score + Balance.scoreCollections,
+              "funding: the collection account is wrong: balance \(debt.balance) vs \(left), fees \(debt.fees)")
+        // The player guaranteed the loan, so the collector garnishes the player's pay.
+        let owed = debt.owed
+        let garnish = store.garnishWages(1_000)
+        check(garnish != nil && abs((store.data.debt.collections.first?.owed ?? 0) - (owed - 250)) < 0.01, "funding: the collector did not garnish the player's pay")
+
+        // A small balance: the lender takes the highest items that fit, and skips an item that is worth more than the balance.
+        fresh()
+        store.testSetCreditScore(700)
+        for p in [sorted[0], sorted[1], sorted[sorted.count - 1]] { store.addTestCard(p) }
+        let cards = store.data.raw
+        let lo = cards[0], mid = cards[1], hi = cards[2]
+        let take = { (c: OwnedCard) in (c.market * Balance.collateralShare * 100).rounded() / 100 }
+        guard take(hi) > take(lo) + take(mid) + 1 else { return check(false, "funding: the default test cards do not differ enough") }
+        let balance = ((take(lo) + take(mid) + 1) * 100).rounded() / 100
+        var micro = Loan(kind: .microloan, lender: Balance.microLender, amount: balance, apr: 0, payment: 50, startDay: 0, balance: balance, nextDueDay: store.day, paymentsLeft: 12)
+        micro.collateral = true
+        micro.missed = 2
+        store.data.debt.loans = [micro]
+        store.data.debt.card = nil
+        store.data.cash = 0
+        _ = store.debtEndDay()
+        let left2 = store.data.raw.map(\.id)
+        check(left2 == [hi.id] && store.data.debt.loans.isEmpty && store.data.debt.collections.count == 1, "funding: the lender did not take the two items that fit: \(left2.count) left")
+        check(abs((store.data.debt.collections.first?.balance ?? -1) - 1) < 0.05 + (micro.accrued), "funding: the rest of the loan did not go to collections: \(store.data.debt.collections.first?.balance ?? -1)")
+        // No collateral: nothing is taken, and the whole balance goes to collections.
+        fresh()
+        openPartnerStore()
+        store.addTestCard(sorted[0])
+        store.stockStore(Set(store.data.raw.map(\.id)))
+        var plain = Loan(kind: .sba, lender: Balance.sbaLender, amount: 40_000, apr: 0.12, payment: 900, startDay: 0, balance: 40_000, nextDueDay: store.day, paymentsLeft: 60, account: .business)
+        plain.collateral = false
+        plain.missed = 2
+        store.data.debt.loans = [plain]
+        store.data.businessCash = 0
+        _ = store.debtEndDay()
+        check(store.storeStock.cards.count == 1 && store.data.debt.collections.count == 1 && abs((store.data.debt.collections.first?.balance ?? 0) - 40_000) < 0.01,
+              "funding: a loan with no collateral took stock")
+        // A first and a second miss take nothing.
+        fresh()
+        openPartnerStore()
+        store.addTestCard(sorted[0])
+        store.stockStore(Set(store.data.raw.map(\.id)))
+        var live = Loan(kind: .sba, lender: Balance.sbaLender, amount: 80_000, apr: 0.12, payment: 1_500, startDay: 0, balance: 80_000, nextDueDay: store.day, paymentsLeft: 60, account: .business)
+        live.collateral = true
+        store.data.debt.loans = [live]
+        store.data.businessCash = 0
+        _ = store.debtEndDay()
+        check(store.storeStock.cards.count == 1 && store.data.debt.loans.first?.missed == 1 && store.data.debt.collections.isEmpty, "funding: a first miss took stock")
     }
 
     private func check(_ ok: Bool, _ what: @autoclosure () -> String) {

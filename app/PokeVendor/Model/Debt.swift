@@ -80,6 +80,9 @@ struct Loan: Codable, Identifiable, Hashable {
         case family = "Family loan"
         /// A 0% loan from a lending platform and the player's network (docs/proposals/business-funding.md, 1D). No credit report, no late fee.
         case community = "Community loan"
+        /// A small loan from a nonprofit lender and a bank loan with an SBA guarantee (docs/proposals/business-funding.md, 2B and 2C).
+        /// Both come by an application (Model/BigLoans.swift).
+        case microloan = "Microloan", sba = "SBA loan"
     }
 
     var id = UUID()
@@ -107,6 +110,14 @@ struct Loan: Codable, Identifiable, Hashable {
     var demandDay: Int?
     /// A community loan: the contacts who lent. A missed payment costs each of them points.
     var lenderIDs: [String]?
+    /// An SBA loan: the guaranty fee that the lender took from the money.
+    var guarantyFee: Double?
+    /// The lender can take stock when the loan defaults (Model/BigLoans.swift, `seizeCollateral`).
+    var collateral: Bool?
+    /// What the money was for: "Move the store", "Stock", or "Pay off debt". It shows on the offer and in the ledger label. It does not lock the money.
+    var use: String?
+    /// The partners who guaranteed the loan with the player.
+    var guarantors: [String]?
 
     /// The day the loan takes its next payment. A call-back of a family loan can come before the due day.
     var dueDay: Int { demandDay.map { min($0, nextDueDay) } ?? nextDueDay }
@@ -114,7 +125,7 @@ struct Loan: Codable, Identifiable, Hashable {
     var dueAmount: Double {
         switch kind {
         case .payday, .family: payoff
-        case .personal, .business, .auto, .community: min(payment + pastDue, payoff)
+        case .personal, .business, .auto, .community, .microloan, .sba: min(payment + pastDue, payoff)
         }
     }
 
@@ -126,11 +137,11 @@ struct Loan: Codable, Identifiable, Hashable {
     var reportsToBureau: Bool {
         switch kind {
         case .payday, .family, .community: false
-        case .personal, .business, .auto: true
+        case .personal, .business, .auto, .microloan, .sba: true
         }
     }
     /// The interest of a business loan, or of a loan that the business account pays, counts against income tax.
-    var category: LedgerEntry.Category { kind == .business || onBusiness ? .businessInterest : .interest }
+    var category: LedgerEntry.Category { kind == .business || kind == .microloan || kind == .sba || onBusiness ? .businessInterest : .interest }
 }
 
 /// A revolving line of credit from an old save. The game has no line now: `retireLine` moves it onto the card.
@@ -198,6 +209,8 @@ struct DebtState: Codable, Hashable {
     /// A community loan round that is open (docs/proposals/business-funding.md, 1D), and true after a default: no more community loans.
     var communityRound: CommunityRound?
     var communityBlocked: Bool?
+    /// An application for a microloan or an SBA loan (Model/BigLoans.swift). Nil: none.
+    var application: LoanApplication?
 }
 
 /// The relative: the name, whether the player asked already (one family loan in a run), and whether the relative will lend
@@ -820,7 +833,9 @@ extension GameStore {
         data.debt.loans = kept
         for (creditor, balance, accrued, loan) in sent {
             // A car loan in collections loses the car. The sale pays part of the balance (Model/Cars.swift).
-            let taken: (balance: Double, accrued: Double, line: String?) = loan.kind == .auto ? repossess(loan: loan) : (balance, accrued, nil)
+            // A loan with collateral loses store stock at half of market (Model/BigLoans.swift).
+            var taken: (balance: Double, accrued: Double, line: String?) = loan.kind == .auto ? repossess(loan: loan) : (balance, accrued, nil)
+            if loan.collateral == true { taken = seizeCollateral(for: loan) }
             if let line = taken.line { lines.append(line) }
             // A repossession that paid the whole debt opens no collections account.
             if taken.balance + taken.accrued >= 0.01 {
@@ -828,6 +843,7 @@ extension GameStore {
             }
         }
         lines += advanceEndDay()
+        lines += loanApplicationEndDay()
         lines += cardEndDay()
         // The pawn shop keeps an item on the day after its due day.
         let pawns = data.debt.pawns
@@ -924,4 +940,12 @@ extension GameStore {
 func percent(_ rate: Double) -> String {
     let value = (rate * 1000).rounded() / 10
     return value == value.rounded() ? "\(Int(value))%" : String(format: "%.1f%%", value)
+}
+
+/// A rate with two decimals when it needs them: 12.25%, not 12.3%. The SBA rates use it.
+func preciseRate(_ rate: Double) -> String {
+    var text = String(format: "%.2f", rate * 100)
+    while text.hasSuffix("0") { text.removeLast() }
+    if text.hasSuffix(".") { text.removeLast() }
+    return text + "%"
 }

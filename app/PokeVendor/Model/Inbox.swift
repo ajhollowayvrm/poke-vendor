@@ -156,12 +156,37 @@ extension GameStore {
             let last = max(loan.nextDueDay - 1, today)
             let due = loan.dueAmount
             let short = !canPayLoan(loan, due)
-            guard last - today <= Balance.loanWarningDays || (short && last - today <= 7) else { continue }
             let onBiz = loanAccount(loan) == .business
+            // A microloan or an SBA loan with a missed payment stays here until it is paid: the next miss can be a default (Model/BigLoans.swift).
+            if (loan.kind == .microloan || loan.kind == .sba), loan.missed > 0 {
+                let next = loan.missed + 1 >= Balance.missesToCollections
+                let lien = loan.collateral == true ? "The lender takes \(data.cardStore != nil ? "store stock" : "your stock") at \(Int(Balance.collateralShare * 100))% of market, and the rest goes to collections." : "The loan goes to collections."
+                add("loan-\(loan.id)", .bills, .open(.loans, button: "Pay"), title: "Missed \(loan.kind.phrase) payment · \(money(due))",
+                    detail: next ? "The next miss is a default. \(lien)" : "Missed \(loan.missed) in a row. Three misses are a default. \(lien)", lastDay: last, must: true)
+                continue
+            }
+            guard last - today <= Balance.loanWarningDays || (short && last - today <= 7) else { continue }
             add("loan-\(loan.id)", .bills, .open(.loans, button: "Open"), title: "\(loan.kind.rawValue) payment · \(money(due))",
                 detail: short ? (onBiz ? "The business account" : "Your cash") + " cannot cover it. A missed payment adds a late fee."
                                 : "The payment comes from \(onBiz ? "the business account" : "your own cash").",
                 lastDay: last, must: short)
+        }
+
+        // An application for a microloan or an SBA loan: the decision day, an offer to sign, and a no that waits to be read (Model/BigLoans.swift).
+        if let a = data.debt.application {
+            let name = a.kind.rawValue
+            if let reason = a.declined {
+                add("application", .bills, .open(.loans, button: "Open"), title: "\(name) application turned down", detail: reason, lastDay: nil, must: false)
+            } else if let offer = a.offer, let expires = a.expiresDay, a.signed == nil {
+                add("application", .bills, .open(.loans, button: "Sign"), title: "\(name) offer · up to \(money(offer.maxes.max() ?? 0))",
+                    detail: "\(offer.lender) made an offer. Pick the amount and the term. With no answer, it runs out.", lastDay: max(expires - 1, today), must: false)
+            } else if let s = a.signed {
+                add("application", .bills, .open(.loans, button: "Open"), title: "\(name) of \(money(s.amount)) is signed",
+                    detail: "The money comes into the business account on day \(s.fundDay + 1), less the guaranty fee.", lastDay: max(s.fundDay - 1, today), must: false)
+            } else {
+                add("application", .bills, .open(.loans, button: "Open"), title: "\(name) application", detail: "The lender decides on day \(a.decisionDay + 1).",
+                    lastDay: max(a.decisionDay - 1, today), must: false)
+            }
         }
 
         // The revenue advance: in the last 7 days of a 28-day period, a minimum that the holdback has not reached yet. The End Day that
