@@ -41,6 +41,8 @@ extension GameStore {
         s.growth = g
         data.cardStore = s
         bizLedger(cut, .sale, "Consignment cut · \(card.name) · \(storeName) · sold \(money(price))")
+        // The buyer pays sales tax on the whole price, and the store collects it (docs/71-financial-audit.md, A9).
+        collectSalesTax(on: price, at: storeName)
         addReceipt(name: card.name, venue: "\(storeName) consignment", price: cut, net: cut, paid: nil)
         return cut
     }

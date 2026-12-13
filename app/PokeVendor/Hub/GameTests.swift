@@ -1133,6 +1133,65 @@ final class GameTests {
         auditLease()
         auditReversals()
         auditTaxAndDraw()
+        auditDeposits()
+    }
+
+    /// A9: a deposit is a debt to the customer, not a sale, until the customer pays. A consigned sale collects sales tax.
+    private func auditDeposits() {
+        fresh()
+        openTestStore()
+        let openToday = store.day
+        store.data.cardStore?.openDay = openToday
+        store.data.hour = 12
+        GameStore.registerOff = true
+        defer { GameStore.registerOff = false }
+        guard let session = store.startCounter() else { return check(false, "A9: no counter session") }
+        var seated: Visitor?
+        for _ in 0..<20 {
+            if let v = session.makeCounterEvent(.specialOrder) { session.testSeat(v); seated = v; break }
+        }
+        guard let v = seated, let e = v.event, let print = e.print else { return check(false, "A9: no special order") }
+        let sales = store.data.dayTally.sales
+        let profit = store.taxableProfit(from: 0, to: store.day + 1)
+        session.takeSpecialOrder()
+        guard let order = store.specialOrders.first else { return check(false, "A9: the order was not taken") }
+        check(abs(store.data.dayTally.sales - sales) < 0.01 && abs(store.taxableProfit(from: 0, to: store.day + 1) - profit) < 0.01
+              && store.data.ledger.last?.category == .deposit,
+              "A9: a $\(Int(order.deposit)) special order deposit counted as a sale")
+        // The card comes in. The customer pays the rest. The sales on the ledger are the whole price, with tax on all of it.
+        store.addTestCard(print, slug: e.slug)
+        let tax = store.data.taxes.salesTaxOwed
+        let saleTotal = store.data.ledger.filter { $0.category == .sale }.reduce(0) { $0 + $1.amount }
+        _ = store.asBusiness { store.counterEventsEndDay() }
+        let after = store.data.ledger.filter { $0.category == .sale }.reduce(0) { $0 + $1.amount }
+        check(store.specialOrders.isEmpty && abs(after - saleTotal - order.price) < 0.01, "A9: the sale after a deposit is \(money(after - saleTotal)), not \(money(order.price))")
+        check(abs(store.data.taxes.salesTaxOwed - tax - order.price * Balance.salesTaxRate) < 0.03,
+              "A9: the sales tax of a special order is \(money(store.data.taxes.salesTaxOwed - tax)), not \(money(order.price * Balance.salesTaxRate))")
+        store.finishEncounter(session)
+
+        // A refund of a deposit is not a sale either.
+        fresh()
+        openTestStore()
+        let hold = StoreHold(itemID: UUID(), name: "Test hold", customer: "Ann", price: 50, deposit: 10, dueDay: store.day + 5, backDay: nil)
+        store.updateBusiness { $0.holds = [hold] }
+        let before = store.taxableProfit(from: 0, to: store.day + 1)
+        store.refundCounterDeposits()
+        check(store.data.ledger.last?.category == .deposit && abs(store.taxableProfit(from: 0, to: store.day + 1) - before) < 0.01,
+              "A9: a refunded deposit changed the taxable profit")
+
+        // A $100 consigned card sold at the store collects $7 of sales tax.
+        fresh()
+        openTestStore()
+        guard var s = store.cardStore else { return check(false, "A9: no store") }
+        let card = ConsignedCard(name: "Test card", setSlug: "prismatic-evolutions", market: 100, cut: 0.2, dayIn: store.day)
+        var growth = s.growth
+        growth.consigned.append(card)
+        s.growth = growth
+        store.data.cardStore = s
+        guard let shelf = store.consignedShelfItems().first(where: { $0.id == card.id }) else { return check(false, "A9: the consigned card is not on the shelf") }
+        let owed = store.data.taxes.salesTaxOwed
+        _ = store.sellFromStore(shelf, price: 100, storeName: s.name)
+        check(abs(store.data.taxes.salesTaxOwed - owed - 7) < 0.01, "A9: a $100 consigned sale collected \(money(store.data.taxes.salesTaxOwed - owed)) of sales tax, not $7")
     }
 
     /// A8, A11: card fees, supplies, and gas lower income tax. A personal buy on the business card is an owner's draw, and

@@ -446,7 +446,7 @@ extension ShowSession {
         let deposit = Money.dealRound(e.price * Balance.specialOrderDeposit)
         let order = SpecialOrder(customer: v.name, contactID: v.contactID, print: print, slug: e.slug, price: e.price, deposit: deposit,
                                  dueDay: store.day + Balance.specialOrderDays)
-        store.addLedger(deposit, .sale, "Special order deposit · \(print.name)")
+        store.addLedger(deposit, .deposit, "Special order deposit · \(print.name)")
         store.updateBusiness { $0.orders = ($0.orders ?? []) + [order] }
         note = "\(v.name) paid a \(money(deposit)) deposit. Find a \(print.name) (\(SetLibrary.set(e.slug).name)) by day \(order.dueDay + 1). It sells for \(money(e.price))."
         maybePromote(v, points: 10, chance: 0.5)
@@ -461,7 +461,7 @@ extension ShowSession {
         let back: Int? = Double.random(in: 0..<1) < Balance.holdComeBack ? today + Int.random(in: 3...Balance.holdDays) : nil
         let hold = StoreHold(itemID: item.id, name: item.name, customer: v.name, price: e.price, deposit: deposit,
                              dueDay: today + Balance.holdDays, backDay: back)
-        store.addLedger(deposit, .sale, "Hold deposit · \(item.name)")
+        store.addLedger(deposit, .deposit, "Hold deposit · \(item.name)")
         store.updateBusiness { $0.holds = ($0.holds ?? []) + [hold] }
         removeFromTable([item.id])
         store.nudgeLoyalty(1)
@@ -681,12 +681,15 @@ extension GameStore {
         for o in specialOrders {
             if let card = orderMatch(o) {
                 let item = showItems(([card], [])).first
-                if let item { sellAtShow(item, price: o.price - o.deposit, at: s.name) }
+                if let item {
+                    sellAtShow(item, price: o.price - o.deposit, at: s.name)
+                    applyDeposit(o.deposit, name: o.print.name, venue: s.name, sale: true)
+                }
                 counterReview(5, "They found the card I ordered.")
                 nudgeLoyalty(3)
                 lines.append("\(o.customer) picked up the \(o.print.name) they ordered and paid \(money(o.price - o.deposit)), on top of the \(money(o.deposit)) deposit.")
             } else if today >= o.dueDay {
-                bizLedger(-o.deposit, .sale, "Special order refund · \(o.print.name)")
+                bizLedger(-o.deposit, .deposit, "Special order refund · \(o.print.name)")
                 counterReview(2, "They promised a card and never got it.")
                 nudgeLoyalty(-4)
                 lines.append("You did not find the \(o.print.name) for \(o.customer). You refunded the \(money(o.deposit)) deposit.")
@@ -699,13 +702,15 @@ extension GameStore {
             let item = showItems(storeStock).first { $0.id == h.itemID } ?? showItems(showStock).first { $0.id == h.itemID }
             if item == nil {
                 // The item is gone (sold another way, or stolen). The deposit goes back.
-                bizLedger(-h.deposit, .sale, "Hold refund · \(h.name)")
+                bizLedger(-h.deposit, .deposit, "Hold refund · \(h.name)")
                 lines.append("The \(h.name) that you held for \(h.customer) is gone. You refunded the \(money(h.deposit)) deposit.")
             } else if let back = h.backDay, back <= today, let item {
                 sellAtShow(item, price: h.price - h.deposit, at: s.name)
+                applyDeposit(h.deposit, name: h.name, venue: s.name, sale: true)
                 nudgeLoyalty(2)
                 lines.append("\(h.customer) came back for the \(h.name) and paid the rest, \(money(h.price - h.deposit)).")
             } else if today >= h.dueDay {
+                applyDeposit(h.deposit, name: h.name, venue: s.name, sale: false)
                 lines.append("\(h.customer) never came back for the \(h.name). You keep the \(money(h.deposit)) deposit, and the item is for sale again.")
             } else {
                 holds.append(h)
@@ -718,12 +723,22 @@ extension GameStore {
         return lines
     }
 
+    /// A deposit stops being a debt to the customer. A customer who pays the rest has bought the item, so the deposit is part
+    /// of the sale, and the store collects sales tax on it. A customer who does not come back forfeits it: it is income
+    /// then, with no sales tax (docs/71-financial-audit.md, A9). The cash does not move.
+    private func applyDeposit(_ amount: Double, name: String, venue: String, sale: Bool) {
+        guard amount >= 0.01 else { return }
+        bizLedger(-amount, .deposit, "Deposit applied · \(name)")
+        bizLedger(amount, .sale, sale ? "\(name) · deposit · \(venue)" : "Deposit kept · \(name)")
+        if sale { asBusiness { collectSalesTax(on: amount, at: venue) } }
+    }
+
     /// Takes a hold off an item, and gives the deposit back. For an item that comes off the shelf.
     func cancelHolds(_ ids: Set<UUID>) {
         let hit = storeHolds.filter { ids.contains($0.itemID) }
         guard !hit.isEmpty else { return }
         for h in hit {
-            bizLedger(-h.deposit, .sale, "Hold refund · \(h.name)")
+            bizLedger(-h.deposit, .deposit, "Hold refund · \(h.name)")
             log("You took the \(h.name) off hold and gave \(h.customer) back the \(money(h.deposit)) deposit.")
         }
         updateBusiness { $0.holds = $0.holds?.filter { !ids.contains($0.itemID) } }
@@ -736,7 +751,7 @@ extension GameStore {
     func refundCounterDeposits() {
         let total = counterDepositsOwed
         guard total >= 0.01 else { return }
-        bizLedger(-total, .sale, "Deposits refunded at the close")
+        bizLedger(-total, .deposit, "Deposits refunded at the close")
         updateBusiness {
             $0.orders = nil
             $0.holds = nil

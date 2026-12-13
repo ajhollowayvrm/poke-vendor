@@ -872,6 +872,9 @@ struct LedgerEntry: Codable, Identifiable, Hashable {
         case living = "Living costs", car = "Car", transit = "Transit", medical = "Medical"
         /// Bank accounts (docs/54-bank-accounts.md): interest on savings (taxable), and bank fees.
         case interestEarned = "Interest earned", bankFees = "Bank fees"
+        /// Money that customers paid ahead for a special order or a hold. It is a debt to the customer until the sale
+        /// (docs/71-financial-audit.md, A9). Not a sale, and not income tax.
+        case deposit = "Customer deposits"
 
         /// A category from a newer build decodes as a business cost, so one unknown entry does not empty the ledger.
         init(from decoder: Decoder) throws {
