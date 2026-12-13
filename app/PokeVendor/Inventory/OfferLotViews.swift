@@ -35,47 +35,22 @@ struct BestOfferSection: View {
     }
 }
 
-/// The offers that wait for an answer, and the counters that wait for a buyer (docs/15-selling.md, Best Offer).
-struct BestOfferBox: View {
+/// One eBay offer that waits for an answer: Accept, Counter, or Decline. The Inbox shows it (Hub/InboxView.swift).
+struct BestOfferRow: View {
     @Environment(GameStore.self) private var store
     @State private var countering: BestOffer?
+    let offer: BestOffer
 
     var body: some View {
-        let pending = store.pendingBestOffers
-        let countered = store.counteredBestOffers
-        if !pending.isEmpty || !countered.isEmpty {
-            DetailBox(title: "Offers on eBay") {
-                ForEach(pending) { o in
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack {
-                            Text(o.itemName).font(.subheadline.weight(.semibold)).lineLimit(1)
-                            Spacer()
-                            Text(money(o.amount)).font(.subheadline.monospaced()).foregroundStyle(Theme.green)
-                        }
-                        let left = o.day + Balance.offerDays - store.day
-                        Text("\(o.buyer) offers \(Int(o.amount / max(o.listPrice, 0.01) * 100))% of your \(money(o.listPrice)). \(left <= 0 ? "Answer today." : "Open for \(left) more day\(left == 1 ? "" : "s").")")
-                            .font(.caption).foregroundStyle(Theme.muted)
-                        HStack {
-                            Button("Accept") { store.acceptBestOffer(o.id) }.buttonStyle(PillStyle(prominent: true))
-                            Button("Counter") { countering = o }.buttonStyle(PillStyle())
-                            Button("Decline") { store.declineBestOffer(o.id) }.buttonStyle(PillStyle())
-                        }
-                    }
-                    .padding(.vertical, 4)
-                }
-                ForEach(countered) { o in
-                    HStack {
-                        Text(o.itemName).font(.subheadline).lineLimit(1)
-                        Spacer()
-                        Text("Counter \(money(o.counter ?? 0)) ·\u{00A0}\(o.buyer) answers at End Day")
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(Theme.muted)
-                    }
-                    .padding(.vertical, 2)
-                }
+        let o = offer
+        VStack(alignment: .leading, spacing: 6) {
+            AdaptiveRow(spacing: 8) {
+                Button("Accept \(money(o.amount))") { store.acceptBestOffer(o.id) }.buttonStyle(PillStyle(prominent: true)).tint(Theme.green)
+                Button("Counter") { countering = o }.buttonStyle(PillStyle())
+                Button("Decline") { store.declineBestOffer(o.id) }.buttonStyle(PillStyle())
             }
-            .sheet(item: $countering) { CounterSheet(offer: $0) }
         }
+        .sheet(item: $countering) { CounterSheet(offer: $0) }
     }
 }
 

@@ -73,8 +73,6 @@ struct HubView: View {
                     timeActions
                     InProgressBox()
                     ProgressBox()
-                    offersBox
-                    BestOfferBox()
                     LotsBox()
                 }
                 .padding(.horizontal, 16)
@@ -378,12 +376,18 @@ struct HubView: View {
                                 text: "\(ship.count) Rip & Ship order\(ship.count == 1 ? "" : "s") to ship" + (late > 0 ? ". \(late) late: a buyer can call it out." : due > 0 ? ". \(due) due today." : "."),
                                 color: due > 0 ? Theme.orange : Theme.cyan, action: go(.shipQueue)))
         }
+        let offers = store.pendingBestOffers.count + store.pendingFBOffers.count
+        if offers > 0 {
+            let soon = store.pendingBestOffers.contains { $0.day + Balance.offerDays <= today } || store.pendingFBOffers.contains { $0.day + Balance.fbOfferDays <= today }
+            out.append(HubAlert(id: "offers", icon: "tag", text: "\(offers) offer\(offers == 1 ? "" : "s") wait\(offers == 1 ? "s" : "").\(soon ? " One ends today." : "")",
+                                color: soon ? Theme.orange : Theme.cyan, action: { nav.zoom(to: .inbox) }))
+        }
         let expiring = store.openMessages.filter { $0.expiresDay == today }.count
         if store.unreadMessages > 0 || expiring > 0 {
             out.append(HubAlert(id: "messages", icon: "bubble.left.and.text.bubble.right",
                                 text: [store.unreadMessages > 0 ? "\(store.unreadMessages) new message\(store.unreadMessages == 1 ? "" : "s")" : nil,
                                        expiring > 0 ? "\(expiring) end\(expiring == 1 ? "s" : "") today" : nil].compactMap { $0 }.joined(separator: " ·\u{00A0}") + ".",
-                                color: expiring > 0 ? Theme.orange : Theme.green, action: go(.messages)))
+                                color: expiring > 0 ? Theme.orange : Theme.green, action: { nav.zoom(to: .inbox) }))
         }
         for o in store.activeOpportunities {
             out.append(HubAlert(id: "opp-\(o.id)", icon: o.kind.icon,
@@ -886,31 +890,6 @@ struct HubView: View {
         }
     }
 
-    /// Facebook Marketplace offers that wait for an answer (docs/15-selling.md, Facebook Marketplace).
-    @ViewBuilder private var offersBox: some View {
-        let offers = store.pendingFBOffers
-        if !offers.isEmpty {
-            DetailBox(title: "Offers on Facebook Marketplace") {
-                ForEach(offers) { o in
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack {
-                            Text(o.itemName).font(.subheadline.weight(.semibold)).lineLimit(1)
-                            Spacer()
-                            Text(money(o.offer)).font(.subheadline.monospaced()).foregroundStyle(Theme.green)
-                        }
-                        Text("\(o.buyer) offers \(Int(o.offer / max(o.listPrice, 0.01) * 100))% of your \(money(o.listPrice)). Meetup \(o.meetupDay == store.day ? "today" : "on day \(o.meetupDay + 1)") ·\u{00A0}1 hour ·\u{00A0}cash.")
-                            .font(.caption).foregroundStyle(Theme.muted)
-                        HStack {
-                            Button("Accept") { store.acceptFBOffer(o.id) }.buttonStyle(PillStyle(prominent: true))
-                            Button("Decline") { store.declineFBOffer(o.id) }.buttonStyle(PillStyle())
-                        }
-                    }
-                    .padding(.vertical, 4)
-                }
-            }
-        }
-    }
-
     private var timeActions: some View {
         // Today: what the player can do with time today, then the rest of today's calendar (docs/08-ui-direction.md).
         DetailBox(title: "Today") {
@@ -1079,17 +1058,29 @@ struct HubView: View {
 
     private var endDayBar: some View {
         let block = store.endDayBlock
+        let waiting = store.inboxSummary.mustAnswer
         return VStack(spacing: 4) {
             // The owner's shift at the store comes first (Model/StoreShift.swift).
             if let block { Text(block).font(.caption).foregroundStyle(Theme.orange) }
-            Button(action: startNight) {
-                Text("End Day \(store.day + 1)")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
+            HStack(spacing: 8) {
+                // Items that need an answer before the day ends. The count opens the Inbox. It never blocks End Day.
+                if waiting > 0 {
+                    ZoomLink(to: .inbox) {
+                        Label("\(waiting) waiting", systemImage: "tray.full").lineLimit(1).fixedSize()
+                    }
+                    .buttonStyle(PillStyle())
+                    .tint(Theme.orange)
+                    .accessibilityIdentifier("endDayWaiting")
+                }
+                Button(action: startNight) {
+                    Text("End Day \(store.day + 1)")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                }
+                .primaryButton()
+                .controlSize(.large)
+                .disabled(block != nil || night != nil)
             }
-            .primaryButton()
-            .controlSize(.large)
-            .disabled(block != nil || night != nil)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)

@@ -10,33 +10,45 @@ struct FavorsBox: View {
         if !open.isEmpty {
             DetailBox(title: "Favors · \(open.count)") {
                 ForEach(open) { f in
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack(alignment: .top) {
-                            Image(systemName: "hand.raised").foregroundStyle(Theme.cyan)
-                            Text(store.favorText(f)).font(.subheadline)
-                        }
-                        Text(f.state == .offered ? "Answer by day \(f.dueDay + 1)" : "Do it by day \(f.dueDay + 1)")
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(f.dueDay - store.day <= 1 ? Theme.orange : Theme.muted)
-                        if f.state == .offered {
-                            AdaptiveRow(spacing: 8) {
-                                Button("Yes") { result = store.answerFavor(f.id, yes: true) }
-                                    .buttonStyle(PillStyle(prominent: true))
-                                    .tint(Theme.green)
-                                Button("No") { result = store.answerFavor(f.id, yes: false) }
-                                    .buttonStyle(PillStyle())
-                            }
-                        } else {
-                            action(f)
-                        }
-                    }
-                    .padding(.vertical, 4)
+                    FavorRow(favor: f, result: $result)
                 }
                 Text("A favor done in time gives +6 and an owed favor. Saying no is safe. A yes that you do not do costs 8.")
                     .font(.caption).foregroundStyle(Theme.muted)
                 if let result, !result.isEmpty { Text(result).font(.caption).foregroundStyle(Theme.cyan) }
             }
         }
+    }
+}
+
+/// One favor: the ask, its last day, and the buttons. FavorsBox and the Inbox show it.
+struct FavorRow: View {
+    @Environment(GameStore.self) private var store
+    let favor: Favor
+    @Binding var result: String?
+
+    var body: some View {
+        let f = favor
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .top) {
+                Image(systemName: "hand.raised").foregroundStyle(Theme.cyan)
+                Text(store.favorText(f)).font(.subheadline)
+            }
+            Text(f.state == .offered ? "Answer by day \(f.dueDay + 1)" : "Do it by day \(f.dueDay + 1)")
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(f.dueDay - store.day <= 1 ? Theme.orange : Theme.muted)
+            if f.state == .offered {
+                AdaptiveRow(spacing: 8) {
+                    Button("Yes") { result = store.answerFavor(f.id, yes: true) }
+                        .buttonStyle(PillStyle(prominent: true))
+                        .tint(Theme.green)
+                    Button("No") { result = store.answerFavor(f.id, yes: false) }
+                        .buttonStyle(PillStyle())
+                }
+            } else {
+                action(f)
+            }
+        }
+        .padding(.vertical, 4)
     }
 
     @ViewBuilder

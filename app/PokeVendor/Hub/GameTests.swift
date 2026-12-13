@@ -159,6 +159,7 @@ final class GameTests {
         timed("backRoom", backRoom)
         timed("tcgPayout", tcgPayout)
         timed("storeUpgrades", storeUpgrades)
+        timed("inbox", inbox)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
         print("TEST TIMES (ms/checks): " + times.joined(separator: ", "))
@@ -3363,6 +3364,94 @@ final class GameTests {
         check(!fixed.contains { store.canRemoveListing($0) }, "a listing stayed up")
         check(store.card(cards[3].id)?.status != nil, "a running eBay auction came down")
         check(!store.data.fbOffers.contains { fixed.contains($0.itemID) }, "an offer outlived its listing")
+    }
+
+    // MARK: - The Inbox (docs/69-ui-audit.md, problem 1)
+
+    /// The Inbox lists an offer, a store ask, a listing that ends soon, an order to ship from the unit, and a held PSA
+    /// bill. Handling one removes it. The summary counts the items that need an answer and the store work.
+    private func inbox() {
+        fresh()
+        func has(_ prefix: String) -> InboxItem? { store.inboxItems().first { $0.id.hasPrefix(prefix) } }
+        for print in prismatic.filter({ ($0.market ?? 0) > 5 }).prefix(3) { store.addTestCard(print) }
+        let cards = Array(store.data.raw.suffix(3))
+        guard cards.count == 3 else { return check(false, "the inbox test has no cards") }
+        let today = store.day
+
+        // An eBay offer: it lists with its last day, and a decline removes it.
+        store.list([cards[0].id], channel: .ebay, price: { _ in 20 }, auctionDays: nil, insured: false)
+        let offer = BestOffer(itemID: cards[0].id, itemName: "Test card", buyer: "Sam", amount: 10, listPrice: 20, day: today, ceiling: 15)
+        store.data.bestOffers.append(offer)
+        let item = has("bo-")
+        check(item?.section == .offers && item?.mustAnswer == true, "the inbox did not list the eBay offer")
+        check(item?.lastDay == today + Balance.offerDays, "the offer has the wrong last day")
+        check(store.inboxSummary.mustAnswer >= 1, "the offer is not in the must-answer count")
+        store.declineBestOffer(offer.id)
+        check(has("bo-") == nil, "a declined offer stayed in the inbox")
+
+        // A Facebook offer.
+        store.data.fbOffers.append(FBOffer(itemID: cards[0].id, itemName: "Test card", buyer: "Mia", offer: 12, listPrice: 20, day: today,
+                                           meetupDay: today, sealed: false))
+        check(has("fb-")?.when == "tomorrow" || has("fb-")?.when == "by day \(today + Balance.fbOfferDays + 1)",
+              "the Facebook offer has no deadline text")
+        let fb = store.data.fbOffers[0]
+        store.acceptFBOffer(fb.id)
+        check(has("fb-") == nil, "an accepted Facebook offer stayed in the inbox")
+
+        // A listing that ends today shows. A listing with weeks left does not. Taking it down removes the row.
+        if let i = store.data.raw.firstIndex(where: { $0.id == cards[1].id }) {
+            store.data.raw[i].status = .listed(Listing(channel: .ebay, price: 20, dayListed: today - Balance.listingDays + 1, insured: false))
+        }
+        if let i = store.data.raw.firstIndex(where: { $0.id == cards[2].id }) {
+            store.data.raw[i].status = .listed(Listing(channel: .ebay, price: 20, dayListed: today, insured: false))
+        }
+        let ends = has("listings-")
+        check(ends?.when == "today" && ends?.title.hasPrefix("1 listing") == true, "the inbox did not list the one listing that ends today")
+        check(!store.inboxItems().contains { $0.id == "listings-\(today + Balance.listingDays - 1)" }, "a fresh listing is in the inbox")
+        store.removeListing(cards[1].id)
+        check(has("listings-") == nil, "a listing that came down stayed in the inbox")
+        // A running eBay auction counts by its last night.
+        if let i = store.data.raw.firstIndex(where: { $0.id == cards[2].id }) {
+            store.data.raw[i].status = .listed(Listing(channel: .ebayAuction, price: 20, dayListed: today, auctionEndDay: today + 2, insured: false))
+        }
+        check(has("listings-")?.lastDay == today + 1, "an auction that ends in 2 days has the wrong last day")
+
+        // A sold order in the storage unit: it lists, and a visit ships it.
+        store.data.raw.removeAll()
+        store.addTestCard(prismatic.first { ($0.market ?? 0) > 5 } ?? prismatic[0])
+        guard let stored = store.data.raw.last?.id else { return check(false, "the inbox test has no card for the unit") }
+        check(store.rentStorage(.small), "the inbox test could not rent a unit")
+        if let i = store.data.raw.firstIndex(where: { $0.id == stored }) {
+            store.data.raw[i].status = .shipFromStorage(due: today + 1, refund: 5, channel: .ebay)
+        }
+        let ship = has("ship-unit")
+        check(ship?.section == .shipping && ship?.mustAnswer == true && ship?.lastDay == today + 1, "the inbox did not list the order to ship from the unit")
+        GameStore.noCarBreakIn = true
+        defer { GameStore.noCarBreakIn = false }
+        check(store.visitStorage(), "the inbox test could not visit the unit")
+        check(has("ship-unit") == nil, "a shipped order stayed in the inbox")
+
+        // A store ask counts as store work on the Buying tab. An ask that is gone leaves the inbox.
+        openTestStore()
+        check(store.inboxSummary.storeBuying == 0, "the store has an ask before the test adds one")
+        let ask = ProductAsk(productID: "565630", day: store.day)
+        store.data.cardStore?.polls = StorePolls(poll: nil, asks: [ask])
+        let askItem = has("ask-")
+        check(askItem?.area == .buying && askItem?.mustAnswer == true && askItem?.lastDay == ask.deadline, "the inbox did not list the store ask")
+        check(store.inboxSummary.storeBuying == 1 && store.inboxSummary.store >= 1, "the store ask is not in the store count")
+        store.data.cardStore?.polls = StorePolls(poll: nil, asks: [])
+        check(has("ask-") == nil, "a filled ask stayed in the inbox")
+
+        // A hold that ends today is store work on the Today tab, and it is not a must-answer item.
+        let hold = StoreHold(itemID: UUID(), name: "Test hold", customer: "Ann", price: 50, deposit: 10, dueDay: store.day, backDay: nil)
+        store.updateBusiness { $0.holds = [hold] }
+        check(has("hold-")?.area == .today && has("hold-")?.mustAnswer == false, "the inbox did not list the hold as store work")
+        store.updateBusiness { $0.holds = nil }
+        check(has("hold-") == nil, "an ended hold stayed in the inbox")
+
+        // A held PSA bill: Pay clears it.
+        store.data.gradingBills.append(GradingBill(id: UUID(), company: .psa, tier: "Express", cards: 1, amount: 25, dueDay: today, held: true))
+        check(has("bill-")?.mustAnswer == true, "the inbox did not list the held PSA bill")
     }
 
     // MARK: - Paying PSA (docs/10-grading.md, Paying PSA)

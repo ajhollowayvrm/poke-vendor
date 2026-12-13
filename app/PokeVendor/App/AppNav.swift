@@ -35,6 +35,8 @@ enum AppRoute: Hashable {
     case market
     case goals
     case messages
+    /// Everything that waits for the player (Hub/InboxView.swift).
+    case inbox
     case vending
     case masterSet(String)
     case pokemonBinder(Int)
@@ -312,6 +314,7 @@ private func destination(_ route: AppRoute) -> some View {
         case .vending: VendingView()
         case .goals: GoalsView()
         case .messages: MessagesView()
+        case .inbox: InboxView()
         case .buy: BuyView()
         case .buyLocal: BuyView(local: true)
         case .social: SocialHubView()

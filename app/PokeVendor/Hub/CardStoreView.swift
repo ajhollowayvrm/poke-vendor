@@ -5,6 +5,7 @@ import SwiftUI
 struct CardStoreView: View {
     @Environment(GameStore.self) private var store
     @Environment(AppNav.self) private var nav
+    @Environment(\.dynamicTypeSize) private var dynamicType
     @State private var name = ""
     @State private var signing: StoreLocation?
     /// Take an investor at the lease (Model/StoreOpening.swift).
@@ -46,10 +47,12 @@ struct CardStoreView: View {
                     }
                     rentBanner(s)
                     if store.pendingDecision != nil { DecisionCard() }
+                    let inbox = store.inboxSummary
                     Picker("Section", selection: $tab) {
                         ForEach(StoreTab.allCases, id: \.self) { t in Text(t.rawValue).tag(t) }
                     }
                     .adaptiveSegmented()
+                    .overlay { tabBadges(inbox) }
                     switch tab {
                     case .today:
                         if store.openingInProgress { OpeningBox() }
@@ -65,6 +68,13 @@ struct CardStoreView: View {
                         pricesBox(s)
                         bulkBox(s)
                     case .buying:
+                        if inbox.storeBuying > 0 {
+                            ZoomLink(to: .setPoll) {
+                                ChevronRow(icon: "questionmark.bubble", title: "\(inbox.storeBuying) counter ask\(inbox.storeBuying == 1 ? "" : "s")",
+                                           detail: "Customers asked for a product. Fill it, or lose a little loyalty.", accent: true)
+                            }
+                            .buttonStyle(RowPressStyle())
+                        }
                         buylistBox(s)
                         StoreCreditBox()
                         StoreSealedBuylistBox()
@@ -125,6 +135,30 @@ struct CardStoreView: View {
             } else {
                 Text("The landlord gives back the deposit. The money in the business account comes to you. Your stock comes home tomorrow. The fixtures stay with the building.")
             }
+        }
+    }
+
+    /// A count on each tab that has work. The tabs are equal parts of the picker, so each badge sits at its tab's corner.
+    @ViewBuilder private func tabBadges(_ inbox: InboxSummary) -> some View {
+        if !dynamicType.isAccessibilitySize {
+            let counts: [StoreTab: Int] = [.today: inbox.storeToday, .buying: inbox.storeBuying,
+                                           .staff: store.staff.isEmpty ? store.candidates.count : 0]
+            HStack(spacing: 0) {
+                ForEach(StoreTab.allCases, id: \.self) { t in
+                    Color.clear.overlay(alignment: .topTrailing) {
+                        if let n = counts[t], n > 0 {
+                            Text("\(n)")
+                                .font(.caption2.bold().monospacedDigit())
+                                .foregroundStyle(.black)
+                                .padding(.horizontal, 5)
+                                .background(Theme.orange, in: Capsule())
+                                .offset(x: -2, y: -6)
+                                .accessibilityLabel("\(n) waiting")
+                        }
+                    }
+                }
+            }
+            .allowsHitTesting(false)
         }
     }
 

@@ -1,0 +1,211 @@
+import Foundation
+
+// The Inbox (docs/69-ui-audit.md, problem 1). One list of what needs the player now. The hub badge, the Inbox screen,
+// the store tab badges, and the End Day count all read `inboxItems()`.
+
+/// One thing that waits for the player.
+struct InboxItem: Identifiable, Hashable {
+    enum Section: Int, CaseIterable {
+        case offers, messages, favors, shipping, bills, store, listings, shows
+
+        var title: String {
+            switch self {
+            case .offers: "Offers"
+            case .messages: "Messages"
+            case .favors: "Favors and callouts"
+            case .shipping: "To ship"
+            case .bills: "Bills"
+            case .store: "Your store"
+            case .listings: "Listings that end soon"
+            case .shows: "Card shows"
+            }
+        }
+    }
+
+    /// The tab of the store screen that the item belongs to.
+    enum StoreArea: String { case today, buying }
+
+    /// What the row shows and how the player acts on it. The first six act in place. The last opens a screen.
+    enum Kind: Hashable {
+        case bestOffer(UUID)
+        case fbOffer(UUID)
+        case message(UUID)
+        case favor(UUID)
+        case gradingBill(UUID)
+        case show(UUID)
+        case lot(UUID)
+        case open(AppRoute, button: String)
+    }
+
+    let id: String
+    let section: Section
+    let kind: Kind
+    let title: String
+    let detail: String
+    /// The last day to act, or nil when the item has no day.
+    let lastDay: Int?
+    /// The deadline in words: "today", "tomorrow", or "by day 5". Empty when the item has no day.
+    let when: String
+    /// The item needs an answer, or a consequence follows. The End Day count uses these.
+    let mustAnswer: Bool
+    /// Set for store work. The store tile and the store tab badges use it.
+    let area: StoreArea?
+}
+
+/// The counts that the badges read.
+struct InboxSummary: Equatable {
+    var total = 0
+    var mustAnswer = 0
+    var store = 0
+    var storeToday = 0
+    var storeBuying = 0
+}
+
+@MainActor
+extension GameStore {
+    /// The deadline in words. `lastDay` is the last day the player can still act.
+    static func inboxWhen(_ lastDay: Int, today: Int) -> String {
+        lastDay <= today ? "today" : lastDay == today + 1 ? "tomorrow" : "by day \(lastDay + 1)"
+    }
+
+    /// Everything that waits for the player, in section order, the soonest deadline first in each section.
+    func inboxItems() -> [InboxItem] {
+        let today = data.day
+        var out: [InboxItem] = []
+        func add(_ id: String, _ section: InboxItem.Section, _ kind: InboxItem.Kind, title: String, detail: String, lastDay: Int?,
+                 must: Bool, area: InboxItem.StoreArea? = nil) {
+            out.append(InboxItem(id: id, section: section, kind: kind, title: title, detail: detail, lastDay: lastDay,
+                                 when: lastDay.map { Self.inboxWhen($0, today: today) } ?? "", mustAnswer: must, area: area))
+        }
+
+        // Offers on eBay and on Facebook Marketplace.
+        for o in pendingBestOffers {
+            add("bo-\(o.id)", .offers, .bestOffer(o.id), title: "\(o.itemName) · \(money(o.amount))",
+                detail: "\(o.buyer) offers \(Int(o.amount / max(o.listPrice, 0.01) * 100))% of your \(money(o.listPrice)).",
+                lastDay: o.day + Balance.offerDays, must: true)
+        }
+        for o in pendingFBOffers {
+            add("fb-\(o.id)", .offers, .fbOffer(o.id), title: "\(o.itemName) · \(money(o.offer))",
+                detail: "\(o.buyer) offers \(Int(o.offer / max(o.listPrice, 0.01) * 100))% of your \(money(o.listPrice)).",
+                lastDay: o.day + Balance.fbOfferDays, must: true)
+        }
+
+        for m in openMessages {
+            add("msg-\(m.id)", .messages, .message(m.id), title: m.sender, detail: m.text, lastDay: m.expiresDay, must: true)
+        }
+
+        for f in openFavors {
+            add("favor-\(f.id)", .favors, .favor(f.id), title: f.kind.label, detail: favorText(f), lastDay: f.dueDay, must: true)
+        }
+        for c in openCallouts where !c.acknowledged {
+            add("callout-\(c.id)", .favors, .open(.callouts, button: "Answer"), title: "\(name(of: c.accuser)) called you out",
+                detail: "Heat \(Int(c.heat)). Answer it.", lastDay: nil, must: true)
+        }
+
+        // Orders that must ship. A late order costs a refund and seller rating.
+        let rip = ordersToShip
+        if !rip.isEmpty {
+            let last = rip.map { shipByDay($0) }.min() ?? today
+            add("ship-rip", .shipping, .open(.shipQueue, button: "Ship"),
+                title: "\(rip.count) Rip & Ship order\(rip.count == 1 ? "" : "s")",
+                detail: last < today ? "Late. A buyer can call it out." : "Ship it, or a buyer can call it out.", lastDay: last, must: true)
+        }
+        var unitDue: [Int] = []
+        var listingGroups: [Int: (count: Int, tab: InventoryTab)] = [:]
+        // The last day that an auction or a listing still runs. End Day ends it after that day.
+        func noteListing(_ status: ItemStatus?, tab: InventoryTab) {
+            switch status {
+            case .shipFromStorage(let due, _, _)?: unitDue.append(due)
+            case .listed(let l)?:
+                let last = l.auctionEndDay.map { $0 - 1 } ?? (l.dayListed + Balance.listingDays - 1)
+                guard last - today <= 2 else { return }
+                listingGroups[max(last, today), default: (0, tab)].count += 1
+            default: break
+            }
+        }
+        for item in data.sealed { noteListing(item.status, tab: .sealed) }
+        for card in data.raw { noteListing(card.status, tab: .raw) }
+        for card in data.slabs { noteListing(card.status, tab: .slabs) }
+        if let due = unitDue.min() {
+            add("ship-unit", .shipping, .open(.storage, button: "Ship"),
+                title: "\(unitDue.count) order\(unitDue.count == 1 ? "" : "s") to ship from your storage unit",
+                detail: "Visit the unit to ship. If you are late, the buyer cancels and you pay the money back.", lastDay: due, must: true)
+        }
+
+        for bill in gradingBills where bill.held {
+            add("bill-\(bill.id)", .bills, .gradingBill(bill.id), title: "\(bill.company.rawValue) bill · \(money(bill.amount))",
+                detail: "\(bill.company.rawValue) holds \(bill.cards) card\(bill.cards == 1 ? "" : "s") until you pay.", lastDay: nil, must: true)
+        }
+
+        // The store: orders, holds, asks, pulls, and the poll.
+        if data.cardStore != nil {
+            for o in specialOrders where orderMatch(o) == nil {
+                add("order-\(o.id)", .store, .open(.cardStore, button: "Open"), title: "Find a \(o.print.name) for \(o.customer)",
+                    detail: "They paid a \(money(o.deposit)) deposit. If you do not find it, you refund the deposit and lose loyalty.",
+                    lastDay: o.dueDay, must: true, area: .today)
+            }
+            for h in storeHolds where h.dueDay <= today + 1 {
+                add("hold-\(h.id)", .store, .open(.cardStore, button: "Open"), title: "Hold for \(h.customer) ends",
+                    detail: "\(h.name). If the customer does not come, you keep the \(money(h.deposit)) deposit.",
+                    lastDay: h.dueDay, must: false, area: .today)
+            }
+            for p in pulls where p.nextDay <= today + 1 {
+                add("pull-\(p.id)", .store, .open(.cardStore, button: "Open"), title: "Pull box pickup: \(p.name)",
+                    detail: "\(contact(p.contactID)?.name ?? "A regular") comes for it. Have one in stock, or they leave.",
+                    lastDay: p.nextDay, must: p.nextDay <= today, area: .today)
+            }
+            let polls = storePolls
+            for a in polls.asks {
+                add("ask-\(a.id)", .store, .open(.setPoll, button: "Open"),
+                    title: "A customer asked for the \(SetLibrary.product(a.productID)?.name ?? "product")",
+                    detail: "If nobody fills the ask, you lose a little loyalty.", lastDay: a.deadline, must: true, area: .buying)
+            }
+            if let poll = polls.poll, poll.endDay - today <= 1, today <= poll.endDay {
+                add("poll", .store, .open(.setPoll, button: "Open"), title: "The set poll ends",
+                    detail: "\(poll.total) vote\(poll.total == 1 ? "" : "s") so far. Put the top set on the floor for loyalty.",
+                    lastDay: poll.endDay - 1, must: false, area: .today)
+            }
+        }
+
+        // Listings that end within 2 days. One row for each end day.
+        for (last, g) in listingGroups.sorted(by: { $0.key < $1.key }) {
+            add("listings-\(last)", .listings, .open(.inventoryFiltered(g.tab, .listed), button: "Open"),
+                title: "\(g.count) listing\(g.count == 1 ? "" : "s") end", detail: "With no sale, the item comes back to Inventory.",
+                lastDay: last, must: false)
+        }
+        for lot in data.lots {
+            let last = lot.dayListed + Balance.listingDays - 1
+            guard last - today <= 2 else { continue }
+            add("lot-\(lot.id)", .listings, .lot(lot.id), title: "\(lot.name) ends", detail: "On \(lot.channel.rawValue).",
+                lastDay: max(last, today), must: false)
+        }
+
+        // The next card show, while its booking is open and closes soon.
+        if let show = upcomingShows.first(where: { !$0.booked && $0.lastBookingDay >= today }), show.lastBookingDay - today <= 7 {
+            add("show-\(show.id)", .shows, .show(show.id), title: "Book a table at \(show.name)",
+                detail: "\(money(show.tableFee)) for the table. Booking closes \(Self.inboxWhen(show.lastBookingDay, today: today)).",
+                lastDay: show.lastBookingDay, must: false)
+        }
+
+        // Section order first, then the soonest deadline. An item with no day goes last in its section.
+        return out.enumerated().sorted { a, b in
+            if a.element.section != b.element.section { return a.element.section.rawValue < b.element.section.rawValue }
+            let x = a.element.lastDay ?? Int.max, y = b.element.lastDay ?? Int.max
+            return x != y ? x < y : a.offset < b.offset
+        }.map(\.element)
+    }
+
+    /// The counts for the badges. One pass over the list.
+    var inboxSummary: InboxSummary {
+        var s = InboxSummary()
+        for item in inboxItems() {
+            s.total += 1
+            if item.mustAnswer { s.mustAnswer += 1 }
+            if let area = item.area {
+                s.store += 1
+                if area == .today { s.storeToday += 1 } else { s.storeBuying += 1 }
+            }
+        }
+        return s
+    }
+}

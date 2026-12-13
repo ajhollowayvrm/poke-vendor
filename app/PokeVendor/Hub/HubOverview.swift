@@ -79,12 +79,12 @@ struct QuickTiles: View {
     private var tileWidth: CGFloat { size.isAccessibilitySize ? 104 : 78 }
 
     var body: some View {
+        let inbox = store.inboxSummary
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 tile("Go", "car", to: .go)
-                tile("Messages", "bubble.left.and.text.bubble.right",
-                     to: .messages, attention: store.unreadMessages > 0, badge: store.unreadMessages)
-                tile("Store", "storefront", to: .cardStore)
+                tile("Inbox", "tray", to: .inbox, attention: inbox.mustAnswer > 0, badge: inbox.total)
+                tile("Store", "storefront", to: .cardStore, badge: inbox.store)
                 tile("Buy", "cart", to: .buy)
                 ActionTile(title: "Bills", icon: "doc.text", action: showBills).frame(width: tileWidth)
                 if store.hubMover == nil {
@@ -124,7 +124,7 @@ struct QuickTiles: View {
                         .padding(.vertical, 2)
                         .background(Theme.orange, in: Capsule())
                         .padding(4)
-                        .accessibilityLabel("\(badge) unread")
+                        .accessibilityLabel("\(badge) waiting")
                 }
             }
     }

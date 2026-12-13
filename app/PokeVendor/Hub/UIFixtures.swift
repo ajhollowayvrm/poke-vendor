@@ -78,6 +78,24 @@ enum UIFixtures {
             store.data.bestOffers.append(BestOffer(itemID: first, itemName: card.print.name, buyer: "Sam", amount: card.market * 0.7,
                                                    listPrice: card.market, day: store.day, ceiling: card.market * 0.9))
         }
+        // The Inbox: an eBay offer and a Facebook offer on listed cards, and a listing that ends tomorrow.
+        let offered = SetLibrary.set("prismatic-evolutions").prints.filter { ($0.market ?? 0) > 5 && ($0.market ?? 0) < 60 }.prefix(3)
+        for p in offered { store.addTestCard(p) }
+        let listedCards = Array(store.data.raw.suffix(offered.count))
+        if listedCards.count == 3 {
+            for (k, c) in listedCards.enumerated() {
+                guard let i = store.data.raw.firstIndex(where: { $0.id == c.id }) else { continue }
+                let channel: Listing.Channel = k == 1 ? .facebook : .ebay
+                let day = k == 2 ? store.day - Balance.listingDays + 2 : store.day
+                store.data.raw[i].status = .listed(Listing(channel: channel, price: c.market, dayListed: day, insured: false))
+            }
+            store.data.bestOffers.append(BestOffer(itemID: listedCards[0].id, itemName: listedCards[0].print.name, buyer: "Alyssa",
+                                                   amount: listedCards[0].market * 0.75, listPrice: listedCards[0].market, day: store.day,
+                                                   ceiling: listedCards[0].market * 0.9))
+            store.data.fbOffers.append(FBOffer(itemID: listedCards[1].id, itemName: listedCards[1].print.name, buyer: "Ben",
+                                               offer: listedCards[1].market * 0.8, listPrice: listedCards[1].market, day: store.day,
+                                               meetupDay: store.day + 1, sealed: false))
+        }
         _ = store.testCallout(.greed, truth: true, receipts: true, heat: 0.5)
         haul = CampHaul(store: .target, items: Array(Market.shelf(.castle, day: store.day).prefix(2)))
         store.buyMachine()
@@ -108,6 +126,9 @@ enum UIFixtures {
         store.testOpenCardStore(.mainStreet, term: 6)
         store.openBusinessAccount(storeName: "Test Cards", contribution: 3_000)
         store.setClerk(true)
+        // A counter ask, so the Inbox and the store tab badges have store work.
+        let today = store.day
+        store.data.cardStore?.polls = StorePolls(poll: nil, asks: [ProductAsk(productID: "565630", day: today)])
         let pick = store.stockable
         // One loose pack and one product that breaks into packs, so the shelf Break dialog can open.
         let product = pick.sealed.first { !$0.isLoosePack && !$0.isCase && store.breakRefusal($0) == nil }
@@ -490,6 +511,7 @@ enum UIFixtures {
         case "market": return [.market]
         case "goals": return [.goals]
         case "messages": return [.messages]
+        case "inbox": return [.inbox]
         case "vending": return [.vending]
         case "masterSet": return [.inventory(.sealed), .masterSet("prismatic-evolutions")]
         case "pokemonBinder": return [.inventory(.sealed), .pokemonBinder(25)]

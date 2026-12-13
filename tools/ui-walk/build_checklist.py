@@ -59,7 +59,7 @@ for n, case, st in [
     ("wholesale", "case .wholesale", "Rich save"), ("chainSites", "case .chainSites", "Rich save"),
     ("caseSplits", "case .caseSplits", "Rich save with a split invite"), ("supplies", "case .supplies", "Rich save"),
     ("loans", "case .loans", "Rich save"), ("market", "case .market", "Rich save"), ("goals", "case .goals", "Rich save"),
-    ("messages", "case .messages", "Rich save with three messages"), ("vending", "case .vending", "Rich save with one machine"),
+    ("messages", "case .messages", "Rich save with three messages"), ("inbox", "case .inbox", "Rich save with messages, offers, and a listing that ends soon"), ("vending", "case .vending", "Rich save with one machine"),
     ("shipQueue", "case .shipQueue", "Rich save"), ("callouts", "case .callouts", "Rich save"), ("auctions", "case .auctions", "Rich save"),
     ("storage", "case .storage", "Rich save"), ("go", "case .go", "Rich save"), ("rentals", "case .rentals", "Rich save"),
     ("car", "case .car", "Rich save with a used car"), ("bank", "case .bank", "Rich save"),
@@ -367,7 +367,7 @@ state("state-show-watch-table", "Show vendor table with a Watch their table favo
       "A regional show, one dealer table, and a favor to watch it", ["-uifx", "rich", "-uishow", "vendorfavor"], wait=4)
 
 # --- Large text pass (accessibility L) ---
-for n in ["wallet", "social", "buy", "settings", "go", "calendar", "job", "upgrades", "bank", "car", "market", "messages"]:
+for n in ["wallet", "social", "buy", "settings", "go", "calendar", "job", "upgrades", "bank", "car", "market", "messages", "inbox"]:
     add(f"large-{n}", "large", "large", f"{n} at large text", NAV, f"case .{n}", "Rich save, Accessibility L text",
         ["-uifx", "rich", "-uiroute", n], large=True)
 add("large-inventory", "large", "large", "inventory at large text", NAV, "case .inventory(let tab)", "Rich save, Accessibility L text",

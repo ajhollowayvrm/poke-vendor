@@ -52,7 +52,7 @@ struct MessagesView: View {
     }
 }
 
-private struct MessageCard: View {
+struct MessageCard: View {
     @Environment(GameStore.self) private var store
     let message: DirectMessage
     @State private var result: String?
