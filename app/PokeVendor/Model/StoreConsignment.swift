@@ -56,6 +56,8 @@ extension GameStore {
         s.growth = g
         data.cardStore = s
         bizLedger(-payout, .sale, "Consignment payout for a stolen card · \(s.name)")
+        // The payout is owed. The business account cannot go below zero, so the player's own cash covers the gap (A2).
+        if let line = coverBusinessDeficit(storeName: s.name) { log(line) }
         return payout
     }
 

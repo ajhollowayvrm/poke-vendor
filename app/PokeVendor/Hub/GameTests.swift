@@ -1130,6 +1130,73 @@ final class GameTests {
     /// docs/71-financial-audit.md, Group A. Each part has the worked example of its row.
     private func auditMoney() {
         auditMonthNet()
+        auditLease()
+    }
+
+    /// A2, A3, A13: a close or an eviction keeps a negative business balance, the deposit back is not income, and the
+    /// landlord discount lowers the first rent, the deposit, and the cost to sign.
+    private func auditLease() {
+        let print = prismatic[0]
+        func give(_ deposit: Double) {
+            let order = SpecialOrder(customer: "Ann", contactID: nil, print: print, slug: "prismatic-evolutions", price: 100, deposit: deposit,
+                                     dueDay: store.day + 7)
+            store.updateBusiness { $0.orders = [order] }
+        }
+        // A2: an eviction refunds $150 of deposits from a business account with $100. The player's own cash covers $50.
+        fresh()
+        openTestStore()
+        store.data.businessCash = 100
+        give(150)
+        var own = store.personalCash
+        store.closeStore(evicted: true)
+        check(store.cardStore == nil && abs(own - 50 - store.personalCash) < 0.01, "A2: the $50 that the deposits took below zero did not come from the player's own cash: \(money(own - store.personalCash))")
+        check(store.data.debt.collections.isEmpty && store.data.businessCash == nil, "A2: a covered deficit still made a debt, or the account stayed open")
+        // With $10 of own cash, the rest ($40) becomes a debt in collections.
+        fresh()
+        openTestStore()
+        store.data.businessCash = 100
+        give(150)
+        store.data.cash = 10
+        store.closeStore(evicted: true)
+        check(abs(store.data.cash) < 0.01 && abs((store.data.debt.collections.first?.balance ?? 0) - 40) < 0.01,
+              "A2: a deficit that the own cash could not cover was not a $40 debt (\(store.data.debt.collections.map(\.balance)))")
+        // A close with a buyout checks the buyout after the deposit refunds.
+        fresh()
+        openTestStore()
+        guard let s = store.cardStore else { return check(false, "A2: the test store did not open") }
+        let buyout = store.leaseBuyout(s)
+        check(buyout > 0, "A2: the test lease has no buyout")
+        give(150)
+        store.data.businessCash = buyout
+        own = store.personalCash
+        store.closeStore()
+        check(store.cardStore != nil && abs(store.businessCash - buyout) < 0.01, "A2: a close went through when the deposits left too little for the buyout")
+        store.data.businessCash = buyout + 150
+        store.closeStore()
+        check(store.cardStore == nil && abs(store.personalCash - own) < 0.01, "A2: a close that the account could pay moved own cash")
+
+        // A3: the deposit comes back with no tax. A free close at the end of the term gives it back.
+        fresh()
+        openTestStore()
+        let day = store.day
+        store.data.cardStore?.lease?.endDay = day
+        let profit = store.taxableProfit(from: 0, to: day + 1)
+        store.closeStore()
+        check(store.cardStore == nil && abs(store.taxableProfit(from: 0, to: day + 1) - profit) < 0.01,
+              "A3: the deposit back changed the taxable profit by \(money(store.taxableProfit(from: 0, to: day + 1) - profit))")
+
+        // A13: a landlord cut of 15% lowers the first rent, the deposit, and the cost to sign.
+        fresh()
+        store.data.perks.landlordCut = Balance.landlordCutGood
+        let cash = store.personalCash
+        openTestStore()
+        let rent = (StoreLocation.stripMall.rent(term: 6) * (1 - Balance.landlordCutGood)).rounded()
+        let first = store.data.ledger.first { $0.label.hasPrefix("First rent") }?.amount ?? 0
+        let deposit = store.data.ledger.first { $0.label.hasPrefix("Security deposit") }?.amount ?? 0
+        check(abs(first + rent) < 0.01 && abs(deposit + rent) < 0.01 && store.cardStore?.deposit == rent,
+              "A13: the first rent is \(money(-first)) and the deposit \(money(-deposit)), not \(money(rent))")
+        check(abs(cash + 50_000 + 5_000 - store.personalCash - (rent * 2 + StoreLocation.stripMall.buildout) - 20_000) < 0.01,
+              "A13: the cost to sign did not take the discount")
     }
 
     /// A1, A6, A7: the month net takes off the cost of goods and the card fees. The investor takes a share of that net, a

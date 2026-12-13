@@ -97,7 +97,7 @@ extension GameStore {
     }
 
     /// The player can close the store: the buyout, if any, must fit in cash.
-    var canCloseStore: Bool { data.cardStore.map { bizAfford(leaseBuyout($0)) } ?? false }
+    var canCloseStore: Bool { data.cardStore.map { bizAfford(leaseBuyout($0) + counterDepositsOwed) } ?? false }
 
     /// The rent of the next payment: the offered rent when the renewal comes first.
     func nextRentDue(_ s: CardStoreState) -> Double {

@@ -216,6 +216,12 @@ extension GameStore {
     /// Answers today's decision. `yes` is the first choice.
     func answerDecision(_ yes: Bool) {
         guard let d = pendingDecision, let s = data.cardStore else { return }
+        // A choice that the business account pays needs the money. With less, the decision stays open (docs/71-financial-audit.md, A2).
+        let cost: Double? = d.kind == .tradeDispute ? Balance.disputeRefund : d.kind == .leakyRoof ? Balance.roofFix : nil
+        if yes, let cost, !bizAfford(cost) {
+            log("The business account of \(s.name) cannot pay \(money(cost)). Move money into it, then answer again.")
+            return
+        }
         var line = ""
         switch d.kind {
         case .birthdayParty:

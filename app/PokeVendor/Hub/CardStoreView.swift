@@ -120,7 +120,7 @@ struct CardStoreView: View {
         .sheet(item: $gradeRequest) { GradeSheet(ids: $0.ids, fromStore: true) }
         .confirmationDialog("Sign the lease?", isPresented: Binding(isPresent: $signing),
                             titleVisibility: .visible, presenting: signing) { location in
-            Button("Sign for \(money(location.upfront(term: term) - (withInvestor ? store.investorMoney(location) : 0) + seed))") {
+            Button("Sign for \(money(store.leaseUpfront(location, term: term) - (withInvestor ? store.investorMoney(location) : 0) + seed))") {
                 store.signLease(location, term: term, name: name, investor: withInvestor, seed: seed)
             }
             Button("Cancel") {}
@@ -295,7 +295,7 @@ struct CardStoreView: View {
                     Text("The investor pays \(money(store.investorMoney(location))).").font(.caption2.monospacedDigit()).foregroundStyle(Theme.cyan)
                 }
                 Button { signing = location } label: {
-                    Text("Sign the lease ·\u{00A0}\(money(location.upfront(term: term) - (withInvestor ? store.investorMoney(location) : 0) + seed))").frame(maxWidth: .infinity)
+                    Text("Sign the lease ·\u{00A0}\(money(store.leaseUpfront(location, term: term) - (withInvestor ? store.investorMoney(location) : 0) + seed))").frame(maxWidth: .infinity)
                 }
                 .primaryButton()
                 .disabledWhy(store.canSignLease(location, term: term, investor: withInvestor, seed: seed) ? nil

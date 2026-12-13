@@ -350,8 +350,18 @@ extension GameStore {
     func canSignLease(_ location: StoreLocation, term: Int, investor: Bool = false, seed: Double = 0) -> Bool {
         data.cardStore == nil && storeRequirementsMet
             // The seed money moves into the business account as a transfer, so only cash can pay it.
-            && canAffordCash(location.upfront(term: term) - (investor ? investorMoney(location) : 0) + seed)
+            && canAffordCash(leaseUpfront(location, term: term) - (investor ? investorMoney(location) : 0) + seed)
     }
+
+    /// The rent that a new lease starts at. A landlord lead's cut comes off it (docs/71-financial-audit.md, A13).
+    func leaseRent(_ location: StoreLocation, term: Int) -> Double {
+        let rent = location.rent(term: term)
+        guard let cut = data.perks.landlordCut else { return rent }
+        return (rent * (1 - cut)).rounded()
+    }
+
+    /// The cash to sign: the first rent, the deposit, and the build-out. The cut of a landlord lead lowers both rents.
+    func leaseUpfront(_ location: StoreLocation, term: Int) -> Double { leaseRent(location, term: term) * 2 + location.buildout }
 
     /// Signs the lease for `term` periods of 28 days: the first rent, the deposit, and the build-out. The store opens
     /// after the build-out. The two game shops notice. The business account opens with the cost to sign and `seed`
@@ -365,7 +375,8 @@ extension GameStore {
     func signLease(_ location: StoreLocation, term: Int, name: String, investor: Bool = false, seed: Double = 0) {
         guard canSignLease(location, term: term, investor: investor, seed: seed) else { return }
         let title = leaseName(name)
-        let rent = location.rent(term: term)
+        let rent = leaseRent(location, term: term)
+        let cut = data.perks.landlordCut
         var state = CardStoreState(name: title, location: location, leaseDay: data.day,
                                    openDay: data.day + Balance.storeBuildDays, deposit: rent)
         // A new store starts unknown (Model/StoreBusiness.swift).
@@ -377,14 +388,13 @@ extension GameStore {
         if investor { business.investor = Investor(invested: investorPart, share: Balance.investorProfitShare) }
         state.business = business
         state.lease = StoreLease(periods: term, endDay: data.day + term * Balance.rentCycleDays, rent: rent)
-        // A landlord lead knew a space with less rent (Model/Introductions.swift).
-        if let cut = data.perks.landlordCut {
-            state.lease?.rent = (rent * (1 - cut)).rounded()
+        // A landlord lead knew a space with less rent (Model/Introductions.swift). It lowers the first rent and the deposit too.
+        if let cut {
             data.perks.landlordCut = nil
             log("Your landlord lead got you \(Int(cut * 100))% off the rent.")
         }
         data.cardStore = state
-        let contribution = location.upfront(term: term) - investorPart + seed
+        let contribution = rent * 2 + location.buildout - investorPart + seed
         openBusinessAccount(storeName: title, contribution: contribution)
         if investor { bizLedger(investorPart, .startingCapital, "Investor money · \(title)") }
         bizLedger(-rent, .storeRent, "First rent · \(title)")
@@ -408,7 +418,11 @@ extension GameStore {
     func closeStore(evicted: Bool = false) -> [String] {
         guard let s = data.cardStore else { return [] }
         let buyout = evicted ? 0 : leaseBuyout(s)
-        guard evicted || bizAfford(buyout) else { return ["The business account needs \(money(buyout)) to buy out the lease."] }
+        // The deposits of customers go back first, so the buyout must fit in what is left (docs/71-financial-audit.md, A2).
+        let deposits = counterDepositsOwed
+        guard evicted || bizAfford(buyout + deposits) else {
+            return ["The business account needs \(money(buyout + deposits)) to close \(s.name): \(money(buyout)) to buy out the lease and \(money(deposits)) to refund customer deposits."]
+        }
         let back = ItemStatus.arriving(daysLeft: 1, from: s.name)
         // Items that a clerk took never come home.
         let gone = removeMissingItems()
@@ -448,7 +462,8 @@ extension GameStore {
             bizLedger(-buyout, .storeRent, "Lease buyout · \(s.name)")
             lines.append("You closed \(s.name) before the lease ended. The business paid \(money(buyout)) to leave, and the landlord kept the \(money(s.deposit)) deposit.\(stock)")
         } else {
-            bizLedger(s.deposit, .refund, "Deposit back · \(s.name)")
+            // The deposit went out as store setup, so it comes back as store setup. It is not income (A3).
+            bizLedger(s.deposit, .storeSetup, "Deposit back · \(s.name)")
             lines.append("You closed \(s.name). The landlord gave back the \(money(s.deposit)) deposit.\(stock)")
         }
         if let line = closeBusinessAccount(storeName: s.name) { lines.append(line) }

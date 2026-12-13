@@ -729,9 +729,12 @@ extension GameStore {
         updateBusiness { $0.holds = $0.holds?.filter { !ids.contains($0.itemID) } }
     }
 
+    /// The deposits that the store holds for customers now.
+    var counterDepositsOwed: Double { specialOrders.reduce(0) { $0 + $1.deposit } + storeHolds.reduce(0) { $0 + $1.deposit } }
+
     /// The store closes: every deposit goes back.
     func refundCounterDeposits() {
-        let total = specialOrders.reduce(0) { $0 + $1.deposit } + storeHolds.reduce(0) { $0 + $1.deposit }
+        let total = counterDepositsOwed
         guard total >= 0.01 else { return }
         bizLedger(-total, .sale, "Deposits refunded at the close")
         updateBusiness {

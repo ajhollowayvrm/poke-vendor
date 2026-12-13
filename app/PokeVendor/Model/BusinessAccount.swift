@@ -230,14 +230,39 @@ extension GameStore {
         log("\(s.name) has its own business account now. Store sales go into it, and store bills come out of it. You moved \(money(amount)) into it to start. A bill that it cannot pay fails, so keep money in it.")
     }
 
-    /// Closes the account with the store. What is left goes to the player's own account. Returns a line, or nil.
+    /// Brings a business account that is below zero back to zero (docs/71-financial-audit.md, A2). The player's own cash
+    /// moves in with a transfer. A debt that the own cash cannot cover goes to collections, the same as an unpaid bill
+    /// (`sendToCollections`, Model/Debt.swift). Returns a line, or nil when the account is not below zero.
+    @discardableResult
+    func coverBusinessDeficit(storeName: String) -> String? {
+        let short = -(data.businessCash ?? 0)
+        guard hasBusinessAccount, short >= 0.01 else { return nil }
+        let own = floorCents(min(short, max(0, data.cash)))
+        var line = "The business account of \(storeName) was \(money(short)) short."
+        if own >= 0.01 {
+            addLedger(-own, .transfer, "Covers the business account · \(storeName)", account: .personal)
+            addLedger(own, .transfer, "From your own account", account: .business)
+            line += " \(money(own)) came from your own account."
+        }
+        let rest = ((short - own) * 100).rounded() / 100
+        if rest >= 0.01 {
+            addLedger(rest, .loan, "Unpaid store bills · \(storeName)", account: .business)
+            line += " " + sendToCollections(creditor: "\(storeName) bills", balance: rest, accrued: 0)
+        }
+        return line
+    }
+
+    /// Closes the account with the store. What is left goes to the player's own account. A deficit is covered first
+    /// (`coverBusinessDeficit`). Returns a line, or nil.
     func closeBusinessAccount(storeName: String) -> String? {
-        guard let left = data.businessCash else { return nil }
-        var line: String?
+        guard data.businessCash != nil else { return nil }
+        let cover = coverBusinessDeficit(storeName: storeName)
+        let left = data.businessCash ?? 0
+        var line: String? = cover
         if left >= 0.01 {
             addLedger(-left, .transfer, "Account closed", account: .business)
             addLedger(left, .transfer, "Business account closed · \(storeName)", account: .personal)
-            line = "The business account of \(storeName) closed. The \(money(left)) in it went to your own account."
+            line = (cover.map { $0 + " " } ?? "") + "The business account of \(storeName) closed. The \(money(left)) in it went to your own account."
         }
         data.businessCash = nil
         return line
