@@ -1108,11 +1108,11 @@
   "expect": "~rip:"
  },
  {
-  "id": "sheet-StoreRunViews-628",
+  "id": "sheet-StoreRunViews-630",
   "group": "sheet",
   "kind": "sheet",
   "name": "ConsignSheet",
-  "src": "Buy/StoreRunViews.swift:628",
+  "src": "Buy/StoreRunViews.swift:630",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -4154,7 +4154,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, the lease offer, a distributor bill, and a loan payment",
-  "src": "Model/Inbox.swift:268",
+  "src": "Model/Inbox.swift:280",
   "state": "A store save: a lease offer 12 days before the term ends, a bill due in 5 days, and a loan payment due in 2 days",
   "launch": [
    "-uifx",
@@ -4241,6 +4241,69 @@
    "secondary",
    "-uiroute",
    "inbox"
+  ],
+  "wait": 3,
+  "expect": "route:inbox"
+ },
+ {
+  "id": "state-funding-tab-box",
+  "group": "state",
+  "kind": "state",
+  "name": "Game shop, the tab",
+  "src": "Buy/ShopTiesViews.swift:83",
+  "state": "A store, the Castle at Friend with a tab of $320 due in 2 days: the Put it on the tab choice, and the Pay the tab button",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "shopties,shoptab",
+   "-uiroute",
+   "shop:castle"
+  ],
+  "steps": [
+   "swipeup:3"
+  ],
+  "wait": 3,
+  "expect": "~Pay the tab"
+ },
+ {
+  "id": "state-funding-tab-late",
+  "group": "state",
+  "kind": "state",
+  "name": "Game shop, a late tab",
+  "src": "Buy/ShopTiesViews.swift:?",
+  "state": "A store, the Castle with a late tab: the late steps, and the tab closed for 54 more days",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "shopties,shoptablate",
+   "-uiroute",
+   "shop:castle"
+  ],
+  "steps": [
+   "swipeup:2"
+  ],
+  "wait": 3,
+  "expect": "~Put it on the tab"
+ },
+ {
+  "id": "state-funding-tab-inbox",
+  "group": "state",
+  "kind": "state",
+  "name": "Inbox, a tab at a game shop",
+  "src": "Model/Inbox.swift:258",
+  "state": "A store with a late tab at the Castle: a must-answer in Bills",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "shopties,shoptablate",
+   "-uiroute",
+   "inbox"
+  ],
+  "steps": [
+   "swipeup:2"
   ],
   "wait": 3,
   "expect": "route:inbox"
@@ -4492,7 +4555,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, partner offers and an ask",
-  "src": "Model/Inbox.swift:296",
+  "src": "Model/Inbox.swift:308",
   "state": "A store save with an active partner's ask and two offers in the Inbox",
   "launch": [
    "-uifx",
@@ -4724,7 +4787,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, a move and a takeover",
-  "src": "Model/Inbox.swift:273",
+  "src": "Model/Inbox.swift:285",
   "state": "A store save with a takeover offer, and a store that moved with its build-out under way",
   "launch": [
    "-uifx",

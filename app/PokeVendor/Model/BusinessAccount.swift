@@ -128,7 +128,7 @@ extension GameStore {
     /// room), less what the business owes (distributor bills, customers' store credit, the business sales tax, and the
     /// loans that the business account pays).
     var businessWorth: Double {
-        businessCash + storeStockWorth - payablesTotal - storeCreditOwed - (data.taxes.businessSalesTaxOwed ?? 0) - businessLoansOwed - deferredRentOwed
+        businessCash + storeStockWorth - payablesTotal - storeCreditOwed - (data.taxes.businessSalesTaxOwed ?? 0) - businessLoansOwed - deferredRentOwed - shopTabsOwed
     }
 
     /// The store's stock at the prices that the player sees, with the known fakes at $0. The Stock tile of the hub shows it

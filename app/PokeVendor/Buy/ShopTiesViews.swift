@@ -17,6 +17,8 @@ struct ShopTiesBox: View {
                 cohost
                 Divider().overlay(Theme.line)
                 emergencyCase
+                Divider().overlay(Theme.line)
+                tab
             }
         }
     }
@@ -71,6 +73,23 @@ struct ShopTiesBox: View {
             .disabledWhy(store.cohostBlock(shop))
     }
 
+    @ViewBuilder private var tab: some View {
+        let owed = store.tabOwed(shop)
+        Text("Tab ·\u{00A0}\(money(owed)) owed").font(.subheadline.weight(.semibold))
+        Text("At \(StandingLevel.trusted.rawValue) the shop sells to you on a tab up to \(money(Balance.tabLimitTrusted)), due in \(Balance.tabDaysTrusted) days. At \(StandingLevel.friend.rawValue) it is \(money(Balance.tabLimitFriend)), due in \(Balance.tabDaysFriend) days. A late tab costs \(Balance.tabLateStanding) standing and closes the tab for \(Balance.tabClosedDays) days. At \(Balance.tabDefaultDays) days late the shop takes its store credit, standing falls \(Balance.tabDefaultStanding) more, and the tab is closed for the run.")
+            .font(.caption).foregroundStyle(Theme.muted)
+        if owed >= 0.005 {
+            Text(store.tabLateText(shop)).font(.caption).foregroundStyle(store.shop(shop).tabLateDay == nil ? Theme.muted : Theme.orange)
+            Button("Pay the tab ·\u{00A0}\(money(owed))") { store.payTab(shop) }
+                .buttonStyle(PillStyle(prominent: true))
+                .disabledWhy(store.bizAfford(owed) ? nil : "The business account needs \(money(owed)).")
+        } else if let block = store.tabBlock(shop) {
+            Text(block).font(.caption).foregroundStyle(Theme.muted)
+        } else {
+            Text("\(money(store.tabRoom(shop))) of room. Choose \"Put it on the tab\" when you buy.").font(.caption).foregroundStyle(Theme.muted)
+        }
+    }
+
     @ViewBuilder private var emergencyCase: some View {
         Text("A case from the shop's allocation").font(.subheadline.weight(.semibold))
         let offers = store.shopCaseOffers
@@ -89,6 +108,25 @@ struct ShopTiesBox: View {
                         .buttonStyle(PillStyle(prominent: true))
                         .disabled(store.shopCaseBlock(shop, offer: offer) != nil)
                 }
+            }
+        }
+    }
+}
+
+/// The pay choice "Put it on the tab" at a game shop (Model/ShopTab.swift). It shows the room and the due day.
+struct TabToggle: View {
+    @Environment(GameStore.self) private var store
+    let shop: LocalStore
+
+    var body: some View {
+        if store.data.cardStore != nil, shop.isGameShop, store.standing(shop).rank >= StandingLevel.trusted.rank {
+            let block = store.tabBlock(shop)
+            VStack(alignment: .leading, spacing: 2) {
+                Toggle("Put it on the tab", isOn: Binding(get: { store.payOnTab && block == nil }, set: { store.payOnTab = $0 }))
+                    .font(.subheadline)
+                    .disabled(block != nil)
+                Text(block ?? "\(money(store.tabRoom(shop))) of room\(store.tabOwed(shop) >= 0.005 ? "" : ". Due \(store.tabDays(shop)) days after the first charge").")
+                    .font(.caption2).foregroundStyle(block == nil ? Theme.muted : Theme.orange)
             }
         }
     }

@@ -19,8 +19,8 @@ struct WorthParts {
     var personal: Double { cash + savings + stock.personal + collection + ownedToYou + vehicles - personalOwe }
 
     var account = 0.0, leaseDeposit = 0.0
-    var payables = 0.0, credit = 0.0, storeSalesTax = 0.0, deposits = 0.0, loans = 0.0, rent = 0.0
-    var storeOwe: Double { payables + credit + storeSalesTax + deposits + loans + rent }
+    var payables = 0.0, credit = 0.0, storeSalesTax = 0.0, deposits = 0.0, loans = 0.0, rent = 0.0, tabs = 0.0
+    var storeOwe: Double { payables + credit + storeSalesTax + deposits + loans + rent + tabs }
     var store: Double { account + stock.store + leaseDeposit - storeOwe }
 }
 
@@ -75,6 +75,7 @@ extension GameStore {
         p.deposits = counterDepositsOwed
         p.loans = businessLoansOwed
         p.rent = deferredRentOwed
+        p.tabs = shopTabsOwed
         return p
     }
 }
@@ -180,6 +181,7 @@ struct StoreMoneyCard: View {
         if p.deposits >= 0.01 { oweParts.append("Deposits \(shortMoney(p.deposits))") }
         if p.loans >= 0.01 { oweParts.append("Loans \(shortMoney(p.loans))") }
         if p.rent >= 0.01 { oweParts.append("Deferred rent \(shortMoney(p.rent))") }
+        if p.tabs >= 0.01 { oweParts.append("Shop tabs \(shortMoney(p.tabs))") }
         if p.storeSalesTax >= 0.01 { oweParts.append("Sales tax \(shortMoney(p.storeSalesTax))") }
         return MoneyCard(title: "STORE WORTH", total: p.store, rows: [
             .init(title: "Business account", detail: store.cardStore?.name ?? "", value: p.account),

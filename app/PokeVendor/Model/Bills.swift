@@ -8,6 +8,8 @@ enum WalletPayment: Hashable {
     case salesTax, incomeTax
     case grading(UUID)
     case distributor(UUID)
+    /// The tab at a game shop (Model/ShopTab.swift).
+    case shopTab(String)
     /// A medical bill or a phone replacement (Model/LivingCosts.swift).
     case life(UUID)
 }
@@ -85,6 +87,11 @@ extension GameStore {
             out.append(WalletBill(id: "payable-\(p.id)", title: p.isSecondary ? "Secondary wholesaler bill" : "Distributor bill", detail: save > 0 ? "\(p.label) · save \(money(save)) by day \((p.discountDay ?? today) + 1)" : p.label, amount: p.owed - save,
                                   dueIn: max(0, p.dueDay - today), account: .business, payment: .distributor(p.id), urgent: p.late))
         }
+        for shop in gameShops where tabOwed(shop) >= 0.005 {
+            let state = self.shop(shop)
+            out.append(WalletBill(id: "tab-\(shop.rawValue)", title: "Shop tab · \(shop.rawValue)", detail: tabLateText(shop), amount: tabOwed(shop),
+                                  dueIn: max(0, (state.tabDueDay ?? today) - today), account: .business, payment: .shopTab(shop.rawValue), urgent: state.tabLateDay != nil))
+        }
         for loan in data.debt.loans {
             let due = loan.dueAmount
             out.append(WalletBill(id: "loan-\(loan.id)", title: "\(loan.kind.rawValue) payment", detail: loan.lender, amount: due,
@@ -121,6 +128,7 @@ extension GameStore {
             return data.taxes.incomeTaxOwed < 0.01
         case .grading(let id): return payGradingBill(id, from: account)
         case .distributor(let id): return payPayable(id, from: account)
+        case .shopTab(let name): return LocalStore(rawValue: name).map { payTab($0) } ?? false
         case .life(let id): return payLifeBill(id, from: account)
         }
     }

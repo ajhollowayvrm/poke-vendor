@@ -161,7 +161,10 @@ extension GameStore {
         if let last = self.shop(shop).lastCaseDay, data.day - last < Balance.shopCaseGapDays {
             return "\(shop.rawValue) sold you a case on day \(last + 1). Ask again on day \(last + Balance.shopCaseGapDays + 1)."
         }
-        if let offer, !bizAfford(shopCasePrice(offer)) { return "The business account needs \(money(shopCasePrice(offer)))." }
+        if let offer {
+            if tabOn(shop) { return tabBlock(shop, amount: shopCasePrice(offer)) }
+            if !bizAfford(shopCasePrice(offer)) { return "The business account needs \(money(shopCasePrice(offer)))." }
+        }
         return nil
     }
 
@@ -170,13 +173,18 @@ extension GameStore {
     func buyShopCase(_ offer: WholesaleOffer, at shop: LocalStore) -> String? {
         if let block = shopCaseBlock(shop, offer: offer) { return block }
         let price = shopCasePrice(offer)
-        bizLedger(-price, .wholesale, "Case of \(offer.product.name) · \(shop.rawValue)")
+        let onTab = tabOn(shop)
+        if onTab {
+            chargeTab(price, at: shop, category: .wholesale, label: "Case of \(offer.product.name) · \(shop.rawValue)")
+        } else {
+            bizLedger(-price, .wholesale, "Case of \(offer.product.name) · \(shop.rawValue)")
+        }
         data.sealed.append(makeCase(offer.product, units: offer.caseSize, paid: price, source: "\(shop.rawValue) allocation",
                                     status: nil, caseFresh: true))
         var state = self.shop(shop)
         state.lastCaseDay = data.day
         data.shops[shop.rawValue] = state
-        log("\(shop.rawValue) sold you a case of \(offer.product.name) from its allocation for \(money(price)).", cash: -price)
+        log("\(shop.rawValue) sold you a case of \(offer.product.name) from its allocation for \(money(price))\(onTab ? " on the tab" : "").", cash: onTab ? nil : -price)
         save()
         return nil
     }

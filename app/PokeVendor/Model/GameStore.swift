@@ -435,6 +435,8 @@ final class GameStore {
     var report: DayReport?
     /// A notice from the last buy at a big store or camp: a heat hint or a ban. The view shows it, then clears it.
     var retailNotice: String?
+    /// The player chose to put the next buys at a game shop on the tab (Model/ShopTab.swift). It is not saved.
+    var payOnTab = false
     /// The peak viewers of the stream that runs now. A palm in a Rip & Ship rip reads it for its witnesses.
     @ObservationIgnored var currentStreamPeakViewers = 0
     /// Where each raw card, slab, and sealed item is in `data` (`itemSlot(_:)`). A lookup checks its hit, so a stale
@@ -1536,10 +1538,15 @@ final class GameStore {
     private func pay(_ amount: Double, at store: LocalStore, credit: Bool, label: String, category: LedgerEntry.Category)
         -> (credit: Double, cash: Double)? {
         var state = shop(store)
-        let split = shopSplit(amount, at: store, credit: credit)
+        let onTab = tabOn(store)
+        let split = onTab ? (credit: 0.0, cash: 0.0) : shopSplit(amount, at: store, credit: credit)
         guard split.cash < 0.005 || canAfford(split.cash) else { return nil }
         state.credit -= split.credit
-        if split.cash >= 0.005 { addLedger(-split.cash, category, label + (split.credit >= 0.005 ? " · \(money(split.credit)) in store credit" : "")) }
+        if onTab {
+            guard tabBlock(store, amount: amount) == nil else { retailNotice = tabBlock(store, amount: amount); return nil }
+            chargeTab(amount, at: store, category: category, label: label)
+            state = shop(store)
+        } else if split.cash >= 0.005 { addLedger(-split.cash, category, label + (split.credit >= 0.005 ? " · \(money(split.credit)) in store credit" : "")) }
         if store.isGameShop {
             state.spendTowardPoint += amount
             let points = Int(state.spendTowardPoint / 50)
@@ -1932,6 +1939,7 @@ final class GameStore {
         lines += rentalsEndDay()
         // Shop to shop with the player's store (Model/ShopTies.swift).
         lines += shopTiesEndDay()
+        lines += asBusiness { shopTabEndDay() }
         let fleaKeep = data.day - 7
         data.fleaTables.removeAll { $0 < fleaKeep }
         data.fleaVisits.removeAll { $0 < fleaKeep }

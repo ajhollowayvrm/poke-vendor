@@ -248,6 +248,18 @@ extension GameStore {
             }
         }
 
+        // A tab at a game shop: in its last 3 days, and always when it is late. It must be answered when the business account cannot pay it.
+        for shop in gameShops where tabOwed(shop) >= 0.005 {
+            guard let due = self.shop(shop).tabDueDay else { continue }
+            let late = today >= due
+            let last = max(due - 1, today)
+            guard late || last - today <= 3 else { continue }
+            let short = !bizAfford(tabOwed(shop))
+            add("tab-\(shop.rawValue)", .bills, .open(.shop(shop), button: "Pay"), title: "\(late ? "Late tab" : "Tab") at \(shop.rawValue) · \(money(tabOwed(shop)))",
+                detail: late ? tabLateText(shop) : short ? "The business account cannot cover it. A late tab costs \(Balance.tabLateStanding) standing and closes the tab." : "The business account pays it on the due day.",
+                lastDay: late ? nil : last, must: late || short)
+        }
+
         // The store: orders, holds, asks, pulls, and the poll.
         if data.cardStore != nil {
             // The rent is due in the next days and the business account cannot pay it with the overhead. The rent comes out at the End

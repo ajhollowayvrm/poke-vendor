@@ -1934,6 +1934,7 @@ final class GameTests {
         fundingMove()
         fundingTakeover()
         fundingSecondary()
+        fundingTab()
     }
 
     /// Phase 1, 2A: a loan on the business account pays into it, takes its payments from it, never uses the card, stays out of
@@ -3725,6 +3726,106 @@ final class GameTests {
         // An old save has none of the fields.
         if let data = try? JSONEncoder().encode(DistributorAccount()), let account = try? JSONDecoder().decode(DistributorAccount.self, from: data) {
             check(account.secondaryStep == nil && account.secondaryPaid == nil && account.secondaryClosedUntil == nil, "funding: an old account did not load")
+        }
+    }
+
+    /// Phase 12, the tab at a game shop: $500 due in 14 days at Trusted, $1,500 due in 30 days at Friend. A charge over the limit is
+    /// refused. A late tab costs 10 standing and closes the tab for 56 days. At 30 days late the shop takes its store credit, standing
+    /// falls 25 more, and the tab closes for the run. It never goes to collections.
+    private func fundingTab() {
+        fresh()
+        store.data.jobIndex = nil
+        openTestStore()
+        store.data.businessCash = 5_000
+        let castle = LocalStore.castle
+        func put(_ st: ShopState) { store.data.shops[LocalStore.castle.rawValue] = st }
+        func points(_ p: Int) { var st = store.shop(castle); st.points = p; store.data.shops[castle.rawValue] = st }
+        points(59)
+        store.payOnTab = true
+        check(store.tabLimit(castle) == 0 && store.tabBlock(castle) != nil && !store.tabOn(castle), "funding: a shop below Trusted gave a tab")
+        points(60)
+        check(store.tabLimit(castle) == 500 && store.tabDays(castle) == 14 && store.tabBlock(castle) == nil && store.tabOn(castle), "funding: a Trusted shop has the wrong tab")
+        points(90)
+        check(store.tabLimit(castle) == 1_500 && store.tabDays(castle) == 30, "funding: a Friend shop has the wrong tab")
+        points(60)
+        let day = store.day
+        guard let single = Market.displayCase(castle, day: store.day, discount: store.shopDiscount(castle)).first(where: { $0.price >= 20 && $0.price <= 400 }) else {
+            return check(false, "funding: no single in the shop case")
+        }
+        let cash = store.businessCash
+        let worth = store.billsOwed
+        let rawCount = store.data.raw.count
+        check(store.buyCaseSingle(single, at: castle, credit: false), "funding: a charge on the tab was refused")
+        check(abs(store.businessCash - cash) < 0.01 && abs(store.tabOwed(castle) - single.price) < 0.01 && store.shop(castle).tabDueDay == day + 14,
+              "funding: a tab charge moved cash, or the tab or the due day is wrong")
+        check(store.data.raw.count == rawCount + 1 && abs((store.data.raw.last?.paid ?? 0) - single.price) < 0.01, "funding: the card bought on the tab has the wrong cost")
+        check(abs(store.billsOwed - worth - single.price) < 0.01 && abs(store.shopTabsOwed - single.price) < 0.01, "funding: the bills owed do not hold the tab")
+        let wp = store.worthParts
+        check(abs(wp.tabs - single.price) < 0.01 && abs(wp.personal + wp.store - store.seenNetWorth) < 0.01, "funding: the two money cards do not add up with a tab")
+        check(store.data.ledger.suffix(2).contains { $0.account == .business && $0.amount == -single.price && $0.category == .singles }
+              && store.data.ledger.last?.category == .wholesale && store.data.ledger.last?.amount == single.price, "funding: the tab charge ledger entries are wrong")
+        // A charge over the limit is refused, and the cash is not used instead.
+        var st = store.shop(castle); st.tab = 480; put(st)
+        let c2 = store.businessCash
+        check(store.tabBlock(castle, amount: 25) != nil && store.tabBlock(castle, amount: 20) == nil, "funding: the tab limit is not $500")
+        if let other = Market.displayCase(castle, day: store.day, discount: store.shopDiscount(castle)).first(where: { $0.id != single.id && $0.price > 20.01 }) {
+            check(!store.buyCaseSingle(other, at: castle, credit: false) && abs(store.businessCash - c2) < 0.01 && !store.data.weekBought.contains(other.id), "funding: a charge over the limit was not refused")
+        }
+        st = store.shop(castle); st.tab = single.price; put(st)
+        // The Inbox: in the last 3 days. The End Day on the due day pays it from the business account.
+        let due = store.shop(castle).tabDueDay ?? day + 14
+        store.data.day = due - 5
+        check(store.inboxItems().first { $0.id.hasPrefix("tab-") } == nil, "funding: a tab due in 6 days is in the Inbox")
+        store.data.day = due - 2
+        let row = store.inboxItems().first { $0.id.hasPrefix("tab-") }
+        check(row?.section == .bills && row?.lastDay == due - 1 && row?.mustAnswer == false && { if case .open(.shop(castle), _)? = row?.kind { return true } else { return false } }(), "funding: the Inbox row of a tab is wrong")
+        store.data.day = due
+        _ = store.shopTabEndDay()
+        check(store.tabOwed(castle) == 0 && abs(store.businessCash - (cash - single.price)) < 0.01 && store.shop(castle).tabDueDay == nil && store.shop(castle).points >= 60, "funding: the tab was not paid on its due day: \(store.tabOwed(castle)) \(store.businessCash) \(cash - single.price) \(String(describing: store.shop(castle).tabDueDay)) \(store.shop(castle).points) \(single.price)")
+        // A miss: the business account is short on the due day.
+        points(60)
+        st = store.shop(castle); st.tab = 300; st.tabDueDay = store.day; put(st)
+        store.data.businessCash = 0
+        store.data.day += 1
+        let lines = store.shopTabEndDay()
+        check(lines.count == 1 && store.shop(castle).points == 50 && store.shop(castle).tabClosedUntil == store.day + 56 && store.tabBlock(castle) != nil && !store.tabOn(castle), "funding: a late tab did not cost 10 standing and close for 56 days")
+        check(store.shopTabEndDay().isEmpty && store.shop(castle).points == 50, "funding: a late tab cost standing twice")
+        let late = store.inboxItems().first { $0.id.hasPrefix("tab-") }
+        check(late?.mustAnswer == true && late?.lastDay == nil && late?.title.hasPrefix("Late tab") == true, "funding: a late tab is not a must-answer in the Inbox")
+        check(store.data.debt.collections.isEmpty, "funding: a late tab went to collections")
+        // 30 days late: the shop takes its store credit first. The rest stays owed.
+        st = store.shop(castle); st.credit = 100; put(st)
+        store.data.day = (store.shop(castle).tabDueDay ?? 0) + 30
+        let defaultLines = store.shopTabEndDay()
+        let after = store.shop(castle)
+        check(defaultLines.count == 1 && after.credit == 0 && abs((after.tab ?? 0) - 200) < 0.01 && after.points == 25 && after.tabClosedForRun == true && store.tabBlock(castle) != nil,
+              "funding: 30 days late did not take the credit, standing, and close the tab for the run: \(defaultLines.count) \(after)")
+        check(abs(store.shopTabsOwed - 200) < 0.01, "funding: the unpaid part of the tab is gone")
+        // The tab is paid from the Wallet.
+        store.data.businessCash = 1_000
+        check(store.walletBills.contains { $0.id == "tab-\(castle.rawValue)" }, "funding: the Wallet shows no tab bill")
+        check(store.payWalletBill(.shopTab(castle.rawValue), from: .business) && store.tabOwed(castle) == 0 && abs(store.businessCash - 800) < 0.01, "funding: the Wallet did not pay the tab")
+        // The emergency case goes on the tab at Friend.
+        points(90)
+        st = store.shop(castle); st.tabClosedForRun = nil; st.tabClosedUntil = nil; st.lastCaseDay = nil; put(st)
+        store.data.location = .store(castle)
+        if let product = SetLibrary.catalog.first(where: { $0.isInPrint && !$0.isHot() && Balance.wholesaleKinds.contains($0.kind) && CaseMath.units($0) != nil && !$0.isStoreExclusive && $0.msrp != nil && $0.market < 600 }) {
+            let size = CaseMath.units(product) ?? 6
+            let offer = WholesaleOffer(id: "t", product: product, caseSize: size, unitPrice: Market.retail((product.retailMSRP() ?? product.market) * 0.58), caseMarket: 0)
+            let price = store.shopCasePrice(offer)
+            store.data.businessCash = 10_000
+            let before = store.businessCash
+            let result = store.buyShopCase(offer, at: castle)
+            if price <= 1_500 {
+                check(result == nil && abs(store.businessCash - before) < 0.01 && abs(store.tabOwed(castle) - price) < 0.01, "funding: the emergency case did not go on the tab")
+            } else {
+                check(result != nil && store.tabOwed(castle) == 0 && abs(store.businessCash - before) < 0.01, "funding: an emergency case over the limit was not refused")
+            }
+        }
+        store.payOnTab = false
+        // An old save has no tab fields.
+        if let encoded = try? JSONEncoder().encode(ShopState()), let state = try? JSONDecoder().decode(ShopState.self, from: encoded) {
+            check(state.tab == nil && state.tabDueDay == nil && state.tabClosedUntil == nil && state.tabLateDay == nil && state.tabClosedForRun == nil, "funding: an old shop did not load")
         }
     }
 
