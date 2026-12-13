@@ -162,6 +162,7 @@ final class GameTests {
         timed("inbox", inbox)
         timed("uiHomes", uiHomes)
         timed("uiActions", uiActions)
+        timed("uiDensity", uiDensity)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
         print("TEST TIMES (ms/checks): " + times.joined(separator: ", "))
@@ -3614,6 +3615,61 @@ final class GameTests {
         let last = Listing(channel: .ebay, price: 20, dayListed: store.day - Balance.listingDays + 1, insured: false)
         check(ItemStatus.listed(last).tag(today: store.day).hasSuffix("ENDING SOON"), "a last-day tag is \(ItemStatus.listed(last).tag(today: store.day))")
         check(ItemStatus.inStorage.tag(today: store.day) == ItemStatus.inStorage.tag, "a tag with no time changed")
+    }
+
+    // MARK: - Density (docs/69-ui-audit.md, phase 5)
+
+    /// The Open button of a case row: its words, its first step, and what the open does. The Grade candidates filter.
+    private func uiDensity() {
+        fresh()
+        guard let etb = SetLibrary.catalog.first(where: { $0.kind == "Elite Trainer Box" && $0.market > 0 && !$0.isStoreExclusive }) else {
+            return check(false, "uiDensity: no Elite Trainer Box")
+        }
+        store.data.sealed.removeAll()
+        let caseID = store.testCase(etb, units: 10, fresh: true)
+        guard let item = store.sealedItem(caseID) else { return check(false, "uiDensity: no case") }
+        let premium = store.caseSeenPremium(item)
+        let label = store.caseOpenLabel(item)
+        let want = premium >= 0.5 ? "Open · loses \(money(premium))" : premium <= -0.5 ? "Open · adds \(money(-premium))" : "Open"
+        check(label == want, "the case Open button says \(label ?? "nil"), not \(want)")
+        check(store.caseOpenStep(item) == (premium > Balance.caseOpenConfirmPremium ? .confirm : .open), "the case Open button takes the wrong first step")
+        // A listed case cannot open, and its row has no button.
+        var listed = item
+        listed.status = .listed(Listing(channel: .ebay, price: 100, dayListed: store.day, insured: false))
+        check(store.caseOpenLabel(listed) == nil, "a listed case shows the Open button")
+        var unit = item
+        unit.caseUnits = nil
+        check(store.caseOpenLabel(unit) == nil, "a unit shows the Open button")
+        // The open turns the case into its units, and the button is gone with the case.
+        let paid = item.paid
+        let units = store.openCase(caseID)
+        check(units.count == 10 && store.sealedItem(caseID) == nil, "the case row Open made \(units.count) units")
+        check(abs(units.compactMap { store.sealedItem($0)?.paid }.reduce(0, +) - paid) < 0.011, "opening a case changed what the player paid")
+
+        // Grade candidates: a raw card with a big PSA 10 premium, and not a cheap card or a slab.
+        let rich = prismatic.first { print in
+            guard let ten = Quotes.price(of: print, graded: "psa10") else { return false }
+            return ten - Quotes.price(of: print) >= 200 && ten >= Quotes.price(of: print) * 6
+        }
+        let cheap = prismatic.first { print in
+            guard let ten = Quotes.price(of: print, graded: "psa10") else { return false }
+            return ten < 20
+        }
+        if let rich, let cheap {
+            store.addTestCard(rich)
+            store.addTestCard(cheap)
+            let cards = store.data.raw.suffix(2)
+            check(cards.first?.isGradeCandidate == true, "a card with a big PSA 10 premium is not a grade candidate")
+            check(cards.last?.isGradeCandidate == false, "a cheap card is a grade candidate")
+            check(cards.first.map { InventoryFilter.gradeCandidates.matches($0) } == true, "the Grade candidates filter misses a candidate")
+            if let first = cards.first {
+                var listedCard = first
+                listedCard.status = .listed(Listing(channel: .ebay, price: 100, dayListed: store.day, insured: false))
+                check(!listedCard.isGradeCandidate, "a listed card is a grade candidate")
+            }
+        } else {
+            check(false, "uiDensity: no print with a big PSA 10 premium")
+        }
     }
 
     // MARK: - Paying PSA (docs/10-grading.md, Paying PSA)

@@ -48,11 +48,15 @@ struct CardStoreView: View {
                     rentBanner(s)
                     if store.pendingDecision != nil { DecisionCard() }
                     let inbox = store.inboxSummary
-                    Picker("Section", selection: $tab) {
-                        ForEach(StoreTab.allCases, id: \.self) { t in Text(t.rawValue).tag(t) }
+                    if dynamicType.isAccessibilitySize {
+                        tabStrip(inbox)
+                    } else {
+                        Picker("Section", selection: $tab) {
+                            ForEach(StoreTab.allCases, id: \.self) { t in Text(t.rawValue).tag(t) }
+                        }
+                        .pickerStyle(.segmented)
+                        .overlay { tabBadges(inbox) }
                     }
-                    .adaptiveSegmented()
-                    .overlay { tabBadges(inbox) }
                     switch tab {
                     case .today:
                         if store.openingInProgress { OpeningBox() }
@@ -133,11 +137,38 @@ struct CardStoreView: View {
         }
     }
 
+    /// The count of work on each tab (the same counts as the badges).
+    private func tabCounts(_ inbox: InboxSummary) -> [StoreTab: Int] {
+        [.today: inbox.storeToday, .buying: inbox.storeBuying, .staff: store.staff.isEmpty ? store.candidates.count : 0]
+    }
+
+    /// At large text the five tabs do not fit in a picker, and a menu hides them. A strip that scrolls shows every tab.
+    private func tabStrip(_ inbox: InboxSummary) -> some View {
+        let counts = tabCounts(inbox)
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(StoreTab.allCases, id: \.self) { t in
+                    Button { tab = t } label: {
+                        Text(t.rawValue + (counts[t].map { $0 > 0 ? " · \($0)" : "" } ?? ""))
+                            .font(.subheadline.weight(.semibold))
+                            .lineLimit(1)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 44)
+                            .background(tab == t ? Theme.cyan : Theme.surface)
+                            .foregroundStyle(tab == t ? Color.black : Theme.text)
+                            .overlay(Rectangle().stroke(Theme.line))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(tab == t ? .isSelected : [])
+                }
+            }
+        }
+    }
+
     /// A count on each tab that has work. The tabs are equal parts of the picker, so each badge sits at its tab's corner.
     @ViewBuilder private func tabBadges(_ inbox: InboxSummary) -> some View {
         if !dynamicType.isAccessibilitySize {
-            let counts: [StoreTab: Int] = [.today: inbox.storeToday, .buying: inbox.storeBuying,
-                                           .staff: store.staff.isEmpty ? store.candidates.count : 0]
+            let counts = tabCounts(inbox)
             HStack(spacing: 0) {
                 ForEach(StoreTab.allCases, id: \.self) { t in
                     Color.clear.overlay(alignment: .topTrailing) {

@@ -158,7 +158,7 @@ struct WhereBox: View {
                             Text("Activity").foregroundStyle(Theme.muted)
                             Text(at.activity.map { $0.capitalized } ?? "None")
                         }
-                        if let change = card.flatMap({ store.priceChange(of: $0) }) ?? item.flatMap({ store.priceChange(of: $0) }) {
+                        if let change = card.flatMap({ store.priceChange(of: $0) }) ?? item.flatMap({ store.priceChange(of: $0) }), abs(change.change) >= 0.005 {
                             GridRow {
                                 Text("Price").foregroundStyle(Theme.muted)
                                 Text("Since day \(change.startDay + 1) · \(money(change.start)) → \(money(change.now)) \(Text(PriceChange.text(change.change, share: change.share)).foregroundStyle(PriceChange.color(change.change)))")

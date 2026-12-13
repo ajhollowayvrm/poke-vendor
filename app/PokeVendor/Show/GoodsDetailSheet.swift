@@ -40,6 +40,8 @@ struct GoodsDetailSheet: View {
                 }
             }
             .background(Theme.background.ignoresSafeArea())
+            // A pinned footer must not cover the last control: the scroll ends 24 pt above it.
+            .contentMargins(.bottom, 24, for: .scrollContent)
             .safeAreaInset(edge: .bottom) { if buy != nil || ask != nil { actions } }
             .navigationTitle(Card(item.goods)?.print.name ?? item.name)
             .navigationBarTitleDisplayMode(.inline)

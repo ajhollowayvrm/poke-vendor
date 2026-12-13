@@ -467,8 +467,15 @@ struct StaffList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Staff work the days and the half of the day on their schedule, and are paid for those hours. The part of an open day with no staff is your shift. Staff sell at your price. They do not haggle, trade, or sell a second item, and they buy only through the buylist.")
+            Text("Staff work their days and sell at your price.")
                 .font(.caption).foregroundStyle(Theme.muted)
+            DisclosureGroup("How staff work") {
+                Text("Staff work the days and the half of the day on their schedule, and are paid for those hours. The part of an open day with no staff is your shift. Staff sell at your price. They do not haggle, trade, or sell a second item, and they buy only through the buylist.")
+                    .font(.caption).foregroundStyle(Theme.muted)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .font(.caption.weight(.semibold))
+            .tint(Theme.muted)
             if store.staff.isEmpty {
                 Text("No staff. The store opens only while you work the counter.").font(.subheadline).foregroundStyle(Theme.orange)
             }
@@ -527,7 +534,15 @@ struct StaffList: View {
         let open = store.cardStore?.openDays ?? []
         let days = e.schedule?.days ?? open
         let part = e.schedule?.part ?? .full
-        return HStack(spacing: 4) {
+        // The days have the full width, and the part menu sits under them, so its label never cuts off.
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 4) { dayChips(e, open: open, days: days, part: part) }
+            partMenu(e, days: days, part: part)
+        }
+    }
+
+    @ViewBuilder private func dayChips(_ e: Employee, open: [Int], days: [Int], part: StaffPart) -> some View {
+        Group {
             ForEach(open, id: \.self) { d in
                 let on = days.contains(d)
                 Button {
@@ -543,15 +558,18 @@ struct StaffList: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("\(GameStore.weekdays[d]) \(on ? "on" : "off")")
             }
-            Menu {
-                ForEach(StaffPart.allCases, id: \.self) { p in
-                    Button(p.rawValue) { store.setSchedule(e.id, StaffSchedule(days: days, part: p)) }
-                }
-            } label: {
-                Text(part.rawValue).font(.caption2).lineLimit(1)
-            }
-            .buttonStyle(PillStyle())
         }
+    }
+
+    private func partMenu(_ e: Employee, days: [Int], part: StaffPart) -> some View {
+        Menu {
+            ForEach(StaffPart.allCases, id: \.self) { p in
+                Button(p.rawValue) { store.setSchedule(e.id, StaffSchedule(days: days, part: p)) }
+            }
+        } label: {
+            Text(part.rawValue).font(.caption2).lineLimit(1).fixedSize()
+        }
+        .buttonStyle(PillStyle())
     }
 
     private func employeeRow(_ e: Employee, hired: Bool) -> some View {

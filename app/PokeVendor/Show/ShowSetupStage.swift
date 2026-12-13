@@ -3,6 +3,7 @@ import SwiftUI
 struct SetupStage: View {
     @Environment(GameStore.self) private var store
     let session: ShowSession
+    @State private var tableOptions = false
 
     var body: some View {
         let items = session.loadItems
@@ -34,8 +35,7 @@ struct SetupStage: View {
                         }
                         .adaptiveSegmented()
                     }
-                    PaymentPolicyPicker()
-                    if session.venue.tableRules { helperBox }
+                    tableOptionsButton
                     if session.venue.tableRules, store.hasUpgrade(.showcaseCase), !store.showcaseCards.isEmpty {
                         VStack(alignment: .leading, spacing: 4) {
                             Toggle(isOn: Bindable(session).showcaseBrought) {
@@ -105,12 +105,75 @@ struct SetupStage: View {
                 }
                 .padding(16)
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) { footer(table: table) }
+            // A pinned footer must not cover the last control: the scroll ends 24 pt above it.
+            .contentMargins(.bottom, 24, for: .scrollContent)
+            .safeAreaInset(edge: .bottom, spacing: 0) { footer(table: table, items: items) }
         }
+        .sheet(isPresented: $tableOptions) { tableOptionsSheet }
     }
 
-    private func footer(table: Bool) -> some View {
+    /// The row that opens the table options. It shows the choices now, so the player need not open it to read them.
+    private var tableOptionsButton: some View {
+        Button { tableOptions = true } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Table options").font(.subheadline.weight(.semibold))
+                    Text("Payment: \(store.paymentPolicy.label)\(session.venue.tableRules ? " · Helper: \(helperName)" : "")")
+                        .font(.caption).foregroundStyle(Theme.muted)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.muted)
+            }
+            .padding(12)
+            .tapTarget()
+            .background(Theme.surface)
+            .framed()
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var helperName: String {
+        session.helper.map { $0 == .friend ? "Friend" : "Paid" } ?? "None"
+    }
+
+    /// Payment and Helper. They change seldom, so they sit in a sheet and not above the item list.
+    private var tableOptionsSheet: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    PaymentPolicyPicker()
+                    if session.venue.tableRules { helperBox }
+                }
+                .padding(16)
+            }
+            .background(Theme.background.ignoresSafeArea())
+            .navigationTitle("Table options")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { tableOptions = false } }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    /// One line above the pinned buttons: when the table opens, how long the setup takes, and the storage stop.
+    @ViewBuilder private func summaryLine(items: [ShowItem]) -> some View {
+        let stop = session.storageStop(items)
+        let setup = session.setupMinutes(items) + (stop ?? 0)
+        let late = session.setupRunsLate(setup: setup)
+        let parts = ["Opens \(session.openingClock(setup: setup))", "setup \(Int(session.setupMinutes(items))) min"]
+            + (stop.map { ["storage stop +\(Int($0)) min"] } ?? [])
+        Text(parts.joined(separator: " · "))
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(late ? Theme.orange : Theme.muted)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.top, 10)
+    }
+
+    private func footer(table: Bool, items: [ShowItem]) -> some View {
         VStack(spacing: 0) {
+            if table, session.venue.tableRules { summaryLine(items: items) }
             HStack(spacing: 10) {
                 if !table {
                     Button { session.walkFloor() } label: { Text("Walk the floor").frame(maxWidth: .infinity) }
@@ -175,7 +238,6 @@ struct SetupStage: View {
         // A stop at the storage unit on the way comes before the setup (Model/Storage.swift).
         let stop = session.storageStop(items)
         let setup = session.setupMinutes(items) + (stop ?? 0)
-        let minutes = Int(setup)
         let late = session.setupRunsLate(setup: setup)
         return VStack(alignment: .leading, spacing: 4) {
             Text(CarryBin.allCases.map { "\($0.name) \(used[$0, default: 0])/\(store.capacity($0))" }.joined(separator: " ·\u{00A0}"))
@@ -188,9 +250,10 @@ struct SetupStage: View {
                 Text("Items marked IN STORAGE or IN THE BACK ROOM are away from home. Packing one adds a stop on the way.").font(.caption).foregroundStyle(Theme.muted)
             }
             if session.venue.tableRules {
-            Text("Setup \(minutes) min ·\u{00A0}open at \(session.openingClock(setup: setup)) ·\u{00A0}turnout \(Int((session.turnout(items) * 100).rounded()))%")
+            // The setup time and the open time are in the line above the buttons.
+            Text("Turnout \(Int((session.turnout(items) * 100).rounded()))%")
                 .font(.caption)
-                .foregroundStyle(late ? Theme.orange : Theme.muted)
+                .foregroundStyle(Theme.muted)
             if late {
                 Text("The setup ends after the doors close. Bring less.").font(.caption).foregroundStyle(Theme.orange)
             }

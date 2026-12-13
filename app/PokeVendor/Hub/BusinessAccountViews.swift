@@ -84,16 +84,22 @@ struct AccountsLine: View {
     @Environment(GameStore.self) private var store
 
     var body: some View {
-        HStack(spacing: 10) {
-            Spacer()
-            if store.hasBusinessAccount {
-                Text("Business \(money(store.businessCash))").foregroundStyle(Theme.cyan)
-                Text("You \(money(store.personalCash))")
-            } else {
-                Text("Cash \(money(store.cash))")
-            }
+        // At large text the two balances stack, so no amount breaks in the middle.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) { Spacer(); balances }
+            VStack(alignment: .trailing, spacing: 2) { balances }
+                .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .font(.caption.monospacedDigit())
+    }
+
+    @ViewBuilder private var balances: some View {
+        if store.hasBusinessAccount {
+            Text("Business \(money(store.businessCash))").foregroundStyle(Theme.cyan).lineLimit(1).fixedSize()
+            Text("You \(money(store.personalCash))").lineLimit(1).fixedSize()
+        } else {
+            Text("Cash \(money(store.cash))").lineLimit(1).fixedSize()
+        }
     }
 }
 

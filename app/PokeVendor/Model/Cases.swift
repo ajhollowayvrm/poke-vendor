@@ -210,6 +210,39 @@ extension GameStore {
         return realMarket(of: item) - product.market * Double(units)
     }
 
+    /// The case premium at the prices the player sees: the case price less the price of its units. Negative: opening adds value.
+    func caseSeenPremium(_ item: SealedItem) -> Double {
+        guard let units = item.caseUnits, let product = SetLibrary.product(item.productID, in: item.setSlug) else { return 0 }
+        return seenRealPrice(of: item) - Quotes.price(of: product) * Double(units)
+    }
+
+    /// True when the player can open the case now. A listed, sold, away, or set-aside case stays closed.
+    func canOpenCaseNow(_ item: SealedItem) -> Bool {
+        guard item.isCase, item.onlineListing == nil else { return false }
+        switch item.status {
+        case nil, .inStore: return true
+        default: return false
+        }
+    }
+
+    /// The words of the Open button on a case row: "Open · loses $597", or "Open · adds $20". Nil when the case cannot open now.
+    func caseOpenLabel(_ item: SealedItem) -> String? {
+        guard canOpenCaseNow(item) else { return nil }
+        let premium = caseSeenPremium(item)
+        if premium >= 0.5 { return "Open · loses \(money(premium))" }
+        if premium <= -0.5 { return "Open · adds \(money(-premium))" }
+        return "Open"
+    }
+
+    /// What the Open button does first: a case in the back room opens into the shelf (the split sheet), a case with a big
+    /// premium asks first, and any other case opens at once.
+    enum CaseOpenStep { case split, confirm, open }
+
+    func caseOpenStep(_ item: SealedItem) -> CaseOpenStep {
+        if canSplitCase(item) { return .split }
+        return caseSeenPremium(item) > Balance.caseOpenConfirmPremium ? .confirm : .open
+    }
+
     /// The tape and label check on an owned case, or on any sealed product with the seal inspection kit. It runs once.
     /// A free action.
     @discardableResult

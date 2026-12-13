@@ -40,6 +40,22 @@ protocol Tagged {
     var fake: FakeTier? { get }
     var isKnownFake: Bool { get }
     var isVerified: Bool { get }
+    /// A raw card that is worth much more as a PSA 10 (the "Grade candidates" filter).
+    var isGradeCandidate: Bool { get }
+}
+
+extension SealedItem {
+    var isGradeCandidate: Bool { false }
+}
+
+extension OwnedCard {
+    /// A raw card with no status, whose PSA 10 price is at least 3 times its price now and at least $50 above it.
+    var isGradeCandidate: Bool {
+        guard grade == nil, status == nil, !isKnownFake, let ten = Quotes.withErrors(known: errorKnown, { Quotes.price(of: print, graded: "psa10") })
+        else { return false }
+        let now = seen
+        return ten - now >= 50 && ten >= now * 3
+    }
 }
 
 extension OwnedCard: Tagged {}
@@ -59,10 +75,11 @@ enum InventoryFilter: String, CaseIterable, Hashable {
     case rented = "In your showcase or booth"
     case inGiveaway = "In a giveaway"
     case inGiveawayPile = "In the giveaway pile"
+    case gradeCandidates = "Grade candidates"
     case fake = "Fake", looksOff = "Looks off", verified = "Verified"
 
     /// The filters in the menu.
-    static let menu: [InventoryFilter] = [.all, .listed, .fake, .looksOff, .verified]
+    static let menu: [InventoryFilter] = [.all, .listed, .gradeCandidates, .fake, .looksOff, .verified]
 
     /// The place that a route filter opens on. Nil: the filter stays a filter.
     var place: ItemPlace? {
@@ -79,6 +96,7 @@ enum InventoryFilter: String, CaseIterable, Hashable {
         case .all: return true
         case .free: return item.status == nil
         case .fake: return item.isKnownFake
+        case .gradeCandidates: return item.isGradeCandidate
         case .verified: return !item.isKnownFake && item.isVerified
         case .looksOff:
             guard !item.isKnownFake, !item.isVerified, let fake = item.fake else { return false }
@@ -150,6 +168,9 @@ struct InventoryView: View {
     @State private var lotIDs: SellRequest?
     @State private var confirmBulk = false
     @State private var caseRequest: CaseRequest?
+    @State private var caseSplit: CaseSplitRequest?
+    /// The case that waits for the player to confirm that opening it loses its premium.
+    @State private var confirmCaseID: UUID?
     @State private var confirmOpenAll = false
     @State private var moveRequest: MoveRequest?
     @State private var started = false
@@ -269,6 +290,14 @@ struct InventoryView: View {
             LotSheet(ids: request.ids)
         }
         .sheet(item: $caseRequest) { CaseOpenSheet(source: $0.source, onDone: { _ in }) }
+        .sheet(item: $caseSplit) { CaseSplitSheet(caseID: $0.id) }
+        .confirmationDialog("Open the case?", isPresented: Binding(get: { confirmCaseID != nil }, set: { if !$0 { confirmCaseID = nil } }),
+                            titleVisibility: .visible, presenting: confirmCaseID) { id in
+            Button("Open the case", role: .destructive) { caseRequest = CaseRequest(source: .closed(id)) }
+            Button("Cancel", role: .cancel) {}
+        } message: { id in
+            Text("Opening loses \(money(store.sealedItem(id).map { store.caseSeenPremium($0) } ?? 0)) of case premium. You cannot close the case again.")
+        }
         .sheet(item: $moveRequest) { MoveSheet(request: $0) }
     }
 
@@ -475,7 +504,29 @@ struct InventoryView: View {
         .framed()
     }
 
+    /// The Open button of a case row. It does the same first step as the Open button of the case detail.
+    private func openCaseFromRow(_ item: SealedItem) {
+        switch store.caseOpenStep(item) {
+        case .split: caseSplit = CaseSplitRequest(id: item.id)
+        case .confirm: confirmCaseID = item.id
+        case .open: caseRequest = CaseRequest(source: .closed(item.id))
+        }
+    }
+
     private func sealedRow(_ stack: ItemStack<SealedItem>, place here: ItemPlace) -> some View {
+        VStack(spacing: 0) {
+            sealedRowButton(stack, place: here)
+            if !selecting, let label = store.caseOpenLabel(stack.items[0]) {
+                Button(label) { openCaseFromRow(stack.items[0]) }
+                    .buttonStyle(.borderedTap)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 8)
+            }
+        }
+    }
+
+    private func sealedRowButton(_ stack: ItemStack<SealedItem>, place here: ItemPlace) -> some View {
         rowButton(stack.ids, route: .sealed(stack.id)) {
             SealedRow(item: stack.items[0], market: store.seenPrice(of: stack.items[0]), count: stack.items.count,
                       paid: stack.items.reduce(0) { $0 + $1.paid }, placement: store.placement(of: stack.items[0]),
@@ -1410,7 +1461,10 @@ struct SealedRow: View {
             }
         } price: {
             VStack(alignment: .trailing, spacing: 3) {
-                Text(quoteText(market * Double(count), spread: item.quoteSpread)).font(.subheadline.monospaced().weight(.semibold))
+                let ask: Double? = { if case .listed(let listing) = item.status, listing.auctionEndDay == nil { return listing.price }; return nil }()
+                Text(ask == nil ? "MKT" : "ASK").font(.system(size: 9, weight: .semibold)).foregroundStyle(Theme.muted)
+                Text(ask.map { money($0 * Double(count)) } ?? quoteText(market * Double(count), spread: item.quoteSpread))
+                    .font(.subheadline.monospaced().weight(.semibold))
                 // The change since the item arrived (docs/66, Part 5).
                 // A change of $0.00 shows nothing: it adds noise to every new item.
                 if let change = stackChange ?? store.priceChange(of: item).map({ PriceChangeInfo(startDay: $0.startDay, start: $0.start * Double(count), now: $0.now * Double(count)) }) {
@@ -1466,29 +1520,36 @@ struct CardRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(card.print.name).font(.subheadline.weight(.medium)).lineLimit(size.isAccessibilitySize ? 3 : 1)
+                        .layoutPriority(1)
+                    // The variant tells two prints of one name apart, for example a Master Ball pattern.
+                    if card.grade == nil, !size.isAccessibilitySize, !card.print.variantShort.isEmpty {
+                        Text(card.print.variantShort).font(.caption2).foregroundStyle(Theme.muted).lineLimit(1)
+                    }
                     Spacer(minLength: 0)
                     CountBadge(count: count)
                 }
-                Text(card.grade.map { "\($0.label) ·\u{00A0}\(card.print.rarityCode(in: card.setSlug)) ·\u{00A0}\(card.print.setName(card.setSlug))" }
-                     ?? card.print.listLine(card.setSlug))
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(card.grade == nil ? Theme.muted : Theme.cyan)
-                    .lineLimit(size.isAccessibilitySize ? 4 : 2)
-                if card.grade == nil {
-                    RawLooks(condition: card.condition)
-                    GradedValueLine(print: card.print, errorKnown: card.errorKnown)
+                // Line 2: the set and the condition, with the status badge. The PSA prices are on the detail screen.
+                let tags = Tags(pc: card.pc, status: placement == nil ? card.status : nil, fake: card.fake, fakeKnown: card.isKnownFake,
+                                verified: card.isVerified, id: card.id, protection: card.protectionTag,
+                                activity: placement?.activity, owner: showOwner ? placement?.owner : nil)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 6) { detailLine.lineLimit(1); tags }
+                    VStack(alignment: .leading, spacing: 3) { detailLine.lineLimit(size.isAccessibilitySize ? 4 : 1); tags }
                 }
-                Tags(pc: card.pc, status: placement == nil ? card.status : nil, fake: card.fake, fakeKnown: card.isKnownFake,
-                     verified: card.isVerified, id: card.id, protection: card.protectionTag,
-                     activity: placement?.activity, owner: showOwner ? placement?.owner : nil)
                 if let placeWord { Text(placeWord).font(.caption).foregroundStyle(Theme.muted) }
             }
             }
         } price: {
             VStack(alignment: .trailing, spacing: 3) {
-                Text(quoteText(card.seen * Double(count), spread: card.quoteSpread)).font(.subheadline.monospaced().weight(.semibold))
-                if count > 1 {
-                    Text("\(quoteText(card.seen, spread: card.quoteSpread)) each").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                priceLabel
+                if let ask = askPrice {
+                    Text(money(ask * Double(count))).font(.subheadline.monospaced().weight(.semibold))
+                    if count > 1 { Text("\(money(ask)) each").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted) }
+                } else {
+                    Text(quoteText(card.seen * Double(count), spread: card.quoteSpread)).font(.subheadline.monospaced().weight(.semibold))
+                    if count > 1 {
+                        Text("\(quoteText(card.seen, spread: card.quoteSpread)) each").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                    }
                 }
                 // The change since the card arrived (docs/66, Part 5).
                 if let change = stackChange ?? store.priceChange(of: card).map({ PriceChangeInfo(startDay: $0.startDay, start: $0.start * Double(count), now: $0.now * Double(count)) }) {
@@ -1503,35 +1564,33 @@ struct CardRow: View {
     }
 }
 
-/// The PSA 9 and PSA 10 prices of a raw card: what it can be worth after grading.
-struct GradedValueLine: View {
-    @Environment(\.dynamicTypeSize) private var size
-    let print: CardPrint
-    var errorKnown = false
-
-    private func value(_ key: String) -> String {
-        Quotes.withErrors(known: errorKnown) {
-            "\(Quotes.price(of: print, graded: key).map { quoteText($0, spread: print.quoteSpread(graded: key)) } ?? "—")\(print.seenGradedEstimated(key) ? " est." : "")"
-        }
-    }
-
-    var body: some View {
-        // The two prices share a line when they fit. When they do not, they stack, so no price is cut off.
-        ViewThatFits(in: .horizontal) {
-            if !size.isAccessibilitySize {
-                HStack(spacing: 4) { nine(dot: true); ten }
+extension CardRow {
+    /// The set line of the row. A slab shows its grade first. A raw card ends with its wear, in the color of the wear.
+    var detailLine: some View {
+        Group {
+            if let grade = card.grade {
+                Text("\(grade.label) ·\u{00A0}\(card.print.rarityCode(in: card.setSlug)) ·\u{00A0}\(card.print.setName(card.setSlug))")
+                    .foregroundStyle(Theme.cyan)
+            } else {
+                let wearColor: Color = card.condition.wear == .nearMint ? Theme.green : card.condition.wear == .lightlyPlayed ? Theme.orange : .red
+                // The wear comes first, so a long set name is the part that gets cut.
+                let rest = card.print.setName(card.setSlug)
+                Text("\(Text(card.condition.wear.short).foregroundStyle(wearColor))\(Text(" · " + rest).foregroundStyle(Theme.muted))")
             }
-            VStack(alignment: .leading, spacing: 2) { nine(dot: false); ten }
         }
-        .font(.caption.monospaced())
-        .lineLimit(1)
+        .font(.caption.monospacedDigit())
     }
 
-    private func nine(dot: Bool) -> some View {
-        Text("PSA 9 \(value("psa9"))\(dot ? " ·" : "")").foregroundStyle(Theme.muted)
+    /// "ASK" when the card is listed at a fixed price, else "MKT".
+    var priceLabel: some View {
+        Text(askPrice == nil ? "MKT" : "ASK").font(.system(size: 9, weight: .semibold)).foregroundStyle(Theme.muted)
     }
 
-    private var ten: some View { Text("10 \(value("psa10"))").foregroundStyle(Theme.cyan) }
+    /// The fixed listing price of the card, or nil when it has none. Then the row shows the market price.
+    var askPrice: Double? {
+        if case .listed(let listing) = card.status, listing.auctionEndDay == nil { return listing.price }
+        return nil
+    }
 }
 
 struct BulkRow: View {

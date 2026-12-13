@@ -257,10 +257,18 @@ struct CardDetailView: View {
                         if card.inMasterSet { Tag(text: "MASTER SET", color: Theme.green) }
                         if card.inShowcase { Tag(text: "SHOWCASE", color: Theme.green) }
                     }
+                    cardActionRow(card)
                     WhereBox(id: card.id, stack: store.mates(of: card).map(\.id))
                     DetailBox(title: "Prices") {
+                        if case .listed(let listing) = card.status, listing.auctionEndDay == nil {
+                            HStack(alignment: .firstTextBaseline) {
+                                Text("YOUR ASK").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
+                                Spacer()
+                                Text(money(listing.price)).font(.title3.monospaced().weight(.semibold))
+                            }
+                        }
                         HStack(alignment: .firstTextBaseline) {
-                            Text(card.grade == nil ? "RAW" : "THIS SLAB")
+                            Text(card.grade == nil ? "MARKET" : "MARKET · THIS SLAB")
                                 .font(.system(size: 10, weight: .semibold))
                                 .foregroundStyle(Theme.muted)
                             Spacer()
@@ -386,6 +394,32 @@ struct CardDetailView: View {
 }
 
 extension CardDetailView {
+    /// The main actions, right under the title: Sell, Move, Grade, and Auction. The grid at the bottom has the rest.
+    @ViewBuilder func cardActionRow(_ card: OwnedCard) -> some View {
+        let free = card.status == nil && !card.setAside
+        let mates = store.mates(of: card).filter { $0.status == nil && !$0.setAside }.map(\.id)
+        let stackIDs = Set(mates.isEmpty ? [card.id] : mates)
+        let stored = GameStore.listsAway(card.status) && store.onlineListing(of: card.id) == nil
+        ActionGrid {
+            ActionTile(title: stored ? "List" : "Sell", icon: "dollarsign.circle", filled: true, minHeight: 52) {
+                present(stored ? .listStored(stackIDs) : .sell(stackIDs))
+            }
+            .disabled(!(free || stored))
+            ActionTile(title: "Move", icon: "arrow.left.arrow.right", minHeight: 52) {
+                present(.move(stackIDs, all: stackIDs == [card.id]))
+            }
+            .disabled(store.movableIDs(stackIDs).isEmpty)
+            if card.grade == nil {
+                ActionTile(title: "Grade", icon: "checkmark.seal", minHeight: 52) { present(.grade([card.id])) }
+                    .disabled(!free)
+            }
+            if card.grade != nil, card.seenRealPrice >= Balance.auctionMinValue {
+                ActionTile(title: "Auction", icon: "hammer", minHeight: 52) { auction = AuctionRequest(id: card.id) }
+                    .disabled(!free || card.isKnownFake)
+            }
+        }
+    }
+
     func present(_ sheet: ItemSheet) {
         switch sheet {
         case .sell(let ids): sell = SellRequest(ids: ids, startAll: false)
@@ -615,6 +649,7 @@ struct SealedDetailView: View {
                         Tags(pc: item.pc, status: item.status, fake: item.fake, fakeKnown: item.isKnownFake, verified: item.isVerified, id: item.id,
                              caseUnits: item.caseUnits, caseFresh: item.isCaseFresh)
                     }
+                    sealedActionRow(item, mates: mates)
                     DetailBox(title: "Contents") {
                         if let product, let units = item.caseUnits {
                             Text("\(units) × \(product.name)").font(.subheadline.weight(.semibold))
@@ -724,17 +759,49 @@ struct SealedDetailView: View {
         }
     }
 
+    /// The main actions, right under the title: Sell, Move, Open (a case) or Rip, and Auction.
+    @ViewBuilder private func sealedActionRow(_ item: SealedItem, mates: [SealedItem]) -> some View {
+        let ids = Set(mates.map(\.id))
+        let free = item.status == nil && !item.setAside
+        let stored = GameStore.listsAway(item.status) && store.onlineListing(of: item.id) == nil
+        ActionGrid {
+            ActionTile(title: stored ? "List" : "Sell", icon: "dollarsign.circle", filled: true, minHeight: 52) {
+                present(stored ? .listStored(ids) : .sell(ids))
+            }
+            .disabled(!(free || stored))
+            ActionTile(title: "Move", icon: "arrow.left.arrow.right", minHeight: 52) {
+                present(.move(ids, all: ids == [item.id]))
+            }
+            .disabled(store.movableIDs(ids).isEmpty)
+            if item.isCase {
+                ActionTile(title: "Open", icon: "shippingbox", minHeight: 52) { openCase(item) }
+                    .disabled(!store.canOpenCaseNow(item))
+            } else {
+                ActionTile(title: "Rip", icon: "scissors", minHeight: 52) { nav.startRip([item]) }
+                    .disabled(store.ripBlocked(item.id) || item.setAside)
+            }
+            if store.seenRealPrice(of: item) >= Balance.auctionMinValue {
+                ActionTile(title: "Auction", icon: "hammer", minHeight: 52) { auctionSealed = AuctionRequest(id: item.id) }
+                    .disabled(item.status != nil || item.setAside || item.isKnownFake)
+            }
+        }
+    }
+
+    /// The first step of opening a case. The Open button in the row and the one in the Open box share it.
+    private func openCase(_ item: SealedItem) {
+        switch store.caseOpenStep(item) {
+        case .split: split = CaseSplitRequest(id: item.id)
+        case .confirm: confirmOpen = true
+        case .open: caseRequest = CaseRequest(source: .closed(item.id))
+        }
+    }
+
     /// The "Open the case" button, and what opening gives and costs.
     @ViewBuilder private func caseOpenBox(_ item: SealedItem, product: Product, units: Int) -> some View {
         let caseMarket = store.seenRealPrice(of: item)
         let unitsMarket = Quotes.price(of: product) * Double(units)
-        let premium = caseMarket - unitsMarket
-        let openable: Bool = {
-            switch item.status {
-            case nil, .inStore: true
-            default: false
-            }
-        }()
+        let premium = store.caseSeenPremium(item)
+        let openable = store.canOpenCaseNow(item)
         DetailBox(title: "Open the case") {
             Text("You get \(units) sealed \(product.name) at \(quoteText(Quotes.price(of: product), spread: product.quoteSpread)) each. The case trades at \(quoteText(caseMarket, spread: item.quoteSpread)). "
                  + "The \(units) units trade at \(money(unitsMarket)). "
@@ -745,8 +812,7 @@ struct SealedDetailView: View {
             } else if openable {
                 Button("Open the case") {
                     // A case in the back room opens into the shelf, the pack display, and the back room (docs/66, Part 6).
-                    if store.canSplitCase(item) { split = CaseSplitRequest(id: item.id) }
-                    else if premium > Balance.caseOpenConfirmPremium { confirmOpen = true } else { caseRequest = CaseRequest(source: .closed(item.id)) }
+                    openCase(item)
                 }
                 .primaryButton().accessibilityIdentifier("openCase")
                 .confirmationDialog("Open the case?",

@@ -1,6 +1,6 @@
 # 69. UI audit: reading the screens and acting on them
 
-**Status: audit (2026-12-12). Phases 1 to 4 are built (see "As built" at the end).** AJ said on 2026-12-12: "I need you to audit every screen over ease of
+**Status: audit (2026-12-12). Phases 1 to 5 are built (see "As built" at the end).** AJ said on 2026-12-12: "I need you to audit every screen over ease of
 discerning information and acting on it. We have a LOT of stuff you can do and so much of it is buried." AJ also asked
 to compare the game with mobile game design principles.
 
@@ -270,3 +270,55 @@ needs the vendor kit, so without it the button opens the show screen.
   all of them. One alert replaces them: "N in your Inbox · K must answer". It is orange when an item ends today, and
   cyan if not. A tap opens the Inbox.
 - The Staff tab badge rule stays (it shows only when the store has no staff), as AJ accepted.
+
+## As built: badges that clear when handled (2026-12-12, Run C)
+
+- The Upgrades tile badge counts only the upgrades that became affordable since the player last opened the Upgrades
+  screen. `GameData.upgradesSeen` (Optional, `[String]`) holds the keys that cash could pay at the last visit.
+  `upgradesAffordableKeys` makes the keys (an upgrade raw value, "vendorKit", and "centering<level>").
+  `upgradesNew` is the badge. `markUpgradesSeen()` records the state. The Upgrades screen calls it on appear. A new run
+  and a load of an old save (with no field) call it too, so a new player sees no badge. The Upgrades screen header
+  still shows the total ("N you can buy now").
+- The hub alert "N in your Inbox · K must answer" shows only when K is above 0. The Inbox tile badge still shows the
+  total in a muted color. (`InboxSummary.alertText` is nil when `mustAnswer` is 0.)
+- Game tests: `uiHomes` (new cash sets the badge, a visit clears it, a new run starts at 0) and `inbox` (no alert with
+  nothing to answer).
+
+## As built: phase 5, density (2026-12-12, Run C)
+
+- Inventory rows: a card row has two lines. Line 1 is the name and the variant (for example "RH Master Ball"). Line 2 is
+  the wear, then the set, with the status badge beside it, or under it when the line is too narrow. The PSA 9 and PSA 10
+  line is gone from the row (it stays on the detail screen). The price has a label: "MKT" (the market price) or "ASK"
+  (the fixed listing price, when the card or product is listed at a fixed price).
+- New filter "Grade candidates" in the filter menu. A candidate is a raw card with no status that is not a known fake,
+  and whose PSA 10 price is at least 3 times its price now and at least $50 above it (`OwnedCard.isGradeCandidate`).
+- Item detail: an action row under the title. A card has Sell (or List in the unit), Move, Grade (raw), and Auction (a
+  slab worth the auction minimum). A sealed item has Sell (or List), Move, Open (a case) or Rip, and Auction. The tiles
+  at the bottom stay. The Prices box has "MARKET" and, for a listing at a fixed price, "YOUR ASK". The price line of the
+  "Where it is" box hides when the change is zero.
+- Case rows have an "Open · loses $597" button (`caseOpenLabel`). It says "adds" when opening gains value. It takes the
+  same first step as the Open box of the case detail (`caseOpenStep`: the split sheet for a back-room case, a
+  confirmation when the premium is large, or an open at once). A listed, sold, or away case has no button.
+  `caseSeenPremium` is the one premium rule for the row, the button, and the detail box.
+- Show setup: one line above the pinned buttons: "Opens 10:11 AM · setup 34 min · storage stop +37 min". The setup
+  line of the load box now shows only the turnout. Payment and Helper moved into a "Table options" sheet. A row shows the
+  current choices ("Payment: Cash and card · Helper: None") and opens the sheet.
+- Trade panel: "Your side" is open at the start when the trader asked for one of the player's items. Every screen with
+  a pinned footer (show table, show setup, goods detail, record episode, sell sheet) has a 24 pt scroll margin at the
+  bottom (`contentMargins`), so the last control is not under the footer.
+- Staff tab: one line at the top ("Staff work their days and sell at your price."). The full text is behind "How
+  staff work". The day chips and the part menu ("All day") have separate lines, so the menu label never cuts off.
+- At accessibility text sizes, the store tabs are a strip that scrolls, with the counts in the labels. The balance line
+  ("Business $3,000.00 / You $58,580.00") stacks, so an amount does not break in the middle.
+- Game test: `uiDensity` (the case button words and first step, a listed case and a unit have no button, the open keeps
+  the money paid, and the Grade candidates rule). Walker rows: the Table options sheet, and the case row confirmation.
+
+Where it differs from the spec, and why:
+
+- "Fixed" action row: it sits under the title and scrolls with the page. A pinned row would take space from the
+  detail on a small screen, and the title is at the top already.
+- "Your ask" shows only for a listing at a fixed price. An item with no listing has no ask.
+- The status badge sits beside line 2 only when it fits. A long badge ("LISTED · EBAY AUCTION · 3D LEFT") moves under
+  line 2, so such a row has three lines.
+- The rarity code is not on the row. It is on the detail screen.
+- A slab has no Grade tile in the new row (a slab can only resubmit, and that tile is at the bottom).

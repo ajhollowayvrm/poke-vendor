@@ -134,6 +134,8 @@ struct RecordEpisodeSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             }
+            // A pinned footer must not cover the last control: the scroll ends 24 pt above it.
+            .contentMargins(.bottom, 24, for: .scrollContent)
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 6) {
                     if format == .pnl, let series {

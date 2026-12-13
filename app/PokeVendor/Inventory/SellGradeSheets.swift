@@ -369,6 +369,8 @@ struct SellSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             }
             // The list button sits at the bottom, in reach of the thumb, with what the player gets (docs/69-ui-audit.md).
+            // A pinned footer must not cover the last control: the scroll ends 24 pt above it.
+            .contentMargins(.bottom, 24, for: .scrollContent)
             .safeAreaInset(edge: .bottom) {
                 Button(action: listChosen) {
                     Text(chosenIDs.isEmpty ? "Pick at least one item"
