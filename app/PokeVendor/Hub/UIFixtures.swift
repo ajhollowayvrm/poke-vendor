@@ -165,7 +165,7 @@ enum UIFixtures {
         case "keep": break
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock.
+        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -279,6 +279,10 @@ enum UIFixtures {
                 // The offer comes in the last days of the term, so Leave is open.
                 store.data.cardStore?.lease?.endDay = today + 3
                 store.data.cardStore?.lease?.offer = LeaseOffer(rent: 2_400, day: today)
+            case "bizloan":
+                // A loan on the business account (docs/proposals/business-funding.md, 2A): the Loans screen says who pays it.
+                store.takeLoan(LoanOffer(kind: .business, lender: "Community Business Bank", apr: 0.10, feeRate: 0.02, maxAmount: 10_000,
+                                         terms: [24], account: .business), amount: 5_000, periods: 24)
             case "decision":
                 store.updateBusiness { $0.decision = Decision(kind: .newsCrew, day: today) }
             case "shift":

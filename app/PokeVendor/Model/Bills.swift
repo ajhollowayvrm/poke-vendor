@@ -87,7 +87,7 @@ extension GameStore {
         for loan in data.debt.loans {
             let due = loan.kind == .payday ? loan.payoff : min(loan.payment + loan.pastDue, loan.payoff)
             out.append(WalletBill(id: "loan-\(loan.id)", title: "\(loan.kind.rawValue) payment", detail: loan.lender, amount: due,
-                                  dueIn: max(0, loan.nextDueDay - today), account: .personal, payment: nil, urgent: loan.pastDue > 0))
+                                  dueIn: max(0, loan.nextDueDay - today), account: loanAccount(loan), payment: nil, urgent: loan.pastDue > 0))
         }
         for r in data.rentals {
             out.append(WalletBill(id: "rental-\(r.spot.title)", title: "Rent · \(r.spot.title)", detail: "Each 4 weeks · an unpaid rent ends it",

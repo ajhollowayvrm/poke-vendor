@@ -13,6 +13,9 @@ struct Payable: Codable, Hashable, Identifiable {
     let dueDay: Int
     /// True after the due day passed with no payment.
     var late = false
+    /// The supplier that sent the bill. Nil: the hobby distributor. "secondary": the secondary wholesaler (phase 11). A late
+    /// bill of another supplier does not put the hobby account on credit hold.
+    var source: String?
 }
 
 enum LadderTier: Int, CaseIterable {
@@ -79,7 +82,7 @@ extension GameStore {
 
     var payables: [Payable] { data.distributor.payables ?? [] }
     var payablesTotal: Double { payables.reduce(0) { $0 + $1.amount } }
-    var onCreditHold: Bool { payables.contains { $0.late } }
+    var onCreditHold: Bool { payables.contains { $0.late && $0.source == nil } }
     var isEventStore: Bool { data.distributor.eventStore == true && data.cardStore != nil && data.distributor.approvedDay != nil }
 
     /// True when the next order goes on net-30 terms.
@@ -166,7 +169,7 @@ extension GameStore {
                 payPayable(p.id, quiet: true)
                 lines.append("Paid the distributor bill of \(money(p.amount)) for \(p.label).")
             } else if !p.late {
-                data.distributor.payables = payables.map { $0.id == p.id ? Payable(id: $0.id, amount: $0.amount, label: $0.label, dueDay: $0.dueDay, late: true) : $0 }
+                data.distributor.payables = payables.map { var q = $0; if q.id == p.id { q.late = true }; return q }
                 data.distributor.lateThisQuarter = (data.distributor.lateThisQuarter ?? 0) + 1
                 lines.append("You could not pay the distributor bill of \(money(p.amount)). Your account is on credit hold until you pay it.")
             }

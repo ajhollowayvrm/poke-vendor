@@ -169,6 +169,7 @@ final class GameTests {
         timed("shelfGrading", shelfGrading)
         timed("auditMoney", auditMoney)
         timed("auditWorth", auditWorth)
+        timed("funding", funding)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
         print("TEST TIMES (ms/checks): " + times.joined(separator: ", "))
@@ -1908,6 +1909,116 @@ final class GameTests {
         let recorded = store.data.cardStore?.history.last { $0.day == day }
         check(store.sealedItem(item2.id) == nil && abs((recorded?.cogs ?? -1) - item2.paid) < 0.01,
               "A1: the day's store record has \(money(recorded?.cogs ?? -1)) of cost of goods, not \(money(item2.paid))")
+    }
+
+    // MARK: - Business funding (docs/proposals/business-funding.md)
+
+    private func funding() {
+        fundingBusinessLoan()
+        fundingBureau()
+        fundingPayables()
+    }
+
+    /// Phase 1, 2A: a loan on the business account pays into it, takes its payments from it, never uses the card, stays out of
+    /// the player's own debt-to-income check, and moves to the player's own account when the store closes.
+    private func fundingBusinessLoan() {
+        fresh()
+        openTestStore()
+        store.data.debt.card?.limit = 10_000
+        store.setCardPayMode(.cardFirst)
+        defer { store.setCardPayMode(.cash) }
+        let roomBefore = store.personalLoanOffer?.maxAmount
+        let cash = store.personalCash, biz = store.businessCash, score = store.data.debt.score
+        let offer = LoanOffer(kind: .business, lender: "Test Bank", apr: 0.1, feeRate: 0.02, maxAmount: 10_000, terms: [12], account: .business)
+        store.takeLoan(offer, amount: 5_000, periods: 12)
+        guard let loan = store.data.debt.loans.first else { return check(false, "funding: the business loan was not made") }
+        check(loan.onBusiness && abs(store.businessCash - (biz + 5_000 - 100)) < 0.01 && abs(store.personalCash - cash) < 0.01,
+              "funding: the loan money did not go to the business account, with the fee out of it")
+        check(abs((store.card?.owed ?? 0)) < 0.01 && store.data.debt.score == score + Balance.scoreInquiry, "funding: a business loan used the card or skipped the score")
+        check(roomBefore != nil && store.personalLoanOffer?.maxAmount == roomBefore, "funding: a loan of the business account changed the personal loan room")
+        check(abs(store.businessLoansOwed - loan.payoff) < 0.01, "funding: the store does not owe its loan")
+        let parts = store.worthParts
+        check(abs(parts.loans - loan.payoff) < 0.01 && abs(parts.personal + parts.store - store.seenNetWorth) < 0.01,
+              "funding: the two money cards do not add up to the net worth with a business loan")
+        // An old save has no account on a loan: the JSON of a loan with no account loads with none.
+        if let data = try? JSONEncoder().encode(Loan(kind: .personal, lender: "Old", amount: 1, apr: 0, payment: 1, startDay: 0, balance: 1, nextDueDay: 1, paymentsLeft: 1)) {
+            check(!(String(data: data, encoding: .utf8) ?? "").contains("account") && (try? JSONDecoder().decode(Loan.self, from: data))?.account == nil,
+                  "funding: a loan with no account did not load")
+        }
+        // Autopay takes the payment from the business account. The card and the player's own cash stay as they are.
+        func due(_ id: UUID) { if let i = store.data.debt.loans.firstIndex(where: { $0.id == id }) { store.data.debt.loans[i].nextDueDay = store.day } }
+        due(loan.id)
+        let bizNow = store.businessCash, cashNow = store.personalCash, scoreNow = store.data.debt.score
+        _ = store.debtEndDay()
+        let paid = store.data.debt.loans.first
+        check(paid?.paymentsLeft == 11 && abs(bizNow - store.businessCash - loan.payment) < 0.01 && abs(cashNow - store.personalCash) < 0.01
+              && abs(store.card?.owed ?? 0) < 0.01 && store.data.debt.score == scoreNow + Balance.scoreOnTime,
+              "funding: the autopay did not come from the business account alone")
+        check(store.data.ledger.suffix(3).allSatisfy { $0.account == .business }, "funding: the loan payment is not on the business account")
+        // A short business account misses the payment. The player's own cash and the card do not pay it.
+        store.data.businessCash = 10
+        due(loan.id)
+        let ownCash = store.personalCash
+        _ = store.debtEndDay()
+        let missed = store.data.debt.loans.first
+        check(missed?.missed == 1 && (missed?.pastDue ?? 0) > 0 && abs(store.personalCash - ownCash) < 0.01 && abs(store.card?.owed ?? 0) < 0.01
+              && store.data.debt.score < scoreNow + Balance.scoreOnTime, "funding: a short business account did not miss the payment")
+        check(store.debtWarnings.isEmpty || store.debtWarnings.allSatisfy { !$0.text.contains("Business loan") || !$0.affordable }, "funding: the warning says the short account can pay")
+        // A payment by hand comes from the business account, up to its balance.
+        store.data.businessCash = 300
+        store.payLoan(loan.id, amount: 1_000)
+        check(abs(store.businessCash) < 0.01 && abs(store.personalCash - ownCash) < 0.01, "funding: a payment by hand came from the wrong account")
+        // Closing the store moves the loan to the player's own account.
+        store.data.businessCash = 20_000
+        store.closeStore()
+        let moved = store.data.debt.loans.first
+        check(store.cardStore == nil && moved != nil && moved?.account == nil, "funding: closing the store did not move the loan to the player's own account")
+        if let id = moved?.id {
+            due(id)
+            let before = store.personalCash
+            _ = store.debtEndDay()
+            check(store.personalCash < before - 1, "funding: the moved loan did not take its payment from the player's own cash")
+        }
+    }
+
+    /// Phase 1: a payday loan does not report to the bureau, so no payment and no payoff moves the score. A bank loan does.
+    private func fundingBureau() {
+        fresh()
+        let payday = Loan(kind: .payday, lender: "Q", amount: 100, apr: 0, payment: 15, startDay: 0, balance: 100, nextDueDay: 1, paymentsLeft: 1)
+        let bank = Loan(kind: .personal, lender: "B", amount: 100, apr: 0, payment: 15, startDay: 0, balance: 100, nextDueDay: 1, paymentsLeft: 1)
+        let car = Loan(kind: .auto, lender: "C", amount: 100, apr: 0, payment: 15, startDay: 0, balance: 100, nextDueDay: 1, paymentsLeft: 1)
+        check(!payday.reportsToBureau && bank.reportsToBureau && car.reportsToBureau, "funding: reportsToBureau is wrong for a loan kind")
+        store.takePayday(100)
+        let score = store.data.debt.score
+        check(store.data.debt.loans.first?.kind == .payday, "funding: the payday loan was not made")
+        if let id = store.data.debt.loans.first?.id { store.payLoan(id, amount: 500) }
+        check(store.data.debt.loans.isEmpty && store.data.debt.score == score, "funding: a payday payoff moved the score")
+        store.takePayday(100)
+        if let i = store.data.debt.loans.indices.first { store.data.debt.loans[i].nextDueDay = store.day }
+        _ = store.debtEndDay()
+        check(store.data.debt.loans.isEmpty && store.data.debt.score == score, "funding: a payday payment on its day moved the score")
+        // A bank loan moves it: -5 for the application, +10 for the payoff.
+        let offer = LoanOffer(kind: .personal, lender: "Test Bank", apr: 0, feeRate: 0, maxAmount: 1_000, terms: [6])
+        store.takeLoan(offer, amount: 600, periods: 6)
+        if let id = store.data.debt.loans.first?.id { store.payLoan(id, amount: 600) }
+        check(store.data.debt.score == score + Balance.scoreInquiry + Balance.scorePaidOff, "funding: a bank loan did not move the score")
+    }
+
+    /// Phase 1: a bill carries its supplier. A late bill of another supplier does not put the hobby account on credit hold.
+    private func fundingPayables() {
+        fresh()
+        openTestStore()
+        var bill = Payable(amount: 100, label: "Test", dueDay: store.day - 1, late: true)
+        bill.source = "secondary"
+        store.data.distributor.payables = [bill]
+        check(!store.onCreditHold, "funding: a late secondary bill put the hobby account on hold")
+        bill.source = nil
+        store.data.distributor.payables = [bill]
+        check(store.onCreditHold, "funding: a late hobby bill did not put the account on hold")
+        if let data = try? JSONEncoder().encode(bill) {
+            check(!(String(data: data, encoding: .utf8) ?? "").contains("source") && (try? JSONDecoder().decode(Payable.self, from: data))?.source == nil,
+                  "funding: a bill with no source did not load")
+        }
     }
 
     private func check(_ ok: Bool, _ what: @autoclosure () -> String) {

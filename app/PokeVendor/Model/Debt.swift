@@ -85,11 +85,23 @@ struct Loan: Codable, Identifiable, Hashable {
     /// Missed payments in a row.
     var missed = 0
     var rollovers = 0
+    /// The account that the loan pays into and takes its payments from (docs/proposals/business-funding.md, 2A). Nil: the
+    /// player's own account. `.business`: the business account, which never uses the card.
+    var account: MoneyAccount?
 
     /// What the player pays to close the loan today.
     var payoff: Double { balance + accrued }
-    /// The interest of a business loan counts against income tax.
-    var category: LedgerEntry.Category { kind == .business ? .businessInterest : .interest }
+    /// The loan is on the business account.
+    var onBusiness: Bool { account == .business }
+    /// The lender tells the credit bureau about the loan. A payday loan does not. The score moves only for a loan that does.
+    var reportsToBureau: Bool {
+        switch kind {
+        case .payday: false
+        case .personal, .business, .auto: true
+        }
+    }
+    /// The interest of a business loan, or of a loan that the business account pays, counts against income tax.
+    var category: LedgerEntry.Category { kind == .business || onBusiness ? .businessInterest : .interest }
 }
 
 /// A revolving line of credit from an old save. The game has no line now: `retireLine` moves it onto the card.
@@ -160,6 +172,8 @@ struct LoanOffer: Hashable {
     let feeRate: Double
     let maxAmount: Double
     let terms: [Int]
+    /// `.business`: the money goes into the business account, and the business account pays the loan. Nil: the player's own.
+    var account: MoneyAccount?
 }
 
 /// A reminder that a debt payment is close.
@@ -225,6 +239,21 @@ extension GameStore {
 
     var pawnedValue: Double { data.debt.pawns.reduce(0) { $0 + $1.market } }
 
+    /// What the loans of the business account still cost to pay off. The store owes it, so the store card shows it.
+    var businessLoansOwed: Double { data.debt.loans.filter(\.onBusiness).reduce(0) { $0 + $1.payoff } }
+
+    /// The account that pays a loan. A loan on the business account falls back to the player's own account when the
+    /// business account is gone.
+    func loanAccount(_ loan: Loan) -> MoneyAccount { loan.onBusiness && hasBusinessAccount ? .business : .personal }
+
+    /// The account of the loan can pay this amount. A loan payment never uses the card.
+    func canPayLoan(_ loan: Loan, _ amount: Double) -> Bool { balance(loanAccount(loan)) >= amount - 0.001 }
+
+    /// Runs `body` with the account of the loan as the active account, so the ledger entries land in it.
+    private func onAccount<T>(of loan: Loan, _ body: () -> T) -> T {
+        loanAccount(loan) == .business ? asBusiness(body) : body()
+    }
+
     /// Money that is the player's but not cash yet: auction payouts that are due, the cash in vending machines, and the
     /// refunds for missing distributor shipments, which come on their day (docs/71-financial-audit.md, C9).
     var owedToPlayer: Double {
@@ -264,8 +293,9 @@ extension GameStore {
     }
 
     /// The installment payments of every open loan, for 4 weeks.
+    /// A loan that the business account pays is not part of the player's own debt-to-income check.
     private var installmentPayments: Double {
-        data.debt.loans.filter { $0.kind != .payday }.reduce(0) { $0 + $1.payment }
+        data.debt.loans.filter { $0.reportsToBureau && !$0.onBusiness }.reduce(0) { $0 + $1.payment }
     }
 
     // MARK: - Offers
@@ -340,18 +370,21 @@ extension GameStore {
     func takeLoan(_ offer: LoanOffer, amount: Double, periods: Int) {
         let amount = cents(min(amount, offer.maxAmount))
         guard amount > 0, offer.terms.contains(periods) else { return }
-        changeScore(Balance.scoreInquiry)
+        let account: MoneyAccount? = offer.account == .business && hasBusinessAccount ? .business : nil
         let payment = cents(amortizedPayment(amount: amount, apr: offer.apr, periods: periods))
         let fee = cents(amount * offer.feeRate)
         let loan = Loan(kind: offer.kind, lender: offer.lender, amount: amount, apr: offer.apr, payment: payment,
-                        startDay: data.day, balance: amount, nextDueDay: data.day + Balance.loanCycleDays, paymentsLeft: periods)
-        addLedger(amount, .loan, "\(offer.kind.rawValue) · \(offer.lender)")
+                        startDay: data.day, balance: amount, nextDueDay: data.day + Balance.loanCycleDays, paymentsLeft: periods,
+                        account: account)
+        if loan.reportsToBureau { changeScore(Balance.scoreInquiry) }
+        addLedger(amount, .loan, "\(offer.kind.rawValue) · \(offer.lender)", account: account)
         if fee > 0 {
-            addLedger(-fee, loan.category, "Origination fee · \(offer.lender)")
+            addLedger(-fee, loan.category, "Origination fee · \(offer.lender)", account: account)
             data.debt.interestPaid += fee
         }
         data.debt.loans.append(loan)
-        log("Took a \(offer.kind.rawValue.lowercased()) of \(money(amount)) at \(percent(offer.apr)) APR. \(periods) payments of \(money(payment)), every 4 weeks.",
+        log("Took a \(offer.kind.rawValue.lowercased()) of \(money(amount)) at \(percent(offer.apr)) APR. \(periods) payments of \(money(payment)), every 4 weeks."
+            + (account == .business ? " The money is in the business account, and the business account pays the loan." : ""),
             cash: amount - fee)
         save()
     }
@@ -385,9 +418,9 @@ extension GameStore {
     func payLoan(_ id: UUID, amount: Double) {
         guard let i = data.debt.loans.firstIndex(where: { $0.id == id }) else { return }
         var loan = data.debt.loans[i]
-        let amount = cents(min(amount, loan.payoff, data.cash))
+        let amount = cents(min(amount, loan.payoff, balance(loanAccount(loan))))
         guard amount > 0 else { return }
-        book(amount, accrued: &loan.accrued, balance: &loan.balance, category: loan.category, label: loan.kind.rawValue)
+        onAccount(of: loan) { book(amount, accrued: &loan.accrued, balance: &loan.balance, category: loan.category, label: loan.kind.rawValue) }
         loan.pastDue = max(0, loan.pastDue - amount)
         if loan.pastDue < 0.01 { loan.missed = 0 }
         log("Paid \(money(amount)) on the \(loan.kind.rawValue.lowercased()).", cash: -amount)
@@ -416,7 +449,7 @@ extension GameStore {
     private func closeOrKeep(_ loan: Loan, at i: Int) {
         if loan.payoff < 0.01 {
             data.debt.loans.remove(at: i)
-            if loan.kind != .payday { changeScore(Balance.scorePaidOff) }
+            if loan.reportsToBureau { changeScore(Balance.scorePaidOff) }
             log("The \(loan.kind.rawValue.lowercased()) from \(loan.lender) is paid off.")
         } else {
             data.debt.loans[i] = loan
@@ -607,7 +640,7 @@ extension GameStore {
             loan.missed = 0
             loan.paymentsLeft = max(0, loan.paymentsLeft - 1)
             loan.nextDueDay += Balance.loanCycleDays
-            changeScore(Balance.scoreOnTime)
+            if loan.reportsToBureau { changeScore(Balance.scoreOnTime) }
             // The last payment clears what the rounding left.
             if loan.paymentsLeft == 0, loan.payoff > 0, canAffordCash(loan.payoff) {
                 book(loan.payoff, accrued: &loan.accrued, balance: &loan.balance, category: loan.category, label: loan.kind.rawValue)
@@ -619,9 +652,9 @@ extension GameStore {
         loan.pastDue = due
         loan.missed += 1
         loan.nextDueDay += Balance.loanCycleDays
-        missScore(loan.missed)
+        if loan.reportsToBureau { missScore(loan.missed) }
         if loan.missed >= Balance.missesToCollections { return ("You missed a third \(loan.kind.rawValue.lowercased()) payment.", true) }
-        return ("You missed a \(loan.kind.rawValue.lowercased()) payment of \(money(due)). A late fee of \(money(fee)) is added, and your credit score dropped.", false)
+        return ("You missed a \(loan.kind.rawValue.lowercased()) payment of \(money(due)). A late fee of \(money(fee)) is added\(loan.reportsToBureau ? ", and your credit score dropped" : "").", false)
     }
 
     /// Interest, due payments, pawn deadlines, and warnings, after the clock moves. Debt never ends the run.
@@ -638,14 +671,14 @@ extension GameStore {
         var sent: [(String, Double, Double, Loan)] = []
         for var loan in debt.loans {
             if loan.nextDueDay == today {
-                let result = settle(&loan)
+                let result = loan.onBusiness ? asBusiness { settle(&loan) } : settle(&loan)
                 lines.append(result.line)
                 if result.collections {
                     sent.append((loan.lender, loan.balance, loan.accrued, loan))
                     continue
                 }
                 if loan.payoff < 0.01 {
-                    if loan.kind != .payday { changeScore(Balance.scorePaidOff) }
+                    if loan.reportsToBureau { changeScore(Balance.scorePaidOff) }
                     lines.append("The \(loan.kind.rawValue.lowercased()) from \(loan.lender) is paid off.")
                     continue
                 }
@@ -697,7 +730,7 @@ extension GameStore {
             guard days <= Balance.loanWarningDays else { continue }
             let due = loan.kind == .payday ? loan.payoff : min(loan.payment + loan.pastDue, loan.payoff)
             out.append(DebtWarning(text: "\(loan.kind.rawValue) payment of \(money(due)) is due in \(days) day\(days == 1 ? "" : "s").",
-                                   affordable: canAffordCash(due)))
+                                   affordable: canPayLoan(loan, due)))
         }
         if let c = data.debt.card, let due = c.dueDay, cardMinimumLeft > 0.005 {
             let days = due - today

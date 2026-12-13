@@ -125,9 +125,10 @@ extension GameStore {
     func bizAfford(_ amount: Double) -> Bool { balance(.business) >= amount - 0.001 }
 
     /// What the business is worth now: the business account and the store's stock at market (the shelves and the back
-    /// room), less what the business owes (distributor bills, customers' store credit, and the business sales tax).
+    /// room), less what the business owes (distributor bills, customers' store credit, the business sales tax, and the
+    /// loans that the business account pays).
     var businessWorth: Double {
-        businessCash + storeStockWorth - payablesTotal - storeCreditOwed - (data.taxes.businessSalesTaxOwed ?? 0)
+        businessCash + storeStockWorth - payablesTotal - storeCreditOwed - (data.taxes.businessSalesTaxOwed ?? 0) - businessLoansOwed
     }
 
     /// The store's stock at the prices that the player sees, with the known fakes at $0. The Stock tile of the hub shows it
@@ -263,10 +264,19 @@ extension GameStore {
     }
 
     /// Closes the account with the store. What is left goes to the player's own account. A deficit is covered first
-    /// (`coverBusinessDeficit`). Returns a line, or nil.
+    /// (`coverBusinessDeficit`). A loan of the business account moves to the player's own account: the player still owes
+    /// it (docs/proposals/business-funding.md, 2A). Returns a line, or nil.
     func closeBusinessAccount(storeName: String) -> String? {
         guard data.businessCash != nil else { return nil }
+        var moved = 0.0
+        for i in data.debt.loans.indices where data.debt.loans[i].onBusiness {
+            moved += data.debt.loans[i].payoff
+            data.debt.loans[i].account = nil
+        }
         let cover = coverBusinessDeficit(storeName: storeName)
+        if moved >= 0.01 {
+            log("\(storeName) is closed, so the business loans moved to your own account. You still owe \(money(moved)). The payments come from your own cash now.")
+        }
         let left = data.businessCash ?? 0
         var line: String? = cover
         if left >= 0.01 {

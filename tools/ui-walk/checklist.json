@@ -2054,11 +2054,11 @@
   "expect": "sheet:sell"
  },
  {
-  "id": "sheet-DetailViews-389",
+  "id": "sheet-DetailViews-392",
   "group": "sheet",
   "kind": "sheet",
   "name": "SellSheet",
-  "src": "Inventory/DetailViews.swift:389",
+  "src": "Inventory/DetailViews.swift:392",
   "state": "Call site sheet. Same screen as `sheet-CardStoreView-118`.",
   "launch": [
    "-uifx",
@@ -2071,11 +2071,11 @@
   "expect": "sheet:sell"
  },
  {
-  "id": "sheet-DetailViews-390",
+  "id": "sheet-DetailViews-393",
   "group": "sheet",
   "kind": "sheet",
   "name": "GradeSheet",
-  "src": "Inventory/DetailViews.swift:390",
+  "src": "Inventory/DetailViews.swift:393",
   "state": "Call site sheet. Same screen as `sheet-CardStoreView-120`.",
   "launch": [
    "-uifx",
@@ -2088,11 +2088,11 @@
   "expect": "sheet:grade"
  },
  {
-  "id": "sheet-DetailViews-391",
+  "id": "sheet-DetailViews-394",
   "group": "sheet",
   "kind": "sheet",
   "name": "LotSheet",
-  "src": "Inventory/DetailViews.swift:391",
+  "src": "Inventory/DetailViews.swift:394",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2104,11 +2104,11 @@
   "expect": "sheet:lot"
  },
  {
-  "id": "sheet-DetailViews-392",
+  "id": "sheet-DetailViews-395",
   "group": "sheet",
   "kind": "sheet",
   "name": "MoveSheet",
-  "src": "Inventory/DetailViews.swift:392",
+  "src": "Inventory/DetailViews.swift:395",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2122,11 +2122,11 @@
   "expect": "sheet:move"
  },
  {
-  "id": "sheet-DetailViews-393",
+  "id": "sheet-DetailViews-396",
   "group": "sheet",
   "kind": "sheet",
   "name": "NewPostSheet",
-  "src": "Inventory/DetailViews.swift:393",
+  "src": "Inventory/DetailViews.swift:396",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2138,11 +2138,11 @@
   "expect": "sheet:newPost"
  },
  {
-  "id": "sheet-DetailViews-394",
+  "id": "sheet-DetailViews-397",
   "group": "sheet",
   "kind": "sheet",
   "name": "AuctionConsignSheet",
-  "src": "Inventory/DetailViews.swift:394",
+  "src": "Inventory/DetailViews.swift:397",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2154,12 +2154,12 @@
   "expect": "sheet:consignAuction"
  },
  {
-  "id": "sheet-DetailViews-750",
+  "id": "sheet-DetailViews-753",
   "group": "sheet",
   "kind": "sheet",
   "name": "AuctionConsignSheet",
-  "src": "Inventory/DetailViews.swift:750",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-394`.",
+  "src": "Inventory/DetailViews.swift:753",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-397`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2167,15 +2167,15 @@
    "consignAuction"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-DetailViews-394`.",
+  "note": "Same screen as `sheet-DetailViews-397`.",
   "expect": "sheet:consignAuction"
  },
  {
-  "id": "sheet-DetailViews-760",
+  "id": "sheet-DetailViews-763",
   "group": "sheet",
   "kind": "sheet",
   "name": "SellSheet",
-  "src": "Inventory/DetailViews.swift:760",
+  "src": "Inventory/DetailViews.swift:763",
   "state": "Call site sheet. Same screen as `sheet-CardStoreView-118`.",
   "launch": [
    "-uifx",
@@ -2188,12 +2188,12 @@
   "expect": "sheet:sell"
  },
  {
-  "id": "sheet-DetailViews-761",
+  "id": "sheet-DetailViews-764",
   "group": "sheet",
   "kind": "sheet",
   "name": "LotSheet",
-  "src": "Inventory/DetailViews.swift:761",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-391`.",
+  "src": "Inventory/DetailViews.swift:764",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-394`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2201,15 +2201,15 @@
    "lot"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-DetailViews-391`.",
+  "note": "Same screen as `sheet-DetailViews-394`.",
   "expect": "sheet:lot"
  },
  {
-  "id": "sheet-DetailViews-762",
+  "id": "sheet-DetailViews-765",
   "group": "sheet",
   "kind": "sheet",
   "name": "CaseSplitSheet",
-  "src": "Inventory/DetailViews.swift:762",
+  "src": "Inventory/DetailViews.swift:765",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2218,12 +2218,12 @@
   "skip": "the case split needs a case in the back room of the store, and the store fixture has none"
  },
  {
-  "id": "sheet-DetailViews-763",
+  "id": "sheet-DetailViews-766",
   "group": "sheet",
   "kind": "sheet",
   "name": "MoveSheet",
-  "src": "Inventory/DetailViews.swift:763",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-392`.",
+  "src": "Inventory/DetailViews.swift:766",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-395`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2234,14 +2234,14 @@
   ],
   "wait": 4,
   "expect": "sheet:move",
-  "note": "Same screen as `sheet-DetailViews-392`."
+  "note": "Same screen as `sheet-DetailViews-395`."
  },
  {
-  "id": "sheet-DetailViews-764",
+  "id": "sheet-DetailViews-767",
   "group": "sheet",
   "kind": "sheet",
   "name": "CaseOpenSheet",
-  "src": "Inventory/DetailViews.swift:764",
+  "src": "Inventory/DetailViews.swift:767",
   "state": "Call site sheet. Same screen as `sheet-CardStoreView-119`.",
   "launch": [
    "-uifx",
@@ -2254,11 +2254,11 @@
   "expect": "sheet:caseOpen"
  },
  {
-  "id": "dialog-DetailViews-829",
+  "id": "dialog-DetailViews-832",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Open the case?",
-  "src": "Inventory/DetailViews.swift:829",
+  "src": "Inventory/DetailViews.swift:832",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2311,7 +2311,7 @@
   "kind": "sheet",
   "name": "LotSheet",
   "src": "Inventory/InventoryView.swift:289",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-391`.",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-394`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2319,7 +2319,7 @@
    "lot"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-DetailViews-391`.",
+  "note": "Same screen as `sheet-DetailViews-394`.",
   "expect": "sheet:lot"
  },
  {
@@ -2345,13 +2345,13 @@
   "kind": "sheet",
   "name": "CaseSplitSheet",
   "src": "Inventory/InventoryView.swift:293",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-762`.",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-765`.",
   "launch": [
    "-uifx",
    "rich"
   ],
   "skip": "the case split needs a case in the back room of the store, and the store fixture has none",
-  "note": "Same screen as `sheet-DetailViews-762`."
+  "note": "Same screen as `sheet-DetailViews-765`."
  },
  {
   "id": "dialog-InventoryView-294",
@@ -2377,7 +2377,7 @@
   "kind": "sheet",
   "name": "MoveSheet",
   "src": "Inventory/InventoryView.swift:301",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-392`.",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-395`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2388,7 +2388,7 @@
   ],
   "wait": 4,
   "expect": "sheet:move",
-  "note": "Same screen as `sheet-DetailViews-392`."
+  "note": "Same screen as `sheet-DetailViews-395`."
  },
  {
   "id": "dialog-InventoryView-391",
@@ -2521,7 +2521,7 @@
   "kind": "sheet",
   "name": "MoveSheet",
   "src": "Inventory/MoveViews.swift:194",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-392`.",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-395`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2532,7 +2532,7 @@
   ],
   "wait": 4,
   "expect": "sheet:move",
-  "note": "Same screen as `sheet-DetailViews-392`."
+  "note": "Same screen as `sheet-DetailViews-395`."
  },
  {
   "id": "sheet-MoveViews-195",
@@ -2540,13 +2540,13 @@
   "kind": "sheet",
   "name": "CaseSplitSheet",
   "src": "Inventory/MoveViews.swift:195",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-762`.",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-765`.",
   "launch": [
    "-uifx",
    "rich"
   ],
   "skip": "the case split needs a case in the back room of the store, and the store fixture has none",
-  "note": "Same screen as `sheet-DetailViews-762`."
+  "note": "Same screen as `sheet-DetailViews-765`."
  },
  {
   "id": "sheet-OfferLotViews-53",
@@ -2628,7 +2628,7 @@
   "kind": "sheet",
   "name": "MoveSheet",
   "src": "Inventory/SetPollViews.swift:129",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-392`.",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-395`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2639,7 +2639,7 @@
   ],
   "wait": 4,
   "expect": "sheet:move",
-  "note": "Same screen as `sheet-DetailViews-392`."
+  "note": "Same screen as `sheet-DetailViews-395`."
  },
  {
   "id": "sheet-SetPollViews-130",
@@ -2647,13 +2647,13 @@
   "kind": "sheet",
   "name": "CaseSplitSheet",
   "src": "Inventory/SetPollViews.swift:130",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-762`.",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-765`.",
   "launch": [
    "-uifx",
    "rich"
   ],
   "skip": "the case split needs a case in the back room of the store, and the store fixture has none",
-  "note": "Same screen as `sheet-DetailViews-762`."
+  "note": "Same screen as `sheet-DetailViews-765`."
  },
  {
   "id": "dialog-RipView-376",
@@ -3088,7 +3088,7 @@
   "kind": "sheet",
   "name": "NewPostSheet",
   "src": "Social/SocialViews.swift:55",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-393`.",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-396`.",
   "launch": [
    "-uifx",
    "rich",
@@ -3096,7 +3096,7 @@
    "newPost"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-DetailViews-393`.",
+  "note": "Same screen as `sheet-DetailViews-396`.",
   "expect": "sheet:newPost"
  },
  {
@@ -4046,6 +4046,27 @@
   ],
   "wait": 4,
   "expect": "~Watch their table"
+ },
+ {
+  "id": "state-funding-bizloan",
+  "group": "state",
+  "kind": "state",
+  "name": "Loans, a loan of the business account",
+  "src": "Hub/LoansView.swift:102",
+  "state": "A store save with a loan on the business account: the Loans box says that the business account pays it",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "bizloan",
+   "-uiroute",
+   "loans"
+  ],
+  "steps": [
+   "swipeup:1"
+  ],
+  "wait": 3,
+  "expect": "route:loans"
  },
  {
   "id": "large-wallet",

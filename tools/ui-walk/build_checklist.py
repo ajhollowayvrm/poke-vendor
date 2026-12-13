@@ -387,6 +387,11 @@ state("state-messages-contacts", "Messages with a favor, a found card, and a lot
 state("state-show-watch-table", "Show vendor table with a Watch their table favor", "Show/ShowVendorStage.swift", "Watch their table",
       "A regional show, one dealer table, and a favor to watch it", ["-uifx", "rich", "-uishow", "vendorfavor"], wait=4)
 
+# --- Business funding (docs/proposals/business-funding.md) ---
+state("state-funding-bizloan", "Loans, a loan of the business account", "Hub/LoansView.swift", "Paid from the business account",
+      "A store save with a loan on the business account: the Loans box says that the business account pays it",
+      ["-uifx", "store", "-uistate", "bizloan", "-uiroute", "loans"], steps=["swipeup:1"], wait=3)
+
 # --- Large text pass (accessibility L) ---
 for n in ["wallet", "social", "buy", "settings", "go", "calendar", "job", "upgrades", "bank", "car", "market", "messages", "inbox"]:
     add(f"large-{n}", "large", "large", f"{n} at large text", NAV, f"case .{n}", "Rich save, Accessibility L text",
@@ -424,7 +429,7 @@ EXPECT = {
     "overlay-report-reveal": "~Good morning", "overlay-report-milestones": "~Good morning", "overlay-night": "~Day ",
     "overlay-receipt": "~YOU GOT", "overlay-receipt-loss": "~YOU GOT",
     "cover-HubView-197": "Game over", "cover-HubView-200": "You made it",
-    "state-contacts-top": "route:contacts", "state-contacts-favors": "route:contacts", "state-contacts-book": "route:contacts",
+    "state-funding-bizloan": "route:loans", "state-contacts-top": "route:contacts", "state-contacts-favors": "route:contacts", "state-contacts-book": "route:contacts",
     "state-messages-contacts": "route:messages", "state-show-watch-table": "~Watch their table", "sheet-ShowSetupStage-112": "~HELPER",
 }
 SKIP_IDS = {}

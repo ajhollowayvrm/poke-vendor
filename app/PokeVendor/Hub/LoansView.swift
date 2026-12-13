@@ -98,17 +98,20 @@ struct LoansView: View {
                         Text(money(loan.payoff)).font(.subheadline.monospaced().weight(.semibold))
                     }
                     Text(detail(loan)).font(.caption.monospacedDigit()).foregroundStyle(loan.missed > 0 ? Theme.orange : Theme.muted)
+                    if store.loanAccount(loan) == .business {
+                        Text("Paid from the business account. It never uses the card.").font(.caption).foregroundStyle(Theme.cyan)
+                    }
                     HStack {
                         if loan.kind != .payday {
                             let due = min(loan.payment + loan.pastDue, loan.payoff)
                             Button("Pay \(money(due))") { store.payLoan(loan.id, amount: due) }
                                 .buttonStyle(.borderedTap)
-                                .disabled(!store.canAffordCash(due))
+                                .disabled(!store.canPayLoan(loan, due))
                         }
                         Button("Pay off ·\u{00A0}\(money(loan.payoff))") { store.payLoan(loan.id, amount: loan.payoff) }
                             .buttonStyle(.borderedTap)
                             .tint(Theme.green)
-                            .disabled(!store.canAffordCash(loan.payoff))
+                            .disabled(!store.canPayLoan(loan, loan.payoff))
                     }
                 }
                 .padding(.vertical, 4)
