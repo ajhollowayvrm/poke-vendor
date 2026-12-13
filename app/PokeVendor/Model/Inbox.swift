@@ -174,6 +174,16 @@ extension GameStore {
                 lastDay: max(a.periodLastDay, today), must: short)
         }
 
+        // A community loan round that is open: how many lenders joined, and the last day. A round that runs out ends with no cost.
+        if let r = data.debt.communityRound {
+            let isPrivate = r.phase == .privateRound
+            add("community-round", .bills, .open(.loans, button: "Open"),
+                title: "Community loan · \(isPrivate ? "private" : "public") round · \(money(r.amount))",
+                detail: isPrivate ? "\(r.joined) of \(r.needed) lenders joined. If it does not fill, there is no loan and no cost."
+                                  : "The public round is open. If it does not fill, there is no loan and no cost.",
+                lastDay: max(r.endDay - 1, today), must: false)
+        }
+
         // A family loan stays in the Inbox until it is paid. It is a must-answer in the last 28 days, and always after a call-back.
         for loan in data.debt.loans where loan.kind == .family && loan.missed == 0 {
             let last = max(loan.dueDay - 1, today)

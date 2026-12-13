@@ -421,6 +421,16 @@ state("state-funding-advance-open", "Business, an open revenue advance", "Hub/Bu
       "A store save with a $12,000 advance open: what is left, the holdback, the minimum, Pay and Pay off",
       ["-uifx", "store", "-uistate", "advanceopen", "-uiroute", "business"], steps=["swipeup:1"], wait=3)
 
+state("state-funding-community-box", "Loans, the community loan form", "Hub/LoansView.swift", "Start the private round",
+      "A rich save: the amount, the term, the lenders needed and the lenders you have, and the risk",
+      ["-uifx", "rich", "-uiroute", "loans"], steps=["swipeup:2"], wait=3)
+state("state-funding-community-round", "Loans, a community round that is open", "Hub/LoansView.swift", "lenders joined",
+      "A rich save with a private round open: 4 of 17 lenders joined",
+      ["-uifx", "rich", "-uistate", "communityround", "-uiroute", "loans"], steps=["swipeup:2"], wait=3)
+state("state-funding-community-default", "Loans, a community loan in default", "Hub/LoansView.swift", "In default",
+      "A rich save with a community loan in default: no due day, no more community loans",
+      ["-uifx", "rich", "-uistate", "communitydefault", "-uiroute", "loans"], steps=["swipeup:1"], wait=3)
+
 # --- Large text pass (accessibility L) ---
 for n in ["wallet", "social", "buy", "settings", "go", "calendar", "job", "upgrades", "bank", "car", "market", "messages", "inbox"]:
     add(f"large-{n}", "large", "large", f"{n} at large text", NAV, f"case .{n}", "Rich save, Accessibility L text",
@@ -458,7 +468,7 @@ EXPECT = {
     "overlay-report-reveal": "~Good morning", "overlay-report-milestones": "~Good morning", "overlay-night": "~Day ",
     "overlay-receipt": "~YOU GOT", "overlay-receipt-loss": "~YOU GOT",
     "cover-HubView-197": "Game over", "cover-HubView-200": "You made it",
-    "state-funding-bizloan": "route:loans", "state-funding-inbox": "route:inbox", "state-funding-bills": "route:business", "state-funding-renew": "route:cardStore", "state-funding-family-box": "route:loans", "state-funding-family-loan": "route:loans", "state-funding-advance-offer": "route:business", "state-funding-advance-open": "route:business", "state-funding-relief": "route:cardStore", "state-contacts-top": "route:contacts", "state-contacts-favors": "route:contacts", "state-contacts-book": "route:contacts",
+    "state-funding-bizloan": "route:loans", "state-funding-inbox": "route:inbox", "state-funding-bills": "route:business", "state-funding-renew": "route:cardStore", "state-funding-family-box": "route:loans", "state-funding-family-loan": "route:loans", "state-funding-advance-offer": "route:business", "state-funding-community-box": "route:loans", "state-funding-community-round": "route:loans", "state-funding-community-default": "route:loans", "state-funding-advance-open": "route:business", "state-funding-relief": "route:cardStore", "state-contacts-top": "route:contacts", "state-contacts-favors": "route:contacts", "state-contacts-book": "route:contacts",
     "state-messages-contacts": "route:messages", "state-show-watch-table": "~Watch their table", "sheet-ShowSetupStage-112": "~HELPER",
 }
 SKIP_IDS = {}

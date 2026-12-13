@@ -1924,6 +1924,7 @@ final class GameTests {
         fundingRelief()
         fundingFamily()
         fundingAdvance()
+        fundingCommunity()
     }
 
     /// Phase 1, 2A: a loan on the business account pays into it, takes its payments from it, never uses the card, stays out of
@@ -2576,6 +2577,134 @@ final class GameTests {
         if let data = try? JSONEncoder().encode(DebtState()) {
             check(!(String(data: data, encoding: .utf8) ?? "").contains("advance") && (try? JSONDecoder().decode(DebtState.self, from: data))?.advance == nil,
                   "funding: a debt state with no advance did not load")
+        }
+    }
+
+    /// Phase 7, the community loan (docs/proposals/business-funding.md, 1D): the lenders needed, the cap, 0%, contacts lend first, a round
+    /// that does not fill, the account of the money, a miss that costs contact points, and a default.
+    private func fundingCommunity() {
+        fresh()
+        check(store.communityNeeded(1_000) == 5 && store.communityNeeded(5_000) == 15 && store.communityNeeded(15_000) == 40,
+              "funding: the lenders needed are \(store.communityNeeded(1_000)), \(store.communityNeeded(5_000)), \(store.communityNeeded(15_000)), not 5, 15, 40")
+        check(store.communityCap == Balance.communityMaxNoPermit && !store.startCommunityRound(amount: 5_000, periods: 26)
+              && store.communityRound == nil, "funding: with no seller's permit the cap is not $3,000")
+        store.data.taxes.permit = true
+        check(store.communityCap == 15_000 && !store.startCommunityRound(amount: 15_100, periods: 26) && !store.startCommunityRound(amount: 5_000, periods: 20)
+              && !store.startCommunityRound(amount: 950, periods: 13), "funding: a bad amount or term started a round")
+        func book(_ n: Int, points: Int = 90) {
+            store.data.contacts = (0..<n).map { k in
+                var c = Contact(id: "lender\(k)", name: "Lender \(k)", kind: .collector, points: points, interests: [.sealed])
+                c.registered = true
+                c.opinion = 100
+                // The levels gave their reputation already, so a change of points moves no reputation.
+                c.rewardedLevel = 4
+                return c
+            }
+        }
+        book(6)
+        store.data.social.followers = 0
+        GameStore.forceCommunityJoin = nil
+        GameStore.forceCommunityFill = nil
+        defer { GameStore.forceCommunityJoin = nil; GameStore.forceCommunityFill = nil }
+        check(store.communityContacts.count == 6, "funding: book contacts at Regular are not lenders")
+        // A round that does not fill closes with no loan and no cost.
+        GameStore.forceCommunityJoin = false
+        let cash = store.personalCash, entries = store.data.ledger.count, score = store.data.debt.score
+        check(store.startCommunityRound(amount: 2_000, periods: 13) && store.startCommunityRound(amount: 2_000, periods: 13) == false,
+              "funding: a round did not start, or two rounds started")
+        let start = store.day
+        check(store.communityRound?.endDay == start + Balance.communityPrivateDays && store.communityRound?.needed == 8, "funding: the round has the wrong end day or needed count")
+        let row = store.inboxItems().first { $0.id == "community-round" }
+        check(row?.section == .bills && row?.mustAnswer == false && row?.lastDay == start + Balance.communityPrivateDays - 1, "funding: the round row of the Inbox is wrong")
+        for k in 1...Balance.communityPrivateDays {
+            store.data.day = start + k
+            _ = store.communityEndDay()
+        }
+        check(store.communityRound == nil && store.communityLoan == nil && abs(store.personalCash - cash) < 0.001 && store.data.ledger.count == entries
+              && store.data.debt.score == score && store.data.debt.collections.isEmpty, "funding: a round that did not fill cost something or left a loan")
+        check(store.inboxItems().first { $0.id == "community-round" } == nil && store.communityBlock() == nil, "funding: an ended round left a row or a block")
+
+        // Contacts lend first: with every contact in and the public roll at yes, the round stays private until enough have joined.
+        book(2)
+        GameStore.forceCommunityJoin = true
+        GameStore.forceCommunityFill = true
+        store.startCommunityRound(amount: 1_000, periods: 26)
+        store.data.day += 1
+        _ = store.communityEndDay()
+        check(store.communityRound?.phase == .privateRound && store.communityRound?.joined == 2 && store.communityLoan == nil, "funding: the public round opened before the private round was full")
+        book(6)
+        store.data.day += 1
+        _ = store.communityEndDay()
+        check(store.communityRound?.phase == .publicRound && store.communityRound?.contactIDs.count == 5 && store.communityRound?.joined == 5,
+              "funding: the private round did not stop at 5 lenders and open the public round")
+        // A filled round pays the amount with no fee, into the player's own cash with no store. The fill roll is at yes.
+        let cash2 = store.personalCash, entries2 = store.data.ledger.count
+        store.data.day += 1
+        _ = store.communityEndDay()
+        guard let loan = store.communityLoan else { return check(false, "funding: a filled round made no loan") }
+        let paid = Array(store.data.ledger[entries2...])
+        check(abs(store.personalCash - cash2 - 1_000) < 0.001 && paid.count == 1 && paid[0].category == .loan && paid[0].amount == 1_000
+              && loan.apr == 0 && !loan.reportsToBureau && loan.account == nil && store.data.debt.score == score
+              && Set(loan.lenderIDs ?? []).count == 5 && abs(loan.payment - 1_000.0 / 26) < 0.01 && store.communityRound == nil,
+              "funding: a filled round did not pay $1,000 with no fee, no score change, and 5 lenders")
+        check(store.communityBlock() != nil && !store.startCommunityRound(amount: 1_000, periods: 13), "funding: a second community loan was allowed")
+
+        // A miss costs each lender 10 points, and no fee, no score change, no collections.
+        store.data.debt.card = nil
+        store.data.cash = 0
+        let before = (loan.lenderIDs ?? []).map { store.contact($0)?.points ?? -1 }
+        store.data.reputation = 100
+        let rep = store.data.reputation
+        store.data.day = loan.nextDueDay
+        let lines = store.debtEndDay()
+        let after = (loan.lenderIDs ?? []).map { store.contact($0)?.points ?? -1 }
+        let missed = store.communityLoan
+        check(zip(before, after).allSatisfy { $0 - $1 == Balance.communityMissPoints } && missed?.missed == 1 && missed?.accrued == 0
+              && store.data.debt.score == score && store.data.debt.collections.isEmpty && lines.contains { $0.contains("There is no fee") },
+              "funding: a miss did not take 10 points from each lender or added a fee")
+        // The loan stays a bill that the Inbox shows, and the next miss is the same.
+        store.data.day = missed?.nextDueDay ?? 0
+        _ = store.debtEndDay()
+        check(store.communityLoan?.missed == 2 && store.data.debt.communityBlocked != true && store.data.reputation == rep, "funding: a second miss is wrong: missed \(store.communityLoan?.missed ?? -1), blocked \(String(describing: store.data.debt.communityBlocked)), reputation \(store.data.reputation) vs \(rep), day \(store.day), due \(missed?.nextDueDay ?? -1), cash \(store.data.cash)")
+        // Three misses in a row: 25 more points each, reputation -20, no more community loans, no collections, and no due day.
+        let mid = (loan.lenderIDs ?? []).map { store.contact($0)?.points ?? -1 }
+        store.data.day = store.communityLoan?.nextDueDay ?? 0
+        _ = store.debtEndDay()
+        let end = (loan.lenderIDs ?? []).map { store.contact($0)?.points ?? -1 }
+        let def = store.communityLoan
+        check(def?.inDefault == true && zip(mid, end).allSatisfy { $0 - $1 == Balance.communityMissPoints + Balance.communityDefaultPoints }
+              && store.data.reputation == rep - Balance.communityDefaultReputation && store.data.debt.communityBlocked == true
+              && store.data.debt.collections.isEmpty && def?.nextDueDay == GameStore.noDueDay && store.data.debt.score == score,
+              "funding: a default did not cost points and reputation, or went to collections")
+        check(store.communityBlock()?.contains("no more") == true && !store.startCommunityRound(amount: 1_000, periods: 13), "funding: a default did not block a new loan")
+        store.data.day += 500
+        _ = store.debtEndDay()
+        check(store.communityLoan?.missed == 3 && store.data.debt.collections.isEmpty, "funding: a loan in default charged again")
+        // The player can still pay the balance.
+        store.data.cash = 5_000
+        store.payLoan(loan.id, amount: 100_000)
+        check(store.communityLoan == nil && store.data.debt.communityBlocked == true && store.data.debt.score == score, "funding: the balance of a default could not be paid")
+
+        // With a store, the money goes into the business account, and the business account pays the loan.
+        fresh()
+        openTestStore()
+        book(5)
+        GameStore.forceCommunityJoin = true
+        GameStore.forceCommunityFill = true
+        let biz = store.businessCash, own = store.personalCash
+        store.startCommunityRound(amount: 1_000, periods: 13)
+        for _ in 0..<2 { store.data.day += 1; _ = store.communityEndDay() }
+        let l2 = store.communityLoan
+        check(l2?.account == .business && abs(store.businessCash - biz - 1_000) < 0.001 && abs(store.personalCash - own) < 0.001
+              && store.data.ledger.last?.account == .business, "funding: the loan did not go into the business account")
+        store.data.day = l2?.nextDueDay ?? 0
+        let bizBefore = store.businessCash
+        _ = store.debtEndDay()
+        check(abs(bizBefore - store.businessCash - (l2?.payment ?? 0)) < 0.01 && store.communityLoan?.missed == 0, "funding: the business account did not pay the community loan")
+        // An old save has no round and no block.
+        if let data = try? JSONEncoder().encode(DebtState()) {
+            check(!(String(data: data, encoding: .utf8) ?? "").contains("communityRound") && (try? JSONDecoder().decode(DebtState.self, from: data))?.communityRound == nil,
+                  "funding: a debt state with no round did not load")
         }
     }
 

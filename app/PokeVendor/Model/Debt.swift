@@ -78,6 +78,8 @@ struct Loan: Codable, Identifiable, Hashable {
         case auto = "Car loan"
         /// A loan from a relative (docs/proposals/business-funding.md, 1A). It has no fixed payment and no credit report.
         case family = "Family loan"
+        /// A 0% loan from a lending platform and the player's network (docs/proposals/business-funding.md, 1D). No credit report, no late fee.
+        case community = "Community loan"
     }
 
     var id = UUID()
@@ -103,6 +105,8 @@ struct Loan: Codable, Identifiable, Hashable {
     var account: MoneyAccount?
     /// A family loan: the day the relative wants the money back. Nil: no call-back.
     var demandDay: Int?
+    /// A community loan: the contacts who lent. A missed payment costs each of them points.
+    var lenderIDs: [String]?
 
     /// The day the loan takes its next payment. A call-back of a family loan can come before the due day.
     var dueDay: Int { demandDay.map { min($0, nextDueDay) } ?? nextDueDay }
@@ -110,7 +114,7 @@ struct Loan: Codable, Identifiable, Hashable {
     var dueAmount: Double {
         switch kind {
         case .payday, .family: payoff
-        case .personal, .business, .auto: min(payment + pastDue, payoff)
+        case .personal, .business, .auto, .community: min(payment + pastDue, payoff)
         }
     }
 
@@ -121,7 +125,7 @@ struct Loan: Codable, Identifiable, Hashable {
     /// The lender tells the credit bureau about the loan. A payday loan does not. The score moves only for a loan that does.
     var reportsToBureau: Bool {
         switch kind {
-        case .payday, .family: false
+        case .payday, .family, .community: false
         case .personal, .business, .auto: true
         }
     }
@@ -191,6 +195,9 @@ struct DebtState: Codable, Hashable {
     var family: FamilyState?
     /// The revenue advance of the store (docs/proposals/business-funding.md, 1C). Nil: none open.
     var advance: RevenueAdvance?
+    /// A community loan round that is open (docs/proposals/business-funding.md, 1D), and true after a default: no more community loans.
+    var communityRound: CommunityRound?
+    var communityBlocked: Bool?
 }
 
 /// The relative: the name, whether the player asked already (one family loan in a run), and whether the relative will lend
@@ -761,6 +768,7 @@ extension GameStore {
             }
             return ("\(loan.kind.rawValue) payment: \(money(due)).", false)
         }
+        if loan.kind == .community { return communityMiss(&loan, due: due) }
         let fee = lateFee(on: loan.payment)
         loan.accrued += fee
         loan.pastDue = due
@@ -775,6 +783,7 @@ extension GameStore {
     func debtEndDay() -> [String] {
         var lines: [String] = []
         let today = data.day
+        lines += communityEndDay()
         var debt = data.debt
         // Interest accrues for the day that just ended. The payday fee is fixed for the term.
         for i in debt.loans.indices where debt.loans[i].kind != .payday && !(debt.loans[i].kind == .family && debt.loans[i].missed > 0) {

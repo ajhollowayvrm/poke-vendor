@@ -8,6 +8,8 @@ struct LoansView: View {
     @State private var pawnNote: String?
     @State private var familyAmount = 1_000.0
     @State private var familyNote: String?
+    @State private var communityAmount = 5_000.0
+    @State private var communityTerm = 26
 
     var body: some View {
         ScrollView {
@@ -31,6 +33,7 @@ struct LoansView: View {
                     }
                 }
                 familyBox
+                communityBox
                 paydayBox
                 pawnBox
             }
@@ -131,6 +134,12 @@ struct LoansView: View {
 
     private func detail(_ loan: Loan) -> String {
         let due = "Due day \(loan.dueDay + 1)"
+        if loan.kind == .community {
+            if loan.inDefault { return "In default ·\u{00A0}no due day ·\u{00A0}0% ·\u{00A0}pay it when you can" }
+            var text = "\(due) ·\u{00A0}\(money(loan.payment)) ·\u{00A0}0% ·\u{00A0}\(loan.paymentsLeft) left ·\u{00A0}\((loan.lenderIDs ?? []).count) contacts lent"
+            if loan.pastDue > 0 { text += " ·\u{00A0}past due \(money(loan.pastDue))" }
+            return text
+        }
         if loan.kind == .family {
             if loan.missed > 0 { return "Past due since day \(loan.dueDay + 1) ·\u{00A0}no more interest ·\u{00A0}\(loan.lender) lends no more" }
             return "\(due)\(loan.demandDay != nil ? " (called back)" : "") ·\u{00A0}\(percent(loan.apr)) a year ·\u{00A0}pay any amount"
@@ -164,6 +173,49 @@ struct LoansView: View {
             if let familyNote { Text(familyNote).font(.caption).foregroundStyle(Theme.cyan) }
         }
         .onAppear { store.ensureFamily() }
+    }
+
+    // MARK: - The community loan
+
+    private var communityBox: some View {
+        DetailBox(title: "Community loan") {
+            if let r = store.communityRound {
+                let phase = r.phase == .privateRound ? "Private round" : "Public round"
+                Text("\(phase) for \(money(r.amount)) ·\u{00A0}\(r.periods) payments. Until day \(r.endDay).")
+                    .font(.subheadline)
+                if r.phase == .privateRound {
+                    Text("\(r.joined) of \(r.needed) lenders joined: \(r.contactIDs.count) contact\(r.contactIDs.count == 1 ? "" : "s") and \(r.followerLenders) follower\(r.followerLenders == 1 ? "" : "s"). Your own network must lend first.")
+                        .font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
+                } else {
+                    Text("Your network lent: \(r.joined) lenders. Now the public lends. The chance to fill grows with your reputation. If the round ends before it fills, there is no loan and nothing is owed.")
+                        .font(.caption).foregroundStyle(Theme.cyan)
+                }
+            } else if let reason = store.communityBlock() {
+                blocked(reason)
+            } else {
+                let cap = store.communityCap
+                let amount = min(max(communityAmount, Balance.communityMin), cap)
+                let payment = (amount / Double(communityTerm) * 100).rounded() / 100
+                let contacts = store.communityContacts.count, followers = store.communityFollowerSlots
+                Text("\(Balance.communityLender) lends 0% money that many small lenders put up. No interest, no fee, no credit report. \(store.hasSellerPermit ? "With your seller's permit you can ask for up to \(money(cap))." : "With no seller's permit you can ask for up to \(money(cap)).") A round that does not fill costs nothing.")
+                    .font(.caption).foregroundStyle(Theme.muted)
+                Stepper("Ask for \(money(amount))", value: $communityAmount, in: Balance.communityMin...cap, step: Balance.communityStep)
+                    .font(.subheadline)
+                Picker("Term", selection: $communityTerm) {
+                    ForEach(Balance.communityTerms, id: \.self) { Text("\($0) payments").tag($0) }
+                }
+                .adaptiveSegmented()
+                HStack(spacing: 0) {
+                    StatCell(label: "Every 4 weeks", value: money(payment))
+                    StatCell(label: "Lenders needed", value: "\(store.communityNeeded(amount))")
+                    StatCell(label: "You have", value: "\(contacts + followers)", color: contacts + followers >= store.communityNeeded(amount) ? Theme.green : Theme.orange)
+                }
+                Text("\(contacts) book contact\(contacts == 1 ? "" : "s") at Regular or more and \(followers) from your followers (1 for each 1,000). The private round takes up to \(Balance.communityPrivateDays) days, then the public round up to \(Balance.communityPublicDays). The people who lent are your own: a missed payment costs each contact \(Balance.communityMissPoints) points. Three misses in a row cost \(Balance.communityDefaultPoints) more points each and \(Balance.communityDefaultReputation) reputation, and you get no more community loans. The money goes into \(store.hasBusinessAccount ? "the business account, and it pays the loan" : "your own account").")
+                    .font(.caption).foregroundStyle(Theme.muted)
+                Button("Start the private round") { store.startCommunityRound(amount: amount, periods: communityTerm) }
+                    .primaryButton()
+            }
+        }
     }
 
     // MARK: - Payday loans

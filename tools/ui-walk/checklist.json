@@ -4052,7 +4052,7 @@
   "group": "state",
   "kind": "state",
   "name": "Loans, a loan of the business account",
-  "src": "Hub/LoansView.swift:105",
+  "src": "Hub/LoansView.swift:108",
   "state": "A store save with a loan on the business account: the Loans box says that the business account pays it",
   "launch": [
    "-uifx",
@@ -4073,7 +4073,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, the lease offer, a distributor bill, and a loan payment",
-  "src": "Model/Inbox.swift:228",
+  "src": "Model/Inbox.swift:238",
   "state": "A store save: a lease offer 12 days before the term ends, a bill due in 5 days, and a loan payment due in 2 days",
   "launch": [
    "-uifx",
@@ -4151,7 +4151,7 @@
   "group": "state",
   "kind": "state",
   "name": "Loans, the Family box",
-  "src": "Hub/LoansView.swift:33",
+  "src": "Hub/LoansView.swift:35",
   "state": "A rich save with no family loan: the relative by name, the terms, the amount stepper, and Ask",
   "launch": [
    "-uifx",
@@ -4170,7 +4170,7 @@
   "group": "state",
   "kind": "state",
   "name": "Loans, a family loan with a call-back",
-  "src": "Hub/LoansView.swift:136",
+  "src": "Hub/LoansView.swift:145",
   "state": "A rich save with a family loan of $2,000 that the relative called back: Pay $100, Pay $500, Pay off",
   "launch": [
    "-uifx",
@@ -4227,6 +4227,67 @@
   ],
   "wait": 3,
   "expect": "route:business"
+ },
+ {
+  "id": "state-funding-community-box",
+  "group": "state",
+  "kind": "state",
+  "name": "Loans, the community loan form",
+  "src": "Hub/LoansView.swift:215",
+  "state": "A rich save: the amount, the term, the lenders needed and the lenders you have, and the risk",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uiroute",
+   "loans"
+  ],
+  "steps": [
+   "swipeup:2"
+  ],
+  "wait": 3,
+  "expect": "route:loans"
+ },
+ {
+  "id": "state-funding-community-round",
+  "group": "state",
+  "kind": "state",
+  "name": "Loans, a community round that is open",
+  "src": "Hub/LoansView.swift:187",
+  "state": "A rich save with a private round open: 4 of 17 lenders joined",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "communityround",
+   "-uiroute",
+   "loans"
+  ],
+  "steps": [
+   "swipeup:2"
+  ],
+  "wait": 3,
+  "expect": "route:loans"
+ },
+ {
+  "id": "state-funding-community-default",
+  "group": "state",
+  "kind": "state",
+  "name": "Loans, a community loan in default",
+  "src": "Hub/LoansView.swift:138",
+  "state": "A rich save with a community loan in default: no due day, no more community loans",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "communitydefault",
+   "-uiroute",
+   "loans"
+  ],
+  "steps": [
+   "swipeup:1"
+  ],
+  "wait": 3,
+  "expect": "route:loans"
  },
  {
   "id": "large-wallet",

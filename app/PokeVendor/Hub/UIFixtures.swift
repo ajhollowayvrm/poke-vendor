@@ -165,7 +165,7 @@ enum UIFixtures {
         case "keep": break
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, familyloan, advanceoffer, advanceopen, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock.
+        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, familyloan, communityround, communitydefault, advanceoffer, advanceopen, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -326,6 +326,19 @@ enum UIFixtures {
                     store.data.debt.advance?.paid = 1_290
                     store.data.debt.advance?.periodPaid = 430
                 }
+            case "communityround":
+                // A private round with 4 of 17 lenders (phase 7).
+                store.data.debt.communityRound = CommunityRound(amount: 6_000, periods: 26, phase: .privateRound, endDay: today + 11,
+                                                                contactIDs: ["a", "b", "c"], followerLenders: 1, needed: 17)
+            case "communitydefault":
+                // A community loan in default: no due day, and no more community loans (phase 7).
+                var loan = Loan(kind: .community, lender: Balance.communityLender, amount: 4_000, apr: 0, payment: 153.85, startDay: today - 120,
+                                balance: 3_384.65, nextDueDay: GameStore.noDueDay, paymentsLeft: 22)
+                loan.missed = 3
+                loan.pastDue = 3_384.65
+                loan.lenderIDs = ["a", "b"]
+                store.data.debt.loans.append(loan)
+                store.data.debt.communityBlocked = true
             case "decision":
                 store.updateBusiness { $0.decision = Decision(kind: .newsCrew, day: today) }
             case "shift":
