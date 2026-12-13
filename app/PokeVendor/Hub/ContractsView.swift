@@ -92,3 +92,35 @@ struct BulkContractBox: View {
         }
     }
 }
+
+/// The overstock buyer (Model/Overstock.swift): the offer for dead stock, the three choices, and the pay that is on its way.
+struct LiquidatorBox: View {
+    @Environment(GameStore.self) private var store
+    @State private var message: String?
+
+    var body: some View {
+        let offer = store.liquidatorOffer
+        let owed = store.liquidatorOwed
+        if offer != nil || owed >= 0.01 {
+            DetailBox(title: "Overstock buyer") {
+                if let message { Text(message).font(.caption).foregroundStyle(Theme.orange) }
+                if let o = offer {
+                    let all = store.liquidatorQuote(.all)
+                    Text("A liquidator wants your dead stock").font(.subheadline.weight(.semibold))
+                    Text("Items in the store for \(Balance.deadStockDays) days or more: \(all.items) items worth \(money(all.market)) at market. It pays \(Int(Balance.liquidatorSealedShare * 100))% for sealed product and \(Int(Balance.liquidatorSinglesShare * 100))% for singles and slabs. The pickup is at once, and the pay comes \(Balance.liquidatorPayDays) days later. Answer by day \(o.lastDay + 1).")
+                        .font(.caption).foregroundStyle(Theme.muted)
+                    ForEach(LiquidatorScope.allCases) { scope in
+                        let q = store.liquidatorQuote(scope)
+                        Button("\(scope.rawValue) ·\u{00A0}\(q.items) item\(q.items == 1 ? "" : "s") ·\u{00A0}\(money(q.pay))") { message = store.acceptLiquidator(scope) }
+                            .buttonStyle(PillStyle(prominent: scope == .all))
+                            .disabled(q.items == 0)
+                    }
+                    Button("Decline") { store.declineLiquidator() }.buttonStyle(.borderedTap)
+                }
+                if owed >= 0.01, let day = store.data.cardStore?.business?.liquidatorPayDay {
+                    Text("The liquidator pays \(money(owed)) on day \(day + 1).").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                }
+            }
+        }
+    }
+}

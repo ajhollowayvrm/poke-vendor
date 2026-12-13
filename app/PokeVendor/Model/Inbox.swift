@@ -347,6 +347,12 @@ extension GameStore {
                         lastDay: last, must: short, area: .today)
                 }
             }
+            // The overstock buyer (Model/Overstock.swift): an offer for the dead stock, and the pay that is on its way.
+            if let o = liquidatorOffer {
+                add("liquidator-offer", .store, .open(.business, button: "Open"), title: "A liquidator offers to buy your dead stock",
+                    detail: "\(money(o.marketAtOffer)) at market. It pays \(Int(Balance.liquidatorSealedShare * 100))% for sealed and \(Int(Balance.liquidatorSinglesShare * 100))% for singles and slabs, \(Balance.liquidatorPayDays) days after the pickup. With no answer, the offer runs out.",
+                    lastDay: o.lastDay, must: false, area: .buying)
+            }
             // Partners (Model/StorePartners.swift): an offer, an ask that waits for an answer or that runs, and a partner who wants out.
             for o in partnerOffers {
                 add("partner-offer-\(o.id)", .store, .open(.business, button: "Open"),

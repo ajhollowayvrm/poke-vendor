@@ -153,6 +153,10 @@ struct BusinessState: Codable, Hashable {
     /// Supply contracts with other stores, and the offers (`Model/StoreContracts.swift`). Nil: none.
     var contracts: [SupplyContract]?
     var contractOffers: [SupplyContract]?
+    /// The overstock buyer's offer, and the pay that waits (`Model/Overstock.swift`). Nil: none.
+    var liquidatorOffer: LiquidatorOffer?
+    var liquidatorPay: Double?
+    var liquidatorPayDay: Int?
 
     init() {}
 
@@ -193,6 +197,9 @@ struct BusinessState: Codable, Hashable {
         floorRunner = try c.decodeIfPresent(String.self, forKey: .floorRunner)
         contracts = try c.decodeIfPresent([SupplyContract].self, forKey: .contracts)
         contractOffers = try c.decodeIfPresent([SupplyContract].self, forKey: .contractOffers)
+        liquidatorOffer = try c.decodeIfPresent(LiquidatorOffer.self, forKey: .liquidatorOffer)
+        liquidatorPay = try c.decodeIfPresent(Double.self, forKey: .liquidatorPay)
+        liquidatorPayDay = try c.decodeIfPresent(Int.self, forKey: .liquidatorPayDay)
     }
 
     /// The rating: the last reviews, with a prior of a few 4-star reviews, so one bad review does not sink a new store.

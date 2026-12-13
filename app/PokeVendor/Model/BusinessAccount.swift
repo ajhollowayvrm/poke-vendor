@@ -273,6 +273,7 @@ extension GameStore {
             moved += data.debt.loans[i].payoff
             data.debt.loans[i].account = nil
         }
+        settleLiquidatorAtClose()
         let advanceLine = settleAdvanceAtClose(storeName: storeName)
         let payoutLine = payConsignPayoutsAtClose(storeName: storeName)
         let cover = coverBusinessDeficit(storeName: storeName)

@@ -165,7 +165,7 @@ enum UIFixtures {
         case "keep": break
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, bulkoffer, bulkactive, contractoffer, contractactive, collectoroffer, collectorlot, shoptab, shoptablate, secondary, secondarysteps, familyloan, communityround, communitydefault, microapply, microoffer, sbaapply, sbaoffer, sbaloan, movecash, movetakeover, moved, partnersoffer, partnerssigned, partnersout, advanceoffer, advanceopen, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock, floorrunner, floorrunnerbuy, floorrunnerreport, floorrunnerday.
+        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, liquidatoroffer, liquidatorpay, bulkoffer, bulkactive, contractoffer, contractactive, collectoroffer, collectorlot, shoptab, shoptablate, secondary, secondarysteps, familyloan, communityround, communitydefault, microapply, microoffer, sbaapply, sbaoffer, sbaloan, movecash, movetakeover, moved, partnersoffer, partnerssigned, partnersout, advanceoffer, advanceopen, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock, floorrunner, floorrunnerbuy, floorrunnerreport, floorrunnerday.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -427,6 +427,16 @@ enum UIFixtures {
                 castle.referrals = true
                 store.data.shops[LocalStore.castle.rawValue] = castle
                 _ = store.travel(to: .store(.castle))
+            case "liquidatoroffer", "liquidatorpay":
+                // The overstock buyer (phase 14): dead stock in the store and an offer, or the pay that is on its way after a pickup.
+                for i in store.data.raw.indices { if case .inStore = store.data.raw[i].status { store.data.raw[i].status = .inStore(since: today - 80) } }
+                for i in store.data.sealed.indices { if case .inStore = store.data.sealed[i].status { store.data.sealed[i].status = .inStore(since: today - 80) } }
+                if name == "liquidatoroffer" {
+                    let market = store.liquidatorQuote(.all).market
+                    store.updateBusiness { $0.liquidatorOffer = LiquidatorOffer(lastDay: today + 6, marketAtOffer: market) }
+                } else {
+                    store.updateBusiness { $0.liquidatorPay = 640; $0.liquidatorPayDay = today + 4 }
+                }
             case "bulkoffer", "bulkactive":
                 // The bulk contract (phase 14): the offer after two sales to the card club, or a signed contract with groups marked (Inventory, Bulk tab).
                 store.data.bulkBuyerSales = 2

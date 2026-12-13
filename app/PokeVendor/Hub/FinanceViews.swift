@@ -18,10 +18,10 @@ struct WorthParts {
     var personalOwe: Double { debt + incomeTax + salesTax + psa }
     var personal: Double { cash + savings + stock.personal + collection + ownedToYou + vehicles - personalOwe }
 
-    var account = 0.0, leaseDeposit = 0.0
+    var account = 0.0, leaseDeposit = 0.0, receivable = 0.0
     var payables = 0.0, credit = 0.0, storeSalesTax = 0.0, deposits = 0.0, loans = 0.0, rent = 0.0, tabs = 0.0, payouts = 0.0
     var storeOwe: Double { payables + credit + storeSalesTax + deposits + loans + rent + tabs + payouts }
-    var store: Double { account + stock.store + leaseDeposit - storeOwe }
+    var store: Double { account + stock.store + leaseDeposit + receivable - storeOwe }
 }
 
 @MainActor
@@ -61,7 +61,8 @@ extension GameStore {
         p.savings = savingsTotal
         p.stock = placeWorth
         p.collection = seenCollectionValue
-        p.ownedToYou = owedToPlayer + shopCreditTotal + pawnedValue
+        p.ownedToYou = owedToPlayer - liquidatorOwed + shopCreditTotal + pawnedValue
+        p.receivable = liquidatorOwed
         p.vehicles = vehiclesWorth
         p.debt = totalDebt - businessLoansOwed
         p.incomeTax = tax.incomeTaxOwed

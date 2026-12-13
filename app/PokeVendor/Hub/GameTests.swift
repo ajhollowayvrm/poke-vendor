@@ -1938,6 +1938,7 @@ final class GameTests {
         fundingCollector()
         fundingContracts()
         fundingBulkContract()
+        fundingOverstock()
     }
 
     /// Phase 1, 2A: a loan on the business account pays into it, takes its payments from it, never uses the card, stays out of
@@ -4160,6 +4161,119 @@ final class GameTests {
         // An old save has none of the fields.
         if let data = try? JSONEncoder().encode(group(2)), let g = try? JSONDecoder().decode(BulkGroup.self, from: data) {
             check(g.forBuyer == nil, "funding: an old bulk group did not load")
+        }
+    }
+
+    /// Phase 14, the overstock buyer (4C): the offer at a month-end review with $1,000 or more of dead stock, 70% for sealed and 50% for
+    /// singles and slabs, the three scopes, the pay 7 days later, and the net worth.
+    private func fundingOverstock() {
+        fresh()
+        store.data.jobIndex = nil
+        openTestStore()
+        store.data.businessCash = 10_000
+        guard let leaseDay = store.cardStore?.leaseDay else { return check(false, "funding: no store for the overstock buyer") }
+        let pool = SetLibrary.catalog.filter { $0.isInPrint && Balance.wholesaleKinds.contains($0.kind) && $0.market > 0 }
+        guard let product = pool.max(by: { $0.market < $1.market }) else { return check(false, "funding: no product") }
+        let prints = prismatic.filter { ($0.market ?? 0) >= 15 }
+        guard prints.count >= 6 else { return check(false, "funding: no prints for the overstock buyer") }
+        // A month-end day: the day before a rent day, after the store opened.
+        var monthEnd = leaseDay + Balance.rentCycleDays * 3 - 1
+        store.data.day = monthEnd
+        let old = monthEnd - Balance.deadStockDays - 1
+        func sealedUnit(since: Int) -> UUID {
+            let item = SealedItem(setSlug: product.homeSlug, name: product.name, packs: product.packs, paid: product.market * 0.6, acquired: .now, source: "Test", productID: product.id,
+                                  status: .inStore(since: since), acquiredDay: since)
+            store.data.sealed.append(item)
+            return item.id
+        }
+        func card(_ i: Int, since: Int) -> UUID {
+            var c = OwnedCard(print: prints[i], setSlug: "prismatic-evolutions", acquired: .now, paid: (prints[i].market ?? 0) * 0.5, ripID: nil, acquiredDay: since)
+            c.status = .inStore(since: since)
+            store.data.raw.append(c)
+            return c.id
+        }
+        // Under $1,000: no offer.
+        _ = sealedUnit(since: old)
+        _ = card(0, since: old)
+        check(store.liquidatorQuote(.all).market < 1_000 || product.market >= 1_000, "funding: the first dead stock is already over $1,000")
+        if store.liquidatorQuote(.all).market < 1_000 {
+            check(store.liquidatorEndDay().isEmpty && store.liquidatorOffer == nil, "funding: an offer came with under $1,000 of dead stock")
+        }
+        // Enough dead stock. A new item is not dead. A held, showcase, or fake item stays.
+        var sealedIDs = [UUID]()
+        while store.liquidatorQuote(.all).market < 1_300 && sealedIDs.count < 60 { sealedIDs.append(sealedUnit(since: old)) }
+        var cardIDs = [UUID]()
+        for i in 1..<6 { cardIDs.append(card(i, since: old)) }
+        let fresh = sealedUnit(since: monthEnd - 5)
+        let showcase = card(0, since: old)
+        if let i = store.data.raw.firstIndex(where: { $0.id == showcase }) { store.data.raw[i].showcase = true }
+        let fake = card(1, since: old)
+        if let i = store.data.raw.firstIndex(where: { $0.id == fake }) { store.data.raw[i].fake = .bootleg; store.data.raw[i].fakeKnown = true }
+        let stock = store.liquidatorStock
+        check(!stock.sealed.contains { $0.id == fresh } && !stock.cards.contains { $0.id == showcase || $0.id == fake }, "funding: the liquidator takes a new, showcase, or fake item")
+        // The offer comes on a month-end day only.
+        store.data.day = monthEnd - 3
+        check(store.liquidatorEndDay().isEmpty, "funding: an offer came off a month-end day")
+        store.data.day = monthEnd
+        let lines = store.liquidatorEndDay()
+        check(lines.count == 1 && store.liquidatorOffer?.lastDay == monthEnd + 6, "funding: no offer at the month-end review")
+        let row = store.inboxItems().first { $0.id == "liquidator-offer" }
+        check(row?.section == .store && row?.lastDay == monthEnd + 6 && row?.mustAnswer == false, "funding: the Inbox row of the overstock offer is wrong")
+        // The quotes: 70% of the sealed market, 50% of the singles and slabs market.
+        let sealedMarket = stock.sealed.reduce(0) { $0 + store.market(of: $1) }
+        let singlesMarket = stock.cards.reduce(0) { $0 + $1.market }
+        let cents = { (x: Double) in (x * 100).rounded() / 100 }
+        check(abs(store.liquidatorQuote(.sealed).pay - cents(sealedMarket * 0.7)) < 0.01 && abs(store.liquidatorQuote(.singles).pay - cents(singlesMarket * 0.5)) < 0.01
+              && abs(store.liquidatorQuote(.all).pay - cents(sealedMarket * 0.7 + singlesMarket * 0.5)) < 0.011, "funding: the overstock prices are not 70% and 50%")
+        // Sealed only: the sealed leave, the singles stay, and the pay comes in 7 days.
+        let cash = store.businessCash
+        let cogs0 = store.cardStore?.history.last?.cogs ?? 0
+        let pay = store.liquidatorQuote(.sealed).pay
+        let hotUnit = stock.sealed[0].id
+        store.data.distributor.hotRecords = [HotAllocationRecord(itemID: hotUnit, units: 1, deliveredDay: monthEnd - 80)]
+        check(store.acceptLiquidator(.sealed) == nil, "funding: the sealed offer was refused")
+        check(!store.data.sealed.contains { sealedIDs.contains($0.id) } && store.data.sealed.contains { $0.id == fresh } && cardIDs.allSatisfy { id in store.data.raw.contains { $0.id == id } },
+              "funding: the pickup took the wrong items")
+        check(abs(store.businessCash - cash) < 0.001 && abs(store.liquidatorOwed - pay) < 0.01 && store.cardStore?.business?.liquidatorPayDay == monthEnd + 7, "funding: the pay did not wait 7 days")
+        check(store.data.distributor.hotRecords.first?.outcome == .offShelf, "funding: the liquidator pickup did not count in the back-door check")
+        check((store.cardStore?.history.last?.cogs ?? 0) > cogs0 && (store.cardStore?.history.last?.revenue ?? 0) >= pay - 0.01, "funding: the day record has no sale or cost of goods")
+        let wp = store.worthParts
+        check(abs(wp.receivable - pay) < 0.01 && abs(wp.personal + wp.store - store.seenNetWorth) < 0.01, "funding: the money cards do not add up with the pay on its way")
+        check(store.liquidatorOffer == nil, "funding: the offer stayed after the pickup")
+        // No new offer while the pay waits. The pay comes on its day, with no sales tax.
+        store.data.day = monthEnd + 7
+        let tax = store.data.taxes.businessSalesTaxOwed ?? 0
+        let lines2 = store.liquidatorEndDay()
+        check(lines2.contains { $0.contains("paid") } && abs(store.businessCash - cash - pay) < 0.01 && store.liquidatorOwed == 0 && abs((store.data.taxes.businessSalesTaxOwed ?? 0) - tax) < 0.001,
+              "funding: the liquidator pay did not come, or it collected sales tax")
+        check(store.data.ledger.last?.category == .sale && abs((store.data.ledger.last?.amount ?? 0) - pay) < 0.01, "funding: the pay entry is wrong")
+        // Singles only, then all. The next month-end brings a new offer when the dead stock is still over $1,000.
+        monthEnd += Balance.rentCycleDays
+        store.data.day = monthEnd
+        let more = (0..<30).map { _ in sealedUnit(since: monthEnd - 100) }
+        _ = store.liquidatorEndDay()
+        guard store.liquidatorOffer != nil else { return check(false, "funding: no second offer") }
+        let singlesPay = store.liquidatorQuote(.singles).pay
+        check(store.acceptLiquidator(.singles) == nil && abs(store.liquidatorOwed - singlesPay) < 0.01 && cardIDs.allSatisfy { id in !store.data.raw.contains { $0.id == id } }
+              && more.allSatisfy { id in store.data.sealed.contains { $0.id == id } }, "funding: the singles pickup took the wrong items")
+        // An offer that runs out.
+        store.data.day = monthEnd + 7
+        _ = store.liquidatorEndDay()
+        monthEnd += Balance.rentCycleDays
+        store.data.day = monthEnd
+        _ = store.liquidatorEndDay()
+        check(store.liquidatorOffer != nil, "funding: no third offer")
+        store.data.day = monthEnd + 7
+        _ = store.liquidatorEndDay()
+        check(store.liquidatorOffer == nil && store.acceptLiquidator(.all) != nil, "funding: an offer did not run out")
+        // A close with the pay on its way: it comes at once.
+        store.updateBusiness { $0.liquidatorPay = 321; $0.liquidatorPayDay = store.day + 5 }
+        let c2 = store.businessCash
+        store.settleLiquidatorAtClose()
+        check(abs(store.businessCash - c2 - 321) < 0.01 && store.liquidatorOwed == 0, "funding: a close did not bring the pay")
+        // An old save has none of the fields.
+        if let data = try? JSONEncoder().encode(BusinessState()), let b = try? JSONDecoder().decode(BusinessState.self, from: data) {
+            check(b.liquidatorOffer == nil && b.liquidatorPay == nil && b.liquidatorPayDay == nil, "funding: an old business state did not load")
         }
     }
 

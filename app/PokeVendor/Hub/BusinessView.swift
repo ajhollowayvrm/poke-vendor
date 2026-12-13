@@ -160,6 +160,7 @@ struct BusinessSections: View {
         AdvanceBox()
         ContractsBox()
         BulkContractBox()
+        LiquidatorBox()
         if !store.rivalMoves.isEmpty { RivalMovesBox() }
         MarketingBox()
         FloorBox()

@@ -315,7 +315,7 @@ extension GameStore {
     /// refunds for missing distributor shipments, which come on their day (docs/71-financial-audit.md, C9).
     var owedToPlayer: Double {
         data.auctionPayouts.reduce(0) { $0 + $1.amount } + data.machines.reduce(0) { $0 + $1.cashBox }
-            + data.retail.missingShipments.reduce(0) { $0 + $1.refund }
+            + data.retail.missingShipments.reduce(0) { $0 + $1.refund } + liquidatorOwed
     }
 
     /// The vehicles at what they sell for: the car and every other vehicle, at the resale share, less the repair that each

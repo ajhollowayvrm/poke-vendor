@@ -4175,7 +4175,7 @@
   "group": "state",
   "kind": "state",
   "name": "Business, distributor bills with the discount and the late steps",
-  "src": "Hub/BusinessView.swift:336",
+  "src": "Hub/BusinessView.swift:337",
   "state": "A store save, a Preferred account: a bill with the 2% discount, and a bill that is late with interest",
   "launch": [
    "-uifx",
@@ -4491,6 +4491,48 @@
   "expect": "~For the bulk buyer"
  },
  {
+  "id": "state-funding-overstock-offer",
+  "group": "state",
+  "kind": "state",
+  "name": "Business, the overstock buyer's offer",
+  "src": "Hub/ContractsView.swift:109",
+  "state": "A store save with dead stock and an offer: the items, the market value, and the three choices with the pay for each",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "liquidatoroffer",
+   "-uiroute",
+   "business"
+  ],
+  "steps": [
+   "swipeup:1"
+  ],
+  "wait": 3,
+  "expect": "~Decline"
+ },
+ {
+  "id": "state-funding-overstock-pay",
+  "group": "state",
+  "kind": "state",
+  "name": "Business, the overstock pay on its way",
+  "src": "Hub/ContractsView.swift:121",
+  "state": "A store save after a pickup: the liquidator pays $640 in 4 days",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "liquidatorpay",
+   "-uiroute",
+   "business"
+  ],
+  "steps": [
+   "swipeup:1"
+  ],
+  "wait": 3,
+  "expect": "~The liquidator pays"
+ },
+ {
   "id": "state-funding-renew",
   "group": "state",
   "kind": "state",
@@ -4571,7 +4613,7 @@
   "group": "state",
   "kind": "state",
   "name": "Business, the revenue advance offer",
-  "src": "Hub/BusinessView.swift:467",
+  "src": "Hub/BusinessView.swift:468",
   "state": "A store save with 28 days of store sales: the offer from the card processor with the fee, the total, the holdback, and the APR",
   "launch": [
    "-uifx",
@@ -4592,7 +4634,7 @@
   "group": "state",
   "kind": "state",
   "name": "Business, an open revenue advance",
-  "src": "Hub/BusinessView.swift:501",
+  "src": "Hub/BusinessView.swift:502",
   "state": "A store save with a $12,000 advance open: what is left, the holdback, the minimum, Pay and Pay off",
   "launch": [
    "-uifx",
@@ -4674,7 +4716,7 @@
   "group": "state",
   "kind": "state",
   "name": "Business, partner offers",
-  "src": "Hub/BusinessView.swift:556",
+  "src": "Hub/BusinessView.swift:557",
   "state": "A store save with two offers for a share of the store: a silent partner and an active partner, with Accept and Decline",
   "launch": [
    "-uifx",
@@ -4695,7 +4737,7 @@
   "group": "state",
   "kind": "state",
   "name": "Business, partners with an ask",
-  "src": "Hub/BusinessView.swift:587",
+  "src": "Hub/BusinessView.swift:588",
   "state": "A store save with the lease investor, a silent partner, and an active partner with trust and an ask: Accept, Decline, Buy out",
   "launch": [
    "-uifx",
@@ -4716,7 +4758,7 @@
   "group": "state",
   "kind": "state",
   "name": "Business, a partner who wants out",
-  "src": "Hub/BusinessView.swift:582",
+  "src": "Hub/BusinessView.swift:583",
   "state": "A store save with an active partner at trust 0: the buyout is due in 40 days",
   "launch": [
    "-uifx",
@@ -4737,7 +4779,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, partner offers and an ask",
-  "src": "Model/Inbox.swift:364",
+  "src": "Model/Inbox.swift:370",
   "state": "A store save with an active partner's ask and two offers in the Inbox",
   "launch": [
    "-uifx",

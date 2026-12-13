@@ -156,7 +156,7 @@ extension GameStore {
     // MARK: - Deliveries
 
     /// Money and a record for the sales of a delivery. A buyer with a resale certificate pays no sales tax.
-    private func bookContractSale(units: Int, revenue: Double, cogs: Double) {
+    func bookContractSale(units: Int, revenue: Double, cogs: Double) {
         guard var s = data.cardStore else { return }
         let today = data.day
         if var record = s.history.last, record.day == today {

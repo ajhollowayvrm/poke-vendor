@@ -235,6 +235,7 @@
 		8B087BA3932BE14CFF77D5E6 /* guardians-rising.json in Resources */ = {isa = PBXBuildFile; fileRef = 7F23F60653C3E9407ECEFD30 /* guardians-rising.json */; };
 		8B16F2EE84A9528C28BE4EFF /* StoreBusiness.swift in Sources */ = {isa = PBXBuildFile; fileRef = 472013D63F73FE4662559C4E /* StoreBusiness.swift */; };
 		8B93B7752A835F53E31C6494 /* BusinessAccountViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86B93740442EC563F4B1841D /* BusinessAccountViews.swift */; };
+		8BCA9845B503A645360605FD /* Overstock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58D62525CD5B90785D64B00B /* Overstock.swift */; };
 		8BE6DCC1F148B3943D8C0127 /* PackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11814C73AA917A111DD8EC6A /* PackView.swift */; };
 		8C0496E18223A67CA2C3209D /* ShopTies.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28E14A4838C5392DC6FF1852 /* ShopTies.swift */; };
 		8C190C529EDF9E2919F7750F /* CreditCardViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 623110907A0603E754303863 /* CreditCardViews.swift */; };
@@ -597,6 +598,7 @@
 		57BDC5003DC71C23C0479421 /* MasterSets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MasterSets.swift; sourceTree = "<group>"; };
 		57C938A56BB535142EA1BE4B /* Shows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shows.swift; sourceTree = "<group>"; };
 		585A7A8FDDE5569CC01A874D /* EventResume.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventResume.swift; sourceTree = "<group>"; };
+		58D62525CD5B90785D64B00B /* Overstock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Overstock.swift; sourceTree = "<group>"; };
 		5907C04AFE08013BEED3F9A6 /* StoreExtras.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreExtras.swift; sourceTree = "<group>"; };
 		5A2BADDF7157E101C4CE6CC6 /* StoreOpening.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreOpening.swift; sourceTree = "<group>"; };
 		5AD99836073CF32159E62094 /* Shorts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shorts.swift; sourceTree = "<group>"; };
@@ -1216,6 +1218,7 @@
 				AD44AA17D37774D10AB2CA95 /* MoveItems.swift */,
 				AA0DCB9D1A8DADB810AE091A /* Offers.swift */,
 				358CC15CDFF4392C2418EBCB /* Opportunities.swift */,
+				58D62525CD5B90785D64B00B /* Overstock.swift */,
 				15D1F5A53A1CE37803DC7C50 /* PackBuilder.swift */,
 				29666B46E0F524E81D932375 /* Packing.swift */,
 				9881C74F0228AC7C882E6679 /* Payments.swift */,
@@ -1836,6 +1839,7 @@
 				C543BD663BE10EFF32473BF6 /* Offers.swift in Sources */,
 				E6E2B17CADD62E764AEF5BD3 /* Opportunities.swift in Sources */,
 				E40D9ECDA8E9BF396927398D /* OpportunityView.swift in Sources */,
+				8BCA9845B503A645360605FD /* Overstock.swift in Sources */,
 				554EE2F07709E7AF8E971509 /* PackBuilder.swift in Sources */,
 				8BE6DCC1F148B3943D8C0127 /* PackView.swift in Sources */,
 				1A558BF86A2E9FD90EAD01C4 /* Packing.swift in Sources */,
