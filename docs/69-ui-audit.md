@@ -303,7 +303,7 @@ needs the vendor kit, so without it the button opens the show screen.
 - Show setup: one line above the pinned buttons: "Opens 10:11 AM · setup 34 min · storage stop +37 min". The setup
   line of the load box now shows only the turnout. Payment and Helper moved into a "Table options" sheet. A row shows the
   current choices ("Payment: Cash and card · Helper: None") and opens the sheet.
-- Trade panel: "Your side" is open at the start when the trader asked for one of the player's items. Every screen with
+- Trade panel: "Your side" starts collapsed. AJ changed this on 2026-12-13, after a play test on the phone. Every screen with
   a pinned footer (show table, show setup, goods detail, record episode, sell sheet) has a 24 pt scroll margin at the
   bottom (`contentMargins`), so the last control is not under the footer.
 - Staff tab: one line at the top ("Staff work their days and sell at your price."). The full text is behind "How

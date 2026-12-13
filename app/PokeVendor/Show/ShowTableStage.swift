@@ -155,8 +155,8 @@ struct TradeSlider: View {
     @State private var percent: Double = 80
     /// At the player's store: the player's part of the trade is store credit, not cash.
     @State private var credit = false
-    /// The player's choice for "Your side". Nil: the default (open when the trader asked for one of your items).
-    @State private var sideOpen: Bool?
+    /// "Your side" starts collapsed. A tap opens it (AJ, 2026-12-13).
+    @State private var sideOpen = false
 
     var body: some View {
         let cards = session.tradeCardsQuoted(visitor)
@@ -198,8 +198,7 @@ struct TradeSlider: View {
             // Your side: more of your table items, on top of the one they asked for (ShowSession.toggleGiveItem).
             let others = session.table.filter { $0.id != visitor.item?.id && !store.isChallengeItem($0.id) }
             if !others.isEmpty {
-                // It is open at the start when the trader asked for one of your items, the usual case. The player can fold it.
-                DisclosureGroup(isExpanded: Binding(get: { sideOpen ?? (visitor.item != nil) }, set: { sideOpen = $0 })) {
+                DisclosureGroup(isExpanded: $sideOpen) {
                     VStack(alignment: .leading, spacing: 4) {
                         ForEach(others) { item in
                             let on = visitor.extraGive?.contains(item.id) == true
