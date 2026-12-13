@@ -342,6 +342,8 @@ extension GameStore {
                 lines.append("Your store closed, so its vending machine came home. Its stock arrives tomorrow.")
                 continue
             }
+            // The store is closed for a move: its machine waits.
+            if host == .ownStore && !storeSells(on: today) { continue }
             // Neglect: an outside host ends the contract when the machine is empty or jammed for days in a row.
             if machines[i].stock.isEmpty || machines[i].jammed {
                 machines[i].idleSince = machines[i].idleSince ?? today

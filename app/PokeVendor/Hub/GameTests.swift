@@ -1930,6 +1930,8 @@ final class GameTests {
         fundingMicroloan()
         fundingSba()
         fundingBigLoanDefault()
+        fundingMove()
+        fundingTakeover()
     }
 
     /// Phase 1, 2A: a loan on the business account pays into it, takes its payments from it, never uses the card, stays out of
@@ -3421,6 +3423,195 @@ final class GameTests {
         store.data.businessCash = 0
         _ = store.debtEndDay()
         check(store.storeStock.cards.count == 1 && store.data.debt.loans.first?.missed == 1 && store.data.debt.collections.isEmpty, "funding: a first miss took stock")
+    }
+
+    // MARK: - Phase 10: move the store, and the lease takeover
+
+    /// The place of every item, as a line each: the place, the area, the owner, and the tag.
+    private func itemPlaces() -> [UUID: String] {
+        var out: [UUID: String] = [:]
+        for c in store.data.raw + store.data.slabs {
+            let p = store.placement(of: c)
+            out[c.id] = "\(p.place)|\(String(describing: p.area))|\(p.owner)|\(p.activity ?? "")"
+        }
+        for s in store.data.sealed {
+            let p = store.placement(of: s)
+            out[s.id] = "\(p.place)|\(String(describing: p.area))|\(p.owner)|\(p.activity ?? "")"
+        }
+        return out
+    }
+
+    /// Phase 10, move the store (docs/proposals/business-funding.md, 2D): the new lease, the deposit, the build-out, the 7 days of downtime, every item at the
+    /// new store, and net worth that changes only by the money spent.
+    private func fundingMove() {
+        fresh()
+        openPartnerStore()
+        store.testSetCreditScore(700)
+        store.data.cardStore?.fixtures += [.backRoom, .backRoomShelving, .showcase, .vault]
+        store.data.cardStore?.growth.space = 1
+        store.data.location = .ownStore
+        store.data.hour = 10
+        // Items in every part of the store: the shelf, the cases, the showcase, the back room (store stock and the player's own), a kept item,
+        // a consigned card, and the vending machine.
+        let rares = prismatic.filter { ($0.market ?? 0) > 10 }
+        for p in rares.prefix(5) { store.addTestCard(p) }
+        let slab = store.addTestSlab(rares[5], grade: SlabGrade(company: .psa, grade: 10))
+        guard let box1 = store.addTestProduct("565630"), let box2 = store.addTestProduct("565630"), let box3 = store.addTestProduct("565630") else { return check(false, "move: no product") }
+        store.stockStore(Set(store.data.raw.prefix(4).map(\.id)) .union([slab, box1.id, box3.id]))
+        if let i = store.data.slabs.firstIndex(where: { $0.id == slab }) { store.data.slabs[i].showcase = true; store.data.slabs[i].showcasePrice = 900 }
+        store.moveItems([box3.id], to: .backRoom)
+        store.moveToBackRoom([box2.id])
+        let keptCard = store.data.raw[4].id
+        store.data.contacts = [{ var c = Contact(id: "keeper", name: "Keeper", kind: .collector, points: 60, interests: [.sealed]); c.registered = true; return c }()]
+        _ = store.keepItems([keptCard], .contact("keeper"))
+        let today = store.day
+        store.data.cardStore?.growth.consigned.append(ConsignedCard(name: "Consigned card", setSlug: "prismatic-evolutions", market: 40, cut: 0.2, dayIn: today))
+        let vend = SealedItem(setSlug: "prismatic-evolutions", name: "Vend pack", packs: 1, paid: 5, acquired: .now, source: "Test",
+                              productID: SetLibrary.loosePack("prismatic-evolutions")?.id, acquiredDay: store.day)
+        store.data.machines = [VendingMachine(host: .ownStore, stock: [VendItem(item: vend, price: 9)])]
+        let inStore = store.data.raw.filter { GameStore.isInStore($0.status) }.count + store.data.slabs.filter { GameStore.isInStore($0.status) }.count
+        check(inStore >= 5 && store.sealedItem(box3.id)?.inBackRoom == true && store.sealedItem(box2.id)?.status == .stockroom
+              && store.card(keptCard)?.isKept == true && store.data.slabs.first { $0.id == slab }?.inShowcase == true,
+              "move: the test store is not set up: \(inStore) cards, back stock \(String(describing: store.sealedItem(box3.id)?.inBackRoom)), own \(String(describing: store.sealedItem(box2.id)?.status)), kept \(store.card(keptCard)?.isKept ?? false)")
+        let places = itemPlaces()
+        let counts = (store.data.raw.count, store.data.slabs.count, store.data.sealed.count)
+        let machine = store.data.machines
+        let consigned = store.data.cardStore?.growth.consigned ?? []
+        store.updateBusiness { $0.awareness = 50 }
+        let before = store.cardStore, bizBefore = store.business, dist = store.data.distributor.approvedDay
+        store.data.businessCash = 100_000
+        let day = store.day
+
+        // The quote: a term of 6 periods at a rent of $1,400 and a bigger unit (rent x1.25) leaves 3 rents of buyout, $1,750 each.
+        // The new lease is 12 periods at Main Street: $2,400 less 10% is $2,160, times 1.25 is $2,700 for each period.
+        guard let q = store.moveQuote(to: .mainStreet, term: 12) else { return check(false, "move: no quote") }
+        check(q.buyout == 5_250 && q.depositBack == 0 && q.rent == 2_160 && q.firstRent == 2_700 && q.deposit == 2_160 && q.buildout == 5_000 && q.fee == 1_500
+              && q.keyMoney == 0 && q.deferred == 0 && q.outflow == 16_610, "move: the quote is wrong: \(q)")
+        // A move is blocked: to the same place, with too little in the account, with an item at a show.
+        check(store.moveBlock(to: .stripMall, term: 12)?.contains("here already") == true, "move: a move to the same place was allowed")
+        store.data.businessCash = 10_000
+        check(store.moveBlock(to: .mainStreet, term: 12)?.contains("needs") == true && store.moveStore(to: .mainStreet, term: 12) == nil && store.cardStore?.location == .stripMall,
+              "move: a move with too little cash was allowed")
+        store.data.businessCash = 100_000
+        if let i = store.data.raw.firstIndex(where: { GameStore.isInStore($0.status) }) {
+            store.data.raw[i].fromStore = true
+            check(store.moveBlock(to: .mainStreet, term: 12)?.contains("show") == true, "move: a move with an item at a show was allowed")
+            store.data.raw[i].fromStore = nil
+        }
+        check(store.moveBlock(to: .mainStreet, term: 5) != nil, "move: a term of 5 periods was allowed")
+
+        // The move.
+        let biz = store.businessCash, nw = store.seenNetWorth, own = store.personalCash
+        let text = store.moveStore(to: .mainStreet, term: 12)
+        guard let s = store.cardStore else { return check(false, "move: the store is gone") }
+        check(text != nil && s.location == .mainStreet && s.movedFrom == .stripMall && s.movedDay == day && s.leaseDay == day && s.openDay == day + Balance.storeBuildDays
+              && s.deposit == 2_160 && s.lease?.periods == 12 && s.lease?.rent == 2_160 && s.lease?.endDay == day + 12 * Balance.rentCycleDays && s.lease?.rentPaid == 2_700
+              && s.rent == 2_700 && s.lease?.offer == nil, "move: the new lease is wrong: \(String(describing: s.lease)) open \(s.openDay)")
+        check(abs(biz - store.businessCash - 16_610) < 0.01 && abs(store.personalCash - own) < 0.01, "move: the business account paid \(biz - store.businessCash), not $16,610")
+        // Net worth falls by the buyout, the first rent, the build-out, the move, and the old deposit (the landlord keeps it). The new deposit is an asset.
+        check(abs(nw - store.seenNetWorth - (5_250 + 2_700 + 5_000 + 1_500 + 1_400)) < 0.01, "move: net worth fell by \(nw - store.seenNetWorth), not $15,850")
+        let entries = store.data.ledger.suffix(6)
+        check(entries.allSatisfy { $0.account == .business } && entries.contains { $0.label.hasPrefix("Lease buyout") && $0.category == .storeRent && $0.amount == -5_250 }
+              && entries.contains { $0.label.hasPrefix("First rent") && $0.amount == -2_700 } && entries.contains { $0.label.hasPrefix("Security deposit") && $0.category == .storeSetup && $0.amount == -2_160 }
+              && entries.contains { $0.label.hasPrefix("Build-out") && $0.amount == -5_000 } && entries.contains { $0.label.hasPrefix("Moving costs") && $0.amount == -1_500 },
+              "move: the ledger entries are wrong")
+        // The store keeps what it is: the name, the staff, the fixtures, the bigger unit, the rating, the level, the loyalty, the events, the account.
+        check(s.name == before?.name && s.clerk == before?.clerk && s.fixtures == before?.fixtures && s.growth.space == 1 && s.events == before?.events
+              && s.growth.consigned == consigned && store.business.rating == bizBefore.rating && store.business.loyalty == bizBefore.loyalty && store.business.xp == bizBefore.xp
+              && store.business.partners == bizBefore.partners && store.data.distributor.approvedDay == dist && store.business.months == bizBefore.months,
+              "move: the store lost something that it should keep")
+        check(abs(store.business.awareness - 40) < 0.001, "move: awareness is \(store.business.awareness), not 40")
+        // The opening starts again with only the build-out: the license, the inspection, and the register are done. The store is closed for 7 days.
+        check(store.openingInProgress && store.licenseReady && store.inspectionPassed && store.openingPlan?.posDone == true
+              && !store.storeSells(on: day) && !store.storeSells(on: day + Balance.storeBuildDays - 1) && store.storeSells(on: day + Balance.storeBuildDays),
+              "move: the store is not closed for the build-out")
+        check(store.moveBlock(to: .mall, term: 12)?.contains("build-out") == true, "move: a second move in the build-out was allowed")
+        let row = store.inboxItems().first { $0.id == "move" }
+        check(row?.section == .store && row?.lastDay == s.openDay - 1 && row?.mustAnswer == false, "move: the move row of the Inbox is wrong")
+        // Every item is at the new store: the same ids, the same place, area, and owner, and a line in each trail.
+        let after = itemPlaces()
+        check((store.data.raw.count, store.data.slabs.count, store.data.sealed.count) == counts && after == places,
+              "move: an item was lost, counted twice, or moved: \(after.filter { places[$0.key] != $0.value }.count) differ")
+        let held = store.data.raw.filter { GameStore.isInStore($0.status) || $0.status == .stockroom } + store.data.slabs.filter { GameStore.isInStore($0.status) }
+        check(!held.isEmpty && held.allSatisfy { ($0.trail ?? []).last?.contains("Moved with the store to \(StoreLocation.mainStreet.name)") == true }
+              && (store.sealedItem(box3.id)?.trail ?? []).last?.contains("Moved with the store") == true && (store.sealedItem(box2.id)?.trail ?? []).last?.contains("Moved with the store") == true,
+              "move: an item has no trail line")
+        check(store.data.slabs.first { $0.id == slab }?.inShowcase == true && store.card(keptCard)?.isKept == true && store.sealedItem(box3.id)?.inBackRoom == true
+              && store.data.machines == machine && store.data.machines.first?.host == .ownStore, "move: the showcase, the kept item, the back room, or the machine did not go with the store")
+        // The store sits closed for 7 days. The items stay, and the machine does not sell. Then the store opens.
+        for _ in 0..<(Balance.storeBuildDays - 1) {
+            nextDay()
+            check(itemPlaces() == places && store.data.machines == machine && store.data.sealed.count == counts.2, "move: an item or the machine changed in the build-out, day \(store.day)")
+        }
+        check(store.cardStore?.location == .mainStreet && store.cardStore?.openDay == day + Balance.storeBuildDays, "move: the opening moved")
+
+        // A move in the notice window: no buyout, and the old deposit comes back. A rent that the landlord deferred is due.
+        fresh()
+        openPartnerStore()
+        store.data.businessCash = 100_000
+        let soon = store.day + 3
+        store.data.cardStore?.lease?.endDay = soon
+        store.data.cardStore?.lease?.relief = RentRelief(halfLeft: 0, owed: 600, partsLeft: 3, part: 200)
+        guard let q2 = store.moveQuote(to: .mainStreet, term: 12) else { return check(false, "move: no second quote") }
+        check(q2.buyout == 0 && q2.depositBack == 1_400 && q2.deferred == 600 && q2.firstRent == 2_160 && q2.net == 600 + 2_160 + 2_160 + 5_000 + 1_500 - 1_400, "move: the quote in the notice window is wrong: \(q2)")
+        let biz2 = store.businessCash, nw2 = store.seenNetWorth
+        store.moveStore(to: .mainStreet, term: 12)
+        check(abs(biz2 - store.businessCash - q2.net) < 0.01 && store.cardStore?.lease?.relief == nil && store.deferredRentOwed == 0, "move: the deposit or the deferred rent is wrong")
+        // Net worth falls by the first rent, the build-out, and the move. The deferred rent was a bill, so paying it changes nothing. The deposits trade places.
+        check(abs(nw2 - store.seenNetWorth - (2_160 + 5_000 + 1_500)) < 0.01, "move: net worth in the notice window fell by \(nw2 - store.seenNetWorth), not $8,660")
+        let back = store.data.ledger.last { $0.label.hasPrefix("Deposit back") }
+        check(back?.category == .storeSetup && back?.amount == 1_400, "move: the old deposit is not a setup entry")
+    }
+
+    /// Phase 10, the lease takeover: the rival shop closes and leaves its space for 14 days. The takeover costs key money of 3 rents, half the build-out, and rent
+    /// 10% under the location's rent.
+    private func fundingTakeover() {
+        fresh()
+        openPartnerStore()
+        store.data.businessCash = 100_000
+        let soon = store.day + 3
+        store.data.cardStore?.lease?.endDay = soon
+        let day = store.day
+        check(store.takeoverOffer == nil && store.moveBlock(to: .mall, term: 12, takeover: true) != nil, "takeover: an offer with no closed shop")
+        // A new shop closes at the month-end review. Its space is the offer. Other rival moves can drop it from the list, so the roll can run again.
+        GameStore.forceRivalClose = true
+        defer { GameStore.forceRivalClose = nil }
+        for _ in 0..<30 where store.takeoverOffer == nil {
+            var move = RivalMove(kind: .newShop, rival: "Pallet Town Cards", untilDay: nil)
+            move.location = .mall
+            move.openDay = day - 40
+            store.updateBusiness { $0.rivals = [move] }
+            _ = store.floorDayEnd(monthEnd: true)
+        }
+        guard let offer = store.takeoverOffer else { return check(false, "takeover: the closed shop left no offer") }
+        check(offer.rival == "Pallet Town Cards" && offer.location == .mall && offer.lastDay == day + 1 + Balance.takeoverOfferDays - 1, "takeover: the offer is wrong: \(offer)")
+        let row = store.inboxItems().first { $0.id == "takeover" }
+        check(row?.section == .store && row?.lastDay == offer.lastDay && row?.title.contains("Pallet Town Cards") == true && row?.mustAnswer == false, "takeover: the offer row of the Inbox is wrong")
+        // Mall, 12 periods: $3,800 less 10% is $3,420. The takeover rent is 10% less again: $3,078. Key money is 3 rents. The build-out is half of $7,000.
+        guard let q = store.moveQuote(to: .mall, term: 12, takeover: true), let plain = store.moveQuote(to: .mall, term: 12) else { return check(false, "takeover: no quote") }
+        check(plain.rent == 3_420 && q.rent == 3_078 && q.firstRent == 3_078 && q.deposit == 3_078 && q.buildout == 3_500 && q.keyMoney == 9_234 && q.fee == 1_500 && q.buyout == 0
+              && q.depositBack == 1_400 && abs(q.net - (3_078 + 3_078 + 3_500 + 1_500 + 9_234 - 1_400)) < 0.01, "takeover: the quote is wrong: \(q)")
+        check(store.moveBlock(to: .mainStreet, term: 12, takeover: true) != nil, "takeover: a takeover of another space was allowed")
+        let biz = store.businessCash, nw = store.seenNetWorth
+        store.moveStore(to: .mall, term: 12, takeover: true)
+        check(store.cardStore?.location == .mall && store.cardStore?.lease?.rent == 3_078 && store.cardStore?.deposit == 3_078 && abs(biz - store.businessCash - q.net) < 0.01,
+              "takeover: the takeover lease or the cost is wrong")
+        check(abs(nw - store.seenNetWorth - (9_234 + 3_078 + 3_500 + 1_500)) < 0.01, "takeover: net worth fell by \(nw - store.seenNetWorth), not $17,312")
+        check(store.data.ledger.contains { $0.label.hasPrefix("Key money") && $0.amount == -9_234 && $0.category == .storeSetup }, "takeover: no key money entry")
+        check(store.takeoverOffer == nil && store.inboxItems().first { $0.id == "takeover" } == nil, "takeover: the offer stayed after the player took it")
+        // An offer that nobody takes runs out after 14 days.
+        let move2 = { () -> RivalMove in
+            var m = RivalMove(kind: .newShop, rival: "Pallet Town Cards", untilDay: nil)
+            m.location = .mall
+            m.openDay = day - 40
+            m.closedDay = store.day + 1
+            m.takeoverOffered = true
+            return m
+        }()
+        store.updateBusiness { $0.rivals = [move2] }
+        check(store.takeoverOffer?.lastDay == store.day + Balance.takeoverOfferDays, "takeover: the second offer is wrong")
+        store.data.day += Balance.takeoverOfferDays + 1
+        check(store.takeoverOffer == nil, "takeover: the offer did not run out")
     }
 
     private func check(_ ok: Bool, _ what: @autoclosure () -> String) {

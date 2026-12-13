@@ -92,6 +92,7 @@ struct CardStoreView: View {
                         StoreEventsBox()
                         StoreSpaceBox()
                         leaseBox(s)
+                        MoveStoreBox()
                     }
                 } else {
                     pitch

@@ -1,6 +1,6 @@
 # Proposal: business funding, supplier terms, and business deals
 
-**Status: partly built (2026-12-13). Phases 1 to 9 of the build order are built (see "As built: phases 1 to 5", "As built: phases 6 to 8", and "As built: phases 9 and 10" at the end). Phases 10 to 16 are not built.**
+**Status: partly built (2026-12-13). Phases 1 to 10 of the build order are built (see "As built: phases 1 to 5", "As built: phases 6 to 8", and "As built: phases 9 and 10" at the end). Phases 11 to 16 are not built.**
 
 AJ asked for proposals for four features that the game does not have:
 
@@ -1203,3 +1203,47 @@ Game tests, group `funding` in `Hub/GameTests.swift`: `fundingMicroloan`, `fundi
 - A partner who guarantees a loan has no duty in a default.
 - The microloan has a collateral lien with a store and before one. With no store, the pool is the player's own stock at home. After a close, an open loan keeps its lien on the player's stock at home.
 - The 5-point application cost is paid at the application. Signing costs no more.
+
+### Phase 10: move the store, and the lease takeover (`Model/StoreMove.swift`, `Hub/StoreMoveView.swift`)
+
+Game tests, group `funding`: `fundingMove` and `fundingTakeover`.
+
+- **Where.** The Setup tab of the store screen has a "Move the store" box under the Lease box. It shows the term (6 or 12 periods) and each other location with its rent, build-out, traffic,
+  and the whole cost. "Move here" asks for a second tap ("Confirm the move"). The business account must hold the whole cost, less the old deposit that comes back.
+- **The cost.** The old lease: the buyout of `leaseBuyout(_:)` (zero in the last 7 days of the term), and any rent that the landlord deferred (relief). The old deposit comes back only with no buyout
+  (a ledger entry `.storeSetup`). The new lease: the first rent (with the space factor), a deposit of one rent, the build-out of the new location, and $1,500 for the move.
+- **The new lease.** `CardStoreState.location`, `leaseDay`, and `deposit` are `var` now. The lease is new: the term, the end day, the rent, and `rentPaid`. The store opens 7 days later (`openDay`). The rent
+  cycle and the month-end review cycle start at the move. `movedFrom` and `movedDay` (Optional) say that the store moved.
+- **The build-out.** The opening plan starts again with the license, the inspection, and the register done, so the only work left is the build-out. The store sells nothing until `openDay`. The grand opening
+  rule (+50% for 7 days) and its awareness gain run again. Awareness drops by 10 at the move. The vending machine of the store waits while the store is closed (`vendingEndDay`).
+- **Every item goes with the store.** An item of the store keeps its status (`.inStore`, `.stockroom`, the back room flag, the showcase flag, and a keep tag), because the store is one thing and the status does not name a
+  place. `placement(of:)` gives the same place, area, owner, and tag before and after the move, and each item gets a line in its trail ("Moved with the store to ..."). The consigned cards, the machine,
+  the fixtures, the bigger unit, the staff, the rating, the loyalty, the events, the partners, and the distributor account stay. A test runs the 6 End Days of the build-out and checks the items and the machine each day.
+- **Net worth.** A move changes net worth by the buyout, the first rent, the build-out, the move, and the old deposit when the landlord keeps it. The new deposit is an asset (`leaseDepositHeld`), so it changes nothing. A deferred
+  rent was a bill already, so paying it changes nothing. In the notice window, net worth changes only by the first rent, the build-out, and the move.
+- **The lease takeover.** When a rival shop with a life closes at a month-end review (`floorDayEnd`), `RivalMove.takeoverOffered` is true for 14 days from its closing day. The offer is in the Inbox ("Your store")
+  and at the top of the move box. The rent is 10% under the location's rent for the term, the build-out is 50%, and the key money is 3 rents (of the rent that the store pays). The space is the rival's location.
+- **The Inbox.** A takeover offer (not a must-answer), and "Moving from ... to ..." during the build-out (not a must-answer).
+
+#### Differences from the proposal (phase 10)
+
+- **Fixtures and the bigger unit go with the store.** The proposal says that the space upgrades and the docs/22 fixtures reset. AJ's brief for this build says that the back room, the shelves, and the showcase must go to the
+  new place, and no item may be lost. A reset would leave items with no back room and more items than shelf slots. So fixtures, the store upgrades, and the bigger unit (`growth.space`) stay. The $1,500 for the move pays for
+  moving them. The rent still follows the space factor. To make them reset, clear `fixtures` and `growth.space` in `moveStore`, and move the items that no longer fit with `moveItems`.
+- **No `moveItems` call.** An item of the store keeps its status, so no item needs to move. The trail line and `placement(of:)` are the record.
+- **The landlord lead.** A landlord lead's rent cut (`perks.landlordCut`) is for the first lease only. A move does not use it.
+- **`takeoverOffered`** is set at the closing and cleared when the player takes the space. The window runs from the closing day, not from the day of the news.
+
+#### Choices that the proposal did not decide (phase 10)
+
+- The store must be open (past its build-out) to move. A second move in the build-out is blocked. A move is blocked while a store item is out at a show.
+- A rival that closed at the same place as the store is a takeover too (the space next door).
+- The term is 6 or 12 periods, as at the first lease. The new lease has no investor change and no relief.
+- The rent that the landlord deferred is due at the move, as it is at a close by choice.
+- The $1,500, the key money, and the deposit are `.storeSetup` entries. The first rent is `.storeRent`.
+- The customer deposits and the special orders stay with the store.
+
+### Screenshots (phases 9 and 10)
+
+The walker rows are `state-funding-micro-apply`, `state-funding-micro-offer`, `state-funding-sba-gaps`, `state-funding-sba-apply`, `state-funding-sba-offer`, `state-funding-sba-loan`, `state-funding-sba-inbox`,
+`state-funding-move-options`, `state-funding-move-takeover`, `state-funding-move-building`, and `state-funding-move-inbox` (`tools/ui-walk/build_checklist.py`, `docs/ui-screens.md`).

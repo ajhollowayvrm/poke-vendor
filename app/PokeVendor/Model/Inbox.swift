@@ -264,6 +264,16 @@ extension GameStore {
                     detail: "Up from \(money(s.rent)). Accept, negotiate, or leave with no buyout. With no answer, the lease renews at this rent.",
                     lastDay: last, must: last - today <= 14, area: .today)
             }
+            // The move (Model/StoreMove.swift): the space of a rival shop that closed, and the build-out at the new site.
+            if let offer = takeoverOffer {
+                add("takeover", .store, .open(.cardStore, button: "Open"), title: "\(offer.rival) closed · lease takeover at \(offer.location.name)",
+                    detail: "Take the space: key money of \(Balance.takeoverKeyRents) rents, half the build-out, and \(Int(((1 - Balance.takeoverRentFactor) * 100).rounded()))% less rent. Open the Setup tab, Move the store.",
+                    lastDay: offer.lastDay, must: false)
+            }
+            if let s = data.cardStore, let moved = s.movedDay, let from = s.movedFrom, moved == s.leaseDay, today < s.openDay {
+                add("move", .store, .open(.cardStore, button: "Open"), title: "Moving from \(from.name) to \(s.location.name)",
+                    detail: "The build-out is under way. \(s.name) opens on day \(s.openDay + 1). Your items and your staff are with the store.", lastDay: s.openDay - 1, must: false)
+            }
             // Partners (Model/StorePartners.swift): an offer, an ask that waits for an answer or that runs, and a partner who wants out.
             for o in partnerOffers {
                 add("partner-offer-\(o.id)", .store, .open(.business, button: "Open"),

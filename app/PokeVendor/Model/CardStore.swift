@@ -180,13 +180,13 @@ struct StoreDay: Codable, Hashable {
 /// The player's store. Nil in `GameData` until the player signs a lease.
 struct CardStoreState: Codable, Hashable {
     var name: String
-    let location: StoreLocation
+    var location: StoreLocation
     /// The day the player signed the lease. Rent comes due every 28 days from it.
-    let leaseDay: Int
+    var leaseDay: Int
     /// The grand opening, after the build-out. A missing opening task moves it (Model/StoreOpening.swift).
     var openDay: Int
     /// The landlord gives it back when the player closes the store, but not after an eviction.
-    let deposit: Double
+    var deposit: Double
     /// The old store-wide price. Only an old save has it. It counts for singles and sealed until the player sets a price
     /// (`singlesPrice`, `sealedPrice` in `Model/StorePricing.swift`).
     var priceFactor: Double?
@@ -225,6 +225,9 @@ struct CardStoreState: Codable, Hashable {
     var business: BusinessState?
     /// The set poll and the counter asks (Model/SetPoll.swift). Nil: none yet.
     var polls: StorePolls?
+    /// Set when the player moved the store (Model/StoreMove.swift): the place it left, and the day of the move.
+    var movedFrom: StoreLocation?
+    var movedDay: Int?
 
     func has(_ fixture: StoreFixture) -> Bool { fixtures.contains(fixture) }
 }
