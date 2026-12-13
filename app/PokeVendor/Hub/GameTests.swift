@@ -1134,6 +1134,25 @@ final class GameTests {
         auditReversals()
         auditTaxAndDraw()
         auditDeposits()
+        auditSalesTaxShare()
+    }
+
+    /// A10: the store owes $70 and has $20, the player owes $50 and has $5,000. The player pays $50, and the penalty is $7.
+    private func auditSalesTaxShare() {
+        fresh()
+        openTestStore()
+        store.data.businessCash = 20
+        store.data.taxes.salesTaxOwed = 120
+        store.data.taxes.businessSalesTaxOwed = 70
+        let cash = store.personalCash
+        _ = store.remitSalesTax()
+        check(abs(cash - 50 - store.personalCash) < 0.01, "A10: the player's own $50 of sales tax was not paid: \(money(cash - store.personalCash))")
+        check(abs(store.data.taxes.salesTaxOwed - 77) < 0.01, "A10: the sales tax owed is \(money(store.data.taxes.salesTaxOwed)), not $77 ($70 and a $7 penalty)")
+        // With the money in the business account, the next remit pays the store part. The player pays the penalty.
+        store.data.businessCash = 500
+        _ = store.remitSalesTax()
+        check(abs(store.data.taxes.salesTaxOwed) < 0.01 && store.data.taxes.businessSalesTaxOwed == nil && abs(store.businessCash - 430) < 0.01,
+              "A10: the store part was not paid once the account had the money")
     }
 
     /// A9: a deposit is a debt to the customer, not a sale, until the customer pays. A consigned sale collects sales tax.

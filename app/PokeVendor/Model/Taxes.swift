@@ -134,25 +134,39 @@ extension GameStore {
 
     /// Pays the sales tax. Returns a line for the report, or nil when nothing is owed. When the player cannot pay,
     /// the penalty goes on the amount and the player pays it later.
-    private func remitSalesTax() -> String? {
+    func remitSalesTax() -> String? {
         // The business account pays the part that the store collected. With no account, the player pays it all.
         if !hasBusinessAccount { data.taxes.businessSalesTaxOwed = nil }
         let bizPart = min(data.taxes.businessSalesTaxOwed ?? 0, data.taxes.salesTaxOwed)
-        if bizPart >= 0.01, bizAfford(bizPart) {
+        let bizPaid = bizPart >= 0.01 && bizAfford(bizPart)
+        if bizPaid {
             bizLedger(-bizPart, .tax, "Sales tax paid · the store")
             data.taxes.salesTaxOwed -= bizPart
             data.taxes.businessSalesTaxOwed = nil
         }
         let owed = data.taxes.salesTaxOwed
-        guard owed >= 0.01 else { return bizPart >= 0.01 ? "Sales tax paid: \(money(bizPart)) from the business account." : nil }
-        if (data.taxes.businessSalesTaxOwed ?? 0) < 0.01, cashFor(owed, "Sales tax") {
-            addLedger(-owed, .tax, "Sales tax paid")
-            data.taxes.salesTaxOwed = 0
-            return "Sales tax paid: \(money(owed))."
+        let bizLine = bizPaid ? "Sales tax paid: \(money(bizPart)) from the business account." : nil
+        guard owed >= 0.01 else { return bizLine }
+        // The business has no claim on the player's cash, and the player's own part does not wait for the business (A10).
+        // The penalty goes on what is still unpaid.
+        let bizLeft = min(data.taxes.businessSalesTaxOwed ?? 0, owed)
+        let own = cents(owed - bizLeft)
+        var unpaid = bizLeft
+        var ownLine: String?
+        if own >= 0.01 {
+            if cashFor(own, "Sales tax") {
+                addLedger(-own, .tax, "Sales tax paid")
+                data.taxes.salesTaxOwed -= own
+                ownLine = "Sales tax paid: \(money(own))."
+            } else {
+                unpaid += own
+            }
         }
-        let penalty = cents(owed * Balance.taxPenaltyRate)
-        data.taxes.salesTaxOwed = owed + penalty
-        return "You could not pay the sales tax of \(money(owed)). A penalty of \(money(penalty)) is added. Pay it in Finances."
+        guard unpaid >= 0.01 else { return [bizLine, ownLine].compactMap { $0 }.joined(separator: " ") }
+        let penalty = cents(unpaid * Balance.taxPenaltyRate)
+        data.taxes.salesTaxOwed += penalty
+        let late = "You could not pay the sales tax of \(money(unpaid)). A penalty of \(money(penalty)) is added. Pay it in Finances."
+        return ([bizLine, ownLine].compactMap { $0 } + [late]).joined(separator: " ")
     }
 
     // MARK: - Income tax
