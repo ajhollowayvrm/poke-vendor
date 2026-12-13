@@ -233,7 +233,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `overlay-receipt` | Sale receipts | `Inventory/SaleReceiptView.swift:223` | Three sales | `-receipt` |
 | `overlay-receipt-loss` | Sale receipts, loss | `Inventory/SaleReceiptView.swift:223` | Three sales at a loss | `-receipt loss` |
 
-## Extra states (rip, show, stream stages) (61)
+## Extra states (rip, show, stream stages) (65)
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
@@ -298,6 +298,10 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `state-funding-community-box` | Loans, the community loan form | `Hub/LoansView.swift:215` | A rich save: the amount, the term, the lenders needed and the lenders you have, and the risk | `-uifx rich -uiroute loans; swipeup:2` |
 | `state-funding-community-round` | Loans, a community round that is open | `Hub/LoansView.swift:187` | A rich save with a private round open: 4 of 17 lenders joined | `-uifx rich -uistate communityround -uiroute loans; swipeup:2` |
 | `state-funding-community-default` | Loans, a community loan in default | `Hub/LoansView.swift:138` | A rich save with a community loan in default: no due day, no more community loans | `-uifx rich -uistate communitydefault -uiroute loans; swipeup:1` |
+| `state-funding-partners-offers` | Business, partner offers | `Hub/BusinessView.swift:554` | A store save with two offers for a share of the store: a silent partner and an active partner, with Accept and Decline | `-uifx store -uistate partnersoffer -uiroute business; swipeup:1` |
+| `state-funding-partners-signed` | Business, partners with an ask | `Hub/BusinessView.swift:585` | A store save with the lease investor, a silent partner, and an active partner with trust and an ask: Accept, Decline, Buy out | `-uifx store -uistate partnerssigned -uiroute business; swipeup:1` |
+| `state-funding-partners-out` | Business, a partner who wants out | `Hub/BusinessView.swift:580` | A store save with an active partner at trust 0: the buyout is due in 40 days | `-uifx store -uistate partnersout -uiroute business; swipeup:1` |
+| `state-funding-partners-inbox` | Inbox, partner offers and an ask | `Model/Inbox.swift:256` | A store save with an active partner's ask and two offers in the Inbox | `-uifx store -uistate partnerssigned,partnersoffer -uiroute inbox; swipeup:2` |
 
 ## Large text pass (16)
 

@@ -1,6 +1,6 @@
 # Proposal: business funding, supplier terms, and business deals
 
-**Status: partly built (2026-12-13). Phases 1 to 5 of the build order are built (see "As built: phases 1 to 5" at the end). Phases 6 to 16 are not built.**
+**Status: partly built (2026-12-13). Phases 1 to 8 of the build order are built (see "As built: phases 1 to 5" and "As built: phases 6 to 8" at the end). Phases 9 to 16 are not built.**
 
 AJ asked for proposals for four features that the game does not have:
 
@@ -1063,3 +1063,94 @@ Founders' credit (1E) and every line of credit are not built.
 
 The walker rows are `state-funding-bizloan`, `state-funding-inbox`, `state-funding-bills`, `state-funding-renew`, `state-funding-relief`, `state-funding-family-box`, and `state-funding-family-loan`
 (`tools/ui-walk/build_checklist.py`, `docs/ui-screens.md`).
+
+## As built: phases 6 to 8 (2026-12-13)
+
+AJ accepted every recommendation on 2026-12-13. Each phase has game tests in the group `funding` (`Hub/GameTests.swift`): `fundingAdvance` (phase 6),
+`fundingCommunity` (phase 7), and `fundingPartners` and `fundingPartnerAsks` (phase 8). Every new saved field is Optional, so an old save loads.
+Founders' credit (1E) and every line of credit are not built.
+
+### Phase 6: the revenue advance (`Model/RevenueAdvance.swift`)
+
+- The processor is "Register Capital". The offer needs a store and $10,000 of store sales in the last 28 days. The limit is those sales, to a cap of $50,000, in steps of $500.
+  The least is $1,000. One advance is open at a time. The money goes into the business account (`bizLedger`), so the card never takes part.
+- The factor is 1.30, less up to 0.10 for the store rating (3.5 stars gives 0, 4.5 stars or more gives the full cut), less up to 0.08 for the months open (6 months or more give
+  the full cut). The range is 1.12 to 1.30. The total is the amount times the factor, and it never changes. The Business screen shows the fee, the total, the holdback for each day,
+  and an estimated APR. The APR uses the sales pace of the last 28 days and an average balance of half the amount, so a small advance shows a high APR.
+- The holdback is 10% of the day's store sales (`StoreDay.revenue`). Each payment splits by the fee share of the total: the principal part is `.loan`, and the fee part is
+  `.businessInterest`. The holdback runs two times in one End Day: before `businessDayEnd`, so the month review sees the fee, and after `counterEventsEndDay`, for a sale that
+  comes later in the day. `RevenueAdvance.heldDay` and `heldRevenue` make the second run take only the new sales.
+- The minimum is 1/12 of the total for each 28 days. At the End Day that ends a period (`debtEndDay` calls `advanceEndDay`), the business account pays a gap. If it cannot, that is a miss.
+  The second miss in a row sends the balance (`left`) to collections (`sendToCollections`, with the collection fee, the score loss, and the garnishment). A prepayment (`payAdvance`) pays what is
+  left of the total, so it saves nothing.
+- The advance is a store debt: `advanceOwed` is in `totalDebt` and in `businessLoansOwed`, so the net worth and the two money cards add up. A close of the store pays the advance from the
+  business account first. What it cannot pay goes to collections (`settleAdvanceAtClose`).
+- The month review counts the fee part (the `.businessInterest` entries "Revenue advance") in its costs. The principal is not a cost.
+- Inbox: in the last 7 days of a period, with a gap, a row "Revenue advance minimum" in Bills (route `.business`). It is a must-answer when the business account cannot pay the gap.
+
+### Phase 7: the community loan (`Model/CommunityLoan.swift`)
+
+- The platform is "Neighbor Lend". $1,000 to $15,000 with a seller's permit, and $1,000 to $3,000 without one, in steps of $100. 13, 26, or 39 payments every 28 days, at 0% and with no fee.
+  The lenders needed are 5, plus 1 for each $400 above $1,000, at most 40 ($1,000: 5, $5,000: 15, $15,000: 40).
+- The private round runs 15 days. Each book contact at Regular or more joins each day with a chance of 20% times the rapport (0 to 1). Each 1,000 followers is one more lender, and each of them joins each
+  day with 8%. When enough have joined, the public round runs up to 30 days. It fills each day with 3% plus 1.5% for each reputation tier. A round that runs out ends with no loan and no cost.
+- A filled round pays the amount as one `.loan` entry into the business account when the player has a store (`Loan.account = .business`), and into the player's own account with no store.
+  The loan has `Loan.lenderIDs`, the contacts who lent. It does not report to the credit bureau.
+- A miss has no late fee and no score change. Each contact who lent loses 10 points. Three misses in a row are a default: each lender loses 25 more points, reputation falls by 20,
+  `DebtState.communityBlocked` stops all later community loans, and the balance stays with no due day (`Loan.inDefault`). It never goes to collections. The player can still pay it.
+- Inbox: a row "Community loan round" in Bills while a round runs (not a must-answer). The loan payments use the loan rows of phase 2.
+
+### Phase 8: the partners (`Model/StorePartners.swift`)
+
+- The store value is the larger of the assets (`businessWorth`) and 2.5 times the yearly net. The yearly net is the net of the last 12 month-end reviews, scaled to 12 when there are fewer. A store that
+  lost money has no earnings value.
+- "Look for a partner" needs an open store, less than 2 partners, 5% of room under the 49% limit, and a store value of $1,000 or more. The offers come in 7 days. 1 to 3 offers come, from the contact book
+  first (a big buyer, a private collector, or a vintage dealer, with influence 3 or more, at Regular or more). The rest are people that the game makes. Each offer has a kind (silent or active), money that is 10% to 40% of
+  the value in a round number (`Money.dealRound`), a share to the whole percent (money / (value + money), and an active partner uses 80% of the value), and 7 days to answer. The game keeps the share
+  inside the room that is left under the 49%. An offer with no answer runs out with no cost.
+- A partner is an `Investor` with a name, a kind, and the other Optional fields. All partners and the lease investor hold at most 49%. The money goes into the business account as `.startingCapital`.
+- The month-end review pays each partner its share of a profitable month (`payPartners`), after the lease investor. A loss pays nothing. A share that the business account cannot pay carries (`Investor.owed`).
+- The buyout is the share times the store value today times 1.1, in a round number, plus any share that was owed. The business account pays it. The equity part is `.startingCapital`, and the owed share is a business cost.
+- The active partner sends one ask at each month-end review, from the store's weakest number, with 7 days to answer. Trust starts at 50. A done ask gives +10, a no gives −15, no answer gives −20.
+  At trust 0 the partner wants out: the buyout is due in 56 days. On the last day the business account pays it. If it cannot, the amount goes to collections as a debt to the partner.
+- The close of the store pays each partner its share of what is left in the business account, after the deficit is covered, the lease buyout and the deposits are paid, and the owed shares are paid
+  (`payPartnersAtClose`). It is `.startingCapital`. The lease investor gets nothing at the close.
+- Inbox: an offer, an ask that waits (a must-answer), an ask that runs, and a partner who wants out (a must-answer), in "Your store".
+
+#### The accounting that I chose
+
+- A partner's money is capital (`.startingCapital`), not income. A buyout and the part of a close that goes to a partner are `.startingCapital`: they buy back equity, so they are not a cost.
+- A partner's share of a month's profit posts as `.businessCosts`. The proposal says this with a reason and no source. I checked the IRS page on partnerships
+  (https://www.irs.gov/businesses/small-businesses-self-employed/partnerships): a partnership does not pay income tax, the profit passes through, and each partner reports its own share. So the part of the profit
+  that goes to a partner is not the player's income, and the player pays tax on the player's own part. The ledger entry is the way that the game takes the partner's part out of the player's taxable profit.
+  The page does not say that a distribution is a deductible expense, so this is the game's model of a pass-through, not a deduction. The lease investor's share already posts this way (docs/71, A7).
+  If AJ wants a share to count as a distribution that the player is still taxed on, change the category of "Partner profit share" to a category that income tax does not read.
+- A partner's money and share never change net worth by more than the cash that moved. There is no liability for the partner's equity (the lease investor has none either). A test checks this for the money in, a share, a buyout, and the close.
+
+### Differences from the proposal
+
+- **Tournament ask (1B):** the proposal says "Run one more tournament this month". The code has a weekly Friday tournament that is on at the start, and an optional league. The ask is now "Run the league and the tournament this month". It is done
+  when both are on at the end of its 28 days. The reward ("Store XP +10% for that event") is `Balance.partnerEventXP` (5 XP, one event's XP).
+- **The ask effects (1B):** "the channel gets +20% effect while it runs" is +20% on the awareness that marketing holds up, for 4 weeks after the ask is done (`partnerMarketingBoost`).
+  "Rating +0.1 a week" is `BusinessState.rating` plus a bonus that grows 0.1 each week for 4 weeks, and ends at once if the singles price goes up again. "Loyalty +3" is one step of `nudgeLoyalty`.
+- **Where the revenue advance shows (1C):** on the Business screen, not the Loans screen, as the proposal says. It sits in the Investors and partners area, under the investor box.
+- **`payInvestor(net:)` (1B):** the proposal says that it pays the partners too. It pays the lease investor only. `payPartners(net:)` pays the partners. Both run in the month review.
+- **The 7-day rule of the offers:** the proposal says "offers come in 7 days" and "a last day (7 days)". The offers come at the End Day that moves the clock to day 7. Their last day is the 7th day after that.
+- **The close (1B):** "the game pays the lease buyout first" is the lease buyout to the landlord, which `closeStore` already pays before `closeBusinessAccount`. It is not the lease investor's buyout.
+- **The month-end net (1C):** the fee of the advance is counted in the month-end costs, which the proposal says. The month-end net did not count the interest of any loan before, so this is the first interest in it.
+
+### Choices that the proposal did not decide
+
+- Revenue advance: the factor curve above. The least is $1,000. A default makes no block on a new advance. A close pays the advance from the business account and sends the rest to collections. The holdback runs after the sales of the day.
+  A minimum that the holdback did not reach counts what the player paid early.
+- Community loan: the join chances and the public round chance above. A round cannot be cancelled. The followers are not saved as contacts, so only the contacts lose points. A defaulted loan keeps no due day, and a payment
+  of it must come from the player.
+- Partners: the offers need an open store (the grand opening is past). A silent partner has no trust and never asks, so it never wants out. An accepted ask that is not done by its last day costs 10 trust. The ask days after a yes are 7
+  (restock, marketing, prices) and 28 (cash, events). The cash and events asks are checked on their last day only. A partner at trust 0 gets no new ask. The buyout on the last day is paid by the game when the account can pay it.
+  Offers are made one at a time from the room that is left. A contact that is a partner keeps its book place and gets no extra points.
+- The Business screen "Investors and partners" box replaces the Investor box. It also shows the store value.
+
+### Screenshots
+
+The walker rows are `state-funding-advance-offer`, `state-funding-advance-open`, `state-funding-community-box`, `state-funding-community-round`, `state-funding-community-default`,
+`state-funding-partners-offers`, `state-funding-partners-signed`, `state-funding-partners-out`, and `state-funding-partners-inbox` (`tools/ui-walk/build_checklist.py`, `docs/ui-screens.md`).

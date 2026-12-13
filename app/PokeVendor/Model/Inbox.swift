@@ -239,6 +239,28 @@ extension GameStore {
                     detail: "Up from \(money(s.rent)). Accept, negotiate, or leave with no buyout. With no answer, the lease renews at this rent.",
                     lastDay: last, must: last - today <= 14, area: .today)
             }
+            // Partners (Model/StorePartners.swift): an offer, an ask that waits for an answer or that runs, and a partner who wants out.
+            for o in partnerOffers {
+                add("partner-offer-\(o.id)", .store, .open(.business, button: "Open"),
+                    title: "\(o.name) offers \(money(o.money)) for \(Int((o.share * 100).rounded()))% of the profit",
+                    detail: "\(o.kind.rawValue). Accept or decline. With no answer, the offer runs out.", lastDay: o.lastDay, must: false)
+            }
+            for p in partners where p.kind == .active {
+                guard let id = p.id else { continue }
+                if let due = p.putDueDay {
+                    add("partner-out-\(id)", .store, .open(.business, button: "Open"), title: "\(p.label) wants out · \(money(partnerBuyoutCost(p)))",
+                        detail: "Buy the partner out. On the last day the business account pays it. If it cannot, the amount goes to collections.",
+                        lastDay: due, must: true)
+                } else if let a = p.ask {
+                    if a.acceptedDay == nil {
+                        add("partner-ask-\(id)", .store, .open(.business, button: "Open"), title: "\(p.label) asks: \(a.kind.text)",
+                            detail: "Accept or decline. A no costs 15 trust. With no answer, trust falls 20.", lastDay: a.lastDay, must: true)
+                    } else if a.doneDay == nil, let due = a.dueDay {
+                        add("partner-work-\(id)", .store, .open(.business, button: "Open"), title: "For \(p.label): \(a.kind.text)",
+                            detail: "You said yes. If it is not done on the last day, trust falls 10.", lastDay: due, must: false)
+                    }
+                }
+            }
             for o in specialOrders where orderMatch(o) == nil {
                 add("order-\(o.id)", .store, .open(.cardStore, button: "Open"), title: "Find a \(o.print.name) for \(o.customer)",
                     detail: "They paid a \(money(o.deposit)) deposit. If you do not find it, you refund the deposit and lose loyalty.",

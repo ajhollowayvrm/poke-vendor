@@ -431,6 +431,19 @@ state("state-funding-community-default", "Loans, a community loan in default", "
       "A rich save with a community loan in default: no due day, no more community loans",
       ["-uifx", "rich", "-uistate", "communitydefault", "-uiroute", "loans"], steps=["swipeup:1"], wait=3)
 
+state("state-funding-partners-offers", "Business, partner offers", "Hub/BusinessView.swift", "Look for a partner",
+      "A store save with two offers for a share of the store: a silent partner and an active partner, with Accept and Decline",
+      ["-uifx", "store", "-uistate", "partnersoffer", "-uiroute", "business"], steps=["swipeup:1"], wait=3)
+state("state-funding-partners-signed", "Business, partners with an ask", "Hub/BusinessView.swift", "Buy out",
+      "A store save with the lease investor, a silent partner, and an active partner with trust and an ask: Accept, Decline, Buy out",
+      ["-uifx", "store", "-uistate", "partnerssigned", "-uiroute", "business"], steps=["swipeup:1"], wait=3)
+state("state-funding-partners-out", "Business, a partner who wants out", "Hub/BusinessView.swift", "Wants out",
+      "A store save with an active partner at trust 0: the buyout is due in 40 days",
+      ["-uifx", "store", "-uistate", "partnersout", "-uiroute", "business"], steps=["swipeup:1"], wait=3)
+state("state-funding-partners-inbox", "Inbox, partner offers and an ask", "Model/Inbox.swift", "partner-ask-",
+      "A store save with an active partner's ask and two offers in the Inbox",
+      ["-uifx", "store", "-uistate", "partnerssigned,partnersoffer", "-uiroute", "inbox"], steps=["swipeup:2"], wait=3)
+
 # --- Large text pass (accessibility L) ---
 for n in ["wallet", "social", "buy", "settings", "go", "calendar", "job", "upgrades", "bank", "car", "market", "messages", "inbox"]:
     add(f"large-{n}", "large", "large", f"{n} at large text", NAV, f"case .{n}", "Rich save, Accessibility L text",
@@ -468,7 +481,7 @@ EXPECT = {
     "overlay-report-reveal": "~Good morning", "overlay-report-milestones": "~Good morning", "overlay-night": "~Day ",
     "overlay-receipt": "~YOU GOT", "overlay-receipt-loss": "~YOU GOT",
     "cover-HubView-197": "Game over", "cover-HubView-200": "You made it",
-    "state-funding-bizloan": "route:loans", "state-funding-inbox": "route:inbox", "state-funding-bills": "route:business", "state-funding-renew": "route:cardStore", "state-funding-family-box": "route:loans", "state-funding-family-loan": "route:loans", "state-funding-advance-offer": "route:business", "state-funding-community-box": "route:loans", "state-funding-community-round": "route:loans", "state-funding-community-default": "route:loans", "state-funding-advance-open": "route:business", "state-funding-relief": "route:cardStore", "state-contacts-top": "route:contacts", "state-contacts-favors": "route:contacts", "state-contacts-book": "route:contacts",
+    "state-funding-bizloan": "route:loans", "state-funding-inbox": "route:inbox", "state-funding-bills": "route:business", "state-funding-renew": "route:cardStore", "state-funding-family-box": "route:loans", "state-funding-family-loan": "route:loans", "state-funding-advance-offer": "route:business", "state-funding-partners-offers": "route:business", "state-funding-partners-signed": "route:business", "state-funding-partners-out": "route:business", "state-funding-partners-inbox": "route:inbox", "state-funding-community-box": "route:loans", "state-funding-community-round": "route:loans", "state-funding-community-default": "route:loans", "state-funding-advance-open": "route:business", "state-funding-relief": "route:cardStore", "state-contacts-top": "route:contacts", "state-contacts-favors": "route:contacts", "state-contacts-book": "route:contacts",
     "state-messages-contacts": "route:messages", "state-show-watch-table": "~Watch their table", "sheet-ShowSetupStage-112": "~HELPER",
 }
 SKIP_IDS = {}

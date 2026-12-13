@@ -144,6 +144,10 @@ struct BusinessState: Codable, Hashable {
     /// Extra customers from a stream at the store, and the day (Model/StoreUpgrades.swift). Nil: none.
     var streamWalkIns: Double?
     var streamDay: Int?
+    /// The partners and the offers (`Model/StorePartners.swift`), and the day the offers come. Nil: none.
+    var partners: [Investor]?
+    var partnerOffers: [PartnerOffer]?
+    var partnerSearchDay: Int?
 
     init() {}
 
@@ -178,13 +182,19 @@ struct BusinessState: Codable, Hashable {
         backRoomVisitDay = try c.decodeIfPresent(Int.self, forKey: .backRoomVisitDay)
         streamWalkIns = try c.decodeIfPresent(Double.self, forKey: .streamWalkIns)
         streamDay = try c.decodeIfPresent(Int.self, forKey: .streamDay)
+        partners = try c.decodeIfPresent([Investor].self, forKey: .partners)
+        partnerOffers = try c.decodeIfPresent([PartnerOffer].self, forKey: .partnerOffers)
+        partnerSearchDay = try c.decodeIfPresent(Int.self, forKey: .partnerSearchDay)
     }
 
     /// The rating: the last reviews, with a prior of a few 4-star reviews, so one bad review does not sink a new store.
     var rating: Double {
         let recent = reviews.suffix(Balance.bizRatingWindow)
         let prior = Balance.bizRatingPrior
-        return (Balance.bizRatingBase * prior + Double(recent.reduce(0) { $0 + $1.stars })) / (prior + Double(recent.count))
+        let base = (Balance.bizRatingBase * prior + Double(recent.reduce(0) { $0 + $1.stars })) / (prior + Double(recent.count))
+        // An active partner's finished price ask lifts the rating while it runs (Model/StorePartners.swift).
+        let bonus = (partners ?? []).reduce(0.0) { $0 + ($1.ask?.kind == .prices ? ($1.ask?.bonus ?? 0) : 0) }
+        return min(5, base + bonus)
     }
 }
 
@@ -416,7 +426,8 @@ extension GameStore {
             b.months.append(review)
             if b.months.count > 24 { b.months.removeFirst() }
         }
-        let investorLine = payInvestor(net: net).map { " " + $0 } ?? ""
+        let askLines = partnersMonthEnd()
+        let investorLine = ([payInvestor(net: net)].compactMap { $0 } + payPartners(net: net) + askLines).map { " " + $0 }.joined()
         return "Month-end review for \(s.name): grade \(grade). Sales \(money(revenue)), costs \(money(costs)), \(customers) customers.\(investorLine)"
     }
 

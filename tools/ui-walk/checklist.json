@@ -4290,6 +4290,90 @@
   "expect": "route:loans"
  },
  {
+  "id": "state-funding-partners-offers",
+  "group": "state",
+  "kind": "state",
+  "name": "Business, partner offers",
+  "src": "Hub/BusinessView.swift:554",
+  "state": "A store save with two offers for a share of the store: a silent partner and an active partner, with Accept and Decline",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "partnersoffer",
+   "-uiroute",
+   "business"
+  ],
+  "steps": [
+   "swipeup:1"
+  ],
+  "wait": 3,
+  "expect": "route:business"
+ },
+ {
+  "id": "state-funding-partners-signed",
+  "group": "state",
+  "kind": "state",
+  "name": "Business, partners with an ask",
+  "src": "Hub/BusinessView.swift:585",
+  "state": "A store save with the lease investor, a silent partner, and an active partner with trust and an ask: Accept, Decline, Buy out",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "partnerssigned",
+   "-uiroute",
+   "business"
+  ],
+  "steps": [
+   "swipeup:1"
+  ],
+  "wait": 3,
+  "expect": "route:business"
+ },
+ {
+  "id": "state-funding-partners-out",
+  "group": "state",
+  "kind": "state",
+  "name": "Business, a partner who wants out",
+  "src": "Hub/BusinessView.swift:580",
+  "state": "A store save with an active partner at trust 0: the buyout is due in 40 days",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "partnersout",
+   "-uiroute",
+   "business"
+  ],
+  "steps": [
+   "swipeup:1"
+  ],
+  "wait": 3,
+  "expect": "route:business"
+ },
+ {
+  "id": "state-funding-partners-inbox",
+  "group": "state",
+  "kind": "state",
+  "name": "Inbox, partner offers and an ask",
+  "src": "Model/Inbox.swift:256",
+  "state": "A store save with an active partner's ask and two offers in the Inbox",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "partnerssigned,partnersoffer",
+   "-uiroute",
+   "inbox"
+  ],
+  "steps": [
+   "swipeup:2"
+  ],
+  "wait": 3,
+  "expect": "route:inbox"
+ },
+ {
   "id": "large-wallet",
   "group": "large",
   "kind": "large",

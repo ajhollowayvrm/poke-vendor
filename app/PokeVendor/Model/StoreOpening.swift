@@ -53,6 +53,20 @@ struct Investor: Codable, Hashable {
     var paidOut = 0.0
     /// A share that the business could not pay. It carries to the next month, and to the buyout (docs/71-financial-audit.md, A7).
     var owed: Double?
+    // A partner (Model/StorePartners.swift) has a name and a kind. The lease investor has none of these.
+    var id: UUID?
+    var name: String?
+    var kind: PartnerKind?
+    /// The book contact who is the partner, or nil for a person that the game made.
+    var contactID: String?
+    /// The store value at the signing.
+    var value: Double?
+    /// An active partner's trust, 0 to 100. Nil for a silent partner.
+    var trust: Double?
+    var ask: PartnerAsk?
+    /// The last day to pay the buyout, when trust fell to 0.
+    var putDueDay: Int?
+    var signedDay: Int?
 }
 
 extension Balance {

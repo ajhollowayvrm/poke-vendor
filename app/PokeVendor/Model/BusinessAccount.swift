@@ -279,6 +279,8 @@ extension GameStore {
         if moved >= 0.01 {
             log("\(storeName) is closed, so the business loans moved to your own account. You still owe \(money(moved)). The payments come from your own cash now.")
         }
+        let partnerLine = payPartnersAtClose(storeName: storeName)
+        if let partnerLine { log(partnerLine) }
         let left = data.businessCash ?? 0
         var line: String? = cover
         if left >= 0.01 {

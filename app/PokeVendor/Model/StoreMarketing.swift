@@ -241,7 +241,7 @@ extension GameStore {
 
     /// The awareness that marketing holds up now, on top of the floor.
     var marketingAwareness: Double {
-        Balance.mktAwarenessMax * (1 - exp(-marketingEffect / Balance.mktAwarenessScale))
+        Balance.mktAwarenessMax * (1 - exp(-marketingEffect / Balance.mktAwarenessScale)) * partnerMarketingBoost
             + (marketing.mapsListed ? Balance.mktMapsAwareness : 0)
     }
 

@@ -156,7 +156,7 @@ struct BusinessSections: View {
     var body: some View {
         if store.pendingDecision != nil { DecisionCard() }
         LevelBox()
-        if store.investor != nil { InvestorBox() }
+        InvestorBox()
         AdvanceBox()
         if !store.rivalMoves.isEmpty { RivalMovesBox() }
         MarketingBox()
@@ -526,20 +526,109 @@ struct AdvanceBox: View {
     }
 }
 
-/// The investor: the money in, the shares paid, and the buyout.
+/// The lease investor and the partners (Model/StorePartners.swift): the money in, the shares, the asks, the trust, the buyouts, and the offers.
 struct InvestorBox: View {
     @Environment(GameStore.self) private var store
+    @State private var note: String?
 
     var body: some View {
-        if let inv = store.investor {
-            DetailBox(title: "Investor") {
-                Text("Invested \(money(inv.invested)). Takes \(Int(inv.share * 100))% of each profitable month. Paid so far: \(money(inv.paidOut)).")
-                    .font(.caption)
-                Button("Buy them out ·\u{00A0}\(money(store.investorBuyoutCost))") { store.buyOutInvestor() }
-                    .buttonStyle(.borderedTap)
-                    .disabled(!store.bizAfford(store.investorBuyoutCost))
+        let value = store.storeValue
+        DetailBox(title: "Investors and partners") {
+            Text("Store value about \(money(value)). The larger of the assets and \(String(format: "%.1f", Balance.partnerValueMultiple)) times the yearly net. Investors and partners hold \(Int((store.partnerShareTotal * 100).rounded()))% of the profit, and the most is \(Int(Balance.partnerShareCap * 100))%.")
+                .font(.caption).foregroundStyle(Theme.muted)
+            if let inv = store.investor {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Lease investor").font(.subheadline.weight(.semibold))
+                    Text("Invested \(money(inv.invested)). Takes \(Int(inv.share * 100))% of each profitable month. Paid so far: \(money(inv.paidOut)).")
+                        .font(.caption)
+                    Button("Buy them out ·\u{00A0}\(money(store.investorBuyoutCost))") { store.buyOutInvestor() }
+                        .buttonStyle(.borderedTap)
+                        .disabled(!store.bizAfford(store.investorBuyoutCost))
+                }
+            }
+            ForEach(store.partners, id: \.id) { p in partnerRow(p) }
+            ForEach(store.partnerOffers) { o in offerRow(o) }
+            if let reason = store.partnerBlock() {
+                Text(reason).font(.caption).foregroundStyle(Theme.muted)
+            } else {
+                Button("Look for a partner") { store.askForPartners() }
+                    .primaryButton()
+                Text("Offers come in \(Balance.partnerSearchDays) days. A silent partner pays the full store value for a share and has no say. An active partner pays \(Int((1 - Balance.partnerActiveBase) * 100))% less, and asks for something each month. A partner takes its share of every profitable month for as long as it stays.")
+                    .font(.caption2).foregroundStyle(Theme.muted)
+            }
+            if let note { Text(note).font(.caption).foregroundStyle(Theme.cyan) }
+        }
+    }
+
+    private func partnerRow(_ p: Investor) -> some View {
+        let cost = store.partnerBuyoutCost(p)
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(p.label).font(.subheadline.weight(.semibold))
+                Spacer()
+                Text(p.kind == .active ? "Active" : "Silent").font(.caption).foregroundStyle(Theme.cyan)
+            }
+            Text("Put in \(money(p.invested)) for \(Int((p.share * 100).rounded()))%. Paid so far: \(money(p.paidOut)).\((p.owed ?? 0) >= 0.01 ? " Owed: \(money(p.owed ?? 0))." : "")")
+                .font(.caption)
+            if p.kind == .active {
+                HStack {
+                    Text("Trust").font(.caption)
+                    ProgressView(value: p.trustValue, total: 100).tint(p.trustValue < 30 ? Theme.orange : Theme.green)
+                    Text("\(Int(p.trustValue))").font(.caption.monospacedDigit())
+                }
+                if let due = p.putDueDay {
+                    Text("Wants out. Pay the buyout by day \(due + 1), or it goes to collections.").font(.caption).foregroundStyle(Theme.orange)
+                } else if let a = p.ask {
+                    askRow(p, a)
+                }
+            }
+            Button("Buy out ·\u{00A0}\(money(cost))") { store.buyOutPartner(p.id ?? UUID()) }
+                .buttonStyle(.borderedTap)
+                .disabled(!store.bizAfford(cost))
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func askRow(_ p: Investor, _ a: PartnerAsk) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(a.kind.text).font(.subheadline)
+            if a.acceptedDay == nil {
+                Text("\(a.kind.reward) Answer by day \(a.lastDay + 1). A no costs \(Int(-Balance.partnerTrustDeclined)) trust, and no answer costs \(Int(-Balance.partnerTrustNoAnswer)).")
+                    .font(.caption).foregroundStyle(Theme.muted)
+                HStack {
+                    Button("Accept") { store.answerPartnerAsk(p.id ?? UUID(), accept: true) }
+                        .buttonStyle(.borderedTap).tint(Theme.green)
+                    Button("Decline") { store.answerPartnerAsk(p.id ?? UUID(), accept: false) }
+                        .buttonStyle(.borderedTap).tint(Theme.orange)
+                }
+            } else if a.doneDay == nil {
+                Text("You said yes. Finish it by day \((a.dueDay ?? 0) + 1), or trust falls \(Int(-Balance.partnerTrustNotDone)). \(a.kind.reward)")
+                    .font(.caption).foregroundStyle(Theme.cyan)
+            } else {
+                Text("Done. \(a.kind.reward)").font(.caption).foregroundStyle(Theme.green)
             }
         }
+    }
+
+    private func offerRow(_ o: PartnerOffer) -> some View {
+        let fits = store.partnerShareTotal + o.share <= Balance.partnerShareCap + 0.0001 && store.partners.count < Balance.partnerMax
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("Offer · \(o.name)").font(.subheadline.weight(.semibold))
+                Spacer()
+                Text(o.kind == .active ? "Active" : "Silent").font(.caption).foregroundStyle(Theme.cyan)
+            }
+            Text("\(money(o.money)) for \(Int((o.share * 100).rounded()))% of each profitable month. Store value \(money(o.value)). Answer by day \(o.lastDay + 1).")
+                .font(.caption)
+            HStack {
+                Button("Accept") { note = store.acceptPartner(o.id) ? nil : "You cannot take this offer now." }
+                    .buttonStyle(.borderedTap).tint(Theme.green).disabled(!fits)
+                Button("Decline") { store.declinePartner(o.id) }
+                    .buttonStyle(.borderedTap)
+            }
+            if !fits { Text("The 49% limit or the 2 partners limit blocks it.").font(.caption2).foregroundStyle(Theme.orange) }
+        }
+        .padding(.vertical, 4)
     }
 }
 

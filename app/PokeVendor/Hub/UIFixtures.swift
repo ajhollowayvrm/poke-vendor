@@ -165,7 +165,7 @@ enum UIFixtures {
         case "keep": break
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, familyloan, communityround, communitydefault, advanceoffer, advanceopen, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock.
+        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, familyloan, communityround, communitydefault, partnersoffer, partnerssigned, partnersout, advanceoffer, advanceopen, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -339,6 +339,22 @@ enum UIFixtures {
                 loan.lenderIDs = ["a", "b"]
                 store.data.debt.loans.append(loan)
                 store.data.debt.communityBlocked = true
+            case "partnersoffer":
+                // Two offers for a share of the store, a silent one and an active one (phase 8).
+                store.data.businessCash = 32_000
+                let offers = [PartnerOffer(name: "Rocco Alvarez", contactID: nil, kind: .silent, money: 10_000, share: 0.24, value: 32_000, lastDay: today + 5),
+                              PartnerOffer(name: "Mei Tanaka", contactID: nil, kind: .active, money: 8_000, share: 0.24, value: 32_000, lastDay: today + 6)]
+                store.updateBusiness { $0.partnerOffers = offers }
+            case "partnerssigned", "partnersout":
+                // The lease investor, a silent partner, and an active partner with an ask. In `partnersout`, the active partner wants out (phase 8).
+                store.data.businessCash = 32_000
+                store.updateBusiness { $0.investor = Investor(invested: 3_500, share: 0.15, paidOut: 420) }
+                let silent = Investor(invested: 8_000, share: 0.20, paidOut: 960, id: UUID(), name: "Rocco Alvarez", kind: .silent, value: 32_000, signedDay: today - 30)
+                var active = Investor(invested: 6_000, share: 0.14, paidOut: 310, id: UUID(), name: "Mei Tanaka", kind: .active, value: 32_000,
+                                      trust: name == "partnersout" ? 0 : 55, signedDay: today - 30)
+                if name == "partnersout" { active.putDueDay = today + 40 } else { active.ask = PartnerAsk(kind: .restock, lastDay: today + 5) }
+                let list = [silent, active]
+                store.updateBusiness { $0.partners = list }
             case "decision":
                 store.updateBusiness { $0.decision = Decision(kind: .newsCrew, day: today) }
             case "shift":

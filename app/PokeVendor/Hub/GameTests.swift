@@ -1925,6 +1925,8 @@ final class GameTests {
         fundingFamily()
         fundingAdvance()
         fundingCommunity()
+        fundingPartners()
+        fundingPartnerAsks()
     }
 
     /// Phase 1, 2A: a loan on the business account pays into it, takes its payments from it, never uses the card, stays out of
@@ -2706,6 +2708,352 @@ final class GameTests {
             check(!(String(data: data, encoding: .utf8) ?? "").contains("communityRound") && (try? JSONDecoder().decode(DebtState.self, from: data))?.communityRound == nil,
                   "funding: a debt state with no round did not load")
         }
+    }
+
+    /// The test store with its grand opening past, so partners can come.
+    private func openPartnerStore(investor: Bool = false) {
+        openTestStore(investor: investor)
+        let open = store.cardStore?.openDay ?? 0
+        store.data.day = open
+    }
+
+    /// A partner in the test store. The partner has $10,000 in the store, a share, and a kind.
+    @discardableResult
+    private func addTestPartner(share: Double, kind: PartnerKind, trust: Double? = nil, owed: Double? = nil, name: String = "Dana") -> UUID {
+        let id = UUID()
+        let day = store.day
+        var p = Investor(invested: 10_000, share: share, id: id, name: name, kind: kind, contactID: nil, value: 40_000,
+                         trust: kind == .active ? (trust ?? Balance.partnerTrustStart) : nil, signedDay: day)
+        p.owed = owed
+        store.updatePartners { $0.append(p) }
+        return id
+    }
+
+    /// Phase 8, partners (docs/proposals/business-funding.md, 1B): the store value, the price of a share, the offers, the 49% limit, the share of
+    /// each month, a buyout, the close of the store, and net worth. A partner's money is capital, and a buyout is not a cost.
+    private func fundingPartners() {
+        fresh()
+        openPartnerStore()
+        store.data.businessCash = 40_000
+        let value = store.storeValue
+        check(abs(value - 40_000) < 0.01, "funding: the store value is \(money(value)), not the assets of $40,000")
+        check(abs(store.partnerShare(money: 10_000, value: 40_000, kind: .silent) - 0.20) < 0.0001
+              && abs(store.partnerShare(money: 10_000, value: 40_000, kind: .active) - 0.24) < 0.0001, "funding: a silent share is not 20%, or an active share is not 24%")
+        // The earnings value: 2.5 times the yearly net, scaled when there are fewer than 12 reviews. It wins when it is larger.
+        func review(_ net: Double) -> MonthReview { MonthReview(day: 0, grade: "B", revenue: net, costs: 0, customers: 0, notes: []) }
+        store.data.cardStore?.business?.months = Array(repeating: review(2_000), count: 6)
+        check(abs(store.storeValue - 60_000) < 0.01, "funding: the earnings value with 6 reviews of $2,000 is \(money(store.storeValue)), not $60,000")
+        store.data.cardStore?.business?.months = Array(repeating: review(-500), count: 12)
+        check(abs(store.storeValue - 40_000) < 0.01, "funding: a store that lost money was valued on its earnings")
+        store.data.cardStore?.business?.months = []
+
+        // Looking for a partner: the offers come in 7 days, from the book first, in round numbers, inside the 49%.
+        store.data.contacts = (0..<3).map { k in
+            var c = Contact(id: "book\(k)", name: "Buyer \(k)", kind: .bigBuyer, points: 60, interests: [.sealed])
+            c.registered = true
+            c.influence = 3
+            c.rewardedLevel = 4
+            return c
+        }
+        check(store.partnerCandidates.count == 3, "funding: a big buyer with influence 3 at Trusted is not a candidate")
+        store.data.contacts[0].influence = 2
+        check(store.partnerCandidates.count == 2, "funding: a contact with influence 2 is a candidate")
+        store.data.contacts[0].influence = 3
+        let day = store.day
+        check(store.askForPartners() && store.business.partnerSearchDay == day + Balance.partnerSearchDays && store.partnerBlock() != nil && !store.askForPartners(),
+              "funding: the search did not set the offer day")
+        store.data.day = day + Balance.partnerSearchDays - 2
+        check(store.partnersEndDay().isEmpty && store.partnerOffers.isEmpty, "funding: offers came early")
+        store.data.day += 1
+        _ = store.partnersEndDay()
+        let offers = store.partnerOffers
+        check(!offers.isEmpty && offers.count <= 3 && store.business.partnerSearchDay == nil, "funding: the offers did not come")
+        check(offers.allSatisfy { $0.contactID != nil && ["book0", "book1", "book2"].contains($0.contactID ?? "") }, "funding: an offer did not come from the book first")
+        check(offers.allSatisfy { Money.dealRound($0.money) == $0.money && $0.money >= 0.10 * 39_000 - 10 && $0.money <= 0.40 * 41_000 + 10
+              && abs($0.share - store.partnerShare(money: $0.money, value: $0.value, kind: $0.kind)) < 0.0001 && $0.lastDay == store.day + Balance.partnerOfferDays
+              && $0.share <= Balance.partnerShareCap }, "funding: an offer is not a round number in 10% to 40% of the value, or its share is wrong")
+        let row = store.inboxItems().first { $0.id == "partner-offer-\(offers[0].id)" }
+        check(row?.section == .store && row?.lastDay == offers[0].lastDay && row?.mustAnswer == false, "funding: the offer row of the Inbox is wrong")
+        // An offer runs out with no answer, and costs nothing.
+        store.data.day = offers[0].lastDay
+        _ = store.partnersEndDay()
+        check(store.partnerOffers.isEmpty && store.partners.isEmpty, "funding: an offer did not run out")
+        store.data.day = day
+
+        // With no people in the book, the game makes new ones.
+        store.data.contacts = []
+        store.askForPartners()
+        store.data.day = day + Balance.partnerSearchDays - 1
+        _ = store.partnersEndDay()
+        check(!store.partnerOffers.isEmpty && store.partnerOffers.allSatisfy { $0.contactID == nil && !$0.name.isEmpty }, "funding: the game made no people for the offers")
+
+        // Accepting: the money goes into the business account as capital. Net worth moves by the cash that moved, and no more.
+        let o = PartnerOffer(name: "Rocco Alvarez", contactID: nil, kind: .silent, money: 10_000, share: 0.20, value: 40_000, lastDay: store.day + 5)
+        store.updateBusiness { $0.partnerOffers = [o] }
+        let nwA = store.seenNetWorth, cashA = store.personalCash + store.businessCash
+        check(store.acceptPartner(o.id), "funding: the offer was refused")
+        check(abs(store.businessCash - 50_000) < 0.01 && abs(store.seenNetWorth - nwA - 10_000) < 0.01 && abs(store.personalCash + store.businessCash - cashA - 10_000) < 0.01,
+              "funding: a partner's money changed net worth by more than the cash that moved")
+        let entry = store.data.ledger.last { $0.label.hasPrefix("Partner money") }
+        check(entry?.category == .startingCapital && entry?.account == .business && store.partners.count == 1 && store.partners[0].trust == nil && store.partners[0].invested == 10_000
+              && store.partnerOffers.isEmpty && store.partnerShareTotal == 0.20, "funding: the partner money is not capital, or the partner is wrong")
+        check(!store.acceptPartner(o.id), "funding: an offer was accepted twice")
+
+        // The 49% limit, with the lease investor. The offer that goes over it is refused, and none is made.
+        fresh()
+        openPartnerStore(investor: true)
+        store.data.businessCash = 40_000
+        check(store.investor?.share == 0.15 && abs(store.partnerShareRoom - 0.34) < 0.0001, "funding: the room with the lease investor is not 34%")
+        let big = PartnerOffer(name: "Big", contactID: nil, kind: .silent, money: 30_000, share: 0.35, value: 40_000, lastDay: store.day + 5)
+        let fit = PartnerOffer(name: "Fit", contactID: nil, kind: .silent, money: 20_000, share: 0.34, value: 40_000, lastDay: store.day + 5)
+        store.updateBusiness { $0.partnerOffers = [big, fit] }
+        check(!store.acceptPartner(big.id) && store.partners.isEmpty, "funding: an offer over 49% was accepted")
+        check(store.acceptPartner(fit.id) && abs(store.partnerShareTotal - 0.49) < 0.0001, "funding: an offer at exactly 49% was refused")
+        check(store.partnerBlock()?.contains("49%") == true && !store.askForPartners(), "funding: a search was allowed with no room")
+        // Offers that the game makes keep to the room that is left.
+        store.updatePartners { $0 = [] }
+        store.updateBusiness { $0.investor = Investor(invested: 1, share: 0.41) }
+        check(abs(store.partnerShareRoom - 0.08) < 0.0001, "funding: the room with a 41% investor is not 8%")
+        for _ in 0..<20 {
+            store.updateBusiness { $0.partnerOffers = nil; $0.partnerSearchDay = nil }
+            store.askForPartners()
+            store.data.day = (store.business.partnerSearchDay ?? store.day) - 1
+            _ = store.partnersEndDay()
+            check(store.partnerOffers.allSatisfy { $0.share <= 0.08 + 0.0001 }, "funding: an offer is over the room that is left")
+            store.data.day += Balance.partnerOfferDays + 1
+            _ = store.partnersEndDay()
+        }
+        // Two partners are the most.
+        fresh()
+        openPartnerStore()
+        store.data.businessCash = 40_000
+        addTestPartner(share: 0.1, kind: .silent, name: "A")
+        addTestPartner(share: 0.1, kind: .silent, name: "B")
+        check(store.partnerBlock()?.contains("2 partners") == true && !store.askForPartners(), "funding: a third partner was allowed")
+
+        // The month-end share: each partner takes its share of a profit. A loss pays nothing. A share that cannot be paid carries over.
+        fresh()
+        openPartnerStore()
+        store.data.businessCash = 40_000
+        let a = addTestPartner(share: 0.20, kind: .silent, name: "Dana")
+        let b = addTestPartner(share: 0.10, kind: .active, name: "Gus")
+        let nwB = store.seenNetWorth
+        let lines = store.payPartners(net: 3_000)
+        let paidEntries = store.data.ledger.filter { $0.label.hasPrefix("Partner profit share") }
+        check(lines.count == 2 && abs(paidEntries.reduce(0) { $0 + $1.amount } + 900) < 0.01 && paidEntries.allSatisfy { $0.category == .businessCosts && $0.account == .business }
+              && abs(paidEntries.first { $0.label.contains("Dana") }?.amount ?? 0) == 600, "funding: the shares of a $3,000 month are not $600 and $300")
+        check(abs(store.seenNetWorth - nwB + 900) < 0.01, "funding: a share changed net worth by more than the cash that moved")
+        check(store.partners.first { $0.id == a }?.paidOut == 600 && store.partners.first { $0.id == b }?.paidOut == 300, "funding: paid out is wrong")
+        let count = store.data.ledger.count
+        check(store.payPartners(net: -500).isEmpty && store.payPartners(net: 0).isEmpty && store.data.ledger.count == count, "funding: a loss paid a partner")
+        store.data.businessCash = 100
+        _ = store.payPartners(net: 3_000)
+        check(store.partners.first { $0.id == a }?.owed == 600 && store.partners.first { $0.id == b }?.owed == 300 && store.businessCash == 100, "funding: a share that could not be paid did not carry over")
+        store.data.businessCash = 5_000
+        _ = store.payPartners(net: -100)
+        check(store.partners.first { $0.id == a }?.owed == nil && abs(store.businessCash - (5_000 - 900)) < 0.01 && store.partners.first { $0.id == a }?.paidOut == 1_200,
+              "funding: a carried share was not paid in a month with no profit")
+        // The real month-end review pays the share of its net.
+        let reviewDay = (store.cardStore?.leaseDay ?? 0) + Balance.rentCycleDays * 2 - 1
+        store.data.day = reviewDay
+        seedStoreSales(400)
+        store.data.businessCash = 40_000
+        let beforeRev = store.partners.first { $0.id == a }?.paidOut ?? 0
+        if let s = store.cardStore {
+            _ = store.monthReviewIfDue(s, today: store.day)
+            let net = store.business.months.last?.net ?? 0
+            check(net > 0 && abs((store.partners.first { $0.id == a }?.paidOut ?? 0) - beforeRev - net * 0.20) < 0.02,
+                  "funding: the month review did not pay the partner 20% of its net \(money(net))")
+        }
+
+        // A buyout: the share of the value today, times 1.1, in a round number. The partner goes. It is capital back, not a cost.
+        fresh()
+        openPartnerStore()
+        store.data.businessCash = 40_000
+        let c = addTestPartner(share: 0.20, kind: .silent, owed: 50, name: "Dana")
+        let v = store.storeValue
+        let cost = store.partnerBuyoutCost(store.partners[0])
+        check(abs(cost - (Money.dealRound(0.20 * v * 1.1) + 50)) < 0.01 && Money.dealRound(cost - 50) == cost - 50, "funding: the buyout price is \(money(cost))")
+        let nwC = store.seenNetWorth, biz = store.businessCash
+        check(store.buyOutPartner(c) && store.partners.isEmpty, "funding: the buyout failed")
+        check(abs(biz - store.businessCash - cost) < 0.01 && abs(nwC - store.seenNetWorth - cost) < 0.01, "funding: a buyout changed net worth by more than the cash that moved")
+        let eq = store.data.ledger.last { $0.label.hasPrefix("Partner buyout") }, owedEntry = store.data.ledger.last { $0.label.hasPrefix("Partner profit share") }
+        check(eq?.category == .startingCapital && abs((eq?.amount ?? 0) + cost - 50) < 0.01 && owedEntry?.category == .businessCosts && abs((owedEntry?.amount ?? 0) + 50) < 0.01,
+              "funding: the buyout is not capital back, or the owed share is not a cost")
+        let d = addTestPartner(share: 0.2, kind: .silent)
+        store.data.cardStore?.business?.months = Array(repeating: review(2_000), count: 12)
+        store.data.businessCash = 10
+        check(!store.buyOutPartner(d) && store.partners.count == 1, "funding: a buyout went through with no money")
+
+        // The close of the store: each partner gets its share of what is left. Owed shares first. The lease investor gets nothing.
+        fresh()
+        openPartnerStore()
+        store.data.businessCash = 10_000
+        let p1 = addTestPartner(share: 0.20, kind: .silent, owed: 100, name: "Dana")
+        let p2 = addTestPartner(share: 0.10, kind: .active, name: "Gus")
+        _ = (p1, p2)
+        let nwD = store.seenNetWorth, personal = store.personalCash
+        let closeLine = store.closeBusinessAccount(storeName: "Test Store")
+        check(closeLine != nil && store.data.businessCash == nil, "funding: the account did not close")
+        let close = store.data.ledger.filter { $0.label.hasPrefix("Partner share at the close") }
+        check(close.count == 2 && abs((close.first { $0.label.contains("Dana") }?.amount ?? 0) + 1_980) < 0.01 && abs((close.first { $0.label.contains("Gus") }?.amount ?? 0) + 990) < 0.01
+              && close.allSatisfy { $0.category == .startingCapital }, "funding: the close did not pay 20% and 10% of the $9,900 that was left")
+        check(abs(store.personalCash - personal - (9_900 - 1_980 - 990)) < 0.01 && abs(nwD - store.seenNetWorth - (100 + 1_980 + 990)) < 0.01,
+              "funding: the close moved more than the shares to the partners, or net worth moved more than the cash")
+        // A full close of the store: after the lease buyout and the deposits, with the partners in. No collections.
+        fresh()
+        openPartnerStore()
+        store.data.businessCash = 30_000
+        addTestPartner(share: 0.2, kind: .silent)
+        let endDay = store.day + 3
+        store.data.cardStore?.lease?.endDay = endDay
+        store.closeStore()
+        check(store.cardStore == nil && store.data.debt.collections.isEmpty && store.data.ledger.contains { $0.label.hasPrefix("Partner share at the close") },
+              "funding: a close with a partner did not pay it")
+        // An old save: a store with no partners, an investor with no partner fields, and a business state with no partner fields load.
+        if let data = try? JSONEncoder().encode(BusinessState()) {
+            let text = String(data: data, encoding: .utf8) ?? ""
+            check(!text.contains("partners") && !text.contains("partnerOffers") && (try? JSONDecoder().decode(BusinessState.self, from: data))?.partners == nil,
+                  "funding: a business state with no partners did not load")
+        }
+        let old = Data(#"{"invested":1000,"share":0.15,"paidOut":20}"#.utf8)
+        let loaded = try? JSONDecoder().decode(Investor.self, from: old)
+        check(loaded?.share == 0.15 && loaded?.kind == nil && loaded?.isPartner == false && loaded?.paidOut == 20, "funding: an old lease investor did not load, or its share changed")
+    }
+
+    /// Phase 8, the asks and the trust of an active partner.
+    private func fundingPartnerAsks() {
+        fresh()
+        openPartnerStore()
+        store.data.businessCash = 40_000
+        let silent = addTestPartner(share: 0.1, kind: .silent, name: "Silent")
+        let active = addTestPartner(share: 0.1, kind: .active, name: "Active")
+        func partner(_ id: UUID) -> Investor? { store.partners.first { $0.id == id } }
+        check(store.pickPartnerAsk() == .restock, "funding: an empty shelf did not give the restock ask")
+        // A month-end review gives each active partner one ask, with 7 days to answer. A silent partner asks nothing.
+        let today = store.day
+        let lines = store.partnersMonthEnd()
+        check(lines.count == 1 && partner(active)?.ask?.kind == .restock && partner(active)?.ask?.lastDay == today + 7 && partner(silent)?.ask == nil, "funding: the month end did not send one ask to the active partner")
+        check(store.partnersMonthEnd().isEmpty, "funding: a partner with an ask got a second ask")
+        let row = store.inboxItems().first { $0.id == "partner-ask-\(active)" }
+        check(row?.mustAnswer == true && row?.lastDay == today + 7 && row?.section == .store, "funding: the ask row of the Inbox is wrong")
+        // No answer: trust −20 at the end of the last day.
+        store.data.day = today + 6
+        _ = store.partnersEndDay()
+        check(partner(active)?.ask != nil && partner(active)?.trustValue == 50, "funding: an ask ended before its last day")
+        store.data.day = today + 7
+        let none = store.partnersEndDay()
+        check(partner(active)?.ask == nil && partner(active)?.trustValue == 30 && none.contains { $0.contains("did not answer") }, "funding: no answer did not cost 20 trust")
+        // A no costs 15. A yes starts the work, and an ask that is not done costs 10.
+        store.data.day = today
+        store.updatePartners { list in if let i = list.firstIndex(where: { $0.id == active }) { list[i].ask = PartnerAsk(kind: .restock, lastDay: today + 7); list[i].trust = 50 } }
+        check(store.answerPartnerAsk(active, accept: false) && partner(active)?.trustValue == 35 && partner(active)?.ask == nil, "funding: a no did not cost 15 trust")
+        check(!store.answerPartnerAsk(active, accept: true), "funding: an answer with no ask worked")
+        store.updatePartners { list in if let i = list.firstIndex(where: { $0.id == active }) { list[i].ask = PartnerAsk(kind: .restock, lastDay: today + 7); list[i].trust = 50 } }
+        check(store.answerPartnerAsk(active, accept: true) && partner(active)?.ask?.dueDay == today + 6, "funding: a yes did not set the due day")
+        store.data.day = today + 6
+        _ = store.partnersEndDay()
+        check(partner(active)?.ask == nil && partner(active)?.trustValue == 40, "funding: an ask that was not done did not cost 10 trust")
+
+        // A marketing ask that is done: trust +10, and the awareness of marketing is 20% more for 4 weeks.
+        store.data.day = today
+        store.updatePartners { list in if let i = list.firstIndex(where: { $0.id == active }) { list[i].ask = PartnerAsk(kind: .marketing, lastDay: today + 7); list[i].trust = 50 } }
+        store.answerPartnerAsk(active, accept: true)
+        check(store.startChannel(.flyers), "funding: the flyers did not start")
+        store.updateMarketing { $0.effect[MarketingChannel.flyers.rawValue] = 40 }
+        let plain = store.marketingAwareness / store.partnerMarketingBoost
+        _ = store.partnersEndDay()
+        check(partner(active)?.trustValue == 60 && partner(active)?.ask?.doneDay == today && abs(store.marketingAwareness - plain * 1.2) < 0.0001, "funding: a done marketing ask did not give trust and +20%")
+        store.data.day = today + Balance.partnerEffectDays - 1
+        _ = store.partnersEndDay()
+        check(partner(active)?.ask != nil && store.partnerMarketingBoost == 1.2, "funding: the marketing effect ended early")
+        store.data.day = today + Balance.partnerEffectDays
+        _ = store.partnersEndDay()
+        check(partner(active)?.ask == nil && store.partnerMarketingBoost == 1, "funding: the marketing effect did not end after 4 weeks")
+
+        // A price ask: the price falls 5% and the rating gains 0.1 each week while the price stays low.
+        store.data.day = today
+        let price = store.cardStore?.singlesPrice ?? 1
+        store.updatePartners { list in if let i = list.firstIndex(where: { $0.id == active }) { list[i].ask = PartnerAsk(kind: .prices, lastDay: today + 7); list[i].trust = 50 } }
+        store.answerPartnerAsk(active, accept: true)
+        store.data.cardStore?.singlesFactor = price - 0.05
+        let rating = store.business.rating
+        _ = store.partnersEndDay()
+        check(partner(active)?.ask?.doneDay == today && partner(active)?.trustValue == 60, "funding: a done price ask did not give trust")
+        store.data.day = today + 14
+        _ = store.partnersEndDay()
+        check(abs(store.business.rating - rating - 0.2) < 0.0001, "funding: two weeks of the price ask did not add 0.2 to the rating")
+        store.data.cardStore?.singlesFactor = price
+        _ = store.partnersEndDay()
+        check(partner(active)?.ask == nil && abs(store.business.rating - rating) < 0.0001, "funding: a price that went up did not end the rating bonus")
+
+        // A cash ask is checked on its last day. An events ask needs both events on that day.
+        store.data.day = today
+        store.updatePartners { list in if let i = list.firstIndex(where: { $0.id == active }) { list[i].ask = PartnerAsk(kind: .cash, lastDay: today + 7); list[i].trust = 50 } }
+        store.answerPartnerAsk(active, accept: true)
+        _ = store.partnersEndDay()
+        check(partner(active)?.ask?.doneDay == nil, "funding: a cash ask was done before its last day")
+        store.data.day = today + Balance.loanCycleDays - 1
+        _ = store.partnersEndDay()
+        check(partner(active)?.ask?.doneDay != nil && partner(active)?.trustValue == 60, "funding: a full account on the last day did not finish the cash ask")
+        store.data.day = today
+        store.updatePartners { list in if let i = list.firstIndex(where: { $0.id == active }) { list[i].ask = PartnerAsk(kind: .events, lastDay: today + 7); list[i].trust = 50 } }
+        store.answerPartnerAsk(active, accept: true)
+        store.data.day = today + Balance.loanCycleDays - 1
+        let xp = store.business.xp
+        _ = store.partnersEndDay()
+        check(partner(active)?.ask?.doneDay == nil && partner(active)?.trustValue == 40, "funding: an events ask with the league off was done")
+        store.updatePartners { list in if let i = list.firstIndex(where: { $0.id == active }) { list[i].ask = PartnerAsk(kind: .events, lastDay: today + 7, acceptedDay: today, dueDay: today + 27) } }
+        var plan = store.cardStore?.eventPlan ?? StoreEvents()
+        plan.leagueOn = true
+        plan.tournamentOn = true
+        store.data.cardStore?.events = plan
+        _ = store.partnersEndDay()
+        check(partner(active)?.ask?.doneDay != nil && store.business.xp > xp, "funding: an events ask with both events on was not done")
+
+        // Trust at 0: the partner wants out, with the buyout due in 56 days. The Inbox shows it, and it must be answered.
+        store.data.day = today
+        store.updatePartners { list in if let i = list.firstIndex(where: { $0.id == active }) { list[i].ask = PartnerAsk(kind: .restock, lastDay: today + 7); list[i].trust = 10 } }
+        store.answerPartnerAsk(active, accept: false)
+        let out = partner(active)
+        check(out?.trustValue == 0 && out?.putDueDay == today + Balance.partnerWantsOutDays && out?.ask == nil, "funding: trust at 0 did not set the 56 days")
+        let outRow = store.inboxItems().first { $0.id == "partner-out-\(active)" }
+        check(outRow?.mustAnswer == true && outRow?.lastDay == today + Balance.partnerWantsOutDays, "funding: the wants-out row of the Inbox is wrong")
+        check(store.partnersMonthEnd().isEmpty, "funding: a partner who wants out got a new ask")
+        // With the money, the business account pays the buyout on the last day. The partner goes.
+        let cost = store.partnerBuyoutCost(partner(active) ?? Investor(invested: 0, share: 0))
+        let bizBefore = store.businessCash
+        store.data.day = today + Balance.partnerWantsOutDays - 1
+        _ = store.partnersEndDay()
+        check(partner(active) != nil && abs(store.businessCash - bizBefore) < 0.01, "funding: the partner left before the last day")
+        store.data.day = today + Balance.partnerWantsOutDays
+        let valueNow = store.storeValue
+        _ = valueNow
+        _ = store.partnersEndDay()
+        check(partner(active) == nil && store.data.debt.collections.isEmpty && store.businessCash < bizBefore - cost + 100, "funding: the buyout was not paid on the last day")
+        // Without the money, the amount goes to collections as a debt to the partner.
+        store.data.day = today
+        let again = addTestPartner(share: 0.1, kind: .active, trust: 0, name: "Poor")
+        store.updatePartners { list in if let i = list.firstIndex(where: { $0.id == again }) { list[i].putDueDay = today + 5 } }
+        store.data.cardStore?.business?.months = Array(repeating: MonthReview(day: 0, grade: "B", revenue: 2_000, costs: 0, customers: 0, notes: []), count: 12)
+        let owedCost2 = store.partnerBuyoutCost(partner(again) ?? Investor(invested: 0, share: 0))
+        store.data.businessCash = 50
+        store.data.day = today + 5
+        let score = store.data.debt.score
+        let outLines = store.partnersEndDay()
+        check(partner(again) == nil && store.data.debt.collections.count == 1 && abs((store.data.debt.collections.first?.balance ?? 0) - owedCost2) < 0.01 && owedCost2 > 1_000
+              && store.data.debt.collections.first?.creditor == "Poor" && store.data.debt.score < score && outLines.contains { $0.contains("collections") },
+              "funding: an unpaid buyout did not go to collections")
+
+        // A full End Day with partners in runs with no crash.
+        fresh()
+        openPartnerStore()
+        store.data.businessCash = 40_000
+        addTestPartner(share: 0.1, kind: .active, name: "Day")
+        addTestPartner(share: 0.1, kind: .silent, name: "Night")
+        store.askForPartners()
+        for _ in 0..<(Balance.storeBuildDays + 40) { nextDay() }
+        check(store.partners.count == 2 && store.data.gameOver == nil, "funding: End Day with partners lost a partner or ended the run")
     }
 
     private func check(_ ok: Bool, _ what: @autoclosure () -> String) {
