@@ -416,6 +416,16 @@ extension GameStore {
         return "Month-end review for \(s.name): grade \(grade). Sales \(money(revenue)), costs \(money(costs)), \(customers) customers.\(investorLine)"
     }
 
+    /// The days that "Last N days" on the store screen counts: today and the `days - 1` days before it
+    /// (docs/71-financial-audit.md, C6).
+    func storeDays(_ s: CardStoreState, last days: Int) -> [StoreDay] {
+        s.history.filter { data.day - $0.day < days }
+    }
+
+    /// The cash that the "Next 30 days" box sets against the costs: the business account pays them, not the player's own
+    /// account (docs/71-financial-audit.md, C5).
+    var storeForecastCash: Double { businessCash }
+
     /// The other business costs due in the next 30 days. Later phases add marketing, bills, and staff.
     var businessForecastCosts: [(label: String, amount: Double)] {
         var out: [(label: String, amount: Double)] = []

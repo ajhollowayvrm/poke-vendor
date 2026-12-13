@@ -1135,9 +1135,13 @@ final class GameTests {
         auditTradeBasis()
         auditStorageSold()
         auditVehiclesWorth()
+        auditCardLedger()
         auditWorthSplit()
         auditStockTile()
+        auditMoverQuote()
         auditOwedParts()
+        auditStoreNumbers()
+        auditLoanWindow()
     }
 
     /// A pack for the rip checks: a loose pack that cost `cost`, and the cards that it gives.
@@ -1374,6 +1378,17 @@ final class GameTests {
         check(store.leaseDepositHeld == 0, "C2: a lease with an account in the red still counts its deposit")
     }
 
+    /// C3: the 7-day and 28-day ledger of the player counts a purchase on the credit card.
+    private func auditCardLedger() {
+        fresh()
+        store.setCardPayMode(.cardFirst)
+        store.addLedger(-500, .sealed, "Test sealed")
+        let entries = store.data.ledger.filter { $0.account == nil || ($0.account == .card && $0.category != .loan) }
+        check(entries.contains { $0.account == .card && abs($0.amount + 500) < 0.01 }, "C3: the card purchase is not in the personal ledger")
+        let out = entries.filter { store.day - $0.day < 7 && $0.category != .transfer && $0.amount < 0 }.reduce(0) { $0 - $1.amount }
+        check(out >= 500 - 0.01, "C3: the money out of the week is \(money(out)), under the $500 on the card")
+    }
+
     /// C4: the player's worth and the store's worth add up to the hub net worth, to the cent. The save holds bulk, lots,
     /// machines, a Rip & Ship order, a set-aside card in the store, and a kept card.
     private func auditWorthSplit() {
@@ -1468,6 +1483,21 @@ final class GameTests {
               "C7: the store stock on the tile is \(money(store.seenStoreStockWorth)), not the quote \(money(a.seen))")
     }
 
+    /// C8: the hub mover shows the quote that the player sees.
+    private func auditMoverQuote() {
+        fresh()
+        let quotesWere = Balance.quotesOn
+        Balance.quotesOn = true
+        defer { Balance.quotesOn = quotesWere }
+        guard let print = prismatic.max(by: { ($0.market ?? 0) < ($1.market ?? 0) }) else { return check(false, "C8: no test card") }
+        store.data.raw.removeAll()
+        store.data.slabs.removeAll()
+        store.addTestCard(print)
+        store.hubMoverCache = nil
+        guard let card = store.data.raw.first, let mover = store.hubMover else { return check(false, "C8: no mover") }
+        check(abs(mover.value - card.seen) < 0.01, "C8: the mover shows \(money(mover.value)), not the quote \(money(card.seen))")
+    }
+
     /// C9: the refunds for missing shipments count as owed to the player. The deposits that the store holds count as owed.
     private func auditOwedParts() {
         fresh()
@@ -1484,6 +1514,30 @@ final class GameTests {
         store.data.retail.missingShipments = []
         store.addLedger(80, .wholesale, "Test refund")
         check(abs(store.seenNetWorth - before) < 0.01, "C9: the refund changed the net worth when it came")
+    }
+
+    /// C5 and C6: the forecast sets the costs against the business account, and "Last 7 days" holds 7 days.
+    private func auditStoreNumbers() {
+        fresh()
+        openTestStore()
+        store.data.businessCash = 2_000
+        check(abs(store.storeForecastCash - 2_000) < 0.01 && store.cash > 2_000 + 1, "C5: the forecast cash is not the business account")
+        guard let s = store.cardStore else { return }
+        let today = store.day
+        store.data.cardStore?.history = [StoreDay(day: today, revenue: 1), StoreDay(day: today - 6, revenue: 1), StoreDay(day: today - 7, revenue: 1),
+                                         StoreDay(day: today - 27, revenue: 1), StoreDay(day: today - 28, revenue: 1)]
+        let week = store.storeDays(store.cardStore ?? s, last: 7), month = store.storeDays(store.cardStore ?? s, last: 28)
+        check(week.count == 2 && month.count == 4, "C6: Last 7 days holds \(week.count) of 2, Last 28 days holds \(month.count) of 4")
+    }
+
+    /// C10: the loan window of 91 days holds 91 days.
+    private func auditLoanWindow() {
+        fresh()
+        store.data.day = 200
+        store.data.ledger = [LedgerEntry(day: 109, amount: 100, category: .sale, label: "Out"),
+                             LedgerEntry(day: 110, amount: 25, category: .sale, label: "In"),
+                             LedgerEntry(day: 200, amount: 50, category: .sale, label: "Today")]
+        check(abs(store.businessSales - 75) < 0.01, "C10: the loan window holds \(money(store.businessSales)) of sales, not $75 (91 days)")
     }
 
     /// docs/71-financial-audit.md, Group A. Each part has the worked example of its row.

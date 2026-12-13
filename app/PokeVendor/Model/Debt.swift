@@ -294,8 +294,9 @@ extension GameStore {
 
     /// The card sales of the last 91 days: the base of a business loan.
     var businessSales: Double {
+        // The last 91 days with today: a day after `start` and no later than today.
         let start = data.day - Balance.businessHistoryDays
-        return data.ledger.filter { $0.day >= start && $0.category == .sale }.reduce(0) { $0 + $1.amount }
+        return data.ledger.filter { $0.day > start && $0.category == .sale }.reduce(0) { $0 + $1.amount }
     }
 
     func businessLoanBlock() -> String? {

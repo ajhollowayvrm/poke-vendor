@@ -93,10 +93,11 @@ extension GameStore {
         if let cache = hubMoverCache, cache.key == key { return cache.mover }
         var best: (score: Double, mover: HubMover)?
         for list in [data.raw, data.slabs] {
-            for card in list where card.market >= 5 {
+            // The value is the quote that the player sees (docs/55-quotes.md, docs/71-financial-audit.md, C8).
+            for card in list where card.seen >= 5 {
                 let change = card.print.trend()
-                let score = abs(change) * card.market
-                if score > (best?.score ?? 0) { best = (score, HubMover(name: card.print.name, value: card.market, change: change)) }
+                let score = abs(change) * card.seen
+                if score > (best?.score ?? 0) { best = (score, HubMover(name: card.print.name, value: card.seen, change: change)) }
             }
         }
         hubMoverCache = (key, best?.mover)

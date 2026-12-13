@@ -59,10 +59,11 @@ struct BusinessView: View {
     }
 
     private func period(_ s: CardStoreState, days: Int) -> some View {
-        let window = s.history.filter { $0.day > store.day - 1 - days }
+        let window = store.storeDays(s, last: days)
         let customers = window.reduce(0) { $0 + $1.customers }
         let sold = window.reduce(0) { $0 + $1.sold }
         let revenue = window.reduce(0) { $0 + $1.revenue }
+        // The record holds wages, rent, overhead, prize packs, and league promos, so the row says costs.
         let wages = window.reduce(0) { $0 + $1.costs }
         return DetailBox(title: "Last \(days) days") {
             row("Customers", "\(customers)")
@@ -70,7 +71,7 @@ struct BusinessView: View {
             row("Conversion", customers > 0 ? "\(Int((Double(sold) / Double(customers) * 100).rounded()))%" : "—")
             row("Average sale", sold > 0 ? money(revenue / Double(sold)) : "—")
             row("Sales", money(revenue))
-            row("Wages", money(wages))
+            row("Costs", money(wages))
         }
     }
 
@@ -102,7 +103,7 @@ struct BusinessView: View {
             ForEach(extra, id: \.label) { row($0.label, money($0.amount)) }
             Divider().overlay(Theme.line)
             row("Total", money(total))
-            row("Cash now", money(store.cash))
+            row("Cash now", money(store.storeForecastCash))
         }
     }
 
