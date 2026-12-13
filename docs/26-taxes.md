@@ -68,8 +68,8 @@ The net profit of a quarter is the sum of these ledger entries:
   negative income.
 - Cost: sealed product, singles, grading and authentication fees, show
   fees, wholesale, store rent, store overhead, wages, store events, the
-  club membership, the restock alert fee, and the interest and fees of a
-  business loan.
+  club membership, the restock alert fee, card and app fees at shows,
+  supplies, gas, and the interest and fees of a business loan.
 - A refund of a cancelled order or a missing shipment is a positive entry
   in the category of the cost. It lowers that cost.
 - A plug order has no invoice. The ledger files it as "Gray market".
