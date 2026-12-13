@@ -4293,6 +4293,9 @@ final class GameTests {
         _ = store.giveShowcaseCard(id, to: "A kid", at: "the store")
         check(store.card(id) == nil && store.data.reputation > rep, "showcase: the gift did not take the card or pay reputation")
         check(Balance.showcaseBuyerTop.upperBound <= 1.2 + 0.0001, "showcase: a buyer pays more than 20% over market")
+        // A round top stays under the cap: $105.50 at 120% is $126.60, and the top is $120, not $130.
+        check(Money.dealRoundDown(105.5 * Balance.showcaseBuyerTop.upperBound) <= 105.5 * Balance.showcaseBuyerTop.upperBound,
+              "showcase: a round top passes the 120% cap")
         showcaseWhaleSale()
     }
 

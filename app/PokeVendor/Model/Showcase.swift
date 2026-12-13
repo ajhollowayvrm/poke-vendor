@@ -281,7 +281,8 @@ extension ShowSession {
 
     private func showcaseBuyer(_ item: ShowItem, name: String, line: String) -> Visitor {
         let ask = asking(item)
-        let top = Money.dealRound(item.market * Double.random(in: Balance.showcaseBuyerTop))
+        // The top is a cap (at most 120% of market), so it rounds down. A round up could pass the cap.
+        let top = Money.dealRoundDown(item.market * Double.random(in: Balance.showcaseBuyerTop))
         let offer = min(ask, top)
         return Visitor(type: .collector, name: name, intent: .buy, item: item, limit: top, offer: offer, patience: 2,
                        line: line + (offer >= ask ? " I'll pay your \(money(ask)) for the \(item.name)."
