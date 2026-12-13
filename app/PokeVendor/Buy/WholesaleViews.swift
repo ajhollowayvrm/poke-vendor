@@ -78,6 +78,9 @@ struct WholesaleView: View {
                 }
                 .primaryButton()
                 .disabled(!store.canApplyToDistributor)
+                if let reason = store.distributorApplyBlock {
+                    Text(reason).font(.caption).foregroundStyle(Theme.orange)
+                }
             }
         }
     }

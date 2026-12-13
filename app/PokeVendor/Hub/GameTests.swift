@@ -161,6 +161,7 @@ final class GameTests {
         timed("storeUpgrades", storeUpgrades)
         timed("inbox", inbox)
         timed("uiHomes", uiHomes)
+        timed("uiActions", uiActions)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
         print("TEST TIMES (ms/checks): " + times.joined(separator: ", "))
@@ -3507,6 +3508,91 @@ final class GameTests {
         let poll = SetPoll(sets: ["prismatic-evolutions"], writeIn: false, startDay: store.day, votes: ["prismatic-evolutions": 3])
         check(store.pollRunningLine(poll) == "Poll open · ends day \(poll.endDay) · \(SetLibrary.set("prismatic-evolutions").name) leads",
               "the poll line is wrong: \(store.pollRunningLine(poll))")
+    }
+
+    // MARK: - Act where the need is (docs/69-ui-audit.md, phase 4)
+
+    /// Consign with a multi-select, the trip to sign up, Drive and ship now, Book a table, and the listing tag.
+    private func uiActions() {
+        fresh()
+        store.data.reputation = 10_000
+        store.data.jobIndex = nil
+        GameStore.noCarBreakIn = true
+        defer { GameStore.noCarBreakIn = false }
+
+        // Consign: three sealed products qualify. A pick of two sends two, and each pays the insured shipping.
+        guard let big = SetLibrary.catalog.first(where: { $0.market >= Balance.auctionMinValue * 1.5 && $0.market < 20_000 }),
+              let a = store.addTestProduct(big.id), let b = store.addTestProduct(big.id), let c = store.addTestProduct(big.id) else {
+            return check(false, "uiActions: no sealed product of $1,000 or more")
+        }
+        let listed = Set(store.auctionCandidates(.goldin).map(\.id))
+        check([a.id, b.id, c.id].allSatisfy { listed.contains($0) }, "the consign list misses a sealed item that a house takes")
+        let cash = store.cash
+        let sent = store.consignManyToAuction([a.id, b.id], house: .goldin, reserveShare: nil)
+        check(sent == 2 && abs(cash - store.cash - 2 * Balance.auctionShipping) < 0.011, "Consign sent \(sent) and cost \(money(cash - store.cash))")
+        func atHouse(_ id: UUID) -> Bool {
+            if case .atAuctionHouse = store.data.sealed.first(where: { $0.id == id })?.status { return true }
+            return false
+        }
+        check(atHouse(a.id) && atHouse(b.id) && !atHouse(c.id), "Consign sent the wrong items")
+        check(!Set(store.auctionCandidates(.goldin).map(\.id)).contains(a.id), "a consigned item stayed in the consign list")
+        // With cash for one shipping fee only, the loop stops: one more goes, not two.
+        store.data.cash = Balance.auctionShipping
+        check(store.consignManyToAuction([c.id], house: .goldin, reserveShare: nil) == 1 && store.cash < 0.011, "Consign did not take the last shipping fee")
+
+        // Rented space: away from the host, the player must go. At the host, they can sign up.
+        store.data.day = 7 * 3 + 1
+        store.data.hour = 10
+        store.addTestCash(5_000)
+        let spot = RentSpot.showcase(.castle)
+        check(store.rentNeedsTrip(spot), "a showcase did not need a trip from home")
+        check(store.startStoreTrip(to: .castle), "uiActions: the drive to the shop failed")
+        check(!store.rentNeedsTrip(spot) && store.rentBlock(spot) == nil, "a showcase still needed a trip at the shop")
+        store.endStoreTripHome()
+        store.endStoreRun()
+
+        // Drive and ship now: an order in the unit ships, the item leaves, and the time passes.
+        check(store.driveAndShip() == 0, "Drive and ship now did something with no unit")
+        store.data.raw.removeAll()
+        store.addTestCard(prismatic.first { ($0.market ?? 0) > 5 } ?? prismatic[0])
+        guard let stored = store.data.raw.last?.id else { return check(false, "uiActions: no card for the unit") }
+        store.data.hour = 8
+        check(store.rentStorage(.small), "uiActions: could not rent a unit")
+        let today = store.day
+        if let i = store.data.raw.firstIndex(where: { $0.id == stored }) {
+            store.data.raw[i].status = .shipFromStorage(due: today + 2, refund: 5, channel: .ebay)
+        }
+        check(store.ordersWaitingInUnit == 1, "the unit does not show its order")
+        let hour = store.data.hour
+        check(store.driveAndShip() == 1 && store.ordersWaitingInUnit == 0 && store.card(stored) == nil, "Drive and ship now did not ship the order")
+        check(store.data.hour > hour, "Drive and ship now took no time")
+        check(store.driveAndShip() == 0, "Drive and ship now shipped twice")
+
+        // Book a table: the tag names the last booking day, the button takes the fee, and a late day says closed.
+        store.data.vendorKit = true
+        guard let show = store.upcomingShows.first(where: { $0.lastBookingDay >= store.day && !$0.booked }) else {
+            return check(false, "uiActions: no show to book")
+        }
+        check(store.bookByLine(show).hasPrefix("Book by "), "the show tag is \(store.bookByLine(show))")
+        store.addTestCash(2_000)
+        let before = store.cash
+        store.bookTable(show.id)
+        check(store.show(show.id)?.booked == true && abs(before - store.cash - show.tableFee) < 0.011, "Book a table did not take the fee")
+        let saved = store.data.day
+        store.data.day = show.lastBookingDay + 1
+        check(store.bookByLine(show) == "Booking closed", "a closed show says \(store.bookByLine(show))")
+        store.data.day = saved
+
+        // The distributor Apply reason: the block and the button agree.
+        check((store.distributorApplyBlock == nil) == store.canApplyToDistributor, "the Apply reason and the button disagree")
+        check(store.distributorApplyBlock != nil, "a player with no store can apply to the distributor")
+
+        // The listing tag: the days left, and "ending soon" on the last day.
+        let listing = Listing(channel: .ebay, price: 20, dayListed: store.day - Balance.listingDays + 3, insured: false)
+        check(ItemStatus.listed(listing).tag(today: store.day).hasSuffix("3D LEFT"), "a listing tag is \(ItemStatus.listed(listing).tag(today: store.day))")
+        let last = Listing(channel: .ebay, price: 20, dayListed: store.day - Balance.listingDays + 1, insured: false)
+        check(ItemStatus.listed(last).tag(today: store.day).hasSuffix("ENDING SOON"), "a last-day tag is \(ItemStatus.listed(last).tag(today: store.day))")
+        check(ItemStatus.inStorage.tag(today: store.day) == ItemStatus.inStorage.tag, "a tag with no time changed")
     }
 
     // MARK: - Paying PSA (docs/10-grading.md, Paying PSA)

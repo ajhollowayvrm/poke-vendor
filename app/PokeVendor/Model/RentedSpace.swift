@@ -102,12 +102,19 @@ extension GameStore {
     }
 
     /// Why the player cannot rent the space now, or nil.
+    /// The player must go to the host to sign up: the space is free to rent, and the player is not at the host.
+    func rentNeedsTrip(_ spot: RentSpot) -> Bool {
+        if rental(spot) != nil { return false }
+        if case .showcase = spot, data.cardStore != nil, !shopTie(spot.host) { return false }
+        return location != .store(spot.host)
+    }
+
     func rentBlock(_ spot: RentSpot) -> String? {
         if rental(spot) != nil { return "You rent it already" }
         if case .showcase = spot, data.cardStore != nil, !shopTie(spot.host) {
             return "With your own store, the shop rents a case to you at \(Balance.shopTieLevel.rawValue) standing"
         }
-        if location != .store(spot.host) { return "Go to \(spot.host.rawValue) to sign up" }
+        if rentNeedsTrip(spot) { return "Go to \(spot.host.rawValue) to sign up" }
         if !canAfford(spot.rent) { return "You need \(money(spot.rent)) for the first 4 weeks" }
         return nil
     }

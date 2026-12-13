@@ -150,13 +150,12 @@ struct MasterFillBox: View {
                             if let fill = store.applyFill(plan) { applied.append(fill) }
                             refreshPlans()
                         } label: {
-                            Label("Add \(plan.count) to \(plan.name)", systemImage: "books.vertical").frame(maxWidth: .infinity)
+                            Label("Add \(plan.count) to \(plans.count == 1 ? "master set" : plan.name)", systemImage: "books.vertical").frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.borderedTap)
-                        .tint(Theme.cyan)
+                        .primaryButton()
                         .controlSize(.regular)
                     }
-                    Text("Skip it and the cards stay in Inventory.").font(.caption).foregroundStyle(Theme.muted)
+                    Text(plans.count == 1 ? "Adds to \(plans[0].name). Skip it and the cards stay in Inventory." : "Skip it and the cards stay in Inventory.").font(.caption).foregroundStyle(Theme.muted)
                 }
                 .walkerMarker("fill:offer")
             }

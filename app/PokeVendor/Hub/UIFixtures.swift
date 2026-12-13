@@ -4,7 +4,7 @@ import SwiftUI
 /// A sheet that a UI test opens with no taps (`-uisheet <name>`). The walker also opens the same sheets by taps where
 /// it can. See tools/ui-walk and docs/ui-screens.md.
 enum DebugSheet: String, Identifiable {
-    case sell, grade, lot, caseOpen, lookInside, consignAuction, counter, addWant, stockShelves, placeMachine, restock
+    case sell, grade, lot, caseOpen, lookInside, consignAuction, consignMany, counter, addWant, stockShelves, placeMachine, restock
     case carBuy, bid, rentalStock, startSeries, pokedex, pokemonSet, coolKeep, newPost, streamSetup, promoInfo
     case calloutReply, consign, camp, bills, mystery, recordEpisode, startMasterSet, stopRule, consignAuctionSealed
     case startPokemonBinder, masterFill, recordMasterSet, vehicleBuy, askContact, introduction
@@ -165,7 +165,7 @@ enum UIFixtures {
         case "keep": break
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, nowages, moped, brokenmoped, vehicles, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock.
+        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -322,6 +322,13 @@ enum UIFixtures {
                 for i in store.data.rivals.indices { store.data.rivals[i].lastSeenDay = today }
             case "contacts":
                 contactsNetwork(store)
+            case "shiporder":
+                // A storage unit with a sold order that waits for a visit, so Storage shows the To ship box first.
+                store.addTestCash(1_000)
+                store.rentStorage(.small)
+                if let id = store.data.raw.first(where: { $0.status == nil })?.id, let i = store.data.raw.firstIndex(where: { $0.id == id }) {
+                    store.data.raw[i].status = .shipFromStorage(due: today + 2, refund: 5, channel: .ebay)
+                }
             case "nowages":
                 // Staff who work today and a business account with no money: the wages alert and the Move money in box.
                 if store.staff.isEmpty, let candidate = store.candidates.first { store.hire(candidate) }
@@ -568,6 +575,7 @@ extension UIFixtures {
             if let item = store.data.sealed.first(where: { $0.productID != nil && $0.packs > 1 }), let p = SetLibrary.product(item.productID ?? "") {
                 LookInsideSheet(product: p, packs: nil)
             }
+        case .consignMany: AuctionConsignManySheet()
         case .consignAuction: if let id = store.data.slabs.first?.id { AuctionConsignSheet(cardID: id) }
         case .consignAuctionSealed: if let id = store.data.sealed.first?.id { AuctionConsignSheet(cardID: id) }
         case .counter:

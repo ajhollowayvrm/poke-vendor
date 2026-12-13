@@ -43,13 +43,19 @@ struct StoreTripRow: View {
             }
             .buttonStyle(.plain)
             .disabled(block != nil)
+            // Every row ends with the same kind of button: Shop for a game shop, Go for any other store.
             if shop.isGameShop {
                 ZoomLink(to: .shop(shop)) { Text("Shop") }
                     .buttonStyle(PillStyle())
-            } else if shop.isClub, !store.isClubMember {
-                Button(store.data.retail.clubUntil == nil ? "Join" : "Renew") { store.joinClub() }
-                    .buttonStyle(PillStyle())
-                    .disabled(!store.canAfford(Balance.clubFee))
+            } else {
+                if shop.isClub, !store.isClubMember {
+                    Button(store.data.retail.clubUntil == nil ? "Join" : "Renew") { store.joinClub() }
+                        .buttonStyle(PillStyle())
+                        .disabled(!store.canAfford(Balance.clubFee))
+                }
+                Button("Go", action: go)
+                    .buttonStyle(PillStyle(prominent: true))
+                    .disabled(block != nil)
             }
         }
         .padding(12)

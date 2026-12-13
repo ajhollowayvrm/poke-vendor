@@ -559,7 +559,8 @@ struct SummaryView: View {
                     .font(.system(size: 11, weight: .semibold))
                     .kerning(0.8)
                     .foregroundStyle(Theme.cyan)
-                ForEach(fresh) { card in
+                // A long list would push the Add button off the card, so the list shows the dearest 4 (docs/69-ui-audit.md).
+                ForEach(fresh.prefix(4)) { card in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(card.name).font(.subheadline.weight(.medium))
@@ -569,8 +570,11 @@ struct SummaryView: View {
                         Text(card.seenText).font(.subheadline.monospaced())
                     }
                 }
-                Text("Use the Add button below. Or add them later in Inventory: select, then Master set.").font(.caption).foregroundStyle(Theme.muted)
+                if fresh.count > 4 { Text("+ \(fresh.count - 4) more new cards").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted) }
+                Text("Add them now with the button. Or add them later in Inventory: select, then Master set.").font(.caption).foregroundStyle(Theme.muted)
             }
+            // The Add button sits under the new cards, not under the hits (docs/69-ui-audit.md, phase 4).
+            if model.shipOrderID == nil { MasterFillBox(model: model) }
             if !model.packExtras.isEmpty {
                 Text("ALSO IN THE BOX ·\u{00A0}\(model.packExtras.count)")
                     .font(.system(size: 11, weight: .semibold))
@@ -620,7 +624,6 @@ struct SummaryView: View {
                         .buttonStyle(.borderedTap)
                 }
             }
-            if model.shipOrderID == nil { MasterFillBox(model: model) }
             if model.canPost, model.shipOrderID == nil { RipEpisodeButtons(model: model) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

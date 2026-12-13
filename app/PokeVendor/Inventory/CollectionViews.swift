@@ -469,6 +469,8 @@ struct ShowcaseSection: View {
     @Environment(AppNav.self) private var nav
     /// The case the tab shows, when the player has both: the table showcase or the store showcase.
     @AppStorage("showcaseStoreCase") private var storeCase = false
+    /// The tab of the store screen. The button below sets it to Setup (Hub/CardStoreView.swift).
+    @AppStorage("storeTab") private var storeTab = "Today"
 
     var body: some View {
         let both = store.hasUpgrade(.showcaseCase) && store.hasStoreShowcase
@@ -498,7 +500,15 @@ struct ShowcaseSection: View {
                                  + "(\(money(Balance.showcaseCost))) in Upgrades. With a store, the store showcase is on the store's Setup tab.")
                     ZoomLink(to: .upgrades) { Text("Open Upgrades") }
                         .buttonStyle(.borderedTap)
-                        .padding(.bottom, 16)
+                        .padding(.bottom, store.cardStore == nil ? 16 : 0)
+                    if store.cardStore != nil {
+                        ZoomButton(action: {
+                            storeTab = "Setup"
+                            nav.path.append(.cardStore)
+                        }) { Text("Open the store's Setup tab") }
+                            .buttonStyle(.borderedTap)
+                            .padding(.bottom, 16)
+                    }
                 }
                 .background(Theme.surface)
                 .framed()

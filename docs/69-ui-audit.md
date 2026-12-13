@@ -1,6 +1,6 @@
 # 69. UI audit: reading the screens and acting on them
 
-**Status: audit (2026-12-12). Phases 1 and 2 are built (see "As built" at the end).** AJ said on 2026-12-12: "I need you to audit every screen over ease of
+**Status: audit (2026-12-12). Phases 1 to 4 are built (see "As built" at the end).** AJ said on 2026-12-12: "I need you to audit every screen over ease of
 discerning information and acting on it. We have a LOT of stuff you can do and so much of it is buried." AJ also asked
 to compare the game with mobile game design principles.
 
@@ -233,3 +233,31 @@ Where it differs from the spec, and why:
   No unlock rule hides them in the game, so the tile has no reason to wait.
 - The Marketing row opens a new screen. The spec says "a Marketing row". A screen with only the Marketing box is the
   exact place.
+
+## As built: phase 4, act where the need is (2026-12-12)
+
+- Auctions, Selling: a "Consign items" button opens `AuctionConsignManySheet`. The sheet has one house, one reserve, and a
+  multi-select of the slabs and sealed items that the house takes (`auctionCandidates`). The bottom button says "Send N to
+  <house> · shipping $X". `consignManyToAuction` sends them and stops when the player cannot pay a shipping fee.
+- Rented space: a "Go to <host> · N min" button starts the store trip and opens the store run, where the sign-up box is
+  (`rentNeedsTrip` is the one rule). The old "Go to X to sign up" text hides while the button shows.
+- Collection, Showcase: with a store, an "Open the store's Setup tab" button sets the store tab and opens the store.
+- Pack summary: "Add N to master set" is the primary button. It sits under the new cards, not under the hits. The new-card
+  list shows the dearest 4 and "+ N more", or the button would fall below the card.
+- Show summary: the text says what happens, and the button says "Head home for the night" on day 1 of a two-day show.
+  It does not end the day, because End Day has the night curtain and belongs to the hub.
+- Calendar: the next show tag says "Book by Jan 2" or "Booking closed". A Book button sits under the box. With no vendor
+  kit, it says so and opens the show, where the kit is for sale.
+- Distributor: the Apply button has a reason line (`distributorApplyBlock`). The Buy row shows the application state
+  (`distributorApplicationLine`).
+- Storage: "To ship" is the first box. It shows "ship by day N" and a "Drive and ship now" button (`driveAndShip`).
+- Listing badges show "3D LEFT", and "ENDING SOON" on the last day (`ItemStatus.tag(today:)`, and the placement tag).
+  The plain `tag` did not change, because the stack key reads it.
+- Counter: the patience dots have the text "Patience 3 of 3". Quick shift has a plain reason (`quickShiftBlock`).
+- Sell sheet: the list button moved to a bottom bar: "List 3 items · net $X". The net is before what the player paid.
+- Go: every store row ends with a button: Shop for a game shop, Go for any other store. A club row also has Join.
+- Game tests: `uiActions`. Walker rows: `route-collection-showcase-store`, `route-storage-shiporder`, `sheet-AuctionsView`.
+
+Where it differs from the spec: the show summary has no End Day button (see above). The Book button on the calendar
+needs the vendor kit, so without it the button opens the show screen.
+

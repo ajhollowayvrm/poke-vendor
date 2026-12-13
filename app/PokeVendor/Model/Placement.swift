@@ -63,7 +63,7 @@ extension ItemPlacement {
     /// The placement for a saved status and its flags. `inBackRoom` is true for a sealed case or a loose unit off the
     /// shelf. `isLoosePack` and `hasPackDisplay` put a loose pack on the display.
     static func of(status: ItemStatus?, fromStore: Bool?, inBackRoom: Bool, isLoosePack: Bool,
-                               hasPackDisplay: Bool, onlineListing: Listing?, storedHere: Bool = false) -> ItemPlacement {
+                               hasPackDisplay: Bool, onlineListing: Listing?, storedHere: Bool = false, today: Int? = nil) -> ItemPlacement {
         let listedTag = onlineListing.map { "LISTED · \($0.channel.rawValue.uppercased())" }
         if fromStore == true {
             return ItemPlacement(place: .store, area: .floor, owner: .store, activity: "AT THE SHOW",
@@ -72,7 +72,7 @@ extension ItemPlacement {
         guard let status else { return ItemPlacement(place: storedHere ? .unit : .home, owner: .player) }
         switch status {
         case .listed(let listing):
-            return ItemPlacement(place: .home, owner: .player, activity: "LISTED · \(listing.channel.rawValue.uppercased())",
+            return ItemPlacement(place: .home, owner: .player, activity: today.map { ItemStatus.listed(listing).tag(today: $0) } ?? "LISTED · \(listing.channel.rawValue.uppercased())",
                              lock: listing.auctionEndDay != nil ? "Its eBay auction is running." : nil)
         case .inStore:
             let area: StoreArea = inBackRoom ? .backRoom : (isLoosePack && hasPackDisplay ? .packDisplay : .floor)
@@ -136,12 +136,12 @@ extension ItemPlacement {
 extension GameStore {
     func placement(of card: OwnedCard) -> ItemPlacement {
         ItemPlacement.of(status: card.status, fromStore: card.fromStore, inBackRoom: false, isLoosePack: false,
-                     hasPackDisplay: false, onlineListing: card.onlineListing)
+                     hasPackDisplay: false, onlineListing: card.onlineListing, today: data.day)
     }
 
     func placement(of item: SealedItem) -> ItemPlacement {
         ItemPlacement.of(status: item.status, fromStore: item.fromStore, inBackRoom: item.inBackRoom,
-                     isLoosePack: item.isLoosePack, hasPackDisplay: packDisplaySlots > 0, onlineListing: item.onlineListing)
+                     isLoosePack: item.isLoosePack, hasPackDisplay: packDisplaySlots > 0, onlineListing: item.onlineListing, today: data.day)
     }
 
     /// The places that the Inventory switch shows (docs/66, Part 1): Home always, Store with a store, Unit with a unit,

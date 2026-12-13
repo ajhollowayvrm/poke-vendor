@@ -112,6 +112,14 @@ extension Balance {
     static let auctionReturnDays = 5
 }
 
+/// An item that a house takes now.
+struct AuctionCandidate: Identifiable, Hashable {
+    let id: UUID
+    let name: String
+    let market: Double
+    let sealed: Bool
+}
+
 @MainActor
 extension GameStore {
     /// The first catalog day of a house that is at least the lead time after a day.
@@ -195,6 +203,32 @@ extension GameStore {
         log("Sent \(item.name) to \(house.rawValue). Its auction is on day \(consignment.auctionDay + 1).")
         save()
         return true
+    }
+
+    /// The slabs and sealed items that a house takes now, for the Consign list on the Auctions screen (docs/69-ui-audit.md).
+    func auctionCandidates(_ house: AuctionHouse) -> [AuctionCandidate] {
+        let slabs = data.slabs.compactMap { c -> AuctionCandidate? in
+            auctionBlock(house, card: c) == nil
+                ? AuctionCandidate(id: c.id, name: "\(c.print.name) \(c.grade?.label ?? "")", market: c.seenRealPrice, sealed: false) : nil
+        }
+        let sealed = data.sealed.compactMap { i -> AuctionCandidate? in
+            auctionBlock(house, sealed: i) == nil ? AuctionCandidate(id: i.id, name: i.name, market: seenRealPrice(of: i), sealed: true) : nil
+        }
+        return (slabs + sealed).sorted { $0.market > $1.market }
+    }
+
+    /// Sends many items to one house, one insured shipping fee for each. It stops when the player cannot pay a fee.
+    /// Returns how many went.
+    @discardableResult
+    func consignManyToAuction(_ ids: Set<UUID>, house: AuctionHouse, reserveShare: Double?) -> Int {
+        var sent = 0
+        for c in auctionCandidates(house) where ids.contains(c.id) {
+            guard canAfford(Balance.auctionShipping) else { break }
+            let ok = c.sealed ? consignSealedToAuction(c.id, house: house, reserveShare: reserveShare)
+                              : consignToAuction(c.id, house: house, reserveShare: reserveShare)
+            if ok { sent += 1 }
+        }
+        return sent
     }
 
     /// One End Day step for a sealed item at a house. A resealed item fails the house's check.

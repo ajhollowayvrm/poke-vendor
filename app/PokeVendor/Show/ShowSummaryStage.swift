@@ -13,7 +13,7 @@ struct SummaryStage: View {
                          : session.venue.kind == .store ? "Closing time at \(session.venue.name)" : "\(session.venue.name) is over")
                         .font(.title2.bold())
                     if twoDay {
-                        Text("Come back tomorrow for day 2. End the day from the hub.").font(.subheadline).foregroundStyle(Theme.muted)
+                        Text("Day 2 is tomorrow. The button below takes you home. Then tap End Day on the hub.").font(.subheadline).foregroundStyle(Theme.muted)
                     }
                     HStack(spacing: 0) {
                         StatCell(label: "Sold", value: money(session.soldTotal), color: Theme.green)
@@ -71,7 +71,8 @@ struct SummaryStage: View {
                 }
                 .padding(16)
             }
-            Button(action: onDone) { Text("Head home").frame(maxWidth: .infinity) }
+            let twoDayNow = (session.show?.size.days ?? 1) > 1 && session.dayIndex == 0
+            Button(action: onDone) { Text(twoDayNow ? "Head home for the night" : "Head home").frame(maxWidth: .infinity) }
                 .primaryButton()
                 .controlSize(.large)
                 .padding(16)

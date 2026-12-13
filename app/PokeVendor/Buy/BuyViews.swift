@@ -56,6 +56,7 @@ struct BuyView: View {
                             channelRow(title: store.wholesaleOpen ? "Distributor" : "Gray market",
                                        detail: store.wholesaleOpen
                                            ? "\(store.distributorTier.name) ·\u{00A0}cases at \(Int((store.wholesaleDiscountNow * 100).rounded()))% of MSRP ·\u{00A0}\(store.wholesaleOffers.count) this week"
+                                               + (store.distributorApplicationLine.map { " ·\u{00A0}\($0)" } ?? "")
                                            : "\(store.data.plug.name ?? "The plug") ·\u{00A0}cash up front") {
                                 nav.path.append(.wholesale)
                             }

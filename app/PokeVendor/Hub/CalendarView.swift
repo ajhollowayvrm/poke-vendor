@@ -11,8 +11,11 @@ struct CalendarView: View {
             // Lazy: only the weeks on the screen build their day rows.
             LazyVStack(alignment: .leading, spacing: 14) {
                 if let next = store.upcomingShows.first {
-                    ZoomLink(to: .show(next.id)) { NextShowBox(show: next) }
-                        .buttonStyle(.plain)
+                    VStack(spacing: 8) {
+                        ZoomLink(to: .show(next.id)) { NextShowBox(show: next) }
+                            .buttonStyle(.plain)
+                        NextShowBook(show: next)
+                    }
                 }
                 let first = store.day - store.weekday
                 // One pass over the items for all the days on the screen.
@@ -125,14 +128,55 @@ struct NextShowBox: View {
                         .foregroundStyle(Theme.cyan)
                 }
                 Spacer()
-                Text(show.booked ? "BOOKED" : "NO TABLE")
+                let open = show.lastBookingDay >= store.day
+                let tag = show.booked ? "BOOKED" : store.bookByLine(show).uppercased()
+                let color = show.booked ? Theme.green : open ? Theme.orange : Theme.muted
+                Text(tag)
                     .font(.system(size: 10, weight: .bold))
                     .padding(.horizontal, 6)
                     .padding(.vertical, 3)
-                    .background((show.booked ? Theme.green : Theme.muted).opacity(0.2))
-                    .foregroundStyle(show.booked ? Theme.green : Theme.muted)
+                    .background(color.opacity(0.2))
+                    .foregroundStyle(color)
             }
         }
+    }
+}
+
+/// The Book button under the next card show. It shows while booking is open and the table is free. With no vendor kit, it
+/// says so and opens the show, where the kit is for sale.
+struct NextShowBook: View {
+    @Environment(GameStore.self) private var store
+    @Environment(AppNav.self) private var nav
+    let show: CardShow
+
+    var body: some View {
+        if !show.booked, show.lastBookingDay >= store.day {
+            VStack(alignment: .leading, spacing: 4) {
+                if store.data.vendorKit {
+                    Button { store.bookTable(show.id) } label: {
+                        Text("Book a table ·\u{00A0}\(money(show.tableFee))").frame(maxWidth: .infinity)
+                    }
+                    .primaryButton()
+                    .disabled(!store.canBook(show))
+                    if !store.canAfford(show.tableFee) {
+                        Text("\(store.payWithCard ? "You can spend" : "You have") \(money(store.spendable)).").font(.caption).foregroundStyle(Theme.orange)
+                    }
+                } else {
+                    ZoomLink(to: .show(show.id)) { Text("Book a table: buy the vendor kit first").frame(maxWidth: .infinity) }
+                        .buttonStyle(.borderedTap)
+                    Text("A table needs the vendor kit (\(money(Balance.vendorKitCost))). Without it, you walk in as a buyer only.")
+                        .font(.caption).foregroundStyle(Theme.muted)
+                }
+            }
+        }
+    }
+}
+
+@MainActor
+extension GameStore {
+    /// The booking state of a show for its tag: "Book by Sat, Jan 5", or "Booking closed".
+    func bookByLine(_ show: CardShow) -> String {
+        show.lastBookingDay >= data.day ? "Book by \(GameCalendar.date(show.lastBookingDay).shortText)" : "Booking closed"
     }
 }
 

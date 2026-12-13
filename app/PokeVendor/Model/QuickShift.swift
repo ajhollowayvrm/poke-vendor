@@ -14,6 +14,18 @@ extension ShowSession {
         return true
     }
 
+    /// Why Quick shift is off now, in plain words, or nil when it can run (docs/69-ui-audit.md, phase 4).
+    var quickShiftBlock: String? {
+        guard venue.kind == .store else { return nil }
+        guard let v = current else { return "No buyer is at the counter." }
+        if v.intent != .buy { return "This person \(v.intent == .sell ? "sells to you" : "wants to trade"). Quick shift rings up only buyers." }
+        if v.event != nil || v.collection != nil || v.advice != nil { return "This person needs an answer from you." }
+        if v.type == .kid { return "A kid's gift is a choice for you." }
+        if !v.straight { return "This buyer wants to haggle or ask first." }
+        if let id = v.contactID, store.level(id).rank >= StandingLevel.trusted.rank { return "A regular you know well stops the run, so you can talk." }
+        return isRoutine(v) ? nil : "This buyer needs a choice from you."
+    }
+
     /// Rings up routine buyers through the normal sale, with its payment and fake checks. It stops at the first buyer who
     /// is not routine, at a sale that falls through, or at closing time. Returns the sales and their total.
     @discardableResult

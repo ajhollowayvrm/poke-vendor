@@ -8,11 +8,12 @@ struct StorageView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
+                // An order to ship costs a refund and a rating when it is late, so it comes first.
+                if !shipOrders.isEmpty { shipBox }
                 homeBox
                 unitBox
                 backRoomLink
                 if store.storageSize != nil { visitBox }
-                if !shipOrders.isEmpty { shipBox }
                 if store.storageSize != nil {
                     itemsBox(title: "In the unit", items: unitItems, move: "Take home", toStore: true) { store.moveItems($0, to: .home) }
                 }
@@ -208,11 +209,19 @@ struct StorageView: View {
                 HStack {
                     Text(o.name).font(.subheadline).lineLimit(1)
                     Spacer()
-                    Text("\(o.channel.rawValue) ·\u{00A0}by day \(o.due + 1)").font(.caption.monospacedDigit())
+                    Text("\(o.channel.rawValue) ·\u{00A0}ship by day \(o.due + 1)").font(.caption.monospacedDigit())
                         .foregroundStyle(late ? Theme.orange : Theme.muted)
                 }
             }
-            Text(store.atStorageToday ? "Shipped on today's visit." : "Your next visit ships them. After the day shown, the buyer cancels, you pay the money back, and your seller rating takes a hit.")
+            if !store.atStorageToday {
+                Button { store.driveAndShip() } label: {
+                    Text("Drive and ship now ·\u{00A0}\(Int(Balance.storageVisitHours * 60)) min").frame(maxWidth: .infinity)
+                }
+                .primaryButton()
+                .disabled(store.visitBlock != nil)
+                if let block = store.visitBlock { Text(block).font(.caption).foregroundStyle(Theme.orange) }
+            }
+            Text(store.atStorageToday ? "Shipped on today's visit." : "After the day shown, the buyer cancels, you pay the money back, and your seller rating takes a hit.")
                 .font(.caption).foregroundStyle(Theme.muted)
         }
     }

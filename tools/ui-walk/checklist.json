@@ -195,6 +195,24 @@
   "expect": "route:collection"
  },
  {
+  "id": "route-collection-showcase-store",
+  "group": "route",
+  "kind": "route",
+  "name": "collection",
+  "src": "App/AppNav.swift:313",
+  "state": "Store save, Collection Showcase with no case: the Setup tab button",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uiroute",
+   "collection"
+  ],
+  "steps": [
+   "tap:Showcase"
+  ],
+  "expect": "route:collection"
+ },
+ {
   "id": "route-setPoll",
   "group": "route",
   "kind": "route",
@@ -675,6 +693,23 @@
   "expect": "route:business"
  },
  {
+  "id": "route-storage-shiporder",
+  "group": "route",
+  "kind": "route",
+  "name": "storage with an order to ship",
+  "src": "App/AppNav.swift:350",
+  "state": "Rich save, a sold order in the unit",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "shiporder",
+   "-uiroute",
+   "storage"
+  ],
+  "expect": "route:storage"
+ },
+ {
   "id": "route-marketing",
   "group": "route",
   "kind": "route",
@@ -1023,11 +1058,11 @@
   "expect": "~YOU GOT"
  },
  {
-  "id": "dialog-BuyViews-177",
+  "id": "dialog-BuyViews-178",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "?",
-  "src": "Buy/BuyViews.swift:177",
+  "src": "Buy/BuyViews.swift:178",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1038,7 +1073,7 @@
   "steps": [
    "tap:offerBuy"
   ],
-  "expect": "Cancel"
+  "expect": null
  },
  {
   "id": "dialog-PlugViews-52",
@@ -1059,24 +1094,25 @@
   "expect": "Prepay the plug?"
  },
  {
-  "id": "cover-StoreRunViews-233",
+  "id": "cover-StoreRunViews-239",
   "group": "cover",
   "kind": "fullScreenCover",
   "name": "RipView",
-  "src": "Buy/StoreRunViews.swift:233",
+  "src": "Buy/StoreRunViews.swift:239",
   "state": "Call site fullScreenCover.",
   "launch": [
    "-run",
    "-uiinnerrip"
   ],
-  "wait": 5
+  "wait": 5,
+  "expect": "~rip:"
  },
  {
-  "id": "sheet-StoreRunViews-622",
+  "id": "sheet-StoreRunViews-628",
   "group": "sheet",
   "kind": "sheet",
   "name": "ConsignSheet",
-  "src": "Buy/StoreRunViews.swift:622",
+  "src": "Buy/StoreRunViews.swift:628",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1088,11 +1124,11 @@
   "expect": "sheet:consign"
  },
  {
-  "id": "dialog-WholesaleViews-232",
+  "id": "dialog-WholesaleViews-235",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Join this split?",
-  "src": "Buy/WholesaleViews.swift:232",
+  "src": "Buy/WholesaleViews.swift:235",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1106,11 +1142,11 @@
   "expect": "Join this split?"
  },
  {
-  "id": "sheet-AuctionsView-47",
+  "id": "sheet-AuctionsView-48",
   "group": "sheet",
   "kind": "sheet",
   "name": "BidSheet",
-  "src": "Hub/AuctionsView.swift:47",
+  "src": "Hub/AuctionsView.swift:48",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1120,6 +1156,22 @@
   ],
   "wait": 3,
   "expect": "sheet:bid"
+ },
+ {
+  "id": "sheet-AuctionsView-49",
+  "group": "sheet",
+  "kind": "sheet",
+  "name": "AuctionConsignManySheet",
+  "src": "Hub/AuctionsView.swift:49",
+  "state": "Call site sheet.",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uisheet",
+   "consignMany"
+  ],
+  "wait": 3,
+  "expect": "sheet:consignMany"
  },
  {
   "id": "sheet-CardStoreView-95",
@@ -1671,11 +1723,11 @@
   "expect": null
  },
  {
-  "id": "dialog-HubView-1011",
+  "id": "dialog-HubView-978",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Lock up \\(shop.name) today?",
-  "src": "Hub/HubView.swift:1011",
+  "src": "Hub/HubView.swift:978",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1689,11 +1741,11 @@
   "expect": "~Lock up "
  },
  {
-  "id": "dialog-HubView-1048",
+  "id": "dialog-HubView-1015",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "League night",
-  "src": "Hub/HubView.swift:1048",
+  "src": "Hub/HubView.swift:1015",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1707,11 +1759,11 @@
   "expect": "League night"
  },
  {
-  "id": "dialog-HubView-1071",
+  "id": "dialog-HubView-1038",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Flea market",
-  "src": "Hub/HubView.swift:1071",
+  "src": "Hub/HubView.swift:1038",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1796,11 +1848,11 @@
   "expect": "sheet:rentalStock"
  },
  {
-  "id": "dialog-RentalViews-178",
+  "id": "dialog-RentalViews-184",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "End the rental at \\(endSpot?.title ?? ",
-  "src": "Hub/RentalViews.swift:178",
+  "src": "Hub/RentalViews.swift:184",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1850,11 +1902,11 @@
   "expect": "sheet:stopRule"
  },
  {
-  "id": "dialog-StorageView-115",
+  "id": "dialog-StorageView-116",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "End the rental?",
-  "src": "Hub/StorageView.swift:115",
+  "src": "Hub/StorageView.swift:116",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2709,7 +2761,7 @@
   "kind": "fullScreenCover",
   "name": "RipView",
   "src": "Show/ShowDayView.swift:65",
-  "state": "Call site fullScreenCover. Same screen as `cover-StoreRunViews-233`.",
+  "state": "Call site fullScreenCover. Same screen as `cover-StoreRunViews-239`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2718,7 +2770,7 @@
    "-uiinnerrip"
   ],
   "wait": 6,
-  "note": "Same screen as `cover-StoreRunViews-233`.",
+  "note": "Same screen as `cover-StoreRunViews-239`.",
   "expect": "~rip:"
  },
  {
@@ -3023,7 +3075,7 @@
   "kind": "fullScreenCover",
   "name": "RipView",
   "src": "Stream/StreamView.swift:74",
-  "state": "Call site fullScreenCover. Same screen as `cover-StoreRunViews-233`.",
+  "state": "Call site fullScreenCover. Same screen as `cover-StoreRunViews-239`.",
   "launch": [
    "-uifx",
    "rich",
@@ -3031,7 +3083,7 @@
    "-uiinnerrip"
   ],
   "wait": 6,
-  "note": "Same screen as `cover-StoreRunViews-233`.",
+  "note": "Same screen as `cover-StoreRunViews-239`.",
   "expect": "~rip:"
  },
  {
@@ -3731,7 +3783,7 @@
   "group": "state",
   "kind": "state",
   "name": "Regular rip summary with Add N",
-  "src": "Rip/MasterFillViews.swift:161",
+  "src": "Rip/MasterFillViews.swift:160",
   "state": "A regular rip while a master set is started",
   "launch": [
    "-uifx",

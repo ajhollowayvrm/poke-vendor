@@ -1333,7 +1333,7 @@ struct Tags: View {
             if caseFresh { Tag(text: "CASE FRESH") }
             if pc { Tag(text: "PC", color: Theme.green) }
             if let id, store.isChallengeItem(id) { Tag(text: "CHALLENGE", color: Theme.cyan) }
-            if let status { Tag(text: status.tag, color: Theme.orange) }
+            if let status { Tag(text: status.tag(today: store.day), color: Theme.orange) }
             if fakeKnown {
                 Tag(text: "FAKE", color: .red)
             } else if verified {

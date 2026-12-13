@@ -128,3 +128,104 @@ struct AuctionConsignSheet: View {
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
     }
 }
+
+/// Consign many items at once: the slabs and the sealed items that the house takes, one house, one reserve
+/// (docs/69-ui-audit.md, phase 4). The Auctions screen opens it.
+struct AuctionConsignManySheet: View {
+    @Environment(GameStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State private var house: AuctionHouse = .fanatics
+    @State private var reserveShare: Double?
+    @State private var picked: Set<UUID> = []
+    @State private var started = false
+
+    var body: some View {
+        NavigationStack {
+            // One scan for the list. The rows read it.
+            let items = store.auctionCandidates(house)
+            let chosen = items.filter { picked.contains($0.id) }
+            let shipping = Double(chosen.count) * Balance.auctionShipping
+            let day = store.nextAuctionDay(house, after: store.day)
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 12) {
+                    Picker("House", selection: $house) {
+                        ForEach(AuctionHouse.allCases) { Text($0.rawValue).tag($0) }
+                    }
+                    .adaptiveSegmented()
+                    Text("\(house.rawValue) takes slabs and sealed product worth \(money(Balance.auctionMinValue)) or more. Its next auction is on day \(day + 1). Shipping costs \(money(Balance.auctionShipping)) for each item, now.")
+                        .font(.caption).foregroundStyle(Theme.muted)
+                    Text(reserveShare.map { "Reserve \(Int($0 * 100))% of market: an item sells only at that price or more. If no bid gets there, it comes back and you pay \(Int(Balance.auctionReserveFee * 100))% of the reserve." }
+                         ?? "No reserve: each item sells to the top bid.")
+                        .font(.caption).foregroundStyle(Theme.muted)
+                    Picker("Reserve", selection: $reserveShare) {
+                        Text("None").tag(Double?.none)
+                        ForEach(Balance.auctionReserveShares, id: \.self) { Text("\(Int($0 * 100))%").tag(Double?.some($0)) }
+                    }
+                    .adaptiveSegmented()
+                    if items.isEmpty {
+                        Text(store.reputationTier < house.minReputationTier
+                             ? "\(house.rawValue) works with \(ReputationTier.names[house.minReputationTier]) sellers and up."
+                             : "No slab or sealed item qualifies now. A house takes an item of \(money(Balance.auctionMinValue)) or more that has no other job.")
+                            .font(.subheadline).foregroundStyle(Theme.muted)
+                    }
+                    ForEach(items) { item in
+                        let on = picked.contains(item.id)
+                        Button {
+                            if on { picked.remove(item.id) } else { picked.insert(item.id) }
+                            Haptics.select()
+                        } label: {
+                            HStack(spacing: 10) {
+                                Image(systemName: on ? "checkmark.circle.fill" : "circle").foregroundStyle(on ? Theme.cyan : Theme.muted)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(item.name).font(.subheadline.weight(.medium)).foregroundStyle(Theme.text).lineLimit(2)
+                                    Text(item.sealed ? "Sealed" : "Slab").font(.caption).foregroundStyle(Theme.muted)
+                                }
+                                Spacer()
+                                Text("mkt \(money(item.market))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                            }
+                            .padding(.vertical, 6)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                    }
+                }
+                .padding(16)
+            }
+            .background(Theme.background.ignoresSafeArea())
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: 4) {
+                    Button {
+                        store.consignManyToAuction(picked, house: house, reserveShare: reserveShare)
+                        dismiss()
+                    } label: {
+                        Text(chosen.isEmpty ? "Pick at least one item" : "Send \(chosen.count) to \(house.rawValue) ·\u{00A0}shipping \(money(shipping))")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .primaryButton()
+                    .controlSize(.large)
+                    .disabled(chosen.isEmpty || !store.canAfford(shipping))
+                    if !chosen.isEmpty, !store.canAfford(shipping) {
+                        Text("You need \(money(shipping)) for the shipping.").font(.caption).foregroundStyle(Theme.orange)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(Theme.background)
+            }
+            .navigationTitle("Consign to a house")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
+            // A new house has its own list, so the picks that it does not take drop out.
+            .onChange(of: house) { _, _ in picked.formIntersection(Set(store.auctionCandidates(house).map(\.id))) }
+            .onAppear {
+                guard !started else { return }
+                started = true
+                if let open = AuctionHouse.allCases.first(where: { !store.auctionCandidates($0).isEmpty }) { house = open }
+            }
+        }
+        .presentationDetents([.large])
+        .walkerMarker("sheet:consignMany")
+    }
+}

@@ -188,14 +188,31 @@ extension GameStore {
         return true
     }
 
+    /// The orders that sold from the unit and wait for a visit to ship.
+    var ordersWaitingInUnit: Int {
+        func sold(_ status: ItemStatus?) -> Bool {
+            if case .shipFromStorage = status { return true }
+            return false
+        }
+        return data.sealed.filter { sold($0.status) }.count + data.raw.filter { sold($0.status) }.count
+            + data.slabs.filter { sold($0.status) }.count
+    }
+
+    /// Drives to the unit and ships every order that waits there (the "Drive and ship now" button). Returns how many
+    /// orders shipped. A visit that cannot start ships nothing.
+    @discardableResult
+    func driveAndShip() -> Int {
+        let waiting = ordersWaitingInUnit
+        return visitStorage() ? waiting : 0
+    }
+
     /// A visit ships every order that sold from the unit. The items leave the inventory.
     private func shipStoredOrders() {
         func sold(_ status: ItemStatus?) -> Bool {
             if case .shipFromStorage = status { return true }
             return false
         }
-        let count = data.sealed.filter { sold($0.status) }.count + data.raw.filter { sold($0.status) }.count
-            + data.slabs.filter { sold($0.status) }.count
+        let count = ordersWaitingInUnit
         guard count > 0 else { return }
         data.sealed.removeAll { sold($0.status) }
         data.raw.removeAll { sold($0.status) }

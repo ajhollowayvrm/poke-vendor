@@ -86,6 +86,24 @@ extension GameStore {
             && data.distributor.appliedDay == nil && data.distributor.approvedDay == nil
     }
 
+    /// Why the Apply button is off, or nil when the player can apply (docs/69-ui-audit.md, phase 4).
+    var distributorApplyBlock: String? {
+        if let until = data.distributor.closedUntil, data.day < until { return "Your account is closed until day \(until + 1)." }
+        if data.distributor.approvedDay != nil { return "You have the account already." }
+        if let decision = distributorDecisionDay { return "You applied. The distributor decides on day \(decision + 1)." }
+        if let first = distributorRequirements.first(where: { !$0.met }) { return "Not yet: \(first.label.lowercased()). \(first.detail)" }
+        return nil
+    }
+
+    /// The application state for the Buy row of a player who has no hobby account: nil when the account is open.
+    var distributorApplicationLine: String? {
+        guard wholesaleOpen, !hasStoreAccount, data.cardStore != nil else { return nil }
+        if let until = data.distributor.closedUntil, data.day < until { return "hobby account closed until day \(until + 1)" }
+        if let decision = distributorDecisionDay { return "hobby account under review, decision on day \(decision + 1)" }
+        if let first = distributorRequirements.first(where: { !$0.met }) { return "hobby account: not yet (\(first.label.lowercased()))" }
+        return "hobby account: you can apply"
+    }
+
     var distributorDecisionDay: Int? {
         guard let applied = data.distributor.appliedDay, data.distributor.approvedDay == nil else { return nil }
         return applied + distributorReviewDays

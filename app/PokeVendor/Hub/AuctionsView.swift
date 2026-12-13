@@ -7,6 +7,7 @@ struct AuctionsView: View {
     @Environment(AppNav.self) private var nav
     @State private var tab: Tab = .selling
     @State private var bidLot: AuctionLot?
+    @State private var consigning = false
 
     enum Tab: String, CaseIterable { case selling = "Selling", ebay = "eBay", houses = "Houses" }
 
@@ -45,6 +46,7 @@ struct AuctionsView: View {
             #endif
         }
         .sheet(item: $bidLot) { BidSheet(lotID: $0.id) }
+        .sheet(isPresented: $consigning) { AuctionConsignManySheet() }
     }
 
     // MARK: - Selling
@@ -81,8 +83,15 @@ struct AuctionsView: View {
         }
         DetailBox(title: "At the auction houses") {
             if consigned.isEmpty {
-                Text("None now. A house takes a slab or sealed product worth \(money(Balance.auctionMinValue)) or more. Open the item and tap Auction.")
+                Text("None now. A house takes a slab or sealed product worth \(money(Balance.auctionMinValue)) or more.")
                     .font(.subheadline).foregroundStyle(Theme.muted)
+            }
+            let canConsign = AuctionHouse.allCases.contains { !store.auctionCandidates($0).isEmpty }
+            Button { consigning = true } label: { Text("Consign items").frame(maxWidth: .infinity) }
+                .primaryButton()
+                .disabled(!canConsign)
+            if !canConsign {
+                Text("No slab or sealed item qualifies now.").font(.caption).foregroundStyle(Theme.muted)
             }
             ForEach(consigned, id: \.id) { c in
                 let a = c.a

@@ -8,14 +8,14 @@ Run the walker with `tools/ui-walk/run.sh`. The coverage report says which rows 
 
 | Kind | Call sites in the code | Checklist entries |
 | --- | --- | --- |
-| sheet (.sheet + .popover) | 68 | 68 |
+| sheet (.sheet + .popover) | 69 | 69 |
 | cover (.fullScreenCover) | 12 | 12 |
 | dialog (.confirmationDialog + .alert) | 38 | 38 |
-| route (AppRoute cases) | 46 | 63 |
+| route (AppRoute cases) | 46 | 65 |
 
 A sheet, cover, or dialog has one entry per call site. Two call sites that present the same screen keep two entries. The second one says which entry shows the same screen.
 
-## Routes and pages (`AppRoute`) (63)
+## Routes and pages (`AppRoute`) (65)
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
@@ -31,6 +31,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `route-collection-sets` | collection | `App/AppNav.swift:313` | Rich save, Collection Sets | `-uifx rich -uiroute collection; tap:Sets` |
 | `route-collection-showcase` | collection | `App/AppNav.swift:313` | Rich save, Collection Showcase | `-uifx rich -uiroute collection; tap:Showcase` |
 | `route-collection-bulk` | collection | `App/AppNav.swift:313` | Rich save, Collection Bulk | `-uifx rich -uiroute collection; tap:Bulk` |
+| `route-collection-showcase-store` | collection | `App/AppNav.swift:313` | Store save, Collection Showcase with no case: the Setup tab button | `-uifx store -uiroute collection; tap:Showcase` |
 | `route-setPoll` | setPoll | `App/AppNav.swift:314` | A store with a poll and one counter ask | `-uifx store -uiroute setPoll` |
 | `route-setPoll-empty` | setPoll empty | `App/AppNav.swift:314` | A store with no poll | `-uifx store -uiroute setPoll:empty` |
 | `route-wallet` | wallet | `App/AppNav.swift:315` | Rich save | `-uifx rich -uiroute wallet` |
@@ -63,6 +64,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `route-bank` | bank | `App/AppNav.swift:356` | Rich save | `-uifx rich -uiroute bank` |
 | `route-cardStore` | cardStore | `App/AppNav.swift:344` | Store save | `-uifx store -uiroute cardStore` |
 | `route-business` | business | `App/AppNav.swift:353` | Store save with a business account | `-uifx store -uiroute business` |
+| `route-storage-shiporder` | storage with an order to ship | `App/AppNav.swift:350` | Rich save, a sold order in the unit | `-uifx rich -uistate shiporder -uiroute storage` |
 | `route-marketing` | marketing | `App/AppNav.swift:317` | Store save | `-uifx store -uiroute marketing` |
 | `route-walletStore` | walletStore | `App/AppNav.swift:316` | Store save, staff to pay and no business cash | `-uifx store -uistate nowages -uiroute walletStore` |
 | `route-masterSet` | masterSet | `App/AppNav.swift:332` | Rich save with a started master set | `-uifx rich -uiroute masterSet` |
@@ -83,12 +85,13 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `route-auctions-houses` | auctions houses | `App/AppNav.swift:349` | Rich save | `-uifx rich -uiroute auctions; tap:Houses` |
 | `route-hub` | The hub | `Hub/HubView.swift:4` | Rich save | `-uifx rich` |
 
-## Sheets (68)
+## Sheets (69)
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
-| `sheet-StoreRunViews-622` | ConsignSheet | `Buy/StoreRunViews.swift:622` | Call site sheet. | `-uifx rich -uisheet consign` |
-| `sheet-AuctionsView-47` | BidSheet | `Hub/AuctionsView.swift:47` | Call site sheet. | `-uifx rich -uisheet bid` |
+| `sheet-StoreRunViews-628` | ConsignSheet | `Buy/StoreRunViews.swift:628` | Call site sheet. | `-uifx rich -uisheet consign` |
+| `sheet-AuctionsView-48` | BidSheet | `Hub/AuctionsView.swift:48` | Call site sheet. | `-uifx rich -uisheet bid` |
+| `sheet-AuctionsView-49` | AuctionConsignManySheet | `Hub/AuctionsView.swift:49` | Call site sheet. | `-uifx rich -uisheet consignMany` |
 | `sheet-CardStoreView-95` | StockShelvesSheet | `Hub/CardStoreView.swift:95` | Call site sheet. | `-uifx store -uisheet stockShelves` |
 | `sheet-CardStoreView-109` | SellSheet | `Hub/CardStoreView.swift:109` | Call site sheet. | `-uifx store -uisheet sell` |
 | `sheet-CardStoreView-110` | CaseOpenSheet | `Hub/CardStoreView.swift:110` | Call site sheet. | `-uifx store -uisheet caseOpen` |
@@ -160,7 +163,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
-| `cover-StoreRunViews-233` | RipView | `Buy/StoreRunViews.swift:233` | Call site fullScreenCover. | `-run -uiinnerrip` |
+| `cover-StoreRunViews-239` | RipView | `Buy/StoreRunViews.swift:239` | Call site fullScreenCover. | `-run -uiinnerrip` |
 | `cover-GoalsMarketViews-376` | GradeRevealStage | `Hub/GoalsMarketViews.swift:376` | Call site fullScreenCover. | `-reveal stage 0` |
 | `cover-HubView-114` | ? | `Hub/HubView.swift:114` | Call site fullScreenCover. | `-demo` |
 | `cover-HubView-119` | ShowDayView | `Hub/HubView.swift:119` | Call site fullScreenCover. | `-show local` |
@@ -169,17 +172,17 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `cover-HubView-154` | ? | `Hub/HubView.swift:154` | Call site fullScreenCover. Same screen as `cover-HubView-114`. | `-run. Same screen as `cover-HubView-114`.` |
 | `cover-HubView-197` | GameOverView | `Hub/HubView.swift:197` | Call site fullScreenCover. | `-uifx rich -uicover gameOver` |
 | `cover-HubView-200` | MadeItView | `Hub/HubView.swift:200` | Call site fullScreenCover. | `-uifx rich -uicover madeIt` |
-| `cover-ShowDayView-65` | RipView | `Show/ShowDayView.swift:65` | Call site fullScreenCover. Same screen as `cover-StoreRunViews-233`. | `-uifx rich -uishow table -uiinnerrip. Same screen as `cover-StoreRunViews-233`.` |
+| `cover-ShowDayView-65` | RipView | `Show/ShowDayView.swift:65` | Call site fullScreenCover. Same screen as `cover-StoreRunViews-239`. | `-uifx rich -uishow table -uiinnerrip. Same screen as `cover-StoreRunViews-239`.` |
 | `cover-ShortsViews-62` | WheelSpinView | `Social/ShortsViews.swift:62` | Call site fullScreenCover. | `-uifx series -uicover wheelSpin` |
-| `cover-StreamView-74` | RipView | `Stream/StreamView.swift:74` | Call site fullScreenCover. Same screen as `cover-StoreRunViews-233`. | `-uifx rich -uistream -uiinnerrip. Same screen as `cover-StoreRunViews-233`.` |
+| `cover-StreamView-74` | RipView | `Stream/StreamView.swift:74` | Call site fullScreenCover. Same screen as `cover-StoreRunViews-239`. | `-uifx rich -uistream -uiinnerrip. Same screen as `cover-StoreRunViews-239`.` |
 
 ## Dialogs and alerts (38)
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
-| `dialog-BuyViews-177` | ? | `Buy/BuyViews.swift:177` | Call site confirmationDialog. | `-uifx rich -uiroute store:amazon; tap:offerBuy` |
+| `dialog-BuyViews-178` | ? | `Buy/BuyViews.swift:178` | Call site confirmationDialog. | `-uifx rich -uiroute store:amazon; tap:offerBuy` |
 | `dialog-PlugViews-52` | Prepay the plug? | `Buy/PlugViews.swift:52` | Call site confirmationDialog. | `-uifx rich -uiroute plug; tap:Prepay` |
-| `dialog-WholesaleViews-232` | Join this split? | `Buy/WholesaleViews.swift:232` | Call site confirmationDialog. | `-uifx rich -uiroute caseSplits; tap:~Take` |
+| `dialog-WholesaleViews-235` | Join this split? | `Buy/WholesaleViews.swift:235` | Call site confirmationDialog. | `-uifx rich -uiroute caseSplits; tap:~Take` |
 | `dialog-CardStoreView-111` | Sign the lease? | `Hub/CardStoreView.swift:111` | Call site confirmationDialog. | `-uifx rich -uiroute cardStore; tap:~Sign the lease` |
 | `dialog-CardStoreView-120` | Close the store? | `Hub/CardStoreView.swift:120` | Call site confirmationDialog. | `-uifx store -uistate offer -uiroute cardStore; tap:Leave` |
 | `dialog-CardStoreView-433` | Where do these go? | `Hub/CardStoreView.swift:433` | Call site confirmationDialog. | `-uifx store -uistate mixedstock -uiroute cardStore; tap:Shelves, tap:~List all` |
@@ -193,13 +196,13 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `dialog-GoView-63` | League night | `Hub/GoView.swift:63` | Call site confirmationDialog. | `-uifx rich -uiroute go -uiday 3; tap:~League night` |
 | `dialog-GoView-72` | Flea market | `Hub/GoView.swift:72` | Call site confirmationDialog. | `-uifx rich -uiroute go -uiday 5; tap:~Flea market` |
 | `dialog-HubView-310` | ? | `Hub/HubView.swift:310` | Call site confirmationDialog. | `-uifx store -uistate decision; tap:*If you wait` |
-| `dialog-HubView-1011` | Lock up \(shop.name) today? | `Hub/HubView.swift:1011` | Call site confirmationDialog. | `-uifx store -uistate shift; tap:Lock up today` |
-| `dialog-HubView-1048` | League night | `Hub/HubView.swift:1048` | Call site confirmationDialog. | `-uifx rich -uiday 2; tap:~Trade night` |
-| `dialog-HubView-1071` | Flea market | `Hub/HubView.swift:1071` | Call site confirmationDialog. | `-uifx rich -uiday 5; tap:~Flea market` |
+| `dialog-HubView-978` | Lock up \(shop.name) today? | `Hub/HubView.swift:978` | Call site confirmationDialog. | `-uifx store -uistate shift; tap:Lock up today` |
+| `dialog-HubView-1015` | League night | `Hub/HubView.swift:1015` | Call site confirmationDialog. | `-uifx rich -uiday 2; tap:~Trade night` |
+| `dialog-HubView-1038` | Flea market | `Hub/HubView.swift:1038` | Call site confirmationDialog. | `-uifx rich -uiday 5; tap:~Flea market` |
 | `dialog-JobView-25` | Quit your job? | `Hub/JobView.swift:25` | Call site confirmationDialog. | `-uifx rich -uiroute job -uijob; tap:Quit` |
-| `dialog-RentalViews-178` | End the rental at \(endSpot?.title ??  | `Hub/RentalViews.swift:178` | Call site confirmationDialog. | `-uifx rich -uistate rental -uiroute rentals; tap:End the rental` |
+| `dialog-RentalViews-184` | End the rental at \(endSpot?.title ??  | `Hub/RentalViews.swift:184` | Call site confirmationDialog. | `-uifx rich -uistate rental -uiroute rentals; tap:End the rental` |
 | `dialog-SettingsView-133` | Reset your save? | `Hub/SettingsView.swift:133` | Call site confirmationDialog. | `-uifx rich -uiroute settings; tap:Reset save` |
-| `dialog-StorageView-115` | End the rental? | `Hub/StorageView.swift:115` | Call site confirmationDialog. | `-uifx rich -uiroute storage; tap:End the rental` |
+| `dialog-StorageView-116` | End the rental? | `Hub/StorageView.swift:116` | Call site confirmationDialog. | `-uifx rich -uiroute storage; tap:End the rental` |
 | `dialog-CollectionViews-302` | Add \(addCount) cards to the binder? | `Inventory/CollectionViews.swift:302` | Call site confirmationDialog. | `-uifx rich -uiroute masterSet; tap:~Add all` |
 | `dialog-CollectionViews-348` | Stop the \(SetLibrary.set(slug).name) master set? | `Inventory/CollectionViews.swift:348` | Call site confirmationDialog. | `-uifx rich -uiroute masterSet -uistopset` |
 | `dialog-DetailViews-752` | Open the case? | `Inventory/DetailViews.swift:752` | Call site confirmationDialog. | `-uifx rich -uiroute premiumcase; tap:openCase` |
@@ -268,7 +271,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `state-fill-review-start` | New to the master set, before the animation | `Rip/MasterFillViews.swift:18` | Six new cards wait above the binder | `-uifx series -uisheet masterFill` |
 | `state-fill-review-end` | New to the master set, after the animation | `Rip/MasterFillViews.swift:18` | Every card is in the binder | `-uifx series -uisheet masterFill` |
 | `state-fill-challenge-summary` | Challenge rip summary with the review | `Rip/MasterFillViews.swift:124` | A rip recorded for a master set challenge | `-uifx series -uirip challenge -autorip` |
-| `state-fill-offer` | Regular rip summary with Add N | `Rip/MasterFillViews.swift:161` | A regular rip while a master set is started | `-uifx rich -uirip binder -autorip` |
+| `state-fill-offer` | Regular rip summary with Add N | `Rip/MasterFillViews.swift:160` | A regular rip while a master set is started | `-uifx rich -uirip binder -autorip` |
 | `state-contacts-top` | Contacts, filters and the want hint | `Hub/ContactsView.swift:5` | Rich save with the contact network: a Trusted contact that owes a favor, a Friend and a Regular with wants | `-uifx rich -uistate contacts -uiroute contacts` |
 | `state-contacts-favors` | Contacts, favors and introductions | `Hub/FavorsBox.swift:4` | An offered favor, a favor in progress, and a contact that owes a favor | `-uifx rich -uistate contacts -uiroute contacts; swipeup:1` |
 | `state-contacts-book` | Contacts, the book with specialty, influence, wants, and a missed favor | `Hub/ContactsView.swift:310` | The contact book rows: specialty tag, influence, circle, wants, owes a favor, remembers a missed favor, a check-in | `-uifx rich -uistate contacts -uiroute contacts; swipeup:2` |

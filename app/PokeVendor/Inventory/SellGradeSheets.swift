@@ -143,6 +143,48 @@ struct SellSheet: View {
         }
     }
 
+    /// What the player gets for every chosen item, after fees and shipping, before what they paid.
+    var totalNet: Double {
+        lines.reduce(0) { sum, line in
+            let p = channel == .ebayAuction ? reference(line) : price(line)
+            let costs = store.saleCosts(price: p, channel: lineChannel(line), sealed: line.sealed, insured: insured)
+            return sum + (p + costs.shippingPaid - costs.fees - costs.shipping - costs.insurance) * Double(count(line))
+        }
+    }
+
+    /// Lists the chosen items and closes the sheet.
+    private func listChosen() {
+        var snapshot: [UUID: Double] = [:]
+        for line in lines {
+            let p = channel == .ebayAuction ? reference(line) : price(line)
+            for id in line.ids { snapshot[id] = p }
+        }
+        let days = channel == .ebayAuction ? auctionDays : nil
+        var wears: [UUID: Wear] = [:]
+        for line in lines where line.isRaw { for id in line.ids { wears[id] = wear(line) } }
+        // The starting bid of each item: a share of its expected price, rounded to the cent.
+        let share = startShare / 100
+        let start: (UUID) -> Double? = { id in share > 0 ? snapshot[id].map { ($0 * share * 100).rounded() / 100 } : nil }
+        if alsoOnline, splitRawSlabs {
+            let rawIDs = Set(lines.filter(\.isRaw).flatMap { Array($0.ids.prefix(count($0))) })
+            store.listOnline(rawIDs, channel: .tcgplayer, price: { snapshot[$0] ?? 0 }, auctionDays: nil,
+                             insured: insured, wear: { wears[$0] })
+            store.listOnline(Set(chosenIDs).subtracting(rawIDs), channel: .ebay, price: { snapshot[$0] ?? 0 }, auctionDays: nil,
+                             insured: insured, wear: { wears[$0] })
+        } else if alsoOnline {
+            store.listOnline(Set(chosenIDs), channel: channel, price: { snapshot[$0] ?? 0 }, auctionDays: days,
+                             insured: insured, wear: { wears[$0] }, auctionStart: start)
+        } else {
+            store.list(Set(chosenIDs), channel: channel, price: { snapshot[$0] ?? 0 }, auctionDays: days,
+                       insured: insured, wear: { wears[$0] }, auctionStart: start)
+            if channel == .ebay, acceptOffers {
+                store.setOfferTerms(Set(chosenIDs), OfferTerms(autoAccept: autoAcceptOn ? autoAccept / 100 : nil,
+                                                               autoDecline: autoDeclineOn ? min(autoDecline, autoAccept - 1) / 100 : nil))
+            }
+        }
+        dismiss()
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -325,40 +367,20 @@ struct SellSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("List \(chosenIDs.count)") {
-                        var snapshot: [UUID: Double] = [:]
-                        for line in lines {
-                            let p = channel == .ebayAuction ? reference(line) : price(line)
-                            for id in line.ids { snapshot[id] = p }
-                        }
-                        let days = channel == .ebayAuction ? auctionDays : nil
-                        var wears: [UUID: Wear] = [:]
-                        for line in lines where line.isRaw { for id in line.ids { wears[id] = wear(line) } }
-                        // The starting bid of each item: a share of its expected price, rounded to the cent.
-                        let share = startShare / 100
-                        let start: (UUID) -> Double? = { id in share > 0 ? snapshot[id].map { ($0 * share * 100).rounded() / 100 } : nil }
-                        if alsoOnline, splitRawSlabs {
-                            let rawIDs = Set(lines.filter(\.isRaw).flatMap { Array($0.ids.prefix(count($0))) })
-                            store.listOnline(rawIDs, channel: .tcgplayer, price: { snapshot[$0] ?? 0 }, auctionDays: nil,
-                                             insured: insured, wear: { wears[$0] })
-                            store.listOnline(Set(chosenIDs).subtracting(rawIDs), channel: .ebay, price: { snapshot[$0] ?? 0 }, auctionDays: nil,
-                                             insured: insured, wear: { wears[$0] })
-                        } else if alsoOnline {
-                            store.listOnline(Set(chosenIDs), channel: channel, price: { snapshot[$0] ?? 0 }, auctionDays: days,
-                                             insured: insured, wear: { wears[$0] }, auctionStart: start)
-                        } else {
-                            store.list(Set(chosenIDs), channel: channel, price: { snapshot[$0] ?? 0 }, auctionDays: days,
-                                       insured: insured, wear: { wears[$0] }, auctionStart: start)
-                            if channel == .ebay, acceptOffers {
-                                store.setOfferTerms(Set(chosenIDs), OfferTerms(autoAccept: autoAcceptOn ? autoAccept / 100 : nil,
-                                                                               autoDecline: autoDeclineOn ? min(autoDecline, autoAccept - 1) / 100 : nil))
-                            }
-                        }
-                        dismiss()
-                    }
-                    .disabled(chosenIDs.isEmpty)
+            }
+            // The list button sits at the bottom, in reach of the thumb, with what the player gets (docs/69-ui-audit.md).
+            .safeAreaInset(edge: .bottom) {
+                Button(action: listChosen) {
+                    Text(chosenIDs.isEmpty ? "Pick at least one item"
+                         : "List \(chosenIDs.count) item\(chosenIDs.count == 1 ? "" : "s") ·\u{00A0}net \(money(totalNet))")
+                        .frame(maxWidth: .infinity)
                 }
+                .primaryButton()
+                .controlSize(.large)
+                .disabled(chosenIDs.isEmpty)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .pinnedFooter()
             }
             .onAppear {
                 if splitRawSlabs { return }

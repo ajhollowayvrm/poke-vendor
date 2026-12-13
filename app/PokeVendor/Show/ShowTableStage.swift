@@ -83,7 +83,7 @@ struct TableStage: View {
             .padding(.vertical, 8)
             .padding(.bottom, session.venue.kind == .store && !quickShiftReady ? 0 : 8)
             if session.venue.kind == .store, !quickShiftReady {
-                Text(session.current == nil ? "Quick shift: no buyer is at the counter." : "Quick shift: this buyer needs you.")
+                Text("Quick shift is off. " + (session.quickShiftBlock ?? "A buyer needs a choice from you."))
                     .font(.caption).foregroundStyle(Theme.muted)
                     .padding(.horizontal, 16)
                     .padding(.bottom, 12)
@@ -451,7 +451,11 @@ struct VisitorCard: View {
                             Circle().fill(i <= visitor.patience ? Theme.orange : Theme.line).frame(width: 6, height: 6)
                         }
                     }
-                    .accessibilityLabel("Patience")
+                    .accessibilityHidden(true)
+                    // The dots lit: a buyer with no patience left shows one dot, and the next miss ends the visit.
+                    Text("Patience \(min(3, visitor.patience + 1)) of 3")
+                        .font(.system(size: 9).monospacedDigit())
+                        .foregroundStyle(Theme.muted)
                 }
             }
             if let item = visitor.item {

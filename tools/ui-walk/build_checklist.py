@@ -49,6 +49,8 @@ route("inventory", "raw", "case .inventory(let tab)", "Rich save, Inventory Unit
 route("collection", "", "case .collection", "Rich save, Collection PC")
 for sec in ["Sets", "Showcase", "Bulk"]:
     route("collection", "", "case .collection", f"Rich save, Collection {sec}", steps=[f"tap:{sec}"], id=f"route-collection-{sec.lower()}")
+route("collection", "", "case .collection", "Store save, Collection Showcase with no case: the Setup tab button", fx="store", steps=["tap:Showcase"],
+      id="route-collection-showcase-store")
 route("setPoll", "", "case .setPoll", "A store with a poll and one counter ask", fx="store")
 route("setPoll", "empty", "case .setPoll", "A store with no poll", fx="store", id="route-setPoll-empty")
 for n, case, st in [
@@ -67,6 +69,8 @@ for n, case, st in [
     route(n, "", case, st)
 for n, case, st in [("cardStore", "case .cardStore", "Store save"), ("business", "case .business", "Store save with a business account")]:
     route(n, "", case, st, fx="store")
+add("route-storage-shiporder", "route", "route", "storage with an order to ship", NAV, "case .storage", "Rich save, a sold order in the unit",
+    ["-uifx", "rich", "-uistate", "shiporder", "-uiroute", "storage"])
 route("marketing", "", "case .marketing", "Store save", fx="store")
 add("route-walletStore", "route", "route", "walletStore", NAV, "case .walletStore", "Store save, staff to pay and no business cash",
     ["-uifx", "store", "-uistate", "nowages", "-uiroute", "walletStore"])
@@ -141,6 +145,7 @@ RECIPES = [
     ("Inventory/DetailViews.swift", "$auction", sheet("consignAuction")),
     ("Inventory/DetailViews.swift", "$auctionSealed", sheet("consignAuctionSealed")),
     ("Inventory/DetailViews.swift", "$caseRequest", sheet("caseOpen")),
+    ("Hub/AuctionsView.swift", "$consigning", sheet("consignMany")),
     ("Inventory/SetPollViews.swift", "$setup", dict(launch=["-uifx", "store", "-uiroute", "setPoll:empty"], steps=["tap:~Put out a new poll"], wait=4)),
     ("Inventory/DetailViews.swift", '"Open the case?"', dict(launch=R + ["premiumcase"], steps=["tap:openCase"])),
     ("Inventory/InventoryView.swift", '"Open all cases?"', dict(launch=R + ["inventory:sealed"], steps=["tap:Open all cases"])),

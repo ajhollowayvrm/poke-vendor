@@ -515,6 +515,15 @@ enum ItemStatus: Codable, Hashable {
         return false
     }
 
+    /// The tag with the time that a listing has left: "LISTED · EBAY · 2D LEFT", or "ENDING SOON" on the last day
+    /// (docs/69-ui-audit.md, phase 4). The plain `tag` stays the same, because the stack key reads it.
+    func tag(today: Int) -> String {
+        guard case .listed(let l) = self else { return tag }
+        let lastDay = l.auctionEndDay.map { $0 - 1 } ?? (l.dayListed + Balance.listingDays - 1)
+        let left = lastDay - today + 1
+        return tag + (left <= 1 ? " · ENDING SOON" : " · \(left)D LEFT")
+    }
+
     var tag: String {
         switch self {
         case .onTheWay(let days, _): "ON THE WAY · \(days)D"

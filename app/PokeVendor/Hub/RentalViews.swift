@@ -125,7 +125,9 @@ struct RentalStockSheet: View {
 /// Every rented space: the terms, the items, and their prices (docs/proposals/early-game.md, section 1).
 struct RentalsView: View {
     @Environment(GameStore.self) private var store
+    @Environment(AppNav.self) private var nav
     @State private var endSpot: RentSpot?
+    @State private var tripMessage: String?
 
     var body: some View {
         ScrollView {
@@ -165,7 +167,11 @@ struct RentalsView: View {
                             }
                         } else {
                             Text(RentalTerms.text(spot)).font(.caption).foregroundStyle(Theme.muted)
-                            Text(store.rentBlock(spot) ?? "Rent it from the stop at \(spot.host.rawValue).").font(.caption).foregroundStyle(Theme.muted)
+                            if store.rentNeedsTrip(spot) {
+                                goButton(spot)
+                            } else {
+                                Text(store.rentBlock(spot) ?? "Rent it from the stop at \(spot.host.rawValue).").font(.caption).foregroundStyle(Theme.muted)
+                            }
                         }
                     }
                 }
@@ -184,3 +190,27 @@ struct RentalsView: View {
     }
 }
 
+
+extension RentalsView {
+    /// A button that drives to the host, with the trip time. The store run opens there, and the rent box shows in it.
+    fileprivate func goButton(_ spot: RentSpot) -> some View {
+        let shop = spot.host
+        let d = store.drive(from: store.location, to: .store(shop), hour: store.data.hour, knowsEvents: store.hasUpgrade(.routePlanner))
+        let block = store.departureBlock(to: .store(shop))
+        return VStack(alignment: .leading, spacing: 4) {
+            Button {
+                if store.startStoreTrip(to: shop) {
+                    tripMessage = nil
+                    nav.storeRun = StoreRunSession()
+                } else {
+                    tripMessage = block ?? "You cannot go now."
+                }
+            } label: {
+                Text("Go to \(shop.rawValue) ·\u{00A0}\(Int(d.minutes.rounded())) min").frame(maxWidth: .infinity)
+            }
+            .primaryButton()
+            .disabled(block != nil)
+            if let reason = block ?? tripMessage { Text(reason).font(.caption).foregroundStyle(Theme.orange) }
+        }
+    }
+}
