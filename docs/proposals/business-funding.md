@@ -1,0 +1,975 @@
+# Proposal: business funding, supplier terms, and business deals
+
+**Status: proposal (2026-12-13).**
+
+AJ asked for proposals for four features that the game does not have:
+
+1. **Outside funding.** Money from other people for a share of the store profit, and sometimes a say in the store.
+2. **Large funding.** A loan above the $25,000 cap of the business loan.
+3. **Supplier terms beyond the distributor.** Net terms, consignment, and trade credit from other suppliers.
+4. **Business-to-business deals.** Supply contracts, wholesale buyers, and landlord deals after the lease.
+
+Each section gives what the player does, the rules and the numbers, and the risk. It also gives the code to extend,
+the game tests, and the open choices for AJ. Section 5 is the build order. Section 6 lists what this proposal does not include.
+Section 7 lists the sources.
+
+**A number with a source is real.** Section 7 has the URL for each real number. A number marked **(game)** is a game
+choice. It is a starting value for balancing.
+
+## The rules for the whole proposal
+
+- **No line of credit.** AJ removed the line of credit on 2026-12-01: "Let's just put it ask through the card". This
+  proposal adds no revolving credit. The SBA has revolving products (CAPLines, the Working Capital Pilot, and a
+  revolving SBA Express line). The game does not use them. Every new loan here has a fixed amount.
+- **Rejected features stay out.** No group breaks, no preorders, no new set releases, no Japanese product, no crack
+  and resubmit. Feature 1E (founders' credit) is near the preorder line. It is an open choice, and it is not in the
+  build order.
+- **No second wallet.** AJ declined a separate P&L budget (memory `feedback_pnl_no_budget.md`). No feature here adds a
+  restricted wallet for loan money. Loan money goes into the business account or the player's own cash.
+- **A store only adds** (docs/63). A new store feature reads `data.cardStore` and does nothing without it. It never
+  takes a feature away.
+- **A legacy store stays at ×1.** A store from an older save (`business.legacy`) gets no new store factor. The funding
+  features are new choices, not factors, so a legacy store can use them.
+- **Money paths pick the account on purpose** (memory `project_store_business.md`). Store money uses `bizLedger` and
+  `bizAfford`. The business account never uses the card. A cash-only payment checks `canAffordCash`.
+- **Every new Codable field on a saved type is Optional.** This covers `Loan`, `DebtState`, `Investor`,
+  `BusinessState`, `StoreLease`, `LeaseOffer`, `Payable`, `DistributorAccount`, `ShopState`, `ConsignedCard`, and
+  `PlugState`. A type with a custom decoder also gets a `decodeIfPresent` line (`BusinessState`, `PlugState`,
+  `DistributorAccount`). A new field on `GameData` also gets `v(.field, field)` in its decoder.
+- **End Day closures read `data.day` into a local first** (memory `project_exclusivity_and_soak.md`). `storeDayEnd`
+  copies `data.cardStore` into `s` and writes it back. A store hook writes to the inout `s`, not to
+  `data.cardStore`.
+- **Closing the store resets store state** (memory `project_store_business.md`). Each new store field must reset or
+  settle in `closeStore` (`Model/CardStore.swift`).
+- **Anything with a deadline goes in the Inbox** (`Model/Inbox.swift`). Each new item uses `InboxItem.Kind.open`
+  with an existing `AppRoute`: `.loans`, `.business`, `.cardStore`, `.wholesale`, `.shop(_)`, or `.contacts`.
+- **Each phase** ends with its named checks in `Hub/GameTests.swift`, `-test` at `TEST OK`, a doc update, a commit to
+  main, and a push. A new source file needs `xcodegen generate` in `app/`.
+
+## What exists now
+
+| System | Where | What it does now |
+| --- | --- | --- |
+| Business loan | `Model/Debt.swift`, `businessLoanOffer` | Score 620+, the seller's permit, 91 days of history. Up to half a year of sales, cap $25,000. 10% or 13% APR, 2% fee, 12 to 36 payments. The cash goes to the player's own account. |
+| The lease investor | `Model/StoreOpening.swift`, `Investor` | At the lease only. Pays half of the build-out for 15% of each month's profit. Buyout at 2× the money. |
+| Distributor terms | `Model/DistributionLadder.swift`, `Payable` | Net 30 at Preferred ($10,000 limit) and Premier ($25,000). A late bill puts the account on credit hold at once. |
+| Lease renewal | `Model/StoreLease.swift`, `LeaseOffer` | An offer 60 days before the end. Accept, Negotiate (one try), or Leave. |
+| Store consignment | `Model/StoreConsignment.swift` | Walk-in customers leave one card each. The store keeps 15%, 20%, or 25%. |
+| Shop ties | `Model/ShopTies.swift` | Referrals, a stock swap, co-hosted events, and an emergency case. |
+| The plug | `Model/Plug.swift` | Prepaid cases only. Vanish, short, and seize risks. |
+
+The month-end review (`monthReviewIfDue` in `Model/StoreBusiness.swift`) computes the store's net: sales less
+wages, rent, overhead, and marketing. It does not take off the cost of the goods. Features 1B and 2 read this net.
+See open choice 1.6.
+
+---
+
+## 1. Outside funding
+
+Five ways to get money from people, not from a bank. Each one costs something different.
+
+| Kind | Who | Money | What the player gives |
+| --- | --- | --- | --- |
+| A. Family loan | A relative | $500 to $5,000 (game) | Interest at the IRS rate, and the relative can ask for the money back |
+| B. Partner | A person from the contact book | Set by the store's value | A share of each month's profit, and sometimes a say |
+| C. Revenue advance | The store's card processor | Up to 1 month of store sales (game) | A fixed fee and 10% of each day's store sales |
+| D. Community loan | Many small lenders, through a platform | $1,000 to $15,000 | No interest, but the player's contacts carry the risk with the player |
+| E. Founders' credit | Customers | Open choice | Store credit owed later. Not in the build order |
+
+### 1A. The family loan
+
+**What the player does.**
+
+1. The player opens the Loans screen (`Hub/LoansView.swift`). A new **Family** box is under the personal loan.
+2. The box shows one relative, by name, and the most that the relative can lend.
+3. The player picks an amount and taps **Ask**. Asking takes 1 hour of the day (game).
+4. The relative says yes. The money goes to the player's own cash.
+5. The loan shows in the Loans list with its due day.
+
+**The rules.**
+
+| Rule | Value |
+| --- | --- |
+| Amount | $500 to $5,000, in steps of $100 (game) |
+| How many | One family loan in a run (game) |
+| Interest | The IRS short-term applicable federal rate (AFR), 4.60% a year for December 2026. The game keeps it fixed for the loan |
+| Payments | No fixed payment. The whole loan is due 336 days after the ask (game). The player pays any amount at any time |
+| Credit check | None. The loan does not report to the credit bureau |
+| Before the store | Yes. AJ removed the before-lease freeze on 2026-12-09 |
+
+Why the AFR: a family loan below the AFR can be a gift for tax purposes. Under US law, gift loans between people of
+$10,000 or less are exempt from that rule. So a real relative can lend $5,000 at 0%. The game charges the AFR so that
+the loan is not free money. Open choice 1.1 asks about this.
+
+**The risk and the cost.**
+
+- **The relative can ask for it back.** A family loan is a demand loan. Each 28 days, the relative needs the money back
+  with a 4% chance (game). The whole balance is then due in 28 days. An Inbox item shows the day.
+- **A miss ends the family's help.** When the due day passes with a balance, the game does not send the loan to
+  collections. The balance stays, with no interest after that day. The family box closes for the rest of the run, and
+  the family never cosigns (see 2C).
+- The interest is personal interest (`.interest`). It does not lower the income tax.
+
+**The code.**
+
+- `Loan.Kind` gets `.family = "Family loan"`. A computed `reportsToBureau` is false for `.family`, `.payday`, and
+  `.community`. `closeOrKeep` and `settle` use it, not the `!= .payday` checks.
+- `Loan` gets `demandDay: Int?` (the call-back due day). `paymentsLeft` is 1. `payment` is the whole payoff.
+- `DebtState` gets `family: FamilyState?` with `name`, `used: Bool`, and `closed: Bool`.
+- `debtEndDay()` rolls the call-back each 28 days, and closes the family box on a miss.
+- `Balance`: `familyMax`, `familyMin`, `familyCallChance`, `familyTermDays`, and `afrShortTerm = 0.046`.
+- Inbox: section `.bills`, route `.loans`, `lastDay` = the due day or the call-back day, `mustAnswer` true in the last
+  28 days.
+
+**Tests** (`familyLoan`):
+
+- A family loan adds the amount to cash, with no fee and no score change.
+- A full payment closes the loan with no `scorePaidOff`.
+- A forced call-back sets the due day 28 days out, and the Inbox shows it.
+- A miss closes the family box and leaves no collection account.
+- A second ask is blocked.
+
+### 1B. A partner in the store
+
+The lease investor stays as it is. A partner is a second kind of investor. The player can take one at any time after
+the store opens.
+
+**What the player does.**
+
+1. The player opens the Business screen (`.business` route). The **Investor** box becomes **Investors and partners**.
+2. The player taps **Look for a partner**. The game says that offers come in 7 days (game).
+3. After 7 days, 1 to 3 offers come in the Inbox. Each offer has a name, the money, the share, the kind (silent or
+   active), and a last day (7 days, game).
+4. The player opens an offer in the Business screen and taps **Accept** or **Decline**.
+5. The money goes into the business account. The partner shows in the box with the share, the money paid out so
+   far, and the buyout price.
+
+The partners come from the contact book first. A partner can be a big buyer, a private collector, or a vintage
+dealer, with influence 3 or more and at Regular or more. When the book has none, the game makes a new person (game).
+
+**Two kinds.**
+
+| | Silent partner | Active partner |
+| --- | --- | --- |
+| Price of a share | The full store value | 20% below the store value (game) |
+| A say in the store | None | One ask at each month-end review |
+| What they bring | Money only | Money, and advice that helps when the player follows it |
+
+A silent partner gives capital and has no part in the daily work. The liability of a silent partner stops at the
+money that they put in. A real agreement must have terms to buy the partner out. The game follows this.
+
+**The store value (game).** The game needs one value to price a share.
+
+- The value is the larger of two numbers:
+  - **The assets:** the business account, plus the store's stock at market, less the distributor bills and the store
+    credit owed (`businessWorth`).
+  - **The earnings:** 2.5 × the store's net of the last 12 month-end reviews. With fewer reviews, the game scales the
+    reviews that exist to 12.
+- Small businesses sell for a multiple of their yearly cash flow. I could not fetch the BizBuySell report with the
+  retail multiple (see section 7). The 2.5 is a game choice.
+
+**The share.**
+
+| Rule | Value |
+| --- | --- |
+| The share for the money | money ÷ (store value + money). An active partner uses 0.8 × the store value |
+| The money in one offer | 10% to 40% of the store value (game) |
+| The most for all partners and the lease investor | 49% of the profit (game). The player keeps control |
+| Number of partners | 2, plus the lease investor (game) |
+| Profit share | Each month-end review with a net above $0 pays each partner the share of the net. A loss pays nothing |
+| Buyout | The share × the store value today × 1.1 (game). The business account pays |
+
+Example: the store value is $40,000. A silent partner puts in $10,000. The share is 10,000 ÷ 50,000 = 20%. An
+active partner puts in $10,000 for 10,000 ÷ 42,000 = 24%.
+
+**The active partner's ask.** At each month-end review, the active partner sends one ask to the Inbox. The ask has a
+last day of 7 days (game). The game picks the ask from the store's weakest number:
+
+| Weak number | The ask | Accept does |
+| --- | --- | --- |
+| Shelves under 40% full | "Restock to 60% this week" | Loyalty +3 when done in 7 days |
+| Awareness under 30 | "Run one more marketing channel for 4 weeks" | The channel gets +20% effect while it runs |
+| Rating under 3.8 | "Lower singles prices 5% for 4 weeks" | Rating +0.1 a week while it runs |
+| Business account under 1 month of bills | "Keep 1 month of bills in the account" | Nothing extra. It prevents a failed bill |
+| Nothing weak | "Run one more tournament this month" | Store XP +10% for that event |
+
+- **Trust** starts at 50 (game). An accepted ask that the player completes gives +10. A declined ask gives −15. An
+  ask with no answer gives −20.
+- **At trust 0, the partner wants out.** The partner asks for the buyout price within 56 days (game). An Inbox item
+  shows it. When the business account cannot pay on the last day, the buyout amount goes to collections as a debt to
+  the partner. This is the real cost of a partner who is not happy.
+
+**The risk and the cost.**
+
+- A partner takes a share of every good month, for as long as the partner stays. A share of 20% of a $3,000 month is
+  $600 each month. The buyout cost grows when the store grows.
+- An active partner costs less money for each share, but the asks take the player's time and choices.
+- At the close of the store, each partner gets a share of the business account. The game pays the lease buyout
+  first (game).
+- A partner with 20% or more must also guarantee an SBA loan (see 2C). A silent partner says no 30% of the time
+  (game).
+
+**The code.**
+
+- `Investor` gets Optional fields: `name: String?`, `kind: PartnerKind?` (nil means the lease investor),
+  `contactID: String?`, `value: Double?` (the value at signing), `trust: Double?`, `ask: PartnerAsk?`,
+  `putDueDay: Int?`, and `signedDay: Int?`. `Investor` uses the synthesized decoder, so the fields must be Optional.
+- `BusinessState` gets `partners: [Investor]?` and `partnerOffers: [PartnerOffer]?`, with `decodeIfPresent` lines.
+- `payInvestor(net:)` pays the lease investor and each partner. Each share posts as `.businessCosts`, as the lease
+  investor's share does now. This is correct for the player's tax: the player pays income tax only on the player's
+  own part of the profit.
+- New functions in `Model/StoreOpening.swift` or a new `Model/StorePartners.swift`: `storeValue`, `askForPartners()`,
+  `acceptPartner(_:)`, `buyOutPartner(_:)`, `answerPartnerAsk(_:accept:)`, and `partnersEndDay()`.
+- `closeBusinessAccount(storeName:)` pays the partners their share of what is left before the rest goes to the
+  player.
+- Hub: `Hub/BusinessView.swift`, the box at line 451 ("Investor").
+
+**Tests** (`partners`):
+
+- With a seeded store value, the share of a silent and an active offer matches the formula.
+- The 49% cap blocks an offer that goes over it.
+- A month-end review with a net above $0 pays each partner its share. A loss pays nothing.
+- A buyout removes the partner and charges the business account.
+- Trust at 0 sets `putDueDay`. An unpaid buyout makes a collection account.
+- Closing the store pays the partners their share of what is left.
+- An older save with only the lease investor loads, and its share does not change.
+
+### 1C. The revenue advance
+
+The card processor of the store lends against the store's card sales. The store pays it back with a share of each
+day's sales. This is revenue-based financing. Square Loans and merchant cash advances work this way.
+
+**What the player does.**
+
+1. When the store qualifies, the Business screen shows a **Revenue advance** offer from the processor (game name:
+   "Register Capital").
+2. The player picks an amount up to the limit. The screen shows the fee, the total to pay, the share of each day's
+   sales, and an estimated APR.
+3. The player taps **Take it**. The money goes into the business account.
+4. Each open day, the processor takes its share of the day's store sales. The box shows the balance left.
+
+**The rules.**
+
+| Rule | Value | Real |
+| --- | --- | --- |
+| To qualify | $10,000 of store sales in the last 28 days, and no advance open | Lenders often want at least $10,000 a month of sales |
+| Limit | The store sales of the last 28 days, cap $50,000 (game) | — |
+| Fee | 1.12 to 1.30 × the amount, by the store rating and months open (game) | Factor rates are usually 1.1 to 1.5 |
+| Holdback | 10% of each day's store sales (game) | Usually 5% to 20% |
+| Minimum | 1/12 of the total every 28 days (game) | Square sets a minimum in each offer |
+| Interest | None. The fee is fixed | Square charges one fixed fee and no interest |
+| Paying early | Allowed, but the total does not change | Square: a prepayment does not change the total |
+| Credit score | No check, no report (game) | — |
+
+Example: $12,000 at 1.18. The total is $14,160, and the fee is $2,160. At $430 of sales a day, the holdback is $43 a
+day. The store pays it off in about 330 days. That is an APR of about 38%. The screen shows this number, as the payday
+loan screen does.
+
+**The risk and the cost.**
+
+- The cost is high. Merchant cash advances can cost 40% to 350% APR. A faster payoff gives a higher APR, because the
+  fee does not change.
+- The holdback comes out of every good day. Less cash stays for stock, wages, and rent.
+- **A miss.** On each 28-day mark, when the holdback did not reach the minimum, the business account pays the gap.
+  When it cannot, that is a miss. Two misses in a row are a default (game). The balance goes to collections with the
+  collection fee. The player gave a personal guarantee, so the collector garnishes the player's pay.
+
+**The code.**
+
+- `DebtState` gets `advance: RevenueAdvance?` with `amount`, `total`, `paid`, `holdback`, `startDay`,
+  `periodStartDay`, `periodPaid`, and `misses`.
+- The holdback runs in `storeDayEnd()` (`Model/CardStore.swift`), after the day's revenue is known, inside
+  `asBusiness`. It posts two `bizLedger` entries: the principal part as `.loan`, and the fee part as
+  `.businessInterest`. Each payment splits by `amount ÷ total`.
+- `debtEndDay()` checks the 28-day minimum, and sends a default to `sendToCollections`.
+- `totalDebt` adds `total − paid`. The month-end review counts the holdback as a cost only through the fee part.
+- `Balance`: `advanceMinSales = 10_000`, `advanceCap = 50_000`, `advanceFactor = 1.12...1.30`,
+  `advanceHoldback = 0.10`, `advancePeriods = 12`, `advanceMissesToDefault = 2`.
+
+**Tests** (`revenueAdvance`):
+
+- The offer needs $10,000 of store sales in 28 days.
+- One store day with $500 of sales takes $50, split into principal and fee by the ratio.
+- A prepayment pays the rest of the total, not less.
+- A 28-day period under the minimum charges the gap to the business account.
+- Two misses in a row make a collection account, and the advance closes.
+- A store with no advance runs `storeDayEnd` with no change in cash.
+
+### 1D. The community loan
+
+A community lending platform (game name: "Neighbor Lend", modeled on Kiva US) lends 0% money that many small lenders
+put up. The player's own network must lend first.
+
+**What the player does.**
+
+1. The player opens the Loans screen. A **Community loan** box shows the most that the player can ask for, and the
+   number of lenders that the private round needs.
+2. The player picks an amount and a term, and taps **Start the private round**.
+3. For up to 15 days, contacts and followers join. The box shows the count. The Inbox shows the last day.
+4. When the private round is full, the public round starts. It runs up to 30 days (game).
+5. When the public round is full, the money goes into the business account, or into the player's own cash with no
+   store.
+6. When a round does not fill, the loan does not happen. Nothing is owed.
+
+**The rules.**
+
+| Rule | Value | Real |
+| --- | --- | --- |
+| Amount with the seller's permit | $1,000 to $15,000 | Kiva US: $1,000 to $15,000 |
+| Amount without the permit | $1,000 to $3,000 | Kiva US: $1,000 to $3,000 with no proof of registration |
+| Interest and fees | None | 0% interest, no fees |
+| Term | 13, 26, or 39 payments every 28 days (game) | Usually 12 to 36 months |
+| First payment | 28 days after the money comes | One month after |
+| Lenders in the private round | 5 + 1 for each $400 above $1,000, at most 40 (game) | 5 to 40 lenders, by amount |
+| Private round length | 15 days | Up to 15 days |
+| Who counts | Each book contact at Regular or more is 1 lender. Each 1,000 followers is 1 lender (game) | Friends and family |
+| Public round | 30 days. The chance to fill grows with reputation (game) | Not on the page that I read |
+| How many | One community loan at a time (game) | — |
+
+Example: $10,000 over 26 payments. Each payment is $384.62.
+
+**The risk and the cost.**
+
+- The cost is social. The contacts who lent are the player's own people.
+- **A miss.** Each contact who lent loses 10 points (game). The late fee rule of `settle` does not apply, because the
+  platform charges no fees.
+- **Three misses in a row are a default (game).** Each contact who lent loses 25 more points. Reputation drops by 20.
+  The balance stays as a debt with no due day, and the platform blocks a new loan for the run. It does not go to
+  collections (game).
+- The time cost: the rounds take up to 45 days. The money does not come at once.
+
+**The code.**
+
+- `Loan.Kind` gets `.community = "Community loan"`. `reportsToBureau` is false.
+- `Loan` gets `account: MoneyAccount?` (see 2A) and `lenderIDs: [String]?` (the contacts who lent).
+- `DebtState` gets `communityRound: CommunityRound?` with `amount`, `periods`, `phase` (private or public),
+  `endDay`, `contactIDs`, and `needed`.
+- `debtEndDay()` advances the round: each day, each eligible contact joins with a chance from `rapport` (game).
+- `settle` handles `.community`: no late fee, the point losses, and the default rule.
+- Inbox: section `.bills` while a round runs (not `mustAnswer`), and each payment due in 3 days or less.
+
+**Tests** (`communityLoan`):
+
+- The needed lender count for $1,000, $5,000, and $15,000 is 5, 15, and 40.
+- Without the permit, the cap is $3,000.
+- A round that does not fill closes with no loan and no cost.
+- A filled round pays the amount with no fee, into the business account when the player has a store.
+- A miss takes 10 points from each lender contact and adds no late fee.
+- Three misses drop reputation by 20 and block a new loan.
+
+### 1E. Founders' credit (open choice, not in the build order)
+
+The store sells store credit before it opens, with a bonus: pay $100, get $115 of store credit (game). The player
+runs it as a crowdfunding campaign. Kickstarter charges 5% of the money raised, plus 3% and $0.30 for each pledge.
+When the goal is not met, nobody pays.
+
+- The money comes now. The store owes the credit later. The existing store credit system (`Model/StoreCredit.swift`)
+  holds it, and it shows in `storeCreditOwed`.
+- The risk: the credit buys stock from the shelf later, at shelf prices. The store gives up future sales.
+- **The preorder rule.** AJ rejected preorders. Founders' credit sells credit, not product. No product is promised.
+  I think that it is not a preorder, but AJ must decide. See open choice 1.5.
+
+### Open choices for feature 1
+
+| # | Choice | My recommendation |
+| --- | --- | --- |
+| 1.1 | Family loan interest: the AFR (4.60%), or 0% as many real families do | **The AFR.** 0% with no fixed payment is close to free money. |
+| 1.2 | Partner kinds: silent and active, or silent only | **Both.** The active partner's asks make it a real choice, not only a price. |
+| 1.3 | The store value multiple: 2.5× the yearly net (game) | **2.5×** for the first build, then tune with a sim (see section 5). |
+| 1.4 | Revenue advance default: to collections with a personal guarantee, or business only | **Collections with the guarantee.** It uses the existing system, and many real advances need a guarantee. |
+| 1.5 | Founders' credit: build it, or not | **Not now.** It is near the preorder line. Build it only when AJ says that it is not a preorder. |
+| 1.6 | The month-end net does not take off the cost of goods. Partner shares and the SBA check read it | **Fix it in phase 1**: add the cost of the goods sold to the net. Without this fix, a partner takes a share of money that paid for stock. This also changes the lease investor's share and the month-end grade. |
+| 1.7 | The community loan default: no collections, or collections | **No collections.** The cost is social (contacts and reputation). That makes it different from a bank loan. |
+
+---
+
+## 2. Large funding
+
+Two SBA loans above the $25,000 cap, and one large use for the money: moving the store to a bigger space.
+
+### 2A. Foundation: loans that the business account pays
+
+Today, every loan pays into the player's own cash, and autopay takes the payment from the player's own cash. The SBA
+loans, the microloan with a store, and the community loan with a store use the business account.
+
+- `Loan` gets `account: MoneyAccount?`. Nil means the player's own account, as now.
+- `takeLoan` posts the cash with `bizLedger` when `account == .business`.
+- `settle` pays a business loan with `bizAfford` and `bizLedger`. It never uses the card or a cash advance: the
+  business account never uses the card (docs/51).
+- `payLoan` checks the business account for a business loan. The Loans screen shows "Paid from the business account".
+- The personal debt-to-income check (`installmentPayments`) leaves out loans with `account == .business`.
+- When the store closes with a business loan open, the loan moves to the player's own account. The player still owes
+  it (game).
+
+### 2B. The microloan
+
+A nonprofit lender (game name: "Main Street Microloan Fund") makes small SBA loans. It can fund the lease itself.
+
+**What the player does.**
+
+1. The player opens the Loans screen. A **Microloan** box is under the business loan.
+2. The box shows what the lender wants, and what the player has.
+3. The player taps **Apply**. The decision comes in 7 days (game). An Inbox item shows it.
+4. The offer has an amount, a rate, and terms. It is good for 14 days (game).
+5. The player signs. The money goes into the business account, or into the player's own cash before the lease.
+
+**The rules.**
+
+| Rule | Value | Real |
+| --- | --- | --- |
+| Amount | $5,000 to $50,000 | Up to $50,000. The average is about $13,000 |
+| The limit | The smaller of $50,000 and half a year of card sales at the pace of the last 91 days, less the business loans now (game) | — |
+| Rate | 8% at a score of 720+, 10.5% at 650+, 13% at 600+ (game) | Usually 8% to 13% |
+| Term | 24, 48, or 72 payments every 28 days (game) | Up to 6 years (the lender page), or 7 years (the borrower page) |
+| Fee | None (game) | Not on the pages that I read |
+| Needs | The seller's permit, a score of 600+, no debt in collections (game) | The intermediary sets the terms |
+| Before the store | Yes, when the player meets the store requirements of docs/22 | — |
+| Collateral | Store stock and fixtures. Before the store, the player's own stock (game) | Collateral and personal guarantees are usually required |
+
+Example: $30,000 at 10.5% over 72 payments. Each payment is $551.13.
+
+### 2C. The SBA 7(a) loan
+
+A bank loan with an SBA guarantee. It is larger and longer than the business loan. It is not cheaper.
+
+**What the player does.**
+
+1. The player opens the Loans screen. An **SBA loan** box is under the microloan. It shows each requirement with a
+   check mark or the gap.
+2. The player picks the use of the money: **Move the store** (2D), **Stock**, or **Pay off debt**. The use shows on
+   the offer and in the ledger label. It does not lock the money (no second wallet).
+3. The player taps **Apply**. The application costs 5 score points, as each application does now.
+4. When a partner holds 20% or more, the partner must guarantee too. A silent partner says no 30% of the time
+   (game). A no ends the application.
+5. The decision comes in 10 days (game). An Inbox item shows it.
+6. The offer is good for 14 days (game). The player picks the term and signs.
+7. The money goes into the business account the next day, less the guaranty fee.
+
+**The rules.**
+
+| Rule | Value | Real |
+| --- | --- | --- |
+| Most | $350,000 | 7(a) Small loans go up to $350,000. All 7(a) loans go up to $5 million. SBA Express goes up to $500,000 |
+| Least | $25,001 (game) | — |
+| The limit | The smallest of $350,000, half a year of store sales at the 12-month pace, and the coverage limit below (game) | — |
+| Coverage | All business loan payments every 28 days must stay at 80% or less of the average store net of the last 3 month-end reviews (game) | Lenders look at cash flow and existing debt |
+| Store history | 336 days of store reviews (game). Real lenders usually want 2 years | Most lenders want 2 years or more |
+| Store sales | $100,000 or more at the 12-month pace | Lenders generally want $100,000 or more of yearly revenue |
+| Score | 650 or more | The SBA sets no minimum. Lenders usually want 650 or more |
+| Other | No debt in collections. No late store rent in the last 6 periods (game) | — |
+| Rate (fixed) | The SBA fixed maximum for the size, less 2% at 720+, less 1% at 680+ (game) | Fixed maximums in December 2026: 15.25% ($25,000 or less), 14.25% ($25,001 to $50,000), 13.25% ($50,001 to $250,000), 12.25% (more than $250,000). The prime rate is 7.25% |
+| Term | 39, 65, or 91 payments every 28 days (3, 5, or 7 years, game) | Generally 10 years or less, and 25 for real estate |
+| Guaranty fee | 2% of the 85% guaranteed part, up to $150,000. 3% of the 75% guaranteed part, from $150,001 to $350,000 | Fiscal year 2027 fees for terms over 12 months. The SBA guarantees 85% up to $150,000 and 75% above |
+| Prepayment | No penalty | A penalty applies only to terms of 15 years or more |
+| Collateral | None up to $50,000. Above $50,000, a lien on the store stock and fixtures (game) | No collateral is required up to $50,000. Above that, the lender's own policy |
+| Personal guarantee | The player, and each partner with 20% or more | Each owner of 20% or more gives an unlimited personal guarantee |
+
+Example: $75,000 at 12.25% (a score of 700) over 65 payments. Each payment is $1,548.32. The guaranty fee is 2% of
+$63,750, or $1,275.
+
+**The risk and the cost.**
+
+- **The rate is not low.** At December 2026 rates, the SBA fixed maximum is 12.25% to 15.25%. The business loan in
+  the game is 10% or 13%. The SBA loan gives size and time, not a better rate. The screen says so.
+- **The payment is large and fixed.** A slow month does not lower it. The coverage rule leaves only 20% of an average
+  net month as a margin.
+- **A default takes the stock.** The miss rules of `settle` apply (late fee, score, 3 misses). On the third miss, the
+  lender takes store stock at 50% of market (game) up to the balance. The rest goes to collections. The personal
+  guarantee lets the collector garnish the player's pay.
+- **A partner can block it.** See step 4.
+
+### 2D. The use: move the store
+
+A large loan needs a large use. The current game has small store costs: the largest build-out is $7,000. So this
+proposal adds one large use: **Move the store** to another location, or to a bigger space at a closed rival's site.
+
+**What the player does.**
+
+1. The player opens the store screen, Setup tab, Lease box. A new row is **Move the store**.
+2. The screen lists the other locations, with the rent, the build-out, the traffic, and the total cost to move.
+3. When the rival shop "Pallet Town Cards" closes (`Model/StoreFloor.swift`), its space is a **Lease takeover**
+   offer. The Inbox shows it for 14 days (game).
+4. The player picks a location and a term, and taps **Move**. The business account must cover the total.
+5. The store closes for a 7-day build-out at the new site (game). Stock stays in the store. The old lease ends that
+   day.
+
+**The rules (game).**
+
+| Cost | Value |
+| --- | --- |
+| The old lease | The buyout of `leaseBuyout(_:)`. Zero in the notice window |
+| The new lease | The first rent and a deposit of one rent. The old deposit comes back only in the notice window |
+| The build-out | The new location's build-out |
+| The move | $1,500 |
+| A lease takeover | Key money of 3 rents. The rival's fixtures stay: the build-out is 50%. The rent is 10% below the location's rent |
+
+- The store keeps its name, staff, rating, level, loyalty, events, and distributor account.
+- Awareness drops by 10, because customers must find the new site. The grand opening rule (+50% for 7 days) applies
+  again.
+- The space upgrades (`growth.space`) reset. Fixtures in docs/22 stay with the building, so they reset too. The store
+  upgrades in docs/64 move with the store.
+
+**The code.**
+
+- `Loan.Kind` gets `.sba = "SBA loan"` and `.microloan = "Microloan"`. The category for both is `.businessInterest`.
+- `Loan` gets `guarantyFee: Double?`, `collateral: Bool?`, `use: String?`, and `account: MoneyAccount?`.
+- `DebtState` gets `application: LoanApplication?` with `kind`, `use`, `decisionDay`, `offer` (a saved `LoanOffer`
+  needs Codable), and `expiresDay`.
+- New functions in `Model/Debt.swift` or a new `Model/BigLoans.swift`: `microloanBlock()`, `sbaBlock()`,
+  `sbaLimit`, `applyForLoan(_:use:)`, `loanApplicationEndDay()`, and `seizeCollateral(for:)`.
+- `seizeCollateral` takes store items (status `.inStore`) by market, highest first. It books them in the Losses
+  ledger (`Model/Losses.swift`).
+- Move the store: a new `moveStore(to:term:takeover:)` in `Model/StoreLease.swift`. It reuses `leaseBuyout`,
+  `StoreLocation.upfront`, and the build-out of `signLease`. `CardStoreState.location` and `lease` change. The
+  `OpeningPlan` starts again with only the build-out task.
+- `RivalMove` (`Model/StoreFloor.swift`) gets `takeoverOffered: Bool?` for the takeover offer.
+- Hub: `Hub/LoansView.swift` (two new boxes, and an application row), `Hub/CardStoreView.swift` (the Lease box).
+
+**Tests** (`bigLoans`):
+
+- The microloan opens before the lease with the store requirements met, and pays into the player's own cash.
+- With a store, the microloan pays into the business account, and autopay takes the payment from it.
+- The SBA limit is the smallest of the three limits, with seeded store reviews.
+- The guaranty fee for $100,000 is $1,700. For $200,000 it is $4,500.
+- A rate check: a score of 700 and $75,000 gives 12.25%.
+- An application sets a decision day. The offer expires after 14 days.
+- A partner at 20% with a forced no ends the application.
+- A business loan payment never uses the card, with "Card first" on.
+- A third miss with collateral takes store stock up to the balance, and the rest goes to collections.
+- Closing the store moves an open business loan to the player's own account.
+
+**Tests** (`moveStore`):
+
+- A move charges the buyout, the new rent and deposit, the build-out, and the move fee.
+- The store keeps its staff, rating, and level. Awareness drops by 10.
+- A move in the notice window returns the old deposit.
+- A takeover charges key money and half the build-out, and sets the rent 10% lower.
+
+### Open choices for feature 2
+
+| # | Choice | My recommendation |
+| --- | --- | --- |
+| 2.1 | One SBA product (7(a) Small), or two (also SBA Express: 50% guarantee, so the fee is lower, up to $500,000) | **One.** Two products with near-equal terms add a screen and little choice. |
+| 2.2 | Fixed rate, or a variable rate that moves with a seeded prime walk (as the HYSA rate moves) | **Fixed** first. A variable rate is a good later risk, and `Model/Bank.swift` has the walk. |
+| 2.3 | Store history for the SBA loan: 336 days (game) or 2 years (real) | **336 days.** 2 years of game time is long for one run. |
+| 2.4 | The large use: move the store (this proposal), buy the building (SBA 504: 10% down, 25-year terms), or a second store | **Move the store now.** A second store is its own large proposal (docs/22 open topic). Buying the building is not in this proposal. |
+| 2.5 | An owner's draw limit while an SBA loan is open (draws above the last 28 days of store net need the bank's yes) | **No limit** in the first build. The payment is the risk. Add a limit only if a sim shows that players borrow and draw at once. |
+
+---
+
+## 3. Supplier terms beyond the distributor
+
+Five ways for a supplier to give the player time to pay, or stock with no money down.
+
+| Kind | Who | What the player gets |
+| --- | --- | --- |
+| A. Real late rules and an early-pay discount | The hobby distributor | A 2% discount for paying in 10 days, and late steps |
+| B. Trade terms | The secondary wholesaler | Net 15, then net 30 |
+| C. A tab | A game shop at Trusted or Friend | Buy now, pay in 14 or 30 days |
+| D. Collector consignment | A collector in the contact book | A lot of cards in the cases, paid only when they sell |
+| E. A front | The plug | One order now, paid after it comes |
+
+### 3A. The hobby distributor: real late rules and an early-pay discount
+
+GTS Distribution publishes its terms of sale. The game follows them.
+
+**The rules.**
+
+| Rule | Now | New | Real (GTS) |
+| --- | --- | --- | --- |
+| First orders | Pay now (Store account) | No change | First orders are by credit card unless the distributor approves terms |
+| Credit hold | On the due day | 8 days after the due day | More than 7 days past terms: credit hold |
+| Late interest | None | 1.5% a month on the late bill, from 22 days after the due day | More than 21 days past terms: 1.5% a month (18% a year) |
+| Collections | Never | From 36 days after the due day. Terms close for 84 days (game) | More than 35 days: a collection agency |
+| Early-pay discount | None | 2% off for paying in 10 days, at Preferred and Premier (game) | "2/10 net 30" is a common trade term |
+
+- The bill row shows the discount day and the saving. It also shows the cost of a late payment. To skip a 2%
+  discount for 20 more days costs about 37% a year (2 ÷ 98 × 365 ÷ 20). This helps the player decide.
+- The ladder review counts a bill as late from the credit hold day, not from the due day.
+
+**The code.**
+
+- `Payable` gets `discountDay: Int?`, `discountRate: Double?`, `interest: Double?`, `holdDay: Int?`, and
+  `source: String?`.
+- `ladderEndDay()` adds the three late steps. `payPayable` takes the discount before `discountDay`.
+- `onCreditHold` reads `holdDay`, not `late`.
+- A collection from the distributor uses `sendToCollections(creditor:balance:accrued:)` with the business balance.
+- Accessories from the Supplies screen can go on the same terms (`Model/Supplies.swift`).
+
+### 3B. The secondary wholesaler: trade terms
+
+**The rules (game).**
+
+| Step | Needs | Terms | Limit |
+| --- | --- | --- | --- |
+| Prepay | Now | Pay now | — |
+| Net 15 | The seller's permit, 6 paid orders, and 90 days since the first order | Net 15 | $2,500. $1,000 with no store |
+| Net 30 | 6 bills paid on time at net 15 | Net 30, with 2/10 | $5,000. $2,000 with no store |
+
+- The late rules of 3A apply. A late bill drops the account one step.
+- The secondary wholesaler's bills share the `Payable` list with a `source` of "secondary". The totals in
+  `billsOwed` and `netWorth` already count them.
+- A late secondary bill does not put the hobby account on credit hold. `onCreditHold` filters by `source`.
+- Closing the store keeps the account step, but the limit drops to the no-store value (game).
+
+**The code.** `DistributorAccount` gets `secondaryStep: Int?`, `secondaryPaid: Int?`, and `secondaryOnTime: Int?`,
+with `v(.key, nil)` lines in its decoder. `buyWholesale` (`Model/Wholesale.swift`) gets the terms path that
+`takeOnTerms` uses.
+
+### 3C. A tab at a game shop
+
+With a store, a game shop at Trusted or Friend sells to the player on a tab. This builds on the shop ties (docs/63).
+
+**What the player does.**
+
+1. At the game shop, the pay choice has a new option: **Put it on the tab**. It shows the tab room and the due day.
+2. The shop's Shop to shop box shows the tab balance and a **Pay the tab** button.
+3. The Inbox shows the tab 3 days before the due day.
+
+**The rules (game).**
+
+| Level | Limit | Due |
+| --- | --- | --- |
+| Trusted | $500 | 14 days after the first charge |
+| Friend | $1,500 | 30 days after the first charge |
+
+- The tab covers the shelf, the case, the buy-ins, and the emergency case.
+- **Late:** standing −10, and the tab closes for 56 days. At 30 days late, the shop takes its store credit from the
+  player first, then standing −25, and the tab closes for the run.
+- The tab never goes to collections. A local shop uses standing, not a collector.
+
+**The code.** `ShopState` gets `tab: Double?`, `tabDueDay: Int?`, and `tabClosedUntil: Int?`. The shop pay path is
+`pay(_:at:credit:label:category:)` in `Model/GameStore.swift`. It gets a tab mode. `buyShopCase` in
+`Model/ShopTies.swift` gets the same.
+
+### 3D. Collector consignment
+
+A collector leaves a lot of cards or slabs in the player's store cases. The store pays the collector only when a card
+sells.
+
+**What the player does.**
+
+1. A book contact sends an offer to the Inbox. The offer is a lot of 5 to 20 cards or slabs. It shows the market
+   total and a last day (7 days, game). Contacts who can offer: a private collector, an estate lead, a vintage dealer, or a big buyer, at
+   Trusted or more.
+2. The player opens the store screen, Buying tab, Consignment box. The offer shows the lot, the floor price, and the
+   cut.
+3. The player picks the cut (15%, 20%, or 25%, the cuts of docs/22) and taps **Take the lot**. A higher cut makes the
+   collector less likely to say yes.
+4. The cards go into the cases. They use card slots.
+5. After 60 days (game), the cards that did not sell go back. The morning report says so.
+
+**The rules (game).**
+
+| Rule | Value |
+| --- | --- |
+| Lot value | $1,000 to $20,000, by the contact's influence |
+| Floor price | Each card has a floor of 90% of market. The store cannot sell it for less |
+| Cut | 15%: always yes. 20%: 80% yes. 25%: 50% yes |
+| Length | 60 days |
+| A sold card | The store keeps the cut. The contact gets the rest and +1 point for each $500 sold |
+| A stolen card | The store pays the contact the payout, as docs/22 says now |
+| The whole lot sells | The contact +5 points, and the next offer comes 14 days sooner |
+| How many | One collector lot at a time |
+
+Real: in consignment, a third party sells goods for the owner for a share of the sale. The terms are open to
+negotiation. I found no source for card shop rates. The 15% to 25% cuts are the game's own (docs/22).
+
+**The risk and the cost.** The lot takes card slots from the player's own stock for 60 days. Theft costs the full
+payout. The floor price can leave cards unsold.
+
+**The code.** `ConsignedCard` gets `ownerID: String?`, `floor: Double?`, `returnDay: Int?`, and `lotID: UUID?`.
+`returnOldConsigned()` uses `returnDay ?? dayIn + 28`. `sellConsigned` credits the contact when `ownerID` is set.
+The shelf price of a consigned card is the larger of the singles price and the floor. The offer roll goes in
+`Model/StoreContacts.swift`.
+
+### 3E. The plug's front (optional)
+
+After 5 clean orders, the plug fronts one order up to $3,000 (game). The player pays 14 days after the cases come.
+
+- When the order vanishes, the player owes nothing. When the cases are seized, the player still owes the plug.
+- **Unpaid:** the plug is gone for the run, and the plug makes a callout (`Model/Callouts.swift`) with heat 40
+  (game).
+- `PlugOrder` gets `fronted: Bool?` and `frontDueDay: Int?`. `PlugState` gets `fronts: Int?`, with a `v(.key, nil)`
+  line.
+
+### Tests for feature 3
+
+`supplierTerms`:
+
+- A distributor bill paid by its discount day costs 98% of the bill.
+- A bill 8 days late puts the account on hold. At 22 days, the interest starts. At 36 days, a collection account
+  opens.
+- The secondary wholesaler moves to net 15 after 6 paid orders and 90 days. A late secondary bill does not put the
+  hobby account on hold.
+- A Trusted shop takes a $400 charge on the tab and blocks a charge that goes over $500.
+- A late tab takes 10 standing and closes the tab for 56 days.
+- A collector lot puts its cards in the cases. A sale pays the contact the payout and the store the cut. A card does
+  not sell under its floor. Unsold cards go back on day 60.
+- A plug front that the player does not pay ends the plug and makes a callout.
+
+### Open choices for feature 3
+
+| # | Choice | My recommendation |
+| --- | --- | --- |
+| 3.1 | The early-pay discount: 2/10 net 30 at Preferred and Premier, or no discount | **Add it.** It gives a real choice between cash and a 2% saving. |
+| 3.2 | Secondary wholesaler terms before the store (with the permit, at a lower limit) | **Yes, with the permit.** AJ removed the before-lease freeze. |
+| 3.3 | Collector consignment: cards and slabs only, or sealed too | **Cards and slabs only.** `ConsignedCard` holds cards. Sealed consignment needs a new type. |
+| 3.4 | The plug's front: build it, or not | **Build it last.** It is small and adds a new risk shape. Skip it if the build runs long. |
+
+---
+
+## 4. Business-to-business deals
+
+Four deals: selling stock to other stores, a bulk buyer on contract, an overstock buyer, and landlord deals.
+
+### 4A. A supply contract with another store
+
+A game shop, or a store out of town, buys a fixed amount of sealed product from the player each 28 days.
+
+**What the player does.**
+
+1. A contract offer comes to the Inbox. It comes from a game shop at Trusted or more, or from a distributor rep
+   contact who knows a store out of town. The last day is 7 days (game).
+2. The player opens the Business screen. A new **Contracts** box shows the offer: the product, the units each 28
+   days, the price, and the number of deliveries.
+3. The player taps **Sign** or **Decline**.
+4. On each delivery day, the buyer picks up at the store. The game takes the units from the store stock or the back
+   room. The business account gets the money.
+
+**The rules (game).**
+
+| Rule | Value |
+| --- | --- |
+| Product | An in-print sealed product that is not hot on the signing day |
+| Units | 6 to 24 each 28 days |
+| Price | 64% to 68% of MSRP. That is between the store's cost (54% to 58%) and the secondary wholesaler (72%) |
+| Length | 3 or 6 deliveries |
+| A short delivery | The player pays 10% of the missing value, and standing (or contact points) −10 |
+| Two short deliveries | The contract ends, and standing −20 |
+
+**The risk: the back-door rule.** Real distributors forbid sub-distribution. GTS can close the account of a store that
+sells to anyone who resells, and not to end users. The game already has this rule (`backDoorCheck` in
+`Model/Distributor.swift`).
+
+- A contract product can turn hot during the contract. Then the Inbox asks the player to choose. **Deliver**: the
+  units count as hot product that did not reach customers. **Break**: the player pays the short-delivery penalty.
+- A contract of non-hot product does not count in the back-door check.
+
+**The code.** A new `Model/StoreContracts.swift` with `SupplyContract` (`id`, `buyer`, `productID`, `units`,
+`price`, `deliveriesLeft`, `nextDay`, `shorts`). `BusinessState` gets `contracts: [SupplyContract]?` and
+`contractOffers: [SupplyContract]?`. The delivery runs in `storeDayEnd()` on the inout `s`. A hot delivery calls
+`noteAllocationSold(_:offShelf: true)`.
+
+### 4B. A bulk buyer on contract
+
+The game has a one-time bulk buyer now (`Opportunities.swift`, $0.03 to $0.05 a card, 100 cards or more). A contract
+makes it steady.
+
+**The rules (game).**
+
+| Rule | Value |
+| --- | --- |
+| Offer | After the player sells to a one-time bulk buyer twice |
+| Price | $35 for each 1,000 cards ($0.035 a card) |
+| Pickup | Every 28 days, all bulk groups that the player marks "For the bulk buyer" |
+| Minimum | 1,000 cards. Under the minimum, the buyer takes nothing that time |
+| Length | 6 pickups, then a new offer |
+
+- The store bulk box sells at $0.10 a card (docs/22), but slowly. The contract is less money for each card, but it
+  is steady and it frees space.
+- I found no source for Pokémon bulk prices. The contract price stays inside the game's current one-time range.
+
+**The code.** `BusinessState` gets `bulkContract: BulkContract?`. When the player has no store, the contract sits in
+`GameData.bulkContract: BulkContract?`, with a `v(.bulkContract, nil)` decoder line. Open choice 4.2 asks which.
+
+### 4C. The overstock buyer
+
+A liquidator buys dead stock: items in the store for 60 days or more (`deadStock` in `Model/StoreFloor.swift`).
+
+**The rules (game).**
+
+| Rule | Value |
+| --- | --- |
+| Offer | At a month-end review, when dead stock is worth $1,000 or more at market |
+| Price | Sealed: 70% of market. Singles and slabs: 50% of market |
+| Last day | 7 days, in the Inbox |
+| Payment | 7 days after the pickup, into the business account |
+| The player's choice | All the dead stock, or only the sealed, or only the singles |
+
+The cost is clear: the player sells at a loss to market. The gain is cash and shelf room now.
+
+**The code.** `BusinessState` gets `liquidatorOffer: LiquidatorOffer?` and `liquidatorPayDay: Int?`. The offer roll
+goes in `monthReviewIfDue`. The pickup uses the item removal of the move engine (`Model/MoveItems.swift`).
+
+### 4D. Landlord deals
+
+The lease renewal exists (Accept, Negotiate, or Leave). Four additions.
+
+**1. The Inbox.** The lease offer becomes an Inbox item in the "Your store" section, route `.cardStore`, area
+`.today`. The last day is `lease.endDay − Balance.leaseNoticeDays`, the last day to leave with no buyout.
+`mustAnswer` is true in the last 14 days. Now the offer shows only in the End Day report and on the store screen.
+
+**2. A longer term at renewal.** The offer box gets a third choice: **Renew for 24 periods**.
+
+| Renewal | Rent | Extra |
+| --- | --- | --- |
+| Same term (6 or 12 periods) | The offered rent | — |
+| 24 periods (game) | The offered rent × 0.90 | The first period of the new term is free |
+
+- A real renewal option sets the terms for a new term. The tenant must tell the landlord before a set day. I found no
+  source for the size of free-rent concessions. The 10% and the free period are game choices.
+- The risk: the buyout of a 24-period lease is still 3 rents, so leaving costs the same. But the player commits to
+  the site for about 2 years.
+
+**3. Rent relief.** The business account can be short for the next rent and overhead. Then the 3-day rent warning
+gets a button: **Ask the landlord for relief**.
+
+| Rule | Value (game) |
+| --- | --- |
+| Chance | 40%, +10% for each full year in the space, +20% with no late rent ever, +15% with a landlord lead contact at Trusted or more |
+| A yes | The store pays 50% of the rent for the next 2 periods. The other 50% is due in 6 equal parts with the 6 rents after that |
+| A no | Nothing changes |
+| How often | Once in each lease term |
+| The cost | The term gets 3 more periods (the landlord wants the time). The deferred rent counts in `billsOwed` |
+
+**4. The landlord lead helps.** A landlord lead contact (`ContactKind.landlordLead`) at Trusted or more adds 15% to
+the Negotiate chance and to the relief chance. Today the landlord lead only gives a lower rent at the first lease.
+
+**The code.**
+
+- `LeaseOffer` gets `longTerm: Bool?`. `StoreLease` gets `freePeriods: Int?`, `relief: RentRelief?`,
+  `reliefUsed: Bool?`, and `lateRents: Int?`.
+- `Balance.leaseRentFactor` stays for signing. A new `Balance.leaseRenewLongFactor = 0.90` is for renewal only.
+- The store rent charge (in `Model/CardStore.swift`, at the rent day) reads `freePeriods` and `relief`.
+- `negotiateLeaseOffer()` adds the landlord lead bonus.
+- `inboxItems()` adds the lease offer.
+
+### Tests for feature 4
+
+`b2bDeals`:
+
+- A contract delivery takes the units from the store and pays the business account.
+- A short delivery charges 10% of the missing value and takes 10 standing.
+- A contract product that turns hot sends an Inbox question. "Deliver" counts the units in the back-door check.
+- The bulk contract takes all marked bulk at $35 for each 1,000, and takes nothing under 1,000 cards.
+- The overstock offer comes only with $1,000 or more of dead stock. The sale pays 70% for sealed and 50% for singles,
+  7 days later.
+
+`landlordDeals`:
+
+- The lease offer shows in the Inbox with the notice-window last day.
+- A 24-period renewal sets the rent to 90% of the offer and makes the first period free.
+- A relief "yes" charges 50% rent for 2 periods, then adds 1/6 of the deferred rent to each of the next 6 rents.
+- Relief works once in a term.
+- A landlord lead at Trusted adds 15% to the Negotiate chance.
+- A legacy store (no `lease`) shows no offer and no relief button.
+
+### Open choices for feature 4
+
+| # | Choice | My recommendation |
+| --- | --- | --- |
+| 4.1 | Contract buyers: the two game shops only, or also stores out of town through the distributor rep | **Both.** The game shops are few, and an out-of-town store has no standing to lose. |
+| 4.2 | The bulk contract: store only, or also before the store | **Also before the store.** Bulk is a problem from day 1. |
+| 4.3 | Rent relief: also when the store has two D or F month-end grades, or only when the rent cannot be paid | **Only when the rent cannot be paid.** That is when a real tenant asks. |
+| 4.4 | The 24-period renewal: also at the first lease signing | **Renewal only.** A new tenant has no history with the landlord. |
+
+---
+
+## 5. Build order
+
+Each phase is one commit after `-test` passes. The size is the work for one Coder session: small is under a day,
+medium is about a day, large is more.
+
+| Phase | Part | Size | Needs |
+| --- | --- | --- | --- |
+| 1 | Foundation: `Loan.account` and the business-account autopay (2A), `reportsToBureau`, the month-end net with the cost of goods (choice 1.6), `Payable.source` | Medium | — |
+| 2 | Inbox items: the lease offer, distributor bills due in 7 days, and the loan and funding deadlines | Small | 1 |
+| 3 | The distributor's late rules and the early-pay discount (3A) | Small | 1 |
+| 4 | Landlord deals: the 24-period renewal, rent relief, and the landlord lead (4D) | Medium | 2 |
+| 5 | The family loan (1A) | Small | 1 |
+| 6 | The revenue advance (1C) | Medium | 1 |
+| 7 | The community loan (1D) | Medium | 1 |
+| 8 | Partners: value, offers, asks, trust, buyout, and the close (1B) | Large | 1 |
+| 9 | The microloan and the SBA loan, with applications, collateral, and the guarantee (2B, 2C) | Large | 1, 8 |
+| 10 | Move the store and the lease takeover (2D) | Large | 9 |
+| 11 | Secondary wholesaler terms (3B) | Medium | 3 |
+| 12 | The game shop tab (3C) | Small | 1 |
+| 13 | Collector consignment (3D) | Medium | 2 |
+| 14 | Supply contracts, the bulk contract, and the overstock buyer (4A, 4B, 4C) | Large | 2 |
+| 15 | The plug's front (3E) | Small | 1 |
+| 16 | A funding sim, `-fundingsim`, as `-retailsim` does (`Hub/HubView+Debug.swift`). It runs a store for 2 years with each funding choice and prints the cash, the debt, and the net worth | Medium | 6 to 10 |
+
+Phases 3 to 7 and 11 to 15 do not depend on each other after phase 1. Founders' credit (1E) is not in the order. It
+waits for AJ (choice 1.5).
+
+**Balance check.** Run phase 16 before the numbers are final. It must show three things:
+
+- No funding choice is better than no funding in every run. Each one must lose in some runs.
+- The SBA coverage rule leaves a store that can pay in an average month and fail in a bad one.
+- The revenue advance costs more than the SBA loan for the same money.
+
+---
+
+## 6. Not in this proposal
+
+- **A line of credit of any kind.** This includes the SBA revolving products (CAPLines, the Working Capital Pilot,
+  and a revolving SBA Express line). AJ removed the line of credit on 2026-12-01.
+- **A second store.** It stays an open topic of docs/22. It needs its own proposal.
+- **Buying the building** with an SBA 504 loan (10% down, 25-year terms).
+- **Equity crowdfunding** (selling shares to the public). Real equity crowdfunding needs securities filings. The game
+  has no model for them.
+- **Venture capital and angel rounds with board seats.** Angels invest in companies that can grow very large. A card
+  store is not that kind of company. The active partner (1B) covers the "say in the store" part.
+- **Preorders and product presales.** AJ rejected them. Founders' credit (1E) waits for AJ.
+- **Group breaks, Japanese product, and crack and resubmit.** AJ rejected them.
+- **A restricted wallet for loan money**, or a P&L budget. AJ declined a second wallet.
+- **Invoice factoring.** The store has no invoices to sell. Its sales are paid at once.
+- **Bankruptcy.** It stays an open topic of docs/27.
+- **Selling the whole store** to a buyer. It is a good late-game goal, but it needs its own proposal.
+- **Changes to the existing business loan, the personal loan, or the card.** Their numbers stay.
+
+---
+
+## 7. Sources
+
+I fetched each page on 2026-12-13.
+
+| Topic | Source | What it gave |
+| --- | --- | --- |
+| SBA 7(a) limits | https://www.sba.gov/funding-programs/loans/7a-loans | 7(a) up to $5 million. The variable rate caps of base + 6.5%, 6.0%, 4.5%, and 3.0% by size |
+| SBA terms for lenders | https://www.sba.gov/partners/lenders/7a-loan-program/terms-conditions-eligibility | SBA Express up to $500,000. Guarantees of 85%, 75%, and 50%. Terms of 10 years or less (25 for real estate). The prepayment penalty only for 15 years or more. Microloans repaid within 6 years. 504: at least 10% equity |
+| SBA 7(a) types | https://www.sba.gov/partners/lenders/7a-loan-program/types-7a-loans | 7(a) Small up to $350,000. A turnaround of 2 to 10 business days. No collateral needed up to $50,000 |
+| SBA microloans | https://www.sba.gov/funding-programs/loans/microloans | Up to $50,000. The average is about $13,000. Up to 7 years. Usually 8% to 13% |
+| SBA rates and fees | https://www.nerdwallet.com/article/small-business/sba-loan-rates (updated 2026-12-09) | The prime rate of 7.25% in December 2026. The fixed and variable maximums. The fiscal year 2027 guaranty fees |
+| SBA requirements | https://www.nerdwallet.com/article/small-business/sba-loan-requirements (updated 2026-09-08) | A score of 650+, revenue of $100,000+, 2 years in business. The personal guarantee of owners at 20%+. The SBSS screen ended on 2026-03-01 |
+| Revenue-based financing | https://www.nerdwallet.com/article/small-business/revenue-based-financing (updated 2026-03-05) | Repayment caps of 1.2 to 3.0. A revenue share of 1% to 15%, up to 25% |
+| Merchant cash advance | https://www.nerdwallet.com/article/small-business/merchant-cash-advance (updated 2026-05-21) | Factor rates of 1.1 to 1.5. A holdback of 5% to 20%. 3 to 18 months. APRs of 40% to 350%. Often $10,000 of monthly sales |
+| Square Loans | https://squareup.com/us/en/banking/loans | A fixed share of daily card sales. One fixed fee, no interest. A prepayment does not change the total. Minimums in each offer. No late fees |
+| Kiva US | https://www.kiva.org/borrow | $1,000 to $15,000 at 0% with no fees. $1,000 to $3,000 with no proof of registration. 12 to 36 months. The first payment after one month. 5 to 40 private lenders in up to 15 days |
+| Kickstarter fees | https://www.kickstarter.com/help/fees | 5% of the money raised. 3% and $0.30 for each pledge. No fees when the goal is not met |
+| IRS AFR | https://www.irs.gov/pub/irs-drop/rr-26-24.pdf | December 2026 short-term AFR: 4.60% a year |
+| Gift loans | https://www.law.cornell.edu/uscode/text/26/7872 | The $10,000 exception for gift loans between people. Demand loans use the short-term rate |
+| Silent partners | https://www.investopedia.com/terms/s/silentpartner.asp | No part in daily work. Liability up to the money put in. Buyout terms in the agreement |
+| Distributor terms | https://www.gtsdistribution.com/images/GTS_Terms-of-sale.pdf (revised 2026-04-23) | First orders by credit card. Hold after 7 days late. 1.5% a month after 21 days. Collections after 35 days. Allocation. No sub-distribution. A 2.5% cash discount in the prices |
+| 2/10 net 30 | https://corporatefinanceinstitute.com/resources/accounting/2-10-net-30/ | The definition: 2% off for payment in 10 days, else net 30 |
+| Trade credit | https://en.wikipedia.org/wiki/Trade_credit | Net 30 and net 60 with early-pay discounts |
+| Consignment | https://www.investopedia.com/terms/c/consignment.asp | A third party sells for a share of the sale. Terms are open to negotiation |
+| Lease renewal | https://www.investopedia.com/terms/r/renewal-option.asp | A renewal option sets a new term. The tenant tells the landlord before a set day |
+| Small business sales | https://www.financialcontent.com/article/bizwire-2026-10-20-bizbuysell-releases-q3-2026-insight-report | The median sale price of $350,000 in Q3 2026. No retail multiple |
+
+### Sources that I could not fetch or that had no number
+
+| Source | Result | What the proposal uses instead |
+| --- | --- | --- |
+| https://www.bizbuysell.com/insight-report/ | 403 | The 2.5× store value multiple is a game choice |
+| https://www.angelcapitalassociation.org/data/ | 403 | No angel deal numbers. The active partner is a game model |
+| The SBA SOP 50 10 8.1 (the .docx on sba.gov) | The download returned an HTML page | The 7(a) equity injection rule is not in this proposal |
+| https://www.sba.gov/funding-programs/loans/7a-loans/sba-express-loans | 404 | The lender page gave the SBA Express numbers |
+| https://www.psacard.com/consignment | 404 | The consignment cuts of docs/22 |
+| https://www.loopnet.com/cre-explained/lease/rent-escalation-clauses/ | 403 | The renewal rise of docs/22 stays. The 24-period numbers are game choices |
+| Commercial lease concessions (free rent, rent deferral) | No source found | Game choices |
+| Pokémon bulk buy prices | No source found | The game's own one-time bulk buyer range |
+| Kiva's public round length | Not on the page | 30 days is a game choice |
+| Microloan fees | Not on the pages | No fee in the game |
+| Microloan term | The SBA pages say 6 years and 7 years | The game uses up to 72 payments of 28 days (about 5.5 years) |
