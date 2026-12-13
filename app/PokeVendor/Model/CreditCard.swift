@@ -100,8 +100,16 @@ struct CreditCard: Codable, Hashable {
     var nextFeeDay: Int?
     /// When the cash is short for a bill, the card pays the gap as a cash advance.
     var coversBills = true
+    /// The part of the balance that came from personal buys on the business card: an owner's draw (docs/71-financial-audit.md,
+    /// A11). Nil on any other card, and when there is none.
+    var drawBalance: Double?
 
     var available: Double { max(0, limit - balance - accrued) }
+    /// The share of the balance that is an owner's draw. The statement splits its interest by it.
+    var drawShare: Double {
+        guard let draw = drawBalance, draw > 0, balance > 0 else { return 0 }
+        return min(1, draw / balance)
+    }
     var owed: Double { max(0, balance) }
 }
 
@@ -132,14 +140,32 @@ extension GameStore {
     /// Categories that earn no cash back: money that is not a buy.
     private static let noRewardCategories: Set<LedgerEntry.Category> = [.interest, .businessInterest, .loan, .transfer, .refund, .tax]
 
+    /// The buys of the player's own life. On the business card, such a buy is an owner's draw (A11).
+    private static let personalCategories: Set<LedgerEntry.Category> = [.living, .car, .transit, .medical, .rent]
+
     /// A ledger entry on the card account. A negative amount is a charge, and a positive amount is a payment or a credit.
-    func postToCard(_ amount: Double, _ category: LedgerEntry.Category) {
-        guard var c = data.debt.card else { return }
+    /// Returns true when the charge is an owner's draw: a personal buy on the business card.
+    @discardableResult
+    func postToCard(_ amount: Double, _ category: LedgerEntry.Category) -> Bool {
+        guard var c = data.debt.card else { return false }
+        let before = c.balance
         c.balance = cardCents(c.balance - amount)
         if amount < 0, !Self.noRewardCategories.contains(category) {
             c.rewardsPending += -amount * c.tier.reward(category)
         }
+        var draw = false
+        if c.tier == .business {
+            if amount < 0, Self.personalCategories.contains(category) {
+                c.drawBalance = (c.drawBalance ?? 0) - amount
+                draw = true
+            } else if amount > 0, let owner = c.drawBalance, before > 0 {
+                // A payment or a credit lowers the draw by the draw's share of the balance.
+                let left = owner - amount * min(1, owner / before)
+                c.drawBalance = left >= 0.005 ? left : nil
+            }
+        }
         data.debt.card = c
+        return draw
     }
 
     /// The account that pays the card: the business account for the business card, when the player has one.
@@ -300,7 +326,10 @@ extension GameStore {
         let interest = cardCents(c.accrued)
         data.debt.card?.accrued = 0
         if interest > 0 {
-            addLedger(-interest, c.tier.feeCategory, "Card interest", account: .card)
+            // The interest on an owner's draw is personal interest. Only the rest is a business cost (A11).
+            let personal = cardCents(interest * c.drawShare)
+            if interest - personal >= 0.005 { addLedger(-(interest - personal), c.tier.feeCategory, "Card interest", account: .card) }
+            if personal >= 0.005 { addLedger(-personal, .interest, "Card interest · owner's draw", account: .card) }
             data.debt.interestPaid += interest
         }
         var fee = 0.0

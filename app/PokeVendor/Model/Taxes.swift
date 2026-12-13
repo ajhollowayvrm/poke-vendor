@@ -62,10 +62,12 @@ extension Balance {
     /// A year of 52 weeks. TCGplayer, eBay, and Whatnot report gross sales above this amount in one year.
     static let platformReportYearDays = 364
     static let platformReportThreshold = 2000.0
-    /// The ledger entries that count for income tax: sales and other income, less the cost of the business.
+    /// The ledger entries that count for income tax: sales and other income, less the cost of the business. Card fees at
+    /// shows, supplies, and gas are business costs (docs/71-financial-audit.md, A8).
     static let taxableCategories: Set<LedgerEntry.Category> = [
         .sale, .tips, .sponsorship, .creatorPayouts, .refund, .sealed, .singles, .grading, .showFees, .authentication, .wholesale,
         .storeRent, .storeOverhead, .wages, .storeEvents, .businessInterest, .businessCosts, .auctionFees,
+        .paymentFees, .supplies, .gas,
         // Interest on savings is taxable income (docs/54-bank-accounts.md).
         .interestEarned,
     ]

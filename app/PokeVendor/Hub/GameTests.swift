@@ -1132,6 +1132,52 @@ final class GameTests {
         auditMonthNet()
         auditLease()
         auditReversals()
+        auditTaxAndDraw()
+    }
+
+    /// A8, A11: card fees, supplies, and gas lower income tax. A personal buy on the business card is an owner's draw, and
+    /// its share of the interest is personal interest.
+    private func auditTaxAndDraw() {
+        // A8: a $100 card sale with a $2.90 fee is $97.10 of profit. Supplies and gas lower it too.
+        fresh()
+        let day = store.day
+        let base = store.taxableProfit(from: 0, to: day + 1)
+        store.addLedger(100, .sale, "Test card sale")
+        store.addLedger(-2.90, .paymentFees, "Card fee · Test")
+        check(abs(store.taxableProfit(from: 0, to: day + 1) - base - 97.10) < 0.01, "A8: the card fee did not lower the taxable profit")
+        let withFee = store.taxableProfit(from: 0, to: day + 1)
+        store.addLedger(-10, .supplies, "Test supplies")
+        store.addLedger(-5, .gas, "Test gas")
+        check(abs(store.taxableProfit(from: 0, to: day + 1) - withFee + 15) < 0.01, "A8: supplies and gas did not lower the taxable profit")
+
+        // A11: $1,000 of groceries and $1,000 of sealed product on the business card, then $20 of interest.
+        fresh()
+        store.data.debt.card?.tier = .business
+        store.data.debt.card?.limit = 10_000
+        store.setCardPayMode(.cardFirst)
+        store.addLedger(-1_000, .living, "Test groceries")
+        store.addLedger(-1_000, .sealed, "Test sealed")
+        check(store.data.ledger.contains { $0.category == .living && $0.label.hasPrefix("Owner's draw") }, "A11: a personal buy on the business card is not an owner's draw")
+        check(abs((store.card?.drawBalance ?? 0) - 1_000) < 0.01, "A11: the owner's draw is \(money(store.card?.drawBalance ?? 0)), not $1,000")
+        store.data.debt.card?.accrued = 20
+        let today = store.day
+        store.testSetCardStatementDay(today)
+        _ = store.cardEndDay()
+        let personal = store.data.ledger.filter { $0.label.hasPrefix("Card interest · owner's draw") }.reduce(0) { $0 - $1.amount }
+        let business = store.data.ledger.filter { $0.category == .businessInterest && $0.label == "Card interest" }.reduce(0) { $0 - $1.amount }
+        check(abs(personal - 10) < 0.01 && abs(business - 10) < 0.01, "A11: the interest split is \(money(personal)) personal and \(money(business)) business, not $10 and $10")
+        check(store.data.ledger.filter { $0.category == .interest && $0.label.hasPrefix("Card interest") }.allSatisfy { !Balance.taxableCategories.contains($0.category) },
+              "A11: personal interest counts for income tax")
+        // A payment takes the draw down with the balance.
+        let owner = store.card?.drawBalance ?? 0
+        let balance = store.card?.balance ?? 0
+        store.addLedger(500, .transfer, "Payment, thank you", account: .card)
+        check(abs((store.card?.drawBalance ?? 0) - (owner - 500 * owner / balance)) < 0.01, "A11: a payment did not lower the owner's draw by its share")
+        // The starter card has no owner's draw.
+        fresh()
+        store.setCardPayMode(.cardFirst)
+        store.addLedger(-100, .living, "Test groceries")
+        check(store.card?.drawBalance == nil, "A11: a personal buy on the starter card is an owner's draw")
     }
 
     /// A4, A5: a reversal of a store sale comes out of the business account, and no reversal goes on the credit card.

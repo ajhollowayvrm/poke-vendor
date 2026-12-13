@@ -694,7 +694,8 @@ final class GameStore {
         }
         if resolved == .card {
             entry.account = .card
-            postToCard(amount, category)
+            // A personal buy on the business card is an owner's draw (Model/CreditCard.swift).
+            if postToCard(amount, category) { entry.label = "Owner's draw · " + label }
         } else if business {
             entry.account = .business
             data.businessCash = (data.businessCash ?? 0) + amount
