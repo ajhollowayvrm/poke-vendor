@@ -329,6 +329,14 @@ struct BusinessLink: View {
 struct LadderBox: View {
     @Environment(GameStore.self) private var store
 
+    /// The line under a bill: the discount and its last day, the due day, or how late the bill is.
+    private func billStatus(_ p: Payable, discount: Double) -> String {
+        if p.late { return "LATE ·\u{00A0}was due day \(p.dueDay + 1)" + ((p.interest ?? 0) >= 0.01 ? " ·\u{00A0}interest \(money(p.interest ?? 0))" : "") }
+        if store.day > p.dueDay { return "Past due since day \(p.dueDay + 1) ·\u{00A0}credit hold on day \(p.dueDay + Balance.payableHoldDays + 1)" }
+        if discount > 0, let last = p.discountDay { return "Save \(money(discount)) by day \(last + 1) ·\u{00A0}due day \(p.dueDay + 1)" }
+        return "Due day \(p.dueDay + 1)"
+    }
+
     var body: some View {
         let tier = store.ladderTier
         DetailBox(title: "Distribution ladder") {
@@ -372,17 +380,26 @@ struct LadderBox: View {
                     .font(.caption2).foregroundStyle(Theme.muted)
             }
             ForEach(store.payables) { p in
+                let discount = p.discount(on: store.day)
+                let pay = p.owed - discount
                 HStack {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(p.label).font(.caption).lineLimit(1)
-                        Text(p.late ? "LATE ·\u{00A0}was due day \(p.dueDay + 1)" : "Due day \(p.dueDay + 1)").font(.caption2.monospacedDigit())
-                            .foregroundStyle(p.late ? Theme.orange : Theme.muted)
+                        Text(billStatus(p, discount: discount)).font(.caption2.monospacedDigit())
+                            .foregroundStyle(p.late ? Theme.orange : discount > 0 ? Theme.green : Theme.muted)
                     }
                     Spacer()
-                    Button("Pay \(money(p.amount))") { store.payPayable(p.id) }
+                    Button("Pay \(money(pay))") { store.payPayable(p.id) }
                         .buttonStyle(PillStyle())
-                        .disabled(store.balance(store.distributorAccount) < p.amount - 0.001)
+                        .disabled(store.balance(store.distributorAccount) < pay - 0.001)
                 }
+            }
+            if !store.payables.isEmpty {
+                Text("Pay in \(Balance.earlyPayDays) days and the bill is \(percent(Balance.earlyPayRate)) less. Skipping that saving to pay on the due day costs about 37% a year. After the due day: credit hold on day \(Balance.payableHoldDays), \(percent(Balance.payableInterestMonthly)) interest a month from day \(Balance.payableInterestDays), and a collection agency on day \(Balance.payableCollectionsDays).")
+                    .font(.caption2).foregroundStyle(Theme.muted)
+            }
+            if let closed = store.termsClosedBlock {
+                Text(closed).font(.caption2).foregroundStyle(Theme.orange)
             }
             Divider().overlay(Theme.line)
             let a = store.data.distributor

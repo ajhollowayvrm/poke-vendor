@@ -1918,6 +1918,8 @@ final class GameTests {
         fundingBureau()
         fundingPayables()
         fundingInbox()
+        fundingDiscount()
+        fundingLateRules()
     }
 
     /// Phase 1, 2A: a loan on the business account pays into it, takes its payments from it, never uses the card, stays out of
@@ -2078,6 +2080,96 @@ final class GameTests {
         check(has("loan-")?.lastDay == today + 5, "funding: a short loan payment due in 6 days is not in the Inbox")
         store.data.businessCash = 20_000
         check(has("loan-") == nil, "funding: a loan due in 6 days that the account can pay is in the Inbox")
+    }
+
+    /// Phase 3, 2/10 net 30: a bill paid by its discount day costs 98%. After that day it costs the whole bill. The Inbox shows
+    /// the discount in its last 3 days.
+    private func fundingDiscount() {
+        fresh()
+        openTestStore()
+        let today = store.day
+        store.takeOnTerms(1_000, label: "Test order")
+        guard let bill = store.payables.first else { return check(false, "funding: no bill") }
+        check(bill.discountDay == today + Balance.earlyPayDays && bill.discountRate == Balance.earlyPayRate && bill.dueDay == today + Balance.termsDays,
+              "funding: a bill on terms has the wrong discount day or due day")
+        check(store.inboxItems().first { $0.id.hasPrefix("payable-") } == nil, "funding: a new bill is in the Inbox")
+        store.data.day = today + Balance.earlyPayDays - 2
+        let row = store.inboxItems().first { $0.id.hasPrefix("payable-") }
+        check(row?.lastDay == today + Balance.earlyPayDays && row?.mustAnswer == false && row?.title.contains("980") == true, "funding: the Inbox row of the discount is wrong")
+        let before = store.businessCash
+        store.data.day = today + Balance.earlyPayDays
+        check(store.payPayable(bill.id) && abs(before - store.businessCash - 980) < 0.01 && store.payables.isEmpty, "funding: a bill paid on its discount day did not cost 98%")
+        check(store.data.ledger.last?.category == .wholesale && abs((store.data.ledger.last?.amount ?? 0) + 980) < 0.01, "funding: the discount payment is not one wholesale entry of $980")
+        store.takeOnTerms(1_000, label: "Test order 2")
+        guard let late = store.payables.first else { return }
+        store.data.day = late.discountDay! + 1
+        let before2 = store.businessCash
+        check(store.payPayable(late.id) && abs(before2 - store.businessCash - 1_000) < 0.01, "funding: a bill paid after the discount day did not cost the whole bill")
+        // Autopay on the due day pays the whole bill, with no discount.
+        store.takeOnTerms(1_000, label: "Test order 3")
+        let due = store.payables.first!.dueDay
+        store.data.day = due
+        let before3 = store.businessCash
+        _ = store.ladderEndDay()
+        check(store.payables.isEmpty && abs(before3 - store.businessCash - 1_000) < 0.01, "funding: the autopay on the due day took a discount")
+    }
+
+    /// Phase 3, the late rules of the distributor: hold on the 8th day after the due day, interest from the 22nd, a collection
+    /// account on the 36th, and the terms closed for 84 days.
+    private func fundingLateRules() {
+        fresh()
+        openTestStore()
+        store.data.distributor.approvedDay = store.day
+        store.data.distributor.ladderTier = 1
+        store.data.distributor.useTerms = true
+        store.takeOnTerms(1_000, label: "Test order")
+        guard let bill = store.payables.first else { return check(false, "funding: no bill") }
+        let score = store.data.debt.score
+        store.data.businessCash = 0
+        func step(_ past: Int) { store.data.day = bill.dueDay + past; _ = store.ladderEndDay() }
+        for k in 0...7 { step(k) }
+        check(!store.onCreditHold && (store.payables.first?.interest ?? 0) == 0, "funding: the bill was on hold or had interest 7 days after the due day")
+        step(8)
+        check(store.onCreditHold && store.payables.first?.late == true && store.data.distributor.lateThisQuarter == 1 && !store.buyingOnTerms, "funding: the account was not on hold on the 8th day")
+        for k in 9...21 { step(k) }
+        check((store.payables.first?.interest ?? 0) == 0, "funding: the interest started before the 22nd day")
+        step(22)
+        let perDay = 1_000 * Balance.payableInterestMonthly / Double(Balance.rentCycleDays)
+        check(abs((store.payables.first?.interest ?? 0) - perDay) < 0.001, "funding: the interest on the 22nd day is wrong")
+        check(abs(store.payablesTotal - (1_000 + perDay)) < 0.01, "funding: the bills total does not hold the interest")
+        let lateRow = store.inboxItems().first { $0.id.hasPrefix("payable-") }
+        check(lateRow?.mustAnswer == true && lateRow?.detail.contains("collection agency") == true, "funding: the Inbox does not say that the agency comes")
+        for k in 23...35 { step(k) }
+        check(store.data.debt.collections.isEmpty && store.payables.count == 1, "funding: a collection account opened before the 36th day")
+        step(36)
+        guard let account = store.data.debt.collections.first else { return check(false, "funding: no collection account on the 36th day") }
+        check(store.payables.isEmpty && account.creditor.hasPrefix("Distributor") && abs(account.balance - 1_000) < 0.01
+              && abs(account.fees - (perDay * 15 + 200)) < 0.1 && account.category == .wholesale && store.data.debt.score <= score + Balance.scoreCollections,
+              "funding: the collection account of a bill is wrong: \(account.balance) \(account.fees)")
+        check(store.data.distributor.termsClosedUntil == bill.dueDay + 36 + Balance.termsClosedDays && store.termsBlock(100) != nil && !store.buyingOnTerms,
+              "funding: the terms did not close for 84 days")
+        store.data.day = bill.dueDay + 36 + Balance.termsClosedDays
+        check(store.termsBlock(100) == nil, "funding: the terms stayed closed after 84 days")
+        // A late bill that carries interest is paid with the interest and no discount. The interest is a business cost.
+        store.data.debt.collections = []
+        store.data.businessCash = 5_000
+        store.takeOnTerms(1_000, label: "Test order 2")
+        let late = store.payables.first!
+        store.data.day = late.dueDay + 25
+        store.data.distributor.payables = [{ var q = late; q.interest = 5; q.late = true; return q }()]
+        let before = store.businessCash
+        check(store.payPayable(late.id) && abs(before - store.businessCash - 1_005) < 0.01
+              && store.data.ledger.suffix(2).contains { $0.category == .businessInterest && abs($0.amount + 5) < 0.01 }, "funding: a late bill was not paid with its interest")
+        // A bill paid on its 8th day late, before the cash comes: the autopay pays it when the cash arrives, with no interest.
+        store.takeOnTerms(1_000, label: "Test order 4")
+        let b4 = store.payables.first!
+        store.data.businessCash = 0
+        store.data.day = b4.dueDay + 10
+        _ = store.ladderEndDay()
+        check(store.onCreditHold, "funding: the bill 10 days late is not on hold")
+        store.data.businessCash = 1_000
+        _ = store.ladderEndDay()
+        check(store.payables.isEmpty && !store.onCreditHold, "funding: the autopay did not pay a late bill once the cash came")
     }
 
     private func check(_ ok: Bool, _ what: @autoclosure () -> String) {
@@ -5477,10 +5569,10 @@ final class GameTests {
         let refunded = store.data.ledger.filter { $0.label.hasPrefix("Short shipment refund") }.reduce(0) { $0 + $1.amount } - refunds
         check(abs(both() - cash - refunded) < 0.01, "an order on terms took \(money(cash - both())) of cash now")
         check(abs(store.payablesTotal - offer.casePrice) < 0.01, "the bill is \(money(store.payablesTotal)), not \(money(offer.casePrice))")
-        // Due, and more than the cash: late, and the account goes on hold.
+        // More than the cash, and 8 days past the due day after the next End Day: the account goes on hold (docs/proposals/business-funding.md, 3A).
         guard var bill = store.payables.first else { GameStore.forceWholesaleMissing = nil; return check(false, "no bill") }
         let real = bill.amount
-        bill = Payable(id: bill.id, amount: store.cash + 1_000_000, label: bill.label, dueDay: store.day)
+        bill = Payable(id: bill.id, amount: store.cash + 1_000_000, label: bill.label, dueDay: store.day + 1 - Balance.payableHoldDays)
         store.data.distributor.payables = [bill]
         nextDay()
         check(store.onCreditHold && !store.buyingOnTerms, "a late bill did not put the account on hold")

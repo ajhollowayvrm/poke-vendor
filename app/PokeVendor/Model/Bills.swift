@@ -81,7 +81,8 @@ extension GameStore {
                                   payment: bill.held ? .grading(bill.id) : nil, urgent: bill.held))
         }
         for p in payables {
-            out.append(WalletBill(id: "payable-\(p.id)", title: "Distributor bill", detail: p.label, amount: p.amount,
+            let save = p.discount(on: today)
+            out.append(WalletBill(id: "payable-\(p.id)", title: "Distributor bill", detail: save > 0 ? "\(p.label) · save \(money(save)) by day \((p.discountDay ?? today) + 1)" : p.label, amount: p.owed - save,
                                   dueIn: max(0, p.dueDay - today), account: .business, payment: .distributor(p.id), urgent: p.late))
         }
         for loan in data.debt.loans {

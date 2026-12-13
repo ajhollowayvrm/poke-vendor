@@ -52,6 +52,8 @@ struct DistributorAccount: Codable, Hashable {
     var bigTournaments: Int?
     var bigLeagues: Int?
     var eventStore: Bool?
+    /// After a bill went to collections, the terms stay closed until this day (Model/DistributionLadder.swift).
+    var termsClosedUntil: Int?
 
     init() {}
 
@@ -92,6 +94,7 @@ struct DistributorAccount: Codable, Hashable {
         bigTournaments = v(.bigTournaments, nil)
         bigLeagues = v(.bigLeagues, nil)
         eventStore = v(.eventStore, nil)
+        termsClosedUntil = v(.termsClosedUntil, nil)
     }
 }
 

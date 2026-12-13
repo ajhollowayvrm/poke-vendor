@@ -4073,7 +4073,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, the lease offer, a distributor bill, and a loan payment",
-  "src": "Model/Inbox.swift:188",
+  "src": "Model/Inbox.swift:197",
   "state": "A store save: a lease offer 12 days before the term ends, a bill due in 5 days, and a loan payment due in 2 days",
   "launch": [
    "-uifx",
@@ -4088,6 +4088,27 @@
   ],
   "wait": 3,
   "expect": "route:inbox"
+ },
+ {
+  "id": "state-funding-bills",
+  "group": "state",
+  "kind": "state",
+  "name": "Business, distributor bills with the discount and the late steps",
+  "src": "Hub/BusinessView.swift:333",
+  "state": "A store save, a Preferred account: a bill with the 2% discount, and a bill that is late with interest",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "fundingbills",
+   "-uiroute",
+   "business"
+  ],
+  "steps": [
+   "swipeup:4"
+  ],
+  "wait": 3,
+  "expect": "route:business"
  },
  {
   "id": "large-wallet",

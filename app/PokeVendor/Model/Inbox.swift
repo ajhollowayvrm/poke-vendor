@@ -164,15 +164,24 @@ extension GameStore {
                 lastDay: last, must: short)
         }
 
-        // Distributor bills. A bill that is late stays until it is paid. Before that, the bill shows in its last 7 days.
+        // Distributor bills. A late bill stays until it is paid, and its detail says which step comes next. Before the due day, a bill
+        // shows in the last 3 days of its early-pay discount, and again in its last 7 days.
         for p in payables {
             let last = max(p.dueDay - 1, today)
-            if p.late {
-                add("payable-\(p.id)", .bills, .open(.business, button: "Pay"), title: "Late distributor bill · \(money(p.amount))",
-                    detail: "\(p.label). Your account is on credit hold until you pay it.", lastDay: nil, must: true)
+            let discount = p.discount(on: today)
+            if p.late || today >= p.dueDay {
+                let past = today - p.dueDay
+                let next = past < Balance.payableHoldDays ? "Credit hold in \(Balance.payableHoldDays - past) days."
+                    : past < Balance.payableInterestDays ? "Interest starts in \(Balance.payableInterestDays - past) days."
+                    : "A collection agency takes it in \(max(0, Balance.payableCollectionsDays - past)) days."
+                add("payable-\(p.id)", .bills, .open(.business, button: "Pay"), title: "Late distributor bill · \(money(p.owed))",
+                    detail: "\(p.label). \(p.late ? "Your account is on credit hold. " : "")\(next)", lastDay: nil, must: true)
+            } else if discount > 0, let day = p.discountDay, day - today <= 3 {
+                add("payable-\(p.id)", .bills, .open(.business, button: "Pay"), title: "Distributor bill · \(money(p.owed - discount))",
+                    detail: "\(p.label). Pay by the last day and save \(money(discount)).", lastDay: day, must: false)
             } else if last - today <= 7 {
-                let short = !bizAfford(p.amount)
-                add("payable-\(p.id)", .bills, .open(.business, button: "Pay"), title: "Distributor bill · \(money(p.amount))",
+                let short = !bizAfford(p.owed)
+                add("payable-\(p.id)", .bills, .open(.business, button: "Pay"), title: "Distributor bill · \(money(p.owed))",
                     detail: short ? "\(p.label). The business account cannot cover it. A late bill puts the account on credit hold."
                                   : "\(p.label). The business account pays it on the due day.",
                     lastDay: last, must: short)

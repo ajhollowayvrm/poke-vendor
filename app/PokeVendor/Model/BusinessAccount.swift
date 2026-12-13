@@ -211,7 +211,7 @@ extension GameStore {
         guard let s = data.cardStore else { return 0 }
         var total = 0.0
         if let left = daysUntilStoreRent, left <= days { total += s.rent + storeOverhead(s).total }
-        total += payables.filter { $0.dueDay - data.day <= days }.reduce(0) { $0 + $1.amount }
+        total += payables.filter { $0.dueDay - data.day <= days }.reduce(0) { $0 + $1.owed }
         // The staff are paid each open day, at today's schedule and hours.
         total += staffDailyWage * Double(days) * Double(s.openDays.count) / 7
         return total
