@@ -114,6 +114,20 @@ extension GameStore {
                 detail: "Heat \(Int(c.heat)). Answer it.", lastDay: nil, must: true)
         }
 
+        // The bulk contract (Model/BulkContract.swift): an offer, and a pickup in the next 3 days.
+        if let o = bulkContractOffer, let last = o.offerLastDay {
+            add("bulk-offer", .offers, .open(.inventory(.bulk), button: "Open"), title: "\(o.buyer) offers a bulk contract",
+                detail: "$\(Int(Balance.bulkContractPer1000)) for each 1,000 cards, every \(Balance.bulkContractGapDays) days, for \(Balance.bulkContractPickups) pickups. With no answer, the offer runs out.", lastDay: last, must: false)
+        }
+        if let c = bulkContractActive, max(c.nextDay - 1, today) - today <= 3 {
+            let cards = bulkMarkedCards
+            let short = cards < Balance.bulkContractMinCards
+            add("bulk-pickup", .offers, .open(.inventory(.bulk), button: "Open"), title: "Bulk pickup · \(cards) of \(Balance.bulkContractMinCards) cards marked",
+                detail: short ? "The buyer takes \(Balance.bulkContractMinCards) cards or more. With fewer, it takes nothing, and the pickup still counts."
+                              : "The buyer takes the marked groups on day \(c.nextDay + 1) and pays \(money(bulkContractPay(cards: cards))).",
+                lastDay: max(c.nextDay - 1, today), must: short)
+        }
+
         // Orders that must ship. A late order costs a refund and seller rating.
         let rip = ordersToShip
         if !rip.isEmpty {

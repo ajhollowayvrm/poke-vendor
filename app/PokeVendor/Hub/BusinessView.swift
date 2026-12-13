@@ -159,6 +159,7 @@ struct BusinessSections: View {
         InvestorBox()
         AdvanceBox()
         ContractsBox()
+        BulkContractBox()
         if !store.rivalMoves.isEmpty { RivalMovesBox() }
         MarketingBox()
         FloorBox()

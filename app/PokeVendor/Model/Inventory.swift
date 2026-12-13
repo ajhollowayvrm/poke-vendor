@@ -853,6 +853,8 @@ struct BulkGroup: Codable, Identifiable, Hashable {
     var pulled: Bool?
     /// The 800-count boxes that hold the group (docs/57). Nil: none.
     var boxes: Int?
+    /// The group is marked "For the bulk buyer": the next pickup of the bulk contract takes it (Model/BulkContract.swift).
+    var forBuyer: Bool?
 
     /// Every card of the group is in a box. A rip that adds cards can leave some out of the boxes.
     var isBoxed: Bool { (boxes ?? 0) > 0 && (boxes ?? 0) * Balance.countBoxCards >= cards.count }

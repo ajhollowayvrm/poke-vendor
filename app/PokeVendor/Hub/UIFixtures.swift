@@ -165,7 +165,7 @@ enum UIFixtures {
         case "keep": break
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, contractoffer, contractactive, collectoroffer, collectorlot, shoptab, shoptablate, secondary, secondarysteps, familyloan, communityround, communitydefault, microapply, microoffer, sbaapply, sbaoffer, sbaloan, movecash, movetakeover, moved, partnersoffer, partnerssigned, partnersout, advanceoffer, advanceopen, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock, floorrunner, floorrunnerbuy, floorrunnerreport, floorrunnerday.
+        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, bulkoffer, bulkactive, contractoffer, contractactive, collectoroffer, collectorlot, shoptab, shoptablate, secondary, secondarysteps, familyloan, communityround, communitydefault, microapply, microoffer, sbaapply, sbaoffer, sbaloan, movecash, movetakeover, moved, partnersoffer, partnerssigned, partnersout, advanceoffer, advanceopen, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock, floorrunner, floorrunnerbuy, floorrunnerreport, floorrunnerday.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -427,6 +427,15 @@ enum UIFixtures {
                 castle.referrals = true
                 store.data.shops[LocalStore.castle.rawValue] = castle
                 _ = store.travel(to: .store(.castle))
+            case "bulkoffer", "bulkactive":
+                // The bulk contract (phase 14): the offer after two sales to the card club, or a signed contract with groups marked (Inventory, Bulk tab).
+                store.data.bulkBuyerSales = 2
+                if name == "bulkoffer" {
+                    store.data.bulkContract = BulkContract(offerLastDay: today + 6)
+                } else {
+                    store.data.bulkContract = BulkContract(signed: true, nextDay: today + 2, pickupsLeft: 4, lastCards: 1_450, lastPaid: 50.75)
+                    for i in store.data.bulk.indices where i % 2 == 0 && store.data.bulk[i].shipOrder == nil { store.data.bulk[i].forBuyer = true }
+                }
             case "contractoffer", "contractactive":
                 // A supply contract (phase 14): an offer from a game shop on the Business screen, or two contracts that run: one short of stock, one with a hot product.
                 var castle = store.shop(.castle)

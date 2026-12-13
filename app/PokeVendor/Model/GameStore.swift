@@ -25,6 +25,9 @@ struct GameData: Codable {
     var shelfBought: [String: Int] = [:]
     var pokemonCenterAttempted = false
     var shops: [String: ShopState] = [:]
+    /// The bulk contract and the sales to a one-time bulk buyer (Model/BulkContract.swift). Nil: none.
+    var bulkContract: BulkContract?
+    var bulkBuyerSales: Int?
     var social = SocialState()
     /// The best centering tool the player owns: 0 is none (Balance.centeringTools).
     var centeringTool = 0
@@ -293,6 +296,8 @@ extension GameData {
         shelfBought = v(.shelfBought, shelfBought)
         pokemonCenterAttempted = v(.pokemonCenterAttempted, pokemonCenterAttempted)
         shops = v(.shops, shops)
+        bulkContract = v(.bulkContract, bulkContract)
+        bulkBuyerSales = v(.bulkBuyerSales, bulkBuyerSales)
         social = v(.social, social)
         centeringTool = v(.centeringTool, centeringTool)
         shows = v(.shows, shows)
@@ -1866,6 +1871,7 @@ final class GameStore {
         lines += asBusiness { partnersEndDay() }
         lines += asBusiness { collectorEndDay() }
         lines += asBusiness { contractsEndDay() }
+        lines += bulkContractEndDay()
         // The set poll and the counter asks (docs/66, Part 7).
         lines += asBusiness { pollsDayEnd() }
         lines += asBusiness { counterEventsEndDay() }

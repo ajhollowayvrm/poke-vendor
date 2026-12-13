@@ -1937,6 +1937,7 @@ final class GameTests {
         fundingTab()
         fundingCollector()
         fundingContracts()
+        fundingBulkContract()
     }
 
     /// Phase 1, 2A: a loan on the business account pays into it, takes its payments from it, never uses the card, stays out of
@@ -4083,6 +4084,82 @@ final class GameTests {
         // An old save has no contract fields.
         if let data = try? JSONEncoder().encode(BusinessState()), let b = try? JSONDecoder().decode(BusinessState.self, from: data) {
             check(b.contracts == nil && b.contractOffers == nil, "funding: an old business state did not load")
+        }
+    }
+
+    /// Phase 14, the bulk contract (4B): the offer after two sales to a one-time buyer, $35 for each 1,000 cards, the groups that the
+    /// player marks, the minimum of 1,000 cards, the 6 pickups, and a new offer after the last one. It works with no store.
+    private func fundingBulkContract() {
+        fresh()
+        guard let common = prismatic.first(where: { $0.rarity == "Common" }) else { return check(false, "funding: no common card for the bulk") }
+        let day0 = store.day
+        func group(_ n: Int) -> BulkGroup { BulkGroup(ripID: UUID(), setSlug: "prismatic-evolutions", date: .now, cards: Array(repeating: common, count: n), day: day0) }
+        check(store.cardStore == nil && store.bulkContractOffer == nil, "funding: a new run has a bulk offer")
+        // A real sale to a one-time bulk buyer counts. The second one brings the offer.
+        func sellToClub() {
+            store.data.bulk = [group(150)]
+            let o = Opportunity(kind: .bulkBuyer, postedDay: store.day, day: store.day, title: "A teacher wants your bulk", detail: "", hours: 0, price: 6, cards: 150)
+            store.data.opportunities.append(o)
+            _ = store.acceptOpportunity(o.id)
+        }
+        sellToClub()
+        check(store.data.bulkBuyerSales == 1 && store.bulkContractOffer == nil, "funding: the first sale to the club brought an offer")
+        sellToClub()
+        guard let offer = store.bulkContractOffer else { return check(false, "funding: the second sale to the club brought no offer") }
+        check(store.data.bulkBuyerSales == 2 && offer.offerLastDay == store.day + 6, "funding: the bulk offer is wrong")
+        let row = store.inboxItems().first { $0.id == "bulk-offer" }
+        check(row?.section == .offers && row?.lastDay == offer.offerLastDay && row?.mustAnswer == false, "funding: the Inbox row of the bulk offer is wrong")
+        store.signBulkContract()
+        check(store.bulkContractActive?.pickupsLeft == 6 && store.bulkContractActive?.nextDay == store.day + 28, "funding: the bulk contract was not signed")
+        // The price: $35 for each 1,000 cards.
+        check(abs(store.bulkContractPay(cards: 1_000) - 35) < 0.001 && abs(store.bulkContractPay(cards: 2_400) - 84) < 0.001 && abs(store.bulkContractPay(cards: 1_234) - 43.19) < 0.001, "funding: the bulk price is not $35 for each 1,000 cards")
+        // Marks: only marked groups go. A Rip & Ship group stays.
+        var ship = group(500); ship.shipOrder = UUID(); ship.forBuyer = true
+        store.data.bulk = [group(700), group(500), group(900), ship]
+        let ids = store.data.bulk.map(\.id)
+        store.setBulkMark(ids[0], on: true)
+        store.setBulkMark(ids[1], on: true)
+        store.setBulkMark(ship.id, on: true)
+        check(store.bulkMarkedCards == 1_200, "funding: the marked cards are \(store.bulkMarkedCards), not 1,200")
+        let pickup = store.bulkContractActive!.nextDay
+        store.data.day = pickup - 2
+        let near = store.inboxItems().first { $0.id == "bulk-pickup" }
+        check(near?.mustAnswer == false && near?.lastDay == pickup - 1, "funding: the pickup row is wrong")
+        store.data.day = pickup
+        let cash = store.personalCash
+        let lines = store.bulkContractEndDay()
+        check(lines.first == "The card club took 1200 bulk cards and paid \(money(42)).", "funding: the pickup line is wrong: \(lines)")
+        check(abs(store.personalCash - cash - 42) < 0.01 && store.data.bulk.map(\.id) == [ids[2], ship.id] && store.bulkContractActive?.pickupsLeft == 5 && store.bulkContractActive?.nextDay == pickup + 28,
+              "funding: the pickup did not take the marked groups for $42")
+        check(store.data.ledger.last?.category == .sale && store.data.ledger.last?.account != .business, "funding: the pickup entry is wrong")
+        // Under 1,000 cards: nothing goes, and the pickup still counts.
+        store.data.bulk = [group(999)]
+        store.setBulkMark(store.data.bulk[0].id, on: true)
+        store.data.day = pickup + 28
+        let cash2 = store.personalCash
+        let line2 = store.bulkContractEndDay()
+        check(store.personalCash == cash2 && store.data.bulk.count == 1 && store.bulkContractActive?.pickupsLeft == 4 && line2.first?.contains("took nothing") == true, "funding: 999 cards did not stay home")
+        let short = store.inboxItems().first { $0.id == "bulk-pickup" }
+        check(short == nil, "funding: a pickup row shows 28 days before the pickup")
+        store.data.day = (store.bulkContractActive?.nextDay ?? 0) - 1
+        check(store.inboxItems().first { $0.id == "bulk-pickup" }?.mustAnswer == true, "funding: a pickup under the minimum is not a must-answer")
+        // Exactly 1,000 cards goes. After the 6th pickup, a new offer comes.
+        store.data.bulk = [group(1_000)]
+        store.setBulkMark(store.data.bulk[0].id, on: true)
+        store.data.day = store.bulkContractActive!.nextDay
+        _ = store.bulkContractEndDay()
+        check(store.data.bulk.isEmpty && store.bulkContractActive?.pickupsLeft == 3, "funding: 1,000 cards did not go")
+        for _ in 0..<2 { store.data.day = store.bulkContractActive!.nextDay; _ = store.bulkContractEndDay() }
+        store.data.day = store.bulkContractActive!.nextDay
+        let last = store.bulkContractEndDay()
+        check(store.bulkContractActive == nil && store.bulkContractOffer != nil && last.contains { $0.contains("offers a new one") }, "funding: the 6th pickup did not bring a new offer")
+        // An offer that nobody answers runs out.
+        store.data.day += 8
+        _ = store.bulkContractEndDay()
+        check(store.data.bulkContract == nil, "funding: the offer did not run out")
+        // An old save has none of the fields.
+        if let data = try? JSONEncoder().encode(group(2)), let g = try? JSONDecoder().decode(BulkGroup.self, from: data) {
+            check(g.forBuyer == nil, "funding: an old bulk group did not load")
         }
     }
 

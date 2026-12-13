@@ -53,3 +53,42 @@ struct ContractsBox: View {
         }
     }
 }
+
+/// The bulk contract (Model/BulkContract.swift): the offer, the pickup day, and the groups marked for the buyer. It shows on the Bulk
+/// tab of Inventory, and on the Business screen.
+struct BulkContractBox: View {
+    @Environment(GameStore.self) private var store
+
+    var body: some View {
+        let offer = store.bulkContractOffer
+        let active = store.bulkContractActive
+        if offer != nil || active != nil || (store.data.bulkBuyerSales ?? 0) > 0 {
+            DetailBox(title: "Bulk contract") {
+                if let o = offer {
+                    Text("\(o.buyer) offers a bulk contract").font(.subheadline.weight(.semibold))
+                    Text("Every \(Balance.bulkContractGapDays) days the buyer takes all the bulk groups that you mark, at $\(Int(Balance.bulkContractPer1000)) for each 1,000 cards, for \(Balance.bulkContractPickups) pickups. Under \(Balance.bulkContractMinCards) cards it takes nothing that time. A store sells bulk at $0.10 a card, but slowly. Answer by day \((o.offerLastDay ?? 0) + 1).")
+                        .font(.caption).foregroundStyle(Theme.muted)
+                    HStack {
+                        Button("Sign") { store.signBulkContract() }.buttonStyle(PillStyle(prominent: true))
+                        Button("Decline") { store.declineBulkContract() }.buttonStyle(.borderedTap)
+                    }
+                } else if let c = active {
+                    let cards = store.bulkMarkedCards
+                    Text("Next pickup on day \(c.nextDay + 1) ·\u{00A0}\(c.pickupsLeft) of \(Balance.bulkContractPickups) left").font(.subheadline.weight(.semibold))
+                    Text("\(cards) of \(Balance.bulkContractMinCards) cards marked ·\u{00A0}pays \(money(store.bulkContractPay(cards: cards)))")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(cards >= Balance.bulkContractMinCards ? Theme.green : Theme.orange)
+                    if let last = c.lastCards { Text(last > 0 ? "Last pickup: \(last) cards for \(money(c.lastPaid ?? 0))." : "The last pickup took nothing.").font(.caption).foregroundStyle(Theme.muted) }
+                    HStack {
+                        Button("Mark all bulk") { store.markAllBulk(true) }.buttonStyle(.borderedTap)
+                        Button("Clear marks") { store.markAllBulk(false) }.buttonStyle(.borderedTap)
+                    }
+                    Text("A group that you mark shows a switch on its page. The buyer does not check for fakes.").font(.caption2).foregroundStyle(Theme.muted)
+                } else {
+                    Text("Sell bulk to a bulk buyer \(Balance.bulkContractSales) times, and the buyer offers a contract: $\(Int(Balance.bulkContractPer1000)) for each 1,000 cards every \(Balance.bulkContractGapDays) days. You have sold \(store.data.bulkBuyerSales ?? 0).")
+                        .font(.caption).foregroundStyle(Theme.muted)
+                }
+            }
+        }
+    }
+}

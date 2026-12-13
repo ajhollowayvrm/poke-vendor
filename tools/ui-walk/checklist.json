@@ -2427,11 +2427,11 @@
   "expect": "~Move "
  },
  {
-  "id": "dialog-InventoryView-1094",
+  "id": "dialog-InventoryView-1097",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Record for which challenge?",
-  "src": "Inventory/InventoryView.swift:1094",
+  "src": "Inventory/InventoryView.swift:1097",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2446,11 +2446,11 @@
   "expect": "Record for which challenge?"
  },
  {
-  "id": "dialog-InventoryView-1146",
+  "id": "dialog-InventoryView-1149",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Crack this slab?",
-  "src": "Inventory/InventoryView.swift:1146",
+  "src": "Inventory/InventoryView.swift:1149",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2464,11 +2464,11 @@
   "expect": "Crack this slab?"
  },
  {
-  "id": "dialog-InventoryView-1181",
+  "id": "dialog-InventoryView-1184",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "?",
-  "src": "Inventory/InventoryView.swift:1181",
+  "src": "Inventory/InventoryView.swift:1184",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2479,14 +2479,14 @@
   "steps": [
    "tap:Break"
   ],
-  "expect": "~Break"
+  "expect": null
  },
  {
-  "id": "dialog-InventoryView-1233",
+  "id": "dialog-InventoryView-1236",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Protect \\(ids.count == 1 ? ",
-  "src": "Inventory/InventoryView.swift:1233",
+  "src": "Inventory/InventoryView.swift:1236",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -4154,7 +4154,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, the lease offer, a distributor bill, and a loan payment",
-  "src": "Model/Inbox.swift:291",
+  "src": "Model/Inbox.swift:305",
   "state": "A store save: a lease offer 12 days before the term ends, a bill due in 5 days, and a loan payment due in 2 days",
   "launch": [
    "-uifx",
@@ -4175,7 +4175,7 @@
   "group": "state",
   "kind": "state",
   "name": "Business, distributor bills with the discount and the late steps",
-  "src": "Hub/BusinessView.swift:335",
+  "src": "Hub/BusinessView.swift:336",
   "state": "A store save, a Preferred account: a bill with the 2% discount, and a bill that is late with interest",
   "launch": [
    "-uifx",
@@ -4232,7 +4232,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, secondary wholesaler bills",
-  "src": "Model/Inbox.swift:236",
+  "src": "Model/Inbox.swift:250",
   "state": "A rich save with a secondary wholesaler bill on its discount and a late bill: the late bill is a must-answer",
   "launch": [
    "-uifx",
@@ -4292,7 +4292,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, a tab at a game shop",
-  "src": "Model/Inbox.swift:269",
+  "src": "Model/Inbox.swift:283",
   "state": "A store with a late tab at the Castle: a must-answer in Bills",
   "launch": [
    "-uifx",
@@ -4357,7 +4357,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, a collector's lot",
-  "src": "Model/Inbox.swift:307",
+  "src": "Model/Inbox.swift:321",
   "state": "A store save with a lot offer in the Inbox, Your store section",
   "launch": [
    "-uifx",
@@ -4420,7 +4420,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, a delivery and a hot product",
-  "src": "Model/Inbox.swift:324",
+  "src": "Model/Inbox.swift:338",
   "state": "A store save with a delivery in 2 days that the stock cannot fill, and a hot product that needs Deliver or Break",
   "launch": [
    "-uifx",
@@ -4435,6 +4435,60 @@
   ],
   "wait": 3,
   "expect": "route:inbox"
+ },
+ {
+  "id": "state-funding-bulk-offer",
+  "group": "state",
+  "kind": "state",
+  "name": "Inventory, Bulk, a bulk contract offer",
+  "src": "Hub/ContractsView.swift:66",
+  "state": "A rich save after two sales to the card club: the offer at $35 for each 1,000 cards, with Sign and Decline",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "bulkoffer",
+   "-uiroute",
+   "inventory:bulk"
+  ],
+  "wait": 3,
+  "expect": "~Sign"
+ },
+ {
+  "id": "state-funding-bulk-active",
+  "group": "state",
+  "kind": "state",
+  "name": "Inventory, Bulk, a bulk contract that runs",
+  "src": "Hub/ContractsView.swift:83",
+  "state": "A rich save with a signed bulk contract: the next pickup, the cards marked, and Mark all bulk and Clear marks",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "bulkactive",
+   "-uiroute",
+   "inventory:bulk"
+  ],
+  "wait": 3,
+  "expect": "~Mark all bulk"
+ },
+ {
+  "id": "state-funding-bulk-group",
+  "group": "state",
+  "kind": "state",
+  "name": "Bulk group, For the bulk buyer",
+  "src": "Inventory/DetailViews.swift:900",
+  "state": "A rich save with a signed bulk contract: the group page has a For the bulk buyer switch",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "bulkactive",
+   "-uiroute",
+   "bulk"
+  ],
+  "wait": 3,
+  "expect": "~For the bulk buyer"
  },
  {
   "id": "state-funding-renew",
@@ -4517,7 +4571,7 @@
   "group": "state",
   "kind": "state",
   "name": "Business, the revenue advance offer",
-  "src": "Hub/BusinessView.swift:466",
+  "src": "Hub/BusinessView.swift:467",
   "state": "A store save with 28 days of store sales: the offer from the card processor with the fee, the total, the holdback, and the APR",
   "launch": [
    "-uifx",
@@ -4538,7 +4592,7 @@
   "group": "state",
   "kind": "state",
   "name": "Business, an open revenue advance",
-  "src": "Hub/BusinessView.swift:500",
+  "src": "Hub/BusinessView.swift:501",
   "state": "A store save with a $12,000 advance open: what is left, the holdback, the minimum, Pay and Pay off",
   "launch": [
    "-uifx",
@@ -4620,7 +4674,7 @@
   "group": "state",
   "kind": "state",
   "name": "Business, partner offers",
-  "src": "Hub/BusinessView.swift:555",
+  "src": "Hub/BusinessView.swift:556",
   "state": "A store save with two offers for a share of the store: a silent partner and an active partner, with Accept and Decline",
   "launch": [
    "-uifx",
@@ -4641,7 +4695,7 @@
   "group": "state",
   "kind": "state",
   "name": "Business, partners with an ask",
-  "src": "Hub/BusinessView.swift:586",
+  "src": "Hub/BusinessView.swift:587",
   "state": "A store save with the lease investor, a silent partner, and an active partner with trust and an ask: Accept, Decline, Buy out",
   "launch": [
    "-uifx",
@@ -4662,7 +4716,7 @@
   "group": "state",
   "kind": "state",
   "name": "Business, a partner who wants out",
-  "src": "Hub/BusinessView.swift:581",
+  "src": "Hub/BusinessView.swift:582",
   "state": "A store save with an active partner at trust 0: the buyout is due in 40 days",
   "launch": [
    "-uifx",
@@ -4683,7 +4737,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, partner offers and an ask",
-  "src": "Model/Inbox.swift:350",
+  "src": "Model/Inbox.swift:364",
   "state": "A store save with an active partner's ask and two offers in the Inbox",
   "launch": [
    "-uifx",
@@ -4828,7 +4882,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, an SBA offer and a missed payment",
-  "src": "Model/Inbox.swift:164",
+  "src": "Model/Inbox.swift:178",
   "state": "A store save with an SBA offer and an SBA loan with two missed payments: the default step",
   "launch": [
    "-uifx",
@@ -4915,7 +4969,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, a move and a takeover",
-  "src": "Model/Inbox.swift:296",
+  "src": "Model/Inbox.swift:310",
   "state": "A store save with a takeover offer, and a store that moved with its build-out under way",
   "launch": [
    "-uifx",
