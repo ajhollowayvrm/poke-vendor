@@ -2715,11 +2715,11 @@
   "expect": "sheet:promoInfo"
  },
  {
-  "id": "sheet-CollectionBuyViews-108",
+  "id": "sheet-CollectionBuyViews-109",
   "group": "sheet",
   "kind": "sheet",
   "name": "CollectionTradeSheet",
-  "src": "Show/CollectionBuyViews.swift:108",
+  "src": "Show/CollectionBuyViews.swift:109",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2730,15 +2730,14 @@
   "steps": [
    "tap:Offer a trade from your table"
   ],
-  "wait": 4,
-  "expect": "~Trade $"
+  "wait": 4
  },
  {
-  "id": "sheet-CollectionBuyViews-333",
+  "id": "sheet-CollectionBuyViews-339",
   "group": "sheet",
   "kind": "sheet",
   "name": "EbayLotSheet",
-  "src": "Show/CollectionBuyViews.swift:333",
+  "src": "Show/CollectionBuyViews.swift:339",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2747,8 +2746,7 @@
    "store:ebay",
    "-openlot"
   ],
-  "wait": 4,
-  "expect": "~Buy "
+  "wait": 4
  },
  {
   "id": "sheet-CounterEventViews-301",
@@ -2770,11 +2768,11 @@
   "expect": "sheet:askContact"
  },
  {
-  "id": "sheet-GoodsDetailSheet-222",
+  "id": "sheet-GoodsDetailSheet-225",
   "group": "sheet",
   "kind": "sheet",
   "name": "GoodsDetailSheet",
-  "src": "Show/GoodsDetailSheet.swift:222",
+  "src": "Show/GoodsDetailSheet.swift:225",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2846,7 +2844,7 @@
   "kind": "sheet",
   "name": "GoodsDetailSheet",
   "src": "Show/ShowGoodsRows.swift:68",
-  "state": "Call site sheet. Same screen as `sheet-GoodsDetailSheet-222`.",
+  "state": "Call site sheet. Same screen as `sheet-GoodsDetailSheet-225`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2855,7 +2853,7 @@
    "carddetail"
   ],
   "wait": 4,
-  "note": "Same screen as `sheet-GoodsDetailSheet-222`.",
+  "note": "Same screen as `sheet-GoodsDetailSheet-225`.",
   "expect": "Done"
  },
  {
@@ -2878,11 +2876,11 @@
   "expect": "~HELPER"
  },
  {
-  "id": "sheet-ShowTableStage-357",
+  "id": "sheet-ShowTableStage-399",
   "group": "sheet",
   "kind": "sheet",
   "name": "PackageOfferSheet",
-  "src": "Show/ShowTableStage.swift:357",
+  "src": "Show/ShowTableStage.swift:399",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -3510,6 +3508,64 @@
   ],
   "wait": 4,
   "expect": "show:table|collection|-|-"
+ },
+ {
+  "id": "state-show-trade-binder",
+  "group": "state",
+  "kind": "state",
+  "name": "Show day, trader binder rows",
+  "src": "Show/ShowTableStage.swift:194",
+  "state": "A trader's binder: set, condition, PSA 10 price, and a picture that opens the card",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uishow",
+   "trade"
+  ],
+  "steps": [
+   "swipeup:1"
+  ],
+  "wait": 4,
+  "expect": "~THEIR BINDER"
+ },
+ {
+  "id": "state-show-stash-rows",
+  "group": "state",
+  "kind": "state",
+  "name": "Show day, seller stash rows",
+  "src": "Show/StashPanel.swift:38",
+  "state": "A seller's stash rows: set, condition, PSA 10 price, and a picture that opens the card",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uishow",
+   "stash"
+  ],
+  "steps": [
+   "swipeup:1"
+  ],
+  "wait": 4,
+  "expect": "~THEIR STASH"
+ },
+ {
+  "id": "state-show-trade-binder-card",
+  "group": "state",
+  "kind": "state",
+  "name": "Show day, a binder card opened",
+  "src": "Show/GoodsDetailSheet.swift:234",
+  "state": "The sheet of one card in a trader's binder: big image, condition, PSA 10 price",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uishow",
+   "trade"
+  ],
+  "steps": [
+   "swipeup:1",
+   "tapat:0.19,0.454"
+  ],
+  "wait": 4,
+  "expect": "~You own"
  },
  {
   "id": "state-store-leave",

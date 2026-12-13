@@ -114,8 +114,11 @@ struct GoodsDetailSheet: View {
 
     private func prices(_ card: Card) -> some View {
         DetailBox(title: "Prices") {
-            row("THEIR PRICE", money(item.price), big: true,
-                color: (item.seen ?? .infinity) > item.price ? Theme.green : Theme.text)
+            // A card with no price (a trader's card, a piece of a collection) shows no price row.
+            if item.price > 0 {
+                row("THEIR PRICE", money(item.price), big: true,
+                    color: (item.seen ?? .infinity) > item.price ? Theme.green : Theme.text)
+            }
             if let seen = item.seen {
                 row(card.grade == nil ? "THIS COPY" : "THIS SLAB", quoteText(seen, spread: item.quoteSpread),
                     note: card.grade == nil && card.print.seenMarketEstimated ? "est." : nil)

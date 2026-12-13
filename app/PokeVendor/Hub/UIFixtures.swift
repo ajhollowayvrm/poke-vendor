@@ -402,7 +402,9 @@ enum UIFixtures {
                     let listing = FloorListing(print: p, setSlug: "prismatic-evolutions", condition: .packFresh(), price: p.market ?? 20)
                     var v = Visitor(type: .collector, name: "Trader", intent: .trade, item: wanted, limit: 0, offer: 0, patience: 3, line: "")
                     v.tradeCards = [listing]
-                    v.binder = [listing]
+                    // A second card in the binder, so the binder rows show.
+                    let spare = FloorListing(print: prints(4).first ?? p, setSlug: "prismatic-evolutions", condition: .played(), price: 5)
+                    v.binder = [listing, spare]
                     v.firstOffer = 80
                     v.minValuation = 50
                     v.cashLimit = 10_000

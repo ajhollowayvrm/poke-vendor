@@ -194,24 +194,40 @@ struct TradeSlider: View {
                     Text("THEIR BINDER ·\u{00A0}TAP TO PICK").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
                     ForEach(visitor.binder) { card in
                         let inTrade = visitor.tradeCards.contains { $0.id == card.id }
-                        Button { withAnimation { session.toggleTradeCard(card.id) } } label: {
-                            HStack {
+                        let goods = VendorGoods.single(card.print, slug: card.setSlug, condition: card.condition)
+                        let pick = { withAnimation { session.toggleTradeCard(card.id) } }
+                        HStack(spacing: 8) {
+                            Button(action: pick) {
                                 Image(systemName: inTrade ? "checkmark.circle.fill" : "circle")
                                     .foregroundStyle(inTrade ? Color(red: 0.7, green: 0.55, blue: 1) : Theme.muted)
-                                // A small picture, so the player can tell two prints of the same name apart.
-                                RemoteCardImage(url: card.print.image.flatMap(URL.init(string:)), name: "")
-                                    .clipShape(RoundedRectangle(cornerRadius: 2))
-                                    .frame(width: 30, height: 42)
-                                Text(card.print.name).font(.caption)
-                                if card.pc { Tag(text: "PC", color: Theme.green) }
-                                if GameStore.needed(needs, card.print, slug: card.setSlug) { MasterSetTag() }
-                                Spacer()
-                                Text(quoteText(card.seenDeal, spread: card.quoteSpread)).font(.caption.monospaced()).foregroundStyle(Theme.muted)
                             }
-                            .contentShape(Rectangle())
+                            .buttonStyle(.plain)
+                            .disabled(inTrade && visitor.tradeCards.count == 1)
+                            // A tap on the picture opens the details of the card. A tap on the rest of the row picks it.
+                            RemoteCardImage(url: card.print.image.flatMap(URL.init(string:)), name: "")
+                                .clipShape(RoundedRectangle(cornerRadius: 2))
+                                .frame(width: 44, height: 61)
+                                .goodsDetailTap(item: VendorItem(goods: goods, price: 0, market: card.market, looksOff: card.looksOff))
+                            Button(action: pick) {
+                                HStack(alignment: .top) {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        HStack(spacing: 4) {
+                                            Text(card.print.name).font(.caption.weight(.semibold))
+                                            if card.pc { Tag(text: "PC", color: Theme.green) }
+                                            if GameStore.needed(needs, card.print, slug: card.setSlug) { MasterSetTag() }
+                                        }
+                                        GoodsDetail(goods: goods, tool: store.data.centeringTool)
+                                        GoodsValueLines(goods: goods, market: card.seenDeal)
+                                        if card.looksOff { LooksOffLine(sealed: false) }
+                                    }
+                                    Spacer(minLength: 4)
+                                    Text(quoteText(card.seenDeal, spread: card.quoteSpread)).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(inTrade && visitor.tradeCards.count == 1)
                         }
-                        .buttonStyle(.plain)
-                        .disabled(inTrade && visitor.tradeCards.count == 1)
                     }
                 }
             }
@@ -225,7 +241,10 @@ struct TradeSlider: View {
                             Button { withAnimation { session.toggleGiveItem(item.id) } } label: {
                                 HStack {
                                     Image(systemName: on ? "checkmark.circle.fill" : "circle").foregroundStyle(on ? Theme.cyan : Theme.muted)
-                                    Text(item.name).font(.caption).lineLimit(1)
+                                    VStack(alignment: .leading, spacing: 1) {
+                                        Text(item.name).font(.caption).lineLimit(1)
+                                        if let c = item.condition { ConditionLine(condition: c, tool: store.data.centeringTool) }
+                                    }
                                     Spacer()
                                     Text(money(session.extraQuoted(item))).font(.caption.monospaced()).foregroundStyle(Theme.muted)
                                 }

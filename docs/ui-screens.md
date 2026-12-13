@@ -140,15 +140,15 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `sheet-SetPollViews-130` | CaseSplitSheet | `Inventory/SetPollViews.swift:130` | Call site sheet. Same screen as `sheet-DetailViews-754`. | `not wired: the case split needs a case in the back room of the store, and the store fixture has none. Same screen as `sheet-DetailViews-754`.` |
 | `sheet-RipView-386` | ? | `Rip/RipView.swift:386` | Call site sheet. Same screen as `sheet-HubView-176`. | `-uifx rich -uirip pack; wait:2, tap:Stop rule. Same screen as `sheet-HubView-176`.` |
 | `sheet-UnboxView-61` | PromoInfoSheet | `Rip/UnboxView.swift:61` | Call site sheet. | `-uifx rich -uisheet promoInfo` |
-| `sheet-CollectionBuyViews-108` | CollectionTradeSheet | `Show/CollectionBuyViews.swift:108` | Call site sheet. | `-uifx rich -uishow collection; tap:Offer a trade from your table` |
-| `sheet-CollectionBuyViews-333` | EbayLotSheet | `Show/CollectionBuyViews.swift:333` | Call site sheet. | `-uifx rich -uiroute store:ebay -openlot` |
+| `sheet-CollectionBuyViews-109` | CollectionTradeSheet | `Show/CollectionBuyViews.swift:109` | Call site sheet. | `-uifx rich -uishow collection; tap:Offer a trade from your table` |
+| `sheet-CollectionBuyViews-339` | EbayLotSheet | `Show/CollectionBuyViews.swift:339` | Call site sheet. | `-uifx rich -uiroute store:ebay -openlot` |
 | `sheet-CounterEventViews-301` | AskContactSheet | `Show/CounterEventViews.swift:301` | Call site sheet. Same screen as `sheet-MessagesView-167`. | `-uifx rich -uistate contacts -uisheet askContact. Same screen as `sheet-MessagesView-167`.` |
-| `sheet-GoodsDetailSheet-222` | GoodsDetailSheet | `Show/GoodsDetailSheet.swift:222` | Call site sheet. | `-uifx rich -uishow sell; tapat:0.5,0.36` |
+| `sheet-GoodsDetailSheet-225` | GoodsDetailSheet | `Show/GoodsDetailSheet.swift:225` | Call site sheet. | `-uifx rich -uishow sell; tapat:0.5,0.36` |
 | `sheet-ShowDayView-64` | MysteryRevealView | `Show/ShowDayView.swift:64` | Call site sheet. | `-uifx rich -uishow mystery` |
 | `sheet-ShowFloorStage-76` | GradingBoothSheet | `Show/ShowFloorStage.swift:76` | Call site sheet. | `-uifx rich -uishow floor; tap:~PSA grading booth` |
-| `sheet-ShowGoodsRows-68` | GoodsDetailSheet | `Show/ShowGoodsRows.swift:68` | Call site sheet. Same screen as `sheet-GoodsDetailSheet-222`. | `-uifx rich -uishow vendor carddetail. Same screen as `sheet-GoodsDetailSheet-222`.` |
+| `sheet-ShowGoodsRows-68` | GoodsDetailSheet | `Show/ShowGoodsRows.swift:68` | Call site sheet. Same screen as `sheet-GoodsDetailSheet-225`. | `-uifx rich -uishow vendor carddetail. Same screen as `sheet-GoodsDetailSheet-225`.` |
 | `sheet-ShowSetupStage-112` | tableOptionsSheet | `Show/ShowSetupStage.swift:112` | Call site sheet. | `-uifx rich -uishow setup; tap:~Table options` |
-| `sheet-ShowTableStage-357` | PackageOfferSheet | `Show/ShowTableStage.swift:357` | Call site sheet. | `-uifx store -uishow package; tap:Offer trade + cash` |
+| `sheet-ShowTableStage-399` | PackageOfferSheet | `Show/ShowTableStage.swift:399` | Call site sheet. | `-uifx store -uishow package; tap:Offer trade + cash` |
 | `sheet-ShowVendorStage-172` | VendorTradeSheet | `Show/ShowVendorStage.swift:172` | Call site sheet. | `-uifx rich -uishow vendor tradesheet` |
 | `sheet-ShowVendorStage-173` | VendorSellSheet | `Show/ShowVendorStage.swift:173` | Call site sheet. | `-uifx rich -uishow vendor; tap:~Sell to` |
 | `sheet-CalloutViews-86` | CalloutReplySheet | `Social/CalloutViews.swift:86` | Call site sheet. | `-uifx rich -uisheet calloutReply` |
@@ -233,7 +233,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `overlay-receipt` | Sale receipts | `Inventory/SaleReceiptView.swift:223` | Three sales | `-receipt` |
 | `overlay-receipt-loss` | Sale receipts, loss | `Inventory/SaleReceiptView.swift:223` | Three sales at a loss | `-receipt loss` |
 
-## Extra states (rip, show, stream stages) (44)
+## Extra states (rip, show, stream stages) (47)
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
@@ -256,6 +256,9 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `state-show-vendor` | Show day, one vendor table | `Show/ShowDayView.swift:5` | A regional show, one vendor table | `-uifx rich -uishow vendor` |
 | `state-show-summary` | Show day, the show summary | `Show/ShowDayView.swift:5` | A regional show, the show summary | `-uifx rich -uishow summary` |
 | `state-show-collection` | Show day, a collection seller | `Show/ShowDayView.swift:5` | A regional show, a collection seller | `-uifx rich -uishow collection` |
+| `state-show-trade-binder` | Show day, trader binder rows | `Show/ShowTableStage.swift:194` | A trader's binder: set, condition, PSA 10 price, and a picture that opens the card | `-uifx rich -uishow trade; swipeup:1` |
+| `state-show-stash-rows` | Show day, seller stash rows | `Show/StashPanel.swift:38` | A seller's stash rows: set, condition, PSA 10 price, and a picture that opens the card | `-uifx rich -uishow stash; swipeup:1` |
+| `state-show-trade-binder-card` | Show day, a binder card opened | `Show/GoodsDetailSheet.swift:234` | The sheet of one card in a trader's binder: big image, condition, PSA 10 price | `-uifx rich -uishow trade; swipeup:1, tapat:0.19,0.454` |
 | `state-store-leave` | Leave a store, then Go | `Hub/GoView.swift:6` | A game shop, then Leave: Go from the store | `-run; tap:~Leave, wait:3` |
 | `state-shop-ties` | Game shop, Shop to shop | `Buy/ShopTiesViews.swift:4` | A store, the Castle at Friend with referrals, the player at the Castle | `-uifx store -uistate shopties -uiroute shop:castle; swipeup` |
 | `state-back-room` | Back room, items moved in | `Hub/BackRoomView.swift:5` | A store with the back room shelving, the player at the store, items in the back room | `-uifx store -uistate backroomstock -uiroute backroom` |

@@ -39,28 +39,35 @@ struct StashPanel: View {
             let needs = store.masterSetNeeds(Set(visitor.stash.compactMap(\.item.goods.cardSlug)))
             ForEach(visitor.stash) { one in
                 let on = chosen.contains(one.id)
-                Button {
-                    if on { picked.remove(one.id) } else { picked.insert(one.id) }
-                } label: {
-                    HStack(spacing: 8) {
+                let pick = { if on { picked.remove(one.id) } else { picked.insert(one.id) } }
+                HStack(spacing: 8) {
+                    Button(action: pick) {
                         Image(systemName: on ? "checkmark.circle.fill" : "circle").foregroundStyle(on ? Theme.cyan : Theme.muted)
-                        // A small picture, so the player can tell two prints of the same name apart.
-                        GoodsImage(item: one.item).frame(width: 30, height: 42)
-                        VStack(alignment: .leading, spacing: 1) {
-                            HStack(spacing: 4) {
-                                Text(one.item.name).font(.caption).lineLimit(1)
-                                if one.pc { Tag(text: "PC", color: Theme.green) }
-                                if one.item.looksOff { Tag(text: "LOOKS OFF", color: Theme.orange) }
-                                if GameStore.needed(needs, one.item.goods) { MasterSetTag() }
-                            }
-                            Text("market \(quoteText(one.item.goods.seen(one.market), spread: one.item.goods.quoteSpread))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
-                        }
-                        Spacer()
-                        Text(money(one.item.price)).font(.caption.monospaced())
                     }
-                    .contentShape(Rectangle())
+                    .buttonStyle(.plain)
+                    // A tap on the picture opens the details of the item. A tap on the rest of the row picks it.
+                    GoodsImage(item: one.item).frame(width: 30, height: 42)
+                        .goodsDetailTap(item: one.item)
+                    Button(action: pick) {
+                        HStack(alignment: .top) {
+                            VStack(alignment: .leading, spacing: 1) {
+                                HStack(spacing: 4) {
+                                    Text(one.item.name).font(.caption).lineLimit(1)
+                                    if one.pc { Tag(text: "PC", color: Theme.green) }
+                                    if one.item.looksOff { Tag(text: "LOOKS OFF", color: Theme.orange) }
+                                    if GameStore.needed(needs, one.item.goods) { MasterSetTag() }
+                                }
+                                GoodsDetail(goods: one.item.goods, tool: store.data.centeringTool)
+                                Text("market \(quoteText(one.item.goods.seen(one.market), spread: one.item.goods.quoteSpread))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
+                                GoodsValueLines(goods: one.item.goods, market: one.item.goods.seen(one.market))
+                            }
+                            Spacer(minLength: 4)
+                            Text(money(one.item.price)).font(.caption.monospaced())
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
             if !chosen.isEmpty {
                 HStack(alignment: .firstTextBaseline) {
