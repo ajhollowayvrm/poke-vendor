@@ -1135,6 +1135,28 @@ final class GameTests {
         auditTaxAndDraw()
         auditDeposits()
         auditSalesTaxShare()
+        auditCashBackRefund()
+    }
+
+    /// A12: a $1,000 refund after the statement takes back the $30 of cash back that the statement paid.
+    private func auditCashBackRefund() {
+        fresh()
+        store.data.debt.card?.tier = .business
+        store.data.debt.card?.limit = 10_000
+        store.setCardPayMode(.cardFirst)
+        store.addLedger(-1_000, .sealed, "Test sealed")
+        let today = store.day
+        store.testSetCardStatementDay(today)
+        _ = store.cardEndDay()
+        check(abs((store.card?.rewardsEarned ?? 0) - 30) < 0.01 && abs((store.card?.balance ?? 0) - 970) < 0.01, "A12: the statement did not pay $30 of cash back")
+        store.refundPurchase(1_000, cardPart: 1_000, category: .sealed, label: "Test refund", account: nil)
+        check(abs(store.card?.balance ?? 1) < 0.01 && abs(store.card?.rewardsEarned ?? 1) < 0.01,
+              "A12: after the refund the card owes \(money(store.card?.balance ?? 0)), and the cash back kept is \(money(store.card?.rewardsEarned ?? 0))")
+        // A refund before the statement takes the pending cash back, as before.
+        store.addLedger(-1_000, .sealed, "Test sealed 2")
+        let pending = store.card?.rewardsPending ?? 0
+        store.refundPurchase(1_000, cardPart: 1_000, category: .sealed, label: "Test refund 2", account: nil)
+        check(abs(pending - 30) < 0.01 && abs(store.card?.rewardsPending ?? 1) < 0.01 && abs(store.card?.balance ?? 1) < 0.01, "A12: a refund before the statement did not take the pending cash back")
     }
 
     /// A10: the store owes $70 and has $20, the player owes $50 and has $5,000. The player pays $50, and the penalty is $7.

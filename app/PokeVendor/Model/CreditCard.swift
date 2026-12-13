@@ -464,7 +464,15 @@ extension GameStore {
         if onCard >= 0.005, let c = card {
             addLedger(onCard, category, label + " · to card", account: .card)
             let reward = onCard * c.tier.reward(category)
-            data.debt.card?.rewardsPending = max(0, c.rewardsPending - reward)
+            // The cash back that is still pending comes off. A statement may have paid the rest out already. That part
+            // comes back as a charge on the card (docs/71-financial-audit.md, A12).
+            let pending = min(c.rewardsPending, reward)
+            data.debt.card?.rewardsPending = max(0, c.rewardsPending - pending)
+            let paidOut = cardCents(reward - pending)
+            if paidOut >= 0.005 {
+                addLedger(-paidOut, .refund, "Cash back returned · " + label, account: .card)
+                data.debt.card?.rewardsEarned = max(0, c.rewardsEarned - paidOut)
+            }
         }
         let rest = cardCents(amount - onCard)
         guard rest >= 0.005 else { return }
