@@ -273,7 +273,9 @@ extension GameStore {
             moved += data.debt.loans[i].payoff
             data.debt.loans[i].account = nil
         }
+        let advanceLine = settleAdvanceAtClose(storeName: storeName)
         let cover = coverBusinessDeficit(storeName: storeName)
+        if let advanceLine { log(advanceLine) }
         if moved >= 0.01 {
             log("\(storeName) is closed, so the business loans moved to your own account. You still owe \(money(moved)). The payments come from your own cash now.")
         }

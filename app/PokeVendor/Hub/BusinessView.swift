@@ -157,6 +157,7 @@ struct BusinessSections: View {
         if store.pendingDecision != nil { DecisionCard() }
         LevelBox()
         if store.investor != nil { InvestorBox() }
+        AdvanceBox()
         if !store.rivalMoves.isEmpty { RivalMovesBox() }
         MarketingBox()
         FloorBox()
@@ -456,6 +457,71 @@ struct OpeningBox: View {
                 .disabled(!store.bizAfford(Balance.buzzCost))
         default:
             EmptyView()
+        }
+    }
+}
+
+/// The revenue advance (Model/RevenueAdvance.swift): the offer from the card processor, or the advance that is open.
+struct AdvanceBox: View {
+    @Environment(GameStore.self) private var store
+    @State private var amount = 0.0
+
+    var body: some View {
+        DetailBox(title: "Revenue advance") {
+            if let a = store.advance {
+                open(a)
+            } else if let reason = store.advanceBlock() {
+                Text(reason).font(.caption).foregroundStyle(Theme.muted)
+            } else {
+                offer
+            }
+        }
+    }
+
+    private func open(_ a: RevenueAdvance) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 0) {
+                StatCell(label: "Left to pay", value: money(a.left), color: Theme.orange)
+                StatCell(label: "Paid", value: money(a.paid))
+                StatCell(label: "Fee", value: money(a.fee), color: Theme.orange)
+            }
+            Text("\(Balance.advanceProcessor) takes \(Int(a.holdback * 100))% of each day's store sales. In each \(Balance.loanCycleDays) days it must take \(money(a.minimum)). So far in this period: \(money(a.periodPaid)), until day \(a.periodLastDay + 1). The business account pays any gap. Two misses in a row send the balance to collections.")
+                .font(.caption).foregroundStyle(Theme.muted)
+            HStack {
+                Button("Pay \(money(min(1_000, a.left)))") { store.payAdvance(1_000) }
+                    .buttonStyle(.borderedTap)
+                    .disabled(a.left <= 1_000 || !store.bizAfford(1_000))
+                Button("Pay off ·\u{00A0}\(money(a.left))") { store.payAdvance(a.left) }
+                    .buttonStyle(.borderedTap)
+                    .tint(Theme.green)
+                    .disabled(!store.bizAfford(a.left))
+            }
+            Text("Paying early does not lower the total.").font(.caption2).foregroundStyle(Theme.muted)
+        }
+    }
+
+    private var offer: some View {
+        let limit = store.advanceLimit
+        let start = max(Balance.advanceMin, (limit / 2 / Balance.advanceStep).rounded(.down) * Balance.advanceStep)
+        let value = min(max(amount > 0 ? amount : start, Balance.advanceMin), limit)
+        let factor = store.advanceFactor
+        let total = (value * factor * 100).rounded() / 100
+        let daily = total > 0 ? store.storeSales28 / Double(Balance.loanCycleDays) * Balance.advanceHoldback : 0
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("\(Balance.advanceProcessor) lends against your store's card sales, up to \(money(limit)). It takes \(Int(Balance.advanceHoldback * 100))% of each day's store sales until the total is paid. The fee is fixed: no interest. Paying early does not lower it. You give a personal guarantee.")
+                .font(.caption).foregroundStyle(Theme.muted)
+            Stepper("Advance \(money(value))", value: Binding(get: { value }, set: { amount = $0 }),
+                    in: Balance.advanceMin...max(Balance.advanceMin, limit), step: Balance.advanceStep)
+                .font(.subheadline)
+            HStack(spacing: 0) {
+                StatCell(label: "Pay back", value: money(total))
+                StatCell(label: "Fee", value: money(total - value), color: Theme.orange)
+                StatCell(label: "Each day", value: "~\(money(daily))")
+            }
+            Text("At your sales pace the cost is about \(percent((store.advanceAPR(amount: value) * 100).rounded() / 100)) APR. Factor \(String(format: "%.2f", factor)).")
+                .font(.caption).foregroundStyle(Theme.orange)
+            Button("Take \(money(value))") { store.takeAdvance(value) }
+                .primaryButton()
         }
     }
 }

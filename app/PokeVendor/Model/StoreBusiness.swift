@@ -391,7 +391,11 @@ extension GameStore {
         }.reduce(0) { $0 - $1.amount }
         // The card fees of the window come on top of the fixed overhead, the same as the rent day charges them.
         let fees = (revenue * Balance.cardFeeRate * 100).rounded() / 100
-        let costs = cogs + wages + (s.lease?.rentPaid ?? s.rent) + storeOverheadEstimate + fees + marketing
+        // The fee part of the revenue advance payments is business interest. The principal is a loan, not a cost (Model/RevenueAdvance.swift).
+        let advanceFees = data.ledger.filter {
+            $0.day > today - Balance.rentCycleDays && $0.category == .businessInterest && $0.amount < 0 && $0.label.hasPrefix("Revenue advance")
+        }.reduce(0) { $0 - $1.amount }
+        let costs = cogs + wages + (s.lease?.rentPaid ?? s.rent) + storeOverheadEstimate + fees + marketing + advanceFees
         let customers = days.reduce(0) { $0 + $1.customers }
         let b = business
         var points = 0

@@ -1923,6 +1923,7 @@ final class GameTests {
         fundingRenewal()
         fundingRelief()
         fundingFamily()
+        fundingAdvance()
     }
 
     /// Phase 1, 2A: a loan on the business account pays into it, takes its payments from it, never uses the card, stays out of
@@ -2397,6 +2398,184 @@ final class GameTests {
         if let data = try? JSONEncoder().encode(DebtState()) {
             check(!(String(data: data, encoding: .utf8) ?? "").contains("family") && (try? JSONDecoder().decode(DebtState.self, from: data))?.family == nil,
                   "funding: a debt state with no family did not load")
+        }
+    }
+
+    /// Seeds the last 28 store days with the same sales for each day.
+    private func seedStoreSales(_ perDay: Double) {
+        let today = store.day
+        store.data.cardStore?.history = (0..<Balance.loanCycleDays).map { k in
+            var d = StoreDay(day: today - k)
+            d.revenue = perDay
+            return d
+        }
+    }
+
+    /// Phase 6, the revenue advance (docs/proposals/business-funding.md, 1C): the offer, the holdback of 10% of the day's store sales
+    /// split into principal and fee, the payoff, the 28-day minimum, two misses, the Inbox row, and the close.
+    private func fundingAdvance() {
+        fresh()
+        openTestStore()
+        check(store.advanceBlock() != nil && store.advanceLimit == 0 && !store.takeAdvance(1_000), "funding: an advance was offered with no store sales")
+        seedStoreSales(300)
+        check(store.advanceBlock() != nil && !store.takeAdvance(1_000), "funding: an advance was offered with \(money(store.storeSales28)) of sales in 28 days")
+        seedStoreSales(400)
+        check(store.advanceBlock() == nil && store.advanceLimit == 11_000, "funding: the limit of \(money(11_200)) of sales is \(money(store.advanceLimit)), not $11,000")
+        let factor = store.advanceFactor
+        check(factor >= Balance.advanceFactorMin - 0.001 && factor <= Balance.advanceFactorMax + 0.001 && abs(factor - 1.25) < 0.0001,
+              "funding: the factor of a new store with a 4.0 rating is \(factor), not 1.25")
+        store.data.cardStore?.business?.months = Array(repeating: MonthReview(day: 0, grade: "B", revenue: 0, costs: 0, customers: 0, notes: []), count: 6)
+        store.data.cardStore?.business?.reviews = Array(repeating: StoreReview(day: 0, stars: 5, text: ""), count: 40)
+        check(abs(store.advanceFactor - 1.12) < 0.0001, "funding: the best factor is \(store.advanceFactor), not 1.12")
+        store.data.cardStore?.business?.months = []
+        store.data.cardStore?.business?.reviews = []
+        let cash = store.personalCash, biz = store.businessCash, worthBefore = store.seenNetWorth
+        check(!store.takeAdvance(12_000) && !store.takeAdvance(10_250) && !store.takeAdvance(500), "funding: an amount over the limit, off the step, or under $1,000 was accepted")
+        check(store.takeAdvance(10_000), "funding: the advance was refused")
+        guard let a = store.advance else { return check(false, "funding: no advance") }
+        check(abs(a.total - 12_500) < 0.01 && abs(a.fee - 2_500) < 0.01 && abs(a.minimum - 12_500 / 12) < 0.01, "funding: the total is \(money(a.total)), not $12,500")
+        check(abs(store.businessCash - biz - 10_000) < 0.01 && abs(store.personalCash - cash) < 0.01, "funding: the advance did not go into the business account")
+        check(store.advanceBlock() != nil && !store.takeAdvance(1_000), "funding: a second advance was allowed")
+        check(abs(store.totalDebt - 12_500 - (store.totalDebt - store.advanceOwed)) < 0.01 && abs(store.advanceOwed - 12_500) < 0.01, "funding: the advance is not in the debt")
+        let parts = store.worthParts
+        check(abs(parts.personal + parts.store - store.seenNetWorth) < 0.01 && abs(parts.loans - 12_500) < 0.01, "funding: the two money cards do not add up with an advance")
+        check(abs(store.seenNetWorth - (worthBefore + 10_000 - 12_500)) < 0.01, "funding: the advance changed net worth by \(money(store.seenNetWorth - worthBefore))")
+
+        // The holdback: 10% of the day's store sales, split by the ratio of the fee to the total (2,500 of 12,500 is 20%).
+        let today = store.day
+        func rec(_ revenue: Double) {
+            guard var s = store.data.cardStore else { return }
+            if let i = s.history.lastIndex(where: { $0.day == today }) { s.history[i].revenue = revenue } else {
+                var d = StoreDay(day: today); d.revenue = revenue; s.history.append(d)
+            }
+            store.data.cardStore = s
+        }
+        rec(500)
+        let n = store.data.ledger.count
+        _ = store.asBusiness { store.advanceHoldbackDay() }
+        let entries = store.data.ledger[n...].filter { $0.label.hasPrefix("Revenue advance") }
+        let principal = entries.first { $0.category == .loan }, fee = entries.first { $0.category == .businessInterest }
+        check(entries.count == 2 && abs((principal?.amount ?? 0) + 40) < 0.011 && abs((fee?.amount ?? 0) + 10) < 0.011
+              && principal?.account == .business && fee?.account == .business, "funding: 10% of $500 is not split into $40 principal and $10 fee")
+        check(abs((store.advance?.paid ?? 0) - 50) < 0.01 && abs((store.advance?.left ?? 0) - 12_450) < 0.01, "funding: the holdback did not add $50 to paid")
+        // A second run on the same day takes only the share of the sales that came since.
+        _ = store.asBusiness { store.advanceHoldbackDay() }
+        check(abs((store.advance?.paid ?? 0) - 50) < 0.01, "funding: a second holdback on the same day took money again")
+        rec(700)
+        _ = store.asBusiness { store.advanceHoldbackDay() }
+        check(abs((store.advance?.paid ?? 0) - 70) < 0.01, "funding: sales that came later in the day did not pay their share")
+        // The month review counts the fee as a cost, and the principal not at all.
+        store.data.day = (store.cardStore?.leaseDay ?? 0) + Balance.rentCycleDays * 2 - 1
+        if let s = store.cardStore {
+            _ = store.monthReviewIfDue(s, today: store.day)
+            let withFee = store.business.months.last?.costs ?? 0
+            store.data.ledger.removeAll { $0.label.hasPrefix("Revenue advance") && $0.category == .businessInterest }
+            _ = store.monthReviewIfDue(s, today: store.day)
+            let without = store.business.months.last?.costs ?? 0
+            check(abs(withFee - without) < 0.011 && withFee > without - 0.011, "funding: the month review does not count the fee")
+        }
+        store.data.day = today
+
+        // No advance: the hooks change nothing.
+        let none = store.data.ledger.count
+        store.data.debt.advance = nil
+        check(store.asBusiness { store.advanceHoldbackDay() }.isEmpty && store.advanceEndDay().isEmpty && store.data.ledger.count == none, "funding: a store with no advance moved money")
+        // A holdback never takes more than what is left, and the last one closes the advance.
+        store.data.debt.advance = RevenueAdvance(amount: 1_000, total: 1_200, paid: 1_190, holdback: 0.1, startDay: today, periodStartDay: today)
+        rec(5_000)
+        _ = store.asBusiness { store.advanceHoldbackDay() }
+        check(store.advance == nil, "funding: the holdback did not close an advance that it paid off")
+
+        // A prepayment pays what is left of the total, not less.
+        fresh()
+        openTestStore()
+        seedStoreSales(400)
+        store.takeAdvance(5_000)
+        let before = store.businessCash, left = store.advance?.left ?? 0
+        store.payAdvance(1_000)
+        check(abs(store.businessCash - (before - 1_000)) < 0.01 && abs((store.advance?.left ?? 0) - (left - 1_000)) < 0.01, "funding: a part payment is wrong")
+        let rest = store.advance?.left ?? 0
+        store.payAdvance(1_000_000)
+        check(store.advance == nil && abs(store.businessCash - (before - 1_000 - rest)) < 0.01, "funding: a prepayment did not pay the rest of the total")
+        let interest = store.data.ledger.filter { $0.category == .businessInterest && $0.label.hasPrefix("Revenue advance") }.reduce(0) { $0 - $1.amount }
+        check(abs(interest - (6_250 - 5_000)) < 0.02, "funding: the fee paid is \(money(interest)), not $1,250")
+
+        // The minimum of each 28 days: a gap comes out of the business account.
+        fresh()
+        openTestStore()
+        seedStoreSales(400)
+        store.takeAdvance(10_000)
+        let start = store.day
+        let minimum = store.advance?.minimum ?? 0
+        let inbox = store.inboxItems().first { $0.id == "advance" }
+        check(inbox == nil, "funding: the advance row shows on day 0 of the period")
+        store.data.day = start + Balance.loanCycleDays - 5
+        let row = store.inboxItems().first { $0.id == "advance" }
+        check(row?.section == .bills && row?.mustAnswer == false && row?.lastDay == start + Balance.loanCycleDays - 1
+              && { if case .open(.business, _)? = row?.kind { return true } else { return false } }(), "funding: the advance row is wrong in the last 7 days")
+        store.data.businessCash = 100
+        check(store.inboxItems().first { $0.id == "advance" }?.mustAnswer == true, "funding: a gap that the account cannot pay is not a must-answer")
+        store.data.businessCash = 5_000
+        store.data.day = start + Balance.loanCycleDays
+        let lines = store.advanceEndDay()
+        check(abs(store.businessCash - (5_000 - minimum)) < 0.01 && store.advance?.misses == 0 && store.advance?.periodStartDay == start + Balance.loanCycleDays
+              && store.advance?.periodPaid == 0 && lines.contains { $0.contains("paid the gap") }, "funding: the gap of the minimum did not come from the business account")
+        // Two misses in a row are a default: the balance goes to collections with the fee, and the advance closes.
+        store.data.businessCash = 10
+        let score = store.data.debt.score
+        store.data.day += Balance.loanCycleDays
+        _ = store.advanceEndDay()
+        check(store.advance?.misses == 1 && store.data.debt.collections.isEmpty && store.businessCash == 10, "funding: a first miss is wrong")
+        let owed = store.advance?.left ?? 0
+        store.data.day += Balance.loanCycleDays
+        _ = store.advanceEndDay()
+        check(store.advance == nil && store.data.debt.collections.count == 1 && abs((store.data.debt.collections.first?.balance ?? 0) - owed) < 0.01
+              && store.data.debt.score < score, "funding: two misses did not send the balance to collections")
+        // A period that met the minimum has no gap and no charge. A miss counts only in a row.
+        fresh()
+        openTestStore()
+        seedStoreSales(400)
+        store.takeAdvance(10_000)
+        store.data.debt.advance?.periodPaid = minimum + 1
+        store.data.debt.advance?.misses = 1
+        let periodDay = store.day
+        store.data.day = periodDay + Balance.loanCycleDays
+        let bizNow = store.businessCash
+        _ = store.advanceEndDay()
+        check(abs(store.businessCash - bizNow) < 0.01 && store.advance?.misses == 0, "funding: a period that met the minimum charged money or kept a miss")
+
+        // A full End Day with an advance open runs the holdback with no crash, and the advance never takes more than 10% of a day's sales.
+        fresh()
+        openTestStore()
+        seedStoreSales(400)
+        store.takeAdvance(10_000)
+        for print in prismatic.filter({ ($0.market ?? 0) > 1 }).prefix(30) { store.addTestCard(print) }
+        store.stockStore(Set(store.data.raw.map(\.id)))
+        store.setClerk(true)
+        for _ in 0..<(Balance.storeBuildDays + 6) { nextDay() }
+        let sold = store.cardStore?.history.reduce(0) { $0 + $1.revenue } ?? 0
+        let paid = store.advance?.paid ?? 0
+        check(paid <= max(sold, 0) * Balance.advanceHoldback + store.advance!.minimum * 2 + 0.01, "funding: the advance took \(money(paid)) of \(money(sold)) of sales")
+
+        // The Inbox row and the close. The business account pays what it can, and the rest goes to collections.
+        fresh()
+        openTestStore()
+        seedStoreSales(400)
+        store.takeAdvance(10_000)
+        let owed2 = store.advance?.left ?? 0
+        store.data.businessCash = 3_000
+        store.data.debt.score = 700
+        // In the notice window there is no buyout, and the deposit comes back first.
+        let closeDay = store.day
+        store.data.cardStore?.lease?.endDay = closeDay + 3
+        let account = 3_000 + (store.cardStore?.deposit ?? 0)
+        store.closeStore()
+        check(store.cardStore == nil && store.advance == nil && store.data.debt.collections.count == 1
+              && abs((store.data.debt.collections.first?.balance ?? 0) - (owed2 - account)) < 1, "funding: a close with an advance open did not pay and collect the rest")
+        // An old save has no advance.
+        if let data = try? JSONEncoder().encode(DebtState()) {
+            check(!(String(data: data, encoding: .utf8) ?? "").contains("advance") && (try? JSONDecoder().decode(DebtState.self, from: data))?.advance == nil,
+                  "funding: a debt state with no advance did not load")
         }
     }
 

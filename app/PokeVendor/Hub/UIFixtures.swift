@@ -165,7 +165,7 @@ enum UIFixtures {
         case "keep": break
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, familyloan, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock.
+        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, familyloan, advanceoffer, advanceopen, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -310,6 +310,22 @@ enum UIFixtures {
                 store.ensureFamily()
                 store.askFamily(2_000)
                 if let i = store.data.debt.loans.firstIndex(where: { $0.kind == .family }) { store.data.debt.loans[i].demandDay = today + 20 }
+            case "advanceoffer", "advanceopen":
+                // 28 days of store sales: the Business screen shows the offer from the card processor, or the open advance (phase 6).
+                if var s = store.data.cardStore {
+                    s.history = (0..<Balance.loanCycleDays).map { k in
+                        var d = StoreDay(day: today - k)
+                        d.revenue = 430
+                        d.customers = 14
+                        return d
+                    }
+                    store.data.cardStore = s
+                }
+                if name == "advanceopen" {
+                    store.takeAdvance(12_000)
+                    store.data.debt.advance?.paid = 1_290
+                    store.data.debt.advance?.periodPaid = 430
+                }
             case "decision":
                 store.updateBusiness { $0.decision = Decision(kind: .newsCrew, day: today) }
             case "shift":

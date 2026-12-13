@@ -236,6 +236,7 @@
 		8D9CD92A923D609114A13F02 /* SeriesSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = A51B1197436685A0909B3D55 /* SeriesSchedule.swift */; };
 		8EA2B28FB0E6812C4D053D85 /* Quotes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D4A969877518DCA4A67F22A /* Quotes.swift */; };
 		9051563439DF4BC0856C9957 /* StoreOpening.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A2BADDF7157E101C4CE6CC6 /* StoreOpening.swift */; };
+		90C23CC425AC4CC60752357B /* RevenueAdvance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9059896AFCF4A0CD7B4480EC /* RevenueAdvance.swift */; };
 		90D63B86C64FE5FAC5353460 /* PrintRuns.swift in Sources */ = {isa = PBXBuildFile; fileRef = E31479E39C7B363F7E989E45 /* PrintRuns.swift */; };
 		916AD6EC6D7E3822A7EAA51E /* CardStoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 693B97517632F808C60DEBC0 /* CardStoreView.swift */; };
 		9184FE1A5C252F14953FBBCF /* WheelChallenge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BF7D7F622F36932845A079E /* WheelChallenge.swift */; };
@@ -658,6 +659,7 @@
 		8D73DFE851D17690DC8F6A3D /* JobCourses.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JobCourses.swift; sourceTree = "<group>"; };
 		8E1B7C470E4DC7731F37066E /* PlugViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlugViews.swift; sourceTree = "<group>"; };
 		8FC50C93732086290DFAC1F5 /* hidden-legends.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "hidden-legends.json"; sourceTree = "<group>"; };
+		9059896AFCF4A0CD7B4480EC /* RevenueAdvance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RevenueAdvance.swift; sourceTree = "<group>"; };
 		9131DB01B56BAE38D3ED3258 /* IntroSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntroSheet.swift; sourceTree = "<group>"; };
 		915F98D6A385AE0C6AD57D98 /* BoxContents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoxContents.swift; sourceTree = "<group>"; };
 		917BD5729F252442572920DA /* white-flare.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "white-flare.json"; sourceTree = "<group>"; };
@@ -1200,6 +1202,7 @@
 				AF84B18F04BA2E67662A34FD /* Resubmit.swift */,
 				3F6344A1A670648627BB04E7 /* Retail.swift */,
 				BFDE58CA33D37B69E7FAA730 /* RetailOnline.swift */,
+				9059896AFCF4A0CD7B4480EC /* RevenueAdvance.swift */,
 				7B66D93BC2248EFFB8CA18E2 /* RipCard.swift */,
 				EFEB00B5E3B98AFB182E5118 /* RipModel.swift */,
 				3DDA3B83589268718F6EE970 /* RipSettings.swift */,
@@ -1817,6 +1820,7 @@
 				F4572FD4B8BE110711D98967 /* Retail.swift in Sources */,
 				D47785B7D74C27EAA2EAF04E /* RetailOnline.swift in Sources */,
 				0B1D570F7C38939714CB4041 /* RetailSim.swift in Sources */,
+				90C23CC425AC4CC60752357B /* RevenueAdvance.swift in Sources */,
 				3A2216BFA141DA811D78FCC5 /* RipCard.swift in Sources */,
 				24B7295DAED7B8FBA18B44A5 /* RipModel.swift in Sources */,
 				EE25610F66D60690F7AE0E00 /* RipSettings.swift in Sources */,

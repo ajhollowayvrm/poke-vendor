@@ -1851,12 +1851,15 @@ final class GameStore {
         lines += asBusiness { storeContactsDayEnd() }
         // Upgrades for the store itself (Model/StoreUpgrades.swift).
         lines += asBusiness { storeUpgradesDayEnd() }
+        // The advance takes its share of the day's sales before the month review reads them (Model/RevenueAdvance.swift).
+        lines += asBusiness { advanceHoldbackDay() }
         // Store stock still out with no visit open goes back to the shelf (Model/StoreLoans.swift).
         if activeEvent == nil { returnStoreLoans() }
         lines += asBusiness { businessDayEnd() }
         // The set poll and the counter asks (docs/66, Part 7).
         lines += asBusiness { pollsDayEnd() }
         lines += asBusiness { counterEventsEndDay() }
+        lines += asBusiness { advanceHoldbackDay() }
         lines += shortsEndDay()
 
         // A late night: the hours past 11 PM wait for the morning choice (docs/16, Late nights).

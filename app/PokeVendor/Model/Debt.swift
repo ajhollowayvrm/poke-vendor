@@ -189,6 +189,8 @@ struct DebtState: Codable, Hashable {
     var cardIssued: Bool?
     /// The relative who can lend (docs/proposals/business-funding.md, 1A). Nil until the Loans screen first needs it.
     var family: FamilyState?
+    /// The revenue advance of the store (docs/proposals/business-funding.md, 1C). Nil: none open.
+    var advance: RevenueAdvance?
 }
 
 /// The relative: the name, whether the player asked already (one family loan in a run), and whether the relative will lend
@@ -269,13 +271,13 @@ extension GameStore {
     var totalDebt: Double {
         let d = data.debt
         return d.loans.reduce(0) { $0 + $1.payoff } + (d.card.map { $0.owed + $0.accrued } ?? 0)
-            + d.pawns.reduce(0) { $0 + $1.loan + $1.fee } + d.collections.reduce(0) { $0 + $1.owed }
+            + d.pawns.reduce(0) { $0 + $1.loan + $1.fee } + d.collections.reduce(0) { $0 + $1.owed } + advanceOwed
     }
 
     var pawnedValue: Double { data.debt.pawns.reduce(0) { $0 + $1.market } }
 
-    /// What the loans of the business account still cost to pay off. The store owes it, so the store card shows it.
-    var businessLoansOwed: Double { data.debt.loans.filter(\.onBusiness).reduce(0) { $0 + $1.payoff } }
+    /// What the loans of the business account, and the revenue advance, still cost to pay off. The store owes it, so the store card shows it.
+    var businessLoansOwed: Double { data.debt.loans.filter(\.onBusiness).reduce(0) { $0 + $1.payoff } + advanceOwed }
 
     /// The account that pays a loan. A loan on the business account falls back to the player's own account when the
     /// business account is gone.
@@ -816,6 +818,7 @@ extension GameStore {
                 lines.append(sendToCollections(creditor: creditor, balance: taken.balance, accrued: taken.accrued))
             }
         }
+        lines += advanceEndDay()
         lines += cardEndDay()
         // The pawn shop keeps an item on the day after its due day.
         let pawns = data.debt.pawns

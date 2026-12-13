@@ -4073,7 +4073,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, the lease offer, a distributor bill, and a loan payment",
-  "src": "Model/Inbox.swift:218",
+  "src": "Model/Inbox.swift:228",
   "state": "A store save: a lease offer 12 days before the term ends, a bill due in 5 days, and a loan payment due in 2 days",
   "launch": [
    "-uifx",
@@ -4094,7 +4094,7 @@
   "group": "state",
   "kind": "state",
   "name": "Business, distributor bills with the discount and the late steps",
-  "src": "Hub/BusinessView.swift:333",
+  "src": "Hub/BusinessView.swift:334",
   "state": "A store save, a Preferred account: a bill with the 2% discount, and a bill that is late with interest",
   "launch": [
    "-uifx",
@@ -4185,6 +4185,48 @@
   ],
   "wait": 3,
   "expect": "route:loans"
+ },
+ {
+  "id": "state-funding-advance-offer",
+  "group": "state",
+  "kind": "state",
+  "name": "Business, the revenue advance offer",
+  "src": "Hub/BusinessView.swift:465",
+  "state": "A store save with 28 days of store sales: the offer from the card processor with the fee, the total, the holdback, and the APR",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "advanceoffer",
+   "-uiroute",
+   "business"
+  ],
+  "steps": [
+   "swipeup:1"
+  ],
+  "wait": 3,
+  "expect": "route:business"
+ },
+ {
+  "id": "state-funding-advance-open",
+  "group": "state",
+  "kind": "state",
+  "name": "Business, an open revenue advance",
+  "src": "Hub/BusinessView.swift:499",
+  "state": "A store save with a $12,000 advance open: what is left, the holdback, the minimum, Pay and Pay off",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "advanceopen",
+   "-uiroute",
+   "business"
+  ],
+  "steps": [
+   "swipeup:1"
+  ],
+  "wait": 3,
+  "expect": "route:business"
  },
  {
   "id": "large-wallet",

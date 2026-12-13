@@ -164,6 +164,16 @@ extension GameStore {
                 lastDay: last, must: short)
         }
 
+        // The revenue advance: in the last 7 days of a 28-day period, a minimum that the holdback has not reached yet. The End Day that
+        // ends the period takes the gap from the business account. It is a must-answer when the account cannot pay it.
+        if let a = data.debt.advance, a.gap >= 0.01, max(a.periodLastDay, today) - today <= 7 {
+            let short = !bizAfford(a.gap)
+            add("advance", .bills, .open(.business, button: "Open"), title: "Revenue advance minimum · \(money(a.gap)) short",
+                detail: short ? "The business account cannot pay the gap. A miss counts. A second miss in a row sends the balance to collections."
+                              : "The holdback is under the minimum. The business account pays the gap on the last day.",
+                lastDay: max(a.periodLastDay, today), must: short)
+        }
+
         // A family loan stays in the Inbox until it is paid. It is a must-answer in the last 28 days, and always after a call-back.
         for loan in data.debt.loans where loan.kind == .family && loan.missed == 0 {
             let last = max(loan.dueDay - 1, today)
