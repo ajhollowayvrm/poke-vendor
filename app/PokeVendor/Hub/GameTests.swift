@@ -1133,6 +1133,11 @@ final class GameTests {
         auditRipCost()
         auditGradeCost()
         auditTradeBasis()
+        auditStorageSold()
+        auditVehiclesWorth()
+        auditWorthSplit()
+        auditStockTile()
+        auditOwedParts()
     }
 
     /// A pack for the rip checks: a loose pack that cost `cost`, and the cards that it gives.
@@ -1311,6 +1316,174 @@ final class GameTests {
             check(abs((received.paid ?? -1) - (vendorItem.seen ?? vendorItem.price)) < 0.005,
                   "B4: a vendor trade card costs \(money(received.paid ?? -1)), not the value that the trade counts")
         } else { check(false, "B4: the vendor trade gave no card") }
+    }
+
+    /// C1: an item that sold from the storage unit and waits to ship counts nowhere. A $400 slab that sells for $350 net
+    /// counts $350 of cash and no slab.
+    private func auditStorageSold() {
+        fresh()
+        let quotesWere = Balance.quotesOn
+        Balance.quotesOn = true
+        defer { Balance.quotesOn = quotesWere }
+        guard let print = prismatic.first(where: { ($0.market ?? 0) >= 20 }) else { return check(false, "C1: no test card") }
+        var slab = OwnedCard(print: print, setSlug: "prismatic-evolutions", acquired: .now, paid: 120, ripID: nil, grade: SlabGrade(company: .psa, grade: 10), acquiredDay: store.day)
+        slab.status = .inStorage
+        store.data.slabs.append(slab)
+        var sealed = SealedItem(setSlug: "prismatic-evolutions", name: "Test box", packs: 36, paid: 90, acquired: .now, source: "Test", productID: nil, acquiredDay: store.day)
+        sealed.status = .inStorage
+        store.data.sealed.append(sealed)
+        let market = store.marketValue, seen = store.seenMarketValue, paid = store.paid, worth = store.seenNetWorth, parts = store.placeWorth.personal
+        guard let si = store.data.slabs.firstIndex(where: { $0.id == slab.id }), let bi = store.data.sealed.firstIndex(where: { $0.id == sealed.id }) else { return }
+        let slabMarket = store.data.slabs[si].market, slabSeen = store.data.slabs[si].seen, boxSeen = store.seenPrice(of: store.data.sealed[bi])
+        store.data.slabs[si].status = .shipFromStorage(due: store.day + 3, refund: 350, channel: .ebay)
+        store.data.sealed[bi].status = .shipFromStorage(due: store.day + 3, refund: 80, channel: .ebay)
+        check(abs(store.marketValue - (market - slabMarket - store.realMarket(of: store.data.sealed[bi]))) < 0.01
+              && abs(store.seenMarketValue - (seen - slabSeen - boxSeen)) < 0.01, "C1: a sold item in the unit still counts in the market value")
+        check(abs(store.paid - (paid - 120 - 90)) < 0.01, "C1: a sold item in the unit still counts in paid")
+        check(abs(store.seenNetWorth - (worth - slabSeen - boxSeen)) < 0.01, "C1: the net worth still counts a sold item in the unit")
+        check(abs(store.placeWorth.personal - (parts - slabSeen - boxSeen)) < 0.01, "C1: the place worth still counts a sold item in the unit")
+        // A late cancel puts the item back, so it counts again.
+        store.data.slabs[si].status = .inStorage
+        check(abs(store.seenMarketValue - (seen - boxSeen)) < 0.01, "C1: an item back in the unit does not count again")
+    }
+
+    /// C2: the car and the vehicles at their resale value, and the lease deposit while the lease is in good standing.
+    private func auditVehiclesWorth() {
+        fresh()
+        store.data.life.car = nil
+        let base = store.seenNetWorth
+        // An $8,000 car on an $8,000 loan: -$3,200 (resale share 0.6), not -$8,000.
+        store.data.life.car = Car(tier: .used, boughtDay: store.day, price: 8_000)
+        check(abs(store.vehiclesWorth - 4_800) < 0.01 && abs(store.seenNetWorth - (base + 4_800)) < 0.01, "C2: the car is \(money(store.vehiclesWorth)) in the net worth, not $4,800")
+        check(abs(store.vehiclesWorth - 8_000) > 1_000 && abs(4_800 - 8_000 - -3_200) < 0.01, "C2: the example is wrong")
+        store.data.life.vehicles = [Vehicle(kind: .eBike, boughtDay: store.day, price: 1_000)]
+        check(abs(store.vehiclesWorth - 5_400) < 0.01, "C2: a second vehicle is not at its resale value: \(money(store.vehiclesWorth))")
+        store.data.life.car?.problem = CarProblem(severity: .minor, title: "Test", repair: 300, shopDays: 1, scrap: 0)
+        check(abs(store.vehiclesWorth - 5_100) < 0.01, "C2: the repair that the car needs is not off its value")
+
+        // The lease deposit counts with the lease in good standing, and not with an account in the red.
+        fresh()
+        openTestStore()
+        guard let deposit = store.cardStore?.deposit, deposit > 0 else { return check(false, "C2: the test store has no deposit") }
+        check(abs(store.leaseDepositHeld - deposit) < 0.01, "C2: the lease deposit is not in the net worth")
+        let with = store.seenNetWorth
+        store.data.cardStore = nil
+        check(store.leaseDepositHeld == 0 && abs(with - store.seenNetWorth - deposit) < 0.01, "C2: the deposit is not the only change at a close")
+        openTestStore()
+        store.data.businessCash = -50
+        check(store.leaseDepositHeld == 0, "C2: a lease with an account in the red still counts its deposit")
+    }
+
+    /// C4: the player's worth and the store's worth add up to the hub net worth, to the cent. The save holds bulk, lots,
+    /// machines, a Rip & Ship order, a set-aside card in the store, and a kept card.
+    private func auditWorthSplit() {
+        fresh()
+        openTestStore()
+        let quotesWere = Balance.quotesOn
+        Balance.quotesOn = true
+        defer { Balance.quotesOn = quotesWere }
+        let prints = prismatic.filter { ($0.market ?? 0) >= 3 }
+        guard prints.count >= 12, let common = prismatic.first(where: { $0.rarity == "Common" }) else { return check(false, "C4: no test cards") }
+        let day = store.day
+        func card(_ i: Int) -> OwnedCard { OwnedCard(print: prints[i], setSlug: "prismatic-evolutions", acquired: .now, paid: 10, ripID: nil, acquiredDay: day) }
+        // Bulk, and the bulk of a Rip & Ship order, which counts nowhere.
+        store.data.bulk.append(BulkGroup(ripID: UUID(), setSlug: "prismatic-evolutions", date: .now, cards: Array(repeating: common, count: 300), day: day))
+        var shipBulk = BulkGroup(ripID: UUID(), setSlug: "prismatic-evolutions", date: .now, cards: Array(repeating: common, count: 100), day: day)
+        shipBulk.shipOrder = UUID()
+        store.data.bulk.append(shipBulk)
+        // A lot.
+        let lotA = card(0), lotB = card(1)
+        store.data.raw += [lotA, lotB]
+        check(store.listLot([lotA.id, lotB.id], channel: .ebay, price: 100, insured: false), "C4: no lot")
+        // Machines: one at home, one at a host.
+        var product = SealedItem(setSlug: "prismatic-evolutions", name: "Test pack", packs: 1, paid: 5, acquired: .now, source: "Test", productID: SetLibrary.loosePack("prismatic-evolutions")?.id, acquiredDay: day)
+        product.status = nil
+        store.data.machines = [VendingMachine(host: nil, stock: [VendItem(item: product, price: 9)]),
+                               VendingMachine(host: .gasStation, stock: [VendItem(item: SealedItem(setSlug: "prismatic-evolutions", name: "Test pack 2", packs: 1, paid: 5, acquired: .now, source: "Test", productID: SetLibrary.loosePack("prismatic-evolutions")?.id, acquiredDay: day), price: 9)])]
+        // A Rip & Ship order: a sealed product and a card that it holds for the buyer.
+        var shipped = SealedItem(setSlug: "prismatic-evolutions", name: "Sold box", packs: 36, paid: 80, acquired: .now, source: "Test", productID: nil, acquiredDay: day)
+        shipped.status = .soldToViewer(orderID: UUID())
+        store.data.sealed.append(shipped)
+        var viewerCard = card(2)
+        viewerCard.status = .soldToViewer(orderID: UUID())
+        store.data.raw.append(viewerCard)
+        // A set-aside card in the store, a PC card at home, a kept card, and a slab in the collection.
+        var inStore = card(3)
+        inStore.pc = true
+        inStore.status = .inStore(since: store.day)
+        var pcHome = card(4)
+        pcHome.pc = true
+        var kept = card(5)
+        kept.savedFor = "test"
+        var slab = card(6)
+        slab.grade = SlabGrade(company: .psa, grade: 10)
+        slab.showcase = true
+        var soldUnit = card(7)
+        soldUnit.status = .shipFromStorage(due: day + 2, refund: 20, channel: .ebay)
+        var stocked = card(8)
+        stocked.status = .inStore(since: store.day)
+        store.data.raw += [inStore, pcHome, kept, soldUnit, stocked]
+        store.data.slabs.append(slab)
+        // Money that is owed to the player and by the player.
+        store.data.life.car = Car(tier: .used, boughtDay: day, price: 6_000)
+        store.data.retail.missingShipments = [MissingShipment(name: "Test", noticeDay: day, refundDay: day + 14, refund: 120)]
+        let order = SpecialOrder(customer: "Test", contactID: nil, print: prints[9], slug: "prismatic-evolutions", price: 80, deposit: 40, dueDay: day + 7)
+        store.updateBusiness { $0.orders = [order] }
+        store.data.taxes.salesTaxOwed = 60
+        store.data.taxes.businessSalesTaxOwed = 25
+        store.data.taxes.incomeTaxOwed = 33
+        store.data.businessCash = 1_234.56
+        let p = store.worthParts
+        check(abs(p.personal + p.store - store.seenNetWorth) < 0.005,
+              "C4: personal \(money(p.personal)) plus store \(money(p.store)) is not the net worth \(money(store.seenNetWorth))")
+        check(p.stock.home > 0 && p.stock.away > 0 && p.stock.store > 0 && p.collection > 0 && p.vehicles > 0 && p.deposits == 40 && p.ownedToYou >= 120,
+              "C4: a part of the test save is missing")
+        // The set-aside card in the store is in the store part, and the kept card is at home.
+        check(abs(p.stock.store - (inStore.seen + stocked.seen)) < 0.01, "C4: the set-aside store card is not in the store stock")
+        check(abs(store.seenStoreStockWorth - p.stock.store) < 0.01, "C7: the Stock tile's store part is not the store card's stock")
+        // It holds with the quotes off too.
+        Balance.quotesOn = false
+        // The total cache does not read the flag, so a change of the data clears it.
+        store.data.cash += 0.01
+        let q = store.worthParts
+        check(abs(q.personal + q.store - store.seenNetWorth) < 0.005, "C4: the parts do not add up with the quotes off: \(money(q.personal + q.store)) and \(money(store.seenNetWorth))")
+    }
+
+    /// C7: the store part of the Stock tile uses the quote, and a known fake counts as $0.
+    private func auditStockTile() {
+        fresh()
+        openTestStore()
+        let quotesWere = Balance.quotesOn
+        Balance.quotesOn = true
+        defer { Balance.quotesOn = quotesWere }
+        guard let print = prismatic.first(where: { ($0.market ?? 0) >= 20 }) else { return check(false, "C7: no test card") }
+        var a = OwnedCard(print: print, setSlug: "prismatic-evolutions", acquired: .now, paid: 1, ripID: nil, acquiredDay: store.day)
+        a.status = .inStore(since: store.day)
+        var fake = OwnedCard(print: print, setSlug: "prismatic-evolutions", acquired: .now, paid: 1, ripID: nil, acquiredDay: store.day)
+        fake.fake = .convincing
+        fake.fakeKnown = true
+        fake.status = .inStore(since: store.day)
+        store.data.raw += [a, fake]
+        check(abs(store.seenStoreStockWorth - a.seen) < 0.01 && abs(store.seenStoreStockWorth - store.placeWorth.store) < 0.01,
+              "C7: the store stock on the tile is \(money(store.seenStoreStockWorth)), not the quote \(money(a.seen))")
+    }
+
+    /// C9: the refunds for missing shipments count as owed to the player. The deposits that the store holds count as owed.
+    private func auditOwedParts() {
+        fresh()
+        openTestStore()
+        let worth = store.seenNetWorth, owed = store.owedTotal, toYou = store.owedToPlayer
+        store.data.retail.missingShipments = [MissingShipment(name: "Test", noticeDay: store.day, refundDay: store.day + 14, refund: 80)]
+        check(abs(store.owedToPlayer - toYou - 80) < 0.01 && abs(store.seenNetWorth - worth - 80) < 0.01, "C9: a refund for a missing shipment is not owed to the player")
+        guard let print = prismatic.first else { return }
+        let order = SpecialOrder(customer: "Test", contactID: nil, print: print, slug: "prismatic-evolutions", price: 100, deposit: 30, dueDay: store.day + 7)
+        store.updateBusiness { $0.orders = [order] }
+        check(abs(store.seenNetWorth - worth - 50) < 0.01 && abs(store.owedTotal - owed - 30) < 0.01, "C9: a held deposit is not a liability")
+        // The refund day pays it: the owed part goes into cash, and the net worth stays.
+        let before = store.seenNetWorth
+        store.data.retail.missingShipments = []
+        store.addLedger(80, .wholesale, "Test refund")
+        check(abs(store.seenNetWorth - before) < 0.01, "C9: the refund changed the net worth when it came")
     }
 
     /// docs/71-financial-audit.md, Group A. Each part has the worked example of its row.

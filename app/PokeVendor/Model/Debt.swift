@@ -225,17 +225,32 @@ extension GameStore {
 
     var pawnedValue: Double { data.debt.pawns.reduce(0) { $0 + $1.market } }
 
-    /// Money that is the player's but not cash yet: auction payouts that are due, and the cash in vending machines.
+    /// Money that is the player's but not cash yet: auction payouts that are due, the cash in vending machines, and the
+    /// refunds for missing distributor shipments, which come on their day (docs/71-financial-audit.md, C9).
     var owedToPlayer: Double {
         data.auctionPayouts.reduce(0) { $0 + $1.amount } + data.machines.reduce(0) { $0 + $1.cashBox }
+            + data.retail.missingShipments.reduce(0) { $0 + $1.refund }
+    }
+
+    /// The vehicles at what they sell for: the car and every other vehicle, at the resale share, less the repair that each
+    /// needs. The loan on a vehicle is in `totalDebt` (docs/71-financial-audit.md, C2).
+    var vehiclesWorth: Double {
+        carSaleValue + data.life.vehicles.reduce(0) { $0 + vehicleSaleValue($1) }
+    }
+
+    /// The lease deposit, which the landlord gives back at a close with no buyout. It counts while the lease is in good
+    /// standing: the store stands, and its account is not in the red (docs/71-financial-audit.md, C2).
+    var leaseDepositHeld: Double {
+        guard let s = data.cardStore, businessCash >= 0 else { return 0 }
+        return s.deposit
     }
 
     /// Store credit the player holds at the game shops. It spends like cash there.
     var shopCreditTotal: Double { data.shops.values.reduce(0) { $0 + $1.credit } }
 
-    /// The bills the player owes now, apart from debt and tax: unpaid PSA orders, the distributor's net-30 bills, and the
-    /// store credit that customers hold at the player's store.
-    var billsOwed: Double { unpaidGradingTotal + payablesTotal + storeCreditOwed }
+    /// The bills the player owes now, apart from debt and tax: unpaid PSA orders, the distributor's net-30 bills, the
+    /// store credit that customers hold at the player's store, and the deposits that they paid ahead.
+    var billsOwed: Double { unpaidGradingTotal + payablesTotal + storeCreditOwed + counterDepositsOwed }
 
     /// Cash and stock, less every debt, bill, and tax that the player owes (docs/08-ui-direction.md, Finances).
     var netWorth: Double { netWorth(stock: marketValue) }
@@ -245,7 +260,7 @@ extension GameStore {
 
     private func netWorth(stock: Double) -> Double {
         personalCash + savingsTotal + businessCash + stock + pawnedValue + owedToPlayer + shopCreditTotal
-            - totalDebt - billsOwed - data.taxes.salesTaxOwed - data.taxes.incomeTaxOwed
+            + vehiclesWorth + leaseDepositHeld - totalDebt - billsOwed - data.taxes.salesTaxOwed - data.taxes.incomeTaxOwed
     }
 
     /// The installment payments of every open loan, for 4 weeks.

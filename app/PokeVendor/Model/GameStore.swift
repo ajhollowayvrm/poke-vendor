@@ -751,9 +751,13 @@ final class GameStore {
     }
 
     /// Everything that a Rip & Ship order holds for its buyer is booked as sold: it counts in no total of the player.
-    private static func soldToViewer(_ status: ItemStatus?) -> Bool {
-        if case .soldToViewer = status { return true }
-        return false
+    /// An item that sold from the storage unit and waits there to ship is booked as sold too: its cash is in already
+    /// (docs/71-financial-audit.md, C1).
+    static func soldToViewer(_ status: ItemStatus?) -> Bool {
+        switch status {
+        case .soldToViewer, .shipFromStorage: return true
+        default: return false
+        }
     }
 
     var marketValue: Double { memoized("marketValue") { computeMarketValue() } }
@@ -767,7 +771,7 @@ final class GameStore {
         func price(_ card: OwnedCard) -> Double { seen ? card.seen : card.market }
         return data.sealed.reduce(0) { Self.soldToViewer($1.status) ? $0 : $0 + price($1) }
             + data.raw.reduce(0) { Self.soldToViewer($1.status) ? $0 : $0 + price($1) }
-            + data.slabs.reduce(0) { $0 + price($1) }
+            + data.slabs.reduce(0) { Self.soldToViewer($1.status) ? $0 : $0 + price($1) }
             + data.bulk.reduce(0) { $1.shipOrder != nil ? $0 : $0 + $1.value }
             + lotsMarketValue
             + data.machines.reduce(0) { total, m in total + m.stock.reduce(0) { $0 + price($1.item) } }
@@ -775,8 +779,8 @@ final class GameStore {
 
     var paid: Double {
         data.sealed.reduce(0) { Self.soldToViewer($1.status) ? $0 : $0 + $1.paid }
-            + data.raw.reduce(0) { $0 + ($1.paid ?? 0) }
-            + data.slabs.reduce(0) { $0 + ($1.paid ?? 0) }
+            + data.raw.reduce(0) { Self.soldToViewer($1.status) ? $0 : $0 + ($1.paid ?? 0) }
+            + data.slabs.reduce(0) { Self.soldToViewer($1.status) ? $0 : $0 + ($1.paid ?? 0) }
             + data.openedPaid
             + lotsPaid
     }

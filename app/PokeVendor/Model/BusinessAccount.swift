@@ -130,6 +130,16 @@ extension GameStore {
         businessCash + storeStockWorth - payablesTotal - storeCreditOwed - (data.taxes.businessSalesTaxOwed ?? 0)
     }
 
+    /// The store's stock at the prices that the player sees, with the known fakes at $0. The Stock tile of the hub shows it
+    /// (docs/71-financial-audit.md, C7). `storeStockWorth` is the true price, for the model checks.
+    var seenStoreStockWorth: Double {
+        memoized("seenStoreStockWorth") {
+            data.raw.reduce(0) { Self.isInStore($1.status) ? $0 + $1.seen : $0 }
+                + data.slabs.reduce(0) { Self.isInStore($1.status) ? $0 + $1.seen : $0 }
+                + data.sealed.reduce(0) { Self.isInStore($1.status) ? $0 + seenPrice(of: $1) : $0 }
+        }
+    }
+
     /// The store's stock at market, for the Business tile.
     var storeStockWorth: Double {
         memoized("storeStockWorth") {

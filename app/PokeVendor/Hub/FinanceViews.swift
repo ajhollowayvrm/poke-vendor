@@ -10,8 +10,24 @@ struct PlaceWorth {
     var store: Double { floor + backRoomStore }
 }
 
+/// The parts of the player's own worth, and of the store's worth. They add up to the net worth of the hub, to the cent
+/// (docs/71-financial-audit.md, C4). Each card shows these parts.
+struct WorthParts {
+    var cash = 0.0, savings = 0.0, stock = PlaceWorth(), collection = 0.0, ownedToYou = 0.0, vehicles = 0.0
+    var debt = 0.0, incomeTax = 0.0, salesTax = 0.0, psa = 0.0
+    var personalOwe: Double { debt + incomeTax + salesTax + psa }
+    var personal: Double { cash + savings + stock.personal + collection + ownedToYou + vehicles - personalOwe }
+
+    var account = 0.0, leaseDeposit = 0.0
+    var payables = 0.0, credit = 0.0, storeSalesTax = 0.0, deposits = 0.0
+    var storeOwe: Double { payables + credit + storeSalesTax + deposits }
+    var store: Double { account + stock.store + leaseDeposit - storeOwe }
+}
+
 @MainActor
 extension GameStore {
+    /// What every place holds. A set-aside card that sits in the store counts there. A set-aside card at home counts in
+    /// the collection. An item that is sold and waits to ship counts nowhere (C1). Bulk, lots, and machine stock count too.
     var placeWorth: PlaceWorth {
         var w = PlaceWorth()
         func add(_ at: ItemPlacement, _ value: Double) {
@@ -25,9 +41,39 @@ extension GameStore {
                 } else { w.backRoomYours += value }
             }
         }
-        for c in data.raw + data.slabs where !c.inCollection && !c.isKnownFake { add(placement(of: c), c.seen) }
-        for s in data.sealed where !s.pc && !s.isKnownFake { add(placement(of: s), seenPrice(of: s)) }
+        for c in data.raw + data.slabs where !(c.inCollection && !Self.isInStore(c.status)) && !Self.soldToViewer(c.status) {
+            add(placement(of: c), c.seen)
+        }
+        for s in data.sealed where !s.pc && !Self.soldToViewer(s.status) { add(placement(of: s), seenPrice(of: s)) }
+        w.home += data.bulk.reduce(0) { $1.shipOrder != nil ? $0 : $0 + $1.value } + lotsMarketValue
+        for m in data.machines {
+            let stock = m.stock.reduce(0) { $0 + seenPrice(of: $1.item) }
+            if m.host != nil { w.away += stock } else { w.home += stock }
+        }
         return w
+    }
+
+    var worthParts: WorthParts {
+        var p = WorthParts()
+        let tax = data.taxes
+        let storeTax = min(max(0, tax.businessSalesTaxOwed ?? 0), tax.salesTaxOwed)
+        p.cash = personalCash
+        p.savings = savingsTotal
+        p.stock = placeWorth
+        p.collection = seenCollectionValue
+        p.ownedToYou = owedToPlayer + shopCreditTotal + pawnedValue
+        p.vehicles = vehiclesWorth
+        p.debt = totalDebt
+        p.incomeTax = tax.incomeTaxOwed
+        p.salesTax = tax.salesTaxOwed - storeTax
+        p.psa = unpaidGradingTotal
+        p.account = businessCash
+        p.leaseDeposit = leaseDepositHeld
+        p.payables = payablesTotal
+        p.credit = storeCreditOwed
+        p.storeSalesTax = storeTax
+        p.deposits = counterDepositsOwed
+        return p
     }
 }
 
@@ -96,48 +142,47 @@ struct PersonalMoneyCard: View {
     @Environment(GameStore.self) private var store
 
     var body: some View {
-        let w = store.placeWorth
-        let ownedToYou = store.owedToPlayer + store.shopCreditTotal + store.pawnedValue
-        let personalSalesTax = store.data.taxes.salesTaxOwed - (store.data.taxes.businessSalesTaxOwed ?? 0)
-        let owe = store.totalDebt + store.data.taxes.incomeTaxOwed + max(0, personalSalesTax) + store.unpaidGradingTotal
-        let total = store.personalCash + store.savingsTotal + w.personal + store.seenCollectionValue + ownedToYou - owe
+        let p = store.worthParts
+        let w = p.stock
         var stockParts = ["Home \(shortMoney(w.home))"]
         if w.unit >= 0.01 { stockParts.append("Unit \(shortMoney(w.unit))") }
         if w.backRoomYours >= 0.01 { stockParts.append("Back room \(shortMoney(w.backRoomYours))") }
         if w.away >= 0.01 { stockParts.append("Away \(shortMoney(w.away))") }
         var oweParts: [String] = []
-        if store.totalDebt >= 0.01 { oweParts.append("Debt \(shortMoney(store.totalDebt))") }
-        if store.data.taxes.incomeTaxOwed + max(0, personalSalesTax) >= 0.01 { oweParts.append("Taxes \(shortMoney(store.data.taxes.incomeTaxOwed + max(0, personalSalesTax)))") }
-        if store.unpaidGradingTotal >= 0.01 { oweParts.append("PSA \(shortMoney(store.unpaidGradingTotal))") }
-        return MoneyCard(title: store.hasBusinessAccount ? "YOUR NET WORTH" : "NET WORTH", total: total,
+        if p.debt >= 0.01 { oweParts.append("Debt \(shortMoney(p.debt))") }
+        if p.incomeTax + p.salesTax >= 0.01 { oweParts.append("Taxes \(shortMoney(p.incomeTax + p.salesTax))") }
+        if p.psa >= 0.01 { oweParts.append("PSA \(shortMoney(p.psa))") }
+        return MoneyCard(title: store.hasBusinessAccount ? "YOUR NET WORTH" : "NET WORTH", total: p.personal,
                          change: store.hasBusinessAccount ? nil : store.data.lastReport?.worthChange, rows: [
-            .init(title: "Cash", detail: "Checking", value: store.personalCash, route: .bank),
-            .init(title: "Savings", detail: "Bank savings and the HYSA", value: store.savingsTotal, route: .bank),
+            .init(title: "Cash", detail: "Checking", value: p.cash, route: .bank),
+            .init(title: "Savings", detail: "Bank savings and the HYSA", value: p.savings, route: .bank),
             .init(title: "Stock at market", detail: stockParts.joined(separator: " ·\u{00A0}"), value: w.personal, route: .inventory(.sealed)),
-            .init(title: "Collection", detail: "PC, sets, showcase", value: store.seenCollectionValue, route: .collection),
-            .init(title: "Owed to you", detail: "Payouts, machine cash, shop credit, pawns", value: ownedToYou),
-            .init(title: "You owe", detail: oweParts.joined(separator: " ·\u{00A0}"), value: -owe, route: .loans),
+            .init(title: "Collection", detail: "PC, sets, showcase", value: p.collection, route: .collection),
+            .init(title: "Vehicles", detail: "At what they sell for", value: p.vehicles, route: .car),
+            .init(title: "Owed to you", detail: "Payouts, refunds, machine cash, shop credit, pawns", value: p.ownedToYou),
+            .init(title: "You owe", detail: oweParts.joined(separator: " ·\u{00A0}"), value: -p.personalOwe, route: .loans),
         ])
     }
 }
 
-/// The store's money: the business account, the stock in the store, and what the store owes.
+/// The store's money: the business account, the stock in the store, the lease deposit, and what the store owes.
 struct StoreMoneyCard: View {
     @Environment(GameStore.self) private var store
 
     var body: some View {
-        let w = store.placeWorth
-        let salesTax = store.data.taxes.businessSalesTaxOwed ?? 0
-        let owe = store.payablesTotal + store.storeCreditOwed + salesTax
+        let p = store.worthParts
+        let w = p.stock
         var oweParts: [String] = []
-        if store.payablesTotal >= 0.01 { oweParts.append("Distributor \(shortMoney(store.payablesTotal))") }
-        if store.storeCreditOwed >= 0.01 { oweParts.append("Customer credit \(shortMoney(store.storeCreditOwed))") }
-        if salesTax >= 0.01 { oweParts.append("Sales tax \(shortMoney(salesTax))") }
-        return MoneyCard(title: "STORE WORTH", total: store.businessCash + w.store - owe, rows: [
-            .init(title: "Business account", detail: store.cardStore?.name ?? "", value: store.businessCash),
+        if p.payables >= 0.01 { oweParts.append("Distributor \(shortMoney(p.payables))") }
+        if p.credit >= 0.01 { oweParts.append("Customer credit \(shortMoney(p.credit))") }
+        if p.deposits >= 0.01 { oweParts.append("Deposits \(shortMoney(p.deposits))") }
+        if p.storeSalesTax >= 0.01 { oweParts.append("Sales tax \(shortMoney(p.storeSalesTax))") }
+        return MoneyCard(title: "STORE WORTH", total: p.store, rows: [
+            .init(title: "Business account", detail: store.cardStore?.name ?? "", value: p.account),
             .init(title: "Stock at market", detail: "Floor \(shortMoney(w.floor)) ·\u{00A0}Back room \(shortMoney(w.backRoomStore))",
                   value: w.store, route: .inventory(.sealed)),
-            .init(title: "The store owes", detail: oweParts.joined(separator: " ·\u{00A0}"), value: -owe),
+            .init(title: "Lease deposit", detail: "The landlord gives it back at a close", value: p.leaseDeposit),
+            .init(title: "The store owes", detail: oweParts.joined(separator: " ·\u{00A0}"), value: -p.storeOwe),
         ])
     }
 }

@@ -835,7 +835,7 @@ struct HubView: View {
         let cashSplit = store.hasBusinessAccount
             ? "You \(shortMoney(store.personalCash)) ·\u{00A0}Biz \(shortMoney(store.businessCash))"
             : store.savingsTotal >= 0.01 ? "Saved \(shortMoney(store.savingsTotal))" : "Checking"
-        let stockSplit = store.cardStore != nil ? "Store \(shortMoney(store.storeStockWorth))" : "PC \(shortMoney(store.seenCollectionValue))"
+        let stockSplit = store.cardStore != nil ? "Store \(shortMoney(store.seenStoreStockWorth))" : "PC \(shortMoney(store.seenCollectionValue))"
         return VStack(spacing: 8) {
             // The net worth gets the full width, and cash and stock share a row: the amounts grow with a store.
             Tile(label: "Net worth", value: value("Net worth"),
