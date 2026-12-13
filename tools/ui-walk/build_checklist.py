@@ -216,6 +216,7 @@ RECIPES = [
     ("Hub/GettingAroundView.swift", "Scrap your \\(kind", dict(launch=["-uifx", "rich", "-uistate", "brokenmoped", "-uiroute", "car"], steps=["tap:~Scrap"])),
     ("Hub/CardStoreView.swift", '"Close the store?"', dict(launch=["-uifx", "store", "-uistate", "offer", "-uiroute", "cardStore"], steps=["tap:Leave"])),
     ("Hub/CardStoreView.swift", '"Where do these go?"', dict(launch=["-uifx", "store", "-uistate", "mixedstock", "-uiroute", "cardStore"], steps=["tap:Shelves", "tap:~List all"])),
+    ("Hub/CardStoreView.swift", "$gradeRequest", dict(launch=["-uifx", "store", "-uiroute", "cardStore"], steps=["tap:Shelves", "tap:Select", "tap:shelfPickAll", "tap:~Grade"], wait=4, expect="Submit")),
     ("Hub/CardStoreView.swift", "store.breakTitle(breakable)", dict(launch=["-uifx", "store", "-uiroute", "cardStore"], steps=["tap:Shelves", "tap:Select", "tap:shelfPickAll", "tap:~Break"])),
     ("Hub/CardStoreView.swift", '"Close today and lock up?"', dict(launch=["-uifx", "store", "-uistate", "shift", "-uiday", "0", "-uiroute", "cardStore"], steps=["tap:Staff", "tap:Monday open"])),
     ("Hub/HubView.swift", "store.pendingDecision?.kind.title", dict(launch=["-uifx", "store", "-uistate", "decision"], steps=["tap:*If you wait"])),

@@ -27,6 +27,10 @@ struct CardStoreView: View {
     @State private var selectingShelf = false
     @State private var shelfPick: Set<UUID> = []
     @State private var shelfKind: ShelfKind = .all
+    /// The order of the singles and slabs on the shelves. "PSA 10 price" puts the best grading candidates first.
+    @AppStorage("shelfSort") private var shelfSort: ShelfSort = .price
+    /// Raw singles picked on the shelves to send to a grader.
+    @State private var gradeRequest: GradeRequest?
     @State private var confirmShelfBreak = false
     /// List all online picked both raw singles and slabs: the player picks the channels.
     @State private var listAllMixed: Set<UUID>?
@@ -34,6 +38,7 @@ struct CardStoreView: View {
     @State private var seed = Balance.accountSeeds[1]
 
     enum ShelfKind: String, CaseIterable { case all = "All", singles = "Singles", slabs = "Slabs", sealed = "Sealed" }
+    enum ShelfSort: String, CaseIterable { case price = "Shelf price", psa10 = "PSA 10 price" }
 
     var body: some View {
         ScrollView {
@@ -112,6 +117,7 @@ struct CardStoreView: View {
         #endif
         .sheet(item: $onlineSheet) { SellSheet(ids: $0.ids, startAll: $0.startAll, alsoOnline: true, startChannel: $0.channel, splitRawSlabs: $0.split) }
         .sheet(item: $caseRequest) { CaseOpenSheet(source: $0.source, onDone: { _ in }) }
+        .sheet(item: $gradeRequest) { GradeSheet(ids: $0.ids, fromStore: true) }
         .confirmationDialog("Sign the lease?", isPresented: Binding(isPresent: $signing),
                             titleVisibility: .visible, presenting: signing) { location in
             Button("Sign for \(money(location.upfront(term: term) - (withInvestor ? store.investorMoney(location) : 0) + seed))") {
@@ -428,19 +434,53 @@ struct CardStoreView: View {
             if selectingShelf { shelfActions(items) }
             onlineBox(items, stock: stock.cards)
             let keys = shelfStackKeys(stock)
-            let cards = items.filter { $0.kind == .card }
+            // The PSA 10 price of each raw single, read one time for the sort and the rows.
+            let tens = shelfSort == .psa10 ? psa10Prices(stock.cards) : [:]
+            let cards = sortedShelfCards(items.filter { $0.kind == .card }, tens: tens)
             let groups = SetLibrary.grouped(items.filter { $0.kind == .sealed }, by: { $0.setSlug })
-            FoldAllButton(list: "store", keys: (cards.isEmpty ? [] : [FoldKey.title("In the cases")]) + groups.map { FoldKey.set($0.slug) })
+            HStack {
+                if !cards.isEmpty {
+                    Menu {
+                        Picker("Sort", selection: $shelfSort) {
+                            ForEach(ShelfSort.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                        }
+                    } label: {
+                        Label("Sort: \(shelfSort.rawValue)", systemImage: "arrow.up.arrow.down")
+                            .font(.caption.weight(.semibold))
+                    }
+                    .tapTarget()
+                }
+                FoldAllButton(list: "store", keys: (cards.isEmpty ? [] : [FoldKey.title("In the cases")]) + groups.map { FoldKey.set($0.slug) })
+            }
             if !cards.isEmpty {
                 TitledGroup(title: "In the cases", count: cards.count, list: "store") {
-                    ForEach(stacks(cards, key: { keys[$0.id] ?? $0.id.uuidString })) { stockRow($0) }
+                    ForEach(stacks(cards, key: { keys[$0.id] ?? $0.id.uuidString })) { stockRow($0, ten: tens[$0.items[0].id]) }
                 }
             }
             ForEach(groups, id: \.slug) { group in
                 SetGroup(slug: group.slug, count: group.items.count, list: "store") {
-                    ForEach(stacks(group.items, key: { keys[$0.id] ?? $0.id.uuidString })) { stockRow($0) }
+                    ForEach(stacks(group.items, key: { keys[$0.id] ?? $0.id.uuidString })) { stockRow($0, ten: nil) }
                 }
             }
+        }
+    }
+
+    /// The PSA 10 price of each raw single on the shelves. A slab and a card with no PSA 10 price have no entry.
+    private func psa10Prices(_ cards: [OwnedCard]) -> [UUID: Double] {
+        var out: [UUID: Double] = [:]
+        for card in cards where card.grade == nil {
+            if let ten = card.scoped({ Quotes.price(of: $0, graded: "psa10") }) { out[card.id] = ten }
+        }
+        return out
+    }
+
+    /// The singles and slabs in the order of the sort. By PSA 10 price, a raw single with the dearest PSA 10 comes
+    /// first. Slabs and singles with no PSA 10 price follow, by market price.
+    private func sortedShelfCards(_ cards: [ShowItem], tens: [UUID: Double]) -> [ShowItem] {
+        guard shelfSort == .psa10 else { return cards }
+        return cards.sorted { a, b in
+            let x = tens[a.id] ?? -1, y = tens[b.id] ?? -1
+            return x != y ? x > y : a.quoted > b.quoted
         }
     }
 
@@ -532,6 +572,19 @@ struct CardStoreView: View {
                 .buttonStyle(.borderedTap)
                 .disabled(slabs.isEmpty)
             }
+            // Raw singles go to a grader from here. They come off the shelf when the order goes.
+            let gradable = Set(store.data.raw.filter { ids.contains($0.id) && store.shelfGradable($0) }.map(\.id))
+            if !picked.filter({ $0.kind == .card && !$0.graded }).isEmpty {
+                Button { gradeRequest = GradeRequest(ids: gradable) } label: {
+                    Text("Grade \(gradable.count)").lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedTap)
+                .disabled(gradable.isEmpty)
+                if gradable.count < picked.filter({ $0.kind == .card && !$0.graded }).count {
+                    Text("A single with an online listing cannot go to a grader. Remove the listing first.")
+                        .font(.caption).foregroundStyle(Theme.muted)
+                }
+            }
             // A sealed product on the shelf breaks into loose packs (docs/38-loose-packs-and-straight-buys.md).
             let products = store.data.sealed.filter { ids.contains($0.id) && !$0.isLoosePack }
             if !products.isEmpty {
@@ -611,7 +664,7 @@ struct CardStoreView: View {
         return out
     }
 
-    @ViewBuilder private func stockRow(_ stack: ItemStack<ShowItem>) -> some View {
+    @ViewBuilder private func stockRow(_ stack: ItemStack<ShowItem>, ten: Double?) -> some View {
         let item = stack.items[0]
         if selectingShelf {
             let on = stack.ids.isSubset(of: shelfPick)
@@ -622,22 +675,26 @@ struct CardStoreView: View {
                     Image(systemName: on ? "checkmark.circle.fill" : "circle").foregroundStyle(on ? Theme.cyan : Theme.muted)
                     ItemLine(item: item, storeTag: false, count: stack.items.count)
                     Spacer()
-                    priceColumn(item, count: stack.items.count)
+                    priceColumn(item, count: stack.items.count, ten: ten)
                 }
                 .padding(.vertical, 4)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
         } else {
-            plainStockRow(stack)
+            plainStockRow(stack, ten: ten)
         }
     }
 
     /// The shelf price and the market price of one copy. A stack says "each".
-    private func priceColumn(_ item: ShowItem, count: Int) -> some View {
+    private func priceColumn(_ item: ShowItem, count: Int, ten: Double? = nil) -> some View {
         VStack(alignment: .trailing, spacing: 2) {
             Text(money(store.storePrice(item: item))).font(.subheadline.monospaced())
             Text((count > 1 ? "each ·\u{00A0}" : "") + "mkt \(quoteText(item.quoted, spread: store.quoteSpread(ofItem: item.id)))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
+            // With the PSA 10 sort, the row shows the number that sets its place.
+            if let ten {
+                Text("PSA 10 \(money(ten))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.cyan)
+            }
             if let listing = store.onlineListing(of: item.id) {
                 Text("also \(listing.channel.rawValue) \(money(listing.price))")
                     .font(.caption2.monospacedDigit())
@@ -646,13 +703,13 @@ struct CardStoreView: View {
         }
     }
 
-    private func plainStockRow(_ stack: ItemStack<ShowItem>) -> some View {
+    private func plainStockRow(_ stack: ItemStack<ShowItem>, ten: Double?) -> some View {
         let item = stack.items[0]
         let ids = stack.items.map(\.id)
         return HStack(spacing: 10) {
             ItemLine(item: item, storeTag: false, count: ids.count)
             Spacer()
-            priceColumn(item, count: ids.count)
+            priceColumn(item, count: ids.count, ten: ten)
             Menu {
                 // A showcase card has its showcase price, and it sells at the store only.
                 if item.graded, !item.showcase {

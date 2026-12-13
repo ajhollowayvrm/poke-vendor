@@ -164,6 +164,7 @@ final class GameTests {
         timed("uiActions", uiActions)
         timed("uiDensity", uiDensity)
         timed("uiNames", uiNames)
+        timed("shelfGrading", shelfGrading)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
         print("TEST TIMES (ms/checks): " + times.joined(separator: ", "))
@@ -3470,7 +3471,6 @@ final class GameTests {
         check(quiet.tileBadge.count == 3 && quiet.tileBadge.muted && quiet.endDayChip == nil, "a list with nothing to answer shows a wrong badge")
         check(quiet.alertText == nil, "the hub shows an Inbox alert with nothing to answer")
         // Listings that end on one day in two tabs make two rows, one for each tab.
-        let rowsBefore = store.inboxItems().filter { $0.id.hasPrefix("listings-") }.count
         let endsSoon = Listing(channel: .ebay, price: 10, dayListed: store.day - Balance.listingDays + 2, insured: false)
         var soonBox = SealedItem(setSlug: "prismatic-evolutions", name: "Soon box", packs: 9, paid: 10, acquired: .now, source: "Test")
         soonBox.status = .listed(endsSoon)
@@ -3499,6 +3499,52 @@ final class GameTests {
 
     /// The Upgrades badge counts what the player can buy. The wages alert has one button that moves the missing money
     /// in. The Go row and the poll row say their state.
+    /// Raw singles go from the store shelf to a grader. A failed order leaves every card on the shelf.
+    private func shelfGrading() {
+        fresh()
+        openTestStore()
+        for print in prismatic.prefix(3) { store.addTestCard(print) }
+        let ids = Array(store.data.raw.suffix(3).map(\.id))
+        _ = store.stockStore(Set(ids))
+        check(ids.allSatisfy { id in store.card(id).map { GameStore.isInStore($0.status) && store.shelfGradable($0) } ?? false },
+              "shelf grading: a stocked raw single is not gradable from the shelf")
+        // A single with an online listing stays out of the order.
+        if let i = store.data.raw.firstIndex(where: { $0.id == ids[2] }) {
+            store.data.raw[i].onlineListing = Listing(channel: .ebay, price: 10, dayListed: store.day, insured: false)
+            check(!store.shelfGradable(store.data.raw[i]), "shelf grading: a single with an online listing is gradable")
+        }
+        let psa = Balance.gradingTiers[.psa] ?? []
+        // A level that needs more cards than the order has: nothing moves.
+        if let bulk = psa.first(where: { $0.minCards > 2 }) {
+            store.submitFromStore(Set(ids), to: .psa, tier: bulk)
+            check(ids.allSatisfy { id in store.card(id).map { GameStore.isInStore($0.status) } ?? false },
+                  "shelf grading: a failed order took cards off the shelf")
+        }
+        // A grader that takes the fee now, with no money: nothing moves.
+        if let cgc = (Balance.gradingTiers[.cgc] ?? []).first(where: { $0.minCards <= 2 }) {
+            let cash = store.data.cash
+            store.data.cash = 0
+            if !store.canPay(store.gradingFee(cgc, .cgc) * 2, from: store.gradingAccount) {
+                store.submitFromStore(Set(ids), to: .cgc, tier: cgc)
+                check(ids.allSatisfy { id in store.card(id).map { GameStore.isInStore($0.status) } ?? false },
+                      "shelf grading: an order with no money took cards off the shelf")
+            }
+            store.data.cash = cash
+        }
+        // PSA bills on return: the two free singles go, and the listed one stays on the shelf.
+        guard let tier = psa.first(where: { $0.minCards <= 2 }) else { return check(false, "shelf grading: no PSA level for 2 cards") }
+        let bills = store.data.gradingBills.count
+        store.submitFromStore(Set(ids), to: .psa, tier: tier)
+        let sent = ids.prefix(2).allSatisfy { id in
+            if case .atGrader? = store.card(id)?.status { return true }
+            return false
+        }
+        check(sent, "shelf grading: the shelf singles did not go to the grader")
+        check(store.card(ids[2]).map { GameStore.isInStore($0.status) } ?? false, "shelf grading: the listed single left the shelf")
+        check(store.data.gradingBills.count == bills + 1, "shelf grading: PSA made no bill for the order")
+        check(!store.storeStock.cards.contains { ids.prefix(2).contains($0.id) }, "shelf grading: a graded single still counts as shelf stock")
+    }
+
     private func uiHomes() {
         fresh()
         // The Upgrades badge: it counts an upgrade that costs less than the cash, and drops it with no cash.

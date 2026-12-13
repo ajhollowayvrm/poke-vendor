@@ -658,6 +658,24 @@ extension GameStore {
     }
 
     /// Takes items off the shelves. They are in hand at once.
+    /// True for a raw card on the store shelf that can go to a grader: it is not listed online, and the staff can find it.
+    func shelfGradable(_ card: OwnedCard) -> Bool {
+        card.grade == nil && Self.isInStore(card.status) && card.onlineListing == nil && !card.isMissing
+    }
+
+    /// Sends raw cards from the store shelf to a grader. The checks of `submit` run first, so a failed order leaves
+    /// every card on the shelf. Then the cards come off the shelf and go to the grader.
+    func submitFromStore(_ ids: Set<UUID>, to company: GradingCompany, tier: GradingTier) {
+        let shelf = Set(data.raw.filter { ids.contains($0.id) && shelfGradable($0) }.map(\.id))
+        let free = data.raw.filter { ids.contains($0.id) && Self.gradable($0.status) }.count
+        let count = shelf.count + free
+        guard count > 0, count >= tier.minCards else { return }
+        let fee = gradingFee(tier, company) * Double(count)
+        if !company.billsOnReturn, !canPay(fee, from: gradingAccount) { return }
+        takeBackFromStore(shelf)
+        submit(ids, to: company, tier: tier)
+    }
+
     func takeBackFromStore(_ ids: Set<UUID>) {
         cancelHolds(ids)
         // A missing item is not on the shelf: the staff cannot find it (Model/StoreStaff.swift).

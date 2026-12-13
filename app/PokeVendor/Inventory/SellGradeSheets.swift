@@ -421,8 +421,12 @@ struct GradeSheet: View {
 
     /// `bulk`: the grading box can go as a Value Bulk order, so the sheet opens on Value Bulk. Otherwise it opens on PSA Regular: a
     /// selection is not a Value Bulk order unless the player picks it.
-    init(ids: Set<UUID>, bulk: Bool = false) {
+    /// `fromStore`: the cards can be on the store shelf. They come off the shelf when the order goes.
+    let fromStore: Bool
+
+    init(ids: Set<UUID>, bulk: Bool = false, fromStore: Bool = false) {
         self.ids = ids
+        self.fromStore = fromStore
         let tiers = Balance.gradingTiers[.psa] ?? []
         let start = bulk ? tiers.firstIndex { $0.minCards > 1 } : tiers.firstIndex { $0.name == GradingTier.psaStandard.name }
         _tierIndex = State(initialValue: start ?? 0)
@@ -433,7 +437,7 @@ struct GradeSheet: View {
 
     var body: some View {
         let resubmit = !slabs.isEmpty
-        let cards = resubmit ? slabs : store.data.raw.filter { ids.contains($0.id) && GameStore.gradable($0.status) }
+        let cards = resubmit ? slabs : store.data.raw.filter { ids.contains($0.id) && (GameStore.gradable($0.status) || (fromStore && store.shelfGradable($0))) }
         let tiers = Balance.gradingTiers[company] ?? []
         let tier = tiers[min(tierIndex, tiers.count - 1)]
         // The PSA membership lowers the fee and the turnaround.
@@ -566,6 +570,8 @@ struct GradeSheet: View {
                     Button("Submit") {
                         if resubmit {
                             store.resubmit(Set(cards.map(\.id)), to: company, tier: tier)
+                        } else if fromStore {
+                            store.submitFromStore(Set(cards.map(\.id)), to: company, tier: tier)
                         } else {
                             store.submit(Set(cards.map(\.id)), to: company, tier: tier)
                         }

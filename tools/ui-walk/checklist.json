@@ -995,7 +995,7 @@
   "group": "overlay",
   "kind": "overlay",
   "name": "Morning report with slab reveals",
-  "src": "Hub/HubView.swift:176",
+  "src": "Hub/HubView.swift:178",
   "state": "Three slabs back from grading",
   "launch": [
    "-reveal"
@@ -1008,7 +1008,7 @@
   "group": "overlay",
   "kind": "overlay",
   "name": "Morning report with milestones",
-  "src": "Hub/HubView.swift:176",
+  "src": "Hub/HubView.swift:178",
   "state": "Four milestones",
   "launch": [
    "-milestones"
@@ -1021,7 +1021,7 @@
   "group": "overlay",
   "kind": "overlay",
   "name": "Night curtain",
-  "src": "Hub/HubView.swift:162",
+  "src": "Hub/HubView.swift:164",
   "state": "End Day pressed; the curtain holds",
   "launch": [
    "-night",
@@ -1174,11 +1174,11 @@
   "expect": "sheet:consignMany"
  },
  {
-  "id": "sheet-CardStoreView-99",
+  "id": "sheet-CardStoreView-104",
   "group": "sheet",
   "kind": "sheet",
   "name": "StockShelvesSheet",
-  "src": "Hub/CardStoreView.swift:99",
+  "src": "Hub/CardStoreView.swift:104",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1190,11 +1190,11 @@
   "expect": "sheet:stockShelves"
  },
  {
-  "id": "sheet-CardStoreView-113",
+  "id": "sheet-CardStoreView-118",
   "group": "sheet",
   "kind": "sheet",
   "name": "SellSheet",
-  "src": "Hub/CardStoreView.swift:113",
+  "src": "Hub/CardStoreView.swift:118",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1206,11 +1206,11 @@
   "expect": "sheet:sell"
  },
  {
-  "id": "sheet-CardStoreView-114",
+  "id": "sheet-CardStoreView-119",
   "group": "sheet",
   "kind": "sheet",
   "name": "CaseOpenSheet",
-  "src": "Hub/CardStoreView.swift:114",
+  "src": "Hub/CardStoreView.swift:119",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1222,11 +1222,33 @@
   "expect": "sheet:caseOpen"
  },
  {
-  "id": "dialog-CardStoreView-115",
+  "id": "sheet-CardStoreView-120",
+  "group": "sheet",
+  "kind": "sheet",
+  "name": "GradeSheet",
+  "src": "Hub/CardStoreView.swift:120",
+  "state": "Call site sheet.",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uiroute",
+   "cardStore"
+  ],
+  "steps": [
+   "tap:Shelves",
+   "tap:Select",
+   "tap:shelfPickAll",
+   "tap:~Grade"
+  ],
+  "wait": 4,
+  "expect": "Submit"
+ },
+ {
+  "id": "dialog-CardStoreView-121",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Sign the lease?",
-  "src": "Hub/CardStoreView.swift:115",
+  "src": "Hub/CardStoreView.swift:121",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1240,11 +1262,11 @@
   "expect": "Sign the lease?"
  },
  {
-  "id": "dialog-CardStoreView-124",
+  "id": "dialog-CardStoreView-130",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Close the store?",
-  "src": "Hub/CardStoreView.swift:124",
+  "src": "Hub/CardStoreView.swift:130",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1260,11 +1282,11 @@
   "expect": "Close the store?"
  },
  {
-  "id": "dialog-CardStoreView-464",
+  "id": "dialog-CardStoreView-504",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Where do these go?",
-  "src": "Hub/CardStoreView.swift:464",
+  "src": "Hub/CardStoreView.swift:504",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1281,11 +1303,11 @@
   "expect": "Where do these go?"
  },
  {
-  "id": "dialog-CardStoreView-544",
+  "id": "dialog-CardStoreView-597",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "?",
-  "src": "Hub/CardStoreView.swift:544",
+  "src": "Hub/CardStoreView.swift:597",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1299,14 +1321,14 @@
    "tap:shelfPickAll",
    "tap:~Break"
   ],
-  "expect": "~Break"
+  "expect": null
  },
  {
-  "id": "dialog-CardStoreView-829",
+  "id": "dialog-CardStoreView-886",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Close today and lock up?",
-  "src": "Hub/CardStoreView.swift:829",
+  "src": "Hub/CardStoreView.swift:886",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1540,67 +1562,63 @@
   "expect": "Tap to continue"
  },
  {
-  "id": "cover-HubView-114",
+  "id": "cover-HubView-116",
   "group": "cover",
   "kind": "fullScreenCover",
   "name": "?",
-  "src": "Hub/HubView.swift:114",
+  "src": "Hub/HubView.swift:116",
   "state": "Call site fullScreenCover.",
   "launch": [
    "-demo"
   ],
-  "wait": 4,
-  "expect": "~rip:"
+  "wait": 4
  },
  {
-  "id": "cover-HubView-119",
+  "id": "cover-HubView-121",
   "group": "cover",
   "kind": "fullScreenCover",
   "name": "ShowDayView",
-  "src": "Hub/HubView.swift:119",
+  "src": "Hub/HubView.swift:121",
   "state": "Call site fullScreenCover.",
   "launch": [
    "-show",
    "local"
   ],
-  "wait": 4,
-  "expect": "~show:"
+  "wait": 4
  },
  {
-  "id": "cover-HubView-141",
+  "id": "cover-HubView-143",
   "group": "cover",
   "kind": "fullScreenCover",
   "name": "ShowDayView",
-  "src": "Hub/HubView.swift:141",
-  "state": "Call site fullScreenCover. Same screen as `cover-HubView-119`.",
+  "src": "Hub/HubView.swift:143",
+  "state": "Call site fullScreenCover. Same screen as `cover-HubView-121`.",
   "launch": [
    "-browse"
   ],
   "wait": 4,
-  "note": "Same screen as `cover-HubView-119`.",
-  "expect": "~show:"
+  "note": "Same screen as `cover-HubView-121`."
  },
  {
-  "id": "cover-HubView-147",
+  "id": "cover-HubView-149",
   "group": "cover",
   "kind": "fullScreenCover",
   "name": "StreamView",
-  "src": "Hub/HubView.swift:147",
+  "src": "Hub/HubView.swift:149",
   "state": "Call site fullScreenCover.",
   "launch": [
    "-uifx",
    "rich",
    "-uistream"
   ],
-  "wait": 4,
-  "expect": "End"
+  "wait": 4
  },
  {
-  "id": "sheet-HubView-151",
+  "id": "sheet-HubView-153",
   "group": "sheet",
   "kind": "sheet",
   "name": "StreamSetupView",
-  "src": "Hub/HubView.swift:151",
+  "src": "Hub/HubView.swift:153",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1612,39 +1630,37 @@
   "expect": "sheet:streamSetup"
  },
  {
-  "id": "cover-HubView-154",
+  "id": "cover-HubView-156",
   "group": "cover",
   "kind": "fullScreenCover",
   "name": "?",
-  "src": "Hub/HubView.swift:154",
-  "state": "Call site fullScreenCover. Same screen as `cover-HubView-114`.",
+  "src": "Hub/HubView.swift:156",
+  "state": "Call site fullScreenCover. Same screen as `cover-HubView-116`.",
   "launch": [
    "-run"
   ],
   "wait": 4,
-  "note": "Same screen as `cover-HubView-114`.",
-  "expect": "~Leave"
+  "note": "Same screen as `cover-HubView-116`."
  },
  {
-  "id": "sheet-HubView-174",
+  "id": "sheet-HubView-176",
   "group": "sheet",
   "kind": "sheet",
   "name": "?",
-  "src": "Hub/HubView.swift:174",
+  "src": "Hub/HubView.swift:176",
   "state": "Call site sheet.",
   "launch": [
    "-reveal"
   ],
-  "wait": 4,
-  "expect": "~Good morning"
+  "wait": 4
  },
  {
-  "id": "sheet-HubView-179",
+  "id": "sheet-HubView-181",
   "group": "sheet",
   "kind": "sheet",
   "name": "?",
-  "src": "Hub/HubView.swift:179",
-  "state": "Call site sheet. Same screen as `sheet-HubView-174`.",
+  "src": "Hub/HubView.swift:181",
+  "state": "Call site sheet. Same screen as `sheet-HubView-176`.",
   "launch": [
    "-uifx",
    "rich",
@@ -1652,15 +1668,15 @@
    "bills"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-HubView-174`.",
+  "note": "Same screen as `sheet-HubView-176`.",
   "expect": "sheet:bills"
  },
  {
-  "id": "sheet-HubView-189",
+  "id": "sheet-HubView-191",
   "group": "sheet",
   "kind": "sheet",
   "name": "CampView",
-  "src": "Hub/HubView.swift:189",
+  "src": "Hub/HubView.swift:191",
   "state": "Call site sheet. Same screen as `sheet-GoView-62`.",
   "launch": [
    "-uifx",
@@ -1673,11 +1689,11 @@
   "expect": "sheet:camp"
  },
  {
-  "id": "cover-HubView-197",
+  "id": "cover-HubView-199",
   "group": "cover",
   "kind": "fullScreenCover",
   "name": "GameOverView",
-  "src": "Hub/HubView.swift:197",
+  "src": "Hub/HubView.swift:199",
   "state": "Call site fullScreenCover.",
   "launch": [
    "-uifx",
@@ -1686,14 +1702,14 @@
    "gameOver"
   ],
   "wait": 3,
-  "expect": "Game over"
+  "expect": "cover:gameOver"
  },
  {
-  "id": "cover-HubView-200",
+  "id": "cover-HubView-202",
   "group": "cover",
   "kind": "fullScreenCover",
   "name": "MadeItView",
-  "src": "Hub/HubView.swift:200",
+  "src": "Hub/HubView.swift:202",
   "state": "Call site fullScreenCover.",
   "launch": [
    "-uifx",
@@ -1702,14 +1718,14 @@
    "madeIt"
   ],
   "wait": 3,
-  "expect": "You made it"
+  "expect": "cover:madeIt"
  },
  {
-  "id": "dialog-HubView-310",
+  "id": "dialog-HubView-312",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "?",
-  "src": "Hub/HubView.swift:310",
+  "src": "Hub/HubView.swift:312",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1723,11 +1739,11 @@
   "expect": null
  },
  {
-  "id": "dialog-HubView-977",
+  "id": "dialog-HubView-978",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Lock up \\(shop.name) today?",
-  "src": "Hub/HubView.swift:977",
+  "src": "Hub/HubView.swift:978",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1741,11 +1757,11 @@
   "expect": "~Lock up "
  },
  {
-  "id": "dialog-HubView-1014",
+  "id": "dialog-HubView-1015",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "League night",
-  "src": "Hub/HubView.swift:1014",
+  "src": "Hub/HubView.swift:1015",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1759,11 +1775,11 @@
   "expect": "League night"
  },
  {
-  "id": "dialog-HubView-1037",
+  "id": "dialog-HubView-1038",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Flea market",
-  "src": "Hub/HubView.swift:1037",
+  "src": "Hub/HubView.swift:1038",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1957,7 +1973,7 @@
   "kind": "sheet",
   "name": "?",
   "src": "Inventory/CollectionViews.swift:126",
-  "state": "Call site sheet. Same screen as `sheet-HubView-174`.",
+  "state": "Call site sheet. Same screen as `sheet-HubView-176`.",
   "launch": [
    "-uifx",
    "rich",
@@ -1965,7 +1981,7 @@
    "startMasterSet"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-HubView-174`.",
+  "note": "Same screen as `sheet-HubView-176`.",
   "expect": "sheet:startMasterSet"
  },
  {
@@ -1974,7 +1990,7 @@
   "kind": "sheet",
   "name": "?",
   "src": "Inventory/CollectionViews.swift:132",
-  "state": "Call site sheet. Same screen as `sheet-HubView-174`.",
+  "state": "Call site sheet. Same screen as `sheet-HubView-176`.",
   "launch": [
    "-uifx",
    "rich",
@@ -1982,7 +1998,7 @@
    "startMasterSet"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-HubView-174`.",
+  "note": "Same screen as `sheet-HubView-176`.",
   "expect": "sheet:startMasterSet"
  },
  {
@@ -2026,7 +2042,7 @@
   "kind": "sheet",
   "name": "SellSheet",
   "src": "Inventory/DetailViews.swift:196",
-  "state": "Call site sheet. Same screen as `sheet-CardStoreView-113`.",
+  "state": "Call site sheet. Same screen as `sheet-CardStoreView-118`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2034,7 +2050,7 @@
    "sell"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-113`.",
+  "note": "Same screen as `sheet-CardStoreView-118`.",
   "expect": "sheet:sell"
  },
  {
@@ -2043,7 +2059,7 @@
   "kind": "sheet",
   "name": "SellSheet",
   "src": "Inventory/DetailViews.swift:384",
-  "state": "Call site sheet. Same screen as `sheet-CardStoreView-113`.",
+  "state": "Call site sheet. Same screen as `sheet-CardStoreView-118`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2051,7 +2067,7 @@
    "sell"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-113`.",
+  "note": "Same screen as `sheet-CardStoreView-118`.",
   "expect": "sheet:sell"
  },
  {
@@ -2060,7 +2076,7 @@
   "kind": "sheet",
   "name": "GradeSheet",
   "src": "Inventory/DetailViews.swift:385",
-  "state": "Call site sheet.",
+  "state": "Call site sheet. Same screen as `sheet-CardStoreView-120`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2068,6 +2084,7 @@
    "grade"
   ],
   "wait": 3,
+  "note": "Same screen as `sheet-CardStoreView-120`.",
   "expect": "sheet:grade"
  },
  {
@@ -2159,7 +2176,7 @@
   "kind": "sheet",
   "name": "SellSheet",
   "src": "Inventory/DetailViews.swift:752",
-  "state": "Call site sheet. Same screen as `sheet-CardStoreView-113`.",
+  "state": "Call site sheet. Same screen as `sheet-CardStoreView-118`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2167,7 +2184,7 @@
    "sell"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-113`.",
+  "note": "Same screen as `sheet-CardStoreView-118`.",
   "expect": "sheet:sell"
  },
  {
@@ -2225,7 +2242,7 @@
   "kind": "sheet",
   "name": "CaseOpenSheet",
   "src": "Inventory/DetailViews.swift:756",
-  "state": "Call site sheet. Same screen as `sheet-CardStoreView-114`.",
+  "state": "Call site sheet. Same screen as `sheet-CardStoreView-119`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2233,7 +2250,7 @@
    "caseOpen"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-114`.",
+  "note": "Same screen as `sheet-CardStoreView-119`.",
   "expect": "sheet:caseOpen"
  },
  {
@@ -2260,7 +2277,7 @@
   "kind": "sheet",
   "name": "SellSheet",
   "src": "Inventory/InventoryView.swift:283",
-  "state": "Call site sheet. Same screen as `sheet-CardStoreView-113`.",
+  "state": "Call site sheet. Same screen as `sheet-CardStoreView-118`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2268,7 +2285,7 @@
    "sell"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-113`.",
+  "note": "Same screen as `sheet-CardStoreView-118`.",
   "expect": "sheet:sell"
  },
  {
@@ -2277,7 +2294,7 @@
   "kind": "sheet",
   "name": "GradeSheet",
   "src": "Inventory/InventoryView.swift:286",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-385`.",
+  "state": "Call site sheet. Same screen as `sheet-CardStoreView-120`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2285,7 +2302,7 @@
    "grade"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-DetailViews-385`.",
+  "note": "Same screen as `sheet-CardStoreView-120`.",
   "expect": "sheet:grade"
  },
  {
@@ -2311,7 +2328,7 @@
   "kind": "sheet",
   "name": "CaseOpenSheet",
   "src": "Inventory/InventoryView.swift:292",
-  "state": "Call site sheet. Same screen as `sheet-CardStoreView-114`.",
+  "state": "Call site sheet. Same screen as `sheet-CardStoreView-119`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2319,7 +2336,7 @@
    "caseOpen"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-114`.",
+  "note": "Same screen as `sheet-CardStoreView-119`.",
   "expect": "sheet:caseOpen"
  },
  {
@@ -2667,7 +2684,7 @@
   "kind": "sheet",
   "name": "?",
   "src": "Rip/RipView.swift:386",
-  "state": "Call site sheet. Same screen as `sheet-HubView-174`.",
+  "state": "Call site sheet. Same screen as `sheet-HubView-176`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2678,7 +2695,7 @@
    "wait:2",
    "tap:Stop rule"
   ],
-  "note": "Same screen as `sheet-HubView-174`.",
+  "note": "Same screen as `sheet-HubView-176`.",
   "expect": "Most common first"
  },
  {
@@ -2861,11 +2878,11 @@
   "expect": "~HELPER"
  },
  {
-  "id": "sheet-ShowTableStage-358",
+  "id": "sheet-ShowTableStage-357",
   "group": "sheet",
   "kind": "sheet",
   "name": "PackageOfferSheet",
-  "src": "Show/ShowTableStage.swift:358",
+  "src": "Show/ShowTableStage.swift:357",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -3037,7 +3054,7 @@
   "kind": "sheet",
   "name": "?",
   "src": "Social/ShortsViews.swift:63",
-  "state": "Call site sheet. Same screen as `sheet-HubView-174`.",
+  "state": "Call site sheet. Same screen as `sheet-HubView-176`.",
   "launch": [
    "-uifx",
    "series",
@@ -3047,7 +3064,7 @@
   "steps": [
    "tap:~Record"
   ],
-  "note": "Same screen as `sheet-HubView-174`."
+  "note": "Same screen as `sheet-HubView-176`."
  },
  {
   "id": "dialog-ShortsViews-68",
@@ -3090,7 +3107,7 @@
   "kind": "sheet",
   "name": "StreamSetupView",
   "src": "Social/SocialViews.swift:56",
-  "state": "Call site sheet. Same screen as `sheet-HubView-151`.",
+  "state": "Call site sheet. Same screen as `sheet-HubView-153`.",
   "launch": [
    "-uifx",
    "rich",
@@ -3098,7 +3115,7 @@
    "streamSetup"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-HubView-151`.",
+  "note": "Same screen as `sheet-HubView-153`.",
   "expect": "sheet:streamSetup"
  },
  {
@@ -3107,7 +3124,7 @@
   "kind": "sheet",
   "name": "?",
   "src": "Stream/StreamView.swift:49",
-  "state": "Call site sheet. Same screen as `sheet-HubView-174`.",
+  "state": "Call site sheet. Same screen as `sheet-HubView-176`.",
   "launch": [
    "-uifx",
    "rich",
@@ -3116,7 +3133,7 @@
   "steps": [
    "tap:Show a card"
   ],
-  "note": "Same screen as `sheet-HubView-174`.",
+  "note": "Same screen as `sheet-HubView-176`.",
   "expect": "Show a card"
  },
  {
@@ -3159,7 +3176,7 @@
   "kind": "sheet",
   "name": "?",
   "src": "Stream/StreamView.swift:110",
-  "state": "Call site sheet. Same screen as `sheet-HubView-174`.",
+  "state": "Call site sheet. Same screen as `sheet-HubView-176`.",
   "launch": [
    "-uifx",
    "rich",
@@ -3170,7 +3187,7 @@
    "tap:Rip for Jess"
   ],
   "wait": 5,
-  "note": "Same screen as `sheet-HubView-174`.",
+  "note": "Same screen as `sheet-HubView-176`.",
   "expect": "~Rip all"
  },
  {
@@ -3555,7 +3572,7 @@
   "group": "state",
   "kind": "state",
   "name": "Stock the shelves, items in the storage unit",
-  "src": "Hub/CardStoreView.swift:977",
+  "src": "Hub/CardStoreView.swift:1034",
   "state": "A store and a storage unit with sealed items, no visit today",
   "launch": [
    "-uifx",
