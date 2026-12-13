@@ -165,7 +165,7 @@ enum UIFixtures {
         case "keep": break
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, collectoroffer, collectorlot, shoptab, shoptablate, secondary, secondarysteps, familyloan, communityround, communitydefault, microapply, microoffer, sbaapply, sbaoffer, sbaloan, movecash, movetakeover, moved, partnersoffer, partnerssigned, partnersout, advanceoffer, advanceopen, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock, floorrunner, floorrunnerbuy, floorrunnerreport, floorrunnerday.
+        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, contractoffer, contractactive, collectoroffer, collectorlot, shoptab, shoptablate, secondary, secondarysteps, familyloan, communityround, communitydefault, microapply, microoffer, sbaapply, sbaoffer, sbaloan, movecash, movetakeover, moved, partnersoffer, partnerssigned, partnersout, advanceoffer, advanceopen, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock, floorrunner, floorrunnerbuy, floorrunnerreport, floorrunnerday.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -427,6 +427,29 @@ enum UIFixtures {
                 castle.referrals = true
                 store.data.shops[LocalStore.castle.rawValue] = castle
                 _ = store.travel(to: .store(.castle))
+            case "contractoffer", "contractactive":
+                // A supply contract (phase 14): an offer from a game shop on the Business screen, or two contracts that run: one short of stock, one with a hot product.
+                var castle = store.shop(.castle)
+                castle.points = 70
+                store.data.shops[LocalStore.castle.rawValue] = castle
+                if name == "contractoffer" {
+                    for _ in 0..<30 where store.contractOffers.isEmpty { _ = store.rollContractOffer() }
+                } else {
+                    let pool = SetLibrary.catalog.filter { $0.isInPrint && Balance.wholesaleKinds.contains($0.kind) && $0.msrp != nil && !$0.isStoreExclusive && $0.market > 0 }
+                    if let cold = pool.first(where: { !$0.isHot() }), let hot = pool.first(where: { $0.isHot() }) {
+                        for _ in 0..<4 {
+                            store.data.sealed.append(SealedItem(setSlug: cold.homeSlug, name: cold.name, packs: cold.packs, paid: cold.market * 0.6, acquired: .now, source: "Test",
+                                                                productID: cold.id, status: .inStore(since: today), acquiredDay: today))
+                        }
+                        var a = SupplyContract(buyer: "Cardboard Castle", shop: "Cardboard Castle", contactID: store.shopContactID(.castle), productID: cold.id, productName: cold.name,
+                                               units: 6, price: ((cold.retailMSRP() ?? cold.market) * 0.66 * 100).rounded() / 100, deliveries: 6, deliveriesLeft: 4, nextDay: today + 2)
+                        a.shorts = 1
+                        var b = SupplyContract(buyer: "Harbor Cards & Games", shop: nil, contactID: nil, productID: hot.id, productName: hot.name, units: 12,
+                                               price: ((hot.retailMSRP() ?? hot.market) * 0.66 * 100).rounded() / 100, deliveries: 3, deliveriesLeft: 3, nextDay: today + 9)
+                        b.hotAsk = true
+                        store.updateBusiness { $0.contracts = [a, b] }
+                    }
+                }
             case "collectoroffer", "collectorlot":
                 // A collector's lot (phase 13): an offer in the Inbox and on the Buying tab, or a lot in the cases with a payout that is owed.
                 guard let c = store.introduce(.privateCollector, by: nil, result: .good), let i = store.data.contacts.firstIndex(where: { $0.id == c.id }) else { break }

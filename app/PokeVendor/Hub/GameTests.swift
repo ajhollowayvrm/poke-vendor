@@ -1936,6 +1936,7 @@ final class GameTests {
         fundingSecondary()
         fundingTab()
         fundingCollector()
+        fundingContracts()
     }
 
     /// Phase 1, 2A: a loan on the business account pays into it, takes its payments from it, never uses the card, stays out of
@@ -3970,6 +3971,118 @@ final class GameTests {
         if let data = try? JSONEncoder().encode(StoreExtras()), let g = try? JSONDecoder().decode(StoreExtras.self, from: data),
            let c = try? JSONEncoder().encode(ConsignedCard(name: "x", setSlug: "y", market: 1, cut: 0.2, dayIn: 0)), let old = try? JSONDecoder().decode(ConsignedCard.self, from: c) {
             check(g.collectorOffer == nil && g.collectorLot == nil && g.consignPayouts == nil && old.ownerID == nil && old.floor == nil && old.returnDay == nil, "funding: an old save did not load")
+        }
+    }
+
+    /// Phase 14, supply contracts (4A): the offer, the delivery that takes units from the store and pays the business account, a short
+    /// delivery, two shorts in a row, a product that turns hot (Deliver counts as off-shelf in the back-door check), and the close.
+    private func fundingContracts() {
+        fresh()
+        store.data.jobIndex = nil
+        openTestStore()
+        store.data.businessCash = 20_000
+        let castle = LocalStore.castle
+        func points(_ p: Int) { var st = store.shop(castle); st.points = p; store.data.shops[castle.rawValue] = st }
+        let pool = SetLibrary.catalog.filter { $0.isInPrint && Balance.wholesaleKinds.contains($0.kind) && $0.msrp != nil && !$0.isStoreExclusive && $0.market > 0 }
+        guard let cold = pool.first(where: { !$0.isHot() }), let hot = pool.first(where: { $0.isHot() }) else { return check(false, "funding: no hot or cold product for the contracts") }
+        func units(_ p: Product, _ n: Int, paid: Double) {
+            let day = store.day
+            for _ in 0..<n {
+                store.data.sealed.append(SealedItem(setSlug: p.homeSlug, name: p.name, packs: p.packs, paid: paid, acquired: .now, source: "Test", productID: p.id,
+                                                    status: .inStore(since: day), acquiredDay: day))
+            }
+        }
+        func count(_ p: Product) -> Int { store.data.sealed.filter { $0.productID == p.id }.count }
+        func contract(_ p: Product, units n: Int, price: Double, left: Int = 3) -> SupplyContract {
+            SupplyContract(buyer: castle.rawValue, shop: castle.rawValue, contactID: store.shopContactID(castle), productID: p.id, productName: p.name, units: n,
+                           price: price, deliveries: 3, deliveriesLeft: left, nextDay: store.day)
+        }
+        // The offer: only from a game shop at Trusted. The product is not hot, and the price is 64% to 68% of MSRP.
+        points(59)
+        check(!store.rollContractOffer(), "funding: a shop below Trusted offered a contract")
+        points(60)
+        var rolled = false
+        for _ in 0..<20 where !rolled { rolled = store.rollContractOffer() }
+        guard rolled, let offer = store.contractOffers.first, let product = SetLibrary.product(offer.productID) else { return check(false, "funding: no contract offer") }
+        let msrp = product.retailMSRP() ?? product.msrp ?? 1
+        check(!product.isHot() && Balance.contractUnits.contains(offer.units) && Balance.contractLengths.contains(offer.deliveries)
+              && offer.price >= (msrp * 0.64 * 100).rounded() / 100 - 0.01 && offer.price <= (msrp * 0.68 * 100).rounded() / 100 + 0.01 && offer.lastDay == store.day + 6,
+              "funding: the contract offer is wrong")
+        check(!store.rollContractOffer(), "funding: a second offer came while one waits")
+        let row = store.inboxItems().first { $0.id.hasPrefix("contract-offer-") }
+        check(row?.section == .store && row?.lastDay == offer.lastDay && row?.mustAnswer == false, "funding: the Inbox row of a contract offer is wrong")
+        check(store.signContract(offer.id) == nil && store.contracts.count == 1 && store.contractOffers.isEmpty && store.contracts[0].nextDay == store.day + 28,
+              "funding: the contract was not signed")
+        store.updateBusiness { $0.contracts = nil }
+        // A delivery: the units leave the store, the business account gets the money, no sales tax, the day record has the sale.
+        units(cold, 8, paid: 30)
+        store.updateBusiness { $0.contracts = [contract(cold, units: 6, price: 35)] }
+        let cash = store.businessCash
+        let tax = store.data.taxes.businessSalesTaxOwed ?? 0
+        let day = store.day
+        let lines = store.contractsEndDay()
+        check(count(cold) == 2 && abs(store.businessCash - cash - 210) < 0.01 && lines.contains { $0.hasPrefix("Delivered 6") }, "funding: a delivery did not take 6 units and pay $210")
+        check(abs((store.data.taxes.businessSalesTaxOwed ?? 0) - tax) < 0.001, "funding: a contract sale collected sales tax")
+        check(store.data.ledger.contains { $0.category == .sale && abs($0.amount - 210) < 0.01 && $0.label.hasPrefix("Supply contract") }, "funding: the contract sale entry is wrong")
+        let record = store.cardStore?.history.last
+        check(record?.day == day && (record?.revenue ?? 0) >= 210 && (record?.cogs ?? 0) >= 180 - 0.01, "funding: the day record has no sale or cost of goods")
+        check(store.contracts[0].deliveriesLeft == 2 && store.contracts[0].nextDay == day + 28 && store.contracts[0].shorts == nil, "funding: the contract did not move to the next delivery")
+        // A short delivery: 4 of 6 units. The penalty is 10% of the missing $70, and the shop trusts you 10 points less.
+        store.updateBusiness { b in var c = b.contracts![0]; c.nextDay = day; b.contracts = [c] }
+        let pts = store.shop(castle).points
+        let cash2 = store.businessCash
+        units(cold, 2, paid: 30)
+        store.data.sealed.removeAll { $0.productID == cold.id }
+        units(cold, 4, paid: 30)
+        _ = store.contractsEndDay()
+        check(count(cold) == 0 && abs(store.businessCash - cash2 - (140 - 7)) < 0.01 && store.shop(castle).points == pts - 10 && store.contracts[0].shorts == 1,
+              "funding: a short delivery cost the wrong money or points")
+        check(store.data.ledger.contains { $0.category == .businessCosts && abs($0.amount + 7) < 0.01 && $0.label.hasPrefix("Short delivery penalty") }, "funding: the penalty entry is wrong")
+        // The second short in a row ends the contract and costs 20 points.
+        store.updateBusiness { b in var c = b.contracts![0]; c.nextDay = day; b.contracts = [c] }
+        let pts2 = store.shop(castle).points
+        _ = store.contractsEndDay()
+        check(store.contracts.isEmpty && store.shop(castle).points == pts2 - 20, "funding: two shorts in a row did not end the contract")
+        // The last delivery ends the contract.
+        units(cold, 6, paid: 30)
+        store.updateBusiness { $0.contracts = [contract(cold, units: 6, price: 35, left: 1)] }
+        _ = store.contractsEndDay()
+        check(store.contracts.isEmpty && count(cold) == 0, "funding: the last delivery did not end the contract")
+        // A product that turns hot: the question comes, and the delivery waits for the answer.
+        units(hot, 6, paid: 30)
+        let hotUnits = store.data.sealed.filter { $0.productID == hot.id }.map(\.id)
+        store.data.distributor.hotRecords = hotUnits.map { HotAllocationRecord(itemID: $0, units: 1, deliveredDay: day) }
+        var c = contract(hot, units: 6, price: 50)
+        c.nextDay = day + 5
+        store.updateBusiness { $0.contracts = [c] }
+        let hotLines = store.contractsEndDay()
+        check(store.contracts[0].hotAsk == true && hotLines.contains { $0.contains("hot now") }, "funding: a hot product raised no question")
+        let ask = store.inboxItems().first { $0.id.hasPrefix("contract-hot-") }
+        check(ask?.mustAnswer == true && ask?.lastDay == day + 4, "funding: the hot question is not a must-answer in the Inbox")
+        check(store.data.distributor.hotRecords.allSatisfy { $0.outcome == nil }, "funding: a hot question moved the back-door records")
+        // Deliver: the units go, and they count as hot product that did not reach customers.
+        store.answerContractHot(c.id, deliver: true)
+        store.data.day = day + 5
+        let cash3 = store.businessCash
+        _ = store.contractsEndDay()
+        check(count(hot) == 0 && abs(store.businessCash - cash3 - 300) < 0.01 && store.data.distributor.hotRecords.filter { $0.outcome == .offShelf }.count == 6,
+              "funding: a hot delivery did not count in the back-door check")
+        // No answer is a break: nothing goes, and the penalty is 10% of the whole value.
+        store.data.distributor.hotRecords = []
+        units(hot, 6, paid: 30)
+        var c2 = contract(hot, units: 6, price: 50)
+        c2.nextDay = store.day
+        store.updateBusiness { $0.contracts = [c2] }
+        let cash4 = store.businessCash
+        _ = store.contractsEndDay()
+        check(count(hot) == 6 && abs(store.businessCash - cash4 + 30) < 0.01 && store.contracts.first?.shorts == 1, "funding: a hot contract with no answer did not break")
+        // The close of the store breaks a contract.
+        store.updateBusiness { $0.contracts = [contract(cold, units: 6, price: 35)] }
+        let pts3 = store.shop(castle).points
+        check(store.contractsAtClose() != nil && store.shop(castle).points == pts3 - 10, "funding: a close did not break the contract")
+        // An old save has no contract fields.
+        if let data = try? JSONEncoder().encode(BusinessState()), let b = try? JSONDecoder().decode(BusinessState.self, from: data) {
+            check(b.contracts == nil && b.contractOffers == nil, "funding: an old business state did not load")
         }
     }
 

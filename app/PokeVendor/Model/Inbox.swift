@@ -311,6 +311,28 @@ extension GameStore {
                 add("collector-return", .store, .open(.cardStore, button: "Open"), title: "The lot of \(lot.name) goes back soon",
                     detail: "\(lot.sold) of \(lot.cards) cards sold. The cards that did not sell go back on day \(lot.returnDay + 1).", lastDay: max(lot.returnDay - 1, today), must: false)
             }
+            // Supply contracts (Model/StoreContracts.swift): an offer, the question about a product that turned hot, and a delivery in the
+            // next 3 days. A delivery that the stock cannot fill is a must-answer.
+            for o in contractOffers {
+                add("contract-offer-\(o.id)", .store, .open(.business, button: "Open"), title: "\(o.buyer) offers a supply contract",
+                    detail: "\(o.units) \(o.productName) each \(Balance.contractGapDays) days at \(money(o.price)) each, \(o.deliveries) deliveries. With no answer, the offer runs out.",
+                    lastDay: o.lastDay, must: false, area: .buying)
+            }
+            for c in contracts {
+                let last = max(c.nextDay - 1, today)
+                if c.hotAsk == true, c.hotDeliver == nil {
+                    add("contract-hot-\(c.id)", .store, .open(.business, button: "Open"), title: "\(c.productName) is hot · contract with \(c.buyer)",
+                        detail: "Deliver: the units count as hot product that did not reach customers. Break: you pay the short-delivery penalty. With no answer, it breaks.",
+                        lastDay: last, must: true, area: .today)
+                } else if last - today <= 3 {
+                    let have = contractStock(c.productID).count
+                    let short = have < c.units
+                    add("contract-\(c.id)", .store, .open(.business, button: "Open"), title: "Delivery to \(c.buyer) · \(c.units) \(c.productName)",
+                        detail: short ? "The store has \(have) of \(c.units) units. A short delivery costs \(Int(Balance.contractShortPenalty * 100))% of the missing value and \(Balance.contractShortPoints) points."
+                                      : "The store has the units. They go out at the End Day on day \(c.nextDay + 1) for \(money(c.value)).",
+                        lastDay: last, must: short, area: .today)
+                }
+            }
             // Partners (Model/StorePartners.swift): an offer, an ask that waits for an answer or that runs, and a partner who wants out.
             for o in partnerOffers {
                 add("partner-offer-\(o.id)", .store, .open(.business, button: "Open"),

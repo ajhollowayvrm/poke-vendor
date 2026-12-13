@@ -339,6 +339,7 @@
 		C543BD663BE10EFF32473BF6 /* Offers.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0DCB9D1A8DADB810AE091A /* Offers.swift */; };
 		C5D970795C5FEE12A1658A81 /* MoveItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD44AA17D37774D10AB2CA95 /* MoveItems.swift */; };
 		C6176EC5E16AA038E67475F4 /* Vending.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEB56BD1BA5568BA2330E6A5 /* Vending.swift */; };
+		C7A6C0B2116DDDD3F2D3E8A7 /* StoreContracts.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3791F35ED828837548BFAC3 /* StoreContracts.swift */; };
 		C7F13CF3236CA8E43886D612 /* celestial-storm.json in Resources */ = {isa = PBXBuildFile; fileRef = 61E68EE2207FCE8AD0A066C8 /* celestial-storm.json */; };
 		C9F245EC988EC93EC1037DB3 /* paldean-fates.json in Resources */ = {isa = PBXBuildFile; fileRef = 201CF0C8665BF1729BF4B106 /* paldean-fates.json */; };
 		CA12F46151423814D55751CF /* southern-islands.json in Resources */ = {isa = PBXBuildFile; fileRef = 3DAA9319761EC5C721BCC199 /* southern-islands.json */; };
@@ -356,6 +357,7 @@
 		D19A3D2EB0CF0317F349CFB7 /* RipView+Live.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D84B72AE5059E58A2963949 /* RipView+Live.swift */; };
 		D1C8BBE2F185A0AC1B985FB5 /* sun-moon.json in Resources */ = {isa = PBXBuildFile; fileRef = FFB84E50DD5B533FE4BD8643 /* sun-moon.json */; };
 		D2F5C9B1B5E98D88EF09F65C /* SellerLevels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A19EB692CB2316D200691A6C /* SellerLevels.swift */; };
+		D35FEB6A270CE375F06DEFC4 /* ContractsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A1A7CB6257A0E7D89141D3E /* ContractsView.swift */; };
 		D3B93B18BEA7DF8E26B5B8C3 /* dragons-exalted.json in Resources */ = {isa = PBXBuildFile; fileRef = 946CC77705EA5072E1E4B4B2 /* dragons-exalted.json */; };
 		D47785B7D74C27EAA2EAF04E /* RetailOnline.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFDE58CA33D37B69E7FAA730 /* RetailOnline.swift */; };
 		D4B03C9F3CF3040E9F84D434 /* StoreShelfViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4DEAB753A974D07CF7F7EBA /* StoreShelfViews.swift */; };
@@ -501,6 +503,7 @@
 		292D3A115C43F52F2750F722 /* destined-rivals.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "destined-rivals.json"; sourceTree = "<group>"; };
 		29666B46E0F524E81D932375 /* Packing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Packing.swift; sourceTree = "<group>"; };
 		297BD4F44B83A77E160F288F /* CardViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardViews.swift; sourceTree = "<group>"; };
+		2A1A7CB6257A0E7D89141D3E /* ContractsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractsView.swift; sourceTree = "<group>"; };
 		2BB5E54A48F045F4D8D408CD /* plasma-storm.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "plasma-storm.json"; sourceTree = "<group>"; };
 		2CA6FB9272668A5E8AEF5F78 /* ProtectAnimation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtectAnimation.swift; sourceTree = "<group>"; };
 		2D3E9F9E012F05AC4B3E9A5B /* Stashes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stashes.swift; sourceTree = "<group>"; };
@@ -787,6 +790,7 @@
 		D0A2E7965BD452ED910DD1B7 /* Callouts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Callouts.swift; sourceTree = "<group>"; };
 		D0BAFF4CB6F021155CF381FF /* RentalViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RentalViews.swift; sourceTree = "<group>"; };
 		D24E9F46D8D0F6804E3A974E /* next-destinies.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "next-destinies.json"; sourceTree = "<group>"; };
+		D3791F35ED828837548BFAC3 /* StoreContracts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreContracts.swift; sourceTree = "<group>"; };
 		D3C180A062FEB64E1EB184FD /* legends-awakened.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "legends-awakened.json"; sourceTree = "<group>"; };
 		D439F10D2937F79B968A0331 /* StorageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageView.swift; sourceTree = "<group>"; };
 		D5A73274FF00A599902EDFFF /* cases.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = cases.json; sourceTree = "<group>"; };
@@ -1258,6 +1262,7 @@
 				38BFDCD9D1F6132AB9C527A7 /* StoreBuying.swift */,
 				9814967BDC613C1BD5438238 /* StoreConsignment.swift */,
 				4458A0E7D830E2C00B1F0F8B /* StoreContacts.swift */,
+				D3791F35ED828837548BFAC3 /* StoreContracts.swift */,
 				8B2D4F0B41BB26895C1EE675 /* StoreCredit.swift */,
 				71039722F060097A21B22BB3 /* StoreEvents.swift */,
 				1879E156A1D58605E7F4ACD9 /* StoreExpansion.swift */,
@@ -1336,6 +1341,7 @@
 				F471F41FA61B19EC6E2D9C66 /* CalendarView.swift */,
 				693B97517632F808C60DEBC0 /* CardStoreView.swift */,
 				1F3BA8BD31DC2985216CD192 /* ContactsView.swift */,
+				2A1A7CB6257A0E7D89141D3E /* ContractsView.swift */,
 				623110907A0603E754303863 /* CreditCardViews.swift */,
 				23710A2A0152CA9BD54BEE1D /* EarlySim.swift */,
 				B94C2A18AD36B6E10D7EE47A /* FavorsBox.swift */,
@@ -1746,6 +1752,7 @@
 				9A99905105EF506CE7A3706D /* ContactVisits.swift in Sources */,
 				62D16D4EB8E0A197845C0B6D /* ContactWants.swift in Sources */,
 				E1DF8021616BDFAE59B368AF /* ContactsView.swift in Sources */,
+				D35FEB6A270CE375F06DEFC4 /* ContractsView.swift in Sources */,
 				B489826F9B5B9738E56B0915 /* CoolStuff.swift in Sources */,
 				A4A382AAD48458F412CD9312 /* CounterEventViews.swift in Sources */,
 				1760B48C9A91D05FFCC38ADC /* CounterEvents.swift in Sources */,
@@ -1920,6 +1927,7 @@
 				B4523C2769E07A40AC0C28E7 /* StoreBuying.swift in Sources */,
 				7DFD60F0D41615FE1621698C /* StoreConsignment.swift in Sources */,
 				B9165B0367152051B86CC2DB /* StoreContacts.swift in Sources */,
+				C7A6C0B2116DDDD3F2D3E8A7 /* StoreContracts.swift in Sources */,
 				2DA14E7BA1560F6058013971 /* StoreCredit.swift in Sources */,
 				BDF93E32D155D521D1F428B1 /* StoreEvents.swift in Sources */,
 				78B92CCF91EC081E4F6E9F6A /* StoreEventsBox.swift in Sources */,

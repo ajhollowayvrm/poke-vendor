@@ -1865,6 +1865,7 @@ final class GameStore {
         lines += asBusiness { businessDayEnd() }
         lines += asBusiness { partnersEndDay() }
         lines += asBusiness { collectorEndDay() }
+        lines += asBusiness { contractsEndDay() }
         // The set poll and the counter asks (docs/66, Part 7).
         lines += asBusiness { pollsDayEnd() }
         lines += asBusiness { counterEventsEndDay() }

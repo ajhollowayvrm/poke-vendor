@@ -4175,7 +4175,7 @@
   "group": "state",
   "kind": "state",
   "name": "Business, distributor bills with the discount and the late steps",
-  "src": "Hub/BusinessView.swift:334",
+  "src": "Hub/BusinessView.swift:335",
   "state": "A store save, a Preferred account: a bill with the 2% discount, and a bill that is late with interest",
   "launch": [
    "-uifx",
@@ -4374,6 +4374,69 @@
   "expect": "route:inbox"
  },
  {
+  "id": "state-funding-contract-offer",
+  "group": "state",
+  "kind": "state",
+  "name": "Business, a supply contract offer",
+  "src": "Hub/ContractsView.swift:19",
+  "state": "A store save with a supply contract offer from the Castle at Trusted: the product, the units, the price, and Sign and Decline",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "contractoffer",
+   "-uiroute",
+   "business"
+  ],
+  "steps": [
+   "swipeup:1"
+  ],
+  "wait": 3,
+  "expect": "~Sign"
+ },
+ {
+  "id": "state-funding-contract-active",
+  "group": "state",
+  "kind": "state",
+  "name": "Business, supply contracts that run",
+  "src": "Hub/ContractsView.swift:39",
+  "state": "A store save with two contracts: one with a short delivery before and 4 of 6 units in the store, and one for a hot product with Deliver and Break",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "contractactive",
+   "-uiroute",
+   "business"
+  ],
+  "steps": [
+   "swipeup:1"
+  ],
+  "wait": 3,
+  "expect": "~Deliver"
+ },
+ {
+  "id": "state-funding-contract-inbox",
+  "group": "state",
+  "kind": "state",
+  "name": "Inbox, a delivery and a hot product",
+  "src": "Model/Inbox.swift:324",
+  "state": "A store save with a delivery in 2 days that the stock cannot fill, and a hot product that needs Deliver or Break",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "contractactive",
+   "-uiroute",
+   "inbox"
+  ],
+  "steps": [
+   "swipeup:2"
+  ],
+  "wait": 3,
+  "expect": "route:inbox"
+ },
+ {
   "id": "state-funding-renew",
   "group": "state",
   "kind": "state",
@@ -4454,7 +4517,7 @@
   "group": "state",
   "kind": "state",
   "name": "Business, the revenue advance offer",
-  "src": "Hub/BusinessView.swift:465",
+  "src": "Hub/BusinessView.swift:466",
   "state": "A store save with 28 days of store sales: the offer from the card processor with the fee, the total, the holdback, and the APR",
   "launch": [
    "-uifx",
@@ -4475,7 +4538,7 @@
   "group": "state",
   "kind": "state",
   "name": "Business, an open revenue advance",
-  "src": "Hub/BusinessView.swift:499",
+  "src": "Hub/BusinessView.swift:500",
   "state": "A store save with a $12,000 advance open: what is left, the holdback, the minimum, Pay and Pay off",
   "launch": [
    "-uifx",
@@ -4557,7 +4620,7 @@
   "group": "state",
   "kind": "state",
   "name": "Business, partner offers",
-  "src": "Hub/BusinessView.swift:554",
+  "src": "Hub/BusinessView.swift:555",
   "state": "A store save with two offers for a share of the store: a silent partner and an active partner, with Accept and Decline",
   "launch": [
    "-uifx",
@@ -4578,7 +4641,7 @@
   "group": "state",
   "kind": "state",
   "name": "Business, partners with an ask",
-  "src": "Hub/BusinessView.swift:585",
+  "src": "Hub/BusinessView.swift:586",
   "state": "A store save with the lease investor, a silent partner, and an active partner with trust and an ask: Accept, Decline, Buy out",
   "launch": [
    "-uifx",
@@ -4599,7 +4662,7 @@
   "group": "state",
   "kind": "state",
   "name": "Business, a partner who wants out",
-  "src": "Hub/BusinessView.swift:580",
+  "src": "Hub/BusinessView.swift:581",
   "state": "A store save with an active partner at trust 0: the buyout is due in 40 days",
   "launch": [
    "-uifx",
@@ -4620,7 +4683,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, partner offers and an ask",
-  "src": "Model/Inbox.swift:328",
+  "src": "Model/Inbox.swift:350",
   "state": "A store save with an active partner's ask and two offers in the Inbox",
   "launch": [
    "-uifx",

@@ -150,6 +150,9 @@ struct BusinessState: Codable, Hashable {
     var partners: [Investor]?
     var partnerOffers: [PartnerOffer]?
     var partnerSearchDay: Int?
+    /// Supply contracts with other stores, and the offers (`Model/StoreContracts.swift`). Nil: none.
+    var contracts: [SupplyContract]?
+    var contractOffers: [SupplyContract]?
 
     init() {}
 
@@ -188,6 +191,8 @@ struct BusinessState: Codable, Hashable {
         partnerOffers = try c.decodeIfPresent([PartnerOffer].self, forKey: .partnerOffers)
         partnerSearchDay = try c.decodeIfPresent(Int.self, forKey: .partnerSearchDay)
         floorRunner = try c.decodeIfPresent(String.self, forKey: .floorRunner)
+        contracts = try c.decodeIfPresent([SupplyContract].self, forKey: .contracts)
+        contractOffers = try c.decodeIfPresent([SupplyContract].self, forKey: .contractOffers)
     }
 
     /// The rating: the last reviews, with a prior of a few 4-star reviews, so one bad review does not sink a new store.
