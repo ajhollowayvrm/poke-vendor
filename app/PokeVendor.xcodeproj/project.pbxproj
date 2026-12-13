@@ -107,6 +107,7 @@
 		3605269C58C497D2247F9B7C /* Giveaway.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2D148AC16F5C819FD77FC33 /* Giveaway.swift */; };
 		36AB26CDEBC9E7E4B8CF79D8 /* 151.json in Resources */ = {isa = PBXBuildFile; fileRef = F608F1C0EB11E6D8282E4752 /* 151.json */; };
 		36E3C77980CF4B7B642EC5A3 /* jungle-1st-edition.json in Resources */ = {isa = PBXBuildFile; fileRef = 6F8350F19FCD62A934D4409F /* jungle-1st-edition.json */; };
+		37F673CA1D922CEFA4917447 /* PlugFront.swift in Sources */ = {isa = PBXBuildFile; fileRef = 493D2197C064AB4B3E8B559B /* PlugFront.swift */; };
 		388EDFCE5AEA4B78871B2D4C /* neo-destiny-1st-edition.json in Resources */ = {isa = PBXBuildFile; fileRef = 3CBB15631162BD3EB2FBA5F2 /* neo-destiny-1st-edition.json */; };
 		389F3AC9C5818AF610E15BED /* BigLoansView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A512AE187E7E3C80CDDC181A /* BigLoansView.swift */; };
 		391FE9C25B3DF37C80DF9154 /* StoreBackRoom.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8B417947BB7ECD6ABBAEF40 /* StoreBackRoom.swift */; };
@@ -562,6 +563,7 @@
 		47C2425DE26BECB433DCBB49 /* heartgold-soulsilver.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "heartgold-soulsilver.json"; sourceTree = "<group>"; };
 		4835AA8B2EB45F68262433AF /* BusinessAccount.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BusinessAccount.swift; sourceTree = "<group>"; };
 		483B03AB40A7A04BA84E5617 /* GoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoView.swift; sourceTree = "<group>"; };
+		493D2197C064AB4B3E8B559B /* PlugFront.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlugFront.swift; sourceTree = "<group>"; };
 		4991DC655D59F951B6720410 /* ErrorPrints.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorPrints.swift; sourceTree = "<group>"; };
 		49EF347D0CA9A2C689E7D0B9 /* UnboxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnboxView.swift; sourceTree = "<group>"; };
 		4A123A7A961E7BEE5413713F /* ShowVendorSellSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowVendorSellSheet.swift; sourceTree = "<group>"; };
@@ -1225,6 +1227,7 @@
 				B1321113F37B7D300C763312 /* PersonalCollection.swift */,
 				F248194F8D4A5878FA5BF4C0 /* Placement.swift */,
 				6748344097107575A0EA8B89 /* Plug.swift */,
+				493D2197C064AB4B3E8B559B /* PlugFront.swift */,
 				F2CEFE22EF3592D7865C7D88 /* Pokedex.swift */,
 				BEF0FDA2F9B48FE12BA7FA08 /* PokemonBinders.swift */,
 				0892155B07C10C47B42D6134 /* PriceCycle.swift */,
@@ -1849,6 +1852,7 @@
 				A144BF1527518313ED6C8305 /* PersonalCollection.swift in Sources */,
 				42150B0C4B4A0D0EB10A0E69 /* Placement.swift in Sources */,
 				792379EDEB29916CD81A5483 /* Plug.swift in Sources */,
+				37F673CA1D922CEFA4917447 /* PlugFront.swift in Sources */,
 				504DE9EDE44E73F9071E33BA /* PlugViews.swift in Sources */,
 				8657332C44D3CF23F4759D40 /* PokeVendorApp.swift in Sources */,
 				9EE2772C976277CF112BA32C /* Pokedex.swift in Sources */,

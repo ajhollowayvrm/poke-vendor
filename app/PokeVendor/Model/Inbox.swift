@@ -262,6 +262,22 @@ extension GameStore {
             }
         }
 
+        // The plug's front (Model/PlugFront.swift): in its last 7 days, and always after a miss. A front that the cash cannot cover is a must-answer.
+        for o in data.plug.orders where (o.frontOwed ?? 0) >= 0.005 {
+            let owed = o.frontOwed ?? 0
+            let short = data.cash < owed - 0.001
+            if let due = o.frontDueDay {
+                let last = max(due - 1, today)
+                guard last - today <= 7 else { continue }
+                add("plug-\(o.id)", .bills, .open(.wholesale, button: "Pay"), title: "Plug front · \(money(owed))",
+                    detail: short ? "Your cash cannot cover it. An unpaid front ends the plug for the run, and the plug posts about you."
+                                  : "Your cash pays it on the due day. An unpaid front ends the plug for the run.", lastDay: last, must: short)
+            } else {
+                add("plug-\(o.id)", .bills, .open(.wholesale, button: "Pay"), title: "You owe the plug \(money(owed))",
+                    detail: "You missed the front on \(o.productName). The plug is gone. You can still pay it.", lastDay: nil, must: false)
+            }
+        }
+
         // Collector consignment (Model/CollectorLots.swift): a payout that comes due, in its last 3 days and when it is late.
         for p in consignPayouts {
             let late = p.lateDay != nil || today >= p.dueDay

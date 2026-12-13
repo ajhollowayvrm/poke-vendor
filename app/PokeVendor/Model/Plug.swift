@@ -28,6 +28,11 @@ struct PlugOrder: Codable, Identifiable, Hashable {
     var seizeDay: Int?
     /// The `plugPurchase` act of this order, so a seizure can retire it.
     var actID: UUID?
+    /// The plug fronted this order (Model/PlugFront.swift): no cash now. The debt starts when the cases come.
+    var fronted: Bool?
+    /// What the player still owes for a fronted order, and the day it is due. Nil: paid, or not fronted.
+    var frontOwed: Double?
+    var frontDueDay: Int?
 }
 
 /// The gray market plug (proposal 4.7).
@@ -38,6 +43,9 @@ struct PlugState: Codable, Hashable {
     var goneDay: Int?
     var cleanOrders = 0
     var orders: [PlugOrder] = []
+    /// Fronted orders so far, and true when an unpaid front ended the plug for the run (Model/PlugFront.swift).
+    var fronts: Int?
+    var goneForRun: Bool?
 
     init() {}
 
@@ -50,6 +58,8 @@ struct PlugState: Codable, Hashable {
         goneDay = v(.goneDay, nil)
         cleanOrders = v(.cleanOrders, 0)
         orders = v(.orders, [])
+        fronts = v(.fronts, nil)
+        goneForRun = v(.goneForRun, nil)
     }
 }
 
@@ -124,27 +134,37 @@ extension GameStore {
     }
 
     /// Prepays a plug order from the cash balance. No invoice: the ledger uses `.grayMarket`, which income tax ignores.
-    func orderFromPlug(_ offer: WholesaleOffer, cases: Int) -> String? {
+    /// `front`: the plug fronts the order, so nothing is paid now (Model/PlugFront.swift).
+    func orderFromPlug(_ offer: WholesaleOffer, cases: Int, front: Bool = false) -> String? {
         let restore = payAsBuyer()
         defer { restore() }
         guard plugOpen, cases > 0, cases <= Balance.plugMaxCases else { return nil }
         let total = offer.casePrice * Double(cases)
         guard total <= Balance.plugMaxOrder else { return "The plug does not take orders over \(money(Balance.plugMaxOrder))." }
-        guard canAfford(total) else { return "You need \(money(total)). You can spend \(money(spendable(from: activeAccount)))." }
+        if front, let block = plugFrontBlock(total) { return block }
+        guard front || canAfford(total) else { return "You need \(money(total)). You can spend \(money(spendable(from: activeAccount)))." }
         let chance = plugVanishChance(total: total)
         let name = data.plug.name ?? "The plug"
         let today = data.day
         let arrives = today + Int.random(in: Balance.plugDeliveryDays)
-        addLedger(-total, .grayMarket, "\(cases) case\(cases == 1 ? "" : "s") of \(offer.product.name) · \(name) · prepaid")
+        if !front { addLedger(-total, .grayMarket, "\(cases) case\(cases == 1 ? "" : "s") of \(offer.product.name) · \(name) · prepaid") }
         var order = PlugOrder(productID: offer.product.id, productName: offer.product.name, cases: cases, caseUnits: offer.caseSize,
                               unitPrice: offer.unitPrice, total: total, orderedDay: today, arrivesDay: arrives, vanishChance: chance)
-        order.account = activeAccount == .personal ? nil : activeAccount
-        order.cardPart = lastCardPart >= 0.005 ? lastCardPart : nil
+        order.account = front || activeAccount == .personal ? nil : activeAccount
+        order.cardPart = !front && lastCardPart >= 0.005 ? lastCardPart : nil
+        if front {
+            order.fronted = true
+            data.plug.fronts = (data.plug.fronts ?? 0) + 1
+        }
         order.actID = recordHiddenAct(.plugPurchase, weight: max(0.3, min(2.0, total / 2000)),
                                       note: "Bought \(cases) case\(cases == 1 ? "" : "s") of \(offer.product.name) from \(name)",
                                       sourceID: order.id)
         data.plug.orders.append(order)
-        log("Prepaid \(name) \(money(total)) for \(cases) case\(cases == 1 ? "" : "s") of \(offer.product.name). It should come in \(arrives - today) days.", cash: -total)
+        if front {
+            log("\(name) fronted \(cases) case\(cases == 1 ? "" : "s") of \(offer.product.name), \(money(total)). You pay \(Balance.plugFrontDays) days after the cases come. It should come in \(arrives - today) days.")
+        } else {
+            log("Prepaid \(name) \(money(total)) for \(cases) case\(cases == 1 ? "" : "s") of \(offer.product.name). It should come in \(arrives - today) days.", cash: -total)
+        }
         save()
         return nil
     }
@@ -156,13 +176,14 @@ extension GameStore {
         let today = data.day
         // 1. A new plug: the first time, or 28 days after the last one vanished. One contact ID, so the list never grows.
         let eligible = followerTier >= 1 || reputationTier >= 1
-        let returnOK = data.plug.goneDay.map { today >= $0 + Balance.plugReturnDays } ?? (data.plug.unlockedDay == nil)
+        let returnOK = data.plug.goneForRun != true && (data.plug.goneDay.map { today >= $0 + Balance.plugReturnDays } ?? (data.plug.unlockedDay == nil))
         if eligible, today >= Balance.plugMinDay, returnOK, Double.random(in: 0..<1) < Balance.plugUnlockChance {
             let name = Balance.plugNames.randomElement() ?? "Vince"
             var plug = PlugState()
             plug.name = name
             plug.unlockedDay = today
             plug.orders = data.plug.orders                       // the history stays; a vanish closed every waiting order
+            plug.fronts = data.plug.fronts
             data.contacts.removeAll { $0.id == "plug" }
             var c = Contact(id: "plug", name: name, kind: .plug, points: 10, interests: [.sealed])
             c.rewardedLevel = 4
@@ -199,12 +220,19 @@ extension GameStore {
             let short = Double.random(in: 0..<1) < Balance.plugShortChance
             #endif
             let shipped = short ? max(1, Int(Double(ordered) * Double.random(in: Balance.plugShortShare))) : ordered
+            var frontShort = 0.0
             if shipped < ordered {
                 let refund = o.unitPrice * Double(ordered - shipped)
-                // The refund goes back the way the order paid, in the same share between the card and the rest.
-                refundPurchase(refund, cardPart: o.total > 0 ? (o.cardPart ?? 0) * refund / o.total : 0, category: .grayMarket,
-                               label: "Short shipment refund · \(o.productName)", account: o.account)
-                lines.append("The plug came up short: \(shipped) of \(ordered) units. It sent back \(money(refund)).")
+                if o.fronted == true {
+                    // Nothing was paid, so the debt falls by the missing units.
+                    frontShort = refund
+                    lines.append("The plug came up short: \(shipped) of \(ordered) units. Your debt falls by \(money(refund)).")
+                } else {
+                    // The refund goes back the way the order paid, in the same share between the card and the rest.
+                    refundPurchase(refund, cardPart: o.total > 0 ? (o.cardPart ?? 0) * refund / o.total : 0, category: .grayMarket,
+                                   label: "Short shipment refund · \(o.productName)", account: o.account)
+                    lines.append("The plug came up short: \(shipped) of \(ordered) units. It sent back \(money(refund)).")
+                }
             }
             var ids: [UUID] = []
             // One fake roll covers a whole case.
@@ -226,6 +254,11 @@ extension GameStore {
             }
             orders[k].deliveredIDs = ids
             orders[k].shippedUnits = shipped
+            // A fronted order: the debt starts now, and the player pays 14 days from now.
+            if o.fronted == true {
+                orders[k].frontOwed = max(0, ((o.total - frontShort) * 100).rounded() / 100)
+                orders[k].frontDueDay = today + Balance.plugFrontDays
+            }
             orders[k].state = .delivered
             clean += 1
             #if DEBUG

@@ -336,7 +336,7 @@ extension GameStore {
 
     /// The bills the player owes now, apart from debt and tax: unpaid PSA orders, the distributor's net-30 bills, the
     /// store credit that customers hold at the player's store, the deposits that they paid ahead, and the rent that the landlord deferred.
-    var billsOwed: Double { unpaidGradingTotal + payablesTotal + storeCreditOwed + counterDepositsOwed + deferredRentOwed + shopTabsOwed + consignPayoutsOwed }
+    var billsOwed: Double { unpaidGradingTotal + payablesTotal + storeCreditOwed + counterDepositsOwed + deferredRentOwed + shopTabsOwed + consignPayoutsOwed + plugFrontOwed }
 
     /// Cash and stock, less every debt, bill, and tax that the player owes (docs/08-ui-direction.md, Finances).
     var netWorth: Double { netWorth(stock: marketValue) }

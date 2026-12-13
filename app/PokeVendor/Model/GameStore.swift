@@ -1938,6 +1938,7 @@ final class GameStore {
         lines += distributorEndDay()
         lines += asBusiness { ladderEndDay() }
         lines += plugEndDay()
+        lines += plugFrontEndDay()
         lines += meetupsEndDay()
         lines += offersEndDay()
         lines += lotsEndDay()

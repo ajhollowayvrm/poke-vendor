@@ -1076,11 +1076,11 @@
   "expect": null
  },
  {
-  "id": "dialog-PlugViews-52",
+  "id": "dialog-PlugViews-67",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Prepay the plug?",
-  "src": "Buy/PlugViews.swift:52",
+  "src": "Buy/PlugViews.swift:67",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -4154,7 +4154,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, the lease offer, a distributor bill, and a loan payment",
-  "src": "Model/Inbox.swift:305",
+  "src": "Model/Inbox.swift:321",
   "state": "A store save: a lease offer 12 days before the term ends, a bill due in 5 days, and a loan payment due in 2 days",
   "launch": [
    "-uifx",
@@ -4292,7 +4292,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, a tab at a game shop",
-  "src": "Model/Inbox.swift:283",
+  "src": "Model/Inbox.swift:299",
   "state": "A store with a late tab at the Castle: a must-answer in Bills",
   "launch": [
    "-uifx",
@@ -4357,7 +4357,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, a collector's lot",
-  "src": "Model/Inbox.swift:321",
+  "src": "Model/Inbox.swift:337",
   "state": "A store save with a lot offer in the Inbox, Your store section",
   "launch": [
    "-uifx",
@@ -4420,7 +4420,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, a delivery and a hot product",
-  "src": "Model/Inbox.swift:338",
+  "src": "Model/Inbox.swift:354",
   "state": "A store save with a delivery in 2 days that the stock cannot fill, and a hot product that needs Deliver or Break",
   "launch": [
    "-uifx",
@@ -4531,6 +4531,90 @@
   ],
   "wait": 3,
   "expect": "~The liquidator pays"
+ },
+ {
+  "id": "state-funding-plug-open",
+  "group": "state",
+  "kind": "state",
+  "name": "Gray market, the front button",
+  "src": "Buy/PlugViews.swift:97",
+  "state": "A rich save with the plug after 6 clean orders and no open front: each offer has Prepay and Take it on a front",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "plugfrontopen",
+   "-uiroute",
+   "wholesale"
+  ],
+  "steps": [
+   "swipeup:6"
+  ],
+  "wait": 3,
+  "expect": "~Take it on a front"
+ },
+ {
+  "id": "state-funding-plug-front",
+  "group": "state",
+  "kind": "state",
+  "name": "Gray market, a front that is due",
+  "src": "Buy/PlugViews.swift:?",
+  "state": "A rich save with the plug after 6 clean orders: the Front rule, and a fronted order with the debt and its due day",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "plugfront",
+   "-uiroute",
+   "wholesale"
+  ],
+  "steps": [
+   "swipeup:9"
+  ],
+  "wait": 3,
+  "expect": "~Fronted"
+ },
+ {
+  "id": "state-funding-plug-miss",
+  "group": "state",
+  "kind": "state",
+  "name": "Gray market, the plug gone after a miss",
+  "src": "Buy/PlugViews.swift:52",
+  "state": "A rich save after a missed front: the plug is gone, and the debt stays with a Pay button",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "plugfrontmiss",
+   "-uiroute",
+   "wholesale"
+  ],
+  "steps": [
+   "swipeup:9"
+  ],
+  "wait": 3,
+  "expect": "~You owe"
+ },
+ {
+  "id": "state-funding-plug-inbox",
+  "group": "state",
+  "kind": "state",
+  "name": "Inbox, a plug front",
+  "src": "Model/Inbox.swift:272",
+  "state": "A rich save with a front due in 5 days: a row in Bills",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "plugfront",
+   "-uiroute",
+   "inbox"
+  ],
+  "steps": [
+   "swipeup:3"
+  ],
+  "wait": 3,
+  "expect": "~Plug front"
  },
  {
   "id": "state-funding-renew",
@@ -4779,7 +4863,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, partner offers and an ask",
-  "src": "Model/Inbox.swift:370",
+  "src": "Model/Inbox.swift:386",
   "state": "A store save with an active partner's ask and two offers in the Inbox",
   "launch": [
    "-uifx",
@@ -5011,7 +5095,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, a move and a takeover",
-  "src": "Model/Inbox.swift:310",
+  "src": "Model/Inbox.swift:326",
   "state": "A store save with a takeover offer, and a store that moved with its build-out under way",
   "launch": [
    "-uifx",

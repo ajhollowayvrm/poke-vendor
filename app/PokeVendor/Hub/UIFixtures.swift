@@ -165,7 +165,7 @@ enum UIFixtures {
         case "keep": break
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, liquidatoroffer, liquidatorpay, bulkoffer, bulkactive, contractoffer, contractactive, collectoroffer, collectorlot, shoptab, shoptablate, secondary, secondarysteps, familyloan, communityround, communitydefault, microapply, microoffer, sbaapply, sbaoffer, sbaloan, movecash, movetakeover, moved, partnersoffer, partnerssigned, partnersout, advanceoffer, advanceopen, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock, floorrunner, floorrunnerbuy, floorrunnerreport, floorrunnerday.
+        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, plugfront, plugfrontmiss, plugfrontopen, liquidatoroffer, liquidatorpay, bulkoffer, bulkactive, contractoffer, contractactive, collectoroffer, collectorlot, shoptab, shoptablate, secondary, secondarysteps, familyloan, communityround, communitydefault, microapply, microoffer, sbaapply, sbaoffer, sbaloan, movecash, movetakeover, moved, partnersoffer, partnerssigned, partnersout, advanceoffer, advanceopen, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock, floorrunner, floorrunnerbuy, floorrunnerreport, floorrunnerday.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -427,6 +427,27 @@ enum UIFixtures {
                 castle.referrals = true
                 store.data.shops[LocalStore.castle.rawValue] = castle
                 _ = store.travel(to: .store(.castle))
+            case "plugfront", "plugfrontmiss", "plugfrontopen":
+                // The plug's front (phase 15): 6 clean orders and a front that is due in 5 days, or the plug gone after a miss with the debt left.
+                store.testUnlockPlug()
+                store.data.plug.cleanOrders = 6
+                if name == "plugfrontopen" { break }
+                store.data.plug.fronts = 1
+                if let p = SetLibrary.catalog.first(where: { $0.isInPrint && Balance.wholesaleKinds.contains($0.kind) && CaseMath.units($0) != nil && $0.msrp != nil }) {
+                    var o = PlugOrder(productID: p.id, productName: p.name, cases: 1, caseUnits: CaseMath.units(p) ?? 6, unitPrice: 200, total: 1_200, orderedDay: today - 8,
+                                      arrivesDay: today - 1, vanishChance: 0.05)
+                    o.state = .delivered
+                    o.shippedUnits = CaseMath.units(p) ?? 6
+                    o.fronted = true
+                    o.frontOwed = 1_200
+                    if name == "plugfront" {
+                        o.frontDueDay = today + 5
+                    } else {
+                        store.data.plug.goneDay = today
+                        store.data.plug.goneForRun = true
+                    }
+                    store.data.plug.orders = [o]
+                }
             case "liquidatoroffer", "liquidatorpay":
                 // The overstock buyer (phase 14): dead stock in the store and an offer, or the pay that is on its way after a pickup.
                 for i in store.data.raw.indices { if case .inStore = store.data.raw[i].status { store.data.raw[i].status = .inStore(since: today - 80) } }

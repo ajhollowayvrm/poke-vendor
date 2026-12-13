@@ -1939,6 +1939,7 @@ final class GameTests {
         fundingContracts()
         fundingBulkContract()
         fundingOverstock()
+        fundingPlugFront()
     }
 
     /// Phase 1, 2A: a loan on the business account pays into it, takes its payments from it, never uses the card, stays out of
@@ -4274,6 +4275,113 @@ final class GameTests {
         // An old save has none of the fields.
         if let data = try? JSONEncoder().encode(BusinessState()), let b = try? JSONDecoder().decode(BusinessState.self, from: data) {
             check(b.liquidatorOffer == nil && b.liquidatorPay == nil && b.liquidatorPayDay == nil, "funding: an old business state did not load")
+        }
+    }
+
+    /// Phase 15, the plug's front (3E): after 5 clean orders the plug fronts one order of up to $3,000. The player pays 14 days after the
+    /// cases come. A vanish costs nothing, a seizure still owes, and a miss ends the plug for the run with a callout of heat 40.
+    private func fundingPlugFront() {
+        fresh()
+        store.data.jobIndex = nil
+        store.testUnlockPlug()
+        GameStore.forcePlugVanish = false
+        GameStore.forcePlugShort = false
+        GameStore.forcePlugSeize = false
+        defer { GameStore.forcePlugVanish = nil; GameStore.forcePlugShort = nil; GameStore.forcePlugSeize = nil }
+        guard let hot = SetLibrary.catalog.first(where: { $0.isInPrint && Balance.wholesaleKinds.contains($0.kind) && CaseMath.units($0) != nil && $0.msrp != nil }),
+              let size = CaseMath.units(hot) else { return check(false, "funding: no product for the plug") }
+        func offer(_ total: Double) -> WholesaleOffer { WholesaleOffer(id: "t\(total)", product: hot, caseSize: size, unitPrice: total / Double(size), caseMarket: 0) }
+        store.addTestCash(50_000)
+        // The front opens after 5 clean orders.
+        store.data.plug.cleanOrders = 4
+        check(store.plugFrontBlock() != nil && store.orderFromPlug(offer(1_000), cases: 1, front: true) != nil && store.data.plug.orders.isEmpty, "funding: the plug fronted before 5 clean orders")
+        store.data.plug.cleanOrders = 5
+        check(store.plugFrontBlock() == nil, "funding: the plug did not front after 5 clean orders")
+        check(store.orderFromPlug(offer(3_500), cases: 1, front: true) != nil && store.data.plug.orders.isEmpty, "funding: the plug fronted over $3,000")
+        // A front: nothing is paid now, and no ledger entry.
+        let cash = store.data.cash
+        let ledger = store.data.ledger.count
+        let today = store.day
+        check(store.orderFromPlug(offer(1_000), cases: 1, front: true) == nil, "funding: the front was refused")
+        check(abs(store.data.cash - cash) < 0.001 && store.data.ledger.count == ledger && store.data.plug.orders[0].fronted == true && store.data.plug.fronts == 1
+              && store.data.plug.orders[0].frontOwed == nil, "funding: a front moved cash, or the debt started before the cases came")
+        check(store.plugFrontBlock() != nil && store.orderFromPlug(offer(500), cases: 1, front: true) != nil, "funding: a second front came while the first is open")
+        // The cases come: the debt starts, due 14 days later. It is a debt in net worth.
+        store.data.plug.orders[0].arrivesDay = today + 1
+        let owedBefore = store.billsOwed
+        store.data.day = today + 1
+        _ = store.plugEndDay()
+        let o = store.data.plug.orders[0]
+        check(o.state == .delivered && abs((o.frontOwed ?? 0) - 1_000) < 0.01 && o.frontDueDay == today + 1 + 14, "funding: the debt of the front is wrong")
+        check(abs(store.billsOwed - owedBefore - 1_000) < 0.01 && abs(store.plugFrontOwed - 1_000) < 0.01, "funding: the front is not a debt in net worth")
+        let wp = store.worthParts
+        check(abs(wp.plug - 1_000) < 0.01 && abs(wp.personal + wp.store - store.seenNetWorth) < 0.01, "funding: the money cards do not add up with a front")
+        check(store.walletBills.contains { $0.id == "plug-\(o.id)" }, "funding: the Wallet shows no front")
+        let due = o.frontDueDay ?? 0
+        store.data.day = due - 9
+        check(store.inboxItems().first { $0.id.hasPrefix("plug-") } == nil, "funding: a front due in 9 days is in the Inbox")
+        store.data.day = due - 6
+        let row = store.inboxItems().first { $0.id.hasPrefix("plug-") }
+        check(row?.section == .bills && row?.lastDay == due - 1 && row?.mustAnswer == false, "funding: the Inbox row of a front is wrong")
+        // On the due day the cash pays it.
+        store.data.day = due
+        let cash2 = store.data.cash
+        let lines = store.plugFrontEndDay()
+        check(lines.count == 1 && abs(cash2 - store.data.cash - 1_000) < 0.01 && store.plugFrontOwed == 0 && store.plugOpen, "funding: the front was not paid on its due day")
+        check(store.data.ledger.last?.category == .grayMarket && abs((store.data.ledger.last?.amount ?? 0) + 1_000) < 0.01, "funding: the front payment entry is wrong")
+        // A short shipment on a fronted order: the debt falls, and nothing is refunded.
+        GameStore.forcePlugShort = true
+        check(store.orderFromPlug(offer(1_000), cases: 1, front: true) == nil, "funding: the second front was refused after the first was paid")
+        let k = store.data.plug.orders.count - 1
+        store.data.plug.orders[k].arrivesDay = store.day + 1
+        store.data.day += 1
+        let refundsBefore = store.data.ledger.filter { $0.label.hasPrefix("Short shipment refund") }.count
+        _ = store.plugEndDay()
+        let owed2 = store.data.plug.orders[k].frontOwed ?? 0
+        check(owed2 > 0 && owed2 < 1_000 && store.data.ledger.filter { $0.label.hasPrefix("Short shipment refund") }.count == refundsBefore, "funding: a short fronted order refunded money or kept the full debt")
+        GameStore.forcePlugShort = false
+        // A seizure: the debt stays.
+        store.data.plug.orders[k].seizeDay = store.day + 1
+        store.data.day += 1
+        _ = store.plugEndDay()
+        check(store.data.plug.orders[k].state == .seized && abs((store.data.plug.orders[k].frontOwed ?? 0) - owed2) < 0.001, "funding: a seizure cleared the debt of a front")
+        // A miss: the cash is short on the due day. The plug is gone for the run, the callout has heat 40, and the debt stays.
+        let due2 = store.data.plug.orders[k].frontDueDay ?? store.day
+        store.data.day = due2
+        store.data.cash = 0
+        let opened = store.data.callouts.open.count
+        let missLines = store.plugFrontEndDay()
+        check(!store.plugOpen && store.data.plug.goneForRun == true && store.data.plug.goneDay == due2 && abs(store.plugFrontOwed - owed2) < 0.01 && store.data.plug.orders[k].frontDueDay == nil,
+              "funding: a missed front did not end the plug for the run")
+        let callout = store.data.callouts.open.last
+        check(missLines.count >= 1 && store.data.callouts.open.count == opened + 1 && callout?.heat == 40 && callout?.truth == true && callout?.contactID == "plug", "funding: a missed front made no callout of heat 40")
+        check(store.data.debt.collections.isEmpty, "funding: a missed front went to collections")
+        let owedRow = store.inboxItems().first { $0.id.hasPrefix("plug-") }
+        check(owedRow?.title.hasPrefix("You owe the plug") == true && owedRow?.lastDay == nil, "funding: the Inbox does not show the debt after a miss")
+        // The plug does not come back in the run.
+        store.data.day = due2 + 200
+        var back = false
+        for _ in 0..<150 { _ = store.plugEndDay(); if store.plugOpen { back = true; break } }
+        check(!back, "funding: the plug came back after a missed front")
+        // The debt can still be paid from the Wallet.
+        store.data.cash = 5_000
+        check(store.payWalletBill(.plugFront(store.data.plug.orders[k].id), from: .personal) && store.plugFrontOwed == 0, "funding: the Wallet did not pay the front after a miss")
+        // A vanish: a fronted order that vanishes leaves no debt.
+        store.testUnlockPlug()
+        store.data.plug.goneForRun = nil
+        store.data.plug.cleanOrders = 5
+        check(store.orderFromPlug(offer(800), cases: 1, front: true) == nil, "funding: no front for the vanish test")
+        let v = store.data.plug.orders.count - 1
+        store.data.plug.orders[v].arrivesDay = store.day + 1
+        store.data.day += 1
+        GameStore.forcePlugVanish = true
+        let cash3 = store.data.cash
+        _ = store.plugEndDay()
+        check(store.data.plug.orders[v].state == .vanished && store.plugFrontOwed == 0 && abs(store.data.cash - cash3) < 0.001 && store.plugFrontOrders.isEmpty, "funding: a vanished front left a debt")
+        // An old save has none of the fields.
+        if let data = try? JSONEncoder().encode(PlugState()), let st = try? JSONDecoder().decode(PlugState.self, from: data),
+           let po = try? JSONEncoder().encode(store.data.plug.orders[0]), let old = try? JSONDecoder().decode(PlugOrder.self, from: po) {
+            check(st.fronts == nil && st.goneForRun == nil && old.frontOwed == nil, "funding: an old plug did not load")
         }
     }
 

@@ -14,8 +14,8 @@ struct PlaceWorth {
 /// (docs/71-financial-audit.md, C4). Each card shows these parts.
 struct WorthParts {
     var cash = 0.0, savings = 0.0, stock = PlaceWorth(), collection = 0.0, ownedToYou = 0.0, vehicles = 0.0
-    var debt = 0.0, incomeTax = 0.0, salesTax = 0.0, psa = 0.0
-    var personalOwe: Double { debt + incomeTax + salesTax + psa }
+    var debt = 0.0, incomeTax = 0.0, salesTax = 0.0, psa = 0.0, plug = 0.0
+    var personalOwe: Double { debt + incomeTax + salesTax + psa + plug }
     var personal: Double { cash + savings + stock.personal + collection + ownedToYou + vehicles - personalOwe }
 
     var account = 0.0, leaseDeposit = 0.0, receivable = 0.0
@@ -68,6 +68,7 @@ extension GameStore {
         p.incomeTax = tax.incomeTaxOwed
         p.salesTax = tax.salesTaxOwed - storeTax
         p.psa = unpaidGradingTotal
+        p.plug = plugFrontOwed
         p.account = businessCash
         p.leaseDeposit = leaseDepositHeld
         p.payables = payablesTotal
@@ -157,6 +158,7 @@ struct PersonalMoneyCard: View {
         if p.debt >= 0.01 { oweParts.append("Debt \(shortMoney(p.debt))") }
         if p.incomeTax + p.salesTax >= 0.01 { oweParts.append("Taxes \(shortMoney(p.incomeTax + p.salesTax))") }
         if p.psa >= 0.01 { oweParts.append("PSA \(shortMoney(p.psa))") }
+        if p.plug >= 0.01 { oweParts.append("Plug \(shortMoney(p.plug))") }
         return MoneyCard(title: store.hasBusinessAccount ? "YOUR NET WORTH" : "NET WORTH", total: p.personal,
                          change: store.hasBusinessAccount ? nil : store.data.lastReport?.worthChange, rows: [
             .init(title: "Cash", detail: "Checking", value: p.cash, route: .bank),

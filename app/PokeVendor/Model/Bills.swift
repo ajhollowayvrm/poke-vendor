@@ -10,6 +10,8 @@ enum WalletPayment: Hashable {
     case distributor(UUID)
     /// The tab at a game shop (Model/ShopTab.swift).
     case shopTab(String)
+    /// A fronted plug order (Model/PlugFront.swift).
+    case plugFront(UUID)
     /// A medical bill or a phone replacement (Model/LivingCosts.swift).
     case life(UUID)
 }
@@ -87,6 +89,10 @@ extension GameStore {
             out.append(WalletBill(id: "payable-\(p.id)", title: p.isSecondary ? "Secondary wholesaler bill" : "Distributor bill", detail: save > 0 ? "\(p.label) · save \(money(save)) by day \((p.discountDay ?? today) + 1)" : p.label, amount: p.owed - save,
                                   dueIn: max(0, p.dueDay - today), account: .business, payment: .distributor(p.id), urgent: p.late))
         }
+        for o in data.plug.orders where (o.frontOwed ?? 0) >= 0.005 {
+            out.append(WalletBill(id: "plug-\(o.id)", title: "Plug front · \(data.plug.name ?? "The plug")", detail: o.productName, amount: o.frontOwed ?? 0,
+                                  dueIn: o.frontDueDay.map { max(0, $0 - today) }, account: .personal, payment: .plugFront(o.id), urgent: o.frontDueDay == nil))
+        }
         for p in consignPayouts {
             out.append(WalletBill(id: "payout-\(p.id)", title: "Collector payout · \(p.ownerName)", detail: p.cardName, amount: p.amount,
                                   dueIn: max(0, p.dueDay - today), account: .business, payment: nil, urgent: p.lateDay != nil))
@@ -133,6 +139,7 @@ extension GameStore {
         case .grading(let id): return payGradingBill(id, from: account)
         case .distributor(let id): return payPayable(id, from: account)
         case .shopTab(let name): return LocalStore(rawValue: name).map { payTab($0) } ?? false
+        case .plugFront(let id): return payPlugFront(id)
         case .life(let id): return payLifeBill(id, from: account)
         }
     }
