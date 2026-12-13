@@ -400,6 +400,13 @@ state("state-funding-bills", "Business, distributor bills with the discount and 
       "A store save, a Preferred account: a bill with the 2% discount, and a bill that is late with interest",
       ["-uifx", "store", "-uistate", "fundingbills", "-uiroute", "business"], steps=["swipeup:4"], wait=3)
 
+state("state-funding-renew", "Store, the lease offer with Renew 24", "Hub/CardStoreView.swift", "Renew for \\(Balance.leaseRenewLongPeriods) periods",
+      "A store save with the landlord's offer in the last days of the term: Accept, Renew 24, Negotiate, Leave",
+      ["-uifx", "store", "-uistate", "offer", "-uiroute", "cardStore"], wait=3)
+state("state-funding-relief", "Store, the rent relief button", "Hub/CardStoreView.swift", "Ask the landlord for relief",
+      "A store save two days before the rent, with a business account that is short",
+      ["-uifx", "store", "-uistate", "reliefshort", "-uiroute", "cardStore"], wait=3)
+
 # --- Large text pass (accessibility L) ---
 for n in ["wallet", "social", "buy", "settings", "go", "calendar", "job", "upgrades", "bank", "car", "market", "messages", "inbox"]:
     add(f"large-{n}", "large", "large", f"{n} at large text", NAV, f"case .{n}", "Rich save, Accessibility L text",
@@ -437,7 +444,7 @@ EXPECT = {
     "overlay-report-reveal": "~Good morning", "overlay-report-milestones": "~Good morning", "overlay-night": "~Day ",
     "overlay-receipt": "~YOU GOT", "overlay-receipt-loss": "~YOU GOT",
     "cover-HubView-197": "Game over", "cover-HubView-200": "You made it",
-    "state-funding-bizloan": "route:loans", "state-funding-inbox": "route:inbox", "state-funding-bills": "route:business", "state-contacts-top": "route:contacts", "state-contacts-favors": "route:contacts", "state-contacts-book": "route:contacts",
+    "state-funding-bizloan": "route:loans", "state-funding-inbox": "route:inbox", "state-funding-bills": "route:business", "state-funding-renew": "route:cardStore", "state-funding-relief": "route:cardStore", "state-contacts-top": "route:contacts", "state-contacts-favors": "route:contacts", "state-contacts-book": "route:contacts",
     "state-messages-contacts": "route:messages", "state-show-watch-table": "~Watch their table", "sheet-ShowSetupStage-112": "~HELPER",
 }
 SKIP_IDS = {}

@@ -190,6 +190,17 @@ extension GameStore {
 
         // The store: orders, holds, asks, pulls, and the poll.
         if data.cardStore != nil {
+            // The rent is due in the next days and the business account cannot pay it with the overhead. The rent comes out at the End
+            // Day that reaches the rent day, so the last day is the day before. The store screen has the relief button.
+            if let s = data.cardStore, let days = daysUntilStoreRent, days <= Balance.rentWarningDays {
+                let need = nextRentDue(s) + storeOverhead(s).total
+                if !bizAfford(need) {
+                    let relief = reliefAvailable ? " Or ask the landlord for relief." : ""
+                    add("store-rent", .store, .open(.cardStore, button: "Open"), title: "Store rent · \(money(need)) with overhead",
+                        detail: "The business account has \(money(businessCash)). Move money in, or the landlord locks the store.\(relief)",
+                        lastDay: today + days - 1, must: true, area: .today)
+                }
+            }
             // The landlord's offer. With no answer, the lease renews at the offered rent. The last day to leave with no buyout is the
             // day before the term ends.
             if let s = data.cardStore, let lease = s.lease, let offer = lease.offer, !offer.accepted {

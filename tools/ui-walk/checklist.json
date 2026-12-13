@@ -1174,11 +1174,11 @@
   "expect": "sheet:consignMany"
  },
  {
-  "id": "sheet-CardStoreView-104",
+  "id": "sheet-CardStoreView-105",
   "group": "sheet",
   "kind": "sheet",
   "name": "StockShelvesSheet",
-  "src": "Hub/CardStoreView.swift:104",
+  "src": "Hub/CardStoreView.swift:105",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1190,11 +1190,11 @@
   "expect": "sheet:stockShelves"
  },
  {
-  "id": "sheet-CardStoreView-118",
+  "id": "sheet-CardStoreView-119",
   "group": "sheet",
   "kind": "sheet",
   "name": "SellSheet",
-  "src": "Hub/CardStoreView.swift:118",
+  "src": "Hub/CardStoreView.swift:119",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1206,11 +1206,11 @@
   "expect": "sheet:sell"
  },
  {
-  "id": "sheet-CardStoreView-119",
+  "id": "sheet-CardStoreView-120",
   "group": "sheet",
   "kind": "sheet",
   "name": "CaseOpenSheet",
-  "src": "Hub/CardStoreView.swift:119",
+  "src": "Hub/CardStoreView.swift:120",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1222,11 +1222,11 @@
   "expect": "sheet:caseOpen"
  },
  {
-  "id": "sheet-CardStoreView-120",
+  "id": "sheet-CardStoreView-121",
   "group": "sheet",
   "kind": "sheet",
   "name": "GradeSheet",
-  "src": "Hub/CardStoreView.swift:120",
+  "src": "Hub/CardStoreView.swift:121",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1244,11 +1244,11 @@
   "expect": "Submit"
  },
  {
-  "id": "dialog-CardStoreView-121",
+  "id": "dialog-CardStoreView-122",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Sign the lease?",
-  "src": "Hub/CardStoreView.swift:121",
+  "src": "Hub/CardStoreView.swift:122",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1262,11 +1262,11 @@
   "expect": "Sign the lease?"
  },
  {
-  "id": "dialog-CardStoreView-130",
+  "id": "dialog-CardStoreView-131",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Close the store?",
-  "src": "Hub/CardStoreView.swift:130",
+  "src": "Hub/CardStoreView.swift:131",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1282,11 +1282,11 @@
   "expect": "Close the store?"
  },
  {
-  "id": "dialog-CardStoreView-504",
+  "id": "dialog-CardStoreView-513",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Where do these go?",
-  "src": "Hub/CardStoreView.swift:504",
+  "src": "Hub/CardStoreView.swift:513",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1303,11 +1303,11 @@
   "expect": "Where do these go?"
  },
  {
-  "id": "dialog-CardStoreView-597",
+  "id": "dialog-CardStoreView-606",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "?",
-  "src": "Hub/CardStoreView.swift:597",
+  "src": "Hub/CardStoreView.swift:606",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1324,11 +1324,11 @@
   "expect": null
  },
  {
-  "id": "dialog-CardStoreView-886",
+  "id": "dialog-CardStoreView-895",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Close today and lock up?",
-  "src": "Hub/CardStoreView.swift:886",
+  "src": "Hub/CardStoreView.swift:895",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2042,7 +2042,7 @@
   "kind": "sheet",
   "name": "SellSheet",
   "src": "Inventory/DetailViews.swift:196",
-  "state": "Call site sheet. Same screen as `sheet-CardStoreView-118`.",
+  "state": "Call site sheet. Same screen as `sheet-CardStoreView-119`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2050,7 +2050,7 @@
    "sell"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-118`.",
+  "note": "Same screen as `sheet-CardStoreView-119`.",
   "expect": "sheet:sell"
  },
  {
@@ -2059,7 +2059,7 @@
   "kind": "sheet",
   "name": "SellSheet",
   "src": "Inventory/DetailViews.swift:392",
-  "state": "Call site sheet. Same screen as `sheet-CardStoreView-118`.",
+  "state": "Call site sheet. Same screen as `sheet-CardStoreView-119`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2067,7 +2067,7 @@
    "sell"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-118`.",
+  "note": "Same screen as `sheet-CardStoreView-119`.",
   "expect": "sheet:sell"
  },
  {
@@ -2076,7 +2076,7 @@
   "kind": "sheet",
   "name": "GradeSheet",
   "src": "Inventory/DetailViews.swift:393",
-  "state": "Call site sheet. Same screen as `sheet-CardStoreView-120`.",
+  "state": "Call site sheet. Same screen as `sheet-CardStoreView-121`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2084,7 +2084,7 @@
    "grade"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-120`.",
+  "note": "Same screen as `sheet-CardStoreView-121`.",
   "expect": "sheet:grade"
  },
  {
@@ -2176,7 +2176,7 @@
   "kind": "sheet",
   "name": "SellSheet",
   "src": "Inventory/DetailViews.swift:763",
-  "state": "Call site sheet. Same screen as `sheet-CardStoreView-118`.",
+  "state": "Call site sheet. Same screen as `sheet-CardStoreView-119`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2184,7 +2184,7 @@
    "sell"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-118`.",
+  "note": "Same screen as `sheet-CardStoreView-119`.",
   "expect": "sheet:sell"
  },
  {
@@ -2242,7 +2242,7 @@
   "kind": "sheet",
   "name": "CaseOpenSheet",
   "src": "Inventory/DetailViews.swift:767",
-  "state": "Call site sheet. Same screen as `sheet-CardStoreView-119`.",
+  "state": "Call site sheet. Same screen as `sheet-CardStoreView-120`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2250,7 +2250,7 @@
    "caseOpen"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-119`.",
+  "note": "Same screen as `sheet-CardStoreView-120`.",
   "expect": "sheet:caseOpen"
  },
  {
@@ -2277,7 +2277,7 @@
   "kind": "sheet",
   "name": "SellSheet",
   "src": "Inventory/InventoryView.swift:283",
-  "state": "Call site sheet. Same screen as `sheet-CardStoreView-118`.",
+  "state": "Call site sheet. Same screen as `sheet-CardStoreView-119`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2285,7 +2285,7 @@
    "sell"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-118`.",
+  "note": "Same screen as `sheet-CardStoreView-119`.",
   "expect": "sheet:sell"
  },
  {
@@ -2294,7 +2294,7 @@
   "kind": "sheet",
   "name": "GradeSheet",
   "src": "Inventory/InventoryView.swift:286",
-  "state": "Call site sheet. Same screen as `sheet-CardStoreView-120`.",
+  "state": "Call site sheet. Same screen as `sheet-CardStoreView-121`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2302,7 +2302,7 @@
    "grade"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-120`.",
+  "note": "Same screen as `sheet-CardStoreView-121`.",
   "expect": "sheet:grade"
  },
  {
@@ -2328,7 +2328,7 @@
   "kind": "sheet",
   "name": "CaseOpenSheet",
   "src": "Inventory/InventoryView.swift:292",
-  "state": "Call site sheet. Same screen as `sheet-CardStoreView-119`.",
+  "state": "Call site sheet. Same screen as `sheet-CardStoreView-120`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2336,7 +2336,7 @@
    "caseOpen"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-119`.",
+  "note": "Same screen as `sheet-CardStoreView-120`.",
   "expect": "sheet:caseOpen"
  },
  {
@@ -3660,7 +3660,7 @@
   "group": "state",
   "kind": "state",
   "name": "Stock the shelves, items in the storage unit",
-  "src": "Hub/CardStoreView.swift:1034",
+  "src": "Hub/CardStoreView.swift:1051",
   "state": "A store and a storage unit with sealed items, no visit today",
   "launch": [
    "-uifx",
@@ -4073,7 +4073,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, the lease offer, a distributor bill, and a loan payment",
-  "src": "Model/Inbox.swift:197",
+  "src": "Model/Inbox.swift:208",
   "state": "A store save: a lease offer 12 days before the term ends, a bill due in 5 days, and a loan payment due in 2 days",
   "launch": [
    "-uifx",
@@ -4109,6 +4109,42 @@
   ],
   "wait": 3,
   "expect": "route:business"
+ },
+ {
+  "id": "state-funding-renew",
+  "group": "state",
+  "kind": "state",
+  "name": "Store, the lease offer with Renew 24",
+  "src": "Hub/CardStoreView.swift:996",
+  "state": "A store save with the landlord's offer in the last days of the term: Accept, Renew 24, Negotiate, Leave",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "offer",
+   "-uiroute",
+   "cardStore"
+  ],
+  "wait": 3,
+  "expect": "route:cardStore"
+ },
+ {
+  "id": "state-funding-relief",
+  "group": "state",
+  "kind": "state",
+  "name": "Store, the rent relief button",
+  "src": "Hub/CardStoreView.swift:343",
+  "state": "A store save two days before the rent, with a business account that is short",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "reliefshort",
+   "-uiroute",
+   "cardStore"
+  ],
+  "wait": 3,
+  "expect": "route:cardStore"
  },
  {
   "id": "large-wallet",

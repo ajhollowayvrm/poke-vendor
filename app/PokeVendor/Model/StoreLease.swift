@@ -4,14 +4,33 @@ import Foundation
 
 /// The term of the player's lease. Nil on a store from an old save: that lease runs month to month.
 struct StoreLease: Codable, Hashable {
-    /// The term, in periods of 28 days.
-    let periods: Int
+    /// The term, in periods of 28 days. A renewal for 24 periods changes it.
+    var periods: Int
     /// The day the term ends. A renewal moves it forward by one term.
     var endDay: Int
     /// The rent for each period, after the discount for the term. A renewal sets the offered rent.
     var rent: Double
     /// The landlord's offer for the next term (`leaseOfferDue`). Nil: no offer yet.
     var offer: LeaseOffer?
+    /// Periods at the start of a term with no rent (docs/proposals/business-funding.md, 4D). The renewal for 24 periods sets it.
+    var freePeriods: Int?
+    /// The rent relief that the landlord gave. Nil: none now.
+    var relief: RentRelief?
+    /// The player asked for relief in this term. One ask in each term.
+    var reliefUsed: Bool?
+    /// How many times the player asked for relief in this lease, over all terms.
+    var reliefAsks: Int?
+    /// The rent that the last rent day charged, with the space factor and with no overhead. The month-end review counts it.
+    var rentPaid: Double?
+}
+
+/// Rent relief: half the rent for `halfLeft` periods. The other half is `owed`, and it comes back in `partsLeft` equal parts with
+/// the rents after that.
+struct RentRelief: Codable, Hashable {
+    var halfLeft: Int
+    var owed = 0.0
+    var partsLeft = 0
+    var part = 0.0
 }
 
 /// The landlord's offer for the next term, sent `Balance.leaseOfferDays` before the term ends.
@@ -26,6 +45,8 @@ struct LeaseOffer: Codable, Hashable {
     var negotiated = false
     /// The player accepted. The offer stands the same after that.
     var accepted = false
+    /// The player chose to renew for 24 periods (`Balance.leaseRenewLongPeriods`): less rent, and the first period is free.
+    var longTerm: Bool?
 }
 
 /// What the store pays every 28 days, apart from rent.
@@ -64,6 +85,21 @@ extension Balance {
     /// Negotiating cuts the rise by half with this chance, plus a step for each full year in the space.
     static let leaseNegotiateChance = 0.5
     static let leaseNegotiateYearStep = 0.1
+    /// The renewal for 24 periods: the rent factor on the offered rent, the term, and the periods at the start with no rent.
+    static let leaseRenewLongFactor = 0.90
+    static let leaseRenewLongPeriods = 24
+    static let leaseRenewLongFree = 1
+    /// A landlord lead at Trusted or more adds this to the negotiate chance and to the relief chance.
+    static let leaseLeadBonus = 0.15
+    /// Rent relief: the chance, with a step for each full year in the space, and a step when the player never asked before. A
+    /// yes halves the rent for 2 periods. The other half comes back in 6 equal parts. The term grows by 3 periods.
+    static let reliefChance = 0.40
+    static let reliefYearStep = 0.10
+    static let reliefFirstAskStep = 0.20
+    static let reliefHalfPeriods = 2
+    static let reliefParts = 6
+    static let reliefExtraPeriods = 3
+    static let leaseChanceCap = 0.95
     /// Each game shop takes this many standing points from the player at a lease.
     static let rivalStandingLoss = 15
 }
@@ -97,12 +133,102 @@ extension GameStore {
     }
 
     /// The player can close the store: the buyout, if any, must fit in cash.
-    var canCloseStore: Bool { data.cardStore.map { bizAfford(leaseBuyout($0) + counterDepositsOwed) } ?? false }
+    var canCloseStore: Bool { data.cardStore.map { bizAfford(leaseBuyout($0) + counterDepositsOwed + deferredRentOwed) } ?? false }
 
-    /// The rent of the next payment: the offered rent when the renewal comes first.
+    /// The rent for each period that a renewal sets, before the space factor.
+    func renewalRent(_ offer: LeaseOffer) -> Double {
+        offer.longTerm == true ? (offer.rent * Balance.leaseRenewLongFactor).rounded() : offer.rent
+    }
+
+    /// What one rent day charges for the rent `base`, and how the relief moves: the part that stays owed, and the part that comes
+    /// back. A free period charges nothing.
+    func rentDue(_ lease: StoreLease?, base: Double, free: Bool) -> (charge: Double, deferred: Double, repaid: Double) {
+        if free { return (0, 0, 0) }
+        if let relief = lease?.relief {
+            if relief.halfLeft > 0 {
+                let half = (base / 2 * 100).rounded() / 100
+                return (half, base - half, 0)
+            }
+            if relief.partsLeft > 0 {
+                // The last part takes what the rounding left.
+                let part = relief.partsLeft == 1 ? relief.owed : relief.part
+                return (base + part, 0, part)
+            }
+        }
+        return (base, 0, 0)
+    }
+
+    /// The rent of the next payment: the offered rent when the renewal comes first, with a free period or the relief.
     func nextRentDue(_ s: CardStoreState) -> Double {
-        guard let lease = s.lease, let offer = lease.offer, let days = daysUntilStoreRent, lease.endDay <= data.day + days else { return s.rent }
-        return s.paidRent(offer.rent)
+        guard let lease = s.lease, let offer = lease.offer, let days = daysUntilStoreRent, lease.endDay <= data.day + days else {
+            return rentDue(s.lease, base: s.rent, free: false).charge
+        }
+        return rentDue(lease, base: s.paidRent(renewalRent(offer)), free: offer.longTerm == true).charge
+    }
+
+    /// The rent that the store still owes the landlord from the relief. It counts in `billsOwed`.
+    var deferredRentOwed: Double { data.cardStore?.lease?.relief?.owed ?? 0 }
+
+    /// The landlord lead adds to the negotiate chance and to the relief chance: a landlord lead contact at Trusted or more.
+    var landlordLeadBonus: Double {
+        data.contacts.contains { $0.kind == .landlordLead && level($0.id).rank >= StandingLevel.trusted.rank } ? Balance.leaseLeadBonus : 0
+    }
+
+    /// The chance that a negotiation cuts the rise: 50%, 10% more for each full year in the space, and the landlord lead.
+    func negotiateChance(_ s: CardStoreState) -> Double {
+        let years = (data.day - s.leaseDay) / 365
+        return min(Balance.leaseChanceCap, Balance.leaseNegotiateChance + Balance.leaseNegotiateYearStep * Double(years) + landlordLeadBonus)
+    }
+
+    /// The chance that the landlord says yes to relief: 40%, 10% more for each full year in the space, 20% more when the player
+    /// never asked before, and the landlord lead. The most is 95%.
+    func reliefChance(_ s: CardStoreState) -> Double {
+        let years = (data.day - s.leaseDay) / 365
+        let first = (s.lease?.reliefAsks ?? 0) == 0 ? Balance.reliefFirstAskStep : 0
+        return min(Balance.leaseChanceCap, Balance.reliefChance + Balance.reliefYearStep * Double(years) + first + landlordLeadBonus)
+    }
+
+    /// The player can ask for relief: a lease, no ask in this term, no relief now, and a business account that cannot pay the next
+    /// rent and overhead, in the last days before the rent.
+    var reliefAvailable: Bool {
+        guard let s = data.cardStore, let lease = s.lease, lease.reliefUsed != true, lease.relief == nil,
+              let days = daysUntilStoreRent, days <= Balance.rentWarningDays else { return false }
+        return !bizAfford(nextRentDue(s) + storeOverhead(s).total)
+    }
+
+    #if DEBUG
+    /// Test tool: sets the result of the next relief ask and the next negotiation.
+    static var forceLandlordYes: Bool?
+    #endif
+
+    private func landlordSaysYes(_ chance: Double) -> Bool {
+        #if DEBUG
+        if let forced = Self.forceLandlordYes { return forced }
+        #endif
+        return Double.random(in: 0..<1) < chance
+    }
+
+    /// The player asks the landlord for relief. One ask in each term. A yes halves the rent for 2 periods, the other half comes back
+    /// in 6 equal parts with the later rents, and the term grows by 3 periods. Returns the result text.
+    @discardableResult
+    func askLandlordForRelief() -> String? {
+        guard reliefAvailable, var s = data.cardStore, var lease = s.lease else { return nil }
+        let chance = reliefChance(s)
+        lease.reliefUsed = true
+        lease.reliefAsks = (lease.reliefAsks ?? 0) + 1
+        let text: String
+        if landlordSaysYes(chance) {
+            lease.relief = RentRelief(halfLeft: Balance.reliefHalfPeriods)
+            lease.endDay += Balance.reliefExtraPeriods * Balance.rentCycleDays
+            text = "The landlord of \(s.name) agreed. You pay half the rent for \(Balance.reliefHalfPeriods) periods. The other half comes back in \(Balance.reliefParts) parts with the rents after that. The term is \(Balance.reliefExtraPeriods) periods longer, and it ends on day \(lease.endDay + 1)."
+        } else {
+            text = "The landlord of \(s.name) said no. The rent is due as it was."
+        }
+        s.lease = lease
+        data.cardStore = s
+        log(text)
+        save()
+        return text
     }
 
     /// Sends the landlord's offer for the next term once, `leaseOfferDays` before the end. Returns the End Day line.
@@ -120,13 +246,19 @@ extension GameStore {
         return ["The landlord of \(s.name) sent an offer for the next term: rent \(money(s.paidRent(offer.rent))), up from \(money(s.paidRent(lease.rent))). Answer in the store screen before day \(lease.endDay + 1)."]
     }
 
-    /// The player accepts the offer. The rent in it starts on the renewal day.
-    func acceptLeaseOffer() {
+    /// The player accepts the offer. The rent in it starts on the renewal day. With `longTerm`, the player renews for 24 periods:
+    /// the rent is 10% less, and the first period of the new term is free.
+    func acceptLeaseOffer(longTerm: Bool = false) {
         guard var s = data.cardStore, var offer = s.lease?.offer, !offer.accepted else { return }
         offer.accepted = true
+        offer.longTerm = longTerm ? true : nil
         s.lease?.offer = offer
         data.cardStore = s
-        log("You accepted the new rent of \(money(s.paidRent(offer.rent))) for \(s.name). It starts on day \((s.lease?.endDay ?? 0) + 1).")
+        if longTerm {
+            log("You renewed \(s.name) for \(Balance.leaseRenewLongPeriods) periods at \(money(s.paidRent(renewalRent(offer)))) a period. The first period is free. It starts on day \((s.lease?.endDay ?? 0) + 1).")
+        } else {
+            log("You accepted the new rent of \(money(s.paidRent(offer.rent))) for \(s.name). It starts on day \((s.lease?.endDay ?? 0) + 1).")
+        }
         save()
     }
 
@@ -135,11 +267,10 @@ extension GameStore {
     @discardableResult
     func negotiateLeaseOffer() -> String? {
         guard var s = data.cardStore, var offer = s.lease?.offer, !offer.negotiated, !offer.accepted, let lease = s.lease else { return nil }
-        let years = (data.day - s.leaseDay) / 365
-        let chance = min(0.95, Balance.leaseNegotiateChance + Balance.leaseNegotiateYearStep * Double(years))
+        let chance = negotiateChance(s)
         offer.negotiated = true
         let text: String
-        if Double.random(in: 0..<1) < chance {
+        if landlordSaysYes(chance) {
             offer.rent = (lease.rent + (offer.rent - lease.rent) / 2).rounded()
             text = "The landlord of \(s.name) agreed to a smaller rise. The new rent is \(money(s.paidRent(offer.rent)))."
         } else {

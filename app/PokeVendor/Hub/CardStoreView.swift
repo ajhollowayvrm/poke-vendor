@@ -14,6 +14,7 @@ struct CardStoreView: View {
     @State private var stocking = false
     @State private var closing = false
     @State private var offerResult: String?
+    @State private var reliefResult: String?
     @State private var onlineSheet: SellRequest?
     @State private var caseRequest: CaseRequest?
 
@@ -337,6 +338,14 @@ struct CardStoreView: View {
             let overhead = store.storeOverhead(s).total
             Banner(text: "Store rent of \(money(store.nextRentDue(s))) and about \(money(overhead)) of overhead are due in \(days) day\(days == 1 ? "" : "s"). The business account has \(money(store.businessCash)).",
                    color: store.bizAfford(store.nextRentDue(s) + overhead) ? Theme.cyan : Theme.orange)
+            if store.reliefAvailable {
+                VStack(alignment: .leading, spacing: 6) {
+                    Button("Ask the landlord for relief") { reliefResult = store.askLandlordForRelief() }.buttonStyle(.borderedTap)
+                    Text("The chance is \(Int((store.reliefChance(s) * 100).rounded()))%. A yes halves the rent for \(Balance.reliefHalfPeriods) periods. The other half comes back in \(Balance.reliefParts) parts with the later rents, and the term grows by \(Balance.reliefExtraPeriods) periods. You can ask once in each term.")
+                        .font(.caption).foregroundStyle(Theme.muted)
+                }
+            }
+            if let reliefResult { Text(reliefResult).font(.caption).foregroundStyle(Theme.cyan) }
         }
         if let offer = s.lease?.offer { DetailBox(title: "Lease offer") { leaseOfferBox(s, offer) } }
     }
@@ -977,14 +986,17 @@ struct CardStoreView: View {
             Text("\(abs(rise) < 0.05 ? "The rent stays the same: \(money(s.paidRent(offer.rent))) a period." : "New rent \(money(s.paidRent(offer.rent))) a period, \(rise > 0 ? "up" : "down") \(String(format: "%.1f", abs(rise)))% from \(money(s.paidRent(old))).") It starts on day \((s.lease?.endDay ?? 0) + 1).\(offer.high ? " This is a high ask." : "")")
                 .font(.subheadline).foregroundStyle(offer.high ? Theme.orange : Theme.cyan)
             if offer.accepted {
-                Text("You accepted this rent.").font(.caption).foregroundStyle(Theme.muted)
+                Text(offer.longTerm == true ? "You chose to renew for \(Balance.leaseRenewLongPeriods) periods." : "You accepted this rent.").font(.caption).foregroundStyle(Theme.muted)
             } else {
                 HStack {
                     Button("Accept") { store.acceptLeaseOffer() }.buttonStyle(.borderedTap)
                     Button("Negotiate") { offerResult = store.negotiateLeaseOffer() }.buttonStyle(.borderedTap).disabled(offer.negotiated)
                     Button("Leave", role: .destructive) { closing = true }.buttonStyle(.borderedTap).disabled(store.leaseBuyout(s) > 0)
                 }
-                Text(offer.negotiated ? "You tried to negotiate once." : "Negotiate once: the chance is \(Int((Balance.leaseNegotiateChance * 100).rounded()))%, and \(Int((Balance.leaseNegotiateYearStep * 100).rounded()))% more for each full year in the space. A win cuts the rise by half.")
+                Button("Renew for \(Balance.leaseRenewLongPeriods) periods") { store.acceptLeaseOffer(longTerm: true) }.buttonStyle(.borderedTap)
+                Text(offer.negotiated ? "You tried to negotiate once." : "Negotiate once: the chance is \(Int((store.negotiateChance(s) * 100).rounded()))%. A win cuts the rise by half.")
+                    .font(.caption).foregroundStyle(Theme.muted)
+                Text("Renew \(Balance.leaseRenewLongPeriods) periods: the rent is \(money(s.paidRent((offer.rent * Balance.leaseRenewLongFactor).rounded()))) a period, \(Int(((1 - Balance.leaseRenewLongFactor) * 100).rounded()))% less, and the first period is free. You stay about 2 years. A close early still costs \(Balance.leaseBuyoutRents) rents.")
                     .font(.caption).foregroundStyle(Theme.muted)
                 if store.leaseBuyout(s) > 0 {
                     Text("Leave opens in the last \(Balance.leaseNoticeDays) days of the term. It costs no buyout, and the landlord gives back the deposit.")
@@ -1016,6 +1028,11 @@ struct CardStoreView: View {
                     .foregroundStyle(Theme.muted)
             } else {
                 Text("Month to month. You can close at any time.").font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
+            }
+            if let relief = s.lease?.relief {
+                Text(relief.halfLeft > 0 ? "Rent relief: half the rent for \(relief.halfLeft) more period\(relief.halfLeft == 1 ? "" : "s"). \(money(relief.owed)) is deferred so far."
+                                         : "Rent relief: \(money(relief.owed)) of deferred rent comes back in \(relief.partsLeft) more part\(relief.partsLeft == 1 ? "" : "s") with the rents.")
+                    .font(.caption).foregroundStyle(Theme.orange)
             }
             let overhead = store.storeOverhead(s)
             Text("Overhead every 28 days: insurance \(money(overhead.insurance)), utilities \(money(overhead.utilities)), software \(money(overhead.software)), and a \(Int(Balance.cardFeeRate * 100))% card fee on sales.")

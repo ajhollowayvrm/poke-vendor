@@ -420,9 +420,12 @@ extension GameStore {
         let buyout = evicted ? 0 : leaseBuyout(s)
         // The deposits of customers go back first, so the buyout must fit in what is left (docs/71-financial-audit.md, A2).
         let deposits = counterDepositsOwed
-        guard evicted || bizAfford(buyout + deposits) else {
-            return ["The business account needs \(money(buyout + deposits)) to close \(s.name): \(money(buyout)) to buy out the lease and \(money(deposits)) to refund customer deposits."]
+        // The rent that the landlord deferred is due when the store closes by choice.
+        let deferred = evicted ? 0 : deferredRentOwed
+        guard evicted || bizAfford(buyout + deposits + deferred) else {
+            return ["The business account needs \(money(buyout + deposits + deferred)) to close \(s.name): \(money(buyout)) to buy out the lease, \(money(deposits)) to refund customer deposits, and \(money(deferred)) of deferred rent."]
         }
+        if deferred >= 0.01 { bizLedger(-deferred, .storeRent, "Deferred rent · \(s.name)") }
         let back = ItemStatus.arriving(daysLeft: 1, from: s.name)
         // Items that a clerk took never come home.
         let gone = removeMissingItems()
@@ -1155,20 +1158,53 @@ extension GameStore {
         guard since > 0 else { return offerLines }
         if since % Balance.rentCycleDays == 0 {
             var lines = offerLines
+            var free = (s.lease?.freePeriods ?? 0) > 0
             if let lease = s.lease, data.day >= lease.endDay {
-                let newEnd = lease.endDay + lease.periods * Balance.rentCycleDays
+                var newEnd = lease.endDay + lease.periods * Balance.rentCycleDays
+                if let offer = lease.offer {
+                    s.lease?.rent = renewalRent(offer)
+                    // A renewal for 24 periods: a new term length, and the first period has no rent.
+                    if offer.longTerm == true {
+                        s.lease?.periods = Balance.leaseRenewLongPeriods
+                        s.lease?.freePeriods = Balance.leaseRenewLongFree
+                        free = true
+                        newEnd = lease.endDay + Balance.leaseRenewLongPeriods * Balance.rentCycleDays
+                    }
+                }
                 s.lease?.endDay = newEnd
-                if let offer = lease.offer { s.lease?.rent = offer.rent }
                 s.lease?.offer = nil
-                lines.append("The lease of \(s.name) renewed for \(lease.periods) periods at \(money(s.rent)) a period. It ends on day \(newEnd + 1).")
+                s.lease?.reliefUsed = nil
+                lines.append("The lease of \(s.name) renewed for \(s.lease?.periods ?? lease.periods) periods at \(money(s.rent)) a period. It ends on day \(newEnd + 1).")
             }
-            let rent = s.rent
+            let due = rentDue(s.lease, base: s.rent, free: free)
             let overhead = storeOverhead(s)
-            guard bizAfford(rent + overhead.total) else { return closeStore(evicted: true) }
-            bizLedger(-rent, .storeRent, "Store rent · \(s.name)")
+            guard bizAfford(due.charge + overhead.total) else { return closeStore(evicted: true) }
+            if due.charge >= 0.01 { bizLedger(-due.charge, .storeRent, "Store rent · \(s.name)") }
             bizLedger(-overhead.total, .storeOverhead, "Store overhead · \(s.name)")
-            addStoreCost(rent + overhead.total, to: &s)
-            lines = ["Store rent paid: \(money(rent)) for \(s.name).",
+            addStoreCost(due.charge + overhead.total, to: &s)
+            if free {
+                let left = max(0, (s.lease?.freePeriods ?? 1) - 1)
+                s.lease?.freePeriods = left == 0 ? nil : left
+            } else if var relief = s.lease?.relief {
+                if relief.halfLeft > 0 {
+                    relief.halfLeft -= 1
+                    relief.owed += due.deferred
+                    if relief.halfLeft == 0 {
+                        relief.partsLeft = Balance.reliefParts
+                        relief.part = (relief.owed / Double(Balance.reliefParts) * 100).rounded() / 100
+                    }
+                } else if relief.partsLeft > 0 {
+                    relief.partsLeft -= 1
+                    relief.owed = max(0, relief.owed - due.repaid)
+                }
+                s.lease?.relief = relief.partsLeft == 0 && relief.halfLeft == 0 ? nil : relief
+            }
+            s.lease?.rentPaid = due.charge
+            let rentLine = free ? "The first period of the new term has no rent."
+                : due.deferred > 0 ? "Store rent paid: \(money(due.charge)), half the rent, for \(s.name). \(money(due.deferred)) is deferred."
+                : due.repaid > 0 ? "Store rent paid: \(money(due.charge)) for \(s.name). It includes \(money(due.repaid)) of the deferred rent."
+                : "Store rent paid: \(money(due.charge)) for \(s.name)."
+            lines = [rentLine,
                      "Store overhead paid: \(money(overhead.total)). Card fees \(money(overhead.fees)), insurance \(money(overhead.insurance)), utilities \(money(overhead.utilities)), software \(money(overhead.software))\(overhead.website > 0 ? ", website hosting \(money(overhead.website))" : "")."] + lines
             data.cardStore = s
             return lines

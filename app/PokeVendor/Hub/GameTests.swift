@@ -1920,6 +1920,8 @@ final class GameTests {
         fundingInbox()
         fundingDiscount()
         fundingLateRules()
+        fundingRenewal()
+        fundingRelief()
     }
 
     /// Phase 1, 2A: a loan on the business account pays into it, takes its payments from it, never uses the card, stays out of
@@ -2170,6 +2172,142 @@ final class GameTests {
         store.data.businessCash = 1_000
         _ = store.ladderEndDay()
         check(store.payables.isEmpty && !store.onCreditHold, "funding: the autopay did not pay a late bill once the cash came")
+    }
+
+    /// Phase 4, the renewal for 24 periods: the rent is 90% of the offer, the first period is free, the term is 24 periods, and the
+    /// month-end review counts the rent that the window paid.
+    private func fundingRenewal() {
+        fresh()
+        openTestStore()
+        store.data.businessCash = 50_000
+        guard var lease = store.cardStore?.lease, let leaseDay = store.cardStore?.leaseDay else { return check(false, "funding: no lease") }
+        store.data.day = lease.endDay - Balance.leaseOfferDays
+        _ = store.storeRentDue()
+        guard let offer = store.cardStore?.lease?.offer else { return check(false, "funding: no lease offer") }
+        store.data.cardStore?.lease?.reliefUsed = true
+        store.acceptLeaseOffer(longTerm: true)
+        guard let s = store.cardStore, let accepted = s.lease?.offer else { return }
+        let rent = (offer.rent * Balance.leaseRenewLongFactor).rounded()
+        check(accepted.accepted && accepted.longTerm == true && has24(accepted), "funding: the 24-period renewal was not accepted")
+        check(store.inboxItems().first { $0.id == "lease-offer" } == nil, "funding: an accepted renewal stayed in the Inbox")
+        // The day before the renewal: the next rent is 0.
+        lease = s.lease ?? lease
+        store.data.day = lease.endDay - 1
+        check(store.nextRentDue(s) == 0, "funding: the next rent is \(store.nextRentDue(s)), not 0 for a free period")
+        // The renewal day: no rent, the overhead is paid, the term is 24 periods, the offered rent is cut by 10%.
+        store.data.day = lease.endDay
+        guard (store.data.day - leaseDay) % Balance.rentCycleDays == 0 else { return check(false, "funding: the end day is not a rent day") }
+        let before = store.data.ledger.count
+        let lines = store.storeRentDue()
+        let entries = store.data.ledger[before...]
+        let l = store.cardStore?.lease
+        check(!entries.contains { $0.category == .storeRent } && entries.contains { $0.category == .storeOverhead }, "funding: the free period charged rent, or no overhead")
+        check(l?.rent == rent && l?.periods == Balance.leaseRenewLongPeriods && l?.endDay == lease.endDay + Balance.leaseRenewLongPeriods * Balance.rentCycleDays
+              && l?.freePeriods == nil && l?.reliefUsed == nil && l?.offer == nil && l?.rentPaid == 0, "funding: the renewal did not set the rent, the term, or the free period")
+        check(lines.contains { $0.contains("no rent") } && lines.contains { $0.contains("24 periods") }, "funding: the renewal lines are wrong")
+        // The review of the window with the free rent counts no rent.
+        let reviewDay = store.day + Balance.rentCycleDays - 1
+        if let s2 = store.cardStore, let line = store.monthReviewIfDue(s2, today: reviewDay) {
+            let costs = store.business.months.last?.costs ?? -1
+            check(abs(costs - store.storeOverheadEstimate) < 0.01, "funding: the month review of a free period counts \(money(costs)) of costs: \(line)")
+        } else { check(false, "funding: no month review") }
+        // The next rent day charges the new rent.
+        store.data.day = lease.endDay + Balance.rentCycleDays
+        let n = store.data.ledger.count
+        _ = store.storeRentDue()
+        let charged = store.data.ledger[n...].first { $0.category == .storeRent }
+        check(charged.map { abs($0.amount + (store.cardStore?.rent ?? 0)) < 0.01 && abs($0.amount + rent) < 0.01 } ?? false, "funding: the second period did not charge the new rent")
+        // A renewal with no choice of 24 keeps the term and has no free period.
+        fresh()
+        openTestStore()
+        store.data.businessCash = 50_000
+        guard let l2 = store.cardStore?.lease else { return }
+        store.data.day = l2.endDay - Balance.leaseOfferDays
+        _ = store.storeRentDue()
+        let plain = store.cardStore?.lease?.offer?.rent ?? 0
+        store.data.day = l2.endDay
+        let k = store.data.ledger.count
+        _ = store.storeRentDue()
+        check(store.data.ledger[k...].contains { $0.category == .storeRent && abs($0.amount + plain) < 0.01 } && store.cardStore?.lease?.periods == l2.periods,
+              "funding: a plain renewal changed the term or skipped the rent")
+    }
+
+    private func has24(_ offer: LeaseOffer) -> Bool { offer.longTerm == true }
+
+    /// Phase 4, rent relief: half rent for 2 periods, the other half in 6 parts with the next 6 rents, once in a term, 3 more
+    /// periods on the term, and the landlord lead adds 15%.
+    private func fundingRelief() {
+        fresh()
+        openTestStore()
+        guard let s0 = store.cardStore, let lease0 = s0.lease else { return check(false, "funding: no lease") }
+        let leaseDay = s0.leaseDay
+        let rent = s0.rent
+        store.data.day = leaseDay + Balance.rentCycleDays - 2
+        store.data.businessCash = 100
+        check(store.reliefAvailable, "funding: relief is not open with a short account 2 days before the rent")
+        let item = store.inboxItems().first { $0.id == "store-rent" }
+        check(item?.mustAnswer == true && item?.lastDay == store.day + 1 && item?.area == .today, "funding: the Inbox row of a short rent is wrong")
+        check(abs(store.reliefChance(s0) - 0.6) < 0.0001, "funding: the first relief chance is \(store.reliefChance(s0)), not 60%")
+        GameStore.forceLandlordYes = true
+        defer { GameStore.forceLandlordYes = nil }
+        check(store.askLandlordForRelief() != nil, "funding: the relief ask gave no answer")
+        check(store.cardStore?.lease?.relief?.halfLeft == 2 && store.cardStore?.lease?.reliefUsed == true
+              && store.cardStore?.lease?.endDay == lease0.endDay + 3 * Balance.rentCycleDays, "funding: a relief yes did not set the relief and the 3 periods")
+        check(!store.reliefAvailable && store.askLandlordForRelief() == nil, "funding: relief worked twice in one term")
+        // Half rent for 2 periods. The other half is owed.
+        store.data.businessCash = 50_000
+        func rentDay(_ k: Int) -> Double {
+            store.data.day = leaseDay + k * Balance.rentCycleDays
+            let n = store.data.ledger.count
+            _ = store.storeRentDue()
+            return -(store.data.ledger[n...].first { $0.category == .storeRent }?.amount ?? 0)
+        }
+        check(abs(rentDay(1) - rent / 2) < 0.01 && abs(store.deferredRentOwed - rent / 2) < 0.01, "funding: the first relief period did not charge half and defer half")
+        check(abs(store.billsOwed - store.unpaidGradingTotal - store.payablesTotal - store.storeCreditOwed - store.counterDepositsOwed - rent / 2) < 0.01, "funding: the deferred rent is not in the bills owed")
+        let parts = store.worthParts
+        check(abs(parts.rent - rent / 2) < 0.01 && abs(parts.personal + parts.store - store.seenNetWorth) < 0.01, "funding: the money cards do not add up with deferred rent")
+        check(abs(rentDay(2) - rent / 2) < 0.01 && abs(store.deferredRentOwed - rent) < 0.01 && store.cardStore?.lease?.relief?.partsLeft == Balance.reliefParts,
+              "funding: the second relief period is wrong")
+        for k in 3...8 {
+            let charged = rentDay(k)
+            check(abs(charged - (rent + rent / Double(Balance.reliefParts))) < 0.02, "funding: rent \(k) charged \(money(charged)), not the rent and a sixth of the deferred rent")
+        }
+        check(store.cardStore?.lease?.relief == nil && store.deferredRentOwed == 0, "funding: the deferred rent was not paid off after 6 parts")
+        // Day 9 is the renewal day of the longer term, so the rent is the renewal rent with no part added.
+        let after = rentDay(9)
+        check(abs(after - (store.cardStore?.rent ?? 0)) < 0.01, "funding: the rent after the relief is not the plain rent")
+        // A no uses the ask and changes nothing.
+        fresh()
+        openTestStore()
+        guard let s1 = store.cardStore, let end1 = s1.lease?.endDay else { return }
+        store.data.day = s1.leaseDay + Balance.rentCycleDays - 1
+        store.data.businessCash = 100
+        GameStore.forceLandlordYes = false
+        _ = store.askLandlordForRelief()
+        check(store.cardStore?.lease?.relief == nil && store.cardStore?.lease?.reliefUsed == true && store.cardStore?.lease?.endDay == end1
+              && store.cardStore?.lease?.reliefAsks == 1, "funding: a relief no changed the lease")
+        GameStore.forceLandlordYes = nil
+        // After one ask, the chance loses the first-ask step. A landlord lead at Trusted adds 15% to both chances.
+        if let s2 = store.cardStore {
+            check(abs(store.reliefChance(s2) - 0.4) < 0.0001, "funding: the relief chance after an ask is not 40%")
+            let negotiate = store.negotiateChance(s2), relief = store.reliefChance(s2)
+            store.data.contacts.append(Contact(id: "ll", name: "Lead", kind: .landlordLead, points: 60, interests: [.sealed]))
+            check(abs(store.negotiateChance(s2) - negotiate - 0.15) < 0.0001 && abs(store.reliefChance(s2) - relief - 0.15) < 0.0001, "funding: the landlord lead did not add 15%")
+            store.data.contacts[store.data.contacts.count - 1].points = 59
+            check(abs(store.negotiateChance(s2) - negotiate) < 0.0001, "funding: a landlord lead below Trusted added to the chance")
+        }
+        // Relief needs a lease and a short account. A legacy store with no lease has no button and no offer.
+        store.data.cardStore?.lease = nil
+        check(!store.reliefAvailable && store.askLandlordForRelief() == nil && store.inboxItems().first { $0.id == "lease-offer" } == nil,
+              "funding: a store with no lease has relief or an offer")
+        // A close by choice pays the deferred rent.
+        fresh()
+        openTestStore()
+        store.data.businessCash = 50_000
+        store.data.cardStore?.lease?.relief = RentRelief(halfLeft: 0, owed: 400, partsLeft: 4, part: 100)
+        let cash = store.businessCash
+        store.closeStore()
+        check(store.cardStore == nil && store.data.ledger.contains { $0.label.hasPrefix("Deferred rent") && abs($0.amount + 400) < 0.01 }, "funding: a close did not pay the deferred rent: \(cash)")
     }
 
     private func check(_ ok: Bool, _ what: @autoclosure () -> String) {

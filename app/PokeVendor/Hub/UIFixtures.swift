@@ -165,7 +165,7 @@ enum UIFixtures {
         case "keep": break
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock.
+        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -299,6 +299,12 @@ enum UIFixtures {
                 var late = Payable(amount: 920, label: "Surging Sparks cases", dueDay: today - 10, late: true)
                 late.interest = 6.4
                 store.data.distributor.payables = (store.data.distributor.payables ?? []) + [late]
+            case "reliefshort":
+                // Two days before the rent, with a business account that cannot pay it: the relief button (phase 4).
+                if let leaseDay = store.data.cardStore?.leaseDay {
+                    while (store.data.day - leaseDay) % Balance.rentCycleDays != Balance.rentCycleDays - 2 { store.data.day += 1 }
+                }
+                store.data.businessCash = 300
             case "decision":
                 store.updateBusiness { $0.decision = Decision(kind: .newsCrew, day: today) }
             case "shift":

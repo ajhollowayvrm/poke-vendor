@@ -384,14 +384,14 @@ extension GameStore {
         let wages = days.reduce(0) { $0 + $1.costs }
         // The cost of goods of the days that have it. An old save has none for its past days, so they count as 0.
         let cogs = days.reduce(0) { $0 + ($1.cogs ?? 0) }
-        // The rent with the bigger space, the overhead, and the marketing of the window.
+        // The rent that the window paid (a free period or rent relief changes it), the overhead, and the marketing of the window.
         let marketing = data.ledger.filter {
             $0.day > today - Balance.rentCycleDays && $0.category == .businessCosts
                 && ($0.label.hasPrefix("Marketing") || $0.label.hasPrefix("Loyalty program") || $0.label.hasPrefix("Pre-opening"))
         }.reduce(0) { $0 - $1.amount }
         // The card fees of the window come on top of the fixed overhead, the same as the rent day charges them.
         let fees = (revenue * Balance.cardFeeRate * 100).rounded() / 100
-        let costs = cogs + wages + s.rent + storeOverheadEstimate + fees + marketing
+        let costs = cogs + wages + (s.lease?.rentPaid ?? s.rent) + storeOverheadEstimate + fees + marketing
         let customers = days.reduce(0) { $0 + $1.customers }
         let b = business
         var points = 0
