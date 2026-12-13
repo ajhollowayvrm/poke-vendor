@@ -85,7 +85,7 @@ struct QuickTiles: View {
             tile("Go", "car", to: .go)
             if hasStore { tile("Store", "storefront", to: .cardStore, badge: inbox.store) }
             tile("Buy", "cart", to: .buy)
-            ActionTile(title: "Bills", icon: "doc.text", action: showBills).frame(height: size.isAccessibilitySize ? 120 : nil)
+            ActionTile(title: "Bills", icon: "doc.text", minHeight: store.data.machines.isEmpty || store.data.rentals.isEmpty ? 78 : 64, action: showBills).frame(height: size.isAccessibilitySize ? 120 : nil)
             // The rest. A player with no store sees the Store tile here: it opens the lease.
             if !hasStore { tile("Store", "storefront", to: .cardStore) }
             if store.hubMover == nil {
@@ -95,12 +95,18 @@ struct QuickTiles: View {
             if !store.data.ripShip.orders.isEmpty {
                 tile("Ship queue", "shippingbox.and.arrow.backward", to: .shipQueue, attention: !store.ordersToShip.isEmpty)
             }
-            if !store.data.machines.isEmpty {
+            upgradesTile
+            // The first machine and the first rented space show as tiles with a line that says what they are.
+            if store.data.machines.isEmpty {
+                tile("Vending", "cabinet", to: .vending, caption: "Vend packs")
+            } else {
                 // A placed machine that is empty or jammed needs a visit.
                 let waiting = store.data.machines.contains { $0.host != nil && ($0.stock.isEmpty || $0.jammed) }
                 tile("Vending", "cabinet", to: .vending, attention: waiting)
             }
-            if !store.data.rentals.isEmpty {
+            if store.data.rentals.isEmpty {
+                tile("Rented", "square.grid.2x2", to: .rentals, caption: "Rent a table")
+            } else {
                 tile("Rented", "square.grid.2x2", to: .rentals)
             }
             if store.closestGoal == nil {
@@ -110,9 +116,17 @@ struct QuickTiles: View {
         }
     }
 
+    /// The Upgrades tile. Its badge is the number of upgrades the player can buy now.
+    private var upgradesTile: some View {
+        tile("Upgrades", "wrench.and.screwdriver", to: .upgrades, badge: store.upgradesAffordable, badgeLabel: "affordable")
+    }
+
     /// A quick tile that opens its page with a zoom out of the tile.
-    private func tile(_ title: String, _ icon: String, to route: AppRoute, attention: Bool = false, badge: Int = 0) -> some View {
-        ActionTile(title: title, icon: icon, attention: attention) { nav.zoom(to: route) }
+    private func tile(_ title: String, _ icon: String, to route: AppRoute, attention: Bool = false, badge: Int = 0,
+                      caption: String? = nil, badgeLabel: String = "waiting") -> some View {
+        // Every tile is as tall as the tiles with a caption, so the rows stay even.
+        let tall = store.data.machines.isEmpty || store.data.rentals.isEmpty
+        return ActionTile(title: title, icon: icon, attention: attention, caption: caption, minHeight: tall ? 78 : 64) { nav.zoom(to: route) }
             .frame(height: size.isAccessibilitySize ? 120 : nil)
             .overlay(alignment: .topTrailing) {
                 if badge > 0 {
@@ -123,7 +137,7 @@ struct QuickTiles: View {
                         .padding(.vertical, 2)
                         .background(Theme.orange, in: Capsule())
                         .padding(4)
-                        .accessibilityLabel("\(badge) waiting")
+                        .accessibilityLabel("\(badge) \(badgeLabel)")
                 }
             }
     }

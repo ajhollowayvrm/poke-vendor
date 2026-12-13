@@ -193,6 +193,39 @@ struct LevelBox: View {
     }
 }
 
+/// The marketing channels on their own screen (docs/69-ui-audit.md, phase 3). The Today tab of the store links here.
+struct MarketingView: View {
+    var body: some View {
+        ScrollView {
+            MarketingBox().padding(16)
+        }
+        .background(Theme.background.ignoresSafeArea())
+        .navigationTitle("Marketing")
+        .navigationBarTitleDisplayMode(.inline)
+        .walkerMarker("route:marketing")
+    }
+}
+
+/// The Marketing row on the Today tab of the store: what runs now, and a way into the channels.
+struct MarketingLinkRow: View {
+    @Environment(GameStore.self) private var store
+
+    var body: some View {
+        let m = store.marketing
+        let running = m.campaigns.count
+        ZoomLink(to: .marketing) {
+            ChevronRow(icon: "megaphone", title: "Marketing",
+                       detail: running > 0 ? "\(running) channel\(running == 1 ? "" : "s") running ·\u{00A0}awareness +\(Int(store.marketingAwareness.rounded()))"
+                                           : "Nothing runs. Flyers, ads, and a maps listing bring customers.",
+                       accent: running == 0)
+                .padding(12)
+        }
+        .buttonStyle(RowPressStyle())
+        .background(Theme.surface)
+        .framed()
+    }
+}
+
 /// The marketing channels: start, stop, the effect, and last week's customers.
 struct MarketingBox: View {
     @Environment(GameStore.self) private var store

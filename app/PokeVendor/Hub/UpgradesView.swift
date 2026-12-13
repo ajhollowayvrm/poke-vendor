@@ -8,7 +8,15 @@ struct UpgradesView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 14) {
-                Text("Cash \(money(store.cash))").font(.caption.monospacedDigit()).frame(maxWidth: .infinity, alignment: .trailing)
+                HStack {
+                    let affordable = store.upgradesAffordable
+                    Text(affordable > 0 ? "\(affordable) you can buy now" : "Nothing to buy now")
+                        .font(.caption.weight(.semibold)).foregroundStyle(affordable > 0 ? Theme.cyan : Theme.muted)
+                    Spacer()
+                    Text("Cash \(money(store.cash))").font(.caption.monospacedDigit())
+                }
+                // The restock alerts sit at the top, so the player finds them without a search (docs/69-ui-audit.md, phase 3).
+                DetailBox(title: "Restock alerts") { RestockAlertsBox() }
                 DetailBox(title: "Grading") {
                     if let next = store.nextCenteringTool {
                         row(name: next.name, detail: next.detail, cost: next.cost, owned: false, icon: "ruler",
@@ -61,7 +69,6 @@ struct UpgradesView: View {
                     upgradeRow(.dropDiscord)
                     upgradeRow(.restockBot)
                     upgradeRow(.checkoutBot)
-                    RestockAlertsBox()
                     upgradeRow(.savedSearch)
                     upgradeRow(.sellerResearch)
                     upgradeRow(.lotAppraisal)

@@ -81,6 +81,12 @@ extension GameStore {
     /// The default sets of a new poll: the 6 that customers want most.
     var defaultPollSets: [String] { Array(pollCandidates.prefix(Balance.pollMaxSets)) }
 
+    /// The state of a poll that runs: "Poll open · ends day 7 · Delta Reign leads".
+    func pollRunningLine(_ poll: SetPoll) -> String {
+        let lead = poll.ranked.first.map { " · \(SetLibrary.set($0.slug).name) leads" } ?? " · no votes yet"
+        return "Poll open · ends day \(poll.endDay)" + lead
+    }
+
     var pollRunning: Bool { storePolls.poll.map { data.day < $0.endDay } ?? false }
 
     /// Puts a new poll at the counter. A running poll blocks a new one.

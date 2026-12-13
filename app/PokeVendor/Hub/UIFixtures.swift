@@ -165,7 +165,7 @@ enum UIFixtures {
         case "keep": break
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, moped, brokenmoped, vehicles, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock.
+        // `-uistate a,b` adds data states: brokencar, nowages, moped, brokenmoped, vehicles, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -322,6 +322,11 @@ enum UIFixtures {
                 for i in store.data.rivals.indices { store.data.rivals[i].lastSeenDay = today }
             case "contacts":
                 contactsNetwork(store)
+            case "nowages":
+                // Staff who work today and a business account with no money: the wages alert and the Move money in box.
+                if store.staff.isEmpty, let candidate = store.candidates.first { store.hire(candidate) }
+                for _ in 0..<14 where !(store.storeOpenToday && !store.staffOnToday.isEmpty) { store.data.day += 1 }
+                store.data.businessCash = 0
             case "mixedstock":
                 let pick = store.stockable
                 _ = store.stockStore(Set(pick.cards.filter { $0.grade != nil }.map(\.id)))
@@ -532,8 +537,11 @@ enum UIFixtures {
                     store.data.cardStore?.polls?.asks = [ProductAsk(productID: p.id, day: today)]
                 }
             }
-            return [.inventory(.sealed), .setPoll]
+            // `setPoll:store` opens the store screen instead: its Buying tab shows the poll row.
+            return arg == "store" ? [.cardStore] : [.inventory(.sealed), .setPoll]
         case "business": return [.cardStore, .business]
+        case "marketing": return [.cardStore, .marketing]
+        case "walletStore": return [.walletStore]
         case "go": return [.go]
         case "rentals": return [.rentals]
         case "car": return [.car]

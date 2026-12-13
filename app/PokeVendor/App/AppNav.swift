@@ -10,6 +10,10 @@ enum AppRoute: Hashable {
     /// The set poll and the counter asks of the store (docs/66, Part 7).
     case setPoll
     case wallet
+    /// Finances on the Store side (the wages alert).
+    case walletStore
+    /// The marketing channels of the store (Hub/BusinessView.swift).
+    case marketing
     case activity
     case buy
     case buyLocal
@@ -309,6 +313,8 @@ private func destination(_ route: AppRoute) -> some View {
         case .collection: CollectionView()
         case .setPoll: SetPollView()
         case .wallet: WalletView()
+        case .walletStore: WalletView(startOnStore: true)
+        case .marketing: MarketingView()
         case .activity: ActivityView()
         case .market: MarketView()
         case .vending: VendingView()

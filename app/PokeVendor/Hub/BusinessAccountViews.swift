@@ -54,6 +54,31 @@ struct BusinessAccountBox: View {
     }
 }
 
+/// Shows when the business account cannot pay today's wages: one button moves the missing money in from the player.
+struct WagesShortfallBox: View {
+    @Environment(GameStore.self) private var store
+
+    var body: some View {
+        let need = store.wagesShortfall
+        if need > 0 {
+            let move = min(need, store.personalCash)
+            DetailBox(title: "Staff wages") {
+                Text("Today's wages are \(money(store.staffDailyWage)). The business account has \(money(store.businessCash)). With no wages, the staff stay home.")
+                    .font(.caption)
+                    .foregroundStyle(Theme.orange)
+                Button { store.moveWagesToBusiness() } label: {
+                    Text("Move money in ·\u{00A0}\(money(move))").frame(maxWidth: .infinity)
+                }
+                .primaryButton()
+                .disabled(move < 0.01)
+                if move < need - 0.001 {
+                    Text("You have \(money(store.personalCash)). The wages need \(money(need)) more.").font(.caption).foregroundStyle(Theme.muted)
+                }
+            }
+        }
+    }
+}
+
 /// The two balances in one line, for the top of the store screen.
 struct AccountsLine: View {
     @Environment(GameStore.self) private var store

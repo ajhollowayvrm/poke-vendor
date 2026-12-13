@@ -148,7 +148,6 @@ struct RestockAlertsBox: View {
         let current = store.data.retail.alertTier
         let waiting = current != .none && store.day < store.data.retail.alertStartDay
         VStack(alignment: .leading, spacing: 6) {
-            Text("Restock alerts").font(.subheadline.weight(.medium))
             Text("The morning report and the calendar name the days that a chain gets its vendor stock.")
                 .font(.caption).foregroundStyle(Theme.muted)
             Picker("Tier", selection: $tier) {

@@ -200,3 +200,36 @@ Where it differs from the spec, and why:
 - The shipping-supplies alert is now one status line with an "Order supplies" button, below the alerts. It is not in
   the alert count. Weather and traffic were already in the header line, so they did not move.
 - The button opens the Supplies screen. It does not order in place, because the order needs a choice of items.
+
+## As built: phase 3, features in their homes (2026-12-12)
+
+- The hub grid has an Upgrades tile. Its badge counts the upgrades that the player can buy with cash
+  (`GameStore.upgradesAffordable`). It does not count a buy that the credit card would pay, because then every upgrade
+  would count and the badge would mean nothing. The Settings link to Upgrades stays.
+- The Upgrades screen shows "N you can buy now" and the Restock alerts box at the top. The box was in the Buying
+  section, far down the page.
+- The Vending and Rented tiles show before the first machine and before the first rental, with a line under the title
+  ("Vend packs", "Rent a table"). When one of them has a line, every tile in the grid is 78 pt high, so the rows stay
+  even. The Settings links stay too.
+- Go shows a "Getting around" row under its header. It reads `GameStore.gettingAroundLine`, for example "Used car ·
+  insurance due day 32". The row opens the Getting around screen. The Finances link stays.
+- The Buying tab of the store has the set poll row (`SetPollRow`). It shows "Poll open · ends day 7 · Delta Reign
+  leads" and one line for each ask with its days left. It replaces the "N counter asks" row of phase 1. The Inventory
+  Store place uses the same row, so it shows the same text.
+- The Events box moved from the Staff tab to the Setup tab, under the fixtures (the play tables are fixtures).
+- The Today tab has a Marketing row. It opens a new route, `AppRoute.marketing` (`MarketingView`), which shows the
+  Marketing box alone. Before, the box was in the middle of the Store numbers screen.
+- A store owner with no day job sees a row "No day job · Apply" in the Today box of the hub. It opens the job board.
+- The wages alert opens `AppRoute.walletStore`, which is Finances on the Store side. A box at the top says what is
+  missing and has a "Move money in · $X" button. It moves only the missing wages (`moveWagesToBusiness`). If the
+  player's own cash is less, it moves what the player has. `GameStore.wagesShortfall` is the one rule for the alert and
+  the box.
+- New walker rows: `route-marketing` and `route-walletStore`. New fixture state: `-uistate nowages`. New fixture
+  route: `setPoll:store`. The walker files `docs/ui-screens.md`, `checklist.json`, and `counts.json` are regenerated.
+
+Where it differs from the spec, and why:
+
+- The first Vending and Rented tiles show for every player, from the start. The spec says "before the player has one".
+  No unlock rule hides them in the game, so the tile has no reason to wait.
+- The Marketing row opens a new screen. The spec says "a Marketing row". A screen with only the Marketing box is the
+  exact place.

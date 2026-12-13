@@ -11,73 +11,76 @@ Run the walker with `tools/ui-walk/run.sh`. The coverage report says which rows 
 | sheet (.sheet + .popover) | 68 | 68 |
 | cover (.fullScreenCover) | 12 | 12 |
 | dialog (.confirmationDialog + .alert) | 38 | 38 |
-| route (AppRoute cases) | 43 | 60 |
+| route (AppRoute cases) | 46 | 63 |
 
 A sheet, cover, or dialog has one entry per call site. Two call sites that present the same screen keep two entries. The second one says which entry shows the same screen.
 
-## Routes and pages (`AppRoute`) (60)
+## Routes and pages (`AppRoute`) (63)
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
-| `route-inventory-sealed` | inventory sealed | `App/AppNav.swift:305` | Rich save, the sealed tab | `-uifx rich -uiroute inventory:sealed` |
-| `route-inventory-raw` | inventory raw | `App/AppNav.swift:305` | Rich save, the raw tab | `-uifx rich -uiroute inventory:raw` |
-| `route-inventory-slabs` | inventory slabs | `App/AppNav.swift:305` | Rich save, the slabs tab | `-uifx rich -uiroute inventory:slabs` |
-| `route-inventory-bulk` | inventory bulk | `App/AppNav.swift:305` | Rich save, the bulk tab | `-uifx rich -uiroute inventory:bulk` |
-| `route-inventory-grading` | inventory grading | `App/AppNav.swift:305` | Rich save, the grading tab | `-uifx rich -uiroute inventory:grading` |
-| `route-inventoryFiltered` | filtered | `App/AppNav.swift:306` | Rich save, Raw tab with the Listed filter | `-uifx rich -uiroute filtered` |
-| `route-inventory-store-place` | inventory raw | `App/AppNav.swift:305` | Rich save with a store, Inventory Store place | `-uifx store -uiroute inventory:raw; tap:~Store` |
-| `route-inventory-unit-place` | inventory raw | `App/AppNav.swift:305` | Rich save, Inventory Unit place | `-uifx rich -uiroute inventory:raw; tap:~Unit` |
-| `route-collection` | collection | `App/AppNav.swift:307` | Rich save, Collection PC | `-uifx rich -uiroute collection` |
-| `route-collection-sets` | collection | `App/AppNav.swift:307` | Rich save, Collection Sets | `-uifx rich -uiroute collection; tap:Sets` |
-| `route-collection-showcase` | collection | `App/AppNav.swift:307` | Rich save, Collection Showcase | `-uifx rich -uiroute collection; tap:Showcase` |
-| `route-collection-bulk` | collection | `App/AppNav.swift:307` | Rich save, Collection Bulk | `-uifx rich -uiroute collection; tap:Bulk` |
-| `route-setPoll` | setPoll | `App/AppNav.swift:308` | A store with a poll and one counter ask | `-uifx store -uiroute setPoll` |
-| `route-setPoll-empty` | setPoll empty | `App/AppNav.swift:308` | A store with no poll | `-uifx store -uiroute setPoll:empty` |
-| `route-wallet` | wallet | `App/AppNav.swift:309` | Rich save | `-uifx rich -uiroute wallet` |
-| `route-activity` | activity | `App/AppNav.swift:310` | Rich save | `-uifx rich -uiroute activity` |
-| `route-buy` | buy | `App/AppNav.swift:315` | Rich save | `-uifx rich -uiroute buy` |
-| `route-buyLocal` | buyLocal | `App/AppNav.swift:316` | Rich save | `-uifx rich -uiroute buyLocal` |
-| `route-social` | social | `App/AppNav.swift:317` | Rich save with an account | `-uifx rich -uiroute social` |
-| `route-calendar` | calendar | `App/AppNav.swift:325` | Rich save | `-uifx rich -uiroute calendar` |
-| `route-contacts` | contacts | `App/AppNav.swift:327` | Rich save, regular contacts | `-uifx rich -uiroute contacts` |
-| `route-settings` | settings | `App/AppNav.swift:329` | Rich save | `-uifx rich -uiroute settings` |
-| `route-job` | job | `App/AppNav.swift:330` | Rich save, no job | `-uifx rich -uiroute job` |
-| `route-upgrades` | upgrades | `App/AppNav.swift:331` | Rich save | `-uifx rich -uiroute upgrades` |
-| `route-wholesale` | wholesale | `App/AppNav.swift:332` | Rich save | `-uifx rich -uiroute wholesale` |
-| `route-chainSites` | chainSites | `App/AppNav.swift:333` | Rich save | `-uifx rich -uiroute chainSites` |
-| `route-caseSplits` | caseSplits | `App/AppNav.swift:334` | Rich save with a split invite | `-uifx rich -uiroute caseSplits` |
-| `route-supplies` | supplies | `App/AppNav.swift:336` | Rich save | `-uifx rich -uiroute supplies` |
-| `route-loans` | loans | `App/AppNav.swift:337` | Rich save | `-uifx rich -uiroute loans` |
-| `route-market` | market | `App/AppNav.swift:311` | Rich save | `-uifx rich -uiroute market` |
-| `route-goals` | goals | `App/AppNav.swift:313` | Rich save | `-uifx rich -uiroute goals` |
-| `route-messages` | messages | `App/AppNav.swift:314` | Rich save with three messages | `-uifx rich -uiroute messages` |
-| `route-vending` | vending | `App/AppNav.swift:312` | Rich save with one machine | `-uifx rich -uiroute vending` |
-| `route-shipQueue` | shipQueue | `App/AppNav.swift:338` | Rich save | `-uifx rich -uiroute shipQueue` |
-| `route-callouts` | callouts | `App/AppNav.swift:339` | Rich save | `-uifx rich -uiroute callouts` |
-| `route-auctions` | auctions | `App/AppNav.swift:340` | Rich save | `-uifx rich -uiroute auctions` |
-| `route-storage` | storage | `App/AppNav.swift:341` | Rich save | `-uifx rich -uiroute storage` |
-| `route-go` | go | `App/AppNav.swift:313` | Rich save | `-uifx rich -uiroute go` |
-| `route-rentals` | rentals | `App/AppNav.swift:343` | Rich save | `-uifx rich -uiroute rentals` |
-| `route-car` | car | `App/AppNav.swift:320` | Rich save with a used car | `-uifx rich -uiroute car` |
-| `route-bank` | bank | `App/AppNav.swift:347` | Rich save | `-uifx rich -uiroute bank` |
-| `route-cardStore` | cardStore | `App/AppNav.swift:335` | Store save | `-uifx store -uiroute cardStore` |
-| `route-business` | business | `App/AppNav.swift:344` | Store save with a business account | `-uifx store -uiroute business` |
-| `route-masterSet` | masterSet | `App/AppNav.swift:323` | Rich save with a started master set | `-uifx rich -uiroute masterSet` |
-| `route-pokemonBinder` | pokemonBinder | `App/AppNav.swift:324` | Series save with a Pokémon binder | `-uifx series -uiroute pokemonBinder` |
-| `route-card` | card | `App/AppNav.swift:320` | Rich save, a raw card | `-uifx rich -uiroute card` |
-| `route-slab` | slab | `App/AppNav.swift:320` | Rich save, a slab | `-uifx rich -uiroute slab` |
-| `route-sealed` | sealed | `App/AppNav.swift:321` | Rich save, a sealed item | `-uifx rich -uiroute sealed` |
-| `route-bulk` | bulk | `App/AppNav.swift:322` | Rich save, a bulk group | `-uifx rich -uiroute bulk` |
-| `route-store-amazon` | store amazon | `App/AppNav.swift:318` | Rich save, the amazon storefront | `-uifx rich -uiroute store:amazon` |
-| `route-store-ebay` | store ebay | `App/AppNav.swift:318` | Rich save, the ebay storefront | `-uifx rich -uiroute store:ebay` |
-| `route-store-facebook` | store facebook | `App/AppNav.swift:318` | Rich save, the facebook storefront | `-uifx rich -uiroute store:facebook` |
-| `route-store-reseller` | store reseller | `App/AppNav.swift:318` | Rich save, the reseller storefront | `-uifx rich -uiroute store:reseller` |
-| `route-store-pokemon` | store pokemon | `App/AppNav.swift:318` | Rich save, the pokemon storefront | `-uifx rich -uiroute store:pokemon` |
-| `route-shop-castle` | shop castle | `App/AppNav.swift:319` | Rich save, the castle shop | `-uifx rich -uiroute shop:castle` |
-| `route-shop-topDeck` | shop topDeck | `App/AppNav.swift:319` | Rich save, the topDeck shop | `-uifx rich -uiroute shop:topDeck` |
-| `route-auctions-selling` | auctions selling | `App/AppNav.swift:340` | Rich save | `-uifx rich -uiroute auctions; tap:Selling` |
-| `route-auctions-ebay` | auctions ebay | `App/AppNav.swift:340` | Rich save | `-uifx rich -uiroute auctions; tap:eBay` |
-| `route-auctions-houses` | auctions houses | `App/AppNav.swift:340` | Rich save | `-uifx rich -uiroute auctions; tap:Houses` |
+| `route-inventory-sealed` | inventory sealed | `App/AppNav.swift:311` | Rich save, the sealed tab | `-uifx rich -uiroute inventory:sealed` |
+| `route-inventory-raw` | inventory raw | `App/AppNav.swift:311` | Rich save, the raw tab | `-uifx rich -uiroute inventory:raw` |
+| `route-inventory-slabs` | inventory slabs | `App/AppNav.swift:311` | Rich save, the slabs tab | `-uifx rich -uiroute inventory:slabs` |
+| `route-inventory-bulk` | inventory bulk | `App/AppNav.swift:311` | Rich save, the bulk tab | `-uifx rich -uiroute inventory:bulk` |
+| `route-inventory-grading` | inventory grading | `App/AppNav.swift:311` | Rich save, the grading tab | `-uifx rich -uiroute inventory:grading` |
+| `route-inventoryFiltered` | filtered | `App/AppNav.swift:312` | Rich save, Raw tab with the Listed filter | `-uifx rich -uiroute filtered` |
+| `route-inventory-store-place` | inventory raw | `App/AppNav.swift:311` | Rich save with a store, Inventory Store place | `-uifx store -uiroute inventory:raw; tap:~Store` |
+| `route-inventory-unit-place` | inventory raw | `App/AppNav.swift:311` | Rich save, Inventory Unit place | `-uifx rich -uiroute inventory:raw; tap:~Unit` |
+| `route-collection` | collection | `App/AppNav.swift:313` | Rich save, Collection PC | `-uifx rich -uiroute collection` |
+| `route-collection-sets` | collection | `App/AppNav.swift:313` | Rich save, Collection Sets | `-uifx rich -uiroute collection; tap:Sets` |
+| `route-collection-showcase` | collection | `App/AppNav.swift:313` | Rich save, Collection Showcase | `-uifx rich -uiroute collection; tap:Showcase` |
+| `route-collection-bulk` | collection | `App/AppNav.swift:313` | Rich save, Collection Bulk | `-uifx rich -uiroute collection; tap:Bulk` |
+| `route-setPoll` | setPoll | `App/AppNav.swift:314` | A store with a poll and one counter ask | `-uifx store -uiroute setPoll` |
+| `route-setPoll-empty` | setPoll empty | `App/AppNav.swift:314` | A store with no poll | `-uifx store -uiroute setPoll:empty` |
+| `route-wallet` | wallet | `App/AppNav.swift:315` | Rich save | `-uifx rich -uiroute wallet` |
+| `route-activity` | activity | `App/AppNav.swift:318` | Rich save | `-uifx rich -uiroute activity` |
+| `route-buy` | buy | `App/AppNav.swift:324` | Rich save | `-uifx rich -uiroute buy` |
+| `route-buyLocal` | buyLocal | `App/AppNav.swift:325` | Rich save | `-uifx rich -uiroute buyLocal` |
+| `route-social` | social | `App/AppNav.swift:326` | Rich save with an account | `-uifx rich -uiroute social` |
+| `route-calendar` | calendar | `App/AppNav.swift:334` | Rich save | `-uifx rich -uiroute calendar` |
+| `route-contacts` | contacts | `App/AppNav.swift:336` | Rich save, regular contacts | `-uifx rich -uiroute contacts` |
+| `route-settings` | settings | `App/AppNav.swift:338` | Rich save | `-uifx rich -uiroute settings` |
+| `route-job` | job | `App/AppNav.swift:339` | Rich save, no job | `-uifx rich -uiroute job` |
+| `route-upgrades` | upgrades | `App/AppNav.swift:340` | Rich save | `-uifx rich -uiroute upgrades` |
+| `route-wholesale` | wholesale | `App/AppNav.swift:341` | Rich save | `-uifx rich -uiroute wholesale` |
+| `route-chainSites` | chainSites | `App/AppNav.swift:342` | Rich save | `-uifx rich -uiroute chainSites` |
+| `route-caseSplits` | caseSplits | `App/AppNav.swift:343` | Rich save with a split invite | `-uifx rich -uiroute caseSplits` |
+| `route-supplies` | supplies | `App/AppNav.swift:345` | Rich save | `-uifx rich -uiroute supplies` |
+| `route-loans` | loans | `App/AppNav.swift:346` | Rich save | `-uifx rich -uiroute loans` |
+| `route-market` | market | `App/AppNav.swift:317` | Rich save | `-uifx rich -uiroute market` |
+| `route-goals` | goals | `App/AppNav.swift:321` | Rich save | `-uifx rich -uiroute goals` |
+| `route-messages` | messages | `App/AppNav.swift:322` | Rich save with three messages | `-uifx rich -uiroute messages` |
+| `route-inbox` | inbox | `App/AppNav.swift:323` | Rich save with messages, offers, and a listing that ends soon | `-uifx rich -uiroute inbox` |
+| `route-vending` | vending | `App/AppNav.swift:320` | Rich save with one machine | `-uifx rich -uiroute vending` |
+| `route-shipQueue` | shipQueue | `App/AppNav.swift:347` | Rich save | `-uifx rich -uiroute shipQueue` |
+| `route-callouts` | callouts | `App/AppNav.swift:348` | Rich save | `-uifx rich -uiroute callouts` |
+| `route-auctions` | auctions | `App/AppNav.swift:349` | Rich save | `-uifx rich -uiroute auctions` |
+| `route-storage` | storage | `App/AppNav.swift:350` | Rich save | `-uifx rich -uiroute storage` |
+| `route-go` | go | `App/AppNav.swift:321` | Rich save | `-uifx rich -uiroute go` |
+| `route-rentals` | rentals | `App/AppNav.swift:352` | Rich save | `-uifx rich -uiroute rentals` |
+| `route-car` | car | `App/AppNav.swift:329` | Rich save with a used car | `-uifx rich -uiroute car` |
+| `route-bank` | bank | `App/AppNav.swift:356` | Rich save | `-uifx rich -uiroute bank` |
+| `route-cardStore` | cardStore | `App/AppNav.swift:344` | Store save | `-uifx store -uiroute cardStore` |
+| `route-business` | business | `App/AppNav.swift:353` | Store save with a business account | `-uifx store -uiroute business` |
+| `route-marketing` | marketing | `App/AppNav.swift:317` | Store save | `-uifx store -uiroute marketing` |
+| `route-walletStore` | walletStore | `App/AppNav.swift:316` | Store save, staff to pay and no business cash | `-uifx store -uistate nowages -uiroute walletStore` |
+| `route-masterSet` | masterSet | `App/AppNav.swift:332` | Rich save with a started master set | `-uifx rich -uiroute masterSet` |
+| `route-pokemonBinder` | pokemonBinder | `App/AppNav.swift:333` | Series save with a Pokémon binder | `-uifx series -uiroute pokemonBinder` |
+| `route-card` | card | `App/AppNav.swift:329` | Rich save, a raw card | `-uifx rich -uiroute card` |
+| `route-slab` | slab | `App/AppNav.swift:329` | Rich save, a slab | `-uifx rich -uiroute slab` |
+| `route-sealed` | sealed | `App/AppNav.swift:330` | Rich save, a sealed item | `-uifx rich -uiroute sealed` |
+| `route-bulk` | bulk | `App/AppNav.swift:331` | Rich save, a bulk group | `-uifx rich -uiroute bulk` |
+| `route-store-amazon` | store amazon | `App/AppNav.swift:327` | Rich save, the amazon storefront | `-uifx rich -uiroute store:amazon` |
+| `route-store-ebay` | store ebay | `App/AppNav.swift:327` | Rich save, the ebay storefront | `-uifx rich -uiroute store:ebay` |
+| `route-store-facebook` | store facebook | `App/AppNav.swift:327` | Rich save, the facebook storefront | `-uifx rich -uiroute store:facebook` |
+| `route-store-reseller` | store reseller | `App/AppNav.swift:327` | Rich save, the reseller storefront | `-uifx rich -uiroute store:reseller` |
+| `route-store-pokemon` | store pokemon | `App/AppNav.swift:327` | Rich save, the pokemon storefront | `-uifx rich -uiroute store:pokemon` |
+| `route-shop-castle` | shop castle | `App/AppNav.swift:328` | Rich save, the castle shop | `-uifx rich -uiroute shop:castle` |
+| `route-shop-topDeck` | shop topDeck | `App/AppNav.swift:328` | Rich save, the topDeck shop | `-uifx rich -uiroute shop:topDeck` |
+| `route-auctions-selling` | auctions selling | `App/AppNav.swift:349` | Rich save | `-uifx rich -uiroute auctions; tap:Selling` |
+| `route-auctions-ebay` | auctions ebay | `App/AppNav.swift:349` | Rich save | `-uifx rich -uiroute auctions; tap:eBay` |
+| `route-auctions-houses` | auctions houses | `App/AppNav.swift:349` | Rich save | `-uifx rich -uiroute auctions; tap:Houses` |
 | `route-hub` | The hub | `Hub/HubView.swift:4` | Rich save | `-uifx rich` |
 
 ## Sheets (68)
@@ -86,17 +89,17 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | --- | --- | --- | --- | --- |
 | `sheet-StoreRunViews-622` | ConsignSheet | `Buy/StoreRunViews.swift:622` | Call site sheet. | `-uifx rich -uisheet consign` |
 | `sheet-AuctionsView-47` | BidSheet | `Hub/AuctionsView.swift:47` | Call site sheet. | `-uifx rich -uisheet bid` |
-| `sheet-CardStoreView-90` | StockShelvesSheet | `Hub/CardStoreView.swift:90` | Call site sheet. | `-uifx store -uisheet stockShelves` |
-| `sheet-CardStoreView-104` | SellSheet | `Hub/CardStoreView.swift:104` | Call site sheet. | `-uifx store -uisheet sell` |
-| `sheet-CardStoreView-105` | CaseOpenSheet | `Hub/CardStoreView.swift:105` | Call site sheet. | `-uifx store -uisheet caseOpen` |
+| `sheet-CardStoreView-95` | StockShelvesSheet | `Hub/CardStoreView.swift:95` | Call site sheet. | `-uifx store -uisheet stockShelves` |
+| `sheet-CardStoreView-109` | SellSheet | `Hub/CardStoreView.swift:109` | Call site sheet. | `-uifx store -uisheet sell` |
+| `sheet-CardStoreView-110` | CaseOpenSheet | `Hub/CardStoreView.swift:110` | Call site sheet. | `-uifx store -uisheet caseOpen` |
 | `sheet-ContactsView-30` | AddWantSheet | `Hub/ContactsView.swift:30` | Call site sheet. | `-uifx rich -uisheet addWant` |
 | `sheet-GettingAroundView-29` | CarBuySheet | `Hub/GettingAroundView.swift:29` | Call site sheet. | `-uifx rich -uisheet carBuy` |
 | `sheet-GettingAroundView-30` | VehicleBuySheet | `Hub/GettingAroundView.swift:30` | Call site sheet. | `-uifx rich -uisheet vehicleBuy` |
-| `sheet-GoView-53` | CampView | `Hub/GoView.swift:53` | Call site sheet. | `-uifx rich -uisheet camp` |
+| `sheet-GoView-62` | CampView | `Hub/GoView.swift:62` | Call site sheet. | `-uifx rich -uisheet camp` |
 | `sheet-HubView-151` | StreamSetupView | `Hub/HubView.swift:151` | Call site sheet. | `-uifx rich -uisheet streamSetup` |
 | `sheet-HubView-174` | ? | `Hub/HubView.swift:174` | Call site sheet. | `-reveal` |
 | `sheet-HubView-179` | ? | `Hub/HubView.swift:179` | Call site sheet. Same screen as `sheet-HubView-174`. | `-uifx rich -uisheet bills. Same screen as `sheet-HubView-174`.` |
-| `sheet-HubView-189` | CampView | `Hub/HubView.swift:189` | Call site sheet. Same screen as `sheet-GoView-53`. | `-uifx rich -uisheet camp. Same screen as `sheet-GoView-53`.` |
+| `sheet-HubView-189` | CampView | `Hub/HubView.swift:189` | Call site sheet. Same screen as `sheet-GoView-62`. | `-uifx rich -uisheet camp. Same screen as `sheet-GoView-62`.` |
 | `sheet-IntroSheet-25` | IntroSheet | `Hub/IntroSheet.swift:25` | Call site sheet. | `-uifx rich -uistate contacts -uisheet introduction` |
 | `sheet-MessagesView-167` | AskContactSheet | `Hub/MessagesView.swift:167` | Call site sheet. | `-uifx rich -uistate contacts -uisheet askContact` |
 | `sheet-RentalViews-64` | RentalStockSheet | `Hub/RentalViews.swift:64` | Call site sheet. | `-uifx rich -uisheet rentalStock` |
@@ -105,31 +108,31 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `sheet-VendingViews-35` | RestockSheet | `Hub/VendingViews.swift:35` | Call site sheet. | `-uifx rich -uisheet restock` |
 | `sheet-CollectionViews-126` | ? | `Inventory/CollectionViews.swift:126` | Call site sheet. Same screen as `sheet-HubView-174`. | `-uifx rich -uisheet startMasterSet. Same screen as `sheet-HubView-174`.` |
 | `sheet-CollectionViews-132` | ? | `Inventory/CollectionViews.swift:132` | Call site sheet. Same screen as `sheet-HubView-174`. | `-uifx rich -uisheet startMasterSet. Same screen as `sheet-HubView-174`.` |
-| `sheet-DetailViews-196` | SellSheet | `Inventory/DetailViews.swift:196` | Call site sheet. Same screen as `sheet-CardStoreView-104`. | `-uifx rich -uisheet sell. Same screen as `sheet-CardStoreView-104`.` |
-| `sheet-DetailViews-376` | SellSheet | `Inventory/DetailViews.swift:376` | Call site sheet. Same screen as `sheet-CardStoreView-104`. | `-uifx rich -uisheet sell. Same screen as `sheet-CardStoreView-104`.` |
+| `sheet-DetailViews-196` | SellSheet | `Inventory/DetailViews.swift:196` | Call site sheet. Same screen as `sheet-CardStoreView-109`. | `-uifx rich -uisheet sell. Same screen as `sheet-CardStoreView-109`.` |
+| `sheet-DetailViews-376` | SellSheet | `Inventory/DetailViews.swift:376` | Call site sheet. Same screen as `sheet-CardStoreView-109`. | `-uifx rich -uisheet sell. Same screen as `sheet-CardStoreView-109`.` |
 | `sheet-DetailViews-377` | GradeSheet | `Inventory/DetailViews.swift:377` | Call site sheet. | `-uifx rich -uisheet grade` |
 | `sheet-DetailViews-378` | LotSheet | `Inventory/DetailViews.swift:378` | Call site sheet. | `-uifx rich -uisheet lot` |
 | `sheet-DetailViews-379` | MoveSheet | `Inventory/DetailViews.swift:379` | Call site sheet. | `-uifx rich -uiroute card -opensheet move` |
 | `sheet-DetailViews-380` | NewPostSheet | `Inventory/DetailViews.swift:380` | Call site sheet. | `-uifx rich -uisheet newPost` |
 | `sheet-DetailViews-381` | AuctionConsignSheet | `Inventory/DetailViews.swift:381` | Call site sheet. | `-uifx rich -uisheet consignAuction` |
 | `sheet-DetailViews-707` | AuctionConsignSheet | `Inventory/DetailViews.swift:707` | Call site sheet. Same screen as `sheet-DetailViews-381`. | `-uifx rich -uisheet consignAuction. Same screen as `sheet-DetailViews-381`.` |
-| `sheet-DetailViews-717` | SellSheet | `Inventory/DetailViews.swift:717` | Call site sheet. Same screen as `sheet-CardStoreView-104`. | `-uifx rich -uisheet sell. Same screen as `sheet-CardStoreView-104`.` |
+| `sheet-DetailViews-717` | SellSheet | `Inventory/DetailViews.swift:717` | Call site sheet. Same screen as `sheet-CardStoreView-109`. | `-uifx rich -uisheet sell. Same screen as `sheet-CardStoreView-109`.` |
 | `sheet-DetailViews-718` | LotSheet | `Inventory/DetailViews.swift:718` | Call site sheet. Same screen as `sheet-DetailViews-378`. | `-uifx rich -uisheet lot. Same screen as `sheet-DetailViews-378`.` |
 | `sheet-DetailViews-719` | CaseSplitSheet | `Inventory/DetailViews.swift:719` | Call site sheet. | `not wired: the case split needs a case in the back room of the store, and the store fixture has none` |
 | `sheet-DetailViews-720` | MoveSheet | `Inventory/DetailViews.swift:720` | Call site sheet. Same screen as `sheet-DetailViews-379`. | `-uifx rich -uiroute card -opensheet move. Same screen as `sheet-DetailViews-379`.` |
-| `sheet-DetailViews-721` | CaseOpenSheet | `Inventory/DetailViews.swift:721` | Call site sheet. Same screen as `sheet-CardStoreView-105`. | `-uifx rich -uisheet caseOpen. Same screen as `sheet-CardStoreView-105`.` |
-| `sheet-InventoryView-262` | SellSheet | `Inventory/InventoryView.swift:262` | Call site sheet. Same screen as `sheet-CardStoreView-104`. | `-uifx rich -uisheet sell. Same screen as `sheet-CardStoreView-104`.` |
+| `sheet-DetailViews-721` | CaseOpenSheet | `Inventory/DetailViews.swift:721` | Call site sheet. Same screen as `sheet-CardStoreView-110`. | `-uifx rich -uisheet caseOpen. Same screen as `sheet-CardStoreView-110`.` |
+| `sheet-InventoryView-262` | SellSheet | `Inventory/InventoryView.swift:262` | Call site sheet. Same screen as `sheet-CardStoreView-109`. | `-uifx rich -uisheet sell. Same screen as `sheet-CardStoreView-109`.` |
 | `sheet-InventoryView-265` | GradeSheet | `Inventory/InventoryView.swift:265` | Call site sheet. Same screen as `sheet-DetailViews-377`. | `-uifx rich -uisheet grade. Same screen as `sheet-DetailViews-377`.` |
 | `sheet-InventoryView-268` | LotSheet | `Inventory/InventoryView.swift:268` | Call site sheet. Same screen as `sheet-DetailViews-378`. | `-uifx rich -uisheet lot. Same screen as `sheet-DetailViews-378`.` |
-| `sheet-InventoryView-271` | CaseOpenSheet | `Inventory/InventoryView.swift:271` | Call site sheet. Same screen as `sheet-CardStoreView-105`. | `-uifx rich -uisheet caseOpen. Same screen as `sheet-CardStoreView-105`.` |
+| `sheet-InventoryView-271` | CaseOpenSheet | `Inventory/InventoryView.swift:271` | Call site sheet. Same screen as `sheet-CardStoreView-110`. | `-uifx rich -uisheet caseOpen. Same screen as `sheet-CardStoreView-110`.` |
 | `sheet-InventoryView-272` | MoveSheet | `Inventory/InventoryView.swift:272` | Call site sheet. Same screen as `sheet-DetailViews-379`. | `-uifx rich -uiroute card -opensheet move. Same screen as `sheet-DetailViews-379`.` |
 | `sheet-LookInsideSheet-161` | LookInsideSheet | `Inventory/LookInsideSheet.swift:161` | Call site sheet. | `-uifx rich -uisheet lookInside` |
 | `sheet-MoveViews-194` | MoveSheet | `Inventory/MoveViews.swift:194` | Call site sheet. Same screen as `sheet-DetailViews-379`. | `-uifx rich -uiroute card -opensheet move. Same screen as `sheet-DetailViews-379`.` |
 | `sheet-MoveViews-195` | CaseSplitSheet | `Inventory/MoveViews.swift:195` | Call site sheet. Same screen as `sheet-DetailViews-719`. | `not wired: the case split needs a case in the back room of the store, and the store fixture has none. Same screen as `sheet-DetailViews-719`.` |
-| `sheet-OfferLotViews-77` | CounterSheet | `Inventory/OfferLotViews.swift:77` | Call site sheet. | `-uifx rich -uisheet counter` |
-| `sheet-SetPollViews-122` | PollSetupSheet | `Inventory/SetPollViews.swift:122` | Call site sheet. | `-uifx store -uiroute setPoll:empty; tap:~Put out a new poll` |
-| `sheet-SetPollViews-123` | MoveSheet | `Inventory/SetPollViews.swift:123` | Call site sheet. Same screen as `sheet-DetailViews-379`. | `-uifx rich -uiroute card -opensheet move. Same screen as `sheet-DetailViews-379`.` |
-| `sheet-SetPollViews-124` | CaseSplitSheet | `Inventory/SetPollViews.swift:124` | Call site sheet. Same screen as `sheet-DetailViews-719`. | `not wired: the case split needs a case in the back room of the store, and the store fixture has none. Same screen as `sheet-DetailViews-719`.` |
+| `sheet-OfferLotViews-53` | CounterSheet | `Inventory/OfferLotViews.swift:53` | Call site sheet. | `-uifx rich -uisheet counter` |
+| `sheet-SetPollViews-128` | PollSetupSheet | `Inventory/SetPollViews.swift:128` | Call site sheet. | `-uifx store -uiroute setPoll:empty; tap:~Put out a new poll` |
+| `sheet-SetPollViews-129` | MoveSheet | `Inventory/SetPollViews.swift:129` | Call site sheet. Same screen as `sheet-DetailViews-379`. | `-uifx rich -uiroute card -opensheet move. Same screen as `sheet-DetailViews-379`.` |
+| `sheet-SetPollViews-130` | CaseSplitSheet | `Inventory/SetPollViews.swift:130` | Call site sheet. Same screen as `sheet-DetailViews-719`. | `not wired: the case split needs a case in the back room of the store, and the store fixture has none. Same screen as `sheet-DetailViews-719`.` |
 | `sheet-RipView-386` | ? | `Rip/RipView.swift:386` | Call site sheet. Same screen as `sheet-HubView-174`. | `-uifx rich -uirip pack; wait:2, tap:Stop rule. Same screen as `sheet-HubView-174`.` |
 | `sheet-UnboxView-61` | PromoInfoSheet | `Rip/UnboxView.swift:61` | Call site sheet. | `-uifx rich -uisheet promoInfo` |
 | `sheet-CollectionBuyViews-108` | CollectionTradeSheet | `Show/CollectionBuyViews.swift:108` | Call site sheet. | `-uifx rich -uishow collection; tap:Offer a trade from your table` |
@@ -177,22 +180,22 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `dialog-BuyViews-177` | ? | `Buy/BuyViews.swift:177` | Call site confirmationDialog. | `-uifx rich -uiroute store:amazon; tap:offerBuy` |
 | `dialog-PlugViews-52` | Prepay the plug? | `Buy/PlugViews.swift:52` | Call site confirmationDialog. | `-uifx rich -uiroute plug; tap:Prepay` |
 | `dialog-WholesaleViews-232` | Join this split? | `Buy/WholesaleViews.swift:232` | Call site confirmationDialog. | `-uifx rich -uiroute caseSplits; tap:~Take` |
-| `dialog-CardStoreView-106` | Sign the lease? | `Hub/CardStoreView.swift:106` | Call site confirmationDialog. | `-uifx rich -uiroute cardStore; tap:~Sign the lease` |
-| `dialog-CardStoreView-115` | Close the store? | `Hub/CardStoreView.swift:115` | Call site confirmationDialog. | `-uifx store -uistate offer -uiroute cardStore; tap:Leave` |
-| `dialog-CardStoreView-404` | Where do these go? | `Hub/CardStoreView.swift:404` | Call site confirmationDialog. | `-uifx store -uistate mixedstock -uiroute cardStore; tap:Shelves, tap:~List all` |
-| `dialog-CardStoreView-484` | ? | `Hub/CardStoreView.swift:484` | Call site confirmationDialog. | `-uifx store -uiroute cardStore; tap:Shelves, tap:Select, tap:shelfPickAll, tap:~Break` |
-| `dialog-CardStoreView-769` | Close today and lock up? | `Hub/CardStoreView.swift:769` | Call site confirmationDialog. | `-uifx store -uistate shift -uiday 0 -uiroute cardStore; tap:Staff, tap:Monday open` |
+| `dialog-CardStoreView-111` | Sign the lease? | `Hub/CardStoreView.swift:111` | Call site confirmationDialog. | `-uifx rich -uiroute cardStore; tap:~Sign the lease` |
+| `dialog-CardStoreView-120` | Close the store? | `Hub/CardStoreView.swift:120` | Call site confirmationDialog. | `-uifx store -uistate offer -uiroute cardStore; tap:Leave` |
+| `dialog-CardStoreView-433` | Where do these go? | `Hub/CardStoreView.swift:433` | Call site confirmationDialog. | `-uifx store -uistate mixedstock -uiroute cardStore; tap:Shelves, tap:~List all` |
+| `dialog-CardStoreView-513` | ? | `Hub/CardStoreView.swift:513` | Call site confirmationDialog. | `-uifx store -uiroute cardStore; tap:Shelves, tap:Select, tap:shelfPickAll, tap:~Break` |
+| `dialog-CardStoreView-798` | Close today and lock up? | `Hub/CardStoreView.swift:798` | Call site confirmationDialog. | `-uifx store -uistate shift -uiday 0 -uiroute cardStore; tap:Staff, tap:Monday open` |
 | `dialog-ContactsView-349` | Remove \(contact.name) from the book? | `Hub/ContactsView.swift:349` | Call site confirmationDialog. | `-uifx rich -uiroute contacts; tap:Remove from the book` |
 | `dialog-GettingAroundView-87` | Scrap your \(car.tier.name.lowercased()) for \(money(p.scrap))? | `Hub/GettingAroundView.swift:87` | Call site confirmationDialog. | `-uifx rich -uistate brokencar -uiroute car; tap:~Scrap` |
 | `dialog-GettingAroundView-104` | Sell your \(car.tier.name.lowercased()) for \(money(store.carSaleValue))? | `Hub/GettingAroundView.swift:104` | Call site confirmationDialog. | `-uifx rich -uiroute car; tap:~Sell the car` |
 | `dialog-GettingAroundView-227` | Scrap your \(kind.word) for \(money(p.scrap))? | `Hub/GettingAroundView.swift:227` | Call site confirmationDialog. | `-uifx rich -uistate brokenmoped -uiroute car; tap:~Scrap` |
 | `dialog-GettingAroundView-245` | Sell your \(kind.word) for \(money(store.vehicleSaleValue(vehicle)))? | `Hub/GettingAroundView.swift:245` | Call site confirmationDialog. | `-uifx rich -uistate moped -uiroute car; tap:~Sell ·` |
-| `dialog-GoView-54` | League night | `Hub/GoView.swift:54` | Call site confirmationDialog. | `-uifx rich -uiroute go -uiday 3; tap:~League night` |
-| `dialog-GoView-63` | Flea market | `Hub/GoView.swift:63` | Call site confirmationDialog. | `-uifx rich -uiroute go -uiday 5; tap:~Flea market` |
-| `dialog-HubView-275` | ? | `Hub/HubView.swift:275` | Call site confirmationDialog. | `-uifx store -uistate decision; tap:*If you wait` |
-| `dialog-HubView-985` | Lock up \(shop.name) today? | `Hub/HubView.swift:985` | Call site confirmationDialog. | `-uifx store -uistate shift; tap:Lock up today` |
-| `dialog-HubView-1022` | League night | `Hub/HubView.swift:1022` | Call site confirmationDialog. | `-uifx rich -uiday 2; tap:~Trade night` |
-| `dialog-HubView-1045` | Flea market | `Hub/HubView.swift:1045` | Call site confirmationDialog. | `-uifx rich -uiday 5; tap:~Flea market` |
+| `dialog-GoView-63` | League night | `Hub/GoView.swift:63` | Call site confirmationDialog. | `-uifx rich -uiroute go -uiday 3; tap:~League night` |
+| `dialog-GoView-72` | Flea market | `Hub/GoView.swift:72` | Call site confirmationDialog. | `-uifx rich -uiroute go -uiday 5; tap:~Flea market` |
+| `dialog-HubView-310` | ? | `Hub/HubView.swift:310` | Call site confirmationDialog. | `-uifx store -uistate decision; tap:*If you wait` |
+| `dialog-HubView-1011` | Lock up \(shop.name) today? | `Hub/HubView.swift:1011` | Call site confirmationDialog. | `-uifx store -uistate shift; tap:Lock up today` |
+| `dialog-HubView-1048` | League night | `Hub/HubView.swift:1048` | Call site confirmationDialog. | `-uifx rich -uiday 2; tap:~Trade night` |
+| `dialog-HubView-1071` | Flea market | `Hub/HubView.swift:1071` | Call site confirmationDialog. | `-uifx rich -uiday 5; tap:~Flea market` |
 | `dialog-JobView-25` | Quit your job? | `Hub/JobView.swift:25` | Call site confirmationDialog. | `-uifx rich -uiroute job -uijob; tap:Quit` |
 | `dialog-RentalViews-178` | End the rental at \(endSpot?.title ??  | `Hub/RentalViews.swift:178` | Call site confirmationDialog. | `-uifx rich -uistate rental -uiroute rentals; tap:End the rental` |
 | `dialog-SettingsView-133` | Reset your save? | `Hub/SettingsView.swift:133` | Call site confirmationDialog. | `-uifx rich -uiroute settings; tap:Reset save` |
@@ -249,7 +252,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `state-store-leave` | Leave a store, then Go | `Hub/GoView.swift:6` | A game shop, then Leave: Go from the store | `-run; tap:~Leave, wait:3` |
 | `state-shop-ties` | Game shop, Shop to shop | `Buy/ShopTiesViews.swift:4` | A store, the Castle at Friend with referrals, the player at the Castle | `-uifx store -uistate shopties -uiroute shop:castle; swipeup` |
 | `state-back-room` | Back room, items moved in | `Hub/BackRoomView.swift:5` | A store with the back room shelving, the player at the store, items in the back room | `-uifx store -uistate backroomstock -uiroute backroom` |
-| `state-stock-from-storage` | Stock the shelves, items in the storage unit | `Hub/CardStoreView.swift:917` | A store and a storage unit with sealed items, no visit today | `-uifx store -uistate storedstock -uisheet stockShelves` |
+| `state-stock-from-storage` | Stock the shelves, items in the storage unit | `Hub/CardStoreView.swift:946` | A store and a storage unit with sealed items, no visit today | `-uifx store -uistate storedstock -uisheet stockShelves` |
 | `state-counter` | Store counter | `Show/ShowDayView.swift:5` | Store counter, open | `-uifx store -uishow counter` |
 | `state-counter-scene` | Store counter, a scene | `Model/CounterScenes.swift:8` | Store counter, the two-items scene (docs/67) | `-uifx store -uishow counter -scene twoItems` |
 | `state-counter-seller` | Store counter, a seller | `Show/ShowDayView.swift:5` | Store counter, a seller seated | `-uifx store -uishow package` |
@@ -272,22 +275,23 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `state-messages-contacts` | Messages with a favor, a found card, and a lot from an introduction | `Hub/MessagesView.swift:4` | A request to ask a contact about, a card that a contact found, and a private collector's lot | `-uifx rich -uistate contacts -uiroute messages; swipeup:1` |
 | `state-show-watch-table` | Show vendor table with a Watch their table favor | `Show/ShowVendorStage.swift:64` | A regional show, one dealer table, and a favor to watch it | `-uifx rich -uishow vendorfavor` |
 
-## Large text pass (15)
+## Large text pass (16)
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
-| `large-wallet` | wallet at large text | `App/AppNav.swift:309` | Rich save, Accessibility L text | `-uifx rich -uiroute wallet` |
-| `large-social` | social at large text | `App/AppNav.swift:317` | Rich save, Accessibility L text | `-uifx rich -uiroute social` |
-| `large-buy` | buy at large text | `App/AppNav.swift:315` | Rich save, Accessibility L text | `-uifx rich -uiroute buy` |
-| `large-settings` | settings at large text | `App/AppNav.swift:329` | Rich save, Accessibility L text | `-uifx rich -uiroute settings` |
-| `large-go` | go at large text | `App/AppNav.swift:313` | Rich save, Accessibility L text | `-uifx rich -uiroute go` |
-| `large-calendar` | calendar at large text | `App/AppNav.swift:325` | Rich save, Accessibility L text | `-uifx rich -uiroute calendar` |
-| `large-job` | job at large text | `App/AppNav.swift:330` | Rich save, Accessibility L text | `-uifx rich -uiroute job` |
-| `large-upgrades` | upgrades at large text | `App/AppNav.swift:331` | Rich save, Accessibility L text | `-uifx rich -uiroute upgrades` |
-| `large-bank` | bank at large text | `App/AppNav.swift:347` | Rich save, Accessibility L text | `-uifx rich -uiroute bank` |
-| `large-car` | car at large text | `App/AppNav.swift:320` | Rich save, Accessibility L text | `-uifx rich -uiroute car` |
-| `large-market` | market at large text | `App/AppNav.swift:311` | Rich save, Accessibility L text | `-uifx rich -uiroute market` |
-| `large-messages` | messages at large text | `App/AppNav.swift:314` | Rich save, Accessibility L text | `-uifx rich -uiroute messages` |
-| `large-inventory` | inventory at large text | `App/AppNav.swift:305` | Rich save, Accessibility L text | `-uifx rich -uiroute inventory:raw` |
-| `large-cardStore` | cardStore at large text | `App/AppNav.swift:335` | Store save, Accessibility L text | `-uifx store -uiroute cardStore` |
+| `large-wallet` | wallet at large text | `App/AppNav.swift:315` | Rich save, Accessibility L text | `-uifx rich -uiroute wallet` |
+| `large-social` | social at large text | `App/AppNav.swift:326` | Rich save, Accessibility L text | `-uifx rich -uiroute social` |
+| `large-buy` | buy at large text | `App/AppNav.swift:324` | Rich save, Accessibility L text | `-uifx rich -uiroute buy` |
+| `large-settings` | settings at large text | `App/AppNav.swift:338` | Rich save, Accessibility L text | `-uifx rich -uiroute settings` |
+| `large-go` | go at large text | `App/AppNav.swift:321` | Rich save, Accessibility L text | `-uifx rich -uiroute go` |
+| `large-calendar` | calendar at large text | `App/AppNav.swift:334` | Rich save, Accessibility L text | `-uifx rich -uiroute calendar` |
+| `large-job` | job at large text | `App/AppNav.swift:339` | Rich save, Accessibility L text | `-uifx rich -uiroute job` |
+| `large-upgrades` | upgrades at large text | `App/AppNav.swift:340` | Rich save, Accessibility L text | `-uifx rich -uiroute upgrades` |
+| `large-bank` | bank at large text | `App/AppNav.swift:356` | Rich save, Accessibility L text | `-uifx rich -uiroute bank` |
+| `large-car` | car at large text | `App/AppNav.swift:329` | Rich save, Accessibility L text | `-uifx rich -uiroute car` |
+| `large-market` | market at large text | `App/AppNav.swift:317` | Rich save, Accessibility L text | `-uifx rich -uiroute market` |
+| `large-messages` | messages at large text | `App/AppNav.swift:322` | Rich save, Accessibility L text | `-uifx rich -uiroute messages` |
+| `large-inbox` | inbox at large text | `App/AppNav.swift:323` | Rich save, Accessibility L text | `-uifx rich -uiroute inbox` |
+| `large-inventory` | inventory at large text | `App/AppNav.swift:311` | Rich save, Accessibility L text | `-uifx rich -uiroute inventory:raw` |
+| `large-cardStore` | cardStore at large text | `App/AppNav.swift:344` | Store save, Accessibility L text | `-uifx store -uiroute cardStore` |
 | `large-hub` | the hub at large text | `Hub/HubView.swift:4` | Rich save, Accessibility L text | `-uifx rich` |

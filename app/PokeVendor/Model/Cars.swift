@@ -140,6 +140,25 @@ extension GameStore {
         modePlan(TripNeed(miles: miles, hour: hour, day: data.day)).mode
     }
 
+    /// The state of the player's travel for the top of Go: the car and its insurance, or the way they travel with no car.
+    /// Example: "Used car · insurance due day 31".
+    var gettingAroundLine: String {
+        var parts: [String] = []
+        if let car {
+            if let p = car.problem {
+                parts.append("\(car.tier.name) · \(p.title.lowercased())")
+            } else if let until = car.shopUntil, until > day {
+                parts.append("\(car.tier.name) · in the shop until day \(until + 1)")
+            } else {
+                parts.append(car.tier.name)
+            }
+        } else {
+            parts.append("No car · by \(defaultChoice.name.lowercased())")
+        }
+        if carInsurance > 0 { parts.append("insurance due day \(day + daysUntilRent + 1)") }
+        return parts.joined(separator: " · ")
+    }
+
     /// A short word for the way the player travels now, for a line or a row.
     var travelWord: String { tripMode(hour: data.hour).name }
 

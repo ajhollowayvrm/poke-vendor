@@ -235,6 +235,9 @@ struct ActionTile: View {
     var filled = false
     /// The icon wiggles every few seconds while something waits here, for example unread messages.
     var attention = false
+    /// A short line under the title, for a tile that is not open yet. It says what the tile is.
+    var caption: String? = nil
+    var minHeight: CGFloat = 64
     let action: () -> Void
 
     var body: some View {
@@ -252,10 +255,18 @@ struct ActionTile: View {
                     .minimumScaleFactor(size.isAccessibilitySize ? 0.6 : 0.7)
                     .multilineTextAlignment(.center)
                     .frame(minHeight: 16, alignment: .top)
+                if let caption {
+                    Text(caption)
+                        .font(.caption2)
+                        .foregroundStyle(filled ? .black : Theme.muted)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                        .multilineTextAlignment(.center)
+                }
             }
             .padding(.horizontal, 4)
             .padding(.vertical, size.isAccessibilitySize ? 8 : 0)
-            .frame(maxWidth: .infinity, minHeight: 64, maxHeight: size.isAccessibilitySize ? CGFloat.infinity : nil, alignment: .center)
+            .frame(maxWidth: .infinity, minHeight: minHeight, maxHeight: size.isAccessibilitySize ? CGFloat.infinity : nil, alignment: .center)
             .foregroundStyle(filled ? .black : tint)
             .background(filled ? tint : Theme.surface)
             .overlay(Rectangle().stroke(filled ? tint : Theme.line))

@@ -151,6 +151,23 @@ extension GameStore {
         save()
     }
 
+    /// What the business account lacks for today's staff wages, in whole cents. Zero when the wages are paid or no staff come.
+    var wagesShortfall: Double {
+        guard data.cardStore != nil, storeOpenToday, !staffOnToday.isEmpty, !bizAfford(staffDailyWage) else { return 0 }
+        return (max(0, staffDailyWage - businessCash) * 100).rounded(.up) / 100
+    }
+
+    /// Moves the wage shortfall from the player's own account into the business account (docs/69-ui-audit.md, phase 3).
+    /// The player's own cash limits the move. Returns the amount moved.
+    @discardableResult
+    func moveWagesToBusiness() -> Double {
+        let need = min(wagesShortfall, personalCash)
+        guard need >= 0.01 else { return 0 }
+        // The small extra keeps the floor to whole cents from losing a cent to float error.
+        moveToBusiness(need + 0.001)
+        return need
+    }
+
     /// Pays the player from the business account (an owner's draw).
     func payYourself(_ amount: Double) {
         let amount = floorCents(min(amount, businessCash))

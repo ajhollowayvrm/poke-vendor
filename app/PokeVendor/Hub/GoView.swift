@@ -17,6 +17,15 @@ struct GoView: View {
         ScrollView {
             VStack(spacing: 12) {
                 header(here, hour: hour)
+                // How the player travels, with its state. The Getting around screen has the car, the bus, and the other vehicles.
+                ZoomLink(to: .car) {
+                    ChevronRow(icon: "figure.walk.motion", title: "Getting around", detail: store.gettingAroundLine,
+                               accent: store.car != nil && !store.carUsable)
+                        .padding(12)
+                }
+                .buttonStyle(RowPressStyle())
+                .background(Theme.surface)
+                .framed()
                 if let message { Banner(text: message, color: Theme.cyan, icon: "info.circle") }
                 if let run = store.data.activeStoreRun, run.index < run.stops.count {
                     ZoomButton(action: { nav.storeRun = StoreRunSession() }) {

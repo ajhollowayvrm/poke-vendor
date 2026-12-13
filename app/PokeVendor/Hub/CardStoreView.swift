@@ -59,6 +59,7 @@ struct CardStoreView: View {
                         todayBox(s)
                         OrdersAndHoldsBox()
                         PullListBox()
+                        MarketingLinkRow()
                         WalletLinkRow()
                         numbersBox
                         BusinessLink()
@@ -68,13 +69,7 @@ struct CardStoreView: View {
                         pricesBox(s)
                         bulkBox(s)
                     case .buying:
-                        if inbox.storeBuying > 0 {
-                            ZoomLink(to: .setPoll) {
-                                ChevronRow(icon: "questionmark.bubble", title: "\(inbox.storeBuying) counter ask\(inbox.storeBuying == 1 ? "" : "s")",
-                                           detail: "Customers asked for a product. Fill it, or lose a little loyalty.", accent: true)
-                            }
-                            .buttonStyle(RowPressStyle())
-                        }
+                        SetPollRow()
                         buylistBox(s)
                         StoreCreditBox()
                         StoreSealedBuylistBox()
@@ -82,9 +77,9 @@ struct CardStoreView: View {
                     case .staff:
                         staffBox(s)
                         hoursBox(s)
-                        StoreEventsBox()
                     case .setup:
                         fixturesBox
+                        StoreEventsBox()
                         StoreSpaceBox()
                         leaseBox(s)
                     }

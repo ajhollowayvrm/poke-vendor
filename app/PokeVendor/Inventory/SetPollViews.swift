@@ -10,7 +10,7 @@ struct SetPollRow: View {
         let polls = store.storePolls
         let summary: String = {
             guard let poll = polls.poll else { return "Ask customers which set to stock next" }
-            if store.pollRunning { return "Poll is out · \(poll.total) vote\(poll.total == 1 ? "" : "s") so far" }
+            if store.pollRunning { return store.pollRunningLine(poll) }
             guard let top = poll.ranked.first else { return "The last poll got no votes" }
             return "Last poll: \(SetLibrary.set(top.slug).name) won · \(poll.total) votes"
         }()
@@ -19,6 +19,12 @@ struct SetPollRow: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("SET POLL").font(.caption.weight(.semibold)).tracking(1.2).foregroundStyle(Theme.muted)
                     Text(summary).font(.subheadline).foregroundStyle(Theme.text)
+                    // Each ask with its days left, so the Buying tab shows what the customers want.
+                    ForEach(polls.asks.prefix(Balance.askMax)) { ask in
+                        let left = max(0, ask.deadline - store.day)
+                        Text("Ask: \(SetLibrary.product(ask.productID)?.name ?? "A product") · \(left) day\(left == 1 ? "" : "s") left")
+                            .font(.caption).foregroundStyle(Theme.orange)
+                    }
                 }
                 Spacer()
                 if !polls.asks.isEmpty {

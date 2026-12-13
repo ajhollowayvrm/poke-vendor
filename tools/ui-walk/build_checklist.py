@@ -67,6 +67,9 @@ for n, case, st in [
     route(n, "", case, st)
 for n, case, st in [("cardStore", "case .cardStore", "Store save"), ("business", "case .business", "Store save with a business account")]:
     route(n, "", case, st, fx="store")
+route("marketing", "", "case .marketing", "Store save", fx="store")
+add("route-walletStore", "route", "route", "walletStore", NAV, "case .walletStore", "Store save, staff to pay and no business cash",
+    ["-uifx", "store", "-uistate", "nowages", "-uiroute", "walletStore"])
 route("masterSet", "", "case .masterSet", "Rich save with a started master set")
 route("pokemonBinder", "", "case .pokemonBinder", "Series save with a Pokémon binder", fx="series")
 route("card", "", "case .card(let id)", "Rich save, a raw card")

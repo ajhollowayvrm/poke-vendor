@@ -345,10 +345,10 @@ struct HubView: View {
                                 color: Theme.orange, action: go(.cardStore)))
         }
         // With no money for the wages, the staff stay home (Model/CardStore.swift, storeDayEnd).
-        if store.cardStore != nil, store.storeOpenToday, !store.staffOnToday.isEmpty, !store.bizAfford(store.staffDailyWage) {
+        if store.wagesShortfall > 0 {
             out.append(HubAlert(id: "wages", icon: "person.2",
                                 text: "The business account cannot pay today's staff wages of \(money(store.staffDailyWage)). The staff stay home. Move money into it.",
-                                color: Theme.orange, action: go(.wallet)))
+                                color: Theme.orange, action: go(.walletStore)))
         }
         out += openingAlerts(go: go)
         // Unhappy staff can quit at the end of the week. Morale moves first, then the quit roll (Model/StoreStaff.swift).
@@ -894,6 +894,14 @@ struct HubView: View {
     /// The day job. A player with no job sees the job board, unless they own a store: then the store is the job, and
     /// its shift shows in the plans. A store owner who keeps a day job sees both.
     @ViewBuilder private var jobRows: some View {
+        if store.job == nil, store.cardStore != nil {
+            // A store owner with no day job keeps a short way to the job board and the delivery side job.
+            ZoomLink(to: .job) {
+                ChevronRow(icon: "briefcase", title: "No day job ·\u{00A0}Apply", detail: "The job board and the delivery side job")
+            }
+            .buttonStyle(RowPressStyle())
+            Divider().overlay(Theme.line)
+        }
         if store.job != nil || store.cardStore == nil {
             ZoomLink(to: .job) {
                 HStack {

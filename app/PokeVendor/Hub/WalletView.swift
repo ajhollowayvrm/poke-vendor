@@ -8,6 +8,8 @@ struct WalletView: View {
     /// With a store: the player's own account, or the business account (Model/BusinessAccount.swift).
     @State private var business = false
 
+    init(startOnStore: Bool = false) { _business = State(initialValue: startOnStore) }
+
     var body: some View {
         let days = month ? 28 : 7
         let showBusiness = business && store.hasBusinessAccount
@@ -35,6 +37,7 @@ struct WalletView: View {
                     .padding(.top, 8)
                 }
                 if showBusiness {
+                    WagesShortfallBox()
                     StoreMoneyCard()
                     BusinessAccountBox()
                     ZoomLink(to: .business) {

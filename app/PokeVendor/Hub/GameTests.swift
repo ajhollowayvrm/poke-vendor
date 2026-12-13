@@ -160,6 +160,7 @@ final class GameTests {
         timed("tcgPayout", tcgPayout)
         timed("storeUpgrades", storeUpgrades)
         timed("inbox", inbox)
+        timed("uiHomes", uiHomes)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
         print("TEST TIMES (ms/checks): " + times.joined(separator: ", "))
@@ -3452,6 +3453,60 @@ final class GameTests {
         // A held PSA bill: Pay clears it.
         store.data.gradingBills.append(GradingBill(id: UUID(), company: .psa, tier: "Express", cards: 1, amount: 25, dueDay: today, held: true))
         check(has("bill-")?.mustAnswer == true, "the inbox did not list the held PSA bill")
+    }
+
+    // MARK: - Features in their homes (docs/69-ui-audit.md, phase 3)
+
+    /// The Upgrades badge counts what the player can buy. The wages alert has one button that moves the missing money
+    /// in. The Go row and the poll row say their state.
+    private func uiHomes() {
+        fresh()
+        // The Upgrades badge: it counts an upgrade that costs less than the cash, and drops it with no cash.
+        let affordable = store.upgradesAffordable
+        check(affordable > 0, "the upgrades badge counts nothing with \(money(store.cash)) cash")
+        store.data.cash = 0
+        check(store.upgradesAffordable == 0, "the upgrades badge counts \(store.upgradesAffordable) upgrades with no cash")
+        store.addTestCash(20_000)
+        let cheap = Upgrade.allCases.first { store.canBuyUpgrade($0) }
+        if let cheap {
+            let before = store.upgradesAffordable
+            store.buyUpgrade(cheap)
+            check(store.upgradesAffordable < before, "a bought upgrade stayed in the upgrades badge")
+        }
+
+        // Getting around: the line names the car and the insurance day.
+        let line = store.gettingAroundLine
+        check(line.contains(store.car?.tier.name ?? "?") && line.contains("insurance due day \(store.day + store.daysUntilRent + 1)"),
+              "the Getting around line is wrong: \(line)")
+
+        // The wages: a store that cannot pay shows the shortfall. One move pays it from the player's account.
+        openTestStore()
+        guard let candidate = store.candidates.first else { return check(false, "uiHomes: no candidates") }
+        store.setClerk(false)
+        store.hire(candidate)
+        var found = false
+        for _ in 0..<14 {
+            if store.storeOpenToday, !store.staffOnToday.isEmpty { found = true; break }
+            store.data.day += 1
+        }
+        guard found else { return check(false, "uiHomes: the staff never work in 14 days") }
+        store.data.businessCash = 0
+        let wage = store.staffDailyWage
+        check(abs(store.wagesShortfall - wage) < 0.011, "the wage shortfall is \(store.wagesShortfall), not \(wage)")
+        let ownBefore = store.personalCash
+        let moved = store.moveWagesToBusiness()
+        check(abs(moved - wage) < 0.011 && store.wagesShortfall == 0 && store.bizAfford(wage), "Move money in did not pay the wages")
+        check(abs(ownBefore - store.personalCash - moved) < 0.011, "Move money in took the wrong amount from the player")
+        check(store.moveWagesToBusiness() == 0, "Move money in moved money when the wages were paid")
+        // With little own cash, the move takes what the player has, and the shortfall stays.
+        store.data.businessCash = 0
+        store.data.cash = 1
+        check(store.moveWagesToBusiness() == 1 && store.wagesShortfall > 0, "Move money in did not stop at the player's cash")
+
+        // The poll line says when the poll ends and who leads.
+        let poll = SetPoll(sets: ["prismatic-evolutions"], writeIn: false, startDay: store.day, votes: ["prismatic-evolutions": 3])
+        check(store.pollRunningLine(poll) == "Poll open · ends day \(poll.endDay) · \(SetLibrary.set("prismatic-evolutions").name) leads",
+              "the poll line is wrong: \(store.pollRunningLine(poll))")
     }
 
     // MARK: - Paying PSA (docs/10-grading.md, Paying PSA)
