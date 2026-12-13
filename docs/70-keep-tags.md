@@ -51,3 +51,4 @@ The buyer's standing does not change.
 - The contact ID is a `String`, not a `UUID`.
 - A vendor purchase from a floor table can use "Keep what you buy" too. The trade cards of a trader do not.
 - Not built: a kept item does not come up in a contact visit outside the show and the store counter.
+- A collector's consigned card cannot get a tag: it is not the player's card. `keepBlock` says "It is not your card. It belongs to the collector." (docs/proposals/business-funding.md, phase 13.)

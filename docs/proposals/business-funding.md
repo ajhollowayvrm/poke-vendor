@@ -1,6 +1,6 @@
 # Proposal: business funding, supplier terms, and business deals
 
-**Status: partly built (2026-12-13). Phases 1 to 10 of the build order are built (see "As built: phases 1 to 5", "As built: phases 6 to 8", and "As built: phases 9 and 10" at the end). Phases 11 to 16 are not built.**
+**Status: built (2026-12-13), except the funding sim. Phases 1 to 15 of the build order are built (see the "As built" sections at the end). Phase 16 (`-fundingsim`) is not built. Founders' credit (1E) and every line of credit are not built.**
 
 AJ asked for proposals for four features that the game does not have:
 
@@ -1247,3 +1247,92 @@ Game tests, group `funding`: `fundingMove` and `fundingTakeover`.
 
 The walker rows are `state-funding-micro-apply`, `state-funding-micro-offer`, `state-funding-sba-gaps`, `state-funding-sba-apply`, `state-funding-sba-offer`, `state-funding-sba-loan`, `state-funding-sba-inbox`,
 `state-funding-move-options`, `state-funding-move-takeover`, `state-funding-move-building`, and `state-funding-move-inbox` (`tools/ui-walk/build_checklist.py`, `docs/ui-screens.md`).
+
+## As built: phases 11 to 15 (2026-12-13)
+
+AJ accepted every recommendation on 2026-12-13: secondary wholesaler terms before the store with the seller's permit (3.2), collector consignment of cards and slabs only (3.3), the plug front built last (3.4),
+contract buyers both the game shops and out-of-town stores (4.1), and the bulk contract before the store (4.2). Every new saved field is Optional, so an old save loads. Each phase has game tests in the group `funding`
+(`Hub/GameTests.swift`): `fundingSecondary` (11), `fundingTab` (12), `fundingCollector` (13), `fundingContracts`, `fundingBulkContract`, and `fundingOverstock` (14), and `fundingPlugFront` (15).
+Founders' credit (1E) and every line of credit are not built.
+
+### Phase 11: the secondary wholesaler's terms (`Model/SecondaryTerms.swift`, `Buy/SecondaryTermsViews.swift`)
+
+- The steps are Prepay, Net 15, and Net 30 with 2/10. Net 15 needs the seller's permit, 6 paid orders, and 90 days since the first order. Net 30 needs 6 bills paid on time at net 15. The End Day moves the account up.
+  The limit is $2,500 at net 15 and $5,000 at net 30 with a store, and $1,000 and $2,000 with no store. A store that closes keeps the step, and the limit drops to the no-store value.
+- A bill has `Payable.source` "secondary". The late rules of phase 3 run on it, with one change: on the 8th day a late secondary bill drops the account one step and sets the paid-order count and the on-time count to 0, so the climb is earned again.
+  It never puts the hobby account on credit hold (`onCreditHold` reads the source), and it does not count in the quarterly review (`lateThisQuarter`). Interest starts on the 22nd day. On the 36th day a collection account opens, and
+  `secondaryClosedUntil` closes the secondary terms for 84 days. The hobby terms stay open.
+- The hobby credit limit reads `hobbyPayablesTotal`, so a secondary bill does not use the hobby room. `payablesTotal`, `billsOwed`, and the net worth count every bill.
+- The toggle "Buy on net terms" is the same field as the hobby toggle (`DistributorAccount.useTerms`). The distributor screen has a Trade terms box (the step, the limit, what the next step needs, the bills, and Pay). The Inbox sends a secondary bill to the distributor
+  screen. The Wallet names the supplier.
+
+### Phase 12: a tab at a game shop (`Model/ShopTab.swift`)
+
+- A game shop at Trusted gives a tab of $500 due 14 days after the first charge, and at Friend $1,500 due after 30 days. The pay choice "Put it on the tab" (`GameStore.payOnTab`, not saved) is on the shelf screen and the shop screen. It covers the shelf, the case, the buy-ins,
+  and the emergency case. The Shop to shop box shows the tab, the rule, and Pay the tab.
+- A charge posts the purchase to the business account in its own category, and a `.wholesale` credit posts back, as the hobby terms do. The business account does not move until the tab is paid. The tab is in `billsOwed`, in `businessWorth`, and on the store money card (`WorthParts.tabs`).
+- The End Day pays a tab that is due when the business account can pay it. A late tab costs 10 standing and closes the tab for 56 days. At 30 days late the shop takes its store credit first, standing falls 25 more, and the tab is closed for the run. A tab never goes to collections.
+
+### Phase 13: collector consignment (`Model/CollectorLots.swift`)
+
+- A book contact (a private collector, an estate lead, a vintage dealer, or a big buyer) at Trusted can send a lot: 5 to 20 cards and slabs, worth $1,000 to $20,000 by influence. The roll is 6% each day when no offer waits and no lot stands.
+  The offer lasts 7 days. The player picks 15%, 20%, or 25%. The collector says yes with 100%, 80%, or 50%. A no ends the offer. The lot needs free card slots and takes them for 60 days. One lot at a time.
+- A card of the lot is a `ConsignedCard` with `ownerID`, `floor` (`Money.dealRoundUp` of 90% of market), `returnDay`, and `lotID`. `shelfPrice` never gives less than the floor. `returnOldConsigned` uses `returnDay`.
+- **The books.** A sale pays the store its cut as a `.sale` entry. The rest is held as a `.deposit` entry (not income), and a `ConsignPayout` records the debt. The business account pays it 7 days after the sale. A payout that the account cannot pay costs the contact 10 points once, and the store
+  pays it when the cash comes. The payouts are in `billsOwed`, in `businessWorth`, and on the store money card (`WorthParts.payouts`). The cut is the player's income, and the held money is not. The close of the store pays every payout first (`payConsignPayoutsAtClose`).
+- The contact gains 1 point for each $500 sold and 5 points when the whole lot sells. The next offer then comes 14 days sooner (28 days otherwise).
+- **Not the player's asset.** A lot card is not in `data.raw`, so net worth, the worth cards, the keep tags, the floor runner, and every sell path never see it. The lot uses card slots (`storeCardsUsed`), so the runner has less room and never moves a lot card. `keepBlock` says "It is not your card. It belongs to the collector." A test checks net worth before and after a lot, the runner, and the keep tag.
+
+### Phase 14: contracts, the bulk contract, and the overstock buyer
+
+**Supply contracts (`Model/StoreContracts.swift`, `Hub/ContractsView.swift`).**
+
+- Buyers: a game shop at Trusted or more, and (with a hobby account) a store out of town through the distributor rep. The offer rolls 5% each day, one offer at a time, at most 2 contracts. The product is in print and not hot. Units: 6, 12, 18, or 24 each 28 days. The price is 64% to 68% of MSRP for one unit. 3 or 6 deliveries.
+- A delivery takes the units from the shelf, the back room, or the stockroom (not a case, not a kept, listed, held, or fake unit). The business account gets the money with a `.sale` entry. A buyer with a resale certificate pays no sales tax. The day record gets the sale and the cost of goods.
+- A short delivery pays for the units that went. It costs 10% of the missing value (`.businessCosts`) and 10 points (the shop's standing, or the rep's points for a store out of town). The second short in a row ends the contract and costs 20 points. A close of the store breaks every contract (10 points each).
+- **The back-door rule.** A contract product that turns hot raises a must-answer question in the Inbox and on the Business screen. Deliver: the units go and `noteAllocationSold(_:offShelf: true)` counts them as hot product that did not reach customers. Break, or no answer: it is a short delivery with nothing delivered.
+  A non-hot delivery never touches the back-door records.
+
+**The bulk contract (`Model/BulkContract.swift`).** After two sales to a one-time bulk buyer, the card club offers a contract. Every 28 days it takes every group marked "For the bulk buyer" (`BulkGroup.forBuyer`), at $35 for each 1,000 cards, when the marked cards are 1,000 or more. The pay is in cents and comes at once into the player's own account.
+It runs 6 pickups, and then a new offer comes. The offer and the contract show on the Bulk tab of Inventory and on the Business screen. A group page has the switch.
+
+**The overstock buyer (`Model/Overstock.swift`).** On a month-end day, when the dead stock is worth $1,000 or more at market, a liquidator offers to buy it for 7 days: 70% of market for sealed, 50% for singles and slabs. The player picks All, Sealed only, or Singles only. The pickup is at once. The pay comes 7 days later into the business account as a `.sale` entry with no sales tax.
+The store books the sale and the cost of goods on the pickup day. The pay that waits is a receivable on the store money card (`WorthParts.receivable`) and in `owedToPlayer`. Dead stock leaves out an item that is held, in the showcase, listed online, kept, or a known fake. Sealed units from the hobby account count as off-shelf hot product.
+
+### Phase 15: the plug's front (`Model/PlugFront.swift`)
+
+- After 5 clean orders, the plug fronts one order of up to $3,000 (`orderFromPlug(_:cases:front:)`). One front is open at a time. Nothing is paid when the order goes in. The debt starts when the cases come, and it is due 14 days later. A short shipment lowers the debt, and nothing is refunded.
+  The End Day pays the debt with the player's own cash when the cash covers it. The plug takes cash only.
+- A vanish takes the waiting order, and the player owes nothing. A seizure leaves the debt. A miss ends the plug for the run (`PlugState.goneForRun`), starts a true "Greed" callout with heat 40 (`startCallout`, forced), and leaves the debt with no due day and no interest. The player can pay it at any time.
+- The debt is in `billsOwed` and on the personal money card (`WorthParts.plug`). The Wallet and the Inbox show it.
+
+### Differences from the proposal
+
+- **Contract and overstock prices are in cents.** The task says to round face-to-face amounts with `Money.dealRound`. A contract price, the overstock price, and the bulk price are numbers on paper, not a haggle at the table. A round number cannot sit inside the 64% to 68% range of a unit price
+  (a $49.99 box at 66% is $33, and the nearest round numbers are $30 and $35). The only round numbers in these phases are the collector floor (`Money.dealRoundUp`, the least that the store takes) and the bulk pay of $35 for each 1,000 cards.
+- **The bulk contract is in `GameData` for every player**, with a store or not. The proposal puts it in `BusinessState` with a store.
+- **The bulk contract counts each pickup,** also a pickup that took nothing. The proposal does not say.
+- **Net 15 and net 30 share the toggle of the hobby terms** (`useTerms`). The step moves with the paid orders in `secondaryPaid`, and the proposal's three fields gain `secondaryFirstDay` and `secondaryClosedUntil`.
+- **A late secondary bill resets the counts.** The proposal says only "drops the account one step".
+- **The tab does not cover a saved item** (`pickUp`). The proposal lists the shelf, the case, the buy-ins, and the emergency case.
+- **The 30-days-late tab keeps the part that the credit did not pay.** The proposal says that the shop takes its store credit and standing falls. It does not say what happens to the rest. The rest stays owed, with no due day, and the player can pay it.
+- **Collector offers have no distributor-rep source.** The proposal lists a private collector, an estate lead, a vintage dealer, or a big buyer. These are the contacts of the book, at Trusted.
+- **The collector payout** is a new debt of the store (the task asked for a liability). The proposal says only that the contact gets the rest.
+- **The plug front debt starts at delivery.** The proposal says "pays 14 days after the cases come". A vanished order then leaves no debt, as the proposal says.
+- **Phase 16 (`-fundingsim`) is not built.** The task did not ask for it.
+
+### Choices that the proposal did not decide
+
+- **Secondary terms:** an order counts as a paid order when it ships (a prepaid order) or when its bill is paid (an order on terms). A missing shipment does not count. The no-store limit follows `data.cardStore`, so the build-out of a moved store counts as a store.
+- **Tab:** the tab is not offered below Trusted, and a charge over the room is refused with a notice (the cash does not pay instead). The End Day pays the tab on the due day when the business account can pay it. The standing and the closing apply once, on the first End Day after the due day.
+- **Collector:** the lot comes from `VendorFloor` prints. A third of the cards are slabs. The yes roll comes when the player takes the lot. A collector that says no takes the lot away. A lot of a store that moves goes with the store (the consigned cards already do).
+- **Contracts:** a game shop and a store out of town have one contract each at a time. The delivery takes the dearest units by cost first. An unanswered hot question breaks the delivery. Two short deliveries mean two in a row.
+- **Bulk contract:** the buyer takes the marked groups of the player's own bulk only (`data.bulk`), not the store's bulk box. After a decline or a lapse, a new offer comes with the next sale to a one-time buyer.
+- **Overstock:** the offer comes only on a month-end day. The quote reads the dead stock again at the pickup, so a sale during the 7 days changes it. A close of the store brings the pay at once.
+- **Plug front:** a front is paid with cash only. A new front needs the first one paid. A miss leaves the debt and does not lower the plug's trust (it is gone).
+
+### Screenshots (phases 11 to 15)
+
+The walker rows are `state-funding-secondary-steps`, `state-funding-secondary-terms`, `state-funding-secondary-inbox`, `state-funding-tab-box`, `state-funding-tab-late`, `state-funding-tab-inbox`, `state-funding-collector-offer`, `state-funding-collector-lot`,
+`state-funding-collector-inbox`, `state-funding-contract-offer`, `state-funding-contract-active`, `state-funding-contract-inbox`, `state-funding-bulk-offer`, `state-funding-bulk-active`, `state-funding-bulk-group`, `state-funding-overstock-offer`, `state-funding-overstock-pay`,
+`state-funding-plug-open`, `state-funding-plug-front`, `state-funding-plug-miss`, and `state-funding-plug-inbox` (`tools/ui-walk/build_checklist.py`, `docs/ui-screens.md`).
