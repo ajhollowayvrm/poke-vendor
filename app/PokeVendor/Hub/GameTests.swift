@@ -1131,6 +1131,44 @@ final class GameTests {
     private func auditMoney() {
         auditMonthNet()
         auditLease()
+        auditReversals()
+    }
+
+    /// A4, A5: a reversal of a store sale comes out of the business account, and no reversal goes on the credit card.
+    private func auditReversals() {
+        // A4: a $200 sale of the store is reversed. The business account pays it, not the player's own cash.
+        fresh()
+        openTestStore()
+        let today = store.day
+        let pay = PaymentResult(method: .appGoods, fee: 0, reversalDay: today)
+        _ = store.asBusiness { store.addLedger(200, .sale, "Test counter sale") }
+        store.asBusiness { store.settlePayment(pay, item: "Test card", venue: "Test Store", price: 200) }
+        check(store.data.payments.reversals.last?.account == .business, "A4: the reversal of a store sale does not keep the account")
+        let own = store.personalCash, biz = store.businessCash
+        _ = store.paymentsEndDay()
+        check(abs(store.personalCash - own) < 0.01 && abs(biz - 200 - store.businessCash) < 0.01,
+              "A4: the $200 chargeback of a store sale did not come out of the business account (own \(money(own - store.personalCash)), store \(money(biz - store.businessCash)))")
+        // A sale of the player's own account still comes out of it.
+        let ownPay = store.personalCash
+        store.settlePayment(pay, item: "Own card", venue: "Table", price: 50)
+        _ = store.paymentsEndDay()
+        check(abs(ownPay - 50 - store.personalCash) < 0.01, "A4: a chargeback of an own-account sale did not come out of the player's cash")
+        // A refund for a fake comes out of the same account.
+        let bad = BadSale(item: "Fake", channel: "Test Store", price: 80, known: false, refunds: true, dayFound: today, account: .business)
+        store.data.badSales = [bad]
+        let biz2 = store.businessCash, own2 = store.personalCash
+        _ = store.counterfeitsEndDay()
+        check(abs(own2 - store.personalCash) < 0.01 && abs(biz2 - 80 - store.businessCash) < 0.01, "A4: the refund for a fake did not come out of the business account")
+
+        // A5: with Card first, a chargeback of $200 is a $200 cash cost, and the card balance stays.
+        fresh()
+        check(store.hasCard, "A5: a new run has no card")
+        store.setCardPayMode(.cardFirst)
+        let cash = store.personalCash
+        let owed = store.card?.balance ?? 0
+        store.addLedger(-200, .refund, "Chargeback · Test card")
+        check(abs(cash - 200 - store.personalCash) < 0.01 && abs((store.card?.balance ?? 0) - owed) < 0.01,
+              "A5: a $200 chargeback went on the card (cash \(money(cash - store.personalCash)), card \(money((store.card?.balance ?? 0) - owed)))")
     }
 
     /// A2, A3, A13: a close or an eviction keeps a negative business balance, the deposit back is not income, and the

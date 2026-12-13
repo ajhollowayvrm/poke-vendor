@@ -39,7 +39,8 @@ The card is a money account. A buy on the card raises the card balance. The cash
 - A split cost makes two ledger entries with the same category: "· on card" and "· in cash".
 - With Card first or Cash first, a buy is possible when the cash plus the card's room covers it. This covers store
   runs, game shops, shows, flea markets, meets, trades, collections, fees, upgrades, vending machines, auction house
-  shipping, rush supplies, rent, and refunds that the player pays. At a show, the header shows "Cash + card".
+  shipping, rush supplies, and rent. At a show, the header shows "Cash + card". A refund of a sale is a sale
+  reversal, so it never goes on the card (docs/71-financial-audit.md, A5).
 - **Cash only:** debt payments, pawn payments, taxes, transfers, and the money that comes off a sale (payment fees and
   sale reversals) never go on the card. Their buttons check the cash only.
 - **The Buy screen:** the "Pay from" picker has Cash, Business (with a store), and Card. Online stores, case splits,

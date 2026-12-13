@@ -404,9 +404,10 @@ extension GameStore {
     }
 
     /// Money that is not a cost of a buy or a bill. It never goes on the card: debt payments, taxes, transfers, and the
-    /// money that comes off a sale (the payment fees and a sale reversal). A refund that the player pays can go on the card.
+    /// money that comes off a sale (the payment fees and a sale reversal, which is `.refund`). A reversal comes out of the
+    /// account that took the sale (docs/71-financial-audit.md, A5).
     private static let cashOnlyCategories: Set<LedgerEntry.Category> = [
-        .loan, .interest, .businessInterest, .transfer, .tax, .startingCapital, .sale, .paymentFees, .bankFees, .interestEarned,
+        .loan, .interest, .businessInterest, .transfer, .tax, .startingCapital, .sale, .refund, .paymentFees, .bankFees, .interestEarned,
     ]
 
     func isCashOnly(_ category: LedgerEntry.Category) -> Bool { Self.cashOnlyCategories.contains(category) }

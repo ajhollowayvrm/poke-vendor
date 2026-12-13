@@ -77,6 +77,8 @@ struct BadSale: Codable, Identifiable, Hashable {
     /// The platform refunds the buyer from the player's cash.
     let refunds: Bool
     let dayFound: Int
+    /// The account that took the sale. The refund comes out of it. Nil: the player's own account (docs/71-financial-audit.md, A4).
+    var account: MoneyAccount?
 }
 
 extension Balance {
@@ -348,7 +350,7 @@ extension GameStore {
     /// the sale becomes a hidden act: a third party can still find it (docs/35-callouts.md). A buyer who finds it
     /// already costs reputation in `counterfeitsEndDay`, so that sale records no act.
     func recordBadSale(item: String, channel: String, price: Double, fake: FakeTier, known: Bool, refunds: Bool,
-                       contactID: String? = nil, shop: LocalStore? = nil, sealed: Bool = false) {
+                       contactID: String? = nil, shop: LocalStore? = nil, sealed: Bool = false, account: MoneyAccount? = nil) {
         var chance = Balance.fakeFoundChance[fake.rawValue]
         if known { chance += Balance.knownFakeFoundBonus }
         guard Double.random(in: 0..<1) < chance else {
@@ -359,7 +361,8 @@ extension GameStore {
             return
         }
         data.badSales.append(BadSale(item: item, channel: channel, price: price, contactID: contactID, shop: shop, known: known,
-                                     refunds: refunds, dayFound: data.day + Int.random(in: Balance.fakeFoundDays)))
+                                     refunds: refunds, dayFound: data.day + Int.random(in: Balance.fakeFoundDays),
+                                     account: account ?? (activeAccount == .business ? .business : nil)))
     }
 
     /// Bad sales that came out today (docs/14, Consequences; docs/15, Bad sales and scam accusations).
@@ -368,7 +371,7 @@ extension GameStore {
         for sale in data.badSales where sale.dayFound == data.day {
             var line = "The buyer of your \(sale.item) on \(sale.channel) found out it was a fake."
             if sale.refunds {
-                addLedger(-sale.price, .refund, "Refund · fake \(sale.item)")
+                addLedger(-sale.price, .refund, "Refund · fake \(sale.item)", account: sale.account ?? .personal)
                 line += " \(sale.channel) refunded them \(money(sale.price)) from your account."
             }
             addReputation(-Balance.fakeSoldReputationCost)

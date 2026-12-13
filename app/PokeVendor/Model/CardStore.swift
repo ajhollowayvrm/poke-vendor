@@ -1140,7 +1140,7 @@ extension GameStore {
         if !receipt { receipts.removeLast() }
         if let fake = item.fake {
             recordBadSale(item: item.name, channel: storeName, price: price, fake: fake, known: item.known, refunds: false,
-                          sealed: !item.isCard)
+                          sealed: !item.isCard, account: .business)
         }
         return price
     }
