@@ -1142,6 +1142,7 @@ final class GameTests {
         auditOwedParts()
         auditStoreNumbers()
         auditLoanWindow()
+        auditRentOrder()
     }
 
     /// A pack for the rip checks: a loose pack that cost `cost`, and the cards that it gives.
@@ -1538,6 +1539,33 @@ final class GameTests {
                              LedgerEntry(day: 110, amount: 25, category: .sale, label: "In"),
                              LedgerEntry(day: 200, amount: 50, category: .sale, label: "Today")]
         check(abs(store.businessSales - 75) < 0.01, "C10: the loan window holds \(money(store.businessSales)) of sales, not $75 (91 days)")
+    }
+
+    /// C11: on the day the home rent is due, the rent comes before a held PSA bill.
+    private func auditRentOrder() {
+        for cash in [0.0, 900.0] {
+            fresh()
+            store.data.jobIndex = nil
+            var day = store.day
+            while !GameCalendar.isFirstOfMonth(day + 1) { day += 1 }
+            store.data.day = day
+            let rent = store.rentNow
+            guard rent > 0 else { return check(false, "C11: the test run has no rent") }
+            // The cash covers the rent and `cash` more.
+            store.addTestCash(rent + cash + 100 - store.cash)
+            store.data.debt.card = nil
+            store.data.gradingBills.append(GradingBill(id: UUID(), company: .psa, tier: "Regular", cards: 1, amount: 300, dueDay: day, held: true))
+            store.report = nil
+            store.endDay()
+            let rentIndex = store.data.ledger.firstIndex { $0.category == .rent && $0.label == "Rent" }
+            let psaIndex = store.data.ledger.firstIndex { $0.label.hasPrefix("PSA bill") }
+            check(store.data.gameOver == nil && rentIndex != nil, "C11: the rent was not paid (cash \(money(cash)) over the rent)")
+            if cash < 300 {
+                check(psaIndex == nil && store.data.gradingBills.count == 1, "C11: a held PSA bill took the money that the rent needed")
+            } else if let r = rentIndex, let p = psaIndex {
+                check(r < p, "C11: the PSA bill was paid before the rent")
+            } else { check(false, "C11: with the cash for both, the bill was not paid") }
+        }
     }
 
     /// docs/71-financial-audit.md, Group A. Each part has the worked example of its row.

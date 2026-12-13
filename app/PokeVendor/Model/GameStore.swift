@@ -1324,6 +1324,18 @@ final class GameStore {
 
     // MARK: - Buying
 
+    /// The home rent on the first of the month. A rent that the player cannot pay ends the run.
+    private func homeRentEndDay() -> [String] {
+        let rent = rentNow
+        if rent <= 0 { return [] }
+        if coverBill(rent, for: "Rent") {
+            addLedger(-rent, .rent, "Rent")
+            return ["Rent paid: \(money(rent))."]
+        }
+        data.gameOver = "Rent was due on \(date.text), \(date.year), and you had \(money(data.cash)). You could not pay it."
+        return ["You could not pay rent. The run is over."]
+    }
+
     func buy(_ offer: StoreOffer) -> Bool {
         let restore = payAsBuyer()
         defer { restore() }
@@ -1877,7 +1889,14 @@ final class GameStore {
         lines += backRoomRestock()
         lines += refillPackDisplay()
         lines += advanceCards()
-        lines += gradingBillsEndDay()
+        // On the day the home rent is due, the rent comes before a held PSA bill and a won auction lot: a missed rent ends
+        // the run (docs/71-financial-audit.md, C11). The bank goes first, as it does on any day, so a HYSA move is in.
+        let rentDay = GameCalendar.isFirstOfMonth(data.day)
+        if rentDay {
+            lines += bankEndDay()
+            lines += homeRentEndDay()
+        }
+        if data.gameOver == nil { lines += gradingBillsEndDay() }
         lines += lotOrdersEndDay()
         refreshEbayLots()
         lines += advanceSocial()
@@ -1903,7 +1922,7 @@ final class GameStore {
         lines += offersEndDay()
         lines += lotsEndDay()
         lines += auctionHouseEndDay()
-        lines += auctionLotsEndDay()
+        if data.gameOver == nil { lines += auctionLotsEndDay() }
         lines += ownAuctionsEndDay()
         lines += vendingEndDay()
         lines += rentalsEndDay()
@@ -1921,19 +1940,11 @@ final class GameStore {
             lines.append("You were up until \(GameStore.clock(Balance.dayEnd + data.lateHours)). Start tired, or sleep in.")
         }
 
-        // The bank first: a HYSA move that arrives today is in checking before the rent (docs/54-bank-accounts.md).
-        lines += bankEndDay()
-        if GameCalendar.isFirstOfMonth(data.day) {
-            let rent = rentNow
-            if rent <= 0 {
-                // The player owns a home.
-            } else if coverBill(rent, for: "Rent") {
-                addLedger(-rent, .rent, "Rent")
-                lines.append("Rent paid: \(money(rent)).")
-            } else {
-                data.gameOver = "Rent was due on \(date.text), \(date.year), and you had \(money(data.cash)). You could not pay it."
-                lines.append("You could not pay rent. The run is over.")
-            }
+        // The bank first: a HYSA move that arrives today is in checking before the rent (docs/54-bank-accounts.md). On the
+        // rent day, the bank and the rent ran above, before the PSA bills and the auction lots.
+        if !rentDay { lines += bankEndDay() }
+        if rentDay {
+            // The rent is paid already.
         } else if daysUntilRent == Balance.rentWarningDays {
             let monthly = livingCosts + carInsurance
             lines.append(rentNow > 0 ? "Rent of \(money(rentNow)) and living costs of \(money(monthly)) are due in \(Balance.rentWarningDays) days."
