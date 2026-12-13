@@ -1,0 +1,159 @@
+# 69. UI audit: reading the screens and acting on them
+
+**Status: audit (2026-12-12). Nothing built yet.** AJ said on 2026-12-12: "I need you to audit every screen over ease of
+discerning information and acting on it. We have a LOT of stuff you can do and so much of it is buried." AJ also asked
+to compare the game with mobile game design principles.
+
+## How the audit ran
+
+- The UI walker took 228 of 242 screens (`tools/ui-walk/out/2026-12-12_171452/screens/`).
+- A code read mapped every action, its tap path from the hub, and its deadlines.
+- A web search gave 18 sourced principles: Apple HIG (layout, games, tab bars, notifications, feedback, alerts,
+  onboarding), Celia Hodent, NN/g progressive disclosure, thumb-reach studies, and the Football Manager 26 and 27 UI notes.
+  The audit questions are in the section "The principles".
+- Three screen reviews scored the screens against the principles. Each reviewer read 24 to 36 screens in full and skimmed
+  the rest. The main claims below were checked in the code.
+
+## The score
+
+| Principle | Score | The short reason |
+|---|---|---|
+| 1. Most important first | Partial | Alerts push the money tiles down. Show setup hides its open time. |
+| 2. Low memory load | Partial | Sell sheet has no net price. Rows show prices with no label. |
+| 3. Legible, not color alone | Partial | Unlabeled patience dots and price pills. Many dim grey lines. |
+| 4. Summary tiles | Partial | The money tiles are good. Store, upgrades, and jobs have no tile. |
+| 5. Few visible top sections | **Fail** | The quick-tile row scrolls sideways and shows about 4.5 of up to 12 tiles. |
+| 6. Thumb reach | Partial | End Day and the counter buttons are low. "List 3" and "Go live" are top-right. |
+| 7. Few steps | Partial | Restock alerts and the first vending machine take 3 taps through Settings. |
+| 8. No hidden areas | Partial | Good empty states in Inventory. Grey buttons with no reason (distributor Apply). |
+| 9. One inbox | **Fail** | Offers, messages, favors, callouts, store asks, orders, holds, pulls, and deadlines live in 6+ places. |
+| 10. Block only for must-answer | Partial | End Day does not say how many items wait. |
+| 11. Badges mean action | **Fail** | The Store tile and its tabs have no badge. Listing ends, pull pickups, and show bookings give no signal. |
+| 12. Passive status | Partial | Supply counts and weather share the alert block with must-answer items. |
+| 13. Two levels at most | Partial | The poll, consignment, master sets, and showcase rent are 3 or more levels deep. |
+| 14. Teach at unlock | Partial | Good help text, but the player cannot find it again. |
+| 15. Only the data for this task | **Fail** | Inventory rows carry six lines. The Staff tab opens with a paragraph. |
+| 16. Act where the need is | **Fail** | Many screens say "go to X" or "use the button below" in text, with no button. |
+| 17. Say why | Partial | Most buttons say why. Apply, "NO TABLE", and Quick shift do not. |
+| 18. Confirm only what cannot be undone | Pass | Confirmations are rare and use verbs. |
+
+## The problems, ranked
+
+The rank is how often the player meets the problem, times what it costs them.
+
+1. **No single list of what needs you.** The game knows each deadline, but it shows them in many places, and some in no
+   place:
+   - eBay and Facebook offers sit at the bottom of the hub with no alert (`HubView.swift:77`, `:891`).
+   - Messages, favors, callouts, and offers are four inboxes.
+   - Store orders, holds, product asks, pull pickups, and the poll end give no signal on the Store tile.
+   - Listing ends, the card show booking, and an item to ship from the unit give no signal.
+
+   Fix: an **Inbox** in place of the Messages tile. It has one section for each kind of item, each with its deadline and
+   an act-in-place button. The tile badge counts the items. End Day shows "N waiting".
+2. **The hub hides its own actions.** The quick-tile row scrolls sideways (`HubOverview.swift:82`), so Auctions,
+   Vending, Rented, Goals, and Activity are off-screen. The tiles and the Followers and Reputation tiles are below the
+   fold. Fix: a 4-column tile grid that wraps, with the daily tiles first. Alerts get a cap of 3 rows and a "+N more"
+   row.
+3. **The Store has no "needs you" signal.** The Store tile and its tabs (Today, Shelves, Buying, Staff, Setup) have no
+   badge. Fix: a badge on each tab (Buying: asks, holds, orders; Shelves: empty shelves; Staff: candidates), and their
+   total on the Store tile.
+4. **Features live in the wrong home.**
+   - Upgrades and restock alerts are behind the Settings gear. The first vending machine and the first rented space are
+     there too.
+   - Getting around (the car, the bus) is in Finances, not in Go.
+   - The set poll and asks are only in Inventory, not on the Store.
+   - Store events are on the Staff tab, and their tables are on Setup. Marketing is only on Store numbers.
+   - A store owner with no day job cannot reach the job board or the delivery side job (`HubView.swift:856`).
+
+   Fix: an Upgrades tile with an "N affordable" badge. Getting around at the top of Go. Poll, events, and marketing as
+   rows on the Store tabs. A "Job" row for a store owner with no job.
+5. **Text tells the player to go somewhere, with no button.**
+   - "Open the item and tap Auction" (Auctions).
+   - "Go to Cardboard Castle to sign up" (Rented space).
+   - "The store showcase is on the store's Setup tab" (Collection).
+   - "Use the Add button below" with no Add button (the pack summary).
+   - "End the day from the hub" (the show summary).
+
+   The wages alert also opens the Personal side of Finances, but the fix is on the Store side. Fix: a button in each place
+   that does the action or opens the exact place.
+6. **Item detail and Inventory rows show too much, and act too little.**
+   - A raw row has six lines and an unlabeled price.
+   - The item detail shows only Move above the fold. Sell, Grade, Open, and Auction are lower down.
+
+   Fix: two-line rows with "Ask" or "Mkt" on the price. Move the PSA 9 and 10 ladder to the detail and a "Grade
+   candidates" filter. A fixed action row under the detail title.
+7. **Show setup and the trade panel hide key controls.**
+   - The open time and the storage stop sit under the pinned buttons.
+   - "Your side" of a trade is collapsed, and the bottom bar clips the last control.
+
+   Fix: a summary line above the buttons, "Your side" open by default, and bottom padding on every pinned-footer screen.
+8. **Deadlines with no reason and no action.**
+   - "NO TABLE" on the next card show gives no booking date and no Book button.
+   - The distributor Apply button is grey with no reason.
+   - "TO SHIP" is the 4th card on Storage, although it costs a refund and rating when late.
+
+   Fix: put the reason and the action on the card, and put a penalty item first.
+9. **Consignment and cases are one item at a time, through hidden paths.**
+   - Auction-house consignment works only from one item's detail.
+   - To open one case, the player must long-press its row.
+
+   Fix: a Consign button on the Auctions screen with a multi-select of the items that qualify, and an Open button on each
+   case row.
+10. **Names and duplicates confuse.**
+    - "Showcase" names three things.
+    - Pay-from controls use five names.
+    - Buy → Local and Go list the same stores with different trip times and traffic.
+    - Today and Go word the same events in two ways.
+
+    Fix: one name for each thing ("Display case", "Rented case", "Store case"), one "Pay from" control, and one shared
+    store list.
+
+## What already works
+
+- Buttons that cannot act say why, in most places ("Empty the unit first", "Pick at least one item").
+- Confirmations are rare and name the action ("Open all cases", "Move to bulk", the reset).
+- Empty states in Inventory, Collection, and the poll say why they are empty and what to do.
+- The new counter scenes and the Move sheet keep the decision and the action on one screen.
+
+## Recommended build order
+
+1. **The Inbox and the badges:** problems 1 and 3, the End Day count, and the listing, pull, and show deadlines. This
+   is the largest gain. The game already knows every deadline.
+2. **The hub layout:** problem 2, with the tile grid and the alert rules.
+3. **Features in their homes:** problem 4.
+4. **Act where the need is:** problems 5 and 8, about a dozen small changes.
+5. **Density:** problems 6 and 7.
+6. **Names and duplicates:** problems 9 and 10.
+
+## Quick wins (each a small change)
+
+- Shorten the shipping alert to one line with an "Order supplies" button.
+- Add "Add N to master set" as the main button of the pack summary.
+- Show "Book by <day>" and a Book button on the next card show card.
+- Add a reason line under the distributor Apply button.
+- Add "2d left" to every listing badge, and "Ending soon" under one day.
+- Label the counter patience dots ("Patience 3 of 3").
+- Move "List 3" to a bottom button with the net total ("List 3 items · net $X").
+- Give every store row in Go the same trailing button ("Go" or "Shop").
+
+## The principles
+
+The 18 audit questions and their sources are in the audit notes. In short:
+
+- **A. Information hierarchy:** most important first, low memory load, legible and not color alone, summary tiles.
+- **B. Navigation and reach:** few visible top sections, thumb reach, few steps, no hidden areas.
+- **C. Time-sensitive work:** one inbox, block only for must-answer items, badges mean action, passive status.
+- **D. Disclosure and discovery:** two levels at most, teach at unlock.
+- **E. Acting in context:** only the data for this task, act where the need is.
+- **F. Feedback:** say why, confirm only what cannot be undone.
+
+Key sources:
+
+- https://developer.apple.com/design/human-interface-guidelines/layout
+- https://developer.apple.com/design/human-interface-guidelines/tab-bars
+- https://developer.apple.com/design/human-interface-guidelines/notifications
+- https://developer.apple.com/design/human-interface-guidelines/feedback
+- https://developer.apple.com/app-store/onboarding-for-games/
+- https://www.nngroup.com/articles/progressive-disclosure/
+- https://www.footballmanager.com/features/total-football-total-control-fm26s-reimagined-user-interface
+- https://www.gamedeveloper.com/design/understanding-smart-ui-design
