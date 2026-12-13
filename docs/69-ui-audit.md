@@ -1,6 +1,6 @@
 # 69. UI audit: reading the screens and acting on them
 
-**Status: audit (2026-12-12). Nothing built yet.** AJ said on 2026-12-12: "I need you to audit every screen over ease of
+**Status: audit (2026-12-12). Phases 1 and 2 are built (see "As built" at the end).** AJ said on 2026-12-12: "I need you to audit every screen over ease of
 discerning information and acting on it. We have a LOT of stuff you can do and so much of it is buried." AJ also asked
 to compare the game with mobile game design principles.
 
@@ -157,3 +157,46 @@ Key sources:
 - https://www.nngroup.com/articles/progressive-disclosure/
 - https://www.footballmanager.com/features/total-football-total-control-fm26s-reimagined-user-interface
 - https://www.gamedeveloper.com/design/understanding-smart-ui-design
+
+## As built: phases 1 and 2 (2026-12-12)
+
+### Phase 1: the Inbox and the badges
+
+- `GameStore.inboxItems()` (Model/Inbox.swift) is the one list. It makes one pass for each source. `inboxSummary` counts
+  the items for the badges. The hub tile, the Inbox screen, the store tabs, and the End Day count all read it.
+- The Inbox screen (`AppRoute.inbox`, Hub/InboxView.swift) has these sections: Offers, Messages, Favors and callouts,
+  To ship, Bills, Your store, Listings that end soon, and Card shows. Each item has its deadline ("today", "tomorrow",
+  "by day 5") and a button. Offers, messages, favors, held PSA bills, show booking, and lot take-down work in place.
+  The other items open the exact screen with a `ZoomLink`.
+- The hub no longer has its own offer boxes. The Inbox tile replaced the Messages tile. The Messages screen stays: the
+  Inbox links to it for the reputation box and the earlier messages.
+- The alerts keep their rows. A new alert "N offers wait" opens the Inbox. The messages alert opens the Inbox too.
+- The Inbox tile badge is the count of all items. The Store tile badge is the count of store work. The Today and
+  Buying tabs of the store screen show a count. End Day shows "N waiting" for the items that need an answer. It opens
+  the Inbox and never blocks End Day.
+
+Where it differs from the spec, and why:
+
+- A special order that the player can already fill is not in the list, because End Day fills it.
+- A hold or a pull pickup shows only when it is due within 1 day. A poll shows only for its last 2 days.
+- A listing shows only when it ends within 2 days. The list has one row for each end day, so one multi-listing does
+  not fill the Inbox. An auction ends after its last night, so its last day is `auctionEndDay - 1`.
+- The next card show shows only when its booking closes within 7 days. A show that is far away would keep a badge on
+  for weeks, and a badge must mean action.
+- The Staff tab badge counts the week's candidates, and only when the store has no staff. A store always has
+  candidates, so a badge on every store would mean nothing.
+- The Buying tab has a new row "N counter asks" that opens the set poll. The asks are not on the Buying tab yet
+  (phase 3 moves them).
+- Counters that wait for a buyer show in the Inbox under "Waiting on buyers". They are not in the count.
+- Opportunities and the Callouts "tonight" rows stay as alerts only.
+
+### Phase 2: the hub layout
+
+- The quick tiles are a grid of 4 columns that wraps (2 columns at accessibility text). The daily tiles come first:
+  Inbox, Go, Store (when the player has one), Buy, and Bills. A player with no store sees the Store tile after them.
+- The tile grid sits under the alerts and above the money tiles. The money tiles from docs/68 did not change.
+- The alert block shows 3 rows. "+N more" opens the rest, and "Show fewer" closes them. Orange alerts (a consequence
+  today) come first.
+- The shipping-supplies alert is now one status line with an "Order supplies" button, below the alerts. It is not in
+  the alert count. Weather and traffic were already in the header line, so they did not move.
+- The button opens the Supplies screen. It does not order in place, because the order needs a choice of items.

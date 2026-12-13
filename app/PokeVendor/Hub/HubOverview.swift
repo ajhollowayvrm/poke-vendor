@@ -66,55 +66,54 @@ struct LocationLine: View {
     }
 }
 
-/// The quick tiles in one row that scrolls. A screen that another link on the hub opens has no tile: the PC
-/// tile opens Inventory, the week strip opens the calendar, and the Progress box opens Goals and Market. Goals and
-/// Market get a tile only when the Progress box has no row for them.
+/// The quick tiles in a grid of 4 columns that wraps, so every unlocked tile shows with no sideways scroll
+/// (docs/69-ui-audit.md, problem 2). The daily tiles come first: Inbox, Go, Store, Buy, and Bills. A screen that
+/// another link on the hub opens has no tile: the PC tile opens Inventory, the week strip opens the calendar, and the
+/// Progress box opens Goals and Market. Goals and Market get a tile only when the Progress box has no row for them.
 struct QuickTiles: View {
     @Environment(GameStore.self) private var store
     @Environment(AppNav.self) private var nav
     let showBills: () -> Void
     @Environment(\.dynamicTypeSize) private var size
 
-    /// A tile is wide enough that the fifth tile shows only in part, so the row reads as a scroll. Wider at large text.
-    private var tileWidth: CGFloat { size.isAccessibilitySize ? 104 : 78 }
-
     var body: some View {
         let inbox = store.inboxSummary
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                tile("Go", "car", to: .go)
-                tile("Inbox", "tray", to: .inbox, attention: inbox.mustAnswer > 0, badge: inbox.total)
-                tile("Store", "storefront", to: .cardStore, badge: inbox.store)
-                tile("Buy", "cart", to: .buy)
-                ActionTile(title: "Bills", icon: "doc.text", action: showBills).frame(width: tileWidth)
-                if store.hubMover == nil {
-                    tile("Market", "chart.line.uptrend.xyaxis", to: .market)
-                }
-                tile("Auctions", "hammer", to: .auctions)
-                if !store.data.ripShip.orders.isEmpty {
-                    tile("Ship queue", "shippingbox.and.arrow.backward", to: .shipQueue, attention: !store.ordersToShip.isEmpty)
-                }
-                if !store.data.machines.isEmpty {
-                    // A placed machine that is empty or jammed needs a visit.
-                    let waiting = store.data.machines.contains { $0.host != nil && ($0.stock.isEmpty || $0.jammed) }
-                    tile("Vending", "cabinet", to: .vending, attention: waiting)
-                }
-                if !store.data.rentals.isEmpty {
-                    tile("Rented", "square.grid.2x2", to: .rentals)
-                }
-                if store.closestGoal == nil {
-                    tile("Goals", "flag.checkered", to: .goals)
-                }
-                tile("Activity", "list.bullet.rectangle", to: .activity)
+        let hasStore = store.cardStore != nil
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: size.isAccessibilitySize ? 2 : 4), spacing: 8) {
+            // The daily tiles.
+            tile("Inbox", "tray", to: .inbox, attention: inbox.mustAnswer > 0, badge: inbox.total)
+            tile("Go", "car", to: .go)
+            if hasStore { tile("Store", "storefront", to: .cardStore, badge: inbox.store) }
+            tile("Buy", "cart", to: .buy)
+            ActionTile(title: "Bills", icon: "doc.text", action: showBills).frame(height: size.isAccessibilitySize ? 120 : nil)
+            // The rest. A player with no store sees the Store tile here: it opens the lease.
+            if !hasStore { tile("Store", "storefront", to: .cardStore) }
+            if store.hubMover == nil {
+                tile("Market", "chart.line.uptrend.xyaxis", to: .market)
             }
+            tile("Auctions", "hammer", to: .auctions)
+            if !store.data.ripShip.orders.isEmpty {
+                tile("Ship queue", "shippingbox.and.arrow.backward", to: .shipQueue, attention: !store.ordersToShip.isEmpty)
+            }
+            if !store.data.machines.isEmpty {
+                // A placed machine that is empty or jammed needs a visit.
+                let waiting = store.data.machines.contains { $0.host != nil && ($0.stock.isEmpty || $0.jammed) }
+                tile("Vending", "cabinet", to: .vending, attention: waiting)
+            }
+            if !store.data.rentals.isEmpty {
+                tile("Rented", "square.grid.2x2", to: .rentals)
+            }
+            if store.closestGoal == nil {
+                tile("Goals", "flag.checkered", to: .goals)
+            }
+            tile("Activity", "list.bullet.rectangle", to: .activity)
         }
-        .scrollClipDisabled()
     }
 
     /// A quick tile that opens its page with a zoom out of the tile.
     private func tile(_ title: String, _ icon: String, to route: AppRoute, attention: Bool = false, badge: Int = 0) -> some View {
         ActionTile(title: title, icon: icon, attention: attention) { nav.zoom(to: route) }
-            .frame(width: tileWidth, height: size.isAccessibilitySize ? 120 : nil)
+            .frame(height: size.isAccessibilitySize ? 120 : nil)
             .overlay(alignment: .topTrailing) {
                 if badge > 0 {
                     Text("\(badge)")

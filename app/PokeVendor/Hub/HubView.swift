@@ -31,6 +31,8 @@ struct HubView: View {
     /// The orange alerts that pulse now, and a count that starts their pulse.
     @State private var pulseIDs: Set<String> = []
     @State private var pulseRound = 0
+    /// The alert block shows 3 rows. "+N more" opens the rest.
+    @State private var alertsExpanded = false
 
     struct Night {
         var clock: String
@@ -67,8 +69,8 @@ struct HubView: View {
                     YesterdayLine()
                     LocationLine()
                     alerts
-                    tiles
                     QuickTiles { showBills = true }
+                    tiles
                     WeekStrip()
                     timeActions
                     InProgressBox()
@@ -237,7 +239,12 @@ struct HubView: View {
         /// Orange: a consequence today. Cyan: soon, or money to watch. Green: a chance that ends today.
         let color: Color
         let action: () -> Void
+        /// A status line, not a must-do: it shows under the alerts as one line with a button, and is not in the count.
+        var button: String?
     }
+
+    /// The most alert rows that show before "+N more".
+    private static let alertRows = 3
 
     @ViewBuilder private var alerts: some View {
         // The late-night choice waits here too, in case the morning report is gone (a relaunch).
@@ -246,14 +253,19 @@ struct HubView: View {
                             message: "Start tired, or sleep in. Nothing else happens until you choose." + (store.sleepInWarning.map { " " + $0 } ?? ""))
                 .overlay(Rectangle().stroke(Theme.orange.opacity(0.6)))
         }
-        let items = alertItems
+        let all = alertItems
+        // Must-answer alerts (orange: a consequence today) come first. At most 3 show, and "+N more" opens the rest.
+        let items = all.filter { $0.button == nil }
+        let ordered = items.filter { $0.color == Theme.orange } + items.filter { $0.color != Theme.orange }
+        let shown = alertsExpanded ? ordered : Array(ordered.prefix(Self.alertRows))
+        let status = all.filter { $0.button != nil }
         VStack(alignment: .leading, spacing: 8) {
             Text(items.isEmpty ? "ALERTS" : "ALERTS ·\u{00A0}\(items.count)")
                 .font(.system(size: 11, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
             if items.isEmpty {
                 Text("Nothing you must do today.").font(.caption).foregroundStyle(Theme.muted)
             }
-            ForEach(items) { a in
+            ForEach(shown) { a in
                 ZoomButton(action: {
                     Haptics.press()
                     a.action()
@@ -264,6 +276,31 @@ struct HubView: View {
                     .buttonStyle(PressScaleStyle())
                     .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity),
                                             removal: .opacity.combined(with: .scale(scale: 0.96))))
+            }
+            if ordered.count > Self.alertRows {
+                Button {
+                    withAnimation(Anim.of(.snappy(duration: 0.3))) { alertsExpanded.toggle() }
+                } label: {
+                    Text(alertsExpanded ? "Show fewer" : "+\(ordered.count - Self.alertRows) more")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Theme.cyan)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(Theme.surface)
+                        .overlay(Rectangle().stroke(Theme.line))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressScaleStyle())
+                .accessibilityIdentifier("alertsMore")
+            }
+            ForEach(status) { a in
+                HStack(spacing: 8) {
+                    Image(systemName: a.icon).foregroundStyle(a.color)
+                    Text(a.text).font(.caption).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.8)
+                    Spacer(minLength: 4)
+                    ZoomButton(action: { a.action() }) { Text(a.button ?? "Open") }
+                        .buttonStyle(PillStyle())
+                        .tint(a.color)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -558,8 +595,8 @@ struct HubView: View {
         let short = shortText(needs)
         if !short.isEmpty {
             out.append(HubAlert(id: "shipSupplies", icon: "envelope",
-                                text: "Your \(listings) shipping listing\(listings == 1 ? "" : "s") need \(short) more. A sale pays the rush price for each one.",
-                                color: Theme.cyan, action: go(.supplies)))
+                                text: "Short on shipping supplies for \(listings) listing\(listings == 1 ? "" : "s")",
+                                color: Theme.cyan, action: go(.supplies), button: "Order supplies"))
         }
         return out
     }
