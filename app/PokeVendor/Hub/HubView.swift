@@ -399,49 +399,16 @@ struct HubView: View {
                                 text: "Your stream is at \(GameStore.clock(plan.startHour)). A missed stream costs followers.",
                                 color: Theme.orange, action: { streamSetup = StreamSetupRequest(plan: plan) }))
         }
-        let unanswered = store.openCallouts.filter { !$0.acknowledged }
-        if let c = unanswered.first {
-            out.append(HubAlert(id: "callout", icon: "megaphone",
-                                text: "\(store.name(of: c.accuser)) called you out. Heat \(Int(c.heat)). Answer it.\(unanswered.count > 1 ? " (\(unanswered.count) open)" : "")",
-                                color: Theme.orange, action: go(.callouts)))
-        }
-        let ship = store.ordersToShip
-        if !ship.isEmpty {
-            let late = ship.filter { store.shipByDay($0) < today }.count
-            let due = ship.filter { store.shipByDay($0) <= today }.count
-            out.append(HubAlert(id: "ship", icon: "shippingbox",
-                                text: "\(ship.count) Rip & Ship order\(ship.count == 1 ? "" : "s") to ship" + (late > 0 ? ". \(late) late: a buyer can call it out." : due > 0 ? ". \(due) due today." : "."),
-                                color: due > 0 ? Theme.orange : Theme.cyan, action: go(.shipQueue)))
-        }
-        let offers = store.pendingBestOffers.count + store.pendingFBOffers.count
-        if offers > 0 {
-            let soon = store.pendingBestOffers.contains { $0.day + Balance.offerDays <= today } || store.pendingFBOffers.contains { $0.day + Balance.fbOfferDays <= today }
-            out.append(HubAlert(id: "offers", icon: "tag", text: "\(offers) offer\(offers == 1 ? "" : "s") wait\(offers == 1 ? "s" : "").\(soon ? " One ends today." : "")",
-                                color: soon ? Theme.orange : Theme.cyan, action: { nav.zoom(to: .inbox) }))
-        }
-        let expiring = store.openMessages.filter { $0.expiresDay == today }.count
-        if store.unreadMessages > 0 || expiring > 0 {
-            out.append(HubAlert(id: "messages", icon: "bubble.left.and.text.bubble.right",
-                                text: [store.unreadMessages > 0 ? "\(store.unreadMessages) new message\(store.unreadMessages == 1 ? "" : "s")" : nil,
-                                       expiring > 0 ? "\(expiring) end\(expiring == 1 ? "s" : "") today" : nil].compactMap { $0 }.joined(separator: " ·\u{00A0}") + ".",
-                                color: expiring > 0 ? Theme.orange : Theme.green, action: { nav.zoom(to: .inbox) }))
+        // One alert for everything that the Inbox lists: offers, messages, favors, callouts, Rip & Ship orders, and store work.
+        let inbox = store.inboxSummary
+        if let text = inbox.alertText {
+            out.append(HubAlert(id: "inbox", icon: "tray", text: text + ".", color: inbox.endsToday ? Theme.orange : Theme.cyan,
+                                action: { nav.zoom(to: .inbox) }))
         }
         for o in store.activeOpportunities {
             out.append(HubAlert(id: "opp-\(o.id)", icon: o.kind.icon,
                                 text: "\(o.title)\(o.day > today ? " · tomorrow" : " · today")\(o.hours > 0 ? " · \(formatHours(o.hours))" : ""). Answer it.",
                                 color: Theme.orange, action: go(.opportunity(o.id))))
-        }
-        let orders = store.specialOrders.filter { $0.dueDay - today <= 1 }
-        if let first = orders.min(by: { $0.dueDay < $1.dueDay }) {
-            out.append(HubAlert(id: "orders", icon: "list.clipboard",
-                                text: "Find a \(first.print.name) for \(first.customer) by \(first.dueDay <= today ? "today" : "tomorrow")\(orders.count > 1 ? " (\(orders.count) orders due)" : "").",
-                                color: first.dueDay <= today ? Theme.orange : Theme.cyan, action: go(.cardStore)))
-        }
-        let holds = store.storeHolds.filter { $0.dueDay <= today }
-        if !holds.isEmpty {
-            out.append(HubAlert(id: "holds", icon: "list.clipboard",
-                                text: "\(holds.count) store hold\(holds.count == 1 ? "" : "s") end\(holds.count == 1 ? "s" : "") today. If the customer does not come, you keep the deposit.",
-                                color: Theme.cyan, action: go(.cardStore)))
         }
         for item in store.data.saved where item.accepted && item.untilDay >= today && item.untilDay - today <= 1 {
             out.append(HubAlert(id: "saved-\(item.id)", icon: "hand.raised",
@@ -1111,7 +1078,7 @@ struct HubView: View {
                 // Items that need an answer before the day ends. The count opens the Inbox. It never blocks End Day.
                 if waiting > 0 {
                     ZoomLink(to: .inbox) {
-                        Label("\(waiting) waiting", systemImage: "tray.full").lineLimit(1).fixedSize()
+                        Label(store.inboxSummary.endDayChip ?? "", systemImage: "tray.full").lineLimit(1).fixedSize()
                     }
                     .buttonStyle(PillStyle())
                     .tint(Theme.orange)

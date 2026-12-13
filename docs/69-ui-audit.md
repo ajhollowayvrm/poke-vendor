@@ -261,3 +261,12 @@ Where it differs from the spec, and why:
 Where it differs from the spec: the show summary has no End Day button (see above). The Book button on the calendar
 needs the vendor kit, so without it the button opens the show screen.
 
+## As built: Inbox counts and alerts (2026-12-12, AJ)
+
+- `InboxSummary` makes the words for all counts: the Inbox header ("N must answer · M total"), the End Day chip ("N must
+  answer"), the tile badge, and the hub alert. The tile badge is the must-answer count in orange. With none to answer, it
+  shows the total in a muted color.
+- The hub alerts for offers, messages, callouts, Rip & Ship orders, special orders, and holds are gone. The Inbox lists
+  all of them. One alert replaces them: "N in your Inbox · K must answer". It is orange when an item ends today, and
+  cyan if not. A tap opens the Inbox.
+- The Staff tab badge rule stays (it shows only when the store has no staff), as AJ accepted.

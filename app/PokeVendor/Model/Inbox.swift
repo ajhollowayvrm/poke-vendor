@@ -59,6 +59,17 @@ struct InboxSummary: Equatable {
     var store = 0
     var storeToday = 0
     var storeBuying = 0
+    /// An item ends today.
+    var endsToday = false
+
+    /// The words for the counts. The Inbox header, the tile, and the End Day chip all read these (docs/69-ui-audit.md).
+    var header: String { total == 0 ? "Nothing waits for you." : "\(mustAnswer) must answer · \(total) total" }
+    /// The End Day chip: nil when nothing must be answered.
+    var endDayChip: String? { mustAnswer > 0 ? "\(mustAnswer) must answer" : nil }
+    /// The tile badge: the must-answer count in orange, or the total in a muted color when none must be answered.
+    var tileBadge: (count: Int, muted: Bool) { mustAnswer > 0 ? (mustAnswer, false) : (total, true) }
+    /// The hub alert for the Inbox, or nil when the Inbox is empty.
+    var alertText: String? { total == 0 ? nil : "\(total) in your Inbox · \(mustAnswer) must answer" }
 }
 
 @MainActor
@@ -201,6 +212,7 @@ extension GameStore {
         for item in inboxItems() {
             s.total += 1
             if item.mustAnswer { s.mustAnswer += 1 }
+            if let last = item.lastDay, last <= data.day { s.endsToday = true }
             if let area = item.area {
                 s.store += 1
                 if area == .today { s.storeToday += 1 } else { s.storeBuying += 1 }

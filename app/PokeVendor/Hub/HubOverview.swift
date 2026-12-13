@@ -81,7 +81,8 @@ struct QuickTiles: View {
         let hasStore = store.cardStore != nil
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: size.isAccessibilitySize ? 2 : 4), spacing: 8) {
             // The daily tiles.
-            tile("Inbox", "tray", to: .inbox, attention: inbox.mustAnswer > 0, badge: inbox.total)
+            tile("Inbox", "tray", to: .inbox, attention: inbox.mustAnswer > 0, badge: inbox.tileBadge.count,
+                 badgeLabel: inbox.tileBadge.muted ? "in the Inbox" : "must answer", badgeMuted: inbox.tileBadge.muted)
             tile("Go", "car", to: .go)
             if hasStore { tile("Store", "storefront", to: .cardStore, badge: inbox.store) }
             tile("Buy", "cart", to: .buy)
@@ -123,7 +124,7 @@ struct QuickTiles: View {
 
     /// A quick tile that opens its page with a zoom out of the tile.
     private func tile(_ title: String, _ icon: String, to route: AppRoute, attention: Bool = false, badge: Int = 0,
-                      caption: String? = nil, badgeLabel: String = "waiting") -> some View {
+                      caption: String? = nil, badgeLabel: String = "waiting", badgeMuted: Bool = false) -> some View {
         // Every tile is as tall as the tiles with a caption, so the rows stay even.
         let tall = store.data.machines.isEmpty || store.data.rentals.isEmpty
         return ActionTile(title: title, icon: icon, attention: attention, caption: caption, minHeight: tall ? 78 : 64) { nav.zoom(to: route) }
@@ -132,10 +133,10 @@ struct QuickTiles: View {
                 if badge > 0 {
                     Text("\(badge)")
                         .font(.caption2.bold().monospacedDigit())
-                        .foregroundStyle(.black)
+                        .foregroundStyle(badgeMuted ? Theme.text : .black)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(Theme.orange, in: Capsule())
+                        .background(badgeMuted ? Theme.line : Theme.orange, in: Capsule())
                         .padding(4)
                         .accessibilityLabel("\(badge) \(badgeLabel)")
                 }

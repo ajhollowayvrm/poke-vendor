@@ -3454,6 +3454,18 @@ final class GameTests {
         // A held PSA bill: Pay clears it.
         store.data.gradingBills.append(GradingBill(id: UUID(), company: .psa, tier: "Express", cards: 1, amount: 25, dueDay: today, held: true))
         check(has("bill-")?.mustAnswer == true, "the inbox did not list the held PSA bill")
+
+        // One summary feeds the header, the tile badge, the End Day chip, and the hub alert.
+        let sum = store.inboxSummary
+        check(sum.mustAnswer > 0 && sum.total >= sum.mustAnswer, "the inbox summary has no must-answer items")
+        check(sum.header == "\(sum.mustAnswer) must answer · \(sum.total) total", "the Inbox header is \(sum.header)")
+        check(sum.tileBadge.count == sum.mustAnswer && !sum.tileBadge.muted, "the tile badge is not the must-answer count")
+        check(sum.endDayChip == "\(sum.tileBadge.count) must answer", "the End Day chip and the tile count differ")
+        check(sum.alertText == "\(sum.total) in your Inbox · \(sum.mustAnswer) must answer", "the Inbox alert text is \(sum.alertText ?? "nil")")
+        check(sum.endsToday == store.inboxItems().contains { ($0.lastDay ?? Int.max) <= store.day }, "endsToday does not match the items")
+        var quiet = InboxSummary()
+        quiet.total = 3
+        check(quiet.tileBadge.count == 3 && quiet.tileBadge.muted && quiet.endDayChip == nil, "a list with nothing to answer shows a wrong badge")
     }
 
     // MARK: - Features in their homes (docs/69-ui-audit.md, phase 3)

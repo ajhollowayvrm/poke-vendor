@@ -9,12 +9,9 @@ struct InboxView: View {
 
     var body: some View {
         let items = store.inboxItems()
-        let must = items.filter(\.mustAnswer).count
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 14) {
-                Text(items.isEmpty ? "Nothing waits for you."
-                     : "\(items.count) item\(items.count == 1 ? "" : "s") wait\(items.count == 1 ? "s" : "")"
-                        + (must > 0 ? ". \(must) need\(must == 1 ? "s" : "") an answer before End Day." : "."))
+                Text(store.inboxSummary.header)
                     .font(.subheadline)
                     .foregroundStyle(items.isEmpty ? Theme.muted : Theme.text)
                 ForEach(InboxItem.Section.allCases, id: \.self) { section in
