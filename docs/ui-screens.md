@@ -233,7 +233,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `overlay-receipt` | Sale receipts | `Inventory/SaleReceiptView.swift:223` | Three sales | `-receipt` |
 | `overlay-receipt-loss` | Sale receipts, loss | `Inventory/SaleReceiptView.swift:223` | Three sales at a loss | `-receipt loss` |
 
-## Extra states (rip, show, stream stages) (50)
+## Extra states (rip, show, stream stages) (51)
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
@@ -287,6 +287,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `state-messages-contacts` | Messages with a favor, a found card, and a lot from an introduction | `Hub/MessagesView.swift:4` | A request to ask a contact about, a card that a contact found, and a private collector's lot | `-uifx rich -uistate contacts -uiroute messages; swipeup:1` |
 | `state-show-watch-table` | Show vendor table with a Watch their table favor | `Show/ShowVendorStage.swift:64` | A regional show, one dealer table, and a favor to watch it | `-uifx rich -uishow vendorfavor` |
 | `state-funding-bizloan` | Loans, a loan of the business account | `Hub/LoansView.swift:102` | A store save with a loan on the business account: the Loans box says that the business account pays it | `-uifx store -uistate bizloan -uiroute loans; swipeup:1` |
+| `state-funding-inbox` | Inbox, the lease offer, a distributor bill, and a loan payment | `Model/Inbox.swift:188` | A store save: a lease offer 12 days before the term ends, a bill due in 5 days, and a loan payment due in 2 days | `-uifx store -uistate fundinginbox -uiroute inbox; swipeup:2` |
 
 ## Large text pass (16)
 

@@ -4069,6 +4069,27 @@
   "expect": "route:loans"
  },
  {
+  "id": "state-funding-inbox",
+  "group": "state",
+  "kind": "state",
+  "name": "Inbox, the lease offer, a distributor bill, and a loan payment",
+  "src": "Model/Inbox.swift:188",
+  "state": "A store save: a lease offer 12 days before the term ends, a bill due in 5 days, and a loan payment due in 2 days",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uistate",
+   "fundinginbox",
+   "-uiroute",
+   "inbox"
+  ],
+  "steps": [
+   "swipeup:2"
+  ],
+  "wait": 3,
+  "expect": "route:inbox"
+ },
+ {
   "id": "large-wallet",
   "group": "large",
   "kind": "large",

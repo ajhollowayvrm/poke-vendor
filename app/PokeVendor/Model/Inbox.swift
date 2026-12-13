@@ -150,8 +150,45 @@ extension GameStore {
                 detail: "\(bill.company.rawValue) holds \(bill.cards) card\(bill.cards == 1 ? "" : "s") until you pay.", lastDay: nil, must: true)
         }
 
+        // Loan payments (docs/proposals/business-funding.md, phase 2). The loan takes its payment at the End Day that moves the clock to
+        // `nextDueDay`, so the last day to act is the day before. A payment that the paying account cannot cover must be answered.
+        for loan in data.debt.loans {
+            let last = max(loan.nextDueDay - 1, today)
+            let due = loan.kind == .payday ? loan.payoff : min(loan.payment + loan.pastDue, loan.payoff)
+            let short = !canPayLoan(loan, due)
+            guard last - today <= Balance.loanWarningDays || (short && last - today <= 7) else { continue }
+            let onBiz = loanAccount(loan) == .business
+            add("loan-\(loan.id)", .bills, .open(.loans, button: "Open"), title: "\(loan.kind.rawValue) payment · \(money(due))",
+                detail: short ? (onBiz ? "The business account" : "Your cash") + " cannot cover it. A missed payment adds a late fee."
+                                : "The payment comes from \(onBiz ? "the business account" : "your own cash").",
+                lastDay: last, must: short)
+        }
+
+        // Distributor bills. A bill that is late stays until it is paid. Before that, the bill shows in its last 7 days.
+        for p in payables {
+            let last = max(p.dueDay - 1, today)
+            if p.late {
+                add("payable-\(p.id)", .bills, .open(.business, button: "Pay"), title: "Late distributor bill · \(money(p.amount))",
+                    detail: "\(p.label). Your account is on credit hold until you pay it.", lastDay: nil, must: true)
+            } else if last - today <= 7 {
+                let short = !bizAfford(p.amount)
+                add("payable-\(p.id)", .bills, .open(.business, button: "Pay"), title: "Distributor bill · \(money(p.amount))",
+                    detail: short ? "\(p.label). The business account cannot cover it. A late bill puts the account on credit hold."
+                                  : "\(p.label). The business account pays it on the due day.",
+                    lastDay: last, must: short)
+            }
+        }
+
         // The store: orders, holds, asks, pulls, and the poll.
         if data.cardStore != nil {
+            // The landlord's offer. With no answer, the lease renews at the offered rent. The last day to leave with no buyout is the
+            // day before the term ends.
+            if let s = data.cardStore, let lease = s.lease, let offer = lease.offer, !offer.accepted {
+                let last = max(lease.endDay - 1, today)
+                add("lease-offer", .store, .open(.cardStore, button: "Open"), title: "Lease offer · \(money(s.paidRent(offer.rent))) a period",
+                    detail: "Up from \(money(s.rent)). Accept, negotiate, or leave with no buyout. With no answer, the lease renews at this rent.",
+                    lastDay: last, must: last - today <= 14, area: .today)
+            }
             for o in specialOrders where orderMatch(o) == nil {
                 add("order-\(o.id)", .store, .open(.cardStore, button: "Open"), title: "Find a \(o.print.name) for \(o.customer)",
                     detail: "They paid a \(money(o.deposit)) deposit. If you do not find it, you refund the deposit and lose loyalty.",

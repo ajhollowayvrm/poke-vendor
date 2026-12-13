@@ -165,7 +165,7 @@ enum UIFixtures {
         case "keep": break
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock.
+        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -283,6 +283,14 @@ enum UIFixtures {
                 // A loan on the business account (docs/proposals/business-funding.md, 2A): the Loans screen says who pays it.
                 store.takeLoan(LoanOffer(kind: .business, lender: "Community Business Bank", apr: 0.10, feeRate: 0.02, maxAmount: 10_000,
                                          terms: [24], account: .business), amount: 5_000, periods: 24)
+            case "fundinginbox":
+                // The lease offer, a distributor bill, and a loan payment in the Inbox (docs/proposals/business-funding.md, phase 2).
+                store.data.cardStore?.lease?.endDay = today + 12
+                store.data.cardStore?.lease?.offer = LeaseOffer(rent: 2_400, day: today)
+                store.data.distributor.payables = [Payable(amount: 1_850, label: "Prismatic Evolutions cases", dueDay: today + 5)]
+                store.takeLoan(LoanOffer(kind: .business, lender: "Community Business Bank", apr: 0.10, feeRate: 0.02, maxAmount: 10_000,
+                                         terms: [24], account: .business), amount: 5_000, periods: 24)
+                if let i = store.data.debt.loans.indices.first { store.data.debt.loans[i].nextDueDay = today + 2 }
             case "decision":
                 store.updateBusiness { $0.decision = Decision(kind: .newsCrew, day: today) }
             case "shift":

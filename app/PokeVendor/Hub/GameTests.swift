@@ -1917,6 +1917,7 @@ final class GameTests {
         fundingBusinessLoan()
         fundingBureau()
         fundingPayables()
+        fundingInbox()
     }
 
     /// Phase 1, 2A: a loan on the business account pays into it, takes its payments from it, never uses the card, stays out of
@@ -2019,6 +2020,64 @@ final class GameTests {
             check(!(String(data: data, encoding: .utf8) ?? "").contains("source") && (try? JSONDecoder().decode(Payable.self, from: data))?.source == nil,
                   "funding: a bill with no source did not load")
         }
+    }
+
+    /// Phase 2: the lease offer, the distributor bills, and the loan payments are in the Inbox with the right section, last day,
+    /// button, and must-answer flag.
+    private func fundingInbox() {
+        fresh()
+        openTestStore()
+        func has(_ prefix: String) -> InboxItem? { store.inboxItems().first { $0.id.hasPrefix(prefix) } }
+        let today = store.day
+        // The lease offer: it shows from the day it comes, with the last day before the term ends. It is a must-answer in the last 14 days.
+        guard var lease = store.cardStore?.lease else { return check(false, "funding: no lease") }
+        check(has("lease-offer") == nil, "funding: a lease offer is in the Inbox before the landlord sent one")
+        lease.offer = LeaseOffer(rent: lease.rent + 100, day: today)
+        store.data.cardStore?.lease = lease
+        store.data.cardStore?.lease?.endDay = today + 40
+        var item = has("lease-offer")
+        check(item?.section == .store && item?.area == .today && item?.lastDay == today + 39 && item?.mustAnswer == false
+              && { if case .open(.cardStore, _)? = item?.kind { return true } else { return false } }(), "funding: the lease offer row is wrong at 40 days")
+        store.data.cardStore?.lease?.endDay = today + 14
+        item = has("lease-offer")
+        check(item?.mustAnswer == true && item?.lastDay == today + 13, "funding: the lease offer is not a must-answer in the last 14 days")
+        store.acceptLeaseOffer()
+        check(has("lease-offer") == nil, "funding: an accepted lease offer stayed in the Inbox")
+        // A legacy store with no lease shows no offer.
+        store.data.cardStore?.lease = nil
+        check(has("lease-offer") == nil, "funding: a store with no lease has an offer row")
+
+        // A distributor bill shows in its last 7 days. It is a must-answer when the business account is short.
+        store.data.distributor.payables = [Payable(amount: 500, label: "Test order", dueDay: today + 30)]
+        check(has("payable-") == nil, "funding: a bill due in 30 days is in the Inbox")
+        store.data.distributor.payables = [Payable(amount: 500, label: "Test order", dueDay: today + 6)]
+        item = has("payable-")
+        check(item?.section == .bills && item?.lastDay == today + 5 && item?.mustAnswer == false, "funding: a bill due in 6 days has the wrong row")
+        store.data.businessCash = 100
+        check(has("payable-")?.mustAnswer == true, "funding: a bill that the business account cannot cover is not a must-answer")
+        store.data.distributor.payables = [Payable(id: UUID(), amount: 500, label: "Late", dueDay: today - 2, late: true)]
+        item = has("payable-")
+        check(item?.mustAnswer == true && item?.lastDay == nil && item?.title.hasPrefix("Late") == true, "funding: a late bill is not a must-answer")
+        store.data.distributor.payables = []
+        check(has("payable-") == nil, "funding: a paid bill stayed in the Inbox")
+
+        // A loan payment shows in its last 3 days. It is a must-answer when the paying account is short. A business loan checks the business account.
+        store.data.businessCash = 20_000
+        let offer = LoanOffer(kind: .business, lender: "Test Bank", apr: 0.1, feeRate: 0, maxAmount: 5_000, terms: [12], account: .business)
+        store.takeLoan(offer, amount: 3_000, periods: 12)
+        check(has("loan-") == nil, "funding: a loan due in 28 days is in the Inbox")
+        guard let id = store.data.debt.loans.first?.id, let i = store.data.debt.loans.firstIndex(where: { $0.id == id }) else { return check(false, "funding: no loan") }
+        store.data.debt.loans[i].nextDueDay = today + 3
+        item = has("loan-")
+        check(item?.section == .bills && item?.lastDay == today + 2 && item?.mustAnswer == false
+              && { if case .open(.loans, _)? = item?.kind { return true } else { return false } }(), "funding: a loan due in 3 days has the wrong row")
+        store.data.businessCash = 5
+        store.data.cash = 100_000
+        check(has("loan-")?.mustAnswer == true, "funding: a business loan with a short business account is not a must-answer")
+        store.data.debt.loans[i].nextDueDay = today + 6
+        check(has("loan-")?.lastDay == today + 5, "funding: a short loan payment due in 6 days is not in the Inbox")
+        store.data.businessCash = 20_000
+        check(has("loan-") == nil, "funding: a loan due in 6 days that the account can pay is in the Inbox")
     }
 
     private func check(_ ok: Bool, _ what: @autoclosure () -> String) {
