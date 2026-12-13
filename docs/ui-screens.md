@@ -185,7 +185,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | --- | --- | --- | --- | --- |
 | `dialog-BuyViews-159` | ? | `Buy/BuyViews.swift:159` | Call site confirmationDialog. | `-uifx rich -uiroute store:amazon; tap:offerBuy` |
 | `dialog-PlugViews-52` | Prepay the plug? | `Buy/PlugViews.swift:52` | Call site confirmationDialog. | `-uifx rich -uiroute plug; tap:Prepay` |
-| `dialog-WholesaleViews-235` | Join this split? | `Buy/WholesaleViews.swift:235` | Call site confirmationDialog. | `-uifx rich -uiroute caseSplits; tap:~Take` |
+| `dialog-WholesaleViews-241` | Join this split? | `Buy/WholesaleViews.swift:241` | Call site confirmationDialog. | `-uifx rich -uiroute caseSplits; tap:~Take` |
 | `dialog-CardStoreView-123` | Sign the lease? | `Hub/CardStoreView.swift:123` | Call site confirmationDialog. | `-uifx rich -uiroute cardStore; tap:~Sign the lease` |
 | `dialog-CardStoreView-132` | Close the store? | `Hub/CardStoreView.swift:132` | Call site confirmationDialog. | `-uifx store -uistate offer -uiroute cardStore; tap:Leave` |
 | `dialog-CardStoreView-536` | Where do these go? | `Hub/CardStoreView.swift:536` | Call site confirmationDialog. | `-uifx store -uistate mixedstock -uiroute cardStore; tap:Shelves, tap:~List all` |
@@ -233,7 +233,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `overlay-receipt` | Sale receipts | `Inventory/SaleReceiptView.swift:223` | Three sales | `-receipt` |
 | `overlay-receipt-loss` | Sale receipts, loss | `Inventory/SaleReceiptView.swift:223` | Three sales at a loss | `-receipt loss` |
 
-## Extra states (rip, show, stream stages) (80)
+## Extra states (rip, show, stream stages) (83)
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
@@ -291,8 +291,11 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `state-messages-contacts` | Messages with a favor, a found card, and a lot from an introduction | `Hub/MessagesView.swift:4` | A request to ask a contact about, a card that a contact found, and a private collector's lot | `-uifx rich -uistate contacts -uiroute messages; swipeup:1` |
 | `state-show-watch-table` | Show vendor table with a Watch their table favor | `Show/ShowVendorStage.swift:64` | A regional show, one dealer table, and a favor to watch it | `-uifx rich -uishow vendorfavor` |
 | `state-funding-bizloan` | Loans, a loan of the business account | `Hub/LoansView.swift:110` | A store save with a loan on the business account: the Loans box says that the business account pays it | `-uifx store -uistate bizloan -uiroute loans; swipeup:1` |
-| `state-funding-inbox` | Inbox, the lease offer, a distributor bill, and a loan payment | `Model/Inbox.swift:263` | A store save: a lease offer 12 days before the term ends, a bill due in 5 days, and a loan payment due in 2 days | `-uifx store -uistate fundinginbox -uiroute inbox; swipeup:2` |
+| `state-funding-inbox` | Inbox, the lease offer, a distributor bill, and a loan payment | `Model/Inbox.swift:268` | A store save: a lease offer 12 days before the term ends, a bill due in 5 days, and a loan payment due in 2 days | `-uifx store -uistate fundinginbox -uiroute inbox; swipeup:2` |
 | `state-funding-bills` | Business, distributor bills with the discount and the late steps | `Hub/BusinessView.swift:334` | A store save, a Preferred account: a bill with the 2% discount, and a bill that is late with interest | `-uifx store -uistate fundingbills -uiroute business; swipeup:4` |
+| `state-funding-secondary-steps` | Distributor, trade terms with the next step | `Buy/SecondaryTermsViews.swift:26` | A rich save with a seller's permit, 4 paid orders, and 61 days since the first order: prepay, and what net 15 needs | `-uifx rich -uistate secondarysteps -uiroute wholesale` |
+| `state-funding-secondary-terms` | Distributor, net 30 terms with two bills | `Buy/SecondaryTermsViews.swift:38` | A rich save at net 30: the limit, the toggle, a bill with the 2% discount, and a late bill with interest | `-uifx rich -uistate secondary -uiroute wholesale` |
+| `state-funding-secondary-inbox` | Inbox, secondary wholesaler bills | `Model/Inbox.swift:236` | A rich save with a secondary wholesaler bill on its discount and a late bill: the late bill is a must-answer | `-uifx rich -uistate secondary -uiroute inbox` |
 | `state-funding-renew` | Store, the lease offer with Renew 24 | `Hub/CardStoreView.swift:1019` | A store save with the landlord's offer in the last days of the term: Accept, Renew 24, Negotiate, Leave | `-uifx store -uistate offer -uiroute cardStore` |
 | `state-funding-relief` | Store, the rent relief button | `Hub/CardStoreView.swift:344` | A store save two days before the rent, with a business account that is short | `-uifx store -uistate reliefshort -uiroute cardStore` |
 | `state-funding-family-box` | Loans, the Family box | `Hub/LoansView.swift:37` | A rich save with no family loan: the relative by name, the terms, the amount stepper, and Ask | `-uifx rich -uiroute loans; swipeup:1` |
@@ -305,7 +308,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `state-funding-partners-offers` | Business, partner offers | `Hub/BusinessView.swift:554` | A store save with two offers for a share of the store: a silent partner and an active partner, with Accept and Decline | `-uifx store -uistate partnersoffer -uiroute business; swipeup:1` |
 | `state-funding-partners-signed` | Business, partners with an ask | `Hub/BusinessView.swift:585` | A store save with the lease investor, a silent partner, and an active partner with trust and an ask: Accept, Decline, Buy out | `-uifx store -uistate partnerssigned -uiroute business; swipeup:1` |
 | `state-funding-partners-out` | Business, a partner who wants out | `Hub/BusinessView.swift:580` | A store save with an active partner at trust 0: the buyout is due in 40 days | `-uifx store -uistate partnersout -uiroute business; swipeup:1` |
-| `state-funding-partners-inbox` | Inbox, partner offers and an ask | `Model/Inbox.swift:291` | A store save with an active partner's ask and two offers in the Inbox | `-uifx store -uistate partnerssigned,partnersoffer -uiroute inbox; swipeup:2` |
+| `state-funding-partners-inbox` | Inbox, partner offers and an ask | `Model/Inbox.swift:296` | A store save with an active partner's ask and two offers in the Inbox | `-uifx store -uistate partnerssigned,partnersoffer -uiroute inbox; swipeup:2` |
 | `state-funding-micro-apply` | Loans, the microloan form | `Hub/BigLoansView.swift:70` | A rich save with a seller's permit and a score of 720: what the fund offers, the limit, the decision time, and Apply | `-uifx rich -uistate microapply -uiroute loans; swipeup:1` |
 | `state-funding-micro-offer` | Loans, a microloan offer to sign | `Hub/BigLoansView.swift:136` | A rich save with a microloan offer: the amount, the term, the payment, the rate, the lien, and Sign | `-uifx rich -uistate microoffer -uiroute loans; swipeup:1` |
 | `state-funding-sba-gaps` | Loans, the SBA checklist with gaps | `Hub/BigLoansView.swift:44` | A store save with no history: each SBA requirement with a check mark or the gap | `-uifx store -uiroute loans; swipeup:2` |
@@ -316,7 +319,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `state-funding-move-options` | Store, Setup, Move the store | `Hub/StoreMoveView.swift:3` | A store save with $40,000 in the business account: the term, each other location with its rent, build-out, traffic, and the whole cost | `-uifx store -uistate movecash -uiroute cardStore; tap:Setup, swipeup:4` |
 | `state-funding-move-takeover` | Store, Setup, a lease takeover | `Hub/StoreMoveView.swift:20` | A store save with a closed rival shop: its space at the mall with key money, half the build-out, and rent 10% lower | `-uifx store -uistate movecash,movetakeover -uiroute cardStore; tap:Setup, swipeup:4` |
 | `state-funding-move-building` | Store, after a move | `Hub/CardStoreView.swift:49` | A store save that moved: the BUILDING tag, the opening tasks, and the new lease | `-uifx store -uistate movecash,moved -uiroute cardStore; tap:Today` |
-| `state-funding-move-inbox` | Inbox, a move and a takeover | `Model/Inbox.swift:268` | A store save with a takeover offer, and a store that moved with its build-out under way | `-uifx store -uistate movecash,movetakeover,moved -uiroute inbox; swipeup:3, swipedown:1` |
+| `state-funding-move-inbox` | Inbox, a move and a takeover | `Model/Inbox.swift:273` | A store save with a takeover offer, and a store that moved with its build-out under way | `-uifx store -uistate movecash,movetakeover,moved -uiroute inbox; swipeup:3, swipedown:1` |
 
 ## Large text pass (16)
 

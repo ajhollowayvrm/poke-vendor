@@ -1124,11 +1124,11 @@
   "expect": "sheet:consign"
  },
  {
-  "id": "dialog-WholesaleViews-235",
+  "id": "dialog-WholesaleViews-241",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Join this split?",
-  "src": "Buy/WholesaleViews.swift:235",
+  "src": "Buy/WholesaleViews.swift:241",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -4154,7 +4154,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, the lease offer, a distributor bill, and a loan payment",
-  "src": "Model/Inbox.swift:263",
+  "src": "Model/Inbox.swift:268",
   "state": "A store save: a lease offer 12 days before the term ends, a bill due in 5 days, and a loan payment due in 2 days",
   "launch": [
    "-uifx",
@@ -4190,6 +4190,60 @@
   ],
   "wait": 3,
   "expect": "route:business"
+ },
+ {
+  "id": "state-funding-secondary-steps",
+  "group": "state",
+  "kind": "state",
+  "name": "Distributor, trade terms with the next step",
+  "src": "Buy/SecondaryTermsViews.swift:26",
+  "state": "A rich save with a seller's permit, 4 paid orders, and 61 days since the first order: prepay, and what net 15 needs",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "secondarysteps",
+   "-uiroute",
+   "wholesale"
+  ],
+  "wait": 3,
+  "expect": "~6 paid orders"
+ },
+ {
+  "id": "state-funding-secondary-terms",
+  "group": "state",
+  "kind": "state",
+  "name": "Distributor, net 30 terms with two bills",
+  "src": "Buy/SecondaryTermsViews.swift:38",
+  "state": "A rich save at net 30: the limit, the toggle, a bill with the 2% discount, and a late bill with interest",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "secondary",
+   "-uiroute",
+   "wholesale"
+  ],
+  "wait": 3,
+  "expect": "~Buy on net terms"
+ },
+ {
+  "id": "state-funding-secondary-inbox",
+  "group": "state",
+  "kind": "state",
+  "name": "Inbox, secondary wholesaler bills",
+  "src": "Model/Inbox.swift:236",
+  "state": "A rich save with a secondary wholesaler bill on its discount and a late bill: the late bill is a must-answer",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "secondary",
+   "-uiroute",
+   "inbox"
+  ],
+  "wait": 3,
+  "expect": "route:inbox"
  },
  {
   "id": "state-funding-renew",
@@ -4438,7 +4492,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, partner offers and an ask",
-  "src": "Model/Inbox.swift:291",
+  "src": "Model/Inbox.swift:296",
   "state": "A store save with an active partner's ask and two offers in the Inbox",
   "launch": [
    "-uifx",
@@ -4670,7 +4724,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, a move and a takeover",
-  "src": "Model/Inbox.swift:268",
+  "src": "Model/Inbox.swift:273",
   "state": "A store save with a takeover offer, and a store that moved with its build-out under way",
   "launch": [
    "-uifx",

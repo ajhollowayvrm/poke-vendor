@@ -412,6 +412,18 @@ state("state-funding-bills", "Business, distributor bills with the discount and 
       "A store save, a Preferred account: a bill with the 2% discount, and a bill that is late with interest",
       ["-uifx", "store", "-uistate", "fundingbills", "-uiroute", "business"], steps=["swipeup:4"], wait=3)
 
+state("state-funding-secondary-steps", "Distributor, trade terms with the next step", "Buy/SecondaryTermsViews.swift", "needs:",
+      "A rich save with a seller's permit, 4 paid orders, and 61 days since the first order: prepay, and what net 15 needs",
+      ["-uifx", "rich", "-uistate", "secondarysteps", "-uiroute", "wholesale"], wait=3)
+
+state("state-funding-secondary-terms", "Distributor, net 30 terms with two bills", "Buy/SecondaryTermsViews.swift", "Buy on net terms",
+      "A rich save at net 30: the limit, the toggle, a bill with the 2% discount, and a late bill with interest",
+      ["-uifx", "rich", "-uistate", "secondary", "-uiroute", "wholesale"], wait=3)
+
+state("state-funding-secondary-inbox", "Inbox, secondary wholesaler bills", "Model/Inbox.swift", "Late \\(p.supplier) bill",
+      "A rich save with a secondary wholesaler bill on its discount and a late bill: the late bill is a must-answer",
+      ["-uifx", "rich", "-uistate", "secondary", "-uiroute", "inbox"], wait=3)
+
 state("state-funding-renew", "Store, the lease offer with Renew 24", "Hub/CardStoreView.swift", "Renew for \\(Balance.leaseRenewLongPeriods) periods",
       "A store save with the landlord's offer in the last days of the term: Accept, Renew 24, Negotiate, Leave",
       ["-uifx", "store", "-uistate", "offer", "-uiroute", "cardStore"], wait=3)
@@ -528,7 +540,7 @@ EXPECT = {
     "overlay-report-reveal": "~Good morning", "overlay-report-milestones": "~Good morning", "overlay-night": "~Day ",
     "overlay-receipt": "~YOU GOT", "overlay-receipt-loss": "~YOU GOT",
     "cover-HubView-197": "Game over", "cover-HubView-200": "You made it",
-    "state-funding-bizloan": "route:loans", "state-funding-inbox": "route:inbox", "state-funding-bills": "route:business", "state-funding-renew": "route:cardStore", "state-funding-family-box": "route:loans", "state-funding-family-loan": "route:loans", "state-funding-advance-offer": "route:business", "state-funding-partners-offers": "route:business", "state-funding-partners-signed": "route:business", "state-funding-partners-out": "route:business", "state-funding-partners-inbox": "route:inbox", "state-funding-community-box": "route:loans", "state-funding-micro-apply": "route:loans", "state-funding-micro-offer": "route:loans", "state-funding-sba-gaps": "route:loans", "state-funding-sba-apply": "route:loans", "state-funding-sba-offer": "route:loans", "state-funding-sba-loan": "route:loans", "state-funding-sba-inbox": "route:inbox", "state-funding-move-options": "route:cardStore", "state-funding-move-takeover": "route:cardStore", "state-funding-move-building": "route:cardStore", "state-funding-move-inbox": "route:inbox", "state-funding-community-round": "route:loans", "state-funding-community-default": "route:loans", "state-funding-advance-open": "route:business", "state-funding-relief": "route:cardStore", "state-contacts-top": "route:contacts", "state-contacts-favors": "route:contacts", "state-contacts-book": "route:contacts",
+    "state-funding-bizloan": "route:loans", "state-funding-secondary-steps": "~6 paid orders", "state-funding-secondary-terms": "~Buy on net terms", "state-funding-secondary-inbox": "route:inbox", "state-funding-inbox": "route:inbox", "state-funding-bills": "route:business", "state-funding-renew": "route:cardStore", "state-funding-family-box": "route:loans", "state-funding-family-loan": "route:loans", "state-funding-advance-offer": "route:business", "state-funding-partners-offers": "route:business", "state-funding-partners-signed": "route:business", "state-funding-partners-out": "route:business", "state-funding-partners-inbox": "route:inbox", "state-funding-community-box": "route:loans", "state-funding-micro-apply": "route:loans", "state-funding-micro-offer": "route:loans", "state-funding-sba-gaps": "route:loans", "state-funding-sba-apply": "route:loans", "state-funding-sba-offer": "route:loans", "state-funding-sba-loan": "route:loans", "state-funding-sba-inbox": "route:inbox", "state-funding-move-options": "route:cardStore", "state-funding-move-takeover": "route:cardStore", "state-funding-move-building": "route:cardStore", "state-funding-move-inbox": "route:inbox", "state-funding-community-round": "route:loans", "state-funding-community-default": "route:loans", "state-funding-advance-open": "route:business", "state-funding-relief": "route:cardStore", "state-contacts-top": "route:contacts", "state-contacts-favors": "route:contacts", "state-contacts-book": "route:contacts",
     "state-messages-contacts": "route:messages", "state-show-watch-table": "~Watch their table", "sheet-ShowSetupStage-112": "~HELPER",
 }
 SKIP_IDS = {}

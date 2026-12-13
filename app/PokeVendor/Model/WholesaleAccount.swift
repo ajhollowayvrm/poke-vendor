@@ -54,6 +54,14 @@ struct DistributorAccount: Codable, Hashable {
     var eventStore: Bool?
     /// After a bill went to collections, the terms stay closed until this day (Model/DistributionLadder.swift).
     var termsClosedUntil: Int?
+    // The secondary wholesaler's trade terms (Model/SecondaryTerms.swift). 0: prepay. 1: net 15. 2: net 30.
+    var secondaryStep: Int?
+    /// Orders that the player paid, the bills paid on time at net 15, and the day of the first order.
+    var secondaryPaid: Int?
+    var secondaryOnTime: Int?
+    var secondaryFirstDay: Int?
+    /// After a secondary bill went to collections, the secondary terms stay closed until this day.
+    var secondaryClosedUntil: Int?
 
     init() {}
 
@@ -95,6 +103,11 @@ struct DistributorAccount: Codable, Hashable {
         bigLeagues = v(.bigLeagues, nil)
         eventStore = v(.eventStore, nil)
         termsClosedUntil = v(.termsClosedUntil, nil)
+        secondaryStep = v(.secondaryStep, nil)
+        secondaryPaid = v(.secondaryPaid, nil)
+        secondaryOnTime = v(.secondaryOnTime, nil)
+        secondaryFirstDay = v(.secondaryFirstDay, nil)
+        secondaryClosedUntil = v(.secondaryClosedUntil, nil)
     }
 }
 

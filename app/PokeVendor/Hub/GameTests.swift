@@ -1933,6 +1933,7 @@ final class GameTests {
         fundingBigLoanDefault()
         fundingMove()
         fundingTakeover()
+        fundingSecondary()
     }
 
     /// Phase 1, 2A: a loan on the business account pays into it, takes its payments from it, never uses the card, stays out of
@@ -3613,6 +3614,118 @@ final class GameTests {
         check(store.takeoverOffer?.lastDay == store.day + Balance.takeoverOfferDays, "takeover: the second offer is wrong")
         store.data.day += Balance.takeoverOfferDays + 1
         check(store.takeoverOffer == nil, "takeover: the offer did not run out")
+    }
+
+    /// Phase 11, the secondary wholesaler's terms: prepay, then net 15 after 6 paid orders and 90 days with a permit, then net 30
+    /// with 2/10 after 6 bills paid on time. A late bill drops one step and never puts the hobby account on hold.
+    private func fundingSecondary() {
+        fresh()
+        store.data.reputation = 10_000
+        store.data.taxes.permit = false
+        GameStore.forceWholesaleMissing = false
+        defer { GameStore.forceWholesaleMissing = nil }
+        func refunds() -> Double { store.data.ledger.filter { $0.label.hasPrefix("Short shipment refund") }.reduce(0) { $0 + $1.amount } }
+        guard let cold = SetLibrary.catalog.first(where: { $0.isInPrint && !$0.isHot() && Balance.wholesaleKinds.contains($0.kind) && CaseMath.units($0) != nil
+                                                          && !$0.isStoreExclusive && $0.msrp != nil && $0.market < 600 }) else {
+            return check(false, "funding: no cold product")
+        }
+        let size = CaseMath.units(cold) ?? 6
+        let offer = WholesaleOffer(id: "t-\(cold.id)", product: cold, caseSize: size, unitPrice: Market.retail((cold.retailMSRP() ?? cold.market) * Balance.wholesaleDiscount),
+                                   caseMarket: CaseMath.market(cold, units: size))
+        let today = store.day
+        check(store.secondaryStep == 0 && !store.buyingOnSecondaryTerms && store.secondaryLimit == 0, "funding: a new account has terms")
+        check(store.buyWholesale(offer, cases: 1) == nil, "funding: the prepay order failed")
+        check(store.data.distributor.secondaryPaid == 1 && store.data.distributor.secondaryFirstDay == today, "funding: a prepay order did not count")
+        check(store.payables.isEmpty, "funding: a prepay order made a bill")
+        // Net 15 needs the permit, 6 paid orders, and 90 days. Each part alone is not enough.
+        store.data.distributor.secondaryPaid = 6
+        store.data.distributor.secondaryFirstDay = today - 89
+        store.data.taxes.permit = true
+        check(store.secondaryEndDay().isEmpty && store.secondaryStep == 0, "funding: net 15 came at 89 days")
+        store.data.distributor.secondaryFirstDay = today - 90
+        store.data.distributor.secondaryPaid = 5
+        check(store.secondaryEndDay().isEmpty && store.secondaryStep == 0, "funding: net 15 came with 5 paid orders")
+        store.data.distributor.secondaryPaid = 6
+        store.data.taxes.permit = false
+        check(store.secondaryEndDay().isEmpty && store.secondaryStep == 0, "funding: net 15 came with no permit")
+        store.data.taxes.permit = true
+        check(store.secondaryEndDay().count == 1 && store.secondaryStep == 1, "funding: net 15 did not come after 6 orders and 90 days")
+        check(store.secondaryLimit == Balance.secondaryNet15LimitNoStore && !store.buyingOnSecondaryTerms, "funding: the net 15 limit with no store is wrong")
+        store.setUseTerms(true)
+        check(store.buyingOnSecondaryTerms, "funding: the terms toggle did not turn the terms on")
+        check(store.secondaryTermsBlock(1_000.01) != nil && store.secondaryTermsBlock(1_000) == nil, "funding: the no-store limit of net 15 is not $1,000")
+        // With a store the limit is $2,500. An order on net 15 costs no cash now and makes a bill in 15 days, with no discount.
+        openTestStore()
+        check(!store.hasStoreAccount && store.secondaryLimit == Balance.secondaryNet15Limit && store.buyingOnSecondaryTerms, "funding: the net 15 limit with a store is wrong")
+        store.data.businessCash = 10_000
+        store.data.distributor.cases = [:]
+        let cash = store.businessCash
+        let r0 = refunds()
+        check(store.buyWholesale(offer, cases: 1) == nil, "funding: the net 15 order failed")
+        let first = store.payables.first
+        check(store.payables.count == 1 && first?.isSecondary == true && first?.dueDay == store.day + 15 && first?.discountDay == nil
+              && abs((first?.amount ?? 0) - offer.casePrice) < 0.01, "funding: a net 15 bill is wrong")
+        check(abs(store.businessCash - cash - (refunds() - r0)) < 0.01, "funding: a net 15 order took cash now")
+        check(store.billsOwed >= offer.casePrice - 0.01 && !store.onCreditHold, "funding: the bills owed do not hold the secondary bill, or it held the hobby account")
+        // Paying on time six times at net 15 counts toward net 30.
+        for _ in 0..<Balance.secondaryNet30OnTime {
+            store.data.distributor.payables = []
+            store.takeOnTerms(500, label: "Test order", secondary: true)
+            check(store.payPayable(store.payables[0].id), "funding: a net 15 bill was not paid")
+        }
+        check(store.data.distributor.secondaryOnTime == Balance.secondaryNet30OnTime, "funding: 6 on-time bills did not count")
+        check(store.secondaryEndDay().count == 1 && store.secondaryStep == 2 && store.secondaryLimit == Balance.secondaryNet30Limit, "funding: net 30 did not come after 6 on-time bills")
+        // Net 30: the bill is due in 30 days with 2/10.
+        store.data.distributor.payables = []
+        store.takeOnTerms(1_000, label: "Test net 30", secondary: true)
+        guard let bill = store.payables.first else { return check(false, "funding: no net 30 bill") }
+        check(bill.dueDay == store.day + 30 && bill.discountDay == store.day + 10 && bill.discountRate == 0.02 && bill.source == "secondary", "funding: a net 30 bill is wrong")
+        let before = store.businessCash
+        check(store.payPayable(bill.id) && abs(before - store.businessCash - 980) < 0.01, "funding: a net 30 bill paid in 10 days did not cost 98%")
+        // The hobby credit limit does not read the secondary bills.
+        store.data.distributor.payables = []
+        store.data.day = max(store.data.day, (store.cardStore?.openDay ?? 0) + 1)
+        store.takeOnTerms(1_900, label: "Test net 30", secondary: true)
+        store.data.distributor.approvedDay = store.day
+        store.data.distributor.ladderTier = 1
+        check(store.hobbyPayablesTotal == 0 && store.termsBlock(10_000) == nil && abs(store.payablesTotal - 1_900) < 0.01, "funding: a secondary bill took hobby credit room")
+        store.data.distributor.approvedDay = nil
+        // A late bill: the 8th day drops one step. No hobby hold. The counts start again.
+        guard let late = store.payables.first else { return }
+        store.data.businessCash = 0
+        let steps = store.secondaryStep
+        func step(_ past: Int) { store.data.day = late.dueDay + past; _ = store.ladderEndDay() }
+        for k in 0...7 { step(k) }
+        check(store.secondaryStep == steps && !store.secondaryHold, "funding: the terms dropped before the 8th day")
+        step(8)
+        check(store.secondaryStep == steps - 1 && store.secondaryHold && !store.onCreditHold && store.data.distributor.lateThisQuarter == nil
+              && (store.data.distributor.secondaryPaid ?? 0) == 0 && (store.data.distributor.secondaryOnTime ?? 0) == 0, "funding: a late bill did not drop one step")
+        check(!store.buyingOnSecondaryTerms && store.secondaryTermsBlock(10) != nil, "funding: a late bill left the terms open")
+        let row = store.inboxItems().first { $0.id.hasPrefix("payable-") }
+        check(row?.title.hasPrefix("Late secondary wholesaler") == true && row?.mustAnswer == true && { if case .open(.wholesale, _)? = row?.kind { return true } else { return false } }(),
+              "funding: the Inbox row of a late secondary bill is wrong")
+        step(9)
+        check(store.secondaryStep == steps - 1, "funding: the terms dropped twice for one bill")
+        for k in 10...21 { step(k) }
+        step(22)
+        check((store.payables.first?.interest ?? 0) > 0, "funding: the late secondary bill earned no interest")
+        for k in 23...35 { step(k) }
+        check(store.data.debt.collections.isEmpty, "funding: a collection account opened before the 36th day")
+        step(36)
+        check(store.data.debt.collections.first?.creditor.hasPrefix("Secondary wholesaler") == true && store.payables.isEmpty
+              && store.data.distributor.secondaryClosedUntil == late.dueDay + 36 + Balance.termsClosedDays && store.data.distributor.termsClosedUntil == nil,
+              "funding: the secondary bill did not go to collections")
+        check(store.secondaryClosedBlock != nil && store.termsClosedBlock == nil && store.secondaryEndDay().isEmpty, "funding: the secondary terms did not close alone")
+        store.data.day += Balance.termsClosedDays
+        check(store.secondaryClosedBlock == nil, "funding: the secondary terms stayed closed")
+        // A store that closes keeps the step, and the limit drops to the no-store value.
+        store.data.distributor.secondaryStep = 2
+        store.data.cardStore = nil
+        check(store.secondaryStep == 2 && store.secondaryLimit == Balance.secondaryNet30LimitNoStore, "funding: the net 30 limit with no store is wrong")
+        // An old save has none of the fields.
+        if let data = try? JSONEncoder().encode(DistributorAccount()), let account = try? JSONDecoder().decode(DistributorAccount.self, from: data) {
+            check(account.secondaryStep == nil && account.secondaryPaid == nil && account.secondaryClosedUntil == nil, "funding: an old account did not load")
+        }
     }
 
     private func check(_ ok: Bool, _ what: @autoclosure () -> String) {

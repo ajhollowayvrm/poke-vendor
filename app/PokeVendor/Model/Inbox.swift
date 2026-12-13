@@ -224,21 +224,26 @@ extension GameStore {
         for p in payables {
             let last = max(p.dueDay - 1, today)
             let discount = p.discount(on: today)
+            let route: AppRoute = p.isSecondary ? .wholesale : .business
+            let supplier = p.isSecondary ? "Secondary wholesaler" : "Distributor"
             if p.late || today >= p.dueDay {
                 let past = today - p.dueDay
-                let next = past < Balance.payableHoldDays ? "Credit hold in \(Balance.payableHoldDays - past) days."
+                let step = p.isSecondary ? "Your terms drop a step in" : "Credit hold in"
+                let next = past < Balance.payableHoldDays ? "\(step) \(Balance.payableHoldDays - past) days."
                     : past < Balance.payableInterestDays ? "Interest starts in \(Balance.payableInterestDays - past) days."
                     : "A collection agency takes it in \(max(0, Balance.payableCollectionsDays - past)) days."
-                add("payable-\(p.id)", .bills, .open(.business, button: "Pay"), title: "Late distributor bill · \(money(p.owed))",
-                    detail: "\(p.label). \(p.late ? "Your account is on credit hold. " : "")\(next)", lastDay: nil, must: true)
+                let held = p.late ? (p.isSecondary ? "Your terms dropped a step. " : "Your account is on credit hold. ") : ""
+                add("payable-\(p.id)", .bills, .open(route, button: "Pay"), title: "Late \(p.supplier) bill · \(money(p.owed))",
+                    detail: "\(p.label). \(held)\(next)", lastDay: nil, must: true)
             } else if discount > 0, let day = p.discountDay, day - today <= 3 {
-                add("payable-\(p.id)", .bills, .open(.business, button: "Pay"), title: "Distributor bill · \(money(p.owed - discount))",
+                add("payable-\(p.id)", .bills, .open(route, button: "Pay"), title: "\(supplier) bill · \(money(p.owed - discount))",
                     detail: "\(p.label). Pay by the last day and save \(money(discount)).", lastDay: day, must: false)
             } else if last - today <= 7 {
                 let short = !bizAfford(p.owed)
-                add("payable-\(p.id)", .bills, .open(.business, button: "Pay"), title: "Distributor bill · \(money(p.owed))",
-                    detail: short ? "\(p.label). The business account cannot cover it. A late bill puts the account on credit hold."
-                                  : "\(p.label). The business account pays it on the due day.",
+                let who = distributorAccount == .business ? "The business account" : "Your cash"
+                let late = p.isSecondary ? "A late bill drops your terms a step." : "A late bill puts the account on credit hold."
+                add("payable-\(p.id)", .bills, .open(route, button: "Pay"), title: "\(supplier) bill · \(money(p.owed))",
+                    detail: short ? "\(p.label). \(who) cannot cover it. \(late)" : "\(p.label). \(who) pays it on the due day.",
                     lastDay: last, must: short)
             }
         }

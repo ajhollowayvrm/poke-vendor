@@ -165,7 +165,7 @@ enum UIFixtures {
         case "keep": break
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, familyloan, communityround, communitydefault, microapply, microoffer, sbaapply, sbaoffer, sbaloan, movecash, movetakeover, moved, partnersoffer, partnerssigned, partnersout, advanceoffer, advanceopen, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock, floorrunner, floorrunnerbuy, floorrunnerreport, floorrunnerday.
+        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, secondary, secondarysteps, familyloan, communityround, communitydefault, microapply, microoffer, sbaapply, sbaoffer, sbaloan, movecash, movetakeover, moved, partnersoffer, partnerssigned, partnersout, advanceoffer, advanceopen, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock, floorrunner, floorrunnerbuy, floorrunnerreport, floorrunnerday.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -299,6 +299,26 @@ enum UIFixtures {
                 var late = Payable(amount: 920, label: "Surging Sparks cases", dueDay: today - 10, late: true)
                 late.interest = 6.4
                 store.data.distributor.payables = (store.data.distributor.payables ?? []) + [late]
+            case "secondary", "secondarysteps":
+                // The secondary wholesaler's terms (phase 11): net 15 with a bill that is due soon and a bill that is late, or the climb to net 15.
+                store.data.reputation = 10_000
+                store.data.taxes.permit = true
+                store.data.day += 60
+                let today = store.day
+                if name == "secondarysteps" {
+                    store.data.distributor.secondaryPaid = 4
+                    store.data.distributor.secondaryFirstDay = today - 61
+                } else {
+                    store.data.distributor.secondaryStep = 2
+                    store.data.distributor.secondaryOnTime = 0
+                    store.data.distributor.secondaryFirstDay = today - 200
+                    store.data.distributor.useTerms = true
+                    store.takeOnTerms(840, label: "2 cases of Surging Sparks", secondary: true)
+                    var late = Payable(amount: 620, label: "1 case of Prismatic Evolutions", dueDay: today - 10, late: true)
+                    late.source = "secondary"
+                    late.interest = 4.2
+                    store.data.distributor.payables = (store.data.distributor.payables ?? []) + [late]
+                }
             case "reliefshort":
                 // Two days before the rent, with a business account that cannot pay it: the relief button (phase 4).
                 if let leaseDay = store.data.cardStore?.leaseDay {

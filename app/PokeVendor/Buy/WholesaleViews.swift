@@ -23,6 +23,7 @@ struct WholesaleView: View {
                             .font(.caption.monospacedDigit())
                     }
                     if store.hasStoreAccount { repBox } else { hobbyBox }
+                    if !store.hasStoreAccount || !store.payables.filter(\.isSecondary).isEmpty { SecondaryTermsBox() }
                     if store.hasStoreAccount { LadderBox() }
                     allocationBox
                     if !store.data.distributor.warnings.isEmpty {
@@ -161,6 +162,11 @@ struct WholesaleView: View {
                 }
                 Stepper("\(n) case\(n == 1 ? "" : "s") ·\u{00A0}\(money(offer.casePrice * Double(n)))", value: Binding(get: { n }, set: { cases[offer.id] = $0 }), in: 1...top)
                     .font(.caption)
+                if store.buyingOnSecondaryTerms {
+                    let total = offer.casePrice * Double(n)
+                    Text(store.secondaryTermsBlock(total) ?? "On \(store.secondaryStepName) terms: pay by day \(store.day + store.secondaryTermDays + 1).")
+                        .font(.caption2).foregroundStyle(store.secondaryTermsBlock(total) == nil ? Theme.green : Theme.orange)
+                }
                 Button("Order") { message = store.buyWholesale(offer, cases: n) ?? "Ordered. It arrives in \(Balance.wholesaleDeliveryDays) days." }
                     .buttonStyle(PillStyle(prominent: true))
                     .disabledWhy(left == 0 ? "No cases are left this week." : store.canAffordWholesale(offer.casePrice * Double(n)) ? nil : "You need more cash for this order.")

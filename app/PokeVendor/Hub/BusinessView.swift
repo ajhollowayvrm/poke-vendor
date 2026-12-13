@@ -377,10 +377,10 @@ struct LadderBox: View {
                 Divider().overlay(Theme.line)
                 Toggle("Buy on net-30 terms", isOn: Binding(get: { store.data.distributor.useTerms == true }, set: { store.setUseTerms($0) }))
                     .font(.subheadline)
-                Text("Pay 30 days after the order. Credit limit \(money(tier.creditLimit)), \(money(store.payablesTotal)) owed. A late bill puts the account on credit hold and costs score.")
+                Text("Pay 30 days after the order. Credit limit \(money(tier.creditLimit)), \(money(store.hobbyPayablesTotal)) owed. A late bill puts the account on credit hold and costs score.")
                     .font(.caption2).foregroundStyle(Theme.muted)
             }
-            ForEach(store.payables) { p in
+            ForEach(store.payables.filter { !$0.isSecondary }) { p in
                 let discount = p.discount(on: store.day)
                 let pay = p.owed - discount
                 HStack {
@@ -395,7 +395,7 @@ struct LadderBox: View {
                         .disabled(store.balance(store.distributorAccount) < pay - 0.001)
                 }
             }
-            if !store.payables.isEmpty {
+            if store.payables.contains(where: { !$0.isSecondary }) {
                 Text("Pay in \(Balance.earlyPayDays) days and the bill is \(percent(Balance.earlyPayRate)) less. Skipping that saving to pay on the due day costs about 37% a year. After the due day: credit hold on day \(Balance.payableHoldDays), \(percent(Balance.payableInterestMonthly)) interest a month from day \(Balance.payableInterestDays), and a collection agency on day \(Balance.payableCollectionsDays).")
                     .font(.caption2).foregroundStyle(Theme.muted)
             }
