@@ -377,24 +377,28 @@ extension GameStore {
     }
 
     /// Every 28 days, on the day before the store rent: a grade and notes for the last 28 days.
-    private func monthReviewIfDue(_ s: CardStoreState, today: Int) -> String? {
+    func monthReviewIfDue(_ s: CardStoreState, today: Int) -> String? {
         guard (today - s.leaseDay) % Balance.rentCycleDays == Balance.rentCycleDays - 1, today > s.openDay else { return nil }
         let days = s.history.filter { $0.day > today - Balance.rentCycleDays }
         let revenue = days.reduce(0) { $0 + $1.revenue }
         let wages = days.reduce(0) { $0 + $1.costs }
+        // The cost of goods of the days that have it. An old save has none for its past days, so they count as 0.
+        let cogs = days.reduce(0) { $0 + ($1.cogs ?? 0) }
         // The rent with the bigger space, the overhead, and the marketing of the window.
         let marketing = data.ledger.filter {
             $0.day > today - Balance.rentCycleDays && $0.category == .businessCosts
                 && ($0.label.hasPrefix("Marketing") || $0.label.hasPrefix("Loyalty program") || $0.label.hasPrefix("Pre-opening"))
         }.reduce(0) { $0 - $1.amount }
-        let costs = wages + s.rent + storeOverheadEstimate + marketing
+        // The card fees of the window come on top of the fixed overhead, the same as the rent day charges them.
+        let fees = (revenue * Balance.cardFeeRate * 100).rounded() / 100
+        let costs = cogs + wages + s.rent + storeOverheadEstimate + fees + marketing
         let customers = days.reduce(0) { $0 + $1.customers }
         let b = business
         var points = 0
         var notes: [String] = []
         let net = revenue - costs
-        if net > 0 { points += 2; notes.append("The store made \(money(net)) after rent and wages.") } else {
-            notes.append("The store lost \(money(-net)) after rent and wages.")
+        if net > 0 { points += 2; notes.append("The store made \(money(net)) after the cost of goods, rent, and wages.") } else {
+            notes.append("The store lost \(money(-net)) after the cost of goods, rent, and wages.")
         }
         if net > costs * 0.5 { points += 1 }
         if b.rating >= 4.3 { points += 1; notes.append("Customers love the store: \(String(format: "%.1f", b.rating)) stars.") }

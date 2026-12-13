@@ -413,6 +413,9 @@ final class GameStore {
     }
     /// Goes up on each change to `data`, in place or whole. A cache keys on it (`valueTotals`).
     @ObservationIgnored private(set) var dataRevision = 0
+    /// The paid cost of the items that `sellFromStore` sold. Never saved. A caller reads it before and after a sale to
+    /// get the cost of goods of that sale (docs/71-financial-audit.md, A1).
+    @ObservationIgnored var storeCogsMeter = 0.0
     /// The clearance keys as a set, until `data` changes (Model/StoreFloor.swift, `isOnClearance`).
     @ObservationIgnored var clearanceCache: (revision: Int, keys: Set<String>)?
     /// Totals that price the whole collection, until `data` or the prices change (`memoized`).

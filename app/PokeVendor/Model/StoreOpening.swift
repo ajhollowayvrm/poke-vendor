@@ -51,6 +51,8 @@ struct Investor: Codable, Hashable {
     let invested: Double
     let share: Double
     var paidOut = 0.0
+    /// A share that the business could not pay. It carries to the next month, and to the buyout (docs/71-financial-audit.md, A7).
+    var owed: Double?
 }
 
 extension Balance {
@@ -224,12 +226,16 @@ extension GameStore {
     /// The money the investor pays in at the lease for a location.
     func investorMoney(_ location: StoreLocation) -> Double { (location.buildout * Balance.investorBuildoutShare).rounded() }
 
-    var investorBuyoutCost: Double { (investor?.invested ?? 0) * Balance.investorBuyout }
+    /// The buyout buys back the equity, with any share that the business still owes.
+    var investorBuyoutCost: Double { (investor?.invested ?? 0) * Balance.investorBuyout + (investor?.owed ?? 0) }
 
     func buyOutInvestor() {
         let cost = investorBuyoutCost
         guard let inv = investor, bizAfford(cost) else { return }
-        bizLedger(-cost, .businessCosts, "Investor buyout")
+        // The equity is not a cost, so income tax does not count it (A6). A share that was owed is a cost, as it is each month.
+        let owed = inv.owed ?? 0
+        bizLedger(-(cost - owed), .startingCapital, "Investor buyout")
+        if owed >= 0.01 { bizLedger(-owed, .businessCosts, "Investor profit share") }
         updateBusiness { $0.investor = nil }
         log("Bought out the investor for \(money(cost)). They had \(money(inv.paidOut)) in profit shares.", cash: -cost)
         save()
@@ -237,11 +243,21 @@ extension GameStore {
 
     /// The investor's share of a month's profit. Called from the month-end review.
     func payInvestor(net: Double) -> String? {
-        guard let inv = investor, net > 0 else { return nil }
-        let share = (net * inv.share * 100).rounded() / 100
-        guard bizAfford(share) else { return nil }
-        bizLedger(-share, .businessCosts, "Investor profit share")
-        updateBusiness { $0.investor?.paidOut += share }
-        return "The investor took \(Int(inv.share * 100))% of the month's profit: \(money(share))."
+        guard let inv = investor else { return nil }
+        let share = net > 0 ? (net * inv.share * 100).rounded() / 100 : 0
+        let carried = inv.owed ?? 0
+        let due = ((share + carried) * 100).rounded() / 100
+        guard due >= 0.01 else { return nil }
+        guard bizAfford(due) else {
+            updateBusiness { $0.investor?.owed = due }
+            return "The business account could not pay the investor \(money(due)). It carries to next month."
+        }
+        bizLedger(-due, .businessCosts, "Investor profit share")
+        updateBusiness {
+            $0.investor?.paidOut += due
+            $0.investor?.owed = nil
+        }
+        let earlier = carried >= 0.01 ? " It includes \(money(carried)) from earlier months." : ""
+        return "The investor took \(money(due)) of profit shares.\(earlier)"
     }
 }

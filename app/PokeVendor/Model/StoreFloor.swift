@@ -266,11 +266,12 @@ extension GameStore {
     }
 
     /// Adds money that came in outside the shelf to today's store record, so the reviews and XP see it.
-    private func addToTodayRecord(revenue: Double, sold: Int) {
+    private func addToTodayRecord(revenue: Double, sold: Int, cogs: Double = 0) {
         guard var s = data.cardStore else { return }
         var record = s.history.last?.day == data.day ? s.history.removeLast() : StoreDay(day: data.day)
         record.revenue += revenue
         record.sold += sold
+        record.cogs = (record.cogs ?? 0) + cogs
         s.history.append(record)
         data.cardStore = s
     }
@@ -285,8 +286,9 @@ extension GameStore {
         let items = storeShelf().filter { !$0.isCard }.prefix(3)
         guard let s = data.cardStore else { return 0 }
         var revenue = 0.0
+        let cogsBefore = storeCogsMeter
         for item in items { revenue += sellFromStore(item, price: shelfPrice(item), storeName: s.name) }
-        addToTodayRecord(revenue: revenue, sold: items.count)
+        addToTodayRecord(revenue: revenue, sold: items.count, cogs: storeCogsMeter - cogsBefore)
         return items.count
     }
 

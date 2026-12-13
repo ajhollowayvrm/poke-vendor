@@ -167,6 +167,7 @@ final class GameTests {
         timed("uiDensity", uiDensity)
         timed("uiNames", uiNames)
         timed("shelfGrading", shelfGrading)
+        timed("auditMoney", auditMoney)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
         print("TEST TIMES (ms/checks): " + times.joined(separator: ", "))
@@ -1124,6 +1125,79 @@ final class GameTests {
         if let data = try? JSONEncoder().encode(store.data), let back = try? JSONDecoder().decode(GameData.self, from: data) {
             check(back.contacts.first { $0.id == "vr" }?.lastFriendDay != nil, "lastFriendDay did not survive a save")
         } else { check(false, "the save did not encode") }
+    }
+
+    /// docs/71-financial-audit.md, Group A. Each part has the worked example of its row.
+    private func auditMoney() {
+        auditMonthNet()
+    }
+
+    /// A1, A6, A7: the month net takes off the cost of goods and the card fees. The investor takes a share of that net, a
+    /// share that the business cannot pay carries, and a buyout is not a cost.
+    private func auditMonthNet() {
+        fresh()
+        store.data.jobIndex = nil
+        openTestStore(investor: true)
+        guard let s = store.cardStore else { return check(false, "A1: the test store did not open") }
+        let today = s.leaseDay + 27
+        store.data.day = today
+        let revenue = 12_000.0, wages = 2_000.0
+        let fees = revenue * Balance.cardFeeRate
+        let overhead = store.storeOverheadEstimate
+        // Cost of goods that makes the month net exactly -$100.
+        let cogs = revenue - wages - s.rent - overhead - fees + 100
+        store.data.cardStore?.history = [StoreDay(day: today - 1, customers: 300, sold: 300, revenue: revenue, costs: wages, cogs: cogs)]
+        let cash = store.businessCash
+        _ = store.monthReviewIfDue(store.cardStore ?? s, today: today)
+        let review = store.business.months.last
+        check(review.map { abs($0.net + 100) < 0.01 } == true, "A1: the month net is \(review.map { money($0.net) } ?? "none"), not -$100")
+        check(abs(store.businessCash - cash) < 0.01 && store.investor?.paidOut == 0, "A1: the investor took a share of a month that lost money")
+
+        // A7: a profitable month, and a business that cannot pay the share. The share carries.
+        store.data.cardStore?.history = [StoreDay(day: today - 1, customers: 300, sold: 300, revenue: revenue, costs: wages, cogs: cogs - 2_100)]
+        store.data.businessCash = 100
+        _ = store.monthReviewIfDue(store.cardStore ?? s, today: today)
+        let owed = store.investor?.owed ?? 0
+        check(abs(owed - 300) < 0.01 && store.investor?.paidOut == 0, "A7: the share that the business could not pay is \(money(owed)), not $300")
+        // The next month loses money, and the business can pay. It pays the carried share.
+        store.data.businessCash = 5_000
+        store.data.cardStore?.history = [StoreDay(day: today - 1, customers: 300, sold: 300, revenue: revenue, costs: wages, cogs: cogs)]
+        _ = store.monthReviewIfDue(store.cardStore ?? s, today: today)
+        check(store.investor?.owed == nil && abs((store.investor?.paidOut ?? 0) - 300) < 0.01 && abs(store.businessCash - 4_700) < 0.01,
+              "A7: the carried share was not paid in the next month")
+
+        // A6: the buyout buys back equity. Income tax does not count it.
+        let profit = store.taxableProfit(from: 0, to: today + 1)
+        store.data.businessCash = 100_000
+        let before = store.businessCash
+        store.buyOutInvestor()
+        check(store.investor == nil && before - store.businessCash > 1_000, "A6: the buyout did not go through")
+        check(abs(store.taxableProfit(from: 0, to: today + 1) - profit) < 0.01, "A6: the investor buyout lowered the taxable profit")
+
+        // A1: a sale from the store adds the paid cost of the item to the cost of goods.
+        fresh()
+        store.data.jobIndex = nil
+        openTestStore()
+        guard let item = store.addTestProduct("565630") else { return check(false, "A1: no test product") }
+        store.stockStore([item.id])
+        guard let shelf = store.storeShelf().first(where: { $0.id == item.id }), let name = store.cardStore?.name else {
+            return check(false, "A1: the product is not on the shelf")
+        }
+        let meter = store.storeCogsMeter
+        _ = store.sellFromStore(shelf, price: 100, storeName: name)
+        check(abs(store.storeCogsMeter - meter - item.paid) < 0.01, "A1: a store sale did not count the paid cost")
+        // The poll ask path writes the cost to the day's store record.
+        guard let item2 = store.addTestProduct("565630") else { return check(false, "A1: no second test product") }
+        store.stockStore([item2.id])
+        let day = store.day
+        store.data.cardStore?.openDay = day
+        store.startPoll(sets: store.defaultPollSets, writeIn: false)
+        store.data.cardStore?.polls?.asks = [ProductAsk(productID: "565630", day: day)]
+        store.data.cardStore?.history.append(StoreDay(day: day, customers: 5))
+        _ = store.pollsDayEnd()
+        let recorded = store.data.cardStore?.history.last { $0.day == day }
+        check(store.sealedItem(item2.id) == nil && abs((recorded?.cogs ?? -1) - item2.paid) < 0.01,
+              "A1: the day's store record has \(money(recorded?.cogs ?? -1)) of cost of goods, not \(money(item2.paid))")
     }
 
     private func check(_ ok: Bool, _ what: @autoclosure () -> String) {

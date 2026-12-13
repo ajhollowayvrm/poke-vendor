@@ -104,11 +104,14 @@ extension GameStore {
             updateWant(c.id, want.id) { $0.shelfItem = nil; $0.comeDay = nil; $0.shelfPassed = true }
             return "\(c.name) came into \(storeName) for the \(item.name), but \(money(price)) was more than they pay."
         }
+        let cogsBefore = storeCogsMeter
         _ = sellFromStore(shelf, price: price, storeName: storeName)
+        let cogs = storeCogsMeter - cogsBefore
         if var s = data.cardStore, var record = s.history.last, record.day == data.day {
             record.sold += 1
             record.customers += 1
             record.revenue += price
+            record.cogs = (record.cogs ?? 0) + cogs
             s.history[s.history.count - 1] = record
             data.cardStore = s
         }

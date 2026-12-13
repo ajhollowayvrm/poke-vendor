@@ -172,6 +172,9 @@ struct StoreDay: Codable, Hashable {
     var revenue = 0.0
     /// Wages and rent paid that day.
     var costs = 0.0
+    /// The paid cost of the goods that sold that day (docs/71-financial-audit.md, A1). An old save has none for its past
+    /// days: the month review counts them as 0.
+    var cogs: Double?
 }
 
 /// The player's store. Nil in `GameData` until the player signs a lease.
@@ -829,6 +832,7 @@ extension GameStore {
         record.customers += max(0, session.sold.count + session.bought.count + session.trades.count + session.walkedAway + session.customerAdjust)
         record.sold += session.sold.count
         record.revenue += session.soldTotal
+        record.cogs = (record.cogs ?? 0) + session.sold.reduce(0) { $0 + ($1.cost ?? 0) }
         s.history.append(record)
         data.cardStore = s
         redeemStoreCredit(sales: session.soldTotal)
@@ -878,6 +882,7 @@ extension GameStore {
             record.customers += result.customers
             record.sold += result.sold
             record.revenue += result.revenue
+            record.cogs = (record.cogs ?? 0) + result.cogs
             s.extras = data.cardStore?.extras
             data.cardStore = s
             let extra = storeSourcingDay(share: share, shelfSales: result.revenue)
@@ -898,6 +903,7 @@ extension GameStore {
                                             casualShare: s.location.casualShare)
         record.revenue += accessories.revenue
         record.sold += accessories.sold
+        record.cogs = (record.cogs ?? 0) + accessories.cogs
         lines += accessories.lines
         lines += runStoreEvents(&s, record: &record, worked: worked, today: today, staffed: staffed)
         if staffed, share > 0, !s.has(.cameras), Double.random(in: 0..<1) < shopliftChance(for: s.location),
@@ -915,7 +921,8 @@ extension GameStore {
 
     /// The clerk's customers. Each one looks at the stock and buys when the shelf price is under what they pay.
     private func rollStoreSales(share: Double, storeName: String, casualShare: Double)
-        -> (customers: Int, sold: Int, revenue: Double) {
+        -> (customers: Int, sold: Int, revenue: Double, cogs: Double) {
+        let cogsBefore = storeCogsMeter
         let mean = expectedCustomers(day: data.day) * share
         let customers = max(0, Int((mean + Double.random(in: -2...2)).rounded()))
         var sold = 0
@@ -983,7 +990,7 @@ extension GameStore {
             shelf.removeAll { $0.id == item.id }
             if item.isPack { packs.removeAll { $0.id == item.id } }
         }
-        return (customers, sold, revenue)
+        return (customers, sold, revenue, storeCogsMeter - cogsBefore)
     }
 
     /// A pack buyer at the pack display: 1 to 5 packs of one product, at the shelf price. One price check covers the lot.
@@ -1111,6 +1118,7 @@ extension GameStore {
         } else {
             data.sealed.removeAll { $0.id == id }
         }
+        storeCogsMeter += item.paid ?? 0
         bizLedger(price, .sale, "\(item.name) · \(storeName)", cash: rollCounterMethod().isCash)
         collectSalesTax(on: price, at: storeName)
         addReceipt(name: item.name, venue: storeName, price: price, net: price, paid: item.paid, ids: [item.id])

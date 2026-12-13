@@ -544,13 +544,14 @@ extension GameStore {
     /// An open day at the store: customers buy accessories off the shelf. The clerk, or the player at the counter,
     /// covers the day. Returns the sales, for the store's day record, and the report lines.
     func storeAccessoryDay(coverage: Double, storeName: String, casualShare: Double)
-        -> (sold: Int, revenue: Double, lines: [String]) {
-        guard coverage > 0 else { return (0, 0, []) }
+        -> (sold: Int, revenue: Double, cogs: Double, lines: [String]) {
+        guard coverage > 0 else { return (0, 0, 0, []) }
         let mean = expectedCustomers(day: data.day) * coverage * (Balance.accessoryBuyBase + Balance.accessoryBuyCasual * casualShare)
         let wanted = max(0, Int((mean + Double.random(in: -1...1)).rounded()))
         var s = data.supplies
         var sold: [StoreAccessory: Int] = [:]
         var revenue = 0.0
+        var cogs = 0.0
         var empty = false
         for _ in 0..<wanted {
             let options = StoreAccessory.allCases.filter { (s.shelf[$0.rawValue] ?? 0) > 0 }
@@ -571,6 +572,7 @@ extension GameStore {
             s.shelf[pick.rawValue, default: 0] -= 1
             sold[pick, default: 0] += 1
             revenue += pick.retail
+            cogs += pick.cost
         }
         data.supplies = s
         var lines: [String] = []
@@ -584,6 +586,6 @@ extension GameStore {
         if empty, s.stockedShelf {
             lines.append("Customers asked for accessories at \(storeName), and the shelf was empty.")
         }
-        return (count, revenue, lines)
+        return (count, revenue, cogs, lines)
     }
 }

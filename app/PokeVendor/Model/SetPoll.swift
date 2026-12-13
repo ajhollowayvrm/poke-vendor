@@ -178,11 +178,14 @@ extension GameStore {
             if storeSells(on: today), customers > 0,
                let item = storeShelf().first(where: { !$0.isCard && $0.productKey == ask.productID }) {
                 let price = shelfPrice(item)
+                let cogsBefore = storeCogsMeter
                 sellFromStore(item, price: price, storeName: s.name)
+                let cogs = storeCogsMeter - cogsBefore
                 // The sale counts in today's store record.
                 if var st = data.cardStore, let r = st.history.lastIndex(where: { $0.day == today }) {
                     st.history[r].sold += 1
                     st.history[r].revenue += price
+                    st.history[r].cogs = (st.history[r].cogs ?? 0) + cogs
                     data.cardStore = st
                 }
                 lines.append("A customer came back for the \(item.name) that they asked for, and bought it for \(money(price)).")
