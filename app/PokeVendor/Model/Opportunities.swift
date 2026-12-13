@@ -150,7 +150,7 @@ extension GameStore {
                                hours: 0, showID: show.id)
         case .privateBuyer:
             guard let card = bigCard else { return nil }
-            let price = ShowSession.round(card.market * Double.random(in: Balance.privateBuyerShare))
+            let price = Money.dealRound(card.market * Double.random(in: Balance.privateBuyerShare))
             return Opportunity(kind: kind, postedDay: data.day, day: day, title: "\(who) wants your \(card.print.name)",
                                detail: "A private buyer offers \(money(price)) for your \(card.print.name)\(card.grade.map { " (\($0.label))" } ?? ""). Market is \(money(seenPrice(of: card))). The meetup takes 1 hour.",
                                hours: 1, price: price, cardID: card.id)
@@ -164,13 +164,13 @@ extension GameStore {
                                hours: 2)
         case .bulkBuyer:
             let perCard = Double.random(in: Balance.bulkBuyerPerCard)
-            let price = ShowSession.round(Double(bulkCards) * perCard)
+            let price = Money.dealRound(Double(bulkCards) * perCard)
             return Opportunity(kind: kind, postedDay: data.day, day: day, title: "A teacher wants your bulk",
                                detail: "A teacher runs a card club and wants all \(bulkCards) of your bulk cards for the kids. They pay \(money(price)) in cash, about \(Int((perCard * 100).rounded())) cents a card. A shop pays less, and only in credit. The pickup takes 1 hour.",
                                hours: 1, price: price, cards: bulkCards)
         case .sealedBuyer:
             guard let item = bigSealed else { return nil }
-            let price = ShowSession.round(market(of: item) * Double.random(in: Balance.sealedBuyerShare))
+            let price = Money.dealRound(market(of: item) * Double.random(in: Balance.sealedBuyerShare))
             return Opportunity(kind: kind, postedDay: data.day, day: day, title: "\(who) wants your \(item.name)",
                                detail: "A collector is after a sealed \(item.name) and offers \(money(price)) cash. Market is \(money(seenPrice(of: item))). The meetup takes 1 hour.",
                                hours: 1, price: price, sealedID: item.id)
@@ -218,7 +218,7 @@ extension GameStore {
             let share = vintage ? Balance.vintageCollectionShare : Balance.collectionPriceShare
             for j in items.indices {
                 let market = items[j].market ?? items[j].price
-                items[j].price = ShowSession.round(max(0.5, market * share))
+                items[j].price = Money.dealRound(max(0.5, market * share))
             }
             if vintage {
                 items = items.filter { item in
@@ -241,7 +241,7 @@ extension GameStore {
             var vendor = Vendor(name: c.name, kind: c.kind.vendorKind, items: VendorFloor.stock(c.kind.vendorKind), contactID: c.id)
             for j in vendor.items.indices {
                 let market = vendor.items[j].market ?? vendor.items[j].price
-                vendor.items[j].price = ShowSession.round(max(0.5, market * Balance.liquidationShare))
+                vendor.items[j].price = Money.dealRound(max(0.5, market * Balance.liquidationShare))
             }
             let venue = Venue(kind: .opportunity, name: o.title, detail: "\(Int(Balance.liquidationShare * 100))% of market · \(formatHours(o.hours))",
                               open: data.hour, close: data.hour + o.hours, hours: o.hours, visitorsMean: 0, hasFloor: true,
@@ -290,7 +290,7 @@ extension GameStore {
             let count = own.reduce(0) { $0 + $1.cards.count }
             let fakes = own.reduce(0) { $0 + ($1.fakes?.count ?? 0) }
             // The offer was for `o.cards` cards. The teacher pays the same rate for the bulk the player has now.
-            let pay = o.cards.map { ShowSession.round(o.price * Double(count) / Double(max(1, $0))) } ?? o.price
+            let pay = o.cards.map { Money.dealRound(o.price * Double(count) / Double(max(1, $0))) } ?? o.price
             let groups = Dictionary(own.map { ($0.id, $0.value) }, uniquingKeysWith: { a, _ in a })
             registerPokedex()   // before the bulk leaves (Model/Pokedex.swift)
             data.bulk.removeAll { $0.shipOrder == nil }

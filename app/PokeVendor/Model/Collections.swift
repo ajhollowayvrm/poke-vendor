@@ -683,7 +683,7 @@ extension ShowSession {
             while lot.dealValue * askShare > budget, lot.pieces.count > 1 { lot.pieces.removeFirst() }
         }
         guard lot.dealValue >= 10 else { return nil }
-        let ask = max(5, Self.round(lot.dealValue * askShare))
+        let ask = max(5, Money.dealRound(lot.dealValue * askShare))
         let floor = min(ask, lot.dealValue * Double.random(in: floorRange))
         let roll = Double.random(in: 0..<1)
         let want: CollectionWant = venue.kind == .store ? (roll < 0.35 ? .credit : roll < 0.5 ? .trade : .cash)
@@ -733,13 +733,13 @@ extension ShowSession {
     /// The seller's price: their price for all of it, or a cherry-pick price with the premium on top.
     func collectionAsk(_ v: Visitor, _ picked: Set<UUID>?) -> Double {
         guard let picked, v.goodsMarket > 0 else { return v.offer }
-        return Self.round(collectionMarket(v, picked) * (v.offer / v.goodsMarket + Balance.cherryPremium))
+        return Money.dealRound(collectionMarket(v, picked) * (v.offer / v.goodsMarket + Balance.cherryPremium))
     }
 
     /// The seller's hidden lowest price, the same way.
     private func collectionFloor(_ v: Visitor, _ picked: Set<UUID>?) -> Double {
-        guard let picked, v.goodsMarket > 0 else { return v.limit }
-        return collectionMarket(v, picked) * (v.limit / v.goodsMarket + Balance.cherryPremium)
+        guard let picked, v.goodsMarket > 0 else { return Money.dealRoundUp(v.limit) }
+        return Money.dealRoundUp(collectionMarket(v, picked) * (v.limit / v.goodsMarket + Balance.cherryPremium))
     }
 
     /// Some sellers want the whole collection gone, and refuse to be cherry-picked. Taking most of the value makes a
@@ -773,7 +773,7 @@ extension ShowSession {
         let ask = collectionAsk(v, picked)
         let market = collectionMarket(v, picked)
         var floor = collectionFloor(v, picked)
-        if credit, v.want == .credit { floor *= Balance.preferredPayDiscount }
+        if credit, v.want == .credit { floor = Money.dealRoundUp(floor * Balance.preferredPayDiscount) }
         if price >= floor - 0.001 {
             buyCollection(v, picked: picked, price: price, credit: credit, pushed: price < ask - 0.001)
             return
@@ -787,7 +787,7 @@ extension ShowSession {
             return
         }
         v.patience -= 1
-        let counter = Self.round(max(floor, floor + (ask - floor) * Double.random(in: 0.2...0.5)))
+        let counter = max(floor, min(ask, Money.dealRound(floor + (ask - floor) * Double.random(in: 0.2...0.5))))
         if picked == nil { v.offer = counter } else {
             v.stashCounter = counter
             v.stashCounterFor = picked ?? []
@@ -835,7 +835,7 @@ extension ShowSession {
         }
         let itemsValue = tradeValue(items)
         // The seller gives no change: cash past the part of the ask that the items do not cover is not paid.
-        let cash = min(max(0, Self.round(cash)), max(0, (collectionAsk(v, picked) - itemsValue).rounded(.up)))
+        let cash = min(max(0, Money.dealRound(cash)), Money.dealRoundUp(max(0, collectionAsk(v, picked) - itemsValue)))
         if cash > 0, !store.canAfford(cash) {
             note = "You do not have \(money(cash))."
             return
@@ -913,7 +913,7 @@ extension ShowSession {
     }
 
     /// The price for "Keep it raw. I'll buy it."
-    func adviceBuyPrice(_ v: Visitor) -> Double { max(1, Self.round(v.goodsMarket * Balance.adviceBuyShare)) }
+    func adviceBuyPrice(_ v: Visitor) -> Double { Money.dealRound(v.goodsMarket * Balance.adviceBuyShare) }
 
     /// "Keep it raw. I'll buy it." It always works now. When the card was worth grading, it was a lie, and the person can
     /// find out later, the same as a lie about value.

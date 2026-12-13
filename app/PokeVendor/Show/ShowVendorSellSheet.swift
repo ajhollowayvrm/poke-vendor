@@ -6,7 +6,7 @@ struct VendorSellSheet: View {
     let session: ShowSession
     let vendorID: UUID
     @State private var give: Set<UUID> = []
-    @State private var percent = 70
+    @State private var rate = 0.7
     /// The cash that the vendor counters with. Nil when there is no counter.
     @State private var counterTotal: Double?
     /// The items of the counter. The picks lock while the counter shows, and Accept sells only these items.
@@ -22,7 +22,6 @@ struct VendorSellSheet: View {
             let mine = session.sellStock(at: vendor)
             // Items that left the stock drop out of the picks.
             let giving = give.intersection(mine.map(\.id))
-            let rate = Double(percent) / 100
             let quote = session.sellQuote(give: giving, rate: rate, at: vendor)
             VStack(spacing: 0) {
                 sheetTitle("Sell to \(vendor.name)")
@@ -89,8 +88,9 @@ struct VendorSellSheet: View {
                 }
                 .controlSize(.large)
             } else {
-                Stepper(value: $percent, in: Balance.sellMinPercent...Balance.sellMaxPercent, step: Balance.sellStepPercent) {
-                    Text("Your price: \(percent)% of the quote").foregroundStyle(Theme.muted)
+                // The price moves in round deal numbers. The share of the quote follows it (docs/30, Round numbers).
+                Stepper(onIncrement: { move(up: true, value: quote.value) }, onDecrement: { move(up: false, value: quote.value) }) {
+                    Text("Your price: \(Int((rate * 100).rounded()))% of the quote").foregroundStyle(Theme.muted)
                 }
                 HStack {
                     Text("You ask").font(.headline)
@@ -118,8 +118,16 @@ struct VendorSellSheet: View {
         .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
     }
 
+    private func move(up: Bool, value: Double) {
+        guard value > 0 else { return }
+        let now = Money.dealRound(value * rate)
+        let next = up ? Money.dealUp(now) : Money.dealDown(now)
+        let share = next / value
+        if next >= 1, share >= Double(Balance.sellMinPercent) / 100 - 0.0001, share <= Double(Balance.sellMaxPercent) / 100 + 0.0001 { rate = share }
+    }
+
     private func offer(_ vendor: Vendor, giving: Set<UUID>) {
-        let outcome = withAnimation { session.offerToSell(give: giving, rate: Double(percent) / 100, at: vendor) }
+        let outcome = withAnimation { session.offerToSell(give: giving, rate: rate, at: vendor) }
         switch outcome {
         case .sold: dismiss()
         case .counter(let total, _):

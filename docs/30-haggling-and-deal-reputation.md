@@ -308,3 +308,45 @@ each story in the queue comes out on its day.
 | Final offer | Within 10% of market of the limit. Meets it 60% (30% for a flipper or a dealer) |
 | Trader binder | 3 to 5 cards, more with familiarity. Shown after the ask |
 | Bundle | 20% of buyers who can want two items |
+
+## Round numbers (2026-12-13)
+
+AJ said on 2026-12-13: "when doing deals, especially at card shows, all the values should be rounded to the nearest 5 or
+10. That's how most deals go down."
+
+**The rule.** One function, `Money.dealRound(_:)` in `Model/Haggling.swift`, rounds every price that a person says in a
+face-to-face deal. The steps are in `Balance` (`dealWholeUnder`, `dealMidUnder`, `dealStep*`):
+
+| Amount | Step |
+| --- | --- |
+| Under $20 | $1 (whole dollars) |
+| $20 to $99.99 | $5 |
+| $100 and over | $10 |
+
+AJ approved the idea of 5 and 10. The $1 step under $20 is a design choice. A half goes up: $19.50 is $20, $97.50 is
+$100, $105 is $110.
+
+**Where it applies.**
+
+- Offers and prices of buyers, sellers, traders, collectors, and showcase buyers. The hidden limit of a buyer or a seller
+  is a round number too (`ShowSession.roundLimit`), so the number on the screen is a number that the other side can meet.
+- The player's counters and asks. The counter slider, the collection slider, and the stash slider hold a list of round
+  numbers (`Money.dealPrices`). The trade slider moves the cash in round numbers, and the valuation follows the cash.
+  The cash steppers use `Money.dealUp` and `Money.dealDown`.
+- Trade cash ("They add $5.00"), the cap of the cash that a trader carries (`Money.dealRoundDown`), store credit offers,
+  deposits, tips, and the trade-in cash at the store counter.
+- Vendor prices on the floor, at flea markets, garage and estate sales, and meetups. Vendor cash in a trade or a sale.
+- The counter scenes and the counter events at the player's store. A rush price adds up to a round total.
+- Meetup offers, and the people at a shop (`Model/ShopEncounters.swift`).
+
+**What stays exact.** Market prices and quotes, the "mkt" lines, the sticker prices of the player (`asking`), online
+listings and offers, eBay and TCGplayer prices, fees, shipping, taxes, messages, and ledger totals that add up many
+items. A price that a bundle splits across items is exact, and the parts add up to the round total.
+
+**Money.** The cash that moves is the number on the screen. `roundDeals` in `Hub/GameTests.swift` checks the edges, the
+offers, the counters, the trade cash, and the cash that moves.
+
+**As built.** Tests that changed because the new value is correct: `tradeExtras` (the cash can be $5 apart, not $1),
+the bulk buyer test, the scene "buy it raw" test, and the three vendor sell tests (the counter and the asked total use
+`Money.dealRound`). A vendor takes an ask at or under its round top total, and counters at that total otherwise.
+

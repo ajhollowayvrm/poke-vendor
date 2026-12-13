@@ -71,7 +71,7 @@ extension GameStore {
             guard let card = mine.max(by: { $0.market * Double.random(in: 0.5...1.5) < $1.market * Double.random(in: 0.5...1.5) }) else {
                 return nil
             }
-            let price = ShowSession.round(card.market * Double.random(in: 0.95...1.15))
+            let price = Money.dealRound(card.market * Double.random(in: 0.95...1.15))
             let name = card.print.name + (card.grade.map { " " + $0.label } ?? "")
             let known = hasAccount && followerTier >= 1
             let line = known ? "Hey, I follow you! Do you still have the \(name)? I'd give you \(money(price)) cash right now."
@@ -82,7 +82,7 @@ extension GameStore {
             if Double.random(in: 0..<1) < 0.35 {
                 let pool = VendorFloor.sealedPool(vintage: 0.4, older: 0.6)
                 if let product = SetLibrary.randomProduct(in: pool, where: { let m = $0.market; return m > 0 && m <= 400 + 400 * Double(notoriety) }) {
-                    let price = max(1, ShowSession.round(product.market * Double.random(in: 0.6...0.85)))
+                    let price = max(1, Money.dealRound(product.market * Double.random(in: 0.6...0.85)))
                     let fake = Counterfeit.roll(source: .stranger, sealed: true, slug: product.homeSlug, market: product.market)
                     return ShopEncounter(kind: kind, shop: shop, who: who,
                                          line: "Found this still sealed in my closet. \(money(price)) for the \(product.name)?",
@@ -95,7 +95,7 @@ extension GameStore {
             }
             let condition: Condition = Balance.modernSets.contains(slug) ? .packFresh() : .played()
             let market = (print.market ?? 0) * condition.wear.valueFactor
-            let price = max(1, ShowSession.round(market * Double.random(in: 0.6...0.85)))
+            let price = max(1, Money.dealRound(market * Double.random(in: 0.6...0.85)))
             let fake = Counterfeit.roll(source: .stranger, sealed: false, slug: slug, market: market)
             return ShopEncounter(kind: kind, shop: shop, who: who, line: "I'm selling a few from my binder. \(money(price)) for this \(print.name)?",
                                  price: price, market: market, goods: .single(print, slug: slug, condition: condition), fake: fake)
@@ -103,7 +103,7 @@ extension GameStore {
             guard let product = SetLibrary.randomProduct(in: Balance.showSets, where: { $0.market >= 30 }) else {
                 return nil
             }
-            let price = ShowSession.round(product.market * Balance.ownerHoldShare)
+            let price = Money.dealRound(product.market * Balance.ownerHoldShare)
             return ShopEncounter(kind: kind, shop: shop, who: "The owner",
                                  line: "I set one \(product.name) aside for you. \(money(price)), before it goes on the shelf.",
                                  price: price, market: product.market, goods: .sealed(product))
@@ -120,7 +120,7 @@ extension GameStore {
             let condition: Condition = Balance.modernSets.contains(slug) ? .packFresh() : .played()
             let theirs = (print.market ?? 0) * condition.wear.valueFactor
             // They value the trade near the market of the player's card, and the cash evens it out.
-            let cash = ShowSession.round(card.market * Double.random(in: 0.88...1.02) - theirs)
+            let cash = Money.dealRound(card.market * Double.random(in: 0.88...1.02) - theirs)
             let fake = Counterfeit.roll(source: .stranger, sealed: false, slug: slug, market: theirs)
             let mineName = card.print.name + (card.grade.map { " " + $0.label } ?? "")
             let cashText = cash >= 0.5 ? ", and I add \(money(cash))" : cash <= -0.5 ? ", if you add \(money(-cash))" : ""
@@ -166,7 +166,7 @@ extension GameStore {
 
     /// Buys the kid's card at a fair price.
     func buyKidFair(_ e: ShopEncounter) -> String {
-        let price = ShowSession.round(e.market * Balance.kidFairShare)
+        let price = Money.dealRound(e.market * Balance.kidFairShare)
         guard canAfford(price), let goods = e.goods, case .single(let print, let slug, let condition) = goods else {
             return "You do not have \(money(price))."
         }
@@ -179,7 +179,7 @@ extension GameStore {
 
     /// Tells the kid it is not worth much, and buys it cheap. The kid can find out later.
     func lowballKid(_ e: ShopEncounter) -> String {
-        let price = max(1, ShowSession.round(e.market * Balance.kidLowballShare))
+        let price = max(1, Money.dealRound(e.market * Balance.kidLowballShare))
         guard canAfford(price), let goods = e.goods, case .single(let print, let slug, let condition) = goods else {
             return "You do not have \(money(price))."
         }
@@ -188,7 +188,7 @@ extension GameStore {
         // The lie is a secret. It can come out as a kids callout (docs/35-callouts.md). One act has one path.
         recordHiddenAct(.lowballKid, weight: max(0.5, min(2, e.market / 50)), note: "\(print.name) at \(e.shop.rawValue)",
                         witnesses: 3, contactID: shopContactID(e.shop),
-                        refund: ShowSession.round(e.market * (Balance.kidFairShare - Balance.kidLowballShare)))
+                        refund: Money.dealRound(e.market * (Balance.kidFairShare - Balance.kidLowballShare)))
         return "The kid took \(money(price))."
     }
 

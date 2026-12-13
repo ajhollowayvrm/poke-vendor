@@ -257,7 +257,7 @@ extension ShowSession {
         let ask = asking(item)
         let top = item.dealMarket * Double.random(in: Balance.whaleTableTop)
         if item.pc, top < ask - 0.001 { return nil }
-        let offer = item.pc ? ask : Self.round(min(ask, top * Double.random(in: 0.85...0.95)))
+        let offer = item.pc ? ask : min(ask, max(1, Money.dealRound(min(ask, top * Double.random(in: 0.85...0.95)))))
         return Visitor(type: .collector, name: name, intent: .buy, item: item, limit: min(top, ask), offer: offer, patience: 2,
                        line: (showcase ? "Nice case. " : "") + "I'm here for the big cards. " + (offer >= ask ? "I'll take the \(item.name) at your price."
                                                                                        : "Would you take \(money(offer)) for the \(item.name)?"))
@@ -281,7 +281,7 @@ extension ShowSession {
 
     private func showcaseBuyer(_ item: ShowItem, name: String, line: String) -> Visitor {
         let ask = asking(item)
-        let top = Self.round(item.market * Double.random(in: Balance.showcaseBuyerTop))
+        let top = Money.dealRound(item.market * Double.random(in: Balance.showcaseBuyerTop))
         let offer = min(ask, top)
         return Visitor(type: .collector, name: name, intent: .buy, item: item, limit: top, offer: offer, patience: 2,
                        line: line + (offer >= ask ? " I'll pay your \(money(ask)) for the \(item.name)."

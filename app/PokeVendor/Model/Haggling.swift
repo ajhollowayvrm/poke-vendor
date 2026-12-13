@@ -4,6 +4,14 @@ import Foundation
 // daily cap, and deal stories that come out days later.
 
 extension Balance {
+    /// Round deal numbers (docs/30-haggling-and-deal-reputation.md, Round numbers). A price that a person says in a
+    /// face-to-face deal is a whole dollar under `dealWholeUnder`, a multiple of `dealStepMid` under `dealMidUnder`, and a
+    /// multiple of `dealStepBig` from there. AJ, 2026-12-13: "rounded to the nearest 5 or 10". The small step is a design choice.
+    static let dealWholeUnder = 20.0
+    static let dealMidUnder = 100.0
+    static let dealStepSmall = 1.0
+    static let dealStepMid = 5.0
+    static let dealStepBig = 10.0
     /// Straight buys (docs/38-loose-packs-and-straight-buys.md): the chance that a buyer haggles, from rapport 0 to 100.
     static let haggleChanceStore = 0.20...0.75
     static let haggleChanceShow = 0.45...0.90
@@ -62,6 +70,70 @@ extension Balance {
     static let storyBadViralFollowerShare = 0.01
     static let storyRandomWeekly = 0.03
     static let storyRandomRep = 3
+}
+
+/// Round deal numbers. One rule for every price that a person says in a face-to-face deal. A market price, a sticker
+/// price that the player set, a fee, a tax, and a ledger total do not use it.
+enum Money {
+    /// The size of one step at this amount: $1 under $20, $5 from $20 to $99.99, $10 from $100.
+    static func dealStep(at value: Double) -> Double {
+        value < Balance.dealWholeUnder ? Balance.dealStepSmall : value < Balance.dealMidUnder ? Balance.dealStepMid : Balance.dealStepBig
+    }
+
+    /// The nearest round deal number. A half goes up. Under 50 cents it is zero, so a caller that needs a price of at
+    /// least $1 must take the larger of $1 and the result.
+    static func dealRound(_ value: Double) -> Double {
+        if value < 0 { return -dealRound(-value) }
+        guard value > 0 else { return 0 }
+        let step = dealStep(at: value)
+        return (value / step).rounded() * step
+    }
+
+    /// The round deal number at or under the amount. Use it for the most that a person can pay or add.
+    static func dealRoundDown(_ value: Double) -> Double {
+        guard value >= Balance.dealStepSmall else { return 0 }
+        let step = dealStep(at: value)
+        return (value / step + 1e-9).rounded(.down) * step
+    }
+
+    /// The round deal number at or over the amount. Use it for the least that a person takes.
+    static func dealRoundUp(_ value: Double) -> Double {
+        guard value > 0 else { return 0 }
+        let down = dealRoundDown(value)
+        return down >= value - 1e-9 ? down : dealUp(down)
+    }
+
+    /// The next round deal number over the amount.
+    static func dealUp(_ value: Double) -> Double {
+        guard value >= 0 else { return -dealDown(-value) }
+        let step = dealStep(at: value)
+        return ((value / step + 1e-9).rounded(.down) + 1) * step
+    }
+
+    /// The next round deal number under the amount. It stops at zero.
+    static func dealDown(_ value: Double) -> Double {
+        guard value > 0 else { return 0 }
+        let step = dealStep(at: value - 0.0001)
+        return max(0, ((value / step - 1e-9).rounded(.up) - 1) * step)
+    }
+
+    /// Every round deal number from `low` to `high`, for a slider. It can hold negative numbers and zero.
+    static func dealPrices(from low: Double, to high: Double) -> [Double] {
+        guard high >= low else { return [] }
+        var all: [Double] = []
+        var value = low < 0 ? -dealRoundDown(-low) : dealRoundDown(low)
+        if value < low - 0.001 { value = dealUp(value) }
+        while value <= high + 0.001, all.count < 2_000 {
+            all.append(value)
+            value = dealUp(value)
+        }
+        return all
+    }
+
+    /// The position in `prices` that is nearest to `value`.
+    static func nearest(_ prices: [Double], to value: Double) -> Int {
+        prices.indices.min { abs(prices[$0] - value) < abs(prices[$1] - value) } ?? 0
+    }
 }
 
 /// How a deal looked from the other side.

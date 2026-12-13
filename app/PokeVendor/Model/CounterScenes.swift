@@ -87,7 +87,7 @@ extension ShowSession {
             guard let item = items.filter({ asking($0) >= 20 }).randomElement() else { return nil }
             e.item = item
             e.honest = chance(0.5)
-            e.price = Self.round(asking(item) * Balance.sceneOnlineClaim)
+            e.price = Money.dealRound(asking(item) * Balance.sceneOnlineClaim)
             let tell = chance(e.honest ? 0.2 : 0.7)
             line = "I saw this online for \(money(e.price)). Can you match it?" + (tell ? " (The photo on their phone is very small.)" : "")
         case .packSearcher:
@@ -192,7 +192,7 @@ extension ShowSession {
             let better = sceneBetter(a, b), dearer = asking(a) >= asking(b) ? a : b
             return [SceneChoice(id: "better", title: "Recommend the \(better.name)", primary: true),
                     SceneChoice(id: "dearer", title: "Push the \(dearer.name) ·\u{00A0}\(money(asking(dearer)))"),
-                    SceneChoice(id: "both", title: "Both for \(money(Self.round((asking(a) + asking(b)) * Balance.sceneBundleOff)))")]
+                    SceneChoice(id: "both", title: "Both for \(money(Money.dealRound((asking(a) + asking(b)) * Balance.sceneBundleOff)))")]
         case .cheaperOnline:
             return [SceneChoice(id: "check", title: "Check the listing ·\u{00A0}5 min", primary: true),
                     SceneChoice(id: "match", title: "Match \(money(e.price))"),
@@ -229,7 +229,7 @@ extension ShowSession {
                     SceneChoice(id: "guarantee", title: "Guarantee it"),
                     SceneChoice(id: "final", title: "All sales final", warn: true)]
         case .tournamentRush:
-            var c = [SceneChoice(id: "rush", title: "Rush price ·\u{00A0}\(money(e.wants.reduce(0) { $0 + Self.round(asking($1) * Balance.sceneRushPremium) }))"),
+            var c = [SceneChoice(id: "rush", title: "Rush price ·\u{00A0}\(money(rushPrices(e).reduce(0, +)))"),
                      SceneChoice(id: "contact", title: "Call a contact ·\u{00A0}10 min", primary: true)]
             if e.pcCopy.flatMap({ store.card($0) }) != nil { c.append(SceneChoice(id: "lend", title: "Lend one from your PC")) }
             return c
@@ -241,13 +241,26 @@ extension ShowSession {
             return [SceneChoice(id: "first", title: "Serve \(current?.name ?? "the first one") first", primary: true),
                     SceneChoice(id: "second", title: "Serve \(e.other ?? "the second one") first")]
         case .loyalDeal:
-            return [SceneChoice(id: "off", title: "10% off ·\u{00A0}\(money(Self.round(asking(e.item!) * Balance.sceneLoyalOff)))", primary: true),
+            return [SceneChoice(id: "off", title: "10% off ·\u{00A0}\(money(Money.dealRound(asking(e.item!) * Balance.sceneLoyalOff)))", primary: true),
                     SceneChoice(id: "next", title: "A discount next visit"),
                     SceneChoice(id: "no", title: "No", warn: true)]
         case .shouldIGrade:
             return [SceneChoice(id: "grade", title: "Grade it", primary: true),
                     SceneChoice(id: "dont", title: "Don't grade it"),
-                    SceneChoice(id: "buy", title: "Buy it raw ·\u{00A0}\(money(Self.round(e.market * Balance.sceneBuyRaw)))", warn: true)]
+                    SceneChoice(id: "buy", title: "Buy it raw ·\u{00A0}\(money(Money.dealRound(e.market * Balance.sceneBuyRaw)))", warn: true)]
+        }
+    }
+
+    /// The rush price of each wanted card. The total is a round number, and the parts add up to it.
+    private func rushPrices(_ e: CounterEvent) -> [Double] {
+        let asks = e.wants.map { asking($0) * Balance.sceneRushPremium }
+        let sum = max(0.01, asks.reduce(0, +))
+        let total = Money.dealRound(sum)
+        var left = total
+        return asks.enumerated().map { i, ask in
+            let part = i == asks.count - 1 ? left : min(left, Money.dealRound(total * ask / sum))
+            left -= part
+            return part
         }
     }
 
@@ -319,10 +332,10 @@ extension ShowSession {
         case (.twoItems, "both"):
             guard let a = e.item, let b = e.wants.first else { return }
             if chance(0.5) {
-                let total = Self.round((asking(a) + asking(b)) * Balance.sceneBundleOff)
+                let total = Money.dealRound((asking(a) + asking(b)) * Balance.sceneBundleOff)
                 let share = asking(a) / max(0.01, asking(a) + asking(b))
-                sell(a, Self.round(total * share))
-                sell(b, total - Self.round(total * share))
+                sell(a, Money.dealRound(total * share))
+                sell(b, total - Money.dealRound(total * share))
                 note = "\(v.name) took both for \(money(total))."
             } else {
                 let cheap = asking(a) <= asking(b) ? a : b
@@ -514,7 +527,7 @@ extension ShowSession {
             }
         // 9. The tournament rush.
         case (.tournamentRush, "rush"):
-            for card in e.wants { sell(card, Self.round(asking(card) * Balance.sceneRushPremium)) }
+            for (card, price) in zip(e.wants, rushPrices(e)) { sell(card, price) }
             if chance(0.3) { store.counterReview(3, "Pricey on a tournament day.") }
             note = "\(v.name) paid the rush price."
         case (.tournamentRush, "contact"):
@@ -535,7 +548,7 @@ extension ShowSession {
             guard let item = e.item else { return }
             minutes = 5
             if e.honest {
-                sell(item, Self.round(asking(item) * Balance.sceneStreamerOff))
+                sell(item, Money.dealRound(asking(item) * Balance.sceneStreamerOff))
                 store.updateBusiness { $0.awareness = min(100, $0.awareness + Balance.sceneAwareness) }
                 note = "Their channel is real. They bought it, and the shoutout went out that night."
             } else if chance(0.5) {
@@ -546,7 +559,7 @@ extension ShowSession {
             }
         case (.streamer, "deal"):
             guard let item = e.item else { return }
-            sell(item, Self.round(asking(item) * Balance.sceneStreamerOff))
+            sell(item, Money.dealRound(asking(item) * Balance.sceneStreamerOff))
             if e.honest { store.updateBusiness { $0.awareness = min(100, $0.awareness + Balance.sceneAwareness) } }
             note = e.honest ? "The shoutout brought new faces." : "\(v.name) posted the shoutout. Nobody came from it."
         case (.streamer, "no"):
@@ -574,9 +587,9 @@ extension ShowSession {
         // 12. The regular wants a deal.
         case (.loyalDeal, "off"):
             guard let item = e.item else { return }
-            sell(item, Self.round(asking(item) * Balance.sceneLoyalOff))
+            sell(item, Money.dealRound(asking(item) * Balance.sceneLoyalOff))
             if e.honest { store.nudgeLoyalty(1.5) }
-            note = "\(v.name) paid \(money(Self.round(asking(item) * Balance.sceneLoyalOff)))."
+            note = "\(v.name) paid \(money(Money.dealRound(asking(item) * Balance.sceneLoyalOff)))."
         case (.loyalDeal, "next"):
             guard let item = e.item else { return }
             sell(item)
@@ -602,7 +615,7 @@ extension ShowSession {
             note = e.honest ? "\(v.name) kept it raw. Later, a friend graded the same card for a 10." : "\(v.name) thanked you for the honest answer."
         case (.shouldIGrade, "buy"):
             guard let goods = e.goods, let print = e.print else { return }
-            let price = Self.round(e.market * Balance.sceneBuyRaw)
+            let price = Money.dealRound(e.market * Balance.sceneBuyRaw)
             guard store.canAfford(price) else {
                 note = "You do not have \(money(price))."
                 return

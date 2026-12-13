@@ -100,7 +100,7 @@ extension ShowSession {
                 ask = base * Double.random(in: askRange) * (1 - level.priceBonus)
                 floor = min(ask, base * Double.random(in: floorRange) * (1 - level.priceBonus))
             }
-            var item = VendorItem(goods: goods, price: max(1, Self.round(ask)), market: trueMarket)
+            var item = VendorItem(goods: goods, price: Money.dealRound(ask), market: trueMarket)
             item.rollFake(source: source, tired: store.eyeFactor)
             items.append(StashItem(item: item, floor: floor, pc: pc))
         }
@@ -120,7 +120,7 @@ extension ShowSession {
 
     /// The seller's asking price for these stash items.
     func stashAsk(_ v: Visitor, _ ids: Set<UUID>) -> Double {
-        v.stash.filter { ids.contains($0.id) }.reduce(0) { $0 + $1.item.price }
+        Money.dealRound(v.stash.filter { ids.contains($0.id) }.reduce(0) { $0 + $1.item.price })
     }
 
     /// The market of these stash items, with the PC premium on PC items.
@@ -141,7 +141,7 @@ extension ShowSession {
             note = "You do not have \(money(price))."
             return
         }
-        let floor = items.reduce(0) { $0 + $1.floor }
+        let floor = Money.dealRoundUp(items.reduce(0) { $0 + $1.floor })
         let ask = stashAsk(v, ids)
         let market = stashMarket(v, ids)
         if price >= floor - 0.001 {
@@ -158,7 +158,7 @@ extension ShowSession {
             return
         }
         v.stashPatience -= 1
-        let counter = Self.round(max(floor, floor + (ask - floor) * Double.random(in: 0.2...0.5)))
+        let counter = max(floor, min(ask, Money.dealRound(floor + (ask - floor) * Double.random(in: 0.2...0.5))))
         v.stashCounter = counter
         v.stashCounterFor = ids
         v.line = "\(Haggle.tell(market > 0 ? abs(price - floor) / market : 1)) For \(items.count == 1 ? "that" : "those"), I'd do \(money(counter))."

@@ -98,7 +98,22 @@ struct TableStage: View {
     private var quickShiftReady: Bool { session.current.map(session.isRoutine) ?? false }
 }
 
-/// A counter as a share of market. It snaps to 5% steps and clicks at each one.
+/// A slider over a list of round deal numbers (`Money.dealPrices`). It clicks at each one. With fewer than two numbers,
+/// there is nothing to pick and it shows no slider.
+struct DealSlider: View {
+    let prices: [Double]
+    @Binding var index: Int
+
+    var body: some View {
+        if prices.count > 1 {
+            Slider(value: Binding(get: { Double(index) }, set: { index = Int($0.rounded()) }), in: 0...Double(prices.count - 1), step: 1)
+                .padding(.vertical, -4)
+                .onChange(of: index) { _, _ in Haptics.tick(0.35) }
+        }
+    }
+}
+
+/// A counter as a price near market. It moves in round deal numbers and clicks at each one (docs/30, Round numbers).
 struct CounterSlider: View {
     let market: Double
     let offer: Double
@@ -109,20 +124,23 @@ struct CounterSlider: View {
     /// The final offer at the slider price, once for each visitor (docs/30-haggling-and-deal-reputation.md). Nil: none.
     var final: ((Double) -> Void)? = nil
     let send: (Double) -> Void
-    @State private var percent: Double = 100
+    @State private var index = 0
 
-    private var price: Double { ShowSession.round(market * percent / 100) }
+    private var prices: [Double] {
+        let all = Money.dealPrices(from: market * range.lowerBound / 100, to: market * range.upperBound / 100).filter { $0 >= 1 }
+        return all.isEmpty ? [max(1, Money.dealRound(offer))] : all
+    }
 
     var body: some View {
+        let prices = prices
+        let price = prices[min(index, prices.count - 1)]
         VStack(spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text("\(Int(percent))% of market").font(.subheadline.monospacedDigit())
+                Text("\(market > 0 ? Int((price / market * 100).rounded()) : 100)% of market").font(.subheadline.monospacedDigit())
                 Spacer()
                 Text(money(price)).font(.headline.monospaced()).contentTransition(.numericText())
             }
-            Slider(value: $percent, in: range, step: 5)
-                .padding(.vertical, -4)
-                .onChange(of: percent) { _, _ in Haptics.tick(0.35) }
+            DealSlider(prices: prices, index: $index)
             Button { withAnimation { send(price) } } label: {
                 Text("\(verb) \(money(price))").frame(maxWidth: .infinity)
             }
@@ -139,10 +157,8 @@ struct CounterSlider: View {
         .padding(10)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 10))
         .onAppear {
-            // Start one step past the offer, in the player's favor.
-            let offerPercent = market > 0 ? offer / market * 100 : 100
-            let step = (offerPercent / 5).rounded(startAbove ? .up : .down) * 5 + (startAbove ? 10 : -10)
-            percent = min(range.upperBound, max(range.lowerBound, step))
+            // Start about 10% past the offer, in the player's favor.
+            index = Money.nearest(prices, to: offer * (startAbove ? 1.1 : 0.9))
         }
     }
 }
@@ -161,12 +177,16 @@ struct TradeSlider: View {
     var body: some View {
         let cards = session.tradeCardsQuoted(visitor)
         let cash = session.tradeCash(visitor, valuing: percent)
+        let give = session.giveValue(visitor)
+        let cardsValue = session.tradeCardsValue(visitor)
+        // The cash moves in round deal numbers. The valuation follows the cash (docs/30, Round numbers).
+        let cashPrices = Money.dealPrices(from: give - cardsValue * 1.2, to: give - cardsValue * 0.5)
         let needs = store.masterSetNeeds(Set(visitor.binder.map(\.setSlug)))
         VStack(spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Their cards at \(Int(percent))%").font(.subheadline.monospacedDigit())
+                Text("Their cards at \(Int(percent.rounded()))%").font(.subheadline.monospacedDigit())
                 Spacer()
-                Text(money(cards * percent / 100)).font(.headline.monospaced()).contentTransition(.numericText())
+                Text(money(Money.dealRound(cards * percent / 100))).font(.headline.monospaced()).contentTransition(.numericText())
             }
             if visitor.binder.count > visitor.tradeCards.count || visitor.binder.count > 1 {
                 // Their binder: tap a card to add it to the trade or take it out.
@@ -220,10 +240,13 @@ struct TradeSlider: View {
                 }
                 .tint(Theme.muted)
             }
-            Slider(value: $percent, in: 50...120, step: 5)
-                .padding(.vertical, -4)
+            DealSlider(prices: cashPrices, index: Binding(
+                get: { Money.nearest(cashPrices, to: cash) },
+                set: { i in
+                    guard cashPrices.indices.contains(i), cardsValue > 0 else { return }
+                    percent = (give - cashPrices[i]) / cardsValue * 100
+                }))
                 .tint(Color(red: 0.7, green: 0.55, blue: 1))
-                .onChange(of: percent) { _, _ in Haptics.tick(0.35) }
             HStack {
                 Text(cash > 0 ? "They add \(money(cash))" : cash < 0 ? "You add \(money(-cash))" : "Straight across")
                     .font(.caption.monospacedDigit())
@@ -631,11 +654,11 @@ struct PackageOfferSheet: View {
                         HStack {
                             Text(money(cash)).font(.title3.monospaced())
                             Spacer()
-                            Stepper("", value: $cash, in: 0...max(0, visitor.offer * 2), step: cashStep).labelsHidden()
+                            Stepper("", onIncrement: { cash = min(Money.dealUp(cash), max(0, visitor.offer * 2)) }, onDecrement: { cash = Money.dealDown(cash) }).labelsHidden()
                         }
                         HStack {
                             ForEach([0.0, 0.25, 0.5, 1.0], id: \.self) { share in
-                                Button(share == 0 ? "None" : "\(Int(share * 100))%") { cash = (visitor.offer * share).rounded() }
+                                Button(share == 0 ? "None" : "\(Int(share * 100))%") { cash = Money.dealRound(visitor.offer * share) }
                                     .buttonStyle(PillStyle())
                             }
                         }
@@ -688,7 +711,4 @@ struct PackageOfferSheet: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
         }
     }
-
-    /// The cash step: $1 under $50, $5 under $500, else $25.
-    private var cashStep: Double { visitor.offer < 50 ? 1 : visitor.offer < 500 ? 5 : 25 }
 }

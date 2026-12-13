@@ -31,7 +31,8 @@ struct StashPanel: View {
         let chosen = picked.intersection(Set(visitor.stash.map(\.id)))
         let ask = session.stashAsk(visitor, chosen)
         let market = session.stashMarket(visitor, chosen)
-        let price = ShowSession.round(market * percent / 100)
+        let prices = Money.dealPrices(from: market * 0.3, to: market * 1.3).filter { $0 >= 1 }
+        let price = prices.isEmpty ? max(1, Money.dealRound(market)) : prices[Money.nearest(prices, to: market * percent / 100)]
         let counter = visitor.stashCounterFor == chosen ? visitor.stashCounter : nil
         return VStack(alignment: .leading, spacing: 6) {
             Text("THEIR STASH ·\u{00A0}TAP TO PICK").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
@@ -63,13 +64,13 @@ struct StashPanel: View {
             }
             if !chosen.isEmpty {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("\(Int(percent))% of market").font(.subheadline.monospacedDigit())
+                    Text("\(market > 0 ? Int((price / market * 100).rounded()) : 100)% of market").font(.subheadline.monospacedDigit())
                     Spacer()
                     Text(money(price)).font(.headline.monospaced()).contentTransition(.numericText())
                 }
-                Slider(value: $percent, in: 30...130, step: 5)
-                    .padding(.vertical, -4)
-                    .onChange(of: percent) { _, _ in Haptics.tick(0.35) }
+                DealSlider(prices: prices, index: Binding(
+                    get: { Money.nearest(prices, to: price) },
+                    set: { i in if prices.indices.contains(i), market > 0 { percent = prices[i] / market * 100 } }))
                 if session.canPayCredit {
                     Toggle("Pay in store credit ·\u{00A0}\(money(store.storeCreditOffer(cash: price)))", isOn: $credit)
                         .font(.caption)

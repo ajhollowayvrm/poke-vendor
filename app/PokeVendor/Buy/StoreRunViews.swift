@@ -697,8 +697,8 @@ struct ShopEncounterBox: View {
     @ViewBuilder private func buttons(_ e: ShopEncounter) -> some View {
         switch e.kind {
         case .kidWithHit:
-            let fair = ShowSession.round(e.market * Balance.kidFairShare)
-            let low = max(1, ShowSession.round(e.market * Balance.kidLowballShare))
+            let fair = Money.dealRound(e.market * Balance.kidFairShare)
+            let low = max(1, Money.dealRound(e.market * Balance.kidLowballShare))
             VStack(spacing: 6) {
                 HStack(spacing: 8) {
                     choice("Tell them the value", tint: Theme.green) { store.tellKidValue(e) }

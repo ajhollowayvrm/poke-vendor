@@ -76,7 +76,7 @@ struct CounterEventPanel: View {
     @ViewBuilder private var specialOrder: some View {
         if let print = event.print {
             cardRow(.single(print, slug: event.slug, condition: .packFresh()), market: event.market)
-            let deposit = ShowSession.round(event.price * Balance.specialOrderDeposit)
+            let deposit = Money.dealRound(event.price * Balance.specialOrderDeposit)
             wide("Take the order ·\u{00A0}\(money(deposit)) deposit", primary: true) { session.takeSpecialOrder() }
             hint("Find the card in \(Balance.specialOrderDays) days: buy it anywhere, and keep it in Inventory or in the store. At the end of a day, the store sells it to them for \(money(event.price)). If you miss the day, you refund the deposit, and they leave a bad review.")
             pass("I can't get it")
@@ -96,7 +96,7 @@ struct CounterEventPanel: View {
     @ViewBuilder private var hold: some View {
         if let item = event.item {
             ItemLine(item: item)
-            let deposit = ShowSession.round(event.price * Balance.holdDeposit)
+            let deposit = Money.dealRound(event.price * Balance.holdDeposit)
             wide("Hold it ·\u{00A0}\(money(deposit)) now", primary: true) { session.holdItem() }
             hint("The item leaves the shelf for up to \(Balance.holdDays) days. If they come back, they pay the rest. If they do not, you keep the deposit, and the item goes back on sale.")
             pass("Full price only")
@@ -193,7 +193,7 @@ struct CounterEventPanel: View {
                     Button { withAnimation { session.answerTradeIn(rate: rate) } } label: {
                         VStack(spacing: 2) {
                             Text("\(Int(rate * 100))%").font(.subheadline.weight(.semibold))
-                            Text(money(ShowSession.round(event.cardsMarket * rate))).font(.caption2.monospaced())
+                            Text(money(Money.dealRound(event.cardsMarket * rate))).font(.caption2.monospaced())
                         }
                         .frame(maxWidth: .infinity)
                     }

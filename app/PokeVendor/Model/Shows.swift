@@ -1199,7 +1199,7 @@ final class ShowSession {
             // The cheap tests come first: `isInPrint` and `isHot` read the market, and the catalog is large.
             let pool = SetLibrary.catalog.filter { $0.msrp != nil && !$0.isStoreExclusive && Balance.bigStoreKinds.contains($0.kind) && $0.isInPrint && $0.isHot() }
             let items = pool.shuffled().prefix(Int.random(in: Balance.rivalTableItems)).map {
-                VendorItem(goods: .sealed($0), price: ShowSession.round(Quotes.dealerPrice(Quotes.dealerQuote(of: $0), dealer: id.uuidString, id: $0.id) * Balance.rivalTablePrice),
+                VendorItem(goods: .sealed($0), price: Money.dealRound(Quotes.dealerPrice(Quotes.dealerQuote(of: $0), dealer: id.uuidString, id: $0.id) * Balance.rivalTablePrice),
                            market: $0.market)
             }
             var table = Vendor(name: "\(rival.name) (rival)", kind: .sealedDealer, items: Array(items))
@@ -1241,14 +1241,14 @@ final class ShowSession {
             let source = self.vendors[i].rivalID != nil ? FakeSource.plug
                                                        : store.fakeSource(contact: self.vendors[i].contactID, fallback: venue.fakeSource)
             for j in self.vendors[i].items.indices {
-                if bonus > 0 { self.vendors[i].items[j].price = Self.round(self.vendors[i].items[j].price * (1 - bonus)) }
+                if bonus > 0 { self.vendors[i].items[j].price = Money.dealRound(self.vendors[i].items[j].price * (1 - bonus)) }
                 self.vendors[i].items[j].rollFake(source: source, tired: store.eyeFactor)
             }
             // Reputation Trusted and up: a recurring vendor gives the player a first look at the best stock (docs/04).
             if venue.isShow, self.vendors[i].contactID != nil, store.reputationTier >= 2 {
                 for j in self.vendors[i].items.indices.filter({ self.vendors[i].items[$0].caseUnits == nil }).prefix(Balance.firstLookItems) {
                     self.vendors[i].items[j].firstLook = true
-                    self.vendors[i].items[j].price = Self.round(self.vendors[i].items[j].price * 0.95)
+                    self.vendors[i].items[j].price = Money.dealRound(self.vendors[i].items[j].price * 0.95)
                 }
             }
         }
@@ -1826,6 +1826,7 @@ final class ShowSession {
             strangerReputation(&visitor)
         }
         if let bringer { visitor.line = "\(bringer.name) told me about your \(venue.kind == .store ? "store" : "table"). " + visitor.line }
+        roundLimit(&visitor)
         rollGoodsFake(&visitor)
         maybeStraightBuy(&visitor)
         visitor.firstOffer = visitor.intent == .trade ? openingValuation(visitor) : visitor.offer
@@ -1835,6 +1836,16 @@ final class ShowSession {
             visitor.line = "Aren't you the one from that thread? " + visitor.line
         }
         return visitor
+    }
+
+    /// The hidden limit of a buyer or a seller is a round number too, so a counter at a number on the screen never misses
+    /// the limit by a few cents, and the reply "my best is" is a number that the player can pick.
+    func roundLimit(_ v: inout Visitor) {
+        switch v.intent {
+        case .buy: v.limit = max(Money.dealRound(v.limit), v.offer)
+        case .sell: v.limit = min(Money.dealRound(v.limit), v.offer)
+        case .trade: break
+        }
     }
 
     /// What a seller brings can be a fake. A contact carries less risk than a stranger.
@@ -1870,11 +1881,11 @@ final class ShowSession {
             v.cashLimit *= 1 + lvl.priceBonus
         case .sell:
             v.limit *= 1 - lvl.priceBonus
-            v.offer = Self.round(max(v.limit, v.offer * (1 - lvl.priceBonus)))
+            v.offer = Money.dealRound(max(v.limit, v.offer * (1 - lvl.priceBonus)))
         }
         if lvl.rank >= StandingLevel.trusted.rank, Double.random(in: 0..<1) < 0.4, let (goods, market) = store.findForPlayer(c),
            store.isWanted(goods) {
-            let price = Self.round(market * (1 - lvl.priceBonus))
+            let price = Money.dealRound(market * (1 - lvl.priceBonus))
             v = Visitor(type: .collector, name: c.name, intent: .sell, item: nil, limit: price * 0.95, offer: price,
                         patience: 2, line: "I found the \(VendorItem(goods: goods, price: price, market: market).name) you were after. It's yours for \(money(price)).",
                         goods: goods, goodsMarket: market, contactID: id)
@@ -1964,7 +1975,7 @@ final class ShowSession {
         }
         if type == .vintageFan { line = "I've been hunting for one of these. " + line }
         if let rival, !item.pc, rivalItems.contains(item.id) {
-            let theirs = Self.round(asking(item) * (1 - Balance.rivalUndercut))
+            let theirs = Money.dealRound(asking(item) * (1 - Balance.rivalUndercut))
             if top > theirs {
                 top = theirs
                 line = "\(rival.name) has this two tables down for \(money(theirs)). " + line
@@ -1992,9 +2003,10 @@ final class ShowSession {
         }
         if let extra { top += extra.market * top / max(item.market, 0.25) }
         let ask = asking(item) + (extra.map(asking) ?? 0)
-        var offer = max(0.25, Self.round(min(ask, top * Double.random(in: 0.72...0.9))))
+        // A round number, and never over the asking price: a buyer at the price pays the sticker.
+        var offer = min(ask, max(1, Money.dealRound(min(ask, top * Double.random(in: 0.72...0.9)))))
         // A price sticker anchors the buyer: the opening offer moves toward the asking price, but not over the top.
-        if stickered, offer < ask { offer = Self.round(min(ask, top, offer + (ask - offer) * Balance.stickerOfferPull)) }
+        if stickered, offer < ask { offer = min(ask, max(1, Money.dealRound(min(ask, top, offer + (ask - offer) * Balance.stickerOfferPull)))) }
         // A PC item never goes under its PC price, so the buyer opens there.
         if item.pc { offer = ask }
         let pair = extra.map { "I'd take both, the \(item.name) and the \($0.name). " } ?? ""
@@ -2097,7 +2109,7 @@ final class ShowSession {
         if left > 4, Bool.random(), let second = tradeCard(max: left) { cards.append(second) }
         guard !cards.isEmpty else { return nil }
         let value = cards.reduce(0) { $0 + $1.market }
-        let cash = value < target && Bool.random() ? Self.round(target - value) : 0
+        let cash = value < target && Bool.random() ? Money.dealRound(target - value) : 0
         let names = cards.map(\.print.name).joined(separator: " and ")
         var v = Visitor(type: .trader, name: Self.names.randomElement() ?? "A trader", intent: .trade, item: item,
                         limit: item.dealMarket * Double.random(in: 1.0...1.1), offer: 0, patience: 1,
@@ -2130,7 +2142,7 @@ final class ShowSession {
         }
         guard let (goods, market) = picked else { return nil }
         let (askRange, floorRange) = Self.sellerRanges(type)
-        let ask = max(1, Self.round(market * Double.random(in: askRange)))
+        let ask = max(1, Money.dealRound(market * Double.random(in: askRange)))
         let bottom = min(ask, market * Double.random(in: floorRange))
         let name = VendorItem(goods: goods, price: ask, market: market).name
         let line: String = switch type {
@@ -2405,7 +2417,7 @@ final class ShowSession {
     }
 
     /// Half of the full price, for the side that wins as the buyer.
-    func flipHalf(_ full: Double) -> Double { max(0.25, Self.round(full / 2)) }
+    func flipHalf(_ full: Double) -> Double { min(full, max(1, Money.dealRound(full / 2))) }
 
     /// Some visitors ask to flip for it. A buyer flips at the player's price, a seller at their own price. They ask
     /// only when the flip is worth it to them on average: the average cost of a flip is 75% of the full price.
@@ -2484,7 +2496,7 @@ final class ShowSession {
     // MARK: Fair dealing
 
     /// The fair price for a naive seller's item: 90% of market.
-    func fairPrice(_ v: Visitor) -> Double { Self.round(v.goodsMarket * 0.9) }
+    func fairPrice(_ v: Visitor) -> Double { max(1, Money.dealRound(v.goodsMarket * 0.9)) }
 
     /// Tells a naive seller what the item is worth and pays fair. It costs money now. The seller is grateful, gives
     /// their number, and word gets around.
@@ -2515,7 +2527,7 @@ final class ShowSession {
     /// About 1 time in 3 the seller finds out later, and the player's reputation takes the hit.
     func lieAboutValue() {
         guard let v = current, v.intent == .sell, let goods = v.goods else { return }
-        let price = max(1, Self.round(v.offer * 0.5))
+        let price = max(1, Money.dealRound(v.offer * 0.5))
         guard store.canAfford(price) else { return }
         buyGoods(goods, price: price, from: v.name, fake: v.goodsFake, looksOff: v.goodsLooksOff,
                  contentsKey: v.id.uuidString)
@@ -2552,7 +2564,7 @@ final class ShowSession {
                 return
             }
             v.fairRefusals += 1
-            v.offer = Self.round(v.limit)
+            v.offer = Money.dealRound(v.limit)
             v.line = "\(Haggle.tell(gap)) That's fair, but my best is \(money(v.offer))."
             setCurrent(v)
             spend(3)
@@ -2565,7 +2577,7 @@ final class ShowSession {
         v.patience -= 1
         // A tired player haggles worse: the other side moves less (docs/16, Late nights).
         let moved = v.offer + (v.limit - v.offer) * Double.random(in: 0.5...0.9) * store.tiredFactor
-        v.offer = Self.round(v.intent == .sell ? max(v.limit, moved) : min(v.limit, moved))
+        v.offer = Money.dealRound(v.intent == .sell ? max(v.limit, moved) : min(v.limit, moved))
         v.line = Haggle.tell(gap) + " " + (v.intent == .sell ? "I could do \(money(v.offer)). That's as low as I go." : "Hmm. I can go to \(money(v.offer)). That's about my limit.")
         setCurrent(v)
         spend(3)
@@ -2681,9 +2693,9 @@ final class ShowSession {
         if extra.contains(id) { extra.removeAll { $0 == id } } else { extra.append(id) }
         v.extraGive = extra
         let wanted = giveValue(v) - tradeCardsValue(v) * v.firstOffer / 100
-        let most = Self.roundDown(v.cashLimit)
-        v.tradeCash = min(most, Self.round(wanted))
-        v.line = Self.round(wanted) > most + 0.001 ? "That's a lot. I can add \(money(v.tradeCash)) at most."
+        let most = Money.dealRoundDown(v.cashLimit)
+        v.tradeCash = min(most, Money.dealRound(wanted))
+        v.line = Money.dealRound(wanted) > most + 0.001 ? "That's a lot. I can add \(money(v.tradeCash)) at most."
             : v.tradeCash >= 0 ? "Sure. Then I add \(money(v.tradeCash))." : "Sure. Then you add \(money(-v.tradeCash))."
         setCurrent(v)
     }
@@ -2701,8 +2713,8 @@ final class ShowSession {
             v.tradeCards.append(card)
         }
         let cards = tradeCardsValue(v)
-        let wanted = Self.round(giveValue(v) - cards * valuation / 100)
-        let most = Self.roundDown(v.cashLimit)
+        let wanted = Money.dealRound(giveValue(v) - cards * valuation / 100)
+        let most = Money.dealRoundDown(v.cashLimit)
         v.tradeCash = min(most, wanted)
         v.line = wanted > most + 0.001 ? "Sure, but I don't have that much on me. I can add \(money(v.tradeCash)) at most."
             : v.tradeCash >= 0 ? "Sure. Then I add \(money(v.tradeCash))." : "Sure. Then you add \(money(-v.tradeCash))."
@@ -2767,7 +2779,7 @@ final class ShowSession {
         guard var v = current, v.intent == .sell, let goods = v.goods else { return }
         let items = table.filter { ids.contains($0.id) && !store.isChallengeItem($0.id) }
         let itemIDs = Set(items.map(\.id))
-        let cash = max(0, Self.round(cash))
+        let cash = max(0, Money.dealRound(cash))
         guard !items.isEmpty else {
             // A P&L challenge item cannot go in a package. With no other item, it is a cash counter.
             if !ids.isEmpty && cash <= 0 { note = "A challenge item cannot go in a trade."; return }
@@ -2822,7 +2834,7 @@ final class ShowSession {
                 return
             }
             v.fairRefusals += 1
-            v.offer = Self.round(v.limit)
+            v.offer = Money.dealRound(v.limit)
             v.line = "\(Haggle.tell(gap)) That's fair, but I need \(money(v.offer)) in value for it."
             setCurrent(v)
             spend(3)
@@ -2835,7 +2847,7 @@ final class ShowSession {
         v.patience -= 1
         // The seller's ask moves toward their lowest price, as with a cash counter.
         let moved = v.offer + (v.limit - v.offer) * Double.random(in: 0.5...0.9) * store.tiredFactor
-        v.offer = Self.round(max(v.limit, moved))
+        v.offer = Money.dealRound(max(v.limit, moved))
         v.line = "\(Haggle.tell(gap)) Add a bit more. I could do \(money(v.offer)) in value."
         setCurrent(v)
         spend(3)
@@ -2884,7 +2896,7 @@ final class ShowSession {
     /// Positive: the trader adds cash. Negative: the player adds cash.
     func tradeCash(_ v: Visitor, valuing percent: Double) -> Double {
         guard v.item != nil else { return 0 }
-        return Self.round(giveValue(v) - tradeCardsValue(v) * percent / 100)
+        return Money.dealRound(giveValue(v) - tradeCardsValue(v) * percent / 100)
     }
 
     /// The player sets a value on the trader's cards, and the cash follows. The trader takes it when the real
@@ -2898,7 +2910,7 @@ final class ShowSession {
         let gap = abs(percent - v.minValuation) / 100
         if percent >= v.minValuation - 0.001 {
             // Compare in the rounded steps that the player sees, so the line never says "$81 … $81".
-            let most = Self.roundDown(v.cashLimit)
+            let most = Money.dealRoundDown(v.cashLimit)
             if cash > most + 0.001 {
                 // The counter is the cards plus all the cash the trader carries. The offer shows it, and Accept takes it.
                 v.tradeCash = most
@@ -3215,7 +3227,7 @@ final class ShowSession {
         // A vendor who knows the player says yes more often.
         let yes = Double.random(in: 0..<1) < vendor.kind.dealChance + 0.1 * Double(store.level(vendor.contactID).rank)
         vendors[v].items[i].askedForDeal = true
-        if yes { vendors[v].items[i].price = Self.round(item.price * 0.9) }
+        if yes { vendors[v].items[i].price = Money.dealRound(item.price * 0.9) }
         note = yes ? "\(vendor.name) took 10% off." : "\(vendor.name) said the price is firm."
         spend(2)
     }
@@ -3245,7 +3257,7 @@ final class ShowSession {
         let market = mine.reduce(0) { $0 + $1.market }
         quote.rate = market > 0 ? quote.giveValue / market : 0
         let difference = quote.getValue - quote.giveValue
-        quote.cash = difference > 0 ? Self.round(difference) : -Self.round(-difference * Balance.vendorTradeCashFactor)
+        quote.cash = difference > 0 ? Money.dealRound(difference) : -Money.dealRound(-difference * Balance.vendorTradeCashFactor)
         if !vendor.kind.trades {
             quote.problem = "\(vendor.name) does not trade."
         } else if theirs.isEmpty {
@@ -3350,7 +3362,7 @@ final class ShowSession {
         let mine = sellStock(at: vendor).filter { give.contains($0.id) }
         var quote = VendorSellQuote()
         quote.value = mine.reduce(0) { $0 + sellValue($1) }
-        quote.asked = Self.round(quote.value * rate)
+        quote.asked = Money.dealRound(quote.value * rate)
         if !vendor.kind.buysForCash {
             quote.problem = "\(vendor.name) does not buy for cash."
         } else if (vendor.sellOffers ?? 0) >= Balance.sellOffersPerDay {
@@ -3389,11 +3401,12 @@ final class ShowSession {
             return .refused
         }
         let top = sellTopTotal(mine, at: vendors[v])
-        if quote.value * rate <= top + 0.001 {
+        // The vendor says a round number. An ask at or under it sells at the ask.
+        let counter = Money.dealRound(top)
+        if quote.asked <= counter + 0.001 {
             completeSell(mine, total: quote.asked, at: vendors[v])
             return .sold(quote.asked)
         }
-        let counter = Self.round(top)
         // A counter is a short talk, like a refusal.
         spend(3)
         note = "\(vendor.name) counters with \(money(counter))."
@@ -3407,7 +3420,7 @@ final class ShowSession {
         let mine = sellStock(at: vendors[v]).filter { give.contains($0.id) }
         guard !mine.isEmpty, mine.count == give.count else { return false }
         // The same rules as the offer: the $5 minimum for each item and the cash limit for the total.
-        let total = Self.round(sellTopTotal(mine, at: vendors[v]))
+        let total = Money.dealRound(sellTopTotal(mine, at: vendors[v]))
         guard !mine.contains(where: { sellValue($0) < Balance.tradeMinItem }),
               total <= vendors[v].kind.sellCashCap + 0.001 else { return false }
         completeSell(mine, total: total, at: vendors[v])

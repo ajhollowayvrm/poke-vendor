@@ -86,7 +86,7 @@ extension GameStore {
     var storeCreditOwed: Double { data.cardStore?.source.creditOwed ?? 0 }
 
     /// The credit for a cash offer.
-    func storeCreditOffer(cash: Double) -> Double { ShowSession.round(cash * Balance.creditBonus) }
+    func storeCreditOffer(cash: Double) -> Double { Money.dealRound(cash * Balance.creditBonus) }
 
     /// A seller takes credit. The store owes it from now on.
     func addStoreCredit(_ amount: Double) {

@@ -427,7 +427,7 @@ enum VendorFloor {
     private static func price(_ market: Double, _ kind: VendorKind, quote: Double? = nil) -> Double {
         var base = market
         if Balance.quotesOn, let quote { base = Quotes.dealerPrice(quote, noise: Double.random(in: -1...1)) }
-        return ShowSession.round(max(0.5, base * Double.random(in: kind.priceRange)))
+        return Money.dealRound(max(0.5, base * Double.random(in: kind.priceRange)))
     }
 
     /// The lot at a garage sale or an estate sale: mostly old singles, some worn, and now and then old sealed
@@ -439,7 +439,7 @@ enum VendorFloor {
         for _ in 0..<count {
             let pool = Double.random(in: 0..<1) < 0.7 ? old : Balance.modernSets
             if var item = single(from: pool, minMarket: kind == .estateSale ? 2 : 1, kind: kind, vintage: true) {
-                item.price = ShowSession.round(max(0.5, item.price * priceFactor))
+                item.price = Money.dealRound(max(0.5, item.price * priceFactor))
                 items.append(item)
             }
         }
@@ -448,7 +448,7 @@ enum VendorFloor {
             // A garage sale does not hold a vintage booster box. The cap keeps the finds believable.
             let cap = kind == .estateSale ? Balance.estateSealedCap : Balance.garageSealedCap
             if var item = sealed(from: sealedPool(vintage: 0.5, older: 0.5), kind: kind, maxMarket: cap) {
-                item.price = ShowSession.round(max(1, item.price * priceFactor))
+                item.price = Money.dealRound(max(1, item.price * priceFactor))
                 items.append(item)
             }
         }

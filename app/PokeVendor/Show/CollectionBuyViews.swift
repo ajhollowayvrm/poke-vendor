@@ -41,7 +41,8 @@ struct CollectionPanel: View {
             let market = session.collectionSeen(visitor, target)
             let ask = session.collectionAsk(visitor, target)
             let counter = target != nil && visitor.stashCounterFor == chosen ? visitor.stashCounter : nil
-            let price = ShowSession.round(market * percent / 100)
+            let prices = Money.dealPrices(from: market * 0.2, to: market * 1.1).filter { $0 >= 1 }
+            let price = prices.isEmpty ? max(1, Money.dealRound(market)) : prices[Money.nearest(prices, to: market * percent / 100)]
             VStack(alignment: .leading, spacing: 8) {
                 Text("THE COLLECTION ·\u{00A0}TAP TO CHERRY-PICK").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
                 let needs = store.masterSetNeeds(Set(lot.pieces.compactMap(\.goods.cardSlug)))
@@ -62,13 +63,13 @@ struct CollectionPanel: View {
                     Text("worth \(money(market))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
                 HStack(alignment: .firstTextBaseline) {
-                    Text("\(Int(percent))% of worth").font(.subheadline.monospacedDigit())
+                    Text("\(market > 0 ? Int((price / market * 100).rounded()) : 100)% of worth").font(.subheadline.monospacedDigit())
                     Spacer()
                     Text(money(price)).font(.headline.monospaced()).contentTransition(.numericText())
                 }
-                Slider(value: $percent, in: 20...110, step: 5)
-                    .padding(.vertical, -4)
-                    .onChange(of: percent) { _, _ in Haptics.tick(0.35) }
+                DealSlider(prices: prices, index: Binding(
+                    get: { Money.nearest(prices, to: price) },
+                    set: { i in if prices.indices.contains(i), market > 0 { percent = prices[i] / market * 100 } }))
                 if session.canPayCredit {
                     Toggle("Pay in store credit ·\u{00A0}\(money(store.storeCreditOffer(cash: price)))", isOn: $credit)
                         .font(.caption)
@@ -103,7 +104,7 @@ struct CollectionPanel: View {
             .onAppear {
                 // Start one step under the seller's price for all of it.
                 let worth = session.collectionSeen(visitor, nil)
-                if worth > 0 { percent = min(110, max(20, ((visitor.offer / worth * 100) / 5).rounded(.down) * 5 - 5)) }
+                if worth > 0 { percent = min(110, max(20, visitor.offer / worth * 100 * 0.95)) }
             }
             .sheet(isPresented: $trading) {
                 CollectionTradeSheet(session: session, visitor: visitor, picked: target)
@@ -161,6 +162,11 @@ struct CollectionTradeSheet: View {
     @State private var give: Set<UUID> = []
     @State private var cash: Double = 0
 
+    /// The seller gives no change: the cash goes up to the part of the ask that the items do not cover.
+    private var cashCap: Double {
+        Money.dealRoundUp(max(0, session.collectionAsk(visitor, picked) - session.tradeValue(session.table.filter { give.contains($0.id) })))
+    }
+
     var body: some View {
         let items = session.table.filter { give.contains($0.id) }
         let value = session.tradeValue(items) + cash
@@ -195,11 +201,11 @@ struct CollectionTradeSheet: View {
                         Text(money(cash)).font(.title3.monospaced())
                         Spacer()
                         // The seller gives no change: the cash goes up to the part of the ask that the items do not cover.
-                        Stepper("", value: $cash, in: 0...max(0, (ask - session.tradeValue(items)).rounded(.up)), step: ask < 100 ? 5 : ask < 1000 ? 25 : 100).labelsHidden()
+                        Stepper("", onIncrement: { cash = min(Money.dealUp(cash), cashCap) }, onDecrement: { cash = Money.dealDown(cash) }).labelsHidden()
                     }
                     HStack {
                         ForEach([0.0, 0.25, 0.5], id: \.self) { share in
-                            Button(share == 0 ? "None" : "\(Int(share * 100))% of ask") { cash = min((ask * share).rounded(), max(0, (ask - session.tradeValue(items)).rounded(.up))) }
+                            Button(share == 0 ? "None" : "\(Int(share * 100))% of ask") { cash = min(Money.dealRound(ask * share), cashCap) }
                                 .buttonStyle(PillStyle())
                         }
                     }

@@ -100,6 +100,7 @@ final class GameTests {
         timed("editAnyTime", editAnyTime)
         timed("whatnotUse", whatnotUse)
         timed("tradeCashCap", tradeCashCap)
+        timed("roundDeals", roundDeals)
         timed("savedPrints", savedPrints)
         timed("promoFinishes", promoFinishes)
         timed("costOfLiving", costOfLiving)
@@ -3045,6 +3046,106 @@ final class GameTests {
         check(ShowSession.round(81.48) > ShowSession.roundDown(80.9), "trade cash: a need over the cap rounds to the cap")
     }
 
+    /// Round deal numbers (docs/30, Round numbers): the steps at the edges, round offers and counters, round trade cash,
+    /// and the cash that moves is the number on the screen.
+    private func roundDeals() {
+        let edges: [(Double, Double)] = [(19.49, 19), (19.5, 20), (20, 20), (22.4, 20), (22.5, 25), (97.5, 100), (100, 100),
+                                         (104.99, 100), (105, 110), (0.3, 0), (0, 0), (-97.5, -100)]
+        for (input, want) in edges {
+            check(Money.dealRound(input) == want, "round deals: dealRound(\(input)) was \(Money.dealRound(input)), not \(want)")
+        }
+        check(Money.dealRoundDown(104.99) == 100 && Money.dealRoundDown(19.99) == 19 && Money.dealRoundDown(99.99) == 95
+              && Money.dealRoundUp(100.01) == 110 && Money.dealRoundUp(19.01) == 20 && Money.dealRoundUp(95) == 95,
+              "round deals: dealRoundDown or dealRoundUp is wrong")
+        check(Money.dealUp(19) == 20 && Money.dealUp(95) == 100 && Money.dealUp(100) == 110 && Money.dealDown(100) == 95
+              && Money.dealDown(20) == 19 && Money.dealDown(110) == 100 && Money.dealDown(1) == 0,
+              "round deals: dealUp or dealDown is wrong")
+        let steps = Money.dealPrices(from: 17.3, to: 112)
+        check(steps == [18, 19, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 110],
+              "round deals: the slider numbers are wrong \(steps)")
+        check(Money.dealPrices(from: -12.3, to: 3) == [-12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3],
+              "round deals: the slider numbers over zero are wrong")
+        func round(_ x: Double) -> Bool { abs(Money.dealRound(x) - x) < 0.0001 }
+
+        fresh()
+        let slug = "prismatic-evolutions"
+        let prints = SetLibrary.set(slug).prints.filter { ($0.market ?? 0) > 10 && ($0.market ?? 0) < 60 }
+        guard prints.count >= 4 else { return check(false, "round deals: no cards") }
+        for p in prints.prefix(3) { store.addTestCard(p, slug: slug) }
+        let venue = Venue(kind: .show, name: "Test show", open: 10, close: 16, hours: 6, visitorsMean: 12, hasFloor: false, hasTable: true)
+        let session = ShowSession(venue: venue, store: store, vendors: [], regulars: [])
+        let items = session.loadItems
+        for item in items where !session.bring.contains(item.id) { session.toggleBring(item, items: items) }
+        session.openTable()
+
+        // An offer at a show is a round number, or the sticker price of the player.
+        var seen = 0
+        for _ in 0..<40 {
+            session.nextVisitor()
+            guard let v = session.visitor else { break }
+            seen += 1
+            if v.intent == .buy, v.collection == nil {
+                check(round(v.offer) || abs(v.offer - session.askingTotal(v)) < 0.001, "round deals: a buyer offer is not round: \(v.offer)")
+                check(v.straight || round(v.limit), "round deals: a buyer limit is not round: \(v.limit)")
+            }
+            if v.intent == .sell, v.event == nil, v.advice == nil {
+                check(round(v.offer) && round(v.limit), "round deals: a seller price is not round: \(v.offer), \(v.limit)")
+            }
+            if v.intent == .trade { check(round(v.tradeCash), "round deals: the cash of a trader offer is not round: \(v.tradeCash)") }
+        }
+        check(seen > 3, "round deals: the show sent only \(seen) visitors")
+        for kind in ["seller", "seller", "seller", "trader", "trader", "collection"] {
+            session.debugVisitor(kind)
+            guard let v = session.visitor else { continue }
+            if v.intent == .trade { check(round(v.tradeCash), "round deals: trader cash \(v.tradeCash)") }
+            if v.intent == .sell { check(round(v.offer), "round deals: \(kind) price \(v.offer)") }
+        }
+
+        // A counter is round, and the cash that leaves is the number on the screen.
+        let print = prints[3]
+        let goods = VendorGoods.single(print, slug: slug, condition: .packFresh())
+        var seller = Visitor(type: .dealer, name: "Seller", intent: .sell, item: nil, limit: 60, offer: 90, patience: 2, line: "",
+                             goods: goods, goodsMarket: 100)
+        seller.firstOffer = 90
+        session.testSeat(seller)
+        session.counter(40)
+        if let reply = session.current {
+            check(round(reply.offer) && reply.offer >= 60 && reply.offer <= 90, "round deals: the seller counter is not round: \(reply.offer)")
+        } else { check(false, "round deals: the seller left") }
+        var buyer = Visitor(type: .collector, name: "Buyer", intent: .buy, item: session.table.first, limit: 120, offer: 80, patience: 2, line: "")
+        buyer.firstOffer = 80
+        session.testSeat(buyer)
+        session.counter(150)
+        if let reply = session.current {
+            check(round(reply.offer) && reply.offer >= 80 && reply.offer <= 120, "round deals: the buyer counter is not round: \(reply.offer)")
+        } else { check(false, "round deals: the buyer left") }
+        var buy = seller
+        buy.patience = 2
+        session.testSeat(buy)
+        let cashBefore = store.personalCash
+        session.counter(60)
+        check(abs(cashBefore - store.personalCash - 60) < 0.001, "round deals: the cash paid was not the \(60) on the screen: \(cashBefore - store.personalCash)")
+
+        // Trade cash is round at every valuation, and the trade moves exactly that cash.
+        session.openTable()
+        guard let wanted = session.table.first else { return check(false, "round deals: the table is empty") }
+        let listing = FloorListing(print: prints[2], setSlug: slug, condition: .packFresh(), price: prints[2].market ?? 20)
+        var trader = Visitor(type: .collector, name: "Trader", intent: .trade, item: wanted, limit: 0, offer: 0, patience: 3, line: "")
+        trader.tradeCards = [listing]
+        trader.binder = [listing]
+        trader.firstOffer = 80
+        trader.minValuation = 50
+        trader.cashLimit = 10_000
+        session.testSeat(trader)
+        for percent in stride(from: 50.0, through: 120, by: 3) {
+            check(round(session.tradeCash(trader, valuing: percent)), "round deals: trade cash at \(percent)% is not round: \(session.tradeCash(trader, valuing: percent))")
+        }
+        let shown = session.tradeCash(trader, valuing: 80)
+        let tradeBefore = store.personalCash
+        session.proposeTrade(valuing: 80)
+        check(abs(store.personalCash - tradeBefore - shown) < 0.001, "round deals: the trade cash moved \(store.personalCash - tradeBefore), not the \(shown) on the screen")
+    }
+
     /// A promo takes its foil from its card type, not one Cosmos for all (Rip/CardFinish.swift).
     private func promoFinishes() {
         var promos: [CardPrint] = []
@@ -4632,7 +4733,7 @@ final class GameTests {
         store.data.opportunities.append(teacher)
         let cash = store.cash
         _ = store.acceptOpportunity(teacher.id)
-        let pay = ShowSession.round(10 * Double(count) / 100)
+        let pay = Money.dealRound(10 * Double(count) / 100)
         check(count > 0 && abs(store.cash - cash - pay) < 0.01, "the bulk buyer paid \(money(store.cash - cash)) for \(count) cards, not \(money(pay))")
         check(store.data.bulk.isEmpty, "the bulk buyer left bulk behind")
 
@@ -7385,7 +7486,7 @@ final class GameTests {
         if let v = seat(.shouldIGrade), let market = v.event?.market {
             let raw = store.data.raw.count, money = store.data.cash + store.businessCash
             session.answerScene("buy")
-            let price = ShowSession.round(market * Balance.sceneBuyRaw)
+            let price = Money.dealRound(market * Balance.sceneBuyRaw)
             check(store.data.raw.count == raw + 1 && abs(money - (store.data.cash + store.businessCash) - price) < 0.01,
                   "scenes: the raw buy did not add the card for its price")
         } else { check(false, "scenes: no grading question") }
@@ -7637,8 +7738,8 @@ final class GameTests {
         let before = session.tradeCash(v, valuing: 80)
         session.toggleGiveItem(extra.id)
         guard let seated = session.current else { return check(false, "the trader left") }
-        // The cash rounds to whole dollars from $20, so two rounded amounts can be up to $1 apart (ShowSession.round).
-        check(abs(session.tradeCash(seated, valuing: 80) - before - session.extraValue(extra)) <= 1.0,
+        // The cash rounds to $5 steps from $20, so two rounded amounts can be up to $5 apart (Money.dealRound).
+        check(abs(session.tradeCash(seated, valuing: 80) - before - session.extraValue(extra)) <= 5.0,
               "the cash did not follow the extra item: before \(before), after \(session.tradeCash(seated, valuing: 80)), extra \(session.extraValue(extra)), extras \(seated.extraGive ?? []), give \(session.giveValue(seated))")
         session.proposeTrade(valuing: 80)
         check(store.card(wanted.id) == nil && store.card(extra.id) == nil, "the trade did not take both items")
@@ -10508,7 +10609,7 @@ final class GameTests {
         let over = session.offerToSell(give: [pick.id], rate: 1.0, at: dealer)
         let value = session.sellValue(pick)
         if case .counter(let total, let rate) = over {
-            check(abs(total - ShowSession.round(value * top)) < 0.01 && abs(rate - top) < 0.0001, "the counter is not at the top rate")
+            check(abs(total - Money.dealRound(value * top)) < 0.01 && abs(rate - top) < 0.0001, "the counter is not at the top rate")
         } else {
             check(false, "an offer at 100% did not get a counter")
         }
@@ -10518,7 +10619,7 @@ final class GameTests {
         let percent = Int((session.sellTopRate(pick, at: dealer) * 100 / 5).rounded(.down)) * 5
         let rate = Double(percent) / 100
         let quote = session.sellQuote(give: [pick.id], rate: rate, at: dealer)
-        check(quote.problem == nil && abs(quote.asked - ShowSession.round(value * rate)) < 0.01, "the asked total is not the quote at the percent")
+        check(quote.problem == nil && abs(quote.asked - Money.dealRound(value * rate)) < 0.01, "the asked total is not the quote at the percent")
         let day = store.data.ledger.count
         let minute = session.minute
         let sold = session.offerToSell(give: [pick.id], rate: rate, at: dealer)
@@ -10534,7 +10635,7 @@ final class GameTests {
         let other = Vendor(name: "Test dealer 2", kind: .modernDealer, items: [])
         let session2 = ShowSession(venue: venue, store: store, vendors: [other], regulars: [])
         guard let two = session2.sellStock(at: other).first(where: { picks.dropFirst().contains($0) }) else { return check(false, "no second test card") }
-        let wantTwo = ShowSession.round(session2.sellValue(two) * session2.sellTopRate(two, at: other))
+        let wantTwo = Money.dealRound(session2.sellValue(two) * session2.sellTopRate(two, at: other))
         _ = session2.offerToSell(give: [two.id], rate: 1.0, at: other)
         let before = store.data.ledger.count
         check(session2.acceptSellCounter(give: [two.id], at: other), "the counter was not accepted")

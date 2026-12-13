@@ -237,7 +237,7 @@ extension ShowSession {
                 e.looksOff = e.fake.map { Counterfeit.eyeballCatches($0, tired: store.eyeFactor) } ?? false
             }
             e.market = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, condition: e.condition).market
-            e.price = Self.round((print.market ?? e.market) * Double.random(in: 1.0...1.15))
+            e.price = Money.dealRound((print.market ?? e.market) * Double.random(in: 1.0...1.15))
             type = e.reason == .remorse ? .kid : .collector
             intent = .sell
             line = e.reason.line
@@ -247,7 +247,7 @@ extension ShowSession {
             e.print = print
             e.slug = slug
             e.market = print.market ?? 0
-            e.price = Self.round(e.market * Balance.specialOrderPremium)
+            e.price = Money.dealRound(e.market * Balance.specialOrderPremium)
             type = .player
             line = "Do you have a \(print.name) from \(SetLibrary.set(slug).name)? I need it for my deck. I'd pay \(money(e.price)) if you can get one in a week."
         case .hold:
@@ -255,7 +255,7 @@ extension ShowSession {
             e.item = item
             e.price = asking(item)
             type = .collector
-            line = "I love this \(item.name), but payday is in two weeks. Can you hold it if I put \(money(Self.round(e.price * Balance.holdDeposit))) down now?"
+            line = "I love this \(item.name), but payday is in two weeks. Can you hold it if I put \(money(Money.dealRound(e.price * Balance.holdDeposit))) down now?"
         case .shoplifter:
             guard !table.isEmpty else { return nil }
             // A store showcase card: someone stares at it. The case is locked, so they are honest (Model/Showcase.swift).
@@ -364,7 +364,7 @@ extension ShowSession {
         sellTableItem(item, price: price)
         var line = "\(v.name) bought the \(item.name) for \(money(price))."
         if fits && usesBudget {
-            let tip = Self.round(price * Balance.giftTip)
+            let tip = Money.dealRound(price * Balance.giftTip)
             store.addLedger(tip, .sale, "Tip for gift help · \(venue.name)")
             store.counterReview(5, "They helped me find the perfect gift.")
             store.nudgeLoyalty(2)
@@ -397,8 +397,8 @@ extension ShowSession {
             return
         }
         let market = print.market ?? 0
-        let ask = Self.round(market * Double.random(in: 0.8...1.0))
-        var seller = Visitor(type: .player, name: v.name, intent: .sell, item: nil, limit: Self.round(market * Double.random(in: 0.6...0.75)),
+        let ask = Money.dealRound(market * Double.random(in: 0.8...1.0))
+        var seller = Visitor(type: .player, name: v.name, intent: .sell, item: nil, limit: Money.dealRound(market * Double.random(in: 0.6...0.75)),
                              offer: ask, patience: 2,
                              line: "No way! A \(print.name)! \(market >= 60 ? "That's the chase! " : "")Do you want to buy it? \(money(ask)).",
                              goods: .single(print, slug: slug, condition: .packFresh()), goodsMarket: market, contactID: v.contactID)
@@ -443,7 +443,7 @@ extension ShowSession {
     /// A special order: the customer pays a deposit, and the store must find the card in a week.
     func takeSpecialOrder() {
         guard let v = current, let e = v.event, e.kind == .specialOrder, let print = e.print else { return }
-        let deposit = Self.round(e.price * Balance.specialOrderDeposit)
+        let deposit = Money.dealRound(e.price * Balance.specialOrderDeposit)
         let order = SpecialOrder(customer: v.name, contactID: v.contactID, print: print, slug: e.slug, price: e.price, deposit: deposit,
                                  dueDay: store.day + Balance.specialOrderDays)
         store.addLedger(deposit, .sale, "Special order deposit · \(print.name)")
@@ -456,7 +456,7 @@ extension ShowSession {
     /// A hold: the customer pays a deposit, and the item leaves the table until they come back.
     func holdItem() {
         guard let v = current, let e = v.event, e.kind == .hold, let item = e.item, table.contains(where: { $0.id == item.id }) else { return }
-        let deposit = Self.round(e.price * Balance.holdDeposit)
+        let deposit = Money.dealRound(e.price * Balance.holdDeposit)
         let today = store.day
         let back: Int? = Double.random(in: 0..<1) < Balance.holdComeBack ? today + Int.random(in: 3...Balance.holdDays) : nil
         let hold = StoreHold(itemID: item.id, name: item.name, customer: v.name, price: e.price, deposit: deposit,
@@ -538,8 +538,8 @@ extension ShowSession {
             finish(minutes: .random(in: 3...5))
             return
         }
-        let ask = Self.round(e.market * Balance.priceCheckHonestSell)
-        var seller = Visitor(type: .closetCleaner, name: v.name, intent: .sell, item: nil, limit: Self.round(ask * 0.9), offer: ask, patience: 2,
+        let ask = Money.dealRound(e.market * Balance.priceCheckHonestSell)
+        var seller = Visitor(type: .closetCleaner, name: v.name, intent: .sell, item: nil, limit: Money.dealRound(ask * 0.9), offer: ask, patience: 2,
                              line: "Thanks for being honest. Do you want it? \(money(ask)) and it's yours.",
                              goods: goods, goodsMarket: e.market, contactID: v.contactID)
         seller.firstOffer = ask
@@ -549,7 +549,7 @@ extension ShowSession {
 
     var priceCheckLowball: Double {
         guard let e = current?.event else { return 0 }
-        return max(1, Self.round(e.market * Balance.priceCheckLowball))
+        return max(1, Money.dealRound(e.market * Balance.priceCheckLowball))
     }
 
     /// The lowball: say it is worth little, and buy it at that price. It is a lie, and they can find out.
@@ -580,7 +580,7 @@ extension ShowSession {
             e.asked = true
             v.event = e
             if Bool.random() {
-                cash = Self.round(e.wants.reduce(0) { $0 + $1.market } * 0.1)
+                cash = Money.dealRound(e.wants.reduce(0) { $0 + $1.market } * 0.1)
             } else {
                 v.line = "No, that's already a fair trade. Take it or leave it."
                 setCurrent(v)
@@ -620,14 +620,14 @@ extension ShowSession {
             }
             return
         }
-        let credit = Self.round(e.cardsMarket * rate)
+        let credit = Money.dealRound(e.cardsMarket * rate)
         let price = asking(item)
         let get = e.cards.map { card in
             VendorItem(goods: .single(card.print, slug: card.setSlug, condition: card.condition), price: Self.round(card.market * rate),
                        market: card.market, fake: card.fake, looksOff: card.looksOff)
         }
         // Positive: the customer pays the rest in cash. Negative: the extra stays with them as credit.
-        let rest = Self.round(price - credit)
+        let rest = Money.dealRound(price - credit)
         store.settleOnlineListing(item.id, name: item.name)
         store.tradeWithVendor(give: [item], get: get, cash: rest > 0 ? -rest : 0, vendor: v.name, at: venue.name)
         if rest < 0 { store.addStoreCredit(-rest) }
