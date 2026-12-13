@@ -1,6 +1,6 @@
 # Proposal: business funding, supplier terms, and business deals
 
-**Status: proposal (2026-12-13).**
+**Status: partly built (2026-12-13). Phases 1 to 5 of the build order are built (see "As built: phases 1 to 5" at the end). Phases 6 to 16 are not built.**
 
 AJ asked for proposals for four features that the game does not have:
 
@@ -973,3 +973,93 @@ I fetched each page on 2026-12-13.
 | Kiva's public round length | Not on the page | 30 days is a game choice |
 | Microloan fees | Not on the pages | No fee in the game |
 | Microloan term | The SBA pages say 6 years and 7 years | The game uses up to 72 payments of 28 days (about 5.5 years) |
+
+---
+
+## As built: phases 1 to 5 (2026-12-13)
+
+AJ accepted every recommendation on 2026-12-13. Each phase is one commit. Each phase has game tests in the group `funding` (`Hub/GameTests.swift`):
+`fundingBusinessLoan`, `fundingBureau`, `fundingPayables` (phase 1), `fundingInbox` (phase 2), `fundingDiscount` and `fundingLateRules` (phase 3),
+`fundingRenewal` and `fundingRelief` (phase 4), and `fundingFamily` (phase 5). Every new saved field is Optional, so an old save loads.
+Founders' credit (1E) and every line of credit are not built.
+
+### Phase 1: the foundation
+
+- `Loan.account` (Optional `MoneyAccount`) puts a loan on the business account. `LoanOffer.account` sets it at `takeLoan`. The money and the fee go
+  into the business account with `.business`, and the card never takes part. `settle` and `payLoan` run on that account (`asBusiness`).
+  A short business account misses the payment: the late fee, the score, and the three-miss rule of `settle` apply. The player's own cash does not pay it.
+- `Loan.reportsToBureau` is false for a payday loan. `takeLoan`, `settle`, `closeOrKeep`, and the paid-off line in `debtEndDay` move the score only
+  when it is true. The debt-to-income check (`installmentPayments`) leaves out a loan that does not report and a loan of the business account.
+- The store owes its loans. `businessLoansOwed` is in `businessWorth`. The two money cards put the debt of a business loan on the store card
+  (`WorthParts.loans`). The two cards still add up to the net worth.
+- `closeBusinessAccount` moves each loan of the business account to the player's own account, and logs it.
+- `Payable.source` (Optional). A late bill of another supplier does not put the hobby account on credit hold (`onCreditHold` reads it). No code sets
+  it yet: phase 11 does.
+- The month-end net needed no change. The audit (A1) already takes off the cost of goods and the card fees. `payInvestor` reads that net.
+
+### Phase 2: the Inbox
+
+- Lease offer: section "Your store", area Today, route `.cardStore`. It goes away when the player accepts.
+- Distributor bills: section Bills, route `.business`, button "Pay". A bill shows in its last 7 days. A bill that the business account cannot cover is
+  a must-answer. A late bill has no day and is a must-answer.
+- Loan payments: section Bills, route `.loans`. A payment shows in its last 3 days, and in its last 7 days when the paying account cannot cover it.
+  A short payment is a must-answer.
+
+### Phase 3: the distributor's late rules and the early-pay discount
+
+- A bill on terms has `discountDay` (10 days after the order) and `discountRate` (2%). `payPayable` takes the discount off a payment on or before that day, as one
+  `.wholesale` entry. A bill with interest earns no discount. Autopay on the due day pays the whole bill.
+- After the due day: credit hold on the 8th day (`late` is set then, and the ladder review counts it then), interest from the 22nd day (1.5% a month, accrued each day
+  in `Payable.interest`), and a collection account on the 36th day. The collection uses `sendToCollections` with the bill as the balance and the interest as accrued, and the
+  category `.wholesale`. The terms close for 84 days (`DistributorAccount.termsClosedUntil`, with its `decodeIfPresent` line). A payment before that clears the bill.
+- `Payable.owed` is the bill with its interest. The totals (`payablesTotal`, the Wallet, the 30-day forecast) use it. The Business screen, the Wallet, and the Inbox show the discount day,
+  the saving, and the next late step.
+
+### Phase 4: the landlord deals
+
+- "Renew for 24 periods" (`acceptLeaseOffer(longTerm: true)`): the rent is 90% of the offer, the term is 24 periods, and the first period has no rent
+  (`LeaseOffer.longTerm`, `StoreLease.freePeriods`). The buyout stays 3 rents.
+- Rent relief (`askLandlordForRelief`): shown in the last 3 days before a rent that the business account cannot pay. Once in each term. A yes: half the rent for 2 periods, the other half in
+  6 equal parts with the next 6 rents, and 3 more periods on the term (`StoreLease.relief`, `RentRelief`). The deferred rent is in `billsOwed`, in `businessWorth`, and on the store card. A close by choice pays it.
+- A landlord lead at Trusted or more adds 15% to the negotiate chance and to the relief chance (`landlordLeadBonus`).
+- `StoreLease.rentPaid` holds the rent that the last rent day charged. The month-end review counts it, so a free period or a relief period does not count a rent that was not paid.
+- Inbox: a short rent in the last 3 days before the rent is a must-answer in "Your store".
+
+### Phase 5: the family loan
+
+- `Loan.Kind.family`, `Loan.demandDay`, `DebtState.family` (`FamilyState`: name, used, closed). `ensureFamily` picks the relative once. The Loans screen has a Family box and
+  family buttons on the loan row (Pay $100, Pay $500, Pay off).
+- $500 to $5,000 in steps of $100, one in a run, 1 hour, 4.6% a year (`Balance.afrShortTerm`), no fee, no score change, due in 336 days. Every 4 weeks, 4% for a call-back, with 28 days to pay.
+  On the due day or the call-back day, the game pays the whole balance when the cash is enough.
+- A miss: the balance stays, interest stops, the family box closes for the run, no collection account, no score change. The player can still pay the balance.
+- Inbox: the loan stays in Bills with its due day or call-back day, and it is a must-answer in its last 28 days.
+
+### Differences from the proposal
+
+- **The month-end net (choice 1.6):** the proposal says that the net has no cost of goods. The audit (A1) fixed it before this build. Phase 1 did nothing for it.
+- **The last day of the lease offer (4D):** the proposal says `endDay - leaseNoticeDays` is "the last day to leave with no buyout". In the code, the notice window is the
+  last 7 days, so that day is the first day to leave with no buyout. The last day is the day before the term ends, because the renewal runs at the End Day that moves the clock to
+  `endDay`. The Inbox uses `endDay - 1`. A bill and a loan payment use the day before the due day for the same reason.
+- **`lateRents` (4D):** a missed rent evicts the store, so a late rent never exists. The proposal's "+20% with no late rent ever" would be true for every store. It is now "+20% when the player never asked for relief before"
+  (`StoreLease.reliefAsks`). The field `lateRents` is not built.
+- **`StoreLease.periods`** is `var` now, because a renewal for 24 periods changes it.
+- **Loan.account in 2A:** nothing in phases 1 to 5 puts a loan on the business account. The existing business loan stays on the player's own account (the proposal says that its numbers stay). A test and the
+  fixture `bizloan` build one. Phase 6 on (the revenue advance, the microloan, the SBA loan) use it.
+- **Inbox before the due day:** the proposal says "distributor bills due in 7 days" and "loan deadlines". The Inbox lists a loan payment only in its last 3 days (7 days when short), so the autopay does not fill the list.
+
+### Choices that the proposal did not decide
+
+- A loan payment that the autopay can cover is shown in the last 3 days, and is not a must-answer.
+- Interest on a late distributor bill accrues each day from the 22nd day (1.5% of the bill divided by 28), and the collection takes the interest so far.
+- The 2% discount lowers the cash that the bill costs. The cost basis of the items stays at the full price, so the cost of goods in the month review is 2% high for those items.
+- A bill that has interest earns no discount.
+- Relief: one ask in each term counts even when the landlord says no. The deferral covers the rent only, not the overhead. A close by choice pays the deferred rent. An eviction does not (the deposit is lost).
+- The renewal for 24 periods needs the player to choose it before the term ends. With no answer, the lease renews as before.
+- The family relative is one of six names, picked at random the first time the Loans screen opens, and kept. The ask is refused when the amount is outside the range or not a multiple of $100.
+- The family loan is paid with cash only (no cash advance from the card), and the Wallet bill shows it with the due day.
+- The debt of a business loan is on the store card, not the player's card.
+
+### Screenshots
+
+The walker rows are `state-funding-bizloan`, `state-funding-inbox`, `state-funding-bills`, `state-funding-renew`, `state-funding-relief`, `state-funding-family-box`, and `state-funding-family-loan`
+(`tools/ui-walk/build_checklist.py`, `docs/ui-screens.md`).
