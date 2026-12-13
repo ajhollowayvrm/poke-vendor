@@ -48,6 +48,14 @@ extension GameStore {
         data.gradingBills[i].upcharge = (data.gradingBills[i].upcharge ?? 0) + fee
     }
 
+    /// The grading fee of a card goes into its cost basis when the card comes back (docs/71-financial-audit.md, B3). A
+    /// card from an order of an older build has no fee on it, so its basis stays as it is.
+    func takeGradeFee(_ card: inout OwnedCard) {
+        guard let fee = card.gradeFee else { return }
+        card.addCost(fee)
+        card.gradeFee = nil
+    }
+
     /// The cards of an order that PSA holds.
     func heldCards(_ billID: UUID) -> [OwnedCard] {
         (data.slabs + data.raw).filter {

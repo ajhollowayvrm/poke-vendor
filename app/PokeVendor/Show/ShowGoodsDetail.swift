@@ -51,7 +51,7 @@ struct OwnedItemLines: View {
         switch item.kind {
         case .card:
             if let card = store.card(item.id) {
-                InfoLine(text: card.paid.map { "Paid \(money($0))" } ?? "Pulled from a pack")
+                InfoLine(text: card.isPulled ? "Pulled from a pack" + (card.paid.map { ", cost share \(money($0))" } ?? "") : card.paid.map { "Paid \(money($0))" } ?? "")
                 if card.grade == nil { Psa10Line(print: card.print) }
             }
         case .sealed:

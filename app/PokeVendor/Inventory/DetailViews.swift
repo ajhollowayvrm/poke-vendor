@@ -289,18 +289,21 @@ struct CardDetailView: View {
                         CompsLookupRow(spread: card.quoteSpread, print: card.print)
                     }
                     ConditionBox(card: card)
-                    if card.paid != nil || card.fake != nil {
+                    if !card.isPulled || card.fake != nil {
                         AuthenticityBox(cardID: card.id, fake: card.fake, known: card.isKnownFake, verified: card.isVerified,
                                         status: card.status, sealed: false, eyeball: store.eyeballWarning(card),
                                         tool: store.toolReading(fake: card.fake, id: card.id))
                     }
                     StatusBox(id: card.id, status: card.status, stack: store.mates(of: card).map(\.id))
                     DetailBox(title: "Where it came from") {
-                        if let paid = card.paid {
+                        if let paid = card.paid, !card.isPulled {
                             Text("Bought for \(money(paid)) on day \(card.acquiredDay + 1)").font(.subheadline)
                         } else {
                             Text("Pulled from \(SetLibrary.set(card.setSlug).name) on day \(card.acquiredDay + 1)")
                                 .font(.subheadline)
+                            if let share = card.paid {
+                                Text("Its share of the pack cost: \(money(share))").font(.caption).foregroundStyle(Theme.muted)
+                            }
                         }
                     }
                     let free = card.status == nil
@@ -440,7 +443,7 @@ extension CardDetailView {
 
     func request(_ type: PostType, _ card: OwnedCard) -> NewPostRequest {
         NewPostRequest(type: type, subject: PostSubject(id: card.id, name: card.grade.map { "\(card.print.name) \($0.label)" } ?? card.print.name,
-                                                        value: card.market, seen: card.seen, spread: card.quoteSpread, isCard: true, pulled: card.paid == nil,
+                                                        value: card.market, seen: card.seen, spread: card.quoteSpread, isCard: true, pulled: card.isPulled,
                                                         free: card.status == nil && !card.setAside, image: card.print.image))
     }
 }

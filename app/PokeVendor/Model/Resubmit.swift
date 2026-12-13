@@ -80,6 +80,7 @@ extension GameStore {
             // The slab leaves its sleeve or guard at home. The holder goes back to the stock.
             var card = data.slabs[i]
             releaseProtection(&card)
+            card.gradeFee = fee / Double(slabs.count)
             card.status = .atGrader(company: company, tier: tier.name, daysLeft: days, ledgerID: orderID)
             data.slabs[i] = card
         }
@@ -107,6 +108,8 @@ extension GameStore {
         }
         let billed = data.gradingBills.contains { $0.id == ledgerID }
         card.status = billed ? .heldAtGrader(company: company, billID: ledgerID) : nil
+        // The fee is a cost of this slab, also when the grade does not change (docs/71-financial-audit.md, B3).
+        takeGradeFee(&card)
         guard let old = card.grade else { return ("\(card.print.name) came back from \(company.rawValue).", false) }
         // A grader catches every fake, also in a slab from another company (docs/14, Detection).
         if let fake = card.fake {
@@ -127,6 +130,7 @@ extension GameStore {
         var upLine = ""
         if billed, let up = psaUpcharge(tier: tier, value: card.market) {
             addUpcharge(ledgerID, up.fee)
+            card.addCost(up.fee)
             upLine = " PSA upcharged it to \(up.tier.name): \(money(up.fee)) more on the bill."
         }
         noteGradeReturn(ledgerID: ledgerID, company: company.rawValue, card: card, before: before)

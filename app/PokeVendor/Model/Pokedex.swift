@@ -137,7 +137,7 @@ extension GameStore {
     /// Runs `body` for each card that came in on or after `day`: the print, the set slug, and true when the player pulled
     /// it. Raw cards and slabs with no price paid are pulled. A bulk group is pulled when it came from a rip.
     func forNewCards(since day: Int, _ body: (CardPrint, String, Bool) -> Void) {
-        for card in data.raw + data.slabs where card.acquiredDay >= day { body(card.print, card.setSlug, card.paid == nil) }
+        for card in data.raw + data.slabs where card.acquiredDay >= day { body(card.print, card.setSlug, card.isPulled) }
         for group in data.bulk where group.day >= day {
             let pulled = group.pulled ?? !group.moved
             for print in group.cards { body(print, group.setSlug, pulled) }

@@ -275,7 +275,7 @@ struct NewPostSheet: View {
     private var subjects: [PostSubject] {
         let cards = (store.data.raw + store.data.slabs).map { c in
             PostSubject(id: c.id, name: c.grade.map { "\(c.print.name) \($0.label)" } ?? c.print.name, value: c.market, seen: store.seenPrice(of: c), spread: c.quoteSpread, isCard: true,
-                        pulled: c.paid == nil, free: c.status == nil && !c.setAside, image: c.print.image)
+                        pulled: c.isPulled, free: c.status == nil && !c.setAside, image: c.print.image)
         }
         let sealed = store.data.sealed.filter { $0.status == nil }.map { s in
             PostSubject(id: s.id, name: s.name, value: store.market(of: s), seen: store.seenPrice(of: s), spread: s.quoteSpread, isCard: false, pulled: false, free: false,

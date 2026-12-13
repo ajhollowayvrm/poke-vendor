@@ -1556,7 +1556,7 @@ struct CardRow: View {
                     if abs(change.change) >= 0.005 {
                         Text(PriceChange.short(change)).font(.caption.monospaced()).foregroundStyle(PriceChange.color(change.change))
                     }
-                } else if count == 1, card.paid == nil {
+                } else if count == 1, card.isPulled {
                     Text("pulled").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
             }

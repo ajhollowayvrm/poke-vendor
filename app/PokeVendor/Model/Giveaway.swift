@@ -102,7 +102,7 @@ extension GameStore {
             $0.status == nil && !$0.setAside && !$0.isKnownFake && !$0.isMissing && $0.onlineListing == nil && !isChallengeItem($0.id)
         }.map { c in
             PostSubject(id: c.id, name: c.grade.map { "\(c.print.name) \($0.label)" } ?? c.print.name, value: c.market,
-                        seen: seenPrice(of: c), spread: c.quoteSpread, isCard: true, pulled: c.paid == nil, free: true, image: c.print.image)
+                        seen: seenPrice(of: c), spread: c.quoteSpread, isCard: true, pulled: c.isPulled, free: true, image: c.print.image)
         }
         let sealed = data.sealed.filter {
             $0.status == nil && !$0.setAside && !$0.isKnownFake && !$0.isMissing && $0.onlineListing == nil && !isChallengeItem($0.id)

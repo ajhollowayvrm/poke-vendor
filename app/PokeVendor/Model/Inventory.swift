@@ -566,8 +566,9 @@ struct OwnedCard: Codable, Identifiable, Hashable {
     var print: CardPrint
     let setSlug: String
     let acquired: Date
-    /// Nil for a pulled card. The opened product holds the amount paid (docs/08-ui-direction.md, Inventory).
-    let paid: Double?
+    /// The cost basis. Nil for a card from an old pull: the opened product holds that cost (docs/08-ui-direction.md,
+    /// Inventory). A new pull holds its share of the pack cost, and `pulled` is true (docs/71-financial-audit.md, B1).
+    var paid: Double?
     let ripID: UUID?
     /// In the personal collection (PC). A PC card is not in the regular Inventory tabs (docs/08-ui-direction.md, The PC).
     var pc = false
@@ -613,12 +614,27 @@ struct OwnedCard: Codable, Identifiable, Hashable {
     var savedFor: String?
     var savedWant: UUID?
     var savedUntil: Int?
+    /// True for a card that came out of a pack and holds a cost share in `paid`. Optional, so old saves still load.
+    var pulled: Bool?
+    /// The grading fee of the order that holds this card, for its part. It goes into `paid` when the card comes back
+    /// (docs/71-financial-audit.md, B3). Optional, so old saves still load.
+    var gradeFee: Double?
 
     /// The save key of `pc` stays "keep", so old saves still load.
     enum CodingKeys: String, CodingKey {
         case id, print, setSlug, acquired, paid, ripID, pc = "keep", condition, grade, status, acquiredDay, fake, fakeKnown
         case verified, onlineListing, shelfFactor, masterSet, dexBinder, showcase, showcasePrice, fromStore, missingDay, sleeved, holder, trail, startMarket, startDay
-        case savedFor, savedWant, savedUntil
+        case savedFor, savedWant, savedUntil, pulled, gradeFee
+    }
+
+    /// A card from a pack: an old pull with no cost, or a new pull with a cost share.
+    var isPulled: Bool { paid == nil || pulled == true }
+
+    /// Adds a cost to the basis. A pulled card with no cost keeps its pulled mark.
+    mutating func addCost(_ amount: Double) {
+        guard amount != 0 else { return }
+        if paid == nil { pulled = true }
+        paid = (((paid ?? 0) + amount) * 100).rounded() / 100
     }
 
     /// A sleeve or a raw holder: the card takes no handling wear.

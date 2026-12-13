@@ -168,6 +168,7 @@ final class GameTests {
         timed("uiNames", uiNames)
         timed("shelfGrading", shelfGrading)
         timed("auditMoney", auditMoney)
+        timed("auditWorth", auditWorth)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
         print("TEST TIMES (ms/checks): " + times.joined(separator: ", "))
@@ -1125,6 +1126,191 @@ final class GameTests {
         if let data = try? JSONEncoder().encode(store.data), let back = try? JSONDecoder().decode(GameData.self, from: data) {
             check(back.contacts.first { $0.id == "vr" }?.lastFriendDay != nil, "lastFriendDay did not survive a save")
         } else { check(false, "the save did not encode") }
+    }
+
+    /// docs/71-financial-audit.md, Groups B and C. Each part has the worked example of its row.
+    private func auditWorth() {
+        auditRipCost()
+        auditGradeCost()
+        auditTradeBasis()
+    }
+
+    /// A pack for the rip checks: a loose pack that cost `cost`, and the cards that it gives.
+    private func auditRip(cost: Double, prints: [CardPrint], status: ItemStatus? = nil) -> (id: UUID, ripID: UUID) {
+        var pack = SealedItem(setSlug: "prismatic-evolutions", name: "Test pack", packs: 1, paid: cost, acquired: .now,
+                              source: "Test", productID: SetLibrary.loosePack("prismatic-evolutions")?.id, acquiredDay: store.day)
+        pack.status = status
+        store.data.sealed.append(pack)
+        let rip = UUID()
+        _ = store.commitPack(from: pack.id, setSlug: "prismatic-evolutions", paidPerPack: pack.paidPerPack, ripID: rip,
+                             cards: prints.map { RipCard(print: $0, energy: nil) }, save: false)
+        return (pack.id, rip)
+    }
+
+    /// B1 and B2: the pack cost spreads over the pulls by market share, and `openedPaid` stays out of it.
+    private func auditRipCost() {
+        fresh()
+        let rares = prismatic.filter { ($0.market ?? 0) >= 5 }.sorted { ($0.market ?? 0) < ($1.market ?? 0) }
+        guard rares.count >= 3 else { return check(false, "B1: no Prismatic cards over $5") }
+        let hits = [rares[0], rares[1], rares[rares.count - 1]]
+        let paidBefore = store.paid, opened = store.data.openedPaid, cash = store.cash
+        // A $100 pack. The pulls are worth less than the pack. The cost goes to the pulls.
+        let rip = auditRip(cost: 100, prints: hits).ripID
+        let pulls = store.data.raw.filter { $0.ripID == rip }
+        let shares = pulls.compactMap(\.paid)
+        check(pulls.count == 3 && shares.count == 3 && abs(shares.reduce(0, +) - 100) < 0.005,
+              "B1: the shares of the pulls add up to \(money(shares.reduce(0, +))), not $100")
+        let total = pulls.reduce(0) { $0 + $1.market }
+        check(pulls.allSatisfy { abs(($0.paid ?? 0) - 100 * $0.market / total) < 0.0101 && $0.isPulled },
+              "B1: a share is not the market share of its pull")
+        check(store.data.openedPaid == opened && abs(store.cash - cash) < 0.005, "B2: a new rip changed openedPaid or the cash")
+        // Selling every pull leaves nothing: Unrealized is back where it was, and the profit adds up to the loss of the rip.
+        check(abs(store.paid - (paidBefore + 100)) < 0.005, "B2: paid is \(money(store.paid)) after the rip, not \(money(paidBefore + 100))")
+        let sold = pulls.reduce(0) { $0 + $1.market }
+        let profit = pulls.reduce(0) { $0 + $1.market - ($1.paid ?? 0) }
+        check(abs(profit - (sold - 100)) < 0.005, "B1: the profits of the pulls add up to \(money(profit)), not \(money(sold - 100))")
+        let ids = Set(pulls.map(\.id))
+        store.data.raw.removeAll { ids.contains($0.id) }
+        check(abs(store.paid - paidBefore) < 0.005 && store.data.openedPaid == opened, "B2: Unrealized did not return to $0 after every pull sold")
+
+        // A pull with no market gets $0.
+        check(GameStore.costShares(100, markets: [30, 0, 30]) == [50, 0, 50], "B1: a pull with no market did not get $0")
+        check(GameStore.costShares(10, markets: [1, 1, 1]).map { abs($0.reduce(0, +) - 10) < 0.0001 } == true, "B1: the cents of an uneven split are lost")
+        check(GameStore.costShares(10, markets: [0, 0]) == nil, "B1: a split with no market gave shares")
+
+        // A pack with nothing to carry the cost keeps the old rule.
+        store.data.openedPaid = 0
+        _ = auditRip(cost: 4, prints: [])
+        check(abs(store.data.openedPaid - 4) < 0.005, "B2: a pack with no pull did not keep its cost in openedPaid")
+
+        // An old save: its openedPaid stays in paid, and its old pulls keep no cost.
+        store.data.openedPaid = 55
+        let old = OwnedCard(print: hits[0], setSlug: "prismatic-evolutions", acquired: .now, paid: nil, ripID: UUID(), acquiredDay: store.day)
+        store.data.raw.append(old)
+        let before = store.paid
+        _ = auditRip(cost: 20, prints: [hits[1]])
+        check(store.data.openedPaid == 55 && abs(store.paid - (before + 20)) < 0.005 && store.card(old.id)?.paid == nil,
+              "B2: an old save's openedPaid or its old pulls changed")
+
+        // A Rip & Ship order: the product left the paid total at the sale. Its pulls hold no cost and count in no total.
+        store.data.raw.removeAll()
+        store.data.openedPaid = 0
+        let held = store.paid
+        let order = auditRip(cost: 50, prints: hits, status: .soldToViewer(orderID: UUID()))
+        check(store.data.raw.filter { $0.ripID == order.ripID }.allSatisfy { $0.paid == nil } && abs(store.paid - held) < 0.005
+              && store.data.openedPaid == 0, "B1: a Rip & Ship order's pulls took a cost")
+
+        // A giveaway of a new pull books its share, as a giveaway of any card does.
+        let gift = auditRip(cost: 30, prints: [hits[2]])
+        if let card = store.data.raw.first(where: { $0.ripID == gift.ripID }) {
+            let share = card.paid ?? 0
+            store.giveAway(card.id)
+            check(abs(share - 30) < 0.005 && abs(store.data.openedPaid - 30) < 0.005, "B1: a giveaway of a new pull did not book its share")
+        } else { check(false, "B1: the gift pull is missing") }
+        // The save keeps the share and the mark.
+        let card = OwnedCard(print: hits[0], setSlug: "prismatic-evolutions", acquired: .now, paid: 7.5, ripID: UUID(), acquiredDay: 1)
+        var copy = card
+        copy.pulled = true
+        if let data = try? JSONEncoder().encode(copy), let back = try? JSONDecoder().decode(OwnedCard.self, from: data) {
+            check(back.pulled == true && back.paid == 7.5 && back.isPulled, "B1: the pulled mark did not survive a save")
+        } else { check(false, "B1: the pulled card did not encode") }
+    }
+
+    /// B3: the grading fee and the upcharge go into the basis of the slab. A resubmit adds its fee too.
+    private func auditGradeCost() {
+        fresh()
+        let dear = ["skyridge", "dragon-frontiers", "holon-phantoms"].lazy.compactMap { slug in
+            SetLibrary.set(slug).prints.first { p in (1...10).allSatisfy { (p.gradedPrice("psa\($0)") ?? 0) > 2_000 } }.map { ($0, slug) }
+        }.first
+        guard let (print, slug) = dear, let regular = Balance.gradingTiers[.psa]?.first(where: { $0.name == "Regular" }),
+              let cgcTier = Balance.gradingTiers[.cgc]?.first(where: { $0.minCards == 1 }) else { return check(false, "B3: no card or tier") }
+        func fastForward(_ id: UUID) {
+            for i in store.data.raw.indices where store.data.raw[i].id == id {
+                if case .atGrader(let c, let t, _, let order) = store.data.raw[i].status {
+                    store.data.raw[i].status = .atGrader(company: c, tier: t, daysLeft: 1, ledgerID: order)
+                }
+            }
+            for i in store.data.slabs.indices where store.data.slabs[i].id == id {
+                if case .atGrader(let c, let t, _, let order) = store.data.slabs[i].status {
+                    store.data.slabs[i].status = .atGrader(company: c, tier: t, daysLeft: 1, ledgerID: order)
+                }
+            }
+        }
+        // PSA: the card cost $50. The bill is the fee and the upcharge. The slab holds all three.
+        let card = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: 50, ripID: nil, acquiredDay: store.day)
+        store.data.raw.append(card)
+        store.submit([card.id], to: .psa, tier: regular)
+        check(store.card(card.id)?.gradeFee.map { abs($0 - regular.fee) < 0.01 } == true && store.card(card.id)?.paid == 50,
+              "B3: the fee is not on the card at the grader, or the basis moved before the grades came back")
+        fastForward(card.id)
+        store.addTestCash(5 - store.cash)
+        store.report = nil
+        store.endDay()
+        guard let bill = store.gradingBills.first, let slab = store.data.slabs.first(where: { $0.id == card.id }) else {
+            return check(false, "B3: the PSA card did not come back")
+        }
+        check((bill.upcharge ?? 0) > 0 && abs((slab.paid ?? 0) - (50 + bill.amount)) < 0.01 && slab.gradeFee == nil,
+              "B3: the slab holds \(money(slab.paid ?? 0)), not the $50 and the bill of \(money(bill.amount))")
+        // The row's example: a $50 card, a $25 fee, and a net sale of $150 is a profit of $75.
+        var example = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: 50, ripID: nil, acquiredDay: store.day)
+        example.addCost(25)
+        check(abs(150 - (example.paid ?? 0) - 75) < 0.001, "B3: the example profit is not $75")
+
+        // A resubmit to CGC: the fee goes into the basis, also when the grade stays.
+        store.addTestCash(10_000)
+        store.payGradingBill(bill.id)
+        let basis = store.card(card.id)?.paid ?? 0
+        store.resubmit([card.id], to: .cgc, tier: cgcTier)
+        guard let sent = store.data.slabs.first(where: { $0.id == card.id }), let fee = sent.gradeFee else { return check(false, "B3: the resubmit took no fee") }
+        fastForward(card.id)
+        store.report = nil
+        store.endDay()
+        check(abs((store.card(card.id)?.paid ?? 0) - (basis + fee)) < 0.01 && store.card(card.id)?.gradeFee == nil,
+              "B3: the resubmit fee is not in the basis: \(money(store.card(card.id)?.paid ?? 0)), not \(money(basis + fee))")
+
+        // A pulled card with no cost: the fee is its whole basis, and it stays a pulled card.
+        let pull = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: nil, ripID: UUID(), acquiredDay: store.day)
+        store.data.raw.append(pull)
+        store.submit([pull.id], to: .cgc, tier: cgcTier)
+        fastForward(pull.id)
+        store.report = nil
+        store.endDay()
+        let back = store.card(pull.id)
+        check(back.map { abs(($0.paid ?? 0) - cgcTier.fee) < 0.01 && $0.isPulled } == true, "B3: a graded pull holds \(money(back?.paid ?? 0)), not the fee")
+    }
+
+    /// B4: a card that comes in on a trade costs what the trade gain counts for it. The gain and the later sale add up to
+    /// the true profit. The row's example: true price $100, quote $80, basis given $50: $30 now and $20 later is $50.
+    private func auditTradeBasis() {
+        fresh()
+        let quotesWere = Balance.quotesOn
+        Balance.quotesOn = true
+        defer { Balance.quotesOn = quotesWere }
+        guard let print = prismatic.first(where: { ($0.market ?? 0) >= 20 && ($0.market ?? 0) < 200 }) else { return check(false, "B4: no test card") }
+        let give = OwnedCard(print: print, setSlug: "prismatic-evolutions", acquired: .now, paid: 50, ripID: nil, acquiredDay: store.day)
+        store.data.raw.append(give)
+        guard let item = store.showItems((cards: [give], sealed: [])).first else { return check(false, "B4: no show item") }
+        let listing = FloorListing(print: print, setSlug: "prismatic-evolutions", condition: .packFresh(), price: 0, pc: true)
+        store.tradeAtShow(item, for: [listing], cash: 0, at: "Test show")
+        guard let got = store.data.raw.first(where: { $0.print == print && $0.id != give.id }) else { return check(false, "B4: the received card is missing") }
+        let value = TradeValue(gave: item.basis, got: listing.seen, cash: 0)
+        check(abs((got.paid ?? -1) - listing.seen) < 0.005 && listing.dealMarket > listing.seen + 0.005,
+              "B4: the received card costs \(money(got.paid ?? -1)), not the quote \(money(listing.seen))")
+        let later = listing.market - (got.paid ?? 0)
+        check(abs(value.gain + later - (listing.market - 50)) < 0.005, "B4: the trade gain and the later sale do not add up to the true profit")
+
+        // A trade with a vendor: the basis is the same value that the trade counts.
+        let vendorItem = VendorItem(goods: .single(print, slug: "prismatic-evolutions", condition: .packFresh()), price: 10,
+                                    market: print.market ?? 0)
+        let trader = OwnedCard(print: print, setSlug: "prismatic-evolutions", acquired: .now, paid: 5, ripID: nil, acquiredDay: store.day)
+        store.data.raw.append(trader)
+        guard let give2 = store.showItems((cards: [trader], sealed: [])).first else { return check(false, "B4: no second show item") }
+        let before = Set(store.data.raw.map(\.id))
+        store.tradeWithVendor(give: [give2], get: [vendorItem], cash: 0, vendor: "Test vendor", at: "Test show")
+        if let received = store.data.raw.first(where: { !before.contains($0.id) }) {
+            check(abs((received.paid ?? -1) - (vendorItem.seen ?? vendorItem.price)) < 0.005,
+                  "B4: a vendor trade card costs \(money(received.paid ?? -1)), not the value that the trade counts")
+        } else { check(false, "B4: the vendor trade gave no card") }
     }
 
     /// docs/71-financial-audit.md, Group A. Each part has the worked example of its row.

@@ -864,7 +864,10 @@ extension ShowSession {
         for item in items where buyerCatchesFake(v, item) { return }
         for item in items { store.settleOnlineListing(item.id, name: item.name) }
         let cost = items.reduce(0) { $0 + $1.market } + cash
-        store.receiveCollection(lot, pieces: picked, price: cost, payment: .trade(items), from: v.name, at: venue.name)
+        // The cards cost what the trade gain counts for them (the quote of the collection), so the gain and the later sales
+        // add up to the true profit (docs/71-financial-audit.md, B4).
+        let got = picked.map { p in lot.pieces.filter { p.contains($0.id) }.reduce(0) { $0 + $1.seen } } ?? lot.seenDealValue
+        store.receiveCollection(lot, pieces: picked, price: got, payment: .trade(items), from: v.name, at: venue.name)
         if cash > 0 {
             store.addLedger(-cash, .singles, "Cash added for a collection · \(v.name)")
             store.log("Added \(money(cash)) in cash to the trade for \(v.name)'s collection.", cash: -cash)
@@ -877,10 +880,7 @@ extension ShowSession {
         }
         removeFromTable(Set(items.map(\.id)))
         recordTrade("\(items.map(\.name).joined(separator: " + "))\(cash > 0 ? " + \(money(cash))" : "") → \(picked == nil ? "a collection" : "\(picked?.count ?? 0) cards from a collection")",
-                    value: TradeValue(gave: items.reduce(0) { $0 + $1.basis },
-                                      got: picked.map { p in lot.pieces.filter { p.contains($0.id) }.reduce(0) { $0 + $1.seen } }
-                                          ?? lot.seenDealValue,
-                                      cash: -cash))
+                    value: TradeValue(gave: items.reduce(0) { $0 + $1.basis }, got: got, cash: -cash))
         store.recordDeal(v.contactID, what: "Traded for their collection", price: cost, market: market, slug: lot.pieces.first?.slug, scored: true)
         score(.buy, price: cost, market: market, pushed: false, v)
         maybePromote(v, points: 15)

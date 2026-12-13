@@ -451,9 +451,10 @@ extension GameStore {
         data.raw.removeAll { ids.contains($0.id) }
         data.slabs.removeAll { ids.contains($0.id) }
         data.sealed.removeAll { ids.contains($0.id) }
-        // Each card that came in carries its value as its cost, so the portfolio header stays honest.
+        // Each card that came in carries its value as its cost, so the portfolio header stays honest. The value is the
+        // one that the trade gain counts (`seen`), so the gain and the later sale add up to the true profit (docs/71, B4).
         for card in cards {
-            var owned = OwnedCard(print: card.print, setSlug: card.setSlug, acquired: .now, paid: card.dealMarket, ripID: nil,
+            var owned = OwnedCard(print: card.print, setSlug: card.setSlug, acquired: .now, paid: card.seen, ripID: nil,
                                   condition: card.condition, acquiredDay: data.day)
             owned.fake = card.fake
             if card.looksOff, card.fake != nil { owned.fakeKnown = true }
@@ -488,19 +489,19 @@ extension GameStore {
             let known: Bool? = item.looksOff && item.fake != nil ? true : nil
             switch item.goods {
             case .single(let print, let slug, let condition):
-                var card = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: item.price, ripID: nil, condition: condition,
+                var card = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: item.seen ?? item.price, ripID: nil, condition: condition,
                                      acquiredDay: day)
                 card.fake = item.fake
                 card.fakeKnown = known
                 cards.append(card)
             case .slab(let print, let slug, let grade):
-                var card = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: item.price, ripID: nil, grade: grade,
+                var card = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: item.seen ?? item.price, ripID: nil, grade: grade,
                                      acquiredDay: day)
                 card.fake = item.fake
                 card.fakeKnown = known
                 slabs.append(card)
             case .sealed(let product):
-                var owned = SealedItem(setSlug: product.homeSlug, name: product.name, packs: product.packs, paid: item.price,
+                var owned = SealedItem(setSlug: product.homeSlug, name: product.name, packs: product.packs, paid: item.seen ?? item.price,
                                        acquired: .now, source: "\(vendor), \(venue)", productID: product.id, acquiredDay: day)
                 owned.fake = item.fake
                 owned.fakeKnown = known

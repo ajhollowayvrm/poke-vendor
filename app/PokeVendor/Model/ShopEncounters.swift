@@ -141,6 +141,8 @@ extension GameStore {
         var theirs = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: e.market, ripID: nil, condition: condition,
                                acquiredDay: data.day)
         theirs.fake = e.fake
+        // The card costs what the trade gain counts for it, so the gain and the later sale add up (docs/71, B4).
+        theirs.paid = seenPrice(of: theirs)
         data.raw.append(theirs)
         if e.price > 0 { addLedger(e.price, .sale, "\(mine.print.name) · trade at \(e.shop.rawValue)") }
         if e.price < 0 { addLedger(e.price, .singles, "Cash added in a trade at \(e.shop.rawValue)") }
@@ -148,7 +150,7 @@ extension GameStore {
         recordDeal(nil, what: "Traded \(mine.print.name) for \(print.name)", price: e.market + e.price, market: mine.market, slug: slug)
         // The trade gets a receipt, so its profit counts up with the money animation, as at a show.
         addTradeReceipt(name: "\(mine.print.name) → \(print.name)", venue: e.shop.rawValue,
-                        value: TradeValue(gave: mine.paid ?? 0, got: seenPrice(of: theirs), cash: e.price))
+                        value: TradeValue(gave: mine.paid ?? 0, got: theirs.paid ?? 0, cash: e.price))
         log("Traded your \(mine.print.name) to \(e.who) at \(e.shop.rawValue) for \(print.name)\(e.price > 0 ? " plus \(money(e.price))" : e.price < 0 ? ", adding \(money(-e.price))" : "").",
             cash: e.price != 0 ? e.price : nil)
         save()

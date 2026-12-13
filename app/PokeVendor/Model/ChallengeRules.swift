@@ -222,7 +222,7 @@ extension GameStore {
         let rules = s.challengeRules
         return masterSetCards(slug: slug).filter {
             RarityFloor.counts(rules.floor, rarity: $0.print.rarity)
-                && (!rules.pullsOnly || ($0.paid == nil && $0.acquiredDay >= s.startDay))
+                && (!rules.pullsOnly || ($0.isPulled && $0.acquiredDay >= s.startDay))
         }
     }
 

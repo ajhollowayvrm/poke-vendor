@@ -928,7 +928,7 @@ final class GameStore {
     /// pick the better copy to grade.
     func stackKey(_ c: OwnedCard) -> String {
         let looks = c.grade == nil ? "|\(c.condition.wear.short)|\(cutKey(c.condition.cut))" : ""
-        return "\(c.setSlug)|\(c.print.num)|\(c.print.variant)|\(c.grade?.label ?? "")|\(c.pc)|\(c.inMasterSet)|\(c.inShowcase)|\(c.status?.tag ?? "")|\(c.paid == nil)" + looks
+        return "\(c.setSlug)|\(c.print.num)|\(c.print.variant)|\(c.grade?.label ?? "")|\(c.pc)|\(c.inMasterSet)|\(c.inShowcase)|\(c.status?.tag ?? "")|\(c.isPulled)" + looks
     }
 
     private func cutKey(_ cut: Cut) -> String {
@@ -1218,6 +1218,18 @@ final class GameStore {
         return (extras, packIDs)
     }
 
+    /// The cost of a pack, spread over its pulls by market share, in cents. A pull with no market gets $0. The shares add up
+    /// to the cost. Nil when no pull has a market: nothing can carry the cost.
+    static func costShares(_ cost: Double, markets: [Double]) -> [Double]? {
+        let total = markets.reduce(0) { $0 + max(0, $1) }
+        guard total > 0 else { return nil }
+        let target = (cost * 100).rounded() / 100
+        var shares = markets.map { (target * max(0, $0) / total * 100).rounded() / 100 }
+        let rest = ((target - shares.reduce(0, +)) * 100).rounded() / 100
+        if let top = markets.indices.max(by: { markets[$0] < markets[$1] }) { shares[top] = ((shares[top] + rest) * 100).rounded() / 100 }
+        return shares
+    }
+
     /// Called when the rip tears a pack. The seal is broken, so the cards belong to the player at once.
     /// When the tear breaks a product's seal, its other packs go back as loose packs, and its promo cards go
     /// to Raw (docs/18-ripping.md, Sealed products in the rip). Returns those promo cards.
@@ -1260,21 +1272,35 @@ final class GameStore {
             order = Self.shipOrderID(of: data.sealed[i])
             data.sealed.remove(at: i)
         }
-        // A product sold to a viewer already left the paid total, so its packs add no opened cost here.
-        if order == nil { data.openedPaid += paidPerPack }
         var bulk: [CardPrint] = []
+        var pulls: [OwnedCard] = []
         for card in cards {
             guard let print = card.print else { continue }
             if card.isHit {
                 // The card keeps the ID of the rip card, so the rip summary can protect it (docs/56-card-protection.md).
-                var owned = OwnedCard(id: card.id, print: print, setSlug: setSlug, acquired: .now, paid: nil, ripID: ripID,
-                                      condition: card.condition, acquiredDay: data.day)
-                if let order { owned.status = .soldToViewer(orderID: order) } else { pendingPulls.append(owned.id) }
-                newIDs.append(owned.id)
-                data.raw.append(owned)
+                pulls.append(OwnedCard(id: card.id, print: print, setSlug: setSlug, acquired: .now, paid: nil, ripID: ripID,
+                                       condition: card.condition, acquiredDay: data.day))
             } else {
                 bulk.append(print)
             }
+        }
+        // A product sold to a viewer already left the paid total, so its packs add no cost here. For any other pack, the
+        // pack cost spreads over the pulls by market share (docs/71-financial-audit.md, B1). A pack with nothing to carry
+        // the cost keeps it in `openedPaid`, as an old save does.
+        if order == nil, paidPerPack > 0 {
+            if let shares = Self.costShares(paidPerPack, markets: pulls.map(\.market)) {
+                for i in pulls.indices {
+                    pulls[i].paid = shares[i]
+                    pulls[i].pulled = true
+                }
+            } else {
+                data.openedPaid += paidPerPack
+            }
+        }
+        for var owned in pulls {
+            if let order { owned.status = .soldToViewer(orderID: order) } else { pendingPulls.append(owned.id) }
+            newIDs.append(owned.id)
+            data.raw.append(owned)
         }
         if let i = data.bulk.firstIndex(where: { $0.ripID == ripID && $0.setSlug == setSlug && $0.shipOrder == order }) {
             data.bulk[i].cards += bulk
@@ -1734,6 +1760,7 @@ final class GameStore {
             // The card leaves its sleeve and holder for a card saver. The holder goes back to the stock.
             var card = data.raw[i]
             releaseProtection(&card)
+            card.gradeFee = fee / Double(cards.count)
             card.status = .atGrader(company: company, tier: tier.name, daysLeft: days, ledgerID: orderID)
             data.raw[i] = card
         }
@@ -2039,6 +2066,8 @@ final class GameStore {
                     if let i = data.ledger.firstIndex(where: { $0.id == ledgerID }) {
                         data.ledger[i].pending = gradingOrderOpen(ledgerID, except: card.id)
                     }
+                    // The fee is a cost of this card, a fake that the grader flags too (docs/71-financial-audit.md, B3).
+                    takeGradeFee(&card)
                     // PSA holds a finished order until its bill is paid. End Day pays it when the cash covers it. An order
                     // from an older build was paid when it went in, so it has no bill and comes straight back.
                     let billed = data.gradingBills.contains { $0.id == ledgerID }
@@ -2058,6 +2087,7 @@ final class GameStore {
                     // PSA upcharges a card that grades into more value than its level allows. It goes on the bill.
                     if billed, let up = psaUpcharge(tier: tier, value: card.market) {
                         addUpcharge(ledgerID, up.fee)
+                        card.addCost(up.fee)
                         let line = "PSA upcharged your \(card.print.name) \(grade.label) (\(money(seenPrice(of: card)))) from \(tier) to \(up.tier.name): \(money(up.fee)) more on the bill."
                         lines.append(line)
                         revealLinesBack.insert(line)

@@ -347,7 +347,7 @@ extension GameStore {
         let binder = chaseCards(s, slug: slug)
         let known = Set(s.binderIDs ?? binder.map(\.id))
         let newCards = binder.filter { !known.contains($0.id) }
-        let pulledNew = s.binderIDs == nil ? added : newCards.filter { $0.paid == nil }.count
+        let pulledNew = s.binderIDs == nil ? added : newCards.filter(\.isPulled).count
         let boughtNew = s.binderIDs == nil ? 0 : newCards.count - pulledNew
         let cardsQuality = Double(pulledNew) * Balance.chaseCardStep + Double(boughtNew) * Balance.chaseBoughtStep
         var quality = 0.5 + min(1.0, cardsQuality) + min(0.6, log10(addedValue + 1) * 0.25) + share * Balance.chaseNearDone
@@ -659,7 +659,7 @@ extension GameStore {
     func challengeBlock(_ id: UUID) -> String? {
         guard let s = series(.pnl) else { return "No P&L challenge runs." }
         if s.items.contains(id) { return "The item is in the challenge." }
-        if let c = card(id) { return c.paid == nil ? "A pulled card joins only with its rip." : "Only sealed product joins. Its pulls join with the rip." }
+        if let c = card(id) { return c.isPulled ? "A pulled card joins only with its rip." : "Only sealed product joins. Its pulls join with the rip." }
         guard let item = data.sealed.first(where: { $0.id == id }) else { return "The item is not in Inventory." }
         if item.status != nil { return "The item has a status." }
         if item.pc { return "The item is in the PC." }
