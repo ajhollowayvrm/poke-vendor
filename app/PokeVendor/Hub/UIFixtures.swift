@@ -165,7 +165,7 @@ enum UIFixtures {
         case "keep": break
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock.
+        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, familyloan, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -305,6 +305,11 @@ enum UIFixtures {
                     while (store.data.day - leaseDay) % Balance.rentCycleDays != Balance.rentCycleDays - 2 { store.data.day += 1 }
                 }
                 store.data.businessCash = 300
+            case "familyloan":
+                // A family loan with a call-back: the Loans screen shows the loan and its Pay buttons (phase 5).
+                store.ensureFamily()
+                store.askFamily(2_000)
+                if let i = store.data.debt.loans.firstIndex(where: { $0.kind == .family }) { store.data.debt.loans[i].demandDay = today + 20 }
             case "decision":
                 store.updateBusiness { $0.decision = Decision(kind: .newsCrew, day: today) }
             case "shift":

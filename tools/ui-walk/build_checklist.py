@@ -407,6 +407,13 @@ state("state-funding-relief", "Store, the rent relief button", "Hub/CardStoreVie
       "A store save two days before the rent, with a business account that is short",
       ["-uifx", "store", "-uistate", "reliefshort", "-uiroute", "cardStore"], wait=3)
 
+state("state-funding-family-box", "Loans, the Family box", "Hub/LoansView.swift", "familyBox",
+      "A rich save with no family loan: the relative by name, the terms, the amount stepper, and Ask",
+      ["-uifx", "rich", "-uiroute", "loans"], steps=["swipeup:1"], wait=3)
+state("state-funding-family-loan", "Loans, a family loan with a call-back", "Hub/LoansView.swift", "pay any amount",
+      "A rich save with a family loan of $2,000 that the relative called back: Pay $100, Pay $500, Pay off",
+      ["-uifx", "rich", "-uistate", "familyloan", "-uiroute", "loans"], steps=["swipeup:1"], wait=3)
+
 # --- Large text pass (accessibility L) ---
 for n in ["wallet", "social", "buy", "settings", "go", "calendar", "job", "upgrades", "bank", "car", "market", "messages", "inbox"]:
     add(f"large-{n}", "large", "large", f"{n} at large text", NAV, f"case .{n}", "Rich save, Accessibility L text",
@@ -444,7 +451,7 @@ EXPECT = {
     "overlay-report-reveal": "~Good morning", "overlay-report-milestones": "~Good morning", "overlay-night": "~Day ",
     "overlay-receipt": "~YOU GOT", "overlay-receipt-loss": "~YOU GOT",
     "cover-HubView-197": "Game over", "cover-HubView-200": "You made it",
-    "state-funding-bizloan": "route:loans", "state-funding-inbox": "route:inbox", "state-funding-bills": "route:business", "state-funding-renew": "route:cardStore", "state-funding-relief": "route:cardStore", "state-contacts-top": "route:contacts", "state-contacts-favors": "route:contacts", "state-contacts-book": "route:contacts",
+    "state-funding-bizloan": "route:loans", "state-funding-inbox": "route:inbox", "state-funding-bills": "route:business", "state-funding-renew": "route:cardStore", "state-funding-family-box": "route:loans", "state-funding-family-loan": "route:loans", "state-funding-relief": "route:cardStore", "state-contacts-top": "route:contacts", "state-contacts-favors": "route:contacts", "state-contacts-book": "route:contacts",
     "state-messages-contacts": "route:messages", "state-show-watch-table": "~Watch their table", "sheet-ShowSetupStage-112": "~HELPER",
 }
 SKIP_IDS = {}

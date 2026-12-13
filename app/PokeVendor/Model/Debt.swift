@@ -57,6 +57,17 @@ extension Balance {
     static let garnishShare = 0.25
     /// The growth of a debt in collections, every 4 weeks.
     static let collectionsGrowth = 0.02
+    /// The family loan: the amounts and the step, the interest (the IRS short-term rate, fixed for the loan), the chance each 4 weeks
+    /// that the relative asks for the money back and the days to pay then, the term, and the hours that the ask takes.
+    static let familyMin = 500.0
+    static let familyMax = 5_000.0
+    static let familyStep = 100.0
+    static let afrShortTerm = 0.046
+    static let familyCallChance = 0.04
+    static let familyCallDays = 28
+    static let familyTermDays = 336
+    static let familyAskHours = 1.0
+    static let familyNames = ["Aunt Carol", "Uncle Dave", "Grandma Joan", "Aunt Linda", "Uncle Ray", "Grandpa Walt"]
 }
 
 /// A loan with a fixed payment, or a payday loan. Interest accrues every day on the balance.
@@ -65,6 +76,8 @@ struct Loan: Codable, Identifiable, Hashable {
         case personal = "Personal loan", business = "Business loan", payday = "Payday loan"
         /// A car loan (Model/Cars.swift). A car loan in collections loses the car.
         case auto = "Car loan"
+        /// A loan from a relative (docs/proposals/business-funding.md, 1A). It has no fixed payment and no credit report.
+        case family = "Family loan"
     }
 
     var id = UUID()
@@ -88,6 +101,18 @@ struct Loan: Codable, Identifiable, Hashable {
     /// The account that the loan pays into and takes its payments from (docs/proposals/business-funding.md, 2A). Nil: the
     /// player's own account. `.business`: the business account, which never uses the card.
     var account: MoneyAccount?
+    /// A family loan: the day the relative wants the money back. Nil: no call-back.
+    var demandDay: Int?
+
+    /// The day the loan takes its next payment. A call-back of a family loan can come before the due day.
+    var dueDay: Int { demandDay.map { min($0, nextDueDay) } ?? nextDueDay }
+    /// What the next due day takes: the whole payoff for a payday loan and a family loan, and a payment for the others.
+    var dueAmount: Double {
+        switch kind {
+        case .payday, .family: payoff
+        case .personal, .business, .auto: min(payment + pastDue, payoff)
+        }
+    }
 
     /// What the player pays to close the loan today.
     var payoff: Double { balance + accrued }
@@ -96,7 +121,7 @@ struct Loan: Codable, Identifiable, Hashable {
     /// The lender tells the credit bureau about the loan. A payday loan does not. The score moves only for a loan that does.
     var reportsToBureau: Bool {
         switch kind {
-        case .payday: false
+        case .payday, .family: false
         case .personal, .business, .auto: true
         }
     }
@@ -162,6 +187,16 @@ struct DebtState: Codable, Hashable {
     var card: CreditCard?
     /// True after the starter card came, so a closed card does not come back.
     var cardIssued: Bool?
+    /// The relative who can lend (docs/proposals/business-funding.md, 1A). Nil until the Loans screen first needs it.
+    var family: FamilyState?
+}
+
+/// The relative: the name, whether the player asked already (one family loan in a run), and whether the relative will lend
+/// no more because the player missed the due day.
+struct FamilyState: Codable, Hashable {
+    var name: String
+    var used = false
+    var closed = false
 }
 
 /// A loan that the bank says yes to, before the player picks the amount and the term.
@@ -398,6 +433,83 @@ extension GameStore {
         data.debt.loans.append(loan)
         log("Took a payday loan of \(money(amount)). \(money(amount + fee)) is due in \(Balance.paydayTermDays) days.", cash: amount)
         save()
+    }
+
+    // MARK: - The family loan
+
+    /// The relative who can lend. The first call picks one, and the pick stays for the run.
+    func ensureFamily() {
+        guard data.debt.family == nil else { return }
+        data.debt.family = FamilyState(name: Balance.familyNames.randomElement() ?? "Aunt Carol")
+    }
+
+    var familyLoan: Loan? { data.debt.loans.first { $0.kind == .family } }
+
+    /// Why the relative cannot lend now, or nil. One family loan in a run, and none after a missed due day.
+    func familyBlock() -> String? {
+        guard let f = data.debt.family else { return nil }
+        if f.closed { return "\(f.name) will not lend again. You missed the due day." }
+        if f.used { return "You asked \(f.name) for a loan already. A family helps once in a run." }
+        return nil
+    }
+
+    #if DEBUG
+    /// Test tool: sets the result of the call-back roll.
+    static var forceFamilyCall: Bool?
+    #endif
+
+    /// The player asks the relative for `amount`: $500 to $5,000 in steps of $100. It takes an hour. The money goes to the
+    /// player's own cash at the IRS rate, with no fee and no credit report. Returns the result text, or nil when the ask is refused.
+    @discardableResult
+    func askFamily(_ amount: Double) -> String? {
+        ensureFamily()
+        guard let f = data.debt.family, familyBlock() == nil,
+              amount >= Balance.familyMin, amount <= Balance.familyMax,
+              amount.truncatingRemainder(dividingBy: Balance.familyStep) == 0 else { return nil }
+        guard spendHours(Balance.familyAskHours) else { return "You do not have an hour free today." }
+        let loan = Loan(kind: .family, lender: f.name, amount: amount, apr: Balance.afrShortTerm, payment: amount, startDay: data.day,
+                        balance: amount, nextDueDay: data.day + Balance.familyTermDays, paymentsLeft: 1)
+        addLedger(amount, .loan, "Family loan · \(f.name)", account: .personal)
+        data.debt.loans.append(loan)
+        data.debt.family?.used = true
+        let text = "\(f.name) lent you \(money(amount)) at \(percent(Balance.afrShortTerm)) a year. There is no fixed payment: pay any amount at any time. All of it is due on day \(loan.nextDueDay + 1). \(f.name) can ask for it back sooner."
+        log(text, cash: amount)
+        save()
+        return text
+    }
+
+    /// One day of a family loan. On the due day (or the call-back day), the game pays the whole balance when the cash is enough.
+    /// If it is not enough, the balance stays, with no interest after that day, and the relative lends no more. The loan never goes
+    /// to collections and never touches the credit score. Every 4 weeks there is a chance of a call-back: the whole balance is due in 28 days.
+    private func familyEndDay(_ loan: inout Loan) -> [String] {
+        let today = data.day
+        guard loan.missed == 0 else { return [] }
+        if today >= loan.dueDay {
+            let owed = loan.payoff
+            if canAffordCash(owed) {
+                book(owed, accrued: &loan.accrued, balance: &loan.balance, category: loan.category, label: loan.kind.rawValue)
+                return ["You paid \(loan.lender) back: \(money(owed)). The family loan is paid off."]
+            }
+            loan.missed = 1
+            loan.pastDue = owed
+            data.debt.family?.closed = true
+            return ["You could not pay \(loan.lender) back \(money(owed)) on the due day. You still owe it, with no more interest, and \(loan.lender) will not lend again."]
+        }
+        if loan.demandDay == nil, today > loan.startDay, (today - loan.startDay) % Balance.loanCycleDays == 0,
+           loan.nextDueDay - today > Balance.familyCallDays {
+            var call = Double.random(in: 0..<1) < Balance.familyCallChance
+            #if DEBUG
+            if let forced = Self.forceFamilyCall { call = forced }
+            #endif
+            if call {
+                loan.demandDay = today + Balance.familyCallDays
+                return ["\(loan.lender) needs the money back. Pay \(money(loan.payoff)) by day \(loan.demandDay! + 1)."]
+            }
+        }
+        if loan.dueDay - today == Balance.loanWarningDays {
+            return ["Your family loan of \(money(loan.payoff)) from \(loan.lender) is due in \(Balance.loanWarningDays) days."]
+        }
+        return []
     }
 
     // MARK: - Paying
@@ -663,13 +775,18 @@ extension GameStore {
         let today = data.day
         var debt = data.debt
         // Interest accrues for the day that just ended. The payday fee is fixed for the term.
-        for i in debt.loans.indices where debt.loans[i].kind != .payday {
+        for i in debt.loans.indices where debt.loans[i].kind != .payday && !(debt.loans[i].kind == .family && debt.loans[i].missed > 0) {
             debt.loans[i].accrued += debt.loans[i].balance * debt.loans[i].apr / Balance.interestYearDays
         }
         // The loans pay one at a time, so each payment sees the cash that the one before it left.
         var kept: [Loan] = []
         var sent: [(String, Double, Double, Loan)] = []
         for var loan in debt.loans {
+            if loan.kind == .family {
+                lines += familyEndDay(&loan)
+                if loan.payoff >= 0.01 { kept.append(loan) }
+                continue
+            }
             if loan.nextDueDay == today {
                 let result = loan.onBusiness ? asBusiness { settle(&loan) } : settle(&loan)
                 lines.append(result.line)
@@ -683,7 +800,7 @@ extension GameStore {
                     continue
                 }
             } else if loan.nextDueDay - today == Balance.loanWarningDays {
-                let due = loan.kind == .payday ? loan.payoff : min(loan.payment + loan.pastDue, loan.payoff)
+                let due = loan.dueAmount
                 lines.append("A \(loan.kind.rawValue.lowercased()) payment of \(money(due)) is due in \(Balance.loanWarningDays) days.")
             }
             kept.append(loan)
@@ -725,10 +842,10 @@ extension GameStore {
     var debtWarnings: [DebtWarning] {
         var out: [DebtWarning] = []
         let today = data.day
-        for loan in data.debt.loans {
-            let days = loan.nextDueDay - today
+        for loan in data.debt.loans where !(loan.kind == .family && loan.missed > 0) {
+            let days = loan.dueDay - today
             guard days <= Balance.loanWarningDays else { continue }
-            let due = loan.kind == .payday ? loan.payoff : min(loan.payment + loan.pastDue, loan.payoff)
+            let due = loan.dueAmount
             out.append(DebtWarning(text: "\(loan.kind.rawValue) payment of \(money(due)) is due in \(days) day\(days == 1 ? "" : "s").",
                                    affordable: canPayLoan(loan, due)))
         }
@@ -760,6 +877,10 @@ extension GameStore {
             if loan.kind == .payday {
                 if day == loan.nextDueDay {
                     out.append(CalendarEntry(kind: .rent, title: "Payday loan due", detail: money(loan.payoff)))
+                }
+            } else if loan.kind == .family {
+                if day == loan.dueDay, loan.missed == 0 {
+                    out.append(CalendarEntry(kind: .rent, title: "Family loan due", detail: "\(loan.lender) · \(money(loan.payoff))"))
                 }
             } else if repeats(loan.nextDueDay, every: Balance.loanCycleDays),
                       (day - loan.nextDueDay) / Balance.loanCycleDays < max(loan.paymentsLeft, 1) {

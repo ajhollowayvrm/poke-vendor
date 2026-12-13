@@ -1922,6 +1922,7 @@ final class GameTests {
         fundingLateRules()
         fundingRenewal()
         fundingRelief()
+        fundingFamily()
     }
 
     /// Phase 1, 2A: a loan on the business account pays into it, takes its payments from it, never uses the card, stays out of
@@ -2308,6 +2309,95 @@ final class GameTests {
         let cash = store.businessCash
         store.closeStore()
         check(store.cardStore == nil && store.data.ledger.contains { $0.label.hasPrefix("Deferred rent") && abs($0.amount + 400) < 0.01 }, "funding: a close did not pay the deferred rent: \(cash)")
+    }
+
+    /// Phase 5, the family loan (docs/proposals/business-funding.md, 1A): the terms, the full payment, the call-back, and a miss.
+    private func fundingFamily() {
+        fresh()
+        func row(_ id: UUID) -> InboxItem? { store.inboxItems().first { $0.id == "family-\(id)" } }
+        store.ensureFamily()
+        let name = store.data.debt.family?.name ?? ""
+        check(!name.isEmpty && store.familyBlock() == nil && store.familyLoan == nil, "funding: the relative is not ready")
+        let room = store.personalLoanOffer?.maxAmount
+        let cash = store.personalCash, score = store.data.debt.score, hour = store.data.hour, today = store.day
+        check(store.askFamily(400) == nil && store.askFamily(5_100) == nil && store.askFamily(1_050) == nil && store.familyLoan == nil,
+              "funding: an amount outside $500 to $5,000, or off the $100 step, was accepted")
+        check(store.askFamily(2_000) != nil, "funding: the ask was refused")
+        guard let loan = store.familyLoan else { return check(false, "funding: no family loan") }
+        check(abs(store.personalCash - cash - 2_000) < 0.01 && store.data.debt.score == score && abs(store.data.hour - hour - Balance.familyAskHours) < 0.01,
+              "funding: a family loan did not add the amount with no score change and take an hour")
+        check(store.data.ledger.filter { $0.day == today && $0.category == .loan && $0.label.hasPrefix("Family loan") }.count == 1
+              && !store.data.ledger.contains { $0.label.contains("Origination") }, "funding: a family loan has a fee or no ledger entry")
+        check(loan.apr == Balance.afrShortTerm && loan.nextDueDay == today + Balance.familyTermDays && loan.demandDay == nil && !loan.reportsToBureau
+              && loan.lender == name && loan.account == nil, "funding: the terms of the family loan are wrong")
+        check(store.personalLoanOffer?.maxAmount == room, "funding: a family loan changed the personal loan room")
+        check(store.askFamily(500) == nil && store.familyBlock() != nil && store.familyLoan?.amount == 2_000, "funding: a second ask was not blocked")
+        // Interest accrues each day at the fixed rate.
+        _ = store.debtEndDay()
+        check(abs((store.familyLoan?.accrued ?? 0) - 2_000 * Balance.afrShortTerm / Balance.interestYearDays) < 0.001, "funding: the family loan interest is wrong")
+        // The Inbox row stays until the loan is paid. It is not a must-answer until the last 28 days.
+        check(row(loan.id)?.section == .bills && row(loan.id)?.mustAnswer == false && row(loan.id)?.lastDay == today + Balance.familyTermDays - 1
+              && { if case .open(.loans, _)? = row(loan.id)?.kind { return true } else { return false } }(), "funding: the family loan row is wrong")
+        store.data.day = today + Balance.familyTermDays - Balance.familyCallDays
+        check(row(loan.id)?.mustAnswer == true, "funding: the family loan is not a must-answer in the last 28 days")
+        store.data.day = today + 1
+        // A part payment keeps the loan. The whole payoff closes it with no score change.
+        store.payLoan(loan.id, amount: 500)
+        check(store.familyLoan != nil && store.data.debt.score == score, "funding: a part payment closed the family loan or moved the score")
+        store.payLoan(loan.id, amount: 100_000)
+        check(store.familyLoan == nil && store.data.debt.score == score && row(loan.id) == nil, "funding: the full payment moved the score or left the loan")
+        check(store.askFamily(500) == nil && store.familyBlock() != nil, "funding: a paid family loan allowed a second ask")
+
+        // A call-back: the whole balance is due in 28 days. The Inbox row has that day and must be answered.
+        fresh()
+        store.ensureFamily()
+        store.askFamily(1_000)
+        guard let l2 = store.familyLoan else { return check(false, "funding: no second family loan") }
+        GameStore.forceFamilyCall = false
+        defer { GameStore.forceFamilyCall = nil }
+        store.data.day = l2.startDay + Balance.loanCycleDays
+        _ = store.debtEndDay()
+        check(store.familyLoan?.demandDay == nil, "funding: a forced no still called the loan back")
+        GameStore.forceFamilyCall = true
+        store.data.day = l2.startDay + 2 * Balance.loanCycleDays
+        let called = store.debtEndDay()
+        let callDay = store.data.day + Balance.familyCallDays
+        check(store.familyLoan?.demandDay == callDay && called.contains { $0.contains("needs the money back") }, "funding: the call-back did not set the day 28 days out")
+        check(row(l2.id)?.lastDay == callDay - 1 && row(l2.id)?.mustAnswer == true && store.familyLoan?.dueDay == callDay, "funding: the Inbox row does not show the call-back day")
+        // With the cash, the game pays the whole balance on the call-back day, with no score change.
+        let score2 = store.data.debt.score
+        store.data.day = callDay
+        _ = store.debtEndDay()
+        check(store.familyLoan == nil && store.data.debt.score == score2 && store.data.debt.collections.isEmpty, "funding: the call-back was not paid with enough cash")
+
+        // A miss: the balance stays, the interest stops, the box closes for the run, and no collection account opens.
+        fresh()
+        store.ensureFamily()
+        store.askFamily(1_500)
+        guard let l3 = store.familyLoan else { return check(false, "funding: no third family loan") }
+        let score3 = store.data.debt.score
+        store.data.cash = 10
+        store.data.day = l3.nextDueDay
+        let lines = store.debtEndDay()
+        let missed = store.familyLoan
+        check(missed?.missed == 1 && abs((missed?.payoff ?? 0) - 1_500) < 1 && missed?.pastDue == missed?.payoff, "funding: a missed family loan is gone or has the wrong balance")
+        check(store.data.debt.family?.closed == true && store.data.debt.collections.isEmpty && store.data.debt.score == score3
+              && lines.contains { $0.contains("will not lend again") }, "funding: a miss did not close the family box with no collection and no score change")
+        let owed = missed?.payoff ?? 0
+        store.data.day += 10
+        _ = store.debtEndDay()
+        check(abs((store.familyLoan?.payoff ?? 0) - owed) < 0.001, "funding: the family loan earned interest after the missed due day")
+        check(store.familyBlock()?.contains("will not lend again") == true && store.askFamily(500) == nil && row(l3.id) == nil && store.data.debt.score == score3,
+              "funding: a miss left a row in the Inbox or allowed a new ask")
+        // The balance stays and can still be paid, with no score change.
+        store.data.cash = 5_000
+        store.payLoan(l3.id, amount: 100_000)
+        check(store.familyLoan == nil && store.data.debt.score == score3, "funding: the missed balance could not be paid off")
+        // An old save has no relative, no demand day, and no family field.
+        if let data = try? JSONEncoder().encode(DebtState()) {
+            check(!(String(data: data, encoding: .utf8) ?? "").contains("family") && (try? JSONDecoder().decode(DebtState.self, from: data))?.family == nil,
+                  "funding: a debt state with no family did not load")
+        }
     }
 
     private func check(_ ok: Bool, _ what: @autoclosure () -> String) {

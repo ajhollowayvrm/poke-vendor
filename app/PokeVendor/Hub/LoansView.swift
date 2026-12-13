@@ -6,6 +6,8 @@ struct LoansView: View {
     @Environment(GameStore.self) private var store
     @State private var paydayAmount = 100.0
     @State private var pawnNote: String?
+    @State private var familyAmount = 1_000.0
+    @State private var familyNote: String?
 
     var body: some View {
         ScrollView {
@@ -28,6 +30,7 @@ struct LoansView: View {
                         blocked(store.businessLoanBlock() ?? "The bank has no offer for you now.")
                     }
                 }
+                familyBox
                 paydayBox
                 pawnBox
             }
@@ -102,13 +105,20 @@ struct LoansView: View {
                         Text("Paid from the business account. It never uses the card.").font(.caption).foregroundStyle(Theme.cyan)
                     }
                     HStack {
-                        if loan.kind != .payday {
+                        if loan.kind == .family {
+                            // A family loan has no fixed payment: any amount, at any time.
+                            ForEach([100.0, 500.0].filter { $0 < loan.payoff }, id: \.self) { step in
+                                Button("Pay $\(Int(step))") { store.payLoan(loan.id, amount: step) }
+                                    .buttonStyle(.borderedTap)
+                                    .disabled(!store.canPayLoan(loan, step))
+                            }
+                        } else if loan.kind != .payday {
                             let due = min(loan.payment + loan.pastDue, loan.payoff)
                             Button("Pay \(money(due))") { store.payLoan(loan.id, amount: due) }
                                 .buttonStyle(.borderedTap)
                                 .disabled(!store.canPayLoan(loan, due))
                         }
-                        Button("Pay off ·\u{00A0}\(money(loan.payoff))") { store.payLoan(loan.id, amount: loan.payoff) }
+                        Button(loan.kind == .family ? "Pay off" : "Pay off ·\u{00A0}\(money(loan.payoff))") { store.payLoan(loan.id, amount: loan.payoff) }
                             .buttonStyle(.borderedTap)
                             .tint(Theme.green)
                             .disabled(!store.canPayLoan(loan, loan.payoff))
@@ -120,13 +130,40 @@ struct LoansView: View {
     }
 
     private func detail(_ loan: Loan) -> String {
-        let due = "Due day \(loan.nextDueDay + 1)"
+        let due = "Due day \(loan.dueDay + 1)"
+        if loan.kind == .family {
+            if loan.missed > 0 { return "Past due since day \(loan.dueDay + 1) ·\u{00A0}no more interest ·\u{00A0}\(loan.lender) lends no more" }
+            return "\(due)\(loan.demandDay != nil ? " (called back)" : "") ·\u{00A0}\(percent(loan.apr)) a year ·\u{00A0}pay any amount"
+        }
         if loan.kind == .payday {
             return "\(due) ·\u{00A0}fee \(money(loan.payment)) ·\u{00A0}rolled over \(loan.rollovers)×"
         }
         var text = "\(due) ·\u{00A0}\(money(loan.payment)) ·\u{00A0}\(percent(loan.apr)) APR ·\u{00A0}\(loan.paymentsLeft) left"
         if loan.pastDue > 0 { text += " ·\u{00A0}past due \(money(loan.pastDue))" }
         return text
+    }
+
+    // MARK: - The family loan
+
+    private var familyBox: some View {
+        let name = store.data.debt.family?.name ?? "A relative"
+        return DetailBox(title: "Family") {
+            if let reason = store.familyBlock() {
+                blocked(reason)
+            } else if store.familyLoan != nil {
+                blocked("\(name) lent you money. It is in Your loans.")
+            } else {
+                let amount = min(max(familyAmount, Balance.familyMin), Balance.familyMax)
+                Text("\(name) can lend \(money(Balance.familyMin)) to \(money(Balance.familyMax)). The interest is \(percent(Balance.afrShortTerm)) a year, the IRS rate. There is no fee and no credit check. Pay any amount at any time. All of it is due in \(Balance.familyTermDays) days. \(name) can ask for it back: each 4 weeks there is a \(Int(Balance.familyCallChance * 100))% chance, and then you have \(Balance.familyCallDays) days. If you miss the due day, \(name) lends no more. You can ask once in a run, and it takes an hour.")
+                    .font(.caption).foregroundStyle(Theme.muted)
+                Stepper("Ask for \(money(amount))", value: $familyAmount, in: Balance.familyMin...Balance.familyMax, step: Balance.familyStep)
+                    .font(.subheadline)
+                Button("Ask \(name)") { familyNote = store.askFamily(amount) }
+                    .primaryButton()
+            }
+            if let familyNote { Text(familyNote).font(.caption).foregroundStyle(Theme.cyan) }
+        }
+        .onAppear { store.ensureFamily() }
     }
 
     // MARK: - Payday loans

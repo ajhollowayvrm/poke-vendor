@@ -4052,7 +4052,7 @@
   "group": "state",
   "kind": "state",
   "name": "Loans, a loan of the business account",
-  "src": "Hub/LoansView.swift:102",
+  "src": "Hub/LoansView.swift:105",
   "state": "A store save with a loan on the business account: the Loans box says that the business account pays it",
   "launch": [
    "-uifx",
@@ -4073,7 +4073,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, the lease offer, a distributor bill, and a loan payment",
-  "src": "Model/Inbox.swift:208",
+  "src": "Model/Inbox.swift:218",
   "state": "A store save: a lease offer 12 days before the term ends, a bill due in 5 days, and a loan payment due in 2 days",
   "launch": [
    "-uifx",
@@ -4145,6 +4145,46 @@
   ],
   "wait": 3,
   "expect": "route:cardStore"
+ },
+ {
+  "id": "state-funding-family-box",
+  "group": "state",
+  "kind": "state",
+  "name": "Loans, the Family box",
+  "src": "Hub/LoansView.swift:33",
+  "state": "A rich save with no family loan: the relative by name, the terms, the amount stepper, and Ask",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uiroute",
+   "loans"
+  ],
+  "steps": [
+   "swipeup:1"
+  ],
+  "wait": 3,
+  "expect": "route:loans"
+ },
+ {
+  "id": "state-funding-family-loan",
+  "group": "state",
+  "kind": "state",
+  "name": "Loans, a family loan with a call-back",
+  "src": "Hub/LoansView.swift:136",
+  "state": "A rich save with a family loan of $2,000 that the relative called back: Pay $100, Pay $500, Pay off",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "familyloan",
+   "-uiroute",
+   "loans"
+  ],
+  "steps": [
+   "swipeup:1"
+  ],
+  "wait": 3,
+  "expect": "route:loans"
  },
  {
   "id": "large-wallet",

@@ -152,9 +152,9 @@ extension GameStore {
 
         // Loan payments (docs/proposals/business-funding.md, phase 2). The loan takes its payment at the End Day that moves the clock to
         // `nextDueDay`, so the last day to act is the day before. A payment that the paying account cannot cover must be answered.
-        for loan in data.debt.loans {
+        for loan in data.debt.loans where loan.kind != .family {
             let last = max(loan.nextDueDay - 1, today)
-            let due = loan.kind == .payday ? loan.payoff : min(loan.payment + loan.pastDue, loan.payoff)
+            let due = loan.dueAmount
             let short = !canPayLoan(loan, due)
             guard last - today <= Balance.loanWarningDays || (short && last - today <= 7) else { continue }
             let onBiz = loanAccount(loan) == .business
@@ -162,6 +162,16 @@ extension GameStore {
                 detail: short ? (onBiz ? "The business account" : "Your cash") + " cannot cover it. A missed payment adds a late fee."
                                 : "The payment comes from \(onBiz ? "the business account" : "your own cash").",
                 lastDay: last, must: short)
+        }
+
+        // A family loan stays in the Inbox until it is paid. It is a must-answer in the last 28 days, and always after a call-back.
+        for loan in data.debt.loans where loan.kind == .family && loan.missed == 0 {
+            let last = max(loan.dueDay - 1, today)
+            let called = loan.demandDay.map { $0 <= loan.nextDueDay } ?? false
+            add("family-\(loan.id)", .bills, .open(.loans, button: "Open"), title: "Family loan · \(money(loan.payoff)) to \(loan.lender)",
+                detail: called ? "\(loan.lender) needs the money back. If you cannot pay it all, \(loan.lender) lends no more."
+                               : "Due on the last day. You can pay any amount at any time. If you cannot pay it all, \(loan.lender) lends no more.",
+                lastDay: last, must: last - today <= Balance.familyCallDays)
         }
 
         // Distributor bills. A late bill stays until it is paid, and its detail says which step comes next. Before the due day, a bill
