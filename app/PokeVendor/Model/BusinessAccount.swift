@@ -128,7 +128,7 @@ extension GameStore {
     /// room), less what the business owes (distributor bills, customers' store credit, the business sales tax, and the
     /// loans that the business account pays).
     var businessWorth: Double {
-        businessCash + storeStockWorth - payablesTotal - storeCreditOwed - (data.taxes.businessSalesTaxOwed ?? 0) - businessLoansOwed - deferredRentOwed - shopTabsOwed
+        businessCash + storeStockWorth - payablesTotal - storeCreditOwed - (data.taxes.businessSalesTaxOwed ?? 0) - businessLoansOwed - deferredRentOwed - shopTabsOwed - consignPayoutsOwed
     }
 
     /// The store's stock at the prices that the player sees, with the known fakes at $0. The Stock tile of the hub shows it
@@ -274,8 +274,10 @@ extension GameStore {
             data.debt.loans[i].account = nil
         }
         let advanceLine = settleAdvanceAtClose(storeName: storeName)
+        let payoutLine = payConsignPayoutsAtClose(storeName: storeName)
         let cover = coverBusinessDeficit(storeName: storeName)
         if let advanceLine { log(advanceLine) }
+        if let payoutLine { log(payoutLine) }
         if moved >= 0.01 {
             log("\(storeName) is closed, so the business loans moved to your own account. You still owe \(money(moved)). The payments come from your own cash now.")
         }

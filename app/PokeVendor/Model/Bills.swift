@@ -87,6 +87,10 @@ extension GameStore {
             out.append(WalletBill(id: "payable-\(p.id)", title: p.isSecondary ? "Secondary wholesaler bill" : "Distributor bill", detail: save > 0 ? "\(p.label) · save \(money(save)) by day \((p.discountDay ?? today) + 1)" : p.label, amount: p.owed - save,
                                   dueIn: max(0, p.dueDay - today), account: .business, payment: .distributor(p.id), urgent: p.late))
         }
+        for p in consignPayouts {
+            out.append(WalletBill(id: "payout-\(p.id)", title: "Collector payout · \(p.ownerName)", detail: p.cardName, amount: p.amount,
+                                  dueIn: max(0, p.dueDay - today), account: .business, payment: nil, urgent: p.lateDay != nil))
+        }
         for shop in gameShops where tabOwed(shop) >= 0.005 {
             let state = self.shop(shop)
             out.append(WalletBill(id: "tab-\(shop.rawValue)", title: "Shop tab · \(shop.rawValue)", detail: tabLateText(shop), amount: tabOwed(shop),

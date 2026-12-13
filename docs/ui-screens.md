@@ -92,10 +92,10 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `sheet-StoreRunViews-630` | ConsignSheet | `Buy/StoreRunViews.swift:630` | Call site sheet. | `-uifx rich -uisheet consign` |
 | `sheet-AuctionsView-48` | BidSheet | `Hub/AuctionsView.swift:48` | Call site sheet. | `-uifx rich -uisheet bid` |
 | `sheet-AuctionsView-49` | AuctionConsignManySheet | `Hub/AuctionsView.swift:49` | Call site sheet. | `-uifx rich -uisheet consignMany` |
-| `sheet-CardStoreView-106` | StockShelvesSheet | `Hub/CardStoreView.swift:106` | Call site sheet. | `-uifx store -uisheet stockShelves` |
-| `sheet-CardStoreView-120` | SellSheet | `Hub/CardStoreView.swift:120` | Call site sheet. | `-uifx store -uisheet sell` |
-| `sheet-CardStoreView-121` | CaseOpenSheet | `Hub/CardStoreView.swift:121` | Call site sheet. | `-uifx store -uisheet caseOpen` |
-| `sheet-CardStoreView-122` | GradeSheet | `Hub/CardStoreView.swift:122` | Call site sheet. | `-uifx store -uiroute cardStore; tap:Shelves, tap:Select, tap:shelfPickAll, tap:~Grade` |
+| `sheet-CardStoreView-107` | StockShelvesSheet | `Hub/CardStoreView.swift:107` | Call site sheet. | `-uifx store -uisheet stockShelves` |
+| `sheet-CardStoreView-121` | SellSheet | `Hub/CardStoreView.swift:121` | Call site sheet. | `-uifx store -uisheet sell` |
+| `sheet-CardStoreView-122` | CaseOpenSheet | `Hub/CardStoreView.swift:122` | Call site sheet. | `-uifx store -uisheet caseOpen` |
+| `sheet-CardStoreView-123` | GradeSheet | `Hub/CardStoreView.swift:123` | Call site sheet. | `-uifx store -uiroute cardStore; tap:Shelves, tap:Select, tap:shelfPickAll, tap:~Grade` |
 | `sheet-ContactsView-30` | AddWantSheet | `Hub/ContactsView.swift:30` | Call site sheet. | `-uifx rich -uisheet addWant` |
 | `sheet-GettingAroundView-29` | CarBuySheet | `Hub/GettingAroundView.swift:29` | Call site sheet. | `-uifx rich -uisheet carBuy` |
 | `sheet-GettingAroundView-30` | VehicleBuySheet | `Hub/GettingAroundView.swift:30` | Call site sheet. | `-uifx rich -uisheet vehicleBuy` |
@@ -112,23 +112,23 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `sheet-VendingViews-35` | RestockSheet | `Hub/VendingViews.swift:35` | Call site sheet. | `-uifx rich -uisheet restock` |
 | `sheet-CollectionViews-126` | ? | `Inventory/CollectionViews.swift:126` | Call site sheet. Same screen as `sheet-HubView-176`. | `-uifx rich -uisheet startMasterSet. Same screen as `sheet-HubView-176`.` |
 | `sheet-CollectionViews-132` | ? | `Inventory/CollectionViews.swift:132` | Call site sheet. Same screen as `sheet-HubView-176`. | `-uifx rich -uisheet startMasterSet. Same screen as `sheet-HubView-176`.` |
-| `sheet-DetailViews-196` | SellSheet | `Inventory/DetailViews.swift:196` | Call site sheet. Same screen as `sheet-CardStoreView-120`. | `-uifx rich -uisheet sell. Same screen as `sheet-CardStoreView-120`.` |
-| `sheet-DetailViews-392` | SellSheet | `Inventory/DetailViews.swift:392` | Call site sheet. Same screen as `sheet-CardStoreView-120`. | `-uifx rich -uisheet sell. Same screen as `sheet-CardStoreView-120`.` |
-| `sheet-DetailViews-393` | GradeSheet | `Inventory/DetailViews.swift:393` | Call site sheet. Same screen as `sheet-CardStoreView-122`. | `-uifx rich -uisheet grade. Same screen as `sheet-CardStoreView-122`.` |
+| `sheet-DetailViews-196` | SellSheet | `Inventory/DetailViews.swift:196` | Call site sheet. Same screen as `sheet-CardStoreView-121`. | `-uifx rich -uisheet sell. Same screen as `sheet-CardStoreView-121`.` |
+| `sheet-DetailViews-392` | SellSheet | `Inventory/DetailViews.swift:392` | Call site sheet. Same screen as `sheet-CardStoreView-121`. | `-uifx rich -uisheet sell. Same screen as `sheet-CardStoreView-121`.` |
+| `sheet-DetailViews-393` | GradeSheet | `Inventory/DetailViews.swift:393` | Call site sheet. Same screen as `sheet-CardStoreView-123`. | `-uifx rich -uisheet grade. Same screen as `sheet-CardStoreView-123`.` |
 | `sheet-DetailViews-394` | LotSheet | `Inventory/DetailViews.swift:394` | Call site sheet. | `-uifx rich -uisheet lot` |
 | `sheet-DetailViews-395` | MoveSheet | `Inventory/DetailViews.swift:395` | Call site sheet. | `-uifx rich -uiroute card -opensheet move` |
 | `sheet-DetailViews-396` | NewPostSheet | `Inventory/DetailViews.swift:396` | Call site sheet. | `-uifx rich -uisheet newPost` |
 | `sheet-DetailViews-397` | AuctionConsignSheet | `Inventory/DetailViews.swift:397` | Call site sheet. | `-uifx rich -uisheet consignAuction` |
 | `sheet-DetailViews-753` | AuctionConsignSheet | `Inventory/DetailViews.swift:753` | Call site sheet. Same screen as `sheet-DetailViews-397`. | `-uifx rich -uisheet consignAuction. Same screen as `sheet-DetailViews-397`.` |
-| `sheet-DetailViews-763` | SellSheet | `Inventory/DetailViews.swift:763` | Call site sheet. Same screen as `sheet-CardStoreView-120`. | `-uifx rich -uisheet sell. Same screen as `sheet-CardStoreView-120`.` |
+| `sheet-DetailViews-763` | SellSheet | `Inventory/DetailViews.swift:763` | Call site sheet. Same screen as `sheet-CardStoreView-121`. | `-uifx rich -uisheet sell. Same screen as `sheet-CardStoreView-121`.` |
 | `sheet-DetailViews-764` | LotSheet | `Inventory/DetailViews.swift:764` | Call site sheet. Same screen as `sheet-DetailViews-394`. | `-uifx rich -uisheet lot. Same screen as `sheet-DetailViews-394`.` |
 | `sheet-DetailViews-765` | CaseSplitSheet | `Inventory/DetailViews.swift:765` | Call site sheet. | `not wired: the case split needs a case in the back room of the store, and the store fixture has none` |
 | `sheet-DetailViews-766` | MoveSheet | `Inventory/DetailViews.swift:766` | Call site sheet. Same screen as `sheet-DetailViews-395`. | `-uifx rich -uiroute card -opensheet move. Same screen as `sheet-DetailViews-395`.` |
-| `sheet-DetailViews-767` | CaseOpenSheet | `Inventory/DetailViews.swift:767` | Call site sheet. Same screen as `sheet-CardStoreView-121`. | `-uifx rich -uisheet caseOpen. Same screen as `sheet-CardStoreView-121`.` |
-| `sheet-InventoryView-283` | SellSheet | `Inventory/InventoryView.swift:283` | Call site sheet. Same screen as `sheet-CardStoreView-120`. | `-uifx rich -uisheet sell. Same screen as `sheet-CardStoreView-120`.` |
-| `sheet-InventoryView-286` | GradeSheet | `Inventory/InventoryView.swift:286` | Call site sheet. Same screen as `sheet-CardStoreView-122`. | `-uifx rich -uisheet grade. Same screen as `sheet-CardStoreView-122`.` |
+| `sheet-DetailViews-767` | CaseOpenSheet | `Inventory/DetailViews.swift:767` | Call site sheet. Same screen as `sheet-CardStoreView-122`. | `-uifx rich -uisheet caseOpen. Same screen as `sheet-CardStoreView-122`.` |
+| `sheet-InventoryView-283` | SellSheet | `Inventory/InventoryView.swift:283` | Call site sheet. Same screen as `sheet-CardStoreView-121`. | `-uifx rich -uisheet sell. Same screen as `sheet-CardStoreView-121`.` |
+| `sheet-InventoryView-286` | GradeSheet | `Inventory/InventoryView.swift:286` | Call site sheet. Same screen as `sheet-CardStoreView-123`. | `-uifx rich -uisheet grade. Same screen as `sheet-CardStoreView-123`.` |
 | `sheet-InventoryView-289` | LotSheet | `Inventory/InventoryView.swift:289` | Call site sheet. Same screen as `sheet-DetailViews-394`. | `-uifx rich -uisheet lot. Same screen as `sheet-DetailViews-394`.` |
-| `sheet-InventoryView-292` | CaseOpenSheet | `Inventory/InventoryView.swift:292` | Call site sheet. Same screen as `sheet-CardStoreView-121`. | `-uifx rich -uisheet caseOpen. Same screen as `sheet-CardStoreView-121`.` |
+| `sheet-InventoryView-292` | CaseOpenSheet | `Inventory/InventoryView.swift:292` | Call site sheet. Same screen as `sheet-CardStoreView-122`. | `-uifx rich -uisheet caseOpen. Same screen as `sheet-CardStoreView-122`.` |
 | `sheet-InventoryView-293` | CaseSplitSheet | `Inventory/InventoryView.swift:293` | Call site sheet. Same screen as `sheet-DetailViews-765`. | `not wired: the case split needs a case in the back room of the store, and the store fixture has none. Same screen as `sheet-DetailViews-765`.` |
 | `sheet-InventoryView-301` | MoveSheet | `Inventory/InventoryView.swift:301` | Call site sheet. Same screen as `sheet-DetailViews-395`. | `-uifx rich -uiroute card -opensheet move. Same screen as `sheet-DetailViews-395`.` |
 | `sheet-LookInsideSheet-161` | LookInsideSheet | `Inventory/LookInsideSheet.swift:161` | Call site sheet. | `-uifx rich -uisheet lookInside` |
@@ -186,11 +186,11 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `dialog-BuyViews-159` | ? | `Buy/BuyViews.swift:159` | Call site confirmationDialog. | `-uifx rich -uiroute store:amazon; tap:offerBuy` |
 | `dialog-PlugViews-52` | Prepay the plug? | `Buy/PlugViews.swift:52` | Call site confirmationDialog. | `-uifx rich -uiroute plug; tap:Prepay` |
 | `dialog-WholesaleViews-241` | Join this split? | `Buy/WholesaleViews.swift:241` | Call site confirmationDialog. | `-uifx rich -uiroute caseSplits; tap:~Take` |
-| `dialog-CardStoreView-123` | Sign the lease? | `Hub/CardStoreView.swift:123` | Call site confirmationDialog. | `-uifx rich -uiroute cardStore; tap:~Sign the lease` |
-| `dialog-CardStoreView-132` | Close the store? | `Hub/CardStoreView.swift:132` | Call site confirmationDialog. | `-uifx store -uistate offer -uiroute cardStore; tap:Leave` |
-| `dialog-CardStoreView-536` | Where do these go? | `Hub/CardStoreView.swift:536` | Call site confirmationDialog. | `-uifx store -uistate mixedstock -uiroute cardStore; tap:Shelves, tap:~List all` |
-| `dialog-CardStoreView-629` | ? | `Hub/CardStoreView.swift:629` | Call site confirmationDialog. | `-uifx store -uiroute cardStore; tap:Shelves, tap:Select, tap:shelfPickAll, tap:~Break` |
-| `dialog-CardStoreView-918` | Close today and lock up? | `Hub/CardStoreView.swift:918` | Call site confirmationDialog. | `-uifx store -uistate shift -uiday 0 -uiroute cardStore; tap:Staff, tap:Monday open` |
+| `dialog-CardStoreView-124` | Sign the lease? | `Hub/CardStoreView.swift:124` | Call site confirmationDialog. | `-uifx rich -uiroute cardStore; tap:~Sign the lease` |
+| `dialog-CardStoreView-133` | Close the store? | `Hub/CardStoreView.swift:133` | Call site confirmationDialog. | `-uifx store -uistate offer -uiroute cardStore; tap:Leave` |
+| `dialog-CardStoreView-537` | Where do these go? | `Hub/CardStoreView.swift:537` | Call site confirmationDialog. | `-uifx store -uistate mixedstock -uiroute cardStore; tap:Shelves, tap:~List all` |
+| `dialog-CardStoreView-630` | ? | `Hub/CardStoreView.swift:630` | Call site confirmationDialog. | `-uifx store -uiroute cardStore; tap:Shelves, tap:Select, tap:shelfPickAll, tap:~Break` |
+| `dialog-CardStoreView-919` | Close today and lock up? | `Hub/CardStoreView.swift:919` | Call site confirmationDialog. | `-uifx store -uistate shift -uiday 0 -uiroute cardStore; tap:Staff, tap:Monday open` |
 | `dialog-ContactsView-349` | Remove \(contact.name) from the book? | `Hub/ContactsView.swift:349` | Call site confirmationDialog. | `-uifx rich -uiroute contacts; tap:Remove from the book` |
 | `dialog-GettingAroundView-87` | Scrap your \(car.tier.name.lowercased()) for \(money(p.scrap))? | `Hub/GettingAroundView.swift:87` | Call site confirmationDialog. | `-uifx rich -uistate brokencar -uiroute car; tap:~Scrap` |
 | `dialog-GettingAroundView-104` | Sell your \(car.tier.name.lowercased()) for \(money(store.carSaleValue))? | `Hub/GettingAroundView.swift:104` | Call site confirmationDialog. | `-uifx rich -uiroute car; tap:~Sell the car` |
@@ -233,7 +233,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `overlay-receipt` | Sale receipts | `Inventory/SaleReceiptView.swift:223` | Three sales | `-receipt` |
 | `overlay-receipt-loss` | Sale receipts, loss | `Inventory/SaleReceiptView.swift:223` | Three sales at a loss | `-receipt loss` |
 
-## Extra states (rip, show, stream stages) (86)
+## Extra states (rip, show, stream stages) (89)
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
@@ -264,11 +264,11 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `state-store-leave` | Leave a store, then Go | `Hub/GoView.swift:6` | A game shop, then Leave: Go from the store | `-run; tap:~Leave, wait:3` |
 | `state-shop-ties` | Game shop, Shop to shop | `Buy/ShopTiesViews.swift:4` | A store, the Castle at Friend with referrals, the player at the Castle | `-uifx store -uistate shopties -uiroute shop:castle; swipeup` |
 | `state-back-room` | Back room, items moved in | `Hub/BackRoomView.swift:5` | A store with the back room shelving, the player at the store, items in the back room | `-uifx store -uistate backroomstock -uiroute backroom` |
-| `state-floor-runner-shelves` | Store, Shelves, the floor runner setting | `Hub/CardStoreView.swift:412` | A store with the floor runner and raw cards in the back room: the Both, Singles, Sealed setting on the Shelves tab | `-uifx store -uistate floorrunner -uiroute cardStore; tap:Shelves` |
+| `state-floor-runner-shelves` | Store, Shelves, the floor runner setting | `Hub/CardStoreView.swift:413` | A store with the floor runner and raw cards in the back room: the Both, Singles, Sealed setting on the Shelves tab | `-uifx store -uistate floorrunner -uiroute cardStore; tap:Shelves` |
 | `state-floor-runner-upgrade` | Store, Setup, the floor runner upgrade | `Model/CardStore.swift:54` | A store with the back room and no floor runner: the Floor runner row with its price at the end of the Fixtures list | `-uifx store -uistate floorrunnerbuy -uiroute cardStore; tap:Setup, swipeup:3` |
 | `state-floor-runner-report` | Morning report, the floor runner line | `Model/CardStore.swift:?` | A clerk day with 60 customers, then the morning report with the Floor runner line | `-uifx store -uistate floorrunnerreport` |
-| `state-floor-runner-day` | Store, Shelves, after a floor runner day | `Hub/CardStoreView.swift:412` | After a clerk day: the Shelves tab shows the last floor runner day under the setting | `-uifx store -uistate floorrunnerday -uiroute cardStore; tap:Done, tap:Shelves` |
-| `state-stock-from-storage` | Stock the shelves, items in the storage unit | `Hub/CardStoreView.swift:1074` | A store and a storage unit with sealed items, no visit today | `-uifx store -uistate storedstock -uisheet stockShelves` |
+| `state-floor-runner-day` | Store, Shelves, after a floor runner day | `Hub/CardStoreView.swift:413` | After a clerk day: the Shelves tab shows the last floor runner day under the setting | `-uifx store -uistate floorrunnerday -uiroute cardStore; tap:Done, tap:Shelves` |
+| `state-stock-from-storage` | Stock the shelves, items in the storage unit | `Hub/CardStoreView.swift:1075` | A store and a storage unit with sealed items, no visit today | `-uifx store -uistate storedstock -uisheet stockShelves` |
 | `state-counter` | Store counter | `Show/ShowDayView.swift:5` | Store counter, open | `-uifx store -uishow counter` |
 | `state-counter-scene` | Store counter, a scene | `Model/CounterScenes.swift:8` | Store counter, the two-items scene (docs/67) | `-uifx store -uishow counter -scene twoItems` |
 | `state-counter-seller` | Store counter, a seller | `Show/ShowDayView.swift:5` | Store counter, a seller seated | `-uifx store -uishow package` |
@@ -291,16 +291,19 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `state-messages-contacts` | Messages with a favor, a found card, and a lot from an introduction | `Hub/MessagesView.swift:4` | A request to ask a contact about, a card that a contact found, and a private collector's lot | `-uifx rich -uistate contacts -uiroute messages; swipeup:1` |
 | `state-show-watch-table` | Show vendor table with a Watch their table favor | `Show/ShowVendorStage.swift:64` | A regional show, one dealer table, and a favor to watch it | `-uifx rich -uishow vendorfavor` |
 | `state-funding-bizloan` | Loans, a loan of the business account | `Hub/LoansView.swift:110` | A store save with a loan on the business account: the Loans box says that the business account pays it | `-uifx store -uistate bizloan -uiroute loans; swipeup:1` |
-| `state-funding-inbox` | Inbox, the lease offer, a distributor bill, and a loan payment | `Model/Inbox.swift:280` | A store save: a lease offer 12 days before the term ends, a bill due in 5 days, and a loan payment due in 2 days | `-uifx store -uistate fundinginbox -uiroute inbox; swipeup:2` |
+| `state-funding-inbox` | Inbox, the lease offer, a distributor bill, and a loan payment | `Model/Inbox.swift:291` | A store save: a lease offer 12 days before the term ends, a bill due in 5 days, and a loan payment due in 2 days | `-uifx store -uistate fundinginbox -uiroute inbox; swipeup:2` |
 | `state-funding-bills` | Business, distributor bills with the discount and the late steps | `Hub/BusinessView.swift:334` | A store save, a Preferred account: a bill with the 2% discount, and a bill that is late with interest | `-uifx store -uistate fundingbills -uiroute business; swipeup:4` |
 | `state-funding-secondary-steps` | Distributor, trade terms with the next step | `Buy/SecondaryTermsViews.swift:26` | A rich save with a seller's permit, 4 paid orders, and 61 days since the first order: prepay, and what net 15 needs | `-uifx rich -uistate secondarysteps -uiroute wholesale` |
 | `state-funding-secondary-terms` | Distributor, net 30 terms with two bills | `Buy/SecondaryTermsViews.swift:38` | A rich save at net 30: the limit, the toggle, a bill with the 2% discount, and a late bill with interest | `-uifx rich -uistate secondary -uiroute wholesale` |
 | `state-funding-secondary-inbox` | Inbox, secondary wholesaler bills | `Model/Inbox.swift:236` | A rich save with a secondary wholesaler bill on its discount and a late bill: the late bill is a must-answer | `-uifx rich -uistate secondary -uiroute inbox` |
 | `state-funding-tab-box` | Game shop, the tab | `Buy/ShopTiesViews.swift:83` | A store, the Castle at Friend with a tab of $320 due in 2 days: the Put it on the tab choice, and the Pay the tab button | `-uifx store -uistate shopties,shoptab -uiroute shop:castle; swipeup:3` |
 | `state-funding-tab-late` | Game shop, a late tab | `Buy/ShopTiesViews.swift:?` | A store, the Castle with a late tab: the late steps, and the tab closed for 54 more days | `-uifx store -uistate shopties,shoptablate -uiroute shop:castle; swipeup:2` |
-| `state-funding-tab-inbox` | Inbox, a tab at a game shop | `Model/Inbox.swift:258` | A store with a late tab at the Castle: a must-answer in Bills | `-uifx store -uistate shopties,shoptablate -uiroute inbox; swipeup:2` |
-| `state-funding-renew` | Store, the lease offer with Renew 24 | `Hub/CardStoreView.swift:1019` | A store save with the landlord's offer in the last days of the term: Accept, Renew 24, Negotiate, Leave | `-uifx store -uistate offer -uiroute cardStore` |
-| `state-funding-relief` | Store, the rent relief button | `Hub/CardStoreView.swift:344` | A store save two days before the rent, with a business account that is short | `-uifx store -uistate reliefshort -uiroute cardStore` |
+| `state-funding-tab-inbox` | Inbox, a tab at a game shop | `Model/Inbox.swift:269` | A store with a late tab at the Castle: a must-answer in Bills | `-uifx store -uistate shopties,shoptablate -uiroute inbox; swipeup:2` |
+| `state-funding-collector-offer` | Store, Buying, a collector's lot offer | `Hub/StoreGrowthViews.swift:150` | A store save with a lot offer from a private collector at Trusted: the cards, the cut buttons with the yes chance, and Decline | `-uifx store -uistate collectoroffer -uiroute cardStore; tap:Buying, swipeup:1` |
+| `state-funding-collector-lot` | Store, Buying, a collector's lot in the cases | `Hub/StoreGrowthViews.swift:120` | A store save with a lot in the cases and one card sold: the lot line, and the payout that the store owes the collector | `-uifx store -uistate collectorlot -uiroute cardStore; tap:Buying, swipeup:1` |
+| `state-funding-collector-inbox` | Inbox, a collector's lot | `Model/Inbox.swift:307` | A store save with a lot offer in the Inbox, Your store section | `-uifx store -uistate collectoroffer -uiroute inbox; swipeup:2` |
+| `state-funding-renew` | Store, the lease offer with Renew 24 | `Hub/CardStoreView.swift:1020` | A store save with the landlord's offer in the last days of the term: Accept, Renew 24, Negotiate, Leave | `-uifx store -uistate offer -uiroute cardStore` |
+| `state-funding-relief` | Store, the rent relief button | `Hub/CardStoreView.swift:345` | A store save two days before the rent, with a business account that is short | `-uifx store -uistate reliefshort -uiroute cardStore` |
 | `state-funding-family-box` | Loans, the Family box | `Hub/LoansView.swift:37` | A rich save with no family loan: the relative by name, the terms, the amount stepper, and Ask | `-uifx rich -uiroute loans; swipeup:1` |
 | `state-funding-family-loan` | Loans, a family loan with a call-back | `Hub/LoansView.swift:162` | A rich save with a family loan of $2,000 that the relative called back: Pay $100, Pay $500, Pay off | `-uifx rich -uistate familyloan -uiroute loans; swipeup:1` |
 | `state-funding-advance-offer` | Business, the revenue advance offer | `Hub/BusinessView.swift:465` | A store save with 28 days of store sales: the offer from the card processor with the fee, the total, the holdback, and the APR | `-uifx store -uistate advanceoffer -uiroute business; swipeup:1` |
@@ -311,7 +314,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `state-funding-partners-offers` | Business, partner offers | `Hub/BusinessView.swift:554` | A store save with two offers for a share of the store: a silent partner and an active partner, with Accept and Decline | `-uifx store -uistate partnersoffer -uiroute business; swipeup:1` |
 | `state-funding-partners-signed` | Business, partners with an ask | `Hub/BusinessView.swift:585` | A store save with the lease investor, a silent partner, and an active partner with trust and an ask: Accept, Decline, Buy out | `-uifx store -uistate partnerssigned -uiroute business; swipeup:1` |
 | `state-funding-partners-out` | Business, a partner who wants out | `Hub/BusinessView.swift:580` | A store save with an active partner at trust 0: the buyout is due in 40 days | `-uifx store -uistate partnersout -uiroute business; swipeup:1` |
-| `state-funding-partners-inbox` | Inbox, partner offers and an ask | `Model/Inbox.swift:308` | A store save with an active partner's ask and two offers in the Inbox | `-uifx store -uistate partnerssigned,partnersoffer -uiroute inbox; swipeup:2` |
+| `state-funding-partners-inbox` | Inbox, partner offers and an ask | `Model/Inbox.swift:328` | A store save with an active partner's ask and two offers in the Inbox | `-uifx store -uistate partnerssigned,partnersoffer -uiroute inbox; swipeup:2` |
 | `state-funding-micro-apply` | Loans, the microloan form | `Hub/BigLoansView.swift:70` | A rich save with a seller's permit and a score of 720: what the fund offers, the limit, the decision time, and Apply | `-uifx rich -uistate microapply -uiroute loans; swipeup:1` |
 | `state-funding-micro-offer` | Loans, a microloan offer to sign | `Hub/BigLoansView.swift:136` | A rich save with a microloan offer: the amount, the term, the payment, the rate, the lien, and Sign | `-uifx rich -uistate microoffer -uiroute loans; swipeup:1` |
 | `state-funding-sba-gaps` | Loans, the SBA checklist with gaps | `Hub/BigLoansView.swift:44` | A store save with no history: each SBA requirement with a check mark or the gap | `-uifx store -uiroute loans; swipeup:2` |
@@ -322,7 +325,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `state-funding-move-options` | Store, Setup, Move the store | `Hub/StoreMoveView.swift:3` | A store save with $40,000 in the business account: the term, each other location with its rent, build-out, traffic, and the whole cost | `-uifx store -uistate movecash -uiroute cardStore; tap:Setup, swipeup:4` |
 | `state-funding-move-takeover` | Store, Setup, a lease takeover | `Hub/StoreMoveView.swift:20` | A store save with a closed rival shop: its space at the mall with key money, half the build-out, and rent 10% lower | `-uifx store -uistate movecash,movetakeover -uiroute cardStore; tap:Setup, swipeup:4` |
 | `state-funding-move-building` | Store, after a move | `Hub/CardStoreView.swift:49` | A store save that moved: the BUILDING tag, the opening tasks, and the new lease | `-uifx store -uistate movecash,moved -uiroute cardStore; tap:Today` |
-| `state-funding-move-inbox` | Inbox, a move and a takeover | `Model/Inbox.swift:285` | A store save with a takeover offer, and a store that moved with its build-out under way | `-uifx store -uistate movecash,movetakeover,moved -uiroute inbox; swipeup:3, swipedown:1` |
+| `state-funding-move-inbox` | Inbox, a move and a takeover | `Model/Inbox.swift:296` | A store save with a takeover offer, and a store that moved with its build-out under way | `-uifx store -uistate movecash,movetakeover,moved -uiroute inbox; swipeup:3, swipedown:1` |
 
 ## Large text pass (16)
 

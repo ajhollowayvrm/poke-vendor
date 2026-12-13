@@ -113,7 +113,10 @@ extension GameStore {
 
     /// The shelf price of an item that a customer looks at.
     func shelfPrice(_ item: StoreShelfItem) -> Double {
-        shelfPrice(market: item.seen ?? item.market, id: item.id, sealed: !item.isCard, pack: item.isPack, showcase: item.showcasePrice)
+        let price = shelfPrice(market: item.seen ?? item.market, id: item.id, sealed: !item.isCard, pack: item.isPack, showcase: item.showcasePrice)
+        // A collector's card never sells under its floor (Model/CollectorLots.swift).
+        if item.consigned, let floor = item.floor { return max(price, floor) }
+        return price
     }
 
     /// `showcase`: the showcase price of a store showcase card. The caller has the card, so no lookup scans the

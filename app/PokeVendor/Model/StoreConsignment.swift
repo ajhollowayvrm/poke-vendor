@@ -26,7 +26,7 @@ extension GameStore {
     func consignedShelfItems() -> [StoreShelfItem] {
         ownConsigned.map {
             StoreShelfItem(id: $0.id, name: $0.name, market: $0.market, paid: nil, setSlug: $0.setSlug, isCard: true,
-                           isPack: false, productKey: "", fake: nil, known: false, consigned: true)
+                           isPack: false, productKey: "", fake: nil, known: false, consigned: true, floor: $0.floor)
         }
     }
 
@@ -41,6 +41,7 @@ extension GameStore {
         s.growth = g
         data.cardStore = s
         bizLedger(cut, .sale, "Consignment cut · \(card.name) · \(storeName) · sold \(money(price))")
+        if card.ownerID != nil { noteCollectorSale(card, price: price, cut: cut, storeName: storeName) }
         // The buyer pays sales tax on the whole price, and the store collects it (docs/71-financial-audit.md, A9).
         collectSalesTax(on: price, at: storeName)
         addReceipt(name: card.name, venue: "\(storeName) consignment", price: cut, net: cut, paid: nil)
@@ -121,14 +122,19 @@ extension GameStore {
     func returnOldConsigned() -> [String] {
         guard var s = data.cardStore else { return [] }
         let today = data.day
-        let old = s.growth.consigned.filter { today - $0.dayIn >= Balance.ownConsignDays }
+        let old = s.growth.consigned.filter { today >= ($0.returnDay ?? ($0.dayIn + Balance.ownConsignDays)) }
         guard !old.isEmpty else { return [] }
         let ids = Set(old.map(\.id))
         var g = s.growth
         g.consigned.removeAll { ids.contains($0.id) }
         s.growth = g
         data.cardStore = s
-        return ["\(old.count) consigned card\(old.count == 1 ? "" : "s") did not sell at \(s.name) in \(Balance.ownConsignDays) days. The owners took them back."]
+        let lot = old.filter { $0.ownerID != nil }.count
+        let others = old.count - lot
+        var lines: [String] = []
+        if others > 0 { lines.append("\(others) consigned card\(others == 1 ? "" : "s") did not sell at \(s.name) in \(Balance.ownConsignDays) days. The owners took them back.") }
+        if lot > 0 { lines.append("\(lot) card\(lot == 1 ? "" : "s") of the collector's lot did not sell at \(s.name) in \(Balance.collectorLotDays) days. The collector took them back.") }
+        return lines
     }
 
     /// The line for the close of a store that holds consigned cards.

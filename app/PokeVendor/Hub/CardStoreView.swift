@@ -83,6 +83,7 @@ struct CardStoreView: View {
                         buylistBox(s)
                         StoreCreditBox()
                         StoreSealedBuylistBox()
+                        CollectorLotBox()
                         StoreConsignmentBox()
                     case .staff:
                         staffBox(s)

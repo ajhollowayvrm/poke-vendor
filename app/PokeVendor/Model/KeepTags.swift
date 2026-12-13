@@ -74,6 +74,7 @@ extension GameStore {
         let status: ItemStatus?, listed: Bool, fake: Bool, aside: Bool, missing: Bool
         if let c = card(id) { (status, listed, fake, aside, missing) = (c.status, c.onlineListing != nil, c.isKnownFake, c.inCollection, c.isMissing) }
         else if let s = sealedItem(id) { (status, listed, fake, aside, missing) = (s.status, s.onlineListing != nil, s.isKnownFake, s.pc, s.isMissing) }
+        else if ownConsigned.contains(where: { $0.id == id }) { return "It is not your card. It belongs to the collector." }
         else { return "The item is gone." }
         if aside { return "It is in your collection. Take it out first." }
         if fake { return "A known fake cannot be kept." }

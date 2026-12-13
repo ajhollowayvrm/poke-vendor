@@ -165,7 +165,7 @@ enum UIFixtures {
         case "keep": break
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, shoptab, shoptablate, secondary, secondarysteps, familyloan, communityround, communitydefault, microapply, microoffer, sbaapply, sbaoffer, sbaloan, movecash, movetakeover, moved, partnersoffer, partnerssigned, partnersout, advanceoffer, advanceopen, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock, floorrunner, floorrunnerbuy, floorrunnerreport, floorrunnerday.
+        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, collectoroffer, collectorlot, shoptab, shoptablate, secondary, secondarysteps, familyloan, communityround, communitydefault, microapply, microoffer, sbaapply, sbaoffer, sbaloan, movecash, movetakeover, moved, partnersoffer, partnerssigned, partnersout, advanceoffer, advanceopen, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock, floorrunner, floorrunnerbuy, floorrunnerreport, floorrunnerday.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -427,6 +427,26 @@ enum UIFixtures {
                 castle.referrals = true
                 store.data.shops[LocalStore.castle.rawValue] = castle
                 _ = store.travel(to: .store(.castle))
+            case "collectoroffer", "collectorlot":
+                // A collector's lot (phase 13): an offer in the Inbox and on the Buying tab, or a lot in the cases with a payout that is owed.
+                guard let c = store.introduce(.privateCollector, by: nil, result: .good), let i = store.data.contacts.firstIndex(where: { $0.id == c.id }) else { break }
+                store.data.contacts[i].registered = true
+                store.data.contacts[i].points = 70
+                store.data.contacts[i].influence = 3
+                var offer: CollectorOffer?
+                for _ in 0..<40 where offer == nil { offer = store.makeCollectorOffer(for: store.data.contacts[i]) }
+                guard let offer else { break }
+                if name == "collectoroffer" {
+                    store.data.cardStore?.growth.collectorOffer = offer
+                } else {
+                    store.data.cardStore?.growth.collectorOffer = offer
+                    GameStore.forceCollectorYes = true
+                    _ = store.takeCollectorLot(cut: 0.20)
+                    GameStore.forceCollectorYes = nil
+                    if let first = store.consignedShelfItems().max(by: { $0.market < $1.market }) {
+                        _ = store.sellFromStore(first, price: store.shelfPrice(first), storeName: store.cardStore?.name ?? "Store")
+                    }
+                }
             case "shoptab", "shoptablate":
                 // A tab at the Castle (phase 12): $320 owed and due in 2 days, or late with the standing gone and the tab closed.
                 var castle = store.shop(.castle)

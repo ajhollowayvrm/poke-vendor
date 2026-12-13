@@ -1098,6 +1098,8 @@ extension GameStore {
         let known: Bool
         /// A card that a customer left on consignment. The store keeps a cut (`Model/StoreConsignment.swift`).
         var consigned = false
+        /// The least that the store sells a collector's consigned card for (Model/CollectorLots.swift).
+        var floor: Double? = nil
         /// The item is a trusted case, or it came out of one (Model/Cases.swift). Customers pick it a little more.
         var caseFresh = false
         /// A card in the store showcase: it sells at its showcase price, and buyers pay at most the showcase top.

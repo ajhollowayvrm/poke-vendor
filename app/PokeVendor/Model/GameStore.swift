@@ -1864,6 +1864,7 @@ final class GameStore {
         if activeEvent == nil { returnStoreLoans() }
         lines += asBusiness { businessDayEnd() }
         lines += asBusiness { partnersEndDay() }
+        lines += asBusiness { collectorEndDay() }
         // The set poll and the counter asks (docs/66, Part 7).
         lines += asBusiness { pollsDayEnd() }
         lines += asBusiness { counterEventsEndDay() }

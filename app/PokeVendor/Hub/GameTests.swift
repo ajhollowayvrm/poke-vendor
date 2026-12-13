@@ -1935,6 +1935,7 @@ final class GameTests {
         fundingTakeover()
         fundingSecondary()
         fundingTab()
+        fundingCollector()
     }
 
     /// Phase 1, 2A: a loan on the business account pays into it, takes its payments from it, never uses the card, stays out of
@@ -3826,6 +3827,149 @@ final class GameTests {
         // An old save has no tab fields.
         if let encoded = try? JSONEncoder().encode(ShopState()), let state = try? JSONDecoder().decode(ShopState.self, from: encoded) {
             check(state.tab == nil && state.tabDueDay == nil && state.tabClosedUntil == nil && state.tabLateDay == nil && state.tabClosedForRun == nil, "funding: an old shop did not load")
+        }
+    }
+
+    /// Phase 13, collector consignment: a lot of 5 to 20 cards from a Trusted contact, the cut and the yes chance, the floor, the sale
+    /// (the cut is income, the rest is held and paid in 7 days), a late payout, the return of unsold cards, the whole lot, net worth, the
+    /// floor runner and the keep tags.
+    private func fundingCollector() {
+        fresh()
+        store.data.jobIndex = nil
+        openTestStore()
+        store.data.businessCash = 20_000
+        guard let made = store.introduce(.privateCollector, by: "ib", result: .good), let ci = store.data.contacts.firstIndex(where: { $0.id == made.id }) else {
+            return check(false, "funding: no collector contact")
+        }
+        func contactPoints() -> Int { store.points(of: store.data.contacts[ci]) }
+        store.data.contacts[ci].registered = true
+        store.data.contacts[ci].influence = 3
+        store.data.contacts[ci].points = 59
+        check(store.collectorCandidates.isEmpty && !store.rollCollectorOffer(), "funding: a contact below Trusted sent a lot")
+        store.data.contacts[ci].points = 60
+        check(store.collectorCandidates.count == 1, "funding: a Trusted contact cannot send a lot")
+        check(store.collectorYesChance(0.15) == 1 && store.collectorYesChance(0.20) == 0.8 && store.collectorYesChance(0.25) == 0.5, "funding: the yes chances are wrong")
+        var rolled = false
+        for _ in 0..<30 where !rolled { rolled = store.rollCollectorOffer() }
+        guard rolled, let offer = store.collectorOffer else { return check(false, "funding: no lot offer in 30 tries") }
+        check(offer.cards.count >= 5 && offer.cards.count <= 20 && offer.total >= 1_000 && offer.lastDay == store.day + 6, "funding: the lot is wrong: \(offer.cards.count) cards, \(offer.total)")
+        check(!store.rollCollectorOffer(), "funding: a second offer came while one waits")
+        let row = store.inboxItems().first { $0.id == "collector-offer" }
+        check(row?.section == .store && row?.area == .buying && row?.lastDay == offer.lastDay && row?.mustAnswer == false, "funding: the Inbox row of the lot is wrong")
+        // The lot needs the room.
+        let room = store.storeCardSlots - store.storeCardsUsed
+        check(room >= offer.cards.count && store.collectorBlock(offer) == nil, "funding: a new store has no room for the lot")
+        let filler = (0..<(room - offer.cards.count + 1)).map { _ in ConsignedCard(name: "Filler", setSlug: "x", market: 10, cut: 0.2, dayIn: store.day) }
+        store.data.cardStore?.growth.consigned = filler
+        check(store.collectorBlock(offer) != nil, "funding: the lot was taken with no room")
+        store.data.cardStore?.growth.consigned = []
+        // A no ends the offer, and nothing is in the cases.
+        let worth = store.seenNetWorth
+        GameStore.forceCollectorYes = false
+        defer { GameStore.forceCollectorYes = nil }
+        check(store.takeCollectorLot(cut: 0.25) != nil && store.collectorOffer == nil && store.ownConsigned.isEmpty, "funding: a no did not end the offer")
+        // A yes puts the cards in the cases with a floor and a return day.
+        var again = false
+        for _ in 0..<30 where !again { again = store.rollCollectorOffer() }
+        guard again, let o2 = store.collectorOffer else { return check(false, "funding: no second lot offer") }
+        GameStore.forceCollectorYes = true
+        let used = store.storeCardsUsed
+        check(store.takeCollectorLot(cut: 0.20) == nil, "funding: a yes did not take the lot")
+        let cards = store.ownConsigned
+        check(cards.count == o2.cards.count && cards.allSatisfy { $0.ownerID == made.id && $0.cut == 0.20 && $0.returnDay == store.day + 60 && $0.lotID != nil }
+              && cards.allSatisfy { abs(($0.floor ?? 0) - Money.dealRoundUp($0.market * 0.9)) < 0.001 } && store.storeCardsUsed == used + o2.cards.count,
+              "funding: the lot in the cases is wrong")
+        check(store.collectorLot?.cards == o2.cards.count && store.collectorCardsLeft.count == cards.count, "funding: the lot state is wrong")
+        check(abs(store.seenNetWorth - worth) < 0.01, "funding: a consigned lot changed the net worth")
+        check(!store.rollCollectorOffer() && store.collectorBlock(CollectorOffer(contactID: made.id, name: "x", cards: [], lastDay: store.day + 3)) == "One collector's lot at a time.", "funding: a second lot came while one stands")
+        // The floor: a low singles price cannot sell a card under its floor. A high one sells over it.
+        store.data.cardStore?.singlesFactor = 0.5
+        guard let item = store.consignedShelfItems().max(by: { $0.market < $1.market }), let floor = item.floor else { return check(false, "funding: no shelf item with a floor") }
+        check(store.shelfPrice(item) >= floor && abs(store.shelfPrice(item) - floor) < 0.001, "funding: a card sold under its floor")
+        store.data.cardStore?.singlesFactor = 1.5
+        check(store.shelfPrice(item) > floor, "funding: a high singles price did not pass the floor")
+        store.data.cardStore?.singlesFactor = 1.0
+        // The keep tags and the floor runner never touch it.
+        check(store.keepBlock(item.id, .grading) == "It is not your card. It belongs to the collector." && store.keepItems([item.id], .grading) != "Done."
+              && store.ownConsigned.count == cards.count, "funding: a collector's card could be kept")
+        check(store.makeFloorRunner()?.cards.contains(item.id) != true && store.stockPlan([item.id]).cards.isEmpty, "funding: the runner or a stock move took a collector's card")
+        // A sale: the cut is income, the rest is held and owed for 7 days.
+        let price = store.shelfPrice(item)
+        let cut = ShowSession.round(price * 0.20)
+        let payout = ((price - cut) * 100).rounded() / 100
+        let cash = store.businessCash
+        let owed0 = store.billsOwed
+        let tax0 = store.data.taxes.businessSalesTaxOwed ?? 0
+        let paid = store.sellFromStore(item, price: price, storeName: "Test Store")
+        check(abs(paid - cut) < 0.01 && store.ownConsigned.count == cards.count - 1, "funding: a collector's card did not sell for the cut")
+        check(abs(store.consignPayoutsOwed - payout) < 0.01 && abs(store.billsOwed - owed0 - payout) < 0.01, "funding: the payout is not a debt of the store")
+        let day0 = store.day
+        check(store.consignPayouts.first?.dueDay == day0 + 7 && store.consignPayouts.first?.ownerID == made.id, "funding: the payout day is wrong")
+        check(store.data.ledger.contains { $0.category == .sale && abs($0.amount - cut) < 0.01 && $0.label.hasPrefix("Consignment cut") }
+              && store.data.ledger.contains { $0.category == .deposit && abs($0.amount - payout) < 0.01 && $0.label.hasPrefix("Held for") }, "funding: the sale entries are wrong")
+        let taxDelta = (store.data.taxes.businessSalesTaxOwed ?? 0) - tax0
+        check(abs(store.businessCash - cash - (price + taxDelta)) < 0.01, "funding: the sale did not put the price in the business account")
+        let wp = store.worthParts
+        check(abs(wp.payouts - payout) < 0.01 && abs(wp.personal + wp.store - store.seenNetWorth) < 0.01, "funding: the two money cards do not add up with a payout")
+        check(store.collectorLot?.sold == 1, "funding: the lot did not count the sale")
+        // Points: 1 for each $500 sold.
+        var lot = store.collectorLot!
+        lot.pointCarry = 0
+        store.data.cardStore?.growth.collectorLot = lot
+        let before = contactPoints()
+        var big = cards.first { $0.id != item.id }!
+        big = ConsignedCard(id: big.id, name: big.name, setSlug: big.setSlug, market: 1_400, cut: 0.2, dayIn: big.dayIn, ownerID: big.ownerID, floor: 1_260, returnDay: big.returnDay, lotID: big.lotID)
+        store.noteCollectorSale(big, price: 1_400, cut: 280, storeName: "Test Store")
+        check(contactPoints() == before + 2 && abs((store.collectorLot?.pointCarry ?? 0) - 400) < 0.01, "funding: the contact did not earn 1 point for each $500")
+        let keepPayouts = store.consignPayouts.filter { abs($0.amount - 1_120) > 0.01 }
+        store.data.cardStore?.growth.consignPayouts = keepPayouts
+        // The payout day: the business account pays. A short account costs 10 points once, and the store pays when the cash comes.
+        let owed = store.consignPayouts[0]
+        store.data.day = owed.dueDay - 2
+        check(store.inboxItems().first { $0.id.hasPrefix("payout-") }?.mustAnswer == false, "funding: the payout row is a must-answer with cash")
+        store.data.day = owed.dueDay
+        let cash1 = store.businessCash
+        store.data.businessCash = 0
+        let p1 = contactPoints()
+        let lines = store.collectorEndDay()
+        check(lines.contains { $0.contains("could not pay") } && contactPoints() == p1 - 10 && store.consignPayouts.first?.lateDay == store.day, "funding: a short payout cost the wrong points")
+        _ = store.collectorEndDay()
+        check(contactPoints() == p1 - 10, "funding: a late payout cost points twice")
+        let late = store.inboxItems().first { $0.id.hasPrefix("payout-") }
+        check(late?.mustAnswer == true && late?.lastDay == nil, "funding: a late payout is not a must-answer")
+        store.data.businessCash = cash1
+        _ = store.collectorEndDay()
+        check(store.consignPayouts.isEmpty && abs(store.businessCash - (cash1 - owed.amount)) < 0.01, "funding: the payout was not paid when the cash came")
+        check(store.data.ledger.contains { $0.category == .deposit && abs($0.amount + owed.amount) < 0.01 && $0.label.hasPrefix("Consignment payout") }, "funding: the payout entry is wrong")
+        // Day 60: the cards that did not sell go back, and the lot ends.
+        store.data.day = (store.collectorLot?.returnDay ?? 0)
+        let left = store.ownConsigned.count
+        let back = store.returnOldConsigned()
+        check(left > 0 && store.ownConsigned.isEmpty && back.contains { $0.contains("collector") }, "funding: the unsold cards did not go back on day 60")
+        _ = store.collectorEndDay()
+        check(store.collectorLot == nil && store.data.cardStore?.growth.collectorNextDay == store.day + 28, "funding: the lot did not end with a 28-day gap")
+        // A lot that sells out: the contact gains 5 points, and the next offer comes 14 days sooner.
+        store.data.cardStore?.growth.collectorNextDay = nil
+        let one = LotCard(name: "Test card", setSlug: "x", market: 100)
+        let lotID = UUID()
+        let dayNow = store.day
+        store.data.cardStore?.growth.collectorLot = CollectorLot(id: lotID, contactID: made.id, name: made.name, cut: 0.15, cards: 1, startDay: dayNow, returnDay: dayNow + 60)
+        var only = ConsignedCard(id: one.id, name: "Test card", setSlug: "x", market: 100, cut: 0.15, dayIn: store.day)
+        only.ownerID = made.id; only.floor = 90; only.returnDay = store.day + 60; only.lotID = lotID
+        store.data.cardStore?.growth.consigned = [only]
+        let item2 = store.consignedShelfItems()[0]
+        store.sellFromStore(item2, price: store.shelfPrice(item2), storeName: "Test Store")
+        let p2 = contactPoints()
+        let lines2 = store.collectorEndDay()
+        check(contactPoints() == p2 + 5 && store.collectorLot == nil && store.data.cardStore?.growth.collectorNextDay == store.day + 14 && lines2.contains { $0.contains("whole lot") }, "funding: a lot that sold out gave the wrong reward")
+        // The close of the store pays what it owes.
+        let before3 = store.businessCash
+        let owedNow = store.consignPayoutsOwed
+        check(owedNow > 0 && store.payConsignPayoutsAtClose(storeName: "Test Store") != nil && store.consignPayouts.isEmpty && abs(before3 - store.businessCash - owedNow) < 0.01, "funding: the close did not pay the collectors")
+        // An old save: no collector fields.
+        if let data = try? JSONEncoder().encode(StoreExtras()), let g = try? JSONDecoder().decode(StoreExtras.self, from: data),
+           let c = try? JSONEncoder().encode(ConsignedCard(name: "x", setSlug: "y", market: 1, cut: 0.2, dayIn: 0)), let old = try? JSONDecoder().decode(ConsignedCard.self, from: c) {
+            check(g.collectorOffer == nil && g.collectorLot == nil && g.consignPayouts == nil && old.ownerID == nil && old.floor == nil && old.returnDay == nil, "funding: an old save did not load")
         }
     }
 

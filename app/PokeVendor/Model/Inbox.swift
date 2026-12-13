@@ -248,6 +248,17 @@ extension GameStore {
             }
         }
 
+        // Collector consignment (Model/CollectorLots.swift): a payout that comes due, in its last 3 days and when it is late.
+        for p in consignPayouts {
+            let late = p.lateDay != nil || today >= p.dueDay
+            let last = max(p.dueDay - 1, today)
+            guard late || last - today <= 3 else { continue }
+            let short = !bizAfford(p.amount)
+            add("payout-\(p.id)", .bills, .open(.cardStore, button: "Open"), title: "Collector payout · \(money(p.amount)) to \(p.ownerName)",
+                detail: late ? "The business account could not pay it. \(p.ownerName) trusts you less until the store pays." : short ? "\(p.cardName). The business account cannot cover it. A late payout costs \(Balance.collectorLateStanding) points." : "\(p.cardName). The business account pays it on the due day.",
+                lastDay: late ? nil : last, must: late || short)
+        }
+
         // A tab at a game shop: in its last 3 days, and always when it is late. It must be answered when the business account cannot pay it.
         for shop in gameShops where tabOwed(shop) >= 0.005 {
             guard let due = self.shop(shop).tabDueDay else { continue }
@@ -290,6 +301,15 @@ extension GameStore {
             if let s = data.cardStore, let moved = s.movedDay, let from = s.movedFrom, moved == s.leaseDay, today < s.openDay {
                 add("move", .store, .open(.cardStore, button: "Open"), title: "Moving from \(from.name) to \(s.location.name)",
                     detail: "The build-out is under way. \(s.name) opens on day \(s.openDay + 1). Your items and your staff are with the store.", lastDay: s.openDay - 1, must: false)
+            }
+            // A collector's lot: an offer that waits, and the day that the unsold cards go back (Model/CollectorLots.swift).
+            if let o = collectorOffer {
+                add("collector-offer", .store, .open(.cardStore, button: "Open"), title: "\(o.name) offers a lot of \(o.cards.count) cards · \(money(o.total))",
+                    detail: "Pick the cut on the Buying tab. A higher cut makes \(o.name) less likely to say yes. With no answer, the offer runs out.", lastDay: o.lastDay, must: false, area: .buying)
+            }
+            if let lot = collectorLot, lot.returnDay - today <= 7 {
+                add("collector-return", .store, .open(.cardStore, button: "Open"), title: "The lot of \(lot.name) goes back soon",
+                    detail: "\(lot.sold) of \(lot.cards) cards sold. The cards that did not sell go back on day \(lot.returnDay + 1).", lastDay: max(lot.returnDay - 1, today), must: false)
             }
             // Partners (Model/StorePartners.swift): an offer, an ask that waits for an answer or that runs, and a partner who wants out.
             for o in partnerOffers {
