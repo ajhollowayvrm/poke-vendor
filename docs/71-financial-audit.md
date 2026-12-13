@@ -1,6 +1,6 @@
 # 71. Financial audit: the fix plan
 
-**Status: audit (2026-12-13). Group A is fixed (see "As built: Group A" at the end). Groups B and C are not fixed yet.** AJ said on 2026-12-13: "let's do a financial audit of the system to
+**Status: fixed (2026-12-13). Group A, and Groups B and C, are fixed (see "As built: Group A" and "As built: Groups B and C" at the end).** AJ said on 2026-12-13: "let's do a financial audit of the system to
 make sure we're being accurate in all our financial metrics."
 
 Two code reviews ran. One read the metrics and the reports. One read the money flows and the ledger. The main thread
@@ -122,3 +122,59 @@ Every row was true in the code. No row was skipped. Every new saved field is Opt
 None. No old check had a wrong number. The new checks are in `auditMoney`: `auditMonthNet` (A1, A6, A7), `auditLease` (A2, A3, A13),
 `auditReversals` (A4, A5), `auditTaxAndDraw` (A8, A11), `auditDeposits` (A9), `auditSalesTaxShare` (A10), `auditCashBackRefund` (A12),
 and `auditCollectionsCategory` (A14).
+
+## As built: Groups B and C (2026-12-13)
+
+Each fix has a game test in the group `auditWorth` (`Hub/GameTests.swift`). Each test uses the example of its row. Every row
+was true in the code. Every new saved field is Optional, so an old save loads.
+
+| # | Result | What the code does now |
+|---|---|---|
+| B1 | Fixed | `commitPack` builds the pulls first. `GameStore.costShares` spreads the cost of the pack over the pulls by market share, in cents. A pull with no market gets $0. The shares add up to the cost. A pull holds its share in `OwnedCard.paid`, and the Optional flag `OwnedCard.pulled` is true. `isPulled` (no cost, or the flag) replaces `paid == nil` in every place that asks "is this a pulled card" (the badges, the challenge rules, the Pokédex, the shorts, the stack key, the Authenticity box). Because `paid` is the basis now, every reader of the basis (sale receipts, the trade basis, the store cost of goods, consignment) sees the share with no other change. A pack with no pull that has a market keeps its cost in `openedPaid`, as before. |
+| B2 | Fixed | A new rip adds nothing to `openedPaid`. Sell every pull and Unrealized is $0 again. See "The migration rule" below. |
+| B3 | Fixed | `OwnedCard.gradeFee` (Optional) holds the fee of one card from the day that it goes to the grader (`submit` and `resubmit`). When the card comes back, `takeGradeFee` adds the fee to `paid`. A PSA upcharge goes to `paid` on the same day as it goes on the bill. This holds for a PSA bill, for a grader that takes the fee at once, for a resubmit (also when the grade does not change), and for a card that the grader flags as a fake. A pull that has no cost gets the fee as its whole basis and keeps the `pulled` flag. An order that was at the grader before this build has no `gradeFee`, so its basis stays as it is. |
+| B4 | Fixed | The basis of a card that comes in on a trade is the value that the trade gain counts for it. The player sees the quote, so that value is the quote (`seen`). A later sale at the true price books the rest, and the two add up to the true profit. In the example, the trade shows +$30, the later $100 sale shows +$20, and the total is $50. The paths: `tradeAtShow` (the trader's cards), `tradeWithVendor` (every vendor, trade-up, and trade-in path: the basis is `seen ?? price`, the same expression as `got`), the shop encounter trade, and the trade for a collection (`receiveCollection` gets the quote of the collection as its price). With the quotes off, the quote is the true price and nothing changes. |
+| C1 | Fixed | `soldToViewer` now also holds `.shipFromStorage`. `computeMarketValue` (true and seen), `paid`, and `placeWorth` skip such an item, the same as a Rip & Ship item. This covers the hub net worth, the worth history, the week bars, the Stock tile, Unrealized, and the Finances cards. A late cancel gives the status back, and the item counts again. |
+| C2 | Fixed | `vehiclesWorth` is the car and every other vehicle at the resale share, less the repair that each needs (`carSaleValue`, `vehicleSaleValue`). `leaseDepositHeld` is the lease deposit while the store stands and the business account is not in the red. Both are in `netWorth`. The Finances cards show them as "Vehicles" (personal) and "Lease deposit" (store). |
+| C3 | Fixed | The personal ledger on Finances counts the entries of the card account. A card payment is a transfer, and a loan from the card (a cash advance) is not spending, so neither one counts. The store side still shows only the business account. |
+| C4 | Fixed | `GameStore.worthParts` holds every part of both cards, and both cards read it. `placeWorth` now counts bulk (not a Rip & Ship order), lots, and the stock of the machines (at home, or "Away" with a host). It skips sold sealed items. A set-aside card that sits in the store counts in the store part. The sales tax is split with the store part limited to the total. The test builds bulk, lots, machines, a Rip & Ship order, a set-aside store card, a kept card, a collection slab, a sold item in the unit, a car, a refund, a deposit, and taxes. The two parts add up to `seenNetWorth` to the cent, with the quotes on and off. |
+| C5 | Fixed | The "Cash now" row of "Next 30 days" is the business account (`storeForecastCash`). |
+| C6 | Fixed | The row is now "Costs". It holds what `StoreDay.costs` holds (wages, rent, overhead, prize packs, and league promos). `storeDays(_:last:)` holds today and the days before it, so "Last 7 days" is 7 days and "Last 28 days" is 28. |
+| C7 | Fixed | The Stock tile detail reads `seenStoreStockWorth` (the quote, a known fake at $0). It equals the store part of `placeWorth`. `storeStockWorth` (the true price) stays for the model checks. |
+| C8 | Fixed | The hub mover picks and shows the quote (`card.seen`). The percent change is the trend of the true price, the same number that the card detail shows. |
+| C9 | Fixed, with one part left | `owedToPlayer` holds the refunds for missing shipments. `billsOwed` holds the customer deposits (`counterDepositsOwed`, the `.deposit` liability from Group A), so `owedTotal` and the net worth take them off. The store card shows them under "The store owes". Not done: the income tax of this quarter is not a liability. docs/26 and docs/68 do not say that it is one: the tax box shows it as an estimate, and net worth takes off only the tax that is owed. |
+| C10 | Fixed | `businessSales` counts the days after `data.day - 91` and up to today, so the window is 91 days. |
+| C11 | Fixed | On the rent day, `endDay` runs the bank and `homeRentEndDay` right after the cards advance, before `gradingBillsEndDay` and `auctionLotsEndDay`. The rest of the day runs as before. A held PSA bill and a won auction lot do not run after a missed rent (the run is over). |
+
+### The migration rule (B2)
+
+- A new save and an old save run the same code. There is no migration step and no changed number at load.
+- `openedPaid` stays in `paid`. An old save keeps its value, so its Unrealized and its cash do not move.
+- An old pull (`paid` nil) stays a pull with no cost. Its sale still shows the full price as profit. This is the old number, and the old
+  `openedPaid` still holds the pack cost for it.
+- A new rip adds nothing to `openedPaid`. The cost goes to the pulls.
+- A write-off still adds the basis of the item to `openedPaid`: a scam, a seizure, a giveaway, a thrown-away fake, a lent card that does not come back,
+  and a card that moves to bulk. A new pull now carries its share into that add. The result is the same as before the change: the cost stays in
+  Unrealized, and this is the old rule for write-offs. B2 is about the sale of a pull.
+
+### Choices that the audit did not decide
+
+- **B1, what carries the cost:** the cost spreads over the pulls that become cards (the hits). The bulk cards of the pack carry none, because bulk has no cost
+  basis. A pack with no card that has a market keeps its cost in `openedPaid`. A promo card from an opened product has no cost, as before.
+- **B1, a Rip & Ship order:** the product left `paid` at the sale, and its pulls belong to the buyer. They get no share. The refund path
+  (`refundRipShipOrder`) still returns the cost of the opened packs to `openedPaid`, so a chargeback keeps `paid` whole. It is the same rule as before.
+- **B1, the display:** a new pull shows "Pulled from a pack" with "Its share of the pack cost". A receipt for a new pull says "paid" with the share.
+- **B3, the fake that the grader flags:** the fee is in the basis of the raw card that stays. The fee is not refunded.
+- **B4, the value:** the quote, not the true price. The quote is what the player sees in the trade, so the gain and the basis match the screen.
+- **C2, "good standing":** the store stands and the business account is not below $0. A close with a buyout loses the deposit, so the
+  value is the best case while the lease runs.
+- **C3, the business card:** a purchase on the card has no mark for the personal or the business side. The personal ledger shows all of them.
+- **C6, the fix:** the row has a new name. It is not split into wages and other costs, because `StoreDay.costs` is one number.
+- **C11, the order:** only the rent day changes. Money that arrives after the rent (a payout, a vending box) cannot cover the rent on that day. The
+  card advance and the savings overdraft still cover it, as before.
+
+### Tests that changed
+
+None. No old check had a wrong number. The new checks are in `auditWorth`: `auditRipCost` (B1, B2), `auditGradeCost` (B3), `auditTradeBasis` (B4),
+`auditStorageSold` (C1), `auditVehiclesWorth` (C2), `auditCardLedger` (C3), `auditWorthSplit` (C4, C7), `auditStockTile` (C7), `auditMoverQuote` (C8),
+`auditOwedParts` (C9), `auditStoreNumbers` (C5, C6), `auditLoanWindow` (C10), and `auditRentOrder` (C11).
