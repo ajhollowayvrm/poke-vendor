@@ -50,6 +50,8 @@ enum StoreFixture: String, Codable, CaseIterable, Hashable {
     case backRoomRacking, backRoomAnnex
     /// Store upgrades (docs/64-store-back-room-and-upgrades.md).
     case vault, shippingDesk, gradingDesk, streamCorner, climateControl, snackBar, tradeKiosk, prizeWall
+    /// Moves the dearest back room items onto the shelf while the store sells (docs/72-floor-runner.md).
+    case floorRunner
     /// A lit case for the store's biggest cards: they sell at the player's showcase price (Model/Showcase.swift).
     case showcase
 
@@ -76,6 +78,7 @@ enum StoreFixture: String, Codable, CaseIterable, Hashable {
         case .snackBar: "Snack bar and lounge"
         case .tradeKiosk: "Trade-in kiosk"
         case .prizeWall: "Prize wall"
+        case .floorRunner: "Floor runner"
         }
     }
 
@@ -99,6 +102,7 @@ enum StoreFixture: String, Codable, CaseIterable, Hashable {
         case .snackBar: "People stay longer: loyalty grows each open day, events get \(Int((Balance.snackEventPlayers - 1) * 100))% more players, and snacks bring a little money."
         case .tradeKiosk: "More sellers come to the counter. On clerk days, the kiosk buys small singles for store credit, and they go on the shelf."
         case .prizeWall: "Tournament prizes come off the wall as store credit, not packs. The event standing grows \(Int((Balance.prizeWallStanding - 1) * 100))% faster."
+        case .floorRunner: "While the store sells, a sale that frees a shelf space brings the dearest raw card or sealed item from the back room to the shelf. A busy day can sell out the back room. Needs someone at the store."
         case .acrylicCases: "Sealed items on the shelf sell as if the price were \(Int(((1 - Balance.acrylicPerceivedFactor) * 100).rounded()))% lower. You still get the full price."
         case .packDisplay: "Holds \(Balance.packDisplaySlots) loose packs off the sealed shelf. Many customers grab a few packs on the way out."
         case .showcase: "A lit case for \(Balance.showcaseSlots) store cards of \(money(Balance.showcaseMinValue)) or more, at your own price. It brings up to \(Int(Balance.storeShowcaseDrawCap * 100))% more customers, and people stop to look."
@@ -128,6 +132,7 @@ enum StoreFixture: String, Codable, CaseIterable, Hashable {
         case .snackBar: "cup.and.saucer"
         case .tradeKiosk: "arrow.left.arrow.right.square"
         case .prizeWall: "gift"
+        case .floorRunner: "figure.run"
         }
     }
 
@@ -137,7 +142,7 @@ enum StoreFixture: String, Codable, CaseIterable, Hashable {
         case .backRoomShelving: .backRoom
         case .backRoomRacking: .backRoomShelving
         case .backRoomAnnex: .backRoomRacking
-        case .climateControl, .vault: .backRoom
+        case .climateControl, .vault, .floorRunner: .backRoom
         case .prizeWall: .playTables
         default: nil
         }
@@ -175,6 +180,9 @@ struct StoreDay: Codable, Hashable {
     /// The paid cost of the goods that sold that day (docs/71-financial-audit.md, A1). An old save has none for its past
     /// days: the month review counts them as 0.
     var cogs: Double?
+    /// The cards and the sealed items that the floor runner put out that day (docs/72-floor-runner.md). Nil: none.
+    var runnerCards: Int?
+    var runnerSealed: Int?
 }
 
 /// The player's store. Nil in `GameData` until the player signs a lease.
@@ -280,7 +288,7 @@ extension Balance {
                                                     .backRoomShelving: 400, .acrylicCases: 150, .packDisplay: 1200, .showcase: 1000,
                                                     .backRoomRacking: 1500, .backRoomAnnex: 4000, .vault: 2500, .shippingDesk: 800,
                                                     .gradingDesk: 1000, .streamCorner: 1200, .climateControl: 900, .snackBar: 1500,
-                                                    .tradeKiosk: 1200, .prizeWall: 600]
+                                                    .tradeKiosk: 1200, .prizeWall: 600, .floorRunner: 1500]
     /// The loose packs that the pack display holds, off the sealed shelf.
     static let packDisplaySlots = 150
     /// The chance that a store customer buys packs at the pack display, by type. A legacy store's customers have no type.
@@ -654,14 +662,14 @@ extension GameStore {
 
     /// Puts items in the store, up to the room in the cases and on the shelves. Returns how many went in.
     @discardableResult
-    func stockStore(_ ids: Set<UUID>) -> Int {
+    func stockStore(_ ids: Set<UUID>, floorRunner: Bool = false) -> Int {
         var plan = stockPlan(ids)
         // An item from the storage unit needs a visit to the unit today. Without the time for one, it stays there.
         let fromUnit = storedIDs(plan.cards.union(plan.sealed))
-        if !fromUnit.isEmpty, !atStorageToday, !visitStorage() { plan = stockPlan(ids.subtracting(storedIDs(ids))) }
+        if !floorRunner, !fromUnit.isEmpty, !atStorageToday, !visitStorage() { plan = stockPlan(ids.subtracting(storedIDs(ids))) }
         // An item from the back room needs a day at the store.
         let fromBack = backRoomIDs(plan.cards.union(plan.sealed))
-        if !fromBack.isEmpty, !atStoreToday, !visitBackRoom() {
+        if !floorRunner, !fromBack.isEmpty, !atStoreToday, !visitBackRoom() {
             // Unit items still go in after a unit visit today.
             plan = stockPlan(ids.subtracting(backRoomIDs(ids)).subtracting(atStorageToday ? [] : storedIDs(ids)))
         }
@@ -675,6 +683,8 @@ extension GameStore {
         }
         let count = cardIDs.count + sealedIDs.count
         guard count > 0 else { return 0 }
+        // The floor runner moves items many times a day: it writes its own line and the caller saves.
+        if floorRunner { return count }
         let unitCount = fromUnit.union(fromBack).intersection(cardIDs.union(sealedIDs)).count
         log("Put \(count) item\(count == 1 ? "" : "s") in \(data.cardStore?.name ?? "the store")\(unitCount > 0 ? ", \(unitCount) from storage" : "").")
         save()
@@ -813,6 +823,7 @@ extension GameStore {
         save()
         let session = ShowSession(venue: venue, store: self, vendors: [], regulars: storeRegulars())
         session.markup = s.singlesPrice
+        session.floorRunner = makeFloorRunner()
         session.openTable()
         // The counter buys and sells for the store, so its money uses the business account (Model/BusinessAccount.swift).
         counterSession = session
@@ -854,6 +865,7 @@ extension GameStore {
         record.sold += session.sold.count
         record.revenue += session.soldTotal
         record.cogs = (record.cogs ?? 0) + session.sold.reduce(0) { $0 + ($1.cost ?? 0) }
+        recordFloorRunner(session.floorRunner, to: &record)
         s.history.append(record)
         data.cardStore = s
         redeemStoreCredit(sales: session.soldTotal)
@@ -904,6 +916,11 @@ extension GameStore {
             record.sold += result.sold
             record.revenue += result.revenue
             record.cogs = (record.cogs ?? 0) + result.cogs
+            if result.runnerCards + result.runnerSealed > 0 {
+                record.runnerCards = (record.runnerCards ?? 0) + result.runnerCards
+                record.runnerSealed = (record.runnerSealed ?? 0) + result.runnerSealed
+                lines.append(floorRunnerLine(cards: result.runnerCards, sealed: result.runnerSealed))
+            }
             s.extras = data.cardStore?.extras
             data.cardStore = s
             let extra = storeSourcingDay(share: share, shelfSales: result.revenue)
@@ -941,11 +958,16 @@ extension GameStore {
     }
 
     /// The clerk's customers. Each one looks at the stock and buys when the shelf price is under what they pay.
-    private func rollStoreSales(share: Double, storeName: String, casualShare: Double)
-        -> (customers: Int, sold: Int, revenue: Double, cogs: Double) {
+    func rollStoreSales(share: Double, storeName: String, casualShare: Double)
+        -> (customers: Int, sold: Int, revenue: Double, cogs: Double, runnerCards: Int, runnerSealed: Int) {
         let cogsBefore = storeCogsMeter
         let mean = expectedCustomers(day: data.day) * share
-        let customers = max(0, Int((mean + Double.random(in: -2...2)).rounded()))
+        let rolled = max(0, Int((mean + Double.random(in: -2...2)).rounded()))
+        #if DEBUG
+        let customers = Self.forceStoreCustomers ?? rolled
+        #else
+        let customers = rolled
+        #endif
         var sold = 0
         var revenue = 0.0
         // Event players are part of the crowd. League kids are small-budget. Tournament players want singles.
@@ -964,6 +986,16 @@ extension GameStore {
             return p
         }
         var packs = packDisplaySlots > 0 ? shelf.filter(\.isPack) : []
+        // The floor runner (docs/72-floor-runner.md): the clerk is at the store, so a sale that frees a space brings the
+        // next item out of the back room. The shelf list is built again when something moved.
+        var runner = makeFloorRunner()
+        func refill() {
+            guard runner != nil, !floorRunnerRefill(&runner!).isEmpty else { return }
+            shelf = storeShelf()
+            packs = packDisplaySlots > 0 ? shelf.filter(\.isPack) : []
+        }
+        // The runner also fills the spaces that are free when the door opens, so an empty shelf gets stock.
+        refill()
         for _ in 0..<customers {
             let browses = Double.random(in: 0..<1) < Balance.storeBrowseChance
             // The clerk loses some sales that the owner would close.
@@ -983,6 +1015,7 @@ extension GameStore {
                 if lot.count > 0 {
                     let gone = before.subtracting(packs.map(\.id))
                     shelf.removeAll { gone.contains($0.id) }
+                    refill()
                 }
             }
             guard !browses else { continue }
@@ -1010,8 +1043,9 @@ extension GameStore {
             sold += 1
             shelf.removeAll { $0.id == item.id }
             if item.isPack { packs.removeAll { $0.id == item.id } }
+            refill()
         }
-        return (customers, sold, revenue, storeCogsMeter - cogsBefore)
+        return (customers, sold, revenue, storeCogsMeter - cogsBefore, runner?.cardsMoved ?? 0, runner?.sealedMoved ?? 0)
     }
 
     /// A pack buyer at the pack display: 1 to 5 packs of one product, at the shelf price. One price check covers the lot.

@@ -409,6 +409,7 @@ struct CardStoreView: View {
                 }
                 StatCell(label: "At your price", value: money(value))
             }
+            if store.cardStore?.has(.floorRunner) == true { floorRunnerRow }
             // The pack refill setting is on the shelf picture in Inventory, Store (docs/66, Part 6).
             // The rep watches where hot distributor product goes: customers, or resellers.
             if !store.data.distributor.hotRecords.isEmpty {
@@ -471,6 +472,27 @@ struct CardStoreView: View {
                 SetGroup(slug: group.slug, count: group.items.count, list: "store") {
                     ForEach(stacks(group.items, key: { keys[$0.id] ?? $0.id.uuidString })) { stockRow($0, ten: nil) }
                 }
+            }
+        }
+    }
+
+    /// The floor runner setting (docs/72-floor-runner.md): what it refills from the back room while the store sells.
+    private var floorRunnerRow: some View {
+        let last = store.cardStore?.history.last { ($0.runnerCards ?? 0) + ($0.runnerSealed ?? 0) > 0 }
+        return VStack(alignment: .leading, spacing: 6) {
+            Text("Floor runner refills").font(.caption).foregroundStyle(Theme.muted)
+            Picker("Floor runner", selection: Binding(get: { store.floorRunnerKind }, set: { store.setFloorRunnerKind($0) })) {
+                ForEach(FloorRunnerKind.allCases) { Text($0.rawValue).tag($0) }
+            }
+            .adaptiveSegmented()
+            Text("A sale that frees a space brings the dearest item from the back room to the shelf. Someone must be at the store.")
+                .font(.caption2).foregroundStyle(Theme.muted)
+            if let last {
+                Text("Day \(last.day + 1): \(store.floorRunnerLine(cards: last.runnerCards ?? 0, sealed: last.runnerSealed ?? 0))")
+                    .font(.caption2.monospacedDigit()).foregroundStyle(Theme.text)
+            }
+            if !store.hasBackRoom {
+                Text("The floor runner takes items from the back room. Buy the back room first.").font(.caption2).foregroundStyle(Theme.orange)
             }
         }
     }

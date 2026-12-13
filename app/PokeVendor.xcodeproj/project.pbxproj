@@ -392,6 +392,7 @@
 		E987F761094EC1E109A698C6 /* mega-evolution.json in Resources */ = {isa = PBXBuildFile; fileRef = 16CBB7E6644B3D89DEBD6A19 /* mega-evolution.json */; };
 		EB3B2F38020CF5410186DF4C /* primal-clash.json in Resources */ = {isa = PBXBuildFile; fileRef = D79C5589F2211F09E31C1FB2 /* primal-clash.json */; };
 		EB8909CB01F64B491A346EF4 /* unleashed.json in Resources */ = {isa = PBXBuildFile; fileRef = 69B3B59FEFA22014368E0146 /* unleashed.json */; };
+		EC62D4FE61E32FE76D90668B /* FloorRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEA644270028A7DF21D59235 /* FloorRunner.swift */; };
 		EDCA9A39313247058C6D12F7 /* gym-challenge.json in Resources */ = {isa = PBXBuildFile; fileRef = 6E8FF6F80C788BEB617DC1E5 /* gym-challenge.json */; };
 		EDD8C4793FF75C17DC34588C /* neo-revelation.json in Resources */ = {isa = PBXBuildFile; fileRef = DA5C18FE38F47E61DC1CE03A /* neo-revelation.json */; };
 		EDDCCCC55DD1BF8A2178A352 /* scarlet-violet.json in Resources */ = {isa = PBXBuildFile; fileRef = D918370ED77643B50651E40E /* scarlet-violet.json */; };
@@ -727,6 +728,7 @@
 		AC4BF885AF04D23ADF42634D /* StoreUpgrades.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreUpgrades.swift; sourceTree = "<group>"; };
 		AD44AA17D37774D10AB2CA95 /* MoveItems.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoveItems.swift; sourceTree = "<group>"; };
 		AD9CA05DA0BC06D36266CF33 /* ChallengeRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChallengeRules.swift; sourceTree = "<group>"; };
+		AEA644270028A7DF21D59235 /* FloorRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloorRunner.swift; sourceTree = "<group>"; };
 		AEA69500E908493413F1387A /* Charts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Charts.swift; sourceTree = "<group>"; };
 		AEF22D5F29B5F8AC42F419C3 /* neo-discovery-1st-edition.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "neo-discovery-1st-edition.json"; sourceTree = "<group>"; };
 		AF84B18F04BA2E67662A34FD /* Resubmit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Resubmit.swift; sourceTree = "<group>"; };
@@ -1166,6 +1168,7 @@
 				689EB4A1DA309507FAA552BA /* Events.swift */,
 				3887F8A7328CEA52E3C3E815 /* FleaMarket.swift */,
 				0A9B0564A22D5EBD10731BDC /* Flippers.swift */,
+				AEA644270028A7DF21D59235 /* FloorRunner.swift */,
 				72B8DDD2771C5F7B9863D6CE /* GameCalendar.swift */,
 				38152100E3F21C13B7C61E1B /* GameStore.swift */,
 				4B1D85597836B370B32E25FC /* GarageSales.swift */,
@@ -1753,6 +1756,7 @@
 				9CA22944B6B661508BC9955D /* FleaMarket.swift in Sources */,
 				95BC6AA92A776C8DAF0608FB /* FlipperViews.swift in Sources */,
 				2474D77CBA5F11637FA113BC /* Flippers.swift in Sources */,
+				EC62D4FE61E32FE76D90668B /* FloorRunner.swift in Sources */,
 				91F41334DDF1F0E475D6D3D7 /* FoilGallery.swift in Sources */,
 				0DA16800B91CA2E47D1F10BC /* GameCalendar.swift in Sources */,
 				57856FEC663D96592E925B4F /* GameStore.swift in Sources */,

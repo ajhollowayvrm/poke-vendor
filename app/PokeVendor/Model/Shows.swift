@@ -1118,6 +1118,10 @@ final class ShowSession {
     /// True after the first trip to the floor from the setup. The load left the car, so it can only get smaller.
     private(set) var packed = false
     private(set) var table: [ShowItem] = []
+    /// The floor runner of a counter shift (Model/FloorRunner.swift). Nil: none.
+    var floorRunner: FloorRunnerState?
+    /// The sales count at the last refill. -1: no refill yet, so the first one fills the spaces that are free at the opening.
+    private var runnerSoldSeen = -1
     /// The person at the player's table.
     private(set) var visitor: Visitor?
     /// Someone who stops the player on the floor.
@@ -1748,6 +1752,20 @@ final class ShowSession {
         helperSales += 1
     }
 
+    /// The floor runner of the owner's shift: a sale that freed a space brings the next item out of the back room, and onto
+    /// the table, so a buyer can see it (Model/FloorRunner.swift).
+    func refillFloor() {
+        guard venue.kind == .store, floorRunner != nil, sold.count != runnerSoldSeen else { return }
+        runnerSoldSeen = sold.count
+        let moved = Set(store.floorRunnerRefill(&floorRunner!))
+        guard !moved.isEmpty else { return }
+        let stock = store.storeStock
+        let items = store.showItems((stock.cards.filter { moved.contains($0.id) }, stock.sealed.filter { moved.contains($0.id) }))
+            .filter { $0.market >= 0.5 }
+        table += items
+        bring.formUnion(items.map(\.id))
+    }
+
     /// Brings the next person. The clock jumps to their arrival. People who waited more than half an hour left.
     func nextVisitor() {
         visitor = nil
@@ -1769,6 +1787,7 @@ final class ShowSession {
         arrivals.removeFirst()
         let waited = held.remove(first) != nil
         minute = max(minute, first)
+        refillFloor()
         visitor = makeVisitor(nonBuyer: waited)
         if visitor == nil { nextVisitor() } else { store.save() }
     }
@@ -2890,6 +2909,7 @@ final class ShowSession {
                 registerCount += 1
                 registerTotal += sale.price
             }
+            refillFloor()
         }
     }
 

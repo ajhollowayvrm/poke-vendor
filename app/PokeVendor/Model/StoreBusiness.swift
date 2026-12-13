@@ -126,6 +126,8 @@ struct BusinessState: Codable, Hashable {
     /// Special orders and holds from the counter (`Model/CounterEvents.swift`).
     var orders: [SpecialOrder]?
     var holds: [StoreHold]?
+    /// What the floor runner refills: "Singles" or "Sealed". Nil: both (`Model/FloorRunner.swift`).
+    var floorRunner: String?
     /// The days the owner locked up instead of working the counter (`Model/StoreShift.swift`). Nil: none.
     var lockedDays: [Int]?
     /// Closed days posted ahead (Model/StoreHours.swift). Nil: none.
@@ -185,6 +187,7 @@ struct BusinessState: Codable, Hashable {
         partners = try c.decodeIfPresent([Investor].self, forKey: .partners)
         partnerOffers = try c.decodeIfPresent([PartnerOffer].self, forKey: .partnerOffers)
         partnerSearchDay = try c.decodeIfPresent(Int.self, forKey: .partnerSearchDay)
+        floorRunner = try c.decodeIfPresent(String.self, forKey: .floorRunner)
     }
 
     /// The rating: the last reviews, with a prior of a few 4-star reviews, so one bad review does not sink a new store.

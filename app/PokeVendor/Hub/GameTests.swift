@@ -161,6 +161,7 @@ final class GameTests {
         timed("backRoom", backRoom)
         timed("tcgPayout", tcgPayout)
         timed("storeUpgrades", storeUpgrades)
+        timed("floorRunner", floorRunner)
         timed("inbox", inbox)
         timed("uiHomes", uiHomes)
         timed("uiActions", uiActions)
@@ -4642,6 +4643,193 @@ final class GameTests {
             let out = store.runStoreEvents(&shop, record: &rec, worked: 4, today: day)
             check(shop.source.creditOwed > before && out.contains { $0.contains("prize wall") }, "the prize wall gave no credit")
         }
+        store.data.location = nil
+    }
+
+    /// The floor runner (docs/72-floor-runner.md): it moves the dearest back room items onto the shelf while the store
+    /// sells, only with someone at the store, and never a kept item, a listed item, a slab, a case, a missing item, or a fake.
+    private func floorRunner() {
+        fresh()
+        GameStore.noCarBreakIn = true
+        defer { GameStore.noCarBreakIn = false; GameStore.forceStoreCustomers = nil }
+        store.data.jobIndex = nil
+        openTestStore()
+        let opened = store.day
+        store.data.cardStore?.openDay = opened
+        store.data.cardStore?.fixtures += [.backRoom, .backRoomShelving, .backRoomRacking]
+        store.data.location = .ownStore
+        store.data.hour = 10
+        // The upgrade: its price, its need, and its words.
+        check(StoreFixture.floorRunner.cost == 1_500 && StoreFixture.floorRunner.requires == .backRoom, "the floor runner has the wrong price or need")
+        check(StoreFixture.allCases.contains(.floorRunner) && !StoreFixture.floorRunner.detail.isEmpty, "the floor runner has no row")
+        let slots = store.storeCardSlots
+        let sorted = prismatic.filter { ($0.market ?? 0) >= 1 }.sorted { ($0.market ?? 0) < ($1.market ?? 0) }
+        guard sorted.count > 40, let cheap = sorted.first else { return check(false, "floor runner: too few prints") }
+        let dear = Array(sorted.suffix(60))
+        // The shelf is full of cheap cards. The back room has three copies of each dear card.
+        for _ in 0..<slots { store.addTestCard(cheap) }
+        store.stockStore(Set(store.data.raw.map(\.id)))
+        check(store.storeCardsUsed == slots, "floor runner: the shelf is not full at the start")
+        var backIDs = Set<UUID>()
+        var market: [UUID: Double] = [:]
+        for print in dear {
+            for _ in 0..<3 {
+                store.addTestCard(print)
+                if let c = store.data.raw.last { backIDs.insert(c.id); market[c.id] = c.realMarket }
+            }
+        }
+        check(store.moveToBackRoom(backIDs) == backIDs.count, "floor runner: the cards did not go in the back room")
+        // The ones that must stay: a kept card, a listed card, a known fake, a missing card, a slab, and a case.
+        func extra(_ make: (inout OwnedCard) -> Void) -> UUID {
+            store.addTestCard(dear.last ?? cheap)
+            let id = store.data.raw.last?.id ?? UUID()
+            store.moveToBackRoom([id])
+            if let i = store.data.raw.firstIndex(where: { $0.id == id }) { make(&store.data.raw[i]) }
+            return id
+        }
+        let today = store.day
+        let kept = extra { $0.savedFor = "test-contact" }
+        let listed = extra { $0.onlineListing = Listing(channel: .ebay, price: 500, dayListed: today, insured: false) }
+        let fake = extra { $0.fake = .bootleg; $0.fakeKnown = true }
+        let missing = extra { $0.missingDay = today }
+        let slab = store.addTestSlab(dear.last ?? cheap, grade: SlabGrade(company: .psa, grade: 10))
+        store.moveToBackRoom([slab])
+        guard let box = store.addTestProduct("565630"), let caseItem = store.addTestProduct("565630"), let box2 = store.addTestProduct("565630") else {
+            return check(false, "floor runner: no test product")
+        }
+        if let i = store.data.sealed.firstIndex(where: { $0.id == caseItem.id }) { store.data.sealed[i].caseUnits = 6 }
+        store.moveToBackRoom([box.id, caseItem.id, box2.id])
+        let stays = [kept, listed, fake, missing, slab, caseItem.id]
+        func inBack(_ id: UUID) -> Bool { (store.card(id)?.status ?? store.sealedItem(id)?.status) == .stockroom }
+        check(stays.allSatisfy(inBack) && inBack(box.id), "floor runner: the setup did not put the items in the back room")
+
+        // Without the upgrade, nothing moves.
+        check(store.makeFloorRunner() == nil, "floor runner: a store with no upgrade made a queue")
+        store.data.cardStore?.fixtures.append(.floorRunner)
+        check(store.makeFloorRunner() != nil, "floor runner: the upgrade made no queue")
+
+        // The moves alone change no item and no net worth, and no item is on two places.
+        let rawBefore = store.data.raw.count
+        let sealedBefore = store.data.sealed.count
+        let worth = store.netWorth
+        let before = Set(store.data.raw.map(\.id)).union(store.data.sealed.map(\.id)).union(store.data.slabs.map(\.id))
+        if var runner = store.makeFloorRunner() {
+            // The shelf is full, so a refill moves nothing until a space frees up.
+            check(store.floorRunnerRefill(&runner).allSatisfy { store.card($0) == nil }, "floor runner: it moved a card with no free space")
+            let gone = store.data.raw.first { GameStore.isInStore($0.status) }?.id
+            if let gone { store.data.raw.removeAll { $0.id == gone } }
+            let moved = store.floorRunnerRefill(&runner)
+            let top = backIDs.compactMap { market[$0] }.max() ?? 0
+            check(moved.count >= 1 && moved.contains { id in store.card(id)?.realMarket == top }, "floor runner: the first move was not the dearest card")
+            let after = Set(store.data.raw.map(\.id)).union(store.data.sealed.map(\.id)).union(store.data.slabs.map(\.id))
+            check(after.count == store.data.raw.count + store.data.sealed.count + store.data.slabs.count, "floor runner: an item is twice in the lists")
+            check(before.subtracting(after).count == (gone == nil ? 0 : 1) && after.subtracting(before).isEmpty, "floor runner: an item was lost or made")
+            check(store.data.raw.count == rawBefore - 1 && store.data.sealed.count == sealedBefore, "floor runner: the item counts changed")
+            for id in moved {
+                let at = store.card(id).map { store.placement(of: $0) } ?? store.sealedItem(id).map { store.placement(of: $0) }
+                check(at?.place == .store && at?.area != .backRoom, "floor runner: a moved item is not on the floor")
+            }
+            check(abs(store.netWorth - worth) < 0.01 + (gone == nil ? 0 : cheap.market ?? 0), "floor runner: a move changed the net worth")
+        } else { check(false, "floor runner: no queue") }
+
+        // Sales: more sales than shelf slots, and the dearest card of the back room goes first.
+        var sold = 0, rounds = 0
+        GameStore.forceStoreCustomers = 40
+        let casual = store.cardStore?.location.casualShare ?? 0
+        var runnerCards = 0
+        while sold <= slots + 5, rounds < 40 {
+            let result = store.asBusiness { store.rollStoreSales(share: 1, storeName: "Test Store", casualShare: casual) }
+            sold += result.sold
+            runnerCards += result.runnerCards
+            rounds += 1
+        }
+        check(sold > slots, "floor runner: only \(sold) sales for \(slots) shelf spaces")
+        check(runnerCards > 0, "floor runner: it put no card out")
+        let eligible = backIDs.filter { store.card($0) != nil }
+        let remaining = eligible.filter(inBack)
+        let gone = backIDs.filter { store.card($0) == nil || !inBack($0) }
+        let floorMin = gone.compactMap { market[$0] }.min() ?? 0
+        let backMax = remaining.compactMap { market[$0] }.max() ?? 0
+        check(!gone.isEmpty && !remaining.isEmpty && floorMin >= backMax, "floor runner: a cheaper card went out before a dearer one (\(floorMin) vs \(backMax))")
+        // Never moved: the kept, listed, fake, missing, slab, and case items.
+        check(stays.allSatisfy(inBack), "floor runner: it moved a kept item, a listed item, a fake, a missing item, a slab, or a case")
+        check(store.card(listed)?.onlineListing != nil && store.card(kept)?.savedFor != nil, "floor runner: it changed a listing or a tag")
+        // Both kinds: the sealed box went out with the cards.
+        check(!inBack(box.id) || store.sealedItem(box.id) == nil, "floor runner: the setting Both left the box in the back room")
+
+        // The setting Singles leaves sealed product in the back room, and Sealed leaves the cards.
+        store.setFloorRunnerKind(.singles)
+        check(store.floorRunnerKind == .singles && store.data.cardStore?.business?.floorRunner == "Singles", "floor runner: the setting did not save")
+        let backBox = store.addTestProduct("565630")
+        if let id = backBox?.id { store.moveToBackRoom([id]) }
+        // Free many card spaces, so the runner has room for cards.
+        store.data.raw.removeAll { $0.status.map(GameStore.isInStore) == true && $0.id != kept }
+        var queue = store.makeFloorRunner()
+        check(queue != nil && queue?.sealed.isEmpty == true && queue?.cards.isEmpty == false, "floor runner: Singles queued sealed product or no cards")
+        if var q = queue { store.floorRunnerRefill(&q); queue = q }
+        check(backBox.map { inBack($0.id) } ?? false, "floor runner: Singles moved a sealed box")
+        store.setFloorRunnerKind(.sealed)
+        check(store.makeFloorRunner()?.cards.isEmpty == true, "floor runner: Sealed queued cards")
+        store.setFloorRunnerKind(.both)
+        check(store.data.cardStore?.business?.floorRunner == nil, "floor runner: Both left a value")
+
+        // The day: a clerk on duty gives the report line and the day record. With no one at the store, nothing moves.
+        store.setFloorRunnerKind(.both)
+        let backBefore = (store.data.raw.filter { $0.status == .stockroom }.count, store.data.sealed.filter { $0.status == .stockroom }.count)
+        store.data.raw.removeAll { $0.status.map(GameStore.isInStore) == true }
+        store.setClerk(false)
+        GameStore.forceStoreCustomers = 300
+        let alone = store.asBusiness { store.storeDayEnd() }
+        check((store.data.raw.filter { $0.status == .stockroom }.count, store.data.sealed.filter { $0.status == .stockroom }.count) == backBefore
+              && !alone.contains { $0.hasPrefix("Floor runner") }, "floor runner: it moved items with no one at the store")
+        store.setClerk(true)
+        store.data.cardStore?.history.removeAll()
+        store.data.cardStore?.counterDay = -1
+        let lines = store.asBusiness { store.storeDayEnd() }
+        let record = store.cardStore?.history.last { $0.day == store.day }
+        check(lines.contains { $0.hasPrefix("Floor runner put") } && (record?.runnerCards ?? 0) > 0,
+              "floor runner: a clerk day had no report line or no day record")
+        // The counter: the owner at the counter refills between visitors, and the card is on the table.
+        GameStore.forceStoreCustomers = nil
+        store.data.raw.removeAll { $0.status.map(GameStore.isInStore) == true }
+        store.stockStore(Set(store.data.raw.filter { $0.status == nil }.map(\.id)))
+        for _ in 0..<slots { store.addTestCard(cheap) }
+        store.stockStore(Set(store.data.raw.filter { $0.status == nil }.map(\.id)))
+        var fresh5 = Set<UUID>()
+        for print in dear.suffix(5) {
+            store.addTestCard(print)
+            if let c = store.data.raw.last { fresh5.insert(c.id) }
+        }
+        check(store.moveToBackRoom(fresh5) == 5, "floor runner: the counter cards did not go in the back room")
+        let venue = Venue(kind: .store, name: "Test Store", open: 11, close: 19, hours: 8, visitorsMean: 4, hasFloor: false, hasTable: true)
+        store.data.hour = 11
+        let session = ShowSession(venue: venue, store: store, vendors: [], regulars: [])
+        session.floorRunner = store.makeFloorRunner()
+        session.openTable()
+        let used = store.storeCardsUsed
+        if let item = session.table.first(where: { $0.kind == .card }) {
+            session.sellTableItem(item, price: 5)
+            let tableBefore = session.table.count
+            session.refillFloor()
+            check(used == slots && store.storeCardsUsed == slots && session.table.count == tableBefore + 1 && session.floorRunner?.cardsMoved == 1,
+                  "floor runner: the counter shift did not refill one space after one sale (used \(used) now \(store.storeCardsUsed), table \(tableBefore) now \(session.table.count), moved \(session.floorRunner?.cardsMoved ?? -1))")
+        } else { check(false, "floor runner: the counter table has no card") }
+
+        // An old save loads: no key for the setting and no key for the day numbers.
+        var biz = BusinessState()
+        biz.floorRunner = "Singles"
+        var day = StoreDay(day: 3)
+        day.runnerCards = 4
+        if let data = try? JSONEncoder().encode(biz), var obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+           let dayData = try? JSONEncoder().encode(day), var dayObj = (try? JSONSerialization.jsonObject(with: dayData)) as? [String: Any] {
+            check(obj["floorRunner"] as? String == "Singles", "floor runner: the setting was not saved to JSON")
+            obj.removeValue(forKey: "floorRunner")
+            dayObj.removeValue(forKey: "runnerCards")
+            if let old = try? JSONSerialization.data(withJSONObject: obj), let oldDay = try? JSONSerialization.data(withJSONObject: dayObj) {
+                check((try? JSONDecoder().decode(BusinessState.self, from: old))?.floorRunner == nil
+                      && (try? JSONDecoder().decode(StoreDay.self, from: oldDay))?.runnerCards == nil, "floor runner: an old save did not load")
+            } else { check(false, "floor runner: no old save data") }
+        } else { check(false, "floor runner: could not encode the state") }
         store.data.location = nil
     }
 
