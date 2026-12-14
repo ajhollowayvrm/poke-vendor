@@ -13,28 +13,6 @@ struct Payable: Codable, Hashable, Identifiable {
     let dueDay: Int
     /// True after the due day passed with no payment.
     var late = false
-    /// The supplier that sent the bill. Nil: the hobby distributor. "secondary": the secondary wholesaler (phase 11). A late
-    /// bill of another supplier does not put the hobby account on credit hold.
-    var source: String?
-    /// The last day to pay with the early-pay discount, and the discount rate ("2/10 net 30"). Nil: no discount.
-    var discountDay: Int?
-    var discountRate: Double?
-    /// The late interest so far. It starts on `Balance.payableInterestDays` days after the due day.
-    var interest: Double?
-
-    /// The bill is from the secondary wholesaler (Model/SecondaryTerms.swift).
-    var isSecondary: Bool { source == "secondary" }
-    /// Who sent the bill, in words.
-    var supplier: String { isSecondary ? "secondary wholesaler" : "distributor" }
-
-    /// What the bill costs with the late interest, and with no discount.
-    var owed: Double { ((amount + (interest ?? 0)) * 100).rounded() / 100 }
-
-    /// The discount that a payment on `day` earns. Zero after the discount day, and on a bill that carries interest.
-    func discount(on day: Int) -> Double {
-        guard let last = discountDay, let rate = discountRate, day <= last, (interest ?? 0) < 0.01 else { return 0 }
-        return (amount * rate * 100).rounded() / 100
-    }
 }
 
 enum LadderTier: Int, CaseIterable {
@@ -77,16 +55,6 @@ extension Balance {
     /// Under this score the account drops one tier.
     static let ladderDropScore = 40.0
     static let termsDays = 30
-    /// The distributor's terms of sale (docs/proposals/business-funding.md, 3A). After the due day: credit hold from the 8th day,
-    /// 1.5% a month of interest from the 22nd day, and a collection agency from the 36th day. The terms then close for 84 days.
-    static let payableHoldDays = 8
-    static let payableInterestDays = 22
-    static let payableCollectionsDays = 36
-    static let payableInterestMonthly = 0.015
-    static let termsClosedDays = 84
-    /// "2/10 net 30": 2% off for payment in 10 days.
-    static let earlyPayDays = 10
-    static let earlyPayRate = 0.02
     static let premierHotFill = 0.10
     /// Official event status: tournaments and league days with 8 players or more.
     static let eventStoreTournaments = 8
@@ -110,20 +78,12 @@ extension GameStore {
     }
 
     var payables: [Payable] { data.distributor.payables ?? [] }
-    var payablesTotal: Double { payables.reduce(0) { $0 + $1.owed } }
-    /// The bills of the hobby distributor alone. Its credit limit reads this, not `payablesTotal`.
-    var hobbyPayablesTotal: Double { payables.reduce(0) { $1.isSecondary ? $0 : $0 + $1.owed } }
-    var onCreditHold: Bool { payables.contains { $0.late && $0.source == nil } }
+    var payablesTotal: Double { payables.reduce(0) { $0 + $1.amount } }
+    var onCreditHold: Bool { payables.contains { $0.late } }
     var isEventStore: Bool { data.distributor.eventStore == true && data.cardStore != nil && data.distributor.approvedDay != nil }
 
     /// True when the next order goes on net-30 terms.
-    var buyingOnTerms: Bool { data.distributor.useTerms == true && ladderTier.creditLimit > 0 && !onCreditHold && termsClosedBlock == nil }
-
-    /// Why the terms are closed after a bill went to collections, or nil.
-    var termsClosedBlock: String? {
-        guard let until = data.distributor.termsClosedUntil, data.day < until else { return nil }
-        return "The distributor closed your terms after a bill went to collections. They open again on day \(until + 1)."
-    }
+    var buyingOnTerms: Bool { data.distributor.useTerms == true && ladderTier.creditLimit > 0 && !onCreditHold }
 
     func setUseTerms(_ on: Bool) {
         data.distributor.useTerms = on
@@ -132,51 +92,31 @@ extension GameStore {
 
     /// Why an order of this total cannot go on terms now, or nil.
     func termsBlock(_ total: Double) -> String? {
-        if let closed = termsClosedBlock { return closed }
         if onCreditHold { return "Your account is on credit hold. Pay the late bill first." }
-        let room = ladderTier.creditLimit - hobbyPayablesTotal
+        let room = ladderTier.creditLimit - payablesTotal
         if total > room { return "Your credit limit has \(money(max(0, room))) left." }
         return nil
     }
 
     /// Puts an order on terms: the cash comes back now as credit, and a bill comes due in 30 days. The order's charge
     /// and any refund stay as they are, so the ledger nets out to the order total when the bill is paid.
-    func takeOnTerms(_ total: Double, label: String, secondary: Bool = false) {
-        // The secondary wholesaler's net 15 has no discount, and its bill is due in 15 days (Model/SecondaryTerms.swift).
-        let days = secondary ? secondaryTermDays : Balance.termsDays
-        bizLedger(total, .wholesale, "Net \(days) credit · \(label)")
+    func takeOnTerms(_ total: Double, label: String) {
+        bizLedger(total, .wholesale, "Net 30 credit · \(label)")
         var list = payables
-        var bill = Payable(amount: total, label: label, dueDay: data.day + days)
-        if secondary { bill.source = "secondary" }
-        if !secondary || secondaryStep >= 2 {
-            bill.discountDay = data.day + Balance.earlyPayDays
-            bill.discountRate = Balance.earlyPayRate
-        }
-        list.append(bill)
+        list.append(Payable(amount: total, label: label, dueDay: data.day + Balance.termsDays))
         data.distributor.payables = list
     }
 
-    /// Pays a bill now. `from`: the account that pays, chosen in the Wallet. Nil: the business account. A payment by the
-    /// discount day takes the early-pay discount off.
+    /// Pays a bill now. `from`: the account that pays, chosen in the Wallet. Nil: the business account.
     @discardableResult
     func payPayable(_ id: UUID, quiet: Bool = false, from: MoneyAccount? = nil) -> Bool {
         let account = resolve(from ?? .business)
-        guard let p = payables.first(where: { $0.id == id }) else { return false }
-        let discount = p.discount(on: data.day)
-        let due = ((p.owed - discount) * 100).rounded() / 100
-        guard balance(account) >= due - 0.001 else { return false }
-        let interest = ((p.interest ?? 0) * 100).rounded() / 100
-        let who = p.isSecondary ? "Secondary wholesaler" : "Distributor"
-        addLedger(-(due - interest), .wholesale, "\(who) bill · \(p.label)" + (discount > 0 ? " · early-pay discount" : ""), account: account)
-        if interest >= 0.01 { addLedger(-interest, .businessInterest, "\(who) late interest · \(p.label)", account: account) }
+        guard let p = payables.first(where: { $0.id == id }), balance(account) >= p.amount - 0.001 else { return false }
+        addLedger(-p.amount, .wholesale, "Distributor bill · \(p.label)", account: account)
         data.distributor.payables = payables.filter { $0.id != id }
-        if p.isSecondary {
-            noteSecondaryPaid(p)
-        } else if !p.late {
-            data.distributor.onTime = (data.distributor.onTime ?? 0) + 1
-        }
+        if !p.late { data.distributor.onTime = (data.distributor.onTime ?? 0) + 1 }
         if !quiet {
-            log("Paid the \(p.supplier) \(money(due)) for \(p.label)." + (discount > 0 ? " The early-pay discount saved \(money(discount))." : ""), cash: -due)
+            log("Paid the distributor \(money(p.amount)) for \(p.label).", cash: -p.amount)
             save()
         }
         return true
@@ -220,42 +160,17 @@ extension GameStore {
     func ladderEndDay() -> [String] {
         var lines: [String] = []
         let today = data.day
-        // Bills: paid when due if the cash covers them. After the due day the terms of sale run: credit hold from the 8th day,
-        // interest from the 22nd, and a collection agency from the 36th (docs/proposals/business-funding.md, 3A).
+        // Bills: paid when due if the cash covers them. A bill that cannot be paid is late, and the account goes on hold.
         for p in payables where p.dueDay <= today {
-            var bill = p
-            let past = today - bill.dueDay
-            if past >= Balance.payableInterestDays {
-                bill.interest = (bill.interest ?? 0) + bill.amount * Balance.payableInterestMonthly / Double(Balance.rentCycleDays)
-                data.distributor.payables = payables.map { $0.id == bill.id ? bill : $0 }
-            }
-            let who = bill.isSecondary ? "secondary wholesaler" : "distributor"
-            if bizAffordBeforeRent(bill.owed, dayMoved: true) {
-                payPayable(bill.id, quiet: true)
-                lines.append("Paid the \(who) bill of \(money(bill.owed)) for \(bill.label).")
-            } else if past >= Balance.payableCollectionsDays {
-                lines.append(sendToCollections(creditor: "\(bill.isSecondary ? "Secondary wholesaler" : "Distributor") · \(bill.label)", balance: bill.amount, accrued: bill.interest ?? 0, category: .wholesale))
-                data.distributor.payables = payables.filter { $0.id != bill.id }
-                if bill.isSecondary {
-                    data.distributor.secondaryClosedUntil = today + Balance.termsClosedDays
-                } else {
-                    data.distributor.termsClosedUntil = today + Balance.termsClosedDays
-                }
-                lines.append("The \(who) closed your terms for \(Balance.termsClosedDays) days.")
-            } else if past >= Balance.payableHoldDays, !bill.late {
-                bill.late = true
-                data.distributor.payables = payables.map { $0.id == bill.id ? bill : $0 }
-                if bill.isSecondary {
-                    lines.append("The secondary wholesaler bill of \(money(bill.amount)) for \(bill.label) is \(past) days late. \(dropSecondaryStep()) Interest starts in \(Balance.payableInterestDays - past) days.")
-                } else {
-                    data.distributor.lateThisQuarter = (data.distributor.lateThisQuarter ?? 0) + 1
-                    lines.append("The distributor bill of \(money(bill.amount)) for \(bill.label) is \(past) days late. Your account is on credit hold until you pay it. Interest starts in \(Balance.payableInterestDays - past) days.")
-                }
-            } else if past == Balance.payableInterestDays {
-                lines.append("The \(who) bill for \(bill.label) is \(past) days late. It earns \(percent(Balance.payableInterestMonthly)) interest a month now. A collection agency takes it in \(Balance.payableCollectionsDays - past) days.")
+            if bizAffordBeforeRent(p.amount, dayMoved: true) {
+                payPayable(p.id, quiet: true)
+                lines.append("Paid the distributor bill of \(money(p.amount)) for \(p.label).")
+            } else if !p.late {
+                data.distributor.payables = payables.map { $0.id == p.id ? Payable(id: $0.id, amount: $0.amount, label: $0.label, dueDay: $0.dueDay, late: true) : $0 }
+                data.distributor.lateThisQuarter = (data.distributor.lateThisQuarter ?? 0) + 1
+                lines.append("You could not pay the distributor bill of \(money(p.amount)). Your account is on credit hold until you pay it.")
             }
         }
-        lines += secondaryEndDay()
         // Official event status.
         if data.cardStore != nil, data.distributor.eventStore != true,
            (data.distributor.bigTournaments ?? 0) >= Balance.eventStoreTournaments, (data.distributor.bigLeagues ?? 0) >= Balance.eventStoreLeagues {

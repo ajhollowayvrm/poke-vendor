@@ -105,9 +105,7 @@ extension GameStore {
         let requested = offer.casePrice * Double(cases)
         guard requested >= wholesaleMinOrderNow else { return "The minimum order is \(money(Balance.wholesaleMinOrder))." }
         // A Preferred or Premier account can buy on net-30 terms (Model/DistributionLadder.swift).
-        let hobbyTerms = buyingOnTerms && termsBlock(requested) == nil
-        let secondaryTerms = buyingOnSecondaryTerms && secondaryTermsBlock(requested) == nil
-        let onTerms = hobbyTerms || secondaryTerms
+        let onTerms = buyingOnTerms && termsBlock(requested) == nil
         // A player with a store buys from a distributor with the business account: the hobby account and the secondary
         // wholesaler both (Model/BusinessAccount.swift). Without a store, the player's own account pays.
         let account = distributorAccount
@@ -150,7 +148,7 @@ extension GameStore {
             lastCardPart = 0
             addLedger(-total, .wholesale, "\(orderName) · Distributor", account: account)
         }
-        if onTerms { takeOnTerms(total, label: orderName, secondary: secondaryTerms) }
+        if onTerms { takeOnTerms(total, label: orderName) }
         // 3. The missing-shipment roll. No items, no hot records, no rep credit, no spend.
         #if DEBUG
         let missing = GameStore.forceWholesaleMissing ?? (Double.random(in: 0..<1) < Balance.wholesaleMissingChance)
@@ -166,7 +164,6 @@ extension GameStore {
         }
         data.distributor.spent += total
         creditRepSpend(total)
-        noteSecondaryOrder(paidNow: !onTerms)
         // 4. The short-ship roll and the delivery as cases.
         let ordered = filled * offer.caseSize
         let shipped = Double.random(in: 0..<1) < Balance.wholesaleShortChance
@@ -299,7 +296,6 @@ extension GameStore {
 extension GameStore {
     /// True when a distributor order of this amount can go through: on net-30 terms, or paid by the distributor account.
     func canAffordWholesale(_ amount: Double) -> Bool {
-        (buyingOnTerms && termsBlock(amount) == nil) || (buyingOnSecondaryTerms && secondaryTermsBlock(amount) == nil)
-            || canPay(amount, from: distributorAccount)
+        (buyingOnTerms && termsBlock(amount) == nil) || canPay(amount, from: distributorAccount)
     }
 }

@@ -5815,10 +5815,10 @@ final class GameTests {
         let refunded = store.data.ledger.filter { $0.label.hasPrefix("Short shipment refund") }.reduce(0) { $0 + $1.amount } - refunds
         check(abs(both() - cash - refunded) < 0.01, "an order on terms took \(money(cash - both())) of cash now")
         check(abs(store.payablesTotal - offer.casePrice) < 0.01, "the bill is \(money(store.payablesTotal)), not \(money(offer.casePrice))")
-        // More than the cash, and 8 days past the due day after the next End Day: the account goes on hold (docs/proposals/business-funding.md, 3A).
+        // Due, and more than the cash: late, and the account goes on hold.
         guard var bill = store.payables.first else { GameStore.forceWholesaleMissing = nil; return check(false, "no bill") }
         let real = bill.amount
-        bill = Payable(id: bill.id, amount: store.cash + 1_000_000, label: bill.label, dueDay: store.day + 1 - Balance.payableHoldDays)
+        bill = Payable(id: bill.id, amount: store.cash + 1_000_000, label: bill.label, dueDay: store.day)
         store.data.distributor.payables = [bill]
         nextDay()
         check(store.onCreditHold && !store.buyingOnTerms, "a late bill did not put the account on hold")
