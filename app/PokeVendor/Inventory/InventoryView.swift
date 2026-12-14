@@ -144,6 +144,53 @@ private struct InvGroup: Identifiable {
     var isEmpty: Bool { sealed.isEmpty && cards.isEmpty }
 }
 
+/// One row of a group: a stack of sealed product or a stack of cards.
+private enum InvRow: Identifiable {
+    case sealed(ItemStack<SealedItem>)
+    case card(ItemStack<OwnedCard>)
+
+    var id: UUID {
+        switch self {
+        case .sealed(let s): s.id
+        case .card(let s): s.id
+        }
+    }
+
+    var setSlug: String {
+        switch self {
+        case .sealed(let s): s.items[0].setSlug
+        case .card(let s): s.items[0].setSlug
+        }
+    }
+
+    var itemCount: Int {
+        switch self {
+        case .sealed(let s): s.items.count
+        case .card(let s): s.items.count
+        }
+    }
+}
+
+/// One search result: a sealed item or a card.
+private enum FoundRow: Identifiable {
+    case sealed(SealedItem)
+    case card(OwnedCard)
+
+    var id: UUID {
+        switch self {
+        case .sealed(let i): i.id
+        case .card(let c): c.id
+        }
+    }
+
+    var setSlug: String {
+        switch self {
+        case .sealed(let i): i.setSlug
+        case .card(let c): c.setSlug
+        }
+    }
+}
+
 /// The items of each place, scanned once for each body.
 private struct PlacedScan {
     var sealed: [(item: SealedItem, at: ItemPlacement)] = []
@@ -233,6 +280,9 @@ struct InventoryView: View {
         }
         .navigationTitle("Inventory")
         .navigationBarTitleDisplayMode(.inline)
+        // The search field stays over the page. A solid bar keeps the header numbers from showing through it when the page scrolls.
+        .toolbarBackground(Theme.background, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 if search.isEmpty {
@@ -479,27 +529,23 @@ struct InventoryView: View {
             ForEach(groups) { group in
                 if !group.isEmpty {
                     if !group.title.isEmpty { GroupHeader(title: group.title, note: group.note) }
-                    if here == .home || here == .unit, kind == .sealed {
-                        // Sealed product shows by set, newest set first. The sort order holds inside each set.
-                        let bySet = SetLibrary.grouped(group.sealed, by: { $0.items[0].setSlug })
-                        FoldAllButton(list: "inventory.sealed", keys: bySet.map { FoldKey.set($0.slug) })
-                        ForEach(bySet, id: \.slug) { set in
-                            SetGroup(slug: set.slug, count: set.items.reduce(0) { $0 + $1.items.count }, list: "inventory.sealed") {
-                                ForEach(set.items) { sealedRow($0, place: here) }
+                    // Every group shows by set, newest set first. The sort order holds inside each set.
+                    let rows: [InvRow] = group.sealed.map { .sealed($0) } + group.cards.map { .card($0) }
+                    SetSections(items: rows, list: "inventory.\(here.rawValue).\(kind.rawValue).\(group.id)", slug: \.setSlug, count: \.itemCount) { row in
+                        switch row {
+                        case .sealed(let stack): sealedRow(stack, place: here)
+                        case .card(let stack):
+                            rowButton(stack.ids, route: .card(stack.id)) {
+                                CardRow(card: stack.items[0], count: stack.items.count, placement: store.placement(of: stack.items[0]),
+                                        showOwner: here == .store, stackChange: stackChange(stack.items.map { store.priceChange(of: $0) }))
                             }
-                        }
-                    } else {
-                        ForEach(group.sealed) { sealedRow($0, place: here) }
-                    }
-                    ForEach(group.cards) { stack in
-                        rowButton(stack.ids, route: .card(stack.id)) {
-                            CardRow(card: stack.items[0], count: stack.items.count, placement: store.placement(of: stack.items[0]),
-                                    showOwner: here == .store, stackChange: stackChange(stack.items.map { store.priceChange(of: $0) }))
                         }
                     }
                 }
             }
         }
+        // A new place or kind starts a new list, so the rows of the old one never stay on the screen.
+        .id("\(here.rawValue).\(kind.rawValue)")
         .background(Theme.surface)
         .framed()
     }
@@ -568,16 +614,20 @@ struct InventoryView: View {
             .sorted(byKey: \.seen, by: >).prefix(60)
         return LazyVStack(spacing: 0) {
             if sealed.isEmpty && cards.isEmpty { EmptyTab(text: "No item matches “\(search)”.") }
-            ForEach(Array(sealed)) { item in
-                rowButton([item.id], route: .sealed(item.id)) {
-                    SealedRow(item: item, market: store.seenPrice(of: item), placement: store.placement(of: item),
-                              showOwner: true, placeWord: item.pc ? "Collection" : store.placement(of: item).word)
-                }
-            }
-            ForEach(Array(cards)) { card in
-                rowButton([card.id], route: .card(card.id)) {
-                    CardRow(card: card, placement: store.placement(of: card), showOwner: true,
-                            placeWord: card.inCollection ? "Collection" : store.placement(of: card).word)
+            // The results show by set too, newest set first, the most valuable first inside each set.
+            let found: [FoundRow] = sealed.map { .sealed($0) } + cards.map { .card($0) }
+            SetSections(items: found, list: "inventory.search", slug: \.setSlug) { row in
+                switch row {
+                case .sealed(let item):
+                    rowButton([item.id], route: .sealed(item.id)) {
+                        SealedRow(item: item, market: store.seenPrice(of: item), placement: store.placement(of: item),
+                                  showOwner: true, placeWord: item.pc ? "Collection" : store.placement(of: item).word)
+                    }
+                case .card(let card):
+                    rowButton([card.id], route: .card(card.id)) {
+                        CardRow(card: card, placement: store.placement(of: card), showOwner: true,
+                                placeWord: card.inCollection ? "Collection" : store.placement(of: card).word)
+                    }
                 }
             }
         }
@@ -773,8 +823,8 @@ struct InventoryView: View {
         })
         func group(_ id: String, _ title: String, note: String = "", sealed s: [(item: SealedItem, at: ItemPlacement)],
                    cards c: [(item: OwnedCard, at: ItemPlacement)]) -> InvGroup {
-            InvGroup(id: id, title: title, note: note, sealed: stacks(s.map(\.item), key: store.stackKey),
-                     cards: stacks(c.map(\.item), key: store.stackKey))
+            InvGroup(id: id, title: title, note: note, sealed: sortedStacks(stacks(s.map(\.item), key: store.stackKey)),
+                     cards: sortedStacks(stacks(c.map(\.item), key: store.stackKey)))
         }
         switch here {
         case .home, .unit:
@@ -797,6 +847,42 @@ struct InventoryView: View {
                 return group(away.rawValue, away.rawValue, note: "\(s.count + c.count) item\(s.count + c.count == 1 ? "" : "s")", sealed: s, cards: c)
             }
         }
+    }
+
+    /// A stack row shows the total of its items, so a value sort orders the stacks by that total. The items are sorted
+    /// first, so every other sort keeps the order of the first item of a stack.
+    private func sortedStacks(_ list: [ItemStack<SealedItem>]) -> [ItemStack<SealedItem>] {
+        guard sort == .value || sort == .psa10 else { return list }
+        return list.enumerated().sorted { a, b in
+            let x = shownTotal(a.element), y = shownTotal(b.element)
+            return x != y ? x > y : a.offset < b.offset
+        }.map(\.element)
+    }
+
+    private func sortedStacks(_ list: [ItemStack<OwnedCard>]) -> [ItemStack<OwnedCard>] {
+        guard sort == .value || sort == .psa10 else { return list }
+        // The PSA 10 sort uses the PSA 10 price of the stack. A card with none goes last, and the row total breaks a tie.
+        let keyed: [(offset: Int, element: ItemStack<OwnedCard>, ten: Double, total: Double)] = list.enumerated().map { i, stack in
+            let ten: Double = sort == .psa10 ? (stack.items[0].scoped { Quotes.price(of: $0, graded: "psa10") } ?? -1) * Double(stack.items.count) : 0
+            return (i, stack, ten, shownTotal(stack))
+        }
+        return keyed.sorted { a, b in
+            if a.ten != b.ten { return a.ten > b.ten }
+            return a.total != b.total ? a.total > b.total : a.offset < b.offset
+        }.map(\.element)
+    }
+
+    /// The number on the right of a stack row: the ask times the count for a fixed listing, else the market times the count.
+    private func shownTotal(_ stack: ItemStack<SealedItem>) -> Double {
+        let first = stack.items[0]
+        if case .listed(let l) = first.status, l.auctionEndDay == nil { return l.price * Double(stack.items.count) }
+        return stack.items.reduce(0) { $0 + store.seenPrice(of: $1) }
+    }
+
+    private func shownTotal(_ stack: ItemStack<OwnedCard>) -> Double {
+        let first = stack.items[0]
+        if case .listed(let l) = first.status, l.auctionEndDay == nil { return l.price * Double(stack.items.count) }
+        return stack.items.reduce(0) { $0 + $1.seen }
     }
 
     private func sortedSealed(_ items: [(item: SealedItem, at: ItemPlacement)]) -> [(item: SealedItem, at: ItemPlacement)] {

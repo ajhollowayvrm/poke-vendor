@@ -596,6 +596,11 @@ enum UIFixtures {
                 if let id = store.data.raw.first(where: { $0.status == nil })?.id, let i = store.data.raw.firstIndex(where: { $0.id == id }) {
                     store.data.raw[i].status = .shipFromStorage(due: today + 2, refund: 5, channel: .ebay)
                 }
+            case "away":
+                // Four raw cards at a grader and two online listings, so Inventory shows the Away place with sets in each group.
+                for i in store.data.raw.indices.filter({ store.data.raw[$0].status == nil && !store.data.raw[$0].setAside }).prefix(4) {
+                    store.data.raw[i].status = .atGrader(company: .psa, tier: "Regular", daysLeft: 9, ledgerID: UUID())
+                }
             case "nowages":
                 // Staff who work today and a business account with no money: the wages alert and the Move money in box.
                 if store.staff.isEmpty, let candidate = store.candidates.first { store.hire(candidate) }

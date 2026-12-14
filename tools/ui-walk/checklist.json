@@ -2310,11 +2310,11 @@
   "expect": "Open the case?"
  },
  {
-  "id": "sheet-InventoryView-330",
+  "id": "sheet-InventoryView-333",
   "group": "sheet",
   "kind": "sheet",
   "name": "SellSheet",
-  "src": "Inventory/InventoryView.swift:330",
+  "src": "Inventory/InventoryView.swift:333",
   "state": "Call site sheet. Same screen as `sheet-CardStoreView-121`.",
   "launch": [
    "-uifx",
@@ -2327,11 +2327,11 @@
   "expect": "sheet:sell"
  },
  {
-  "id": "sheet-InventoryView-333",
+  "id": "sheet-InventoryView-336",
   "group": "sheet",
   "kind": "sheet",
   "name": "GradeSheet",
-  "src": "Inventory/InventoryView.swift:333",
+  "src": "Inventory/InventoryView.swift:336",
   "state": "Call site sheet. Same screen as `sheet-CardStoreView-123`.",
   "launch": [
    "-uifx",
@@ -2344,11 +2344,11 @@
   "expect": "sheet:grade"
  },
  {
-  "id": "sheet-InventoryView-336",
+  "id": "sheet-InventoryView-339",
   "group": "sheet",
   "kind": "sheet",
   "name": "LotSheet",
-  "src": "Inventory/InventoryView.swift:336",
+  "src": "Inventory/InventoryView.swift:339",
   "state": "Call site sheet. Same screen as `sheet-DetailViews-394`.",
   "launch": [
    "-uifx",
@@ -2361,11 +2361,11 @@
   "expect": "sheet:lot"
  },
  {
-  "id": "sheet-InventoryView-339",
+  "id": "sheet-InventoryView-342",
   "group": "sheet",
   "kind": "sheet",
   "name": "CaseOpenSheet",
-  "src": "Inventory/InventoryView.swift:339",
+  "src": "Inventory/InventoryView.swift:342",
   "state": "Call site sheet. Same screen as `sheet-CardStoreView-122`.",
   "launch": [
    "-uifx",
@@ -2378,11 +2378,11 @@
   "expect": "sheet:caseOpen"
  },
  {
-  "id": "sheet-InventoryView-340",
+  "id": "sheet-InventoryView-343",
   "group": "sheet",
   "kind": "sheet",
   "name": "CaseSplitSheet",
-  "src": "Inventory/InventoryView.swift:340",
+  "src": "Inventory/InventoryView.swift:343",
   "state": "Call site sheet. Same screen as `sheet-DetailViews-765`.",
   "launch": [
    "-uifx",
@@ -2392,11 +2392,11 @@
   "note": "Same screen as `sheet-DetailViews-765`."
  },
  {
-  "id": "dialog-InventoryView-341",
+  "id": "dialog-InventoryView-344",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Open the case?",
-  "src": "Inventory/InventoryView.swift:341",
+  "src": "Inventory/InventoryView.swift:344",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2410,11 +2410,11 @@
   "expect": "Open the case?"
  },
  {
-  "id": "sheet-InventoryView-348",
+  "id": "sheet-InventoryView-351",
   "group": "sheet",
   "kind": "sheet",
   "name": "MoveSheet",
-  "src": "Inventory/InventoryView.swift:348",
+  "src": "Inventory/InventoryView.swift:351",
   "state": "Call site sheet. Same screen as `sheet-DetailViews-395`.",
   "launch": [
    "-uifx",
@@ -2429,11 +2429,11 @@
   "note": "Same screen as `sheet-DetailViews-395`."
  },
  {
-  "id": "dialog-InventoryView-438",
+  "id": "dialog-InventoryView-441",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Open all cases?",
-  "src": "Inventory/InventoryView.swift:438",
+  "src": "Inventory/InventoryView.swift:441",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2447,11 +2447,11 @@
   "expect": "Open all cases?"
  },
  {
-  "id": "dialog-InventoryView-455",
+  "id": "dialog-InventoryView-458",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Move \\(losers.count) card\\(losers.count == 1 ? ",
-  "src": "Inventory/InventoryView.swift:455",
+  "src": "Inventory/InventoryView.swift:458",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2465,11 +2465,11 @@
   "expect": "~Move "
  },
  {
-  "id": "dialog-InventoryView-1178",
+  "id": "dialog-InventoryView-1183",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Record for which challenge?",
-  "src": "Inventory/InventoryView.swift:1178",
+  "src": "Inventory/InventoryView.swift:1183",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2484,11 +2484,11 @@
   "expect": "Record for which challenge?"
  },
  {
-  "id": "dialog-InventoryView-1230",
+  "id": "dialog-InventoryView-1235",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Crack this slab?",
-  "src": "Inventory/InventoryView.swift:1230",
+  "src": "Inventory/InventoryView.swift:1235",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2502,11 +2502,11 @@
   "expect": "Crack this slab?"
  },
  {
-  "id": "dialog-InventoryView-1265",
+  "id": "dialog-InventoryView-1270",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "?",
-  "src": "Inventory/InventoryView.swift:1265",
+  "src": "Inventory/InventoryView.swift:1270",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2520,11 +2520,11 @@
   "expect": "~Break into"
  },
  {
-  "id": "dialog-InventoryView-1317",
+  "id": "dialog-InventoryView-1322",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Protect \\(ids.count == 1 ? ",
-  "src": "Inventory/InventoryView.swift:1317",
+  "src": "Inventory/InventoryView.swift:1322",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -3954,6 +3954,85 @@
   ],
   "wait": 4,
   "expect": "Stream over"
+ },
+ {
+  "id": "state-sections-sell",
+  "group": "state",
+  "kind": "state",
+  "name": "Sell sheet, the items in set sections",
+  "src": "Inventory/SellGradeSheets.swift:300",
+  "state": "Rich save, three items in the sell sheet; scrolled to the Items section",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uisheet",
+   "sell"
+  ],
+  "steps": [
+   "swipeup:3"
+  ],
+  "wait": 4,
+  "expect": "sheet:sell"
+ },
+ {
+  "id": "state-sections-grade",
+  "group": "state",
+  "kind": "state",
+  "name": "Grade sheet, the cards in set sections",
+  "src": "Inventory/SellGradeSheets.swift:471",
+  "state": "Rich save, cards in the grade sheet; scrolled to the Cards section",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uisheet",
+   "grade"
+  ],
+  "steps": [
+   "swipeup:3"
+  ],
+  "wait": 4,
+  "expect": "sheet:grade"
+ },
+ {
+  "id": "state-sections-away",
+  "group": "state",
+  "kind": "state",
+  "name": "Inventory, Away place with set sections",
+  "src": "Inventory/InventoryView.swift:534",
+  "state": "Rich save with four raw cards at a grader: the Away place, Raw kind",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "away",
+   "-uiroute",
+   "inventory:raw",
+   "-inventoryPlace",
+   "Away"
+  ],
+  "wait": 4,
+  "expect": "~GRADING"
+ },
+ {
+  "id": "state-sections-scrolled",
+  "group": "state",
+  "kind": "state",
+  "name": "Inventory, Store place, scrolled one page",
+  "src": "Inventory/InventoryView.swift:277",
+  "state": "Store save, Inventory Store place, scrolled up one swipe: the search field and the header numbers",
+  "launch": [
+   "-uifx",
+   "store",
+   "-uiroute",
+   "inventory:all",
+   "-inventoryPlace",
+   "Store"
+  ],
+  "steps": [
+   "swipeup:1"
+  ],
+  "wait": 4,
+  "expect": "~STORE"
  },
  {
   "id": "state-challenge-picker",

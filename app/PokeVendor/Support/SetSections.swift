@@ -87,6 +87,98 @@ struct SetGroup<Content: View>: View {
     }
 }
 
+/// A list of items in set sections, newest set first, with "Collapse all". The items keep their order inside each set, so
+/// the sort of the caller holds in each section. A list of one or two items has no sections. Grouping is one pass over the
+/// items, and the rows are lazy (`FoldingGroup`).
+struct SetSections<Item: Identifiable, Row: View>: View {
+    let items: [Item]
+    let list: String
+    let slug: (Item) -> String
+    /// How many items a row stands for, for the count in the section header. A stack counts its items.
+    var count: (Item) -> Int = { _ in 1 }
+    @ViewBuilder let row: (Item) -> Row
+
+    /// A list this short shows its rows with no section header.
+    static var minItems: Int { 3 }
+
+    var body: some View {
+        if items.reduce(0, { $0 + count($1) }) < Self.minItems {
+            ForEach(items) { row($0) }
+        } else {
+            let groups = SetLibrary.grouped(items, by: slug)
+            FoldAllButton(list: list, keys: groups.map { FoldKey.set($0.slug) })
+            ForEach(groups, id: \.slug) { group in
+                SetGroup(slug: group.slug, count: group.items.reduce(0) { $0 + count($1) }, list: list) {
+                    ForEach(group.items) { row($0) }
+                }
+            }
+        }
+    }
+}
+
+/// The same as `SetSections`, for a `List` or a `Form`: each set is a `Section` with a header that folds its rows. A list
+/// of one or two items is one plain section with the given title.
+struct SetListSections<Item: Identifiable, Row: View>: View {
+    let title: String
+    let items: [Item]
+    let list: String
+    let slug: (Item) -> String
+    var count: (Item) -> Int = { _ in 1 }
+    @ViewBuilder let row: (Item) -> Row
+
+    var body: some View {
+        if items.reduce(0, { $0 + count($1) }) < 3 {
+            Section(title) { ForEach(items) { row($0) } }
+                .listRowBackground(Theme.surface)
+        } else {
+            let groups = SetLibrary.grouped(items, by: slug)
+            if groups.count > 1 {
+                Section(title) {
+                    foldAll(groups.map { FoldKey.set($0.slug) })
+                }
+                .listRowBackground(Theme.surface)
+            }
+            ForEach(groups, id: \.slug) { group in
+                let key = FoldKey.set(group.slug)
+                let folded = FoldedGroups.shared.isFolded(key, in: list)
+                let info = SetLibrary.info(group.slug)
+                Section {
+                    if !folded { ForEach(group.items) { row($0) } }
+                } header: {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.25)) { FoldedGroups.shared.toggle(key, in: list) }
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: "chevron.down").font(.caption.weight(.semibold)).foregroundStyle(Theme.cyan)
+                                .rotationEffect(.degrees(folded ? -90 : 0))
+                            Text(info?.name ?? SetLibrary.set(group.slug).name).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                            Spacer()
+                            Text("\(group.items.reduce(0) { $0 + count($1) })").font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                        }
+                        .tapTarget()
+                    }
+                    .buttonStyle(.plain)
+                    .textCase(nil)
+                    .accessibilityLabel("\(info?.name ?? group.slug), \(folded ? "folded" : "open")")
+                }
+                .listRowBackground(Theme.surface)
+            }
+        }
+    }
+
+    private func foldAll(_ keys: [String]) -> some View {
+        let all = FoldedGroups.shared.allFolded(keys, in: list)
+        return Button {
+            withAnimation(.easeInOut(duration: 0.25)) { FoldedGroups.shared.setFolded(keys, in: list, !all) }
+        } label: {
+            Label(all ? "Expand all" : "Collapse all", systemImage: all ? "chevron.down.2" : "chevron.up.2")
+                .font(.caption.weight(.semibold))
+                .tapTarget()
+        }
+        .buttonStyle(.borderless)
+    }
+}
+
 /// A titled group in a list that has no set, for example mystery packs.
 struct TitledGroup<Content: View>: View {
     let title: String

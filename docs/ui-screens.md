@@ -127,12 +127,12 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `sheet-DetailViews-765` | CaseSplitSheet | `Inventory/DetailViews.swift:765` | Call site sheet. | `not wired: the case split needs a case in the back room of the store, and the store fixture has none` |
 | `sheet-DetailViews-766` | MoveSheet | `Inventory/DetailViews.swift:766` | Call site sheet. Same screen as `sheet-DetailViews-395`. | `-uifx rich -uiroute card -opensheet move. Same screen as `sheet-DetailViews-395`.` |
 | `sheet-DetailViews-767` | CaseOpenSheet | `Inventory/DetailViews.swift:767` | Call site sheet. Same screen as `sheet-CardStoreView-122`. | `-uifx rich -uisheet caseOpen. Same screen as `sheet-CardStoreView-122`.` |
-| `sheet-InventoryView-330` | SellSheet | `Inventory/InventoryView.swift:330` | Call site sheet. Same screen as `sheet-CardStoreView-121`. | `-uifx rich -uisheet sell. Same screen as `sheet-CardStoreView-121`.` |
-| `sheet-InventoryView-333` | GradeSheet | `Inventory/InventoryView.swift:333` | Call site sheet. Same screen as `sheet-CardStoreView-123`. | `-uifx rich -uisheet grade. Same screen as `sheet-CardStoreView-123`.` |
-| `sheet-InventoryView-336` | LotSheet | `Inventory/InventoryView.swift:336` | Call site sheet. Same screen as `sheet-DetailViews-394`. | `-uifx rich -uisheet lot. Same screen as `sheet-DetailViews-394`.` |
-| `sheet-InventoryView-339` | CaseOpenSheet | `Inventory/InventoryView.swift:339` | Call site sheet. Same screen as `sheet-CardStoreView-122`. | `-uifx rich -uisheet caseOpen. Same screen as `sheet-CardStoreView-122`.` |
-| `sheet-InventoryView-340` | CaseSplitSheet | `Inventory/InventoryView.swift:340` | Call site sheet. Same screen as `sheet-DetailViews-765`. | `not wired: the case split needs a case in the back room of the store, and the store fixture has none. Same screen as `sheet-DetailViews-765`.` |
-| `sheet-InventoryView-348` | MoveSheet | `Inventory/InventoryView.swift:348` | Call site sheet. Same screen as `sheet-DetailViews-395`. | `-uifx rich -uiroute card -opensheet move. Same screen as `sheet-DetailViews-395`.` |
+| `sheet-InventoryView-333` | SellSheet | `Inventory/InventoryView.swift:333` | Call site sheet. Same screen as `sheet-CardStoreView-121`. | `-uifx rich -uisheet sell. Same screen as `sheet-CardStoreView-121`.` |
+| `sheet-InventoryView-336` | GradeSheet | `Inventory/InventoryView.swift:336` | Call site sheet. Same screen as `sheet-CardStoreView-123`. | `-uifx rich -uisheet grade. Same screen as `sheet-CardStoreView-123`.` |
+| `sheet-InventoryView-339` | LotSheet | `Inventory/InventoryView.swift:339` | Call site sheet. Same screen as `sheet-DetailViews-394`. | `-uifx rich -uisheet lot. Same screen as `sheet-DetailViews-394`.` |
+| `sheet-InventoryView-342` | CaseOpenSheet | `Inventory/InventoryView.swift:342` | Call site sheet. Same screen as `sheet-CardStoreView-122`. | `-uifx rich -uisheet caseOpen. Same screen as `sheet-CardStoreView-122`.` |
+| `sheet-InventoryView-343` | CaseSplitSheet | `Inventory/InventoryView.swift:343` | Call site sheet. Same screen as `sheet-DetailViews-765`. | `not wired: the case split needs a case in the back room of the store, and the store fixture has none. Same screen as `sheet-DetailViews-765`.` |
+| `sheet-InventoryView-351` | MoveSheet | `Inventory/InventoryView.swift:351` | Call site sheet. Same screen as `sheet-DetailViews-395`. | `-uifx rich -uiroute card -opensheet move. Same screen as `sheet-DetailViews-395`.` |
 | `sheet-LookInsideSheet-161` | LookInsideSheet | `Inventory/LookInsideSheet.swift:161` | Call site sheet. | `-uifx rich -uisheet lookInside` |
 | `sheet-MoveViews-194` | MoveSheet | `Inventory/MoveViews.swift:194` | Call site sheet. Same screen as `sheet-DetailViews-395`. | `-uifx rich -uiroute card -opensheet move. Same screen as `sheet-DetailViews-395`.` |
 | `sheet-MoveViews-195` | CaseSplitSheet | `Inventory/MoveViews.swift:195` | Call site sheet. Same screen as `sheet-DetailViews-765`. | `not wired: the case split needs a case in the back room of the store, and the store fixture has none. Same screen as `sheet-DetailViews-765`.` |
@@ -211,13 +211,13 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `dialog-CollectionViews-363` | Add \(addCount) cards to the binder? | `Inventory/CollectionViews.swift:363` | Call site confirmationDialog. | `-uifx rich -uiroute masterSet; tap:~Add all` |
 | `dialog-CollectionViews-409` | Stop the \(SetLibrary.set(slug).name) master set? | `Inventory/CollectionViews.swift:409` | Call site confirmationDialog. | `-uifx rich -uiroute masterSet -uistopset` |
 | `dialog-DetailViews-832` | Open the case? | `Inventory/DetailViews.swift:832` | Call site confirmationDialog. | `-uifx rich -uiroute premiumcase; tap:openCase` |
-| `dialog-InventoryView-341` | Open the case? | `Inventory/InventoryView.swift:341` | Call site confirmationDialog. | `-uifx rich -uiroute inventory:sealed; tap:~Open · loses` |
-| `dialog-InventoryView-438` | Open all cases? | `Inventory/InventoryView.swift:438` | Call site confirmationDialog. | `-uifx rich -uiroute inventory:sealed; tap:Open all cases` |
-| `dialog-InventoryView-455` | Move \(losers.count) card\(losers.count == 1 ?  | `Inventory/InventoryView.swift:455` | Call site confirmationDialog. | `-uifx rich -uiroute inventory:raw; tap:~Send` |
-| `dialog-InventoryView-1178` | Record for which challenge? | `Inventory/InventoryView.swift:1178` | Call site confirmationDialog. | `-uifx series -uiroute pepack; tap:Record & Rip` |
-| `dialog-InventoryView-1230` | Crack this slab? | `Inventory/InventoryView.swift:1230` | Call site confirmationDialog. | `-uifx rich -uiroute slab; tap:Crack` |
-| `dialog-InventoryView-1265` | ? | `Inventory/InventoryView.swift:1265` | Call site confirmationDialog. | `-uifx rich -uiroute sealed; tap:Break` |
-| `dialog-InventoryView-1317` | Protect \(ids.count == 1 ?  | `Inventory/InventoryView.swift:1317` | Call site confirmationDialog. | `-uifx rich -uiroute card; tap:Protect` |
+| `dialog-InventoryView-344` | Open the case? | `Inventory/InventoryView.swift:344` | Call site confirmationDialog. | `-uifx rich -uiroute inventory:sealed; tap:~Open · loses` |
+| `dialog-InventoryView-441` | Open all cases? | `Inventory/InventoryView.swift:441` | Call site confirmationDialog. | `-uifx rich -uiroute inventory:sealed; tap:Open all cases` |
+| `dialog-InventoryView-458` | Move \(losers.count) card\(losers.count == 1 ?  | `Inventory/InventoryView.swift:458` | Call site confirmationDialog. | `-uifx rich -uiroute inventory:raw; tap:~Send` |
+| `dialog-InventoryView-1183` | Record for which challenge? | `Inventory/InventoryView.swift:1183` | Call site confirmationDialog. | `-uifx series -uiroute pepack; tap:Record & Rip` |
+| `dialog-InventoryView-1235` | Crack this slab? | `Inventory/InventoryView.swift:1235` | Call site confirmationDialog. | `-uifx rich -uiroute slab; tap:Crack` |
+| `dialog-InventoryView-1270` | ? | `Inventory/InventoryView.swift:1270` | Call site confirmationDialog. | `-uifx rich -uiroute sealed; tap:Break` |
+| `dialog-InventoryView-1322` | Protect \(ids.count == 1 ?  | `Inventory/InventoryView.swift:1322` | Call site confirmationDialog. | `-uifx rich -uiroute card; tap:Protect` |
 | `dialog-PokemonBinderViews-135` | Add \(spareList.count) cards to the binder? | `Inventory/PokemonBinderViews.swift:135` | Call site confirmationDialog. | `-uifx series -uiroute pokemonBinder; tap:~Add all` |
 | `dialog-PokemonBinderViews-158` | Stop the \(store.binderName(ref))? | `Inventory/PokemonBinderViews.swift:158` | Call site confirmationDialog. | `-uifx series -uiroute pokemonBinder; swipeup:60, tap:Stop this master set` |
 | `dialog-RipView-376` | Palm the \(palmAsk?.name ??  | `Rip/RipView.swift:376` | Call site confirmationDialog. | `-uifx rich -uirip ship -sir -demo 2; wait:6, tap:Palm it` |
@@ -235,7 +235,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `overlay-receipt` | Sale receipts | `Inventory/SaleReceiptView.swift:223` | Three sales | `-receipt` |
 | `overlay-receipt-loss` | Sale receipts, loss | `Inventory/SaleReceiptView.swift:223` | Three sales at a loss | `-receipt loss` |
 
-## Extra states (rip, show, stream stages) (103)
+## Extra states (rip, show, stream stages) (107)
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
@@ -280,6 +280,10 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `state-stream-pick-auction` | Stream picker, auction | `Stream/StreamView.swift:57` | A live stream with items | `-uifx rich -uistream; tap:~Auction` |
 | `state-stream-pick-buynow` | Stream picker, buynow | `Stream/StreamView.swift:57` | A live stream with items | `-uifx rich -uistream; tap:~Buy now` |
 | `state-stream-ended` | Stream summary | `Stream/StreamView.swift:36` | A live stream, ended | `-uifx rich -uistream; tap:End, tap:End stream` |
+| `state-sections-sell` | Sell sheet, the items in set sections | `Inventory/SellGradeSheets.swift:300` | Rich save, three items in the sell sheet; scrolled to the Items section | `-uifx rich -uisheet sell; swipeup:3` |
+| `state-sections-grade` | Grade sheet, the cards in set sections | `Inventory/SellGradeSheets.swift:471` | Rich save, cards in the grade sheet; scrolled to the Cards section | `-uifx rich -uisheet grade; swipeup:3` |
+| `state-sections-away` | Inventory, Away place with set sections | `Inventory/InventoryView.swift:534` | Rich save with four raw cards at a grader: the Away place, Raw kind | `-uifx rich -uistate away -uiroute inventory:raw -inventoryPlace Away` |
+| `state-sections-scrolled` | Inventory, Store place, scrolled one page | `Inventory/InventoryView.swift:277` | Store save, Inventory Store place, scrolled up one swipe: the search field and the header numbers | `-uifx store -uiroute inventory:all -inventoryPlace Store; swipeup:1` |
 | `state-challenge-picker` | Record sheet, challenge picker | `Social/RecordEpisodeSheet.swift:18` | Two master set challenges run, so the sheet asks which one | `-uifx series -uisheet recordMasterSet` |
 | `state-car-vehicles` | Getting around with a car, a moped, an e-bike, and a bike | `Hub/GettingAroundView.swift:?` | Rich save with three vehicles; the e-bike used 12 miles of range today | `-uifx rich -uistate vehicles -uiroute car` |
 | `state-job-delivery-ebike` | Job screen, the delivery shift by e-bike | `Hub/JobView.swift:4` | Rich save with the delivery app, an e-bike, and no car | `-uifx rich -uistate deliveryebike -uiroute job` |

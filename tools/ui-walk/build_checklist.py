@@ -372,6 +372,17 @@ for k, step in [("show", "Show a card"), ("giveaway", "Give away"), ("rip", "Rip
 state("state-stream-ended", "Stream summary", "Stream/StreamView.swift", "session.ended", "A live stream, ended", ["-uifx", "rich", "-uistream"],
       steps=["tap:End", "tap:End stream"], wait=4)
 
+# --- Set sections everywhere (docs/66-inventory-by-place.md, Part 3) ---
+state("state-sections-sell", "Sell sheet, the items in set sections", "Inventory/SellGradeSheets.swift", "SetListSections(title: \"Items\"",
+      "Rich save, three items in the sell sheet; scrolled to the Items section", ["-uifx", "rich", "-uisheet", "sell"], steps=["swipeup:3"], wait=4)
+state("state-sections-grade", "Grade sheet, the cards in set sections", "Inventory/SellGradeSheets.swift", "SetListSections(title: \"Cards\"",
+      "Rich save, cards in the grade sheet; scrolled to the Cards section", ["-uifx", "rich", "-uisheet", "grade"], steps=["swipeup:3"], wait=4)
+state("state-sections-away", "Inventory, Away place with set sections", "Inventory/InventoryView.swift", "SetSections(items: rows",
+      "Rich save with four raw cards at a grader: the Away place, Raw kind", ["-uifx", "rich", "-uistate", "away", "-uiroute", "inventory:raw", "-inventoryPlace", "Away"], wait=4)
+state("state-sections-scrolled", "Inventory, Store place, scrolled one page", "Inventory/InventoryView.swift", "searchable(text: $search",
+      "Store save, Inventory Store place, scrolled up one swipe: the search field and the header numbers", ["-uifx", "store", "-uiroute", "inventory:all", "-inventoryPlace", "Store"],
+      steps=["swipeup:1"], wait=4)
+
 # --- Master set challenges (docs/60-master-set-challenges.md) ---
 state("state-challenge-picker", "Record sheet, challenge picker", "Social/RecordEpisodeSheet.swift", "Challenge", "Two master set challenges run, so the sheet asks which one",
       ["-uifx", "series", "-uisheet", "recordMasterSet"], wait=9)
@@ -602,6 +613,7 @@ except FileNotFoundError:
     pass
 
 EXPECT = {
+    "state-sections-away": "~GRADING", "state-sections-scrolled": "~STORE",
     "state-counter-scene": "~CAN ONLY GET ONE",
     "state-rip-pack-sealed": "rip:sealed", "state-rip-pack-opening": "rip:open", "state-rip-pack-summary": "*:summary",
     "state-rip-god-opening": "rip:open", "state-rip-god-summary": "*:summary", "state-rip-hits": "*Hits only. One swipe",
