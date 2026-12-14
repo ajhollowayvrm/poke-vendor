@@ -1,0 +1,190 @@
+import SwiftUI
+
+/// The grading finder (docs/73-grading-finder.md, Model/GradeFinder.swift): the raw cards that could grade a PSA 10, from
+/// what the player can see, in two steps. The player picks cards and adds them to the grading box.
+struct GradeFinderView: View {
+    @Environment(GameStore.self) private var store
+    /// The lowest PSA 10 quote that the finder shows. A view setting, so it lives in UserDefaults.
+    @AppStorage("gradeFinder.minTen") private var minTen = 100.0
+    @State private var odds: GradeOdds = .likelyTen
+    @State private var selection: Set<UUID> = []
+    @State private var note: String?
+
+    static let minChoices: [Double] = [0, 25, 50, 100, 250, 500, 1000]
+
+    var body: some View {
+        // One scan for the page.
+        let all = store.gradeCandidates(minTen: minTen)
+        let shown = all.filter { $0.odds == odds }
+        let picked = selection.intersection(all.map(\.id))
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Raw cards that could grade a PSA 10, from what you can see. Pick cards and add them to the grading box.")
+                    .font(.subheadline).foregroundStyle(Theme.muted)
+                toolsBox
+                HStack {
+                    Text("PSA 10 at least").font(.subheadline)
+                    Spacer()
+                    Picker("PSA 10 at least", selection: $minTen) {
+                        ForEach(Self.minChoices, id: \.self) { Text($0 == 0 ? "Any value" : money($0)).tag($0) }
+                    }
+                    .pickerStyle(.menu)
+                }
+                Picker("Odds", selection: $odds) {
+                    ForEach(GradeOdds.allCases, id: \.self) { o in
+                        Text("\(o.title) \(all.filter { $0.odds == o }.count)").tag(o)
+                    }
+                }
+                .adaptiveSegmented()
+                Text(odds == .likelyTen ? "Every value you can see is a 10."
+                                        : "One value you can see is a 9.5, for example a 56/44 front. A PSA 10 is about a coin flip.")
+                    .font(.caption).foregroundStyle(Theme.muted)
+                if shown.isEmpty {
+                    Text(minTen > 0 ? "No card here has a PSA 10 of \(money(minTen)) or more." : "No card here.")
+                        .font(.subheadline).foregroundStyle(Theme.muted)
+                        .padding(.vertical, 20)
+                } else {
+                    let ids = Set(shown.map(\.id))
+                    HStack {
+                        Text("\(shown.count) card\(shown.count == 1 ? "" : "s") ·\u{00A0}PSA 10 total \(money(shown.reduce(0) { $0 + ($1.ten ?? 0) }))")
+                            .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                        Spacer()
+                        Button(ids.isSubset(of: selection) ? "Clear" : "Select all") {
+                            if ids.isSubset(of: selection) { selection.subtract(ids) } else { selection.formUnion(ids) }
+                            Haptics.select()
+                        }
+                        .font(.caption.weight(.semibold))
+                        .buttonStyle(.borderless)
+                    }
+                    VStack(spacing: 0) {
+                        SetSections(items: shown, list: "gradeFinder.\(odds.rawValue)", slug: \.card.setSlug) { row($0) }
+                    }
+                    .background(Theme.surface)
+                }
+            }
+            .padding(16)
+        }
+        .background(Theme.background.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom) {
+            if !picked.isEmpty || note != nil {
+                VStack(spacing: 6) {
+                    if let note { Text(note).font(.caption).foregroundStyle(Theme.muted).frame(maxWidth: .infinity, alignment: .leading) }
+                    if !picked.isEmpty {
+                        if let trip = store.gradeFinderTrip(picked) {
+                            Text("Cards away from home come home first: \(trip)")
+                                .font(.caption).foregroundStyle(Theme.orange).frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        Button {
+                            note = store.addCandidatesToBox(picked)
+                            selection.subtract(picked)
+                            Haptics.hit()
+                        } label: {
+                            Text("Add \(picked.count) to the grading box").frame(maxWidth: .infinity)
+                        }
+                        .primaryButton()
+                        .controlSize(.large)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(Theme.background)
+            }
+        }
+        .navigationTitle("Grading finder")
+        .navigationBarTitleDisplayMode(.inline)
+        .walkerMarker("route:gradeFinder")
+    }
+
+    /// What the player's tools can read, and the tools that would show more.
+    private var toolsBox: some View {
+        let tool = store.data.centeringTool
+        let missing = [(Upgrade.cornerLoupe, "corners"), (.edgeLight, "edges"), (.surfaceLamp, "surface")]
+            .filter { !store.hasUpgrade($0.0) }
+        return DetailBox(title: "Grading box ·\u{00A0}\(store.psaBox.count) card\(store.psaBox.count == 1 ? "" : "s")") {
+            Text("Centering: \(centeringToolName(tool).lowercased())\(tool == 0 ? ". The back cannot be read by eye" : "").")
+                .font(.caption).foregroundStyle(Theme.muted)
+            if !missing.isEmpty {
+                Text("Not checked: \(missing.map(\.1).joined(separator: ", ")). A Near Mint card counts as a 10 there. The reveal tools in Upgrades show the numbers.")
+                    .font(.caption).foregroundStyle(Theme.muted)
+            }
+        }
+    }
+
+    private func row(_ c: GradeCandidate) -> some View {
+        let chosen = selection.contains(c.id)
+        let card = c.card
+        return Button {
+            if chosen { selection.remove(c.id) } else { selection.insert(c.id) }
+            note = nil
+            Haptics.select()
+        } label: {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: chosen ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(chosen ? Theme.cyan : Theme.muted)
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 6) {
+                        Text(card.print.name).font(.subheadline).foregroundStyle(Theme.text)
+                        if c.place != .home {
+                            Text(c.place.title.uppercased())
+                                .font(.system(size: 9, weight: .bold))
+                                .padding(.horizontal, 5).padding(.vertical, 2)
+                                .background(Theme.orange.opacity(0.18))
+                                .foregroundStyle(Theme.orange)
+                        }
+                    }
+                    RawLooks(condition: card.condition)
+                    HStack(spacing: 4) {
+                        Text("Back").font(.caption).foregroundStyle(Theme.muted)
+                        CutLine(reading: .back(card.condition.cut, tool: store.data.centeringTool))
+                    }
+                    if !c.short.isEmpty {
+                        Text(c.short.joined(separator: " ·\u{00A0}")).font(.caption.monospacedDigit()).foregroundStyle(Theme.orange)
+                    }
+                    // The Back line above already says when the back cannot be read.
+                    let unread = c.unknown.filter { $0 != "Back" }
+                    if !unread.isEmpty {
+                        Text("Not checked: \(unread.joined(separator: ", ").lowercased())").font(.caption).foregroundStyle(Theme.muted)
+                    }
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 3) {
+                    let tenText = card.scoped { p in Quotes.price(of: p, graded: "psa10").map { quoteText($0, spread: p.quoteSpread(graded: "psa10")) } ?? "—" }
+                    Text("PSA 10 \(tenText)").font(.caption.monospacedDigit().weight(.semibold)).foregroundStyle(Theme.text)
+                    Text("raw \(quoteText(card.seen, spread: card.quoteSpread))\(card.seenEstimated ? " est." : "")")
+                        .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                }
+            }
+            .padding(12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+    }
+}
+
+/// The way into the grading finder from Inventory: the count of cards that could grade a PSA 10.
+struct GradeFinderRow: View {
+    @Environment(GameStore.self) private var store
+    @AppStorage("gradeFinder.minTen") private var minTen = 100.0
+
+    var body: some View {
+        let counts = store.gradeCandidateCounts(minTen: minTen)
+        ZoomLink(to: .gradeFinder) {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("GRADING FINDER").font(.caption.weight(.semibold)).tracking(1.2).foregroundStyle(Theme.muted)
+                    Text(counts.all == 0 ? "No raw card looks like a PSA 10"
+                                         : "\(counts.likely) likely 10\(counts.likely == 1 ? "" : "s") ·\u{00A0}\(counts.all - counts.likely) borderline")
+                        .font(.subheadline).foregroundStyle(Theme.text)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
+            }
+            .padding(12)
+            .background(Theme.surface)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}

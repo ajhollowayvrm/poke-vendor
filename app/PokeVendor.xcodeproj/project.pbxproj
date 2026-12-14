@@ -14,6 +14,7 @@
 		02FDC2C400CC7F8D85AD622F /* Demand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 531934AE1683B48C6717CC3A /* Demand.swift */; };
 		03C5FD12045AE513A1988157 /* pitch-black.json in Resources */ = {isa = PBXBuildFile; fileRef = 6867FD072F0DC5CEAE46690F /* pitch-black.json */; };
 		049E20C9365F83E7B52D85D0 /* breakthrough.json in Resources */ = {isa = PBXBuildFile; fileRef = EEEB387BE91E6437D08702D6 /* breakthrough.json */; };
+		0532C9AA5272AFE6969FCD62 /* GradeFinderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 123E5C5376AECF75FD3A7947 /* GradeFinderView.swift */; };
 		05753AF2B42F7F6B87B95C1E /* twilight-masquerade.json in Resources */ = {isa = PBXBuildFile; fileRef = A9F4C9816D29FE5052461E66 /* twilight-masquerade.json */; };
 		058F38F720A52D2D38C56CD1 /* champions-path.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B2447127F65338C5A35C8B0 /* champions-path.json */; };
 		064CBF3B931AFC76F493CED8 /* perfect-order.json in Resources */ = {isa = PBXBuildFile; fileRef = DB6AC5DEAC545E0CC2CCF008 /* perfect-order.json */; };
@@ -225,6 +226,7 @@
 		869037DECF6027DF1B3A910D /* DistributionLadder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16FAA4E88A8295FD6A18571D /* DistributionLadder.swift */; };
 		8772A127EDBFD159AEA0AB2F /* Collections.swift in Sources */ = {isa = PBXBuildFile; fileRef = 086CD5486126C0FE54AF794E /* Collections.swift */; };
 		897A07D0BDDA180C5FBAB178 /* JobView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 772DBF76AEF228531662272E /* JobView.swift */; };
+		89A58C684091EBDBF4B19C25 /* GradeFinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA01100287C3B45BF7F0A038 /* GradeFinder.swift */; };
 		89C4B8ACC7A54E65505D7B2C /* GoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 483B03AB40A7A04BA84E5617 /* GoView.swift */; };
 		8A5EBAA0C3FD3D657C581694 /* generations.json in Resources */ = {isa = PBXBuildFile; fileRef = 66B77CF9FA79C477304765CF /* generations.json */; };
 		8A7B672CD6647283B94B2B24 /* GameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2383AC5B43DFCF54E5DC0845 /* GameTests.swift */; };
@@ -450,6 +452,7 @@
 		0F522C90FE86AD311AB076F5 /* dragon.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = dragon.json; sourceTree = "<group>"; };
 		10B789AFBC7E60902CCEA9F3 /* LoansView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoansView.swift; sourceTree = "<group>"; };
 		11814C73AA917A111DD8EC6A /* PackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackView.swift; sourceTree = "<group>"; };
+		123E5C5376AECF75FD3A7947 /* GradeFinderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GradeFinderView.swift; sourceTree = "<group>"; };
 		12F19AAA7C46A6E7F1E32D73 /* unbroken-bonds.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "unbroken-bonds.json"; sourceTree = "<group>"; };
 		15A32604F844F3E6458391A9 /* TableLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TableLayout.swift; sourceTree = "<group>"; };
 		15D1F5A53A1CE37803DC7C50 /* PackBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackBuilder.swift; sourceTree = "<group>"; };
@@ -738,6 +741,7 @@
 		B93519BCFCB8D5128925352A /* chilling-reign.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "chilling-reign.json"; sourceTree = "<group>"; };
 		B9400ABD48A2925CE3BE6865 /* xy.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = xy.json; sourceTree = "<group>"; };
 		B94C2A18AD36B6E10D7EE47A /* FavorsBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavorsBox.swift; sourceTree = "<group>"; };
+		BA01100287C3B45BF7F0A038 /* GradeFinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GradeFinder.swift; sourceTree = "<group>"; };
 		BAF60357FA4FAA72BFA22BAB /* CreditCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreditCard.swift; sourceTree = "<group>"; };
 		BC815F3A92A7F2CFF7E7BF36 /* platinum.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = platinum.json; sourceTree = "<group>"; };
 		BC864EB8D13CB02A17582033 /* CounterScenes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CounterScenes.swift; sourceTree = "<group>"; };
@@ -888,6 +892,7 @@
 				00A495B059EBDAB98021771B /* CollectionViews.swift */,
 				7FA6BD5CF2C4595D324B6FA6 /* ConditionViews.swift */,
 				544120DEF70C6BCBC2EF918A /* DetailViews.swift */,
+				123E5C5376AECF75FD3A7947 /* GradeFinderView.swift */,
 				A28FE1FAED611C80FC163221 /* InventoryView.swift */,
 				CCBE5838ED5ADD7F62DDEB9B /* KeepMenu.swift */,
 				1609B9EA9F5FFAD79CFC36D8 /* LookInsideSheet.swift */,
@@ -1163,6 +1168,7 @@
 				4B1D85597836B370B32E25FC /* GarageSales.swift */,
 				C2D148AC16F5C819FD77FC33 /* Giveaway.swift */,
 				6C94F90C2FF6593EEE354952 /* GiveawayPile.swift */,
+				BA01100287C3B45BF7F0A038 /* GradeFinder.swift */,
 				FB5203F6759EAD53285517DF /* GradingBills.swift */,
 				9A3F8FDD2CE737F599D33A89 /* Haggling.swift */,
 				8C1C82D408D4F30BED8B9FB3 /* Hold.swift */,
@@ -1751,6 +1757,8 @@
 				89C4B8ACC7A54E65505D7B2C /* GoView.swift in Sources */,
 				97A57C396463BC3FEA38FC13 /* GoalsMarketViews.swift in Sources */,
 				CFA9A400E36F9BDCB899F821 /* GoodsDetailSheet.swift in Sources */,
+				89A58C684091EBDBF4B19C25 /* GradeFinder.swift in Sources */,
+				0532C9AA5272AFE6969FCD62 /* GradeFinderView.swift in Sources */,
 				4CAB3CC513B0F95CB0F1613A /* GradeRevealStage.swift in Sources */,
 				9A7285B1FEC3B63592FC035D /* GradingBills.swift in Sources */,
 				C3628ED56F834AE0680701D4 /* Haggling.swift in Sources */,

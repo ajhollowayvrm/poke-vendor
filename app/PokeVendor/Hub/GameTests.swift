@@ -103,6 +103,7 @@ final class GameTests {
         timed("tradeCashCap", tradeCashCap)
         timed("roundDeals", roundDeals)
         timed("keepTags", keepTags)
+        timed("gradeFinder", gradeFinder)
         timed("keepFixes", keepFixes)
         timed("roundCaps", roundCaps)
         timed("savedPrints", savedPrints)
@@ -4501,6 +4502,43 @@ final class GameTests {
 
     /// Keep tags (docs/70-keep-tags.md): a kept item is not for sale on any path, it sells to its contact, an expired want
     /// clears the tag, "Keep for grading" moves the card to the box, and an old save loads.
+    /// The grading finder (docs/73-grading-finder.md): the odds come from what the player can see, the filters hold, and
+    /// Add puts the picked cards in the grading box.
+    private func gradeFinder() {
+        fresh()
+        let slug = "prismatic-evolutions"
+        let rich = SetLibrary.set(slug).prints.filter { (Quotes.price(of: $0, graded: "psa10") ?? 0) >= 200 }
+        guard rich.count >= 1 else { return check(false, "finder: no print with a PSA 10 of $200") }
+        store.data.centeringTool = Balance.centeringTools.count
+        func add(front: Int, corners: Double = 10, edges: Double = 10) -> UUID {
+            store.addTestCard(rich[0], slug: slug)
+            let i = store.data.raw.count - 1
+            store.data.raw[i].condition = Condition(cut: Cut(frontLR: front, frontTB: 51, backLR: 55, backTB: 54), corners: corners, edges: edges, surface: 10)
+            return store.data.raw[i].id
+        }
+        let clean = add(front: 51), edge = add(front: 56), off = add(front: 60), worn = add(front: 51, corners: 8)
+        let corner = add(front: 51, corners: 9.5), kept = add(front: 51)
+        if let i = store.data.raw.firstIndex(where: { $0.id == kept }) { store.data.raw[i].savedFor = "someone" }
+        func odds(_ id: UUID) -> GradeOdds? { store.gradeCandidates(minTen: 0).first { $0.id == id }?.odds }
+
+        check(odds(clean) == .likelyTen, "finder: a clean 51/49 card is \(String(describing: odds(clean)))")
+        check(odds(edge) == .borderline, "finder: a 56/44 front is \(String(describing: odds(edge)))")
+        check(odds(off) == nil && odds(worn) == nil, "finder: a 60/40 front or a worn card is a candidate")
+        check(odds(kept) == nil, "finder: a card kept for a contact is a candidate")
+        // Without the loupe a 9.5 corner cannot be seen: it counts as a 10 and the row names it. With the loupe it is borderline.
+        let blind = store.gradeCandidates(minTen: 0).first { $0.id == corner }
+        check(blind?.odds == .likelyTen && blind?.unknown.contains("Corners") == true, "finder: an unseen corner did not count as a 10")
+        store.data.upgrades.append(Upgrade.cornerLoupe.rawValue)
+        check(odds(corner) == .borderline, "finder: a 9.5 corner with the loupe is \(String(describing: odds(corner)))")
+        // The PSA 10 filter.
+        let ten = Quotes.price(of: rich[0], graded: "psa10") ?? 0
+        check(!store.gradeCandidates(minTen: ten + 1).contains { $0.id == clean }, "finder: the PSA 10 filter let a card through")
+        // Add: the card goes in the grading box and leaves the finder.
+        _ = store.addCandidatesToBox([clean, edge])
+        check(store.card(clean)?.status == .inPsaBox && store.card(edge)?.status == .inPsaBox, "finder: Add did not box the cards")
+        check(odds(clean) == nil, "finder: a boxed card is still a candidate")
+    }
+
     private func keepTags() {
         fresh()
         let slug = "prismatic-evolutions"

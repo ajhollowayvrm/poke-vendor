@@ -261,6 +261,8 @@ struct InventoryView: View {
                     if here == .home, kind == .raw || kind == .all, !store.psaBox.isEmpty {
                         PsaBoxBanner { bulk in gradeIDs = GradeRequest(ids: Set(store.psaBox.map(\.id)), bulk: bulk) }
                     }
+                    // The grading finder looks at every place, so Home and the store both show the way in.
+                    if here == .home || here == .store, kind == .raw || kind == .all { GradeFinderRow() }
                     if here == .away, !store.gradingBills.isEmpty { GradingBillsBox() }
                     if here == .store, store.cardStore != nil {
                         ShelfPicture()

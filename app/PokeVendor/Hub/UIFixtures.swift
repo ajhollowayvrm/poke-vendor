@@ -600,6 +600,15 @@ enum UIFixtures {
         case "storage": return [.storage]
         case "backroom": return [.cardStore, .backRoom]
         case "collection": return [.inventory(.sealed), .collection]
+        case "gradeFinder":
+            // Two clean cards and one 56/44 front, so both steps of the finder have rows.
+            let raw = store.data.raw.indices.filter { store.data.raw[$0].grade == nil && store.data.raw[$0].status == nil }.prefix(3)
+            for (k, i) in raw.enumerated() {
+                let cut = Cut(frontLR: k == 2 ? 56 : 51, frontTB: 52, backLR: 55, backTB: 54)
+                store.data.raw[i].condition = Condition(cut: cut, corners: 10, edges: 10, surface: 10)
+            }
+            UserDefaults.standard.set(0.0, forKey: "gradeFinder.minTen")
+            return [.inventory(.raw), .gradeFinder]
         case "setPoll":
             // A poll with votes and one counter ask, so the screen shows its rows (docs/66, Part 7). `setPoll:empty`: no poll.
             if arg != "empty", store.data.cardStore != nil, store.storePolls.poll == nil {

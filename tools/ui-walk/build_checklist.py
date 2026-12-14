@@ -51,6 +51,7 @@ for sec in ["Sets", "Display case", "Bulk"]:
     route("collection", "", "case .collection", f"Rich save, Collection {sec}", steps=[f"tap:{sec}"], id=f"route-collection-{sec.lower()}")
 route("collection", "", "case .collection", "Store save, Collection Showcase with no case: the Setup tab button", fx="store", steps=["tap:Display case"],
       id="route-collection-showcase-store")
+route("gradeFinder", "", "case .gradeFinder", "Raw cards that could grade a PSA 10, with likely and borderline rows", fx="rich")
 route("setPoll", "", "case .setPoll", "A store with a poll and one counter ask", fx="store")
 route("setPoll", "empty", "case .setPoll", "A store with no poll", fx="store", id="route-setPoll-empty")
 for n, case, st in [

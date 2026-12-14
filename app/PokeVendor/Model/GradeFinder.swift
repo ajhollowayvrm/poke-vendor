@@ -1,0 +1,165 @@
+import Foundation
+
+// The grading finder (docs/73-grading-finder.md). It lists the raw cards that could grade a PSA 10, from what the player
+// can see: the wear, the cut as the centering tool reads it, and the corner, edge, and surface numbers of the reveal
+// tools. A value that the player cannot see counts as a 10, and the row names it. The player picks cards and adds them
+// to the grading box. Nothing goes in the box by itself.
+
+/// The chance of a PSA 10, in two steps.
+enum GradeOdds: Int, CaseIterable, Comparable {
+    /// The seen subgrades are all 10s.
+    case likelyTen
+    /// A seen subgrade is a 9.5, for example a 56/44 front. A PSA 10 is about a coin flip.
+    case borderline
+
+    static func < (a: GradeOdds, b: GradeOdds) -> Bool { a.rawValue < b.rawValue }
+
+    var title: String {
+        switch self {
+        case .likelyTen: "Likely 10"
+        case .borderline: "Borderline 10"
+        }
+    }
+}
+
+/// One raw card that the finder shows.
+struct GradeCandidate: Identifiable {
+    let card: OwnedCard
+    var id: UUID { card.id }
+    let odds: GradeOdds
+    /// The PSA 10 quote that the player sees, or nil when the print has none.
+    let ten: Double?
+    /// Where the card is now. A card that is not home comes home before it goes in the box.
+    let place: MoveDest
+    /// The seen values that are not a 10, for example "Front ≈56/44 · 9.5".
+    let short: [String]
+    /// The values that the player cannot see yet, for example "Corners".
+    let unknown: [String]
+}
+
+@MainActor
+extension GameStore {
+    /// The front centering subgrade, as the player reads it. Nil when the reading cannot tell.
+    nonisolated static func seenFrontCentering(_ cut: Cut, tool: Int) -> Double? {
+        let reading = CutReading.front(cut, tool: tool)
+        if let words = reading.words { return wordsCentering(words) }
+        return Cut.frontGrade(reading.rank)
+    }
+
+    /// The back centering subgrade, as the player reads it. Nil without a tool: the back cannot be read by eye.
+    nonisolated static func seenBackCentering(_ cut: Cut, tool: Int) -> Double? {
+        let reading = CutReading.back(cut, tool: tool)
+        if let words = reading.words { return wordsCentering(words) }
+        return Cut.backGrade(reading.rank)
+    }
+
+    /// The subgrade that the words stand for. "Slightly off center" counts as the worse step that it covers.
+    nonisolated private static func wordsCentering(_ words: String) -> Double? {
+        switch words {
+        case "Looks centered": 10
+        case "Slightly off center": 9.5
+        case "Off center": 9
+        case "Way off center": 7
+        default: nil
+        }
+    }
+
+    /// The PSA grade before the noise, from seen subgrades: the same formula as `gradeResult`.
+    nonisolated static func seenGradeScore(_ subs: [Double]) -> Double {
+        let worst = subs.min() ?? 10
+        let average = subs.reduce(0, +) / Double(max(1, subs.count))
+        return worst * 0.7 + average * 0.3 + GradingCompany.psa.bias
+    }
+
+    /// The odds of a PSA 10 for this card from what the player can see, or nil when the card is not a candidate.
+    /// A score of 9.95 or more is a likely 10: every seen subgrade is a 10. A score of 9.5 or more is borderline: a
+    /// PSA 10 needs the grader to round up.
+    func gradeOdds(_ c: OwnedCard) -> (odds: GradeOdds, short: [String], unknown: [String])? {
+        guard c.grade == nil, c.condition.wear == .nearMint else { return nil }
+        let tool = data.centeringTool
+        var subs: [Double] = []
+        var short: [String] = []
+        var unknown: [String] = []
+        func reading(_ r: CutReading) -> String { r.words ?? "\(r.lr) \(r.tb)" }
+
+        // Centering: the worse of the front and the back, as in Condition.centering.
+        let front = Self.seenFrontCentering(c.condition.cut, tool: tool) ?? 10
+        if front < 10 { short.append("Front \(reading(.front(c.condition.cut, tool: tool))) · \(front.formatted())") }
+        var centering = front
+        if let back = Self.seenBackCentering(c.condition.cut, tool: tool) {
+            if back + 0.5 < 10 { short.append("Back \(reading(.back(c.condition.cut, tool: tool))) · \(back.formatted())") }
+            centering = min(front, back + 0.5)
+        } else {
+            unknown.append("Back")
+        }
+        subs.append(centering)
+
+        // Corners, edges, and surface: the number with the reveal tool. Without it, a Near Mint card counts as a 10.
+        for (name, value, upgrade) in [("Corners", c.condition.corners, Upgrade.cornerLoupe),
+                                       ("Edges", c.condition.edges, .edgeLight), ("Surface", c.condition.surface, .surfaceLamp)] {
+            if hasUpgrade(upgrade) {
+                subs.append(value)
+                if value < 10 { short.append("\(name) \(value.formatted())") }
+            } else {
+                subs.append(10)
+                unknown.append(name)
+            }
+        }
+
+        let score = Self.seenGradeScore(subs)
+        if score >= 9.95 { return (.likelyTen, short, unknown) }
+        if score >= 9.5 { return (.borderline, short, unknown) }
+        return nil
+    }
+
+    /// The raw cards that could grade a PSA 10, with a PSA 10 quote of at least `minTen`, the dearest PSA 10 first.
+    /// The finder looks at home, the unit, the store floor, and the back room. A card in the grading box, at a grader,
+    /// listed, kept for a contact, in the collection, missing, or a known fake is not a candidate.
+    func gradeCandidates(minTen: Double) -> [GradeCandidate] {
+        var found: [GradeCandidate] = []
+        for c in data.raw where c.grade == nil && !c.inCollection && !c.isKnownFake && !c.isMissing
+            && c.onlineListing == nil && c.savedFor == nil {
+            switch c.status {
+            case nil, .inStorage, .inStore, .stockroom: break
+            default: continue
+            }
+            // The cheap checks first: the odds, then the place, then the quote.
+            guard let odds = gradeOdds(c), let place = moveSource(c.id) else { continue }
+            let ten = c.scoped { Quotes.price(of: $0, graded: "psa10") }
+            if minTen > 0, (ten ?? 0) < minTen { continue }
+            found.append(GradeCandidate(card: c, odds: odds.odds, ten: ten, place: place, short: odds.short, unknown: odds.unknown))
+        }
+        return found.sorted { ($0.ten ?? 0) > ($1.ten ?? 0) }
+    }
+
+    /// The counts for the Inventory row: likely 10s and all candidates. Memoized, so the row does not scan the cards on
+    /// each change of the screen.
+    func gradeCandidateCounts(minTen: Double) -> (likely: Int, all: Int) {
+        let likely = memoized("gradeFinder.likely.\(minTen)") { Double(gradeCandidates(minTen: minTen).filter { $0.odds == .likelyTen }.count) }
+        let all = memoized("gradeFinder.all.\(minTen)") { Double(gradeCandidates(minTen: minTen).count) }
+        return (Int(likely), Int(all))
+    }
+
+    /// The trip that adding these cards to the box needs, or nil when every card is home.
+    func gradeFinderTrip(_ ids: Set<UUID>) -> String? {
+        let away = Set(ids.compactMap(moveSource).filter { $0 != .home })
+        return away.isEmpty ? nil : moveTrip(away, to: .home)
+    }
+
+    /// Adds the cards to the grading box. A card that is not home comes home first, with the trip that the move needs.
+    /// Returns the line for the player.
+    @discardableResult
+    func addCandidatesToBox(_ ids: Set<UUID>) -> String {
+        let away = ids.filter { moveSource($0) != .home }
+        var moved: String?
+        if !away.isEmpty { moved = moveItems(away, to: .home) }
+        let home = ids.filter { card($0)?.status == nil && moveSource($0) == .home }
+        let before = psaBox.count
+        addToPsaBox(home)
+        let added = psaBox.count - before
+        let left = ids.count - added
+        var line = added > 0 ? "Put \(added) card\(added == 1 ? "" : "s") in your grading box." : "No card went in the box."
+        if left > 0, let moved { line += " \(left) stayed where \(left == 1 ? "it is" : "they are"): \(moved)" }
+        return line
+    }
+}
