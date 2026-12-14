@@ -317,8 +317,8 @@ extension GameStore {
                 left -= owed
             }
         }
-        // The shares split only what is free: the store still owes the distributor, the game shops, its customers, and the tax office.
-        let storeOwes = payablesTotal + shopTabsOwed + storeCreditOwed + (data.taxes.businessSalesTaxOwed ?? 0)
+        // The shares split only what is free: the store still owes the distributor, its customers, and the tax office.
+        let storeOwes = payablesTotal + storeCreditOwed + (data.taxes.businessSalesTaxOwed ?? 0)
         let base = max(0, left - storeOwes)
         for p in partners {
             let pay = partnerCents(min(left, base * p.share))

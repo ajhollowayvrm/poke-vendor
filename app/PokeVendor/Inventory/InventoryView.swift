@@ -997,9 +997,7 @@ struct CollectionView: View {
 
     private var bulkList: some View {
         let groups = store.data.bulk.filter { $0.shipOrder == nil }.sorted { $0.date > $1.date }
-        return VStack(spacing: 12) {
-            BulkContractBox()
-            LazyVStack(spacing: 0) {
+        return LazyVStack(spacing: 0) {
             if groups.isEmpty { EmptyTab(text: "Each rip adds one bulk group.") }
             ForEach(groups) { group in
                 Button { nav.zoom(to: .bulk(group.id)) } label: {
@@ -1009,10 +1007,9 @@ struct CollectionView: View {
                 .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
                 .zoomSource(AppRoute.bulk(group.id))
             }
-            }
-            .background(Theme.surface)
-            .framed()
         }
+        .background(Theme.surface)
+        .framed()
     }
 
     /// The PC action: move the selection back to the regular Inventory.

@@ -124,28 +124,25 @@ extension GameStore {
     /// The business account can pay this amount.
     func bizAfford(_ amount: Double) -> Bool { balance(.business) >= amount - 0.001 }
 
-    /// The rent and overhead that the End Day charges after the payouts of the partners, the collectors, and the shop tabs
-    /// (`storeRentDue` runs last). Zero when no rent falls due in that End Day. `dayMoved`: the day counter moved already.
+    /// The rent and overhead that the End Day charges after the lease investor's share (`storeRentDue` runs last).
+    /// Zero when no rent falls due in that End Day. `dayMoved`: the day counter moved already.
     func rentHeldAtEndDay(dayMoved: Bool = false) -> Double {
         guard let s = data.cardStore else { return 0 }
         let since = data.day - s.leaseDay + (dayMoved ? 0 : 1)
         guard since > 0, since % Balance.rentCycleDays == 0 else { return 0 }
-        let free = (s.lease?.freePeriods ?? 0) > 0
-        return (free ? 0 : nextRentDue(s)) + storeOverhead(s).total
+        return nextRentDue(s) + storeOverhead(s).total
     }
 
-    /// `bizAfford` for a payout that runs before the store rent in the End Day: the rent stays in the account, so a payout
+    /// `bizAfford` for a payment that runs before the store rent in the End Day: the rent stays in the account, so a payment
     /// cannot leave too little for it and get the store evicted.
     func bizAffordBeforeRent(_ amount: Double, dayMoved: Bool = false) -> Bool {
         balance(.business) - rentHeldAtEndDay(dayMoved: dayMoved) >= amount - 0.001
     }
 
     /// What the business is worth now: the business account and the store's stock at market (the shelves and the back
-    /// room), less what the business owes (distributor bills, customers' store credit, the business sales tax, and the
-    /// loans that the business account pays, the shops' tabs, the collectors' payouts, and the profit shares that the partners are owed). The pay
-    /// that the liquidator owes the business counts as an asset.
+    /// room), less what the business owes (distributor bills, customers' store credit, and the business sales tax).
     var businessWorth: Double {
-        businessCash + storeStockWorth - payablesTotal - storeCreditOwed - (data.taxes.businessSalesTaxOwed ?? 0) - businessLoansOwed - deferredRentOwed - shopTabsOwed - consignPayoutsOwed - partnersOwed + liquidatorOwed
+        businessCash + storeStockWorth - payablesTotal - storeCreditOwed - (data.taxes.businessSalesTaxOwed ?? 0)
     }
 
     /// The store's stock at the prices that the player sees, with the known fakes at $0. The Stock tile of the hub shows it
@@ -228,7 +225,7 @@ extension GameStore {
         guard let s = data.cardStore else { return 0 }
         var total = 0.0
         if let left = daysUntilStoreRent, left <= days { total += s.rent + storeOverhead(s).total }
-        total += payables.filter { $0.dueDay - data.day <= days }.reduce(0) { $0 + $1.owed }
+        total += payables.filter { $0.dueDay - data.day <= days }.reduce(0) { $0 + $1.amount }
         // The staff are paid each open day, at today's schedule and hours.
         total += staffDailyWage * Double(days) * Double(s.openDays.count) / 7
         return total
@@ -281,26 +278,10 @@ extension GameStore {
     }
 
     /// Closes the account with the store. What is left goes to the player's own account. A deficit is covered first
-    /// (`coverBusinessDeficit`). A loan of the business account moves to the player's own account: the player still owes
-    /// it (docs/proposals/business-funding.md, 2A). Returns a line, or nil.
+    /// (`coverBusinessDeficit`). Returns a line, or nil.
     func closeBusinessAccount(storeName: String) -> String? {
         guard data.businessCash != nil else { return nil }
-        var moved = 0.0
-        for i in data.debt.loans.indices where data.debt.loans[i].onBusiness {
-            moved += data.debt.loans[i].payoff
-            data.debt.loans[i].account = nil
-        }
-        settleLiquidatorAtClose()
-        let advanceLine = settleAdvanceAtClose(storeName: storeName)
-        let payoutLine = payConsignPayoutsAtClose(storeName: storeName)
         let cover = coverBusinessDeficit(storeName: storeName)
-        if let advanceLine { log(advanceLine) }
-        if let payoutLine { log(payoutLine) }
-        if moved >= 0.01 {
-            log("\(storeName) is closed, so the business loans moved to your own account. You still owe \(money(moved)). The payments come from your own cash now.")
-        }
-        let partnerLine = payPartnersAtClose(storeName: storeName)
-        if let partnerLine { log(partnerLine) }
         let left = data.businessCash ?? 0
         var line: String? = cover
         if left >= 0.01 {

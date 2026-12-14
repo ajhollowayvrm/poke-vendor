@@ -21,10 +21,6 @@ struct PlugSection: View {
                 } else {
                     Text("The plug stopped answering. A new plug can message you later.").font(.caption).foregroundStyle(Theme.orange)
                 }
-                if store.plugOpen {
-                    Text(store.plugFrontBlock() ?? "Front: take one order of up to \(money(Balance.plugFrontMax)) with nothing paid now. You pay \(Balance.plugFrontDays) days after the cases come, in cash. If the order vanishes, you owe nothing. If the police seize it, you still owe. An unpaid front ends the plug for the run, and the plug posts about you.")
-                        .font(.caption).foregroundStyle(Theme.muted)
-                }
                 if let message { Banner(text: message, color: Theme.cyan, icon: "info.circle.fill") }
             }
             .overlay(Rectangle().stroke(Theme.orange.opacity(0.5)))
@@ -47,17 +43,6 @@ struct PlugSection: View {
                             Text("Risk taken \(Int((order.vanishChance * 100).rounded()))% ·\u{00A0}\(state(order))")
                                 .font(.caption.monospacedDigit())
                                 .foregroundStyle(order.state == .vanished || order.state == .seized ? Theme.orange : Theme.muted)
-                            if order.fronted == true, let owed = order.frontOwed, owed >= 0.005 {
-                                HStack {
-                                    Text(order.frontDueDay.map { "Fronted ·\u{00A0}you owe \(money(owed)) ·\u{00A0}pay by day \($0 + 1)" } ?? "You owe \(money(owed)). The plug is gone.")
-                                        .font(.caption.monospacedDigit()).foregroundStyle(Theme.orange)
-                                    Spacer()
-                                    Button("Pay \(money(owed))") { store.payPlugFront(order.id) }
-                                        .buttonStyle(PillStyle()).disabled(store.data.cash < owed - 0.001)
-                                }
-                            } else if order.fronted == true, order.state == .waiting {
-                                Text("Fronted ·\u{00A0}nothing paid yet").font(.caption).foregroundStyle(Theme.muted)
-                            }
                         }
                         .padding(.vertical, 2)
                     }
@@ -91,16 +76,8 @@ struct PlugSection: View {
                     .font(.caption2.monospacedDigit()).foregroundStyle(Theme.orange)
                 Button("Prepay") { confirm = offer }
                     .buttonStyle(PillStyle(prominent: true))
-                    .accessibilityIdentifier("plugPrepay")
                     .tint(Theme.orange)
                     .disabled(!store.canAffordBuy(total) || total > Balance.plugMaxOrder)
-                if store.plugFrontBlock() == nil {
-                    Button("Take it on a front ·\u{00A0}pay in \(Balance.plugFrontDays) days") {
-                        message = store.orderFromPlug(offer, cases: n, front: true) ?? "\(store.data.plug.name ?? "The plug") fronted it. Nothing paid now. Pay \(Balance.plugFrontDays) days after the cases come."
-                    }
-                    .buttonStyle(PillStyle())
-                    .disabledWhy(total > Balance.plugFrontMax + 0.005 ? "The plug fronts up to \(money(Balance.plugFrontMax))." : nil)
-                }
             }
         }
         .padding(12)

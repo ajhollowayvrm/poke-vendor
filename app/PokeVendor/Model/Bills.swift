@@ -8,10 +8,6 @@ enum WalletPayment: Hashable {
     case salesTax, incomeTax
     case grading(UUID)
     case distributor(UUID)
-    /// The tab at a game shop (Model/ShopTab.swift).
-    case shopTab(String)
-    /// A fronted plug order (Model/PlugFront.swift).
-    case plugFront(UUID)
     /// A medical bill or a phone replacement (Model/LivingCosts.swift).
     case life(UUID)
 }
@@ -85,27 +81,13 @@ extension GameStore {
                                   payment: bill.held ? .grading(bill.id) : nil, urgent: bill.held))
         }
         for p in payables {
-            let save = p.discount(on: today)
-            out.append(WalletBill(id: "payable-\(p.id)", title: p.isSecondary ? "Secondary wholesaler bill" : "Distributor bill", detail: save > 0 ? "\(p.label) · save \(money(save)) by day \((p.discountDay ?? today) + 1)" : p.label, amount: p.owed - save,
+            out.append(WalletBill(id: "payable-\(p.id)", title: "Distributor bill", detail: p.label, amount: p.amount,
                                   dueIn: max(0, p.dueDay - today), account: .business, payment: .distributor(p.id), urgent: p.late))
         }
-        for o in data.plug.orders where (o.frontOwed ?? 0) >= 0.005 {
-            out.append(WalletBill(id: "plug-\(o.id)", title: "Plug front · \(data.plug.name ?? "The plug")", detail: o.productName, amount: o.frontOwed ?? 0,
-                                  dueIn: o.frontDueDay.map { max(0, $0 - today) }, account: .personal, payment: .plugFront(o.id), urgent: o.frontDueDay == nil))
-        }
-        for p in consignPayouts {
-            out.append(WalletBill(id: "payout-\(p.id)", title: "Collector payout · \(p.ownerName)", detail: p.cardName, amount: p.amount,
-                                  dueIn: max(0, p.dueDay - today), account: .business, payment: nil, urgent: p.lateDay != nil))
-        }
-        for shop in gameShops where tabOwed(shop) >= 0.005 {
-            let state = self.shop(shop)
-            out.append(WalletBill(id: "tab-\(shop.rawValue)", title: "Shop tab · \(shop.rawValue)", detail: tabLateText(shop), amount: tabOwed(shop),
-                                  dueIn: max(0, (state.tabDueDay ?? today) - today), account: .business, payment: .shopTab(shop.rawValue), urgent: state.tabLateDay != nil))
-        }
         for loan in data.debt.loans {
-            let due = loan.dueAmount
+            let due = loan.kind == .payday ? loan.payoff : min(loan.payment + loan.pastDue, loan.payoff)
             out.append(WalletBill(id: "loan-\(loan.id)", title: "\(loan.kind.rawValue) payment", detail: loan.lender, amount: due,
-                                  dueIn: loan.kind == .family && loan.missed > 0 ? nil : max(0, loan.dueDay - today), account: loanAccount(loan), payment: nil, urgent: loan.pastDue > 0))
+                                  dueIn: max(0, loan.nextDueDay - today), account: .personal, payment: nil, urgent: loan.pastDue > 0))
         }
         for r in data.rentals {
             out.append(WalletBill(id: "rental-\(r.spot.title)", title: "Rent · \(r.spot.title)", detail: "Each 4 weeks · an unpaid rent ends it",
@@ -138,8 +120,6 @@ extension GameStore {
             return data.taxes.incomeTaxOwed < 0.01
         case .grading(let id): return payGradingBill(id, from: account)
         case .distributor(let id): return payPayable(id, from: account)
-        case .shopTab(let name): return LocalStore(rawValue: name).map { payTab($0) } ?? false
-        case .plugFront(let id): return payPlugFront(id)
         case .life(let id): return payLifeBill(id, from: account)
         }
     }

@@ -298,7 +298,6 @@ extension GameStore {
             addReceipt(name: "\(count) bulk cards", venue: "A card club", price: pay, net: pay, paid: nil,
                        ids: Array(groups.keys), markets: groups)
             addReputation(2)
-            noteBulkBuyerSale()
             log("Sold \(count) bulk cards to a card club for \(money(pay)).", cash: pay)
             save()
             // A teacher does not check for fakes. The kids do not know either.

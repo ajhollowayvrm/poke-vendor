@@ -79,13 +79,6 @@ struct ShopState: Codable, Hashable {
     var swapUsed: Double?
     var lastCohostDay: Int?
     var lastCaseDay: Int?
-    /// The tab (Model/ShopTab.swift): what the player owes the shop, the day it is due, and the days it is closed. Optional, so an older save loads.
-    var tab: Double?
-    var tabDueDay: Int?
-    var tabClosedUntil: Int?
-    /// The day that the late steps began, and true when the tab is closed for the rest of the run.
-    var tabLateDay: Int?
-    var tabClosedForRun: Bool?
 }
 
 enum StandingLevel: String, Codable {

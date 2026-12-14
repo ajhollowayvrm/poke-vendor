@@ -12,12 +12,6 @@ struct ConsignedCard: Codable, Hashable, Identifiable {
     /// The share of the sale price that the store keeps.
     let cut: Double
     let dayIn: Int
-    /// A collector's lot (Model/CollectorLots.swift). The owner is a contact, the floor is the least that the store sells it for, and
-    /// the cards go back on `returnDay`. Nil on a card that a customer left.
-    var ownerID: String?
-    var floor: Double?
-    var returnDay: Int?
-    var lotID: UUID?
 }
 
 /// Store credit that the store gave on one day. It expires.
@@ -41,11 +35,6 @@ struct StoreExtras: Codable, Hashable {
     /// The cash offer for sealed product from walk-in sellers, as a share of market. 0 means off.
     var sealedRate = 0.0
     var sealedBudget = Balance.sealedBuyBudgets[1]
-    // A collector's lot (Model/CollectorLots.swift). All Optional, so an older save loads.
-    var collectorOffer: CollectorOffer?
-    var collectorLot: CollectorLot?
-    var collectorNextDay: Int?
-    var consignPayouts: [ConsignPayout]?
 }
 
 extension CardStoreState {

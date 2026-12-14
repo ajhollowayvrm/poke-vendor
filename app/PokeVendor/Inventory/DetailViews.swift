@@ -895,14 +895,6 @@ struct BulkDetailView: View {
                             StatCell(label: "Total value", value: money(group.value))
                         }
                     }
-                    if store.bulkContractActive != nil, group.shipOrder == nil {
-                        DetailBox(title: "Bulk contract") {
-                            Toggle("For the bulk buyer", isOn: Binding(get: { group.forBuyer == true }, set: { store.setBulkMark(group.id, on: $0) }))
-                                .font(.subheadline)
-                            Text("The buyer takes this group at the next pickup, with the other marked groups, when they hold \(Balance.bulkContractMinCards) cards or more.")
-                                .font(.caption).foregroundStyle(Theme.muted)
-                        }
-                    }
                     DetailBox(title: "By rarity") {
                         ForEach(groups) { g in
                             HStack {

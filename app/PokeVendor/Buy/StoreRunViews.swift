@@ -319,7 +319,6 @@ struct StoreRunView: View {
                         Toggle("Use credit", isOn: $useCredit).labelsHidden()
                         Text("Use store credit first").font(.caption)
                     }
-                    TabToggle(shop: s)
                 }
                 if let encounter, encounter.shop == s {
                     ShopEncounterBox(encounter: encounter, result: $encounterResult) { self.encounter = nil }
@@ -503,7 +502,6 @@ struct ShopView: View {
                 ShopTiesBox(shop: shop)
                 DetailBox(title: "Shop shelf ·\u{00A0}changes weekly") {
                     Toggle("Use store credit first", isOn: $useCredit).font(.subheadline)
-                    TabToggle(shop: shop)
                     PayFromPicker()
                     ForEach(Market.displayCase(shop, day: store.day, discount: store.shopDiscount(shop))) { single in
                         let bought = store.data.weekBought.contains(single.id)

@@ -14,16 +14,14 @@ struct PlaceWorth {
 /// (docs/71-financial-audit.md, C4). Each card shows these parts.
 struct WorthParts {
     var cash = 0.0, savings = 0.0, stock = PlaceWorth(), collection = 0.0, ownedToYou = 0.0, vehicles = 0.0
-    var debt = 0.0, incomeTax = 0.0, salesTax = 0.0, psa = 0.0, plug = 0.0
-    /// With no business account, the distributor bills and the shop tabs are the player's own debts.
-    var ownPayables = 0.0, ownTabs = 0.0
-    var personalOwe: Double { debt + incomeTax + salesTax + psa + plug + ownPayables + ownTabs }
+    var debt = 0.0, incomeTax = 0.0, salesTax = 0.0, psa = 0.0
+    var personalOwe: Double { debt + incomeTax + salesTax + psa }
     var personal: Double { cash + savings + stock.personal + collection + ownedToYou + vehicles - personalOwe }
 
-    var account = 0.0, leaseDeposit = 0.0, receivable = 0.0
-    var payables = 0.0, credit = 0.0, storeSalesTax = 0.0, deposits = 0.0, loans = 0.0, rent = 0.0, tabs = 0.0, payouts = 0.0, partners = 0.0
-    var storeOwe: Double { payables + credit + storeSalesTax + deposits + loans + rent + tabs + payouts + partners }
-    var store: Double { account + stock.store + leaseDeposit + receivable - storeOwe }
+    var account = 0.0, leaseDeposit = 0.0
+    var payables = 0.0, credit = 0.0, storeSalesTax = 0.0, deposits = 0.0
+    var storeOwe: Double { payables + credit + storeSalesTax + deposits }
+    var store: Double { account + stock.store + leaseDeposit - storeOwe }
 }
 
 @MainActor
@@ -63,30 +61,18 @@ extension GameStore {
         p.savings = savingsTotal
         p.stock = placeWorth
         p.collection = seenCollectionValue
-        p.ownedToYou = owedToPlayer - liquidatorOwed + shopCreditTotal + pawnedValue
-        p.receivable = liquidatorOwed
+        p.ownedToYou = owedToPlayer + shopCreditTotal + pawnedValue
         p.vehicles = vehiclesWorth
-        p.debt = totalDebt - businessLoansOwed
+        p.debt = totalDebt
         p.incomeTax = tax.incomeTaxOwed
         p.salesTax = tax.salesTaxOwed - storeTax
         p.psa = unpaidGradingTotal
-        p.plug = plugFrontOwed
         p.account = businessCash
         p.leaseDeposit = leaseDepositHeld
-        if hasBusinessAccount {
-            p.payables = payablesTotal
-            p.tabs = shopTabsOwed
-        } else {
-            p.ownPayables = payablesTotal
-            p.ownTabs = shopTabsOwed
-        }
+        p.payables = payablesTotal
         p.credit = storeCreditOwed
         p.storeSalesTax = storeTax
         p.deposits = counterDepositsOwed
-        p.loans = businessLoansOwed
-        p.rent = deferredRentOwed
-        p.payouts = consignPayoutsOwed
-        p.partners = partnersOwed
         return p
     }
 }
@@ -166,9 +152,6 @@ struct PersonalMoneyCard: View {
         if p.debt >= 0.01 { oweParts.append("Debt \(shortMoney(p.debt))") }
         if p.incomeTax + p.salesTax >= 0.01 { oweParts.append("Taxes \(shortMoney(p.incomeTax + p.salesTax))") }
         if p.psa >= 0.01 { oweParts.append("PSA \(shortMoney(p.psa))") }
-        if p.plug >= 0.01 { oweParts.append("Plug \(shortMoney(p.plug))") }
-        if p.ownPayables >= 0.01 { oweParts.append("Distributor \(shortMoney(p.ownPayables))") }
-        if p.ownTabs >= 0.01 { oweParts.append("Shop tabs \(shortMoney(p.ownTabs))") }
         return MoneyCard(title: store.hasBusinessAccount ? "YOUR NET WORTH" : "NET WORTH", total: p.personal,
                          change: store.hasBusinessAccount ? nil : store.data.lastReport?.worthChange, rows: [
             .init(title: "Cash", detail: "Checking", value: p.cash, route: .bank),
@@ -193,11 +176,6 @@ struct StoreMoneyCard: View {
         if p.payables >= 0.01 { oweParts.append("Distributor \(shortMoney(p.payables))") }
         if p.credit >= 0.01 { oweParts.append("Customer credit \(shortMoney(p.credit))") }
         if p.deposits >= 0.01 { oweParts.append("Deposits \(shortMoney(p.deposits))") }
-        if p.loans >= 0.01 { oweParts.append("Loans \(shortMoney(p.loans))") }
-        if p.rent >= 0.01 { oweParts.append("Deferred rent \(shortMoney(p.rent))") }
-        if p.tabs >= 0.01 { oweParts.append("Shop tabs \(shortMoney(p.tabs))") }
-        if p.payouts >= 0.01 { oweParts.append("Collector payouts \(shortMoney(p.payouts))") }
-        if p.partners >= 0.01 { oweParts.append("Partner shares \(shortMoney(p.partners))") }
         if p.storeSalesTax >= 0.01 { oweParts.append("Sales tax \(shortMoney(p.storeSalesTax))") }
         return MoneyCard(title: "STORE WORTH", total: p.store, rows: [
             .init(title: "Business account", detail: store.cardStore?.name ?? "", value: p.account),

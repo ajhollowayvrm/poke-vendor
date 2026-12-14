@@ -315,7 +315,7 @@ extension GameStore {
     /// refunds for missing distributor shipments, which come on their day (docs/71-financial-audit.md, C9).
     var owedToPlayer: Double {
         data.auctionPayouts.reduce(0) { $0 + $1.amount } + data.machines.reduce(0) { $0 + $1.cashBox }
-            + data.retail.missingShipments.reduce(0) { $0 + $1.refund } + liquidatorOwed
+            + data.retail.missingShipments.reduce(0) { $0 + $1.refund }
     }
 
     /// The vehicles at what they sell for: the car and every other vehicle, at the resale share, less the repair that each
@@ -336,7 +336,7 @@ extension GameStore {
 
     /// The bills the player owes now, apart from debt and tax: unpaid PSA orders, the distributor's net-30 bills, the
     /// store credit that customers hold at the player's store, the deposits that they paid ahead, and the rent that the landlord deferred.
-    var billsOwed: Double { unpaidGradingTotal + payablesTotal + storeCreditOwed + counterDepositsOwed + deferredRentOwed + shopTabsOwed + consignPayoutsOwed + plugFrontOwed + partnersOwed }
+    var billsOwed: Double { unpaidGradingTotal + payablesTotal + storeCreditOwed + counterDepositsOwed + deferredRentOwed + partnersOwed }
 
     /// Cash and stock, less every debt, bill, and tax that the player owes (docs/08-ui-direction.md, Finances).
     var netWorth: Double { netWorth(stock: marketValue) }

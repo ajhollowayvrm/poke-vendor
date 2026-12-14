@@ -81,14 +81,13 @@ struct StoreConsignmentBox: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(card.name).font(.subheadline)
-                            Text(card.ownerID != nil ? "Collector's card ·\u{00A0}floor \(money(card.floor ?? 0)) ·\u{00A0}back on day \((card.returnDay ?? 0) + 1)"
-                                 : "day \(card.dayIn + 1) ·\u{00A0}back to the owner on day \(card.dayIn + Balance.ownConsignDays + 1)")
+                            Text("day \(card.dayIn + 1) ·\u{00A0}back to the owner on day \(card.dayIn + Balance.ownConsignDays + 1)")
                                 .font(.caption2.monospacedDigit())
                                 .foregroundStyle(Theme.muted)
                         }
                         Spacer()
                         VStack(alignment: .trailing, spacing: 2) {
-                            Text(money(max(store.storePrice(card.market), card.floor ?? 0))).font(.subheadline.monospaced())
+                            Text(money(store.storePrice(card.market))).font(.subheadline.monospaced())
                             Text("mkt \(money(card.market))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                         }
                     }
@@ -99,67 +98,6 @@ struct StoreConsignmentBox: View {
                 .font(.caption)
                 .foregroundStyle(Theme.muted)
         }
-    }
-}
-
-/// A collector's lot: the offer with a cut to pick, the lot in the cases, and what the store owes (Model/CollectorLots.swift).
-struct CollectorLotBox: View {
-    @Environment(GameStore.self) private var store
-    @State private var message: String?
-
-    var body: some View {
-        let offer = store.collectorOffer
-        let lot = store.collectorLot
-        let payouts = store.consignPayouts
-        if offer != nil || lot != nil || !payouts.isEmpty {
-            DetailBox(title: "Collector's lot") {
-                if let message { Text(message).font(.caption).foregroundStyle(Theme.orange) }
-                if let o = offer { offerRows(o) }
-                if let lot { lotRows(lot) }
-                if !payouts.isEmpty {
-                    Text("The store owes \(money(store.consignPayoutsOwed))").font(.subheadline.weight(.semibold))
-                    ForEach(payouts) { p in
-                        HStack {
-                            Text("\(p.ownerName) ·\u{00A0}\(p.cardName)").font(.caption).lineLimit(1)
-                            Spacer()
-                            Text("\(money(p.amount)) ·\u{00A0}day \(p.dueDay + 1)").font(.caption.monospacedDigit())
-                                .foregroundStyle(p.lateDay != nil ? Theme.orange : Theme.muted)
-                        }
-                    }
-                    Text("The business account pays each payout \(Balance.collectorPayoutDays) days after the sale. A payout that the account cannot pay costs \(Balance.collectorLateStanding) points with the collector.")
-                        .font(.caption2).foregroundStyle(Theme.muted)
-                }
-            }
-        }
-    }
-
-    @ViewBuilder private func offerRows(_ o: CollectorOffer) -> some View {
-        Text("\(o.name) offers \(o.cards.count) cards worth \(money(o.total))").font(.subheadline.weight(.semibold))
-        Text("Answer by day \(o.lastDay + 1). The cards sell at your singles price and never under 90% of market. The store keeps the cut. \(o.name) gets the rest after a sale. Unsold cards go back after \(Balance.collectorLotDays) days.")
-            .font(.caption).foregroundStyle(Theme.muted)
-        SetSections(items: Array(o.cards.sorted { $0.market > $1.market }.prefix(6)), list: "collector.offer", slug: \.setSlug) { c in
-            HStack {
-                Text(c.name).font(.caption).lineLimit(1)
-                Spacer()
-                Text(money(c.market)).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
-            }
-        }
-        if o.cards.count > 6 { Text("and \(o.cards.count - 6) more").font(.caption2).foregroundStyle(Theme.muted) }
-        if let block = store.collectorBlock(o) { Text(block).font(.caption).foregroundStyle(Theme.orange) }
-        ForEach(Balance.ownConsignCuts, id: \.self) { cut in
-            Button("Take the lot at \(Int((cut * 100).rounded()))% ·\u{00A0}\(Int((store.collectorYesChance(cut) * 100).rounded()))% yes") {
-                message = store.takeCollectorLot(cut: cut)
-            }
-            .buttonStyle(PillStyle(prominent: cut == Balance.ownConsignBaseCut))
-            .disabled(store.collectorBlock(o) != nil)
-        }
-        Button("Decline") { store.declineCollectorLot() }.buttonStyle(PillStyle())
-    }
-
-    @ViewBuilder private func lotRows(_ lot: CollectorLot) -> some View {
-        Text("Lot of \(lot.name) ·\u{00A0}\(lot.sold) of \(lot.cards) sold").font(.subheadline.weight(.semibold))
-        Text("The store keeps \(Int((lot.cut * 100).rounded()))%. \(money(lot.soldValue)) sold. The cards that do not sell go back on day \(lot.returnDay + 1). These cards are not your stock.")
-            .font(.caption).foregroundStyle(Theme.muted)
     }
 }
 

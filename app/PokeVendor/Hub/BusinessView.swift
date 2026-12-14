@@ -156,11 +156,7 @@ struct BusinessSections: View {
     var body: some View {
         if store.pendingDecision != nil { DecisionCard() }
         LevelBox()
-        InvestorBox()
-        AdvanceBox()
-        ContractsBox()
-        BulkContractBox()
-        LiquidatorBox()
+        if store.investor != nil { InvestorBox() }
         if !store.rivalMoves.isEmpty { RivalMovesBox() }
         MarketingBox()
         FloorBox()
@@ -304,8 +300,6 @@ struct MarketingBox: View {
 
 /// The row on the store screen that opens the business dashboard, with the three store numbers.
 struct BusinessLink: View {
-    /// The Inbox rows that the player answers on the Business screen.
-    var waiting = 0
     @Environment(GameStore.self) private var store
     @Environment(AppNav.self) private var nav
 
@@ -320,14 +314,6 @@ struct BusinessLink: View {
                         .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
                 Spacer()
-                if waiting > 0 {
-                    Text("\(waiting)")
-                        .font(.caption2.bold().monospacedDigit())
-                        .foregroundStyle(.black)
-                        .padding(.horizontal, 6).padding(.vertical, 1)
-                        .background(Theme.orange, in: Capsule())
-                        .accessibilityLabel("\(waiting) waiting")
-                }
                 Image(systemName: "chevron.right").foregroundStyle(Theme.muted)
             }
             .padding(12)
@@ -342,14 +328,6 @@ struct BusinessLink: View {
 /// The distribution ladder: the tier, the score, the next review, net-30 terms, the bills, and event status.
 struct LadderBox: View {
     @Environment(GameStore.self) private var store
-
-    /// The line under a bill: the discount and its last day, the due day, or how late the bill is.
-    private func billStatus(_ p: Payable, discount: Double) -> String {
-        if p.late { return "LATE ·\u{00A0}was due day \(p.dueDay + 1)" + ((p.interest ?? 0) >= 0.01 ? " ·\u{00A0}interest \(money(p.interest ?? 0))" : "") }
-        if store.day > p.dueDay { return "Past due since day \(p.dueDay + 1) ·\u{00A0}credit hold on day \(p.dueDay + Balance.payableHoldDays + 1)" }
-        if discount > 0, let last = p.discountDay { return "Save \(money(discount)) by day \(last + 1) ·\u{00A0}due day \(p.dueDay + 1)" }
-        return "Due day \(p.dueDay + 1)"
-    }
 
     var body: some View {
         let tier = store.ladderTier
@@ -390,30 +368,21 @@ struct LadderBox: View {
                 Divider().overlay(Theme.line)
                 Toggle("Buy on net-30 terms", isOn: Binding(get: { store.data.distributor.useTerms == true }, set: { store.setUseTerms($0) }))
                     .font(.subheadline)
-                Text("Pay 30 days after the order. Credit limit \(money(tier.creditLimit)), \(money(store.hobbyPayablesTotal)) owed. A late bill puts the account on credit hold and costs score.")
+                Text("Pay 30 days after the order. Credit limit \(money(tier.creditLimit)), \(money(store.payablesTotal)) owed. A late bill puts the account on credit hold and costs score.")
                     .font(.caption2).foregroundStyle(Theme.muted)
             }
-            ForEach(store.payables.filter { !$0.isSecondary }) { p in
-                let discount = p.discount(on: store.day)
-                let pay = p.owed - discount
+            ForEach(store.payables) { p in
                 HStack {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(p.label).font(.caption).lineLimit(1)
-                        Text(billStatus(p, discount: discount)).font(.caption2.monospacedDigit())
-                            .foregroundStyle(p.late ? Theme.orange : discount > 0 ? Theme.green : Theme.muted)
+                        Text(p.late ? "LATE ·\u{00A0}was due day \(p.dueDay + 1)" : "Due day \(p.dueDay + 1)").font(.caption2.monospacedDigit())
+                            .foregroundStyle(p.late ? Theme.orange : Theme.muted)
                     }
                     Spacer()
-                    Button("Pay \(money(pay))") { store.payPayable(p.id) }
+                    Button("Pay \(money(p.amount))") { store.payPayable(p.id) }
                         .buttonStyle(PillStyle())
-                        .disabled(store.balance(store.distributorAccount) < pay - 0.001)
+                        .disabled(store.balance(store.distributorAccount) < p.amount - 0.001)
                 }
-            }
-            if store.payables.contains(where: { !$0.isSecondary }) {
-                Text("Pay in \(Balance.earlyPayDays) days and the bill is \(percent(Balance.earlyPayRate)) less. Skipping that saving to pay on the due day costs about 37% a year. After the due day: credit hold on day \(Balance.payableHoldDays), \(percent(Balance.payableInterestMonthly)) interest a month from day \(Balance.payableInterestDays), and a collection agency on day \(Balance.payableCollectionsDays).")
-                    .font(.caption2).foregroundStyle(Theme.muted)
-            }
-            if let closed = store.termsClosedBlock {
-                Text(closed).font(.caption2).foregroundStyle(Theme.orange)
             }
             Divider().overlay(Theme.line)
             let a = store.data.distributor
@@ -474,174 +443,20 @@ struct OpeningBox: View {
     }
 }
 
-/// The revenue advance (Model/RevenueAdvance.swift): the offer from the card processor, or the advance that is open.
-struct AdvanceBox: View {
-    @Environment(GameStore.self) private var store
-    @State private var amount = 0.0
-
-    var body: some View {
-        DetailBox(title: "Revenue advance") {
-            if let a = store.advance {
-                open(a)
-            } else if let reason = store.advanceBlock() {
-                Text(reason).font(.caption).foregroundStyle(Theme.muted)
-            } else {
-                offer
-            }
-        }
-    }
-
-    private func open(_ a: RevenueAdvance) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 0) {
-                StatCell(label: "Left to pay", value: money(a.left), color: Theme.orange)
-                StatCell(label: "Paid", value: money(a.paid))
-                StatCell(label: "Fee", value: money(a.fee), color: Theme.orange)
-            }
-            Text("\(Balance.advanceProcessor) takes \(Int(a.holdback * 100))% of each day's store sales. In each \(Balance.loanCycleDays) days it must take \(money(a.minimum)). So far in this period: \(money(a.periodPaid)), until day \(a.periodLastDay + 1). The business account pays any gap. Two misses in a row send the balance to collections.")
-                .font(.caption).foregroundStyle(Theme.muted)
-            HStack {
-                Button("Pay \(money(min(1_000, a.left)))") { store.payAdvance(1_000) }
-                    .buttonStyle(.borderedTap)
-                    .disabled(a.left <= 1_000 || !store.bizAfford(1_000))
-                Button("Pay off ·\u{00A0}\(money(a.left))") { store.payAdvance(a.left) }
-                    .buttonStyle(.borderedTap)
-                    .tint(Theme.green)
-                    .disabled(!store.bizAfford(a.left))
-            }
-            Text("Paying early does not lower the total.").font(.caption2).foregroundStyle(Theme.muted)
-        }
-    }
-
-    private var offer: some View {
-        let limit = store.advanceLimit
-        let start = max(Balance.advanceMin, (limit / 2 / Balance.advanceStep).rounded(.down) * Balance.advanceStep)
-        let value = min(max(amount > 0 ? amount : start, Balance.advanceMin), limit)
-        let factor = store.advanceFactor
-        let total = (value * factor * 100).rounded() / 100
-        let daily = total > 0 ? store.storeSales28 / Double(Balance.loanCycleDays) * Balance.advanceHoldback : 0
-        return VStack(alignment: .leading, spacing: 8) {
-            Text("\(Balance.advanceProcessor) lends against your store's card sales, up to \(money(limit)). It takes \(Int(Balance.advanceHoldback * 100))% of each day's store sales until the total is paid. The fee is fixed: no interest. Paying early does not lower it. You give a personal guarantee.")
-                .font(.caption).foregroundStyle(Theme.muted)
-            Stepper("Advance \(money(value))", value: Binding(get: { value }, set: { amount = $0 }),
-                    in: Balance.advanceMin...max(Balance.advanceMin, limit), step: Balance.advanceStep)
-                .font(.subheadline)
-            HStack(spacing: 0) {
-                StatCell(label: "Pay back", value: money(total))
-                StatCell(label: "Fee", value: money(total - value), color: Theme.orange)
-                StatCell(label: "Each day", value: "~\(money(daily))")
-            }
-            Text("At your sales pace the cost is about \(percent((store.advanceAPR(amount: value) * 100).rounded() / 100)) APR. Factor \(String(format: "%.2f", factor)).")
-                .font(.caption).foregroundStyle(Theme.orange)
-            Button("Take \(money(value))") { store.takeAdvance(value) }
-                .primaryButton()
-        }
-    }
-}
-
-/// The lease investor and the partners (Model/StorePartners.swift): the money in, the shares, the asks, the trust, the buyouts, and the offers.
+/// The investor: the money in, the shares paid, and the buyout.
 struct InvestorBox: View {
     @Environment(GameStore.self) private var store
-    @State private var note: String?
 
     var body: some View {
-        let value = store.storeValue
-        DetailBox(title: "Investors and partners") {
-            Text("Store value about \(money(value)). The larger of the assets and \(String(format: "%.1f", Balance.partnerValueMultiple)) times the yearly net. Investors and partners hold \(Int((store.partnerShareTotal * 100).rounded()))% of the profit, and the most is \(Int(Balance.partnerShareCap * 100))%.")
-                .font(.caption).foregroundStyle(Theme.muted)
-            if let inv = store.investor {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Lease investor").font(.subheadline.weight(.semibold))
-                    Text("Invested \(money(inv.invested)). Takes \(Int(inv.share * 100))% of each profitable month. Paid so far: \(money(inv.paidOut)).")
-                        .font(.caption)
-                    Button("Buy them out ·\u{00A0}\(money(store.investorBuyoutCost))") { store.buyOutInvestor() }
-                        .buttonStyle(.borderedTap)
-                        .disabled(!store.bizAfford(store.investorBuyoutCost))
-                }
-            }
-            ForEach(store.partners, id: \.id) { p in partnerRow(p) }
-            ForEach(store.partnerOffers) { o in offerRow(o) }
-            if let reason = store.partnerBlock() {
-                Text(reason).font(.caption).foregroundStyle(Theme.muted)
-            } else {
-                Button("Look for a partner") { store.askForPartners() }
-                    .primaryButton()
-                Text("Offers come in \(Balance.partnerSearchDays) days. A silent partner pays the full store value for a share and has no say. An active partner pays \(Int((1 - Balance.partnerActiveBase) * 100))% less, and asks for something each month. A partner takes its share of every profitable month for as long as it stays.")
-                    .font(.caption2).foregroundStyle(Theme.muted)
-            }
-            if let note { Text(note).font(.caption).foregroundStyle(Theme.cyan) }
-        }
-    }
-
-    private func partnerRow(_ p: Investor) -> some View {
-        let cost = store.partnerBuyoutCost(p)
-        return VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(p.label).font(.subheadline.weight(.semibold))
-                Spacer()
-                Text(p.kind == .active ? "Active" : "Silent").font(.caption).foregroundStyle(Theme.cyan)
-            }
-            Text("Put in \(money(p.invested)) for \(Int((p.share * 100).rounded()))%. Paid so far: \(money(p.paidOut)).\((p.owed ?? 0) >= 0.01 ? " Owed: \(money(p.owed ?? 0))." : "")")
-                .font(.caption)
-            if p.kind == .active {
-                HStack {
-                    Text("Trust").font(.caption)
-                    ProgressView(value: p.trustValue, total: 100).tint(p.trustValue < 30 ? Theme.orange : Theme.green)
-                    Text("\(Int(p.trustValue))").font(.caption.monospacedDigit())
-                }
-                if let due = p.putDueDay {
-                    Text("Wants out. Pay the buyout by day \(due + 1), or it goes to collections.").font(.caption).foregroundStyle(Theme.orange)
-                } else if let a = p.ask {
-                    askRow(p, a)
-                }
-            }
-            Button("Buy out ·\u{00A0}\(money(cost))") { store.buyOutPartner(p.id ?? UUID()) }
-                .buttonStyle(.borderedTap)
-                .disabled(!store.bizAfford(cost))
-        }
-        .padding(.vertical, 4)
-    }
-
-    private func askRow(_ p: Investor, _ a: PartnerAsk) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(a.kind.text).font(.subheadline)
-            if a.acceptedDay == nil {
-                Text("\(a.kind.reward) Answer by day \(a.lastDay + 1). A no costs \(Int(-Balance.partnerTrustDeclined)) trust, and no answer costs \(Int(-Balance.partnerTrustNoAnswer)).")
-                    .font(.caption).foregroundStyle(Theme.muted)
-                HStack {
-                    Button("Accept") { store.answerPartnerAsk(p.id ?? UUID(), accept: true) }
-                        .buttonStyle(.borderedTap).tint(Theme.green)
-                    Button("Decline") { store.answerPartnerAsk(p.id ?? UUID(), accept: false) }
-                        .buttonStyle(.borderedTap).tint(Theme.orange)
-                }
-            } else if a.doneDay == nil {
-                Text("You said yes. Finish it by day \((a.dueDay ?? 0) + 1), or trust falls \(Int(-Balance.partnerTrustNotDone)). \(a.kind.reward)")
-                    .font(.caption).foregroundStyle(Theme.cyan)
-            } else {
-                Text("Done. \(a.kind.reward)").font(.caption).foregroundStyle(Theme.green)
-            }
-        }
-    }
-
-    private func offerRow(_ o: PartnerOffer) -> some View {
-        let fits = store.partnerShareTotal + o.share <= Balance.partnerShareCap + 0.0001 && store.partners.count < Balance.partnerMax
-        return VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text("Offer · \(o.name)").font(.subheadline.weight(.semibold))
-                Spacer()
-                Text(o.kind == .active ? "Active" : "Silent").font(.caption).foregroundStyle(Theme.cyan)
-            }
-            Text("\(money(o.money)) for \(Int((o.share * 100).rounded()))% of each profitable month. Store value \(money(o.value)). Answer by day \(o.lastDay + 1).")
-                .font(.caption)
-            HStack {
-                Button("Accept") { note = store.acceptPartner(o.id) ? nil : "You cannot take this offer now." }
-                    .buttonStyle(.borderedTap).tint(Theme.green).disabled(!fits)
-                Button("Decline") { store.declinePartner(o.id) }
+        if let inv = store.investor {
+            DetailBox(title: "Investor") {
+                Text("Invested \(money(inv.invested)). Takes \(Int(inv.share * 100))% of each profitable month. Paid so far: \(money(inv.paidOut)).")
+                    .font(.caption)
+                Button("Buy them out ·\u{00A0}\(money(store.investorBuyoutCost))") { store.buyOutInvestor() }
                     .buttonStyle(.borderedTap)
+                    .disabled(!store.bizAfford(store.investorBuyoutCost))
             }
-            if !fits { Text("The 49% limit or the 2 partners limit blocks it.").font(.caption2).foregroundStyle(Theme.orange) }
         }
-        .padding(.vertical, 4)
     }
 }
 

@@ -440,7 +440,6 @@ extension GameStore {
             return ["The business account needs \(money(buyout + deposits + deferred)) to close \(s.name): \(money(buyout)) to buy out the lease, \(money(deposits)) to refund customer deposits, and \(money(deferred)) of deferred rent."]
         }
         if deferred >= 0.01 { bizLedger(-deferred, .storeRent, "Deferred rent · \(s.name)") }
-        if let line = contractsAtClose() { log(line) }
         let back = ItemStatus.arriving(daysLeft: 1, from: s.name)
         // Items that a clerk took never come home.
         let gone = removeMissingItems()
@@ -1102,8 +1101,6 @@ extension GameStore {
         let known: Bool
         /// A card that a customer left on consignment. The store keeps a cut (`Model/StoreConsignment.swift`).
         var consigned = false
-        /// The least that the store sells a collector's consigned card for (Model/CollectorLots.swift).
-        var floor: Double? = nil
         /// The item is a trusted case, or it came out of one (Model/Cases.swift). Customers pick it a little more.
         var caseFresh = false
         /// A card in the store showcase: it sells at its showcase price, and buyers pay at most the showcase top.

@@ -183,7 +183,7 @@ enum UIFixtures {
         case "keep": break
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, bizloan, fundinginbox, fundingbills, reliefshort, plugfront, plugfrontmiss, plugfrontopen, liquidatoroffer, liquidatorpay, bulkoffer, bulkactive, contractoffer, contractactive, collectoroffer, collectorlot, shoptab, shoptablate, secondary, secondarysteps, familyloan, communityround, communitydefault, microapply, microoffer, sbaapply, sbaoffer, sbaloan, movecash, movetakeover, moved, partnersoffer, partnerssigned, partnersout, advanceoffer, advanceopen, deliveryebike, offer, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock, floorrunner, floorrunnerbuy, floorrunnerreport, floorrunnerday.
+        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, deliveryebike, offer, inboxrows, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock, floorrunner, floorrunnerbuy, floorrunnerreport, floorrunnerday.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -297,143 +297,14 @@ enum UIFixtures {
                 // The offer comes in the last days of the term, so Leave is open.
                 store.data.cardStore?.lease?.endDay = today + 3
                 store.data.cardStore?.lease?.offer = LeaseOffer(rent: 2_400, day: today)
-            case "bizloan":
-                // A loan on the business account (docs/proposals/business-funding.md, 2A): the Loans screen says who pays it.
-                store.takeLoan(LoanOffer(kind: .business, lender: "Community Business Bank", apr: 0.10, feeRate: 0.02, maxAmount: 10_000,
-                                         terms: [24], account: .business), amount: 5_000, periods: 24)
-            case "fundinginbox":
-                // The lease offer, a distributor bill, and a loan payment in the Inbox (docs/proposals/business-funding.md, phase 2).
+            case "inboxrows":
+                // The lease offer, a distributor bill, and a loan payment in the Inbox (docs/69-ui-audit.md).
                 store.data.cardStore?.lease?.endDay = today + 12
                 store.data.cardStore?.lease?.offer = LeaseOffer(rent: 2_400, day: today)
                 store.data.distributor.payables = [Payable(amount: 1_850, label: "Prismatic Evolutions cases", dueDay: today + 5)]
                 store.takeLoan(LoanOffer(kind: .business, lender: "Community Business Bank", apr: 0.10, feeRate: 0.02, maxAmount: 10_000,
-                                         terms: [24], account: .business), amount: 5_000, periods: 24)
+                                         terms: [24]), amount: 5_000, periods: 24)
                 if let i = store.data.debt.loans.indices.first { store.data.debt.loans[i].nextDueDay = today + 2 }
-            case "fundingbills":
-                // A Preferred account with a bill on its discount, a bill past its hold day, and a bill with late interest (phase 3).
-                store.data.distributor.approvedDay = today
-                store.data.distributor.ladderTier = 1
-                store.takeOnTerms(1_850, label: "Prismatic Evolutions cases")
-                var late = Payable(amount: 920, label: "Surging Sparks cases", dueDay: today - 10, late: true)
-                late.interest = 6.4
-                store.data.distributor.payables = (store.data.distributor.payables ?? []) + [late]
-            case "secondary", "secondarysteps":
-                // The secondary wholesaler's terms (phase 11): net 15 with a bill that is due soon and a bill that is late, or the climb to net 15.
-                store.data.reputation = 10_000
-                store.data.taxes.permit = true
-                store.data.day += 60
-                let today = store.day
-                if name == "secondarysteps" {
-                    store.data.distributor.secondaryPaid = 4
-                    store.data.distributor.secondaryFirstDay = today - 61
-                } else {
-                    store.data.distributor.secondaryStep = 2
-                    store.data.distributor.secondaryOnTime = 0
-                    store.data.distributor.secondaryFirstDay = today - 200
-                    store.data.distributor.useTerms = true
-                    store.takeOnTerms(840, label: "2 cases of Surging Sparks", secondary: true)
-                    var late = Payable(amount: 620, label: "1 case of Prismatic Evolutions", dueDay: today - 10, late: true)
-                    late.source = "secondary"
-                    late.interest = 4.2
-                    store.data.distributor.payables = (store.data.distributor.payables ?? []) + [late]
-                }
-            case "reliefshort":
-                // Two days before the rent, with a business account that cannot pay it: the relief button (phase 4).
-                if let leaseDay = store.data.cardStore?.leaseDay {
-                    while (store.data.day - leaseDay) % Balance.rentCycleDays != Balance.rentCycleDays - 2 { store.data.day += 1 }
-                }
-                store.data.businessCash = 300
-            case "familyloan":
-                // A family loan with a call-back: the Loans screen shows the loan and its Pay buttons (phase 5).
-                store.ensureFamily()
-                store.askFamily(2_000)
-                if let i = store.data.debt.loans.firstIndex(where: { $0.kind == .family }) { store.data.debt.loans[i].demandDay = today + 20 }
-            case "advanceoffer", "advanceopen":
-                // 28 days of store sales: the Business screen shows the offer from the card processor, or the open advance (phase 6).
-                if var s = store.data.cardStore {
-                    s.history = (0..<Balance.loanCycleDays).map { k in
-                        var d = StoreDay(day: today - k)
-                        d.revenue = 430
-                        d.customers = 14
-                        return d
-                    }
-                    store.data.cardStore = s
-                }
-                if name == "advanceopen" {
-                    store.takeAdvance(12_000)
-                    store.data.debt.advance?.paid = 1_290
-                    store.data.debt.advance?.periodPaid = 430
-                }
-            case "communityround":
-                // A private round with 4 of 17 lenders (phase 7).
-                store.data.debt.communityRound = CommunityRound(amount: 6_000, periods: 26, phase: .privateRound, endDay: today + 11,
-                                                                contactIDs: ["a", "b", "c"], followerLenders: 1, needed: 17)
-            case "communitydefault":
-                // A community loan in default: no due day, and no more community loans (phase 7).
-                var loan = Loan(kind: .community, lender: Balance.communityLender, amount: 4_000, apr: 0, payment: 153.85, startDay: today - 120,
-                                balance: 3_384.65, nextDueDay: GameStore.noDueDay, paymentsLeft: 22)
-                loan.missed = 3
-                loan.pastDue = 3_384.65
-                loan.lenderIDs = ["a", "b"]
-                store.data.debt.loans.append(loan)
-                store.data.debt.communityBlocked = true
-            case "partnersoffer":
-                // Two offers for a share of the store, a silent one and an active one (phase 8).
-                store.data.businessCash = 32_000
-                let offers = [PartnerOffer(name: "Rocco Alvarez", contactID: nil, kind: .silent, money: 10_000, share: 0.24, value: 32_000, lastDay: today + 5),
-                              PartnerOffer(name: "Mei Tanaka", contactID: nil, kind: .active, money: 8_000, share: 0.24, value: 32_000, lastDay: today + 6)]
-                store.updateBusiness { $0.partnerOffers = offers }
-            case "partnerssigned", "partnersout":
-                // The lease investor, a silent partner, and an active partner with an ask. In `partnersout`, the active partner wants out (phase 8).
-                store.data.businessCash = 32_000
-                store.updateBusiness { $0.investor = Investor(invested: 3_500, share: 0.15, paidOut: 420) }
-                let silent = Investor(invested: 8_000, share: 0.20, paidOut: 960, id: UUID(), name: "Rocco Alvarez", kind: .silent, value: 32_000, signedDay: today - 30)
-                var active = Investor(invested: 6_000, share: 0.14, paidOut: 310, id: UUID(), name: "Mei Tanaka", kind: .active, value: 32_000,
-                                      trust: name == "partnersout" ? 0 : 55, signedDay: today - 30)
-                if name == "partnersout" { active.putDueDay = today + 40 } else { active.ask = PartnerAsk(kind: .restock, lastDay: today + 5) }
-                let list = [silent, active]
-                store.updateBusiness { $0.partners = list }
-            case "microapply", "microoffer", "sbaapply", "sbaoffer", "sbaloan":
-                // The microloan and the SBA loan (phase 9): the apply form, an offer to sign, and an SBA loan with two missed payments.
-                // The SBA states need `-uifx store`: 12 month-end reviews give the history and the sales.
-                store.data.taxes.permit = true
-                store.testSetCreditScore(720)
-                store.addLedger(8_000, .sale, "Test sales")
-                store.data.cardStore?.business?.months = (0..<12).map { _ in MonthReview(day: 0, grade: "B", revenue: 10_000, costs: 4_000, customers: 0, notes: []) }
-                if name == "microoffer" {
-                    var a = LoanApplication(kind: .microloan, day: today - 7, decisionDay: today)
-                    a.offer = BigLoanOffer(kind: .microloan, lender: Balance.microLender, minAmount: 5_000, step: 500, terms: Balance.microTerms,
-                                           maxes: [16_000, 16_000, 16_000], apr: 0.08)
-                    a.expiresDay = today + 14
-                    store.data.debt.application = a
-                } else if name == "sbaoffer" {
-                    var a = LoanApplication(kind: .sba, use: .moveStore, day: today - 10, decisionDay: today)
-                    a.offer = BigLoanOffer(kind: .sba, lender: Balance.sbaLender, minAmount: Balance.sbaMin, step: Balance.sbaStep, terms: Balance.sbaTerms,
-                                           maxes: [60_000, 60_000, 60_000], rateCut: 0.02)
-                    a.expiresDay = today + 11
-                    a.guarantors = ["Rocco Alvarez"]
-                    store.data.debt.application = a
-                } else if name == "sbaloan" {
-                    var loan = Loan(kind: .sba, lender: Balance.sbaLender, amount: 80_000, apr: 0.1125, payment: 1_650.10, startDay: today - 70, balance: 76_400,
-                                    accrued: 410, pastDue: 3_300.20, nextDueDay: today + 2, paymentsLeft: 63, missed: 2, account: .business)
-                    loan.collateral = true
-                    loan.use = "Move the store"
-                    loan.guarantyFee = 1_360
-                    loan.guarantors = ["Rocco Alvarez"]
-                    store.data.debt.loans.append(loan)
-                }
-            case "movecash", "movetakeover", "moved":
-                // Move the store (phase 10): a business account that can pay, a closed rival shop with its space open for a takeover, and a store that moved.
-                store.data.businessCash = 40_000
-                if name == "movetakeover" {
-                    var m = RivalMove(kind: .newShop, rival: "Pallet Town Cards", untilDay: nil)
-                    m.location = .mall
-                    m.openDay = today - 40
-                    m.closedDay = today + 1
-                    m.takeoverOffered = true
-                    store.updateBusiness { $0.rivals = [m] }
-                }
-                if name == "moved" { store.moveStore(to: .stripMall, term: 12) }
             case "decision":
                 store.updateBusiness { $0.decision = Decision(kind: .newsCrew, day: today) }
             case "shift":
@@ -445,101 +316,6 @@ enum UIFixtures {
                 castle.referrals = true
                 store.data.shops[LocalStore.castle.rawValue] = castle
                 _ = store.travel(to: .store(.castle))
-            case "plugfront", "plugfrontmiss", "plugfrontopen":
-                // The plug's front (phase 15): 6 clean orders and a front that is due in 5 days, or the plug gone after a miss with the debt left.
-                store.testUnlockPlug()
-                store.data.plug.cleanOrders = 6
-                if name == "plugfrontopen" { break }
-                store.data.plug.fronts = 1
-                if let p = SetLibrary.catalog.first(where: { $0.isInPrint && Balance.wholesaleKinds.contains($0.kind) && CaseMath.units($0) != nil && $0.msrp != nil }) {
-                    var o = PlugOrder(productID: p.id, productName: p.name, cases: 1, caseUnits: CaseMath.units(p) ?? 6, unitPrice: 200, total: 1_200, orderedDay: today - 8,
-                                      arrivesDay: today - 1, vanishChance: 0.05)
-                    o.state = .delivered
-                    o.shippedUnits = CaseMath.units(p) ?? 6
-                    o.fronted = true
-                    o.frontOwed = 1_200
-                    if name == "plugfront" {
-                        o.frontDueDay = today + 5
-                    } else {
-                        store.data.plug.goneDay = today
-                        store.data.plug.goneForRun = true
-                    }
-                    store.data.plug.orders = [o]
-                }
-            case "liquidatoroffer", "liquidatorpay":
-                // The overstock buyer (phase 14): dead stock in the store and an offer, or the pay that is on its way after a pickup.
-                for i in store.data.raw.indices { if case .inStore = store.data.raw[i].status { store.data.raw[i].status = .inStore(since: today - 80) } }
-                for i in store.data.sealed.indices { if case .inStore = store.data.sealed[i].status { store.data.sealed[i].status = .inStore(since: today - 80) } }
-                if name == "liquidatoroffer" {
-                    let market = store.liquidatorQuote(.all).market
-                    store.updateBusiness { $0.liquidatorOffer = LiquidatorOffer(lastDay: today + 6, marketAtOffer: market) }
-                } else {
-                    store.updateBusiness { $0.liquidatorPay = 640; $0.liquidatorPayDay = today + 4 }
-                }
-            case "bulkoffer", "bulkactive":
-                // The bulk contract (phase 14): the offer after two sales to the card club, or a signed contract with groups marked (Inventory, Bulk tab).
-                store.data.bulkBuyerSales = 2
-                if name == "bulkoffer" {
-                    store.data.bulkContract = BulkContract(offerLastDay: today + 6)
-                } else {
-                    store.data.bulkContract = BulkContract(signed: true, nextDay: today + 2, pickupsLeft: 4, lastCards: 1_450, lastPaid: 50.75)
-                    for i in store.data.bulk.indices where i % 2 == 0 && store.data.bulk[i].shipOrder == nil { store.data.bulk[i].forBuyer = true }
-                }
-            case "contractoffer", "contractactive":
-                // A supply contract (phase 14): an offer from a game shop on the Business screen, or two contracts that run: one short of stock, one with a hot product.
-                var castle = store.shop(.castle)
-                castle.points = 70
-                store.data.shops[LocalStore.castle.rawValue] = castle
-                if name == "contractoffer" {
-                    for _ in 0..<30 where store.contractOffers.isEmpty { _ = store.rollContractOffer() }
-                } else {
-                    let pool = SetLibrary.catalog.filter { $0.isInPrint && Balance.wholesaleKinds.contains($0.kind) && $0.msrp != nil && !$0.isStoreExclusive && $0.market > 0 }
-                    if let cold = pool.first(where: { !$0.isHot() }), let hot = pool.first(where: { $0.isHot() }) {
-                        for _ in 0..<4 {
-                            store.data.sealed.append(SealedItem(setSlug: cold.homeSlug, name: cold.name, packs: cold.packs, paid: cold.market * 0.6, acquired: .now, source: "Test",
-                                                                productID: cold.id, status: .inStore(since: today), acquiredDay: today))
-                        }
-                        var a = SupplyContract(buyer: "Cardboard Castle", shop: "Cardboard Castle", contactID: store.shopContactID(.castle), productID: cold.id, productName: cold.name,
-                                               units: 6, price: ((cold.retailMSRP() ?? cold.market) * 0.66 * 100).rounded() / 100, deliveries: 6, deliveriesLeft: 4, nextDay: today + 2)
-                        a.shorts = 1
-                        var b = SupplyContract(buyer: "Harbor Cards & Games", shop: nil, contactID: nil, productID: hot.id, productName: hot.name, units: 12,
-                                               price: ((hot.retailMSRP() ?? hot.market) * 0.66 * 100).rounded() / 100, deliveries: 3, deliveriesLeft: 3, nextDay: today + 9)
-                        b.hotAsk = true
-                        store.updateBusiness { $0.contracts = [a, b] }
-                    }
-                }
-            case "collectoroffer", "collectorlot":
-                // A collector's lot (phase 13): an offer in the Inbox and on the Buying tab, or a lot in the cases with a payout that is owed.
-                guard let c = store.introduce(.privateCollector, by: nil, result: .good), let i = store.data.contacts.firstIndex(where: { $0.id == c.id }) else { break }
-                store.data.contacts[i].registered = true
-                store.data.contacts[i].points = 70
-                store.data.contacts[i].influence = 3
-                var offer: CollectorOffer?
-                for _ in 0..<40 where offer == nil { offer = store.makeCollectorOffer(for: store.data.contacts[i]) }
-                guard let offer else { break }
-                if name == "collectoroffer" {
-                    store.data.cardStore?.growth.collectorOffer = offer
-                } else {
-                    store.data.cardStore?.growth.collectorOffer = offer
-                    GameStore.forceCollectorYes = true
-                    _ = store.takeCollectorLot(cut: 0.20)
-                    GameStore.forceCollectorYes = nil
-                    if let first = store.consignedShelfItems().max(by: { $0.market < $1.market }) {
-                        _ = store.sellFromStore(first, price: store.shelfPrice(first), storeName: store.cardStore?.name ?? "Store")
-                    }
-                }
-            case "shoptab", "shoptablate":
-                // A tab at the Castle (phase 12): $320 owed and due in 2 days, or late with the standing gone and the tab closed.
-                var castle = store.shop(.castle)
-                castle.tab = 320
-                castle.tabDueDay = name == "shoptab" ? today + 2 : today - 3
-                if name == "shoptablate" {
-                    castle.tabLateDay = today - 2
-                    castle.tabClosedUntil = today + 54
-                    castle.points = 62
-                }
-                store.data.shops[LocalStore.castle.rawValue] = castle
-                store.data.businessCash = name == "shoptab" ? 100 : 5_000
             case "backroomstock":
                 // A back room with the shelving and the vault, the player at the store, and a few items moved in.
                 store.data.cardStore?.fixtures += [.backRoom, .backRoomShelving, .vault]
