@@ -1091,11 +1091,11 @@
   "expect": "Cancel"
  },
  {
-  "id": "dialog-PlugViews-67",
+  "id": "dialog-PlugViews-52",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Prepay the plug?",
-  "src": "Buy/PlugViews.swift:67",
+  "src": "Buy/PlugViews.swift:52",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1123,11 +1123,11 @@
   "expect": "~rip:"
  },
  {
-  "id": "sheet-StoreRunViews-630",
+  "id": "sheet-StoreRunViews-628",
   "group": "sheet",
   "kind": "sheet",
   "name": "ConsignSheet",
-  "src": "Buy/StoreRunViews.swift:630",
+  "src": "Buy/StoreRunViews.swift:628",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1139,11 +1139,11 @@
   "expect": "sheet:consign"
  },
  {
-  "id": "dialog-WholesaleViews-241",
+  "id": "dialog-WholesaleViews-235",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Join this split?",
-  "src": "Buy/WholesaleViews.swift:241",
+  "src": "Buy/WholesaleViews.swift:235",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1189,11 +1189,11 @@
   "expect": "sheet:consignMany"
  },
  {
-  "id": "sheet-CardStoreView-107",
+  "id": "sheet-CardStoreView-104",
   "group": "sheet",
   "kind": "sheet",
   "name": "StockShelvesSheet",
-  "src": "Hub/CardStoreView.swift:107",
+  "src": "Hub/CardStoreView.swift:104",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1205,11 +1205,11 @@
   "expect": "sheet:stockShelves"
  },
  {
-  "id": "sheet-CardStoreView-121",
+  "id": "sheet-CardStoreView-118",
   "group": "sheet",
   "kind": "sheet",
   "name": "SellSheet",
-  "src": "Hub/CardStoreView.swift:121",
+  "src": "Hub/CardStoreView.swift:118",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1221,11 +1221,11 @@
   "expect": "sheet:sell"
  },
  {
-  "id": "sheet-CardStoreView-122",
+  "id": "sheet-CardStoreView-119",
   "group": "sheet",
   "kind": "sheet",
   "name": "CaseOpenSheet",
-  "src": "Hub/CardStoreView.swift:122",
+  "src": "Hub/CardStoreView.swift:119",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1237,11 +1237,11 @@
   "expect": "sheet:caseOpen"
  },
  {
-  "id": "sheet-CardStoreView-123",
+  "id": "sheet-CardStoreView-120",
   "group": "sheet",
   "kind": "sheet",
   "name": "GradeSheet",
-  "src": "Hub/CardStoreView.swift:123",
+  "src": "Hub/CardStoreView.swift:120",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1259,11 +1259,11 @@
   "expect": "Submit"
  },
  {
-  "id": "dialog-CardStoreView-124",
+  "id": "dialog-CardStoreView-121",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Sign the lease?",
-  "src": "Hub/CardStoreView.swift:124",
+  "src": "Hub/CardStoreView.swift:121",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1277,11 +1277,11 @@
   "expect": "Sign the lease?"
  },
  {
-  "id": "dialog-CardStoreView-133",
+  "id": "dialog-CardStoreView-130",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Close the store?",
-  "src": "Hub/CardStoreView.swift:133",
+  "src": "Hub/CardStoreView.swift:130",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1297,11 +1297,11 @@
   "expect": "Close the store?"
  },
  {
-  "id": "dialog-CardStoreView-528",
+  "id": "dialog-CardStoreView-517",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Where do these go?",
-  "src": "Hub/CardStoreView.swift:528",
+  "src": "Hub/CardStoreView.swift:517",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1318,11 +1318,11 @@
   "expect": "Where do these go?"
  },
  {
-  "id": "dialog-CardStoreView-621",
+  "id": "dialog-CardStoreView-610",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "?",
-  "src": "Hub/CardStoreView.swift:621",
+  "src": "Hub/CardStoreView.swift:610",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1339,11 +1339,11 @@
   "expect": "~Break into"
  },
  {
-  "id": "dialog-CardStoreView-910",
+  "id": "dialog-CardStoreView-899",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Close today and lock up?",
-  "src": "Hub/CardStoreView.swift:910",
+  "src": "Hub/CardStoreView.swift:899",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2080,7 +2080,7 @@
   "kind": "sheet",
   "name": "SellSheet",
   "src": "Inventory/DetailViews.swift:196",
-  "state": "Call site sheet. Same screen as `sheet-CardStoreView-121`.",
+  "state": "Call site sheet. Same screen as `sheet-CardStoreView-118`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2088,7 +2088,7 @@
    "sell"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-121`.",
+  "note": "Same screen as `sheet-CardStoreView-118`.",
   "expect": "sheet:sell"
  },
  {
@@ -2097,7 +2097,7 @@
   "kind": "sheet",
   "name": "SellSheet",
   "src": "Inventory/DetailViews.swift:392",
-  "state": "Call site sheet. Same screen as `sheet-CardStoreView-121`.",
+  "state": "Call site sheet. Same screen as `sheet-CardStoreView-118`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2105,7 +2105,7 @@
    "sell"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-121`.",
+  "note": "Same screen as `sheet-CardStoreView-118`.",
   "expect": "sheet:sell"
  },
  {
@@ -2114,7 +2114,7 @@
   "kind": "sheet",
   "name": "GradeSheet",
   "src": "Inventory/DetailViews.swift:393",
-  "state": "Call site sheet. Same screen as `sheet-CardStoreView-123`.",
+  "state": "Call site sheet. Same screen as `sheet-CardStoreView-120`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2122,7 +2122,7 @@
    "grade"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-123`.",
+  "note": "Same screen as `sheet-CardStoreView-120`.",
   "expect": "sheet:grade"
  },
  {
@@ -2214,7 +2214,7 @@
   "kind": "sheet",
   "name": "SellSheet",
   "src": "Inventory/DetailViews.swift:763",
-  "state": "Call site sheet. Same screen as `sheet-CardStoreView-121`.",
+  "state": "Call site sheet. Same screen as `sheet-CardStoreView-118`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2222,7 +2222,7 @@
    "sell"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-121`.",
+  "note": "Same screen as `sheet-CardStoreView-118`.",
   "expect": "sheet:sell"
  },
  {
@@ -2280,7 +2280,7 @@
   "kind": "sheet",
   "name": "CaseOpenSheet",
   "src": "Inventory/DetailViews.swift:767",
-  "state": "Call site sheet. Same screen as `sheet-CardStoreView-122`.",
+  "state": "Call site sheet. Same screen as `sheet-CardStoreView-119`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2288,7 +2288,7 @@
    "caseOpen"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-122`.",
+  "note": "Same screen as `sheet-CardStoreView-119`.",
   "expect": "sheet:caseOpen"
  },
  {
@@ -2315,7 +2315,7 @@
   "kind": "sheet",
   "name": "SellSheet",
   "src": "Inventory/InventoryView.swift:333",
-  "state": "Call site sheet. Same screen as `sheet-CardStoreView-121`.",
+  "state": "Call site sheet. Same screen as `sheet-CardStoreView-118`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2323,7 +2323,7 @@
    "sell"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-121`.",
+  "note": "Same screen as `sheet-CardStoreView-118`.",
   "expect": "sheet:sell"
  },
  {
@@ -2332,7 +2332,7 @@
   "kind": "sheet",
   "name": "GradeSheet",
   "src": "Inventory/InventoryView.swift:336",
-  "state": "Call site sheet. Same screen as `sheet-CardStoreView-123`.",
+  "state": "Call site sheet. Same screen as `sheet-CardStoreView-120`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2340,7 +2340,7 @@
    "grade"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-123`.",
+  "note": "Same screen as `sheet-CardStoreView-120`.",
   "expect": "sheet:grade"
  },
  {
@@ -2366,7 +2366,7 @@
   "kind": "sheet",
   "name": "CaseOpenSheet",
   "src": "Inventory/InventoryView.swift:342",
-  "state": "Call site sheet. Same screen as `sheet-CardStoreView-122`.",
+  "state": "Call site sheet. Same screen as `sheet-CardStoreView-119`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2374,7 +2374,7 @@
    "caseOpen"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-CardStoreView-122`.",
+  "note": "Same screen as `sheet-CardStoreView-119`.",
   "expect": "sheet:caseOpen"
  },
  {
@@ -2465,11 +2465,11 @@
   "expect": "~Move "
  },
  {
-  "id": "dialog-InventoryView-1183",
+  "id": "dialog-InventoryView-1180",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Record for which challenge?",
-  "src": "Inventory/InventoryView.swift:1183",
+  "src": "Inventory/InventoryView.swift:1180",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2484,11 +2484,11 @@
   "expect": "Record for which challenge?"
  },
  {
-  "id": "dialog-InventoryView-1235",
+  "id": "dialog-InventoryView-1232",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Crack this slab?",
-  "src": "Inventory/InventoryView.swift:1235",
+  "src": "Inventory/InventoryView.swift:1232",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2502,11 +2502,11 @@
   "expect": "Crack this slab?"
  },
  {
-  "id": "dialog-InventoryView-1270",
+  "id": "dialog-InventoryView-1267",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "?",
-  "src": "Inventory/InventoryView.swift:1270",
+  "src": "Inventory/InventoryView.swift:1267",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2520,11 +2520,11 @@
   "expect": "~Break into"
  },
  {
-  "id": "dialog-InventoryView-1322",
+  "id": "dialog-InventoryView-1319",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Protect \\(ids.count == 1 ? ",
-  "src": "Inventory/InventoryView.swift:1322",
+  "src": "Inventory/InventoryView.swift:1319",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -3702,7 +3702,7 @@
   "group": "state",
   "kind": "state",
   "name": "Store, Shelves, the floor runner setting",
-  "src": "Hub/CardStoreView.swift:413",
+  "src": "Hub/CardStoreView.swift:402",
   "state": "A store with the floor runner and raw cards in the back room: the Both, Singles, Sealed setting on the Shelves tab",
   "launch": [
    "-uifx",
@@ -3761,7 +3761,7 @@
   "group": "state",
   "kind": "state",
   "name": "Store, Shelves, after a floor runner day",
-  "src": "Hub/CardStoreView.swift:413",
+  "src": "Hub/CardStoreView.swift:402",
   "state": "After a clerk day: the Shelves tab shows the last floor runner day under the setting",
   "launch": [
    "-uifx",
@@ -3783,7 +3783,7 @@
   "group": "state",
   "kind": "state",
   "name": "Stock the shelves, items in the storage unit",
-  "src": "Hub/CardStoreView.swift:1066",
+  "src": "Hub/CardStoreView.swift:1047",
   "state": "A store and a storage unit with sealed items, no visit today",
   "launch": [
    "-uifx",
@@ -4285,38 +4285,17 @@
   "expect": "~Watch their table"
  },
  {
-  "id": "state-funding-bizloan",
-  "group": "state",
-  "kind": "state",
-  "name": "Loans, a loan of the business account",
-  "src": "Hub/LoansView.swift:110",
-  "state": "A store save with a loan on the business account: the Loans box says that the business account pays it",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "bizloan",
-   "-uiroute",
-   "loans"
-  ],
-  "steps": [
-   "swipeup:1"
-  ],
-  "wait": 3,
-  "expect": "route:loans"
- },
- {
-  "id": "state-funding-inbox",
+  "id": "state-inbox-rows",
   "group": "state",
   "kind": "state",
   "name": "Inbox, the lease offer, a distributor bill, and a loan payment",
-  "src": "Model/Inbox.swift:336",
+  "src": "Model/Inbox.swift:206",
   "state": "A store save: a lease offer 12 days before the term ends, a bill due in 5 days, and a loan payment due in 2 days",
   "launch": [
    "-uifx",
    "store",
    "-uistate",
-   "fundinginbox",
+   "inboxrows",
    "-uiroute",
    "inbox"
   ],
@@ -4324,949 +4303,7 @@
    "swipeup:2"
   ],
   "wait": 3,
-  "expect": "route:inbox"
- },
- {
-  "id": "state-funding-bills",
-  "group": "state",
-  "kind": "state",
-  "name": "Business, distributor bills with the discount and the late steps",
-  "src": "Hub/BusinessView.swift:347",
-  "state": "A store save, a Preferred account: a bill with the 2% discount, and a bill that is late with interest",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "fundingbills",
-   "-uiroute",
-   "business"
-  ],
-  "steps": [
-   "swipeup:4"
-  ],
-  "wait": 3,
-  "expect": "route:business"
- },
- {
-  "id": "state-funding-secondary-steps",
-  "group": "state",
-  "kind": "state",
-  "name": "Distributor, trade terms with the next step",
-  "src": "Buy/SecondaryTermsViews.swift:26",
-  "state": "A rich save with a seller's permit, 4 paid orders, and 61 days since the first order: prepay, and what net 15 needs",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uistate",
-   "secondarysteps",
-   "-uiroute",
-   "wholesale"
-  ],
-  "wait": 3,
-  "expect": "~6 paid orders"
- },
- {
-  "id": "state-funding-secondary-terms",
-  "group": "state",
-  "kind": "state",
-  "name": "Distributor, net 30 terms with two bills",
-  "src": "Buy/SecondaryTermsViews.swift:38",
-  "state": "A rich save at net 30: the limit, the toggle, a bill with the 2% discount, and a late bill with interest",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uistate",
-   "secondary",
-   "-uiroute",
-   "wholesale"
-  ],
-  "wait": 3,
-  "expect": "~Buy on net terms"
- },
- {
-  "id": "state-funding-secondary-inbox",
-  "group": "state",
-  "kind": "state",
-  "name": "Inbox, secondary wholesaler bills",
-  "src": "Model/Inbox.swift:265",
-  "state": "A rich save with a secondary wholesaler bill on its discount and a late bill: the late bill is a must-answer",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uistate",
-   "secondary",
-   "-uiroute",
-   "inbox"
-  ],
-  "wait": 3,
-  "expect": "route:inbox"
- },
- {
-  "id": "state-funding-tab-box",
-  "group": "state",
-  "kind": "state",
-  "name": "Game shop, the tab",
-  "src": "Buy/ShopTiesViews.swift:83",
-  "state": "A store, the Castle at Friend with a tab of $320 due in 2 days: the Put it on the tab choice, and the Pay the tab button",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "shopties,shoptab",
-   "-uiroute",
-   "shop:castle"
-  ],
-  "steps": [
-   "swipeup:3"
-  ],
-  "wait": 3,
-  "expect": "~Pay the tab"
- },
- {
-  "id": "state-funding-tab-late",
-  "group": "state",
-  "kind": "state",
-  "name": "Game shop, a late tab",
-  "src": "Buy/ShopTiesViews.swift:?",
-  "state": "A store, the Castle with a late tab: the late steps, and the tab closed for 54 more days",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "shopties,shoptablate",
-   "-uiroute",
-   "shop:castle"
-  ],
-  "steps": [
-   "swipeup:2"
-  ],
-  "wait": 3,
-  "expect": "~Put it on the tab"
- },
- {
-  "id": "state-funding-tab-inbox",
-  "group": "state",
-  "kind": "state",
-  "name": "Inbox, a tab at a game shop",
-  "src": "Model/Inbox.swift:314",
-  "state": "A store with a late tab at the Castle: a must-answer in Bills",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "shopties,shoptablate",
-   "-uiroute",
-   "inbox"
-  ],
-  "steps": [
-   "swipeup:2"
-  ],
-  "wait": 3,
-  "expect": "route:inbox"
- },
- {
-  "id": "state-funding-collector-offer",
-  "group": "state",
-  "kind": "state",
-  "name": "Store, Buying, a collector's lot offer",
-  "src": "Hub/StoreGrowthViews.swift:150",
-  "state": "A store save with a lot offer from a private collector at Trusted: the cards, the cut buttons with the yes chance, and Decline",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "collectoroffer",
-   "-uiroute",
-   "cardStore"
-  ],
-  "steps": [
-   "tap:Buying",
-   "swipeup:1"
-  ],
-  "wait": 3,
-  "expect": "~Take the lot at"
- },
- {
-  "id": "state-funding-collector-lot",
-  "group": "state",
-  "kind": "state",
-  "name": "Store, Buying, a collector's lot in the cases",
-  "src": "Hub/StoreGrowthViews.swift:120",
-  "state": "A store save with a lot in the cases and one card sold: the lot line, and the payout that the store owes the collector",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "collectorlot",
-   "-uiroute",
-   "cardStore"
-  ],
-  "steps": [
-   "tap:Buying",
-   "swipeup:1"
-  ],
-  "wait": 3,
-  "expect": "~The store owes"
- },
- {
-  "id": "state-funding-collector-inbox",
-  "group": "state",
-  "kind": "state",
-  "name": "Inbox, a collector's lot",
-  "src": "Model/Inbox.swift:352",
-  "state": "A store save with a lot offer in the Inbox, Your store section",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "collectoroffer",
-   "-uiroute",
-   "inbox"
-  ],
-  "steps": [
-   "swipeup:2"
-  ],
-  "wait": 3,
-  "expect": "route:inbox"
- },
- {
-  "id": "state-funding-contract-offer",
-  "group": "state",
-  "kind": "state",
-  "name": "Business, a supply contract offer",
-  "src": "Hub/ContractsView.swift:19",
-  "state": "A store save with a supply contract offer from the Castle at Trusted: the product, the units, the price, and Sign and Decline",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "contractoffer",
-   "-uiroute",
-   "business"
-  ],
-  "steps": [
-   "swipeup:1"
-  ],
-  "wait": 3,
-  "expect": "~Sign"
- },
- {
-  "id": "state-funding-contract-active",
-  "group": "state",
-  "kind": "state",
-  "name": "Business, supply contracts that run",
-  "src": "Hub/ContractsView.swift:39",
-  "state": "A store save with two contracts: one with a short delivery before and 4 of 6 units in the store, and one for a hot product with Deliver and Break",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "contractactive",
-   "-uiroute",
-   "business"
-  ],
-  "steps": [
-   "swipeup:1"
-  ],
-  "wait": 3,
-  "expect": "~Deliver"
- },
- {
-  "id": "state-funding-contract-inbox",
-  "group": "state",
-  "kind": "state",
-  "name": "Inbox, a delivery and a hot product",
-  "src": "Model/Inbox.swift:369",
-  "state": "A store save with a delivery in 2 days that the stock cannot fill, and a hot product that needs Deliver or Break",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "contractactive",
-   "-uiroute",
-   "inbox"
-  ],
-  "steps": [
-   "swipeup:2"
-  ],
-  "wait": 3,
-  "expect": "route:inbox"
- },
- {
-  "id": "state-funding-bulk-offer",
-  "group": "state",
-  "kind": "state",
-  "name": "Inventory, Bulk, a bulk contract offer",
-  "src": "Hub/ContractsView.swift:66",
-  "state": "A rich save after two sales to the card club: the offer at $35 for each 1,000 cards, with Sign and Decline",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uistate",
-   "bulkoffer",
-   "-uiroute",
-   "inventory:bulk"
-  ],
-  "wait": 3,
-  "expect": "~Sign"
- },
- {
-  "id": "state-funding-bulk-active",
-  "group": "state",
-  "kind": "state",
-  "name": "Inventory, Bulk, a bulk contract that runs",
-  "src": "Hub/ContractsView.swift:83",
-  "state": "A rich save with a signed bulk contract: the next pickup, the cards marked, and Mark all bulk and Clear marks",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uistate",
-   "bulkactive",
-   "-uiroute",
-   "inventory:bulk"
-  ],
-  "wait": 3,
-  "expect": "~Mark all bulk"
- },
- {
-  "id": "state-funding-bulk-group",
-  "group": "state",
-  "kind": "state",
-  "name": "Bulk group, For the bulk buyer",
-  "src": "Inventory/DetailViews.swift:900",
-  "state": "A rich save with a signed bulk contract: the group page has a For the bulk buyer switch",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uistate",
-   "bulkactive",
-   "-uiroute",
-   "bulk"
-  ],
-  "wait": 3,
-  "expect": "~For the bulk buyer"
- },
- {
-  "id": "state-funding-overstock-offer",
-  "group": "state",
-  "kind": "state",
-  "name": "Business, the overstock buyer's offer",
-  "src": "Hub/ContractsView.swift:109",
-  "state": "A store save with dead stock and an offer: the items, the market value, and the three choices with the pay for each",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "liquidatoroffer",
-   "-uiroute",
-   "business"
-  ],
-  "steps": [
-   "swipeup:1"
-  ],
-  "wait": 3,
-  "expect": "~Decline"
- },
- {
-  "id": "state-funding-overstock-pay",
-  "group": "state",
-  "kind": "state",
-  "name": "Business, the overstock pay on its way",
-  "src": "Hub/ContractsView.swift:121",
-  "state": "A store save after a pickup: the liquidator pays $640 in 4 days",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "liquidatorpay",
-   "-uiroute",
-   "business"
-  ],
-  "steps": [
-   "swipeup:1"
-  ],
-  "wait": 3,
-  "expect": "~The liquidator pays"
- },
- {
-  "id": "state-funding-plug-open",
-  "group": "state",
-  "kind": "state",
-  "name": "Gray market, the front button",
-  "src": "Buy/PlugViews.swift:98",
-  "state": "A rich save with the plug after 6 clean orders and no open front: each offer has Prepay and Take it on a front",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uistate",
-   "plugfrontopen",
-   "-uiroute",
-   "wholesale"
-  ],
-  "steps": [
-   "swipeup:6"
-  ],
-  "wait": 3,
-  "expect": "~Take it on a front"
- },
- {
-  "id": "state-funding-plug-front",
-  "group": "state",
-  "kind": "state",
-  "name": "Gray market, a front that is due",
-  "src": "Buy/PlugViews.swift:?",
-  "state": "A rich save with the plug after 6 clean orders: the Front rule, and a fronted order with the debt and its due day",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uistate",
-   "plugfront",
-   "-uiroute",
-   "wholesale"
-  ],
-  "steps": [
-   "swipeup:9"
-  ],
-  "wait": 3,
-  "expect": "~Fronted"
- },
- {
-  "id": "state-funding-plug-miss",
-  "group": "state",
-  "kind": "state",
-  "name": "Gray market, the plug gone after a miss",
-  "src": "Buy/PlugViews.swift:52",
-  "state": "A rich save after a missed front: the plug is gone, and the debt stays with a Pay button",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uistate",
-   "plugfrontmiss",
-   "-uiroute",
-   "wholesale"
-  ],
-  "steps": [
-   "swipeup:9"
-  ],
-  "wait": 3,
-  "expect": "~You owe"
- },
- {
-  "id": "state-funding-plug-inbox",
-  "group": "state",
-  "kind": "state",
-  "name": "Inbox, a plug front",
-  "src": "Model/Inbox.swift:287",
-  "state": "A rich save with a front due in 5 days: a row in Bills",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uistate",
-   "plugfront",
-   "-uiroute",
-   "inbox"
-  ],
-  "steps": [
-   "swipeup:3"
-  ],
-  "wait": 3,
-  "expect": "~Plug front"
- },
- {
-  "id": "state-funding-renew",
-  "group": "state",
-  "kind": "state",
-  "name": "Store, the lease offer with Renew 24",
-  "src": "Hub/CardStoreView.swift:1011",
-  "state": "A store save with the landlord's offer in the last days of the term: Accept, Renew 24, Negotiate, Leave",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "offer",
-   "-uiroute",
-   "cardStore"
-  ],
-  "wait": 3,
-  "expect": "route:cardStore"
- },
- {
-  "id": "state-funding-relief",
-  "group": "state",
-  "kind": "state",
-  "name": "Store, the rent relief button",
-  "src": "Hub/CardStoreView.swift:345",
-  "state": "A store save two days before the rent, with a business account that is short",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "reliefshort",
-   "-uiroute",
-   "cardStore"
-  ],
-  "wait": 3,
-  "expect": "route:cardStore"
- },
- {
-  "id": "state-funding-family-box",
-  "group": "state",
-  "kind": "state",
-  "name": "Loans, the Family box",
-  "src": "Hub/LoansView.swift:37",
-  "state": "A rich save with no family loan: the relative by name, the terms, the amount stepper, and Ask",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uiroute",
-   "loans"
-  ],
-  "steps": [
-   "swipeup:1"
-  ],
-  "wait": 3,
-  "expect": "route:loans"
- },
- {
-  "id": "state-funding-family-loan",
-  "group": "state",
-  "kind": "state",
-  "name": "Loans, a family loan with a call-back",
-  "src": "Hub/LoansView.swift:162",
-  "state": "A rich save with a family loan of $2,000 that the relative called back: Pay $100, Pay $500, Pay off",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uistate",
-   "familyloan",
-   "-uiroute",
-   "loans"
-  ],
-  "steps": [
-   "swipeup:1"
-  ],
-  "wait": 3,
-  "expect": "route:loans"
- },
- {
-  "id": "state-funding-advance-offer",
-  "group": "state",
-  "kind": "state",
-  "name": "Business, the revenue advance offer",
-  "src": "Hub/BusinessView.swift:478",
-  "state": "A store save with 28 days of store sales: the offer from the card processor with the fee, the total, the holdback, and the APR",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "advanceoffer",
-   "-uiroute",
-   "business"
-  ],
-  "steps": [
-   "swipeup:1"
-  ],
-  "wait": 3,
-  "expect": "route:business"
- },
- {
-  "id": "state-funding-advance-open",
-  "group": "state",
-  "kind": "state",
-  "name": "Business, an open revenue advance",
-  "src": "Hub/BusinessView.swift:512",
-  "state": "A store save with a $12,000 advance open: what is left, the holdback, the minimum, Pay and Pay off",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "advanceopen",
-   "-uiroute",
-   "business"
-  ],
-  "steps": [
-   "swipeup:1"
-  ],
-  "wait": 3,
-  "expect": "route:business"
- },
- {
-  "id": "state-funding-community-box",
-  "group": "state",
-  "kind": "state",
-  "name": "Loans, the community loan form",
-  "src": "Hub/LoansView.swift:232",
-  "state": "A rich save: the amount, the term, the lenders needed and the lenders you have, and the risk",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uiroute",
-   "loans"
-  ],
-  "steps": [
-   "swipeup:2"
-  ],
-  "wait": 3,
-  "expect": "route:loans"
- },
- {
-  "id": "state-funding-community-round",
-  "group": "state",
-  "kind": "state",
-  "name": "Loans, a community round that is open",
-  "src": "Hub/LoansView.swift:204",
-  "state": "A rich save with a private round open: 4 of 17 lenders joined",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uistate",
-   "communityround",
-   "-uiroute",
-   "loans"
-  ],
-  "steps": [
-   "swipeup:2"
-  ],
-  "wait": 3,
-  "expect": "route:loans"
- },
- {
-  "id": "state-funding-community-default",
-  "group": "state",
-  "kind": "state",
-  "name": "Loans, a community loan in default",
-  "src": "Hub/LoansView.swift:155",
-  "state": "A rich save with a community loan in default: no due day, no more community loans",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uistate",
-   "communitydefault",
-   "-uiroute",
-   "loans"
-  ],
-  "steps": [
-   "swipeup:1"
-  ],
-  "wait": 3,
-  "expect": "route:loans"
- },
- {
-  "id": "state-funding-partners-offers",
-  "group": "state",
-  "kind": "state",
-  "name": "Business, partner offers",
-  "src": "Hub/BusinessView.swift:567",
-  "state": "A store save with two offers for a share of the store: a silent partner and an active partner, with Accept and Decline",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "partnersoffer",
-   "-uiroute",
-   "business"
-  ],
-  "steps": [
-   "swipeup:1"
-  ],
-  "wait": 3,
-  "expect": "route:business"
- },
- {
-  "id": "state-funding-partners-signed",
-  "group": "state",
-  "kind": "state",
-  "name": "Business, partners with an ask",
-  "src": "Hub/BusinessView.swift:598",
-  "state": "A store save with the lease investor, a silent partner, and an active partner with trust and an ask: Accept, Decline, Buy out",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "partnerssigned",
-   "-uiroute",
-   "business"
-  ],
-  "steps": [
-   "swipeup:1"
-  ],
-  "wait": 3,
-  "expect": "route:business"
- },
- {
-  "id": "state-funding-partners-out",
-  "group": "state",
-  "kind": "state",
-  "name": "Business, a partner who wants out",
-  "src": "Hub/BusinessView.swift:593",
-  "state": "A store save with an active partner at trust 0: the buyout is due in 40 days",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "partnersout",
-   "-uiroute",
-   "business"
-  ],
-  "steps": [
-   "swipeup:1"
-  ],
-  "wait": 3,
-  "expect": "route:business"
- },
- {
-  "id": "state-funding-partners-inbox",
-  "group": "state",
-  "kind": "state",
-  "name": "Inbox, partner offers and an ask",
-  "src": "Model/Inbox.swift:401",
-  "state": "A store save with an active partner's ask and two offers in the Inbox",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "partnerssigned,partnersoffer",
-   "-uiroute",
-   "inbox"
-  ],
-  "steps": [
-   "swipeup:2"
-  ],
-  "wait": 3,
-  "expect": "route:inbox"
- },
- {
-  "id": "state-funding-micro-apply",
-  "group": "state",
-  "kind": "state",
-  "name": "Loans, the microloan form",
-  "src": "Hub/BigLoansView.swift:70",
-  "state": "A rich save with a seller's permit and a score of 720: what the fund offers, the limit, the decision time, and Apply",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uistate",
-   "microapply",
-   "-uiroute",
-   "loans"
-  ],
-  "steps": [
-   "swipeup:1"
-  ],
-  "wait": 3,
-  "expect": "route:loans"
- },
- {
-  "id": "state-funding-micro-offer",
-  "group": "state",
-  "kind": "state",
-  "name": "Loans, a microloan offer to sign",
-  "src": "Hub/BigLoansView.swift:136",
-  "state": "A rich save with a microloan offer: the amount, the term, the payment, the rate, the lien, and Sign",
-  "launch": [
-   "-uifx",
-   "rich",
-   "-uistate",
-   "microoffer",
-   "-uiroute",
-   "loans"
-  ],
-  "steps": [
-   "swipeup:1"
-  ],
-  "wait": 3,
-  "expect": "route:loans"
- },
- {
-  "id": "state-funding-sba-gaps",
-  "group": "state",
-  "kind": "state",
-  "name": "Loans, the SBA checklist with gaps",
-  "src": "Hub/BigLoansView.swift:44",
-  "state": "A store save with no history: each SBA requirement with a check mark or the gap",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uiroute",
-   "loans"
-  ],
-  "steps": [
-   "swipeup:2"
-  ],
-  "wait": 3,
-  "expect": "route:loans"
- },
- {
-  "id": "state-funding-sba-apply",
-  "group": "state",
-  "kind": "state",
-  "name": "Loans, the SBA form",
-  "src": "Hub/BigLoansView.swift:60",
-  "state": "A store save with 12 month-end reviews: every requirement met, the use, the limit, and Apply",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "sbaapply",
-   "-uiroute",
-   "loans"
-  ],
-  "steps": [
-   "swipeup:2"
-  ],
-  "wait": 3,
-  "expect": "route:loans"
- },
- {
-  "id": "state-funding-sba-offer",
-  "group": "state",
-  "kind": "state",
-  "name": "Loans, an SBA offer to sign",
-  "src": "Hub/BigLoansView.swift:124",
-  "state": "A store save with an SBA offer: the amount, the term, the payment, the rate, the guaranty fee, the lien, and Sign",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "sbaoffer",
-   "-uiroute",
-   "loans"
-  ],
-  "steps": [
-   "swipeup:1"
-  ],
-  "wait": 3,
-  "expect": "route:loans"
- },
- {
-  "id": "state-funding-sba-loan",
-  "group": "state",
-  "kind": "state",
-  "name": "Loans, an SBA loan with two missed payments",
-  "src": "Hub/LoansView.swift:113",
-  "state": "A store save with an SBA loan of the business account: the use, the fee, the lien, the guarantee, and 2 missed payments in a row",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "sbaloan",
-   "-uiroute",
-   "loans"
-  ],
-  "steps": [
-   "swipeup:1"
-  ],
-  "wait": 3,
-  "expect": "route:loans"
- },
- {
-  "id": "state-funding-sba-inbox",
-  "group": "state",
-  "kind": "state",
-  "name": "Inbox, an SBA offer and a missed payment",
-  "src": "Model/Inbox.swift:193",
-  "state": "A store save with an SBA offer and an SBA loan with two missed payments: the default step",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "sbaoffer,sbaloan",
-   "-uiroute",
-   "inbox"
-  ],
-  "steps": [
-   "swipeup:3",
-   "swipedown:1"
-  ],
-  "wait": 3,
-  "expect": "route:inbox"
- },
- {
-  "id": "state-funding-move-options",
-  "group": "state",
-  "kind": "state",
-  "name": "Store, Setup, Move the store",
-  "src": "Hub/StoreMoveView.swift:3",
-  "state": "A store save with $40,000 in the business account: the term, each other location with its rent, build-out, traffic, and the whole cost",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "movecash",
-   "-uiroute",
-   "cardStore"
-  ],
-  "steps": [
-   "tap:Setup",
-   "swipeup:4"
-  ],
-  "wait": 3,
-  "expect": "route:cardStore"
- },
- {
-  "id": "state-funding-move-takeover",
-  "group": "state",
-  "kind": "state",
-  "name": "Store, Setup, a lease takeover",
-  "src": "Hub/StoreMoveView.swift:20",
-  "state": "A store save with a closed rival shop: its space at the mall with key money, half the build-out, and rent 10% lower",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "movecash,movetakeover",
-   "-uiroute",
-   "cardStore"
-  ],
-  "steps": [
-   "tap:Setup",
-   "swipeup:4"
-  ],
-  "wait": 3,
-  "expect": "route:cardStore"
- },
- {
-  "id": "state-funding-move-building",
-  "group": "state",
-  "kind": "state",
-  "name": "Store, after a move",
-  "src": "Hub/CardStoreView.swift:49",
-  "state": "A store save that moved: the BUILDING tag, the opening tasks, and the new lease",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "movecash,moved",
-   "-uiroute",
-   "cardStore"
-  ],
-  "steps": [
-   "tap:Today"
-  ],
-  "wait": 3,
-  "expect": "route:cardStore"
- },
- {
-  "id": "state-funding-move-inbox",
-  "group": "state",
-  "kind": "state",
-  "name": "Inbox, a move and a takeover",
-  "src": "Model/Inbox.swift:341",
-  "state": "A store save with a takeover offer, and a store that moved with its build-out under way",
-  "launch": [
-   "-uifx",
-   "store",
-   "-uistate",
-   "movecash,movetakeover,moved",
-   "-uiroute",
-   "inbox"
-  ],
-  "steps": [
-   "swipeup:3",
-   "swipedown:1"
-  ],
-  "wait": 3,
-  "expect": "route:inbox"
+  "expect": "~Lease offer"
  },
  {
   "id": "large-wallet",

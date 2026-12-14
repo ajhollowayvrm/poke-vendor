@@ -416,181 +416,10 @@ state("state-messages-contacts", "Messages with a favor, a found card, and a lot
 state("state-show-watch-table", "Show vendor table with a Watch their table favor", "Show/ShowVendorStage.swift", "Watch their table",
       "A regional show, one dealer table, and a favor to watch it", ["-uifx", "rich", "-uishow", "vendorfavor"], wait=4)
 
-# --- Business funding (docs/proposals/business-funding.md) ---
-state("state-funding-bizloan", "Loans, a loan of the business account", "Hub/LoansView.swift", "Paid from the business account",
-      "A store save with a loan on the business account: the Loans box says that the business account pays it",
-      ["-uifx", "store", "-uistate", "bizloan", "-uiroute", "loans"], steps=["swipeup:1"], wait=3)
-
-state("state-funding-inbox", "Inbox, the lease offer, a distributor bill, and a loan payment", "Model/Inbox.swift", "lease-offer",
+# --- Inbox rows for the lease offer, a distributor bill, and a loan payment (docs/69-ui-audit.md) ---
+state("state-inbox-rows", "Inbox, the lease offer, a distributor bill, and a loan payment", "Model/Inbox.swift", "lease-offer",
       "A store save: a lease offer 12 days before the term ends, a bill due in 5 days, and a loan payment due in 2 days",
-      ["-uifx", "store", "-uistate", "fundinginbox", "-uiroute", "inbox"], steps=["swipeup:2"], wait=3)
-
-state("state-funding-bills", "Business, distributor bills with the discount and the late steps", "Hub/BusinessView.swift", "billStatus",
-      "A store save, a Preferred account: a bill with the 2% discount, and a bill that is late with interest",
-      ["-uifx", "store", "-uistate", "fundingbills", "-uiroute", "business"], steps=["swipeup:4"], wait=3)
-
-state("state-funding-secondary-steps", "Distributor, trade terms with the next step", "Buy/SecondaryTermsViews.swift", "needs:",
-      "A rich save with a seller's permit, 4 paid orders, and 61 days since the first order: prepay, and what net 15 needs",
-      ["-uifx", "rich", "-uistate", "secondarysteps", "-uiroute", "wholesale"], wait=3)
-
-state("state-funding-secondary-terms", "Distributor, net 30 terms with two bills", "Buy/SecondaryTermsViews.swift", "Buy on net terms",
-      "A rich save at net 30: the limit, the toggle, a bill with the 2% discount, and a late bill with interest",
-      ["-uifx", "rich", "-uistate", "secondary", "-uiroute", "wholesale"], wait=3)
-
-state("state-funding-secondary-inbox", "Inbox, secondary wholesaler bills", "Model/Inbox.swift", "Late \\(p.supplier) bill",
-      "A rich save with a secondary wholesaler bill on its discount and a late bill: the late bill is a must-answer",
-      ["-uifx", "rich", "-uistate", "secondary", "-uiroute", "inbox"], wait=3)
-
-state("state-funding-tab-box", "Game shop, the tab", "Buy/ShopTiesViews.swift", "Pay the tab",
-      "A store, the Castle at Friend with a tab of $320 due in 2 days: the Put it on the tab choice, and the Pay the tab button",
-      ["-uifx", "store", "-uistate", "shopties,shoptab", "-uiroute", "shop:castle"], steps=["swipeup:3"], wait=3)
-
-state("state-funding-tab-late", "Game shop, a late tab", "Buy/ShopTiesViews.swift", "closed your tab",
-      "A store, the Castle with a late tab: the late steps, and the tab closed for 54 more days",
-      ["-uifx", "store", "-uistate", "shopties,shoptablate", "-uiroute", "shop:castle"], steps=["swipeup:2"], wait=3)
-
-state("state-funding-tab-inbox", "Inbox, a tab at a game shop", "Model/Inbox.swift", "Late tab",
-      "A store with a late tab at the Castle: a must-answer in Bills",
-      ["-uifx", "store", "-uistate", "shopties,shoptablate", "-uiroute", "inbox"], steps=["swipeup:2"], wait=3)
-
-state("state-funding-collector-offer", "Store, Buying, a collector's lot offer", "Hub/StoreGrowthViews.swift", "Take the lot at",
-      "A store save with a lot offer from a private collector at Trusted: the cards, the cut buttons with the yes chance, and Decline",
-      ["-uifx", "store", "-uistate", "collectoroffer", "-uiroute", "cardStore"], steps=["tap:Buying", "swipeup:1"], wait=3)
-
-state("state-funding-collector-lot", "Store, Buying, a collector's lot in the cases", "Hub/StoreGrowthViews.swift", "The store owes",
-      "A store save with a lot in the cases and one card sold: the lot line, and the payout that the store owes the collector",
-      ["-uifx", "store", "-uistate", "collectorlot", "-uiroute", "cardStore"], steps=["tap:Buying", "swipeup:1"], wait=3)
-
-state("state-funding-collector-inbox", "Inbox, a collector's lot", "Model/Inbox.swift", "collector-offer",
-      "A store save with a lot offer in the Inbox, Your store section",
-      ["-uifx", "store", "-uistate", "collectoroffer", "-uiroute", "inbox"], steps=["swipeup:2"], wait=3)
-
-state("state-funding-contract-offer", "Business, a supply contract offer", "Hub/ContractsView.swift", "offers a contract",
-      "A store save with a supply contract offer from the Castle at Trusted: the product, the units, the price, and Sign and Decline",
-      ["-uifx", "store", "-uistate", "contractoffer", "-uiroute", "business"], steps=["swipeup:1"], wait=3)
-
-state("state-funding-contract-active", "Business, supply contracts that run", "Hub/ContractsView.swift", "Break",
-      "A store save with two contracts: one with a short delivery before and 4 of 6 units in the store, and one for a hot product with Deliver and Break",
-      ["-uifx", "store", "-uistate", "contractactive", "-uiroute", "business"], steps=["swipeup:1"], wait=3)
-
-state("state-funding-contract-inbox", "Inbox, a delivery and a hot product", "Model/Inbox.swift", "contract-hot-",
-      "A store save with a delivery in 2 days that the stock cannot fill, and a hot product that needs Deliver or Break",
-      ["-uifx", "store", "-uistate", "contractactive", "-uiroute", "inbox"], steps=["swipeup:2"], wait=3)
-
-state("state-funding-bulk-offer", "Inventory, Bulk, a bulk contract offer", "Hub/ContractsView.swift", "Bulk contract",
-      "A rich save after two sales to the card club: the offer at $35 for each 1,000 cards, with Sign and Decline",
-      ["-uifx", "rich", "-uistate", "bulkoffer", "-uiroute", "inventory:bulk"], wait=3)
-
-state("state-funding-bulk-active", "Inventory, Bulk, a bulk contract that runs", "Hub/ContractsView.swift", "Mark all bulk",
-      "A rich save with a signed bulk contract: the next pickup, the cards marked, and Mark all bulk and Clear marks",
-      ["-uifx", "rich", "-uistate", "bulkactive", "-uiroute", "inventory:bulk"], wait=3)
-
-state("state-funding-bulk-group", "Bulk group, For the bulk buyer", "Inventory/DetailViews.swift", "For the bulk buyer",
-      "A rich save with a signed bulk contract: the group page has a For the bulk buyer switch",
-      ["-uifx", "rich", "-uistate", "bulkactive", "-uiroute", "bulk"], wait=3)
-
-state("state-funding-overstock-offer", "Business, the overstock buyer's offer", "Hub/ContractsView.swift", "A liquidator wants your dead stock",
-      "A store save with dead stock and an offer: the items, the market value, and the three choices with the pay for each",
-      ["-uifx", "store", "-uistate", "liquidatoroffer", "-uiroute", "business"], steps=["swipeup:1"], wait=3)
-
-state("state-funding-overstock-pay", "Business, the overstock pay on its way", "Hub/ContractsView.swift", "The liquidator pays",
-      "A store save after a pickup: the liquidator pays $640 in 4 days",
-      ["-uifx", "store", "-uistate", "liquidatorpay", "-uiroute", "business"], steps=["swipeup:1"], wait=3)
-
-state("state-funding-plug-open", "Gray market, the front button", "Buy/PlugViews.swift", "Take it on a front",
-      "A rich save with the plug after 6 clean orders and no open front: each offer has Prepay and Take it on a front",
-      ["-uifx", "rich", "-uistate", "plugfrontopen", "-uiroute", "wholesale"], steps=["swipeup:6"], wait=3)
-
-state("state-funding-plug-front", "Gray market, a front that is due", "Buy/PlugViews.swift", "Pay by day",
-      "A rich save with the plug after 6 clean orders: the Front rule, and a fronted order with the debt and its due day",
-      ["-uifx", "rich", "-uistate", "plugfront", "-uiroute", "wholesale"], steps=["swipeup:9"], wait=3)
-
-state("state-funding-plug-miss", "Gray market, the plug gone after a miss", "Buy/PlugViews.swift", "The plug is gone",
-      "A rich save after a missed front: the plug is gone, and the debt stays with a Pay button",
-      ["-uifx", "rich", "-uistate", "plugfrontmiss", "-uiroute", "wholesale"], steps=["swipeup:9"], wait=3)
-
-state("state-funding-plug-inbox", "Inbox, a plug front", "Model/Inbox.swift", "Plug front",
-      "A rich save with a front due in 5 days: a row in Bills",
-      ["-uifx", "rich", "-uistate", "plugfront", "-uiroute", "inbox"], steps=["swipeup:3"], wait=3)
-
-state("state-funding-renew", "Store, the lease offer with Renew 24", "Hub/CardStoreView.swift", "Renew for \\(Balance.leaseRenewLongPeriods) periods",
-      "A store save with the landlord's offer in the last days of the term: Accept, Renew 24, Negotiate, Leave",
-      ["-uifx", "store", "-uistate", "offer", "-uiroute", "cardStore"], wait=3)
-state("state-funding-relief", "Store, the rent relief button", "Hub/CardStoreView.swift", "Ask the landlord for relief",
-      "A store save two days before the rent, with a business account that is short",
-      ["-uifx", "store", "-uistate", "reliefshort", "-uiroute", "cardStore"], wait=3)
-
-state("state-funding-family-box", "Loans, the Family box", "Hub/LoansView.swift", "familyBox",
-      "A rich save with no family loan: the relative by name, the terms, the amount stepper, and Ask",
-      ["-uifx", "rich", "-uiroute", "loans"], steps=["swipeup:1"], wait=3)
-state("state-funding-family-loan", "Loans, a family loan with a call-back", "Hub/LoansView.swift", "pay any amount",
-      "A rich save with a family loan of $2,000 that the relative called back: Pay $100, Pay $500, Pay off",
-      ["-uifx", "rich", "-uistate", "familyloan", "-uiroute", "loans"], steps=["swipeup:1"], wait=3)
-
-state("state-funding-advance-offer", "Business, the revenue advance offer", "Hub/BusinessView.swift", "struct AdvanceBox",
-      "A store save with 28 days of store sales: the offer from the card processor with the fee, the total, the holdback, and the APR",
-      ["-uifx", "store", "-uistate", "advanceoffer", "-uiroute", "business"], steps=["swipeup:1"], wait=3)
-state("state-funding-advance-open", "Business, an open revenue advance", "Hub/BusinessView.swift", "Paying early does not lower the total",
-      "A store save with a $12,000 advance open: what is left, the holdback, the minimum, Pay and Pay off",
-      ["-uifx", "store", "-uistate", "advanceopen", "-uiroute", "business"], steps=["swipeup:1"], wait=3)
-
-state("state-funding-community-box", "Loans, the community loan form", "Hub/LoansView.swift", "Start the private round",
-      "A rich save: the amount, the term, the lenders needed and the lenders you have, and the risk",
-      ["-uifx", "rich", "-uiroute", "loans"], steps=["swipeup:2"], wait=3)
-state("state-funding-community-round", "Loans, a community round that is open", "Hub/LoansView.swift", "lenders joined",
-      "A rich save with a private round open: 4 of 17 lenders joined",
-      ["-uifx", "rich", "-uistate", "communityround", "-uiroute", "loans"], steps=["swipeup:2"], wait=3)
-state("state-funding-community-default", "Loans, a community loan in default", "Hub/LoansView.swift", "In default",
-      "A rich save with a community loan in default: no due day, no more community loans",
-      ["-uifx", "rich", "-uistate", "communitydefault", "-uiroute", "loans"], steps=["swipeup:1"], wait=3)
-
-state("state-funding-partners-offers", "Business, partner offers", "Hub/BusinessView.swift", "Look for a partner",
-      "A store save with two offers for a share of the store: a silent partner and an active partner, with Accept and Decline",
-      ["-uifx", "store", "-uistate", "partnersoffer", "-uiroute", "business"], steps=["swipeup:1"], wait=3)
-state("state-funding-partners-signed", "Business, partners with an ask", "Hub/BusinessView.swift", "Buy out",
-      "A store save with the lease investor, a silent partner, and an active partner with trust and an ask: Accept, Decline, Buy out",
-      ["-uifx", "store", "-uistate", "partnerssigned", "-uiroute", "business"], steps=["swipeup:1"], wait=3)
-state("state-funding-partners-out", "Business, a partner who wants out", "Hub/BusinessView.swift", "Wants out",
-      "A store save with an active partner at trust 0: the buyout is due in 40 days",
-      ["-uifx", "store", "-uistate", "partnersout", "-uiroute", "business"], steps=["swipeup:1"], wait=3)
-state("state-funding-partners-inbox", "Inbox, partner offers and an ask", "Model/Inbox.swift", "partner-ask-",
-      "A store save with an active partner's ask and two offers in the Inbox",
-      ["-uifx", "store", "-uistate", "partnerssigned,partnersoffer", "-uiroute", "inbox"], steps=["swipeup:2"], wait=3)
-
-state("state-funding-micro-apply", "Loans, the microloan form", "Hub/BigLoansView.swift", "Button(\"Apply\")",
-      "A rich save with a seller's permit and a score of 720: what the fund offers, the limit, the decision time, and Apply",
-      ["-uifx", "rich", "-uistate", "microapply", "-uiroute", "loans"], steps=["swipeup:1"], wait=3)
-state("state-funding-micro-offer", "Loans, a microloan offer to sign", "Hub/BigLoansView.swift", "Turn it down",
-      "A rich save with a microloan offer: the amount, the term, the payment, the rate, the lien, and Sign",
-      ["-uifx", "rich", "-uistate", "microoffer", "-uiroute", "loans"], steps=["swipeup:1"], wait=3)
-state("state-funding-sba-gaps", "Loans, the SBA checklist with gaps", "Hub/BigLoansView.swift", "store.sbaRequirements",
-      "A store save with no history: each SBA requirement with a check mark or the gap",
-      ["-uifx", "store", "-uiroute", "loans"], steps=["swipeup:2"], wait=3)
-state("state-funding-sba-apply", "Loans, the SBA form", "Hub/BigLoansView.swift", "LoanUse.allCases",
-      "A store save with 12 month-end reviews: every requirement met, the use, the limit, and Apply",
-      ["-uifx", "store", "-uistate", "sbaapply", "-uiroute", "loans"], steps=["swipeup:2"], wait=3)
-state("state-funding-sba-offer", "Loans, an SBA offer to sign", "Hub/BigLoansView.swift", "guaranty fee is",
-      "A store save with an SBA offer: the amount, the term, the payment, the rate, the guaranty fee, the lien, and Sign",
-      ["-uifx", "store", "-uistate", "sbaoffer", "-uiroute", "loans"], steps=["swipeup:1"], wait=3)
-state("state-funding-sba-loan", "Loans, an SBA loan with two missed payments", "Hub/LoansView.swift", "bigLoanNote",
-      "A store save with an SBA loan of the business account: the use, the fee, the lien, the guarantee, and 2 missed payments in a row",
-      ["-uifx", "store", "-uistate", "sbaloan", "-uiroute", "loans"], steps=["swipeup:1"], wait=3)
-state("state-funding-sba-inbox", "Inbox, an SBA offer and a missed payment", "Model/Inbox.swift", "Missed \\(loan.kind",
-      "A store save with an SBA offer and an SBA loan with two missed payments: the default step",
-      ["-uifx", "store", "-uistate", "sbaoffer,sbaloan", "-uiroute", "inbox"], steps=["swipeup:3", "swipedown:1"], wait=3)
-
-state("state-funding-move-options", "Store, Setup, Move the store", "Hub/StoreMoveView.swift", "Move the store",
-      "A store save with $40,000 in the business account: the term, each other location with its rent, build-out, traffic, and the whole cost",
-      ["-uifx", "store", "-uistate", "movecash", "-uiroute", "cardStore"], steps=["tap:Setup", "swipeup:4"], wait=3)
-state("state-funding-move-takeover", "Store, Setup, a lease takeover", "Hub/StoreMoveView.swift", "Lease takeover until",
-      "A store save with a closed rival shop: its space at the mall with key money, half the build-out, and rent 10% lower",
-      ["-uifx", "store", "-uistate", "movecash,movetakeover", "-uiroute", "cardStore"], steps=["tap:Setup", "swipeup:4"], wait=3)
-state("state-funding-move-building", "Store, after a move", "Hub/CardStoreView.swift", "storeHeader",
-      "A store save that moved: the BUILDING tag, the opening tasks, and the new lease",
-      ["-uifx", "store", "-uistate", "movecash,moved", "-uiroute", "cardStore"], steps=["tap:Today"], wait=3)
-state("state-funding-move-inbox", "Inbox, a move and a takeover", "Model/Inbox.swift", "takeover",
-      "A store save with a takeover offer, and a store that moved with its build-out under way",
-      ["-uifx", "store", "-uistate", "movecash,movetakeover,moved", "-uiroute", "inbox"], steps=["swipeup:3", "swipedown:1"], wait=3)
+      ["-uifx", "store", "-uistate", "inboxrows", "-uiroute", "inbox"], steps=["swipeup:2"], wait=3)
 
 # --- Large text pass (accessibility L) ---
 for n in ["wallet", "social", "buy", "settings", "go", "calendar", "job", "upgrades", "bank", "car", "market", "messages", "inbox"]:
@@ -629,7 +458,8 @@ EXPECT = {
     "state-stream-pick-auction": "Auction", "state-stream-pick-buynow": "Buy now", "state-stream-ended": "Stream over",
     "overlay-report-reveal": "~Good morning", "overlay-report-milestones": "~Good morning", "overlay-night": "~Day ",
     "overlay-receipt": "~YOU GOT", "overlay-receipt-loss": "~YOU GOT",
-    "state-funding-bizloan": "route:loans", "state-funding-plug-open": "~Take it on a front", "state-funding-plug-front": "~Fronted", "state-funding-plug-miss": "~You owe", "state-funding-plug-inbox": "~Plug front", "state-funding-overstock-offer": "~Decline", "state-funding-overstock-pay": "~The liquidator pays", "state-funding-bulk-offer": "~Sign", "state-funding-bulk-active": "~Mark all bulk", "state-funding-bulk-group": "~For the bulk buyer", "state-funding-contract-offer": "~Sign", "state-funding-contract-active": "~Deliver", "state-funding-contract-inbox": "route:inbox", "state-funding-collector-offer": "~Take the lot at", "state-funding-collector-lot": "~The store owes", "state-funding-collector-inbox": "route:inbox", "state-funding-tab-box": "~Pay the tab", "state-funding-tab-late": "~Put it on the tab", "state-funding-tab-inbox": "route:inbox", "state-funding-secondary-steps": "~6 paid orders", "state-funding-secondary-terms": "~Buy on net terms", "state-funding-secondary-inbox": "route:inbox", "state-funding-inbox": "route:inbox", "state-funding-bills": "route:business", "state-funding-renew": "route:cardStore", "state-funding-family-box": "route:loans", "state-funding-family-loan": "route:loans", "state-funding-advance-offer": "route:business", "state-funding-partners-offers": "route:business", "state-funding-partners-signed": "route:business", "state-funding-partners-out": "route:business", "state-funding-partners-inbox": "route:inbox", "state-funding-community-box": "route:loans", "state-funding-micro-apply": "route:loans", "state-funding-micro-offer": "route:loans", "state-funding-sba-gaps": "route:loans", "state-funding-sba-apply": "route:loans", "state-funding-sba-offer": "route:loans", "state-funding-sba-loan": "route:loans", "state-funding-sba-inbox": "route:inbox", "state-funding-move-options": "route:cardStore", "state-funding-move-takeover": "route:cardStore", "state-funding-move-building": "route:cardStore", "state-funding-move-inbox": "route:inbox", "state-funding-community-round": "route:loans", "state-funding-community-default": "route:loans", "state-funding-advance-open": "route:business", "state-funding-relief": "route:cardStore", "state-contacts-top": "route:contacts", "state-contacts-favors": "route:contacts", "state-contacts-book": "route:contacts",
+    "state-contacts-top": "route:contacts", "state-contacts-favors": "route:contacts", "state-contacts-book": "route:contacts",
+    "state-inbox-rows": "~Lease offer",
     "state-messages-contacts": "route:messages", "state-show-watch-table": "~Watch their table",
 }
 SKIP_IDS = {}

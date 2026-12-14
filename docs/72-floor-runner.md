@@ -54,4 +54,3 @@ card you have in a single day even from the backroom."
 - Walker recipes: `state-floor-runner-shelves`, `state-floor-runner-upgrade`, `state-floor-runner-report`, and
   `state-floor-runner-day`. Fixtures: `-uistate floorrunner`, `floorrunnerbuy`, `floorrunnerreport`, `floorrunnerday`.
 - Not built: the runner does not move slabs, and it does not open cases.
-- Collector lots (docs/proposals/business-funding.md, phase 13): a card of a collector's lot is not in `data.raw`. It uses a card slot (`storeCardsUsed`), so the runner has less room, and the runner never moves it. A test checks this (`fundingCollector`).

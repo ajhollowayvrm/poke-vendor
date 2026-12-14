@@ -17,7 +17,7 @@ the store close, the End Day order, and the category of a few entries.
 | Can a sale reversal (a chargeback, a refund for a fake) go on the credit card? | **Never.** It comes out of the account that took the sale. This matches docs/51. |
 | Personal buys on the business purchase card | **Book an owner's draw.** The personal part is a draw from the business. Its interest is personal interest and does not lower tax. |
 | The month-end net (from docs/proposals/business-funding.md, choice 1.6) | **Take off the cost of goods.** |
-| Stock bought with the shop tab, the distributor, or the business card goes to the player's own inventory, and the business pays (asked 2026-12-13, after the funding review) | **Keep it.** The player and the store share one inventory, and the player picks what goes to the store. It is not an owner's draw. |
+| Stock bought with the distributor or the business card goes to the player's own inventory, and the business pays (asked 2026-12-13, after the funding review; the shop tab it named is removed) | **Keep it.** The player and the store share one inventory, and the player picks what goes to the store. It is not an owner's draw. |
 
 ## Group A. Money that is made, lost, or taxed wrong
 
@@ -75,7 +75,7 @@ settlement, card utilization, the case split, and the lot cost split.
 
 ## The fix order
 
-1. **A1 to A14:** money that is made, lost, or taxed wrong. A1 also unblocks the business funding build.
+1. **A1 to A14:** money that is made, lost, or taxed wrong. A1 also unblocked the business funding build (removed 2026-12-14, docs/proposals/business-funding.md).
 2. **B1 to B4:** cost basis. B2 needs a save migration: an old save keeps its `openedPaid`, and only new rips spread
    the cost.
 3. **C1 to C11:** net worth and the screens.

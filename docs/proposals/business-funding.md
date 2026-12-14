@@ -1,6 +1,6 @@
 # Proposal: business funding, supplier terms, and business deals
 
-**Status: built (2026-12-13), except the funding sim. Phases 1 to 15 of the build order are built (see the "As built" sections at the end). Phase 16 (`-fundingsim`) is cancelled: AJ stopped it on 2026-12-13, because one full run took about 2 hours. The balance check in section 5 did not run. Founders' credit (1E) and every line of credit are not built.**
+**Status: removed (2026-12-14), AJ's decision.** AJ asked on 2026-12-14: "Do we need the whole funding thing?" and then said: "Remove all". Every player-facing feature of phases 1 to 15 is out of the game. This document stays as a record of what was built and why. The "Removed" section at the end says what was taken out, what returned to its old behavior, and how an old save settles.
 
 AJ asked for proposals for four features that the game does not have:
 
@@ -1400,3 +1400,82 @@ Test: `seamFixes` in `Hub/GameTests.swift`.
 The walker rows are `state-funding-secondary-steps`, `state-funding-secondary-terms`, `state-funding-secondary-inbox`, `state-funding-tab-box`, `state-funding-tab-late`, `state-funding-tab-inbox`, `state-funding-collector-offer`, `state-funding-collector-lot`,
 `state-funding-collector-inbox`, `state-funding-contract-offer`, `state-funding-contract-active`, `state-funding-contract-inbox`, `state-funding-bulk-offer`, `state-funding-bulk-active`, `state-funding-bulk-group`, `state-funding-overstock-offer`, `state-funding-overstock-pay`,
 `state-funding-plug-open`, `state-funding-plug-front`, `state-funding-plug-miss`, and `state-funding-plug-inbox` (`tools/ui-walk/build_checklist.py`, `docs/ui-screens.md`).
+
+## Removed (2026-12-14)
+
+AJ asked on 2026-12-14: "Do we need the whole funding thing?" and then said: "Remove all". The commits of the removal are, in order: the B2B
+deals (shop tab, collector lots, supply contracts, bulk contract, overstock buyer, plug front), the supplier terms (the distributor's
+late rules and 2/10 discount, the secondary wholesaler's net terms), the landlord deals and the store move, the loans (family, community,
+microloan, SBA, revenue advance, loans on the business account), the partners, and the migration with its test.
+
+### Features removed
+
+- The family loan, the community loan, the microloan, the SBA loan (applications, collateral, seizure, the guarantee), and the revenue advance.
+- Partners: offers, asks, trust, buyouts, shares, `partnersOwed`, and the close split.
+- The store move and the lease takeover.
+- The landlord deals: the 24-period renewal, rent relief, and the landlord lead bonus.
+- The distributor late rules (day 8, 22, and 36), the 2/10 early-pay discount, and the secondary wholesaler's net terms.
+- The game shop tab, collector consignment, supply contracts, the bulk contract, the overstock buyer, and the plug's front.
+- Their screens, Inbox rows, badges, walker rows, UI fixtures, and game tests.
+- The new files: `Model/RevenueAdvance.swift`, `CommunityLoan.swift`, `StorePartners.swift`, `BigLoans.swift`, `StoreMove.swift`, `ShopTab.swift`,
+  `CollectorLots.swift`, `StoreContracts.swift`, `BulkContract.swift`, `Overstock.swift`, `PlugFront.swift`, `SecondaryTerms.swift`, and the views
+  `Hub/BigLoansView.swift`, `Hub/StoreMoveView.swift`, `Hub/ContractsView.swift`, and `Buy/SecondaryTermsViews.swift`.
+
+### Behavior that returned to its state before funding
+
+- A loan pays from the player's own cash, and its money goes to the player's own account. The business loan is on the player's own account again.
+  The Loans screen, the Wallet, and the two money cards (`WorthParts`) are as they were. The store owes no loan.
+- The distributor has net 30 terms with a credit hold on the due day. There is no discount, no late interest, no collection step, and no closed terms.
+  The secondary wholesaler takes prepaid orders only.
+- The lease renewal is Accept, Negotiate, or Leave. The negotiate chance is 50% plus 10% for each full year. The month review counts the plain rent.
+  `StoreLease`, `CardStoreState.location`, `leaseDay`, and `deposit` are fixed again.
+- The lease investor is the only investor. It is not in `billsOwed`, and it is not a share that the money cards show.
+- The plug takes prepaid orders only. A game shop sells for cash or store credit only. The consignment of a customer has no owner floor.
+- A game shop's emergency case is paid by the business account only. The Business screen has no advance, contract, or overstock box.
+
+### What stays
+
+- The business loan, the personal loan, payday loans, the pawn shop, the credit card, the lease renewal, the distributor net-30 terms, the lease
+  investor, and the plug's prepaid orders.
+- The audit fixes of docs/71 and AJ's decisions in it.
+- The Inbox rows for the lease offer, the distributor bills, the loan payments, and the short store rent. They are Inbox coverage (docs/69-ui-audit.md).
+- `Loan.reportsToBureau`: a payday loan does not change the credit score. It fixed an existing rule.
+- The rent hold (`rentHeldAtEndDay`, `bizAffordBeforeRent`). Three staying features use it: the lease investor's share, the distributor autopay, and the
+  Inbox row of a distributor bill.
+- The keep-tag, binder, and Inbox listing fixes of the seam review (a kept item stays out of the pawn shop, a binder fill takes the spare copy, and the
+  Inbox lists the online listings and keep tags that end soon). Test: `keptItemChecks`.
+- Keep tags, the Floor runner, theme binders, round deals, the UI audit, and set sections.
+
+### The save migration (`Model/FundingMigration.swift`)
+
+AJ's save was played with funding, so it can hold open funding items. The game types no longer have their fields, and a decoder ignores unknown keys, so the
+save loads. `FundingLegacy` reads the old items from the raw JSON, and `migrateFunding` settles each one once at load (`GameStore.adoptSave`). It writes a log
+line for each item. The old loan kinds (family, community, microloan, SBA) still decode: they load as a personal loan.
+
+| Open item | What the migration does |
+| --- | --- |
+| A family, community, microloan, or SBA loan on the business account | It becomes a business loan with the same balance left. Your own cash pays it. No collateral, no guarantee. |
+| The same loans on the player's own account | They become a personal loan with the same balance left. |
+| A loan with a due day far ahead, or a missed payment (a family loan, a defaulted community loan) | The due day is in 28 days. The missed count and the past-due amount are 0. The balance stays. |
+| A regular loan that sat on the business account | It stays a business loan. Your own cash pays it. |
+| The revenue advance | It becomes a business loan for what is left of the total (the fee is in it), at 0%, in 12 payments. |
+| An open community round, or a loan application | It ends. No money moved for it. A signed SBA loan that did not fund yet is cancelled with no cost. |
+| A partner | The business account buys the partner out at what the partner put in (`.startingCapital`). An unpaid share is paid first. |
+| A secondary wholesaler bill | It is paid now from the account that owed it (the business account with a store). |
+| A distributor bill with late interest | The interest joins the amount of the bill. The discount is gone. |
+| A game shop tab | It is paid now from the business account (your own account with no store). |
+| A plug front | It is paid now from your own cash. |
+| A collector's lot | Its cards go back to the collector. A payout that the store held is paid now from the business account. |
+| A supply contract, the bulk contract, a liquidator offer | It ends with no penalty. |
+| A liquidator payment that waits | It is paid now into the business account. |
+| The rent that the landlord deferred | It is paid now from the business account as a bill. |
+| A store move in progress | **The move finishes at once** (the simpler path). The costs were paid at the move already, so no money moves. The store opens today. |
+
+When an account is short, it pays what it holds. A business account that is short takes your own cash next, with a transfer, as audit fix A2 does. The rest becomes a
+debt in collections, with its fee and its score cost (`sendToCollections`).
+
+Net worth: every item above is neutral, because each one was a debt or an asset of the old books and it becomes the same cash, the same loan, or the same debt.
+The one exception is the capital of a partner. The old books held no debt for it, so net worth falls by the capital when the partner is bought out. Test:
+`fundingRemoval` (`Hub/GameTests.swift`) loads a save with one of each open item and checks that the save loads, that net worth changes only by the partner capital,
+and that every item is settled. It also checks a second load, a save with no funding items, and a short account.
+

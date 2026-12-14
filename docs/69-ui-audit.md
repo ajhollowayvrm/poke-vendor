@@ -373,16 +373,12 @@ Where it differs from the spec, and why:
 
 ## As built: seam review fixes (2026-12-13)
 
-- The Inbox "short" flags follow the End Day order. The rent comes before the loans and the advance, and after the bills, the
-  payouts, and the tabs. Each flag reads the account less the rent that the End Day holds (`rentHeldAtEndDay`).
-- A hot product on the delivery day asks in the Inbox and on the contracts list before the End Day (`contractHotQuestion`).
-- Rows that the player answers on the Business screen have the area `.business`. The Business row of the Today tab shows
-  their count, and the Today tab badge adds it.
+- The Inbox "short" flags follow the End Day order. The rent comes before the distributor bills and the lease investor's share, so each
+  flag reads the account less the rent that the End Day holds (`rentHeldAtEndDay`). The seam review also made rows for supply contracts,
+  partners, advances, tabs, and payouts. The funding system is removed (2026-12-14), and so are those rows.
 - The Inbox lists the online listings of store, back room, and unit items that end soon (`online-` rows), and the keep tags
   that end soon (`keep-` rows). Both open the Inventory tab of the item.
-- With no store, the NET WORTH card shows the distributor bills and the shop tabs in "You owe" (`WorthParts.ownPayables`,
-  `ownTabs`). The cards still add up to the net worth.
-- Details: docs/proposals/business-funding.md, "Seam review fixes". Test: `seamFixes`.
+- Test: `keptItemChecks` and `rentHold` (group `inboxCoverage`). Details: docs/proposals/business-funding.md, "Removed".
 
 ## As built: the UI walker config (2026-12-13)
 
