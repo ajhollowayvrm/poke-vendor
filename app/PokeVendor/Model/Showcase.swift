@@ -111,8 +111,10 @@ extension GameStore {
         if card.status == nil, stockStore([id]) == 0 { return }
         if let i = data.raw.firstIndex(where: { $0.id == id }) {
             data.raw[i].showcase = true
+            (data.raw[i].savedFor, data.raw[i].savedWant, data.raw[i].savedUntil) = (nil, nil, nil)
         } else if let i = data.slabs.firstIndex(where: { $0.id == id }) {
             data.slabs[i].showcase = true
+            (data.slabs[i].savedFor, data.slabs[i].savedWant, data.slabs[i].savedUntil) = (nil, nil, nil)
         }
         save()
     }
@@ -173,12 +175,14 @@ extension GameStore {
         guard let card = card(id), showcaseBlock(card) == nil else { return }
         if let i = data.raw.firstIndex(where: { $0.id == id }) {
             data.raw[i].showcase = true
+            (data.raw[i].savedFor, data.raw[i].savedWant, data.raw[i].savedUntil) = (nil, nil, nil)
             data.raw[i].pc = false
             data.raw[i].masterSet = nil
             data.raw[i].dexBinder = nil
             data.raw[i].themeBinder = nil
         } else if let i = data.slabs.firstIndex(where: { $0.id == id }) {
             data.slabs[i].showcase = true
+            (data.slabs[i].savedFor, data.slabs[i].savedWant, data.slabs[i].savedUntil) = (nil, nil, nil)
             data.slabs[i].pc = false
             data.slabs[i].masterSet = nil
             data.slabs[i].dexBinder = nil

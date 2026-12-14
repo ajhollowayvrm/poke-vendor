@@ -885,13 +885,16 @@ final class GameStore {
     func setPC(_ ids: Set<UUID>, _ on: Bool) {
         for i in data.sealed.indices where ids.contains(data.sealed[i].id) && (!on || data.sealed[i].status == nil) {
             data.sealed[i].pc = on
+            if on { (data.sealed[i].savedFor, data.sealed[i].savedWant, data.sealed[i].savedUntil) = (nil, nil, nil) }
         }
         for i in data.raw.indices where ids.contains(data.raw[i].id) && (!on || data.raw[i].status == nil) {
             data.raw[i].pc = on
+            if on { (data.raw[i].savedFor, data.raw[i].savedWant, data.raw[i].savedUntil) = (nil, nil, nil) }
             if on { data.raw[i].masterSet = nil; data.raw[i].dexBinder = nil; data.raw[i].themeBinder = nil; data.raw[i].showcase = nil }
         }
         for i in data.slabs.indices where ids.contains(data.slabs[i].id) && (!on || data.slabs[i].status == nil) {
             data.slabs[i].pc = on
+            if on { (data.slabs[i].savedFor, data.slabs[i].savedWant, data.slabs[i].savedUntil) = (nil, nil, nil) }
             if on { data.slabs[i].masterSet = nil; data.slabs[i].dexBinder = nil; data.slabs[i].themeBinder = nil; data.slabs[i].showcase = nil }
         }
         save()
@@ -1795,6 +1798,7 @@ final class GameStore {
             var card = data.raw[i]
             releaseProtection(&card)
             card.gradeFee = fee / Double(cards.count)
+            (card.savedFor, card.savedWant, card.savedUntil) = (nil, nil, nil)
             card.status = .atGrader(company: company, tier: tier.name, daysLeft: days, ledgerID: orderID)
             data.raw[i] = card
         }

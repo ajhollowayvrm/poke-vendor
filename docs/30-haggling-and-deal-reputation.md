@@ -339,6 +339,18 @@ $100, $105 is $110.
 - The counter scenes and the counter events at the player's store. A rush price adds up to a round total.
 - Meetup offers, and the people at a shop (`Model/ShopEncounters.swift`).
 
+**The cap rule (review fix, 2026-12-13).** A round number must never break a limit. The most that a person pays rounds
+down (`Money.dealRoundDown`). The least that a person takes rounds up (`Money.dealRoundUp`). Every price stays round, and
+no limit breaks. `roundLimit` does not round to the nearest step. It rounds as follows:
+
+- A buyer limit rounds down, and it is never under the offer: `max(dealRoundDown(limit), offer)`.
+- A seller limit rounds up, and it is never over the offer: `min(dealRoundUp(limit), offer)`.
+- The sticker pull of a buyer offer (`stickerOfferPull`) rounds down, so the offer never passes the top of the buyer.
+- A vendor that pays cash rounds down: the top total, the counter, the cash that the vendor owes in a trade, and the cash
+  that the player asks (`sellQuote`). The cash that a player owes a vendor in a trade rounds up.
+- A seller's stash tag is never under the lowest price of the seller (`max(dealRound(ask), dealRoundUp(floor))`). A
+  cherry-pick price is never under the floor of the collection (`collectionAsk`).
+
 **What stays exact.** Market prices and quotes, the "mkt" lines, the sticker prices of the player (`asking`), online
 listings and offers, eBay and TCGplayer prices, fees, shipping, taxes, messages, and ledger totals that add up many
 items. A price that a bundle splits across items is exact, and the parts add up to the round total.
@@ -350,3 +362,6 @@ offers, the counters, the trade cash, and the cash that moves.
 the bulk buyer test, the scene "buy it raw" test, and the three vendor sell tests (the counter and the asked total use
 `Money.dealRound`). A vendor takes an ask at or under its round top total, and counters at that total otherwise.
 
+**As built (review fix).** Tests that changed because the new value is correct: `sellToVendors` (the counter, the asked
+total, and the accepted counter use `Money.dealRoundDown`). New test: `roundCaps` (the limits, the cash of a trade, the
+stash tag, and the cherry-pick price).

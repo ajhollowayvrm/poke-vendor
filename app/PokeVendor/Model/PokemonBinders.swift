@@ -167,6 +167,7 @@ extension GameStore {
             }
             card.pc = false
             card.showcase = nil
+            (card.savedFor, card.savedWant, card.savedUntil) = (nil, nil, nil)
         }
         if let i = data.raw.firstIndex(where: { $0.id == id }) { mark(&data.raw[i]) } else if let i = data.slabs.firstIndex(where: { $0.id == id }) { mark(&data.slabs[i]) }
     }

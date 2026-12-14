@@ -147,6 +147,7 @@ extension GameStore {
         if card.status != nil { return "The slab has a status." }
         if card.pc { return "The slab is in your PC." }
         if card.inMasterSet { return "The slab is in a master set." }
+        if card.setAside { return "The slab is set aside." }
         if card.isKnownFake { return "You know the slab is a fake." }
         if card.seenRealPrice < Balance.auctionMinValue { return "The house takes slabs of \(money(Balance.auctionMinValue)) or more." }
         if let until = data.auctionBans[house.rawValue], data.day < until {

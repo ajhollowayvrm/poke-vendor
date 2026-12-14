@@ -45,8 +45,10 @@ struct StashPanel: View {
                         Image(systemName: on ? "checkmark.circle.fill" : "circle").foregroundStyle(on ? Theme.cyan : Theme.muted)
                     }
                     .buttonStyle(.plain)
+                    .frame(minWidth: 44)
+                    .tapTarget()
                     // A tap on the picture opens the details of the item. A tap on the rest of the row picks it.
-                    GoodsImage(item: one.item).frame(width: 30, height: 42)
+                    GoodsImage(item: one.item).frame(width: 44, height: 61)
                         .goodsDetailTap(item: one.item)
                     Button(action: pick) {
                         HStack(alignment: .top) {

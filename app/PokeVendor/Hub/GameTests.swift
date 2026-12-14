@@ -103,6 +103,8 @@ final class GameTests {
         timed("tradeCashCap", tradeCashCap)
         timed("roundDeals", roundDeals)
         timed("keepTags", keepTags)
+        timed("keepFixes", keepFixes)
+        timed("roundCaps", roundCaps)
         timed("savedPrints", savedPrints)
         timed("promoFinishes", promoFinishes)
         timed("costOfLiving", costOfLiving)
@@ -6700,6 +6702,140 @@ final class GameTests {
         check(session2.gradeCandidateTen(ask) != nil, "keep: a grade candidate has no warning")
         session2.keepForGrading()
         check(store.card(richID)?.status == .inPsaBox && !session2.table.contains { $0.id == richID }, "keep: Keep for grading did not box the card")
+    }
+
+    /// Review fixes for keep tags: a kept item that left home or went into a collection is not offered to its contact, and
+    /// every path that moves a kept item away clears the tag. A kept slab or sealed item does not go to an auction or a lend favor.
+    private func keepFixes() {
+        fresh()
+        let slug = "prismatic-evolutions"
+        let prints = SetLibrary.set(slug).prints.filter { ($0.market ?? 0) > 20 && ($0.market ?? 0) < 400 }
+        guard prints.count >= 6,
+              let regular = Balance.gradingTiers[.psa]?.first(where: { $0.name == "Regular" }) else { return check(false, "keep fix: no cards") }
+        store.data.contacts.append(Contact(id: "kf", name: "Fran Test", kind: .collector, points: 40, interests: [], registered: true,
+                                           specialty: .modern, influence: 1, wants: []))
+        for p in prints.prefix(5) { store.addTestCard(p, slug: slug) }
+        let ids = store.data.raw.suffix(5).map(\.id)
+        func kept() -> (cards: [OwnedCard], sealed: [SealedItem]) { store.keptItems(for: "kf") }
+
+        // A card kept and then sent to PSA is not offered to the contact, and its tag is gone.
+        _ = store.keepItems([ids[0]], .contact("kf"))
+        check(kept().cards.contains { $0.id == ids[0] }, "keep fix: a kept card is not offered")
+        store.submit([ids[0]], to: .psa, tier: regular)
+        if case .atGrader? = store.card(ids[0])?.status {
+            check(store.card(ids[0])?.savedFor == nil && !kept().cards.contains { $0.id == ids[0] }, "keep fix: a card at the grader kept its tag or sells to the contact")
+        } else { check(false, "keep fix: the kept card did not go to the grader") }
+        // An old tag on a card at a grader, a card in the PC, or a card in the store is not offered either.
+        _ = store.keepItems([ids[1]], .contact("kf"))
+        if let i = store.data.raw.firstIndex(where: { $0.id == ids[1] }) { store.data.raw[i].status = .atGrader(company: .psa, tier: "Regular", daysLeft: 5, ledgerID: UUID()) }
+        check(!kept().cards.contains { $0.id == ids[1] }, "keep fix: a stale tag on a card at the grader sells to the contact")
+        if let i = store.data.raw.firstIndex(where: { $0.id == ids[1] }) { store.data.raw[i].status = .inStore(since: 0) }
+        check(!kept().cards.contains { $0.id == ids[1] }, "keep fix: a stale tag on a shelf card sells to the contact")
+        if let i = store.data.raw.firstIndex(where: { $0.id == ids[1] }) { store.data.raw[i].status = .stockroom }
+        check(kept().cards.contains { $0.id == ids[1] }, "keep fix: a kept card in the stockroom is not offered")
+        if let i = store.data.raw.firstIndex(where: { $0.id == ids[1] }) { store.data.raw[i].pc = true }
+        check(!kept().cards.contains { $0.id == ids[1] }, "keep fix: a stale tag on a PC card sells to the contact")
+
+        // The PC, the master set, the binder, and the showcase clear the tag.
+        _ = store.keepItems([ids[2]], .contact("kf"))
+        store.setPC([ids[2]], true)
+        check(store.card(ids[2])?.savedFor == nil && !kept().cards.contains { $0.id == ids[2] }, "keep fix: the PC kept the tag")
+        _ = store.keepItems([ids[3]], .contact("kf"))
+        store.startMasterSet(slug)
+        check(store.addToMasterSet([ids[3]]) == 1 && store.card(ids[3])?.savedFor == nil && !kept().cards.contains { $0.id == ids[3] },
+              "keep fix: the master set kept the tag")
+        let mega = BinderTheme.megaAttackRare
+        if store.startThemeBinder(mega), let slot = mega.slots.first(where: { $0.slug != nil }) {
+            store.addTestCard(slot.print, slug: slot.slug ?? "ascended-heroes")
+            let b = store.data.raw[store.data.raw.count - 1].id
+            _ = store.keepItems([b], .contact("kf"))
+            check(kept().cards.contains { $0.id == b }, "keep fix: a binder card is not kept")
+            store.addToBinder([b], .theme(mega.rawValue))
+            check(store.card(b)?.themeBinder != nil && store.card(b)?.savedFor == nil && !kept().cards.contains { $0.id == b }, "keep fix: the binder kept the tag")
+        } else { check(false, "keep fix: the theme binder did not start") }
+        store.data.upgrades.append(Upgrade.showcaseCase.rawValue)
+        guard let dear = prismatic.max(by: { ($0.market ?? 0) < ($1.market ?? 0) }) else { return }
+        let slab = store.addTestSlab(dear, grade: SlabGrade(company: .psa, grade: 10))
+        _ = store.keepItems([slab], .contact("kf"))
+        check(kept().cards.contains { $0.id == slab }, "keep fix: a kept slab is not offered")
+        check(store.auctionBlock(.goldin, card: store.card(slab) ?? OwnedCard(print: dear, setSlug: slug, acquired: .now, paid: nil, ripID: nil, acquiredDay: 0)) != nil,
+              "keep fix: a kept slab can go to auction")
+        store.addToShowcase(slab)
+        check(store.card(slab)?.inShowcase == true && store.card(slab)?.savedFor == nil && !kept().cards.contains { $0.id == slab },
+              "keep fix: a kept slab in the showcase can sell to a whale")
+
+        // A kept sealed item is not lent in a favor.
+        guard let product = SetLibrary.catalog.first(where: { $0.market > 5 && $0.market < 200 }), let item = store.addTestProduct(product.id) else {
+            return check(false, "keep fix: no sealed product")
+        }
+        store.data.sealed.removeAll { $0.id != item.id }
+        _ = store.keepItems([item.id], .contact("kf"))
+        check(kept().sealed.contains { $0.id == item.id }, "keep fix: a kept sealed item is not offered")
+        let favor = Favor(contactID: "kf", kind: .lendProduct, askedDay: store.day, dueDay: store.day + 5, state: .offered)
+        store.data.favors.append(favor)
+        check(store.answerFavor(favor.id, yes: true) == "You have no sealed product to lend." && store.data.sealed.contains { $0.id == item.id },
+              "keep fix: a kept sealed item was lent")
+    }
+
+    /// Deal caps and floors (docs/30-haggling-and-deal-reputation.md, Round numbers): the most that a person pays rounds
+    /// down, and the least that a person takes rounds up. Every price stays round and no limit breaks.
+    private func roundCaps() {
+        fresh()
+        let slug = "prismatic-evolutions"
+        let prints = SetLibrary.set(slug).prints.filter { ($0.market ?? 0) > 30 && ($0.market ?? 0) < 120 }
+        guard prints.count >= 3 else { return check(false, "round caps: no cards") }
+        func round(_ x: Double) -> Bool { abs(Money.dealRound(x) - x) < 0.0001 }
+        let venue = Venue(kind: .show, name: "Test show", open: 10, close: 16, hours: 6, visitorsMean: 12, hasFloor: false, hasTable: true)
+        let session = ShowSession(venue: venue, store: store, vendors: [], regulars: [])
+        // The hidden limit: a buyer never pays over it, and a seller never takes under it.
+        var buyer = Visitor(type: .collector, name: "Buyer", intent: .buy, item: nil, limit: 12.7, offer: 10, patience: 2, line: "")
+        session.roundLimit(&buyer)
+        check(buyer.limit <= 12.7 && round(buyer.limit), "round caps: a buyer limit of 12.70 rounded to \(buyer.limit)")
+        var seller = Visitor(type: .collector, name: "Seller", intent: .sell, item: nil, limit: 12.3, offer: 20, patience: 2, line: "")
+        session.roundLimit(&seller)
+        check(seller.limit >= 12.3 && round(seller.limit), "round caps: a seller limit of 12.30 rounded to \(seller.limit)")
+
+        // A vendor that owes cash in a trade pays at most the share of the difference, round.
+        store.addTestCard(prints[0], slug: slug)
+        let dealer = Vendor(name: "Cap dealer", kind: .modernDealer,
+                            items: [VendorItem(goods: .single(prints[1], slug: slug, condition: .packFresh()), price: 5, market: 5)])
+        let trade = ShowSession(venue: venue, store: store, vendors: [dealer], regulars: [])
+        for item in trade.loadItems where !trade.bring.contains(item.id) { trade.toggleBring(item, items: trade.loadItems) }
+        trade.openTable()
+        if let mine = trade.tradeStock.first, let theirs = dealer.items.first {
+            let quote = trade.tradeQuote(give: [mine.id], get: [theirs.id], at: dealer)
+            let owed = (quote.giveValue - quote.getValue) * Balance.vendorTradeCashFactor
+            check(quote.cash <= 0 && -quote.cash <= owed + 0.001 && round(quote.cash), "round caps: the vendor owes \(owed) and the quote pays \(-quote.cash)")
+            var dearItem = theirs
+            dearItem.price = quote.giveValue + 7.3
+            let pay = trade.tradeQuote(give: [mine.id], get: [dearItem.id], at: Vendor(name: "Dear dealer", kind: .modernDealer, items: [dearItem]))
+            check(pay.cash >= pay.getValue - pay.giveValue - 0.001 && round(pay.cash), "round caps: the player pays under the difference: \(pay.cash)")
+        } else { check(false, "round caps: no trade stock") }
+
+        // A seller's stash: the tag is never under the lowest price they take.
+        var stashes = 0
+        for _ in 0..<60 {
+            session.debugVisitor("seller")
+            guard let seen = session.visitor else { continue }
+            session.testSeat(seen)
+            session.askToSeeStash()
+            for one in session.current?.stash ?? [] {
+                stashes += 1
+                check(one.item.price >= one.floor - 0.001, "round caps: a stash tag of \(one.item.price) is under the floor \(one.floor)")
+            }
+        }
+        check(stashes > 0, "round caps: no stash was shown")
+
+        // A collection: the cherry-pick price is never under the hidden floor.
+        var lots = 0
+        for _ in 0..<40 {
+            session.debugVisitor("collection")
+            guard let v = session.visitor, let lot = v.collection, v.goodsMarket > 0, let piece = lot.pieces.first else { continue }
+            lots += 1
+            let floor = Money.dealRoundUp(session.collectionMarket(v, [piece.id]) * (v.limit / v.goodsMarket + Balance.cherryPremium))
+            check(session.collectionAsk(v, [piece.id]) >= floor - 0.001, "round caps: a cherry-pick price is under the floor \(floor)")
+        }
+        check(lots > 0, "round caps: no collection was shown")
     }
 
     /// A promo takes its foil from its card type, not one Cosmos for all (Rip/CardFinish.swift).
@@ -14285,7 +14421,7 @@ final class GameTests {
         let over = session.offerToSell(give: [pick.id], rate: 1.0, at: dealer)
         let value = session.sellValue(pick)
         if case .counter(let total, let rate) = over {
-            check(abs(total - Money.dealRound(value * top)) < 0.01 && abs(rate - top) < 0.0001, "the counter is not at the top rate")
+            check(abs(total - Money.dealRoundDown(value * top)) < 0.01 && abs(rate - top) < 0.0001, "the counter is not at the top rate")
         } else {
             check(false, "an offer at 100% did not get a counter")
         }
@@ -14295,7 +14431,7 @@ final class GameTests {
         let percent = Int((session.sellTopRate(pick, at: dealer) * 100 / 5).rounded(.down)) * 5
         let rate = Double(percent) / 100
         let quote = session.sellQuote(give: [pick.id], rate: rate, at: dealer)
-        check(quote.problem == nil && abs(quote.asked - Money.dealRound(value * rate)) < 0.01, "the asked total is not the quote at the percent")
+        check(quote.problem == nil && abs(quote.asked - Money.dealRoundDown(value * rate)) < 0.01, "the asked total is not the quote at the percent")
         let day = store.data.ledger.count
         let minute = session.minute
         let sold = session.offerToSell(give: [pick.id], rate: rate, at: dealer)
@@ -14311,7 +14447,7 @@ final class GameTests {
         let other = Vendor(name: "Test dealer 2", kind: .modernDealer, items: [])
         let session2 = ShowSession(venue: venue, store: store, vendors: [other], regulars: [])
         guard let two = session2.sellStock(at: other).first(where: { picks.dropFirst().contains($0) }) else { return check(false, "no second test card") }
-        let wantTwo = Money.dealRound(session2.sellValue(two) * session2.sellTopRate(two, at: other))
+        let wantTwo = Money.dealRoundDown(session2.sellValue(two) * session2.sellTopRate(two, at: other))
         _ = session2.offerToSell(give: [two.id], rate: 1.0, at: other)
         let before = store.data.ledger.count
         check(session2.acceptSellCounter(give: [two.id], at: other), "the counter was not accepted")

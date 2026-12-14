@@ -100,7 +100,7 @@ extension ShowSession {
                 ask = base * Double.random(in: askRange) * (1 - level.priceBonus)
                 floor = min(ask, base * Double.random(in: floorRange) * (1 - level.priceBonus))
             }
-            var item = VendorItem(goods: goods, price: Money.dealRound(ask), market: trueMarket)
+            var item = VendorItem(goods: goods, price: max(Money.dealRound(ask), Money.dealRoundUp(floor)), market: trueMarket)
             item.rollFake(source: source, tired: store.eyeFactor)
             items.append(StashItem(item: item, floor: floor, pc: pc))
         }

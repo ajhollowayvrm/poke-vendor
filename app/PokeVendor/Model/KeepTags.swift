@@ -138,10 +138,12 @@ extension GameStore {
         else if let i = data.sealed.firstIndex(where: { $0.id == id }) { (data.sealed[i].savedFor, data.sealed[i].savedWant, data.sealed[i].savedUntil) = (nil, nil, nil) }
     }
 
-    /// The cards and the sealed items kept for this contact.
+    /// The cards and the sealed items kept for this contact. An item at a grader, in the store, or in a collection is not
+    /// offered, even when its tag is still on.
     func keptItems(for contactID: String) -> (cards: [OwnedCard], sealed: [SealedItem]) {
-        ((data.raw + data.slabs).filter { $0.savedFor == contactID && $0.fromStore != true && !$0.isMissing },
-         data.sealed.filter { $0.savedFor == contactID && $0.fromStore != true && !$0.isMissing })
+        func home(_ status: ItemStatus?) -> Bool { status == nil || status == .stockroom || status == .inStorage }
+        return ((data.raw + data.slabs).filter { $0.savedFor == contactID && $0.fromStore != true && !$0.isMissing && !$0.inCollection && home($0.status) },
+                data.sealed.filter { $0.savedFor == contactID && $0.fromStore != true && !$0.isMissing && !$0.inCollection && home($0.status) })
     }
 
     /// End Day: a tag ends when its day passes, or when the contact no longer has the want.

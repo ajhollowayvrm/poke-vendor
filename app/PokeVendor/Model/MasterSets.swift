@@ -132,10 +132,12 @@ extension GameStore {
                 data.raw[i].masterSet = true
                 data.raw[i].pc = false
                 data.raw[i].showcase = nil
+                (data.raw[i].savedFor, data.raw[i].savedWant, data.raw[i].savedUntil) = (nil, nil, nil)
             } else if let i = data.slabs.firstIndex(where: { $0.id == id }) {
                 data.slabs[i].masterSet = true
                 data.slabs[i].pc = false
                 data.slabs[i].showcase = nil
+                (data.slabs[i].savedFor, data.slabs[i].savedWant, data.slabs[i].savedUntil) = (nil, nil, nil)
             }
             added += 1
             slugs.insert(card.setSlug)

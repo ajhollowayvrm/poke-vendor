@@ -733,7 +733,7 @@ extension ShowSession {
     /// The seller's price: their price for all of it, or a cherry-pick price with the premium on top.
     func collectionAsk(_ v: Visitor, _ picked: Set<UUID>?) -> Double {
         guard let picked, v.goodsMarket > 0 else { return v.offer }
-        return Money.dealRound(collectionMarket(v, picked) * (v.offer / v.goodsMarket + Balance.cherryPremium))
+        return max(Money.dealRound(collectionMarket(v, picked) * (v.offer / v.goodsMarket + Balance.cherryPremium)), collectionFloor(v, picked))
     }
 
     /// The seller's hidden lowest price, the same way.

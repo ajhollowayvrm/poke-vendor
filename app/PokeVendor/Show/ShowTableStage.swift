@@ -203,6 +203,8 @@ struct TradeSlider: View {
                                     .foregroundStyle(inTrade ? Color(red: 0.7, green: 0.55, blue: 1) : Theme.muted)
                             }
                             .buttonStyle(.plain)
+                            .frame(minWidth: 44)
+                            .tapTarget()
                             .disabled(inTrade && visitor.tradeCards.count == 1)
                             // A tap on the picture opens the details of the card. A tap on the rest of the row picks it.
                             RemoteCardImage(url: card.print.image.flatMap(URL.init(string:)), name: "")

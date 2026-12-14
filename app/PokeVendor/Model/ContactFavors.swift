@@ -175,7 +175,7 @@ extension GameStore {
         }
         data.favors[i].state = .accepted
         if data.favors[i].kind == .lendProduct {
-            guard let k = data.sealed.indices.filter({ data.sealed[$0].status == nil && !data.sealed[$0].pc && data.sealed[$0].fake == nil })
+            guard let k = data.sealed.indices.filter({ data.sealed[$0].status == nil && !data.sealed[$0].setAside && data.sealed[$0].fake == nil })
                 .min(by: { market(of: data.sealed[$0]) < market(of: data.sealed[$1]) }) else {
                 data.favors[i].state = .offered
                 return "You have no sealed product to lend."

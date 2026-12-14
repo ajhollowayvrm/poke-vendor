@@ -1867,8 +1867,8 @@ final class ShowSession {
     /// the limit by a few cents, and the reply "my best is" is a number that the player can pick.
     func roundLimit(_ v: inout Visitor) {
         switch v.intent {
-        case .buy: v.limit = max(Money.dealRound(v.limit), v.offer)
-        case .sell: v.limit = min(Money.dealRound(v.limit), v.offer)
+        case .buy: v.limit = max(Money.dealRoundDown(v.limit), v.offer)
+        case .sell: v.limit = min(Money.dealRoundUp(v.limit), v.offer)
         case .trade: break
         }
     }
@@ -2031,7 +2031,7 @@ final class ShowSession {
         // A round number, and never over the asking price: a buyer at the price pays the sticker.
         var offer = min(ask, max(1, Money.dealRound(min(ask, top * Double.random(in: 0.72...0.9)))))
         // A price sticker anchors the buyer: the opening offer moves toward the asking price, but not over the top.
-        if stickered, offer < ask { offer = min(ask, max(1, Money.dealRound(min(ask, top, offer + (ask - offer) * Balance.stickerOfferPull)))) }
+        if stickered, offer < ask { offer = min(ask, max(offer, Money.dealRoundDown(min(ask, top, offer + (ask - offer) * Balance.stickerOfferPull)))) }
         // A PC item never goes under its PC price, so the buyer opens there.
         if item.pc { offer = ask }
         let pair = extra.map { "I'd take both, the \(item.name) and the \($0.name). " } ?? ""
@@ -3291,7 +3291,7 @@ final class ShowSession {
         let market = mine.reduce(0) { $0 + $1.market }
         quote.rate = market > 0 ? quote.giveValue / market : 0
         let difference = quote.getValue - quote.giveValue
-        quote.cash = difference > 0 ? Money.dealRound(difference) : -Money.dealRound(-difference * Balance.vendorTradeCashFactor)
+        quote.cash = difference > 0 ? Money.dealRoundUp(difference) : -Money.dealRoundDown(-difference * Balance.vendorTradeCashFactor)
         if !vendor.kind.trades {
             quote.problem = "\(vendor.name) does not trade."
         } else if theirs.isEmpty {
@@ -3396,7 +3396,7 @@ final class ShowSession {
         let mine = sellStock(at: vendor).filter { give.contains($0.id) }
         var quote = VendorSellQuote()
         quote.value = mine.reduce(0) { $0 + sellValue($1) }
-        quote.asked = Money.dealRound(quote.value * rate)
+        quote.asked = Money.dealRoundDown(quote.value * rate)
         if !vendor.kind.buysForCash {
             quote.problem = "\(vendor.name) does not buy for cash."
         } else if (vendor.sellOffers ?? 0) >= Balance.sellOffersPerDay {
@@ -3436,7 +3436,7 @@ final class ShowSession {
         }
         let top = sellTopTotal(mine, at: vendors[v])
         // The vendor says a round number. An ask at or under it sells at the ask.
-        let counter = Money.dealRound(top)
+        let counter = Money.dealRoundDown(top)
         if quote.asked <= counter + 0.001 {
             completeSell(mine, total: quote.asked, at: vendors[v])
             return .sold(quote.asked)
@@ -3454,7 +3454,7 @@ final class ShowSession {
         let mine = sellStock(at: vendors[v]).filter { give.contains($0.id) }
         guard !mine.isEmpty, mine.count == give.count else { return false }
         // The same rules as the offer: the $5 minimum for each item and the cash limit for the total.
-        let total = Money.dealRound(sellTopTotal(mine, at: vendors[v]))
+        let total = Money.dealRoundDown(sellTopTotal(mine, at: vendors[v]))
         guard !mine.contains(where: { sellValue($0) < Balance.tradeMinItem }),
               total <= vendors[v].kind.sellCashCap + 0.001 else { return false }
         completeSell(mine, total: total, at: vendors[v])
