@@ -17,6 +17,7 @@ the store close, the End Day order, and the category of a few entries.
 | Can a sale reversal (a chargeback, a refund for a fake) go on the credit card? | **Never.** It comes out of the account that took the sale. This matches docs/51. |
 | Personal buys on the business purchase card | **Book an owner's draw.** The personal part is a draw from the business. Its interest is personal interest and does not lower tax. |
 | The month-end net (from docs/proposals/business-funding.md, choice 1.6) | **Take off the cost of goods.** |
+| Stock bought with the shop tab, the distributor, or the business card goes to the player's own inventory, and the business pays (asked 2026-12-13, after the funding review) | **Keep it.** The player and the store share one inventory, and the player picks what goes to the store. It is not an owner's draw. |
 
 ## Group A. Money that is made, lost, or taxed wrong
 
