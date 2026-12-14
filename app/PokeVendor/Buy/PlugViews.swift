@@ -91,6 +91,7 @@ struct PlugSection: View {
                     .font(.caption2.monospacedDigit()).foregroundStyle(Theme.orange)
                 Button("Prepay") { confirm = offer }
                     .buttonStyle(PillStyle(prominent: true))
+                    .accessibilityIdentifier("plugPrepay")
                     .tint(Theme.orange)
                     .disabled(!store.canAffordBuy(total) || total > Balance.plugMaxOrder)
                 if store.plugFrontBlock() == nil {

@@ -383,3 +383,16 @@ Where it differs from the spec, and why:
 - With no store, the NET WORTH card shows the distributor bills and the shop tabs in "You owe" (`WorthParts.ownPayables`,
   `ownTabs`). The cards still add up to the net worth.
 - Details: docs/proposals/business-funding.md, "Seam review fixes". Test: `seamFixes`.
+
+## As built: the UI walker config (2026-12-13)
+
+- The full walk found 20 walker problems. Most were rows whose ID has a line number that moved. The expected element of a
+  call site now comes from its file and its call text (`EXPECT_SITE` in `tools/ui-walk/build_checklist.py`), not from
+  its ID. A key that matches no call site prints "STALE SITE" or "STALE KEY".
+- The plug prepay row taps the button by its identifier (`plugPrepay`). The text "Prepay" is also a heading on the page,
+  so the first match was not the button.
+- The two Break rows expect the dialog title ("Break into"), not the tile named Break. No fixture holds a breakable
+  product, so both rows stay as known not reached.
+- Known old rows that stay as they are: End the rental, the Hits only rip, the stream picker, League night, Shorts,
+  BuyViews, and the case-split rows.
+

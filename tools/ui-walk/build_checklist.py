@@ -229,7 +229,7 @@ RECIPES = [
     ("Show/ShowDayView.swift", "item: $rip", dict(launch=["-uifx", "rich", "-uishow", "table", "-uiinnerrip"], wait=6)),
     ("Stream/StreamView.swift", "item: $rip", dict(launch=["-uifx", "rich", "-uistream", "-uiinnerrip"], wait=6)),
     ("Buy/BuyViews.swift", "isPresented: Binding(isPresent: $confirm)", dict(launch=R + ["store:amazon"], steps=["tap:offerBuy"])),
-    ("Buy/PlugViews.swift", '"Prepay the plug?"', dict(launch=R + ["plug"], steps=["tap:Prepay"])),
+    ("Buy/PlugViews.swift", '"Prepay the plug?"', dict(launch=R + ["plug"], steps=["tap:plugPrepay"])),
     ("Inventory/InventoryView.swift", '"Record for which challenge?"', dict(launch=["-uifx", "series", "-uiroute", "pepack"], steps=["tap:Record & Rip"], wait=5)),
     ("Inventory/PokemonBinderViews.swift", "$confirmAddAll", dict(launch=["-uifx", "series", "-uiroute", "pokemonBinder"], steps=["tap:~Add all"], wait=5)),
     ("Social/CalloutViews.swift", "Call out \\(target", dict(launch=["-uifx", "rich", "-uistate", "rival", "-uiroute", "callouts"], steps=["tap:Call out"])),
@@ -617,23 +617,40 @@ EXPECT = {
     "state-stream-pick-auction": "Auction", "state-stream-pick-buynow": "Buy now", "state-stream-ended": "Stream over",
     "overlay-report-reveal": "~Good morning", "overlay-report-milestones": "~Good morning", "overlay-night": "~Day ",
     "overlay-receipt": "~YOU GOT", "overlay-receipt-loss": "~YOU GOT",
-    "cover-HubView-197": "Game over", "cover-HubView-200": "You made it",
     "state-funding-bizloan": "route:loans", "state-funding-plug-open": "~Take it on a front", "state-funding-plug-front": "~Fronted", "state-funding-plug-miss": "~You owe", "state-funding-plug-inbox": "~Plug front", "state-funding-overstock-offer": "~Decline", "state-funding-overstock-pay": "~The liquidator pays", "state-funding-bulk-offer": "~Sign", "state-funding-bulk-active": "~Mark all bulk", "state-funding-bulk-group": "~For the bulk buyer", "state-funding-contract-offer": "~Sign", "state-funding-contract-active": "~Deliver", "state-funding-contract-inbox": "route:inbox", "state-funding-collector-offer": "~Take the lot at", "state-funding-collector-lot": "~The store owes", "state-funding-collector-inbox": "route:inbox", "state-funding-tab-box": "~Pay the tab", "state-funding-tab-late": "~Put it on the tab", "state-funding-tab-inbox": "route:inbox", "state-funding-secondary-steps": "~6 paid orders", "state-funding-secondary-terms": "~Buy on net terms", "state-funding-secondary-inbox": "route:inbox", "state-funding-inbox": "route:inbox", "state-funding-bills": "route:business", "state-funding-renew": "route:cardStore", "state-funding-family-box": "route:loans", "state-funding-family-loan": "route:loans", "state-funding-advance-offer": "route:business", "state-funding-partners-offers": "route:business", "state-funding-partners-signed": "route:business", "state-funding-partners-out": "route:business", "state-funding-partners-inbox": "route:inbox", "state-funding-community-box": "route:loans", "state-funding-micro-apply": "route:loans", "state-funding-micro-offer": "route:loans", "state-funding-sba-gaps": "route:loans", "state-funding-sba-apply": "route:loans", "state-funding-sba-offer": "route:loans", "state-funding-sba-loan": "route:loans", "state-funding-sba-inbox": "route:inbox", "state-funding-move-options": "route:cardStore", "state-funding-move-takeover": "route:cardStore", "state-funding-move-building": "route:cardStore", "state-funding-move-inbox": "route:inbox", "state-funding-community-round": "route:loans", "state-funding-community-default": "route:loans", "state-funding-advance-open": "route:business", "state-funding-relief": "route:cardStore", "state-contacts-top": "route:contacts", "state-contacts-favors": "route:contacts", "state-contacts-book": "route:contacts",
-    "state-messages-contacts": "route:messages", "state-show-watch-table": "~Watch their table", "sheet-ShowSetupStage-112": "~HELPER",
+    "state-messages-contacts": "route:messages", "state-show-watch-table": "~Watch their table",
 }
 SKIP_IDS = {}
 EXPECT.update({"state-floor-runner-shelves": "~Floor runner refills", "state-floor-runner-upgrade": "~Floor runner", "state-floor-runner-report": "~Floor runner put", "state-floor-runner-day": "~Day 1: Floor runner"})
-EXPECT.update({
-    "dialog-CardStoreView-544": "~Break", "dialog-InventoryView-1181": "~Break",
-    "cover-GoalsMarketViews-376": "Tap to continue", "cover-HubView-114": "~rip:", "cover-HubView-119": "~show:",
-    "cover-HubView-141": "~show:", "cover-HubView-147": "End", "cover-HubView-154": "~Leave", "sheet-HubView-174": "~Good morning",
-    "dialog-HubView-275": "Do the interview", "dialog-HubView-1023": "~Trade night", "dialog-CollectionViews-302": "~Add ", "sheet-RipView-386": "Most common first",
-    "sheet-CollectionBuyViews-108": "~Trade $", "sheet-CollectionBuyViews-333": "~Buy ", "sheet-GoodsDetailSheet-220": "Done",
-    "sheet-ShowDayView-64": "~You paid", "sheet-ShowGoodsRows-68": "Done", "sheet-ShowVendorStage-172": "Their items",
-    "sheet-ShowVendorStage-173": "Dealer quote", "sheet-ShortsViews-62": "Record & Rip", "dialog-ShortsViews-67": "~End ",
-    "sheet-StreamView-49": "Show a card", "sheet-StreamView-110": "~Rip all", "dialog-BuyViews-177": "Cancel", "dialog-PokemonBinderViews-135": "*One copy of each missing print",
-    "cover-StoreRunViews-239": "~rip:", "cover-ShowDayView-65": "~rip:", "cover-StreamView-74": "~rip:",
-})
+# The expected element of a call site, by the file and the text of its call line. A line number in an ID moves when the file
+# changes, so these do not use the ID. The first call site whose text has the needle gets the element.
+EXPECT_SITE = [
+    ("Hub/GoalsMarketViews.swift", "$stageCard", "Tap to continue"), ("Rip/RipView.swift", "$stopRuleShown", "Most common first"),
+    ("Show/ShowDayView.swift", "Bindable(session).reveal", "~You paid"), ("Show/ShowGoodsRows.swift", "$detail", "Done"),
+    ("Show/ShowVendorStage.swift", "$trading", "Their items"), ("Show/ShowVendorStage.swift", "$selling", "Dealer quote"),
+    ("Stream/StreamView.swift", "$pick", "Show a card"), ("Stream/StreamView.swift", "$buyerCase", "~Rip all"),
+    ("Inventory/PokemonBinderViews.swift", "Add \\(spareList.count)", "*One copy of each missing print"),
+    ("Buy/StoreRunViews.swift", "item: $rip", "~rip:"), ("Show/ShowDayView.swift", "item: $rip", "~rip:"), ("Stream/StreamView.swift", "item: $rip", "~rip:"),
+    ("Show/ShowSetupStage.swift", "$tableOptions", "~HELPER"),
+    ("Hub/HubView.swift", "gameOver != nil", "Game over"), ("Hub/HubView.swift", "store.madeIt", "You made it"),
+    ("Hub/HubView.swift", "$nav.rip", "~rip:"), ("Hub/HubView.swift", "$nav.showDay", "~show:"),
+    ("Hub/HubView.swift", "$nav.encounter", "~show:"), ("Hub/HubView.swift", "$nav.stream", "End"),
+    ("Hub/HubView.swift", "$nav.storeRun", "~Leave"), ("Hub/HubView.swift", "store.report", "~Good morning"),
+    ("Hub/HubView.swift", "pendingDecision?.kind.title", "Do the interview"), ("Hub/HubView.swift", "meetChoice.map", "~Trade night"),
+    # The Break tile also starts with "Break", so the dialog is the "Break into" title. The fixtures have no breakable product yet.
+    ("Hub/CardStoreView.swift", "store.breakTitle(breakable)", "~Break into"), ("Inventory/InventoryView.swift", "store.breakTitle(breakable)", "~Break into"),
+    ("Inventory/CollectionViews.swift", "Add \\(addCount) cards", "~Add "),
+    ("Show/CollectionBuyViews.swift", "$trading", "~Trade $"), ("Show/CollectionBuyViews.swift", "openID.map", "~Buy "),
+    ("Show/GoodsDetailSheet.swift", "$open", "Done"),
+    ("Social/ShortsViews.swift", "recordFor != nil", "Record & Rip"), ("Social/ShortsViews.swift", "End \\(ending", "~End "),
+    ("Buy/BuyViews.swift", "confirm?.title", "Cancel"),
+]
+for _file, _needle, _expect in EXPECT_SITE:
+    _site = next((x for x in sites if x["file"] == _file and _needle in x["text"]), None)
+    if _site is None:
+        print("STALE SITE (no call site has this text):", _file, _needle)
+        continue
+    EXPECT[f"{KINDS[_site['call']]}-{os.path.splitext(os.path.basename(_file))[0]}-{_site['line']}"] = _expect
 # A key that names no entry is stale: a line number in an ID moved. Fix the key.
 _ids = {e["id"] for e in entries}
 for _k in list(EXPECT) + list(SKIP_IDS):

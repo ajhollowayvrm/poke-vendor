@@ -114,8 +114,9 @@ enum UIFixtures {
         }
         store.startMasterSet("prismatic-evolutions")
         // The sealed detail route: a free product, or one in the unit when the unit took every free one.
-        itemID = (store.data.sealed.first { $0.status == nil && !$0.isCase && !$0.isLoosePack }
-                  ?? store.data.sealed.first { $0.status == .inStorage && !$0.isCase && !$0.isLoosePack })?.id
+        itemID = (store.data.sealed.first { $0.status == nil && !$0.isCase && !$0.isLoosePack && store.breakRefusal($0) == nil }
+                  ?? store.data.sealed.first { $0.status == nil && !$0.isCase && !$0.isLoosePack }
+                  ?? store.data.sealed.first { $0.status == .inStorage && $0.onlineListing == nil && !$0.isCase && !$0.isLoosePack })?.id
         store.report = nil
         store.save()
     }

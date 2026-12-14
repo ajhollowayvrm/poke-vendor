@@ -1088,7 +1088,7 @@
   "steps": [
    "tap:offerBuy"
   ],
-  "expect": null
+  "expect": "Cancel"
  },
  {
   "id": "dialog-PlugViews-67",
@@ -1104,7 +1104,7 @@
    "plug"
   ],
   "steps": [
-   "tap:Prepay"
+   "tap:plugPrepay"
   ],
   "expect": "Prepay the plug?"
  },
@@ -1157,11 +1157,11 @@
   "expect": "Join this split?"
  },
  {
-  "id": "sheet-AuctionsView-48",
+  "id": "sheet-AuctionsView-62",
   "group": "sheet",
   "kind": "sheet",
   "name": "BidSheet",
-  "src": "Hub/AuctionsView.swift:48",
+  "src": "Hub/AuctionsView.swift:62",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1173,11 +1173,11 @@
   "expect": "sheet:bid"
  },
  {
-  "id": "sheet-AuctionsView-49",
+  "id": "sheet-AuctionsView-63",
   "group": "sheet",
   "kind": "sheet",
   "name": "AuctionConsignManySheet",
-  "src": "Hub/AuctionsView.swift:49",
+  "src": "Hub/AuctionsView.swift:63",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1297,11 +1297,11 @@
   "expect": "Close the store?"
  },
  {
-  "id": "dialog-CardStoreView-537",
+  "id": "dialog-CardStoreView-528",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Where do these go?",
-  "src": "Hub/CardStoreView.swift:537",
+  "src": "Hub/CardStoreView.swift:528",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1318,11 +1318,11 @@
   "expect": "Where do these go?"
  },
  {
-  "id": "dialog-CardStoreView-630",
+  "id": "dialog-CardStoreView-621",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "?",
-  "src": "Hub/CardStoreView.swift:630",
+  "src": "Hub/CardStoreView.swift:621",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1336,14 +1336,14 @@
    "tap:shelfPickAll",
    "tap:~Break"
   ],
-  "expect": null
+  "expect": "~Break into"
  },
  {
-  "id": "dialog-CardStoreView-919",
+  "id": "dialog-CardStoreView-910",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Close today and lock up?",
-  "src": "Hub/CardStoreView.swift:919",
+  "src": "Hub/CardStoreView.swift:910",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1586,7 +1586,8 @@
   "launch": [
    "-demo"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "~rip:"
  },
  {
   "id": "cover-HubView-121",
@@ -1599,7 +1600,8 @@
    "-show",
    "local"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "~show:"
  },
  {
   "id": "cover-HubView-143",
@@ -1612,7 +1614,8 @@
    "-browse"
   ],
   "wait": 4,
-  "note": "Same screen as `cover-HubView-121`."
+  "note": "Same screen as `cover-HubView-121`.",
+  "expect": "~show:"
  },
  {
   "id": "cover-HubView-149",
@@ -1626,7 +1629,8 @@
    "rich",
    "-uistream"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "End"
  },
  {
   "id": "sheet-HubView-153",
@@ -1655,7 +1659,8 @@
    "-run"
   ],
   "wait": 4,
-  "note": "Same screen as `cover-HubView-116`."
+  "note": "Same screen as `cover-HubView-116`.",
+  "expect": "~Leave"
  },
  {
   "id": "sheet-HubView-176",
@@ -1667,7 +1672,8 @@
   "launch": [
    "-reveal"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "~Good morning"
  },
  {
   "id": "sheet-HubView-181",
@@ -1717,7 +1723,7 @@
    "gameOver"
   ],
   "wait": 3,
-  "expect": "cover:gameOver"
+  "expect": "Game over"
  },
  {
   "id": "cover-HubView-202",
@@ -1733,7 +1739,7 @@
    "madeIt"
   ],
   "wait": 3,
-  "expect": "cover:madeIt"
+  "expect": "You made it"
  },
  {
   "id": "dialog-HubView-312",
@@ -1751,7 +1757,7 @@
   "steps": [
    "tap:*If you wait"
   ],
-  "expect": null
+  "expect": "Do the interview"
  },
  {
   "id": "dialog-HubView-978",
@@ -1787,7 +1793,7 @@
   "steps": [
    "tap:~Trade night"
   ],
-  "expect": "League night"
+  "expect": "~Trade night"
  },
  {
   "id": "dialog-HubView-1038",
@@ -1983,11 +1989,11 @@
   "expect": "sheet:restock"
  },
  {
-  "id": "sheet-CollectionViews-142",
+  "id": "sheet-CollectionViews-165",
   "group": "sheet",
   "kind": "sheet",
   "name": "?",
-  "src": "Inventory/CollectionViews.swift:142",
+  "src": "Inventory/CollectionViews.swift:165",
   "state": "Call site sheet. Same screen as `sheet-HubView-176`.",
   "launch": [
    "-uifx",
@@ -2000,11 +2006,11 @@
   "expect": "sheet:startMasterSet"
  },
  {
-  "id": "sheet-CollectionViews-148",
+  "id": "sheet-CollectionViews-171",
   "group": "sheet",
   "kind": "sheet",
   "name": "?",
-  "src": "Inventory/CollectionViews.swift:148",
+  "src": "Inventory/CollectionViews.swift:171",
   "state": "Call site sheet. Same screen as `sheet-HubView-176`.",
   "launch": [
    "-uifx",
@@ -2017,11 +2023,11 @@
   "expect": "sheet:startMasterSet"
  },
  {
-  "id": "sheet-CollectionViews-154",
+  "id": "sheet-CollectionViews-177",
   "group": "sheet",
   "kind": "sheet",
   "name": "?",
-  "src": "Inventory/CollectionViews.swift:154",
+  "src": "Inventory/CollectionViews.swift:177",
   "state": "Call site sheet. Same screen as `sheet-HubView-176`.",
   "launch": [
    "-uifx",
@@ -2034,11 +2040,11 @@
   "expect": "sheet:startMasterSet"
  },
  {
-  "id": "dialog-CollectionViews-340",
+  "id": "dialog-CollectionViews-363",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Add \\(addCount) cards to the binder?",
-  "src": "Inventory/CollectionViews.swift:340",
+  "src": "Inventory/CollectionViews.swift:363",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2049,14 +2055,14 @@
   "steps": [
    "tap:~Add all"
   ],
-  "expect": null
+  "expect": "~Add "
  },
  {
-  "id": "dialog-CollectionViews-386",
+  "id": "dialog-CollectionViews-409",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Stop the \\(SetLibrary.set(slug).name) master set?",
-  "src": "Inventory/CollectionViews.swift:386",
+  "src": "Inventory/CollectionViews.swift:409",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2304,11 +2310,11 @@
   "expect": "Open the case?"
  },
  {
-  "id": "sheet-InventoryView-283",
+  "id": "sheet-InventoryView-330",
   "group": "sheet",
   "kind": "sheet",
   "name": "SellSheet",
-  "src": "Inventory/InventoryView.swift:283",
+  "src": "Inventory/InventoryView.swift:330",
   "state": "Call site sheet. Same screen as `sheet-CardStoreView-121`.",
   "launch": [
    "-uifx",
@@ -2321,11 +2327,11 @@
   "expect": "sheet:sell"
  },
  {
-  "id": "sheet-InventoryView-286",
+  "id": "sheet-InventoryView-333",
   "group": "sheet",
   "kind": "sheet",
   "name": "GradeSheet",
-  "src": "Inventory/InventoryView.swift:286",
+  "src": "Inventory/InventoryView.swift:333",
   "state": "Call site sheet. Same screen as `sheet-CardStoreView-123`.",
   "launch": [
    "-uifx",
@@ -2338,11 +2344,11 @@
   "expect": "sheet:grade"
  },
  {
-  "id": "sheet-InventoryView-289",
+  "id": "sheet-InventoryView-336",
   "group": "sheet",
   "kind": "sheet",
   "name": "LotSheet",
-  "src": "Inventory/InventoryView.swift:289",
+  "src": "Inventory/InventoryView.swift:336",
   "state": "Call site sheet. Same screen as `sheet-DetailViews-394`.",
   "launch": [
    "-uifx",
@@ -2355,11 +2361,11 @@
   "expect": "sheet:lot"
  },
  {
-  "id": "sheet-InventoryView-292",
+  "id": "sheet-InventoryView-339",
   "group": "sheet",
   "kind": "sheet",
   "name": "CaseOpenSheet",
-  "src": "Inventory/InventoryView.swift:292",
+  "src": "Inventory/InventoryView.swift:339",
   "state": "Call site sheet. Same screen as `sheet-CardStoreView-122`.",
   "launch": [
    "-uifx",
@@ -2372,11 +2378,11 @@
   "expect": "sheet:caseOpen"
  },
  {
-  "id": "sheet-InventoryView-293",
+  "id": "sheet-InventoryView-340",
   "group": "sheet",
   "kind": "sheet",
   "name": "CaseSplitSheet",
-  "src": "Inventory/InventoryView.swift:293",
+  "src": "Inventory/InventoryView.swift:340",
   "state": "Call site sheet. Same screen as `sheet-DetailViews-765`.",
   "launch": [
    "-uifx",
@@ -2386,11 +2392,11 @@
   "note": "Same screen as `sheet-DetailViews-765`."
  },
  {
-  "id": "dialog-InventoryView-294",
+  "id": "dialog-InventoryView-341",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Open the case?",
-  "src": "Inventory/InventoryView.swift:294",
+  "src": "Inventory/InventoryView.swift:341",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2404,11 +2410,11 @@
   "expect": "Open the case?"
  },
  {
-  "id": "sheet-InventoryView-301",
+  "id": "sheet-InventoryView-348",
   "group": "sheet",
   "kind": "sheet",
   "name": "MoveSheet",
-  "src": "Inventory/InventoryView.swift:301",
+  "src": "Inventory/InventoryView.swift:348",
   "state": "Call site sheet. Same screen as `sheet-DetailViews-395`.",
   "launch": [
    "-uifx",
@@ -2423,11 +2429,11 @@
   "note": "Same screen as `sheet-DetailViews-395`."
  },
  {
-  "id": "dialog-InventoryView-391",
+  "id": "dialog-InventoryView-438",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Open all cases?",
-  "src": "Inventory/InventoryView.swift:391",
+  "src": "Inventory/InventoryView.swift:438",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2441,11 +2447,11 @@
   "expect": "Open all cases?"
  },
  {
-  "id": "dialog-InventoryView-408",
+  "id": "dialog-InventoryView-455",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Move \\(losers.count) card\\(losers.count == 1 ? ",
-  "src": "Inventory/InventoryView.swift:408",
+  "src": "Inventory/InventoryView.swift:455",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2459,11 +2465,11 @@
   "expect": "~Move "
  },
  {
-  "id": "dialog-InventoryView-1097",
+  "id": "dialog-InventoryView-1178",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Record for which challenge?",
-  "src": "Inventory/InventoryView.swift:1097",
+  "src": "Inventory/InventoryView.swift:1178",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2478,11 +2484,11 @@
   "expect": "Record for which challenge?"
  },
  {
-  "id": "dialog-InventoryView-1149",
+  "id": "dialog-InventoryView-1230",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Crack this slab?",
-  "src": "Inventory/InventoryView.swift:1149",
+  "src": "Inventory/InventoryView.swift:1230",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2496,11 +2502,11 @@
   "expect": "Crack this slab?"
  },
  {
-  "id": "dialog-InventoryView-1184",
+  "id": "dialog-InventoryView-1265",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "?",
-  "src": "Inventory/InventoryView.swift:1184",
+  "src": "Inventory/InventoryView.swift:1265",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2511,14 +2517,14 @@
   "steps": [
    "tap:Break"
   ],
-  "expect": null
+  "expect": "~Break into"
  },
  {
-  "id": "dialog-InventoryView-1236",
+  "id": "dialog-InventoryView-1317",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Protect \\(ids.count == 1 ? ",
-  "src": "Inventory/InventoryView.swift:1236",
+  "src": "Inventory/InventoryView.swift:1317",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2762,7 +2768,8 @@
   "steps": [
    "tap:Offer a trade from your table"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "~Trade $"
  },
  {
   "id": "sheet-CollectionBuyViews-339",
@@ -2778,7 +2785,8 @@
    "store:ebay",
    "-openlot"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "~Buy "
  },
  {
   "id": "sheet-CounterEventViews-301",
@@ -2815,7 +2823,8 @@
   "steps": [
    "tapat:0.5,0.36"
   ],
-  "wait": 4
+  "wait": 4,
+  "expect": "Done"
  },
  {
   "id": "sheet-ShowDayView-64",
@@ -2889,11 +2898,11 @@
   "expect": "Done"
  },
  {
-  "id": "sheet-ShowSetupStage-112",
+  "id": "sheet-ShowSetupStage-101",
   "group": "sheet",
   "kind": "sheet",
   "name": "tableOptionsSheet",
-  "src": "Show/ShowSetupStage.swift:112",
+  "src": "Show/ShowSetupStage.swift:101",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -3094,7 +3103,8 @@
   "steps": [
    "tap:~Record"
   ],
-  "note": "Same screen as `sheet-HubView-176`."
+  "note": "Same screen as `sheet-HubView-176`.",
+  "expect": "Record & Rip"
  },
  {
   "id": "dialog-ShortsViews-68",
@@ -3112,7 +3122,7 @@
   "steps": [
    "tap:End series"
   ],
-  "expect": null
+  "expect": "~End "
  },
  {
   "id": "sheet-SocialViews-55",
@@ -3773,7 +3783,7 @@
   "group": "state",
   "kind": "state",
   "name": "Stock the shelves, items in the storage unit",
-  "src": "Hub/CardStoreView.swift:1075",
+  "src": "Hub/CardStoreView.swift:1066",
   "state": "A store and a storage unit with sealed items, no visit today",
   "launch": [
    "-uifx",
@@ -4034,7 +4044,7 @@
   "group": "state",
   "kind": "state",
   "name": "Master sets list with the two theme binders",
-  "src": "Inventory/CollectionViews.swift:124",
+  "src": "Inventory/CollectionViews.swift:147",
   "state": "Themes save: both theme binders started",
   "launch": [
    "-uifx",
@@ -4221,7 +4231,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, the lease offer, a distributor bill, and a loan payment",
-  "src": "Model/Inbox.swift:321",
+  "src": "Model/Inbox.swift:336",
   "state": "A store save: a lease offer 12 days before the term ends, a bill due in 5 days, and a loan payment due in 2 days",
   "launch": [
    "-uifx",
@@ -4242,7 +4252,7 @@
   "group": "state",
   "kind": "state",
   "name": "Business, distributor bills with the discount and the late steps",
-  "src": "Hub/BusinessView.swift:337",
+  "src": "Hub/BusinessView.swift:347",
   "state": "A store save, a Preferred account: a bill with the 2% discount, and a bill that is late with interest",
   "launch": [
    "-uifx",
@@ -4299,7 +4309,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, secondary wholesaler bills",
-  "src": "Model/Inbox.swift:250",
+  "src": "Model/Inbox.swift:265",
   "state": "A rich save with a secondary wholesaler bill on its discount and a late bill: the late bill is a must-answer",
   "launch": [
    "-uifx",
@@ -4359,7 +4369,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, a tab at a game shop",
-  "src": "Model/Inbox.swift:299",
+  "src": "Model/Inbox.swift:314",
   "state": "A store with a late tab at the Castle: a must-answer in Bills",
   "launch": [
    "-uifx",
@@ -4424,7 +4434,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, a collector's lot",
-  "src": "Model/Inbox.swift:337",
+  "src": "Model/Inbox.swift:352",
   "state": "A store save with a lot offer in the Inbox, Your store section",
   "launch": [
    "-uifx",
@@ -4487,7 +4497,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, a delivery and a hot product",
-  "src": "Model/Inbox.swift:354",
+  "src": "Model/Inbox.swift:369",
   "state": "A store save with a delivery in 2 days that the stock cannot fill, and a hot product that needs Deliver or Break",
   "launch": [
    "-uifx",
@@ -4604,7 +4614,7 @@
   "group": "state",
   "kind": "state",
   "name": "Gray market, the front button",
-  "src": "Buy/PlugViews.swift:97",
+  "src": "Buy/PlugViews.swift:98",
   "state": "A rich save with the plug after 6 clean orders and no open front: each offer has Prepay and Take it on a front",
   "launch": [
    "-uifx",
@@ -4667,7 +4677,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, a plug front",
-  "src": "Model/Inbox.swift:272",
+  "src": "Model/Inbox.swift:287",
   "state": "A rich save with a front due in 5 days: a row in Bills",
   "launch": [
    "-uifx",
@@ -4688,7 +4698,7 @@
   "group": "state",
   "kind": "state",
   "name": "Store, the lease offer with Renew 24",
-  "src": "Hub/CardStoreView.swift:1020",
+  "src": "Hub/CardStoreView.swift:1011",
   "state": "A store save with the landlord's offer in the last days of the term: Accept, Renew 24, Negotiate, Leave",
   "launch": [
    "-uifx",
@@ -4764,7 +4774,7 @@
   "group": "state",
   "kind": "state",
   "name": "Business, the revenue advance offer",
-  "src": "Hub/BusinessView.swift:468",
+  "src": "Hub/BusinessView.swift:478",
   "state": "A store save with 28 days of store sales: the offer from the card processor with the fee, the total, the holdback, and the APR",
   "launch": [
    "-uifx",
@@ -4785,7 +4795,7 @@
   "group": "state",
   "kind": "state",
   "name": "Business, an open revenue advance",
-  "src": "Hub/BusinessView.swift:502",
+  "src": "Hub/BusinessView.swift:512",
   "state": "A store save with a $12,000 advance open: what is left, the holdback, the minimum, Pay and Pay off",
   "launch": [
    "-uifx",
@@ -4867,7 +4877,7 @@
   "group": "state",
   "kind": "state",
   "name": "Business, partner offers",
-  "src": "Hub/BusinessView.swift:557",
+  "src": "Hub/BusinessView.swift:567",
   "state": "A store save with two offers for a share of the store: a silent partner and an active partner, with Accept and Decline",
   "launch": [
    "-uifx",
@@ -4888,7 +4898,7 @@
   "group": "state",
   "kind": "state",
   "name": "Business, partners with an ask",
-  "src": "Hub/BusinessView.swift:588",
+  "src": "Hub/BusinessView.swift:598",
   "state": "A store save with the lease investor, a silent partner, and an active partner with trust and an ask: Accept, Decline, Buy out",
   "launch": [
    "-uifx",
@@ -4909,7 +4919,7 @@
   "group": "state",
   "kind": "state",
   "name": "Business, a partner who wants out",
-  "src": "Hub/BusinessView.swift:583",
+  "src": "Hub/BusinessView.swift:593",
   "state": "A store save with an active partner at trust 0: the buyout is due in 40 days",
   "launch": [
    "-uifx",
@@ -4930,7 +4940,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, partner offers and an ask",
-  "src": "Model/Inbox.swift:386",
+  "src": "Model/Inbox.swift:401",
   "state": "A store save with an active partner's ask and two offers in the Inbox",
   "launch": [
    "-uifx",
@@ -5075,7 +5085,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, an SBA offer and a missed payment",
-  "src": "Model/Inbox.swift:178",
+  "src": "Model/Inbox.swift:193",
   "state": "A store save with an SBA offer and an SBA loan with two missed payments: the default step",
   "launch": [
    "-uifx",
@@ -5162,7 +5172,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inbox, a move and a takeover",
-  "src": "Model/Inbox.swift:326",
+  "src": "Model/Inbox.swift:341",
   "state": "A store save with a takeover offer, and a store that moved with its build-out under way",
   "launch": [
    "-uifx",
