@@ -127,6 +127,9 @@ extension GameStore {
     var partners: [Investor] { business.partners ?? [] }
     var partnerOffers: [PartnerOffer] { business.partnerOffers ?? [] }
 
+    /// The profit shares that the lease investor and the partners are owed and the business did not pay yet. It is a bill.
+    var partnersOwed: Double { (investor?.owed ?? 0) + partners.reduce(0) { $0 + ($1.owed ?? 0) } }
+
     /// The share of the profit that the lease investor and all partners hold.
     var partnerShareTotal: Double { (investor?.share ?? 0) + partners.reduce(0) { $0 + $1.share } }
     var partnerShareRoom: Double { max(0, Balance.partnerShareCap - partnerShareTotal) }
@@ -264,7 +267,7 @@ extension GameStore {
             let carried = p.owed ?? 0
             let due = partnerCents(share + carried)
             guard due >= 0.01, let id = p.id else { continue }
-            if !bizAfford(due) {
+            if !bizAffordBeforeRent(due) {
                 updatePartners { list in if let i = list.firstIndex(where: { $0.id == id }) { list[i].owed = due } }
                 lines.append("The business account could not pay \(p.label) \(money(due)). It carries to next month.")
                 continue
@@ -314,7 +317,9 @@ extension GameStore {
                 left -= owed
             }
         }
-        let base = left
+        // The shares split only what is free: the store still owes the distributor, the game shops, its customers, and the tax office.
+        let storeOwes = payablesTotal + shopTabsOwed + storeCreditOwed + (data.taxes.businessSalesTaxOwed ?? 0)
+        let base = max(0, left - storeOwes)
         for p in partners {
             let pay = partnerCents(min(left, base * p.share))
             guard pay >= 0.01 else { continue }

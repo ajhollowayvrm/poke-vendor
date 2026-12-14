@@ -245,7 +245,7 @@ extension GameStore {
         let today = data.day
         // The payouts.
         for p in s.growth.consignPayouts ?? [] where p.dueDay <= today {
-            if bizAfford(p.amount) {
+            if bizAffordBeforeRent(p.amount) {
                 bizLedger(-p.amount, .deposit, "Consignment payout · \(p.ownerName) · \(p.cardName)")
                 updateGrowth { $0.consignPayouts = ($0.consignPayouts ?? []).filter { $0.id != p.id } }
                 lines.append("Paid \(p.ownerName) \(money(p.amount)) for \(p.cardName).")

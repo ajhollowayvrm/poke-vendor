@@ -119,13 +119,13 @@ extension GameStore {
             add("bulk-offer", .offers, .open(.inventory(.bulk), button: "Open"), title: "\(o.buyer) offers a bulk contract",
                 detail: "$\(Int(Balance.bulkContractPer1000)) for each 1,000 cards, every \(Balance.bulkContractGapDays) days, for \(Balance.bulkContractPickups) pickups. With no answer, the offer runs out.", lastDay: last, must: false)
         }
-        if let c = bulkContractActive, max(c.nextDay - 1, today) - today <= 3 {
+        if let c = bulkContractActive, max(c.nextDay, today) - today <= 3 {
             let cards = bulkMarkedCards
             let short = cards < Balance.bulkContractMinCards
             add("bulk-pickup", .offers, .open(.inventory(.bulk), button: "Open"), title: "Bulk pickup · \(cards) of \(Balance.bulkContractMinCards) cards marked",
                 detail: short ? "The buyer takes \(Balance.bulkContractMinCards) cards or more. With fewer, it takes nothing, and the pickup still counts."
                               : "The buyer takes the marked groups on day \(c.nextDay + 1) and pays \(money(bulkContractPay(cards: cards))).",
-                lastDay: max(c.nextDay - 1, today), must: short)
+                lastDay: max(c.nextDay, today), must: short)
         }
 
         // Orders that must ship. A late order costs a refund and seller rating.
@@ -280,8 +280,8 @@ extension GameStore {
 
         // Collector consignment (Model/CollectorLots.swift): a payout that comes due, in its last 3 days and when it is late.
         for p in consignPayouts {
-            let late = p.lateDay != nil || today >= p.dueDay
-            let last = max(p.dueDay - 1, today)
+            let late = p.lateDay != nil
+            let last = max(p.dueDay, today)
             guard late || last - today <= 3 else { continue }
             let short = !bizAfford(p.amount)
             add("payout-\(p.id)", .bills, .open(.cardStore, button: "Open"), title: "Collector payout · \(money(p.amount)) to \(p.ownerName)",
@@ -349,7 +349,7 @@ extension GameStore {
                     lastDay: o.lastDay, must: false, area: .buying)
             }
             for c in contracts {
-                let last = max(c.nextDay - 1, today)
+                let last = max(c.nextDay, today)
                 if c.hotAsk == true, c.hotDeliver == nil {
                     add("contract-hot-\(c.id)", .store, .open(.business, button: "Open"), title: "\(c.productName) is hot · contract with \(c.buyer)",
                         detail: "Deliver: the units count as hot product that did not reach customers. Break: you pay the short-delivery penalty. With no answer, it breaks.",

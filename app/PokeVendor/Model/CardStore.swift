@@ -175,6 +175,9 @@ struct StoreDay: Codable, Hashable {
     var customers = 0
     var sold = 0
     var revenue = 0.0
+    /// The part of `revenue` that is not a customer sale: the pay of a liquidator and of a supply contract. It stays in the
+    /// store's sales, but the advance holdback and the advance limit do not count it. Nil: none.
+    var outsideRevenue: Double?
     /// Wages and rent paid that day.
     var costs = 0.0
     /// The paid cost of the goods that sold that day (docs/71-financial-audit.md, A1). An old save has none for its past

@@ -153,7 +153,7 @@ struct CollectorLotBox: View {
             .buttonStyle(PillStyle(prominent: cut == Balance.ownConsignBaseCut))
             .disabled(store.collectorBlock(o) != nil)
         }
-        Button("Decline") { store.declineCollectorLot() }.buttonStyle(.borderedTap)
+        Button("Decline") { store.declineCollectorLot() }.buttonStyle(PillStyle())
     }
 
     @ViewBuilder private func lotRows(_ lot: CollectorLot) -> some View {

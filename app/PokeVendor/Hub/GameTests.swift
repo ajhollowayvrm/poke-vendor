@@ -1943,6 +1943,7 @@ final class GameTests {
         fundingBulkContract()
         fundingOverstock()
         fundingPlugFront()
+        fundingReview()
     }
 
     /// Phase 1, 2A: a loan on the business account pays into it, takes its payments from it, never uses the card, stays out of
@@ -2588,6 +2589,8 @@ final class GameTests {
         let closeDay = store.day
         store.data.cardStore?.lease?.endDay = closeDay + 3
         let account = 3_000 + (store.cardStore?.deposit ?? 0)
+        // The player's own cash covers the gap first (A2), so this check holds none.
+        store.data.cash = 0
         store.closeStore()
         check(store.cardStore == nil && store.advance == nil && store.data.debt.collections.count == 1
               && abs((store.data.debt.collections.first?.balance ?? 0) - (owed2 - account)) < 1, "funding: a close with an advance open did not pay and collect the rest")
@@ -2892,7 +2895,8 @@ final class GameTests {
         check(abs(cost - (Money.dealRound(0.20 * v * 1.1) + 50)) < 0.01 && Money.dealRound(cost - 50) == cost - 50, "funding: the buyout price is \(money(cost))")
         let nwC = store.seenNetWorth, biz = store.businessCash
         check(store.buyOutPartner(c) && store.partners.isEmpty, "funding: the buyout failed")
-        check(abs(biz - store.businessCash - cost) < 0.01 && abs(nwC - store.seenNetWorth - cost) < 0.01, "funding: a buyout changed net worth by more than the cash that moved")
+        check(abs(biz - store.businessCash - cost) < 0.01 && abs(nwC - store.seenNetWorth - (cost - 50)) < 0.01,
+              "funding: a buyout changed net worth by more than the cash that moved, less the share that was owed already")
         let eq = store.data.ledger.last { $0.label.hasPrefix("Partner buyout") }, owedEntry = store.data.ledger.last { $0.label.hasPrefix("Partner profit share") }
         check(eq?.category == .startingCapital && abs((eq?.amount ?? 0) + cost - 50) < 0.01 && owedEntry?.category == .businessCosts && abs((owedEntry?.amount ?? 0) + 50) < 0.01,
               "funding: the buyout is not capital back, or the owed share is not a cost")
@@ -4064,7 +4068,7 @@ final class GameTests {
         let hotLines = store.contractsEndDay()
         check(store.contracts[0].hotAsk == true && hotLines.contains { $0.contains("hot now") }, "funding: a hot product raised no question")
         let ask = store.inboxItems().first { $0.id.hasPrefix("contract-hot-") }
-        check(ask?.mustAnswer == true && ask?.lastDay == day + 4, "funding: the hot question is not a must-answer in the Inbox")
+        check(ask?.mustAnswer == true && ask?.lastDay == day + 5, "funding: the hot question is not a must-answer in the Inbox")
         check(store.data.distributor.hotRecords.allSatisfy { $0.outcome == nil }, "funding: a hot question moved the back-door records")
         // Deliver: the units go, and they count as hot product that did not reach customers.
         store.answerContractHot(c.id, deliver: true)
@@ -4129,7 +4133,7 @@ final class GameTests {
         let pickup = store.bulkContractActive!.nextDay
         store.data.day = pickup - 2
         let near = store.inboxItems().first { $0.id == "bulk-pickup" }
-        check(near?.mustAnswer == false && near?.lastDay == pickup - 1, "funding: the pickup row is wrong")
+        check(near?.mustAnswer == false && near?.lastDay == pickup, "funding: the pickup row is wrong")
         store.data.day = pickup
         let cash = store.personalCash
         let lines = store.bulkContractEndDay()
@@ -4281,6 +4285,140 @@ final class GameTests {
         }
     }
 
+    /// Review fixes for the funding build: the rent stays in the account while the partners, the collectors, and the tab are paid; the
+    /// profit shares that are owed are a bill; the close takes the store's bills off before the split; the holdback skips the pay of a
+    /// liquidator and of a contract and never goes over the account; a contract takes only store stock; the Inbox shows the last day;
+    /// the advance at the close uses the player's cash first.
+    private func fundingReview() {
+        // 1. The rent comes first. A partner share, a collector payout, and a tab that the account cannot pay beside the rent carry over.
+        fresh()
+        openPartnerStore()
+        guard let s = store.cardStore else { return check(false, "funding review: no store") }
+        let castle = LocalStore.castle
+        store.data.day = s.leaseDay + Balance.rentCycleDays * 2 - 1
+        let held = store.rentHeldAtEndDay()
+        check(held > 0 && store.rentHeldAtEndDay(dayMoved: true) == 0, "funding review: the rent held is \(held)")
+        let dana = addTestPartner(share: 0.20, kind: .silent, name: "Dana")
+        store.data.businessCash = held + 500
+        _ = store.payPartners(net: 5_000)
+        check(abs((store.partners.first { $0.id == dana }?.owed ?? 0) - 1_000) < 0.01 && abs(store.businessCash - (held + 500)) < 0.01,
+              "funding review: a partner share took the money of the rent")
+        store.data.businessCash = held + 5_000
+        _ = store.payPartners(net: 5_000)
+        check(store.partners.first { $0.id == dana }?.owed == nil && abs(store.businessCash - (held + 3_000)) < 0.01, "funding review: the share and the carried share were not paid")
+        let payout = ConsignPayout(ownerID: "owner-x", ownerName: "Owner", cardName: "Card", amount: 300, dueDay: store.day)
+        store.data.cardStore?.growth.consignPayouts = [payout]
+        store.data.businessCash = held + 100
+        _ = store.collectorEndDay()
+        check(store.consignPayouts.count == 1 && abs(store.businessCash - (held + 100)) < 0.01, "funding review: a collector payout took the money of the rent")
+        store.data.businessCash = held + 400
+        _ = store.collectorEndDay()
+        check(store.consignPayouts.isEmpty, "funding review: a collector payout was not paid with the rent covered")
+        store.data.day = s.leaseDay + Balance.rentCycleDays * 2
+        let heldMoved = store.rentHeldAtEndDay(dayMoved: true)
+        check(heldMoved > 0, "funding review: no rent held after the day moved")
+        var tab = store.shop(castle)
+        tab.tab = 300
+        tab.tabDueDay = store.day
+        store.data.shops[castle.rawValue] = tab
+        store.data.businessCash = heldMoved + 100
+        _ = store.shopTabEndDay()
+        check(abs(store.shopTabsOwed - 300) < 0.01, "funding review: a tab took the money of the rent")
+        store.data.businessCash = heldMoved + 400
+        _ = store.shopTabEndDay()
+        check(store.shopTabsOwed < 0.01, "funding review: a tab was not paid with the rent covered")
+
+        // 2. A share that is owed is a bill: in the bills, in net worth, in the business worth, and on the store card.
+        fresh()
+        openPartnerStore(investor: true)
+        store.data.businessCash = 10_000
+        let nw0 = store.seenNetWorth, bills0 = store.billsOwed, bw0 = store.businessWorth
+        addTestPartner(share: 0.10, kind: .silent, owed: 500)
+        store.updateBusiness { $0.investor?.owed = 200 }
+        check(abs(store.partnersOwed - 700) < 0.01 && abs(store.billsOwed - bills0 - 700) < 0.01 && abs(nw0 - store.seenNetWorth - 700) < 0.01
+              && abs(bw0 - store.businessWorth - 700) < 0.01, "funding review: a share that is owed is not a bill")
+        let wp = store.worthParts
+        check(abs(wp.partners - 700) < 0.01 && abs(wp.personal + wp.store - store.seenNetWorth) < 0.01, "funding review: the money cards do not add up with a share that is owed")
+        let bw1 = store.businessWorth
+        store.updateBusiness { $0.liquidatorPay = 400; $0.liquidatorPayDay = store.day + 7 }
+        let wl = store.worthParts
+        check(abs(store.businessWorth - bw1 - 400) < 0.01 && abs(wl.personal + wl.store - store.seenNetWorth) < 0.01,
+              "funding review: the liquidator pay is not in the business worth, or the cards do not add up")
+
+        // 3. The close: the partners split only what is left after the store's bills.
+        fresh()
+        openPartnerStore()
+        addTestPartner(share: 0.50, kind: .silent, name: "Gus")
+        store.data.businessCash = 1_000
+        store.data.taxes.businessSalesTaxOwed = 300
+        var tab2 = store.shop(castle)
+        tab2.tab = 200
+        store.data.shops[castle.rawValue] = tab2
+        _ = store.payPartnersAtClose(storeName: "Test Store")
+        let atClose = store.data.ledger.filter { $0.label.hasPrefix("Partner share at the close") }.reduce(0) { $0 - $1.amount }
+        check(abs(atClose - 250) < 0.01, "funding review: the partner took \(atClose) at the close, not 50% of the $500 after the bills")
+
+        // 4. The holdback skips the pay of a liquidator and of a contract, and never goes over the account.
+        fresh()
+        openTestStore()
+        seedStoreSales(400)
+        store.takeAdvance(5_000)
+        let today = store.day
+        store.data.cardStore?.history = [StoreDay(day: today, revenue: 500)]
+        store.bookContractSale(units: 1, revenue: 300, cogs: 100)
+        let record = store.data.cardStore?.history.last { $0.day == today }
+        check(record?.revenue == 800 && record?.outsideRevenue == 300 && abs(store.storeSales28 - 500) < 0.01, "funding review: contract pay is in the sales of the advance")
+        _ = store.asBusiness { store.advanceHoldbackDay() }
+        check(abs((store.advance?.paid ?? 0) - 50) < 0.01, "funding review: the holdback took a share of the contract pay: \(store.advance?.paid ?? 0)")
+        store.data.debt.advance?.heldDay = nil
+        store.data.debt.advance?.heldRevenue = nil
+        store.data.businessCash = 5
+        let paidBefore = store.advance?.paid ?? 0
+        _ = store.asBusiness { store.advanceHoldbackDay() }
+        check(store.businessCash >= -0.001 && (store.advance?.paid ?? 0) - paidBefore <= 5.01, "funding review: the holdback took more than the account holds")
+
+        // 5. A contract delivery takes the store's stock, not the player's stockroom.
+        fresh()
+        openTestStore()
+        let pool = SetLibrary.catalog.filter { $0.isInPrint && Balance.wholesaleKinds.contains($0.kind) && $0.msrp != nil && !$0.isStoreExclusive && $0.market > 0 && !$0.isHot() }
+        guard let product = pool.first else { return check(false, "funding review: no product for the contract") }
+        func unit(_ status: ItemStatus?) -> SealedItem {
+            SealedItem(setSlug: product.homeSlug, name: product.name, packs: product.packs, paid: 10, acquired: .now, source: "Test", productID: product.id,
+                       status: status, acquiredDay: store.day)
+        }
+        let mine = unit(.stockroom), theirs = unit(.inStore(since: store.day))
+        store.data.sealed += [mine, theirs]
+        check(store.contractStock(product.id).map(\.id) == [theirs.id], "funding review: a contract takes the player's own stockroom units")
+
+        // 6. The Inbox shows the last day: the End Day of the due day is the last day to act.
+        let day = store.day
+        var c = SupplyContract(buyer: castle.rawValue, shop: castle.rawValue, contactID: store.shopContactID(castle), productID: product.id, productName: product.name,
+                               units: 6, price: 20, deliveries: 3, deliveriesLeft: 3, nextDay: day + 2)
+        c.hotAsk = nil
+        store.updateBusiness { $0.contracts = [c] }
+        check(store.inboxItems().first { $0.id == "contract-\(c.id)" }?.lastDay == day + 2, "funding review: the contract row is a day early")
+        let due = ConsignPayout(ownerID: "owner-y", ownerName: "Owner", cardName: "Card", amount: 100, dueDay: day)
+        store.data.cardStore?.growth.consignPayouts = [due]
+        let row = store.inboxItems().first { $0.id == "payout-\(due.id)" }
+        check(row != nil && row?.lastDay == day && row?.detail.contains("could not pay it") == false, "funding review: the payout row says it could not pay before the End Day: \(row?.detail ?? "none")")
+        store.data.cardStore?.growth.consignPayouts = [ConsignPayout(id: due.id, ownerID: "owner-y", ownerName: "Owner", cardName: "Card", amount: 100, dueDay: day, lateDay: day)]
+        check(store.inboxItems().first { $0.id == "payout-\(due.id)" }?.detail.contains("could not pay it") == true, "funding review: a late payout row does not say so")
+
+        // 7. The advance at the close: the player's own cash covers the gap first, and only the rest goes to collections.
+        fresh()
+        openTestStore()
+        store.data.debt.advance = RevenueAdvance(amount: 1_000, total: 1_200, paid: 0, holdback: 0.1, startDay: store.day, periodStartDay: store.day)
+        store.data.businessCash = 0
+        store.data.cash = 5_000
+        _ = store.settleAdvanceAtClose(storeName: "Test Store")
+        check(store.advance == nil && store.data.debt.collections.isEmpty && abs(store.data.cash - 3_800) < 0.01 && abs(store.businessCash) < 0.01,
+              "funding review: the advance at the close did not use the player's cash first")
+        store.data.debt.advance = RevenueAdvance(amount: 1_000, total: 1_200, paid: 0, holdback: 0.1, startDay: store.day, periodStartDay: store.day)
+        store.data.cash = 500
+        _ = store.settleAdvanceAtClose(storeName: "Test Store")
+        check(store.advance == nil && store.data.debt.collections.count == 1 && store.data.cash < 0.01, "funding review: the rest of the advance did not go to collections")
+    }
+
     /// Phase 15, the plug's front (3E): after 5 clean orders the plug fronts one order of up to $3,000. The player pays 14 days after the
     /// cases come. A vanish costs nothing, a seizure still owes, and a miss ends the plug for the run with a callout of heat 40.
     private func fundingPlugFront() {
@@ -4379,7 +4517,9 @@ final class GameTests {
         store.data.day += 1
         GameStore.forcePlugVanish = true
         let cash3 = store.data.cash
-        _ = store.plugEndDay()
+        let vanishLines = store.plugEndDay()
+        check(vanishLines.contains { $0.contains("stopped answering") && !$0.contains("prepaid orders is gone") && $0.contains("owe nothing") },
+              "funding: the vanish line counts a fronted order as prepaid money: \(vanishLines)")
         check(store.data.plug.orders[v].state == .vanished && store.plugFrontOwed == 0 && abs(store.data.cash - cash3) < 0.001 && store.plugFrontOrders.isEmpty, "funding: a vanished front left a debt")
         // An old save has none of the fields.
         if let data = try? JSONEncoder().encode(PlugState()), let st = try? JSONDecoder().decode(PlugState.self, from: data),

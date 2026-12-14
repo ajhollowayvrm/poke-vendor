@@ -61,10 +61,10 @@ extension GameStore {
     /// What the store still owes the processor. It is a store debt, the same as a loan of the business account.
     var advanceOwed: Double { data.debt.advance?.left ?? 0 }
 
-    /// The store sales of the last 28 days.
+    /// The store sales of the last 28 days. The pay of a liquidator and of a supply contract is not in it.
     var storeSales28: Double {
         guard let s = data.cardStore else { return 0 }
-        return storeDays(s, last: Balance.loanCycleDays).reduce(0) { $0 + $1.revenue }
+        return storeDays(s, last: Balance.loanCycleDays).reduce(0) { $0 + $1.revenue - ($1.outsideRevenue ?? 0) }
     }
 
     func advanceBlock() -> String? {
@@ -147,11 +147,14 @@ extension GameStore {
     func advanceHoldbackDay() -> [String] {
         guard var a = data.debt.advance, let s = data.cardStore else { return [] }
         let today = data.day
-        let revenue = s.history.last { $0.day == today }?.revenue ?? 0
+        // The pay of a liquidator and of a supply contract is not a card sale: the processor does not take a share of it.
+        let day = s.history.last { $0.day == today }
+        let revenue = max(0, (day?.revenue ?? 0) - (day?.outsideRevenue ?? 0))
         let held = a.heldDay == today ? (a.heldRevenue ?? 0) : 0
         a.heldDay = today
         a.heldRevenue = revenue
-        let take = advanceCents(min(a.left, max(0, revenue - held) * a.holdback))
+        // The holdback never takes more than the business account holds. A gap shows at the end of the period, as a minimum miss.
+        let take = advanceCents(min(a.left, max(0, revenue - held) * a.holdback, max(0, businessCash)))
         var lines: [String] = []
         if take >= 0.01 {
             bookAdvance(&a, take, label: "Revenue advance")
@@ -191,17 +194,25 @@ extension GameStore {
         return lines
     }
 
-    /// The store closes with an advance open. The business account pays what it can. The rest goes to collections, the same as an unpaid
-    /// store bill. Runs before the deficit is covered (`closeBusinessAccount`).
+    /// The store closes with an advance open. The business account pays what it can, and then the player's own cash. The rest goes to
+    /// collections, the same as an unpaid store bill. Runs before the deficit is covered (`closeBusinessAccount`).
     func settleAdvanceAtClose(storeName: String) -> String? {
         guard var a = data.debt.advance else { return nil }
         let owed = a.left
         let pay = advanceCents(min(owed, max(0, businessCash)))
         if pay >= 0.01 { bookAdvance(&a, pay, label: "Revenue advance · close") }
+        // The player's own cash covers the gap first, as it does for any short business account (`coverBusinessDeficit`).
+        let own = (min(a.left, max(0, data.cash)) * 100).rounded(.down) / 100
+        if own >= 0.01 {
+            addLedger(-own, .transfer, "Covers the advance · \(storeName)", account: .personal)
+            addLedger(own, .transfer, "From your own account", account: .business)
+            bookAdvance(&a, own, label: "Revenue advance · close")
+        }
         let rest = a.left
         data.debt.advance = nil
         var line = "\(storeName) closed with \(money(owed)) of the advance open."
         if pay >= 0.01 { line += " The business account paid \(money(pay))." }
+        if own >= 0.01 { line += " \(money(own)) came from your own account." }
         if rest >= 0.01 { line += " " + sendToCollections(creditor: Balance.advanceProcessor, balance: rest, accrued: 0) }
         return line
     }

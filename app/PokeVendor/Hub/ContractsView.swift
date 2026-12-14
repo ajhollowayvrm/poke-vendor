@@ -23,7 +23,7 @@ struct ContractsBox: View {
                 HStack {
                     Button("Sign") { message = store.signContract(o.id) }
                         .buttonStyle(PillStyle(prominent: true)).disabled(store.contractBlock(o) != nil)
-                    Button("Decline") { store.declineContract(o.id) }.buttonStyle(.borderedTap)
+                    Button("Decline") { store.declineContract(o.id) }.buttonStyle(PillStyle())
                 }
             }
             ForEach(list) { c in
@@ -70,7 +70,7 @@ struct BulkContractBox: View {
                         .font(.caption).foregroundStyle(Theme.muted)
                     HStack {
                         Button("Sign") { store.signBulkContract() }.buttonStyle(PillStyle(prominent: true))
-                        Button("Decline") { store.declineBulkContract() }.buttonStyle(.borderedTap)
+                        Button("Decline") { store.declineBulkContract() }.buttonStyle(PillStyle())
                     }
                 } else if let c = active {
                     let cards = store.bulkMarkedCards
@@ -115,7 +115,7 @@ struct LiquidatorBox: View {
                             .buttonStyle(PillStyle(prominent: scope == .all))
                             .disabled(q.items == 0)
                     }
-                    Button("Decline") { store.declineLiquidator() }.buttonStyle(.borderedTap)
+                    Button("Decline") { store.declineLiquidator() }.buttonStyle(PillStyle())
                 }
                 if owed >= 0.01, let day = store.data.cardStore?.business?.liquidatorPayDay {
                     Text("The liquidator pays \(money(owed)) on day \(day + 1).").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)

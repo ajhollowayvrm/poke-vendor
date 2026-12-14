@@ -1331,6 +1331,42 @@ The store books the sale and the cost of goods on the pickup day. The pay that w
 - **Overstock:** the offer comes only on a month-end day. The quote reads the dead stock again at the pickup, so a sale during the 7 days changes it. A close of the store brings the pay at once.
 - **Plug front:** a front is paid with cash only. A new front needs the first one paid. A miss leaves the debt and does not lower the plug's trust (it is gone).
 
+### Review fixes (2026-12-13)
+
+Two code reviews of phases 11 to 15 found defects. These are the fixes. Test: `fundingReview` in `Hub/GameTests.swift`.
+
+- **The rent comes first.** The month review pays the partners and the lease investor, and the End Day pays the collectors
+  and the tabs, before `storeRentDue`. These payments now keep the next rent and overhead in the business account
+  (`bizAffordBeforeRent`, `rentHeldAtEndDay` in `Model/BusinessAccount.swift`). A share that the account cannot pay
+  beside the rent carries in `owed`. A collector payout that cannot be paid is late, as before. A tab that cannot be paid
+  stays open. I chose this over a move of the payments after the rent, because the month review and the order of the End
+  Day stay as they are. The rent is held only on the End Day that charges it. The tab runs after the day moves, so it
+  passes `dayMoved`. The player can still pay a tab by hand with the whole account.
+- **A share that is owed is a bill.** `partnersOwed` (the lease investor and the partners) is in `billsOwed`, in
+  `businessWorth`, and in `WorthParts.partners` (the store money card, "Partner shares"). The two money cards add up to
+  net worth. `businessWorth` counts the liquidator pay that waits (`liquidatorOwed`) as an asset, so the store value and the
+  buyout price do not read low for 7 days after a pickup.
+- **The close.** The partners split what is left after the distributor bills, the shop tabs, the store credit, and the
+  business sales tax (`payPartnersAtClose`). A share that was owed is still paid first.
+- **The holdback.** The pay of a liquidator and of a supply contract is not a card sale. `StoreDay.outsideRevenue`
+  (Optional) records it. The holdback base and `storeSales28` (the advance limit) leave it out. The month review, the
+  card fees, and the SBA store sales still count it, because it is store income. The holdback never takes more than the
+  business account holds. A missed holdback shows at the end of the period as a gap in the minimum.
+- **The advance at the close** uses the player's own cash after the business account, before collections (A2).
+- **Contracts** deliver store stock only (the shelf and the back room of the store). The player's own stockroom units stay
+  theirs.
+- **The Inbox** shows the End Day of the due day as the last day for a contract delivery, a bulk pickup, and a collector
+  payout. A collector payout row says "could not pay it" only after the End Day tried.
+- **Buttons.** "Decline" uses `PillStyle`, as "Sign" and the other buttons of its pair do.
+- **The plug.** The vanish line does not count a fronted order as prepaid money. A fronted order that vanishes costs
+  nothing and leaves no debt.
+- **Not changed: the shop tab and the owner's draw.** The review said that the tab pays for items that go to the player's own
+  stock. The tab covers stock buys (the shelf, the case, the buy-ins). In this game, every stock buy by the business
+  lands in the player's inventory first, and the player moves it to the store. The distributor, the shop case, and the
+  business card work the same way, and docs/71 (A11) books a draw only for a buy of the player's own life. The model has
+  no owner flag for an item at home. A draw for every tab buy would be wrong, and a limit to store items would end the tab.
+  The question stays open for AJ.
+
 ### Screenshots (phases 11 to 15)
 
 The walker rows are `state-funding-secondary-steps`, `state-funding-secondary-terms`, `state-funding-secondary-inbox`, `state-funding-tab-box`, `state-funding-tab-late`, `state-funding-tab-inbox`, `state-funding-collector-offer`, `state-funding-collector-lot`,

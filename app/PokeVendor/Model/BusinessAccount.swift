@@ -124,11 +124,28 @@ extension GameStore {
     /// The business account can pay this amount.
     func bizAfford(_ amount: Double) -> Bool { balance(.business) >= amount - 0.001 }
 
+    /// The rent and overhead that the End Day charges after the payouts of the partners, the collectors, and the shop tabs
+    /// (`storeRentDue` runs last). Zero when no rent falls due in that End Day. `dayMoved`: the day counter moved already.
+    func rentHeldAtEndDay(dayMoved: Bool = false) -> Double {
+        guard let s = data.cardStore else { return 0 }
+        let since = data.day - s.leaseDay + (dayMoved ? 0 : 1)
+        guard since > 0, since % Balance.rentCycleDays == 0 else { return 0 }
+        let free = (s.lease?.freePeriods ?? 0) > 0
+        return (free ? 0 : nextRentDue(s)) + storeOverhead(s).total
+    }
+
+    /// `bizAfford` for a payout that runs before the store rent in the End Day: the rent stays in the account, so a payout
+    /// cannot leave too little for it and get the store evicted.
+    func bizAffordBeforeRent(_ amount: Double, dayMoved: Bool = false) -> Bool {
+        balance(.business) - rentHeldAtEndDay(dayMoved: dayMoved) >= amount - 0.001
+    }
+
     /// What the business is worth now: the business account and the store's stock at market (the shelves and the back
     /// room), less what the business owes (distributor bills, customers' store credit, the business sales tax, and the
-    /// loans that the business account pays).
+    /// loans that the business account pays, the shops' tabs, the collectors' payouts, and the profit shares that the partners are owed). The pay
+    /// that the liquidator owes the business counts as an asset.
     var businessWorth: Double {
-        businessCash + storeStockWorth - payablesTotal - storeCreditOwed - (data.taxes.businessSalesTaxOwed ?? 0) - businessLoansOwed - deferredRentOwed - shopTabsOwed - consignPayoutsOwed
+        businessCash + storeStockWorth - payablesTotal - storeCreditOwed - (data.taxes.businessSalesTaxOwed ?? 0) - businessLoansOwed - deferredRentOwed - shopTabsOwed - consignPayoutsOwed - partnersOwed + liquidatorOwed
     }
 
     /// The store's stock at the prices that the player sees, with the known fakes at $0. The Stock tile of the hub shows it

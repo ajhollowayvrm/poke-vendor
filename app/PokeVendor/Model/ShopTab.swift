@@ -67,9 +67,9 @@ extension GameStore {
 
     /// Pays the whole tab from the business account (the player's own account with no store).
     @discardableResult
-    func payTab(_ shop: LocalStore, quiet: Bool = false) -> Bool {
+    func payTab(_ shop: LocalStore, quiet: Bool = false, endDay: Bool = false) -> Bool {
         let owed = tabOwed(shop)
-        guard owed >= 0.005, bizAfford(owed) else { return false }
+        guard owed >= 0.005, endDay ? bizAffordBeforeRent(owed, dayMoved: true) : bizAfford(owed) else { return false }
         bizLedger(-owed, .wholesale, "Shop tab paid · \(shop.rawValue)")
         var state = self.shop(shop)
         state.tab = nil
@@ -102,7 +102,7 @@ extension GameStore {
         for shop in gameShops {
             var state = self.shop(shop)
             guard let tab = state.tab, tab >= 0.005, let due = state.tabDueDay else { continue }
-            if today >= due, payTab(shop, quiet: true) {
+            if today >= due, payTab(shop, quiet: true, endDay: true) {
                 lines.append("Paid the tab at \(shop.rawValue): \(money(tab)).")
                 continue
             }

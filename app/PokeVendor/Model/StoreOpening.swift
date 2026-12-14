@@ -262,7 +262,7 @@ extension GameStore {
         let carried = inv.owed ?? 0
         let due = ((share + carried) * 100).rounded() / 100
         guard due >= 0.01 else { return nil }
-        guard bizAfford(due) else {
+        guard bizAffordBeforeRent(due) else {
             updateBusiness { $0.investor?.owed = due }
             return "The business account could not pay the investor \(money(due)). It carries to next month."
         }

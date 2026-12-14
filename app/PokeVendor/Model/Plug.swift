@@ -208,9 +208,13 @@ extension GameStore {
             if vanish {
                 vanished = true
                 // The plug takes every prepaid order with it, not only this one.
-                let lost = orders.filter { $0.state == .waiting }.reduce(0) { $0 + $1.total }
+                // A fronted order is not prepaid money: the player paid nothing for it, and owes nothing now.
+                let lost = orders.filter { $0.state == .waiting && $0.fronted != true }.reduce(0) { $0 + $1.total }
+                let fronts = orders.filter { $0.state == .waiting && $0.fronted == true }.count
                 for j in orders.indices where orders[j].state == .waiting { orders[j].state = .vanished }
-                lines.append("\(plugName) stopped answering. Your \(money(lost)) in prepaid orders is gone, and so is the plug.")
+                let frontText = fronts > 0 ? " You paid nothing for the fronted order\(fronts == 1 ? "" : "s"), so you owe nothing." : ""
+                lines.append(lost >= 0.01 ? "\(plugName) stopped answering. Your \(money(lost)) in prepaid orders is gone, and so is the plug.\(frontText)"
+                                           : "\(plugName) stopped answering, and the plug is gone.\(frontText)")
                 break
             }
             let ordered = o.cases * o.caseUnits

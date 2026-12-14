@@ -64,12 +64,12 @@ extension GameStore {
         }
     }
 
-    /// The units that a delivery can take: sealed units of the product on the shelf, in the back room, or in the player's stockroom.
-    /// A kept, missing, listed, held, or fake unit stays. A case stays too.
+    /// The units that a delivery can take: sealed units of the product on the shelf or in the back room of the store. The player's own
+    /// units in the stockroom stay theirs. A kept, missing, listed, held, or fake unit stays. A case stays too.
     func contractStock(_ productID: String) -> [SealedItem] {
         let held = heldItemIDs
         return data.sealed.filter {
-            $0.productID == productID && !$0.isCase && (Self.isInStore($0.status) || $0.status == .stockroom) && !$0.isKept && !$0.isMissing
+            $0.productID == productID && !$0.isCase && Self.isInStore($0.status) && !$0.isKept && !$0.isMissing
                 && $0.onlineListing == nil && !$0.isKnownFake && !$0.pc && !held.contains($0.id)
         }
     }
@@ -162,12 +162,14 @@ extension GameStore {
         if var record = s.history.last, record.day == today {
             record.sold += units
             record.revenue += revenue
+            record.outsideRevenue = (record.outsideRevenue ?? 0) + revenue
             record.cogs = (record.cogs ?? 0) + cogs
             s.history[s.history.count - 1] = record
         } else {
             var record = StoreDay(day: today)
             record.sold = units
             record.revenue = revenue
+            record.outsideRevenue = revenue
             record.cogs = cogs
             s.history.append(record)
         }
