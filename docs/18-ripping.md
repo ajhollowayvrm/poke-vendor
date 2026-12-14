@@ -302,7 +302,7 @@ boxes take less.
 | Line (vertical bars) | Sword & Shield holos | art |
 | Mirage (smooth sweep) | Scarlet & Violet and Mega Evolution holos, Pikachu Rare | art |
 | Reverse (silver, light band) | reverse holos; Sword & Shield and Scarlet & Violet add a diamond tile | outside the art |
-| Ball pattern | Poké Ball, Master Ball, Dusk, Love, Friend, Quick, Team Rocket reverses; Prismatic Evolutions ones are etched on the whole card | outside the art |
+| Ball pattern | Poké Ball, Master Ball, Dusk, Love, Friend, Quick, Team Rocket reverses; Prismatic Evolutions ones are etched on the whole card: the card photo already shows their real pattern, so the shader draws no balls and adds a rainbow tint that shows on white ink (2026-12-14) | outside the art |
 | Cracked Ice (shards) | Cracked Ice holo and reverse | art or outside |
 | Smooth whole card | ex Double Rare, Illustration Rare, V, regular EX and GX; promo ex, V, GX, and EX | whole card |
 | Etched whole card | Ultra Rare, full arts, VMAX, VSTAR, Mega ex; promo Mega ex, VMAX, VSTAR, V-UNION, and full-art promos | whole card |

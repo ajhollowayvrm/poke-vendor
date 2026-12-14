@@ -318,6 +318,7 @@ for st in sites:
 def state(id, name, file, pat, st, launch, steps=None, wait=None):
     add(id, "state", "state", name, file, pat, st, launch, steps, wait)
 
+state("state-finish-preview", "Ball reverse holo foils side by side (DEBUG)", "Hub/UIFixtures.swift", "struct FinishPreview", "Prismatic Poké Ball Umbreon and Professor's Research, Master Ball Umbreon", ["-uifx", "rich", "-uicover", "finishes"], wait=4)
 AR = ["-autorip"]
 OPEN = ["-demo", "0"]
 state("state-rip-pack-sealed", "Rip, pack sealed", "Rip/RipView.swift", "struct RipView", "One normal pack, before the tear", ["-uifx", "rich", "-uirip", "pack"], wait=3)
@@ -452,7 +453,7 @@ EXPECT = {
     "state-car-vehicles": "*Range left today", "state-job-delivery-ebike": "~Your shift is by e-bike",
     "state-challenge-picker": "sheet:recordMasterSet", "state-fill-review-start": "fill:start", "state-fill-review-end": "fill:end",
     "state-fill-challenge-summary": "~NEW TO THE MASTER SET", "state-fill-offer": "fill:offer", "state-theme-list": "~TAG TEAM GX master set",
-    "state-show-table": "~show:table", "state-show-buy": "show:table|buy|-|-", "state-show-sell": "show:table|sell|-|-", "state-show-stash": "~THEIR STASH", "state-keep-card": "~Kept for", "state-show-keep-buyer": "~Grading candidate", "state-show-trade-binder": "~THEIR BINDER", "state-show-trade-binder-card": "~You own", "state-show-stash-rows": "~THEIR STASH", "state-show-setup": "~Stop at your storage unit", "state-shop-ties": "~Stock swap", "state-stock-from-storage": "~Items marked IN STORAGE", "state-back-room": "~Take home all",
+    "state-show-table": "~show:table", "state-show-buy": "show:table|buy|-|-", "state-show-sell": "show:table|sell|-|-", "state-show-stash": "~THEIR STASH", "state-finish-preview": "cover:finishes", "state-keep-card": "~Kept for", "state-show-keep-buyer": "~Grading candidate", "state-show-trade-binder": "~THEIR BINDER", "state-show-trade-binder-card": "~You own", "state-show-stash-rows": "~THEIR STASH", "state-show-setup": "~Stop at your storage unit", "state-shop-ties": "~Stock swap", "state-stock-from-storage": "~Items marked IN STORAGE", "state-back-room": "~Take home all",
     "state-show-trade": "show:table|trade|-|-", "state-show-coin": "*|coin|", "state-show-floor": "~show:floor",
     "state-show-vendor": "*|vendor", "state-show-summary": "~show:summary", "state-show-collection": "show:table|collection|-|-",
     "state-store-leave": "~Pick where to go now", "state-counter": "~show:table", "state-counter-seller": "~show:table",

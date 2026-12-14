@@ -14,6 +14,8 @@ enum DebugSheet: String, Identifiable {
 /// A full-screen cover that a UI test opens with no taps (`-uicover <name>`).
 enum DebugCover: String, Identifiable {
     case wheelSpin, gameOver, madeIt
+    /// Ball reverse holos side by side, to check the foil (Rip/CardFinish.swift, Rip/Effects.metal).
+    case finishes
     var id: String { rawValue }
 }
 
@@ -728,7 +730,39 @@ extension UIFixtures {
             if let id = seriesID { WheelSpinView(request: SpinRequest(seriesID: id, respin: false)) }
         case .gameOver: GameOverView()
         case .madeIt: MadeItView(route: .cash)
+        case .finishes: FinishPreview()
         }
+    }
+}
+
+/// DEBUG: ball reverse holos side by side, with a fixed tilt, to check the foil without a rip.
+private struct FinishPreview: View {
+    @Environment(\.dismiss) private var dismiss
+    /// The set, the number, and the variant of each card.
+    private let picks: [(String, String, String)] = [
+        ("prismatic-evolutions", "059/131", "Reverse holo (Poké Ball pattern)"),
+        ("prismatic-evolutions", "122/131", "Reverse holo (Poké Ball pattern)"),
+        ("prismatic-evolutions", "059/131", "Reverse holo (Master Ball pattern)"),
+    ]
+
+    var body: some View {
+        let cards: [RipCard] = picks.compactMap { slug, num, variant in
+            SetLibrary.set(slug).prints.first { ($0.num == num || num.isEmpty) && $0.variant == variant }
+                .map { RipCard(print: $0, energy: nil) }
+        }
+        ScrollView {
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+                ForEach(cards) { card in
+                    VStack(spacing: 4) {
+                        CardFace(card: card).aspectRatio(0.716, contentMode: .fit)
+                        Text("\(card.name) · \(card.print?.variant ?? "")").font(.caption2).foregroundStyle(Theme.muted)
+                    }
+                }
+            }
+            .padding(12)
+        }
+        .background(Theme.background.ignoresSafeArea())
+        .onTapGesture(count: 2) { dismiss() }
     }
 }
 #endif

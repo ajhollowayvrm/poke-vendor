@@ -383,7 +383,20 @@ static float ballTile(float2 q, int kind) {
         }
         float3 foil = silver * shine + 0.25 * sunpillar(dot(uv, float2(0.6, 0.8)) + tilt.x) * diag;
         out = colorDodge(c, 0.5 * foil);
-        if (k == 10) {
+        if (k == 10 && etched == 1) {
+            // Prismatic Evolutions Poké Ball and Master Ball: the card photo already shows the real pattern, so no balls
+            // are drawn. A color dodge cannot lift white ink, so a rainbow tint shows the foil on light areas, and the
+            // dodge above shows it on dark areas. Etched glitter on top.
+            float band = max(diag, ring * 0.7);
+            float3 rb = sunpillar(dot(uv, float2(0.6, 0.8)) * 1.4 + tilt.x - 0.6 * tilt.y + seed);
+            float lightInk = smoothstep(0.55, 0.92, L);
+            // Softer in the art window, so the art still reads.
+            float3 tint = c * mix(float3(1.0), rb, (0.25 + 0.4 * band) * mix(1.0, 0.6, A));
+            out = mix(out, tint, lightInk);
+            out = mix(out, overlayBlend(out, float3(0.5 + 0.5 * band)), 0.35);
+            if (ball == 1) { out = mix(out, out * float3(0.92, 0.82, 1.08), 0.3); }
+            out += float3(1.0, 0.97, 0.9) * glitter(position, 3.0, ball == 1 ? 0.14 : 0.09, tilt, time) * (0.35 + 0.4 * band);
+        } else if (k == 10) {
             // Poké Ball family: rainbow outlines that glint, and glitter on the caps. The Master Ball is brighter.
             float balls = ballTile(q + seed * 0.3, ball) * fine;
             float3 rb = sunpillar(dot(uv, float2(0.5, 0.9)) * 1.5 + tilt.x - tilt.y);

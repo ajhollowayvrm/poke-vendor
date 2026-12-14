@@ -237,10 +237,11 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `overlay-receipt` | Sale receipts | `Inventory/SaleReceiptView.swift:223` | Three sales | `-receipt` |
 | `overlay-receipt-loss` | Sale receipts, loss | `Inventory/SaleReceiptView.swift:223` | Three sales at a loss | `-receipt loss` |
 
-## Extra states (rip, show, stream stages) (60)
+## Extra states (rip, show, stream stages) (61)
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
+| `state-finish-preview` | Ball reverse holo foils side by side (DEBUG) | `Hub/UIFixtures.swift:739` | Prismatic Poké Ball Umbreon and Professor's Research, Master Ball Umbreon | `-uifx rich -uicover finishes` |
 | `state-rip-pack-sealed` | Rip, pack sealed | `Rip/RipView.swift:3` | One normal pack, before the tear | `-uifx rich -uirip pack` |
 | `state-rip-pack-opening` | Rip, cards in the stack | `Rip/RipView.swift:3` | One normal pack, torn | `-uifx rich -uirip pack -demo 0` |
 | `state-rip-pack-summary` | Rip, pack summary | `Rip/RipView.swift:78` | One normal pack, finished | `-uifx rich -uirip pack -autorip` |

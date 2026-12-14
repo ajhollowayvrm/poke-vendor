@@ -3261,6 +3261,22 @@
   "expect": "~Rip all"
  },
  {
+  "id": "state-finish-preview",
+  "group": "state",
+  "kind": "state",
+  "name": "Ball reverse holo foils side by side (DEBUG)",
+  "src": "Hub/UIFixtures.swift:739",
+  "state": "Prismatic Pok\u00e9 Ball Umbreon and Professor's Research, Master Ball Umbreon",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uicover",
+   "finishes"
+  ],
+  "wait": 4,
+  "expect": "cover:finishes"
+ },
+ {
   "id": "state-rip-pack-sealed",
   "group": "state",
   "kind": "state",
