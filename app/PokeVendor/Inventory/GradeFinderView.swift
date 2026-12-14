@@ -9,7 +9,7 @@ struct GradeFinderView: View {
     @State private var selecting = false
     /// The lowest PSA 10 quote that the finder shows. A view setting, so it lives in UserDefaults.
     @AppStorage("gradeFinder.minTen") private var minTen = 100.0
-    @State private var odds: GradeOdds = .likelyTen
+    @State private var tab: FinderTab = .likelyTen
     @State private var selection: Set<UUID> = []
     @State private var note: String?
 
@@ -18,7 +18,9 @@ struct GradeFinderView: View {
     var body: some View {
         // One scan for the page.
         let all = store.gradeCandidates(minTen: minTen)
-        let shown = all.filter { $0.odds == odds }
+        let estimate = store.hasUpgrade(.gradeEstimate)
+        let current = !estimate && tab == .blackLabel ? .likelyTen : tab
+        let shown = all.filter { current.holds($0) }
         let picked = selection.intersection(all.map(\.id))
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
@@ -33,15 +35,13 @@ struct GradeFinderView: View {
                     }
                     .pickerStyle(.menu)
                 }
-                Picker("Odds", selection: $odds) {
-                    ForEach(GradeOdds.allCases, id: \.self) { o in
-                        Text("\(o.title) \(all.filter { $0.odds == o }.count)").tag(o)
+                Picker("Odds", selection: Binding(get: { current }, set: { tab = $0 })) {
+                    ForEach(FinderTab.allCases.filter { estimate || $0 != .blackLabel }, id: \.self) { t in
+                        Text("\(t.title) \(all.filter { t.holds($0) }.count)").tag(t)
                     }
                 }
                 .adaptiveSegmented()
-                Text(odds == .likelyTen ? "Every value you can see is a 10."
-                                        : "One value you can see is a 9.5, for example a 56/44 front. A PSA 10 is about a coin flip.")
-                    .font(.caption).foregroundStyle(Theme.muted)
+                Text(current.note).font(.caption).foregroundStyle(Theme.muted)
                 if let note {
                     Text(note).font(.caption).foregroundStyle(Theme.cyan)
                 }
@@ -53,7 +53,7 @@ struct GradeFinderView: View {
                     Text("\(shown.count) card\(shown.count == 1 ? "" : "s") ·\u{00A0}PSA 10 total \(money(shown.reduce(0) { $0 + ($1.ten ?? 0) }))")
                         .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     VStack(spacing: 0) {
-                        SetSections(items: shown, list: "gradeFinder.\(odds.rawValue)", slug: \.card.setSlug) { row($0) }
+                        SetSections(items: shown, list: "gradeFinder.\(current.rawValue)", slug: \.card.setSlug) { row($0) }
                     }
                     .background(Theme.surface)
                 }
@@ -73,7 +73,7 @@ struct GradeFinderView: View {
                 }
             }
         }
-        .onChange(of: odds) { _, _ in selection = [] }
+        .onChange(of: tab) { _, _ in selection = [] }
         .navigationTitle("Grading finder")
         .navigationBarTitleDisplayMode(.inline)
         .walkerMarker("route:gradeFinder")
@@ -143,6 +143,7 @@ struct GradeFinderView: View {
                 nav.zoom(to: route)
             }
         } label: {
+            VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .top, spacing: 10) {
                 if selecting {
                     Image(systemName: chosen ? "checkmark.circle.fill" : "circle")
@@ -182,6 +183,11 @@ struct GradeFinderView: View {
                         .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
             }
+            // The grade estimate service, at every grader: full width under the row.
+            if store.hasUpgrade(.gradeEstimate) {
+                GradeForecastLines(condition: card.condition).padding(.leading, selecting ? 34 : 0)
+            }
+            }
             .padding(12)
             .contentShape(Rectangle())
         }
@@ -189,6 +195,35 @@ struct GradeFinderView: View {
         .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
         // The card page zooms out of the row.
         .zoomSource(route)
+    }
+}
+
+/// The tabs of the finder. Black Label needs the grade estimate service: it reads the true subgrades.
+enum FinderTab: Int, CaseIterable {
+    case likelyTen, borderline, blackLabel
+
+    var title: String {
+        switch self {
+        case .likelyTen: "Likely 10"
+        case .borderline: "Borderline"
+        case .blackLabel: "Black Label"
+        }
+    }
+
+    var note: String {
+        switch self {
+        case .likelyTen: "Every value you can see is a 10."
+        case .borderline: "One value you can see is a 9.5, for example a 56/44 front. A PSA 10 is about a coin flip."
+        case .blackLabel: "The grade estimate service says all four subgrades are 10. BGS gives a Black Label to about 1 card in 23 of these."
+        }
+    }
+
+    func holds(_ c: GradeCandidate) -> Bool {
+        switch self {
+        case .likelyTen: c.odds == .likelyTen
+        case .borderline: c.odds == .borderline
+        case .blackLabel: GradeForecast.blackLabelCandidate(c.card.condition)
+        }
     }
 }
 

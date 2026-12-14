@@ -4537,6 +4537,23 @@ final class GameTests {
         _ = store.addCandidatesToBox([clean, edge])
         check(store.card(clean)?.status == .inPsaBox && store.card(edge)?.status == .inPsaBox, "finder: Add did not box the cards")
         check(odds(clean) == nil, "finder: a boxed card is still a candidate")
+
+        // The grade estimate at every grader: the forecast agrees with real rolls, and a perfect card shows the Black Label.
+        let perfect = Condition(cut: Cut(frontLR: 51, frontTB: 51, backLR: 55, backTB: 54), corners: 10, edges: 10, surface: 10)
+        let half = Condition(cut: Cut(frontLR: 56, frontTB: 51, backLR: 55, backTB: 54), corners: 10, edges: 10, surface: 10)
+        let bl = GradeForecast(perfect, company: .bgs)
+        check(abs(bl.top - Balance.blackLabelChance) < 0.0001 && GradeForecast.blackLabelCandidate(perfect) && !GradeForecast.blackLabelCandidate(half),
+              "finder: the Black Label chance of a perfect card is \(bl.top)")
+        check(GradeForecast(half, company: .bgs).top == 0, "finder: a 9.5 card has a Black Label chance")
+        for company in GradingCompany.allCases {
+            for c in [perfect, half] {
+                let f = GradeForecast(c, company: company)
+                let rolls = 4000
+                let tens = (0..<rolls).filter { _ in GameStore.gradeResult(c, company: company).grade == 10 }.count
+                let real = Double(tens) / Double(rolls)
+                check(abs(real - f.ten) < 0.04, "finder: \(company.rawValue) forecast 10 \(f.ten), rolls \(real)")
+            }
+        }
     }
 
     private func keepTags() {

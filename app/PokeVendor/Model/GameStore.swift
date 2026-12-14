@@ -1813,11 +1813,22 @@ final class GameStore {
 
     /// The overall grade: the worst subgrade leads, and each company adds its own spread (docs/10-grading.md).
     static func gradeResult(_ c: Condition, company: GradingCompany) -> SlabGrade {
-        let subs = c.subgrades
-        let worst = subs.min() ?? 10
-        let average = subs.reduce(0, +) / Double(subs.count)
         let noise = (Double.random(in: -1...1) + Double.random(in: -1...1)) / 2 * company.spread * 2
-        let raw = min(10.5, worst * 0.7 + average * 0.3 + company.bias + noise)
+        let raw = min(10.5, gradeScore(c.subgrades, company: company) + noise)
+        // A Black Label needs four perfect subgrades, and BGS rarely gives a perfect 10 subgrade.
+        let black = company == .bgs && c.subgrades.allSatisfy { $0 == 10 } && Double.random(in: 0..<1) < Balance.blackLabelChance
+        return grade(raw: raw, company: company, black: black)
+    }
+
+    /// The score before the noise: 0.7 x the worst subgrade + 0.3 x the average + the company's bias.
+    nonisolated static func gradeScore(_ subs: [Double], company: GradingCompany) -> Double {
+        let worst = subs.min() ?? 10
+        let average = subs.reduce(0, +) / Double(max(1, subs.count))
+        return worst * 0.7 + average * 0.3 + company.bias
+    }
+
+    /// The grade on the label for a score with its noise. `black`: the Black Label roll passed.
+    nonisolated static func grade(raw: Double, company: GradingCompany, black: Bool) -> SlabGrade {
         func halves(_ x: Double, cap: Double) -> Double { max(1, min(cap, (min(x, cap) * 2).rounded() / 2)) }
         switch company {
         case .psa:
@@ -1827,8 +1838,6 @@ final class GameStore {
             if raw >= 9.4 { return SlabGrade(company: .cgc, grade: 10, pristine: raw >= 10.12) }
             return SlabGrade(company: .cgc, grade: halves(raw, cap: 9.5))
         case .bgs:
-            // A Black Label needs four perfect subgrades, and BGS rarely gives a perfect 10 subgrade.
-            let black = subs.allSatisfy { $0 == 10 } && Double.random(in: 0..<1) < 0.043
             if black || raw >= 10.02 { return SlabGrade(company: .bgs, grade: 10, blackLabel: black) }
             return SlabGrade(company: .bgs, grade: raw >= 9.4 ? 9.5 : halves(raw, cap: 9))
         }

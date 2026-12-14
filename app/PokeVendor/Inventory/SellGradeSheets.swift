@@ -483,10 +483,12 @@ struct GradeSheet: View {
                                 }
                                 if store.hasUpgrade(.gradeEstimate) {
                                     // The grade estimate service (docs/09-upgrades.md).
-                                    let likely = GameStore.likelyGrades(card.condition, company: company)
-                                    Text("Likely \(company.rawValue) \(likely.low.formatted()) to \(likely.high.formatted())")
+                                    let f = GradeForecast(card.condition, company: company)
+                                    let top = f.top > 0 ? f.topName.map { " ·\u{00A0}\($0) \(chanceText(f.top))" } ?? "" : ""
+                                    Text("Likely \(company.rawValue) \(f.range) ·\u{00A0}10 \(chanceText(f.ten))\(top)")
                                         .font(.caption.monospacedDigit())
                                         .foregroundStyle(Theme.cyan)
+                                    if GradeForecast.blackLabelCandidate(card.condition) { BlackLabelTag() }
                                 }
                                 HStack(spacing: 4) {
                                     Text("Back").font(.caption).foregroundStyle(Theme.muted)

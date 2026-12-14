@@ -608,6 +608,8 @@ enum UIFixtures {
                 store.data.raw[i].condition = Condition(cut: cut, corners: 10, edges: 10, surface: 10)
             }
             UserDefaults.standard.set(0.0, forKey: "gradeFinder.minTen")
+            // `gradeFinder:estimate`: with the grade estimate service, so the rows show every grader and the Black Label tab.
+            if arg == "estimate", !store.hasUpgrade(.gradeEstimate) { store.data.upgrades.append(Upgrade.gradeEstimate.rawValue) }
             return [.inventory(.raw), .gradeFinder]
         case "setPoll":
             // A poll with votes and one counter ask, so the screen shows its rows (docs/66, Part 7). `setPoll:empty`: no poll.

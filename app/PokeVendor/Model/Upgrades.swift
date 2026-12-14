@@ -164,7 +164,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .repricer: "Each day, a TCGplayer listing over the lowest listing drops to it. It never goes under \(Int(Balance.repricerFloor * 100))% of your price."
         case .proSeller: "The TCGplayer fee drops from \(Balance.tcgFeeRate.formatted(.percent.precision(.fractionLength(2)))) to \((Balance.tcgFeeRate - Balance.proSellerFeeCut).formatted(.percent.precision(.fractionLength(2))))."
         case .psaMembership: "PSA fees are \(Int(((1 - Balance.psaMemberFeeFactor) * 100).rounded()))% lower, and PSA returns grades \(Int(((1 - Balance.psaMemberDaysFactor) * 100).rounded()))% sooner."
-        case .gradeEstimate: "The grade sheet and grading questions show the likely PSA grade range of each raw card."
+        case .gradeEstimate: "Shows the likely PSA, CGC, and BGS grades of each raw card, the chance of a 10, and the real Black Label candidates."
         case .uvLight: "Your eye catches a fake \(Int(((Balance.uvLightFactor - 1) * 100).rounded()))% more often when you look at something to buy."
         case .cargoVan: "\(Int(((Balance.cargoVanFactor - 1) * 100).rounded()))% more carry space in the binder, the slab case, and the tote."
         case .premiumBooth: "A better spot at a booked show table: \(Int(((Balance.premiumBoothFactor - 1) * 100).rounded()))% more visitors."
@@ -355,8 +355,8 @@ extension GameStore {
 
     /// The likely PSA grades of a raw card: the 15th and the 85th percentile of 60 grade rolls.
     static func likelyGrades(_ condition: Condition, company: GradingCompany = .psa) -> (low: Double, high: Double) {
-        let rolls = (0..<60).map { _ in gradeResult(condition, company: company).grade }.sorted()
-        return (rolls[9], rolls[50])
+        let f = GradeForecast(condition, company: company)
+        return (f.low, f.high)
     }
 
     /// The TCGplayer repricer: a listing over the lowest listing drops to it, but not under its floor. Returns true when

@@ -228,6 +228,21 @@
   "expect": "route:gradeFinder"
  },
  {
+  "id": "route-gradeFinder-estimate",
+  "group": "route",
+  "kind": "route",
+  "name": "gradeFinder estimate",
+  "src": "App/AppNav.swift:318",
+  "state": "The finder with the grade estimate service: every grader and the Black Label tab",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uiroute",
+   "gradeFinder:estimate"
+  ],
+  "expect": "route:gradeFinder"
+ },
+ {
   "id": "route-setPoll",
   "group": "route",
   "kind": "route",
@@ -2207,11 +2222,11 @@
   "expect": "sheet:consignAuction"
  },
  {
-  "id": "sheet-DetailViews-753",
+  "id": "sheet-DetailViews-758",
   "group": "sheet",
   "kind": "sheet",
   "name": "AuctionConsignSheet",
-  "src": "Inventory/DetailViews.swift:753",
+  "src": "Inventory/DetailViews.swift:758",
   "state": "Call site sheet. Same screen as `sheet-DetailViews-397`.",
   "launch": [
    "-uifx",
@@ -2224,11 +2239,11 @@
   "expect": "sheet:consignAuction"
  },
  {
-  "id": "sheet-DetailViews-763",
+  "id": "sheet-DetailViews-768",
   "group": "sheet",
   "kind": "sheet",
   "name": "SellSheet",
-  "src": "Inventory/DetailViews.swift:763",
+  "src": "Inventory/DetailViews.swift:768",
   "state": "Call site sheet. Same screen as `sheet-CardStoreView-118`.",
   "launch": [
    "-uifx",
@@ -2241,11 +2256,11 @@
   "expect": "sheet:sell"
  },
  {
-  "id": "sheet-DetailViews-764",
+  "id": "sheet-DetailViews-769",
   "group": "sheet",
   "kind": "sheet",
   "name": "LotSheet",
-  "src": "Inventory/DetailViews.swift:764",
+  "src": "Inventory/DetailViews.swift:769",
   "state": "Call site sheet. Same screen as `sheet-DetailViews-394`.",
   "launch": [
    "-uifx",
@@ -2258,11 +2273,11 @@
   "expect": "sheet:lot"
  },
  {
-  "id": "sheet-DetailViews-765",
+  "id": "sheet-DetailViews-770",
   "group": "sheet",
   "kind": "sheet",
   "name": "CaseSplitSheet",
-  "src": "Inventory/DetailViews.swift:765",
+  "src": "Inventory/DetailViews.swift:770",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2271,11 +2286,11 @@
   "skip": "the case split needs a case in the back room of the store, and the store fixture has none"
  },
  {
-  "id": "sheet-DetailViews-766",
+  "id": "sheet-DetailViews-771",
   "group": "sheet",
   "kind": "sheet",
   "name": "MoveSheet",
-  "src": "Inventory/DetailViews.swift:766",
+  "src": "Inventory/DetailViews.swift:771",
   "state": "Call site sheet. Same screen as `sheet-DetailViews-395`.",
   "launch": [
    "-uifx",
@@ -2290,11 +2305,11 @@
   "note": "Same screen as `sheet-DetailViews-395`."
  },
  {
-  "id": "sheet-DetailViews-767",
+  "id": "sheet-DetailViews-772",
   "group": "sheet",
   "kind": "sheet",
   "name": "CaseOpenSheet",
-  "src": "Inventory/DetailViews.swift:767",
+  "src": "Inventory/DetailViews.swift:772",
   "state": "Call site sheet. Same screen as `sheet-CardStoreView-119`.",
   "launch": [
    "-uifx",
@@ -2307,11 +2322,11 @@
   "expect": "sheet:caseOpen"
  },
  {
-  "id": "dialog-DetailViews-832",
+  "id": "dialog-DetailViews-837",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Open the case?",
-  "src": "Inventory/DetailViews.swift:832",
+  "src": "Inventory/DetailViews.swift:837",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2398,13 +2413,13 @@
   "kind": "sheet",
   "name": "CaseSplitSheet",
   "src": "Inventory/InventoryView.swift:345",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-765`.",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-770`.",
   "launch": [
    "-uifx",
    "rich"
   ],
   "skip": "the case split needs a case in the back room of the store, and the store fixture has none",
-  "note": "Same screen as `sheet-DetailViews-765`."
+  "note": "Same screen as `sheet-DetailViews-770`."
  },
  {
   "id": "dialog-InventoryView-346",
@@ -2593,13 +2608,13 @@
   "kind": "sheet",
   "name": "CaseSplitSheet",
   "src": "Inventory/MoveViews.swift:195",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-765`.",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-770`.",
   "launch": [
    "-uifx",
    "rich"
   ],
   "skip": "the case split needs a case in the back room of the store, and the store fixture has none",
-  "note": "Same screen as `sheet-DetailViews-765`."
+  "note": "Same screen as `sheet-DetailViews-770`."
  },
  {
   "id": "sheet-OfferLotViews-53",
@@ -2700,13 +2715,13 @@
   "kind": "sheet",
   "name": "CaseSplitSheet",
   "src": "Inventory/SetPollViews.swift:130",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-765`.",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-770`.",
   "launch": [
    "-uifx",
    "rich"
   ],
   "skip": "the case split needs a case in the back room of the store, and the store fixture has none",
-  "note": "Same screen as `sheet-DetailViews-765`."
+  "note": "Same screen as `sheet-DetailViews-770`."
  },
  {
   "id": "dialog-RipView-376",
@@ -2787,11 +2802,11 @@
   "expect": "~Trade $"
  },
  {
-  "id": "sheet-CollectionBuyViews-339",
+  "id": "sheet-CollectionBuyViews-338",
   "group": "sheet",
   "kind": "sheet",
   "name": "EbayLotSheet",
-  "src": "Show/CollectionBuyViews.swift:339",
+  "src": "Show/CollectionBuyViews.swift:338",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",

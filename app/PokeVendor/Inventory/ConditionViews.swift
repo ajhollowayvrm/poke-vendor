@@ -65,3 +65,36 @@ struct ConditionLine: View {
 func centeringToolName(_ level: Int) -> String {
     level == 0 ? "Eyeball" : Balance.centeringTools[min(level, Balance.centeringTools.count) - 1].name
 }
+
+/// The grade estimate service at every grader (docs/73-grading-finder.md, Grade estimate): one line per company, with the
+/// chance of a 10 and of the top label, and a line for a real Black Label candidate.
+struct GradeForecastLines: View {
+    let condition: Condition
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            ForEach(GradingCompany.allCases, id: \.self) { company in
+                let f = GradeForecast(condition, company: company)
+                // A top label shows only when it can happen.
+                let top = f.top > 0 ? f.topName.map { " ·\u{00A0}\($0) \(chanceText(f.top))" } ?? "" : ""
+                Text("\(company.rawValue) \(f.range) ·\u{00A0}10 \(chanceText(f.ten))\(top)")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(Theme.cyan)
+            }
+            if GradeForecast.blackLabelCandidate(condition) {
+                BlackLabelTag()
+            }
+        }
+    }
+}
+
+/// A raw card with four 10 subgrades: BGS can give it a Black Label.
+struct BlackLabelTag: View {
+    var body: some View {
+        Text("BLACK LABEL CANDIDATE ·\u{00A0}4 SUBGRADES OF 10")
+            .font(.system(size: 9, weight: .bold))
+            .padding(.horizontal, 5).padding(.vertical, 2)
+            .background(Color.black)
+            .foregroundStyle(Color(red: 0.86, green: 0.72, blue: 0.36))
+    }
+}

@@ -254,8 +254,7 @@ struct AdviceCardView: View {
                         Text("PSA \(tier.name): \(money(tier.fee)), \(tier.days) day\(tier.days == 1 ? "" : "s")").font(.caption2).foregroundStyle(Theme.muted)
                     }
                     if store.hasUpgrade(.gradeEstimate) {
-                        let likely = GameStore.likelyGrades(ask.condition)
-                        Text("Likely PSA \(likely.low.formatted()) to \(likely.high.formatted())").font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
+                        GradeForecastLines(condition: ask.condition)
                     }
                 }
             }

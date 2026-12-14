@@ -511,6 +511,11 @@ struct ConditionBox: View {
                     : c.edges <= 8 ? "Visible chips" : "Look clean ·\u{00A0}micro-whitening needs a loupe")
                 row("Surface", store.hasUpgrade(.surfaceLamp) ? String(format: "%.1f ·\u{00A0}raking lamp", c.surface)
                     : c.surface <= 7 ? "A visible scratch" : "Unknown without a raking light")
+                // The grade estimate service, at every grader (docs/73-grading-finder.md, Grade estimate).
+                if store.hasUpgrade(.gradeEstimate) {
+                    Text("Grade estimate").font(.subheadline).foregroundStyle(Theme.muted).padding(.top, 4)
+                    GradeForecastLines(condition: c)
+                }
                 if toolOffer, let next = store.nextCenteringTool {
                     Button {
                         store.buyCenteringTool()

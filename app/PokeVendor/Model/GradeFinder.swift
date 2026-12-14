@@ -65,11 +65,7 @@ extension GameStore {
     }
 
     /// The PSA grade before the noise, from seen subgrades: the same formula as `gradeResult`.
-    nonisolated static func seenGradeScore(_ subs: [Double]) -> Double {
-        let worst = subs.min() ?? 10
-        let average = subs.reduce(0, +) / Double(max(1, subs.count))
-        return worst * 0.7 + average * 0.3 + GradingCompany.psa.bias
-    }
+    nonisolated static func seenGradeScore(_ subs: [Double]) -> Double { gradeScore(subs, company: .psa) }
 
     /// The odds of a PSA 10 for this card from what the player can see, or nil when the card is not a candidate.
     /// A score of 9.95 or more is a likely 10: every seen subgrade is a 10. A score of 9.5 or more is borderline: a
@@ -162,4 +158,87 @@ extension GameStore {
         if left > 0, let moved { line += " \(left) stayed where \(left == 1 ? "it is" : "they are"): \(moved)" }
         return line
     }
+}
+
+extension Balance {
+    /// The chance that BGS gives a Black Label to a card with four 10 subgrades (docs/10-grading.md).
+    static let blackLabelChance = 0.043
+}
+
+/// The grade estimate service (docs/73-grading-finder.md, Grade estimate): the likely grades of a raw card at one
+/// company, from its true condition. It adds up the grade for each step of the noise, with the noise's weight, so the
+/// same card always gives the same numbers.
+struct GradeForecast {
+    let company: GradingCompany
+    /// The grade at the 15th and the 85th percent of the outcomes.
+    let low: Double
+    let high: Double
+    /// The chance of a 10, with a Black Label or a Pristine 10.
+    let ten: Double
+    /// The chance of the top label: a Black Label at BGS, a Pristine 10 at CGC. Zero at PSA.
+    let top: Double
+
+    nonisolated init(_ condition: Condition, company: GradingCompany) {
+        self.company = company
+        let subs = condition.subgrades
+        let score = GameStore.gradeScore(subs, company: company)
+        let perfect = subs.allSatisfy { $0 == 10 }
+        // The noise is the mean of two even rolls in -1...1: a triangle, weight 1 - |x|.
+        let steps = 200
+        var outcomes: [(grade: Double, weight: Double)] = []
+        var ten = 0.0, top = 0.0, total = 0.0
+        for i in 0...steps {
+            let x = -1 + 2 * Double(i) / Double(steps)
+            let w = 1 - abs(x)
+            guard w > 0 else { continue }
+            let raw = min(10.5, score + x * company.spread * 2)
+            let g = GameStore.grade(raw: raw, company: company, black: false)
+            total += w
+            if company == .bgs, perfect {
+                // The Black Label roll comes first: it wins at any score.
+                let bl = Balance.blackLabelChance
+                top += w * bl
+                ten += w * (bl + (1 - bl) * (g.grade == 10 ? 1 : 0))
+            } else {
+                if g.grade == 10 { ten += w }
+                if g.pristine { top += w }
+            }
+            outcomes.append((g.grade, w))
+        }
+        self.ten = ten / total
+        self.top = top / total
+        outcomes.sort { $0.grade < $1.grade }
+        func percentile(_ p: Double) -> Double {
+            var sum = 0.0
+            for o in outcomes {
+                sum += o.weight
+                if sum >= p * total { return o.grade }
+            }
+            return outcomes.last?.grade ?? 10
+        }
+        low = percentile(0.15)
+        high = percentile(0.85)
+    }
+
+    /// The grade range, for example "9 to 10", or "10" when both ends are the same.
+    var range: String { low == high ? low.formatted() : "\(low.formatted()) to \(high.formatted())" }
+
+    /// The name of the top label at this company, or nil at PSA.
+    var topName: String? {
+        switch company {
+        case .psa: nil
+        case .cgc: "Pristine"
+        case .bgs: "Black Label"
+        }
+    }
+
+    /// A card with four 10 subgrades: BGS can give it a Black Label.
+    nonisolated static func blackLabelCandidate(_ condition: Condition) -> Bool { condition.subgrades.allSatisfy { $0 == 10 } }
+}
+
+/// A chance as a percent for the screen: "<1%" under 1%, and whole percents above.
+func chanceText(_ p: Double) -> String {
+    if p <= 0 { return "0%" }
+    if p < 0.01 { return "<1%" }
+    return "\(Int((p * 100).rounded()))%"
 }
