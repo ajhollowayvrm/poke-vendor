@@ -25,6 +25,7 @@ struct StashItem: Identifiable, Codable {
     let floor: Double
     let pc: Bool
     var id: UUID { item.id }
+    var setSlug: String { item.setSlug }
     var market: Double { item.market ?? item.price }
     /// What the item counts for in a deal: market, with the PC premium for a PC item.
     var dealMarket: Double { pc ? market * Balance.pcPremium : market }

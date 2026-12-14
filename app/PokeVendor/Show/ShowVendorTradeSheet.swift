@@ -26,9 +26,8 @@ struct VendorTradeSheet: View {
                 sheetTitle("Trade with \(vendor.name)")
                 ScrollView {
                     VStack(alignment: .leading, spacing: 10) {
-                        FoldAllButton(list: "trade", keys: [FoldKey.title("From their table"), FoldKey.title("From your stock")])
-                        TitledGroup(title: "From their table", count: theirs.count, list: "trade") {
-                            ForEach(theirs) { item in
+                        Text("FROM THEIR TABLE ·\u{00A0}\(theirs.count)").font(.system(size: 11, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
+                        SetSections(items: theirs, list: "trade.theirs", slug: \.setSlug) { item in
                                 pick(selected: getting.contains(item.id), toggle: { flip(item.id, in: &get) }) {
                                     HStack(alignment: .top, spacing: 10) {
                                         GoodsImage(item: item).frame(width: 44, height: 62)
@@ -51,18 +50,16 @@ struct VendorTradeSheet: View {
                                             .goodsDetailTap(item: item)
                                     }
                                 }
-                            }
                         }
-                        TitledGroup(title: "From your stock", count: mine.count, list: "trade") {
-                            ForEach(mine) { item in
-                                pick(selected: giving.contains(item.id), toggle: { flip(item.id, in: &give) }) {
-                                    HStack(spacing: 10) {
-                                        ItemLine(item: item)
-                                        Spacer(minLength: 0)
-                                        VStack(alignment: .trailing, spacing: 2) {
-                                            Text(money(session.tradeValue(item, at: vendor))).font(.subheadline.monospaced())
-                                            Text("mkt \(item.quotedText)").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
-                                        }
+                        Text("FROM YOUR STOCK ·\u{00A0}\(mine.count)").font(.system(size: 11, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
+                        SetSections(items: mine, list: "trade.mine", slug: \.setSlug) { item in
+                            pick(selected: giving.contains(item.id), toggle: { flip(item.id, in: &give) }) {
+                                HStack(spacing: 10) {
+                                    ItemLine(item: item)
+                                    Spacer(minLength: 0)
+                                    VStack(alignment: .trailing, spacing: 2) {
+                                        Text(money(session.tradeValue(item, at: vendor))).font(.subheadline.monospaced())
+                                        Text("mkt \(item.quotedText)").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                                     }
                                 }
                             }

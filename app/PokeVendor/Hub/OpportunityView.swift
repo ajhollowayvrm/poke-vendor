@@ -102,7 +102,7 @@ struct CampView: View {
             if let notice = store.retailNotice { Banner(text: notice, color: Theme.orange) }
             ScrollView {
                 VStack(spacing: 10) {
-                    ForEach(haul.items) { item in
+                    SetSections(items: haul.items, list: "camp", slug: { $0.product.homeSlug }) { item in
                         let left = store.shelfLeft(item)
                         let allowed = haul.store.map { store.limitLeft(item, at: $0) } ?? Balance.machineLimit
                         HStack(spacing: 12) {

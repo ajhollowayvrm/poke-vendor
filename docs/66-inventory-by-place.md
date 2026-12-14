@@ -301,3 +301,41 @@ The build follows this design, with these differences.
     that is not out. While a poll runs, the screen says the day it ends, in place of a grey button.
   - The hub chips for Listed and On the way open Home, where those items are.
   - A known-fake case cannot split. A counter ask sells only on an open day, so the sale is in the day's record.
+
+## As built: set sections everywhere (2026-12-13)
+
+AJ said on 2026-12-13: "What shows here should be sortable and be in the collapsible set name sections." Then: "The
+collapsible lists should apply literally everywhere."
+
+- **Two helpers** in `Support/SetSections.swift`. `SetSections` is for a scroll view: sets with a header that folds, and
+  "Collapse all". `SetListSections` is for a `List` or a `Form`: one `Section` for each set. Both group the items in one
+  pass (`SetLibrary.grouped`, newest set first), and the rows stay lazy. The order of the caller holds inside each set. A
+  list of fewer than 3 items has no set header.
+- **Inventory.** Every place and every kind groups its stacks by set. In the Store place the sets go inside FLOOR, PACK
+  DISPLAY, and BACK ROOM. In Away they go inside each away group. The fold state is kept for each place, kind, and group.
+  The list has the id `place.kind`, so a switch of place or kind starts a new list. Without it, the old rows stayed on
+  the screen. The search results group by set too.
+- **The value sort.** A stack row shows the total of its items, so the "Highest value" sort orders the stacks by that
+  total (a fixed listing uses its ask). The PSA 10 sort uses the PSA 10 price of the stack, and the row total breaks a
+  tie. The Storage screen shows the value of one item, so it sorts by that number.
+- **The search field.** The field stays pinned over the page. Before this change, the header numbers showed through it
+  when the page scrolled, and half of a label stayed under the field. The navigation bar of Inventory is now solid.
+- Screens with set sections, and screens that do not:
+
+| Screen | Choice |
+| --- | --- |
+| Inventory (Home, Store, Unit, Away; Sealed, Raw, Slabs, All) and its search | sections |
+| Store shelves (Hub/CardStoreView.swift), Stock the shelves sheet | sections (singles, slabs, and sealed in each set) |
+| Back room screen, Storage screen | sections (raw cards are one row for each set) |
+| Show packing, Your side (trade), Offer trade + cash sheet | sections |
+| Trade panel their binder, seller stash, vendor table, vendor trade sheet, vendor sell sheet | sections |
+| Collection lots (cherry-pick, trade, eBay lot sheet card list and full list) | sections |
+| Sell sheet, Grade sheet, Consign sheet, Auction consign sheet | sections |
+| Shop buy-ins, Saved for you, Sell to the shop, Shop swap, Camp haul, Vending restock, Keep it sealed | sections |
+| Auctions (own auctions, at the houses, your bids, eBay lots, each house) | sections |
+| Stream pick sheet and Go live bring list | sections |
+| PC, display case (grid, and the cards that can go in), pawn shop | sections |
+| Collector offer preview, counter trade-in cards | sections (header only from 3 items) |
+| Move sheet, Lot sheet | no list of items (the Move sheet lists places) |
+| Rip pack cards, grade reveal, eBay lot photo grid | no sections: one pack is one set, and the reveal and the photo grid are not lists |
+| Master sets list | already one row for each set |

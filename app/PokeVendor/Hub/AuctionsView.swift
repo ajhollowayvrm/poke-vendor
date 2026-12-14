@@ -2,6 +2,20 @@ import SwiftUI
 
 /// Auctions (docs/36-auctions.md): the player's own auctions with live bids, eBay lots to bid on, and the auction house
 /// catalogs of big slabs.
+/// A row of the player's own eBay auctions, with its set for the sections.
+private struct AuctionRow: Identifiable {
+    let id: UUID
+    let slug: String
+    let entry: (id: UUID, name: String, listing: Listing, route: AppRoute, slug: String)
+}
+
+/// A row of the items at the auction houses, with its set for the sections.
+private struct ConsignRow: Identifiable {
+    let id: UUID
+    let slug: String
+    let entry: (id: UUID, name: String, route: AppRoute, a: AuctionConsignment, slug: String)
+}
+
 struct AuctionsView: View {
     @Environment(GameStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -52,20 +66,21 @@ struct AuctionsView: View {
     // MARK: - Selling
 
     /// The player's eBay auctions: cards, slabs, and sealed product.
-    private var myAuctions: [(id: UUID, name: String, listing: Listing, route: AppRoute)] {
+    private var myAuctions: [(id: UUID, name: String, listing: Listing, route: AppRoute, slug: String)] {
         store.ownAuctions().map { a in
-            (id: a.id, name: a.name, listing: a.listing, route: store.data.sealed.contains { $0.id == a.id } ? .sealed(a.id) : .card(a.id))
+            (id: a.id, name: a.name, listing: a.listing, route: store.data.sealed.contains { $0.id == a.id } ? .sealed(a.id) : .card(a.id),
+             slug: store.sealedItem(a.id)?.setSlug ?? store.card(a.id)?.setSlug ?? "")
         }.sorted { ($0.listing.auctionEndDay ?? 0) < ($1.listing.auctionEndDay ?? 0) }
     }
 
     /// Slabs and sealed product at the houses: id, name, route, and the consignment.
-    private var consigned: [(id: UUID, name: String, route: AppRoute, a: AuctionConsignment)] {
-        let slabs = store.data.slabs.compactMap { c -> (id: UUID, name: String, route: AppRoute, a: AuctionConsignment)? in
-            if case .atAuctionHouse(let a) = c.status { return (c.id, "\(c.print.name) \(c.grade?.label ?? "")", .card(c.id), a) }
+    private var consigned: [(id: UUID, name: String, route: AppRoute, a: AuctionConsignment, slug: String)] {
+        let slabs = store.data.slabs.compactMap { c -> (id: UUID, name: String, route: AppRoute, a: AuctionConsignment, slug: String)? in
+            if case .atAuctionHouse(let a) = c.status { return (c.id, "\(c.print.name) \(c.grade?.label ?? "")", .card(c.id), a, c.setSlug) }
             return nil
         }
-        let sealed = store.data.sealed.compactMap { i -> (id: UUID, name: String, route: AppRoute, a: AuctionConsignment)? in
-            if case .atAuctionHouse(let a) = i.status { return (i.id, i.name, .sealed(i.id), a) }
+        let sealed = store.data.sealed.compactMap { i -> (id: UUID, name: String, route: AppRoute, a: AuctionConsignment, slug: String)? in
+            if case .atAuctionHouse(let a) = i.status { return (i.id, i.name, .sealed(i.id), a, i.setSlug) }
             return nil
         }
         return (slabs + sealed).sorted { $0.a.auctionDay < $1.a.auctionDay }
@@ -76,7 +91,8 @@ struct AuctionsView: View {
             if myAuctions.isEmpty {
                 Text("None now. Select items in Inventory, tap Sell, and pick eBay auction.").font(.subheadline).foregroundStyle(Theme.muted)
             }
-            ForEach(myAuctions, id: \.id) { a in
+            SetSections(items: myAuctions.map { AuctionRow(id: $0.id, slug: $0.slug, entry: $0) }, list: "auction.mine", slug: \.slug) { row in
+                let a = row.entry
                 ZoomLink(to: a.route) { OwnAuctionRow(name: a.name, listing: a.listing, id: a.id) }
                     .buttonStyle(.plain)
             }
@@ -93,7 +109,8 @@ struct AuctionsView: View {
             if !canConsign {
                 Text("No slab or sealed item qualifies now.").font(.caption).foregroundStyle(Theme.muted)
             }
-            ForEach(consigned, id: \.id) { c in
+            SetSections(items: consigned.map { ConsignRow(id: $0.id, slug: $0.slug, entry: $0) }, list: "auction.houses", slug: \.slug) { row in
+                let c = row.entry
                 let a = c.a
                 ZoomLink(to: c.route) {
                     HStack {
@@ -145,7 +162,7 @@ struct AuctionsView: View {
         let bidding = store.openLots.filter { $0.playerMax != nil }
         if !bidding.isEmpty {
             DetailBox(title: "Your bids") {
-                ForEach(bidding) { lot in lotRow(lot) }
+                SetSections(items: bidding, list: "auction.bids", slug: { $0.goods.setSlug }) { lot in lotRow(lot) }
             }
         }
     }
@@ -160,7 +177,7 @@ struct AuctionsView: View {
             Text("Your top bids hold \(money(held)). A new bid can use \(money(max(0, store.spendable(from: store.buyAccount) - held))).")
                 .font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
         }
-        ForEach(store.ebayLots) { lot in lotRow(lot) }
+        SetSections(items: store.ebayLots, list: "auction.ebay", slug: { $0.goods.setSlug }) { lot in lotRow(lot) }
     }
 
     @ViewBuilder private var houses: some View {
@@ -174,7 +191,7 @@ struct AuctionsView: View {
                 if lots.isEmpty {
                     Text("The catalog opens on day \(day - Balance.lotHousePreviewDays + 1).").font(.subheadline).foregroundStyle(Theme.muted)
                 }
-                ForEach(lots) { lot in lotRow(lot) }
+                SetSections(items: lots, list: "auction.house.\(house.rawValue)", slug: { $0.goods.setSlug }) { lot in lotRow(lot) }
             }
         }
     }

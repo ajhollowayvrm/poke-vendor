@@ -46,7 +46,7 @@ struct CollectionPanel: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("THE COLLECTION ·\u{00A0}TAP TO CHERRY-PICK").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
                 let needs = store.masterSetNeeds(Set(lot.pieces.compactMap(\.goods.cardSlug)))
-                ForEach(lot.pieces) { piece in row(piece, on: chosen.contains(piece.id), needs: needs) }
+                SetSections(items: lot.pieces, list: "collection", slug: { $0.goods.setSlug }) { piece in row(piece, on: chosen.contains(piece.id), needs: needs) }
                 if lot.bulkCount > 0 {
                     HStack {
                         Image(systemName: "square.stack.3d.down.right").foregroundStyle(Theme.muted)
@@ -173,26 +173,26 @@ struct CollectionTradeSheet: View {
         let ask = session.collectionAsk(visitor, picked)
         NavigationStack {
             List {
-                Section {
-                    ForEach(session.table) { item in
-                        Button {
-                            if give.contains(item.id) { give.remove(item.id) } else { give.insert(item.id) }
-                        } label: {
-                            HStack {
-                                Image(systemName: give.contains(item.id) ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(give.contains(item.id) ? Theme.cyan : Theme.muted)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(item.name).font(.subheadline)
-                                    Text(item.detail).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
-                                }
-                                Spacer()
-                                Text(money(session.tradeInsteadValue(item))).font(.caption.monospaced())
+                SetListSections(title: "From your table", items: session.table, list: "collection.trade", slug: \.setSlug) { item in
+                    Button {
+                        if give.contains(item.id) { give.remove(item.id) } else { give.insert(item.id) }
+                    } label: {
+                        HStack {
+                            Image(systemName: give.contains(item.id) ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(give.contains(item.id) ? Theme.cyan : Theme.muted)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(item.name).font(.subheadline)
+                                Text(item.detail).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                             }
+                            Spacer()
+                            Text(money(session.tradeInsteadValue(item))).font(.caption.monospaced())
                         }
-                        .buttonStyle(.plain)
                     }
-                } footer: {
+                    .buttonStyle(.plain)
+                }
+                Section {
                     Text("Your items count at 110% of market to them. Their price for \(picked == nil ? "all of it" : "the picks") is \(money(ask)) in cash.")
+                        .font(.caption).foregroundStyle(Theme.muted)
                 }
                 .listRowBackground(Theme.surface)
                 // Cash on top of the items (ShowSession.tradeForCollection).
@@ -486,7 +486,7 @@ struct EbayLotSheet: View {
                 }
                 Text("The photos show no flaws. You see each card when the box arrives.").font(.caption).foregroundStyle(Theme.muted)
             case .cardList:
-                ForEach(listing.lot.pieces) { piece in
+                SetSections(items: listing.lot.pieces, list: "ebaylot", slug: { $0.goods.setSlug }) { piece in
                     HStack {
                         Text(piece.name).font(.subheadline).lineLimit(1)
                         Spacer()
@@ -497,7 +497,7 @@ struct EbayLotSheet: View {
                     .font(.caption)
                     .foregroundStyle(Theme.muted)
             case .full:
-                ForEach(listing.lot.pieces) { piece in
+                SetSections(items: listing.lot.pieces, list: "ebaylot", slug: { $0.goods.setSlug }) { piece in
                     HStack(alignment: .top, spacing: 8) {
                         GoodsThumb(goods: piece.goods).frame(width: 36, height: 50)
                         VStack(alignment: .leading, spacing: 2) {

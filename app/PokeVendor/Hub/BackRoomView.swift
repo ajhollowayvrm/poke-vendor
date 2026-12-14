@@ -88,19 +88,21 @@ struct BackRoomView: View {
         let name: String
         let detail: String
         let ids: [UUID]
+        let slug: String
     }
 
-    /// Sealed product stacks by product. Slabs one row each. Raw cards in one row.
+    /// Sealed product stacks by product. Slabs one row each. Raw cards one row for each set.
     private func rows(sealed: [SealedItem], cards: [OwnedCard]) -> [Row] {
         let stacks = Dictionary(grouping: sealed, by: { $0.productID ?? $0.name })
-            .map { key, items in Row(id: "s:\(key)", name: items[0].name, detail: "Sealed", ids: items.map(\.id)) }
+            .map { key, items in Row(id: "s:\(key)", name: items[0].name, detail: "Sealed", ids: items.map(\.id), slug: items[0].setSlug) }
             .sorted { $0.name < $1.name }
         let slabs = cards.filter { $0.grade != nil }.map { c in
-            Row(id: c.id.uuidString, name: c.print.name + (c.grade.map { " " + $0.label } ?? ""), detail: "Slab", ids: [c.id])
+            Row(id: c.id.uuidString, name: c.print.name + (c.grade.map { " " + $0.label } ?? ""), detail: "Slab", ids: [c.id], slug: c.setSlug)
         }
-        let raw = cards.filter { $0.grade == nil }
-        let rawRow = raw.isEmpty ? [] : [Row(id: "raw", name: "\(raw.count) raw card\(raw.count == 1 ? "" : "s")", detail: "Raw", ids: raw.map(\.id))]
-        return stacks + slabs + rawRow
+        let rawRows = SetLibrary.grouped(cards.filter { $0.grade == nil }, by: \.setSlug).map { group in
+            Row(id: "raw:\(group.slug)", name: "\(group.items.count) raw card\(group.items.count == 1 ? "" : "s")", detail: "Raw", ids: group.items.map(\.id), slug: group.slug)
+        }
+        return stacks + slabs + rawRows
     }
 
     private func group(title: String, sealed: [SealedItem], cards: [OwnedCard], move: String, second: String? = nil,
@@ -114,7 +116,7 @@ struct BackRoomView: View {
                     .font(.caption)
             }
             LazyVStack(alignment: .leading, spacing: 6) {
-                ForEach(list) { row in
+                SetSections(items: list, list: "backroom.\(title)", slug: \.slug, count: { $0.ids.count }) { row in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(row.ids.count > 1 && row.detail != "Raw" ? "\(row.name) ×\(row.ids.count)" : row.name).font(.subheadline).lineLimit(1)

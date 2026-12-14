@@ -82,24 +82,13 @@ struct SetupStage: View {
                         }
                     }
                     if session.venue.limitsLoad { loadBox(items, used: used) }
-                    let cards = items.filter { $0.kind == .card }
-                    let sealedGroups = SetLibrary.grouped(items.filter { $0.kind == .sealed }, by: { $0.setSlug })
-                    FoldAllButton(list: "show", keys: (cards.isEmpty ? [] : [FoldKey.title("Singles and slabs")])
-                                  + sealedGroups.map { FoldKey.set($0.slug) })
-                    if !cards.isEmpty {
-                        TitledGroup(title: "Singles and slabs", count: cards.count, list: "show") {
-                            ForEach(cards) { item in bringRow(item, items: items, used: used) }
-                        }
-                    }
-                    ForEach(sealedGroups, id: \.slug) { group in
-                        SetGroup(slug: group.slug, count: group.items.count, list: "show") {
-                            ForEach(stacks(group.items, key: Self.stackKey)) { stack in
-                                if stack.items.count == 1 {
-                                    bringRow(stack.items[0], items: items, used: used)
-                                } else {
-                                    stackRow(stack, items: items, used: used)
-                                }
-                            }
+                    // Every item shows in its set, newest set first. Copies of one sealed product share a stack row.
+                    let units = stacks(items, key: { $0.kind == .sealed ? Self.stackKey($0) : $0.id.uuidString })
+                    SetSections(items: units, list: "show", slug: { $0.items[0].setSlug }, count: { $0.items.count }) { stack in
+                        if stack.items.count == 1 {
+                            bringRow(stack.items[0], items: items, used: used)
+                        } else {
+                            stackRow(stack, items: items, used: used)
                         }
                     }
                 }

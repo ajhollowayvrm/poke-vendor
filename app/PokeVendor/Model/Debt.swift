@@ -593,11 +593,11 @@ extension GameStore {
     // MARK: - The pawn shop
 
     /// Items in hand that the pawn shop looks at: in storage, not a known fake, and worth enough.
-    var pawnable: [(id: UUID, name: String, market: Double)] {
+    var pawnable: [(id: UUID, name: String, market: Double, slug: String)] {
         let cards = (data.raw + data.slabs).filter { $0.status == nil && !$0.setAside && !$0.isKnownFake && $0.market >= Balance.pawnMinMarket }
-            .map { (id: $0.id, name: cardName($0), market: $0.market) }
+            .map { (id: $0.id, name: cardName($0), market: $0.market, slug: $0.setSlug) }
         let sealed = data.sealed.filter { $0.status == nil && !$0.setAside && !$0.isKnownFake && market(of: $0) >= Balance.pawnMinMarket }
-            .map { (id: $0.id, name: $0.name, market: market(of: $0)) }
+            .map { (id: $0.id, name: $0.name, market: market(of: $0), slug: $0.setSlug) }
         return (cards + sealed).sorted { $0.market > $1.market }
     }
 

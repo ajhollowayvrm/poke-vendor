@@ -37,7 +37,7 @@ struct StashPanel: View {
         return VStack(alignment: .leading, spacing: 6) {
             Text("THEIR STASH ·\u{00A0}TAP TO PICK").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
             let needs = store.masterSetNeeds(Set(visitor.stash.compactMap(\.item.goods.cardSlug)))
-            ForEach(visitor.stash) { one in
+            SetSections(items: visitor.stash, list: "trade.stash", slug: \.setSlug) { one in
                 let on = chosen.contains(one.id)
                 let pick = { if on { picked.remove(one.id) } else { picked.insert(one.id) } }
                 HStack(spacing: 8) {

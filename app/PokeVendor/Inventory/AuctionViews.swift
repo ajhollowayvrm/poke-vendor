@@ -168,7 +168,7 @@ struct AuctionConsignManySheet: View {
                              : "No slab or sealed item qualifies now. A house takes an item of \(money(Balance.auctionMinValue)) or more that has no other job.")
                             .font(.subheadline).foregroundStyle(Theme.muted)
                     }
-                    ForEach(items) { item in
+                    SetSections(items: items, list: "auction", slug: \.setSlug) { item in
                         let on = picked.contains(item.id)
                         Button {
                             if on { picked.remove(item.id) } else { picked.insert(item.id) }

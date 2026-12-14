@@ -295,12 +295,12 @@ struct LoansView: View {
             if let pawnNote {
                 Text(pawnNote).font(.caption).foregroundStyle(Theme.cyan)
             }
-            let items = store.pawnable.prefix(12)
+            let items = store.pawnable.prefix(12).map { PawnRow(id: $0.id, name: $0.name, market: $0.market, slug: $0.slug) }
             if items.isEmpty {
                 blocked("Nothing in storage is worth \(money(Balance.pawnMinMarket)) or more.")
             } else {
                 Text("IN STORAGE").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
-                ForEach(Array(items), id: \.id) { item in
+                SetSections(items: items, list: "pawn", slug: \.slug) { item in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(item.name).font(.subheadline).lineLimit(1)
@@ -314,6 +314,14 @@ struct LoansView: View {
             }
         }
     }
+}
+
+/// An item that the pawn shop looks at, with its set for the sections.
+private struct PawnRow: Identifiable {
+    let id: UUID
+    let name: String
+    let market: Double
+    let slug: String
 }
 
 /// The amount, the term, and what the loan costs, before the player signs.

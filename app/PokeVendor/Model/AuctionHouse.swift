@@ -118,6 +118,7 @@ struct AuctionCandidate: Identifiable, Hashable {
     let name: String
     let market: Double
     let sealed: Bool
+    var setSlug = ""
 }
 
 @MainActor
@@ -210,10 +211,10 @@ extension GameStore {
     func auctionCandidates(_ house: AuctionHouse) -> [AuctionCandidate] {
         let slabs = data.slabs.compactMap { c -> AuctionCandidate? in
             auctionBlock(house, card: c) == nil
-                ? AuctionCandidate(id: c.id, name: "\(c.print.name) \(c.grade?.label ?? "")", market: c.seenRealPrice, sealed: false) : nil
+                ? AuctionCandidate(id: c.id, name: "\(c.print.name) \(c.grade?.label ?? "")", market: c.seenRealPrice, sealed: false, setSlug: c.setSlug) : nil
         }
         let sealed = data.sealed.compactMap { i -> AuctionCandidate? in
-            auctionBlock(house, sealed: i) == nil ? AuctionCandidate(id: i.id, name: i.name, market: seenRealPrice(of: i), sealed: true) : nil
+            auctionBlock(house, sealed: i) == nil ? AuctionCandidate(id: i.id, name: i.name, market: seenRealPrice(of: i), sealed: true, setSlug: i.setSlug) : nil
         }
         return (slabs + sealed).sorted { $0.market > $1.market }
     }

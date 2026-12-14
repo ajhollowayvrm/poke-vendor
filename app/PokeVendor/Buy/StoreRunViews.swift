@@ -443,7 +443,7 @@ struct SellToShopBox: View {
             if cards.isEmpty && store.movableBulk.isEmpty {
                 Text("You have nothing the shop can buy.").font(.subheadline).foregroundStyle(Theme.muted)
             }
-            ForEach(cards) { card in
+            SetSections(items: cards, list: "shop.sell", slug: \.setSlug) { card in
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("\(card.print.name)\(card.grade.map { " · " + $0.label } ?? "")").font(.subheadline).lineLimit(1)
@@ -560,7 +560,7 @@ struct BuyInBox: View {
             Text("People sell their collections to the shop. Sometimes it is old and good.")
                 .font(.caption)
                 .foregroundStyle(Theme.muted)
-            ForEach(items) { item in
+            SetSections(items: items, list: "shop.buyins", slug: { $0.goods.setSlug }) { item in
                 let bought = store.data.weekBought.contains(item.id)
                 let detail = VendorItem(goods: item.goods, price: item.price, market: item.market, fake: item.fake, looksOff: item.looksOff)
                 HStack(alignment: .top, spacing: 10) {
@@ -641,7 +641,7 @@ struct SavedBox: View {
         let items = store.savedAtShop(shop)
         if !items.isEmpty {
             DetailBox(title: "Saved for you") {
-                ForEach(items) { item in
+                SetSections(items: items, list: "shop.saved", slug: { $0.goods.setSlug }) { item in
                     let detail = VendorItem(goods: item.goods, price: item.price, market: item.market)
                     HStack(alignment: .top, spacing: 10) {
                         GoodsImage(item: detail)

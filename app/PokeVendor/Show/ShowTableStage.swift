@@ -193,7 +193,7 @@ struct TradeSlider: View {
                 // Their binder: tap a card to add it to the trade or take it out.
                 VStack(alignment: .leading, spacing: 4) {
                     Text("THEIR BINDER ·\u{00A0}TAP TO PICK").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
-                    ForEach(visitor.binder) { card in
+                    SetSections(items: visitor.binder, list: "trade.binder", slug: \.setSlug) { card in
                         let inTrade = visitor.tradeCards.contains { $0.id == card.id }
                         let goods = VendorGoods.single(card.print, slug: card.setSlug, condition: card.condition)
                         let pick = { withAnimation { session.toggleTradeCard(card.id) } }
@@ -239,7 +239,7 @@ struct TradeSlider: View {
             if !others.isEmpty {
                 DisclosureGroup(isExpanded: $sideOpen) {
                     VStack(alignment: .leading, spacing: 4) {
-                        ForEach(others) { item in
+                        SetSections(items: others, list: "trade.side", slug: \.setSlug) { item in
                             let on = visitor.extraGive?.contains(item.id) == true
                             Button { withAnimation { session.toggleGiveItem(item.id) } } label: {
                                 HStack {
@@ -712,24 +712,21 @@ struct PackageOfferSheet: View {
                             .font(.caption.monospacedDigit()).foregroundStyle(cashShort ? Theme.orange : Theme.muted)
                     }
                     .listRowBackground(Theme.surface)
-                    Section("Stock from the counter") {
-                        ForEach(items) { item in
-                            Button {
-                                if picked.contains(item.id) { picked.remove(item.id) } else { picked.insert(item.id) }
-                            } label: {
-                                HStack(spacing: 10) {
-                                    Image(systemName: picked.contains(item.id) ? "checkmark.circle.fill" : "circle")
-                                        .foregroundStyle(picked.contains(item.id) ? Theme.cyan : Theme.muted)
-                                    ItemLine(item: item, storeTag: false)
-                                    Spacer()
-                                    Text(money(session.packageValue(item, for: visitor))).font(.subheadline.monospaced())
-                                }
-                                .contentShape(Rectangle())
+                    SetListSections(title: "Stock from the counter", items: items, list: "package", slug: \.setSlug) { item in
+                        Button {
+                            if picked.contains(item.id) { picked.remove(item.id) } else { picked.insert(item.id) }
+                        } label: {
+                            HStack(spacing: 10) {
+                                Image(systemName: picked.contains(item.id) ? "checkmark.circle.fill" : "circle")
+                                    .foregroundStyle(picked.contains(item.id) ? Theme.cyan : Theme.muted)
+                                ItemLine(item: item, storeTag: false)
+                                Spacer()
+                                Text(money(session.packageValue(item, for: visitor))).font(.subheadline.monospaced())
                             }
-                            .buttonStyle(.plain)
+                            .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
                     }
-                    .listRowBackground(Theme.surface)
                 }
                 .navyForm()
                 VStack(spacing: 6) {

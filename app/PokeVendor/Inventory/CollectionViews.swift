@@ -5,6 +5,33 @@ import SwiftUI
 
 /// The PC: sealed product, raw cards, and slabs that the player collects. A PC item can go to a show or a meet, and
 /// every deal on it carries the PC premium.
+/// One row of the PC: a stack of cards or a stack of sealed product.
+private enum PCUnit: Identifiable {
+    case card(ItemStack<OwnedCard>)
+    case sealed(ItemStack<SealedItem>)
+
+    var id: UUID {
+        switch self {
+        case .card(let s): s.id
+        case .sealed(let s): s.id
+        }
+    }
+
+    var setSlug: String {
+        switch self {
+        case .card(let s): s.items[0].setSlug
+        case .sealed(let s): s.items[0].setSlug
+        }
+    }
+
+    var itemCount: Int {
+        switch self {
+        case .card(let s): s.items.count
+        case .sealed(let s): s.items.count
+        }
+    }
+}
+
 struct PCSection: View {
     @Environment(GameStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -19,21 +46,17 @@ struct PCSection: View {
                 EmptyTab(text: "Your PC is empty. Select items in Inventory and tap PC. PC items can go to shows and meets, "
                              + "and every deal on them carries a \(Int((Balance.pcPremium - 1) * 100))% premium.")
             }
-            FoldAllButton(list: "pc", keys: (cards.isEmpty ? [] : [FoldKey.title("Cards")]) + (sealed.isEmpty ? [] : [FoldKey.title("Sealed")]))
-            if !cards.isEmpty {
-                TitledGroup(title: "Cards", count: cards.count, list: "pc") {
-                    ForEach(stacks(cards, key: store.stackKey)) { stack in
-                        row(stack.ids, route: .card(stack.id)) { CardRow(card: stack.items[0], count: stack.items.count) }
-                    }
-                }
-            }
-            if !sealed.isEmpty {
-                TitledGroup(title: "Sealed", count: sealed.count, list: "pc") {
-                    ForEach(stacks(sealed, key: store.stackKey)) { stack in
-                        row(stack.ids, route: .sealed(stack.id)) {
-                            SealedRow(item: stack.items[0], market: store.seenPrice(of: stack.items[0]), count: stack.items.count,
-                                      paid: stack.items.reduce(0) { $0 + $1.paid })
-                        }
+            // Every PC item shows in its set, newest set first. Value sorts each set. A stack sorts by its total, as its row shows.
+            let units: [PCUnit] = stacks(cards, key: store.stackKey).sorted(byKey: { $0.items.reduce(0) { $0 + $1.seen } }, by: >).map { .card($0) }
+                + stacks(sealed, key: store.stackKey).sorted(byKey: { $0.items.reduce(0) { $0 + store.seenPrice(of: $1) } }, by: >).map { .sealed($0) }
+            SetSections(items: units, list: "pc", slug: \.setSlug, count: \.itemCount) { unit in
+                switch unit {
+                case .card(let stack):
+                    row(stack.ids, route: .card(stack.id)) { CardRow(card: stack.items[0], count: stack.items.count) }
+                case .sealed(let stack):
+                    row(stack.ids, route: .sealed(stack.id)) {
+                        SealedRow(item: stack.items[0], market: store.seenPrice(of: stack.items[0]), count: stack.items.count,
+                                  paid: stack.items.reduce(0) { $0 + $1.paid })
                     }
                 }
             }
@@ -554,6 +577,32 @@ struct ShowcaseSection: View {
         }
     }
 
+    /// The cards of the case in a grid of two columns.
+    private func caseGrid(_ list: [OwnedCard]) -> some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 16) {
+            ForEach(list) { card in
+                ZoomLink(to: .card(card.id)) {
+                    VStack(spacing: 6) {
+                        CardOrSlab(image: card.print.image, name: card.print.name, grade: card.grade,
+                                   subgrades: card.slabSubgrades, certID: card.id)
+                            .aspectRatio(card.grade == nil ? 63.0 / 88.0 : SlabView.ratio, contentMode: .fit)
+                            .protectionLook(card, reserve: true)
+                            .shadow(color: Theme.cyan.opacity(0.35), radius: 10)
+                        Text(card.print.name).font(.subheadline.weight(.medium)).lineLimit(1)
+                        Text(card.grade?.label ?? card.condition.wear.short)
+                            .font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
+                        Text(money(store.showcasePrice(card))).font(.subheadline.monospaced().weight(.semibold))
+                        Text("mkt \(quoteText(card.seen, spread: card.quoteSpread))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
+                    }
+                    .padding(10)
+                    .frame(maxWidth: .infinity)
+                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
     private func caseView(cards: [OwnedCard], value: Double, note: String, candidates: [OwnedCard], add: @escaping (UUID) -> Void) -> some View {
         VStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 8) {
@@ -571,33 +620,23 @@ struct ShowcaseSection: View {
                     .background(Theme.surface)
                     .framed()
             } else {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 16) {
-                    ForEach(cards) { card in
-                        ZoomLink(to: .card(card.id)) {
-                            VStack(spacing: 6) {
-                                CardOrSlab(image: card.print.image, name: card.print.name, grade: card.grade,
-                                           subgrades: card.slabSubgrades, certID: card.id)
-                                    .aspectRatio(card.grade == nil ? 63.0 / 88.0 : SlabView.ratio, contentMode: .fit)
-                                    .protectionLook(card, reserve: true)
-                                    .shadow(color: Theme.cyan.opacity(0.35), radius: 10)
-                                Text(card.print.name).font(.subheadline.weight(.medium)).lineLimit(1)
-                                Text(card.grade?.label ?? card.condition.wear.short)
-                                    .font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
-                                Text(money(store.showcasePrice(card))).font(.subheadline.monospaced().weight(.semibold))
-                                Text("mkt \(quoteText(card.seen, spread: card.quoteSpread))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
-                            }
-                            .padding(10)
-                            .frame(maxWidth: .infinity)
-                            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))
-                        }
-                        .buttonStyle(.plain)
+                // The case holds a few cards. From three, each set has a section with its own grid.
+                if cards.count >= 3 {
+                    let groups = SetLibrary.grouped(cards, by: \.setSlug)
+                    FoldAllButton(list: "showcase.case", keys: groups.map { FoldKey.set($0.slug) })
+                    ForEach(groups, id: \.slug) { group in
+                        SetGroup(slug: group.slug, count: group.items.count, list: "showcase.case") { caseGrid(group.items) }
                     }
+                } else {
+                    caseGrid(cards)
                 }
                 Text("Tap a card to set its price or take it out.").font(.caption).foregroundStyle(Theme.muted)
             }
             if !candidates.isEmpty, cards.count < Balance.showcaseSlots {
-                TitledGroup(title: "Cards that can go in", count: candidates.count, list: "showcase") {
-                    ForEach(candidates) { card in
+                VStack(spacing: 0) {
+                    Text("Cards that can go in ·\u{00A0}\(candidates.count)").font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(12)
+                    SetSections(items: candidates, list: "showcase", slug: \.setSlug) { card in
                         HStack(spacing: 10) {
                             CardRow(card: card)
                             Button("Add") { add(card.id) }

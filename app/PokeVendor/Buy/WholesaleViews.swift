@@ -271,9 +271,11 @@ struct ConsignSheet: View {
                         .font(.caption).foregroundStyle(Theme.muted)
                 }
                 .listRowBackground(Theme.surface)
-                Section("Cards ·\u{00A0}\(chosen.count)") {
-                    if cards.isEmpty { Text("No free cards.").foregroundStyle(Theme.muted) }
-                    ForEach(cards) { card in
+                if cards.isEmpty {
+                    Section("Cards ·\u{00A0}0") { Text("No free cards.").foregroundStyle(Theme.muted) }
+                        .listRowBackground(Theme.surface)
+                } else {
+                    SetListSections(title: "Cards ·\u{00A0}\(chosen.count)", items: cards, list: "consign", slug: \.setSlug) { card in
                         Button {
                             if chosen.contains(card.id) { chosen.remove(card.id) } else { chosen.insert(card.id) }
                         } label: {
@@ -293,7 +295,6 @@ struct ConsignSheet: View {
                         }
                     }
                 }
-                .listRowBackground(Theme.surface)
             }
             .navyForm()
             .navigationTitle("Consign at \(shop.rawValue)")

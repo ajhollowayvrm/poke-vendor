@@ -157,7 +157,7 @@ struct VendorStage: View {
                             }
                         }
                     } else {
-                        ForEach(shown) { item in row(item) }
+                        SetSections(items: shown, list: "show.vendor", slug: \.setSlug) { item in row(item) }
                     }
                 }
                 .padding(16)

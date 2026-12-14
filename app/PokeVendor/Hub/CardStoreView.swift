@@ -449,7 +449,7 @@ struct CardStoreView: View {
             // The PSA 10 price of each raw single, read one time for the sort and the rows.
             let tens = shelfSort == .psa10 ? psa10Prices(stock.cards) : [:]
             let cards = sortedShelfCards(items.filter { $0.kind == .card }, tens: tens)
-            let groups = SetLibrary.grouped(items.filter { $0.kind == .sealed }, by: { $0.setSlug })
+            let units = stacks(cards + items.filter { $0.kind == .sealed }, key: { keys[$0.id] ?? $0.id.uuidString })
             HStack {
                 if !cards.isEmpty {
                     Menu {
@@ -462,18 +462,9 @@ struct CardStoreView: View {
                     }
                     .tapTarget()
                 }
-                FoldAllButton(list: "store", keys: (cards.isEmpty ? [] : [FoldKey.title("In the cases")]) + groups.map { FoldKey.set($0.slug) })
             }
-            if !cards.isEmpty {
-                TitledGroup(title: "In the cases", count: cards.count, list: "store") {
-                    ForEach(stacks(cards, key: { keys[$0.id] ?? $0.id.uuidString })) { stockRow($0, ten: tens[$0.items[0].id]) }
-                }
-            }
-            ForEach(groups, id: \.slug) { group in
-                SetGroup(slug: group.slug, count: group.items.count, list: "store") {
-                    ForEach(stacks(group.items, key: { keys[$0.id] ?? $0.id.uuidString })) { stockRow($0, ten: nil) }
-                }
-            }
+            // Every shelf item shows in its set, newest set first. The sort holds inside each set.
+            SetSections(items: units, list: "store.shelves", slug: { $0.items[0].setSlug }, count: { $0.items.count }) { stockRow($0, ten: tens[$0.items[0].id]) }
         }
     }
 
@@ -1146,19 +1137,7 @@ struct StockShelvesSheet: View {
                             }
                             .font(.caption.weight(.semibold))
                         }
-                        let cards = items.filter { $0.kind == .card }
-                        let groups = SetLibrary.grouped(items.filter { $0.kind == .sealed }, by: { $0.setSlug })
-                        FoldAllButton(list: "stock", keys: (cards.isEmpty ? [] : [FoldKey.title("Singles and slabs")]) + groups.map { FoldKey.set($0.slug) })
-                        if !cards.isEmpty {
-                            TitledGroup(title: "Singles and slabs", count: cards.count, list: "stock") {
-                                ForEach(cards) { pickRow($0) }
-                            }
-                        }
-                        ForEach(groups, id: \.slug) { group in
-                            SetGroup(slug: group.slug, count: group.items.count, list: "stock") {
-                                ForEach(group.items) { pickRow($0) }
-                            }
-                        }
+                        SetSections(items: items, list: "stock", slug: \.setSlug) { pickRow($0) }
                     }
                     .padding(16)
                 }

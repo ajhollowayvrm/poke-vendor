@@ -377,6 +377,21 @@ extension GameStore {
 }
 
 extension VendorGoods {
+    /// The set that a list groups the goods by: the set of a card, the home set of sealed product, or "" for a mystery pack.
+    var setSlug: String {
+        switch self {
+        case .single(_, let slug, _), .slab(_, let slug, _): slug
+        case .sealed(let product): product.homeSlug
+        case .mystery: ""
+        }
+    }
+}
+
+extension VendorItem {
+    var setSlug: String { goods.setSlug }
+}
+
+extension VendorGoods {
     /// The set of a raw card or a slab, for master set checks. Nil for sealed product and mystery packs.
     var cardSlug: String? {
         switch self {

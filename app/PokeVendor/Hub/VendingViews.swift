@@ -168,9 +168,8 @@ struct RestockSheet: View {
                         }
                     }
                     .listRowBackground(Theme.surface)
-                    Section("From Inventory") {
+                    SetListSections(title: "From Inventory", items: store.vendableSealed, list: "vending", slug: \.setSlug) { item in
                         let room = Balance.vendCapacity - m.stock.count
-                        ForEach(store.vendableSealed) { item in
                             Button {
                                 if chosen.contains(item.id) { chosen.remove(item.id) } else if chosen.count < room { chosen.insert(item.id) }
                             } label: {
@@ -183,9 +182,7 @@ struct RestockSheet: View {
                                 }
                             }
                             .buttonStyle(.plain)
-                        }
                     }
-                    .listRowBackground(Theme.surface)
                 }
                 .navyForm()
                 .navigationTitle("Restock")

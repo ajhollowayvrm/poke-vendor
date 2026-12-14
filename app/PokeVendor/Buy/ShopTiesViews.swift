@@ -49,7 +49,7 @@ struct ShopTiesBox: View {
         } else {
             let items = Array(store.swappable.prefix(12))
             if items.isEmpty { Text("Your store has no sealed stock to swap.").font(.caption).foregroundStyle(Theme.muted) }
-            ForEach(items) { item in
+            SetSections(items: items, list: "shop.swap", slug: \.setSlug) { item in
                 // The screen shows the quote. The shop pays the true market (Model/Quotes.swift).
                 HStack {
                     Text(item.name).font(.subheadline).lineLimit(1)

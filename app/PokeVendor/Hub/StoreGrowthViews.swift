@@ -137,7 +137,7 @@ struct CollectorLotBox: View {
         Text("\(o.name) offers \(o.cards.count) cards worth \(money(o.total))").font(.subheadline.weight(.semibold))
         Text("Answer by day \(o.lastDay + 1). The cards sell at your singles price and never under 90% of market. The store keeps the cut. \(o.name) gets the rest after a sale. Unsold cards go back after \(Balance.collectorLotDays) days.")
             .font(.caption).foregroundStyle(Theme.muted)
-        ForEach(o.cards.sorted { $0.market > $1.market }.prefix(6)) { c in
+        SetSections(items: Array(o.cards.sorted { $0.market > $1.market }.prefix(6)), list: "collector.offer", slug: \.setSlug) { c in
             HStack {
                 Text(c.name).font(.caption).lineLimit(1)
                 Spacer()

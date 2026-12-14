@@ -27,17 +27,15 @@ struct VendorSellSheet: View {
                 sheetTitle("Sell to \(vendor.name)")
                 ScrollView {
                     VStack(alignment: .leading, spacing: 10) {
-                        FoldAllButton(list: "sell", keys: [FoldKey.title("From your stock")])
-                        TitledGroup(title: "From your stock", count: mine.count, list: "sell") {
-                            ForEach(mine) { item in
-                                pick(selected: giving.contains(item.id), locked: counterTotal != nil, toggle: { flip(item.id) }) {
-                                    HStack(spacing: 10) {
-                                        ItemLine(item: item)
-                                        Spacer(minLength: 0)
-                                        VStack(alignment: .trailing, spacing: 2) {
-                                            Text(money(session.sellValue(item) * rate)).font(.subheadline.monospaced())
-                                            Text("dealer \(money(session.sellValue(item)))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
-                                        }
+                        Text("FROM YOUR STOCK ·\u{00A0}\(mine.count)").font(.system(size: 11, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
+                        SetSections(items: mine, list: "sell", slug: \.setSlug) { item in
+                            pick(selected: giving.contains(item.id), locked: counterTotal != nil, toggle: { flip(item.id) }) {
+                                HStack(spacing: 10) {
+                                    ItemLine(item: item)
+                                    Spacer(minLength: 0)
+                                    VStack(alignment: .trailing, spacing: 2) {
+                                        Text(money(session.sellValue(item) * rate)).font(.subheadline.monospaced())
+                                        Text("dealer \(money(session.sellValue(item)))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
                                     }
                                 }
                             }

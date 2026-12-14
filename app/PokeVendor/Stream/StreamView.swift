@@ -404,9 +404,11 @@ struct StreamPickSheet: View {
                     }
                     .listRowBackground(Theme.surface)
                 } else {
-                    Section(mode == .giveaway ? "The item leaves your Inventory" : "Pick an item") {
-                        if items.isEmpty { Text("Nothing fits.").foregroundStyle(Theme.muted) }
-                        ForEach(items) { item in
+                    if items.isEmpty {
+                        Section(mode == .giveaway ? "The item leaves your Inventory" : "Pick an item") { Text("Nothing fits.").foregroundStyle(Theme.muted) }
+                            .listRowBackground(Theme.surface)
+                    }
+                    SetListSections(title: mode == .giveaway ? "The item leaves your Inventory" : "Pick an item", items: items, list: "stream.pick", slug: \.group) { item in
                             Button {
                                 if needsPrice {
                                     chosen = item
@@ -429,9 +431,7 @@ struct StreamPickSheet: View {
                                 }
                             }
                             .disabled(caseBlock(item) != nil)
-                        }
                     }
-                    .listRowBackground(Theme.surface)
                 }
             }
             .navyForm()
@@ -590,9 +590,11 @@ struct StreamSetupView: View {
                     }
                     .listRowBackground(Theme.surface)
                 }
-                Section("Bring ·\u{00A0}\(chosen.count) of \(stock.count)") {
-                    if stock.isEmpty { Text("You have nothing free to bring. PC items, master set cards, and listed items stay home.").foregroundStyle(Theme.muted) }
-                    ForEach(stock) { item in
+                if stock.isEmpty {
+                    Section("Bring ·\u{00A0}0 of 0") { Text("You have nothing free to bring. PC items, master set cards, and listed items stay home.").foregroundStyle(Theme.muted) }
+                        .listRowBackground(Theme.surface)
+                }
+                SetListSections(title: "Bring ·\u{00A0}\(chosen.count) of \(stock.count)", items: stock, list: "stream.bring", slug: \.group) { item in
                         HStack {
                             Image(systemName: chosen.contains(item.id) ? "checkmark.circle.fill" : "circle")
                                 .foregroundStyle(chosen.contains(item.id) ? Theme.cyan : Theme.muted)
@@ -625,7 +627,8 @@ struct StreamSetupView: View {
                                 chosen.insert(item.id)
                             }
                         }
-                    }
+                }
+                Section {
                     if store.data.ripShip.ripShipClosed {
                         Text("Whatnot ended your Rip & Ship access.").font(.caption).foregroundStyle(Theme.orange)
                     } else if store.whatnotBanned {

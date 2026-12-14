@@ -151,6 +151,7 @@ struct StorageView: View {
         let value: Double
         let spread: Double
         let route: AppRoute
+        let slug: String
         /// The online listing of a stored item, for its row.
         var listed: String?
     }
@@ -161,17 +162,18 @@ struct StorageView: View {
             let item = st.items[0]
             out.append(Row(id: st.id, ids: st.items.map(\.id), name: item.name,
                            detail: "\(store.space(of: item)) space\(store.space(of: item) == 1 ? "" : "s") each",
-                           value: store.seenRealPrice(of: item), spread: item.quoteSpread, route: .sealed(st.id),
+                           value: store.seenRealPrice(of: item), spread: item.quoteSpread, route: .sealed(st.id), slug: item.setSlug,
                            listed: item.onlineListing.map { "Listed on \($0.channel.rawValue) for \(money($0.price))" }))
         }
         for st in stacks(cards, key: store.stackKey) {
             let card = st.items[0]
             out.append(Row(id: st.id, ids: st.items.map(\.id), name: card.print.name + (card.grade.map { " \($0.label)" } ?? ""),
                            detail: (card.grade == nil ? "Raw" : "Slab"),
-                           value: card.seen, spread: card.quoteSpread, route: .card(st.id),
+                           value: card.seen, spread: card.quoteSpread, route: .card(st.id), slug: card.setSlug,
                            listed: card.onlineListing.map { "Listed on \($0.channel.rawValue) for \(money($0.price))" }))
         }
-        return out.sorted { $0.value * Double($0.ids.count) > $1.value * Double($1.ids.count) }
+        // The row shows the value of one item, so the order follows that number.
+        return out.sorted { $0.value > $1.value }
     }
 
     /// The items in the unit that come home on a visit: stored, and on hold there. A sold order ships, so it is not here.
@@ -237,7 +239,7 @@ struct StorageView: View {
                     .buttonStyle(.borderedTap)
                     .font(.caption)
             }
-            ForEach(items) { row in
+            SetSections(items: items, list: "storage.\(title)", slug: \.slug, count: { $0.ids.count }) { row in
                 HStack {
                     // A tap on the name opens the item: list it online, or put it on hold.
                     ZoomLink(to: row.route) {

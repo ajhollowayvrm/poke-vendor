@@ -48,22 +48,23 @@ struct SellSheet: View {
         let reference: Double
         let sealed: Bool
         let isRaw: Bool
+        let slug: String
     }
 
     /// The prices are what a real copy sells for: a buyer does not know a fake until they look (docs/14).
     private var lines: [Line] {
         var out: [Line] = []
         for st in stacks(store.data.raw.filter { ids.contains($0.id) }, key: store.stackKey) {
-            out.append(Line(id: st.id, ids: st.items.map(\.id), name: st.items[0].print.name, reference: 0, sealed: false, isRaw: true))
+            out.append(Line(id: st.id, ids: st.items.map(\.id), name: st.items[0].print.name, reference: 0, sealed: false, isRaw: true, slug: st.items[0].setSlug))
         }
         for st in stacks(store.data.slabs.filter { ids.contains($0.id) }, key: store.stackKey) {
             let c = st.items[0]
             out.append(Line(id: st.id, ids: st.items.map(\.id), name: "\(c.print.name) \(c.grade?.label ?? "")", reference: c.seenRealPrice,
-                            sealed: false, isRaw: false))
+                            sealed: false, isRaw: false, slug: c.setSlug))
         }
         for st in stacks(store.data.sealed.filter { ids.contains($0.id) }, key: store.stackKey) {
             let s = st.items[0]
-            out.append(Line(id: st.id, ids: st.items.map(\.id), name: s.name, reference: store.seenRealPrice(of: s), sealed: true, isRaw: false))
+            out.append(Line(id: st.id, ids: st.items.map(\.id), name: s.name, reference: store.seenRealPrice(of: s), sealed: true, isRaw: false, slug: s.setSlug))
         }
         return out
     }
@@ -296,8 +297,7 @@ struct SellSheet: View {
                     }
                     .listRowBackground(Theme.surface)
                 }
-                Section("Items") {
-                    ForEach(lines) { line in
+                SetListSections(title: "Items", items: lines, list: "sell", slug: \.slug, count: { $0.ids.count }) { line in
                         let p = channel == .ebayAuction ? reference(line) : price(line)
                         let costs = store.saleCosts(price: p, channel: lineChannel(line), sealed: line.sealed, insured: insured)
                         VStack(alignment: .leading, spacing: 3) {
@@ -358,9 +358,7 @@ struct SellSheet: View {
                                 ProfitLine(net: p + costs.shippingPaid - costs.fees - costs.shipping - costs.insurance, paid: paidEach(line), each: each)
                             }
                         }
-                    }
                 }
-                .listRowBackground(Theme.surface)
             }
             .navyForm()
             .navigationTitle(fromStorage ? "List from storage" : alsoOnline ? "List online too" : "Sell")
@@ -470,8 +468,7 @@ struct GradeSheet: View {
                     .labelsHidden()
                 }
                 .listRowBackground(Theme.surface)
-                Section("Cards") {
-                    ForEach(cards) { card in
+                SetListSections(title: "Cards", items: cards, list: "grade", slug: \.setSlug) { card in
                         VStack(alignment: .leading, spacing: 4) {
                         HStack {
                             VStack(alignment: .leading, spacing: 3) {
@@ -519,9 +516,7 @@ struct GradeSheet: View {
                             Text("Upcharge if PSA 9: est. +\(money(up.fee)), to \(up.tier.name). The bill can differ.").font(.caption.monospacedDigit()).foregroundStyle(Theme.orange)
                         }
                         }
-                    }
                 }
-                .listRowBackground(Theme.surface)
                 Section {
                     HStack {
                         Text(company.billsOnReturn ? "Bill when the grades come back" : "Total fee")

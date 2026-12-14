@@ -80,6 +80,9 @@ struct StreamItem: Identifiable, Hashable, Codable {
     var quoted: Double { market * (quoteRatio ?? 1) }
     /// Store stock on a stream from the stream corner (Model/StoreUpgrades.swift). Its sale pays the business.
     var fromStore: Bool? = nil
+    /// The set of the item, for the lists of the stream screens. Nil on an older save.
+    var setSlug: String? = nil
+    var group: String { setSlug ?? "" }
 }
 
 struct ChatLine: Identifiable, Hashable, Codable {
@@ -571,7 +574,7 @@ final class StreamSession {
         return StreamItem(id: s.id, name: s.name, market: market, image: SetLibrary.product(s.productID, in: s.setSlug)?.image,
                           sealed: true, packs: s.packs, fake: s.fake, fakeKnown: s.isKnownFake, isCase: s.isCase,
                           quoteRatio: Balance.quotesOn && market > 0 ? store.seenRealPrice(of: s) / market : nil,
-                          shownSpread: Balance.quotesOn ? s.quoteSpread : nil)
+                          shownSpread: Balance.quotesOn ? s.quoteSpread : nil, setSlug: s.setSlug)
     }
 
     /// Starts the rip of the waiting order. The clock stops until `ripDone`, because `ripping` is set.
@@ -633,14 +636,14 @@ extension GameStore {
                        image: c.print.image, sealed: false, packs: 0, fake: c.fake, fakeKnown: c.isKnownFake,
                        cardName: c.print.name, grade: c.grade, subgrades: c.slabSubgrades,
                        quoteRatio: Balance.quotesOn && c.realMarket > 0 ? c.seenRealPrice / c.realMarket : nil,
-                       shownSpread: Balance.quotesOn ? c.quoteSpread : nil)
+                       shownSpread: Balance.quotesOn ? c.quoteSpread : nil, setSlug: c.setSlug)
         }
         let sealed = data.sealed.filter { $0.status == nil && !$0.setAside }.map { s in
             let market = realMarket(of: s)
             return StreamItem(id: s.id, name: s.name, market: market, image: SetLibrary.product(s.productID, in: s.setSlug)?.image,
                               sealed: true, packs: s.packs, fake: s.fake, fakeKnown: s.isKnownFake, isCase: s.isCase,
                               quoteRatio: Balance.quotesOn && market > 0 ? seenRealPrice(of: s) / market : nil,
-                              shownSpread: Balance.quotesOn ? s.quoteSpread : nil)
+                              shownSpread: Balance.quotesOn ? s.quoteSpread : nil, setSlug: s.setSlug)
         }
         // From the stream corner, store stock can go on the stream too (Model/StoreUpgrades.swift).
         guard streamPlace == .ownStore else { return (cards + sealed).sorted { $0.quoted > $1.quoted } }
@@ -651,14 +654,14 @@ extension GameStore {
                        image: c.print.image, sealed: false, packs: 0, fake: c.fake, fakeKnown: c.isKnownFake,
                        cardName: c.print.name, grade: c.grade, subgrades: c.slabSubgrades,
                        quoteRatio: Balance.quotesOn && c.realMarket > 0 ? c.seenRealPrice / c.realMarket : nil,
-                       shownSpread: Balance.quotesOn ? c.quoteSpread : nil, fromStore: true)
+                       shownSpread: Balance.quotesOn ? c.quoteSpread : nil, fromStore: true, setSlug: c.setSlug)
         }
         let storeSealed = shop.sealed.filter { !$0.isCase && !held.contains($0.id) }.map { s in
             let market = realMarket(of: s)
             return StreamItem(id: s.id, name: s.name, market: market, image: SetLibrary.product(s.productID, in: s.setSlug)?.image,
                               sealed: true, packs: s.packs, fake: s.fake, fakeKnown: s.isKnownFake,
                               quoteRatio: Balance.quotesOn && market > 0 ? seenRealPrice(of: s) / market : nil,
-                              shownSpread: Balance.quotesOn ? s.quoteSpread : nil, fromStore: true)
+                              shownSpread: Balance.quotesOn ? s.quoteSpread : nil, fromStore: true, setSlug: s.setSlug)
         }
         return (cards + sealed + storeCards + storeSealed).sorted { $0.quoted > $1.quoted }
     }

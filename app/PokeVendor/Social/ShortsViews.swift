@@ -770,30 +770,34 @@ struct CoolKeepSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    let items = store.coolKeepCandidates
-                    if items.isEmpty { Text("You have no sealed item to feature.").foregroundStyle(Theme.muted) }
-                    ForEach(items.prefix(60)) { item in
-                        Button {
-                            let post = store.postCoolStuffKeep(item.id, sponsored: sponsored)
-                            dismiss()
-                            onPost(post)
-                        } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(item.name).font(.subheadline).lineLimit(2)
-                                    Text("\(SetLibrary.info(item.setSlug)?.year ?? "") ·\u{00A0}\(quoteText(store.seenPrice(of: item), spread: item.quoteSpread))")
-                                        .font(.caption.monospaced()).foregroundStyle(Theme.muted)
-                                }
-                                Spacer()
-                                Text("Keep").font(.caption.weight(.semibold)).foregroundStyle(Theme.cyan)
-                            }
-                        }
-                        .buttonStyle(.plain)
-                    }
-                } footer: {
-                    Text("A keep video reaches \(Int(Balance.coolKeepReach * 100))% as far as an opening. Each item can have one keep video. Older and dearer items make better videos.")
+                let items = store.coolKeepCandidates
+                if items.isEmpty {
+                    Section { Text("You have no sealed item to feature.").foregroundStyle(Theme.muted) }
+                        .listRowBackground(Theme.surface)
                 }
+                SetListSections(title: "Sealed items", items: Array(items.prefix(60)), list: "coolkeep", slug: \.setSlug) { item in
+                    Button {
+                        let post = store.postCoolStuffKeep(item.id, sponsored: sponsored)
+                        dismiss()
+                        onPost(post)
+                    } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(item.name).font(.subheadline).lineLimit(2)
+                                Text("\(SetLibrary.info(item.setSlug)?.year ?? "") ·\u{00A0}\(quoteText(store.seenPrice(of: item), spread: item.quoteSpread))")
+                                    .font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            }
+                            Spacer()
+                            Text("Keep").font(.caption.weight(.semibold)).foregroundStyle(Theme.cyan)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+                Section {
+                    Text("A keep video reaches \(Int(Balance.coolKeepReach * 100))% as far as an opening. Each item can have one keep video. Older and dearer items make better videos.")
+                        .font(.caption).foregroundStyle(Theme.muted)
+                }
+                .listRowBackground(Theme.surface)
             }
             .navyForm()
             .navigationTitle("Keep it sealed")

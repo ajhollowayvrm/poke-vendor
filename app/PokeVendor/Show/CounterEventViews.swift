@@ -179,7 +179,7 @@ struct CounterEventPanel: View {
             ItemLine(item: item)
             Text("Your price \(money(session.asking(item)))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             header("THEIR CARDS ·\u{00A0}\(money(event.cards.reduce(0) { $0 + $1.seen })) AT MARKET")
-            ForEach(event.cards) { card in
+            SetSections(items: event.cards, list: "counter.cards", slug: \.setSlug) { card in
                 HStack {
                     Text(card.print.name).font(.caption)
                     if card.looksOff { Tag(text: "LOOKS OFF", color: Theme.orange) }
