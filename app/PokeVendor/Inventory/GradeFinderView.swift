@@ -1,9 +1,12 @@
 import SwiftUI
 
 /// The grading finder (docs/73-grading-finder.md, Model/GradeFinder.swift): the raw cards that could grade a PSA 10, from
-/// what the player can see, in two steps. The player picks cards and adds them to the grading box.
+/// what the player can see, in two steps. A tap on a row opens the card page, as in Inventory. Select mode picks cards, and
+/// the bar adds them to the grading box.
 struct GradeFinderView: View {
     @Environment(GameStore.self) private var store
+    @Environment(AppNav.self) private var nav
+    @State private var selecting = false
     /// The lowest PSA 10 quote that the finder shows. A view setting, so it lives in UserDefaults.
     @AppStorage("gradeFinder.minTen") private var minTen = 100.0
     @State private var odds: GradeOdds = .likelyTen
@@ -19,7 +22,7 @@ struct GradeFinderView: View {
         let picked = selection.intersection(all.map(\.id))
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text("Raw cards that could grade a PSA 10, from what you can see. Pick cards and add them to the grading box.")
+                Text("Raw cards that could grade a PSA 10, from what you can see. Tap a card to see it. Tap Select to add cards to the grading box.")
                     .font(.subheadline).foregroundStyle(Theme.muted)
                 toolsBox
                 HStack {
@@ -39,23 +42,16 @@ struct GradeFinderView: View {
                 Text(odds == .likelyTen ? "Every value you can see is a 10."
                                         : "One value you can see is a 9.5, for example a 56/44 front. A PSA 10 is about a coin flip.")
                     .font(.caption).foregroundStyle(Theme.muted)
+                if let note {
+                    Text(note).font(.caption).foregroundStyle(Theme.cyan)
+                }
                 if shown.isEmpty {
                     Text(minTen > 0 ? "No card here has a PSA 10 of \(money(minTen)) or more." : "No card here.")
                         .font(.subheadline).foregroundStyle(Theme.muted)
                         .padding(.vertical, 20)
                 } else {
-                    let ids = Set(shown.map(\.id))
-                    HStack {
-                        Text("\(shown.count) card\(shown.count == 1 ? "" : "s") ·\u{00A0}PSA 10 total \(money(shown.reduce(0) { $0 + ($1.ten ?? 0) }))")
-                            .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
-                        Spacer()
-                        Button(ids.isSubset(of: selection) ? "Clear" : "Select all") {
-                            if ids.isSubset(of: selection) { selection.subtract(ids) } else { selection.formUnion(ids) }
-                            Haptics.select()
-                        }
-                        .font(.caption.weight(.semibold))
-                        .buttonStyle(.borderless)
-                    }
+                    Text("\(shown.count) card\(shown.count == 1 ? "" : "s") ·\u{00A0}PSA 10 total \(money(shown.reduce(0) { $0 + ($1.ten ?? 0) }))")
+                        .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     VStack(spacing: 0) {
                         SetSections(items: shown, list: "gradeFinder.\(odds.rawValue)", slug: \.card.setSlug) { row($0) }
                     }
@@ -66,33 +62,57 @@ struct GradeFinderView: View {
         }
         .background(Theme.background.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) {
-            if !picked.isEmpty || note != nil {
-                VStack(spacing: 6) {
-                    if let note { Text(note).font(.caption).foregroundStyle(Theme.muted).frame(maxWidth: .infinity, alignment: .leading) }
-                    if !picked.isEmpty {
-                        if let trip = store.gradeFinderTrip(picked) {
-                            Text("Cards away from home come home first: \(trip)")
-                                .font(.caption).foregroundStyle(Theme.orange).frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        Button {
-                            note = store.addCandidatesToBox(picked)
-                            selection.subtract(picked)
-                            Haptics.hit()
-                        } label: {
-                            Text("Add \(picked.count) to the grading box").frame(maxWidth: .infinity)
-                        }
-                        .primaryButton()
-                        .controlSize(.large)
-                    }
+            if selecting { actionBar(shown: Set(shown.map(\.id)), picked: picked) }
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(selecting ? "Done" : "Select") {
+                    selecting.toggle()
+                    selection = []
+                    note = nil
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .background(Theme.background)
             }
         }
+        .onChange(of: odds) { _, _ in selection = [] }
         .navigationTitle("Grading finder")
         .navigationBarTitleDisplayMode(.inline)
         .walkerMarker("route:gradeFinder")
+    }
+
+    /// The bulk actions of select mode: select all, and add to the grading box.
+    private func actionBar(shown: Set<UUID>, picked: Set<UUID>) -> some View {
+        let all = !shown.isEmpty && shown.isSubset(of: selection)
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("\(picked.count) selected").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                Spacer()
+                Button(all ? "Clear" : "Select all") {
+                    if all { selection.subtract(shown) } else { selection.formUnion(shown) }
+                    Haptics.select()
+                }
+                .font(.caption.weight(.semibold))
+                .buttonStyle(.borderless)
+                .disabled(shown.isEmpty)
+            }
+            if let trip = store.gradeFinderTrip(picked) {
+                Text("Cards away from home come home first: \(trip)").font(.caption).foregroundStyle(Theme.orange)
+            }
+            Button {
+                note = store.addCandidatesToBox(picked)
+                selection = []
+                selecting = false
+                Haptics.hit()
+            } label: {
+                Text(picked.isEmpty ? "Add to the grading box" : "Add \(picked.count) to the grading box").frame(maxWidth: .infinity)
+            }
+            .primaryButton()
+            .controlSize(.large)
+            .disabled(picked.isEmpty)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(Theme.background)
+        .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
     }
 
     /// What the player's tools can read, and the tools that would show more.
@@ -113,15 +133,22 @@ struct GradeFinderView: View {
     private func row(_ c: GradeCandidate) -> some View {
         let chosen = selection.contains(c.id)
         let card = c.card
+        let route = AppRoute.card(c.id)
         return Button {
-            if chosen { selection.remove(c.id) } else { selection.insert(c.id) }
-            note = nil
-            Haptics.select()
+            if selecting {
+                if chosen { selection.remove(c.id) } else { selection.insert(c.id) }
+                Haptics.select()
+            } else {
+                // The same card page as a tap in Inventory.
+                nav.zoom(to: route)
+            }
         } label: {
             HStack(alignment: .top, spacing: 10) {
-                Image(systemName: chosen ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(chosen ? Theme.cyan : Theme.muted)
+                if selecting {
+                    Image(systemName: chosen ? "checkmark.circle.fill" : "circle")
+                        .font(.title3)
+                        .foregroundStyle(chosen ? Theme.cyan : Theme.muted)
+                }
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
                         Text(card.print.name).font(.subheadline).foregroundStyle(Theme.text)
@@ -160,6 +187,8 @@ struct GradeFinderView: View {
         }
         .buttonStyle(.plain)
         .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+        // The card page zooms out of the row.
+        .zoomSource(route)
     }
 }
 

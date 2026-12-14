@@ -30,9 +30,11 @@ The score uses the same formula as `gradeResult`, without the noise: 0.7 x the w
 
 With the centering ruler, a reading has a spread of ±2, so a 55/45 reading can be a true 57/43. The scanner reads the exact values.
 
-## Add to the grading box
+## Tap and select
 
-The player picks rows and taps "Add N to the grading box". A card that is not home comes home first, with the trip that the move needs (`moveItems` to home). The page shows that trip above the button.
+A tap on a row opens the card page, the same page as a tap in Inventory (AJ, 2026-12-14).
+
+"Select" in the top bar turns on select mode, as in Inventory. In select mode a tap picks the row, and the bar at the bottom has "Select all" and "Add N to the grading box". A card that is not home comes home first, with the trip that the move needs (`moveItems` to home). The bar shows that trip above the button.
 
 ## Code
 
