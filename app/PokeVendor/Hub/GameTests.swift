@@ -4520,14 +4520,20 @@ final class GameTests {
         func odds(_ id: UUID) -> GradeOdds? { store.gradeCandidates(minTen: 0).first { $0.id == id }?.odds }
 
         check(odds(clean) == .likelyTen, "finder: a clean 51/49 card is \(String(describing: odds(clean)))")
-        check(odds(edge) == .borderline, "finder: a 56/44 front is \(String(describing: odds(edge)))")
-        check(odds(off) == nil && odds(worn) == nil, "finder: a 60/40 front or a worn card is a candidate")
+        // A 9.5 subgrade does not stop a 10: a 56/44 front is still a likely 10, with a lower chance than a clean card.
+        func chance(_ id: UUID) -> Double { store.gradeCandidates(minTen: 0).first { $0.id == id }?.chance ?? 0 }
+        check(odds(edge) == .likelyTen && chance(edge) < chance(clean) && chance(edge) > 0.5,
+              "finder: a 56/44 front is \(String(describing: odds(edge))) at \(chance(edge))")
+        // A 9 still gets a 10 about 1 time in 3: a possible 10. A worn card is not a candidate.
+        check(odds(off) == .possibleTen, "finder: a 60/40 front is \(String(describing: odds(off))) at \(chance(off))")
+        check(odds(worn) == nil, "finder: a worn card is a candidate")
         check(odds(kept) == nil, "finder: a card kept for a contact is a candidate")
-        // Without the loupe a 9.5 corner cannot be seen: it counts as a 10 and the row names it. With the loupe it is borderline.
+        // Without the loupe a 9.5 corner cannot be seen: it counts as a 10 and the row names it. With the loupe its chance drops.
         let blind = store.gradeCandidates(minTen: 0).first { $0.id == corner }
         check(blind?.odds == .likelyTen && blind?.unknown.contains("Corners") == true, "finder: an unseen corner did not count as a 10")
+        let blindChance = chance(corner)
         store.data.upgrades.append(Upgrade.cornerLoupe.rawValue)
-        check(odds(corner) == .borderline, "finder: a 9.5 corner with the loupe is \(String(describing: odds(corner)))")
+        check(odds(corner) == .likelyTen && chance(corner) < blindChance, "finder: a 9.5 corner with the loupe is \(String(describing: odds(corner))) at \(chance(corner))")
         // The PSA 10 filter.
         let ten = Quotes.price(of: rich[0], graded: "psa10") ?? 0
         check(!store.gradeCandidates(minTen: ten + 1).contains { $0.id == clean }, "finder: the PSA 10 filter let a card through")
@@ -4557,10 +4563,11 @@ final class GameTests {
         store.data.centeringTool = 0
         let misread = add(front: 55)
         if let i = store.data.raw.firstIndex(where: { $0.id == misread }) { store.data.raw[i].condition.cut.eye = [1, 1, 1, 1] }
-        check(store.gradeCandidates(minTen: 0).first { $0.id == misread } == nil, "finder: a misread card is a candidate without the service")
+        let blindRow = store.gradeCandidates(minTen: 0).first { $0.id == misread }
+        check(blindRow?.odds == .possibleTen && blindRow?.blackLabel == false, "finder: a misread card without the service is \(String(describing: blindRow?.odds))")
         store.data.upgrades.append(Upgrade.gradeEstimate.rawValue)
         let found = store.gradeCandidates(minTen: 0).first { $0.id == misread }
-        check(found?.blackLabel == true && found?.odds == nil, "finder: the Black Label tab missed a misread perfect card")
+        check(found?.blackLabel == true && found?.odds == .possibleTen, "finder: the Black Label tab missed a misread perfect card")
 
         // Add from the store floor and the unit: each card comes home first, then goes in the box.
         openTestStore()

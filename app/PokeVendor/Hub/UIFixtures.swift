@@ -601,7 +601,7 @@ enum UIFixtures {
         case "backroom": return [.cardStore, .backRoom]
         case "collection": return [.inventory(.sealed), .collection]
         case "gradeFinder":
-            // Two clean cards and one 56/44 front, so both steps of the finder have rows.
+            // Two clean cards and one 56/44 front (a likely 10 with a lower chance).
             let raw = store.data.raw.indices.filter { store.data.raw[$0].grade == nil && store.data.raw[$0].status == nil }.prefix(3)
             for (k, i) in raw.enumerated() {
                 let cut = Cut(frontLR: k == 2 ? 56 : 51, frontTB: 52, backLR: 55, backTB: 54)

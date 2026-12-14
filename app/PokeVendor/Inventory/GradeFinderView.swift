@@ -169,13 +169,19 @@ struct GradeFinderView: View {
                                 .foregroundStyle(Theme.orange)
                         }
                     }
+                    // The chance from what the player can see. A Black Label row with a misread cut has none.
+                    if c.odds != nil {
+                        Text("PSA 10 chance ~\(chanceText(c.chance))")
+                            .font(.caption.monospacedDigit().weight(.semibold))
+                            .foregroundStyle(c.odds == .likelyTen ? Theme.green : Theme.text)
+                    }
                     RawLooks(condition: card.condition)
                     HStack(spacing: 4) {
                         Text("Back").font(.caption).foregroundStyle(Theme.muted)
                         CutLine(reading: .back(card.condition.cut, tool: store.data.centeringTool))
                     }
                     if !c.short.isEmpty {
-                        Text(c.short.joined(separator: " ·\u{00A0}")).font(.caption.monospacedDigit()).foregroundStyle(Theme.orange)
+                        Text(c.short.joined(separator: " ·\u{00A0}")).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     }
                     // The Back line above already says when the back cannot be read.
                     let unread = c.unknown.filter { $0 != "Back" }
@@ -208,20 +214,20 @@ struct GradeFinderView: View {
 
 /// The tabs of the finder. Black Label needs the grade estimate service: it reads the true subgrades.
 enum FinderTab: Int, CaseIterable {
-    case likelyTen, borderline, blackLabel
+    case likelyTen, possibleTen, blackLabel
 
     var title: String {
         switch self {
         case .likelyTen: "Likely 10"
-        case .borderline: "Borderline"
+        case .possibleTen: "Possible 10"
         case .blackLabel: "Black Label"
         }
     }
 
     var note: String {
         switch self {
-        case .likelyTen: "Every value you can see is a 10."
-        case .borderline: "One value you can see is a 9.5, for example a 56/44 front. A PSA 10 is about a coin flip."
+        case .likelyTen: "A PSA 10 in half of the grades or more, from what you can see. One 9.5 subgrade, for example a 56/44 front, still gives about 59%."
+        case .possibleTen: "A PSA 10 in 1 of 4 to 1 of 2 grades, from what you can see. One 9 subgrade gives about 33%."
         case .blackLabel: "The grade estimate service says all four subgrades are 10. BGS gives a Black Label to about 1 card in 23 of these."
         }
     }
@@ -229,7 +235,7 @@ enum FinderTab: Int, CaseIterable {
     func holds(_ c: GradeCandidate) -> Bool {
         switch self {
         case .likelyTen: c.odds == .likelyTen
-        case .borderline: c.odds == .borderline
+        case .possibleTen: c.odds == .possibleTen
         case .blackLabel: c.blackLabel
         }
     }
@@ -246,8 +252,8 @@ struct GradeFinderRow: View {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("GRADING FINDER").font(.caption.weight(.semibold)).tracking(1.2).foregroundStyle(Theme.muted)
-                    Text(counts.likely + counts.borderline == 0 ? "No raw card looks like a PSA 10"
-                                         : "\(counts.likely) likely 10\(counts.likely == 1 ? "" : "s") ·\u{00A0}\(counts.borderline) borderline")
+                    Text(counts.likely + counts.possible == 0 ? "No raw card looks like a PSA 10"
+                                         : "\(counts.likely) likely 10\(counts.likely == 1 ? "" : "s") ·\u{00A0}\(counts.possible) possible")
                         .font(.subheadline).foregroundStyle(Theme.text)
                 }
                 Spacer()

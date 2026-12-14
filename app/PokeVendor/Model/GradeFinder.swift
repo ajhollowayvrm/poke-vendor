@@ -5,19 +5,20 @@ import Foundation
 // tools. A value that the player cannot see counts as a 10, and the row names it. The player picks cards and adds them
 // to the grading box. Nothing goes in the box by itself.
 
-/// The chance of a PSA 10, in two steps.
+/// The chance of a PSA 10 from the seen subgrades, in two steps. A 9.5 subgrade does not stop a 10: one 9.5 gives
+/// about 59%, and one 9 still gives about 33% (the noise of `gradeResult`).
 enum GradeOdds: Int, CaseIterable, Comparable {
-    /// The seen subgrades are all 10s.
+    /// A PSA 10 chance of 50% or more.
     case likelyTen
-    /// A seen subgrade is a 9.5, for example a 56/44 front. A PSA 10 is about a coin flip.
-    case borderline
+    /// A PSA 10 chance of 25% to 50%.
+    case possibleTen
 
     static func < (a: GradeOdds, b: GradeOdds) -> Bool { a.rawValue < b.rawValue }
 
     var title: String {
         switch self {
         case .likelyTen: "Likely 10"
-        case .borderline: "Borderline 10"
+        case .possibleTen: "Possible 10"
         }
     }
 }
@@ -28,13 +29,15 @@ struct GradeCandidate: Identifiable {
     var id: UUID { card.id }
     /// The odds from what the player can see. Nil for a Black Label candidate that the player's tools read as worse.
     let odds: GradeOdds?
+    /// The chance of a PSA 10 from what the player can see. Zero for a card that is only a Black Label candidate.
+    let chance: Double
     /// The grade estimate service says all four subgrades are 10. False without the service.
     let blackLabel: Bool
     /// The PSA 10 quote that the player sees, or nil when the print has none.
     let ten: Double?
     /// Where the card is now. A card that is not home comes home before it goes in the box.
     let place: MoveDest
-    /// The seen values that are not a 10, for example "Front ≈56/44 · 9.5".
+    /// The seen values that are not a 10, for example "Front ≈56/44 · 9.5". They lower the chance, but they do not stop a 10.
     let short: [String]
     /// The values that the player cannot see yet, for example "Corners".
     let unknown: [String]
@@ -67,26 +70,27 @@ extension GameStore {
         }
     }
 
-    /// The PSA grade before the noise, from seen subgrades: the same formula as `gradeResult`.
-    nonisolated static func seenGradeScore(_ subs: [Double]) -> Double { gradeScore(subs, company: .psa) }
+    /// The lowest PSA 10 chance for each step of the finder.
+    nonisolated static let likelyTenChance = 0.5
+    nonisolated static let possibleTenChance = 0.25
 
-    /// The odds of a PSA 10 for this card from what the player can see, or nil when the card is not a candidate.
-    /// A score of 9.95 or more is a likely 10: every seen subgrade is a 10. A score of 9.5 or more is borderline: a
-    /// PSA 10 needs the grader to round up.
-    func gradeOdds(_ c: OwnedCard) -> (odds: GradeOdds, short: [String], unknown: [String])? {
+    /// The odds of a PSA 10 for this card from what the player can see, or nil when the card is not a candidate. The
+    /// chance comes from the seen subgrades with the same noise as `gradeResult` (GradeForecast).
+    func gradeOdds(_ c: OwnedCard) -> (odds: GradeOdds, chance: Double, short: [String], unknown: [String])? {
         guard c.grade == nil, c.condition.wear == .nearMint else { return nil }
         let tool = data.centeringTool
         var subs: [Double] = []
         var short: [String] = []
         var unknown: [String] = []
-        func reading(_ r: CutReading) -> String { r.words ?? "\(r.lr) \(r.tb)" }
+        // Words already show on the row, so a words reading gives only the subgrade. Numbers show with it.
+        func reading(_ r: CutReading) -> String { r.words == nil ? "\(r.lr) \(r.tb) · " : "" }
 
         // Centering: the worse of the front and the back, as in Condition.centering.
         let front = Self.seenFrontCentering(c.condition.cut, tool: tool) ?? 10
-        if front < 10 { short.append("Front \(reading(.front(c.condition.cut, tool: tool))) · \(front.formatted())") }
+        if front < 10 { short.append("Front \(reading(.front(c.condition.cut, tool: tool)))\(front.formatted())") }
         var centering = front
         if let back = Self.seenBackCentering(c.condition.cut, tool: tool) {
-            if back + 0.5 < 10 { short.append("Back \(reading(.back(c.condition.cut, tool: tool))) · \(back.formatted())") }
+            if back + 0.5 < 10 { short.append("Back \(reading(.back(c.condition.cut, tool: tool)))\(back.formatted())") }
             centering = min(front, back + 0.5)
         } else {
             unknown.append("Back")
@@ -105,9 +109,9 @@ extension GameStore {
             }
         }
 
-        let score = Self.seenGradeScore(subs)
-        if score >= 9.95 { return (.likelyTen, short, unknown) }
-        if score >= 9.5 { return (.borderline, short, unknown) }
+        let chance = GradeForecast(subs: subs, company: .psa).ten
+        if chance >= Self.likelyTenChance { return (.likelyTen, chance, short, unknown) }
+        if chance >= Self.possibleTenChance { return (.possibleTen, chance, short, unknown) }
         return nil
     }
 
@@ -131,20 +135,20 @@ extension GameStore {
             guard odds != nil || blackLabel, let place = moveSource(c.id) else { continue }
             let ten = c.scoped { Quotes.price(of: $0, graded: "psa10") }
             if minTen > 0, (ten ?? 0) < minTen { continue }
-            found.append(GradeCandidate(card: c, odds: odds?.odds, blackLabel: blackLabel, ten: ten, place: place,
+            found.append(GradeCandidate(card: c, odds: odds?.odds, chance: odds?.chance ?? 0, blackLabel: blackLabel, ten: ten, place: place,
                                         short: odds?.short ?? [], unknown: odds?.unknown ?? []))
         }
         return found.sorted { ($0.ten ?? 0) > ($1.ten ?? 0) }
     }
 
-    /// The counts for the Inventory row: likely 10s and borderline 10s. One scan, memoized, so the row does not scan
-    /// the cards on each draw. `memoized` keeps one Double, so the two counts share it: likely x 1,000,000 + borderline.
-    func gradeCandidateCounts(minTen: Double) -> (likely: Int, borderline: Int) {
+    /// The counts for the Inventory row: likely 10s and possible 10s. One scan, memoized, so the row does not scan
+    /// the cards on each draw. `memoized` keeps one Double, so the two counts share it: likely x 1,000,000 + possible.
+    func gradeCandidateCounts(minTen: Double) -> (likely: Int, possible: Int) {
         let packed = memoized("gradeFinder.counts.\(minTen)") {
             let found = gradeCandidates(minTen: minTen)
             let likely = found.filter { $0.odds == .likelyTen }.count
-            let borderline = found.filter { $0.odds == .borderline }.count
-            return Double(likely * 1_000_000 + borderline)
+            let possible = found.filter { $0.odds == .possibleTen }.count
+            return Double(likely * 1_000_000 + possible)
         }
         let n = Int(packed)
         return (n / 1_000_000, n % 1_000_000)
@@ -223,9 +227,11 @@ struct GradeForecast {
     /// The chance of the top label: a Black Label at BGS, a Pristine 10 at CGC. Zero at PSA.
     let top: Double
 
-    nonisolated init(_ condition: Condition, company: GradingCompany) {
+    nonisolated init(_ condition: Condition, company: GradingCompany) { self.init(subs: condition.subgrades, company: company) }
+
+    /// A forecast from four subgrades, for example the ones that the player can see.
+    nonisolated init(subs: [Double], company: GradingCompany) {
         self.company = company
-        let subs = condition.subgrades
         let score = GameStore.gradeScore(subs, company: company)
         let perfect = subs.allSatisfy { $0 == 10 }
         // The noise is the mean of two even rolls in -1...1: a triangle, weight 1 - |x|.

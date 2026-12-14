@@ -20,13 +20,13 @@ The finder uses only what the player can see:
 - Corners, edges, and surface use the number from the loupe, the edge light, and the raking lamp. Without the tool, a Near Mint card counts as a 10 there.
 - A value that the player cannot see is named on the row as "Not checked".
 
-The score uses the same formula as `gradeResult`, without the noise: 0.7 x the worst subgrade + 0.3 x the average + the PSA bias.
+The finder turns the seen subgrades into a PSA 10 chance with the same formula and noise as `gradeResult` (`GradeForecast(subs:company:)`). A 9.5 subgrade does not stop a 10 (AJ, 2026-12-14). Each row shows its chance.
 
-| Step | Score | Example |
+| Step | PSA 10 chance | Example |
 |---|---|---|
-| Likely 10 | 9.95 or more | Every seen value is a 10 |
-| Borderline 10 | 9.5 to 9.95 | One seen value is a 9.5, for example a 56/44 front |
-| Not shown | under 9.5 | A 60/40 front, or a 9 corner |
+| Likely 10 | 50% or more | All 10s: about 84%. One 9.5, for example a 56/44 front: about 59% |
+| Possible 10 | 25% to 50% | One 9: about 33% |
+| Not shown | under 25% | Two 9s, or an 8.5 |
 
 With the centering ruler, a reading has a spread of ±2, so a 55/45 reading can be a true 57/43. The scanner reads the exact values.
 
