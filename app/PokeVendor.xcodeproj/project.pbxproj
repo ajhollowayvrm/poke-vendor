@@ -157,6 +157,7 @@
 		574F45A516BD83BA16DF60F6 /* RentalViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0BAFF4CB6F021155CF381FF /* RentalViews.swift */; };
 		576BFD27E55C3D579DE64F2D /* steam-siege.json in Resources */ = {isa = PBXBuildFile; fileRef = E8745504DED211BC08CC284A /* steam-siege.json */; };
 		57856FEC663D96592E925B4F /* GameStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38152100E3F21C13B7C61E1B /* GameStore.swift */; };
+		578D314A8293EEDF96F3C484 /* FundingMigration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 420199A91FC00D11C0833902 /* FundingMigration.swift */; };
 		58F14D4B8C8F7DF0C1A92E75 /* emerald.json in Resources */ = {isa = PBXBuildFile; fileRef = DD8D77A5A8E706D88E3DF2B6 /* emerald.json */; };
 		595AF2FB8E4318BE5F5847E6 /* dragon-majesty.json in Resources */ = {isa = PBXBuildFile; fileRef = B2840DA5C56C9D6F33D5790A /* dragon-majesty.json */; };
 		59E4448191D4B6B1C30434C9 /* arceus.json in Resources */ = {isa = PBXBuildFile; fileRef = 96C7926C1973DA524FFEA029 /* arceus.json */; };
@@ -527,6 +528,7 @@
 		3F6344A1A670648627BB04E7 /* Retail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Retail.swift; sourceTree = "<group>"; };
 		3F83F25627755699228CC982 /* ascended-heroes.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "ascended-heroes.json"; sourceTree = "<group>"; };
 		40AFA031CD12EA2F8CAF859A /* ultra-prism.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "ultra-prism.json"; sourceTree = "<group>"; };
+		420199A91FC00D11C0833902 /* FundingMigration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FundingMigration.swift; sourceTree = "<group>"; };
 		42EFBEAABA99A8FAF3BD9E1F /* PokeVendorApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PokeVendorApp.swift; sourceTree = "<group>"; };
 		42F6EF496DC38B97131F0BBF /* deoxys.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = deoxys.json; sourceTree = "<group>"; };
 		4376741F59012B311A38F3DF /* GettingAroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GettingAroundView.swift; sourceTree = "<group>"; };
@@ -1155,6 +1157,7 @@
 				3887F8A7328CEA52E3C3E815 /* FleaMarket.swift */,
 				0A9B0564A22D5EBD10731BDC /* Flippers.swift */,
 				AEA644270028A7DF21D59235 /* FloorRunner.swift */,
+				420199A91FC00D11C0833902 /* FundingMigration.swift */,
 				72B8DDD2771C5F7B9863D6CE /* GameCalendar.swift */,
 				38152100E3F21C13B7C61E1B /* GameStore.swift */,
 				4B1D85597836B370B32E25FC /* GarageSales.swift */,
@@ -1737,6 +1740,7 @@
 				2474D77CBA5F11637FA113BC /* Flippers.swift in Sources */,
 				EC62D4FE61E32FE76D90668B /* FloorRunner.swift in Sources */,
 				91F41334DDF1F0E475D6D3D7 /* FoilGallery.swift in Sources */,
+				578D314A8293EEDF96F3C484 /* FundingMigration.swift in Sources */,
 				0DA16800B91CA2E47D1F10BC /* GameCalendar.swift in Sources */,
 				57856FEC663D96592E925B4F /* GameStore.swift in Sources */,
 				8A7B672CD6647283B94B2B24 /* GameTests.swift in Sources */,

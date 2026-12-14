@@ -174,6 +174,7 @@ final class GameTests {
         timed("auditMoney", auditMoney)
         timed("auditWorth", auditWorth)
         timed("inboxCoverage", inboxCoverage)
+        timed("fundingRemoval", fundingRemoval)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         for line in fails { print("TEST FAIL:", line) }
         print("TEST TIMES (ms/checks): " + times.joined(separator: ", "))
@@ -2092,6 +2093,199 @@ final class GameTests {
         check(tag?.section == .listings && tag?.lastDay == store.day + 1, "kept: a keep tag that ends tomorrow is not in the Inbox")
         if let i = store.data.raw.firstIndex(where: { $0.id == tagID }) { store.data.raw[i].savedUntil = store.day + 10 }
         check(!store.inboxItems().contains { $0.id.hasPrefix("keep-") }, "kept: a keep tag that ends in 10 days is in the Inbox")
+    }
+
+    // MARK: - The funding removal (docs/proposals/business-funding.md, "Removed")
+
+    /// Sets `value` at `path` of a JSON object. A missing object on the path is made.
+    private func setJSON(_ root: inout [String: Any], _ path: [String], _ value: Any) {
+        guard let key = path.first else { return }
+        if path.count == 1 { root[key] = value; return }
+        var child = root[key] as? [String: Any] ?? [:]
+        setJSON(&child, Array(path.dropFirst()), value)
+        root[key] = child
+    }
+
+    /// Changes the object at `index` of the array at `path` in a JSON object.
+    private func editJSON(_ root: inout [String: Any], _ path: [String], _ index: Int, _ change: (inout [String: Any]) -> Void) {
+        var node: Any = root
+        for key in path { node = (node as? [String: Any])?[key] as Any }
+        guard var list = node as? [[String: Any]], list.indices.contains(index) else { return check(false, "removal: no element \(index) at \(path.joined(separator: "."))") }
+        change(&list[index])
+        setJSON(&root, path, list)
+    }
+
+    private func encodedObject() -> [String: Any] {
+        guard let json = try? JSONEncoder().encode(store.data), let object = try? JSONSerialization.jsonObject(with: json) as? [String: Any] else {
+            check(false, "removal: the save did not encode")
+            return [:]
+        }
+        return object
+    }
+
+    /// A save that holds one of each open funding item, with the old fields in its JSON. After the load, every item is settled, the
+    /// save loads, and net worth changes only by the capital that the partners put in (the old books held no debt for it).
+    private func fundingRemoval() {
+        fresh()
+        openTestStore()
+        store.data.cash = 10_000
+        store.data.businessCash = 30_000
+        store.updateBusiness { $0.awareness = $0.awareness }
+        let today = store.day
+        let castle = LocalStore.castle
+        func loan(_ kind: Loan.Kind, _ lender: String, balance: Double, accrued: Double = 0, due: Int) -> Loan {
+            Loan(kind: kind, lender: lender, amount: balance, apr: 0.05, payment: 100, startDay: today - 10, balance: balance, accrued: accrued,
+                 nextDueDay: due, paymentsLeft: 10)
+        }
+        var defaulted = loan(.personal, "Neighbor Lend", balance: 1_500, due: today + 5_000)
+        defaulted.missed = 3
+        defaulted.pastDue = 1_500
+        let family = loan(.personal, "Aunt Carol", balance: 2_000, accrued: 3.5, due: today + 300)
+        let community = loan(.personal, "Neighbor Lend", balance: 3_000, due: today + 9)
+        let micro = loan(.personal, "Main Street Microloan Fund", balance: 5_000, due: today + 12)
+        let sba = loan(.personal, "Summit Community Bank", balance: 40_000, due: today + 15)
+        let plainBusiness = loan(.business, "Community Business Bank", balance: 4_000, due: today + 20)
+        let own = loan(.personal, "Own Bank", balance: 900, due: today + 8)
+        store.data.debt.loans = [family, community, micro, sba, plainBusiness, defaulted, own]
+        store.data.distributor.payables = [Payable(amount: 800, label: "Hobby order", dueDay: today + 20),
+                                           Payable(amount: 600, label: "Secondary order", dueDay: today + 10)]
+        store.data.shops[castle.rawValue] = store.shop(castle)
+        var front = PlugOrder(productID: "x", productName: "Test cases", cases: 1, caseUnits: 6, unitPrice: 200, total: 1_200, orderedDay: today - 8,
+                              arrivesDay: today - 1, vanishChance: 0.05)
+        front.state = .delivered
+        store.data.plug.orders = [front]
+        let customerCard = ConsignedCard(name: "Customer card", setSlug: "prismatic-evolutions", market: 30, cut: 0.2, dayIn: today)
+        let lotCard = ConsignedCard(name: "Lot card", setSlug: "prismatic-evolutions", market: 60, cut: 0.2, dayIn: today)
+        store.data.cardStore?.growth.consigned = [customerCard, lotCard]
+        store.data.cardStore?.openDay = today + 5
+
+        var object = encodedObject()
+        let kinds = ["Family loan", "Community loan", "Microloan", "SBA loan", nil, "Community loan", nil]
+        let accounts: [String?] = [nil, "business", "business", "business", "business", "business", nil]
+        for (i, kind) in kinds.enumerated() {
+            editJSON(&object, ["debt", "loans"], i) { row in
+                if let kind { row["kind"] = kind }
+                if let account = accounts[i] { row["account"] = account }
+            }
+        }
+        setJSON(&object, ["debt", "advance"], ["amount": 5_000.0, "total": 6_000.0, "paid": 1_500.0, "holdback": 0.1, "startDay": today - 20, "periodStartDay": today - 5])
+        setJSON(&object, ["debt", "communityRound"], ["amount": 6_000.0])
+        setJSON(&object, ["debt", "application"], ["kind": "SBA loan"])
+        setJSON(&object, ["cardStore", "business", "partners"], [["name": "Dana", "invested": 8_000.0, "owed": 300.0, "share": 0.2],
+                                                                    ["name": "Eli", "invested": 2_000.0, "share": 0.1]])
+        setJSON(&object, ["cardStore", "business", "contracts"], [[String: Any]()])
+        setJSON(&object, ["cardStore", "business", "contractOffers"], [[String: Any]()])
+        setJSON(&object, ["cardStore", "business", "liquidatorOffer"], [String: Any]())
+        setJSON(&object, ["cardStore", "business", "liquidatorPay"], 640.0)
+        setJSON(&object, ["cardStore", "extras", "consignPayouts"], [["ownerName": "Rosa", "cardName": "Charizard", "amount": 250.0]])
+        setJSON(&object, ["cardStore", "extras", "collectorLot"], [String: Any]())
+        editJSON(&object, ["cardStore", "extras", "consigned"], 1) { $0["ownerID"] = "owner-1" }
+        setJSON(&object, ["cardStore", "lease", "relief"], ["halfLeft": 0, "owed": 400.0, "partsLeft": 4, "part": 100.0])
+        setJSON(&object, ["cardStore", "movedDay"], today - 1)
+        editJSON(&object, ["distributor", "payables"], 0) { $0["interest"] = 8.0 }
+        editJSON(&object, ["distributor", "payables"], 1) { $0["source"] = "secondary"; $0["interest"] = 12.5 }
+        setJSON(&object, ["shops", castle.rawValue, "tab"], 320.0)
+        editJSON(&object, ["plug", "orders"], 0) { $0["frontOwed"] = 1_200.0 }
+        setJSON(&object, ["bulkContract"], [String: Any]())
+        guard let json = try? JSONSerialization.data(withJSONObject: object), let loaded = try? JSONDecoder().decode(GameData.self, from: json) else {
+            return check(false, "removal: the save with the old fields did not load")
+        }
+        store.data = loaded
+        check(store.data.debt.loans.count == 7 && store.data.debt.loans[0].kind == .personal && store.data.debt.loans[1].kind == .personal,
+              "removal: an old loan kind did not decode as a personal loan")
+
+        // What the old books counted: the game types hold no fields for the new items, so add them by hand to the net worth now.
+        let netBefore = store.netWorth - 8 - 12.5 - 4_500 - 300 - 320 - 1_200 - 250 + 640 - 400
+        let capital = 10_000.0
+        let loanPayoffBefore = store.data.debt.loans.reduce(0) { $0 + $1.payoff }
+        store.adoptSave(json: json)
+
+        let netAfter = store.netWorth
+        check(abs(netAfter - (netBefore - capital)) < 0.05, "removal: net worth changed by \(money(netAfter - netBefore)), not by the \(money(-capital)) of partner capital")
+        // 1. Loans: same balance left, no funding kind, no due day in the far future, no missed payment.
+        let loans = store.data.debt.loans
+        func byLender(_ name: String) -> Loan? { loans.first { $0.lender == name } }
+        check(store.data.debt.loans.count == 8, "removal: \(store.data.debt.loans.count) loans after the load, not 8")
+        let loanPayoff = loans.filter { $0.lender != "Register Capital" }.reduce(0) { $0 + $1.payoff }
+        check(abs(loanPayoff - loanPayoffBefore) < 0.01, "removal: the loan balances changed")
+        check(loans.first { $0.id == family.id }?.kind == .personal && loans.first { $0.id == community.id }?.kind == .business
+              && loans.first { $0.id == micro.id }?.kind == .business && loans.first { $0.id == sba.id }?.kind == .business
+              && loans.first { $0.id == plainBusiness.id }?.kind == .business && loans.first { $0.id == defaulted.id }?.kind == .business
+              && loans.first { $0.id == own.id }?.kind == .personal, "removal: a loan has the wrong kind")
+        if let d = loans.first(where: { $0.id == defaulted.id }) {
+            check(d.missed == 0 && d.pastDue == 0 && d.nextDueDay <= today + Balance.loanCycleDays && abs(d.payoff - 1_500) < 0.01, "removal: a defaulted community loan has no normal due day")
+        }
+        // 2. The advance is a business loan for what is left.
+        let advance = byLender("Register Capital")
+        check(advance?.kind == .business && abs((advance?.payoff ?? 0) - 4_500) < 0.01 && advance?.apr == 0, "removal: the revenue advance is not a business loan for $4,500")
+        // 4. Partners are bought out at what they put in, and the share that was owed is paid.
+        func spent(_ prefix: String) -> Double { store.data.ledger.filter { $0.label.hasPrefix(prefix) }.reduce(0) { $0 - $1.amount } }
+        check(abs(spent("Partner buyout") - capital) < 0.01 && abs(spent("Partner profit share") - 300) < 0.01, "removal: the partners were not paid in full")
+        // 5. Bills: the secondary bill is paid, and the distributor bill holds its interest.
+        check(store.payables.count == 1 && abs((store.payables.first?.amount ?? 0) - 808) < 0.01 && abs(spent("Secondary wholesaler bill") - 612.5) < 0.01,
+              "removal: the secondary bill or the late interest is wrong")
+        // 6, 7. The tab, the front, and the collector payout.
+        check(abs(spent("Shop tab") - 320) < 0.01 && abs(spent("Plug front") - 1_200) < 0.01 && abs(spent("Collector payout") - 250) < 0.01, "removal: the tab, the front, or the payout was not paid")
+        // 8. The lot card went back. The customer's card stayed.
+        check(store.ownConsigned.map(\.id) == [customerCard.id], "removal: the collector's card did not go back, or the customer's card went")
+        // 9, 10. The liquidator pay arrived. The deferred rent is paid.
+        check(store.data.ledger.contains { $0.label.hasPrefix("Overstock buyer pay") && abs($0.amount - 640) < 0.01 } && abs(spent("Deferred rent") - 400) < 0.01,
+              "removal: the liquidator pay or the deferred rent is wrong")
+        // 11. The move is done.
+        check(store.cardStore?.openDay == today, "removal: the store move did not finish")
+        // The accounts: nothing was short, so nothing went to collections.
+        check(abs(store.businessCash - (30_000 - 10_000 - 300 - 612.5 - 320 - 250 - 400 + 640)) < 0.01 && abs(store.data.cash - 8_800) < 0.01 && store.data.debt.collections.isEmpty,
+              "removal: the account balances are wrong: \(store.businessCash), \(store.data.cash)")
+        // One log line for each item.
+        let lines = store.data.activity.map(\.text)
+        for key in ["now a business loan", "now a personal loan", "revenue advance of Register Capital", "community loan round", "loan application", "bought out",
+                    "profit share that", "secondary wholesaler bill", "distributor bill for", "tab at", "front from the plug", "collector's lot went back",
+                    "payout for", "supply contracts", "bulk contract", "liquidator offer", "liquidator paid", "landlord deferred", "move of"] {
+            check(lines.contains { $0.lowercased().contains(key.lowercased()) }, "removal: no log line for \(key)")
+        }
+        check(lines.contains { $0.contains("Aunt Carol") }, "removal: no log line for the family loan")
+
+        // The new save has none of the old fields, and a second load changes nothing.
+        guard let newJSON = try? JSONEncoder().encode(store.data) else { return check(false, "removal: the new save did not encode") }
+        let legacy = FundingLegacy.read(newJSON)
+        let rows = legacy?.debt?.loans ?? []
+        check(!rows.isEmpty && rows.allSatisfy { !Balance.fundingLoanKinds.contains($0.kind ?? "") && $0.account == nil } && legacy?.debt?.advance == nil
+              && legacy?.debt?.application == nil && legacy?.debt?.communityRound == nil && legacy?.cardStore?.business?.partners == nil
+              && legacy?.cardStore?.business?.liquidatorPay == nil && legacy?.cardStore?.extras?.consignPayouts == nil && legacy?.cardStore?.lease?.relief == nil
+              && legacy?.cardStore?.movedDay == nil && legacy?.shops?.values.allSatisfy { $0.tab == nil } != false && legacy?.bulkContract == nil,
+              "removal: the new save still holds an old field")
+        let cash = store.data.cash, biz = store.businessCash, count = store.data.activity.count
+        store.adoptSave(json: newJSON)
+        check(abs(store.netWorth - netAfter) < 0.01 && store.data.cash == cash && store.businessCash == biz && store.data.activity.count == count,
+              "removal: a second load changed the game")
+
+        // A save with no funding items loads with no log line.
+        fresh()
+        openTestStore()
+        let plain = try? JSONEncoder().encode(store.data)
+        let lineCount = store.data.activity.count
+        if let plain { store.adoptSave(json: plain) }
+        check(store.data.activity.count == lineCount, "removal: a save with no funding items got a log line")
+
+        // A short account: the business account, then the player's own cash, pay what they hold. The rest is a debt in collections.
+        fresh()
+        openTestStore()
+        store.data.cash = 500
+        store.data.businessCash = 1_000
+        store.updateBusiness { $0.awareness = $0.awareness }
+        var shortObject = encodedObject()
+        setJSON(&shortObject, ["cardStore", "business", "partners"], [["name": "Dana", "invested": 8_000.0, "share": 0.2]])
+        guard let shortJSON = try? JSONSerialization.data(withJSONObject: shortObject), let shortLoaded = try? JSONDecoder().decode(GameData.self, from: shortJSON) else {
+            return check(false, "removal: the short save did not load")
+        }
+        store.data = shortLoaded
+        let shortBefore = store.netWorth
+        store.adoptSave(json: shortJSON)
+        let rest = 6_500.0
+        let fee = (rest * Balance.collectionsFeeRate * 100).rounded() / 100
+        check(store.data.debt.collections.count == 1 && abs((store.data.debt.collections.first?.balance ?? 0) - rest) < 0.01
+              && abs(store.businessCash) < 0.01 && abs(store.data.cash) < 0.01, "removal: a short account did not pay what it held and send the rest to collections")
+        check(abs(store.netWorth - (shortBefore - 8_000 - fee)) < 0.05, "removal: net worth after a short partner buyout is wrong by \(money(store.netWorth - (shortBefore - 8_000 - fee)))")
     }
 
     private func check(_ ok: Bool, _ what: @autoclosure () -> String) {

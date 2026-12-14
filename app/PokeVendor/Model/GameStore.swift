@@ -531,7 +531,29 @@ final class GameStore {
     init() {
         url = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("game.json")
-        if let file = try? Data(contentsOf: url), var saved = Self.decodeSave(file) {
+        if let file = try? Data(contentsOf: url), let saved = Self.decodeSave(file) {
+            data = saved
+            adoptSave(json: Self.saveJSON(file))
+        } else {
+            data = GameData()
+            startRun()
+        }
+        syncMarket()
+        backfillAuctionFinals()
+        scheduleShows()
+        scheduleSales()
+        seedContacts()
+        ensureRepContact()
+        seedRivals()
+        seedPressureLog()
+        restoreActiveEvent()
+    }
+
+    /// Runs the repairs for a save that `data` holds now. `json` is the raw JSON of the save: the funding migration reads the
+    /// funding items from it (Model/FundingMigration.swift).
+    func adoptSave(json: Data) {
+        do {
+            var saved = data
             // Cards from before the stamp patches show the Unlimited image too.
             for i in saved.raw.indices { Destamp.migrate(&saved.raw[i]) }
             for i in saved.slabs.indices { Destamp.migrate(&saved.slabs[i]) }
@@ -564,20 +586,10 @@ final class GameStore {
             migratePokemonBinders()
             // Item repairs of the places (docs/66): an old hold leaves its status, and keeps its start price.
             migrateItemsOnLoad()
+            // The business funding system is gone: its open items settle once (Model/FundingMigration.swift).
+            if let legacy = FundingLegacy.read(json) { migrateFunding(legacy) }
             if data.upgradesSeen == nil { markUpgradesSeen() }
-        } else {
-            data = GameData()
-            startRun()
         }
-        syncMarket()
-        backfillAuctionFinals()
-        scheduleShows()
-        scheduleSales()
-        seedContacts()
-        ensureRepContact()
-        seedRivals()
-        seedPressureLog()
-        restoreActiveEvent()
     }
 
     // MARK: - Calendar and clock
@@ -2407,9 +2419,13 @@ final class GameStore {
         }
     }
 
-    private nonisolated static func decodeSave(_ file: Data) -> GameData? {
-        let json = (try? (file as NSData).decompressed(using: .lzfse) as Data) ?? file
-        return try? JSONDecoder().decode(GameData.self, from: json)
+    /// The JSON of a save file. The file is compressed JSON, or the old plain JSON.
+    nonisolated static func saveJSON(_ file: Data) -> Data {
+        (try? (file as NSData).decompressed(using: .lzfse) as Data) ?? file
+    }
+
+    nonisolated static func decodeSave(_ file: Data) -> GameData? {
+        try? JSONDecoder().decode(GameData.self, from: saveJSON(file))
     }
 
     /// Removes old history at End Day, once a week. Taxes and business loans read at most 91 days of the ledger.
