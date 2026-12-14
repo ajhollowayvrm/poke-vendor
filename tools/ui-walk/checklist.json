@@ -2495,11 +2495,11 @@
   "expect": "~Move "
  },
  {
-  "id": "dialog-InventoryView-1182",
+  "id": "dialog-InventoryView-1185",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Record for which challenge?",
-  "src": "Inventory/InventoryView.swift:1182",
+  "src": "Inventory/InventoryView.swift:1185",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2514,11 +2514,11 @@
   "expect": "Record for which challenge?"
  },
  {
-  "id": "dialog-InventoryView-1234",
+  "id": "dialog-InventoryView-1237",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Crack this slab?",
-  "src": "Inventory/InventoryView.swift:1234",
+  "src": "Inventory/InventoryView.swift:1237",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2532,11 +2532,11 @@
   "expect": "Crack this slab?"
  },
  {
-  "id": "dialog-InventoryView-1269",
+  "id": "dialog-InventoryView-1272",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "?",
-  "src": "Inventory/InventoryView.swift:1269",
+  "src": "Inventory/InventoryView.swift:1272",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2550,11 +2550,11 @@
   "expect": "~Break into"
  },
  {
-  "id": "dialog-InventoryView-1321",
+  "id": "dialog-InventoryView-1324",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Protect \\(ids.count == 1 ? ",
-  "src": "Inventory/InventoryView.swift:1321",
+  "src": "Inventory/InventoryView.swift:1324",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -4028,7 +4028,7 @@
   "group": "state",
   "kind": "state",
   "name": "Inventory, Away place with set sections",
-  "src": "Inventory/InventoryView.swift:536",
+  "src": "Inventory/InventoryView.swift:538",
   "state": "Rich save with four raw cards at a grader: the Away place, Raw kind",
   "launch": [
    "-uifx",

@@ -115,7 +115,8 @@ struct BackRoomView: View {
                     .buttonStyle(.borderedTap)
                     .font(.caption)
             }
-            LazyVStack(alignment: .leading, spacing: 6) {
+            // A plain stack: SetSections keeps the rows lazy in each set group. A LazyVStack here nests lazy stacks, and the last groups stay blank until the page scrolls.
+            VStack(alignment: .leading, spacing: 6) {
                 SetSections(items: list, list: "backroom.\(title)", slug: \.slug, count: { $0.ids.count }) { row in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {

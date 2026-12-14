@@ -523,8 +523,10 @@ struct InventoryView: View {
     }
 
     @ViewBuilder private func rows(_ groups: [InvGroup], place here: ItemPlace) -> some View {
-        // Lazy: a place can hold thousands of rows, and only the rows on the screen are built.
-        LazyVStack(spacing: 0) {
+        // A plain stack: each set group keeps its rows in its own LazyVStack (FoldingGroup), so only the rows on the screen
+        // are built. A LazyVStack here put lazy stacks inside a lazy stack, and the last groups (the back room) stayed
+        // blank until the page scrolled.
+        VStack(spacing: 0) {
             if groups.allSatisfy(\.isEmpty) {
                 EmptyTab(text: emptyText(here))
             }
@@ -614,7 +616,8 @@ struct InventoryView: View {
             .sorted(byKey: { store.seenPrice(of: $0) }, by: >).prefix(60)
         let cards = (store.data.raw + store.data.slabs).filter { hit("\($0.print.name) \($0.print.setName($0.setSlug))") }
             .sorted(byKey: \.seen, by: >).prefix(60)
-        return LazyVStack(spacing: 0) {
+        // A plain stack: SetSections keeps the rows lazy in each set group. A LazyVStack here nests lazy stacks, and the last groups stay blank until the page scrolls.
+        return VStack(spacing: 0) {
             if sealed.isEmpty && cards.isEmpty { EmptyTab(text: "No item matches “\(search)”.") }
             // The results show by set too, newest set first, the most valuable first inside each set.
             let found: [FoundRow] = sealed.map { .sealed($0) } + cards.map { .card($0) }

@@ -216,10 +216,10 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `dialog-InventoryView-346` | Open the case? | `Inventory/InventoryView.swift:346` | Call site confirmationDialog. | `-uifx rich -uiroute inventory:sealed; tap:~Open · loses` |
 | `dialog-InventoryView-443` | Open all cases? | `Inventory/InventoryView.swift:443` | Call site confirmationDialog. | `-uifx rich -uiroute inventory:sealed; tap:Open all cases` |
 | `dialog-InventoryView-460` | Move \(losers.count) card\(losers.count == 1 ?  | `Inventory/InventoryView.swift:460` | Call site confirmationDialog. | `-uifx rich -uiroute inventory:raw; tap:~Send` |
-| `dialog-InventoryView-1182` | Record for which challenge? | `Inventory/InventoryView.swift:1182` | Call site confirmationDialog. | `-uifx series -uiroute pepack; tap:Record & Rip` |
-| `dialog-InventoryView-1234` | Crack this slab? | `Inventory/InventoryView.swift:1234` | Call site confirmationDialog. | `-uifx rich -uiroute slab; tap:Crack` |
-| `dialog-InventoryView-1269` | ? | `Inventory/InventoryView.swift:1269` | Call site confirmationDialog. | `-uifx rich -uiroute sealed; tap:Break` |
-| `dialog-InventoryView-1321` | Protect \(ids.count == 1 ?  | `Inventory/InventoryView.swift:1321` | Call site confirmationDialog. | `-uifx rich -uiroute card; tap:Protect` |
+| `dialog-InventoryView-1185` | Record for which challenge? | `Inventory/InventoryView.swift:1185` | Call site confirmationDialog. | `-uifx series -uiroute pepack; tap:Record & Rip` |
+| `dialog-InventoryView-1237` | Crack this slab? | `Inventory/InventoryView.swift:1237` | Call site confirmationDialog. | `-uifx rich -uiroute slab; tap:Crack` |
+| `dialog-InventoryView-1272` | ? | `Inventory/InventoryView.swift:1272` | Call site confirmationDialog. | `-uifx rich -uiroute sealed; tap:Break` |
+| `dialog-InventoryView-1324` | Protect \(ids.count == 1 ?  | `Inventory/InventoryView.swift:1324` | Call site confirmationDialog. | `-uifx rich -uiroute card; tap:Protect` |
 | `dialog-PokemonBinderViews-135` | Add \(spareList.count) cards to the binder? | `Inventory/PokemonBinderViews.swift:135` | Call site confirmationDialog. | `-uifx series -uiroute pokemonBinder; tap:~Add all` |
 | `dialog-PokemonBinderViews-158` | Stop the \(store.binderName(ref))? | `Inventory/PokemonBinderViews.swift:158` | Call site confirmationDialog. | `-uifx series -uiroute pokemonBinder; swipeup:60, tap:Stop this master set` |
 | `dialog-RipView-376` | Palm the \(palmAsk?.name ??  | `Rip/RipView.swift:376` | Call site confirmationDialog. | `-uifx rich -uirip ship -sir -demo 2; wait:6, tap:Palm it` |
@@ -284,7 +284,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `state-stream-ended` | Stream summary | `Stream/StreamView.swift:36` | A live stream, ended | `-uifx rich -uistream; tap:End, tap:End stream` |
 | `state-sections-sell` | Sell sheet, the items in set sections | `Inventory/SellGradeSheets.swift:300` | Rich save, three items in the sell sheet; scrolled to the Items section | `-uifx rich -uisheet sell; swipeup:3` |
 | `state-sections-grade` | Grade sheet, the cards in set sections | `Inventory/SellGradeSheets.swift:471` | Rich save, cards in the grade sheet; scrolled to the Cards section | `-uifx rich -uisheet grade; swipeup:3` |
-| `state-sections-away` | Inventory, Away place with set sections | `Inventory/InventoryView.swift:536` | Rich save with four raw cards at a grader: the Away place, Raw kind | `-uifx rich -uistate away -uiroute inventory:raw -inventoryPlace Away` |
+| `state-sections-away` | Inventory, Away place with set sections | `Inventory/InventoryView.swift:538` | Rich save with four raw cards at a grader: the Away place, Raw kind | `-uifx rich -uistate away -uiroute inventory:raw -inventoryPlace Away` |
 | `state-sections-scrolled` | Inventory, Store place, scrolled one page | `Inventory/InventoryView.swift:279` | Store save, Inventory Store place, scrolled up one swipe: the search field and the header numbers | `-uifx store -uiroute inventory:all -inventoryPlace Store; swipeup:1` |
 | `state-challenge-picker` | Record sheet, challenge picker | `Social/RecordEpisodeSheet.swift:18` | Two master set challenges run, so the sheet asks which one | `-uifx series -uisheet recordMasterSet` |
 | `state-car-vehicles` | Getting around with a car, a moped, an e-bike, and a bike | `Hub/GettingAroundView.swift:?` | Rich save with three vehicles; the e-bike used 12 miles of range today | `-uifx rich -uistate vehicles -uiroute car` |

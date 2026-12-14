@@ -147,7 +147,8 @@ struct AuctionConsignManySheet: View {
             let shipping = Double(chosen.count) * Balance.auctionShipping
             let day = store.nextAuctionDay(house, after: store.day)
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 12) {
+                // A plain stack: SetSections keeps the rows lazy in each set group. A LazyVStack here nests lazy stacks, and the last groups stay blank until the page scrolls.
+                VStack(alignment: .leading, spacing: 12) {
                     Picker("House", selection: $house) {
                         ForEach(AuctionHouse.allCases) { Text($0.rawValue).tag($0) }
                     }
