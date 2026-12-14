@@ -22,7 +22,8 @@ able to hold a card for the want of a regular or for grading." His example: a bu
   the day that the want ends (`savedUntil`). With no matching want, it ends after `Balance.keepDays` (21) days. At End
   Day, `keepEndDay` clears the tag when its day passes or when the contact no longer has the want, and it logs a line.
 - **The sale to the contact.** A contact with a kept item comes to buy it at their next visit to a show or the store
-  counter (`makeSavedBuyer`). The price is the market price, rounded (`Balance.keepSalePrice`, docs/30 Round numbers).
+  counter (`makeSavedBuyer`). The price is the market price, rounded down to a round deal number (`Balance.keepSalePrice`, `Money.dealRoundDown`). The
+  contact pays at most this price, so it follows the cap rule of docs/30 (Round numbers).
   It is a straight buy: the item is not on the table, and it sells as a showcase card does. The sale fills the want.
 - **For grading.** The card goes in the grading box (`addToPsaBox`). The box already blocks every sell path through the
   status. A card must be raw, at home, and not a known fake. A tag for a contact on a boxed card takes it out of the box.

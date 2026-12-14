@@ -431,7 +431,7 @@ extension GameStore {
             if let due = p.putDueDay {
                 guard today >= due else { continue }
                 let cost = partnerBuyoutCost(p)
-                if bizAfford(cost) {
+                if bizAffordBeforeRent(cost) {
                     payBuyout(p, cost: cost)
                     lines.append("\(p.label) left. The business account paid the buyout of \(money(cost)).")
                 } else {

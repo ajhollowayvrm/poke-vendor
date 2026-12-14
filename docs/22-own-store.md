@@ -624,8 +624,10 @@ shelf. See [23-supplies.md](23-supplies.md#the-accessory-shelf-of-the-store).
 ## A bigger space
 
 The player can move the store into a bigger unit, one step at a time.
-The store must be past its build-out. The unit stays with the lease.
-The player does not need a new lease.
+The store must be past its build-out. The bigger unit stays with the store,
+not with the lease. When the player moves the store, the bigger unit
+moves with it (`moveStore` keeps `growth.space`). The player does not need
+a new lease.
 
 | Step | Cost | Room | Rent | Insurance and utilities |
 | --- | --- | --- | --- | --- |
@@ -635,8 +637,10 @@ The player does not need a new lease.
 - The room is there at once. The new rent starts at the next rent day.
 - The Space box shows the rent before and after the step.
 - The buyout of a lease uses the rent with the space.
-- A store cannot go back to a smaller unit. When the store closes, the
-  space goes away. A new lease starts with the standard unit.
+- A store cannot go back to a smaller unit. A move keeps the bigger unit,
+  and the rent follows the space (AJ approved this). When the store closes,
+  the space goes away. A new lease for a new store starts with the standard
+  unit.
 - **A second store**: not built. The code has one store, held in
   `GameData.cardStore`. A second store needs its own clerk, lease,
   stock, and events. The hub, the End Day hooks, and the shelf code

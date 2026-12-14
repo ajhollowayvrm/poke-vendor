@@ -594,9 +594,9 @@ extension GameStore {
 
     /// Items in hand that the pawn shop looks at: in storage, not a known fake, and worth enough.
     var pawnable: [(id: UUID, name: String, market: Double)] {
-        let cards = (data.raw + data.slabs).filter { $0.status == nil && !$0.isKnownFake && $0.market >= Balance.pawnMinMarket }
+        let cards = (data.raw + data.slabs).filter { $0.status == nil && !$0.setAside && !$0.isKnownFake && $0.market >= Balance.pawnMinMarket }
             .map { (id: $0.id, name: cardName($0), market: $0.market) }
-        let sealed = data.sealed.filter { $0.status == nil && !$0.isKnownFake && market(of: $0) >= Balance.pawnMinMarket }
+        let sealed = data.sealed.filter { $0.status == nil && !$0.setAside && !$0.isKnownFake && market(of: $0) >= Balance.pawnMinMarket }
             .map { (id: $0.id, name: $0.name, market: market(of: $0)) }
         return (cards + sealed).sorted { $0.market > $1.market }
     }
@@ -614,7 +614,7 @@ extension GameStore {
         if let i = data.raw.firstIndex(where: { $0.id == id }) ?? data.slabs.firstIndex(where: { $0.id == id }) {
             let slab = data.slabs.contains { $0.id == id }
             let card = slab ? data.slabs[i] : data.raw[i]
-            guard card.status == nil else { return "" }
+            guard card.status == nil, !card.setAside else { return "" }
             if card.fake != nil {
                 if slab { data.slabs[i].fakeKnown = true } else { data.raw[i].fakeKnown = true }
                 log("The pawnbroker checked \(card.print.name) and says it is fake. It is worth nothing.")
@@ -627,7 +627,7 @@ extension GameStore {
             if slab { data.slabs.remove(at: i) } else { data.raw.remove(at: i) }
         } else if let i = data.sealed.firstIndex(where: { $0.id == id }) {
             let item = data.sealed[i]
-            guard item.status == nil else { return "" }
+            guard item.status == nil, !item.setAside else { return "" }
             if item.fake != nil {
                 data.sealed[i].fakeKnown = true
                 log("The pawnbroker checked the \(item.name) and says it is resealed. It is worth nothing.")

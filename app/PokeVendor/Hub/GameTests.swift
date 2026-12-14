@@ -1944,6 +1944,7 @@ final class GameTests {
         fundingOverstock()
         fundingPlugFront()
         fundingReview()
+        seamFixes()
     }
 
     /// Phase 1, 2A: a loan on the business account pays into it, takes its payments from it, never uses the card, stays out of
@@ -4224,9 +4225,9 @@ final class GameTests {
         check(store.liquidatorEndDay().isEmpty, "funding: an offer came off a month-end day")
         store.data.day = monthEnd
         let lines = store.liquidatorEndDay()
-        check(lines.count == 1 && store.liquidatorOffer?.lastDay == monthEnd + 6, "funding: no offer at the month-end review")
+        check(lines.count == 1 && store.liquidatorOffer?.lastDay == monthEnd + Balance.liquidatorOfferDays, "funding: no offer at the month-end review")
         let row = store.inboxItems().first { $0.id == "liquidator-offer" }
-        check(row?.section == .store && row?.lastDay == monthEnd + 6 && row?.mustAnswer == false, "funding: the Inbox row of the overstock offer is wrong")
+        check(row?.section == .store && row?.lastDay == monthEnd + Balance.liquidatorOfferDays && row?.mustAnswer == false, "funding: the Inbox row of the overstock offer is wrong")
         // The quotes: 70% of the sealed market, 50% of the singles and slabs market.
         let sealedMarket = stock.sealed.reduce(0) { $0 + store.market(of: $1) }
         let singlesMarket = stock.cards.reduce(0) { $0 + $1.market }
@@ -4265,15 +4266,15 @@ final class GameTests {
         check(store.acceptLiquidator(.singles) == nil && abs(store.liquidatorOwed - singlesPay) < 0.01 && cardIDs.allSatisfy { id in !store.data.raw.contains { $0.id == id } }
               && more.allSatisfy { id in store.data.sealed.contains { $0.id == id } }, "funding: the singles pickup took the wrong items")
         // An offer that runs out.
-        store.data.day = monthEnd + 7
+        store.data.day = monthEnd + Balance.liquidatorOfferDays + 1
         _ = store.liquidatorEndDay()
         monthEnd += Balance.rentCycleDays
         store.data.day = monthEnd
         _ = store.liquidatorEndDay()
         check(store.liquidatorOffer != nil, "funding: no third offer")
-        store.data.day = monthEnd + 7
+        store.data.day = monthEnd + Balance.liquidatorOfferDays + 1
         _ = store.liquidatorEndDay()
-        check(store.liquidatorOffer == nil && store.acceptLiquidator(.all) != nil, "funding: an offer did not run out")
+        check(store.liquidatorOffer == nil && store.acceptLiquidator(.all) != nil, "funding: the overstock offer did not run out")
         // A close with the pay on its way: it comes at once.
         store.updateBusiness { $0.liquidatorPay = 321; $0.liquidatorPayDay = store.day + 5 }
         let c2 = store.businessCash
@@ -4417,6 +4418,222 @@ final class GameTests {
         store.data.cash = 500
         _ = store.settleAdvanceAtClose(storeName: "Test Store")
         check(store.advance == nil && store.data.debt.collections.count == 1 && store.data.cash < 0.01, "funding review: the rest of the advance did not go to collections")
+    }
+
+    /// The seam review: the rent comes before the bills, the payouts, and the pay of a contract; the Inbox follows the End Day order;
+    /// a hot product asks on the delivery day; a kept item stays out of the pawn shop and the binder; a debt with no store; the
+    /// badges; the days of an offer; the online listings and keep tags that end; and the stock that a lender takes.
+    private func seamFixes() {
+        let castle = LocalStore.castle
+        func rentDay(moved: Bool) {
+            guard let s = store.cardStore else { return }
+            store.data.day = s.leaseDay + Balance.rentCycleDays * 2 - (moved ? 0 : 1)
+        }
+
+        // 1. A bill that the account can pay only by using the rent waits. The rent wins.
+        fresh()
+        openPartnerStore()
+        rentDay(moved: true)
+        let held = store.rentHeldAtEndDay(dayMoved: true)
+        check(held > 0, "seam: no rent held")
+        let bill = Payable(amount: 500, label: "Seam order", dueDay: store.day)
+        store.data.distributor.payables = [bill]
+        store.data.businessCash = held + 100
+        _ = store.asBusiness { store.ladderEndDay() }
+        check(store.payables.count == 1 && abs(store.businessCash - (held + 100)) < 0.01, "seam: a bill took the money of the rent")
+        store.data.businessCash = held + 600
+        _ = store.asBusiness { store.ladderEndDay() }
+        check(store.payables.isEmpty && abs(store.businessCash - (held + 100)) < 0.01, "seam: a bill was not paid with the rent covered")
+
+        // 1. A forced buyout waits for the rent too, and the amount goes to collections.
+        fresh()
+        openPartnerStore()
+        rentDay(moved: false)
+        let heldBefore = store.rentHeldAtEndDay()
+        let partner = addTestPartner(share: 0.20, kind: .active)
+        guard let active = store.partners.first(where: { $0.id == partner }) else { return check(false, "seam: no partner") }
+        store.updatePartners { list in if let i = list.firstIndex(where: { $0.id == partner }) { list[i].putDueDay = store.day } }
+        // The buyout follows the store value, and the value follows the cash. Find a cash that covers the buyout but not the buyout and the rent.
+        var cash = heldBefore + 1_000
+        for _ in 0..<30 {
+            store.data.businessCash = cash
+            cash = store.partnerBuyoutCost(active) + heldBefore / 2
+        }
+        store.data.businessCash = cash
+        let cost = store.partnerBuyoutCost(active)
+        check(cash >= cost && cash - heldBefore < cost, "seam: the buyout test has no cash in the gap")
+        let cashBefore = store.businessCash
+        _ = store.partnersEndDay()
+        check(store.data.debt.collections.count == 1 && abs(store.businessCash - cashBefore) < 0.01, "seam: a buyout took the money of the rent")
+
+        // 1. The short-delivery penalty waits for the rent too.
+        fresh()
+        openPartnerStore()
+        rentDay(moved: false)
+        let heldPenalty = store.rentHeldAtEndDay()
+        guard let product = SetLibrary.catalog.first(where: { $0.isInPrint && Balance.wholesaleKinds.contains($0.kind) && $0.msrp != nil && !$0.isStoreExclusive && $0.market > 0 && !$0.isHot() }) else {
+            return check(false, "seam: no product")
+        }
+        let day = store.day
+        let contract = SupplyContract(buyer: castle.rawValue, shop: castle.rawValue, contactID: store.shopContactID(castle), productID: product.id, productName: product.name,
+                                      units: 6, price: 20, deliveries: 3, deliveriesLeft: 3, nextDay: day)
+        store.updateBusiness { $0.contracts = [contract] }
+        store.data.businessCash = heldPenalty + 5
+        _ = store.contractsEndDay()
+        check(store.data.debt.collections.count == 1 && abs(store.businessCash - (heldPenalty + 5)) < 0.01
+              && !store.data.ledger.contains { $0.label.hasPrefix("Short delivery penalty") }, "seam: a penalty took the money of the rent")
+
+        // 2. The Inbox follows that order: a row that misses at the End Day says so.
+        fresh()
+        openPartnerStore()
+        rentDay(moved: false)
+        let heldRow = store.rentHeldAtEndDay()
+        let due = Payable(amount: 500, label: "Seam order", dueDay: store.day + 3)
+        store.data.distributor.payables = [due]
+        store.data.businessCash = heldRow + 400
+        check(store.inboxItems().first { $0.id == "payable-\(due.id)" }?.mustAnswer == true, "seam: a bill that misses after the rent is not a must-answer")
+        store.data.businessCash = heldRow + 600
+        check(store.inboxItems().first { $0.id == "payable-\(due.id)" }?.mustAnswer == false, "seam: a bill that the account covers is a must-answer")
+        let payout = ConsignPayout(ownerID: "owner-s", ownerName: "Owner", cardName: "Card", amount: 300, dueDay: store.day)
+        store.data.cardStore?.growth.consignPayouts = [payout]
+        store.data.businessCash = heldRow + 100
+        check(store.inboxItems().first { $0.id == "payout-\(payout.id)" }?.mustAnswer == true, "seam: a payout that misses after the rent is not a must-answer")
+        // The loan payment comes after the rent too.
+        var loan = Loan(kind: .sba, lender: Balance.sbaLender, amount: 10_000, apr: 0.12, payment: 500, startDay: 0, balance: 10_000, nextDueDay: store.day + 1, paymentsLeft: 20, account: .business)
+        loan.collateral = false
+        store.data.debt.loans = [loan]
+        store.data.businessCash = heldRow + 400
+        check(store.inboxItems().first { $0.id == "loan-\(loan.id)" }?.mustAnswer == true, "seam: a loan payment that misses after the rent is not a must-answer")
+        store.data.debt.loans = []
+
+        // 3. A product that turned hot today asks on the Inbox, with no End Day first.
+        fresh()
+        openPartnerStore()
+        store.data.businessCash = 20_000
+        guard let hot = SetLibrary.catalog.first(where: { $0.isInPrint && Balance.wholesaleKinds.contains($0.kind) && $0.msrp != nil && !$0.isStoreExclusive && $0.market > 0 && $0.isHot() }) else {
+            return check(false, "seam: no hot product")
+        }
+        let hotContract = SupplyContract(buyer: castle.rawValue, shop: castle.rawValue, contactID: store.shopContactID(castle), productID: hot.id, productName: hot.name,
+                                         units: 6, price: 20, deliveries: 3, deliveriesLeft: 3, nextDay: store.day)
+        store.updateBusiness { $0.contracts = [hotContract] }
+        let ask = store.inboxItems().first { $0.id == "contract-hot-\(hotContract.id)" }
+        check(store.contracts[0].hotAsk == nil && ask?.mustAnswer == true && store.contractHotQuestion(store.contracts[0]), "seam: a hot product asks no question before the End Day")
+        // 6. The row badges the Business row, not a store tab.
+        check(ask?.area == .business && store.inboxSummary.storeBusiness >= 1 && store.inboxSummary.storeToday == 0 && store.inboxSummary.storeBuying == 0,
+              "seam: a contract row does not badge the Business screen")
+        let partnerID = addTestPartner(share: 0.20, kind: .active)
+        store.updatePartners { list in if let i = list.firstIndex(where: { $0.id == partnerID }) { list[i].ask = PartnerAsk(kind: .restock, lastDay: store.day + 7) } }
+        let askRow = store.inboxItems().first { $0.id == "partner-ask-\(partnerID)" }
+        check(askRow?.mustAnswer == true && askRow?.area == .business && store.inboxSummary.storeBusiness >= 2, "seam: a partner ask does not badge the Business screen")
+
+        // 4. A kept item stays out of the pawn shop.
+        fresh()
+        guard let pricey = prismatic.first(where: { ($0.market ?? 0) >= Balance.pawnMinMarket + 5 }) else { return check(false, "seam: no card for the pawn") }
+        store.data.contacts.append(Contact(id: "seam", name: "Sam Test", kind: .collector, points: 40, interests: [], registered: true,
+                                           specialty: .modern, influence: 1, wants: []))
+        store.addTestCard(pricey)
+        let pawnID = store.data.raw[store.data.raw.count - 1].id
+        check(store.pawnable.contains { $0.id == pawnID }, "seam: a free card is not pawnable")
+        _ = store.keepItems([pawnID], .contact("seam"))
+        check(!store.pawnable.contains { $0.id == pawnID } && store.pawn(pawnID) == "" && store.card(pawnID) != nil, "seam: the pawn shop took a kept card")
+
+        // 5. With no store, the debts of the distributor and the shop tab are on the personal card.
+        fresh()
+        check(!store.hasBusinessAccount, "seam: a new run has a business account")
+        store.data.distributor.payables = [Payable(amount: 400, label: "Seam order", dueDay: store.day + 20)]
+        var tab = store.shop(castle)
+        tab.tab = 150
+        tab.tabDueDay = store.day + 10
+        store.data.shops[castle.rawValue] = tab
+        let wp = store.worthParts
+        check(abs(wp.ownPayables - 400) < 0.01 && abs(wp.ownTabs - 150) < 0.01 && abs(wp.payables) < 0.01 && abs(wp.tabs) < 0.01
+              && abs(wp.personal + wp.store - store.seenNetWorth) < 0.01, "seam: the cards do not add up with no store and a bill: \(money(wp.personal + wp.store)) and \(money(store.seenNetWorth))")
+
+        // 7. An offer that an End Day makes gives the full days. The day after the End Day is the first day.
+        fresh()
+        openPartnerStore()
+        let first = store.day + 1
+        store.data.contacts.append(Contact(id: "seam2", name: "Cy Test", kind: .collector, points: 80, interests: [], registered: true,
+                                           specialty: .modern, influence: 3, wants: []))
+        if let c = store.contact("seam2") {
+            var made: CollectorOffer?
+            for _ in 0..<40 where made == nil { made = store.makeCollectorOffer(for: c, startDay: first) }
+            check(made.map { $0.lastDay == first + Balance.collectorOfferDays - 1 } ?? false, "seam: a collector offer from an End Day does not give \(Balance.collectorOfferDays) days")
+        }
+        store.data.businessCash = 20_000
+        store.data.shops[castle.rawValue] = { var st = store.shop(castle); st.points = 60; return st }()
+        var madeContract: SupplyContract?
+        for _ in 0..<40 where madeContract == nil { madeContract = store.makeContractOffer(buyer: castle.rawValue, shop: castle, contactID: store.shopContactID(castle), startDay: first) }
+        check(madeContract.map { $0.lastDay == first + Balance.contractOfferDays - 1 } ?? false, "seam: a contract offer from an End Day does not give \(Balance.contractOfferDays) days")
+        var club = BulkContract(signed: true, offerLastDay: nil, nextDay: store.day, pickupsLeft: 1)
+        club.buyer = "The card club"
+        store.data.bulkContract = club
+        _ = store.bulkContractEndDay()
+        check(store.bulkContractOffer?.offerLastDay == store.day + Balance.bulkContractOfferDays, "seam: a bulk offer from an End Day does not give \(Balance.bulkContractOfferDays) days")
+
+        // 8. A binder fill takes the copy that is not kept.
+        fresh()
+        store.data.contacts.append(Contact(id: "seam", name: "Sam Test", kind: .collector, points: 40, interests: [], registered: true,
+                                           specialty: .modern, influence: 1, wants: []))
+        let umbreon = 197
+        check(store.startPokemonBinder(umbreon, rules: ChallengeRules()), "seam: the binder did not start")
+        guard let ub = prismatic.first(where: { $0.name.contains("Umbreon") }) else { return check(false, "seam: no Umbreon card") }
+        store.addTestCard(ub)
+        store.addTestCard(ub)
+        let copies = store.data.raw.suffix(2).map(\.id)
+        _ = store.keepItems([copies[0]], .contact("seam"))
+        let ref = BinderRef.pokemon(umbreon)
+        check(store.binderSpares(ref).map(\.id) == [copies[1]] && store.binderBlock(store.card(copies[0])!, ref) != nil && store.binderBlock(store.card(copies[1])!, ref) == nil,
+              "seam: a binder fill can take a kept copy")
+        store.data.raw.removeAll { $0.id == copies[1] }
+        check(store.binderSpares(ref).map(\.id) == [copies[0]] && store.binderBlock(store.card(copies[0])!, ref) == nil, "seam: a kept copy that is the only copy cannot fill the binder")
+
+        // 10. A seizure for a personal loan takes store stock and books a sale and a settlement on the business account.
+        fresh()
+        openPartnerStore()
+        store.testSetCreditScore(700)
+        guard let seized = prismatic.max(by: { ($0.market ?? 0) < ($1.market ?? 0) }) else { return check(false, "seam: no card to seize") }
+        store.addTestCard(seized)
+        let seizedID = store.data.raw[store.data.raw.count - 1].id
+        store.stockStore([seizedID])
+        let value = ((store.card(seizedID)?.market ?? 0) * Balance.collateralShare * 100).rounded() / 100
+        var micro = Loan(kind: .microloan, lender: Balance.microLender, amount: value, apr: 0, payment: 50, startDay: 0, balance: value, nextDueDay: store.day, paymentsLeft: 12)
+        micro.collateral = true
+        micro.missed = 2
+        store.data.debt.loans = [micro]
+        store.data.businessCash = 1_000
+        store.data.cash = 0
+        store.data.debt.card = nil
+        let sales = store.data.ledger.filter { $0.label.hasPrefix("Loan collateral seized") }.count
+        _ = store.debtEndDay()
+        let seizedEntries = store.data.ledger.filter { $0.label.hasPrefix("Loan collateral seized") || $0.label.hasPrefix("Loan settled by collateral") }
+        check(store.card(seizedID) == nil && seizedEntries.count == 2 && sales == 0 && seizedEntries.allSatisfy { $0.account == .business }
+              && abs(seizedEntries.reduce(0) { $0 + $1.amount }) < 0.005 && seizedEntries.contains { $0.category == .sale && abs($0.amount - value) < 0.01 },
+              "seam: the seized stock has no sale and settlement on the business account")
+
+        // 12. The Inbox lists an online listing in the store, and a keep tag, that end soon.
+        fresh()
+        openPartnerStore()
+        store.addTestCard(ub)
+        let listedID = store.data.raw[store.data.raw.count - 1].id
+        if let i = store.data.raw.firstIndex(where: { $0.id == listedID }) {
+            store.data.raw[i].status = .stockroom
+            store.data.raw[i].onlineListing = Listing(channel: .ebay, price: 50, dayListed: store.day - Balance.listingDays + 1, auctionEndDay: nil, insured: false)
+        }
+        let online = store.inboxItems().first { $0.id.hasPrefix("online-") }
+        check(online?.section == .listings && online?.lastDay == store.day && online?.mustAnswer == false, "seam: an online listing that ends today is not in the Inbox")
+        store.data.raw[store.data.raw.count - 1].onlineListing = Listing(channel: .ebay, price: 50, dayListed: store.day, auctionEndDay: nil, insured: false)
+        check(!store.inboxItems().contains { $0.id.hasPrefix("online-") }, "seam: a new online listing is in the Inbox")
+        store.addTestCard(ub)
+        let tagID = store.data.raw[store.data.raw.count - 1].id
+        store.data.contacts.append(Contact(id: "seam", name: "Sam Test", kind: .collector, points: 40, interests: [], registered: true,
+                                           specialty: .modern, influence: 1, wants: []))
+        _ = store.keepItems([tagID], .contact("seam"))
+        if let i = store.data.raw.firstIndex(where: { $0.id == tagID }) { store.data.raw[i].savedUntil = store.day + 1 }
+        let tag = store.inboxItems().first { $0.id.hasPrefix("keep-") }
+        check(tag?.section == .listings && tag?.lastDay == store.day + 1, "seam: a keep tag that ends tomorrow is not in the Inbox")
+        if let i = store.data.raw.firstIndex(where: { $0.id == tagID }) { store.data.raw[i].savedUntil = store.day + 10 }
+        check(!store.inboxItems().contains { $0.id.hasPrefix("keep-") }, "seam: a keep tag that ends in 10 days is in the Inbox")
     }
 
     /// Phase 15, the plug's front (3E): after 5 clean orders the plug fronts one order of up to $3,000. The player pays 14 days after the

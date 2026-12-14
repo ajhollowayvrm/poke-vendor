@@ -77,7 +77,7 @@ extension GameStore {
     // MARK: - Offers
 
     /// Builds an offer from a buyer. The product is in print and not hot today.
-    func makeContractOffer(buyer: String, shop: LocalStore?, contactID: String?) -> SupplyContract? {
+    func makeContractOffer(buyer: String, shop: LocalStore?, contactID: String?, startDay: Int? = nil) -> SupplyContract? {
         let taken = Set(contracts.map(\.productID))
         let options = SetLibrary.catalog.filter {
             $0.isInPrint && Balance.wholesaleKinds.contains($0.kind) && $0.msrp != nil && !$0.isStoreExclusive && !$0.isHot() && $0.market > 0
@@ -91,7 +91,7 @@ extension GameStore {
         let today = data.day
         return SupplyContract(buyer: buyer, shop: shop?.rawValue, contactID: contactID, productID: p.id, productName: p.name, units: units,
                               price: price, deliveries: length, deliveriesLeft: length, nextDay: today + Balance.contractGapDays,
-                              lastDay: today + Balance.contractOfferDays - 1)
+                              lastDay: (startDay ?? today) + Balance.contractOfferDays - 1)
     }
 
     /// The buyers who can offer now: a game shop at Trusted or more, and (with a hobby account) a store out of town through the rep.
@@ -108,9 +108,9 @@ extension GameStore {
 
     /// Puts an offer on the Business screen now, when a buyer can make one. Returns true when it did.
     @discardableResult
-    func rollContractOffer() -> Bool {
+    func rollContractOffer(startDay: Int? = nil) -> Bool {
         guard data.cardStore != nil, contracts.count < Balance.contractMax, contractOffers.isEmpty,
-              let b = contractBuyers.randomElement(), let offer = makeContractOffer(buyer: b.buyer, shop: b.shop, contactID: b.contactID) else { return false }
+              let b = contractBuyers.randomElement(), let offer = makeContractOffer(buyer: b.buyer, shop: b.shop, contactID: b.contactID, startDay: startDay) else { return false }
         updateBusiness { $0.contractOffers = [offer] }
         log("\(offer.buyer) offers a supply contract: \(offer.units) \(offer.productName) each \(Balance.contractGapDays) days at \(money(offer.price)) each, \(offer.deliveries) deliveries. Answer by day \((offer.lastDay ?? 0) + 1).")
         return true
@@ -143,6 +143,12 @@ extension GameStore {
     func declineContract(_ id: UUID) {
         updateBusiness { $0.contractOffers = ($0.contractOffers ?? []).filter { $0.id != id }.nilIfEmpty }
         save()
+    }
+
+    /// The question about a hot product is open. The Inbox and the contracts list read the market now, so the question shows on the
+    /// delivery day, before the End Day that delivers. `hotAsk` keeps a question that an End Day raised.
+    func contractHotQuestion(_ c: SupplyContract) -> Bool {
+        c.hotAsk == true || (SetLibrary.product(c.productID)?.isHot() ?? false)
     }
 
     /// The player answers the question about a contract product that turned hot.
@@ -218,12 +224,20 @@ extension GameStore {
                 cur.shorts = nil
             } else {
                 let penalty = ((Double(missing) * cur.price * Balance.contractShortPenalty) * 100).rounded() / 100
-                if penalty >= 0.005 { bizLedger(-penalty, .businessCosts, "Short delivery penalty · \(cur.buyer)") }
+                var penaltyLine: String?
+                if penalty >= 0.005 {
+                    if bizAffordBeforeRent(penalty) {
+                        bizLedger(-penalty, .businessCosts, "Short delivery penalty · \(cur.buyer)")
+                    } else {
+                        penaltyLine = "The business account could not pay the penalty with the rent held back. " + sendToCollections(creditor: "Short delivery penalty · \(cur.buyer)", balance: penalty, accrued: 0)
+                    }
+                }
                 let second = (cur.shorts ?? 0) >= 1
                 cur.shorts = (cur.shorts ?? 0) + 1
                 contactPoints(cur, -(second ? Balance.contractEndPoints : Balance.contractShortPoints))
                 let reason = blocked ? "The product is hot, and you did not pick Deliver." : "The store had \(sending.count) of \(cur.units) units."
                 lines.append("Short delivery to \(cur.buyer): \(reason) The penalty is \(money(penalty)). \(cur.buyer) trusts you \(second ? Balance.contractEndPoints : Balance.contractShortPoints) points less.\(second ? " The contract ended." : "")")
+                if let penaltyLine { lines.append(penaltyLine) }
                 if second { ended = true }
             }
             cur.deliveriesLeft -= 1
@@ -239,7 +253,7 @@ extension GameStore {
                 if ended { list.removeAll { $0.id == snapshot.id } } else if let i = list.firstIndex(where: { $0.id == snapshot.id }) { list[i] = snapshot }
             }
         }
-        if storeIsBuilt, Double.random(in: 0..<1) < Balance.contractOfferChance, rollContractOffer() {
+        if storeIsBuilt, Double.random(in: 0..<1) < Balance.contractOfferChance, rollContractOffer(startDay: data.day + 1) {
             lines.append("A store offered you a supply contract. Open the Business screen.")
         }
         return lines

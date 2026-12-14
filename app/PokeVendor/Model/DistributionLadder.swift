@@ -230,7 +230,7 @@ extension GameStore {
                 data.distributor.payables = payables.map { $0.id == bill.id ? bill : $0 }
             }
             let who = bill.isSecondary ? "secondary wholesaler" : "distributor"
-            if bizAfford(bill.owed) {
+            if bizAffordBeforeRent(bill.owed, dayMoved: true) {
                 payPayable(bill.id, quiet: true)
                 lines.append("Paid the \(who) bill of \(money(bill.owed)) for \(bill.label).")
             } else if past >= Balance.payableCollectionsDays {

@@ -35,7 +35,7 @@ struct ContractsBox: View {
                     Text("In the store: \(have) of \(c.units) units").font(.caption.monospacedDigit())
                         .foregroundStyle(have >= c.units ? Theme.green : Theme.orange)
                     if (c.shorts ?? 0) > 0 { Text("A short delivery last time. The next one ends the contract.").font(.caption).foregroundStyle(Theme.orange) }
-                    if c.hotAsk == true {
+                    if store.contractHotQuestion(c) {
                         Text("\(c.productName) is hot now. Deliver: the units count as hot product that did not reach customers, and your rep can notice. Break: you pay \(Int(Balance.contractShortPenalty * 100))% of the value and lose \(Balance.contractShortPoints) points.")
                             .font(.caption).foregroundStyle(Theme.orange)
                         HStack {

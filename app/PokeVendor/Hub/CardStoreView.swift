@@ -72,7 +72,7 @@ struct CardStoreView: View {
                         MarketingLinkRow()
                         WalletLinkRow()
                         numbersBox
-                        BusinessLink()
+                        BusinessLink(waiting: inbox.storeBusiness)
                     case .shelves:
                         shelvesBox
                         if store.hasBackRoom { backRoomBox }
@@ -148,7 +148,7 @@ struct CardStoreView: View {
 
     /// The count of work on each tab (the same counts as the badges).
     private func tabCounts(_ inbox: InboxSummary) -> [StoreTab: Int] {
-        [.today: inbox.storeToday, .buying: inbox.storeBuying, .staff: store.staff.isEmpty ? store.candidates.count : 0]
+        [.today: inbox.storeToday + inbox.storeBusiness, .buying: inbox.storeBuying, .staff: store.staff.isEmpty ? store.candidates.count : 0]
     }
 
     /// At large text the five tabs do not fit in a picker, and a menu hides them. A strip that scrolls shows every tab.

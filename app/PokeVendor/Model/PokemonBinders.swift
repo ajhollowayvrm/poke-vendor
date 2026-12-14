@@ -209,6 +209,10 @@ extension GameStore {
         if !fits(card.print) { return "The card is not a slot of this master set." }
         let key = pokemonSlotKey(card)
         if binderCards(ref).contains(where: { pokemonSlotKey($0) == key }) { return "Your master set already has this print." }
+        // A kept copy goes in only when no other copy can. The scan runs for a kept card only.
+        if card.isKept, (data.raw + data.slabs).contains(where: { $0.id != card.id && !$0.isKept && $0.status == nil && !$0.inMasterSet && !$0.isKnownFake && pokemonSlotKey($0) == key }) {
+            return "The card is kept. Another copy can go in."
+        }
         return nil
     }
 
@@ -232,13 +236,13 @@ extension GameStore {
     func addToPokemonBinder(_ ids: Set<UUID>, dex: Int) -> [OwnedCard] { addToBinder(ids, .pokemon(dex)) }
 
     /// The free copies that fill the empty slots of a Pokémon binder or a theme binder: one for each slot. A raw card in
-    /// Inventory comes before the PC and before a slab, and then the cheapest copy comes first.
+    /// Inventory comes before the PC and before a slab, and then the cheapest copy comes first. A kept copy comes last.
     func binderSpares(_ ref: BinderRef) -> [OwnedCard] {
         guard let fits = slotFits(ref) else { return [] }
         let filled = Set(binderCards(ref).map(pokemonSlotKey))
         let copies = (data.raw + data.slabs)
             .filter { !$0.inShowcase && fits($0.print) && !filled.contains(pokemonSlotKey($0)) && binderBlock($0, ref) == nil }
-            .sorted { ($0.pc ? 1 : 0, $0.grade == nil ? 0 : 1, $0.market) < ($1.pc ? 1 : 0, $1.grade == nil ? 0 : 1, $1.market) }
+            .sorted { ($0.isKept ? 1 : 0, $0.pc ? 1 : 0, $0.grade == nil ? 0 : 1, $0.market) < ($1.isKept ? 1 : 0, $1.pc ? 1 : 0, $1.grade == nil ? 0 : 1, $1.market) }
         var seen: Set<String> = []
         return copies.filter { seen.insert(pokemonSlotKey($0)).inserted }
     }

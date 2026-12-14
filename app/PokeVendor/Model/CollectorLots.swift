@@ -112,7 +112,8 @@ extension GameStore {
     // MARK: - The offer
 
     /// Builds a lot for one contact. The value is set by the contact's influence. Nil when no cards of that value turn up.
-    func makeCollectorOffer(for c: Contact) -> CollectorOffer? {
+    /// `startDay` is the first day of the offer. An End Day passes tomorrow, so the offer lasts the full days.
+    func makeCollectorOffer(for c: Contact, startDay: Int? = nil) -> CollectorOffer? {
         let tier = min(5, max(1, c.influenceTier))
         let target = Double.random(in: Balance.collectorLotValue[tier - 1])
         var cards: [LotCard] = []
@@ -132,14 +133,14 @@ extension GameStore {
             }
         }
         guard cards.count >= Balance.collectorMinCards, total >= Balance.collectorLotValue[0].lowerBound else { return nil }
-        return CollectorOffer(contactID: c.id, name: c.name, cards: cards, lastDay: data.day + Balance.collectorOfferDays - 1)
+        return CollectorOffer(contactID: c.id, name: c.name, cards: cards, lastDay: (startDay ?? data.day) + Balance.collectorOfferDays - 1)
     }
 
     /// Puts an offer in the Inbox now, when the store can take a lot. Returns true when it did.
     @discardableResult
-    func rollCollectorOffer() -> Bool {
+    func rollCollectorOffer(startDay: Int? = nil) -> Bool {
         guard var s = data.cardStore, s.growth.collectorOffer == nil, s.growth.collectorLot == nil,
-              let c = collectorCandidates.randomElement(), let offer = makeCollectorOffer(for: c) else { return false }
+              let c = collectorCandidates.randomElement(), let offer = makeCollectorOffer(for: c, startDay: startDay) else { return false }
         var g = s.growth
         g.collectorOffer = offer
         s.growth = g
@@ -275,7 +276,7 @@ extension GameStore {
         }
         // A new offer.
         let next = data.cardStore?.growth.collectorNextDay ?? 0
-        if storeIsBuilt, today >= next, Double.random(in: 0..<1) < Balance.collectorOfferChance, rollCollectorOffer() {
+        if storeIsBuilt, today >= next, Double.random(in: 0..<1) < Balance.collectorOfferChance, rollCollectorOffer(startDay: today + 1) {
             lines.append("A collector sent you a lot. Open the Buying tab of the store.")
         }
         return lines

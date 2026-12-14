@@ -110,8 +110,8 @@ extension GameStore {
         c.pickupsLeft -= 1
         c.nextDay += Balance.bulkContractGapDays
         if c.pickupsLeft <= 0 {
-            data.bulkContract = BulkContract(offerLastDay: today + Balance.bulkContractOfferDays - 1)
-            lines.append("The bulk contract is done. The card club offers a new one. Answer by day \(today + Balance.bulkContractOfferDays).")
+            data.bulkContract = BulkContract(offerLastDay: today + Balance.bulkContractOfferDays)
+            lines.append("The bulk contract is done. The card club offers a new one. Answer by day \(today + Balance.bulkContractOfferDays + 1).")
         } else {
             data.bulkContract = c
         }

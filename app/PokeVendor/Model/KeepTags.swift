@@ -180,7 +180,7 @@ extension ShowSession {
         let kept = store.keptItems(for: id)
         guard var item = store.showItems((cards: Array(kept.cards.prefix(1)), sealed: kept.cards.isEmpty ? Array(kept.sealed.prefix(1)) : [])).first,
               let who = store.contact(id) else { return nil }
-        let price = max(1, Money.dealRound(item.market * Balance.keepSalePrice))
+        let price = max(1, Money.dealRoundDown(item.market * Balance.keepSalePrice))
         item.showcase = true
         item.showcasePrice = price
         var v = Visitor(type: .collector, name: who.name, intent: .buy, item: item, limit: price, offer: price, patience: 2,

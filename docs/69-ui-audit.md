@@ -370,3 +370,16 @@ Where it differs from the spec, and why:
 - The poll row shows on the last 2 days of the poll (`today < endDay` and `endDay - today <= 2`), not after it closes.
 - A listing row is one row for each end day and tab. The grading bill text shows what the grading account can spend.
 - The hub reads `inboxSummary` one time for each body, and passes it to the alerts, the tiles, and the End Day chip.
+
+## As built: seam review fixes (2026-12-13)
+
+- The Inbox "short" flags follow the End Day order. The rent comes before the loans and the advance, and after the bills, the
+  payouts, and the tabs. Each flag reads the account less the rent that the End Day holds (`rentHeldAtEndDay`).
+- A hot product on the delivery day asks in the Inbox and on the contracts list before the End Day (`contractHotQuestion`).
+- Rows that the player answers on the Business screen have the area `.business`. The Business row of the Today tab shows
+  their count, and the Today tab badge adds it.
+- The Inbox lists the online listings of store, back room, and unit items that end soon (`online-` rows), and the keep tags
+  that end soon (`keep-` rows). Both open the Inventory tab of the item.
+- With no store, the NET WORTH card shows the distributor bills and the shop tabs in "You owe" (`WorthParts.ownPayables`,
+  `ownTabs`). The cards still add up to the net worth.
+- Details: docs/proposals/business-funding.md, "Seam review fixes". Test: `seamFixes`.

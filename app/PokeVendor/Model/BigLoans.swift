@@ -464,6 +464,11 @@ extension GameStore {
         data.raw.removeAll { ids.contains($0.id) }
         data.slabs.removeAll { ids.contains($0.id) }
         data.sealed.removeAll { ids.contains($0.id) }
+        // The seized stock is a sale at the seizure value, and the sale pays the loan. The cash does not move, as with a pawn
+        // forfeit. The account that owns the stock books it: the business account for store stock, else the player's account.
+        let owner: MoneyAccount = data.cardStore != nil && hasBusinessAccount ? .business : .personal
+        addLedger(credit, .sale, "Loan collateral seized · \(loan.lender)", account: owner)
+        addLedger(-credit, .loan, "Loan settled by collateral · \(loan.lender)", account: owner)
         let balance = max(0, loan.balance - credit)
         let accrued = max(0, loan.accrued - max(0, credit - loan.balance))
         let names = taken.count <= 3 ? taken.map(\.name).joined(separator: ", ") : taken.prefix(3).map(\.name).joined(separator: ", ") + " and \(taken.count - 3) more"

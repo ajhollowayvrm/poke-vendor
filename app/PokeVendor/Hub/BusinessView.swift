@@ -304,6 +304,8 @@ struct MarketingBox: View {
 
 /// The row on the store screen that opens the business dashboard, with the three store numbers.
 struct BusinessLink: View {
+    /// The Inbox rows that the player answers on the Business screen.
+    var waiting = 0
     @Environment(GameStore.self) private var store
     @Environment(AppNav.self) private var nav
 
@@ -318,6 +320,14 @@ struct BusinessLink: View {
                         .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
                 Spacer()
+                if waiting > 0 {
+                    Text("\(waiting)")
+                        .font(.caption2.bold().monospacedDigit())
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 6).padding(.vertical, 1)
+                        .background(Theme.orange, in: Capsule())
+                        .accessibilityLabel("\(waiting) waiting")
+                }
                 Image(systemName: "chevron.right").foregroundStyle(Theme.muted)
             }
             .padding(12)

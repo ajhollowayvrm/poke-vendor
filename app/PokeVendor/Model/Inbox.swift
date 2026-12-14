@@ -22,8 +22,8 @@ struct InboxItem: Identifiable, Hashable {
         }
     }
 
-    /// The tab of the store screen that the item belongs to.
-    enum StoreArea: String { case today, buying }
+    /// The tab of the store screen that the item belongs to, or the Business screen that the Business row opens.
+    enum StoreArea: String { case today, buying, business }
 
     /// What the row shows and how the player acts on it. The first six act in place. The last opens a screen.
     enum Kind: Hashable {
@@ -59,6 +59,8 @@ struct InboxSummary: Equatable {
     var store = 0
     var storeToday = 0
     var storeBuying = 0
+    /// Store work that the player does on the Business screen. The Business row of the Today tab shows it.
+    var storeBusiness = 0
     /// An item ends today.
     var endsToday = false
 
@@ -88,6 +90,9 @@ extension GameStore {
             out.append(InboxItem(id: id, section: section, kind: kind, title: title, detail: detail, lastDay: lastDay,
                                  when: lastDay.map { Self.inboxWhen($0, today: today) } ?? "", mustAnswer: must, area: area))
         }
+
+        // The rent comes before the loans and the advance, and after the bills, the payouts, and the tabs (docs/69-ui-audit.md).
+        let held = rentHeldAtEndDay()
 
         // Offers on eBay and on Facebook Marketplace.
         for o in pendingBestOffers {
@@ -137,22 +142,32 @@ extension GameStore {
                 detail: last < today ? "Late. A buyer can call it out." : "Ship it, or a buyer can call it out.", lastDay: last, must: true)
         }
         var unitDue: [Int] = []
-        struct ListingKey: Hashable { let last: Int; let tab: InventoryTab }
+        enum ListingKind: Int { case listed, online, keep }
+        struct ListingKey: Hashable { let last: Int; let tab: InventoryTab; let kind: ListingKind }
         var listingGroups: [ListingKey: Int] = [:]
         // The last day that an auction or a listing still runs. End Day ends it after that day.
-        func noteListing(_ status: ItemStatus?, tab: InventoryTab) {
+        func noteListing(_ status: ItemStatus?, online: Listing?, keptUntil: Int?, tab: InventoryTab) {
             switch status {
             case .shipFromStorage(let due, _, _)?: unitDue.append(due)
             case .listed(let l)?:
                 let last = l.auctionEndDay.map { $0 - 1 } ?? (l.dayListed + Balance.listingDays - 1)
                 guard last - today <= 2 else { return }
-                listingGroups[ListingKey(last: max(last, today), tab: tab), default: 0] += 1
+                listingGroups[ListingKey(last: max(last, today), tab: tab, kind: .listed), default: 0] += 1
             default: break
             }
+            // An online listing of an item in the store, the back room, or the storage unit runs by the same days.
+            if let l = online, l.channel != .website {
+                let last = l.auctionEndDay.map { $0 - 1 } ?? (l.dayListed + Balance.listingDays - 1)
+                if last - today <= 2 { listingGroups[ListingKey(last: max(last, today), tab: tab, kind: .online), default: 0] += 1 }
+            }
+            // A keep tag ends at the End Day of its last day (`keepEndDay`).
+            if let until = keptUntil, until - today <= 2 {
+                listingGroups[ListingKey(last: max(until, today), tab: tab, kind: .keep), default: 0] += 1
+            }
         }
-        for item in data.sealed { noteListing(item.status, tab: .sealed) }
-        for card in data.raw { noteListing(card.status, tab: .raw) }
-        for card in data.slabs { noteListing(card.status, tab: .slabs) }
+        for item in data.sealed { noteListing(item.status, online: item.onlineListing, keptUntil: item.savedFor == nil ? nil : item.savedUntil, tab: .sealed) }
+        for card in data.raw { noteListing(card.status, online: card.onlineListing, keptUntil: card.savedFor == nil ? nil : card.savedUntil, tab: .raw) }
+        for card in data.slabs { noteListing(card.status, online: card.onlineListing, keptUntil: card.savedFor == nil ? nil : card.savedUntil, tab: .slabs) }
         if let due = unitDue.min() {
             add("ship-unit", .shipping, .open(.storage, button: "Ship"),
                 title: "\(unitDue.count) order\(unitDue.count == 1 ? "" : "s") to ship from your storage unit",
@@ -169,8 +184,8 @@ extension GameStore {
         for loan in data.debt.loans where loan.kind != .family {
             let last = max(loan.nextDueDay - 1, today)
             let due = loan.dueAmount
-            let short = !canPayLoan(loan, due)
             let onBiz = loanAccount(loan) == .business
+            let short = balance(loanAccount(loan)) - (onBiz ? held : 0) < due - 0.001
             // A microloan or an SBA loan with a missed payment stays here until it is paid: the next miss can be a default (Model/BigLoans.swift).
             if (loan.kind == .microloan || loan.kind == .sba), loan.missed > 0 {
                 let next = loan.missed + 1 >= Balance.missesToCollections
@@ -206,7 +221,7 @@ extension GameStore {
         // The revenue advance: in the last 7 days of a 28-day period, a minimum that the holdback has not reached yet. The End Day that
         // ends the period takes the gap from the business account. It is a must-answer when the account cannot pay it.
         if let a = data.debt.advance, a.gap >= 0.01, max(a.periodLastDay, today) - today <= 7 {
-            let short = !bizAfford(a.gap)
+            let short = !bizAffordBeforeRent(a.gap)
             add("advance", .bills, .open(.business, button: "Open"), title: "Revenue advance minimum · \(money(a.gap)) short",
                 detail: short ? "The business account cannot pay the gap. A miss counts. A second miss in a row sends the balance to collections."
                               : "The holdback is under the minimum. The business account pays the gap on the last day.",
@@ -253,7 +268,7 @@ extension GameStore {
                 add("payable-\(p.id)", .bills, .open(route, button: "Pay"), title: "\(supplier) bill · \(money(p.owed - discount))",
                     detail: "\(p.label). Pay by the last day and save \(money(discount)).", lastDay: day, must: false)
             } else if last - today <= 7 {
-                let short = !bizAfford(p.owed)
+                let short = !bizAffordBeforeRent(p.owed)
                 let who = distributorAccount == .business ? "The business account" : "Your cash"
                 let late = p.isSecondary ? "A late bill drops your terms a step." : "A late bill puts the account on credit hold."
                 add("payable-\(p.id)", .bills, .open(route, button: "Pay"), title: "\(supplier) bill · \(money(p.owed))",
@@ -283,7 +298,7 @@ extension GameStore {
             let late = p.lateDay != nil
             let last = max(p.dueDay, today)
             guard late || last - today <= 3 else { continue }
-            let short = !bizAfford(p.amount)
+            let short = !bizAffordBeforeRent(p.amount)
             add("payout-\(p.id)", .bills, .open(.cardStore, button: "Open"), title: "Collector payout · \(money(p.amount)) to \(p.ownerName)",
                 detail: late ? "The business account could not pay it. \(p.ownerName) trusts you less until the store pays." : short ? "\(p.cardName). The business account cannot cover it. A late payout costs \(Balance.collectorLateStanding) points." : "\(p.cardName). The business account pays it on the due day.",
                 lastDay: late ? nil : last, must: late || short)
@@ -295,7 +310,7 @@ extension GameStore {
             let late = today >= due
             let last = max(due - 1, today)
             guard late || last - today <= 3 else { continue }
-            let short = !bizAfford(tabOwed(shop))
+            let short = !bizAffordBeforeRent(tabOwed(shop))
             add("tab-\(shop.rawValue)", .bills, .open(.shop(shop), button: "Pay"), title: "\(late ? "Late tab" : "Tab") at \(shop.rawValue) · \(money(tabOwed(shop)))",
                 detail: late ? tabLateText(shop) : short ? "The business account cannot cover it. A late tab costs \(Balance.tabLateStanding) standing and closes the tab." : "The business account pays it on the due day.",
                 lastDay: late ? nil : last, must: late || short)
@@ -346,48 +361,48 @@ extension GameStore {
             for o in contractOffers {
                 add("contract-offer-\(o.id)", .store, .open(.business, button: "Open"), title: "\(o.buyer) offers a supply contract",
                     detail: "\(o.units) \(o.productName) each \(Balance.contractGapDays) days at \(money(o.price)) each, \(o.deliveries) deliveries. With no answer, the offer runs out.",
-                    lastDay: o.lastDay, must: false, area: .buying)
+                    lastDay: o.lastDay, must: false, area: .business)
             }
             for c in contracts {
                 let last = max(c.nextDay, today)
-                if c.hotAsk == true, c.hotDeliver == nil {
+                if contractHotQuestion(c), c.hotDeliver == nil {
                     add("contract-hot-\(c.id)", .store, .open(.business, button: "Open"), title: "\(c.productName) is hot · contract with \(c.buyer)",
                         detail: "Deliver: the units count as hot product that did not reach customers. Break: you pay the short-delivery penalty. With no answer, it breaks.",
-                        lastDay: last, must: true, area: .today)
+                        lastDay: last, must: true, area: .business)
                 } else if last - today <= 3 {
                     let have = contractStock(c.productID).count
                     let short = have < c.units
                     add("contract-\(c.id)", .store, .open(.business, button: "Open"), title: "Delivery to \(c.buyer) · \(c.units) \(c.productName)",
                         detail: short ? "The store has \(have) of \(c.units) units. A short delivery costs \(Int(Balance.contractShortPenalty * 100))% of the missing value and \(Balance.contractShortPoints) points."
                                       : "The store has the units. They go out at the End Day on day \(c.nextDay + 1) for \(money(c.value)).",
-                        lastDay: last, must: short, area: .today)
+                        lastDay: last, must: short, area: .business)
                 }
             }
             // The overstock buyer (Model/Overstock.swift): an offer for the dead stock, and the pay that is on its way.
             if let o = liquidatorOffer {
                 add("liquidator-offer", .store, .open(.business, button: "Open"), title: "A liquidator offers to buy your dead stock",
                     detail: "\(money(o.marketAtOffer)) at market. It pays \(Int(Balance.liquidatorSealedShare * 100))% for sealed and \(Int(Balance.liquidatorSinglesShare * 100))% for singles and slabs, \(Balance.liquidatorPayDays) days after the pickup. With no answer, the offer runs out.",
-                    lastDay: o.lastDay, must: false, area: .buying)
+                    lastDay: o.lastDay, must: false, area: .business)
             }
             // Partners (Model/StorePartners.swift): an offer, an ask that waits for an answer or that runs, and a partner who wants out.
             for o in partnerOffers {
                 add("partner-offer-\(o.id)", .store, .open(.business, button: "Open"),
                     title: "\(o.name) offers \(money(o.money)) for \(Int((o.share * 100).rounded()))% of the profit",
-                    detail: "\(o.kind.rawValue). Accept or decline. With no answer, the offer runs out.", lastDay: o.lastDay, must: false)
+                    detail: "\(o.kind.rawValue). Accept or decline. With no answer, the offer runs out.", lastDay: o.lastDay, must: false, area: .business)
             }
             for p in partners where p.kind == .active {
                 guard let id = p.id else { continue }
                 if let due = p.putDueDay {
                     add("partner-out-\(id)", .store, .open(.business, button: "Open"), title: "\(p.label) wants out · \(money(partnerBuyoutCost(p)))",
                         detail: "Buy the partner out. On the last day the business account pays it. If it cannot, the amount goes to collections.",
-                        lastDay: due, must: true)
+                        lastDay: due, must: true, area: .business)
                 } else if let a = p.ask {
                     if a.acceptedDay == nil {
                         add("partner-ask-\(id)", .store, .open(.business, button: "Open"), title: "\(p.label) asks: \(a.kind.text)",
-                            detail: "Accept or decline. A no costs 15 trust. With no answer, trust falls 20.", lastDay: a.lastDay, must: true)
+                            detail: "Accept or decline. A no costs 15 trust. With no answer, trust falls 20.", lastDay: a.lastDay, must: true, area: .business)
                     } else if a.doneDay == nil, let due = a.dueDay {
                         add("partner-work-\(id)", .store, .open(.business, button: "Open"), title: "For \(p.label): \(a.kind.text)",
-                            detail: "You said yes. If it is not done on the last day, trust falls 10.", lastDay: due, must: false)
+                            detail: "You said yes. If it is not done on the last day, trust falls 10.", lastDay: due, must: false, area: .business)
                     }
                 }
             }
@@ -421,10 +436,19 @@ extension GameStore {
 
         // Listings that end within 2 days. One row for each end day and tab.
         // The key is the end day and the tab, so each row opens the tab that holds its items.
-        for (key, count) in listingGroups.sorted(by: { ($0.key.last, $0.key.tab.rawValue) < ($1.key.last, $1.key.tab.rawValue) }) {
-            add("listings-\(key.last)-\(key.tab.rawValue)", .listings, .open(.inventoryFiltered(key.tab, .listed), button: "Open"),
-                title: "\(count) listing\(count == 1 ? "" : "s") end", detail: "With no sale, the item comes back to Inventory.",
-                lastDay: key.last, must: false)
+        for (key, count) in listingGroups.sorted(by: { ($0.key.last, $0.key.tab.rawValue, $0.key.kind.rawValue) < ($1.key.last, $1.key.tab.rawValue, $1.key.kind.rawValue) }) {
+            let s = count == 1 ? "" : "s"
+            switch key.kind {
+            case .listed:
+                add("listings-\(key.last)-\(key.tab.rawValue)", .listings, .open(.inventoryFiltered(key.tab, .listed), button: "Open"),
+                    title: "\(count) listing\(s) end", detail: "With no sale, the item comes back to Inventory.", lastDay: key.last, must: false)
+            case .online:
+                add("online-\(key.last)-\(key.tab.rawValue)", .listings, .open(.inventoryFiltered(key.tab, .all), button: "Open"),
+                    title: "\(count) online listing\(s) end", detail: "With no sale, the item stays where it is.", lastDay: key.last, must: false)
+            case .keep:
+                add("keep-\(key.last)-\(key.tab.rawValue)", .listings, .open(.inventoryFiltered(key.tab, .all), button: "Open"),
+                    title: "\(count) keep tag\(s) end", detail: "When the tag ends, the item is for sale again.", lastDay: key.last, must: false)
+            }
         }
         for lot in data.lots {
             let last = lot.dayListed + Balance.listingDays - 1
@@ -457,7 +481,11 @@ extension GameStore {
             if let last = item.lastDay, last <= data.day { s.endsToday = true }
             if let area = item.area {
                 s.store += 1
-                if area == .today { s.storeToday += 1 } else { s.storeBuying += 1 }
+                switch area {
+                case .today: s.storeToday += 1
+                case .buying: s.storeBuying += 1
+                case .business: s.storeBusiness += 1
+                }
             }
         }
         return s

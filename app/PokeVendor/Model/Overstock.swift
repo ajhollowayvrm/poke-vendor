@@ -104,7 +104,7 @@ extension GameStore {
            data.cardStore?.business?.liquidatorOffer == nil, data.cardStore?.business?.liquidatorPay == nil {
             let quote = liquidatorQuote(.all)
             if quote.market >= Balance.liquidatorMinMarket {
-                let offer = LiquidatorOffer(lastDay: today + Balance.liquidatorOfferDays - 1, marketAtOffer: quote.market)
+                let offer = LiquidatorOffer(lastDay: today + Balance.liquidatorOfferDays, marketAtOffer: quote.market)
                 updateBusiness { $0.liquidatorOffer = offer }
                 lines.append("A liquidator offers to buy your dead stock, worth \(money(quote.market)) at market. Answer by day \(offer.lastDay + 1).")
             }

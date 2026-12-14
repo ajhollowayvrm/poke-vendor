@@ -15,7 +15,9 @@ struct PlaceWorth {
 struct WorthParts {
     var cash = 0.0, savings = 0.0, stock = PlaceWorth(), collection = 0.0, ownedToYou = 0.0, vehicles = 0.0
     var debt = 0.0, incomeTax = 0.0, salesTax = 0.0, psa = 0.0, plug = 0.0
-    var personalOwe: Double { debt + incomeTax + salesTax + psa + plug }
+    /// With no business account, the distributor bills and the shop tabs are the player's own debts.
+    var ownPayables = 0.0, ownTabs = 0.0
+    var personalOwe: Double { debt + incomeTax + salesTax + psa + plug + ownPayables + ownTabs }
     var personal: Double { cash + savings + stock.personal + collection + ownedToYou + vehicles - personalOwe }
 
     var account = 0.0, leaseDeposit = 0.0, receivable = 0.0
@@ -71,13 +73,18 @@ extension GameStore {
         p.plug = plugFrontOwed
         p.account = businessCash
         p.leaseDeposit = leaseDepositHeld
-        p.payables = payablesTotal
+        if hasBusinessAccount {
+            p.payables = payablesTotal
+            p.tabs = shopTabsOwed
+        } else {
+            p.ownPayables = payablesTotal
+            p.ownTabs = shopTabsOwed
+        }
         p.credit = storeCreditOwed
         p.storeSalesTax = storeTax
         p.deposits = counterDepositsOwed
         p.loans = businessLoansOwed
         p.rent = deferredRentOwed
-        p.tabs = shopTabsOwed
         p.payouts = consignPayoutsOwed
         p.partners = partnersOwed
         return p
@@ -160,6 +167,8 @@ struct PersonalMoneyCard: View {
         if p.incomeTax + p.salesTax >= 0.01 { oweParts.append("Taxes \(shortMoney(p.incomeTax + p.salesTax))") }
         if p.psa >= 0.01 { oweParts.append("PSA \(shortMoney(p.psa))") }
         if p.plug >= 0.01 { oweParts.append("Plug \(shortMoney(p.plug))") }
+        if p.ownPayables >= 0.01 { oweParts.append("Distributor \(shortMoney(p.ownPayables))") }
+        if p.ownTabs >= 0.01 { oweParts.append("Shop tabs \(shortMoney(p.ownTabs))") }
         return MoneyCard(title: store.hasBusinessAccount ? "YOUR NET WORTH" : "NET WORTH", total: p.personal,
                          change: store.hasBusinessAccount ? nil : store.data.lastReport?.worthChange, rows: [
             .init(title: "Cash", detail: "Checking", value: p.cash, route: .bank),

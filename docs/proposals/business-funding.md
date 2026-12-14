@@ -1367,6 +1367,34 @@ Two code reviews of phases 11 to 15 found defects. These are the fixes. Test: `f
   no owner flag for an item at home. A draw for every tab buy would be wrong, and a limit to store items would end the tab.
   The question stays open for AJ.
 
+### Seam review fixes (2026-12-13)
+
+Test: `seamFixes` in `Hub/GameTests.swift`.
+
+- **The rent comes before more payments.** The distributor autopay (`ladderEndDay`, after the day moves), the forced buyout of a
+  partner who wants out (`partnersEndDay`), and the short-delivery penalty (`contractsEndDay`) now use `bizAffordBeforeRent`.
+  The review said that the penalty checks `bizAfford`. It did not: it posted with no check. A penalty that the account
+  cannot pay beside the rent now goes to collections, as a buyout does. A late bill only costs a credit hold on day 8, so
+  the rent wins.
+- **The Inbox follows the End Day order.** A loan payment, the advance gap, a distributor bill, a collector payout, and a
+  shop tab read the account less `rentHeldAtEndDay()`. The loans and the advance run after `storeRentDue` (in `debtEndDay`),
+  so the rent is out of the account before they run. A row that will miss says so and is a must-answer.
+- **Hot product on the delivery day.** The Inbox row and `ContractsView` read `contractHotQuestion`, which reads the market now
+  and `hotAsk`. The player answers Deliver or Break before the End Day that delivers.
+- **Badges.** A row that the player answers on the Business screen has the area `.business`: the supply contract rows,
+  the overstock offer, and the partner rows. It does not badge a store tab. The Business row of the Today tab shows the
+  count (`InboxSummary.storeBusiness`), and the Today tab badge adds it.
+- **Offers from an End Day.** An End Day runs before the day moves, so an offer that it makes starts tomorrow. The
+  collector offer, the contract offer, the overstock offer, and the new bulk offer after the last pickup give their full
+  7 days (`startDay` on `makeCollectorOffer` and `makeContractOffer`).
+- **The binder.** A kept copy fills a slot only when no other copy can (`binderSpares` sorts it last, and `binderBlock`
+  refuses it when another copy exists).
+- **A seizure is a sale.** `seizeCollateral` books a sale at the seizure value and a settlement of the same amount, on the
+  account that owns the stock (the business account with a store, else the player's account). The cash does not move, as
+  in a pawn forfeit. Income tax counts the sale.
+- **The Inbox** lists the online listings (`onlineListing`) of items in the store, the back room, and the storage unit that
+  end within 2 days, and the keep tags that end within 2 days.
+
 ### Screenshots (phases 11 to 15)
 
 The walker rows are `state-funding-secondary-steps`, `state-funding-secondary-terms`, `state-funding-secondary-inbox`, `state-funding-tab-box`, `state-funding-tab-late`, `state-funding-tab-inbox`, `state-funding-collector-offer`, `state-funding-collector-lot`,
