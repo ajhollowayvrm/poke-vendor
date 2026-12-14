@@ -150,7 +150,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `sheet-ShowFloorStage-76` | GradingBoothSheet | `Show/ShowFloorStage.swift:76` | Call site sheet. | `-uifx rich -uishow floor; tap:~PSA grading booth` |
 | `sheet-ShowGoodsRows-68` | GoodsDetailSheet | `Show/ShowGoodsRows.swift:68` | Call site sheet. Same screen as `sheet-GoodsDetailSheet-225`. | `-uifx rich -uishow vendor carddetail. Same screen as `sheet-GoodsDetailSheet-225`.` |
 | `sheet-ShowSetupStage-112` | tableOptionsSheet | `Show/ShowSetupStage.swift:112` | Call site sheet. | `-uifx rich -uishow setup; tap:~Table options` |
-| `sheet-ShowTableStage-402` | PackageOfferSheet | `Show/ShowTableStage.swift:402` | Call site sheet. | `-uifx store -uishow package; tap:Offer trade + cash` |
+| `sheet-ShowTableStage-404` | PackageOfferSheet | `Show/ShowTableStage.swift:404` | Call site sheet. | `-uifx store -uishow package; tap:Offer trade + cash` |
 | `sheet-ShowVendorStage-172` | VendorTradeSheet | `Show/ShowVendorStage.swift:172` | Call site sheet. | `-uifx rich -uishow vendor tradesheet` |
 | `sheet-ShowVendorStage-173` | VendorSellSheet | `Show/ShowVendorStage.swift:173` | Call site sheet. | `-uifx rich -uishow vendor; tap:~Sell to` |
 | `sheet-CalloutViews-86` | CalloutReplySheet | `Social/CalloutViews.swift:86` | Call site sheet. | `-uifx rich -uisheet calloutReply` |
@@ -262,7 +262,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `state-show-stash-rows` | Show day, seller stash rows | `Show/StashPanel.swift:38` | A seller's stash rows: set, condition, PSA 10 price, and a picture that opens the card | `-uifx rich -uishow stash; swipeup:1` |
 | `state-show-trade-binder-card` | Show day, a binder card opened | `Show/GoodsDetailSheet.swift:234` | The sheet of one card in a trader's binder: big image, condition, PSA 10 price | `-uifx rich -uishow trade; swipeup:1, tapat:0.19,0.454` |
 | `state-keep-card` | Card detail, kept for a contact | `Inventory/KeepMenu.swift:6` | A raw card kept for a contact: the Keep control shows who, and Sell is off | `-uifx rich -uiroute keptcard` |
-| `state-show-keep-buyer` | Show day, buyer asks for a grade candidate | `Show/ShowTableStage.swift:358` | A buyer for a raw card with a big PSA 10 price: the orange warning, Keep for grading, and Keep | `-uifx rich -uishow keepbuy` |
+| `state-show-keep-buyer` | Show day, buyer asks for a grade candidate | `Show/ShowTableStage.swift:360` | A buyer for a raw card with a big PSA 10 price: the orange warning, Keep for grading, and Keep | `-uifx rich -uishow keepbuy` |
 | `state-store-leave` | Leave a store, then Go | `Hub/GoView.swift:6` | A game shop, then Leave: Go from the store | `-run; tap:~Leave, wait:3` |
 | `state-shop-ties` | Game shop, Shop to shop | `Buy/ShopTiesViews.swift:4` | A store, the Castle at Friend with referrals, the player at the Castle | `-uifx store -uistate shopties -uiroute shop:castle; swipeup` |
 | `state-back-room` | Back room, items moved in | `Hub/BackRoomView.swift:5` | A store with the back room shelving, the player at the store, items in the back room | `-uifx store -uistate backroomstock -uiroute backroom` |

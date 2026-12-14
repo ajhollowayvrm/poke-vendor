@@ -2908,11 +2908,11 @@
   "expect": "~HELPER"
  },
  {
-  "id": "sheet-ShowTableStage-402",
+  "id": "sheet-ShowTableStage-404",
   "group": "sheet",
   "kind": "sheet",
   "name": "PackageOfferSheet",
-  "src": "Show/ShowTableStage.swift:402",
+  "src": "Show/ShowTableStage.swift:404",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -3620,7 +3620,7 @@
   "group": "state",
   "kind": "state",
   "name": "Show day, buyer asks for a grade candidate",
-  "src": "Show/ShowTableStage.swift:358",
+  "src": "Show/ShowTableStage.swift:360",
   "state": "A buyer for a raw card with a big PSA 10 price: the orange warning, Keep for grading, and Keep",
   "launch": [
    "-uifx",
