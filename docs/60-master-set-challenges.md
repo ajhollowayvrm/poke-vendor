@@ -73,3 +73,86 @@ by itself, and a regular rip can offer to do the same.
 run at once, the record sheet lists only counting products, a challenge rip fills empty slots and leaves duplicates out,
 the regular "Add N" moves only empty-slot cards, and an old save with a Pokémon challenge gets a binder with the same
 progress.
+
+## Theme binders
+
+Built 2026-12-13. AJ said on 2026-12-13: "2 master sets I want to do that aren't represented is 1) all of the team ups that
+exist and 2) all of the mega attack rares. How can we show that in game." AJ explained: "The mega attack rares are like the
+Scrafty, Gengar, Gardevoir, Lucario from Ascended Heroes that have the Japanese text of the attack on their front." AJ then
+said to build it, and to leave out the 2019 World Championship deck cards.
+
+A theme binder is a master set across sets. A rule picks the prints from all set files and from the promos of products.
+It is a third binder kind, `BinderRef.theme(key)`, and it uses the code of the Pokémon binder. Nothing was copied: the slots,
+the fill, the progress, the value, the tag, the completion reward, and the challenge take the new case.
+
+### The two rules (`BinderTheme`, `Model/ThemeBinders.swift`)
+
+| Theme | Rule | Slots |
+| --- | --- | --- |
+| TAG TEAM GX | The name holds " & " and ends in "GX" ("Pikachu & Zekrom GX" in a set, "Pikachu & Zekrom-GX" in a product) | 120 |
+| Mega Attack Rare | The print has the rarity "Mega Attack Rare", or it is a product promo MEP 023, MEP 032, or MEP 033 | 10 |
+
+- A slot is one print. A full art and an alternate art are separate slots. There is no rarity floor and no promos switch.
+- Each theme lists the sets that can hold its prints (`BinderTheme.sets`). The test `themeBinders` reads every set file and
+  fails when a set that the list does not name has a print of the theme.
+- **TAG TEAM GX, 120 slots:** 103 set prints (Team Up 20, Unbroken Bonds 26, Unified Minds 24, Cosmic Eclipse 29, Hidden Fates
+  3, 30th Celebration 1), 16 SM Black Star promos (SM166, SM167, SM168, SM169, SM191, SM192, SM193, SM201, SM210, SM217,
+  SM229, SM230, SM240, SM241, SM247, SM248), and 143a/236 Togepi & Cleffa & Igglybuff-GX.
+- **Mega Attack Rare, 10 slots:** Ascended Heroes 265 to 271 (Mega Froslass, Eelektross, Diancie, Hawlucha, Gengar, Scrafty,
+  Dragonite), MEP 023 Mega Charizard X ex, MEP 032 Mega Gardevoir ex, and MEP 033 Mega Lucario ex.
+- **Left out:** the 6 prints of the 2019 World Championship decks (AJ), the Jumbo (oversize) promos (memory
+  `feedback_no_oversize_cards`), and the Japanese-only Mega Attack Rare cards.
+
+### The save and the cards
+
+- `GameData.themeBinders` and `GameData.completedThemeBinders` are Optional. `OwnedCard.themeBinder` and
+  `ShortSeries.themeBinder` are Optional. An old save has none of them and loads.
+- `inMasterSet` is true for a card in a theme binder. A card leaves its theme binder when it goes to the PC or the
+  display case (`OwnedCard.binderRef` names its Pokémon or theme binder).
+- The first completion pays reputation and followers, once, as a Pokémon binder does.
+
+### In the game
+
+- **Start.** Inventory, Collection, Sets: the button "New theme" beside "New set" and "New Pokémon" (`StartThemeBinderSheet`).
+- **The binder.** `PokemonBinderView(ref:)` shows both kinds. The note under the bar tells the rule of the theme.
+- **The fill.** `masterFillPlans`, `applyFill`, and the "Add N" offer take the theme binder. A pack of a set in
+  `BinderTheme.sets` counts for a challenge rip.
+- **The tag.** `masterSetNeeds` adds the missing slots of each started theme under the key `theme:<name>`.
+  `GameStore.needed` reads them, so the "Master set" tag shows at shows, in stashes, and in buys. The rip screen marks a
+  pulled card that a theme binder needs.
+- **The challenge.** A challenge on a theme binder is a slot challenge, as the Pokémon challenge is (`ShortSeries.isSlotSet`,
+  `slotSetFits`). It has no rarity floor and no wheel mode. Pulls only works. The finale is the full binder.
+
+### The relabel of Ascended Heroes 265 to 271
+
+- The set file said "Ultra Rare". The pack odds already name the outcome "Mega Attack Rare" (7 prints, 0.0345 of a pack, in
+  the Rare slot), so the odds do not change. The pack slots hold print indexes, so no pack code reads the rarity string.
+- `tools/export/rip_set.py` has `RELABEL`: it changes only the label of the print. The odds still match on the card list
+  rarity. A price refresh keeps the label. `fill_graded.py` puts the label in the "ultra" bucket, as before.
+- The places that read the rarity string and now take "Mega Attack Rare": `Rip/CardFinish.swift` (same finish as Ultra Rare),
+  `Model/RipCard.swift` (`hitTier`: medium), `Model/SetData.swift` (`rarityCodes`: "MAR"). The Pokédex ladder
+  (`tools/pokedex/build_dex.py`) holds neither label, so a rarity floor does not change.
+
+### The two missing cards
+
+- `tools/export/extra_promos.json` holds them with real prices. `tools/export/add_extra_promos.py` adds them to
+  `catalog.json`, and `fill_graded.py --new` fills the other grades. Run both after `catalog.py` and `fill_graded.py`.
+- **143a/236** is a promo in the Small But Mighty Premium Collection (226128). The player opens the product to get it.
+- **MEP 023** is a promo in the Mega Charizard X ex Ultra Premium Collection (654213, new in the catalog). The pack mix names
+  16 of 18 packs. The product names the 16 as `known` and draws 2 packs from Phantasmal Flames and Mega Evolution
+  (`mixGuess`). MEP 024 Oricorio ex is not in the product: it has no price data.
+- The script marks MEP 023, 032, and 033 as full art (`catalog.py`, `FULL_ART_PROMOS`).
+
+### Tests and screens
+
+- `themeBinders` in `Hub/GameTests.swift`: the slot counts, the sets lists, a rip that fills an empty slot, the tag, a
+  challenge, stop, an old save, and the Ascended Heroes odds (0.0345 of a pack, 20,000 packs, the finish and the code).
+- The Charizard promo count in the sizes test went from 25 to 26: MEP 023 is a Charizard slot.
+- Walker recipes: `route-themeBinder`, `state-theme-list`, `state-theme-fill-review`, and the sheet of "New theme". The
+  fixture is `-uifx themes`.
+
+### As built
+
+Built as planned. One code path serves the Pokémon binder and the theme binder (`binderCards`, `binderSpares`,
+`addToBinder`, `stopBinder`, `binderProgress`). A challenge on a theme binder has no wheel mode: the wheel needs a Pokémon or
+a set. The Mega Charizard X ex Ultra Premium Collection has a guessed mix for 2 packs.

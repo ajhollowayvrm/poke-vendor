@@ -102,7 +102,7 @@ extension CardFinish {
         case "Double rare":
             // A plain ex is smooth. A Mega ex is etched. (A Tera ex is etched too; the data has no Tera flag.)
             f.kind = name.hasPrefix("Mega ") ? .etched : .smooth; f.cover = .whole
-        case "Ultra Rare":
+        case "Ultra Rare", "Mega Attack Rare":
             f.cover = .whole
             if name.contains("BREAK") {
                 f.kind = .breakGold

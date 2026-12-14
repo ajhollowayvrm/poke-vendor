@@ -44,6 +44,7 @@ enum AppRoute: Hashable {
     case vending
     case masterSet(String)
     case pokemonBinder(Int)
+    case themeBinder(String)
     case shipQueue
     case callouts
     case auctions
@@ -330,7 +331,8 @@ private func destination(_ route: AppRoute) -> some View {
         case .sealed(let id): SealedDetailView(id: id)
         case .bulk(let id): BulkDetailView(id: id)
         case .masterSet(let slug): MasterSetDetailView(slug: slug)
-        case .pokemonBinder(let dex): PokemonBinderView(dex: dex)
+        case .pokemonBinder(let dex): PokemonBinderView(ref: .pokemon(dex))
+        case .themeBinder(let key): PokemonBinderView(ref: .theme(key))
         case .calendar: CalendarView()
         case .show(let id): ShowDetailView(id: id)
         case .contacts: ContactsView()

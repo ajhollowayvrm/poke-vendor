@@ -146,11 +146,17 @@ struct ShortSeries: Codable, Identifiable, Hashable {
     var dexPokemon: Int?
     var slotGot: [String: Bool]?
     var slotNew: [String]?
+    /// Theme master set challenge: the theme key (Model/ThemeBinders.swift). It uses `slotGot` and `slotNew` as a Pokémon master
+    /// set does. Optional, so old saves still load.
+    var themeBinder: String?
     /// Wheel mode: the spin of the day (Model/WheelChallenge.swift). Optional, so old saves still load.
     var spin: WheelSpin?
     /// The giveaway pile: the pulled cards that matched the rules but filled no slot (Model/GiveawayPile.swift). Optional,
     /// so old saves still load.
     var pile: [UUID]?
+
+    /// A master set challenge that records slots by key: a Pokémon master set or a theme master set.
+    var isSlotSet: Bool { dexPokemon != nil || themeBinder != nil }
 
     /// The last day of a P&L challenge.
     var lastDay: Int { startDay + dayLimit - 1 }
@@ -159,6 +165,7 @@ struct ShortSeries: Codable, Identifiable, Hashable {
     var binder: BinderRef? {
         guard format == .masterSet else { return nil }
         if let dexPokemon { return .pokemon(dexPokemon) }
+        if let themeBinder { return .theme(themeBinder) }
         return setSlug.map { .set($0) }
     }
 }
@@ -327,7 +334,7 @@ extension GameStore {
 
     /// The master set chase's finale is ready when the set is complete under the rules, or the Pokémon master set is.
     func masterSetFinaleReady(_ s: ShortSeries) -> Bool {
-        if s.dexPokemon != nil { return pokemonSetFinaleReady(s) }
+        if s.isSlotSet { return pokemonSetFinaleReady(s) }
         return s.setSlug.map { chaseProgress(s, slug: $0).complete } ?? false
     }
 
@@ -336,7 +343,7 @@ extension GameStore {
     @discardableResult
     func postMasterSetEpisode(seriesID: UUID? = nil, sponsored: Bool = false, rip: RipEpisode? = nil) -> SocialPost? {
         guard let s = seriesID.flatMap(series(id:)) ?? masterSetChallenges.first, s.format == .masterSet else { return nil }
-        if s.dexPokemon != nil { return postPokemonSetEpisode(seriesID: s.id, sponsored: sponsored, rip: rip) }
+        if s.isSlotSet { return postPokemonSetEpisode(seriesID: s.id, sponsored: sponsored, rip: rip) }
         guard let slug = s.setSlug, let si = data.shorts.series.firstIndex(where: { $0.id == s.id }), finaleWait(s) == nil else { return nil }
         let finale = masterSetFinaleReady(s)
         let p = chaseProgress(s, slug: slug)

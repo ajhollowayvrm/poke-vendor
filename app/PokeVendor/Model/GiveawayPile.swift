@@ -56,7 +56,7 @@ extension GameStore {
         var slotGot: [UUID: [String: Bool]] = [:]
         var held: [UUID: Set<String>] = [:]
         for s in setSeriesList {
-            if s.dexPokemon != nil {
+            if s.isSlotSet {
                 slotGot[s.id] = s.slotGot ?? [:]
             } else if let slug = s.setSlug {
                 var keys: Set<String> = []
@@ -84,8 +84,8 @@ extension GameStore {
                 }
             }
             for s in setSeriesList where s.challengeRules.counts(print) {
-                if let target = s.dexPokemon {
-                    if Pokedex.dex(for: print.name).contains(target) {
+                if s.isSlotSet {
+                    if slotSetFits(s, print) {
                         owner = owner ?? s.id
                         let key = Self.pokemonSlotKey(print, slug: card.setSlug)
                         if slotGot[s.id]?[key] == nil {

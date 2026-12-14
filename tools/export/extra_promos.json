@@ -1,0 +1,165 @@
+{
+ "_note": "Cards that the catalog tools miss. tools/export/add_extra_promos.py adds them to catalog.json. Then run fill_graded.py --new. Every price here is real. Sources: docs/60-master-set-challenges.md, section Theme binders.",
+ "products": [
+  {
+   "id": "654213",
+   "name": "Mega Charizard X ex Ultra Premium Collection",
+   "kind": "Collection",
+   "packs": 18,
+   "inPrint": true,
+   "mix": [
+    {
+     "slug": "phantasmal-flames",
+     "packs": 5
+    },
+    {
+     "slug": "mega-evolution",
+     "packs": 5
+    },
+    {
+     "slug": "destined-rivals",
+     "packs": 4
+    },
+    {
+     "slug": "journey-together",
+     "packs": 4
+    }
+   ],
+   "pickOnePromo": false,
+   "market": 220.41,
+   "msrp": 39.99,
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/654213_in_800x800.jpg",
+   "mixGuess": true,
+   "known": [
+    {
+     "slug": "phantasmal-flames",
+     "packs": 4
+    },
+    {
+     "slug": "mega-evolution",
+     "packs": 4
+    },
+    {
+     "slug": "destined-rivals",
+     "packs": 4
+    },
+    {
+     "slug": "journey-together",
+     "packs": 4
+    }
+   ],
+   "pools": [
+    {
+     "packs": 2,
+     "slugs": [
+      "phantasmal-flames",
+      "mega-evolution"
+     ]
+    }
+   ],
+   "promos": []
+  }
+ ],
+ "promos": [
+  {
+   "product": "654213",
+   "card": {
+    "name": "Mega Charizard X ex",
+    "num": "MEP 023",
+    "setName": "Mega Evolution Black Star Promos",
+    "rarity": "Promo",
+    "variant": "Holo",
+    "market": 21.7,
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/659612_in_800x800.jpg",
+    "fullArt": true,
+    "graded": {
+     "psa10": 128.5,
+     "psa9": 39.99,
+     "psa8": 27.68,
+     "psa7": 18.61,
+     "psa6": 23.5,
+     "psa5": 46,
+     "psa4": 24.24,
+     "psa3": 53.55,
+     "psa2": 102.5,
+     "psa1": 116.66,
+     "cgc10": 53.5,
+     "cgc9_5": 27.2,
+     "cgc9": 22.85,
+     "cgc8_5": 20.2,
+     "cgc8": 16.95,
+     "cgc7_5": 24,
+     "cgc7": 24.6,
+     "cgc6_5": 24.6,
+     "cgc6": 27.59,
+     "cgc5_5": 25.8,
+     "cgc5": 28.8,
+     "bgs10": 296,
+     "bgs9_5": 91.38,
+     "bgs9": 41,
+     "bgs8_5": 18.5,
+     "bgs8": 20,
+     "bgs7_5": 29.74,
+     "bgs7": 33,
+     "bgs4_5": 45
+    },
+    "gradedSales": {
+     "psa10": 3862,
+     "psa9": 2479,
+     "psa8": 488,
+     "psa7": 28,
+     "psa6": 20,
+     "psa5": 5,
+     "psa4": 10,
+     "psa3": 2,
+     "psa2": 1,
+     "psa1": 3,
+     "cgc10": 1839,
+     "cgc9_5": 239,
+     "cgc9": 488,
+     "cgc8_5": 191,
+     "cgc8": 86,
+     "cgc7_5": 9,
+     "cgc7": 4,
+     "cgc6_5": 2,
+     "cgc6": 2,
+     "cgc5_5": 2,
+     "cgc5": 2,
+     "bgs10": 38,
+     "bgs9_5": 77,
+     "bgs9": 78,
+     "bgs8_5": 20,
+     "bgs8": 4,
+     "bgs7_5": 1,
+     "bgs7": 1,
+     "bgs4_5": 1
+    }
+   }
+  },
+  {
+   "product": "226128",
+   "card": {
+    "name": "Togepi & Cleffa & Igglybuff-GX",
+    "num": "143a/236",
+    "setName": "Cosmic Eclipse",
+    "rarity": "Promo",
+    "variant": "Holo",
+    "market": 293.54,
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/226129_in_800x800.jpg",
+    "fullArt": false,
+    "graded": {
+     "psa10": 646.14,
+     "psa9": 267.53,
+     "psa8": 252.4,
+     "cgc10": 499.99
+    },
+    "gradedSales": {
+     "psa10": 30,
+     "psa9": 30,
+     "psa8": 30,
+     "cgc10": 30
+    }
+   }
+  }
+ ]
+}

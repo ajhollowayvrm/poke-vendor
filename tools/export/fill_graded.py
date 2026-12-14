@@ -7,6 +7,8 @@ It stops when a file already has estimates, because the files no longer hold the
 
     fill_graded.py --gap      count the missing values (run it before a fill)
     fill_graded.py            fit the ratios and write the filled files
+    fill_graded.py --new      fill only the new promos that tools/export/add_extra_promos.py added (they hold `gradedSales`
+                              and no `gradedReal`). The fit reads the real prices of every print. It writes catalog.json only.
     fill_graded.py --check    verify the files (no null, no missing raw price, every ladder rises, every 10 above its 9)
     fill_graded.py --report   print the fitted ratios as Markdown tables (writes nothing)
 
@@ -120,7 +122,7 @@ def rarity_bucket(rarity):
         return "rare"
     if any(w in r for w in ("secret", "hyper", "illustration", "black white")):
         return "chase"
-    if any(w in r for w in ("ultra", "double", "holo rare v", "ace spec", "radiant", "amazing", "shiny", "full art")):
+    if any(w in r for w in ("ultra", "mega attack", "double", "holo rare v", "ace spec", "radiant", "amazing", "shiny", "full art")):
         return "ultra"
     if "holo" in r or any(w in r for w in ("lv.x", "prime", "classic", "legend")):
         return "holo"
@@ -708,6 +710,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--gap", action="store_true")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--new", action="store_true")
     ap.add_argument("--report", action="store_true")
     args = ap.parse_args()
     files, items = load()
@@ -715,6 +718,17 @@ def main():
         gap(items)
         return 0
     if args.check:
+        return check(items)
+    if args.new:
+        new = [it for it in items if "gradedReal" not in it.p and "gradedSales" in it.p]
+        if not new:
+            print("No new promo to fill.")
+            return 0
+        drop_tens_below_raw(new)
+        stats = fill(new, Fit(items))
+        with open(CATALOG, "w") as f:
+            f.write(compact(json.dumps(files[CATALOG], ensure_ascii=False, indent=1)))
+        print(f"filled {len(new)} new promos: " + ", ".join(f"{k}: {v}" for k, v in stats.items()))
         return check(items)
     if any("gradedReal" in it.p for it in items):
         print("The files already hold estimates. Run tools/export/rip_set.py and tools/export/catalog.py first.")

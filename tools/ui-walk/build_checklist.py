@@ -76,6 +76,7 @@ add("route-walletStore", "route", "route", "walletStore", NAV, "case .walletStor
     ["-uifx", "store", "-uistate", "nowages", "-uiroute", "walletStore"])
 route("masterSet", "", "case .masterSet", "Rich save with a started master set")
 route("pokemonBinder", "", "case .pokemonBinder", "Series save with a Pokémon binder", fx="series")
+route("themeBinder", "", "case .themeBinder", "Themes save with the TAG TEAM GX binder", fx="themes")
 route("card", "", "case .card(let id)", "Rich save, a raw card")
 route("slab", "", "case .card(let id)", "Rich save, a slab")
 route("sealed", "", "case .sealed(let id)", "Rich save, a sealed item")
@@ -166,6 +167,7 @@ RECIPES = [
     ("Inventory/InventoryView.swift", "$confirmProtect", dict(launch=R + ["card"], steps=["tap:Protect"])),
     ("Inventory/CollectionViews.swift", "$picking", sheet("startMasterSet")),
     ("Inventory/CollectionViews.swift", "$pickingPokemon", sheet("startPokemonBinder", "series")),
+    ("Inventory/CollectionViews.swift", "$pickingTheme", sheet("startThemeBinder", "themes")),
     ("Inventory/PokemonBinderViews.swift", "$confirmStop", dict(launch=["-uifx", "series", "-uiroute", "pokemonBinder"], steps=["swipeup:60", "tap:Stop this master set"], wait=5)),
     ("Rip/RipView.swift", "Palm the", dict(launch=["-uifx", "rich", "-uirip", "ship", "-sir", "-demo", "2"], steps=["wait:6", "tap:Palm it"], wait=8)),
     ("Stream/StreamView.swift", "$buyerCase", dict(launch=["-uifx", "rich", "-uistream", "ship"], steps=["tap:Rip for Jess"], wait=5)),
@@ -381,6 +383,10 @@ state("state-fill-review-start", "New to the master set, before the animation", 
       ["-uifx", "series", "-uisheet", "masterFill"], wait=3)
 state("state-fill-review-end", "New to the master set, after the animation", "Rip/MasterFillViews.swift", "fill:end", "Every card is in the binder",
       ["-uifx", "series", "-uisheet", "masterFill"], wait=12)
+state("state-theme-list", "Master sets list with the two theme binders", "Inventory/CollectionViews.swift", "ForEach(themes)",
+      "Themes save: both theme binders started", ["-uifx", "themes", "-uiroute", "collection"], steps=["tap:Sets"], wait=4)
+state("state-theme-fill-review", "New to the master set, a theme binder", "Rip/MasterFillViews.swift", "fill:theme", "Six TAG TEAM GX cards wait above the binder",
+      ["-uifx", "themes", "-uisheet", "themeFill"], wait=12)
 state("state-fill-challenge-summary", "Challenge rip summary with the review", "Rip/MasterFillViews.swift", "MasterFillBox", "A rip recorded for a master set challenge",
       ["-uifx", "series", "-uirip", "challenge"] + AR, wait=24)
 state("state-fill-offer", "Regular rip summary with Add N", "Rip/MasterFillViews.swift", "fill:offer", "A regular rip while a master set is started",
@@ -602,7 +608,7 @@ EXPECT = {
     "state-rip-etb": "~PROMO CARD", "state-rip-live": "LIVE",
     "state-car-vehicles": "*Range left today", "state-job-delivery-ebike": "~Your shift is by e-bike",
     "state-challenge-picker": "sheet:recordMasterSet", "state-fill-review-start": "fill:start", "state-fill-review-end": "fill:end",
-    "state-fill-challenge-summary": "~NEW TO THE MASTER SET", "state-fill-offer": "fill:offer",
+    "state-fill-challenge-summary": "~NEW TO THE MASTER SET", "state-fill-offer": "fill:offer", "state-theme-list": "~TAG TEAM GX master set",
     "state-show-table": "~show:table", "state-show-buy": "show:table|buy|-|-", "state-show-sell": "show:table|sell|-|-", "state-show-stash": "~THEIR STASH", "state-keep-card": "~Kept for", "state-show-keep-buyer": "~Grading candidate", "state-show-trade-binder": "~THEIR BINDER", "state-show-trade-binder-card": "~You own", "state-show-stash-rows": "~THEIR STASH", "state-show-setup": "~Stop at your storage unit", "state-shop-ties": "~Stock swap", "state-stock-from-storage": "~Items marked IN STORAGE", "state-back-room": "~Take home all",
     "state-show-trade": "show:table|trade|-|-", "state-show-coin": "*|coin|", "state-show-floor": "~show:floor",
     "state-show-vendor": "*|vendor", "state-show-summary": "~show:summary", "state-show-collection": "show:table|collection|-|-",
@@ -625,7 +631,7 @@ EXPECT.update({
     "sheet-CollectionBuyViews-108": "~Trade $", "sheet-CollectionBuyViews-333": "~Buy ", "sheet-GoodsDetailSheet-220": "Done",
     "sheet-ShowDayView-64": "~You paid", "sheet-ShowGoodsRows-68": "Done", "sheet-ShowVendorStage-172": "Their items",
     "sheet-ShowVendorStage-173": "Dealer quote", "sheet-ShortsViews-62": "Record & Rip", "dialog-ShortsViews-67": "~End ",
-    "sheet-StreamView-49": "Show a card", "sheet-StreamView-110": "~Rip all", "dialog-BuyViews-177": "Cancel", "dialog-PokemonBinderViews-84": "*One copy of each missing print",
+    "sheet-StreamView-49": "Show a card", "sheet-StreamView-110": "~Rip all", "dialog-BuyViews-177": "Cancel", "dialog-PokemonBinderViews-135": "*One copy of each missing print",
     "cover-StoreRunViews-239": "~rip:", "cover-ShowDayView-65": "~rip:", "cover-StreamView-74": "~rip:",
 })
 # A key that names no entry is stale: a line number in an ID moved. Fix the key.

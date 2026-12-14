@@ -56,6 +56,9 @@ PROMO_GROUPS = {
 # A full-art promo has art on the whole card. TCGCSV marks most of them with "(Full Art)" or "(Full Art Promo)" in the
 # product name. These promos have no mark, so they are listed here: (set name, number).
 FULL_ART_PROMOS = {
+    ("Mega Evolution Black Star Promos", "MEP 023"),
+    ("Mega Evolution Black Star Promos", "MEP 032"),
+    ("Mega Evolution Black Star Promos", "MEP 033"),
     ("Mega Evolution Black Star Promos", "MEP 107"),
     ("Mega Evolution Black Star Promos", "MEP 108"),
     ("Mega Evolution Black Star Promos", "MEP 109"),

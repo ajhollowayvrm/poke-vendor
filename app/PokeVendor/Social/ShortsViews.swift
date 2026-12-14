@@ -122,7 +122,7 @@ struct ShortsSection: View {
                     store.postPnLEpisode(sponsored: sponsored)
                 }
             case .masterSet:
-                if s.dexPokemon != nil {
+                if s.isSlotSet {
                     let size = store.pokemonSetSize(s)
                     let got = s.slotGot ?? [:]
                     let new = s.slotNew ?? []
@@ -376,7 +376,8 @@ struct StartSeriesSheet: View {
     /// binder (docs/60-master-set-challenges.md).
     private var binders: [BinderRef] { store.openBinders.filter { store.masterSetSeries(for: $0) == nil } }
     private var chaseRef: BinderRef? { chaseBinder.flatMap { binders.contains($0) ? $0 : nil } ?? binders.first }
-    private var chaseIsPokemon: Bool { if case .pokemon = chaseRef { true } else { false } }
+    private var chaseIsPokemon: Bool { if case .set = chaseRef { false } else { chaseRef != nil } }
+    private var chaseIsTheme: Bool { if case .theme = chaseRef { true } else { false } }
 
     private func binderLabel(_ ref: BinderRef) -> String {
         switch ref {
@@ -386,6 +387,9 @@ struct StartSeriesSheet: View {
         case .pokemon(let dex):
             let p = store.pokemonBinderProgress(dex)
             return "\(Pokedex.name(dex)) master set ·\u{00A0}\(p?.have ?? 0) of \(p?.total ?? 0)"
+        case .theme(let key):
+            let p = store.themeBinderProgress(key)
+            return "\(key) master set ·\u{00A0}\(p?.have ?? 0) of \(p?.total ?? 0)"
         }
     }
 
@@ -451,7 +455,7 @@ struct StartSeriesSheet: View {
                             Picker("Master set", selection: Binding(get: { chaseRef }, set: { chaseBinder = $0 })) {
                                 ForEach(binders, id: \.self) { Text(binderLabel($0)).tag(Optional($0)) }
                             }
-                            ChallengeRulesFields(rules: $rules, showsPromos: false, showsFloor: !chaseIsPokemon)
+                            ChallengeRulesFields(rules: $rules, showsPromos: false, showsFloor: !chaseIsPokemon, showsWheel: !chaseIsTheme)
                         }
                         if case .set(let slug) = chaseRef {
                             let total = MasterSet.slots(slug).count
@@ -459,7 +463,9 @@ struct StartSeriesSheet: View {
                             Text("\(count) slot\(count == 1 ? "" : "s") to fill\(count < total ? ", of \(total)" : "").").font(.caption)
                         }
                     } footer: {
-                        Text(chaseIsPokemon
+                        Text(chaseIsTheme
+                             ? "Get every card of one theme: each slot of its binder, from today on. Cards that fill a slot go into the binder. Pulled and bought cards both fill a slot, but a pulled card makes a stronger episode. The finale is the day every slot is full: a long video that reaches twice as far."
+                             : chaseIsPokemon
                              ? "Get every card of one Pokémon: each slot of its binder, from today on. The binder sets the rarity floor and the promos. Cards that fill a slot go into the binder. Pulled and bought cards both fill a slot, but a pulled card makes a stronger episode. The finale is the day every slot is full: a long video that reaches twice as far."
                              : "Post episodes on the binder. With a rarity floor, only the slots at or above it count. With pulls only, only cards that you pull from today on count. Pulled and bought cards both fill the binder, but a pulled card makes a stronger episode. The episode shows the packs of the set that you opened. A set close to done makes a better episode. The finale is the day the set is complete: a long video that reaches twice as far.")
                     }
@@ -497,6 +503,7 @@ struct StartSeriesSheet: View {
                         case .masterSet:
                             switch chaseRef {
                             case .pokemon(let dex): store.startPokemonMasterSet(dex, rules: rules, schedule: schedule)
+                            case .theme(let key): store.startThemeMasterSet(key, rules: rules, schedule: schedule)
                             case .set(let slug):
                                 var chaseRules = rules
                                 chaseRules.promos = false

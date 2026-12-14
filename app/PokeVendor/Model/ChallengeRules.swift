@@ -92,6 +92,12 @@ enum ProductPromos {
 
     static func slots(for dex: Int) -> [CardPrint] { byDex[dex] ?? [] }
 
+    /// Every promo print of the catalog, one for each name, number, and variant.
+    static let all: [CardPrint] = {
+        var seen: Set<String> = []
+        return SetLibrary.catalog.flatMap(\.promos).filter { seen.insert(key($0.name, $0.num, $0.variant)).inserted }.map(\.print)
+    }()
+
     /// The slot key of a promo in the Pokémon master set.
     static func slotKey(_ print: CardPrint) -> String { "promo|" + key(print.name, print.num, print.variant) }
 }
@@ -129,7 +135,7 @@ extension Pokedex {
 extension GameStore {
     /// The running Pokémon master set: the master set chase with a Pokémon as its goal.
     /// The first running Pokémon master set challenge. `masterSetSeries(for:)` finds the one on a binder.
-    func pokemonSetSeries() -> ShortSeries? { data.shorts.series.first { $0.format == .masterSet && $0.dexPokemon != nil } }
+    func pokemonSetSeries() -> ShortSeries? { data.shorts.series.first { $0.format == .masterSet && $0.isSlotSet } }
 
     /// Starts a challenge on a Pokémon binder that exists. It never makes a binder. The floor and the promos rule come from
     /// the binder, because the binder sets the slots. Pulls only and the wheel come from `rules`.
@@ -146,7 +152,23 @@ extension GameStore {
         beginSeries(s, schedule: schedule, log: "Started a series: the \(s.name). \(size) cards to get.")
     }
 
-    func pokemonSetSize(_ s: ShortSeries) -> Int { s.dexPokemon.map { Pokedex.slotCount($0, rules: s.challengeRules) } ?? 0 }
+    /// Starts a challenge on a theme binder that exists. The theme sets the slots, so the floor is any card and promos count.
+    /// A theme challenge has no wheel mode. Pulls only comes from `rules`.
+    func startThemeMasterSet(_ key: String, rules: ChallengeRules, schedule: SeriesSchedule = SeriesSchedule()) {
+        guard themeBinder(key) != nil, let theme = BinderTheme(rawValue: key) else { return }
+        var rules = rules
+        rules.floor = RarityFloor.any
+        rules.promos = true
+        rules.wheel = nil
+        var s = ShortSeries(format: .masterSet, name: "\(theme.rawValue) master set\(rules.suffix)", startDay: data.day)
+        s.themeBinder = key
+        s.rules = rules
+        beginSeries(s, schedule: schedule, log: "Started a series: the \(s.name). \(theme.slotCount) cards to get.")
+    }
+
+    func pokemonSetSize(_ s: ShortSeries) -> Int {
+        s.dexPokemon.map { Pokedex.slotCount($0, rules: s.challengeRules) } ?? s.themeBinder.flatMap(BinderTheme.init(rawValue:))?.slotCount ?? 0
+    }
 
     func pokemonSetFinaleReady(_ s: ShortSeries) -> Bool {
         let size = pokemonSetSize(s)
@@ -155,19 +177,25 @@ extension GameStore {
 
     /// Records the slots that the cards since the start fill. It runs at the same points as `registerPokedex`, which calls it.
     func registerPokemonSet() {
-        for i in data.shorts.series.indices where data.shorts.series[i].format == .masterSet && data.shorts.series[i].dexPokemon != nil {
+        for i in data.shorts.series.indices where data.shorts.series[i].format == .masterSet && data.shorts.series[i].isSlotSet {
             registerPokemonSet(at: i)
         }
     }
 
+    /// True when the print is a slot of the Pokémon or the theme of a master set challenge.
+    func slotSetFits(_ s: ShortSeries, _ print: CardPrint) -> Bool {
+        if let dex = s.dexPokemon { return Pokedex.dex(for: print.name).contains(dex) }
+        return s.themeBinder.flatMap(BinderTheme.init(rawValue:))?.fits(print) == true
+    }
+
     private func registerPokemonSet(at i: Int) {
-        guard let target = data.shorts.series[i].dexPokemon else { return }
         let s = data.shorts.series[i]
+        guard s.isSlotSet else { return }
         let rules = s.challengeRules
         var got = s.slotGot ?? [:]
         var new = s.slotNew ?? []
         forNewCards(since: s.startDay) { print, slug, pulled in
-            guard rules.counts(print), pulled || !rules.pullsOnly, Pokedex.dex(for: print.name).contains(target) else { return }
+            guard rules.counts(print), pulled || !rules.pullsOnly, slotSetFits(s, print) else { return }
             let key = ProductPromos.isPromo(print) ? ProductPromos.slotKey(print) : Pokedex.slotKey(print, slug: print.setSlug ?? slug)
             if got[key] == nil {
                 got[key] = pulled
@@ -186,7 +214,7 @@ extension GameStore {
     @discardableResult
     func postPokemonSetEpisode(seriesID: UUID? = nil, sponsored: Bool = false, rip: RipEpisode? = nil) -> SocialPost? {
         registerPokedex()
-        guard let s = seriesID.flatMap(series(id:)) ?? pokemonSetSeries(), s.dexPokemon != nil, let si = data.shorts.series.firstIndex(where: { $0.id == s.id }), finaleWait(s) == nil else { return nil }
+        guard let s = seriesID.flatMap(series(id:)) ?? pokemonSetSeries(), s.isSlotSet, let si = data.shorts.series.firstIndex(where: { $0.id == s.id }), finaleWait(s) == nil else { return nil }
         let size = pokemonSetSize(s)
         let finale = pokemonSetFinaleReady(s)
         let got = s.slotGot ?? [:]

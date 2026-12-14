@@ -198,6 +198,7 @@
 		76CC8A08745C4BCD5D0BF58F /* ruby-sapphire.json in Resources */ = {isa = PBXBuildFile; fileRef = D9887FEE4EB6935793366540 /* ruby-sapphire.json */; };
 		76DA8D89B34C2DE62DE99897 /* ascended-heroes.json in Resources */ = {isa = PBXBuildFile; fileRef = 3F83F25627755699228CC982 /* ascended-heroes.json */; };
 		774CD4953474CF3CCC7B771B /* FinanceViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA2FA35DDDFB87D7ABDF8394 /* FinanceViews.swift */; };
+		7791D0284C05EAC984619D93 /* ThemeBinders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68FADBE9B453467B9E5F5873 /* ThemeBinders.swift */; };
 		77F46089228046EF2432372E /* WholesaleViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3BCA4C74E6FDCE0E761604E /* WholesaleViews.swift */; };
 		78B92CCF91EC081E4F6E9F6A /* StoreEventsBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EFEFB53E1A625FF4E962C58 /* StoreEventsBox.swift */; };
 		78C4E6204714677A523BE367 /* ContactAsks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39F2DA3447E4171A7281BAED /* ContactAsks.swift */; };
@@ -630,6 +631,7 @@
 		6867FD072F0DC5CEAE46690F /* pitch-black.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "pitch-black.json"; sourceTree = "<group>"; };
 		687D38A7B84E86024E927A14 /* furious-fists.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "furious-fists.json"; sourceTree = "<group>"; };
 		689EB4A1DA309507FAA552BA /* Events.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Events.swift; sourceTree = "<group>"; };
+		68FADBE9B453467B9E5F5873 /* ThemeBinders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeBinders.swift; sourceTree = "<group>"; };
 		68FCBC7F28BF23865FDBB3A8 /* mcdonalds-collection-2022.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "mcdonalds-collection-2022.json"; sourceTree = "<group>"; };
 		693B97517632F808C60DEBC0 /* CardStoreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardStoreView.swift; sourceTree = "<group>"; };
 		6969144BAF6AC96AFF2A0101 /* delta-reign.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "delta-reign.json"; sourceTree = "<group>"; };
@@ -1292,6 +1294,7 @@
 				AC4BF885AF04D23ADF42634D /* StoreUpgrades.swift */,
 				20D2A072C747DEAB8413196A /* Supplies.swift */,
 				AB5F86050C95B7226F93873C /* Taxes.swift */,
+				68FADBE9B453467B9E5F5873 /* ThemeBinders.swift */,
 				A2FEE93EA960D45592596386 /* Travel.swift */,
 				3946D786540E6C06E3BB91E4 /* Upgrades.swift */,
 				53B97EA252ACDE6C80ABD01C /* Vehicles.swift */,
@@ -1971,6 +1974,7 @@
 				E3EB2628FB161B844BE56FE1 /* TableLayout.swift in Sources */,
 				3209FBD08DDC8BAF97DF52E0 /* TaxBox.swift in Sources */,
 				0995BCAC20317ADD99AB997E /* Taxes.swift in Sources */,
+				7791D0284C05EAC984619D93 /* ThemeBinders.swift in Sources */,
 				0C82F670681D63A54F1B9426 /* Travel.swift in Sources */,
 				0815C18571FE1A847CEA8F07 /* UIFixtures.swift in Sources */,
 				55DF9565657BEF05FD62398E /* UnboxView.swift in Sources */,

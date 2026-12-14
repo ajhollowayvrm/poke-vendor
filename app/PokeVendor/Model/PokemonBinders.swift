@@ -15,10 +15,11 @@ struct PokemonBinder: Codable, Hashable, Identifiable {
     var rules: ChallengeRules { ChallengeRules(floor: floor, promos: promos) }
 }
 
-/// One binder: a set binder (the slug) or a Pokémon binder (the Pokédex number).
+/// One binder: a set binder (the slug), a Pokémon binder (the Pokédex number), or a theme binder (the theme key).
 enum BinderRef: Hashable {
     case set(String)
     case pokemon(Int)
+    case theme(String)
 }
 
 struct PokemonBinderProgress: Identifiable {
@@ -122,78 +123,141 @@ extension GameStore {
         return true
     }
 
-    /// Stops a Pokémon binder. Its cards go back to the regular Inventory. A challenge on it ends.
-    func stopPokemonBinder(_ dex: Int) {
-        guard pokemonBinder(dex) != nil else { return }
+    func isPokemonBinderCompleted(_ dex: Int) -> Bool { data.completedPokemonBinders?[dex] != nil }
+
+    // MARK: Pokémon and theme binders, one code path
+
+    /// The rule of a started binder: true for a print that is a slot. Nil for a set binder or a binder that is not started.
+    private func slotFits(_ ref: BinderRef) -> ((CardPrint) -> Bool)? {
+        switch ref {
+        case .set: return nil
+        case .pokemon(let dex):
+            guard let binder = pokemonBinder(dex) else { return nil }
+            return { Self.pokemonBinderFits(binder, $0) }
+        case .theme(let key):
+            guard themeBinder(key) != nil, let theme = BinderTheme(rawValue: key) else { return nil }
+            return theme.fits
+        }
+    }
+
+    /// The cards in a Pokémon binder or a theme binder.
+    func binderCards(_ ref: BinderRef) -> [OwnedCard] {
+        switch ref {
+        case .set(let slug): masterSetCards(slug: slug)
+        case .pokemon(let dex): pokemonBinderCards(dex)
+        case .theme(let key): binderIndex.themeCards[key] ?? []
+        }
+    }
+
+    func isBinderCompleted(_ ref: BinderRef) -> Bool {
+        switch ref {
+        case .set(let slug): isMasterSetCompleted(slug)
+        case .pokemon(let dex): isPokemonBinderCompleted(dex)
+        case .theme(let key): isThemeBinderCompleted(key)
+        }
+    }
+
+    /// Sets the binder of a card. A raw card or a slab leaves the PC and the showcase when it goes in.
+    private func putInBinder(_ id: UUID, _ ref: BinderRef) {
+        func mark(_ card: inout OwnedCard) {
+            switch ref {
+            case .pokemon(let dex): card.dexBinder = dex
+            case .theme(let key): card.themeBinder = key
+            case .set: card.masterSet = true
+            }
+            card.pc = false
+            card.showcase = nil
+        }
+        if let i = data.raw.firstIndex(where: { $0.id == id }) { mark(&data.raw[i]) } else if let i = data.slabs.firstIndex(where: { $0.id == id }) { mark(&data.slabs[i]) }
+    }
+
+    /// Stops a Pokémon binder or a theme binder. Its cards go back to the regular Inventory. A challenge on it ends.
+    func stopBinder(_ ref: BinderRef) {
+        guard slotFits(ref) != nil else { return }
         var back = 0
-        for i in data.raw.indices where data.raw[i].dexBinder == dex {
+        for i in data.raw.indices where data.raw[i].binderRef == ref {
             data.raw[i].dexBinder = nil
+            data.raw[i].themeBinder = nil
             back += 1
         }
-        for i in data.slabs.indices where data.slabs[i].dexBinder == dex {
+        for i in data.slabs.indices where data.slabs[i].binderRef == ref {
             data.slabs[i].dexBinder = nil
+            data.slabs[i].themeBinder = nil
             back += 1
         }
-        data.pokemonBinders = pokemonBinders.filter { $0.dex != dex }
-        if let s = masterSetSeries(for: .pokemon(dex)) { endSeries(s.id, quit: !isPokemonBinderCompleted(dex)) }
-        log("You stopped the \(Pokedex.name(dex)) master set. \(back) card\(back == 1 ? "" : "s") went back to your Inventory.")
+        let name = binderName(ref)
+        let completed = isBinderCompleted(ref)
+        switch ref {
+        case .pokemon(let dex): data.pokemonBinders = pokemonBinders.filter { $0.dex != dex }
+        case .theme(let key): data.themeBinders = themeBinders.filter { $0.key != key }
+        case .set: break
+        }
+        if let s = masterSetSeries(for: ref) { endSeries(s.id, quit: !completed) }
+        log("You stopped the \(name). \(back) card\(back == 1 ? "" : "s") went back to your Inventory.")
         save()
     }
 
-    func isPokemonBinderCompleted(_ dex: Int) -> Bool { data.completedPokemonBinders?[dex] != nil }
+    func stopPokemonBinder(_ dex: Int) { stopBinder(.pokemon(dex)) }
 
     /// Why the card cannot go into the binder, or nil when it can.
-    func pokemonBinderBlock(_ card: OwnedCard, dex: Int) -> String? {
-        guard let binder = pokemonBinder(dex) else { return "Start the \(Pokedex.name(dex)) master set first." }
+    func binderBlock(_ card: OwnedCard, _ ref: BinderRef) -> String? {
+        guard let fits = slotFits(ref) else { return "Start the \(binderName(ref)) first." }
         if card.inMasterSet { return "The card is in a master set." }
         if card.status != nil { return "The card has a status." }
         if card.isKnownFake { return "You know the card is a fake." }
-        if !Self.pokemonBinderFits(binder, card.print) { return "The card is not a slot of this master set." }
+        if !fits(card.print) { return "The card is not a slot of this master set." }
         let key = pokemonSlotKey(card)
-        if pokemonBinderCards(dex).contains(where: { pokemonSlotKey($0) == key }) { return "Your master set already has this print." }
+        if binderCards(ref).contains(where: { pokemonSlotKey($0) == key }) { return "Your master set already has this print." }
         return nil
     }
 
+    func pokemonBinderBlock(_ card: OwnedCard, dex: Int) -> String? { binderBlock(card, .pokemon(dex)) }
+
     /// Puts each card into the empty slot of its print. Returns the cards that went in.
     @discardableResult
-    func addToPokemonBinder(_ ids: Set<UUID>, dex: Int) -> [OwnedCard] {
+    func addToBinder(_ ids: Set<UUID>, _ ref: BinderRef) -> [OwnedCard] {
         var added: [OwnedCard] = []
         for id in ids {
-            guard let card = card(id), pokemonBinderBlock(card, dex: dex) == nil else { continue }
-            if let i = data.raw.firstIndex(where: { $0.id == id }) {
-                data.raw[i].dexBinder = dex
-                data.raw[i].pc = false
-                data.raw[i].showcase = nil
-            } else if let i = data.slabs.firstIndex(where: { $0.id == id }) {
-                data.slabs[i].dexBinder = dex
-                data.slabs[i].pc = false
-                data.slabs[i].showcase = nil
-            }
+            guard let card = card(id), binderBlock(card, ref) == nil else { continue }
+            putInBinder(id, ref)
             added.append(card)
         }
-        completePokemonBinderIfDone(dex)
+        completeBinderIfDone(ref)
         save()
         return added
     }
 
-    /// The free copies that fill the empty slots of a Pokémon binder: one for each slot. A raw card in Inventory comes
-    /// before the PC and before a slab, and then the cheapest copy comes first.
-    func pokemonBinderSpares(_ dex: Int) -> [OwnedCard] {
-        guard let binder = pokemonBinder(dex) else { return [] }
-        let filled = Set(pokemonBinderCards(dex).map(pokemonSlotKey))
+    @discardableResult
+    func addToPokemonBinder(_ ids: Set<UUID>, dex: Int) -> [OwnedCard] { addToBinder(ids, .pokemon(dex)) }
+
+    /// The free copies that fill the empty slots of a Pokémon binder or a theme binder: one for each slot. A raw card in
+    /// Inventory comes before the PC and before a slab, and then the cheapest copy comes first.
+    func binderSpares(_ ref: BinderRef) -> [OwnedCard] {
+        guard let fits = slotFits(ref) else { return [] }
+        let filled = Set(binderCards(ref).map(pokemonSlotKey))
         let copies = (data.raw + data.slabs)
-            .filter { !$0.inShowcase && Self.pokemonBinderFits(binder, $0.print) && !filled.contains(pokemonSlotKey($0)) && pokemonBinderBlock($0, dex: dex) == nil }
+            .filter { !$0.inShowcase && fits($0.print) && !filled.contains(pokemonSlotKey($0)) && binderBlock($0, ref) == nil }
             .sorted { ($0.pc ? 1 : 0, $0.grade == nil ? 0 : 1, $0.market) < ($1.pc ? 1 : 0, $1.grade == nil ? 0 : 1, $1.market) }
         var seen: Set<String> = []
         return copies.filter { seen.insert(pokemonSlotKey($0)).inserted }
     }
 
+    func pokemonBinderSpares(_ dex: Int) -> [OwnedCard] { binderSpares(.pokemon(dex)) }
+
     /// The first completion pays reputation and followers, scaled by the value of the binder. It pays once.
-    private func completePokemonBinderIfDone(_ dex: Int) {
-        guard !isPokemonBinderCompleted(dex), let p = pokemonBinderProgress(dex), p.complete else { return }
-        var done = data.completedPokemonBinders ?? [:]
-        done[dex] = data.day
-        data.completedPokemonBinders = done
+    private func completeBinderIfDone(_ ref: BinderRef) {
+        guard !isBinderCompleted(ref), let p = binderProgress(ref), p.have >= p.total, p.total > 0 else { return }
+        switch ref {
+        case .pokemon(let dex):
+            var done = data.completedPokemonBinders ?? [:]
+            done[dex] = data.day
+            data.completedPokemonBinders = done
+        case .theme(let key):
+            var done = data.completedThemeBinders ?? [:]
+            done[key] = data.day
+            data.completedThemeBinders = done
+        case .set: return
+        }
         let root = p.value.squareRoot()
         let range = Balance.masterSetReputationRange
         let binder = hasUpgrade(.premiumBinder) ? Balance.premiumBinderFactor : 1
@@ -205,7 +269,7 @@ extension GameStore {
             data.social.followers += followers
             reward += ", followers +\(followers)"
         }
-        log("You completed the \(Pokedex.name(dex)) master set. \(reward).")
+        log("You completed the \(binderName(ref)). \(reward).")
         if !Self.quietCompletion { Haptics.hit() }
     }
 
@@ -230,21 +294,25 @@ extension GameStore {
         switch ref {
         case .set(let slug): SetLibrary.set(slug).name
         case .pokemon(let dex): "\(Pokedex.name(dex)) master set"
+        case .theme(let key): "\(key) master set"
         }
     }
 
-    /// Every started binder that can still take cards: the set binders, then the Pokémon binders.
+    /// Every started binder that can still take cards: the set binders, then the Pokémon binders, then the theme binders.
     var openBinders: [BinderRef] {
         startedMasterSets.filter { !$0.complete }.map { BinderRef.set($0.slug) }
             + pokemonBinderProgressList.filter { !$0.complete }.map { BinderRef.pokemon($0.dex) }
+            + themeBinderProgressList.filter { !$0.complete }.map { BinderRef.theme($0.key) }
     }
 
     /// The sets whose packs can fill a slot of the binder. A set binder: its set. A Pokémon binder: every set with a print
     /// of the Pokémon under the rules of the binder (a set with a filled slot counts too: a pack still gives a chance).
+    /// A theme binder: the sets of its theme.
     func binderSets(_ ref: BinderRef) -> Set<String> {
         switch ref {
         case .set(let slug): [slug]
         case .pokemon(let dex): pokemonBinder(dex).map { Set(Pokedex.sets(for: dex, rules: $0.rules)) } ?? []
+        case .theme(let key): themeBinder(key) != nil ? Set(BinderTheme(rawValue: key)?.sets ?? []) : []
         }
     }
 
@@ -280,16 +348,16 @@ extension GameStore {
                         takenBulk.insert("\(group.id)|\(key)")
                     }
                 }
-            case .pokemon(let dex):
-                guard let binder = pokemonBinder(dex), pokemonBinderProgress(dex)?.complete == false else { continue }
-                var filled = Set(pokemonBinderCards(dex).map(pokemonSlotKey))
-                for card in cards where !takenCards.contains(card.id) && Self.pokemonBinderFits(binder, card.print)
+            case .pokemon, .theme:
+                guard let fits = slotFits(ref), let p = binderProgress(ref), p.total > 0, p.have < p.total else { continue }
+                var filled = Set(binderCards(ref).map(pokemonSlotKey))
+                for card in cards where !takenCards.contains(card.id) && fits(card.print)
                     && filled.insert(pokemonSlotKey(card)).inserted {
                     plan.cards.append(card)
                     takenCards.insert(card.id)
                 }
                 for group in groups {
-                    for print in group.cards where Self.pokemonBinderFits(binder, print) {
+                    for print in group.cards where fits(print) {
                         let key = MasterSet.key(print)
                         guard !takenBulk.contains("\(group.id)|\(key)"), filled.insert(Self.pokemonSlotKey(print, slug: group.setSlug)).inserted else { continue }
                         plan.bulk.append(BulkSpare(key: key, groupID: group.id, print: print))
@@ -318,6 +386,7 @@ extension GameStore {
             switch ref {
             case .set: card.masterSet = true
             case .pokemon(let dex): card.dexBinder = dex
+            case .theme(let key): card.themeBinder = key
             }
             cards.append(card)
         }
@@ -342,13 +411,11 @@ extension GameStore {
             let fromBulk = addBulkToBinder(plan.bulk, plan.ref)
             added += fromBulk
             if !fromBulk.isEmpty { completeMasterSetIfDone(slug) }
-        case .pokemon(let dex):
-            added += addToPokemonBinder(Set(plan.cards.map(\.id)), dex: dex)
+        case .pokemon, .theme:
+            added += addToBinder(Set(plan.cards.map(\.id)), plan.ref)
             let fromBulk = addBulkToBinder(plan.bulk, plan.ref)
             added += fromBulk
-            if !fromBulk.isEmpty {
-                completePokemonBinderIfDone(dex)
-            }
+            if !fromBulk.isEmpty { completeBinderIfDone(plan.ref) }
         }
         guard !added.isEmpty else { return nil }
         save()
@@ -358,16 +425,21 @@ extension GameStore {
                           completed: !wasComplete && nowComplete)
     }
 
-    /// The cards, the slots, and whether the binder is complete.
-    private func binderStanding(_ ref: BinderRef) -> (have: Int, total: Int, complete: Bool) {
+    /// The slots that hold a card, the slots, and the market value of the cards. Nil for a binder that is not started.
+    func binderProgress(_ ref: BinderRef) -> (have: Int, total: Int, value: Double)? {
         switch ref {
         case .set(let slug):
             let p = masterSetProgress(slug)
-            return (p.have, p.total, isMasterSetCompleted(slug))
-        case .pokemon(let dex):
-            let p = pokemonBinderProgress(dex)
-            return (p?.have ?? 0, p?.total ?? 0, isPokemonBinderCompleted(dex))
+            return (p.have, p.total, p.value)
+        case .pokemon(let dex): return pokemonBinderProgress(dex).map { ($0.have, $0.total, $0.value) }
+        case .theme(let key): return themeBinderProgress(key).map { ($0.have, $0.total, $0.value) }
         }
+    }
+
+    /// The cards, the slots, and whether the binder is complete.
+    private func binderStanding(_ ref: BinderRef) -> (have: Int, total: Int, complete: Bool) {
+        let p = binderProgress(ref)
+        return (p?.have ?? 0, p?.total ?? 0, isBinderCompleted(ref))
     }
 
     /// The fill of a master set challenge rip: every card of the rip that fills an empty slot of the challenge's binder.

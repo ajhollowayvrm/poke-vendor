@@ -108,7 +108,7 @@ struct RipCard: Identifiable, Hashable, Codable {
             || print.variant.contains("Master Ball") || market >= 25 {
             return .big
         }
-        if ["Double rare", "Ultra Rare", "ACE SPEC Rare"].contains(print.rarity)
+        if ["Double rare", "Ultra Rare", "Mega Attack Rare", "ACE SPEC Rare"].contains(print.rarity)
             || print.variant.contains("Poké Ball") || market >= 5 {
             return .medium
         }

@@ -590,6 +590,8 @@ struct OwnedCard: Codable, Identifiable, Hashable {
     var masterSet: Bool?
     /// In the binder of a Pokémon master set: the Pokédex number (Model/PokemonBinders.swift). Optional, so old saves still load.
     var dexBinder: Int?
+    /// In the binder of a theme master set: the theme key (Model/ThemeBinders.swift). Optional, so old saves still load.
+    var themeBinder: String?
     /// In the showcase (docs/08-ui-direction.md, The showcase). Optional, so old saves still load.
     var showcase: Bool?
     /// The price the player set for a showcase card. Nil: the default showcase price (Model/Showcase.swift).
@@ -623,7 +625,7 @@ struct OwnedCard: Codable, Identifiable, Hashable {
     /// The save key of `pc` stays "keep", so old saves still load.
     enum CodingKeys: String, CodingKey {
         case id, print, setSlug, acquired, paid, ripID, pc = "keep", condition, grade, status, acquiredDay, fake, fakeKnown
-        case verified, onlineListing, shelfFactor, masterSet, dexBinder, showcase, showcasePrice, fromStore, missingDay, sleeved, holder, trail, startMarket, startDay
+        case verified, onlineListing, shelfFactor, masterSet, dexBinder, themeBinder, showcase, showcasePrice, fromStore, missingDay, sleeved, holder, trail, startMarket, startDay
         case savedFor, savedWant, savedUntil, pulled, gradeFee
     }
 
@@ -648,8 +650,10 @@ struct OwnedCard: Codable, Identifiable, Hashable {
     var isVerified: Bool { verified == true }
     /// In a set binder.
     var inSetBinder: Bool { masterSet == true }
-    /// In a set binder or a Pokémon binder.
-    var inMasterSet: Bool { masterSet == true || dexBinder != nil }
+    /// In a set binder, a Pokémon binder, or a theme binder.
+    var inMasterSet: Bool { masterSet == true || dexBinder != nil || themeBinder != nil }
+    /// The Pokémon binder or the theme binder that holds the card. Nil for a set binder or no binder.
+    var binderRef: BinderRef? { dexBinder.map { .pokemon($0) } ?? themeBinder.map { .theme($0) } }
     var inShowcase: Bool { showcase == true }
     /// In the PC, a master set, or the showcase: out of the regular Inventory.
     var inCollection: Bool { pc || inMasterSet || inShowcase }

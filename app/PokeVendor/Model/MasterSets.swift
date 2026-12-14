@@ -56,13 +56,16 @@ final class BinderIndex {
     let key: [Int]
     let setCards: [String: [OwnedCard]]
     let dexCards: [Int: [OwnedCard]]
+    let themeCards: [String: [OwnedCard]]
     let setBinderCards: [OwnedCard]
     var setProgress: [String: MasterSetProgress] = [:]
     var dexProgress: [Int: PokemonBinderProgress?] = [:]
+    var themeProgress: [String: ThemeBinderProgress] = [:]
 
     init(key: [Int], data: GameData) {
         var sets: [String: [OwnedCard]] = [:]
         var dex: [Int: [OwnedCard]] = [:]
+        var themes: [String: [OwnedCard]] = [:]
         var all: [OwnedCard] = []
         for list in [data.raw, data.slabs] {
             for card in list {
@@ -71,11 +74,13 @@ final class BinderIndex {
                     all.append(card)
                 }
                 if let d = card.dexBinder { dex[d, default: []].append(card) }
+                if let t = card.themeBinder { themes[t, default: []].append(card) }
             }
         }
         self.key = key
         setCards = sets
         dexCards = dex
+        themeCards = themes
         setBinderCards = all
     }
 }
@@ -142,8 +147,8 @@ extension GameStore {
 
     /// Takes a card out of its master set, back to the regular Inventory. A completed set keeps its reward.
     func removeFromMasterSet(_ id: UUID) {
-        if let i = data.raw.firstIndex(where: { $0.id == id }) { data.raw[i].masterSet = nil; data.raw[i].dexBinder = nil }
-        if let i = data.slabs.firstIndex(where: { $0.id == id }) { data.slabs[i].masterSet = nil; data.slabs[i].dexBinder = nil }
+        if let i = data.raw.firstIndex(where: { $0.id == id }) { data.raw[i].masterSet = nil; data.raw[i].dexBinder = nil; data.raw[i].themeBinder = nil }
+        if let i = data.slabs.firstIndex(where: { $0.id == id }) { data.slabs[i].masterSet = nil; data.slabs[i].dexBinder = nil; data.slabs[i].themeBinder = nil }
         save()
     }
 
@@ -169,12 +174,15 @@ extension GameStore {
             let missing = Set(MasterSet.slots(slug).map(MasterSet.key)).subtracting(have)
             if !missing.isEmpty { out[slug] = missing }
         }
+        for theme in BinderTheme.allCases { if let missing = themeBinderMissing(theme.rawValue) { out[theme.needsKey] = missing } }
         return out
     }
 
     /// True when `needs` (masterSetNeeds) holds this print.
     nonisolated static func needed(_ needs: [String: Set<String>], _ print: CardPrint, slug: String) -> Bool {
-        needs[slug]?.contains(MasterSet.key(print)) == true
+        if needs[slug]?.contains(MasterSet.key(print)) == true { return true }
+        let themeKey = pokemonSlotKey(print, slug: slug)
+        return BinderTheme.allCases.contains { needs[$0.needsKey]?.contains(themeKey) == true && $0.fits(print) }
     }
 
     /// The same for goods: a raw card or a slab. Sealed product is never part of a master set.

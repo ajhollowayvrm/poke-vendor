@@ -73,25 +73,31 @@ struct MasterSetsSection: View {
     @Environment(AppNav.self) private var nav
     @State private var picking = false
     @State private var pickingPokemon = false
+    @State private var pickingTheme = false
 
     var body: some View {
         let sets = store.startedMasterSets
         let pokemon = store.pokemonBinderProgressList
+        let themes = store.themeBinderProgressList
         let ready = store.masterSetAddCounts()
         VStack(spacing: 14) {
             HStack(spacing: 10) {
                 Button { picking = true } label: {
-                    Label("New set", systemImage: "plus").frame(maxWidth: .infinity)
+                    Text("+ Set").lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
                 }
                 .primaryButton()
                 Button { pickingPokemon = true } label: {
-                    Label("New Pokémon", systemImage: "plus").frame(maxWidth: .infinity)
+                    Text("+ Pokémon").lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedTap)
+                Button { pickingTheme = true } label: {
+                    Text("+ Theme").lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedTap)
             }
             .controlSize(.large)
             VStack(spacing: 0) {
-                if sets.isEmpty && pokemon.isEmpty {
+                if sets.isEmpty && pokemon.isEmpty && themes.isEmpty {
                     EmptyTab(text: "A master set holds one copy of every print in a set, with each variant. "
                                  + "Tap Start a master set and pick a set.")
                 }
@@ -115,6 +121,16 @@ struct MasterSetsSection: View {
                     .buttonStyle(.plain)
                     .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
                 }
+                ForEach(themes) { progress in
+                    ZoomLink(to: .themeBinder(progress.key)) {
+                        BinderProgressRow(title: "\(progress.key) master set", have: progress.have, total: progress.total, value: progress.value,
+                                          completed: store.isThemeBinderCompleted(progress.key), ready: store.binderSpares(.theme(progress.key)).count)
+                            .padding(12)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+                }
             }
             .background(Theme.surface)
             .framed()
@@ -123,6 +139,12 @@ struct MasterSetsSection: View {
         // Screenshot aid: `-pickset` opens the set picker.
         .onAppear { if ProcessInfo.processInfo.arguments.contains("-pickset") { picking = true } }
         #endif
+        .sheet(isPresented: $pickingTheme) {
+            StartThemeBinderSheet { key in
+                pickingTheme = false
+                nav.path.append(.themeBinder(key))
+            }
+        }
         .sheet(isPresented: $pickingPokemon) {
             StartPokemonBinderSheet { dex in
                 pickingPokemon = false
@@ -247,17 +269,33 @@ struct PokemonBinderRow: View {
     var ready = 0
 
     var body: some View {
+        BinderProgressRow(title: "\(Pokedex.name(progress.dex)) master set", have: progress.have, total: progress.total,
+                          value: progress.value, completed: completed, ready: ready)
+    }
+}
+
+/// One row of a Pokémon binder or a theme binder: the name, the value, the progress bar, and the count.
+struct BinderProgressRow: View {
+    let title: String
+    let have: Int
+    let total: Int
+    let value: Double
+    let completed: Bool
+    var ready = 0
+
+    var body: some View {
+        let complete = total > 0 && have >= total
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("\(Pokedex.name(progress.dex)) master set").font(.subheadline.weight(.medium)).lineLimit(1)
-                if completed { Tag(text: progress.complete ? "COMPLETE" : "COMPLETED ONCE", color: Theme.green) }
+                Text(title).font(.subheadline.weight(.medium)).lineLimit(1)
+                if completed { Tag(text: complete ? "COMPLETE" : "COMPLETED ONCE", color: Theme.green) }
                 if ready > 0 { ReadyTag(count: ready) }
                 Spacer()
-                Text(money(progress.value)).font(.subheadline.monospaced().weight(.semibold))
+                Text(money(value)).font(.subheadline.monospaced().weight(.semibold))
             }
-            ProgressView(value: Double(progress.have), total: Double(max(progress.total, 1)))
-                .tint(progress.complete ? Theme.green : Theme.cyan)
-            Text("\(progress.have) of \(progress.total) prints")
+            ProgressView(value: Double(have), total: Double(max(total, 1)))
+                .tint(complete ? Theme.green : Theme.cyan)
+            Text("\(have) of \(total) prints")
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(Theme.muted)
         }

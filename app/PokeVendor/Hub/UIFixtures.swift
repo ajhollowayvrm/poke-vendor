@@ -7,7 +7,7 @@ enum DebugSheet: String, Identifiable {
     case sell, grade, lot, caseOpen, lookInside, consignAuction, consignMany, counter, addWant, stockShelves, placeMachine, restock
     case carBuy, bid, rentalStock, startSeries, pokedex, pokemonSet, coolKeep, newPost, streamSetup, promoInfo
     case calloutReply, consign, camp, bills, mystery, recordEpisode, startMasterSet, stopRule, consignAuctionSealed
-    case startPokemonBinder, masterFill, recordMasterSet, vehicleBuy, askContact, introduction
+    case startPokemonBinder, startThemeBinder, themeFill, masterFill, recordMasterSet, vehicleBuy, askContact, introduction
     var id: String { rawValue }
 }
 
@@ -154,6 +154,22 @@ enum UIFixtures {
         store.save()
     }
 
+    /// A save with both theme binders started and a few cards in each, for the theme screens.
+    static func themesSave(_ store: GameStore) {
+        rich(store)
+        for theme in BinderTheme.allCases {
+            store.startThemeBinder(theme)
+            let have = theme.slots.prefix(theme == .tagTeam ? 9 : 4)
+            for slot in have {
+                store.addTestCard(slot.print, slug: slot.slug ?? "prismatic-evolutions")
+                if let card = store.data.raw.last { store.addToBinder([card.id], .theme(theme.rawValue)) }
+            }
+        }
+        // Free copies of three more cards, so the binder offers "Add all".
+        for slot in BinderTheme.tagTeam.slots.dropFirst(9).prefix(3) { store.addTestCard(slot.print, slug: slot.slug ?? "prismatic-evolutions") }
+        store.save()
+    }
+
     static func apply(_ args: [String], store: GameStore, nav: AppNav) {
         guard let i = args.firstIndex(of: "-uifx"), i + 1 < args.count else { return }
         // Each walker row starts on the default Inventory place. A launch argument (`-inventoryPlace Store`) still wins.
@@ -161,6 +177,7 @@ enum UIFixtures {
         switch args[i + 1] {
         case "store": storeSave(store)
         case "series": seriesSave(store)
+        case "themes": themesSave(store)
         // `-uifx keep`: the save on the device as it is, to walk a real save (a bug report from a play save).
         case "keep": break
         default: rich(store)
@@ -794,6 +811,7 @@ enum UIFixtures {
         case "vending": return [.vending]
         case "masterSet": return [.inventory(.sealed), .masterSet("prismatic-evolutions")]
         case "pokemonBinder": return [.inventory(.sealed), .pokemonBinder(25)]
+        case "themeBinder": return [.inventory(.sealed), .themeBinder("TAG TEAM GX")]
         case "shipQueue": return [.shipQueue]
         case "callouts": return [.callouts]
         case "auctions": return [.auctions]
@@ -883,6 +901,16 @@ extension UIFixtures {
         case .startMasterSet: StartMasterSetSheet { _ in }
         case .stopRule: StopRuleSheet(slug: "prismatic-evolutions")
         case .startPokemonBinder: StartPokemonBinderSheet { _ in }
+        case .startThemeBinder: StartThemeBinderSheet { _ in }
+        case .themeFill:
+            // A fill of six TAG TEAM GX cards into the theme binder, for the review.
+            let cards = BinderTheme.tagTeam.slots.dropFirst(12).prefix(6).map { FilledCard(id: UUID(), name: $0.print.name, image: $0.print.image, detail: "\($0.print.rarityCode) · \($0.print.num)") }
+            ScrollView {
+                MasterFillReview(fill: BinderFill(ref: .theme("TAG TEAM GX"), name: "TAG TEAM GX master set", added: cards, haveBefore: 9,
+                                                  haveAfter: 15, total: BinderTheme.tagTeam.slotCount, completed: false))
+                    .padding(16)
+            }
+            .background(Theme.background.ignoresSafeArea())
         case .recordMasterSet: RecordEpisodeSheet(format: .masterSet) { _, _, _ in }
         case .masterFill:
             // A fill of six cards into the Prismatic Evolutions binder, for the review and its animation.

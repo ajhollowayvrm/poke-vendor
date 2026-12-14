@@ -9,6 +9,8 @@ struct ChallengeRulesFields: View {
     var showsFloor = true
     /// Pulls only and wheel mode belong to a challenge. A binder start does not show them.
     var showsChallenge = true
+    /// Wheel mode needs a Pokémon or a set. A challenge on a theme binder has none.
+    var showsWheel = true
 
     var body: some View {
         if showsFloor {
@@ -21,9 +23,11 @@ struct ChallengeRulesFields: View {
         }
         if showsChallenge {
             Toggle("Pulls only", isOn: $rules.pullsOnly)
-            Toggle("Wheel mode", isOn: Binding(get: { rules.wheel != nil }, set: { rules.wheel = $0 ? (rules.wheel ?? .to10) : nil }))
+            if showsWheel {
+                Toggle("Wheel mode", isOn: Binding(get: { rules.wheel != nil }, set: { rules.wheel = $0 ? (rules.wheel ?? .to10) : nil }))
+            }
         }
-        if showsChallenge, let range = rules.wheel {
+        if showsChallenge, showsWheel, let range = rules.wheel {
             Picker("Pack range", selection: Binding(get: { range }, set: { rules.wheel = $0 })) {
                 ForEach(PackRange.allCases, id: \.self) { Text($0.rawValue).tag($0) }
             }
@@ -79,7 +83,7 @@ struct PokemonSetSheet: View {
 
     var body: some View {
         NavigationStack {
-            if let s = seriesID.flatMap(store.series(id:)) ?? store.pokemonSetSeries(), let dex = s.dexPokemon {
+            if let s = seriesID.flatMap(store.series(id:)) ?? store.pokemonSetSeries(), s.isSlotSet {
                 let got = s.slotGot ?? [:]
                 let rules = s.challengeRules
                 List {
@@ -116,7 +120,9 @@ struct PokemonSetSheet: View {
                 .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
                 .task(id: s.id) {
                     // The set files of a Pokémon in many sets load slowly, so the list loads off the main thread.
-                    let slots = await Task.detached { Pokedex.slots(for: dex, rules: rules) }.value
+                    let dex = s.dexPokemon
+                    let theme = s.themeBinder.flatMap(BinderTheme.init(rawValue:))
+                    let slots = await Task.detached { dex.map { Pokedex.slots(for: $0, rules: rules) } ?? theme?.slots ?? [] }.value
                     groups = SetLibrary.grouped(slots, by: { $0.slug ?? Self.promoGroup }).map { (slug: $0.slug, slots: $0.items) }
                 }
             } else {

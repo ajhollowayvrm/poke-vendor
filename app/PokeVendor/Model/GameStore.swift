@@ -153,6 +153,10 @@ struct GameData: Codable {
     /// Optional, so old saves still load.
     var pokemonBinders: [PokemonBinder]?
     var completedPokemonBinders: [Int: Int]?
+    /// The theme master set binders (Model/ThemeBinders.swift), and the day of each completion, by theme key. Optional, so old
+    /// saves still load.
+    var themeBinders: [ThemeBinder]?
+    var completedThemeBinders: [String: Int]?
     /// The master sets the player stopped, by set slug, and the day of each. A stopped set is not started, even with a
     /// completed record. Starting it again takes it off this list.
     var stoppedMasterSets: [String: Int] = [:]
@@ -368,6 +372,8 @@ extension GameData {
         startedMasterSets = v(.startedMasterSets, startedMasterSets)
         pokemonBinders = v(.pokemonBinders, pokemonBinders)
         completedPokemonBinders = v(.completedPokemonBinders, completedPokemonBinders)
+        themeBinders = v(.themeBinders, themeBinders)
+        completedThemeBinders = v(.completedThemeBinders, completedThemeBinders)
         stoppedMasterSets = v(.stoppedMasterSets, stoppedMasterSets)
         gradingBills = v(.gradingBills, gradingBills)
         ebayLots = v(.ebayLots, ebayLots)
@@ -882,11 +888,11 @@ final class GameStore {
         }
         for i in data.raw.indices where ids.contains(data.raw[i].id) && (!on || data.raw[i].status == nil) {
             data.raw[i].pc = on
-            if on { data.raw[i].masterSet = nil; data.raw[i].dexBinder = nil; data.raw[i].showcase = nil }
+            if on { data.raw[i].masterSet = nil; data.raw[i].dexBinder = nil; data.raw[i].themeBinder = nil; data.raw[i].showcase = nil }
         }
         for i in data.slabs.indices where ids.contains(data.slabs[i].id) && (!on || data.slabs[i].status == nil) {
             data.slabs[i].pc = on
-            if on { data.slabs[i].masterSet = nil; data.slabs[i].dexBinder = nil; data.slabs[i].showcase = nil }
+            if on { data.slabs[i].masterSet = nil; data.slabs[i].dexBinder = nil; data.slabs[i].themeBinder = nil; data.slabs[i].showcase = nil }
         }
         save()
     }

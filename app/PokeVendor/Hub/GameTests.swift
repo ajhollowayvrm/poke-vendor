@@ -36,6 +36,7 @@ final class GameTests {
         timed("wheelMode", wheelMode)
         timed("giveawayPile", giveawayPile)
         timed("masterSetChallenges", masterSetChallenges)
+        timed("themeBinders", themeBinders)
         timed("binderSpeed", binderSpeed)
         timed("listings", listings)
         timed("psa", psaBills)
@@ -8837,7 +8838,7 @@ final class GameTests {
 
         // The Pokémon master set sizes (any card, IR or better, SIR or better), with and without promos.
         let sizes: [(name: String, dex: Int, any: Int, ir: Int, sir: Int, promos: Int)] = [
-            ("Umbreon", 197, 56, 4, 4, 9), ("Gengar", 94, 75, 5, 5, 10), ("Charizard", 6, 106, 16, 16, 25), ("Pikachu", 25, 183, 16, 15, 44),
+            ("Umbreon", 197, 56, 4, 4, 9), ("Gengar", 94, 75, 5, 5, 10), ("Charizard", 6, 106, 16, 16, 26), ("Pikachu", 25, 183, 16, 15, 44),
         ]
         for row in sizes {
             check(Pokedex.name(row.dex) == row.name, "dex \(row.dex) is not \(row.name)")
@@ -9121,6 +9122,126 @@ final class GameTests {
             check(false, "the save did not encode")
         }
         store.endSeries(old.id, quit: false)
+    }
+
+    // MARK: - Theme binders (docs/60-master-set-challenges.md, Theme binders)
+
+    /// The two theme binders: the slot counts, the sets list of each theme, a rip that fills an empty slot, the tag on a needed
+    /// card, a challenge, an old save, and the Ascended Heroes pack odds that the Mega Attack Rare label must not change.
+    private func themeBinders() {
+        fresh()
+        store.data.social.authenticity = 0.5
+        let tag = BinderTheme.tagTeam, mega = BinderTheme.megaAttackRare
+
+        // The slot counts. A slot is one print, so a full art and an alternate art are two slots.
+        check(tag.slotCount == 120, "TAG TEAM GX has \(tag.slotCount) slots, not 120")
+        check(mega.slotCount == 10, "Mega Attack Rare has \(mega.slotCount) slots, not 10")
+        check(Set(tag.slots.map(\.key)).count == 120 && Set(mega.slots.map(\.key)).count == 10, "a theme has a duplicate slot key")
+        check(tag.slots.filter { $0.slug == nil }.count == 17 && mega.slots.filter { $0.slug == nil }.count == 3, "the promo slots of the themes are wrong")
+        // The sets list holds every set with a print of the theme. A new set file that breaks this list fails here.
+        for info in SetLibrary.index where !tag.sets.contains(info.slug) && !SetLibrary.isFirstEdition(info.slug) {
+            let hit = SetLibrary.set(info.slug).prints.first { tag.fits($0) }
+            check(hit == nil, "\(info.slug) has a TAG TEAM GX print that the theme does not list: \(hit?.name ?? "")")
+        }
+        for info in SetLibrary.index where !mega.sets.contains(info.slug) {
+            let hit = SetLibrary.set(info.slug).prints.first { mega.fits($0) }
+            check(hit == nil, "\(info.slug) has a Mega Attack Rare print that the theme does not list: \(hit?.name ?? "")")
+        }
+        check(mega.slots.contains { $0.print.num == "MEP 023" } && tag.slots.contains { $0.print.num == "143a/236" }, "a missing card is not a slot")
+
+        // A binder starts once. A theme binder with no start has no slots to fill.
+        let start = fresh_themeStart(tag)
+        check(start, "the theme binder did not start or started twice")
+
+        // A rip fills an empty slot of the theme binder, and a copy of a filled slot has no plan.
+        guard let slot = tag.slots.first(where: { $0.slug != nil }), let slug = slot.slug,
+              let plain = SetLibrary.set("team-up").prints.first(where: { !tag.fits($0) && $0.rarity == "Common" }) else { return check(false, "no print for the theme test") }
+        let rip = UUID()
+        _ = store.commitPack(from: UUID(), setSlug: slug, paidPerPack: 0, ripID: rip,
+                             cards: [slot.print, slot.print, plain].map { RipCard(print: $0, energy: nil) })
+        let plan = store.masterFillPlans(ripID: rip, only: .theme(tag.rawValue)).first
+        check(plan?.count == 1 && plan?.cards.first?.print.num == slot.print.num, "the theme fill plan holds \(plan?.count ?? -1) cards, not 1")
+        check(store.openBinders.contains(.theme(tag.rawValue)) && store.binderSets(.theme(tag.rawValue)) == Set(tag.sets), "the theme binder is not open or has the wrong sets")
+        if let plan, let fill = store.applyFill(plan) {
+            check(fill.added.count == 1 && fill.haveBefore == 0 && fill.haveAfter == 1 && fill.total == 120, "the theme fill reports the wrong numbers")
+        } else {
+            check(false, "the theme fill added nothing")
+        }
+        check(store.themeBinderProgress(tag.rawValue)?.have == 1 && store.binderCards(.theme(tag.rawValue)).count == 1, "the filled card is not in the theme binder")
+        check(store.masterFillPlans(ripID: rip, only: .theme(tag.rawValue)).isEmpty, "a copy of a filled slot has a plan")
+        check((store.themeBinderProgress(tag.rawValue)?.value ?? 0) > 0, "the theme binder has no value")
+
+        // The tag: a needed card shows it, a filled slot and a card of no theme do not.
+        let next = tag.slots.first { $0.key != slot.key && $0.slug != nil } ?? slot
+        let needs = store.masterSetNeeds([next.slug ?? slug, slug])
+        check(GameStore.needed(needs, next.print, slug: next.slug ?? slug), "the tag is missing on a card that the theme binder needs")
+        check(!GameStore.needed(needs, slot.print, slug: slug), "the tag shows on a card that fills a slot already")
+        check(!GameStore.needed(needs, plain, slug: "team-up"), "the tag shows on a card of no theme")
+        check(!GameStore.needed(store.masterSetNeeds([]), next.print, slug: slug), "an empty needs list tagged a card")
+
+        // A challenge on the binder: it takes the theme as its slots and records a pull.
+        store.startThemeMasterSet(tag.rawValue, rules: ChallengeRules())
+        guard let chase = store.masterSetSeries(for: .theme(tag.rawValue)) else { return check(false, "the theme challenge did not start") }
+        check(chase.themeBinder == tag.rawValue && store.pokemonSetSize(chase) == 120 && chase.challengeRules.wheel == nil, "the theme challenge has the wrong rules")
+        let rip2 = UUID()
+        _ = store.commitPack(from: UUID(), setSlug: slug, paidPerPack: 0, ripID: rip2, cards: [RipCard(print: next.print, energy: nil)])
+        store.registerPokedex()
+        check(store.series(id: chase.id)?.slotGot?[next.key] == true, "the theme challenge did not record the pulled card")
+        check(store.fillFromRip(ripID: rip2, challenge: chase)?.haveAfter == 2, "the challenge rip did not fill the theme binder")
+        store.stopBinder(.theme(tag.rawValue))
+        check(store.themeBinders.isEmpty && store.masterSetSeries(for: .theme(tag.rawValue)) == nil && store.binderCards(.theme(tag.rawValue)).isEmpty
+              && !store.data.raw.contains { $0.themeBinder != nil }, "stopping the theme binder left a trace")
+
+        // An old save has no theme binder and loads. A started binder and its card survive a save.
+        fresh()
+        if let blob = try? JSONEncoder().encode(store.data), let back = try? JSONDecoder().decode(GameData.self, from: blob) {
+            check(back.themeBinders == nil && back.completedThemeBinders == nil, "a fresh save has theme binders")
+        } else {
+            check(false, "the old save did not encode")
+        }
+        _ = fresh_themeStart(mega)
+        if let mar = mega.slots.first(where: { $0.slug != nil }) {
+            store.addTestCard(mar.print, slug: mar.slug ?? "ascended-heroes")
+            if let card = store.data.raw.last { store.addToBinder([card.id], .theme(mega.rawValue)) }
+        }
+        if let blob = try? JSONEncoder().encode(store.data), let back = try? JSONDecoder().decode(GameData.self, from: blob) {
+            check(back.themeBinders?.count == 1 && (back.raw + back.slabs).contains { $0.themeBinder == mega.rawValue }, "a theme binder did not survive a save")
+        } else {
+            check(false, "the save did not encode")
+        }
+
+        // Ascended Heroes: the relabel changes no odds. The Mega Attack Rare outcome keeps its slot, its odds, and its 7 prints.
+        let ah = SetLibrary.set("ascended-heroes")
+        let marPrints = ah.prints.indices.filter { ah.prints[$0].rarity == "Mega Attack Rare" }
+        check(marPrints.count == 7 && ah.prints.filter { ["Mega Attack Rare"].contains($0.rarity) }.allSatisfy { Int($0.num.split(separator: "/")[0]).map { (265...271).contains($0) } == true },
+              "Ascended Heroes does not have the 7 Mega Attack Rare prints at 265 to 271")
+        var perPack = 0.0
+        for slot in ah.slots {
+            for outcome in slot.outcomes {
+                let hit = outcome.prints.filter(marPrints.contains).count
+                perPack += Double(slot.count) * outcome.odds * Double(hit) / Double(max(outcome.prints.count, 1))
+                if hit > 0 { check(hit == 7 && outcome.prints.count == 7 && slot.name == "Rare slot", "the Mega Attack Rare prints moved to another slot or pool") }
+            }
+        }
+        // The value before the relabel (from the set file at the commit before): 0.0345 of a pack.
+        check(abs(perPack - 0.0345) < 1e-9, "the Mega Attack Rare rate is \(perPack) a pack, not 0.0345")
+        var found = 0
+        let packs = 20000
+        for _ in 0..<packs {
+            for card in PackBuilder(cardSet: ah).build().cards where card.print?.rarity == "Mega Attack Rare" { found += 1 }
+        }
+        let expected = perPack * Double(packs)
+        check(abs(Double(found) - expected) < 5 * expected.squareRoot() + 10, "\(packs) Ascended Heroes packs gave \(found) Mega Attack Rare cards, not about \(Int(expected))")
+        // The relabel keeps the look and the hit tier of an Ultra Rare.
+        if let print = ah.prints.first(where: { $0.rarity == "Mega Attack Rare" }) {
+            check(CardFinish.of(print).cover == .whole && print.rarityCode == "MAR", "a Mega Attack Rare card has the wrong finish or code")
+            check(CardFinish.of(print).kind == .etched, "the finish of a Mega Attack Rare card changed from the Ultra Rare finish")
+        }
+    }
+
+    /// Starts a theme binder and checks that a second start does nothing.
+    private func fresh_themeStart(_ theme: BinderTheme) -> Bool {
+        store.startThemeBinder(theme) && !store.startThemeBinder(theme) && store.themeBinders.count == 1
     }
 
     private func giveawayPile() {

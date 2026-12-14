@@ -99,6 +99,16 @@ def slot_kind(name):
     return "extra"
 
 
+# A print whose rarity label differs from the card list: (set slug, base number) -> label. The pack odds match on the card
+# list rarity (Ultra Rare), so the slots and the odds do not change. Only the label of the print changes.
+# The Mega Attack Rare cards of Ascended Heroes (265 to 271) have the Japanese attack text on their front.
+RELABEL = {("ascended-heroes", str(n)): "Mega Attack Rare" for n in range(265, 272)}
+
+
+def print_rarity(slug, card):
+    return RELABEL.get((slug, card["num"].split("/")[0].lstrip("0")), card["rarity"])
+
+
 # Rare pack types that replace the slot map. Sources and confidence: docs/sets/<set>.md (Where an ex can be).
 # - A demigod pack puts a card from the pool at each slot in "slots". No card comes twice.
 # - A god pack is "cards", front card first. The app shuffles the cards between the first card and the last card.
@@ -462,7 +472,7 @@ def export(slug, first=False):
                             market, grades, sales, image = price
                             image = destamped(image, patches)
                             index[key] = len(prints)
-                            prints.append({"num": c["num"], "name": c["name"], "rarity": c["rarity"],
+                            prints.append({"num": c["num"], "name": c["name"], "rarity": print_rarity(slug, c),
                                            "variant": v, "market": market, "graded": grades,
                                            "gradedSales": sales, "image": image})
                         ids.append(index[key])

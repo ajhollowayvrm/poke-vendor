@@ -128,7 +128,7 @@ extension CardPrint {
         "Common": "C", "Uncommon": "U", "Rare": "R",
         "Holo Rare": "Holo", "Rare Holo": "Holo",
         "Holo Rare V": "V", "Holo Rare VMAX": "VMAX", "Holo Rare VSTAR": "VSTAR",
-        "Double rare": "RR", "Ultra Rare": "UR", "Illustration rare": "IR", "Special illustration rare": "SIR",
+        "Double rare": "RR", "Ultra Rare": "UR", "Mega Attack Rare": "MAR", "Illustration rare": "IR", "Special illustration rare": "SIR",
         "Hyper rare": "HR", "Mega Hyper Rare": "MHR", "Secret Rare": "SR", "ACE SPEC Rare": "ACE",
         "Amazing Rare": "AR", "Black White Rare": "BWR", "Classic Collection": "CC", "Full Art Trainer": "FA",
         "Futuristic Rare": "Futuristic", "Radiant Rare": "Radiant", "Pikachu Rare": "Pikachu",
