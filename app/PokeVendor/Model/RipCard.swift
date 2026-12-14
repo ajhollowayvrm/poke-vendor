@@ -85,10 +85,11 @@ struct RipCard: Identifiable, Hashable, Codable {
         return "\(print.listLine()) · \(print.num)"
     }
 
-    /// A hit is rare or higher, or worth $1 or more (docs/18-ripping.md, What counts as a hit).
+    /// A hit is rare or higher, worth $1 or more, a Poké Ball or Master Ball reverse of Prismatic Evolutions, Black Bolt,
+    /// or White Flare, or a full art at any price (docs/18-ripping.md, What counts as a hit).
     var isHit: Bool {
         guard let print else { return false }
-        return !["Common", "Uncommon"].contains(print.rarity) || market >= 1
+        return !["Common", "Uncommon"].contains(print.rarity) || market >= 1 || print.isBallHit || print.isFullArtCard
     }
 
     /// The rare slot and the reverse holo slots: the cards where the hit sits (docs/18, Hits only).
@@ -105,11 +106,11 @@ struct RipCard: Identifiable, Hashable, Codable {
     var hitTier: HitTier {
         guard let print, isHit else { return .none }
         if ["Special illustration rare", "Hyper rare"].contains(print.rarity)
-            || print.variant.contains("Master Ball") || market >= 25 {
+            || (print.isBallHit && print.variant.contains("Master Ball")) || market >= 25 {
             return .big
         }
         if ["Double rare", "Ultra Rare", "Mega Attack Rare", "ACE SPEC Rare"].contains(print.rarity)
-            || print.variant.contains("Poké Ball") || market >= 5 {
+            || print.isBallHit || market >= 5 {
             return .medium
         }
         return .small
@@ -128,4 +129,23 @@ enum HitTier: Int, Comparable {
     case none, small, medium, big
 
     static func < (a: HitTier, b: HitTier) -> Bool { a.rawValue < b.rawValue }
+}
+
+extension CardPrint {
+    /// The sets whose Poké Ball and Master Ball reverses are hits. Ascended Heroes has ball reverses too, but they are not
+    /// hits (AJ, 2026-12-14).
+    static let ballHitSets = ["prismatic-evolutions", "black-bolt", "white-flare"]
+
+    /// A Poké Ball or Master Ball reverse of a set in `ballHitSets`.
+    var isBallHit: Bool {
+        guard let slug = setSlug, Self.ballHitSets.contains(slug) else { return false }
+        return variant.contains("Poké Ball") || variant.contains("Master Ball")
+    }
+
+    /// A full art: a promo with the full-art flag, or a set card numbered above the set's regular cards (CardFinish.isFullArt).
+    var isFullArtCard: Bool {
+        if fullArt == true { return true }
+        guard let slug = setSlug else { return false }
+        return CardFinish.isFullArt(self, slug: slug)
+    }
 }

@@ -104,6 +104,7 @@ final class GameTests {
         timed("roundDeals", roundDeals)
         timed("keepTags", keepTags)
         timed("gradeFinder", gradeFinder)
+        timed("ballHits", ballHits)
         timed("keepFixes", keepFixes)
         timed("roundCaps", roundCaps)
         timed("savedPrints", savedPrints)
@@ -4502,6 +4503,26 @@ final class GameTests {
 
     /// The grading finder (docs/73-grading-finder.md): the odds come from what the player can see, the filters hold, and
     /// Add puts the picked cards in the grading box.
+    /// Hits (docs/18, What counts as a hit): Prismatic and BBWF ball reverses are hits at any price, Ascended Heroes ball
+    /// reverses are not, and a full art is a hit. No ball reverse draws a ball grid: its photo shows the pattern.
+    private func ballHits() {
+        func card(_ slug: String, _ variant: String, cheap: Bool = true) -> RipCard? {
+            SetLibrary.set(slug).prints.first { $0.variant == variant && (!cheap || (["Common", "Uncommon"].contains($0.rarity) && ($0.market ?? 9) < 0.9)) }
+                .map { RipCard(print: $0, energy: nil, condition: Condition(cut: Cut(frontLR: 50, frontTB: 50, backLR: 50, backTB: 50), corners: 10, edges: 10, surface: 10)) }
+        }
+        for slug in ["prismatic-evolutions", "black-bolt", "white-flare"] {
+            guard let c = card(slug, "Reverse holo (Poké Ball pattern)") else { check(false, "hits: no cheap Poké Ball reverse in \(slug)"); continue }
+            check(c.isHit, "hits: a \(slug) Poké Ball reverse (\(c.name), \(c.market)) is not a hit")
+        }
+        if let asc = card("ascended-heroes", "Reverse holo (Poké Ball pattern)") {
+            check(!asc.isHit, "hits: an Ascended Heroes Poké Ball reverse (\(asc.name), \(asc.market)) is a hit")
+        } else { check(false, "hits: no cheap Ascended Heroes Poké Ball reverse") }
+        let full = SetLibrary.set("prismatic-evolutions").prints.filter { $0.isFullArtCard }
+        check(!full.isEmpty && full.allSatisfy { RipCard(print: $0, energy: nil).isHit }, "hits: a full art is not a hit")
+        check(!SetLibrary.set("prismatic-evolutions").prints.contains { $0.variant == "Normal" && $0.isFullArtCard && ["Common", "Uncommon"].contains($0.rarity) },
+              "hits: a regular common counts as a full art")
+    }
+
     private func gradeFinder() {
         fresh()
         let slug = "prismatic-evolutions"

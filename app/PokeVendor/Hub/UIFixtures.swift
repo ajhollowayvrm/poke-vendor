@@ -743,6 +743,10 @@ private struct FinishPreview: View {
         ("prismatic-evolutions", "059/131", "Reverse holo (Poké Ball pattern)"),
         ("prismatic-evolutions", "122/131", "Reverse holo (Poké Ball pattern)"),
         ("prismatic-evolutions", "059/131", "Reverse holo (Master Ball pattern)"),
+        ("black-bolt", "001/086", "Reverse holo (Poké Ball pattern)"),
+        ("white-flare", "", "Reverse holo (Master Ball pattern)"),
+        ("ascended-heroes", "001/217", "Reverse holo (Poké Ball pattern)"),
+        ("ascended-heroes", "", "Reverse holo (Duskball)"),
     ]
 
     var body: some View {

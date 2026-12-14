@@ -441,9 +441,16 @@ follows the set file, so each set rips the way it does in real life.
 
 ### What counts as a hit
 
-A card is a **hit** if its rarity is rare or higher, or its market
-price is $1 or more. Every other card is **bulk**. This value is a
-starting point for balancing.
+A card is a **hit** if one of these is true (AJ, 2026-12-14):
+
+- Its rarity is rare or higher.
+- Its market price is $1 or more.
+- It is a Poké Ball or Master Ball reverse of Prismatic Evolutions,
+  Black Bolt, or White Flare. Ascended Heroes also has ball reverses,
+  but they are not hits.
+- It is a full art, at any price.
+
+Every other card is **bulk**.
 
 ### The pile
 

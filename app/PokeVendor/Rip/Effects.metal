@@ -239,58 +239,6 @@ static float3 crackedIce(float2 q, float2 tilt, thread float &edge) {
     return sunpillar(hash21(best) + tilt.x) * light;
 }
 
-/// A Poké Ball outline: the ring, the center band, and the button. `kind` adds the mark on the cap.
-static float ballShape(float2 p, float r, int kind) {
-    float d = length(p);
-    float ring = 1.0 - smoothstep(0.0, 0.12 * r, abs(d - r));
-    float band = (1.0 - smoothstep(0.0, 0.1 * r, abs(p.y))) * step(d, r);
-    float button = 1.0 - smoothstep(0.0, 0.08 * r, abs(d - 0.32 * r));
-    float shape = max(ring, max(band * step(0.32 * r, d), button));
-    if (p.y < -0.1 * r && d < r) {
-        float2 c = p / r;
-        if (kind == 1) {
-            // Master Ball: two round marks and an M on the cap.
-            float ears = max(1.0 - smoothstep(0.0, 0.05, abs(length(c - float2(-0.5, -0.45)) - 0.14)),
-                             1.0 - smoothstep(0.0, 0.05, abs(length(c - float2(0.5, -0.45)) - 0.14)));
-            float m = (1.0 - smoothstep(0.0, 0.06, abs(abs(c.x) - 0.18 + (c.y + 0.6) * 0.3))) * step(-0.8, c.y) * step(c.y, -0.35);
-            shape = max(shape, max(ears, m));
-        } else if (kind == 2) {
-            // Dusk Ball: lines across the cap.
-            shape = max(shape, (1.0 - smoothstep(0.0, 0.05, abs(fract(c.y * 5.0) - 0.5))) * 0.7);
-        } else if (kind == 3) {
-            // Love Ball: a heart.
-            float2 h = c - float2(0.0, -0.55);
-            float heart = length(float2(h.x, h.y * 1.2 - abs(h.x) * 0.7)) - 0.2;
-            shape = max(shape, 1.0 - smoothstep(0.0, 0.05, abs(heart)));
-        } else if (kind == 4) {
-            // Friend Ball: a leaf.
-            float leaf = length(float2((c.x) * 1.8, c.y + 0.55)) - 0.25;
-            shape = max(shape, 1.0 - smoothstep(0.0, 0.05, abs(leaf)));
-        } else if (kind == 5) {
-            // Quick Ball: curved bolts.
-            float a = atan2(c.y, c.x);
-            shape = max(shape, (1.0 - smoothstep(0.0, 0.08, abs(fract(a * 0.95 + length(c) * 1.5) - 0.5))) * 0.6);
-        } else if (kind == 6) {
-            // Team Rocket: a bold R.
-            float stem = (1.0 - smoothstep(0.0, 0.05, abs(c.x + 0.15))) * step(-0.8, c.y) * step(c.y, -0.2);
-            float bowl = (1.0 - smoothstep(0.0, 0.05, abs(length(c - float2(-0.02, -0.63)) - 0.15))) * step(-0.15, c.x);
-            float leg = (1.0 - smoothstep(0.0, 0.05, abs((c.x + 0.05) - (c.y + 0.5) * 0.6))) * step(-0.5, c.y) * step(c.y, -0.2);
-            shape = max(shape, max(stem, max(bowl, leg)));
-        }
-    }
-    return shape;
-}
-
-/// A tile of two large and two small balls, like the special reverse holo patterns.
-static float ballTile(float2 q, int kind) {
-    float2 t = fract(q / 0.30) * 0.30;
-    float s = ballShape(t - float2(0.08, 0.08), 0.06, kind);
-    s = max(s, ballShape(t - float2(0.23, 0.22), 0.06, kind));
-    s = max(s, ballShape(t - float2(0.22, 0.07), 0.035, kind));
-    s = max(s, ballShape(t - float2(0.07, 0.23), 0.035, kind));
-    return s;
-}
-
 /// The finish of one card. It follows the tilt of the phone.
 /// - kind: CardFinish.Kind. cover: 0 the art window, 1 outside it (reverse), 2 the whole card, 3 the border and the art.
 /// - art: the art window as card fractions (x0, y0, x1, y1). seed: 0...1, a different cut of the foil sheet for each
@@ -383,10 +331,10 @@ static float ballTile(float2 q, int kind) {
         }
         float3 foil = silver * shine + 0.25 * sunpillar(dot(uv, float2(0.6, 0.8)) + tilt.x) * diag;
         out = colorDodge(c, 0.5 * foil);
-        if (k == 10 && etched == 1) {
-            // Prismatic Evolutions Poké Ball and Master Ball: the card photo already shows the real pattern, so no balls
-            // are drawn. A color dodge cannot lift white ink, so a rainbow tint shows the foil on light areas, and the
-            // dodge above shows it on dark areas. Etched glitter on top.
+        if (k == 10) {
+            // Ball reverses (Prismatic Evolutions, Black Bolt, White Flare, Ascended Heroes): each card photo already shows
+            // its set's real pattern, so no balls are drawn. A color dodge cannot lift white ink, so a rainbow tint shows
+            // the foil on light areas, and the dodge above shows it on dark areas. Prismatic (etched) adds glitter.
             float band = max(diag, ring * 0.7);
             float3 rb = sunpillar(dot(uv, float2(0.6, 0.8)) * 1.4 + tilt.x - 0.6 * tilt.y + seed);
             float lightInk = smoothstep(0.55, 0.92, L);
@@ -395,15 +343,9 @@ static float ballTile(float2 q, int kind) {
             out = mix(out, tint, lightInk);
             out = mix(out, overlayBlend(out, float3(0.5 + 0.5 * band)), 0.35);
             if (ball == 1) { out = mix(out, out * float3(0.92, 0.82, 1.08), 0.3); }
-            out += float3(1.0, 0.97, 0.9) * glitter(position, 3.0, ball == 1 ? 0.14 : 0.09, tilt, time) * (0.35 + 0.4 * band);
-        } else if (k == 10) {
-            // Poké Ball family: rainbow outlines that glint, and glitter on the caps. The Master Ball is brighter.
-            float balls = ballTile(q + seed * 0.3, ball) * fine;
-            float3 rb = sunpillar(dot(uv, float2(0.5, 0.9)) * 1.5 + tilt.x - tilt.y);
-            float cut = smoothstep(0.05, 0.4, distance(uv, ptr));
-            out = min(float3(1.0), out + balls * rb * (ball == 1 ? 0.6 : 0.45) * (0.5 + 0.5 * cut));
-            if (ball == 1) { out = mix(out, out * float3(0.92, 0.82, 1.08), 0.35); }
-            out += float3(1.0, 0.97, 0.9) * glitter(position, 3.0, ball == 1 ? 0.14 : 0.07, tilt, time) * 0.5;
+            if (etched == 1) {
+                out += float3(1.0, 0.97, 0.9) * glitter(position, 3.0, ball == 1 ? 0.14 : 0.09, tilt, time) * (0.35 + 0.4 * band);
+            }
         }
     } else if (k == 11) {
         // Cracked ice: flat shards that each catch the light at their own angle, with dark crack lines.
