@@ -1,6 +1,6 @@
 # Proposal: business funding, supplier terms, and business deals
 
-**Status: built (2026-12-13), except the funding sim. Phases 1 to 15 of the build order are built (see the "As built" sections at the end). Phase 16 (`-fundingsim`) is not built. Founders' credit (1E) and every line of credit are not built.**
+**Status: built (2026-12-13), except the funding sim. Phases 1 to 15 of the build order are built (see the "As built" sections at the end). Phase 16 (`-fundingsim`) is cancelled: AJ stopped it on 2026-12-13, because one full run took about 2 hours. The balance check in section 5 did not run. Founders' credit (1E) and every line of credit are not built.**
 
 AJ asked for proposals for four features that the game does not have:
 
@@ -1319,7 +1319,7 @@ The store books the sale and the cost of goods on the pickup day. The pay that w
 - **Collector offers have no distributor-rep source.** The proposal lists a private collector, an estate lead, a vintage dealer, or a big buyer. These are the contacts of the book, at Trusted.
 - **The collector payout** is a new debt of the store (the task asked for a liability). The proposal says only that the contact gets the rest.
 - **The plug front debt starts at delivery.** The proposal says "pays 14 days after the cases come". A vanished order then leaves no debt, as the proposal says.
-- **Phase 16 (`-fundingsim`) is not built.** The task did not ask for it.
+- **Phase 16 (`-fundingsim`) is cancelled: AJ stopped it on 2026-12-13, because one full run took about 2 hours. The balance check in section 5 did not run.** The task did not ask for it.
 
 ### Choices that the proposal did not decide
 
