@@ -91,8 +91,6 @@ struct RivalMove: Codable, Hashable {
     var location: StoreLocation?
     var openDay: Int?
     var closedDay: Int?
-    /// The space of a shop that closed is open for a lease takeover (Model/StoreMove.swift). Nil: no offer, or the player took it.
-    var takeoverOffered: Bool?
 
     /// A new shop that has not closed. It can be open already, or it can open later.
     var alive: Bool { kind == .newShop && closedDay == nil }
@@ -318,19 +316,6 @@ extension GameStore {
         min(0.5, Balance.rivalCloseChance + Balance.rivalCloseStep * (max(0, rating - Balance.bizRatingBase) / 0.25).rounded(.down))
     }
 
-    #if DEBUG
-    /// Test tool: sets the roll of a new shop closing at a month-end review.
-    static var forceRivalClose: Bool?
-    #endif
-
-    private func rivalCloses(_ chance: Double) -> Bool {
-        var yes = Double.random(in: 0..<1) < chance
-        #if DEBUG
-        if let forced = Self.forceRivalClose { yes = forced }
-        #endif
-        return yes
-    }
-
     /// The traffic factor of the rivals. A price war hurts less when the singles are at market or under.
     var rivalTrafficFactor: Double {
         guard let s = data.cardStore else { return 1 }
@@ -376,14 +361,13 @@ extension GameStore {
         if monthEnd {
             let chance = Self.rivalCloseChance(rating: business.rating)
             let today = data.day
-            let closing = (business.rivals ?? []).filter { $0.alive && ($0.openDay ?? .max) <= today && rivalCloses(chance) }
+            let closing = (business.rivals ?? []).filter { $0.alive && ($0.openDay ?? .max) <= today && Double.random(in: 0..<1) < chance }
             for m in closing {
                 updateBusiness { b in
                     guard let i = b.rivals?.firstIndex(of: m) else { return }
                     b.rivals?[i].closedDay = tomorrow
-                    b.rivals?[i].takeoverOffered = true
                 }
-                lines.append("\(m.rival) closed its doors. Its customers look for a shop again. Its space at \(m.location?.name ?? "town") is open for a lease takeover for \(Balance.takeoverOfferDays) days (Setup tab, Move the store).")
+                lines.append("\(m.rival) closed its doors. Its customers look for a shop again.")
             }
         }
         if monthEnd, Double.random(in: 0..<1) < Balance.rivalMoveChance {

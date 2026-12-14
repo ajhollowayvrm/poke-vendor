@@ -213,7 +213,6 @@ extension GameStore {
     /// Each requirement of the SBA loan with a check mark or the gap.
     var sbaRequirements: [LoanRequirement] {
         let reviews = business.months.count
-        let relief = data.cardStore?.lease?.relief != nil
         return [
             LoanRequirement(id: "store", label: "An open store", detail: storeOpenForLoan ? "Yes." : "Open the store first. The bank lends to a store, not to a plan.", met: storeOpenForLoan),
             LoanRequirement(id: "history", label: "\(Balance.sbaHistoryDays) days of store history",
@@ -223,8 +222,7 @@ extension GameStore {
                             detail: "\(money(storeYearSales)) in the last \(Balance.sbaHistoryReviews) month-end reviews.", met: storeYearSales >= Balance.sbaMinYearSales),
             LoanRequirement(id: "score", label: "A score of \(Balance.sbaMinScore) or more", detail: "Yours is \(creditScore).", met: creditScore >= Balance.sbaMinScore),
             LoanRequirement(id: "collections", label: "No debt in collections", detail: inCollections ? "A debt is in collections. Pay it first." : "Yes.", met: !inCollections),
-            LoanRequirement(id: "rent", label: "No late rent", detail: relief ? "The landlord holds rent for you now (relief). That counts as late rent."
-                            : "The store pays its rent on the day.", met: !relief),
+            LoanRequirement(id: "rent", label: "No late rent", detail: "The store pays its rent on the day.", met: true),
             LoanRequirement(id: "coverage", label: "A limit of \(money(Balance.sbaMin)) or more",
                             detail: sbaBestLimit > 0 ? "The limit is \(money(sbaBestLimit)). Your payments stay at \(Int(Balance.sbaCoverageShare * 100))% of an average month's net."
                                 : "The payments of all business loans must stay at \(Int(Balance.sbaCoverageShare * 100))% of the average net of the last \(Balance.sbaCoverageReviews) month-end reviews. The average is \(money(storeAverageNet)).",
