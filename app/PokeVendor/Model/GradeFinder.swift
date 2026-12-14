@@ -26,7 +26,10 @@ enum GradeOdds: Int, CaseIterable, Comparable {
 struct GradeCandidate: Identifiable {
     let card: OwnedCard
     var id: UUID { card.id }
-    let odds: GradeOdds
+    /// The odds from what the player can see. Nil for a Black Label candidate that the player's tools read as worse.
+    let odds: GradeOdds?
+    /// The grade estimate service says all four subgrades are 10. False without the service.
+    let blackLabel: Bool
     /// The PSA 10 quote that the player sees, or nil when the print has none.
     let ten: Double?
     /// Where the card is now. A card that is not home comes home before it goes in the box.
@@ -111,7 +114,10 @@ extension GameStore {
     /// The raw cards that could grade a PSA 10, with a PSA 10 quote of at least `minTen`, the dearest PSA 10 first.
     /// The finder looks at home, the unit, the store floor, and the back room. A card in the grading box, at a grader,
     /// listed, kept for a contact, in the collection, missing, or a known fake is not a candidate.
+    /// With the grade estimate service, a card with four true 10 subgrades is a candidate too, even when the player's
+    /// tools read it as worse: the Black Label tab uses the true condition.
     func gradeCandidates(minTen: Double) -> [GradeCandidate] {
+        let estimate = hasUpgrade(.gradeEstimate)
         var found: [GradeCandidate] = []
         for c in data.raw where c.grade == nil && !c.inCollection && !c.isKnownFake && !c.isMissing
             && c.onlineListing == nil && c.savedFor == nil {
@@ -120,42 +126,81 @@ extension GameStore {
             default: continue
             }
             // The cheap checks first: the odds, then the place, then the quote.
-            guard let odds = gradeOdds(c), let place = moveSource(c.id) else { continue }
+            let odds = gradeOdds(c)
+            let blackLabel = estimate && GradeForecast.blackLabelCandidate(c.condition)
+            guard odds != nil || blackLabel, let place = moveSource(c.id) else { continue }
             let ten = c.scoped { Quotes.price(of: $0, graded: "psa10") }
             if minTen > 0, (ten ?? 0) < minTen { continue }
-            found.append(GradeCandidate(card: c, odds: odds.odds, ten: ten, place: place, short: odds.short, unknown: odds.unknown))
+            found.append(GradeCandidate(card: c, odds: odds?.odds, blackLabel: blackLabel, ten: ten, place: place,
+                                        short: odds?.short ?? [], unknown: odds?.unknown ?? []))
         }
         return found.sorted { ($0.ten ?? 0) > ($1.ten ?? 0) }
     }
 
-    /// The counts for the Inventory row: likely 10s and all candidates. Memoized, so the row does not scan the cards on
-    /// each change of the screen.
-    func gradeCandidateCounts(minTen: Double) -> (likely: Int, all: Int) {
-        let likely = memoized("gradeFinder.likely.\(minTen)") { Double(gradeCandidates(minTen: minTen).filter { $0.odds == .likelyTen }.count) }
-        let all = memoized("gradeFinder.all.\(minTen)") { Double(gradeCandidates(minTen: minTen).count) }
-        return (Int(likely), Int(all))
+    /// The counts for the Inventory row: likely 10s and borderline 10s. One scan, memoized, so the row does not scan
+    /// the cards on each draw. `memoized` keeps one Double, so the two counts share it: likely x 1,000,000 + borderline.
+    func gradeCandidateCounts(minTen: Double) -> (likely: Int, borderline: Int) {
+        let packed = memoized("gradeFinder.counts.\(minTen)") {
+            let found = gradeCandidates(minTen: minTen)
+            let likely = found.filter { $0.odds == .likelyTen }.count
+            let borderline = found.filter { $0.odds == .borderline }.count
+            return Double(likely * 1_000_000 + borderline)
+        }
+        let n = Int(packed)
+        return (n / 1_000_000, n % 1_000_000)
     }
 
-    /// The trip that adding these cards to the box needs, or nil when every card is home.
+    /// The trip that adding these cards to the box needs, or nil when no trip is needed.
     func gradeFinderTrip(_ ids: Set<UUID>) -> String? {
-        let away = Set(ids.compactMap(moveSource).filter { $0 != .home })
-        return away.isEmpty ? nil : moveTrip(away, to: .home)
+        let parts = finderMoveGroups(ids).compactMap { group -> String? in
+            let trip = moveTrip(group.sources, to: .home)
+            return trip.lowercased().hasSuffix("no trip.") ? nil : trip
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: ", then ")
+    }
+
+    /// True when some of these cards are store stock: they come back to the player, and a sale then pays the player.
+    func finderTakesStoreStock(_ ids: Set<UUID>) -> Bool {
+        ids.contains { GameStore.isInStore(card($0)?.status) }
+    }
+
+    /// The cards away from home, in the groups that `addCandidatesToBox` moves one at a time: the unit, then the store
+    /// (floor and back room). Each group makes its own trip, so a failed store stop does not waste the unit visit.
+    private func finderMoveGroups(_ ids: Set<UUID>) -> [(ids: Set<UUID>, sources: Set<MoveDest>)] {
+        var unit: Set<UUID> = [], shop: Set<UUID> = [], shopSources: Set<MoveDest> = []
+        for id in ids {
+            switch moveSource(id) {
+            case .unit: unit.insert(id)
+            case .floor, .backRoom, .packDisplay:
+                shop.insert(id)
+                if let s = moveSource(id) { shopSources.insert(s) }
+            case .home, nil: break
+            }
+        }
+        var groups: [(ids: Set<UUID>, sources: Set<MoveDest>)] = []
+        if !unit.isEmpty { groups.append((unit, [.unit])) }
+        if !shop.isEmpty { groups.append((shop, shopSources)) }
+        return groups
     }
 
     /// Adds the cards to the grading box. A card that is not home comes home first, with the trip that the move needs.
     /// Returns the line for the player.
     @discardableResult
     func addCandidatesToBox(_ ids: Set<UUID>) -> String {
-        let away = ids.filter { moveSource($0) != .home }
-        var moved: String?
-        if !away.isEmpty { moved = moveItems(away, to: .home) }
+        var failed: [String] = []
+        for group in finderMoveGroups(ids) {
+            let line = moveItems(group.ids, to: .home)
+            if group.ids.contains(where: { moveSource($0) != .home }) { failed.append(line) }
+        }
         let home = ids.filter { card($0)?.status == nil && moveSource($0) == .home }
         let before = psaBox.count
         addToPsaBox(home)
         let added = psaBox.count - before
         let left = ids.count - added
         var line = added > 0 ? "Put \(added) card\(added == 1 ? "" : "s") in your grading box." : "No card went in the box."
-        if left > 0, let moved { line += " \(left) stayed where \(left == 1 ? "it is" : "they are"): \(moved)" }
+        if left > 0 {
+            line += " \(left) stayed where \(left == 1 ? "it is" : "they are")" + (failed.isEmpty ? "." : ": " + failed.joined(separator: " "))
+        }
         return line
     }
 }

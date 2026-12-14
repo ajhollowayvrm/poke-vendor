@@ -4500,8 +4500,6 @@ final class GameTests {
         check(abs(store.personalCash - tradeBefore - shown) < 0.001, "round deals: the trade cash moved \(store.personalCash - tradeBefore), not the \(shown) on the screen")
     }
 
-    /// Keep tags (docs/70-keep-tags.md): a kept item is not for sale on any path, it sells to its contact, an expired want
-    /// clears the tag, "Keep for grading" moves the card to the box, and an old save loads.
     /// The grading finder (docs/73-grading-finder.md): the odds come from what the player can see, the filters hold, and
     /// Add puts the picked cards in the grading box.
     private func gradeFinder() {
@@ -4554,8 +4552,32 @@ final class GameTests {
                 check(abs(real - f.ten) < 0.04, "finder: \(company.rawValue) forecast 10 \(f.ten), rolls \(real)")
             }
         }
+
+        // The Black Label tab uses the true condition: a true 55/45 front that the eye reads as 58/42 still shows.
+        store.data.centeringTool = 0
+        let misread = add(front: 55)
+        if let i = store.data.raw.firstIndex(where: { $0.id == misread }) { store.data.raw[i].condition.cut.eye = [1, 1, 1, 1] }
+        check(store.gradeCandidates(minTen: 0).first { $0.id == misread } == nil, "finder: a misread card is a candidate without the service")
+        store.data.upgrades.append(Upgrade.gradeEstimate.rawValue)
+        let found = store.gradeCandidates(minTen: 0).first { $0.id == misread }
+        check(found?.blackLabel == true && found?.odds == nil, "finder: the Black Label tab missed a misread perfect card")
+
+        // Add from the store floor and the unit: each card comes home first, then goes in the box.
+        openTestStore()
+        let floorCard = add(front: 51), unitCard = add(front: 51)
+        _ = store.stockStore([floorCard])
+        check(GameStore.isInStore(store.card(floorCard)?.status), "finder: the floor card did not go on the shelf")
+        check(store.finderTakesStoreStock([floorCard]) && store.gradeFinderTrip([floorCard]) == nil,
+              "finder: a floor card shows no store-stock line, or a trip: \(store.gradeFinderTrip([floorCard]) ?? "nil")")
+        GameStore.noCarBreakIn = true
+        defer { GameStore.noCarBreakIn = false }
+        check(store.rentStorage(.small) && store.visitStorage() && store.moveToStorage([unitCard]) == 1, "finder: the card did not go in the unit")
+        let line = store.addCandidatesToBox([floorCard, unitCard])
+        check(store.card(floorCard)?.status == .inPsaBox && store.card(unitCard)?.status == .inPsaBox, "finder: Add from the floor and the unit: \(line)")
     }
 
+    /// Keep tags (docs/70-keep-tags.md): a kept item is not for sale on any path, it sells to its contact, an expired want
+    /// clears the tag, "Keep for grading" moves the card to the box, and an old save loads.
     private func keepTags() {
         fresh()
         let slug = "prismatic-evolutions"

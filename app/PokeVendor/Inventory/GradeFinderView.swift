@@ -73,7 +73,9 @@ struct GradeFinderView: View {
                 }
             }
         }
-        .onChange(of: tab) { _, _ in selection = [] }
+        // A tab or a filter change leaves the old Add line behind.
+        .onChange(of: tab) { _, _ in selection = []; note = nil }
+        .onChange(of: minTen) { _, _ in note = nil }
         .navigationTitle("Grading finder")
         .navigationBarTitleDisplayMode(.inline)
         .walkerMarker("route:gradeFinder")
@@ -97,11 +99,17 @@ struct GradeFinderView: View {
             if let trip = store.gradeFinderTrip(picked) {
                 Text("Cards away from home come home first: \(trip)").font(.caption).foregroundStyle(Theme.orange)
             }
+            if store.finderTakesStoreStock(picked) {
+                Text("Store stock comes back to you. A sale then pays you, not the business account.")
+                    .font(.caption).foregroundStyle(Theme.muted)
+            }
             Button {
+                let before = store.psaBox.count
                 note = store.addCandidatesToBox(picked)
                 selection = []
                 selecting = false
-                Haptics.hit()
+                // A success only when a card went in the box.
+                if store.psaBox.count > before { Haptics.hit() } else { Haptics.loss() }
             } label: {
                 Text(picked.isEmpty ? "Add to the grading box" : "Add \(picked.count) to the grading box").frame(maxWidth: .infinity)
             }
@@ -222,7 +230,7 @@ enum FinderTab: Int, CaseIterable {
         switch self {
         case .likelyTen: c.odds == .likelyTen
         case .borderline: c.odds == .borderline
-        case .blackLabel: GradeForecast.blackLabelCandidate(c.card.condition)
+        case .blackLabel: c.blackLabel
         }
     }
 }
@@ -238,8 +246,8 @@ struct GradeFinderRow: View {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("GRADING FINDER").font(.caption.weight(.semibold)).tracking(1.2).foregroundStyle(Theme.muted)
-                    Text(counts.all == 0 ? "No raw card looks like a PSA 10"
-                                         : "\(counts.likely) likely 10\(counts.likely == 1 ? "" : "s") ·\u{00A0}\(counts.all - counts.likely) borderline")
+                    Text(counts.likely + counts.borderline == 0 ? "No raw card looks like a PSA 10"
+                                         : "\(counts.likely) likely 10\(counts.likely == 1 ? "" : "s") ·\u{00A0}\(counts.borderline) borderline")
                         .font(.subheadline).foregroundStyle(Theme.text)
                 }
                 Spacer()

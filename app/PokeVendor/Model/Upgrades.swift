@@ -353,12 +353,6 @@ extension GameStore {
         (long ? Balance.longEditHours : Balance.shortEditHours) * (hasUpgrade(.editingSoftware) ? Balance.editingFactor : 1)
     }
 
-    /// The likely PSA grades of a raw card: the 15th and the 85th percentile of 60 grade rolls.
-    static func likelyGrades(_ condition: Condition, company: GradingCompany = .psa) -> (low: Double, high: Double) {
-        let f = GradeForecast(condition, company: company)
-        return (f.low, f.high)
-    }
-
     /// The TCGplayer repricer: a listing over the lowest listing drops to it, but not under its floor. Returns true when
     /// the price changed.
     func reprice(_ listing: inout Listing, lowest: Double) -> Bool {

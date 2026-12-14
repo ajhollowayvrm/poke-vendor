@@ -34,7 +34,7 @@ With the centering ruler, a reading has a spread of ±2, so a 55/45 reading can 
 
 A tap on a row opens the card page, the same page as a tap in Inventory (AJ, 2026-12-14).
 
-"Select" in the top bar turns on select mode, as in Inventory. In select mode a tap picks the row, and the bar at the bottom has "Select all" and "Add N to the grading box". A card that is not home comes home first, with the trip that the move needs (`moveItems` to home). The bar shows that trip above the button.
+"Select" in the top bar turns on select mode, as in Inventory. In select mode a tap picks the row, and the bar at the bottom has "Select all" and "Add N to the grading box". A card that is not home comes home first. The finder moves the unit cards first, then the store cards (floor and back room), each with its own trip, so a failed store stop does not waste the unit visit. The bar shows the trips above the button. When store stock is in the selection, the bar says that it comes back to the player.
 
 ## Grade estimate at every grader
 
@@ -44,7 +44,7 @@ AJ asked on 2026-12-14 for the grade estimate service to predict at PSA, CGC, an
 - Each grader shows the likely range (the 15th to the 85th percent), the chance of a 10, and the chance of the top label: Pristine at CGC and Black Label at BGS. A top label with a 0% chance does not show.
 - A card with four 10 subgrades gets the "BLACK LABEL CANDIDATE" tag. BGS gives it a Black Label 4.3% of the time (`Balance.blackLabelChance`).
 - The lines show on the card page (the Condition box), on the finder rows, on the grade sheet (the chosen grader), and on the collection-buy rows.
-- With the service, the finder has a third tab: Black Label. It lists the candidates with four 10 subgrades.
+- With the service, the finder has a third tab: Black Label. It lists the cards with four true 10 subgrades, also a card that the player's tools read as worse.
 - `gradeResult` and the forecast share `gradeScore` and `grade(raw:company:black:)`, so they cannot drift apart. The test compares the forecast with 4,000 real rolls at each grader.
 
 ## Code
