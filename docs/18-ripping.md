@@ -48,8 +48,8 @@ The player picks one of three modes.
 Inventory, before the rip screen opens: the **Hits only** button next
 to **Rip** in the Sealed tab's select bar, or on a sealed product's
 page. The rip screen has no mode control, no Flip, no pack trick, and
-no stop rule. The player turns every hit by hand. The stack starts
-face down, as in every rip.
+no stop rule. The player turns every hit by hand, face up: Hits only
+starts face up.
 
 - One tear opens **every pack left in the queue** at once. The
   products open too, with no unbox step.
@@ -244,7 +244,8 @@ effects, and the summary shows their hits.
 **Face down or face up.** A **Flip** button on the rip screen turns
 the whole stack over. The stack turns as one piece, and its order
 reverses while it is edge-on, so no card jumps. Every rip starts face
-down (AJ, 2026-12-14); Flip lasts for the rip only.
+down, except Hits only, which starts face up (AJ, 2026-12-14). Flip
+lasts for the rip only.
 
 **No early reveal.** The info panel, the pile label, the glow, and the
 hit effects wait until a card turns past edge-on. The player never sees

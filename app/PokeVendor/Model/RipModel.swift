@@ -132,8 +132,9 @@ final class RipModel {
         }
         self.store = store
         self.hitsOnly = hitsOnly
-        // Every rip starts face down, Hits only too (AJ, 2026-12-14). Flip turns the stack during a rip only.
-        faceUp = false
+        // A rip starts face down. Hits only starts face up: it has no Flip (AJ, 2026-12-14). Flip turns the stack during a
+        // rip only.
+        faceUp = hitsOnly
         mode = hitsOnly ? .normal : store?.data.settings.ripMode ?? .normal
         #if DEBUG
         // Screenshot aid: `-special god` or `-special demigod` makes the first pack special.
