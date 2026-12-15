@@ -132,8 +132,8 @@ final class RipModel {
         }
         self.store = store
         self.hitsOnly = hitsOnly
-        // Hits only has no modes and no Flip: the player turns every hit by hand, face up.
-        faceUp = hitsOnly || UserDefaults.standard.bool(forKey: "rip.faceUp")
+        // Every rip starts face down, Hits only too (AJ, 2026-12-14). Flip turns the stack during a rip only.
+        faceUp = false
         mode = hitsOnly ? .normal : store?.data.settings.ripMode ?? .normal
         #if DEBUG
         // Screenshot aid: `-special god` or `-special demigod` makes the first pack special.
@@ -491,12 +491,11 @@ final class RipModel {
         knownBefore = store?.wheelKnown(for: recording, challengeID: challengeID) ?? []
     }
 
-    /// Turning the stack over reverses its order. `remember` saves the choice for the next rip. Sift turns the
+    /// Turning the stack over reverses its order. The choice lasts for this rip only: every rip starts face down. Sift turns the
     /// cards up for itself and does not save it.
-    func setFaceUp(_ value: Bool, remember: Bool = true) {
+    func setFaceUp(_ value: Bool) {
         guard value != faceUp else { return }
         faceUp = value
-        if remember { UserDefaults.standard.set(value, forKey: "rip.faceUp") }
         if combinedSlugs != nil { stack = combinedOrder(stack) } else { stack.reverse() }
         showcaseID = nil
         markFrontSeen()
@@ -635,7 +634,7 @@ final class RipModel {
         }
         if phase == .sealed { startOpening() }
         if phase == .opening { finishOpening() }
-        if !faceUp { setFaceUp(true, remember: false) }
+        if !faceUp { setFaceUp(true) }
         trickDone = true
         while phase == .open, let front = stack.first {
             if front.print != nil, shouldStop(front) {

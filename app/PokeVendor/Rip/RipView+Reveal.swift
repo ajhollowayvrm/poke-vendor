@@ -81,9 +81,9 @@ extension RipView {
             return Placement(point: CGPoint(x: center.x - layout.cardW * 0.8, y: center.y + 16), scale: 0.96,
                              rotation: -9, z: model.tuckFromBack ? -10 : 200, faceUp: model.faceUp)
         }
-        let depth = CGFloat(min(i, 10))
+        // Every card of the stack sits exactly under the top card, so no edges show (AJ, 2026-12-14).
         let lifted = card.id == liftID
-        return Placement(point: CGPoint(x: center.x + depth * 0.5, y: center.y - depth * 1.3 - (lifted ? 14 : 0)),
+        return Placement(point: CGPoint(x: center.x, y: center.y - (lifted ? 14 : 0)),
                          scale: card.id == popID ? 1.08 : lifted ? 1.04 : 1,
                          rotation: 0, z: 50 - Double(i), faceUp: model.isShownFaceUp(card))
     }

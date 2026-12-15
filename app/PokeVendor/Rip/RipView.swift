@@ -167,15 +167,6 @@ struct RipView: View {
                         CardView(card: card, faceUp: p.faceUp,
                                  shine: card.id == model.stack.first?.id || card.id == model.pile.last?.id)
                             .frame(width: layout.cardW, height: layout.cardH)
-                            // Only the top card of the stack shows its face. A face-up card under it shows as a plain
-                            // edge, so the edges above the top card do not give the next cards away.
-                            .overlay {
-                                if p.faceUp, inStack(card), card.id != model.stack.first?.id, model.phase != .opening || cardsOut {
-                                    RoundedRectangle(cornerRadius: layout.cardW * 0.05)
-                                        .fill(Color(white: 0.82))
-                                        .overlay(RoundedRectangle(cornerRadius: layout.cardW * 0.05).stroke(Color(white: 0.62), lineWidth: 0.5))
-                                }
-                            }
                             .modifier(HitWobble(trigger: card.id == wobbleID ? wobbleCount : 0))
                             .shadow(color: .black.opacity(0.45), radius: 6, y: 4)
                             .scaleEffect(p.scale)
