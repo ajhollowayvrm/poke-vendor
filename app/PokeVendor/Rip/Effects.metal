@@ -479,7 +479,13 @@ static float3 crackedIce(float2 q, float2 tilt, thread float &edge) {
         out = screenBlend(out, float3(ridge * 0.4 * fine));
     }
 
-    out = limitGlare(c, clamp(out, 0.0, 1.0));
+    // More pronounced, not brighter (AJ, 2026-12-14): the foil's change to the card is 1.6 times stronger, so the colors
+    // and the pattern shift more. A pixel that comes out brighter than the plain foil goes back to the plain foil's
+    // brightness. A pixel that comes out darker keeps its deeper color.
+    out = clamp(out, 0.0, 1.0);
+    float3 strong = c + (out - c) * 1.6;
+    strong += min(0.0, lum(out) - lum(strong));
+    out = limitGlare(c, clamp(strong, 0.0, 1.0));
     out = clamp(mix(c, out, saturate(M * strength)), 0.0, 1.0);
     return half4(half3(out) * color.a, color.a);
 }

@@ -88,7 +88,8 @@ extension RipView {
                          rotation: 0, z: 50 - Double(i), faceUp: model.isShownFaceUp(card))
     }
 
-    /// A tap sends the front card to the pile. A hold shows the peek until the finger lifts.
+    /// A tap sends the front card to the pile. A hold on a face-up hit lifts it up close until the finger lifts. There is no
+    /// peek at the cards behind (AJ, 2026-12-14).
     var stackGesture: some Gesture {
         DragGesture(minimumDistance: 0)
             .onChanged { value in
@@ -97,19 +98,16 @@ extension RipView {
                     peekTask = Task { @MainActor in
                         try? await Task.sleep(for: .milliseconds(350))
                         guard !Task.isCancelled else { return }
+                        // A hit that shows face up lifts up close. A hold on any other card does nothing.
+                        guard let hit = glowCard else { return }
                         Haptics.tap(.medium)
-                        // A hit that shows face up lifts up close. Any other card shows the peek.
-                        if let hit = glowCard {
-                            inspectDrag = .zero
-                            withAnimation(.easeOut(duration: 0.2)) { inspecting = hit }
-                        } else {
-                            withAnimation(.easeOut(duration: 0.2)) { peeking = true }
-                        }
+                        inspectDrag = .zero
+                        withAnimation(.easeOut(duration: 0.2)) { inspecting = hit }
                     }
                 }
                 if inspecting != nil {
                     inspectDrag = value.translation
-                } else if !peeking && hypot(value.translation.width, value.translation.height) > 14 {
+                } else if hypot(value.translation.width, value.translation.height) > 14 {
                     peekTask?.cancel()
                 }
             }
@@ -119,8 +117,6 @@ extension RipView {
                 let distance = hypot(value.translation.width, value.translation.height)
                 if inspecting != nil {
                     withAnimation(.easeIn(duration: 0.2)) { inspecting = nil }
-                } else if peeking {
-                    withAnimation(.easeIn(duration: 0.18)) { peeking = false }
                 } else if model.mode != .normal, !model.paused {
                     // A tap pauses Fast and Sift (docs/18, Picking the mode).
                     autoTask?.cancel()

@@ -298,36 +298,6 @@ struct GradeColumn: View {
     }
 }
 
-/// The long-press peek: only the very top border of every card left in the stack.
-/// The border color and shine tell the player a hit is coming, but not which card.
-struct PeekView: View {
-    let cards: [RipCard]
-    let size: CGSize
-
-    var body: some View {
-        let width = min(size.width * 0.86, 340)
-        let fullHeight = width * TableLayout.ratio
-        let strip = fullHeight * 0.03
-        ZStack {
-            Color.black.opacity(0.8).ignoresSafeArea()
-            VStack(spacing: 10) {
-                Text("PEEK ·\u{00A0}\(cards.count) CARDS")
-                    .font(.caption.monospacedDigit().weight(.semibold))
-                    .foregroundStyle(Theme.muted)
-                    .padding(.bottom, 6)
-                ForEach(cards) { card in
-                    CardFace(card: card)
-                        .frame(width: width, height: fullHeight)
-                        .frame(width: width, height: strip, alignment: .top)
-                        .clipShape(UnevenRoundedRectangle(topLeadingRadius: width * 0.05, topTrailingRadius: width * 0.05))
-                        .shadow(color: .black.opacity(0.5), radius: 2, y: 2)
-                }
-            }
-        }
-        .allowsHitTesting(false)
-    }
-}
-
 struct SummaryView: View {
     @Environment(GameStore.self) private var store
     let model: RipModel

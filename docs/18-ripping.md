@@ -227,14 +227,11 @@ boxes hold no promo, the same as their normal boxes.
    above the stack.
 6. A tap on the pile puts the top card of the pile back on the front
    of the stack.
-7. A long press on the stack shows a **peek**: only the very top
-   border of every card left in the stack. The peek shows no names.
-   A rainbow or holo border tells the player that a hit is coming, the
-   same as looking at the top edges of a real Prismatic Evolutions
-   pack. The peek closes when the player lifts the finger.
-   A long press on a medium or big hit that shows face up lifts the hit
-   up close in place of the peek. The card tilts with the finger and
-   with the phone, and it goes back when the player lifts the finger.
+7. There is no peek at the cards behind the top card (AJ,
+   2026-12-14). A long press on a medium or big hit that shows face up
+   lifts the hit up close. The card tilts with the finger and with the
+   phone, and it goes back when the player lifts the finger. A long
+   press on any other card does nothing.
 
 **Skip pack.** A Skip pack button works at any time. It puts every
 card left in the pack on the pile, face up, and goes to the summary.
@@ -421,9 +418,7 @@ slot. When the rare slot is already the back card, for example in an EX
 pack, the Pack trick button says "rare is last" and does nothing, and
 Fast skips the trick.
 
-After the trick, the rare slot is the last card in every era. In
-Sword & Shield, most cards have a yellow border, so the peek gives
-less away than in Prismatic Evolutions.
+After the trick, the rare slot is the last card in every era.
 
 ### Where the hit sits
 
@@ -459,7 +454,7 @@ Every other card is **bulk**.
 
 **Only the top card shows.** Every card of the stack sits exactly under
 the top card, so no edges show and the stack does not give the next
-cards away (AJ, 2026-12-14). Hold the stack to peek on purpose.
+cards away (AJ, 2026-12-14). There is no peek.
 
 ### The pile
 
@@ -489,7 +484,7 @@ The cards that the player already saw go to a **pile**.
   pack sits in the middle of the free space, and its cards move to the
   stack when they come out.
 - A tap on the pile puts the top card back on the front of the stack.
-- The peek is the only way to see a card before the rip reveals it.
+- No card shows before the rip reveals it.
 - The pile holds all cards from the **current pack**, and every **hit
   from the whole rip**. The bulk from earlier packs leaves the pile.
 - In Sift, there is no current pack to look at. The pile holds every

@@ -74,7 +74,6 @@ struct RipView: View {
     @State var packGone = false
     /// Hits only: the pack in the row of tears that shows now.
     @State var tearingIndex: Int?
-    @State var peeking = false
     @State var showSummary = false
     @State var pressing = false
     @State var peekTask: Task<Void, Never>?
@@ -306,12 +305,6 @@ struct RipView: View {
                     }
                     .transition(.opacity)
                     .zIndex(485)
-                }
-
-                if peeking {
-                    PeekView(cards: Array(model.stack.prefix(30)), size: geo.size)
-                        .transition(.opacity)
-                        .zIndex(500)
                 }
 
                 if live != nil, model.phase != .unbox {
@@ -547,7 +540,7 @@ struct RipView: View {
                      canPalm: shown.map { model.canPalm($0) } ?? false,
                      onPalm: { palmAsk = shown },
                      newForMasterSet: shown.map { model.isNewForMasterSet($0) } ?? false,
-                     hint: !sealed ? "Tap the card to reveal it.\nHold the stack to peek at the cards."
+                     hint: !sealed ? "Tap the card to reveal it."
                          : model.willCombine && model.packsLeft > 1 ? "Hits only. One swipe opens all \(model.packsLeft) packs."
                          : "Tap or swipe across the top of the pack to open it.",
                      gradesOpen: $gradesOpen)
@@ -723,7 +716,6 @@ struct RipView: View {
             tear()
         case .open:
             peekTask?.cancel()
-            peeking = false
             Haptics.tap(.medium)
             withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) { model.skipRest() }
         default:
@@ -739,7 +731,7 @@ struct RipView: View {
     }
 
     #if DEBUG
-    /// Screenshot aid: `-demo <cards to pile> [peek]` opens the pack and plays it by itself.
+    /// Screenshot aid: `-demo <cards to pile>` opens the pack and plays it by itself.
     private func runDemo() {
         // Repro aid: `-autoripall` skips every pack and moves to the next one. It waits 8 seconds on the last sealed pack.
         if ProcessInfo.processInfo.arguments.contains("-autoripall") {
@@ -803,7 +795,6 @@ struct RipView: View {
                 try? await Task.sleep(for: .milliseconds(1200))
                 skipPack()
             }
-            if args.contains("peek") { withAnimation { peeking = true } }
             if args.contains("inspect") {
                 try? await Task.sleep(for: .seconds(1.5))
                 if let card = glowCard ?? model.stack.first { withAnimation { inspecting = card } }
@@ -818,7 +809,6 @@ struct RipView: View {
 
     private func nextPack() {
         peekTask?.cancel()
-        peeking = false
         burst = nil
         celebration = nil
         withAnimation(.easeInOut(duration: 0.25)) { showSummary = false }
