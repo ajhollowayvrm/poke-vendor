@@ -323,3 +323,19 @@ struct HoloFinish: ViewModifier {
         }
     }
 }
+
+/// A card that leans with the phone: up to 7° on each axis, with its shadow on the far side. Only this modifier reads the
+/// tilt, so the screen around it does not redraw on each reading. Off, it draws the plain shadow.
+struct GyroLean: ViewModifier {
+    let on: Bool
+
+    func body(content: Content) -> some View {
+        let motion = Motion.shared
+        let x = on && !Anim.reduced ? motion.roll : 0
+        let y = on && !Anim.reduced ? motion.pitch : 0
+        content
+            .rotation3DEffect(.degrees(x * 7), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
+            .rotation3DEffect(.degrees(-y * 7), axis: (x: 1, y: 0, z: 0), perspective: 0.5)
+            .shadow(color: .black.opacity(0.45), radius: 6 + 4 * abs(x + y) / 2, x: -x * 8, y: 4 - y * 6)
+    }
+}

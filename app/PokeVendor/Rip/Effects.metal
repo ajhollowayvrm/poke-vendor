@@ -254,7 +254,8 @@ static float3 crackedIce(float2 q, float2 tilt, thread float &edge) {
     // Card-width units, so the patterns keep their shape on any card size.
     float2 q = position / max(size.x, 1.0);
     float L = lum(c);
-    float2 ptr = 0.5 + 0.5 * tilt;
+    // The light point sweeps across the whole card and off its edges with the tilt.
+    float2 ptr = 0.5 + 0.75 * tilt;
     float pfc = saturate(length(ptr - 0.5) * 2.0);
     float glare = 1.0 - smoothstep(0.0, 0.9, distance(uv, ptr) / 1.2);
     int k = int(kind + 0.5);

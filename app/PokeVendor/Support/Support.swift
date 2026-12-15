@@ -435,7 +435,9 @@ final class ImageStore: @unchecked Sendable {
     }
 }
 
-/// The tilt of the phone, from -1 to 1 on each axis. It moves the reflections.
+/// The tilt of the phone, from -1 to 1 on each axis. It moves the reflections. The full range is about 20° from the level
+/// point. The reading is smoothed, and the level point follows how the player holds the phone over about 8 seconds, so a
+/// small tilt always moves the light (AJ, 2026-12-14).
 @MainActor @Observable
 final class Motion {
     static let shared = Motion()
@@ -443,6 +445,12 @@ final class Motion {
     var pitch: Double = 0
     private let manager = CMMotionManager()
     private var baseline: (roll: Double, pitch: Double)?
+    /// The tilt in radians for the full range.
+    private static let range = 0.35
+    /// The share of each new reading in the smoothed tilt (60 readings a second).
+    private static let smoothing = 0.3
+    /// The share of the gap that the level point closes on each reading: about 8 seconds to follow the hold.
+    private static let follow = 0.002
 
     /// The screens that use the tilt now. The updates stop when the last one goes.
     private var users = 0
@@ -458,10 +466,14 @@ final class Motion {
             guard let attitude = data?.attitude else { return }
             MainActor.assumeIsolated {
                 guard let self else { return }
-                let base = self.baseline ?? (attitude.roll, attitude.pitch)
+                var base = self.baseline ?? (attitude.roll, attitude.pitch)
+                base.roll += (attitude.roll - base.roll) * Self.follow
+                base.pitch += (attitude.pitch - base.pitch) * Self.follow
                 self.baseline = base
-                self.roll = max(-1, min(1, (attitude.roll - base.roll) / 0.5))
-                self.pitch = max(-1, min(1, (attitude.pitch - base.pitch) / 0.5))
+                let roll = max(-1, min(1, (attitude.roll - base.roll) / Self.range))
+                let pitch = max(-1, min(1, (attitude.pitch - base.pitch) / Self.range))
+                self.roll += (roll - self.roll) * Self.smoothing
+                self.pitch += (pitch - self.pitch) * Self.smoothing
             }
         }
     }

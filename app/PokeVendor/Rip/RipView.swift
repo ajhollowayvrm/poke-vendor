@@ -167,7 +167,8 @@ struct RipView: View {
                                  shine: card.id == model.stack.first?.id || card.id == model.pile.last?.id)
                             .frame(width: layout.cardW, height: layout.cardH)
                             .modifier(HitWobble(trigger: card.id == wobbleID ? wobbleCount : 0))
-                            .shadow(color: .black.opacity(0.45), radius: 6, y: 4)
+                            // The top card leans with the phone, like a card in the hand under a lamp.
+                            .modifier(GyroLean(on: card.id == model.stack.first?.id && model.phase == .open && p.faceUp))
                             .scaleEffect(p.scale)
                             .rotation3DEffect(.degrees(inStack(card) ? stackTurn : 0), axis: (x: 0, y: 1, z: 0), perspective: 0.4)
                             .rotationEffect(.degrees(p.rotation))
