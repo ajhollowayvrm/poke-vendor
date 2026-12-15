@@ -4521,6 +4521,13 @@ final class GameTests {
         check(!full.isEmpty && full.allSatisfy { RipCard(print: $0, energy: nil).isHit }, "hits: a full art is not a hit")
         check(!SetLibrary.set("prismatic-evolutions").prints.contains { $0.variant == "Normal" && $0.isFullArtCard && ["Common", "Uncommon"].contains($0.rarity) },
               "hits: a regular common counts as a full art")
+        // A V, a VMAX, and a VSTAR are medium hits at any price (AJ, 2026-12-15).
+        for rarity in ["Holo Rare V", "Holo Rare VMAX", "Holo Rare VSTAR"] {
+            let prints = SetLibrary.set("sword-shield").prints.filter { $0.rarity == rarity }
+                + SetLibrary.set("brilliant-stars").prints.filter { $0.rarity == rarity }
+            check(!prints.isEmpty && prints.allSatisfy { RipCard(print: $0, energy: nil).hitTier >= .medium },
+                  "hits: a \(rarity) card is not a medium hit")
+        }
         // A Galarian Gallery or Trainer Gallery card is a full art at any rarity: a medium hit with the gallery foil.
         for (slug, prefix) in [("crown-zenith", "GG"), ("brilliant-stars", "TG")] {
             let gallery = SetLibrary.set(slug).prints.filter { $0.num.hasPrefix(prefix) }

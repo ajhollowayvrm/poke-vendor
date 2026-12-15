@@ -107,16 +107,26 @@ struct RipCard: Identifiable, Hashable, Codable {
         guard let print, isHit else { return .none }
         // Every full art is at least a medium hit: it gets the slow reveal and the showcase (AJ, 2026-12-14).
         let fullArt = print.isFullArtCard
-        if ["Special illustration rare", "Hyper rare"].contains(print.rarity)
+        if Self.bigRarities.contains(print.rarity)
             || (print.isBallHit && print.variant.contains("Master Ball")) || market >= 25 {
             return .big
         }
-        if ["Double rare", "Ultra Rare", "Mega Attack Rare", "ACE SPEC Rare"].contains(print.rarity)
-            || print.isBallHit || fullArt || market >= 5 {
+        if Self.mediumRarities.contains(print.rarity) || print.isBallHit || fullArt || market >= 5 {
             return .medium
         }
         return .small
     }
+
+    /// The rarities that are always a big hit.
+    static let bigRarities: Set<String> = ["Special illustration rare", "Hyper rare", "Mega Hyper Rare"]
+
+    /// The rarities that are always at least a medium hit: the rule-box cards and the special rarities of every era. A V, a
+    /// VMAX, or a VSTAR gets the slow reveal and the showcase, as a Double rare does (AJ, 2026-12-15).
+    static let mediumRarities: Set<String> = [
+        "Double rare", "Ultra Rare", "Mega Attack Rare", "ACE SPEC Rare", "Illustration rare",
+        "Holo Rare V", "Holo Rare VMAX", "Holo Rare VSTAR", "Shiny rare", "Shiny rare V", "Shiny rare VMAX", "Shiny Ultra Rare",
+        "Radiant Rare", "Amazing Rare", "Rare Holo LV.X", "Rare PRIME", "LEGEND", "Secret Rare", "Full Art Trainer",
+    ]
 
     /// The words on the hit banner.
     var hitLabel: String {
