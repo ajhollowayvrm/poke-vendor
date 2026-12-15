@@ -240,9 +240,10 @@ effects, and the summary shows their hits.
 
 **Face down or face up.** A **Flip** button on the rip screen turns
 the whole stack over. The stack turns as one piece, and its order
-reverses while it is edge-on, so no card jumps. Every rip starts face
+reverses while it is edge-on, so no card jumps. Every pack starts face
 down, except Hits only, which starts face up (AJ, 2026-12-14). Flip
-lasts for the rip only.
+lasts for the pack only: in a multi-pack rip, the next pack starts
+face down again (AJ, 2026-12-15).
 
 **No early reveal.** The info panel, the pile label, the glow, and the
 hit effects wait until a card turns past edge-on. The player never sees

@@ -7780,6 +7780,19 @@ final class GameTests {
         check(abs(store.challengePnL(after) - (store.challengeWorth(after) - after.spent)) < 0.01, "the P&L of a Hits only rip is not the worth less the costs")
         let hitsPost = store.postPnLEpisode(rip: model.episode)
         check(hitsPost != nil && model.episode?.packs == 1, "the P&L episode of a Hits only rip did not post")
+
+        // Every pack of a multi-pack rip starts face down, after a Flip or a Sift turned the pack before it face up.
+        store.addTestPack()
+        store.addTestPack()
+        let two = Array(store.data.sealed.filter { $0.source == "Test pack" }.suffix(2))
+        let flips = RipModel(items: two, store: store)
+        check(!flips.faceUp, "the first pack of a rip did not start face down")
+        flips.mode = .sift
+        var steps = 0
+        while flips.phase != .done, steps < 20 { steps += 1; _ = flips.sift(); flips.resume() }
+        check(flips.faceUp && flips.hasNextPack, "the first pack did not end face up with a pack after it")
+        flips.nextPack()
+        check(!flips.faceUp, "the second pack of a rip started face up")
     }
 
     // MARK: - The moving market (docs/05-pricing-and-market.md)

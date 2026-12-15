@@ -316,6 +316,8 @@ final class RipModel {
         // Screenshot aid: `-tease` gives every pack the edge glint.
         if ProcessInfo.processInfo.arguments.contains("-tease") { edgeTease = true }
         #endif
+        // Every pack starts face down, and Hits only starts face up. A Flip in one pack does not carry to the next.
+        faceUp = hitsOnly
         // A face-down stack is the same cards turned over, so the back card (the Energy) is on top.
         stack = faceUp ? built.cards : built.cards.reversed()
         pile = []
@@ -492,8 +494,8 @@ final class RipModel {
         knownBefore = store?.wheelKnown(for: recording, challengeID: challengeID) ?? []
     }
 
-    /// Turning the stack over reverses its order. The choice lasts for this rip only: every rip starts face down. Sift turns the
-    /// cards up for itself and does not save it.
+    /// Turning the stack over reverses its order. The choice lasts for this pack only: every pack starts face down. Sift turns
+    /// the cards up for itself and does not save it.
     func setFaceUp(_ value: Bool) {
         guard value != faceUp else { return }
         faceUp = value
