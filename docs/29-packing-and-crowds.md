@@ -287,6 +287,10 @@ whole stock in hand. Now a walk-in packs a bag first.
   can only get smaller: Fill is off, and a row that is not in the load
   says "Your load left the car." So the player cannot trade or grade one
   load, then pack a second one.
+- **An empty load locks nothing.** If the player walks the floor with an
+  empty load, or takes every item out after the walk, the stock is all
+  in the car. The player can pack again and open the table. Before this
+  rule, an empty load after a walk could never open the table.
 - **A table with no time left** gets no stale record and no theft roll.
   No buyer saw it.
 - **The load always fits.** Only the packing actions change the load.

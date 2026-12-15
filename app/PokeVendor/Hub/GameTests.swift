@@ -12185,6 +12185,23 @@ final class GameTests {
         let setup = plain.setupMinutes(plain.loadItems)
         plain.helper = .paid
         check(abs(plain.setupMinutes(plain.loadItems) - setup * Balance.helperSetupFactor) <= 1, "a helper did not cut the setup to 60%")
+        // A walk on the floor with an empty load locks nothing: back at the setup, the player can still pack and open.
+        let empty = session()
+        empty.clearBring()
+        empty.walkFloor()
+        empty.backToTable()
+        empty.fillBring()
+        check(!empty.packed && !empty.bring.isEmpty, "an empty load locked the setup after a walk on the floor")
+        // A load that left the car only gets smaller, until it is empty.
+        empty.walkFloor()
+        empty.backToTable()
+        let held = empty.bring.count
+        if let one = empty.loadItems.first(where: { empty.bring.contains($0.id) }) { empty.toggleBring(one) }
+        empty.fillBring()
+        check(empty.packed && empty.bring.count == held - 1, "a load that left the car got bigger")
+        empty.clearBring()
+        empty.fillBring()
+        check(!empty.packed && !empty.bring.isEmpty, "an emptied load stayed locked")
         // Two hours on the floor with a helper who serves every arrival as a buyer: nobody is missed, and the helper sells.
         let day = session()
         day.helper = .paid

@@ -1282,7 +1282,8 @@ final class ShowSession {
         stashBuys = x.stashBuys
         vlogPosted = x.vlogPosted
         bring = x.bring
-        packed = x.packed
+        // An empty load locks nothing. An older save can hold a locked empty load, and that load can never open the table.
+        packed = x.packed && !x.bring.isEmpty
         table = x.table
         visitor = x.visitor
         approach = x.approach
@@ -1528,6 +1529,7 @@ final class ShowSession {
     func toggleBring(_ item: ShowItem, items: [ShowItem]? = nil) {
         if bring.contains(item.id) {
             bring.remove(item.id)
+            if bring.isEmpty { packed = false }
         } else if !packed, fits(item, usage: usage(items ?? loadItems)) {
             bring.insert(item.id)
         }
@@ -1539,6 +1541,7 @@ final class ShowSession {
         let inLoad = stack.filter { bring.contains($0.id) }
         if count < inLoad.count {
             inLoad.suffix(inLoad.count - count).forEach { bring.remove($0.id) }
+            if bring.isEmpty { packed = false }
             return
         }
         guard !packed else { return }
@@ -1559,7 +1562,11 @@ final class ShowSession {
                                  : Set(stockItems.filter { !$0.pc && $0.fromStorage != true }.map(\.id))
     }
 
-    func clearBring() { bring = [] }
+    /// An empty load locks nothing: the stock is all in the car again, so the player can pack it.
+    func clearBring() {
+        bring = []
+        packed = false
+    }
 
     /// The raw cards in the load that have no sleeve.
     func unsleevedLoad(_ items: [ShowItem]) -> [UUID] {
@@ -3121,7 +3128,8 @@ final class ShowSession {
         // The load leaves the car with the player. Back at the setup, it can only get smaller. The load departs first,
         // so a stop at the storage unit still sees the items from the unit.
         if phase == .setup { departLoad() }
-        if phase == .setup, venue.limitsLoad { packed = true }
+        // An empty load locks nothing: the stock is still in the car, so the player can pack it later.
+        if phase == .setup, venue.limitsLoad, !bring.isEmpty { packed = true }
         visitor = nil
         openVendorID = nil
         phase = isOver ? .summary : .floor
