@@ -448,9 +448,16 @@ A card is a **hit** if one of these is true (AJ, 2026-12-14):
 - It is a Poké Ball or Master Ball reverse of Prismatic Evolutions,
   Black Bolt, or White Flare. Ascended Heroes also has ball reverses,
   but they are not hits.
-- It is a full art, at any price.
+- It is a full art, at any price. A Trainer Gallery (TG) or Galarian
+  Gallery (GG) card is a full art at any rarity, and it gets the gallery
+  foil. Every full art is at least a medium hit, so it gets the slow
+  reveal and the showcase.
 
 Every other card is **bulk**.
+
+**Only the top card shows.** A face-up card under the top card of the
+stack shows as a plain gray edge, so the stack does not give the next
+cards away (AJ, 2026-12-14). Hold the stack to peek on purpose.
 
 ### The pile
 

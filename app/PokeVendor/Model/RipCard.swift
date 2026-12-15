@@ -105,12 +105,14 @@ struct RipCard: Identifiable, Hashable, Codable {
     /// How big the reveal effect is.
     var hitTier: HitTier {
         guard let print, isHit else { return .none }
+        // Every full art is at least a medium hit: it gets the slow reveal and the showcase (AJ, 2026-12-14).
+        let fullArt = print.isFullArtCard
         if ["Special illustration rare", "Hyper rare"].contains(print.rarity)
             || (print.isBallHit && print.variant.contains("Master Ball")) || market >= 25 {
             return .big
         }
         if ["Double rare", "Ultra Rare", "Mega Attack Rare", "ACE SPEC Rare"].contains(print.rarity)
-            || print.isBallHit || market >= 5 {
+            || print.isBallHit || fullArt || market >= 5 {
             return .medium
         }
         return .small
@@ -142,9 +144,10 @@ extension CardPrint {
         return variant.contains("Poké Ball") || variant.contains("Master Ball")
     }
 
-    /// A full art: a promo with the full-art flag, or a set card numbered above the set's regular cards (CardFinish.isFullArt).
+    /// A full art: a promo with the full-art flag, a Trainer Gallery or Galarian Gallery card (TG, GG numbers), or a set card
+    /// numbered above the set's regular cards (CardFinish.isFullArt).
     var isFullArtCard: Bool {
-        if fullArt == true { return true }
+        if fullArt == true || CardFinish.isGallery(self) { return true }
         guard let slug = setSlug else { return false }
         return CardFinish.isFullArt(self, slug: slug)
     }

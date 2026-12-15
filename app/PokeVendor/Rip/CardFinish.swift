@@ -81,6 +81,12 @@ extension CardFinish {
         guard variant.hasPrefix("Holo") else { return f }
 
         if variant.contains("Cracked ice") { f.kind = .crackedIce; return f }
+        // A Trainer Gallery or Galarian Gallery card is a full art at any rarity: the data lists some as Rare Holo.
+        if isGallery(print), rarity != "Secret Rare" {
+            f.cover = .whole
+            f.kind = name.contains(" V") ? .etched : .gallery
+            return f
+        }
         if variant.contains("Rainbow") { f.kind = .rainbow; f.cover = .whole; return f }
         if variant.contains("25th celebration") { f.kind = .confetti; return f }
         if variant.contains("Gold") {
@@ -254,6 +260,9 @@ extension CardFinish {
         default: SIMD4(0.075, 0.10, 0.92, 0.47)
         }
     }
+
+    /// A Trainer Gallery (TG) or Galarian Gallery (GG) card: a full-art subset with its own numbers.
+    static func isGallery(_ print: CardPrint) -> Bool { print.num.hasPrefix("TG") || print.num.hasPrefix("GG") }
 
     /// A full art has a number above the highest Common, Uncommon, or Rare number of its set (counting only numbers
     /// at or below the set total). This separates a regular EX or GX from its full art.

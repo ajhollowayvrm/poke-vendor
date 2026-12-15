@@ -4521,6 +4521,17 @@ final class GameTests {
         check(!full.isEmpty && full.allSatisfy { RipCard(print: $0, energy: nil).isHit }, "hits: a full art is not a hit")
         check(!SetLibrary.set("prismatic-evolutions").prints.contains { $0.variant == "Normal" && $0.isFullArtCard && ["Common", "Uncommon"].contains($0.rarity) },
               "hits: a regular common counts as a full art")
+        // A Galarian Gallery or Trainer Gallery card is a full art at any rarity: a medium hit with the gallery foil.
+        for (slug, prefix) in [("crown-zenith", "GG"), ("brilliant-stars", "TG")] {
+            let gallery = SetLibrary.set(slug).prints.filter { $0.num.hasPrefix(prefix) }
+            check(!gallery.isEmpty && gallery.allSatisfy { p in
+                let c = RipCard(print: p, energy: nil)
+                return p.isFullArtCard && c.isHit && c.hitTier >= .medium
+            }, "hits: a \(prefix) card is not a full art medium hit")
+            if let rare = gallery.first(where: { $0.rarity == "Rare Holo" && !$0.name.contains(" V") }) {
+                check(CardFinish.of(rare).kind == .gallery && CardFinish.of(rare).cover == .whole, "hits: \(rare.name) \(rare.num) has no gallery foil")
+            }
+        }
     }
 
     private func gradeFinder() {
