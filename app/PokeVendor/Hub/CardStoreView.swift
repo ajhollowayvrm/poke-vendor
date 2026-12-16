@@ -32,6 +32,8 @@ struct CardStoreView: View {
     /// Raw singles picked on the shelves to send to a grader.
     @State private var gradeRequest: GradeRequest?
     @State private var confirmShelfBreak = false
+    /// The copies that a shelf row's menu breaks into packs. The dialog shows the value first.
+    @State private var rowBreak: [UUID]?
     /// List all online picked both raw singles and slabs: the player picks the channels.
     @State private var listAllMixed: Set<UUID>?
     @State private var confirmCloseToday = false
@@ -118,6 +120,15 @@ struct CardStoreView: View {
         .sheet(item: $onlineSheet) { SellSheet(ids: $0.ids, startAll: $0.startAll, alsoOnline: true, startChannel: $0.channel, splitRawSlabs: $0.split) }
         .sheet(item: $caseRequest) { CaseOpenSheet(source: $0.source, onDone: { _ in }) }
         .sheet(item: $gradeRequest) { GradeSheet(ids: $0.ids, fromStore: true) }
+        .confirmationDialog(store.breakTitle(rowBreakItems), isPresented: Binding(isPresent: $rowBreak),
+                            titleVisibility: .visible, presenting: rowBreak) { ids in
+            Button(store.canBreakToDisplay(Set(ids)) ? "Break onto the pack display" : "Break into packs", role: .destructive) {
+                breakFromShelf(ids)
+            }
+            Button("Cancel") {}
+        } message: { _ in
+            Text(store.breakMessage(rowBreakItems, skipped: 0))
+        }
         .confirmationDialog("Sign the lease?", isPresented: Binding(isPresent: $signing),
                             titleVisibility: .visible, presenting: signing) { location in
             Button("Sign for \(money(store.leaseUpfront(location, term: term) - (withInvestor ? store.investorMoney(location) : 0) + seed))") {
@@ -744,6 +755,13 @@ struct CardStoreView: View {
                 if ids.count > 1 {
                     Button("Take back all \(ids.count)") { store.takeBackFromStore(Set(ids)) }
                 }
+                // A sealed product breaks into loose packs here: onto the pack display when the store has one (AJ, 2026-12-15).
+                if item.kind == .sealed, let first = store.sealedItem(item.id), !first.isLoosePack, !first.isCase,
+                   store.breakRefusal(first) == nil {
+                    let where_ = store.packDisplaySlots > 0 ? "onto the pack display" : "into packs"
+                    Button("Break 1 \(where_)") { rowBreak = [item.id] }
+                    if ids.count > 1 { Button("Break all \(ids.count) \(where_)") { rowBreak = ids } }
+                }
                 // The store showcase (Model/Showcase.swift).
                 if item.showcase {
                     Button("Take out of the showcase") { store.removeFromShowcase(item.id) }
@@ -760,6 +778,20 @@ struct CardStoreView: View {
                 .accessibilityLabel(ids.count > 1 ? "Take back one \(item.name)" : "Take back \(item.name)")
         }
         .padding(.vertical, 4)
+    }
+
+    private var rowBreakItems: [SealedItem] { (rowBreak ?? []).compactMap { store.sealedItem($0) } }
+
+    /// Breaks shelf copies into loose packs: onto the pack display when it has one, else on the shelf.
+    private func breakFromShelf(_ ids: [UUID]) {
+        let set = Set(ids)
+        if store.canBreakToDisplay(set) {
+            store.log(store.moveItems(set, to: .packDisplay))
+        } else {
+            for id in ids { store.breakIntoPacks(id, save: false) }
+            store.save()
+        }
+        rowBreak = nil
     }
 
     static func percent(_ p: Double) -> String { p == 1 ? "Market" : "\(Int((p * 100).rounded()))%" }

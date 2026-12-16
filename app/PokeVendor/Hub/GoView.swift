@@ -241,7 +241,11 @@ extension GameStore {
     func showTodayTitle(_ show: CardShow) -> String { "Card show today: \(show.name)" }
 
     func showTodayDetail(_ show: CardShow, tag: String = "") -> String {
-        (show.booked ? "Your table is booked" : "Walk in for \(money(show.size.entryFee))") + tag + " ·\u{00A0}takes the rest of the day"
+        // A vendor who saves something for the player at this show (AJ, 2026-12-15).
+        let saved = data.saved.filter { $0.showID == show.id && $0.accepted }
+        return (show.booked ? "Your table is booked" : "Walk in for \(money(show.size.entryFee))") + tag
+            + (saved.isEmpty ? "" : " ·\u{00A0}\(saved.count == 1 ? saved[0].name : "\(saved.count) items") saved for you")
+            + " ·\u{00A0}takes the rest of the day"
     }
 
     func meetTodayTitle(_ kind: MeetKind) -> String {

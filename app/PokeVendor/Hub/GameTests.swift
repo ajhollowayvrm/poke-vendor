@@ -44,6 +44,7 @@ final class GameTests {
         timed("resubmit", crackAndResubmit)
         timed("reseal", resealFiller)
         timed("fakeGuard", fakeGuard)
+        timed("savedOnGo", savedOnGo)
         timed("auctions", auctions)
         timed("storage", storage)
         timed("quitJob", quitJobSaves)
@@ -5715,6 +5716,18 @@ final class GameTests {
         check(!filler.isEmpty, "a resealed pack has no filler")
         check(!filler.contains { $0.setSlug == "prismatic-evolutions" }, "a resealed pack holds a card of its own set")
         check(filler.allSatisfy { ["Common", "Uncommon"].contains($0.rarity) && ($0.market ?? 0) < 1 }, "a resealed pack holds a hit")
+    }
+
+    /// The Go screen shows what a game shop saves for the player, on the shop's row (AJ, 2026-12-15).
+    private func savedOnGo() {
+        fresh()
+        guard let shop = LocalStore.allCases.first(where: \.isGameShop),
+              let print = prismatic.first(where: { ($0.market ?? 0) > 5 }) else { return check(false, "saved on Go: no game shop") }
+        check(store.storeTags(shop, arrive: 12).isEmpty, "saved on Go: a shop with nothing saved has a tag")
+        store.data.saved.append(SavedItem(contactID: store.shopContactID(shop), goods: .single(print, slug: "prismatic-evolutions", condition: .packFresh()),
+                                          price: 10, market: 12, untilDay: store.data.day + 3, showID: nil, accepted: true))
+        let tag = store.storeTags(shop, arrive: 12).first?.text ?? ""
+        check(tag.hasPrefix("Saving \(print.name) for you") && tag.contains("until"), "saved on Go: the shop row has no saved tag (\(tag))")
     }
 
     /// The fake guard (docs/14-counterfeit-risk.md): a fake that the player's eye or the authentication tool reads as

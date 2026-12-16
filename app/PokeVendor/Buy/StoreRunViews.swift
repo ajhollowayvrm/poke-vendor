@@ -165,6 +165,15 @@ struct StoreTripPicker: View {
 
 @MainActor
 extension GameStore {
+    /// The tag for the items that someone saves for the player: "Saving Charizard ex for you · until Dec 18", or
+    /// "Saving 3 items for you". Nil when nothing waits.
+    func savedForYouTag(_ items: [SavedItem]) -> String? {
+        guard let first = items.first else { return nil }
+        let what = items.count == 1 ? first.name : "\(items.count) items"
+        let last = items.filter { $0.keep != true }.map(\.untilDay).min()
+        return "Saving \(what) for you" + (last.map { " ·\u{00A0}until \(GameCalendar.date($0).text)" } ?? "")
+    }
+
     /// The detail line of a store in a trip list.
     func storeDetail(_ s: LocalStore) -> String {
         if s.isGameShop { return "Game shop ·\u{00A0}near market ·\u{00A0}\(standing(s).rawValue) ·\u{00A0}credit \(money(shop(s).credit))" }
@@ -178,8 +187,10 @@ extension GameStore {
 
     /// The tags of a store in a trip list: strictness, a ban, the vendor day, and the vendor today against the arrival.
     func storeTags(_ s: LocalStore, arrive: Double) -> [(text: String, color: Color)] {
-        guard s.isChain else { return [] }
-        var out: [(text: String, color: Color)] = []
+        // Something the shop saves for the player shows first, at any store (AJ, 2026-12-15).
+        let savedTag = savedForYouTag(savedAtShop(s)).map { [(text: $0, color: Theme.green)] } ?? []
+        guard s.isChain else { return savedTag }
+        var out: [(text: String, color: Color)] = savedTag
         let level = strictness(s)
         if level.level > 0 { out.append(("Strict ·\u{00A0}level \(level.level)", Theme.orange)) }
         if isBanned(s) {
