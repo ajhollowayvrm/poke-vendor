@@ -942,6 +942,32 @@ final class GameStore {
         save()
     }
 
+    /// True when every card of `ids` can go to bulk: a raw card at home, on the store floor, or in the back room, with no
+    /// online listing, not set aside, and not a known fake (AJ, 2026-12-15).
+    func canBulkFromStore(_ ids: Set<UUID>) -> Bool {
+        !ids.isEmpty && ids.allSatisfy { id in
+            guard let c = data.raw.first(where: { $0.id == id }), !c.setAside, !c.isKnownFake, c.onlineListing == nil,
+                  !c.inShowcase else { return false }
+            return c.status == nil || Self.isInStore(c.status) || c.status == .stockroom
+        }
+    }
+
+    /// Bulk from any place: the cards in the store come home first, by the normal move (a store stop when needed, and a
+    /// store card comes back to the player), then every card goes to bulk. Returns why nothing moved, or nil.
+    @discardableResult
+    func moveToBulkAnywhere(_ ids: Set<UUID>) -> String? {
+        let inStore = Set(data.raw.filter { ids.contains($0.id) && (Self.isInStore($0.status) || $0.status == .stockroom) }.map(\.id))
+        if !inStore.isEmpty {
+            let line = moveItems(inStore, to: .home)
+            if data.raw.contains(where: { inStore.contains($0.id) && $0.status != nil }) {
+                log(line)
+                return line
+            }
+        }
+        moveToBulk(ids)
+        return nil
+    }
+
     // MARK: - Stacks
 
     /// Identical items stack into one Inventory row.

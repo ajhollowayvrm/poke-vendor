@@ -1231,8 +1231,9 @@ struct ItemActions<Extra: View>: View {
             if kind == .raw {
                 ActionTile(title: "Grade", icon: "checkmark.seal") { run { present(.grade(ids)) } }
                     .disabled(!free)
-                ActionTile(title: "Bulk", icon: "archivebox") { run { store.moveToBulk(ids) } }
-                    .disabled(!free)
+                // Bulk works from home, and from the store floor and the back room (AJ, 2026-12-15).
+                ActionTile(title: "Bulk", icon: "archivebox") { run { _ = store.moveToBulkAnywhere(ids) } }
+                    .disabled(!free && !store.canBulkFromStore(ids))
                 protectTile(ProtectChoice.raw)
                 // The grading box: cards set aside for the next grading order (Model/PsaBox.swift).
                 if !ids.isEmpty, ids.allSatisfy({ store.card($0)?.status == .inPsaBox }) {

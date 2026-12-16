@@ -45,6 +45,7 @@ final class GameTests {
         timed("reseal", resealFiller)
         timed("fakeGuard", fakeGuard)
         timed("savedOnGo", savedOnGo)
+        timed("bulkFromStore", bulkFromStore)
         timed("auctions", auctions)
         timed("storage", storage)
         timed("quitJob", quitJobSaves)
@@ -5716,6 +5717,32 @@ final class GameTests {
         check(!filler.isEmpty, "a resealed pack has no filler")
         check(!filler.contains { $0.setSlug == "prismatic-evolutions" }, "a resealed pack holds a card of its own set")
         check(filler.allSatisfy { ["Common", "Uncommon"].contains($0.rarity) && ($0.market ?? 0) < 1 }, "a resealed pack holds a hit")
+    }
+
+    /// Raw cards on the store floor and in the back room go to bulk: they come home first, then join bulk (AJ, 2026-12-15).
+    private func bulkFromStore() {
+        fresh()
+        GameStore.noCarBreakIn = true
+        defer { GameStore.noCarBreakIn = false }
+        store.data.jobIndex = nil
+        openTestStore()
+        let opened = store.day
+        store.data.cardStore?.openDay = opened
+        store.data.cardStore?.fixtures.append(.backRoom)
+        store.data.hour = 10
+        store.data.location = .ownStore
+        for print in prismatic.filter({ ($0.market ?? 0) < 1 }).prefix(4) { store.addTestCard(print) }
+        let ids = Array(store.data.raw.suffix(4).map(\.id))
+        _ = store.stockStore(Set(ids.prefix(2)))
+        _ = store.moveToBackRoom(Set(ids.suffix(2)))
+        let floor = ids.first { GameStore.isInStore(store.card($0)?.status) }
+        let back = ids.first { store.card($0)?.status == .stockroom }
+        guard let floor, let back else { return check(false, "bulk from store: the cards did not reach the floor and the back room") }
+        check(store.canBulkFromStore([floor, back]), "bulk from store: the Bulk action is off for store cards")
+        let before = store.data.bulk.reduce(0) { $0 + $1.cards.count }
+        let why = store.moveToBulkAnywhere([floor, back])
+        check(why == nil && store.card(floor) == nil && store.card(back) == nil
+              && store.data.bulk.reduce(0) { $0 + $1.cards.count } == before + 2, "bulk from store: the cards did not go to bulk (\(why ?? ""))")
     }
 
     /// The Go screen shows what a game shop saves for the player, on the shop's row (AJ, 2026-12-15).
