@@ -224,31 +224,34 @@ struct InventoryView: View {
 
     /// The place that the route asks for. Nil: the place the player used last.
     private let startPlace: ItemPlace?
+    /// A screen locked to one area of the store: the back room screen (Hub/BackRoomView.swift). Nil: the full inventory.
+    private let area: StoreArea?
 
-    init(startTab: InventoryTab = .sealed, filter: InventoryFilter = .all) {
+    init(startTab: InventoryTab = .sealed, filter: InventoryFilter = .all, area: StoreArea? = nil) {
+        self.area = area
         let kind: ItemKind = switch startTab {
         case .sealed: .sealed
         case .raw: .raw
         case .slabs: .slabs
         case .bulk, .grading: .all
         }
-        _kind = State(initialValue: kind)
+        _kind = State(initialValue: area == nil ? kind : .all)
         _filter = State(initialValue: filter.place == nil ? filter : .all)
         // A route filter with no place of its own (Listed, On the way) is at home.
-        startPlace = startTab == .grading ? .away : filter.place ?? (filter == .all ? nil : .home)
+        startPlace = area != nil ? .store : startTab == .grading ? .away : filter.place ?? (filter == .all ? nil : .home)
     }
 
     var body: some View {
         let scan = placedScan
         let places = store.visiblePlaces(awayCount: scan.counts[.away] ?? 0)
-        let here = places.contains(place) ? place : .home
+        let here = shownPlace(scan)
         ScrollView {
             VStack(spacing: 14) {
-                PortfolioHeader()
+                if area == nil { PortfolioHeader() } else { BackRoomTop() }
                 if !search.isEmpty {
                     searchResults(scan)
                 } else {
-                    if places.count > 1 {
+                    if area == nil, places.count > 1 {
                         // Bound to the place on screen: a hidden place (no unit, nothing away) never leaves the picker
                         // with no matching tag, which showed an empty menu at large text.
                         Picker("Place", selection: Binding(get: { here }, set: { place = $0 })) {
@@ -257,19 +260,19 @@ struct InventoryView: View {
                         .adaptiveSegmented()
                     }
                     controls(here)
-                    spaceRow(here, value: placeValue(scan, here))
+                    if area == nil { spaceRow(here, value: placeValue(scan, here)) }
                     if here == .home, kind == .raw || kind == .all, !store.psaBox.isEmpty {
                         PsaBoxBanner { bulk in gradeIDs = GradeRequest(ids: Set(store.psaBox.map(\.id)), bulk: bulk) }
                     }
                     // The grading finder looks at every place, so Home and the store both show the way in.
                     if here == .home || here == .store, kind == .raw || kind == .all { GradeFinderRow() }
                     if here == .away, !store.gradingBills.isEmpty { GradingBillsBox() }
-                    if here == .store, store.cardStore != nil {
+                    if here == .store, area == nil, store.cardStore != nil {
                         ShelfPicture()
                         SetPollRow()
                     }
                     rows(groups(scan, place: here), place: here)
-                    collectionRow
+                    if area == nil { collectionRow } else { BackRoomMoveIn() }
                 }
             }
             .padding(.horizontal, 16)
@@ -280,7 +283,7 @@ struct InventoryView: View {
         .safeAreaInset(edge: .bottom) {
             if selecting { actionBar(scan) }
         }
-        .navigationTitle("Inventory")
+        .navigationTitle(area == .backRoom ? "Back room" : "Inventory")
         .navigationBarTitleDisplayMode(.inline)
         // The search field stays over the page. A solid bar keeps the header numbers from showing through it when the page scrolls.
         .toolbarBackground(Theme.background, for: .navigationBar)
@@ -302,7 +305,7 @@ struct InventoryView: View {
             place = startPlace ?? ItemPlace(rawValue: savedPlace) ?? .home
         }
         .onChange(of: place) { _, new in
-            savedPlace = new.rawValue
+            if area == nil { savedPlace = new.rawValue }
             finishSelecting()
             if new != .store { ownerFilter = .all }
         }
@@ -671,7 +674,8 @@ struct InventoryView: View {
 
     /// The place on screen: the chosen place, or Home when the chosen place is hidden now.
     private func shownPlace(_ scan: PlacedScan) -> ItemPlace {
-        store.visiblePlaces(awayCount: scan.counts[.away] ?? 0).contains(place) ? place : .home
+        if area != nil { return .store }
+        return store.visiblePlaces(awayCount: scan.counts[.away] ?? 0).contains(place) ? place : .home
     }
 
     private func actionBar(_ scan: PlacedScan) -> some View {
@@ -841,6 +845,17 @@ struct InventoryView: View {
             }
             return [group(here.rawValue, "", sealed: sealed, cards: cards)]
         case .store:
+            // The back room screen: only its area, in the same groups as at home.
+            if let only = area {
+                let s = sealed.filter { $0.at.area == only }, c = cards.filter { $0.at.area == only }
+                if kind == .all {
+                    let raw = c.filter { $0.item.grade == nil }, slabs = c.filter { $0.item.grade != nil }
+                    return [group("sealed", s.isEmpty || (raw.isEmpty && slabs.isEmpty) ? "" : "SEALED", sealed: s, cards: []),
+                            group("raw", s.isEmpty && slabs.isEmpty ? "" : "RAW", sealed: [], cards: raw),
+                            group("slabs", s.isEmpty && raw.isEmpty ? "" : "SLABS", sealed: [], cards: slabs)]
+                }
+                return [group(only.rawValue, "", sealed: s, cards: c)]
+            }
             return [(StoreArea.floor, "FLOOR"), (.packDisplay, "PACK DISPLAY"), (.backRoom, "BACK ROOM")].map { area, title in
                 let s = sealed.filter { $0.at.area == area }, c = cards.filter { $0.at.area == area }
                 let packs = area == .packDisplay ? " · \(s.count) of \(store.packDisplaySlots)" : ""

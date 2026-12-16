@@ -37,6 +37,10 @@ Code: `Model/StoreBackRoom.swift`, `Hub/BackRoomView.swift`, `Model/StoreUpgrade
 - **When the store closes**, the player's items in the back room come home the next day.
 - **The Back room screen** (store screen, "Open the back room"): the space, the next tier, the stop, and the items in
   the back room, at home, and in the unit on a unit visit day.
+  **Changed 2026-12-15 (AJ):** the screen is a full Inventory screen locked to the back room. It has the search,
+  the kind chips, the owner filter, the filters, the sort, Select with every item action, and a detail page for each
+  item. The space box and the stop stay at the top. The items at home and in the unit that can move in stay at the
+  bottom on a day at the store.
 
 **Changed by docs/66-inventory-by-place.md (2026-12-12).** Every move in and out of the back room goes through one move
 engine (`Model/MoveItems.swift`): the Move sheet in Inventory, and the row buttons of the Back room and Storage screens.

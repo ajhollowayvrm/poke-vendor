@@ -3,31 +3,21 @@ import SwiftUI
 /// The back room of the player's store (Model/StoreBackRoom.swift, docs/64-store-back-room-and-upgrades.md): the space
 /// and its tiers, a stop at the store, and the player's own items, in and out.
 struct BackRoomView: View {
+    var body: some View {
+        // A full inventory screen of the back room: search, sort, filters, select, and every item action (AJ, 2026-12-15).
+        InventoryView(area: .backRoom)
+    }
+}
+
+/// The top of the back room screen: the space and its tiers, and a stop at the store.
+struct BackRoomTop: View {
     @Environment(GameStore.self) private var store
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                spaceBox
-                visitBox
-                if store.hasBackRoom {
-                    group(title: "Your items in the back room", sealed: store.stockroomItems.sealed, cards: store.stockroomItems.cards,
-                          move: "Take home", second: "To shelf") { store.moveItems($0, to: .home) } secondAction: { store.moveItems($0, to: .floor) }
-                    if store.atStoreToday {
-                        let home = homeItems
-                        group(title: "At home", sealed: home.sealed, cards: home.cards, move: "Move in") { store.moveItems($0, to: .backRoom) }
-                        if store.atStorageToday {
-                            let unit = unitItems
-                            group(title: "In your storage unit", sealed: unit.sealed, cards: unit.cards, move: "Move in") { store.moveItems($0, to: .backRoom) }
-                        }
-                    }
-                }
-            }
-            .padding(16)
+        VStack(alignment: .leading, spacing: 12) {
+            spaceBox
+            visitBox
         }
-        .background(Theme.background.ignoresSafeArea())
-        .navigationTitle("Back room")
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     // MARK: - Boxes
@@ -67,6 +57,25 @@ struct BackRoomView: View {
                 Button("Stop at the store ·\u{00A0}\(store.driveNote(to: .ownStore)) + \(Int(Balance.backRoomVisitHours * 60)) min") { store.visitBackRoom() }
                     .buttonStyle(.borderedTap)
                     .disabledWhy(store.backRoomVisitBlock)
+            }
+        }
+    }
+
+}
+
+/// The items at home and in the storage unit that can move into the back room, on a day at the store.
+struct BackRoomMoveIn: View {
+    @Environment(GameStore.self) private var store
+
+    var body: some View {
+        if store.hasBackRoom, store.atStoreToday {
+            VStack(alignment: .leading, spacing: 12) {
+                let home = homeItems
+                group(title: "At home", sealed: home.sealed, cards: home.cards, move: "Move in") { store.moveItems($0, to: .backRoom) }
+                if store.atStorageToday {
+                    let unit = unitItems
+                    group(title: "In your storage unit", sealed: unit.sealed, cards: unit.cards, move: "Move in") { store.moveItems($0, to: .backRoom) }
+                }
             }
         }
     }
