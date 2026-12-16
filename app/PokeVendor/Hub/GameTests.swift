@@ -43,6 +43,7 @@ final class GameTests {
         timed("upcharges", psaUpcharges)
         timed("resubmit", crackAndResubmit)
         timed("reseal", resealFiller)
+        timed("fakeGuard", fakeGuard)
         timed("auctions", auctions)
         timed("storage", storage)
         timed("quitJob", quitJobSaves)
@@ -5714,6 +5715,43 @@ final class GameTests {
         check(!filler.isEmpty, "a resealed pack has no filler")
         check(!filler.contains { $0.setSlug == "prismatic-evolutions" }, "a resealed pack holds a card of its own set")
         check(filler.allSatisfy { ["Common", "Uncommon"].contains($0.rarity) && ($0.market ?? 0) < 1 }, "a resealed pack holds a hit")
+    }
+
+    /// The fake guard (docs/14-counterfeit-risk.md): a fake that the player's eye or the authentication tool reads as
+    /// fake becomes a known fake on the next save, and its listing comes down. An item that is away waits.
+    private func fakeGuard() {
+        fresh()
+        for print in prismatic.filter({ ($0.market ?? 0) > 5 }).prefix(40) { store.addTestCard(print) }
+        let ids = store.data.raw.suffix(40).map(\.id)
+        func setFake(_ id: UUID, _ tier: FakeTier) {
+            if let i = store.data.raw.firstIndex(where: { $0.id == id }) { store.data.raw[i].fake = tier }
+        }
+        // The eye: a bootleg that the look by eye catches is marked at once, with no tool.
+        guard let seen = ids.first(where: { Counterfeit.eyeballCatches(.bootleg, id: $0) }) else { return check(false, "fake guard: no card for the eye") }
+        setFake(seen, .bootleg)
+        store.save()
+        check(store.card(seen)?.isKnownFake == true, "fake guard: a bootleg that looks off was not marked as a fake")
+        // A convincing fake that the eye misses stays unknown until the player has the tool.
+        let hidden = ids.filter { $0 != seen && !Counterfeit.eyeballCatches(.convincing, id: $0) }
+        guard hidden.count >= 3 else { return check(false, "fake guard: too few cards that the eye misses") }
+        let (listed, away, plain) = (hidden[0], hidden[1], hidden[2])
+        for id in [listed, away, plain] { setFake(id, .convincing) }
+        store.list([listed], channel: .tcgplayer, price: { _ in 20 }, auctionDays: nil, insured: false)
+        if let i = store.data.raw.firstIndex(where: { $0.id == away }) {
+            store.data.raw[i].status = .atAuthenticator(daysLeft: 3, ledgerID: UUID())
+        }
+        store.save()
+        check(store.card(plain)?.isKnownFake == false && store.canRemoveListing(listed), "fake guard: a fake that no check reads was marked")
+        // With the tool, the guard marks the fakes, and the listing comes down. The card at the authenticator waits.
+        store.data.upgrades.append(Upgrade.authTool.rawValue)
+        store.save()
+        check(store.card(plain)?.isKnownFake == true, "fake guard: the tool's FAKE reading did not mark the card")
+        check(store.card(listed)?.isKnownFake == true && store.card(listed)?.status == nil, "fake guard: a listed fake stayed listed")
+        check(store.card(away)?.isKnownFake == false, "fake guard: a card at the authenticator was marked")
+        check(store.data.activity.last?.text.hasPrefix("Fake guard:") == true, "fake guard: no activity line")
+        // A real card never reads as fake.
+        check(ids.filter { store.card($0)?.fake == nil }.allSatisfy { store.card($0)?.isKnownFake == false }, "fake guard: a real card was marked")
+        store.data.upgrades.removeAll { $0 == Upgrade.authTool.rawValue }
     }
 
     // MARK: - Auctions (docs/36-auctions.md)

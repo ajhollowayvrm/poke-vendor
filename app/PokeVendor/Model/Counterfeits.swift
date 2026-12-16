@@ -266,6 +266,62 @@ extension GameStore {
         return (SetLibrary.set(item.setSlug).packCost ?? 0) * Double(item.packs) * (1 + (PriceCycle.index() - 1) * 0.6)
     }
 
+    // MARK: - The fake guard
+
+    /// What the player's own checks say: the look by eye, or the authentication tool. On sealed product the tool reads
+    /// only with the seal inspection kit, the same as the Authenticity box (Inventory/DetailViews.swift).
+    func readsFake(fake: FakeTier?, id: UUID, sealed: Bool) -> Bool {
+        guard let fake else { return false }
+        if Counterfeit.eyeballCatches(fake, id: id) { return true }
+        guard hasUpgrade(.authTool), !sealed || hasUpgrade(.sealInspectionKit) else { return false }
+        return !Counterfeit.toolMisses(fake, id: id)
+    }
+
+    /// The fake guard (docs/14-counterfeit-risk.md, The fake guard). An item that the player's own checks read as fake
+    /// becomes a known fake, so no sale path sells it by accident. A listing that can come down comes down, and an
+    /// online listing of store stock ends. An item that is away (at a grader, consigned, in a running auction, or on its
+    /// way) waits until it is back. `save` calls this, so every change to the items passes through it.
+    func applyFakeReadings() {
+        func free(_ status: ItemStatus?) -> Bool {
+            switch status {
+            case nil, .inStore, .inStorage, .stockroom: true
+            case .listed: status?.isRemovableListing == true
+            default: false
+            }
+        }
+        var names: [String] = []
+        var caught = Set<UUID>()
+        var pulled = 0
+        var raw = data.raw, slabs = data.slabs, sealed = data.sealed
+        func guardCard(_ card: inout OwnedCard) {
+            guard card.fakeKnown != true, free(card.status), readsFake(fake: card.fake, id: card.id, sealed: false) else { return }
+            if card.status?.isRemovableListing == true { card.status = nil; pulled += 1 }
+            if card.onlineListing != nil { card.onlineListing = nil; pulled += 1 }
+            card.fakeKnown = true
+            names.append(card.print.name)
+            caught.insert(card.id)
+        }
+        for i in raw.indices where raw[i].fake != nil && raw[i].fakeKnown != true { guardCard(&raw[i]) }
+        for i in slabs.indices where slabs[i].fake != nil && slabs[i].fakeKnown != true { guardCard(&slabs[i]) }
+        for i in sealed.indices where sealed[i].fake != nil && sealed[i].fakeKnown != true {
+            guard free(sealed[i].status), readsFake(fake: sealed[i].fake, id: sealed[i].id, sealed: true) else { continue }
+            if sealed[i].status?.isRemovableListing == true { sealed[i].status = nil; pulled += 1 }
+            if sealed[i].onlineListing != nil { sealed[i].onlineListing = nil; pulled += 1 }
+            sealed[i].fakeKnown = true
+            names.append(sealed[i].name)
+            caught.insert(sealed[i].id)
+        }
+        guard !caught.isEmpty else { return }
+        data.raw = raw
+        data.slabs = slabs
+        data.sealed = sealed
+        data.fbOffers.removeAll { caught.contains($0.itemID) }
+        let list = names.count <= 3 ? names.joined(separator: ", ") : "\(names.prefix(3).joined(separator: ", ")) and \(names.count - 3) more"
+        log("Fake guard: your checks caught \(names.count == 1 ? "a fake" : "\(names.count) fakes"): \(list). "
+            + "\(names.count == 1 ? "It is" : "They are") marked FAKE and will not sell by accident."
+            + (pulled > 0 ? " The listing\(pulled == 1 ? "" : "s") came down." : ""))
+    }
+
     // MARK: - Authentication
 
     /// Sends cards to a paid authenticator: cheaper and faster than grading (docs/14, Detection).

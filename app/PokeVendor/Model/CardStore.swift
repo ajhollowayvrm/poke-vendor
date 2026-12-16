@@ -1102,7 +1102,8 @@ extension GameStore {
     func storeShelf() -> [StoreShelfItem] {
         // A held item waits for its customer (Model/CounterEvents.swift).
         let held = heldItemIDs
-        let all = storeStock
+        // A known fake never goes to a customer: the store has no path to sell one on purpose (docs/14, The fake guard).
+        let all = (cards: storeStock.cards.filter { !$0.isKnownFake }, sealed: storeStock.sealed.filter { !$0.isKnownFake })
         let stock = held.isEmpty ? all : (cards: all.cards.filter { !held.contains($0.id) }, sealed: all.sealed.filter { !held.contains($0.id) })
         let cards = stock.cards.map { c in
             StoreShelfItem(id: c.id, name: c.print.name + (c.grade.map { " " + $0.label } ?? ""), market: c.realMarket,

@@ -101,6 +101,27 @@ A grading company's real/fake call is treated as final. There is no
 laundering a flagged counterfeit into a real slab by resubmitting or
 switching companies, mirroring how this actually works in the hobby.
 
+## The fake guard
+
+**Status: built** (AJ, 2026-12-15). A fake that the player's own checks
+already read as fake never sells by accident.
+
+- **What it reads.** The look by eye (the LOOKS OFF tag), and the
+  authentication tool's FAKE reading. On sealed product, the tool reads
+  only with the seal inspection kit. The look by eye never reads a real
+  item as fake, so the guard never marks a real item.
+- **What it does.** The item becomes a known fake. A listing that can
+  come down comes down, an online listing of store stock ends, and open
+  Facebook offers for it end. The activity log names the items.
+- **When it runs.** On every save, so each change to the items passes
+  through it. An item that is away (at a grader, at the authenticator,
+  consigned, in a running eBay auction, or on its way) waits until it
+  is back.
+- **The store.** The store shelf and the store's online listings never
+  sell a known fake. The store has no path to sell a fake on purpose.
+- **A sale on purpose.** The player can still sell a known fake on
+  purpose. The sell sheet warns first, as before.
+
 ## Fake quality tiers
 
 Not one fake fidelity level — mirrors the grader-variance design in

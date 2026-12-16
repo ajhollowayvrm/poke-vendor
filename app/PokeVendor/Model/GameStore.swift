@@ -2402,6 +2402,8 @@ final class GameStore {
 
     /// Asks for a save. Many changes in a short time make one write.
     func save() {
+        // The fake guard runs on every change, so a fake that the player's checks catch never sells by accident.
+        applyFakeReadings()
         guard pendingSave == nil else { return }
         pendingSave = Task { [weak self] in
             try? await Task.sleep(for: .seconds(Balance.saveDelay))
