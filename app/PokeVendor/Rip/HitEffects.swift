@@ -4,6 +4,13 @@ import SwiftUI
 struct HitBurst: Identifiable, Equatable {
     let id = UUID()
     let card: RipCard
+    /// The named flourish (Rip/HitFlourishes.swift), or nil for the tier effects only.
+    var style: HitStyle?
+    /// An active master set still needs the card: the master set stamp plays too.
+    var newForMaster = false
+    let start = Date()
+
+    var colors: [Color] { style?.colors ?? card.hitTier.colors }
 }
 
 extension HitTier {
@@ -20,10 +27,12 @@ extension HitTier {
 struct HitGlow: View {
     let tier: HitTier
     let cardSize: CGSize
+    /// The colors of the card's flourish. Nil uses the tier's colors.
+    var colors: [Color]?
     @State private var on = false
 
     var body: some View {
-        let colors = tier.colors
+        let colors = self.colors ?? tier.colors
         ZStack {
             if tier >= .medium {
                 TimelineView(.animation) { timeline in
@@ -70,10 +79,10 @@ struct SparkleBurst: View {
     private let start = Date()
     private let particles: [Particle]
 
-    init(tier: HitTier) {
+    init(tier: HitTier, colors palette: [Color]? = nil) {
         let count = tier == .big ? 80 : tier == .medium ? 40 : 16
         let reach = tier == .big ? 380.0 : tier == .medium ? 260.0 : 150.0
-        let colors = tier.colors
+        let colors = palette ?? tier.colors
         particles = (0..<count).map { _ in
             Particle(angle: .random(in: 0..<(2 * .pi)),
                      speed: .random(in: reach * 0.4...reach),
@@ -131,7 +140,7 @@ struct HitBanner: View {
 
     var body: some View {
         let big = card.hitTier == .big
-        let gradient = LinearGradient(colors: card.hitTier.colors, startPoint: .leading, endPoint: .trailing)
+        let gradient = LinearGradient(colors: card.flairColors, startPoint: .leading, endPoint: .trailing)
         VStack(spacing: 2) {
             Text(card.hitLabel)
                 .font(.system(size: big ? 19 : 15, weight: .black, design: .rounded))
@@ -185,10 +194,11 @@ struct RollingQuote: View, Animatable {
 struct HitShockwave: View {
     let tier: HitTier
     let cardSize: CGSize
+    var colors: [Color]?
     @State private var on = false
 
     var body: some View {
-        let colors = tier.colors
+        let colors = self.colors ?? tier.colors
         ZStack {
             RadialGradient(colors: [colors[0].opacity(0.45), .clear], center: .center,
                            startRadius: cardSize.width * 0.3, endRadius: cardSize.width * 1.4)
@@ -517,7 +527,7 @@ struct InspectView: View {
                 CardFace(card: card)
                     .frame(width: width, height: height)
                     // In the background, the glow takes no room, so the card stays in the middle.
-                    .background { HitGlow(tier: card.hitTier, cardSize: CGSize(width: width, height: height)) }
+                    .background { HitGlow(tier: card.hitTier, cardSize: CGSize(width: width, height: height), colors: card.flairColors) }
                     .overlay(
                         RadialGradient(colors: [.white.opacity(0.45), .clear],
                                        center: UnitPoint(x: 0.5 - tx * 0.6, y: 0.5 - ty * 0.6),

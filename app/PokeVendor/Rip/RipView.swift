@@ -78,6 +78,10 @@ struct RipView: View {
     @State var pressing = false
     @State var peekTask: Task<Void, Never>?
     @State var burst: HitBurst?
+    /// The top chase celebration that shows (Rip/HitFlourishes.swift).
+    @State var chase: HitBurst?
+    /// The master set slots that got the stamp in this rip, so a second copy does not get it again.
+    @State var masterStamped: Set<String> = []
     @State var popID: UUID?
     /// The turn of the whole stack during a flip, in degrees.
     @State var stackTurn: Double = 0
@@ -153,7 +157,7 @@ struct RipView: View {
                     .zIndex(290)
 
                 if let front = glowCard {
-                    HitGlow(tier: front.hitTier, cardSize: CGSize(width: layout.cardW, height: layout.cardH))
+                    HitGlow(tier: front.hitTier, cardSize: CGSize(width: layout.cardW, height: layout.cardH), colors: front.flairColors)
                         .id(front.id)
                         .position(layout.stackCenter)
                         .zIndex(dimRaised ? 291 : 30)
@@ -271,11 +275,35 @@ struct RipView: View {
 
                 if let burst {
                     let inPile = model.pile.contains { $0.id == burst.card.id }
-                    SparkleBurst(tier: burst.card.hitTier)
+                    let size = inPile ? layout.pileSize : CGSize(width: layout.cardW, height: layout.cardH)
+                    let center = inPile ? layout.pileCenter : layout.stackCenter
+                    SparkleBurst(tier: burst.card.hitTier, colors: burst.colors)
                         .frame(width: 800, height: 900)
-                        .position(inPile ? layout.pileCenter : layout.stackCenter)
+                        .position(center)
                         .id(burst.id)
                         .zIndex(360)
+                    if let style = burst.style {
+                        // On the stack, the back of the flourish sits under the card. On the pile, only the front shows.
+                        if !inPile {
+                            HitFlourish(style: style, layer: .back, cardSize: size, start: burst.start)
+                                .frame(width: size.width * 3.4, height: size.height * 2.6)
+                                .position(center)
+                                .id("back\(burst.id)")
+                                .zIndex(dimRaised ? 291 : 30)
+                        }
+                        HitFlourish(style: style, layer: .front, cardSize: size, start: burst.start)
+                            .frame(width: size.width * 3.4, height: size.height * 2.6)
+                            .position(center)
+                            .id("front\(burst.id)")
+                            .zIndex(358)
+                    }
+                    if burst.newForMaster {
+                        MasterSetStamp(cardSize: size, start: burst.start, delay: burst.style == nil ? 0.1 : 0.45)
+                            .frame(width: size.width * 2, height: size.height * 1.6)
+                            .position(center)
+                            .id("master\(burst.id)")
+                            .zIndex(372)
+                    }
                     if burst.card.hitTier >= .medium && !inPile {
                         HitBanner(card: burst.card)
                             .position(x: layout.stackCenter.x, y: layout.stackCenter.y + layout.cardH / 2 - 12)
@@ -284,12 +312,20 @@ struct RipView: View {
                             .zIndex(370)
                     }
                     if burst.card.hitTier == .big {
-                        HitShockwave(tier: burst.card.hitTier,
-                                     cardSize: inPile ? layout.pileSize : CGSize(width: layout.cardW, height: layout.cardH))
+                        HitShockwave(tier: burst.card.hitTier, cardSize: size, colors: burst.colors)
                             .position(inPile ? layout.pileCenter : layout.stackCenter)
                             .id(burst.id)
                             .zIndex(355)
                     }
+                }
+
+                if let chase {
+                    TopChaseCelebration(card: chase.card, newForMaster: chase.newForMaster) {
+                        withAnimation(.easeOut(duration: 0.4)) { self.chase = nil }
+                    }
+                    .id(chase.id)
+                    .transition(.opacity)
+                    .zIndex(478)
                 }
 
                 if let celebration {
@@ -390,11 +426,14 @@ struct RipView: View {
                     liveReact(to: card)
                 }
             }
-            guard let card = reveal?.card, card.hitTier >= .medium else { return }
+            guard let card = reveal?.card else { return }
+            // A hit that an active master set still needs gets the stamp, also a small hit.
+            let newForMaster = claimMasterStamp(card)
+            guard card.hitTier >= .medium || newForMaster else { return }
             let wait = Self.revealDelay + revealExtra
             Task {
                 try? await Task.sleep(for: .milliseconds(wait))
-                celebrate(card)
+                celebrate(card, newForMaster: newForMaster)
             }
         }
         .onChange(of: model.specialMoment) { _, moment in
@@ -673,6 +712,11 @@ struct RipView: View {
                 case .opening:
                     try? await Task.sleep(for: .milliseconds(100))
                 case .open:
+                    // The top chase holds Fast until the player taps it away.
+                    if chase != nil {
+                        try? await Task.sleep(for: .milliseconds(200))
+                        continue
+                    }
                     if model.mode == .sift {
                         if model.sift() != nil { return }
                         continue
@@ -698,6 +742,7 @@ struct RipView: View {
                     try? await Task.sleep(for: .seconds(Balance.fastStepSeconds))
                 case .done:
                     guard model.hasNextPack else { return }
+                    while chase != nil, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(200)) }
                     try? await Task.sleep(for: .milliseconds(model.mode == .sift ? 250 : 900))
                     while celebration != nil, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(200)) }
                     while resealedShown, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(200)) }
@@ -811,6 +856,7 @@ struct RipView: View {
     private func nextPack() {
         peekTask?.cancel()
         burst = nil
+        chase = nil
         celebration = nil
         withAnimation(.easeInOut(duration: 0.25)) { showSummary = false }
         torn = false

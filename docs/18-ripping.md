@@ -274,6 +274,38 @@ Other hits, for example a holo Rare, play no effect.
 
 The glow stays while the hit is the top card.
 
+#### Hit flourishes
+
+AJ asked for a different flourish for each rarity family on 2026-12-16.
+A flourish plays on top of the level effect above. Its colors replace the
+level colors in the glow, the sparkles, the banner, and the rings. Each
+flourish has its own haptic pattern. `Rip/HitFlourishes.swift` holds them
+all. `RipCard.hitStyle` picks one, in this order:
+
+| Flourish | Cards | Effect | Haptic |
+| --- | --- | --- | --- |
+| Top chase | The print with the highest base price in its set, at $20 or more. A promo is never a top chase | The level effect, then a full-screen celebration: the screen darkens, gold and rainbow rays turn, a crown and "TOP CHASE" slam in, and the card rises up close with its price. Confetti falls. A tap goes on, and it goes on by itself after about 7 seconds. Fast waits for it | A long build of clicks, a thunk, the success, a rumble as the card rises, and count-up ticks |
+| Hyper rare | Hyper rare, Mega Hyper Rare | Gold rays turn behind the card. A gold frame drops onto the card and locks. Gold coins and dust fall past it | A heavy tap, a thunk as the frame locks, then light ticks like coins |
+| Special illustration rare | Special illustration rare | Aurora ribbons behind the card. A ring of stars turns around the card, in front and behind, then bursts out | A short rumble that grows, a strong peak, two quick taps |
+| Illustration rare | Illustration rare | Soft pastel blooms of paint spread behind the card. Petals drift out and turn as they fall | Four soft swells |
+| Ultra Rare | Ultra Rare | Three columns of silver light rise behind the card. A chrome band runs across the card twice, and glints twinkle at its corners | Four rising taps, then the success |
+| ex | Double rare, or a card with "ex" or "EX" as a word of its name | A blue pulse beats twice. Bolts of lightning crack out from the edges, and a big "ex" slams in at the top corner | Two sharp zaps, then a crackle |
+
+**The master set stamp.** When an active master set still needs the card,
+a "NEW FOR YOUR MASTER SET" ribbon stamps down over the top edge of the card.
+A star flies up into it, and a ring grows from the card. The stamp plays on
+top of any flourish, and also on a small hit that has no other effect. It
+plays only on hits, because a new master set can need almost every common.
+A second copy of the same slot in one rip gets no stamp. The haptic is a
+light click, then a firm press.
+
+With Reduce Motion, the flourish effects do not play. The top chase still
+shows, with no motion. No flourish brightens the whole screen.
+
+`-hit <ex|ur|ir|sir|hr|chase>` (DEBUG) puts a card with that flourish in the
+rare slot. `-masternew` treats every hit as new for a master set. For
+example: `-demo 2 -set surging-sparks -hit sir -masternew`.
+
 **The slow reveal (Normal only).** Before a medium or big hit shows, the
 card on top lifts a little, the table dims, and a haptic rumble grows.
 Face down, the hit then turns over slowly. Face up, the card that covers

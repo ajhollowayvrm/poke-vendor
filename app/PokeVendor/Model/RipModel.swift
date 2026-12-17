@@ -386,6 +386,12 @@ final class RipModel {
            let sir = cardSet.prints.filter({ $0.rarity == "Special illustration rare" }).randomElement() {
             cards[cards.count - 2] = RipCard(print: sir, energy: nil)
         }
+        // Screenshot aid: `-hit <ex|ur|ir|sir|hr|chase>` puts a card with that flourish in the rare slot (Rip/HitFlourishes.swift).
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-hit"), i + 1 < args.count, let style = HitStyle.named(args[i + 1]),
+           let print = cardSet.prints.filter({ RipCard(print: $0, energy: nil).hitStyle == style }).randomElement() {
+            cards[cards.count - 2] = RipCard(print: print, energy: nil)
+        }
         // Screenshot aid: `-break` puts a BREAK card at the front, to check the sideways image.
         if ProcessInfo.processInfo.arguments.contains("-break"),
            let card = cardSet.prints.filter({ $0.name.hasSuffix(" BREAK") }).randomElement() {

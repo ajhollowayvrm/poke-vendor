@@ -185,11 +185,32 @@ extension RipView {
         }
     }
 
-    func celebrate(_ card: RipCard) {
-        let next = HitBurst(card: card)
+    /// True when the card is a hit that an active master set still needs, and no copy of it got the stamp in this rip yet.
+    func claimMasterStamp(_ card: RipCard) -> Bool {
+        guard card.isHit, let print = card.print else { return false }
+        var isNew = model.isNewForMasterSet(card)
+        #if DEBUG
+        // Screenshot aid: `-masternew` treats every hit as new for a master set.
+        if ProcessInfo.processInfo.arguments.contains("-masternew") { isNew = true }
+        #endif
+        guard isNew else { return false }
+        return masterStamped.insert("\(print.setSlug ?? "")|\(MasterSet.key(print))").inserted
+    }
+
+    func celebrate(_ card: RipCard, style forced: HitStyle? = nil, newForMaster: Bool = false) {
+        let style = forced ?? card.hitStyle
+        let next = HitBurst(card: card, style: style, newForMaster: newForMaster)
         burst = next
         revealExtra = 0
-        Haptics.celebrate(card.hitTier)
+        if let style { Haptics.flourish(style) } else if card.hitTier > .none { Haptics.celebrate(card.hitTier) }
+        if style == .topChase {
+            // The celebration comes up once the card has turned and the burst has started.
+            Task {
+                try? await Task.sleep(for: .milliseconds(Anim.reduced ? 0 : 450))
+                guard burst?.id == next.id else { return }
+                withAnimation(.easeIn(duration: 0.25)) { chase = next }
+            }
+        }
         // The table dims behind a hit that shows on the stack.
         if card.hitTier >= .medium, model.mode == .normal, model.stack.first?.id == card.id {
             setDim(true, .easeOut(duration: 0.3))
@@ -206,7 +227,7 @@ extension RipView {
             }
         }
         Task {
-            try? await Task.sleep(for: .seconds(card.hitTier == .big ? 3.0 : 2.2))
+            try? await Task.sleep(for: .seconds(style?.hold ?? (card.hitTier == .big ? 3.0 : 2.2)))
             if burst?.id == next.id {
                 withAnimation(.easeOut(duration: 0.4)) { burst = nil }
                 setDim(false, .easeOut(duration: 0.6))
