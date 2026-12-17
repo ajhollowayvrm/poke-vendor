@@ -434,7 +434,7 @@ struct InventoryView: View {
 
     @ViewBuilder private var openAllCasesButton: some View {
         // The player holds 2 or more closed cases: open them in one step, with one summary.
-        let cases = store.data.sealed.filter { $0.isCase && !$0.pc && $0.status == nil && $0.onlineListing == nil }
+        let cases = store.data.sealed.filter { $0.isCase && !$0.inCollection && $0.status == nil && $0.onlineListing == nil }
         let premium = cases.reduce(0) { $0 + store.casePremium($1) }
         if cases.count >= 2 {
             Button {
@@ -512,7 +512,7 @@ struct InventoryView: View {
     private var collectionRow: some View {
         let pc = store.data.raw.filter(\.pc).count + store.data.slabs.filter(\.pc).count + store.data.sealed.filter(\.pc).count
         let sets = (store.data.raw + store.data.slabs).filter(\.inMasterSet).count
-        let showcase = (store.data.raw + store.data.slabs).filter(\.inShowcase).count
+        let showcase = (store.data.raw + store.data.slabs).filter(\.inShowcase).count + store.data.sealed.filter(\.inShowcase).count
         let bulk = store.data.bulk.filter { $0.shipOrder == nil }.count
         // Only the parts that hold something.
         let parts = [("PC", pc), ("Sets", sets), ("Display case", showcase), ("Bulk", bulk)].filter { $0.1 > 0 }.map { "\($0.0) \($0.1)" }
@@ -973,7 +973,18 @@ struct CollectionView: View {
     @State private var selecting = false
     @State private var selection: Set<UUID> = []
 
-    init(start: Section = .pc) { _section = State(initialValue: start) }
+    init(start: Section = .pc) {
+        #if DEBUG
+        _section = State(initialValue: Self.debugStart ?? start)
+        #else
+        _section = State(initialValue: start)
+        #endif
+    }
+
+    #if DEBUG
+    /// Screenshot aid: the section that the Collection opens on (`-route sealedcase`).
+    nonisolated(unsafe) static var debugStart: Section?
+    #endif
 
     var body: some View {
         ScrollView {
@@ -1317,9 +1328,11 @@ struct ItemActions<Extra: View>: View {
             ActionTile(title: "Leave PC", icon: "arrow.uturn.backward") { run { store.setPC(ids, false) } }
         } else {
             let cards = ids.compactMap { store.card($0) }
+            let sealed = ids.compactMap { store.sealedItem($0) }
             ActionTile(title: "PC", icon: "heart") { run { store.setPC(ids, true) } }
                 .disabled(ids.isEmpty || ids.contains { store.hasStatus($0) }
-                          || cards.contains { $0.inMasterSet || $0.inShowcase })
+                          || cards.contains { $0.inMasterSet || $0.inShowcase }
+                          || sealed.contains { $0.inShowcase || $0.fromStore == true })
         }
     }
 

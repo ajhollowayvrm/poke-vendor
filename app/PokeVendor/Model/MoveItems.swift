@@ -44,7 +44,7 @@ extension GameStore {
             guard !c.inCollection, !c.isMissing else { return nil }
             at = placement(of: c)
         } else if let s = sealedItem(id) {
-            guard !s.pc, !s.isMissing else { return nil }
+            guard !s.inCollection, !s.isMissing else { return nil }
             at = placement(of: s)
         } else { return nil }
         guard at.canMove else { return nil }

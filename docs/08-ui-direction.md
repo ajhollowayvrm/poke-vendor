@@ -508,9 +508,19 @@ case upgrade ($750) opens it (see
 [09-upgrades.md](09-upgrades.md#the-showcase-case)). Before the
 upgrade, the section explains the showcase and links to Upgrades.
 
-- **The showcase holds 6 cards of $1,000 or more** each, at market. A
-  raw card or a slab can go in. A card with a status, or a known fake,
-  cannot. A card that drops under $1,000 later stays in.
+- **The showcase holds 6 items of $1,000 or more** each, at market. A
+  raw card, a slab, or a sealed product can go in. A sealed item takes one
+  of the same 6 slots, and a sealed case takes one slot (AJ, 2026-12-16).
+  An item with a status, or a known fake, cannot. An item that drops under
+  $1,000 later stays in.
+- **Sealed in the case** stays sealed: it cannot rip, break into packs,
+  open (a case), move, list online, or go to a Rip & Ship order. It is not
+  table stock. "Display case" and "Store case" are on the sealed detail
+  screen. The section lists "Sealed that can go in" under the cards. A
+  store case item takes no shelf room. When it leaves the case, a unit
+  goes on the shelf (or to the back room when the shelf is full), and a
+  case goes to the back room. With no room, it stays in the case. A
+  showcase loose pack is never pack display stock or a prize pack.
 - **"Add to showcase"** is on the detail screen of a card of $1,000 or
   more. The section also lists "Cards that can go in", each with an
   "Add" button. A card that goes in leaves the regular tabs, the PC, or

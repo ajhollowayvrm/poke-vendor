@@ -261,7 +261,7 @@ extension GameStore {
             if yes {
                 bizLedger(-Balance.roofFix, .storeSetup, "Roof repair · \(s.name)")
                 line = "The roofer fixed the leak for \(money(Balance.roofFix))."
-            } else if Double.random(in: 0..<1) < Balance.roofDamageChance, let hit = storeStock.sealed.randomElement() {
+            } else if Double.random(in: 0..<1) < Balance.roofDamageChance, let hit = storeStock.sealed.filter({ !$0.inShowcase }).randomElement() {
                 data.sealed.removeAll { $0.id == hit.id }
                 line = "Water ruined the \(hit.name) on the sealed wall."
             } else { line = "You left the leak. Nothing got wet this time." }

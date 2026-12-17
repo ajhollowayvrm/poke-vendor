@@ -664,8 +664,17 @@ struct SealedDetailView: View {
                         }
                         Tags(pc: item.pc, status: item.status, fake: item.fake, fakeKnown: item.isKnownFake, verified: item.isVerified, id: item.id,
                              caseUnits: item.caseUnits, caseFresh: item.isCaseFresh)
+                        if item.inShowcase { Tag(text: GameStore.isInStore(item.status) ? "STORE CASE" : "DISPLAY CASE", color: Theme.green) }
                     }
                     sealedActionRow(item, mates: mates)
+                    if item.inShowcase {
+                        Text(GameStore.isInStore(item.status)
+                             ? "This item is in your store case. It sells at the store at its case price."
+                             : "This item is in your display case. Tap Leave display case to rip, sell, or list it.")
+                            .font(.caption)
+                            .foregroundStyle(Theme.muted)
+                        ShowcasePriceBox(sealed: item)
+                    }
                     DetailBox(title: "Contents") {
                         if let product, let units = item.caseUnits {
                             Text("\(units) × \(product.name)").font(.subheadline.weight(.semibold))
@@ -744,10 +753,40 @@ struct SealedDetailView: View {
                     if item.pc {
                         Text("This item is in your PC. Tap Leave PC to rip or sell it.").font(.caption).foregroundStyle(Theme.muted)
                     }
+                    let caseOK = store.seenPrice(of: item) >= Balance.showcaseMinValue && !item.isKnownFake
+                    let showcaseOK = caseOK && store.hasUpgrade(.showcaseCase)
+                    let storeCaseOK = caseOK && store.hasStoreShowcase
                     ItemActions(kind: .sealed, ids: [item.id], stackIDs: Set(mates.map(\.id)), present: present) {
                         if store.seenRealPrice(of: item) >= Balance.auctionMinValue {
                             ActionTile(title: "Auction", icon: "hammer") { auctionSealed = AuctionRequest(id: item.id) }
                                 .disabled(item.status != nil || item.setAside || item.isKnownFake)
+                        }
+                        // The showcases (Model/Showcase.swift). A sealed item takes one of the 6 slots.
+                        if item.inShowcase {
+                            ActionTile(title: GameStore.isInStore(item.status) ? "Leave store case" : "Leave display case", icon: "star.square") {
+                                store.removeSealedFromShowcase(item.id)
+                            }
+                            .disabled(store.showcaseRemoveBlock(sealed: item) != nil)
+                        } else {
+                            if showcaseOK {
+                                ActionTile(title: "Display case", icon: "star.square") { store.addSealedToShowcase(item.id) }
+                                    .disabled(store.showcaseBlock(sealed: item) != nil)
+                            }
+                            if storeCaseOK {
+                                ActionTile(title: "Store case", icon: "star.square.on.square") { store.addSealedToStoreShowcase(item.id) }
+                                    .disabled(store.storeShowcaseBlock(sealed: item) != nil)
+                            }
+                        }
+                    }
+                    if item.inShowcase, let block = store.showcaseRemoveBlock(sealed: item) {
+                        Text("Store case: \(block)").font(.caption).foregroundStyle(Theme.muted)
+                    }
+                    if !item.inShowcase {
+                        if showcaseOK, let block = store.showcaseBlock(sealed: item) {
+                            Text("Display case: \(block)").font(.caption).foregroundStyle(Theme.muted)
+                        }
+                        if storeCaseOK, let block = store.storeShowcaseBlock(sealed: item) {
+                            Text("Store case: \(block)").font(.caption).foregroundStyle(Theme.muted)
                         }
                     }
                 }

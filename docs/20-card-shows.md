@@ -366,6 +366,8 @@ default. It works at a table with the table rules: a show or a meet. It
 does not use the bins.
 
 - **Setup** takes 10 more minutes.
+- **Sealed items** in the showcase count in its value, and a whale can ask
+  to buy one, as for a card (AJ, 2026-12-16).
 - **More people.** Visitors go up by 5% times the square root of the
   showcase value in thousands, at most 25%. A $10,000 showcase draws
   about 16% more people.

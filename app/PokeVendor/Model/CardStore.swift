@@ -454,6 +454,8 @@ extension GameStore {
             data.sealed[i].status = back
             data.sealed[i].onlineListing = nil
             data.sealed[i].backRoom = nil
+            data.sealed[i].showcase = nil
+            data.sealed[i].showcasePrice = nil
             count += 1
         }
         data.bulk += s.source.bulkBox
@@ -615,6 +617,8 @@ extension GameStore {
     /// The free room for sealed units, from the sealed items on the shelf (`storeStock.sealed`). Loose packs fill the
     /// pack display first. Only the packs above it use sealed slots (docs/38-loose-packs-and-straight-buys.md).
     func sealedRoom(_ shelf: [SealedItem]) -> SealedRoom {
+        // A store showcase item sits in the showcase, which has its own slots (Model/Showcase.swift).
+        let shelf = shelf.filter { !$0.inShowcase }
         let packs = shelf.filter(\.isLoosePack).count
         let display = packDisplaySlots
         let used = shelf.count - packs + max(0, packs - display)
@@ -727,6 +731,8 @@ extension GameStore {
             data.sealed[i].status = data.sealed[i].onlineListing.map(ItemStatus.listed)
             data.sealed[i].onlineListing = nil
             data.sealed[i].backRoom = nil
+            data.sealed[i].showcase = nil       // the store showcase stays at the store
+            data.sealed[i].showcasePrice = nil
         }
         save()
     }
@@ -979,14 +985,14 @@ extension GameStore {
             prices[item.id] = p
             return p
         }
-        var packs = packDisplaySlots > 0 ? shelf.filter(\.isPack) : []
+        var packs = packDisplaySlots > 0 ? shelf.filter { $0.isPack && !$0.showcase } : []
         // The floor runner (docs/72-floor-runner.md): the clerk is at the store, so a sale that frees a space brings the
         // next item out of the back room. The shelf list is built again when something moved.
         var runner = makeFloorRunner()
         func refill() {
             guard runner != nil, !floorRunnerRefill(&runner!).isEmpty else { return }
             shelf = storeShelf()
-            packs = packDisplaySlots > 0 ? shelf.filter(\.isPack) : []
+            packs = packDisplaySlots > 0 ? shelf.filter { $0.isPack && !$0.showcase } : []
         }
         // The runner also fills the spaces that are free when the door opens, so an empty shelf gets stock.
         refill()
@@ -1114,7 +1120,7 @@ extension GameStore {
         let sealed = stock.sealed.map { s in
             StoreShelfItem(id: s.id, name: s.name, market: realMarket(of: s), seen: Balance.quotesOn ? seenRealPrice(of: s) : nil, paid: s.paid, setSlug: s.setSlug, isCard: false,
                       isPack: s.isLoosePack, productKey: s.productID ?? s.name, fake: s.fake, known: s.isKnownFake,
-                      caseFresh: s.isCaseFresh)
+                      caseFresh: s.isCaseFresh, showcase: s.inShowcase, showcasePrice: s.inShowcase ? showcasePrice(sealed: s) : nil)
         }
         return cards + sealed + consignedShelfItems()
     }
@@ -1138,7 +1144,7 @@ extension GameStore {
     func registerCustomer(storeName: String) -> [(id: UUID, name: String, price: Double)] {
         let type = rollCustomerType()
         let shelf = storeShelf()
-        var packs = packDisplaySlots > 0 ? shelf.filter(\.isPack) : []
+        var packs = packDisplaySlots > 0 ? shelf.filter { $0.isPack && !$0.showcase } : []
         if !packs.isEmpty, Double.random(in: 0..<1) < Balance.packBuyChance(type) {
             let before = Dictionary(uniqueKeysWithValues: packs.map { ($0.id, $0) })
             let lot = sellPackLot(&packs, casual: type?.smallBudget ?? false, storeName: storeName, receipt: false)

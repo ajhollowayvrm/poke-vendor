@@ -246,7 +246,7 @@ extension GameStore {
         guard atStorageToday else { return 0 }
         var moved = 0
         var free = storageFree
-        for i in data.sealed.indices where ids.contains(data.sealed[i].id) && !data.sealed[i].pc {
+        for i in data.sealed.indices where ids.contains(data.sealed[i].id) && !data.sealed[i].inCollection {
             guard let next = storedStatus(data.sealed[i].status) else { continue }
             let need = space(of: data.sealed[i])
             guard need <= free else { continue }
@@ -421,7 +421,7 @@ extension GameStore {
 
     /// The more sealed value at home, the more a break-in is worth to a thief.
     private func homeBreakIn() -> String? {
-        let home = data.sealed.filter { Self.freeOrOnHold($0.status) && !$0.pc }
+        let home = data.sealed.filter { Self.freeOrOnHold($0.status) && !$0.inCollection }
         let value = home.reduce(0) { $0 + realMarket(of: $1) }
         guard value >= Balance.homeBreakInValue else { return nil }
         let chance = min(Balance.homeBreakInMax, Balance.homeBreakInChance * value / Balance.homeBreakInValue)

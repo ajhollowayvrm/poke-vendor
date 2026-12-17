@@ -165,6 +165,7 @@ final class GameTests {
         timed("storeContacts", storeContacts)
         timed("storeAttention", storeAttention)
         timed("storeCaseAtShow", storeCaseAtShow)
+        timed("sealedShowcase", sealedShowcase)
         timed("shopTies", shopTies)
         timed("backRoom", backRoom)
         timed("tcgPayout", tcgPayout)
@@ -3036,6 +3037,80 @@ final class GameTests {
         other.openTable()
         check(store.storeShowcaseCards.contains { $0.id == id }, "store case: the store showcase left for a table that is not a show")
         store.returnStoreLoans()
+    }
+
+    /// Sealed in the showcases (AJ, 2026-12-16): a sealed item of $1,000 or more takes one of the same 6 slots, stays out
+    /// of the table stock, the rip, the break, the moves, and online listings, sells to a whale at a table, and leaves the
+    /// store case when it leaves the store.
+    private func sealedShowcase() {
+        fresh()
+        store.data.upgrades.append(Upgrade.showcaseCase.rawValue)
+        guard let product = SetLibrary.randomProduct(where: { $0.market >= 2_000 && $0.packs > 1 }), let item = store.addTestProduct(product.id),
+              let dear = prismatic.max(by: { ($0.market ?? 0) < ($1.market ?? 0) }) else { return check(false, "sealed case: no product of $2,000 or more") }
+        let id = item.id
+        store.addTestPack()
+        if let cheap = store.data.sealed.last { check(store.showcaseBlock(sealed: cheap) != nil, "sealed case: a cheap pack can go in the showcase") }
+        check(store.showcaseBlock(sealed: item) == nil, "sealed case: a \(money(product.market)) product cannot go in: \(store.showcaseBlock(sealed: item) ?? "")")
+        // Five cards and the sealed item fill the 6 slots. A seventh item cannot go in.
+        for _ in 0..<5 { store.addToShowcase(store.addTestSlab(dear, grade: SlabGrade(company: .psa, grade: 10))) }
+        store.addSealedToShowcase(id)
+        check(store.showcaseUsed == 6 && store.showcaseSealed.contains { $0.id == id }, "sealed case: the sealed item did not take the sixth slot")
+        let extra = store.addTestSlab(dear, grade: SlabGrade(company: .psa, grade: 10))
+        check(store.card(extra).map { store.showcaseBlock($0) != nil } ?? false, "sealed case: a seventh item went in the showcase")
+        guard let inCase = store.sealedItem(id) else { return check(false, "sealed case: the item is gone") }
+        check(store.ripBlocked(id) && store.breakRefusal(inCase) != nil, "sealed case: a showcase item can rip or break")
+        check(!store.showStock.sealed.contains { $0.id == id } && !store.stockable.sealed.contains { $0.id == id } && store.movableIDs([id]).isEmpty,
+              "sealed case: a showcase item is in the table stock, the store stock, or the moves")
+        check(store.showcaseValue >= store.market(of: inCase) - 0.01, "sealed case: the showcase value leaves out the sealed item")
+        // A whale at a table can buy it.
+        let venue = Venue(kind: .leagueNight, name: "Test table", open: 10, close: 16, hours: 6, visitorsMean: 4, hasFloor: false, hasTable: true)
+        let session = ShowSession(venue: venue, store: store, vendors: [], regulars: [])
+        session.showcaseBrought = true
+        check(session.showcaseOut && session.tableCaseIDs.contains(id), "sealed case: the sealed item is not in the case at the table")
+        if var shown = store.showItems((cards: [], sealed: [inCase])).first {
+            check(shown.showcase && shown.showcasePrice == store.showcasePrice(sealed: inCase), "sealed case: the table item has no showcase price")
+            shown.showcase = true
+            session.setCurrent(Visitor(type: .collector, name: "Whale", intent: .buy, item: shown, limit: shown.market * 1.1,
+                                       offer: session.asking(shown), patience: 2, line: ""))
+            session.accept(fakeChecked: true)
+            check(session.note != "That item is not on your table now.", "sealed case: a showcase sealed item was refused as not on the table")
+        }
+        // The PC takes an item out of the case.
+        if let back = store.addTestProduct(product.id) {
+            store.removeFromShowcase(extra)
+            store.data.raw.removeAll { $0.id == extra }
+            store.data.slabs.removeAll { $0.id == extra }
+            if store.showcaseUsed < Balance.showcaseSlots {
+                store.addSealedToShowcase(back.id)
+                store.setPC([back.id], true)
+                check(store.sealedItem(back.id).map { !$0.inShowcase && $0.pc } ?? false, "sealed case: the PC did not take the item out of the case")
+            }
+        }
+
+        // The store showcase.
+        fresh()
+        store.testOpenCardStore(.stripMall, term: 1)
+        store.data.businessCash = 100_000
+        store.buyFixture(.showcase)
+        guard let boxed = store.addTestProduct(product.id) else { return check(false, "sealed case: no store product") }
+        let sid = boxed.id
+        store.addSealedToStoreShowcase(sid)
+        check(store.storeShowcaseSealed.contains { $0.id == sid } && store.showcaseSealed.isEmpty,
+              "sealed case: the item is not in the store showcase alone: \(store.storeShowcaseBlock(sealed: boxed) ?? "no block")")
+        check(store.storeShelf().contains { $0.id == sid && $0.showcase && $0.showcasePrice != nil }, "sealed case: the store shelf does not show the case item at its price")
+        check(store.sealedRoom(store.storeStock.sealed).used == 0, "sealed case: a store case item uses shelf room")
+        check(store.storeShelf().filter { $0.isPack && !$0.showcase }.allSatisfy { $0.id != sid }, "sealed case: a store case item is pack display stock")
+        check(store.showcaseRemoveBlock(sealed: store.sealedItem(sid)!) == nil, "sealed case: an item cannot leave the store case with room on the shelf")
+        check(!store.storeLoanable.sealed.contains { $0.id == sid }, "sealed case: a store case item can go to a show by itself")
+        store.listOnline([sid], channel: .ebay, price: { _ in 9_000 }, auctionDays: nil, insured: false)
+        check(store.sealedItem(sid)?.onlineListing == nil, "sealed case: a store case item got an online listing")
+        store.takeBackFromStore([sid])
+        check(store.sealedItem(sid).map { !$0.inShowcase && $0.showcasePrice == nil } ?? false, "sealed case: an item left the store and kept its case flag")
+        // The gift to the kid at the case.
+        store.addSealedToStoreShowcase(sid)
+        let rep = store.data.reputation
+        _ = store.giveShowcaseCard(sid, to: "A kid", at: "the store")
+        check(store.sealedItem(sid) == nil && store.data.reputation > rep, "sealed case: the gift did not take the item or pay reputation")
     }
 
     /// Shop to shop (docs/63-store-ties.md, part 5): the Trusted rule for consignment, referrals, the swap, a co-hosted

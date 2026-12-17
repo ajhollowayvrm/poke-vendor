@@ -243,7 +243,7 @@ extension GameStore {
         let stock = storeStock
         let cards = stock.cards.filter { !$0.inShowcase && $0.onlineListing == nil && !held.contains($0.id) && $0.realMarket <= Balance.staffTheftMax }
             .map { (id: $0.id, name: $0.print.name + ($0.grade.map { " " + $0.label } ?? "")) }
-        let packs = stock.sealed.filter { $0.isLoosePack && $0.onlineListing == nil && !held.contains($0.id) && realMarket(of: $0) <= Balance.staffTheftMax }
+        let packs = stock.sealed.filter { $0.isLoosePack && !$0.inShowcase && $0.onlineListing == nil && !held.contains($0.id) && realMarket(of: $0) <= Balance.staffTheftMax }
             .map { (id: $0.id, name: $0.name) }
         return (cards + packs).randomElement()
     }

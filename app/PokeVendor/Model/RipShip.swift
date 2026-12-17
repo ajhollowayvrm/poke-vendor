@@ -196,6 +196,7 @@ extension GameStore {
         guard let item = data.sealed.first(where: { $0.id == itemID }) else { return "The product is gone." }
         if item.status != nil { return "It is not in hand." }
         if item.pc { return "It is in your PC." }
+        if item.inShowcase { return "It is in your display case." }
         if item.isKnownFake { return "It is resealed. Selling it is a scam." }
         if data.ripShip.orders.contains(where: { $0.itemID == itemID && !$0.refunded }) { return "It is already sold." }
         return nil

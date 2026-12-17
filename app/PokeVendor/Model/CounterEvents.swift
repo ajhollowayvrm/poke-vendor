@@ -220,7 +220,7 @@ extension ShowSession {
             type = .kid
             line = "I need a gift for \(e.giftFor.label). I have about \(money(e.budget)). What do you suggest?"
         case .packRip:
-            guard let pack = table.filter({ $0.kind == .sealed && $0.packs == 1 && !$0.isCase && !$0.pc }).randomElement() else { return nil }
+            guard let pack = table.filter({ $0.kind == .sealed && $0.packs == 1 && !$0.isCase && !$0.pc && !$0.showcase }).randomElement() else { return nil }
             e.item = pack
             type = .player
             line = "Can I get a \(pack.name)? I want to open it right here."

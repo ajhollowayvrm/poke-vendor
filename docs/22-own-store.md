@@ -220,7 +220,8 @@ sell sheet is the same as for any listing (see
 ### The store showcase
 
 The store showcase is a store fixture ($1,000, from the business
-account). It is a lit case for 6 store cards of $1,000 or more. The
+account). It is a lit case for 6 store items of $1,000 or more: cards and
+sealed products share the 6 slots (AJ, 2026-12-16). The
 table showcase (the showcase case upgrade) stays the case for personal
 cards. A card is in one case at most.
 

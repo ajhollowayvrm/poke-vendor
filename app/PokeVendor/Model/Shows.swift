@@ -350,7 +350,7 @@ extension GameStore {
     /// grader. PC items can come, and every deal on them carries the PC premium (docs/20-card-shows.md, PC items).
     /// The showcase comes as one case, not as table stock (docs/20-card-shows.md, The showcase).
     var showStock: (cards: [OwnedCard], sealed: [SealedItem]) {
-        ((data.raw + data.slabs).filter { $0.status == nil && !$0.inMasterSet && !$0.inShowcase && !$0.isKept }, data.sealed.filter { $0.status == nil && !$0.isKept })
+        ((data.raw + data.slabs).filter { $0.status == nil && !$0.inMasterSet && !$0.inShowcase && !$0.isKept }, data.sealed.filter { $0.status == nil && !$0.inShowcase && !$0.isKept })
     }
 
     /// `venue` is the name of the place: a show, a meet, or a sale.
@@ -756,6 +756,10 @@ extension GameStore {
             one.fromStore = item.fromStore == true || Self.isInStore(item.status)
             one.paid = item.paid
             if Balance.quotesOn, one.market > 0 { one.quoteRatio = seenRealPrice(of: item) / one.market; one.shownSpread = item.quoteSpread }
+            if item.inShowcase {
+                one.showcase = true
+                one.showcasePrice = showcasePrice(sealed: item)
+            }
             return one
         }
         return (cards + sealed).sorted(byKey: \.quoted, by: >)
@@ -1343,7 +1347,7 @@ final class ShowSession {
         if venue.tableRules || venue.limitsLoad { bring = bring.filter { here.contains($0) } }
         // A buyer or a trader wants the player's item. A seller brings their own. A whale can want a showcase card,
         // which is not on the table.
-        let showcaseIDs = Set(tableCaseCards.map(\.id))
+        let showcaseIDs = tableCaseIDs
         if let v = visitor, v.intent != .sell, v.buyItems.contains(where: { !here.contains($0.id) && !showcaseIDs.contains($0.id) }) {
             visitor = nil
             note = "\(v.name) could not wait and left."
@@ -2054,7 +2058,7 @@ final class ShowSession {
     /// one product at the asking price, with no haggle (docs/38-loose-packs-and-straight-buys.md).
     private func makePackBuyer(_ type: VisitorType) -> Visitor? {
         guard venue.kind == .store, store.packDisplaySlots > 0, Double.random(in: 0..<1) < Self.packBuyChance(type) else { return nil }
-        let packs = table.filter { $0.isLoosePack && !$0.pc }
+        let packs = table.filter { $0.isLoosePack && !$0.pc && !$0.showcase }
         guard let first = pick(packs) else { return nil }
         let price = asking(first)
         // An impulse buyer pays more over market for a pack than for a box.
@@ -2280,7 +2284,7 @@ final class ShowSession {
     /// A buyer's item is still for sale: on the table, or a card in the table showcase. A showcase card is not on the
     /// table (a whale asks for it), but it is still the player's and it can sell.
     private func forSale(_ item: ShowItem) -> Bool {
-        table.contains { $0.id == item.id } || (item.showcase && tableCaseCards.contains { $0.id == item.id })
+        table.contains { $0.id == item.id } || (item.showcase && tableCaseIDs.contains(item.id))
             || store.keptItems(for: current?.contactID ?? "").cards.contains { $0.id == item.id }
             || store.keptItems(for: current?.contactID ?? "").sealed.contains { $0.id == item.id }
     }

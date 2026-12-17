@@ -197,7 +197,7 @@ extension GameStore {
             data.slabs[i].onlineListing = listing(data.slabs[i].id)
             count += 1
         }
-        for i in data.sealed.indices where ids.contains(data.sealed[i].id) && Self.isInStore(data.sealed[i].status) && !data.sealed[i].isMissing {
+        for i in data.sealed.indices where ids.contains(data.sealed[i].id) && Self.isInStore(data.sealed[i].status) && !data.sealed[i].isMissing && !data.sealed[i].inShowcase {
             data.sealed[i].onlineListing = listing(data.sealed[i].id)
             count += 1
         }

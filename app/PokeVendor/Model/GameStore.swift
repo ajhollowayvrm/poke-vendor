@@ -862,6 +862,8 @@ final class GameStore {
     /// True when the item cannot go into a rip. An item that a game shop opened (`.openedAtShop`) can.
     func ripBlocked(_ id: UUID) -> Bool {
         if let item = sealedItem(id) {
+            // A showcase item stays sealed in its case until the player takes it out (Model/Showcase.swift).
+            if item.inShowcase { return true }
             if case .openedAtShop = item.status { return false }
             return item.status != nil
         }
@@ -891,6 +893,7 @@ final class GameStore {
         for i in data.sealed.indices where ids.contains(data.sealed[i].id) && (!on || data.sealed[i].status == nil) {
             data.sealed[i].pc = on
             if on { (data.sealed[i].savedFor, data.sealed[i].savedWant, data.sealed[i].savedUntil) = (nil, nil, nil) }
+            if on { data.sealed[i].showcase = nil; data.sealed[i].showcasePrice = nil }
         }
         for i in data.raw.indices where ids.contains(data.raw[i].id) && (!on || data.raw[i].status == nil) {
             data.raw[i].pc = on
@@ -972,7 +975,7 @@ final class GameStore {
 
     /// Identical items stack into one Inventory row.
     func stackKey(_ s: SealedItem) -> String {
-        "\(s.productID ?? s.name)|\(s.caseUnits ?? 0)|\(s.isCaseFresh)|\(s.setSlug)|\(s.pc)|\(s.status?.tag ?? "")"
+        "\(s.productID ?? s.name)|\(s.caseUnits ?? 0)|\(s.isCaseFresh)|\(s.setSlug)|\(s.pc)|\(s.inShowcase)|\(s.status?.tag ?? "")"
     }
 
     /// Raw copies stack only when they look the same: the same wear and the same cut reading. The player can then
@@ -1183,6 +1186,7 @@ final class GameStore {
     /// Why a sealed product cannot break into loose packs, or nil when it can (docs/38-loose-packs-and-straight-buys.md).
     func breakRefusal(_ item: SealedItem) -> String? {
         if item.isCase { return "Open the case first." }
+        if item.inShowcase { return "Take it out of the showcase first." }
         if item.packs < 1 || item.isLoosePack { return "This is already a loose pack." }
         if item.onlineListing != nil { return "End the online listing first." }
         if storeHolds.contains(where: { $0.itemID == item.id }) { return "A customer has it on hold." }

@@ -218,7 +218,7 @@ extension GameStore {
 
     /// True when the player can open the case now. A listed, sold, away, or set-aside case stays closed.
     func canOpenCaseNow(_ item: SealedItem) -> Bool {
-        guard item.isCase, item.onlineListing == nil else { return false }
+        guard item.isCase, item.onlineListing == nil, !item.inShowcase else { return false }
         switch item.status {
         case nil, .inStore: return true
         default: return false
@@ -261,7 +261,7 @@ extension GameStore {
 
 
     /// The cases in the back room.
-    var backRoomCases: [SealedItem] { data.sealed.filter { $0.isCase && Self.isInStore($0.status) } }
+    var backRoomCases: [SealedItem] { data.sealed.filter { $0.isCase && Self.isInStore($0.status) && !$0.inShowcase } }
 
     /// Loose units in the back room: what is left of a case that did not fit on the shelf.
     var backRoomUnits: [SealedItem] { data.sealed.filter { !$0.isCase && $0.inBackRoom } }

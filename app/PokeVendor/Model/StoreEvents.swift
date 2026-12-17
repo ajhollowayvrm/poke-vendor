@@ -259,7 +259,7 @@ extension GameStore {
     /// many it gave and what the player paid for them.
     private func givePrizePacks(_ wanted: Int) -> (count: Int, cost: Double) {
         guard wanted > 0 else { return (0, 0) }
-        let packs = storeStock.sealed.filter { $0.packs == 1 && !$0.isKnownFake }.sorted { realMarket(of: $0) < realMarket(of: $1) }
+        let packs = storeStock.sealed.filter { $0.packs == 1 && !$0.isKnownFake && !$0.inShowcase }.sorted { realMarket(of: $0) < realMarket(of: $1) }
         let given = Array(packs.prefix(wanted))
         let ids = Set(given.map(\.id))
         data.sealed.removeAll { ids.contains($0.id) }

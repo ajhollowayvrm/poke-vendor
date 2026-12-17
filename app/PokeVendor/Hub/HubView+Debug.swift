@@ -330,6 +330,19 @@ extension HubView {
                 nav.path = [.auctions]
             case "job": nav.path = [.job]
             case "upgrades": nav.path = [.upgrades]
+            case "sealedcase", "sealedcaseitem":
+                // A display case with two slabs and a sealed product of $2,000 or more.
+                store.startRun()
+                store.data.upgrades.append(Upgrade.showcaseCase.rawValue)
+                let prints = SetLibrary.set("prismatic-evolutions").prints.sorted { ($0.market ?? 0) > ($1.market ?? 0) }
+                for print in prints.prefix(2) { store.addToShowcase(store.addTestSlab(print, grade: SlabGrade(company: .psa, grade: 10))) }
+                if let product = SetLibrary.randomProduct(where: { $0.market >= 2_000 && $0.packs > 1 }), let item = store.addTestProduct(product.id) {
+                    store.addSealedToShowcase(item.id)
+                    if args[i + 1] == "sealedcaseitem" { nav.path = [.collection, .sealed(item.id)]; break }
+                }
+                _ = store.addTestProduct(SetLibrary.randomProduct(where: { $0.market >= 1_500 && $0.packs > 1 })?.id ?? "")
+                CollectionView.debugStart = .showcase
+                nav.path = [.collection]
             case "showcasecard": nav.path = (store.showcaseCards.first ?? store.storeShowcaseCards.first).map { [.card($0.id)] } ?? []
             case "cardstore": nav.path = [.cardStore]
             case "wholesale": store.addReputation(400); nav.path = [.buy, .wholesale]

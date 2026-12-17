@@ -670,6 +670,7 @@ extension GameStore {
         guard let item = data.sealed.first(where: { $0.id == id }) else { return "The item is not in Inventory." }
         if item.status != nil { return "The item has a status." }
         if item.pc { return "The item is in the PC." }
+        if item.inShowcase { return "The item is in the display case." }
         return nil
     }
 

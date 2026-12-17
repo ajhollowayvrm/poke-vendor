@@ -458,19 +458,39 @@ struct MasterSetDetailView: View {
     }
 }
 
-/// The price of a showcase card: a text field, and how far it is over or under market (Model/Showcase.swift).
+/// The price of a showcase card or sealed item: a text field, and how far it is over or under market (Model/Showcase.swift).
 struct ShowcasePriceBox: View {
     @Environment(GameStore.self) private var store
-    let card: OwnedCard
+    let id: UUID
     @State private var text = ""
     @FocusState private var typing: Bool
 
+    init(card: OwnedCard) { id = card.id }
+    init(sealed: SealedItem) { id = sealed.id }
+
+    /// The price, the market the player sees, the spread, whether the player set the price, and whether it is in the store.
+    /// Nil once the item leaves its case.
+    private var now: (price: Double, market: Double, spread: Double, custom: Bool, inStore: Bool)? {
+        if let card = store.card(id), card.inShowcase {
+            return (store.showcasePrice(card), card.seenRealPrice, card.quoteSpread, card.showcasePrice != nil, GameStore.isInStore(card.status))
+        }
+        if let item = store.sealedItem(id), item.inShowcase {
+            return (store.showcasePrice(sealed: item), store.seenRealPrice(of: item), item.quoteSpread, item.showcasePrice != nil,
+                    GameStore.isInStore(item.status))
+        }
+        return nil
+    }
+
     var body: some View {
-        let price = store.showcasePrice(card)
-        let market = card.seenRealPrice
+        if let now { box(now) }
+    }
+
+    private func box(_ now: (price: Double, market: Double, spread: Double, custom: Bool, inStore: Bool)) -> some View {
+        let price = now.price
+        let market = now.market
         let share = market > 0 ? (price / market - 1) * 100 : 0
-        let top = (Balance.showcaseBuyerTop.upperBound - 1) * 100
-        DetailBox(title: GameStore.isInStore(card.status) ? "Store case price" : "Display case price") {
+        let top = ((Balance.showcaseBuyerTop.upperBound - 1) * 100).rounded()
+        return DetailBox(title: now.inStore ? "Store case price" : "Display case price") {
             HStack {
                 Text("$").font(.body.monospaced()).foregroundStyle(Theme.muted)
                 TextField("Price", text: $text)
@@ -482,22 +502,21 @@ struct ShowcasePriceBox: View {
                     Button("Set") { apply(); typing = false }
                         .font(.caption.weight(.semibold))
                         .buttonStyle(.borderless)
-                } else if card.showcasePrice != nil {
+                } else if now.custom {
                     Button("Reset") {
-                        store.setShowcasePrice(card.id, nil)
-                        // The default from the market, not from this view's old copy of the card.
-                        text = String(format: "%.2f", ShowSession.round(card.seenRealPrice * Balance.showcaseDefaultPremium))
+                        store.setShowcasePrice(id, nil)
+                        text = String(format: "%.2f", self.now?.price ?? price)
                     }
                     .font(.caption)
                     .buttonStyle(.borderless)
                 }
             }
-            Text(abs(share) < 0.5 ? "At market (\(quoteText(market, spread: card.quoteSpread)))"
-                 : "\(Int(abs(share).rounded()))% \(share > 0 ? "over" : "under") market (\(quoteText(market, spread: card.quoteSpread)))")
+            Text(abs(share) < 0.5 ? "At market (\(quoteText(market, spread: now.spread)))"
+                 : "\(Int(abs(share).rounded()))% \(share > 0 ? "over" : "under") market (\(quoteText(market, spread: now.spread)))")
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(share > top + 0.5 ? Theme.orange : Theme.cyan)
             Text(share > top + 0.5
-                 ? "Buyers pay at most \(Int(top))% over market. At this price, the card does not sell."
+                 ? "Buyers pay at most \(Int(top))% over market. At this price, it does not sell."
                  : "Buyers pay at most \(Int(top))% over market. A higher price sells less often.")
                 .font(.caption2).foregroundStyle(Theme.muted)
         }
@@ -518,9 +537,9 @@ struct ShowcasePriceBox: View {
     }
 
     private func apply() {
-        // The box closes when the card leaves its case: then it saves nothing.
-        guard let value = typed, let now = store.card(card.id), now.inShowcase else { return }
-        if abs(value - store.showcasePrice(now)) >= 0.005 { store.setShowcasePrice(card.id, value) }
+        // The box closes when the item leaves its case: then it saves nothing.
+        guard let value = typed, let now else { return }
+        if abs(value - now.price) >= 0.005 { store.setShowcasePrice(id, value) }
     }
 }
 
@@ -545,18 +564,22 @@ struct ShowcaseSection: View {
                 .adaptiveSegmented()
             }
             if showStore {
-                caseView(cards: store.storeShowcaseCards, value: store.storeShowcaseValue,
-                         note: "The store case sells at the store at each card's price, and brings more customers. A card on the shelf goes in where it is. A personal card moves to the store.",
+                caseView(cards: store.storeShowcaseCards, sealed: store.storeShowcaseSealed, value: store.storeShowcaseValue,
+                         note: "The store case sells at the store at each item's price, and brings more customers. An item in the store goes in where it is. A personal item moves to the store.",
                          candidates: (store.data.slabs + store.data.raw).filter { $0.seen >= Balance.showcaseMinValue && store.storeShowcaseBlock($0) == nil }.sorted(byKey: \.seen, by: >),
-                         add: { store.addToStoreShowcase($0) })
+                         sealedCandidates: store.data.sealed.filter { store.seenPrice(of: $0) >= Balance.showcaseMinValue && store.storeShowcaseBlock(sealed: $0) == nil }
+                            .sorted { store.seenPrice(of: $0) > store.seenPrice(of: $1) },
+                         add: { store.addToStoreShowcase($0) }, addSealed: { store.addSealedToStoreShowcase($0) })
             } else if store.hasUpgrade(.showcaseCase) {
-                caseView(cards: store.showcaseCards, value: store.showcaseValue,
-                         note: "Bring the display case to a show for more visitors and whales. A whale can ask to buy a card at its price.",
+                caseView(cards: store.showcaseCards, sealed: store.showcaseSealed, value: store.showcaseValue,
+                         note: "Bring the display case to a show for more visitors and whales. A whale can ask to buy an item at its price.",
                          candidates: (store.data.slabs + store.data.raw).filter { $0.seen >= Balance.showcaseMinValue && store.showcaseBlock($0) == nil }.sorted(byKey: \.seen, by: >),
-                         add: { store.addToShowcase($0) })
+                         sealedCandidates: store.data.sealed.filter { store.seenPrice(of: $0) >= Balance.showcaseMinValue && store.showcaseBlock(sealed: $0) == nil }
+                            .sorted { store.seenPrice(of: $0) > store.seenPrice(of: $1) },
+                         add: { store.addToShowcase($0) }, addSealed: { store.addSealedToShowcase($0) })
             } else {
                 VStack(spacing: 10) {
-                    EmptyTab(text: "The display case holds your biggest cards: \(money(Balance.showcaseMinValue)) or more each. "
+                    EmptyTab(text: "The display case holds your biggest cards and sealed products: \(money(Balance.showcaseMinValue)) or more each. "
                                  + "Bring it to a table for more visitors, more whales, and followers. Buy the display case "
                                  + "(\(money(Balance.showcaseCost))) in Upgrades. With a store, the store case is on the store's Setup tab.")
                     ZoomLink(to: .upgrades) { Text("Open Upgrades") }
@@ -603,23 +626,48 @@ struct ShowcaseSection: View {
         }
     }
 
-    private func caseView(cards: [OwnedCard], value: Double, note: String, candidates: [OwnedCard], add: @escaping (UUID) -> Void) -> some View {
-        VStack(spacing: 14) {
+    /// The sealed items of the case in a grid of two columns.
+    private func sealedGrid(_ list: [SealedItem]) -> some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 16) {
+            ForEach(list) { item in
+                ZoomLink(to: .sealed(item.id)) {
+                    VStack(spacing: 6) {
+                        ProductImage(url: SetLibrary.product(item.productID, in: item.setSlug)?.image, setName: SetLibrary.set(item.setSlug).name)
+                            .aspectRatio(1, contentMode: .fit)
+                            .shadow(color: Theme.cyan.opacity(0.35), radius: 10)
+                        Text(item.name).font(.subheadline.weight(.medium)).lineLimit(2).multilineTextAlignment(.center)
+                        Text(item.isCase ? "Sealed case" : "Sealed").font(.caption).foregroundStyle(Theme.cyan)
+                        Text(money(store.showcasePrice(sealed: item))).font(.subheadline.monospaced().weight(.semibold))
+                        Text("mkt \(quoteText(store.seenPrice(of: item), spread: item.quoteSpread))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
+                    }
+                    .padding(10)
+                    .frame(maxWidth: .infinity)
+                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private func caseView(cards: [OwnedCard], sealed: [SealedItem], value: Double, note: String, candidates: [OwnedCard],
+                          sealedCandidates: [SealedItem], add: @escaping (UUID) -> Void, addSealed: @escaping (UUID) -> Void) -> some View {
+        let used = cards.count + sealed.count
+        return VStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 0) {
                     StatCell(label: "Display case value", value: money(value))
-                    StatCell(label: "Cards", value: "\(cards.count) of \(Balance.showcaseSlots)")
+                    StatCell(label: "Items", value: "\(used) of \(Balance.showcaseSlots)")
                 }
                 Text(note).font(.caption).foregroundStyle(Theme.muted)
             }
             .padding(12)
             .background(Theme.surface)
             .framed()
-            if cards.isEmpty {
-                EmptyTab(text: "The case is empty. Add a card of \(money(Balance.showcaseMinValue)) or more.")
+            if cards.isEmpty && sealed.isEmpty {
+                EmptyTab(text: "The case is empty. Add a card or a sealed product of \(money(Balance.showcaseMinValue)) or more.")
                     .background(Theme.surface)
                     .framed()
-            } else {
+            } else if !cards.isEmpty {
                 // The case holds a few cards. From three, each set has a section with its own grid.
                 if cards.count >= 3 {
                     let groups = SetLibrary.grouped(cards, by: \.setSlug)
@@ -630,9 +678,34 @@ struct ShowcaseSection: View {
                 } else {
                     caseGrid(cards)
                 }
-                Text("Tap a card to set its price or take it out.").font(.caption).foregroundStyle(Theme.muted)
             }
-            if !candidates.isEmpty, cards.count < Balance.showcaseSlots {
+            if !sealed.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Sealed ·\u{00A0}\(sealed.count)").font(.subheadline.weight(.semibold))
+                    sealedGrid(sealed)
+                }
+            }
+            if used > 0 {
+                Text("Tap an item to set its price or take it out.").font(.caption).foregroundStyle(Theme.muted)
+            }
+            if !sealedCandidates.isEmpty, used < Balance.showcaseSlots {
+                VStack(spacing: 0) {
+                    Text("Sealed that can go in ·\u{00A0}\(sealedCandidates.count)").font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(12)
+                    ForEach(sealedCandidates) { item in
+                        HStack(spacing: 10) {
+                            SealedRow(item: item, market: store.seenPrice(of: item))
+                            Button("Add") { addSealed(item.id) }
+                                .buttonStyle(.borderedTap)
+                        }
+                        .padding(12)
+                        .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+                    }
+                }
+                .background(Theme.surface)
+                .framed()
+            }
+            if !candidates.isEmpty, used < Balance.showcaseSlots {
                 VStack(spacing: 0) {
                     Text("Cards that can go in ·\u{00A0}\(candidates.count)").font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity, alignment: .leading).padding(12)

@@ -764,9 +764,15 @@ struct CardStoreView: View {
                 }
                 // The store showcase (Model/Showcase.swift).
                 if item.showcase {
-                    Button("Take out of the showcase") { store.removeFromShowcase(item.id) }
+                    Button("Take out of the showcase") {
+                        if item.kind == .card { store.removeFromShowcase(item.id) } else { store.removeSealedFromShowcase(item.id) }
+                    }
+                    .disabled(item.kind == .sealed && store.sealedItem(item.id).flatMap { store.showcaseRemoveBlock(sealed: $0) } != nil)
                 } else if store.hasStoreShowcase, item.kind == .card, let card = store.card(item.id), store.storeShowcaseBlock(card) == nil {
                     Button("Put in the showcase") { store.addToStoreShowcase(item.id) }
+                } else if store.hasStoreShowcase, item.kind == .sealed, let sealed = store.sealedItem(item.id),
+                          store.storeShowcaseBlock(sealed: sealed) == nil {
+                    Button("Put in the showcase") { store.addSealedToStoreShowcase(item.id) }
                 }
             } label: { Image(systemName: "ellipsis.circle") }
                 .foregroundStyle(Theme.muted)

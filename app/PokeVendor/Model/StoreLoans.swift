@@ -12,7 +12,7 @@ extension GameStore {
         let held = heldItemIDs
         // A store showcase card stays in its locked case (Model/Showcase.swift).
         return ((data.raw + data.slabs).filter { Self.isInStore($0.status) && !$0.isMissing && $0.onlineListing == nil && !$0.inShowcase && !held.contains($0.id) },
-                data.sealed.filter { Self.isInStore($0.status) && !$0.isMissing && $0.onlineListing == nil && !held.contains($0.id) })
+                data.sealed.filter { Self.isInStore($0.status) && !$0.isMissing && $0.onlineListing == nil && !$0.inShowcase && !held.contains($0.id) })
     }
 
     /// The packed store items leave the shelf for the visit.
@@ -82,7 +82,7 @@ extension ShowSession {
         }
         var ids = Set(items.filter { $0.fromStore && bring.contains($0.id) }.map(\.id))
         // The store showcase comes to a show with its cards. They sell only here until they go back (Model/Showcase.swift).
-        if storeCaseBrought, venue.isShow, venue.tableRules { ids.formUnion(store.storeShowcaseCards.map(\.id)) }
+        if storeCaseBrought, venue.isShow, venue.tableRules { ids.formUnion(store.storeShowcaseCards.map(\.id) + store.storeShowcaseSealed.map(\.id)) }
         guard !ids.isEmpty else { return }
         store.lendToVisit(ids)
     }

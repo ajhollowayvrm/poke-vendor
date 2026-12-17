@@ -102,7 +102,7 @@ extension GameStore {
     func backRoomPlan(_ ids: Set<UUID>) -> Set<UUID> {
         var free = backRoomSpaceFree
         var plan = Set<UUID>()
-        for item in data.sealed where ids.contains(item.id) && !item.pc && movableToBackRoom(item.status) && item.onlineListing == nil {
+        for item in data.sealed where ids.contains(item.id) && !item.inCollection && movableToBackRoom(item.status) && item.onlineListing == nil {
             let need = space(of: item)
             guard need <= free else { continue }
             plan.insert(item.id)
@@ -139,7 +139,7 @@ extension GameStore {
         if !atStoreToday, let block = backRoomVisitBlock { return block }
         let movable = ids.filter { id in
             if let c = card(id) { return movableToBackRoom(c.status) && !c.inCollection && c.onlineListing == nil }
-            if let s = sealedItem(id) { return movableToBackRoom(s.status) && !s.pc && s.onlineListing == nil }
+            if let s = sealedItem(id) { return movableToBackRoom(s.status) && !s.inCollection && s.onlineListing == nil }
             return false
         }
         if movable.isEmpty { return "Only items at home with no status can go in." }

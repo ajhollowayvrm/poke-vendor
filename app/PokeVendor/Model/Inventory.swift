@@ -801,12 +801,17 @@ struct SealedItem: Codable, Identifiable, Hashable {
     var savedFor: String?
     var savedWant: UUID?
     var savedUntil: Int?
+    /// In a showcase (Model/Showcase.swift): the table showcase with no status, the store showcase in the store.
+    var showcase: Bool?
+    /// The price the player set for a showcase item. Nil: the default showcase price.
+    var showcasePrice: Double?
 
     enum CodingKeys: String, CodingKey {
         case id, setSlug, name, packs, paid, acquired, source, pc = "keep", productID, status, brokenFrom, acquiredDay
         case fake, fakeKnown, verified, onlineListing, contents, caseUnits, caseFresh, caseChecked, checkedWithKit, grayOrder, backRoom
         case fromStore, missingDay, trail, startMarket, startDay
         case savedFor, savedWant, savedUntil
+        case showcase, showcasePrice
     }
 
     var isMissing: Bool { missingDay != nil }
@@ -817,20 +822,22 @@ struct SealedItem: Codable, Identifiable, Hashable {
     var isLoosePack: Bool {
         packs == 1 && !isCase && (brokenFrom != nil || !SetLibrary.promoProductIDs.contains(productID ?? ""))
     }
-    /// In the store but off the shelf: a case, or a loose unit that waits in the back room. No customer sees it.
+    /// In the store but off the shelf: a case, or a loose unit that waits in the back room. No customer sees it. A case
+    /// in the store showcase is in the case, not the back room.
     var inBackRoom: Bool {
-        guard case .inStore = status else { return false }
+        guard case .inStore = status, !inShowcase else { return false }
         return isCase || backRoom == true
     }
+    var inShowcase: Bool { showcase == true }
     var isCaseFresh: Bool { caseFresh == true }
 
     var isKnownFake: Bool { fake != nil && fakeKnown == true }
     var isVerified: Bool { verified == true }
-    /// Sealed product has no master set, so only the PC puts it in the collection.
-    var inCollection: Bool { pc }
+    /// Sealed product has no master set: the PC or a showcase puts it in the collection.
+    var inCollection: Bool { pc || inShowcase }
     var isKept: Bool { savedFor != nil }
-    /// Not for sale: in the PC, or kept for a contact.
-    var setAside: Bool { pc || isKept }
+    /// Not for sale: in the PC or a showcase, or kept for a contact.
+    var setAside: Bool { inCollection || isKept }
 
     var paidPerPack: Double { paid / Double(max(packs, 1)) }
 }
