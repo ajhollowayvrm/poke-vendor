@@ -37,7 +37,7 @@ struct KeepMenu: View {
                             Label(title(choice), systemImage: choice == .none ? "tag" : "tag.fill").frame(maxWidth: .infinity)
                         }
                     }
-                    .buttonStyle(.borderedTap)
+                    .modifier(KeepButtonStyle(compact: compact))
                     .tint(choice == .none ? Theme.cyan : Theme.orange)
                     if let line { Text(line).font(.caption).foregroundStyle(Theme.muted) }
                 }
@@ -88,5 +88,14 @@ struct KeepOnBuyRow: View {
         case .grading: "Keep it for grading"
         case .contact(let id): "Keep it for " + (store.contact(id)?.name ?? "a contact")
         }
+    }
+}
+
+/// The compact Keep sits on a row next to other pills, so it uses the pill style. The full one is a bordered button.
+private struct KeepButtonStyle: ViewModifier {
+    let compact: Bool
+
+    func body(content: Content) -> some View {
+        if compact { content.buttonStyle(PillStyle()) } else { content.buttonStyle(.borderedTap) }
     }
 }

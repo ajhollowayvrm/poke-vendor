@@ -156,6 +156,13 @@ private enum InvRow: Identifiable {
         }
     }
 
+    var ids: Set<UUID> {
+        switch self {
+        case .sealed(let s): s.ids
+        case .card(let s): s.ids
+        }
+    }
+
     var setSlug: String {
         switch self {
         case .sealed(let s): s.items[0].setSlug
@@ -272,12 +279,16 @@ struct InventoryView: View {
                         SetPollRow()
                     }
                     rows(groups(scan, place: here), place: here)
-                    if area == nil { collectionRow } else { BackRoomMoveIn() }
+                    if area == nil { collectionRow } else { moveInBoxes(scan) }
                 }
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
+        #if DEBUG
+        // Screenshot aid: `-uibottom` opens the screen scrolled to the end.
+        .defaultScrollAnchor(ProcessInfo.processInfo.arguments.contains("-uibottom") ? .bottom : nil)
+        #endif
         .background(Theme.background.ignoresSafeArea())
         .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Find an item anywhere")
         .safeAreaInset(edge: .bottom) {
@@ -525,7 +536,44 @@ struct InventoryView: View {
         .framed()
     }
 
-    @ViewBuilder private func rows(_ groups: [InvGroup], place here: ItemPlace) -> some View {
+    /// The back room screen on a day at the store: the items at home (and in the storage unit, after a stop there) that
+    /// can move in. They use the same type chip, filter, sort, and rows as the list above (AJ, 2026-12-17).
+    @ViewBuilder private func moveInBoxes(_ scan: PlacedScan) -> some View {
+        if store.hasBackRoom, store.atStoreToday {
+            moveInBox(scan, from: .home, title: "At home")
+            if store.atStorageToday { moveInBox(scan, from: .unit, title: "In your storage unit") }
+        }
+    }
+
+    private func moveInBox(_ scan: PlacedScan, from: ItemPlace, title: String) -> some View {
+        let source: MoveDest = from == .unit ? .unit : .home
+        let list = groups(scan, place: from, only: { store.moveSource($0) == source })
+        let ids = Set(list.flatMap { $0.sealed.flatMap(\.ids) + $0.cards.flatMap(\.ids) })
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("\(title.uppercased()) ·\u{00A0}\(ids.count)").font(.caption.weight(.semibold)).tracking(1.2).foregroundStyle(Theme.muted)
+                Spacer()
+                if ids.count > 1, !selecting {
+                    Button("Move in all \(ids.count)") { _ = store.moveItems(ids, to: .backRoom) }
+                        .buttonStyle(.borderedTap)
+                        .font(.caption)
+                }
+            }
+            if ids.isEmpty {
+                Text(kind == .all && filter == .all ? "Nothing here can move in." : "Nothing here matches the type and the filter.")
+                    .font(.subheadline).foregroundStyle(Theme.muted)
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Theme.surface)
+                    .framed()
+            } else {
+                rows(list, place: from, moveIn: true)
+            }
+        }
+    }
+
+    /// `moveIn`: each row gets Keep and Move in, for the back room screen.
+    @ViewBuilder private func rows(_ groups: [InvGroup], place here: ItemPlace, moveIn: Bool = false) -> some View {
         // A plain stack: each set group keeps its rows in its own LazyVStack (FoldingGroup), so only the rows on the screen
         // are built. A LazyVStack here put lazy stacks inside a lazy stack, and the last groups (the back room) stayed
         // blank until the page scrolled.
@@ -538,14 +586,19 @@ struct InventoryView: View {
                     if !group.title.isEmpty { GroupHeader(title: group.title, note: group.note) }
                     // Every group shows by set, newest set first. The sort order holds inside each set.
                     let rows: [InvRow] = group.sealed.map { .sealed($0) } + group.cards.map { .card($0) }
-                    SetSections(items: rows, list: "inventory.\(here.rawValue).\(kind.rawValue).\(group.id)", slug: \.setSlug, count: \.itemCount) { row in
-                        switch row {
-                        case .sealed(let stack): sealedRow(stack, place: here)
-                        case .card(let stack):
-                            rowButton(stack.ids, route: .card(stack.id)) {
-                                CardRow(card: stack.items[0], count: stack.items.count, placement: store.placement(of: stack.items[0]),
-                                        showOwner: here == .store, stackChange: stackChange(stack.items.map { store.priceChange(of: $0) }))
+                    SetSections(items: rows, list: "\(moveIn ? "backroom.movein" : "inventory").\(here.rawValue).\(kind.rawValue).\(group.id)",
+                                slug: \.setSlug, count: \.itemCount) { row in
+                        VStack(spacing: 0) {
+                            switch row {
+                            case .sealed(let stack):
+                                if moveIn { sealedRowButton(stack, place: here) } else { sealedRow(stack, place: here) }
+                            case .card(let stack):
+                                rowButton(stack.ids, route: .card(stack.id)) {
+                                    CardRow(card: stack.items[0], count: stack.items.count, placement: store.placement(of: stack.items[0]),
+                                            showOwner: here == .store, stackChange: stackChange(stack.items.map { store.priceChange(of: $0) }))
+                                }
                             }
+                            if moveIn, !selecting { moveInActions(row.ids) }
                         }
                     }
                 }
@@ -555,6 +608,18 @@ struct InventoryView: View {
         .id("\(here.rawValue).\(kind.rawValue)")
         .background(Theme.surface)
         .framed()
+    }
+
+    /// Keep and Move in under a row of the back room's move-in lists.
+    private func moveInActions(_ ids: Set<UUID>) -> some View {
+        HStack(spacing: 8) {
+            Spacer()
+            KeepMenu(ids: Set(ids), compact: true)
+            Button(ids.count > 1 ? "Move in \(ids.count)" : "Move in") { _ = store.moveItems(Set(ids), to: .backRoom) }
+                .buttonStyle(PillStyle())
+        }
+        .padding(.horizontal, 12)
+        .padding(.bottom, 8)
     }
 
     /// The Open button of a case row. It does the same first step as the Open button of the case detail.
@@ -822,12 +887,14 @@ struct InventoryView: View {
 
     /// The groups of a place (docs/66, Part 2): one list at home and in the unit, the floor, the pack display, and the
     /// back room in the store, and one group for each away kind.
-    private func groups(_ scan: PlacedScan, place here: ItemPlace) -> [InvGroup] {
+    /// `only`: keep only these items (the back room's move-in lists keep the items that can move now).
+    private func groups(_ scan: PlacedScan, place here: ItemPlace, only: ((UUID) -> Bool)? = nil) -> [InvGroup] {
         let sealed = sortedSealed(scan.sealed.filter {
             $0.at.place == here && (kind == .all || kind == .sealed) && passes($0.item, listing: $0.item.onlineListing, at: $0.at)
+                && only?($0.item.id) != false
         })
         let cards = sortedCards(scan.cards.filter {
-            $0.at.place == here && passes($0.item, listing: $0.item.onlineListing, at: $0.at)
+            $0.at.place == here && passes($0.item, listing: $0.item.onlineListing, at: $0.at) && only?($0.item.id) != false
                 && (kind == .all || (kind == .raw && $0.item.grade == nil) || (kind == .slabs && $0.item.grade != nil))
         })
         func group(_ id: String, _ title: String, note: String = "", sealed s: [(item: SealedItem, at: ItemPlacement)],
