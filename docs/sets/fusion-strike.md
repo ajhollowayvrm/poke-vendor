@@ -132,7 +132,7 @@ TCGplayer group `2906`: 32 products.
 | 557076 | Fusion Strike Pokemon Center Elite Trainer Box Case (Exclusive) | Case or display | — | — | — | — | Unknown number of elite trainer boxes | 2021 Q4 (set) | Yes |
 | 547703 | Fusion Strike Sleeved Booster Case | Case or display | — | — | — | — | Unknown number of sleeved boosters | 2021 Q4 (set) | Yes |
 | 245876 | Dragonite V Box | Collection | 4 | Research | 4 unknown set | Partial | — | 2021 Q4 | Yes |
-| 635742 | Fusion Strike 3 Pack Hanger Box | Collection | 3 | Description | 3 Fusion Strike | Exact | — | 2021 Q4 (set) | No |
+| 635742 | Fusion Strike 3 Pack Hanger Box | Collection | 3 | Description | 3 Fusion Strike | Exact | — | 2021 Q4 (set) | Yes |
 | 282721 | Hisuian Electrode V Box | Collection | 4 | Research | 4 unknown set | Partial | — | 2022 Q4 | Yes |
 | 247817 | Hoopa V Box | Collection | 4 | Research | 4 unknown set | Partial | — | 2021 Q4 | Yes |
 | 249619 | Hoopa V Box / Dragonite V Box [Set of 2] | Collection | 8 | Research | — | Unknown | — | 2021 Q4 | Yes |

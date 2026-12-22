@@ -106,10 +106,10 @@ TCGplayer group `2328`: 18 products.
 
 | TCGplayer ID | Product | Kind | Packs | Packs from | Pack mix | Mix confidence | Holds | Release | PPT price |
 |---|---|---|---|---|---|---|---|---|---|
-| 177905 | Lost Thunder 3 Pack Blister [Alolan Exeggutor] | Blister | 3 | Description | 3 Lost Thunder | Exact | — | 2018 Q4 | No |
+| 177905 | Lost Thunder 3 Pack Blister [Alolan Exeggutor] | Blister | 3 | Description | 3 Lost Thunder | Exact | — | 2018 Q4 | Yes |
 | 177904 | Lost Thunder 3 Pack Blister [Altaria] | Blister | 3 | Description | 3 Lost Thunder | Exact | — | 2018 Q4 | Yes |
 | 177907 | Lost Thunder Single Pack Blister [Rowlett] | Blister | 1 | Description | 1 Lost Thunder | Exact | — | 2018 Q4 | Yes |
-| 177906 | Lost Thunder Single Pack Blister [Salandit] | Blister | 1 | Description | 1 Lost Thunder | Exact | — | 2018 Q4 | No |
+| 177906 | Lost Thunder Single Pack Blister [Salandit] | Blister | 1 | Description | 1 Lost Thunder | Exact | — | 2018 Q4 | Yes |
 | 175509 | Lost Thunder Booster Box | Booster box | 36 | Description | 36 Lost Thunder | Exact | — | 2018 Q4 | Yes |
 | 175510 | Lost Thunder Booster Pack | Booster pack | 1 | Kind default | 1 Lost Thunder | Product set | — | 2018 Q4 | Yes |
 | 267043 | Lost Thunder Booster Pack Art Bundle [Set of 4] | Booster pack | 4 | Name | 4 Lost Thunder | Product set | — | 2018 Q4 (set) | Yes |

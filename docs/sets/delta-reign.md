@@ -190,10 +190,10 @@ TCGplayer group `24831`: 21 products.
 | TCGplayer ID | Product | Kind | Packs | Packs from | Pack mix | Mix confidence | Holds | Release | PPT price |
 |---|---|---|---|---|---|---|---|---|---|
 | 712093 | Delta Reign 3 Pack Blister [Seel] | Blister | 3 | Description | 3 Delta Reign | Product set | — | 2026 Q4 | Yes |
-| 712106 | Delta Reign Premium Checklane Blister [Ampharos Line] | Blister | 1 | Description | 1 Delta Reign | Product set | — | 2026 Q4 | No |
-| 712107 | Delta Reign Premium Checklane Blister [Delphox Line] | Blister | 1 | Description | 1 Delta Reign | Product set | — | 2026 Q4 | No |
-| 712109 | Delta Reign Single Pack Blister (Target Exclusive) [Keldeo] | Blister | 1 | Description | 1 Delta Reign | Product set | — | 2026 Q4 | No |
-| 712110 | Delta Reign Single Pack Blister (Target Exclusive) [Xerneas] | Blister | 1 | Description | 1 Delta Reign | Product set | — | 2026 Q4 | No |
+| 712106 | Delta Reign Premium Checklane Blister [Ampharos Line] | Blister | 1 | Description | 1 Delta Reign | Product set | — | 2026 Q4 | Yes |
+| 712107 | Delta Reign Premium Checklane Blister [Delphox Line] | Blister | 1 | Description | 1 Delta Reign | Product set | — | 2026 Q4 | Yes |
+| 712109 | Delta Reign Single Pack Blister (Target Exclusive) [Keldeo] | Blister | 1 | Description | 1 Delta Reign | Product set | — | 2026 Q4 (set) | Yes |
+| 712110 | Delta Reign Single Pack Blister (Target Exclusive) [Xerneas] | Blister | 1 | Description | 1 Delta Reign | Product set | — | 2026 Q4 | Yes |
 | 712108 | Delta Reign Single Pack Blister [Spritzee] | Blister | 1 | Description | 1 Delta Reign | Product set | — | 2026 Q4 | Yes |
 | 712094 | Delta Reign Booster Box | Booster box | 36 | Description | 36 Delta Reign | Product set | — | 2026 Q4 | Yes |
 | 712095 | Delta Reign Half Booster Box | Booster box | 18 | Description | 18 Delta Reign | Product set | — | 2026 Q4 | No |
@@ -206,10 +206,10 @@ TCGplayer group `24831`: 21 products.
 | 712096 | Delta Reign Booster Box Case | Case or display | — | — | — | — | Unknown number of booster boxes | 2026 Q4 | Yes |
 | 712098 | Delta Reign Booster Bundle Case | Case or display | — | — | — | — | Unknown number of booster bundles | 2026 Q4 | Yes |
 | 712103 | Delta Reign Elite Trainer Box Case | Case or display | — | — | — | — | 10 elite trainer boxes | 2026 Q4 | Yes |
-| 712105 | Delta Reign Pokemon Center Elite Trainer Box Case (Exclusive) | Case or display | — | — | — | — | 4 elite trainer boxes | 2026 Q4 | No |
+| 712105 | Delta Reign Pokemon Center Elite Trainer Box Case (Exclusive) | Case or display | — | — | — | — | 4 elite trainer boxes | 2026 Q4 | Yes |
 | 712111 | Delta Reign Sleeved Booster Case | Case or display | — | — | — | — | Unknown number of sleeved boosters | 2026 Q4 | Yes |
 | 712102 | Delta Reign Elite Trainer Box | Elite Trainer Box | 9 | Description | 9 Delta Reign | Exact | — | 2026 Q4 | Yes |
-| 712104 | Delta Reign Pokemon Center Elite Trainer Box (Exclusive) | Elite Trainer Box | 11 | Description | 9 Delta Reign | Partial | — | 2026 Q4 | Yes |
+| 712104 | Delta Reign Pokemon Center Elite Trainer Box (Exclusive) | Elite Trainer Box | 11 | Research | 9 Delta Reign | Partial | — | 2026 Q4 | Yes |
 <!-- product-catalog:end -->
 
 ## Card list

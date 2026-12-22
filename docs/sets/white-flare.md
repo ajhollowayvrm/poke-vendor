@@ -163,7 +163,7 @@ TCGplayer group `24326`: 12 products.
 | 630695 | White Flare Binder Collection | Collection | 5 | Bulbapedia | 5 White Flare | Exact | — | 2025 Q3 | Yes |
 | 630700 | White Flare Tech Sticker Collection | Collection | 3 | Description | 3 White Flare | Exact | — | 2025 Q3 | Yes |
 | 630689 | White Flare Elite Trainer Box | Elite Trainer Box | 9 | Description | 9 White Flare | Exact | — | 2025 Q3 | Yes |
-| 630688 | White Flare Pokemon Center Elite Trainer Box (Exclusive) | Elite Trainer Box | 11 | Description | 11 White Flare | Exact | — | 2025 Q3 | Yes |
+| 630688 | White Flare Pokemon Center Elite Trainer Box (Exclusive) | Elite Trainer Box | 11 | Research | 11 White Flare | Exact | — | 2025 Q3 | Yes |
 <!-- product-catalog:end -->
 
 ## Card list

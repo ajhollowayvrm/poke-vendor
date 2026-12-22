@@ -3,7 +3,7 @@
  "name": "Base Set",
  "era": "wizards-of-the-coast",
  "series": "Wizards of the Coast",
- "packCost": 897.89,
+ "packCost": 875.25,
  "packImage": "https://tcgplayer-cdn.tcgplayer.com/product/138130_in_800x800.jpg",
  "slots": [
   {
@@ -188,228 +188,228 @@
    "name": "Abra",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 1.62,
-   "graded": {"psa1":8.64,"psa2":8.64,"psa3":8.64,"psa4":18.0,"psa5":18.0,"psa6":19.75,"psa7":20.0,"psa8":25.04,"psa9":46.0,"psa10":175.0,"cgc1":4.78,"cgc1_5":4.78,"cgc2":4.78,"cgc2_5":4.78,"cgc3":4.78,"cgc3_5":4.78,"cgc4":5.51,"cgc4_5":6.0,"cgc5":7.01,"cgc5_5":7.01,"cgc6":7.01,"cgc6_5":7.01,"cgc7":9.6,"cgc7_5":9.6,"cgc8":9.95,"cgc8_5":12.75,"cgc9":15.6,"cgc9_5":16.07,"cgc10":63.3,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":8.72,"bgs7_5":9.51,"bgs8":12.62,"bgs8_5":16.67,"bgs9":24.62,"bgs9_5":39.99,"bgs10":116.2},
+   "market": 1,
+   "graded": {"psa1":8.25,"psa2":8.25,"psa3":8.25,"psa4":13.18,"psa5":15.78,"psa6":17.25,"psa7":18.69,"psa8":29.0,"psa9":33.21,"psa10":195.0,"cgc1":4.73,"cgc1_5":4.73,"cgc2":4.73,"cgc2_5":4.73,"cgc3":4.73,"cgc3_5":4.73,"cgc4":5.27,"cgc4_5":6.0,"cgc5":7.0,"cgc5_5":7.0,"cgc6":7.0,"cgc6_5":8.2,"cgc7":8.2,"cgc7_5":9.6,"cgc8":12.0,"cgc8_5":13.4,"cgc9":14.25,"cgc9_5":16.73,"cgc10":22.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":8.9,"bgs7_5":9.19,"bgs8":12.51,"bgs8_5":15.42,"bgs9":15.42,"bgs9_5":39.99,"bgs10":110.61},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42386_in_800x800.jpg",
-   "gradedReal": ["psa4","psa6","psa7","psa8","psa9","psa10","cgc4_5","cgc6_5","cgc7","cgc7_5","cgc8_5","cgc9","cgc9_5","cgc10","bgs9_5"]
+   "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc4_5","cgc5","cgc6","cgc6_5","cgc7_5","cgc8","cgc8_5","cgc9","cgc10","bgs9_5"]
   },
   {
    "num": "44/102",
    "name": "Bulbasaur",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 3.48,
-   "graded": {"psa1":9.99,"psa2":9.99,"psa3":9.99,"psa4":13.6,"psa5":16.65,"psa6":22.0,"psa7":22.0,"psa8":35.7,"psa9":59.5,"psa10":327.5,"cgc1":5.43,"cgc1_5":5.43,"cgc2":5.43,"cgc2_5":5.43,"cgc3":5.43,"cgc3_5":5.43,"cgc4":6.0,"cgc4_5":6.0,"cgc5":7.2,"cgc5_5":7.2,"cgc6":7.2,"cgc6_5":8.5,"cgc7":8.5,"cgc7_5":8.5,"cgc8":8.5,"cgc8_5":8.5,"cgc9":22.76,"cgc9_5":25.2,"cgc10":100.25,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.83,"bgs6_5":6.83,"bgs7":9.7,"bgs7_5":11.14,"bgs8":12.0,"bgs8_5":20.21,"bgs9":38.45,"bgs9_5":38.45,"bgs10":146.84},
+   "market": 3.93,
+   "graded": {"psa1":11.31,"psa2":11.31,"psa3":11.31,"psa4":13.6,"psa5":25.75,"psa6":25.75,"psa7":35.0,"psa8":50.5,"psa9":64.0,"psa10":307.5,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":8.35,"cgc7_5":14.0,"cgc8":14.0,"cgc8_5":14.42,"cgc9":17.9,"cgc9_5":28.13,"cgc10":40.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":7.09,"bgs5_5":7.09,"bgs6":7.09,"bgs6_5":8.54,"bgs7":11.91,"bgs7_5":12.0,"bgs8":12.0,"bgs8_5":20.4,"bgs9":20.4,"bgs9_5":21.6,"bgs10":150.16},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42387_in_800x800.jpg",
-   "gradedReal": ["psa4","psa5","psa7","psa8","psa9","psa10","cgc4_5","cgc6","cgc8_5","cgc9","cgc9_5","cgc10","bgs8","bgs9"]
+   "gradedReal": ["psa4","psa5","psa7","psa8","psa9","psa10","cgc3_5","cgc6_5","cgc7","cgc7_5","cgc9","cgc9_5","cgc10","bgs8","bgs9","bgs9_5"]
   },
   {
    "num": "45/102",
    "name": "Caterpie",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 1.48,
-   "graded": {"psa1":9.03,"psa2":13.2,"psa3":13.2,"psa4":13.2,"psa5":13.2,"psa6":16.56,"psa7":19.88,"psa8":35.95,"psa9":40.5,"psa10":138.99,"cgc1":3.47,"cgc1_5":3.47,"cgc2":3.47,"cgc2_5":3.47,"cgc3":3.47,"cgc3_5":3.68,"cgc4":4.55,"cgc4_5":5.19,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":7.2,"cgc8_5":8.4,"cgc9":19.2,"cgc9_5":19.2,"cgc10":34.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.93,"bgs8":9.77,"bgs8_5":13.41,"bgs9":19.53,"bgs9_5":19.53,"bgs10":84.97},
+   "market": 1.04,
+   "graded": {"psa1":9.96,"psa2":13.2,"psa3":13.2,"psa4":13.2,"psa5":19.99,"psa6":19.99,"psa7":28.99,"psa8":28.99,"psa9":37.0,"psa10":98.4,"cgc1":4.01,"cgc1_5":4.01,"cgc2":4.01,"cgc2_5":4.01,"cgc3":4.01,"cgc3_5":4.11,"cgc4":4.79,"cgc4_5":5.62,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":7.2,"cgc8_5":7.64,"cgc9":15.56,"cgc9_5":15.56,"cgc10":53.38,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":7.85,"bgs7_5":7.85,"bgs8":11.05,"bgs8_5":15.52,"bgs9":15.94,"bgs9_5":19.4,"bgs10":90.7},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42388_in_800x800.jpg",
-   "gradedReal": ["psa2","psa8","psa9","psa10","cgc5","cgc5_5","cgc6_5","cgc7_5","cgc8","cgc8_5","cgc9","cgc10"]
+   "gradedReal": ["psa2","psa5","psa7","psa9","psa10","cgc5","cgc5_5","cgc6_5","cgc7_5","cgc8","cgc8_5","cgc9","cgc10"]
   },
   {
    "num": "46/102",
    "name": "Charmander",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 3.33,
-   "graded": {"psa1":10.31,"psa2":10.31,"psa3":10.31,"psa4":12.92,"psa5":15.01,"psa6":23.38,"psa7":39.5,"psa8":40.65,"psa9":60.0,"psa10":303.88,"cgc1":4.0,"cgc1_5":4.0,"cgc2":4.0,"cgc2_5":4.0,"cgc3":4.0,"cgc3_5":4.0,"cgc4":4.0,"cgc4_5":7.2,"cgc5":7.2,"cgc5_5":8.4,"cgc6":8.4,"cgc6_5":8.4,"cgc7":11.35,"cgc7_5":11.35,"cgc8":12.27,"cgc8_5":15.52,"cgc9":16.45,"cgc9_5":24.4,"cgc10":101.83,"bgs1":6.0,"bgs1_5":6.0,"bgs2":6.0,"bgs2_5":6.0,"bgs3":6.0,"bgs3_5":6.0,"bgs4":6.0,"bgs4_5":6.0,"bgs5":6.0,"bgs5_5":6.0,"bgs6":6.0,"bgs6_5":6.0,"bgs7":6.0,"bgs7_5":6.0,"bgs8":6.0,"bgs8_5":19.58,"bgs9":51.95,"bgs9_5":51.95,"bgs10":156.0},
+   "market": 2.53,
+   "graded": {"psa1":12.29,"psa2":12.29,"psa3":17.5,"psa4":17.5,"psa5":18.74,"psa6":23.0,"psa7":33.0,"psa8":49.99,"psa9":60.0,"psa10":278.62,"cgc1":5.0,"cgc1_5":5.0,"cgc2":5.0,"cgc2_5":5.0,"cgc3":5.0,"cgc3_5":5.0,"cgc4":5.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.65,"cgc7_5":6.65,"cgc8":7.75,"cgc8_5":7.75,"cgc9":18.9,"cgc9_5":25.0,"cgc10":82.5,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.93,"bgs3_5":6.93,"bgs4":6.93,"bgs4_5":7.2,"bgs5":7.2,"bgs5_5":7.2,"bgs6":7.2,"bgs6_5":8.12,"bgs7":9.6,"bgs7_5":9.6,"bgs8":9.6,"bgs8_5":23.5,"bgs9":43.0,"bgs9_5":43.0,"bgs10":156.0},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42389_in_800x800.jpg",
-   "gradedReal": ["psa5","psa6","psa7","psa8","psa9","psa10","cgc4","cgc5","cgc6_5","cgc8","cgc9","cgc9_5","cgc10","bgs8","bgs9","bgs10"]
+   "gradedReal": ["psa3","psa5","psa6","psa7","psa8","psa9","psa10","cgc4","cgc5","cgc6_5","cgc7_5","cgc8_5","cgc9","cgc9_5","cgc10","bgs4_5","bgs8","bgs8_5","bgs9","bgs10"]
   },
   {
    "num": "47/102",
    "name": "Diglett",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 0.97,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":8.48,"psa7":8.48,"psa8":30.0,"psa9":44.99,"psa10":197.41,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":3.25,"cgc6_5":3.25,"cgc7":3.25,"cgc7_5":3.25,"cgc8":9.0,"cgc8_5":9.0,"cgc9":13.2,"cgc9_5":15.77,"cgc10":34.0,"bgs1":6.0,"bgs1_5":6.0,"bgs2":6.0,"bgs2_5":6.0,"bgs3":6.0,"bgs3_5":6.0,"bgs4":6.0,"bgs4_5":6.0,"bgs5":6.0,"bgs5_5":6.0,"bgs6":6.0,"bgs6_5":6.0,"bgs7":6.0,"bgs7_5":6.0,"bgs8":6.0,"bgs8_5":6.0,"bgs9":6.0,"bgs9_5":34.58,"bgs10":89.28},
+   "market": 0.73,
+   "graded": {"psa1":6.43,"psa2":6.43,"psa3":6.43,"psa4":6.43,"psa5":9.82,"psa6":16.56,"psa7":18.43,"psa8":18.43,"psa9":36.5,"psa10":174.99,"cgc1":3.3,"cgc1_5":3.3,"cgc2":3.3,"cgc2_5":3.3,"cgc3":3.3,"cgc3_5":3.31,"cgc4":7.2,"cgc4_5":7.2,"cgc5":7.2,"cgc5_5":7.2,"cgc6":7.2,"cgc6_5":7.2,"cgc7":7.2,"cgc7_5":7.2,"cgc8":8.4,"cgc8_5":9.5,"cgc9":12.0,"cgc9_5":22.8,"cgc10":34.5,"bgs1":6.0,"bgs1_5":6.0,"bgs2":6.0,"bgs2_5":6.0,"bgs3":6.0,"bgs3_5":6.0,"bgs4":6.0,"bgs4_5":6.0,"bgs5":6.0,"bgs5_5":6.0,"bgs6":6.0,"bgs6_5":6.0,"bgs7":6.0,"bgs7_5":6.0,"bgs8":6.0,"bgs8_5":6.0,"bgs9":6.0,"bgs9_5":34.5,"bgs10":107.99},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42390_in_800x800.jpg",
-   "gradedReal": ["psa7","psa8","psa9","psa10","cgc7_5","cgc8_5","cgc9","cgc10","bgs9","bgs9_5"]
+   "gradedReal": ["psa6","psa8","psa9","psa10","cgc4","cgc5","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs9","bgs9_5"]
   },
   {
    "num": "48/102",
    "name": "Doduo",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 1.25,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.44,"psa5":8.96,"psa6":11.4,"psa7":12.98,"psa8":20.59,"psa9":27.75,"psa10":147.0,"cgc1":2.25,"cgc1_5":2.25,"cgc2":2.25,"cgc2_5":2.25,"cgc3":2.25,"cgc3_5":2.25,"cgc4":2.25,"cgc4_5":2.25,"cgc5":2.25,"cgc5_5":2.25,"cgc6":2.25,"cgc6_5":2.25,"cgc7":5.53,"cgc7_5":5.75,"cgc8":6.25,"cgc8_5":7.2,"cgc9":7.2,"cgc9_5":9.45,"cgc10":37.5,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":8.34,"bgs9":11.85,"bgs9_5":15.6,"bgs10":64.29},
+   "market": 1.22,
+   "graded": {"psa1":6.27,"psa2":6.27,"psa3":6.27,"psa4":9.65,"psa5":11.4,"psa6":11.4,"psa7":20.29,"psa8":21.12,"psa9":21.12,"psa10":128.5,"cgc1":3.73,"cgc1_5":3.73,"cgc2":3.73,"cgc2_5":3.73,"cgc3":3.73,"cgc3_5":3.73,"cgc4":3.73,"cgc4_5":4.99,"cgc5":4.99,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":7.2,"cgc8":7.45,"cgc8_5":9.0,"cgc9":11.0,"cgc9_5":11.25,"cgc10":36.25,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":8.98,"bgs8_5":11.74,"bgs9":12.58,"bgs9_5":15.6,"bgs10":81.21},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42391_in_800x800.jpg",
-   "gradedReal": ["psa6","psa8","psa10","cgc6_5","cgc8","cgc9","cgc9_5","cgc10","bgs9_5"]
+   "gradedReal": ["psa6","psa7","psa9","psa10","cgc5_5","cgc6","cgc6_5","cgc7","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs9_5"]
   },
   {
    "num": "49/102",
    "name": "Drowzee",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 1.34,
-   "graded": {"psa1":6.82,"psa2":6.82,"psa3":6.82,"psa4":9.26,"psa5":12.78,"psa6":16.32,"psa7":21.5,"psa8":25.26,"psa9":35.5,"psa10":143.75,"cgc1":3.72,"cgc1_5":3.72,"cgc2":3.72,"cgc2_5":3.72,"cgc3":3.72,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":10.2,"cgc8_5":10.4,"cgc9":12.37,"cgc9_5":24.87,"cgc10":44.99,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":7.33,"bgs8":10.27,"bgs8_5":13.2,"bgs9":13.2,"bgs9_5":19.52,"bgs10":85.89},
+   "market": 0.72,
+   "graded": {"psa1":7.79,"psa2":7.79,"psa3":7.79,"psa4":7.79,"psa5":10.43,"psa6":10.43,"psa7":30.0,"psa8":32.0,"psa9":54.86,"psa10":86.85,"cgc1":5.54,"cgc1_5":5.54,"cgc2":5.54,"cgc2_5":5.54,"cgc3":5.54,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":7.0,"cgc6":7.0,"cgc6_5":7.16,"cgc7":7.16,"cgc7_5":7.16,"cgc8":10.2,"cgc8_5":11.05,"cgc9":18.5,"cgc9_5":18.5,"cgc10":20.78,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":8.64,"bgs7_5":8.74,"bgs8":12.07,"bgs8_5":13.2,"bgs9":13.2,"bgs9_5":30.31,"bgs10":109.57},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42392_in_800x800.jpg",
-   "gradedReal": ["psa7","psa8","psa9","psa10","cgc3_5","cgc4","cgc5","cgc5_5","cgc7","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs9"]
+   "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc3_5","cgc4","cgc4_5","cgc5","cgc6","cgc7_5","cgc8","cgc9","cgc10","bgs9"]
   },
   {
    "num": "50/102",
    "name": "Gastly",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 0.84,
-   "graded": {"psa1":6.31,"psa2":6.31,"psa3":6.31,"psa4":6.31,"psa5":6.5,"psa6":6.5,"psa7":9.0,"psa8":25.0,"psa9":52.98,"psa10":216.0,"cgc1":3.55,"cgc1_5":3.55,"cgc2":3.55,"cgc2_5":3.55,"cgc3":3.55,"cgc3_5":3.55,"cgc4":4.27,"cgc4_5":4.6,"cgc5":6.6,"cgc5_5":6.6,"cgc6":7.2,"cgc6_5":7.2,"cgc7":7.2,"cgc7_5":9.41,"cgc8":13.2,"cgc8_5":13.53,"cgc9":21.75,"cgc9_5":21.75,"cgc10":27.6,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":7.13,"bgs8":13.2,"bgs8_5":14.24,"bgs9":35.0,"bgs9_5":35.0,"bgs10":103.76},
+   "market": 1.1,
+   "graded": {"psa1":9.13,"psa2":9.13,"psa3":9.13,"psa4":13.39,"psa5":25.0,"psa6":26.41,"psa7":26.41,"psa8":33.5,"psa9":65.0,"psa10":315.75,"cgc1":5.18,"cgc1_5":5.18,"cgc2":5.18,"cgc2_5":5.18,"cgc3":5.18,"cgc3_5":5.18,"cgc4":5.35,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":7.2,"cgc7_5":7.2,"cgc8":7.2,"cgc8_5":8.4,"cgc9":8.4,"cgc9_5":30.75,"cgc10":46.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":9.18,"bgs7_5":9.28,"bgs8":15.6,"bgs8_5":19.07,"bgs9":35.0,"bgs9_5":35.0,"bgs10":127.33},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42394_in_800x800.jpg",
-   "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc5_5","cgc7","cgc8","cgc8_5","cgc9","cgc10","bgs8","bgs9"]
+   "gradedReal": ["psa5","psa6","psa8","psa9","psa10","cgc5_5","cgc6_5","cgc7","cgc8","cgc9","cgc9_5","cgc10","bgs8","bgs9"]
   },
   {
    "num": "51/102",
    "name": "Koffing",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 0.88,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":7.77,"psa6":11.34,"psa7":13.84,"psa8":33.4,"psa9":38.51,"psa10":118.44,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.42,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":7.2,"cgc7_5":8.05,"cgc8":9.0,"cgc8_5":9.0,"cgc9":11.75,"cgc9_5":15.63,"cgc10":24.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.77,"bgs8":9.15,"bgs8_5":12.86,"bgs9":18.99,"bgs9_5":29.42,"bgs10":91.64},
+   "market": 0.66,
+   "graded": {"psa1":6.95,"psa2":6.95,"psa3":6.95,"psa4":6.95,"psa5":9.94,"psa6":14.25,"psa7":24.59,"psa8":33.09,"psa9":35.25,"psa10":137.38,"cgc1":4.86,"cgc1_5":4.86,"cgc2":4.86,"cgc2_5":4.86,"cgc3":4.86,"cgc3_5":4.86,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.71,"cgc8":7.2,"cgc8_5":7.2,"cgc9":9.6,"cgc9_5":13.2,"cgc10":39.99,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":7.2,"bgs7_5":7.42,"bgs8":10.16,"bgs8_5":13.73,"bgs9":17.76,"bgs9_5":24.12,"bgs10":96.6},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42395_in_800x800.jpg",
-   "gradedReal": ["psa7","psa8","psa9","psa10","cgc4","cgc6","cgc6_5","cgc7","cgc7_5","cgc8_5","cgc9","cgc10"]
+   "gradedReal": ["psa7","psa8","psa10","cgc4","cgc5","cgc5_5","cgc6","cgc6_5","cgc7","cgc8_5","cgc9","cgc9_5","cgc10"]
   },
   {
    "num": "52/102",
    "name": "Machop",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 0.68,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":9.6,"psa6":10.0,"psa7":10.69,"psa8":13.2,"psa9":22.8,"psa10":122.5,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.46,"cgc4":4.11,"cgc4_5":6.6,"cgc5":7.0,"cgc5_5":7.0,"cgc6":7.2,"cgc6_5":7.5,"cgc7":7.5,"cgc7_5":8.1,"cgc8":9.73,"cgc8_5":10.0,"cgc9":13.5,"cgc9_5":15.35,"cgc10":41.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.79,"bgs8":8.9,"bgs8_5":12.33,"bgs9":14.4,"bgs9_5":24.0,"bgs10":82.53},
+   "market": 0.76,
+   "graded": {"psa1":6.36,"psa2":6.36,"psa3":6.36,"psa4":6.36,"psa5":9.6,"psa6":10.0,"psa7":13.2,"psa8":13.2,"psa9":22.8,"psa10":94.8,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.45,"cgc4":4.07,"cgc4_5":4.61,"cgc5":6.0,"cgc5_5":7.2,"cgc6":7.2,"cgc6_5":7.2,"cgc7":7.5,"cgc7_5":7.5,"cgc8":9.2,"cgc8_5":9.4,"cgc9":10.0,"cgc9_5":13.98,"cgc10":42.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.67,"bgs7_5":6.9,"bgs8":9.17,"bgs8_5":12.22,"bgs9":14.4,"bgs9_5":24.6,"bgs10":91.89},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42396_in_800x800.jpg",
-   "gradedReal": ["psa5","psa6","psa8","psa9","psa10","cgc4_5","cgc5_5","cgc6","cgc7","cgc7_5","cgc8_5","cgc9","cgc10","bgs9","bgs9_5"]
+   "gradedReal": ["psa5","psa6","psa8","psa9","psa10","cgc5","cgc5_5","cgc6","cgc7","cgc8","cgc9","cgc10","bgs9","bgs9_5"]
   },
   {
    "num": "53/102",
    "name": "Magnemite",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 0.68,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.95,"psa6":8.4,"psa7":8.4,"psa8":14.19,"psa9":18.0,"psa10":57.0,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.74,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":7.0,"cgc6_5":7.0,"cgc7":7.2,"cgc7_5":7.6,"cgc8":8.4,"cgc8_5":9.6,"cgc9":14.4,"cgc9_5":14.4,"cgc10":17.4,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.87,"bgs8_5":11.13,"bgs9":14.4,"bgs9_5":22.11,"bgs10":66.88},
+   "market": 0.56,
+   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":8.34,"psa6":9.0,"psa7":9.0,"psa8":15.72,"psa9":16.8,"psa10":39.6,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.39,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":6.88,"cgc8_5":7.6,"cgc9":9.6,"cgc9_5":21.5,"cgc10":30.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.15,"bgs8_5":10.0,"bgs9":14.4,"bgs9_5":17.74,"bgs10":68.18},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42397_in_800x800.jpg",
-   "gradedReal": ["psa7","psa9","psa10","cgc4_5","cgc5","cgc5_5","cgc6","cgc7","cgc7_5","cgc8","cgc8_5","cgc9","cgc10","bgs9"]
+   "gradedReal": ["psa7","psa9","psa10","cgc4_5","cgc5","cgc6_5","cgc7_5","cgc8_5","cgc9","cgc9_5","cgc10","bgs9"]
   },
   {
    "num": "54/102",
    "name": "Metapod",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 1.35,
-   "graded": {"psa1":6.66,"psa2":6.66,"psa3":6.66,"psa4":7.2,"psa5":7.2,"psa6":15.85,"psa7":20.51,"psa8":25.0,"psa9":35.0,"psa10":154.64,"cgc1":3.52,"cgc1_5":3.52,"cgc2":3.52,"cgc2_5":3.52,"cgc3":3.52,"cgc3_5":3.52,"cgc4":4.35,"cgc4_5":5.15,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":7.65,"cgc7_5":9.6,"cgc8":9.6,"cgc8_5":9.96,"cgc9":12.6,"cgc9_5":14.42,"cgc10":39.99,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.72,"bgs7_5":7.05,"bgs8":9.66,"bgs8_5":12.34,"bgs9":14.4,"bgs9_5":19.57,"bgs10":86.09},
+   "market": 1.01,
+   "graded": {"psa1":6.36,"psa2":6.36,"psa3":6.36,"psa4":7.2,"psa5":7.2,"psa6":15.33,"psa7":17.14,"psa8":25.0,"psa9":49.5,"psa10":126.8,"cgc1":3.79,"cgc1_5":3.79,"cgc2":3.79,"cgc2_5":3.79,"cgc3":3.79,"cgc3_5":3.79,"cgc4":3.81,"cgc4_5":5.06,"cgc5":5.5,"cgc5_5":5.5,"cgc6":5.5,"cgc6_5":6.0,"cgc7":6.56,"cgc7_5":7.2,"cgc8":8.5,"cgc8_5":8.69,"cgc9":14.1,"cgc9_5":14.4,"cgc10":34.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":9.1,"bgs8_5":13.06,"bgs9":14.4,"bgs9_5":18.49,"bgs10":89.8},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42398_in_800x800.jpg",
-   "gradedReal": ["psa5","psa7","psa8","psa9","psa10","cgc5_5","cgc6_5","cgc7","cgc7_5","cgc8","cgc9","cgc10","bgs9"]
+   "gradedReal": ["psa5","psa8","psa9","psa10","cgc6","cgc6_5","cgc7_5","cgc8","cgc9","cgc9_5","cgc10","bgs9"]
   },
   {
    "num": "55/102",
    "name": "Nidoran♂",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 0.9,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":7.08,"psa6":12.12,"psa7":12.75,"psa8":17.35,"psa9":29.74,"psa10":84.0,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":4.04,"cgc4_5":4.52,"cgc5":7.0,"cgc5_5":7.0,"cgc6":7.0,"cgc6_5":7.93,"cgc7":7.93,"cgc7_5":8.64,"cgc8":9.46,"cgc8_5":9.6,"cgc9":10.2,"cgc9_5":15.25,"cgc10":49.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.72,"bgs8_5":10.66,"bgs9":14.61,"bgs9_5":24.19,"bgs10":74.91},
+   "market": 0.88,
+   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":10.03,"psa6":12.75,"psa7":12.75,"psa8":19.51,"psa9":34.99,"psa10":92.0,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":4.1,"cgc5":5.0,"cgc5_5":5.0,"cgc6":5.0,"cgc6_5":5.0,"cgc7":5.0,"cgc7_5":6.0,"cgc8":6.0,"cgc8_5":6.0,"cgc9":9.8,"cgc9_5":12.65,"cgc10":49.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":9.34,"bgs9":15.25,"bgs9_5":19.25,"bgs10":89.98},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42399_in_800x800.jpg",
-   "gradedReal": ["psa7","psa10","cgc6","cgc8_5","cgc9","cgc10"]
+   "gradedReal": ["psa7","psa9","psa10","cgc7","cgc8_5","cgc9","cgc10"]
   },
   {
    "num": "56/102",
    "name": "Onix",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 1.21,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":7.2,"psa5":9.83,"psa6":20.0,"psa7":20.0,"psa8":20.0,"psa9":33.92,"psa10":162.09,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":3.25,"cgc6_5":3.25,"cgc7":4.67,"cgc7_5":6.0,"cgc8":6.0,"cgc8_5":8.4,"cgc9":12.0,"cgc9_5":12.0,"cgc10":57.99,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.9,"bgs8_5":9.26,"bgs9":10.2,"bgs9_5":12.5,"bgs10":68.04},
+   "market": 0.88,
+   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":9.46,"psa6":24.88,"psa7":24.88,"psa8":31.44,"psa9":40.0,"psa10":140.5,"cgc1":3.82,"cgc1_5":3.82,"cgc2":3.82,"cgc2_5":3.82,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.6,"cgc7_5":6.6,"cgc8":7.2,"cgc8_5":8.94,"cgc9":9.0,"cgc9_5":10.75,"cgc10":31.2,"bgs1":1.25,"bgs1_5":1.25,"bgs2":1.25,"bgs2_5":1.25,"bgs3":1.25,"bgs3_5":1.25,"bgs4":1.25,"bgs4_5":1.25,"bgs5":1.25,"bgs5_5":1.25,"bgs6":1.25,"bgs6_5":1.25,"bgs7":1.25,"bgs7_5":1.25,"bgs8":1.25,"bgs8_5":1.25,"bgs9":10.8,"bgs9_5":25.2,"bgs10":92.03},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42400_in_800x800.jpg",
-   "gradedReal": ["psa6","psa9","psa10","cgc6_5","cgc7","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs9","bgs9_5"]
+   "gradedReal": ["psa6","psa8","psa9","psa10","cgc3","cgc5_5","cgc6","cgc6_5","cgc7_5","cgc8","cgc9","cgc9_5","cgc10","bgs8_5","bgs9","bgs9_5"]
   },
   {
    "num": "57/102",
    "name": "Pidgey",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 1.65,
-   "graded": {"psa1":7.37,"psa2":7.37,"psa3":7.37,"psa4":10.02,"psa5":14.82,"psa6":18.41,"psa7":19.62,"psa8":26.51,"psa9":69.86,"psa10":205.75,"cgc1":4.4,"cgc1_5":4.4,"cgc2":4.4,"cgc2_5":4.4,"cgc3":4.4,"cgc3_5":4.4,"cgc4":4.71,"cgc4_5":5.0,"cgc5":5.0,"cgc5_5":5.0,"cgc6":5.0,"cgc6_5":6.0,"cgc7":7.0,"cgc7_5":8.56,"cgc8":13.2,"cgc8_5":14.0,"cgc9":15.17,"cgc9_5":16.77,"cgc10":32.5,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.89,"bgs7_5":7.53,"bgs8":10.39,"bgs8_5":13.68,"bgs9":20.55,"bgs9_5":22.97,"bgs10":100.52},
+   "market": 2.33,
+   "graded": {"psa1":7.73,"psa2":7.73,"psa3":7.73,"psa4":11.0,"psa5":14.47,"psa6":16.12,"psa7":19.62,"psa8":29.74,"psa9":41.56,"psa10":169.66,"cgc1":4.6,"cgc1_5":4.6,"cgc2":4.6,"cgc2_5":4.6,"cgc3":4.6,"cgc3_5":4.6,"cgc4":4.6,"cgc4_5":5.71,"cgc5":5.75,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":8.4,"cgc8_5":8.7,"cgc9":13.2,"cgc9_5":14.31,"cgc10":37.5,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":7.05,"bgs7_5":7.05,"bgs8":10.43,"bgs8_5":13.84,"bgs9":16.25,"bgs9_5":20.26,"bgs10":97.19},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42401_in_800x800.jpg",
-   "gradedReal": ["psa7","psa9","psa10","cgc6","cgc6_5","cgc7","cgc8","cgc8_5","cgc10"]
+   "gradedReal": ["psa4","psa7","psa8","psa10","cgc7","cgc7_5","cgc8","cgc8_5","cgc9","cgc10"]
   },
   {
    "num": "58/102",
    "name": "Pikachu",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 11.82,
-   "graded": {"psa1":10.0,"psa2":10.0,"psa3":10.2,"psa4":10.2,"psa5":10.2,"psa6":33.7,"psa7":39.99,"psa8":49.99,"psa9":70.92,"psa10":547.5,"cgc1":7.8,"cgc1_5":7.8,"cgc2":7.8,"cgc2_5":7.8,"cgc3":7.8,"cgc3_5":7.8,"cgc4":7.8,"cgc4_5":7.8,"cgc5":10.4,"cgc5_5":10.4,"cgc6":12.0,"cgc6_5":12.0,"cgc7":13.2,"cgc7_5":13.2,"cgc8":13.2,"cgc8_5":22.0,"cgc9":33.6,"cgc9_5":37.2,"cgc10":140.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":7.26,"bgs6":13.2,"bgs6_5":13.2,"bgs7":14.08,"bgs7_5":15.64,"bgs8":16.8,"bgs8_5":16.8,"bgs9":16.8,"bgs9_5":56.72,"bgs10":200.65},
+   "market": 4.56,
+   "graded": {"psa1":18.82,"psa2":19.4,"psa3":19.4,"psa4":20.0,"psa5":20.0,"psa6":22.5,"psa7":32.5,"psa8":47.5,"psa9":82.0,"psa10":522.69,"cgc1":7.42,"cgc1_5":7.42,"cgc2":7.42,"cgc2_5":7.42,"cgc3":7.74,"cgc3_5":7.8,"cgc4":7.8,"cgc4_5":7.8,"cgc5":8.4,"cgc5_5":10.0,"cgc6":10.05,"cgc6_5":10.05,"cgc7":12.0,"cgc7_5":12.0,"cgc8":13.4,"cgc8_5":25.0,"cgc9":47.0,"cgc9_5":47.0,"cgc10":94.5,"bgs1":10.85,"bgs1_5":10.85,"bgs2":10.85,"bgs2_5":10.85,"bgs3":10.85,"bgs3_5":10.85,"bgs4":11.73,"bgs4_5":11.73,"bgs5":11.73,"bgs5_5":12.21,"bgs6":13.2,"bgs6_5":13.2,"bgs7":17.08,"bgs7_5":17.64,"bgs8":36.16,"bgs8_5":36.16,"bgs9":46.92,"bgs9_5":201.9,"bgs10":212.0},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42402_in_800x800.jpg",
-   "gradedReal": ["psa2","psa5","psa6","psa7","psa8","psa9","psa10","cgc4_5","cgc5_5","cgc6_5","cgc7","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs6","bgs9"]
+   "gradedReal": ["psa2","psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc4_5","cgc5","cgc5_5","cgc6_5","cgc7_5","cgc8","cgc8_5","cgc9","cgc10","bgs6","bgs8","bgs9","bgs9_5"]
   },
   {
    "num": "59/102",
    "name": "Poliwag",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 0.93,
-   "graded": {"psa1":7.22,"psa2":7.22,"psa3":7.22,"psa4":10.0,"psa5":10.0,"psa6":18.0,"psa7":18.0,"psa8":20.0,"psa9":61.66,"psa10":108.12,"cgc1":3.51,"cgc1_5":3.51,"cgc2":3.51,"cgc2_5":3.51,"cgc3":3.65,"cgc3_5":6.0,"cgc4":6.5,"cgc4_5":6.5,"cgc5":7.0,"cgc5_5":7.0,"cgc6":7.83,"cgc6_5":8.4,"cgc7":8.4,"cgc7_5":8.48,"cgc8":9.6,"cgc8_5":9.6,"cgc9":11.4,"cgc9_5":12.75,"cgc10":25.2,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":7.09,"bgs7_5":8.12,"bgs8":10.57,"bgs8_5":14.4,"bgs9":14.4,"bgs9_5":14.4,"bgs10":88.32},
+   "market": 0.88,
+   "graded": {"psa1":8.93,"psa2":8.93,"psa3":15.5,"psa4":15.5,"psa5":15.5,"psa6":22.41,"psa7":22.41,"psa8":22.49,"psa9":45.05,"psa10":128.38,"cgc1":4.06,"cgc1_5":4.06,"cgc2":4.06,"cgc2_5":4.06,"cgc3":4.27,"cgc3_5":6.0,"cgc4":6.5,"cgc4_5":6.5,"cgc5":6.5,"cgc5_5":7.0,"cgc6":7.0,"cgc6_5":7.0,"cgc7":8.0,"cgc7_5":8.0,"cgc8":8.0,"cgc8_5":8.5,"cgc9":16.5,"cgc9_5":17.04,"cgc10":37.5,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":8.31,"bgs7_5":8.69,"bgs8":12.32,"bgs8_5":14.4,"bgs9":14.4,"bgs9_5":14.4,"bgs10":111.02},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42403_in_800x800.jpg",
-   "gradedReal": ["psa4","psa6","psa8","psa9","psa10","cgc3_5","cgc4","cgc5","cgc5_5","cgc6_5","cgc8_5","cgc9","cgc9_5","cgc10","bgs9_5"]
+   "gradedReal": ["psa3","psa6","psa8","psa9","psa10","cgc3_5","cgc4","cgc5","cgc5_5","cgc6_5","cgc8","cgc8_5","cgc9","cgc10","bgs9_5"]
   },
   {
    "num": "60/102",
    "name": "Ponyta",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 0.7,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":7.28,"psa6":12.0,"psa7":12.0,"psa8":13.2,"psa9":26.4,"psa10":55.2,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.26,"cgc4":3.92,"cgc4_5":4.42,"cgc5":7.2,"cgc5_5":7.2,"cgc6":7.25,"cgc6_5":7.25,"cgc7":7.49,"cgc7_5":8.4,"cgc8":8.4,"cgc8_5":11.0,"cgc9":12.0,"cgc9_5":13.43,"cgc10":25.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.98,"bgs8_5":11.82,"bgs9":15.84,"bgs9_5":23.72,"bgs10":71.95},
+   "market": 1.03,
+   "graded": {"psa1":6.58,"psa2":6.58,"psa3":6.58,"psa4":11.41,"psa5":13.2,"psa6":16.62,"psa7":17.14,"psa8":31.95,"psa9":40.0,"psa10":140.48,"cgc1":4.09,"cgc1_5":4.09,"cgc2":4.09,"cgc2_5":4.09,"cgc3":4.09,"cgc3_5":4.09,"cgc4":4.09,"cgc4_5":5.1,"cgc5":5.33,"cgc5_5":5.5,"cgc6":5.5,"cgc6_5":5.5,"cgc7":5.5,"cgc7_5":6.7,"cgc8":7.2,"cgc8_5":7.8,"cgc9":11.0,"cgc9_5":18.0,"cgc10":22.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":9.56,"bgs8_5":13.14,"bgs9":26.7,"bgs9_5":26.7,"bgs10":97.1},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42405_in_800x800.jpg",
-   "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc5","cgc5_5","cgc7_5","cgc8","cgc8_5","cgc9","cgc10"]
+   "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc7","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs9"]
   },
   {
    "num": "61/102",
    "name": "Rattata",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 0.75,
-   "graded": {"psa1":5.75,"psa2":5.75,"psa3":5.75,"psa4":5.75,"psa5":5.75,"psa6":5.75,"psa7":5.75,"psa8":14.5,"psa9":32.0,"psa10":128.5,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":7.19,"cgc5_5":7.34,"cgc6":8.1,"cgc6_5":9.05,"cgc7":9.05,"cgc7_5":9.05,"cgc8":9.48,"cgc8_5":9.6,"cgc9":11.4,"cgc9_5":14.46,"cgc10":58.5,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":9.6,"bgs10":74.71},
+   "market": 0.68,
+   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":8.4,"psa6":8.5,"psa7":8.5,"psa8":16.16,"psa9":20.4,"psa10":129.62,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.4,"cgc6_5":6.59,"cgc7":6.75,"cgc7_5":6.75,"cgc8":7.03,"cgc8_5":8.4,"cgc9":9.8,"cgc9_5":10.99,"cgc10":40.39,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.74,"bgs8_5":7.8,"bgs9":7.8,"bgs9_5":12.0,"bgs10":77.63},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42406_in_800x800.jpg",
-   "gradedReal": ["psa7","psa8","psa9","psa10","cgc3","cgc6","cgc6_5","cgc8_5","cgc9","cgc10","bgs9","bgs9_5"]
+   "gradedReal": ["psa7","psa9","psa10","cgc3","cgc7_5","cgc8_5","cgc9","cgc9_5","cgc10","bgs9","bgs9_5"]
   },
   {
    "num": "62/102",
    "name": "Sandshrew",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 0.98,
-   "graded": {"psa1":4.25,"psa2":4.25,"psa3":4.25,"psa4":4.25,"psa5":4.25,"psa6":4.25,"psa7":8.5,"psa8":29.68,"psa9":35.73,"psa10":184.5,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.46,"cgc4":3.87,"cgc4_5":4.55,"cgc5":7.0,"cgc5_5":7.25,"cgc6":9.6,"cgc6_5":9.6,"cgc7":9.6,"cgc7_5":9.6,"cgc8":10.2,"cgc8_5":11.4,"cgc9":12.0,"cgc9_5":16.41,"cgc10":48.6,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":8.91,"bgs8_5":9.6,"bgs9":9.6,"bgs9_5":14.4,"bgs10":85.63},
+   "market": 1.1,
+   "graded": {"psa1":7.66,"psa2":7.66,"psa3":7.66,"psa4":11.93,"psa5":14.74,"psa6":17.01,"psa7":20.81,"psa8":36.6,"psa9":43.0,"psa10":137.2,"cgc1":4.89,"cgc1_5":4.89,"cgc2":4.89,"cgc2_5":4.89,"cgc3":4.89,"cgc3_5":4.89,"cgc4":4.89,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":9.0,"cgc7_5":9.0,"cgc8":10.2,"cgc8_5":13.0,"cgc9":17.82,"cgc9_5":17.82,"cgc10":49.99,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":8.06,"bgs7_5":8.37,"bgs8":11.59,"bgs8_5":12.0,"bgs9":12.0,"bgs9_5":14.4,"bgs10":105.6},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42407_in_800x800.jpg",
-   "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc5","cgc5_5","cgc6","cgc8","cgc8_5","cgc9","cgc10","bgs9","bgs9_5"]
+   "gradedReal": ["psa7","psa8","psa9","psa10","cgc5","cgc5_5","cgc6_5","cgc7","cgc8","cgc8_5","cgc9","cgc10","bgs9","bgs9_5"]
   },
   {
    "num": "63/102",
    "name": "Squirtle",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 6.58,
-   "graded": {"psa1":16.59,"psa2":16.59,"psa3":16.59,"psa4":16.59,"psa5":16.59,"psa6":24.34,"psa7":26.0,"psa8":53.5,"psa9":70.75,"psa10":449.5,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":7.2,"cgc3_5":7.2,"cgc4":7.2,"cgc4_5":7.2,"cgc5":7.2,"cgc5_5":7.2,"cgc6":7.2,"cgc6_5":12.0,"cgc7":12.0,"cgc7_5":13.37,"cgc8":14.2,"cgc8_5":20.0,"cgc9":26.14,"cgc9_5":26.4,"cgc10":98.5,"bgs1":10.2,"bgs1_5":10.2,"bgs2":10.2,"bgs2_5":10.2,"bgs3":10.2,"bgs3_5":10.2,"bgs4":10.8,"bgs4_5":10.8,"bgs5":10.8,"bgs5_5":10.8,"bgs6":10.8,"bgs6_5":10.8,"bgs7":12.0,"bgs7_5":12.0,"bgs8":12.0,"bgs8_5":40.0,"bgs9":84.4,"bgs9_5":84.4,"bgs10":215.45},
+   "market": 5.95,
+   "graded": {"psa1":19.99,"psa2":19.99,"psa3":19.99,"psa4":19.99,"psa5":26.13,"psa6":30.25,"psa7":41.5,"psa8":42.5,"psa9":84.79,"psa10":368.76,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":10.8,"cgc7":10.8,"cgc7_5":12.0,"cgc8":12.0,"cgc8_5":28.0,"cgc9":31.57,"cgc9_5":32.66,"cgc10":62.5,"bgs1":10.2,"bgs1_5":10.2,"bgs2":10.2,"bgs2_5":10.2,"bgs3":10.2,"bgs3_5":10.2,"bgs4":10.8,"bgs4_5":10.8,"bgs5":10.8,"bgs5_5":10.8,"bgs6":10.8,"bgs6_5":10.8,"bgs7":12.0,"bgs7_5":12.0,"bgs8":12.0,"bgs8_5":20.5,"bgs9":37.0,"bgs9_5":50.94,"bgs10":225.56},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42408_in_800x800.jpg",
-   "gradedReal": ["psa5","psa7","psa8","psa9","psa10","cgc2_5","cgc6","cgc7","cgc8","cgc8_5","cgc9_5","cgc10","bgs3_5","bgs6_5","bgs8","bgs8_5","bgs9"]
+   "gradedReal": ["psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc2_5","cgc6","cgc7","cgc8","cgc8_5","cgc9","cgc10","bgs3_5","bgs6_5","bgs8","bgs8_5","bgs9"]
   },
   {
    "num": "64/102",
    "name": "Starmie",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 0.79,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":12.0,"psa6":12.0,"psa7":12.0,"psa8":17.91,"psa9":39.75,"psa10":159.68,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.65,"cgc4_5":4.08,"cgc5":5.0,"cgc5_5":5.0,"cgc6":5.0,"cgc6_5":5.0,"cgc7":6.0,"cgc7_5":7.35,"cgc8":8.4,"cgc8_5":10.25,"cgc9":10.8,"cgc9_5":14.61,"cgc10":20.4,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.91,"bgs8_5":11.24,"bgs9":26.02,"bgs9_5":27.12,"bgs10":88.29},
+   "market": 0.66,
+   "graded": {"psa1":7.11,"psa2":7.11,"psa3":7.11,"psa4":7.11,"psa5":16.5,"psa6":16.6,"psa7":23.16,"psa8":23.16,"psa9":57.2,"psa10":143.75,"cgc1":4.0,"cgc1_5":4.0,"cgc2":4.0,"cgc2_5":4.0,"cgc3":4.0,"cgc3_5":4.0,"cgc4":4.28,"cgc4_5":4.9,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":7.2,"cgc8":7.8,"cgc8_5":10.92,"cgc9":11.4,"cgc9_5":26.0,"cgc10":51.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":7.08,"bgs7_5":7.18,"bgs8":10.09,"bgs8_5":13.97,"bgs9":25.98,"bgs9_5":31.34,"bgs10":117.7},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42409_in_800x800.jpg",
-   "gradedReal": ["psa5","psa8","psa9","psa10","cgc6_5","cgc7","cgc7_5","cgc8","cgc8_5","cgc9","cgc10","bgs9"]
+   "gradedReal": ["psa5","psa8","psa9","psa10","cgc5","cgc6_5","cgc7","cgc7_5","cgc8","cgc9","cgc9_5","cgc10","bgs9"]
   },
   {
    "num": "65/102",
    "name": "Staryu",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 0.79,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":7.2,"psa6":7.2,"psa7":7.2,"psa8":16.8,"psa9":16.9,"psa10":72.0,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":8.5,"cgc5_5":9.0,"cgc6":9.0,"cgc6_5":9.0,"cgc7":9.0,"cgc7_5":9.0,"cgc8":9.78,"cgc8_5":10.51,"cgc9":11.4,"cgc9_5":14.46,"cgc10":26.5,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.75,"bgs8_5":12.07,"bgs9":15.22,"bgs9_5":16.2,"bgs10":69.86},
+   "market": 0.91,
+   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":7.2,"psa6":7.2,"psa7":7.2,"psa8":15.6,"psa9":16.8,"psa10":42.0,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":9.0,"cgc6":9.0,"cgc6_5":9.0,"cgc7":9.0,"cgc7_5":9.0,"cgc8":9.0,"cgc8_5":9.0,"cgc9":11.4,"cgc9_5":12.45,"cgc10":29.5,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":8.54,"bgs8_5":11.75,"bgs9":14.75,"bgs9_5":16.2,"bgs10":75.76},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42410_in_800x800.jpg",
    "gradedReal": ["psa7","psa8","psa9","psa10","cgc3_5","cgc5","cgc5_5","cgc7_5","cgc9","cgc10","bgs9_5"]
   },
@@ -418,48 +418,48 @@
    "name": "Tangela",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 0.82,
-   "graded": {"psa1":6.61,"psa2":6.61,"psa3":6.61,"psa4":7.13,"psa5":16.0,"psa6":21.25,"psa7":21.25,"psa8":32.02,"psa9":36.09,"psa10":128.29,"cgc1":1.99,"cgc1_5":1.99,"cgc2":1.99,"cgc2_5":1.99,"cgc3":3.25,"cgc3_5":3.62,"cgc4":4.45,"cgc4_5":4.82,"cgc5":6.25,"cgc5_5":6.25,"cgc6":6.25,"cgc6_5":6.25,"cgc7":6.25,"cgc7_5":9.6,"cgc8":9.6,"cgc8_5":10.7,"cgc9":10.7,"cgc9_5":23.47,"cgc10":32.59,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.95,"bgs7_5":7.15,"bgs8":9.52,"bgs8_5":10.25,"bgs9":10.25,"bgs9_5":30.79,"bgs10":99.65},
+   "market": 1.15,
+   "graded": {"psa1":7.5,"psa2":7.5,"psa3":7.5,"psa4":10.87,"psa5":16.0,"psa6":21.25,"psa7":21.25,"psa8":31.68,"psa9":50.0,"psa10":114.5,"cgc1":4.0,"cgc1_5":4.0,"cgc2":4.0,"cgc2_5":4.0,"cgc3":4.75,"cgc3_5":4.75,"cgc4":4.75,"cgc4_5":5.29,"cgc5":5.58,"cgc5_5":5.99,"cgc6":6.12,"cgc6_5":6.12,"cgc7":6.5,"cgc7_5":6.5,"cgc8":6.5,"cgc8_5":6.5,"cgc9":6.5,"cgc9_5":18.95,"cgc10":32.59,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":7.22,"bgs7_5":7.22,"bgs8":10.25,"bgs8_5":10.25,"bgs9":10.25,"bgs9_5":18.39,"bgs10":104.22},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42411_in_800x800.jpg",
-   "gradedReal": ["psa5","psa6","psa8","psa9","psa10","cgc2_5","cgc7","cgc7_5","cgc8","cgc9","cgc9_5","cgc10","bgs9"]
+   "gradedReal": ["psa5","psa6","psa8","psa9","psa10","cgc2_5","cgc5_5","cgc7","cgc9","cgc9_5","cgc10","bgs9"]
   },
   {
    "num": "67/102",
    "name": "Voltorb",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 3.09,
-   "graded": {"psa1":7.85,"psa2":7.85,"psa3":7.85,"psa4":9.83,"psa5":13.05,"psa6":20.01,"psa7":24.99,"psa8":26.9,"psa9":44.36,"psa10":209.0,"cgc1":4.22,"cgc1_5":4.22,"cgc2":4.22,"cgc2_5":4.22,"cgc3":4.22,"cgc3_5":4.22,"cgc4":4.5,"cgc4_5":4.5,"cgc5":4.5,"cgc5_5":4.5,"cgc6":6.5,"cgc6_5":6.54,"cgc7":6.54,"cgc7_5":6.54,"cgc8":6.54,"cgc8_5":11.76,"cgc9":17.99,"cgc9_5":37.82,"cgc10":50.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.91,"bgs7_5":7.34,"bgs8":10.65,"bgs8_5":14.05,"bgs9":18.5,"bgs9_5":24.45,"bgs10":89.9},
+   "market": 2.16,
+   "graded": {"psa1":8.25,"psa2":8.25,"psa3":8.25,"psa4":12.0,"psa5":12.0,"psa6":12.0,"psa7":12.0,"psa8":34.95,"psa9":42.59,"psa10":270.75,"cgc1":4.21,"cgc1_5":4.21,"cgc2":4.21,"cgc2_5":4.21,"cgc3":4.21,"cgc3_5":4.21,"cgc4":4.64,"cgc4_5":6.13,"cgc5":7.0,"cgc5_5":7.0,"cgc6":7.0,"cgc6_5":7.15,"cgc7":7.2,"cgc7_5":7.2,"cgc8":9.6,"cgc8_5":9.6,"cgc9":13.25,"cgc9_5":22.8,"cgc10":188.75,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":7.64,"bgs7_5":8.29,"bgs8":11.23,"bgs8_5":17.12,"bgs9":18.5,"bgs9_5":26.17,"bgs10":121.55},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42412_in_800x800.jpg",
-   "gradedReal": ["psa7","psa10","cgc5_5","cgc6","cgc8","cgc9","cgc9_5","cgc10","bgs9"]
+   "gradedReal": ["psa7","psa9","psa10","cgc5","cgc6","cgc7_5","cgc8_5","cgc9","cgc9_5","cgc10","bgs9"]
   },
   {
    "num": "68/102",
    "name": "Vulpix",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 0.93,
-   "graded": {"psa1":6.52,"psa2":6.52,"psa3":8.4,"psa4":8.4,"psa5":8.4,"psa6":10.64,"psa7":13.2,"psa8":24.99,"psa9":35.5,"psa10":174.66,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.78,"cgc4_5":4.15,"cgc5":5.5,"cgc5_5":5.5,"cgc6":5.5,"cgc6_5":5.5,"cgc7":5.5,"cgc7_5":7.6,"cgc8":9.35,"cgc8_5":12.3,"cgc9":12.7,"cgc9_5":17.27,"cgc10":25.2,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":7.0,"bgs8":8.62,"bgs8_5":12.15,"bgs9":15.6,"bgs9_5":15.6,"bgs10":88.09},
+   "market": 0.9,
+   "graded": {"psa1":6.52,"psa2":6.52,"psa3":6.52,"psa4":6.52,"psa5":7.89,"psa6":7.89,"psa7":18.74,"psa8":20.4,"psa9":49.78,"psa10":147.75,"cgc1":3.77,"cgc1_5":3.77,"cgc2":3.77,"cgc2_5":3.77,"cgc3":3.77,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.35,"cgc6_5":6.62,"cgc7":9.0,"cgc7_5":9.0,"cgc8":9.0,"cgc8_5":9.57,"cgc9":9.6,"cgc9_5":17.27,"cgc10":24.75,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":7.0,"bgs7_5":7.0,"bgs8":9.88,"bgs8_5":13.18,"bgs9":15.6,"bgs9_5":15.6,"bgs10":100.23},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42413_in_800x800.jpg",
-   "gradedReal": ["psa3","psa7","psa8","psa9","psa10","cgc6","cgc6_5","cgc7","cgc7_5","cgc8_5","cgc9","cgc9_5","cgc10","bgs7_5","bgs9_5"]
+   "gradedReal": ["psa6","psa8","psa9","psa10","cgc3_5","cgc5","cgc5_5","cgc6","cgc7","cgc9","cgc9_5","cgc10","bgs7_5","bgs9_5"]
   },
   {
    "num": "69/102",
    "name": "Weedle",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 0.53,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.71,"psa6":10.0,"psa7":11.7,"psa8":13.2,"psa9":21.6,"psa10":40.2,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.49,"cgc4_5":3.94,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.6,"cgc6_5":7.42,"cgc7":7.42,"cgc7_5":7.5,"cgc8":9.35,"cgc8_5":11.4,"cgc9":12.25,"cgc9_5":13.8,"cgc10":83.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.35,"bgs8_5":10.72,"bgs9":10.8,"bgs9_5":23.73,"bgs10":69.81},
+   "market": 0.73,
+   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":9.13,"psa6":11.7,"psa7":11.7,"psa8":16.2,"psa9":18.0,"psa10":76.8,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.58,"cgc4_5":4.22,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":7.5,"cgc8":7.77,"cgc8_5":12.0,"cgc9":12.0,"cgc9_5":15.6,"cgc10":83.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":8.57,"bgs8_5":10.8,"bgs9":10.8,"bgs9_5":23.65,"bgs10":88.1},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42414_in_800x800.jpg",
-   "gradedReal": ["psa7","psa8","psa9","psa10","cgc5_5","cgc6","cgc7_5","cgc8_5","cgc9_5","cgc10","bgs9"]
+   "gradedReal": ["psa7","psa8","psa9","psa10","cgc5_5","cgc6","cgc7","cgc7_5","cgc8_5","cgc9","cgc9_5","cgc10","bgs9"]
   },
   {
    "num": "91/102",
    "name": "Bill",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 0.42,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":7.37,"psa6":9.67,"psa7":9.67,"psa8":12.0,"psa9":12.0,"psa10":73.8,"cgc1":5.31,"cgc1_5":5.31,"cgc2":5.31,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":7.0,"cgc6_5":7.0,"cgc7":7.1,"cgc7_5":7.37,"cgc8":10.0,"cgc8_5":10.0,"cgc9":14.0,"cgc9_5":14.0,"cgc10":29.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.98,"bgs8_5":10.8,"bgs9":10.8,"bgs9_5":21.43,"bgs10":66.42},
+   "market": 0.35,
+   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":8.33,"psa6":12.06,"psa7":12.78,"psa8":16.74,"psa9":19.2,"psa10":39.6,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":7.0,"cgc6_5":7.0,"cgc7":7.0,"cgc7_5":7.0,"cgc8":7.2,"cgc8_5":8.26,"cgc9":9.5,"cgc9_5":12.24,"cgc10":36.6,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":8.02,"bgs8_5":10.8,"bgs9":10.8,"bgs9_5":18.81,"bgs10":69.98},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42435_in_800x800.jpg",
    "gradedReal": ["psa9","psa10","cgc2_5","cgc5","cgc5_5","cgc6","cgc7","cgc8","cgc9","cgc10","bgs9"]
   },
@@ -468,10 +468,10 @@
    "name": "Energy Removal",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 0.55,
-   "graded": {"psa1":6.0,"psa2":6.0,"psa3":6.0,"psa4":6.0,"psa5":6.0,"psa6":6.0,"psa7":6.0,"psa8":11.4,"psa9":25.2,"psa10":76.8,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":5.79,"cgc5_5":5.79,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":9.6,"cgc8_5":10.8,"cgc9":12.0,"cgc9_5":12.0,"cgc10":19.6,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":8.4,"bgs9":8.4,"bgs9_5":19.6,"bgs10":63.58},
+   "market": 0.51,
+   "graded": {"psa1":6.0,"psa2":6.0,"psa3":6.0,"psa4":6.0,"psa5":6.0,"psa6":6.0,"psa7":6.0,"psa8":11.4,"psa9":34.8,"psa10":42.0,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.6,"cgc5":5.82,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":8.0,"cgc8":8.4,"cgc8_5":8.4,"cgc9":12.0,"cgc9_5":17.0,"cgc10":20.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.05,"bgs8_5":8.4,"bgs9":8.4,"bgs9_5":19.21,"bgs10":70.9},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42436_in_800x800.jpg",
-   "gradedReal": ["psa7","psa8","psa9","psa10","cgc6_5","cgc7_5","cgc8","cgc8_5","cgc9","cgc10","bgs9"]
+   "gradedReal": ["psa7","psa8","psa9","psa10","cgc6","cgc6_5","cgc7","cgc7_5","cgc8","cgc9","cgc9_5","cgc10","bgs9"]
   },
   {
    "num": "93/102",
@@ -479,39 +479,39 @@
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
    "market": 0.42,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":7.2,"psa6":9.08,"psa7":9.08,"psa8":14.4,"psa9":16.2,"psa10":61.8,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":7.8,"cgc8":8.6,"cgc8_5":10.0,"cgc9":14.0,"cgc9_5":14.0,"cgc10":19.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.49,"bgs8_5":8.4,"bgs9":8.4,"bgs9_5":8.4,"bgs10":61.55},
+   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":7.2,"psa6":11.5,"psa7":12.46,"psa8":14.4,"psa9":14.4,"psa10":74.4,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.16,"cgc8":6.6,"cgc8_5":8.13,"cgc9":9.0,"cgc9_5":14.4,"cgc10":32.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.47,"bgs8_5":8.4,"bgs9":8.4,"bgs9_5":8.4,"bgs10":70.42},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42437_in_800x800.jpg",
-   "gradedReal": ["psa5","psa8","psa9","psa10","cgc4","cgc5","cgc5_5","cgc6","cgc7","cgc7_5","cgc8","cgc8_5","cgc9","cgc10","bgs9_5"]
+   "gradedReal": ["psa5","psa8","psa9","psa10","cgc4","cgc5","cgc5_5","cgc6","cgc7","cgc8","cgc9","cgc9_5","cgc10","bgs9_5"]
   },
   {
    "num": "94/102",
    "name": "Potion",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 0.33,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":7.52,"psa6":9.7,"psa7":9.7,"psa8":18.0,"psa9":31.2,"psa10":91.29,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.88,"cgc4_5":6.5,"cgc5":6.5,"cgc5_5":6.5,"cgc6":7.0,"cgc6_5":7.0,"cgc7":7.0,"cgc7_5":8.0,"cgc8":11.0,"cgc8_5":12.5,"cgc9":14.0,"cgc9_5":15.6,"cgc10":25.2,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":8.21,"bgs8_5":8.4,"bgs9":8.4,"bgs9_5":16.8,"bgs10":70.21},
+   "market": 0.27,
+   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":7.91,"psa6":11.54,"psa7":13.97,"psa8":18.0,"psa9":31.2,"psa10":67.2,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":4.09,"cgc4_5":6.5,"cgc5":7.0,"cgc5_5":7.0,"cgc6":7.0,"cgc6_5":7.0,"cgc7":7.0,"cgc7_5":8.0,"cgc8":8.0,"cgc8_5":9.0,"cgc9":10.4,"cgc9_5":11.49,"cgc10":18.5,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.48,"bgs8_5":8.4,"bgs9":8.4,"bgs9_5":16.8,"bgs10":73.22},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42438_in_800x800.jpg",
-   "gradedReal": ["psa8","psa9","cgc4_5","cgc5_5","cgc6_5","cgc7","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs9","bgs9_5"]
+   "gradedReal": ["psa8","psa9","psa10","cgc4_5","cgc5","cgc6_5","cgc7_5","cgc8_5","cgc10","bgs9","bgs9_5"]
   },
   {
    "num": "95/102",
    "name": "Switch",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 0.37,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":8.4,"psa6":8.4,"psa7":9.6,"psa8":9.6,"psa9":21.38,"psa10":84.0,"cgc1":1.0,"cgc1_5":1.0,"cgc2":1.0,"cgc2_5":1.0,"cgc3":1.0,"cgc3_5":1.0,"cgc4":3.25,"cgc4_5":3.27,"cgc5":5.31,"cgc5_5":5.57,"cgc6":7.0,"cgc6_5":7.0,"cgc7":7.6,"cgc7_5":7.6,"cgc8":7.6,"cgc8_5":8.39,"cgc9":8.4,"cgc9_5":10.8,"cgc10":25.0,"bgs1":6.0,"bgs1_5":6.0,"bgs2":6.0,"bgs2_5":6.0,"bgs3":6.0,"bgs3_5":6.0,"bgs4":6.0,"bgs4_5":6.0,"bgs5":6.0,"bgs5_5":6.0,"bgs6":6.0,"bgs6_5":6.0,"bgs7":6.0,"bgs7_5":6.0,"bgs8":6.0,"bgs8_5":6.0,"bgs9":6.0,"bgs9_5":18.23,"bgs10":62.07},
+   "market": 0.31,
+   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":8.4,"psa6":9.6,"psa7":9.6,"psa8":9.6,"psa9":21.6,"psa10":84.0,"cgc1":1.0,"cgc1_5":1.0,"cgc2":1.0,"cgc2_5":1.0,"cgc3":1.0,"cgc3_5":1.0,"cgc4":6.5,"cgc4_5":6.5,"cgc5":6.5,"cgc5_5":6.5,"cgc6":7.0,"cgc6_5":7.0,"cgc7":7.2,"cgc7_5":7.2,"cgc8":9.0,"cgc8_5":9.0,"cgc9":9.6,"cgc9_5":10.8,"cgc10":20.5,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.2,"bgs8_5":7.2,"bgs9":7.2,"bgs9_5":17.82,"bgs10":72.31},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42439_in_800x800.jpg",
-   "gradedReal": ["psa5","psa7","psa8","psa10","cgc3_5","cgc6","cgc6_5","cgc7","cgc9","cgc9_5","cgc10","bgs9"]
+   "gradedReal": ["psa5","psa7","psa8","psa9","psa10","cgc3_5","cgc4","cgc6","cgc6_5","cgc7","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs9"]
   },
   {
    "num": "97/102",
    "name": "Fighting Energy",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 0.35,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":7.2,"psa6":8.67,"psa7":8.67,"psa8":14.56,"psa9":62.4,"psa10":93.38,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.66,"cgc5":4.0,"cgc5_5":4.0,"cgc6":7.0,"cgc6_5":7.0,"cgc7":7.0,"cgc7_5":7.0,"cgc8":7.5,"cgc8_5":10.5,"cgc9":10.5,"cgc9_5":11.87,"cgc10":15.6,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":8.4,"bgs9":8.4,"bgs9_5":20.85,"bgs10":60.12},
+   "market": 0.38,
+   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":7.2,"psa6":11.77,"psa7":17.47,"psa8":17.47,"psa9":57.6,"psa10":82.07,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.26,"cgc4_5":3.77,"cgc5":5.0,"cgc5_5":5.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":6.0,"cgc8_5":7.62,"cgc9":8.4,"cgc9_5":11.13,"cgc10":18.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.65,"bgs8_5":8.4,"bgs9":8.4,"bgs9_5":18.28,"bgs10":65.89},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42441_in_800x800.jpg",
-   "gradedReal": ["psa5","psa9","cgc5_5","cgc6","cgc8","cgc8_5","cgc9","cgc10","bgs9"]
+   "gradedReal": ["psa5","psa9","cgc5_5","cgc6","cgc7_5","cgc8","cgc9","cgc10","bgs9"]
   },
   {
    "num": "98/102",
@@ -519,319 +519,319 @@
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
    "market": 0.41,
-   "graded": {"psa1":5.0,"psa2":5.0,"psa3":5.0,"psa4":5.0,"psa5":5.0,"psa6":5.0,"psa7":5.0,"psa8":6.0,"psa9":10.8,"psa10":91.2,"cgc1":1.0,"cgc1_5":1.0,"cgc2":1.0,"cgc2_5":1.0,"cgc3":1.0,"cgc3_5":1.0,"cgc4":1.0,"cgc4_5":1.0,"cgc5":1.0,"cgc5_5":3.83,"cgc6":4.48,"cgc6_5":6.5,"cgc7":6.5,"cgc7_5":6.5,"cgc8":6.5,"cgc8_5":6.5,"cgc9":7.8,"cgc9_5":10.2,"cgc10":14.4,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":7.2,"bgs9_5":14.64,"bgs10":51.13},
+   "graded": {"psa1":6.1,"psa2":6.1,"psa3":6.1,"psa4":6.1,"psa5":6.1,"psa6":6.1,"psa7":6.1,"psa8":9.6,"psa9":13.2,"psa10":81.6,"cgc1":2.5,"cgc1_5":2.5,"cgc2":2.5,"cgc2_5":2.5,"cgc3":2.5,"cgc3_5":2.5,"cgc4":2.5,"cgc4_5":2.5,"cgc5":2.5,"cgc5_5":4.6,"cgc6":5.05,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":6.0,"cgc8_5":8.0,"cgc9":8.4,"cgc9_5":9.6,"cgc10":15.6,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":7.2,"bgs9":7.2,"bgs9_5":13.65,"bgs10":60.24},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42442_in_800x800.jpg",
-   "gradedReal": ["psa7","psa8","psa9","psa10","cgc5","cgc6_5","cgc7","cgc7_5","cgc9","cgc9_5","cgc10","bgs9"]
+   "gradedReal": ["psa7","psa8","psa9","psa10","cgc5","cgc6_5","cgc7","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs9"]
   },
   {
    "num": "99/102",
    "name": "Grass Energy",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 0.43,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":7.2,"psa7":7.2,"psa8":13.5,"psa9":16.97,"psa10":33.6,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.8,"cgc5_5":3.83,"cgc6":4.48,"cgc6_5":4.48,"cgc7":4.48,"cgc7_5":5.0,"cgc8":5.0,"cgc8_5":6.38,"cgc9":7.2,"cgc9_5":7.8,"cgc10":9.6,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":13.2,"bgs9_5":14.01,"bgs10":43.92},
+   "market": 0.38,
+   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.71,"psa6":7.2,"psa7":9.03,"psa8":13.5,"psa9":19.2,"psa10":30.0,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.13,"cgc5_5":4.2,"cgc6":4.36,"cgc6_5":4.36,"cgc7":4.46,"cgc7_5":4.77,"cgc8":5.0,"cgc8_5":5.8,"cgc9":7.2,"cgc9_5":8.4,"cgc10":10.2,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.86,"bgs9":13.2,"bgs9_5":13.2,"bgs10":52.94},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42443_in_800x800.jpg",
-   "gradedReal": ["psa6","psa8","psa10","cgc8","cgc9","cgc9_5","cgc10","bgs9"]
+   "gradedReal": ["psa6","psa8","psa9","psa10","cgc8","cgc9","cgc9_5","cgc10","bgs9"]
   },
   {
    "num": "100/102",
    "name": "Lightning Energy",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 0.54,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":7.2,"psa7":7.2,"psa8":12.46,"psa9":21.6,"psa10":87.6,"cgc1":1.0,"cgc1_5":1.0,"cgc2":1.0,"cgc2_5":1.0,"cgc3":1.0,"cgc3_5":1.0,"cgc4":1.0,"cgc4_5":3.25,"cgc5":4.95,"cgc5_5":6.0,"cgc6":6.5,"cgc6_5":6.5,"cgc7":6.5,"cgc7_5":6.5,"cgc8":7.02,"cgc8_5":7.02,"cgc9":12.0,"cgc9_5":12.0,"cgc10":15.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":8.33,"bgs9":11.71,"bgs9_5":19.2,"bgs10":62.74},
+   "market": 0.48,
+   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.95,"psa6":7.2,"psa7":8.4,"psa8":8.4,"psa9":12.0,"psa10":87.6,"cgc1":2.5,"cgc1_5":2.5,"cgc2":2.5,"cgc2_5":2.5,"cgc3":2.5,"cgc3_5":2.5,"cgc4":2.5,"cgc4_5":3.25,"cgc5":4.65,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":6.0,"cgc8_5":6.0,"cgc9":10.8,"cgc9_5":10.8,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":8.32,"bgs9":11.02,"bgs9_5":19.2,"bgs10":66.03},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42348_in_800x800.jpg",
-   "gradedReal": ["psa6","psa7","psa9","psa10","cgc4","cgc5_5","cgc6","cgc8_5","cgc9","cgc10","bgs9_5"]
+   "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc4","cgc5_5","cgc6","cgc7","cgc8","cgc8_5","cgc9","cgc10","bgs9_5"]
   },
   {
    "num": "101/102",
    "name": "Psychic Energy",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 0.57,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":7.76,"psa7":7.76,"psa8":8.4,"psa9":8.4,"psa10":40.8,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.52,"cgc5":7.0,"cgc5_5":7.0,"cgc6":7.1,"cgc6_5":7.1,"cgc7":7.1,"cgc7_5":7.2,"cgc8":7.39,"cgc8_5":8.4,"cgc9":10.4,"cgc9_5":10.4,"cgc10":12.0,"bgs1":6.0,"bgs1_5":6.0,"bgs2":6.0,"bgs2_5":6.0,"bgs3":6.0,"bgs3_5":6.0,"bgs4":6.0,"bgs4_5":6.0,"bgs5":6.0,"bgs5_5":6.0,"bgs6":6.0,"bgs6_5":6.0,"bgs7":6.0,"bgs7_5":6.0,"bgs8":6.0,"bgs8_5":6.0,"bgs9":9.2,"bgs9_5":15.9,"bgs10":48.23},
+   "market": 0.53,
+   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":7.83,"psa6":9.43,"psa7":9.43,"psa8":10.2,"psa9":10.2,"psa10":40.8,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.59,"cgc5":6.0,"cgc5_5":6.0,"cgc6":7.0,"cgc6_5":7.0,"cgc7":7.0,"cgc7_5":7.2,"cgc8":7.2,"cgc8_5":7.2,"cgc9":10.0,"cgc9_5":10.0,"cgc10":15.6,"bgs1":6.0,"bgs1_5":6.0,"bgs2":6.0,"bgs2_5":6.0,"bgs3":6.0,"bgs3_5":6.0,"bgs4":6.0,"bgs4_5":6.0,"bgs5":6.0,"bgs5_5":6.0,"bgs6":6.0,"bgs6_5":6.0,"bgs7":6.0,"bgs7_5":6.0,"bgs8":6.0,"bgs8_5":6.0,"bgs9":9.2,"bgs9_5":14.29,"bgs10":58.57},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42349_in_800x800.jpg",
-   "gradedReal": ["psa9","psa10","cgc5","cgc6","cgc7_5","cgc8_5","cgc9","cgc10","bgs8_5","bgs9"]
+   "gradedReal": ["psa9","psa10","cgc5","cgc6","cgc7_5","cgc8","cgc9","cgc10","bgs8_5","bgs9"]
   },
   {
    "num": "102/102",
    "name": "Water Energy",
    "rarity": "Common",
    "variant": "Normal (Unlimited)",
-   "market": 0.45,
-   "graded": {"psa1":6.0,"psa2":6.0,"psa3":6.0,"psa4":6.2,"psa5":6.71,"psa6":7.2,"psa7":8.16,"psa8":13.66,"psa9":17.4,"psa10":80.4,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.49,"cgc4_5":5.0,"cgc5":5.7,"cgc5_5":5.7,"cgc6":6.5,"cgc6_5":7.0,"cgc7":7.0,"cgc7_5":7.0,"cgc8":8.0,"cgc8_5":8.0,"cgc9":9.8,"cgc9_5":13.5,"cgc10":21.9,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.07,"bgs8_5":9.87,"bgs9":13.56,"bgs9_5":20.55,"bgs10":64.41},
+   "market": 0.41,
+   "graded": {"psa1":6.0,"psa2":6.0,"psa3":6.0,"psa4":6.34,"psa5":7.2,"psa6":7.2,"psa7":18.61,"psa8":33.6,"psa9":49.0,"psa10":80.4,"cgc1":3.66,"cgc1_5":3.66,"cgc2":3.66,"cgc2_5":3.66,"cgc3":3.66,"cgc3_5":3.66,"cgc4":3.74,"cgc4_5":5.0,"cgc5":5.92,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":8.0,"cgc8_5":8.91,"cgc9":9.6,"cgc9_5":13.49,"cgc10":26.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":8.44,"bgs8_5":11.92,"bgs9":16.39,"bgs9_5":23.4,"bgs10":87.27},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42350_in_800x800.jpg",
-   "gradedReal": ["psa3","psa6","psa9","psa10","cgc4_5","cgc6","cgc6_5","cgc8","cgc8_5","cgc9","cgc9_5"]
+   "gradedReal": ["psa3","psa6","psa8","psa9","psa10","cgc4_5","cgc6_5","cgc7_5","cgc8","cgc9","cgc10"]
   },
   {
    "num": "23/102",
    "name": "Arcanine",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 3.94,
-   "graded": {"psa1":10.93,"psa2":10.93,"psa3":10.93,"psa4":14.33,"psa5":19.8,"psa6":27.47,"psa7":29.99,"psa8":54.5,"psa9":89.94,"psa10":456.25,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":8.4,"cgc8":9.6,"cgc8_5":9.6,"cgc9":35.0,"cgc9_5":35.0,"cgc10":134.5,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":7.36,"bgs6_5":7.69,"bgs7":10.52,"bgs7_5":11.88,"bgs8":17.14,"bgs8_5":30.0,"bgs9":30.63,"bgs9_5":76.8,"bgs10":168.57},
+   "market": 3.48,
+   "graded": {"psa1":9.5,"psa2":9.5,"psa3":9.5,"psa4":15.41,"psa5":22.38,"psa6":24.34,"psa7":39.48,"psa8":40.5,"psa9":65.0,"psa10":364.12,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":7.5,"cgc6_5":8.35,"cgc7":8.4,"cgc7_5":9.8,"cgc8":9.8,"cgc8_5":9.8,"cgc9":21.25,"cgc9_5":23.78,"cgc10":99.5,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":7.18,"bgs5_5":7.49,"bgs6":7.81,"bgs6_5":8.6,"bgs7":12.02,"bgs7_5":12.46,"bgs8":18.13,"bgs8_5":30.0,"bgs9":30.0,"bgs9_5":76.8,"bgs10":158.54},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42364_in_800x800.jpg",
-   "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc3_5","cgc4_5","cgc5","cgc6_5","cgc7","cgc7_5","cgc8_5","cgc9","cgc10","bgs8_5","bgs9_5"]
+   "gradedReal": ["psa3","psa6","psa7","psa8","psa9","psa10","cgc3_5","cgc4_5","cgc5_5","cgc6","cgc7","cgc8_5","cgc9","cgc10","bgs8_5","bgs9_5"]
   },
   {
    "num": "24/102",
    "name": "Charmeleon",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 4.03,
-   "graded": {"psa1":7.0,"psa2":7.0,"psa3":7.0,"psa4":7.0,"psa5":7.0,"psa6":21.68,"psa7":34.08,"psa8":45.0,"psa9":47.0,"psa10":218.25,"cgc1":5.94,"cgc1_5":5.94,"cgc2":5.94,"cgc2_5":5.94,"cgc3":5.94,"cgc3_5":5.94,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":8.39,"cgc6":8.57,"cgc6_5":8.57,"cgc7":9.69,"cgc7_5":10.47,"cgc8":10.83,"cgc8_5":13.2,"cgc9":13.2,"cgc9_5":15.6,"cgc10":74.0,"bgs1":8.49,"bgs1_5":8.49,"bgs2":8.49,"bgs2_5":8.49,"bgs3":8.49,"bgs3_5":8.49,"bgs4":8.49,"bgs4_5":8.49,"bgs5":8.49,"bgs5_5":12.0,"bgs6":12.0,"bgs6_5":12.0,"bgs7":12.0,"bgs7_5":12.0,"bgs8":13.8,"bgs8_5":13.8,"bgs9":19.2,"bgs9_5":89.94,"bgs10":131.83},
+   "market": 3.89,
+   "graded": {"psa1":10.0,"psa2":10.0,"psa3":10.0,"psa4":10.0,"psa5":19.25,"psa6":19.25,"psa7":37.5,"psa8":47.48,"psa9":66.49,"psa10":312.5,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":8.39,"cgc6":9.24,"cgc6_5":9.24,"cgc7":13.99,"cgc7_5":13.99,"cgc8":18.0,"cgc8_5":18.5,"cgc9":21.6,"cgc9_5":26.4,"cgc10":72.26,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":8.65,"bgs5":9.52,"bgs5_5":12.0,"bgs6":12.0,"bgs6_5":12.0,"bgs7":13.05,"bgs7_5":13.23,"bgs8":13.8,"bgs8_5":13.8,"bgs9":29.25,"bgs9_5":88.2,"bgs10":166.21},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42365_in_800x800.jpg",
-   "gradedReal": ["psa5","psa6","psa7","psa8","psa9","psa10","cgc4_5","cgc5","cgc5_5","cgc9","cgc9_5","cgc10","bgs5_5","bgs8_5","bgs9","bgs9_5"]
+   "gradedReal": ["psa4","psa6","psa7","psa8","psa9","psa10","cgc4_5","cgc5","cgc5_5","cgc6_5","cgc7","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs5_5","bgs8_5","bgs9","bgs9_5"]
   },
   {
    "num": "25/102",
    "name": "Dewgong",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 4.66,
-   "graded": {"psa1":7.2,"psa2":7.2,"psa3":7.2,"psa4":8.62,"psa5":8.62,"psa6":8.62,"psa7":17.66,"psa8":22.0,"psa9":38.75,"psa10":176.25,"cgc1":3.87,"cgc1_5":3.87,"cgc2":3.87,"cgc2_5":3.87,"cgc3":3.87,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":7.5,"cgc7_5":8.05,"cgc8":8.63,"cgc8_5":11.9,"cgc9":12.6,"cgc9_5":23.23,"cgc10":40.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.77,"bgs7_5":7.49,"bgs8":10.71,"bgs8_5":14.4,"bgs9":14.4,"bgs9_5":20.11,"bgs10":99.47},
+   "market": 3.55,
+   "graded": {"psa1":7.2,"psa2":7.2,"psa3":7.2,"psa4":8.62,"psa5":8.62,"psa6":8.62,"psa7":23.12,"psa8":42.58,"psa9":48.0,"psa10":340.0,"cgc1":5.93,"cgc1_5":5.93,"cgc2":5.93,"cgc2_5":5.93,"cgc3":5.93,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.97,"cgc5":7.0,"cgc5_5":7.0,"cgc6":7.0,"cgc6_5":7.0,"cgc7":7.0,"cgc7_5":7.0,"cgc8":11.55,"cgc8_5":19.1,"cgc9":19.1,"cgc9_5":19.1,"cgc10":26.4,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.81,"bgs4":8.63,"bgs4_5":8.63,"bgs5":8.63,"bgs5_5":8.63,"bgs6":8.63,"bgs6_5":8.63,"bgs7":9.79,"bgs7_5":10.39,"bgs8":14.22,"bgs8_5":14.4,"bgs9":14.4,"bgs9_5":29.61,"bgs10":121.28},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42366_in_800x800.jpg",
-   "gradedReal": ["psa3","psa6","psa8","psa9","psa10","cgc3_5","cgc6","cgc6_5","cgc7","cgc8_5","cgc9","cgc9_5","cgc10","bgs9"]
+   "gradedReal": ["psa3","psa6","psa7","psa8","psa9","psa10","cgc3_5","cgc5","cgc7_5","cgc8_5","cgc10","bgs9"]
   },
   {
    "num": "26/102",
    "name": "Dratini",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 2.67,
-   "graded": {"psa1":9.8,"psa2":9.8,"psa3":9.8,"psa4":13.36,"psa5":20.04,"psa6":22.09,"psa7":22.37,"psa8":37.5,"psa9":58.0,"psa10":237.75,"cgc1":5.26,"cgc1_5":5.26,"cgc2":5.26,"cgc2_5":5.26,"cgc3":5.26,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":7.0,"cgc5_5":7.0,"cgc6":7.6,"cgc6_5":8.4,"cgc7":8.4,"cgc7_5":8.4,"cgc8":8.4,"cgc8_5":8.4,"cgc9":17.99,"cgc9_5":45.0,"cgc10":71.2,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":9.49,"bgs7_5":10.95,"bgs8":15.08,"bgs8_5":20.93,"bgs9":49.75,"bgs9_5":49.75,"bgs10":138.78},
+   "market": 2.22,
+   "graded": {"psa1":9.05,"psa2":9.05,"psa3":9.05,"psa4":12.49,"psa5":12.99,"psa6":12.99,"psa7":12.99,"psa8":21.24,"psa9":55.09,"psa10":194.27,"cgc1":4.62,"cgc1_5":4.62,"cgc2":4.62,"cgc2_5":4.62,"cgc3":4.62,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.35,"cgc5_5":7.0,"cgc6":7.2,"cgc6_5":7.27,"cgc7":7.93,"cgc7_5":8.4,"cgc8":8.4,"cgc8_5":8.4,"cgc9":17.0,"cgc9_5":47.5,"cgc10":59.99,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":9.14,"bgs7_5":9.28,"bgs8":13.48,"bgs8_5":19.36,"bgs9":49.75,"bgs9_5":49.75,"bgs10":129.14},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42367_in_800x800.jpg",
-   "gradedReal": ["psa5","psa7","psa8","psa9","psa10","cgc3_5","cgc4","cgc4_5","cgc5_5","cgc6","cgc8_5","cgc9","cgc9_5","cgc10","bgs9"]
+   "gradedReal": ["psa7","psa8","psa9","psa10","cgc3_5","cgc4","cgc4_5","cgc5_5","cgc6","cgc8_5","cgc9","cgc9_5","cgc10","bgs9"]
   },
   {
    "num": "27/102",
    "name": "Farfetch'd",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 1.96,
-   "graded": {"psa1":8.08,"psa2":8.08,"psa3":8.08,"psa4":11.4,"psa5":15.35,"psa6":16.5,"psa7":22.81,"psa8":32.0,"psa9":64.69,"psa10":201.38,"cgc1":4.91,"cgc1_5":4.91,"cgc2":4.91,"cgc2_5":4.91,"cgc3":4.91,"cgc3_5":4.91,"cgc4":5.23,"cgc4_5":5.5,"cgc5":5.5,"cgc5_5":6.6,"cgc6":6.6,"cgc6_5":9.0,"cgc7":9.6,"cgc7_5":9.6,"cgc8":9.6,"cgc8_5":10.05,"cgc9":21.0,"cgc9_5":21.0,"cgc10":26.4,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":7.95,"bgs7_5":8.75,"bgs8":12.09,"bgs8_5":15.16,"bgs9":23.23,"bgs9_5":23.23,"bgs10":112.01},
+   "market": 1.51,
+   "graded": {"psa1":8.58,"psa2":8.58,"psa3":8.58,"psa4":13.6,"psa5":16.5,"psa6":16.5,"psa7":22.38,"psa8":39.99,"psa9":69.5,"psa10":322.5,"cgc1":5.49,"cgc1_5":5.49,"cgc2":5.49,"cgc2_5":5.49,"cgc3":5.49,"cgc3_5":5.49,"cgc4":5.49,"cgc4_5":5.75,"cgc5":5.75,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":7.2,"cgc7_5":7.2,"cgc8":9.6,"cgc8_5":11.31,"cgc9":15.4,"cgc9_5":20.05,"cgc10":55.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":8.9,"bgs7_5":9.22,"bgs8":12.75,"bgs8_5":17.36,"bgs9":21.45,"bgs9_5":27.06,"bgs10":121.42},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42368_in_800x800.jpg",
-   "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc5","cgc6","cgc6_5","cgc7_5","cgc8","cgc8_5","cgc9","cgc10"]
+   "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc5","cgc6","cgc6_5","cgc7_5","cgc8","cgc9","cgc9_5","cgc10","bgs8"]
   },
   {
    "num": "28/102",
    "name": "Growlithe",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 1.19,
-   "graded": {"psa1":5.5,"psa2":5.5,"psa3":5.5,"psa4":10.62,"psa5":14.8,"psa6":17.38,"psa7":18.25,"psa8":33.0,"psa9":39.0,"psa10":260.0,"cgc1":4.49,"cgc1_5":4.49,"cgc2":4.49,"cgc2_5":4.49,"cgc3":4.49,"cgc3_5":4.49,"cgc4":4.84,"cgc4_5":6.07,"cgc5":7.2,"cgc5_5":7.2,"cgc6":8.01,"cgc6_5":9.6,"cgc7":10.8,"cgc7_5":10.8,"cgc8":12.0,"cgc8_5":12.0,"cgc9":18.5,"cgc9_5":18.5,"cgc10":39.4,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":7.94,"bgs7_5":8.57,"bgs8":9.0,"bgs8_5":9.0,"bgs9":9.0,"bgs9_5":18.0,"bgs10":104.96},
+   "market": 1.17,
+   "graded": {"psa1":5.5,"psa2":5.5,"psa3":5.5,"psa4":10.91,"psa5":13.77,"psa6":16.22,"psa7":19.54,"psa8":25.62,"psa9":49.49,"psa10":191.02,"cgc1":4.26,"cgc1_5":4.26,"cgc2":4.26,"cgc2_5":4.26,"cgc3":4.26,"cgc3_5":4.26,"cgc4":4.26,"cgc4_5":5.26,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":7.2,"cgc8_5":10.0,"cgc9":15.0,"cgc9_5":15.0,"cgc10":50.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.86,"bgs8":8.4,"bgs8_5":8.4,"bgs9":8.4,"bgs9_5":18.0,"bgs10":92.46},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42369_in_800x800.jpg",
-   "gradedReal": ["psa3","psa6","psa7","psa8","psa9","psa10","cgc5","cgc6_5","cgc7","cgc8","cgc8_5","cgc9","cgc10","bgs9","bgs9_5"]
+   "gradedReal": ["psa3","psa7","psa8","psa9","psa10","cgc5","cgc7_5","cgc8","cgc8_5","cgc9","cgc10","bgs9","bgs9_5"]
   },
   {
    "num": "29/102",
    "name": "Haunter",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 2.44,
-   "graded": {"psa1":10.07,"psa2":10.07,"psa3":10.07,"psa4":12.5,"psa5":12.5,"psa6":29.69,"psa7":29.69,"psa8":35.06,"psa9":46.0,"psa10":263.57,"cgc1":5.81,"cgc1_5":5.81,"cgc2":5.81,"cgc2_5":5.81,"cgc3":5.81,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.6,"cgc5":6.6,"cgc5_5":6.6,"cgc6":7.8,"cgc6_5":9.5,"cgc7":9.8,"cgc7_5":9.8,"cgc8":12.12,"cgc8_5":13.6,"cgc9":28.5,"cgc9_5":29.3,"cgc10":51.62,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":7.13,"bgs6_5":7.13,"bgs7":9.98,"bgs7_5":11.41,"bgs8":15.88,"bgs8_5":37.2,"bgs9":40.0,"bgs9_5":40.0,"bgs10":132.94},
+   "market": 1.67,
+   "graded": {"psa1":10.16,"psa2":10.16,"psa3":10.16,"psa4":12.5,"psa5":12.5,"psa6":14.0,"psa7":37.5,"psa8":38.47,"psa9":49.0,"psa10":319.99,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":7.2,"cgc5":7.2,"cgc5_5":7.5,"cgc6":7.5,"cgc6_5":7.5,"cgc7":8.0,"cgc7_5":10.0,"cgc8":11.83,"cgc8_5":13.0,"cgc9":27.9,"cgc9_5":27.9,"cgc10":38.1,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":7.16,"bgs7":10.8,"bgs7_5":11.29,"bgs8":15.38,"bgs8_5":29.75,"bgs9":40.0,"bgs9_5":40.0,"bgs10":132.9},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42370_in_800x800.jpg",
-   "gradedReal": ["psa5","psa6","psa8","psa9","psa10","cgc3_5","cgc4","cgc5_5","cgc6","cgc6_5","cgc7_5","cgc8_5","cgc9","cgc9_5","cgc10","bgs8_5","bgs9"]
+   "gradedReal": ["psa5","psa6","psa7","psa9","psa10","cgc3_5","cgc4","cgc5","cgc6_5","cgc7","cgc7_5","cgc8_5","cgc9","cgc10","bgs8_5","bgs9"]
   },
   {
    "num": "30/102",
    "name": "Ivysaur",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 4.36,
-   "graded": {"psa1":9.36,"psa2":9.36,"psa3":9.36,"psa4":12.47,"psa5":16.51,"psa6":20.5,"psa7":27.27,"psa8":40.0,"psa9":63.64,"psa10":441.19,"cgc1":5.61,"cgc1_5":5.61,"cgc2":5.61,"cgc2_5":5.61,"cgc3":5.61,"cgc3_5":5.61,"cgc4":5.92,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":9.45,"cgc7_5":9.45,"cgc8":11.54,"cgc8_5":13.2,"cgc9":13.2,"cgc9_5":14.4,"cgc10":37.2,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.72,"bgs7":9.36,"bgs7_5":10.13,"bgs8":14.16,"bgs8_5":21.5,"bgs9":65.0,"bgs9_5":65.0,"bgs10":127.99},
+   "market": 5.8,
+   "graded": {"psa1":19.99,"psa2":19.99,"psa3":19.99,"psa4":19.99,"psa5":23.87,"psa6":23.87,"psa7":28.89,"psa8":36.88,"psa9":79.5,"psa10":352.5,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":7.2,"cgc6":15.0,"cgc6_5":15.0,"cgc7":15.0,"cgc7_5":15.24,"cgc8":20.5,"cgc8_5":24.99,"cgc9":30.5,"cgc9_5":30.5,"cgc10":95.46,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.92,"bgs5_5":6.92,"bgs6":6.92,"bgs6_5":10.61,"bgs7":12.9,"bgs7_5":12.9,"bgs8":12.9,"bgs8_5":12.9,"bgs9":45.0,"bgs9_5":50.55,"bgs10":236.37},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42372_in_800x800.jpg",
-   "gradedReal": ["psa6","psa8","psa9","psa10","cgc4_5","cgc5","cgc5_5","cgc6_5","cgc7_5","cgc9","cgc9_5","cgc10","bgs8_5","bgs9"]
+   "gradedReal": ["psa4","psa6","psa8","psa9","psa10","cgc4_5","cgc5","cgc5_5","cgc6","cgc7_5","cgc8","cgc8_5","cgc9","cgc10","bgs8_5","bgs9"]
   },
   {
    "num": "31/102",
    "name": "Jynx",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 0.93,
-   "graded": {"psa1":6.48,"psa2":6.48,"psa3":6.48,"psa4":6.48,"psa5":8.1,"psa6":17.62,"psa7":17.62,"psa8":18.25,"psa9":48.42,"psa10":169.84,"cgc1":3.65,"cgc1_5":3.65,"cgc2":3.65,"cgc2_5":3.65,"cgc3":3.65,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.5,"cgc7_5":6.5,"cgc8":10.9,"cgc8_5":12.0,"cgc9":14.0,"cgc9_5":23.3,"cgc10":53.39,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.74,"bgs8":9.58,"bgs8_5":10.5,"bgs9":10.5,"bgs9_5":16.8,"bgs10":97.58},
+   "market": 0.78,
+   "graded": {"psa1":6.87,"psa2":6.87,"psa3":6.87,"psa4":6.87,"psa5":10.16,"psa6":16.57,"psa7":28.04,"psa8":35.49,"psa9":47.08,"psa10":160.44,"cgc1":4.8,"cgc1_5":4.8,"cgc2":4.8,"cgc2_5":4.8,"cgc3":4.8,"cgc3_5":4.8,"cgc4":4.8,"cgc4_5":4.85,"cgc5":5.0,"cgc5_5":5.0,"cgc6":5.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":7.2,"cgc8_5":12.0,"cgc9":16.2,"cgc9_5":21.6,"cgc10":23.4,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":7.2,"bgs7_5":7.3,"bgs8":10.5,"bgs8_5":10.5,"bgs9":10.5,"bgs9_5":16.8,"bgs10":106.97},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42373_in_800x800.jpg",
-   "gradedReal": ["psa6","psa8","psa9","psa10","cgc3_5","cgc6","cgc6_5","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs9","bgs9_5"]
+   "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc6","cgc6_5","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs9","bgs9_5"]
   },
   {
    "num": "32/102",
    "name": "Kadabra",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 4.2,
-   "graded": {"psa1":11.38,"psa2":11.38,"psa3":12.74,"psa4":12.74,"psa5":15.97,"psa6":20.26,"psa7":22.0,"psa8":24.5,"psa9":40.0,"psa10":271.81,"cgc1":5.0,"cgc1_5":5.0,"cgc2":5.0,"cgc2_5":5.0,"cgc3":5.0,"cgc3_5":5.0,"cgc4":5.0,"cgc4_5":5.0,"cgc5":5.0,"cgc5_5":7.0,"cgc6":7.2,"cgc6_5":9.0,"cgc7":10.13,"cgc7_5":11.0,"cgc8":11.25,"cgc8_5":16.0,"cgc9":16.5,"cgc9_5":30.9,"cgc10":89.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.63,"bgs6_5":6.91,"bgs7":9.76,"bgs7_5":10.88,"bgs8":15.05,"bgs8_5":19.65,"bgs9":26.93,"bgs9_5":42.5,"bgs10":127.69},
+   "market": 2.65,
+   "graded": {"psa1":11.94,"psa2":11.94,"psa3":12.74,"psa4":13.5,"psa5":19.2,"psa6":19.2,"psa7":22.5,"psa8":34.5,"psa9":44.87,"psa10":275.0,"cgc1":5.77,"cgc1_5":5.77,"cgc2":5.77,"cgc2_5":5.77,"cgc3":5.77,"cgc3_5":5.77,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.6,"cgc6_5":8.0,"cgc7":8.68,"cgc7_5":9.48,"cgc8":11.36,"cgc8_5":13.6,"cgc9":22.25,"cgc9_5":29.73,"cgc10":57.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":7.58,"bgs7":10.89,"bgs7_5":11.2,"bgs8":16.04,"bgs8_5":20.5,"bgs9":26.93,"bgs9_5":42.5,"bgs10":134.4},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42374_in_800x800.jpg",
-   "gradedReal": ["psa3","psa4","psa6","psa7","psa8","psa9","psa10","cgc5","cgc5_5","cgc6","cgc6_5","cgc7_5","cgc8_5","cgc9","cgc9_5","cgc10","bgs9","bgs9_5"]
+   "gradedReal": ["psa3","psa4","psa6","psa7","psa8","psa9","psa10","cgc5","cgc5_5","cgc6","cgc6_5","cgc8_5","cgc9","cgc9_5","cgc10","bgs9","bgs9_5"]
   },
   {
    "num": "33/102",
    "name": "Kakuna",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 1.14,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":8.97,"psa5":11.57,"psa6":12.75,"psa7":12.75,"psa8":23.0,"psa9":39.84,"psa10":104.59,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.86,"cgc4_5":4.6,"cgc5":5.0,"cgc5_5":5.76,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":6.0,"cgc8_5":9.0,"cgc9":11.75,"cgc9_5":29.32,"cgc10":55.5,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":8.38,"bgs8_5":12.0,"bgs9":18.37,"bgs9_5":18.37,"bgs10":84.99},
+   "market": 1.07,
+   "graded": {"psa1":7.51,"psa2":7.51,"psa3":7.51,"psa4":10.98,"psa5":14.54,"psa6":15.0,"psa7":15.0,"psa8":35.5,"psa9":44.5,"psa10":101.7,"cgc1":4.47,"cgc1_5":4.47,"cgc2":4.47,"cgc2_5":4.47,"cgc3":4.47,"cgc3_5":4.47,"cgc4":4.58,"cgc4_5":5.0,"cgc5":5.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":7.0,"cgc7_5":13.0,"cgc8":13.0,"cgc8_5":13.0,"cgc9":13.75,"cgc9_5":20.4,"cgc10":41.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":7.77,"bgs7_5":7.97,"bgs8":11.2,"bgs8_5":12.0,"bgs9":15.22,"bgs9_5":20.66,"bgs10":104.08},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42375_in_800x800.jpg",
-   "gradedReal": ["psa7","psa8","psa9","psa10","cgc5","cgc6_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs8_5"]
+   "gradedReal": ["psa7","psa8","psa9","psa10","cgc5","cgc5_5","cgc6","cgc6_5","cgc7","cgc7_5","cgc9","cgc9_5","cgc10","bgs8_5"]
   },
   {
    "num": "34/102",
    "name": "Machoke",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 1.38,
-   "graded": {"psa1":5.0,"psa2":5.0,"psa3":5.0,"psa4":5.0,"psa5":5.0,"psa6":16.8,"psa7":19.73,"psa8":24.5,"psa9":26.0,"psa10":161.75,"cgc1":5.94,"cgc1_5":5.94,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.6,"cgc6":7.03,"cgc6_5":7.03,"cgc7":7.85,"cgc7_5":7.85,"cgc8":8.2,"cgc8_5":10.44,"cgc9":12.5,"cgc9_5":24.9,"cgc10":54.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":7.36,"bgs7_5":8.23,"bgs8":11.1,"bgs8_5":14.7,"bgs9":32.27,"bgs9_5":32.27,"bgs10":91.0},
+   "market": 0.87,
+   "graded": {"psa1":8.68,"psa2":8.68,"psa3":8.68,"psa4":8.68,"psa5":16.0,"psa6":22.48,"psa7":22.48,"psa8":24.24,"psa9":29.99,"psa10":165.75,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":8.4,"cgc6_5":9.0,"cgc7":9.0,"cgc7_5":9.0,"cgc8":9.0,"cgc8_5":12.89,"cgc9":14.99,"cgc9_5":27.0,"cgc10":37.3,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":9.32,"bgs7_5":9.32,"bgs8":13.09,"bgs8_5":17.36,"bgs9":32.27,"bgs9_5":33.19,"bgs10":126.03},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42376_in_800x800.jpg",
-   "gradedReal": ["psa5","psa6","psa7","psa8","psa9","psa10","cgc2","cgc4","cgc4_5","cgc5","cgc5_5","cgc7_5","cgc8","cgc9","cgc9_5","cgc10","bgs9"]
+   "gradedReal": ["psa5","psa6","psa8","psa9","psa10","cgc2","cgc4","cgc4_5","cgc5_5","cgc6","cgc6_5","cgc8","cgc9","cgc9_5","cgc10","bgs9"]
   },
   {
    "num": "35/102",
    "name": "Magikarp",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 4.21,
-   "graded": {"psa1":11.52,"psa2":11.52,"psa3":11.52,"psa4":12.0,"psa5":12.0,"psa6":17.5,"psa7":30.15,"psa8":37.0,"psa9":80.0,"psa10":421.63,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":7.88,"cgc6":9.0,"cgc6_5":9.0,"cgc7":10.8,"cgc7_5":12.32,"cgc8":13.89,"cgc8_5":23.3,"cgc9":33.0,"cgc9_5":33.0,"cgc10":108.75,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":7.67,"bgs7":11.39,"bgs7_5":12.48,"bgs8":17.68,"bgs8_5":23.68,"bgs9":36.12,"bgs9_5":38.46,"bgs10":152.91},
+   "market": 3.94,
+   "graded": {"psa1":12.0,"psa2":12.0,"psa3":12.0,"psa4":12.0,"psa5":12.0,"psa6":22.75,"psa7":28.9,"psa8":28.9,"psa9":69.57,"psa10":443.0,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":10.8,"cgc7_5":11.44,"cgc8":19.0,"cgc8_5":26.8,"cgc9":29.0,"cgc9_5":29.0,"cgc10":163.75,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":7.37,"bgs6_5":9.41,"bgs7":12.49,"bgs7_5":13.49,"bgs8":18.8,"bgs8_5":34.0,"bgs9":36.12,"bgs9_5":38.24,"bgs10":163.69},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42377_in_800x800.jpg",
-   "gradedReal": ["psa4","psa5","psa6","psa8","psa9","psa10","cgc5","cgc5_5","cgc6_5","cgc7","cgc8_5","cgc9","cgc10","bgs9"]
+   "gradedReal": ["psa4","psa5","psa6","psa8","psa9","psa10","cgc5","cgc5_5","cgc6_5","cgc7","cgc8","cgc8_5","cgc9","cgc10","bgs8_5","bgs9"]
   },
   {
    "num": "36/102",
    "name": "Magmar",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 3.84,
-   "graded": {"psa1":6.89,"psa2":6.89,"psa3":6.89,"psa4":8.86,"psa5":11.86,"psa6":17.06,"psa7":24.99,"psa8":24.99,"psa9":40.38,"psa10":225.25,"cgc1":4.07,"cgc1_5":4.07,"cgc2":4.07,"cgc2_5":4.07,"cgc3":4.07,"cgc3_5":4.07,"cgc4":4.49,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":6.0,"cgc8_5":10.69,"cgc9":12.0,"cgc9_5":14.75,"cgc10":23.4,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.63,"bgs8":9.22,"bgs8_5":11.05,"bgs9":16.8,"bgs9_5":16.8,"bgs10":84.59},
+   "market": 2.55,
+   "graded": {"psa1":9.05,"psa2":9.05,"psa3":9.05,"psa4":14.89,"psa5":15.97,"psa6":16.14,"psa7":39.0,"psa8":39.0,"psa9":52.49,"psa10":205.62,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":10.35,"cgc8_5":14.1,"cgc9":14.6,"cgc9_5":17.74,"cgc10":40.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":9.17,"bgs7_5":9.19,"bgs8":12.75,"bgs8_5":16.45,"bgs9":18.16,"bgs9_5":19.2,"bgs10":117.36},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42378_in_800x800.jpg",
-   "gradedReal": ["psa7","psa9","psa10","cgc4_5","cgc6","cgc7_5","cgc8","cgc9","cgc10","bgs9_5"]
+   "gradedReal": ["psa6","psa7","psa9","psa10","cgc4_5","cgc6","cgc7_5","cgc8_5","cgc9","cgc10","bgs9_5"]
   },
   {
    "num": "37/102",
    "name": "Nidorino",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 4.17,
-   "graded": {"psa1":8.13,"psa2":8.13,"psa3":8.13,"psa4":10.09,"psa5":19.99,"psa6":19.99,"psa7":23.75,"psa8":27.09,"psa9":45.76,"psa10":385.0,"cgc1":4.86,"cgc1_5":4.86,"cgc2":4.86,"cgc2_5":4.86,"cgc3":4.86,"cgc3_5":4.86,"cgc4":5.0,"cgc4_5":5.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":8.4,"cgc8":8.45,"cgc8_5":12.24,"cgc9":13.2,"cgc9_5":14.0,"cgc10":25.2,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":7.53,"bgs7_5":8.32,"bgs8":11.32,"bgs8_5":13.87,"bgs9":21.17,"bgs9_5":21.17,"bgs10":101.65},
+   "market": 3.48,
+   "graded": {"psa1":8.63,"psa2":8.63,"psa3":8.63,"psa4":12.25,"psa5":19.99,"psa6":19.99,"psa7":23.8,"psa8":30.0,"psa9":50.0,"psa10":120.5,"cgc1":5.41,"cgc1_5":5.41,"cgc2":5.41,"cgc2_5":5.41,"cgc3":5.41,"cgc3_5":5.41,"cgc4":5.41,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":7.2,"cgc7_5":8.4,"cgc8":8.4,"cgc8_5":8.4,"cgc9":12.6,"cgc9_5":15.81,"cgc10":32.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":8.77,"bgs7_5":8.77,"bgs8":12.33,"bgs8_5":15.87,"bgs9":15.87,"bgs9_5":20.22,"bgs10":105.95},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42379_in_800x800.jpg",
-   "gradedReal": ["psa5","psa7","psa8","psa10","cgc4_5","cgc6_5","cgc7","cgc7_5","cgc8","cgc9","cgc9_5","cgc10"]
+   "gradedReal": ["psa5","psa7","psa8","psa9","psa10","cgc4_5","cgc5_5","cgc6_5","cgc7","cgc7_5","cgc8","cgc8_5","cgc9","cgc10"]
   },
   {
    "num": "38/102",
    "name": "Poliwhirl",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 2.09,
-   "graded": {"psa1":7.36,"psa2":7.36,"psa3":7.36,"psa4":10.0,"psa5":10.0,"psa6":13.75,"psa7":13.75,"psa8":13.75,"psa9":53.0,"psa10":200.0,"cgc1":5.63,"cgc1_5":5.63,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":7.5,"cgc7":7.5,"cgc7_5":7.5,"cgc8":9.6,"cgc8_5":13.0,"cgc9":21.0,"cgc9_5":22.5,"cgc10":55.98,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.79,"bgs7_5":7.39,"bgs8":10.41,"bgs8_5":14.27,"bgs9":21.33,"bgs9_5":21.85,"bgs10":94.77},
+   "market": 2.13,
+   "graded": {"psa1":9.33,"psa2":9.33,"psa3":9.33,"psa4":13.27,"psa5":15.62,"psa6":20.49,"psa7":22.44,"psa8":35.0,"psa9":49.95,"psa10":231.75,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":7.0,"cgc7_5":8.99,"cgc8":9.83,"cgc8_5":10.5,"cgc9":17.89,"cgc9_5":22.8,"cgc10":53.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.74,"bgs7":9.59,"bgs7_5":9.84,"bgs8":13.72,"bgs8_5":17.9,"bgs9":19.63,"bgs9_5":23.78,"bgs10":118.15},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42380_in_800x800.jpg",
-   "gradedReal": ["psa5","psa8","psa9","psa10","cgc2","cgc5","cgc5_5","cgc6","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10"]
+   "gradedReal": ["psa5","psa6","psa7","psa8","psa9","psa10","cgc2","cgc5","cgc5_5","cgc6","cgc6_5","cgc7","cgc7_5","cgc8_5","cgc9","cgc9_5","cgc10"]
   },
   {
    "num": "39/102",
    "name": "Porygon",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 3.48,
-   "graded": {"psa1":7.74,"psa2":7.74,"psa3":7.74,"psa4":8.4,"psa5":8.4,"psa6":8.4,"psa7":19.5,"psa8":30.0,"psa9":37.2,"psa10":200.0,"cgc1":4.64,"cgc1_5":4.64,"cgc2":4.64,"cgc2_5":4.64,"cgc3":4.64,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.6,"cgc6_5":7.05,"cgc7":7.7,"cgc7_5":7.7,"cgc8":10.0,"cgc8_5":12.3,"cgc9":13.64,"cgc9_5":15.84,"cgc10":18.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":7.3,"bgs7_5":8.13,"bgs8":11.51,"bgs8_5":14.31,"bgs9":19.97,"bgs9_5":20.65,"bgs10":92.92},
+   "market": 2.7,
+   "graded": {"psa1":8.4,"psa2":8.4,"psa3":8.4,"psa4":8.4,"psa5":8.4,"psa6":8.4,"psa7":21.92,"psa8":34.09,"psa9":48.28,"psa10":153.0,"cgc1":4.85,"cgc1_5":4.85,"cgc2":4.85,"cgc2_5":4.85,"cgc3":4.85,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":7.5,"cgc7_5":8.4,"cgc8":9.6,"cgc8_5":9.6,"cgc9":23.25,"cgc9_5":23.25,"cgc10":42.44,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":8.71,"bgs7_5":8.71,"bgs8":12.41,"bgs8_5":15.62,"bgs9":16.79,"bgs9_5":22.16,"bgs10":95.14},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42381_in_800x800.jpg",
-   "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc3_5","cgc4_5","cgc5_5","cgc6","cgc7_5","cgc8","cgc8_5","cgc10"]
+   "gradedReal": ["psa6","psa8","psa10","cgc3_5","cgc4_5","cgc5_5","cgc6","cgc6_5","cgc7_5","cgc8","cgc8_5","cgc9"]
   },
   {
    "num": "40/102",
    "name": "Raticate",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 2.59,
-   "graded": {"psa1":7.38,"psa2":7.38,"psa3":7.38,"psa4":11.06,"psa5":14.1,"psa6":25.0,"psa7":25.0,"psa8":28.01,"psa9":42.49,"psa10":197.0,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.12,"cgc3_5":6.12,"cgc4":6.12,"cgc4_5":6.12,"cgc5":6.5,"cgc5_5":6.5,"cgc6":7.29,"cgc6_5":7.29,"cgc7":8.3,"cgc7_5":8.5,"cgc8":9.0,"cgc8_5":10.2,"cgc9":10.8,"cgc9_5":14.4,"cgc10":37.19,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":7.18,"bgs7_5":7.55,"bgs8":10.23,"bgs8_5":13.2,"bgs9":13.2,"bgs9_5":19.65,"bgs10":94.05},
+   "market": 2.27,
+   "graded": {"psa1":7.39,"psa2":7.39,"psa3":7.39,"psa4":11.41,"psa5":15.0,"psa6":15.0,"psa7":15.0,"psa8":30.01,"psa9":53.5,"psa10":237.05,"cgc1":4.8,"cgc1_5":4.8,"cgc2":4.8,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.6,"cgc6_5":6.6,"cgc7":7.2,"cgc7_5":7.2,"cgc8":7.2,"cgc8_5":8.4,"cgc9":13.4,"cgc9_5":14.4,"cgc10":32.09,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":7.04,"bgs7_5":7.04,"bgs8":11.16,"bgs8_5":13.2,"bgs9":13.2,"bgs9_5":20.51,"bgs10":101.39},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42383_in_800x800.jpg",
-   "gradedReal": ["psa6","psa8","psa9","psa10","cgc2_5","cgc5_5","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs9"]
+   "gradedReal": ["psa7","psa8","psa9","psa10","cgc2_5","cgc5_5","cgc6_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs9"]
   },
   {
    "num": "41/102",
    "name": "Seel",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 1.23,
-   "graded": {"psa1":6.25,"psa2":6.25,"psa3":6.25,"psa4":8.65,"psa5":10.91,"psa6":14.56,"psa7":15.71,"psa8":16.8,"psa9":16.8,"psa10":170.0,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.21,"cgc7":7.2,"cgc7_5":7.45,"cgc8":7.8,"cgc8_5":9.6,"cgc9":13.5,"cgc9_5":15.57,"cgc10":25.3,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":9.04,"bgs8_5":12.7,"bgs9":13.2,"bgs9_5":55.0,"bgs10":79.77},
+   "market": 1.54,
+   "graded": {"psa1":7.53,"psa2":7.53,"psa3":7.53,"psa4":11.09,"psa5":11.09,"psa6":11.09,"psa7":14.0,"psa8":29.75,"psa9":50.0,"psa10":170.0,"cgc1":4.54,"cgc1_5":4.54,"cgc2":4.54,"cgc2_5":4.54,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":7.2,"cgc8_5":10.0,"cgc9":19.05,"cgc9_5":19.05,"cgc10":25.3,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":7.71,"bgs7_5":7.81,"bgs8":11.57,"bgs8_5":13.2,"bgs9":13.2,"bgs9_5":55.0,"bgs10":100.79},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42384_in_800x800.jpg",
-   "gradedReal": ["psa9","psa10","cgc3","cgc3_5","cgc5","cgc6","cgc7","cgc8","cgc8_5","cgc9","cgc10","bgs9","bgs9_5"]
+   "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc3","cgc3_5","cgc5","cgc6","cgc7_5","cgc8","cgc8_5","cgc9","cgc10","bgs9","bgs9_5"]
   },
   {
    "num": "42/102",
    "name": "Wartortle",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 4.84,
-   "graded": {"psa1":11.3,"psa2":11.3,"psa3":11.3,"psa4":15.13,"psa5":28.0,"psa6":28.0,"psa7":32.99,"psa8":34.55,"psa9":86.0,"psa10":334.9,"cgc1":5.0,"cgc1_5":5.0,"cgc2":5.0,"cgc2_5":5.0,"cgc3":5.0,"cgc3_5":5.0,"cgc4":5.0,"cgc4_5":6.0,"cgc5":8.4,"cgc5_5":8.4,"cgc6":8.4,"cgc6_5":9.0,"cgc7":9.0,"cgc7_5":9.0,"cgc8":15.33,"cgc8_5":20.0,"cgc9":25.3,"cgc9_5":25.3,"cgc10":42.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":7.29,"bgs5_5":7.29,"bgs6":7.29,"bgs6_5":7.91,"bgs7":10.82,"bgs7_5":12.6,"bgs8":17.21,"bgs8_5":20.85,"bgs9":32.89,"bgs9_5":32.97,"bgs10":164.12},
+   "market": 5.33,
+   "graded": {"psa1":19.91,"psa2":19.91,"psa3":19.91,"psa4":19.91,"psa5":23.81,"psa6":26.75,"psa7":49.99,"psa8":53.5,"psa9":76.0,"psa10":399.0,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":7.2,"cgc6":9.6,"cgc6_5":9.6,"cgc7":9.6,"cgc7_5":9.6,"cgc8":11.7,"cgc8_5":19.13,"cgc9":34.0,"cgc9_5":45.0,"cgc10":90.54,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":7.59,"bgs5_5":8.04,"bgs6":8.52,"bgs6_5":10.03,"bgs7":13.9,"bgs7_5":14.65,"bgs8":21.05,"bgs8_5":26.48,"bgs9":26.78,"bgs9_5":52.09,"bgs10":234.9},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42385_in_800x800.jpg",
-   "gradedReal": ["psa5","psa7","psa8","psa9","psa10","cgc4","cgc4_5","cgc6","cgc7_5","cgc8","cgc8_5","cgc9","cgc10"]
+   "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc3_5","cgc4","cgc5","cgc5_5","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5"]
   },
   {
    "num": "80/102",
    "name": "Defender",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 1.25,
-   "graded": {"psa1":1.54,"psa2":1.54,"psa3":1.54,"psa4":1.54,"psa5":1.54,"psa6":1.54,"psa7":1.54,"psa8":20.0,"psa9":46.01,"psa10":416.25,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":4.17,"cgc5":5.0,"cgc5_5":5.0,"cgc6":6.0,"cgc6_5":6.06,"cgc7":6.5,"cgc7_5":6.5,"cgc8":9.99,"cgc8_5":9.99,"cgc9":12.0,"cgc9_5":12.0,"cgc10":25.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":9.66,"bgs9":12.0,"bgs9_5":15.6,"bgs10":69.29},
+   "market": 1.17,
+   "graded": {"psa1":4.37,"psa2":4.37,"psa3":4.37,"psa4":4.37,"psa5":4.37,"psa6":4.37,"psa7":4.37,"psa8":29.0,"psa9":73.5,"psa10":485.0,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.4,"cgc4_5":4.68,"cgc5":5.61,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":7.2,"cgc8_5":7.2,"cgc9":9.6,"cgc9_5":13.2,"cgc10":25.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":8.25,"bgs8_5":11.73,"bgs9":15.0,"bgs9_5":15.6,"bgs10":87.17},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42426_in_800x800.jpg",
-   "gradedReal": ["psa7","psa8","psa9","psa10","cgc5_5","cgc6","cgc7_5","cgc8","cgc9_5","cgc10","bgs9","bgs9_5"]
+   "gradedReal": ["psa7","psa8","psa9","psa10","cgc5_5","cgc6","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs9","bgs9_5"]
   },
   {
    "num": "81/102",
    "name": "Energy Retrieval",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 0.63,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":8.4,"psa6":9.16,"psa7":9.16,"psa8":12.0,"psa9":32.7,"psa10":42.0,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":6.5,"cgc4":6.5,"cgc4_5":6.5,"cgc5":6.5,"cgc5_5":6.5,"cgc6":6.5,"cgc6_5":7.0,"cgc7":7.0,"cgc7_5":7.0,"cgc8":8.6,"cgc8_5":9.0,"cgc9":9.6,"cgc9_5":11.73,"cgc10":15.6,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.26,"bgs8_5":9.6,"bgs9":9.6,"bgs9_5":20.68,"bgs10":64.51},
+   "market": 0.56,
+   "graded": {"psa1":6.32,"psa2":6.32,"psa3":6.32,"psa4":6.32,"psa5":8.4,"psa6":12.0,"psa7":12.0,"psa8":12.0,"psa9":26.4,"psa10":42.0,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":7.0,"cgc7":7.0,"cgc7_5":7.09,"cgc8":7.83,"cgc8_5":10.0,"cgc9":10.6,"cgc9_5":26.0,"cgc10":27.99,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.79,"bgs7_5":6.79,"bgs8":9.19,"bgs8_5":9.6,"bgs9":9.6,"bgs9_5":21.64,"bgs10":73.99},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42427_in_800x800.jpg",
-   "gradedReal": ["psa5","psa8","psa9","psa10","cgc3_5","cgc6_5","cgc7","cgc8","cgc8_5","cgc9","cgc10","bgs9"]
+   "gradedReal": ["psa5","psa8","psa9","psa10","cgc3_5","cgc5","cgc6","cgc6_5","cgc7","cgc8_5","cgc9_5","bgs9"]
   },
   {
    "num": "82/102",
    "name": "Full Heal",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 1.55,
-   "graded": {"psa1":6.36,"psa2":6.36,"psa3":6.36,"psa4":11.61,"psa5":11.73,"psa6":15.93,"psa7":16.15,"psa8":16.15,"psa9":55.5,"psa10":177.59,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":4.05,"cgc4_5":5.14,"cgc5":5.74,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":8.04,"cgc8_5":10.5,"cgc9":10.8,"cgc9_5":12.6,"cgc10":127.49,"bgs1":6.0,"bgs1_5":6.0,"bgs2":6.0,"bgs2_5":6.0,"bgs3":6.0,"bgs3_5":6.0,"bgs4":6.0,"bgs4_5":6.0,"bgs5":6.0,"bgs5_5":6.0,"bgs6":6.0,"bgs6_5":6.0,"bgs7":6.0,"bgs7_5":6.0,"bgs8":6.0,"bgs8_5":6.0,"bgs9":9.6,"bgs9_5":18.47,"bgs10":76.21},
+   "market": 2.2,
+   "graded": {"psa1":7.03,"psa2":7.03,"psa3":7.03,"psa4":9.79,"psa5":15.54,"psa6":15.89,"psa7":18.17,"psa8":27.5,"psa9":39.99,"psa10":171.29,"cgc1":4.05,"cgc1_5":4.05,"cgc2":4.05,"cgc2_5":4.05,"cgc3":4.05,"cgc3_5":4.05,"cgc4":4.05,"cgc4_5":5.52,"cgc5":5.98,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.68,"cgc7_5":8.39,"cgc8":8.4,"cgc8_5":8.79,"cgc9":12.0,"cgc9_5":14.01,"cgc10":31.32,"bgs1":6.0,"bgs1_5":6.0,"bgs2":6.0,"bgs2_5":6.0,"bgs3":6.0,"bgs3_5":6.0,"bgs4":6.0,"bgs4_5":6.0,"bgs5":6.0,"bgs5_5":6.0,"bgs6":6.0,"bgs6_5":6.0,"bgs7":6.0,"bgs7_5":6.0,"bgs8":6.0,"bgs8_5":6.0,"bgs9":9.6,"bgs9_5":18.94,"bgs10":83.46},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42428_in_800x800.jpg",
-   "gradedReal": ["psa4","psa8","psa9","cgc5_5","cgc6_5","cgc7_5","cgc8_5","cgc9","cgc9_5","cgc10","bgs8_5","bgs9"]
+   "gradedReal": ["psa8","psa9","cgc5_5","cgc6_5","cgc7_5","cgc8","cgc9","bgs8_5","bgs9"]
   },
   {
    "num": "83/102",
    "name": "Maintenance",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 2.88,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.72,"psa5":9.6,"psa6":13.03,"psa7":14.41,"psa8":26.74,"psa9":30.01,"psa10":154.02,"cgc1":2.98,"cgc1_5":2.98,"cgc2":2.98,"cgc2_5":2.98,"cgc3":2.98,"cgc3_5":2.98,"cgc4":2.98,"cgc4_5":2.98,"cgc5":2.98,"cgc5_5":2.98,"cgc6":5.57,"cgc6_5":5.57,"cgc7":6.0,"cgc7_5":6.0,"cgc8":8.5,"cgc8_5":8.5,"cgc9":9.6,"cgc9_5":10.83,"cgc10":15.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.61,"bgs8_5":9.61,"bgs9":10.8,"bgs9_5":15.55,"bgs10":61.11},
+   "market": 2.71,
+   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":8.11,"psa5":13.2,"psa6":13.96,"psa7":14.13,"psa8":22.83,"psa9":33.24,"psa10":162.0,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.33,"cgc4_5":4.67,"cgc5":5.22,"cgc5_5":5.5,"cgc6":5.5,"cgc6_5":5.5,"cgc7":5.74,"cgc7_5":6.0,"cgc8":6.0,"cgc8_5":6.0,"cgc9":9.6,"cgc9_5":11.74,"cgc10":15.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.2,"bgs8_5":7.2,"bgs9":7.2,"bgs9_5":14.09,"bgs10":66.58},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42429_in_800x800.jpg",
-   "gradedReal": ["psa5","psa8","cgc5_5","cgc7_5","cgc8","cgc9","cgc10","bgs9"]
+   "gradedReal": ["psa5","psa10","cgc5_5","cgc7_5","cgc8","cgc8_5","cgc9","cgc10","bgs9"]
   },
   {
    "num": "84/102",
    "name": "PlusPower",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 0.74,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":7.29,"psa6":12.0,"psa7":12.0,"psa8":18.5,"psa9":82.63,"psa10":115.2,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.26,"cgc4":4.02,"cgc4_5":4.5,"cgc5":6.0,"cgc5_5":6.5,"cgc6":6.5,"cgc6_5":6.5,"cgc7":6.5,"cgc7_5":6.5,"cgc8":6.5,"cgc8_5":8.4,"cgc9":8.4,"cgc9_5":13.79,"cgc10":15.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":8.05,"bgs8_5":11.72,"bgs9":18.08,"bgs9_5":26.03,"bgs10":82.28},
+   "market": 0.66,
+   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":8.85,"psa6":12.0,"psa7":15.0,"psa8":18.5,"psa9":45.81,"psa10":136.63,"cgc1":3.64,"cgc1_5":3.64,"cgc2":3.64,"cgc2_5":3.64,"cgc3":3.64,"cgc3_5":3.64,"cgc4":3.81,"cgc4_5":5.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":6.0,"cgc8_5":6.0,"cgc9":8.4,"cgc9_5":10.8,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":8.49,"bgs8_5":11.31,"bgs9":15.17,"bgs9_5":19.33,"bgs10":86.97},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42430_in_800x800.jpg",
-   "gradedReal": ["psa6","psa8","psa9","psa10","cgc4_5","cgc5","cgc5_5","cgc7","cgc8","cgc9","cgc10"]
+   "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc4_5","cgc5","cgc5_5","cgc6_5","cgc7","cgc7_5","cgc8_5","cgc9","cgc9_5","cgc10"]
   },
   {
    "num": "85/102",
    "name": "Pokémon Center",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 1.62,
-   "graded": {"psa1":7.47,"psa2":7.47,"psa3":7.47,"psa4":8.85,"psa5":11.42,"psa6":17.39,"psa7":17.39,"psa8":18.62,"psa9":40.99,"psa10":190.06,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.68,"cgc4":4.69,"cgc4_5":5.89,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.5,"cgc6_5":6.5,"cgc7":7.6,"cgc7_5":7.78,"cgc8":8.15,"cgc8_5":10.8,"cgc9":10.8,"cgc9_5":15.01,"cgc10":255.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.92,"bgs7_5":7.28,"bgs8":9.6,"bgs8_5":9.6,"bgs9":9.6,"bgs9_5":20.2,"bgs10":83.92},
+   "market": 1.01,
+   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.5,"psa5":6.5,"psa6":6.5,"psa7":6.5,"psa8":18.62,"psa9":33.45,"psa10":126.41,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.31,"cgc4_5":3.97,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":6.0,"cgc8_5":6.0,"cgc9":10.8,"cgc9_5":10.86,"cgc10":19.2,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.39,"bgs8_5":9.38,"bgs9":9.6,"bgs9_5":13.97,"bgs10":62.54},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/108646_in_800x800.jpg",
-   "gradedReal": ["psa8","cgc5","cgc5_5","cgc6_5","cgc7","cgc9","cgc10","bgs9"]
+   "gradedReal": ["psa7","psa8","cgc5","cgc5_5","cgc6_5","cgc7_5","cgc8","cgc8_5","cgc9","cgc10","bgs9"]
   },
   {
    "num": "86/102",
    "name": "Pokémon Flute",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 2.97,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":7.2,"psa5":7.2,"psa6":7.2,"psa7":7.2,"psa8":22.93,"psa9":34.23,"psa10":160.96,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":4.0,"cgc4_5":4.4,"cgc5":5.0,"cgc5_5":5.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":8.0,"cgc7_5":8.4,"cgc8":8.4,"cgc8_5":8.4,"cgc9":9.6,"cgc9_5":12.0,"cgc10":20.7,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":8.57,"bgs8_5":11.55,"bgs9":15.6,"bgs9_5":16.29,"bgs10":72.6},
+   "market": 3.18,
+   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":7.2,"psa5":7.2,"psa6":7.2,"psa7":7.2,"psa8":13.46,"psa9":33.28,"psa10":124.3,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":4.33,"cgc5":4.89,"cgc5_5":5.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.08,"cgc8":7.2,"cgc8_5":8.4,"cgc9":9.6,"cgc9_5":9.6,"cgc10":20.4,"bgs1":5.0,"bgs1_5":5.0,"bgs2":5.0,"bgs2_5":5.0,"bgs3":5.0,"bgs3_5":5.0,"bgs4":5.0,"bgs4_5":5.0,"bgs5":5.0,"bgs5_5":5.0,"bgs6":5.0,"bgs6_5":5.0,"bgs7":5.0,"bgs7_5":5.0,"bgs8":5.0,"bgs8_5":5.0,"bgs9":5.0,"bgs9_5":13.73,"bgs10":65.86},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/108647_in_800x800.jpg",
-   "gradedReal": ["psa7","psa8","cgc5_5","cgc6","cgc6_5","cgc7","cgc7_5","cgc8_5","cgc9","cgc9_5","cgc10","bgs9"]
+   "gradedReal": ["psa7","psa8","cgc5_5","cgc6","cgc6_5","cgc7","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs9"]
   },
   {
    "num": "87/102",
@@ -839,127 +839,127 @@
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
    "market": 0.56,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.96,"psa6":10.14,"psa7":10.31,"psa8":12.0,"psa9":31.8,"psa10":103.2,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":4.0,"cgc4_5":6.5,"cgc5":6.5,"cgc5_5":6.5,"cgc6":6.55,"cgc6_5":6.55,"cgc7":6.6,"cgc7_5":6.6,"cgc8":9.7,"cgc8_5":9.7,"cgc9":11.08,"cgc9_5":12.0,"cgc10":14.7,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.26,"bgs8_5":11.01,"bgs9":13.2,"bgs9_5":22.11,"bgs10":68.28},
+   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":8.23,"psa6":11.49,"psa7":12.0,"psa8":12.0,"psa9":26.4,"psa10":81.6,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.4,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":6.76,"cgc8_5":7.2,"cgc9":9.6,"cgc9_5":11.13,"cgc10":15.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.84,"bgs8_5":9.52,"bgs9":13.2,"bgs9_5":16.38,"bgs10":74.16},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/108645_in_800x800.jpg",
-   "gradedReal": ["psa8","psa9","psa10","cgc4_5","cgc5","cgc5_5","cgc7_5","cgc8","cgc9_5","cgc10","bgs9"]
+   "gradedReal": ["psa8","psa9","psa10","cgc4_5","cgc6","cgc7","cgc7_5","cgc8_5","cgc9","cgc10","bgs9"]
   },
   {
    "num": "88/102",
    "name": "Professor Oak",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 1.38,
-   "graded": {"psa1":8.29,"psa2":8.29,"psa3":8.29,"psa4":11.3,"psa5":14.41,"psa6":30.0,"psa7":32.99,"psa8":39.23,"psa9":43.48,"psa10":151.0,"cgc1":5.12,"cgc1_5":5.12,"cgc2":5.12,"cgc2_5":5.12,"cgc3":5.12,"cgc3_5":5.12,"cgc4":5.28,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":7.0,"cgc7":8.9,"cgc7_5":10.0,"cgc8":10.0,"cgc8_5":11.27,"cgc9":14.52,"cgc9_5":19.1,"cgc10":64.99,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":8.21,"bgs7_5":9.19,"bgs8":9.6,"bgs8_5":9.6,"bgs9":9.6,"bgs9_5":9.6,"bgs10":103.99},
+   "market": 0.68,
+   "graded": {"psa1":6.64,"psa2":6.64,"psa3":6.64,"psa4":6.64,"psa5":9.85,"psa6":23.05,"psa7":23.05,"psa8":24.57,"psa9":51.68,"psa10":116.04,"cgc1":3.88,"cgc1_5":3.88,"cgc2":3.88,"cgc2_5":3.88,"cgc3":3.88,"cgc3_5":3.88,"cgc4":4.18,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":7.2,"cgc8_5":9.31,"cgc9":12.4,"cgc9_5":13.2,"cgc10":30.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.8,"bgs7_5":7.04,"bgs8":9.6,"bgs8_5":9.6,"bgs9":9.6,"bgs9_5":9.6,"bgs10":95.48},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42431_in_800x800.jpg",
-   "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc4_5","cgc5","cgc5_5","cgc6","cgc6_5","cgc7_5","cgc8_5","cgc9_5","cgc10","bgs9_5"]
+   "gradedReal": ["psa6","psa8","psa9","psa10","cgc4_5","cgc5","cgc5_5","cgc6","cgc6_5","cgc7","cgc7_5","cgc8","cgc9","cgc9_5","cgc10","bgs9_5"]
   },
   {
    "num": "89/102",
    "name": "Revive",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 3.01,
-   "graded": {"psa1":9.16,"psa2":9.16,"psa3":9.16,"psa4":11.96,"psa5":39.0,"psa6":39.0,"psa7":40.47,"psa8":40.47,"psa9":120.17,"psa10":236.72,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.6,"cgc7_5":8.0,"cgc8":8.0,"cgc8_5":8.0,"cgc9":11.6,"cgc9_5":11.6,"cgc10":99.99,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":8.02,"bgs7_5":8.56,"bgs8":8.56,"bgs8_5":8.56,"bgs9":8.56,"bgs9_5":15.5,"bgs10":108.28},
+   "market": 2.4,
+   "graded": {"psa1":9.37,"psa2":9.37,"psa3":9.37,"psa4":13.05,"psa5":39.0,"psa6":39.0,"psa7":40.47,"psa8":40.47,"psa9":60.42,"psa10":234.99,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":6.0,"cgc8_5":14.38,"cgc9":18.75,"cgc9_5":19.43,"cgc10":99.99,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":8.56,"bgs7_5":8.56,"bgs8":8.56,"bgs8_5":8.56,"bgs9":8.56,"bgs9_5":17.35,"bgs10":113.42},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42432_in_800x800.jpg",
-   "gradedReal": ["psa5","psa7","psa9","cgc4","cgc6","cgc6_5","cgc7","cgc8_5","cgc9_5","cgc10","bgs9","bgs9_5"]
+   "gradedReal": ["psa5","psa7","psa9","cgc4","cgc6","cgc6_5","cgc7","cgc8","cgc8_5","cgc9","cgc10","bgs9","bgs9_5"]
   },
   {
    "num": "90/102",
    "name": "Super Potion",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 0.43,
-   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":7.5,"psa7":7.5,"psa8":11.74,"psa9":13.8,"psa10":67.8,"cgc1":1.0,"cgc1_5":1.0,"cgc2":1.0,"cgc2_5":1.0,"cgc3":1.0,"cgc3_5":1.0,"cgc4":1.0,"cgc4_5":1.0,"cgc5":3.0,"cgc5_5":5.24,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":9.0,"cgc8":9.0,"cgc8_5":11.0,"cgc9":11.0,"cgc9_5":12.6,"cgc10":23.4,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":7.99,"bgs9":9.6,"bgs9_5":18.78,"bgs10":61.8},
+   "market": 0.33,
+   "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.38,"psa6":8.93,"psa7":8.93,"psa8":12.0,"psa9":12.0,"psa10":39.6,"cgc1":1.0,"cgc1_5":1.0,"cgc2":1.0,"cgc2_5":1.0,"cgc3":1.0,"cgc3_5":1.0,"cgc4":1.0,"cgc4_5":1.0,"cgc5":3.0,"cgc5_5":5.05,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":6.0,"cgc8_5":7.2,"cgc9":13.0,"cgc9_5":13.0,"cgc10":20.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":7.4,"bgs9":9.6,"bgs9_5":14.12,"bgs10":58.73},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42434_in_800x800.jpg",
-   "gradedReal": ["psa9","psa10","cgc4_5","cgc5","cgc6","cgc7","cgc7_5","cgc8_5","cgc9_5","cgc10","bgs9"]
+   "gradedReal": ["psa9","psa10","cgc4_5","cgc5","cgc6","cgc7","cgc7_5","cgc8","cgc8_5","cgc9","cgc10","bgs9"]
   },
   {
    "num": "96/102",
    "name": "Double Colorless Energy",
    "rarity": "Uncommon",
    "variant": "Normal (Unlimited)",
-   "market": 6.74,
-   "graded": {"psa1":10.77,"psa2":10.77,"psa3":10.77,"psa4":10.77,"psa5":10.77,"psa6":10.77,"psa7":10.77,"psa8":19.2,"psa9":79.09,"psa10":615.0,"cgc1":6.01,"cgc1_5":6.01,"cgc2":6.01,"cgc2_5":6.01,"cgc3":6.01,"cgc3_5":6.01,"cgc4":6.01,"cgc4_5":6.97,"cgc5":6.97,"cgc5_5":6.97,"cgc6":6.97,"cgc6_5":6.97,"cgc7":9.0,"cgc7_5":9.47,"cgc8":12.42,"cgc8_5":16.5,"cgc9":19.0,"cgc9_5":26.5,"cgc10":62.5,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":8.5,"bgs7_5":9.39,"bgs8":13.01,"bgs8_5":17.33,"bgs9":18.96,"bgs9_5":40.22,"bgs10":160.3},
+   "market": 6.54,
+   "graded": {"psa1":12.71,"psa2":12.71,"psa3":12.71,"psa4":12.71,"psa5":16.44,"psa6":16.44,"psa7":16.49,"psa8":16.8,"psa9":16.8,"psa10":615.0,"cgc1":4.13,"cgc1_5":4.13,"cgc2":4.13,"cgc2_5":4.13,"cgc3":4.13,"cgc3_5":4.13,"cgc4":4.9,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":9.0,"cgc7_5":9.0,"cgc8":9.6,"cgc8_5":9.6,"cgc9":17.17,"cgc9_5":21.6,"cgc10":50.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":8.64,"bgs7_5":8.64,"bgs8":11.76,"bgs8_5":14.76,"bgs9":17.8,"bgs9_5":26.99,"bgs10":160.96},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42440_in_800x800.jpg",
-   "gradedReal": ["psa7","psa8","psa9","psa10","cgc6_5","cgc7","cgc8_5","cgc9_5"]
+   "gradedReal": ["psa9","psa10","cgc4_5","cgc5","cgc6","cgc6_5","cgc7","cgc8_5","cgc9_5"]
   },
   {
    "num": "1/102",
    "name": "Alakazam",
    "rarity": "Rare",
    "variant": "Holo (Unlimited)",
-   "market": 75.81,
-   "graded": {"psa1":33.52,"psa2":33.52,"psa3":33.52,"psa4":34.5,"psa5":39.88,"psa6":71.5,"psa7":75.83,"psa8":144.0,"psa9":326.0,"psa10":3120.0,"cgc1":15.6,"cgc1_5":15.6,"cgc2":15.6,"cgc2_5":15.6,"cgc3":15.6,"cgc3_5":15.6,"cgc4":20.2,"cgc4_5":20.2,"cgc5":24.0,"cgc5_5":24.0,"cgc6":24.0,"cgc6_5":39.0,"cgc7":42.0,"cgc7_5":43.85,"cgc8":86.4,"cgc8_5":86.4,"cgc9":169.99,"cgc9_5":226.56,"cgc10":746.57,"bgs1":12.0,"bgs1_5":12.0,"bgs2":12.0,"bgs2_5":12.0,"bgs3":12.0,"bgs3_5":12.0,"bgs4":12.0,"bgs4_5":12.0,"bgs5":18.9,"bgs5_5":19.2,"bgs6":25.71,"bgs6_5":31.51,"bgs7":50.0,"bgs7_5":54.1,"bgs8":75.7,"bgs8_5":116.25,"bgs9":363.5,"bgs9_5":402.49,"bgs10":912.36},
+   "market": 73.41,
+   "graded": {"psa1":28.8,"psa2":28.8,"psa3":28.8,"psa4":28.8,"psa5":50.0,"psa6":50.0,"psa7":86.35,"psa8":166.75,"psa9":362.51,"psa10":2640.0,"cgc1":15.6,"cgc1_5":15.6,"cgc2":15.6,"cgc2_5":15.6,"cgc3":15.6,"cgc3_5":15.6,"cgc4":19.2,"cgc4_5":20.4,"cgc5":27.0,"cgc5_5":27.0,"cgc6":27.0,"cgc6_5":38.5,"cgc7":68.0,"cgc7_5":68.0,"cgc8":104.9,"cgc8_5":119.7,"cgc9":125.0,"cgc9_5":212.03,"cgc10":590.75,"bgs1":12.0,"bgs1_5":12.0,"bgs2":12.0,"bgs2_5":12.0,"bgs3":12.0,"bgs3_5":12.0,"bgs4":12.0,"bgs4_5":12.0,"bgs5":18.9,"bgs5_5":19.2,"bgs6":38.4,"bgs6_5":41.01,"bgs7":50.0,"bgs7_5":54.1,"bgs8":67.07,"bgs8_5":67.07,"bgs9":176.0,"bgs9_5":300.0,"bgs10":1028.48},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42346_in_800x800.jpg",
-   "gradedReal": ["psa3","psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc3_5","cgc4_5","cgc6","cgc6_5","cgc7","cgc8_5","cgc9","cgc10","bgs4_5","bgs5","bgs5_5","bgs7","bgs7_5","bgs8","bgs8_5","bgs9"]
+   "gradedReal": ["psa4","psa6","psa7","psa8","psa9","psa10","cgc3_5","cgc4","cgc4_5","cgc6","cgc6_5","cgc7","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs4_5","bgs5","bgs5_5","bgs7","bgs7_5","bgs8_5","bgs9","bgs9_5"]
   },
   {
    "num": "2/102",
    "name": "Blastoise",
    "rarity": "Rare",
    "variant": "Holo (Unlimited)",
-   "market": 229.29,
-   "graded": {"psa1":72.0,"psa2":72.0,"psa3":72.0,"psa4":75.07,"psa5":122.5,"psa6":149.99,"psa7":250.75,"psa8":338.0,"psa9":900.0,"psa10":8400.0,"cgc1":43.2,"cgc1_5":43.2,"cgc2":43.2,"cgc2_5":43.2,"cgc3":43.2,"cgc3_5":58.8,"cgc4":79.18,"cgc4_5":87.5,"cgc5":87.72,"cgc5_5":87.72,"cgc6":102.5,"cgc6_5":112.88,"cgc7":151.5,"cgc7_5":177.25,"cgc8":228.65,"cgc8_5":235.75,"cgc9":295.0,"cgc9_5":610.0,"cgc10":2781.5,"bgs1":35.89,"bgs1_5":35.89,"bgs2":35.89,"bgs2_5":35.89,"bgs3":35.89,"bgs3_5":35.89,"bgs4":35.89,"bgs4_5":39.9,"bgs5":50.97,"bgs5_5":56.4,"bgs6":59.78,"bgs6_5":77.3,"bgs7":115.75,"bgs7_5":173.25,"bgs8":211.25,"bgs8_5":350.0,"bgs9":681.88,"bgs9_5":870.0,"bgs10":2538.73},
+   "market": 233.7,
+   "graded": {"psa1":81.22,"psa2":81.22,"psa3":81.22,"psa4":83.5,"psa5":108.75,"psa6":137.5,"psa7":227.5,"psa8":339.98,"psa9":807.0,"psa10":7950.0,"cgc1":58.8,"cgc1_5":58.8,"cgc2":58.8,"cgc2_5":58.8,"cgc3":58.8,"cgc3_5":58.8,"cgc4":64.2,"cgc4_5":64.2,"cgc5":69.4,"cgc5_5":69.4,"cgc6":78.0,"cgc6_5":78.0,"cgc7":123.94,"cgc7_5":148.75,"cgc8":169.17,"cgc8_5":180.0,"cgc9":312.0,"cgc9_5":510.0,"cgc10":998.58,"bgs1":41.0,"bgs1_5":41.0,"bgs2":41.0,"bgs2_5":41.0,"bgs3":41.0,"bgs3_5":41.0,"bgs4":41.0,"bgs4_5":43.95,"bgs5":50.16,"bgs5_5":56.4,"bgs6":85.0,"bgs6_5":85.0,"bgs7":130.71,"bgs7_5":150.0,"bgs8":150.0,"bgs8_5":230.25,"bgs9":480.0,"bgs9_5":870.0,"bgs10":1884.32},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42360_in_800x800.jpg",
-   "gradedReal": ["psa3","psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc3","cgc3_5","cgc4_5","cgc5_5","cgc6","cgc7","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs5_5","bgs6_5","bgs7","bgs7_5","bgs8","bgs8_5","bgs9","bgs9_5"]
+   "gradedReal": ["psa3","psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc3_5","cgc4_5","cgc5_5","cgc6_5","cgc7_5","cgc8_5","cgc9","cgc9_5","bgs5_5","bgs6_5","bgs8","bgs8_5","bgs9","bgs9_5"]
   },
   {
    "num": "3/102",
    "name": "Chansey",
    "rarity": "Rare",
    "variant": "Holo (Unlimited)",
-   "market": 54.3,
-   "graded": {"psa1":14.0,"psa2":14.0,"psa3":14.0,"psa4":14.0,"psa5":32.29,"psa6":48.0,"psa7":65.73,"psa8":113.12,"psa9":373.0,"psa10":8550.0,"cgc1":8.4,"cgc1_5":8.4,"cgc2":8.4,"cgc2_5":8.4,"cgc3":8.4,"cgc3_5":8.4,"cgc4":18.4,"cgc4_5":19.4,"cgc5":19.4,"cgc5_5":20.02,"cgc6":25.2,"cgc6_5":25.2,"cgc7":25.2,"cgc7_5":25.2,"cgc8":62.4,"cgc8_5":62.4,"cgc9":169.5,"cgc9_5":351.0,"cgc10":1322.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":7.87,"bgs6":9.6,"bgs6_5":22.8,"bgs7":29.3,"bgs7_5":39.45,"bgs8":50.8,"bgs8_5":70.0,"bgs9":121.8,"bgs9_5":307.29,"bgs10":811.74},
+   "market": 44.2,
+   "graded": {"psa1":18.19,"psa2":18.19,"psa3":20.0,"psa4":20.0,"psa5":30.0,"psa6":33.73,"psa7":43.0,"psa8":103.0,"psa9":462.75,"psa10":6600.0,"cgc1":9.6,"cgc1_5":9.6,"cgc2":9.6,"cgc2_5":9.6,"cgc3":9.6,"cgc3_5":9.6,"cgc4":10.8,"cgc4_5":10.8,"cgc5":10.8,"cgc5_5":10.8,"cgc6":16.0,"cgc6_5":20.5,"cgc7":26.26,"cgc7_5":26.4,"cgc8":47.8,"cgc8_5":63.88,"cgc9":128.0,"cgc9_5":138.0,"cgc10":1399.0,"bgs1":8.43,"bgs1_5":8.43,"bgs2":8.43,"bgs2_5":8.43,"bgs3":8.43,"bgs3_5":8.43,"bgs4":8.43,"bgs4_5":8.43,"bgs5":9.07,"bgs5_5":9.62,"bgs6":10.2,"bgs6_5":28.21,"bgs7":36.0,"bgs7_5":39.6,"bgs8":39.6,"bgs8_5":58.0,"bgs9":189.14,"bgs9_5":282.54,"bgs10":745.09},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42371_in_800x800.jpg",
-   "gradedReal": ["psa4","psa5","psa6","psa8","psa9","psa10","cgc3_5","cgc4","cgc5","cgc5_5","cgc7_5","cgc8_5","cgc9","cgc9_5","cgc10","bgs6","bgs7","bgs8","bgs8_5","bgs9"]
+   "gradedReal": ["psa2","psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc3_5","cgc5_5","cgc6","cgc6_5","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs6","bgs7","bgs8","bgs8_5","bgs9"]
   },
   {
    "num": "4/102",
    "name": "Charizard",
    "rarity": "Rare",
    "variant": "Holo (Unlimited)",
-   "market": 987.13,
-   "graded": {"psa1":248.62,"psa2":248.62,"psa3":309.99,"psa4":388.74,"psa5":447.94,"psa6":515.0,"psa7":593.75,"psa8":1242.49,"psa9":3276.0,"psa10":7273.13,"cgc1":157.2,"cgc1_5":157.2,"cgc2":260.0,"cgc2_5":260.0,"cgc3":260.0,"cgc3_5":270.12,"cgc4":318.75,"cgc4_5":375.0,"cgc5":375.0,"cgc5_5":425.0,"cgc6":425.0,"cgc6_5":499.0,"cgc7":500.0,"cgc7_5":500.0,"cgc8":677.29,"cgc8_5":976.25,"cgc9":1440.28,"cgc9_5":2507.5,"cgc10":5101.01,"bgs1":105.6,"bgs1_5":105.6,"bgs2":105.6,"bgs2_5":105.6,"bgs3":105.6,"bgs3_5":252.0,"bgs4":254.5,"bgs4_5":273.19,"bgs5":280.66,"bgs5_5":280.66,"bgs6":288.0,"bgs6_5":306.0,"bgs7":306.0,"bgs7_5":453.9,"bgs8":963.25,"bgs8_5":1192.5,"bgs9":2425.0,"bgs9_5":6750.0,"bgs10":7548.47},
+   "market": 1019.67,
+   "graded": {"psa1":264.0,"psa2":264.0,"psa3":264.0,"psa4":316.62,"psa5":422.5,"psa6":510.0,"psa7":697.0,"psa8":1195.59,"psa9":2966.4,"psa10":7273.13,"cgc1":153.0,"cgc1_5":153.0,"cgc2":153.0,"cgc2_5":153.0,"cgc3":153.0,"cgc3_5":204.0,"cgc4":204.0,"cgc4_5":204.0,"cgc5":256.52,"cgc5_5":303.38,"cgc6":393.12,"cgc6_5":437.07,"cgc7":515.62,"cgc7_5":601.25,"cgc8":750.0,"cgc8_5":773.75,"cgc9":1477.5,"cgc9_5":2070.0,"cgc10":4901.0,"bgs1":115.2,"bgs1_5":115.2,"bgs2":115.2,"bgs2_5":115.2,"bgs3":115.2,"bgs3_5":140.17,"bgs4":174.0,"bgs4_5":379.51,"bgs5":403.87,"bgs5_5":403.87,"bgs6":446.25,"bgs6_5":446.25,"bgs7":467.5,"bgs7_5":577.84,"bgs8":634.01,"bgs8_5":965.96,"bgs9":1475.5,"bgs9_5":4440.0,"bgs10":6259.51},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42382_in_800x800.jpg",
-   "gradedReal": ["psa2","psa3","psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc1","cgc2","cgc3_5","cgc4","cgc4_5","cgc5_5","cgc6_5","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs3","bgs3_5","bgs4","bgs6","bgs7","bgs7_5","bgs8","bgs8_5","bgs9","bgs9_5"]
+   "gradedReal": ["psa3","psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc3","cgc4_5","cgc5","cgc5_5","cgc6","cgc6_5","cgc7","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs3","bgs4","bgs4_5","bgs6","bgs7","bgs8","bgs8_5","bgs9","bgs9_5"]
   },
   {
    "num": "5/102",
    "name": "Clefairy",
    "rarity": "Rare",
    "variant": "Holo (Unlimited)",
-   "market": 46.46,
-   "graded": {"psa1":12.75,"psa2":12.75,"psa3":12.75,"psa4":28.0,"psa5":29.99,"psa6":39.53,"psa7":72.24,"psa8":80.75,"psa9":283.5,"psa10":5063.04,"cgc1":10.8,"cgc1_5":10.8,"cgc2":10.8,"cgc2_5":10.8,"cgc3":10.8,"cgc3_5":10.8,"cgc4":11.4,"cgc4_5":21.9,"cgc5":21.9,"cgc5_5":22.99,"cgc6":25.06,"cgc6_5":25.99,"cgc7":26.59,"cgc7_5":31.5,"cgc8":51.05,"cgc8_5":66.87,"cgc9":114.5,"cgc9_5":207.5,"cgc10":580.0,"bgs1":6.78,"bgs1_5":6.78,"bgs2":6.78,"bgs2_5":6.78,"bgs3":6.78,"bgs3_5":6.78,"bgs4":8.12,"bgs4_5":8.4,"bgs5":8.69,"bgs5_5":9.98,"bgs6":11.46,"bgs6_5":18.0,"bgs7":18.0,"bgs7_5":20.4,"bgs8":25.8,"bgs8_5":51.6,"bgs9":124.64,"bgs9_5":210.0,"bgs10":620.68},
+   "market": 54.29,
+   "graded": {"psa1":7.5,"psa2":7.5,"psa3":7.5,"psa4":25.4,"psa5":25.4,"psa6":33.75,"psa7":55.5,"psa8":94.0,"psa9":240.0,"psa10":3840.0,"cgc1":9.6,"cgc1_5":9.6,"cgc2":9.6,"cgc2_5":9.6,"cgc3":9.6,"cgc3_5":9.6,"cgc4":9.6,"cgc4_5":9.6,"cgc5":9.6,"cgc5_5":9.6,"cgc6":9.6,"cgc6_5":15.58,"cgc7":21.01,"cgc7_5":25.2,"cgc8":42.85,"cgc8_5":55.01,"cgc9":72.0,"cgc9_5":329.5,"cgc10":639.99,"bgs1":6.71,"bgs1_5":6.71,"bgs2":6.71,"bgs2_5":6.71,"bgs3":6.71,"bgs3_5":6.71,"bgs4":7.99,"bgs4_5":8.4,"bgs5":8.83,"bgs5_5":10.18,"bgs6":18.0,"bgs6_5":18.0,"bgs7":18.0,"bgs7_5":28.8,"bgs8":28.8,"bgs8_5":52.8,"bgs9":71.01,"bgs9_5":210.0,"bgs10":609.05},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42393_in_800x800.jpg",
-   "gradedReal": ["psa3","psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc3_5","cgc4","cgc5_5","cgc6_5","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs4_5","bgs7","bgs7_5","bgs8","bgs8_5","bgs9","bgs9_5"]
+   "gradedReal": ["psa3","psa5","psa6","psa7","psa8","psa9","psa10","cgc5_5","cgc6","cgc7","cgc7_5","cgc8","cgc9","cgc9_5","cgc10","bgs4_5","bgs7","bgs8","bgs8_5","bgs9","bgs9_5"]
   },
   {
    "num": "6/102",
    "name": "Gyarados",
    "rarity": "Rare",
    "variant": "Holo (Unlimited)",
-   "market": 55.56,
-   "graded": {"psa1":25.2,"psa2":25.2,"psa3":38.88,"psa4":41.5,"psa5":53.5,"psa6":53.5,"psa7":78.0,"psa8":137.43,"psa9":296.75,"psa10":3000.0,"cgc1":14.0,"cgc1_5":14.0,"cgc2":14.0,"cgc2_5":14.0,"cgc3":14.0,"cgc3_5":14.0,"cgc4":18.49,"cgc4_5":18.49,"cgc5":25.49,"cgc5_5":25.49,"cgc6":28.8,"cgc6_5":31.2,"cgc7":40.8,"cgc7_5":40.8,"cgc8":77.0,"cgc8_5":77.0,"cgc9":130.95,"cgc9_5":150.0,"cgc10":576.0,"bgs1":11.73,"bgs1_5":11.73,"bgs2":11.73,"bgs2_5":11.73,"bgs3":11.73,"bgs3_5":11.77,"bgs4":12.16,"bgs4_5":12.68,"bgs5":13.23,"bgs5_5":14.4,"bgs6":15.67,"bgs6_5":35.4,"bgs7":36.0,"bgs7_5":47.77,"bgs8":69.75,"bgs8_5":132.8,"bgs9":220.62,"bgs9_5":442.88,"bgs10":813.32},
+   "market": 52.55,
+   "graded": {"psa1":18.6,"psa2":18.6,"psa3":35.0,"psa4":35.0,"psa5":41.12,"psa6":55.5,"psa7":78.0,"psa8":141.25,"psa9":302.5,"psa10":3180.0,"cgc1":9.6,"cgc1_5":9.6,"cgc2":9.6,"cgc2_5":9.6,"cgc3":9.6,"cgc3_5":9.6,"cgc4":11.8,"cgc4_5":11.8,"cgc5":11.8,"cgc5_5":11.8,"cgc6":13.8,"cgc6_5":18.0,"cgc7":36.0,"cgc7_5":48.38,"cgc8":72.37,"cgc8_5":75.1,"cgc9":142.0,"cgc9_5":277.5,"cgc10":501.0,"bgs1":10.35,"bgs1_5":10.35,"bgs2":10.35,"bgs2_5":10.35,"bgs3":10.93,"bgs3_5":10.93,"bgs4":10.93,"bgs4_5":11.44,"bgs5":12.39,"bgs5_5":14.4,"bgs6":34.51,"bgs6_5":50.0,"bgs7":50.0,"bgs7_5":50.0,"bgs8":62.4,"bgs8_5":89.24,"bgs9":194.38,"bgs9_5":470.57,"bgs10":814.25},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42404_in_800x800.jpg",
-   "gradedReal": ["psa2","psa3","psa4","psa6","psa7","psa8","psa9","psa10","cgc3_5","cgc4_5","cgc5_5","cgc6","cgc6_5","cgc7","cgc8_5","cgc9","cgc9_5","cgc10","bgs5_5","bgs6_5","bgs7","bgs8","bgs8_5","bgs9","bgs9_5"]
+   "gradedReal": ["psa2","psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc3_5","cgc5_5","cgc6","cgc6_5","cgc7","cgc7_5","cgc8_5","cgc9","cgc9_5","cgc10","bgs5_5","bgs6_5","bgs8","bgs8_5","bgs9","bgs9_5"]
   },
   {
    "num": "7/102",
    "name": "Hitmonchan",
    "rarity": "Rare",
    "variant": "Holo (Unlimited)",
-   "market": 19.51,
-   "graded": {"psa1":19.05,"psa2":19.05,"psa3":21.02,"psa4":21.02,"psa5":29.14,"psa6":29.14,"psa7":48.02,"psa8":69.5,"psa9":197.53,"psa10":2190.0,"cgc1":8.4,"cgc1_5":8.4,"cgc2":8.4,"cgc2_5":8.4,"cgc3":10.8,"cgc3_5":11.5,"cgc4":11.5,"cgc4_5":12.0,"cgc5":14.88,"cgc5_5":14.88,"cgc6":15.76,"cgc6_5":24.5,"cgc7":25.36,"cgc7_5":34.41,"cgc8":54.5,"cgc8_5":60.0,"cgc9":125.0,"cgc9_5":125.0,"cgc10":335.23,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":7.0,"bgs5_5":7.0,"bgs6":12.0,"bgs6_5":13.2,"bgs7":23.83,"bgs7_5":27.04,"bgs8":28.2,"bgs8_5":35.4,"bgs9":64.8,"bgs9_5":178.5,"bgs10":414.8},
+   "market": 30.04,
+   "graded": {"psa1":19.18,"psa2":19.18,"psa3":19.18,"psa4":19.18,"psa5":27.49,"psa6":33.5,"psa7":49.0,"psa8":82.99,"psa9":202.0,"psa10":2400.0,"cgc1":8.4,"cgc1_5":8.4,"cgc2":8.4,"cgc2_5":8.4,"cgc3":11.5,"cgc3_5":11.5,"cgc4":11.5,"cgc4_5":12.0,"cgc5":12.0,"cgc5_5":12.0,"cgc6":13.2,"cgc6_5":13.2,"cgc7":15.6,"cgc7_5":25.0,"cgc8":39.3,"cgc8_5":52.0,"cgc9":64.7,"cgc9_5":127.72,"cgc10":344.0,"bgs1":9.99,"bgs1_5":9.99,"bgs2":9.99,"bgs2_5":9.99,"bgs3":9.99,"bgs3_5":9.99,"bgs4":9.99,"bgs4_5":9.99,"bgs5":11.0,"bgs5_5":11.0,"bgs6":12.0,"bgs6_5":19.2,"bgs7":25.5,"bgs7_5":25.5,"bgs8":30.0,"bgs8_5":32.0,"bgs9":89.5,"bgs9_5":178.5,"bgs10":501.32},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42415_in_800x800.jpg",
-   "gradedReal": ["psa2","psa4","psa6","psa7","psa8","psa9","psa10","cgc2_5","cgc3","cgc4","cgc4_5","cgc5_5","cgc6","cgc6_5","cgc7_5","cgc8","cgc8_5","cgc9","cgc10","bgs5","bgs6","bgs6_5","bgs7_5","bgs8","bgs8_5","bgs9","bgs9_5"]
+   "gradedReal": ["psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc2_5","cgc4","cgc4_5","cgc5","cgc5_5","cgc6_5","cgc7","cgc7_5","cgc8","cgc8_5","cgc9","cgc10","bgs5","bgs6","bgs6_5","bgs7_5","bgs8","bgs8_5","bgs9","bgs9_5"]
   },
   {
    "num": "8/102",
    "name": "Machamp",
    "rarity": "Rare",
    "variant": "Holo (Unlimited)",
-   "market": 19.17,
-   "graded": {"psa1":19.11,"psa2":19.11,"psa3":19.11,"psa4":19.11,"psa5":19.11,"psa6":27.14,"psa7":35.04,"psa8":48.92,"psa9":103.26,"psa10":411.73,"cgc1":7.82,"cgc1_5":7.82,"cgc2":7.82,"cgc2_5":7.82,"cgc3":7.82,"cgc3_5":7.82,"cgc4":8.4,"cgc4_5":8.51,"cgc5":10.51,"cgc5_5":11.1,"cgc6":12.72,"cgc6_5":12.78,"cgc7":14.51,"cgc7_5":14.55,"cgc8":20.04,"cgc8_5":20.04,"cgc9":31.1,"cgc9_5":31.1,"cgc10":89.6,"bgs1":6.75,"bgs1_5":6.75,"bgs2":6.75,"bgs2_5":6.75,"bgs3":6.75,"bgs3_5":6.75,"bgs4":6.75,"bgs4_5":6.75,"bgs5":6.75,"bgs5_5":8.02,"bgs6":9.87,"bgs6_5":11.21,"bgs7":12.43,"bgs7_5":19.36,"bgs8":27.43,"bgs8_5":35.29,"bgs9":35.76,"bgs9_5":68.58,"bgs10":129.3},
+   "market": 18.56,
+   "graded": {"psa1":18.65,"psa2":18.65,"psa3":18.65,"psa4":18.65,"psa5":20.26,"psa6":23.08,"psa7":31.59,"psa8":59.86,"psa9":109.97,"psa10":404.13,"cgc1":5.2,"cgc1_5":5.2,"cgc2":5.2,"cgc2_5":5.2,"cgc3":6.62,"cgc3_5":6.62,"cgc4":8.13,"cgc4_5":8.13,"cgc5":8.3,"cgc5_5":8.3,"cgc6":9.69,"cgc6_5":9.95,"cgc7":11.53,"cgc7_5":11.66,"cgc8":18.31,"cgc8_5":19.93,"cgc9":37.15,"cgc9_5":37.8,"cgc10":97.24,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":7.13,"bgs5_5":7.61,"bgs6":8.12,"bgs6_5":12.41,"bgs7":18.67,"bgs7_5":18.67,"bgs8":24.13,"bgs8_5":32.85,"bgs9":49.4,"bgs9_5":69.71,"bgs10":182.37},
    "image": null,
    "marketEstimated": true,
    "gradedReal": []
@@ -969,240 +969,240 @@
    "name": "Magneton",
    "rarity": "Rare",
    "variant": "Holo (Unlimited)",
-   "market": 31.32,
-   "graded": {"psa1":13.2,"psa2":13.2,"psa3":13.2,"psa4":20.02,"psa5":28.84,"psa6":31.3,"psa7":40.16,"psa8":82.79,"psa9":181.09,"psa10":432.0,"cgc1":8.8,"cgc1_5":8.8,"cgc2":8.8,"cgc2_5":8.8,"cgc3":8.8,"cgc3_5":10.5,"cgc4":10.5,"cgc4_5":10.5,"cgc5":10.5,"cgc5_5":15.0,"cgc6":18.6,"cgc6_5":18.6,"cgc7":25.5,"cgc7_5":29.5,"cgc8":51.5,"cgc8_5":79.99,"cgc9":96.36,"cgc9_5":158.95,"cgc10":333.0,"bgs1":10.0,"bgs1_5":10.0,"bgs2":10.0,"bgs2_5":10.0,"bgs3":10.0,"bgs3_5":10.0,"bgs4":12.87,"bgs4_5":13.2,"bgs5":13.2,"bgs5_5":13.2,"bgs6":13.2,"bgs6_5":15.6,"bgs7":15.6,"bgs7_5":15.6,"bgs8":25.2,"bgs8_5":25.2,"bgs9":70.0,"bgs9_5":120.0,"bgs10":402.91},
+   "market": 30.12,
+   "graded": {"psa1":13.2,"psa2":13.2,"psa3":13.2,"psa4":23.75,"psa5":27.1,"psa6":32.62,"psa7":33.0,"psa8":99.5,"psa9":266.9,"psa10":990.0,"cgc1":8.8,"cgc1_5":8.8,"cgc2":8.8,"cgc2_5":8.8,"cgc3":8.8,"cgc3_5":9.6,"cgc4":10.8,"cgc4_5":10.8,"cgc5":16.24,"cgc5_5":16.24,"cgc6":16.24,"cgc6_5":19.0,"cgc7":20.2,"cgc7_5":20.4,"cgc8":68.42,"cgc8_5":68.42,"cgc9":87.12,"cgc9_5":148.94,"cgc10":288.0,"bgs1":10.0,"bgs1_5":10.0,"bgs2":10.0,"bgs2_5":10.0,"bgs3":10.0,"bgs3_5":10.0,"bgs4":13.5,"bgs4_5":14.22,"bgs5":14.22,"bgs5_5":14.22,"bgs6":14.4,"bgs6_5":22.94,"bgs7":26.4,"bgs7_5":26.4,"bgs8":26.4,"bgs8_5":26.4,"bgs9":70.0,"bgs9_5":120.0,"bgs10":522.41},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42433_in_800x800.jpg",
-   "gradedReal": ["psa3","psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc3","cgc5","cgc5_5","cgc6_5","cgc7","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs3_5","bgs6","bgs7_5","bgs8_5","bgs9","bgs9_5"]
+   "gradedReal": ["psa3","psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc3","cgc3_5","cgc4_5","cgc5","cgc6_5","cgc7","cgc7_5","cgc8","cgc9","cgc9_5","cgc10","bgs3_5","bgs6","bgs8_5","bgs9","bgs9_5"]
   },
   {
    "num": "10/102",
    "name": "Mewtwo",
    "rarity": "Rare",
    "variant": "Holo (Unlimited)",
-   "market": 85.99,
-   "graded": {"psa1":47.0,"psa2":47.0,"psa3":47.0,"psa4":47.0,"psa5":47.0,"psa6":66.0,"psa7":111.05,"psa8":186.5,"psa9":431.26,"psa10":4440.0,"cgc1":12.0,"cgc1_5":12.0,"cgc2":12.0,"cgc2_5":12.0,"cgc3":12.0,"cgc3_5":12.0,"cgc4":18.0,"cgc4_5":22.5,"cgc5":32.0,"cgc5_5":48.0,"cgc6":48.0,"cgc6_5":48.0,"cgc7":52.1,"cgc7_5":79.0,"cgc8":85.2,"cgc8_5":110.0,"cgc9":186.0,"cgc9_5":239.0,"cgc10":924.48,"bgs1":18.0,"bgs1_5":18.0,"bgs2":18.0,"bgs2_5":18.0,"bgs3":18.0,"bgs3_5":18.0,"bgs4":18.0,"bgs4_5":19.51,"bgs5":19.51,"bgs5_5":22.8,"bgs6":27.6,"bgs6_5":39.02,"bgs7":51.8,"bgs7_5":77.38,"bgs8":120.0,"bgs8_5":129.99,"bgs9":337.5,"bgs9_5":479.2,"bgs10":1094.8},
+   "market": 81.74,
+   "graded": {"psa1":37.0,"psa2":37.0,"psa3":46.33,"psa4":46.33,"psa5":52.5,"psa6":73.5,"psa7":95.62,"psa8":189.75,"psa9":369.25,"psa10":3960.0,"cgc1":12.0,"cgc1_5":12.0,"cgc2":12.0,"cgc2_5":12.0,"cgc3":12.0,"cgc3_5":12.0,"cgc4":13.8,"cgc4_5":13.8,"cgc5":18.0,"cgc5_5":38.5,"cgc6":38.5,"cgc6_5":38.5,"cgc7":43.7,"cgc7_5":43.8,"cgc8":94.65,"cgc8_5":104.77,"cgc9":164.25,"cgc9_5":204.17,"cgc10":685.0,"bgs1":18.0,"bgs1_5":18.0,"bgs2":18.0,"bgs2_5":18.0,"bgs3":18.0,"bgs3_5":18.0,"bgs4":18.0,"bgs4_5":19.2,"bgs5":19.2,"bgs5_5":19.2,"bgs6":19.2,"bgs6_5":19.2,"bgs7":55.0,"bgs7_5":55.0,"bgs8":112.5,"bgs8_5":236.25,"bgs9":348.98,"bgs9_5":434.22,"bgs10":1248.23},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42347_in_800x800.jpg",
-   "gradedReal": ["psa5","psa6","psa7","psa8","psa9","psa10","cgc3_5","cgc4","cgc4_5","cgc5","cgc5_5","cgc7","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs4","bgs5_5","bgs6","bgs7","bgs7_5","bgs8","bgs8_5","bgs9"]
+   "gradedReal": ["psa2","psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc3_5","cgc4_5","cgc5","cgc5_5","cgc7","cgc7_5","cgc8","cgc9","cgc9_5","cgc10","bgs4","bgs6_5","bgs7_5","bgs8","bgs8_5","bgs9"]
   },
   {
    "num": "11/102",
    "name": "Nidoking",
    "rarity": "Rare",
    "variant": "Holo (Unlimited)",
-   "market": 41.54,
-   "graded": {"psa1":27.55,"psa2":27.55,"psa3":33.0,"psa4":37.64,"psa5":38.0,"psa6":47.88,"psa7":57.9,"psa8":104.81,"psa9":193.38,"psa10":1820.0,"cgc1":13.2,"cgc1_5":13.2,"cgc2":13.2,"cgc2_5":13.2,"cgc3":13.2,"cgc3_5":13.2,"cgc4":13.2,"cgc4_5":13.2,"cgc5":18.7,"cgc5_5":18.7,"cgc6":20.85,"cgc6_5":20.85,"cgc7":22.55,"cgc7_5":30.0,"cgc8":63.9,"cgc8_5":70.5,"cgc9":92.0,"cgc9_5":150.0,"cgc10":452.0,"bgs1":12.0,"bgs1_5":12.0,"bgs2":12.0,"bgs2_5":12.0,"bgs3":12.0,"bgs3_5":12.0,"bgs4":13.78,"bgs4_5":13.78,"bgs5":15.63,"bgs5_5":17.55,"bgs6":19.7,"bgs6_5":28.8,"bgs7":31.0,"bgs7_5":34.34,"bgs8":43.0,"bgs8_5":48.6,"bgs9":93.72,"bgs9_5":134.5,"bgs10":522.97},
+   "market": 46.43,
+   "graded": {"psa1":25.25,"psa2":25.25,"psa3":25.25,"psa4":25.25,"psa5":35.88,"psa6":54.44,"psa7":60.5,"psa8":90.19,"psa9":182.75,"psa10":1527.5,"cgc1":10.8,"cgc1_5":10.8,"cgc2":10.8,"cgc2_5":10.8,"cgc3":10.8,"cgc3_5":10.8,"cgc4":10.8,"cgc4_5":10.8,"cgc5":10.8,"cgc5_5":10.8,"cgc6":22.75,"cgc6_5":22.75,"cgc7":23.75,"cgc7_5":23.75,"cgc8":52.4,"cgc8_5":68.95,"cgc9":72.25,"cgc9_5":137.5,"cgc10":453.0,"bgs1":12.0,"bgs1_5":12.0,"bgs2":12.0,"bgs2_5":12.0,"bgs3":12.0,"bgs3_5":12.0,"bgs4":14.52,"bgs4_5":14.52,"bgs5":15.44,"bgs5_5":19.02,"bgs6":28.8,"bgs6_5":28.8,"bgs7":30.0,"bgs7_5":56.55,"bgs8":56.55,"bgs8_5":68.5,"bgs9":130.2,"bgs9_5":152.5,"bgs10":615.47},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42351_in_800x800.jpg",
-   "gradedReal": ["psa2","psa3","psa5","psa6","psa7","psa8","psa9","psa10","cgc4","cgc4_5","cgc5_5","cgc6_5","cgc7","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs3_5","bgs6_5","bgs7","bgs8","bgs8_5","bgs9","bgs9_5"]
+   "gradedReal": ["psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc5_5","cgc6","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs3_5","bgs6_5","bgs7","bgs7_5","bgs8_5","bgs9","bgs9_5"]
   },
   {
    "num": "12/102",
    "name": "Ninetales",
    "rarity": "Rare",
    "variant": "Holo (Unlimited)",
-   "market": 35.72,
-   "graded": {"psa1":26.0,"psa2":26.0,"psa3":28.07,"psa4":28.07,"psa5":31.89,"psa6":40.71,"psa7":58.0,"psa8":105.75,"psa9":219.25,"psa10":1590.0,"cgc1":13.2,"cgc1_5":13.2,"cgc2":13.2,"cgc2_5":13.2,"cgc3":13.2,"cgc3_5":14.8,"cgc4":14.8,"cgc4_5":16.65,"cgc5":17.5,"cgc5_5":18.0,"cgc6":20.2,"cgc6_5":20.2,"cgc7":25.0,"cgc7_5":28.2,"cgc8":50.5,"cgc8_5":78.39,"cgc9":122.5,"cgc9_5":158.68,"cgc10":516.48,"bgs1":12.0,"bgs1_5":12.0,"bgs2":12.0,"bgs2_5":12.0,"bgs3":12.0,"bgs3_5":12.0,"bgs4":12.0,"bgs4_5":13.67,"bgs5":13.67,"bgs5_5":15.4,"bgs6":17.4,"bgs6_5":25.0,"bgs7":31.9,"bgs7_5":36.25,"bgs8":42.6,"bgs8_5":60.0,"bgs9":90.8,"bgs9_5":180.0,"bgs10":5000.0},
+   "market": 31.73,
+   "graded": {"psa1":29.5,"psa2":29.5,"psa3":29.5,"psa4":29.5,"psa5":29.5,"psa6":40.0,"psa7":46.5,"psa8":116.47,"psa9":171.75,"psa10":1622.5,"cgc1":10.8,"cgc1_5":10.8,"cgc2":10.8,"cgc2_5":10.8,"cgc3":10.8,"cgc3_5":13.2,"cgc4":13.2,"cgc4_5":13.2,"cgc5":13.2,"cgc5_5":13.2,"cgc6":13.2,"cgc6_5":13.8,"cgc7":24.6,"cgc7_5":24.6,"cgc8":66.62,"cgc8_5":68.0,"cgc9":87.17,"cgc9_5":157.5,"cgc10":520.0,"bgs1":12.0,"bgs1_5":12.0,"bgs2":12.0,"bgs2_5":12.0,"bgs3":12.0,"bgs3_5":12.0,"bgs4":12.0,"bgs4_5":13.33,"bgs5":13.33,"bgs5_5":13.97,"bgs6":20.0,"bgs6_5":25.0,"bgs7":25.2,"bgs7_5":28.8,"bgs8":28.8,"bgs8_5":85.0,"bgs9":150.0,"bgs9_5":340.0,"bgs10":5000.0},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42352_in_800x800.jpg",
-   "gradedReal": ["psa2","psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc2","cgc3","cgc4","cgc5","cgc5_5","cgc6_5","cgc7","cgc7_5","cgc8","cgc8_5","cgc9","cgc10","bgs4","bgs6_5","bgs7","bgs7_5","bgs8","bgs8_5","bgs9","bgs9_5","bgs10"]
+   "gradedReal": ["psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc3","cgc6","cgc6_5","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs4","bgs6","bgs6_5","bgs7","bgs8","bgs8_5","bgs9","bgs9_5","bgs10"]
   },
   {
    "num": "13/102",
    "name": "Poliwrath",
    "rarity": "Rare",
    "variant": "Holo (Unlimited)",
-   "market": 34.63,
-   "graded": {"psa1":25.5,"psa2":25.5,"psa3":27.8,"psa4":27.8,"psa5":36.74,"psa6":38.25,"psa7":66.0,"psa8":95.5,"psa9":200.75,"psa10":1441.61,"cgc1":8.4,"cgc1_5":8.4,"cgc2":8.4,"cgc2_5":8.4,"cgc3":8.4,"cgc3_5":10.2,"cgc4":12.0,"cgc4_5":12.0,"cgc5":15.4,"cgc5_5":18.0,"cgc6":18.0,"cgc6_5":21.25,"cgc7":27.0,"cgc7_5":36.0,"cgc8":62.4,"cgc8_5":71.19,"cgc9":112.9,"cgc9_5":237.0,"cgc10":338.5,"bgs1":10.29,"bgs1_5":10.29,"bgs2":10.29,"bgs2_5":10.29,"bgs3":10.29,"bgs3_5":10.29,"bgs4":10.29,"bgs4_5":10.29,"bgs5":10.8,"bgs5_5":15.6,"bgs6":16.08,"bgs6_5":21.13,"bgs7":25.2,"bgs7_5":25.2,"bgs8":43.7,"bgs8_5":69.39,"bgs9":77.65,"bgs9_5":225.0,"bgs10":578.45},
+   "market": 34.73,
+   "graded": {"psa1":30.63,"psa2":30.63,"psa3":32.49,"psa4":32.49,"psa5":44.6,"psa6":48.0,"psa7":55.99,"psa8":91.09,"psa9":131.25,"psa10":1140.0,"cgc1":9.6,"cgc1_5":9.6,"cgc2":9.6,"cgc2_5":9.6,"cgc3":9.6,"cgc3_5":11.4,"cgc4":11.4,"cgc4_5":11.4,"cgc5":11.4,"cgc5_5":14.4,"cgc6":14.4,"cgc6_5":17.72,"cgc7":24.0,"cgc7_5":24.0,"cgc8":42.9,"cgc8_5":70.0,"cgc9":120.0,"cgc9_5":264.0,"cgc10":450.0,"bgs1":8.62,"bgs1_5":8.62,"bgs2":8.62,"bgs2_5":8.62,"bgs3":8.62,"bgs3_5":8.62,"bgs4":8.62,"bgs4_5":9.22,"bgs5":10.8,"bgs5_5":15.6,"bgs6":25.2,"bgs6_5":25.2,"bgs7":25.2,"bgs7_5":25.2,"bgs8":42.5,"bgs8_5":79.99,"bgs9":88.83,"bgs9_5":225.0,"bgs10":651.77},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42353_in_800x800.jpg",
-   "gradedReal": ["psa2","psa4","psa6","psa7","psa8","psa9","psa10","cgc3","cgc3_5","cgc4_5","cgc5","cgc6","cgc6_5","cgc7","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs5","bgs5_5","bgs7_5","bgs8","bgs8_5","bgs9","bgs9_5"]
+   "gradedReal": ["psa2","psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc3","cgc5","cgc6","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs5","bgs5_5","bgs7_5","bgs8","bgs8_5","bgs9","bgs9_5"]
   },
   {
    "num": "14/102",
    "name": "Raichu",
    "rarity": "Rare",
    "variant": "Holo (Unlimited)",
-   "market": 63.31,
-   "graded": {"psa1":12.0,"psa2":12.0,"psa3":28.0,"psa4":44.5,"psa5":45.88,"psa6":64.37,"psa7":78.0,"psa8":162.5,"psa9":394.3,"psa10":3375.36,"cgc1":12.0,"cgc1_5":12.0,"cgc2":12.0,"cgc2_5":12.0,"cgc3":12.0,"cgc3_5":12.0,"cgc4":19.8,"cgc4_5":19.8,"cgc5":28.3,"cgc5_5":28.3,"cgc6":38.32,"cgc6_5":44.5,"cgc7":48.38,"cgc7_5":48.38,"cgc8":93.0,"cgc8_5":115.0,"cgc9":158.0,"cgc9_5":275.0,"cgc10":849.15,"bgs1":18.98,"bgs1_5":18.98,"bgs2":18.98,"bgs2_5":18.98,"bgs3":18.98,"bgs3_5":23.9,"bgs4":30.13,"bgs4_5":30.59,"bgs5":31.06,"bgs5_5":32.46,"bgs6":32.46,"bgs6_5":32.46,"bgs7":46.76,"bgs7_5":55.6,"bgs8":63.7,"bgs8_5":82.3,"bgs9":82.3,"bgs9_5":241.5,"bgs10":850.23},
+   "market": 71.46,
+   "graded": {"psa1":15.5,"psa2":15.5,"psa3":15.5,"psa4":36.27,"psa5":42.5,"psa6":62.49,"psa7":66.0,"psa8":145.94,"psa9":337.77,"psa10":3131.04,"cgc1":10.8,"cgc1_5":10.8,"cgc2":10.8,"cgc2_5":10.8,"cgc3":10.8,"cgc3_5":10.8,"cgc4":19.99,"cgc4_5":20.4,"cgc5":24.6,"cgc5_5":24.6,"cgc6":25.2,"cgc6_5":34.8,"cgc7":35.72,"cgc7_5":35.8,"cgc8":64.8,"cgc8_5":76.5,"cgc9":125.0,"cgc9_5":212.5,"cgc10":449.0,"bgs1":23.9,"bgs1_5":23.9,"bgs2":23.9,"bgs2_5":23.9,"bgs3":23.9,"bgs3_5":23.9,"bgs4":24.5,"bgs4_5":24.5,"bgs5":24.5,"bgs5_5":24.5,"bgs6":41.0,"bgs6_5":41.0,"bgs7":45.06,"bgs7_5":75.62,"bgs8":75.62,"bgs8_5":89.0,"bgs9":212.5,"bgs9_5":340.93,"bgs10":867.67},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42354_in_800x800.jpg",
-   "gradedReal": ["psa2","psa3","psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc3_5","cgc4_5","cgc5_5","cgc6_5","cgc7","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs3_5","bgs7_5","bgs8","bgs9","bgs9_5"]
+   "gradedReal": ["psa3","psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc3_5","cgc4","cgc4_5","cgc5","cgc6","cgc6_5","cgc7_5","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs3_5","bgs5_5","bgs6_5","bgs7_5","bgs8_5","bgs9"]
   },
   {
    "num": "15/102",
    "name": "Venusaur",
    "rarity": "Rare",
    "variant": "Holo (Unlimited)",
-   "market": 139.06,
-   "graded": {"psa1":49.5,"psa2":49.5,"psa3":55.5,"psa4":69.3,"psa5":92.5,"psa6":126.12,"psa7":195.62,"psa8":312.5,"psa9":620.0,"psa10":4100.0,"cgc1":36.0,"cgc1_5":36.0,"cgc2":36.0,"cgc2_5":37.05,"cgc3":37.05,"cgc3_5":54.87,"cgc4":54.87,"cgc4_5":55.8,"cgc5":56.0,"cgc5_5":56.0,"cgc6":56.0,"cgc6_5":74.0,"cgc7":99.38,"cgc7_5":106.65,"cgc8":179.75,"cgc8_5":184.08,"cgc9":339.0,"cgc9_5":350.84,"cgc10":1308.0,"bgs1":46.27,"bgs1_5":46.27,"bgs2":46.27,"bgs2_5":46.27,"bgs3":46.27,"bgs3_5":46.27,"bgs4":50.37,"bgs4_5":50.37,"bgs5":55.0,"bgs5_5":60.02,"bgs6":60.02,"bgs6_5":69.85,"bgs7":102.21,"bgs7_5":124.2,"bgs8":190.75,"bgs8_5":289.0,"bgs9":398.75,"bgs9_5":1200.0,"bgs10":1987.84},
+   "market": 138.77,
+   "graded": {"psa1":61.62,"psa2":61.62,"psa3":63.55,"psa4":63.55,"psa5":80.88,"psa6":100.0,"psa7":165.0,"psa8":255.0,"psa9":440.27,"psa10":3251.0,"cgc1":28.8,"cgc1_5":28.8,"cgc2":28.8,"cgc2_5":28.8,"cgc3":35.4,"cgc3_5":35.4,"cgc4":35.4,"cgc4_5":35.4,"cgc5":45.0,"cgc5_5":45.0,"cgc6":55.2,"cgc6_5":77.46,"cgc7":127.75,"cgc7_5":127.75,"cgc8":143.25,"cgc8_5":162.5,"cgc9":377.5,"cgc9_5":391.0,"cgc10":1295.0,"bgs1":42.5,"bgs1_5":42.5,"bgs2":42.5,"bgs2_5":42.5,"bgs3":42.5,"bgs3_5":42.5,"bgs4":42.5,"bgs4_5":48.0,"bgs5":55.0,"bgs5_5":61.16,"bgs6":69.85,"bgs6_5":69.85,"bgs7":109.14,"bgs7_5":115.0,"bgs8":166.25,"bgs8_5":310.0,"bgs9":310.0,"bgs9_5":1200.0,"bgs10":1446.07},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42355_in_800x800.jpg",
-   "gradedReal": ["psa2","psa3","psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc2","cgc3","cgc4_5","cgc6","cgc6_5","cgc7","cgc7_5","cgc8","cgc9","cgc10","bgs4","bgs5","bgs6_5","bgs7_5","bgs8","bgs8_5","bgs9","bgs9_5"]
+   "gradedReal": ["psa2","psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc2_5","cgc4_5","cgc5_5","cgc6","cgc7","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs4","bgs4_5","bgs5","bgs6_5","bgs7_5","bgs8","bgs8_5","bgs9","bgs9_5"]
   },
   {
    "num": "16/102",
    "name": "Zapdos",
    "rarity": "Rare",
    "variant": "Holo (Unlimited)",
-   "market": 52.52,
-   "graded": {"psa1":29.49,"psa2":29.49,"psa3":29.49,"psa4":29.49,"psa5":40.33,"psa6":53.98,"psa7":65.01,"psa8":107.9,"psa9":213.38,"psa10":1860.0,"cgc1":9.6,"cgc1_5":9.6,"cgc2":9.6,"cgc2_5":9.6,"cgc3":13.8,"cgc3_5":13.8,"cgc4":13.8,"cgc4_5":14.4,"cgc5":15.7,"cgc5_5":24.0,"cgc6":27.21,"cgc6_5":27.21,"cgc7":30.6,"cgc7_5":36.0,"cgc8":70.47,"cgc8_5":97.5,"cgc9":112.5,"cgc9_5":150.0,"cgc10":423.3,"bgs1":8.06,"bgs1_5":8.06,"bgs2":8.06,"bgs2_5":8.06,"bgs3":8.06,"bgs3_5":8.06,"bgs4":8.06,"bgs4_5":8.21,"bgs5":9.6,"bgs5_5":11.11,"bgs6":12.85,"bgs6_5":25.22,"bgs7":34.63,"bgs7_5":38.4,"bgs8":70.5,"bgs8_5":76.8,"bgs9":101.36,"bgs9_5":159.5,"bgs10":612.53},
+   "market": 55.68,
+   "graded": {"psa1":40.0,"psa2":40.0,"psa3":40.28,"psa4":40.28,"psa5":42.5,"psa6":49.99,"psa7":62.25,"psa8":115.0,"psa9":201.13,"psa10":1545.0,"cgc1":9.6,"cgc1_5":9.6,"cgc2":9.6,"cgc2_5":9.6,"cgc3":15.64,"cgc3_5":15.64,"cgc4":15.64,"cgc4_5":15.64,"cgc5":17.17,"cgc5_5":17.97,"cgc6":18.0,"cgc6_5":18.0,"cgc7":22.2,"cgc7_5":22.2,"cgc8":63.3,"cgc8_5":85.5,"cgc9":93.02,"cgc9_5":150.0,"cgc10":363.5,"bgs1":8.83,"bgs1_5":8.83,"bgs2":8.83,"bgs2_5":8.83,"bgs3":8.83,"bgs3_5":8.83,"bgs4":8.83,"bgs4_5":8.83,"bgs5":9.6,"bgs5_5":10.41,"bgs6":30.52,"bgs6_5":30.73,"bgs7":33.0,"bgs7_5":33.0,"bgs8":50.56,"bgs8_5":76.8,"bgs9":128.5,"bgs9_5":159.5,"bgs10":779.38},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42356_in_800x800.jpg",
-   "gradedReal": ["psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc2_5","cgc4","cgc4_5","cgc5","cgc5_5","cgc7","cgc7_5","cgc8_5","cgc9","cgc9_5","cgc10","bgs5","bgs7_5","bgs8","bgs8_5","bgs9_5"]
+   "gradedReal": ["psa2","psa5","psa6","psa7","psa8","psa9","psa10","cgc2_5","cgc4_5","cgc6_5","cgc7_5","cgc8","cgc8_5","cgc9_5","cgc10","bgs5","bgs7_5","bgs8_5","bgs9","bgs9_5"]
   },
   {
    "num": "17/102",
    "name": "Beedrill",
    "rarity": "Rare",
    "variant": "Normal (Unlimited)",
-   "market": 5.63,
-   "graded": {"psa1":12.75,"psa2":12.75,"psa3":15.21,"psa4":15.21,"psa5":15.21,"psa6":21.73,"psa7":27.53,"psa8":55.5,"psa9":65.65,"psa10":267.5,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":7.04,"cgc7":7.04,"cgc7_5":7.04,"cgc8":10.8,"cgc8_5":14.99,"cgc9":26.12,"cgc9_5":26.12,"cgc10":67.5,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":7.2,"bgs7":9.49,"bgs7_5":11.57,"bgs8":13.2,"bgs8_5":13.2,"bgs9":26.31,"bgs9_5":57.26,"bgs10":152.65},
+   "market": 5.28,
+   "graded": {"psa1":12.75,"psa2":12.75,"psa3":14.78,"psa4":14.78,"psa5":14.78,"psa6":22.5,"psa7":22.5,"psa8":35.56,"psa9":46.39,"psa10":214.31,"cgc1":4.75,"cgc1_5":4.75,"cgc2":4.75,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":7.04,"cgc7":7.04,"cgc7_5":7.04,"cgc8":7.5,"cgc8_5":17.0,"cgc9":31.0,"cgc9_5":31.0,"cgc10":80.5,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.83,"bgs7":10.09,"bgs7_5":10.76,"bgs8":13.2,"bgs8_5":13.2,"bgs9":25.15,"bgs9_5":54.57,"bgs10":172.28},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42357_in_800x800.jpg",
-   "gradedReal": ["psa2","psa6","psa7","psa8","psa9","psa10","cgc2_5","cgc5_5","cgc6","cgc7_5","cgc8","cgc8_5","cgc9","cgc10","bgs8_5"]
+   "gradedReal": ["psa2","psa6","psa9","psa10","cgc2_5","cgc5","cgc5_5","cgc6","cgc7_5","cgc8","cgc8_5","cgc9","cgc10","bgs8_5"]
   },
   {
    "num": "18/102",
    "name": "Dragonair",
    "rarity": "Rare",
    "variant": "Normal (Unlimited)",
-   "market": 19.17,
-   "graded": {"psa1":12.75,"psa2":12.75,"psa3":27.98,"psa4":30.25,"psa5":31.01,"psa6":31.01,"psa7":34.98,"psa8":49.0,"psa9":76.32,"psa10":455.0,"cgc1":6.6,"cgc1_5":6.6,"cgc2":6.6,"cgc2_5":6.6,"cgc3":6.6,"cgc3_5":6.6,"cgc4":6.6,"cgc4_5":6.6,"cgc5":6.6,"cgc5_5":6.6,"cgc6":8.4,"cgc6_5":9.2,"cgc7":9.2,"cgc7_5":12.03,"cgc8":24.0,"cgc8_5":24.0,"cgc9":41.25,"cgc9_5":41.25,"cgc10":174.5,"bgs1":7.0,"bgs1_5":7.0,"bgs2":7.0,"bgs2_5":7.0,"bgs3":7.0,"bgs3_5":7.86,"bgs4":10.36,"bgs4_5":10.36,"bgs5":10.36,"bgs5_5":10.36,"bgs6":10.36,"bgs6_5":10.96,"bgs7":14.52,"bgs7_5":17.31,"bgs8":26.27,"bgs8_5":29.66,"bgs9":42.5,"bgs9_5":86.31,"bgs10":218.58},
+   "market": 18.56,
+   "graded": {"psa1":12.75,"psa2":12.75,"psa3":20.0,"psa4":20.0,"psa5":26.25,"psa6":31.0,"psa7":34.25,"psa8":75.34,"psa9":121.95,"psa10":454.75,"cgc1":7.2,"cgc1_5":7.2,"cgc2":7.2,"cgc2_5":7.2,"cgc3":7.2,"cgc3_5":7.2,"cgc4":7.2,"cgc4_5":7.2,"cgc5":7.2,"cgc5_5":8.4,"cgc6":8.4,"cgc6_5":8.4,"cgc7":8.4,"cgc7_5":8.4,"cgc8":32.95,"cgc8_5":32.95,"cgc9":47.24,"cgc9_5":47.24,"cgc10":127.5,"bgs1":12.43,"bgs1_5":12.43,"bgs2":12.43,"bgs2_5":12.43,"bgs3":12.43,"bgs3_5":12.43,"bgs4":12.43,"bgs4_5":12.99,"bgs5":14.89,"bgs5_5":16.18,"bgs6":16.62,"bgs6_5":16.62,"bgs7":20.53,"bgs7_5":21.37,"bgs8":30.12,"bgs8_5":34.89,"bgs9":48.88,"bgs9_5":116.47,"bgs10":358.18},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42358_in_800x800.jpg",
-   "gradedReal": ["psa2","psa4","psa5","psa8","psa9","psa10","cgc5_5","cgc6","cgc7","cgc7_5","cgc8","cgc9","cgc10","bgs9"]
+   "gradedReal": ["psa2","psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc5","cgc5_5","cgc7_5","cgc8","cgc9","cgc10","bgs9"]
   },
   {
    "num": "19/102",
    "name": "Dugtrio",
    "rarity": "Rare",
    "variant": "Normal (Unlimited)",
-   "market": 13.98,
-   "graded": {"psa1":15.44,"psa2":15.44,"psa3":15.44,"psa4":15.44,"psa5":15.72,"psa6":27.0,"psa7":35.0,"psa8":35.0,"psa9":62.0,"psa10":210.0,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.25,"cgc6":7.2,"cgc6_5":7.2,"cgc7":7.2,"cgc7_5":7.2,"cgc8":13.03,"cgc8_5":13.2,"cgc9":27.25,"cgc9_5":27.25,"cgc10":65.19,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.85,"bgs6_5":7.8,"bgs7":9.6,"bgs7_5":9.6,"bgs8":9.6,"bgs8_5":9.6,"bgs9":9.6,"bgs9_5":52.0,"bgs10":165.74},
+   "market": 10.27,
+   "graded": {"psa1":15.98,"psa2":15.98,"psa3":15.98,"psa4":15.98,"psa5":15.98,"psa6":20.57,"psa7":37.5,"psa8":46.94,"psa9":47.12,"psa10":183.0,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.25,"cgc6":7.26,"cgc6_5":7.58,"cgc7":8.0,"cgc7_5":8.4,"cgc8":8.4,"cgc8_5":8.4,"cgc9":25.49,"cgc9_5":25.49,"cgc10":41.2,"bgs1":6.62,"bgs1_5":6.62,"bgs2":6.62,"bgs2_5":6.62,"bgs3":6.62,"bgs3_5":6.62,"bgs4":6.62,"bgs4_5":6.63,"bgs5":6.82,"bgs5_5":7.8,"bgs6":8.16,"bgs6_5":8.16,"bgs7":9.6,"bgs7_5":9.6,"bgs8":9.6,"bgs8_5":9.6,"bgs9":9.6,"bgs9_5":52.0,"bgs10":214.02},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42359_in_800x800.jpg",
-   "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc5","cgc5_5","cgc7_5","cgc8_5","cgc9","bgs9","bgs9_5"]
+   "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc5","cgc5_5","cgc7","cgc8_5","cgc9","cgc10","bgs9","bgs9_5"]
   },
   {
    "num": "20/102",
    "name": "Electabuzz",
    "rarity": "Rare",
    "variant": "Normal (Unlimited)",
-   "market": 10.66,
-   "graded": {"psa1":12.75,"psa2":12.75,"psa3":15.99,"psa4":15.99,"psa5":18.32,"psa6":27.37,"psa7":27.37,"psa8":29.26,"psa9":56.0,"psa10":261.55,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.6,"cgc5":9.0,"cgc5_5":9.0,"cgc6":10.0,"cgc6_5":10.08,"cgc7":12.4,"cgc7_5":13.2,"cgc8":20.0,"cgc8_5":20.0,"cgc9":26.17,"cgc9_5":30.0,"cgc10":56.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":7.47,"bgs6":8.92,"bgs6_5":8.92,"bgs7":11.95,"bgs7_5":14.4,"bgs8":14.4,"bgs8_5":14.4,"bgs9":14.4,"bgs9_5":57.83,"bgs10":186.82},
+   "market": 10.7,
+   "graded": {"psa1":10.75,"psa2":10.75,"psa3":10.75,"psa4":10.75,"psa5":10.75,"psa6":12.0,"psa7":12.0,"psa8":42.5,"psa9":91.78,"psa10":278.62,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":9.0,"cgc5_5":9.0,"cgc6":9.0,"cgc6_5":9.6,"cgc7":9.6,"cgc7_5":9.6,"cgc8":9.6,"cgc8_5":13.2,"cgc9":28.17,"cgc9_5":28.17,"cgc10":47.0,"bgs1":7.69,"bgs1_5":7.69,"bgs2":7.69,"bgs2_5":7.69,"bgs3":7.69,"bgs3_5":7.69,"bgs4":7.69,"bgs4_5":7.69,"bgs5":7.69,"bgs5_5":8.06,"bgs6":9.41,"bgs6_5":9.41,"bgs7":12.07,"bgs7_5":12.74,"bgs8":28.5,"bgs8_5":28.5,"bgs9":32.6,"bgs9_5":71.23,"bgs10":242.28},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42361_in_800x800.jpg",
-   "gradedReal": ["psa2","psa4","psa5","psa6","psa8","psa9","psa10","cgc3_5","cgc4","cgc4_5","cgc5","cgc6","cgc7_5","cgc8","cgc9","cgc9_5","cgc10","bgs9"]
+   "gradedReal": ["psa5","psa7","psa8","psa9","psa10","cgc3_5","cgc4","cgc4_5","cgc5","cgc6_5","cgc8","cgc8_5","cgc9","cgc10","bgs8"]
   },
   {
    "num": "21/102",
    "name": "Electrode",
    "rarity": "Rare",
    "variant": "Normal (Unlimited)",
-   "market": 9.9,
-   "graded": {"psa1":9.1,"psa2":9.1,"psa3":9.1,"psa4":9.1,"psa5":9.1,"psa6":9.1,"psa7":16.5,"psa8":16.5,"psa9":67.0,"psa10":271.68,"cgc1":4.9,"cgc1_5":4.9,"cgc2":4.9,"cgc2_5":4.9,"cgc3":4.9,"cgc3_5":5.0,"cgc4":5.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":7.2,"cgc6_5":7.2,"cgc7":8.6,"cgc7_5":8.6,"cgc8":10.88,"cgc8_5":10.88,"cgc9":15.6,"cgc9_5":19.18,"cgc10":358.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":8.15,"bgs7_5":10.8,"bgs8":15.21,"bgs8_5":20.4,"bgs9":20.4,"bgs9_5":20.4,"bgs10":151.37},
+   "market": 8.82,
+   "graded": {"psa1":9.1,"psa2":9.1,"psa3":9.1,"psa4":9.1,"psa5":9.1,"psa6":9.1,"psa7":22.94,"psa8":40.0,"psa9":46.0,"psa10":192.0,"cgc1":5.0,"cgc1_5":5.0,"cgc2":5.0,"cgc2_5":5.0,"cgc3":5.0,"cgc3_5":5.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.6,"cgc6_5":6.6,"cgc7":6.6,"cgc7_5":6.6,"cgc8":12.24,"cgc8_5":14.62,"cgc9":15.6,"cgc9_5":25.54,"cgc10":358.0,"bgs1":10.65,"bgs1_5":10.65,"bgs2":10.65,"bgs2_5":10.65,"bgs3":10.65,"bgs3_5":10.65,"bgs4":10.65,"bgs4_5":10.65,"bgs5":10.65,"bgs5_5":10.65,"bgs6":10.65,"bgs6_5":10.65,"bgs7":10.7,"bgs7_5":11.4,"bgs8":15.89,"bgs8_5":20.29,"bgs9":20.4,"bgs9_5":20.4,"bgs10":202.03},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42362_in_800x800.jpg",
-   "gradedReal": ["psa6","psa8","psa9","psa10","cgc3_5","cgc4_5","cgc5","cgc5_5","cgc6_5","cgc7_5","cgc8_5","cgc9","cgc10","bgs7_5","bgs9_5"]
+   "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc3_5","cgc4_5","cgc5","cgc5_5","cgc7_5","cgc8_5","cgc9","cgc10","bgs7_5","bgs9_5"]
   },
   {
    "num": "22/102",
    "name": "Pidgeotto",
    "rarity": "Rare",
    "variant": "Normal (Unlimited)",
-   "market": 9.27,
-   "graded": {"psa1":12.65,"psa2":12.65,"psa3":12.65,"psa4":12.65,"psa5":13.48,"psa6":16.99,"psa7":23.88,"psa8":24.15,"psa9":67.5,"psa10":291.94,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":7.2,"cgc6_5":8.32,"cgc7":9.2,"cgc7_5":9.91,"cgc8":13.13,"cgc8_5":13.83,"cgc9":19.0,"cgc9_5":20.94,"cgc10":84.99,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":8.86,"bgs7_5":10.83,"bgs8":16.19,"bgs8_5":16.8,"bgs9":19.02,"bgs9_5":40.8,"bgs10":148.57},
+   "market": 11.52,
+   "graded": {"psa1":14.95,"psa2":14.95,"psa3":14.95,"psa4":14.95,"psa5":15.7,"psa6":19.93,"psa7":20.5,"psa8":20.5,"psa9":111.11,"psa10":255.44,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.6,"cgc6_5":6.6,"cgc7":7.2,"cgc7_5":7.2,"cgc8":7.2,"cgc8_5":23.98,"cgc9":27.6,"cgc9_5":27.6,"cgc10":98.0,"bgs1":7.53,"bgs1_5":7.53,"bgs2":7.53,"bgs2_5":7.53,"bgs3":7.53,"bgs3_5":7.53,"bgs4":7.53,"bgs4_5":7.84,"bgs5":8.32,"bgs5_5":9.21,"bgs6":9.21,"bgs6_5":9.21,"bgs7":10.57,"bgs7_5":11.73,"bgs8":16.42,"bgs8_5":38.4,"bgs9":38.4,"bgs9_5":40.8,"bgs10":204.57},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42363_in_800x800.jpg",
-   "gradedReal": ["psa7","psa8","psa9","psa10","cgc3","cgc4","cgc5","cgc5_5","cgc6","cgc7","cgc9","cgc10","bgs8_5","bgs9","bgs9_5"]
+   "gradedReal": ["psa8","psa9","psa10","cgc3","cgc4","cgc5","cgc5_5","cgc6_5","cgc7","cgc7_5","cgc8","cgc8_5","cgc9","cgc10","bgs8_5","bgs9_5"]
   },
   {
    "num": "70/102",
    "name": "Clefairy Doll",
    "rarity": "Rare",
    "variant": "Normal (Unlimited)",
-   "market": 8,
-   "graded": {"psa1":12.18,"psa2":12.18,"psa3":12.18,"psa4":12.18,"psa5":12.18,"psa6":12.18,"psa7":22.5,"psa8":49.99,"psa9":60.0,"psa10":540.0,"cgc1":5.0,"cgc1_5":5.0,"cgc2":5.0,"cgc2_5":5.0,"cgc3":5.0,"cgc3_5":5.0,"cgc4":5.0,"cgc4_5":5.0,"cgc5":7.43,"cgc5_5":7.43,"cgc6":7.85,"cgc6_5":7.85,"cgc7":8.4,"cgc7_5":8.4,"cgc8":10.0,"cgc8_5":10.0,"cgc9":12.6,"cgc9_5":65.0,"cgc10":70.4,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.81,"bgs7":9.18,"bgs7_5":10.92,"bgs8":15.66,"bgs8_5":18.75,"bgs9":18.75,"bgs9_5":58.71,"bgs10":183.83},
+   "market": 8.88,
+   "graded": {"psa1":11.61,"psa2":11.61,"psa3":11.61,"psa4":11.61,"psa5":11.61,"psa6":11.61,"psa7":21.5,"psa8":45.86,"psa9":49.2,"psa10":465.0,"cgc1":5.0,"cgc1_5":5.0,"cgc2":5.0,"cgc2_5":5.0,"cgc3":5.0,"cgc3_5":5.0,"cgc4":5.0,"cgc4_5":5.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":7.85,"cgc7":8.4,"cgc7_5":8.4,"cgc8":13.2,"cgc8_5":13.2,"cgc9":13.2,"cgc9_5":50.0,"cgc10":85.51,"bgs1":10.21,"bgs1_5":10.21,"bgs2":10.21,"bgs2_5":10.21,"bgs3":10.21,"bgs3_5":10.21,"bgs4":10.21,"bgs4_5":10.21,"bgs5":10.21,"bgs5_5":10.21,"bgs6":10.21,"bgs6_5":10.21,"bgs7":12.25,"bgs7_5":12.25,"bgs8":17.07,"bgs8_5":20.26,"bgs9":54.99,"bgs9_5":66.87,"bgs10":226.37},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42416_in_800x800.jpg",
-   "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc4_5","cgc6_5","cgc7_5","cgc8_5","cgc9","cgc9_5","bgs9"]
+   "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc4_5","cgc6","cgc6_5","cgc7_5","cgc9","cgc9_5","bgs9"]
   },
   {
    "num": "71/102",
    "name": "Computer Search",
    "rarity": "Rare",
    "variant": "Normal (Unlimited)",
-   "market": 3.41,
-   "graded": {"psa1":6.0,"psa2":6.0,"psa3":6.0,"psa4":6.38,"psa5":6.38,"psa6":12.65,"psa7":20.51,"psa8":22.13,"psa9":59.34,"psa10":109.53,"cgc1":4.35,"cgc1_5":4.35,"cgc2":4.35,"cgc2_5":4.35,"cgc3":4.35,"cgc3_5":4.35,"cgc4":4.35,"cgc4_5":4.4,"cgc5":6.32,"cgc5_5":7.0,"cgc6":7.41,"cgc6_5":7.6,"cgc7":9.0,"cgc7_5":10.23,"cgc8":15.0,"cgc8_5":15.0,"cgc9":15.0,"cgc9_5":17.2,"cgc10":21.8,"bgs1":6.0,"bgs1_5":6.0,"bgs2":6.0,"bgs2_5":6.0,"bgs3":6.0,"bgs3_5":6.0,"bgs4":6.0,"bgs4_5":6.0,"bgs5":6.0,"bgs5_5":6.0,"bgs6":6.0,"bgs6_5":6.0,"bgs7":6.0,"bgs7_5":8.64,"bgs8":11.38,"bgs8_5":14.31,"bgs9":16.4,"bgs9_5":30.25,"bgs10":96.66},
+   "market": 3.83,
+   "graded": {"psa1":6.0,"psa2":6.0,"psa3":6.0,"psa4":8.49,"psa5":8.49,"psa6":12.3,"psa7":15.08,"psa8":21.48,"psa9":44.99,"psa10":100.6,"cgc1":3.73,"cgc1_5":3.73,"cgc2":3.73,"cgc2_5":3.73,"cgc3":3.73,"cgc3_5":3.73,"cgc4":3.73,"cgc4_5":3.88,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":8.7,"cgc8_5":10.4,"cgc9":16.15,"cgc9_5":20.0,"cgc10":21.0,"bgs1":6.0,"bgs1_5":6.0,"bgs2":6.0,"bgs2_5":6.0,"bgs3":6.0,"bgs3_5":6.0,"bgs4":6.0,"bgs4_5":6.0,"bgs5":6.0,"bgs5_5":6.0,"bgs6":6.0,"bgs6_5":6.0,"bgs7":6.0,"bgs7_5":7.65,"bgs8":10.5,"bgs8_5":13.77,"bgs9":16.4,"bgs9_5":30.31,"bgs10":93.21},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42417_in_800x800.jpg",
-   "gradedReal": ["psa3","psa5","psa7","psa8","psa9","psa10","cgc5_5","cgc6_5","cgc7","cgc8","cgc9_5","cgc10","bgs7","bgs9"]
+   "gradedReal": ["psa3","psa5","psa8","psa9","psa10","cgc5","cgc6_5","cgc7_5","cgc8","cgc9","cgc9_5","cgc10","bgs7","bgs9"]
   },
   {
    "num": "72/102",
    "name": "Devolution Spray",
    "rarity": "Rare",
    "variant": "Normal (Unlimited)",
-   "market": 8.59,
-   "graded": {"psa1":11.22,"psa2":11.22,"psa3":11.22,"psa4":11.22,"psa5":15.0,"psa6":15.0,"psa7":15.89,"psa8":27.25,"psa9":76.81,"psa10":357.43,"cgc1":0.99,"cgc1_5":0.99,"cgc2":0.99,"cgc2_5":0.99,"cgc3":0.99,"cgc3_5":0.99,"cgc4":0.99,"cgc4_5":0.99,"cgc5":0.99,"cgc5_5":0.99,"cgc6":0.99,"cgc6_5":0.99,"cgc7":6.0,"cgc7_5":6.0,"cgc8":8.4,"cgc8_5":10.21,"cgc9":18.09,"cgc9_5":18.09,"cgc10":168.97,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":7.22,"bgs7_5":7.57,"bgs8":9.6,"bgs8_5":9.6,"bgs9":9.6,"bgs9_5":45.79,"bgs10":135.89},
+   "market": 6.08,
+   "graded": {"psa1":14.6,"psa2":14.6,"psa3":14.6,"psa4":14.6,"psa5":15.0,"psa6":15.0,"psa7":40.2,"psa8":46.62,"psa9":72.83,"psa10":346.25,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":7.2,"cgc8_5":12.0,"cgc9":18.09,"cgc9_5":23.3,"cgc10":168.97,"bgs1":7.54,"bgs1_5":7.54,"bgs2":7.54,"bgs2_5":7.54,"bgs3":7.54,"bgs3_5":7.54,"bgs4":7.54,"bgs4_5":7.73,"bgs5":8.09,"bgs5_5":8.09,"bgs6":8.09,"bgs6_5":8.09,"bgs7":11.76,"bgs7_5":11.99,"bgs8":16.97,"bgs8_5":24.0,"bgs9":27.28,"bgs9_5":66.62,"bgs10":207.19},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42418_in_800x800.jpg",
-   "gradedReal": ["psa5","psa6","psa8","psa9","psa10","cgc6_5","cgc7_5","cgc8","cgc9","cgc10","bgs9"]
+   "gradedReal": ["psa5","psa6","psa7","psa8","psa9","psa10","cgc5","cgc5_5","cgc6_5","cgc7_5","cgc8","cgc8_5","cgc9","cgc10","bgs8_5"]
   },
   {
    "num": "73/102",
    "name": "Impostor Professor Oak",
    "rarity": "Rare",
    "variant": "Normal (Unlimited)",
-   "market": 7.4,
-   "graded": {"psa1":7.5,"psa2":7.5,"psa3":7.5,"psa4":7.5,"psa5":7.5,"psa6":7.8,"psa7":7.8,"psa8":15.6,"psa9":15.6,"psa10":344.0,"cgc1":3.68,"cgc1_5":3.68,"cgc2":3.68,"cgc2_5":3.68,"cgc3":3.68,"cgc3_5":3.68,"cgc4":3.68,"cgc4_5":4.0,"cgc5":4.0,"cgc5_5":4.0,"cgc6":4.0,"cgc6_5":4.0,"cgc7":6.17,"cgc7_5":6.17,"cgc8":8.4,"cgc8_5":10.82,"cgc9":25.9,"cgc9_5":25.9,"cgc10":28.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":10.7,"bgs8_5":13.38,"bgs9":15.48,"bgs9_5":37.52,"bgs10":105.62},
+   "market": 8.05,
+   "graded": {"psa1":13.75,"psa2":13.75,"psa3":13.75,"psa4":18.15,"psa5":18.15,"psa6":24.88,"psa7":26.1,"psa8":73.22,"psa9":122.12,"psa10":344.0,"cgc1":5.5,"cgc1_5":5.5,"cgc2":5.5,"cgc2_5":5.5,"cgc3":5.5,"cgc3_5":5.5,"cgc4":5.5,"cgc4_5":5.5,"cgc5":5.5,"cgc5_5":5.5,"cgc6":5.5,"cgc6_5":5.5,"cgc7":8.4,"cgc7_5":8.4,"cgc8":8.4,"cgc8_5":8.4,"cgc9":34.99,"cgc9_5":34.99,"cgc10":76.61,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":7.89,"bgs6":9.59,"bgs6_5":10.61,"bgs7":14.56,"bgs7_5":14.56,"bgs8":21.86,"bgs8_5":29.29,"bgs9":35.76,"bgs9_5":95.84,"bgs10":290.08},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/86271_in_800x800.jpg",
-   "gradedReal": ["psa5","psa7","psa9","psa10","cgc6_5","cgc8","cgc8_5","cgc9","cgc10"]
+   "gradedReal": ["psa3","psa6","psa8","psa9","psa10","cgc6_5","cgc8_5","cgc9"]
   },
   {
    "num": "74/102",
    "name": "Item Finder",
    "rarity": "Rare",
    "variant": "Normal (Unlimited)",
-   "market": 8.24,
-   "graded": {"psa1":10.0,"psa2":10.0,"psa3":10.0,"psa4":10.0,"psa5":10.0,"psa6":13.46,"psa7":14.5,"psa8":14.5,"psa9":93.5,"psa10":173.81,"cgc1":4.05,"cgc1_5":4.05,"cgc2":4.05,"cgc2_5":4.05,"cgc3":4.05,"cgc3_5":4.05,"cgc4":4.05,"cgc4_5":5.03,"cgc5":5.31,"cgc5_5":5.54,"cgc6":5.88,"cgc6_5":6.5,"cgc7":6.93,"cgc7_5":6.93,"cgc8":8.4,"cgc8_5":8.4,"cgc9":9.6,"cgc9_5":15.5,"cgc10":21.6,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.62,"bgs8":11.13,"bgs8_5":12.0,"bgs9":12.0,"bgs9_5":25.2,"bgs10":115.5},
+   "market": 8.34,
+   "graded": {"psa1":11.78,"psa2":11.78,"psa3":11.78,"psa4":11.78,"psa5":11.78,"psa6":14.0,"psa7":14.0,"psa8":14.5,"psa9":75.09,"psa10":170.25,"cgc1":3.5,"cgc1_5":3.5,"cgc2":3.5,"cgc2_5":3.5,"cgc3":3.5,"cgc3_5":3.5,"cgc4":3.5,"cgc4_5":3.5,"cgc5":5.25,"cgc5_5":5.56,"cgc6":5.75,"cgc6_5":5.77,"cgc7":5.87,"cgc7_5":5.87,"cgc8":6.0,"cgc8_5":6.0,"cgc9":9.6,"cgc9_5":11.5,"cgc10":35.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":7.02,"bgs7_5":7.07,"bgs8":10.14,"bgs8_5":12.0,"bgs9":12.0,"bgs9_5":55.1,"bgs10":150.64},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42420_in_800x800.jpg",
-   "gradedReal": ["psa8","psa9","psa10","cgc6","cgc6_5","cgc8_5","cgc9","cgc9_5","cgc10","bgs9","bgs9_5"]
+   "gradedReal": ["psa6","psa8","psa9","psa10","cgc4_5","cgc6","cgc7_5","cgc8_5","cgc9","cgc9_5","cgc10","bgs9","bgs9_5"]
   },
   {
    "num": "75/102",
    "name": "Lass",
    "rarity": "Rare",
    "variant": "Normal (Unlimited)",
-   "market": 3.63,
-   "graded": {"psa1":6.5,"psa2":6.5,"psa3":6.5,"psa4":6.5,"psa5":11.74,"psa6":15.38,"psa7":28.85,"psa8":37.87,"psa9":41.65,"psa10":165.0,"cgc1":4.36,"cgc1_5":4.36,"cgc2":4.36,"cgc2_5":4.36,"cgc3":4.36,"cgc3_5":4.36,"cgc4":4.36,"cgc4_5":4.49,"cgc5":5.92,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.6,"cgc7":6.6,"cgc7_5":6.6,"cgc8":6.6,"cgc8_5":6.6,"cgc9":8.4,"cgc9_5":10.8,"cgc10":25.2,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":8.36,"bgs8":10.92,"bgs8_5":13.81,"bgs9":19.25,"bgs9_5":26.41,"bgs10":97.43},
+   "market": 2.85,
+   "graded": {"psa1":6.5,"psa2":6.5,"psa3":6.5,"psa4":6.5,"psa5":19.5,"psa6":20.4,"psa7":28.85,"psa8":55.47,"psa9":57.62,"psa10":127.49,"cgc1":5.51,"cgc1_5":5.51,"cgc2":5.51,"cgc2_5":5.51,"cgc3":5.51,"cgc3_5":5.51,"cgc4":5.51,"cgc4_5":5.51,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":7.2,"cgc7_5":9.0,"cgc8":10.2,"cgc8_5":10.2,"cgc9":10.2,"cgc9_5":13.2,"cgc10":25.2,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.67,"bgs7":10.33,"bgs7_5":10.33,"bgs8":14.28,"bgs8_5":17.71,"bgs9":20.42,"bgs9_5":33.05,"bgs10":116.14},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42421_in_800x800.jpg",
-   "gradedReal": ["psa4","psa6","psa7","psa8","psa9","psa10","cgc6","cgc6_5","cgc8_5","cgc9","cgc9_5","cgc10"]
+   "gradedReal": ["psa4","psa5","psa6","psa7","psa8","psa9","psa10","cgc6","cgc6_5","cgc7","cgc7_5","cgc9","cgc9_5","cgc10"]
   },
   {
    "num": "76/102",
    "name": "Pokémon Breeder",
    "rarity": "Rare",
    "variant": "Normal (Unlimited)",
-   "market": 7.22,
-   "graded": {"psa1":11.01,"psa2":11.01,"psa3":11.01,"psa4":11.01,"psa5":11.26,"psa6":18.6,"psa7":18.6,"psa8":19.2,"psa9":19.2,"psa10":252.41,"cgc1":4.48,"cgc1_5":4.48,"cgc2":4.48,"cgc2_5":4.48,"cgc3":4.48,"cgc3_5":4.48,"cgc4":4.48,"cgc4_5":4.77,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":8.0,"cgc7":8.0,"cgc7_5":8.0,"cgc8":9.49,"cgc8_5":9.6,"cgc9":13.8,"cgc9_5":14.81,"cgc10":29.4,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.92,"bgs7_5":8.42,"bgs8":12.37,"bgs8_5":16.27,"bgs9":20.0,"bgs9_5":38.0,"bgs10":125.29},
+   "market": 9.34,
+   "graded": {"psa1":10.84,"psa2":10.84,"psa3":10.84,"psa4":10.84,"psa5":10.84,"psa6":10.84,"psa7":16.0,"psa8":49.87,"psa9":105.97,"psa10":280.5,"cgc1":6.37,"cgc1_5":6.37,"cgc2":6.37,"cgc2_5":6.37,"cgc3":6.37,"cgc3_5":6.37,"cgc4":6.37,"cgc4_5":6.5,"cgc5":7.06,"cgc5_5":7.2,"cgc6":7.2,"cgc6_5":7.2,"cgc7":8.0,"cgc7_5":8.0,"cgc8":8.0,"cgc8_5":8.0,"cgc9":13.2,"cgc9_5":24.2,"cgc10":29.4,"bgs1":11.12,"bgs1_5":11.12,"bgs2":11.12,"bgs2_5":11.12,"bgs3":11.12,"bgs3_5":11.12,"bgs4":11.12,"bgs4_5":11.12,"bgs5":11.12,"bgs5_5":11.12,"bgs6":11.12,"bgs6_5":11.12,"bgs7":11.12,"bgs7_5":11.12,"bgs8":14.47,"bgs8_5":19.78,"bgs9":20.0,"bgs9_5":59.5,"bgs10":215.29},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42422_in_800x800.jpg",
-   "gradedReal": ["psa6","psa9","psa10","cgc5","cgc6","cgc6_5","cgc8_5","cgc9","cgc10","bgs9"]
+   "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc4_5","cgc6_5","cgc8_5","cgc9","cgc9_5","cgc10","bgs9"]
   },
   {
    "num": "77/102",
    "name": "Pokémon Trader",
    "rarity": "Rare",
    "variant": "Normal (Unlimited)",
-   "market": 5.28,
-   "graded": {"psa1":9.94,"psa2":9.94,"psa3":9.94,"psa4":9.94,"psa5":11.3,"psa6":13.86,"psa7":16.06,"psa8":25.5,"psa9":44.41,"psa10":292.33,"cgc1":3.64,"cgc1_5":3.64,"cgc2":3.64,"cgc2_5":3.64,"cgc3":3.64,"cgc3_5":3.64,"cgc4":3.67,"cgc4_5":4.66,"cgc5":7.0,"cgc5_5":7.0,"cgc6":7.0,"cgc6_5":7.0,"cgc7":7.8,"cgc7_5":7.8,"cgc8":7.8,"cgc8_5":9.84,"cgc9":11.4,"cgc9_5":15.45,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":7.3,"bgs8":11.0,"bgs8_5":18.0,"bgs9":20.82,"bgs9_5":42.55,"bgs10":120.33},
+   "market": 6.1,
+   "graded": {"psa1":12.95,"psa2":12.95,"psa3":12.95,"psa4":12.95,"psa5":13.25,"psa6":14.0,"psa7":14.2,"psa8":26.0,"psa9":64.75,"psa10":390.0,"cgc1":5.25,"cgc1_5":5.25,"cgc2":5.25,"cgc2_5":5.25,"cgc3":5.25,"cgc3_5":5.25,"cgc4":5.25,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":7.98,"cgc8":10.1,"cgc8_5":10.8,"cgc9":12.0,"cgc9_5":16.8,"cgc10":49.0,"bgs1":9.02,"bgs1_5":9.02,"bgs2":9.02,"bgs2_5":9.02,"bgs3":9.02,"bgs3_5":9.02,"bgs4":9.02,"bgs4_5":9.02,"bgs5":9.02,"bgs5_5":9.02,"bgs6":9.02,"bgs6_5":9.02,"bgs7":9.14,"bgs7_5":9.64,"bgs8":13.8,"bgs8_5":43.99,"bgs9":43.99,"bgs9_5":53.08,"bgs10":191.58},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/108648_in_800x800.jpg",
-   "gradedReal": ["psa9","psa10","cgc5","cgc8","cgc9","cgc10","bgs8_5"]
+   "gradedReal": ["psa6","psa7","psa8","psa9","psa10","cgc4_5","cgc6","cgc7","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs8_5"]
   },
   {
    "num": "78/102",
    "name": "Scoop Up",
    "rarity": "Rare",
    "variant": "Normal (Unlimited)",
-   "market": 9.81,
-   "graded": {"psa1":10.2,"psa2":10.2,"psa3":10.2,"psa4":10.2,"psa5":10.5,"psa6":10.5,"psa7":10.8,"psa8":52.49,"psa9":66.5,"psa10":148.75,"cgc1":4.91,"cgc1_5":4.91,"cgc2":4.91,"cgc2_5":4.91,"cgc3":4.91,"cgc3_5":4.91,"cgc4":4.91,"cgc4_5":5.4,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":7.64,"cgc8":8.25,"cgc8_5":8.25,"cgc9":9.6,"cgc9_5":12.0,"cgc10":100.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":7.41,"bgs7_5":8.69,"bgs8":12.0,"bgs8_5":12.0,"bgs9":12.0,"bgs9_5":37.44,"bgs10":116.63},
+   "market": 9.67,
+   "graded": {"psa1":10.2,"psa2":10.2,"psa3":10.2,"psa4":10.2,"psa5":11.97,"psa6":11.97,"psa7":15.84,"psa8":59.99,"psa9":74.5,"psa10":203.08,"cgc1":6.0,"cgc1_5":6.0,"cgc2":6.0,"cgc2_5":6.0,"cgc3":6.0,"cgc3_5":6.0,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":6.0,"cgc8_5":6.0,"cgc9":12.0,"cgc9_5":17.4,"cgc10":59.0,"bgs1":10.41,"bgs1_5":10.41,"bgs2":10.41,"bgs2_5":10.41,"bgs3":10.41,"bgs3_5":10.41,"bgs4":10.41,"bgs4_5":10.41,"bgs5":10.41,"bgs5_5":10.41,"bgs6":10.41,"bgs6_5":10.41,"bgs7":10.41,"bgs7_5":10.41,"bgs8":12.0,"bgs8_5":12.0,"bgs9":12.0,"bgs9_5":49.7,"bgs10":171.51},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42423_in_800x800.jpg",
-   "gradedReal": ["psa4","psa6","psa7","psa8","psa9","psa10","cgc5","cgc5_5","cgc6","cgc7","cgc8_5","cgc9","cgc9_5","cgc10","bgs9"]
+   "gradedReal": ["psa4","psa6","psa8","psa9","psa10","cgc5","cgc5_5","cgc6","cgc7","cgc8_5","cgc9","cgc9_5","cgc10","bgs9"]
   },
   {
    "num": "79/102",
    "name": "Super Energy Removal",
    "rarity": "Rare",
    "variant": "Normal (Unlimited)",
-   "market": 3.8,
-   "graded": {"psa1":6.0,"psa2":6.0,"psa3":9.86,"psa4":9.86,"psa5":11.8,"psa6":12.84,"psa7":13.17,"psa8":52.41,"psa9":62.5,"psa10":123.75,"cgc1":4.28,"cgc1_5":4.28,"cgc2":4.28,"cgc2_5":4.28,"cgc3":4.28,"cgc3_5":4.28,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.5,"cgc5_5":6.5,"cgc6":7.83,"cgc6_5":7.83,"cgc7":8.04,"cgc7_5":8.04,"cgc8":9.5,"cgc8_5":11.4,"cgc9":11.4,"cgc9_5":16.45,"cgc10":20.4,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.98,"bgs7_5":8.73,"bgs8":11.76,"bgs8_5":14.37,"bgs9":14.4,"bgs9_5":30.37,"bgs10":96.49},
+   "market": 3.57,
+   "graded": {"psa1":6.0,"psa2":6.0,"psa3":10.06,"psa4":10.25,"psa5":12.63,"psa6":14.0,"psa7":27.66,"psa8":54.5,"psa9":59.99,"psa10":122.1,"cgc1":5.7,"cgc1_5":5.7,"cgc2":5.7,"cgc2_5":5.7,"cgc3":5.7,"cgc3_5":5.7,"cgc4":6.0,"cgc4_5":6.0,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.0,"cgc7_5":6.0,"cgc8":6.0,"cgc8_5":7.2,"cgc9":12.0,"cgc9_5":17.17,"cgc10":75.98,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":9.14,"bgs7_5":9.14,"bgs8":13.22,"bgs8_5":14.4,"bgs9":14.4,"bgs9_5":35.54,"bgs10":113.15},
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/42424_in_800x800.jpg",
-   "gradedReal": ["psa2","psa7","psa8","psa9","psa10","cgc4","cgc4_5","cgc5_5","cgc7_5","cgc8","cgc9","cgc10","bgs9"]
+   "gradedReal": ["psa2","psa6","psa7","psa8","psa9","psa10","cgc4","cgc4_5","cgc5_5","cgc6_5","cgc7_5","cgc8","cgc8_5","cgc9","cgc10","bgs9"]
   }
  ]
 }

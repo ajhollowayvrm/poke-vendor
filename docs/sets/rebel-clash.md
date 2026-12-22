@@ -121,9 +121,9 @@ TCGplayer group `2626`: 26 products.
 | 214232 | Legends of Galar Tin [Set of 2] | Tin | 10 | Research | 10 unknown set | Partial | — | 2020 Q2 (set) | Yes |
 | 279259 | Legends of Galar Tin [Set of 2] (International Version) | Tin | 8 | Description | — | Unknown | — | 2020 Q2 (set) | No |
 | 214230 | Legends of Galar Tin [Zacian V] | Tin | 5 | Research | 5 unknown set | Partial | — | 2020 Q2 | Yes |
-| 279257 | Legends of Galar Tin [Zacian V] (International Version) | Tin | 4 | Research | 4 unknown set | Partial | — | 2020 Q2 (set) | No |
+| 279257 | Legends of Galar Tin [Zacian V] (International Version) | Tin | 4 | Research | 4 unknown set | Partial | — | 2020 Q2 (set) | Yes |
 | 214231 | Legends of Galar Tin [Zamazenta V] | Tin | 5 | Research | 5 unknown set | Partial | — | 2020 Q2 | Yes |
-| 279258 | Legends of Galar Tin [Zamazenta V] (International Version) | Tin | 4 | Research | 4 unknown set | Partial | — | 2020 Q2 (set) | No |
+| 279258 | Legends of Galar Tin [Zamazenta V] (International Version) | Tin | 4 | Research | 4 unknown set | Partial | — | 2020 Q2 (set) | Yes |
 <!-- product-catalog:end -->
 
 ## Card list

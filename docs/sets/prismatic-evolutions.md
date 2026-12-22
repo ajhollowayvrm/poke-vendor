@@ -268,7 +268,7 @@ Every physical sealed product that the TCGplayer catalog (TCGCSV) lists for this
 - **Release** is the quarter from the TCGplayer release date. "(set)" means the quarter of the set's release date.
 - **PPT price** is Yes when PokemonPriceTracker has a price. Prices are in `tools/ppt/cache/sealed/`, not in the docs.
 
-TCGplayer group `23821`: 43 products.
+TCGplayer group `23821`: 41 products.
 
 | TCGplayer ID | Product | Kind | Packs | Packs from | Pack mix | Mix confidence | Holds | Release | PPT price |
 |---|---|---|---|---|---|---|---|---|---|
@@ -277,13 +277,11 @@ TCGplayer group `23821`: 43 products.
 | 678555 | Prismatic Evolutions Booster Bundle + Surprise Box Bundle (Sam's Club) | Booster bundle | 10 | Research | 10 Prismatic Evolutions | Exact | — | 2025 Q1 (set) | Yes |
 | 593294 | Prismatic Evolutions Booster Pack | Booster pack | 1 | Kind default | 1 Prismatic Evolutions | Product set | — | 2025 Q1 | Yes |
 | 617823 | Prismatic Evolutions Booster Pack Art Bundle [Set of 4] | Booster pack | 4 | Name | 4 Prismatic Evolutions | Product set | — | 2025 Q1 (set) | Yes |
-| 617807 | Prismatic Evolutions Sleeved Booster Pack Art Bundle [Set of 4] | Booster pack | 4 | Name | 4 Prismatic Evolutions | Product set | — | 2025 Q1 (set) | No |
-| 635011 | Prismatic Evolution Booster Bundle Display Case | Case or display | — | — | — | — | 10 booster bundles | 2025 Q1 (set) | Yes |
 | 598488 | Prismatic Evolutions  Binder Collection Case | Case or display | — | — | — | — | Unknown number of collections | 2025 Q1 (set) | Yes |
 | 620024 | Prismatic Evolutions 2-Pack Blister Case | Case or display | — | — | — | — | 24 blisters | 2025 Q1 (set) | Yes |
 | 629828 | Prismatic Evolutions Accessory Pouch Special Collection Case | Case or display | — | — | — | — | Unknown number of collections | 2025 Q1 (set) | Yes |
-| 615027 | Prismatic Evolutions Booster Bundle Case | Case or display | — | — | — | — | 25 booster bundles | 2025 Q1 | Yes |
 | 610317 | Prismatic Evolutions Booster Bundle Display | Case or display | — | — | — | — | 10 booster bundles | 2025 Q1 (set) | Yes |
+| 615027 | Prismatic Evolutions Booster Bundle Display Case | Case or display | — | — | — | — | 6 booster bundles | 2025 Q1 (set) | Yes |
 | 598487 | Prismatic Evolutions Elite Trainer Box Case | Case or display | — | — | — | — | Unknown number of elite trainer boxes | 2025 Q1 (set) | Yes |
 | 670608 | Prismatic Evolutions Elite Trainer Box Case (Dollar General Exclusive) | Case or display | — | — | — | — | Unknown number of elite trainer boxes | 2025 Q1 (set) | No |
 | 593463 | Prismatic Evolutions Mini Tin Display | Case or display | — | — | — | — | Unknown number of mini tins | 2025 Q1 (set) | Yes |

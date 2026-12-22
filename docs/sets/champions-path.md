@@ -109,7 +109,7 @@ TCGplayer group `2685`: 17 products.
 | 218789 | Champion's Path Booster Pack | Booster pack | 1 | Kind default | 1 Champion's Path | Product set | — | 2020 Q3 | Yes |
 | 265318 | Champion's Path Booster Pack Art Bundle [Set of 4] | Booster pack | 4 | Name | 4 Champion's Path | Product set | — | 2020 Q3 (set) | Yes |
 | 247385 | Champion's Path Elite Trainer Box Case | Case or display | — | — | — | — | 10 elite trainer boxes | 2020 Q3 (set) | Yes |
-| 218852 | Champion's Path Pin Collection Display: Ballonlea, Spikemuth, & Hammerlocke Gyms | Case or display | — | — | — | — | Unknown number of collections | 2020 Q4 | Yes |
+| 218852 | Champion's Path Pin Collection Display: Ballonlea, Spikemuth, & Hammerlocke Gyms | Case or display | — | — | — | — | Unknown number of collections | 2020 Q3 (set) | Yes |
 | 218792 | Champion's Path Pin Collection Display: Turffield, Hulbury, & Motostoke Gyms | Case or display | — | — | — | — | Unknown number of collections | 2020 Q3 | Yes |
 | 218806 | Champion's Path Collection [Dubwool V] | Collection | 4 | Description | 4 Champion's Path | Exact | — | 2020 Q3 | Yes |
 | 218804 | Champion's Path Collection [Hatterene V] | Collection | 4 | Description | 4 Champion's Path | Exact | — | 2020 Q4 | Yes |

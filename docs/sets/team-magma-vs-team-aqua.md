@@ -145,7 +145,7 @@ TCGplayer group `1377`: 2 products.
 | TCGplayer ID | Product | Kind | Packs | Packs from | Pack mix | Mix confidence | Holds | Release | PPT price |
 |---|---|---|---|---|---|---|---|---|---|
 | 98551 | Team Magma vs Team Aqua Booster Box | Booster box | 36 | Kind default | 36 EX Team Magma vs Team Aqua | Product set | — | 2004 Q1 (set) | No |
-| 98550 | Team Magma vs Team Aqua Booster Pack | Booster pack | 1 | Kind default | 1 EX Team Magma vs Team Aqua | Product set | — | 2004 Q1 (set) | No |
+| 98550 | Team Magma vs Team Aqua Booster Pack | Booster pack | 1 | Kind default | 1 EX Team Magma vs Team Aqua | Product set | — | 2004 Q1 (set) | Yes |
 <!-- product-catalog:end -->
 
 ## Card list

@@ -141,7 +141,7 @@ Every physical sealed product that the TCGplayer catalog (TCGCSV) lists for this
 - **Release** is the quarter from the TCGplayer release date. "(set)" means the quarter of the set's release date.
 - **PPT price** is Yes when PokemonPriceTracker has a price. Prices are in `tools/ppt/cache/sealed/`, not in the docs.
 
-TCGplayer group `23228`: 24 products.
+TCGplayer group `23228`: 26 products.
 
 | TCGplayer ID | Product | Kind | Packs | Packs from | Pack mix | Mix confidence | Holds | Release | PPT price |
 |---|---|---|---|---|---|---|---|---|---|
@@ -155,9 +155,11 @@ TCGplayer group `23228`: 24 products.
 | 512047 | Obsidian Flames Single Pack Blister [Paldean Wooper] | Blister | 1 | Description | 1 Obsidian Flames | Exact | — | 2023 Q3 (set) | Yes |
 | 501262 | Obsidian Flames Single Pack Blister [Pawmi] | Blister | 1 | Description | 1 Obsidian Flames | Exact | — | 2023 Q3 (set) | Yes |
 | 501257 | Obsidian Flames Booster Box | Booster box | 36 | Description | 36 Obsidian Flames | Exact | — | 2023 Q3 (set) | Yes |
+| 734560 | Obsidian Flames Half Booster Box | Booster box | 18 | Description | 18 Obsidian Flames | Product set | — | 2023 Q3 (set) | No |
 | 501263 | Obsidian Flames Booster Bundle | Booster bundle | 6 | Description | 6 Obsidian Flames | Exact | — | 2023 Q3 | Yes |
 | 501256 | Obsidian Flames Booster Pack | Booster pack | 1 | Kind default | 1 Obsidian Flames | Product set | — | 2023 Q3 | Yes |
 | 515079 | Obsidian Flames Booster Pack Art Bundle [Set of 4] | Booster pack | 4 | Name | 4 Obsidian Flames | Product set | — | 2023 Q3 (set) | Yes |
+| 734558 | Obsidian Flames Fun Pack | Booster pack | 1 | Kind default | 1 Obsidian Flames | Product set | — | 2023 Q3 (set) | Yes |
 | 534087 | Obsidian Flames Sleeved Booster Pack | Booster pack | 1 | Kind default | 1 Obsidian Flames | Product set | — | 2023 Q3 (set) | Yes |
 | 513422 | Obsidian Flames Sleeved Booster Pack Art Bundle [Set of 4] | Booster pack | 4 | Name | 4 Obsidian Flames | Product set | — | 2023 Q3 (set) | Yes |
 | 501268 | Obsidian Flames Build & Battle Box | Build & Battle | 4 | Description | 4 Obsidian Flames | Exact | — | 2023 Q3 (set) | Yes |
@@ -168,7 +170,7 @@ TCGplayer group `23228`: 24 products.
 | 618341 | Obsidian Flames Pokemon Center Elite Trainer Box Case (Exclusive) | Case or display | — | — | — | — | 4 elite trainer boxes | 2023 Q3 (set) | Yes |
 | 606743 | Obsidian Flames Sleeved Booster Pack Case | Case or display | — | — | — | — | Unknown number of sleeved boosters | 2023 Q3 (set) | Yes |
 | 501264 | Obsidian Flames Elite Trainer Box | Elite Trainer Box | 9 | Description | 9 Obsidian Flames | Exact | — | 2023 Q3 | Yes |
-| 501266 | Obsidian Flames Pokemon Center Elite Trainer Box (Exclusive) | Elite Trainer Box | 9 | Bulbapedia | 9 Obsidian Flames | Exact | — | 2023 Q3 | Yes |
+| 501266 | Obsidian Flames Pokemon Center Elite Trainer Box (Exclusive) | Elite Trainer Box | 9 | Research | 9 Obsidian Flames | Exact | — | 2023 Q3 | Yes |
 <!-- product-catalog:end -->
 
 ## Card list

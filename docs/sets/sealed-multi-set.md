@@ -61,6 +61,35 @@ TCGplayer group `2214`: 1 products.
 |---|---|---|---|---|---|---|---|---|---|
 | 162279 | Poke Card Creator Pack | Other | Unknown | Unknown | — | Unknown | — | — | No |
 
+## ME07: Flowing Fists
+
+TCGplayer group `24955`: 22 products.
+
+| TCGplayer ID | Product | Kind | Packs | Packs from | Pack mix | Mix confidence | Holds | Release | PPT price |
+|---|---|---|---|---|---|---|---|---|---|
+| 735058 | Flowing Fists 3-Pack Blister [Wimpod] | Blister | 3 | Description | — | Unknown | — | 2027 Q1 | Yes |
+| 735064 | Flowing Fists Premium Checklane Blister [Armarouge Line] (Target Exclusive) | Blister | 1 | Description | — | Unknown | — | 2027 Q1 | No |
+| 735062 | Flowing Fists Premium Checklane Blister [Bastiodon Line] | Blister | 1 | Description | — | Unknown | — | 2027 Q1 | No |
+| 735063 | Flowing Fists Premium Checklane Blister [Primarina Line] | Blister | 1 | Description | — | Unknown | — | 2027 Q1 | No |
+| 735065 | Flowing Fists Premium Checklane Blister [Silvally Line] (Target Exclusive) | Blister | 1 | Description | — | Unknown | — | 2027 Q1 | No |
+| 735060 | Flowing Fists Single Pack Blister [Tynamo] | Blister | 1 | Description | — | Unknown | — | 2027 Q1 | Yes |
+| 735045 | Flowing Fists Booster Box | Booster box | 36 | Kind default | — | Unknown | — | 2027 Q1 | Yes |
+| 735053 | Flowing Fists Half Booster Box | Booster box | 18 | Description | — | Unknown | — | 2027 Q1 | No |
+| 735066 | Flowing Fists Booster Bundle | Booster bundle | 6 | Description | — | Unknown | — | 2027 Q1 | Yes |
+| 735046 | Flowing Fists Booster Pack | Booster pack | 1 | Kind default | — | Unknown | — | 2027 Q1 | Yes |
+| 735055 | Flowing Fists Booster Pack Art Bundle [Set of 4] | Booster pack | 4 | Name | — | Unknown | — | 2027 Q1 | Yes |
+| 735047 | Flowing Fists Sleeved Booster Pack | Booster pack | 1 | Kind default | — | Unknown | — | 2027 Q1 | Yes |
+| 735056 | Flowing Fists Sleeved Booster Pack Art Bundle [Set of 4] | Booster pack | 4 | Name | — | Unknown | — | 2027 Q1 | No |
+| 735069 | Flowing Fists Build & Battle Box | Build & Battle | 4 | Description | — | Unknown | — | 2027 Q1 | Yes |
+| 735059 | Flowing Fists 3-Pack Blister Case | Case or display | — | — | — | — | 24 blisters | 2027 Q1 | No |
+| 735044 | Flowing Fists Booster Box Case | Case or display | — | — | — | — | Unknown number of booster boxes | 2027 Q1 | Yes |
+| 735067 | Flowing Fists Booster Bundle Case | Case or display | — | — | — | — | Unknown number of booster bundles | 2027 Q1 | No |
+| 735070 | Flowing Fists Build & Battle Box Display | Case or display | — | — | — | — | 10 build & battle boxes | 2027 Q1 | No |
+| 735052 | Flowing Fists Elite Trainer Box Case | Case or display | — | — | — | — | Unknown number of elite trainer boxes | 2027 Q1 | No |
+| 735057 | Flowing Fists Sleeved Booster Case | Case or display | — | — | — | — | Unknown number of sleeved boosters | 2027 Q1 | Yes |
+| 735050 | Flowing Fists Elite Trainer Box | Elite Trainer Box | 8 | Bulbapedia | 8 XY | Exact | — | 2027 Q1 | Yes |
+| 735049 | Flowing Fists Pokemon Center Elite Trainer Box (Exclusive) | Elite Trainer Box | Unknown | Unknown | — | Unknown | — | 2027 Q1 | Yes |
+
 ## McDonald's Promos 2023
 
 TCGplayer group `23306`: 1 products.
@@ -79,7 +108,7 @@ TCGplayer group `24163`: 1 products.
 
 ## Miscellaneous Cards & Products
 
-TCGplayer group `2374`: 562 products.
+TCGplayer group `2374`: 588 products.
 
 | TCGplayer ID | Product | Kind | Packs | Packs from | Pack mix | Mix confidence | Holds | Release | PPT price |
 |---|---|---|---|---|---|---|---|---|---|
@@ -95,7 +124,7 @@ TCGplayer group `2374`: 562 products.
 | 706250 | 2-Pack Blister [Zarude] (3-Tab) | Blister | 2 | Description | 1 Chaos Rising, 1 Pitch Black | Exact | — | — | Yes |
 | 668362 | Alola Trio Pin Blister | Blister | 2 | Description | — | Unknown | — | — | Yes |
 | 237105 | Checklane 2 Mini-Pack Blister [Dragonite] | Blister | Unknown | Unknown | — | Unknown | — | — | Yes |
-| 237106 | Checklane 2 Mini-Pack Blister [Machamp] | Blister | Unknown | Unknown | — | Unknown | — | — | No |
+| 237106 | Checklane 2 Mini-Pack Blister [Machamp] | Blister | Unknown | Unknown | — | Unknown | — | — | Yes |
 | 721885 | Checklane 2-Pack Blister [Archaludon] (1-tab) | Blister | 2 | Description | — | Unknown | — | — | No |
 | 654113 | Checklane 2-Pack Blister [Archaludon] (3-tab) | Blister | 2 | Description | — | Unknown | — | — | Yes |
 | 598499 | Checklane 2-Pack Blister [Pawmot] (1-tab) | Blister | 2 | Description | 1 Paldea Evolved, 1 Scarlet & Violet | Exact | — | — | Yes |
@@ -167,7 +196,7 @@ TCGplayer group `2374`: 562 products.
 | 685574 | Lumiose City Mini Tin Display | Case or display | — | — | — | — | Unknown number of mini tins | 2026 Q2 | Yes |
 | 685581 | Lumiose City Mini Tin Display Case | Case or display | — | — | — | — | Unknown number of mini tins | 2026 Q2 | Yes |
 | 532404 | Mabosstiff ex Box Case | Case or display | — | — | — | — | Unknown | — | Yes |
-| 679554 | Mega Charizard Tin Case | Case or display | — | — | — | — | 3 tins | 2026 Q1 | Yes |
+| 679554 | Mega Charizard Tin Case | Case or display | — | — | — | — | 3 tins | — | Yes |
 | 664895 | Mega Charizard X ex Ultra Premium Collection Case | Case or display | — | — | — | — | Unknown number of collections | — | Yes |
 | 702509 | Mega Forces Tin Case | Case or display | — | — | — | — | 6 tins | 2026 Q3 | Yes |
 | 690661 | Mega Greninja ex Premium Collection Case | Case or display | — | — | — | — | Unknown number of collections | — | Yes |
@@ -184,12 +213,13 @@ TCGplayer group `2374`: 562 products.
 | 257716 | Poke Ball Tin Display (Q2 2020) | Case or display | — | — | — | — | 2020 tins | — | No |
 | 265250 | Poke Ball Tin Display (Q2 2022) | Case or display | — | — | — | — | 2022 tins | — | Yes |
 | 257714 | Poke Ball Tin Display (Q3 2019) | Case or display | — | — | — | — | 2019 tins | — | No |
-| 516946 | Poke Ball Tin Display (Q3 2023) | Case or display | — | — | — | — | 2023 tins | 2023 Q3 | No |
+| 516946 | Poke Ball Tin Display (Q3 2023) | Case or display | — | — | — | — | 2023 tins | 2023 Q3 | Yes |
 | 257712 | Poke Ball Tin Display (Q4 2018) | Case or display | — | — | — | — | 2018 tins | — | No |
 | 257718 | Poke Ball Tin Display (Q4 2021) | Case or display | — | — | — | — | 2021 tins | — | Yes |
 | 564280 | Poke Ball Tin Display (Q4 2024) | Case or display | — | — | — | — | 2024 tins | 2024 Q4 | Yes |
 | 654590 | Poke Ball Tin Display (Q4 2025) | Case or display | — | — | — | — | 2025 tins | — | Yes |
 | 668591 | Pokemon Day 2026 Collection Case | Case or display | — | — | — | — | Unknown number of collections | — | Yes |
+| 736405 | Pokemon Day 2027 Collection Case | Case or display | — | — | — | — | Unknown number of collections | 2027 Q1 | No |
 | 616298 | Pokemon Stacking Tins: Treasures of Ruin, Paradox Pokemon, Ogerpon Display | Case or display | — | — | — | — | Unknown number of tins | — | Yes |
 | 273613 | Pokemon TCG: Back to School Pencil Case | Case or display | — | — | — | — | Unknown | 2022 Q3 | Yes |
 | 497851 | Pokemon TCG: Back to School Pencil Case 2023 | Case or display | — | — | — | — | Unknown | 2023 Q3 | Yes |
@@ -204,7 +234,10 @@ TCGplayer group `2374`: 562 products.
 | 696827 | Terapagos ex Ultra-Premium Collection Case | Case or display | — | — | — | — | Unknown number of collections | — | Yes |
 | 692924 | Triple Whammy Tin Case | Case or display | — | — | — | — | 6 tins | — | No |
 | 230399 | V Forces Tin Display | Case or display | — | — | — | — | Unknown number of tins | 2021 Q1 | No |
+| 735298 | Valentine’s Day Box Case | Case or display | — | — | — | — | Unknown number of tins | 2027 Q1 | Yes |
 | 554175 | Vibrant Paldea Mini Tin Collection Display | Case or display | — | — | — | — | Unknown number of mini tins | 2024 Q2 | Yes |
+| 739413 | Wonderful Waters Mini Tin Display | Case or display | — | — | — | — | 10 mini tins | 2027 Q1 | No |
+| 739412 | Wonderful Waters Mini Tin Display Case | Case or display | — | — | — | — | Unknown number of mini tins | 2027 Q1 | No |
 | 625049 | 2 Booster Packs & Celebi Collector's Pin | Collection | 2 | Description | — | Unknown | — | — | Yes |
 | 625038 | 2 Booster Packs & Jirachi Collector's Pin | Collection | 2 | Description | — | Unknown | — | — | Yes |
 | 625050 | 2 Booster Packs & Latias Collector's Pin | Collection | 2 | Description | — | Unknown | — | — | Yes |
@@ -240,6 +273,7 @@ TCGplayer group `2374`: 562 products.
 | 710570 | Deck Crafter's Collection - Meowth ex | Collection | 1 | Description | 1 Pitch Black | Exact | — | 2026 Q4 | Yes |
 | 282002 | Deoxys VMAX & VSTAR Battle Box | Collection | 4 | Research | 4 unknown set | Partial | — | 2022 Q4 | Yes |
 | 282004 | Deoxys/Zeraora VMAX & VSTAR Battle Box [Set of 2] | Collection | 8 | Research | 8 unknown set | Partial | — | 2022 Q4 | Yes |
+| 739020 | Diamond & Pearl Collector's Box | Collection | 4 | Bulbapedia | 1 Diamond & Pearl | Partial | — | — | No |
 | 206350 | Double Album Box | Collection | 5 | Description | — | Unknown | — | — | No |
 | 249713 | Eevee Evolution VMAX Premium Collection [Set of 3] | Collection | 18 | Research | 18 unknown set | Partial | — | 2021 Q4 | Yes |
 | 286470 | Eevee Evolutions Premium Collection | Collection | 9 | Research | 9 Sword & Shield Series (set unknown) | Partial | — | 2022 Q4 | Yes |
@@ -309,13 +343,15 @@ TCGplayer group `2374`: 562 products.
 | 629647 | Masks of Ogerpon Premium Collection | Collection | 10 | Description | — | Unknown | — | — | Yes |
 | 606605 | Meddling Sparks Premium Collection | Collection | 12 | Description | 5 Scarlet & Violet, 3 Obsidian Flames, 1 Paldea Evolved, 1 Paradox Rift | Partial | — | — | Yes |
 | 654213 | Mega Charizard X ex Ultra Premium Collection | Collection | 18 | Description | 4 Destined Rivals, 4 Journey Together, 4 Mega Evolution, 4 Phantasmal Flames | Partial | — | — | Yes |
-| 690660 | Mega Greninja ex Premium Collection | Collection | 8 | Research | 2 Perfect Order, 6 Chaos Rising | Exact | — | — | Yes |
+| 690660 | Mega Greninja ex Premium Collection | Collection | 8 | Research | 6 Chaos Rising, 2 Perfect Order | Exact | — | — | Yes |
 | 654211 | Mega Kangaskhan ex Box | Collection | 4 | Description | 2 Journey Together, 2 Mega Evolution | Exact | — | 2025 Q4 | Yes |
 | 654188 | Mega Latias ex Box | Collection | 4 | Description | 2 Destined Rivals, 2 Mega Evolution | Exact | — | 2025 Q4 | Yes |
 | 656487 | Mega Lucario ex Premium Figure Collection | Collection | 5 | Description | 2 Mega Evolution, 1 Destined Rivals, 1 Journey Together, 1 Surging Sparks | Exact | — | 2025 Q4 | Yes |
+| 739092 | Mega Rayquaza ex Premium Tournament Collection | Collection | 8 | Description | — | Unknown | — | 2027 Q1 | Yes |
 | 654212 | Mega Venusaur ex Premium Collection | Collection | 8 | Research | 3 Destined Rivals, 3 Journey Together, 2 Mega Evolution | Exact | — | 2025 Q4 | Yes |
 | 682939 | Mega Zygarde ex Premium Collection | Collection | 8 | Research | 8 Perfect Order | Exact | — | 2026 Q2 | Yes |
 | 662750 | Melmetal ex Box | Collection | 4 | Description | — | Unknown | — | — | Yes |
+| 731226 | Melmetal ex Box &. Black Kyurem ex Box [Set of 2] | Collection | 8 | Description | — | Unknown | — | — | No |
 | 205464 | Meowth VMAX Special Collection | Collection | 5 | Research | 5 unknown set | Partial | — | 2020 Q1 | Yes |
 | 230427 | Meowth VMAX Special Collection (International Version) | Collection | 4 | Description | — | Unknown | — | — | Yes |
 | 286476 | Mew V Box | Collection | 4 | Research | 4 unknown set | Partial | — | 2022 Q4 | Yes |
@@ -343,6 +379,7 @@ TCGplayer group `2374`: 562 products.
 | 253396 | Pikachu & Zekrom GX Premium Collection | Collection | 10 | Research | 10 Sword & Shield Series (set unknown) | Partial | — | — | Yes |
 | 260709 | Pikachu V Box | Collection | 4 | Description | — | Unknown | — | — | Yes |
 | 668590 | Pokemon Day 2026 Collection | Collection | 3 | Description | 2 Phantasmal Flames, 1 Mega Evolution | Exact | — | — | Yes |
+| 736404 | Pokemon Day 2027 Collection | Collection | 3 | Description | — | Unknown | — | 2027 Q1 | Yes |
 | 181695 | Pokemon TCG: Basic Energy Box | Collection | Unknown | Unknown | — | Unknown | — | — | Yes |
 | 210198 | Pokemon TCG: EX Collector's Box [Deoxys] | Collection | 3 | Description | 2 EX Deoxys, 1 EX Team Rocket Returns | Exact | — | — | No |
 | 210199 | Pokemon TCG: EX Collector's Box [Rayquaza] | Collection | 3 | Description | 2 EX Deoxys, 1 EX Team Rocket Returns | Exact | — | — | No |
@@ -376,6 +413,7 @@ TCGplayer group `2374`: 562 products.
 | 596517 | Tsareena Ex Box | Collection | 6 | Description | — | Unknown | — | — | Yes |
 | 596518 | Tyranitar Ex Box | Collection | 6 | Description | — | Unknown | — | — | Yes |
 | 287228 | VMAX Dragons Premium Collection | Collection | 11 | Description | 4 Astral Radiance, 2 Brilliant Stars, 2 Fusion Strike, 2 Lost Origin, 1 Evolving Skies | Exact | — | — | Yes |
+| 735297 | Valentine’s Day Box | Collection | 20 | Description | — | Unknown | — | 2027 Q1 | Yes |
 | 249689 | Vaporeon VMAX Premium Collection | Collection | 6 | Description | — | Unknown | — | — | Yes |
 | 701530 | Vaporeon VMAX Premium Collection (EU Exclusive) | Collection | 5 | Description | — | Unknown | — | — | No |
 | 231294 | Venusaur VMAX Battle Box | Collection | 4 | Description | 2 Battle Styles, 1 Darkness Ablaze, 1 Sun & Moon | Exact | — | — | Yes |
@@ -386,13 +424,24 @@ TCGplayer group `2374`: 562 products.
 | 282003 | Zeraora VMAX & VSTAR Battle Box | Collection | 4 | Research | 4 unknown set | Partial | — | 2022 Q4 | Yes |
 | 575186 | Greninja ex Battle Deck & 2 Booster Bundle | Deck | 2 | Description | — | Unknown | — | 2024 Q3 | Yes |
 | 723301 | Ascended Heroes Elite Trainer Box and Pokeball (Sam's Club) | Elite Trainer Box | 12 | Description | 9 Ascended Heroes | Partial | — | — | Yes |
-| 610741 | Costco Pokemon Evolving Skies Elite Trainer Box and Tin | Elite Trainer Box | 8 | Description | 8 Evolving Skies | Exact | — | — | Yes |
+| 735151 | Costco Pokemon Perfect Order 2-Pack Elite Trainer Box and Booster Bundle | Elite Trainer Box | 15 | Description | 15 Perfect Order | Exact | — | — | Yes |
+| 738008 | Costco Pokemon TCG 2-Pack: Evolving Skies Elite Trainer Box (Jolteon, Flareon, Umbreon & Leafeon) + Flareon V Tin | Elite Trainer Box | Unknown | Unknown | — | Unknown | — | — | No |
+| 738007 | Costco Pokemon TCG 2-Pack: Evolving Skies Elite Trainer Box (Jolteon, Flareon, Umbreon & Leafeon) + Galarian Slowbro V Tin | Elite Trainer Box | Unknown | Unknown | — | Unknown | — | — | No |
+| 738010 | Costco Pokemon TCG 2-Pack: Evolving Skies Elite Trainer Box (Jolteon, Flareon, Umbreon & Leafeon) + Jolteon V Tin | Elite Trainer Box | Unknown | Unknown | — | Unknown | — | — | No |
+| 738009 | Costco Pokemon TCG 2-Pack: Evolving Skies Elite Trainer Box (Jolteon, Flareon, Umbreon & Leafeon) + Lucario V Tin | Elite Trainer Box | Unknown | Unknown | — | Unknown | — | — | No |
+| 738012 | Costco Pokemon TCG 2-Pack: Evolving Skies Elite Trainer Box (Jolteon, Flareon, Umbreon & Leafeon) + Mew V Tin | Elite Trainer Box | Unknown | Unknown | — | Unknown | — | — | No |
+| 738011 | Costco Pokemon TCG 2-Pack: Evolving Skies Elite Trainer Box (Jolteon, Flareon, Umbreon & Leafeon) + Vaporeon V Tin | Elite Trainer Box | Unknown | Unknown | — | Unknown | — | — | No |
+| 738000 | Costco Pokemon TCG 2-Pack: Evolving Skies Elite Trainer Box (Vaporeon, Espeon, Glaceon & Sylveon) + Flareon V Tin | Elite Trainer Box | Unknown | Unknown | — | Unknown | — | — | No |
+| 737995 | Costco Pokemon TCG 2-Pack: Evolving Skies Elite Trainer Box (Vaporeon, Espeon, Glaceon & Sylveon) + Galarian Slowbro V Tin | Elite Trainer Box | Unknown | Unknown | — | Unknown | — | — | No |
+| 737997 | Costco Pokemon TCG 2-Pack: Evolving Skies Elite Trainer Box (Vaporeon, Espeon, Glaceon & Sylveon) + Jolteon V Tin | Elite Trainer Box | Unknown | Unknown | — | Unknown | — | — | No |
+| 737998 | Costco Pokemon TCG 2-Pack: Evolving Skies Elite Trainer Box (Vaporeon, Espeon, Glaceon & Sylveon) + Lucario V Tin | Elite Trainer Box | Unknown | Unknown | — | Unknown | — | — | No |
+| 737999 | Costco Pokemon TCG 2-Pack: Evolving Skies Elite Trainer Box (Vaporeon, Espeon, Glaceon & Sylveon) + Mew V Tin | Elite Trainer Box | Unknown | Unknown | — | Unknown | — | — | No |
+| 737996 | Costco Pokemon TCG 2-Pack: Evolving Skies Elite Trainer Box (Vaporeon, Espeon, Glaceon & Sylveon) + Vaporeon V Tin | Elite Trainer Box | Unknown | Unknown | — | Unknown | — | — | No |
 | 690199 | Fusion Strike Elite Trainer Box & 6 Bonus Cards (Sam's Club) | Elite Trainer Box | 8 | Description | 8 Fusion Strike | Exact | — | — | No |
 | 644852 | Prismatic Evolutions Elite Trainer Box and Pokeball (Sam's Club) | Elite Trainer Box | 12 | Research | 9 Prismatic Evolutions, 3 Scarlet & Violet Series (set unknown) | Partial | — | — | Yes |
 | 266002 | 10th Movie Commemoration Set | Other | Unknown | Unknown | — | Unknown | — | — | No |
 | 266001 | 11th Movie Commemoration Set | Other | Unknown | Unknown | — | Unknown | — | — | No |
-| 268069 | Boltund V Showcase | Other | 3 | Description | — | Unknown | — | 2022 Q2 | No |
-| 685924 | Costco 6-Pack Poke balls | Other | 18 | Description | 18 unknown set | Partial | — | — | Yes |
+| 268069 | Boltund V Showcase | Other | 3 | Description | — | Unknown | — | 2022 Q2 | Yes |
 | 650885 | Costco Pokemon Pokemon Holiday Calendar and Great Ball Bundle | Other | 9 | Description | — | Unknown | — | — | Yes |
 | 282250 | Holiday Calendar | Other | 6 | Research | 6 Sword & Shield Series (set unknown) | Partial | — | 2022 Q3 | Yes |
 | 505939 | Holiday Calendar 2023 | Other | 5 | Research | 2 Fusion Strike, 2 Paldea Evolved, 1 Scarlet & Violet | Exact | — | 2023 Q3 | Yes |
@@ -413,7 +462,6 @@ TCGplayer group `2374`: 562 products.
 | 624518 | Pokemon TCG: Twin Mini Portfolio & Booster Packs [Mega Mewtwo & Guzzlord] | Other | 2 | Research | 1 BREAKthrough, 1 Crimson Invasion | Exact | — | — | No |
 | 261779 | Spring 2022 Collector Bundle | Other | 7 | Research | 7 unknown set | Partial | — | 2022 Q2 | Yes |
 | 659947 | Virizion V Showcase | Other | 3 | Description | — | Unknown | — | — | Yes |
-| 530756 | Yu Nagaba x Pokemon - Eevee's Special Promo Pack | Other | Unknown | Unknown | — | Unknown | — | — | Yes |
 | 616291 | Azure Legends Tin [Dialga ex] | Tin | 5 | Description | 2 Surging Sparks, 1 Obsidian Flames, 1 Stellar Crown, 1 Temporal Forces | Exact | — | 2025 Q1 | Yes |
 | 628094 | Azure Legends Tin [Dialga ex] (International Version) | Tin | 4 | Description | 2 Surging Sparks, 1 Stellar Crown, 1 Temporal Forces | Exact | — | — | Yes |
 | 616292 | Azure Legends Tin [Kyogre ex] | Tin | 5 | Description | 2 Surging Sparks, 1 Obsidian Flames, 1 Stellar Crown, 1 Temporal Forces | Exact | — | 2025 Q1 | Yes |
@@ -426,8 +474,9 @@ TCGplayer group `2374`: 562 products.
 | 206404 | BW Sneak-Peek Tin [Snivy] | Tin | 4 | Description | 4 unknown set | Partial | — | — | No |
 | 206403 | BW Sneak-Peek Tin [Tepig] | Tin | 4 | Description | 4 unknown set | Partial | — | — | No |
 | 711498 | Blastoise EX Tin (Retail Exclusive) | Tin | 4 | Description | — | Unknown | — | — | No |
+| 685924 | Costco 6-Pack Poke Ball Tins (G25) | Tin | 3 | Description | 3 unknown set | Partial | — | — | Yes |
 | 719650 | Costco Ascended Heroes Mini Tins 5-Pack | Tin | 25 | Description | — | Unknown | — | — | Yes |
-| 702637 | Costco Exclusive 4-Tin Bundle: V Heroes Tin [Set of 3] + V Strikers [Empoleon] | Tin | 20 | Research | 15 unknown set, 2 Evolving Skies, 2 Fusion Strike, 1 Chilling Reign | Partial | — | — | No |
+| 702637 | Costco Exclusive 4-Tin Bundle: V Heroes Tin [Set of 3] + V Strikers [Empoleon] | Tin | 20 | Research | 15 unknown set, 2 Evolving Skies, 2 Fusion Strike, 1 Chilling Reign | Partial | — | — | Yes |
 | 701600 | Costco Exclusive 4-Tin Bundle: V Powers Tin [Set of 3] + V Strikers [Tyranitar] | Tin | 20 | Research | 15 unknown set, 2 Evolving Skies, 2 Fusion Strike, 1 Chilling Reign | Partial | — | — | No |
 | 551456 | Costco Galar Pals Mini Tins 5-Pack | Tin | 10 | Research | 5 Brilliant Stars, 5 Evolving Skies | Exact | — | — | Yes |
 | 636312 | Costco Pokemon Collector 3-Pack: Crown Zenith ETB + Paldea Legends Tins | Tin | 19 | Research | 10 Crown Zenith, 5 Silver Tempest, 4 Paldea Evolved | Exact | — | — | Yes |
@@ -438,13 +487,13 @@ TCGplayer group `2374`: 562 products.
 | 594729 | Costco Pokemon Scarlet & Violet Paldean Fates Mini Tin 5-pack | Tin | 10 | Research | 10 Paldean Fates | Exact | — | — | Yes |
 | 653892 | Costco Prismatic Evolutions 8-Pack Mini Tins | Tin | 16 | Description | 16 Prismatic Evolutions | Exact | — | — | Yes |
 | 271941 | Divergent Powers Tin [Hisuian Decidueye V] | Tin | 5 | Description | 2 Astral Radiance, 2 Evolving Skies, 1 Brilliant Stars | Exact | — | 2022 Q2 | Yes |
-| 271942 | Divergent Powers Tin [Hisuian Decidueye V] (International Version) | Tin | 5 | Description | 2 Astral Radiance, 2 Evolving Skies, 1 Brilliant Stars | Exact | — | 2022 Q2 | Yes |
+| 271942 | Divergent Powers Tin [Hisuian Decidueye V] (International Version) | Tin | 4 | Research | 2 Astral Radiance, 1 Brilliant Stars, 1 Fusion Strike | Exact | — | 2022 Q2 | Yes |
 | 271939 | Divergent Powers Tin [Hisuian Samurott V] | Tin | 5 | Description | 2 Astral Radiance, 2 Evolving Skies, 1 Brilliant Stars | Exact | — | 2022 Q2 | Yes |
-| 271943 | Divergent Powers Tin [Hisuian Samurott V] (International Version) | Tin | 5 | Description | 2 Astral Radiance, 2 Evolving Skies, 1 Brilliant Stars | Exact | — | 2022 Q2 | Yes |
+| 271943 | Divergent Powers Tin [Hisuian Samurott V] (International Version) | Tin | 4 | Research | 2 Astral Radiance, 1 Brilliant Stars, 1 Fusion Strike | Exact | — | 2022 Q2 | Yes |
 | 271940 | Divergent Powers Tin [Hisuian Typhlosion V] | Tin | 5 | Description | 2 Astral Radiance, 2 Evolving Skies, 1 Brilliant Stars | Exact | — | 2022 Q2 | Yes |
-| 271944 | Divergent Powers Tin [Hisuian Typhlosion V] (International Version) | Tin | 5 | Description | 2 Astral Radiance, 2 Evolving Skies, 1 Brilliant Stars | Exact | — | 2022 Q2 | Yes |
+| 271944 | Divergent Powers Tin [Hisuian Typhlosion V] (International Version) | Tin | 4 | Research | 2 Astral Radiance, 1 Brilliant Stars, 1 Fusion Strike | Exact | — | 2022 Q2 | Yes |
 | 272521 | Divergent Powers Tin [Set of 3] | Tin | 15 | Description | 6 Astral Radiance, 6 Evolving Skies, 3 Brilliant Stars | Exact | — | 2022 Q2 | Yes |
-| 272522 | Divergent Powers Tin [Set of 3] (International Edition) | Tin | 15 | Description | 6 Astral Radiance, 6 Evolving Skies, 3 Brilliant Stars | Exact | — | — | No |
+| 272522 | Divergent Powers Tin [Set of 3] (International Edition) | Tin | 12 | Research | 6 Astral Radiance, 3 Brilliant Stars, 3 Fusion Strike | Exact | — | — | No |
 | 218437 | Dragonite Dragons Tin | Tin | 3 | Bulbapedia (raised) | 1 Burning Shadows, 1 Crimson Invasion, 1 Evolutions | Exact | — | — | Yes |
 | 594414 | Dragonite Dragons Tin (Walgreens Exclusive) | Tin | 3 | Bulbapedia (raised) | 1 Burning Shadows, 1 Crimson Invasion, 1 Evolutions | Exact | — | — | Yes |
 | 206390 | EX Series Collector's Tin | Tin | 5 | Bulbapedia | 3 EX Ruby & Sapphire, 2 EX Sandstorm | Exact | — | — | No |
@@ -490,18 +539,18 @@ TCGplayer group `2374`: 562 products.
 | 281988 | Hidden Potential Tin [Rotom V] (International Version) | Tin | 5 | Description | — | Unknown | — | 2022 Q4 | No |
 | 281993 | Hidden Potential Tin [Set of 3] | Tin | 15 | Research | 15 Sword & Shield Series (set unknown) | Partial | — | 2022 Q4 | Yes |
 | 281994 | Hidden Potential Tin [Set of 3] (International Version) | Tin | 15 | Description | — | Unknown | — | 2022 Q4 | No |
-| 185261 | Kanto Friends Mini Tin [Bulbasaur] | Tin | 2 | Description | 1 Burning Shadows, 1 Fates Collide | Exact | — | — | Yes |
-| 185264 | Kanto Friends Mini Tin [Charmander] | Tin | 2 | Description | 1 Burning Shadows, 1 Fates Collide | Exact | — | — | Yes |
-| 185263 | Kanto Friends Mini Tin [Eevee] | Tin | 2 | Description | 1 Burning Shadows, 1 Fates Collide | Exact | — | — | Yes |
-| 185262 | Kanto Friends Mini Tin [Pikachu] | Tin | 2 | Description | 1 Burning Shadows, 1 Fates Collide | Exact | — | — | Yes |
-| 550688 | Kanto Friends Mini Tin [Set of 5] | Tin | 10 | Description | 5 Burning Shadows, 5 Fates Collide | Exact | — | — | Yes |
-| 185265 | Kanto Friends Mini Tin [Squirtle] | Tin | 2 | Description | 1 Burning Shadows, 1 Fates Collide | Exact | — | — | Yes |
+| 185261 | Kanto Friends Mini Tin [Bulbasaur] | Tin | 2 | Research | — | Unknown | — | — | Yes |
+| 185264 | Kanto Friends Mini Tin [Charmander] | Tin | 2 | Research | — | Unknown | — | — | Yes |
+| 185263 | Kanto Friends Mini Tin [Eevee] | Tin | 2 | Research | — | Unknown | — | — | Yes |
+| 185262 | Kanto Friends Mini Tin [Pikachu] | Tin | 2 | Research | — | Unknown | — | — | Yes |
+| 550688 | Kanto Friends Mini Tin [Set of 5] | Tin | 10 | Research | — | Unknown | — | — | Yes |
+| 185265 | Kanto Friends Mini Tin [Squirtle] | Tin | 2 | Research | — | Unknown | — | — | Yes |
 | 253839 | Kanto Friends Mini Tins 5-Pack | Tin | 10 | Description | — | Unknown | — | — | Yes |
-| 198431 | Kanto Power Mini Tin [Charizard] | Tin | 2 | Description | 1 Ancient Origins, 1 Crimson Invasion | Exact | — | — | Yes |
-| 198434 | Kanto Power Mini Tin [Dragonite] | Tin | 2 | Description | 1 Ancient Origins, 1 Crimson Invasion | Exact | — | — | Yes |
-| 198437 | Kanto Power Mini Tin [Mew] | Tin | 2 | Description | 1 Ancient Origins, 1 Crimson Invasion | Exact | — | — | Yes |
-| 198438 | Kanto Power Mini Tin [Mewtwo] | Tin | 2 | Description | 1 Ancient Origins, 1 Crimson Invasion | Exact | — | — | Yes |
-| 198439 | Kanto Power Mini Tin [Vulpix] | Tin | 2 | Description | 1 Ancient Origins, 1 Crimson Invasion | Exact | — | — | Yes |
+| 198431 | Kanto Power Mini Tin [Charizard] | Tin | 2 | Research | — | Unknown | — | — | Yes |
+| 198434 | Kanto Power Mini Tin [Dragonite] | Tin | 2 | Research | — | Unknown | — | — | Yes |
+| 198437 | Kanto Power Mini Tin [Mew] | Tin | 2 | Research | — | Unknown | — | — | Yes |
+| 198438 | Kanto Power Mini Tin [Mewtwo] | Tin | 2 | Research | — | Unknown | — | — | Yes |
+| 198439 | Kanto Power Mini Tin [Vulpix] | Tin | 2 | Research | — | Unknown | — | — | Yes |
 | 245522 | Kanto Power Mini Tins 5-Pack | Tin | 10 | Description | — | Unknown | — | — | No |
 | 685577 | Lumiose City Mini Tin [Emboar & Inkay] | Tin | 2 | Description | 1 Chaos Rising, 1 Perfect Order | Exact | — | 2026 Q2 | Yes |
 | 685578 | Lumiose City Mini Tin [Feraligatr & Budew] | Tin | 2 | Description | 1 Chaos Rising, 1 Perfect Order | Exact | — | 2026 Q2 | Yes |
@@ -520,7 +569,7 @@ TCGplayer group `2374`: 562 products.
 | 247819 | Mighty Mysterious Tin [Darkrai] | Tin | 3 | Description | 1 Brilliant Stars, 1 Evolving Skies, 1 Fusion Strike | Exact | — | — | Yes |
 | 247818 | Mighty Mysterious Tin [Mimikyu] | Tin | 3 | Description | 1 Brilliant Stars, 1 Evolving Skies, 1 Fusion Strike | Exact | — | — | Yes |
 | 247820 | Mighty Mysterious Tin [Snorlax] | Tin | 3 | Description | 1 Brilliant Stars, 1 Evolving Skies, 1 Fusion Strike | Exact | — | — | Yes |
-| 648586 | Mighty Mysterious Tins [Set of 3] | Tin | 9 | Description | 3 Brilliant Stars, 3 Evolving Skies, 3 Fusion Strike | Exact | — | — | No |
+| 648586 | Mighty Mysterious Tins [Set of 3] | Tin | 9 | Description | 3 Brilliant Stars, 3 Evolving Skies, 3 Fusion Strike | Exact | — | — | Yes |
 | 484357 | Paldea Friends Mini Tin [Fuecoco & Smoliv] | Tin | 2 | Description | 1 Scarlet & Violet, 1 Silver Tempest | Exact | — | 2023 Q2 | Yes |
 | 484362 | Paldea Friends Mini Tin [Pawmi & Lechonk] | Tin | 2 | Description | 1 Scarlet & Violet, 1 Silver Tempest | Exact | — | 2023 Q2 | Yes |
 | 484358 | Paldea Friends Mini Tin [Pikachu & Capsakid] | Tin | 2 | Description | 1 Scarlet & Violet, 1 Silver Tempest | Exact | — | 2023 Q2 | Yes |
@@ -554,9 +603,9 @@ TCGplayer group `2374`: 562 products.
 | 683004 | Poke Ball with Two Mini Tins (Sam's Club) | Tin | 7 | Research | 4 151, 3 unknown set | Partial | — | — | No |
 | 245519 | Pokemon - Poke Ball Tin + 2 Kanto Power Mini Tins - Dusk Ball | Tin | 7 | Research | 7 unknown set | Partial | — | — | Yes |
 | 245518 | Pokemon - Poke Ball Tin + 2 Kanto Power Mini Tins - Great Ball | Tin | 7 | Research | 7 unknown set | Partial | — | — | Yes |
-| 245517 | Pokemon - Poke Ball Tin + 2 Kanto Power Mini Tins - Poke Ball | Tin | 7 | Research | 7 unknown set | Partial | — | — | No |
+| 245517 | Pokemon - Poke Ball Tin + 2 Kanto Power Mini Tins - Poke Ball | Tin | 7 | Research | 7 unknown set | Partial | — | — | Yes |
 | 245520 | Pokemon - Poke Ball Tin + 2 Kanto Power Mini Tins - Premier Ball | Tin | 7 | Research | 7 unknown set | Partial | — | — | No |
-| 245521 | Pokemon - Poke Ball Tin + 2 Kanto Power Mini Tins - Ultra Ball | Tin | 7 | Research | 7 unknown set | Partial | — | — | No |
+| 245521 | Pokemon - Poke Ball Tin + 2 Kanto Power Mini Tins - Ultra Ball | Tin | 7 | Research | 7 unknown set | Partial | — | — | Yes |
 | 210170 | Pokemon - Poke Ball Tin - Dive Ball | Tin | 3 | Research | — | Unknown | — | — | Yes |
 | 214268 | Pokemon - Poke Ball Tin - Dusk Ball | Tin | 3 | Research | — | Unknown | — | — | Yes |
 | 198519 | Pokemon - Poke Ball Tin - Great Ball | Tin | 3 | Research | — | Unknown | — | — | Yes |
@@ -645,6 +694,12 @@ TCGplayer group `2374`: 562 products.
 | 554180 | Vibrant Paldea Mini Tin [Espathra] | Tin | 2 | Description | 1 Scarlet & Violet, 1 Silver Tempest | Exact | — | 2024 Q2 | Yes |
 | 554182 | Vibrant Paldea Mini Tin [Palafin] | Tin | 2 | Description | 1 Scarlet & Violet, 1 Silver Tempest | Exact | — | 2024 Q2 | Yes |
 | 554184 | Vibrant Paldea Mini Tin [Set of 5] | Tin | 10 | Description | 5 Scarlet & Violet, 5 Silver Tempest | Exact | — | 2024 Q2 | Yes |
+| 739417 | Wonderful Waters Mini Tin [Amaura] | Tin | 2 | Description | — | Unknown | — | 2027 Q1 | No |
+| 739415 | Wonderful Waters Mini Tin [Dragonair] | Tin | 2 | Description | — | Unknown | — | 2027 Q1 | No |
+| 739419 | Wonderful Waters Mini Tin [Froakie] | Tin | 2 | Description | — | Unknown | — | 2027 Q1 | No |
+| 739414 | Wonderful Waters Mini Tin [Set of 5] | Tin | 10 | Description | — | Unknown | — | 2027 Q1 | No |
+| 739416 | Wonderful Waters Mini Tin [Slowbro] | Tin | 2 | Description | — | Unknown | — | 2027 Q1 | No |
+| 739420 | Wonderful Waters Mini Tin [Staryu] | Tin | 2 | Description | — | Unknown | — | 2027 Q1 | No |
 
 ## Pikachu World Collection Promos
 

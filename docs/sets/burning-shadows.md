@@ -113,7 +113,7 @@ TCGplayer group `1957`: 24 products.
 | 475436 | Burning Shadows Booster Box Case | Case or display | — | — | — | — | Unknown number of booster boxes | 2017 Q3 (set) | No |
 | 218320 | Alolan Ninetales GX Challenge Box | Collection | 2 | Research | 2 Burning Shadows | Exact | — | 2017 Q3 (set) | Yes |
 | 155504 | Alolan Raichu Figure Collection | Collection | 4 | Research | 4 Sun & Moon Series (set unknown) | Partial | — | 2018 Q1 | Yes |
-| 148154 | Charizard GX Premium Collection | Collection | 6 | Research | 6 Sun & Moon Series (set unknown) | Partial | — | 2017 Q3 (set) | No |
+| 148154 | Charizard GX Premium Collection | Collection | 6 | Research | 6 Sun & Moon Series (set unknown) | Partial | — | 2017 Q3 (set) | Yes |
 | 153454 | Kommo-o GX Box | Collection | 4 | Research | 4 Sun & Moon Series (set unknown) | Partial | — | 2017 Q3 (set) | Yes |
 | 218321 | Lycanroc GX Challenge Box | Collection | 2 | Research | 2 Burning Shadows | Exact | — | 2017 Q3 (set) | Yes |
 | 133775 | Tapu Lele Pin Collection | Collection | 3 | Research | — | Unknown | — | 2017 Q3 (set) | Yes |

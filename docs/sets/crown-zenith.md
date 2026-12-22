@@ -175,7 +175,7 @@ TCGplayer group `17688`, `17689`: 45 products.
 | 453471 | Crown Zenith Elite Trainer Box Case | Case or display | — | — | — | — | 10 elite trainer boxes | 2023 Q1 | Yes |
 | 453493 | Crown Zenith Mini Tin Display | Case or display | — | — | — | — | 2 mini tins | 2023 Q1 (set) | Yes |
 | 631791 | Crown Zenith Mini Tin Display Case | Case or display | — | — | — | — | 32 mini tins | 2023 Q1 (set) | Yes |
-| 711447 | Crown Zenith Pin Collection Case | Case or display | — | — | — | — | 12 collections | 2023 Q1 (set) | No |
+| 711447 | Crown Zenith Pin Collection Case | Case or display | — | — | — | — | 12 collections | 2023 Q1 (set) | Yes |
 | 454247 | Crown Zenith Pokemon Center Elite Trainer Box Plus Case | Case or display | — | — | — | — | 4 elite trainer boxes | 2023 Q1 | Yes |
 | 664978 | Crown Zenith Premium Figure Collection Case | Case or display | — | — | — | — | Unknown number of collections | 2023 Q1 (set) | No |
 | 616290 | Crown Zenith Tin Case | Case or display | — | — | — | — | 2 tins | 2023 Q1 (set) | Yes |

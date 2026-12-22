@@ -128,7 +128,7 @@ TCGplayer group `1661`: 33 products.
 | 107117 | BREAKthrough Legendary Collection (Set of 2) | Collection | Unknown | Unknown | — | Unknown | — | 2015 Q4 (set) | No |
 | 117274 | Break Evolution Box [Empoleon] | Collection | 5 | Bulbapedia | — | Unknown | — | 2015 Q4 (set) | No |
 | 107115 | Hoopa EX Legendary Collection | Collection | 5 | Research | 5 XY Series (set unknown) | Partial | — | 2015 Q4 (set) | Yes |
-| 117277 | Mega Aerodactyl EX Premium Collection | Collection | 6 | Research | 6 XY Series (set unknown) | Partial | — | 2015 Q4 (set) | No |
+| 117277 | Mega Aerodactyl EX Premium Collection | Collection | 6 | Research | 6 XY Series (set unknown) | Partial | — | 2015 Q4 (set) | Yes |
 | 107108 | Mega Blaziken EX & Mega Swampert EX Premium Collection (Set of 2) | Collection | 16 | Bulbapedia | 4 Ancient Origins, 4 BREAKthrough, 4 Primal Clash, 4 Roaring Skies | Exact | — | 2015 Q4 (set) | No |
 | 107104 | Mega Blaziken EX Premium Collection | Collection | 8 | Bulbapedia | 2 Ancient Origins, 2 BREAKthrough, 2 Primal Clash, 2 Roaring Skies | Exact | — | 2015 Q4 (set) | No |
 | 107116 | Mega Mewtwo Collection (Set of 2) | Collection | 8 | Bulbapedia | 8 XY Series (set unknown) | Partial | — | 2015 Q4 (set) | No |

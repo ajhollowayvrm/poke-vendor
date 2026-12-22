@@ -94,7 +94,7 @@ TCGplayer group `1389`: 3 products.
 
 | TCGplayer ID | Product | Kind | Packs | Packs from | Pack mix | Mix confidence | Holds | Release | PPT price |
 |---|---|---|---|---|---|---|---|---|---|
-| 634445 | Neo Revelation Booster Box [1st Edition] | Booster box | 36 | Description | 36 Neo Revelation | Product set | — | 2001 Q3 (set) | No |
+| 634445 | Neo Revelation Booster Box [1st Edition] | Booster box | 36 | Description | 36 Neo Revelation | Product set | — | 2001 Q3 (set) | Yes |
 | 138145 | Neo Revelation Booster Pack [1st Edition] | Booster pack | 1 | Kind default | 1 Neo Revelation | Product set | — | 2001 Q3 (set) | No |
 | 138146 | Neo Revelation Booster Pack [Unlimited Edition] | Booster pack | 1 | Kind default | 1 Neo Revelation | Product set | — | 2001 Q3 (set) | Yes |
 <!-- product-catalog:end -->

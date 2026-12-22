@@ -118,7 +118,7 @@ Every physical sealed product that the TCGplayer catalog (TCGCSV) lists for this
 - **Release** is the quarter from the TCGplayer release date. "(set)" means the quarter of the set's release date.
 - **PPT price** is Yes when PokemonPriceTracker has a price. Prices are in `tools/ppt/cache/sealed/`, not in the docs.
 
-TCGplayer group `2867`, `2931`: 36 products.
+TCGplayer group `2867`, `2931`: 37 products.
 
 | TCGplayer ID | Product | Kind | Packs | Packs from | Pack mix | Mix confidence | Holds | Release | PPT price |
 |---|---|---|---|---|---|---|---|---|---|
@@ -129,14 +129,15 @@ TCGplayer group `2867`, `2931`: 36 products.
 | 256970 | Celebrations Deluxe Pin Collection Case [Zacian LV. X] | Case or display | — | — | — | — | 6 collections | 2021 Q4 (set) | Yes |
 | 251895 | Celebrations Elite Trainer Box Case | Case or display | — | — | — | — | 10 elite trainer boxes | 2021 Q4 (set) | Yes |
 | 242812 | Celebrations Mini Tin Display | Case or display | — | — | — | — | 1 mini tins | 2021 Q4 (set) | Yes |
+| 737917 | Celebrations Pikachu V-Union Collection Case | Case or display | — | — | — | — | Unknown number of collections | 2021 Q4 (set) | No |
 | 261802 | Celebrations Pokemon Center Elite Trainer Box Case (Exclusive) | Case or display | — | — | — | — | Unknown number of elite trainer boxes | 2021 Q4 (set) | Yes |
 | 518638 | Celebrations Ultra-Premium Collection Case | Case or display | — | — | — | — | 4 collections | 2021 Q4 (set) | Yes |
 | 242809 | Celebrations Collection [Dark Sylveon V] | Collection | 6 | Research | 4 Celebrations, 2 Sword & Shield Series (set unknown) | Partial | — | 2021 Q4 (set) | Yes |
 | 242807 | Celebrations Collection [Dragapult Prime] | Collection | 3 | Research | 2 Celebrations, 1 Sword & Shield Series (set unknown) | Partial | — | 2021 Q4 (set) | Yes |
 | 242808 | Celebrations Collection [Lance's Charizard V] | Collection | 6 | Research | 4 Celebrations, 2 Sword & Shield Series (set unknown) | Partial | — | 2021 Q4 (set) | Yes |
-| 244726 | Celebrations Collection [Pikachu V-UNION] | Collection | 4 | Description | 4 Celebrations | Exact | — | 2021 Q4 (set) | Yes |
 | 244727 | Celebrations Collector Chest | Collection | 8 | Research | 6 Celebrations, 2 Sword & Shield Series (set unknown) | Partial | — | 2021 Q4 | Yes |
 | 242810 | Celebrations Deluxe Pin Collection [Zacian LV. X] | Collection | 6 | Research | 4 Celebrations, 2 Sword & Shield Series (set unknown) | Partial | — | 2021 Q4 (set) | Yes |
+| 244726 | Celebrations Pikachu V-Union Collection | Collection | 4 | Description | 4 Celebrations | Exact | — | 2021 Q4 (set) | Yes |
 | 245139 | Celebrations Premium Figure Collection [Pikachu VMAX] | Collection | 11 | Research | 8 Celebrations, 3 Sword & Shield Series (set unknown) | Partial | — | 2021 Q4 | Yes |
 | 251217 | Celebrations Premium Playmat Collection [Pikachu V-UNION] | Collection | 4 | Description | 4 Celebrations | Exact | — | 2021 Q4 (set) | Yes |
 | 252416 | Celebrations Prime Collection | Collection | 5 | Research | 3 Celebrations, 2 Sword & Shield Series (set unknown) | Partial | — | 2021 Q4 (set) | Yes |

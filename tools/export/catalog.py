@@ -487,7 +487,7 @@ def main():
     sales = json.load(open(SALES)) if os.path.exists(SALES) else {}
     newest = newest_scrape(prices)
     # The products whose price came from sold listings, and the boxes that the floor checks after the loop.
-    sold_price, open_boxes = {}, set()
+    sold_price, open_boxes, ask_boxes = {}, set(), set()
     dates = base_dates(contents)
     # A researched promo list (tools/ppt/sealed_overrides.json) is exact, so the name filter below does not touch it.
     overrides = {k: v for k, v in json.load(open(OVERRIDES)).items() if not k.startswith("_")}
@@ -547,6 +547,10 @@ def main():
                 market = sold_price[str(it["id"])] = sale["median"]
             elif it.get("kind") == "Booster box" and len(mix) == 1:
                 open_boxes.add(str(it["id"]))
+        elif it.get("kind") == "Booster box" and len(mix) == 1 and tcgcsv_market(it["group"], it["id"]) is None:
+            # Only PPT has a price, and TCGplayer has no market price. It can be an ask with a new scrape date (Neo Destiny
+            # 1st Edition, 2026-12-21: $49,949 for $118,242 of packs). It stays, but never under its own packs.
+            ask_boxes.add(str(it["id"]))
         if not market and str(it["id"]) not in open_boxes:
             continue
         image = p.get("imageCdnUrl800") or p.get("imageUrl") or f"https://tcgplayer-cdn.tcgplayer.com/product/{it['id']}_in_800x800.jpg"
@@ -610,7 +614,7 @@ def main():
             loose.setdefault(x["mix"][0]["slug"], x["market"])
     floored = []
     for x in out:
-        if x["id"] not in open_boxes:
+        if x["id"] not in open_boxes and x["id"] not in ask_boxes:
             continue
         slug = x["mix"][0]["slug"]
         each = loose.get(slug) or (sets.get(slug) or {}).get("packCost")
@@ -618,6 +622,8 @@ def main():
         record = sales.get(x["id"]) or {}
         sale = record.get("median") if len(record.get("sales", [])) >= MIN_BOX_SALES else None
         new = max(v for v in (sale, packs_value) if v) if (sale or packs_value) else x["market"]
+        if x["id"] in ask_boxes:
+            new = max(x["market"], packs_value or 0)
         if new and new != x["market"]:
             floored.append(f"{x['name']}: ${x['market']} -> ${new} (sales {sale}, packs {packs_value})")
             x["market"] = new

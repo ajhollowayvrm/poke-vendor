@@ -116,7 +116,7 @@ TCGplayer group `1863`: 29 products.
 |---|---|---|---|---|---|---|---|---|---|
 | 126054 | Sun & Moon Base Set 3 Pack Blister [Litten] | Blister | 3 | Description | 3 Sun & Moon | Exact | — | 2017 Q1 (set) | Yes |
 | 126052 | Sun & Moon Base Set 3 Pack Blister [Togedemaru] | Blister | 3 | Description | 3 Sun & Moon | Exact | — | 2017 Q1 (set) | Yes |
-| 231690 | Sun & Moon Single Blister Pack [Pikipek] | Blister | 1 | Research | 1 Sun & Moon | Exact | — | 2017 Q1 (set) | No |
+| 231690 | Sun & Moon Single Blister Pack [Pikipek] | Blister | 1 | Research | 1 Sun & Moon | Exact | — | 2017 Q1 (set) | Yes |
 | 231689 | Sun & Moon Single Blister Pack [Rockruff] | Blister | 1 | Research | 1 Sun & Moon | Exact | — | 2017 Q1 (set) | No |
 | 126048 | Sun & Moon Booster Box | Booster box | 36 | Kind default | 36 Sun & Moon | Product set | — | 2017 Q1 (set) | Yes |
 | 129385 | Sun & Moon Booster Pack | Booster pack | 1 | Kind default | 1 Sun & Moon | Product set | — | 2017 Q1 (set) | Yes |
@@ -139,7 +139,7 @@ TCGplayer group `1863`: 29 products.
 | 455776 | Zygarde Complete Forme Pin Collection | Collection | 3 | Research | 3 Sun & Moon | Exact | — | 2017 Q1 (set) | Yes |
 | 126091 | Sun & Moon Elite Trainer Box [Lunala] | Elite Trainer Box | 8 | Bulbapedia | 8 Sun & Moon | Exact | — | 2017 Q1 (set) | Yes |
 | 126089 | Sun & Moon Elite Trainer Box [Solgaleo] | Elite Trainer Box | 8 | Bulbapedia | 8 Sun & Moon | Exact | — | 2017 Q1 (set) | Yes |
-| 206409 | Sun & Moon Prerelease Kit | Other | 4 | Description | 4 Sun & Moon | Exact | — | 2017 Q1 (set) | No |
+| 206409 | Sun & Moon Prerelease Kit | Other | 4 | Description | 4 Sun & Moon | Exact | — | 2017 Q1 (set) | Yes |
 | 129310 | Legends of Alola Tin [Lunala GX] | Tin | 4 | Research | 4 Sun & Moon Series (set unknown) | Partial | — | 2017 Q1 (set) | Yes |
 | 129309 | Legends of Alola Tin [Solgaleo GX] | Tin | 4 | Research | 4 Sun & Moon Series (set unknown) | Partial | — | 2017 Q1 (set) | Yes |
 | 267958 | Spring 2017 Collector's Chest Tin | Tin | 5 | Research | 5 Sun & Moon Series (set unknown) | Partial | — | 2017 Q1 (set) | Yes |

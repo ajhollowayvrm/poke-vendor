@@ -111,7 +111,7 @@ TCGplayer group `1842`: 34 products.
 | 123446 | XY Evolutions Booster Box | Booster box | 36 | Kind default | 36 Evolutions | Product set | — | 2016 Q4 (set) | Yes |
 | 129907 | Evolutions Booster Pack | Booster pack | 1 | Kind default | 1 Evolutions | Product set | — | 2016 Q4 (set) | Yes |
 | 272649 | Evolutions Booster Pack Art Bundle [Set of 4] | Booster pack | 4 | Name | 4 Evolutions | Product set | — | 2016 Q4 (set) | Yes |
-| 276600 | Evolutions Sleeved Booster Pack Art Bundle [Set of 4] | Booster pack | 4 | Name | 4 Evolutions | Product set | — | 2016 Q4 (set) | No |
+| 276600 | Evolutions Sleeved Booster Pack Art Bundle [Set of 4] | Booster pack | 4 | Name | 4 Evolutions | Product set | — | 2016 Q4 (set) | Yes |
 | 272648 | XY - Evolutions Sleeved Booster Pack | Booster pack | 1 | Kind default | 1 Evolutions | Product set | — | 2016 Q4 (set) | Yes |
 | 627740 | Evolutions Elite Trainer Box Case | Case or display | — | — | — | — | 10 elite trainer boxes | 2016 Q4 (set) | No |
 | 226363 | XY Evolutions Booster Box Case | Case or display | — | — | — | — | Unknown number of booster boxes | 2016 Q4 (set) | Yes |
@@ -125,7 +125,7 @@ TCGplayer group `1842`: 34 products.
 | 125732 | Kangaskhan EX Box | Collection | 4 | Research | 4 XY Series (set unknown) | Partial | — | 2016 Q4 (set) | Yes |
 | 222989 | Kanto Power Collection [Dragonite EX/Pidgeot EX] | Collection | 10 | Description | 10 Evolutions | Exact | — | 2016 Q4 (set) | Yes |
 | 222988 | Kanto Power Collection [Mewtwo EX/Slowbro EX] | Collection | 10 | Description | 10 Evolutions | Exact | — | 2016 Q4 (set) | Yes |
-| 125563 | Mega Beedrill EX Premium Collection | Collection | 6 | Bulbapedia | 6 XY | Exact | — | 2016 Q4 (set) | Yes |
+| 125563 | Mega Beedrill EX Premium Collection | Collection | 6 | Research | 6 XY Series (set unknown) | Partial | — | 2016 Q4 (set) | Yes |
 | 125738 | Mega Garchomp EX Premium Collection | Collection | Unknown | Unknown | — | Unknown | — | 2016 Q4 (set) | No |
 | 125737 | Mega Salamence EX Premium Collection | Collection | 8 | Bulbapedia | — | Unknown | — | 2016 Q4 (set) | No |
 | 125735 | Mewtwo EX Box | Collection | 4 | Bulbapedia | 4 XY | Exact | — | 2016 Q4 (set) | Yes |

@@ -113,7 +113,7 @@ TCGplayer group `2209`: 17 products.
 | 164297 | Forbidden Light Booster Pack | Booster pack | 1 | Kind default | 1 Forbidden Light | Product set | — | 2018 Q2 | Yes |
 | 267041 | Forbidden Light Booster Pack Art Bundle [Set of 4] | Booster pack | 4 | Name | 4 Forbidden Light | Product set | — | 2018 Q2 (set) | Yes |
 | 164300 | Forbidden Light Sleeved Booster Pack | Booster pack | 1 | Kind default | 1 Forbidden Light | Product set | — | 2018 Q2 (set) | Yes |
-| 591049 | Forbidden Light Prerelease Kit Display | Case or display | — | — | — | — | Unknown | 2018 Q2 (set) | No |
+| 591049 | Forbidden Light Prerelease Kit Display | Case or display | — | — | — | — | Unknown | 2018 Q2 (set) | Yes |
 | 246414 | Dawn Wings Necrozma Box | Collection | 3 | Research | 3 Sun & Moon Series (set unknown) | Partial | — | 2018 Q2 (set) | Yes |
 | 164314 | Dawn Wings Necrozma Premium Collection | Collection | 5 | Research | 5 Sun & Moon Series (set unknown) | Partial | — | 2018 Q2 | Yes |
 | 246415 | Dusk Mane Necrozma Box | Collection | 3 | Research | 3 Sun & Moon Series (set unknown) | Partial | — | 2018 Q2 (set) | Yes |

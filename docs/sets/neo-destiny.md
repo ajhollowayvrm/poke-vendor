@@ -105,7 +105,7 @@ TCGplayer group `1444`: 4 products.
 
 | TCGplayer ID | Product | Kind | Packs | Packs from | Pack mix | Mix confidence | Holds | Release | PPT price |
 |---|---|---|---|---|---|---|---|---|---|
-| 563754 | Neo Destiny Booster Box [1st Edition] | Booster box | 36 | Description | 36 Neo Destiny | Product set | — | 2002 Q1 (set) | No |
+| 563754 | Neo Destiny Booster Box [1st Edition] | Booster box | 36 | Description | 36 Neo Destiny | Product set | — | 2002 Q1 (set) | Yes |
 | 563755 | Neo Destiny Booster Box [Unlimited Edition] | Booster box | 36 | Description | 36 Neo Destiny | Product set | — | 2002 Q1 (set) | No |
 | 138148 | Neo Destiny Booster Pack [1st Edition] | Booster pack | 1 | Kind default | 1 Neo Destiny | Product set | — | 2002 Q1 (set) | Yes |
 | 138147 | Neo Destiny Booster Pack [Unlimited Edition] | Booster pack | 1 | Kind default | 1 Neo Destiny | Product set | — | 2002 Q1 (set) | No |

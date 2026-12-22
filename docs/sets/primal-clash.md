@@ -110,7 +110,7 @@ TCGplayer group `1509`: 16 products.
 | 97754 | Primal Kyogre Collection | Collection | 4 | Research | 4 XY Series (set unknown) | Partial | — | 2015 Q1 (set) | Yes |
 | 97762 | Elite Trainer Box [Groudon] | Elite Trainer Box | 8 | Research | 8 Primal Clash | Exact | — | 2015 Q1 (set) | No |
 | 97763 | Elite Trainer Box [Kyogre] | Elite Trainer Box | 8 | Research | 8 Primal Clash | Exact | — | 2015 Q1 (set) | No |
-| 97757 | Legend of Hoenn Tin [Groudon EX] | Tin | 4 | Bulbapedia | 4 XY | Exact | — | 2015 Q1 (set) | No |
+| 97757 | Legend of Hoenn Tin [Groudon EX] | Tin | 4 | Bulbapedia | 4 XY | Exact | — | 2015 Q1 (set) | Yes |
 | 97756 | Legend of Hoenn Tin [Kyogre EX] | Tin | 4 | Bulbapedia | 4 XY | Exact | — | 2015 Q1 (set) | Yes |
 <!-- product-catalog:end -->
 

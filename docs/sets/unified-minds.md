@@ -101,7 +101,7 @@ Every physical sealed product that the TCGplayer catalog (TCGCSV) lists for this
 - **Release** is the quarter from the TCGplayer release date. "(set)" means the quarter of the set's release date.
 - **PPT price** is Yes when PokemonPriceTracker has a price. Prices are in `tools/ppt/cache/sealed/`, not in the docs.
 
-TCGplayer group `2464`: 21 products.
+TCGplayer group `2464`: 22 products.
 
 | TCGplayer ID | Product | Kind | Packs | Packs from | Pack mix | Mix confidence | Holds | Release | PPT price |
 |---|---|---|---|---|---|---|---|---|---|
@@ -114,6 +114,7 @@ TCGplayer group `2464`: 21 products.
 | 191882 | Unified Minds Booster Box | Booster box | 36 | Description | 36 Unified Minds | Product set | — | 2019 Q3 | Yes |
 | 191883 | Unified Minds Booster Pack | Booster pack | 1 | Kind default | 1 Unified Minds | Product set | — | 2019 Q3 | Yes |
 | 267046 | Unified Minds Booster Pack Art Bundle [Set of 4] | Booster pack | 4 | Name | 4 Unified Minds | Product set | — | 2019 Q3 (set) | Yes |
+| 738013 | Unified Minds Sleeved Booster Pack | Booster pack | 1 | Kind default | 1 Unified Minds | Product set | — | 2019 Q3 (set) | No |
 | 276586 | Unified Minds Sleeved Booster Pack Art Bundle [Set of 4] | Booster pack | 4 | Name | 4 Unified Minds | Product set | — | 2019 Q3 (set) | No |
 | 656716 | Unified Minds Sleeved Booster Case | Case or display | — | — | — | — | Unknown number of sleeved boosters | 2019 Q3 (set) | No |
 | 198528 | Pale Moon GX Box | Collection | 4 | Research | 4 Sun & Moon Series (set unknown) | Partial | — | 2019 Q4 | Yes |

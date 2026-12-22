@@ -221,8 +221,8 @@ TCGplayer group `24325`: 27 products.
 | 668632 | Unova Heavy Hitters Premium Collection | Collection | 12 | Research | 6 Black Bolt, 6 White Flare | Exact | — | 2025 Q3 (set) | Yes |
 | 630612 | Unova Poster Collection | Collection | 4 | Description | 2 Black Bolt, 2 White Flare | Exact | — | 2025 Q3 | Yes |
 | 630615 | Unova Victini Illustration Collection | Collection | 4 | Description (raised) | 2 Black Bolt, 2 White Flare | Exact | — | 2025 Q3 | Yes |
-| 630686 | Black Bolt Elite Trainer Box | Elite Trainer Box | 9 | Description | 9 White Flare | Exact | — | 2025 Q3 | Yes |
-| 630687 | Black Bolt Pokemon Center Elite Trainer Box (Exclusive) | Elite Trainer Box | 11 | Description | 11 White Flare | Exact | — | 2025 Q3 | Yes |
+| 630686 | Black Bolt Elite Trainer Box | Elite Trainer Box | 9 | Research | 9 Black Bolt | Exact | — | 2025 Q3 | Yes |
+| 630687 | Black Bolt Pokemon Center Elite Trainer Box (Exclusive) | Elite Trainer Box | 11 | Research | 11 Black Bolt | Exact | — | 2025 Q3 | Yes |
 | 630444 | Unova Mini Tin [Alomomola & Axew] | Tin | 2 | Description | 1 Black Bolt, 1 White Flare | Exact | — | 2025 Q3 | Yes |
 | 630439 | Unova Mini Tin [Chandelure & Zorua] | Tin | 2 | Description | 1 Black Bolt, 1 White Flare | Exact | — | 2025 Q3 | Yes |
 | 630445 | Unova Mini Tin [Elektross & Galvantula] | Tin | 2 | Description | 1 Black Bolt, 1 White Flare | Exact | — | 2025 Q3 | Yes |

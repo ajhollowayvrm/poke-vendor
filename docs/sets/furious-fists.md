@@ -94,7 +94,7 @@ TCGplayer group `1481`: 22 products.
 | 92169 | Furious Fists Booster Pack | Booster pack | 4 | Description | 4 Furious Fists | Product set | — | 2014 Q3 (set) | Yes |
 | 550673 | Furious Fists Sleeved Booster Pack | Booster pack | 1 | Kind default | 1 Furious Fists | Product set | — | 2014 Q3 (set) | Yes |
 | 276591 | Furious Fists Sleeved Booster Pack Art Bundle [Set of 4] | Booster pack | 4 | Name | 4 Furious Fists | Product set | — | 2014 Q3 (set) | Yes |
-| 97774 | Ancient Power Box | Collection | 3 | Bulbapedia | 2 Furious Fists, 1 Flashfire | Exact | — | 2014 Q3 (set) | No |
+| 97774 | Ancient Power Box | Collection | 3 | Bulbapedia | 2 Furious Fists, 1 Flashfire | Exact | — | 2014 Q3 (set) | Yes |
 | 97766 | Mega Charizard X Collection | Collection | 4 | Research | — | Unknown | — | 2014 Q3 (set) | Yes |
 | 97767 | Mega Charizard Y Collection | Collection | 4 | Research | — | Unknown | — | 2014 Q3 (set) | Yes |
 | 97775 | Mega Lucario Collection | Collection | 4 | Bulbapedia | 4 XY | Exact | — | 2014 Q3 (set) | No |

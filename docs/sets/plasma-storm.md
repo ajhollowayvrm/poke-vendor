@@ -128,7 +128,7 @@ Every physical sealed product that the TCGplayer catalog (TCGCSV) lists for this
 - **Release** is the quarter from the TCGplayer release date. "(set)" means the quarter of the set's release date.
 - **PPT price** is Yes when PokemonPriceTracker has a price. Prices are in `tools/ppt/cache/sealed/`, not in the docs.
 
-TCGplayer group `1413`: 5 products.
+TCGplayer group `1413`: 4 products.
 
 | TCGplayer ID | Product | Kind | Packs | Packs from | Pack mix | Mix confidence | Holds | Release | PPT price |
 |---|---|---|---|---|---|---|---|---|---|
@@ -136,7 +136,6 @@ TCGplayer group `1413`: 5 products.
 | 99152 | Kanto Two Pack Blister [Starters] | Blister | 2 | Name | 2 Black & White Series (set unknown) | Partial | — | 2013 Q1 (set) | No |
 | 98527 | Plasma Storm Booster Box | Booster box | 36 | Kind default | 36 Plasma Storm | Product set | — | 2013 Q1 (set) | No |
 | 98526 | Plasma Storm Booster Pack | Booster pack | 1 | Kind default | 1 Plasma Storm | Product set | — | 2013 Q1 (set) | Yes |
-| 276601 | Plasma Storm Sleeved Booster Pack Art Bundle [Set of 4] | Booster pack | 4 | Name | 4 Plasma Storm | Product set | — | 2013 Q1 (set) | No |
 <!-- product-catalog:end -->
 
 ## Card list

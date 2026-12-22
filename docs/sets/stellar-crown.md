@@ -161,7 +161,7 @@ Every physical sealed product that the TCGplayer catalog (TCGCSV) lists for this
 - **Release** is the quarter from the TCGplayer release date. "(set)" means the quarter of the set's release date.
 - **PPT price** is Yes when PokemonPriceTracker has a price. Prices are in `tools/ppt/cache/sealed/`, not in the docs.
 
-TCGplayer group `23537`: 24 products.
+TCGplayer group `23537`: 25 products.
 
 | TCGplayer ID | Product | Kind | Packs | Packs from | Pack mix | Mix confidence | Holds | Release | PPT price |
 |---|---|---|---|---|---|---|---|---|---|
@@ -175,7 +175,8 @@ TCGplayer group `23537`: 24 products.
 | 557341 | Stellar Crown Single Pack Blister [Porygon2] | Blister | 1 | Description | 1 Stellar Crown | Exact | — | 2024 Q3 | Yes |
 | 557354 | Stellar Crown Booster Box | Booster box | 36 | Description | 36 Stellar Crown | Product set | — | 2024 Q3 (set) | Yes |
 | 649420 | Stellar Crown Half Booster Box | Booster box | 18 | Description | 18 Stellar Crown | Product set | — | 2024 Q3 (set) | Yes |
-| 557345 | Stellar Crown Booster Bundle | Booster bundle | 6 | Description | 6 Stellar Crown | Exact | — | 2024 Q3 | Yes |
+| 557345 | Stellar Crown Booster Bundle | Booster bundle | 6 | Description | 6 Stellar Crown | Exact | — | 2024 Q3 (set) | Yes |
+| 732728 | Stellar Crown Booster Bundle (Retail) | Booster bundle | 6 | Description | 6 Stellar Crown | Exact | — | 2024 Q3 (set) | Yes |
 | 557331 | Stellar Crown Booster Pack | Booster pack | 1 | Kind default | 1 Stellar Crown | Product set | — | 2024 Q3 (set) | Yes |
 | 557357 | Stellar Crown Booster Pack Art Bundle [Set of 4] | Booster pack | 4 | Name | 4 Stellar Crown | Product set | — | 2024 Q3 (set) | Yes |
 | 559530 | Stellar Crown Sleeved Booster Master Carton | Booster pack | 144 | Description | 144 Stellar Crown | Product set | — | 2024 Q3 | Yes |

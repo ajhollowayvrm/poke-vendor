@@ -257,7 +257,7 @@ Every physical sealed product that the TCGplayer catalog (TCGCSV) lists for this
 - **Release** is the quarter from the TCGplayer release date. "(set)" means the quarter of the set's release date.
 - **PPT price** is Yes when PokemonPriceTracker has a price. Prices are in `tools/ppt/cache/sealed/`, not in the docs.
 
-TCGplayer group `24722`, `24837`: 50 products.
+TCGplayer group `24722`, `24837`: 52 products.
 
 | TCGplayer ID | Product | Kind | Packs | Packs from | Pack mix | Mix confidence | Holds | Release | PPT price |
 |---|---|---|---|---|---|---|---|---|---|
@@ -290,11 +290,12 @@ TCGplayer group `24722`, `24837`: 50 products.
 | 704145 | 30th Celebration Tech Sticker Collection [Alolan Exeggutor] | Collection | 3 | Description | 3 30th Celebration | Exact | — | 2026 Q3 | Yes |
 | 704146 | 30th Celebration Tech Sticker Collection [Lucario] | Collection | 3 | Description | 3 30th Celebration | Exact | — | 2026 Q3 | Yes |
 | 704147 | 30th Celebration Tech Sticker Collection [Set of 2] | Collection | 6 | Description | 6 30th Celebration | Exact | — | 2026 Q3 | Yes |
+| 738951 | 30th Celebration Ultra-Premium Collection Set [Day & Night] | Collection | 30 | Description | 29 30th Celebration | Partial | — | 2026 Q3 (set) | Yes |
 | 704190 | 30th Celebration Ultra-Premium Collection [Day] | Collection | 30 | Description | 29 30th Celebration | Partial | — | 2026 Q4 | Yes |
 | 704191 | 30th Celebration Ultra-Premium Collection [Night] | Collection | 30 | Description | 29 30th Celebration | Partial | — | 2026 Q4 | Yes |
 | 722832 | 30th Celebration ex Box [Set of 2] | Collection | 8 | Description | 8 30th Celebration | Exact | — | 2026 Q3 (set) | Yes |
 | 704143 | 30th Celebration Elite Trainer Box | Elite Trainer Box | 9 | Description | 9 30th Celebration | Exact | — | 2026 Q3 | Yes |
-| 704144 | 30th Celebration Pokemon Center Elite Trainer Box | Elite Trainer Box | 11 | Description | 9 30th Celebration | Partial | — | 2026 Q3 | Yes |
+| 704144 | 30th Celebration Pokemon Center Elite Trainer Box | Elite Trainer Box | 11 | Research | 9 30th Celebration | Partial | — | 2026 Q3 | Yes |
 | 704177 | 30th Celebration Mini Tin [Day Pikachu] | Tin | 2 | Description | 2 30th Celebration | Exact | — | 2026 Q4 | Yes |
 | 704176 | 30th Celebration Mini Tin [Espeon] | Tin | 2 | Description | 2 30th Celebration | Exact | — | 2026 Q4 | Yes |
 | 704185 | 30th Celebration Mini Tin [Greninja] | Tin | 2 | Description | 2 30th Celebration | Exact | — | 2026 Q4 | Yes |
@@ -311,6 +312,7 @@ TCGplayer group `24722`, `24837`: 50 products.
 | 718675 | 30th Celebration ex Tin [Set of 2] (Retail Version) | Tin | 10 | Description | 8 30th Celebration | Partial | — | 2026 Q3 (set) | Yes |
 | 704149 | 30th Celebration ex Tin [Sylveon ex] (International Version) | Tin | 4 | Description | 4 30th Celebration | Exact | — | 2026 Q4 | Yes |
 | 718674 | 30th Celebration ex Tin [Sylveon ex] (Retail Version) | Tin | 5 | Description | 4 30th Celebration | Partial | — | 2026 Q3 (set) | Yes |
+| 735958 | Pokémon 30th Celebration Mini Tin 4-Pack (Sam's Club) | Tin | 8 | Description | 8 30th Celebration | Exact | — | 2026 Q3 (set) | Yes |
 <!-- product-catalog:end -->
 
 ## Card list

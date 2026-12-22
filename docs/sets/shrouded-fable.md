@@ -169,16 +169,16 @@ TCGplayer group `23529`: 23 products.
 
 | TCGplayer ID | Product | Kind | Packs | Packs from | Pack mix | Mix confidence | Holds | Release | PPT price |
 |---|---|---|---|---|---|---|---|---|---|
-| 553007 | Shrouded Fable 3 Pack Blister [Pecharunt] | Blister | 3 | Description | 3 Shrouded Fable | Exact | — | 2024 Q3 | Yes |
+| 553007 | Shrouded Fable 3-Pack Blister [Pecharunt] | Blister | 3 | Description | 3 Shrouded Fable | Exact | — | 2024 Q3 (set) | Yes |
 | 553031 | Shrouded Fable Booster Bundle | Booster bundle | 6 | Description | 6 Shrouded Fable | Exact | — | 2024 Q3 (set) | Yes |
 | 552997 | Shrouded Fable Booster Pack | Booster pack | 1 | Kind default | 1 Shrouded Fable | Product set | — | 2024 Q3 | Yes |
 | 553094 | Kingambit Illustration Collection Case | Case or display | — | — | — | — | 1 collections | 2024 Q3 (set) | Yes |
-| 665643 | Shrouded Fable 3 Pack Blister Case | Case or display | — | — | — | — | Unknown number of blisters | 2024 Q3 (set) | No |
-| 635736 | Shrouded Fable Booster Bundle Case | Case or display | — | — | — | — | 20 booster bundles | 2024 Q3 (set) | Yes |
+| 665643 | Shrouded Fable 3-Pack Blister Case | Case or display | — | — | — | — | Unknown number of blisters | 2024 Q3 (set) | No |
 | 618355 | Shrouded Fable Booster Bundle Display | Case or display | — | — | — | — | 10 booster bundles | 2024 Q3 (set) | Yes |
 | 635485 | Shrouded Fable Booster Bundle Display Case | Case or display | — | — | — | — | 6 booster bundles | 2024 Q3 (set) | No |
 | 553099 | Shrouded Fable Elite Trainer Box Case | Case or display | — | — | — | — | Unknown number of elite trainer boxes | 2024 Q3 (set) | Yes |
 | 553008 | Shrouded Fable Mini Tin Display | Case or display | — | — | — | — | 2 mini tins | 2024 Q3 (set) | Yes |
+| 737873 | Shrouded Fable Mini Tin Display Case | Case or display | — | — | — | — | 2 mini tins | 2024 Q3 (set) | No |
 | 553102 | Shrouded Fable Pokemon Center Elite Trainer Box (Exclusive) Case | Case or display | — | — | — | — | 4 elite trainer boxes | 2024 Q3 | Yes |
 | 553075 | Shrouded Fable Special Illustration Collection Case | Case or display | — | — | — | — | Unknown number of collections | 2024 Q3 | Yes |
 | 553002 | Greninja ex Special Illustration Collection | Collection | 5 | Description | 5 Shrouded Fable | Exact | — | 2024 Q3 | Yes |

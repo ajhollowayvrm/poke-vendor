@@ -161,7 +161,7 @@ TCGplayer group `24655`: 23 products.
 | 684453 | Chaos Rising Pokemon Center Elite Trainer Box Case | Case or display | — | — | — | — | 4 elite trainer boxes | 2026 Q2 | Yes |
 | 690684 | Chaos Rising Sleeved Booster Case | Case or display | — | — | — | — | Unknown number of sleeved boosters | 2026 Q2 | Yes |
 | 684450 | Chaos Rising Elite Trainer Box | Elite Trainer Box | 9 | Description | 9 Chaos Rising | Exact | — | 2026 Q2 | Yes |
-| 684452 | Chaos Rising Pokemon Center Elite Trainer Box | Elite Trainer Box | 9 | Bulbapedia | 9 Chaos Rising | Exact | — | 2026 Q2 | Yes |
+| 684452 | Chaos Rising Pokemon Center Elite Trainer Box | Elite Trainer Box | 9 | Research | 9 Chaos Rising | Exact | — | 2026 Q2 | Yes |
 <!-- product-catalog:end -->
 
 ## Card list

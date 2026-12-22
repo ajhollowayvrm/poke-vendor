@@ -129,7 +129,7 @@ TCGplayer group `2585`: 38 products.
 | 244411 | Sword & Shield Elite Trainer Box [Set of 2] | Elite Trainer Box | 16 | Description | 16 Sword & Shield | Product set | — | 2020 Q1 (set) | Yes |
 | 206038 | Sword & Shield Elite Trainer Box [Zacian] | Elite Trainer Box | 8 | Description | 8 Sword & Shield | Product set | — | 2020 Q1 (set) | Yes |
 | 206039 | Sword & Shield Elite Trainer Box [Zamazenta] | Elite Trainer Box | 8 | Description | 8 Sword & Shield | Product set | — | 2020 Q1 (set) | Yes |
-| 282886 | Galar Partners International Tin [Cinderace V] | Tin | 4 | Research | 4 unknown set | Partial | — | 2020 Q1 (set) | No |
+| 282886 | Galar Partners International Tin [Cinderace V] | Tin | 4 | Research | 4 unknown set | Partial | — | 2020 Q1 (set) | Yes |
 | 282885 | Galar Partners International Tin [Inteleon V] | Tin | 4 | Research | 4 unknown set | Partial | — | 2020 Q1 (set) | No |
 | 282887 | Galar Partners International Tin [Rillaboom V] | Tin | 4 | Research | 4 unknown set | Partial | — | 2020 Q1 (set) | Yes |
 | 283071 | Galar Partners International Tin [Set of 3] | Tin | 15 | Bulbapedia | — | Unknown | — | 2020 Q1 (set) | No |

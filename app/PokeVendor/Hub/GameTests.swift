@@ -1283,7 +1283,7 @@ final class GameTests {
         check(abs(150 - (example.paid ?? 0) - 75) < 0.001, "B3: the example profit is not $75")
 
         // A resubmit to CGC: the fee goes into the basis, also when the grade stays.
-        store.addTestCash(10_000)
+        store.addTestCash(200_000)   // a PSA 10 of a dear card has a large upcharge
         store.payGradingBill(bill.id)
         let basis = store.card(card.id)?.paid ?? 0
         store.resubmit([card.id], to: .cgc, tier: cgcTier)
@@ -4765,7 +4765,7 @@ final class GameTests {
         store.post(.hotTake, subject: nil, value: 0)
         let prints = SetLibrary.set("prismatic-evolutions").prints
         for p in prints.filter({ (4...60).contains($0.market ?? 0) }).prefix(14) { store.addTestCard(p) }
-        if let p = prints.first(where: { (30...300).contains($0.market ?? 0) }) { _ = store.addTestSlab(p, grade: SlabGrade(company: .psa, grade: 9)) }
+        if let p = prints.first(where: { (60...200).contains($0.gradedPrice("psa9") ?? 0) }) { _ = store.addTestSlab(p, grade: SlabGrade(company: .psa, grade: 9)) }
         store.data.bulk.append(BulkGroup(ripID: UUID(), setSlug: "prismatic-evolutions", date: .now, cards: Array(prints.filter { ($0.market ?? 9) < 0.6 }.prefix(60))))
     }
 
@@ -12887,8 +12887,8 @@ final class GameTests {
         for item in session3.sellStock(at: shop).filter({ bigIDs.contains($0.id) }).sorted(by: { session3.sellValue($0) > session3.sellValue($1) }) {
             load.insert(item.id)
             worth += session3.sellValue(item)
-            // The asked total rounds to whole dollars, so a total just over the cap can round down to it. Go $1 past.
-            if worth * 0.5 > 401 { break }
+            // An asked total over $100 rounds to $10, so a total just over the cap can round down to it. Go $10 past.
+            if worth * 0.5 > 410 { break }
         }
         let capped = session3.sellQuote(give: load, rate: 0.5, at: shop)
         check(worth * 0.5 > 400, "the test cards are not worth enough for the cap check")

@@ -229,7 +229,7 @@ TCGplayer group `23651`: 27 products.
 | 565633 | Surging Sparks Pokemon Center Elite Trainer Box (Exclusive) Case | Case or display | — | — | — | — | Unknown | 2024 Q4 | Yes |
 | 593687 | Surging Sparks Sleeved Booster Pack Case | Case or display | — | — | — | — | Unknown number of sleeved boosters | 2024 Q4 (set) | Yes |
 | 565630 | Surging Sparks Elite Trainer Box | Elite Trainer Box | 9 | Description | 9 Surging Sparks | Exact | — | 2024 Q4 | Yes |
-| 565632 | Surging Sparks Pokemon Center Elite Trainer Box (Exclusive) | Elite Trainer Box | 11 | Description | 11 Surging Sparks | Exact | — | 2024 Q4 | Yes |
+| 565632 | Surging Sparks Pokemon Center Elite Trainer Box (Exclusive) | Elite Trainer Box | 11 | Research | 11 Surging Sparks | Exact | — | 2024 Q4 | Yes |
 <!-- product-catalog:end -->
 
 ## Card list

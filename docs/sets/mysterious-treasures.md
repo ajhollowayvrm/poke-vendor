@@ -99,7 +99,7 @@ TCGplayer group `1368`: 2 products.
 
 | TCGplayer ID | Product | Kind | Packs | Packs from | Pack mix | Mix confidence | Holds | Release | PPT price |
 |---|---|---|---|---|---|---|---|---|---|
-| 98560 | Mysterious Treasures Booster Box | Booster box | 36 | Kind default | 36 Mysterious Treasures | Product set | — | 2007 Q3 (set) | No |
+| 98560 | Mysterious Treasures Booster Box | Booster box | 36 | Kind default | 36 Mysterious Treasures | Product set | — | 2007 Q3 (set) | Yes |
 | 98561 | Mysterious Treasures Booster Pack | Booster pack | 1 | Kind default | 1 Mysterious Treasures | Product set | — | 2007 Q3 (set) | Yes |
 <!-- product-catalog:end -->
 

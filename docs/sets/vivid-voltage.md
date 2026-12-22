@@ -102,13 +102,15 @@ Every physical sealed product that the TCGplayer catalog (TCGCSV) lists for this
 - **Release** is the quarter from the TCGplayer release date. "(set)" means the quarter of the set's release date.
 - **PPT price** is Yes when PokemonPriceTracker has a price. Prices are in `tools/ppt/cache/sealed/`, not in the docs.
 
-TCGplayer group `2701`: 24 products.
+TCGplayer group `2701`: 26 products.
 
 | TCGplayer ID | Product | Kind | Packs | Packs from | Pack mix | Mix confidence | Holds | Release | PPT price |
 |---|---|---|---|---|---|---|---|---|---|
 | 221744 | Vivid Voltage 3 Pack Blister [Sobble] | Blister | 3 | Description | 3 Vivid Voltage | Exact | — | 2020 Q4 | Yes |
 | 221745 | Vivid Voltage 3 Pack Blister [Vaporeon] | Blister | 3 | Description | 3 Vivid Voltage | Exact | — | 2020 Q4 | Yes |
 | 230087 | Vivid Voltage Premium Checklane Blister [Appletun] | Blister | 1 | Description | 1 Vivid Voltage | Exact | — | 2020 Q4 (set) | Yes |
+| 739089 | Vivid Voltage Premium Checklane Blister [Chandelure Line] | Blister | 1 | Description | 1 Vivid Voltage | Exact | — | 2020 Q4 (set) | No |
+| 739090 | Vivid Voltage Premium Checklane Blister [Luxray Line] | Blister | 1 | Description | 1 Vivid Voltage | Exact | — | 2020 Q4 (set) | No |
 | 230088 | Vivid Voltage Premium Checklane Blister [Weezing] | Blister | 1 | Description | 1 Vivid Voltage | Exact | — | 2020 Q4 (set) | No |
 | 221746 | Vivid Voltage Single Pack Blister [Grookey] | Blister | 1 | Description | 1 Vivid Voltage | Exact | — | 2020 Q4 | Yes |
 | 221747 | Vivid Voltage Single Pack Blister [Scorbunny] | Blister | 1 | Description | 1 Vivid Voltage | Exact | — | 2020 Q4 | Yes |

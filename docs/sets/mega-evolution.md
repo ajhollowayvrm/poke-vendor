@@ -147,7 +147,7 @@ TCGplayer group `24380`: 34 products.
 | 644362 | Mega Evolution Booster Bundle | Booster bundle | 6 | Description | 6 Mega Evolution | Exact | — | 2025 Q3 | Yes |
 | 644352 | Mega Evolution Booster Pack | Booster pack | 1 | Kind default | 1 Mega Evolution | Product set | — | 2025 Q3 | Yes |
 | 657875 | Mega Evolution Booster Pack Art Bundle [Set of 4] | Booster pack | 4 | Name | 4 Mega Evolution | Product set | — | 2025 Q3 (set) | Yes |
-| 715706 | Mega Evolution Fun Pack | Booster pack | 1 | Kind default | 1 Mega Evolution | Product set | — | 2025 Q3 (set) | No |
+| 715706 | Mega Evolution Fun Pack | Booster pack | 1 | Kind default | 1 Mega Evolution | Product set | — | 2025 Q3 (set) | Yes |
 | 644354 | Mega Evolution Sleeved Booster Pack | Booster pack | 1 | Kind default | 1 Mega Evolution | Product set | — | 2025 Q3 (set) | Yes |
 | 644355 | Mega Evolution Sleeved Booster Pack Art Bundle [Set of 4] | Booster pack | 4 | Name | 4 Mega Evolution | Product set | — | 2025 Q3 | Yes |
 | 644363 | Mega Evolution Build & Battle Box | Build & Battle | 4 | Description | 4 Mega Evolution | Exact | — | 2025 Q4 | Yes |

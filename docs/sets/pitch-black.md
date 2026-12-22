@@ -139,7 +139,7 @@ Every physical sealed product that the TCGplayer catalog (TCGCSV) lists for this
 - **Release** is the quarter from the TCGplayer release date. "(set)" means the quarter of the set's release date.
 - **PPT price** is Yes when PokemonPriceTracker has a price. Prices are in `tools/ppt/cache/sealed/`, not in the docs.
 
-TCGplayer group `24688`: 23 products.
+TCGplayer group `24688`: 24 products.
 
 | TCGplayer ID | Product | Kind | Packs | Packs from | Pack mix | Mix confidence | Holds | Release | PPT price |
 |---|---|---|---|---|---|---|---|---|---|
@@ -150,9 +150,11 @@ TCGplayer group `24688`: 23 products.
 | 692953 | Pitch Black Premium Checklane Blister [Tyrunt, Tyrantrum] (Target Exclusive) | Blister | 1 | Description | 1 Pitch Black | Product set | — | 2026 Q3 | Yes |
 | 692955 | Pitch Black Single Pack Blister [Slowpoke] | Blister | 1 | Description | 1 Pitch Black | Product set | — | 2026 Q3 | Yes |
 | 692939 | Pitch Black Booster Box | Booster box | 36 | Description | 36 Pitch Black | Product set | — | 2026 Q3 | Yes |
+| 692940 | Pitch Black Half Booster Box | Booster box | 18 | Research | 18 Pitch Black | Exact | — | 2026 Q3 (set) | Yes |
 | 692942 | Pitch Black Booster Bundle | Booster bundle | 6 | Description | 6 Pitch Black | Exact | — | 2026 Q3 | Yes |
 | 692944 | Pitch Black Booster Pack | Booster pack | 1 | Kind default | 1 Pitch Black | Product set | — | 2026 Q3 | Yes |
 | 692945 | Pitch Black Booster Pack Art Bundle [Set of 4] | Booster pack | 4 | Name | 4 Pitch Black | Product set | — | 2026 Q3 | Yes |
+| 739399 | Pitch Black Fun Pack | Booster pack | 1 | Kind default | 1 Pitch Black | Product set | — | 2026 Q3 (set) | No |
 | 692957 | Pitch Black Sleeved Booster Pack | Booster pack | 1 | Kind default | 1 Pitch Black | Product set | — | 2026 Q3 | Yes |
 | 692958 | Pitch Black Sleeved Booster Pack Art Bundle [Set of 4] | Booster pack | 4 | Name | 4 Pitch Black | Product set | — | 2026 Q3 | Yes |
 | 692946 | Pitch Black Build & Battle Box | Build & Battle | 4 | Description | 4 Pitch Black | Exact | — | 2026 Q3 | Yes |
@@ -165,7 +167,6 @@ TCGplayer group `24688`: 23 products.
 | 692956 | Pitch Black Sleeved Booster Case | Case or display | — | — | — | — | Unknown number of sleeved boosters | 2026 Q3 | Yes |
 | 692947 | Pitch Black Elite Trainer Box | Elite Trainer Box | 9 | Description | 9 Pitch Black | Exact | — | 2026 Q3 | Yes |
 | 692949 | Pitch Black Pokemon Center Elite Trainer Box (Exclusive) | Elite Trainer Box | 11 | Research | 11 Pitch Black | Exact | — | 2026 Q3 | Yes |
-| 692940 | Pitch Black Half Booster Boxes | Other | 18 | Research | 18 Pitch Black | Exact | — | 2026 Q3 | Yes |
 <!-- product-catalog:end -->
 
 ## Card list

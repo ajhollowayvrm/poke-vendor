@@ -418,6 +418,26 @@ def pack_image(slug, first=False):
 
 
 DESTAMP = os.path.join(ROOT, "app", "PokeVendor", "Resources", "destamp.json")
+MISSING_PHOTOS = os.path.join(ROOT, "tools", "images", "missing_photos.json")
+
+
+def borrow_photos(prints):
+    """A pattern print with no photo at TCGplayer (tools/images/check_photos.py) shows the photo of another print of the
+    same card: the plain reverse holo first."""
+    if not os.path.exists(MISSING_PHOTOS):
+        return
+    missing = set(json.load(open(MISSING_PHOTOS)))
+
+    def has_photo(p):
+        m = re.search(r"/product/(\d+)_", p["image"] or "")
+        return bool(p["image"]) and not (m and m.group(1) in missing)
+
+    for p in prints:
+        if p["image"] and not has_photo(p):
+            same = [q for q in prints if q["num"] == p["num"] and has_photo(q)]
+            same.sort(key=lambda q: q["variant"] != "Reverse holo")
+            if same:
+                p["image"] = same[0]["image"]
 
 
 def destamped(image, patches):
@@ -479,6 +499,7 @@ def export(slug, first=False):
                     break
             outcomes.append({"name": r[2], "entry": r[3], "odds": round(p / 100, 6), "prints": ids})
         slots.append({"name": slot, "count": slot_count(slot, rows[0][0][1]), "outcomes": outcomes})
+    borrow_photos(prints)
     cost, image = pack_cost(slug, first)
     image = image or pack_image(slug, first)
     os.makedirs(OUT, exist_ok=True)

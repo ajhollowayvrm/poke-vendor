@@ -105,7 +105,7 @@ TCGplayer group `1494`: 17 products.
 | 97796 | Phantom Forces Collector's Pin 3 Pack Blister [Mega Kangaskhan] | Blister | 3 | Description | 3 Phantom Forces | Exact | — | 2014 Q4 (set) | No |
 | 97787 | Phantom Forces Single Pack Blister [Greninja] | Blister | 1 | Description | 1 Phantom Forces | Exact | — | 2014 Q4 (set) | No |
 | 177867 | Phantom Forces Single Pack Blister [Talonflame] | Blister | 1 | Description | 1 Phantom Forces | Exact | — | 2014 Q4 (set) | No |
-| 94623 | XY Phantom Forces Booster Box | Booster box | 36 | Kind default | 36 Phantom Forces | Product set | — | 2014 Q4 (set) | No |
+| 94623 | XY Phantom Forces Booster Box | Booster box | 36 | Kind default | 36 Phantom Forces | Product set | — | 2014 Q4 (set) | Yes |
 | 550676 | Phantom Forces Sleeved Booster Pack | Booster pack | 1 | Kind default | 1 Phantom Forces | Product set | — | 2014 Q4 (set) | No |
 | 276592 | Phantom Forces Sleeved Booster Pack Art Bundle [Set of 4] | Booster pack | 4 | Name | 4 Phantom Forces | Product set | — | 2014 Q4 (set) | No |
 | 94622 | XY Phantom Forces Booster Pack | Booster pack | 1 | Kind default | 1 Phantom Forces | Product set | — | 2014 Q4 (set) | Yes |

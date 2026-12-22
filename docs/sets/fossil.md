@@ -88,7 +88,7 @@ TCGplayer group `630`: 5 products.
 
 | TCGplayer ID | Product | Kind | Packs | Packs from | Pack mix | Mix confidence | Holds | Release | PPT price |
 |---|---|---|---|---|---|---|---|---|---|
-| 692399 | Fossil Blister Pack | Blister | Unknown | Unknown | — | Unknown | — | 1999 Q4 (set) | No |
+| 692399 | Fossil Blister Pack | Blister | Unknown | Unknown | — | Unknown | — | 1999 Q4 (set) | Yes |
 | 107601 | Pokemon Fossil [1st Edition] Booster Box | Booster box | 36 | Kind default | 36 Fossil | Product set | — | 1999 Q4 (set) | No |
 | 107600 | Pokemon Fossil [Unlimited Edition] Booster Box | Booster box | 36 | Kind default | 36 Fossil | Product set | — | 1999 Q4 (set) | No |
 | 138133 | Fossil Booster Pack [1st Edition] | Booster pack | 1 | Kind default | 1 Fossil | Product set | — | 1999 Q4 (set) | Yes |

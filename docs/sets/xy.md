@@ -123,7 +123,7 @@ TCGplayer group `1387`: 26 products.
 | 97714 | Kalos Starter Figure Box [Fennekin Box] | Collection | 3 | Research | 3 Black & White Series (set unknown) | Partial | — | 2014 Q1 (set) | Yes |
 | 97715 | Kalos Starter Figure Box [Froakie Box] | Collection | 3 | Research | 3 Black & White Series (set unknown) | Partial | — | 2014 Q1 (set) | Yes |
 | 91598 | Sylveon Collection | Collection | 4 | Description | 4 Black & White Series (set unknown) | Partial | — | 2014 Q1 (set) | No |
-| 97724 | Xerneas Figure Collection | Collection | 4 | Description | 3 XY, 1 Legendary Treasures | Exact | — | 2014 Q1 (set) | No |
+| 97724 | Xerneas Figure Collection | Collection | 4 | Description | 3 XY, 1 Legendary Treasures | Exact | — | 2014 Q1 (set) | Yes |
 | 97725 | Yveltal Figure Collection | Collection | 4 | Description | 3 XY, 1 Legendary Treasures | Exact | — | 2014 Q1 (set) | No |
 | 97747 | XY Elite Trainer Box [Xerneas] | Elite Trainer Box | 8 | Bulbapedia | 8 XY | Exact | — | 2014 Q1 (set) | No |
 | 97748 | XY Elite Trainer Box [Yveltal] | Elite Trainer Box | 8 | Bulbapedia | 8 XY | Exact | — | 2014 Q1 (set) | No |
