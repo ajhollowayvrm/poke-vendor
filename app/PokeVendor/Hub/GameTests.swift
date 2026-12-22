@@ -110,6 +110,7 @@ final class GameTests {
         timed("gemRates", gemRates)
         timed("copyErrors", copyErrors)
         timed("tableToTable", tableToTable)
+        timed("newItemsOnTable", newItemsOnTable)
         timed("rarityMarks", rarityMarks)
         timed("marketCalls", marketCalls)
         timed("dailyScenes", dailyScenes)
@@ -4924,6 +4925,66 @@ final class GameTests {
         if let data = try? JSONEncoder().encode(card), let back = try? JSONDecoder().decode(OwnedCard.self, from: data) {
             check(back.copyError == error, "copy errors: a save lost the error")
         } else { check(false, "copy errors: the card did not encode") }
+    }
+
+    /// New items at a show go on the player's own table, or stay in hand (docs/20-card-shows.md, Selling to vendors).
+    private func newItemsOnTable() {
+        fresh()
+        store.addTestCash(5000)
+        let prints = SetLibrary.set("prismatic-evolutions").prints.filter { ($0.market ?? 0) >= 10 && ($0.market ?? 0) <= 60 }
+        guard prints.count >= 5 else { return check(false, "new items: no cards") }
+        let goods = prints.prefix(5).map { VendorItem(goods: .single($0, slug: "prismatic-evolutions", condition: .packFresh()), price: 10, market: $0.market) }
+        let seller = Vendor(name: "Clearing out", kind: .collector, items: goods)
+        let venue = Venue(kind: .show, name: "Test show", open: 10, close: 16, hours: 6, visitorsMean: 4, hasFloor: true, hasTable: true)
+        let session = ShowSession(venue: venue, store: store, vendors: [seller], regulars: [])
+        func buy(_ i: Int) -> UUID? {
+            let before = Set(store.data.raw.map(\.id))
+            session.buy(goods[i], from: seller)
+            return store.data.raw.first { !before.contains($0.id) }?.id
+        }
+        // Before the table opens: the item goes on it at the opening. By default, new items go on the table.
+        store.data.settings.newItemsInHand = nil
+        session.walkFloor()
+        guard let early = buy(0) else { return check(false, "new items: the buy failed") }
+        check(session.isOut(early) && session.table.isEmpty, "new items: an early buy does not wait for the table")
+        session.openTable()
+        check(session.table.contains { $0.id == early }, "new items: an early buy is not on the open table")
+        // After the opening: at once. The player can take it off, and it stays in hand.
+        guard let second = buy(1) else { return check(false, "new items: the second buy failed") }
+        check(session.table.contains { $0.id == second }, "new items: a buy did not go on the open table")
+        session.setOut(second, false)
+        check(!session.table.contains { $0.id == second } && session.tradeStock.contains { $0.id == second }, "new items: an item off the table is not in hand")
+        check(session.setOut(second, true) == nil && session.table.filter { $0.id == second }.count == 1, "new items: an item did not go back on the table")
+        // A full table: the item stays in hand, with a message.
+        let slab = SlabGrade(company: .psa, grade: 9)
+        var tries = 0
+        session.note = nil
+        while session.note?.contains("no room") != true, tries < 400 {
+            session.buyGoods(.slab(prints[4], slug: "prismatic-evolutions", grade: slab), price: 1, from: "Test")
+            tries += 1
+        }
+        let slabs = session.newItems.filter(\.graded)
+        check(tries < 400 && slabs.count == tries && slabs.filter { session.isOut($0.id) }.count == tries - 1,
+              "new items: a full table gave no message, or the item is not in hand (\(tries) slabs)")
+        // The choice off: the item stays in hand only.
+        store.data.settings.newItemsInHand = true
+        guard let third = buy(2) else { return check(false, "new items: the third buy failed") }
+        check(!session.table.contains { $0.id == third } && session.newItems.contains { $0.id == third }, "new items: the choice did not keep the item in hand")
+        store.data.settings.newItemsInHand = nil
+        // A kept item is not for sale.
+        session.keepOnBuy = .grading
+        guard let kept = buy(3) else { return check(false, "new items: the fourth buy failed") }
+        check(!session.table.contains { $0.id == kept }, "new items: an item kept for grading is on the table")
+        session.keepOnBuy = .none
+        // The pulls of a rip at the show are in hand.
+        guard let product = SetLibrary.catalog.first(where: { $0.kind == "Booster pack" && $0.packs == 1 && $0.market < 30 }) else { return check(false, "new items: no pack") }
+        session.buyGoods(.sealed(product), price: 5, from: "Test")
+        guard let pack = session.ripJustBought() else { return check(false, "new items: no pack to rip") }
+        check(!session.table.contains { $0.id == pack.id }, "new items: a ripped pack is still on the table")
+        store.addTestCard(prints[4])
+        let pull = store.data.raw[store.data.raw.count - 1].id
+        session.finishRip()
+        check(session.newItems.contains { $0.id == pull }, "new items: a pull from a rip at the show is not in hand")
     }
 
     /// Buy at one table and sell at the next (docs/20-card-shows.md, Selling to vendors), and the specialty rates.

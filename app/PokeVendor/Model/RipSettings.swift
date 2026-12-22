@@ -56,6 +56,8 @@ struct Settings: Codable, Hashable {
     var cashFirst: Bool?
     /// Cash sales count for income tax (docs/26-taxes.md, Report cash sales). Nil: they count, as in an older save.
     var reportCashSales: Bool?
+    /// What the player gets at a show stays in hand, off their own table. Nil: it goes on the table (AJ, 2026-12-22).
+    var newItemsInHand: Bool?
 }
 
 extension Balance {

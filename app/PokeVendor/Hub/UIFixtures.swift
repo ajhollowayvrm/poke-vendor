@@ -434,6 +434,12 @@ enum UIFixtures {
         let s = day.session
         switch variant {
         case "floor": s.walkFloor()
+        case "newitems":
+            // Three items from another table: the New items list, already open.
+            s.openTable()
+            s.walkFloor()
+            if let v = s.vendors.first(where: { $0.items.count >= 3 }) { for item in v.items.filter({ $0.price < 300 }).prefix(3) { s.buy(item, from: v) } }
+            s.justBought = nil
         case "vendor", "vendorfavor", "mystery":
             s.walkFloor()
             // `vendorfavor` needs a dealer that is a contact, so the favor can name them.

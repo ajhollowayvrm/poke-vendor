@@ -63,7 +63,10 @@ struct ShowDayView: View {
         }
         .sheet(item: Bindable(session).reveal) { MysteryRevealView(reveal: $0) }
         .fullScreenCover(item: $rip) { rip in
-            RipView(session: rip, store: store) { self.rip = nil }
+            RipView(session: rip, store: store) {
+                self.rip = nil
+                session.finishRip()
+            }
         }
         #if DEBUG
         .task {

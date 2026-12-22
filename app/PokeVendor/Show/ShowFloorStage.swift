@@ -118,6 +118,7 @@ private struct FloorList: View {
                 }
                 .padding(16)
             }
+            NewItemsButton(session: session).padding(.horizontal, 16).padding(.top, 8)
             HStack(spacing: 10) {
                 if session.hasTable {
                     Button { withAnimation { session.backToTable() } } label: {

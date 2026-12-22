@@ -88,6 +88,8 @@ struct RemoteCardImage: View {
     /// True for a card: a sideways scan (a BREAK card) turns to portrait. False for a product image.
     let upright: Bool
     @State private var image: UIImage?
+    /// The URL of `image`. A view that gets a new card keeps its state, so an old picture must not show for the new card.
+    @State private var imageURL: URL?
     @State private var failed = false
     @State private var attempt = 0
 
@@ -96,11 +98,15 @@ struct RemoteCardImage: View {
         self.name = name
         self.upright = upright
         _image = State(initialValue: url.flatMap { ImageStore.shared.cached($0) })
+        _imageURL = State(initialValue: url)
     }
+
+    /// The picture of this card, or nil while it loads.
+    private var current: UIImage? { imageURL == url ? image : url.flatMap { ImageStore.shared.cached($0) } }
 
     var body: some View {
         ZStack {
-            if let image {
+            if let image = current {
                 Image(uiImage: image)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
@@ -126,9 +132,17 @@ struct RemoteCardImage: View {
             }
         }
         .task(id: "\(url?.absoluteString ?? "")#\(attempt)") {
+            if imageURL != url {
+                image = url.flatMap { ImageStore.shared.cached($0) }
+                imageURL = url
+                failed = false
+            }
             guard image == nil, let url else { return }
-            image = await ImageStore.shared.load(url, upright: upright)
-            failed = image == nil && !Task.isCancelled
+            let loaded = await ImageStore.shared.load(url, upright: upright)
+            // A newer card can be in this view now.
+            guard !Task.isCancelled else { return }
+            image = loaded
+            failed = loaded == nil
         }
     }
 }

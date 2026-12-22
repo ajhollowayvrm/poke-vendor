@@ -318,8 +318,13 @@ vendor. It uses `Quotes.dealerQuote`, as the vendor does (see
   trades for, or picks up at the show is in hand at once. The next vendor can
   buy it or take it in a trade. So the player can buy from a collector who
   clears out and sell to a specialist for more. The sell sheet shows what the
-  player paid. A vendor does not buy back an item from their own table. A new
-  item does not go on the player's own table by itself.
+  player paid. A vendor does not buy back an item from their own table. A
+  pack that the player rips at the show puts its pulls in hand too.
+- **New items on the player's own table** (AJ, 2026-12-22). By default, a new
+  item also goes on the table, while the table has room. "Put new items on my
+  table" turns this off, and the choice stays for the next show. "New items"
+  lists what came in, and a tap puts an item on the table or takes it off. An
+  item kept for grading or for a contact does not go on the table.
 - **At or under the top rate,** the vendor pays the asked total in cash.
 - **Over the top rate,** the vendor counters once, at the top rate. The player
   accepts, or walks away.

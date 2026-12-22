@@ -57,6 +57,16 @@ extension HubView {
             if i + 2 < args.count, !args[i + 2].hasPrefix("-") { store.answerDailyScene(args[i + 2]) }
             nav.debugSheet = .dailyScene
         }
+        // Screenshot aid: `-protectall` top loads 5 different cards, to check that each card shows its own picture.
+        if args.contains("-protectall") {
+            store.startRun()
+            for p in SetLibrary.set("prismatic-evolutions").prints.filter({ ($0.market ?? 0) >= 20 }).prefix(5) { store.addTestCard(p) }
+            let ids = Set(store.data.raw.map(\.id))
+            Task {
+                try? await Task.sleep(for: .seconds(3))
+                ProtectShows.shared.protect(ids, with: .topLoader, store: store)
+            }
+        }
         // Screenshot aid: `-auction [setup]` opens the Tuesday card auction on a full save. `-shopnight` opens trade-in night.
         if args.contains("-auction") || args.contains("-shopnight") {
             GameTests.sceneState(store)

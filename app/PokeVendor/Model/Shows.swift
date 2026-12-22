@@ -1126,6 +1126,10 @@ final class ShowSession {
     private(set) var carried: Set<UUID> = []
     /// The vendor that each item of `carried` came from.
     private(set) var boughtFrom: [UUID: UUID] = [:]
+    /// New items that go on the table when it opens.
+    private(set) var outWhenOpen: Set<UUID> = []
+    /// What the player owned before a rip at the show (`finishRip`).
+    private var ripMark: Set<UUID>?
     private(set) var table: [ShowItem] = []
     /// The floor runner of a counter shift (Model/FloorRunner.swift). Nil: none.
     var floorRunner: FloorRunnerState?
@@ -1293,6 +1297,7 @@ final class ShowSession {
         bring = x.bring
         carried = x.carried ?? []
         boughtFrom = x.boughtFrom ?? [:]
+        outWhenOpen = x.outWhenOpen ?? []
         // An empty load locks nothing. An older save can hold a locked empty load, and that load can never open the table.
         packed = x.packed && !x.bring.isEmpty
         table = x.table
@@ -1343,7 +1348,7 @@ final class ShowSession {
                             politePasses: politePasses, dealRep: dealRep, angryWalks: angryWalks, passedBy: passedBy,
                             opened: opened, awayMinutes: awayMinutes, theftRolled: theftRolled, theftLine: theftLine,
                             regulars: regulars, worn: worn, helper: helper, helperSales: helperSales, held: Array(held),
-                            stickered: stickered, tradeValues: tradeValues, carried: carried, boughtFrom: boughtFrom)
+                            stickered: stickered, tradeValues: tradeValues, carried: carried, boughtFrom: boughtFrom, outWhenOpen: outWhenOpen)
     }
 
     /// Back at the visit after a quit or a step out. The player can sell, list, or rip items in the meantime, so the
@@ -1639,7 +1644,7 @@ final class ShowSession {
             }
         }
         if phase == .setup { departLoad() }
-        table = stockItems.filter { bring.contains($0.id) && $0.market >= 0.5 }
+        table = stockItems.filter { (bring.contains($0.id) || outWhenOpen.contains($0.id)) && $0.market >= 0.5 }
         // The price is set now. A hot in-print sealed item at a high ask is a gouge, even if it never sells.
         let productIDs = Dictionary(store.data.sealed.map { ($0.id, $0.productID) }, uniquingKeysWith: { a, _ in a })
         store.noteGouge(table.filter { $0.kind == .sealed && !$0.pc }.map {
@@ -3019,6 +3024,10 @@ final class ShowSession {
         // A case opens first. It would cost one rip time for every pack of the case.
         guard !item.isCase else { return nil }
         justBought = nil
+        // The sealed item leaves the table before the rip.
+        table.removeAll { $0.id == item.id }
+        outWhenOpen.remove(item.id)
+        ripMark = ownedIDs()
         spend(Double(max(1, item.packs)) * 2)
         return item
     }
@@ -3325,8 +3334,62 @@ final class ShowSession {
     func carry(since before: Set<UUID>, from vendor: Vendor? = nil) {
         guard venue.kind != .store else { return }
         let new = ownedIDs().subtracting(before)
+        guard !new.isEmpty else { return }
         carried.formUnion(new)
         if let vendor { for id in new { boughtFrom[id] = vendor.id } }
+        guard hasTable, store.data.settings.newItemsInHand != true else { return }
+        // Dearest first, while the table has room. The rest stay in hand.
+        var left: [String] = []
+        for item in newItems where new.contains(item.id) && setOut(item.id, true) != nil && item.market >= 0.5 { left.append(item.name) }
+        if let first = left.first {
+            let what = left.count == 1 ? "The \(first) stays" : "\(left.count) new items stay"
+            note = (note.map { $0 + " " } ?? "") + "Your table has no room. \(what) in hand."
+        }
+    }
+
+    // MARK: New items on the player's own table
+
+    /// What the player got at this visit and still has, dearest first.
+    var newItems: [ShowItem] { carried.isEmpty ? [] : tradeStock.filter { carried.contains($0.id) } }
+
+    /// True when a new item is on the table, or goes on it when the table opens.
+    func isOut(_ id: UUID) -> Bool { opened ? table.contains { $0.id == id } : outWhenOpen.contains(id) }
+
+    /// Puts a new item on the table, or takes it off. Returns why it cannot go on, or nil. An item that comes off stays
+    /// in hand. The item of the visitor at the table stays until the visitor leaves.
+    @discardableResult
+    func setOut(_ id: UUID, _ out: Bool) -> String? {
+        guard hasTable, carried.contains(id) else { return nil }
+        guard out else {
+            if let v = visitor, v.buyItems.contains(where: { $0.id == id }) || giveItems(v).contains(where: { $0.id == id }) {
+                return "\(v.name) is looking at it now."
+            }
+            outWhenOpen.remove(id)
+            table.removeAll { $0.id == id }
+            return nil
+        }
+        guard !isOut(id), let item = tradeStock.first(where: { $0.id == id }) else { return nil }
+        guard item.market >= 0.5 else { return "It is worth too little for the table." }
+        guard opened else {
+            outWhenOpen.insert(id)
+            return nil
+        }
+        if venue.tableRules {
+            let used = usage(table, load: Set(table.map(\.id)))
+            guard fits(item, usage: used, load: []) else { return "Your table is full. Sell something or take an item off first." }
+        }
+        table.append(item)
+        // The same rule as at the opening of the table: a hot item at a high ask is a gouge.
+        if item.kind == .sealed {
+            store.noteGouge([SealedSale(productID: item.productID, name: item.name, price: asking(item), market: item.quoted)])
+        }
+        return nil
+    }
+
+    /// The player ripped a new product at the show: the pulls are in hand too.
+    func finishRip() {
+        if let ripMark { carry(since: ripMark) }
+        ripMark = nil
     }
 
     /// The deal for these items. The vendor's items count at their price. The player's items count at the trade rate.
@@ -3680,6 +3743,7 @@ struct ShowSessionSnapshot: Codable {
     /// What the player got at the visit, and the vendor that it came from. Optional, as above.
     var carried: Set<UUID>? = nil
     var boughtFrom: [UUID: UUID]? = nil
+    var outWhenOpen: Set<UUID>? = nil
 }
 
 /// The value of one trade at a visit, in the quotes that the player sees.

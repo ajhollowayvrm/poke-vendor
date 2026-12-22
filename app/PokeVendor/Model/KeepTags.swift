@@ -200,6 +200,8 @@ extension ShowSession {
         let fresh = Set((store.data.raw + store.data.slabs).map(\.id) + store.data.sealed.map(\.id)).subtracting(known)
         guard !fresh.isEmpty else { return }
         let result = store.keepItems(fresh, keepOnBuy)
+        // A kept item is not for sale, so it leaves the table.
+        removeFromTable(fresh)
         if result != "Done." { note = (note.map { $0 + " " } ?? "") + result }
     }
 

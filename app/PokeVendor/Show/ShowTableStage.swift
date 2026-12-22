@@ -27,6 +27,7 @@ struct TableStage: View {
                     } else {
                         Text("No one at your table.").font(.subheadline).foregroundStyle(Theme.muted).padding(.top, 40)
                     }
+                    NewItemsButton(session: session)
                     Text("\(session.table.count) item\(session.table.count == 1 ? "" : "s") out ·\u{00A0}\(session.missed) visitor\(session.missed == 1 ? "" : "s") missed")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(Theme.muted)
