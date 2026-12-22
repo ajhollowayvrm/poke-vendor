@@ -385,7 +385,7 @@ extension GameStore {
                   let c = bulk[g].cards.firstIndex(where: { MasterSet.key($0) == spare.key }) else { continue }
             let group = bulk[g]
             bulk[g].cards.remove(at: c)
-            let condition: Condition = (group.wearFactor ?? 1) >= 0.95 ? .packFresh() : .secondHand()
+            let condition: Condition = (group.wearFactor ?? 1) >= 0.95 ? .packFresh(spare.print) : .secondHand(spare.print)
             var card = OwnedCard(print: spare.print, setSlug: group.setSlug, acquired: group.date, paid: nil, ripID: group.ripID,
                                  condition: condition, acquiredDay: group.day)
             switch ref {

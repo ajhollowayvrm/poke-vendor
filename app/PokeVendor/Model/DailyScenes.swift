@@ -180,7 +180,7 @@ extension GameStore {
     private func theirCard(_ range: ClosedRange<Double>, old: Bool = false, fake: Bool? = nil) -> OwnedCard? {
         let sets = old ? Balance.vintageSets + Balance.olderSets : Balance.modernSets
         guard let (print, slug) = VendorFloor.randomPrint(from: sets, minMarket: range.lowerBound, maxMarket: range.upperBound) else { return nil }
-        var card = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: 0, ripID: nil, condition: old ? .played() : .secondHand(), acquiredDay: data.day)
+        var card = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: 0, ripID: nil, condition: old ? .played(print) : .secondHand(print), acquiredDay: data.day)
         if fake ?? (Counterfeit.roll(source: .stranger, sealed: false, slug: slug, market: print.market ?? 0) != nil) {
             card.fake = Counterfeit.roll(source: .stranger, sealed: false, slug: slug, market: print.market ?? 0) ?? .bootleg
         }

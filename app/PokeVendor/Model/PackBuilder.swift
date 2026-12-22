@@ -7,6 +7,8 @@ struct PackBuilder {
     let cardSet: SetData
     /// A special pack kind to build every time, for tests.
     var forced: String?
+    /// The print batch of the product. Nil: each card gets a random batch.
+    var batch: PrintBatch?
 
     struct Pack {
         let cards: [RipCard]
@@ -49,14 +51,14 @@ struct PackBuilder {
         var bySlot: [String: [RipCard]] = [:]
         for (name, list) in drawn {
             // An error print takes the place of its normal print at its pull share (ErrorPrints).
-            bySlot[name] = list.map { RipCard(print: ErrorPrints.swapped(cardSet.prints[$0], slug: cardSet.slug), energy: nil, slot: name) }
+            bySlot[name] = list.map { card(ErrorPrints.swapped(cardSet.prints[$0], slug: cardSet.slug), slot: name) }
         }
         // A demigod pack puts a different card from its pool in each of its slots.
         if let special, let slots = special.slots, let pool = special.pool {
             var picks = pool.shuffled()
             for name in slots {
                 guard bySlot[name]?.isEmpty == false, let index = picks.popLast() else { continue }
-                bySlot[name]?[0] = RipCard(print: cardSet.prints[index], energy: nil, slot: name)
+                bySlot[name]?[0] = card(cardSet.prints[index], slot: name)
             }
         }
         guard let order = cardSet.order else {
@@ -72,6 +74,10 @@ struct PackBuilder {
             }
         }
         return Pack(cards: cards, special: special)
+    }
+
+    private func card(_ print: CardPrint, slot: String? = nil) -> RipCard {
+        RipCard(print: print, energy: nil, condition: .packFresh(print, batch: batch), slot: slot)
     }
 
     private func energy() -> RipCard {
@@ -103,7 +109,7 @@ struct PackBuilder {
             if name == "ENERGY" {
                 cards.append(energy())
             } else if next < list.count {
-                cards.append(RipCard(print: cardSet.prints[list[next]], energy: nil))
+                cards.append(card(cardSet.prints[list[next]]))
                 next += 1
             }
         }

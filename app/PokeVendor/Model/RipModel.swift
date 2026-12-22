@@ -16,6 +16,8 @@ struct QueuedPack: Hashable {
     var productID: String?
     /// True when the product opens in its own step before its first pack.
     var unbox = false
+    /// The print batch of the product that the pack came from.
+    var batch: PrintBatch = .normal
 }
 
 /// The moment a card is seen for the first time.
@@ -127,7 +129,7 @@ final class RipModel {
             let unbox = product.map { $0.kind != "Booster pack" || $0.packs > 1 } ?? false
             return (store?.packSlugs(of: item) ?? Array(repeating: item.setSlug, count: item.packs)).map { slug in
                 QueuedPack(sourceID: item.id, setSlug: slug, paidPerPack: item.paidPerPack, productName: item.name,
-                           productID: item.productID, unbox: unbox)
+                           productID: item.productID, unbox: unbox, batch: .of(item.batchKey))
             }
         }
         self.store = store
@@ -376,7 +378,7 @@ final class RipModel {
         // Every pack is an independent draw from its set's pull rates. A case, a case-fresh tag, or a "loaded" rumor never
         // changes the draw (docs/12-acquiring-product.md, Cases; docs/18-ripping.md).
         let cardSet = SetLibrary.set(queued?.setSlug ?? "prismatic-evolutions")
-        let pack = PackBuilder(cardSet: cardSet, forced: Self.forcedSpecial).build()
+        let pack = PackBuilder(cardSet: cardSet, forced: Self.forcedSpecial, batch: queued?.batch).build()
         Self.forcedSpecial = nil
         var special = pack.special
         var cards = pack.cards
@@ -406,7 +408,7 @@ final class RipModel {
             let filler = Self.resealFiller(not: cardSet.slug)
             cards = cards.map { card in
                 guard card.isHit, let print = filler.randomElement() else { return card }
-                return RipCard(print: print, energy: nil)
+                return RipCard(print: print, energy: nil, condition: .packFresh(print))
             }
         }
         return (cards, special, resealed)

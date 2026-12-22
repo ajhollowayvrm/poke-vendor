@@ -54,7 +54,7 @@ extension Contact {
         case .graded: (print.market ?? 0) >= Balance.askGradedMarket
         }
         if inSpecialty { return .specialty }
-        let goods = VendorGoods.single(print, slug: slug, condition: .packFresh())
+        let goods = VendorGoods.single(print, slug: slug, condition: .packFresh(print))
         return interests.contains { $0.matches(goods) } ? .interest : .off
     }
 }

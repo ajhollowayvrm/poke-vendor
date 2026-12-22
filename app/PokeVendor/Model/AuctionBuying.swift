@@ -502,7 +502,7 @@ extension GameStore {
         var slug: String?
         // About a third of eBay lots are sealed product: packs, boxes, and old sealed up to a few thousand dollars.
         if roll < 0.33, let (p, s) = randomPrint(minMarket: 8, maxMarket: 400) {
-            let condition = Condition.secondHand()
+            let condition = Condition.secondHand(p)
             goods = .single(p, slug: s, condition: condition)
             market = (p.market ?? 0) * condition.wear.valueFactor
             slug = s

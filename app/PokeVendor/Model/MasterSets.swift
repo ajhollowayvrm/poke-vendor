@@ -329,7 +329,7 @@ extension GameStore {
                   !cards.contains(where: { $0.setSlug == group.setSlug && $0.masterKey == spare.key }) else { continue }
             bulk[g].cards.remove(at: c)
             // A card from a rip is pack fresh. A card moved from Raw carries the group's wear.
-            let condition: Condition = (group.wearFactor ?? 1) >= 0.95 ? .packFresh() : .secondHand()
+            let condition: Condition = (group.wearFactor ?? 1) >= 0.95 ? .packFresh(spare.print) : .secondHand(spare.print)
             var card = OwnedCard(print: spare.print, setSlug: group.setSlug, acquired: group.date, paid: nil, ripID: group.ripID,
                                  condition: condition, acquiredDay: group.day)
             card.masterSet = true

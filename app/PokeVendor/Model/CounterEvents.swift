@@ -231,7 +231,7 @@ extension ShowSession {
             e.reason = ReturnReason.allCases.randomElement() ?? .remorse
             e.honest = Double.random(in: 0..<1) >= Balance.returnScamChance
             // An honest damage claim and every scam bring back a worse card. A scam can be a fake.
-            e.condition = e.reason == .damaged || !e.honest ? .played() : .packFresh()
+            e.condition = e.reason == .damaged || !e.honest ? .played(print) : .packFresh(print)
             if !e.honest, e.reason == .fakeClaim || Bool.random() {
                 e.fake = Counterfeit.roll(source: .stranger, sealed: false, slug: slug, market: print.market ?? 0) ?? .bootleg
                 e.looksOff = e.fake.map { Counterfeit.eyeballCatches($0, tired: store.eyeFactor) } ?? false
@@ -276,7 +276,7 @@ extension ShowSession {
             else { return nil }
             e.print = print
             e.slug = slug
-            e.condition = Balance.olderSets.contains(slug) ? .played() : .packFresh()
+            e.condition = Balance.olderSets.contains(slug) ? .played(print) : .packFresh(print)
             e.market = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, condition: e.condition).market
             type = .closetCleaner
             intent = .sell
@@ -401,7 +401,7 @@ extension ShowSession {
         var seller = Visitor(type: .player, name: v.name, intent: .sell, item: nil, limit: Money.dealRound(market * Double.random(in: 0.6...0.75)),
                              offer: ask, patience: 2,
                              line: "No way! A \(print.name)! \(market >= 60 ? "That's the chase! " : "")Do you want to buy it? \(money(ask)).",
-                             goods: .single(print, slug: slug, condition: .packFresh()), goodsMarket: market, contactID: v.contactID)
+                             goods: .single(print, slug: slug, condition: .packFresh(print)), goodsMarket: market, contactID: v.contactID)
         seller.firstOffer = ask
         setCurrent(seller)
         spend(4)

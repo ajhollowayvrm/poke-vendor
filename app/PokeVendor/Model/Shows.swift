@@ -2202,12 +2202,12 @@ final class ShowSession {
     func sellerGoods() -> (VendorGoods, Double)? {
         // Pack night: a card that they pulled a minute ago.
         if venue.crowd == .packNight, let (p, s) = VendorFloor.randomPrint(from: Balance.modernSets, minMarket: 4) {
-            return (.single(p, slug: s, condition: .packFresh()), p.market ?? 0)
+            return (.single(p, slug: s, condition: .packFresh(p)), p.market ?? 0)
         }
         let roll = Double.random(in: 0..<1)
         if roll < 0.45, let (p, s) = VendorFloor.randomPrint(from: Double.random(in: 0..<1) < 0.6 ? Balance.vintageSets + Balance.olderSets
                                                              : Balance.modernSets, minMarket: 4) {
-            let c = Balance.vintageSets.contains(s) || Balance.olderSets.contains(s) ? Condition.played() : .packFresh()
+            let c = Balance.vintageSets.contains(s) || Balance.olderSets.contains(s) ? Condition.played(p) : .packFresh(p)
             return (.single(p, slug: s, condition: c), (p.market ?? 0) * c.wear.valueFactor)
         }
         if roll < 0.6, let (p, s) = VendorFloor.randomPrint(from: Balance.showSets, minMarket: 10) {
@@ -3513,7 +3513,7 @@ final class ShowSession {
         for _ in 0..<25 {
             let sets = Double.random(in: 0..<1) < 0.4 ? Balance.vintageSets + Balance.olderSets : Balance.modernSets
             guard let (print, slug) = VendorFloor.randomPrint(from: sets, minMarket: max(2, value * 0.3), maxMarket: value) else { continue }
-            let condition = sets.contains("base-set") ? Condition.played() : Condition.packFresh()
+            let condition = sets.contains("base-set") ? Condition.played(print) : Condition.packFresh(print)
             var card = FloorListing(print: print, setSlug: slug, condition: condition, price: 0)
             // A trader's card can be a fake too.
             card.fake = Counterfeit.roll(source: venue.fakeSource == .none ? .stranger : venue.fakeSource, sealed: false, slug: slug,

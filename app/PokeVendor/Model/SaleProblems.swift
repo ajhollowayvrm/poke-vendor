@@ -110,7 +110,7 @@ extension GameStore {
         let limit = problem.price * Balance.scamReturnCardShare
         let cheap = prints.filter { ($0.market ?? 0) <= limit }
         guard let print = cheap.randomElement() ?? prints.min(by: { ($0.market ?? 0) < ($1.market ?? 0) }) else { return nil }
-        return OwnedCard(print: print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, condition: .played(),
+        return OwnedCard(print: print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, condition: .played(print),
                          acquiredDay: data.day)
     }
 

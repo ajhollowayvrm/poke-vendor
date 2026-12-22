@@ -274,7 +274,7 @@ extension GameStore {
             guard let print = m.print, let slug = m.slug else { return "The message is gone." }
             var card = m.grade.map { OwnedCard(print: print, setSlug: slug, acquired: .now, paid: m.price, ripID: nil, grade: $0) }
                 ?? OwnedCard(print: print, setSlug: slug, acquired: .now, paid: m.price, ripID: nil,
-                             condition: Balance.modernSets.contains(slug) || m.askID != nil ? .packFresh() : .played())
+                             condition: Balance.modernSets.contains(slug) || m.askID != nil ? .packFresh(print) : .played(print))
             card.fake = m.fake
             card.acquiredDay = data.day
             card.status = .arriving(daysLeft: Balance.messageShipDays, from: m.sender)

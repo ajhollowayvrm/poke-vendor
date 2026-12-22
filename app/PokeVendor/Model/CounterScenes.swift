@@ -169,7 +169,7 @@ extension ShowSession {
             guard let (print, slug) = VendorFloor.randomPrint(from: Balance.modernSets + Balance.olderSets, minMarket: 20, maxMarket: 400) else { return nil }
             e.print = print
             e.slug = slug
-            e.condition = chance(0.5) ? .packFresh() : .played()
+            e.condition = chance(0.5) ? .packFresh(print) : .played(print)
             e.market = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, condition: e.condition).market
             e.honest = e.condition.wear == .nearMint
             type = .closetCleaner

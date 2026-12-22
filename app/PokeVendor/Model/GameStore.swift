@@ -1165,6 +1165,7 @@ final class GameStore {
                               brokenFrom: item.id, acquiredDay: data.day)
         pack.fake = item.fake
         pack.fakeKnown = item.fakeKnown
+        pack.batchID = item.batchKey
         // Stolen plug stock stays seizable after its seal breaks (Model/Plug.swift).
         pack.grayOrder = item.grayOrder
         switch item.status {
@@ -1429,7 +1430,7 @@ final class GameStore {
         case .single(let print, let slug):
             addLedger(-total, .singles, "\(print.name) · \(offer.store.rawValue)")
             var card = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: total, ripID: nil,
-                                 condition: .online(), status: status, acquiredDay: data.day)
+                                 condition: .online(print), status: status, acquiredDay: data.day)
             card.fake = offer.fake
             data.raw.append(card)
         }

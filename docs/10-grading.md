@@ -209,6 +209,52 @@ are.
   the rates again, grade 200,000 `Condition.packFresh()` and
   `Condition.played()` cards with `GameStore.gradeResult`.
 
+### The rate of each card
+
+The tables above are for a card of quality 0. Each print has its own
+quality, so that its PSA 10 share agrees with its real grade counts
+([77-gem-rates-plan.md](77-gem-rates-plan.md)). The rate is the PSA 10
+count as a share of the PSA 7 to 10 counts, because the lower grades are
+mostly played cards.
+
+| Card | Real rate | Quality |
+| --- | --- | --- |
+| Base Set Charizard | 1.1% | -3.56 |
+| XY Evolutions Charizard (holo) | 1.2% | -3.47 |
+| SV 151 Charizard ex 199 | 27.4% | -0.39 |
+| Surging Sparks Pikachu ex 238 | 36.0% | 0.06 |
+| Evolving Skies Umbreon VMAX 215 | 71.0% | 3.80 |
+
+- A low quality gives a wider cut and more flaws on the surface, the
+  corners, and the edges. A card from a pack still looks clean.
+- The counts come from GemRate (2026-12-22, `tools/ppt/gemrate_pop.py`).
+  `tools/export/gem_rates.py` fits the quality and writes the `gem` list
+  of each set file. Run it last after each export.
+- A card with a small count moves toward the rate of its set, rarity,
+  and finish. 19 sets have no GemRate page, and they use their era.
+- A promo has quality 0.
+- Old cards use the same quality, and then their wear lowers the grade.
+- The fit uses PSA only. The game gives more CGC 10s than the real
+  counts for some eras: 68% and 41% for Sword & Shield, 62% and 29% for
+  Sun & Moon, 30% and 9% for XY.
+
+### Print batches
+
+Each sealed product has one hidden print batch (`PrintBatch` in
+`Model/Inventory.swift`). The ID of the product gives the batch. All
+boxes of a case and all packs of a box have the same batch. The fit
+includes the batches, so they do not change the average rate.
+
+| Batch | Share | Effect |
+| --- | --- | --- |
+| Normal | 80% | None |
+| Clean | 10% | Quality +1.2, cut 0.8 times as wide |
+| Off-center | 6% | Cut 1.8 times as wide |
+| Print lines | 3% | Surface quality -2.5 |
+| Factory error | 1% | Quality -1.5, cut 1.6 times as wide |
+
+The shares and the effects are estimates. The game shows no message.
+
 ## Slabs on screen
 
 A graded card always shows in its slab: a clear case with the label of

@@ -125,7 +125,7 @@ extension GameStore {
         }
         let old = Double.random(in: 0..<1) < 0.55
         guard let (print, slug) = VendorFloor.randomPrint(from: old ? Balance.vintageSets + Balance.olderSets : Balance.modernSets, minMarket: 15, maxMarket: 1_200) else { return nil }
-        var card = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, condition: old ? .played() : .secondHand(), acquiredDay: data.day)
+        var card = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, condition: old ? .played(print) : .secondHand(print), acquiredDay: data.day)
         if Double.random(in: 0..<1) < 0.25 { card.grade = SlabGrade(company: Bool.random() ? .psa : .cgc, grade: [7.0, 8, 9, 9, 10].randomElement() ?? 9) }
         let market = card.market
         guard market >= 10 else { return nil }

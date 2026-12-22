@@ -193,6 +193,7 @@ extension GameStore {
             unit.fakeKnown = box.fakeKnown
             unit.verified = box.verified
             unit.caseFresh = box.caseFresh
+            unit.batchID = box.batchKey
             unit.grayOrder = box.grayOrder
             ids.append(unit.id)
             data.sealed.append(unit)

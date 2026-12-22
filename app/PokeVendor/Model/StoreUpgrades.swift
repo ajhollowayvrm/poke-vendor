@@ -108,7 +108,7 @@ extension GameStore {
             guard let print = prints.randomElement() else { continue }
             let paid = ShowSession.round((print.market ?? 0) * Balance.kioskCreditRate)
             var card = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: paid, ripID: nil, acquiredDay: today)
-            card.condition = Condition.played()
+            card.condition = Condition.played(print)
             card.status = .inStore(since: today)
             data.raw.append(card)
             credit += paid

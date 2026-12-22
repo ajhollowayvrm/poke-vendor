@@ -463,7 +463,7 @@ enum VendorFloor {
     static func single(from sets: [String], minMarket: Double, kind: VendorKind, vintage: Bool = false) -> VendorItem? {
         guard let (print, slug) = randomPrint(from: sets, minMarket: minMarket, errors: true) else { return nil }
         let old = vintage && (Balance.vintageSets.contains(slug) || Balance.olderSets.contains(slug))
-        let condition = old ? Condition.played() : (Double.random(in: 0..<1) < 0.25 ? .secondHand() : .packFresh())
+        let condition = old ? Condition.played(print) : (Double.random(in: 0..<1) < 0.25 ? .secondHand(print) : .packFresh(print))
         // A naive seller prices an error print as its normal print. A dealer prices it at the error price.
         let priced = kind.isNaiveSeller ? print.naivePrint : print
         let market = (priced.market ?? 0) * condition.wear.valueFactor
@@ -537,11 +537,11 @@ enum VendorFloor {
         case .modern:
             fillerSlug = Balance.modernSets.randomElement() ?? "prismatic-evolutions"
             let (p, s) = randomPrint(from: Balance.modernSets, minMarket: 2) ?? (SetLibrary.set(fillerSlug).prints[0], fillerSlug)
-            hit = OwnedCard(print: p, setSlug: s, acquired: .now, paid: pack.price, ripID: nil)
+            hit = OwnedCard(print: p, setSlug: s, acquired: .now, paid: pack.price, ripID: nil, condition: .packFresh(p))
         case .vintage:
             fillerSlug = "base-set"
             let (p, s) = randomPrint(from: Balance.vintageSets, minMarket: 3) ?? (SetLibrary.set(fillerSlug).prints[0], fillerSlug)
-            hit = OwnedCard(print: p, setSlug: s, acquired: .now, paid: pack.price, ripID: nil, condition: .played())
+            hit = OwnedCard(print: p, setSlug: s, acquired: .now, paid: pack.price, ripID: nil, condition: .played(p))
         case .slab:
             fillerSlug = ""
             let (p, s) = randomPrint(from: Balance.modernSets + Balance.vintageSets, minMarket: 8)
@@ -559,8 +559,8 @@ enum VendorFloor {
 extension Condition {
     /// An old card, with the loose centering of old print runs. 40% of old cards were kept well. The rest were handled
     /// for years and carry heavy wear. Fitted to the real 1999 Base Set populations (docs/10-grading.md, Measured grade rates).
-    static func played() -> Condition {
-        var c = Condition.packFresh()
+    static func played(_ print: CardPrint? = nil) -> Condition {
+        var c = Condition.packFresh(print)
         let cut = Cut(frontLR: Int.random(in: 36...64), frontTB: Int.random(in: 38...62),
                       backLR: Int.random(in: 30...70), backTB: Int.random(in: 30...70))
         c = Condition(cut: cut, corners: c.corners, edges: c.edges, surface: c.surface)

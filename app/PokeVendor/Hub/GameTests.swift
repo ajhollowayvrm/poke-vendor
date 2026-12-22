@@ -107,6 +107,7 @@ final class GameTests {
         timed("roundDeals", roundDeals)
         timed("keepTags", keepTags)
         timed("gradeFinder", gradeFinder)
+        timed("gemRates", gemRates)
         timed("rarityMarks", rarityMarks)
         timed("marketCalls", marketCalls)
         timed("dailyScenes", dailyScenes)
@@ -4837,6 +4838,49 @@ final class GameTests {
         let bwr = SetLibrary.set("white-flare").prints.filter { $0.rarity == "Black White Rare" }.map { RipCard(print: $0, energy: nil) }
         check(!bwr.isEmpty && bwr.allSatisfy { $0.familyStyle == .blackWhite && $0.rarityMark?.text == "BWR" && $0.hitTier == .big },
               "marks: a Black White Rare has no BWR effect")
+    }
+
+    /// The real gem rates (docs/77-gem-rates-plan.md): known cards get their real PSA 10 share, a pack card looks clean,
+    /// and a box and a case keep one batch.
+    private func gemRates() {
+        check(SetLibrary.index.allSatisfy { info in
+            let set = SetLibrary.set(info.slug)
+            return set.gem?.count == set.prints.count
+        }, "gem rates: a set file has no `gem` list, or one of the wrong length. Run tools/export/gem_rates.py")
+        // The share of 10s among the grades 7 to 10, from the GemRate counts of 2026-12-22.
+        let known: [(slug: String, num: String, variant: String, rate: Double)] = [
+            ("base-set", "4/102", "Holo (Unlimited)", 0.011), ("evolutions", "11/108", "Holo", 0.012),
+            ("151", "199/165", "Holo", 0.274), ("surging-sparks", "238/191", "Holo", 0.360), ("evolving-skies", "215/203", "Holo", 0.710),
+        ]
+        for card in known {
+            guard let print = SetLibrary.set(card.slug).prints.first(where: { $0.num == card.num && $0.variant == card.variant }) else {
+                check(false, "gem rates: no print \(card.slug) \(card.num)")
+                continue
+            }
+            let fresh = (0..<6000).map { _ in Condition.packFresh(print) }
+            let grades = fresh.map { GameStore.gradeResult($0, company: .psa).grade }
+            let share = Double(grades.filter { $0 == 10 }.count) / Double(max(1, grades.filter { $0 >= 7 }.count))
+            check(abs(share - card.rate) < max(0.008, card.rate * 0.1), "gem rates: \(card.slug) \(card.num) got \(share), not \(card.rate)")
+            let clean = Double(fresh.filter { $0.wear == .nearMint }.count) / 6000
+            check(clean > 0.94, "gem rates: only \(clean) of the \(card.slug) pack cards look clean")
+        }
+        // The batches: the shares add up to 1, and an ID always gives the same batch.
+        check(abs(PrintBatch.allCases.reduce(0) { $0 + $1.share } - 1) < 0.0001, "gem rates: the batch shares do not add up to 1")
+        let normal = (0..<4000).filter { _ in PrintBatch.of(UUID()) == .normal }.count
+        check((3000...3400).contains(normal), "gem rates: \(normal) of 4000 boxes had a normal batch")
+        // A case, its boxes, and their loose packs share one batch, also after a save.
+        fresh()
+        guard let product = SetLibrary.catalog.first(where: { $0.packs == 36 }) else { return check(false, "gem rates: no booster box") }
+        var box = SealedItem(setSlug: product.homeSlug, name: product.name, packs: product.packs * 6, paid: 600, acquired: .now,
+                             source: "Test", productID: product.id, acquiredDay: store.day)
+        box.caseUnits = 6
+        store.data.sealed.append(box)
+        let units = Set(store.openCase(box.id))
+        let boxes = store.data.sealed.filter { units.contains($0.id) }
+        check(boxes.count == 6 && boxes.allSatisfy { $0.batchKey == box.id }, "gem rates: the boxes of a case do not share its batch")
+        if let first = boxes.first, let data = try? JSONEncoder().encode(first), let back = try? JSONDecoder().decode(SealedItem.self, from: data) {
+            check(back.batchKey == box.id, "gem rates: a save lost the batch of a box")
+        } else { check(false, "gem rates: the box did not encode") }
     }
 
     private func gradeFinder() {

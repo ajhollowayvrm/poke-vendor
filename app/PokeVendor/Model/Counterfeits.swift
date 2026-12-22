@@ -469,7 +469,7 @@ extension GameStore {
         let pool = SetLibrary.set(vintage).prints.filter { ($0.market ?? 0) >= 30 }
         guard let print = pool.randomElement() ?? SetLibrary.set("prismatic-evolutions").prints.first(where: { ($0.market ?? 0) >= 30 }) else { return }
         var card = OwnedCard(print: print, setSlug: pool.isEmpty ? "prismatic-evolutions" : vintage, acquired: .now, paid: 10, ripID: nil,
-                             condition: .played(), acquiredDay: data.day)
+                             condition: .played(print), acquiredDay: data.day)
         card.fake = tier
         data.raw.append(card)
         save()

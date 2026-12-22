@@ -54,7 +54,7 @@ enum StoreSeller {
         let roll = Double.random(in: 0..<1)
         if roll < 0.5, let (p, s) = VendorFloor.randomPrint(from: Double.random(in: 0..<1) < 0.6 ? Balance.vintageSets + Balance.olderSets
                                                              : Balance.modernSets, minMarket: 4) {
-            let c = Balance.vintageSets.contains(s) || Balance.olderSets.contains(s) ? Condition.played() : .packFresh()
+            let c = Balance.vintageSets.contains(s) || Balance.olderSets.contains(s) ? Condition.played(p) : .packFresh(p)
             return (.single(p, slug: s, condition: c), (p.market ?? 0) * c.wear.valueFactor)
         }
         if roll < 0.7, let (p, s) = VendorFloor.randomPrint(from: Balance.showSets, minMarket: 10) {

@@ -182,6 +182,10 @@ population counts (see
 
 A BGS card with four 10 subgrades is a Black Label 4.3% of the time.
 
+These shares are for a card of quality 0 in a normal print batch. The
+quality of each print and the batches change them (see
+[10-grading.md](10-grading.md#the-rate-of-each-card)).
+
 | Subgrade, pack-fresh | 10 | 9.5 | 9 | 8.5 | 7.5 to 8 |
 | --- | --- | --- | --- | --- | --- |
 | Corners, edges | 36.1% | 42.6% | 15.7% | 4.0% | 1.6% |

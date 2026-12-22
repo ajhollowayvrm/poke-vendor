@@ -24,6 +24,8 @@ struct CardPrint: Codable, Hashable {
     /// The print's hash for the price rules (`PriceCycle.hash`), kept so a price read does not hash the name again.
     /// `SetLibrary.set` fills it in. It is not saved.
     var priceKey: UInt64? = nil
+    /// How easy the print is to grade (`SetData.gem`). `SetLibrary.set` fills it in. It is not saved. Nil for a promo: 0.
+    var gemQuality: Double? = nil
     /// An error print only (tools/export/add_errors.py): the variant of its normal print. The error print looks like
     /// this variant in lists and on buy screens until the player finds the error (`shownVariant`).
     var errorOf: String? = nil
@@ -317,6 +319,9 @@ struct SetData: Codable {
     /// Prints that come as a pair, for example the two halves of a Legendary Stadium (tools/export/rip_set.py,
     /// PAIRED_CARDS). When a slot draws one print of a pair, the next card of that slot is the other print.
     let pairs: [[Int]]?
+    /// The quality of each print, in the order of `prints` (tools/export/gem_rates.py). It makes the PSA 10 share of the
+    /// print agree with its real grade counts. 0 is a card with a PSA 10 share of about 35%.
+    var gem: [Double]? = nil
 
     /// For the wrapper, for example "10 CARDS + 1 ENERGY".
     var packLabel: String {

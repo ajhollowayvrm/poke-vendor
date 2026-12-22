@@ -521,7 +521,7 @@ extension GameStore {
             }
             if let p = prints.randomElement() {
                 let old = Balance.vintageSets.contains(slug) || Balance.olderSets.contains(slug)
-                let c = old ? Condition.played() : Condition.packFresh()
+                let c = old ? Condition.played(p) : Condition.packFresh(p)
                 return (.single(p, slug: slug, condition: c), (p.market ?? 0) * c.wear.valueFactor)
             }
         }

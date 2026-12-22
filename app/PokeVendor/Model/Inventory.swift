@@ -79,11 +79,16 @@ enum SetLibrary {
             set.prints[i].setSlug = slug
             let p = set.prints[i]
             set.prints[i].priceKey = PriceCycle.hash(p.name, p.num, p.variant, slug)
+            if let gem = set.gem, gem.count == set.prints.count { set.prints[i].gemQuality = gem[i] }
         }
         // An error print drifts with its normal print, so its key hashes the normal variant.
         for i in (set.errors ?? []).indices {
             set.errors?[i].setSlug = slug
-            if let p = set.errors?[i] { set.errors?[i].priceKey = PriceCycle.hash(p.name, p.num, p.shownVariant, slug) }
+            if let p = set.errors?[i] {
+                set.errors?[i].priceKey = PriceCycle.hash(p.name, p.num, p.shownVariant, slug)
+                // An error print grades as its normal print does.
+                set.errors?[i].gemQuality = set.prints.first { $0.num == p.num && $0.name == p.name && $0.variant == p.shownVariant }?.gemQuality
+            }
         }
         return set
     }
@@ -360,25 +365,40 @@ struct Condition: Codable, Hashable {
         cut = (try? c.decodeIfPresent(Cut.self, forKey: .cut)) ?? Cut.matching(front: centeringFront, back: centeringBack)
     }
 
-    /// A card straight from a pack.
-    static func packFresh() -> Condition {
-        func pick(_ table: [(Double, ClosedRange<Double>)]) -> Double {
-            var roll = Double.random(in: 0..<1)
-            for (chance, range) in table {
-                if roll < chance { return (Double.random(in: range) * 2).rounded() / 2 }
-                roll -= chance
+    /// A card straight from a pack. `print` gives its quality: how easy the print is to grade. `batch` is the print batch
+    /// of the box it came from. A card with no known box gets a random batch.
+    /// tools/export/gem_rates.py has a copy of this formula and fits the quality to it. Change both places together.
+    static func packFresh(_ print: CardPrint? = nil, batch: PrintBatch? = nil) -> Condition {
+        /// The steps of a subgrade, best first. A low quality moves the share to the worse steps.
+        func pick(_ table: [(chance: Double, range: ClosedRange<Double>)], tilt: Double, fixedLast: Bool) -> Double {
+            var shares = table.enumerated().map { $1.chance * exp(-tilt * Double($0)) }
+            if fixedLast {
+                let last = table[table.count - 1].chance
+                let rest = shares.dropLast().reduce(0, +)
+                shares = shares.dropLast().map { $0 * (1 - last) / rest } + [last]
+            }
+            var roll = Double.random(in: 0..<shares.reduce(0, +))
+            for (share, step) in zip(shares, table) {
+                if roll < share { return (Double.random(in: step.range) * 2).rounded() / 2 }
+                roll -= share
             }
             return 10
         }
-        // Fitted to the real PSA, BGS, and CGC populations of modern sets (docs/10-grading.md, Measured grade rates).
-        let wear: [(Double, ClosedRange<Double>)] = [(0.361, 10...10), (0.426, 9.5...9.5), (0.157, 9...9), (0.040, 8.5...8.5), (0.016, 7.5...8)]
-        let surface: [(Double, ClosedRange<Double>)] = [(0.386, 10...10), (0.345, 9.5...9.5), (0.137, 9...9), (0.117, 8.5...8.5), (0.015, 7.5...8)]
-        return Condition(cut: .random(), corners: pick(wear), edges: pick(wear), surface: pick(surface))
+        // Quality 0 is fitted to the real PSA, BGS, and CGC populations of modern sets (docs/10-grading.md, Measured grade rates).
+        let wear: [(chance: Double, range: ClosedRange<Double>)] = [(0.361, 10...10), (0.426, 9.5...9.5), (0.157, 9...9), (0.040, 8.5...8.5), (0.016, 7.5...8)]
+        let surface: [(chance: Double, range: ClosedRange<Double>)] = [(0.386, 10...10), (0.345, 9.5...9.5), (0.137, 9...9), (0.117, 8.5...8.5), (0.015, 7.5...8)]
+        let batch = batch ?? .random()
+        let quality = (print?.gemQuality ?? 0) + batch.quality
+        // The last step of the corners and the edges shows as Light wear. A card from a pack looks clean, so that share stays.
+        return Condition(cut: .random(widen: exp(-0.12 * quality) * batch.widen, limit: 80),
+                         corners: pick(wear, tilt: quality * 0.5, fixedLast: true),
+                         edges: pick(wear, tilt: quality * 0.5, fixedLast: true),
+                         surface: pick(surface, tilt: quality + batch.surface, fixedLast: false))
     }
 
     /// A single bought from a stranger. It is a little worse on average.
-    static func secondHand() -> Condition {
-        var c = packFresh()
+    static func secondHand(_ print: CardPrint? = nil) -> Condition {
+        var c = packFresh(print)
         c.corners = max(5, c.corners - Double(Int.random(in: 0...2)) * 0.5)
         c.edges = max(5, c.edges - Double(Int.random(in: 0...2)) * 0.5)
         return c
@@ -386,9 +406,62 @@ struct Condition: Codable, Hashable {
 
     /// A single bought online. The player cannot hold it before it arrives, so its centering varies about twice as
     /// much as a second-hand card. The worst front is 75/25. Corners, edges, and surface are as in `secondHand()`.
-    static func online() -> Condition {
-        let c = secondHand()
+    static func online(_ print: CardPrint? = nil) -> Condition {
+        let c = secondHand(print)
         return Condition(cut: .random(widen: 2, limit: 75), corners: c.corners, edges: c.edges, surface: c.surface)
+    }
+}
+
+/// The hidden print batch of a sealed product (docs/77-gem-rates-plan.md, Bad batches). Every pack of a box, and every
+/// box of a case, has the same batch. The quality of each print is fitted with the batches in it, so the batches do not
+/// change the average. tools/export/gem_rates.py has a copy of the values. Change both places together.
+enum PrintBatch: CaseIterable {
+    case normal, clean, offCenter, printLines, factoryError
+
+    var share: Double {
+        switch self {
+        case .normal: 0.80
+        case .clean: 0.10
+        case .offCenter: 0.06
+        case .printLines: 0.03
+        case .factoryError: 0.01
+        }
+    }
+
+    /// What the batch adds to the quality of each card.
+    var quality: Double {
+        switch self {
+        case .normal, .offCenter, .printLines: 0
+        case .clean: 1.2
+        case .factoryError: -1.5
+        }
+    }
+
+    /// What the batch adds to the surface only.
+    var surface: Double { self == .printLines ? -2.5 : 0 }
+
+    /// How much wider the cut varies.
+    var widen: Double {
+        switch self {
+        case .normal, .printLines: 1
+        case .clean: 0.8
+        case .offCenter: 1.8
+        case .factoryError: 1.6
+        }
+    }
+
+    static func random() -> PrintBatch { at(.random(in: 0..<1)) }
+
+    /// The batch of a product. The same ID always gives the same batch.
+    static func of(_ id: UUID) -> PrintBatch { at(Double(PriceCycle.hash(id.uuidString, "batch") % 100_000) / 100_000) }
+
+    private static func at(_ roll: Double) -> PrintBatch {
+        var rest = roll
+        for batch in allCases {
+            if rest < batch.share { return batch }
+            rest -= batch.share
+        }
+        return .normal
     }
 }
 
@@ -770,6 +843,8 @@ struct SealedItem: Codable, Identifiable, Hashable {
     var verified: Bool?
     /// The online listing of an item in the player's store. Only used while the status is `.inStore` (docs/22).
     var onlineListing: Listing?
+    /// The case or the box that this item came out of, for its print batch (`PrintBatch`). Nil: `brokenFrom`, or the item itself.
+    var batchID: UUID?
     /// The packs of an assorted box, front first, when the player saw them before the purchase (`BoxContents`).
     /// Nil: the packs come from the item's own ID.
     var contents: [String]?
@@ -811,8 +886,11 @@ struct SealedItem: Codable, Identifiable, Hashable {
         case fake, fakeKnown, verified, onlineListing, contents, caseUnits, caseFresh, caseChecked, checkedWithKit, grayOrder, backRoom
         case fromStore, missingDay, trail, startMarket, startDay
         case savedFor, savedWant, savedUntil
-        case showcase, showcasePrice
+        case showcase, showcasePrice, batchID
     }
+
+    /// The ID that gives the print batch: the case, the box, or the item itself.
+    var batchKey: UUID { batchID ?? brokenFrom ?? id }
 
     var isMissing: Bool { missingDay != nil }
 

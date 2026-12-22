@@ -82,7 +82,7 @@ extension GameStore {
             guard let card = mine.randomElement(),
                   let (print, slug) = VendorFloor.randomPrint(from: Balance.modernSets + Balance.olderSets, minMarket: card.market * 0.8,
                                                               maxMarket: card.market * 1.2) else { return nil }
-            let condition: Condition = Balance.modernSets.contains(slug) ? .secondHand() : .played()
+            let condition: Condition = Balance.modernSets.contains(slug) ? .secondHand(print) : .played(print)
             let name = card.print.name + (card.grade.map { " " + $0.label } ?? "")
             var m = DirectMessage(kind: kind, sender: sender, day: data.day, expiresDay: expires,
                                   text: "Would you trade your \(name) for my \(print.name)? I've wanted yours for a while.",
@@ -97,7 +97,7 @@ extension GameStore {
     /// The market of the coworker's card in a trade.
     func tradeOfferMarket(_ m: DirectMessage) -> Double {
         guard let print = m.print, let slug = m.slug else { return 0 }
-        return OwnedCard(print: print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, condition: m.condition ?? .packFresh()).market
+        return OwnedCard(print: print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, condition: m.condition ?? .packFresh(print)).market
     }
 
     /// Records a deal done at work. The third in a week brings a warning, and the third warning in 8 weeks is an
@@ -172,7 +172,7 @@ extension GameStore {
             data.raw.removeAll { $0.id == card.id }
             data.slabs.removeAll { $0.id == card.id }
             var theirs = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: card.paid, ripID: nil,
-                                   condition: m.condition ?? .packFresh(), acquiredDay: data.day)
+                                   condition: m.condition ?? .packFresh(print), acquiredDay: data.day)
             theirs.fake = m.fake
             data.raw.append(theirs)
             data.messages[i].reply = "Deal! Thanks."

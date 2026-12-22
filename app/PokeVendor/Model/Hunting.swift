@@ -184,14 +184,14 @@ extension GameStore {
             // Loose singles in the glass case by the register: mostly cheap cards at a dollar or two.
             for _ in 0..<Int.random(in: 2...5) {
                 guard let (print, slug) = VendorFloor.randomPrint(from: Balance.modernSets, minMarket: 0.5, maxMarket: 3) else { continue }
-                let condition = Condition.secondHand()
+                let condition = Condition.secondHand(print)
                 let market = (print.market ?? 0) * condition.wear.valueFactor
                 add(VendorItem(goods: .single(print, slug: slug, condition: condition), price: 0, market: market),
                     price: Double([1, 1, 2].randomElement() ?? 1), source: .thrift)
             }
             if Double.random(in: 0..<1) < Balance.thriftGoodSingle * q,
                let (print, slug) = VendorFloor.randomPrint(from: old, minMarket: 15, errors: true) {
-                let condition = Condition.played()
+                let condition = Condition.played(print)
                 // A thrift store, an antique mall, and a pawn shop do not know the errors: they price the normal print.
                 let market = (print.naivePrint.market ?? 0) * condition.wear.valueFactor
                 add(VendorItem(goods: .single(print, slug: slug, condition: condition), price: 0, market: market),
@@ -204,7 +204,7 @@ extension GameStore {
             }
             for _ in 0..<Int.random(in: 4...8) {
                 guard let (print, slug) = VendorFloor.randomPrint(from: old, minMarket: 5, errors: true) else { continue }
-                let condition = Condition.played()
+                let condition = Condition.played(print)
                 let market = (print.naivePrint.market ?? 0) * condition.wear.valueFactor
                 guard market >= 1 else { continue }
                 let ask = Quotes.dealerPrice(market * Quotes.dealerRatio(of: .single(print.naivePrint, slug: slug, condition: condition)), noise: noise())

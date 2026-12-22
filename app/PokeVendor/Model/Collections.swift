@@ -222,7 +222,7 @@ struct CollectionLot: Codable, Hashable {
             let hit = Double.random(in: 0..<1) < 0.15
             guard let (print, slug) = VendorFloor.randomPrint(from: sets, minMarket: hit ? 40 : 1.5, maxMarket: hit ? .infinity : 40, errors: true)
             else { continue }
-            let condition = played ? Condition.played() : .packFresh()
+            let condition = played ? Condition.played(print) : .packFresh(print)
             // The seller of a lot does not know the errors: the piece is worth its normal print to the seller.
             let market = (print.naivePrint.market ?? 0) * condition.wear.valueFactor
             guard market >= 1 else { continue }
@@ -702,7 +702,7 @@ extension ShowSession {
         guard let (print, slug) = VendorFloor.randomPrint(from: Balance.modernSets + Balance.olderSets, minMarket: 8, maxMarket: 400) else {
             return nil
         }
-        let condition: Condition = Balance.olderSets.contains(slug) && Bool.random() ? .played() : .packFresh()
+        let condition: Condition = Balance.olderSets.contains(slug) && Bool.random() ? .played(print) : .packFresh(print)
         let raw = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, condition: condition).market
         let worth = GameStore.gradingWorth(print, slug: slug, condition: condition)
         let type = [VisitorType.collector, .player, .kid].randomElement() ?? .collector

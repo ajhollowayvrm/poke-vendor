@@ -66,7 +66,7 @@ extension GameStore {
             let market = print.market ?? 0
             return ShopEncounter(kind: kind, shop: shop, who: "A kid", line: "I just pulled this from a pack! Is it worth anything?",
                                  price: market, market: market,
-                                 goods: .single(print, slug: slug, condition: .packFresh()))
+                                 goods: .single(print, slug: slug, condition: .packFresh(print)))
         case .buyer:
             guard let card = mine.max(by: { $0.market * Double.random(in: 0.5...1.5) < $1.market * Double.random(in: 0.5...1.5) }) else {
                 return nil
@@ -93,7 +93,7 @@ extension GameStore {
             guard let (print, slug) = VendorFloor.randomPrint(from: sets, minMarket: 8, maxMarket: 60 + 40 * Double(notoriety)) else {
                 return nil
             }
-            let condition: Condition = Balance.modernSets.contains(slug) ? .packFresh() : .played()
+            let condition: Condition = Balance.modernSets.contains(slug) ? .packFresh(print) : .played(print)
             let market = (print.market ?? 0) * condition.wear.valueFactor
             let price = max(1, Money.dealRound(market * Double.random(in: 0.6...0.85)))
             let fake = Counterfeit.roll(source: .stranger, sealed: false, slug: slug, market: market)
@@ -117,7 +117,7 @@ extension GameStore {
             guard let (print, slug) = VendorFloor.randomPrint(from: sets, minMarket: card.market * 0.5, maxMarket: card.market * 1.3) else {
                 return nil
             }
-            let condition: Condition = Balance.modernSets.contains(slug) ? .packFresh() : .played()
+            let condition: Condition = Balance.modernSets.contains(slug) ? .packFresh(print) : .played(print)
             let theirs = (print.market ?? 0) * condition.wear.valueFactor
             // They value the trade near the market of the player's card, and the cash evens it out.
             let cash = Money.dealRound(card.market * Double.random(in: 0.88...1.02) - theirs)
