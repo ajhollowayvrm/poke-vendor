@@ -535,6 +535,17 @@ struct Listing: Codable, Hashable {
     var auctionStart: Double?
 }
 
+/// The player can sell an item with no status, and an item with a listing that can come down: the sale ends the
+/// listing (docs/78-sell-sealed.md). A live eBay auction cannot come down.
+extension Optional where Wrapped == ItemStatus {
+    var isSellable: Bool { self == nil || self?.isRemovableListing == true }
+    /// The note on a sell row.
+    var listedNote: String? {
+        guard case .listed(let l) = self else { return nil }
+        return "Listed on \(l.channel.rawValue). A sale ends the listing."
+    }
+}
+
 enum ItemStatus: Codable, Hashable {
     case onTheWay(daysLeft: Int, store: Storefront)
     case atGrader(company: GradingCompany, tier: String, daysLeft: Int, ledgerID: UUID)

@@ -135,7 +135,7 @@ extension GameStore {
     func sellSealed(_ id: UUID, at shop: LocalStore) -> String? {
         guard shop.buysSealed, let i = data.sealed.firstIndex(where: { $0.id == id }) else { return nil }
         let item = data.sealed[i]
-        guard item.status == nil, !item.setAside else { return nil }
+        guard item.status.isSellable, !item.setAside else { return nil }
         let offer = sealedOffer(item, at: shop)
         guard offer.block == nil else { return offer.block }
         let caught = item.fake.map {

@@ -17,3 +17,13 @@ The player sells sealed product at each local place that is not a chain. The pla
 - A sale price rounds as a face-to-face deal (`Money.dealRound`).
 
 Code: `Model/SealedSales.swift`, `Buy/SellSealedBox.swift`.
+
+## Listed items
+
+AJ's decision (2026-12-22): the player sells a listed item in person at any time, and the sale ends the listing. This applies to cards, slabs, and sealed product, on each sell path.
+
+- eBay offers and online sales come only at End Day. Thus a listed item cannot sell twice in one day.
+- A live eBay auction cannot come down, so the player cannot sell that item in person.
+- A store, a game shop case, a rented space, and an auction house also take a listed item. The listing ends at once.
+- The code rule is `ItemStatus?.isSellable` (`Model/Inventory.swift`). Shows use `handStock`.
+- Store stocking and vending machines still need an unlisted item.

@@ -145,7 +145,7 @@ extension GameStore {
     /// Why a house does not take the slab now, or nil when it does.
     func auctionBlock(_ house: AuctionHouse, card: OwnedCard) -> String? {
         if card.grade == nil { return "Only slabs go to auction." }
-        if card.status != nil { return "The slab has a status." }
+        if !card.status.isSellable { return "The slab has a status." }
         if card.pc { return "The slab is in your PC." }
         if card.inMasterSet { return "The slab is in a master set." }
         if card.setAside { return "The slab is set aside." }
@@ -176,7 +176,7 @@ extension GameStore {
 
     /// Why a house does not take the sealed item now, or nil. The same rules as a slab, from the same value.
     func auctionBlock(_ house: AuctionHouse, sealed item: SealedItem) -> String? {
-        if item.status != nil { return "The item has a status." }
+        if !item.status.isSellable { return "The item has a status." }
         if item.setAside { return "The item is set aside." }
         if item.isKnownFake { return "You know the item is resealed." }
         if seenRealPrice(of: item) < Balance.auctionMinValue { return "The house takes sealed product of \(money(Balance.auctionMinValue)) or more." }
@@ -195,7 +195,7 @@ extension GameStore {
         guard let i = data.sealed.firstIndex(where: { $0.id == id }) else { return false }
         let item = data.sealed[i]
         if !ignoreGate, auctionBlock(house, sealed: item) != nil { return false }
-        guard item.status == nil, canAfford(Balance.auctionShipping) else { return false }
+        guard item.status.isSellable, canAfford(Balance.auctionShipping) else { return false }
         let market = seenRealPrice(of: item)
         let consignment = AuctionConsignment(house: house, consignDay: data.day, auctionDay: nextAuctionDay(house, after: data.day),
                                              reserve: reserveShare.map { ShowSession.round(market * $0) },
@@ -271,7 +271,7 @@ extension GameStore {
         guard let i = data.slabs.firstIndex(where: { $0.id == id }) else { return false }
         let card = data.slabs[i]
         if !ignoreGate, auctionBlock(house, card: card) != nil { return false }
-        guard card.grade != nil, card.status == nil, canAfford(Balance.auctionShipping) else { return false }
+        guard card.grade != nil, card.status.isSellable, canAfford(Balance.auctionShipping) else { return false }
         let market = card.seenRealPrice
         let consignment = AuctionConsignment(house: house, consignDay: data.day, auctionDay: nextAuctionDay(house, after: data.day),
                                              reserve: reserveShare.map { ShowSession.round(market * $0) },

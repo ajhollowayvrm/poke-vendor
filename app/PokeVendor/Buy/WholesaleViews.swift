@@ -252,7 +252,7 @@ struct ConsignSheet: View {
     @State private var percent: Double = 110
 
     var body: some View {
-        let cards = (store.data.raw + store.data.slabs).filter { $0.status == nil && !$0.setAside }.map { ($0, $0.seenRealPrice) }.filter { $0.1 >= 1 }.sorted { $0.1 > $1.1 }.map(\.0)
+        let cards = (store.data.raw + store.data.slabs).filter { $0.status.isSellable && !$0.setAside }.map { ($0, $0.seenRealPrice) }.filter { $0.1 >= 1 }.sorted { $0.1 > $1.1 }.map(\.0)
         let cut = store.consignCut(at: shop)
         NavigationStack {
             Form {

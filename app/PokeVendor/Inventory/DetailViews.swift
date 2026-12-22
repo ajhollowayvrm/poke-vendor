@@ -429,7 +429,7 @@ extension CardDetailView {
             }
             if card.grade != nil, card.seenRealPrice >= Balance.auctionMinValue {
                 ActionTile(title: "Auction", icon: "hammer", minHeight: 52) { auction = AuctionRequest(id: card.id) }
-                    .disabled(!free || card.isKnownFake)
+                    .disabled(!card.status.isSellable || card.setAside || card.isKnownFake)
             }
         }
         KeepMenu(ids: [card.id])
@@ -764,7 +764,7 @@ struct SealedDetailView: View {
                     ItemActions(kind: .sealed, ids: [item.id], stackIDs: Set(mates.map(\.id)), present: present) {
                         if store.seenRealPrice(of: item) >= Balance.auctionMinValue {
                             ActionTile(title: "Auction", icon: "hammer") { auctionSealed = AuctionRequest(id: item.id) }
-                                .disabled(item.status != nil || item.setAside || item.isKnownFake)
+                                .disabled(!item.status.isSellable || item.setAside || item.isKnownFake)
                         }
                         // The showcases (Model/Showcase.swift). A sealed item takes one of the 6 slots.
                         if item.inShowcase {
@@ -843,7 +843,7 @@ struct SealedDetailView: View {
             }
             if store.seenRealPrice(of: item) >= Balance.auctionMinValue {
                 ActionTile(title: "Auction", icon: "hammer", minHeight: 52) { auctionSealed = AuctionRequest(id: item.id) }
-                    .disabled(item.status != nil || item.setAside || item.isKnownFake)
+                    .disabled(!item.status.isSellable || item.setAside || item.isKnownFake)
             }
         }
         KeepMenu(ids: [item.id])

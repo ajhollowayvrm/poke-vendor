@@ -49,7 +49,13 @@ extension Balance {
 extension GameStore {
     private static let buyers = ["Jordan", "Sam", "Alyssa", "Chris", "Nate", "Mia", "Ben", "Rosa", "Luis", "Hannah"]
 
-    var pendingFBOffers: [FBOffer] { data.fbOffers.filter { $0.day + Balance.fbOfferDays >= data.day } }
+    var pendingFBOffers: [FBOffer] {
+        data.fbOffers.filter { o in
+            guard o.day + Balance.fbOfferDays >= data.day else { return false }
+            if case .listed = card(o.itemID)?.status ?? data.sealed.first(where: { $0.id == o.itemID })?.status { return true }
+            return false
+        }
+    }
     var meetupsToday: [Meetup] { data.meetups.filter { $0.day == data.day && !$0.done } }
 
     /// Offers on Facebook listings, and meetups that the player missed (docs/15, Facebook Marketplace).

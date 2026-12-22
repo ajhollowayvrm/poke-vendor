@@ -273,7 +273,7 @@ extension GameStore {
             switch c.kind {
             case .bigBuyer:
                 guard let due = c.nextOfferDay, due <= today else { continue }
-                let slabs = data.slabs.filter { $0.status == nil && !$0.setAside && !$0.isKnownFake && !$0.pc && $0.market >= Balance.bigBuyerMinSlab }
+                let slabs = data.slabs.filter { $0.status.isSellable && !$0.setAside && !$0.isKnownFake && !$0.pc && $0.market >= Balance.bigBuyerMinSlab }
                 guard let slab = slabs.randomElement() else {
                     data.contacts[i].nextOfferDay = today + 7
                     continue

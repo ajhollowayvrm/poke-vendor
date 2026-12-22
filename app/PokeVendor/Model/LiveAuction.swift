@@ -138,12 +138,12 @@ extension GameStore {
 
     /// The items that the player can bring: at hand, free, and worth enough.
     var auctionConsignCards: [OwnedCard] {
-        (data.slabs + data.raw).filter { $0.status == nil && !$0.setAside && !$0.isKnownFake && $0.missingDay == nil && $0.market >= Balance.auctionConsignMin }
+        (data.slabs + data.raw).filter { $0.status.isSellable && !$0.setAside && !$0.isKnownFake && $0.missingDay == nil && $0.market >= Balance.auctionConsignMin }
             .sorted(byKey: { seenPrice(of: $0) }, by: >)
     }
 
     var auctionConsignSealed: [SealedItem] {
-        data.sealed.filter { $0.status == nil && !$0.setAside && !$0.isKnownFake && market(of: $0) >= Balance.auctionConsignMin }
+        data.sealed.filter { $0.status.isSellable && !$0.setAside && !$0.isKnownFake && market(of: $0) >= Balance.auctionConsignMin }
             .sorted(byKey: { seenPrice(of: $0) }, by: >)
     }
 

@@ -453,7 +453,7 @@ struct SellToShopBox: View {
     let shop: LocalStore
 
     var body: some View {
-        let cards = (store.data.raw + store.data.slabs).filter { $0.status == nil && !$0.setAside }.sorted(byKey: { store.seenPrice(of: $0) }, by: >)
+        let cards = (store.data.raw + store.data.slabs).filter { $0.status.isSellable && !$0.setAside }.sorted(byKey: { store.seenPrice(of: $0) }, by: >)
         DetailBox(title: "Sell to the shop ·\u{00A0}buylist \(Int(store.standing(shop).buylistRate * 100))% of market") {
             if cards.isEmpty && store.movableBulk.isEmpty {
                 Text("You have nothing the shop can buy.").font(.subheadline).foregroundStyle(Theme.muted)
@@ -463,6 +463,7 @@ struct SellToShopBox: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("\(card.print.name)\(card.grade.map { " · " + $0.label } ?? "")").font(.subheadline).lineLimit(1)
                         Text("mkt \(quoteText(store.seenPrice(of: card), spread: card.quoteSpread))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                        if let note = card.status.listedNote { Text(note).font(.caption2).foregroundStyle(Theme.orange) }
                     }
                     Spacer()
                     Button("Sell \(money(store.buylistPrice(card, at: shop)))") { if store.sellToShop(card.id, at: shop) { store.noteTripExtra(at: shop) } }

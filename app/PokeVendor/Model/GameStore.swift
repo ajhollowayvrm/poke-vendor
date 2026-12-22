@@ -1626,7 +1626,7 @@ final class GameStore {
     /// Returns false when the shop refused the card.
     @discardableResult
     func sellToShop(_ id: UUID, at store: LocalStore) -> Bool {
-        guard let card = card(id), card.status == nil, !card.setAside else { return false }
+        guard let card = card(id), card.status.isSellable, !card.setAside else { return false }
         if let fake = card.fake, Double.random(in: 0..<1) < Balance.shopDetectChance[fake.rawValue] {
             var state = shop(store)
             state.points = max(0, state.points - Balance.shopFakeStandingCost)

@@ -2553,6 +2553,16 @@ final class GameTests {
         check(store.data.sealed.contains { $0.id == v && $0.isKnownFake }, "the pawn shop bought a resealed box")
         store.data.sealed[store.data.sealed.firstIndex { $0.id == v }!].pc = true
         check(store.sellSealed(v, at: .thriftEast) == nil && store.data.sealed.contains { $0.id == v }, "a PC box sold")
+
+        // A listed item sells in person, and the sale ends the listing. A live auction stays up.
+        let listed = add(modern), auction = add(modern)
+        store.list([listed], channel: .ebay, price: { _ in 50 }, auctionDays: nil, insured: false)
+        store.list([auction], channel: .ebayAuction, price: { _ in 50 }, auctionDays: 3, insured: false)
+        check(store.handStock.sealed.contains { $0.id == listed }, "a listed box cannot go to a show")
+        check(!store.handStock.sealed.contains { $0.id == auction }, "a box on auction can go to a show")
+        check(store.sellSealed(auction, at: .thriftEast) == nil && store.data.sealed.contains { $0.id == auction }, "a box on auction sold in person")
+        store.sellSealed(listed, at: .thriftEast)
+        check(!store.data.sealed.contains { $0.id == listed } && store.ebayListed(listed) == nil, "a listed box did not sell in person")
     }
 
     private func hunting() {

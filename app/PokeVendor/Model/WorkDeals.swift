@@ -40,7 +40,7 @@ extension GameStore {
                      "Joe, your shift lead", "Tina from sales", "Ben in receiving"]
         let sender = names.randomElement() ?? "A coworker"
         let mine = (data.raw + data.slabs).filter {
-            $0.status == nil && !$0.setAside && !$0.isKnownFake && Balance.workCardMarket.contains($0.market)
+            $0.status.isSellable && !$0.setAside && !$0.isKnownFake && Balance.workCardMarket.contains($0.market)
         }
         var kinds: [MessageKind] = [.offersCard, .lookingFor]
         if !mine.isEmpty { kinds += [.wantsYourCard, .wantsYourCard, .tradeOffer] }

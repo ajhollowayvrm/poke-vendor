@@ -170,14 +170,14 @@ extension GameStore {
         // Each loop works on a copy of the item and writes it back, so nothing reads `data` during the write.
         for i in data.raw.indices where room > 0 && ids.contains(data.raw[i].id) {
             var card = data.raw[i]
-            guard card.status == nil, !card.setAside else { continue }
+            guard card.status.isSellable, !card.setAside else { continue }
             card.status = .rented(RentedItem(spot: spot, price: rentalStartPrice(seenPrice(of: card)), since: today))
             data.raw[i] = card
             room -= 1; count += 1
         }
         for i in data.slabs.indices where room > 0 && ids.contains(data.slabs[i].id) {
             var card = data.slabs[i]
-            guard card.status == nil, !card.setAside else { continue }
+            guard card.status.isSellable, !card.setAside else { continue }
             card.status = .rented(RentedItem(spot: spot, price: rentalStartPrice(seenPrice(of: card)), since: today))
             data.slabs[i] = card
             room -= 1; count += 1
@@ -185,7 +185,7 @@ extension GameStore {
         if spot.holdsSealed {
             for i in data.sealed.indices where room > 0 && ids.contains(data.sealed[i].id) {
                 var item = data.sealed[i]
-                guard item.status == nil, !item.setAside else { continue }
+                guard item.status.isSellable, !item.setAside else { continue }
                 let price = rentalStartPrice(seenPrice(of: item))
                 item.status = .rented(RentedItem(spot: spot, price: price, since: today))
                 data.sealed[i] = item
@@ -368,10 +368,10 @@ extension GameStore {
     /// The items in hand that can go in a space, the most valuable first.
     func rentableRows(_ spot: RentSpot) -> [(id: UUID, name: String, market: Double)] {
         var out: [(id: UUID, name: String, market: Double)] = []
-        for c in data.raw where c.status == nil && !c.setAside { out.append((c.id, c.print.name, c.market)) }
-        for c in data.slabs where c.status == nil && !c.setAside { out.append((c.id, "\(c.print.name) \(c.grade?.label ?? "")", c.market)) }
+        for c in data.raw where c.status.isSellable && !c.setAside { out.append((c.id, c.print.name, c.market)) }
+        for c in data.slabs where c.status.isSellable && !c.setAside { out.append((c.id, "\(c.print.name) \(c.grade?.label ?? "")", c.market)) }
         if spot.holdsSealed {
-            for s in data.sealed where s.status == nil && !s.setAside { out.append((s.id, s.name, market(of: s))) }
+            for s in data.sealed where s.status.isSellable && !s.setAside { out.append((s.id, s.name, market(of: s))) }
         }
         return out.sorted { $0.market > $1.market }
     }

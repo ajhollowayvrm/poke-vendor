@@ -174,7 +174,7 @@ extension GameStore {
 
     /// The cards that a scene can take: at hand, free, and not a known fake.
     private func sceneCards(_ range: ClosedRange<Double>, slabs: Bool = false) -> [OwnedCard] {
-        (slabs ? data.slabs : data.raw).filter { $0.status == nil && !$0.setAside && !$0.isKnownFake && $0.missingDay == nil && range.contains($0.market) }
+        (slabs ? data.slabs : data.raw).filter { $0.status.isSellable && !$0.setAside && !$0.isKnownFake && $0.missingDay == nil && range.contains($0.market) }
     }
 
     private func theirCard(_ range: ClosedRange<Double>, old: Bool = false, fake: Bool? = nil) -> OwnedCard? {

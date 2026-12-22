@@ -353,6 +353,11 @@ extension GameStore {
         ((data.raw + data.slabs).filter { $0.status == nil && !$0.inMasterSet && !$0.inShowcase && !$0.isKept }, data.sealed.filter { $0.status == nil && !$0.inShowcase && !$0.isKept })
     }
 
+    /// What the player can take to a table: the show stock, and the items with a listing that can come down.
+    var handStock: (cards: [OwnedCard], sealed: [SealedItem]) {
+        ((data.raw + data.slabs).filter { $0.status.isSellable && !$0.inMasterSet && !$0.inShowcase && !$0.isKept }, data.sealed.filter { $0.status.isSellable && !$0.inShowcase && !$0.isKept })
+    }
+
     /// `venue` is the name of the place: a show, a meet, or a sale.
     /// `method`: how the buyer paid. Nil: the deal has no payment roll, so the game rolls a method from the shares.
     func sellAtShow(_ item: ShowItem, price: Double, at venue: String, method: PaymentMethod? = nil) {
@@ -1243,7 +1248,7 @@ final class ShowSession {
         minute = start
         startMinute = start
         closeMinute = min((venue.close - venue.open) * 60, start + venue.hours * 60)
-        var stock = venue.kind == .store ? store.storeStock : store.showStock
+        var stock = venue.kind == .store ? store.storeStock : store.handStock
         // At a show with the rule, in-print sealed stays home.
         stock.sealed = stock.sealed.filter { !store.bannedAtShow($0, show: show) }
         rival = show?.rivalID.flatMap { store.rival($0) }
@@ -1432,7 +1437,7 @@ final class ShowSession {
             return store.showItems(store.storeStock).filter { !held.contains($0.id) }
         }
         // Store stock can come too (Model/StoreLoans.swift). It leaves the shelf when the load leaves the car.
-        let stock = store.showStock
+        let stock = store.handStock
         let shop = store.storeLoanable
         let items = store.showItems((stock.cards + shop.cards, (stock.sealed + shop.sealed).filter { !store.bannedAtShow($0, show: show) }))
         // At a card show, the player can stop at the storage unit on the way. Only at the first setup: after the load

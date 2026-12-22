@@ -7,7 +7,7 @@ struct SellSealedBox: View {
     @State private var result: String?
 
     var body: some View {
-        let items = store.data.sealed.filter { $0.status == nil && !$0.setAside }
+        let items = store.data.sealed.filter { $0.status.isSellable && !$0.setAside }
         let rows = stacks(items, key: store.stackKey).sorted(byKey: { store.seenPrice(of: $0.items[0]) }, by: >)
         DetailBox(title: "Sell sealed") {
             Text(shop.sealedBuyNote).font(.caption).foregroundStyle(Theme.muted)
@@ -24,6 +24,7 @@ struct SellSealedBox: View {
                         Text(item.name + (stack.items.count > 1 ? " ×\(stack.items.count)" : "")).font(.subheadline).lineLimit(2)
                         Text("mkt \(quoteText(store.seenPrice(of: item), spread: item.quoteSpread))" + (offer.wanted ? " ·\u{00A0}wanted" : ""))
                             .font(.caption.monospacedDigit()).foregroundStyle(offer.wanted ? Theme.green : Theme.muted)
+                        if let note = item.status.listedNote { Text(note).font(.caption2).foregroundStyle(Theme.orange) }
                     }
                     Spacer()
                     Button(offer.block ?? "Sell \(money(offer.price))") {
