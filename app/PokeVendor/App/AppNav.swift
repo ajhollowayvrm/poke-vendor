@@ -116,6 +116,11 @@ struct EncounterSession: Identifiable {
     let session: ShowSession
 }
 
+/// The card auction cover. The auction itself is in the save (`GameData.liveAuction`).
+struct AuctionCover: Identifiable {
+    let id = UUID()
+}
+
 /// A live stream, in its own cover.
 struct StreamCover: Identifiable {
     let id = UUID()
@@ -139,6 +144,7 @@ final class AppNav {
     }
     // Each cover takes the armed zoom source when it opens (`takeCoverZoom`).
     var rip: RipSession? { didSet { takeCoverZoom(opened: oldValue == nil && rip != nil) } }
+    var auction: AuctionCover? { didSet { takeCoverZoom(opened: oldValue == nil && auction != nil) } }
     var storeRun: StoreRunSession? { didSet { takeCoverZoom(opened: oldValue == nil && storeRun != nil) } }
     var showDay: ShowDaySession? { didSet { takeCoverZoom(opened: oldValue == nil && showDay != nil) } }
     var encounter: EncounterSession? { didSet { takeCoverZoom(opened: oldValue == nil && encounter != nil) } }

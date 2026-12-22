@@ -549,13 +549,14 @@ extension GameStore {
         case .leagueNight:
             data.hour = max(data.hour, venue.close)
             recordMeet(venue)
+            let points = MeetKind.allCases.first { venue.name.hasPrefix($0.label) }?.standingPoints ?? Balance.leagueStandingPoints
             if let shop = venue.shop {
-                addPoints(shopContactID(shop), Balance.leagueStandingPoints)
+                addPoints(shopContactID(shop), points)
                 var state = self.shop(shop)
                 state.lastVisitDay = data.day
                 data.shops[shop.rawValue] = state
             }
-            log("\(venue.name): \(deals). Standing +\(Balance.leagueStandingPoints).")
+            log("\(venue.name): \(deals). Standing +\(points).")
         case .garageSale, .estateSale:
             // The visit takes its hours from the doors or the arrival. Past 11 PM comes out of sleep.
             data.hour = min(Balance.lateNightLimit, max(data.hour, venue.open + session.startMinute / 60 + venue.hours))
@@ -638,7 +639,7 @@ extension GameStore {
                                      showID: show.id))
         }
         for kind in MeetKind.allCases where kind.weekday == weekday {
-            let place = kind == .leagueNight ? leagueShop(day: day).rawValue : kind.place
+            let place = meetShop(kind, day: day)?.rawValue ?? kind.place
             let lock = meetUnlocked(kind) ? "" : " · invite only"
             out.append(CalendarEntry(kind: kind == .leagueNight ? .league : .meet, title: kind.label,
                                      detail: "\(kind.hoursText) · \(place)\(lock)"))
@@ -2182,6 +2183,7 @@ final class ShowSession {
         let bottom = min(ask, market * Double.random(in: floorRange))
         let name = VendorItem(goods: goods, price: ask, market: market).name
         let line: String = switch type {
+        case _ where venue.crowd == .packNight: "I just pulled this \(name), and I don't need it! \(money(ask))?"
         case .closetCleaner: "Found this in my closet. Would you give me \(money(ask)) for the \(name)?"
         case .dealer: "I'm moving some stock. \(money(ask)) for this \(name)?"
         default: "Selling off part of my collection. \(money(ask)) for the \(name)?"
@@ -2198,6 +2200,10 @@ final class ShowSession {
 
     /// One thing a seller could bring: a single (often old), a slab, or sealed product.
     func sellerGoods() -> (VendorGoods, Double)? {
+        // Pack night: a card that they pulled a minute ago.
+        if venue.crowd == .packNight, let (p, s) = VendorFloor.randomPrint(from: Balance.modernSets, minMarket: 4) {
+            return (.single(p, slug: s, condition: .packFresh()), p.market ?? 0)
+        }
         let roll = Double.random(in: 0..<1)
         if roll < 0.45, let (p, s) = VendorFloor.randomPrint(from: Double.random(in: 0..<1) < 0.6 ? Balance.vintageSets + Balance.olderSets
                                                              : Balance.modernSets, minMarket: 4) {

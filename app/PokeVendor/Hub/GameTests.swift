@@ -110,6 +110,7 @@ final class GameTests {
         timed("rarityMarks", rarityMarks)
         timed("marketCalls", marketCalls)
         timed("dailyScenes", dailyScenes)
+        timed("weekdayEvents", weekdayEvents)
         timed("ballHits", ballHits)
         timed("keepFixes", keepFixes)
         timed("roundCaps", roundCaps)
@@ -4695,6 +4696,63 @@ final class GameTests {
     static func anyScene(_ kind: DailySceneKind, _ store: GameStore) -> DailyScene? {
         for _ in 0..<30 { if let scene = store.makeDailyScene(kind) { return scene } }
         return nil
+    }
+
+    /// Monday, Tuesday, and Friday: the shop nights and the card auction (docs/17, docs/76).
+    private func weekdayEvents() {
+        check((0..<7).allSatisfy { d in MeetKind.allCases.contains { $0.weekday == d } }, "weekday: a day of the week has no event")
+        for kind in [MeetKind.tradeInNight, .packNight] {
+            fresh()
+            store.data.jobIndex = nil
+            store.data.day = 14 + kind.weekday
+            store.addTestPack()
+            let host = store.meetShop(kind, day: store.data.day)
+            check(host != nil && host != store.leagueShop(day: store.data.day), "weekday: \(kind.label) is at the league shop")
+            guard let session = store.startMeet(kind) else { check(false, "weekday: \(kind.label) is blocked: \(store.meetBlock(kind) ?? "?")"); continue }
+            check(session.venue.shop == host && session.venue.hasTable == !kind.browseOnly, "weekday: the \(kind.label) venue is wrong")
+            store.recordMeet(session.venue)
+            check(store.attendedMeet(kind) && !store.attendedMeet(.leagueNight), "weekday: \(kind.label) counts as another meet")
+        }
+        // The auction: a win, a sale with the fee, a quit in the middle, and the clock.
+        fresh()
+        store.data.jobIndex = nil
+        store.data.day = 14 + MeetKind.cardAuction.weekday
+        let print = SetLibrary.set("prismatic-evolutions").prints.filter { ($0.baseMarket ?? 0) >= 40 }[0]
+        store.addTestCard(print)
+        let mine = store.data.raw[store.data.raw.count - 1].id
+        guard store.startLiveAuction() else { return check(false, "auction: it does not start: \(store.meetBlock(.cardAuction) ?? "?")") }
+        check(store.eventBlock != nil && store.slot(for: 1) == nil, "auction: other actions run during it")
+        store.openLiveAuction(selling: [mine])
+        guard let lots = store.liveAuction?.lots, lots.contains(where: { $0.mine == mine }) else { return check(false, "auction: the item did not come up") }
+        if let json = try? JSONEncoder().encode(store.data), let back = try? JSONDecoder().decode(GameData.self, from: json) {
+            check(back.liveAuction == store.data.liveAuction, "auction: the save lost it")
+        } else { check(false, "auction: the save does not encode") }
+        var won = false
+        while let lot = store.liveAuction?.lot {
+            let cash = store.data.cash, items = store.data.raw.count + store.data.slabs.count + store.data.sealed.count
+            if lot.mine == nil, !won {
+                // Bid to the end. The player can pay more than anyone here.
+                for _ in 0..<400 where store.liveAuction?.lot?.over == false {
+                    if store.auctionBidBlock == nil { _ = store.auctionBid() }
+                    store.auctionTick()
+                }
+                let over = store.liveAuction?.lot
+                won = over?.winner == LiveAuction.you
+                check(won && abs(cash - store.data.cash - (over?.price ?? 0)) < 0.02, "auction: the win cost \(cash - store.data.cash), not \(over?.price ?? 0)")
+                check(store.data.raw.count + store.data.slabs.count + store.data.sealed.count > items || over?.box != nil, "auction: the won item is not in Inventory")
+            } else {
+                store.skipAuctionLot()
+                let over = store.liveAuction?.lot
+                check(over?.over == true, "auction: a skipped lot did not end")
+                if lot.mine != nil, let price = over?.price {
+                    check(abs(store.data.cash - cash - price * 0.9) < 0.02 && store.card(mine) == nil, "auction: the sale paid \(store.data.cash - cash) of \(price)")
+                } else if lot.mine == nil { check(abs(store.data.cash - cash) < 0.001, "auction: a lost lot moved money") }
+            }
+            store.nextAuctionLot()
+        }
+        store.leaveLiveAuction()
+        check(store.liveAuction == nil && abs(store.data.hour - MeetKind.cardAuction.close) < 0.01, "auction: the clock says \(store.data.hour) after it")
+        check(store.meetBlock(.cardAuction) == "Done for today", "auction: it can run twice in a day")
     }
 
     /// The state that every daily scene fits: a job on a work day, an account with a post, cards, slabs, and bulk.

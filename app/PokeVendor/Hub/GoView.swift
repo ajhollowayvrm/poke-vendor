@@ -60,10 +60,10 @@ struct GoView: View {
         .navigationTitle("Go")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $haul) { CampView(haul: $0).presentationDetents([.medium, .large]) }
-        .confirmationDialog(meetChoice.map { $0 == .leagueNight ? "League night" : $0.label } ?? "",
+        .confirmationDialog(meetChoice?.label ?? "",
                             isPresented: Binding(get: { meetChoice != nil }, set: { if !$0 { meetChoice = nil } }),
                             titleVisibility: .visible, presenting: meetChoice) { kind in
-            Button("Set up a spot and deal · by car or rideshare") { goToMeet(kind, browse: false) }
+            if !kind.browseOnly { Button("Set up a spot and deal · by car or rideshare") { goToMeet(kind, browse: false) } }
             Button("Just browse") { goToMeet(kind, browse: true) }
             Button("Cancel") {}
         } message: { _ in
@@ -129,7 +129,9 @@ struct GoView: View {
         }
         ForEach(store.meetsToday, id: \.self) { kind in
             placeRow(.meet(kind), icon: kind.icon, title: store.meetTodayTitle(kind),
-                     detail: store.meetTodayDetail(kind), block: store.meetBlock(kind)) { meetChoice = kind }
+                     detail: store.meetTodayDetail(kind), block: store.meetBlock(kind)) {
+                if kind == .cardAuction { if store.startLiveAuction() { nav.auction = AuctionCover() } } else { meetChoice = kind }
+            }
         }
         if store.vehicle(.motorcycle) != nil, store.data.life.licensed != true {
             placeRow(.dmv, icon: "checkmark.seal", title: "DMV: motorcycle test",
@@ -249,11 +251,16 @@ extension GameStore {
     }
 
     func meetTodayTitle(_ kind: MeetKind) -> String {
-        kind == .leagueNight ? "League night at \(leagueShop(day: day).rawValue)" : "\(kind.label) today"
+        meetShop(kind, day: day).map { "\(kind.label) at \($0.rawValue)" } ?? "\(kind.label) today"
     }
 
     func meetTodayDetail(_ kind: MeetKind, tag: String = "") -> String {
-        "\(kind.hoursText) ·\u{00A0}\(kind.place)\(tag) ·\u{00A0}\(kind.crowd.short)"
+        let what = switch kind {
+        case .tradeInNight: "the weekend's trade-ins at lower prices"
+        case .cardAuction: "live lots, and you can sell 3 items"
+        default: kind.crowd.short
+        }
+        return "\(kind.hoursText) ·\u{00A0}\(kind.place)\(tag) ·\u{00A0}\(what)"
     }
 
     var fleaTodayTitle: String { "Flea market this morning" }

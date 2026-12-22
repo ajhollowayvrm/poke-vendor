@@ -199,6 +199,8 @@ struct GameData: Codable {
     /// The store run in progress, and the live stream in progress. Both come back after a quit (docs/40-resume-events.md).
     var activeStoreRun: StoreRunState?
     var activeStream: StreamSnapshot?
+    /// The Tuesday card auction in progress (Model/LiveAuction.swift). It comes back after a quit.
+    var liveAuction: LiveAuction?
     /// The sealed product that the player carries from place to place since they left home (Model/StoreTrips.swift).
     /// Nil: nothing, or at home.
     var carry: CarryState?
@@ -254,6 +256,7 @@ extension GameData {
         businessCash = v(.businessCash, businessCash)
         activeEvent = v(.activeEvent, activeEvent)
         activeStoreRun = v(.activeStoreRun, activeStoreRun)
+        liveAuction = v(.liveAuction, liveAuction)
         // An old save can hold a finished run that waits for its summary. A store visit has no summary now.
         if let run = activeStoreRun, run.index >= run.stops.count { activeStoreRun = nil }
         carry = v(.carry, carry)
@@ -652,7 +655,7 @@ final class GameStore {
     /// that runs into the work shift starts after it, with the drive from the job (docs/proposals/travel.md).
     func slot(for hours: Double, at place: Place? = nil) -> Double? {
         // The player is at a visit, on screen or stepped out (Model/EventResume.swift).
-        if activeEvent != nil || activeStream != nil { return nil }
+        if activeEvent != nil || activeStream != nil || data.liveAuction != nil { return nil }
         var start = place.map { arrivalHour(at: $0) } ?? data.hour
         if worksToday && start < Balance.workEnd && start + hours > Balance.workStart {
             start = place.map { Balance.workEnd + drive(from: .job, to: $0, hour: Balance.workEnd).hours } ?? max(start, Balance.workEnd)
@@ -1911,6 +1914,7 @@ final class GameStore {
         lines += jobEndDay(endedDay: data.day)
         // A store visit does not carry into the next day. Its hours are spent, and its buys are booked.
         data.activeStoreRun = nil
+        data.liveAuction = nil
         data.location = nil
         data.carry = nil
         // The hub waits for the shift. Any other path that ends the day with the shift open locks up (Model/StoreShift.swift).

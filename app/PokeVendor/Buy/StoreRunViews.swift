@@ -547,6 +547,9 @@ struct ShopView: View {
                     Text("A small meet with the shop's regulars. Each night is +\(Balance.leagueStandingPoints) standing. Go from the hub on Thursday.")
                         .font(.caption)
                         .foregroundStyle(Theme.muted)
+                    Text("On the Monday and the Friday of the other weeks, this shop has trade-in night and pack night.")
+                        .font(.caption)
+                        .foregroundStyle(Theme.muted)
                 }
             }
             .padding(16)

@@ -46,11 +46,11 @@ struct HubView: View {
     }
 
     /// A show, a visit, or a store run covers the hub. A visit that ends away from home opens Go.
-    private var visitOpen: Bool { nav.showDay != nil || nav.encounter != nil || nav.storeRun != nil }
+    private var visitOpen: Bool { nav.showDay != nil || nav.encounter != nil || nav.storeRun != nil || nav.auction != nil }
 
     /// A show, a visit, a rip, a stream, or a store run covers the hub.
     private var coverOpen: Bool {
-        nav.showDay != nil || nav.encounter != nil || nav.rip != nil || nav.stream != nil || nav.storeRun != nil
+        nav.showDay != nil || nav.encounter != nil || nav.rip != nil || nav.stream != nil || nav.storeRun != nil || nav.auction != nil
     }
 
     /// Opens the stream setup, for a new stream or for today's scheduled one.
@@ -141,7 +141,14 @@ struct HubView: View {
                 nav.stream = StreamCover(session: stream)
             } else if store.data.activeStoreRun != nil, nav.storeRun == nil {
                 nav.storeRun = StoreRunSession()
+            } else if store.data.liveAuction != nil, nav.auction == nil {
+                nav.auction = AuctionCover()
             }
+        }
+        .fullScreenCover(item: $nav.auction) { _ in
+            LiveAuctionView { nav.auction = nil }
+                .saleReceipts()
+                .zoomCover(from: nav.coverZoom)
         }
         .fullScreenCover(item: $nav.encounter) { encounter in
             ShowDayView(session: encounter.session) { nav.encounter = nil }
@@ -970,6 +977,12 @@ struct HubView: View {
                 }
                 .buttonStyle(RowPressStyle())
             }
+            if store.data.liveAuction != nil {
+                ZoomButton(action: { nav.auction = AuctionCover() }) {
+                    ChevronRow(icon: "hammer", title: "Back to the card auction", detail: "The next lot waits for you", accent: true)
+                }
+                .buttonStyle(RowPressStyle())
+            }
             if let run = store.data.activeStoreRun, run.index < run.stops.count {
                 ZoomButton(action: { nav.storeRun = StoreRunSession() }) {
                     ChevronRow(icon: "cart", title: "Back to \(run.stops[run.index].rawValue)", detail: "You are in the store", accent: true)
@@ -1026,7 +1039,9 @@ struct HubView: View {
             }
             ForEach(store.meetsToday, id: \.self) { kind in
                 let block = store.meetBlock(kind)
-                Button { meetChoice = kind } label: {
+                Button {
+                    if kind == .cardAuction { if store.startLiveAuction() { nav.auction = AuctionCover() } } else { meetChoice = kind }
+                } label: {
                     ChevronRow(icon: kind.icon,
                             title: store.meetTodayTitle(kind),
                             detail: block ?? store.meetTodayDetail(kind, tag: store.driveTag(to: .meet(kind))),
@@ -1053,10 +1068,10 @@ struct HubView: View {
             }
             .buttonStyle(.plain)
         }
-        .confirmationDialog(meetChoice.map { $0 == .leagueNight ? "League night" : $0.label } ?? "",
+        .confirmationDialog(meetChoice?.label ?? "",
                             isPresented: Binding(get: { meetChoice != nil }, set: { if !$0 { meetChoice = nil } }),
                             titleVisibility: .visible, presenting: meetChoice) { kind in
-            Button("Set up a spot and deal") { goToMeet(kind, browse: false) }
+            if !kind.browseOnly { Button("Set up a spot and deal") { goToMeet(kind, browse: false) } }
             Button("Just browse") { goToMeet(kind, browse: true) }
             Button("Cancel") {}
         } message: { _ in

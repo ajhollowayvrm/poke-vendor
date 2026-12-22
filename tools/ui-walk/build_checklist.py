@@ -129,6 +129,7 @@ RECIPES = [
     ("Hub/HubView.swift", "$streamSetup", sheet("streamSetup")),
     ("Hub/HubView.swift", "store.report", dict(launch=["-reveal"], wait=4)),
     ("Hub/HubView.swift", "$showBills", sheet("bills")),
+    ("Hub/HubView.swift", "$nav.auction", dict(launch=["-auction"], wait=5)),
     ("Hub/HubView.swift", "$sceneOpen", sheet("dailyScene")),
     ("Hub/HubView.swift", "$haul", sheet("camp")),
     ("Social/ShortsViews.swift", "$spinning", dict(launch=["-uifx", "series", "-uicover", "wheelSpin"], wait=4)),

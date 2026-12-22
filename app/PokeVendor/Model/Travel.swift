@@ -161,10 +161,10 @@ extension GameStore {
             return spot(seed: id.hashValueStable, near: far ? 6...10 : 1...4)
         case .meet(let kind):
             switch kind {
-            case .tradeNight: return MapPoint(x: 5.5, y: 6.5)
+            case .tradeNight, .cardAuction: return MapPoint(x: 5.5, y: 6.5)
             case .parkSwap: return MapPoint(x: 3, y: 3)
             case .tradingCircle: return MapPoint(x: 6.5, y: 8)
-            case .leagueNight: return point(of: .store(leagueShop(day: data.day)))
+            case .leagueNight, .tradeInNight, .packNight: return point(of: .store(meetShop(kind, day: data.day) ?? .castle))
             }
         case .meetup(let id): return spot(seed: id.hashValueStable, near: 1...3)
         case .pickup(let id): return spot(seed: id.hashValueStable, near: 1...3)

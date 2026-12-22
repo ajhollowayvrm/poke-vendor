@@ -57,6 +57,19 @@ extension HubView {
             if i + 2 < args.count, !args[i + 2].hasPrefix("-") { store.answerDailyScene(args[i + 2]) }
             nav.debugSheet = .dailyScene
         }
+        // Screenshot aid: `-auction [setup]` opens the Tuesday card auction on a full save. `-shopnight` opens trade-in night.
+        if args.contains("-auction") || args.contains("-shopnight") {
+            GameTests.sceneState(store)
+            store.data.jobIndex = nil
+            store.data.day = args.contains("-auction") ? 15 : 14
+            store.syncMarket()
+            if args.contains("-shopnight") {
+                if let session = store.startMeet(.tradeInNight) { nav.encounter = EncounterSession(session: session) }
+            } else if store.startLiveAuction() {
+                if !args.contains("setup") { store.openLiveAuction(selling: Array(store.auctionConsignCards.prefix(1).map(\.id))) }
+                nav.auction = AuctionCover()
+            }
+        }
         // Balance aid: `-callsim` measures how random market calls end, by target and length (docs/74). It replaces the save.
         if args.contains("-callsim") {
             CallSim(store: store).run()

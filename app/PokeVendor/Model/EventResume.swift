@@ -40,6 +40,7 @@ extension GameStore {
     var eventBlock: String? {
         if let event = activeEvent { return "You are at \(event.venue.name) · go back or leave first" }
         if data.activeStoreRun != nil { return "You are in a store · leave it first" }
+        if data.liveAuction != nil { return "You are at the card auction · go back or leave first" }
         if activeStream != nil { return "You are live · end the stream first" }
         return nil
     }

@@ -166,6 +166,7 @@ Each venue has a crowd. The crowd sets three things:
 | Venue | Who comes (weight) | Spend cap | Trade share |
 | --- | --- | --- | --- |
 | Park swap | Kid 3, collector 2, player 1, flipper 1 | $60 | 35% |
+| Pack night | Player 3, sealed collector 3, kid 2, collector 2 | $100 | 25% |
 | League night | Player 4, kid 2, collector 1, sealed collector 1 | $80 | 20% |
 | Trade night | Collector 2, flipper 2, player 1, grading hunter 1, kid 1 | $150 | 40% |
 | Trading circle | Collector 3, vintage collector 2, grading hunter 2, sealed collector 1 | No cap | 25% |

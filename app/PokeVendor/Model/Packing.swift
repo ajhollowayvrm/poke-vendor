@@ -4,7 +4,7 @@ import Foundation
 
 /// The people who come to a venue: who they are, what they spend, and how many want to trade.
 enum Crowd: Hashable, Codable {
-    case general, localShow, regionalShow, parkSwap, tradeNight, tradingCircle, leagueNight
+    case general, localShow, regionalShow, parkSwap, tradeNight, tradingCircle, leagueNight, packNight
     /// The weekend flea market (Model/FleaMarket.swift).
     case fleaMarket
 
@@ -19,6 +19,7 @@ enum Crowd: Hashable, Codable {
         case .tradeNight: [(.collector, 2), (.flipper, 2), (.player, 1), (.gradeHunter, 1), (.kid, 1)]
         case .tradingCircle: [(.collector, 3), (.vintageFan, 2), (.gradeHunter, 2), (.sealedCollector, 1)]
         case .leagueNight: [(.player, 4), (.kid, 2), (.collector, 1), (.sealedCollector, 1)]
+        case .packNight: [(.player, 3), (.sealedCollector, 3), (.kid, 2), (.collector, 2)]
         case .fleaMarket: [(.kid, 3), (.collector, 2), (.flipper, 1), (.player, 1), (.vintageFan, 1)]
         }
     }
@@ -31,6 +32,7 @@ enum Crowd: Hashable, Codable {
         case .parkSwap: 60
         case .tradeNight: 150
         case .leagueNight: 80
+        case .packNight: 100
         case .fleaMarket: 50
         }
     }
@@ -42,6 +44,7 @@ enum Crowd: Hashable, Codable {
         case .tradeNight: 0.40
         case .tradingCircle: 0.25
         case .leagueNight: 0.20
+        case .packNight: 0.25
         case .fleaMarket: 0.15
         case .general, .localShow, .regionalShow: 0.23
         }
@@ -57,6 +60,7 @@ enum Crowd: Hashable, Codable {
         case .tradeNight: "Collectors and flippers, and some players. Most spend \(money(150)) or less. The most trades."
         case .tradingCircle: "Serious collectors: vintage, slabs, and cards to grade. Big budgets."
         case .leagueNight: "Players who want newer cards and packs to open, and kids. Most spend \(money(80)) or less."
+        case .packNight: "People who want packs to open right now, and people who sell what they just pulled. Most spend \(money(100)) or less."
         case .fleaMarket: "Casual shoppers and kids, and a few collectors. Small budgets: most spend \(money(50)) or less."
         }
     }
@@ -71,6 +75,7 @@ enum Crowd: Hashable, Codable {
         case .tradeNight: "traders and flippers"
         case .tradingCircle: "serious collectors"
         case .leagueNight: "players and kids"
+        case .packNight: "they want packs, and sell fresh pulls"
         case .fleaMarket: "casual buyers, small budgets"
         }
     }

@@ -118,7 +118,7 @@ extension GameStore {
                 events.append(RumorEvent(key: Self.showKey(show), day: day, name: "the \(show.name)",
                                          crowd: show.size == .regional ? .regionalShow : .localShow))
             }
-            for kind in MeetKind.allCases where kind.weekday == day % 7 && meetUnlocked(kind) {
+            for kind in MeetKind.allCases where kind.weekday == day % 7 && meetUnlocked(kind) && kind != .cardAuction && !kind.browseOnly {
                 events.append(RumorEvent(key: Self.meetKey(kind, day: day), day: day, name: "the \(kind.label.lowercased())", crowd: kind.crowd))
             }
         }

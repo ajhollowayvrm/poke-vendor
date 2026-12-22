@@ -40,8 +40,11 @@ build a routine around them.
 | --- | --- | --- | --- |
 | Work shift | Monday to Friday, 9 AM – 5 PM | The job | From the start |
 | Paycheck | Every Friday | — | From the start |
+| Trade-in night | Monday, 6 – 8 PM | The game shop without league night that week | From the start |
+| Card auction | Tuesday, 6:30 – 9 PM | The community center | From the start |
 | Trade night (meet) | Wednesday, 6:30 – 9 PM | A community center | From the start |
 | League night | Thursday, 6 – 9 PM | The local game shop | From the start |
+| Pack night | Friday, 7 – 10 PM | The game shop without league night that week | From the start |
 | Park swap (meet) | Saturday, 1 – 4 PM | A park pavilion | From the start |
 | Trading circle (meet) | Sunday, 2 – 5 PM | A member's home | Reputation tier 1 (see [04-reputation-and-followers-unlocks.md](04-reputation-and-followers-unlocks.md#reputation-tiers)) |
 
@@ -53,6 +56,23 @@ League night gives two things:
 - **Shop standing.** Each league night the player attends adds a small
   amount of standing with that shop (see
   [12-acquiring-product.md](12-acquiring-product.md#the-local-game-shop)).
+
+### Monday, Tuesday, and Friday
+
+AJ asked on 2026-12-21 for something to do every day. Before that, these
+days had no fixed event.
+
+- **Trade-in night (Monday).** The shop puts out the weekend's trade-ins,
+  and 2 or 3 people have binders out. Every price is 15% lower than
+  normal. The player only browses, with a bag. +1 standing with the shop.
+- **Card auction (Tuesday).** Live lots, and the player can sell 3 items.
+  See [76-card-auction.md](76-card-auction.md).
+- **Pack night (Friday).** The crowd wants packs to open right now, and
+  38% of the visitors sell a card that they just pulled. The player can set
+  up a spot or browse. +1 standing with the shop.
+
+The two shops take turns. The shop with league night on Thursday has no
+Monday or Friday event in that week.
 
 ### Browse a meet
 
@@ -196,8 +216,8 @@ open days only (see [22-own-store.md](22-own-store.md#events)).
   Saturday, at 8, 10, 13, or 16. The work shift runs from 9 AM to 5 PM,
   so only a vendor at 8 AM fits a work day. A vendor at another hour
   needs a day off, or a Saturday.
-- **Weekday evenings (5 to 11 PM)**: Wednesday trade night, Thursday
-  league night, store runs, live streams, and Facebook Marketplace
+- **Weekday evenings (5 to 11 PM)**: Monday trade-in night, the Tuesday card
+  auction, Wednesday trade night, Thursday league night, Friday pack night, store runs, live streams, and Facebook Marketplace
   meetups.
 - **Weekends**: garage sales, Saturday estate sale discounts, the
   Saturday park swap, the Sunday trading circle, and card shows.

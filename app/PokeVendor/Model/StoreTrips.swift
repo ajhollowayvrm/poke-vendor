@@ -66,7 +66,7 @@ extension GameStore {
         case .store(let s): s.rawValue
         case .show(let size): size == .small ? "the hotel hall" : "the convention center"
         case .sale(let id): data.sales.first { $0.id == id }?.name ?? "the sale"
-        case .meet(let kind): kind == .leagueNight ? leagueShop(day: data.day).rawValue : kind.place
+        case .meet(let kind): meetShop(kind, day: data.day)?.rawValue ?? kind.place
         case .meetup, .pickup: "the meetup spot"
         case .machine(let m): m.rawValue.replacingOccurrences(of: " card machine", with: "")
         case .vending(let host): "the \(host.rawValue.lowercased())"

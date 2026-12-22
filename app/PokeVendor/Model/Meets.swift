@@ -5,6 +5,9 @@ import Foundation
 /// The fixed weekly meets. Each one is a small encounter with the show haggle and the regulars.
 enum MeetKind: String, Codable, CaseIterable, Hashable {
     case tradeNight, parkSwap, tradingCircle, leagueNight
+    /// The weekdays that had nothing (docs/17-calendar-and-events.md): Monday and Friday at a game shop, and the card auction
+    /// on Tuesday (Model/LiveAuction.swift).
+    case tradeInNight, packNight, cardAuction
 
     var label: String {
         switch self {
@@ -12,6 +15,9 @@ enum MeetKind: String, Codable, CaseIterable, Hashable {
         case .parkSwap: "Park swap"
         case .tradingCircle: "Trading circle"
         case .leagueNight: "League night"
+        case .tradeInNight: "Trade-in night"
+        case .packNight: "Pack night"
+        case .cardAuction: "Card auction"
         }
     }
 
@@ -22,6 +28,9 @@ enum MeetKind: String, Codable, CaseIterable, Hashable {
         case .parkSwap: 5
         case .tradingCircle: 6
         case .leagueNight: 3
+        case .tradeInNight: 0
+        case .packNight: 4
+        case .cardAuction: 1
         }
     }
 
@@ -30,7 +39,9 @@ enum MeetKind: String, Codable, CaseIterable, Hashable {
         case .tradeNight: 18.5
         case .parkSwap: 13
         case .tradingCircle: 14
-        case .leagueNight: 18
+        case .leagueNight, .tradeInNight: 18
+        case .packNight: 19
+        case .cardAuction: 18.5
         }
     }
 
@@ -39,16 +50,18 @@ enum MeetKind: String, Codable, CaseIterable, Hashable {
         case .tradeNight: 21
         case .parkSwap: 16
         case .tradingCircle: 17
-        case .leagueNight: 21
+        case .leagueNight, .cardAuction: 21
+        case .tradeInNight: 20
+        case .packNight: 22
         }
     }
 
     var place: String {
         switch self {
-        case .tradeNight: "Community center"
+        case .tradeNight, .cardAuction: "Community center"
         case .parkSwap: "Park pavilion"
         case .tradingCircle: "A member's home"
-        case .leagueNight: "The game shop"
+        case .leagueNight, .tradeInNight, .packNight: "The game shop"
         }
     }
 
@@ -61,6 +74,9 @@ enum MeetKind: String, Codable, CaseIterable, Hashable {
         case .parkSwap: "tree"
         case .tradingCircle: "person.3"
         case .leagueNight: "gamecontroller"
+        case .tradeInNight: "arrow.triangle.2.circlepath"
+        case .packNight: "sparkles"
+        case .cardAuction: "hammer"
         }
     }
 
@@ -71,8 +87,18 @@ enum MeetKind: String, Codable, CaseIterable, Hashable {
         case .parkSwap: .parkSwap
         case .tradingCircle: .tradingCircle
         case .leagueNight: .leagueNight
+        case .tradeInNight: .general
+        case .packNight: .packNight
+        case .cardAuction: .general
         }
     }
+
+    /// A game shop hosts it: the shop's case, and standing with the shop.
+    var atShop: Bool { self == .leagueNight || self == .tradeInNight || self == .packNight }
+    /// The player has no spot there and only looks through binders.
+    var browseOnly: Bool { self == .tradeInNight }
+    /// The standing with the shop for one visit.
+    var standingPoints: Int { self == .leagueNight ? Balance.leagueStandingPoints : 1 }
 
     var hoursText: String { "\(GameStore.clock(open)) – \(GameStore.clock(close))" }
 
@@ -84,6 +110,9 @@ enum MeetKind: String, Codable, CaseIterable, Hashable {
         case .parkSwap: 2...4
         case .tradingCircle: 3...4
         case .leagueNight: 1...3
+        case .tradeInNight: 2...3
+        case .packNight: 2...4
+        case .cardAuction: 0...0
         }
     }
 }
@@ -107,6 +136,11 @@ extension Balance {
     static let meetRegularShare = 0.6
     /// The chance that someone comes up to a player who only browses, each time the player looks through a binder.
     static let meetBrowseApproach = 0.4
+    /// Trade-in night: the shop and the binders ask this share of their normal price.
+    static let tradeInPrice = 0.85
+    /// Pack night: people open packs, and more of them sell what they just pulled.
+    static let packNightSellerShare = 0.38
+    static let packNightVisitors = 9.0
 }
 
 @MainActor
@@ -118,6 +152,12 @@ extension GameStore {
     func leagueShop(day: Int) -> LocalStore {
         let shops = LocalStore.allCases.filter(\.isGameShop)
         return shops[(day / 7) % max(1, shops.count)]
+    }
+
+    /// The game shop that hosts a shop night. Monday and Friday are at the shop that does not have league night that week.
+    func meetShop(_ kind: MeetKind, day: Int) -> LocalStore? {
+        guard kind.atShop else { return nil }
+        return kind == .leagueNight ? leagueShop(day: day) : leagueShop(day: day + 7)
     }
 
     func attendedMeet(_ kind: MeetKind, day: Int? = nil) -> Bool {
@@ -145,19 +185,21 @@ extension GameStore {
     /// Starts a meet. The clock jumps to the doors, and the meet ends when they close. With `browse`, the player has
     /// no spot: they pack a bag, look through other people's binders, and meet people who sell (docs/17, Browse a meet).
     func startMeet(_ kind: MeetKind, browse: Bool = false) -> ShowSession? {
-        guard canGoToMeet(kind) else { return nil }
+        guard kind != .cardAuction, canGoToMeet(kind) else { return nil }
+        let browse = browse || kind.browseOnly
         haulTrip = !browse
         goTo(.meet(kind), startingAt: max(arrivalHour(at: .meet(kind)), kind.open))
         haulTrip = false
         data.hour = max(data.hour, kind.open)
         seedContacts()
         let league = kind == .leagueNight
-        let shop = league ? leagueShop(day: data.day) : nil
-        var venue = Venue(kind: league ? .leagueNight : .meet,
-                          name: league ? "League night · \(shop?.rawValue ?? "")" : kind.label,
+        let shop = meetShop(kind, day: data.day)
+        var venue = Venue(kind: kind.atShop ? .leagueNight : .meet,
+                          name: shop.map { "\(kind.label) · \($0.rawValue)" } ?? kind.label,
                           detail: "\(kind.place) · \(kind.hoursText)\(browse ? " · browsing" : "")", open: kind.open, close: kind.close,
-                          hours: Balance.meetHours, visitorsMean: browse ? 0 : league ? Balance.leagueVisitors : Balance.meetVisitors,
-                          sellerShare: Balance.meetSellerShare, regularShare: Balance.meetRegularShare,
+                          hours: min(Balance.meetHours, kind.close - kind.open),
+                          visitorsMean: browse ? 0 : league ? Balance.leagueVisitors : kind == .packNight ? Balance.packNightVisitors : Balance.meetVisitors,
+                          sellerShare: kind == .packNight ? Balance.packNightSellerShare : Balance.meetSellerShare, regularShare: Balance.meetRegularShare,
                           hasFloor: browse, hasTable: !browse, fakeSource: .stranger, shop: shop, crowd: kind.crowd)
         // Only a player who browses walks around, so only they get stopped (docs/17, Browse a meet).
         if browse { venue.approachChance = Balance.meetBrowseApproach }
@@ -177,14 +219,23 @@ extension GameStore {
             for _ in 0..<20 where used.contains(name) { name = VendorKind.randomName(.collector) }
             // After 20 tries, a repeated name is fine. The binder count stays what the doc says.
             used.insert(name)
-            binders.append(Vendor(name: name, kind: .collector, items: VendorFloor.stock(.collector)))
+            var binder = Vendor(name: name, kind: .collector, items: VendorFloor.stock(.collector))
+            if kind == .tradeInNight { tradeInPrices(&binder) }
+            binders.append(binder)
         }
         // The shop's case is the shop itself: its standing sets the prices and the fake risk.
         if let shop {
-            binders.insert(Vendor(name: "\(shop.rawValue) case", kind: .gameShop, items: VendorFloor.stock(.gameShop),
-                                  contactID: shopContactID(shop)), at: 0)
+            var shopCase = Vendor(name: "\(shop.rawValue) \(kind == .tradeInNight ? "trade-ins" : "case")", kind: .gameShop, items: VendorFloor.stock(.gameShop),
+                                  contactID: shopContactID(shop))
+            if kind == .tradeInNight { tradeInPrices(&shopCase) }
+            binders.insert(shopCase, at: 0)
         }
         return binders
+    }
+
+    /// Trade-in night: the weekend's trade-ins go out at lower prices.
+    private func tradeInPrices(_ vendor: inout Vendor) {
+        for i in vendor.items.indices { vendor.items[i].price = max(0.5, Money.dealRound(vendor.items[i].price * Balance.tradeInPrice)) }
     }
 
     /// The regulars who come to a meet. The same day always gives the same people.
@@ -198,8 +249,8 @@ extension GameStore {
     }
 
     func recordMeet(_ venue: Venue) {
-        let kind: MeetKind? = venue.kind == .leagueNight ? .leagueNight
-            : MeetKind.allCases.first { $0.label == venue.name && $0 != .leagueNight }
+        // A shop night has the name of the shop behind its own name.
+        let kind = MeetKind.allCases.first { venue.name == $0.label || venue.name.hasPrefix($0.label + " ·") }
         guard let kind else { return }
         let today = data.day
         data.meetsAttended.append(MeetRecord(kind: kind, day: today))
