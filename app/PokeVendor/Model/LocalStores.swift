@@ -79,6 +79,9 @@ struct ShopState: Codable, Hashable {
     var swapUsed: Double?
     var lastCohostDay: Int?
     var lastCaseDay: Int?
+    /// The wanted sealed units that the shop bought in `wantWeek` (Model/SealedSales.swift).
+    var wantWeek: Int?
+    var wantSold: Int?
 }
 
 enum StandingLevel: String, Codable {

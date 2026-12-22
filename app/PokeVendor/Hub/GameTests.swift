@@ -148,6 +148,7 @@ final class GameTests {
         timed("phase7", phase7)
         timed("travel", travel)
         timed("hunting", hunting)
+        timed("sellSealed", sellSealed)
         timed("rentals", rentals)
         timed("sellerLevels", sellerLevels)
         timed("flea", fleaMarket)
@@ -2508,6 +2509,52 @@ final class GameTests {
     /// The early game, phase 1 (docs/proposals/early-game.md, section 3): thrift stores, the antique mall, and the pawn
     /// shop. The weekly stock stays on a reload, a visit spends its time, a pawn shop slab is under its quote, and the
     /// place's note appears after the finds.
+    private func sellSealed() {
+        fresh()
+        store.data.day = 7 * 3 + 1
+        func add(_ product: Product, source: String = "Test") -> UUID {
+            let item = SealedItem(setSlug: product.homeSlug, name: product.name, packs: product.packs, paid: 1,
+                                  acquired: .now, source: source, productID: product.id, acquiredDay: store.data.day)
+            store.data.sealed.append(item)
+            return item.id
+        }
+        let priced = SetLibrary.catalog.filter { $0.market >= 40 }
+        guard let want = store.sealedWant(.castle),
+              let modern = priced.first(where: { SetAge.of($0.homeSlug) == .modern }),
+              let wanted = SetLibrary.catalog.first(where: { $0.homeSlug == want.setSlug && $0.market > 0 }),
+              let vintage = SetLibrary.catalog.first(where: { SetAge.of($0.homeSlug) == .vintage && $0.market >= 500 }) else {
+            return check(false, "no products for the sealed sale test")
+        }
+        let m = add(modern), v = add(vintage)
+        func item(_ id: UUID) -> SealedItem { store.data.sealed.first { $0.id == id }! }
+        check(store.sealedOffer(item(m), at: .antiqueMall).block != nil, "the antique mall bought modern product")
+        check(store.sealedOffer(item(v), at: .antiqueMall).block == nil, "the antique mall refused vintage product")
+        check(store.sealedOffer(item(v), at: .thriftWest).price == Balance.thriftSealedCap, "the thrift store paid past its cap")
+        check(store.sealedOffer(item(m), at: .target).block != nil, "a chain store bought sealed product")
+        let own = add(wanted, source: "Bought at \(LocalStore.castle.rawValue)")
+        check(store.sealedOffer(item(own), at: .castle).block != nil, "a shop bought back what it sold this week")
+
+        let base = store.standing(.castle).buylistRate
+        for _ in 0..<(Balance.shopWantedUnits) {
+            let id = add(wanted)
+            check(store.sealedOffer(item(id), at: .castle).rate > base, "a wanted set got no bonus")
+            store.sellSealed(id, at: .castle)
+        }
+        let after = add(wanted)
+        check(store.sealedWantLeft(.castle) == 0 && store.sealedOffer(item(after), at: .castle).rate == base,
+              "the shop paid the bonus past its weekly units")
+
+        let price = store.sealedOffer(item(m), at: .thriftEast).price
+        let cash = store.cash
+        store.sellSealed(m, at: .thriftEast)
+        check(!store.data.sealed.contains { $0.id == m } && abs(store.cash - cash - price) < 0.01, "a sealed sale did not move the item and the cash")
+        store.data.sealed[store.data.sealed.firstIndex { $0.id == v }!].fake = .bootleg
+        store.sellSealed(v, at: .pawnShop)
+        check(store.data.sealed.contains { $0.id == v && $0.isKnownFake }, "the pawn shop bought a resealed box")
+        store.data.sealed[store.data.sealed.firstIndex { $0.id == v }!].pc = true
+        check(store.sellSealed(v, at: .thriftEast) == nil && store.data.sealed.contains { $0.id == v }, "a PC box sold")
+    }
+
     private func hunting() {
         fresh()
         store.data.jobIndex = nil
@@ -6244,7 +6291,7 @@ final class GameTests {
         fresh()
         guard let shop = LocalStore.allCases.first(where: \.isGameShop),
               let print = prismatic.first(where: { ($0.market ?? 0) > 5 }) else { return check(false, "saved on Go: no game shop") }
-        check(store.storeTags(shop, arrive: 12).isEmpty, "saved on Go: a shop with nothing saved has a tag")
+        check(!store.storeTags(shop, arrive: 12).contains { $0.text.contains("Saving") }, "saved on Go: a shop with nothing saved has a tag")
         store.data.saved.append(SavedItem(contactID: store.shopContactID(shop), goods: .single(print, slug: "prismatic-evolutions", condition: .packFresh()),
                                           price: 10, market: 12, untilDay: store.data.day + 3, showID: nil, accepted: true))
         let tag = store.storeTags(shop, arrive: 12).first?.text ?? ""

@@ -189,7 +189,9 @@ extension GameStore {
     func storeTags(_ s: LocalStore, arrive: Double) -> [(text: String, color: Color)] {
         // Something the shop saves for the player shows first, at any store (AJ, 2026-12-15).
         let savedTag = savedForYouTag(savedAtShop(s)).map { [(text: $0, color: Theme.green)] } ?? []
-        guard s.isChain else { return savedTag }
+        guard s.isChain else {
+            return savedTag + (sealedWantText(s).map { [(text: $0, color: Theme.cyan)] } ?? [])
+        }
         var out: [(text: String, color: Color)] = savedTag
         let level = strictness(s)
         if level.level > 0 { out.append(("Strict ·\u{00A0}level \(level.level)", Theme.orange)) }
@@ -410,6 +412,9 @@ struct StoreRunView: View {
                 if s.isGameShop {
                     SellToShopBox(shop: s)
                 }
+                if s.buysSealed {
+                    SellSealedBox(shop: s)
+                }
                 // Leaving ends the visit. The hub then opens Go, with every place from here (Hub/GoView.swift).
                 Button {
                     store.retailNotice = nil
@@ -506,6 +511,7 @@ struct ShopView: View {
                         .font(.caption)
                         .foregroundStyle(Theme.muted)
                 }
+                if let want = store.sealedWantText(shop) { Banner(text: want + ". Sell there on a visit.", color: Theme.cyan) }
                 SavedBox(shop: shop, useCredit: useCredit)
                 BuyInBox(shop: shop, useCredit: useCredit)
                 ConsignBox(shop: shop)
