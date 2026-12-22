@@ -251,6 +251,7 @@ struct OwnAuctionRow: View {
                 Text(name).font(.subheadline.weight(.medium)).lineLimit(1)
                 Text("\(view?.bids ?? 0) bid\(view?.bids == 1 ? "" : "s") ·\u{00A0}\(view?.watchers ?? 0) watching ·\u{00A0}\(daysText(view?.daysLeft ?? 0))")
                     .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                CostLine(id, offer: view?.bid.map { store.saleNet($0, .ebayAuction, id: id) })
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {

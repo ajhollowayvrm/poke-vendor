@@ -46,17 +46,17 @@ struct GradingBoothSheet: View {
 struct OwnedItemLines: View {
     @Environment(GameStore.self) private var store
     let item: ShowItem
+    var offer: Double? = nil
 
     var body: some View {
+        CostLine(item.id, offer: offer)
         switch item.kind {
         case .card:
             if let card = store.card(item.id) {
-                InfoLine(text: card.isPulled ? "Pulled from a pack" + (card.paid.map { ", cost share \(money($0))" } ?? "") : card.paid.map { "Paid \(money($0))" } ?? "")
                 if card.grade == nil { Psa10Line(print: card.print) }
             }
         case .sealed:
             if let owned = store.data.sealed.first(where: { $0.id == item.id }) {
-                InfoLine(text: "Paid \(money(owned.paid))")
                 if let product = SetLibrary.product(owned.productID, in: owned.setSlug) {
                     OpenEVLine(product: product, market: item.quoted)
                 }

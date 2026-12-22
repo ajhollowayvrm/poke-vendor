@@ -57,6 +57,7 @@ struct FavorRow: View {
         case .watchTable:
             Text("Visit their table at the show, and tap Watch their table.").font(.caption).foregroundStyle(Theme.muted)
         case .findThis:
+            if let card = store.favorCard(f) { CostLine(card.id, offer: min(f.price ?? 0, ShowSession.round(card.market))) }
             Button("Hand over the card ·\u{00A0}\(money(f.price ?? 0))") { result = store.completeFavor(f.id) }
                 .buttonStyle(PillStyle(prominent: true))
                 .tint(Theme.green)

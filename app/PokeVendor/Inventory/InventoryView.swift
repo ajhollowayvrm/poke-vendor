@@ -1658,9 +1658,8 @@ struct SealedRow: View {
                     if abs(change.change) >= 0.005 {
                         Text(PriceChange.short(change)).font(.caption.monospaced()).foregroundStyle(PriceChange.color(change.change))
                     }
-                } else {
-                    Text("paid \(money(paid ?? item.paid))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
+                Text("paid \(money(paid ?? item.paid * Double(count)))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
         }
     }
@@ -1744,9 +1743,9 @@ struct CardRow: View {
                     if abs(change.change) >= 0.005 {
                         Text(PriceChange.short(change)).font(.caption.monospaced()).foregroundStyle(PriceChange.color(change.change))
                     }
-                } else if count == 1, card.isPulled {
-                    Text("pulled").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 }
+                Text((card.isPulled ? card.paid.map { "cost \(money($0))" } ?? "pulled" : "paid \(money(card.paid ?? 0))") + (count > 1 ? " each" : ""))
+                    .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
         }
     }

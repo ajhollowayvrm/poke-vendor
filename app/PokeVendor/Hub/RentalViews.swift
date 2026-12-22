@@ -9,6 +9,13 @@ struct RentalPriceRow: View {
     @State private var text = ""
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            priceRow
+            CostLine(id, offer: item.price * (1 - item.spot.cut))
+        }
+    }
+
+    private var priceRow: some View {
         HStack(spacing: 8) {
             Text("Price").font(.caption).foregroundStyle(Theme.muted)
             TextField(money(item.price), text: $text)
@@ -95,7 +102,10 @@ struct RentalStockSheet: View {
                     } label: {
                         HStack {
                             Image(systemName: picked.contains(row.id) ? "checkmark.circle.fill" : "circle").foregroundStyle(Theme.cyan)
-                            Text(row.name).font(.subheadline).lineLimit(1)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(row.name).font(.subheadline).lineLimit(1)
+                                CostLine(row.id)
+                            }
                             Spacer()
                             Text(quoteText(store.seenPrice(ofItem: row.id, market: row.market), spread: store.quoteSpread(ofItem: row.id))).font(.caption.monospaced()).foregroundStyle(Theme.muted)
                         }

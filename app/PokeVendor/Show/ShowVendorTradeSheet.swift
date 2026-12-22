@@ -55,7 +55,7 @@ struct VendorTradeSheet: View {
                         SetSections(items: mine, list: "trade.mine", slug: \.setSlug) { item in
                             pick(selected: giving.contains(item.id), toggle: { flip(item.id, in: &give) }) {
                                 HStack(spacing: 10) {
-                                    ItemLine(item: item)
+                                    ItemLine(item: item, offer: session.tradeValue(item, at: vendor))
                                     Spacer(minLength: 0)
                                     VStack(alignment: .trailing, spacing: 2) {
                                         Text(money(session.tradeValue(item, at: vendor))).font(.subheadline.monospaced())
@@ -101,6 +101,8 @@ struct VendorTradeSheet: View {
                 Spacer()
                 Text(money(quote.giveValue)).monospaced()
             }
+            CostLine(ids: Array(giving), offer: quote.giveValue)
+                .frame(maxWidth: .infinity, alignment: .trailing)
             HStack {
                 Text(quote.cash < 0 ? "They add" : "You add").font(.headline)
                 Spacer()

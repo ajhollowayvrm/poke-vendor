@@ -44,6 +44,7 @@ struct BestOfferRow: View {
     var body: some View {
         let o = offer
         VStack(alignment: .leading, spacing: 6) {
+            CostLine(o.itemID, offer: store.saleNet(o.amount, .ebay, id: o.itemID))
             AdaptiveRow(spacing: 8) {
                 Button("Accept \(money(o.amount))") { store.acceptBestOffer(o.id) }.buttonStyle(PillStyle(prominent: true)).tint(Theme.green)
                 Button("Counter") { countering = o }.buttonStyle(PillStyle())
@@ -75,6 +76,7 @@ struct CounterSheet: View {
                 Section {
                     Text("\(offer.buyer) offers \(money(offer.amount)) for \(offer.itemName). Your price is \(money(offer.listPrice)).")
                         .font(.subheadline)
+                    CostLine(offer.itemID, offer: store.saleNet(price, .ebay, id: offer.itemID))
                     HStack {
                         Slider(value: $price, in: low...high, step: 0.25)
                         Text(money(price)).font(.body.monospaced()).frame(width: 80, alignment: .trailing)
@@ -119,6 +121,7 @@ struct LotsBox: View {
                         }
                         Text("\(lot.channel.rawValue) ·\u{00A0}day \(store.day - lot.dayListed + 1) of \(Balance.listingDays) ·\u{00A0}market \(money(store.lotMarket(lot)))\(lot.insured ? " · insured" : "")")
                             .font(.caption).foregroundStyle(Theme.muted)
+                        Text("paid \(money(lot.paid ?? 0))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         Button("Take down") { store.removeLot(lot.id) }
                             .buttonStyle(PillStyle())
                     }
@@ -198,6 +201,7 @@ struct LotSheet: View {
                     row("Sum of market values", money(market))
                     row("Lot price", money(price))
                     row(channel.ships ? "You get about" : "You get", money(net))
+                    CostLine(ids: Array(ids), offer: net)
                     if channel.ships {
                         Text("\(costs.shippingPaid > 0 ? "Buyer pays \(money(costs.shippingPaid)) shipping ·\u{00A0}" : "")fees \(money(costs.fees)) ·\u{00A0}postage \(money(costs.shipping))\(insured ? " · insurance \(money(costs.insurance))" : "")")
                             .font(.caption2.monospacedDigit())

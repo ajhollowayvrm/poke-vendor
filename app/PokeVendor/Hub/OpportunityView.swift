@@ -26,6 +26,7 @@ struct OpportunityView: View {
                     }
                     DetailBox(title: "The offer") {
                         Text(o.detail).font(.subheadline)
+                        if let item = o.cardID ?? o.sealedID { CostLine(item, offer: o.price) }
                         HStack {
                             Text(o.day == store.day ? "Today only" : "Tomorrow only").font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
                             if o.hours > 0 {

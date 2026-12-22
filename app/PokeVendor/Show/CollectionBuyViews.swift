@@ -183,6 +183,7 @@ struct CollectionTradeSheet: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(item.name).font(.subheadline)
                                 Text(item.detail).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                                CostLine(item.id, offer: session.tradeInsteadValue(item))
                             }
                             Spacer()
                             Text(money(session.tradeInsteadValue(item))).font(.caption.monospaced())

@@ -246,6 +246,7 @@ struct StreamView: View {
             Text("Market \(a.item.quotedText) ·\u{00A0}\(Int(a.top / max(a.item.quoted, 0.01) * 100))% of it ·\u{00A0}\(a.bidders) bidder\(a.bidders == 1 ? "" : "s") in chat")
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(Theme.muted)
+            CostLine(a.item.id, offer: a.bids.isEmpty ? nil : store.saleNet(a.top, .whatnot, id: a.item.id))
             ProgressView(value: min(1, (session.minute - (a.endsAt - Balance.auctionMinutes)) / Balance.auctionMinutes)).tint(Theme.orange)
             // A bid list row keys on its name and amount, so a new bid slides in at the top.
             ForEach(Array(a.bids.suffix(4).reversed()), id: \.self) { bid in
@@ -267,6 +268,7 @@ struct StreamView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(money(b.price)).font(.title3.monospaced().weight(.semibold))
                     Text("market \(b.item.quotedText) ·\u{00A0}\(Int(max(0, b.expiresAt - session.minute))) min left").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                    CostLine(b.item.id, offer: store.saleNet(b.price, .whatnot, id: b.item.id))
                 }
                 Spacer()
                 Button("Take it down") { session.cancelBuyNow() }.buttonStyle(PillStyle())
@@ -372,6 +374,7 @@ struct StreamPickSheet: View {
                 if let item = chosen, needsPrice {
                     Section(mode == .auction || (mode == .ripShip && ripShipAuction) ? "Start price" : "Price") {
                         Text(item.name).font(.headline)
+                        CostLine(item.id, offer: store.saleNet(price, .whatnot, id: item.id))
                         if mode == .ripShip {
                             Picker("Sale", selection: $ripShipAuction) {
                                 Text("Buy now").tag(false)
@@ -427,6 +430,7 @@ struct StreamPickSheet: View {
                                         Spacer()
                                         Text(item.quotedText).font(.caption.monospaced()).foregroundStyle(Theme.muted)
                                     }
+                                    CostLine(item.id)
                                     if let block = caseBlock(item) { Text(block).font(.caption).foregroundStyle(Theme.orange) }
                                 }
                             }

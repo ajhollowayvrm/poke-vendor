@@ -19,7 +19,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
     case cornerLoupe, edgeLight, surfaceLamp
     /// Production value for streams and posts (docs/06).
     case studioLights, cameraKit
-    /// Shows the cost and the profit of each item on the sell and consign screens (docs/09, Sales analytics).
+    /// Shows the total profit on the sell screen (docs/09, Sales analytics). Each row shows its cost without it (`CostLine`).
     case salesAnalytics
     /// More room in the contact book (docs/21, The contact book).
     case contactBook, bigContactBook
@@ -144,7 +144,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .surfaceLamp: "Shows the surface subgrade on every raw card."
         case .studioLights: "Better video. Posts and streams reach 25% more people."
         case .cameraKit: "Much better video. Posts and streams reach 50% more people."
-        case .salesAnalytics: "When you list or consign, each item shows what you paid and your profit after fees, before you commit."
+        case .salesAnalytics: "When you list, the sheet shows your total profit on all the items after fees, before you commit."
         case .contactBook: "Room for \(Balance.contactBookSizes[1]) contacts instead of \(Balance.contactBookSizes[0])."
         case .bigContactBook: "Room for \(Balance.contactBookSizes[2]) contacts."
         case .cardReader: "Take card payments at shows, meets, and your store counter. Buyers with no cash stop walking away. A card sale costs \(Balance.readerFeeRate.formatted(.percent.precision(.fractionLength(1)))) plus \(money(Balance.readerFeeFixed))."

@@ -25,6 +25,7 @@ struct SellSealedBox: View {
                         Text(item.name + (stack.items.count > 1 ? " ×\(stack.items.count)" : "")).font(.subheadline).lineLimit(2)
                         Text("mkt \(quoteText(store.seenPrice(of: item), spread: item.quoteSpread))" + (offer.wanted ? " ·\u{00A0}wanted" : ""))
                             .font(.caption.monospacedDigit()).foregroundStyle(offer.wanted ? Theme.green : Theme.muted)
+                        CostLine(item.id, offer: offer.block == nil ? offer.price : nil)
                         if let note = item.status.listedNote { Text(note).font(.caption2).foregroundStyle(Theme.orange) }
                     }
                     Spacer()

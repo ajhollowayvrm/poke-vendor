@@ -661,6 +661,7 @@ struct CardStoreView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.name).font(.subheadline).lineLimit(2)
                         Text("case mkt \(quoteText(store.seenRealPrice(of: item), spread: item.quoteSpread))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
+                        CostLine(item.id)
                     }
                     Spacer()
                     if item.onlineListing == nil {
@@ -697,7 +698,7 @@ struct CardStoreView: View {
             } label: {
                 HStack(spacing: 10) {
                     Image(systemName: on ? "checkmark.circle.fill" : "circle").foregroundStyle(on ? Theme.cyan : Theme.muted)
-                    ItemLine(item: item, storeTag: false, count: stack.items.count)
+                    ItemLine(item: item, storeTag: false, count: stack.items.count, offer: store.storePrice(item: item))
                     Spacer()
                     priceColumn(item, count: stack.items.count, ten: ten)
                 }
@@ -731,7 +732,7 @@ struct CardStoreView: View {
         let item = stack.items[0]
         let ids = stack.items.map(\.id)
         return HStack(spacing: 10) {
-            ItemLine(item: item, storeTag: false, count: ids.count)
+            ItemLine(item: item, storeTag: false, count: ids.count, offer: store.storePrice(item: item))
             Spacer()
             priceColumn(item, count: ids.count, ten: ten)
             Menu {
@@ -1187,7 +1188,7 @@ struct StockShelvesSheet: View {
             HStack(spacing: 10) {
                 Image(systemName: picked.contains(item.id) ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(picked.contains(item.id) ? Theme.cyan : Theme.muted)
-                ItemLine(item: item)
+                ItemLine(item: item, offer: store.storePrice(item: item))
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(money(store.storePrice(item: item))).font(.subheadline.monospaced())

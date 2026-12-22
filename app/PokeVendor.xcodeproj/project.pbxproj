@@ -289,6 +289,7 @@
 		A51C92ACDE9CB838F30C650B /* HubView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22DCF071A80BA4398E968082 /* HubView.swift */; };
 		A594A05B05D0A05E3C748B74 /* neo-genesis-1st-edition.json in Resources */ = {isa = PBXBuildFile; fileRef = ABCD791A8D85E01E7FF2A91A /* neo-genesis-1st-edition.json */; };
 		A6917D1EEE14A677B9EEE456 /* Support.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E04FD006DB8B88A9342A378 /* Support.swift */; };
+		A6F48385B0C02320718280C5 /* CostViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 261346E1E87BA8469FC36B25 /* CostViews.swift */; };
 		A78594E3A38DD89AB532C524 /* StorageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D439F10D2937F79B968A0331 /* StorageView.swift */; };
 		A7AE6E1ED427945621321341 /* AuctionViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5188F9BDD662DDFD44100F /* AuctionViews.swift */; };
 		A8525A3D57CE3EBDCB79577A /* SetPollViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1FEB9B30664C20D7476B7A8 /* SetPollViews.swift */; };
@@ -502,6 +503,7 @@
 		23D7D092A793895D57C01D44 /* PullBoxes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PullBoxes.swift; sourceTree = "<group>"; };
 		2512F281A5420EEEAC982FD8 /* RipShipViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RipShipViews.swift; sourceTree = "<group>"; };
 		25EDEF884F435109CB2FBF68 /* RecordEpisodeSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordEpisodeSheet.swift; sourceTree = "<group>"; };
+		261346E1E87BA8469FC36B25 /* CostViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CostViews.swift; sourceTree = "<group>"; };
 		262D18A3BB73313344D87826 /* dark-explorers.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "dark-explorers.json"; sourceTree = "<group>"; };
 		26D896AE01B12460672CC225 /* pokemon-go.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "pokemon-go.json"; sourceTree = "<group>"; };
 		28C63F8F979B2B12C15A4D0A /* StoreSealedBuylist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreSealedBuylist.swift; sourceTree = "<group>"; };
@@ -923,6 +925,7 @@
 				A6EF564C070D1FD83CA14733 /* CaseOpenSheet.swift */,
 				00A495B059EBDAB98021771B /* CollectionViews.swift */,
 				7FA6BD5CF2C4595D324B6FA6 /* ConditionViews.swift */,
+				261346E1E87BA8469FC36B25 /* CostViews.swift */,
 				544120DEF70C6BCBC2EF918A /* DetailViews.swift */,
 				123E5C5376AECF75FD3A7947 /* GradeFinderView.swift */,
 				A28FE1FAED611C80FC163221 /* InventoryView.swift */,
@@ -1769,6 +1772,7 @@
 				E1DF8021616BDFAE59B368AF /* ContactsView.swift in Sources */,
 				B489826F9B5B9738E56B0915 /* CoolStuff.swift in Sources */,
 				6FE834ED8518F6909C52C44A /* CopyErrors.swift in Sources */,
+				A6F48385B0C02320718280C5 /* CostViews.swift in Sources */,
 				A4A382AAD48458F412CD9312 /* CounterEventViews.swift in Sources */,
 				1760B48C9A91D05FFCC38ADC /* CounterEvents.swift in Sources */,
 				0B7E0EEA6676DBEB650884CE /* CounterScenes.swift in Sources */,

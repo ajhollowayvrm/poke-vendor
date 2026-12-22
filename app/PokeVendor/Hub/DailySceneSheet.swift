@@ -70,7 +70,10 @@ struct DailySceneSheet: View {
                         CardFace(card: RipCard(print: card.print, energy: nil), shine: cards.count < 4)
                             .frame(width: width, height: width * 88 / 63)
                             .rotationEffect(.degrees(cards.count == 1 ? 0 : Double(i) * 3 - Double(cards.count - 1) * 1.5))
-                        if card.id == mine?.id { Text("YOURS").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.cyan) }
+                        if card.id == mine?.id {
+                            Text("YOURS").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.cyan)
+                            CostLine(card.id)
+                        }
                     }
                     .scaleEffect(shown ? 1 : 0.7)
                     .opacity(shown ? 1 : 0)

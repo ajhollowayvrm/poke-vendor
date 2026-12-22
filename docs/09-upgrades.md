@@ -54,7 +54,7 @@ See [14-counterfeit-risk.md](14-counterfeit-risk.md).
 | --- | --- | --- |
 | Vendor kit | $200 | A table cover, display cases, and card stands. The player needs it to book a table at a card show. |
 | Expected value readout | $120 | Every sealed row and detail screen shows the expected value of opening it, and a flip line: what the product nets on eBay after the cost, the eBay fee, and shipping. The store run and the opportunity screens show the flip line too. |
-| Sales analytics | $150 | The sell and consign screens show what the player paid and the profit after fees. |
+| Sales analytics | $150 | The sell screen shows the total profit after fees on all the picked items. Each item shows its cost without this upgrade (2026-12-22). |
 | Card reader | $80 | Card payments at shows, meets, and the store counter. See [25-payment-methods.md](25-payment-methods.md). |
 | Vendor binder | $40 | Carry 160 raw cards to a table instead of 40. |
 | Slab case | $90 | Carry 20 slabs instead of 3. |

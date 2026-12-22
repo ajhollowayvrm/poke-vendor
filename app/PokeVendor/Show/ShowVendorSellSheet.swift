@@ -31,14 +31,11 @@ struct VendorSellSheet: View {
                         SetSections(items: mine, list: "sell", slug: \.setSlug) { item in
                             pick(selected: giving.contains(item.id), locked: counterTotal != nil, toggle: { flip(item.id) }) {
                                 HStack(spacing: 10) {
-                                    ItemLine(item: item)
+                                    ItemLine(item: item, offer: session.sellValue(item) * rate)
                                     Spacer(minLength: 0)
                                     VStack(alignment: .trailing, spacing: 2) {
                                         Text(money(session.sellValue(item) * rate)).font(.subheadline.monospaced())
                                         Text("dealer \(money(session.sellValue(item)))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
-                                        if session.carried.contains(item.id), let paid = item.paid {
-                                            Text("paid \(money(paid))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
-                                        }
                                         if vendor.kind.isSpecialty(item) { Tag(text: "SPECIALTY", color: Theme.green) }
                                     }
                                 }
@@ -75,6 +72,13 @@ struct VendorSellSheet: View {
                 Text("Their cash").foregroundStyle(Theme.muted)
                 Spacer()
                 Text(money(vendor.cashOnHand)).monospaced()
+            }
+            if !giving.isEmpty {
+                HStack {
+                    Text("Your picks").foregroundStyle(Theme.muted)
+                    Spacer()
+                    CostLine(ids: Array(giving), offer: counterTotal ?? quote.asked)
+                }
             }
             if let total = counterTotal {
                 HStack {

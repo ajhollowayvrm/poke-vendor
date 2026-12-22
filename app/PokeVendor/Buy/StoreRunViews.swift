@@ -463,6 +463,7 @@ struct SellToShopBox: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("\(card.print.name)\(card.grade.map { " · " + $0.label } ?? "")").font(.subheadline).lineLimit(1)
                         Text("mkt \(quoteText(store.seenPrice(of: card), spread: card.quoteSpread))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                        CostLine(card.id, offer: store.buylistPrice(card, at: shop))
                         if let note = card.status.listedNote { Text(note).font(.caption2).foregroundStyle(Theme.orange) }
                     }
                     Spacer()
@@ -631,7 +632,10 @@ struct ConsignBox: View {
                 ForEach(mine) { card in
                     if case .consigned(let c) = card.status {
                         HStack {
-                            Text(card.grade.map { "\(card.print.name) \($0.label)" } ?? card.print.name).font(.subheadline).lineLimit(1)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(card.grade.map { "\(card.print.name) \($0.label)" } ?? card.print.name).font(.subheadline).lineLimit(1)
+                                CostLine(card.id, offer: c.price * (1 - c.cut))
+                            }
                             Spacer()
                             Text("\(money(c.price)) ·\u{00A0}day \(store.day - c.dayListed + 1) of \(Balance.consignDays)").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                             Button("Take back") { store.endConsignment(card.id) }.buttonStyle(PillStyle())
@@ -709,6 +713,7 @@ struct ShopEncounterBox: View {
                     if e.market > 0 {
                         Text("Market \(quoteText(e.seen, spread: e.quoteSpread))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     }
+                    if let id = e.cardID { CostLine(id, offer: e.kind == .buyer ? e.price : nil) }
                 }
             }
             buttons(e)

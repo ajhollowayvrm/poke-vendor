@@ -248,6 +248,7 @@ struct TradeSlider: View {
                                     VStack(alignment: .leading, spacing: 1) {
                                         Text(item.name).font(.caption).lineLimit(1)
                                         if let c = item.condition { ConditionLine(condition: c, tool: store.data.centeringTool) }
+                                        CostLine(item.id, offer: session.extraQuoted(item))
                                     }
                                     Spacer()
                                     Text(money(session.extraQuoted(item))).font(.caption.monospaced()).foregroundStyle(Theme.muted)
@@ -279,6 +280,8 @@ struct TradeSlider: View {
                 Text(given.count == 1 ? "for your \(money(session.giveQuoted(visitor))) item" : "for your \(given.count) items ·\u{00A0}\(money(session.giveQuoted(visitor)))")
                     .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
+            CostLine(ids: session.giveItems(visitor).map(\.id), offer: cardsValue + cash)
+                .frame(maxWidth: .infinity, alignment: .trailing)
             if session.canPayCredit, cash < 0 {
                 Toggle("Add store credit instead ·\u{00A0}\(money(store.storeCreditOffer(cash: -cash)))", isOn: $credit)
                     .font(.caption)
@@ -407,7 +410,7 @@ struct DealButtons: View {
                     // Offer an item from the table instead of cash, at 110% of its market (docs/30).
                     Menu {
                         ForEach(session.table) { item in
-                            Button("\(item.name) ·\u{00A0}worth \(money(session.tradeInsteadValue(item))) to them") { withAnimation { session.offerTradeForGoods(item.id) } }
+                            Button("\(item.name) ·\u{00A0}worth \(money(session.tradeInsteadValue(item))) to them\(store.paidFor(item.id).map { " · paid \(money($0))" } ?? "")") { withAnimation { session.offerTradeForGoods(item.id) } }
                         }
                     } label: {
                         Text("Offer a trade instead").frame(maxWidth: .infinity)
@@ -540,7 +543,7 @@ struct VisitorCard: View {
                         Text("\(asking.map { "Your price \(money($0)) · " } ?? "")market \(item.quotedText)")
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(Theme.muted)
-                        OwnedItemLines(item: item)
+                        OwnedItemLines(item: item, offer: offer(for: item))
                         // A raw card with a big PSA 10 price: a warning, so the player can keep it for grading
                         // (docs/70-keep-tags.md). Quote prices, as the rest of the screen.
                         if visitor.intent == .buy, visitor.buyItems.count == 1, !item.graded, item.kind == .card,
@@ -563,9 +566,13 @@ struct VisitorCard: View {
                             Text(extra.name).font(.subheadline.weight(.semibold))
                             Text(extra.detail).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                             Text("market \(extra.quotedText)").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                            CostLine(extra.id)
                         }
                     }
                 }
+            }
+            if visitor.intent == .buy, visitor.buyItems.count > 1 {
+                CostLine(ids: visitor.buyItems.map(\.id), offer: visitor.offer)
             }
             if let lot = visitor.collection { CollectionSummary(lot: lot) }
             if let ask = visitor.advice { AdviceCardView(ask: ask) }
@@ -641,6 +648,15 @@ struct VisitorCard: View {
         .padding(16)
         .background(Theme.surface)
         .framed()
+    }
+
+    /// What the visitor gives for this one item. Nil when the deal covers more than one item.
+    private func offer(for item: ShowItem) -> Double? {
+        switch visitor.intent {
+        case .buy: visitor.buyItems.count == 1 ? visitor.offer : nil
+        case .trade: (visitor.extraGive ?? []).isEmpty ? visitor.tradeCards.reduce(visitor.tradeCash) { $0 + $1.seenDeal } : nil
+        case .sell: nil
+        }
     }
 
     private var good: Bool {
@@ -720,7 +736,7 @@ struct PackageOfferSheet: View {
                             HStack(spacing: 10) {
                                 Image(systemName: picked.contains(item.id) ? "checkmark.circle.fill" : "circle")
                                     .foregroundStyle(picked.contains(item.id) ? Theme.cyan : Theme.muted)
-                                ItemLine(item: item, storeTag: false)
+                                ItemLine(item: item, storeTag: false, offer: session.packageValue(item, for: visitor))
                                 Spacer()
                                 Text(money(session.packageValue(item, for: visitor))).font(.subheadline.monospaced())
                             }

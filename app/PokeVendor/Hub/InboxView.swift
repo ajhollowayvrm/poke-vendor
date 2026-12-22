@@ -94,6 +94,7 @@ struct InboxView: View {
             if let o = store.data.fbOffers.first(where: { $0.id == id }) {
                 Text("Meetup \(o.meetupDay == store.day ? "today" : "on day \(o.meetupDay + 1)") ·\u{00A0}1 hour ·\u{00A0}cash.")
                     .font(.caption).foregroundStyle(Theme.muted)
+                CostLine(o.itemID, offer: o.offer)
                 AdaptiveRow(spacing: 8) {
                     Button("Accept \(money(o.offer))") { store.acceptFBOffer(o.id) }.buttonStyle(PillStyle(prominent: true)).tint(Theme.green)
                     Button("Decline") { store.declineFBOffer(o.id) }.buttonStyle(PillStyle())

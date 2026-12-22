@@ -355,9 +355,8 @@ struct SellSheet: View {
                             Text("\(costs.shippingPaid > 0 ? "Buyer pays \(money(costs.shippingPaid)) shipping ·\u{00A0}" : "")fees \(money(costs.fees)) ·\u{00A0}postage \(money(costs.shipping))\(insured ? " · insurance \(money(costs.insurance))" : "")")
                                 .font(.caption2.monospacedDigit())
                                 .foregroundStyle(Theme.muted)
-                            if store.hasSalesAnalytics {
-                                ProfitLine(net: p + costs.shippingPaid - costs.fees - costs.shipping - costs.insurance, paid: paidEach(line), each: each)
-                            }
+                            let chosen = Array(line.ids.prefix(count(line)))
+                            CostLine(ids: chosen, offer: (p + costs.shippingPaid - costs.fees - costs.shipping - costs.insurance) * Double(chosen.count))
                         }
                 }
             }
@@ -613,24 +612,5 @@ struct GradeSheet: View {
         case .bgs: "Mid speed and cost. Prints all four subgrades. All 10s is a Black Label."
         case .cgc: "Fastest and cheapest. Less resale value for the same grade. The best 10s are Pristine."
         }
-    }
-}
-
-/// The sales analytics line under an item: what the player paid, and the profit at this price.
-struct ProfitLine: View {
-    let net: Double
-    let paid: Double?
-    var each = ""
-
-    var body: some View {
-        let profit = net - (paid ?? 0)
-        HStack {
-            Text(paid.map { "Paid \(money($0))\(each)" } ?? "Pulled from a pack")
-                .foregroundStyle(Theme.muted)
-            Spacer()
-            Text("\(profit >= 0 ? "Profit" : "Loss") \(signedMoney(profit))\(each)")
-                .foregroundStyle(profit >= 0 ? Theme.green : Theme.orange)
-        }
-        .font(.caption.monospaced())
     }
 }

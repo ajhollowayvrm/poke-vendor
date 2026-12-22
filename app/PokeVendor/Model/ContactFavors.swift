@@ -210,11 +210,7 @@ extension GameStore {
             }
             return finishFavor(i, extra: extra)
         case .findThis:
-            guard let print = f.print, let slug = f.slug, let price = f.price,
-                  let card = data.raw.first(where: {
-                      $0.print.name == print.name && $0.print.num == print.num && $0.setSlug == slug && $0.status.isSellable && !$0.setAside
-                          && !$0.pc && !$0.inMasterSet && !$0.inShowcase && !$0.isKnownFake
-                  }) else { return "You do not have the card." }
+            guard let print = f.print, let price = f.price, let card = favorCard(f) else { return "You do not have the card." }
             // The contact pays market for the copy that the player hands over, up to the price in the favor.
             let pay = min(price, ShowSession.round(card.market))
             registerPokedex()
@@ -222,6 +218,15 @@ extension GameStore {
             addLedger(pay, .sale, "\(print.name) · favor for \(who)")
             addReceipt(name: print.name, venue: who, price: pay, net: pay, paid: card.paid, ids: [card.id])
             return finishFavor(i, extra: "\(who) paid \(money(pay)) for the \(print.name).")
+        }
+    }
+
+    /// The copy that a find-this favor hands over, or nil when the player has none.
+    func favorCard(_ f: Favor) -> OwnedCard? {
+        guard f.kind == .findThis, let print = f.print, let slug = f.slug else { return nil }
+        return data.raw.first {
+            $0.print.name == print.name && $0.print.num == print.num && $0.setSlug == slug && $0.status.isSellable && !$0.setAside
+                && !$0.pc && !$0.inMasterSet && !$0.inShowcase && !$0.isKnownFake
         }
     }
 

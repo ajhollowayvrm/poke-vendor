@@ -89,6 +89,7 @@ struct MessageCard: View {
                     Text("Your card: market \(quoteText(store.seenPrice(of: card), spread: card.quoteSpread))\(card.grade == nil ? " · \(card.condition.wear.rawValue)" : "")")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(Theme.muted)
+                    CostLine(card.id, offer: store.saleNet(m.price, .social, id: card.id))
                 } else if m.kind == .lookingFor {
                     Text("You do not have one yet. Find it before the message ends.").font(.caption).foregroundStyle(Theme.muted)
                     AskStatusLine(source: .message(m.id))
@@ -120,6 +121,7 @@ struct MessageCard: View {
                     .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 if let card {
                     Text("Yours: \(card.print.name) ·\u{00A0}market \(quoteText(store.seenPrice(of: card), spread: card.quoteSpread))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                    CostLine(card.id)
                 } else {
                     Text("You no longer have the card.").font(.caption).foregroundStyle(Theme.orange)
                 }

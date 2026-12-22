@@ -282,9 +282,7 @@ struct ConsignSheet: View {
                                     Text("\(money(card.seenRealPrice * percent / 100)) ·\u{00A0}you get \(money(card.seenRealPrice * percent / 100 * (1 - cut)))")
                                         .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                                 }
-                                if store.hasSalesAnalytics {
-                                    ProfitLine(net: card.seenRealPrice * percent / 100 * (1 - cut), paid: card.paid)
-                                }
+                                CostLine(card.id, offer: card.seenRealPrice * percent / 100 * (1 - cut))
                             }
                         }
                     }

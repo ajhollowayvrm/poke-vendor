@@ -65,6 +65,7 @@ struct AuctionConsignSheet: View {
                 DetailBox(title: t.sealed ? "The sealed item" : "The slab") {
                     Text(t.name).font(.subheadline.weight(.semibold))
                     Text("Market \(quoteText(market, spread: t.spread))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                    CostLine(cardID, offer: net)
                 }
                 DetailBox(title: "House") {
                     ForEach(AuctionHouse.allCases) { h in
@@ -180,6 +181,7 @@ struct AuctionConsignManySheet: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(item.name).font(.subheadline.weight(.medium)).foregroundStyle(Theme.text).lineLimit(2)
                                     Text(item.sealed ? "Sealed" : "Slab").font(.caption).foregroundStyle(Theme.muted)
+                                    CostLine(item.id)
                                 }
                                 Spacer()
                                 Text("mkt \(money(item.market))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
@@ -197,6 +199,7 @@ struct AuctionConsignManySheet: View {
             .background(Theme.background.ignoresSafeArea())
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 4) {
+                    CostLine(ids: chosen.map(\.id))
                     Button {
                         store.consignManyToAuction(picked, house: house, reserveShare: reserveShare)
                         dismiss()

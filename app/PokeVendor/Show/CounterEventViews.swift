@@ -37,7 +37,7 @@ struct CounterEventPanel: View {
         ForEach(options.prefix(12)) { item in
             Button { withAnimation { session.suggestGift(item.id) } } label: {
                 HStack {
-                    ItemLine(item: item)
+                    ItemLine(item: item, offer: session.asking(item))
                     Spacer()
                     Text(money(session.asking(item))).font(.caption.monospaced())
                 }
@@ -51,7 +51,7 @@ struct CounterEventPanel: View {
 
     @ViewBuilder private var packRip: some View {
         if let pack = event.item {
-            ItemLine(item: pack)
+            ItemLine(item: pack, offer: session.asking(pack))
             wide("Sell it ·\u{00A0}\(money(session.asking(pack)))", primary: true) { session.sellPackToRip() }
             hint("They open it at the counter. With a good hit, they may offer to sell it to you.")
             pass("Pass")
@@ -95,7 +95,7 @@ struct CounterEventPanel: View {
 
     @ViewBuilder private var hold: some View {
         if let item = event.item {
-            ItemLine(item: item)
+            ItemLine(item: item, offer: event.price)
             let deposit = Money.dealRound(event.price * Balance.holdDeposit)
             wide("Hold it ·\u{00A0}\(money(deposit)) now", primary: true) { session.holdItem() }
             hint("The item leaves the shelf for up to \(Balance.holdDays) days. If they come back, they pay the rest. If they do not, you keep the deposit, and the item goes back on sale.")
@@ -176,7 +176,7 @@ struct CounterEventPanel: View {
     @ViewBuilder private var tradeIn: some View {
         if let item = event.item {
             header("THEY WANT")
-            ItemLine(item: item)
+            ItemLine(item: item, offer: session.asking(item))
             Text("Your price \(money(session.asking(item)))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             header("THEIR CARDS ·\u{00A0}\(money(event.cards.reduce(0) { $0 + $1.seen })) AT MARKET")
             SetSections(items: event.cards, list: "counter.cards", slug: \.setSlug) { card in

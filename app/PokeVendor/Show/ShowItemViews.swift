@@ -7,6 +7,8 @@ struct ItemLine: View {
     var storeTag = true
     /// The copies in a stack. More than 1 puts a count badge on the image.
     var count = 1
+    /// What the player gets for one copy on this screen. It shows the gain or the loss.
+    var offer: Double? = nil
 
     var body: some View {
         HStack(spacing: 10) {
@@ -25,6 +27,7 @@ struct ItemLine: View {
                 } else {
                     Text(item.detail).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted).lineLimit(1)
                 }
+                CostLine(item.id, offer: offer)
             }
         }
     }
