@@ -91,9 +91,11 @@ struct CardShow: Codable, Identifiable, Hashable {
         return (size.tableFee * factor / 5).rounded() * 5
     }
     var boothCount: Int { booths ?? VendorFloor.baseCount(size) }
-    /// How much cash the vendors bring against a local show of the usual size: more at a bigger show.
+    /// How much cash the vendors bring against a local show of the usual size: more at a bigger show. The booth share
+    /// counts twice, so only a really big show brings the top amounts.
     var vendorCashScale: Double {
-        Balance.showVendorCash(size) * Double(boothCount) / Double(VendorFloor.baseCount(size))
+        let share = Double(boothCount) / Double(VendorFloor.baseCount(size))
+        return Balance.showVendorCash(size) * share * share
     }
 
     var endDay: Int { startDay + size.days - 1 }
@@ -149,7 +151,7 @@ extension Balance {
         switch size {
         case .small: 0.6
         case .local: 1.0
-        case .regional: 2.0
+        case .regional: 4.3
         }
     }
     static let smallShowOpen = 17.0

@@ -336,8 +336,10 @@ vendor. It uses `Quotes.dealerQuote`, as the vendor does (see
   for a vintage dealer, $3,000 to $7,000 for a modern dealer, $1,500 to $3,500
   for a game shop booth, $4,000 to $10,000 for a sealed dealer, and $500 to
   $1,200 for a collector (trades only). Those amounts are for a local show. A
-  small show has 60% of them, and a regional show has 200%. A show with more or
-  fewer booths than usual for its size scales the cash by the same share. A sale to the vendor, and cash that the
+  small show has 60% of them, and a regional show has 430%. A show with more or
+  fewer booths than usual for its size scales the cash by the square of that
+  share. So a vintage dealer at the biggest regional show can carry about
+  $80,000 (AJ, 2026-12-22). A sale to the vendor, and cash that the
   vendor adds to a trade, take the total down. A buy from the vendor, and cash
   that the player adds to a trade, take it up. An offer above the total does
   not go out.

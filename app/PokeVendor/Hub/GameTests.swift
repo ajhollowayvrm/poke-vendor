@@ -5112,6 +5112,9 @@ final class GameTests {
         check(abs(big.cashOnHand - 2 * vintage.cashOnHand) <= 50, "vendor cash: a big show did not add cash")
         check(Balance.showVendorCash(.small) < Balance.showVendorCash(.local) && Balance.showVendorCash(.local) < Balance.showVendorCash(.regional),
               "vendor cash: the show sizes are out of order")
+        // The biggest regional show: a vintage dealer can carry about $80,000 (AJ).
+        let top = VendorKind.vintageDealer.startCashRange.upperBound * Balance.showVendorCash(.regional) * 1.25 * 1.25
+        check(top > 75_000 && top < 85_000, "vendor cash: the top amount is \(top)")
         var broke = vintage
         broke.cash = 1
         let quote = session.sellQuote(give: [newItem.id], rate: 0.5, at: broke)
