@@ -17,7 +17,8 @@ struct SellSealedBox: View {
                 Text("You have no sealed product to sell.").font(.subheadline).foregroundStyle(Theme.muted)
             }
             SetSections(items: rows, list: "shop.sellSealed", slug: { $0.items[0].setSlug }, count: { $0.items.count }) { stack in
-                let item = stack.items[0]
+                // One blocked copy does not block the others: the row sells the first copy that the shop takes.
+                let item = stack.items.first { store.sealedOffer($0, at: shop).block == nil } ?? stack.items[0]
                 let offer = store.sealedOffer(item, at: shop)
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {

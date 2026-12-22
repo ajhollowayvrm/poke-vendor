@@ -5031,7 +5031,8 @@ final class GameTests {
         // A kept item is not for sale.
         session.keepOnBuy = .grading
         guard let kept = buy(3) else { return check(false, "new items: the fourth buy failed") }
-        check(!session.table.contains { $0.id == kept }, "new items: an item kept for grading is on the table")
+        check(!session.table.contains { $0.id == kept } && !session.newItems.contains { $0.id == kept },
+              "new items: an item kept for grading is on the table")
         session.keepOnBuy = .none
         // The pulls of a rip at the show are in hand.
         guard let product = SetLibrary.catalog.first(where: { $0.kind == "Booster pack" && $0.packs == 1 && $0.market < 30 }) else { return check(false, "new items: no pack") }
@@ -5081,6 +5082,13 @@ final class GameTests {
         check(!session.sellStock(at: modern).contains { $0.id == ownItem.id } && session.sellStock(at: vintage).contains { $0.id == ownItem.id },
               "table to table: a dealer buys back its own card, or the next dealer does not take it")
         check(session.sellStock(at: sealed).isEmpty, "table to table: a sealed dealer takes a card")
+        // No trade back to the table that the card came from.
+        check(!session.tradeStock(at: modern).contains { $0.id == ownItem.id } && session.tradeStock(at: vintage).contains { $0.id == ownItem.id },
+              "table to table: a dealer takes its own card back in a trade")
+        // Vendor cash: a buy from the vendor adds to it.
+        let paidModern = session.vendors.first { $0.id == modern.id }?.cashOnHand ?? 0
+        check(abs(paidModern - modern.cashOnHand - modern.items[0].price) < 0.01 && VendorKind.vintageDealer.startCashRange.contains(vintage.cashOnHand),
+              "vendor cash: a buy did not add to the cash, or the start is out of range (\(paidModern), \(vintage.cashOnHand))")
         // A quit and a load keep the items in hand.
         if let data = try? JSONEncoder().encode(session.snapshot()), let back = try? JSONDecoder().decode(ShowSessionSnapshot.self, from: data) {
             let loaded = ShowSession(snapshot: back, store: store)
@@ -5093,6 +5101,15 @@ final class GameTests {
         let outcome = session.offerToSell(give: [oldItem.id], rate: 0.75, at: vintage)
         check(store.data.cash > cash + (oldItem.paid ?? 0), "table to table: the sale made no profit: \(outcome)")
         check(!store.data.raw.contains { $0.id == oldItem.id } && !session.tradeStock.contains { $0.id == oldItem.id }, "table to table: the sold card stayed")
+        // The sale comes out of the vendor's cash, and it stays out: the total runs down.
+        let left = session.vendors.first { $0.id == vintage.id }?.cashOnHand ?? -1
+        if case .sold(let total) = outcome {
+            check(abs(vintage.cashOnHand - total - left) < 0.01, "vendor cash: a sale did not come out of the cash (\(left))")
+        }
+        var broke = vintage
+        broke.cash = 1
+        let quote = session.sellQuote(give: [newItem.id], rate: 0.5, at: broke)
+        check(quote.problem?.contains("in cash") == true, "vendor cash: an offer over the cash went out: \(quote.problem ?? "no problem")")
     }
 
     private func gradeFinder() {
@@ -13136,22 +13153,24 @@ final class GameTests {
         let paid = store.data.ledger.dropFirst(before).first { $0.category == .sale }
         check(paid.map { abs($0.amount - wantTwo) < 0.01 && $0.cash == true } == true,
               "an accepted counter did not pay the top rate in cash")
-        // The cash cap blocks an offer above it: $400 at a game shop.
-        let session3 = ShowSession(venue: venue, store: store, vendors: [shop], regulars: [])
+        // The vendor's cash blocks an offer above it: here a game shop with $400 left.
+        var lowShop = shop
+        lowShop.cash = 400
+        let session3 = ShowSession(venue: venue, store: store, vendors: [lowShop], regulars: [])
         var load: Set<UUID> = []
         var worth = 0.0
-        for item in session3.sellStock(at: shop).filter({ bigIDs.contains($0.id) }).sorted(by: { session3.sellValue($0) > session3.sellValue($1) }) {
+        for item in session3.sellStock(at: lowShop).filter({ bigIDs.contains($0.id) }).sorted(by: { session3.sellValue($0) > session3.sellValue($1) }) {
             load.insert(item.id)
             worth += session3.sellValue(item)
             // An asked total over $100 rounds to $10, so a total just over the cap can round down to it. Go $10 past.
             if worth * 0.5 > 410 { break }
         }
-        let capped = session3.sellQuote(give: load, rate: 0.5, at: shop)
+        let capped = session3.sellQuote(give: load, rate: 0.5, at: lowShop)
         check(worth * 0.5 > 400, "the test cards are not worth enough for the cap check")
-        check(capped.problem != nil && session3.offerToSell(give: load, rate: 0.5, at: shop) == .refused, "an offer above the cash cap went through")
+        check(capped.problem != nil && session3.offerToSell(give: load, rate: 0.5, at: lowShop) == .refused, "an offer above the cash cap went through")
         check(store.data.raw.contains { load.contains($0.id) }, "a capped offer took the items")
         // Accept checks the rules again: a set above the cash cap, or an item under $5, does not sell.
-        check(!session3.acceptSellCounter(give: load, at: shop) && store.data.raw.contains { load.contains($0.id) },
+        check(!session3.acceptSellCounter(give: load, at: lowShop) && store.data.raw.contains { load.contains($0.id) },
               "an accepted counter above the cash cap sold")
         check(!session3.acceptSellCounter(give: [cheapID], at: shop) && store.data.raw.contains { $0.id == cheapID },
               "an accepted counter sold an item under $5")

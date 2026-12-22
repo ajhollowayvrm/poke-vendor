@@ -104,15 +104,15 @@ enum VendorKind: CaseIterable, Hashable, Codable {
         }
     }
 
-    /// The most cash that the vendor adds to one trade.
-    var tradeCashCap: Double {
+    /// The cash that the vendor brings to one show day, before any deal. Zero: the vendor does not trade or buy.
+    var startCashRange: ClosedRange<Double> {
         switch self {
-        case .vintageDealer: 1500
-        case .modernDealer: 1000
-        case .gameShop: 400
-        case .collector: 250
-        case .sealedDealer: 1200
-        case .mysteryPacks, .garageSale, .estateSale: 0
+        case .vintageDealer: 5000...12000
+        case .modernDealer: 3000...7000
+        case .gameShop: 1500...3500
+        case .collector: 500...1200
+        case .sealedDealer: 4000...10000
+        case .mysteryPacks, .garageSale, .estateSale: 0...0
         }
     }
 
@@ -129,9 +129,6 @@ enum VendorKind: CaseIterable, Hashable, Codable {
     func buys(_ item: ShowItem) -> Bool {
         buysForCash && (self != .sealedDealer || item.kind == .sealed)
     }
-
-    /// The most cash that the vendor pays for one sale: the cash they carry, the same as for a trade.
-    var sellCashCap: Double { buysForCash ? tradeCashCap : 0 }
 
     var tagline: String {
         switch self {
@@ -291,8 +288,19 @@ struct Vendor: Identifiable, Hashable, Codable {
     var askedForRate = false
     /// How many offers to buy the player made to this vendor today. Optional, so a saved visit from an older version still loads.
     var sellOffers: Int? = nil
+    /// The cash that is left after the deals with the player. Nil: no deal yet. Optional, so old saves still load.
+    var cash: Double? = nil
     /// The named rival who runs this table (Model/Rivals.swift). Runtime only.
     var rivalID: UUID? = nil
+
+    /// The cash that the vendor has now. A sale by the player takes it down, and a buy by the player adds to it.
+    /// Before the first deal, it is a stable roll from the vendor ID, in steps of $50.
+    var cashOnHand: Double {
+        if let cash { return cash }
+        let u = id.uuid, range = kind.startCashRange
+        let roll = Double(Int(u.2) << 8 | Int(u.3)) / 65535
+        return ((range.lowerBound + roll * (range.upperBound - range.lowerBound)) / 50).rounded() * 50
+    }
 
     /// A stable roll of -5 to +5 points on the top rate when the vendor buys from the player. The vendor ID sets it.
     var sellRoll: Double {

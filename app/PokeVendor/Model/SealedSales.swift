@@ -106,7 +106,9 @@ extension GameStore {
             offer.rate = Balance.pawnSealedRate
         case .castle, .topDeck:
             // A shop does not buy back in the same week what it sold.
-            if item.source == "Bought at \(shop.rawValue)", item.acquiredDay / 7 == data.day / 7 {
+            // A split case keeps the text at the end of its source. An opened box keeps it in `originSource`.
+            if (item.originSource ?? item.source).hasSuffix("Bought at \(shop.rawValue)"),
+               (item.originDay ?? item.acquiredDay) / 7 == data.day / 7 {
                 offer.block = "They sold it to you"
                 return offer
             }
@@ -157,7 +159,7 @@ extension GameStore {
         let venue = "\(shop.rawValue) counter"
         data.sealed.remove(at: i)
         addLedger(offer.price, .sale, "\(item.name) · \(venue)")
-        addReceipt(name: item.name, venue: venue, price: offer.price, net: offer.price, paid: item.paid, ids: [item.id])
+        addReceipt(name: item.name, venue: venue, price: offer.price, net: offer.price, paid: item.paid, ids: [item.id], offShelf: true)
         if offer.wanted {
             var state = self.shop(shop)
             state.wantSold = (state.wantWeek == data.day / 7 ? state.wantSold ?? 0 : 0) + 1

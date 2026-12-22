@@ -1166,6 +1166,8 @@ final class GameStore {
         pack.fake = item.fake
         pack.fakeKnown = item.fakeKnown
         pack.batchID = item.batchKey
+        pack.originSource = item.originSource ?? item.source
+        pack.originDay = item.originDay ?? item.acquiredDay
         // Stolen plug stock stays seizable after its seal breaks (Model/Plug.swift).
         pack.grayOrder = item.grayOrder
         switch item.status {

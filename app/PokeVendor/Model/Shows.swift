@@ -1135,6 +1135,8 @@ final class ShowSession {
     private(set) var outWhenOpen: Set<UUID> = []
     /// What the player owned before a rip at the show (`finishRip`).
     private var ripMark: Set<UUID>?
+    /// True inside `beginDeal`.
+    private var dealOpen = false
     private(set) var table: [ShowItem] = []
     /// The floor runner of a counter shift (Model/FloorRunner.swift). Nil: none.
     var floorRunner: FloorRunnerState?
@@ -1337,6 +1339,8 @@ final class ShowSession {
         helperSales = x.helperSales ?? 0
         held = Set(x.held ?? [])
         stickered = x.stickered ?? false
+        ripMark = x.ripMark
+        finishRip()
     }
 
     /// Everything the session needs to come back after a quit. The coin flip and the mystery reveal are only on screen.
@@ -1353,7 +1357,8 @@ final class ShowSession {
                             politePasses: politePasses, dealRep: dealRep, angryWalks: angryWalks, passedBy: passedBy,
                             opened: opened, awayMinutes: awayMinutes, theftRolled: theftRolled, theftLine: theftLine,
                             regulars: regulars, worn: worn, helper: helper, helperSales: helperSales, held: Array(held),
-                            stickered: stickered, tradeValues: tradeValues, carried: carried, boughtFrom: boughtFrom, outWhenOpen: outWhenOpen)
+                            stickered: stickered, tradeValues: tradeValues, carried: carried, boughtFrom: boughtFrom, outWhenOpen: outWhenOpen,
+                            ripMark: ripMark)
     }
 
     /// Back at the visit after a quit or a step out. The player can sell, list, or rip items in the meantime, so the
@@ -2313,10 +2318,8 @@ final class ShowSession {
 
     /// Closes the deal at the visitor's offer. `fakeChecked` is true when a coin flip already let the buyer look.
     func accept(fakeChecked: Bool = false) {
-        let owned = ownedIDs()
-        defer { carry(since: owned) }
-        let known = keepMark()
-        defer { keepApply(known) }
+        let endDeal = beginDeal()
+        defer { endDeal() }
         guard let v = current else { return }
         switch v.intent {
         case .buy:
@@ -2425,8 +2428,8 @@ final class ShowSession {
     func creditOffer(cash: Double) -> Double { store.storeCreditOffer(cash: cash) }
 
     func acceptWithCredit() {
-        let known = keepMark()
-        defer { keepApply(known) }
+        let endDeal = beginDeal()
+        defer { endDeal() }
         guard canPayCredit, let v = current, v.intent == .sell, let goods = v.goods else { return }
         let credit = creditOffer(v)
         buyGoods(goods, price: v.offer, from: v.name, fake: v.goodsFake, looksOff: v.goodsLooksOff, credit: credit,
@@ -3226,10 +3229,8 @@ final class ShowSession {
     }
 
     func buy(_ item: VendorItem, from vendor: Vendor) {
-        let known = keepMark()
-        defer { keepApply(known) }
-        let owned = ownedIDs()
-        defer { carry(since: owned, from: vendor) }
+        let endDeal = beginDeal(from: vendor)
+        defer { endDeal() }
         guard let v = vendors.firstIndex(where: { $0.id == vendor.id }),
               let i = vendors[v].items.firstIndex(where: { $0.id == item.id }) else { return }
         guard store.canAfford(item.price) else {
@@ -3238,6 +3239,7 @@ final class ShowSession {
         }
         buyGoods(item.goods, price: item.price, from: vendor.name, fake: item.fake, looksOff: item.looksOff,
                  contentsKey: item.id.uuidString, caseUnits: item.caseUnits)
+        moveCash(vendor.id, item.price)
         // An item from a rival's table goes on the watch list. A fake that comes out later is a receipt against the rival.
         if let rivalID = vendor.rivalID, case .sealed = item.goods, let bought = justBought {
             store.data.retail.rivalBuys[bought.id.uuidString] = rivalID
@@ -3292,11 +3294,13 @@ final class ShowSession {
 
     func pickUp(_ item: SavedItem) {
         let owned = ownedIDs()
-        defer { carry(since: owned) }
+        let seller = vendors.first { $0.contactID == item.contactID }
+        defer { carry(since: owned, from: seller) }
         guard store.pickUp(item) else {
             note = "You do not have enough cash."
             return
         }
+        if let seller { moveCash(seller.id, item.price) }
         bought.append((item.name, item.price))
         spend(5)
         Haptics.hit()
@@ -3334,10 +3338,23 @@ final class ShowSession {
     /// Every item that the player owns now.
     func ownedIDs() -> Set<UUID> { Set((store.data.raw + store.data.slabs).map(\.id) + store.data.sealed.map(\.id)) }
 
+    /// Opens one buy. Call the result with `defer`: the keep choice applies, and then the new items go in hand. A
+    /// `carry` inside the deal does nothing, so a kept item never goes on the table.
+    func beginDeal(from vendor: Vendor? = nil) -> () -> Void {
+        guard !dealOpen else { return {} }
+        dealOpen = true
+        let owned = ownedIDs(), known = keepMark()
+        return { [self] in
+            dealOpen = false
+            keepApply(known)
+            carry(since: owned, from: vendor)
+        }
+    }
+
     /// The items that came in since `before` go in hand. `vendor` is the table that they came from. Call it with `defer`
     /// at the top of each deal.
     func carry(since before: Set<UUID>, from vendor: Vendor? = nil) {
-        guard venue.kind != .store else { return }
+        guard venue.kind != .store, !dealOpen else { return }
         let new = ownedIDs().subtracting(before)
         guard !new.isEmpty else { return }
         carried.formUnion(new)
@@ -3421,8 +3438,8 @@ final class ShowSession {
             quote.problem = Self.knownFakeProblem(fake, vendor: vendor)
         } else if let low = mine.first(where: { sellValue($0) < Balance.tradeMinItem }) {
             quote.problem = "\(vendor.name) does not take \(low.name). It is worth less than \(money(Balance.tradeMinItem))."
-        } else if -quote.cash > vendor.kind.tradeCashCap + 0.001 {
-            quote.problem = "They can only add \(money(vendor.kind.tradeCashCap)). Take more from their table."
+        } else if -quote.cash > vendor.cashOnHand + 0.001 {
+            quote.problem = "They can only add \(money(vendor.cashOnHand)). Take more from their table."
         } else if quote.cash > 0, !store.canAfford(quote.cash) {
             quote.problem = "You do not have \(money(quote.cash))."
         }
@@ -3449,7 +3466,7 @@ final class ShowSession {
             note = problem
             return false
         }
-        let mine = tradeStock.filter { give.contains($0.id) }
+        let mine = tradeStock(at: vendors[v]).filter { give.contains($0.id) }
         for item in mine {
             guard let fake = item.fake, Counterfeit.eyeballCatches(fake) else { continue }
             fakeCaught(item, contactID: vendor.contactID)
@@ -3461,6 +3478,7 @@ final class ShowSession {
         let owned = ownedIDs()
         defer { carry(since: owned, from: vendor) }
         store.tradeWithVendor(give: mine, get: theirs, cash: quote.cash, vendor: vendor.name, at: venue.name)
+        moveCash(vendor.id, quote.cash)
         // A fake that the vendor did not see can come out later, as with a visitor trade (docs/14-counterfeit-risk.md).
         for item in mine {
             if let fake = item.fake {
@@ -3489,7 +3507,10 @@ final class ShowSession {
 
     /// The player's items that the vendor can buy for cash: the trade stock that this kind of vendor takes.
     /// A vendor does not buy back an item that came from their own table.
-    func sellStock(at vendor: Vendor) -> [ShowItem] { tradeStock.filter { vendor.kind.buys($0) && boughtFrom[$0.id] != vendor.id } }
+    func sellStock(at vendor: Vendor) -> [ShowItem] { tradeStock(at: vendor).filter { vendor.kind.buys($0) } }
+
+    /// The trade stock for one vendor: a vendor does not take back an item from their own table, in cash or in a trade.
+    func tradeStock(at vendor: Vendor) -> [ShowItem] { tradeStock.filter { boughtFrom[$0.id] != vendor.id } }
 
     /// What the vendor reads as the value of one item: the dealer quote. It matches the money that the vendor pays.
     func sellValue(_ item: ShowItem) -> Double { store.dealerValue(of: item) }
@@ -3529,8 +3550,8 @@ final class ShowSession {
             quote.problem = Self.knownFakeProblem(fake, vendor: vendor)
         } else if let low = mine.first(where: { sellValue($0) < Balance.tradeMinItem }) {
             quote.problem = "\(vendor.name) does not take \(low.name). It is worth less than \(money(Balance.tradeMinItem))."
-        } else if quote.asked > vendor.kind.sellCashCap + 0.001 {
-            quote.problem = "\(vendor.name) can pay \(money(vendor.kind.sellCashCap)) at most. Pick fewer items or a lower percent."
+        } else if quote.asked > vendor.cashOnHand + 0.001 {
+            quote.problem = "\(vendor.name) has \(money(vendor.cashOnHand)) in cash. Pick fewer items or a lower percent."
         }
         return quote
     }
@@ -3576,13 +3597,20 @@ final class ShowSession {
         // The same rules as the offer: the $5 minimum for each item and the cash limit for the total.
         let total = Money.dealRoundDown(sellTopTotal(mine, at: vendors[v]))
         guard !mine.contains(where: { sellValue($0) < Balance.tradeMinItem }),
-              total <= vendors[v].kind.sellCashCap + 0.001 else { return false }
+              total <= vendors[v].cashOnHand + 0.001 else { return false }
         completeSell(mine, total: total, at: vendors[v])
         return true
     }
 
+    /// Changes the cash of one vendor. A positive amount is money from the player.
+    private func moveCash(_ vendorID: UUID, _ amount: Double) {
+        guard let v = vendors.firstIndex(where: { $0.id == vendorID }) else { return }
+        vendors[v].cash = max(0, vendors[v].cashOnHand + amount)
+    }
+
     /// One cash sale. Each item gets its own ledger line, and the total splits by the dealer quotes.
     private func completeSell(_ mine: [ShowItem], total: Double, at vendor: Vendor) {
+        moveCash(vendor.id, -total)
         store.noteAllocationSold(mine.map(\.id), offShelf: true)
         let values = mine.map { sellValue($0) }
         let sum = max(values.reduce(0, +), 0.01)
@@ -3749,6 +3777,7 @@ struct ShowSessionSnapshot: Codable {
     var carried: Set<UUID>? = nil
     var boughtFrom: [UUID: UUID]? = nil
     var outWhenOpen: Set<UUID>? = nil
+    var ripMark: Set<UUID>? = nil
 }
 
 /// The value of one trade at a visit, in the quotes that the player sees.

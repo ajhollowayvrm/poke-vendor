@@ -318,7 +318,8 @@ vendor. It uses `Quotes.dealerQuote`, as the vendor does (see
   trades for, or picks up at the show is in hand at once. The next vendor can
   buy it or take it in a trade. So the player can buy from a collector who
   clears out and sell to a specialist for more. The sell sheet shows what the
-  player paid. A vendor does not buy back an item from their own table. A
+  player paid. A vendor does not buy or take in a trade an item from their own
+  table. A
   pack that the player rips at the show puts its pulls in hand too.
 - **New items on the player's own table** (AJ, 2026-12-22). By default, a new
   item also goes on the table, while the table has room. "Put new items on my
@@ -330,9 +331,14 @@ vendor. It uses `Quotes.dealerQuote`, as the vendor does (see
   accepts, or walks away.
 - **Offers:** a vendor hears two offers each show day. After a walk, the
   player can make one new offer.
-- **The cash limit** is $1,500 for a vintage dealer, $1,000 for a modern
-  dealer, $400 for a game shop booth, and $1,200 for a sealed dealer: the same
-  cash that the vendor carries for a trade. An offer above it does not go out.
+- **Vendor cash** (AJ, 2026-12-22). Each vendor has a running cash total for
+  the show day. It starts at a stable roll for each vendor: $5,000 to $12,000
+  for a vintage dealer, $3,000 to $7,000 for a modern dealer, $1,500 to $3,500
+  for a game shop booth, $4,000 to $10,000 for a sealed dealer, and $500 to
+  $1,200 for a collector (trades only). A sale to the vendor, and cash that the
+  vendor adds to a trade, take the total down. A buy from the vendor, and cash
+  that the player adds to a trade, take it up. An offer above the total does
+  not go out.
 - **Not taken:** an item with a market under $5, and a PC item.
 - **Fakes:** the vendor looks at the items as in a trade. A fake that the
   vendor sees stops the sale. The player loses reputation and standing with

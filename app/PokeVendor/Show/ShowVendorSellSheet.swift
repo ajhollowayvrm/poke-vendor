@@ -72,9 +72,9 @@ struct VendorSellSheet: View {
                 Text(money(quote.value)).monospaced()
             }
             HStack {
-                Text("Their cash limit").foregroundStyle(Theme.muted)
+                Text("Their cash").foregroundStyle(Theme.muted)
                 Spacer()
-                Text(money(vendor.kind.sellCashCap)).monospaced()
+                Text(money(vendor.cashOnHand)).monospaced()
             }
             if let total = counterTotal {
                 HStack {

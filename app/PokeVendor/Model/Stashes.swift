@@ -134,8 +134,8 @@ extension ShowSession {
     /// `credit`: at the player's store, the seller takes store credit for the price (`creditOffer(cash:)`). The
     /// seller judges the cash price.
     func offerOnStash(_ ids: Set<UUID>, price: Double, credit: Bool = false) {
-        let known = keepMark()
-        defer { keepApply(known) }
+        let endDeal = beginDeal()
+        defer { endDeal() }
         guard var v = current, v.intent == .sell else { return }
         let items = v.stash.filter { ids.contains($0.id) }
         guard !items.isEmpty else { return }

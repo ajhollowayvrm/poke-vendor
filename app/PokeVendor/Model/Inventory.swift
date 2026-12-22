@@ -847,6 +847,9 @@ struct SealedItem: Codable, Identifiable, Hashable {
     var pc = false
     var productID: String?
     var status: ItemStatus?
+    /// The source and the day of the product that a loose pack came out of. Nil: `source` and `acquiredDay`.
+    var originSource: String?
+    var originDay: Int?
     /// The product that this loose pack came out of, after the rip broke its seal.
     var brokenFrom: UUID?
     var acquiredDay = 0

@@ -17,7 +17,7 @@ struct VendorTradeSheet: View {
     var body: some View {
         if let vendor {
             let theirs = vendor.items.filter { if case .mystery = $0.goods { return false }; return $0.caseUnits == nil }
-            let mine = session.tradeStock
+            let mine = session.tradeStock(at: vendor)
             // Items that left the table or the stock drop out of the picks.
             let giving = give.intersection(mine.map(\.id))
             let getting = get.intersection(theirs.map(\.id))
