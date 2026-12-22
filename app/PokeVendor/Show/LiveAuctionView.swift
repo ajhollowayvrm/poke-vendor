@@ -6,6 +6,10 @@ struct LiveAuctionView: View {
     @Environment(GameStore.self) private var store
     let onClose: () -> Void
     @State private var selling: [UUID] = []
+    /// What the player can sell, dearest first.
+    @State private var cards: [OwnedCard] = []
+    @State private var sealed: [SealedItem] = []
+    @State private var loaded = false
     /// The last words of the auctioneer.
     @State private var call = "Next lot!"
     /// Counts the bids, so the price pops on each one.
@@ -60,22 +64,32 @@ struct LiveAuctionView: View {
                 DetailBox(title: "Sell up to \(Balance.auctionConsignMax) items ·\u{00A0}\(selling.count) picked") {
                     Text("There is no lowest price. The highest bid wins, and the house takes \(Int(Balance.auctionConsignFee * 100))%.")
                         .font(.caption).foregroundStyle(Theme.muted)
-                    if store.auctionConsignCards.isEmpty && store.auctionConsignSealed.isEmpty {
+                    if loaded, cards.isEmpty, sealed.isEmpty {
                         Text("You have nothing worth \(money(Balance.auctionConsignMin)) or more at hand.").font(.subheadline).foregroundStyle(Theme.muted)
                     }
-                    LazyVStack(spacing: 0) {
-                        ForEach(store.auctionConsignCards.prefix(60)) { c in
-                            pick(c.id, c.print.name, detail: "\(c.grade?.label ?? c.condition.wear.rawValue) ·\u{00A0}\(c.print.listLine(c.setSlug))",
-                                 price: quoteText(store.seenPrice(of: c), spread: c.quoteSpread), image: c.print.image)
-                        }
-                        ForEach(store.auctionConsignSealed.prefix(40)) { s in
+                    if !sealed.isEmpty {
+                        Text("SEALED").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
+                        SetSections(items: sealed, list: "auction.sealed", slug: \.setSlug) { s in
                             pick(s.id, s.name, detail: "Sealed", price: quoteText(store.seenPrice(of: s), spread: s.quoteSpread),
                                  image: SetLibrary.product(s.productID)?.image)
+                        }
+                    }
+                    if !cards.isEmpty {
+                        Text("CARDS").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
+                        SetSections(items: cards, list: "auction.cards", slug: \.setSlug) { c in
+                            pick(c.id, c.print.name, detail: "\(c.grade?.label ?? c.condition.wear.rawValue) ·\u{00A0}\(c.print.listLine(c.setSlug))",
+                                 price: quoteText(store.seenPrice(of: c), spread: c.quoteSpread), image: c.print.image)
                         }
                     }
                 }
             }
             .padding(16)
+        }
+        // The lists sort by price, so the screen reads them once.
+        .onAppear {
+            cards = store.auctionConsignCards
+            sealed = store.auctionConsignSealed
+            loaded = true
         }
         .safeAreaInset(edge: .bottom) {
             Button {
