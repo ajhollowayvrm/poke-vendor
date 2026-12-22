@@ -71,6 +71,7 @@ struct HubView: View {
                     YesterdayLine()
                     LocationLine()
                     alerts(inbox)
+                    newToday
                     QuickTiles(inbox: inbox) { showBills = true }
                     tiles
                     WeekStrip()
@@ -900,6 +901,30 @@ struct HubView: View {
                 }
             }
             Divider().overlay(Theme.line)
+        }
+    }
+
+    /// What each new day brings, near the top of the hub (docs/74-market-calls.md, docs/75-daily-scenes.md).
+    private var newToday: some View {
+        DetailBox(title: "New today") {
+            morningTalkRow
+        }
+    }
+
+    /// The topic of the day, or the finished calls that wait for a post (Model/MarketCalls.swift).
+    @ViewBuilder private var morningTalkRow: some View {
+        if let call = store.callsToAnswer.first {
+            ZoomLink(to: .marketCalls) {
+                ChevronRow(icon: "chart.line.uptrend.xyaxis", title: call.result == .hit ? "You called it: \(call.name)" : "You missed it: \(call.name)",
+                           detail: call.result == .hit ? "Post a victory lap" : "Own the miss", accent: true)
+            }
+            .buttonStyle(RowPressStyle())
+        } else if let talk = store.morningTalk {
+            ZoomLink(to: .marketCalls) {
+                ChevronRow(icon: "chart.line.uptrend.xyaxis", title: "Morning talk: \(talk.name)",
+                           detail: store.calledMorningTalk ? "You made your call" : "Up or down? Make your call", accent: !store.calledMorningTalk)
+            }
+            .buttonStyle(RowPressStyle())
         }
     }
 

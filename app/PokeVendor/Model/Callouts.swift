@@ -22,12 +22,13 @@ enum HiddenActKind: String, Codable, CaseIterable, Hashable {
     // Part C and existing systems.
     case lowballKid         // told a kid their card is not worth much
     case counterfeitSold    // knowingly sold a fake card, and the buyer did not find it
+    case pumpAndDump        // sold into the player's own market call without saying that they own it
     case pileTakeBack       // kept a card from the giveaway pile of a challenge series (docs/59-wheel-challenges.md)
 
     /// The callout type that this act becomes.
     var calloutType: CalloutType {
         switch self {
-        case .shelfBuyout, .limitEvasion, .botCheckout, .storeBan, .botOrderCancelled, .priceGouge, .backDoorAllocation: .greed
+        case .shelfBuyout, .limitEvasion, .botCheckout, .storeBan, .botOrderCancelled, .priceGouge, .backDoorAllocation, .pumpAndDump: .greed
         case .plugPurchase, .plugSeized: .forbidden
         case .sellResealed, .counterfeitSold: .productIntegrity
         case .palmedHit, .unshippedOrder, .pileTakeBack: .fairness
@@ -53,6 +54,7 @@ enum HiddenActKind: String, Codable, CaseIterable, Hashable {
         case .lowballKid: 0.030
         case .counterfeitSold: 0.020
         case .pileTakeBack: 0.020
+        case .pumpAndDump: 0.030
         }
     }
 
@@ -75,6 +77,7 @@ enum HiddenActKind: String, Codable, CaseIterable, Hashable {
         case .lowballKid: 0.06
         case .counterfeitSold: 0.04
         case .pileTakeBack: 0.05
+        case .pumpAndDump: 0.05
         }
     }
 
@@ -96,6 +99,7 @@ enum HiddenActKind: String, Codable, CaseIterable, Hashable {
         case .lowballKid: 0.5
         case .counterfeitSold: 0.7
         case .pileTakeBack: 0.8
+        case .pumpAndDump: 0.7
         }
     }
 
@@ -116,6 +120,7 @@ enum HiddenActKind: String, Codable, CaseIterable, Hashable {
         case .unshippedOrder: "{who} says you took their money on stream and never shipped."
         case .lowballKid: "{who} says you lowballed their kid on a card."
         case .counterfeitSold: "{who} says you sold them a fake and knew it."
+        case .pumpAndDump: "{who} put your market call next to your sales: you told people to buy while you sold."
         case .pileTakeBack: "{who} says you kept a card from the giveaway pile that you promised to your viewers."
         }
     }

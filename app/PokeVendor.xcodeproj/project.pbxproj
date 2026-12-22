@@ -242,6 +242,7 @@
 		8C190C529EDF9E2919F7750F /* CreditCardViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 623110907A0603E754303863 /* CreditCardViews.swift */; };
 		8D9CD92A923D609114A13F02 /* SeriesSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = A51B1197436685A0909B3D55 /* SeriesSchedule.swift */; };
 		8EA2B28FB0E6812C4D053D85 /* Quotes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D4A969877518DCA4A67F22A /* Quotes.swift */; };
+		8FDCFF6CEAF36FB65977A63B /* MarketCallsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D49F400F8DA4838230D6F2EA /* MarketCallsView.swift */; };
 		9051563439DF4BC0856C9957 /* StoreOpening.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A2BADDF7157E101C4CE6CC6 /* StoreOpening.swift */; };
 		90D63B86C64FE5FAC5353460 /* PrintRuns.swift in Sources */ = {isa = PBXBuildFile; fileRef = E31479E39C7B363F7E989E45 /* PrintRuns.swift */; };
 		916AD6EC6D7E3822A7EAA51E /* CardStoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 693B97517632F808C60DEBC0 /* CardStoreView.swift */; };
@@ -301,6 +302,7 @@
 		B1E24BEF5012F0DB86EE9ECC /* boundaries-crossed.json in Resources */ = {isa = PBXBuildFile; fileRef = ED0896EF12DEC3FBF199791C /* boundaries-crossed.json */; };
 		B1E2A0E44B360C481DC78B78 /* BuyViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 781DF97D530EE9737F37D11A /* BuyViews.swift */; };
 		B2628B0567788334F46A6907 /* crimson-invasion.json in Resources */ = {isa = PBXBuildFile; fileRef = 4DB852494E5092892E066499 /* crimson-invasion.json */; };
+		B2DBFA4ECB3664F2062646EB /* CallSim.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17DC03C600C560AE2FADEAEB /* CallSim.swift */; };
 		B3C2C938CCDDCE663A45170D /* neo-discovery.json in Resources */ = {isa = PBXBuildFile; fileRef = FAF0483A8B75F89A628B7214 /* neo-discovery.json */; };
 		B3E96DBC625CE0339D0C6A71 /* deoxys.json in Resources */ = {isa = PBXBuildFile; fileRef = 42F6EF496DC38B97131F0BBF /* deoxys.json */; };
 		B4523C2769E07A40AC0C28E7 /* StoreBuying.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38BFDCD9D1F6132AB9C527A7 /* StoreBuying.swift */; };
@@ -359,6 +361,7 @@
 		D4D03F812AA93D164C7981BD /* prismatic-evolutions.json in Resources */ = {isa = PBXBuildFile; fileRef = B5511559E1A3A95108659987 /* prismatic-evolutions.json */; };
 		D5F850E2FEF77CD194AA9DED /* Cars.swift in Sources */ = {isa = PBXBuildFile; fileRef = F692049281E6707ECA34F165 /* Cars.swift */; };
 		D889A9F9ED8A2AC4D22CCD94 /* vivid-voltage.json in Resources */ = {isa = PBXBuildFile; fileRef = B20617D3991981E63F15727B /* vivid-voltage.json */; };
+		D8D7CB2CD46DBEB683D0A995 /* MarketCalls.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6C509E0E4EA888B43BAA406 /* MarketCalls.swift */; };
 		D90345D7928D6B1B77B76F3C /* Debt.swift in Sources */ = {isa = PBXBuildFile; fileRef = F93E91BC33F28004C994B1EE /* Debt.swift */; };
 		D90544EAF24F5CD54A7CFBAE /* fates-collide.json in Resources */ = {isa = PBXBuildFile; fileRef = 5F7DCA028A0E1F8B428A96D7 /* fates-collide.json */; };
 		D9AA152721D08C2AD1ED0B0E /* evolving-skies.json in Resources */ = {isa = PBXBuildFile; fileRef = CD0B8BEE25B23110D7CE1EF2 /* evolving-skies.json */; };
@@ -467,6 +470,7 @@
 		16FAA4E88A8295FD6A18571D /* DistributionLadder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DistributionLadder.swift; sourceTree = "<group>"; };
 		1718AD49ACFAC7CB8765DBE9 /* double-crisis.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "double-crisis.json"; sourceTree = "<group>"; };
 		17793FF1EF0947404D07714D /* expedition-base-set.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "expedition-base-set.json"; sourceTree = "<group>"; };
+		17DC03C600C560AE2FADEAEB /* CallSim.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallSim.swift; sourceTree = "<group>"; };
 		186173697205F56B279E1419 /* CalloutViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalloutViews.swift; sourceTree = "<group>"; };
 		1879E156A1D58605E7F4ACD9 /* StoreExpansion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreExpansion.swift; sourceTree = "<group>"; };
 		1AC9BC5161CF9AD3FDEC9A38 /* StoreFloor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreFloor.swift; sourceTree = "<group>"; };
@@ -781,6 +785,7 @@
 		D24E9F46D8D0F6804E3A974E /* next-destinies.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "next-destinies.json"; sourceTree = "<group>"; };
 		D3C180A062FEB64E1EB184FD /* legends-awakened.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "legends-awakened.json"; sourceTree = "<group>"; };
 		D439F10D2937F79B968A0331 /* StorageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageView.swift; sourceTree = "<group>"; };
+		D49F400F8DA4838230D6F2EA /* MarketCallsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarketCallsView.swift; sourceTree = "<group>"; };
 		D5A73274FF00A599902EDFFF /* cases.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = cases.json; sourceTree = "<group>"; };
 		D5AA5DD4E1BD96EE50971780 /* CounterEventViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CounterEventViews.swift; sourceTree = "<group>"; };
 		D7653D159E767B267752F265 /* StoreRunViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreRunViews.swift; sourceTree = "<group>"; };
@@ -841,6 +846,7 @@
 		F608F1C0EB11E6D8282E4752 /* 151.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 151.json; sourceTree = "<group>"; };
 		F6356C6271719463D2CD56AF /* PokemonBinderViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PokemonBinderViews.swift; sourceTree = "<group>"; };
 		F692049281E6707ECA34F165 /* Cars.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Cars.swift; sourceTree = "<group>"; };
+		F6C509E0E4EA888B43BAA406 /* MarketCalls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarketCalls.swift; sourceTree = "<group>"; };
 		F704E86B4D99E71629CF9403 /* great-encounters.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "great-encounters.json"; sourceTree = "<group>"; };
 		F7134C891C1C99DA0EE06910 /* KeepTags.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepTags.swift; sourceTree = "<group>"; };
 		F78F3275EFDE7F3E896A5E91 /* black-bolt.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "black-bolt.json"; sourceTree = "<group>"; };
@@ -1103,6 +1109,7 @@
 			children = (
 				186173697205F56B279E1419 /* CalloutViews.swift */,
 				8B3910DC7180C20871C9186C /* ChallengeRulesViews.swift */,
+				D49F400F8DA4838230D6F2EA /* MarketCallsView.swift */,
 				25EDEF884F435109CB2FBF68 /* RecordEpisodeSheet.swift */,
 				3F3268F5FC863D9DCC0EA69C /* ShortsViews.swift */,
 				820C299F6D8FD690239ED0CC /* SocialViews.swift */,
@@ -1195,6 +1202,7 @@
 				FA2426C0050E11BB75D79A1E /* Losses.swift */,
 				A8AFC53B64CB50A5F4C542D2 /* Lots.swift */,
 				642F08591A3569F0A27BA0D1 /* Market.swift */,
+				F6C509E0E4EA888B43BAA406 /* MarketCalls.swift */,
 				57BDC5003DC71C23C0479421 /* MasterSets.swift */,
 				B263211917DE478A8911439F /* Meets.swift */,
 				9C25C4A7C5553E5A77DE8ACA /* Meetups.swift */,
@@ -1323,6 +1331,7 @@
 				86B93740442EC563F4B1841D /* BusinessAccountViews.swift */,
 				2912980D091217A46C3EE3E6 /* BusinessView.swift */,
 				F471F41FA61B19EC6E2D9C66 /* CalendarView.swift */,
+				17DC03C600C560AE2FADEAEB /* CallSim.swift */,
 				693B97517632F808C60DEBC0 /* CardStoreView.swift */,
 				1F3BA8BD31DC2985216CD192 /* ContactsView.swift */,
 				623110907A0603E754303863 /* CreditCardViews.swift */,
@@ -1704,6 +1713,7 @@
 				4AC5DCD5509DB1181FD37B0D /* BusinessView.swift in Sources */,
 				B1E2A0E44B360C481DC78B78 /* BuyViews.swift in Sources */,
 				CA23A283D74B6AC2D0C384C7 /* CalendarView.swift in Sources */,
+				B2DBFA4ECB3664F2062646EB /* CallSim.swift in Sources */,
 				75EC48BEDB2DC3BCA32D8ABA /* CalloutViews.swift in Sources */,
 				673A89D5FB03A05FF35F40E7 /* Callouts.swift in Sources */,
 				AE80D65ED6605B15A934D2E7 /* Camping.swift in Sources */,
@@ -1805,6 +1815,8 @@
 				807C01D64258BC9B234CA73D /* Lots.swift in Sources */,
 				73BD7EB27809B834E1BBEB07 /* MarkGallery.swift in Sources */,
 				DA4F133419BB03A1679C5705 /* Market.swift in Sources */,
+				D8D7CB2CD46DBEB683D0A995 /* MarketCalls.swift in Sources */,
+				8FDCFF6CEAF36FB65977A63B /* MarketCallsView.swift in Sources */,
 				EFF3012957D5F0AA55F69F75 /* MasterFillViews.swift in Sources */,
 				DAF4AEEA7BA448ED95AE88CE /* MasterSets.swift in Sources */,
 				32208ECC539710AD0EA71CAD /* Meets.swift in Sources */,

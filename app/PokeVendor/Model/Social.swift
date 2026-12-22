@@ -17,6 +17,8 @@ enum PostType: String, Codable, CaseIterable, Hashable {
     case storeEvent = "Store event"
     /// A giveaway of one item (docs/58-social-giveaway.md). It posts from its own picker, then runs for days.
     case giveaway = "Giveaway"
+    /// An opinion on the market (Model/MarketCalls.swift). It posts from Market calls, not from the new post sheet.
+    case marketCall = "Market call"
 
     var needsItem: Bool { self == .pullReveal || self == .collectionFlex || self == .forSale || self == .giveaway }
     var needsShow: Bool { self == .showPromo }
@@ -170,6 +172,8 @@ extension GameStore {
         case .sponsored: 0.8
         case .showPromo, .storeEvent: 0.9
         case .stream, .short, .response: 1.0
+        // `value` is the trust in the player's calls, from 0 to about 1.4.
+        case .marketCall: 0.7 + min(1.4, value) * 0.7
         // People want a free item: a bigger prize draws more (docs/58-social-giveaway.md).
         case .giveaway: 1.2 + min(2.0, log10(value + 1) * 0.8)
         }

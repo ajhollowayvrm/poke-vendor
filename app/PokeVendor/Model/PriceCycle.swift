@@ -19,6 +19,8 @@ struct MarketEvent: Codable, Identifiable, Hashable {
         /// Flippers sell hot in-print sealed of a set after a reprint or a correction meets high pressure
         /// (Model/Flippers.swift).
         case flipperDump
+        /// The player's own market call moves its card, product, or set (Model/MarketCalls.swift).
+        case playerCall
     }
 
     /// True when the event moves card prices. The other kinds move sealed prices.
@@ -36,6 +38,10 @@ struct MarketEvent: Codable, Identifiable, Hashable {
     /// A flipper dump: the products it moves (catalog IDs), and the days of the fall before the recovery.
     var products: [String]? = nil
     var fallDays: Int? = nil
+    /// The player's call: the card number and the set of its target, and the call.
+    var num: String? = nil
+    var slug: String? = nil
+    var callID: UUID? = nil
 
     /// A fast move for the first fifth of the event, then a slow fade.
     func factor(day: Int) -> Double {
@@ -178,6 +184,8 @@ enum PriceCycle {
     /// The days in and out of print, by the sets and the day (Model/PrintRuns.swift, `printDays`). `sync` clears it.
     nonisolated(unsafe) static var printDaysCache: [String: (inPrint: Double, outOfPrint: Double)] = [:]
     nonisolated(unsafe) private static var events: [MarketEvent] = []
+    /// The events of the player's own calls. They match one card, one product, or one set, so they stay out of `events`.
+    nonisolated(unsafe) private static var callEvents: [MarketEvent] = []
     nonisolated(unsafe) private static var boosts: Set<String> = []
     /// The print changes of each set, oldest first (Model/PrintRuns.swift).
     nonisolated(unsafe) private(set) static var printChanges: [String: [PrintChange]] = [:]
@@ -242,7 +250,8 @@ enum PriceCycle {
         }
         self.seed = seed
         today = day
-        self.events = events
+        self.events = events.filter { $0.kind != .playerCall }
+        callEvents = events.filter { $0.kind == .playerCall }
         self.boosts = boosts
         self.msrpStepDay = msrpStepDay
         self.winterScales = winterScales
@@ -450,6 +459,12 @@ enum PriceCycle {
         for event in events where event.movesCards && name.contains(event.subject) {
             factor *= event.factor(day: d)
         }
+        if !callEvents.isEmpty {
+            // A set call has no name. A card call has the name, the number, and the set.
+            for event in callEvents where event.slug == slug && slug != nil && (event.subject.isEmpty || (event.subject == name && event.num == num)) {
+                factor *= event.factor(day: d)
+            }
+        }
         if d == today, boosts.contains(name) { factor *= Balance.priceBoostFactor }
         return clamp(factor)
     }
@@ -476,6 +491,7 @@ enum PriceCycle {
             * capDump(jumps: jumps, dump: dump)
             * seasonSealedPrice(day: d)
             * msrpLift(slugs: slugs, id: id, slug: slug, day: d)
+        for event in callEvents where event.slug == nil && event.subject == id { factor *= event.factor(day: d) }
         for event in events {
             switch event.kind {
             case .sealedHype where event.subject == slug: factor *= event.factor(day: d)
@@ -557,7 +573,7 @@ extension GameStore {
         let day = data.day
         data.marketEvents.removeAll { day - $0.startDay >= $0.days }
         var lines: [String] = []
-        if data.marketEvents.filter({ $0.kind != .flipperDump }).count < Balance.marketEventsMax, Double.random(in: 0..<1) < Balance.marketEventChance,
+        if data.marketEvents.filter({ $0.kind != .flipperDump && $0.kind != .playerCall }).count < Balance.marketEventsMax, Double.random(in: 0..<1) < Balance.marketEventChance,
            var event = rollMarketEvent() {
             // The price tracker sees the chatter first: the news comes days before the prices move.
             if hasUpgrade(.priceTracker) {

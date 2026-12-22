@@ -64,7 +64,7 @@ for n, case, st in [
     ("caseSplits", "case .caseSplits", "Rich save with a split invite"), ("supplies", "case .supplies", "Rich save"),
     ("loans", "case .loans", "Rich save"), ("market", "case .market", "Rich save"), ("goals", "case .goals", "Rich save"),
     ("messages", "case .messages", "Rich save with three messages"), ("inbox", "case .inbox", "Rich save with messages, offers, and a listing that ends soon"), ("vending", "case .vending", "Rich save with one machine"),
-    ("shipQueue", "case .shipQueue", "Rich save"), ("callouts", "case .callouts", "Rich save"), ("auctions", "case .auctions", "Rich save"),
+    ("shipQueue", "case .shipQueue", "Rich save"), ("callouts", "case .callouts", "Rich save"), ("marketCalls", "case .marketCalls", "Rich save"), ("auctions", "case .auctions", "Rich save"),
     ("storage", "case .storage", "Rich save"), ("go", "case .go", "Rich save"), ("rentals", "case .rentals", "Rich save"),
     ("car", "case .car", "Rich save with a used car"), ("bank", "case .bank", "Rich save"),
 ]:
@@ -138,6 +138,9 @@ RECIPES = [
     ("Social/ShortsViews.swift", "ending = nil", dict(launch=["-uifx", "series", "-uiroute", "social"], steps=["tap:End series"])),
     ("Social/SocialViews.swift", "$newPost", sheet("newPost")),
     ("Social/SocialViews.swift", "$goLive", sheet("streamSetup")),
+    ("Social/MarketCallsView.swift", "$draft", sheet("makeCall")),
+    ("Social/MarketCallsView.swift", "$searching", sheet("callSearch")),
+    ("Social/MarketCallsView.swift", "$posted", dict(launch=["-uifx", "rich", "-uistate", "calls", "-uiroute", "marketCalls"], steps=["tap:Post a victory lap"], wait=4)),
     ("Social/CalloutViews.swift", "$reply", sheet("calloutReply")),
     ("Rip/UnboxView.swift", "$info", sheet("promoInfo")),
     ("Inventory/DetailViews.swift", "$onlineSheet", sheet("sell")),

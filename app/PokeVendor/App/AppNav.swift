@@ -62,6 +62,8 @@ enum AppRoute: Hashable {
     case car
     /// Checking, bank savings, and the HYSA (Hub/BankView.swift).
     case bank
+    /// The player's market calls (Social/MarketCallsView.swift).
+    case marketCalls
 }
 
 /// The store run cover. The run itself is in the save (`GameData.activeStoreRun`).
@@ -351,6 +353,7 @@ private func destination(_ route: AppRoute) -> some View {
         case .loans: LoansView()
         case .shipQueue: ShipQueueView()
         case .callouts: CalloutsView()
+        case .marketCalls: MarketCallsView()
         case .auctions: AuctionsView()
         case .storage: StorageView()
         case .backRoom: BackRoomView()

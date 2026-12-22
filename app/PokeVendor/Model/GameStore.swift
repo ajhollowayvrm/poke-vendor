@@ -183,6 +183,8 @@ struct GameData: Codable {
     /// The hidden log of shady acts, and the callouts (Model/Callouts.swift).
     var hiddenActs: [HiddenAct] = []
     var callouts = CalloutState()
+    /// The player's market calls, their record, and the calls of other channels (Model/MarketCalls.swift).
+    var marketCalls = MarketCallState()
     /// Auction lots that the player can bid on: eBay and the house catalogs (Model/AuctionBuying.swift).
     var auctionLots: [AuctionLot] = []
     /// The storage unit (Model/Storage.swift).
@@ -351,6 +353,7 @@ extension GameData {
         marketSeed = v(.marketSeed, marketSeed)
         calendarStart = v(.calendarStart, calendarStart)
         marketEvents = v(.marketEvents, marketEvents)
+        marketCalls = v(.marketCalls, marketCalls)
         printChanges = v(.printChanges, printChanges)
         demand = v(.demand, demand)
         goalsReached = v(.goalsReached, goalsReached)
@@ -428,6 +431,9 @@ final class GameStore {
     @ObservationIgnored private var memo: [String: (key: [Int], value: Double)] = [:]
     /// The binder cards by set and by Pokémon, until `data` or the prices change (Model/MasterSets.swift, `binderIndex`).
     @ObservationIgnored var binderIndexCache: BinderIndex?
+
+    /// The topic of the day (Model/MarketCalls.swift), by seed and day.
+    @ObservationIgnored var morningTalkCache: (key: String, talk: MorningTalk?)?
 
     /// A total that prices the whole collection is slow, and the hub and the Inventory read it several times for each
     /// change. This keeps the value until `data` or the price cycle changes.
@@ -1997,6 +2003,7 @@ final class GameStore {
         let boostDay = data.day
         data.priceBoosts = data.priceBoosts.filter { $0.value >= boostDay }
         syncMarket()
+        lines += marketCallsEndDay()
         if data.lateHours > 0 {
             lines.append("You were up until \(GameStore.clock(Balance.dayEnd + data.lateHours)). Start tired, or sleep in.")
         }

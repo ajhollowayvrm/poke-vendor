@@ -108,6 +108,7 @@ final class GameTests {
         timed("keepTags", keepTags)
         timed("gradeFinder", gradeFinder)
         timed("rarityMarks", rarityMarks)
+        timed("marketCalls", marketCalls)
         timed("ballHits", ballHits)
         timed("keepFixes", keepFixes)
         timed("roundCaps", roundCaps)
@@ -4618,6 +4619,75 @@ final class GameTests {
                 check(CardFinish.of(rare).kind == .gallery && CardFinish.of(rare).cover == .whole, "hits: \(rare.name) \(rare.num) has no gallery foil")
             }
         }
+    }
+
+    /// Market calls: the result rule, the record, the pull that does not count, the pump and dump, and the save (docs/74).
+    private func marketCalls() {
+        check(GameStore.callResult(change: 0.06, up: true) == .hit && GameStore.callResult(change: 0.06, up: false) == .miss
+              && GameStore.callResult(change: -0.02, up: true) == .push && GameStore.callResult(change: -0.05, up: false) == .hit, "calls: the result rule")
+        fresh()
+        if !store.hasAccount { store.createAccount("caller") }
+        guard let talk = store.morningTalk else { return check(false, "calls: no morning talk") }
+        check(store.morningTalk == talk, "calls: the morning talk changed on the same day")
+        let print = SetLibrary.set("prismatic-evolutions").prints.filter { ($0.baseMarket ?? 0) >= 20 }[0]
+        let target = CallTarget.card(print, "prismatic-evolutions")
+        store.addTestCard(print)
+        let card = store.data.raw[store.data.raw.count - 1]
+        // With an audience, the call moves its own card and no other card, and the move does not count.
+        store.data.social.followers = 200_000
+        let other = CallTarget.card(SetLibrary.set("prismatic-evolutions").prints.filter { ($0.baseMarket ?? 0) >= 20 && $0.name != print.name }[0], "prismatic-evolutions")
+        check(store.makeCall(target, up: true, days: 14, conviction: .allIn, video: false, disclose: false) != nil, "calls: the call did not post")
+        check(store.callBlock(target) != nil, "calls: a second call on the same card is open")
+        let before = target.price(), otherBefore = other.price()
+        guard let event = store.data.marketEvents.first(where: { $0.kind == .playerCall }) else { return check(false, "calls: no pull with 200,000 followers") }
+        let today = store.data.day
+        let pulled = event.factor(day: today + 3)
+        check(pulled > 1.03, "calls: the pull is \(pulled)")
+        store.data.day = today + 3
+        store.syncMarket()
+        let withPull = target.price(), otherLater = other.price()
+        store.data.marketEvents.removeAll { $0.kind == .playerCall }
+        store.syncMarket()
+        check(withPull > target.price() * 1.02, "calls: the call did not move its card (\(before), \(withPull), \(target.price()))")
+        check(abs(otherLater - other.price()) < 0.011, "calls: the call moved another card (\(otherBefore), \(otherLater), \(other.price()))")
+        store.data.marketEvents.append(event)
+        store.syncMarket()
+        let clean = target.price() / pulled / (store.openCalls.first?.startPrice ?? 1) - 1
+        check(abs(store.callChange(store.openCalls[0]) - clean) < 0.001, "calls: the player's own pull counts")
+        // A sale into an undisclosed call is one hidden act.
+        let acts = store.data.hiddenActs.count
+        store.noteCallSale([UUID()])
+        check(store.data.hiddenActs.count == acts, "calls: an item outside the call is a dump")
+        store.noteCallSale([card.id])
+        store.noteCallSale([card.id])
+        check(store.data.hiddenActs.filter { $0.kind == .pumpAndDump }.count == 1, "calls: the dump did not count once")
+        // The end of a call: the record, the followers, and the answer.
+        for hit in [true, false] {
+            store.data.marketCalls = MarketCallState()
+            let now = target.price()
+            var call = MarketCall(target: target, name: "Test", up: hit, day: store.data.day - 14, days: 14, conviction: .confident, startPrice: now / 1.2)
+            call.disclosed = true
+            store.data.marketCalls.calls = [call]
+            store.data.marketEvents.removeAll()
+            let followers = store.data.social.followers, trust = store.data.social.authenticity
+            _ = store.marketCallsEndDay()
+            let s = store.marketCalls
+            check(s.hits == (hit ? 1 : 0) && s.misses == (hit ? 0 : 1), "calls: the record after a \(hit ? "hit" : "miss") is \(s.hits), \(s.misses)")
+            check((store.data.social.followers > followers) == hit && (store.data.social.authenticity >= trust) == hit, "calls: the reward of a \(hit ? "hit" : "miss")")
+            check(store.callsToAnswer.count == 1 && store.answerCall(call.id) != nil && store.answerCall(call.id) == nil, "calls: the answer does not post once")
+        }
+        // The save keeps the calls, and an older save with no calls loads.
+        if let json = try? JSONEncoder().encode(store.data), let back = try? JSONDecoder().decode(GameData.self, from: json) {
+            check(back.marketCalls == store.data.marketCalls, "calls: the save lost the calls")
+            var old = (try? JSONSerialization.jsonObject(with: json) as? [String: Any]) ?? [:]
+            old["marketCalls"] = nil
+            let cut = (try? JSONSerialization.data(withJSONObject: old)).flatMap { try? JSONDecoder().decode(GameData.self, from: $0) }
+            check(cut?.marketCalls.calls.isEmpty == true && cut?.raw.count == store.data.raw.count, "calls: an older save does not load")
+        } else { check(false, "calls: the save does not encode") }
+        // The three daily calls are the limit.
+        store.data.marketCalls = MarketCallState()
+        let many = SetLibrary.set("surging-sparks").prints.filter { ($0.baseMarket ?? 0) >= 20 }.prefix(4).map { CallTarget.card($0, "surging-sparks") }
+        check(many.map { store.makeCall($0, up: true, days: 28, conviction: .watching, video: false) != nil } == [true, true, true, false], "calls: the daily limit")
     }
 
     /// Every rarity in the set files has a mark, and a rare rarity never plays the plain ex effect (docs/18, Rarity marks).

@@ -45,6 +45,7 @@ extension GameStore {
                                     paidOnDay: paidOnDay))
         creditChallenge(ids, net: net, markets: markets)
         noteAllocationSold(ids, offShelf: offShelf)
+        noteCallSale(ids)
     }
 
     /// A receipt for a trade, so a trade gets the same profit count and money animation as a sale. It only shows: a

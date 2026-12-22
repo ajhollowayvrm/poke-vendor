@@ -44,6 +44,11 @@ extension HubView {
             YearSim(store: store).run()
             return
         }
+        // Balance aid: `-callsim` measures how random market calls end, by target and length (docs/74). It replaces the save.
+        if args.contains("-callsim") {
+            CallSim(store: store).run()
+            return
+        }
         // Balance aid: `-earlysim` measures the early-game systems (Hub/EarlySim.swift). It replaces the save.
         if args.contains("-earlysim") {
             EarlySim(store: store).run()

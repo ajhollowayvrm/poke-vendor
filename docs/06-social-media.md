@@ -211,6 +211,11 @@ same subject within 14 days has low quality. Only the first 3 posts of a day gai
 followers. One post gains a small share of the audience, and a viral post gains
 4 times as much.
 
+## Market calls
+
+The player can call a card, a product, or a set up or down, and build a
+record as an investor. See [74-market-calls.md](74-market-calls.md).
+
 ## The analytics upgrade
 
 Without this upgrade, a post shows its views and the followers it

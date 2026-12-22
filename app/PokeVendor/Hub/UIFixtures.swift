@@ -7,6 +7,7 @@ enum DebugSheet: String, Identifiable {
     case sell, grade, lot, caseOpen, lookInside, consignAuction, consignMany, counter, addWant, stockShelves, placeMachine, restock
     case carBuy, bid, rentalStock, startSeries, pokedex, pokemonSet, coolKeep, newPost, streamSetup, promoInfo
     case calloutReply, consign, camp, bills, mystery, recordEpisode, startMasterSet, stopRule, consignAuctionSealed
+    case makeCall, callSearch
     case startPokemonBinder, startThemeBinder, themeFill, masterFill, recordMasterSet, vehicleBuy, askContact, introduction
     var id: String { rawValue }
 }
@@ -354,6 +355,21 @@ enum UIFixtures {
                 // A rented showcase at the Castle, with the player at the Castle, so End the rental shows.
                 _ = store.travel(to: .store(.castle))
                 _ = store.rent(.showcase(.castle))
+            case "calls":
+                // Open calls, a hit and a miss to answer, and a record.
+                let picks = prints(6, over: 15)
+                let list = [(true, 6, 28, 1.0), (false, 3, 14, 1.12), (true, 14, 14, 0.8), (true, 14, 14, 1.2)]
+                for (p, c) in zip(picks, list) {
+                    let target = CallTarget.card(p, "prismatic-evolutions")
+                    store.data.marketCalls.calls.append(MarketCall(target: target, name: store.callName(target), up: c.0, day: store.day - c.1, days: c.2,
+                                                                   conviction: .confident, startPrice: target.price() / c.3))
+                }
+                for i in Balance.channelNames.indices { for _ in 0..<2 { if let c = store.rollChannelCall(i) { store.data.marketCalls.channelCalls.append(c) } } }
+                _ = store.marketCallsEndDay()
+                store.data.marketCalls.hits = 9
+                store.data.marketCalls.misses = 5
+                store.data.marketCalls.channelHits = [6, 3, 1]
+                store.data.marketCalls.channelMisses = [2, 3, 5]
             case "burnout":
                 // The Analytics meters and the burnout history on the Social screen.
                 store.data.social.analytics = true
@@ -598,6 +614,7 @@ enum UIFixtures {
         case "themeBinder": return [.inventory(.sealed), .themeBinder("TAG TEAM GX")]
         case "shipQueue": return [.shipQueue]
         case "callouts": return [.callouts]
+        case "marketCalls": return [.marketCalls]
         case "auctions": return [.auctions]
         case "storage": return [.storage]
         case "backroom": return [.cardStore, .backRoom]
@@ -681,6 +698,9 @@ extension UIFixtures {
         case .streamSetup: StreamSetupView(plan: nil)
         case .promoInfo:
             if let p = prints(1).first { PromoInfoSheet(info: PromoInfo(print: p, setName: "Prismatic Evolutions")) }
+        case .makeCall:
+            if let p = prints(1, over: 15).first { MakeCallSheet(draft: CallDraft(target: .card(p, "prismatic-evolutions"))) }
+        case .callSearch: CallSearchSheet()
         case .calloutReply: if let c = store.data.callouts.open.first { CalloutReplySheet(calloutID: c.id) }
         case .consign: ConsignSheet(shop: .castle)
         case .camp: if let h = haul { CampView(haul: h) }

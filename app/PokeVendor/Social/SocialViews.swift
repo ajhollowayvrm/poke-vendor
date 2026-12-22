@@ -33,6 +33,12 @@ struct SocialHubView: View {
                         .buttonStyle(.borderedTap)
                         .controlSize(.large)
                     }
+                    ZoomLink(to: .marketCalls) {
+                        ChevronRow(icon: "chart.line.uptrend.xyaxis", title: "Market calls",
+                                   detail: "\(store.callRank) ·\u{00A0}\(store.openCalls.count) open\(store.callsToAnswer.isEmpty ? "" : " ·\u{00A0}\(store.callsToAnswer.count) finished to answer")",
+                                   accent: !store.callsToAnswer.isEmpty)
+                    }
+                    .buttonStyle(RowPressStyle())
                     if let g = store.giveaway { GiveawayCard(giveaway: g) }
                     ShortsSection()
                     if !store.data.callouts.open.isEmpty || !store.activeRecords.isEmpty { CalloutsSection() }
@@ -447,7 +453,7 @@ struct GiveawayCard: View {
 
 /// The result of a new post: the views and the follower change count up from 0 with ticks. A viral post ends with the
 /// celebrate haptic and a pop of its line. Another post ends with a success tap.
-private struct PostedResult: View {
+struct PostedResult: View {
     let post: SocialPost
     @State private var views = 0.0
     @State private var followers = 0.0
