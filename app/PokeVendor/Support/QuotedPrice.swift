@@ -43,7 +43,10 @@ extension OwnedCard {
     var quoteSpread: Double {
         guard Balance.quotesOn else { return 0 }
         return Quotes.withErrors(known: errorKnown) {
-            guard let grade else { return print.quoteSpread(wear: condition.wear) }
+            guard let grade else {
+                if copyError != nil { return Quotes.shown(Balance.quoteSpreadError, key: print.quoteKey) }
+                return print.quoteSpread(wear: condition.wear)
+            }
             let key = grade.blackLabel ? "bgs10" : grade.pristine ? "cgc10" : grade.priceKey
             let shown = Quotes.seenPrint(print)
             let spread = (shown.graded[key] ?? nil) == nil ? Balance.quoteSpreadSlabEstimated : Quotes.spread(of: shown, graded: key)
@@ -245,8 +248,15 @@ extension Visitor {
 
 extension RipCard {
     /// The quote of the card in its condition. An Energy has no price.
-    var seen: Double { print.map { Quotes.price(of: $0, wear: condition.wear) } ?? 0 }
-    var quoteSpread: Double { print?.quoteSpread(wear: condition.wear) ?? 0 }
+    var seen: Double {
+        let normal = print.map { Quotes.price(of: $0, wear: condition.wear) } ?? 0
+        return copyError?.price(normal) ?? normal
+    }
+    var quoteSpread: Double {
+        guard let print else { return 0 }
+        if copyError != nil, Balance.quotesOn { return Quotes.shown(Balance.quoteSpreadError, key: print.quoteKey) }
+        return print.quoteSpread(wear: condition.wear)
+    }
     var seenText: String { quoteText(seen, spread: quoteSpread) }
 }
 

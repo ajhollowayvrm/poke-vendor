@@ -24,7 +24,20 @@ extension Wear {
 
 extension OwnedCard {
     /// What a raw copy sells for in a condition. A graded card has no condition price.
-    func market(as wear: Wear) -> Double { rawMarket * wear.valueFactor }
+    /// A factory error on this copy changes the price (Model/CopyErrors.swift).
+    func market(as wear: Wear) -> Double {
+        let normal = rawMarket * wear.valueFactor
+        return copyError?.price(normal) ?? normal
+    }
+
+    /// The lowest TCGplayer listing for this copy. An error copy has no equal listing, so it uses its own price.
+    @MainActor
+    func tcgLowest(wear: Wear, seen: Bool = false) -> Double {
+        scoped {
+            let normal = GameStore.tcgLowest(for: $0, wear: wear, seen: seen)
+            return copyError?.price(normal) ?? normal
+        }
+    }
 
     /// The condition of a raw card in a listing. A listing with no chosen condition uses the true condition.
     func listedWear(in listing: Listing) -> Wear { listing.listedWear ?? condition.wear }

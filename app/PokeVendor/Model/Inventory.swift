@@ -694,12 +694,14 @@ struct OwnedCard: Codable, Identifiable, Hashable {
     /// The grading fee of the order that holds this card, for its part. It goes into `paid` when the card comes back
     /// (docs/71-financial-audit.md, B3). Optional, so old saves still load.
     var gradeFee: Double?
+    /// A factory error on this copy (Model/CopyErrors.swift). Optional, so old saves still load.
+    var copyError: CopyError?
 
     /// The save key of `pc` stays "keep", so old saves still load.
     enum CodingKeys: String, CodingKey {
         case id, print, setSlug, acquired, paid, ripID, pc = "keep", condition, grade, status, acquiredDay, fake, fakeKnown
         case verified, onlineListing, shelfFactor, masterSet, dexBinder, themeBinder, showcase, showcasePrice, fromStore, missingDay, sleeved, holder, trail, startMarket, startDay
-        case savedFor, savedWant, savedUntil, pulled, gradeFee
+        case savedFor, savedWant, savedUntil, pulled, gradeFee, copyError
     }
 
     /// A card from a pack: an old pull with no cost, or a new pull with a cost share.

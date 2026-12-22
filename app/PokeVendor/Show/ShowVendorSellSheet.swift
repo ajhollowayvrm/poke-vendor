@@ -36,6 +36,10 @@ struct VendorSellSheet: View {
                                     VStack(alignment: .trailing, spacing: 2) {
                                         Text(money(session.sellValue(item) * rate)).font(.subheadline.monospaced())
                                         Text("dealer \(money(session.sellValue(item)))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
+                                        if session.carried.contains(item.id), let paid = item.paid {
+                                            Text("paid \(money(paid))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
+                                        }
+                                        if vendor.kind.isSpecialty(item) { Tag(text: "SPECIALTY", color: Theme.green) }
                                     }
                                 }
                             }

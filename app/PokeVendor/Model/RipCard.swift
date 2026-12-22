@@ -74,21 +74,27 @@ struct RipCard: Identifiable, Hashable, Codable {
     var condition = Condition.packFresh()
     /// The slot map slot that the card came from. Nil for an Energy and for a special pack of fixed cards.
     var slot: String?
+    /// A factory error on this copy, from a box with the factory error batch (Model/CopyErrors.swift).
+    var copyError: CopyError?
 
     var name: String { print?.name ?? "Basic \(energy?.rawValue ?? "") Energy" }
-    var market: Double { (print?.market ?? 0) * condition.wear.valueFactor }
+    var market: Double {
+        let normal = (print?.market ?? 0) * condition.wear.valueFactor
+        return copyError?.price(normal) ?? normal
+    }
     var imageURL: URL? { print?.image.flatMap(URL.init(string:)) }
     var foil: Foil { print.map { Foil(variant: $0.variant) } ?? .none }
 
     var subtitle: String {
         guard let print else { return "Basic Energy" }
-        return "\(print.listLine()) · \(print.num)"
+        return (copyError.map { "\($0.label.uppercased()) · " } ?? "") + "\(print.listLine()) · \(print.num)"
     }
 
     /// A hit is rare or higher, worth $1 or more, a Poké Ball or Master Ball reverse of Prismatic Evolutions, Black Bolt,
     /// or White Flare, or a full art at any price (docs/18-ripping.md, What counts as a hit).
     var isHit: Bool {
         guard let print else { return false }
+        if copyError != nil { return true }
         return !["Common", "Uncommon"].contains(print.rarity) || market >= 1 || print.isBallHit || print.isFullArtCard
     }
 
@@ -132,6 +138,7 @@ struct RipCard: Identifiable, Hashable, Codable {
     /// The words on the hit banner.
     var hitLabel: String {
         guard let print else { return "" }
+        if let copyError { return copyError.label.uppercased() }
         if print.variant.contains("Master Ball") { return "MASTER BALL" }
         if print.variant.contains("Poké Ball") { return "POKÉ BALL" }
         return print.rarityName.uppercased()

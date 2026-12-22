@@ -246,6 +246,11 @@ struct CardDetailView: View {
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(Theme.green)
                         }
+                        if let error = card.copyError {
+                            Label("\(error.label) ·\u{00A0}\(error.detail)", systemImage: "exclamationmark.magnifyingglass")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(Theme.green)
+                        }
                         if let g = card.grade {
                             Text(g.label).font(.headline).foregroundStyle(Theme.cyan)
                         }

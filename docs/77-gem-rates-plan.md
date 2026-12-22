@@ -1,6 +1,6 @@
 # 77. Plan: realistic gem rates
 
-Status (2026-12-22): phases 1 to 5, 7, and 8 are built. Phase 6 (error copies) is open. These points changed during the build:
+Status (2026-12-22): all phases are built. These points changed during the build:
 
 - The source is GemRate, not PriceCharting. PriceCharting refused requests after 62 and 22 pages. One GemRate page has a full set, with PSA, BGS, and CGC counts. 123 of the 142 set files have a page, and 99.9% of their prints have a row.
 - Every print gets a rate, so the PSA 10 price limit is not necessary.
@@ -87,6 +87,29 @@ First values, all estimates to tune:
 | Factory error | 1% | Few 10s, and about 1 pack in 6 has an error copy |
 
 An error copy is a miscut, a crimp, or an ink error on one copy of a card. This is new. The 28 error prints in `errors.json` are known errors of specific cards, and they keep their pull shares. An error copy needs an Optional field on `OwnedCard`, a label, and a price rule. Phase 6 must find real sales for the price rule first.
+
+### Error copies: price rule (AJ approved it on 2026-12-22)
+
+The research of 2026-12-22 found almost no recorded sales. Most sources give asking prices or guesses.
+
+- Real sales in our own data: 22 known error prints in `errors.json` with a real premium sell for 1.37 to 5.17 times the normal print. The median is 1.67 times.
+- Single sales in search results: a modern common with a crimp sold for GBP 0.99, and a played 1999 Dragonite promo with a double crimp and a miscut sold for $450. I did not open these listings.
+- A price guide gives $5 to $20 for most crimped cards. It shows no sales.
+- Collectors on Elite Fourum say that miscuts sell for more than crimps, and that the error label of a grader adds little.
+- eBay does not permit automated searches of sold listings, and PriceCharting refuses them.
+
+| Error | Price of a raw copy | $0.10 card | $5 card | $100 card |
+|---|---|---|---|---|
+| Crimp | 1.1 x normal + $5 | $5 | $11 | $115 |
+| Ink error | 1.3 x normal + $8 | $8 | $15 | $138 |
+| Miscut | 1.67 x normal + $20 | $20 | $28 | $187 |
+
+- The game marks each of these prices as an estimate.
+- An error copy in a slab gets no premium, because there is no price data for it.
+- The code is `Model/CopyErrors.swift`. About 1 pack in 6 of a factory error box has one: 50% crimps, 30% ink errors, 20% miscuts.
+- An error copy is always a hit, and it never goes to the bulk. The player sees the error at once.
+- The error limits the grade: the surface of a crimp or an ink error is 7.5 at most, and a miscut has a front cut of 85/15 or worse. None of them gets a PSA 10.
+- Only the 1.67 comes from real sales. The other numbers are estimates.
 
 ## Not in this plan
 

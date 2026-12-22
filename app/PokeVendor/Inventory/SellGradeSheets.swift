@@ -95,7 +95,8 @@ struct SellSheet: View {
     private func reference(_ line: Line) -> Double {
         guard line.isRaw, let card = store.card(line.id) else { return line.reference }
         let wear = wear(line)
-        return lineChannel(line) == .tcgplayer ? card.scoped { GameStore.tcgLowest(for: $0, wear: wear, seen: true) } : card.scoped { Quotes.price(of: $0, wear: wear) }
+        return lineChannel(line) == .tcgplayer ? card.tcgLowest(wear: wear, seen: true)
+            : card.scoped { card.copyError?.price(Quotes.price(of: $0, wear: wear)) ?? Quotes.price(of: $0, wear: wear) }
     }
 
     /// The condition that a raw stack lists at.

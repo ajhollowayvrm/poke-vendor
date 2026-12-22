@@ -11,11 +11,23 @@ struct PackBuilder {
     var batch: PrintBatch?
 
     struct Pack {
-        let cards: [RipCard]
+        var cards: [RipCard]
         let special: SpecialPack?
     }
 
     func build() -> Pack {
+        var pack = buildCards()
+        // A pack of a factory error box can have one error copy.
+        if batch == .factoryError, Double.random(in: 0..<1) < Balance.copyErrorChance,
+           let i = pack.cards.indices.filter({ pack.cards[$0].print != nil }).randomElement() {
+            let error = CopyError.random()
+            pack.cards[i].copyError = error
+            pack.cards[i].condition = error.applied(to: pack.cards[i].condition)
+        }
+        return pack
+    }
+
+    private func buildCards() -> Pack {
         let special = pickSpecial()
         if let special, let ids = special.cards, let order = cardSet.order {
             return Pack(cards: fullPack(ids, order: order), special: special)

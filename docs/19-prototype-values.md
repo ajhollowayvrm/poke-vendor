@@ -878,8 +878,9 @@ entries are estimates: Magikarp reverse holo ×1.0, Phanpy normal ×5, Phanpy re
 (`upgradeCosts`). A dealer prices an error print at its own price. Naive sellers (collector, garage sale, estate sale, thrift,
 antique mall, pawn shop, lot, private seller online) price it as the normal print.
 
-Selling to vendors (Model/Shows.swift, Model/Vendors.swift): the top rate is the trade rate minus 15 points
-(`sellRateGap`), plus a stable roll of -5 to +5 points for each vendor (`sellRollPoints`), plus the recurring-vendor bonus.
+Selling to vendors (Model/Shows.swift, Model/Vendors.swift): the top rate is the trade rate minus 10 points
+(`sellRateGap`), plus a stable roll of -5 to +5 points for each vendor (`sellRollPoints`), plus the recurring-vendor bonus,
+at most 90% (`sellTopMax`). The trade rate is higher for the specialty of the vendor (`isSpecialty`, docs/20-card-shows.md).
 The player offers 50% to 100% of the dealer quote in steps of 5 (`sellMinPercent`, `sellMaxPercent`, `sellStepPercent`).
 A vendor hears 2 offers each show day (`sellOffersPerDay`). The cash limit is $1,500 at a vintage dealer, $1,000 at a modern
 dealer, $400 at a game shop booth, and $1,200 at a sealed dealer (`sellCashCap`, the same as `tradeCashCap`). A sale takes 10 minutes (`sellMinutes`).

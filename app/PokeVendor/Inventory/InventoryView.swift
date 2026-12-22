@@ -1712,6 +1712,7 @@ struct CardRow: View {
                     if card.grade == nil, !size.isAccessibilitySize, !card.print.variantShort.isEmpty {
                         Text(card.print.variantShort).font(.caption2).foregroundStyle(Theme.muted).lineLimit(1)
                     }
+                    if let error = card.copyError { Tag(text: error.label.uppercased(), color: Theme.green) }
                     Spacer(minLength: 0)
                     CountBadge(count: count)
                 }

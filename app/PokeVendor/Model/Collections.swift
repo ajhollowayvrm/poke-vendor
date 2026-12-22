@@ -801,6 +801,8 @@ extension ShowSession {
 
     private func buyCollection(_ v: Visitor, picked: Set<UUID>?, price: Double, credit: Bool, pushed: Bool) {
         guard let lot = v.collection else { return }
+        let owned = ownedIDs()
+        defer { carry(since: owned) }
         let creditAmount = credit ? store.storeCreditOffer(cash: price) : nil
         store.receiveCollection(lot, pieces: picked, price: price, payment: creditAmount.map { .credit($0) } ?? .cash,
                                 from: v.name, at: venue.name)
@@ -822,6 +824,8 @@ extension ShowSession {
     func tradeForCollection(_ give: Set<UUID>, picked: Set<UUID>?, cash: Double = 0) {
         let known = keepMark()
         defer { keepApply(known) }
+        let owned = ownedIDs()
+        defer { carry(since: owned) }
         guard var v = current, let lot = v.collection else { return }
         let items = table.filter { give.contains($0.id) && !store.isChallengeItem($0.id) }
         guard !items.isEmpty else { return }

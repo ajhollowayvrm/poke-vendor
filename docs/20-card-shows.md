@@ -267,9 +267,11 @@ vendor.
 
 - The vendor values their own items at the sticker price.
 - The vendor values the player's items at market times the trade rate.
-  The rate is 75% (85% for vintage and older sets) at a vintage dealer,
-  80% at a modern dealer, 75% (85% for sealed) at a game shop booth,
-  and 85% at a collector. A recurring vendor adds the same bonus that
+  A specialist pays more for its specialty (AJ, 2026-12-22). The rate is
+  92% for vintage and older sets at a vintage dealer, and 70% for the rest.
+  It is 90% for modern sets at a modern dealer, and 70% for the rest. It is
+  92% for sealed at a sealed dealer, 85% for sealed at a game shop booth, and
+  75% for cards there. A collector gives 85%. A recurring vendor adds the same bonus that
   they give on prices.
 - The difference is cash. When the vendor's side is worth more, the
   player pays the difference. When the player's side is worth more, the
@@ -304,12 +306,20 @@ quote of each item, the total at the chosen price, and the cash limit of the
 vendor. It uses `Quotes.dealerQuote`, as the vendor does (see
 [55-quotes.md](55-quotes.md)), so the numbers on the screen match the money.
 
-- **The top rate** of the vendor is hidden. It is the trade rate minus 15
+- **The top rate** of the vendor is hidden. It is the trade rate minus 10
   points, plus a stable roll of -5 to +5 points for each vendor, plus the
-  bonus of a recurring vendor. The trade rate is in the table of
-  [Trading with vendors](#trading-with-vendors). The top rate is 60% (70% for
-  vintage and older sets) at a vintage dealer, 65% at a modern dealer, 60%
-  (70% for sealed) at a game shop booth, and 70% at a sealed dealer.
+  bonus of a recurring vendor. It is never over 90%. The trade rate is in the table of
+  [Trading with vendors](#trading-with-vendors). Before the roll and the bonus, the top
+  rate is 82% for vintage and older sets at a vintage dealer (60% for the
+  rest), 80% for modern sets at a modern dealer (60% for the rest), 75% for
+  sealed at a game shop booth (65% for cards), and 82% at a sealed dealer.
+- **The specialty shows** on the floor list ("Pays most for older sets"), at the table, and as a SPECIALTY tag on the sell sheet.
+- **From one table to the next** (AJ, 2026-12-22). What the player buys,
+  trades for, or picks up at the show is in hand at once. The next vendor can
+  buy it or take it in a trade. So the player can buy from a collector who
+  clears out and sell to a specialist for more. The sell sheet shows what the
+  player paid. A vendor does not buy back an item from their own table. A new
+  item does not go on the player's own table by itself.
 - **At or under the top rate,** the vendor pays the asked total in cash.
 - **Over the top rate,** the vendor counters once, at the top rate. The player
   accepts, or walks away.

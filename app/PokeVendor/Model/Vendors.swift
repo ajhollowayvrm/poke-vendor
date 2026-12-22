@@ -74,12 +74,33 @@ enum VendorKind: CaseIterable, Hashable, Codable {
     /// The share of market that the vendor credits for a player item in a trade.
     func tradeRate(for item: ShowItem) -> Double {
         switch self {
-        case .vintageDealer: item.isVintage ? 0.85 : 0.75
-        case .modernDealer: 0.80
-        case .gameShop: item.kind == .sealed ? 0.85 : 0.75
+        case .vintageDealer: isSpecialty(item) ? 0.92 : 0.70
+        case .modernDealer: isSpecialty(item) ? 0.90 : 0.70
+        case .gameShop: isSpecialty(item) ? 0.85 : 0.75
         case .collector: 0.85
-        case .sealedDealer: item.kind == .sealed ? 0.85 : 0.6
+        case .sealedDealer: isSpecialty(item) ? 0.92 : 0.6
         case .mysteryPacks, .garageSale, .estateSale: 0
+        }
+    }
+
+    /// True when the item is what this vendor specializes in. A specialist has the buyers for it and pays more. For other
+    /// items, the vendor pays less, because they take a risk (AJ, 2026-12-22).
+    func isSpecialty(_ item: ShowItem) -> Bool {
+        switch self {
+        case .vintageDealer: item.isVintage
+        case .modernDealer: !item.isVintage
+        case .gameShop, .sealedDealer: item.kind == .sealed
+        case .collector, .mysteryPacks, .garageSale, .estateSale: false
+        }
+    }
+
+    /// What the vendor pays the most for. Nil when the vendor has no specialty or does not buy.
+    var paysMostFor: String? {
+        switch self {
+        case .vintageDealer: "older sets"
+        case .modernDealer: "modern sets"
+        case .gameShop, .sealedDealer: "sealed product"
+        case .collector, .mysteryPacks, .garageSale, .estateSale: nil
         }
     }
 

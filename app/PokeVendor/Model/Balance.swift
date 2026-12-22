@@ -72,7 +72,9 @@ enum Balance {
     /// "Ask for a better rate" adds this to the trade rate when the vendor says yes.
     static let tradeRateAskBonus = 0.05
     /// Selling to a vendor for cash (docs/20-card-shows.md, Selling to vendors). The top rate is the trade rate minus this gap.
-    static let sellRateGap = 0.15
+    static let sellRateGap = 0.10
+    /// The highest top rate, also for a vendor who knows the player well. The vendor must make money on the item.
+    static let sellTopMax = 0.90
     /// The stable roll of each vendor on the top rate, in points: from minus this to plus this.
     static let sellRollPoints = 5
     /// The offer, as a share of the dealer quote, goes from 50% to 100% in steps of 5 points.

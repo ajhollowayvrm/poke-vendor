@@ -95,6 +95,9 @@ private struct FloorList: View {
                                     Text(vendor.name).font(.subheadline.weight(.semibold))
                                     Text(vendor.kind.label).font(.caption).foregroundStyle(Theme.muted)
                                     Text(vendor.tags).font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted).lineLimit(1)
+                                    if let best = vendor.kind.paysMostFor {
+                                        Text("Pays most for \(best)").font(.caption2.weight(.semibold)).foregroundStyle(Theme.green).lineLimit(1)
+                                    }
                                 }
                                 Spacer()
                                 if let id = vendor.contactID {

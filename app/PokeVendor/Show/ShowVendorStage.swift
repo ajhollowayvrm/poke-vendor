@@ -81,6 +81,10 @@ struct VendorStage: View {
                         }
                         .buttonStyle(.borderedTap)
                         .controlSize(.large)
+                        if let best = vendor.kind.paysMostFor {
+                            Text("Pays most for \(best). You can sell what you just got at another table.")
+                                .font(.caption).foregroundStyle(Theme.muted)
+                        }
                     }
                     if let id = vendor.contactID {
                         HStack(spacing: 6) {
@@ -175,6 +179,13 @@ struct VendorStage: View {
             #if DEBUG
             // Screenshot aid: `tradesheet` opens the trade sheet.
             if ProcessInfo.processInfo.arguments.contains("tradesheet"), vendor.kind.trades { trading = true }
+            // Screenshot aid: `sellsheet` buys a cheap item at another table, then opens the sell sheet.
+            if ProcessInfo.processInfo.arguments.contains("sellsheet"), vendor.kind.buysForCash {
+                if session.carried.isEmpty,
+                   let other = session.vendors.first(where: { $0.id != vendor.id && $0.items.contains { $0.price < 60 } }),
+                   let item = other.items.first(where: { $0.price < 60 && $0.price > 8 }) { session.buy(item, from: other) }
+                selling = true
+            }
             #endif
         }
     }

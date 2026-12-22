@@ -254,6 +254,8 @@ includes the batches, so they do not change the average rate.
 | Factory error | 1% | Quality -1.5, cut 1.6 times as wide |
 
 The shares and the effects are estimates. The game shows no message.
+Only a factory error box has error copies (miscuts, crimps, and ink
+errors). See [77-gem-rates-plan.md](77-gem-rates-plan.md).
 
 ## Slabs on screen
 

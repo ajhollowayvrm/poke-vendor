@@ -935,7 +935,7 @@ final class GameStore {
     }
 
     func moveToBulk(_ ids: Set<UUID>) {
-        var cards = data.raw.filter { ids.contains($0.id) && $0.status == nil && !$0.setAside && !$0.isKnownFake }
+        var cards = data.raw.filter { ids.contains($0.id) && $0.status == nil && !$0.setAside && !$0.isKnownFake && $0.copyError == nil }
         guard !cards.isEmpty else { return }
         // A holder or a sleeve goes back to the supplies. A bulk card has no protection (docs/56-card-protection.md).
         for i in cards.indices { releaseProtection(&cards[i]) }
@@ -961,7 +961,7 @@ final class GameStore {
     /// online listing, not set aside, and not a known fake (AJ, 2026-12-15).
     func canBulkFromStore(_ ids: Set<UUID>) -> Bool {
         !ids.isEmpty && ids.allSatisfy { id in
-            guard let c = data.raw.first(where: { $0.id == id }), !c.setAside, !c.isKnownFake, c.onlineListing == nil,
+            guard let c = data.raw.first(where: { $0.id == id }), !c.setAside, !c.isKnownFake, c.copyError == nil, c.onlineListing == nil,
                   !c.inShowcase else { return false }
             return c.status == nil || Self.isInStore(c.status) || c.status == .stockroom
         }
@@ -994,7 +994,7 @@ final class GameStore {
     /// pick the better copy to grade.
     func stackKey(_ c: OwnedCard) -> String {
         let looks = c.grade == nil ? "|\(c.condition.wear.short)|\(cutKey(c.condition.cut))" : ""
-        return "\(c.setSlug)|\(c.print.num)|\(c.print.variant)|\(c.grade?.label ?? "")|\(c.pc)|\(c.inMasterSet)|\(c.inShowcase)|\(c.status?.tag ?? "")|\(c.isPulled)" + looks
+        return "\(c.setSlug)|\(c.print.num)|\(c.print.variant)|\(c.grade?.label ?? "")|\(c.pc)|\(c.inMasterSet)|\(c.inShowcase)|\(c.status?.tag ?? "")|\(c.isPulled)|\(c.copyError?.rawValue ?? "")" + looks
     }
 
     private func cutKey(_ cut: Cut) -> String {
@@ -1346,8 +1346,10 @@ final class GameStore {
             guard let print = card.print else { continue }
             if card.isHit {
                 // The card keeps the ID of the rip card, so the rip summary can protect it (docs/56-card-protection.md).
-                pulls.append(OwnedCard(id: card.id, print: print, setSlug: setSlug, acquired: .now, paid: nil, ripID: ripID,
-                                       condition: card.condition, acquiredDay: data.day))
+                var pull = OwnedCard(id: card.id, print: print, setSlug: setSlug, acquired: .now, paid: nil, ripID: ripID,
+                                     condition: card.condition, acquiredDay: data.day)
+                pull.copyError = card.copyError
+                pulls.append(pull)
             } else {
                 bulk.append(print)
             }
@@ -2237,7 +2239,7 @@ final class GameStore {
                 }
             case .listed(var listing):
                 // The repricer follows the lowest TCGplayer listing for the condition.
-                if reprice(&listing, lowest: Self.tcgLowest(for: card.print, wear: card.listedWear(in: listing))) { card.status = .listed(listing) }
+                if reprice(&listing, lowest: card.tcgLowest(wear: card.listedWear(in: listing))) { card.status = .listed(listing) }
                 if let sale = rollSale(listing, card: card) {
                     lines.append(completeSale(name: card.print.name, listing: listing, price: sale, sealed: false, paid: card.paid,
                                               fake: card.fake, known: card.isKnownFake, card: card,
@@ -2342,7 +2344,7 @@ final class GameStore {
 
     func rollSale(_ listing: Listing, card: OwnedCard) -> Double? {
         if listing.channel == .tcgplayer {
-            let lowest = card.grade == nil ? Self.tcgLowest(for: card.print, wear: card.listedWear(in: listing)) : Self.tcgLowest(for: card.print)
+            let lowest = card.grade == nil ? card.tcgLowest(wear: card.listedWear(in: listing)) : Self.tcgLowest(for: card.print)
             let chance = listing.price <= lowest ? 0.30 : 0.30 * exp(-(listing.price / lowest - 1) * 35)
             let demand = channelDemand(listing.channel) * itemDemand(card.print.name) * PriceCycle.seasonDemand(sealed: false)
             return Double.random(in: 0..<1) < chance * reachSaleFactor * demand * sellerLevel(.tcgplayer).sellFactor ? listing.price : nil

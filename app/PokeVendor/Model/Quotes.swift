@@ -308,7 +308,10 @@ extension OwnedCard {
 
     private var quotedRealPrice: Double {
         let print = Quotes.seenPrint(self.print)
-        guard let grade else { return Quotes.price(of: print, wear: condition.wear) }
+        guard let grade else {
+            let normal = Quotes.price(of: print, wear: condition.wear)
+            return copyError?.price(normal) ?? normal
+        }
         if Quotes.isRevealed(self.print, shown: print) {
             var shown = self
             shown.print = print
@@ -338,7 +341,7 @@ extension OwnedCard {
     var seenEstimated: Bool {
         Quotes.withErrors(known: errorKnown) {
             let print = Quotes.seenPrint(self.print)
-            guard let grade else { return print.marketEstimated == true }
+            guard let grade else { return print.marketEstimated == true || copyError != nil }
             return print.isGradedEstimated(grade.priceKey)
         }
     }

@@ -108,6 +108,8 @@ final class GameTests {
         timed("keepTags", keepTags)
         timed("gradeFinder", gradeFinder)
         timed("gemRates", gemRates)
+        timed("copyErrors", copyErrors)
+        timed("tableToTable", tableToTable)
         timed("rarityMarks", rarityMarks)
         timed("marketCalls", marketCalls)
         timed("dailyScenes", dailyScenes)
@@ -4881,6 +4883,98 @@ final class GameTests {
         if let first = boxes.first, let data = try? JSONEncoder().encode(first), let back = try? JSONDecoder().decode(SealedItem.self, from: data) {
             check(back.batchKey == box.id, "gem rates: a save lost the batch of a box")
         } else { check(false, "gem rates: the box did not encode") }
+    }
+
+    /// Factory errors on one copy (docs/77-gem-rates-plan.md, Error copies).
+    private func copyErrors() {
+        fresh()
+        check(abs(CopyError.allCases.reduce(0) { $0 + $1.share } - 1) < 0.0001, "copy errors: the shares do not add up to 1")
+        check(abs(CopyError.crimp.price(5) - 10.5) < 0.001 && abs(CopyError.ink.price(5) - 14.5) < 0.001 && abs(CopyError.miscut.price(5) - 28.35) < 0.001,
+              "copy errors: the price rule is wrong")
+        // Only a factory error box has error copies, in about 1 pack of 6.
+        let set = SetLibrary.set("surging-sparks")
+        func errors(_ batch: PrintBatch, packs: Int) -> [RipCard] {
+            (0..<packs).flatMap { _ in PackBuilder(cardSet: set, batch: batch).build().cards }.filter { $0.copyError != nil }
+        }
+        check(errors(.normal, packs: 300).isEmpty && errors(.offCenter, packs: 300).isEmpty, "copy errors: a box with no factory error has one")
+        let found = errors(.factoryError, packs: 1200)
+        check((140...260).contains(found.count), "copy errors: \(found.count) of 1200 packs had an error copy, not about 200")
+        check(found.allSatisfy(\.isHit), "copy errors: an error copy went to the bulk")
+        for card in found {
+            let best = (0..<20).map { _ in GameStore.gradeResult(card.condition, company: .psa).grade }.max() ?? 0
+            check(best < 10, "copy errors: a \(card.copyError?.label ?? "") card got a PSA 10")
+        }
+        // The premium counts on a raw copy only. The quote follows it, a save keeps it, and it never goes to the bulk.
+        guard let pull = found.first(where: { $0.condition.wear == .nearMint }), let print = pull.print, let error = pull.copyError else {
+            return check(false, "copy errors: no clean error copy")
+        }
+        var card = OwnedCard(print: print, setSlug: "surging-sparks", acquired: .now, paid: nil, ripID: nil, condition: pull.condition, acquiredDay: store.day)
+        let plain = card.realMarket
+        card.copyError = error
+        check(abs(card.realMarket - error.price(plain)) < 0.01 && abs(pull.market - card.realMarket) < 0.01, "copy errors: the market has no premium")
+        check(card.seenRealPrice > plain && card.quoteSpread > 0 && card.seenEstimated, "copy errors: the quote is not a marked estimate with the premium")
+        var slab = card
+        slab.grade = SlabGrade(company: .psa, grade: 7)
+        var normal = slab
+        normal.copyError = nil
+        check(slab.realMarket == normal.realMarket, "copy errors: a slab got the premium")
+        store.data.raw.append(card)
+        store.moveToBulk([card.id])
+        check(store.data.raw.contains { $0.id == card.id }, "copy errors: an error copy moved to the bulk")
+        if let data = try? JSONEncoder().encode(card), let back = try? JSONDecoder().decode(OwnedCard.self, from: data) {
+            check(back.copyError == error, "copy errors: a save lost the error")
+        } else { check(false, "copy errors: the card did not encode") }
+    }
+
+    /// Buy at one table and sell at the next (docs/20-card-shows.md, Selling to vendors), and the specialty rates.
+    private func tableToTable() {
+        fresh()
+        guard let old = SetLibrary.set("base-set").prints.first(where: { ($0.market ?? 0) >= 40 && ($0.market ?? 0) <= 150 }),
+              let new = SetLibrary.set("prismatic-evolutions").prints.first(where: { ($0.market ?? 0) >= 40 && ($0.market ?? 0) <= 150 }) else {
+            return check(false, "table to table: no cards")
+        }
+        let clean = Condition(cut: Cut(frontLR: 50, frontTB: 50, backLR: 50, backTB: 50), corners: 10, edges: 10, surface: 10)
+        func offer(_ p: CardPrint, _ slug: String, _ share: Double) -> VendorItem {
+            VendorItem(goods: .single(p, slug: slug, condition: clean), price: ((p.market ?? 0) * share).rounded(), market: p.market)
+        }
+        let seller = Vendor(name: "Clearing out", kind: .collector, items: [offer(old, "base-set", 0.5), offer(new, "prismatic-evolutions", 0.5)])
+        let modern = Vendor(name: "Modern", kind: .modernDealer, items: [offer(new, "prismatic-evolutions", 0.5)])
+        let vintage = Vendor(name: "Vintage", kind: .vintageDealer, items: [])
+        let sealed = Vendor(name: "Sealed", kind: .sealedDealer, items: [])
+        // A card show with a packed bag: the rule that hid the new items.
+        let venue = Venue(kind: .show, name: "Test show", open: 10, close: 16, hours: 6, visitorsMean: 4, hasFloor: true, hasTable: false)
+        let session = ShowSession(venue: venue, store: store, vendors: [seller, modern, vintage, sealed], regulars: [])
+        store.addTestCash(2000)
+        session.walkFloor()
+        func buy(_ item: VendorItem, _ from: Vendor) -> ShowItem? {
+            let before = Set(store.data.raw.map(\.id))
+            session.buy(item, from: from)
+            return session.tradeStock.first { !before.contains($0.id) }
+        }
+        guard let oldItem = buy(seller.items[0], seller), let newItem = buy(seller.items[1], seller), let ownItem = buy(modern.items[0], modern) else {
+            return check(false, "table to table: a bought card is not in hand for the next table")
+        }
+        // The specialist pays more, both ways.
+        check(vintage.kind.tradeRate(for: oldItem) > modern.kind.tradeRate(for: oldItem) && modern.kind.tradeRate(for: newItem) > vintage.kind.tradeRate(for: newItem),
+              "table to table: a specialist does not pay more for its specialty")
+        check(session.sellTopRate(oldItem, at: vintage) >= 0.77 - 0.001 && session.sellTopRate(oldItem, at: vintage) <= Balance.sellTopMax + 0.001,
+              "table to table: the vintage dealer pays \(session.sellTopRate(oldItem, at: vintage)) for vintage")
+        // The dealer does not buy back its own card, and a sealed dealer takes no cards.
+        check(!session.sellStock(at: modern).contains { $0.id == ownItem.id } && session.sellStock(at: vintage).contains { $0.id == ownItem.id },
+              "table to table: a dealer buys back its own card, or the next dealer does not take it")
+        check(session.sellStock(at: sealed).isEmpty, "table to table: a sealed dealer takes a card")
+        // A quit and a load keep the items in hand.
+        if let data = try? JSONEncoder().encode(session.snapshot()), let back = try? JSONDecoder().decode(ShowSessionSnapshot.self, from: data) {
+            let loaded = ShowSession(snapshot: back, store: store)
+            loaded.reconcile()
+            check(loaded.tradeStock.contains { $0.id == oldItem.id } && !loaded.sellStock(at: modern).contains { $0.id == ownItem.id },
+                  "table to table: a saved visit lost the items in hand")
+        } else { check(false, "table to table: the visit did not encode") }
+        // The arbitrage: bought at half price, sold at once to the vintage dealer for more.
+        let cash = store.data.cash
+        let outcome = session.offerToSell(give: [oldItem.id], rate: 0.75, at: vintage)
+        check(store.data.cash > cash + (oldItem.paid ?? 0), "table to table: the sale made no profit: \(outcome)")
+        check(!store.data.raw.contains { $0.id == oldItem.id } && !session.tradeStock.contains { $0.id == oldItem.id }, "table to table: the sold card stayed")
     }
 
     private func gradeFinder() {
@@ -12880,11 +12974,11 @@ final class GameTests {
         } else {
             check(false, "the fake test card is not in the stock")
         }
-        // The top rate is the trade rate minus 15 points, with the roll and the contact bonus.
+        // The top rate is the trade rate minus the gap, with the roll and the contact bonus.
         let top = session.sellTopRate(pick, at: dealer)
-        let expected = VendorKind.modernDealer.tradeRate(for: pick) - 0.15 + dealer.sellRoll + store.level(dealer.contactID).priceBonus
-        check(abs(top - min(1, expected)) < 0.0001 && abs(dealer.sellRoll) <= 0.05 + 0.0001 && abs(top - 0.65) <= 0.05 + 0.0001,
-              "the top rate of a modern dealer is not 65% with a roll of 5 points")
+        let expected = VendorKind.modernDealer.tradeRate(for: pick) - Balance.sellRateGap + dealer.sellRoll + store.level(dealer.contactID).priceBonus
+        check(abs(top - min(Balance.sellTopMax, expected)) < 0.0001 && abs(dealer.sellRoll) <= 0.05 + 0.0001 && abs(top - 0.80) <= 0.05 + 0.0001,
+              "the top rate of a modern dealer is not 80% with a roll of 5 points")
         check(session.sellTopRate(pick, at: dealer) == top, "the top rate is not stable")
         // An offer above the top rate gets a counter at the top rate. The vendor pays nothing yet.
         let ledger = store.data.ledger.filter { $0.category == .sale }.count
