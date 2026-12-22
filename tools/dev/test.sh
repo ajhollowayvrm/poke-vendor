@@ -12,7 +12,7 @@ xcrun simctl launch $SIM com.ajholloway.pokevendor -test >/dev/null
 for i in $(seq 1 90); do
   sleep 2
   [ -f "$DATA/Documents/test-result.txt" ] && grep -q "TEST OK\|TEST FAILED" "$DATA/Documents/test-result.txt" && break
-  pgrep -f "PokeVendor.app/PokeVendor" >/dev/null || { echo "APP EXITED (crash?)"; break; }
+  pgrep -f "$SIM.*PokeVendor.app/PokeVendor" >/dev/null || { echo "APP EXITED (crash?)"; break; }
 done
 grep -E "TEST OK|TEST FAILED|FAIL" "$DATA/Documents/test-result.txt" 2>/dev/null | head -30 || echo "NO RESULT FILE"
 grep -q "TEST OK" "$DATA/Documents/test-result.txt" 2>/dev/null

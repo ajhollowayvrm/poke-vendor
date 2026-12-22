@@ -44,6 +44,19 @@ extension HubView {
             YearSim(store: store).run()
             return
         }
+        // Balance aid: `-scenesim` measures what each answer of each daily scene is worth (docs/75). It replaces the save.
+        if args.contains("-scenesim") {
+            CallSim(store: store).runScenes()
+            return
+        }
+        // Screenshot aid: `-dailyscene <kind> [answer]` opens one daily scene on a full save.
+        if let i = args.firstIndex(of: "-dailyscene"), i + 1 < args.count, let kind = DailySceneKind(rawValue: args[i + 1]) {
+            GameTests.sceneState(store)
+            store.data.dailyScenes.seen["test"] = 0
+            store.data.dailyScenes.today = GameTests.anyScene(kind, store)
+            if i + 2 < args.count, !args[i + 2].hasPrefix("-") { store.answerDailyScene(args[i + 2]) }
+            nav.debugSheet = .dailyScene
+        }
         // Balance aid: `-callsim` measures how random market calls end, by target and length (docs/74). It replaces the save.
         if args.contains("-callsim") {
             CallSim(store: store).run()

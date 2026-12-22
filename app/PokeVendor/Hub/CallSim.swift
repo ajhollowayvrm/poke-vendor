@@ -36,5 +36,47 @@ struct CallSim {
         print(text)
         try? text.write(to: URL.documentsDirectory.appending(path: "test-result.txt"), atomically: true, encoding: .utf8)
     }
+
+    /// The change in cash plus market value from each answer, averaged over many tries, and the average of a day.
+    func runScenes() {
+        var out: [String] = []
+        let tries = 14
+        func worth() -> Double {
+            store.data.cash + store.data.raw.reduce(0) { $0 + $1.market } + store.data.slabs.reduce(0) { $0 + $1.market }
+                + store.data.sealed.reduce(0) { $0 + store.market(of: $1) }
+        }
+        var bestSum = 0.0, anySum = 0.0, kinds = 0.0
+        for tier in [0, 1_200] {
+            bestSum = 0; anySum = 0; kinds = 0
+            for kind in DailySceneKind.allCases {
+                GameTests.sceneState(store)
+                store.data.reputation = tier
+                if kind == .interview { store.data.reputation = 1_200 }
+                let start = store.data
+                var value: [String: (sum: Double, n: Int, rep: Int)] = [:]
+                for _ in 0..<tries {
+                    store.data = start
+                    guard let scene = store.makeDailyScene(kind) else { continue }
+                    for choice in store.dailyChoices(scene) where choice.block == nil {
+                        store.data = start
+                        store.data.dailyScenes.today = scene
+                        let before = worth()
+                        store.answerDailyScene(choice.id)
+                        let v = value[choice.id] ?? (0, 0, 0)
+                        value[choice.id] = (v.sum + worth() - before, v.n + 1, v.rep + store.data.reputation - start.reputation)
+                    }
+                }
+                let means = value.mapValues { $0.sum / Double(max(1, $0.n)) }
+                guard !means.isEmpty else { continue }
+                kinds += 1
+                bestSum += means.values.max() ?? 0
+                anySum += means.values.reduce(0, +) / Double(means.count)
+                out.append("rep \(tier) \(kind.rawValue): " + value.keys.sorted().map { String(format: "%@ $%.0f/%+.1fr", $0, means[$0] ?? 0, Double(value[$0]?.rep ?? 0) / Double(max(1, value[$0]?.n ?? 1))) }.joined(separator: ", "))
+            }
+            out.append(String(format: "rep %d: the best answer $%.1f a day, a random answer $%.1f a day", tier, bestSum / kinds, anySum / kinds))
+        }
+        out.append("TEST OK: scenesim")
+        try? out.joined(separator: "\n").write(to: URL.documentsDirectory.appending(path: "test-result.txt"), atomically: true, encoding: .utf8)
+    }
 }
 #endif

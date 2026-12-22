@@ -109,6 +109,7 @@ final class GameTests {
         timed("gradeFinder", gradeFinder)
         timed("rarityMarks", rarityMarks)
         timed("marketCalls", marketCalls)
+        timed("dailyScenes", dailyScenes)
         timed("ballHits", ballHits)
         timed("keepFixes", keepFixes)
         timed("roundCaps", roundCaps)
@@ -4688,6 +4689,74 @@ final class GameTests {
         store.data.marketCalls = MarketCallState()
         let many = SetLibrary.set("surging-sparks").prints.filter { ($0.baseMarket ?? 0) >= 20 }.prefix(4).map { CallTarget.card($0, "surging-sparks") }
         check(many.map { store.makeCall($0, up: true, days: 28, conviction: .watching, video: false) != nil } == [true, true, true, false], "calls: the daily limit")
+    }
+
+    /// Tries a scene some times: a random card can fail to fit. Not `.lazy.compactMap`, which calls a random closure twice.
+    static func anyScene(_ kind: DailySceneKind, _ store: GameStore) -> DailyScene? {
+        for _ in 0..<30 { if let scene = store.makeDailyScene(kind) { return scene } }
+        return nil
+    }
+
+    /// The state that every daily scene fits: a job on a work day, an account with a post, cards, slabs, and bulk.
+    static func sceneState(_ store: GameStore) {
+        store.startRun()
+        store.addTestCash(5_000)
+        store.data.reputation = 1_200
+        store.testFollowers(1_200)
+        if !store.hasAccount { store.createAccount("scenes") }
+        store.post(.hotTake, subject: nil, value: 0)
+        let prints = SetLibrary.set("prismatic-evolutions").prints
+        for p in prints.filter({ (4...60).contains($0.market ?? 0) }).prefix(14) { store.addTestCard(p) }
+        if let p = prints.first(where: { (30...300).contains($0.market ?? 0) }) { _ = store.addTestSlab(p, grade: SlabGrade(company: .psa, grade: 9)) }
+        store.data.bulk.append(BulkGroup(ripID: UUID(), setSlug: "prismatic-evolutions", date: .now, cards: Array(prints.filter { ($0.market ?? 9) < 0.6 }.prefix(60))))
+    }
+
+    /// Daily scenes: every answer of every scene runs once, money and cards stay sound, each day has one scene, and none
+    /// comes back too soon (docs/75).
+    private func dailyScenes() {
+        Self.sceneState(store)
+        // Each try starts from the same data: a new run for each answer would take minutes.
+        let start = store.data
+        for kind in DailySceneKind.allCases {
+            store.data = start
+            guard let first = Self.anyScene(kind, store) else { check(false, "scenes: \(kind.rawValue) does not fit a full save"); continue }
+            check(!first.line.isEmpty && !first.who.isEmpty && !first.line.contains("Optional("), "scenes: \(kind.rawValue) has bad words")
+            for id in store.dailyChoices(first).map(\.id) {
+                for good in [true, false] {
+                    store.data = start
+                    guard var scene = Self.anyScene(kind, store) else { continue }
+                    scene.good = good
+                    store.data.dailyScenes.today = scene
+                    guard let choice = store.dailyChoices(scene).first(where: { $0.id == id }) else { check(false, "scenes: \(kind.rawValue) lost the answer \(id)"); continue }
+                    if let block = choice.block { check(false, "scenes: \(kind.rawValue) \(id) is blocked: \(block)"); continue }
+                    let cash = store.data.cash, hour = store.data.hour
+                    let text = store.answerDailyScene(id)
+                    check(text?.isEmpty == false, "scenes: \(kind.rawValue) \(id) has no result")
+                    check(store.answerDailyScene(id) == nil, "scenes: \(kind.rawValue) \(id) can be answered twice")
+                    check(store.data.hour >= hour + Double(choice.minutes) / 60 - 0.001, "scenes: \(kind.rawValue) \(id) took no time")
+                    check(store.data.cash > cash - 700 && store.data.cash >= 0, "scenes: \(kind.rawValue) \(id) cost \(cash - store.data.cash)")
+                    let ids = store.data.raw.map(\.id)
+                    check(Set(ids).count == ids.count, "scenes: \(kind.rawValue) \(id) made a card twice")
+                }
+            }
+        }
+        // 60 days on a plain new run: a scene each day, and 21 days before a scene comes back.
+        store.startRun()
+        store.rollDailyScene()
+        var last: [DailySceneKind: Int] = [:]
+        for day in 0..<60 {
+            guard let scene = store.dailyScene else { check(false, "scenes: day \(day) has none"); break }
+            if !DailySceneKind.secondParts.contains(scene.kind), let before = last[scene.kind] {
+                check(day - before >= Balance.sceneRepeatDays, "scenes: \(scene.kind.rawValue) came back after \(day - before) days")
+            }
+            last[scene.kind] = day
+            store.data.day += 1
+            store.rollDailyScene()
+        }
+        // The save keeps the scene.
+        if let json = try? JSONEncoder().encode(store.data), let back = try? JSONDecoder().decode(GameData.self, from: json) {
+            check(back.dailyScenes == store.data.dailyScenes, "scenes: the save lost the scene")
+        } else { check(false, "scenes: the save does not encode") }
     }
 
     /// Every rarity in the set files has a mark, and a rare rarity never plays the plain ex effect (docs/18, Rarity marks).

@@ -185,6 +185,8 @@ struct GameData: Codable {
     var callouts = CalloutState()
     /// The player's market calls, their record, and the calls of other channels (Model/MarketCalls.swift).
     var marketCalls = MarketCallState()
+    /// The scene of the day, and the second parts that wait (Model/DailyScenes.swift).
+    var dailyScenes = DailySceneState()
     /// Auction lots that the player can bid on: eBay and the house catalogs (Model/AuctionBuying.swift).
     var auctionLots: [AuctionLot] = []
     /// The storage unit (Model/Storage.swift).
@@ -354,6 +356,7 @@ extension GameData {
         calendarStart = v(.calendarStart, calendarStart)
         marketEvents = v(.marketEvents, marketEvents)
         marketCalls = v(.marketCalls, marketCalls)
+        dailyScenes = v(.dailyScenes, dailyScenes)
         printChanges = v(.printChanges, printChanges)
         demand = v(.demand, demand)
         goalsReached = v(.goalsReached, goalsReached)
@@ -1974,6 +1977,7 @@ final class GameStore {
         lines += storiesEndDay()
         lines += followerTipsEndDay()
         lines += opportunitiesEndDay()
+        rollDailyScene()
         lines += messagesEndDay()
         lines += counterfeitsEndDay()
         lines += saleProblemsEndDay()

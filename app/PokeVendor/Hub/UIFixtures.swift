@@ -7,7 +7,7 @@ enum DebugSheet: String, Identifiable {
     case sell, grade, lot, caseOpen, lookInside, consignAuction, consignMany, counter, addWant, stockShelves, placeMachine, restock
     case carBuy, bid, rentalStock, startSeries, pokedex, pokemonSet, coolKeep, newPost, streamSetup, promoInfo
     case calloutReply, consign, camp, bills, mystery, recordEpisode, startMasterSet, stopRule, consignAuctionSealed
-    case makeCall, callSearch
+    case makeCall, callSearch, dailyScene
     case startPokemonBinder, startThemeBinder, themeFill, masterFill, recordMasterSet, vehicleBuy, askContact, introduction
     var id: String { rawValue }
 }
@@ -698,6 +698,7 @@ extension UIFixtures {
         case .streamSetup: StreamSetupView(plan: nil)
         case .promoInfo:
             if let p = prints(1).first { PromoInfoSheet(info: PromoInfo(print: p, setName: "Prismatic Evolutions")) }
+        case .dailyScene: DailySceneSheet()
         case .makeCall:
             if let p = prints(1, over: 15).first { MakeCallSheet(draft: CallDraft(target: .card(p, "prismatic-evolutions"))) }
         case .callSearch: CallSearchSheet()

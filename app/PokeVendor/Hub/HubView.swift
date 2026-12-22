@@ -13,6 +13,8 @@ struct HubView: View {
     @State private var confirmLockUp = false
     /// Today's store decision, opened from Plans for today (Model/StoreFloor.swift).
     @State private var decisionOpen = false
+    /// The scene of the day (Hub/DailySceneSheet.swift).
+    @State private var sceneOpen = false
     /// The Bills popup from the quick tiles.
     @State private var showBills = false
     /// True a moment after a full-screen cover opens. The hub content then leaves, so a change to the data under the
@@ -907,8 +909,22 @@ struct HubView: View {
     /// What each new day brings, near the top of the hub (docs/74-market-calls.md, docs/75-daily-scenes.md).
     private var newToday: some View {
         DetailBox(title: "New today") {
+            if let scene = store.dailyScene {
+                Button {
+                    Haptics.press()
+                    sceneOpen = true
+                } label: {
+                    ChevronRow(icon: scene.kind.icon, title: scene.kind.title, detail: scene.result ?? "\(scene.who) ·\u{00A0}what do you do?", accent: scene.answered == nil)
+                }
+                .buttonStyle(RowPressStyle())
+                .accessibilityIdentifier("dailyScene")
+                Divider().overlay(Theme.line)
+            }
             morningTalkRow
         }
+        .sheet(isPresented: $sceneOpen) { DailySceneSheet() }
+        // A new run and an older save have no scene yet.
+        .onAppear { if store.data.dailyScenes.seen.isEmpty { store.rollDailyScene() } }
     }
 
     /// The topic of the day, or the finished calls that wait for a post (Model/MarketCalls.swift).
