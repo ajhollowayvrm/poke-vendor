@@ -290,6 +290,8 @@ struct Vendor: Identifiable, Hashable, Codable {
     var sellOffers: Int? = nil
     /// The cash that is left after the deals with the player. Nil: no deal yet. Optional, so old saves still load.
     var cash: Double? = nil
+    /// The size of the show (`CardShow.vendorCashScale`). Nil: not at a card show, so the usual amount.
+    var cashScale: Double? = nil
     /// The named rival who runs this table (Model/Rivals.swift). Runtime only.
     var rivalID: UUID? = nil
 
@@ -299,7 +301,7 @@ struct Vendor: Identifiable, Hashable, Codable {
         if let cash { return cash }
         let u = id.uuid, range = kind.startCashRange
         let roll = Double(Int(u.2) << 8 | Int(u.3)) / 65535
-        return ((range.lowerBound + roll * (range.upperBound - range.lowerBound)) / 50).rounded() * 50
+        return ((range.lowerBound + roll * (range.upperBound - range.lowerBound)) * (cashScale ?? 1) / 50).rounded() * 50
     }
 
     /// A stable roll of -5 to +5 points on the top rate when the vendor buys from the player. The vendor ID sets it.

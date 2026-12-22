@@ -5106,6 +5106,12 @@ final class GameTests {
         if case .sold(let total) = outcome {
             check(abs(vintage.cashOnHand - total - left) < 0.01, "vendor cash: a sale did not come out of the cash (\(left))")
         }
+        // A bigger show: more cash.
+        var big = vintage
+        big.cashScale = 2
+        check(abs(big.cashOnHand - 2 * vintage.cashOnHand) <= 50, "vendor cash: a big show did not add cash")
+        check(Balance.showVendorCash(.small) < Balance.showVendorCash(.local) && Balance.showVendorCash(.local) < Balance.showVendorCash(.regional),
+              "vendor cash: the show sizes are out of order")
         var broke = vintage
         broke.cash = 1
         let quote = session.sellQuote(give: [newItem.id], rate: 0.5, at: broke)

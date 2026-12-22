@@ -91,6 +91,10 @@ struct CardShow: Codable, Identifiable, Hashable {
         return (size.tableFee * factor / 5).rounded() * 5
     }
     var boothCount: Int { booths ?? VendorFloor.baseCount(size) }
+    /// How much cash the vendors bring against a local show of the usual size: more at a bigger show.
+    var vendorCashScale: Double {
+        Balance.showVendorCash(size) * Double(boothCount) / Double(VendorFloor.baseCount(size))
+    }
 
     var endDay: Int { startDay + size.days - 1 }
     var lastBookingDay: Int { startDay - size.bookingCloses }
@@ -141,6 +145,13 @@ extension Balance {
     static let smallShowWeekdayChance = 0.22
     static let smallShowWeekendChance = 0.15
     static let smallTableFee = 20.0
+    nonisolated static func showVendorCash(_ size: ShowSize) -> Double {
+        switch size {
+        case .small: 0.6
+        case .local: 1.0
+        case .regional: 2.0
+        }
+    }
     static let smallShowOpen = 17.0
     static let smallShowClose = 21.0
     /// By big-spender stars, 1 to 5: a local buyer's budget, and the chance that a visitor is a whale.
@@ -1233,6 +1244,7 @@ final class ShowSession {
             table.rivalID = id
             vendors.append(table)
         }
+        for i in vendors.indices { vendors[i].cashScale = show.vendorCashScale }
         self.init(venue: venue, store: store, show: show, vendors: vendors,
                   regulars: store.attendingRegulars(show).map(\.id).shuffled())
     }
