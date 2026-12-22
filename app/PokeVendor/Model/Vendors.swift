@@ -107,11 +107,11 @@ enum VendorKind: CaseIterable, Hashable, Codable {
     /// The cash that the vendor brings to one show day, before any deal. Zero: the vendor does not trade or buy.
     var startCashRange: ClosedRange<Double> {
         switch self {
-        case .vintageDealer: 5000...12000
-        case .modernDealer: 3000...7000
-        case .gameShop: 1500...3500
-        case .collector: 500...1200
-        case .sealedDealer: 4000...10000
+        case .vintageDealer: 8000...18000
+        case .modernDealer: 5000...11000
+        case .gameShop: 2500...5000
+        case .collector: 800...1800
+        case .sealedDealer: 6000...15000
         case .mysteryPacks, .garageSale, .estateSale: 0...0
         }
     }
