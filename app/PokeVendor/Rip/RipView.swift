@@ -80,6 +80,10 @@ struct RipView: View {
     @State var burst: HitBurst?
     /// The top chase celebration that shows (Rip/HitFlourishes.swift).
     @State var chase: HitBurst?
+    /// The top chase plays the flourish of its rarity first. Fast waits for the celebration.
+    @State var chaseWaits = false
+    /// The rarity mark that shows (Rip/RarityMark.swift).
+    @State var markShow: MarkShow?
     /// The master set slots that got the stamp in this rip, so a second copy does not get it again.
     @State var masterStamped: Set<String> = []
     @State var popID: UUID?
@@ -282,7 +286,7 @@ struct RipView: View {
                         .position(center)
                         .id(burst.id)
                         .zIndex(360)
-                    if let style = burst.style {
+                    if let style = burst.shownStyle {
                         // On the stack, the back of the flourish sits under the card. On the pile, only the front shows.
                         if !inPile {
                             HitFlourish(style: style, layer: .back, cardSize: size, start: burst.start)
@@ -317,6 +321,14 @@ struct RipView: View {
                             .id(burst.id)
                             .zIndex(355)
                     }
+                }
+
+                if let markShow {
+                    let inPile = model.pile.contains { $0.id == markShow.cardID }
+                    RarityMarkView(mark: markShow.mark, cardSize: inPile ? layout.pileSize : CGSize(width: layout.cardW, height: layout.cardH))
+                        .position(inPile ? layout.pileCenter : layout.stackCenter)
+                        .id(markShow.id)
+                        .zIndex(374)
                 }
 
                 if let chase {
@@ -429,10 +441,12 @@ struct RipView: View {
             guard let card = reveal?.card else { return }
             // A hit that an active master set still needs gets the stamp, also a small hit.
             let newForMaster = claimMasterStamp(card)
-            guard card.hitTier >= .medium || newForMaster else { return }
             let wait = Self.revealDelay + revealExtra
             Task {
                 try? await Task.sleep(for: .milliseconds(wait))
+                showMark(card)
+                // A small hit with its own flourish plays it with no dim and no banner.
+                guard card.hitTier >= .medium || newForMaster || card.hitStyle != nil else { return }
                 celebrate(card, newForMaster: newForMaster)
             }
         }
@@ -713,7 +727,7 @@ struct RipView: View {
                     try? await Task.sleep(for: .milliseconds(100))
                 case .open:
                     // The top chase holds Fast until the player taps it away.
-                    if chase != nil {
+                    if chase != nil || chaseWaits {
                         try? await Task.sleep(for: .milliseconds(200))
                         continue
                     }
@@ -742,7 +756,7 @@ struct RipView: View {
                     try? await Task.sleep(for: .seconds(Balance.fastStepSeconds))
                 case .done:
                     guard model.hasNextPack else { return }
-                    while chase != nil, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(200)) }
+                    while chase != nil || chaseWaits, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(200)) }
                     try? await Task.sleep(for: .milliseconds(model.mode == .sift ? 250 : 900))
                     while celebration != nil, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(200)) }
                     while resealedShown, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(200)) }
@@ -857,6 +871,8 @@ struct RipView: View {
         peekTask?.cancel()
         burst = nil
         chase = nil
+        chaseWaits = false
+        markShow = nil
         celebration = nil
         withAnimation(.easeInOut(duration: 0.25)) { showSummary = false }
         torn = false

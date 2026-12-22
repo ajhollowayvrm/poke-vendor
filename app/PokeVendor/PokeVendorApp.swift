@@ -25,7 +25,10 @@ struct PokeVendorApp: App {
     var body: some Scene {
         WindowGroup {
             #if DEBUG
-            if let i = ProcessInfo.processInfo.arguments.firstIndex(of: "-foils") {
+            if let i = ProcessInfo.processInfo.arguments.firstIndex(of: "-marks") {
+                let args = ProcessInfo.processInfo.arguments
+                MarkGallery(page: i + 1 < args.count ? Int(args[i + 1]) ?? 0 : 0)
+            } else if let i = ProcessInfo.processInfo.arguments.firstIndex(of: "-foils") {
                 let args = ProcessInfo.processInfo.arguments
                 let num = { (k: Int) in k < args.count ? Double(args[k]) : nil }
                 FoilGallery(page: Int(num(i + 1) ?? 0), tilt: (num(i + 2) ?? 0, num(i + 3) ?? 0))

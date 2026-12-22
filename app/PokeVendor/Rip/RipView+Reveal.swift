@@ -197,16 +197,29 @@ extension RipView {
         return masterStamped.insert("\(print.setSlug ?? "")|\(MasterSet.key(print))").inserted
     }
 
+    /// Slams the rarity mark of a card that just showed.
+    func showMark(_ card: RipCard) {
+        guard let mark = card.rarityMark else { return }
+        let next = MarkShow(cardID: card.id, mark: mark)
+        markShow = next
+        Task {
+            try? await Task.sleep(for: .seconds(RarityMarkView.life(mark)))
+            if markShow?.id == next.id { markShow = nil }
+        }
+    }
+
     func celebrate(_ card: RipCard, style forced: HitStyle? = nil, newForMaster: Bool = false) {
         let style = forced ?? card.hitStyle
         let next = HitBurst(card: card, style: style, newForMaster: newForMaster)
         burst = next
         revealExtra = 0
-        if let style { Haptics.flourish(style) } else if card.hitTier > .none { Haptics.celebrate(card.hitTier) }
+        if let style = next.shownStyle ?? style { Haptics.flourish(style) } else if card.hitTier > .none { Haptics.celebrate(card.hitTier) }
         if style == .topChase {
-            // The celebration comes up once the card has turned and the burst has started.
+            // The celebration comes up after the flourish and the mark of the card's rarity.
+            chaseWaits = true
             Task {
-                try? await Task.sleep(for: .milliseconds(Anim.reduced ? 0 : 450))
+                try? await Task.sleep(for: .milliseconds(Anim.reduced ? 700 : 1_700))
+                defer { chaseWaits = false }
                 guard burst?.id == next.id else { return }
                 withAnimation(.easeIn(duration: 0.25)) { chase = next }
             }

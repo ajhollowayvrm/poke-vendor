@@ -284,12 +284,57 @@ all. `RipCard.hitStyle` picks one, in this order:
 
 | Flourish | Cards | Effect | Haptic |
 | --- | --- | --- | --- |
+| Black White Rare | Black White Rare. It is always a big hit | An ink half and a light half turn around each other behind the card, with arms that swirl out. Drops of ink and stars fly out. A frame of black and white drops onto the card | Two heavy beats, then a long rumble that grows to a strong peak |
 | Top chase | The print with the highest base price in its set, at $20 or more. A promo is never a top chase | The level effect, then a full-screen celebration: the screen darkens, gold and rainbow rays turn, a crown and "TOP CHASE" slam in, and the card rises up close with its price. Confetti falls. A tap goes on, and it goes on by itself after about 7 seconds. Fast waits for it | A long build of clicks, a thunk, the success, a rumble as the card rises, and count-up ticks |
 | Hyper rare | Hyper rare, Mega Hyper Rare | Gold rays turn behind the card. A gold frame drops onto the card and locks. Gold coins and dust fall past it | A heavy tap, a thunk as the frame locks, then light ticks like coins |
 | Special illustration rare | Special illustration rare | Aurora ribbons behind the card. A ring of stars turns around the card, in front and behind, then bursts out | A short rumble that grows, a strong peak, two quick taps |
 | Illustration rare | Illustration rare | Soft pastel blooms of paint spread behind the card. Petals drift out and turn as they fall | Four soft swells |
 | Ultra Rare | Ultra Rare | Three columns of silver light rise behind the card. A chrome band runs across the card twice, and glints twinkle at its corners | Four rising taps, then the success |
 | ex | Double rare, or a card with "ex" or "EX" as a word of its name | A blue pulse beats twice. Bolts of lightning crack out from the edges, and a big "ex" slams in at the top corner | Two sharp zaps, then a crackle |
+
+| Mega Attack | Mega Attack Rare | Speed lines and glowing cracks | A thunk and two heavy taps |
+| Futuristic | Futuristic Rare | A neon grid, corner brackets, and a scan line | Fast even ticks |
+| Shiny | Every shiny rarity | Two rings of stars burst out, as in the games | Light ticks that rise |
+| V | Holo Rare V | A V of red and blue light | Three ticks and the success |
+| VMAX | Holo Rare VMAX | A red storm with lightning | A rumble that grows |
+| VSTAR | Holo Rare VSTAR | A white and gold star that turns | Four ticks that rise |
+| Rainbow | Rainbow secret rares | Prism rings, and a rainbow band across the card | Seven ticks that rise |
+| Hyper rare effect | Also the gold secret rares | As Hyper rare | As Hyper rare |
+| Radiant | Radiant Rare | Cut facets that light up in turn | Five uneven ticks |
+| Amazing | Amazing Rare | Splashes of paint | Five ticks that fall |
+| ACE SPEC | ACE SPEC Rare | Two magenta frames that lock, with a light along each | Two hard taps |
+| Poké Ball, Master Ball | The ball reverses that are hits | A ball behind the card opens | The shakes of a ball, then a thunk |
+| Crest | LV.X, Prime, LEGEND, BREAK | A fan of gold and silver bars, and a frame | Three ticks that rise |
+| Vintage | Holo rares from Base Set to HeartGold & SoulSilver, and Classic Collection | Slow orbs and stars | Three soft ticks |
+| Pikachu | Pikachu Rare | Yellow lightning | Four quick ticks |
+
+Trainer Gallery and Galarian Gallery cards use the Illustration rare effect.
+Full Art Trainers and the other secret rares use the Ultra Rare effect. The
+rarity picks the flourish before the name does, so a Black White Rare Zekrom ex
+does not play the ex effect. A top chase plays the flourish and the mark of
+its own rarity first. Then its celebration comes up. A small hit with a
+flourish plays it with no dim and no banner.
+`Rip/HitFlourishesMore.swift` holds the newer ones.
+
+#### Rarity marks
+
+AJ asked on 2026-12-21 for a mark on the screen for every rarity, as the "ex"
+that slams in. `Rip/RarityMark.swift` holds it. Each card that a rip reveals
+slams its mark at the top corner, in the colors of its flourish.
+
+| Cards | Mark |
+| --- | --- |
+| Common, Uncommon, Rare | ●, ◆, ★: a small symbol that pops for less than a second, with no haptic |
+| Double rare, and ex, EX, GX cards of the older eras | ex, EX, GX |
+| IR, SIR, UR, HR, MHR, BWR, MAR, SUR | The code |
+| V, VMAX, VSTAR, LV.X, PRIME, LEGEND, BREAK, ACE SPEC, RADIANT, AMAZING, SHINY, FUTURISTIC, PIKACHU, CLASSIC, FULL ART, HOLO, PROMO | The word |
+| Secret Rare | RAINBOW or GOLD when the data tells it, else SECRET |
+| Gallery cards | TG, GG |
+| Ball reverses that are hits | POKÉ BALL, MASTER BALL |
+
+A long word is smaller, so it stays on the screen. `-marks <page>` (DEBUG) shows
+one card of each mark, 6 to a page. The test run fails when a set file has a
+rarity with no mark.
 
 **The master set stamp.** When an active master set still needs the card,
 a "NEW FOR YOUR MASTER SET" ribbon stamps down over the top edge of the card.
@@ -302,7 +347,7 @@ light click, then a firm press.
 With Reduce Motion, the flourish effects do not play. The top chase still
 shows, with no motion. No flourish brightens the whole screen.
 
-`-hit <ex|ur|ir|sir|hr|chase>` (DEBUG) puts a card with that flourish in the
+`-hit <ex|ur|ir|sir|hr|bwr|chase>`, or any `HitStyle` name such as `vmax`, (DEBUG) puts a card with that flourish in the
 rare slot. `-masternew` treats every hit as new for a master set. For
 example: `-demo 2 -set surging-sparks -hit sir -masternew`.
 

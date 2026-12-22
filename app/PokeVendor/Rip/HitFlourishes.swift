@@ -1,13 +1,16 @@
 import SwiftUI
 
 // The named hit flourishes (docs/18-ripping.md, Hit flourishes). Each rarity family has its own effect and its own haptic
-// pattern: ex, Ultra Rare, Illustration rare, Special illustration rare, and Hyper rare. The top chase of a set gets a
+// pattern: ex, Ultra Rare, Illustration rare, Special illustration rare, and Hyper rare. The other families are in
+// Rip/HitFlourishesMore.swift. The top chase of a set gets a
 // full celebration. A hit that an active master set still needs gets a stamp on top of its own flourish. No effect
 // brightens the whole screen (AJ: no screen flash).
 
 /// The flourish of one hit card.
 enum HitStyle: String, CaseIterable, Sendable {
     case ex, ultraRare, illustration, specialIllustration, hyper, topChase
+    /// The families of Rip/HitFlourishesMore.swift.
+    case blackWhite, megaAttack, futuristic, shiny, v, vmax, vstar, rainbow, radiant, amazing, aceSpec, pokeBall, masterBall, crest, vintage, pikachu
 
     var colors: [Color] {
         switch self {
@@ -26,6 +29,7 @@ enum HitStyle: String, CaseIterable, Sendable {
              Color(red: 0.86, green: 0.60, blue: 0.10)]
         case .topChase:
             [.pink, .yellow, .green, .cyan, .purple, .white]
+        default: extraColors
         }
     }
 
@@ -36,7 +40,11 @@ enum HitStyle: String, CaseIterable, Sendable {
         case .ultraRare: 2.6
         case .illustration: 2.9
         case .specialIllustration, .hyper: 3.3
-        case .topChase: 3.0
+        case .topChase: 4.6
+        case .blackWhite: 3.8
+        case .vmax, .vstar, .rainbow, .futuristic: 2.9
+        case .vintage: 2.3
+        default: 2.6
         }
     }
 
@@ -50,7 +58,8 @@ enum HitStyle: String, CaseIterable, Sendable {
         case "sir": .specialIllustration
         case "hr", "hyper": .hyper
         case "chase", "top": .topChase
-        default: nil
+        case "bwr": .blackWhite
+        default: HitStyle(rawValue: name) ?? allCases.first { $0.rawValue.lowercased() == name.lowercased() }
         }
     }
     #endif
@@ -58,19 +67,57 @@ enum HitStyle: String, CaseIterable, Sendable {
 
 extension RipCard {
     /// The named flourish of the card, or nil for a hit with only the tier effects. The top chase comes first, then the
-    /// rarity families from the dearest down.
+    /// family of its rarity.
     var hitStyle: HitStyle? {
         guard let print, isHit else { return nil }
-        if print.isTopChase { return .topChase }
+        return print.isTopChase ? .topChase : familyStyle
+    }
+
+    /// The flourish of the card's rarity family. A top chase plays it before its celebration. The rarity comes before the
+    /// name: a Black White Rare Zekrom ex is not a plain ex.
+    var familyStyle: HitStyle? {
+        guard let print, isHit else { return nil }
+        if print.isBallHit { return print.variant.contains("Master Ball") ? .masterBall : .pokeBall }
+        if CardFinish.isGallery(print), print.rarity != "Secret Rare" { return .illustration }
         switch print.rarity {
+        case "Black White Rare": return .blackWhite
         case "Hyper rare", "Mega Hyper Rare": return .hyper
         case "Special illustration rare": return .specialIllustration
         case "Illustration rare": return .illustration
-        case "Ultra Rare": return .ultraRare
+        case "Mega Attack Rare": return .megaAttack
+        case "Futuristic Rare": return .futuristic
+        case "Shiny rare", "Shiny rare V", "Shiny rare VMAX", "Shiny Ultra Rare": return .shiny
+        case "Radiant Rare": return .radiant
+        case "Amazing Rare": return .amazing
+        case "ACE SPEC Rare": return .aceSpec
+        case "Holo Rare V": return .v
+        case "Holo Rare VMAX": return .vmax
+        case "Holo Rare VSTAR": return .vstar
+        case "Rare Holo LV.X", "Rare PRIME", "LEGEND": return .crest
+        case "Secret Rare":
+            switch CardFinish.of(print).kind {
+            case .rainbow: return .rainbow
+            case .gold, .hyper, .megaHyper: return .hyper
+            default: return .ultraRare
+            }
+        case "Ultra Rare": return print.name.contains("BREAK") ? .crest : .ultraRare
+        case "Full Art Trainer": return .ultraRare
         case "Double rare": return .ex
-        default: return print.isExCard ? .ex : nil
+        case "Classic Collection": return .vintage
+        case "Holo Rare", "Rare Holo":
+            if print.typeWord != nil { return .ex }
+            let era = print.setSlug.flatMap { SetLibrary.info($0)?.era } ?? ""
+            return Self.vintageEras.contains(era) ? .vintage : nil
+        case "Pikachu Rare": return .pikachu
+        // The 30th Classic Collection has no rarity in its set file.
+        case "None" where print.rarityName == "Classic Collection": return .vintage
+        // A regular ex, EX, or GX that the set file lists as a Rare.
+        default: return print.typeWord == nil ? nil : .ex
         }
     }
+
+    /// The eras whose plain holo rare gets the slow cosmos flourish.
+    static let vintageEras: Set<String> = ["wizards-of-the-coast", "e-card", "ex", "diamond-pearl-platinum", "heartgold-soulsilver"]
 
     /// The colors of the glow, the sparkles, and the banner: the flourish's colors, else the tier's.
     var flairColors: [Color] { hitStyle?.colors ?? hitTier.colors }
@@ -144,6 +191,8 @@ extension Haptics {
             }
         case .topChase:
             celebrate(.big)
+        default:
+            extraFlourish(style)
         }
     }
 
@@ -189,6 +238,7 @@ struct HitFlourish: View {
                 case (.hyper, .back): GoldRays(cardSize: cardSize, start: start)
                 case (.hyper, .front): GoldRain(cardSize: cardSize, start: start)
                 case (.topChase, _): EmptyView()
+                default: ExtraFlourish(style: style, layer: layer, cardSize: cardSize, start: start)
                 }
             }
         }
@@ -228,11 +278,10 @@ private struct ExPulse: View {
     }
 }
 
-/// Bolts of lightning that crack out from the edges of an ex card, and a big "ex" that slams in at its corner.
+/// Bolts of lightning that crack out from the edges of an ex card. The "ex" is its rarity mark (Rip/RarityMark.swift).
 private struct ExCrackle: View {
     let cardSize: CGSize
     let start: Date
-    @State private var slam = false
 
     private static let bolts = 8
     private static let life = 1.5
@@ -276,23 +325,8 @@ private struct ExCrackle: View {
                 }
                 .blendMode(.plusLighter)
             }
-            Text("ex")
-                .font(.system(size: cardSize.width * 0.5, weight: .black, design: .rounded))
-                .italic()
-                .foregroundStyle(LinearGradient(colors: [.white, colors[0], colors[3]], startPoint: .top, endPoint: .bottom))
-                .shadow(color: colors[0], radius: 10)
-                .shadow(color: .black.opacity(0.6), radius: 2, y: 2)
-                .scaleEffect(slam ? 1 : 2.6)
-                .rotationEffect(.degrees(slam ? -10 : -30))
-                .opacity(slam ? 1 : 0)
-                .offset(x: cardSize.width * 0.46, y: -cardSize.height * 0.44)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .task {
-            withAnimation(.spring(response: 0.28, dampingFraction: 0.5)) { slam = true }
-            try? await Task.sleep(for: .seconds(1.6))
-            withAnimation(.easeIn(duration: 0.4)) { slam = false }
-        }
     }
 }
 

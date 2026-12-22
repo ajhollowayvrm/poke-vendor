@@ -10,6 +10,9 @@ struct HitBurst: Identifiable, Equatable {
     var newForMaster = false
     let start = Date()
 
+    /// The flourish around the card. A top chase plays the one of its rarity, before the celebration.
+    var shownStyle: HitStyle? { style == .topChase ? card.familyStyle : style }
+
     var colors: [Color] { style?.colors ?? card.hitTier.colors }
 }
 

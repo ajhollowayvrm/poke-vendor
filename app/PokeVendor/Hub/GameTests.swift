@@ -107,6 +107,7 @@ final class GameTests {
         timed("roundDeals", roundDeals)
         timed("keepTags", keepTags)
         timed("gradeFinder", gradeFinder)
+        timed("rarityMarks", rarityMarks)
         timed("ballHits", ballHits)
         timed("keepFixes", keepFixes)
         timed("roundCaps", roundCaps)
@@ -4617,6 +4618,28 @@ final class GameTests {
                 check(CardFinish.of(rare).kind == .gallery && CardFinish.of(rare).cover == .whole, "hits: \(rare.name) \(rare.num) has no gallery foil")
             }
         }
+    }
+
+    /// Every rarity in the set files has a mark, and a rare rarity never plays the plain ex effect (docs/18, Rarity marks).
+    private func rarityMarks() {
+        var unknown: Set<String> = [], quietHits: Set<String> = [], plain: Set<String> = []
+        let ownStyle: Set<String> = ["Black White Rare", "Mega Attack Rare", "Futuristic Rare", "Shiny Ultra Rare", "Special illustration rare",
+                                     "Illustration rare", "Hyper rare", "Mega Hyper Rare", "Secret Rare", "Radiant Rare", "Amazing Rare", "ACE SPEC Rare"]
+        for info in SetLibrary.index {
+            for p in SetLibrary.set(info.slug).prints {
+                let card = RipCard(print: p, energy: nil)
+                if !CardPrint.markedRarities.contains(p.rarity) { unknown.insert(p.rarity) }
+                guard let mark = card.rarityMark, !mark.text.isEmpty else { unknown.insert(p.rarity); continue }
+                if mark.quiet, !["Common", "Uncommon", "Rare", "None"].contains(p.rarity) { quietHits.insert(p.rarity) }
+                if ownStyle.contains(p.rarity), card.familyStyle == nil || card.familyStyle == .ex || mark.text == "ex" { plain.insert(p.rarity) }
+            }
+        }
+        check(unknown.isEmpty, "marks: no mark for \(unknown.sorted())")
+        check(quietHits.isEmpty, "marks: only a small symbol for \(quietHits.sorted())")
+        check(plain.isEmpty, "marks: the plain ex effect for \(plain.sorted())")
+        let bwr = SetLibrary.set("white-flare").prints.filter { $0.rarity == "Black White Rare" }.map { RipCard(print: $0, energy: nil) }
+        check(!bwr.isEmpty && bwr.allSatisfy { $0.familyStyle == .blackWhite && $0.rarityMark?.text == "BWR" && $0.hitTier == .big },
+              "marks: a Black White Rare has no BWR effect")
     }
 
     private func gradeFinder() {
