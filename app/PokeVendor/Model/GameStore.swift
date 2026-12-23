@@ -2,6 +2,12 @@ import Foundation
 import Observation
 
 struct GameData: Codable {
+    /// The save schema of this build. A save with another version, or with none, is deleted at launch and a new run
+    /// starts (`GameStore.init`). Raise it when a saved type changes in a way that an old save cannot decode.
+    static let currentSchema = 2
+    var schemaVersion = GameData.currentSchema
+    /// Influencers, collabs, auras, pack runs, pack orders, and player packs (Model/CreatorEconomy.swift).
+    var creator = CreatorEconomy()
     var day = 0
     var hour = Balance.dayStart
     var cash = 0.0
@@ -252,6 +258,8 @@ extension GameData {
         func v<T: Decodable>(_ key: CodingKeys, _ fallback: T) -> T {
             (try? c.decodeIfPresent(T.self, forKey: key)) ?? fallback
         }
+        schemaVersion = v(.schemaVersion, schemaVersion)
+        creator = v(.creator, creator)
         day = v(.day, day)
         mysteryOrders = v(.mysteryOrders, mysteryOrders)
         hour = v(.hour, hour)
@@ -485,6 +493,8 @@ final class GameStore {
     var activeStream: StreamSession?
     /// The route of a top goal the player just reached. It opens the "you made it" screen.
     var madeIt: GoalRoute?
+    /// The launch found a save of another schema version and deleted it. The hub tells the player one time.
+    var saveDiscardedNotice = false
     private var slabsBack: [OwnedCard] = []
     /// The End Day lines that tell the grade of a slab in `slabsBack`.
     private var revealLinesBack: Set<String> = []
@@ -497,16 +507,6 @@ final class GameStore {
     private let url: URL
     private var pendingSave: Task<Void, Never>?
     private nonisolated static let saveQueue = DispatchQueue(label: "pokevendor.save", qos: .utility)
-
-    private static func fillSetSlug(_ card: inout OwnedCard) {
-        let print = card.print
-        if print.setSlug == nil, SetLibrary.info(card.setSlug) != nil, SetLibrary.set(card.setSlug).prints.contains(where: { $0.num == print.num && $0.name == print.name && $0.variant == print.variant }) {
-            card.print.setSlug = card.setSlug
-        }
-        if let slug = card.print.setSlug {
-            card.print.priceKey = PriceCycle.hash(card.print.name, card.print.num, card.print.shownVariant, slug)
-        }
-    }
 
     /// The prints of the set files, by set and print, for `refreshPrices`.
     private static var printIndex: [String: [String: CardPrint]] = [:]
@@ -530,25 +530,24 @@ final class GameStore {
         card.print = fresh
     }
 
-    /// A save from before `usedWhatnot` learns it from its stream posts and its Rip & Ship orders. A product integrity
-    /// callout once banned a player who never used Whatnot; that ban goes away.
-    static func repairWhatnotUse(_ saved: inout GameData) {
-        if !saved.ripShip.usedWhatnot {
-            saved.ripShip.usedWhatnot = saved.social.posts.contains { $0.type == .stream } || !saved.ripShip.orders.isEmpty
-                || saved.activeStream != nil
-        }
-        if !saved.ripShip.usedWhatnot, saved.ripShip.banReason == "a product integrity callout" {
-            saved.ripShip.bannedUntil = nil
-            saved.ripShip.banReason = nil
-        }
-    }
-
     init() {
         url = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("game.json")
-        if let file = try? Data(contentsOf: url), let saved = Self.decodeSave(file) {
-            data = saved
-            adoptSave(json: Self.saveJSON(file))
+        if let file = try? Data(contentsOf: url) {
+            // The save must have the schema version of this build. An older save cannot load (docs/83, Save schema).
+            let json = Self.saveJSON(file)
+            let version = (try? JSONDecoder().decode(SaveHeader.self, from: json))?.schemaVersion
+            if version == GameData.currentSchema, let saved = try? JSONDecoder().decode(GameData.self, from: json) {
+                data = saved
+                refreshOwnedPrices()
+            } else {
+                // No backup and no migration: the old file goes, and a new run starts.
+                try? FileManager.default.removeItem(at: url)
+                data = GameData()
+                startRun()
+                saveNow()
+                saveDiscardedNotice = true
+            }
         } else {
             data = GameData()
             startRun()
@@ -564,47 +563,20 @@ final class GameStore {
         restoreActiveEvent()
     }
 
-    /// Runs the repairs for a save that `data` holds now. `json` is the raw JSON of the save: the funding migration reads the
-    /// funding items from it (Model/FundingMigration.swift).
-    func adoptSave(json: Data) {
-        do {
-            var saved = data
-            // Cards from before the stamp patches show the Unlimited image too.
-            for i in saved.raw.indices { Destamp.migrate(&saved.raw[i]) }
-            for i in saved.slabs.indices { Destamp.migrate(&saved.slabs[i]) }
-            // Cards from before the set price effects learn their set. A promo is not in its set file, so it stays nil.
-            for i in saved.raw.indices { Self.fillSetSlug(&saved.raw[i]) }
-            for i in saved.slabs.indices { Self.fillSetSlug(&saved.slabs[i]) }
-            // Every card takes the prices of the set files now (refreshPrices).
-            for i in saved.raw.indices { Self.refreshPrices(&saved.raw[i]) }
-            for i in saved.slabs.indices { Self.refreshPrices(&saved.slabs[i]) }
-            // The cards that wait in a Rip & Ship order come back to Raw on a refund, so they get the same repair.
-            for k in saved.ripShip.orders.indices {
-                for i in saved.ripShip.orders[k].cards.indices {
-                    Destamp.migrate(&saved.ripShip.orders[k].cards[i])
-                    Self.fillSetSlug(&saved.ripShip.orders[k].cards[i])
-                    Self.refreshPrices(&saved.ripShip.orders[k].cards[i])
-                }
-            }
-            // A store from before the application keeps its distributor account.
-            Self.grandfatherDistributor(&saved)
-            Self.repairWhatnotUse(&saved)
-            data = saved
-            // A store from before the business account gets its account now (Model/BusinessAccount.swift).
-            openLegacyBusinessAccount()
-            // A save from before the credit card gets the starter card now (Model/CreditCard.swift).
-            issueStarterCardIfNeeded()
-            retireLine()
-            // An old P&L challenge moves to the $0 rules (docs/52-series-update.md).
-            migrateSeries()
-            // An old Pokémon master set challenge gets a real binder (Model/PokemonBinders.swift).
-            migratePokemonBinders()
-            // Item repairs of the places (docs/66): an old hold leaves its status, and keeps its start price.
-            migrateItemsOnLoad()
-            // The business funding system is gone: its open items settle once (Model/FundingMigration.swift).
-            if let legacy = FundingLegacy.read(json) { migrateFunding(legacy) }
-            if data.upgradesSeen == nil { markUpgradesSeen() }
+    /// The first read of a save file: only its schema version. A save from before the version has none.
+    private struct SaveHeader: Decodable { var schemaVersion: Int? }
+
+    /// Every owned card takes the prices of the set files now (`refreshPrices`). This is not a migration: a price fix
+    /// in a set file must reach the cards of each save on each load.
+    private func refreshOwnedPrices() {
+        var saved = data
+        for i in saved.raw.indices { Self.refreshPrices(&saved.raw[i]) }
+        for i in saved.slabs.indices { Self.refreshPrices(&saved.slabs[i]) }
+        // The cards that wait in a Rip & Ship order come back to Raw on a refund, so they get the same prices.
+        for k in saved.ripShip.orders.indices {
+            for i in saved.ripShip.orders[k].cards.indices { Self.refreshPrices(&saved.ripShip.orders[k].cards[i]) }
         }
+        data = saved
     }
 
     // MARK: - Calendar and clock
@@ -2471,7 +2443,7 @@ final class GameStore {
         }
     }
 
-    /// Writes the save now, off the main thread. The file is compressed JSON. `decodeSave` also reads the old plain JSON.
+    /// Writes the save now, off the main thread. The file is compressed JSON.
     func saveNow() {
         pendingSave?.cancel()
         pendingSave = nil
@@ -2492,10 +2464,6 @@ final class GameStore {
     /// The JSON of a save file. The file is compressed JSON, or the old plain JSON.
     nonisolated static func saveJSON(_ file: Data) -> Data {
         (try? (file as NSData).decompressed(using: .lzfse) as Data) ?? file
-    }
-
-    nonisolated static func decodeSave(_ file: Data) -> GameData? {
-        try? JSONDecoder().decode(GameData.self, from: saveJSON(file))
     }
 
     /// Removes old history at End Day, once a week. Taxes and business loans read at most 91 days of the ledger.

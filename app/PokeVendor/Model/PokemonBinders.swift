@@ -276,21 +276,6 @@ extension GameStore {
         if !Self.quietCompletion { Haptics.hit() }
     }
 
-    /// An old save has a Pokémon master set challenge and no binder. It gets a binder with the rules of the challenge.
-    /// The free cards of the slots that the challenge got move into the binder. The challenge keeps its progress.
-    func migratePokemonBinders() {
-        for s in data.shorts.series where s.format == .masterSet {
-            guard let dex = s.dexPokemon, pokemonBinder(dex) == nil else { continue }
-            let rules = s.challengeRules
-            data.pokemonBinders = pokemonBinders + [PokemonBinder(dex: dex, floor: rules.floor, promos: rules.promos, startDay: s.startDay)]
-            let got = Set((s.slotGot ?? [:]).keys)
-            let ids = Set(pokemonBinderSpares(dex).filter { got.contains(pokemonSlotKey($0)) }.map(\.id))
-            Self.quietCompletion = true
-            addToPokemonBinder(ids, dex: dex)
-            Self.quietCompletion = false
-        }
-    }
-
     // MARK: Binder names and sets
 
     func binderName(_ ref: BinderRef) -> String {

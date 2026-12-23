@@ -104,7 +104,7 @@ struct ShortSeries: Codable, Identifiable, Hashable {
     var bestValue = 0.0
     var bestName: String?
     // P&L challenge.
-    /// The start amount of a P&L challenge from an old save. `migrateSeries` moves it into the costs. Old saves only.
+    /// The start amount of a P&L challenge from an old save. Not used now.
     var start = 0.0
     var dayLimit = 0
     /// The challenge sales: the money after fees of the challenge items that sold. A book number, not a second wallet.
@@ -305,17 +305,6 @@ extension GameStore {
         var s = ShortSeries(format: .pnl, name: "P&L from $0 in \(days) days", startDay: data.day)
         s.dayLimit = days
         beginSeries(s, schedule: schedule, log: "Started a P&L challenge: \(s.name).")
-    }
-
-    /// An old P&L challenge (a start amount and a goal) moves to the $0 rules. Its start amount becomes a cost, so its
-    /// P&L stays the same: cash + items − start.
-    func migrateSeries() {
-        for i in data.shorts.series.indices where data.shorts.series[i].format == .pnl && data.shorts.series[i].start > 0 {
-            let start = data.shorts.series[i].start
-            data.shorts.series[i].spent += start
-            data.shorts.series[i].lastValue = data.shorts.series[i].lastValue.map { $0 - start }
-            data.shorts.series[i].start = 0
-        }
     }
 
     /// The sets a master set chase can start on: started in the Master sets tab, and not complete.

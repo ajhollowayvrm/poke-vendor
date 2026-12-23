@@ -117,17 +117,6 @@ extension GameStore {
         save()
     }
 
-    /// A store from a save before the application keeps its account. It needs no review.
-    /// It runs once for a save from before the application (`migrated` is false). A new build sets `migrated` at once, so
-    /// a restart never approves a store that did not apply.
-    static func grandfatherDistributor(_ d: inout GameData) {
-        guard !d.distributor.migrated else { return }
-        d.distributor.migrated = true
-        guard let store = d.cardStore, d.day >= store.openDay, d.distributor.approvedDay == nil, d.distributor.appliedDay == nil else { return }
-        d.distributor.appliedDay = store.openDay
-        d.distributor.approvedDay = store.openDay
-    }
-
     // MARK: - The rep
 
     var repPoints: Int { data.distributor.repContactID.flatMap { contact($0) }.map { points(of: $0) } ?? 0 }

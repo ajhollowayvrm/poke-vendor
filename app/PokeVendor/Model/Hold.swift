@@ -22,7 +22,7 @@ extension GameStore {
         return false
     }
 
-    /// True for the status of an old hold. A save from before docs/66 can still hold it until `migrateHolds` runs.
+    /// True for the status of an old hold. No new item gets this status.
     nonisolated static func isOnHold(_ status: ItemStatus?) -> Bool {
         if case .onHold = status { return true }
         return false
@@ -61,26 +61,4 @@ extension GameStore {
         }
     }
 
-    /// The item repairs that the load runs for docs/66.
-    func migrateItemsOnLoad() {
-        migrateHolds()
-    }
-
-    /// An old hold leaves its status (docs/66, Part 5). The item stays where it was: at home, or in the unit. Its hold
-    /// start price becomes its start price.
-    func migrateHolds() {
-        func free(_ status: ItemStatus?) -> (status: ItemStatus?, since: Int, market: Double)? {
-            guard case .onHold(let since, let market, let stored) = status else { return nil }
-            return (stored == true ? .inStorage : nil, since, market)
-        }
-        for i in data.raw.indices {
-            if let h = free(data.raw[i].status) { data.raw[i].status = h.status; data.raw[i].startMarket = h.market; data.raw[i].startDay = h.since }
-        }
-        for i in data.slabs.indices {
-            if let h = free(data.slabs[i].status) { data.slabs[i].status = h.status; data.slabs[i].startMarket = h.market; data.slabs[i].startDay = h.since }
-        }
-        for i in data.sealed.indices {
-            if let h = free(data.sealed[i].status) { data.sealed[i].status = h.status; data.sealed[i].startMarket = h.market; data.sealed[i].startDay = h.since }
-        }
-    }
 }

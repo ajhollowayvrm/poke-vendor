@@ -1,7 +1,7 @@
 import Foundation
 
 // Credit, loans, payday loans, the pawn shop, and collections (docs/27-debt-and-loans.md). The credit card is in
-// Model/CreditCard.swift. The line of credit is gone: an old save moves its line onto the card (`retireLine`).
+// Model/CreditCard.swift. The line of credit is gone: a save cannot hold one now.
 
 extension Balance {
     /// The credit score: the range, the start, and the changes.
@@ -67,7 +67,7 @@ struct Loan: Codable, Identifiable, Hashable {
         case auto = "Car loan"
 
         /// A save from before 2026-12-14 can hold a funding loan kind (family, community, microloan, SBA). It loads as a personal
-        /// loan, and `migrateFunding` sets the right kind (Model/FundingMigration.swift).
+        /// loan.
         init(from decoder: Decoder) throws {
             let raw = try decoder.singleValueContainer().decode(String.self)
             self = Kind(rawValue: raw) ?? .personal
@@ -101,7 +101,7 @@ struct Loan: Codable, Identifiable, Hashable {
     var reportsToBureau: Bool { kind != .payday }
 }
 
-/// A revolving line of credit from an old save. The game has no line now: `retireLine` moves it onto the card.
+/// A revolving line of credit from an old save. The game has no line now. The type stays for the saved shape of `DebtState`.
 struct CreditLine: Codable, Hashable {
     let apr: Double
     let limit: Double
@@ -150,7 +150,7 @@ struct CollectionAccount: Codable, Identifiable, Hashable {
 struct DebtState: Codable, Hashable {
     var score = Balance.startingCreditScore
     var loans: [Loan] = []
-    /// Only in an old save, until `retireLine` moves it onto the card.
+    /// Not used now. The game has no line of credit.
     var line: CreditLine?
     var pawns: [PawnTicket] = []
     var collections: [CollectionAccount] = []

@@ -208,6 +208,11 @@ struct HubView: View {
         .fullScreenCover(isPresented: Binding(get: { store.madeIt != nil && store.report == nil }, set: { _ in })) {
             if let route = store.madeIt { MadeItView(route: route) }
         }
+        .alert("New game", isPresented: Binding(get: { store.saveDiscardedNotice }, set: { store.saveDiscardedNotice = $0 })) {
+            Button("OK") {}
+        } message: {
+            Text("Your saved game is from an older version. It cannot load. A new game started.")
+        }
         .onAppear {
             #if DEBUG
             runDemo()

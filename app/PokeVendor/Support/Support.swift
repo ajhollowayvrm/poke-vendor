@@ -291,13 +291,6 @@ enum Destamp {
         return patches[String(id)] != nil
     }
 
-    /// A card from a save made before the patches: an Unlimited print with a patch gets "#destamp".
-    static func migrate(_ card: inout OwnedCard) {
-        guard let image = card.print.image, !image.contains("#"), !card.print.variant.contains("1st Edition"),
-              !SetLibrary.isFirstEdition(card.setSlug), hasPatch(image) else { return }
-        card.print.image = image + "#destamp"
-    }
-
     /// The image with its patch over the stamp, when the URL asks for one and a patch exists.
     static func apply(_ image: UIImage, url: URL) -> UIImage {
         guard url.fragment == "destamp", let id = url.lastPathComponent.split(separator: "_").first,

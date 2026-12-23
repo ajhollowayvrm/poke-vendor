@@ -16,8 +16,6 @@ extension Balance {
     static let accountSeeds: [Double] = [0, 1000, 2500, 5000]
     /// The quick amounts on the transfer buttons.
     static let accountTransferSteps: [Double] = [100, 500, 1000, 5000]
-    /// A store from an older save gets its account with this many days of wages, on top of the next rent and overhead.
-    static let accountLegacyWageDays = 14
 }
 
 @MainActor
@@ -239,20 +237,6 @@ extension GameStore {
         data.businessCash = 0
         addLedger(-contribution, .transfer, "Into the business account · \(storeName)", account: .personal)
         addLedger(contribution, .transfer, "From your own account", account: .business)
-    }
-
-    /// A store from before the business account: the account opens with the next rent, the overhead, and two weeks of
-    /// wages from the player's own cash, or all of it when that is less.
-    func openLegacyBusinessAccount() {
-        guard let s = data.cardStore, data.businessCash == nil else { return }
-        data.businessCash = 0
-        let need = s.rent + storeOverhead(s).total + Double(Balance.accountLegacyWageDays) * staffDailyWage
-        let amount = floorCents(max(0, min(need, data.cash)))
-        if amount >= 0.01 {
-            addLedger(-amount, .transfer, "Into the business account · \(s.name)", account: .personal)
-            addLedger(amount, .transfer, "From your own account", account: .business)
-        }
-        log("\(s.name) has its own business account now. Store sales go into it, and store bills come out of it. You moved \(money(amount)) into it to start. A bill that it cannot pay fails, so keep money in it.")
     }
 
     /// Brings a business account that is below zero back to zero (docs/71-financial-audit.md, A2). The player's own cash
