@@ -46,7 +46,13 @@ struct SponsorInbox: View {
                 }
             }
             Text(store.sponsorOfferText(offer)).font(.subheadline.monospacedDigit()).foregroundStyle(Theme.green)
-            if offer.accepted, let end = offer.deadlineDay {
+            if offer.accepted, offer.pausedDay != nil {
+                Tag(text: "PAUSED", color: Theme.orange)
+                Text("A callout about you is too hot. The deal gives no pay and no gifts. The deadline moves with each paused day. The deal starts again when the heat is below \(Int(Balance.sponsorResumeHeat)).")
+                    .font(.caption)
+                    .foregroundStyle(Theme.muted)
+                Button("Drop sponsor") { dropping = offer }.buttonStyle(PillStyle())
+            } else if offer.accepted, let end = offer.deadlineDay {
                 Text("\(offer.postsDone) of \(offer.posts) paid posts ·\u{00A0}due day \(end + 1)").font(.caption.monospacedDigit())
                 if offer.hasGoods {
                     Text("Post it from the summary of a rip. Do not sell their product or rip it off camera.")

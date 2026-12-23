@@ -133,6 +133,9 @@ extension Balance {
     static let ripShipBigTicket = 500.0
     /// Each rival creator takes 5% of the buyers, down to 80%.
     static let ripShipRivalStep = 0.05
+    /// The other channels that sell the same product live. The count was the number of rival creators before the
+    /// influencers took their place.
+    static let ripShipCompetitors = 2
     static let ripShipRivalFloor = 0.80
     static let ripShipRepeatBuyerChance = 0.5
     /// A repeat buyer who did well last time pays up to 5% more. One who did badly pays up to 5% less.

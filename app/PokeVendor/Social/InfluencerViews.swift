@@ -134,6 +134,7 @@ struct InfluencerDetailView: View {
     @State private var pitching = false
     @State private var favors = false
     @State private var resultID: CollabResultID?
+    @State private var sealResult: String?
 
     /// The collab whose result the sheet shows.
     private struct CollabResultID: Identifiable { let id: UUID }
@@ -164,6 +165,11 @@ struct InfluencerDetailView: View {
         .sheet(isPresented: $pitching) { CollabPitchSheet(id: id) }
         .sheet(isPresented: $favors) { FavorLedgerView(focus: id) }
         .sheet(item: $resultID) { CollabResultView(dealID: $0.id) }
+        .alert("Verified Odds", isPresented: Binding(get: { sealResult != nil }, set: { if !$0 { sealResult = nil } })) {
+            Button("OK") { sealResult = nil }
+        } message: {
+            Text(sealResult ?? "")
+        }
     }
 
     /// The collabs with this influencer: the one on the calendar, and the results of the old ones.
@@ -327,6 +333,7 @@ struct InfluencerDetailView: View {
         case .cancelCollab:
             if let deal = store.scheduledCollab(id) { store.cancelCollab(deal.id) }
         case .favors: favors = true
+        case .oddsSeal: sealResult = store.requestOddsSeal()
         }
     }
 }

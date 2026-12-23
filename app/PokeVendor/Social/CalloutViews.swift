@@ -24,11 +24,13 @@ struct CalloutCard: View {
                 if callout.receipts { Tag(text: "RECEIPTS", color: Theme.orange) } else { Tag(text: "NO PROOF YET", color: Theme.muted) }
             }
             Text(store.name(of: callout.accuser)).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+            if let tier = store.calloutTier(callout) { CalloutAccuserProfile(callout: callout, tier: tier) }
             Text(callout.text).font(.subheadline)
             ProgressView(value: min(100, max(0, callout.heat)), total: 100)
                 .tint(heatColor)
                 .animation(.easeOut(duration: 0.4), value: callout.heat)
             Text("Heat \(Int(callout.heat)) ·\u{00A0}\(callout.reason)").font(.caption).foregroundStyle(Theme.muted)
+            if store.calloutTier(callout) != nil { CalloutCrowd(callout: callout) }
             if let reply = callout.reply, let day = callout.replyDay {
                 Text("\(reply.label) ·\u{00A0}day \(day + 1)").font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
             }
@@ -71,7 +73,8 @@ struct CalloutsSection: View {
         let closed = Array(store.data.callouts.closed.suffix(3).reversed())
         DetailBox(title: "Callouts") {
             RecordBadge()
-            if mine.isEmpty && others.isEmpty && closed.isEmpty {
+            ForEach(store.calloutRumors) { RumorBanner(rumor: $0) }
+            if mine.isEmpty && others.isEmpty && closed.isEmpty && store.calloutRumors.isEmpty {
                 Text("Nobody is talking about you.").font(.subheadline).foregroundStyle(Theme.muted)
             }
             ForEach(mine) { c in CalloutCard(callout: c) { reply = CalloutReplyTarget(id: $0) } }
@@ -105,7 +108,8 @@ struct CalloutsView: View {
     }
 }
 
-/// Four replies. A blocked reply shows why. The text never says whether the claim is true.
+/// The replies. A blocked reply shows why. For a person or a rival the text never says whether the claim is true.
+/// For an influencer the sheet shows the cause, and the cost of each reply before the player selects it.
 struct CalloutReplySheet: View {
     @Environment(GameStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -118,7 +122,11 @@ struct CalloutReplySheet: View {
                 VStack(alignment: .leading, spacing: 12) {
                     if let c = store.callout(calloutID) {
                         Text(c.text).font(.subheadline)
-                        ForEach(CalloutReply.allCases, id: \.self) { reply in
+                        if let tier = store.calloutTier(c) {
+                            CalloutAccuserProfile(callout: c, tier: tier)
+                            CalloutCrowd(callout: c)
+                        }
+                        ForEach(replies(c), id: \.self) { reply in
                             row(c, reply)
                         }
                     } else {
@@ -139,15 +147,23 @@ struct CalloutReplySheet: View {
         .presentationDetents([.medium, .large])
     }
 
+    /// A creator cannot be denied: that reply does not show for a callout from an influencer.
+    private func replies(_ c: Callout) -> [CalloutReply] {
+        store.calloutTier(c) == nil ? CalloutReply.allCases.filter { $0 != .apologize || c.target == .player }
+                                    : CalloutReply.allCases.filter { $0 != .deny }
+    }
+
     private func effect(_ c: Callout, _ reply: CalloutReply) -> String {
+        if store.calloutTier(c) != nil { return store.influencerReplyEffect(c, reply) }
         switch reply {
-        case .silent: "Let it fade. It loses \(Int(Balance.calloutDecay * 100))% of its heat each night."
-        case .deny: "Works if the claim is false. If it is true and people find proof, it gets worse."
+        case .apologize: return "Say sorry. The heat falls at once. It costs a little if the claim is false."
+        case .silent: return "Let it fade. It loses \(Int(Balance.calloutDecay * 100))% of its heat each night."
+        case .deny: return "Works if the claim is false. If it is true and people find proof, it gets worse."
         case .makeRight:
-            c.actKind == .unshippedOrder && !c.sourceSettled && c.sourceID.map(store.ripShipOrderOpen) == true
+            return c.actKind == .unshippedOrder && !c.sourceSettled && c.sourceID.map(store.ripShipOrderOpen) == true
                 ? "Ship it now and pay \(money(store.makeRightCost(c))) for the wait."
                 : "Pay \(money(store.makeRightCost(c))). It ends tomorrow, and the damage is smaller."
-        case .counter: "Hit back. You gain a few followers, but the heat goes up on both sides."
+        case .counter: return "Hit back. You gain a few followers, but the heat goes up on both sides."
         }
     }
 
@@ -159,7 +175,7 @@ struct CalloutReplySheet: View {
             withAnimation { result = line }
         } label: {
             VStack(alignment: .leading, spacing: 2) {
-                Text(reply.label).font(.subheadline.weight(.semibold))
+                Text(store.replyLabel(c, reply)).font(.subheadline.weight(.semibold))
                 Text(block ?? effect(c, reply)).font(.caption).foregroundStyle(block == nil ? Theme.muted : Theme.orange)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -189,7 +205,7 @@ struct RivalCalloutBox: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
                         Text(r.name).font(.subheadline.weight(.medium))
-                        Text(r.kind == .creator ? "Creator" : "Flipper").font(.caption).foregroundStyle(Theme.muted)
+                        Text("Flipper").font(.caption).foregroundStyle(Theme.muted)
                         Spacer()
                         Text("Proof: \(proof)").font(.caption.monospacedDigit()).foregroundStyle(proof > 0 ? Theme.green : Theme.muted)
                     }
@@ -215,5 +231,105 @@ struct RivalCalloutBox: View {
                 Text("You have proof. You cannot call this rival out again for \(Balance.playerCalloutCooldown) days.")
             }
         }
+    }
+}
+
+// MARK: - Influencer callouts (Model/InfluencerCallouts.swift)
+
+/// The accuser of an influencer callout: the reach tier, the followers at the start, the cause, the decay rate of this
+/// callout, and the cost for the player with the heat that the callout has now.
+struct CalloutAccuserProfile: View {
+    @Environment(GameStore.self) private var store
+    let callout: Callout
+    let tier: ReachTier
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 6) {
+                Tag(text: tier.label.uppercased(), color: tier == .macro || tier == .mega ? .red : Theme.orange)
+                Text("\(callout.accuserFollowers.formatted()) followers").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                if case .influencer(let id) = callout.accuser, let person = Influencer.id(id) {
+                    Text("·\u{00A0}\(person.calloutStyle.label)").font(.caption).foregroundStyle(Theme.muted)
+                }
+            }
+            Text("Cause: \(callout.type.label) ·\u{00A0}\(strength)").font(.caption)
+            Text("It loses \(Int((store.calloutDecayRate(callout) * 100).rounded()))% of its heat each day.")
+                .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+            if callout.target == .player {
+                let pack = Int((store.calloutPackPenalty(callout) * 100).rounded())
+                let shop = Int((min(Balance.calloutStorePenaltyCap, store.calloutPackPenalty(callout) * Balance.calloutStoreShare) * 100).rounded())
+                Text("Now: pack sales -\(pack)% ·\u{00A0}store and listings -\(shop)%").font(.caption.monospacedDigit()).foregroundStyle(Theme.orange)
+                if store.hasAccount {
+                    Text("At the end: about \(store.calloutLossPreview(callout).formatted()) followers leave.")
+                        .font(.caption.monospacedDigit()).foregroundStyle(Theme.orange)
+                }
+            }
+        }
+    }
+
+    /// How much of the claim is true, in words.
+    private var strength: String {
+        let legit = store.calloutLegit(callout)
+        return legit >= 0.9 ? "the claim is true" : legit >= 0.6 ? "the claim is mostly true"
+            : legit >= 0.4 ? "the claim is half true" : "the claim is weak"
+    }
+}
+
+/// The influencers who joined the attack, and those who defended the player.
+struct CalloutCrowd: View {
+    let callout: Callout
+
+    var body: some View {
+        if !callout.attackers.isEmpty { line("Attack", callout.attackers, .red) }
+        if !callout.allies.isEmpty { line("Defense", callout.allies, Theme.green) }
+    }
+
+    private func line(_ title: String, _ ids: [String], _ color: Color) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Tag(text: title.uppercased(), color: color)
+            Text(ids.map { Influencer.id($0)?.name ?? $0 }.joined(separator: ", ")).font(.caption)
+        }
+    }
+}
+
+/// A rumor: the warning before a callout, the days left, the way to fix the cause, and the perk that buries it.
+struct RumorBanner: View {
+    @Environment(GameStore.self) private var store
+    let rumor: CalloutRumor
+    @State private var result: String?
+
+    var body: some View {
+        let fix = store.rumorFix(rumor)
+        let days = max(0, rumor.dueDay - store.day)
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Image(systemName: "ear.trianglebadge.exclamationmark").foregroundStyle(Theme.orange)
+                Text("Rumor ·\u{00A0}\(rumor.type.label)").font(.subheadline.weight(.semibold))
+                Spacer()
+                Tag(text: days == 0 ? "TONIGHT" : "\(days) \(days == 1 ? "DAY" : "DAYS")", color: Theme.orange)
+            }
+            Text(rumor.text).font(.subheadline)
+            Text(fix.detail).font(.caption).foregroundStyle(Theme.muted)
+            Button {
+                Haptics.tick()
+                result = store.fixRumor(rumor.id)
+            } label: { Text(fix.label).frame(maxWidth: .infinity) }
+                .buttonStyle(.borderedTap)
+                .tint(Theme.orange)
+                .disabledWhy(fix.block)
+            if let owner = store.buryRumorOwner {
+                Button {
+                    Haptics.tick()
+                    result = store.buryRumor(rumor.id)
+                } label: { Text("\(owner.name) buries it ·\u{00A0}\(money(store.buryRumorFee))").frame(maxWidth: .infinity) }
+                    .buttonStyle(.borderedTap)
+                    .disabledWhy(store.buryRumorBlock(rumor))
+                Text("The cause stays. It can come out again.").font(.caption).foregroundStyle(Theme.muted)
+            }
+            if let result { Text(result).font(.caption).foregroundStyle(Theme.cyan) }
+        }
+        .padding(10)
+        .background(Theme.surface)
+        .overlay(Rectangle().stroke(Theme.orange))
     }
 }

@@ -28,7 +28,8 @@ struct RivalMemory: Codable, Hashable {
 }
 
 struct Rival: Codable, Identifiable, Hashable {
-    enum Kind: String, Codable { case flipper, creator }
+    /// The rival creators are gone: the influencers of the catalog took their place (Model/Influencers.swift).
+    enum Kind: String, Codable { case flipper }
 
     var id = UUID()
     let name: String
@@ -42,7 +43,7 @@ struct Rival: Codable, Identifiable, Hashable {
     var credibility = 1.0
     /// The last meetings, oldest first.
     var memory: [RivalMemory] = []
-    /// A flipper's usual chains. Empty for a creator.
+    /// The usual chains of the flipper.
     var homeStores: [LocalStore] = []
     var lastSeenDay = -1
 
@@ -70,10 +71,7 @@ extension Rival {
 extension Balance {
     /// Invented names. None is a real public person.
     static let rivalFlipperNames = ["Tyler Voss", "Dana Ruiz", "Marco Bell", "Kayla Strom", "Devon Pike", "Jess Ortega"]
-    static let rivalCreatorNames = [("Phil", "@packratphil"), ("Sam Okafor", "@sealedsam"), ("Rhea Lin", "@rheapulls"),
-                                    ("Jonah Wade", "@jonahrips")]
     static let rivalFlippers = 3
-    static let rivalCreators = 2
     /// The meetings that a rival keeps.
     static let rivalMemoryKept = 3
     static let rivalBaseHostility = 0.15...0.35
@@ -85,9 +83,8 @@ extension Balance {
     static let rivalAisleHostility = 0.5
     /// The share of the gap to the base hostility that a rival loses each day.
     static let rivalHostilityPull = 0.02
-    /// Hostility gained when the player beats a rival in a camp line, and when the follower tier rises (a creator).
+    /// Hostility gained when the player beats a rival in a camp line.
     static let rivalBeatInLineHostility = 0.05
-    static let rivalCreatorTierRise = 0.10
     /// The chance that a rival flipper stands in a camp line at a store of theirs.
     static let rivalCampChance = 0.5
     /// A hostile rival flipper can take a table near the player at a booked show.
@@ -105,15 +102,13 @@ extension Balance {
 
 @MainActor
 extension GameStore {
-    /// Three rival flippers and two rival creators, the same for one run. On an old save it also marks today's
-    /// news as seen and sets the follower tier mark, so the first End Day after the update does not jump.
+    /// Three rival flippers, the same for one run. It also marks the news of today as seen.
     func seedRivals() {
         guard data.rivals.isEmpty else { return }
         var r = SeededRandom(seed: data.marketSeed ^ 0x5249_5641_4C53)
         func pick(_ count: Int) -> Int { r.int(0...(count - 1)) }
         func base() -> Double { r.double(Balance.rivalBaseHostility) }
         var flippers = Balance.rivalFlipperNames
-        var creators = Balance.rivalCreatorNames
         let chains = LocalStore.allCases.filter(\.isBigStore)
         var out: [Rival] = []
         for _ in 0..<Balance.rivalFlippers where !flippers.isEmpty {
@@ -125,11 +120,6 @@ extension GameStore {
             let handle = "@" + name.lowercased().replacingOccurrences(of: " ", with: "") + "flips"
             out.append(Rival(name: name, handle: handle, kind: .flipper, hostility: hostility, baseHostility: hostility,
                              homeStores: [a, b]))
-        }
-        for _ in 0..<Balance.rivalCreators where !creators.isEmpty {
-            let chosen = creators.remove(at: pick(creators.count))
-            let hostility = base()
-            out.append(Rival(name: chosen.0, handle: chosen.1, kind: .creator, hostility: hostility, baseHostility: hostility))
         }
         let seen = data.marketEvents.map(\.id)
         let tier = hasAccount ? followerTier : 0
@@ -185,27 +175,17 @@ extension GameStore {
 
 @MainActor
 extension GameStore {
-    /// End Day: hostility pulls back to each rival's base. Credibility regains once a week. Creators react when the
-    /// player's follower tier rises. No money moves.
+    /// End Day: hostility pulls back to each rival's base. Credibility regains once a week. No money moves.
     func rivalsEndDay() -> [String] {
         var rivals = data.rivals
         guard !rivals.isEmpty else { return [] }
-        let tier = hasAccount ? followerTier : 0
-        let rose = tier > data.retail.followerTierMark
         let weekly = data.day % 7 == 0
         var lines: [String] = []
         for i in rivals.indices {
             rivals[i].hostility += (rivals[i].baseHostility - rivals[i].hostility) * Balance.rivalHostilityPull
             if weekly { rivals[i].credibility = min(1, rivals[i].credibility + Balance.rivalCredWeekly) }
-            if rose, rivals[i].kind == .creator {
-                rivals[i].hostility = min(1, rivals[i].hostility + Balance.rivalCreatorTierRise)
-            }
-        }
-        if rose, let loudest = rivals.filter({ $0.kind == .creator }).max(by: { $0.hostility < $1.hostility }) {
-            lines.append("\(loudest.name) (\(loudest.handle)) noticed your channel grow. Creators see you as competition now.")
         }
         data.rivals = rivals
-        if rose { data.retail.followerTierMark = tier }
         lines += rivalTableReceipts()
         return lines
     }

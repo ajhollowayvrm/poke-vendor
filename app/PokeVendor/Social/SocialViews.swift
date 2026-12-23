@@ -51,7 +51,7 @@ struct SocialHubView: View {
                     ForEach(store.episodePiles) { EpisodePileCard(pile: $0) }
                     ForEach(store.allGiveaways, id: \.itemID) { GiveawayCard(giveaway: $0) }
                     ShortsSection()
-                    if !store.data.callouts.open.isEmpty || !store.activeRecords.isEmpty { CalloutsSection() }
+                    if !store.data.callouts.open.isEmpty || !store.activeRecords.isEmpty || !store.calloutRumors.isEmpty { CalloutsSection() }
                     inbox
                     if !store.saleTips.isEmpty { tips }
                     if let name = store.data.businessName {

@@ -10,6 +10,8 @@ import Foundation
 // 14 `ShowSession.counter` (Model/Shows.swift), 21 `applyFakeReadings` (Model/Counterfeits.swift).
 // Phase 4: 1 also on a collab video with that guest (`runCollab`), 17 `collabFee` and `finishCollab`, 18 `collabGain`
 // (all in Model/Collabs.swift). Perks 17 and 18 apply to each collab with their influencer, with no relationship rule.
+// Phase 8: 10 `calloutCrowdRolls`, 11 `buryRumor`, 12 `rumorWarningDays` (all in Model/InfluencerCallouts.swift),
+// 24 `requestOddsSeal` (Model/PackTrust.swift).
 
 extension Balance {
     /// A perk is active at this relationship or more.

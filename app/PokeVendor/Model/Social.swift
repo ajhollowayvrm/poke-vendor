@@ -61,6 +61,8 @@ struct SponsorOffer: Codable, Identifiable, Hashable {
     var sponsorID: String?
     var giftProductID: String?
     var mysteryPacks: Int?
+    /// The day a callout paused the deal (Model/InfluencerCallouts.swift). Nil: the deal runs.
+    var pausedDay: Int?
 
     var hasGoods: Bool { giftProductID != nil || mysteryPacks != nil }
 }
@@ -276,13 +278,15 @@ extension GameStore {
         save()
     }
 
-    var activeDeal: SponsorOffer? { data.social.offers.first { $0.accepted } }
+    /// The deal that the player can work on now. A deal that a callout paused is not active.
+    var activeDeal: SponsorOffer? { data.social.offers.first { $0.accepted && $0.pausedDay == nil } }
 
     /// Runs at End Day: burnout recovery, follower decay, sponsor offers, and deadlines.
     func advanceSocial() -> [String] {
         guard hasAccount else { return [] }
         var lines: [String] = []
         let hot = hottestCallout     // read before the copy of `data.social`
+        let block = sponsorBlockHeat
         let candidates = sponsorsForOffers
         var missed: [SponsorOffer] = []
         var s = data.social
@@ -296,7 +300,7 @@ extension GameStore {
         s.followers = max(0, s.followers - Int(decay.rounded()))
         for i in s.offers.indices.reversed() {
             let o = s.offers[i]
-            if o.accepted, let end = o.deadlineDay, data.day > end {
+            if o.accepted, o.pausedDay == nil, let end = o.deadlineDay, data.day > end {
                 s.offers.remove(at: i)
                 s.authenticity = max(0, s.authenticity - 0.15)
                 missed.append(o)
@@ -309,7 +313,7 @@ extension GameStore {
         // A running series brings sponsors more often (docs/32-short-form-video.md).
         let sponsorChance = 0.12 * (data.shorts.series.isEmpty ? 1 : Balance.seriesSponsorFactor)
         // A pitch that waits holds a place in the inbox.
-        if tier >= 1, s.offers.count + sponsorPitches.count < Balance.sponsorOfferLimit, hot < Balance.calloutSponsorBlockHeat, Double.random(in: 0..<1) < sponsorChance,
+        if tier >= 1, s.offers.count + sponsorPitches.count < Balance.sponsorOfferLimit, hot < block, Double.random(in: 0..<1) < sponsorChance,
            let sponsor = candidates.randomElement() {
             let offer = makeSponsorOffer(sponsor)
             s.offers.append(offer)

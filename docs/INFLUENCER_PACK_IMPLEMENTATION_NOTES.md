@@ -820,3 +820,146 @@ Build: 0 warnings, `rc=0`. By the rule in force, nothing else was verified.
 - A pack stack as a drawn object on the table: the booth shows its sales as the table note and in the log.
 - A separate screen to choose the run of a paid promotion: the newest open run gets it.
 - The callouts `badPacks`, `misleadingOdds`, `priceGouging` and the Inez seal: phase 8.
+
+## Phase 8: influencer callouts, rumors, tier rules, sponsor pause, perks 10, 11, 12, 24
+
+### Built
+
+- The callout system of `Model/Callouts.swift` has an influencer accuser: `CalloutAccuser.influencer(id)`, six new
+  `CalloutType` cases (`badPacks` 50, `misleadingOdds` 60, `priceGouging` 40, `snub` 35, `sidedWithRival` 35,
+  `randomBeef` 30), the reply `apologize`, and the `Callout` fields `allies`, `attackers`, `legit`, `accuserFollowers`.
+  The tier of the accuser comes from `accuserFollowers`, which is saved at the start and does not change.
+- The tier table is one data table: `Balance.calloutTierRule(_:)` (heat factor, decay multiplier, rolls, chance
+  multiplier, largest number of attackers, relationship limit of the attack pool, sponsor limits).
+- The six causes start a rumor, not a callout. A rumor shows for 2 days (4 with perk 12) with a way to fix the cause:
+  refund the unhappy buyers, close the run, or talk in private (1 hour and a gift). A due rumor whose cause is gone
+  drops. The complaint of the phase 3 `complain` choice starts a rumor.
+- Start heat, decay for each callout, pile-on rolls and defense rolls in the first 3 nights, `punch`, `vuln`, follower
+  loss at the end, pack penalty and store penalty: the formulas of section 8.
+- The replies on an influencer callout: Apologize, Ignore, Clap back, Make it right (refund of the affected buyers,
+  with a part refund when the cash is short). The sheet shows the effect and the cost of each reply before the tap.
+- The limit of 3 open callouts merges as before. A merged callout keeps the larger `accuserFollowers` and the larger
+  `legit`, and the second influencer becomes an attacker.
+- A retired accuser: the rumors drop, and an open callout loses 50% of its heat or more each night.
+- Sponsors: `sponsorBlockHeat` replaces `Balance.calloutSponsorBlockHeat` at each test in `Sponsors.swift` and
+  `Social.swift`. `sponsorCalloutEndDay()` pauses or ends the active deal by the tier of the hottest influencer
+  callout. A paused deal gives no pay and no gifts, its deadline and its arrival days move one day each night, and it
+  starts again below heat 35.
+- `Rival.Kind.creator` is gone, with its names, its seeding and its tier-rise reaction. The flipper rivals stay.
+  `GameData.currentSchema` is 3, so an older save is deleted with the notice.
+- Perk 10 (`kidDefense`): the owner defends each `kids` callout one time on the first night for -20, and a defense roll
+  of the owner on a `kids` callout gives -20.
+- Perk 11 (`buryRumor`): a button on the rumor banner. The fee is 0.5 × the base collab price. One use each 30 days.
+  The hidden act is hidden again and can come out again.
+- Perk 12 (`rumorWarning`): `rumorWarningDays` is 4.
+- Perk 24 (`verifiedOdds`): the action "Ask for the Verified Odds seal" on the detail screen of the owner.
+  `requestOddsSeal()` sells 3 real units of an open run through `sellPackUnit`, then tests the listing. A pass gives
+  trust +10 (to 100) and the seal for 60 days. A lie that comes out removes the seal. Pack Studio and the Trust
+  screen show the seal.
+
+### Files changed
+
+- New: `Model/InfluencerCallouts.swift`.
+- Changed: `Model/Callouts.swift`, `Model/Sponsors.swift`, `Model/Social.swift`, `Model/Rivals.swift`,
+  `Model/LiveStream.swift`, `Model/RipShip.swift`, `Model/GameStore.swift`, `Model/CardStore.swift`,
+  `Model/PlayerPacks.swift`, `Model/Collabs.swift`, `Model/PackTrust.swift`, `Model/CreatorEconomy.swift`,
+  `Model/Influencers.swift`, `Model/Perks.swift`, `Social/CalloutViews.swift`, `Social/InfluencerViews.swift`,
+  `Social/SocialViews.swift`, `Social/SponsorViews.swift`, `Inventory/PackStudioViews.swift`, `Hub/FlipperViews.swift`,
+  `Hub/HubView+Debug.swift`, `PokeVendor.xcodeproj/project.pbxproj`.
+
+### APIs for the later phases
+
+- Phase 9, a scandal or an NPC callout that names the player:
+  `startInfluencerCallout(_ id:type:legit:text:sourceID:actID:actKind:force:) -> String?` opens the callout at once.
+  `startRumor(_ id:type:legit:text:sourceID:actID:actKind:) -> String?` gives the warning first. The two functions
+  return the report line, and they do not call `save()`.
+- Phase 9, a callout between two influencers:
+  `startInfluencerFeud(accuser:target:type:legit:text:) -> UUID?`. The target is `CalloutTarget.influencer(id)`. The
+  callout decays with the tier rule and has no cost for the player. The pile-on and defense rolls do not run for it.
+  A player defense must change `heat` and `allies` of that callout. A favor of the kind "defend them" must go through
+  `addInfluencerFavor`. Phase 8 has no call site for it.
+- Phase 10, sentiment: `influencerCallouts` (open, about the player, hottest first), `calloutTier(_:)`,
+  `calloutLegit(_:)`, `packCalloutPenalty`, `storeCalloutPenalty`, `calloutRumors`.
+- `hasOddsSeal`, `removeOddsSeal()`, `oddsSealOwner`.
+
+### Ambiguities and the choice made
+
+- The plan names an old rule `demand × (1 - heat/200)`. The code does not have it. The new penalties are factors at
+  `packConvert`, `rollStoreSales` and the two `rollSale` paths. The largest open callout counts, not the sum.
+- `truth` of an influencer callout is `legit >= 0.5`. The proof exists from the start when `legit >= 0.7`. The random
+  "receipts come out" step does not run for an influencer callout.
+- The worked examples have no reply. Thus "Ignore, heat +10 at Macro or Mega" applies one time, when the player
+  selects Ignore on a true callout. A callout with no reply gets no +10.
+- Deny is not possible against an influencer. A clap back on a false callout always gives ×0.6, and the callout then
+  costs nothing at the end. Make it right on a false callout pays goodwill for ×0.9, one time.
+- A part refund: heat ×0.7, relationship +2, follower loss ×0.75. The player can complete it later for the rest.
+- A person or a flipper rival can also get an apology: true ×0.6 with a 0.2% follower loss, false ×0.9 and -0.05
+  authenticity. The other old rules are the same.
+- The complaint rumor uses the type `randomBeef` with legit 0.3.
+- Misleading odds: when an influencer sees the player, the rumor replaces the old buyer callout for that lie. If no
+  influencer is free, the old buyer callout opens.
+- The accuser of a pack cause: not retired, relationship below 40, met or with a tier floor at or below 100 × the
+  followers of the player. The draw is seeded and weighted by `volatility × (1 - rel/100)`. One influencer does not
+  repeat one cause in 30 days. Bad packs and scam price start one time for each run. Scam price needs 5 sales.
+- Snub: a missed collab, a cancelled collab, or an invitation with no answer on the last day of the week. The chance
+  is the volatility. Rival side: one rival for each collab, with the chance of their volatility.
+- Random callout: `0.004 × volatility × (1 + 2 × dramaBait) × auraMultiplier(.dramaRisk)` each day.
+- "Base collab price" for perk 11 is the middle of `priceRange` of the owner.
+- Perk 11 keeps the cooldown of the influencer and of the run. A buried lie stays in `discoveredLies`, so the Trust
+  Score still counts it. The owner does not bury a rumor of their own.
+- Perk 24, "claimed odds equal real odds": the pack has no entry in `lies` and the disclosure is not `.none`. The
+  test units are normal online sales, so they give reviews and can come back.
+- The rolls of a tier are spread over the 3 nights (Micro: 1 on night 1. Mega: 3, 3, 2).
+- `sponsorBlockHeat` gives the tier stop when a tiered callout is at or above it, else 60. A sponsor end removes the
+  deal and writes a sponsor note. The player keeps the goods that arrived.
+- The reply sheet shows how true the claim is for an influencer callout, because the plan asks for the cause and the
+  cost of each reply. The sheet for a person or a rival still hides the truth.
+- Rip & Ship used the count of rival creators (2). The constant `Balance.ripShipCompetitors = 2` keeps the value.
+
+### Check result
+
+Build: 0 warnings, `rc=0`. By the rule in force, nothing else was verified.
+
+Worked examples of section 8, calculated by hand with the constants in the code. No program ran them. Inputs of the
+plan: `badPacks`, legit 1.0, accuser trust 60, a player with 10,000 followers, no reply, no successful roll.
+
+- Micro accuser (30k followers): `punch = 1 + log10(30,000 / 10,000) = 1.48`, `vuln = 2.2 - 0.3 × 4 = 1.0`. Start heat
+  `50 × 0.6 × 1.1 × 1.0 = 33`. Decay `0.15 × 1.3 = 19.5%` each night. The heat is below 5 after 9 nights of decay: 10
+  days with the start night. Follower loss `0.01 × 1.48² × 1.0 × 1.0 × 0.33 = 0.72%` = 72 followers. Pack penalty on
+  the first day `0.33 × 0.20 × 1.48 = 10%`, store penalty 5%.
+- Mega accuser (2.4M followers): `punch = 1 + log10(240) = 3.38`. Start heat `50 × 3.0 × 1.1 = 165`, clamp 100. Decay
+  `0.15 × 0.45 = 6.75%` each night. Below 5 after 43 nights: 44 days. Follower loss `0.01 × 3.38² × 1.0 × 1.0 × 1.0 =
+  11.42%` = 1,142 followers. Pack penalty `1.0 × 0.20 × 3.38 = 68%`, cap 60%. Store penalty 30%.
+
+### For a later guardrail (phase 8)
+
+90. Start heat of each cause and tier against the formula, with the clamp 10 to 100.
+91. Decay: a Micro callout of heat 33 ends in 10 days. A Mega callout of heat 100 ends in 44 days.
+92. The tier does not change when the accuser gains or loses followers during the callout.
+93. Follower loss: Micro 72 and Mega 1,142 with the inputs of the plan. The cap is 30%. Make it right halves it. A
+    beaten false callout costs 0.
+94. Pack penalty and store penalty: caps 60% and 30%. A callout from a person or a flipper gives 0.
+95. Pile-on: the roll count of each tier (1, 2, 4, 8), the attacker limit (1, 2, 3, 5), and no influencer in both lists.
+96. Defense needs relationship 40 and trust 50. The heat never goes below 0.
+97. A rumor becomes a callout on the due night. A fixed rumor and a rumor with no cause do not.
+98. One cause does not start two rumors for one run. One influencer does not repeat one cause in 30 days.
+99. Refund on make it right: each sale is refunded one time, and the ledger has one `.refund` row for each.
+100. A part refund followed by a full refund gives a total of heat ×0.4 and relationship +5.
+101. The limit of 3 open callouts holds with influencer accusers. The merge keeps the larger `accuserFollowers`.
+102. Sponsor limits of each tier: offer stop, pause, end. A pause and a Macro or Mega end need legit 0.7 or more.
+103. A paused deal gives no pay and no gifts, does not fail its deadline, and starts again below heat 35.
+104. No saved rival has the kind `creator`. A save with schema 2 is deleted with the notice.
+105. Perk 10: -20 on a `kids` callout, one time for each callout. Perk 12: 4 days of warning.
+106. Perk 11: the second use in 30 days is refused. The lie can come out again, and its `discoveredDay` is nil.
+107. Perk 24: the 3 units leave the run one time, the money is booked as a sale, the item balance holds, the second
+     request in 60 days is refused, and a lie that comes out removes the seal and the +10.
+108. The End Day order: the rumors and causes run before the heat moves, and the sponsor step runs after it.
+109. A feud callout (`target: .influencer`) gives no cost to the player and no sponsor effect.
+
+### Deferred
+
+- A rumor entry in the Inbox: the rumor banner shows in the Callouts box of the Social tab and on the Callouts page.
+- A player defense in a callout between two influencers, and the ambient callouts: phase 9.
+- Sentiment that moves with callouts: phase 10.
+- The seal on the public pack listing of the player as seen by a buyer: the game has no such screen. Pack Studio and
+  the Trust screen show it.

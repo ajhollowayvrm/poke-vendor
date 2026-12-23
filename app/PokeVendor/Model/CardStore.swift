@@ -963,7 +963,8 @@ extension GameStore {
     func rollStoreSales(share: Double, storeName: String, casualShare: Double)
         -> (customers: Int, sold: Int, revenue: Double, cogs: Double, runnerCards: Int, runnerSealed: Int) {
         let cogsBefore = storeCogsMeter
-        let mean = expectedCustomers(day: data.day) * share
+        // An open callout from an influencer takes a share of the customers (Model/InfluencerCallouts.swift).
+        let mean = expectedCustomers(day: data.day) * share * (1 - storeCalloutPenalty)
         let rolled = max(0, Int((mean + Double.random(in: -2...2)).rounded()))
         #if DEBUG
         let customers = Self.forceStoreCustomers ?? rolled

@@ -332,6 +332,10 @@ struct PackSellerState: Codable, Hashable {
     var oldReviews = 0
     var oldStars = 0
     var oldValue = 0.0
+    /// Perk 24, the Verified Odds seal (Model/PackTrust.swift): the last day of the seal, and the day of the last
+    /// request. Optional, so a save of an earlier phase still loads.
+    var sealUntil: Int?
+    var sealRequestDay: Int?
 }
 
 struct PackReview: Codable, Hashable {

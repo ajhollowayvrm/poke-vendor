@@ -71,7 +71,8 @@ struct PackStudioView: View {
                     Banner(text: "The platform banned your packs until \(GameCalendar.date(day).shortText).", color: Theme.orange)
                 }
                 ZoomLink(to: .packTrust) {
-                    ChevronRow(icon: "checkmark.seal", title: "Trust Score \(Int(store.packTrust.rounded()))",
+                    ChevronRow(icon: store.hasOddsSeal ? "checkmark.seal.fill" : "checkmark.seal",
+                               title: "Trust Score \(Int(store.packTrust.rounded()))\(store.hasOddsSeal ? " · Verified Odds" : "")",
                                detail: "Largest run: \(store.packRunLimit) units · rating \(String(format: "%.1f", store.packRating))")
                         .padding(12)
                 }
@@ -732,8 +733,13 @@ struct TrustView: View {
         ScrollView {
             VStack(spacing: 14) {
                 DetailBox(title: "Trust Score") {
-                    Text("\(Int(parts.score.rounded()))").font(.system(size: 44, weight: .bold)).monospacedDigit()
-                        .foregroundStyle(parts.score >= 60 ? Theme.green : parts.score >= 30 ? Theme.text : Theme.orange)
+                    Text("\(Int(store.packTrust.rounded()))").font(.system(size: 44, weight: .bold)).monospacedDigit()
+                        .foregroundStyle(store.packTrust >= 60 ? Theme.green : store.packTrust >= 30 ? Theme.text : Theme.orange)
+                    if store.hasOddsSeal, let until = seller.sealUntil {
+                        Tag(text: "VERIFIED ODDS", color: Theme.green)
+                        Text("\(store.oddsSealOwner?.name ?? "A creator") tested your packs. Trust +\(Int(Balance.oddsSealTrust)) until \(GameCalendar.date(until).shortText). A false claim that comes out removes the seal.")
+                            .font(.caption).foregroundStyle(Theme.muted)
+                    }
                     packLine("Largest run", "\(store.packRunLimit) units")
                     if let next = store.packNextLimit {
                         packLine("Next limit", "\(next.units) units at a trust of \(Int(next.trust))")

@@ -298,7 +298,7 @@ extension HubView {
                 store.recordHiddenAct(.shelfBuyout, weight: 1, note: "demo", witnesses: 5, revealDay: store.day)
                 store.recordHiddenAct(.lowballKid, weight: 1, note: "demo", witnesses: 3, revealDay: store.day)
                 _ = store.calloutsEndDay()
-                if let rival = store.data.rivals.first { store.rivalCallout(RivalView(key: .rival(rival.id), hostility: 0.3, credibility: 1, creator: false)) }
+                if let rival = store.data.rivals.first { store.rivalCallout(RivalView(key: .rival(rival.id), hostility: 0.3, credibility: 1)) }
                 nav.path = [.callouts]
             case "amazon": nav.path = [.buy, .store(.amazon)]
             case "ebay":

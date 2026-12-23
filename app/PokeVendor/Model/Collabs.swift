@@ -493,6 +493,8 @@ extension GameStore {
         data.creator.collabs[i].state = .cancelled
         if deal.flatFee > 0 { addLedger(deal.flatFee, .refund, "Collab fee back · \(name)") }
         changeRelationship(deal.influencerID, by: Balance.collabRelCancel, note: "You called off the collab.")
+        // A refused deal can start a rumor (Model/InfluencerCallouts.swift).
+        if let line = snubInfluencer(deal.influencerID, what: "you called off a collab") { log(line) }
         log("You called off the collab with \(name).", cash: deal.flatFee > 0 ? deal.flatFee : nil)
         saveNow()
     }
@@ -629,6 +631,8 @@ extension GameStore {
         changeRelationship(id, by: result.relationship, note: "You made a \(deal.format.label.lowercased()) together.")
         data.creator.collabs[i].state = .done
         data.creator.collabs[i].result = result
+        // A rival of the guest can start a rumor: the player took a side (Model/InfluencerCallouts.swift).
+        if let line = sidedWith(id) { log(line) }
         if risk == .scandal {
             var rng = SplitMix64(seed: SplitMix64.mix(data.marketSeed, SplitMix64.hash(deal.id.uuidString), 0x5CA_DA1))
             data.creator.collabs[i].scandalDay = today + 1 + rng.below(Balance.collabScandalDays)
@@ -659,6 +663,8 @@ extension GameStore {
                 data.creator.collabs[i].state = .missed
                 changeRelationship(deal.influencerID, by: Balance.collabRelMissed, note: "You missed the collab.")
                 lines.append("You missed the collab with \(name). They keep the fee, and they will remember it.")
+                // A missed deal can start a rumor (Model/InfluencerCallouts.swift).
+                if let line = snubInfluencer(deal.influencerID, what: "you did not come to the collab") { lines.append(line) }
                 Haptics.loss()
             }
             if deal.state == .done, let day = deal.scandalDay, day <= today {

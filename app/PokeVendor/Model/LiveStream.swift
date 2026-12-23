@@ -191,8 +191,7 @@ final class StreamSession {
         target = boost * (Balance.streamBaseViewers + Balance.streamViewersPerFollower * Double(store.social.followers))
             * store.productionQuality * store.postTiming * luck * (scheduled ? Balance.scheduledStreamBonus : 1)
             * (0.4 + store.social.authenticity)
-        let rivalCreators = store.data.rivals.filter { $0.kind == .creator }.count
-        ripShipRivalFactor = max(Balance.ripShipRivalFloor, 1 - Balance.ripShipRivalStep * Double(rivalCreators))
+        ripShipRivalFactor = max(Balance.ripShipRivalFloor, 1 - Balance.ripShipRivalStep * Double(Balance.ripShipCompetitors))
         viewers = max(1, target * 0.3)
         peakViewers = Int(viewers)
         store.currentStreamPeakViewers = peakViewers

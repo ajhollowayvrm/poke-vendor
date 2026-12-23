@@ -240,7 +240,7 @@ struct Influencer: Identifiable, Hashable, Sendable {
 
 /// One action on the detail screen of an influencer. `reason` says why the action is locked. Nil: the player can do it.
 struct InfluencerAction: Identifiable, Hashable {
-    enum Kind: Hashable { case follow, unfollow, packDrop, collab, filmCollab, cancelCollab, favors }
+    enum Kind: Hashable { case follow, unfollow, packDrop, collab, filmCollab, cancelCollab, favors, oddsSeal }
 
     let kind: Kind
     let title: String
@@ -389,6 +389,11 @@ extension GameStore {
             actions.append(InfluencerAction(kind: .collab, title: "Pitch a collab", icon: "person.2.wave.2", reason: collabLock(id)))
         }
         actions.append(InfluencerAction(kind: .favors, title: "Do a favor", icon: "hand.raised"))
+        // Perk 24: the owner of the perk tests the packs of the player (Model/PackTrust.swift).
+        if oddsSealOwner?.id == id {
+            actions.append(InfluencerAction(kind: .oddsSeal, title: "Ask for the Verified Odds seal", icon: "checkmark.seal",
+                                            reason: oddsSealBlock))
+        }
         return actions
     }
 

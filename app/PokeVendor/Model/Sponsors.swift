@@ -129,7 +129,7 @@ struct SponsorPacks: Codable, Identifiable, Hashable {
     let tier: MysteryPack.Tier
     let total: Int
     var left: Int
-    let arrivalDay: Int
+    var arrivalDay: Int
     /// A pack was sold or opened off camera during the deal. End Day checks it.
     var risk = false
 
@@ -298,7 +298,7 @@ extension GameStore {
 
     func sponsorNotes(_ id: String) -> [SponsorNote] { (sponsorBook.notes ?? []).filter { $0.sponsorID == id }.reversed() }
 
-    private func noteSponsor(_ id: String, _ text: String) {
+    func noteSponsor(_ id: String, _ text: String) {
         let note = SponsorNote(sponsorID: id, day: data.day, text: text)
         changeBook { $0.notes = Array((($0.notes ?? []) + [note]).suffix(Balance.sponsorNoteLimit)) }
     }
@@ -327,7 +327,7 @@ extension GameStore {
         if data.social.offers.contains(where: { Sponsor.of($0)?.id == sponsor.id }) { return "You have an offer or a deal with them." }
         if (book.standing[sponsor.id] ?? 0) <= Balance.sponsorBadStanding { return "They will not work with you." }
         if let until = book.blockedUntil[sponsor.id], until > data.day { return "They do not take your pitch until day \(until + 1)." }
-        if hottestCallout >= Balance.calloutSponsorBlockHeat { return "No company signs you during this callout." }
+        if hottestCallout >= sponsorBlockHeat { return "No company signs you during this callout." }
         if data.social.offers.count + pitches.count >= Balance.sponsorOfferLimit { return "Your inbox has no room for one more offer." }
         if pitches.contains(where: { $0.day == data.day }) { return "You can send one pitch each day." }
         return nil
@@ -357,7 +357,7 @@ extension GameStore {
     }
 
     private func sponsorRefusalReason(_ sponsor: Sponsor) -> String {
-        if hottestCallout >= Balance.calloutSponsorBlockHeat { return "They saw the callout about you." }
+        if hottestCallout >= sponsorBlockHeat { return "They saw the callout about you." }
         if data.social.followers < sponsor.minFollowers * 3 / 2 { return "They want a larger audience." }
         if data.social.authenticity < 0.5 { return "They do not trust your track record." }
         if (sponsorBook.standing[sponsor.id] ?? 0) < 0 { return "They remember your last deal." }
@@ -374,7 +374,7 @@ extension GameStore {
         var lines: [String] = []
         for pitch in due {
             guard let sponsor = Sponsor.id(pitch.sponsorID) else { continue }
-            let open = hottestCallout < Balance.calloutSponsorBlockHeat && (sponsorBook.blockedUntil[sponsor.id] ?? 0) <= today
+            let open = hottestCallout < sponsorBlockHeat && (sponsorBook.blockedUntil[sponsor.id] ?? 0) <= today
                 && (sponsorBook.standing[sponsor.id] ?? 0) > Balance.sponsorBadStanding
                 && data.social.followers >= sponsor.minFollowers
             let chance = sponsorPitchChance(sponsor)
@@ -397,7 +397,7 @@ extension GameStore {
 
     /// Fills one post of the deal. A deal with goods needs a video: a quick post does not fill it.
     func fillSponsorDeal(video: Bool, views: Int) {
-        guard let i = data.social.offers.firstIndex(where: { $0.accepted }) else { return }
+        guard let i = data.social.offers.firstIndex(where: { $0.accepted && $0.pausedDay == nil }) else { return }
         let offer = data.social.offers[i]
         guard video || !offer.hasGoods else { return }
         let sponsor = Sponsor.of(offer)

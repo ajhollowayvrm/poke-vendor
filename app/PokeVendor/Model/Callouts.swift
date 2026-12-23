@@ -187,9 +187,11 @@ extension HiddenAct {
     }
 }
 
-/// The five real kinds of callout, plus the backfire of a baseless callout by the player.
+/// The five real kinds of callout, plus the backfire of a baseless callout by the player. The last six are the causes
+/// of an influencer callout (Model/InfluencerCallouts.swift).
 enum CalloutType: String, Codable, CaseIterable, Hashable {
     case kids, productIntegrity, fairness, greed, forbidden, smear
+    case badPacks, misleadingOdds, priceGouging, snub, sidedWithRival, randomBeef
 
     var label: String {
         switch self {
@@ -199,6 +201,12 @@ enum CalloutType: String, Codable, CaseIterable, Hashable {
         case .greed: "Greed"
         case .forbidden: "Forbidden product"
         case .smear: "Baseless drama"
+        case .badPacks: "Bad packs"
+        case .misleadingOdds: "Misleading odds"
+        case .priceGouging: "Scam price"
+        case .snub: "Snub"
+        case .sidedWithRival: "Took a side"
+        case .randomBeef: "Beef"
         }
     }
 
@@ -210,6 +218,12 @@ enum CalloutType: String, Codable, CaseIterable, Hashable {
         case .greed: "dollarsign.circle"
         case .forbidden: "exclamationmark.octagon"
         case .smear: "bubble.left.and.exclamationmark.bubble.right"
+        case .badPacks: "shippingbox"
+        case .misleadingOdds: "percent"
+        case .priceGouging: "tag"
+        case .snub: "hand.raised.slash"
+        case .sidedWithRival: "person.2.slash"
+        case .randomBeef: "flame"
         }
     }
 
@@ -222,6 +236,12 @@ enum CalloutType: String, Codable, CaseIterable, Hashable {
         case .greed: Balance.calloutHeatGreed
         case .forbidden: Balance.calloutHeatForbidden
         case .smear: Balance.calloutHeatSmear
+        case .badPacks: Balance.calloutHeatBadPacks
+        case .misleadingOdds: Balance.calloutHeatMisleadingOdds
+        case .priceGouging: Balance.calloutHeatPriceGouging
+        case .snub: Balance.calloutHeatSnub
+        case .sidedWithRival: Balance.calloutHeatSidedWithRival
+        case .randomBeef: Balance.calloutHeatRandomBeef
         }
     }
 }
@@ -239,21 +259,27 @@ enum CalloutAccuser: Codable, Hashable {
     case person(String)
     /// The player, on a callout about a rival (proposal 6.8).
     case player
+    /// An influencer of the catalog, by ID (Model/InfluencerCallouts.swift).
+    case influencer(String)
 }
 
 /// Who the callout is about. The player can call out a named rival, never a game shop.
 enum CalloutTarget: Codable, Hashable {
     case player
     case rival(UUID)
+    /// An influencer of the catalog, in a callout between two influencers.
+    case influencer(String)
 }
 
-/// The four replies (proposal 6.5).
+/// The replies (proposal 6.5). `apologize` came with the influencer callouts. For an influencer callout, `silent` is
+/// "ignore", `counter` is "clap back", and `makeRight` is the refund.
 enum CalloutReply: String, Codable, CaseIterable, Hashable {
-    case silent, deny, makeRight, counter
+    case silent, apologize, deny, makeRight, counter
 
     var label: String {
         switch self {
         case .silent: "Stay silent"
+        case .apologize: "Apologize"
         case .deny: "Deny"
         case .makeRight: "Make it right"
         case .counter: "Counter-callout"
@@ -305,6 +331,21 @@ struct Callout: Codable, Identifiable, Hashable {
     var endedDay: Int?
     var repApplied = 0
     var outcome: String?
+    /// The influencers who defended the player, and the influencers who joined the accuser. Catalog IDs.
+    var allies: [String] = []
+    var attackers: [String] = []
+    /// 0 to 1: how much of the claim holds. Nil on a callout from a person or a rival.
+    var legit: Double?
+    /// The followers of the influencer accuser when the callout opened. 0: no influencer accuser. The reach tier of
+    /// the callout comes from this number and stays the same until the callout ends.
+    var accuserFollowers = 0
+    /// The pile-on rolls and the defense rolls that ran.
+    var attackRolls = 0
+    var defenseRolls = 0
+    /// The player chose "stay silent" on a true callout from a Macro or Mega accuser. The heat rose one time.
+    var ignored = false
+    /// The player paid only a part of the refund.
+    var partRefund = false
 }
 
 extension Callout {
@@ -339,6 +380,14 @@ extension Callout {
         endedDay = try c.decodeIfPresent(Int.self, forKey: .endedDay)
         repApplied = try c.decodeIfPresent(Int.self, forKey: .repApplied) ?? 0
         outcome = try c.decodeIfPresent(String.self, forKey: .outcome)
+        allies = try c.decodeIfPresent([String].self, forKey: .allies) ?? []
+        attackers = try c.decodeIfPresent([String].self, forKey: .attackers) ?? []
+        legit = try c.decodeIfPresent(Double.self, forKey: .legit)
+        accuserFollowers = try c.decodeIfPresent(Int.self, forKey: .accuserFollowers) ?? 0
+        attackRolls = try c.decodeIfPresent(Int.self, forKey: .attackRolls) ?? 0
+        defenseRolls = try c.decodeIfPresent(Int.self, forKey: .defenseRolls) ?? 0
+        ignored = try c.decodeIfPresent(Bool.self, forKey: .ignored) ?? false
+        partRefund = try c.decodeIfPresent(Bool.self, forKey: .partRefund) ?? false
     }
 }
 
@@ -370,13 +419,20 @@ struct CalloutState: Codable, Hashable {
     var rivalReceipts: [RivalReceipt] = []
     /// The last day each named rival gave the player a receipt (1 per rival per 30 days).
     var receiptDay: [UUID: Int] = [:]
-    /// Drama that rival creators can use, from the gambling backlash. 0 to 0.5. Halves each week.
+    /// Drama that the influencers can use, from the gambling backlash. 0 to 0.5. Halves each week. It raises the
+    /// chance of a random callout (Model/InfluencerCallouts.swift).
     var dramaBait = 0.0
     var lastRivalCalloutDay = -999
     /// The last day the player posted a callout about each named rival.
     var playerCalloutDay: [UUID: Int] = [:]
     /// The last day the player gave a card to a kid.
     var kidGiftDay = -1
+    /// The rumors that are not callouts yet (Model/InfluencerCallouts.swift).
+    var rumors: [CalloutRumor] = []
+    /// The last day of each cause from each influencer. The key is `CalloutRumor.causeKey`.
+    var causeDay: [String: Int] = [:]
+    /// The last day the player paid to bury a rumor (perk 11).
+    var buryDay = -999
 
     init() {}
 
@@ -394,6 +450,9 @@ struct CalloutState: Codable, Hashable {
         lastRivalCalloutDay = v(.lastRivalCalloutDay, -999)
         playerCalloutDay = v(.playerCalloutDay, [:])
         kidGiftDay = v(.kidGiftDay, -1)
+        rumors = v(.rumors, [])
+        causeDay = v(.causeDay, [:])
+        buryDay = v(.buryDay, -999)
     }
 }
 
@@ -405,6 +464,13 @@ extension Balance {
     static let calloutHeatGreed = 40.0
     static let calloutHeatForbidden = 50.0
     static let calloutHeatSmear = 40.0
+    // The causes of an influencer callout (plan section 8).
+    static let calloutHeatBadPacks = 50.0
+    static let calloutHeatMisleadingOdds = 60.0
+    static let calloutHeatPriceGouging = 40.0
+    static let calloutHeatSnub = 35.0
+    static let calloutHeatSidedWithRival = 35.0
+    static let calloutHeatRandomBeef = 30.0
     /// Heat lost each night with no reply schedule, the heat that a named rival adds with each answer, the heat under
     /// which a callout ends, and the most days that a callout lasts.
     static let calloutDecay = 0.15
@@ -462,7 +528,8 @@ extension Balance {
     static let calloutReceiptsHeat = 10.0
     /// The start heat factor of a false rival callout for a player with no account.
     static let calloutNoAccountHeat = 0.5
-    /// No new sponsor offer at this heat or more.
+    /// No new sponsor offer at this heat or more. An influencer accuser can lower the limit: read
+    /// `GameStore.sponsorBlockHeat` (Model/InfluencerCallouts.swift), not this value.
     static let calloutSponsorBlockHeat = 60.0
     /// At a show, at this heat, this share of buyers mention the callout.
     static let calloutCrowdHeat = 50.0
@@ -557,7 +624,7 @@ extension GameStore {
     func startCallout(_ type: CalloutType, truth: Bool, receipts: Bool, heat: Double? = nil, accuser: CalloutAccuser,
                       text: String, force: Bool = false, actID: UUID? = nil, actKind: HiddenActKind? = nil,
                       sourceID: UUID? = nil, contactID: String? = nil, refund: Double = 0,
-                      repPaid: Bool = false) -> String? {
+                      repPaid: Bool = false, legit: Double? = nil, accuserFollowers: Int = 0) -> String? {
         let today = data.day
         let start = min(100, heat ?? type.startHeat)
         let open = data.callouts.open.filter { $0.target == .player }
@@ -573,6 +640,12 @@ extension GameStore {
                 c.heat = min(100, c.heat + start)
                 c.peak = max(c.peak, c.heat)
                 c.reason = "More people piled on."
+                // A merged callout keeps the larger accuser, and the influencer who joined is one of the attackers.
+                if accuserFollowers > 0 {
+                    c.accuserFollowers = max(c.accuserFollowers, accuserFollowers)
+                    c.legit = max(c.legit ?? (c.truth ? 1 : 0), legit ?? 0)
+                    if case .influencer(let id) = accuser, c.accuser != accuser, !c.attackers.contains(id) { c.attackers.append(id) }
+                }
                 data.callouts.open[k] = c
                 log(text)
                 return "Callout: \(text) It joined the talk about you. Heat \(Int(c.heat))."
@@ -580,10 +653,12 @@ extension GameStore {
             if actID == nil { return nil }
         }
         let pay = refund > 0 ? refund : goodwill(heat: start)
-        let c = Callout(type: type, accuser: accuser, startDay: today, text: text, truth: truth, receipts: receipts,
+        var c = Callout(type: type, accuser: accuser, startDay: today, text: text, truth: truth, receipts: receipts,
                         heat: start, peak: start, reason: receipts ? "They posted receipts." : "It is spreading.",
                         actID: actID, actKind: actKind, sourceID: sourceID, contactID: contactID, refund: pay,
                         repPaid: repPaid)
+        c.legit = legit
+        c.accuserFollowers = accuserFollowers
         data.callouts.open.append(c)
         if case .rival(.rival(let id)) = accuser {
             rememberRival(id, .rivalCalledOut, note: text, byPlayer: false)
@@ -631,6 +706,7 @@ extension GameStore {
         case .rival(let key): name(of: key)
         case .person(let name): name
         case .player: data.social.handle ?? "You"
+        case .influencer(let id): Influencer.id(id)?.name ?? "A creator"
         }
     }
 
@@ -666,14 +742,14 @@ extension GameStore {
     /// Every rival that can post: the named rivals, and the two game shops after a lease.
     func rivalPool() -> [RivalView] {
         var out = data.rivals.map { r in
-            RivalView(key: .rival(r.id), hostility: r.hostility, credibility: r.credibility, creator: r.kind == .creator)
+            RivalView(key: .rival(r.id), hostility: r.hostility, credibility: r.credibility)
         }
         if data.cardStore != nil {
             for shop in LocalStore.allCases where shop.isGameShop {
                 let points = Double(self.shop(shop).points)
                 out.append(RivalView(key: .shop(shop),
                                      hostility: Balance.shopRivalHostilityBase + Balance.shopRivalHostilityRange * (1 - points / 100),
-                                     credibility: credibility(.shop(shop)), creator: false))
+                                     credibility: credibility(.shop(shop))))
             }
         }
         return out
@@ -685,7 +761,6 @@ struct RivalView {
     let key: RivalKey
     let hostility: Double
     let credibility: Double
-    let creator: Bool
     var accuser: CalloutAccuser { .rival(key) }
 }
 
@@ -699,7 +774,10 @@ extension GameStore {
         storeShelfGouge()              // a high shelf price that stays up is a gouge each night
         lines += exposeHiddenActs()
         lines += rivalCalloutsWeekly()
+        // The causes and the rumors of the influencers, before the heat moves (Model/InfluencerCallouts.swift).
+        lines += influencerCalloutsEndDay()
         lines += advanceCallouts()
+        lines += sponsorCalloutEndDay()
         return lines.filter { !$0.isEmpty }
     }
 
@@ -745,6 +823,8 @@ extension GameStore {
 
     /// The victim posts most callouts. A rival breaks the story 1 time in 3.
     func openCallout(from a: HiddenAct) -> String? {
+        // A lie on a pack listing: an influencer who sees it starts a rumor first (Model/InfluencerCallouts.swift).
+        if let line = packLieRumor(a) { return line }
         let rivals = data.rivals
         let accuser: CalloutAccuser
         if let r = rivals.randomElement(), Double.random(in: 0..<1) < Balance.rivalBreaksStory {
@@ -793,7 +873,6 @@ extension GameStore {
             guard open.filter({ $0.target == .player }).count < Balance.calloutMaxOpen,
                   !open.contains(where: { $0.accuser == r.accuser && $0.target == .player }) else { continue }
             var p = (Balance.rivalCalloutBase + Balance.rivalCalloutHostility * r.hostility) * r.credibility
-            if r.creator { p += data.callouts.dramaBait }
             if today - data.callouts.lastRivalCalloutDay < Balance.rivalCalloutGap { p *= Balance.rivalCalloutGapFactor }
             guard Double.random(in: 0..<1) < p, let line = rivalCallout(r) else { continue }
             lines.append(line)
@@ -804,8 +883,7 @@ extension GameStore {
     /// A rival posts. 4 times in 10 it uses a real hidden act that fits the rival. Otherwise the claim is false.
     @discardableResult
     func rivalCallout(_ r: RivalView) -> String? {
-        let fits: Set<CalloutType> = r.creator ? [.fairness, .productIntegrity, .kids, .greed]
-                                               : [.greed, .forbidden, .productIntegrity]
+        let fits: Set<CalloutType> = [.greed, .forbidden, .productIntegrity]
         let acts = data.hiddenActs.filter { !$0.exposed && fits.contains($0.kind.calloutType) }   // a read
         let who = name(of: r.key)
         let line: String?
@@ -831,8 +909,7 @@ extension GameStore {
 
     private func falseType(_ r: RivalView) -> CalloutType {
         if case .shop = r.key { return Bool.random() ? .greed : .productIntegrity }
-        let options: [(CalloutType, Double)] = r.creator ? [(.fairness, 0.5), (.greed, 0.35), (.kids, 0.15)]
-                                                         : [(.greed, 0.7), (.productIntegrity, 0.3)]
+        let options: [(CalloutType, Double)] = [(.greed, 0.7), (.productIntegrity, 0.3)]
         return ShowSession.weighted(options) ?? .greed
     }
 
@@ -843,7 +920,12 @@ extension GameStore {
         case .fairness: "\(who) says your rip videos are staged."
         case .kids: "\(who) says you rip off kids at shows."
         case .forbidden: "\(who) says your stock fell off a truck."
-        case .smear: "\(who) says you start drama for views."
+        case .smear, .randomBeef: "\(who) says you start drama for views."
+        case .badPacks: "\(who) says your mystery packs are bad."
+        case .misleadingOdds: "\(who) says the odds on your packs are false."
+        case .priceGouging: "\(who) says your packs are a scam for the price."
+        case .snub: "\(who) says you let them down."
+        case .sidedWithRival: "\(who) says you took a side against them."
         }
     }
 
@@ -860,23 +942,27 @@ extension GameStore {
         let hostility = Dictionary(data.rivals.map { ($0.id, $0.hostility) }, uniquingKeysWith: { a, _ in a })
         var open = data.callouts.open
         var ended: [Callout] = []
+        var crowd: [String] = []
         for i in open.indices {
             var c = open[i]
             if c.startDay == today { continue }          // a new callout keeps its starting heat for one night
             if let from = c.fallFrom, let end = c.fallEndDay, let start = c.replyDay {
                 c.heat = today >= end ? 0 : from * Double(end - today) / Double(max(1, end - start))
             } else {
-                c.heat *= 1 - Balance.calloutDecay
+                // The reach tier of an influencer accuser sets the rate (Model/InfluencerCallouts.swift).
+                c.heat *= 1 - calloutDecayRate(c)
                 c.reason = "It is fading."
             }
+            // The pile-on and the defense of the influencers, in the first days.
+            crowd += calloutCrowdRolls(&c, today: today)
             // A named rival answers a deny or a counter the next night.
             if let reply = c.reply, reply == .deny || reply == .counter, c.replyDay == today - 1, c.fallFrom == nil,
                case .rival(.rival(let id)) = c.accuser, Double.random(in: 0..<1) < (hostility[id] ?? 0.5) {
                 c.heat = min(100, c.heat + Balance.calloutReplyHeat)
                 c.reason = "They answered your reply."
             }
-            // Receipts come out during the pile-on.
-            if c.truth, !c.receipts, c.heat >= Balance.calloutReceiptsMinHeat, Double.random(in: 0..<1) < Balance.calloutReceiptsDaily {
+            // Receipts come out during the pile-on. An influencer has the proof from the start, or never.
+            if c.truth, !c.receipts, calloutTier(c) == nil, c.heat >= Balance.calloutReceiptsMinHeat, Double.random(in: 0..<1) < Balance.calloutReceiptsDaily {
                 c.receipts = true
                 c.heat = min(100, c.heat + Balance.calloutReceiptsHeat)
                 c.reason = "Someone posted receipts."
@@ -888,7 +974,7 @@ extension GameStore {
         let endedIDs = Set(ended.map(\.id))
         open.removeAll { endedIDs.contains($0.id) }
         data.callouts.open = open                        // write back once, then apply the effects
-        return ended.map { settle($0) }
+        return crowd + ended.map { settle($0) }
     }
 
     /// The end of a callout. The peak heat sets the story cost, then the record and the Whatnot ban. It runs inside End
@@ -897,7 +983,9 @@ extension GameStore {
         let today = data.day
         guard c.target == .player else { return close(c, rep: 0, line: "") }
         // A false callout that the player beat with a deny, or paid off, costs nothing at the end.
-        let won = !c.truth && (c.madeRight || c.reply == .deny)
+        // A clap back also beats a false callout from an influencer.
+        let tier = calloutTier(c)
+        let won = !c.truth && (c.madeRight || c.reply == .deny || (tier != nil && c.reply == .counter))
         var rep = 0
         var line = "The callout from \(name(of: c.accuser)) faded."
         if !won {
@@ -905,7 +993,18 @@ extension GameStore {
             if viral { rep = Balance.storyBadViralRep } else if c.peak >= Balance.calloutBadPeak { rep = Balance.storyBadRep }
             if c.madeRight { rep = (rep + 1) / 2 }
             if c.repPaid { rep = 0 }
-            if viral, hasAccount, !c.madeRight {
+            if tier != nil {
+                // An influencer accuser: the loss depends on the size of the accuser and of the player. It replaces
+                // the viral loss. "Make it right" halves it.
+                if hasAccount {
+                    let loss = Int((Double(data.social.followers) * calloutFollowerLoss(c)).rounded())
+                    data.social.followers = max(0, data.social.followers - loss)
+                    if loss > 0 { line += " You lost \(loss.formatted()) followers." }
+                    if viral, !c.madeRight {
+                        data.social.authenticity = max(0, data.social.authenticity - Balance.calloutViralAuthenticity)
+                    }
+                }
+            } else if viral, hasAccount, !c.madeRight {
                 let loss = Int(Double(data.social.followers) * Balance.storyBadViralFollowerShare)
                 data.social.followers = max(0, data.social.followers - loss)
                 data.social.authenticity = max(0, data.social.authenticity - Balance.calloutViralAuthenticity)
@@ -933,10 +1032,13 @@ extension GameStore {
         if case .rival(.rival(let id)) = c.accuser {
             rememberRival(id, .calloutEnded, note: c.text, byPlayer: won)
         }
+        if case .influencer(let id) = c.accuser {
+            rememberInfluencer(id, won ? "Their callout about you failed." : "Their callout about you ended.")
+        }
         return close(c, rep: rep, line: line)
     }
 
-    private func close(_ callout: Callout, rep: Int, line: String) -> String {
+    func close(_ callout: Callout, rep: Int, line: String) -> String {
         var c = callout
         c.endedDay = data.day
         c.repApplied = rep
@@ -969,8 +1071,14 @@ extension GameStore {
     /// What each reply needs. Deny and counter need an account. They cannot both run on one callout.
     func replyBlock(_ c: Callout, _ reply: CalloutReply) -> String? {
         if c.fallFrom != nil { return "This callout is already ending." }
+        // An influencer accuser has its own rules for each reply (Model/InfluencerCallouts.swift).
+        if calloutTier(c) != nil { return influencerReplyBlock(c, reply) }
         switch reply {
         case .silent:
+            return nil
+        case .apologize:
+            if !hasAccount { return "You need a social account to post a reply." }
+            if c.reply != nil { return "You already answered in public." }
             return nil
         case .deny:
             if !hasAccount { return "You need a social account to post a reply." }
@@ -999,6 +1107,7 @@ extension GameStore {
     func replyToCallout(_ id: UUID, _ reply: CalloutReply) -> String {
         guard let first = callout(id) else { return "" }
         if let block = replyBlock(first, reply) { return block }
+        if calloutTier(first) != nil { return replyToInfluencerCallout(id, reply) }
         // Calls into Rip & Ship come first, because they can change this callout (`retireHiddenAct(force:)` halves the heat).
         var shippedNow = false
         let cost = makeRightCost(first)                   // read before `returnPalmedCards` changes the order
@@ -1018,6 +1127,8 @@ extension GameStore {
         case .silent:
             c.reason = "You stayed silent. It fades on its own."
             out = "You said nothing. The heat falls \(Int(Balance.calloutDecay * 100))% each day."
+        case .apologize:
+            (c, out) = apologyResult(c)
         case .deny:
             if c.truth {
                 c.heat = min(100, c.heat * Balance.calloutDenyTrueFactor)
@@ -1088,7 +1199,7 @@ extension GameStore {
             c.replyDay = today                         // "stay silent" never sets it
         }
         data.callouts.open[k] = c
-        if reply == .deny || reply == .counter || (reply == .makeRight && hasAccount) {
+        if reply == .deny || reply == .counter || reply == .apologize || (reply == .makeRight && hasAccount) {
             postResponse(subject: "\(reply.label) · \(who)", heat: c.heat)
         }
         log(out)
@@ -1109,12 +1220,13 @@ extension GameStore {
         case .productIntegrity: return "You showed the seals and the receipts for your stock."
         case .kids: return "Parents from your table vouched for you."
         case .forbidden: return "You posted your invoices."
-        case .smear: return "Your record speaks for itself."
+        case .smear, .badPacks, .misleadingOdds, .priceGouging, .snub, .sidedWithRival, .randomBeef:
+            return "Your record speaks for itself."
         }
     }
 
     /// The reply shows in the post list. It has no follower gain.
-    private func postResponse(subject: String, heat: Double) {
+    func postResponse(subject: String, heat: Double) {
         let followers = data.social.followers
         let views = max(1, Int(Double(followers) * 0.2 * max(0.3, heat / 50)))
         let post = SocialPost(day: data.day, type: .response, subject: subject, views: views, followerChange: 0,

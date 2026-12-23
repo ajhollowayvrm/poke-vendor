@@ -126,7 +126,7 @@ struct RivalsBox: View {
                             Spacer()
                             Text(mood.0).font(.caption.monospacedDigit()).foregroundStyle(mood.1)
                         }
-                        Text(r.kind == .creator ? "Creator" : "Flipper ·\u{00A0}" + r.homeStores.map(\.rawValue).joined(separator: ", "))
+                        Text("Flipper ·\u{00A0}" + r.homeStores.map(\.rawValue).joined(separator: ", "))
                             .font(.caption).foregroundStyle(Theme.muted)
                         if let last = r.memory.last { Text(last.note).font(.caption).foregroundStyle(Theme.muted) }
                     }

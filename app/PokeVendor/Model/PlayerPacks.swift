@@ -922,6 +922,8 @@ extension GameStore {
             * (Balance.packConvertTrustBase + trust / 100) * Balance.packDisclosureFactor(run.disclosure) * packHype(run)
         // Perk 15 (Celeste, `PerkID.wealthyBuyers`).
         if pack.price >= Balance.perkWealthyPrice, perkActive(.wealthyBuyers) { convert *= Balance.perkWealthyFactor }
+        // An open callout from an influencer takes a share of the buyers (Model/InfluencerCallouts.swift).
+        convert *= 1 - packCalloutPenalty
         return convert
     }
 
@@ -974,6 +976,7 @@ extension GameStore {
             if pack.states[slot] == .pulled, let l = pack.lies.firstIndex(where: { $0.kind == .pulledChase && $0.discoveredDay == nil }) {
                 pack.lies[l].discoveredDay = data.day
                 data.creator.packSeller.discoveredLies.append(data.day)
+                removeOddsSeal()
                 data.social.authenticity = max(0, data.social.authenticity - Balance.packAuthLie)
                 exposeHiddenAct(pack.lies[l].actID, inDays: 0)
                 updatePack(packID) { $0 = pack }
@@ -1127,6 +1130,7 @@ extension GameStore {
             guard rng.chance(chance) else { continue }
             pack.lies[l].discoveredDay = today
             data.creator.packSeller.discoveredLies.append(today)
+            removeOddsSeal()
             data.social.authenticity = max(0, data.social.authenticity - Balance.packAuthLie)
             exposeHiddenAct(pack.lies[l].actID, inDays: 0)
             lines.append("Buyers found a lie on the listing of \(pack.name). Your trust fell.")

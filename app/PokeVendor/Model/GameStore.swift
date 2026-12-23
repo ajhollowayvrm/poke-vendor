@@ -4,7 +4,7 @@ import Observation
 struct GameData: Codable {
     /// The save schema of this build. A save with another version, or with none, is deleted at launch and a new run
     /// starts (`GameStore.init`). Raise it when a saved type changes in a way that an old save cannot decode.
-    static let currentSchema = 2
+    static let currentSchema = 3
     var schemaVersion = GameData.currentSchema
     /// Influencers, collabs, auras, pack runs, pack orders, and player packs (Model/CreatorEconomy.swift).
     var creator = CreatorEconomy()
@@ -2336,7 +2336,7 @@ final class GameStore {
             let lowest = card.grade == nil ? card.tcgLowest(wear: card.listedWear(in: listing)) : Self.tcgLowest(for: card.print)
             let chance = listing.price <= lowest ? 0.30 : 0.30 * exp(-(listing.price / lowest - 1) * 35)
             let demand = channelDemand(listing.channel) * itemDemand(card.print.name) * PriceCycle.seasonDemand(sealed: false)
-            return Double.random(in: 0..<1) < chance * reachSaleFactor * demand * sellerLevel(.tcgplayer).sellFactor ? listing.price : nil
+            return Double.random(in: 0..<1) < chance * reachSaleFactor * demand * sellerLevel(.tcgplayer).sellFactor * (1 - storeCalloutPenalty) ? listing.price : nil
         }
         // The buyer prices the card by the condition in the listing.
         let market = card.grade == nil ? card.market(as: card.listedWear(in: listing)) : card.realMarket
@@ -2348,8 +2348,9 @@ final class GameStore {
 
     func rollSale(_ listing: Listing, market rawMarket: Double, sealed: Bool, slab: Bool = false, name: String, bonus: Double = 1,
                   productID: String? = nil) -> Double? {
+        // An open callout from an influencer takes a share of the buyers of each listing (Model/InfluencerCallouts.swift).
         let demand = channelDemand(listing.channel) * itemDemand(name) * PriceCycle.seasonDemand(sealed: sealed)
-            * flipperSaleFactor(productID, channel: listing.channel)
+            * flipperSaleFactor(productID, channel: listing.channel) * (1 - storeCalloutPenalty)
         // The auras (Model/Auras.swift): sealed demand, slab buyers, and the sale chance from $200.
         let aura = (sealed ? auraMultiplier(.hypeSales) : 1) * (slab ? auraMultiplier(.collector) : 1)
             * (listing.price >= Balance.auraPremiumPrice ? auraMultiplier(.premium) : 1)
