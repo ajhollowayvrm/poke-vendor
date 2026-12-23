@@ -28,6 +28,7 @@ struct TableStage: View {
                         Text("No one at your table.").font(.subheadline).foregroundStyle(Theme.muted).padding(.top, 40)
                     }
                     NewItemsButton(session: session)
+                    BoothPackStack(session: session)
                     Text("\(session.table.count) item\(session.table.count == 1 ? "" : "s") out ·\u{00A0}\(session.missed) visitor\(session.missed == 1 ? "" : "s") missed")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(Theme.muted)
@@ -770,5 +771,48 @@ struct PackageOfferSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
         }
+    }
+}
+
+/// The mystery packs of the player on the table of a regional show (Model/PackChannels.swift). The stack shows the
+/// units that the booth can still sell at this show. It shows nothing when the booth sells no pack.
+struct BoothPackStack: View {
+    @Environment(GameStore.self) private var store
+    let session: ShowSession
+
+    var body: some View {
+        if session.hasTable, let show = session.show {
+            let packs = store.boothPacks(at: show)
+            if !packs.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(packs, id: \.pack.id) { entry in
+                        let sold = entry.pack.boothShow == show.id ? entry.pack.boothSold : 0
+                        HStack(spacing: 10) {
+                            stack(entry.pack, left: entry.left)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(entry.pack.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                                Text("\(money(entry.pack.price)) ·\u{00A0}\(entry.left) left at this show ·\u{00A0}\(sold) sold")
+                                    .font(.caption).monospacedDigit().foregroundStyle(Theme.muted)
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    /// One pack image for each 8 units left, to a maximum of 5 images.
+    private func stack(_ pack: PlayerPack, left: Int) -> some View {
+        let layers = min(5, max(1, (left + 7) / 8))
+        return ZStack(alignment: .bottomLeading) {
+            ForEach(0..<layers, id: \.self) { i in
+                PlayerPackArt(style: pack.style, size: 34)
+                    .offset(x: CGFloat(i) * 4, y: CGFloat(-i) * 3)
+            }
+        }
+        .frame(width: 34 + 16, height: 34 + 12, alignment: .bottomLeading)
     }
 }

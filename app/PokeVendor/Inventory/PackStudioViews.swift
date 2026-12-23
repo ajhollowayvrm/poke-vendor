@@ -537,6 +537,7 @@ struct PackPublishSheet: View {
                             packLine("Channels", pack.channels.sorted { $0.rawValue < $1.rawValue }.map(\.spec.label).joined(separator: ", "))
                             packLine("Mean unit value", "\(money(stats.ev)) · \(packPercent(stats.ratio)) of the price")
                             packLine("Packaging, paid now", money(stats.packaging))
+                            OddsSealRow()
                         }
                         if !problems.isEmpty {
                             DetailBox(title: "Fix first") {
@@ -571,6 +572,26 @@ struct PackPublishSheet: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
         }
         .presentationDetents([.large])
+    }
+}
+
+/// The Verified Odds seal (perk 13, Model/PackTrust.swift), on a listing of the player. It shows nothing with no seal.
+struct OddsSealRow: View {
+    @Environment(GameStore.self) private var store
+
+    var body: some View {
+        if store.hasOddsSeal, let until = store.data.creator.packSeller.sealUntil {
+            HStack(alignment: .top, spacing: 8) {
+                Image(systemName: "checkmark.seal.fill").foregroundStyle(Theme.green)
+                VStack(alignment: .leading, spacing: 2) {
+                    Tag(text: "VERIFIED ODDS", color: Theme.green)
+                    Text("\(store.oddsSealOwner?.name ?? "A creator") tested your packs. The listing shows the seal until \(GameCalendar.date(until).shortText). Trust +\(Int(Balance.oddsSealTrust)).")
+                        .font(.caption).foregroundStyle(Theme.muted)
+                }
+                Spacer(minLength: 0)
+            }
+            .accessibilityElement(children: .combine)
+        }
     }
 }
 
@@ -637,6 +658,7 @@ struct PackRunBody: View {
                 if let n = pack.soldBy[channel.rawValue], n > 0 { packLine(channel.spec.label, "\(n) sold") }
             }
             packLine("Odds on the listing", run.disclosure.packLabel)
+            if !run.closed { OddsSealRow() }
             packLine("Items", "\(balance.inPool) in the pack · \(balance.sold) sold · \(balance.returned) back\(balance.lost > 0 ? " · \(balance.lost) lost" : "")",
                      color: balance.ok ? Theme.text : Theme.orange)
             if !pack.lies.isEmpty {

@@ -112,6 +112,9 @@ struct CollabDeal: Codable, Identifiable, Hashable {
     var scandalDay: Int?
     /// The influencer asked for this collab (Model/Inbox.swift). Optional, so a save of phase 3 loads.
     var invited: Bool?
+    /// A pack promotion: the pack of the player that the promotion sells (`PlayerPack.id`). Optional, so a save of
+    /// phase 9 loads. Nil, or a run that closed before the video day: the newest open run.
+    var packID: UUID?
 }
 
 /// A risk event of a collab (plan section 5). None of them is the fault of the player.

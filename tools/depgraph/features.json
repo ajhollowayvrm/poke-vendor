@@ -6,10 +6,6 @@
   "role": "shared",
   "why": "Item rows and images that many screens use."
  },
- "app/PokeVendor/Model/FundingMigration.swift": {
-  "role": "shared",
-  "why": "Save migration: it settles items of the removed funding system at load."
- },
  "tools/icon/icon.py": {
   "role": "shared",
   "why": "Draws the app icon asset."

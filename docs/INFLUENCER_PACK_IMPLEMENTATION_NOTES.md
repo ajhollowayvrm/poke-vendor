@@ -1147,3 +1147,63 @@ The build has 0 warnings. No sim and no test ran (verification is superseded for
 - Seasonal pack events, the buyback offer, and the co-branded pack (Stretch rows of section 10).
 - The pack secondary market (Cut row of section 10).
 - The sentiment as a factor for the show floor and for the store customers.
+
+## Phase 10 follow-up: booth pack stack, promotion target, rumor in the Inbox, seal on the listing
+
+### Built
+
+- **The booth pack stack.** `BoothPackStack` (in `Show/ShowTableStage.swift`) draws the mystery packs of the player on
+  the table of a regional show. Each pack shows its art as a stack (one image for each 8 units left, 5 at most), its
+  price, the units left at this show, and the units sold at this show. The data is `store.boothPacks(at:)`.
+- **The promotion target.** `CollabPitch.packID` and `CollabDeal.packID` hold the pack that a paid promotion sells.
+  The pitch screen shows the box "Pack to promote" for the format Pack promotion. Each open run with units left is
+  one option. `packPromoTarget(_:)`, `packPromoRefused(_:packID:)`, and `startPackPromo(influencerID:packID:)` use the
+  selection. With no selection, or when the selected run closed before the video day, the target is the newest open run.
+- **The rumor in the Inbox.** Each callout rumor is one Inbox entry in the group "Favors and callouts". The entry
+  names the influencer, the type, the days left, and the fix. The button opens the Callouts screen.
+- **The Verified Odds seal on the listing.** `OddsSealRow` shows the seal, its owner, its last day, and the trust
+  value. It is in the publish sheet and in the status box of an open run. It shows nothing with no seal.
+- **Docs.** `tools/depgraph/features.json` no longer names `FundingMigration.swift`. `docs/proposals/business-funding.md`
+  has a history note at the migration section.
+
+### Files changed
+
+`Show/ShowTableStage.swift`, `Model/Collabs.swift`, `Model/CreatorEconomy.swift`, `Model/PackChannels.swift`,
+`Social/CollabViews.swift`, `Model/Inbox.swift`, `Inventory/PackStudioViews.swift`, `tools/depgraph/features.json`,
+`docs/proposals/business-funding.md`. No file is new.
+
+### APIs
+
+| Need | Use |
+|---|---|
+| The runs that a promotion can sell | `store.packPromoChoices` (newest first) |
+| The run that a promotion sells | `store.packPromoTarget(_ packID: UUID? = nil)` |
+| The seal on a listing | `OddsSealRow()` |
+| The packs on the show table | `BoothPackStack(session:)` |
+
+### Ambiguities and the choice made
+
+| Topic | Choice |
+|---|---|
+| The selected run closes before the video day | The promotion goes to the newest open run. The deal does not fail. With no open run, the old rule applies (`packPromoLock`). |
+| The refusal for a bad pack | The influencer judges the selected pack at the pitch. A fallback run at the video day has no second judgment. |
+| The seal on a closed run | The run screen shows the seal only while the run is on sale. |
+| The stack for small shows | `boothPacks(at:)` gives packs only for a regional show. The stack follows that rule. |
+
+### Check result
+
+The build has 0 warnings. No sim and no test ran (verification is superseded for this build).
+
+### For a later guardrail (follow-up)
+
+145. A promotion sells units of the selected run only. With no selection, it sells units of the newest open run.
+146. A save with a `CollabDeal` that has no `packID` loads, and its promotion uses the newest open run.
+147. The pitch screen lists only open runs with units left that are published on or before today.
+148. The Inbox has exactly one entry for each callout rumor. The entry leaves when the player fixes or buries the rumor, and when the rumor becomes a callout.
+149. The seal row shows only when `hasOddsSeal` is true. It leaves on the day after `sealUntil` and when a lie comes out.
+150. The stack count agrees with `boothPacks(at:).left` after each booth sale. The stack leaves when the booth stops.
+151. No doc and no tool input names `FundingMigration.swift` as a file that exists.
+
+### Deferred
+
+- The feature dependency graph files. The docs part writes them again, after the feature list has the new features.

@@ -135,6 +135,15 @@ extension GameStore {
                 title: "A private buyer · \(money(offer.price))", detail: "For your \(offer.cardName). It is 1.1 times market.",
                 lastDay: offer.expiresDay, must: false)
         }
+        // A callout rumor is a warning before a callout (Model/InfluencerCallouts.swift). The player can fix the cause
+        // first. It is not the message kind `.rumor` above.
+        for rumor in calloutRumors {
+            let who = Influencer.id(rumor.influencerID)?.name ?? "A creator"
+            let days = max(0, rumor.dueDay - today)
+            add("rumor-\(rumor.id)", .favors, .open(.callouts, button: "See"), title: "A rumor from \(who) · \(rumor.type.label)",
+                detail: "\(rumor.text) It becomes a callout \(days == 0 ? "tonight" : "in \(days) \(days == 1 ? "day" : "days")"). \(rumorFix(rumor).label) to stop it.",
+                lastDay: max(today, rumor.dueDay), must: false)
+        }
         for c in openCallouts where !c.acknowledged {
             add("callout-\(c.id)", .favors, .open(.callouts, button: "Answer"), title: "\(name(of: c.accuser)) called you out",
                 detail: "Heat \(Int(c.heat)). Answer it.", lastDay: nil, must: true)

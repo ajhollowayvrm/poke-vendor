@@ -150,6 +150,8 @@ struct CollabPitch: Hashable {
     var exclusivityDays = 0
     /// The video day, as a number of days from today.
     var daysAhead = 1
+    /// A pack promotion: the pack of the player that the promotion sells. Nil: the newest open run.
+    var packID: UUID?
 }
 
 enum CollabAnswer: Hashable {
@@ -342,7 +344,7 @@ extension GameStore {
         let invited = collabInvite == id
         if !invited, influencerUnderContract(id) { return .exclusive }
         if workedWithRival(of: id) { return .rival }
-        if pitch.format == .packPromo, packPromoRefused(id) { return .badPack }
+        if pitch.format == .packPromo, packPromoRefused(id, packID: pitch.packID) { return .badPack }
         switch pitch.path {
         case .favor:
             break
@@ -461,6 +463,7 @@ extension GameStore {
         var deal = CollabDeal(influencerID: id, path: pitch.path, format: pitch.format, flatFee: quote.fee, revenueShare: quote.share,
                               day: day, exclusivityUntil: window > 0 ? day + window : nil)
         if collabInvite == id { deal.invited = true }
+        if pitch.format == .packPromo { deal.packID = packPromoTarget(pitch.packID)?.id }
         if quote.fee > 0 { addLedger(-quote.fee, .creatorPayouts, "Collab fee · \(person.name)") }
         data.creator.collabs.append(deal)
         rememberInfluencer(id, "Agreed to a \(pitch.format.label.lowercased()) on \(GameCalendar.date(day).shortText).")
@@ -642,7 +645,7 @@ extension GameStore {
         // The aura of the collab (Model/Auras.swift).
         if deal.format == .packPromo {
             // A pack promotion sends viewers to the run and gives the promotion aura (Model/PackChannels.swift).
-            startPackPromo(influencerID: id)
+            startPackPromo(influencerID: id, packID: deal.packID)
         } else {
             startCollabAura(data.creator.collabs[i], offScript: risk == .offScript)
         }

@@ -1448,6 +1448,10 @@ microloan, SBA, revenue advance, loans on the business account), the partners, a
 
 ### The save migration (`Model/FundingMigration.swift`)
 
+> History. Phase 0 of the influencer and mystery pack build deleted `Model/FundingMigration.swift`, `FundingLegacy`,
+> and `migrateFunding`. A save with an old schema version is deleted at load (`GameData.currentSchema`). The text
+> below records the design of that time.
+
 AJ's save was played with funding, so it can hold open funding items. The game types no longer have their fields, and a decoder ignores unknown keys, so the
 save loads. `FundingLegacy` reads the old items from the raw JSON, and `migrateFunding` settles each one once at load (`GameStore.adoptSave`). It writes a log
 line for each item. The old loan kinds (family, community, microloan, SBA) still decode: they load as a personal loan.

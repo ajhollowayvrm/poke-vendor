@@ -101,6 +101,25 @@ struct CollabPitchSheet: View {
                           reason: store.collabFormatLock(id, format)) { pitch.format = format }
             }
         }
+        if pitch.format == .packPromo {
+            // The run that the promotion sells. With no selection, it is the newest open run.
+            let choices = store.packPromoChoices
+            let target = store.packPromoTarget(pitch.packID)
+            DetailBox(title: "Pack to promote") {
+                if choices.isEmpty { Text("You have no mystery pack on sale.").font(.subheadline).foregroundStyle(Theme.muted) }
+                ForEach(choices) { pack in
+                    let stats = store.packStats(pack)
+                    let left = store.packRun(pack.runID)?.unsold ?? 0
+                    OptionRow(icon: "shippingbox", title: "\(pack.name) ·\u{00A0}\(money(pack.price))",
+                              detail: "\(left) of \(pack.size) units left ·\u{00A0}mean unit \(Int((stats.ratio * 100).rounded()))% of the price",
+                              selected: target?.id == pack.id, reason: nil) { pitch.packID = pack.id }
+                }
+                if choices.count > 1 {
+                    Text("If this run closes before the video day, the promotion goes to your newest open run.")
+                        .font(.caption).foregroundStyle(Theme.muted)
+                }
+            }
+        }
         DetailBox(title: "Terms") {
             if pitch.path == .payment {
                 let split = store.collabSplit(id)
@@ -167,6 +186,7 @@ struct CollabPitchSheet: View {
         case .accepted(let deal):
             DetailBox(title: "\(person.name) said yes") {
                 collabRow("Format", deal.format.label)
+                if deal.format == .packPromo, let pack = store.packPromoTarget(deal.packID) { collabRow("Pack", pack.name) }
                 collabRow("Video day", deal.day == store.day ? "Today" : GameCalendar.date(deal.day).shortText)
                 collabRow("Fee paid", deal.flatFee > 0 ? money(deal.flatFee) : "None")
                 if deal.revenueShare > 0 { collabRow("Revenue share", "\(Int((deal.revenueShare * 100).rounded()))%") }

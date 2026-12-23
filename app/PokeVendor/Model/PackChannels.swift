@@ -153,23 +153,31 @@ extension GameStore {
         Double(max(0, influencerState(influencerID).followers)) * Balance.packPromoReach * audienceOverlap(influencerID)
     }
 
-    /// The open run that a promotion sells: the newest open run of the player with units left.
-    var packPromoTarget: PlayerPack? {
-        openPlayerPacks.filter { ($0.publishedDay ?? 0) <= data.day }.max { ($0.publishedDay ?? 0) < ($1.publishedDay ?? 0) }
+    /// The open runs that a promotion can sell, newest first.
+    var packPromoChoices: [PlayerPack] {
+        openPlayerPacks.filter { ($0.publishedDay ?? 0) <= data.day && (packRun($0.runID)?.unsold ?? 0) > 0 }
+            .sorted { ($0.publishedDay ?? 0) > ($1.publishedDay ?? 0) }
+    }
+
+    /// The open run that a promotion sells: the pack that the player selected, when its run is still on sale. If not,
+    /// the newest open run of the player with units left.
+    func packPromoTarget(_ packID: UUID? = nil) -> PlayerPack? {
+        let choices = packPromoChoices
+        return choices.first { $0.id == packID } ?? choices.first
     }
 
     /// True when the influencer refuses the pack promotion: an influencer with high trust does not promote a pack
     /// that gives the buyers too little.
-    func packPromoRefused(_ influencerID: String) -> Bool {
-        guard influencerState(influencerID).trust >= Balance.packPromoTrust, let pack = packPromoTarget else { return false }
+    func packPromoRefused(_ influencerID: String, packID: UUID? = nil) -> Bool {
+        guard influencerState(influencerID).trust >= Balance.packPromoTrust, let pack = packPromoTarget(packID) else { return false }
         return packStats(pack).ratio < Balance.packPromoMinRatio
     }
 
     /// A paid pack promotion ran (`finishCollab`, Model/Collabs.swift). The run gets the viewers of the influencer for
     /// the next days, and the player gets the promotion aura (Model/Auras.swift).
-    func startPackPromo(influencerID: String) {
+    func startPackPromo(influencerID: String, packID: UUID? = nil) {
         startAura(of: influencerID, source: .promo)
-        guard let pack = packPromoTarget, let runID = pack.runID else { return }
+        guard let pack = packPromoTarget(packID), let runID = pack.runID else { return }
         var promo = PackPromo(runID: runID, influencerID: influencerID, startDay: data.day, endDay: data.day + Balance.packPromoDays)
         promo.reach = packPromoReach(influencerID)
         data.creator.promos.append(promo)
