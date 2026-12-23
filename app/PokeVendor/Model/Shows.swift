@@ -2620,7 +2620,9 @@ final class ShowSession {
         }
         // An offer under 60% of market to a seller is a lowball. A contact remembers it.
         if v.intent == .sell, v.goodsMarket > 0, price < v.goodsMarket * 0.6, !v.naive { store.lowballed(v.contactID) }
-        let fits = v.intent == .sell ? price >= v.limit - 0.001 : price <= v.limit + 0.001
+        // Perk 14 (Frank): a seller at the flea market accepts a counter up to 5% lower (Model/Perks.swift).
+        let sellLimit = venue.crowd == .fleaMarket && store.perkActive(.fleaHaggle) ? v.limit * Balance.perkFleaHaggle : v.limit
+        let fits = v.intent == .sell ? price >= sellLimit - 0.001 : price <= v.limit + 0.001
         if fits {
             v.offer = price
             v.line = "Deal."

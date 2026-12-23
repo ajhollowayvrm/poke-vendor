@@ -108,6 +108,10 @@ struct PackRun: Codable, Identifiable, Hashable {
     var chase: [ChasePull] = []
     /// The seller stopped the sales for now. The daily step skips the run.
     var paused: Bool?
+    /// The daily purchase limit of the player (Model/InfluencerPacks.swift): the last day with a purchase, and the
+    /// units that the player bought on that day.
+    var boughtDay: Int?
+    var boughtToday: Int?
 
     var unsold: Int { max(0, size - sold) }
     var isSoldOut: Bool { sold >= size }
@@ -193,6 +197,8 @@ struct PackOrder: Codable, Identifiable, Hashable {
     let arrivalDay: Int
     /// The market value of the cards and the sealed items on the draw day. It does not change later.
     let value: Double
+    /// The player made the opening video of this unit (Model/InfluencerPacks.swift). A unit has one video only.
+    var filmed: Bool?
     /// The share of market that the seller pays to take the pull back. Nil: no buyback.
     var buyback: Double?
     /// The days that the items take to ship after the player keeps them. Nil: the box is here already.
@@ -484,15 +490,19 @@ extension GameStore {
     /// A run closed. The seller decides what comes next.
     private func packRunClosed(_ run: PackRun) {
         switch run.seller {
+        // An influencer plans the next drop (Model/InfluencerPacks.swift).
+        case .influencer(let id): influencerRunClosed(run, influencerID: id)
         // The shop is a rolling seller: `ensureShopRuns` opens the next run when the player looks at the shop
-        // (Model/MysteryShop.swift). An influencer opens a new run after 7 to 21 days (phase 3). A vendor run ends with
-        // the show. A player run settles in phase 6.
-        case .shop, .influencer, .vendor, .player: break
+        // (Model/MysteryShop.swift). A vendor run ends with the show. A player run settles in phase 6.
+        case .shop, .vendor, .player: break
         }
     }
 
     /// The multiplier of the NPC sales of a run. Later phases add the hype of a promotion, an aura, and a scandal here.
-    func packHype(_ run: PackRun) -> Double { 1 }
+    func packHype(_ run: PackRun) -> Double {
+        if case .influencer(let id) = run.seller { return influencerHype(id) }
+        return 1
+    }
 
     /// The NPC sales of the day, for each open run with a sell rate. Also removes old closed runs.
     func packRunsEndDay() -> [String] {

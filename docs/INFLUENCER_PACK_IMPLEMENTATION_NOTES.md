@@ -295,3 +295,119 @@ Optional.
 
 - Collab, gift, favor, shoutout and callout actions: phases 4 and 8 add them to `influencerActions`.
 - The aura values have no effect yet. Phase 5 applies them.
+
+## Phase 3: influencer packs for the player, and the first perks
+
+### Built
+
+- `Model/InfluencerPacks.swift`: the drops of the influencers. A drop is a `PackRun` of the engine with
+  `PackSeller.influencer(id)`, the tiers of the catalog theme, and the disclosure `.fullOddsLive`. It has the
+  purchase, the opening video, and the daily step.
+- `Model/Perks.swift`: the single reader `perkActive(_:)` and the helpers of perks 13 and 21.
+- `Buy/PackDropViews.swift`: `PackDropsView` (orders, runs on sale, coming drops), `PackDetailView` (theme art,
+  tiers, `OddsSheet`, purchase), `ThemeArt`.
+- `Rip/PackOpenView.swift`: `PackOpenView` (tier first, then the items, the video choice, the reply to a bad pack,
+  keep or sell back with the cost and the result).
+- Entry points: Buy tab, row "Pack drops"; the influencer screen, action "See the pack drop".
+
+### Files changed
+
+New: `Model/InfluencerPacks.swift`, `Model/Perks.swift`, `Buy/PackDropViews.swift`, `Rip/PackOpenView.swift`.
+Changed: `Model/PackRun.swift`, `Model/Influencers.swift`, `Model/CreatorEconomy.swift`, `Model/Shorts.swift`,
+`Model/Upgrades.swift`, `Model/MarketCalls.swift`, `Model/Hunting.swift`, `Model/Shows.swift`,
+`Model/Counterfeits.swift`, `Buy/OddsSheet.swift`, `Buy/BuyViews.swift`, `Inventory/DetailViews.swift`,
+`Social/InfluencerViews.swift`, `App/AppNav.swift`.
+
+### Perk hooks
+
+| Row | Perk ID | Hook |
+|---|---|---|
+| 1 | `viralChance` | `postPackVideo` gives `postShort` a `viralFactor` of 2 for a pack of the influencer with this perk |
+| 2 | `packViews` | `postPackVideo`: views × 1.25 |
+| 5 | `gemChance` | `CardDetailView` (`Inventory/DetailViews.swift`): the line "GEM CHANCE" of a raw card |
+| 6 | `gradingFee` | `gradingFee` (`Model/Upgrades.swift`): × 0.9 |
+| 7 | `extraCall` | `callBlock` (`Model/MarketCalls.swift`): one more open call |
+| 8 | `packEV` | `OddsSheet`: the expected value of the unsold units shows |
+| 13 | `thriftDeals` | `huntStock` (`Model/Hunting.swift`): one more item at each thrift store, at 50% to 70% of market |
+| 14 | `fleaHaggle` | `counter` (`Model/Shows.swift`): the sell limit at a flea market × 0.95 |
+| 21 | `spotReseals` | `applyFakeReadings` (`Model/Counterfeits.swift`): a resealed item of the last 7 days reads as fake |
+
+### APIs for the later phases
+
+| API | Use |
+|---|---|
+| `perkActive(_ id: PerkID)`, `perkActive(of:)`, `perkStatusText(_:)` | Each later perk hook reads these. Phase 4 must make "14 days after a collab" true: `perkActive` reads `InfluencerState.lastCollabDay`, so phase 4 must set it. |
+| `influencerRun(_ id)`, `openDrops`, `comingDrops`, `dropOrders` | Reads of the runs and the orders. |
+| `startDrop(_ person) -> PackRun?` | Phase 9 can call it for an event drop. |
+| `dropsEndDay() -> [String]` | Phase 9 adds the trust change of a sell-out and of a flop here. |
+| `influencerRunClosed(_:influencerID:)` | The engine calls it on each close. It sets `nextRunDay`. |
+| `influencerHype(_ id)` | The engine multiplies the NPC sales by it (`packHype`). Phase 5 and phase 8 can add to it. |
+| `buyDrop(runID:)`, `dropBlock(_:)`, `dropBoughtToday(_:)` | The purchase. |
+| `postPackVideo(orderID:reply:)`, `packReachMult(_:)`, `packReachReady(_:)`, `isBadPack(_:)`, `dropTierIndex(_:)` | The opening video. |
+| `InfluencerState.complaintDay` | Phase 8: the day of the last complaint on video. Phase 8 makes the rumor from it. |
+| `postShort(seriesID: nil, ..., viralFactor:, gainReach:)` | A video outside a series. Phase 4 can use it for a collab video. |
+| `PackOrder.filmed`, `PackRun.boughtDay`, `PackRun.boughtToday` | New optional saved fields. |
+
+### Ambiguities and the choice made
+
+- **Storage limit.** The home limit of the game is soft: items above it cost a fee each night. The purchase shows a
+  warning and does not stop.
+- **Rumor.** The game has no rumor state before phase 8. `complain` records `complaintDay` and a line in the
+  history of the influencer. It starts no rumor now. Phase 8 must read `complaintDay`.
+- **Flop.** A run with less than 40% sold after 21 days closes, and the next try is 7 days later. The trust effects
+  of a flop and of a sell-out are left to phase 9.
+- **Next drop.** After a sell-out: the later of the cadence day and a restock delay of 7 to 21 days (drawn from the
+  seed of the run). A limited edition waits two cadence periods. The plan does not say what "limited" changes.
+- **Pool fallback.** If the pool of a theme cannot fill each tier at the price, the run tries the same kinds from
+  all eras, then all kinds. If each pool fails, no run starts and the next try is 7 days later.
+- **Pools at End Day.** `startDrop` builds the pool in the End Day step. The shop builds its pool when the player
+  opens the shop. The time of this step is not measured.
+- **Scandal.** A run of an influencer in a scandal is paused. A retired influencer closes the run.
+- **Buyback.** 85% of market, the same as the mystery shop (`Balance.dropBuyback`).
+- **Delivery.** Always 3 days. "Same day at their event" is deferred to phase 9, which makes the events.
+- **Daily limit.** 5 units of each run for each day, saved on the run.
+- **Reach rule.** One video each 3 days for each influencer gets the reach multiplier. A second video in that time
+  is permitted with a reach multiplier of 1. One unit has one video.
+- **Follower formula.** `gainReach: 1` takes the view multipliers out of the follower gain, then `gainFactor` gives
+  `reachMult × 1.3`. The gain limit of `postShort` also scales with `gainFactor`.
+- **Bad pack.** The value is the value on the draw day (`order.value`), not the value of today.
+- **Perk 1** applies to the pack of the influencer that has the perk `viralChance` (data, no ID in code).
+- **Perk 21.** "Recent" is the last 7 days from `acquiredDay`.
+- **Perk 5.** A card that is not a candidate for a 10 (not Near Mint) shows 0%.
+- **Cost line.** `CostLine` reads owned items. An order is not owned yet, so `PackOpenView` shows the cost and the
+  result as text in the same style.
+- **Theme art.** The game has no image for a theme. `ThemeArt` makes a gradient from the catalog ID.
+- **Hype.** `sqrt(followers / catalog reach) × (0.5 + trust / 100) × (1 + 0.5 × momentum)`, held in 0.2 to 2.5.
+
+### Check result
+
+- Build: 0 warnings, `rc=0`. By the rule in force, nothing else was verified. No screen was opened on a simulator.
+  No drop was started, bought, or opened in a running game.
+
+### For a later guardrail (phase 3)
+
+23. Each of the 24 themes starts a run. Record which themes use a fallback pool, and the time of `dropsEndDay` on
+    a day with many starts.
+24. One influencer has at most one open run. A sell-out closes the run and sets `nextRunDay` 7 to 21 days later,
+    and not before the cadence day.
+25. A purchase takes the price one time and makes one order. The sixth purchase of a run on one day is refused. A
+    purchase on the next day is permitted.
+26. A run that sells out between the screen and the confirm takes no money.
+27. A relaunch between the purchase and the opening shows the same unit. A relaunch does not change the next draw.
+28. An order arrives after 3 days. Keep moves each item into the Inventory one time. Sell back pays 85% one time.
+    The order is gone after each of the two.
+29. Video: check `views` and the follower gain against the formulas for each tier, with and without the 3-day rule,
+    with perk 2, and with `complain`. One unit gives one video. `shortBlock` rules apply (no account, burnout).
+30. `complain` gives -6 and sets `complaintDay`. `laugh it off` gives +2. A pack that is not bad ignores a reply.
+31. A run in a scandal has no NPC sales and no purchase. A flop closes after 21 days.
+32. `perkActive`: false at 39, true at 40; row 24 true at 20; true for 14 days after a collab (after phase 4).
+33. Each of the 9 perk hooks changes its value only while the perk is active. Perk 13: the item is the same on
+    each day of the week, and a purchase removes it. Perk 21: an honest sealed item never reads as fake.
+34. An old save with no `filmed`, `boughtDay`, `boughtToday`, `complaintDay` decodes.
+35. `PackDropsView`, `PackDetailView`, `PackOpenView` on a small screen, with Reduce Motion, and with VoiceOver.
+
+### Deferred
+
+- The rumor of a complaint: phase 8.
+- Trust effects of a sell-out and a flop, event drops, and same-day delivery at an event: phase 9.
+- The collab part of `perkActive` has an effect only after phase 4 records a collab.

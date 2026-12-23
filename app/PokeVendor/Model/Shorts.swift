@@ -421,43 +421,50 @@ extension GameStore {
     /// Posts a short. `quality` is the content quality. A long video pays more for each view. A finale reaches 2 times
     /// as far. `gainFactor` raises the follower limit (a giveaway). `reachFactor` changes the reach only, not the
     /// quality (a "keep it sealed" video). Returns the post.
+    /// A nil `seriesID` is a video outside a series (a pack opening, Model/InfluencerPacks.swift): no series momentum,
+    /// no size factor, and no series update. `viralFactor` multiplies the viral chance (perk 1, Model/Perks.swift).
+    /// `gainReach` is the part of `reachFactor` that also counts for the follower gain. Nil: all of it.
     @discardableResult
-    func postShort(seriesID: UUID, subject: String, quality: Double, long: Bool, finale: Bool,
-                   gainFactor: Double = 1, reachFactor: Double = 1, sponsored: Bool = false) -> SocialPost? {
-        guard let si = data.shorts.series.firstIndex(where: { $0.id == seriesID }),
-              shortBlock(data.shorts.series[si], long: long) == nil else { return nil }
+    func postShort(seriesID: UUID?, subject: String, quality: Double, long: Bool, finale: Bool,
+                   gainFactor: Double = 1, reachFactor: Double = 1, sponsored: Bool = false, viralFactor: Double = 1,
+                   gainReach: Double? = nil) -> SocialPost? {
+        let si = seriesID.flatMap { id in data.shorts.series.firstIndex { $0.id == id } }
+        guard seriesID == nil || si != nil, shortBlock(si.map { data.shorts.series[$0] }, long: long) == nil else { return nil }
         spendEditHours(editHours(long: long))
         var s = data.social
         let today = data.day
-        let series = data.shorts.series[si]
+        let series = si.map { data.shorts.series[$0] }
+        let momentum = series?.momentum ?? 1
         let timing = postTiming
         var luck = exp((Double.random(in: -1...1) + Double.random(in: -1...1)) / 2 * 0.5)
-        let viral = Double.random(in: 0..<1) < Balance.shortViralChance
+        // Perk 1 (Maxx): two times the viral chance on a video with Maxx as guest, or on a Tear Storm opening.
+        let viral = Double.random(in: 0..<1) < Balance.shortViralChance * viralFactor
         if viral { luck *= Double.random(in: Balance.shortViralRange) }
         // A tired creator makes weaker episodes. A big challenge reaches further (docs/52-series-update.md).
         let quality = quality * (creatorTired ? Balance.fatigueTiredQuality : 1)
-        let size = sizeFactor(series)
+        let size = series.map { sizeFactor($0) } ?? 1
         let base = Balance.shortBaseReach + Double(s.followers) * Balance.shortReachPerFollower
-        let reach = base * quality * size * reachFactor * series.momentum * timing * luck * (finale ? Balance.finaleReach : 1)
+        let reach = base * quality * size * reachFactor * momentum * timing * luck * (finale ? Balance.finaleReach : 1)
             * (1 - s.burnout * 0.7) * (0.4 + s.authenticity) * productionQuality
         let views = max(1, Int(reach))
         let gainRate = 0.02 * (quality - 0.7) * (0.5 + s.authenticity)
         let postsToday = s.posts.filter { $0.day == today }.count
         let gainLimit = max(Balance.postGainFloor, Double(s.followers) * Balance.postGainShare) * (viral ? Balance.postViralGain : 1)
             * (finale ? Balance.finaleGain : 1) * gainFactor
-        let gain = postsToday >= Balance.postsWithGain ? 0 : min(gainLimit, Double(views) * max(0, gainRate))
+        let gainViews = gainReach.map { reachFactor > 0 ? Double(views) / reachFactor * $0 : 0 } ?? Double(views)
+        let gain = postsToday >= Balance.postsWithGain ? 0 : min(gainLimit, gainViews * max(0, gainRate))
         let change = Int(gain.rounded()) - (s.burnout > 0.8 ? Int(Double(s.followers) * 0.01) : 0)
         let likes = Int(Double(views) * Double.random(in: 0.04...0.12) * min(2, quality))
         s.followers = max(0, s.followers + change)
         // A series is planned content, not spam: a short adds less burnout than a post. Two series with an episode each
         // day add 0.1 a day, the same as the daily recovery.
-        s.addBurnout(Balance.shortBurnout, day: today, cause: "Episode: \(series.name)")
+        s.addBurnout(Balance.shortBurnout, day: today, cause: series.map { "Episode: \($0.name)" } ?? "Video: \(subject)")
         s.lastPostDay = today
         let post = SocialPost(day: today, type: .short, subject: subject, views: views, followerChange: change,
-                              likes: likes, quality: quality * series.momentum, timing: timing, luck: luck)
+                              likes: likes, quality: quality * momentum, timing: timing, luck: luck)
         s.posts.append(post)
         data.social = s
-        noteAudienceEpisode(series)
+        if let series { noteAudienceEpisode(series) }
         // View pay from 10,000 followers. A long video qualifies for the better rate.
         if data.social.followers >= Balance.viewPayFollowers {
             data.shorts.pendingPay += Double(views) / 1_000 * (long ? Balance.viewPayLong : Balance.viewPayShort)
@@ -465,14 +472,16 @@ extension GameStore {
         if views >= Balance.streamBoostViews { data.shorts.streamBoostUntil = today + Balance.streamBoostDays }
         if sponsored { fillSponsorDeal(video: true, views: views) }
         addFatigue(long: long, factor: size)
-        var updated = data.shorts.series[si]
-        updated.episodes += 1
-        updated.momentum = min(Balance.momentumMax, updated.momentum + Balance.momentumStep)
-        updated.lastEpisodeDay = today
-        updated.missed = 0
-        updated.views += views
-        updated.followers += change
-        data.shorts.series[si] = updated
+        if let si {
+            var updated = data.shorts.series[si]
+            updated.episodes += 1
+            updated.momentum = min(Balance.momentumMax, updated.momentum + Balance.momentumStep)
+            updated.lastEpisodeDay = today
+            updated.missed = 0
+            updated.views += views
+            updated.followers += change
+            data.shorts.series[si] = updated
+        }
         log("Posted a short: \(subject). \(views.formatted()) views, \(change >= 0 ? "+" : "")\(change) followers.\(viral ? " It went viral." : "")")
         save()
         return post

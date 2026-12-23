@@ -76,6 +76,9 @@ struct InfluencerState: Codable, Hashable {
     var lastContactDay: Int?
     /// The last day that a pack opening video used the reach of this influencer (Model/InfluencerPacks.swift).
     var packVideoDay: Int?
+    /// The last day that the player complained about a bad pack of this influencer on video. The complaint starts a
+    /// rumor: phase 8 (Model/Callouts.swift) reads this day and makes the rumor.
+    var complaintDay: Int?
 }
 
 // MARK: - Collabs and favors (phase 4)

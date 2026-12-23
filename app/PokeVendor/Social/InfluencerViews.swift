@@ -218,6 +218,9 @@ struct InfluencerDetailView: View {
         DetailBox(title: person.perk.flavor ? "Known for" : "Perk") {
             Text(person.perk.label).font(.subheadline.weight(.semibold))
             Text(person.perk.detail).font(.caption).foregroundStyle(Theme.muted)
+            if !person.perk.flavor {
+                Text(store.perkStatusText(person)).font(.caption).foregroundStyle(store.perkActive(of: person) ? Theme.green : Theme.muted)
+            }
         }
     }
 
@@ -267,6 +270,8 @@ struct InfluencerDetailView: View {
         switch action.kind {
         case .follow: store.followInfluencer(id)
         case .unfollow: store.unfollowInfluencer(id)
+        case .packDrop:
+            if let run = store.influencerRun(id) { nav.path.append(.packDrop(run.id)) }
         }
     }
 }

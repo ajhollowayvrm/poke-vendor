@@ -236,7 +236,9 @@ extension GameStore {
     func callBlock(_ target: CallTarget? = nil) -> String? {
         if !hasAccount { return "Start a social account first." }
         if data.marketCalls.calls.filter({ $0.day == data.day }).count >= Balance.callsPerDay { return "You made \(Balance.callsPerDay) calls today." }
-        if openCalls.count >= Balance.callsOpen { return "You have \(Balance.callsOpen) open calls. Wait for one to finish." }
+        // Perk 7 (Sterling): one more open call (Model/Perks.swift).
+        let limit = Balance.callsOpen + (perkActive(.extraCall) ? Balance.perkExtraCalls : 0)
+        if openCalls.count >= limit { return "You have \(limit) open calls. Wait for one to finish." }
         if let target {
             if openCalls.contains(where: { $0.target == target }) { return "You have an open call on this." }
             if target.price() < Balance.callMinPrice { return "It is worth less than \(money(Balance.callMinPrice))." }

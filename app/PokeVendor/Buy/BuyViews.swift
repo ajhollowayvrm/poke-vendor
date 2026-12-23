@@ -30,6 +30,7 @@ struct BuyView: View {
                         }
                         channelRow(title: "Big-store sites", detail: sitesDetail) { nav.path.append(.chainSites) }
                         channelRow(title: "Mystery boxes", detail: mysteryDetail) { nav.path.append(.mysteryShop) }
+                        channelRow(title: "Pack drops", detail: dropsDetail) { nav.path.append(.packDrops) }
                         channelRow(title: "Supplies", detail: store.suppliesSummary) { nav.path.append(.supplies) }
                         channelRow(title: "Auctions", detail: store.auctionSummary) { nav.path.append(.auctions) }
                         // Locked channels do not show (docs/12, Distributor / wholesale; Case splits).
@@ -79,6 +80,14 @@ struct BuyView: View {
         }
         .buttonStyle(.plain)
         .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+    }
+
+    private var dropsDetail: String {
+        let ready = store.dropReadyCount, waiting = store.dropOrders.count - ready
+        if ready > 0 { return "\(ready) ready to open" }
+        if waiting > 0 { return "\(waiting) on the way" }
+        let open = store.openDrops.count
+        return open > 0 ? "\(open) \(open == 1 ? "run" : "runs") on sale" : "Mystery packs of the influencers"
     }
 
     private var mysteryDetail: String {

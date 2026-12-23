@@ -76,7 +76,8 @@ struct OddsSheet: View {
             DetailBox(title: "Expected value") {
                 let ev = run.shownEV
                 row("One unit of the full run", "\(money(ev * run.price)) · \(percent(ev)) of the price")
-                if showUnsoldEV, run.claimed == nil, run.unsold > 0 {
+                // Perk 8 (Priya): the expected value of the unsold units of any pack (Model/Perks.swift).
+                if showUnsoldEV || store.perkActive(.packEV), run.claimed == nil, run.unsold > 0 {
                     let now = run.evUnsold
                     row("One of the unsold units", "\(money(now * run.price)) · \(percent(now)) of the price")
                 }

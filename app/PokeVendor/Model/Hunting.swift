@@ -110,6 +110,8 @@ extension GameStore {
     /// The stock of this week, or empty before the first visit of the week.
     func huntStock(_ shop: LocalStore) -> [HuntItem] {
         guard let stock = data.huntStock[shop.rawValue], stock.week == data.day / 7 else { return [] }
+        // Perk 13 (Dee): a thrift store has one more item, below market (Model/Perks.swift).
+        if shop.isThrift, perkActive(.thriftDeals), let deal = perkThriftDeal(shop, week: stock.week) { return stock.items + [deal] }
         return stock.items
     }
 

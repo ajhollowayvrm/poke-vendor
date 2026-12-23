@@ -338,7 +338,9 @@ extension GameStore {
     func gradingFee(_ tier: GradingTier, _ company: GradingCompany) -> Double {
         let fee = company == .psa && hasUpgrade(.psaMembership) ? (tier.fee * Balance.psaMemberFeeFactor * 100).rounded() / 100 : tier.fee
         // The grading drop-off desk sends bulk orders, so the player's own fees are lower (Model/StoreUpgrades.swift).
-        return data.cardStore?.has(.gradingDesk) == true ? (fee * Balance.gradingDeskDiscount * 100).rounded() / 100 : fee
+        let desk = data.cardStore?.has(.gradingDesk) == true ? (fee * Balance.gradingDeskDiscount * 100).rounded() / 100 : fee
+        // Perk 6 (Juno): each grading fee is 10% lower (Model/Perks.swift).
+        return perkActive(.gradingFee) ? (desk * Balance.perkGradingFee * 100).rounded() / 100 : desk
     }
 
     func gradingDays(_ tier: GradingTier, _ company: GradingCompany) -> Int {

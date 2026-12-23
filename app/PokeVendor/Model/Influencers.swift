@@ -240,7 +240,7 @@ struct Influencer: Identifiable, Hashable, Sendable {
 
 /// One action on the detail screen of an influencer. `reason` says why the action is locked. Nil: the player can do it.
 struct InfluencerAction: Identifiable, Hashable {
-    enum Kind: Hashable { case follow, unfollow }
+    enum Kind: Hashable { case follow, unfollow, packDrop }
 
     let kind: Kind
     let title: String
@@ -354,7 +354,8 @@ extension GameStore {
     /// (Model/InfluencerAmbient.swift): posts, heat, scandals, and the weekly steps.
     func influencersEndDay() -> [String] {
         influencerRelationshipsEndDay()
-        return []
+        // The pack drops: pause, flop, and the start of a run (Model/InfluencerPacks.swift).
+        return dropsEndDay()
     }
 
     /// The actions on the detail screen of an influencer, each with the reason when it is locked.
@@ -367,6 +368,9 @@ extension GameStore {
             actions.append(InfluencerAction(kind: .unfollow, title: "Unfollow", icon: "person.badge.minus"))
         } else {
             actions.append(InfluencerAction(kind: .follow, title: "Follow", icon: "person.badge.plus", reason: followBlock(id)))
+        }
+        if let run = influencerRun(id) {
+            actions.append(InfluencerAction(kind: .packDrop, title: "See the pack drop ·\u{00A0}\(money(run.price))", icon: "shippingbox"))
         }
         return actions
     }

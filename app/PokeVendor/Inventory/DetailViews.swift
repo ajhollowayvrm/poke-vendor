@@ -295,6 +295,14 @@ struct CardDetailView: View {
                         }
                         PriceTrendRow(print: card.print)
                         GradedPricesGrid(print: card.print, errorKnown: card.errorKnown)
+                        // Perk 5 (Model/Perks.swift): the gem chance of a raw card, from what the player can see.
+                        if card.grade == nil, store.perkActive(.gemChance) {
+                            HStack {
+                                Text("GEM CHANCE").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
+                                Spacer()
+                                Text(chanceText(store.gradeOdds(card)?.chance ?? 0)).font(.subheadline.monospaced())
+                            }
+                        }
                         CompsLookupRow(spread: card.quoteSpread, print: card.print)
                     }
                     ConditionBox(card: card)

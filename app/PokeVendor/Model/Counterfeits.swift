@@ -297,7 +297,9 @@ extension GameStore {
         for i in raw.indices where raw[i].fake != nil && raw[i].fakeKnown != true { guardCard(&raw[i]) }
         for i in slabs.indices where slabs[i].fake != nil && slabs[i].fakeKnown != true { guardCard(&slabs[i]) }
         for i in sealed.indices where sealed[i].fake != nil && sealed[i].fakeKnown != true {
-            guard free(sealed[i].status), readsFake(fake: sealed[i].fake, id: sealed[i].id, sealed: true) else { continue }
+            // Perk 21 (Vik): a resealed item gets its mark when the player buys it (Model/Perks.swift).
+            guard free(sealed[i].status),
+                  readsFake(fake: sealed[i].fake, id: sealed[i].id, sealed: true) || perkSpotsReseal(sealed[i]) else { continue }
             if sealed[i].status?.isRemovableListing == true { sealed[i].status = nil; pulled += 1 }
             if sealed[i].onlineListing != nil { sealed[i].onlineListing = nil; pulled += 1 }
             sealed[i].fakeKnown = true
