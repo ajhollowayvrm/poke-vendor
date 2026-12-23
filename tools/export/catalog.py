@@ -602,7 +602,8 @@ def main():
             skipped.append(f"{it['name']}: promo not found in {raw_promos}")
             promos = [x for x in promos if x]
         name = re.sub(r"\s+", " ", it["name"])
-        msrp = next((v for k, v in MSRP_BY_NAME if k in name), MSRP_BY_KIND.get(it["kind"]))
+        msrp = overrides.get(str(it["id"]), {}).get("msrp") or next(
+            (v for k, v in MSRP_BY_NAME if k in name), MSRP_BY_KIND.get(it["kind"]))
         # The loose Classic Collection pack comes only from opened Ultra-Premium Collections, so no store sells it.
         if list(mix) == [CLASSIC_PACK]:
             msrp = None
