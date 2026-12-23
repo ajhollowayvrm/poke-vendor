@@ -736,12 +736,15 @@ struct OwnedCard: Codable, Identifiable, Hashable {
     var gradeFee: Double?
     /// A factory error on this copy (Model/CopyErrors.swift). Optional, so old saves still load.
     var copyError: CopyError?
+    /// The product and the edition that the card came from (Model/PackEditions.swift). It does not change the stacks.
+    /// Optional, so old saves still load.
+    var packOrigin: PackOrigin?
 
     /// The save key of `pc` stays "keep", so old saves still load.
     enum CodingKeys: String, CodingKey {
         case id, print, setSlug, acquired, paid, ripID, pc = "keep", condition, grade, status, acquiredDay, fake, fakeKnown
         case verified, onlineListing, shelfFactor, masterSet, dexBinder, themeBinder, showcase, showcasePrice, fromStore, missingDay, sleeved, holder, trail, startMarket, startDay
-        case savedFor, savedWant, savedUntil, pulled, gradeFee, copyError
+        case savedFor, savedWant, savedUntil, pulled, gradeFee, copyError, packOrigin
     }
 
     /// A card from a pack: an old pull with no cost, or a new pull with a cost share.
@@ -925,13 +928,15 @@ struct SealedItem: Codable, Identifiable, Hashable {
     var showcase: Bool?
     /// The price the player set for a showcase item. Nil: the default showcase price.
     var showcasePrice: Double?
+    /// The product and the edition that the item came from (Model/PackEditions.swift). It does not change the stacks.
+    var packOrigin: PackOrigin?
 
     enum CodingKeys: String, CodingKey {
         case id, setSlug, name, packs, paid, acquired, source, pc = "keep", productID, status, brokenFrom, acquiredDay
         case fake, fakeKnown, verified, onlineListing, contents, caseUnits, caseFresh, caseChecked, checkedWithKit, grayOrder, backRoom
         case fromStore, missingDay, trail, startMarket, startDay
         case savedFor, savedWant, savedUntil
-        case showcase, showcasePrice, batchID
+        case showcase, showcasePrice, batchID, packOrigin
     }
 
     /// The ID that gives the print batch: the case, the box, or the item itself.

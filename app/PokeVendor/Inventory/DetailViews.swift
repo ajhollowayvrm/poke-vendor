@@ -206,6 +206,21 @@ struct StatusBox: View {
     }
 }
 
+/// The product and the edition of an item. A stack can hold copies from more than one edition: each one has a line.
+struct PackOriginLines: View {
+    let origins: [PackOrigin?]
+
+    var body: some View {
+        let known = origins.compactMap { $0 }
+        let lines = known.enumerated().filter { known.firstIndex(of: $0.element) == $0.offset }.map(\.element)
+        ForEach(lines, id: \.self) { origin in
+            let count = known.filter { $0 == origin }.count
+            Text(origins.count > 1 ? "\(origin.text) ·\u{00A0}\(count) of \(origins.count)" : origin.text)
+                .font(.caption).foregroundStyle(Theme.cyan)
+        }
+    }
+}
+
 struct CardDetailView: View {
     @Environment(GameStore.self) private var store
     let id: UUID
@@ -327,6 +342,7 @@ struct CardDetailView: View {
                                 Text("Its share of the pack cost: \(money(share))").font(.caption).foregroundStyle(Theme.muted)
                             }
                         }
+                        PackOriginLines(origins: store.mates(of: card).map(\.packOrigin))
                     }
                     let free = card.status == nil
                     if card.isKnownFake {
@@ -771,6 +787,7 @@ struct SealedDetailView: View {
                     }
                     DetailBox(title: "Where it came from") {
                         Text("\(item.source) ·\u{00A0}day \(item.acquiredDay + 1)").font(.subheadline)
+                        PackOriginLines(origins: mates.map(\.packOrigin))
                     }
                     if item.pc {
                         Text("This item is in your PC. Tap Leave PC to rip or sell it.").font(.caption).foregroundStyle(Theme.muted)

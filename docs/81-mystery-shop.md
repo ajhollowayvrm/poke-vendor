@@ -17,8 +17,10 @@ The Odds Engine also runs the packs of influencers, the packs of the player, and
 Each box is one unit of a finite print run (`PackRun`, `Model/PackRun.swift`). The Odds Engine (`Model/OddsEngine.swift`) makes the draws from the tier counts of the run, without replacement. The same tier data gives the odds in the shop, the Odds sheet, and the expected value.
 
 - A Rip Vault run and a Sealed Crate run have 100 units. An Anything Box run has 1,000 units.
+- Each run is a numbered edition with its own chase board. [83-influencers-and-mystery-packs.md](83-influencers-and-mystery-packs.md) has the rules.
 - Other buyers take units at End Day: 6% of a Rip Vault run, 4% of a Sealed Crate run, 3% of an Anything Box run.
-- When a run sells out, the next run of the line opens the next time the player opens the shop or buys.
+- An edition closes when it sells out, or 364 days after it opened. The next edition opens at End Day if the player bought from the line before. If not, it opens the next time the player opens the shop.
+- The prices never change.
 - The seed of the run and its sold count fix the tier of each unit. A relaunch cannot change a unit.
 
 ## Published odds (Rip Vault and Sealed Crate)

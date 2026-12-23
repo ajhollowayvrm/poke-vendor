@@ -52,7 +52,7 @@ struct ChaseBoardView: View {
         let run = entry.run
         return VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
-                Text("\(run.title) #\(run.serial)").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                Text(run.displayName).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
                 if run.limited { Tag(text: "LIMITED") }
                 Spacer()
                 if run.closed {
@@ -64,6 +64,8 @@ struct ChaseBoardView: View {
             Text("\(entry.sellerName) ·\u{00A0}\(entry.tier.name) ·\u{00A0}\(money(entry.tier.low * run.price)) to \(money(entry.tier.high * run.price))")
                 .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             if !run.closed {
+                let names = run.chaseItems.compactMap { store.packItemName($0) }
+                if !names.isEmpty { Text(names.joined(separator: ", ")).font(.caption).foregroundStyle(Theme.muted) }
                 Text("\(run.unsold.formatted()) of \(run.size.formatted()) units left").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             } else if entry.pulls.count < entry.tier.count {
                 let left = entry.tier.count - entry.pulls.count

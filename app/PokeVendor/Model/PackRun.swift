@@ -230,6 +230,11 @@ struct PackOrder: Codable, Identifiable, Hashable {
     /// The days that the items take to ship after the player keeps them. Nil: the box is here already.
     var shipDays: Int?
     var contents: MysteryContents
+    /// The edition of the product. Nil: a product with no editions, or an order from before the editions.
+    var edition: Int?
+
+    /// The name with the edition.
+    var title: String { PackEdition.title(name, edition) }
 }
 
 enum PackRunError: Error, Hashable {
@@ -639,16 +644,21 @@ extension GameStore {
                 made.contents.sealed[i] = made.contents.sealed[i].repaid(run.price * values[made.contents.cards.count + i] / total, day: data.day)
             }
         }
+        if let origin = packOrigin(run) {
+            for i in made.contents.cards.indices { made.contents.cards[i].packOrigin = origin }
+            for i in made.contents.sealed.indices { made.contents.sealed[i].packOrigin = origin }
+        }
         if let extras {
             var rng = SplitMix64(seed: SplitMix64.mix(run.seed, UInt64(draw.index), 0xE87A5))
             extras(&made.contents, &rng)
         }
-        addLedger(-run.price, terms.category, "\(run.title) · \(terms.sellerName)")
+        addLedger(-run.price, terms.category, "\(run.editionTitle) · \(terms.sellerName)")
         let order = PackOrder(runID: run.id, unit: draw.index, tierID: tier.id,
                               tierName: run.disclosure == .none ? nil : run.shownTiers.first { $0.id == tier.id }?.name ?? tier.name,
                               seller: run.seller, sellerName: terms.sellerName, name: run.title, price: run.price,
                               boughtDay: data.day, arrivalDay: data.day + terms.deliveryDays, value: made.value,
-                              buyback: terms.buyback, shipDays: terms.shipDays, contents: made.contents)
+                              buyback: terms.buyback, shipDays: terms.shipDays, contents: made.contents,
+                              edition: run.editionNumber)
         data.creator.orders.append(order)
         noteEditionPurchase(run.seller)
         log("Ordered a \(run.title.lowercased()) from \(terms.sellerName) for \(money(run.price)).", cash: -run.price)
@@ -663,6 +673,7 @@ extension SealedItem {
         var item = SealedItem(setSlug: setSlug, name: name, packs: packs, paid: paid, acquired: acquired, source: source,
                               productID: productID, acquiredDay: day)
         item.fake = fake
+        item.packOrigin = packOrigin
         return item
     }
 }

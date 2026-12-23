@@ -32,7 +32,7 @@ struct MysteryShopView: View {
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle("Mystery boxes")
         .navigationBarTitleDisplayMode(.inline)
-        .confirmationDialog(confirm?.name ?? "", isPresented: Binding(isPresent: $confirm), titleVisibility: .visible,
+        .confirmationDialog(confirm.map { store.shopRun($0)?.editionTitle ?? $0.name } ?? "", isPresented: Binding(isPresent: $confirm), titleVisibility: .visible,
                             presenting: confirm) { line in
             Button("Buy ·\u{00A0}\(money(line.price))") { buy(line) }
             Button("Cancel") {}
@@ -52,7 +52,7 @@ struct MysteryShopView: View {
     private func orderRow(_ order: PackOrder) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(order.sellerName) ·\u{00A0}\(order.name)").font(.subheadline)
+                Text("\(order.sellerName) ·\u{00A0}\(order.title)").font(.subheadline)
                 let days = order.arrivalDay - store.day
                 Text(days > 0 ? "Arrives in \(days) \(days == 1 ? "day" : "days")" : "Ready to open")
                     .font(.caption).foregroundStyle(days > 0 ? Theme.muted : Theme.green)
@@ -69,16 +69,17 @@ struct MysteryShopView: View {
             Text(kind.blurb).font(.caption).foregroundStyle(Theme.muted)
             if kind.disclosure.showsOdds { oddsTable(kind) }
             ForEach(MysteryLine.catalog.filter { $0.kind == kind }) { line in
+                let run = store.shopRun(line)
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(line.name).font(.subheadline.weight(.semibold))
-                        if kind.disclosure.showsOdds, let grail = kind.ladder.tiers(size: kind.runSize)?.last {
+                        Text(run?.editionTitle ?? line.name).font(.subheadline.weight(.semibold))
+                        if kind.disclosure.showsOdds, let grail = run?.tiers.last ?? kind.ladder.tiers(size: kind.runSize)?.last {
                             Text("\(grail.name): \(money(line.price * grail.low)) to \(money(line.price * grail.high))")
                                 .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         }
                     }
                     Spacer()
-                    if kind.disclosure.showsOdds, let run = store.shopRun(line) {
+                    if kind.disclosure.showsOdds, let run {
                         Button("Odds") { odds = OddsTarget(id: run.id) }.font(.caption)
                     }
                     Button(money(line.price)) { confirm = line }
@@ -102,7 +103,7 @@ struct MysteryShopView: View {
                 }
                 .font(.caption.monospacedDigit())
             }
-            Text("Each run has \(size) units. The counts are exact. See Odds on a box for the run.")
+            Text("Each edition has \(size) units. The counts are exact. A flop makes the next Floor better. See Odds on a box for its edition.")
                 .font(.caption).foregroundStyle(Theme.muted).frame(maxWidth: .infinity, alignment: .leading)
             if kind == .vault {
                 Text("Buyback: \(Int(Balance.mysteryBuyback * 100))% of market. Kept cards ship in \(Balance.mysteryShipDays) days.")
@@ -158,7 +159,7 @@ struct MysteryOpenView: View {
         let rows = self.rows
         let done = shown >= rows.count
         VStack(spacing: 12) {
-            Text("\(order.sellerName) ·\u{00A0}\(order.name)").font(.title3.bold()).padding(.top, 28)
+            Text("\(order.sellerName) ·\u{00A0}\(order.title)").font(.title3.bold()).padding(.top, 28)
             Text("You paid \(money(order.price)).").font(.subheadline).foregroundStyle(Theme.muted)
             ScrollView {
                 VStack(spacing: 12) {

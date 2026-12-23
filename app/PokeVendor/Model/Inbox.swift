@@ -127,7 +127,13 @@ extension GameStore {
         }
         // The ambient loop (Model/InfluencerAmbient.swift): news that the player can act on, and the private buyer.
         for note in ambientNotes {
-            add("ambient-\(note.id)", .messages, .open(note.calloutID == nil ? .influencer(note.influencerID) : .callouts, button: "See"),
+            let route: AppRoute = switch note.seller {
+            case .shop: .mysteryShop
+            case .vendor, .player: .chaseBoard
+            case .influencer(let id): .influencer(id)
+            case nil: note.calloutID == nil ? .influencer(note.influencerID) : .callouts
+            }
+            add("ambient-\(note.id)", .messages, .open(route, button: "See"),
                 title: note.title, detail: note.detail, lastDay: note.expiresDay, must: false)
         }
         if let offer = buyerOffer {

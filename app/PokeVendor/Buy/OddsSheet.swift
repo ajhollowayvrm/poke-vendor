@@ -22,6 +22,8 @@ struct OddsSheet: View {
             .background(Theme.background.ignoresSafeArea())
             .navigationTitle("Odds")
             .navigationBarTitleDisplayMode(.inline)
+            // A run from before the editions gets its chase board here.
+            .task { store.ensureEditionItems(runID) }
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
         .presentationDetents([.large])
@@ -31,13 +33,15 @@ struct OddsSheet: View {
     private func content(_ run: PackRun) -> some View {
         let tiers = run.shownTiers
         let shownSize = tiers.reduce(0) { $0 + $1.count }
-        DetailBox(title: run.title) {
+        DetailBox(title: run.editionTitle) {
             row("Price", money(run.price))
             if run.disclosure.showsOdds {
-                row("Run", "#\(run.serial) · \(run.size) units\(run.limited ? " · limited" : "")")
+                row(run.editionNumber == nil ? "Run" : "Edition",
+                    "\(run.editionNumber.map { "\($0)" } ?? "#\(run.serial)") · \(run.size) units\(run.limited ? " · limited" : "")")
                 row("Units sold", "\(run.sold) of \(run.size)")
             }
         }
+        if run.editionNumber != nil, run.disclosure != .none { editionBox(run) }
         switch run.disclosure {
         case .none:
             DetailBox(title: "Tiers") {
@@ -88,6 +92,20 @@ struct OddsSheet: View {
                 Text("The run is finite. A unit that sold does not come back, so 1:\(shownSize) means exactly one unit.")
                     .font(.caption).foregroundStyle(Theme.muted)
             }
+        }
+    }
+
+    /// The chase board of the edition, and the result of the last edition (Model/PackEditions.swift).
+    private func editionBox(_ run: PackRun) -> some View {
+        DetailBox(title: "This edition") {
+            let names = run.chaseItems.compactMap { store.packItemName($0) }
+            if !names.isEmpty {
+                Text("Chase board").font(.subheadline.weight(.semibold))
+                ForEach(names, id: \.self) { Text($0).font(.caption) }
+            }
+            if let history = run.editionHistory { Text(history).font(.caption).foregroundStyle(Theme.muted) }
+            Text("A closed edition does not come back. The next edition has a new chase board.")
+                .font(.caption).foregroundStyle(Theme.muted)
         }
     }
 

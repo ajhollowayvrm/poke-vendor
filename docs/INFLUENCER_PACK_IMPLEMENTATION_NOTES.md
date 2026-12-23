@@ -88,7 +88,7 @@ The paths of the app are relative to `app/PokeVendor/`.
 |---|---|---|---|
 | Verification | Odds tests, seven sims, screenshots (sections 12 and 14) | None | AJ superseded it on 2026-12-23. |
 | `Hub/PackSim.swift`, `Hub/CreatorSim.swift`, `tools/dev/oddstest*` | New files (section 13) | They do not exist | The same rule. |
-| Limited runs | "Never restock" | The closed run is final. A new numbered edition opens 364 days or more later. | With no new edition, three influencers have one run in the full game. |
+| Limited runs | "Never restock" | The closed run is final. A new numbered edition opens 364 days or more after the close (see Editions at the end of this file). | With no new edition, three influencers have one run in the full game. |
 | Audience sentiment | "Multiplies demand" | It applies to player packs and online listings only. | The show floor and the store have their own demand rules. The change there has a large risk with no check. |
 | The collab fee | A refund of an unused fee | The player pays at the yes. A deal that ends before its video pays the fee back. | The case "not enough cash on the video day" cannot occur. |
 | A lent card | Possible damage | The card always comes back with no damage. | The plan permits a block with a status. It is the safer choice. |
@@ -1611,3 +1611,96 @@ build of the follow-up commit (0 warnings).
 ### Deferred
 
 - `docs/19-prototype-values.md` does not list the constants of this feature.
+
+## Editions: numbered editions for products that other sellers make
+
+**No schema bump.** `GameData.currentSchema` stays 3. Each new saved field is Optional or has a default, so a save of
+this schema loads. A product with no edition data is Edition 1.
+
+The branch is `pack-editions`, from `main`. **No test and no sim ran, and nobody played the feature.** The only check of
+each step was the build: `warnings: 0` and `rc=0`.
+
+### Built
+
+| Step | Built |
+|---|---|
+| 1 | `Model/PackEditions.swift`: the terms, the state, the item lists, the rotation, and the drift. The mystery shop uses it. |
+| 2 | The three show repacks and the three limited influencer runs use it. |
+| 3 | The item origin, the chase board and the history on the Odds sheet, the edition on each product screen, and the news item. |
+
+### Files changed
+
+- New: `Model/PackEditions.swift`.
+- Model: `CreatorEconomy.swift`, `GameStore.swift`, `Inbox.swift`, `InfluencerAmbient.swift`, `InfluencerPacks.swift`,
+  `Influencers.swift`, `Inventory.swift`, `MysteryShop.swift`, `PackRun.swift`, `Shows.swift`, `Vendors.swift`.
+- Screens: `Buy/ChaseBoardView.swift`, `Buy/MysteryShopViews.swift`, `Buy/OddsSheet.swift`, `Buy/PackDropViews.swift`,
+  `Inventory/CostViews.swift`, `Inventory/DetailViews.swift`, `Rip/PackOpenView.swift`, `Show/ShowGoodsRows.swift`,
+  `Social/InfluencerAmbientViews.swift`, `Social/InfluencerViews.swift`.
+- The generated project file, `docs/80-feature-list.md`, `docs/81-mystery-shop.md`, `docs/82-feature-dependency-graph.*`,
+  `docs/83-influencers-and-mystery-packs.md`, `tools/depgraph/features.json`.
+
+### Saved fields
+
+`CreatorEconomy.editions`, `PackRun.edition`, `PackOrder.edition`, `OwnedCard.packOrigin`, `SealedItem.packOrigin`,
+`MysteryPack.edition`, `AmbientNote.seller`, `AmbientState.editionInboxDay`. The last result and the retired items are in
+`creator.editions`, because a closed run leaves the save after 90 days.
+
+### Numbers
+
+| Constant | Value |
+|---|---|
+| Edition window (shop, repacks) and wait (influencers, repacks) | 364 days |
+| Pace days | 364 for the shop and the repacks, 21 for a limited influencer run (`dropFlopDays`) |
+| Chase items, hit items for each other tier | 6, 40 |
+| Retired items | Chase: 1 or 2, and each item whose value left the band. Other tiers: 10% to 25% |
+| Price after a fast sell-out, a normal end, a flop | 1.05 to 1.10, 0.95 to 1.05, 0.85 to 0.90 |
+| Flop | Less than 40% sold (`dropFlopShare`) |
+| Floor step | The low end of the base tier rises by 25% of its band |
+| Grail step | The grail band rises by 10%, at a trust of 80 or more |
+| Limits | 3 steps of each kind, expected value 0.97 at most |
+| Sell rate of a repack | 0.0007 to 0.0065 of 500 units each day |
+| Inbox | 1 edition message each 7 days at most |
+
+### The code and the prompt differ
+
+| Topic | The prompt | The code | Choice |
+|---|---|---|---|
+| Player editions | Limited player runs have 364-day numbered editions | Only the limited influencer runs had this rule | The shared system replaces the influencer rule. The player runs do not change. |
+| Shop runs | They may never sell out | Other buyers empty a run in about 17 days (Rip Vault), 25 days (Sealed Crate), or 34 days (Anything Box) | The run sizes and the sell rates stay. Thus a shop edition is short, and the 364-day window is only a limit. |
+| The wait | 364 days after the close | 364 days after the start | After the close. |
+| Repacks | Only with a persistent identity | One saved run for each tier, shared by all show vendors | Covered. The edition belongs to the tier, not to one vendor. No local store has its own repack. |
+| Repack sales | Results drive the drift | Only the player bought, so each edition would flop | Other buyers now take units. |
+
+### Ambiguities and the choice made
+
+| Topic | Choice |
+|---|---|
+| The wait of a repack | Rule 1 applies: only the shop has the exception. After an edition closes, the tables have no such repack for 364 days. `EditionTerms.repack.gapDays` holds this value. |
+| The window of a repack | 364 days, the same as the shop. Without it, a slow edition never closes. |
+| A close with 40% or more sold | The price moves as after a normal sell-out. |
+| The price step | A whole dollar in the range, then a half dollar. The $5 steps of a deal are too large for a 5% change. |
+| A run that was open before this build | It becomes Edition 1 and gets its lists at the next look or purchase. |
+| Shop lines that the player never bought from | The next edition opens when the player opens the shop. End Day does not build an item pool for them. |
+| Small lists | A list of fewer than 4 items retires 1 item, which is more than 25%. Half of a small pool stays free for later editions. |
+| An item whose price left the band | It leaves first. If the 25% limit keeps it on the list, the fill does not select it while it is out of the band. |
+| The Anything Box | It shows its edition. It has no Odds sheet, so it shows no chase board and no history. |
+| A product that opens while the news is full | Its news item waits for the next day with a free place. |
+
+### For a later guardrail
+
+145. The same save and the same result give the same price, tiers, and run seed for the next edition.
+146. A retired item is in no list and in no unit of a later edition.
+147. Each new edition has 1 or more new chase items, or it names the tier in `dryTiers`.
+148. An edition opens for each result, also when the pool has no replacement.
+149. The price of a shop box never changes.
+150. A limited run and a repack never open before 364 days after the close.
+151. The stack keys do not read `packOrigin`.
+152. A week has 3 Inbox messages of the ambient loop and the editions at most.
+
+### Deferred
+
+| Item | Reason |
+|---|---|
+| Tests, sims, screenshots | The prompt forbids them. |
+| The time of the first item list on a device | Not measured. The lists are made when the shop opens, and at End Day for lines that the player bought from. |
+| An origin on filler, bulk, and loose packs from an opened box | Filler and bulk are stacks. A loose pack comes from its box, not from the product. |

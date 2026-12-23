@@ -87,6 +87,15 @@ extension GameStore {
         .sorted { $0.day < $1.day }
     }
 
+    /// The next run of an influencer, for a list. The trust on the opening day changes the price of a new edition, so
+    /// the list gives the last price.
+    func comingDropTitle(_ person: Influencer) -> String {
+        let seller = PackSeller.influencer(person.id)
+        guard EditionTerms.of(seller) != nil else { return "\(person.pack.title) ·\u{00A0}\(money(person.pack.price))" }
+        let title = PackEdition.title(person.pack.title, nextEditionNumber(seller))
+        return "\(title) ·\u{00A0}\(editionState(seller).last.map { "about \(money($0.price))" } ?? money(person.pack.price))"
+    }
+
     /// The first day of the next run of an influencer. A limited run also waits for the days between two editions.
     func nextDropDay(_ id: String) -> Int {
         max(influencerState(id).nextRunDay, editionOpenDay(.influencer(id)) ?? 0)

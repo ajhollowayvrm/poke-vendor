@@ -426,6 +426,8 @@ struct AmbientNote: Codable, Hashable, Identifiable {
     let influencerID: String
     /// A support request in a feud: the callout of the feud.
     var calloutID: UUID?
+    /// A new edition of a pack product (Model/PackEditions.swift). `influencerID` is empty when no influencer sells it.
+    var seller: PackSeller?
 }
 
 /// The offer of the private buyer (perk 16, `PerkID.privateBuyer`) for one card of the player.
@@ -455,6 +457,8 @@ struct AmbientState: Codable, Hashable {
     var lastBuyerDay: Int?
     /// The side that the player took in a feud. The key is the ID of the callout. The value is the catalog ID.
     var sides: [String: String]?
+    /// The day of the last Inbox message about a new edition (Model/PackEditions.swift).
+    var editionInboxDay: Int?
 }
 
 // MARK: - Player units

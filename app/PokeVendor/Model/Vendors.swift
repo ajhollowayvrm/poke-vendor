@@ -690,6 +690,7 @@ extension GameStore {
               let made = makePackContents(run: run, draw: draw, source: pack.name),
               var hit = made.contents.cards.max(by: { $0.market < $1.market }) else { return VendorFloor.open(pack) }
         hit.paid = pack.price
+        hit.packOrigin = packOrigin(run)
         guard pack.tier != .slab else { return ([], "", hit) }
         var rng = SplitMix64(seed: SplitMix64.mix(run.seed, UInt64(draw.index), 0xF111E2))
         let sets = pack.tier == .vintage ? ["base-set"] : Balance.modernSets

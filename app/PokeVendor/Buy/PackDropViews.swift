@@ -74,7 +74,7 @@ struct PackDropsView: View {
                         HStack(spacing: 10) {
                             ThemeArt(person: entry.person, compact: true).frame(width: 34, height: 44)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("\(entry.person.pack.title) ·\u{00A0}\(money(entry.person.pack.price))").font(.subheadline)
+                                Text(store.comingDropTitle(entry.person)).font(.subheadline)
                                 Text("\(entry.person.name) ·\u{00A0}about \(GameCalendar.date(entry.day).shortText)")
                                     .font(.caption).foregroundStyle(Theme.muted)
                             }
@@ -94,7 +94,7 @@ struct PackDropsView: View {
     private func orderRow(_ order: PackOrder) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(order.sellerName) ·\u{00A0}\(order.name)").font(.subheadline)
+                Text("\(order.sellerName) ·\u{00A0}\(order.title)").font(.subheadline)
                 let days = order.arrivalDay - store.day
                 Text(days > 0 ? "Arrives in \(days) \(days == 1 ? "day" : "days")" : "Ready to open")
                     .font(.caption).foregroundStyle(days > 0 ? Theme.muted : Theme.green)
@@ -111,7 +111,7 @@ struct PackDropsView: View {
             ThemeArt(person: person, compact: true).frame(width: 34, height: 44)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(run.title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+                    Text(run.editionTitle).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
                     if run.limited { Tag(text: "LIMITED") }
                     if run.paused == true { Tag(text: "PAUSED", color: Theme.orange) }
                 }
@@ -142,7 +142,7 @@ struct PackDetailView: View {
                 VStack(spacing: 14) {
                     ThemeArt(person: person).frame(height: 190)
                     if let message { Banner(text: message, color: Theme.cyan) }
-                    DetailBox(title: "\(run.title) #\(run.serial)") {
+                    DetailBox(title: run.displayName) {
                         Text(person.pack.blurb).font(.subheadline)
                         ZoomLink(to: .influencer(person.id)) {
                             Text("By \(person.name) ·\u{00A0}\(person.handle)").font(.caption).foregroundStyle(Theme.cyan)
@@ -151,8 +151,9 @@ struct PackDetailView: View {
                         line("Price", money(run.price))
                         line("Units left", "\(run.unsold.formatted()) of \(run.size.formatted())")
                         if run.limited {
-                            Text("A limited edition. This run does not restock, and it has no preorders.")
+                            Text("A limited edition. This run does not restock, and it has no preorders. The next edition opens \(Balance.editionDays) days after this one closes, or later.")
                                 .font(.caption).foregroundStyle(Theme.orange)
+                            if let history = run.editionHistory { Text(history).font(.caption).foregroundStyle(Theme.muted) }
                         }
                         line("Expected value", "\(money(run.ev * run.price)) ·\u{00A0}\(Int((run.ev * 100).rounded()))% of the price")
                         if let grail = run.grail {
@@ -184,7 +185,7 @@ struct PackDetailView: View {
         .navigationTitle("Pack drop")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $odds) { OddsSheet(runID: $0.id) }
-        .confirmationDialog(store.packRun(runID)?.title ?? "", isPresented: $confirm, titleVisibility: .visible) {
+        .confirmationDialog(store.packRun(runID)?.editionTitle ?? "", isPresented: $confirm, titleVisibility: .visible) {
             if let run = store.packRun(runID) {
                 Button("Buy ·\u{00A0}\(money(run.price))") { buy() }
             }

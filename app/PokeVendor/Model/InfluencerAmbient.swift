@@ -721,6 +721,8 @@ extension GameStore {
             guard sentToday < Balance.ambientInboxADay, data.creator.world.inboxDays.count < Balance.ambientInboxAWeek else { break }
             data.creator.world.notes = (data.creator.world.notes ?? []) + [note]
             data.creator.world.inboxDays.append(today)
+            // The message of a new edition gives its place to an ambient message when the week is full.
+            if data.creator.world.inboxDays.count >= Balance.ambientInboxAWeek { data.creator.world.notes?.removeAll { $0.seller != nil } }
             sentToday += 1
             lines.append(event.text)
         }

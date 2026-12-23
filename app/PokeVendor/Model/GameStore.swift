@@ -1998,7 +1998,7 @@ final class GameStore {
         lines += rivalsEndDay()
         lines += influencersEndDay()
         lines += packRunsEndDay()
-        editionsEndDay()
+        lines += editionsEndDay()
         let boostDay = data.day
         data.priceBoosts = data.priceBoosts.filter { $0.value >= boostDay }
         syncMarket()

@@ -110,6 +110,7 @@ struct OwnedSheet: View {
             DetailBox(title: "Your cost") {
                 row(card.isPulled ? "PACK COST SHARE" : "YOU PAID", money(card.paid ?? 0))
                 row(card.isPulled ? "PULLED ON" : "BOUGHT ON", "Day \(card.acquiredDay + 1)")
+                if let origin = card.packOrigin { row("FROM", "\(origin.product), Edition \(origin.edition)") }
                 row("MARKET NOW", quoteText(store.seenPrice(of: card), spread: card.quoteSpread))
                 if let change = store.priceChange(of: card) { priceChange(change) }
                 gain(offer: offer ?? store.seenPrice(of: card), paid: card.paid ?? 0, atMarket: offer == nil)
@@ -140,7 +141,7 @@ struct OwnedSheet: View {
             }
             DetailBox(title: "Your cost") {
                 row("YOU PAID", money(item.paid))
-                row("FROM", item.source)
+                row("FROM", item.packOrigin.map { "\($0.product), Edition \($0.edition)" } ?? item.source)
                 row("ON", "Day \(item.acquiredDay + 1)")
                 row("MARKET NOW", quoteText(store.seenPrice(of: item), spread: item.quoteSpread))
                 if let change = store.priceChange(of: item) { priceChange(change) }

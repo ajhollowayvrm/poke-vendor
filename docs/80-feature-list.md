@@ -139,6 +139,7 @@ This list gives the features in the code of the app on December 23, 2026. It doe
 - Crates and Anything Boxes ship in 3 or 5 days. You open them when they arrive.
 - An open screen reveals the contents, the value of each item, and the total.
 - Each box is one unit of a finite print run. An Odds sheet shows the counts and the units sold.
+- Each box has numbered editions. A new edition has a new chase board and new items.
 
 ## Buy: local stores
 
@@ -365,6 +366,7 @@ This list gives the features in the code of the app on December 23, 2026. It doe
 - Vendors sell a Slab mystery box.
 - A reveal shows the filler cards, then the hit.
 - A vendor repack is one unit of a finite print run.
+- Repacks have numbered editions. The price and the odds change with the sales of the last edition.
 
 ## Meets, sales, and flea market
 
@@ -547,6 +549,8 @@ This list gives the features in the code of the app on December 23, 2026. It doe
 - Buyers review each pack. A Trust Score limits the run size and the sales.
 - A run of junk packs ends in a full refund and a ban on new packs.
 - A watchdog influencer can test your packs and give a Verified Odds seal.
+- A limited run is a numbered edition. The next edition opens 364 days or more after the close.
+- An item from a numbered edition keeps the name of the product and the edition.
 
 ## People, reputation, and messages
 

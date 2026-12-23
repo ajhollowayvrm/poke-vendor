@@ -52,7 +52,7 @@ struct PackOpenView: View {
         let rows = self.rows
         let done = tierShown && shown >= rows.count
         VStack(spacing: 12) {
-            Text("\(order.sellerName) ·\u{00A0}\(order.name)").font(.title3.bold()).padding(.top, 28)
+            Text("\(order.sellerName) ·\u{00A0}\(order.title)").font(.title3.bold()).padding(.top, 28)
             Text("You paid \(money(order.price)).").font(.subheadline).foregroundStyle(Theme.muted)
             ScrollView {
                 VStack(spacing: 14) {

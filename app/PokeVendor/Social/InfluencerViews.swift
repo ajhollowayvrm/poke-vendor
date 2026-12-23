@@ -267,7 +267,10 @@ struct InfluencerDetailView: View {
     private func pack(_ person: Influencer) -> some View {
         let theme = person.pack
         return DetailBox(title: "Mystery pack") {
-            Text("\(theme.title) ·\u{00A0}\(money(theme.price))").font(.subheadline.weight(.semibold))
+            // An open run has the price of its edition. Without one, the box shows the next run.
+            Text(store.influencerRun(person.id).map { "\($0.editionTitle) ·\u{00A0}\(money($0.price))" } ?? store.comingDropTitle(person))
+                .font(.subheadline.weight(.semibold))
+            if let history = store.influencerRun(person.id)?.editionHistory { Text(history).font(.caption).foregroundStyle(Theme.muted) }
             Text(theme.blurb).font(.caption).foregroundStyle(Theme.muted)
             Text("\(PackLadder.named(theme.ladder)?.name ?? theme.ladder) odds ·\u{00A0}\(theme.runSize.formatted()) units a run\(theme.limited ? " ·\u{00A0}limited" : "")")
                 .font(.caption).foregroundStyle(Theme.muted)

@@ -15,6 +15,7 @@ exists for it. Each number in this file is a starting value that nobody tested i
 |---|---|---|
 | State root | `Model/CreatorEconomy.swift` (`GameData.creator`) | |
 | Odds Engine | `Model/OddsEngine.swift`, `Model/PackRun.swift` | `Buy/OddsSheet.swift` |
+| Editions | `Model/PackEditions.swift` | `Buy/OddsSheet.swift`, `Buy/ChaseBoardView.swift` |
 | Influencers | `Model/Influencers.swift`, `Model/InfluencerCatalog.swift` | `Social/InfluencerViews.swift` |
 | Collabs and favors | `Model/Collabs.swift`, `Model/FavorLedger.swift` | `Social/CollabViews.swift` |
 | Reputation aura | `Model/Auras.swift` | `Social/AuraViews.swift` |
@@ -49,6 +50,42 @@ satisfaction of a buyer. No view holds a tier number.
 - Each saved random sequence uses `SplitMix64`.
 
 [81-mystery-shop.md](81-mystery-shop.md) has the rules of the online mystery shop on the engine.
+
+## Editions of products that other sellers make
+
+An edition is one `PackRun` with a number. A closed edition is final. `Model/PackEditions.swift` has the only
+implementation. To give editions to a product, set its `EditionTerms`. The runs of the player do not use this system.
+
+| Product | Closes | Next edition | Price |
+|---|---|---|---|
+| Each box of the online mystery shop | At a sell-out, or after 364 days | On the close | Never changes |
+| A limited influencer run (Attic Archive, Vault Gala, Private Reserve) | At a sell-out, a flop, or a retirement | 364 days after the close, or later | Drifts |
+| Each show repack (modern, vintage, slab) | At a sell-out, or after 364 days | 364 days after the close, or later | Drifts |
+
+- **The item lists.** Each tier above the base tier has a saved list: 6 items for the top tier (the chase board) and 40
+  for each other tier. A unit takes its items from the list of its tier. If no item of the list is in the value band
+  on that day, the unit uses the full pool without the retired items.
+- **The rotation.** A new edition retires 1 or more chase items and 10% to 25% of each other list. New items take
+  their places. A retired item does not come back. If the pool has no replacement, nothing retires, and the Odds
+  sheet says so.
+- **The drift.**
+
+| Result of the last edition | Price | Odds |
+|---|---|---|
+| Sold out in under half of its time | +5% to +10% | No change |
+| Sold out, or closed with 40% or more sold | -5% to +5% | No change |
+| Flop: less than 40% sold | -10% to -15% | The low end of the base tier rises by 25% of its band |
+
+- An influencer with a trust of 80 or more lifts the grail band by 10%. An influencer with a trust under 40 cannot
+  raise the price. The shop and the show vendors have no trust value, so they are neutral.
+- A product has 3 steps of each kind at most. A step cannot lift the expected value above 0.97 of the price.
+- **The time of an edition** is 364 days for the shop and the repacks, and 21 days for an influencer.
+- **Show repacks** have other buyers: 0.35 to 3.25 units each day. Between two editions, a single takes the place of
+  the repack on the table. A sponsor pack then uses the old open, with no edition.
+- **Provenance.** Each card and each sealed item keeps `packOrigin`. The item detail shows "Pulled from Rip Vault
+  Bronze pack, Edition 1". Stacks do not change. Filler, bulk, and supplies have no origin.
+- **News.** A new edition of a product that the player bought before gives one item: an Inbox message (one each 7 days
+  at most) or a line in Creator news. It uses only the places that the ambient loop leaves.
 
 ## Influencers
 
@@ -138,7 +175,7 @@ Each influencer sells a themed pack as a `PackRun` with full odds and live count
 - After a bad pack, the player can complain. A complaint starts a rumor.
 - A run with less than 40% sold after 21 days is a flop and closes.
 - A regular run restocks after a sell-out. **A limited run never restocks.** A new numbered edition opens 364 days
-  or more after the start of the last edition.
+  or more after the close of the last edition.
 - **The chase board** (row on the Pack drops screen) lists each run that shows its tiers: the top tier, the units
   that are left, and each top pull with its unit number and its day.
 

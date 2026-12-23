@@ -10,6 +10,7 @@ struct GoodsRow: View {
     @State private var checked = false
     /// The full details of a card or a slab (GoodsDetailSheet).
     @State private var detail = false
+    @State private var odds: OddsTarget?
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -53,6 +54,9 @@ struct GoodsRow: View {
                         Button(item.askedForDeal ? "Asked" : "Ask for a deal", action: ask).buttonStyle(PillStyle())
                             .disabled(item.askedForDeal)
                     }
+                    if case .mystery(let pack) = item.goods, let run = store.openPackRun(of: .vendor(pack.lineKey)) {
+                        Button("Odds") { odds = OddsTarget(id: run.id) }.buttonStyle(PillStyle())
+                    }
                 }
             }
             Spacer(minLength: 0)
@@ -68,6 +72,7 @@ struct GoodsRow: View {
         .sheet(isPresented: $detail) {
             GoodsDetailSheet(item: item, canAfford: canAfford, buy: buy, ask: ask)
         }
+        .sheet(item: $odds) { OddsSheet(runID: $0.id) }
         #if DEBUG
         // Screenshot aid: `carddetail` opens the details of the first card row, once.
         .onAppear {
@@ -147,7 +152,7 @@ struct MysteryRevealView: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Text(reveal.pack.name).font(.title3.bold()).padding(.top, 36)
+            Text(reveal.pack.title).font(.title3.bold()).padding(.top, 36)
             Text(reveal.price > 0 ? "You paid \(money(reveal.price))." : "A free pack from a sponsor.").font(.subheadline).foregroundStyle(Theme.muted)
             if !reveal.filler.isEmpty {
                 HStack(spacing: 8) {

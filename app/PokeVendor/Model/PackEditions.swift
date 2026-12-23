@@ -145,7 +145,42 @@ struct EditionState: Codable, Hashable, Sendable {
     var newsDue: Int?
 }
 
+/// Where an item came from: a product with numbered editions. The item keeps it for its full life.
+struct PackOrigin: Codable, Hashable, Sendable {
+    let product: String
+    let edition: Int
+
+    var text: String { "Pulled from \(product), Edition \(edition)" }
+}
+
+extension EditionRecord {
+    /// The result, for the history line of the Odds sheet.
+    var text: String {
+        let result = switch outcome {
+        case .soldOutFast: "sold out fast"
+        case .soldOut: "sold out"
+        case .closed: "closed with \(sold.formatted()) sold"
+        case .flopped: "flopped with \(sold.formatted()) sold"
+        }
+        return "Edition \(number): \(money(price)), \(size.formatted()) units, \(result)."
+    }
+}
+
 extension PackRun {
+    /// The items on the chase board of the edition, as keys.
+    var chaseItems: [String] { tiers.last.flatMap { edition?.rosters?[$0.id] } ?? [] }
+
+    /// The last edition, and what left the product. Nil: the first edition.
+    var editionHistory: String? {
+        guard let edition, let previous = edition.previous else { return nil }
+        var text = previous.text
+        if !edition.retired.isEmpty { text += " \(edition.retired.count) \(edition.retired.count == 1 ? "item" : "items") retired." }
+        if !edition.dryTiers.isEmpty {
+            text += " No item retired from \(edition.dryTiers.joined(separator: ", ")): the pool has no replacement."
+        }
+        return text
+    }
+
     /// The edition of the run. An open run of a covered product with no edition data is Edition 1.
     var editionNumber: Int? { edition?.number ?? (!closed && EditionTerms.of(seller) != nil ? 1 : nil) }
 
@@ -220,6 +255,11 @@ struct EditionDrift: Hashable {
             return tier
         }
     }
+}
+
+extension Balance {
+    /// An edition message goes in the Inbox one time in this many days at most. The others are news lines.
+    static let editionInboxEvery = 7
 }
 
 // MARK: - The editions of the world
@@ -304,6 +344,8 @@ extension GameStore {
                                                                size: product.size, disclosure: product.disclosure, limited: product.limited,
                                                                sellRate: sellRate, pool: pool, seed: runSeed, edition: edition) else { continue }
                     ensureEditionItems(run.id)
+                    // End Day tells a player who bought this product before.
+                    if number > 1, state.bought == true { data.creator.editions[seller.key, default: EditionState()].newsDue = number }
                     return packRun(run.id)
                 }
             }
@@ -384,7 +426,8 @@ extension GameStore {
     /// The daily step. It runs after the sales of the day (`packRunsEndDay`). It closes each edition whose window ended.
     /// It opens the next edition of each product that the player bought from. The other products open their next edition
     /// when a screen asks for it, so End Day does not build an item pool that nobody looks at.
-    func editionsEndDay() {
+    /// Returns the lines for the End Day report.
+    func editionsEndDay() -> [String] {
         for seller in EditionTerms.sellers {
             recordOldEdition(seller)
             if let run = openPackRun(of: seller) {
@@ -394,6 +437,67 @@ extension GameStore {
             // An influencer opens an edition at the drop step (`dropsEndDay`), which reads the career phase.
             if case .influencer = seller { continue }
             if editionState(seller).bought == true { openEdition(seller) }
+        }
+        return publishEditions()
+    }
+
+    /// Tells the player about new editions of products that they bought before: one item for each edition. An edition
+    /// has the lowest priority. This step runs after the ambient loop used its places (`publishAmbient`), and it uses
+    /// only the places that are left. An edition with no place waits for the next day.
+    private func publishEditions() -> [String] {
+        let today = data.day
+        var lines: [String] = []
+        for seller in EditionTerms.sellers {
+            guard let number = editionState(seller).newsDue, let run = openPackRun(of: seller), run.editionNumber == number else { continue }
+            let world = data.creator.world
+            let text = "\(PackEdition.title(packProductName(seller, title: run.title), number)) is on sale."
+            let inboxFree = !world.inboxDays.contains(today) && world.inboxDays.count < Balance.ambientInboxAWeek
+                && world.editionInboxDay.map { today - $0 >= Balance.editionInboxEvery } ?? true
+            var ids: [String] = []
+            if case .influencer(let id) = seller { ids = [id] }
+            if inboxFree {
+                let detail = "\(money(run.price)) a unit. The chase board has new items. \(run.editionHistory ?? "")"
+                let note = AmbientNote(day: today, expiresDay: today + Balance.ambientNoteDays, title: text, detail: detail,
+                                       influencerID: ids.first ?? "", seller: seller)
+                data.creator.world.notes = (world.notes ?? []) + [note]
+                data.creator.world.editionInboxDay = today
+                lines.append(text)
+            } else if world.news.filter({ $0.day == today }).count < Balance.ambientNewsADay {
+                data.creator.world.news.append(WorldNews(day: today, text: text, influencerIDs: ids))
+                if data.creator.world.news.count > Balance.ambientNewsKept { data.creator.world.news.removeFirst() }
+            } else {
+                break
+            }
+            data.creator.editions[seller.key]?.newsDue = nil
+        }
+        return lines
+    }
+
+    /// The name of a product with its seller: "Rip Vault Bronze pack". All show vendors sell the same repacks, so a repack
+    /// has no seller name.
+    func packProductName(_ seller: PackSeller, title: String) -> String {
+        switch seller {
+        case .shop(let id): MysteryLine.line(id).map { "\($0.kind.seller) \($0.name)" } ?? title
+        case .influencer(let id): Influencer.id(id).map { "\(title) by \($0.name)" } ?? title
+        case .vendor, .player: title
+        }
+    }
+
+    /// Where the items of a run come from. Nil: the product has no editions.
+    func packOrigin(_ run: PackRun) -> PackOrigin? {
+        guard EditionTerms.of(run.seller) != nil, let number = run.edition?.number ?? run.editionNumber else { return nil }
+        return PackOrigin(product: packProductName(run.seller, title: run.title), edition: number)
+    }
+
+    /// The name of a pool item, for the chase board.
+    func packItemName(_ key: String) -> String? {
+        guard let entry = packItemEntry(key) else { return nil }
+        switch entry.kind {
+        case .raw, .slab:
+            let p = SetLibrary.set(entry.slug).prints[entry.ref]
+            return "\(p.name) \(p.num)\(entry.grade.map { " (\($0.label))" } ?? "")"
+        case .sealed, .packs:
+            return SetLibrary.products(homeSlug: entry.slug)[entry.ref].name
         }
     }
 

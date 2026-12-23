@@ -79,7 +79,7 @@ struct AppearanceBox: View {
                     Haptics.tick()
                     withAnimation { message = result.message }
                 } label: {
-                    Text("Buy \(run.title) ·\u{00A0}\(money(run.price)) ·\u{00A0}take it home today").frame(maxWidth: .infinity)
+                    Text("Buy \(run.editionTitle) ·\u{00A0}\(money(run.price)) ·\u{00A0}take it home today").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedTap)
                 .tint(Theme.green)
