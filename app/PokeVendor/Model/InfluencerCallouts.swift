@@ -531,7 +531,8 @@ extension GameStore {
         var lines: [String] = []
         let today = data.day
         // A rumor from an influencer who left goes away.
-        data.callouts.rumors.removeAll { influencerState($0.influencerID).phase == .retired }
+        let gone = Set(data.callouts.rumors.map(\.influencerID).filter { influencerState($0).phase == .retired })
+        data.callouts.rumors.removeAll { gone.contains($0.influencerID) }
 
         // The complaint of the `complain` choice (Model/InfluencerPacks.swift).
         for person in Influencer.catalog {
