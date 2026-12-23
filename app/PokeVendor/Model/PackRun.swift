@@ -112,6 +112,12 @@ struct PackRun: Codable, Identifiable, Hashable {
     /// units that the player bought on that day.
     var boughtDay: Int?
     var boughtToday: Int?
+    /// A run with real units (a player pack): the mean market value of a unit at the publish, as a multiple of the
+    /// price. The tier bands of such a run are the least value and the largest value of the tier, so the midpoint of a
+    /// band is not the mean.
+    var realEV: Double?
+    /// A player run with a false listing: the expected value that the listing implies, as a multiple of the price.
+    var claimedEV: Double?
 
     var unsold: Int { max(0, size - sold) }
     var isSoldOut: Bool { sold >= size }
@@ -121,9 +127,13 @@ struct PackRun: Codable, Identifiable, Hashable {
     var grailTier: PackTier? { tiers.last }
 
     /// The expected value of one unit of the full run, as a multiple of the price. It uses the real tiers.
-    var ev: Double { OddsEngine.ev(tiers: tiers, size: size) }
+    var ev: Double { realEV ?? OddsEngine.ev(tiers: tiers, size: size) }
     /// The expected value that the listing implies. It is `ev` when the listing is honest.
-    var shownEV: Double { OddsEngine.ev(tiers: shownTiers, size: shownTiers.reduce(0) { $0 + $1.count }) }
+    var shownEV: Double {
+        if let claimedEV { return claimedEV }
+        guard let claimed else { return ev }
+        return OddsEngine.ev(tiers: claimed, size: claimed.reduce(0) { $0 + $1.count })
+    }
     /// The expected value of one of the unsold units, as a multiple of the price.
     var evUnsold: Double { OddsEngine.evUnsold(tiers: tiers, size: size, seed: seed, sold: sold) }
     /// The unsold units of each tier, in the order of `tiers`.
@@ -493,14 +503,17 @@ extension GameStore {
         // An influencer plans the next drop (Model/InfluencerPacks.swift).
         case .influencer(let id): influencerRunClosed(run, influencerID: id)
         // The shop is a rolling seller: `ensureShopRuns` opens the next run when the player looks at the shop
-        // (Model/MysteryShop.swift). A vendor run ends with the show. A player run settles in phase 6.
-        case .shop, .vendor, .player: break
+        // (Model/MysteryShop.swift). A vendor run ends with the show.
+        case .shop, .vendor: break
+        // The unsold items of a player run go back to the player (Model/PlayerPacks.swift).
+        case .player: playerRunClosed(run)
         }
     }
 
     /// The multiplier of the NPC sales of a run. Later phases add the hype of a promotion, an aura, and a scandal here.
     func packHype(_ run: PackRun) -> Double {
         if case .influencer(let id) = run.seller { return influencerHype(id) }
+        if case .player = run.seller { return playerPackHype(run.id) }
         return 1
     }
 

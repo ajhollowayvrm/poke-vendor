@@ -88,7 +88,7 @@ extension GameStore {
         guard let status else { return true }
         switch status {
         // The policy covers the storage unit and the player's items in the store's back room too.
-        case .listed, .openedAtShop, .inStorage, .stockroom, .onHold, .inGiveaway, .inGiveawayPile: return true
+        case .listed, .openedAtShop, .inStorage, .stockroom, .onHold, .inGiveaway, .inGiveawayPile, .inMysteryPool: return true
         default: return false
         }
     }
@@ -214,6 +214,8 @@ extension GameStore {
             value += claimValue(item)
         }
         noteSponsorGiftsLost(ids)
+        // A pool item that is lost fails its unit (Model/PlayerPacks.swift).
+        poolItemsLost(ids)
         data.raw.removeAll { ids.contains($0.id) }
         data.slabs.removeAll { ids.contains($0.id) }
         data.sealed.removeAll { ids.contains($0.id) }
@@ -269,7 +271,7 @@ extension GameStore {
         guard mode.isOpen, weatherToday.wets, !hasUpgrade(.dryBag) else { return }
         let carried = (data.activeStoreRun?.loadIDs ?? []) + (data.carry?.ids ?? [])
         guard !carried.isEmpty else { return }
-        let owned = Set(data.sealed.map(\.id))
+        let owned = Set(data.sealed.filter { $0.status != .inMysteryPool }.map(\.id))
         let ids = Set(carried.filter { owned.contains($0) && Double.random(in: 0..<1) < Balance.waterDamageChance })
         guard !ids.isEmpty else { return }
         _ = lose(ids, event: "Rain soaked your haul on the way \(trip) and ruined:")

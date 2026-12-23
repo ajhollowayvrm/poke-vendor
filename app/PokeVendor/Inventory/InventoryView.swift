@@ -68,6 +68,7 @@ enum InventoryFilter: String, CaseIterable, Hashable {
     case rented = "In your rented case or booth"
     case inGiveaway = "In a giveaway"
     case inGiveawayPile = "In the giveaway pile"
+    case inMysteryPool = "In a mystery pack"
     case gradeCandidates = "Grade candidates"
     case fake = "Fake", looksOff = "Looks off", verified = "Verified"
 
@@ -113,6 +114,7 @@ enum InventoryFilter: String, CaseIterable, Hashable {
         case .rented: return self == .rented
         case .inGiveaway: return self == .inGiveaway
         case .inGiveawayPile: return self == .inGiveawayPile
+        case .inMysteryPool: return self == .inMysteryPool
         case .onHold: return false
         case nil: return false
         }
@@ -274,7 +276,12 @@ struct InventoryView: View {
                         SetPollRow()
                     }
                     rows(groups(scan, place: here), place: here)
-                    if area == nil { collectionRow } else { moveInBoxes(scan) }
+                    if area == nil {
+                        collectionRow
+                        spaceLink(.packStudio, icon: "shippingbox", title: "Pack Studio",
+                                  text: store.playerPacks.isEmpty ? "Make and sell your own mystery packs"
+                                    : "\(store.openPlayerPacks.count) on sale · trust \(Int(store.packTrust.rounded()))", over: false)
+                    } else { moveInBoxes(scan) }
                 }
             }
             .padding(.horizontal, 16)

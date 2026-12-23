@@ -223,6 +223,6 @@ extension GameStore {
 
     /// The asks for a product that a case holds: the case, when the player has no single unit.
     func askCase(_ ask: ProductAsk) -> SealedItem? {
-        data.sealed.first { $0.isCase && $0.productID == ask.productID && !$0.setAside }
+        data.sealed.first { $0.isCase && $0.productID == ask.productID && !$0.setAside && $0.status != .inMysteryPool }
     }
 }

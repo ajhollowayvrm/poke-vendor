@@ -128,6 +128,9 @@ extension ItemPlacement {
         case .inGiveawayPile:
             return ItemPlacement(place: .home, owner: .player, activity: "IN THE GIVEAWAY PILE",
                              lock: "Take it out of the giveaway pile first.")
+        case .inMysteryPool:
+            return ItemPlacement(place: .home, owner: .player, activity: "IN A MYSTERY PACK",
+                             lock: "It is in a mystery pack. Close the run first.")
         }
     }
 }

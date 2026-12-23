@@ -532,7 +532,7 @@ extension GameStore {
         var used = false
         if offer.postsDone == 0 {
             for gift in book.gifts where gift.offerID == offerID && !gift.lost {
-                let back = data.sealed.filter { $0.id == gift.id || $0.brokenFrom == gift.id }
+                let back = data.sealed.filter { ($0.id == gift.id || $0.brokenFrom == gift.id) && $0.status != .inMysteryPool }
                 if gift.opened || back.isEmpty {
                     used = used || !gift.filmed
                 } else {

@@ -25,6 +25,10 @@ enum HiddenActKind: String, Codable, CaseIterable, Hashable {
     case pumpAndDump        // sold into the player's own market call without saying that they own it
     case pileTakeBack       // kept a card from the giveaway pile of a challenge series (docs/59-wheel-challenges.md)
     case shadySponsor       // a paid video for a company that cheats buyers (docs/79-sponsors.md)
+    // Player mystery packs (docs/INFLUENCER_MYSTERY_PACK_PLAN.md, section 9, Lies).
+    case falseOdds          // the listing of a pack run shows tier counts that are not the real counts
+    case falseChase         // the listing of a pack run shows a chase that is not in the run
+    case pulledChase        // the player took the chase out of an open pack run
 
     /// The callout type that this act becomes.
     var calloutType: CalloutType {
@@ -32,7 +36,7 @@ enum HiddenActKind: String, Codable, CaseIterable, Hashable {
         case .shelfBuyout, .limitEvasion, .botCheckout, .storeBan, .botOrderCancelled, .priceGouge, .backDoorAllocation, .pumpAndDump: .greed
         case .plugPurchase, .plugSeized: .forbidden
         case .sellResealed, .counterfeitSold, .shadySponsor: .productIntegrity
-        case .palmedHit, .unshippedOrder, .pileTakeBack: .fairness
+        case .palmedHit, .unshippedOrder, .pileTakeBack, .falseOdds, .falseChase, .pulledChase: .fairness
         case .lowballKid: .kids
         }
     }
@@ -58,6 +62,8 @@ enum HiddenActKind: String, Codable, CaseIterable, Hashable {
         case .pumpAndDump: 0.030
         // Only a scandal brings it out (Model/Sponsors.swift).
         case .shadySponsor: 0
+        // The pack run rolls the discovery from its units sold (Model/PlayerPacks.swift).
+        case .falseOdds, .falseChase, .pulledChase: 0
         }
     }
 
@@ -81,7 +87,7 @@ enum HiddenActKind: String, Codable, CaseIterable, Hashable {
         case .counterfeitSold: 0.04
         case .pileTakeBack: 0.05
         case .pumpAndDump: 0.05
-        case .shadySponsor: 0
+        case .shadySponsor, .falseOdds, .falseChase, .pulledChase: 0
         }
     }
 
@@ -105,6 +111,9 @@ enum HiddenActKind: String, Codable, CaseIterable, Hashable {
         case .pileTakeBack: 0.8
         case .pumpAndDump: 0.7
         case .shadySponsor: 0.6
+        case .falseOdds: 0.8
+        case .falseChase: 0.7
+        case .pulledChase: 0.6
         }
     }
 
@@ -128,6 +137,9 @@ enum HiddenActKind: String, Codable, CaseIterable, Hashable {
         case .pumpAndDump: "{who} put your market call next to your sales: you told people to buy while you sold."
         case .pileTakeBack: "{who} says you kept a card from the giveaway pile that you promised to your viewers."
         case .shadySponsor: "{who} says you sold your viewers on a sponsor that sends creators better packs and product than it sells them."
+        case .falseOdds: "{who} counted the pulls of your mystery pack run. The odds on the listing were not the real odds."
+        case .falseChase: "{who} says the chase on the listing of your mystery pack was never in the run."
+        case .pulledChase: "{who} says you took the chase out of your mystery pack run while it was on sale."
         }
     }
 }
@@ -755,7 +767,7 @@ extension GameStore {
         switch a.kind {
         case .lowballKid: "A parent"
         case .palmedHit, .unshippedOrder: "A stream buyer"
-        case .sellResealed, .counterfeitSold: "A buyer"
+        case .sellResealed, .counterfeitSold, .falseOdds, .falseChase, .pulledChase: "A buyer"
         case .pileTakeBack, .shadySponsor: "A viewer"
         case .shelfBuyout, .limitEvasion, .storeBan: "A shopper"
         default: "A collector"

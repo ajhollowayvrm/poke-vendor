@@ -74,6 +74,11 @@ enum AppRoute: Hashable {
     case influencers
     case influencer(String)
     case network
+    /// The Pack Studio, one draft, one run, and the Trust Score (Inventory/PackStudioViews.swift).
+    case packStudio
+    case packBuilder(UUID)
+    case packRunDetail(UUID)
+    case packTrust
 }
 
 /// The store run cover. The run itself is in the save (`GameData.activeStoreRun`).
@@ -379,6 +384,10 @@ private func destination(_ route: AppRoute) -> some View {
         case .influencers: InfluencerDirectoryView()
         case .influencer(let id): InfluencerDetailView(id: id)
         case .network: NetworkView()
+        case .packStudio: PackStudioView()
+        case .packBuilder(let id): PackBuilderView(packID: id)
+        case .packRunDetail(let id): PackRunView(packID: id)
+        case .packTrust: TrustView()
         case .auctions: AuctionsView()
         case .storage: StorageView()
         case .backRoom: BackRoomView()

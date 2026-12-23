@@ -268,6 +268,8 @@ extension GameStore {
     private func sellAtAuction(_ id: UUID, name: String, price: Double, to who: String) {
         let net = (price * (1 - Balance.auctionConsignFee) * 100).rounded() / 100
         let venue = "Card auction"
+        // An item that got another status after the consignment (a mystery pack pool) does not sell.
+        guard (card(id)?.status ?? sealedItem(id)?.status).isSellable else { return }
         if let c = card(id) {
             registerPokedex()   // before the card leaves (Model/Pokedex.swift)
             data.raw.removeAll { $0.id == id }

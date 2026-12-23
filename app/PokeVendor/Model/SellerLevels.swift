@@ -65,6 +65,8 @@ struct SellerRecord: Codable, Hashable {
     var late: [Int] = []
     /// The level at the last End Day, for the morning line when it changes.
     var level: SellerLevel?
+    /// The platform sells no mystery pack of the player before this day (Model/PlayerPacks.swift).
+    var packBanUntil: Int?
 }
 
 /// The numbers behind a level, for the screen.

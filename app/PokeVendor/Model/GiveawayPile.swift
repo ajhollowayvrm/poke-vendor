@@ -115,7 +115,7 @@ extension GameStore {
     /// A card that counts as a copy for the chase: it is not in the pile or in a giveaway.
     private nonisolated static func canHold(_ status: ItemStatus?) -> Bool {
         switch status {
-        case .inGiveawayPile, .inGiveaway: false
+        case .inGiveawayPile, .inGiveaway, .inMysteryPool: false
         default: true
         }
     }

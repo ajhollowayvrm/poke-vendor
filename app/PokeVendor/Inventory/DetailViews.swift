@@ -92,6 +92,11 @@ struct StatusBox: View {
                 Text("Sold to a viewer on Rip & Ship. It ships to them.").font(.subheadline)
             case .openedAtShop:
                 Text("Opened at the shop. Rip it to see what is inside.").font(.subheadline)
+            case .inMysteryPool:
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("In a unit of your mystery pack. A buyer of that unit gets it.").font(.subheadline)
+                    Text("Close the run in the Pack Studio to get the unsold items back.").font(.caption).foregroundStyle(Theme.muted)
+                }
             case .stockroom:
                 // The back room of the player's store (Model/StoreBackRoom.swift).
                 VStack(alignment: .leading, spacing: 6) {

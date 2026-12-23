@@ -616,6 +616,10 @@ enum ItemStatus: Codable, Hashable {
     /// A card in the giveaway pile of a challenge series (Model/GiveawayPile.swift). It stays home, and no sell path
     /// offers it. The player can take it back, or give the whole pile away.
     case inGiveawayPile
+    /// Escrowed in a mystery pack of the player (Model/PlayerPacks.swift). It stays home, and no sell, list, shelf,
+    /// vend, lot, trade, grade, or giveaway path offers it. A sale of its unit removes it. A return or the close of
+    /// the run clears the status.
+    case inMysteryPool
 
     /// A listing that the player can take down: any listing except a running eBay auction.
     var isRemovableListing: Bool {
@@ -653,6 +657,7 @@ enum ItemStatus: Codable, Hashable {
         case .onHold(_, _, let stored): stored == true ? "ON HOLD · IN STORAGE" : "ON HOLD"
         case .inGiveaway(let end): "GIVEAWAY · DRAW DAY \(end + 1)"
         case .inGiveawayPile: "IN THE GIVEAWAY PILE"
+        case .inMysteryPool: "IN A MYSTERY PACK"
         }
     }
 }

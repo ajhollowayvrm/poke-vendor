@@ -376,6 +376,8 @@ extension GameStore {
     func sellAtShow(_ item: ShowItem, price: Double, at venue: String, method: PaymentMethod? = nil) {
         guard data.raw.contains(where: { $0.id == item.id }) || data.slabs.contains(where: { $0.id == item.id })
                 || data.sealed.contains(where: { $0.id == item.id }) else { return }
+        // An item in a mystery pack belongs to a buyer of that pack (Model/PlayerPacks.swift).
+        guard (card(item.id)?.status ?? sealedItem(item.id)?.status) != .inMysteryPool else { return }
         let cash = (method ?? rollCounterMethod()).isCash
         settleOnlineListing(item.id, name: item.name)
         addReceipt(name: item.name, venue: venue, price: price, net: price, paid: paidFor(item.id), ids: [item.id])
@@ -462,6 +464,8 @@ extension GameStore {
     func tradeAtShow(_ item: ShowItem, for cards: [FloorListing], cash: Double, at venue: String, credit: Double? = nil,
                      extra: [ShowItem] = []) {
         let given = [item] + extra
+        // An item in a mystery pack belongs to a buyer of that pack (Model/PlayerPacks.swift).
+        guard !given.contains(where: { (card($0.id)?.status ?? sealedItem($0.id)?.status) == .inMysteryPool }) else { return }
         let ids = Set(given.map(\.id))
         for one in given { settleOnlineListing(one.id, name: one.name) }
         // A trade at the table is a deal with a person, so it counts as a retail sale of a hot unit.

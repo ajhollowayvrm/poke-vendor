@@ -1306,8 +1306,8 @@ final class GameStore {
                     extras.append(promo.print)
                 }
             }
-        } else if let i = data.sealed.firstIndex(where: { $0.brokenFrom == sourceID && $0.setSlug == setSlug })
-                    ?? data.sealed.firstIndex(where: { $0.brokenFrom == sourceID }) {
+        } else if let i = data.sealed.firstIndex(where: { $0.brokenFrom == sourceID && $0.setSlug == setSlug && $0.status != .inMysteryPool })
+                    ?? data.sealed.firstIndex(where: { $0.brokenFrom == sourceID && $0.status != .inMysteryPool }) {
             order = Self.shipOrderID(of: data.sealed[i])
             data.sealed.remove(at: i)
         }
@@ -1704,10 +1704,11 @@ final class GameStore {
             if auctionDays != nil { l.auctionStart = auctionStart(id) }
             return .listed(auctionListing(l, id: id))
         }
-        for i in data.raw.indices where ids.contains(data.raw[i].id) { data.raw[i].status = listing(data.raw[i].id) }
-        for i in data.slabs.indices where ids.contains(data.slabs[i].id) { data.slabs[i].status = listing(data.slabs[i].id) }
+        // Only a sellable item gets a listing: an item with another status (a mystery pack pool, a hold) keeps it.
+        for i in data.raw.indices where ids.contains(data.raw[i].id) && data.raw[i].status.isSellable { data.raw[i].status = listing(data.raw[i].id) }
+        for i in data.slabs.indices where ids.contains(data.slabs[i].id) && data.slabs[i].status.isSellable { data.slabs[i].status = listing(data.slabs[i].id) }
         // A product that a game shop opened must be ripped, so it never goes up for sale (integration 4.1).
-        for i in data.sealed.indices where ids.contains(data.sealed[i].id) && data.sealed[i].status != .openedAtShop {
+        for i in data.sealed.indices where ids.contains(data.sealed[i].id) && data.sealed[i].status.isSellable {
             data.sealed[i].status = listing(data.sealed[i].id)
         }
         log("Listed \(ids.count) item\(ids.count == 1 ? "" : "s") on \(channel.rawValue).")
@@ -1991,6 +1992,8 @@ final class GameStore {
         let fleaKeep = data.day - 7
         data.fleaTables.removeAll { $0 < fleaKeep }
         data.fleaVisits.removeAll { $0 < fleaKeep }
+        // The packs of the player (Model/PlayerPacks.swift). A lie that comes out today opens its callout today.
+        lines += packsEndDay()
         lines += calloutsEndDay()
         lines += rivalsEndDay()
         lines += influencersEndDay()

@@ -626,3 +626,100 @@ Changed: `Model/PackRun.swift`, `Model/Influencers.swift`, `Model/CreatorEconomy
 - The aura of a pack promotion (`.promo`): phase 7 calls `startAura`.
 - The flip for a scandal of the ambient loop, and the end at a retirement: phase 9 calls `flipAura` and `endAura`.
 - No `.friendship` aura starts yet. The plan names the source and gives no rule for its start.
+
+## Phase 6: player packs, the online channel, the Trust Score
+
+### Built
+
+- `ItemStatus.inMysteryPool`. An item in a published pack stays in `data.raw`, `data.slabs` or `data.sealed` with this
+  status. A sale removes the item. A return, a close, or a pulled chase sets the status back to nil.
+- The pack builder: item picker, Auto-fill, run size 10 to 500 with the trust limits, tier editor, price, packaging,
+  the look of the pack, the disclosure level, and false claims (tier counts and chase value).
+- A player `PackRun` on the Odds Engine (`PackSeller.player`). The engine gives each slot from the saved seed and the
+  sold count. The pack holds the items of each slot.
+- The online channel: `20 + rating × 10` shoppers, 13.25% fee, a 7-day hold, a daily cap of 15% of the run, and
+  10 units at most below a trust of 30.
+- Reviews, returns, repeat buyers, the Trust Score with its five parts, the whole-run refund with a 28-day ban, the
+  damage to `authenticity`, the close of a run, and `packsEndDay()` in End Day, directly before `calloutsEndDay()`.
+- Lies: `HiddenActKind.falseOdds`, `.falseChase`, `.pulledChase`. The daily chance is `0.02 + 0.004 × units sold`,
+  0.5 at most.
+- Perk 3 (`.spotFakes`): `packSpotFakes` marks a fake as known before it goes into a pack. Perk 15
+  (`.wealthyBuyers`): `packConvert` × 1.5 for a pack of $100 or more.
+- Views: `PackStudioView`, `PackBuilderView`, `PackItemPicker`, `PackStyleView`, `PackPublishSheet`, `PackRunView`,
+  `TrustView`. The entry point is the "Pack Studio" row on the first Inventory screen.
+
+### Files changed
+
+- New: `Model/PlayerPacks.swift`, `Model/PackTrust.swift`, `Model/PackChannels.swift` (stubs for phase 7),
+  `Inventory/PackStudioViews.swift`.
+- Changed: `Model/CreatorEconomy.swift` (the full `PlayerPack` and its types), `Model/PackRun.swift` (`realEV`,
+  `claimedEV`, the player cases of `packRunClosed` and `packHype`), `Model/Callouts.swift`, `Model/SellerLevels.swift`
+  (`packBanUntil`), `Model/Inventory.swift`, `Model/Placement.swift`, `Model/Storage.swift`, `Model/Losses.swift`,
+  `Model/GameStore.swift`, `Model/Plug.swift`, `Model/Sponsors.swift`, `Model/GiveawayPile.swift`,
+  `Model/SetPoll.swift`, `Model/LiveAuction.swift`, `Model/Shows.swift`, `Inventory/InventoryView.swift`,
+  `Inventory/DetailViews.swift`, `App/AppNav.swift`.
+
+### APIs for the later phases
+
+- `sellPackUnit(_:channel:cash:gift:) -> PackSale?`: the one function that sells or gives a unit.
+- `packTrust`, `packTrustParts`, `packRating`, `packRunLimit`. Phase 8 adds the `.verifiedOdds` seal in
+  `Model/PackTrust.swift`.
+- `packBalance(_:)` and `packBalanceFault`: the item count rule.
+- `PlayerPack.oneStars`, `reviewCount`, `refunded`, `lies`, and `PackStats.ratio`: the data for the callouts
+  `badPacks`, `misleadingOdds` and `priceGouging` of phase 8.
+- `packChannelLock`, `packShoppers`, `packConvert`, `packDailyRoom`, `packChannelDemand`.
+
+### Ambiguities and the choice made
+
+- **Drafts do not escrow.** A draft holds item IDs only. The publish checks each item and puts all items in escrow.
+- **Base units from bulk.** Bulk cards have no IDs. Auto-fill puts the cheapest extra selected items on the base units.
+- **The balance has a fourth part:** `itemsAdded == inPool + itemsSold + itemsReturned + itemsLost`. A theft or a
+  loss of a pool item fails its unit (`poolItemsLost`, called from `lose` in `Model/Losses.swift`).
+  `reconcilePackPools` does the same at each End Day for an item that left the inventory by a path with no hook.
+- **Returns** roll at the sale, from the run seed and the draw index. The items of a unit that comes back stay in
+  escrow for 2 to 4 days. Then the items are free and the buyer gets the money back. The channel keeps the fee.
+- **The whole-run refund** (anti-exploit item 3, adjusted): all paid sales get the money back, the channels keep the
+  fees, the sold items do not come back, the run closes, and the ban is 28 days. The rule also reads all pack reviews
+  of the last 28 days, so many small runs or an early close do not get past it.
+- **"rating"** is `(sum of stars + 15) / (reviews + 5)`. A new seller has 3.0, so 50 shoppers.
+- **A lie on the listing** is counted only with a disclosure that shows something. A false chase is a claim more
+  than 1.1 × the real best unit. A buyer of a run with an inflated listing gives one star less.
+- **A buyer who draws the slot of a pulled chase** exposes that lie at once.
+- **Trial pool** (anti-exploit item 2): a listing with no odds reaches 30 shoppers a day at most.
+- **A change of the items or of the run size runs Auto-fill again.** Manual moves are lost then.
+- **`evUnsold` of a player run** uses the tier band midpoints, not the real unit values.
+- **All End Day channels pay through a held payment** for the sale day. A channel with 0 hold days pays in the same
+  End Day step.
+- **Repeat buyers** come back the next End Day, inside the daily cap. Unused ones expire.
+- `packChannelsOpen` holds only `.online` in this phase.
+
+### Check result
+
+- Build: 0 warnings, `rc=0`. By the rule in force, nothing else was verified. No pack was published in a running
+  game. No screen was opened on a simulator.
+
+### For a later guardrail (phase 6)
+
+61. Rule 6: for each pack after each action, `packBalance(pack).ok` is true. Actions: publish, sale, return, close,
+    pulled chase, whole-run refund, theft, water damage, sell-out.
+62. No path sells, lists, grades, trades, gives, auctions, or ships an item with `.inMysteryPool`. Search each
+    function that removes from `data.raw`, `data.slabs` or `data.sealed` by ID.
+63. A relaunch between two sales gives the same slot, the same stars, and the same return roll.
+64. A junk run (items worth 10% of the price) loses money on the online channel: sales, then the whole-run refund.
+    Also with runs of 10 units that the player closes at 9 reviews.
+65. The money: `gross − refunds − fees` of a pack equals the sum of its ledger rows plus `heldTotal`.
+66. A held payment pays on `saleDay + 7`. A refund before that day comes out of the held payment, not the account.
+67. The formulas of plan section 9 against `packAppeal`, `packConvert`, `packStars`, `packReturnChance`,
+    `packRepeatChance`, and `packTrustParts`.
+68. The daily cap, the 10-unit limit below trust 30, and the run limits 20 / 50 / 150 / 500.
+69. The lie chance per day, and that a found lie opens a callout in the same End Day.
+70. The 28-day ban stops the online sales of all runs, and the publish.
+71. The undo path of `publishPack` (escrow count not equal) cannot free an item of another pack.
+72. `PackBuilderView` with 500 units and 2,000 candidates: the time of `refillPack` and of the body.
+73. An old save with no `packSeller`, `packBanUntil`, `realEV`, `claimedEV` decodes.
+74. Perk 3 keeps a fake out of a pack. Perk 15 changes the sales only at $100 or more.
+
+### Deferred
+
+- Social, booth, and store channels, and the marketing: phase 7 (`Model/PackChannels.swift`).
+- Bulk cards as base units: bulk has no item IDs.

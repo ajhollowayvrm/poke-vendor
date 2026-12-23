@@ -249,7 +249,8 @@ extension GameStore {
     private func seizePlugStock(_ gray: Set<UUID>, orders: [PlugOrder]) -> [String] {
         var lines: [String] = []
         // Read everything into locals first.
-        let taken = data.sealed.filter { $0.grayOrder.map(gray.contains) == true }
+        // An item in a mystery pack pool stays: the pool refuses plug stock (Model/PlayerPacks.swift), and this is the second guard.
+        let taken = data.sealed.filter { $0.grayOrder.map(gray.contains) == true && $0.status != .inMysteryPool }
         let listed = taken.filter { if case .listed = $0.status { return true }; return $0.onlineListing != nil }
         let orderIDs: [UUID] = taken.compactMap { if case .soldToViewer(let id) = $0.status { return id }; return nil }
         var machineLoss: [(machine: Int, ids: Set<UUID>)] = []
