@@ -1730,6 +1730,9 @@ tools/dev/verify.sh --only economy
 
 ### Read this first: the game crashes
 
+**The four crashes and the junk-pack exploit are fixed.** See "Fixes after the first verify run" at the end of this
+file. The text of this part is the record of the first run.
+
 Verify mode found four places where the game crashes with `Fatal access conflict detected`. In each place, a closure
 changes a list of `GameStore.data` and also reads `data`. These bugs are **not fixed**.
 
@@ -2011,3 +2014,82 @@ PASS creator-fuzz 8.84s covers: parts of 24, 61, 112, 115, 123, 134, 143
 TOTAL passed=12 failed=2 seconds=41.73
 END
 ```
+
+---
+
+## Fixes after the first verify run
+
+AJ approved two fixes on 2026-12-23: the four crashes, and the junk-pack exploit. The determinism failure and the 2%
+margin of the honest run are not in this work.
+
+### Commits
+
+| Commit | What it fixes | File |
+|---|---|---|
+| `f7eab751` | End Day after a pack run closed | `Model/PackRun.swift` |
+| `e90fba63` | End Day with an active aura | `Model/Auras.swift` |
+| `42f39f43` | End Day with a callout rumor | `Model/InfluencerCallouts.swift` |
+| `387b2720` | A post about your own pack | `Model/PackChannels.swift` |
+| `4156aae9` | The junk-pack exploit | `Model/PlayerPacks.swift`, `docs/83-influencers-and-mystery-packs.md` |
+
+Each commit built with 0 warnings. The matching `smoke-*` check passed after each crash fix.
+
+### The trap scan
+
+The scan covers each Swift file of the app, without `Verify/`. It reads three kinds of code:
+
+- 218 closures of `removeAll`, `sort`, and `partition` on a list of `data`.
+- 34 closures of the two helpers that hold `data` while the closure runs (`updatePack`, `updatePile`).
+- Each local function that gets `&data...`.
+
+It flags each closure that reads `data`, `self`, or a member of `GameStore`. Before the fixes, four places had the trap.
+After the fixes, **no place has it**. The other hits are local names that are the same as a member name (`card`, `day`,
+`spot`, `name`, `show`). There was no fifth instance.
+
+### The junk-pack fix
+
+- **Price changes demand.** `packAppeal` now also reads the real mean value of a unit, as a multiple of the price
+  (`run.ev`). At 0.5 or more (`packFairRatio`), the demand does not change. At 0.1 or less (`packDeadRatio`), nobody
+  buys. The listing cannot change this value. The change applies to each channel. `packShoppers` did not change.
+- **Each close resolves the sold units.** `resolveClosedRun` runs from `playerRunClosed`, thus for a close by the
+  player and also for a sell-out. A sell-out with fewer than 10 reviews had the same hole.
+  - A sale is bad when the buyer got less than 20% of the price. With more than 40% bad sales, all buyers get the money
+    back, the run closes, and the ban is 28 days. Booth buyers with premium packaging also get the money back.
+  - An early close of a run with a false listing also shows the lie. Each buyer who got less than the price gets the
+    money back.
+
+### Before and after
+
+| Check | Before | After |
+|---|---|---|
+| `smoke-closed-run-end-day` | FAIL (crash) | PASS |
+| `smoke-aura-end-day` | FAIL (crash) | PASS |
+| `smoke-rumor-end-day` | FAIL (crash) | PASS |
+| `smoke-pack-post` | FAIL (crash) | PASS |
+| `ambient-bounds` | FAIL (crash) | PASS |
+| `creator-fuzz` | FAIL (crash) | PASS |
+| `economy` | FAIL | PASS |
+| `determinism` | FAIL | FAIL (accepted for now) |
+| Each other check | PASS | PASS |
+| Total | 6 passed, 8 failed | 13 passed, 1 failed |
+
+| `economy` case | Net before | Net after |
+|---|---|---|
+| Junk, online, honest listing, $50 | +$140.86 | -$12.50 |
+| Junk, online, honest listing, $1,000 | +$3,059.77 | -$12.50 |
+| Junk, social, false chase, $1,000 | +$1,840.88 | -$12.50 |
+| Junk, store, false chase, $1,000 | +$3,867.26 | -$12.50 |
+| Honest run, online, $40 | +$33.36 | +$33.36 |
+
+The full run takes 41 s of check time, and 55 s of wall clock with the build. The hash of the live save did not change.
+
+### Limits
+
+- **The close rule has no committed check.** Each junk case of `economy` now sells zero units, so no check reaches the
+  rule. Temporary cases ran one time and were not committed. In them, runs with nine junk units and one large unit ended
+  net negative in the online, store, and premium booth cases, and a false chase ended net negative.
+- **A weak but true pack still makes money.** Twenty units of 30% of the price, with a true listing, closed at 5
+  reviews, ended at +$80.45. No sale is under 20%, so no rule refunds it, at any number of reviews.
+- **A small sample is harsh.** A player who closes a run after one sale, and that sale was bad, gets the refund and the
+  28-day ban.
+- **An open run is not resolved.** A run with fewer than 10 reviews that stays open keeps the money, as before.
