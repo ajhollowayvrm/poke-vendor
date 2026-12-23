@@ -201,7 +201,8 @@ extension GameStore {
         guard packPostLock(packID) == nil, let pack = playerPack(packID), let run = packRun(pack.runID),
               spendHours(Balance.packPostHours) else { return false }
         guard post(.forSale, subject: pack.name, value: pack.price * Double(run.unsold)) != nil else { return false }
-        updatePack(packID) { $0.hypeUntil = data.day + Balance.packPostHypeDays - 1 }
+        let until = data.day + Balance.packPostHypeDays - 1
+        updatePack(packID) { $0.hypeUntil = until }
         log("You posted about \(pack.name). The run sells faster for \(Balance.packPostHypeDays) days.")
         saveNow()
         return true
