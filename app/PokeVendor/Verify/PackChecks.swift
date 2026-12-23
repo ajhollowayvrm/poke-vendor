@@ -3,7 +3,7 @@ import Foundation
 
 /// Pack fill, determinism, and escrow conservation, on the real packer, the real odds engine, and the real sales.
 extension VerifyCheck {
-    static let packFill = VerifyCheck(name: "pack-fill", covers: "9, 10, 12, 23, 83, 84 (parts)") { log in
+    static let packFill = VerifyCheck(name: "pack-fill", covers: "9, 10; parts of 23, 83") { log in
         let store = Verify.world()
         var units = 0
         var wider: [String] = []
@@ -22,7 +22,7 @@ extension VerifyCheck {
         VerifyPacks.playerTemplates(log)
     }
 
-    static let determinism = VerifyCheck(name: "determinism", covers: "4, 6, 14, 27, 63") { log in
+    static let determinism = VerifyCheck(name: "determinism", covers: "4, 6, 63; parts of 14, 27") { log in
         let store = Verify.world()
         var runs: [(name: String, id: UUID)] = []
         for product in VerifyPacks.products {
@@ -96,7 +96,7 @@ extension VerifyCheck {
         VerifyPacks.playerRelaunch(log)
     }
 
-    static let escrow = VerifyCheck(name: "escrow", covers: "61, 62, 65, 66, 77, 79, 80 (parts)") { log in
+    static let escrow = VerifyCheck(name: "escrow", covers: "61, 65, 79; part of 62") { log in
         VerifyPacks.escrowDays(log)
     }
 }

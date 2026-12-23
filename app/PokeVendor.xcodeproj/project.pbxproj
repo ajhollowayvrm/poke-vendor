@@ -375,6 +375,7 @@
 		C543BD663BE10EFF32473BF6 /* Offers.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0DCB9D1A8DADB810AE091A /* Offers.swift */; };
 		C55E6CECEF0B558B07A4D934 /* PlayerPacks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62E053564AA0403E7D35BF8D /* PlayerPacks.swift */; };
 		C5D970795C5FEE12A1658A81 /* MoveItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD44AA17D37774D10AB2CA95 /* MoveItems.swift */; };
+		C60B470BCAE139662AEC6CA4 /* LoopChecks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D2BB9984E5AA9289971672C /* LoopChecks.swift */; };
 		C6176EC5E16AA038E67475F4 /* Vending.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEB56BD1BA5568BA2330E6A5 /* Vending.swift */; };
 		C775969B1E1060FA270D5D62 /* ChaseBoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21E8419063A97C092268531A /* ChaseBoardView.swift */; };
 		C7F13CF3236CA8E43886D612 /* celestial-storm.json in Resources */ = {isa = PBXBuildFile; fileRef = 61E68EE2207FCE8AD0A066C8 /* celestial-storm.json */; };
@@ -611,6 +612,7 @@
 		4C13E074B71E7B9D0CFDB6FB /* NewItemsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewItemsViews.swift; sourceTree = "<group>"; };
 		4CCA5C2B1616094ED4BED6D6 /* Relationships.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Relationships.swift; sourceTree = "<group>"; };
 		4CD3B410588AC949381EBBA1 /* ShowGoodsRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowGoodsRows.swift; sourceTree = "<group>"; };
+		4D2BB9984E5AA9289971672C /* LoopChecks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoopChecks.swift; sourceTree = "<group>"; };
 		4D314A3803CBF79CDBF1B10B /* Hunting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hunting.swift; sourceTree = "<group>"; };
 		4D4A969877518DCA4A67F22A /* Quotes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Quotes.swift; sourceTree = "<group>"; };
 		4DB852494E5092892E066499 /* crimson-invasion.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "crimson-invasion.json"; sourceTree = "<group>"; };
@@ -1031,6 +1033,7 @@
 			children = (
 				BDFA20E86546D39B4AD087D4 /* CatalogLintCheck.swift */,
 				06904BBBC1E55B9A03DED01E /* EconomyChecks.swift */,
+				4D2BB9984E5AA9289971672C /* LoopChecks.swift */,
 				BFDC7E035BFB83108074E7D5 /* PackChecks.swift */,
 				44BE4805C5696D39D41132C7 /* Verify.swift */,
 			);
@@ -1900,6 +1903,7 @@
 				5E314A75E9482AAE174AF1E4 /* LoansView.swift in Sources */,
 				7C714401A1C5DB31FFCD79E6 /* LocalStores.swift in Sources */,
 				851BFC5E639D0B5F2897F19A /* LookInsideSheet.swift in Sources */,
+				C60B470BCAE139662AEC6CA4 /* LoopChecks.swift in Sources */,
 				697C57E1692D53608533B285 /* Losses.swift in Sources */,
 				807C01D64258BC9B234CA73D /* Lots.swift in Sources */,
 				73BD7EB27809B834E1BBEB07 /* MarkGallery.swift in Sources */,

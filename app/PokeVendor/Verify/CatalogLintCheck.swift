@@ -3,7 +3,7 @@ import Foundation
 
 /// The catalog lint: ladders, pack definitions, and influencers, from the data that exists.
 extension VerifyCheck {
-    static let catalogLint = VerifyCheck(name: "catalog-lint", covers: "2, 3, 7, 17, 18, 32, 51, 52 (parts)") { log in
+    static let catalogLint = VerifyCheck(name: "catalog-lint", covers: "2, 3, 18; parts of 7, 17, 32, 51, 52") { log in
         lintRandom(log)
         lintLadders(log)
         lintProducts(log)

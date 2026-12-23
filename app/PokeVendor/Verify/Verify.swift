@@ -99,8 +99,8 @@ struct VerifyCheck {
 enum VerifyRunner {
     /// The registry, in the order of the run.
     static var checks: [VerifyCheck] {
-        [.saveIsolation, .catalogLint, .smokeAura, .smokeRumor, .smokePackPost, .packFill, .determinism, .escrow,
-         .economy, .calloutScaling]
+        [.saveIsolation, .catalogLint, .smokeAura, .smokeRumor, .smokeClosedRun, .smokePackPost, .packFill, .determinism, .escrow,
+         .economy, .calloutScaling, .ambient, .editions, .fuzz]
     }
 
     static var resultsFile: URL { URL.documentsDirectory.appending(path: "verify-results.txt") }
@@ -184,7 +184,7 @@ extension VerifyCheck {
 /// One small check for each path that changes a list of the save while a system is active. Each path ran no other
 /// check, so a crash there shows as its own line.
 extension VerifyCheck {
-    static let smokeAura = VerifyCheck(name: "smoke-aura-end-day", covers: "53 (parts)") { log in
+    static let smokeAura = VerifyCheck(name: "smoke-aura-end-day", covers: "part of 53") { log in
         let store = Verify.world()
         guard let person = Influencer.catalog.first else { return }
         store.startAura(of: person.id, source: .collab)
@@ -197,7 +197,7 @@ extension VerifyCheck {
         log.expect(store.data.creator.auras.isEmpty, "the aura did not end after its days")
     }
 
-    static let smokeRumor = VerifyCheck(name: "smoke-rumor-end-day", covers: "97 (parts)") { log in
+    static let smokeRumor = VerifyCheck(name: "smoke-rumor-end-day", covers: "part of 97") { log in
         let store = Verify.world()
         guard let person = Influencer.catalog.first else { return }
         log.expect(store.startRumor(person.id, type: .randomBeef, legit: 0.1) != nil, "\(person.id): no rumor starts")
@@ -207,6 +207,19 @@ extension VerifyCheck {
             store.data.day += 1
         }
         log.expect(store.data.callouts.open.contains { $0.accuser == .influencer(person.id) }, "the due rumor did not become a callout")
+    }
+
+    static let smokeClosedRun = VerifyCheck(name: "smoke-closed-run-end-day", covers: "part of 15") { log in
+        let store = Verify.world()
+        guard let seller = EditionTerms.sellers.first, let run = store.openEdition(seller) else {
+            log.fail("no edition opens")
+            return
+        }
+        store.closePackRun(run.id)
+        log.step("packRunsEndDay with one closed run")
+        store.data.day += 1
+        _ = store.packRunsEndDay()
+        log.expect(store.packRun(run.id)?.closed == true, "a run that closed yesterday left the save")
     }
 
     static let smokePackPost = VerifyCheck(name: "smoke-pack-post", covers: "none (a player action)") { log in

@@ -3,12 +3,12 @@ import Foundation
 
 /// The money of a bad and an honest player run, and the size of a callout by the tier of the accuser.
 extension VerifyCheck {
-    static let economy = VerifyCheck(name: "economy", covers: "64, 75 (parts)") { log in
+    static let economy = VerifyCheck(name: "economy", covers: "64, 75") { log in
         VerifyEconomy.junk(log)
         VerifyEconomy.honest(log)
     }
 
-    static let calloutScaling = VerifyCheck(name: "callout-scaling", covers: "90, 91, 92, 93, 94 (parts)") { log in
+    static let calloutScaling = VerifyCheck(name: "callout-scaling", covers: "91; parts of 90, 93, 94") { log in
         VerifyEconomy.callouts(log)
     }
 }
