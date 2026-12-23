@@ -754,6 +754,7 @@ struct TrustView: View {
                     part("Odds on the listings", parts.open, Balance.trustWeightOpen)
                     part("History", parts.history, Balance.trustWeightHistory)
                 }
+                SentimentBox()
                 DetailBox(title: "Run limits") {
                     ForEach(Array(Balance.packRunLimits.enumerated()), id: \.offset) { _, limit in
                         packLine("Trust below \(Int(limit.below))", "\(limit.units) units")

@@ -257,6 +257,7 @@ extension GameStore {
                                 sourceID: sourceID, legit: legit, accuserFollowers: followers)
         guard line != nil else { return nil }
         data.callouts.causeDay[CalloutRumor.causeKey(id, type)] = data.day
+        sentimentCalloutStart(influencerID: id, legit: legit)
         updateInfluencer(id) { $0.met = true }
         rememberInfluencer(id, "They called you out: \(type.label.lowercased()).")
         return line

@@ -114,6 +114,7 @@ struct WorldNewsView: View {
                         }
                     }
                 }
+                SentimentBox()
                 DetailBox(title: "News") {
                     let news = store.worldNews
                     if news.isEmpty {

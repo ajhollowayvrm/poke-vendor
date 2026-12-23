@@ -261,9 +261,12 @@ extension GameStore {
 
     /// Changes the state of an influencer of the catalog. An ID that is not in the catalog changes nothing.
     func updateInfluencer(_ id: String, _ change: (inout InfluencerState) -> Void) {
-        guard Influencer.id(id) != nil else { return }
+        guard let person = Influencer.id(id) else { return }
         var state = influencerState(id)
         change(&state)
+        // The balance cap (plan section 16): the followers of an influencer stay below a multiple of the catalog reach.
+        // The fee tier, the reach of a promotion, and the heat of a callout all read the followers.
+        state.followers = min(state.followers, person.reach * Balance.influencerFollowerCeiling)
         data.creator.influencers[id] = state
     }
 
@@ -354,6 +357,7 @@ extension GameStore {
     /// (Model/InfluencerAmbient.swift) gives the posts, the heat, the scandals, and the weekly steps.
     func influencersEndDay() -> [String] {
         influencerRelationshipsEndDay()
+        sentimentEndDay()
         // The collabs: a missed deal, and a scandal after a collab (Model/Collabs.swift). Then the old favors.
         var lines = collabsEndDay()
         influencerFavorsEndDay()
@@ -418,13 +422,15 @@ extension GameStore {
     }
 
     /// The segments of an owned item: a slab, a vintage card, a sealed product, a cheap card, or a new card.
+    func audienceSegments(of card: OwnedCard) -> [Segment: Double] {
+        let vintage = Balance.vintageSets.contains(card.setSlug)
+        if card.grade != nil { return vintage ? [.slab: 0.6, .vintage: 0.4] : [.slab: 1] }
+        if vintage { return [.vintage: 1] }
+        return card.market < Balance.audienceBargainPrice ? [.bargain: 1] : [.hype: 1]
+    }
+
     func audienceSegments(ofItem id: UUID) -> [Segment: Double] {
-        if let card = card(id) {
-            let vintage = Balance.vintageSets.contains(card.setSlug)
-            if card.grade != nil { return vintage ? [.slab: 0.6, .vintage: 0.4] : [.slab: 1] }
-            if vintage { return [.vintage: 1] }
-            return card.market < Balance.audienceBargainPrice ? [.bargain: 1] : [.hype: 1]
-        }
+        if let card = card(id) { return audienceSegments(of: card) }
         if let item = data.sealed.first(where: { $0.id == id }) {
             return Balance.vintageSets.contains(item.setSlug) ? [.sealed: 0.6, .vintage: 0.4] : [.sealed: 1]
         }
@@ -477,6 +483,8 @@ extension GameStore {
 }
 
 extension Balance {
+    /// The followers of an influencer cannot go above this multiple of the catalog reach.
+    static let influencerFollowerCeiling = 5
     /// A raw card under this market price counts as a bargain sale for the audience vector.
     static let audienceBargainPrice = 5.0
 

@@ -23,8 +23,9 @@ extension Balance {
     static let dropFlopShare = 0.4
     /// The days to the next try after a flop, or after a run that could not open.
     static let dropRetryDays = 7
-    /// A limited edition waits this many cadence periods for its next edition.
-    static let dropLimitedCadence = 2
+    /// A limited edition never restocks: the restock delay and the retry do not apply to it. The next edition is a new
+    /// run with a new number and new contents. It starts this many days after the start of the last edition.
+    static let dropLimitedEditionDays = 364
     /// The directory shows a coming drop this many days before it starts.
     static let dropAnnounceDays = 14
 
@@ -148,9 +149,15 @@ extension GameStore {
     }
 
     /// A run of an influencer closed (`packRunClosed`, Model/PackRun.swift). It sets the day of the next drop: not
-    /// before the cadence day, and not before the restock delay after a sell-out. The caller saves.
+    /// before the cadence day, and not before the restock delay after a sell-out. A limited edition does not restock.
+    /// The caller saves.
     func influencerRunClosed(_ run: PackRun, influencerID id: String) {
-        let cadence = influencerTier(id).dropCadence * (run.limited ? Balance.dropLimitedCadence : 1)
+        if run.limited {
+            // No restock after a sell-out, and no second try after a flop. The edition of the next year is a new run.
+            updateInfluencer(id) { $0.nextRunDay = max(run.startDay + Balance.dropLimitedEditionDays, data.day + Balance.dropRetryDays) }
+            return
+        }
+        let cadence = influencerTier(id).dropCadence
         var rng = SplitMix64(seed: SplitMix64.mix(run.seed, 0x2E570C))
         let restock = Balance.dropRestockDays.lowerBound + rng.below(Balance.dropRestockDays.count)
         let wait = run.isSoldOut ? restock : Balance.dropRetryDays

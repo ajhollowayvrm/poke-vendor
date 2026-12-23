@@ -674,6 +674,11 @@ extension GameStore {
                 line += " The claim was weak. Some followers did not like it."
             }
         }
+        // The audience of each side sees the choice (Model/Sentiment.swift).
+        let other = side == sides.target.id ? sides.accuser : sides.target
+        let mine = side == sides.target.id ? sides.target : sides.accuser
+        addSentiment(sentimentWeights(niche: mine.niche), amount: Balance.sentimentSideFor)
+        addSentiment(sentimentWeights(niche: other.niche), amount: Balance.sentimentSideAgainst)
         var taken = data.creator.world.sides ?? [:]
         taken[calloutID.uuidString] = side
         data.creator.world.sides = taken

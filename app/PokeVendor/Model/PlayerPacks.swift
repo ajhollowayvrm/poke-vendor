@@ -924,6 +924,8 @@ extension GameStore {
         if pack.price >= Balance.perkWealthyPrice, perkActive(.wealthyBuyers) { convert *= Balance.perkWealthyFactor }
         // An open callout from an influencer takes a share of the buyers (Model/InfluencerCallouts.swift).
         convert *= 1 - packCalloutPenalty
+        // The audience sentiment (Model/Sentiment.swift). The pack sells to the audience of the player.
+        convert *= sentimentDemand(playerAudience)
         // The opening "Audience without a home": the buyers of a paused run look for a pack (Model/InfluencerAmbient.swift).
         for o in openings where o.kind == .scandalAudience {
             convert *= 1 + Balance.openingScandalConvert * audienceOverlap(o.influencerID)
@@ -993,6 +995,8 @@ extension GameStore {
         let unit = pack.units[slot]
         let ids = unit.cardIDs + unit.sealedIDs
         let got = ids.reduce(0) { $0 + packBuyerValue($1) }
+        // The segments of the unit, for the sentiment of the review. The items can leave the Inventory below.
+        let segments = sentimentSegments(ofItems: ids)
         let paid = gift ? 0 : pack.price
         let lied = run.claimed != nil && run.shownEV > run.ev + 0.000_001
         let stars = Self.packStars(paid: pack.price, got: got, packaging: pack.packaging, lied: lied)
@@ -1026,6 +1030,7 @@ extension GameStore {
             let texts = Balance.packReviewTexts[stars] ?? [""]
             addPackReview(PackReview(day: data.day, stars: stars, paid: pack.price, got: got, text: texts[rng.below(texts.count)], runID: run.id))
             pack.reviewCount += 1
+            sentimentReview(stars: stars, segments: segments)
             if stars == 1 {
                 pack.oneStars += 1
                 data.social.authenticity = max(0, data.social.authenticity - Balance.packAuthOneStar)

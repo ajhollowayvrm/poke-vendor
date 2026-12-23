@@ -52,6 +52,10 @@ struct PackDropsView: View {
                         ForEach(store.dropOrders.reversed()) { order in orderRow(order) }
                     }
                 }
+                ZoomLink(to: .chaseBoard) {
+                    ChevronRow(icon: "trophy", title: "Chase board", detail: store.chaseBoardDetail)
+                }
+                .buttonStyle(RowPressStyle())
                 let open = store.openDrops
                 DetailBox(title: "On sale") {
                     if open.isEmpty { Text("No run is on sale today.").font(.subheadline).foregroundStyle(Theme.muted) }
@@ -146,6 +150,10 @@ struct PackDetailView: View {
                         .buttonStyle(RowPressStyle())
                         line("Price", money(run.price))
                         line("Units left", "\(run.unsold.formatted()) of \(run.size.formatted())")
+                        if run.limited {
+                            Text("A limited edition. This run does not restock, and it has no preorders.")
+                                .font(.caption).foregroundStyle(Theme.orange)
+                        }
                         line("Expected value", "\(money(run.ev * run.price)) ·\u{00A0}\(Int((run.ev * 100).rounded()))% of the price")
                         if let grail = run.grail {
                             Text(grail.text + ".").font(.subheadline.weight(.semibold))

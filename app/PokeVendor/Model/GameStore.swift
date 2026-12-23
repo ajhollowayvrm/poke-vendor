@@ -2336,21 +2336,25 @@ final class GameStore {
             let lowest = card.grade == nil ? card.tcgLowest(wear: card.listedWear(in: listing)) : Self.tcgLowest(for: card.print)
             let chance = listing.price <= lowest ? 0.30 : 0.30 * exp(-(listing.price / lowest - 1) * 35)
             let demand = channelDemand(listing.channel) * itemDemand(card.print.name) * PriceCycle.seasonDemand(sealed: false)
+                * sentimentDemand(audienceSegments(of: card))
             return Double.random(in: 0..<1) < chance * reachSaleFactor * demand * sellerLevel(.tcgplayer).sellFactor * (1 - storeCalloutPenalty) ? listing.price : nil
         }
         // The buyer prices the card by the condition in the listing.
         let market = card.grade == nil ? card.market(as: card.listedWear(in: listing)) : card.realMarket
-        return rollSale(listing, market: market, sealed: false, slab: card.grade != nil, name: card.print.name)
+        return rollSale(listing, market: market, sealed: false, slab: card.grade != nil, name: card.print.name,
+                        segments: audienceSegments(of: card))
     }
 
     /// Follower tier 3: reach speeds up every sale (docs/04-reputation-and-followers-unlocks.md).
     var reachSaleFactor: Double { hasAccount && followerTier >= 3 ? Balance.reachSaleBonus : 1 }
 
     func rollSale(_ listing: Listing, market rawMarket: Double, sealed: Bool, slab: Bool = false, name: String, bonus: Double = 1,
-                  productID: String? = nil) -> Double? {
+                  productID: String? = nil, segments: [Segment: Double]? = nil) -> Double? {
         // An open callout from an influencer takes a share of the buyers of each listing (Model/InfluencerCallouts.swift).
         let demand = channelDemand(listing.channel) * itemDemand(name) * PriceCycle.seasonDemand(sealed: sealed)
             * flipperSaleFactor(productID, channel: listing.channel) * (1 - storeCalloutPenalty)
+            // The audience sentiment (Model/Sentiment.swift). A caller without segments sells a sealed product or a slab.
+            * sentimentDemand(segments ?? (sealed ? [.sealed: 1] : slab ? [.slab: 1] : [:]))
         // The auras (Model/Auras.swift): sealed demand, slab buyers, and the sale chance from $200.
         let aura = (sealed ? auraMultiplier(.hypeSales) : 1) * (slab ? auraMultiplier(.collector) : 1)
             * (listing.price >= Balance.auraPremiumPrice ? auraMultiplier(.premium) : 1)

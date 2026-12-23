@@ -1064,3 +1064,86 @@ The build has 0 warnings. No sim and no test ran (verification is superseded for
 
 - An appearance at the own store of the player. The plan lists shows, stores, the flea market, and auctions as venues.
 - A direct entry to an appearance on the Go screen. The floor of the visit and the first screen of the auction show it.
+
+## Phase 10: audience sentiment, rivalries, chase board, limited drops, balance pass
+
+### Built
+
+- **Audience sentiment** (`Model/Sentiment.swift`). `CreatorEconomy.sentiment` has one value for each segment, -100 to +100.
+  - Writers: a review of a player pack (by stars, for the segments of the unit), the start of a callout from an
+    influencer (the niche of the accuser, times the heat factor of the tier and the legitimacy factor), the end of a
+    callout about the player (won or not, times peak / 100), and a side in a feud (the niche of each side).
+  - Decay: each End Day takes 4% of each value. A value below 0.5 becomes 0.
+  - Reader: `sentimentDemand(_:)` is the only reader. It gives `1 + 0.2 × weighted sentiment / 100`.
+    `packConvert` uses it with the audience of the player. `rollSale` uses it with the segments of the card, or with
+    "sealed" or "slab" when the caller gives no segments.
+  - Screen: `SentimentBox` on the Trust screen and on the Creator news screen.
+- **Rivalries.** Phase 9 built the feud between two rivals, the side choice with its relationship cost, and the ask
+  from each side with a relationship of 40 or more. Phase 10 adds the sentiment change of a side: +3 for the niche
+  of the side of the player, -2 for the niche of the other side.
+- **Chase board** (`Buy/ChaseBoardView.swift`, `GameStore.chaseBoard`). The route `.chaseBoard` opens from a row on
+  `PackDropsView`. The board lists each run that shows its tiers: the top tier, its value band, the live units, and
+  each pull with the unit number, the day, and "by you". Open runs come first. A closed run stays while the save keeps
+  the run (90 days).
+- **Limited drops never restock.** `influencerRunClosed` gives a limited run no restock delay and no retry. The next
+  edition is a new run with a new number, 364 days after the start of the last edition. The detail screen of a
+  limited run says so. The game has no preorder: a run sells only while it is open.
+- **Balance pass, by reading.** One change: `updateInfluencer` keeps the followers of an influencer at or below 5 times
+  the catalog reach (`Balance.influencerFollowerCeiling`). The weekly growth and the post gains had no upper limit.
+  The fee tier, the reach of a pack promotion, and the heat of a callout all read this value.
+  Read with no change: the collab fee (the largest result is below $1,300 with the catalog data), the collab follower
+  gain (cap: 60% of the followers of the player, floor 500), the reach multiplier of a pack video (cap 3.0), the gain
+  of one ambient post (cap 10%), the daily sell cap of a player run (15%), and the caps of the callout penalties.
+
+### Files changed
+
+- New: `Model/Sentiment.swift`, `Buy/ChaseBoardView.swift`.
+- Changed: `Model/PlayerPacks.swift`, `Model/GameStore.swift`, `Model/Influencers.swift`, `Model/InfluencerCallouts.swift`,
+  `Model/Callouts.swift`, `Model/InfluencerAmbient.swift`, `Model/InfluencerPacks.swift`, `Model/PackRun.swift`,
+  `App/AppNav.swift`, `Buy/PackDropViews.swift`, `Inventory/PackStudioViews.swift`,
+  `Social/InfluencerAmbientViews.swift`, and the generated project file.
+
+### APIs
+
+| Need | API |
+|---|---|
+| Read the sentiment in a game rule | `store.sentimentDemand(_ weights: [Segment: Double]) -> Double` |
+| Change the sentiment | `store.addSentiment(_ weights:amount:)`. The caller saves. |
+| The segments of a card | `store.audienceSegments(of: OwnedCard)` |
+| The chase board | `store.chaseBoard -> [ChaseEntry]`, `store.packSellerName(_:)` |
+
+### Ambiguities and the choice made
+
+| Topic | Choice |
+|---|---|
+| "Multiplies demand" | The sales of the player packs and of the online listings. The show floor and the store customers do not use the sentiment. |
+| The segments of a pack for the demand | The audience of the player (`playerAudience`). A scan of each pool item on each sale step costs too much. |
+| The size of a change | The values are in `Balance.sentiment…`. The plan gives no numbers. The demand effect is at most ±20%. |
+| "Limited runs never restock" | The run that closes is final. A new numbered edition starts 364 days after the start of the last edition. With no new edition, three influencers have one run in the full game. This is a deviation from a literal reading. |
+| The chase board for a player run with false odds | The board shows the top tier of the listing. The pulls are the real pulls. |
+| A run with no disclosure | It is not on the chase board. |
+| Shop and vendor runs | They are on the board when they show their tiers. The seller names are "Mystery shop" and "A show vendor". |
+
+### Check result
+
+The build has 0 warnings. No sim and no test ran (verification is superseded for this build).
+
+### For a later guardrail (phase 10)
+
+134. Each sentiment value stays in -100 to +100. With no event, each value reaches 0 and the key leaves the save.
+135. `sentimentDemand` is in 0.8 to 1.2, and it is 1 with no weights and with no values.
+136. One pack review changes the sentiment by the value of its stars, shared over the segments of the unit. A gift has no review and no change.
+137. The start of an influencer callout changes the sentiment one time. A rumor that the player fixes changes nothing.
+138. The end of a callout about the player changes the sentiment one time. A feud between two influencers changes it only through the side choice.
+139. Only `sentimentDemand` reads `data.creator.sentiment` in a game rule.
+140. A limited run that closes (sell-out, flop, or retirement) never opens again. The next run of that influencer has a new serial and starts 364 days or more after the start of the last one.
+141. A run that is not limited keeps the cadence rule and the restock delay.
+142. The chase board shows each top-tier pull one time, with the correct day. Live units + pulls equals the count of the top tier for an honest open run.
+143. The followers of an influencer never go above 5 times the catalog reach, on each write path.
+144. A save from phase 9 loads with no loss: phase 10 adds no saved field.
+
+### Deferred
+
+- Seasonal pack events, the buyback offer, and the co-branded pack (Stretch rows of section 10).
+- The pack secondary market (Cut row of section 10).
+- The sentiment as a factor for the show floor and for the store customers.

@@ -162,6 +162,7 @@
 		54A70B6EF7C7CDBAC3EE142E /* Consignment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3284779D32F44C664EE1950F /* Consignment.swift */; };
 		554EE2F07709E7AF8E971509 /* PackBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15D1F5A53A1CE37803DC7C50 /* PackBuilder.swift */; };
 		5592DB3B4D34897040EE314D /* StoreFloor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AC9BC5161CF9AD3FDEC9A38 /* StoreFloor.swift */; };
+		559CD2B545C5BCDB71540144 /* Sentiment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D4B7431E0B7C83D72DC8B71 /* Sentiment.swift */; };
 		55B053D2C166F0351D6B065F /* StoreExtras.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5907C04AFE08013BEED3F9A6 /* StoreExtras.swift */; };
 		55DF9565657BEF05FD62398E /* UnboxView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49EF347D0CA9A2C689E7D0B9 /* UnboxView.swift */; };
 		56244CE592B875092774026C /* SponsorDirectoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D0E8A031F30AE27A3B76DD3 /* SponsorDirectoryView.swift */; };
@@ -371,6 +372,7 @@
 		C55E6CECEF0B558B07A4D934 /* PlayerPacks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62E053564AA0403E7D35BF8D /* PlayerPacks.swift */; };
 		C5D970795C5FEE12A1658A81 /* MoveItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD44AA17D37774D10AB2CA95 /* MoveItems.swift */; };
 		C6176EC5E16AA038E67475F4 /* Vending.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEB56BD1BA5568BA2330E6A5 /* Vending.swift */; };
+		C775969B1E1060FA270D5D62 /* ChaseBoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21E8419063A97C092268531A /* ChaseBoardView.swift */; };
 		C7F13CF3236CA8E43886D612 /* celestial-storm.json in Resources */ = {isa = PBXBuildFile; fileRef = 61E68EE2207FCE8AD0A066C8 /* celestial-storm.json */; };
 		C9F245EC988EC93EC1037DB3 /* paldean-fates.json in Resources */ = {isa = PBXBuildFile; fileRef = 201CF0C8665BF1729BF4B106 /* paldean-fates.json */; };
 		CA12F46151423814D55751CF /* southern-islands.json in Resources */ = {isa = PBXBuildFile; fileRef = 3DAA9319761EC5C721BCC199 /* southern-islands.json */; };
@@ -482,6 +484,7 @@
 		0A4E804C9F95960A07F5BA90 /* Rivals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rivals.swift; sourceTree = "<group>"; };
 		0A9B0564A22D5EBD10731BDC /* Flippers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Flippers.swift; sourceTree = "<group>"; };
 		0ACA603AFD3EFF14E0FB0CBF /* AuctionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuctionsView.swift; sourceTree = "<group>"; };
+		0D4B7431E0B7C83D72DC8B71 /* Sentiment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sentiment.swift; sourceTree = "<group>"; };
 		0F00430F0834556CB005AAA2 /* ShowFloorStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowFloorStage.swift; sourceTree = "<group>"; };
 		0F522C90FE86AD311AB076F5 /* dragon.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = dragon.json; sourceTree = "<group>"; };
 		100E9F83C6809DE923B2E1CC /* MarkGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkGallery.swift; sourceTree = "<group>"; };
@@ -513,6 +516,7 @@
 		201CF0C8665BF1729BF4B106 /* paldean-fates.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "paldean-fates.json"; sourceTree = "<group>"; };
 		20B64B0E4E1CBDC1B644E3B0 /* FoilGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoilGallery.swift; sourceTree = "<group>"; };
 		20D2A072C747DEAB8413196A /* Supplies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Supplies.swift; sourceTree = "<group>"; };
+		21E8419063A97C092268531A /* ChaseBoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChaseBoardView.swift; sourceTree = "<group>"; };
 		22DCF071A80BA4398E968082 /* HubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubView.swift; sourceTree = "<group>"; };
 		23710A2A0152CA9BD54BEE1D /* EarlySim.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarlySim.swift; sourceTree = "<group>"; };
 		23C2B171429CE525639B4B12 /* SellerLevelViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SellerLevelViews.swift; sourceTree = "<group>"; };
@@ -1315,6 +1319,7 @@
 				62ADA81BFC7DD536B4E9A7D7 /* SealedSales.swift */,
 				9E806A5D2CAC20EF3493CB08 /* Seasons.swift */,
 				A19EB692CB2316D200691A6C /* SellerLevels.swift */,
+				0D4B7431E0B7C83D72DC8B71 /* Sentiment.swift */,
 				A51B1197436685A0909B3D55 /* SeriesSchedule.swift */,
 				4473746B05B5FA0E51C41885 /* SetData.swift */,
 				DE1C06149192AE6A3FB4A7C6 /* SetPoll.swift */,
@@ -1473,6 +1478,7 @@
 			children = (
 				781DF97D530EE9737F37D11A /* BuyViews.swift */,
 				65469CAC827C7749BFFC7033 /* ChainSitesView.swift */,
+				21E8419063A97C092268531A /* ChaseBoardView.swift */,
 				B3670BBEE825B871699727E3 /* MysteryShopViews.swift */,
 				94FF899D22357A5010F4302D /* OddsSheet.swift */,
 				6545053D8298CA08312C510F /* PackDropViews.swift */,
@@ -1769,6 +1775,7 @@
 				3AEA2E690DA990ABED2B4193 /* ChallengeRules.swift in Sources */,
 				65B20F868BF0266851E356FB /* ChallengeRulesViews.swift in Sources */,
 				BDA7F6665ACF67D4C6C3C19B /* Charts.swift in Sources */,
+				C775969B1E1060FA270D5D62 /* ChaseBoardView.swift in Sources */,
 				3A68CE1ED539CB1AAE1C6303 /* CoinFlipView.swift in Sources */,
 				748F17D76856E7D5114DAD0C /* CollabViews.swift in Sources */,
 				0A038650015367B3DBDD8E73 /* Collabs.swift in Sources */,
@@ -1956,6 +1963,7 @@
 				D346D45344870B37BB96AE08 /* SellSealedBox.swift in Sources */,
 				0A643BCAA312B20EC1CDD5C0 /* SellerLevelViews.swift in Sources */,
 				D2F5C9B1B5E98D88EF09F65C /* SellerLevels.swift in Sources */,
+				559CD2B545C5BCDB71540144 /* Sentiment.swift in Sources */,
 				8D9CD92A923D609114A13F02 /* SeriesSchedule.swift in Sources */,
 				4D1A679475A8125D7E29A1C8 /* SetData.swift in Sources */,
 				DDF310665DAACF735AF3394D /* SetPoll.swift in Sources */,

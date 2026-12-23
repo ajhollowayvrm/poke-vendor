@@ -154,6 +154,19 @@ struct PackRun: Codable, Identifiable, Hashable {
     }
 }
 
+/// One row of the chase board: a run that shows its tiers, and the state of its top tier.
+struct ChaseEntry: Identifiable, Hashable {
+    let run: PackRun
+    let sellerName: String
+    /// The top tier that the listing shows. For an honest run it is the real top tier.
+    let tier: PackTier
+    /// The top units that the listing still shows as live.
+    let live: Int
+    let pulls: [ChasePull]
+
+    var id: UUID { run.id }
+}
+
 struct GrailStatus: Hashable {
     let tierName: String
     let total: Int
@@ -487,6 +500,33 @@ extension GameStore {
             draws.append(draw)
         }
         return draws
+    }
+
+    /// The public name of the seller of a run.
+    func packSellerName(_ seller: PackSeller) -> String {
+        switch seller {
+        case .influencer(let id): Influencer.id(id)?.name ?? "A creator"
+        case .player: "You"
+        case .shop: "Mystery shop"
+        case .vendor: "A show vendor"
+        }
+    }
+
+    /// The chase board (plan section 10, row 4): each run that shows its tiers, with the top units that are live and
+    /// the top units that sold, with the day. The open runs come first, then the closed runs, newest first.
+    /// A closed run stays on the board while the save keeps the run (`Balance.packRunKeepDays`).
+    var chaseBoard: [ChaseEntry] {
+        let entries = data.creator.runs.compactMap { run -> ChaseEntry? in
+            guard run.disclosure != .none, let real = run.grailTier, let shown = run.shownTiers.last else { return nil }
+            let pulls = run.chase.filter { $0.tierID == real.id }
+            return ChaseEntry(run: run, sellerName: packSellerName(run.seller), tier: shown,
+                              live: run.closed ? 0 : max(0, shown.count - pulls.count), pulls: pulls)
+        }
+        return entries.sorted { a, b in
+            if a.run.closed != b.run.closed { return !a.run.closed }
+            if a.run.closed { return (a.run.closedDay ?? 0, a.run.serial) > (b.run.closedDay ?? 0, b.run.serial) }
+            return (a.run.startDay, a.run.serial) > (b.run.startDay, b.run.serial)
+        }
     }
 
     /// Closes a run before it sells out.

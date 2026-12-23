@@ -1035,6 +1035,7 @@ extension GameStore {
         if case .influencer(let id) = c.accuser {
             rememberInfluencer(id, won ? "Their callout about you failed." : "Their callout about you ended.")
         }
+        sentimentCalloutEnd(c, won: won)
         return close(c, rep: rep, line: line)
     }
 
