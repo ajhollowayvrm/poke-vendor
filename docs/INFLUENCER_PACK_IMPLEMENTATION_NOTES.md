@@ -8,7 +8,10 @@ what the phase built, the files that changed, the APIs, each ambiguity with the 
 
 The branch is `influencer-mystery-packs`. The base commit is `609a11fb`. Nobody pushed the branch.
 
-### Verification: none
+### Verification: see "Verify mode" at the end of this file
+
+A later prompt added verify mode on 2026-12-23. It found bugs that are not fixed. The text below is the record of the
+first build, before verify mode.
 
 AJ superseded all verification on 2026-12-23. **No test and no sim ran for this feature, and no sim result exists.**
 This record has no `-scamsim` proof of the loss on a junk run. It has no `-dramasim` examples for a Micro and a Mega
@@ -1704,3 +1707,307 @@ each step was the build: `warnings: 0` and `rc=0`.
 | Tests, sims, screenshots | The prompt forbids them. |
 | The time of the first item list on a device | Not measured. The lists are made when the shop opens, and at End Day for lines that the player bought from. |
 | An origin on filler, bulk, and loose packs from an opened box | Filler and bulk are stacks. A loose pack comes from its box, not from the product. |
+
+---
+
+## Verify mode
+
+Verify mode is one command that checks the important rules of the creator economy on the real game code. It is not a
+test target. It is DEBUG only, and a Release build has none of it.
+
+```sh
+tools/dev/verify.sh              # build, run all checks, print the results file
+tools/dev/verify.sh --no-build   # use the last build
+tools/dev/verify.sh --only economy
+```
+
+| Exit code | Meaning |
+|---|---|
+| 0 | All checks passed, and the live save did not change. |
+| 1 | A check failed, or the live save changed. |
+| 2 | There is no complete results file. This is a failure. |
+| 3 | The build failed. |
+
+### Read this first: the game crashes
+
+Verify mode found four places where the game crashes with `Fatal access conflict detected`. In each place, a closure
+changes a list of `GameStore.data` and also reads `data`. These bugs are **not fixed**.
+
+| Check | Suspected file | What the player does, and then the game crashes |
+|---|---|---|
+| `smoke-closed-run-end-day` | `Model/PackRun.swift`, `packRunsEndDay` | Presses End Day after any pack run closed. A sell-out closes a run. |
+| `smoke-aura-end-day` | `Model/Auras.swift`, `aurasEndDay` | Presses End Day with an aura active. Each collab starts one. |
+| `smoke-rumor-end-day` | `Model/InfluencerCallouts.swift`, `influencerCalloutsEndDay` | Presses End Day with a callout rumor open. |
+| `smoke-pack-post` | `Model/PackChannels.swift`, `postPack` | Posts about a pack of their own. |
+
+The first three crash at End Day. The save keeps the state that causes the crash, so End Day crashes again after each
+launch. The `ambient-bounds` and `creator-fuzz` checks fail for the same reason.
+
+The fix for each place is the same: read the value into a local constant before the closure.
+
+### The other bugs
+
+| Check | Invariant that broke | Values | Suspected file |
+|---|---|---|---|
+| `economy` | A junk run ends net negative on each channel. | See below. | `Model/PlayerPacks.swift`, `Model/PackChannels.swift` |
+| `determinism` | Unit N from (seed, sold) does not change. | About 20 of 296 sampled units had other items. | `Model/PackRun.swift`, `packItem` |
+
+**Junk runs.** Each run below holds cards of $0.01. The seller closes the run after 30 days.
+
+| Channel | Listing | Price | Net of the seller |
+|---|---|---|---|
+| Online | Honest, full odds | $50 | +$140.86 |
+| Online | Honest, full odds | $1,000 | +$3,059.77 |
+| Social | False chase | $1,000 | +$1,840.88 |
+| Store | False chase | $1,000 | +$3,867.26 |
+
+- The conversion of a buyer reads the ratio of value to price. It does not read the price. Thus a $1,000 unit sells as
+  often as a $50 unit.
+- The appeal of a ratio of zero is about 0.1. The floor of 0.02 in `packAppealRange` never applies.
+- The whole-run refund needs 10 reviews. A seller who closes the run at 7 reviews keeps the money.
+- The game sets no highest price for a pack.
+
+**Determinism.** The engine gives the same draw after a relaunch: the tier and the slot never change. The items of a
+unit that nobody bought do change, also with no relaunch. The cause is the condition of a raw card, which comes from
+the system generator, so the band fill accepts other items. A bought unit does not change, because the game saves it at
+the purchase. No screen shows the items of a unit before the purchase. Thus the player cannot reroll a unit. The
+phase 1 record describes this behavior. It breaks the invariant that the verify prompt named, so the check fails.
+
+**A note, not a failure.** The honest run of the `economy` check ends at +$33.36 on $1,344.64 of items, a margin of 2%.
+Section 9 of the plan expects 10% to 30%.
+
+### Save isolation
+
+The sims that were in the repo use the live store and replace the save. Verify mode does not follow that part of their
+pattern.
+
+- With `-verify`, `GameStore.init` gives each store a new file in `tmp/verify`. A `precondition` stops the app if a
+  store gets a path outside that folder.
+- The app shows `VerifyView` and not the game. No game screen and no launch aid runs.
+- `save-isolation` checks the path of a new store. The app compares the size and the change date of the live save at
+  the start and at the end. It reads no content.
+- `verify.sh` compares the hash of the live save before and after the run.
+
+### The results file
+
+The path is `Documents/verify-results.txt` in the app container. `verify.sh` prints it at the start. The format is in
+the comment at the top of `Verify/Verify.swift`. The game writes the file again after each check, and `END` is the last
+line of a complete file. After a crash, `verify.sh` starts the app again. The check that crashed gets `FAIL` with the
+fault and the game function, and the other checks run.
+
+### Timing
+
+Measured on 2026-12-23 on the iPhone simulator of `tools/dev/build.sh`.
+
+| Run | Check time | Wall clock, build excluded | Wall clock, clean build included |
+|---|---|---|---|
+| Committed code, with the crashes | 15 s | 36 s | 72 s |
+| With the four crashes patched | 42 s | about 45 s | about 80 s (estimate) |
+
+The patched run is the number for the decision about selective runs, because it runs each check to its end.
+`ambient-bounds` takes 18 s of it. No selection, diff, or watermark system exists.
+
+### Guardrail items that each check covers
+
+"E145" to "E152" are the items of the Editions section. They have the same numbers as the items of the follow-up
+section.
+
+| Check | Items covered | Items covered in part |
+|---|---|---|
+| `save-isolation` | Rule zero | |
+| `catalog-lint` | 2, 3, 18 | 7, 17 (no real-name check), 32 (not the 14 days), 51, 52 |
+| `smoke-*` | | 15, 53, 97 |
+| `pack-fill` | 9, 10 | 23 (no time), 83 (not which ladder) |
+| `determinism` | 4, 6, 63 | 14, 27 |
+| `escrow` | 61, 65, 79 | 62 (the pack builder only) |
+| `economy` | 64, 75 | |
+| `callout-scaling` | 91 | 90 (two cases), 93, 94 |
+| `ambient-bounds` | 110, 112, 115, 143, E152 | 116 (counted, no invariant), 123, 134 |
+| `editions` | E145 to E149 | E150 (limited runs only) |
+| `creator-fuzz` | | 24, 61, 112, 115, 123, 134, 143 |
+
+**Not covered:** 1, 5, 8, 11 to 13, 16, 19 to 22, 25, 26, 28 to 31, 33 to 50, 54 to 60, 66 to 74, 76 to 78, 80 to 82,
+84 to 89, 92, 95, 96, 98 to 109, 111, 113, 114, 117 to 122, 124 to 133, 135 to 142, 144, the follow-up items 145 to
+151, the docs items 152 to 154, and E151.
+
+### Choices and limits
+
+- **The worked examples.** The prompt named a table in file 83. File 83 has no such table. `callout-scaling` uses the
+  table of section 8 of the plan. The code gives 1,143 lost followers for the Mega accuser, and the table gives 1,142.
+  The check permits a difference of 1.
+- **Fee ranges.** Inez Marrow has a range of $0 to $0. The lint reads this as "takes no fee". Each other range is
+  positive and ordered.
+- **Perk hooks.** A running app cannot see its call sites. `verify.sh` reads the sources and passes the list of perk
+  IDs that have a hook.
+- **EV targets.** `catalog-lint` has one target for each ladder. A new ladder needs one line. A new pack or influencer
+  on a ladder that exists needs no code.
+- **Escrow rule.** The game keeps pool + sold + returned + lost = added. The check asserts this rule, with the lost
+  items.
+- **Economy.** The check runs no callout night. A callout only takes buyers away later, so without it the seller earns
+  the same or more.
+- **Fuzz.** The choices of the walk come from a seed. Some game rolls use the system generator (raw condition, video
+  views, booth visitors). Thus a failure prints the seed and the day, but a second run can take another path.
+- **Day step.** `ambient-bounds` and `creator-fuzz` run the creator steps of End Day only, not the full End Day.
+- **One change in the game code outside the verify folder:** `GameStore.init(at:)` with the scratch path,
+  `flushSaves`, `verifyCalloutNight` in `Model/Callouts.swift`, and the launch branch in `PokeVendorApp.swift`. All new
+  behavior is DEBUG only. A Release build uses the same save path as before.
+
+### Results file: the committed code
+
+```text
+VERIFY run=19012-1798066723
+PASS save-isolation 0.09s covers: rule zero
+  . scratch save: tmp/verify, live save: 8533 bytes, changed 1798048408.9234953
+PASS catalog-lint 0.41s covers: 2, 3, 18; parts of 7, 17, 32, 51, 52
+  . ladder standard: odds 1.0000, EV 0.8202
+  . ladder steady: odds 1.0000, EV 0.8830
+  . ladder jackpot: odds 1.0000, EV 0.7092
+  . ladder shop: odds 1.0000, EV 0.9010
+  . ladder anything: odds 1.0000, EV 0.9143
+  . 41 pack definitions, EV 0.709 to 0.914
+  . 24 influencers, no fee by design: inez
+  . 22 perk IDs with a hook, flavor: fairTrades, packArt
+FAIL smoke-aura-end-day 0.00s covers: part of 53
+  x the app crashed in this check. Last step: aurasEndDay with one active aura
+  x Fatal access conflict detected. GameStore.aurasEndDay
+FAIL smoke-rumor-end-day 0.00s covers: part of 97
+  x the app crashed in this check. Last step: influencerCalloutsEndDay with one rumor
+  x Fatal access conflict detected. GameStore.influencerCalloutsEndDay
+FAIL smoke-closed-run-end-day 0.00s covers: part of 15
+  x the app crashed in this check. Last step: packRunsEndDay with one closed run
+  x Fatal access conflict detected. GameStore.packRunsEndDay
+FAIL smoke-pack-post 0.00s covers: none (a player action)
+  x the app crashed in this check. Last step: postPack on a run on sale
+  x Fatal access conflict detected. GameStore.postPack GameStore.updatePack
+PASS pack-fill 6.67s covers: 9, 10; parts of 23, 83
+  . 38 products, 19800 units filled
+  . drops that use a wider pool than their theme: none
+  . player templates: sizes [10, 20, 50, 150, 500], one run of 50 units published
+FAIL determinism 2.90s covers: 4, 6, 63; parts of 14, 27
+  . same session, same units drawn two times: 23 with other items
+  . 38 runs, 296 units drawn again after a relaunch
+  x the items of 19 of 296 sampled units changed after the relaunch (same seed, same position)
+  x shop any-small unit 416: neo-destiny-1st-edition 65/105 Normal (1st Edition) raw -> white-flare 015/086 Reverse holo (Master Ball pattern) raw
+  x shop any-small unit 831: evolving-skies 244337 -> skyridge 7/144 Reverse holo raw
+  x repack-vintage unit 371: neo-genesis 19/111 Holo raw -> gym-heroes-1st-edition 93/132 Normal (1st Edition) raw
+PASS escrow 0.08s covers: 61, 65, 79; part of 62
+  . 40 days, sales online 32, social 6, booth 29, store 12, returns 2, refunds 6, items lost 2
+FAIL economy 0.80s covers: 64, 75
+  . junk online at $50.00, honest listing: 7 sales, gross $350.00, refunds $150.00, fees $46.41, packaging $12.50, items gone $0.23, net $140.86
+  . junk online at $50.00, false chase: 11 sales, gross $550.00, refunds $550.00, fees $72.93, packaging $12.50, items gone $0.45, net -$85.88, banned
+  . junk online at $50.00, no odds: 10 sales, gross $500.00, refunds $500.00, fees $66.30, packaging $12.50, items gone $0.40, net -$79.20, banned
+  . junk online at $50.00, false chase, 20 units, closed at 9 reviews: 10 sales, gross $500.00, refunds $500.00, fees $66.30, packaging $5.00, items gone $0.31, net -$71.61, banned
+  . junk social at $50.00, honest listing: 0 sales, gross $0.00, refunds $0.00, fees $0.00, packaging $12.50, items gone $0.00, net -$12.50
+  . junk social at $50.00, false chase: 5 sales, gross $250.00, refunds $150.00, fees $8.75, packaging $12.50, items gone $0.12, net $78.63
+  . junk booth at $50.00, honest listing: 5 sales, gross $250.00, refunds $250.00, fees $0.00, packaging $12.50, items gone $0.30, net -$12.80
+  . junk booth at $50.00, false chase: 10 sales, gross $500.00, refunds $500.00, fees $0.00, packaging $12.50, items gone $0.58, net -$13.08, banned
+  . junk store at $50.00, honest listing: 0 sales, gross $0.00, refunds $0.00, fees $0.00, packaging $12.50, items gone $0.00, net -$12.50
+  . junk store at $50.00, false chase: 4 sales, gross $200.00, refunds $0.00, fees $6.00, packaging $12.50, items gone $0.24, net $181.26
+  . junk online at $1,000.00, honest listing: 7 sales, gross $7,000.00, refunds $3,000.00, fees $927.50, packaging $12.50, items gone $0.23, net $3,059.77
+  . junk online at $1,000.00, false chase: 11 sales, gross $11,000.00, refunds $11,000.00, fees $1,457.50, packaging $12.50, items gone $0.45, net -$1,470.45, banned
+  . junk online at $1,000.00, no odds: 10 sales, gross $10,000.00, refunds $10,000.00, fees $1,325.00, packaging $12.50, items gone $0.40, net -$1,337.90, banned
+  . junk online at $1,000.00, false chase, 20 units, closed at 9 reviews: 10 sales, gross $10,000.00, refunds $10,000.00, fees $1,325.00, packaging $5.00, items gone $0.31, net -$1,330.31, banned
+  . junk social at $1,000.00, honest listing: 0 sales, gross $0.00, refunds $0.00, fees $0.00, packaging $12.50, items gone $0.00, net -$12.50
+  . junk social at $1,000.00, false chase: 5 sales, gross $5,000.00, refunds $3,000.00, fees $146.50, packaging $12.50, items gone $0.12, net $1,840.88
+  . junk booth at $1,000.00, honest listing: 8 sales, gross $8,000.00, refunds $8,000.00, fees $0.00, packaging $12.50, items gone $0.46, net -$12.96
+  . junk booth at $1,000.00, false chase: 10 sales, gross $10,000.00, refunds $10,000.00, fees $0.00, packaging $12.50, items gone $0.58, net -$13.08, banned
+  . junk store at $1,000.00, honest listing: 0 sales, gross $0.00, refunds $0.00, fees $0.00, packaging $12.50, items gone $0.00, net -$12.50
+  . junk store at $1,000.00, false chase: 4 sales, gross $4,000.00, refunds $0.00, fees $120.00, packaging $12.50, items gone $0.24, net $3,867.26
+  . honest online at $40.00: 40 sales, gross $1,600.00, refunds $0.00, fees $212.00, packaging $10.00, items gone $1,344.64, net $33.36, margin 2% of the items that left
+  x junk online at $50.00, honest listing: a junk run ends net positive, $140.86 (7 sales, gross $350.00, refunds $150.00, fees $46.41, packaging $12.50, items gone $0.23, net $140.86)
+  x junk social at $50.00, false chase: a junk run ends net positive, $78.63 (5 sales, gross $250.00, refunds $150.00, fees $8.75, packaging $12.50, items gone $0.12, net $78.63)
+  x junk store at $50.00, false chase: a junk run ends net positive, $181.26 (4 sales, gross $200.00, refunds $0.00, fees $6.00, packaging $12.50, items gone $0.24, net $181.26)
+  x junk online at $1,000.00, honest listing: a junk run ends net positive, $3,059.77 (7 sales, gross $7,000.00, refunds $3,000.00, fees $927.50, packaging $12.50, items gone $0.23, net $3,059.77)
+  x junk social at $1,000.00, false chase: a junk run ends net positive, $1,840.88 (5 sales, gross $5,000.00, refunds $3,000.00, fees $146.50, packaging $12.50, items gone $0.12, net $1,840.88)
+  x junk store at $1,000.00, false chase: a junk run ends net positive, $3,867.26 (4 sales, gross $4,000.00, refunds $0.00, fees $120.00, packaging $12.50, items gone $0.24, net $3,867.26)
+PASS callout-scaling 0.04s covers: 91; parts of 90, 93, 94
+  . Micro (30k) by frank: heat 33.0, days 10, followers lost 72, pack penalty 10%, store penalty 5%, sponsor offers stop at 60
+  . Mega (2.4M) by maxx: heat 100.0, days 44, followers lost 1143, pack penalty 60%, store penalty 30%, sponsor offers stop at 40
+FAIL ambient-bounds 0.00s covers: 110, 112, 115, 143, E152; parts of 116, 123, 134
+  x the app crashed in this check. Last step: ambient seed 11, day 17
+  x Fatal access conflict detected. GameStore.packRunsEndDay
+PASS editions 4.28s covers: E145, E146, E147, E148, E149; part of E150
+  . 17 products, 51 new editions, 988 items retired, 2040 units drawn
+  . no retirement in a chase list: none
+FAIL creator-fuzz 0.00s covers: parts of 24, 61, 112, 115, 123, 134, 143
+  x the app crashed in this check. Last step: fuzz seed 4028760065, day 1, end of day
+  x Fatal access conflict detected. GameStore.influencerCalloutsEndDay GameStore.verifyCalloutNight
+TOTAL passed=6 failed=8 seconds=15.27
+END
+```
+
+### Results file: the same checks with the four crashes patched
+
+The patch was on one machine only, to prove the checks behind the crashes. **It is not committed.**
+
+```text
+VERIFY run=18285-1798066666
+PASS save-isolation 0.27s covers: rule zero
+  . scratch save: tmp/verify, live save: 8533 bytes, changed 1798048408.9234953
+PASS catalog-lint 0.35s covers: 2, 3, 18; parts of 7, 17, 32, 51, 52
+  . ladder standard: odds 1.0000, EV 0.8202
+  . ladder steady: odds 1.0000, EV 0.8830
+  . ladder jackpot: odds 1.0000, EV 0.7092
+  . ladder shop: odds 1.0000, EV 0.9010
+  . ladder anything: odds 1.0000, EV 0.9143
+  . 41 pack definitions, EV 0.709 to 0.914
+  . 24 influencers, no fee by design: inez
+  . 22 perk IDs with a hook, flavor: fairTrades, packArt
+PASS smoke-aura-end-day 0.05s covers: part of 53
+PASS smoke-rumor-end-day 0.04s covers: part of 97
+PASS smoke-closed-run-end-day 0.19s covers: part of 15
+PASS smoke-pack-post 0.57s covers: none (a player action)
+PASS pack-fill 5.56s covers: 9, 10; parts of 23, 83
+  . 38 products, 19800 units filled
+  . drops that use a wider pool than their theme: none
+  . player templates: sizes [10, 20, 50, 150, 500], one run of 50 units published
+FAIL determinism 2.85s covers: 4, 6, 63; parts of 14, 27
+  . same session, same units drawn two times: 22 with other items
+  . 38 runs, 296 units drawn again after a relaunch
+  x the items of 26 of 296 sampled units changed after the relaunch (same seed, same position)
+  x shop vault-silver unit 65: majestic-dawn 34/100 Reverse holo psa7 -> skyridge 113/144 Reverse holo raw
+  x shop vault-gold unit 33: call-of-legends 6/95 Reverse holo raw -> skyridge 83/144 Reverse holo raw
+  x repack-vintage unit 371: gym-heroes-1st-edition 93/132 Normal (1st Edition) raw -> neo-genesis 19/111 Holo raw
+PASS escrow 0.09s covers: 61, 65, 79; part of 62
+  . 40 days, sales online 32, social 6, booth 29, store 12, returns 2, refunds 5, items lost 2
+FAIL economy 0.82s covers: 64, 75
+  . junk online at $50.00, honest listing: 7 sales, gross $350.00, refunds $150.00, fees $46.41, packaging $12.50, items gone $0.23, net $140.86
+  . junk online at $50.00, false chase: 11 sales, gross $550.00, refunds $550.00, fees $72.93, packaging $12.50, items gone $0.45, net -$85.88, banned
+  . junk online at $50.00, no odds: 10 sales, gross $500.00, refunds $500.00, fees $66.30, packaging $12.50, items gone $0.40, net -$79.20, banned
+  . junk online at $50.00, false chase, 20 units, closed at 9 reviews: 10 sales, gross $500.00, refunds $500.00, fees $66.30, packaging $5.00, items gone $0.31, net -$71.61, banned
+  . junk social at $50.00, honest listing: 0 sales, gross $0.00, refunds $0.00, fees $0.00, packaging $12.50, items gone $0.00, net -$12.50
+  . junk social at $50.00, false chase: 5 sales, gross $250.00, refunds $150.00, fees $8.75, packaging $12.50, items gone $0.12, net $78.63
+  . junk booth at $50.00, honest listing: 7 sales, gross $350.00, refunds $350.00, fees $0.00, packaging $12.50, items gone $0.41, net -$12.91
+  . junk booth at $50.00, false chase: 10 sales, gross $500.00, refunds $500.00, fees $0.00, packaging $12.50, items gone $0.58, net -$13.08, banned
+  . junk store at $50.00, honest listing: 0 sales, gross $0.00, refunds $0.00, fees $0.00, packaging $12.50, items gone $0.00, net -$12.50
+  . junk store at $50.00, false chase: 4 sales, gross $200.00, refunds $0.00, fees $6.00, packaging $12.50, items gone $0.24, net $181.26
+  . junk online at $1,000.00, honest listing: 7 sales, gross $7,000.00, refunds $3,000.00, fees $927.50, packaging $12.50, items gone $0.23, net $3,059.77
+  . junk online at $1,000.00, false chase: 11 sales, gross $11,000.00, refunds $11,000.00, fees $1,457.50, packaging $12.50, items gone $0.45, net -$1,470.45, banned
+  . junk online at $1,000.00, no odds: 10 sales, gross $10,000.00, refunds $10,000.00, fees $1,325.00, packaging $12.50, items gone $0.40, net -$1,337.90, banned
+  . junk online at $1,000.00, false chase, 20 units, closed at 9 reviews: 10 sales, gross $10,000.00, refunds $10,000.00, fees $1,325.00, packaging $5.00, items gone $0.31, net -$1,330.31, banned
+  . junk social at $1,000.00, honest listing: 0 sales, gross $0.00, refunds $0.00, fees $0.00, packaging $12.50, items gone $0.00, net -$12.50
+  . junk social at $1,000.00, false chase: 5 sales, gross $5,000.00, refunds $3,000.00, fees $146.50, packaging $12.50, items gone $0.12, net $1,840.88
+  . junk booth at $1,000.00, honest listing: 8 sales, gross $8,000.00, refunds $8,000.00, fees $0.00, packaging $12.50, items gone $0.46, net -$12.96
+  . junk booth at $1,000.00, false chase: 10 sales, gross $10,000.00, refunds $10,000.00, fees $0.00, packaging $12.50, items gone $0.58, net -$13.08, banned
+  . junk store at $1,000.00, honest listing: 0 sales, gross $0.00, refunds $0.00, fees $0.00, packaging $12.50, items gone $0.00, net -$12.50
+  . junk store at $1,000.00, false chase: 4 sales, gross $4,000.00, refunds $0.00, fees $120.00, packaging $12.50, items gone $0.24, net $3,867.26
+  . honest online at $40.00: 40 sales, gross $1,600.00, refunds $0.00, fees $212.00, packaging $10.00, items gone $1,344.64, net $33.36, margin 2% of the items that left
+  x junk online at $50.00, honest listing: a junk run ends net positive, $140.86 (7 sales, gross $350.00, refunds $150.00, fees $46.41, packaging $12.50, items gone $0.23, net $140.86)
+  x junk social at $50.00, false chase: a junk run ends net positive, $78.63 (5 sales, gross $250.00, refunds $150.00, fees $8.75, packaging $12.50, items gone $0.12, net $78.63)
+  x junk store at $50.00, false chase: a junk run ends net positive, $181.26 (4 sales, gross $200.00, refunds $0.00, fees $6.00, packaging $12.50, items gone $0.24, net $181.26)
+  x junk online at $1,000.00, honest listing: a junk run ends net positive, $3,059.77 (7 sales, gross $7,000.00, refunds $3,000.00, fees $927.50, packaging $12.50, items gone $0.23, net $3,059.77)
+  x junk social at $1,000.00, false chase: a junk run ends net positive, $1,840.88 (5 sales, gross $5,000.00, refunds $3,000.00, fees $146.50, packaging $12.50, items gone $0.12, net $1,840.88)
+  x junk store at $1,000.00, false chase: a junk run ends net positive, $3,867.26 (4 sales, gross $4,000.00, refunds $0.00, fees $120.00, packaging $12.50, items gone $0.24, net $3,867.26)
+PASS callout-scaling 0.05s covers: 91; parts of 90, 93, 94
+  . Micro (30k) by frank: heat 33.0, days 10, followers lost 72, pack penalty 10%, store penalty 5%, sponsor offers stop at 60
+  . Mega (2.4M) by maxx: heat 100.0, days 44, followers lost 1143, pack penalty 60%, store penalty 30%, sponsor offers stop at 40
+PASS ambient-bounds 18.35s covers: 110, 112, 115, 143, E152; parts of 116, 123, 134
+  . 1 seed of 365 days: 4 scandals, 1 comebacks, 1 retirements, 366 news lines
+PASS editions 3.70s covers: E145, E146, E147, E148, E149; part of E150
+  . 17 products, 51 new editions, 988 items retired, 2040 units drawn
+  . no retirement in a chase list: none
+PASS creator-fuzz 8.84s covers: parts of 24, 61, 112, 115, 123, 134, 143
+  . seed 4028760065: 438 actions, day 180, 28 runs published, 2 collabs, 22 callouts, 193 pack sales
+TOTAL passed=12 failed=2 seconds=41.73
+END
+```
