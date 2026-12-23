@@ -9,7 +9,9 @@ struct RecordEpisodeSheet: View {
     /// The master set challenge to record for. Nil with several challenges: the sheet asks.
     var challenge: UUID?
     /// Runs after the sheet closes, with the items to rip, whether the rip is Hits only, and the challenge.
-    let onRecord: ([SealedItem], Bool, UUID?) -> Void
+    /// The last value is true when the player promised to give away everything.
+    let onRecord: ([SealedItem], Bool, UUID?, Bool) -> Void
+    @State private var giveAll = false
     /// The P&L challenge can record a Hits only rip. The episode posts at full quality.
     @State private var hitsOnly = false
     /// How many of each stack the player picked.
@@ -75,6 +77,8 @@ struct RecordEpisodeSheet: View {
         everything ? stacks.flatMap(\.items) : stacks.flatMap { Array($0.items.prefix(picked[$0.id] ?? 0)) }
     }
 
+    private var canPromise: Bool { chosen.isEmpty || store.canPromiseEpisode(chosen, formats: [format]) }
+
     private var total: Double { chosen.reduce(0) { $0 + cost($1) } }
 
     private var block: String? {
@@ -108,6 +112,18 @@ struct RecordEpisodeSheet: View {
                     } footer: {
                         Text("One tear opens every pack. Only the hits show. The pulls and the bulk join the challenge at market, as in a normal rip. The episode has full quality.")
                     }
+                }
+                if format == .ripUntil || format == .coolStuff {
+                    Section {
+                        Toggle("Give away everything", isOn: $giveAll)
+                            .disabled(!canPromise)
+                            .accessibilityIdentifier("giveAll")
+                    } footer: {
+                        Text(canPromise
+                             ? "You promise on camera that every card of this rip goes to viewers. The episode reaches \(Balance.episodePromiseReach.formatted()) times as far. Post the giveaway within \(Balance.episodePromiseDays) days."
+                             : "Product in the P&L challenge cannot be given away.")
+                    }
+                    .listRowBackground(Theme.surface)
                 }
                 Section {
                     if stacks.isEmpty {
@@ -148,7 +164,7 @@ struct RecordEpisodeSheet: View {
                     Button {
                         let items = chosen
                         dismiss()
-                        onRecord(items, format == .pnl && hitsOnly, format == .masterSet ? challengeID : nil)
+                        onRecord(items, format == .pnl && hitsOnly, format == .masterSet ? challengeID : nil, giveAll && canPromise)
                     } label: {
                         Label("Record & Rip\(chosen.isEmpty ? "" : " · \(chosen.count)")", systemImage: "record.circle")
                             .frame(maxWidth: .infinity)

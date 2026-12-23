@@ -43,7 +43,8 @@ struct SocialHubView: View {
                         ChevronRow(icon: "megaphone", title: "Sponsor directory", detail: sponsorDetail)
                     }
                     .buttonStyle(RowPressStyle())
-                    if let g = store.giveaway { GiveawayCard(giveaway: g) }
+                    ForEach(store.episodePiles) { EpisodePileCard(pile: $0) }
+                    ForEach(store.allGiveaways, id: \.itemID) { GiveawayCard(giveaway: $0) }
                     ShortsSection()
                     if !store.data.callouts.open.isEmpty || !store.activeRecords.isEmpty { CalloutsSection() }
                     inbox
@@ -400,6 +401,10 @@ private struct GiveawayTerms: View {
                 Text("Your last giveaway was less than \(Balance.giveawayFatigueDays) days ago. Your followers are tired of giveaways, so this one reaches fewer people.")
                     .foregroundStyle(Theme.orange)
             }
+            if !store.allGiveaways.isEmpty {
+                Text("Other giveaways run now, so this one reaches \(Int((store.giveawayRunningFactor * 100).rounded()))% as far.")
+                    .foregroundStyle(Theme.orange)
+            }
         }
         .font(.caption)
         .foregroundStyle(Theme.muted)
@@ -412,7 +417,7 @@ struct GiveawayCard: View {
     let giveaway: SocialGiveaway
 
     var body: some View {
-        DetailBox(title: "Giveaway") {
+        DetailBox(title: giveaway.ripID == nil ? "Giveaway" : "Episode giveaway") {
             HStack {
                 Text(giveaway.name).font(.subheadline.weight(.semibold))
                 Spacer()
@@ -421,9 +426,12 @@ struct GiveawayCard: View {
             }
             Text("\(giveaway.entries.formatted()) entries ·\u{00A0}+\(giveaway.gained) followers so far")
                 .font(.caption.monospacedDigit())
-            Text("About \(Int(GameStore.hunterShare(prize: giveaway.value) * 100))% of them unfollow after the draw.")
+            if let winners = giveaway.winners, winners > 1 {
+                Text("\(winners) winners").font(.caption.monospacedDigit())
+            }
+            Text("About \(Int(GameStore.hunterShare(prize: giveaway.value / Double(giveaway.winners ?? 1)) * 100))% of them unfollow after the draw.")
                 .font(.caption).foregroundStyle(Theme.muted)
-            Button("Cancel the giveaway") { store.cancelGiveaway(); Haptics.loss() }
+            Button("Cancel the giveaway") { store.cancelGiveaway(giveaway); Haptics.loss() }
                 .buttonStyle(PillStyle())
                 .tint(Theme.orange)
         }

@@ -89,6 +89,7 @@ final class GameTests {
         timed("card", creditCardTest)
         timed("package", packageOffer)
         timed("giveaway", socialGiveaway)
+        timed("episodeGiveaway", episodeGiveaway)
         timed("sponsors", sponsors)
         timed("register", registerSales)
         timed("walletBills", walletBills)
@@ -10253,6 +10254,109 @@ final class GameTests {
         store.cancelGiveaway()
         check(store.giveaway == nil && store.card(ids[1])?.status == nil && store.social.authenticity < trust,
               "a cancelled giveaway did not free the item or cost trust")
+    }
+
+    /// The episode giveaway (docs/58-social-giveaway.md): the promise, one and many winners, and the limit of three.
+    private func episodeGiveaway() {
+        let pe = "prismatic-evolutions"
+        let prints = SetLibrary.set(pe).prints.filter { ($0.market ?? 0) > 30 && ($0.market ?? 0) < 200 }
+        let cheap = SetLibrary.set(pe).prints.filter { $0.rarity == "Common" }
+        fresh()
+        guard prints.count >= 8, cheap.count >= 2 else { return check(false, "no cards for the episode giveaway test") }
+        func rip(_ rip: UUID, promise: Bool, first: Int) {
+            if promise { store.promiseEpisode(rip) }
+            let pack = [prints[first], prints[first + 1], cheap[0], cheap[1]].map { RipCard(print: $0, energy: nil) }
+            _ = store.commitPack(from: UUID(), setSlug: pe, paidPerPack: 0, ripID: rip, cards: pack)
+        }
+        func cards(_ rip: UUID) -> [OwnedCard] { store.data.raw.filter { $0.ripID == rip } }
+        func shipping() -> Double {
+            -store.data.ledger.filter { $0.label.hasPrefix("Giveaway shipping") }.reduce(0) { $0 + $1.amount }
+        }
+
+        // A promise locks every card and takes the bulk. An app restart keeps it.
+        let one = UUID()
+        rip(one, promise: true, first: 0)
+        check(cards(one).count == 2 && cards(one).allSatisfy { $0.status == .inGiveawayPile }, "a promised rip did not lock every card")
+        check(!store.data.bulk.contains { $0.ripID == one } && store.episodePile(rip: one)?.bulk.first?.cards.count == 2,
+              "the bulk of a promised rip did not join the pile")
+        check(store.episodeReach(one) == Balance.episodePromiseReach && !store.canGiveAwayEpisode(one),
+              "a promised episode has no reach bonus")
+        if let saved = try? JSONEncoder().encode(store.data.shorts),
+           let loaded = try? JSONDecoder().decode(ShortsState.self, from: saved) {
+            check(loaded.episodePiles?.first?.ripID == one, "the promise did not survive a save")
+        } else {
+            check(false, "the promise did not save")
+        }
+        // One winner: every card leaves one time, with one postage.
+        var value = store.episodePile(rip: one).map(store.episodeValue) ?? 0
+        check(store.startEpisodeGiveaway(one, many: false) != nil && store.episodeGiveaways.count == 1,
+              "an episode giveaway did not start")
+        check(cards(one).allSatisfy { GameStore.isInGiveaway($0.status) } && store.episodePiles.isEmpty, "the post did not hold the cards")
+        var paid = shipping()
+        for _ in 0..<Balance.giveawayDays { store.endDay() }
+        check(store.episodeGiveaways.isEmpty && cards(one).isEmpty && !store.data.bulk.contains { $0.ripID == one },
+              "the draw did not remove each card and the bulk one time")
+        check(abs(shipping() - paid - Balance.shippingCost(for: value, sealed: false)) < 0.01, "one winner did not cost one postage")
+
+        // Many winners: one postage for each card, and the bulk goes with the first.
+        fresh()
+        let many = UUID()
+        rip(many, promise: true, first: 2)
+        value = store.episodePile(rip: many).map(store.episodeValue) ?? 0
+        guard let pile = store.episodePile(rip: many) else { return check(false, "no pile for the many winners test") }
+        let plan = store.episodePlan(pile, many: true)
+        check(plan.winners == 2 && plan.hunterShare <= GameStore.hunterShare(prize: value), "the plan for many winners is wrong")
+        check(store.startEpisodeGiveaway(many, many: true) != nil, "a giveaway with many winners did not start")
+        paid = shipping()
+        for _ in 0..<Balance.giveawayDays { store.endDay() }
+        check(cards(many).isEmpty && abs(shipping() - paid - plan.postage) < 0.01, "many winners did not cost a postage for each")
+
+        // Three episode giveaways and one normal giveaway run together. A fourth is refused.
+        fresh()
+        let rips = (0..<4).map { _ in UUID() }
+        for (i, id) in rips.enumerated() { rip(id, promise: false, first: i * 2) }
+        check(cards(rips[0]).allSatisfy { $0.status == nil }, "a rip with no promise locked its cards")
+        store.data.raw.append(OwnedCard(print: prints[0], setSlug: pe, acquired: .now, paid: 10, ripID: nil, acquiredDay: store.day))
+        check(store.startGiveaway(store.data.raw[store.data.raw.count - 1].id) != nil, "the normal giveaway did not start")
+        for id in rips {
+            check(store.giveAwayEpisode(id), "the choice after the rip did not set the cards aside")
+        }
+        check(store.episodeReach(rips[0]) == 1, "a choice after the rip got the reach bonus")
+        for id in rips.prefix(3) { check(store.startEpisodeGiveaway(id, many: false) != nil, "an episode giveaway did not start") }
+        check(store.episodeGiveaways.count == 3 && store.giveaway != nil, "three episode giveaways and one normal did not run together")
+        check(store.startEpisodeGiveaway(rips[3], many: false) == nil, "a fourth episode giveaway started")
+        check(abs(store.giveawayRunningFactor - pow(Balance.giveawayRunningFactor, 4)) < 0.001, "running giveaways do not cut the reach")
+        // With no promise and no post, a card comes back with no cost.
+        var acts = store.data.hiddenActs.count
+        guard let free = cards(rips[3]).first else { return check(false, "no card to take back") }
+        check(store.takeBackFromPile(free.id) && store.card(free.id)?.status == nil && store.data.hiddenActs.count == acts,
+              "a card with no promise did not come back with no cost")
+        // A cancel puts the cards back in a pile, as a promise.
+        store.cancelGiveaway(store.episodeGiveaways[0])
+        check(store.episodePile(rip: rips[0])?.promised == true && cards(rips[0]).allSatisfy { $0.status == .inGiveawayPile }
+              && store.episodeGiveaways.count == 2 && store.giveaway != nil, "a cancel did not return the cards to the pile")
+        // A card that is stolen or lost does not leave two times.
+        if let gone = cards(rips[1]).first?.id { store.data.raw.removeAll { $0.id == gone } }
+        for _ in 0..<Balance.giveawayDays { store.endDay() }
+        check(store.allGiveaways.isEmpty && cards(rips[1]).isEmpty && cards(rips[2]).isEmpty, "the draws did not finish")
+
+        // A missed promise costs trust, records an act, and frees the cards.
+        fresh()
+        let late = UUID()
+        rip(late, promise: true, first: 0)
+        for _ in 0..<Balance.episodePromiseDays { store.endDay() }
+        check(store.episodePile(rip: late) != nil, "the promise broke before its last day")
+        let trust = store.social.authenticity
+        acts = store.data.hiddenActs.count
+        store.endDay()
+        check(store.episodePile(rip: late) == nil && cards(late).allSatisfy { $0.status == nil }
+              && store.data.bulk.contains { $0.ripID == late } && store.social.authenticity < trust
+              && store.data.hiddenActs.count > acts, "a missed promise did not cost trust or free the cards")
+
+        // A social state from an old save has no episode giveaways.
+        let old = try? JSONEncoder().encode(SocialState())
+        check(old.flatMap { try? JSONDecoder().decode(SocialState.self, from: $0) }?.episodeGiveaways == nil,
+              "an old social state did not load")
     }
 
     /// A seller at the store takes counter stock plus cash when the value reaches their lowest price, and not under it.

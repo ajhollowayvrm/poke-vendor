@@ -4,7 +4,7 @@
   "group": "route",
   "kind": "route",
   "name": "inventory sealed",
-  "src": "App/AppNav.swift:325",
+  "src": "App/AppNav.swift:326",
   "state": "Rich save, the sealed tab",
   "launch": [
    "-uifx",
@@ -19,7 +19,7 @@
   "group": "route",
   "kind": "route",
   "name": "inventory raw",
-  "src": "App/AppNav.swift:325",
+  "src": "App/AppNav.swift:326",
   "state": "Rich save, the raw tab",
   "launch": [
    "-uifx",
@@ -34,7 +34,7 @@
   "group": "route",
   "kind": "route",
   "name": "inventory slabs",
-  "src": "App/AppNav.swift:325",
+  "src": "App/AppNav.swift:326",
   "state": "Rich save, the slabs tab",
   "launch": [
    "-uifx",
@@ -49,7 +49,7 @@
   "group": "route",
   "kind": "route",
   "name": "inventory bulk",
-  "src": "App/AppNav.swift:325",
+  "src": "App/AppNav.swift:326",
   "state": "Rich save, the bulk tab",
   "launch": [
    "-uifx",
@@ -64,7 +64,7 @@
   "group": "route",
   "kind": "route",
   "name": "inventory grading",
-  "src": "App/AppNav.swift:325",
+  "src": "App/AppNav.swift:326",
   "state": "Rich save, the grading tab",
   "launch": [
    "-uifx",
@@ -79,7 +79,7 @@
   "group": "route",
   "kind": "route",
   "name": "filtered",
-  "src": "App/AppNav.swift:326",
+  "src": "App/AppNav.swift:327",
   "state": "Rich save, Raw tab with the Listed filter",
   "launch": [
    "-uifx",
@@ -94,7 +94,7 @@
   "group": "route",
   "kind": "route",
   "name": "inventory raw",
-  "src": "App/AppNav.swift:325",
+  "src": "App/AppNav.swift:326",
   "state": "Rich save with a store, Inventory Store place",
   "launch": [
    "-uifx",
@@ -112,7 +112,7 @@
   "group": "route",
   "kind": "route",
   "name": "inventory raw",
-  "src": "App/AppNav.swift:325",
+  "src": "App/AppNav.swift:326",
   "state": "Rich save, Inventory Unit place",
   "launch": [
    "-uifx",
@@ -130,7 +130,7 @@
   "group": "route",
   "kind": "route",
   "name": "collection",
-  "src": "App/AppNav.swift:327",
+  "src": "App/AppNav.swift:328",
   "state": "Rich save, Collection PC",
   "launch": [
    "-uifx",
@@ -145,7 +145,7 @@
   "group": "route",
   "kind": "route",
   "name": "collection",
-  "src": "App/AppNav.swift:327",
+  "src": "App/AppNav.swift:328",
   "state": "Rich save, Collection Sets",
   "launch": [
    "-uifx",
@@ -163,7 +163,7 @@
   "group": "route",
   "kind": "route",
   "name": "collection",
-  "src": "App/AppNav.swift:327",
+  "src": "App/AppNav.swift:328",
   "state": "Rich save, Collection Display case",
   "launch": [
    "-uifx",
@@ -181,7 +181,7 @@
   "group": "route",
   "kind": "route",
   "name": "collection",
-  "src": "App/AppNav.swift:327",
+  "src": "App/AppNav.swift:328",
   "state": "Rich save, Collection Bulk",
   "launch": [
    "-uifx",
@@ -199,7 +199,7 @@
   "group": "route",
   "kind": "route",
   "name": "collection",
-  "src": "App/AppNav.swift:327",
+  "src": "App/AppNav.swift:328",
   "state": "Store save, Collection Showcase with no case: the Setup tab button",
   "launch": [
    "-uifx",
@@ -217,7 +217,7 @@
   "group": "route",
   "kind": "route",
   "name": "gradeFinder",
-  "src": "App/AppNav.swift:329",
+  "src": "App/AppNav.swift:330",
   "state": "Raw cards that could grade a PSA 10, with likely and borderline rows",
   "launch": [
    "-uifx",
@@ -232,7 +232,7 @@
   "group": "route",
   "kind": "route",
   "name": "gradeFinder estimate",
-  "src": "App/AppNav.swift:329",
+  "src": "App/AppNav.swift:330",
   "state": "The finder with the grade estimate service: every grader and the Black Label tab",
   "launch": [
    "-uifx",
@@ -247,7 +247,7 @@
   "group": "route",
   "kind": "route",
   "name": "setPoll",
-  "src": "App/AppNav.swift:328",
+  "src": "App/AppNav.swift:329",
   "state": "A store with a poll and one counter ask",
   "launch": [
    "-uifx",
@@ -262,7 +262,7 @@
   "group": "route",
   "kind": "route",
   "name": "setPoll empty",
-  "src": "App/AppNav.swift:328",
+  "src": "App/AppNav.swift:329",
   "state": "A store with no poll",
   "launch": [
    "-uifx",
@@ -277,7 +277,7 @@
   "group": "route",
   "kind": "route",
   "name": "wallet",
-  "src": "App/AppNav.swift:330",
+  "src": "App/AppNav.swift:331",
   "state": "Rich save",
   "launch": [
    "-uifx",
@@ -292,7 +292,7 @@
   "group": "route",
   "kind": "route",
   "name": "activity",
-  "src": "App/AppNav.swift:333",
+  "src": "App/AppNav.swift:334",
   "state": "Rich save",
   "launch": [
    "-uifx",
@@ -307,7 +307,7 @@
   "group": "route",
   "kind": "route",
   "name": "buy",
-  "src": "App/AppNav.swift:339",
+  "src": "App/AppNav.swift:340",
   "state": "Rich save",
   "launch": [
    "-uifx",
@@ -322,7 +322,7 @@
   "group": "route",
   "kind": "route",
   "name": "buyLocal",
-  "src": "App/AppNav.swift:340",
+  "src": "App/AppNav.swift:341",
   "state": "Rich save",
   "launch": [
    "-uifx",
@@ -337,7 +337,7 @@
   "group": "route",
   "kind": "route",
   "name": "social",
-  "src": "App/AppNav.swift:341",
+  "src": "App/AppNav.swift:342",
   "state": "Rich save with an account",
   "launch": [
    "-uifx",
@@ -352,7 +352,7 @@
   "group": "route",
   "kind": "route",
   "name": "calendar",
-  "src": "App/AppNav.swift:350",
+  "src": "App/AppNav.swift:351",
   "state": "Rich save",
   "launch": [
    "-uifx",
@@ -367,7 +367,7 @@
   "group": "route",
   "kind": "route",
   "name": "contacts",
-  "src": "App/AppNav.swift:352",
+  "src": "App/AppNav.swift:353",
   "state": "Rich save, regular contacts",
   "launch": [
    "-uifx",
@@ -382,7 +382,7 @@
   "group": "route",
   "kind": "route",
   "name": "settings",
-  "src": "App/AppNav.swift:354",
+  "src": "App/AppNav.swift:355",
   "state": "Rich save",
   "launch": [
    "-uifx",
@@ -397,7 +397,7 @@
   "group": "route",
   "kind": "route",
   "name": "job",
-  "src": "App/AppNav.swift:355",
+  "src": "App/AppNav.swift:356",
   "state": "Rich save, no job",
   "launch": [
    "-uifx",
@@ -412,7 +412,7 @@
   "group": "route",
   "kind": "route",
   "name": "upgrades",
-  "src": "App/AppNav.swift:356",
+  "src": "App/AppNav.swift:357",
   "state": "Rich save",
   "launch": [
    "-uifx",
@@ -427,7 +427,7 @@
   "group": "route",
   "kind": "route",
   "name": "wholesale",
-  "src": "App/AppNav.swift:357",
+  "src": "App/AppNav.swift:358",
   "state": "Rich save",
   "launch": [
    "-uifx",
@@ -442,7 +442,7 @@
   "group": "route",
   "kind": "route",
   "name": "chainSites",
-  "src": "App/AppNav.swift:358",
+  "src": "App/AppNav.swift:359",
   "state": "Rich save",
   "launch": [
    "-uifx",
@@ -457,7 +457,7 @@
   "group": "route",
   "kind": "route",
   "name": "caseSplits",
-  "src": "App/AppNav.swift:359",
+  "src": "App/AppNav.swift:360",
   "state": "Rich save with a split invite",
   "launch": [
    "-uifx",
@@ -472,7 +472,7 @@
   "group": "route",
   "kind": "route",
   "name": "supplies",
-  "src": "App/AppNav.swift:361",
+  "src": "App/AppNav.swift:362",
   "state": "Rich save",
   "launch": [
    "-uifx",
@@ -487,7 +487,7 @@
   "group": "route",
   "kind": "route",
   "name": "loans",
-  "src": "App/AppNav.swift:362",
+  "src": "App/AppNav.swift:363",
   "state": "Rich save",
   "launch": [
    "-uifx",
@@ -502,7 +502,7 @@
   "group": "route",
   "kind": "route",
   "name": "market",
-  "src": "App/AppNav.swift:332",
+  "src": "App/AppNav.swift:333",
   "state": "Rich save",
   "launch": [
    "-uifx",
@@ -517,7 +517,7 @@
   "group": "route",
   "kind": "route",
   "name": "goals",
-  "src": "App/AppNav.swift:336",
+  "src": "App/AppNav.swift:337",
   "state": "Rich save",
   "launch": [
    "-uifx",
@@ -532,7 +532,7 @@
   "group": "route",
   "kind": "route",
   "name": "messages",
-  "src": "App/AppNav.swift:337",
+  "src": "App/AppNav.swift:338",
   "state": "Rich save with three messages",
   "launch": [
    "-uifx",
@@ -547,7 +547,7 @@
   "group": "route",
   "kind": "route",
   "name": "inbox",
-  "src": "App/AppNav.swift:338",
+  "src": "App/AppNav.swift:339",
   "state": "Rich save with messages, offers, and a listing that ends soon",
   "launch": [
    "-uifx",
@@ -562,7 +562,7 @@
   "group": "route",
   "kind": "route",
   "name": "vending",
-  "src": "App/AppNav.swift:335",
+  "src": "App/AppNav.swift:336",
   "state": "Rich save with one machine",
   "launch": [
    "-uifx",
@@ -577,7 +577,7 @@
   "group": "route",
   "kind": "route",
   "name": "shipQueue",
-  "src": "App/AppNav.swift:363",
+  "src": "App/AppNav.swift:364",
   "state": "Rich save",
   "launch": [
    "-uifx",
@@ -592,7 +592,7 @@
   "group": "route",
   "kind": "route",
   "name": "callouts",
-  "src": "App/AppNav.swift:364",
+  "src": "App/AppNav.swift:365",
   "state": "Rich save",
   "launch": [
    "-uifx",
@@ -607,7 +607,7 @@
   "group": "route",
   "kind": "route",
   "name": "marketCalls",
-  "src": "App/AppNav.swift:365",
+  "src": "App/AppNav.swift:366",
   "state": "Rich save",
   "launch": [
    "-uifx",
@@ -622,7 +622,7 @@
   "group": "route",
   "kind": "route",
   "name": "auctions",
-  "src": "App/AppNav.swift:368",
+  "src": "App/AppNav.swift:369",
   "state": "Rich save",
   "launch": [
    "-uifx",
@@ -637,7 +637,7 @@
   "group": "route",
   "kind": "route",
   "name": "storage",
-  "src": "App/AppNav.swift:369",
+  "src": "App/AppNav.swift:370",
   "state": "Rich save",
   "launch": [
    "-uifx",
@@ -652,7 +652,7 @@
   "group": "route",
   "kind": "route",
   "name": "go",
-  "src": "App/AppNav.swift:336",
+  "src": "App/AppNav.swift:337",
   "state": "Rich save",
   "launch": [
    "-uifx",
@@ -667,7 +667,7 @@
   "group": "route",
   "kind": "route",
   "name": "rentals",
-  "src": "App/AppNav.swift:371",
+  "src": "App/AppNav.swift:372",
   "state": "Rich save",
   "launch": [
    "-uifx",
@@ -682,7 +682,7 @@
   "group": "route",
   "kind": "route",
   "name": "car",
-  "src": "App/AppNav.swift:344",
+  "src": "App/AppNav.swift:345",
   "state": "Rich save with a used car",
   "launch": [
    "-uifx",
@@ -697,7 +697,7 @@
   "group": "route",
   "kind": "route",
   "name": "bank",
-  "src": "App/AppNav.swift:375",
+  "src": "App/AppNav.swift:376",
   "state": "Rich save",
   "launch": [
    "-uifx",
@@ -712,7 +712,7 @@
   "group": "route",
   "kind": "route",
   "name": "cardStore",
-  "src": "App/AppNav.swift:360",
+  "src": "App/AppNav.swift:361",
   "state": "Store save",
   "launch": [
    "-uifx",
@@ -727,7 +727,7 @@
   "group": "route",
   "kind": "route",
   "name": "business",
-  "src": "App/AppNav.swift:372",
+  "src": "App/AppNav.swift:373",
   "state": "Store save with a business account",
   "launch": [
    "-uifx",
@@ -742,7 +742,7 @@
   "group": "route",
   "kind": "route",
   "name": "storage with an order to ship",
-  "src": "App/AppNav.swift:369",
+  "src": "App/AppNav.swift:370",
   "state": "Rich save, a sold order in the unit",
   "launch": [
    "-uifx",
@@ -759,7 +759,7 @@
   "group": "route",
   "kind": "route",
   "name": "marketing",
-  "src": "App/AppNav.swift:332",
+  "src": "App/AppNav.swift:333",
   "state": "Store save",
   "launch": [
    "-uifx",
@@ -774,7 +774,7 @@
   "group": "route",
   "kind": "route",
   "name": "walletStore",
-  "src": "App/AppNav.swift:331",
+  "src": "App/AppNav.swift:332",
   "state": "Store save, staff to pay and no business cash",
   "launch": [
    "-uifx",
@@ -791,7 +791,7 @@
   "group": "route",
   "kind": "route",
   "name": "masterSet",
-  "src": "App/AppNav.swift:347",
+  "src": "App/AppNav.swift:348",
   "state": "Rich save with a started master set",
   "launch": [
    "-uifx",
@@ -806,7 +806,7 @@
   "group": "route",
   "kind": "route",
   "name": "pokemonBinder",
-  "src": "App/AppNav.swift:348",
+  "src": "App/AppNav.swift:349",
   "state": "Series save with a Pok\u00e9mon binder",
   "launch": [
    "-uifx",
@@ -821,7 +821,7 @@
   "group": "route",
   "kind": "route",
   "name": "themeBinder",
-  "src": "App/AppNav.swift:349",
+  "src": "App/AppNav.swift:350",
   "state": "Themes save with the TAG TEAM GX binder",
   "launch": [
    "-uifx",
@@ -836,7 +836,7 @@
   "group": "route",
   "kind": "route",
   "name": "card",
-  "src": "App/AppNav.swift:344",
+  "src": "App/AppNav.swift:345",
   "state": "Rich save, a raw card",
   "launch": [
    "-uifx",
@@ -851,7 +851,7 @@
   "group": "route",
   "kind": "route",
   "name": "slab",
-  "src": "App/AppNav.swift:344",
+  "src": "App/AppNav.swift:345",
   "state": "Rich save, a slab",
   "launch": [
    "-uifx",
@@ -866,7 +866,7 @@
   "group": "route",
   "kind": "route",
   "name": "sealed",
-  "src": "App/AppNav.swift:345",
+  "src": "App/AppNav.swift:346",
   "state": "Rich save, a sealed item",
   "launch": [
    "-uifx",
@@ -881,7 +881,7 @@
   "group": "route",
   "kind": "route",
   "name": "bulk",
-  "src": "App/AppNav.swift:346",
+  "src": "App/AppNav.swift:347",
   "state": "Rich save, a bulk group",
   "launch": [
    "-uifx",
@@ -896,7 +896,7 @@
   "group": "route",
   "kind": "route",
   "name": "store amazon",
-  "src": "App/AppNav.swift:342",
+  "src": "App/AppNav.swift:343",
   "state": "Rich save, the amazon storefront",
   "launch": [
    "-uifx",
@@ -911,7 +911,7 @@
   "group": "route",
   "kind": "route",
   "name": "store ebay",
-  "src": "App/AppNav.swift:342",
+  "src": "App/AppNav.swift:343",
   "state": "Rich save, the ebay storefront",
   "launch": [
    "-uifx",
@@ -926,7 +926,7 @@
   "group": "route",
   "kind": "route",
   "name": "store facebook",
-  "src": "App/AppNav.swift:342",
+  "src": "App/AppNav.swift:343",
   "state": "Rich save, the facebook storefront",
   "launch": [
    "-uifx",
@@ -941,7 +941,7 @@
   "group": "route",
   "kind": "route",
   "name": "store reseller",
-  "src": "App/AppNav.swift:342",
+  "src": "App/AppNav.swift:343",
   "state": "Rich save, the reseller storefront",
   "launch": [
    "-uifx",
@@ -956,7 +956,7 @@
   "group": "route",
   "kind": "route",
   "name": "store pokemon",
-  "src": "App/AppNav.swift:342",
+  "src": "App/AppNav.swift:343",
   "state": "Rich save, the pokemon storefront",
   "launch": [
    "-uifx",
@@ -971,7 +971,7 @@
   "group": "route",
   "kind": "route",
   "name": "shop castle",
-  "src": "App/AppNav.swift:343",
+  "src": "App/AppNav.swift:344",
   "state": "Rich save, the castle shop",
   "launch": [
    "-uifx",
@@ -986,7 +986,7 @@
   "group": "route",
   "kind": "route",
   "name": "shop topDeck",
-  "src": "App/AppNav.swift:343",
+  "src": "App/AppNav.swift:344",
   "state": "Rich save, the topDeck shop",
   "launch": [
    "-uifx",
@@ -1001,7 +1001,7 @@
   "group": "route",
   "kind": "route",
   "name": "auctions selling",
-  "src": "App/AppNav.swift:368",
+  "src": "App/AppNav.swift:369",
   "state": "Rich save",
   "launch": [
    "-uifx",
@@ -1019,7 +1019,7 @@
   "group": "route",
   "kind": "route",
   "name": "auctions ebay",
-  "src": "App/AppNav.swift:368",
+  "src": "App/AppNav.swift:369",
   "state": "Rich save",
   "launch": [
    "-uifx",
@@ -1037,7 +1037,7 @@
   "group": "route",
   "kind": "route",
   "name": "auctions houses",
-  "src": "App/AppNav.swift:368",
+  "src": "App/AppNav.swift:369",
   "state": "Rich save",
   "launch": [
    "-uifx",
@@ -1832,11 +1832,11 @@
   "expect": "Do the interview"
  },
  {
-  "id": "sheet-HubView-932",
+  "id": "sheet-HubView-938",
   "group": "sheet",
   "kind": "sheet",
   "name": "DailySceneSheet",
-  "src": "Hub/HubView.swift:932",
+  "src": "Hub/HubView.swift:938",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -1848,11 +1848,11 @@
   "expect": "sheet:dailyScene"
  },
  {
-  "id": "dialog-HubView-1032",
+  "id": "dialog-HubView-1038",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Lock up \\(shop.name) today?",
-  "src": "Hub/HubView.swift:1032",
+  "src": "Hub/HubView.swift:1038",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1866,11 +1866,11 @@
   "expect": "~Lock up "
  },
  {
-  "id": "dialog-HubView-1071",
+  "id": "dialog-HubView-1077",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "?",
-  "src": "Hub/HubView.swift:1071",
+  "src": "Hub/HubView.swift:1077",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -1884,11 +1884,11 @@
   "expect": "~Trade night"
  },
  {
-  "id": "dialog-HubView-1094",
+  "id": "dialog-HubView-1100",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Flea market",
-  "src": "Hub/HubView.swift:1094",
+  "src": "Hub/HubView.swift:1100",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2176,11 +2176,11 @@
   "skip": "no fixture or tap path yet"
  },
  {
-  "id": "sheet-DetailViews-196",
+  "id": "sheet-DetailViews-201",
   "group": "sheet",
   "kind": "sheet",
   "name": "SellSheet",
-  "src": "Inventory/DetailViews.swift:196",
+  "src": "Inventory/DetailViews.swift:201",
   "state": "Call site sheet. Same screen as `sheet-CardStoreView-120`.",
   "launch": [
    "-uifx",
@@ -2193,11 +2193,11 @@
   "expect": "sheet:sell"
  },
  {
-  "id": "sheet-DetailViews-397",
+  "id": "sheet-DetailViews-402",
   "group": "sheet",
   "kind": "sheet",
   "name": "SellSheet",
-  "src": "Inventory/DetailViews.swift:397",
+  "src": "Inventory/DetailViews.swift:402",
   "state": "Call site sheet. Same screen as `sheet-CardStoreView-120`.",
   "launch": [
    "-uifx",
@@ -2210,11 +2210,11 @@
   "expect": "sheet:sell"
  },
  {
-  "id": "sheet-DetailViews-398",
+  "id": "sheet-DetailViews-403",
   "group": "sheet",
   "kind": "sheet",
   "name": "GradeSheet",
-  "src": "Inventory/DetailViews.swift:398",
+  "src": "Inventory/DetailViews.swift:403",
   "state": "Call site sheet. Same screen as `sheet-CardStoreView-122`.",
   "launch": [
    "-uifx",
@@ -2227,11 +2227,11 @@
   "expect": "sheet:grade"
  },
  {
-  "id": "sheet-DetailViews-399",
+  "id": "sheet-DetailViews-404",
   "group": "sheet",
   "kind": "sheet",
   "name": "LotSheet",
-  "src": "Inventory/DetailViews.swift:399",
+  "src": "Inventory/DetailViews.swift:404",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2243,11 +2243,11 @@
   "expect": "sheet:lot"
  },
  {
-  "id": "sheet-DetailViews-400",
+  "id": "sheet-DetailViews-405",
   "group": "sheet",
   "kind": "sheet",
   "name": "MoveSheet",
-  "src": "Inventory/DetailViews.swift:400",
+  "src": "Inventory/DetailViews.swift:405",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2261,11 +2261,11 @@
   "expect": "sheet:move"
  },
  {
-  "id": "sheet-DetailViews-401",
+  "id": "sheet-DetailViews-406",
   "group": "sheet",
   "kind": "sheet",
   "name": "NewPostSheet",
-  "src": "Inventory/DetailViews.swift:401",
+  "src": "Inventory/DetailViews.swift:406",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2277,11 +2277,11 @@
   "expect": "sheet:newPost"
  },
  {
-  "id": "sheet-DetailViews-402",
+  "id": "sheet-DetailViews-407",
   "group": "sheet",
   "kind": "sheet",
   "name": "AuctionConsignSheet",
-  "src": "Inventory/DetailViews.swift:402",
+  "src": "Inventory/DetailViews.swift:407",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2293,12 +2293,12 @@
   "expect": "sheet:consignAuction"
  },
  {
-  "id": "sheet-DetailViews-802",
+  "id": "sheet-DetailViews-807",
   "group": "sheet",
   "kind": "sheet",
   "name": "AuctionConsignSheet",
-  "src": "Inventory/DetailViews.swift:802",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-402`.",
+  "src": "Inventory/DetailViews.swift:807",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-407`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2306,15 +2306,15 @@
    "consignAuction"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-DetailViews-402`.",
+  "note": "Same screen as `sheet-DetailViews-407`.",
   "expect": "sheet:consignAuction"
  },
  {
-  "id": "sheet-DetailViews-812",
+  "id": "sheet-DetailViews-817",
   "group": "sheet",
   "kind": "sheet",
   "name": "SellSheet",
-  "src": "Inventory/DetailViews.swift:812",
+  "src": "Inventory/DetailViews.swift:817",
   "state": "Call site sheet. Same screen as `sheet-CardStoreView-120`.",
   "launch": [
    "-uifx",
@@ -2327,12 +2327,12 @@
   "expect": "sheet:sell"
  },
  {
-  "id": "sheet-DetailViews-813",
+  "id": "sheet-DetailViews-818",
   "group": "sheet",
   "kind": "sheet",
   "name": "LotSheet",
-  "src": "Inventory/DetailViews.swift:813",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-399`.",
+  "src": "Inventory/DetailViews.swift:818",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-404`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2340,15 +2340,15 @@
    "lot"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-DetailViews-399`.",
+  "note": "Same screen as `sheet-DetailViews-404`.",
   "expect": "sheet:lot"
  },
  {
-  "id": "sheet-DetailViews-814",
+  "id": "sheet-DetailViews-819",
   "group": "sheet",
   "kind": "sheet",
   "name": "CaseSplitSheet",
-  "src": "Inventory/DetailViews.swift:814",
+  "src": "Inventory/DetailViews.swift:819",
   "state": "Call site sheet.",
   "launch": [
    "-uifx",
@@ -2357,12 +2357,12 @@
   "skip": "the case split needs a case in the back room of the store, and the store fixture has none"
  },
  {
-  "id": "sheet-DetailViews-815",
+  "id": "sheet-DetailViews-820",
   "group": "sheet",
   "kind": "sheet",
   "name": "MoveSheet",
-  "src": "Inventory/DetailViews.swift:815",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-400`.",
+  "src": "Inventory/DetailViews.swift:820",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-405`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2373,14 +2373,14 @@
   ],
   "wait": 4,
   "expect": "sheet:move",
-  "note": "Same screen as `sheet-DetailViews-400`."
+  "note": "Same screen as `sheet-DetailViews-405`."
  },
  {
-  "id": "sheet-DetailViews-816",
+  "id": "sheet-DetailViews-821",
   "group": "sheet",
   "kind": "sheet",
   "name": "CaseOpenSheet",
-  "src": "Inventory/DetailViews.swift:816",
+  "src": "Inventory/DetailViews.swift:821",
   "state": "Call site sheet. Same screen as `sheet-CardStoreView-121`.",
   "launch": [
    "-uifx",
@@ -2393,11 +2393,11 @@
   "expect": "sheet:caseOpen"
  },
  {
-  "id": "dialog-DetailViews-881",
+  "id": "dialog-DetailViews-886",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Open the case?",
-  "src": "Inventory/DetailViews.swift:881",
+  "src": "Inventory/DetailViews.swift:886",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2450,7 +2450,7 @@
   "kind": "sheet",
   "name": "LotSheet",
   "src": "Inventory/InventoryView.swift:355",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-399`.",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-404`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2458,7 +2458,7 @@
    "lot"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-DetailViews-399`.",
+  "note": "Same screen as `sheet-DetailViews-404`.",
   "expect": "sheet:lot"
  },
  {
@@ -2484,13 +2484,13 @@
   "kind": "sheet",
   "name": "CaseSplitSheet",
   "src": "Inventory/InventoryView.swift:359",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-814`.",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-819`.",
   "launch": [
    "-uifx",
    "rich"
   ],
   "skip": "the case split needs a case in the back room of the store, and the store fixture has none",
-  "note": "Same screen as `sheet-DetailViews-814`."
+  "note": "Same screen as `sheet-DetailViews-819`."
  },
  {
   "id": "dialog-InventoryView-360",
@@ -2516,7 +2516,7 @@
   "kind": "sheet",
   "name": "MoveSheet",
   "src": "Inventory/InventoryView.swift:367",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-400`.",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-405`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2527,7 +2527,7 @@
   ],
   "wait": 4,
   "expect": "sheet:move",
-  "note": "Same screen as `sheet-DetailViews-400`."
+  "note": "Same screen as `sheet-DetailViews-405`."
  },
  {
   "id": "dialog-InventoryView-457",
@@ -2566,11 +2566,11 @@
   "expect": "~Move "
  },
  {
-  "id": "dialog-InventoryView-1278",
+  "id": "dialog-InventoryView-1291",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Record for which challenge?",
-  "src": "Inventory/InventoryView.swift:1278",
+  "src": "Inventory/InventoryView.swift:1291",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2585,11 +2585,11 @@
   "expect": "Record for which challenge?"
  },
  {
-  "id": "dialog-InventoryView-1331",
+  "id": "dialog-InventoryView-1344",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Crack this slab?",
-  "src": "Inventory/InventoryView.swift:1331",
+  "src": "Inventory/InventoryView.swift:1344",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2603,11 +2603,11 @@
   "expect": "Crack this slab?"
  },
  {
-  "id": "dialog-InventoryView-1366",
+  "id": "dialog-InventoryView-1379",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "?",
-  "src": "Inventory/InventoryView.swift:1366",
+  "src": "Inventory/InventoryView.swift:1379",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2621,11 +2621,11 @@
   "expect": "~Break into"
  },
  {
-  "id": "dialog-InventoryView-1420",
+  "id": "dialog-InventoryView-1433",
   "group": "dialog",
   "kind": "confirmationDialog",
   "name": "Protect \\(ids.count == 1 ? ",
-  "src": "Inventory/InventoryView.swift:1420",
+  "src": "Inventory/InventoryView.swift:1433",
   "state": "Call site confirmationDialog.",
   "launch": [
    "-uifx",
@@ -2660,7 +2660,7 @@
   "kind": "sheet",
   "name": "MoveSheet",
   "src": "Inventory/MoveViews.swift:194",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-400`.",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-405`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2671,7 +2671,7 @@
   ],
   "wait": 4,
   "expect": "sheet:move",
-  "note": "Same screen as `sheet-DetailViews-400`."
+  "note": "Same screen as `sheet-DetailViews-405`."
  },
  {
   "id": "sheet-MoveViews-195",
@@ -2679,13 +2679,13 @@
   "kind": "sheet",
   "name": "CaseSplitSheet",
   "src": "Inventory/MoveViews.swift:195",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-814`.",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-819`.",
   "launch": [
    "-uifx",
    "rich"
   ],
   "skip": "the case split needs a case in the back room of the store, and the store fixture has none",
-  "note": "Same screen as `sheet-DetailViews-814`."
+  "note": "Same screen as `sheet-DetailViews-819`."
  },
  {
   "id": "sheet-OfferLotViews-54",
@@ -2767,7 +2767,7 @@
   "kind": "sheet",
   "name": "MoveSheet",
   "src": "Inventory/SetPollViews.swift:129",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-400`.",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-405`.",
   "launch": [
    "-uifx",
    "rich",
@@ -2778,7 +2778,7 @@
   ],
   "wait": 4,
   "expect": "sheet:move",
-  "note": "Same screen as `sheet-DetailViews-400`."
+  "note": "Same screen as `sheet-DetailViews-405`."
  },
  {
   "id": "sheet-SetPollViews-130",
@@ -2786,13 +2786,13 @@
   "kind": "sheet",
   "name": "CaseSplitSheet",
   "src": "Inventory/SetPollViews.swift:130",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-814`.",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-819`.",
   "launch": [
    "-uifx",
    "rich"
   ],
   "skip": "the case split needs a case in the back room of the store, and the store fixture has none",
-  "note": "Same screen as `sheet-DetailViews-814`."
+  "note": "Same screen as `sheet-DetailViews-819`."
  },
  {
   "id": "dialog-RipView-418",
@@ -3122,6 +3122,48 @@
   "expect": "~Call out "
  },
  {
+  "id": "dialog-EpisodeGiveawayViews-39",
+  "group": "dialog",
+  "kind": "confirmationDialog",
+  "name": "Keep everything?",
+  "src": "Social/EpisodeGiveawayViews.swift:39",
+  "state": "Call site confirmationDialog.",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "episodegiveaway",
+   "-uiroute",
+   "social"
+  ],
+  "steps": [
+   "tap:Keep everything"
+  ],
+  "wait": 5,
+  "expect": "Keep everything?"
+ },
+ {
+  "id": "sheet-EpisodeGiveawayViews-46",
+  "group": "sheet",
+  "kind": "sheet",
+  "name": "EpisodeGiveawaySheet",
+  "src": "Social/EpisodeGiveawayViews.swift:46",
+  "state": "Call site sheet.",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "episodegiveaway",
+   "-uiroute",
+   "social"
+  ],
+  "steps": [
+   "tap:Post the giveaway"
+  ],
+  "wait": 5,
+  "expect": "Episode giveaway"
+ },
+ {
   "id": "sheet-MarketCallsView-42",
   "group": "sheet",
   "kind": "sheet",
@@ -3310,12 +3352,12 @@
   "expect": "~End "
  },
  {
-  "id": "sheet-SocialViews-65",
+  "id": "sheet-SocialViews-66",
   "group": "sheet",
   "kind": "sheet",
   "name": "NewPostSheet",
-  "src": "Social/SocialViews.swift:65",
-  "state": "Call site sheet. Same screen as `sheet-DetailViews-401`.",
+  "src": "Social/SocialViews.swift:66",
+  "state": "Call site sheet. Same screen as `sheet-DetailViews-406`.",
   "launch": [
    "-uifx",
    "rich",
@@ -3323,15 +3365,15 @@
    "newPost"
   ],
   "wait": 3,
-  "note": "Same screen as `sheet-DetailViews-401`.",
+  "note": "Same screen as `sheet-DetailViews-406`.",
   "expect": "sheet:newPost"
  },
  {
-  "id": "sheet-SocialViews-66",
+  "id": "sheet-SocialViews-67",
   "group": "sheet",
   "kind": "sheet",
   "name": "StreamSetupView",
-  "src": "Social/SocialViews.swift:66",
+  "src": "Social/SocialViews.swift:67",
   "state": "Call site sheet. Same screen as `sheet-HubView-163`.",
   "launch": [
    "-uifx",
@@ -3465,7 +3507,7 @@
   "group": "state",
   "kind": "state",
   "name": "Ball reverse holo foils side by side (DEBUG)",
-  "src": "Hub/UIFixtures.swift:796",
+  "src": "Hub/UIFixtures.swift:817",
   "state": "Prismatic Pok\u00e9 Ball Umbreon and Professor's Research, Master Ball Umbreon",
   "launch": [
    "-uifx",
@@ -4285,7 +4327,7 @@
   "group": "state",
   "kind": "state",
   "name": "Record sheet, challenge picker",
-  "src": "Social/RecordEpisodeSheet.swift:18",
+  "src": "Social/RecordEpisodeSheet.swift:20",
   "state": "Two master set challenges run, so the sheet asks which one",
   "launch": [
    "-uifx",
@@ -4482,7 +4524,7 @@
   "group": "state",
   "kind": "state",
   "name": "Rip summary with a sponsored video",
-  "src": "Social/ShortsViews.swift:549",
+  "src": "Social/ShortsViews.swift:551",
   "state": "A cash deal and no series",
   "launch": [
    "-uifx",
@@ -4504,7 +4546,7 @@
   "group": "state",
   "kind": "state",
   "name": "Rip summary with the sponsored switch",
-  "src": "Social/ShortsViews.swift:548",
+  "src": "Social/ShortsViews.swift:550",
   "state": "A cash deal and a rip filmed for a challenge",
   "launch": [
    "-uifx",
@@ -4519,6 +4561,105 @@
    "swipeup:4"
   ],
   "wait": 26,
+  "expect": "*:summary"
+ },
+ {
+  "id": "state-episode-switch",
+  "group": "state",
+  "kind": "state",
+  "name": "Record sheet, Give away everything",
+  "src": "Social/RecordEpisodeSheet.swift:118",
+  "state": "A Rip until I hit series",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "episodegiveaway",
+   "-uisheet",
+   "recordRipUntil"
+  ],
+  "wait": 6,
+  "expect": "~Give away everything"
+ },
+ {
+  "id": "state-episode-post",
+  "group": "state",
+  "kind": "state",
+  "name": "Episode giveaway post sheet",
+  "src": "Social/EpisodeGiveawayViews.swift:51",
+  "state": "A promised pile of three hits and bulk",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "episodegiveaway",
+   "-uisheet",
+   "episodeGiveaway"
+  ],
+  "wait": 6,
+  "expect": "sheet:episodeGiveaway"
+ },
+ {
+  "id": "state-episode-cards",
+  "group": "state",
+  "kind": "state",
+  "name": "Social hub, episode piles and a running giveaway",
+  "src": "Social/EpisodeGiveawayViews.swift:4",
+  "state": "One running episode giveaway and two piles",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "episodegiveaway",
+   "-uiroute",
+   "social"
+  ],
+  "steps": [
+   "swipeup:1"
+  ],
+  "wait": 5,
+  "expect": "route:social"
+ },
+ {
+  "id": "state-episode-summary",
+  "group": "state",
+  "kind": "state",
+  "name": "Rip summary, give away everything",
+  "src": "Social/ShortsViews.swift:576",
+  "state": "A filmed rip after its episode post",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "episodegiveaway",
+   "-uirip",
+   "pack",
+   "-autorip"
+  ],
+  "steps": [
+   "swipeup:4",
+   "tap:~Post episode",
+   "wait:3",
+   "swipeup:2"
+  ],
+  "wait": 24,
+  "expect": "*:summary"
+ },
+ {
+  "id": "state-episode-promised",
+  "group": "state",
+  "kind": "state",
+  "name": "Rip summary of a promised rip",
+  "src": "Rip/Panels.swift:526",
+  "state": "A promised rip with a master set started",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uirip",
+   "promised",
+   "-autorip"
+  ],
+  "wait": 20,
   "expect": "*:summary"
  },
  {
@@ -4547,7 +4688,7 @@
   "group": "route",
   "kind": "route",
   "name": "Sponsor directory",
-  "src": "App/AppNav.swift:366",
+  "src": "App/AppNav.swift:367",
   "state": "Standing, an open deal, and a pitch that waits",
   "launch": [
    "-uifx",
@@ -4565,7 +4706,7 @@
   "group": "route",
   "kind": "route",
   "name": "Sponsor detail with a pitch",
-  "src": "App/AppNav.swift:367",
+  "src": "App/AppNav.swift:368",
   "state": "A sealed shop with a history and an open pitch",
   "launch": [
    "-uifx",
@@ -4701,7 +4842,7 @@
   "group": "large",
   "kind": "large",
   "name": "wallet at large text",
-  "src": "App/AppNav.swift:330",
+  "src": "App/AppNav.swift:331",
   "state": "Rich save, Accessibility L text",
   "launch": [
    "-uifx",
@@ -4717,7 +4858,7 @@
   "group": "large",
   "kind": "large",
   "name": "social at large text",
-  "src": "App/AppNav.swift:341",
+  "src": "App/AppNav.swift:342",
   "state": "Rich save, Accessibility L text",
   "launch": [
    "-uifx",
@@ -4733,7 +4874,7 @@
   "group": "large",
   "kind": "large",
   "name": "buy at large text",
-  "src": "App/AppNav.swift:339",
+  "src": "App/AppNav.swift:340",
   "state": "Rich save, Accessibility L text",
   "launch": [
    "-uifx",
@@ -4749,7 +4890,7 @@
   "group": "large",
   "kind": "large",
   "name": "settings at large text",
-  "src": "App/AppNav.swift:354",
+  "src": "App/AppNav.swift:355",
   "state": "Rich save, Accessibility L text",
   "launch": [
    "-uifx",
@@ -4765,7 +4906,7 @@
   "group": "large",
   "kind": "large",
   "name": "go at large text",
-  "src": "App/AppNav.swift:336",
+  "src": "App/AppNav.swift:337",
   "state": "Rich save, Accessibility L text",
   "launch": [
    "-uifx",
@@ -4781,7 +4922,7 @@
   "group": "large",
   "kind": "large",
   "name": "calendar at large text",
-  "src": "App/AppNav.swift:350",
+  "src": "App/AppNav.swift:351",
   "state": "Rich save, Accessibility L text",
   "launch": [
    "-uifx",
@@ -4797,7 +4938,7 @@
   "group": "large",
   "kind": "large",
   "name": "job at large text",
-  "src": "App/AppNav.swift:355",
+  "src": "App/AppNav.swift:356",
   "state": "Rich save, Accessibility L text",
   "launch": [
    "-uifx",
@@ -4813,7 +4954,7 @@
   "group": "large",
   "kind": "large",
   "name": "upgrades at large text",
-  "src": "App/AppNav.swift:356",
+  "src": "App/AppNav.swift:357",
   "state": "Rich save, Accessibility L text",
   "launch": [
    "-uifx",
@@ -4829,7 +4970,7 @@
   "group": "large",
   "kind": "large",
   "name": "bank at large text",
-  "src": "App/AppNav.swift:375",
+  "src": "App/AppNav.swift:376",
   "state": "Rich save, Accessibility L text",
   "launch": [
    "-uifx",
@@ -4845,7 +4986,7 @@
   "group": "large",
   "kind": "large",
   "name": "car at large text",
-  "src": "App/AppNav.swift:344",
+  "src": "App/AppNav.swift:345",
   "state": "Rich save, Accessibility L text",
   "launch": [
    "-uifx",
@@ -4861,7 +5002,7 @@
   "group": "large",
   "kind": "large",
   "name": "market at large text",
-  "src": "App/AppNav.swift:332",
+  "src": "App/AppNav.swift:333",
   "state": "Rich save, Accessibility L text",
   "launch": [
    "-uifx",
@@ -4877,7 +5018,7 @@
   "group": "large",
   "kind": "large",
   "name": "messages at large text",
-  "src": "App/AppNav.swift:337",
+  "src": "App/AppNav.swift:338",
   "state": "Rich save, Accessibility L text",
   "launch": [
    "-uifx",
@@ -4893,7 +5034,7 @@
   "group": "large",
   "kind": "large",
   "name": "inbox at large text",
-  "src": "App/AppNav.swift:338",
+  "src": "App/AppNav.swift:339",
   "state": "Rich save, Accessibility L text",
   "launch": [
    "-uifx",
@@ -4909,7 +5050,7 @@
   "group": "large",
   "kind": "large",
   "name": "inventory at large text",
-  "src": "App/AppNav.swift:325",
+  "src": "App/AppNav.swift:326",
   "state": "Rich save, Accessibility L text",
   "launch": [
    "-uifx",
@@ -4925,7 +5066,7 @@
   "group": "large",
   "kind": "large",
   "name": "cardStore at large text",
-  "src": "App/AppNav.swift:360",
+  "src": "App/AppNav.swift:361",
   "state": "Store save, Accessibility L text",
   "launch": [
    "-uifx",

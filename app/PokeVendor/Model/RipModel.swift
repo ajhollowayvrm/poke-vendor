@@ -278,7 +278,8 @@ final class RipModel {
                 .max { $0.market < $1.market }
         }
         return RipEpisode(packs: queue.count, spent: ripPaid, bestValue: best?.market ?? 0, bestName: best?.name ?? "no hit",
-                          hitCardID: hit?.id, pullValue: ripValue, pulls: packPulls, extras: packExtras, known: knownBefore)
+                          hitCardID: hit?.id, pullValue: ripValue, pulls: packPulls, extras: packExtras, known: knownBefore,
+                          ripID: ripID)
     }
 
     func postPull(_ card: RipCard) -> SocialPost? {

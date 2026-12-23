@@ -9,6 +9,7 @@ enum DebugSheet: String, Identifiable {
     case calloutReply, consign, camp, bills, mystery, recordEpisode, startMasterSet, stopRule, consignAuctionSealed
     case makeCall, callSearch, dailyScene
     case startPokemonBinder, startThemeBinder, themeFill, masterFill, recordMasterSet, vehicleBuy, askContact, introduction
+    case recordRipUntil, episodeGiveaway
     var id: String { rawValue }
 }
 
@@ -186,7 +187,7 @@ enum UIFixtures {
         case "keep": break
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, deliveryebike, offer, inboxrows, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock, floorrunner, floorrunnerbuy, floorrunnerreport, floorrunnerday, sponsors, sponsorpitch, sponsordeal.
+        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, deliveryebike, offer, inboxrows, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock, floorrunner, floorrunnerbuy, floorrunnerreport, floorrunnerday, sponsors, sponsorpitch, sponsordeal, episodegiveaway.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -321,6 +322,20 @@ enum UIFixtures {
                 book.notes = ["You completed a deal.", "You asked for product.", "They said no. They want a larger audience."]
                     .map { SponsorNote(sponsorID: "casecrackersupply", day: today, text: $0) }
                 store.data.social.sponsorBook = book
+            case "episodegiveaway":
+                // A Rip until I hit series, a giveaway that runs, and two piles that wait for their post (docs/58).
+                store.data.social.followers = max(store.data.social.followers, 12_000)
+                store.startRipSeries(target: 100)
+                let hits = SetLibrary.set("prismatic-evolutions").prints.filter { ($0.market ?? 0) > 20 && ($0.market ?? 0) < 200 }
+                let filler = SetLibrary.set("prismatic-evolutions").prints.filter { $0.rarity == "Common" }.prefix(6)
+                for i in 0..<3 where hits.count >= 9 {
+                    let rip = UUID()
+                    if i < 2 { store.promiseEpisode(rip) }
+                    let pack = (hits[(i * 3)..<(i * 3 + 3)] + filler).map { RipCard(print: $0, energy: nil) }
+                    _ = store.commitPack(from: UUID(), setSlug: "prismatic-evolutions", paidPerPack: 0, ripID: rip, cards: pack)
+                    if i == 0 { store.startEpisodeGiveaway(rip, many: true) }
+                    if i == 2 { store.giveAwayEpisode(rip) }
+                }
             case "sponsordeal":
                 store.data.social.offers = [SponsorOffer(brand: "SleeveCo", pay: 180, posts: 2, days: 6, dayOffered: today,
                                                          accepted: true, deadlineDay: today + 6, sponsorID: "sleeveco")]
@@ -570,6 +585,10 @@ enum UIFixtures {
                 let items = store.beginRipShipRip(order.id, ripID: ripID)
                 if !items.isEmpty { nav.rip = RipSession(items: items, ripID: ripID, shipOrder: order) }
             }
+        case "promised":
+            store.startMasterSet("prismatic-evolutions")
+            store.addTestPack()
+            if let pack = store.data.sealed.last { let id = UUID(); store.promiseEpisode(id); nav.startRip([pack], ripID: id) }
         case "binder":
             // A regular rip while a master set is started: the summary offers "Add N".
             store.startMasterSet("prismatic-evolutions")
@@ -763,7 +782,9 @@ extension UIFixtures {
                     .padding(16)
             }
             .background(Theme.background.ignoresSafeArea())
-        case .recordMasterSet: RecordEpisodeSheet(format: .masterSet) { _, _, _ in }
+        case .recordMasterSet: RecordEpisodeSheet(format: .masterSet) { _, _, _, _ in }
+        case .recordRipUntil: RecordEpisodeSheet(format: .ripUntil) { _, _, _, _ in }
+        case .episodeGiveaway: if let p = store.episodePiles.first { EpisodeGiveawaySheet(rip: p.ripID) }
         case .masterFill:
             // A fill of six cards into the Prismatic Evolutions binder, for the review and its animation.
             let cards = prints(6, over: 2).map { FilledCard(id: UUID(), name: $0.name, image: $0.image, detail: "\($0.rarityCode) · \($0.num)") }

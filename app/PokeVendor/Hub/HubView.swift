@@ -400,6 +400,12 @@ struct HubView: View {
                                 color: Theme.orange, action: go(.social)))
         }
         // The vlog alert shows while the vlog can post. A vlog keeps through the next day.
+        for p in store.episodePiles where p.promised {
+            guard let deadline = p.deadline else { continue }
+            out.append(HubAlert(id: "episode-\(p.ripID)", icon: "gift",
+                                text: "Post the giveaway that you promised (\(p.name)) \(deadline <= today ? "today" : "by day \(deadline + 1)").",
+                                color: deadline <= today ? Theme.orange : Theme.cyan) { nav.zoom(to: .social) })
+        }
         if let vlog = store.openVlog, store.shortBlock(store.series(.vlog), long: true) == nil {
             out.append(HubAlert(id: "vlog", icon: "video",
                                 text: vlog.day == today ? "Post your vlog of \(vlog.venue). It keeps until tomorrow."

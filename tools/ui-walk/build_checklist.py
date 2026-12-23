@@ -132,6 +132,8 @@ RECIPES = [
     ("Hub/HubView.swift", "$nav.auction", dict(launch=["-auction"], wait=5, expect="Card auction")),
     ("Hub/HubView.swift", "$sceneOpen", sheet("dailyScene")),
     ("Hub/HubView.swift", "$haul", sheet("camp")),
+    ("Social/EpisodeGiveawayViews.swift", "$posting", dict(launch=["-uifx", "rich", "-uistate", "episodegiveaway", "-uiroute", "social"], steps=["tap:Post the giveaway"], wait=5)),
+    ("Social/EpisodeGiveawayViews.swift", "$confirmKeep", dict(launch=["-uifx", "rich", "-uistate", "episodegiveaway", "-uiroute", "social"], steps=["tap:Keep everything"], wait=5)),
     ("Social/ShortsViews.swift", "$spinning", dict(launch=["-uifx", "series", "-uicover", "wheelSpin"], wait=4)),
     ("Social/ShortsViews.swift", "$starting", sheet("startSeries")),
     ("Social/ShortsViews.swift", "$dexOpen", sheet("pokedex", "series")),
@@ -424,6 +426,20 @@ state("state-sponsor-video", "Rip summary with a sponsored video", "Social/Short
 state("state-sponsor-switch", "Rip summary with the sponsored switch", "Social/ShortsViews.swift", "sponsorSwitch",
       "A cash deal and a rip filmed for a challenge", ["-uifx", "series", "-uistate", "sponsordeal", "-uirip", "challenge"] + AR, steps=["swipeup:4"], wait=26)
 
+# --- Episode giveaways (docs/58-social-giveaway.md) ---
+EG = ["-uifx", "rich", "-uistate", "episodegiveaway"]
+state("state-episode-switch", "Record sheet, Give away everything", "Social/RecordEpisodeSheet.swift", "Give away everything",
+      "A Rip until I hit series", EG + ["-uisheet", "recordRipUntil"], wait=6)
+state("state-episode-post", "Episode giveaway post sheet", "Social/EpisodeGiveawayViews.swift", "struct EpisodeGiveawaySheet",
+      "A promised pile of three hits and bulk", EG + ["-uisheet", "episodeGiveaway"], wait=6)
+state("state-episode-cards", "Social hub, episode piles and a running giveaway", "Social/EpisodeGiveawayViews.swift", "struct EpisodePileCard",
+      "One running episode giveaway and two piles", EG + ["-uiroute", "social"], steps=["swipeup:1"], wait=5)
+state("state-episode-summary", "Rip summary, give away everything", "Social/ShortsViews.swift", "giveEpisode",
+      "A filmed rip after its episode post", EG + ["-uirip", "pack"] + AR, steps=["swipeup:4", "tap:~Post episode", "wait:3", "swipeup:2"], wait=24)
+
+state("state-episode-promised", "Rip summary of a promised rip", "Rip/Panels.swift", "givenAway",
+      "A promised rip with a master set started", ["-uifx", "rich", "-uirip", "promised", "-autorip"], wait=20)
+
 SP = ["-uifx", "rich", "-uistate", "sponsors,sponsorpitch", "-uiroute"]
 state("state-sponsor-cashdeal", "Sponsor inbox, a cash deal", "Social/SponsorViews.swift", "Make a paid post",
       "An accepted cash deal", ["-uifx", "rich", "-uistate", "sponsordeal", "-uiroute", "social"], steps=["swipeup:1"], wait=4)
@@ -471,6 +487,8 @@ except FileNotFoundError:
     pass
 
 EXPECT = {
+    "state-episode-switch": "~Give away everything", "state-episode-post": "sheet:episodeGiveaway", "state-episode-cards": "route:social",
+    "state-episode-summary": "*:summary", "state-episode-promised": "*:summary",
     "state-sections-away": "~GRADING", "state-sections-scrolled": "~STORE",
     "state-counter-scene": "~CAN ONLY GET ONE",
     "state-rip-pack-sealed": "rip:sealed", "state-rip-pack-opening": "rip:open", "state-rip-pack-summary": "*:summary",

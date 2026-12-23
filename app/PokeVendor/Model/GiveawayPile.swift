@@ -227,6 +227,12 @@ extension GameStore {
     @discardableResult
     func takeBackFromPile(_ id: UUID) -> Bool {
         guard let c = card(id), c.status == .inGiveawayPile else { return false }
+        if let p = episodePile(of: id) {
+            takeBackFromEpisodePile(c, p)
+            log("You kept the \(c.print.name) from the giveaway pile.")
+            save()
+            return true
+        }
         let leftover = data.shorts.leftoverPiles?.first { $0.cards.contains(id) }
         takeBack(c, witnesses: pileSeries(of: id)?.views ?? leftover?.views ?? 0)
         if let si = data.shorts.series.firstIndex(where: { ($0.pile ?? []).contains(id) }) {

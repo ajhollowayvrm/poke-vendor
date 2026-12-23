@@ -153,6 +153,10 @@ The main way to make a daily episode.
 The P&L card also has "Post today's episode without a rip", for a day
 with sales and no rip.
 
+**Give away everything.** For "Rip until I hit" and Opening Cool Stuff, the record step has a switch that promises
+every card of the rip to viewers. The episode then reaches 1.5 times as far. The rip summary also offers the choice after
+the episode is up ([58-social-giveaway.md](58-social-giveaway.md), The episode giveaway).
+
 ### Record & Rip
 
 The player films a rip on purpose for the running series.

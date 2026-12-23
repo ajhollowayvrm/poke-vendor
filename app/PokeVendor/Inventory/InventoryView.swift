@@ -1216,6 +1216,7 @@ struct ItemActions<Extra: View>: View {
     @State private var confirmBreak = false
     @State private var confirmBreakAll = false
     /// Several master set challenges can take the rip: the player picks one (docs/60-master-set-challenges.md).
+    @State private var giveAll = false
     @State private var pickChallenge = false
 
     // One init only: with a second init that has no `extra`, a trailing closure went to `done`, and the extra tiles
@@ -1232,11 +1233,23 @@ struct ItemActions<Extra: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
+            if canPromise {
+                Toggle("Record & Rip: give away everything", isOn: $giveAll)
+                    .font(.subheadline)
+                    .accessibilityIdentifier("giveAll")
+            }
             tiles
             if let note = recordNote {
                 Text("Record & Rip: \(note)").font(.caption).foregroundStyle(Theme.muted)
             }
         }
+    }
+
+    /// The promise to give away everything is open for this pick (docs/58-social-giveaway.md).
+    private var canPromise: Bool {
+        guard kind == .sealed, store.canRecordSomething, !ids.isEmpty else { return false }
+        let items = sealed(ids)
+        return store.canPromiseEpisode(items, formats: store.recordableSeries(items))
     }
 
     /// Why the Record & Rip tile is off: no running series takes the selected items.
@@ -1442,9 +1455,12 @@ struct ItemActions<Extra: View>: View {
 
     private func recordRip(_ recordable: [SeriesFormat], challenge: UUID?) {
         let items = sealed(ids)
+        let ripID = UUID()
+        if giveAll && store.canPromiseEpisode(items, formats: recordable) { store.promiseEpisode(ripID) }
+        giveAll = false
         store.prepareRecording(items, for: recordable)
         nav.startRip(items, recording: recordable, challengeID: challenge,
-                     wheel: store.recordingIsWheel(recordable, challengeID: challenge))
+                     wheel: store.recordingIsWheel(recordable, challengeID: challenge), ripID: ripID)
     }
 
     private func sealed(_ ids: Set<UUID>) -> [SealedItem] {

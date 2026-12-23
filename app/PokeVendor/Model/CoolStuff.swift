@@ -64,8 +64,10 @@ extension GameStore {
         let quality = coolBaseQuality(market: item.market, setSlug: item.setSlug) + Balance.coolOpenBonus + min(0.4, swing * 0.8)
         let subject = "Opening Cool Stuff: \(item.name). Pulls \(money(rip.pullValue)) against \(money(item.market)) sealed: "
             + (item.worthIt(rip.pullValue) ? "worth it" : "should have kept it sealed")
-        let post = postShort(seriesID: s.id, subject: subject, quality: quality, long: false, finale: false, sponsored: sponsored)
-        if post != nil {
+        let post = postShort(seriesID: s.id, subject: subject, quality: quality, long: false, finale: false,
+                             reachFactor: episodeReach(rip.ripID), sponsored: sponsored)
+        if let posted = post {
+            noteEpisodeViews(rip.ripID, posted.views)
             data.shorts.coolPending = nil
             save()
         }

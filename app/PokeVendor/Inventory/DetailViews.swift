@@ -144,18 +144,23 @@ struct StatusBox: View {
             case .inGiveaway(let end):
                 VStack(alignment: .leading, spacing: 6) {
                     Text("The prize of your social giveaway ·\u{00A0}the draw is at End Day on day \(end + 1)").font(.subheadline)
-                    if let g = store.giveaway {
+                    let holder = store.giveawayHolding(id)
+                    if let g = holder {
                         Text("\(g.entries.formatted()) entries ·\u{00A0}+\(g.gained) followers so far").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     }
                     Text("A cancelled giveaway costs trust, and every follower it brought leaves.").font(.caption).foregroundStyle(Theme.muted)
-                    Button("Cancel the giveaway") { store.cancelGiveaway(); Haptics.loss() }
+                    Button("Cancel the giveaway") { store.cancelGiveaway(holder); Haptics.loss() }
                         .buttonStyle(.borderedTap)
                         .tint(Theme.orange)
                 }
             case .inGiveawayPile:
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("In the giveaway pile of your series. You promised it to your viewers.").font(.subheadline)
-                    Text("If you take it back, your viewers may notice. A dear card is more likely to come out.")
+                    let episode = store.episodePile(of: id)
+                    let free = episode?.promised == false
+                    Text(episode.map { free ? "Set aside for the giveaway of the \($0.name)." : "Promised to your viewers: the giveaway of the \($0.name)." }
+                         ?? "In the giveaway pile of your series. You promised it to your viewers.").font(.subheadline)
+                    Text(free ? "No post is up, so you can take it back with no cost."
+                         : "If you take it back, your viewers may notice. A dear card is more likely to come out.")
                         .font(.caption).foregroundStyle(Theme.muted)
                     Button("Take it back") { store.takeBackFromPile(id); Haptics.loss() }
                         .buttonStyle(.borderedTap)

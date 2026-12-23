@@ -220,6 +220,8 @@ struct ShortsState: Codable, Hashable {
     /// The giveaway piles of series that ended before the pile was given away (Model/GiveawayPile.swift). Optional for
     /// old saves.
     var leftoverPiles: [LeftoverPile]?
+    /// The rips that wait for their giveaway post (Model/EpisodeGiveaway.swift).
+    var episodePiles: [EpisodePile]?
 }
 
 /// What a filmed rip gives a Rip until I hit episode.
@@ -237,6 +239,8 @@ struct RipEpisode {
     var pulls: [RipPackPulls] = []
     var extras: [CardPrint] = []
     var known: Set<String> = []
+    /// The rip, for its episode giveaway.
+    var ripID: UUID? = nil
 }
 
 /// The prints that one pack gave, with the set of the pack.
@@ -529,9 +533,13 @@ extension GameStore {
         quality += min(Balance.packsBonusMax, Double(s.packs / Balance.packsBonusStep) * 0.1)
         if finale { quality += Balance.ripFinaleBonus + min(0.5, Double(s.packs) / 100) }
         let subject = finale ? "\(s.name): the finale, \(rip.bestName)" : "\(s.name), episode \(s.episodes + 1)"
+        // A hit that is in a giveaway pile already cannot go to a second viewer.
+        let gives = giveAway && finale && rip.hitCardID.flatMap(card)?.status == nil
         let post = postShort(seriesID: s.id, subject: subject, quality: quality, long: finale, finale: finale,
-                             gainFactor: giveAway && finale ? Balance.shortGiveawayGainFactor : 1, sponsored: sponsored)
-        guard post != nil else { return nil }
+                             gainFactor: gives ? Balance.shortGiveawayGainFactor : 1, reachFactor: episodeReach(rip.ripID),
+                             sponsored: sponsored)
+        guard let posted = post else { return nil }
+        noteEpisodeViews(rip.ripID, posted.views)
         // The gambling backlash: a long series with no hit (docs/32-short-form-video.md).
         if !finale, s.spent >= Balance.gamblingSpend, Double.random(in: 0..<1) < Balance.gamblingChance {
             data.social.authenticity = max(0, data.social.authenticity - Balance.gamblingAuthenticity)
@@ -539,7 +547,7 @@ extension GameStore {
             log("Comments on your rip short say \"this is just gambling\". It cost you authenticity.")
         }
         if finale {
-            if giveAway, let id = rip.hitCardID, let card = card(id) {
+            if gives, let id = rip.hitCardID, let card = card(id) {
                 data.raw.removeAll { $0.id == id }
                 data.slabs.removeAll { $0.id == id }
                 data.social.authenticity = min(1, data.social.authenticity + Balance.shortGiveawayAuthenticity)

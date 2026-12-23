@@ -25,6 +25,10 @@ struct SocialGiveaway: Codable, Hashable {
     /// one-item giveaway, so an old save still loads. `itemID` is the first card.
     var itemIDs: [UUID]?
     var seriesID: UUID?
+    /// An episode giveaway (Model/EpisodeGiveaway.swift): the rip, its bulk, and the number of winners.
+    var ripID: UUID?
+    var bulk: [BulkGroup]?
+    var winners: Int?
 }
 
 extension Balance {
@@ -79,7 +83,7 @@ extension GameStore {
         var f = 1.0
         if prize < Balance.giveawayMinPrize { f *= Balance.giveawayCheapFactor }
         if giveawayFatigued { f *= Balance.giveawayFatigueFactor }
-        return f
+        return f * giveawayRunningFactor
     }
 
     /// True when the last giveaway started less than `giveawayFatigueDays` days ago.
@@ -135,30 +139,39 @@ extension GameStore {
         return post
     }
 
-    /// Ends a giveaway before the draw. Every follower that it brought leaves, and it costs trust.
-    func cancelGiveaway() {
-        guard let g = giveaway else { return }
-        if let ids = g.itemIDs {
+    /// Ends a giveaway before the draw. Every follower that it brought leaves, and it costs trust. With no argument, it
+    /// ends the normal giveaway.
+    func cancelGiveaway(_ which: SocialGiveaway? = nil) {
+        guard let g = which ?? giveaway, allGiveaways.contains(g) else { return }
+        if g.ripID != nil {
+            returnToEpisodePile(g)
+        } else if let ids = g.itemIDs {
             returnToPile(ids, seriesID: g.seriesID, name: g.name)
         } else {
             setGiveawayStatus(g.itemID, nil)
         }
         data.social.followers = max(0, data.social.followers - g.gained)
         data.social.authenticity = max(0, data.social.authenticity - Balance.giveawayCancelAuthenticity)
-        data.social.giveaway = nil
+        removeGiveaway(g)
         log("Cancelled the giveaway of the \(g.name). \(g.gained) followers left, and it cost you trust.")
         save()
     }
 
-    /// Runs at End Day: the shares on the entry days, then the draw on the last day.
+    /// Runs at End Day: the promised episode piles, then each giveaway.
     func giveawayEndDay() -> [String] {
-        guard var g = data.social.giveaway else { return [] }
+        episodePilesEndDay() + allGiveaways.flatMap { endDayOfGiveaway($0) }
+    }
+
+    /// The shares on the entry days, then the draw on the last day.
+    private func endDayOfGiveaway(_ running: SocialGiveaway) -> [String] {
+        var g = running
         // End Day moves the day before this runs, so the day that ended is the one before.
         let ended = data.day - 1
         // The item left by another path (a loss, a theft): the giveaway ends with no draw and no cost.
         let present = (g.itemIDs ?? [g.itemID]).contains { card($0) != nil } || data.sealed.contains(where: { $0.id == g.itemID })
+            || g.bulk?.isEmpty == false
         guard present else {
-            data.social.giveaway = nil
+            removeGiveaway(g)
             return ["Your giveaway of the \(g.name) ended with no draw: the item is gone."]
         }
         if ended < g.endDay {
@@ -170,7 +183,11 @@ extension GameStore {
                 g.entries += Int((Double(g.entries) * share).rounded())
                 data.social.followers += more
             }
-            data.social.giveaway = g
+            if g.ripID == nil {
+                data.social.giveaway = g
+            } else if let i = data.social.episodeGiveaways?.firstIndex(where: { $0.ripID == g.ripID }) {
+                data.social.episodeGiveaways?[i] = g
+            }
             return []
         }
         return drawGiveaway(g)
@@ -178,6 +195,7 @@ extension GameStore {
 
     /// The draw: the item goes to the winner, the player pays the shipping, and the hunters leave.
     private func drawGiveaway(_ g: SocialGiveaway) -> [String] {
+        if g.ripID != nil { return drawEpisodeGiveaway(g) }
         if let ids = g.itemIDs { return drawPileGiveaway(g, ids) }
         let winner = "@" + (StreamSession.names.randomElement() ?? "lucky").lowercased().replacingOccurrences(of: " ", with: "")
         let fake = card(g.itemID)?.fake ?? data.sealed.first { $0.id == g.itemID }?.fake

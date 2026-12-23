@@ -353,6 +353,17 @@ Other values:
 | Follower tier 3 | Sponsor deals pay 2×, and every listing sells 1.3× as often |
 | Follower tier 4 | A pull reveal or a flex about a card raises its price ×1.15 for 7 days |
 
+**Episode giveaways** ([58-social-giveaway.md](58-social-giveaway.md)).
+
+| Value | Number |
+| --- | --- |
+| Reach of a promised episode | 1.5 × |
+| Days to post a promised giveaway | 7 after the rip day |
+| Missed promise | authenticity −0.10, and one hidden act |
+| Episode giveaways at one time | 3, apart from the normal giveaway |
+| Reach and gain of a new giveaway, for each one that runs | × 0.6 |
+| Entries with many winners | × 1.25 |
+
 ## Live streams
 
 | Value | Prototype value |

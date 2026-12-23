@@ -34,6 +34,32 @@ player pays one postage and one set of shipping supplies. Each card's cost goes 
 fatigue limit, the minimum prize, and the one-at-a-time limit all apply to the pile value. The post is an episode of the
 series. A cancel gives the cards back to the pile.
 
+## The episode giveaway
+
+The player can give away everything from one recorded rip (`Model/EpisodeGiveaway.swift`). It applies to "Rip until I
+hit", to Opening Cool Stuff, and to sponsored videos. The Pokédex and master set series keep their pile, because the
+binder needs the cards. The P&L challenge is out, because its cards are its score.
+
+**Before the rip, a promise.** The record sheet and Inventory have a "Give away everything" switch. Each raw card of the
+rip gets `.inGiveawayPile` when its pack opens. The bulk of the rip leaves the bulk list and joins the pile. The episode
+reaches 1.5 times as far. The player has 7 days after the rip day to post the giveaway. A miss costs 0.10 trust,
+records a hidden act, and gives the cards back. A card that the player keeps records the take-back act.
+
+**After the rip, a choice.** The rip summary has "Give away everything from this episode" after the episode is up. The
+episode gets no reach bonus. The player can keep any card with no cost until the post is up.
+
+**The post.** The social hub shows each pile. The post sheet shows the winners, the total postage, the draw day, and the
+hunter share.
+
+- **One winner.** Every card and the bulk go in one package, with one postage.
+- **Many winners.** Each card goes to a different winner, with postage and supplies for each. The bulk goes with the
+  first package. Entries rise by 25%. The average prize (the value divided by the winners) sets the hunter share.
+
+Up to 3 episode giveaways can run together, apart from the normal giveaway. The 14-day fatigue limit does not apply to
+them, and they do not start it. Each giveaway that runs takes 40% of the reach and the gain of a new one (a factor of
+0.6 for each). This also applies to the normal giveaway. A prize under $10 gets a quarter. A cancel gives the cards back
+to the pile as a promise with no last day, and it costs trust as any cancel.
+
 ## Giveaway hunters
 
 The hunter share starts at 30% for a $25 prize. It grows by 12 points for each 10 times the prize, up to 65%.
@@ -47,7 +73,8 @@ The hunter share starts at 30% for a $25 prize. It grows by 12 points for each 1
 
 ## Limits
 
-- **One at a time.** The Giveaway post does not show while a giveaway runs.
+- **One at a time.** The Giveaway post does not show while a normal or pile giveaway runs. Episode giveaways have
+  their own limit of 3.
 - **Fatigue.** A giveaway that starts less than 14 days after the last one gets half the reach and half the follower
   limit.
 - **Minimum prize.** A prize under $10 gets a quarter of the reach and the follower limit. The sheet warns the player.

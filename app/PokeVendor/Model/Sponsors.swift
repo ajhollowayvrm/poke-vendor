@@ -439,7 +439,10 @@ extension GameStore {
     @discardableResult
     func postSponsoredVideo(_ rip: RipEpisode) -> SocialPost? {
         guard let deal = activeDeal else { return nil }
-        return post(.sponsored, subject: "\(deal.brand): \(rip.bestName)", value: rip.bestValue, sponsorVideo: true)
+        let video = post(.sponsored, subject: "\(deal.brand): \(rip.bestName)", value: rip.bestValue,
+                         reachFactor: episodeReach(rip.ripID), sponsorVideo: true)
+        if let video { noteEpisodeViews(rip.ripID, video.views) }
+        return video
     }
 
     // MARK: Mystery packs of a sponsor

@@ -86,6 +86,8 @@ struct SocialState: Codable, Hashable {
     /// saves still load.
     var giveaway: SocialGiveaway?
     var lastGiveawayDay: Int?
+    /// The episode giveaways that run now (Model/EpisodeGiveaway.swift).
+    var episodeGiveaways: [SocialGiveaway]?
     /// The last changes of the burnout meter, oldest first. Optional, so old saves still load.
     var burnoutLog: [BurnoutChange]?
     /// Standing, watched gifts, and sponsor packs (docs/79-sponsors.md). Optional, so old saves still load.

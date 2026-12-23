@@ -522,9 +522,11 @@ struct SummaryView: View {
 
     /// The promos, the hits, the bulk count, and the post button.
     private func details(hits: [RipCard], bulk: Int, fresh: [RipCard]) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
+        // The cards of an episode giveaway go to viewers, so no master set takes them.
+        let givenAway = store.episodePile(rip: model.ripID) != nil
+        return VStack(alignment: .leading, spacing: 14) {
             // The cards that an active master set still needs (docs/33-collections.md, Master sets).
-            if !fresh.isEmpty {
+            if !fresh.isEmpty, !givenAway {
                 Label("NEW FOR YOUR MASTER SET ·\u{00A0}\(fresh.count)", systemImage: "star.fill")
                     .font(.system(size: 11, weight: .semibold))
                     .kerning(0.8)
@@ -581,7 +583,9 @@ struct SummaryView: View {
                 VStack(spacing: 0) { hitRows(hits) }
             }
             if canProtect, !hits.isEmpty { protectAll(hits) }
-            Text(model.shipBuyer.map { "Every card ships to \($0). Bulk ·\u{00A0}\(bulk) cards." } ?? "Hits go to Raw. Bulk ·\u{00A0}\(bulk) cards go to the rip's bulk group.")
+            Text(model.shipBuyer.map { "Every card ships to \($0). Bulk ·\u{00A0}\(bulk) cards." }
+                 ?? (givenAway ? "Every card goes to the episode giveaway. Bulk ·\u{00A0}\(bulk) cards."
+                     : "Hits go to Raw. Bulk ·\u{00A0}\(bulk) cards go to the rip's bulk group."))
                 .font(.caption)
                 .foregroundStyle(Theme.muted)
             if model.canPost, let best = hits.first {

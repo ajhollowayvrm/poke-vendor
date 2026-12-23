@@ -1311,6 +1311,9 @@ final class GameStore {
                     save saves: Bool = true) -> [CardPrint] {
         var extras: [CardPrint] = []
         var newIDs: [UUID] = []
+        // A rip with a giveaway promise: each raw card goes to the episode pile at once, and to no series.
+        let promised = episodePile(rip: ripID)?.promised == true
+        var piled: [UUID] = []
         let cardSlug = SetLibrary.cardSlug(setSlug)
         notePackOpened(cardSlug)
         noteSponsorGiftOpened(sourceID)
@@ -1335,7 +1338,14 @@ final class GameStore {
                 for promo in promos {
                     var card = OwnedCard(print: promo.print, setSlug: item.setSlug, acquired: .now, paid: nil, ripID: ripID,
                                          acquiredDay: data.day)
-                    if let order { card.status = .soldToViewer(orderID: order) } else { pendingPulls.append(card.id) }
+                    if let order {
+                        card.status = .soldToViewer(orderID: order)
+                    } else if promised {
+                        card.status = .inGiveawayPile
+                        piled.append(card.id)
+                    } else {
+                        pendingPulls.append(card.id)
+                    }
                     newIDs.append(card.id)
                     data.raw.append(card)
                     extras.append(promo.print)
@@ -1374,11 +1384,22 @@ final class GameStore {
             }
         }
         for var owned in pulls {
-            if let order { owned.status = .soldToViewer(orderID: order) } else { pendingPulls.append(owned.id) }
+            if let order {
+                owned.status = .soldToViewer(orderID: order)
+            } else if promised {
+                owned.status = .inGiveawayPile
+                piled.append(owned.id)
+            } else {
+                pendingPulls.append(owned.id)
+            }
             newIDs.append(owned.id)
             data.raw.append(owned)
         }
-        if let i = data.bulk.firstIndex(where: { $0.ripID == ripID && $0.setSlug == cardSlug && $0.shipOrder == order }) {
+        if promised && order == nil {
+            var group = BulkGroup(ripID: ripID, setSlug: cardSlug, date: .now, cards: bulk, day: data.day)
+            group.pulled = true
+            addToEpisodePile(rip: ripID, cards: piled, bulk: bulk.isEmpty ? nil : group, setSlug: cardSlug)
+        } else if let i = data.bulk.firstIndex(where: { $0.ripID == ripID && $0.setSlug == cardSlug && $0.shipOrder == order }) {
             data.bulk[i].cards += bulk
             newIDs.append(data.bulk[i].id)
         } else if !bulk.isEmpty {

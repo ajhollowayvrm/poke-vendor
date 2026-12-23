@@ -191,7 +191,8 @@ final class AppNav {
     }
 
     /// A rip from a `ZoomButton` (a rip tile) zooms out of it, through the armed source.
-    func startRip(_ items: [SealedItem], hitsOnly: Bool = false, recording: [SeriesFormat] = [], challengeID: UUID? = nil, wheel: Bool? = nil) {
+    func startRip(_ items: [SealedItem], hitsOnly: Bool = false, recording: [SeriesFormat] = [], challengeID: UUID? = nil, wheel: Bool? = nil,
+                  ripID: UUID = UUID()) {
         // A closed case opens first (Model/Cases.swift). It never goes into a rip.
         let items = items.filter { !$0.isCase }
         guard !items.isEmpty else { return }
@@ -199,7 +200,7 @@ final class AppNav {
         // for the P&L challenge only, is Hits only when the player picks it. Other recorded rips are not.
         let wheel = wheel ?? recording.contains { $0 == .pokedex || $0 == .masterSet }
         rip = RipSession(items: items, hitsOnly: wheel || (hitsOnly && recording.allSatisfy { $0 == .pnl }), recording: recording,
-                         challengeID: challengeID)
+                         challengeID: challengeID, ripID: ripID)
     }
 }
 

@@ -11,7 +11,7 @@ struct ShortsSection: View {
     /// The master set challenge that the record button of a series card picked.
     @State private var recordChallenge: UUID?
     /// The items to rip, held until the picker sheet is gone, so the rip can open.
-    @State private var toRip: (items: [SealedItem], format: SeriesFormat, hitsOnly: Bool, challenge: UUID?)?
+    @State private var toRip: (items: [SealedItem], format: SeriesFormat, hitsOnly: Bool, challenge: UUID?, giveAll: Bool)?
     @State private var sponsored = false
     @State private var note: String?
     @State private var ending: ShortSeries?
@@ -62,7 +62,7 @@ struct ShortsSection: View {
         .fullScreenCover(item: $spinning) { WheelSpinView(request: $0) }
         .sheet(isPresented: Binding(get: { recordFor != nil }, set: { if !$0 { recordFor = nil } }), onDismiss: startRecordedRip) {
             if let recordFor {
-                RecordEpisodeSheet(format: recordFor, challenge: recordChallenge) { toRip = ($0, recordFor, $1, $2) }
+                RecordEpisodeSheet(format: recordFor, challenge: recordChallenge) { toRip = ($0, recordFor, $1, $2, $3) }
             }
         }
         .confirmationDialog("End \(ending?.name ?? "the series")?", isPresented: Binding(get: { ending != nil }, set: { if !$0 { ending = nil } }),
@@ -316,8 +316,10 @@ struct ShortsSection: View {
         guard let pending = toRip else { return }
         toRip = nil
         store.prepareRecording(pending.items, for: [pending.format])
+        let ripID = UUID()
+        if pending.giveAll { store.promiseEpisode(ripID) }
         nav.startRip(pending.items, hitsOnly: pending.hitsOnly, recording: [pending.format], challengeID: pending.challenge,
-                     wheel: store.recordingIsWheel([pending.format], challengeID: pending.challenge))
+                     wheel: store.recordingIsWheel([pending.format], challengeID: pending.challenge), ripID: ripID)
     }
 
     /// The shorts that the player can post now: today's vlog and the grading reveals.
@@ -552,7 +554,26 @@ struct RipEpisodeButtons: View {
                 cool(rip)
                 ForEach([SeriesFormat.pokedex].filter { model.recording.contains($0) }, id: \.self) { wheel($0, rip) }
                 masterChallenge(rip)
+                giveaway
             }
+        }
+    }
+
+    /// "Everything from this episode": the choice after the episode is up, or the note of the promise. The binder series
+    /// and the P&L challenge need their cards.
+    @ViewBuilder private var giveaway: some View {
+        if let pile = store.episodePile(rip: model.ripID) {
+            Label(pile.promised ? "Everything from this rip goes to viewers. Post the giveaway from Social."
+                  : "Set aside for a giveaway. Post it from Social.", systemImage: "gift")
+                .font(.caption)
+                .foregroundStyle(Theme.cyan)
+        } else if posted != nil || coolPosted != nil || videoPosted != nil, model.challengeID == nil,
+                  model.recording.allSatisfy({ $0 == .ripUntil || $0 == .coolStuff }), store.canGiveAwayEpisode(model.ripID) {
+            Button("Give away everything from this episode") {
+                if store.giveAwayEpisode(model.ripID) { Haptics.hit() }
+            }
+            .buttonStyle(.borderedTap)
+            .accessibilityIdentifier("giveEpisode")
         }
     }
 
