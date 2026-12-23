@@ -11,14 +11,20 @@ struct SponsorInbox: View {
     var body: some View {
         let offers = store.social.offers
         let packs = store.sponsorBook.packs.filter { $0.left > 0 }
+        let pitches = store.sponsorPitches
         DetailBox(title: "Inbox") {
-            if offers.isEmpty && packs.isEmpty {
+            if offers.isEmpty && packs.isEmpty && pitches.isEmpty {
                 Text(store.followerTier >= 1 ? "No offers right now." : "Sponsor offers start at 1,000 followers.")
                     .font(.subheadline)
                     .foregroundStyle(Theme.muted)
             }
             ForEach(offers) { offerRow($0) }
             ForEach(packs) { packRow($0) }
+            ForEach(pitches, id: \.sponsorID) { pitch in
+                Text("Your pitch to \(Sponsor.id(pitch.sponsorID)?.name ?? "a sponsor") waits for an answer.")
+                    .font(.caption)
+                    .foregroundStyle(Theme.muted)
+            }
         }
         .sheet(item: $reveal) { MysteryRevealView(reveal: $0) }
         .confirmationDialog("Drop the \(dropping?.brand ?? "sponsor") deal?",

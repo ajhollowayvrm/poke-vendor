@@ -39,6 +39,10 @@ struct SocialHubView: View {
                                    accent: !store.callsToAnswer.isEmpty)
                     }
                     .buttonStyle(RowPressStyle())
+                    ZoomLink(to: .sponsors) {
+                        ChevronRow(icon: "megaphone", title: "Sponsor directory", detail: sponsorDetail)
+                    }
+                    .buttonStyle(RowPressStyle())
                     if let g = store.giveaway { GiveawayCard(giveaway: g) }
                     ShortsSection()
                     if !store.data.callouts.open.isEmpty || !store.activeRecords.isEmpty { CalloutsSection() }
@@ -60,6 +64,12 @@ struct SocialHubView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $newPost) { NewPostSheet(request: $0) }
         .sheet(isPresented: $goLive) { StreamSetupView(plan: store.streamToday) }
+    }
+
+    private var sponsorDetail: String {
+        let waits = store.sponsorPitches.count
+        let companies = "\(Sponsor.catalog.count) companies"
+        return waits == 0 ? companies : "\(companies) ·\u{00A0}\(waits) pitch\(waits == 1 ? "" : "es") out"
     }
 
     private var createAccount: some View {

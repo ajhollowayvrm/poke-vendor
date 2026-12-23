@@ -424,6 +424,14 @@ state("state-sponsor-video", "Rip summary with a sponsored video", "Social/Short
 state("state-sponsor-switch", "Rip summary with the sponsored switch", "Social/ShortsViews.swift", "sponsorSwitch",
       "A cash deal and a rip filmed for a challenge", ["-uifx", "series", "-uistate", "sponsordeal", "-uirip", "challenge"] + AR, steps=["swipeup:4"], wait=26)
 
+SP = ["-uifx", "rich", "-uistate", "sponsors,sponsorpitch", "-uiroute"]
+state("state-sponsor-cashdeal", "Sponsor inbox, a cash deal", "Social/SponsorViews.swift", "Make a paid post",
+      "An accepted cash deal", ["-uifx", "rich", "-uistate", "sponsordeal", "-uiroute", "social"], steps=["swipeup:1"], wait=4)
+add("route-sponsors", "route", "route", "Sponsor directory", NAV, "case .sponsors", "Standing, an open deal, and a pitch that waits",
+    SP + ["sponsors"], wait=4)
+add("route-sponsor", "route", "route", "Sponsor detail with a pitch", NAV, "case .sponsor(", "A sealed shop with a history and an open pitch",
+    SP + ["sponsor:casecrackersupply"], wait=4)
+
 # --- Contacts expansion (docs/62-contacts.md) ---
 CN = ["-uifx", "rich", "-uistate", "contacts"]
 state("state-contacts-top", "Contacts, filters and the want hint", "Hub/ContactsView.swift", "struct ContactsView",
@@ -469,7 +477,7 @@ EXPECT = {
     "state-rip-god-opening": "rip:open", "state-rip-god-summary": "*:summary", "state-rip-hits": "*Hits only. One swipe",
     "state-rip-etb": "~PROMO CARD", "state-rip-live": "LIVE",
     "state-car-vehicles": "*Range left today", "state-job-delivery-ebike": "~Your shift is by e-bike",
-    "state-challenge-picker": "sheet:recordMasterSet", "state-fill-review-start": "fill:start", "sheet-SponsorViews-23": "~A free pack from a sponsor.", "state-sponsor-inbox": "route:social", "state-sponsor-packs": "~A free pack from a sponsor.", "state-sponsor-video": "*:summary", "state-sponsor-switch": "*:summary", "state-fill-review-end": "fill:end",
+    "state-challenge-picker": "sheet:recordMasterSet", "state-fill-review-start": "fill:start", "sheet-SponsorViews-23": "~A free pack from a sponsor.", "state-sponsor-cashdeal": "~Make a paid post", "route-sponsors": "route:sponsors", "route-sponsor": "route:sponsor", "state-sponsor-inbox": "route:social", "state-sponsor-packs": "~A free pack from a sponsor.", "state-sponsor-video": "*:summary", "state-sponsor-switch": "*:summary", "state-fill-review-end": "fill:end",
     "state-fill-challenge-summary": "~NEW TO THE MASTER SET", "state-fill-offer": "fill:offer", "state-theme-list": "~TAG TEAM GX master set",
     "state-show-table": "~show:table", "state-show-buy": "show:table|buy|-|-", "state-show-sell": "show:table|sell|-|-", "state-show-stash": "~THEIR STASH", "state-finish-preview": "cover:finishes", "state-keep-card": "~Kept for", "state-show-keep-buyer": "~Grading candidate", "state-show-trade-binder": "~THEIR BINDER", "state-show-trade-binder-card": "~You own", "state-show-stash-rows": "~THEIR STASH", "state-show-setup": "~Stop at your storage unit", "state-shop-ties": "~Stock swap", "state-stock-from-storage": "~Items marked IN STORAGE", "state-back-room": "~Take home all",
     "state-show-trade": "show:table|trade|-|-", "state-show-coin": "*|coin|", "state-show-floor": "~show:floor",

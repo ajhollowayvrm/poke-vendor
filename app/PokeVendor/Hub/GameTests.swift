@@ -10073,6 +10073,7 @@ final class GameTests {
         defer {
             GameStore.forceSponsorFindsOut = nil
             GameStore.forceSponsorScandal = nil
+            GameStore.forceSponsorPitch = nil
         }
         GameStore.forceSponsorFindsOut = true
         GameStore.forceSponsorScandal = false
@@ -10180,6 +10181,37 @@ final class GameTests {
         let cash = store.data.cash
         store.sellSponsorPack(packs.id)
         check(store.data.cash > cash && store.sponsorBook.packs.first?.left == 1, "a sponsor pack did not sell")
+
+        // A pitch gives one answer. A yes is an offer of the kind that the player asked for.
+        fresh()
+        store.data.social.followers = 6_000
+        store.data.social.offers = []
+        let other = Sponsor.id("sleeveco")!
+        GameStore.forceSponsorPitch = true
+        store.pitchSponsor(barn, ask: .product)
+        check(store.sponsorPitches.count == 1 && store.sponsorPitchRefusal(other) != nil, "a second pitch on one day was open")
+        for _ in 0..<3 { store.endDay() }
+        let answers = store.social.offers.filter { $0.sponsorID == barn.id }
+        check(store.sponsorPitches.isEmpty && answers.count == 1 && answers.first?.pay == 0 && answers.first?.giftProductID != nil,
+              "a pitch did not give one product offer")
+
+        // A refusal blocks the next pitch for 14 days.
+        fresh()
+        store.data.social.followers = 6_000
+        store.data.social.offers = []
+        GameStore.forceSponsorPitch = false
+        store.pitchSponsor(other, ask: .cash)
+        var waited = 0
+        while !store.sponsorPitches.isEmpty && waited < 3 {
+            store.endDay()
+            waited += 1
+        }
+        let until = store.sponsorBook.blockedUntil[other.id] ?? 0
+        check(store.sponsorPitches.isEmpty && until == store.day + 14 && store.sponsorPitchRefusal(other) != nil,
+              "a refusal did not block the company for 14 days")
+        store.data.social.offers = []
+        store.data.day = until
+        check(store.sponsorPitchRefusal(other) == nil, "a refused company stayed blocked")
     }
 
     private func socialGiveaway() {

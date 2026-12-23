@@ -303,7 +303,8 @@ extension GameStore {
         let tier = FollowerTier.tier(s.followers)
         // A running series brings sponsors more often (docs/32-short-form-video.md).
         let sponsorChance = 0.12 * (data.shorts.series.isEmpty ? 1 : Balance.seriesSponsorFactor)
-        if tier >= 1, s.offers.count < 3, hot < Balance.calloutSponsorBlockHeat, Double.random(in: 0..<1) < sponsorChance,
+        // A pitch that waits holds a place in the inbox.
+        if tier >= 1, s.offers.count + sponsorPitches.count < Balance.sponsorOfferLimit, hot < Balance.calloutSponsorBlockHeat, Double.random(in: 0..<1) < sponsorChance,
            let sponsor = candidates.randomElement() {
             let offer = makeSponsorOffer(sponsor)
             s.offers.append(offer)
@@ -311,6 +312,7 @@ extension GameStore {
         }
         data.social = s
         for offer in missed { noteSponsorDeadlineMissed(offer) }
+        lines += answerSponsorPitches()
         if let line = sponsorFreeProduct() { lines.append(line) }
         return lines
     }

@@ -81,9 +81,37 @@ A quick paid post costs 0.02 more than a video.
 - With no post up, the unused product goes back.
 - With no post up, product that you used with no video has the same penalty as a company that finds out.
 
+## The directory
+
+The social hub opens "Sponsor directory".
+
+- The list groups the companies by category. Each row shows the follower requirement, your standing, and a deal, an offer, or a pitch.
+- The detail page shows what the company sends, the viewer reviews, your history, and the pitch.
+- The screens show no character and no chance number.
+
+## The pitch
+
+- A pitch asks for cash, product, or both. A company that sends no goods takes only a cash pitch.
+- A pitch is free. You can send one pitch each day.
+- The answer comes in 1 to 3 days, at End Day. A yes is an offer in the inbox. A no has a reason.
+- A refusal blocks the company for 14 days. It sends no offer and takes no pitch.
+- A pitch that waits holds one of the 3 places in the inbox.
+- You cannot pitch below 1,000 followers, below the requirement of the company, or at callout heat 60.
+- You cannot pitch a company that has an offer or a deal with you, or a standing of -0.5 or less.
+
+The chance of a yes starts at 0.25. It is between 0.05 and 0.9. The character of the company has no part in it.
+
+| Part | Change |
+|---|---|
+| Each follower requirement above the first, up to 2 | +0.2 |
+| Authenticity | +0.5 for each 1.0 above 0.5 |
+| A running series | +0.1 |
+| Standing | +0.3 for each 1.0 |
+
+The screen shows "Good chance" at 0.6 or more, "Fair chance" at 0.35 or more, and "Long shot" below that.
+
 ## Not built yet
 
-- The sponsor directory and the pitch.
 - Episode giveaways.
 
-Code: `Model/Sponsors.swift`, `Social/SponsorViews.swift`.
+Code: `Model/Sponsors.swift`, `Social/SponsorViews.swift`, `Social/SponsorDirectoryView.swift`.

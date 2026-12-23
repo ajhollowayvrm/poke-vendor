@@ -186,7 +186,7 @@ enum UIFixtures {
         case "keep": break
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, deliveryebike, offer, inboxrows, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock, floorrunner, floorrunnerbuy, floorrunnerreport, floorrunnerday, sponsors, sponsordeal.
+        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, deliveryebike, offer, inboxrows, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock, floorrunner, floorrunnerbuy, floorrunnerreport, floorrunnerday, sponsors, sponsorpitch, sponsordeal.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -310,6 +310,16 @@ enum UIFixtures {
                 var book = SponsorBook()
                 book.packs = [SponsorPacks(sponsorID: "pocketmystery", offerID: store.data.social.offers[0].id, tier: .modern,
                                            total: 5, left: 3, arrivalDay: today)]
+                store.data.social.sponsorBook = book
+            case "sponsorpitch":
+                // Room in the inbox, a pitch that waits, standing, and a history. It runs after `sponsors`.
+                store.data.social.offers.removeAll { !$0.accepted }
+                var book = store.sponsorBook
+                book.standing = ["boosterbarn": 0.2, "sleeveco": 0.5, "mintmailers": -0.2]
+                book.pitches = [SponsorPitch(sponsorID: "slabstandard", ask: .cash, day: today - 1, answerDay: today + 1)]
+                book.blockedUntil = ["ripcitycards": today + 9]
+                book.notes = ["You completed a deal.", "You asked for product.", "They said no. They want a larger audience."]
+                    .map { SponsorNote(sponsorID: "casecrackersupply", day: today, text: $0) }
                 store.data.social.sponsorBook = book
             case "sponsordeal":
                 store.data.social.offers = [SponsorOffer(brand: "SleeveCo", pay: 180, posts: 2, days: 6, dayOffered: today,
@@ -599,6 +609,8 @@ enum UIFixtures {
         case "buy": return [.buy]
         case "buyLocal": return [.buyLocal]
         case "social": return [.social]
+        case "sponsors": return [.social, .sponsors]
+        case "sponsor": return [.social, .sponsors, .sponsor(arg)]
         case "store": return [.buy, .store(Storefront.allCases.first { String(describing: $0).lowercased().hasPrefix(arg) } ?? .amazon)]
         case "shop": return [.shop(LocalStore.allCases.first { String(describing: $0) == arg } ?? .castle)]
         case "freecard", "keptcard", "keptlist":

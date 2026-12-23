@@ -64,6 +64,9 @@ enum AppRoute: Hashable {
     case bank
     /// The player's market calls (Social/MarketCallsView.swift).
     case marketCalls
+    /// The sponsor directory, and one company of it (Social/SponsorDirectoryView.swift).
+    case sponsors
+    case sponsor(String)
 }
 
 /// The store run cover. The run itself is in the save (`GameData.activeStoreRun`).
@@ -360,6 +363,8 @@ private func destination(_ route: AppRoute) -> some View {
         case .shipQueue: ShipQueueView()
         case .callouts: CalloutsView()
         case .marketCalls: MarketCallsView()
+        case .sponsors: SponsorDirectoryView()
+        case .sponsor(let id): SponsorDetailView(id: id)
         case .auctions: AuctionsView()
         case .storage: StorageView()
         case .backRoom: BackRoomView()
