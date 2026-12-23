@@ -75,12 +75,6 @@ struct StreamView: View {
             RipView(session: rip, store: store, allowedModes: [.normal, .fast],
                     onHits: { hits, line in session.ripDone(hits: hits, ripShipLine: line) }) { self.rip = nil }
         }
-        #if DEBUG
-        .task {
-            // Walker aid: `-uiinnerrip` opens this screen's own rip cover with one test pack.
-            if let r = UIFixtures.innerRip(store) { try? await Task.sleep(for: .seconds(1.5)); rip = r }
-        }
-        #endif
         .confirmationDialog("End the stream?", isPresented: $confirmEnd, titleVisibility: .visible) {
             Button("End stream", role: .destructive) { session.end() }
             Button("Cancel") {}

@@ -203,7 +203,6 @@ struct MarketingView: View {
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle("Marketing")
         .navigationBarTitleDisplayMode(.inline)
-        .walkerMarker("route:marketing")
     }
 }
 

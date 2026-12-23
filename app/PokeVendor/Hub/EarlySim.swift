@@ -11,8 +11,6 @@ struct EarlySim {
         var out: [String] = []
         // The cost of living (docs/53-cost-of-living.md): a year on the starting job with no trading, by bus and with a
         // beater. The line gives the cash left each month, on average, and the cash at the end.
-        GameStore.noLifeBills = false
-        GameStore.noCarBreakdowns = false
         for tier in [nil, CarTier.beater] as [CarTier?] {
             var left = 0.0, end = 0.0, over = 0
             let runs = 10

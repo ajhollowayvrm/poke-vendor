@@ -211,4 +211,4 @@ A gouge is the act `priceGouge`. The player commits it by posting hot in-print s
 
 ## Balance tool
 
-The debug menu has a demo setup: a Known player with a social account, acts that come out, a false callout, and a record. `-test` checks the callout rules.
+The debug menu has a demo setup: a Known player with a social account, acts that come out, a false callout, and a record.

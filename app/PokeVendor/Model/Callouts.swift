@@ -1201,13 +1201,5 @@ extension GameStore {
         startCallout(type, truth: truth, receipts: receipts, heat: heat, accuser: accuser, text: "Test callout.", refund: refund)
         return data.callouts.open.count > before ? data.callouts.open.last?.id : nil
     }
-
-    /// Test tool: ends one callout now, with its current peak.
-    func testSettle(_ id: UUID) {
-        guard let c = callout(id) else { return }
-        data.callouts.open.removeAll { $0.id == id }
-        let line = settle(c)
-        if !line.isEmpty { log(line) }
-    }
 }
 #endif

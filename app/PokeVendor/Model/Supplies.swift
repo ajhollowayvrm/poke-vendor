@@ -445,11 +445,6 @@ extension GameStore {
         return todo.count
     }
 
-    /// The raw cards in `ids` that have no sleeve and no holder.
-    func unsleevedCount(_ ids: Set<UUID>) -> Int {
-        data.raw.reduce(0) { $0 + (ids.contains($1.id) && !$1.isProtected && Self.canProtect($1) ? 1 : 0) }
-    }
-
     // MARK: - Holders (docs/56-card-protection.md)
 
     /// The player has the card in hand: at home, listed, in the store, on hold, or in the grading box.

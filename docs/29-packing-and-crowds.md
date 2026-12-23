@@ -370,15 +370,6 @@ and the local shows. One record is simple, and the player can read it.
 save loads with no stale records and no last load. The first table
 starts with the dearest items that fit.
 
-**What do the tests check?** The game tests (`-test`, see
-[07-platform-and-scope.md](07-platform-and-scope.md)) play a booked
-show, the store counter, and the meets. For each visit, they check:
-
-- The default load does not overfill a bin.
-- Every item that leaves the stock during a visit was in the load.
-
-Run `-test` after a change to this system.
-
 ## Not in this change
 
 | Idea | Why not now |

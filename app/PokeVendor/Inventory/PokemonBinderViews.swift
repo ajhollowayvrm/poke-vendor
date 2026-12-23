@@ -99,8 +99,6 @@ struct PokemonBinderView: View {
     @State private var confirmAddAll = false
     @State private var confirmStop = false
 
-    private var walkerRoute: String { if case .theme = ref { "route:themeBinder" } else { "route:pokemonBinder" } }
-
     private var rulesText: String {
         switch ref {
         case .pokemon(let dex):
@@ -170,7 +168,6 @@ struct PokemonBinderView: View {
             .background(Theme.background.ignoresSafeArea())
             .navigationTitle("Master set")
             .navigationBarTitleDisplayMode(.inline)
-            .walkerMarker(walkerRoute)
             .task(id: "\(store.binderRulesKey(ref))") {
                 let ref = ref
                 let rules = store.pokemonRules(ref)

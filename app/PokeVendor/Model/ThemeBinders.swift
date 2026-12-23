@@ -25,7 +25,7 @@ enum BinderTheme: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The sets that can hold a print of the theme, oldest first. A test reads every set file and checks this list.
+    /// The sets that can hold a print of the theme, oldest first.
     var sets: [String] {
         switch self {
         case .tagTeam: ["team-up", "unbroken-bonds", "hidden-fates", "unified-minds", "cosmic-eclipse", "30th-celebration"]

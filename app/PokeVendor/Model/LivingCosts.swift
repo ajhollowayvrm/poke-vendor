@@ -127,9 +127,6 @@ extension GameStore {
                 lines.append(sendToCollections(creditor: bill.creditor, balance: bill.amount, accrued: 0, category: bill.category))
             }
         }
-        #if DEBUG
-        if GameStore.noLifeBills { return lines }
-        #endif
         if Double.random(in: 0..<1) < Balance.medicalBillChance {
             let reasons = ["An urgent care visit", "A clinic visit and lab tests", "An ER visit", "A dentist visit"]
             let amount = cents(Double.random(in: Balance.medicalBillAmount))
@@ -166,10 +163,6 @@ extension GameStore {
         return "Your landlord sent a notice: rent goes from \(money(rentNow)) to \(money(next)) on January 1."
     }
 
-    #if DEBUG
-    /// Test tool: no random life bills, so a test that checks exact cash across End Day is stable.
-    nonisolated(unsafe) static var noLifeBills = false
-    #endif
 }
 
 private func cents(_ value: Double) -> Double { (value * 100).rounded() / 100 }

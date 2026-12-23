@@ -128,7 +128,6 @@ struct SetPollView: View {
         .sheet(isPresented: $setup) { PollSetupSheet() }
         .sheet(item: $move) { MoveSheet(request: $0) }
         .sheet(item: $split) { CaseSplitSheet(caseID: $0.id) }
-        .walkerMarker("route:setPoll")
     }
 
     @ViewBuilder private func askRow(_ ask: ProductAsk) -> some View {
@@ -249,6 +248,5 @@ struct PollSetupSheet: View {
             }
         }
         .presentationDetents([.large])
-        .walkerMarker("sheet:pollSetup")
     }
 }

@@ -1,8 +1,7 @@
 import SwiftUI
 
 #if DEBUG
-/// A sheet that a UI test opens with no taps (`-uisheet <name>`). The walker also opens the same sheets by taps where
-/// it can. See tools/ui-walk and docs/ui-screens.md.
+/// A sheet that a launch argument opens with no taps (`-uisheet <name>`).
 enum DebugSheet: String, Identifiable {
     case sell, grade, lot, caseOpen, lookInside, consignAuction, consignMany, counter, addWant, stockShelves, placeMachine, restock
     case carBuy, bid, rentalStock, startSeries, pokedex, pokemonSet, coolKeep, newPost, streamSetup, promoInfo
@@ -13,7 +12,7 @@ enum DebugSheet: String, Identifiable {
     var id: String { rawValue }
 }
 
-/// A full-screen cover that a UI test opens with no taps (`-uicover <name>`).
+/// A full-screen cover that a launch argument opens with no taps (`-uicover <name>`).
 enum DebugCover: String, Identifiable {
     case wheelSpin, gameOver, madeIt
     /// Ball reverse holos side by side, to check the foil (Rip/CardFinish.swift, Rip/Effects.metal).
@@ -21,7 +20,7 @@ enum DebugCover: String, Identifiable {
     var id: String { rawValue }
 }
 
-/// DEBUG-only fixtures for the UI walker. Each one puts the game in a known state. None of this code is in a release build.
+/// DEBUG-only fixtures for screenshots. Each one puts the game in a known state. None of this code is in a release build.
 @MainActor
 enum UIFixtures {
     /// The state of the last `-uifx` run. A sheet or a cover reads its inputs from here.
@@ -177,13 +176,13 @@ enum UIFixtures {
 
     static func apply(_ args: [String], store: GameStore, nav: AppNav) {
         guard let i = args.firstIndex(of: "-uifx"), i + 1 < args.count else { return }
-        // Each walker row starts on the default Inventory place. A launch argument (`-inventoryPlace Store`) still wins.
+        // Each fixture run starts on the default Inventory place. A launch argument (`-inventoryPlace Store`) still wins.
         UserDefaults.standard.removeObject(forKey: "inventoryPlace")
         switch args[i + 1] {
         case "store": storeSave(store)
         case "series": seriesSave(store)
         case "themes": themesSave(store)
-        // `-uifx keep`: the save on the device as it is, to walk a real save (a bug report from a play save).
+        // `-uifx keep`: the save on the device as it is, to look at a real save (a bug report from a play save).
         case "keep": break
         default: rich(store)
         }
@@ -608,14 +607,6 @@ enum UIFixtures {
 
     static func prepare(_ sheet: DebugSheet, store: GameStore) {}
 
-    /// `-uiinnerrip`: a store run, a show, or a stream opens its own rip cover with one test pack.
-    static func innerRip(_ store: GameStore) -> RipSession? {
-        guard ProcessInfo.processInfo.arguments.contains("-uiinnerrip") else { return nil }
-        store.addTestPack()
-        guard let pack = store.data.sealed.last else { return nil }
-        return RipSession(items: [pack])
-    }
-
     /// The path for a route name. A name with a colon carries an argument, for example `inventory:raw`.
     static func route(_ name: String, store: GameStore) -> [AppRoute] {
         let parts = name.split(separator: ":", maxSplits: 1).map(String.init)
@@ -713,7 +704,7 @@ enum UIFixtures {
 extension UIFixtures {
     /// The sheet for a name. A sheet that needs a thing the fixture does not have shows nothing.
     @ViewBuilder static func sheetView(_ sheet: DebugSheet, store: GameStore) -> some View {
-        sheetContent(sheet, store: store).walkerMarker("sheet:\(sheet.rawValue)")
+        sheetContent(sheet, store: store)
     }
 
     @ViewBuilder private static func sheetContent(_ sheet: DebugSheet, store: GameStore) -> some View {
@@ -799,7 +790,7 @@ extension UIFixtures {
     }
 
     @ViewBuilder static func coverView(_ cover: DebugCover, store: GameStore, nav: AppNav) -> some View {
-        coverContent(cover, store: store, nav: nav).walkerMarker("cover:\(cover.rawValue)")
+        coverContent(cover, store: store, nav: nav)
     }
 
     @ViewBuilder private static func coverContent(_ cover: DebugCover, store: GameStore, nav: AppNav) -> some View {

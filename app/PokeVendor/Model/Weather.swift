@@ -79,10 +79,6 @@ extension GameStore {
     /// The weather of a day. The run seed and the day set it, so the forecast and the day agree. In December, January,
     /// and February, snow takes the place of some rain.
     func weather(day: Int) -> Weather {
-        #if DEBUG
-        if let forced = GameStore.forcedWeather { return forced }
-        if GameStore.noWeather { return .clear }
-        #endif
         var rng = SeededRandom(seed: data.marketSeed &+ UInt64(max(0, day)) &* 7_919 &+ 31)
         _ = rng.next()
         let roll = Double(rng.next())
@@ -148,13 +144,6 @@ extension GameStore {
         }
         return (factor, line)
     }
-
-    #if DEBUG
-    /// Test tool: every day is clear. The checks of drive times and visitor counts need it.
-    nonisolated(unsafe) static var noWeather = false
-    /// Test tool: the weather of a day, over the seed.
-    nonisolated(unsafe) static var forcedWeather: Weather?
-    #endif
 
     /// An outdoor event closes in a storm.
     func stormBlock(day: Int? = nil) -> String? {

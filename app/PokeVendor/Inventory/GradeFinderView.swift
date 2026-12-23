@@ -78,7 +78,6 @@ struct GradeFinderView: View {
         .onChange(of: minTen) { _, _ in note = nil }
         .navigationTitle("Grading finder")
         .navigationBarTitleDisplayMode(.inline)
-        .walkerMarker("route:gradeFinder")
     }
 
     /// The bulk actions of select mode: select all, and add to the grading box.

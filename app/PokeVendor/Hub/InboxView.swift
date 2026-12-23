@@ -36,7 +36,6 @@ struct InboxView: View {
         .navigationTitle("Inbox")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { for m in store.openMessages { store.markRead(m.id) } }
-        .walkerMarker("route:inbox")
     }
 
     @ViewBuilder private func sectionView(_ section: InboxItem.Section, _ rows: [InboxItem]) -> some View {

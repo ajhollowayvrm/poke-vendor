@@ -67,10 +67,6 @@ extension Balance {
 
 @MainActor
 extension GameStore {
-    #if DEBUG
-    /// Test tool: replaces the hot fill rate.
-    static var forceHotFill: Double?
-    #endif
 
     var ladderTier: LadderTier {
         guard hasStoreAccount else { return .store }

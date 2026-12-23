@@ -760,10 +760,6 @@ extension GameStore {
     #if DEBUG
     // MARK: - Test tools
 
-    func testSetCreditScore(_ score: Int) {
-        data.debt.score = score
-        save()
-    }
     #endif
 }
 

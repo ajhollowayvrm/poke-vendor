@@ -129,10 +129,6 @@ struct RipView: View {
     @State private var trembleAt: Date?
 
     var body: some View {
-        ripBody.walkerMarker("rip:\(model.phase)\(showSummary ? ":summary" : "")")
-    }
-
-    private var ripBody: some View {
         GeometryReader { geo in
             let layout = TableLayout(size: geo.size, top: topBarHeight, bottom: panelHeight)
             ZStack {

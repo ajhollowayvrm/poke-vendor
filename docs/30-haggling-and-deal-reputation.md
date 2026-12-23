@@ -276,11 +276,6 @@ its own rule (−30). A scam does not also make a story.
 **What happens to old saves?** The new fields have defaults: no stories
 in the queue, and no reputation from deals today.
 
-**What do the tests check?** The game tests (`-test`, see
-[07-platform-and-scope.md](07-platform-and-scope.md)) play deals at a
-show, the store counter, and the meets for 14 days. They check that
-each story in the queue comes out on its day.
-
 ## Not in this change
 
 | Idea | Why not now |

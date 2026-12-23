@@ -408,12 +408,6 @@ extension GameStore {
         return lines
     }
 
-    #if DEBUG
-    /// Test tool: sets the card's day of the next statement.
-    func testSetCardStatementDay(_ day: Int) {
-        data.debt.card?.nextStatementDay = day
-    }
-    #endif
 }
 
 @MainActor

@@ -5,7 +5,7 @@ import Foundation
 /// A rare special pack, for example a god pack, replaces the slot map (SPECIAL_PACKS).
 struct PackBuilder {
     let cardSet: SetData
-    /// A special pack kind to build every time, for tests.
+    /// A special pack kind to build every time, for the debug aids.
     var forced: String?
     /// The print batch of the product. Nil: each card gets a random batch.
     var batch: PrintBatch?

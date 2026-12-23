@@ -112,7 +112,6 @@ struct MoveSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
-        .walkerMarker("sheet:move")
         .onAppear {
             // One open choice: pick it, so one tap on the button moves.
             let open = store.moveChoices(store.movableIDs(chosen)).filter { $0.block == nil }

@@ -19,13 +19,6 @@ enum OwnerFilter: String, CaseIterable, Hashable {
 }
 
 extension OwnedCard {
-    /// A raw card at a grader is away, not in Raw.
-    var isAtGrader: Bool {
-        switch status {
-        case .atGrader, .heldAtGrader: true
-        default: false
-        }
-    }
 }
 
 enum SortOrder: String, CaseIterable {

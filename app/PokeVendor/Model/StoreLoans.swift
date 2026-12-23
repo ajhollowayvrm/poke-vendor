@@ -52,18 +52,6 @@ extension GameStore {
         if count > 0 { log("\(count) item\(count == 1 ? "" : "s") went back to \(data.cardStore?.name ?? "the store").") }
         return count
     }
-
-    /// True for an item on the store side: on the shelf, in the back room, or out at a visit.
-    func onStoreSide(_ status: ItemStatus?, fromStore: Bool?) -> Bool { Self.isInStore(status) || fromStore == true }
-
-    /// The move action: personal items go to the store, store items come back to the player.
-    func moveBetweenInventories(_ ids: Set<UUID>) {
-        let allStore = !ids.isEmpty && ids.allSatisfy { id in
-            if let c = card(id) { return Self.isInStore(c.status) }
-            return data.sealed.first { $0.id == id }.map { Self.isInStore($0.status) } ?? false
-        }
-        if allStore { takeBackFromStore(ids) } else { stockStore(ids) }
-    }
 }
 
 @MainActor

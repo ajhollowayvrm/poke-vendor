@@ -108,6 +108,5 @@ struct EpisodeGiveawaySheet: View {
                 .pinnedFooter()
             }
         }
-        .walkerMarker("sheet:episodeGiveaway")
     }
 }

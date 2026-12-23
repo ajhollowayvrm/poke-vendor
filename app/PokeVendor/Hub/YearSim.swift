@@ -14,8 +14,6 @@ struct YearSim {
     enum Strategy: String, CaseIterable { case job, hunt, flip, both }
 
     func run() {
-        GameStore.noLifeBills = false
-        GameStore.noCarBreakdowns = false
         var out: [String] = []
         let runs = 6
         for strategy in Strategy.allCases {

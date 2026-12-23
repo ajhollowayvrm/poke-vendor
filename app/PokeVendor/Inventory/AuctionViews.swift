@@ -230,6 +230,5 @@ struct AuctionConsignManySheet: View {
             }
         }
         .presentationDetents([.large])
-        .walkerMarker("sheet:consignMany")
     }
 }

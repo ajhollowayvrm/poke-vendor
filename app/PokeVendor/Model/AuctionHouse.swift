@@ -189,12 +189,12 @@ extension GameStore {
         return nil
     }
 
-    /// Sends a sealed item to an auction house. `ignoreGate` is for the tests only.
+    /// Sends a sealed item to an auction house.
     @discardableResult
-    func consignSealedToAuction(_ id: UUID, house: AuctionHouse, reserveShare: Double?, ignoreGate: Bool = false) -> Bool {
+    func consignSealedToAuction(_ id: UUID, house: AuctionHouse, reserveShare: Double?) -> Bool {
         guard let i = data.sealed.firstIndex(where: { $0.id == id }) else { return false }
         let item = data.sealed[i]
-        if !ignoreGate, auctionBlock(house, sealed: item) != nil { return false }
+        if auctionBlock(house, sealed: item) != nil { return false }
         guard item.status.isSellable, canAfford(Balance.auctionShipping) else { return false }
         let market = seenRealPrice(of: item)
         let consignment = AuctionConsignment(house: house, consignDay: data.day, auctionDay: nextAuctionDay(house, after: data.day),
@@ -265,12 +265,12 @@ extension GameStore {
         return ("Your \(item.name) sold at \(a.house.rawValue) for \(money(hammer)). After the \(Int((a.sellerFee * 100).rounded()))% seller fee, \(money(net)) comes on day \(day + Balance.auctionPayoutDays + 1).", true)
     }
 
-    /// Sends a slab to an auction house. `ignoreGate` is for the tests only.
+    /// Sends a slab to an auction house.
     @discardableResult
-    func consignToAuction(_ id: UUID, house: AuctionHouse, reserveShare: Double?, ignoreGate: Bool = false) -> Bool {
+    func consignToAuction(_ id: UUID, house: AuctionHouse, reserveShare: Double?) -> Bool {
         guard let i = data.slabs.firstIndex(where: { $0.id == id }) else { return false }
         let card = data.slabs[i]
-        if !ignoreGate, auctionBlock(house, card: card) != nil { return false }
+        if auctionBlock(house, card: card) != nil { return false }
         guard card.grade != nil, card.status.isSellable, canAfford(Balance.auctionShipping) else { return false }
         let market = card.seenRealPrice
         let consignment = AuctionConsignment(house: house, consignDay: data.day, auctionDay: nextAuctionDay(house, after: data.day),

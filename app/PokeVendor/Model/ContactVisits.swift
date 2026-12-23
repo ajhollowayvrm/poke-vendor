@@ -20,9 +20,9 @@ extension GameStore {
     }
 
     /// A contact who comes by sometimes brings a friend: a new person who starts with the bringer's level bonus. Returns
-    /// the friend, who is a contact from now on, or nil. `roll` is for tests.
-    func bringFriend(of id: String, roll: Double = Double.random(in: 0..<1)) -> Contact? {
-        guard let b = contact(id), visitChance(b) != nil, roll < Balance.friendChance,
+    /// the friend, who is a contact from now on, or nil.
+    func bringFriend(of id: String) -> Contact? {
+        guard let b = contact(id), visitChance(b) != nil, Double.random(in: 0..<1) < Balance.friendChance,
               data.contacts.count < Balance.maxContacts,
               b.lastFriendDay.map({ data.day - $0 >= Balance.friendGapDays }) ?? true else { return nil }
         let kind: ContactKind = [.collector, .collector, .trader, .buyer].randomElement() ?? .collector

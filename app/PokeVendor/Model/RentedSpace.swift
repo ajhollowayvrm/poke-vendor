@@ -82,14 +82,6 @@ struct RentedItem: Codable, Hashable {
     let since: Int
 }
 
-#if DEBUG
-extension GameStore {
-    /// Tests only: forces the sale roll and the theft roll of each rented item.
-    static var forceRentalSale: Bool?
-    static var forceRentalTheft: Bool?
-}
-#endif
-
 @MainActor
 extension GameStore {
     func rental(_ spot: RentSpot) -> Rental? { data.rentals.first { $0.spot == spot } }
@@ -277,12 +269,8 @@ extension GameStore {
         // Each sale or theft. Returns true when the item left.
         func roll(name: String, spot: RentSpot, price: Double, market: Double, sealed: Bool, paid: Double?, id: UUID,
                   fake: FakeTier?, known: Bool) -> Bool {
-            var stolen = Double.random(in: 0..<1) < rentalTheftChance(spot)
-            var sells = Double.random(in: 0..<1) < rentalSaleChance(spot: spot, price: price, market: market, weekday: weekday, sealed: sealed)
-            #if DEBUG
-            stolen = GameStore.forceRentalTheft ?? stolen
-            sells = GameStore.forceRentalSale ?? sells
-            #endif
+            let stolen = Double.random(in: 0..<1) < rentalTheftChance(spot)
+            let sells = Double.random(in: 0..<1) < rentalSaleChance(spot: spot, price: price, market: market, weekday: weekday, sealed: sealed)
             if stolen {
                 lines.append("Someone stole your \(name) from \(spot.name).")
                 return true

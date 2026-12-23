@@ -49,7 +49,7 @@ struct CallSim {
         for tier in [0, 1_200] {
             bestSum = 0; anySum = 0; kinds = 0
             for kind in DailySceneKind.allCases {
-                GameTests.sceneState(store)
+                Self.sceneState(store)
                 store.data.reputation = tier
                 if kind == .interview { store.data.reputation = 1_200 }
                 let start = store.data
@@ -77,6 +77,27 @@ struct CallSim {
         }
         out.append("TEST OK: scenesim")
         try? out.joined(separator: "\n").write(to: URL.documentsDirectory.appending(path: "test-result.txt"), atomically: true, encoding: .utf8)
+    }
+}
+
+extension CallSim {
+    /// A full save for the daily scene and event aids.
+    static func sceneState(_ store: GameStore) {
+        store.startRun()
+        store.addTestCash(5_000)
+        store.data.reputation = 1_200
+        store.testFollowers(1_200)
+        if !store.hasAccount { store.createAccount("scenes") }
+        store.post(.hotTake, subject: nil, value: 0)
+        let prints = SetLibrary.set("prismatic-evolutions").prints
+        for p in prints.filter({ (4...60).contains($0.market ?? 0) }).prefix(14) { store.addTestCard(p) }
+        if let p = prints.first(where: { (60...200).contains($0.gradedPrice("psa9") ?? 0) }) { _ = store.addTestSlab(p, grade: SlabGrade(company: .psa, grade: 9)) }
+        store.data.bulk.append(BulkGroup(ripID: UUID(), setSlug: "prismatic-evolutions", date: .now, cards: Array(prints.filter { ($0.market ?? 9) < 0.6 }.prefix(60))))
+    }
+
+    static func anyScene(_ kind: DailySceneKind, _ store: GameStore) -> DailyScene? {
+        for _ in 0..<30 { if let scene = store.makeDailyScene(kind) { return scene } }
+        return nil
     }
 }
 #endif

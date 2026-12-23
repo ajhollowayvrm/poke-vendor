@@ -415,15 +415,6 @@ enum PriceCycle {
     /// The walk on its first day: 0, the real price.
     private static func start(_ key: UInt64, tier: StepTier) -> Double { 0 }
 
-    /// A walk summed from the origin with no cache, for the tests.
-    static func walkCold(_ key: UInt64, tier: StepTier, day: Int) -> Double {
-        let keep = pow(0.5, 1 / Balance.stepHalfLife)
-        var value = start(key, tier: tier)
-        guard day > Balance.stepOrigin else { return value }
-        for d in (Balance.stepOrigin + 1)...day { value = keep * value + step(key, day: d, tier: tier) }
-        return value
-    }
-
     /// A card's growth by era: a card of $25 or more gains value each year that its set is out of print.
     static func ageGrowth(_ key: UInt64, slug: String?, base: Double, day: Int) -> Double {
         guard base >= Balance.cardGrowthMin, let slug, let era = SetLibrary.info(slug)?.era else { return 1 }

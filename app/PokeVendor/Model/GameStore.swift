@@ -1093,28 +1093,7 @@ final class GameStore {
         save()
     }
 
-    /// Tries to start a Pokémon challenge and keeps no binder, for tests.
-    func testStartPokemonChallengeOnly(_ dex: Int, rules: ChallengeRules) { startPokemonMasterSet(dex, rules: rules) }
-
-    /// A Pokémon master set challenge on a fresh binder with the same rules, for tests.
-    func testStartPokemonSet(_ dex: Int, rules: ChallengeRules) {
-        stopPokemonBinder(dex)
-        startPokemonBinder(dex, rules: rules)
-        startPokemonMasterSet(dex, rules: rules)
-    }
-
-    /// A card in the giveaway pile of the Pokédex challenge or the master set chase, for tests. Returns its ID.
-    func addTestPileCard(print: CardPrint) -> UUID {
-        var card = OwnedCard(print: print, setSlug: "151", acquired: .now, paid: nil, ripID: nil, acquiredDay: data.day)
-        card.status = .inGiveawayPile
-        data.raw.append(card)
-        if let i = data.shorts.series.firstIndex(where: { $0.format == .pokedex || $0.format == .masterSet }) {
-            data.shorts.series[i].pile = (data.shorts.series[i].pile ?? []) + [card.id]
-        }
-        return card.id
-    }
-
-    /// A slab for tests. Returns its ID.
+    /// A slab for the debug aids. Returns its ID.
     @discardableResult
     func addTestSlab(_ print: CardPrint, grade: SlabGrade, slug: String = "prismatic-evolutions", fake: FakeTier? = nil) -> UUID {
         var card = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, acquiredDay: data.day)

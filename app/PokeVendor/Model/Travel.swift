@@ -86,8 +86,6 @@ extension Balance {
     static let minutesPerMile = 2.2
     static let betterCarMinutesPerMile = 1.8
     static let minDriveMinutes = 5.0
-    /// The car's miles per gallon, and with the Better car.
-    static let carMPG = 24.0
     static let betterCarMPG = 32.0
     /// The real US average for regular gas: $3.642 a gallon, EIA weekly update, week of November 23, 2026. The daily
     /// walk keeps the price between the floor and the ceiling.

@@ -90,7 +90,7 @@ final class RipModel {
     /// Changes once for each special pack, when the player has seen two of its special hits.
     private(set) var specialMoment: UUID?
     private var specialSeen = 0
-    /// Tests only: the next pack is this special pack kind.
+    /// Debug aids: the next pack is this special pack kind.
     static var forcedSpecial: String?
     /// The rip modes this rip allows. A live stream allows Normal and Fast only (docs/18, Ripping on a live stream).
     var allowedModes: [RipMode] = RipMode.allCases {

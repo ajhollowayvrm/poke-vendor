@@ -56,7 +56,7 @@ struct DeliveryPlan: Hashable {
     let blocks: [ModeBlock]
 }
 
-/// The result of one delivery shift, for the screen and the tests.
+/// The result of one delivery shift, for the screen.
 struct DeliveryShift: Hashable {
     let hours: Double
     let drops: Int

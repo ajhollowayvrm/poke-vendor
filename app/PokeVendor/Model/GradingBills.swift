@@ -56,14 +56,6 @@ extension GameStore {
         card.gradeFee = nil
     }
 
-    /// The cards of an order that PSA holds.
-    func heldCards(_ billID: UUID) -> [OwnedCard] {
-        (data.slabs + data.raw).filter {
-            if case .heldAtGrader(_, let id) = $0.status { return id == billID }
-            return false
-        }
-    }
-
     /// Pays a held order. Its cards come back to Inventory. Returns false when the cash does not cover the bill.
     /// `from`: the account that pays, chosen under Bills. Nil: the grading account (the card on file).
     @discardableResult

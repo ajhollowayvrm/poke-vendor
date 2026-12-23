@@ -110,7 +110,7 @@ extension GameStore {
     }
 
     #if DEBUG
-    /// Tests only: the number of customers in the clerk's sales pass.
+    /// Screenshot fixtures: the number of customers in the clerk's sales pass.
     static var forceStoreCustomers: Int?
     #endif
 }

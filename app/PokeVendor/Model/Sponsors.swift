@@ -212,10 +212,6 @@ extension Balance {
 
 @MainActor
 extension GameStore {
-    /// Tests set these to fix the two rolls.
-    static var forceSponsorFindsOut: Bool?
-    static var forceSponsorScandal: Bool?
-    static var forceSponsorPitch: Bool?
 
     var sponsorBook: SponsorBook { data.social.sponsorBook ?? SponsorBook() }
 
@@ -382,7 +378,7 @@ extension GameStore {
                 && (sponsorBook.standing[sponsor.id] ?? 0) > Balance.sponsorBadStanding
                 && data.social.followers >= sponsor.minFollowers
             let chance = sponsorPitchChance(sponsor)
-            if open, Self.forceSponsorPitch ?? (Double.random(in: 0..<1) < chance) {
+            if open, Double.random(in: 0..<1) < chance {
                 let offer = makeSponsorOffer(sponsor, ask: pitch.ask)
                 data.social.offers.append(offer)
                 noteSponsor(sponsor.id, "They said yes: \(sponsorOfferText(offer)).")
@@ -606,7 +602,7 @@ extension GameStore {
         var book = sponsorBook
         let held = heldGiftIDs
         let offers = Set(data.social.offers.map(\.id))
-        func found() -> Bool { Self.forceSponsorFindsOut ?? (Double.random(in: 0..<1) < Balance.sponsorFindOutChance) }
+        func found() -> Bool { Double.random(in: 0..<1) < Balance.sponsorFindOutChance }
         // One entry for each deal that the company found out about.
         var caught: [UUID: (sponsor: String, what: String)] = [:]
         var watched: [SponsorGift] = []
@@ -652,7 +648,7 @@ extension GameStore {
                 for act in quiet { retireHiddenAct(act.id) }
                 scandals.remove(at: i)
             } else if let first = quiet.first,
-                      Self.forceSponsorScandal ?? (Double.random(in: 0..<1) < Balance.sponsorScandalChance),
+                      Double.random(in: 0..<1) < Balance.sponsorScandalChance,
                       let k = data.hiddenActs.firstIndex(where: { $0.id == first.id }) {
                 let weight = min(3, quiet.reduce(0) { $0 + $1.weight })
                 for act in quiet.dropFirst() { retireHiddenAct(act.id) }

@@ -1440,12 +1440,6 @@ final class ShowSession {
         value >= 20 ? value.rounded() : (value * 4).rounded() / 4
     }
 
-    /// The most cash that someone can add: their limit, rounded down in the same steps as `round`. Rounding the limit
-    /// to the nearest step could go over it.
-    static func roundDown(_ value: Double) -> Double {
-        value >= 20 ? value.rounded(.down) : (value * 4).rounded(.down) / 4
-    }
-
     // MARK: Setup
 
     var stockItems: [ShowItem] {
@@ -1734,13 +1728,9 @@ final class ShowSession {
 
     /// The share of arrivals who come to sell or to trade, not to buy.
     private var nonBuyerShare: Double {
-        if let forced = testNonBuyerShare { return forced }
         let sellers = venue.sellerShare + 0.03 * Double(store.reputationTier)
         return min(1, sellers + (1 - sellers) * venue.crowd.tradeShare)
     }
-
-    /// Tests only: a fixed share of arrivals who do not come to buy.
-    var testNonBuyerShare: Double?
 
     /// The helper works the table: each arrival up to `end` that comes to buy gets served at the asking price, with no
     /// haggle. A seller or a trader waits for the player, up to 30 minutes (docs/20-card-shows.md, A helper at the table).
@@ -2942,9 +2932,6 @@ final class ShowSession {
     /// (Balance.registerShare) buy at the register. They count in the shift's sales.
     func ringRegister() {
         guard venue.kind == .store, opened, minute > registerMinute + 0.001 else { return }
-        #if DEBUG
-        if GameStore.registerOff { registerMinute = minute; return }
-        #endif
         let from = venue.open + registerMinute / 60, to = venue.open + min(minute, closeMinute) / 60
         registerMinute = minute
         let mean = store.expectedCustomers(day: store.day) * store.trafficShare(from: from, to: to) * Balance.registerShare
@@ -3125,33 +3112,19 @@ final class ShowSession {
     }
 
     #if DEBUG
-    /// Tests only: a fixed trade want.
-    func testWant(_ want: TradeWant?) { tradeWant = want }
 
-    /// Tests only: the arrival minutes of the rest of the day.
-    func testArrivals(_ times: [Double]) { arrivals = times }
-
-    /// Tests only: how many people will come to the table.
-    var testArrivalCount: Int { arrivals.count }
-
-    /// Tests only: puts this person at the table, even when the last visitor ended the session.
+    /// Screenshot fixtures: puts this person at the table, even when the last visitor ended the session.
     func testSeat(_ v: Visitor) {
-        // openTable can end the show when every random arrival leaves at once. A seated test visitor needs time left.
+        // openTable can end the show when every random arrival leaves at once. A seated fixture visitor needs time left.
         if isOver { minute = startMinute }
         phase = .table
         visitor = v
     }
 
-    /// Tests only: the contact of the vendor table that is open.
+    /// Screenshot fixtures: the contact of the vendor table that is open.
     var currentVendorContactID: String? { vendors.first { $0.id == openVendorID }?.contactID }
 
-    /// Tests only: the next visitor, with these regulars waiting.
-    func testVisitor(regulars ids: [String]) -> Visitor? {
-        regulars = ids
-        return makeVisitor()
-    }
-
-    /// Tests only: a buyer as `makeVisitor` builds one, with the regular's standing and the straight-buy roll.
+    /// Screenshot fixtures: a buyer as `makeVisitor` builds one, with the regular's standing and the straight-buy roll.
     func testBuyer(regular: String? = nil) -> Visitor? {
         guard var v = makeBuyer(regular: regular) else { return nil }
         if let regular { personalize(&v, regular) } else { strangerReputation(&v) }

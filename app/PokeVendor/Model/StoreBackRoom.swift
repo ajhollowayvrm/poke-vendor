@@ -115,38 +115,6 @@ extension GameStore {
         return plan
     }
 
-    /// Moves items into the back room from anywhere: without a day at the store, it makes the stop first. Returns the
-    /// number moved.
-    @discardableResult
-    func moveToBackRoomWithStop(_ ids: Set<UUID>) -> Int {
-        // No stop when nothing would move: the stop costs time.
-        guard hasBackRoom, backRoomMoveBlock(ids) == nil else { return 0 }
-        if !atStoreToday, !visitBackRoom() { return 0 }
-        return moveToBackRoom(ids)
-    }
-
-    /// Takes items home from the back room from anywhere: without a day at the store, it makes the stop first.
-    @discardableResult
-    func takeFromBackRoomWithStop(_ ids: Set<UUID>) -> Int {
-        guard hasBackRoom else { return 0 }
-        if !atStoreToday, !visitBackRoom() { return 0 }
-        return takeFromBackRoom(ids)
-    }
-
-    /// Why the selected items cannot move into the back room now, or nil.
-    func backRoomMoveBlock(_ ids: Set<UUID>) -> String? {
-        if !hasBackRoom { return "Your store needs a back room." }
-        if !atStoreToday, let block = backRoomVisitBlock { return block }
-        let movable = ids.filter { id in
-            if let c = card(id) { return movableToBackRoom(c.status) && !c.inCollection && c.onlineListing == nil }
-            if let s = sealedItem(id) { return movableToBackRoom(s.status) && !s.inCollection && s.onlineListing == nil }
-            return false
-        }
-        if movable.isEmpty { return "Only items at home with no status can go in." }
-        if backRoomPlan(ids).isEmpty { return "There is no room in the back room." }
-        return nil
-    }
-
     /// Takes the player's items from the back room home. It needs a day at the store. Returns the number taken.
     @discardableResult
     func takeFromBackRoom(_ ids: Set<UUID>) -> Int {

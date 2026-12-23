@@ -198,8 +198,6 @@ extension GameStore {
         save()
     }
 
-    func stopPokemonBinder(_ dex: Int) { stopBinder(.pokemon(dex)) }
-
     /// Why the card cannot go into the binder, or nil when it can.
     func binderBlock(_ card: OwnedCard, _ ref: BinderRef) -> String? {
         guard let fits = slotFits(ref) else { return "Start the \(binderName(ref)) first." }

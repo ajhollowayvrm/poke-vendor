@@ -272,7 +272,7 @@ extension GameStore {
 
     /// For each started set, how many cards "Add all" would add now: the free copies plus the bulk cards, one for each
     /// empty slot. One pass over the collection, for the list of sets. It counts what `masterSetSpares` and
-    /// `masterSetBulkSpares` would return, and the test `masterSetReady` checks that.
+    /// `masterSetBulkSpares` would return.
     func masterSetAddCounts() -> [String: Int] {
         let started = startedMasterSetSlugs
         guard !started.isEmpty else { return [:] }

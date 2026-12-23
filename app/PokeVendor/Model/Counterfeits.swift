@@ -134,13 +134,6 @@ extension Balance {
     static let fakeCaughtContactCost = 10
 }
 
-#if DEBUG
-extension GameStore {
-    /// Tests only: forces the public post of a sold fake.
-    static var forcePublicScam: Bool?
-}
-#endif
-
 /// The rolls for fakes. The rates come from `Balance`.
 enum Counterfeit {
     /// The chance that this item is a fake.
@@ -439,7 +432,7 @@ extension GameStore {
             }
             let publicChance = Balance.publicScamBase + Balance.publicScamTierStep * Double(reputationTier + followerTier)
             #if DEBUG
-            let goesPublic = GameStore.forcePublicScam ?? (Double.random(in: 0..<1) < publicChance)
+            let goesPublic = Double.random(in: 0..<1) < publicChance
             #else
             let goesPublic = Double.random(in: 0..<1) < publicChance
             #endif
@@ -462,28 +455,5 @@ extension GameStore {
 
     #if DEBUG
     // MARK: - Test tools
-
-    /// A fake card of this tier in Raw, worth a lot if it were real.
-    func addTestFake(_ tier: FakeTier) {
-        let vintage = Balance.vintageSets.first ?? "base-set"
-        let pool = SetLibrary.set(vintage).prints.filter { ($0.market ?? 0) >= 30 }
-        guard let print = pool.randomElement() ?? SetLibrary.set("prismatic-evolutions").prints.first(where: { ($0.market ?? 0) >= 30 }) else { return }
-        var card = OwnedCard(print: print, setSlug: pool.isEmpty ? "prismatic-evolutions" : vintage, acquired: .now, paid: 10, ripID: nil,
-                             condition: .played(print), acquiredDay: data.day)
-        card.fake = tier
-        data.raw.append(card)
-        save()
-    }
-
-    /// A resealed Elite Trainer Box in Sealed.
-    func addTestResealed() {
-        guard let product = SetLibrary.catalog.first(where: { $0.kind == "Elite Trainer Box" && $0.homeSlug == "prismatic-evolutions" })
-                ?? SetLibrary.catalog.first(where: { $0.kind == "Elite Trainer Box" }) else { return }
-        var item = SealedItem(setSlug: product.homeSlug, name: product.name, packs: product.packs, paid: product.market * 0.6,
-                              acquired: .now, source: "Test · resealed", productID: product.id, acquiredDay: data.day)
-        item.fake = .convincing
-        data.sealed.append(item)
-        save()
-    }
     #endif
 }

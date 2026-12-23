@@ -88,7 +88,6 @@ struct CaseSplitSheet: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
         }
         .presentationDetents([.medium, .large])
-        .walkerMarker("sheet:caseSplit")
     }
 
     private func splitRow(_ title: String, note: String, value: Binding<Int>, range: ClosedRange<Int>) -> some View {

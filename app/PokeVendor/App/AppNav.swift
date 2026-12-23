@@ -153,7 +153,7 @@ final class AppNav {
     var encounter: EncounterSession? { didSet { takeCoverZoom(opened: oldValue == nil && encounter != nil) } }
     var stream: StreamCover? { didSet { takeCoverZoom(opened: oldValue == nil && stream != nil) } }
     #if DEBUG
-    /// A sheet and a cover that the UI walker opens with no taps (Hub/UIFixtures.swift).
+    /// A sheet and a cover that a launch argument opens with no taps (Hub/UIFixtures.swift).
     var debugSheet: DebugSheet?
     var debugCover: DebugCover?
     #endif
@@ -376,5 +376,4 @@ private func destination(_ route: AppRoute) -> some View {
         case .bank: BankView()
         }
     }
-    .walkerMarker("route:\(String(describing: route).prefix { $0 != "(" })")
 }

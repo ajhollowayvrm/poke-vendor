@@ -492,17 +492,12 @@ extension GameStore {
 
     // MARK: - Palm the hit
 
-    #if DEBUG
-    /// Tests only: forces the palm roll.
-    static var forcePalmCaught: Bool?
-    #endif
-
     /// The player swapped a big hit off camera. The card stays with the player, and the buyer gets a bulk card in its
     /// place. The camera catches it half of the time. A catch settles at End Day. A miss is a secret that can come out later.
     func notePalm(orderID: UUID, ripID: UUID, print: CardPrint, value: Double) {
         guard let k = data.ripShip.orders.firstIndex(where: { $0.id == orderID }) else { return }
         #if DEBUG
-        let caught = GameStore.forcePalmCaught ?? (Double.random(in: 0..<1) < palmFoundChance)
+        let caught = Double.random(in: 0..<1) < palmFoundChance
         #else
         let caught = Double.random(in: 0..<1) < palmFoundChance
         #endif

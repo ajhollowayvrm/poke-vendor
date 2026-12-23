@@ -257,10 +257,7 @@ extension GameStore {
         let stock = handStock
         let ids = stock.cards.filter { !$0.pc }.map(\.id) + stock.sealed.filter { !$0.pc && !$0.isCase }.map(\.id)
         guard !ids.isEmpty else { return }
-        var chance = Balance.carBreakInChance * (hasUpgrade(.lockedCase) ? Balance.lockedCaseFactor : 1)
-        #if DEBUG
-        if GameStore.noCarBreakIn { chance = 0 }
-        #endif
+        let chance = Balance.carBreakInChance * (hasUpgrade(.lockedCase) ? Balance.lockedCaseFactor : 1)
         guard Double.random(in: 0..<1) < chance else { return }
         let bag = Set(ids.shuffled().prefix(Int.random(in: 1...Balance.bagMaxItems)))
         _ = lose(bag, event: "A thief broke into your car on the way to \(trip) and took your bag:")
@@ -280,13 +277,6 @@ extension GameStore {
 
     // MARK: - Store break-in
 
-    #if DEBUG
-    /// Test tool: replaces the chance of the night break-in.
-    static var forceBreakIn: Double?
-    /// Test tool: no car break-in on a drive. A test that checks an item after a drive sets it.
-    static var noCarBreakIn = false
-    #endif
-
     /// End Day: a night break-in at the own store. The chance grows with the sealed value inside. The thieves take the
     /// most valuable items, cases included. The player pays the door repair, and a consigner owed for a stolen card.
     func storeBreakInEndDay() -> [String] {
@@ -302,9 +292,6 @@ extension GameStore {
         let value = inStore.reduce(0) { $0 + realMarket(of: $1) }
         var chance = min(Balance.storeBreakInMax, Balance.storeBreakInBase * (1 + value / Balance.storeBreakInValueScale))
         if s.has(.cameras) { chance *= Balance.storeBreakInCameraFactor }
-        #if DEBUG
-        if let forced = Self.forceBreakIn { chance = forced }
-        #endif
         guard Double.random(in: 0..<1) < chance else { return [] }
         // Read into locals first: the removal and the payments below write `data`.
         let taken = inStore.sorted { realMarket(of: $0) > realMarket(of: $1) }
@@ -337,9 +324,6 @@ extension GameStore {
         let value = sealed.reduce(0) { $0 + realMarket(of: $1) } + slabs.reduce(0) { $0 + $1.realMarket }
         var chance = min(Balance.storeBreakInMax, Balance.storeBreakInBase * (1 + value / Balance.storeBreakInValueScale))
         if cameras { chance *= Balance.storeBreakInCameraFactor }
-        #if DEBUG
-        if let forced = Self.forceBreakIn { chance = forced }
-        #endif
         guard Double.random(in: 0..<1) < chance else { return [] }
         let pool: [(id: UUID, name: String, value: Double, claim: Double)] =
             sealed.map { ($0.id, $0.name, realMarket(of: $0), claimValue($0)) }
@@ -395,19 +379,10 @@ extension GameStore {
     /// (Model/StoreUpgrades.swift).
     private func backRoomDamage() -> String? {
         guard let s = data.cardStore, !s.has(.climateControl), data.raw.contains(where: { $0.status == .stockroom }) else { return nil }
-        #if DEBUG
-        let chance = Self.forceBackRoomDamage ?? Balance.homeDamageChance
-        #else
         let chance = Balance.homeDamageChance
-        #endif
         guard Double.random(in: 0..<1) < chance else { return nil }
         return waterDamage(place: "the back room of \(s.name)") { $0 == .stockroom }
     }
-
-    #if DEBUG
-    /// Test tool: replaces the chance of water damage in the back room.
-    static var forceBackRoomDamage: Double?
-    #endif
 
     /// Water damage to 1 to 3 raw cards whose status passes `where`. Returns the line, or nil when no card is hit.
     private func waterDamage(place: String, where here: (ItemStatus?) -> Bool) -> String? {

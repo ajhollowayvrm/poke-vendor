@@ -62,11 +62,6 @@ extension Contact {
 extension GameStore {
     var asks: [ContactAsk] { data.asks }
 
-    /// The open ask for a request, if the player already sent one.
-    func pendingAsk(for source: AskSource) -> ContactAsk? {
-        data.asks.first { $0.source == source && !$0.resolved }
-    }
-
     /// False when an ask for the request is open, or one already found the card. The player asks once for a find.
     func canAsk(_ source: AskSource) -> Bool {
         !data.asks.contains { $0.source == source && (!$0.resolved || $0.found) }

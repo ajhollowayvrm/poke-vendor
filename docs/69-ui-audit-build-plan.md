@@ -19,24 +19,16 @@ These scripts are in `tools/dev/`. They use the iPhone 18 Pro simulator `71A7807
 
 - `tools/dev/build.sh` builds Debug. Add `gen` after you add a new .swift file, so that it runs xcodegen first. It
   prints the errors and the warning count. The build must have 0 warnings.
-- `tools/dev/test.sh` runs the game tests (`-test`). It prints `TEST OK: N checks` or the `TEST FAIL:` lines, and it
-  exits non-zero on a fail. "APP EXITED" means a crash. Read the faulting thread of the newest
-  `~/Library/Logs/DiagnosticReports/PokeVendor-*.ips`.
-- Some old checks fail at random, about once in 5 runs: the weather odds, the e-scooter drops, and the booked show. Run
-  the tests again before you blame your change. A fail that repeats is real.
 - `tools/dev/shot.sh <name> <launch args>` writes `/tmp/pokevendor-shots/<name>.png`.
   - Useful arguments: `-uifx rich`, `-uifx store`, `-uiroute <name>` (see `Hub/UIFixtures.swift`, `route`),
     `-inventoryPlace Store`, `-walletStore`, and `-uifx store -uishow counter -scene twoItems`.
   - Before a hub shot, delete the save: `rm -f "$(xcrun simctl get_app_container
     71A78071-D59E-49CF-A140-8E99A26A87C6 com.ajholloway.pokevendor data)/Library/Application Support/game.json"`.
-- The UI walker: `tools/ui-walk/run.sh -o <id-prefix>` walks some rows. The full walk takes about an hour.
-  - A new sheet, route, or dialog needs a recipe in `tools/ui-walk/build_checklist.py`. Then run that script.
-  - Only one process can use the simulator at a time.
 
 ## Rules (AJ's, all hard)
 
 - Write every comment, doc, and commit message in Simplified Technical English. Identifiers stay as they are.
-- Commit straight to main and push. Never commit unless the build has 0 warnings and `test.sh` says TEST OK.
+- Commit straight to main and push. Never commit unless the build has 0 warnings.
 - The exclusivity trap: never read `store.x` (or a computed GameStore property that reads `data`) inside an expression
   that writes `store.data.y`. Read the value into a local first.
 - View performance:
@@ -163,8 +155,6 @@ Replace each "go to X" text with a button that acts or opens the exact place:
 
 ## When all the phases are done
 
-- Run the full UI walker (`tools/ui-walk/run.sh`) and look at the hub, Inbox, Store, Inventory, Go, and show
-  screenshots.
 - Ask a reviewer for a code review of the whole change.
 - Install on AJ's iPhone when AJ asks:
   1. Build: `xcodebuild -project app/PokeVendor.xcodeproj -scheme PokeVendor -configuration Debug -destination

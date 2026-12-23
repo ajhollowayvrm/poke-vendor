@@ -201,28 +201,14 @@ extension GameStore {
 
     // MARK: - The fill rate and Elite
 
-    #if DEBUG
-    /// Test tools: they replace the random rolls of the distributor.
-    static var forceFill: Double?
-    static var forceBackDoorNotice: Bool?
-    /// Test tool: no register sales, for a test that checks exact money at the counter.
-    static var registerOff = false
-    #endif
-
     /// The chance that one requested hot case arrives. The secondary wholesaler has no rep, so its rep term is 0.
     /// Reads `data.flipperPressure` (0.1 to 0.9).
     func hotFillRate(_ product: Product) -> Double {
-        #if DEBUG
-        if let forced = GameStore.forceFill { return forced }
-        #endif
         let pressure = data.flipperPressure
         let rep = hasStoreAccount ? Double(repPoints) / 100 : 0
         var fill = Balance.fillBase + Balance.fillPressureWeight * (1 - pressure) + Balance.fillRepWeight * rep
         let a = data.distributor
         if hasStoreAccount, a.pushProductID == product.id, a.pushWeek == data.day / 7 { fill += Balance.pushFillBonus }
-        #if DEBUG
-        if let forced = GameStore.forceHotFill { return forced }
-        #endif
         // Premier gets a better fill on hot product (Model/DistributionLadder.swift).
         if hasStoreAccount, ladderTier == .premier { fill += Balance.premierHotFill }
         return min(Balance.fillMax, max(0, fill))
@@ -310,7 +296,7 @@ extension GameStore {
                             note: "\(w.offShelf) of \(sold) hot units from the distributor went to resellers.")
         }
         #if DEBUG
-        let notice = GameStore.forceBackDoorNotice ?? (Double.random(in: 0..<1) < Balance.backDoorNoticeChance)
+        let notice = Double.random(in: 0..<1) < Balance.backDoorNoticeChance
         #else
         let notice = Double.random(in: 0..<1) < Balance.backDoorNoticeChance
         #endif
@@ -408,8 +394,5 @@ extension GameStore {
         data.distributor.approvedDay = data.day
         ensureRepContact()
     }
-
-    /// Test tool: runs the weekly back-door check now.
-    func testBackDoorCheck() -> [String] { backDoorCheck() }
     #endif
 }

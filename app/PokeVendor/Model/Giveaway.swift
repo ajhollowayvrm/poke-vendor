@@ -67,11 +67,6 @@ extension Balance {
 extension GameStore {
     var giveaway: SocialGiveaway? { data.social.giveaway }
 
-    nonisolated static func isInGiveaway(_ status: ItemStatus?) -> Bool {
-        if case .inGiveaway = status { return true }
-        return false
-    }
-
     /// The share of the gained followers that leave after the draw. A bigger prize brings more hunters.
     nonisolated static func hunterShare(prize: Double) -> Double {
         let steps = max(0, log10(max(prize, 1) / Balance.giveawayHunterPivot))

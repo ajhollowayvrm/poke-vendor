@@ -86,12 +86,6 @@ extension Balance {
 
 @MainActor
 extension GameStore {
-    #if DEBUG
-    /// Test tools: they replace the rolls of the plug.
-    static var forcePlugVanish: Bool?
-    static var forcePlugShort: Bool?
-    static var forcePlugSeize: Bool?
-    #endif
 
     var plugOpen: Bool { data.plug.unlockedDay != nil && data.plug.goneDay == nil }
 
@@ -180,7 +174,7 @@ extension GameStore {
             let o = orders[k]
             guard let product = SetLibrary.product(o.productID) else { continue }
             #if DEBUG
-            let vanish = GameStore.forcePlugVanish ?? (Double.random(in: 0..<1) < o.vanishChance)
+            let vanish = Double.random(in: 0..<1) < o.vanishChance
             #else
             let vanish = Double.random(in: 0..<1) < o.vanishChance
             #endif
@@ -194,7 +188,7 @@ extension GameStore {
             }
             let ordered = o.cases * o.caseUnits
             #if DEBUG
-            let short = GameStore.forcePlugShort ?? (Double.random(in: 0..<1) < Balance.plugShortChance)
+            let short = Double.random(in: 0..<1) < Balance.plugShortChance
             #else
             let short = Double.random(in: 0..<1) < Balance.plugShortChance
             #endif
@@ -229,7 +223,7 @@ extension GameStore {
             orders[k].state = .delivered
             clean += 1
             #if DEBUG
-            let seize = GameStore.forcePlugSeize ?? (Double.random(in: 0..<1) < Balance.plugSeizeChance)
+            let seize = Double.random(in: 0..<1) < Balance.plugSeizeChance
             #else
             let seize = Double.random(in: 0..<1) < Balance.plugSeizeChance
             #endif

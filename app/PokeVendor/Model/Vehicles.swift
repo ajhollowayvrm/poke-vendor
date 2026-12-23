@@ -503,11 +503,7 @@ extension GameStore {
     func rollVehicleTheft() -> Bool {
         guard location != .home, location != .job, let kind = data.life.legKind, let v = vehicle(kind) else { return false }
         data.life.legKind = nil
-        var chance = theftChance(kind)
-        #if DEBUG
-        if GameStore.noVehicleTheft { chance = 0 }
-        if let forced = GameStore.forcedTheft { chance = forced }
-        #endif
+        let chance = theftChance(kind)
         guard Double.random(in: 0..<1) < chance else {
             data.life.legKind = kind
             return false
@@ -550,9 +546,6 @@ extension GameStore {
                 lines.append("Your \(v.kind.word) is back from the shop.")
             }
         }
-        #if DEBUG
-        if GameStore.noCarBreakdowns { return lines }
-        #endif
         guard data.life.rodeDay == endedDay else { return lines }
         for i in data.life.vehicles.indices {
             let v = data.life.vehicles[i]
@@ -619,10 +612,6 @@ extension GameStore {
     }
 
     #if DEBUG
-    /// Test tools: no theft of a parked vehicle, or a forced chance.
-    nonisolated(unsafe) static var noVehicleTheft = false
-    nonisolated(unsafe) static var forcedTheft: Double?
-
     /// Test tool: a vehicle owned outright.
     func testGiveVehicle(_ kind: VehicleKind) {
         data.life.vehicles.removeAll { $0.kind == kind }

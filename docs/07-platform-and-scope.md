@@ -91,14 +91,9 @@ The save is compressed JSON in `game.json`. The game also reads an old plain sav
 The game trims old ledger, activity, and post history at End Day. See
 [19-prototype-values.md](19-prototype-values.md#the-save-file).
 
-The hub has no test menu.
-`-test` as a launch argument runs the game tests (`Hub/GameTests.swift`)
-in a Debug build. The tests play fresh runs through the main systems
-and 14 days of End Day. They print one `TEST FAIL` line for each broken
-rule, then `TEST OK` or `TEST FAILED` with the count and the time. A
-run takes about 2 seconds. The tests replace the save on the device.
-Run them with `xcrun simctl launch --console-pty booted
-com.ajholloway.pokevendor -test`.
+The hub has no test menu. The game has no automated tests. AJ deleted all tests on 2026-12-23. Do not add tests
+unless AJ asks. A build with 0 warnings is the check before a commit. Other documents name tests and a UI walker
+as history.
 
 ## Pokemon IP note
 

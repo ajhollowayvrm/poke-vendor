@@ -25,7 +25,6 @@ struct GoneView: View {
             .foregroundStyle(Theme.muted)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Theme.background)
-            .walkerMarker("gone")
     }
 }
 

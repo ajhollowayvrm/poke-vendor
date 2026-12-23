@@ -78,13 +78,10 @@ extension CardPrint {
         // A Rare of the EX era can be an ex, and one of the Black & White era can be an EX.
         case "Rare": return typeWord ?? "★"
         case "None": return typeWord ?? (variant.hasPrefix("Holo") ? "HOLO" : "★")
-        // A new rarity in a later set shows its own name until it gets a line here. The test run finds it.
+        // A new rarity in a later set shows its own name until it gets a line here.
         default: return rarityName.uppercased()
         }
     }
-
-    /// The rarities that `markText` knows. The test run checks every set file against this list.
-    static let markedRarities: Set<String> = Set(rarityCodes.keys)
 
     /// "ex", "EX", "GX", or "BREAK" when the name holds it.
     var typeWord: String? {

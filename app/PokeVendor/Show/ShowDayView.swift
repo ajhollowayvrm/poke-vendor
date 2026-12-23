@@ -15,14 +15,6 @@ struct ShowDayView: View {
         self.onClose = onClose
     }
 
-    /// The visitor at the table, for the UI walker marker.
-    private var showKind: String {
-        guard let v = session.visitor else { return "none" }
-        if v.event != nil { return "event" }
-        if v.collection != nil { return "collection" }
-        return "\(v.intent)"
-    }
-
     var body: some View {
         VStack(spacing: 0) {
             header
@@ -37,7 +29,6 @@ struct ShowDayView: View {
             .frame(maxHeight: .infinity)
         }
         .background(Theme.background.ignoresSafeArea())
-        .walkerMarker("show:\(session.phase)|\(showKind)|\(session.coinFlip != nil ? "coin" : "-")|\(session.openVendor != nil ? "vendor" : "-")")
         .overlay(alignment: .bottom) {
             if let note = session.note {
                 Text(note)
@@ -68,12 +59,6 @@ struct ShowDayView: View {
                 session.finishRip()
             }
         }
-        #if DEBUG
-        .task {
-            // Walker aid: `-uiinnerrip` opens this screen's own rip cover with one test pack.
-            if let r = UIFixtures.innerRip(store) { try? await Task.sleep(for: .seconds(1.5)); rip = r }
-        }
-        #endif
         .overlay(alignment: .bottom) {
             if let item = session.justBought {
                 HStack(spacing: 10) {

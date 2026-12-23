@@ -156,7 +156,6 @@ extension GameStore {
     }
 
     /// The result of one entry. A win goes to the claim list for `drawingClaimDays`. Nothing is charged (D-11).
-    /// Separate from the roll, so the test can force a result.
     func resolveDrawing(_ entry: DrawingEntry, won: Bool) -> String {
         guard let p = SetLibrary.product(entry.productID) else { return "" }
         let place = entry.chain == .walmart ? "Walmart's online drawing" : "the \(entry.chain.rawValue) drawing"

@@ -18,16 +18,7 @@ extension HubView {
         let args = ProcessInfo.processInfo.arguments
         // Speed aid: `-quotesoff` turns the quotes off, to compare `-bench` and `-showbench` with them on (docs/55-quotes.md).
         if args.contains("-quotesoff") { Balance.quotesOn = false }
-        // Test aid: `-test` runs the game tests (Hub/GameTests.swift).
-        if args.contains("-test") {
-            GameTests(store: store).run()
-            return
-        }
-        // UI walker aid: `-uiwalk` starts from a clean run, so a visit left in the save does not cover the screen.
-        // `-uifx keep` walks the save as it is (Hub/UIFixtures.swift).
-        let keep = args.firstIndex(of: "-uifx").map { $0 + 1 < args.count && args[$0 + 1] == "keep" } ?? false
-        if args.contains("-uiwalk"), !keep { store.startRun() }
-        // UI walker aid: `-uifx rich|store|series` with `-uiroute`, `-uisheet`, or `-uicover` (Hub/UIFixtures.swift).
+        // Screenshot aid: `-uifx rich|store|series` with `-uiroute`, `-uisheet`, or `-uicover` (Hub/UIFixtures.swift).
         if args.contains("-uifx") {
             UIFixtures.apply(args, store: store, nav: nav)
             return
@@ -51,9 +42,9 @@ extension HubView {
         }
         // Screenshot aid: `-dailyscene <kind> [answer]` opens one daily scene on a full save.
         if let i = args.firstIndex(of: "-dailyscene"), i + 1 < args.count, let kind = DailySceneKind(rawValue: args[i + 1]) {
-            GameTests.sceneState(store)
+            CallSim.sceneState(store)
             store.data.dailyScenes.seen["test"] = 0
-            store.data.dailyScenes.today = GameTests.anyScene(kind, store)
+            store.data.dailyScenes.today = CallSim.anyScene(kind, store)
             if i + 2 < args.count, !args[i + 2].hasPrefix("-") { store.answerDailyScene(args[i + 2]) }
             nav.debugSheet = .dailyScene
         }
@@ -69,7 +60,7 @@ extension HubView {
         }
         // Screenshot aid: `-auction [setup]` opens the Tuesday card auction on a full save. `-shopnight` opens trade-in night.
         if args.contains("-auction") || args.contains("-shopnight") {
-            GameTests.sceneState(store)
+            CallSim.sceneState(store)
             store.data.jobIndex = nil
             store.data.day = args.contains("-auction") ? 15 : 14
             store.syncMarket()
@@ -632,6 +623,32 @@ extension HubView {
             }
             if let pack = store.data.sealed.last { nav.startRip([pack]) }
         }
+    }
+}
+
+extension GameStore {
+    /// Five started master sets with about 500 binder cards, a Pokémon binder, filler cards, and a rip with 12 pulls. Returns the
+    /// rip ID. `-bench` uses it.
+    func benchBinderFixture() -> UUID {
+        let slugs = SetLibrary.index.map(\.slug).filter { !SetLibrary.isFirstEdition($0) && SetLibrary.set($0).prints.count >= 100 }.prefix(5)
+        var rip = UUID()
+        for slug in slugs {
+            startMasterSet(slug)
+            var seen: Set<String> = []
+            let prints = SetLibrary.set(slug).prints.filter { seen.insert(MasterSet.key($0)).inserted }
+            for print in prints.prefix(100) {
+                var card = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: nil, ripID: nil, acquiredDay: data.day)
+                card.masterSet = true
+                data.raw.append(card)
+            }
+        }
+        let pe = "prismatic-evolutions"
+        let loose = SetLibrary.set(pe).prints
+        for i in 0..<400 { data.raw.append(OwnedCard(print: loose[i % loose.count], setSlug: pe, acquired: .now, paid: nil, ripID: nil, acquiredDay: data.day)) }
+        _ = startPokemonBinder(197, rules: ChallengeRules(floor: "Illustration rare"))
+        rip = UUID()
+        _ = commitPack(from: UUID(), setSlug: pe, paidPerPack: 0, ripID: rip, cards: loose.prefix(12).map { RipCard(print: $0, energy: nil) })
+        return rip
     }
 }
 #endif

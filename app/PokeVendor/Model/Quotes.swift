@@ -6,7 +6,7 @@ import Foundation
 // off, every quote is the true price.
 
 extension Balance {
-    /// The flag for the quotes. With it off, every quote is the true price. The tests turn it off for the old checks.
+    /// The flag for the quotes. With it off, every quote is the true price.
     nonisolated(unsafe) static var quotesOn = true
     static let quoteLagDays = 2
     /// The spread (±) of a quote by how often the item sells.
@@ -34,10 +34,6 @@ enum Quotes {
     nonisolated(unsafe) static var comps = false { didSet { state &+= 1 } }
     nonisolated(unsafe) static var lookups: [String: Int] = [:] { didSet { state &+= 1 } }
     nonisolated(unsafe) private static var state = 0
-    #if DEBUG
-    /// Tests only: a fixed roll for every item.
-    nonisolated(unsafe) static var testRoll: Double? { didSet { state &+= 1 } }
-    #endif
 
     /// The quote of an item holds for one stamp: a price sync, a day, the flag, the subscription, and the lookups. A total
     /// over thousands of cards reads each print once for each stamp (docs/55-quotes.md, The cache).
@@ -137,9 +133,6 @@ enum Quotes {
     /// One roll in -1...1 for an item and a week. The hash is stable between launches (FNV-1a in `PriceCycle.hash`,
     /// then the run's seed). It never holds the grade.
     static func roll(_ id: String) -> Double {
-        #if DEBUG
-        if let testRoll { return testRoll }
-        #endif
         let week = UInt64(max(0, PriceCycle.today / 7))
         return PriceCycle.unit(PriceCycle.hash("quote", id), salt: week) * 2 - 1
     }

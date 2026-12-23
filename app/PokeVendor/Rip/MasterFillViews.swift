@@ -15,8 +15,6 @@ struct MasterFillReview: View {
 
     private var shown: [FilledCard] { Array(fill.added.prefix(Self.shownMax)) }
 
-    private var marker: String { done ? "fill:end" : flown == 0 ? "fill:start" : "fill:mid" }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
@@ -47,7 +45,6 @@ struct MasterFillReview: View {
         .padding(12)
         .background(Theme.background)
         .framed()
-        .walkerMarker(marker)
         .task { await play() }
     }
 
@@ -100,11 +97,7 @@ struct MasterFillReview: View {
             done = true
             return
         }
-        var lead = 0.7
-        #if DEBUG
-        // The UI walker needs time to see the start of the animation.
-        if ProcessInfo.processInfo.arguments.contains("-uiwalk") { lead = 8.0 }
-        #endif
+        let lead = 0.7
         try? await Task.sleep(for: .seconds(lead))
         let step = max(0.1, min(0.45, 5.0 / Double(max(n, 1))))
         for i in 0..<n {
@@ -157,7 +150,6 @@ struct MasterFillBox: View {
                     }
                     Text(plans.count == 1 ? "Adds to \(plans[0].name). Skip it and the cards stay in Inventory." : "Skip it and the cards stay in Inventory.").font(.caption).foregroundStyle(Theme.muted)
                 }
-                .walkerMarker("fill:offer")
             }
         }
         .task {

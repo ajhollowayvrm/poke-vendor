@@ -122,7 +122,7 @@ extension GameStore {
         }
     }
 
-    /// Brings a new person. `result` is for tests. Returns the new contact, or nil when the roster is full.
+    /// Brings a new person. The screenshot fixtures pass `result`. Returns the new contact, or nil when the roster is full.
     @discardableResult
     func introduce(_ kind: PersonKind, by bringerID: String?, result forced: FirstMeeting? = nil) -> Contact? {
         guard data.contacts.count < Balance.maxContacts else { return nil }
@@ -241,11 +241,11 @@ extension GameStore {
         return options.last
     }
 
-    /// Runs weekly. `roll` is for tests.
-    func spontaneousIntroductions(roll: () -> Double = { Double.random(in: 0..<1) }) -> [String] {
+    /// Runs weekly.
+    func spontaneousIntroductions() -> [String] {
         var lines: [String] = []
         for c in bookContacts.shuffled() {
-            guard roll() < spontaneousChance(c), let kind = luckyKind(c), let made = introduce(kind, by: c.id) else { continue }
+            guard Double.random(in: 0..<1) < spontaneousChance(c), let kind = luckyKind(c), let made = introduce(kind, by: c.id) else { continue }
             lines.append("\(c.name) introduced you to \(made.name).")
         }
         return lines

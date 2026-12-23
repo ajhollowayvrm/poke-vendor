@@ -61,7 +61,7 @@ extension GameStore {
         }
     }
 
-    /// The item repairs that the load runs for docs/66. The test calls this, so a load that loses the call fails a test.
+    /// The item repairs that the load runs for docs/66.
     func migrateItemsOnLoad() {
         migrateHolds()
     }

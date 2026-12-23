@@ -306,9 +306,6 @@ extension GameStore {
             data.life.car = car
             lines.append("Your \(car.tier.name.lowercased()) is back from the shop.")
         }
-        #if DEBUG
-        if GameStore.noCarBreakdowns { return lines }
-        #endif
         guard data.life.droveDay == endedDay, car.problem == nil, car.shopUntil == nil,
               Double.random(in: 0..<1) < car.tier.breakdownChance else { return lines }
         car.problem = Self.rollProblem()
@@ -414,8 +411,6 @@ extension GameStore {
     }
 
     #if DEBUG
-    /// Test tool: no random breakdowns.
-    nonisolated(unsafe) static var noCarBreakdowns = false
 
     /// Test tool: a car owned outright.
     func testGiveCar(_ tier: CarTier = .used) {

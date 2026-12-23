@@ -88,11 +88,6 @@ extension GameStore {
         return out.sorted { $0.casePrice > $1.casePrice }
     }
 
-    #if DEBUG
-    /// Test tool: replaces the 1% roll that loses an order.
-    static var forceWholesaleMissing: Bool?
-    #endif
-
     /// Buys cases. The secondary wholesaler has a minimum order (`Balance.wholesaleMinOrder`). A hobby account has no
     /// minimum, but it can buy only its weekly allocation. Hot product fills only part of the request. The order
     /// arrives in 5 days as sealed cases. 1 order in 100 goes missing, and the distributor refunds it later.
@@ -151,7 +146,7 @@ extension GameStore {
         if onTerms { takeOnTerms(total, label: orderName) }
         // 3. The missing-shipment roll. No items, no hot records, no rep credit, no spend.
         #if DEBUG
-        let missing = GameStore.forceWholesaleMissing ?? (Double.random(in: 0..<1) < Balance.wholesaleMissingChance)
+        let missing = Double.random(in: 0..<1) < Balance.wholesaleMissingChance
         #else
         let missing = Double.random(in: 0..<1) < Balance.wholesaleMissingChance
         #endif

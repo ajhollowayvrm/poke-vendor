@@ -71,8 +71,6 @@ extension Balance {
 extension StoreLocation {
     /// Rent for each 28 days under a lease of `term` periods.
     func rent(term: Int) -> Double { (rent * (Balance.leaseRentFactor[term] ?? 1)).rounded() }
-    /// The cash to sign the lease: the first rent, the deposit, and the build-out.
-    func upfront(term: Int) -> Double { rent(term: term) * 2 + buildout }
     /// Insurance, utilities, and software for each 28 days. Card fees come on top.
     var fixedOverhead: Double { (Balance.storeInsurance[self] ?? 0) + (Balance.storeUtilities[self] ?? 0) + (Balance.storeSoftware[self] ?? 0) }
 }

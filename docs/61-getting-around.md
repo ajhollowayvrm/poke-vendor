@@ -96,9 +96,7 @@ The shift starts at the default mode and goes down the fallback order.
 - The Job screen shows the mode of the shift, its drop share, its reach, the range left, and the reason each faster
   mode did not go. The Start button and the shift use the same check (`deliveryBlock`).
 
-## UI walker
+## Screenshot fixtures
 
-`tools/ui-walk/build_checklist.py` has entries for the buy sheets, the sell and scrap dialogs of a car and of a
-vehicle, the Getting around screen with three vehicles (`-uistate vehicles`), and the Job screen with an e-bike
-delivery shift (`-uistate deliveryebike`). A moped fixture is `-uistate moped`, and a broken one is
+The Getting around fixtures are `-uistate vehicles`, `-uistate deliveryebike`, `-uistate moped`, and
 `-uistate brokenmoped`.

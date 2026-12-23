@@ -128,13 +128,9 @@ struct HubView: View {
                 .zoomCover(from: nav.coverZoom)
         }
         .onAppear {
-            // After a quit during a visit, the app opens the visit again, once (docs/40-resume-events.md). The test run
-            // starts its own runs, so it skips this.
+            // After a quit during a visit, the app opens the visit again, once (docs/40-resume-events.md).
             guard !nav.launchResumeDone else { return }
             nav.launchResumeDone = true
-            #if DEBUG
-            if ProcessInfo.processInfo.arguments.contains("-test") || ProcessInfo.processInfo.arguments.contains("-uiwalk") { return }
-            #endif
             if let event = store.activeEvent, nav.encounter == nil, nav.showDay == nil {
                 nav.encounter = EncounterSession(session: event)
             } else if let stream = store.activeStream, nav.stream == nil {
@@ -828,10 +824,6 @@ struct HubView: View {
                 night?.morning = true
             }
             Haptics.press()
-            #if DEBUG
-            // Walker aid: `-nighthold` keeps the curtain up, so the UI walker can check it and take its shot.
-            if ProcessInfo.processInfo.arguments.contains("-nighthold") { return }
-            #endif
             try? await Task.sleep(for: .seconds(1.0))
             withAnimation(.easeOut(duration: 0.4)) { night?.shown = false }
             try? await Task.sleep(for: .seconds(0.45))
