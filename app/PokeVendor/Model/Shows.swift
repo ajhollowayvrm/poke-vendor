@@ -447,6 +447,7 @@ extension GameStore {
                           vendor: String, at venue: String) {
         var hit = hit
         hit.acquiredDay = data.day
+        noteEditionPurchase(.vendor(pack.lineKey))
         addLedger(-price, .singles, "\(pack.name) · \(vendor)")
         if hit.grade == nil { data.raw.append(hit) } else { data.slabs.append(hit) }
         if !filler.isEmpty {
@@ -1278,6 +1279,9 @@ final class ShowSession {
         heatAtOpen = store.hottestCallout
         // PC items come only when the player packs them. Store stock too: the player packs it (Model/StoreLoans.swift).
         bring = Set(stock.cards.filter { !$0.pc && $0.fromStore != true }.map(\.id) + stock.sealed.filter { !$0.pc && $0.fromStore != true }.map(\.id))
+        // The repacks on the tables are the editions of today (Model/PackEditions.swift).
+        var vendors = vendors
+        store.setRepackEditions(&vendors)
         self.vendors = vendors
         self.regulars = regulars
         tradeWant = Self.want(for: venue, store: store)
@@ -3251,8 +3255,17 @@ final class ShowSession {
         store.recordDeal(vendor.contactID, what: "Bought \(item.name)", price: item.price, market: item.market ?? item.price,
                          slug: goodsSlug(item.goods))
         store.matchmakingHint(goods: item.goods, from: vendor.contactID)
-        // Mystery packs do not run out. Everything else leaves the table.
-        if case .mystery = item.goods {} else { vendors[v].items.remove(at: i) }
+        // A repack stays on the table while its edition is open. Everything else leaves the table.
+        if case .mystery(let pack) = item.goods {
+            if store.openPackRun(of: .vendor(pack.lineKey)) == nil, store.repackOnSale(pack) == nil {
+                for t in vendors.indices {
+                    vendors[t].items.removeAll { if case .mystery(let other) = $0.goods { return other.tier == pack.tier }; return false }
+                }
+                note = "That was the last unit of \(pack.title). This edition is sold out."
+            }
+        } else {
+            vendors[v].items.remove(at: i)
+        }
         spend(5)
         Haptics.tap(.medium)
     }

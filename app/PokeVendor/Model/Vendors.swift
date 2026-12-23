@@ -193,6 +193,11 @@ struct MysteryPack: Codable, Hashable {
 
     let tier: Tier
     let price: Double
+    /// The edition on the vendor tables (Model/PackEditions.swift). Optional, so a saved visit from an older version still loads.
+    var edition: Int?
+
+    /// The name with the edition, for a vendor table.
+    var title: String { PackEdition.title(name, edition) }
 
     var name: String {
         switch tier {
@@ -262,7 +267,7 @@ struct VendorItem: Identifiable, Hashable, Codable {
         switch goods {
         case .single(let p, _, _), .slab(let p, _, _): p.name
         case .sealed(let product): caseUnits.map { CaseMath.name(product, units: $0) } ?? product.name
-        case .mystery(let pack): pack.name
+        case .mystery(let pack): pack.title
         }
     }
 
@@ -610,6 +615,8 @@ extension Balance {
     static let repackRunSize = 500
     /// The ladders of a repack run (`PackLadder.named`). The first ladder that the pool can fill is used.
     static let repackLadders = ["steady", "standard"]
+    /// The share of a repack edition that other visitors buy each day, at all shows together: about 0.35 to 3.25 units.
+    static let repackSellRate = 0.0007...0.0065
     /// The filler cards of a raw repack.
     static let repackFiller = 4
 }
@@ -624,6 +631,12 @@ extension MysteryPack {
         }
     }
 
+    /// The repack line of a key.
+    static func line(_ key: String) -> MysteryPack? { catalog.first { $0.lineKey == key } }
+
+    /// Each run is a numbered edition: the line key lives in the save between the shows. Nil: no editions.
+    var editions: EditionTerms? { .repack }
+
     /// The items that the hit of this repack comes from.
     var pool: PoolFilter {
         switch tier {
@@ -636,18 +649,37 @@ extension MysteryPack {
 
 @MainActor
 extension GameStore {
-    /// The open run of a repack line (Model/PackRun.swift). Nil: the pool cannot fill a ladder at this price.
+    /// The open edition of a repack line (Model/PackEditions.swift). It opens the next edition when its day is here.
+    /// Nil: the last edition closed and the next one is not open yet, or the pool cannot fill a ladder.
     func repackRun(_ pack: MysteryPack) -> PackRun? {
         let seller = PackSeller.vendor(pack.lineKey)
-        if let run = openPackRun(of: seller), run.price == pack.price { return run }
-        for id in Balance.repackLadders {
-            guard let tiers = PackLadder.named(id)?.tiers(size: Balance.repackRunSize) else { continue }
-            // Only the player buys from this run: the sell rate is 0.
-            if case .success(let run) = openPackRun(seller: seller, title: pack.name, price: pack.price, tiers: tiers,
-                                                    size: Balance.repackRunSize, disclosure: .tiers, limited: false,
-                                                    sellRate: 0, pool: pack.pool) { return run }
+        guard let run = openPackRun(of: seller) else { return openEdition(seller) }
+        ensureEditionItems(run.id)
+        return packRun(run.id)
+    }
+
+    /// The repack that the show vendors sell now, with its edition and its price. Nil: no edition is on sale.
+    func repackOnSale(_ pack: MysteryPack) -> MysteryPack? {
+        if let run = repackRun(pack) { return MysteryPack(tier: pack.tier, price: run.price, edition: run.editionNumber) }
+        // The wait between two editions takes the repack off the tables. A pool that cannot fill an edition does not.
+        if let day = editionOpenDay(.vendor(pack.lineKey)), data.day < day { return nil }
+        return pack
+    }
+
+    /// Puts the edition of today on each repack of a vendor table. An ask that changed before (a bonus, a closeout)
+    /// keeps its share of the edition price. A repack that is not on sale leaves the table, and a single takes its place.
+    func setRepackEditions(_ vendors: inout [Vendor]) {
+        for v in vendors.indices {
+            vendors[v].items = vendors[v].items.compactMap { item in
+                guard case .mystery(let pack) = item.goods else { return item }
+                guard let now = repackOnSale(pack) else {
+                    return VendorFloor.single(from: Balance.modernSets + Balance.vintageSets, minMarket: 5, kind: vendors[v].kind)
+                }
+                if now == pack { return item }
+                let price = item.price == pack.price ? now.price : Money.dealRound(item.price * now.price / pack.price)
+                return VendorItem(id: item.id, goods: .mystery(now), price: price, market: nil)
+            }
         }
-        return nil
     }
 
     /// What is inside a repack of a show vendor or of a sponsor: the filler first, the hit last. The tier of the unit

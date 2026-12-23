@@ -154,6 +154,9 @@ struct PackTheme: Hashable, Sendable {
     /// One line about the contents, for the listing.
     let blurb: String
 
+    /// A limited run is a numbered edition (Model/PackEditions.swift). A run that restocks has no editions.
+    var editions: EditionTerms? { limited ? .limitedDrop : nil }
+
     /// The tiers of one run. Nil: the ladder does not exist, or the run size does not fit it.
     var tiers: [PackTier]? { PackLadder.named(ladder)?.tiers(size: runSize, names: tierNames) }
 }

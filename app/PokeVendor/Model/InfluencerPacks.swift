@@ -23,9 +23,6 @@ extension Balance {
     static let dropFlopShare = 0.4
     /// The days to the next try after a flop, or after a run that could not open.
     static let dropRetryDays = 7
-    /// A limited edition never restocks: the restock delay and the retry do not apply to it. The next edition is a new
-    /// run with a new number and new contents. It starts this many days after the start of the last edition.
-    static let dropLimitedEditionDays = 364
     /// The directory shows a coming drop this many days before it starts.
     static let dropAnnounceDays = 14
 
@@ -84,10 +81,15 @@ extension GameStore {
         Influencer.catalog.compactMap { person in
             let state = influencerState(person.id)
             guard influencerRun(person.id) == nil, state.phase != .retired, state.phase != .scandal,
-                  state.nextRunDay - data.day <= Balance.dropAnnounceDays else { return nil }
-            return (person, max(state.nextRunDay, data.day + 1))
+                  nextDropDay(person.id) - data.day <= Balance.dropAnnounceDays else { return nil }
+            return (person, max(nextDropDay(person.id), data.day + 1))
         }
         .sorted { $0.day < $1.day }
+    }
+
+    /// The first day of the next run of an influencer. A limited run also waits for the days between two editions.
+    func nextDropDay(_ id: String) -> Int {
+        max(influencerState(id).nextRunDay, editionOpenDay(.influencer(id)) ?? 0)
     }
 
     /// The units of influencer packs that the player has not opened yet.
@@ -115,7 +117,7 @@ extension GameStore {
     /// The pools to try for a theme, in order: the pool of the theme, then the same kinds from each set of the shows,
     /// then each kind. A run opens only with a pool that can fill each tier (`openPackRun`), so a theme whose own pool
     /// has a gap at this price still gets an honest run.
-    private func dropPools(_ theme: PackTheme) -> [PoolFilter] {
+    func dropPools(_ theme: PackTheme) -> [PoolFilter] {
         var wide = theme.pool
         wide.sets = nil
         wide.eras = nil
@@ -134,6 +136,8 @@ extension GameStore {
     func startDrop(_ person: Influencer) -> PackRun? {
         let theme = person.pack
         let seller = PackSeller.influencer(person.id)
+        // A limited run is an edition: the shared rules make its pool, its price, and its odds.
+        if theme.editions != nil { return openEdition(seller) }
         guard openPackRun(of: seller) == nil, let tiers = dropTiers(theme) else { return nil }
         let serial = (packRuns(of: seller).map(\.serial).max() ?? 0) + 1
         var rng = SplitMix64(seed: SplitMix64.mix(data.marketSeed, SplitMix64.hash(seller.key), UInt64(serial), 0xD509))
@@ -153,8 +157,10 @@ extension GameStore {
     /// The caller saves.
     func influencerRunClosed(_ run: PackRun, influencerID id: String) {
         if run.limited {
-            // No restock after a sell-out, and no second try after a flop. The edition of the next year is a new run.
-            updateInfluencer(id) { $0.nextRunDay = max(run.startDay + Balance.dropLimitedEditionDays, data.day + Balance.dropRetryDays) }
+            // No restock after a sell-out, and no second try after a flop. The next edition is a new run
+            // (Model/PackEditions.swift).
+            let next = data.day + (EditionTerms.of(run.seller)?.gapDays ?? Balance.editionDays)
+            updateInfluencer(id) { $0.nextRunDay = next }
             return
         }
         let cadence = influencerTier(id).dropCadence
@@ -185,14 +191,14 @@ extension GameStore {
                     closePackRun(run.id)
                     // The trust change, the news line, and the collab window (Model/InfluencerAmbient.swift).
                     ambientFlop(person, run: run, events: &events)
-                    if state.followed { lines.append("\(person.name) ended the \(run.title) run early. It did not sell.") }
+                    if state.followed { lines.append("\(person.name) ended the \(run.editionTitle) run early. It did not sell.") }
                 }
                 continue
             }
-            guard state.phase != .retired, state.phase != .scandal, today >= state.nextRunDay else { continue }
+            guard state.phase != .retired, state.phase != .scandal, today >= nextDropDay(person.id) else { continue }
             if let run = startDrop(person) {
                 if state.followed {
-                    lines.append("\(person.name) started a pack drop: \(run.title), \(money(run.price)) a unit, \(run.size.formatted()) units.")
+                    lines.append("\(person.name) started a pack drop: \(run.editionTitle), \(money(run.price)) a unit, \(run.size.formatted()) units.")
                 }
             } else {
                 updateInfluencer(person.id) { $0.nextRunDay = today + Balance.dropRetryDays }
@@ -230,6 +236,7 @@ extension GameStore {
     /// `atEvent`: the player buys from the influencer at an event, and takes the unit home on the same day.
     func buyDrop(runID: UUID, atEvent: Bool = false) -> (order: PackOrder?, message: String) {
         if let block = dropBlock(runID) { return (nil, block + " You paid nothing.") }
+        ensureEditionItems(runID)
         guard let run = packRun(runID), let person = dropSeller(run.seller) else { return (nil, "This run is not on sale now.") }
         let terms = PackPurchase(sellerName: person.name, category: .singles, deliveryDays: atEvent ? 0 : Balance.dropDeliveryDays,
                                  buyback: Balance.dropBuyback)
@@ -240,10 +247,10 @@ extension GameStore {
             data.creator.runs[i].boughtToday = dropBoughtToday(data.creator.runs[i]) + 1
             data.creator.runs[i].boughtDay = data.day
         }
-        let first = !influencerState(person.id).memory.contains { $0.hasSuffix("You bought a unit of \(run.title) #\(run.serial).") }
+        let first = !influencerState(person.id).memory.contains { $0.hasSuffix("You bought a unit of \(run.displayName).") }
         updateInfluencer(person.id) { $0.met = true }
         touchInfluencer(person.id)
-        if first { rememberInfluencer(person.id, "You bought a unit of \(run.title) #\(run.serial).") }
+        if first { rememberInfluencer(person.id, "You bought a unit of \(run.displayName).") }
         saveNow()
         return (order, atEvent ? "Bought. You have the unit now." : "Ordered. It arrives in \(Balance.dropDeliveryDays) days.")
     }

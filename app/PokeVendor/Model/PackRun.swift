@@ -561,7 +561,7 @@ extension GameStore {
         // An influencer plans the next drop (Model/InfluencerPacks.swift).
         case .influencer(let id): influencerRunClosed(run, influencerID: id)
         // The shop is a rolling seller: `ensureShopRuns` opens the next run when the player looks at the shop
-        // (Model/MysteryShop.swift). A vendor run ends with the show.
+        // (Model/MysteryShop.swift). A repack line opens its next edition after the wait (Model/PackEditions.swift).
         case .shop, .vendor: break
         // The unsold items of a player run go back to the player (Model/PlayerPacks.swift).
         case .player: playerRunClosed(run)
@@ -578,7 +578,14 @@ extension GameStore {
     /// The NPC sales of the day, for each open run with a sell rate. Also removes old closed runs.
     func packRunsEndDay() -> [String] {
         for run in data.creator.runs where !run.closed && run.paused != true && run.sellRate > 0 && run.startDay < data.day {
-            npcBuyPack(runID: run.id, count: OddsEngine.npcSales(size: run.size, sellRate: run.sellRate, hype: packHype(run)))
+            let hype = packHype(run)
+            var count = OddsEngine.npcSales(size: run.size, sellRate: run.sellRate, hype: hype)
+            // A repack sells about one unit each day. Under one unit, the seed of the run and the day decide.
+            if case .vendor = run.seller, Double(run.size) * run.sellRate * hype < 1 {
+                var rng = SplitMix64(seed: SplitMix64.mix(run.seed, UInt64(max(0, data.day)), 0x0DA1))
+                count = rng.chance(Double(run.size) * run.sellRate * hype) ? 1 : 0
+            }
+            npcBuyPack(runID: run.id, count: count)
         }
         let waiting = Set(data.creator.orders.map(\.runID))
         let playerRuns = Set(data.creator.playerPacks.compactMap(\.runID))

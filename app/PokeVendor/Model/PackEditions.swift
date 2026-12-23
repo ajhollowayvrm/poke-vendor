@@ -23,17 +23,27 @@ struct EditionTerms: Hashable, Sendable {
     /// The online mystery shop: the next edition opens on the close of the last one, and the price stays.
     static let shop = EditionTerms(window: Balance.editionDays, paceDays: Balance.editionDays, gapDays: 0, priceDrifts: false)
 
+    /// A limited run of an influencer. The pace is the time in which a drop must sell (`Balance.dropFlopDays`).
+    static let limitedDrop = EditionTerms(window: nil, paceDays: Balance.dropFlopDays, gapDays: Balance.editionDays, priceDrifts: true)
+
+    /// A repack of the show vendors. A closed edition is final, and the tables have no such repack until the next one.
+    static let repack = EditionTerms(window: Balance.editionDays, paceDays: Balance.editionDays, gapDays: Balance.editionDays, priceDrifts: true)
+
     /// The terms of the product of a seller. Nil: the product has no editions.
     static func of(_ seller: PackSeller) -> EditionTerms? {
         switch seller {
         case .shop(let id): MysteryLine.line(id)?.kind.editions
-        case .influencer, .vendor, .player: nil
+        case .influencer(let id): Influencer.id(id)?.pack.editions
+        case .vendor(let key): MysteryPack.line(key)?.editions
+        // The runs of the player have their own rules (Model/PlayerPacks.swift).
+        case .player: nil
         }
     }
 
     /// Each product with editions.
     static let sellers: [PackSeller] = {
-        let all = MysteryLine.catalog.map { PackSeller.shop($0.id) }
+        let all = MysteryLine.catalog.map { PackSeller.shop($0.id) } + MysteryPack.catalog.map { PackSeller.vendor($0.lineKey) }
+            + Influencer.catalog.map { PackSeller.influencer($0.id) }
         return all.filter { of($0) != nil }
     }()
 }
@@ -139,6 +149,9 @@ extension PackRun {
     /// The edition of the run. An open run of a covered product with no edition data is Edition 1.
     var editionNumber: Int? { edition?.number ?? (!closed && EditionTerms.of(seller) != nil ? 1 : nil) }
 
+    /// The title with the edition, if the run has one.
+    var editionTitle: String { PackEdition.title(title, editionNumber) }
+
     /// The name on each screen: "Bronze pack — Edition 2". A run with no editions shows its number.
     var displayName: String { editionNumber.map { PackEdition.title(title, $0) } ?? "\(title) #\(serial)" }
 }
@@ -222,7 +235,18 @@ extension GameStore {
             return EditionProduct(title: line.name, price: line.price, size: line.kind.runSize, disclosure: line.kind.disclosure,
                                   limited: false, tiers: [tiers], pools: [line.pool], sellRate: line.kind.sellRate...line.kind.sellRate,
                                   terms: terms, trust: nil)
-        case .influencer, .vendor, .player:
+        case .influencer(let id):
+            guard let person = Influencer.id(id), let tiers = dropTiers(person.pack) else { return nil }
+            let theme = person.pack
+            return EditionProduct(title: theme.title, price: theme.price, size: theme.runSize, disclosure: .fullOddsLive, limited: true,
+                                  tiers: [tiers], pools: dropPools(theme), sellRate: Balance.dropSellRate, terms: terms,
+                                  trust: influencerState(id).trust)
+        case .vendor(let key):
+            guard let pack = MysteryPack.line(key) else { return nil }
+            let ladders = Balance.repackLadders.compactMap { PackLadder.named($0)?.tiers(size: Balance.repackRunSize) }
+            return EditionProduct(title: pack.name, price: pack.price, size: Balance.repackRunSize, disclosure: .tiers, limited: false,
+                                  tiers: ladders, pools: [pack.pool], sellRate: Balance.repackSellRate, terms: terms, trust: nil)
+        case .player:
             return nil
         }
     }
@@ -309,6 +333,11 @@ extension GameStore {
         state.retired += made.retired
         guard let i = data.creator.runs.firstIndex(where: { $0.id == runID }) else { return }
         data.creator.runs[i].edition = edition
+        // A repack run from before the editions had no other buyers.
+        if run.sellRate == 0 {
+            var rng = SplitMix64(seed: SplitMix64.mix(run.seed, 0x5E11))
+            data.creator.runs[i].sellRate = rng.double(in: product.sellRate)
+        }
         data.creator.editions[run.seller.key] = state
         save()
     }
@@ -362,6 +391,8 @@ extension GameStore {
                 guard let window = EditionTerms.of(seller)?.window, data.day - run.startDay >= window else { continue }
                 closePackRun(run.id)
             }
+            // An influencer opens an edition at the drop step (`dropsEndDay`), which reads the career phase.
+            if case .influencer = seller { continue }
             if editionState(seller).bought == true { openEdition(seller) }
         }
     }
