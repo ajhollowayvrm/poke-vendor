@@ -79,6 +79,8 @@ struct InfluencerState: Codable, Hashable {
     /// The last day that the player complained about a bad pack of this influencer on video. The complaint starts a
     /// rumor: phase 8 (Model/Callouts.swift) reads this day and makes the rumor.
     var complaintDay: Int?
+    /// The full flat fee that stays for all later collabs (perk `cheapForever`, Model/Collabs.swift). Nil: no lock.
+    var lockedFee: Double?
 }
 
 // MARK: - Collabs and favors (phase 4)
@@ -97,8 +99,44 @@ struct CollabDeal: Codable, Identifiable, Hashable {
     let flatFee: Double
     let revenueShare: Double
     let day: Int
-    let exclusivityUntil: Int?
+    /// The last day of the exclusivity window. A break sets it to nil.
+    var exclusivityUntil: Int?
     var state = DealState.scheduled
+    /// What the collab gave. Nil until the collab is done.
+    var result: CollabResult?
+    /// The day on which a scandal of the influencer breaks (a risk event). Nil: no scandal.
+    var scandalDay: Int?
+    /// The influencer asked for this collab (Model/Inbox.swift). Optional, so a save of phase 3 loads.
+    var invited: Bool?
+}
+
+/// A risk event of a collab (plan section 5). None of them is the fault of the player.
+enum CollabRisk: String, Codable, Sendable {
+    case late, offScript, scandal
+
+    var text: String {
+        switch self {
+        case .late: "They posted late. The video reached fewer people."
+        case .offScript: "They went off script. The aura of the collab has more drama risk."
+        case .scandal: "A scandal of theirs breaks in the next days. It will cost you reputation."
+        }
+    }
+}
+
+/// The result of one collab, for the result screen. The numbers are the changes that the game made.
+struct CollabResult: Codable, Hashable {
+    var views = 0
+    /// The followers from the audience of the influencer.
+    var followers = 0
+    var reputation = 0
+    /// The view pay of the video and the direct sales, before the revenue share.
+    var revenue = 0.0
+    var fee = 0.0
+    var share = 0.0
+    var relationship = 0
+    var risk: CollabRisk?
+    /// The player had an open callout with much heat on the video day.
+    var fault: Bool?
 }
 
 struct FavorEntry: Codable, Identifiable, Hashable {
@@ -110,6 +148,8 @@ struct FavorEntry: Codable, Identifiable, Hashable {
     let value: Int
     var spent = false
     var expiresDay: Int
+    /// The influencer that got the favor, when this entry is the part for a member of their circle. Nil: a direct favor.
+    var via: String?
 }
 
 // MARK: - Auras (phase 5)

@@ -411,3 +411,128 @@ Changed: `Model/PackRun.swift`, `Model/Influencers.swift`, `Model/CreatorEconomy
 - The rumor of a complaint: phase 8.
 - Trust effects of a sell-out and a flop, event drops, and same-day delivery at an event: phase 9.
 - The collab part of `perkActive` has an effect only after phase 4 records a collab.
+
+## Phase 4: collabs, favors, and the network
+
+### Built
+
+- `Model/Collabs.swift`: the three unlock paths, the four formats, the fee and the split offer, the pitch (1 hour),
+  the answer with one reason, the deal, the video day, the outcome formulas, the three risk events, the cooldowns,
+  the exclusivity window and its break, the missed deal at End Day, and the calendar entries.
+- `Model/FavorLedger.swift`: the five favor kinds, the value (1 to 3), the 90-day expiry, the part for the circle
+  (`floor(value / 2)`, one step), the cost with each rival (-5), the weekly asks, and the spend for a collab.
+- `Social/CollabViews.swift`: `CollabPitchSheet`, `CollabResultView`, `FavorLedgerView`.
+- Entry points: `InfluencerDetailView` has the actions "Pitch a collab", "Make the <format>", "Call off the collab",
+  and "Do a favor", and a Collabs box with each result. `NetworkView` opens the favor ledger. The Inbox shows the
+  collab of today, an invitation, and each favor ask.
+- `guestID` is on `SocialPost` (the record of a short and of a stream), on `StreamSession`, and on `StreamSnapshot`.
+  `postShort` has a `guestID` parameter.
+- Perk 17 (`cheapForever`): `collabFee` reads `InfluencerState.lockedFee`. `finishCollab` sets it. Perk 18
+  (`collabGain`): `collabGain` multiplies by 1.2 before the cap. Perk 1 also applies to a collab video with that guest.
+
+### Files changed
+
+- New: `Model/Collabs.swift`, `Model/FavorLedger.swift`, `Social/CollabViews.swift`.
+- Changed: `Model/CreatorEconomy.swift` (Optional fields, `CollabRisk`, `CollabResult`), `Model/Social.swift`,
+  `Model/Shorts.swift`, `Model/LiveStream.swift`, `Model/Inbox.swift`, `Model/Influencers.swift`, `Model/Shows.swift`,
+  `Model/Perks.swift`, `Social/InfluencerViews.swift`.
+
+### How a collab works
+
+1. The player opens the pitch sheet. The sheet shows each lock that the player can know: cooldown, open callout
+   (heat 60 or more), a deal on the calendar, a scandal or a retirement, a closed path, a closed format, no cash for
+   the fee, no free hour.
+2. `sendPitch` takes 1 hour. `collabAnswer` gives nil (yes) or one `CollabRejection`.
+3. A yes makes a `CollabDeal` for a day (today to 7 days ahead). The player pays the flat fee at once
+   (`creatorPayouts`). The favor path spends favors.
+4. On the day: `runCollab` makes the video (crossover short, store visit, pack promotion) through `postShort`. A
+   co-stream ends in `finishStream`, through `finishCoStream`.
+5. `finishCollab` adds the followers, the reputation, the direct sales (`sponsorship`), the revenue share
+   (`creatorPayouts`), the relationship change, `lastCollabDay`, and the result on the deal.
+
+### APIs for the later phases
+
+- `sendPitch(_:) -> CollabAnswer`, `pitchLock(_:)`, `collabAnswer(_:)`, `collabQuote(_:)`, `collabFee(_:)`,
+  `collabForecast(_:)`, `collabReputation(_:)`, `collabRisk(_:)`, `runCollab(_:)`, `cancelCollab(_:)`.
+- `packPromoLock(_:)`: phase 7 owns the pack link. The format `packPromo` is open when the player has a pack run on
+  sale. `runCollab` makes its video. Phase 7 must add the sales effect of the promotion on the pack run.
+- `influencerLeft(_ id:)`: phase 9 must call it when an influencer retires. It ends each waiting deal and pays the
+  fee back (`refund`).
+- `addInfluencerFavor(_:kind:value:)`: phase 8 calls it for a defense in a callout. `favorValue(for:)`,
+  `hasCircleFavor(_:)`, `favorOptions(_:)`, `doInfluencerFavor(_:_:cardID:)`, `favorAsk(_:)`.
+- `exclusiveDeals`, `exclusivityBreak(_:)`, `breakExclusivity(_:)`, `workedWithRival(of:)`.
+- `collabsEndDay()` handles `CollabDeal.scandalDay`. Phase 9 can set a real scandal in place of this draw.
+- `SocialPost.guestID`: phase 10 can read the guest of each video and stream.
+
+### Ambiguities and the choice made
+
+- **When the player pays the fee.** The plan names a refund of an unused fee and a break that "repays the fee". The
+  choice: the player pays the flat fee when the influencer says yes. A deal that ends before its video pays the fee
+  back (a break, a retirement, a cancel by the player). A missed video day does not pay it back. Thus the edge case
+  "not enough cash on the video day" cannot occur: the cash check is in `pitchLock`.
+- **The break of an exclusive deal.** A pitch to a rival of an exclusive partner is permitted, and the sheet shows a
+  warning. A yes breaks the deal: -30 relationship, the window ends, the aura ends (phase 5), and a deal that waits
+  pays its fee back. A deal whose video is done keeps its fee.
+- **"+20% pay or reach".** The exclusivity gives 20% more reach: the video reach, the stream viewers, and
+  `crossGain` before the cap. More reach gives more view pay and more direct sales.
+- **Direct sales.** A co-stream uses the real sales of the stream. A video collab has direct sales of
+  `views × Balance.collabSalePerView`, as `sponsorship` income. The revenue share comes out of the view pay and the
+  direct sales. The view pay goes to `shorts.pendingPay`, as for each short.
+- **Store visit.** It adds customers to the store for the day through the stream walk-in field of the store
+  (`streamWalkIns`). The sales go through the regular store path.
+- **Known locks and answers.** `cooldown` and `openCallout` are locks that the player sees before the pitch. The other
+  seven reasons are answers that cost the hour. A closed path (Mega on the mutual path, Mega with no introduction,
+  not enough favors) is a lock with its own sentence, not a tenth rejection.
+- **`exclusive`.** A Macro or a Mega is under a brand contract in 12% of the 30-day windows, from the save seed.
+- **`busy`.** 15% for each influencer on each day, from the save seed. A relaunch gives the same answer.
+- **`rival`.** A done collab with a rival in the last 30 days. Rivalry counts in both directions of the catalog.
+- **`trustLow`.** Authenticity under 0.25 on the payment path, or a low benefit with a good overlap and size.
+- **Mega.** The mutual path is closed. The payment path needs a favor value of 1 or more with the Mega (a part from
+  a favor for their circle counts). The favor path needs 5. A direct favor for a Mega is possible, with the 7-day gap.
+- **Favors "from them or their circle".** A favor for A adds an entry for A, and an entry with `via` for each member
+  of the circle of A. The value for a collab with B is the sum of the open entries of B. A part does not make a new part.
+- **Fault of the player.** The three risk events are not the fault of the player. The -8 applies when the player has
+  an open callout with a heat of 60 or more on the video day.
+- **`tierMult`.** The fee grows when the influencer reaches a higher tier than the start tier (1, 2, 4, 8).
+- **Lent card.** The card gets the status `.arriving(daysLeft: 7, from: name)`. This status exists, blocks each sell
+  path, and brings the card back at End Day. No new status was necessary. The card always comes back with no damage.
+- **Favor asks and invitations.** They are functions of the save seed and the week. They need no saved state. An
+  asked favor has 1 more value.
+- **`sellTheirPack`.** It takes 1 hour and needs a store and an open drop. It moves no stock. Phase 7 can add stock.
+- **`InfluencerFavorKind` and `FavorKind`.** The two systems stay apart. They share `setGiveawayStatus` and the sale
+  record (`addReceipt`) only.
+
+### Check result
+
+- Build: 0 warnings, `rc=0`. By the rule in force, nothing else was verified. No screen was opened on a simulator.
+  No pitch, collab, or favor was run in a game.
+
+### For a later guardrail (phase 4)
+
+36. Each of the three paths makes a deal for each tier where the plan permits it. A Mega refuses the mutual path, and
+    the payment path with a favor value of 0. Follower count alone never opens a Mega.
+37. The fee leaves the cash one time, at the yes. A cancel, a break of a waiting deal, and `influencerLeft` pay it
+    back one time. A missed deal and a done deal never pay it back.
+38. `crossGain` equals the plan examples: 372 for the Mid example, and the cap of 4,800 for the Mega example.
+39. Each refusal gives one `CollabRejection`. A refusal takes the hour and no money, and spends no favor.
+40. The risk event of a deal is the same after a relaunch. The scandal takes `tierWeight` reputation one time.
+41. A deal on a day that passed is missed one time: -15 relationship. A co-stream with no stream on its day is missed.
+42. A co-stream: the guest is on the session, on the snapshot, and on the post. A resumed stream keeps the guest.
+    The revenue share uses the stream sales one time.
+43. The revenue share equals `(view pay + direct sales) × share`. The ledger has `sponsorship` for the direct sales
+    and `creatorPayouts` for the fee and the share.
+44. Cooldown: 21 days for the same influencer, 14 days between two Megas.
+45. A favor adds one entry, plus one entry of `floor(value / 2)` for each circle member, and -5 for each rival. A
+    part entry adds no more parts. An entry expires after 90 days. The favor path spends whole entries.
+46. A lent card cannot be sold, listed, shelved, traded, graded, or lent again, and it comes back after 7 days. A
+    found card leaves the stock one time and pays market one time.
+47. Perk 17: the fee does not rise after an early collab. Perk 18: 1.2 before the cap.
+48. An old save with no `guestID`, `result`, `scandalDay`, `invited`, `via`, `lockedFee` decodes.
+49. `CollabPitchSheet`, `CollabResultView`, `FavorLedgerView` on a small screen and with VoiceOver.
+50. `inboxItems()` time with the 24 influencers (`collabInvite` and `favorAsks` run on each call).
+
+### Deferred
+
+- The sales effect of a pack promotion on a player pack run: phase 7 (no player pack exists before phase 6).
+- The aura of a collab, the end of the aura at a break, and the flip at a scandal: phase 5.
+- Damage to a lent card: not built. The plan permits a block with a status, and the status is the safer choice.

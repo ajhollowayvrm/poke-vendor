@@ -424,10 +424,11 @@ extension GameStore {
     /// A nil `seriesID` is a video outside a series (a pack opening, Model/InfluencerPacks.swift): no series momentum,
     /// no size factor, and no series update. `viralFactor` multiplies the viral chance (perk 1, Model/Perks.swift).
     /// `gainReach` is the part of `reachFactor` that also counts for the follower gain. Nil: all of it.
+    /// `guestID` is the influencer who is the guest of the video (Model/Collabs.swift).
     @discardableResult
     func postShort(seriesID: UUID?, subject: String, quality: Double, long: Bool, finale: Bool,
                    gainFactor: Double = 1, reachFactor: Double = 1, sponsored: Bool = false, viralFactor: Double = 1,
-                   gainReach: Double? = nil) -> SocialPost? {
+                   gainReach: Double? = nil, guestID: String? = nil) -> SocialPost? {
         let si = seriesID.flatMap { id in data.shorts.series.firstIndex { $0.id == id } }
         guard seriesID == nil || si != nil, shortBlock(si.map { data.shorts.series[$0] }, long: long) == nil else { return nil }
         spendEditHours(editHours(long: long))
@@ -460,8 +461,9 @@ extension GameStore {
         // day add 0.1 a day, the same as the daily recovery.
         s.addBurnout(Balance.shortBurnout, day: today, cause: series.map { "Episode: \($0.name)" } ?? "Video: \(subject)")
         s.lastPostDay = today
-        let post = SocialPost(day: today, type: .short, subject: subject, views: views, followerChange: change,
+        var post = SocialPost(day: today, type: .short, subject: subject, views: views, followerChange: change,
                               likes: likes, quality: quality * momentum, timing: timing, luck: luck)
+        post.guestID = guestID
         s.posts.append(post)
         data.social = s
         if let series { noteAudienceEpisode(series) }

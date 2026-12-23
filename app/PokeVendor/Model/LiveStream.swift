@@ -166,6 +166,8 @@ final class StreamSession {
     private var waitingSince = 0.0
     /// Rival creators take a share of the Rip & Ship buyers.
     private let ripShipRivalFactor: Double
+    /// The influencer who is the guest of this stream (a co-stream collab, Model/Collabs.swift). Nil: no guest.
+    private(set) var guestID: String?
 
     init(store: GameStore, hours: Double, items: [StreamItem], scheduled: Bool) {
         self.store = store
@@ -182,6 +184,10 @@ final class StreamSession {
             boost = Balance.streamBoost
             store.data.shorts.streamBoostUntil = nil
         }
+        // A co-stream collab that is due today: the guest brings viewers.
+        let guest = store.coStreamGuest
+        guestID = guest
+        boost *= store.coStreamViewerFactor(guest)
         target = boost * (Balance.streamBaseViewers + Balance.streamViewersPerFollower * Double(store.social.followers))
             * store.productionQuality * store.postTiming * luck * (scheduled ? Balance.scheduledStreamBonus : 1)
             * (0.4 + store.social.authenticity)
@@ -226,6 +232,7 @@ final class StreamSession {
         ripShipHits = x.ripShipHits
         waitingSince = x.waitingSince
         ripShipRivalFactor = x.ripShipRivalFactor
+        guestID = x.guestID
         if let active = ripShipActive {
             store.finishRipShip(active.id)
             ripShipActive = nil
@@ -234,7 +241,7 @@ final class StreamSession {
     }
 
     func snapshot() -> StreamSnapshot {
-        StreamSnapshot(hours: hours, scheduled: scheduled, startHour: startHour, followersStart: followersStart, minute: minute,
+        var x = StreamSnapshot(hours: hours, scheduled: scheduled, startHour: startHour, followersStart: followersStart, minute: minute,
                        ended: ended, viewers: viewers, peakViewers: peakViewers, interest: interest, target: target, tips: tips,
                        tipCount: tipCount, followersGained: followersGained, onCamera: onCamera, chat: Array(chat.suffix(30)),
                        items: items, auction: auction, buyNow: buyNow,
@@ -243,6 +250,8 @@ final class StreamSession {
                        lastTalk: lastTalk, minutesRipped: minutesRipped, ripShipWaiting: ripShipWaiting,
                        ripShipActive: ripShipActive, ripShipOrders: ripShipOrders, ripShipHits: ripShipHits,
                        waitingSince: waitingSince, ripShipRivalFactor: ripShipRivalFactor)
+        x.guestID = guestID
+        return x
     }
 
     var totalMinutes: Double { hours * 60 }
@@ -731,11 +740,14 @@ extension GameStore {
         // A stream can run past 11 PM. Those hours come out of sleep (docs/16, Late nights).
         let used = ceil(s.minute / 15) / 4
         data.hour = min(Balance.lateNightLimit, s.startHour + used)
-        let post = SocialPost(day: data.day, type: .stream, subject: "\(formatHours(s.hours)) · \(s.peakViewers) peak viewers",
+        var post = SocialPost(day: data.day, type: .stream, subject: "\(formatHours(s.hours)) · \(s.peakViewers) peak viewers",
                               views: s.peakViewers, followerChange: s.followersGained, likes: s.tipCount, quality: 1, timing: postTiming, luck: 1)
+        post.guestID = s.guestID
         data.social.posts.append(post)
         log("Stream over: \(s.peakViewers) peak viewers, \(money(s.tips)) in tips, \(s.liveSold.count) sale\(s.liveSold.count == 1 ? "" : "s"), \(s.followersGained >= 0 ? "+" : "")\(s.followersGained) followers.",
             cash: s.tips > 0 ? s.tips : nil)
+        // A co-stream collab ends with the stream (Model/Collabs.swift).
+        if let guest = s.guestID { finishCoStream(guest, viewers: s.peakViewers, sales: s.soldTotal) }
         save()
     }
 
@@ -852,4 +864,6 @@ struct StreamSnapshot: Codable {
     var ripShipHits: [UUID: [RipCard]]
     var waitingSince: Double
     var ripShipRivalFactor: Double
+    /// The influencer who is the guest of a co-stream (Model/Collabs.swift). Nil: no guest.
+    var guestID: String?
 }

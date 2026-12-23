@@ -42,6 +42,8 @@ struct SocialPost: Codable, Identifiable, Hashable {
     let timing: Double
     let luck: Double
     var sale: SaleResult?
+    /// The influencer who was the guest of this video or stream (Model/Collabs.swift). Nil: no guest.
+    var guestID: String?
 }
 
 struct SponsorOffer: Codable, Identifiable, Hashable {

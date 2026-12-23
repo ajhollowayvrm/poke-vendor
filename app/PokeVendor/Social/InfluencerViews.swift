@@ -131,6 +131,12 @@ struct InfluencerDetailView: View {
     @Environment(GameStore.self) private var store
     @Environment(AppNav.self) private var nav
     let id: String
+    @State private var pitching = false
+    @State private var favors = false
+    @State private var resultID: CollabResultID?
+
+    /// The collab whose result the sheet shows.
+    private struct CollabResultID: Identifiable { let id: UUID }
 
     var body: some View {
         ScrollView {
@@ -143,6 +149,7 @@ struct InfluencerDetailView: View {
                     perk(person)
                     people(title: "Circle", ids: person.circle, empty: "No circle.")
                     people(title: "Rivals", ids: person.rivals, empty: "No rivals.")
+                    collabs
                     history(state)
                     actions
                 }
@@ -154,6 +161,48 @@ struct InfluencerDetailView: View {
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle(Influencer.id(id)?.name ?? "Influencer")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $pitching) { CollabPitchSheet(id: id) }
+        .sheet(isPresented: $favors) { FavorLedgerView(focus: id) }
+        .sheet(item: $resultID) { CollabResultView(dealID: $0.id) }
+    }
+
+    /// The collabs with this influencer: the one on the calendar, and the results of the old ones.
+    @ViewBuilder
+    private var collabs: some View {
+        let deals = store.collabs(with: id)
+        if !deals.isEmpty {
+            DetailBox(title: "Collabs") {
+                ForEach(deals.prefix(5)) { deal in
+                    Button {
+                        if deal.result != nil { resultID = CollabResultID(id: deal.id) }
+                    } label: {
+                        HStack {
+                            Text("\(GameCalendar.date(deal.day).shortText) ·\u{00A0}\(deal.format.label)").font(.caption).foregroundStyle(Theme.text)
+                            Spacer()
+                            Text(dealText(deal)).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                            if deal.result != nil { Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.muted) }
+                        }
+                        .padding(.vertical, 4)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(RowPressStyle())
+                    .disabled(deal.result == nil)
+                }
+                let cooldown = store.collabCooldown(id)
+                if cooldown > 0 {
+                    Text("The next collab is possible in \(cooldown) day\(cooldown == 1 ? "" : "s").").font(.caption).foregroundStyle(Theme.muted)
+                }
+            }
+        }
+    }
+
+    private func dealText(_ deal: CollabDeal) -> String {
+        switch deal.state {
+        case .scheduled: deal.day == store.day ? "Today" : "On the calendar"
+        case .done: "+\((deal.result?.followers ?? 0).formatted()) followers"
+        case .missed: "Missed"
+        case .cancelled: "Called off"
+        }
     }
 
     private func stats(_ person: Influencer, _ state: InfluencerState) -> some View {
@@ -164,7 +213,7 @@ struct InfluencerDetailView: View {
             line("Trust", "\(Int(state.trust.rounded())) of 100")
             line("Career", state.phase.rawValue.capitalized)
             line("Appears at", person.archetype.venues.joined(separator: ", "))
-            line("Collab fee", person.feeText)
+            line("Collab fee", person.priceRange.upperBound > 0 ? "\(money(store.collabFee(id))) today ·\u{00A0}\(person.feeText)" : person.feeText)
             line("Callout style", person.calloutStyle.label)
             line("Audience overlap", "\(Int((store.audienceOverlap(id) * 100).rounded()))%")
             RelationshipBar(value: state.relationship)
@@ -272,6 +321,12 @@ struct InfluencerDetailView: View {
         case .unfollow: store.unfollowInfluencer(id)
         case .packDrop:
             if let run = store.influencerRun(id) { nav.path.append(.packDrop(run.id)) }
+        case .collab: pitching = true
+        case .filmCollab:
+            if let deal = store.scheduledCollab(id), store.runCollab(deal.id) != nil { resultID = CollabResultID(id: deal.id) }
+        case .cancelCollab:
+            if let deal = store.scheduledCollab(id) { store.cancelCollab(deal.id) }
+        case .favors: favors = true
         }
     }
 }
@@ -279,6 +334,7 @@ struct InfluencerDetailView: View {
 /// The graph of circles and rivalries, and the favors that people owe the player.
 struct NetworkView: View {
     @Environment(GameStore.self) private var store
+    @State private var ledger = false
 
     /// Each link one time, with the IDs in alphabetical order.
     private func links(_ list: (Influencer) -> [String]) -> [(a: String, b: String)] {
@@ -322,6 +378,10 @@ struct NetworkView: View {
                                 .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         }
                     }
+                    Button { ledger = true } label: {
+                        Label("Open the favor ledger", systemImage: "hand.raised").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedTap)
                 }
                 pairs(title: "Circles", links: links(\.circle))
                 pairs(title: "Rivalries", links: links(\.rivals))
@@ -331,6 +391,7 @@ struct NetworkView: View {
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle("Network")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $ledger) { FavorLedgerView() }
     }
 
     private func legend(_ color: Color, _ text: String) -> some View {

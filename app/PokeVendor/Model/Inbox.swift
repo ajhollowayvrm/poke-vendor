@@ -109,6 +109,22 @@ extension GameStore {
         for f in openFavors {
             add("favor-\(f.id)", .favors, .favor(f.id), title: f.kind.label, detail: favorText(f), lastDay: f.dueDay, must: true)
         }
+        // Influencers: a collab of today, an invitation, and the favors that they ask for (Model/Collabs.swift).
+        for deal in collabsToday {
+            let who = Influencer.id(deal.influencerID)?.name ?? "An influencer"
+            add("collab-\(deal.id)", .offers, .open(.influencer(deal.influencerID), button: "Open"), title: "Collab today · \(who)",
+                detail: deal.format == .coStream ? "Go live today. \(who) joins your stream." : "Make the \(deal.format.label.lowercased()) today. A missed collab costs relationship.",
+                lastDay: deal.day, must: true)
+        }
+        if let invite = collabInvite, let person = Influencer.id(invite) {
+            add("collab-invite-\(invite)-\(data.day / 7)", .offers, .open(.influencer(invite), button: "See"), title: "\(person.name) wants a collab",
+                detail: "They asked you. They are not busy for you this week.", lastDay: (data.day / 7) * 7 + 6, must: false)
+        }
+        for ask in favorAsks {
+            add("inf-favor-\(ask.person.id)-\(data.day / 7)", .favors, .open(.influencer(ask.person.id), button: "See"),
+                title: "\(ask.person.name) asks a favor", detail: "\(ask.kind.label). It has 1 more value this week.",
+                lastDay: (data.day / 7) * 7 + 6, must: false)
+        }
         for c in openCallouts where !c.acknowledged {
             add("callout-\(c.id)", .favors, .open(.callouts, button: "Answer"), title: "\(name(of: c.accuser)) called you out",
                 detail: "Heat \(Int(c.heat)). Answer it.", lastDay: nil, must: true)

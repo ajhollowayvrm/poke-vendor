@@ -8,6 +8,8 @@ import Foundation
 // 5 the raw card detail (Inventory/DetailViews.swift), 6 `gradingFee` (Model/Upgrades.swift), 7 `callBlock`
 // (Model/MarketCalls.swift), 8 `OddsSheet` (Buy/OddsSheet.swift), 13 `huntStock` (Model/Hunting.swift),
 // 14 `ShowSession.counter` (Model/Shows.swift), 21 `applyFakeReadings` (Model/Counterfeits.swift).
+// Phase 4: 1 also on a collab video with that guest (`runCollab`), 17 `collabFee` and `finishCollab`, 18 `collabGain`
+// (all in Model/Collabs.swift). Perks 17 and 18 apply to each collab with their influencer, with no relationship rule.
 
 extension Balance {
     /// A perk is active at this relationship or more.

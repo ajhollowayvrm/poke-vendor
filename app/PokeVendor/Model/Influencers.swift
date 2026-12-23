@@ -240,7 +240,7 @@ struct Influencer: Identifiable, Hashable, Sendable {
 
 /// One action on the detail screen of an influencer. `reason` says why the action is locked. Nil: the player can do it.
 struct InfluencerAction: Identifiable, Hashable {
-    enum Kind: Hashable { case follow, unfollow, packDrop }
+    enum Kind: Hashable { case follow, unfollow, packDrop, collab, filmCollab, cancelCollab, favors }
 
     let kind: Kind
     let title: String
@@ -354,8 +354,12 @@ extension GameStore {
     /// (Model/InfluencerAmbient.swift): posts, heat, scandals, and the weekly steps.
     func influencersEndDay() -> [String] {
         influencerRelationshipsEndDay()
+        // The collabs: a missed deal, and a scandal after a collab (Model/Collabs.swift). Then the old favors.
+        var lines = collabsEndDay()
+        influencerFavorsEndDay()
         // The pack drops: pause, flop, and the start of a run (Model/InfluencerPacks.swift).
-        return dropsEndDay()
+        lines += dropsEndDay()
+        return lines
     }
 
     /// The actions on the detail screen of an influencer, each with the reason when it is locked.
@@ -372,6 +376,18 @@ extension GameStore {
         if let run = influencerRun(id) {
             actions.append(InfluencerAction(kind: .packDrop, title: "See the pack drop ·\u{00A0}\(money(run.price))", icon: "shippingbox"))
         }
+        // Collabs and favors (Model/Collabs.swift, Model/FavorLedger.swift).
+        if let deal = scheduledCollab(id) {
+            if deal.day <= data.day {
+                actions.append(InfluencerAction(kind: .filmCollab, title: "Make the \(deal.format.label.lowercased())", icon: deal.format.icon,
+                                                reason: collabRunBlock(deal)))
+            } else {
+                actions.append(InfluencerAction(kind: .cancelCollab, title: "Call off the collab", icon: "xmark.circle"))
+            }
+        } else {
+            actions.append(InfluencerAction(kind: .collab, title: "Pitch a collab", icon: "person.2.wave.2", reason: collabLock(id)))
+        }
+        actions.append(InfluencerAction(kind: .favors, title: "Do a favor", icon: "hand.raised"))
         return actions
     }
 
