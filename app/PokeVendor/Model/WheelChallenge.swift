@@ -207,7 +207,7 @@ extension GameStore {
 
     /// The packs of a sealed item that count. A closed case counts none: it opens first.
     func wheelPackCount(_ item: SealedItem, sets: Set<String>) -> Int {
-        item.isCase ? 0 : packSlugs(of: item).filter(sets.contains).count
+        item.isCase ? 0 : packSlugs(of: item).map(SetLibrary.cardSlug).filter(sets.contains).count
     }
 
     /// The sealed items that the player can rip now: no status, not in the PC.

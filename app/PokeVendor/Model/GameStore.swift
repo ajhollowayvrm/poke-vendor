@@ -1144,7 +1144,9 @@ final class GameStore {
     /// The set of each pack in a sealed item, front first. An assorted box holds its own packs (`BoxContents`).
     func packSlugs(of item: SealedItem) -> [String] {
         if item.brokenFrom == nil, let product = SetLibrary.product(item.productID), product.packs == item.packs {
-            if let contents = item.contents, contents.count == product.packs { return contents }
+            // Packs saved before a catalog fix give way to the listed packs (the 30th Celebration Classic Collection pack).
+            if let contents = item.contents, contents.count == product.packs,
+               product.isAssorted || contents.sorted() == product.packSlugs.sorted() { return contents }
             return BoxContents.draw(product, key: item.id.uuidString)
         }
         return Array(repeating: item.setSlug, count: item.packs)
@@ -1309,7 +1311,8 @@ final class GameStore {
                     save saves: Bool = true) -> [CardPrint] {
         var extras: [CardPrint] = []
         var newIDs: [UUID] = []
-        notePackOpened(setSlug)
+        let cardSlug = SetLibrary.cardSlug(setSlug)
+        notePackOpened(cardSlug)
         noteSponsorGiftOpened(sourceID)
         // The Pokédex records the pulls of this pack at the end of the function (Model/Pokedex.swift). A Hits only rip
         // (save false) records once for all its packs.
@@ -1349,7 +1352,7 @@ final class GameStore {
             guard let print = card.print else { continue }
             if card.isHit {
                 // The card keeps the ID of the rip card, so the rip summary can protect it (docs/56-card-protection.md).
-                var pull = OwnedCard(id: card.id, print: print, setSlug: setSlug, acquired: .now, paid: nil, ripID: ripID,
+                var pull = OwnedCard(id: card.id, print: print, setSlug: cardSlug, acquired: .now, paid: nil, ripID: ripID,
                                      condition: card.condition, acquiredDay: data.day)
                 pull.copyError = card.copyError
                 pulls.append(pull)
@@ -1375,11 +1378,11 @@ final class GameStore {
             newIDs.append(owned.id)
             data.raw.append(owned)
         }
-        if let i = data.bulk.firstIndex(where: { $0.ripID == ripID && $0.setSlug == setSlug && $0.shipOrder == order }) {
+        if let i = data.bulk.firstIndex(where: { $0.ripID == ripID && $0.setSlug == cardSlug && $0.shipOrder == order }) {
             data.bulk[i].cards += bulk
             newIDs.append(data.bulk[i].id)
         } else if !bulk.isEmpty {
-            var group = BulkGroup(ripID: ripID, setSlug: setSlug, date: .now, cards: bulk, day: data.day)
+            var group = BulkGroup(ripID: ripID, setSlug: cardSlug, date: .now, cards: bulk, day: data.day)
             group.pulled = true
             group.shipOrder = order
             newIDs.append(group.id)

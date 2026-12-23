@@ -738,5 +738,13 @@
   "sources": ["https://bulbapedia.bulbagarden.net/wiki/Mega_Evolution_TCG_Series_merchandise", "https://www.pokebeach.com/2026/08/delta-reign-tcg-set-officially-revealed-for-november-full-product-lineup", "https://tcgcsv.com/tcgplayer/3/24451/products + /prices (ME: Mega Evolution Promo, 2026-12-06)", "https://www.tcgplayer.com/product/712104"]},
  "630686": {"name": "Black Bolt Elite Trainer Box", "packs": 9, "mix": {"black-bolt": 9},
   "note": "The parser read the shared Black Bolt and White Flare section and gave this box White Flare packs. Every Black Bolt ETB holds Black Bolt packs.",
-  "sources": ["https://www.pokebeach.com/2025/07/black-bolt-and-white-flare-english-set-guides-full-card-lists-pull-rates-cut-cards-products-and-more", "https://www.tcgplayer.com/product/630686"]}
+  "sources": ["https://www.pokebeach.com/2025/07/black-bolt-and-white-flare-english-set-guides-full-card-lists-pull-rates-cut-cards-products-and-more", "https://www.tcgplayer.com/product/630686"]},
+ "704190": {"name": "30th Celebration Ultra-Premium Collection [Day]", "packs": 30, "mix": {"30th-celebration": 29, "30th-classic-collection": 1}, "note": "29 booster packs and 1 Classic Collection pack of 3 cards.",
+  "sources": ["https://www.tcgplayer.com/product/704190", "https://www.pokebeach.com/2026/09/30th-celebration-english-set-guide-full-card-list-products-store-promotions-and-more"]},
+ "704191": {"name": "30th Celebration Ultra-Premium Collection [Night]", "packs": 30, "mix": {"30th-celebration": 29, "30th-classic-collection": 1}, "note": "29 booster packs and 1 Classic Collection pack of 3 cards.",
+  "sources": ["https://www.tcgplayer.com/product/704191", "https://www.pokebeach.com/2026/09/30th-celebration-english-set-guide-full-card-list-products-store-promotions-and-more"]},
+ "738951": {"name": "30th Celebration Ultra-Premium Collection Set [Day & Night]", "packs": 60, "mix": {"30th-celebration": 58, "30th-classic-collection": 2}, "note": "One Day box and one Night box.",
+  "sources": ["https://www.tcgplayer.com/product/738951", "https://www.pokebeach.com/2026/09/30th-celebration-english-set-guide-full-card-list-products-store-promotions-and-more"]},
+ "704192": {"name": "30th Celebration Classic Collection Pack", "kind": "Booster pack", "packs": 1, "mix": {"30th-classic-collection": 1}, "note": "A loose 3-card pack out of an Ultra-Premium Collection.",
+  "sources": ["https://www.tcgplayer.com/product/704192", "https://www.pokebeach.com/2026/09/30th-celebration-english-set-guide-full-card-list-products-store-promotions-and-more"]}
 }

@@ -15669,6 +15669,25 @@
   "mixGuess": false
  },
  {
+  "id": "704192",
+  "name": "30th Celebration Classic Collection Pack",
+  "kind": "Booster pack",
+  "packs": 1,
+  "inPrint": false,
+  "mix": [
+   {
+    "slug": "30th-classic-collection",
+    "packs": 1
+   }
+  ],
+  "promos": [],
+  "pickOnePromo": false,
+  "market": 67.5616,
+  "msrp": null,
+  "image": "https://tcgplayer-cdn.tcgplayer.com/product/704192_in_800x800.jpg",
+  "mixGuess": false
+ },
+ {
   "id": "276595",
   "name": "Ancient Origins Sleeved Booster Pack Art Bundle [Set of 4]",
   "kind": "Booster pack",
@@ -26768,12 +26787,16 @@
   "id": "738951",
   "name": "30th Celebration Ultra-Premium Collection Set [Day & Night]",
   "kind": "Collection",
-  "packs": 30,
+  "packs": 60,
   "inPrint": true,
   "mix": [
    {
     "slug": "30th-celebration",
-    "packs": 30
+    "packs": 58
+   },
+   {
+    "slug": "30th-classic-collection",
+    "packs": 2
    }
   ],
   "promos": [
@@ -26830,7 +26853,7 @@
   "market": 616.06,
   "msrp": 39.99,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/738951_in_800x800.jpg",
-  "mixGuess": true
+  "mixGuess": false
  },
  {
   "id": "704190",
@@ -26841,7 +26864,11 @@
   "mix": [
    {
     "slug": "30th-celebration",
-    "packs": 30
+    "packs": 29
+   },
+   {
+    "slug": "30th-classic-collection",
+    "packs": 1
    }
   ],
   "promos": [
@@ -26898,7 +26925,7 @@
   "market": 318.99,
   "msrp": 39.99,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/704190_in_800x800.jpg",
-  "mixGuess": true
+  "mixGuess": false
  },
  {
   "id": "704191",
@@ -26909,7 +26936,11 @@
   "mix": [
    {
     "slug": "30th-celebration",
-    "packs": 30
+    "packs": 29
+   },
+   {
+    "slug": "30th-classic-collection",
+    "packs": 1
    }
   ],
   "promos": [
@@ -26966,7 +26997,7 @@
   "market": 348.3148,
   "msrp": 39.99,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/704191_in_800x800.jpg",
-  "mixGuess": true
+  "mixGuess": false
  },
  {
   "id": "722832",

@@ -28,7 +28,19 @@ enum SetLibrary {
         return sets
     }()
 
-    static func info(_ slug: String) -> SetInfo? { infoBySlug[slug] }
+    static func info(_ slug: String) -> SetInfo? { slug == classicPack ? classicPackInfo : infoBySlug[slug] }
+
+    /// The 3-card Classic Collection pack of the 30th Celebration Ultra-Premium Collections. It is a pack, not a set:
+    /// it has no set file and no place in `index`, and its cards are cards of `classicHome` (docs/sets/30th-celebration.md).
+    static let classicPack = "30th-classic-collection"
+    static let classicHome = "30th-celebration"
+    private static let classicPackInfo: SetInfo? = infoBySlug[classicHome].map {
+        SetInfo(slug: classicPack, name: "30th Celebration Classic Collection", era: $0.era, series: $0.series, prints: 0,
+                release: $0.release)
+    }
+
+    /// The set that owns the cards of a pack. Only the Classic Collection pack differs from its pack slug.
+    static func cardSlug(_ pack: String) -> String { pack == classicPack ? classicHome : pack }
     private static let slugByName = Dictionary(index.map { ($0.name, $0.slug) }, uniquingKeysWith: { a, _ in a })
 
     /// The slug of the set with this name. Nil when no set file has the name (a Black Star promo set, for example).
@@ -74,6 +86,7 @@ enum SetLibrary {
     }
 
     private static func load(_ slug: String) -> SetData {
+        if slug == classicPack { return classicPackData() }
         var set = SetData.load(slug)
         for i in set.prints.indices {
             set.prints[i].setSlug = slug
@@ -91,6 +104,17 @@ enum SetLibrary {
             }
         }
         return set
+    }
+
+    /// Three different Classic Collection cards. The slug is the home set's, so prices and binders see its cards.
+    private static func classicPackData() -> SetData {
+        let home = set(classicHome)
+        let name = "Classic Collection"
+        let cards = home.slots.flatMap(\.outcomes).first { $0.name == name }?.prints ?? []
+        let slot = PackSlot(name: name, count: 3, outcomes: [SlotOutcome(name: name, entry: name, odds: 1, prints: cards)])
+        return SetData(slug: classicHome, name: classicPackInfo?.name ?? name, packCost: loosePack(classicPack)?.baseMarket,
+                       packImage: loosePack(classicPack)?.image, slots: [slot], prints: home.prints, era: home.era,
+                       series: home.series, order: [name, name, name], trick: 0, specialPacks: nil, pairs: nil, gem: home.gem)
     }
 
     /// The prints of each loaded set by number, name, and variant, for a saved print reference (`CardPrint` decoding).

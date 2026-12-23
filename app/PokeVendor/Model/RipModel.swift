@@ -448,7 +448,7 @@ final class RipModel {
             extras += store?.commitPack(from: pack.sourceID, setSlug: pack.setSlug, paidPerPack: pack.paidPerPack,
                                         ripID: ripID, cards: built.cards, save: false) ?? []
             packCards[i] = built.cards
-            packPulls.append(RipPackPulls(slug: pack.setSlug, prints: built.cards.compactMap(\.print)))
+            packPulls.append(RipPackPulls(slug: SetLibrary.cardSlug(pack.setSlug), prints: built.cards.compactMap(\.print)))
             if built.resealed, !fakes.contains(where: { $0.sourceID == pack.sourceID }) { fakes.append(pack) }
             if firstSpecial == nil, let special = built.special {
                 firstSpecial = special
@@ -519,7 +519,7 @@ final class RipModel {
             openAll()
         } else if let pack = currentPack {
             noteWheelBaseline()
-            packPulls.append(RipPackPulls(slug: pack.setSlug, prints: stack.compactMap(\.print)))
+            packPulls.append(RipPackPulls(slug: SetLibrary.cardSlug(pack.setSlug), prints: stack.compactMap(\.print)))
             let extras = store?.commitPack(from: pack.sourceID, setSlug: pack.setSlug, paidPerPack: pack.paidPerPack,
                                            ripID: ripID, cards: stack) ?? []
             if !extras.isEmpty { packExtras = extras }
@@ -619,7 +619,7 @@ final class RipModel {
     func shouldStop(_ card: RipCard) -> Bool {
         if card.id == stoppedID { return false }
         if resealed { return pile.isEmpty }
-        guard let slug = currentPack?.setSlug else { return card.isHit }
+        guard let slug = currentPack.map({ SetLibrary.cardSlug($0.setSlug) }) else { return card.isHit }
         return store?.stops(card, in: slug) ?? card.isHit
     }
 
@@ -672,7 +672,7 @@ final class RipModel {
 
 extension RipModel {
     /// The sets of this rip: every pack of a combined rip, else the pack on screen.
-    private var ripSlugs: [String] { combinedSlugs ?? [currentPack?.setSlug].compactMap { $0 } }
+    private var ripSlugs: [String] { (combinedSlugs ?? [currentPack?.setSlug].compactMap { $0 }).map(SetLibrary.cardSlug) }
 
     /// The set a pulled card belongs to, among the sets of this rip.
     private func masterSlug(of print: CardPrint) -> String? {

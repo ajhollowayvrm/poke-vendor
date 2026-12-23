@@ -71,6 +71,7 @@ MISC_GROUP = "2374"
 PC_TAG = " [Pokemon Center stamp]"
 PC_VARIANT = "Holo · Pokémon Center Stamp"
 STAMP = "Prismatic Evolutions Stamp"
+CLASSIC_PACK = "30th-classic-collection"
 HOME = "prismatic-evolutions"
 # A box median from fewer sales than this does not count, so one odd sale cannot set a box price (AJ, 2026-11-26).
 MIN_BOX_SALES = 3
@@ -97,6 +98,9 @@ def load_sets():
     for f in glob.glob(os.path.join(APP_SETS, "*.json")):
         d = json.load(open(f))
         sets[d["slug"]] = d
+    # The 3-card pack of the 30th Celebration Ultra-Premium Collections. It is no set file (SetLibrary.classicPack).
+    sets[CLASSIC_PACK] = {"slug": CLASSIC_PACK, "name": "30th Celebration Classic Collection", "era": "mega-evolution",
+                          "prints": []}
     return sets
 
 
@@ -583,9 +587,12 @@ def main():
             promos = [x for x in promos if x]
         name = re.sub(r"\s+", " ", it["name"])
         msrp = next((v for k, v in MSRP_BY_NAME if k in name), MSRP_BY_KIND.get(it["kind"]))
+        # The loose Classic Collection pack comes only from opened Ultra-Premium Collections, so no store sells it.
+        if list(mix) == [CLASSIC_PACK]:
+            msrp = None
         # The mix lists the home set first, then the rest by count.
         order = sorted(mix.items(), key=lambda kv: (kv[0] != HOME, -kv[1], kv[0]))
-        in_print = all(sets[s].get("era") in IN_PRINT_ERAS for s in mix)
+        in_print = list(mix) != [CLASSIC_PACK] and all(sets[s].get("era") in IN_PRINT_ERAS for s in mix)
         out.append({"id": str(it["id"]), "name": name, "kind": it["kind"], "packs": packs, "inPrint": in_print,
                     "mix": [{"slug": s, "packs": n} for s, n in order],
                     "promos": promos, "pickOnePromo": "Surprise Box" in name,

@@ -69,6 +69,7 @@ final class GameTests {
         timed("account", businessAccount)
         timed("counter", counterEvents)
         timed("loosePacks", loosePacks)
+        timed("classicPack", classicPack)
         timed("storeShift", storeShift)
         timed("resume", resumeEvents)
         timed("storeHours", storeHours)
@@ -11137,6 +11138,34 @@ final class GameTests {
 
     /// A break splits the cost and keeps the packs on the shelf. The pack display holds packs off the sealed slots, and
     /// its buyers pay the shelf price. Strangers mostly pay the sticker. Regulars with high rapport haggle more.
+    /// A 30th Celebration Ultra-Premium Collection holds 29 booster packs and 1 Classic Collection pack of 3 cards.
+    private func classicPack() {
+        fresh()
+        let classic = SetLibrary.classicPack
+        for (id, units) in [("704190", 1), ("704191", 1), ("738951", 2)] {
+            let slugs = SetLibrary.product(id)?.packSlugs ?? []
+            check(slugs.count == 30 * units && slugs.filter { $0 == classic }.count == units,
+                  "UPC \(id) does not hold \(units) Classic Collection pack(s)")
+        }
+        let cards = PackBuilder(cardSet: SetLibrary.set(classic)).build().cards.compactMap(\.print)
+        check(Set(cards.map(\.num)).count == 3 && cards.allSatisfy { $0.rarityName == "Classic Collection" && $0.setSlug == SetLibrary.classicHome },
+              "a Classic Collection pack does not give 3 Classic Collection cards")
+        guard let product = SetLibrary.product("704190") else { return }
+        let item = SealedItem(setSlug: product.homeSlug, name: product.name, packs: product.packs, paid: 180, acquired: .now,
+                              source: "Test", productID: product.id, acquiredDay: store.day)
+        store.data.sealed.append(item)
+        store.breakIntoPacks(item.id)
+        let loose = store.data.sealed.filter { $0.brokenFrom == item.id && $0.setSlug == classic }
+        check(loose.count == 1 && loose.first?.productID == "704192", "a broken UPC does not give the loose Classic Collection pack")
+        if let pack = loose.first {
+            let rip = UUID()
+            store.commitPack(from: pack.id, setSlug: classic, paidPerPack: pack.paidPerPack, ripID: rip,
+                             cards: PackBuilder(cardSet: SetLibrary.set(classic)).build().cards)
+            let kept = store.data.raw.filter { $0.ripID == rip }.map(\.setSlug) + store.data.bulk.filter { $0.ripID == rip }.map(\.setSlug)
+            check(!kept.isEmpty && kept.allSatisfy { $0 == SetLibrary.classicHome }, "Classic Collection cards are not 30th Celebration cards")
+        }
+    }
+
     private func loosePacks() {
         fresh()
         openTestStore()

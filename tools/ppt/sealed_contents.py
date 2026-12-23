@@ -31,6 +31,8 @@ sys.path.insert(0, HERE)
 import sealed_catalog as C  # noqa: E402
 
 OVERRIDES = os.path.join(HERE, "sealed_overrides.json")
+# Packs that an override can name and that are no set: the app builds them from a set (SetLibrary.classicPack).
+PACK_SLUGS = {"30th-classic-collection"}
 # A count. "101" in "14/101" and the "a" at the end of a word are not counts.
 COUNT_ALTS = r"\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve"
 COUNT = r"(?<![/\w])(" + COUNT_ALTS + r")"
@@ -449,7 +451,7 @@ def contents_for(row, slug, era, text, index, overrides, own_set=frozenset()):
            "confidence": confidence, "packs_note": note}
     o = overrides.get(str(row["id"]))
     if o:
-        out.update({k: o[k] for k in ("packs", "mix", "promos", "other", "note", "pools") if k in o})
+        out.update({k: o[k] for k in ("kind", "packs", "mix", "promos", "other", "note", "pools") if k in o})
         out.update(source="Research", sources=o["sources"], confidence=confidence_of(out["packs"], out["mix"]), packs_note="")
     return out
 
@@ -467,7 +469,7 @@ def load_overrides():
             if not o.get("sources"):
                 raise SystemExit(f"tools/ppt/sealed_overrides.json {pid}: an excluded product needs sources")
             continue
-        bad = [k for k in o.get("mix", {}) if k != "unknown" and k not in series and k not in SETS.values()]
+        bad = [k for k in o.get("mix", {}) if k != "unknown" and k not in series and k not in PACK_SLUGS and k not in SETS.values()]
         if bad or not o.get("sources") or sum(o.get("mix", {}).values()) > (o.get("packs") or 0):
             raise SystemExit(f"tools/ppt/sealed_overrides.json {pid}: bad mix keys {bad}, no sources, or more packs in the mix")
         # Production waves: one pool of set slugs for each pack that the mix does not name. The game draws each copy.
