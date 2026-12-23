@@ -10,7 +10,7 @@ struct PokeVendorApp: App {
         // Card images come from the TCGplayer CDN. Keep them on disk between launches.
         URLCache.shared = URLCache(memoryCapacity: 64 << 20, diskCapacity: 512 << 20)
         #if DEBUG
-        HangReports.shared.start()
+        if !Verify.isOn { HangReports.shared.start() }
         #endif
     }
 
@@ -25,7 +25,10 @@ struct PokeVendorApp: App {
     var body: some Scene {
         WindowGroup {
             #if DEBUG
-            if let i = ProcessInfo.processInfo.arguments.firstIndex(of: "-marks") {
+            // Guardrail aid: `-verify` checks the rules of the game and shows no game screen (Verify/Verify.swift).
+            if Verify.isOn {
+                VerifyView()
+            } else if let i = ProcessInfo.processInfo.arguments.firstIndex(of: "-marks") {
                 let args = ProcessInfo.processInfo.arguments
                 MarkGallery(page: i + 1 < args.count ? Int(args[i + 1]) ?? 0 : 0)
             } else if let i = ProcessInfo.processInfo.arguments.firstIndex(of: "-foils") {

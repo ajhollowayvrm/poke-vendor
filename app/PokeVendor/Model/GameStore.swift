@@ -529,9 +529,20 @@ final class GameStore {
         card.print = fresh
     }
 
-    init() {
-        url = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("game.json")
+    /// The save of the player.
+    nonisolated static var liveSaveURL: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("game.json")
+    }
+
+    /// `saveURL` nil: the save of the player. In verify mode (Verify/Verify.swift) nil gives a new throwaway path, so
+    /// no store of a verify run can read, change, or delete the save of the player.
+    init(at saveURL: URL? = nil) {
+        #if DEBUG
+        url = saveURL ?? (Verify.isOn ? Verify.newSaveURL() : Self.liveSaveURL)
+        if Verify.isOn { precondition(Verify.isScratch(url), "Verify mode must not use a save outside its scratch folder.") }
+        #else
+        url = saveURL ?? Self.liveSaveURL
+        #endif
         if let file = try? Data(contentsOf: url) {
             // The save must have the schema version of this build. An older save cannot load (docs/83, Save schema).
             let json = Self.saveJSON(file)
@@ -2475,6 +2486,14 @@ final class GameStore {
             try? (packed as Data).write(to: url, options: .atomic)
         }
     }
+
+    #if DEBUG
+    /// The file of this store. Verify mode loads it again to act as a relaunch.
+    var saveFile: URL { url }
+
+    /// Waits until each save that `saveNow` asked for is on disk.
+    static func flushSaves() { saveQueue.sync {} }
+    #endif
 
     /// The JSON of a save file. The file is compressed JSON, or the old plain JSON.
     nonisolated static func saveJSON(_ file: Data) -> Data {
