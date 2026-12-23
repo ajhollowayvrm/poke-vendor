@@ -558,6 +558,7 @@ final class GameStore {
         seedContacts()
         ensureRepContact()
         seedRivals()
+        seedInfluencers()
         seedPressureLog()
         restoreActiveEvent()
     }
@@ -1022,6 +1023,7 @@ final class GameStore {
         scheduleSales()
         seedContacts()
         seedRivals()
+        seedInfluencers()
         seedPressureLog()
         save()
     }
@@ -1991,6 +1993,7 @@ final class GameStore {
         data.fleaVisits.removeAll { $0 < fleaKeep }
         lines += calloutsEndDay()
         lines += rivalsEndDay()
+        lines += influencersEndDay()
         lines += packRunsEndDay()
         let boostDay = data.day
         data.priceBoosts = data.priceBoosts.filter { $0.value >= boostDay }

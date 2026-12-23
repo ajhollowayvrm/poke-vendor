@@ -457,6 +457,7 @@ extension GameStore {
                               likes: likes, quality: quality * series.momentum, timing: timing, luck: luck)
         s.posts.append(post)
         data.social = s
+        noteAudienceEpisode(series)
         // View pay from 10,000 followers. A long video qualifies for the better rate.
         if data.social.followers >= Balance.viewPayFollowers {
             data.shorts.pendingPay += Double(views) / 1_000 * (long ? Balance.viewPayLong : Balance.viewPayShort)

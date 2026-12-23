@@ -24,6 +24,8 @@ struct CreatorEconomy: Codable {
     var sentiment = AudienceSentiment()
     /// The ambient influencer loop (plan section 4A).
     var world = AmbientState()
+    /// What the player posted and sold on each of the last 60 days, by audience segment (Model/Influencers.swift).
+    var audience: [AudienceDay] = []
 }
 
 /// Each field decodes alone. A field that does not decode takes its default and the other fields stay.
@@ -45,6 +47,7 @@ extension CreatorEconomy {
         promos = v(.promos, promos)
         sentiment = v(.sentiment, sentiment)
         world = v(.world, world)
+        audience = v(.audience, audience)
     }
 }
 
@@ -69,6 +72,10 @@ struct InfluencerState: Codable, Hashable {
     var momentum = 0.0
     var phaseDay = 0
     var nextRunDay = 0
+    /// The last day with contact: a relationship change, a purchase of their pack, or a collab. Nil: no contact yet.
+    var lastContactDay: Int?
+    /// The last day that a pack opening video used the reach of this influencer (Model/InfluencerPacks.swift).
+    var packVideoDay: Int?
 }
 
 // MARK: - Collabs and favors (phase 4)
@@ -151,6 +158,12 @@ struct PackPromo: Codable, Identifiable, Hashable {
     let endDay: Int
     /// The multiplier of `hype` while the promotion runs.
     var hype = 1.0
+}
+
+/// The weight of the posts and the sales of one day, for each audience segment. The key is the raw value of the segment.
+struct AudienceDay: Codable, Hashable {
+    let day: Int
+    var weights: [String: Double] = [:]
 }
 
 // MARK: - Sentiment (phase 10)

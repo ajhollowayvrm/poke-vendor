@@ -41,6 +41,8 @@ extension GameStore {
                     ids: [UUID] = [], markets: [UUID: Double]? = nil, offShelf: Bool = false, paidOnDay: Int? = nil) {
         // The Pokédex records a card before it leaves (Model/Pokedex.swift).
         registerPokedex()
+        // The audience of the player follows what the player sells (Model/Influencers.swift).
+        noteAudienceSale(ids)
         receipts.append(SaleReceipt(name: name, venue: venue, price: price, net: net, paid: paid, overstatedCondition: overstated,
                                     paidOnDay: paidOnDay))
         creditChallenge(ids, net: net, markets: markets)

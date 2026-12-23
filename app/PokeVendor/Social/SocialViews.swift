@@ -43,6 +43,11 @@ struct SocialHubView: View {
                         ChevronRow(icon: "megaphone", title: "Sponsor directory", detail: sponsorDetail)
                     }
                     .buttonStyle(RowPressStyle())
+                    ZoomLink(to: .influencers) {
+                        ChevronRow(icon: "person.2.wave.2", title: "Influencers",
+                                   detail: "\(Influencer.catalog.count) creators ·\u{00A0}\(store.followedInfluencers.count) followed")
+                    }
+                    .buttonStyle(RowPressStyle())
                     ForEach(store.episodePiles) { EpisodePileCard(pile: $0) }
                     ForEach(store.allGiveaways, id: \.itemID) { GiveawayCard(giveaway: $0) }
                     ShortsSection()

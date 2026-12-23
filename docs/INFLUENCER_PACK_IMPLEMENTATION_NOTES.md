@@ -209,3 +209,89 @@ Optional.
 
 - `packRunClosed(_:)` has no action yet. Phase 3 (influencer relaunch) and phase 6 (player run) fill it.
 - `PackUnit` is declared and not used yet (plan section 3 names it). Phase 6 uses it or removes it.
+
+---
+
+## Phase 2: influencer catalog, state, audience overlap, directory
+
+### What phase 2 built
+
+- `Model/Influencers.swift`: the types of the catalog (`Segment`, `ReachTier`, `Archetype`, `AuraEffect`,
+  `CalloutStyle`, `PerkID`, `Perk`, `PackTheme`, `Influencer`), the 14 archetypes with the values of section 4A, and
+  the store functions (state, seed, follow, relationship, decay, audience vector, overlap, actions).
+- `Model/InfluencerCatalog.swift`: the 24 entries. The file is data only. To add an influencer, add one entry.
+- `Social/InfluencerViews.swift`: `InfluencerDirectoryView` (cards and filters for tier, segment, followed),
+  `InfluencerDetailView` (stats, the six aura labels, pack, perk, circle, rivals, history, actions with a reason when
+  an action is locked), `NetworkView` (graph of circles and rivalries, the favors that people owe the player).
+- Entry: Social tab, row "Influencers", below the sponsor directory. Routes `.influencers`, `.influencer(id)`,
+  `.network`.
+- End Day: `influencersEndDay()` runs after `rivalsEndDay()` and before `packRunsEndDay()`.
+
+### Files changed
+
+- New: `Model/Influencers.swift`, `Model/InfluencerCatalog.swift`, `Social/InfluencerViews.swift`.
+- Changed: `Model/CreatorEconomy.swift` (`creator.audience`, `AudienceDay`, `InfluencerState.lastContactDay`,
+  `InfluencerState.packVideoDay`), `Model/GameStore.swift` (seed at the two `seedRivals()` sites, End Day line),
+  `Model/Sales.swift`, `Model/Social.swift`, `Model/Shorts.swift` (one audience line each), `App/AppNav.swift`,
+  `Social/SocialViews.swift`, the project file.
+
+### API for later phases
+
+| Need | Call |
+|---|---|
+| Catalog entry | `Influencer.id("kit")`, `Influencer.catalog` |
+| Saved state (default for an ID without state) | `store.influencerState(id)` |
+| Change the state | `store.updateInfluencer(id) { $0.heat += 5 }` (no save; the caller saves) |
+| Relationship change, clamped to -100...100, with a history line; it counts as contact | `store.changeRelationship(id, by:, note:)` |
+| Contact with no value change | `store.touchInfluencer(id)` |
+| History line | `store.rememberInfluencer(id, text)` |
+| Tier of today (from the followers of today) | `store.influencerTier(id)`; catalog tier: `Influencer.tier` |
+| Overlap 0...1 | `store.audienceOverlap(id)`; player vector: `store.playerAudience` |
+| Aura values | `Influencer.aura` (`[AuraEffect]`), gate `Influencer.auraNeeds` (Inez: 20) |
+| Circle and rivals | `Influencer.circle`, `Influencer.rivals` (IDs, written on both sides) |
+| Fee range, pack theme, callout style, perk | `priceRange`, `pack`, `calloutStyle.label`, `perk` |
+| Action buttons of the detail screen | `store.influencerActions(id)` returns `[InfluencerAction]`; add a `Kind` case and a line there, and a case in `InfluencerDetailView.run(_:)` |
+| Daily step | `store.influencersEndDay() -> [String]`; phase 9 adds the ambient loop there |
+
+### Ambiguities and choices
+
+- **Player audience vector.** The game saves no log of sales. `creator.audience` is a new saved tally for each day
+  (`AudienceDay`). A post, an episode, and a sale add weights to it. The vector is an equal prior (1 for each
+  segment) plus the last 60 days, normalized. The weights of each post type and each series format are in
+  `Balance.audienceOfPost` and `Balance.audienceOfSeries`. The segments of a sold item come from
+  `audienceSegments(ofItem:)` (kind, era, price).
+- **Niche vectors.** The plan gives the niche as words. The six shares of each influencer are a choice of this build.
+- **Circles and rivals.** The plan fixes three links (Kit to Ripley to Maxx, Frank and Dee, Rex and Maxx). The other
+  links are a choice of this build. Each link is written on both sides.
+- **Pool filters.** The plan gives the pool as a theme text. The filter of each theme (eras, kinds, wear, maximum
+  items) is a choice of this build.
+- **Handles and personalities** are short invented texts. The plan gives the personality words.
+- **No contact.** `lastContactDay` holds the last contact. A follow is not a contact, because a follow and unfollow
+  cycle would stop the decay at no cost.
+- **Tier labels.** The directory shows the tier from the followers of today, not the catalog tier.
+- **Name.** The existing `relationshipsEndDay()` belongs to the regulars. The new step is
+  `influencerRelationshipsEndDay()`.
+
+### Check result
+
+- Build: 0 warnings, `rc=0`. By the rule in force, nothing else was verified. No screen was opened on a simulator.
+- One design aid ran one time in the generator script of the catalog, outside the repo: each circle link and each
+  rival link has its other side, and each niche vector sums to 1. It printed no error. It is not in the repo.
+
+### For a later guardrail (phase 2)
+
+17. Catalog: 24 unique IDs; each niche sums to 1; each circle and rival ID exists and has its other side; each
+    ladder name exists; each theme has 5 tier names; no name matches a real creator.
+18. `seedInfluencers()` runs two times with no change; a new run has 24 states.
+19. Decay: a relationship of 20 with no contact is 20 on day 14, 19 on day 21, 18 on day 28; a contact starts the
+    count again; a negative value moves up toward 0; the value never crosses 0.
+20. Overlap: a new player has an equal vector; 60 days of vintage sales move the overlap with Ada up and with
+    Bramble down; a day older than 60 days leaves the tally.
+21. `noteAudienceSale` gets the item IDs while the items are still in the Inventory (check each sale path that calls
+    `addReceipt`).
+22. The three screens on a small screen; the graph labels do not overlap; VoiceOver reads the link lists.
+
+### Deferred
+
+- Collab, gift, favor, shoutout and callout actions: phases 4 and 8 add them to `influencerActions`.
+- The aura values have no effect yet. Phase 5 applies them.

@@ -231,6 +231,7 @@ extension GameStore {
         if let saleCardID, let salePrice { post.sale = .open(cardID: saleCardID, price: salePrice) }
         s.posts.append(post)
         data.social = s
+        noteAudiencePost(type, cardID: saleCardID)
         if type == .sponsored { fillSponsorDeal(video: sponsorVideo, views: views) }
         if let saleCardID, let salePrice {
             setStatus(saleCardID, .listed(Listing(channel: .social, price: salePrice, dayListed: data.day, insured: false)))
