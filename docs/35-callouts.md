@@ -1,6 +1,6 @@
 # Callouts
 
-**Status: built.** The code is in `app/PokeVendor/Model/Callouts.swift`, and the screens are in `Social/CalloutViews.swift`. The numbers are starting values for balancing. They are in [19-prototype-values.md](19-prototype-values.md).
+**Status: built.** The code is in `app/PokeVendor/Model/Callouts.swift` and `Model/InfluencerCallouts.swift`, and the screens are in `Social/CalloutViews.swift`. The numbers are starting values for balancing. They are in [19-prototype-values.md](19-prototype-values.md).
 
 A shady act that the player does goes into a hidden log. The player does not see the log. Each night, an act can come out as a public callout: a post that accuses the player. Rivals also post callouts, and most of theirs are false. The player answers with one of four replies.
 
@@ -145,12 +145,12 @@ The cost depends on the peak heat. It comes when the callout ends.
 
 Each week, on the day that is a multiple of 7, every rival can post. The player needs reputation Known or follower tier 1 first. Nobody talks about an unknown player.
 
-- The rivals are the 3 flipper rivals and the 2 creator rivals of [34-flippers-and-retail-limits.md](34-flippers-and-retail-limits.md#rivals). After the player signs a store lease, the 2 game shops also post.
-- The chance is `(0.008 + 0.06 × hostility) × credibility`. A creator adds the drama bait. The chance is cut to 25% when any rival posted in the last 14 days.
+- The rivals are the 3 flipper rivals of [34-flippers-and-retail-limits.md](34-flippers-and-retail-limits.md#rivals). After the player signs a store lease, the 2 game shops also post. The creator rivals are gone. The influencers post in their place (see [Influencer callouts](#influencer-callouts)).
+- The chance is `(0.008 + 0.06 × hostility) × credibility`. The chance is cut to 25% when any rival posted in the last 14 days.
 - A game shop has hostility `0.2 + 0.5 × (1 − standing / 100)`.
 - A rival with no open callout about the player is the only one that can post.
-- 4 posts in 10 use a real act that fits the rival and has not come out. A flipper uses greed, forbidden, and integrity acts. A creator uses fairness, integrity, kids, and greed acts. A true rival callout has half the proof chance of the act.
-- The other posts are false. The type is random: a flipper posts greed (70%) or integrity (30%). A creator posts fairness (50%), greed (35%), or kids (15%).
+- 4 posts in 10 use a real act that fits the rival and has not come out. A flipper uses greed, forbidden, and integrity acts. A true rival callout has half the proof chance of the act.
+- The other posts are false. The type is random: a flipper posts greed (70%) or integrity (30%).
 - A false callout starts at the type heat times the rival credibility. A player with no account has half that heat.
 - The weekly random deal story has a bad branch. It is a callout from one named rival, or nothing.
 
@@ -162,7 +162,29 @@ Each week, on the day that is a multiple of 7, every rival can post. The player 
 
 ### Drama bait
 
-A long series of rip shorts with no hit can start a gambling backlash. The backlash adds 0.15 drama bait, to a maximum of 0.5. Drama bait raises the chance of a post by a rival creator. It halves each week. Pack battles stay out of scope (see [32-short-form-video.md](32-short-form-video.md)).
+A long series of rip shorts with no hit can start a gambling backlash. The backlash adds 0.15 drama bait, to a maximum of 0.5. Drama bait raises the chance of random beef from an influencer. It halves each week. Pack battles stay out of scope (see [32-short-form-video.md](32-short-form-video.md)).
+
+## Influencer callouts
+
+An influencer of [83-influencers-and-mystery-packs.md](83-influencers-and-mystery-packs.md) can be the accuser (`CalloutAccuser.influencer`). The code is in `Model/InfluencerCallouts.swift`.
+
+| Type | Type heat | Cause |
+|---|---|---|
+| Bad packs | 50 | Unhappy buyers of a player pack, or a complaint about a pack |
+| Misleading odds | 60 | A false claim on a pack listing |
+| Price gouging | 40 | A pack price far above the value of its units |
+| Snub | 35 | The player refused or missed the influencer |
+| Sided with a rival | 35 | A collab or a side with a rival of the influencer |
+| Random beef | 30 | No cause. The drama bait raises the chance |
+
+- **A rumor comes first.** A cause starts a rumor, not a callout. The rumor becomes a callout after 2 nights, or 4 with the perk of Tilly Spills. The player can fix the cause: refund the unhappy buyers, close the run, or talk in private (1 hour and a gift). A due rumor whose cause is gone drops. Rex Calloway buries one rumor for a fee, one time each 30 days. Each rumor is an Inbox entry, and the Callouts screen shows it.
+- **The tier of the accuser sets the size.** The callout saves the followers of the accuser at the start. `Balance.calloutTierRule(_:)` gives the heat factor, the decay, the pile-on rolls, the largest number of attackers, and the sponsor limits for Micro, Mid, Macro, and Mega.
+- **Pile-on and defense.** In the first 3 nights, influencers with a bad relationship can attack and influencers with a good relationship can defend. Miss Pia defends a callout about kids for two times the heat.
+- **Replies.** Apologize, ignore, clap back, and make it right. Make it right refunds the affected buyers. The sheet shows the effect and the cost of each reply before the tap.
+- **Merges.** The limit of 3 open callouts stays. A merged callout keeps the larger accuser and the second influencer becomes an attacker.
+- **A retired accuser.** The rumors drop, and an open callout loses 50% of its heat or more each night.
+- **Feuds.** Two rival influencers can call each other out. The player can defend or back one side, one time for each feud.
+- **Sentiment.** The start and the end of a callout change the audience sentiment of the niche of the accuser.
 
 ## Receipts
 
@@ -201,7 +223,7 @@ At a show, the player can give a kid the item that the kid wanted. The gift is f
 
 ## Sponsors
 
-A player with a callout at heat 60 or more gets no new sponsor offers. Offers that the player already holds stay.
+A player with a callout at heat 60 or more gets no new sponsor offers. Offers that the player already holds stay. For an influencer callout, the limit comes from the tier of the accuser (`sponsorBlockHeat`), and a hot callout pauses or ends the active deal.
 
 Each paid post for a shady company adds the act `shadySponsor` (product integrity, receipts 60%). It has no daily discovery and no decay. Only a sponsor scandal brings it out. [79-sponsors.md](79-sponsors.md) has the rules.
 

@@ -103,12 +103,11 @@ Scalper heat is hidden. The game never shows the number. It shows hints.
 
 ## Rivals
 
-The player has three rival flippers and two rival creators. The game names them at the start of a run. All names are invented.
+The player has three rival flippers. The game names them at the start of a run. All names are invented. The rival creators are gone: the influencers of [83-influencers-and-mystery-packs.md](83-influencers-and-mystery-packs.md) replace them.
 
 - A rival flipper works at 2 chains. The same chain always has the same rival.
 - A rival has hostility from 0 to 1. The base is 0.15 to 0.35. Hostility pulls back toward the base by 2% of the gap each day.
 - Hostility rises when the player acts against the rival: the player takes the last units of a batch at the rival's store (+0.08), or beats the rival in a camp line (+0.05).
-- A rival creator reacts when the follower tier of the player rises (+0.10).
 - A rival keeps the last 3 meetings. Callouts read them as grudges (see [35-callouts.md](35-callouts.md)).
 - At a camp, a rival flipper of that store stands in line with a 50% chance. The camp screen says who was there.
 - A hostile rival flipper (hostility 0.35 or more) can take a table near the table of the player at a booked show (see [20-card-shows.md](20-card-shows.md)).

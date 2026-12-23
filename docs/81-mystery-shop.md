@@ -2,6 +2,8 @@
 
 The player buys mystery products at Buy > Online > Mystery boxes. All seller names are original. Code: `Model/MysteryShop.swift` and `Buy/MysteryShopViews.swift`.
 
+The Odds Engine also runs the packs of influencers, the packs of the player, and the repacks of show vendors. [83-influencers-and-mystery-packs.md](83-influencers-and-mystery-packs.md) describes them.
+
 ## Sellers
 
 | Seller | Boxes | Contents | Delivery |

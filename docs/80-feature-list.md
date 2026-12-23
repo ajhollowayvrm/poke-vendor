@@ -138,6 +138,7 @@ This list gives the features in the code of the app on December 23, 2026. It doe
 - The Anything Box does not show odds. Some of its items can be fake.
 - Crates and Anything Boxes ship in 3 or 5 days. You open them when they arrive.
 - An open screen reveals the contents, the value of each item, and the total.
+- Each box is one unit of a finite print run. An Odds sheet shows the counts and the units sold.
 
 ## Buy: local stores
 
@@ -363,6 +364,7 @@ This list gives the features in the code of the app on December 23, 2026. It doe
 - Vendors sell a Modern mystery pack and a Vintage mystery pack.
 - Vendors sell a Slab mystery box.
 - A reveal shows the filler cards, then the hit.
+- A vendor repack is one unit of a finite print run.
 
 ## Meets, sales, and flea market
 
@@ -496,6 +498,7 @@ This list gives the features in the code of the app on December 23, 2026. It doe
 - Some companies are pushy or shady. Viewer comments give hints.
 - A shady company can cause a scandal.
 - You can misuse sponsor product. Sponsors can drop you.
+- A hot callout from a large influencer pauses or ends a sponsor deal.
 
 ## Rivals and callouts
 
@@ -506,6 +509,44 @@ This list gives the features in the code of the app on December 23, 2026. It doe
 - You reply: stay silent, deny, make it right, or counter.
 - You can call out a rival with proof or without proof.
 - A serious true callout leaves a record for 90 days.
+- An influencer starts a rumor before a callout. You can fix the cause first.
+- The tier of the accuser sets the heat, the pile-on, and the cost of a callout.
+- Other influencers attack you or defend you in a callout.
+- You can apologize for an influencer callout, or refund the buyers.
+
+## Influencers and collabs
+
+- A directory lists 24 invented influencers with a tier, a niche, a pack, and a perk.
+- You follow influencers. Your relationship with each one rises with contact and decays.
+- A network screen shows the circles, the rivalries, and the favors.
+- You pitch a collab by mutual benefit, payment, or favors. The answer gives a reason.
+- A collab is a crossover short, a co-stream, a store visit, or a pack promotion.
+- A collab can go wrong: a late post, an off-script video, or a scandal.
+- You do favors for influencers. A ledger records what they owe you. Favors expire.
+- A collab gives a reputation aura for a limited time. A scandal flips it.
+- Each influencer has one perk. It is active while you are close to that influencer.
+- Influencers grow, decline, feud, and retire each day without you.
+- A Creator news screen shows the news and the openings that the events make.
+- Influencers appear at shows, shop nights, the flea market, and card auctions.
+- You can take a side in a feud between two influencers.
+- A private buyer offers a premium for one card each 28 days.
+- Audience sentiment for each segment changes the demand for your packs and listings.
+
+## Influencer packs and your own packs
+
+- Each influencer sells a themed mystery pack in a finite run with full odds.
+- The draws are without replacement. A relaunch does not change a unit.
+- You open a pack, make an opening video, keep the items, or sell them back.
+- A limited run never restocks. A run that sells badly closes.
+- A chase board lists the top pulls of each run and the top units that are left.
+- You make your own mystery packs in Pack Studio from items that you own.
+- The items of a published pack are in escrow. You cannot sell them a second time.
+- You select how much of the odds the listing shows. You can also lie on the listing.
+- You sell packs online, by a social campaign, at a convention booth, or in your store.
+- You market a pack with a post, a paid promotion, or a free pack for a video.
+- Buyers review each pack. A Trust Score limits the run size and the sales.
+- A run of junk packs ends in a full refund and a ban on new packs.
+- A watchdog influencer can test your packs and give a Verified Odds seal.
 
 ## People, reputation, and messages
 

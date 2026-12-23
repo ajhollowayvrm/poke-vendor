@@ -60,6 +60,13 @@ The product is free to use. The company watches it until the deal ends.
 - When the company finds out, the deal ends. You lose 0.10 authenticity and 0.4 standing. The company sends no offer for 60 days.
 - After the deal ends, the product that you still have is yours.
 
+## Callouts from influencers
+
+- `sponsorBlockHeat` gives the heat at which the player gets no new offer. The tier of the hottest influencer callout sets it.
+- Each End Day, `sponsorCalloutEndDay()` reads the hottest influencer callout. By the tier of the accuser, it pauses or ends the active deal.
+- A paused deal gives no pay and no gifts. Its deadline and its arrival days move one day each night. The deal starts again when the heat is below 35.
+- The mystery packs that a sponsor sends are units of a pack run of the Odds Engine ([83-influencers-and-mystery-packs.md](83-influencers-and-mystery-packs.md)).
+
 ## Character
 
 | Character | Pay | Authenticity for each video | Days | Other |

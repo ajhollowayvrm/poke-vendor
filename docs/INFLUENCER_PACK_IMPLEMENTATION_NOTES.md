@@ -1,7 +1,371 @@
 # Influencer and mystery pack system: implementation notes
 
-The plan is `docs/INFLUENCER_MYSTERY_PACK_PLAN.md`. This file records what each phase built, the files that changed,
-the APIs that later phases use, the results of the checks, each ambiguity with the choice, and each deferred item.
+The plan is `docs/INFLUENCER_MYSTERY_PACK_PLAN.md`. The design record is `docs/83-influencers-and-mystery-packs.md`.
+This file is the final record of the build. The first part is the summary. The sections for each phase follow it:
+what the phase built, the files that changed, the APIs, each ambiguity with the choice, and each deferred item.
+
+## Final record
+
+The branch is `influencer-mystery-packs`. The base commit is `609a11fb`. Nobody pushed the branch.
+
+### Verification: none
+
+AJ superseded all verification on 2026-12-23. **No test and no sim ran for this feature, and no sim result exists.**
+This record has no `-scamsim` proof of the loss on a junk run. It has no `-dramasim` examples for a Micro and a Mega
+accuser. It has no result for `-oddssim`, `-packsim`, `-collabsim`, `-perksim`, `-worldsim`, or `-yearsim`, and no
+`oddstest` result. No new UIFixtures screenshot exists. Phase 0 saw the "New game" notice one time on the simulator, before the rule
+changed. Nobody ran any other part of the feature.
+
+The only check of each phase was the build: `tools/dev/build.sh` printed `warnings: 0` and `rc=0`. The sims that
+were in the repo before this feature were not run and were changed only where the compiler needed it.
+
+Thus each rule of the feature is unverified. The guardrail list at the end of this summary names each thing that a
+later prompt must check.
+
+### What each phase built
+
+| Phase | Commit | Built |
+|---|---|---|
+| 0 | `faa32651` | The save schema version with the "New game" notice, the state root `CreatorEconomy`, `SplitMix64`. All migration code is deleted. |
+| 1 | `3c373fad` | The Odds Engine, finite print runs (`PackRun`), the Odds sheet, and the online mystery shop on the engine. |
+| 2 | `34ea1e33` | The catalog of 24 influencers as data, the influencer state, the audience overlap, the directory, the detail screen, the network screen. |
+| 3 | `7aabaf3f` | Influencer pack drops, the purchase, the open screen, the opening video, the sell back, the perk reader, perks 1, 2, 5, 6, 7, 8, 13, 14, 21. |
+| 4 | `cb20a4fe` | Collabs (three paths, four formats, the fee, the split, the risks, exclusivity), the favor ledger, perks 17 and 18. |
+| 5 | `196ae3c6` | The reputation aura: the start, the stack, the decay, the flip, the one reader, the Hub strip, the sheet. |
+| 6 | `95c7fe78` | Player packs with escrowed items (`ItemStatus.inMysteryPool`), Pack Studio, the online channel, reviews, returns, the Trust Score, lies, the whole-run refund, perks 3 and 15. |
+| 7 | `ef46c9d7` | The social, booth, and store channels, the marketing (post, paid promotion, free pack), show repacks on the engine, perks 4, 9, 20, 23. |
+| 8 | `827465a2` | Influencer callouts, rumors, the tier table, pile-on and defense, the sponsor pause, the removal of the creator rivals (schema 3), perks 10, 11, 12, 24. |
+| 9 | `ec2ac3c5` | The ambient loop (posts, careers, scandals, feuds, retirements), openings, Creator news, appearances, feud support, perk 16. |
+| 10 | `1b5f9b39` | Audience sentiment, the sentiment change of a feud side, the chase board, limited runs that never restock, the balance pass by reading (a follower ceiling). |
+| 10 follow-up | `47527fba` | The booth pack stack on the show table, the selection of the run for a paid promotion, the rumor entry in the Inbox, the Verified Odds seal on the publish sheet and the run screen. |
+| Docs | this commit | File 83, the updates of files 00, 34, 35, 79, 80, 81, the graph input, and the graph files. |
+
+Each perk that is not `flavor: true` has its hook. The two flavor perks (Milo Fenn, Lumen Sato-Reyes) show as text only.
+
+### Files changed
+
+From `git diff --name-status 609a11fb`: 29 files are new, 62 files changed, and 1 file is deleted.
+The paths of the app are relative to `app/PokeVendor/`.
+
+**New**
+
+`Buy/ChaseBoardView.swift`, `Buy/OddsSheet.swift`, `Buy/PackDropViews.swift`, `Inventory/PackMarketingViews.swift`,
+`Inventory/PackStudioViews.swift`, `Model/Auras.swift`, `Model/Collabs.swift`, `Model/CreatorEconomy.swift`,
+`Model/FavorLedger.swift`, `Model/InfluencerAmbient.swift`, `Model/InfluencerCallouts.swift`,
+`Model/InfluencerCatalog.swift`, `Model/InfluencerPacks.swift`, `Model/Influencers.swift`,
+`Model/OddsEngine.swift`, `Model/PackChannels.swift`, `Model/PackRun.swift`, `Model/PackTrust.swift`,
+`Model/Perks.swift`, `Model/PlayerPacks.swift`, `Model/Sentiment.swift`, `Rip/PackOpenView.swift`,
+`Social/AuraViews.swift`, `Social/CollabViews.swift`, `Social/InfluencerAmbientViews.swift`,
+`Social/InfluencerViews.swift`, `docs/83-influencers-and-mystery-packs.md`, `docs/INFLUENCER_MYSTERY_PACK_PLAN.md`,
+`docs/INFLUENCER_PACK_IMPLEMENTATION_NOTES.md`
+
+**Changed**
+
+`app/PokeVendor.xcodeproj/project.pbxproj`, `App/AppNav.swift`, `Buy/BuyViews.swift`, `Buy/MysteryShopViews.swift`,
+`Hub/FlipperViews.swift`, `Hub/HubView+Debug.swift`, `Hub/HubView.swift`, `Inventory/DetailViews.swift`,
+`Inventory/InventoryView.swift`, `Model/BusinessAccount.swift`, `Model/Callouts.swift`, `Model/CardStore.swift`,
+`Model/Counterfeits.swift`, `Model/CreditCard.swift`, `Model/Debt.swift`, `Model/Distributor.swift`,
+`Model/GameStore.swift`, `Model/GiveawayPile.swift`, `Model/Hold.swift`, `Model/Hunting.swift`,
+`Model/Inbox.swift`, `Model/Inventory.swift`, `Model/LiveAuction.swift`, `Model/LiveStream.swift`,
+`Model/Losses.swift`, `Model/MarketCalls.swift`, `Model/MysteryShop.swift`, `Model/Placement.swift`,
+`Model/Plug.swift`, `Model/PokemonBinders.swift`, `Model/RipShip.swift`, `Model/Rivals.swift`, `Model/Sales.swift`,
+`Model/SellerLevels.swift`, `Model/SetData.swift`, `Model/SetPoll.swift`, `Model/Shorts.swift`,
+`Model/Shows.swift`, `Model/Social.swift`, `Model/Sponsors.swift`, `Model/Storage.swift`,
+`Model/StoreBusiness.swift`, `Model/Upgrades.swift`, `Model/Vendors.swift`, `Show/LiveAuctionView.swift`,
+`Show/ShowFloorStage.swift`, `Show/ShowTableStage.swift`, `Social/CalloutViews.swift`, `Social/SocialViews.swift`,
+`Social/SponsorViews.swift`, `Support/Support.swift`, `docs/00-overview.md`,
+`docs/34-flippers-and-retail-limits.md`, `docs/35-callouts.md`, `docs/79-sponsors.md`, `docs/80-feature-list.md`,
+`docs/81-mystery-shop.md`, `docs/82-feature-dependency-graph.html`, `docs/82-feature-dependency-graph.json`,
+`docs/82-feature-dependency-graph.md`, `docs/proposals/business-funding.md`, `tools/depgraph/features.json`
+
+**Deleted**
+
+`Model/FundingMigration.swift`
+
+### Deviations from the plan
+
+| Topic | The plan | The build | Reason |
+|---|---|---|---|
+| Verification | Odds tests, seven sims, screenshots (sections 12 and 14) | None | AJ superseded it on 2026-12-23. |
+| `Hub/PackSim.swift`, `Hub/CreatorSim.swift`, `tools/dev/oddstest*` | New files (section 13) | They do not exist | The same rule. |
+| Limited runs | "Never restock" | The closed run is final. A new numbered edition opens 364 days or more later. | With no new edition, three influencers have one run in the full game. |
+| Audience sentiment | "Multiplies demand" | It applies to player packs and online listings only. | The show floor and the store have their own demand rules. The change there has a large risk with no check. |
+| The collab fee | A refund of an unused fee | The player pays at the yes. A deal that ends before its video pays the fee back. | The case "not enough cash on the video day" cannot occur. |
+| A lent card | Possible damage | The card always comes back with no damage. | The plan permits a block with a status. It is the safer choice. |
+| The pool of a run | The market of today | The pool uses base prices. The check of each unit uses the market of the draw day. | A daily price for about 34,000 prints is too slow on the main thread. |
+| The contents of a unit | From the seed | The tier comes from the seed and the position. The game makes the items at the purchase and saves at once. | The condition of a raw card uses the system generator, and prices change each day. |
+| The booth sale roll | Seeded | The roll for "a visitor buys" uses the system random source. The slot still comes from the run seed. | A show session is live and is not replayed. |
+| The store pack fixture | A new fixture | The channel uses the loose-pack display that exists. | No second fixture with the same function. |
+| The escrow rule | pool + sold + returned = added | pool + sold + returned + lost = added | A theft or a loss can take a pool item. The unit then fails. |
+| The whole-run refund | Anti-exploit item 3 | It also reads all pack reviews of the last 28 days. | Many small runs, or an early close, must not get past the rule. |
+| Delivery of an influencer pack | Same day at their event | 3 days, and the same day only at an appearance. | The appearances are the events. |
+| The creator rivals | Remove `.creator` | Removed in phase 8. `GameData.currentSchema` is 3. | An older save cannot decode. The game deletes it with the notice. |
+| The paid promotion | One open run | The player selects the run. If that run closed, the newest open run gets it. | The deal must not fail on the video day. |
+| `sellTheirPack` favor | Sell their pack in the store | It takes 1 hour and moves no stock. | The store has no stock of influencer packs. |
+| A save that has the right version and does not decode | Not named | The same as an old save: deleted, with the notice. | A second path is dead code. |
+| `docs/34-flippers-and-retail-limits.md` | Not in section 13 | Changed | Its text about rival creators was false. |
+
+The table of each phase below has the smaller choices.
+
+### Deferred
+
+| Item | Reason |
+|---|---|
+| All tests, all sims, new UIFixtures routes | AJ superseded verification. Guardrails are a later prompt. |
+| Seasonal pack events, the buyback offer, the co-branded pack | Stretch rows of plan section 10. |
+| The pack secondary market | Cut row of plan section 10. |
+| Sentiment on the show floor and for store customers | See the deviation table. |
+| Damage to a lent card | See the deviation table. |
+| A `.friendship` aura | The plan names the source and gives no rule for its start. |
+| Bulk cards as base units of a player pack | Bulk has no item IDs, so it cannot be in escrow. |
+| An appearance at the store of the player | The plan lists shows, stores, the flea market, and auctions as venues. |
+| A direct entry to an appearance on the Go screen | The floor of the visit, the calendar, and the detail screen show it. |
+| Stock for the `sellTheirPack` favor | See the deviation table. |
+| A public listing screen as a buyer sees it | The game has no such screen. The publish sheet and the run screen show the seal. |
+| The type `PackUnit` | Plan section 3 names it. The code declares it and does not use it. It can be removed. |
+| The removal of the lenient decode fallbacks of older systems | They are decode defaults that other code reads. It is a separate cleanup. |
+| `docs/19-prototype-values.md` | It does not list the constants of this feature. Plan section 13 does not name it. |
+| The balance of each number | No play test and no sim ran. Phase 10 did the balance pass by reading only. |
+
+### Guardrails for the follow-up prompt
+
+This list is a copy of the list "For a later guardrail" of each section below. It has 154 items. The most
+important items are the money and item rules:
+
+- Draws are finite and without replacement, and a relaunch never changes a unit (phase 0 and phase 1).
+- Odds on the screen, the draw, the EV, and the satisfaction of a buyer use the same tier data (phase 1).
+- No item is sellable two times, and pool + sold + returned + lost = added (phase 6).
+- A junk run loses money for the player (phase 6: the `-scamsim` proof that does not exist).
+- The cost of a callout scales with the tier of the accuser (phase 8: the `-dramasim` examples that do not exist).
+- A year of End Day steps has no crash, no negative count, and a stable world (phases 9 and 10: `-worldsim`, `-yearsim`).
+
+**Phase 0 and phase 1: save schema, Odds Engine, print runs, mystery shop on the engine**
+
+1. An old save (no `schemaVersion`) shows the notice one time; the next launch shows no notice. (Phase 0 saw this one
+   time on the simulator, before the rule changed.)
+2. `SplitMix64(seed: 1)` gives `0x910A2DEC89025CC1` then `0xBEEB8DA1658EEC67` (the reference values of the algorithm).
+3. EV of the ladders: Standard 0.82, Steady 0.88, Jackpot 0.71 (±0.005); shop 0.90; Anything 0.91.
+4. A full draw of each ladder gives the exact count of each tier, and each slot one time.
+5. 100,000 draws agree with the published odds.
+6. The same seed gives the same order. A resume at `sold = k` gives the same units as the first session.
+7. Validation refuses 250 units on Standard, 500 on Jackpot, and counts that do not add up.
+8. `OddsEngine.fill`: each result is in the band, for one item and for a combination; a band outside the pool gives nil.
+9. `fillPackUnit`: each unit of each shop line and each tier has a market total in its band. Measure how often a fill
+   fails (base price index against the market of today), most of all for the grails of `vault-diamond`,
+   `crate-vintage` and `crate-stack`, and the Legend tier of `any-huge`.
+10. Each of the 11 shop lines opens a run (`packPoolGap` finds no gap). A line with a gap shows "This box is not
+    available today."
+11. Measure the time of the first `packPool` call (it reads each set file). Move it off the main thread if it is slow.
+12. `openPackRun` with a band that the pool cannot fill returns `.pool(tierID:)` and adds no run.
+13. Money: a purchase takes the price one time; a purchase that fails takes no money and no unit; the cost basis of
+    the items adds up to the price; a sell back pays 85% of market one time and removes the order; a kept unit goes
+    to the Inventory one time.
+14. A bought unit survives End Day and a save round trip (`creator.runs`, `creator.orders`, `sold`).
+15. `packRunsEndDay`: NPC sales are `round(size × sellRate × hype)`; a run closes at its last unit with all grails in
+    `chase`; the next shop run has `serial + 1` and a new seed.
+16. The shop screen, the opening screen, and `OddsSheet` on a small screen.
+
+**Phase 2: influencer catalog, state, audience overlap, directory**
+
+17. Catalog: 24 unique IDs; each niche sums to 1; each circle and rival ID exists and has its other side; each
+    ladder name exists; each theme has 5 tier names; no name matches a real creator.
+18. `seedInfluencers()` runs two times with no change; a new run has 24 states.
+19. Decay: a relationship of 20 with no contact is 20 on day 14, 19 on day 21, 18 on day 28; a contact starts the
+    count again; a negative value moves up toward 0; the value never crosses 0.
+20. Overlap: a new player has an equal vector; 60 days of vintage sales move the overlap with Ada up and with
+    Bramble down; a day older than 60 days leaves the tally.
+21. `noteAudienceSale` gets the item IDs while the items are still in the Inventory (check each sale path that calls
+    `addReceipt`).
+22. The three screens on a small screen; the graph labels do not overlap; VoiceOver reads the link lists.
+
+**Phase 3: influencer packs for the player, and the first perks**
+
+23. Each of the 24 themes starts a run. Record which themes use a fallback pool, and the time of `dropsEndDay` on
+    a day with many starts.
+24. One influencer has at most one open run. A sell-out closes the run and sets `nextRunDay` 7 to 21 days later,
+    and not before the cadence day.
+25. A purchase takes the price one time and makes one order. The sixth purchase of a run on one day is refused. A
+    purchase on the next day is permitted.
+26. A run that sells out between the screen and the confirm takes no money.
+27. A relaunch between the purchase and the opening shows the same unit. A relaunch does not change the next draw.
+28. An order arrives after 3 days. Keep moves each item into the Inventory one time. Sell back pays 85% one time.
+    The order is gone after each of the two.
+29. Video: check `views` and the follower gain against the formulas for each tier, with and without the 3-day rule,
+    with perk 2, and with `complain`. One unit gives one video. `shortBlock` rules apply (no account, burnout).
+30. `complain` gives -6 and sets `complaintDay`. `laugh it off` gives +2. A pack that is not bad ignores a reply.
+31. A run in a scandal has no NPC sales and no purchase. A flop closes after 21 days.
+32. `perkActive`: false at 39, true at 40; row 24 true at 20; true for 14 days after a collab (after phase 4).
+33. Each of the 9 perk hooks changes its value only while the perk is active. Perk 13: the item is the same on
+    each day of the week, and a purchase removes it. Perk 21: an honest sealed item never reads as fake.
+34. An old save with no `filmed`, `boughtDay`, `boughtToday`, `complaintDay` decodes.
+35. `PackDropsView`, `PackDetailView`, `PackOpenView` on a small screen, with Reduce Motion, and with VoiceOver.
+
+**Phase 4: collabs, favors, and the network**
+
+36. Each of the three paths makes a deal for each tier where the plan permits it. A Mega refuses the mutual path, and
+    the payment path with a favor value of 0. Follower count alone never opens a Mega.
+37. The fee leaves the cash one time, at the yes. A cancel, a break of a waiting deal, and `influencerLeft` pay it
+    back one time. A missed deal and a done deal never pay it back.
+38. `crossGain` equals the plan examples: 372 for the Mid example, and the cap of 4,800 for the Mega example.
+39. Each refusal gives one `CollabRejection`. A refusal takes the hour and no money, and spends no favor.
+40. The risk event of a deal is the same after a relaunch. The scandal takes `tierWeight` reputation one time.
+41. A deal on a day that passed is missed one time: -15 relationship. A co-stream with no stream on its day is missed.
+42. A co-stream: the guest is on the session, on the snapshot, and on the post. A resumed stream keeps the guest.
+    The revenue share uses the stream sales one time.
+43. The revenue share equals `(view pay + direct sales) × share`. The ledger has `sponsorship` for the direct sales
+    and `creatorPayouts` for the fee and the share.
+44. Cooldown: 21 days for the same influencer, 14 days between two Megas.
+45. A favor adds one entry, plus one entry of `floor(value / 2)` for each circle member, and -5 for each rival. A
+    part entry adds no more parts. An entry expires after 90 days. The favor path spends whole entries.
+46. A lent card cannot be sold, listed, shelved, traded, graded, or lent again, and it comes back after 7 days. A
+    found card leaves the stock one time and pays market one time.
+47. Perk 17: the fee does not rise after an early collab. Perk 18: 1.2 before the cap.
+48. An old save with no `guestID`, `result`, `scandalDay`, `invited`, `via`, `lockedFee` decodes.
+49. `CollabPitchSheet`, `CollabResultView`, `FavorLedgerView` on a small screen and with VoiceOver.
+50. `inboxItems()` time with the 24 influencers (`collabInvite` and `favorAsks` run on each call).
+
+**Phase 5: reputation aura**
+
+51. No axis total passes ±25%, with 1 to 5 sources and with mixed signs.
+52. The stack: 100%, 50%, 25%, 0. The total in `AuraSheet` equals `auraValue(axis)`, and `auraMultiplier` equals
+    `1 + auraValue(axis)`.
+53. The strength on each day from the start to the expiry, for each tier, for 14 and for 30 days. The value is 0 on
+    the end day, and `aurasEndDay` removes the aura.
+54. A second collab with the same influencer leaves one aura. An off-script collab has `dramaRisk` 0.08 higher.
+55. The flip: each good effect becomes bad at 50%, each bad effect stays, the end day stays, and a second flip
+    changes nothing. An aura that starts in a scandal starts flipped.
+56. `auraNeeds`: the value is 0 below the floor and applies at the floor.
+57. Each of the six hooks changes its rule only when the axis has a value, and gives the old result with no aura.
+    Record the store revenue and the show offers with a +25% and a -25% axis.
+58. An old save with no `flipped` decodes.
+59. `AuraStrip` and `AuraSheet` on a small screen, with 6 chips, and with VoiceOver.
+60. The time of `rollStoreSales` and of the Hub body with 5 auras (`customerMix` reads the aura for each customer).
+
+**Phase 6: player packs, the online channel, the Trust Score**
+
+61. Rule 6: for each pack after each action, `packBalance(pack).ok` is true. Actions: publish, sale, return, close,
+    pulled chase, whole-run refund, theft, water damage, sell-out.
+62. No path sells, lists, grades, trades, gives, auctions, or ships an item with `.inMysteryPool`. Search each
+    function that removes from `data.raw`, `data.slabs` or `data.sealed` by ID.
+63. A relaunch between two sales gives the same slot, the same stars, and the same return roll.
+64. A junk run (items worth 10% of the price) loses money on the online channel: sales, then the whole-run refund.
+    Also with runs of 10 units that the player closes at 9 reviews.
+65. The money: `gross − refunds − fees` of a pack equals the sum of its ledger rows plus `heldTotal`.
+66. A held payment pays on `saleDay + 7`. A refund before that day comes out of the held payment, not the account.
+67. The formulas of plan section 9 against `packAppeal`, `packConvert`, `packStars`, `packReturnChance`,
+    `packRepeatChance`, and `packTrustParts`.
+68. The daily cap, the 10-unit limit below trust 30, and the run limits 20 / 50 / 150 / 500.
+69. The lie chance per day, and that a found lie opens a callout in the same End Day.
+70. The 28-day ban stops the online sales of all runs, and the publish.
+71. The undo path of `publishPack` (escrow count not equal) cannot free an item of another pack.
+72. `PackBuilderView` with 500 units and 2,000 candidates: the time of `refillPack` and of the body.
+73. An old save with no `packSeller`, `packBanUntil`, `realEV`, `claimedEV` decodes.
+74. Perk 3 keeps a fake out of a pack. Perk 15 changes the sales only at $100 or more.
+
+**Phase 7: social, booth and store channels, marketing, show repacks on the engine, perks 4, 9, 20**
+
+75. A junk run loses money on the social channel, the store channel and the booth. The booth case: two sales, two
+    refunds, the items are gone, the ban is set.
+76. The booth ban covers the rest of the show and all of the next large show, then ends.
+77. A booth refund for a cash sale books one `.refund` ledger row and does not touch a held payment of another channel.
+78. A pack sells at most 40 units at one show. `boothSold` and `boothAngry` reset at a new show.
+79. The item balance holds after gifts: a gifted unit counts in `itemsSold` and has the state `.gifted`.
+80. A gift gives no money, no review, and no `soldBy` count. `packMarketingEndDay` ignores it (`paid == 0`).
+81. The social campaign stops after 5 days and when the followers fall below 1,000.
+82. A relaunch at a show does not give a second repack unit for one payment: `openRepack` and
+    `buyMysteryAtShow` run in one call, then the save.
+83. Each repack tier opens a run. If the pool gap check fails for both ladders, the old open is used on each
+    purchase. Check which path each of the three tiers takes.
+84. The repack hit has the right kind: raw for modern and vintage, a slab for the slab box.
+85. `collabQuote` for `.packPromo` with a split, and the refusal `badPack` at trust 70 with a ratio below 0.5.
+86. A `.packPromo` collab starts a `.promo` aura and not a collab aura. A promotion ends on `endDay`.
+87. Perk 4 lifts `expectedCustomers` by 8%. Perk 9 applies only at a show. Perk 20 adds 1 loyalty point each 7 days.
+88. Perk 23 lowers the follower loss, the authenticity loss and the hype loss of a bad video by 30%.
+89. The booth line replaces `ShowSession.note`. Check that it does not hide a more important note.
+
+**Phase 8: influencer callouts, rumors, tier rules, sponsor pause, perks 10, 11, 12, 24**
+
+90. Start heat of each cause and tier against the formula, with the clamp 10 to 100.
+91. Decay: a Micro callout of heat 33 ends in 10 days. A Mega callout of heat 100 ends in 44 days.
+92. The tier does not change when the accuser gains or loses followers during the callout.
+93. Follower loss: Micro 72 and Mega 1,142 with the inputs of the plan. The cap is 30%. Make it right halves it. A
+    beaten false callout costs 0.
+94. Pack penalty and store penalty: caps 60% and 30%. A callout from a person or a flipper gives 0.
+95. Pile-on: the roll count of each tier (1, 2, 4, 8), the attacker limit (1, 2, 3, 5), and no influencer in both lists.
+96. Defense needs relationship 40 and trust 50. The heat never goes below 0.
+97. A rumor becomes a callout on the due night. A fixed rumor and a rumor with no cause do not.
+98. One cause does not start two rumors for one run. One influencer does not repeat one cause in 30 days.
+99. Refund on make it right: each sale is refunded one time, and the ledger has one `.refund` row for each.
+100. A part refund followed by a full refund gives a total of heat ×0.4 and relationship +5.
+101. The limit of 3 open callouts holds with influencer accusers. The merge keeps the larger `accuserFollowers`.
+102. Sponsor limits of each tier: offer stop, pause, end. A pause and a Macro or Mega end need legit 0.7 or more.
+103. A paused deal gives no pay and no gifts, does not fail its deadline, and starts again below heat 35.
+104. No saved rival has the kind `creator`. A save with schema 2 is deleted with the notice.
+105. Perk 10: -20 on a `kids` callout, one time for each callout. Perk 12: 4 days of warning.
+106. Perk 11: the second use in 30 days is refused. The lie can come out again, and its `discoveredDay` is nil.
+107. Perk 24: the 3 units leave the run one time, the money is booked as a sale, the item balance holds, the second
+     request in 60 days is refused, and a lie that comes out removes the seal and the +10.
+108. The End Day order: the rumors and causes run before the heat moves, and the sponsor step runs after it.
+109. A feud callout (`target: .influencer`) gives no cost to the player and no sponsor effect.
+
+**Phase 9: the ambient influencer loop, openings, appearances, feud support, perk 16**
+
+110. The same seed and the same player actions give the same 28 days of the world: followers, phases, news, appearances.
+111. A relaunch on a day does not change the result of the next End Day.
+112. The momentum stays in -1 to +1. The followers never go below 100. The trust stays in 0 to 100.
+113. The follower change of one post against the formula for each phase, tier, and result. The gain of one post is at most 10%.
+114. The heat decay of each tier. A heat below 0.5 becomes 0.
+115. At most 2 influencers are in a scandal and at most 2 are retired at one time.
+116. A run of 365 days has at least one scandal and one comeback. The chance is high, not certain: measure it over many seeds.
+117. A scandal flips the aura one time, pauses the run on the same night, takes 20 trust, and ends the openings of the influencer.
+118. A paused run sells zero. An order that the player paid for arrives during the pause.
+119. A retirement refunds the scheduled collab fee, ends the aura, and never happens with a scheduled collab.
+120. Sell-out: +1 trust one time for each run. Flop: -3 trust one time, and the run is closed.
+121. NPC collab gain: `min(other × 0.01 × overlap, 0.05 × own)` for each side.
+122. Rival callout: the target loss against the formula, the trust change, and one feud for each pair in 14 days.
+123. Caps: at most 3 news lines a day, 40 kept, 1 ambient inbox item a day, 3 in 7 days, 3 open openings.
+124. An event above a cap still changes the numbers.
+125. The collab window adds exactly 0.3 to `collabBenefit` and ends after 7 days.
+126. "Audience without a home" multiplies `packConvert` by `1 + 0.5 × overlap` and ends after 14 days.
+127. "Needs a card": the card favor has 1 more value, adds one `FavorEntry`, and ends the opening.
+128. Appearances: at most 2 a day, none for a paused or retired influencer, and each one matches an event of the calendar.
+129. "Say hello" and "Talk": the relationship values, one action for each influencer in 14 days, and the refusal at -20 or below.
+130. A pack bought at an event is in the orders with the arrival day of today, and the daily purchase limit still applies.
+131. The side choice: one choice for each feud, the relationship changes of both sides, and one `FavorEntry` for "Defend".
+132. Perk 16: one offer in 28 days, the price is 1.1 times market, the card has no status, and the sale removes the card one time and books one sale.
+133. A save from phase 8 loads with no loss: each new field is optional.
+
+**Phase 10: audience sentiment, rivalries, chase board, limited drops, balance pass**
+
+134. Each sentiment value stays in -100 to +100. With no event, each value reaches 0 and the key leaves the save.
+135. `sentimentDemand` is in 0.8 to 1.2, and it is 1 with no weights and with no values.
+136. One pack review changes the sentiment by the value of its stars, shared over the segments of the unit. A gift has no review and no change.
+137. The start of an influencer callout changes the sentiment one time. A rumor that the player fixes changes nothing.
+138. The end of a callout about the player changes the sentiment one time. A feud between two influencers changes it only through the side choice.
+139. Only `sentimentDemand` reads `data.creator.sentiment` in a game rule.
+140. A limited run that closes (sell-out, flop, or retirement) never opens again. The next run of that influencer has a new serial and starts 364 days or more after the start of the last one.
+141. A run that is not limited keeps the cadence rule and the restock delay.
+142. The chase board shows each top-tier pull one time, with the correct day. Live units + pulls equals the count of the top tier for an honest open run.
+143. The followers of an influencer never go above 5 times the catalog reach, on each write path.
+144. A save from phase 9 loads with no loss: phase 10 adds no saved field.
+
+**Phase 10 follow-up: booth pack stack, promotion target, rumor in the Inbox, seal on the listing**
+
+145. A promotion sells units of the selected run only. With no selection, it sells units of the newest open run.
+146. A save with a `CollabDeal` that has no `packID` loads, and its promotion uses the newest open run.
+147. The pitch screen lists only open runs with units left that are published on or before today.
+148. The Inbox has exactly one entry for each callout rumor. The entry leaves when the player fixes or buries the rumor, and when the rumor becomes a callout.
+149. The seal row shows only when `hasOddsSeal` is true. It leaves on the day after `sealUntil` and when a lie comes out.
+150. The stack count agrees with `boothPacks(at:).left` after each booth sale. The stack leaves when the booth stops.
+151. No doc and no tool input names `FundingMigration.swift` as a file that exists.
+
+**Docs: the design record, the feature list, the dependency graph**
+
+152. `tools/depgraph/build.py` runs with no error on a clean tree, and it changes no file.
+153. Each number in `docs/83-influencers-and-mystery-packs.md` agrees with its `Balance` constant.
+154. The catalog table of file 83 agrees with `Model/InfluencerCatalog.swift` (names, tiers, perks).
+
+---
 
 ## Rule that supersedes the plan: no verification in this build
 
@@ -1207,3 +1571,43 @@ The build has 0 warnings. No sim and no test ran (verification is superseded for
 ### Deferred
 
 - The feature dependency graph files. The docs part writes them again, after the feature list has the new features.
+
+## Docs: the design record, the feature list, the dependency graph
+
+### Built
+
+- `docs/83-influencers-and-mystery-packs.md` is new. It is the design record of the feature as the code has it.
+- `docs/00-overview.md` has a line for file 83.
+- `docs/35-callouts.md` has the section "Influencer callouts". The text about the creator rivals is gone.
+- `docs/34-flippers-and-retail-limits.md` says that the rival creators are gone. Plan section 13 does not list this
+  file, but its text was false after phase 8.
+- `docs/79-sponsors.md` has the section "Callouts from influencers".
+- `docs/80-feature-list.md` has 35 new lines: one for the online boxes, one for the show packs, one for the sponsors,
+  four for the callouts, 15 in the new area "Influencers and collabs", and 13 in the new area "Influencer packs and
+  your own packs".
+- `docs/81-mystery-shop.md` has a link to file 83.
+- `tools/depgraph/features.json` has the 35 new features with their files, and the area codes `INFL` and `PACK`.
+- `tools/depgraph/build.py` ran with no new dependency and wrote `docs/82-feature-dependency-graph.{json,md,html}`
+  again: 467 features and 344 files.
+
+### Ambiguities and the choice made
+
+| Topic | Choice |
+|---|---|
+| New lines in an area that exists | They are at the end of the area, so no feature ID changed. |
+| `docs/19-prototype-values.md` | Not changed. Plan section 13 does not list it. The constants are in the `extension Balance` of each new file. |
+
+### Check result
+
+`python3 -I tools/depgraph/build.py` stopped with no error. The docs commit changes no code, so the build is the
+build of the follow-up commit (0 warnings).
+
+### For a later guardrail (docs)
+
+152. `tools/depgraph/build.py` runs with no error on a clean tree, and it changes no file.
+153. Each number in `docs/83-influencers-and-mystery-packs.md` agrees with its `Balance` constant.
+154. The catalog table of file 83 agrees with `Model/InfluencerCatalog.swift` (names, tiers, perks).
+
+### Deferred
+
+- `docs/19-prototype-values.md` does not list the constants of this feature.
