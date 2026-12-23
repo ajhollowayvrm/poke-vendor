@@ -167,6 +167,8 @@ struct ActiveAura: Codable, Hashable {
     let startDay: Int
     let endDay: Int
     let source: AuraSource
+    /// A scandal of the source flipped the good effects (Model/Auras.swift). Nil: not flipped.
+    var flipped: Bool?
 }
 
 // MARK: - Player packs (phase 6)

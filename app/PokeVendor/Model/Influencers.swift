@@ -357,6 +357,7 @@ extension GameStore {
         // The collabs: a missed deal, and a scandal after a collab (Model/Collabs.swift). Then the old favors.
         var lines = collabsEndDay()
         influencerFavorsEndDay()
+        aurasEndDay()
         // The pack drops: pause, flop, and the start of a run (Model/InfluencerPacks.swift).
         lines += dropsEndDay()
         return lines

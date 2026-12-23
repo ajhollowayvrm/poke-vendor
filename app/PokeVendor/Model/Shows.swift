@@ -1974,7 +1974,9 @@ final class ShowSession {
     /// looks at fresh stock first, and can pass on stock that they saw before (docs/29-packing-and-crowds.md).
     private func makeBuyer(regular: String? = nil) -> Visitor? {
         let crowd = venue.crowd
-        var type = Self.weighted(venue.weights) ?? .collector
+        // The family axis of the auras changes the share of kids with a parent (Model/Auras.swift).
+        let family = store.auraMultiplier(.family)
+        var type = Self.weighted(venue.weights.map { ($0.0, $0.0 == .kid ? $0.1 * family : $0.1) }) ?? .collector
         if let packs = makePackBuyer(type) { return packs }
         let budget = crowd.spendCap.map { $0 * (venue.spendFactor ?? 1) * Double.random(in: Balance.budgetRange) }
         // A showcase card has its own buyers (Model/Showcase.swift).
@@ -2008,6 +2010,10 @@ final class ShowSession {
         case .player: item.market * Double.random(in: 0.95...1.10)
         default: item.market * Double.random(in: 0.92...1.08)
         }
+        // The auras (Model/Auras.swift): collectors and slab buyers, modern sealed, and items from $200.
+        if type == .collector || type == .vintageFan || item.graded { top *= store.auraMultiplier(.collector) }
+        if item.kind == .sealed, Balance.modernSets.contains(item.setSlug) { top *= store.auraMultiplier(.hypeSales) }
+        if asking(item) >= Balance.auraPremiumPrice { top *= store.auraMultiplier(.premium) }
         var line = ""
         if let c = item.condition {
             let wear = c.wear
@@ -2084,7 +2090,7 @@ final class ShowSession {
     /// At the player's store with the pack display, many buyers come for a few loose packs. They take 1 to 5 packs of
     /// one product at the asking price, with no haggle (docs/38-loose-packs-and-straight-buys.md).
     private func makePackBuyer(_ type: VisitorType) -> Visitor? {
-        guard venue.kind == .store, store.packDisplaySlots > 0, Double.random(in: 0..<1) < Self.packBuyChance(type) else { return nil }
+        guard venue.kind == .store, store.packDisplaySlots > 0, Double.random(in: 0..<1) < Self.packBuyChance(type) * store.auraMultiplier(.hypeSales) else { return nil }
         let packs = table.filter { $0.isLoosePack && !$0.pc && !$0.showcase }
         guard let first = pick(packs) else { return nil }
         let price = asking(first)

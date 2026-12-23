@@ -699,6 +699,7 @@ extension GameStore {
         let pressure = data.flipperPressure
         let heat = data.scalperHeat
         var acts = data.hiddenActs
+        let drama = auraMultiplier(.dramaRisk)
         var exposed: [HiddenAct] = []
         for i in acts.indices where !acts[i].exposed {
             let a = acts[i]
@@ -709,6 +710,8 @@ extension GameStore {
                 let witness = min(Balance.witnessCap, 1 + log10(1 + Double(a.witnesses)) / 2)
                 var p = a.kind.discovery * a.weight * witness * (1 + Balance.hiddenActNotorietyStep * notor)
                 if a.kind.calloutType == .greed { p *= (0.5 + pressure) * (1 + min(1, heat / 10)) }
+                // The drama risk of the auras (Model/Auras.swift).
+                p *= drama
                 due = Double.random(in: 0..<1) < min(Balance.hiddenActDailyCap, p)
             }
             if due { exposed.append(a) } else if a.revealDay == nil { acts[i].weight *= 1 - a.decay }

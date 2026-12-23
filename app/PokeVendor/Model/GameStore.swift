@@ -2347,7 +2347,10 @@ final class GameStore {
                   productID: String? = nil) -> Double? {
         let demand = channelDemand(listing.channel) * itemDemand(name) * PriceCycle.seasonDemand(sealed: sealed)
             * flipperSaleFactor(productID, channel: listing.channel)
-        let reach = reachSaleFactor * demand * bonus * sellerLevel(listing.channel).sellFactor
+        // The auras (Model/Auras.swift): sealed demand, slab buyers, and the sale chance from $200.
+        let aura = (sealed ? auraMultiplier(.hypeSales) : 1) * (slab ? auraMultiplier(.collector) : 1)
+            * (listing.price >= Balance.auraPremiumPrice ? auraMultiplier(.premium) : 1)
+        let reach = reachSaleFactor * demand * bonus * sellerLevel(listing.channel).sellFactor * aura
         let market = rawMarket * itemPriceFactor(name)
         switch listing.channel {
         case .ebayAuction:

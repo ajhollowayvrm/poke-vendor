@@ -996,6 +996,11 @@ extension GameStore {
         }
         // The runner also fills the spaces that are free when the door opens, so an empty shelf gets stock.
         refill()
+        // The auras (Model/Auras.swift): conversion, pack demand, collector offers, and the sale chance from $200.
+        let auraTrust = auraMultiplier(.storeTrust)
+        let auraHype = auraMultiplier(.hypeSales)
+        let auraCollector = auraMultiplier(.collector)
+        let auraPremium = auraMultiplier(.premium)
         for _ in 0..<customers {
             let browses = Double.random(in: 0..<1) < Balance.storeBrowseChance
             // The clerk loses some sales that the owner would close.
@@ -1007,7 +1012,7 @@ extension GameStore {
             let type: CustomerType? = kid ? .kids : player ? .players : rollCustomerType()
             let casual = type?.smallBudget ?? false
             // Many customers, browsers too, grab a few packs from the display on the way out (docs/38).
-            if !packs.isEmpty, Double.random(in: 0..<1) < Balance.packBuyChance(type), Double.random(in: 0..<1) < clerk * clerkPaymentFactor {
+            if !packs.isEmpty, Double.random(in: 0..<1) < Balance.packBuyChance(type) * auraHype, Double.random(in: 0..<1) < clerk * clerkPaymentFactor * auraTrust {
                 let before = Set(packs.map(\.id))
                 let lot = sellPackLot(&packs, casual: casual, storeName: storeName)
                 sold += lot.count
@@ -1019,7 +1024,7 @@ extension GameStore {
                 }
             }
             guard !browses else { continue }
-            guard Double.random(in: 0..<1) < clerk * clerkPaymentFactor else { continue }
+            guard Double.random(in: 0..<1) < clerk * clerkPaymentFactor * auraTrust else { continue }
             var items = casual ? shelf.filter { dayPrice($0) <= Balance.storeCasualBudget } : shelf
             switch type {
             case .collectors?:
@@ -1038,7 +1043,9 @@ extension GameStore {
             let limit = item.market * Double.random(in: item.showcase ? Balance.showcaseBuyerTop
                                                     : type == .investors ? Balance.investorBuyerLimit : Balance.storeBuyerLimit)
             let price = dayPrice(item)
-            guard perceivedPrice(item, price: price) <= limit else { continue }
+            let auraLimit = (type == .collectors ? auraCollector : 1) * (price >= Balance.auraPremiumPrice ? auraPremium : 1)
+                * (!item.isCard && Balance.modernSets.contains(item.setSlug) ? auraHype : 1)
+            guard perceivedPrice(item, price: price) <= limit * auraLimit else { continue }
             revenue += sellFromStore(item, price: price, storeName: storeName)
             sold += 1
             shelf.removeAll { $0.id == item.id }

@@ -73,6 +73,7 @@ struct HubView: View {
                     YesterdayLine()
                     LocationLine()
                     alerts(inbox)
+                    AuraStrip()
                     newToday
                     QuickTiles(inbox: inbox) { showBills = true }
                     tiles

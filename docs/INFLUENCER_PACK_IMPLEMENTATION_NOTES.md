@@ -536,3 +536,93 @@ Changed: `Model/PackRun.swift`, `Model/Influencers.swift`, `Model/CreatorEconomy
 - The sales effect of a pack promotion on a player pack run: phase 7 (no player pack exists before phase 6).
 - The aura of a collab, the end of the aura at a break, and the flip at a scandal: phase 5.
 - Damage to a lent card: not built. The plan permits a block with a status, and the status is the safer choice.
+
+## Phase 5: reputation aura
+
+### Built
+
+- `Model/Auras.swift`: the start, the refresh, the end, the flip, the strength, the stack, the clamp, the End Day
+  cleanup, and the one reader `auraMultiplier(_ axis)`.
+- `Social/AuraViews.swift`: `AuraStrip` on the Hub (one chip for each axis with a total, with its sign, and the days
+  left) and `AuraSheet` (the total of each axis, the part of each source with its stack share, and each source with
+  its strength and its days). The two views read `auraValue` and `auraParts`, which `auraMultiplier` also reads.
+- A collab starts an aura in `finishCollab`: 14 days, or 30 days with exclusivity. An off-script collab adds
+  `dramaRisk +0.08`. A break of an exclusive deal ends the aura. The scandal after a collab flips the aura.
+
+### Files changed
+
+- New: `Model/Auras.swift`, `Social/AuraViews.swift`.
+- Changed: `Model/CreatorEconomy.swift` (`ActiveAura.flipped`, Optional), `Model/Collabs.swift` (three calls),
+  `Model/Influencers.swift` (`aurasEndDay`), `Model/Callouts.swift`, `Model/StoreBusiness.swift`,
+  `Model/CardStore.swift`, `Model/GameStore.swift`, `Model/Shows.swift`, `Hub/HubView.swift`.
+
+### Where each axis applies
+
+| Axis | Hook |
+|---|---|
+| storeTrust | `businessTrafficFactor` (the loyalty factor), and the conversion chance of each customer in `rollStoreSales` (pack display and shelf) |
+| collector | The top price of a collector or a vintage collector and of each buyer of a slab in `ShowSession.makeBuyer` (shows and the store counter); the price limit of a collector in `rollStoreSales`; the sale chance of a slab listing in `rollSale` |
+| family | The weight of the kid with a parent in `ShowSession.makeBuyer`; the share of kids and parents in `customerMix` |
+| hypeSales | The pack display chance in `rollStoreSales` and `makePackBuyer`; the price limit for modern sealed in `rollStoreSales` and `makeBuyer`; the sale chance of a sealed listing in `rollSale` |
+| premium | For a price of $200 or more: the sale chance of a listing in `rollSale`, the price limit in `rollStoreSales`, and the top price in `makeBuyer` |
+| dramaRisk | The discovery chance of a hidden act in `Model/Callouts.swift` |
+
+### APIs for the later phases
+
+- `auraMultiplier(_ axis) -> Double`: `1 + value`. Use only this function in a game rule.
+- `startAura(of:source:days:extra:)`: phase 7 calls it with `.promo` for a pack promotion. A public friendship uses
+  `.friendship`. The same influencer always refreshes.
+- `flipAura(of:)`: phase 9 must call it when a scandal of an influencer starts. A second call has no effect.
+  `startAura` flips at once when `InfluencerState.phase == .scandal`.
+- `endAura(of:)`: for a retirement (phase 9) or a break.
+- `activeAuras`, `auraDaysLeft(_:)`, `auraStrength(_:)`, `auraWaits(_:)`, `auraValue(_ aura, _ axis)`,
+  `auraParts(_ axis)`, `auraValue(_ axis)`, `auraTotals`: for a view or a later check.
+- `aurasEndDay()` runs from `influencersEndDay()`.
+
+### Ambiguities and the choice made
+
+- **Strength is of today.** `tierScale` and `relFactor` use the tier and the relationship of today, not of the start
+  day. `relFactor = 1 + relationship / 200`, the same factor as for a collab. Thus a relationship that drops makes the
+  aura weaker.
+- **Days left.** `daysLeft = endDay - today`. The start day has full strength. The aura has no effect on its end day.
+- **Stack with opposite signs.** The sources of one axis are in one list, in the sequence of their absolute value.
+  The shares 100%, 50%, 25% apply to that list. The signed sum is the net value. The clamp comes last.
+- **Flip.** A good effect becomes a bad effect at 50% of its magnitude. A bad effect stays as it is. For `dramaRisk`
+  a negative value is the good effect, and it becomes positive. The time decay continues from the same start day.
+- **`auraNeeds`.** The check is at the read. An aura that waits shows in the sheet with a strength of 0 and a
+  sentence. It starts to apply when the relationship reaches the floor.
+- **"Modern sealed".** A listing does not know its set in `rollSale`. There, `hypeSales` applies to each sealed
+  listing. In the store and at a show, it applies to sealed items of `Balance.modernSets` and to the pack display.
+- **"Ask acceptance".** A buyer accepts an ask when it is at or below their top price. The collector and premium
+  axes multiply that top price (shows, counter, store). For a listing they multiply the sale chance.
+- **Family at shows.** The factor changes the weight of the kid type at the draw of a buyer. `appeal(_:)` (a display
+  estimate) does not use it.
+- **A legacy store** (no customer types) gets no family effect in `rollStoreSales`: it has no kid share to change.
+
+### Check result
+
+- Build: 0 warnings, `rc=0`. By the rule in force, nothing else was verified. No screen was opened on a simulator.
+  No aura was started in a running game.
+
+### For a later guardrail (phase 5)
+
+51. No axis total passes ±25%, with 1 to 5 sources and with mixed signs.
+52. The stack: 100%, 50%, 25%, 0. The total in `AuraSheet` equals `auraValue(axis)`, and `auraMultiplier` equals
+    `1 + auraValue(axis)`.
+53. The strength on each day from the start to the expiry, for each tier, for 14 and for 30 days. The value is 0 on
+    the end day, and `aurasEndDay` removes the aura.
+54. A second collab with the same influencer leaves one aura. An off-script collab has `dramaRisk` 0.08 higher.
+55. The flip: each good effect becomes bad at 50%, each bad effect stays, the end day stays, and a second flip
+    changes nothing. An aura that starts in a scandal starts flipped.
+56. `auraNeeds`: the value is 0 below the floor and applies at the floor.
+57. Each of the six hooks changes its rule only when the axis has a value, and gives the old result with no aura.
+    Record the store revenue and the show offers with a +25% and a -25% axis.
+58. An old save with no `flipped` decodes.
+59. `AuraStrip` and `AuraSheet` on a small screen, with 6 chips, and with VoiceOver.
+60. The time of `rollStoreSales` and of the Hub body with 5 auras (`customerMix` reads the aura for each customer).
+
+### Deferred
+
+- The aura of a pack promotion (`.promo`): phase 7 calls `startAura`.
+- The flip for a scandal of the ambient loop, and the end at a retirement: phase 9 calls `flipAura` and `endAura`.
+- No `.friendship` aura starts yet. The plan names the source and gives no rule for its start.

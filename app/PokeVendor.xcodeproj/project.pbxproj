@@ -186,6 +186,7 @@
 		66F84AAE77B66E974C6B2FE9 /* unbroken-bonds.json in Resources */ = {isa = PBXBuildFile; fileRef = 12F19AAA7C46A6E7F1E32D73 /* unbroken-bonds.json */; };
 		673A89D5FB03A05FF35F40E7 /* Callouts.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0A2E7965BD452ED910DD1B7 /* Callouts.swift */; };
 		687AA6D24FCF3B0F9C82C980 /* furious-fists.json in Resources */ = {isa = PBXBuildFile; fileRef = 687D38A7B84E86024E927A14 /* furious-fists.json */; };
+		6894CF2C16472353BDADB602 /* AuraViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6153FD33322FA5615D778129 /* AuraViews.swift */; };
 		697C57E1692D53608533B285 /* Losses.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA2426C0050E11BB75D79A1E /* Losses.swift */; };
 		698B4217C58A357D7D697A6F /* double-crisis.json in Resources */ = {isa = PBXBuildFile; fileRef = 1718AD49ACFAC7CB8765DBE9 /* double-crisis.json */; };
 		6AD7A047C0C7F42173F2DB45 /* HitFlourishes.swift in Sources */ = {isa = PBXBuildFile; fileRef = E30007F1C68AA6B5E495F5ED /* HitFlourishes.swift */; };
@@ -274,6 +275,7 @@
 		97A0D0788181D0B83DF0A55A /* InfluencerViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EE20EE17C57FB2F4D9D9558 /* InfluencerViews.swift */; };
 		97A57C396463BC3FEA38FC13 /* GoalsMarketViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45590D9E41CDC734C72A2FA8 /* GoalsMarketViews.swift */; };
 		99A5753171BDEF56B82D7DF5 /* astral-radiance.json in Resources */ = {isa = PBXBuildFile; fileRef = 514263C9681529DF5523A095 /* astral-radiance.json */; };
+		9A3C4C290961F91CCBB83A89 /* Auras.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F5AA7170360C87D77612019 /* Auras.swift */; };
 		9A7285B1FEC3B63592FC035D /* GradingBills.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB5203F6759EAD53285517DF /* GradingBills.swift */; };
 		9A87F14AECA132B22776A330 /* KeepTags.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7134C891C1C99DA0EE06910 /* KeepTags.swift */; };
 		9A99905105EF506CE7A3706D /* ContactVisits.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FB5E4BE5075B16999352377 /* ContactVisits.swift */; };
@@ -627,9 +629,11 @@
 		5D8AC9BA20E99FD7B453835C /* Showcase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Showcase.swift; sourceTree = "<group>"; };
 		5E5AB88AEE87E1970C61F07F /* TaxBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaxBox.swift; sourceTree = "<group>"; };
 		5F38B7B3DE47AF76DF106787 /* stellar-crown.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "stellar-crown.json"; sourceTree = "<group>"; };
+		5F5AA7170360C87D77612019 /* Auras.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Auras.swift; sourceTree = "<group>"; };
 		5F7DCA028A0E1F8B428A96D7 /* fates-collide.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "fates-collide.json"; sourceTree = "<group>"; };
 		5FB5E4BE5075B16999352377 /* ContactVisits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactVisits.swift; sourceTree = "<group>"; };
 		6038A98A90C7B3E5BEB1915C /* CreatorEconomy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatorEconomy.swift; sourceTree = "<group>"; };
+		6153FD33322FA5615D778129 /* AuraViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuraViews.swift; sourceTree = "<group>"; };
 		617D61638A31A85F3BE630D9 /* rising-rivals.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "rising-rivals.json"; sourceTree = "<group>"; };
 		6187C2CFFD057E0E448F0CC8 /* jungle.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = jungle.json; sourceTree = "<group>"; };
 		61E68EE2207FCE8AD0A066C8 /* celestial-storm.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "celestial-storm.json"; sourceTree = "<group>"; };
@@ -1150,6 +1154,7 @@
 		7F6F6FB8D7BA41D01B439268 /* Social */ = {
 			isa = PBXGroup;
 			children = (
+				6153FD33322FA5615D778129 /* AuraViews.swift */,
 				186173697205F56B279E1419 /* CalloutViews.swift */,
 				8B3910DC7180C20871C9186C /* ChallengeRulesViews.swift */,
 				335CCAF5ADE325A14E5CA903 /* CollabViews.swift */,
@@ -1171,6 +1176,7 @@
 			children = (
 				C4F98CB3456C827B5A8ED154 /* AuctionBuying.swift */,
 				FB0A1C3E798D49EF29AE1AC3 /* AuctionHouse.swift */,
+				5F5AA7170360C87D77612019 /* Auras.swift */,
 				3BE8F9A509ED85647311ACD5 /* Balance.swift */,
 				52BDE5459CFE86093DACD203 /* Bank.swift */,
 				8512BA8F17AEC4183B414F02 /* Bills.swift */,
@@ -1709,6 +1715,8 @@
 				9CB15D4A7DECA40699DFDEA7 /* AuctionHouse.swift in Sources */,
 				A7AE6E1ED427945621321341 /* AuctionViews.swift in Sources */,
 				303F88069C720F87B8EB85EE /* AuctionsView.swift in Sources */,
+				6894CF2C16472353BDADB602 /* AuraViews.swift in Sources */,
+				9A3C4C290961F91CCBB83A89 /* Auras.swift in Sources */,
 				35E793B3A4EA6CF54FDCB980 /* BackRoomView.swift in Sources */,
 				7FF2E8A1C95C51B53DAC8B66 /* Balance.swift in Sources */,
 				6E510CE04F78E7C4ABFC7199 /* Bank.swift in Sources */,

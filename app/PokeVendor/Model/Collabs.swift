@@ -478,6 +478,7 @@ extension GameStore {
             if old.flatFee > 0 { addLedger(old.flatFee, .refund, "Collab fee back · \(name)") }
         }
         changeRelationship(old.influencerID, by: Balance.collabRelBreak, note: "You broke the exclusive deal.")
+        endAura(of: old.influencerID)
         log("You broke the exclusive deal with \(name).")
     }
 
@@ -629,6 +630,8 @@ extension GameStore {
             var rng = SplitMix64(seed: SplitMix64.mix(data.marketSeed, SplitMix64.hash(deal.id.uuidString), 0x5CA_DA1))
             data.creator.collabs[i].scandalDay = today + 1 + rng.below(Balance.collabScandalDays)
         }
+        // The aura of the collab (Model/Auras.swift).
+        startCollabAura(data.creator.collabs[i], offScript: risk == .offScript)
         log("Collab with \(name): +\(result.followers.formatted()) followers, \(result.reputation >= 0 ? "+" : "")\(result.reputation) reputation.\(risk.map { " " + $0.text } ?? "")",
             cash: (bookDirect ? direct : 0) - result.share)
         saveNow()
@@ -654,6 +657,7 @@ extension GameStore {
                 data.creator.collabs[i].scandalDay = nil
                 let cost = Balance.collabTierWeight[influencerTier(deal.influencerID)] ?? 2
                 addReputation(-cost)
+                flipAura(of: deal.influencerID)
                 lines.append("A scandal of \(name) broke after your collab. You lost \(cost) reputation.")
             }
         }

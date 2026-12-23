@@ -245,7 +245,8 @@ extension GameStore {
         // The maps listing makes the rating count more (Model/StoreMarketing.swift).
         let weight = (b.marketing?.mapsListed ?? false) ? Balance.mktMapsRatingWeight : 1
         let rating = 1 + 0.12 * weight * (b.rating - Balance.bizRatingBase)
-        let loyalty = 1 + (b.loyalty - Balance.bizLoyaltyBase) / 200
+        // The store trust of the auras lifts the loyalty effect (Model/Auras.swift).
+        let loyalty = (1 + (b.loyalty - Balance.bizLoyaltyBase) / 200) * auraMultiplier(.storeTrust)
         // Rival moves (Model/StoreFloor.swift).
         return max(0.3, awareness * rating * loyalty * rivalTrafficFactor)
     }
@@ -257,6 +258,8 @@ extension GameStore {
         var mix = s.location.customerMix
         let floor = floorTypeBoost
         for t in CustomerType.allCases { mix[t, default: 0] += (boost[t] ?? 0) + (floor[t] ?? 0) }
+        // The family axis of the auras changes the share of kids and parents (Model/Auras.swift).
+        mix[.kids, default: 0] *= auraMultiplier(.family)
         let total = mix.values.reduce(0, +)
         return mix.mapValues { $0 / max(0.001, total) }
     }
