@@ -3673,83 +3673,6 @@
   ],
   "promos": [
    {
-    "name": "Spritzee",
-    "num": "MEP 115",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.25,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":6.2,"psa8":6.2,"psa9":6.2,"psa10":13.92,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":3.25,"cgc6_5":3.25,"cgc7":3.25,"cgc7_5":3.25,"cgc8":3.25,"cgc8_5":3.25,"cgc9":3.25,"cgc9_5":3.25,"cgc10":5.83,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":6.6,"bgs10":10.6},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/732591_in_800x800.jpg",
-    "gradedReal": []
-   },
-   {
-    "name": "Seel",
-    "num": "MEP 116",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.49,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":6.2,"psa8":6.2,"psa9":6.2,"psa10":21.61,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":3.25,"cgc6_5":3.25,"cgc7":3.25,"cgc7_5":3.25,"cgc8":3.27,"cgc8_5":3.31,"cgc9":3.78,"cgc9_5":3.78,"cgc10":8.09,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":6.6,"bgs10":16.44},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/731807_in_800x800.jpg",
-    "gradedReal": []
-   },
-   {
-    "name": "Fennekin",
-    "num": "011/086",
-    "setName": "Chaos Rising",
-    "rarity": "Common",
-    "variant": "Normal",
-    "market": 0.11,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":6.2,"psa8":8.2,"psa9":11.92,"psa10":52.84,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":3.25,"cgc6_5":3.25,"cgc7":4.13,"cgc7_5":4.88,"cgc8":5.9,"cgc8_5":5.9,"cgc9":5.9,"cgc9_5":5.9,"cgc10":9.62,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":6.6,"bgs10":6.93},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/693484_in_800x800.jpg",
-    "gradedReal": []
-   },
-   {
-    "name": "Braixen",
-    "num": "012/086",
-    "setName": "Chaos Rising",
-    "rarity": "Common",
-    "variant": "Normal",
-    "market": 0.14,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":6.2,"psa8":8.99,"psa9":13.2,"psa10":61.15,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":3.25,"cgc6_5":3.25,"cgc7":4.53,"cgc7_5":5.35,"cgc8":6.43,"cgc8_5":6.43,"cgc9":6.53,"cgc9_5":6.53,"cgc10":11.12,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":6.6,"bgs10":6.93},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/693457_in_800x800.jpg",
-    "gradedReal": []
-   },
-   {
-    "name": "Delphox",
-    "num": "013/086",
-    "setName": "Chaos Rising",
-    "rarity": "Rare",
-    "variant": "Holo",
-    "market": 0.21,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":7.65,"psa8":7.65,"psa9":20.31,"psa10":45.67,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":3.25,"cgc6_5":3.63,"cgc7":5.91,"cgc7_5":7.2,"cgc8":7.2,"cgc8_5":7.2,"cgc9":7.2,"cgc9_5":7.2,"cgc10":30.2,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":12.9,"bgs10":33.42},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/693473_in_800x800.jpg",
-    "gradedReal": ["cgc9_5","cgc10"]
-   },
-   {
-    "name": "Delibird",
-    "num": "018/086",
-    "setName": "Chaos Rising",
-    "rarity": "Uncommon",
-    "variant": "Normal",
-    "market": 0.1,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":6.2,"psa8":7.9,"psa9":11.44,"psa10":49.87,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":3.25,"cgc6_5":3.25,"cgc7":3.98,"cgc7_5":4.7,"cgc8":5.68,"cgc8_5":5.68,"cgc9":5.68,"cgc9_5":5.68,"cgc10":9.08,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":6.6,"bgs10":6.93},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/693472_in_800x800.jpg",
-    "gradedReal": []
-   },
-   {
-    "name": "Keldeo",
-    "num": "019/086",
-    "setName": "Chaos Rising",
-    "rarity": "Rare",
-    "variant": "Holo",
-    "market": 0.11,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":6.2,"psa8":6.2,"psa9":8.07,"psa10":32.25,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":3.25,"cgc6_5":3.25,"cgc7":3.98,"cgc7_5":3.98,"cgc8":7.2,"cgc8_5":7.2,"cgc9":7.2,"cgc9_5":7.2,"cgc10":9.22,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":6.6,"bgs10":17.4},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/693503_in_800x800.jpg",
-    "gradedReal": ["cgc8"]
-   },
-   {
     "name": "Mareep",
     "num": "027/086",
     "setName": "Chaos Rising",
@@ -3781,28 +3704,6 @@
     "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":7.08,"psa7":9.22,"psa8":9.22,"psa9":18.0,"psa10":58.43,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.96,"cgc5_5":3.96,"cgc6":3.96,"cgc6_5":4.46,"cgc7":6.09,"cgc7_5":6.96,"cgc8":8.24,"cgc8_5":10.0,"cgc9":10.0,"cgc9_5":10.0,"cgc10":18.4,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":10.96,"bgs10":36.74},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/693445_in_800x800.jpg",
     "gradedReal": ["psa9","cgc8_5","cgc10"]
-   },
-   {
-    "name": "Deoxys",
-    "num": "031/086",
-    "setName": "Chaos Rising",
-    "rarity": "Uncommon",
-    "variant": "Normal",
-    "market": 0.13,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":6.2,"psa8":8.74,"psa9":12.79,"psa10":58.47,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":3.25,"cgc6_5":3.25,"cgc7":4.4,"cgc7_5":5.2,"cgc8":6.26,"cgc8_5":6.26,"cgc9":6.33,"cgc9_5":6.33,"cgc10":10.64,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":6.6,"bgs10":6.93},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/693474_in_800x800.jpg",
-    "gradedReal": []
-   },
-   {
-    "name": "Xerneas",
-    "num": "042/086",
-    "setName": "Chaos Rising",
-    "rarity": "Rare",
-    "variant": "Holo",
-    "market": 0.23,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":6.2,"psa8":6.2,"psa9":6.2,"psa10":13.18,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":3.25,"cgc6_5":3.25,"cgc7":3.25,"cgc7_5":3.25,"cgc8":3.25,"cgc8_5":3.25,"cgc9":3.25,"cgc9_5":3.25,"cgc10":5.59,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":6.6,"bgs10":10.04},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/693563_in_800x800.jpg",
-    "gradedReal": []
    }
   ],
   "pickOnePromo": false,
@@ -3825,28 +3726,6 @@
   ],
   "promos": [
    {
-    "name": "Spritzee",
-    "num": "MEP 115",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.25,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":6.2,"psa8":6.2,"psa9":6.2,"psa10":13.92,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":3.25,"cgc6_5":3.25,"cgc7":3.25,"cgc7_5":3.25,"cgc8":3.25,"cgc8_5":3.25,"cgc9":3.25,"cgc9_5":3.25,"cgc10":5.83,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":6.6,"bgs10":10.6},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/732591_in_800x800.jpg",
-    "gradedReal": []
-   },
-   {
-    "name": "Seel",
-    "num": "MEP 116",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.49,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":6.2,"psa8":6.2,"psa9":6.2,"psa10":21.61,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":3.25,"cgc6_5":3.25,"cgc7":3.25,"cgc7_5":3.25,"cgc8":3.27,"cgc8_5":3.31,"cgc9":3.78,"cgc9_5":3.78,"cgc10":8.09,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":6.6,"bgs10":16.44},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/731807_in_800x800.jpg",
-    "gradedReal": []
-   },
-   {
     "name": "Fennekin",
     "num": "011/086",
     "setName": "Chaos Rising",
@@ -3878,83 +3757,6 @@
     "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":7.65,"psa8":7.65,"psa9":20.31,"psa10":45.67,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":3.25,"cgc6_5":3.63,"cgc7":5.91,"cgc7_5":7.2,"cgc8":7.2,"cgc8_5":7.2,"cgc9":7.2,"cgc9_5":7.2,"cgc10":30.2,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":12.9,"bgs10":33.42},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/693473_in_800x800.jpg",
     "gradedReal": ["cgc9_5","cgc10"]
-   },
-   {
-    "name": "Delibird",
-    "num": "018/086",
-    "setName": "Chaos Rising",
-    "rarity": "Uncommon",
-    "variant": "Normal",
-    "market": 0.1,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":6.2,"psa8":7.9,"psa9":11.44,"psa10":49.87,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":3.25,"cgc6_5":3.25,"cgc7":3.98,"cgc7_5":4.7,"cgc8":5.68,"cgc8_5":5.68,"cgc9":5.68,"cgc9_5":5.68,"cgc10":9.08,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":6.6,"bgs10":6.93},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/693472_in_800x800.jpg",
-    "gradedReal": []
-   },
-   {
-    "name": "Keldeo",
-    "num": "019/086",
-    "setName": "Chaos Rising",
-    "rarity": "Rare",
-    "variant": "Holo",
-    "market": 0.11,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":6.2,"psa8":6.2,"psa9":8.07,"psa10":32.25,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":3.25,"cgc6_5":3.25,"cgc7":3.98,"cgc7_5":3.98,"cgc8":7.2,"cgc8_5":7.2,"cgc9":7.2,"cgc9_5":7.2,"cgc10":9.22,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":6.6,"bgs10":17.4},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/693503_in_800x800.jpg",
-    "gradedReal": ["cgc8"]
-   },
-   {
-    "name": "Mareep",
-    "num": "027/086",
-    "setName": "Chaos Rising",
-    "rarity": "Common",
-    "variant": "Normal",
-    "market": 0.08,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":9.16,"psa8":11.11,"psa9":18.0,"psa10":66.26,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":3.25,"cgc6_5":3.25,"cgc7":4.23,"cgc7_5":4.8,"cgc8":6.12,"cgc8_5":6.12,"cgc9":6.12,"cgc9_5":6.12,"cgc10":12.66,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":6.6,"bgs10":20.75},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/693507_in_800x800.jpg",
-    "gradedReal": ["psa9"]
-   },
-   {
-    "name": "Flaaffy",
-    "num": "028/086",
-    "setName": "Chaos Rising",
-    "rarity": "Common",
-    "variant": "Normal",
-    "market": 0.13,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":6.2,"psa8":8.74,"psa9":12.79,"psa10":58.47,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":3.25,"cgc6_5":3.25,"cgc7":4.4,"cgc7_5":5.2,"cgc8":6.26,"cgc8_5":6.26,"cgc9":6.33,"cgc9_5":6.33,"cgc10":10.64,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":6.6,"bgs10":6.93},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/693487_in_800x800.jpg",
-    "gradedReal": []
-   },
-   {
-    "name": "Ampharos",
-    "num": "029/086",
-    "setName": "Chaos Rising",
-    "rarity": "Rare",
-    "variant": "Holo",
-    "market": 0.14,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":7.08,"psa7":9.22,"psa8":9.22,"psa9":18.0,"psa10":58.43,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.96,"cgc5_5":3.96,"cgc6":3.96,"cgc6_5":4.46,"cgc7":6.09,"cgc7_5":6.96,"cgc8":8.24,"cgc8_5":10.0,"cgc9":10.0,"cgc9_5":10.0,"cgc10":18.4,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":10.96,"bgs10":36.74},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/693445_in_800x800.jpg",
-    "gradedReal": ["psa9","cgc8_5","cgc10"]
-   },
-   {
-    "name": "Deoxys",
-    "num": "031/086",
-    "setName": "Chaos Rising",
-    "rarity": "Uncommon",
-    "variant": "Normal",
-    "market": 0.13,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":6.2,"psa8":8.74,"psa9":12.79,"psa10":58.47,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":3.25,"cgc6_5":3.25,"cgc7":4.4,"cgc7_5":5.2,"cgc8":6.26,"cgc8_5":6.26,"cgc9":6.33,"cgc9_5":6.33,"cgc10":10.64,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":6.6,"bgs10":6.93},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/693474_in_800x800.jpg",
-    "gradedReal": []
-   },
-   {
-    "name": "Xerneas",
-    "num": "042/086",
-    "setName": "Chaos Rising",
-    "rarity": "Rare",
-    "variant": "Holo",
-    "market": 0.23,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":6.2,"psa8":6.2,"psa9":6.2,"psa10":13.18,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":3.25,"cgc6_5":3.25,"cgc7":3.25,"cgc7_5":3.25,"cgc8":3.25,"cgc8_5":3.25,"cgc9":3.25,"cgc9_5":3.25,"cgc10":5.59,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":6.6,"bgs10":10.04},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/693563_in_800x800.jpg",
-    "gradedReal": []
    }
   ],
   "pickOnePromo": false,
@@ -4493,7 +4295,7 @@
     "gradedReal": ["psa5","psa6","psa7","psa8","psa9","psa10","cgc7","cgc8_5","cgc9","cgc9_5","cgc10"]
    }
   ],
-  "pickOnePromo": false,
+  "pickOnePromo": true,
   "market": 2195.9,
   "msrp": 9.99,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/98947_in_800x800.jpg",
@@ -6243,70 +6045,37 @@
   ],
   "promos": [
    {
-    "name": "Moltres",
-    "num": "14/99",
-    "setName": "Next Destinies",
+    "name": "Venusaur",
+    "num": "3/108",
+    "setName": "Dark Explorers",
     "rarity": "Rare",
     "variant": "Holo",
-    "market": 7.66,
-    "graded": {"psa1":19.99,"psa2":19.99,"psa3":19.99,"psa4":19.99,"psa5":20.8,"psa6":20.8,"psa7":29.85,"psa8":55.0,"psa9":82.48,"psa10":538.5,"cgc1":12.0,"cgc1_5":12.0,"cgc2":12.0,"cgc2_5":12.0,"cgc3":12.0,"cgc3_5":12.0,"cgc4":12.0,"cgc4_5":13.2,"cgc5":15.0,"cgc5_5":15.0,"cgc6":15.0,"cgc6_5":15.0,"cgc7":15.0,"cgc7_5":15.0,"cgc8":15.0,"cgc8_5":23.02,"cgc9":28.6,"cgc9_5":179.98,"cgc10":188.98,"bgs1":12.58,"bgs1_5":12.58,"bgs2":12.58,"bgs2_5":12.58,"bgs3":12.58,"bgs3_5":12.58,"bgs4":12.58,"bgs4_5":12.58,"bgs5":12.58,"bgs5_5":12.58,"bgs6":12.58,"bgs6_5":12.87,"bgs7":16.65,"bgs7_5":20.64,"bgs8":29.28,"bgs8_5":32.56,"bgs9":49.59,"bgs9_5":101.83,"bgs10":354.62},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/87564_in_800x800.jpg",
-    "gradedReal": ["psa4","psa6","psa7","psa8","psa9","psa10","cgc4_5","cgc8","cgc9","cgc9_5"]
+    "market": 19.12,
+    "graded": {"psa1":19.99,"psa2":19.99,"psa3":19.99,"psa4":19.99,"psa5":19.99,"psa6":40.0,"psa7":40.0,"psa8":50.47,"psa9":135.11,"psa10":948.5,"cgc1":12.8,"cgc1_5":12.8,"cgc2":12.8,"cgc2_5":12.8,"cgc3":12.8,"cgc3_5":12.8,"cgc4":12.8,"cgc4_5":14.6,"cgc5":14.6,"cgc5_5":14.6,"cgc6":14.6,"cgc6_5":14.6,"cgc7":21.98,"cgc7_5":21.98,"cgc8":22.73,"cgc8_5":22.73,"cgc9":44.98,"cgc9_5":50.05,"cgc10":150.0,"bgs1":10.51,"bgs1_5":10.51,"bgs2":10.51,"bgs2_5":10.51,"bgs3":10.51,"bgs3_5":10.51,"bgs4":10.51,"bgs4_5":10.51,"bgs5":10.51,"bgs5_5":11.37,"bgs6":15.89,"bgs6_5":15.89,"bgs7":21.05,"bgs7_5":22.83,"bgs8":33.86,"bgs8_5":38.4,"bgs9":59.58,"bgs9_5":145.17,"bgs10":455.54},
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/90322_in_800x800.jpg",
+    "gradedReal": ["psa5","psa6","psa8","psa9","psa10","cgc6_5","cgc8_5","cgc9","cgc10","bgs8_5"]
    },
    {
-    "name": "Articuno",
-    "num": "27/99",
-    "setName": "Next Destinies",
+    "name": "Charizard",
+    "num": "20/149",
+    "setName": "Boundaries Crossed",
     "rarity": "Rare",
     "variant": "Holo",
-    "market": 11.59,
-    "graded": {"psa1":20.5,"psa2":20.5,"psa3":26.5,"psa4":26.5,"psa5":26.5,"psa6":26.5,"psa7":26.5,"psa8":26.5,"psa9":116.72,"psa10":276.0,"cgc1":10.24,"cgc1_5":10.24,"cgc2":10.24,"cgc2_5":10.24,"cgc3":10.24,"cgc3_5":10.24,"cgc4":10.24,"cgc4_5":13.98,"cgc5":18.2,"cgc5_5":18.2,"cgc6":22.35,"cgc6_5":22.35,"cgc7":24.0,"cgc7_5":24.0,"cgc8":33.4,"cgc8_5":33.4,"cgc9":56.0,"cgc9_5":56.0,"cgc10":99.76,"bgs1":11.07,"bgs1_5":11.07,"bgs2":11.07,"bgs2_5":11.07,"bgs3":11.07,"bgs3_5":11.07,"bgs4":11.07,"bgs4_5":11.07,"bgs5":11.07,"bgs5_5":11.07,"bgs6":11.07,"bgs6_5":13.23,"bgs7":16.5,"bgs7_5":16.5,"bgs8":16.5,"bgs8_5":34.08,"bgs9":53.27,"bgs9_5":104.67,"bgs10":332.13},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/83652_in_800x800.jpg",
-    "gradedReal": ["psa2","psa8","psa9","psa10","cgc5_5","cgc7_5","cgc8","cgc9","bgs8"]
+    "market": 71.59,
+    "graded": {"psa1":24.75,"psa2":24.75,"psa3":24.75,"psa4":32.06,"psa5":32.06,"psa6":32.06,"psa7":107.78,"psa8":116.86,"psa9":527.38,"psa10":2513.07,"cgc1":26.35,"cgc1_5":26.35,"cgc2":26.35,"cgc2_5":26.35,"cgc3":26.35,"cgc3_5":26.35,"cgc4":26.35,"cgc4_5":30.35,"cgc5":30.35,"cgc5_5":30.35,"cgc6":34.93,"cgc6_5":34.93,"cgc7":47.6,"cgc7_5":47.6,"cgc8":57.61,"cgc8_5":79.45,"cgc9":165.76,"cgc9_5":349.5,"cgc10":2500.0,"bgs1":63.82,"bgs1_5":63.82,"bgs2":63.82,"bgs2_5":63.82,"bgs3":63.82,"bgs3_5":63.82,"bgs4":63.82,"bgs4_5":63.82,"bgs5":63.82,"bgs5_5":63.82,"bgs6":63.82,"bgs6_5":63.82,"bgs7":63.82,"bgs7_5":63.82,"bgs8":82.37,"bgs8_5":128.25,"bgs9":198.74,"bgs9_5":500.44,"bgs10":1279.19},
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/84192_in_800x800.jpg",
+    "gradedReal": ["psa3","psa6","psa7","psa8","psa9","psa10","cgc4","cgc6_5","cgc7_5","cgc8","cgc9","cgc9_5","cgc10","bgs8_5"]
    },
    {
-    "name": "Zapdos",
-    "num": "41/99",
-    "setName": "Next Destinies",
+    "name": "Blastoise",
+    "num": "16/101",
+    "setName": "Plasma Blast",
     "rarity": "Rare",
     "variant": "Holo",
-    "market": 13.82,
-    "graded": {"psa1":36.0,"psa2":36.0,"psa3":40.5,"psa4":40.5,"psa5":47.83,"psa6":47.83,"psa7":47.83,"psa8":64.74,"psa9":106.12,"psa10":5894.09,"cgc1":14.27,"cgc1_5":14.27,"cgc2":14.27,"cgc2_5":14.27,"cgc3":14.27,"cgc3_5":14.27,"cgc4":14.27,"cgc4_5":17.3,"cgc5":17.3,"cgc5_5":17.3,"cgc6":19.99,"cgc6_5":19.99,"cgc7":19.99,"cgc7_5":25.67,"cgc8":25.67,"cgc8_5":25.67,"cgc9":25.67,"cgc9_5":63.62,"cgc10":198.0,"bgs1":17.29,"bgs1_5":17.29,"bgs2":17.29,"bgs2_5":17.29,"bgs3":17.29,"bgs3_5":17.29,"bgs4":17.29,"bgs4_5":17.29,"bgs5":17.29,"bgs5_5":17.29,"bgs6":17.29,"bgs6_5":18.92,"bgs7":23.22,"bgs7_5":29.43,"bgs8":42.53,"bgs8_5":48.9,"bgs9":83.83,"bgs9_5":240.86,"bgs10":731.74},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/90721_in_800x800.jpg",
-    "gradedReal": ["psa2","psa4","psa8","psa9","psa10","cgc5_5","cgc7","cgc9","cgc10"]
-   },
-   {
-    "name": "Virizion",
-    "num": "13/101",
-    "setName": "Noble Victories",
-    "rarity": "Rare",
-    "variant": "Holo",
-    "market": 2.24,
-    "graded": {"psa1":10.37,"psa2":10.37,"psa3":10.37,"psa4":10.37,"psa5":10.66,"psa6":11.36,"psa7":13.33,"psa8":14.5,"psa9":22.99,"psa10":120.22,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":5.06,"cgc5":5.06,"cgc5_5":5.85,"cgc6":5.91,"cgc6_5":6.78,"cgc7":7.52,"cgc7_5":8.66,"cgc8":9.36,"cgc8_5":10.07,"cgc9":10.88,"cgc9_5":12.25,"cgc10":22.93,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.99,"bgs8":9.13,"bgs8_5":9.47,"bgs9":14.06,"bgs9_5":27.33,"bgs10":95.98},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/90388_in_800x800.jpg",
-    "gradedReal": ["psa8","psa9"]
-   },
-   {
-    "name": "Terrakion",
-    "num": "73/101",
-    "setName": "Noble Victories",
-    "rarity": "Rare",
-    "variant": "Holo",
-    "market": 2.67,
-    "graded": {"psa1":11.52,"psa2":11.52,"psa3":11.52,"psa4":11.52,"psa5":11.52,"psa6":11.52,"psa7":11.52,"psa8":11.52,"psa9":123.05,"psa10":1065.95,"cgc1":4.49,"cgc1_5":4.49,"cgc2":4.49,"cgc2_5":4.49,"cgc3":4.49,"cgc3_5":4.49,"cgc4":4.49,"cgc4_5":6.83,"cgc5":10.94,"cgc5_5":12.0,"cgc6":12.0,"cgc6_5":12.0,"cgc7":12.0,"cgc7_5":12.0,"cgc8":12.0,"cgc8_5":12.0,"cgc9":24.49,"cgc9_5":29.73,"cgc10":110.49,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.67,"bgs7_5":11.4,"bgs8":16.05,"bgs8_5":32.16,"bgs9":32.16,"bgs9_5":77.91,"bgs10":388.16},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/89887_in_800x800.jpg",
-    "gradedReal": ["psa8","psa9","psa10","cgc8_5","cgc9","cgc10"]
-   },
-   {
-    "name": "Cobalion",
-    "num": "84/101",
-    "setName": "Noble Victories",
-    "rarity": "Rare",
-    "variant": "Holo",
-    "market": 1.74,
-    "graded": {"psa1":10.38,"psa2":10.38,"psa3":10.38,"psa4":10.38,"psa5":12.05,"psa6":12.27,"psa7":14.45,"psa8":18.99,"psa9":21.84,"psa10":122.83,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":4.83,"cgc5":5.8,"cgc5_5":7.01,"cgc6":7.01,"cgc6_5":8.06,"cgc7":8.52,"cgc7_5":9.66,"cgc8":12.0,"cgc8_5":12.0,"cgc9":12.0,"cgc9_5":13.41,"cgc10":23.19,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":7.61,"bgs8":10.66,"bgs8_5":10.95,"bgs9":15.84,"bgs9_5":27.71,"bgs10":99.59},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/84378_in_800x800.jpg",
-    "gradedReal": ["psa8","psa9","cgc8"]
+    "market": 25.81,
+    "graded": {"psa1":20.3,"psa2":20.3,"psa3":20.3,"psa4":20.3,"psa5":20.3,"psa6":20.3,"psa7":38.46,"psa8":38.46,"psa9":186.8,"psa10":2700.41,"cgc1":12.72,"cgc1_5":12.72,"cgc2":12.72,"cgc2_5":12.72,"cgc3":12.72,"cgc3_5":12.72,"cgc4":12.72,"cgc4_5":12.8,"cgc5":15.0,"cgc5_5":15.0,"cgc6":19.58,"cgc6_5":19.82,"cgc7":19.82,"cgc7_5":19.82,"cgc8":29.0,"cgc8_5":224.95,"cgc9":224.95,"cgc9_5":224.95,"cgc10":236.2,"bgs1":22.79,"bgs1_5":22.79,"bgs2":22.79,"bgs2_5":22.79,"bgs3":22.79,"bgs3_5":22.79,"bgs4":22.79,"bgs4_5":22.79,"bgs5":22.79,"bgs5_5":22.79,"bgs6":22.79,"bgs6_5":22.79,"bgs7":26.4,"bgs7_5":26.4,"bgs8":39.0,"bgs8_5":63.98,"bgs9":95.82,"bgs9_5":267.46,"bgs10":648.59},
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/83898_in_800x800.jpg",
+    "gradedReal": ["psa6","psa8","psa9","psa10","cgc5","cgc7_5","cgc8","cgc8_5"]
    }
   ],
   "pickOnePromo": false,
@@ -6682,39 +6451,6 @@
     "graded": {"psa1":13.66,"psa2":13.66,"psa3":13.66,"psa4":13.66,"psa5":13.66,"psa6":13.76,"psa7":15.74,"psa8":19.5,"psa9":24.76,"psa10":150.81,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":6.67,"cgc5":6.67,"cgc5_5":7.0,"cgc6":7.0,"cgc6_5":7.92,"cgc7":9.12,"cgc7_5":10.11,"cgc8":11.47,"cgc8_5":12.12,"cgc9":13.37,"cgc9_5":14.88,"cgc10":28.42,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":10.8,"bgs8":11.55,"bgs8_5":11.55,"bgs9":15.71,"bgs9_5":29.6,"bgs10":95.67},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/181000_in_800x800.jpg",
     "gradedReal": ["psa8"]
-   },
-   {
-    "name": "Salandit",
-    "num": "SM154",
-    "setName": "SM Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.8,
-    "graded": {"psa1":10.78,"psa2":10.78,"psa3":10.78,"psa4":10.78,"psa5":10.78,"psa6":13.85,"psa7":15.53,"psa8":15.53,"psa9":27.13,"psa10":105.52,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":4.68,"cgc5":8.62,"cgc5_5":8.81,"cgc6":8.81,"cgc6_5":9.35,"cgc7":13.71,"cgc7_5":13.71,"cgc8":20.4,"cgc8_5":20.4,"cgc9":20.4,"cgc9_5":20.4,"cgc10":27.73,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":12.19,"bgs8":12.66,"bgs8_5":12.66,"bgs9":12.66,"bgs9_5":20.61,"bgs10":62.45},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/181560_in_800x800.jpg",
-    "gradedReal": ["cgc8"]
-   },
-   {
-    "name": "Alolan Exeggutor",
-    "num": "2a/131",
-    "setName": "Forbidden Light",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 3.78,
-    "graded": {"psa1":12.13,"psa2":12.13,"psa3":12.13,"psa4":12.13,"psa5":12.13,"psa6":12.13,"psa7":12.13,"psa8":12.13,"psa9":16.82,"psa10":82.08,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":5.19,"cgc5":5.19,"cgc5_5":5.19,"cgc6":5.87,"cgc6_5":6.13,"cgc7":6.13,"cgc7_5":6.64,"cgc8":8.11,"cgc8_5":8.11,"cgc9":9.69,"cgc9_5":10.38,"cgc10":21.93,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":8.93,"bgs8":8.93,"bgs8_5":8.93,"bgs9":11.27,"bgs9_5":19.23,"bgs10":62.22},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/180514_in_800x800.jpg",
-    "gradedReal": []
-   },
-   {
-    "name": "Altaria",
-    "num": "40a/70",
-    "setName": "Dragon Majesty",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 5.87,
-    "graded": {"psa1":14.78,"psa2":14.78,"psa3":14.78,"psa4":14.78,"psa5":14.78,"psa6":14.78,"psa7":14.78,"psa8":14.78,"psa9":21.89,"psa10":109.43,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":6.57,"cgc5":6.57,"cgc5_5":6.57,"cgc6":7.51,"cgc6_5":7.66,"cgc7":7.66,"cgc7_5":8.15,"cgc8":9.85,"cgc8_5":9.85,"cgc9":11.86,"cgc9_5":12.91,"cgc10":27.18,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":11.69,"bgs8":11.69,"bgs8_5":11.69,"bgs9":14.94,"bgs9_5":25.37,"bgs10":82.89},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/184219_in_800x800.jpg",
-    "gradedReal": []
    }
   ],
   "pickOnePromo": false,
@@ -21738,7 +21474,34 @@
   "market": 48.49,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/265529_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     4,
+     10
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     6,
+     7
+    ],
+    [
+     3,
+     8,
+     9
+    ]
+   ],
+   "extra": [
+    11
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "265515",
@@ -21890,7 +21653,35 @@
   "market": 118.57,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/265515_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     4,
+     10
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     6,
+     7
+    ],
+    [
+     3,
+     8,
+     9
+    ]
+   ],
+   "extra": [
+    11
+   ],
+   "decks": 2,
+   "boxes": 2
+  }
  },
  {
   "id": "229278",
@@ -22020,7 +21811,32 @@
   "market": 52.71,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/229278_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     4,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     3,
+     7
+    ]
+   ],
+   "extra": [
+    9
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "256137",
@@ -22150,7 +21966,32 @@
   "market": 63.86,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/256137_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     5,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     2
+    ],
+    [
+     3,
+     4,
+     8
+    ]
+   ],
+   "extra": [
+    9
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "256139",
@@ -22280,7 +22121,33 @@
   "market": 175.01,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/256139_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     5,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     2
+    ],
+    [
+     3,
+     4,
+     8
+    ]
+   ],
+   "extra": [
+    9
+   ],
+   "decks": 2,
+   "boxes": 2
+  }
  },
  {
   "id": "170280",
@@ -22366,7 +22233,26 @@
   "market": 349,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/170280_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     2,
+     4
+    ]
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "684454",
@@ -22474,7 +22360,27 @@
   "market": 29.72,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/684454_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     4
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     3,
+     7
+    ]
+   ]
+  }
  },
  {
   "id": "236265",
@@ -22571,7 +22477,27 @@
   "market": 60.94,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/236265_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     3
+    ]
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "199310",
@@ -22657,7 +22583,26 @@
   "market": 499.99,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/199310_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     3
+    ],
+    [
+     1
+    ],
+    [
+     2,
+     4
+    ]
+   ],
+   "extra": [
+    5
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "216861",
@@ -22765,7 +22710,30 @@
   "market": 57.42,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/216861_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     2,
+     5
+    ]
+   ],
+   "extra": [
+    7
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "712101",
@@ -22781,55 +22749,107 @@
   ],
   "promos": [
    {
-    "name": "Miraidon",
-    "num": "MEP 082",
+    "name": "Masquerain",
+    "num": "MEP 111",
     "setName": "Mega Evolution Black Star Promos",
     "rarity": "Promo",
     "variant": "Holo",
-    "market": 17.56,
-    "graded": {"psa1":23.87,"psa2":23.87,"psa3":23.87,"psa4":23.87,"psa5":23.87,"psa6":23.87,"psa7":23.87,"psa8":26.45,"psa9":42.14,"psa10":223.87,"cgc1":4.13,"cgc1_5":4.13,"cgc2":4.13,"cgc2_5":4.13,"cgc3":6.02,"cgc3_5":6.12,"cgc4":6.86,"cgc4_5":11.78,"cgc5":11.78,"cgc5_5":11.78,"cgc6":13.42,"cgc6_5":13.42,"cgc7":13.66,"cgc7_5":13.66,"cgc8":15.99,"cgc8_5":15.99,"cgc9":19.62,"cgc9_5":22.23,"cgc10":46.4,"bgs1":8.0,"bgs1_5":8.0,"bgs2":8.0,"bgs2_5":8.0,"bgs3":8.0,"bgs3_5":8.0,"bgs4":8.0,"bgs4_5":8.0,"bgs5":8.0,"bgs5_5":8.0,"bgs6":8.0,"bgs6_5":11.9,"bgs7":14.25,"bgs7_5":22.86,"bgs8":22.86,"bgs8_5":22.86,"bgs9":30.15,"bgs9_5":50.61,"bgs10":169.26},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/707534_in_800x800.jpg",
+    "market": 18.66,
+    "graded": {},
+    "gradedSales": {},
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/730456_in_800x800.jpg"
+   },
+   {
+    "name": "Magmortar",
+    "num": "MEP 112",
+    "setName": "Mega Evolution Black Star Promos",
+    "rarity": "Promo",
+    "variant": "Holo",
+    "market": 33.49,
+    "graded": {},
+    "gradedSales": {},
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/730454_in_800x800.jpg"
+   },
+   {
+    "name": "Enamorus",
+    "num": "MEP 113",
+    "setName": "Mega Evolution Black Star Promos",
+    "rarity": "Promo",
+    "variant": "Holo",
+    "market": 21.51,
+    "graded": {},
+    "gradedSales": {},
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/730452_in_800x800.jpg"
+   },
+   {
+    "name": "Kommo-o",
+    "num": "MEP 114",
+    "setName": "Mega Evolution Black Star Promos",
+    "rarity": "Promo",
+    "variant": "Holo",
+    "market": 25.27,
+    "graded": {},
+    "gradedSales": {},
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/734563_in_800x800.jpg"
+   },
+   {
+    "name": "Magmortar",
+    "num": "021/103",
+    "setName": "Delta Reign",
+    "rarity": "Rare",
+    "variant": "Holo",
+    "market": 0.15,
+    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":6.2,"psa8":6.2,"psa9":6.2,"psa10":13.74,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":3.25,"cgc6_5":3.25,"cgc7":3.25,"cgc7_5":3.25,"cgc8":3.25,"cgc8_5":3.25,"cgc9":3.25,"cgc9_5":3.25,"cgc10":6.21,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":6.6,"bgs10":8.15},
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/727575_in_800x800.jpg",
     "gradedReal": []
    },
    {
-    "name": "Slowbro",
-    "num": "MEP 083",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
+    "name": "Kommo-o",
+    "num": "075/103",
+    "setName": "Delta Reign",
+    "rarity": "Rare",
     "variant": "Holo",
-    "market": 57.89,
-    "graded": {"psa1":39.45,"psa2":39.45,"psa3":39.45,"psa4":39.45,"psa5":39.45,"psa6":40.8,"psa7":42.43,"psa8":51.47,"psa9":86.0,"psa10":488.01,"cgc1":13.23,"cgc1_5":13.23,"cgc2":13.23,"cgc2_5":13.23,"cgc3":14.42,"cgc3_5":15.89,"cgc4":17.53,"cgc4_5":22.26,"cgc5":22.26,"cgc5_5":22.26,"cgc6":24.66,"cgc6_5":24.66,"cgc7":25.11,"cgc7_5":25.11,"cgc8":27.09,"cgc8_5":27.09,"cgc9":33.94,"cgc9_5":40.15,"cgc10":83.05,"bgs1":23.78,"bgs1_5":23.78,"bgs2":23.78,"bgs2_5":23.78,"bgs3":23.78,"bgs3_5":23.78,"bgs4":23.78,"bgs4_5":23.78,"bgs5":23.78,"bgs5_5":23.78,"bgs6":25.34,"bgs6_5":29.21,"bgs7":36.23,"bgs7_5":46.79,"bgs8":46.79,"bgs8_5":48.7,"bgs9":64.76,"bgs9_5":107.33,"bgs10":368.24},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/707701_in_800x800.jpg",
+    "market": 0.15,
+    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":6.2,"psa8":6.2,"psa9":6.2,"psa10":13.74,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":3.25,"cgc6_5":3.25,"cgc7":3.25,"cgc7_5":3.25,"cgc8":3.25,"cgc8_5":3.25,"cgc9":3.25,"cgc9_5":3.25,"cgc10":6.21,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":6.6,"bgs10":8.15},
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/726538_in_800x800.jpg",
     "gradedReal": []
    },
    {
-    "name": "Dhelmise",
-    "num": "MEP 084",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
+    "name": "Growing G Energy",
+    "num": "086/088",
+    "setName": "Perfect Order",
+    "rarity": "Rare",
     "variant": "Holo",
-    "market": 19.4,
-    "graded": {"psa1":24.93,"psa2":24.93,"psa3":24.93,"psa4":24.93,"psa5":24.93,"psa6":24.93,"psa7":24.93,"psa8":27.96,"psa9":44.73,"psa10":238.93,"cgc1":4.56,"cgc1_5":4.56,"cgc2":4.56,"cgc2_5":4.56,"cgc3":6.48,"cgc3_5":6.63,"cgc4":7.42,"cgc4_5":12.42,"cgc5":12.42,"cgc5_5":12.42,"cgc6":14.12,"cgc6_5":14.12,"cgc7":14.37,"cgc7_5":14.37,"cgc8":16.71,"cgc8_5":16.71,"cgc9":20.54,"cgc9_5":23.35,"cgc10":48.71,"bgs1":8.77,"bgs1_5":8.77,"bgs2":8.77,"bgs2_5":8.77,"bgs3":8.77,"bgs3_5":8.77,"bgs4":8.77,"bgs4_5":8.77,"bgs5":8.77,"bgs5_5":8.77,"bgs6":8.77,"bgs6_5":12.83,"bgs7":15.41,"bgs7_5":24.29,"bgs8":24.29,"bgs8_5":24.29,"bgs9":32.14,"bgs9_5":53.89,"bgs10":180.62},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/707703_in_800x800.jpg",
-    "gradedReal": []
-   },
-   {
-    "name": "Bastiodon",
-    "num": "MEP 085",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 16.01,
-    "graded": {"psa1":22.94,"psa2":22.94,"psa3":22.94,"psa4":22.94,"psa5":22.94,"psa6":22.94,"psa7":22.94,"psa8":25.12,"psa9":39.88,"psa10":210.75,"cgc1":3.78,"cgc1_5":3.78,"cgc2":3.78,"cgc2_5":3.78,"cgc3":5.63,"cgc3_5":5.69,"cgc4":6.38,"cgc4_5":11.21,"cgc5":11.21,"cgc5_5":11.21,"cgc6":12.81,"cgc6_5":12.81,"cgc7":13.03,"cgc7_5":13.03,"cgc8":15.35,"cgc8_5":15.35,"cgc9":18.81,"cgc9_5":21.23,"cgc10":44.36,"bgs1":7.35,"bgs1_5":7.35,"bgs2":7.35,"bgs2_5":7.35,"bgs3":7.35,"bgs3_5":7.35,"bgs4":7.35,"bgs4_5":7.35,"bgs5":7.35,"bgs5_5":7.35,"bgs6":7.35,"bgs6_5":11.1,"bgs7":13.26,"bgs7_5":21.6,"bgs8":21.6,"bgs8_5":21.6,"bgs9":28.42,"bgs9_5":47.75,"bgs10":159.37},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/707702_in_800x800.jpg",
-    "gradedReal": []
+    "market": 0.22,
+    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":6.58,"psa8":7.04,"psa9":9.88,"psa10":46.4,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":3.25,"cgc6_5":3.39,"cgc7":3.74,"cgc7_5":4.71,"cgc8":5.15,"cgc8_5":5.27,"cgc9":6.0,"cgc9_5":6.0,"cgc10":10.61,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":6.61,"bgs10":20.59},
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/684375_in_800x800.jpg",
+    "gradedReal": ["cgc9"]
    }
   ],
   "pickOnePromo": false,
   "market": 29.94,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/712101_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     6
+    ],
+    [
+     2
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     3,
+     5
+    ]
+   ]
+  }
  },
  {
   "id": "625677",
@@ -22893,7 +22913,24 @@
   "market": 66.95,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/625677_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     2
+    ],
+    [
+     3
+    ]
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "242449",
@@ -23001,7 +23038,30 @@
   "market": 329.78,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/242449_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     5
+    ],
+    [
+     1
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     6
+    ]
+   ],
+   "extra": [
+    7
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "243425",
@@ -23109,7 +23169,31 @@
   "market": 658.24,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/243425_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     5
+    ],
+    [
+     1
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     6
+    ]
+   ],
+   "extra": [
+    7
+   ],
+   "decks": 2,
+   "boxes": 2
+  }
  },
  {
   "id": "247659",
@@ -23195,7 +23279,28 @@
   "market": 92.32,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/247659_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     4
+    ],
+    [
+     1
+    ],
+    [
+     2
+    ],
+    [
+     3
+    ]
+   ],
+   "extra": [
+    5
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "247666",
@@ -23281,7 +23386,29 @@
   "market": 287.2,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/247666_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     4
+    ],
+    [
+     1
+    ],
+    [
+     2
+    ],
+    [
+     3
+    ]
+   ],
+   "extra": [
+    5
+   ],
+   "decks": 2,
+   "boxes": 2
+  }
  },
  {
   "id": "610954",
@@ -23367,7 +23494,26 @@
   "market": 36.96,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/610954_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0
+    ],
+    [
+     1,
+     4,
+     5
+    ],
+    [
+     2
+    ],
+    [
+     3
+    ]
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "277345",
@@ -23486,7 +23632,31 @@
   "market": 92.47,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/277345_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     4,
+     7
+    ],
+    [
+     1,
+     5,
+     6
+    ],
+    [
+     2
+    ],
+    [
+     3
+    ]
+   ],
+   "extra": [
+    8
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "277346",
@@ -23605,7 +23775,32 @@
   "market": 225.05,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/277346_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     4,
+     7
+    ],
+    [
+     1,
+     5,
+     6
+    ],
+    [
+     2
+    ],
+    [
+     3
+    ]
+   ],
+   "extra": [
+    8
+   ],
+   "decks": 2,
+   "boxes": 2
+  }
  },
  {
   "id": "179423",
@@ -23691,7 +23886,26 @@
   "market": 228.26,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/179423_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     3
+    ]
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "644363",
@@ -23788,7 +24002,26 @@
   "market": 62.13,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/644363_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     1
+    ],
+    [
+     3,
+     6
+    ]
+   ]
+  }
  },
  {
   "id": "501268",
@@ -23907,7 +24140,31 @@
   "market": 59.16,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/501268_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     4
+    ],
+    [
+     1
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "extra": [
+    7,
+    8
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "501267",
@@ -24026,7 +24283,32 @@
   "market": 193.11,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/501267_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     4
+    ],
+    [
+     1
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "extra": [
+    7,
+    8
+   ],
+   "decks": 2,
+   "boxes": 2
+  }
  },
  {
   "id": "496929",
@@ -24156,7 +24438,30 @@
   "market": 64.68,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/496929_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     2,
+     8,
+     9
+    ],
+    [
+     3,
+     4,
+     7
+    ]
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "496935",
@@ -24286,7 +24591,31 @@
   "market": 204.23,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/496935_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     2,
+     8,
+     9
+    ],
+    [
+     3,
+     4,
+     7
+    ]
+   ],
+   "decks": 2,
+   "boxes": 2
+  }
  },
  {
   "id": "514068",
@@ -24416,7 +24745,30 @@
   "market": 43.2,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/514068_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     4,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     2,
+     7,
+     8
+    ],
+    [
+     3,
+     9
+    ]
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "514070",
@@ -24546,7 +24898,31 @@
   "market": 95.5,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/514070_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     4,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     2,
+     7,
+     8
+    ],
+    [
+     3,
+     9
+    ]
+   ],
+   "decks": 2,
+   "boxes": 2
+  }
  },
  {
   "id": "672400",
@@ -24665,7 +25041,29 @@
   "market": 32.74,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/672400_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     4,
+     7
+    ],
+    [
+     2,
+     6,
+     8
+    ],
+    [
+     1,
+     5,
+     8
+    ],
+    [
+     3
+    ]
+   ]
+  }
  },
  {
   "id": "662725",
@@ -24773,7 +25171,27 @@
   "market": 65.69,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/662725_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     4
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     3,
+     7
+    ]
+   ]
+  }
  },
  {
   "id": "692946",
@@ -24914,7 +25332,31 @@
   "market": 35.04,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/692946_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     6,
+     10
+    ],
+    [
+     2,
+     4,
+     7
+    ],
+    [
+     1,
+     4,
+     9
+    ],
+    [
+     3,
+     5,
+     8
+    ]
+   ]
+  }
  },
  {
   "id": "212821",
@@ -25011,7 +25453,29 @@
   "market": 71.79,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/212821_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "extra": [
+    6
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "478253",
@@ -25141,7 +25605,32 @@
   "market": 42.73,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/478253_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     2
+    ],
+    [
+     3,
+     5,
+     7
+    ]
+   ],
+   "extra": [
+    8,
+    9
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "478257",
@@ -25271,7 +25760,33 @@
   "market": 86.78,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/478257_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     2
+    ],
+    [
+     3,
+     5,
+     7
+    ]
+   ],
+   "extra": [
+    8,
+    9
+   ],
+   "decks": 2,
+   "boxes": 2
+  }
  },
  {
   "id": "285776",
@@ -25379,7 +25894,30 @@
   "market": 69.13,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/285776_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0
+    ],
+    [
+     2
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "extra": [
+    6,
+    7
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "285042",
@@ -25443,7 +25981,25 @@
   "market": 165.52,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/285042_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0
+    ],
+    [
+     2
+    ],
+    [
+     1
+    ],
+    [
+     3
+    ]
+   ],
+   "decks": 2,
+   "boxes": 2
+  }
  },
  {
   "id": "557330",
@@ -25529,7 +26085,26 @@
   "market": 49.98,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/557330_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     4
+    ],
+    [
+     1
+    ],
+    [
+     2
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "557366",
@@ -25615,7 +26190,27 @@
   "market": 449.97,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/557366_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     4
+    ],
+    [
+     1
+    ],
+    [
+     2
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "decks": 2,
+   "boxes": 10
+  }
  },
  {
   "id": "565599",
@@ -25712,7 +26307,27 @@
   "market": 62.68,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/565599_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     5
+    ],
+    [
+     1
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     3,
+     4
+    ]
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "206040",
@@ -25831,7 +26446,31 @@
   "market": 111.95,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/206040_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     2
+    ],
+    [
+     3,
+     6
+    ]
+   ],
+   "extra": [
+    7,
+    8
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "537411",
@@ -25961,7 +26600,30 @@
   "market": 56.88,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/537411_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     4,
+     7
+    ],
+    [
+     1
+    ],
+    [
+     2,
+     6,
+     8
+    ],
+    [
+     3,
+     5,
+     9
+    ]
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "544386",
@@ -25976,17 +26638,6 @@
    }
   ],
   "promos": [
-   {
-    "name": "Picnicker",
-    "num": "SVP 114",
-    "setName": "SVP Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.37,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.2,"psa7":6.2,"psa8":6.2,"psa9":6.2,"psa10":17.99,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":3.25,"cgc6_5":3.25,"cgc7":3.25,"cgc7_5":3.25,"cgc8":3.25,"cgc8_5":3.25,"cgc9":3.31,"cgc9_5":3.31,"cgc10":7.06,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":6.6,"bgs9_5":6.6,"bgs10":13.69},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/551687_in_800x800.jpg",
-    "gradedReal": []
-   },
    {
     "name": "Thwackey",
     "num": "SVP 115",
@@ -26091,7 +26742,29 @@
   "market": 60.15,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/544386_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0
+    ],
+    [
+     1,
+     4,
+     8
+    ],
+    [
+     2,
+     5,
+     6
+    ],
+    [
+     3,
+     7
+    ]
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "221748",
@@ -26177,7 +26850,28 @@
   "market": 64.69,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/221748_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     2
+    ],
+    [
+     3
+    ]
+   ],
+   "extra": [
+    4,
+    5
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "502004",
@@ -26534,17 +27228,6 @@
     "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":7.52,"psa7":8.37,"psa8":8.37,"psa9":16.98,"psa10":54.4,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.77,"cgc5_5":3.96,"cgc6":3.96,"cgc6_5":4.25,"cgc7":5.71,"cgc7_5":5.71,"cgc8":6.0,"cgc8_5":6.0,"cgc9":7.0,"cgc9_5":7.81,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":7.38,"bgs9_5":10.8,"bgs10":42.78},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/713268_in_800x800.jpg",
     "gradedReal": ["cgc8_5","cgc9","cgc10"]
-   },
-   {
-    "name": "Sylveon ex",
-    "num": "MEP 100",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.67,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":8.83,"psa7":10.05,"psa8":10.05,"psa9":16.5,"psa10":47.27,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.57,"cgc5_5":4.78,"cgc6":4.78,"cgc6_5":5.01,"cgc7":5.5,"cgc7_5":5.5,"cgc8":7.0,"cgc8_5":7.0,"cgc9":8.7,"cgc9_5":8.7,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":9.13,"bgs9_5":12.41,"bgs10":49.73},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713267_in_800x800.jpg",
-    "gradedReal": ["cgc7_5","cgc8_5","cgc9","cgc10"]
    }
   ],
   "pickOnePromo": false,
@@ -26650,17 +27333,6 @@
    }
   ],
   "promos": [
-   {
-    "name": "Greninja ex",
-    "num": "MEP 099",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.55,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":7.52,"psa7":8.37,"psa8":8.37,"psa9":16.98,"psa10":54.4,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.77,"cgc5_5":3.96,"cgc6":3.96,"cgc6_5":4.25,"cgc7":5.71,"cgc7_5":5.71,"cgc8":6.0,"cgc8_5":6.0,"cgc9":7.0,"cgc9_5":7.81,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":7.38,"bgs9_5":10.8,"bgs10":42.78},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713268_in_800x800.jpg",
-    "gradedReal": ["cgc8_5","cgc9","cgc10"]
-   },
    {
     "name": "Sylveon ex",
     "num": "MEP 100",
@@ -26851,7 +27523,7 @@
   ],
   "pickOnePromo": false,
   "market": 616.06,
-  "msrp": 39.99,
+  "msrp": 359.98,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/738951_in_800x800.jpg",
   "mixGuess": false
  },
@@ -26895,35 +27567,11 @@
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/713258_in_800x800.jpg",
     "fullArt": true,
     "gradedReal": ["psa8","psa9","psa10","cgc6","cgc9","cgc9_5","cgc10","bgs9_5","bgs10"]
-   },
-   {
-    "name": "Pikachu ex",
-    "num": "MEP 109",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 16.43,
-    "graded": {"psa1":21.5,"psa2":21.5,"psa3":21.5,"psa4":30.0,"psa5":30.0,"psa6":30.0,"psa7":30.0,"psa8":44.59,"psa9":50.0,"psa10":265.0,"cgc1":11.25,"cgc1_5":11.25,"cgc2":11.25,"cgc2_5":11.25,"cgc3":11.25,"cgc3_5":11.25,"cgc4":11.25,"cgc4_5":14.7,"cgc5":19.5,"cgc5_5":19.5,"cgc6":19.5,"cgc6_5":19.5,"cgc7":19.5,"cgc7_5":19.5,"cgc8":19.5,"cgc8_5":26.62,"cgc9":35.0,"cgc9_5":38.91,"cgc10":76.25,"bgs1":8.29,"bgs1_5":8.29,"bgs2":8.29,"bgs2_5":8.29,"bgs3":8.29,"bgs3_5":8.29,"bgs4":8.29,"bgs4_5":8.29,"bgs5":8.29,"bgs5_5":8.29,"bgs6":8.95,"bgs6_5":10.77,"bgs7":17.02,"bgs7_5":17.79,"bgs8":27.76,"bgs8_5":36.24,"bgs9":120.24,"bgs9_5":120.24,"bgs10":509.99},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713256_in_800x800.jpg",
-    "fullArt": true,
-    "gradedReal": ["psa3","psa7","psa9","psa10","cgc8","cgc9","cgc10","bgs9","bgs10"]
-   },
-   {
-    "name": "Umbreon ex",
-    "num": "MEP 110",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 43.0,
-    "graded": {"psa1":34.84,"psa2":34.84,"psa3":34.84,"psa4":34.84,"psa5":37.69,"psa6":44.77,"psa7":48.0,"psa8":48.0,"psa9":74.0,"psa10":388.0,"cgc1":12.55,"cgc1_5":12.55,"cgc2":12.55,"cgc2_5":12.55,"cgc3":12.55,"cgc3_5":12.55,"cgc4":12.55,"cgc4_5":12.55,"cgc5":13.6,"cgc5_5":17.98,"cgc6":22.97,"cgc6_5":22.97,"cgc7":37.91,"cgc7_5":37.91,"cgc8":43.86,"cgc8_5":51.71,"cgc9":65.0,"cgc9_5":80.23,"cgc10":183.0,"bgs1":13.17,"bgs1_5":13.17,"bgs2":13.17,"bgs2_5":13.17,"bgs3":13.17,"bgs3_5":13.17,"bgs4":13.17,"bgs4_5":13.58,"bgs5":15.23,"bgs5_5":16.6,"bgs6":17.31,"bgs6_5":17.31,"bgs7":21.27,"bgs7_5":21.27,"bgs8":53.14,"bgs8_5":57.32,"bgs9":129.99,"bgs9_5":165.82,"bgs10":949.99},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713259_in_800x800.jpg",
-    "fullArt": true,
-    "gradedReal": ["psa8","psa9","psa10","cgc9","cgc10","bgs9","bgs9_5","bgs10"]
    }
   ],
   "pickOnePromo": false,
   "market": 318.99,
-  "msrp": 39.99,
+  "msrp": 179.99,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/704190_in_800x800.jpg",
   "mixGuess": false
  },
@@ -26944,30 +27592,6 @@
    }
   ],
   "promos": [
-   {
-    "name": "Pikachu ex",
-    "num": "MEP 107",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 15.07,
-    "graded": {"psa1":25.69,"psa2":25.69,"psa3":25.69,"psa4":25.69,"psa5":25.69,"psa6":26.34,"psa7":27.31,"psa8":43.05,"psa9":54.5,"psa10":188.25,"cgc1":8.59,"cgc1_5":8.59,"cgc2":8.59,"cgc2_5":8.59,"cgc3":8.59,"cgc3_5":8.59,"cgc4":8.59,"cgc4_5":11.21,"cgc5":16.04,"cgc5_5":16.04,"cgc6":16.56,"cgc6_5":16.56,"cgc7":16.56,"cgc7_5":16.56,"cgc8":17.84,"cgc8_5":17.84,"cgc9":30.0,"cgc9_5":30.0,"cgc10":65.0,"bgs1":9.41,"bgs1_5":9.41,"bgs2":9.41,"bgs2_5":9.41,"bgs3":9.41,"bgs3_5":9.41,"bgs4":9.41,"bgs4_5":9.41,"bgs5":9.41,"bgs5_5":9.41,"bgs6":9.41,"bgs6_5":9.41,"bgs7":11.77,"bgs7_5":11.77,"bgs8":18.21,"bgs8_5":21.25,"bgs9":21.25,"bgs9_5":46.75,"bgs10":271.0},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713257_in_800x800.jpg",
-    "fullArt": true,
-    "gradedReal": ["psa8","psa9","psa10","cgc9","cgc10","bgs9","bgs9_5","bgs10"]
-   },
-   {
-    "name": "Espeon ex",
-    "num": "MEP 108",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 22.54,
-    "graded": {"psa1":36.96,"psa2":36.96,"psa3":36.96,"psa4":36.96,"psa5":36.96,"psa6":38.72,"psa7":40.78,"psa8":41.0,"psa9":69.0,"psa10":244.0,"cgc1":11.84,"cgc1_5":11.84,"cgc2":11.84,"cgc2_5":11.84,"cgc3":11.84,"cgc3_5":11.84,"cgc4":11.84,"cgc4_5":15.62,"cgc5":23.35,"cgc5_5":23.35,"cgc6":30.0,"cgc6_5":30.0,"cgc7":30.0,"cgc7_5":30.0,"cgc8":30.0,"cgc8_5":30.0,"cgc9":35.0,"cgc9_5":45.0,"cgc10":54.5,"bgs1":11.56,"bgs1_5":11.56,"bgs2":11.56,"bgs2_5":11.56,"bgs3":11.56,"bgs3_5":11.56,"bgs4":11.56,"bgs4_5":11.56,"bgs5":11.56,"bgs5_5":11.76,"bgs6":11.88,"bgs6_5":11.88,"bgs7":17.28,"bgs7_5":17.28,"bgs8":26.7,"bgs8_5":38.45,"bgs9":50.63,"bgs9_5":113.75,"bgs10":589.99},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713258_in_800x800.jpg",
-    "fullArt": true,
-    "gradedReal": ["psa8","psa9","psa10","cgc6","cgc9","cgc9_5","cgc10","bgs9_5","bgs10"]
-   },
    {
     "name": "Pikachu ex",
     "num": "MEP 109",
@@ -26995,7 +27619,7 @@
   ],
   "pickOnePromo": false,
   "market": 348.3148,
-  "msrp": 39.99,
+  "msrp": 179.99,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/704191_in_800x800.jpg",
   "mixGuess": false
  },
@@ -28138,37 +28762,85 @@
   ],
   "promos": [
    {
-    "name": "Empoleon BREAK",
-    "num": "XY134",
+    "name": "Ho-Oh",
+    "num": "XY153",
     "setName": "XY Black Star Promos",
     "rarity": "Promo",
     "variant": "Holo",
-    "market": 27.43,
-    "graded": {"psa1":26.8,"psa2":26.8,"psa3":26.8,"psa4":26.8,"psa5":26.8,"psa6":29.0,"psa7":29.0,"psa8":31.0,"psa9":102.5,"psa10":4995.38,"cgc1":5.5,"cgc1_5":5.5,"cgc2":5.5,"cgc2_5":5.5,"cgc3":5.5,"cgc3_5":5.5,"cgc4":5.5,"cgc4_5":5.5,"cgc5":5.5,"cgc5_5":5.5,"cgc6":5.5,"cgc6_5":5.5,"cgc7":5.5,"cgc7_5":5.5,"cgc8":5.5,"cgc8_5":44.99,"cgc9":63.04,"cgc9_5":88.69,"cgc10":4500.0,"bgs1":11.45,"bgs1_5":11.45,"bgs2":11.45,"bgs2_5":11.45,"bgs3":11.45,"bgs3_5":11.45,"bgs4":11.45,"bgs4_5":11.45,"bgs5":11.45,"bgs5_5":11.74,"bgs6":15.11,"bgs6_5":18.4,"bgs7":21.9,"bgs7_5":24.31,"bgs8":54.32,"bgs8_5":54.32,"bgs9":96.53,"bgs9_5":335.07,"bgs10":937.82},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/114011_in_800x800.jpg",
-    "gradedReal": ["psa7","psa8","psa9","psa10","cgc8","cgc8_5","cgc10"]
+    "market": 21.83,
+    "graded": {"psa9":1199.99,"psa8":100.99,"psa7":29,"psa6":50,"psa5":29.99,"psa4":10.5,"cgc9":42.49,"cgc8_5":100,"bgs8_5":42},
+    "gradedSales": {
+     "psa9": 5,
+     "psa8": 6,
+     "psa7": 3,
+     "psa6": 1,
+     "psa5": 1,
+     "psa4": 1,
+     "cgc9": 1,
+     "cgc8_5": 1,
+     "bgs8_5": 3
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/121948_in_800x800.jpg"
    },
    {
-    "name": "Beheeyem BREAK",
-    "num": "XY135",
+    "name": "Ho-Oh BREAK",
+    "num": "XY154",
     "setName": "XY Black Star Promos",
     "rarity": "Promo",
     "variant": "Holo",
-    "market": 17.26,
-    "graded": {"psa1":33.93,"psa2":33.93,"psa3":33.93,"psa4":33.93,"psa5":33.93,"psa6":36.7,"psa7":36.7,"psa8":37.69,"psa9":125.0,"psa10":527.25,"cgc1":7.0,"cgc1_5":7.0,"cgc2":7.0,"cgc2_5":7.0,"cgc3":7.0,"cgc3_5":7.0,"cgc4":7.0,"cgc4_5":7.0,"cgc5":7.0,"cgc5_5":7.0,"cgc6":7.0,"cgc6_5":7.0,"cgc7":7.0,"cgc7_5":7.0,"cgc8":7.0,"cgc8_5":20.83,"cgc9":99.97,"cgc9_5":99.97,"cgc10":104.97,"bgs1":10.79,"bgs1_5":10.79,"bgs2":10.79,"bgs2_5":10.79,"bgs3":10.79,"bgs3_5":10.79,"bgs4":10.79,"bgs4_5":10.79,"bgs5":10.79,"bgs5_5":10.79,"bgs6":11.67,"bgs6_5":11.67,"bgs7":14.87,"bgs7_5":16.64,"bgs8":24.4,"bgs8_5":27.49,"bgs9":46.17,"bgs9_5":92.99,"bgs10":270.74},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/114012_in_800x800.jpg",
-    "gradedReal": ["psa9","cgc8","cgc9"]
+    "market": 65.87,
+    "graded": {"psa9":1025,"psa8":85,"psa7":65.83,"psa6":45.83,"psa5":10.5,"psa1":106.25,"cgc9":125,"cgc6_5":63.74},
+    "gradedSales": {
+     "psa9": 3,
+     "psa8": 4,
+     "psa7": 2,
+     "psa6": 4,
+     "psa5": 1,
+     "psa1": 1,
+     "cgc9": 1,
+     "cgc6_5": 1
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/121949_in_800x800.jpg"
    },
    {
-    "name": "Noctowl BREAK",
-    "num": "XY136",
+    "name": "Wobbuffet BREAK",
+    "num": "XY155",
     "setName": "XY Black Star Promos",
     "rarity": "Promo",
     "variant": "Holo",
-    "market": 22.07,
-    "graded": {"psa1":32.72,"psa2":32.72,"psa3":32.72,"psa4":32.72,"psa5":32.72,"psa6":35.31,"psa7":59.5,"psa8":59.5,"psa9":100.0,"psa10":435.01,"cgc1":8.5,"cgc1_5":8.5,"cgc2":8.5,"cgc2_5":8.5,"cgc3":8.5,"cgc3_5":8.5,"cgc4":8.5,"cgc4_5":8.5,"cgc5":8.5,"cgc5_5":8.5,"cgc6":8.5,"cgc6_5":8.5,"cgc7":8.5,"cgc7_5":8.5,"cgc8":8.5,"cgc8_5":18.3,"cgc9":28.89,"cgc9_5":32.28,"cgc10":77.69,"bgs1":12.21,"bgs1_5":12.21,"bgs2":12.21,"bgs2_5":12.21,"bgs3":12.21,"bgs3_5":12.21,"bgs4":12.21,"bgs4_5":12.21,"bgs5":12.21,"bgs5_5":12.21,"bgs6":12.5,"bgs6_5":12.5,"bgs7":17.96,"bgs7_5":18.57,"bgs8":26.0,"bgs8_5":26.46,"bgs9":43.31,"bgs9_5":74.29,"bgs10":246.34},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/114013_in_800x800.jpg",
-    "gradedReal": ["psa7","psa9","cgc8"]
+    "market": 23.64,
+    "graded": {"psa8":33.66,"cgc7":18},
+    "gradedSales": {
+     "psa8": 2,
+     "cgc7": 1
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/121963_in_800x800.jpg"
+   },
+   {
+    "name": "Lugia",
+    "num": "XY156",
+    "setName": "XY Black Star Promos",
+    "rarity": "Promo",
+    "variant": "Holo",
+    "market": 53.04,
+    "graded": {"psa10":114000,"psa9":467.5,"psa8":407.5,"psa7":181.25,"psa6":68,"psa5":14.5,"psa3":78,"psa2":100,"psa1":174.5,"cgc8_5":276.25,"cgc7_5":142,"cgc7":150,"cgc6":15,"bgs7":20},
+    "gradedSales": {
+     "psa10": 1,
+     "psa9": 11,
+     "psa8": 18,
+     "psa7": 18,
+     "psa6": 6,
+     "psa5": 1,
+     "psa3": 1,
+     "psa2": 1,
+     "psa1": 2,
+     "cgc8_5": 1,
+     "cgc7_5": 3,
+     "cgc7": 2,
+     "cgc6": 1,
+     "bgs7": 1
+    },
+    "image": "https://tcgplayer-cdn.tcgplayer.com/product/121950_in_800x800.jpg"
    }
   ],
   "pickOnePromo": false,
@@ -28361,17 +29033,6 @@
    }
   ],
   "promos": [
-   {
-    "name": "Gothitelle",
-    "num": "SVP 211",
-    "setName": "SVP Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 1.89,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":7.06,"psa5":8.39,"psa6":8.39,"psa7":8.73,"psa8":10.86,"psa9":12.09,"psa10":37.94,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.57,"cgc5_5":4.41,"cgc6":5.69,"cgc6_5":5.78,"cgc7":5.78,"cgc7_5":6.76,"cgc8":6.76,"cgc8_5":7.24,"cgc9":7.6,"cgc9_5":12.6,"cgc10":14.2,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.74,"bgs9":10.8,"bgs9_5":15.5,"bgs10":86.87},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/647306_in_800x800.jpg",
-    "gradedReal": ["psa9","psa10","cgc9","cgc9_5","cgc10","bgs9_5","bgs10"]
-   },
    {
     "name": "Reuniclus",
     "num": "SVP 212",
@@ -38729,17 +39390,6 @@
     "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":8.64,"psa7":12.21,"psa8":13.65,"psa9":14.78,"psa10":84.41,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.75,"cgc5_5":4.95,"cgc6":4.95,"cgc6_5":4.95,"cgc7":5.92,"cgc7_5":5.92,"cgc8":7.52,"cgc8_5":9.0,"cgc9":9.22,"cgc9_5":9.22,"cgc10":13.2,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":10.08,"bgs9_5":10.57,"bgs10":36.67},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/675819_in_800x800.jpg",
     "gradedReal": ["cgc8","cgc8_5","cgc9","cgc10"]
-   },
-   {
-    "name": "Larry's Komala",
-    "num": "175/217",
-    "setName": "Ascended Heroes",
-    "rarity": "Common",
-    "variant": "Normal",
-    "market": 0.13,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":7.96,"psa7":10.97,"psa8":12.68,"psa9":23.0,"psa10":69.68,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.13,"cgc5_5":4.25,"cgc6":4.31,"cgc6_5":4.31,"cgc7":4.4,"cgc7_5":7.2,"cgc8":7.2,"cgc8_5":7.2,"cgc9":7.2,"cgc9_5":7.2,"cgc10":10.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":9.59,"bgs9_5":10.16,"bgs10":42.7},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675987_in_800x800.jpg",
-    "gradedReal": ["psa9","cgc7","cgc7_5","cgc8_5","cgc9","cgc10"]
    }
   ],
   "pickOnePromo": false,
@@ -38771,17 +39421,6 @@
     "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":8.64,"psa7":12.21,"psa8":13.65,"psa9":14.78,"psa10":84.41,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.75,"cgc5_5":4.95,"cgc6":4.95,"cgc6_5":4.95,"cgc7":5.92,"cgc7_5":5.92,"cgc8":7.52,"cgc8_5":9.0,"cgc9":9.22,"cgc9_5":9.22,"cgc10":13.2,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":10.08,"bgs9_5":10.57,"bgs10":36.67},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/675819_in_800x800.jpg",
     "gradedReal": ["cgc8","cgc8_5","cgc9","cgc10"]
-   },
-   {
-    "name": "Larry's Komala",
-    "num": "175/217",
-    "setName": "Ascended Heroes",
-    "rarity": "Common",
-    "variant": "Normal",
-    "market": 0.13,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":7.96,"psa7":10.97,"psa8":12.68,"psa9":23.0,"psa10":69.68,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.13,"cgc5_5":4.25,"cgc6":4.31,"cgc6_5":4.31,"cgc7":4.4,"cgc7_5":7.2,"cgc8":7.2,"cgc8_5":7.2,"cgc9":7.2,"cgc9_5":7.2,"cgc10":10.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":9.59,"bgs9_5":10.16,"bgs10":42.7},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675987_in_800x800.jpg",
-    "gradedReal": ["psa9","cgc7","cgc7_5","cgc8_5","cgc9","cgc10"]
    }
   ],
   "pickOnePromo": false,
@@ -38803,17 +39442,6 @@
    }
   ],
   "promos": [
-   {
-    "name": "Erika's Tangela",
-    "num": "007/217",
-    "setName": "Ascended Heroes",
-    "rarity": "Common",
-    "variant": "Normal",
-    "market": 0.1,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":8.64,"psa7":12.21,"psa8":13.65,"psa9":14.78,"psa10":84.41,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.75,"cgc5_5":4.95,"cgc6":4.95,"cgc6_5":4.95,"cgc7":5.92,"cgc7_5":5.92,"cgc8":7.52,"cgc8_5":9.0,"cgc9":9.22,"cgc9_5":9.22,"cgc10":13.2,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":10.08,"bgs9_5":10.57,"bgs10":36.67},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675819_in_800x800.jpg",
-    "gradedReal": ["cgc8","cgc8_5","cgc9","cgc10"]
-   },
    {
     "name": "Larry's Komala",
     "num": "175/217",
@@ -38845,17 +39473,6 @@
    }
   ],
   "promos": [
-   {
-    "name": "Erika's Tangela",
-    "num": "007/217",
-    "setName": "Ascended Heroes",
-    "rarity": "Common",
-    "variant": "Normal",
-    "market": 0.1,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":8.64,"psa7":12.21,"psa8":13.65,"psa9":14.78,"psa10":84.41,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.75,"cgc5_5":4.95,"cgc6":4.95,"cgc6_5":4.95,"cgc7":5.92,"cgc7_5":5.92,"cgc8":7.52,"cgc8_5":9.0,"cgc9":9.22,"cgc9_5":9.22,"cgc10":13.2,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":10.08,"bgs9_5":10.57,"bgs10":36.67},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/675819_in_800x800.jpg",
-    "gradedReal": ["cgc8","cgc8_5","cgc9","cgc10"]
-   },
    {
     "name": "Larry's Komala",
     "num": "175/217",
@@ -39393,17 +40010,6 @@
     "graded": {"psa1":40.0,"psa2":40.0,"psa3":40.0,"psa4":40.0,"psa5":50.91,"psa6":50.91,"psa7":86.02,"psa8":174.0,"psa9":1012.0,"psa10":20000.0,"cgc1":12.0,"cgc1_5":12.0,"cgc2":12.0,"cgc2_5":12.0,"cgc3":12.0,"cgc3_5":12.0,"cgc4":12.0,"cgc4_5":12.0,"cgc5":12.0,"cgc5_5":12.0,"cgc6":12.0,"cgc6_5":12.0,"cgc7":34.0,"cgc7_5":34.0,"cgc8":60.87,"cgc8_5":70.0,"cgc9":84.0,"cgc9_5":84.0,"cgc10":491.26,"bgs1":37.25,"bgs1_5":37.25,"bgs2":37.25,"bgs2_5":37.25,"bgs3":37.25,"bgs3_5":37.25,"bgs4":37.25,"bgs4_5":37.25,"bgs5":37.25,"bgs5_5":37.8,"bgs6":40.14,"bgs6_5":45.31,"bgs7":49.29,"bgs7_5":87.1,"bgs8":88.97,"bgs8_5":122.78,"bgs9":300.0,"bgs9_5":512.5,"bgs10":1280.93},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/108623_in_800x800.jpg",
     "gradedReal": ["psa4","psa6","psa7","psa8","psa9","psa10","cgc6_5","cgc7_5","cgc8_5","cgc9_5","bgs7_5","bgs9"]
-   },
-   {
-    "name": "Mewtwo",
-    "num": "XY101",
-    "setName": "XY Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 48.31,
-    "graded": {"psa1":34.0,"psa2":34.0,"psa3":34.0,"psa4":68.26,"psa5":68.26,"psa6":68.26,"psa7":160.0,"psa8":642.5,"psa9":720.0,"psa10":12300.0,"cgc1":19.99,"cgc1_5":19.99,"cgc2":19.99,"cgc2_5":19.99,"cgc3":19.99,"cgc3_5":19.99,"cgc4":19.99,"cgc4_5":19.99,"cgc5":19.99,"cgc5_5":19.99,"cgc6":19.99,"cgc6_5":19.99,"cgc7":19.99,"cgc7_5":67.22,"cgc8":124.0,"cgc8_5":124.0,"cgc9":166.47,"cgc9_5":269.06,"cgc10":635.19,"bgs1":74.92,"bgs1_5":74.92,"bgs2":74.92,"bgs2_5":74.92,"bgs3":74.92,"bgs3_5":74.92,"bgs4":74.92,"bgs4_5":74.92,"bgs5":74.92,"bgs5_5":76.39,"bgs6":76.39,"bgs6_5":76.39,"bgs7":76.39,"bgs7_5":97.22,"bgs8":212.43,"bgs8_5":212.43,"bgs9":302.82,"bgs9_5":781.22,"bgs10":2105.17},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/108624_in_800x800.jpg",
-    "gradedReal": ["psa3","psa6","psa7","psa8","psa9","psa10","cgc7","cgc8"]
    }
   ],
   "pickOnePromo": false,
@@ -39445,17 +40051,6 @@
    }
   ],
   "promos": [
-   {
-    "name": "Mewtwo",
-    "num": "XY100",
-    "setName": "XY Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 36.35,
-    "graded": {"psa1":40.0,"psa2":40.0,"psa3":40.0,"psa4":40.0,"psa5":50.91,"psa6":50.91,"psa7":86.02,"psa8":174.0,"psa9":1012.0,"psa10":20000.0,"cgc1":12.0,"cgc1_5":12.0,"cgc2":12.0,"cgc2_5":12.0,"cgc3":12.0,"cgc3_5":12.0,"cgc4":12.0,"cgc4_5":12.0,"cgc5":12.0,"cgc5_5":12.0,"cgc6":12.0,"cgc6_5":12.0,"cgc7":34.0,"cgc7_5":34.0,"cgc8":60.87,"cgc8_5":70.0,"cgc9":84.0,"cgc9_5":84.0,"cgc10":491.26,"bgs1":37.25,"bgs1_5":37.25,"bgs2":37.25,"bgs2_5":37.25,"bgs3":37.25,"bgs3_5":37.25,"bgs4":37.25,"bgs4_5":37.25,"bgs5":37.25,"bgs5_5":37.8,"bgs6":40.14,"bgs6_5":45.31,"bgs7":49.29,"bgs7_5":87.1,"bgs8":88.97,"bgs8_5":122.78,"bgs9":300.0,"bgs9_5":512.5,"bgs10":1280.93},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/108623_in_800x800.jpg",
-    "gradedReal": ["psa4","psa6","psa7","psa8","psa9","psa10","cgc6_5","cgc7_5","cgc8_5","cgc9_5","bgs7_5","bgs9"]
-   },
    {
     "name": "Mewtwo",
     "num": "XY101",
@@ -43970,18 +44565,6 @@
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/685510_in_800x800.jpg",
     "fullArt": true,
     "gradedReal": ["psa6","psa8","psa9","psa10","cgc9","cgc9_5","cgc10","bgs8_5","bgs9_5","bgs10"]
-   },
-   {
-    "name": "Mega Lucario ex",
-    "num": "MEP 033",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 8.64,
-    "graded": {"psa1":9.78,"psa2":9.78,"psa3":9.78,"psa4":9.78,"psa5":9.78,"psa6":10.5,"psa7":10.5,"psa8":13.43,"psa9":16.41,"psa10":49.0,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":4.56,"cgc5":4.56,"cgc5_5":5.26,"cgc6":6.17,"cgc6_5":6.17,"cgc7":7.0,"cgc7_5":7.0,"cgc8":7.0,"cgc8_5":7.0,"cgc9":7.09,"cgc9_5":7.6,"cgc10":25.48,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.06,"bgs8_5":9.0,"bgs9":9.0,"bgs9_5":9.0,"bgs10":143.5},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/685511_in_800x800.jpg",
-    "fullArt": true,
-    "gradedReal": ["psa6","psa8","psa9","psa10","cgc7","cgc9","cgc9_5","cgc10","bgs9_5","bgs10"]
    }
   ],
   "pickOnePromo": false,
@@ -44003,18 +44586,6 @@
    }
   ],
   "promos": [
-   {
-    "name": "Mega Gardevoir ex",
-    "num": "MEP 032",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 3.62,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.57,"psa5":6.57,"psa6":6.57,"psa7":8.85,"psa8":15.56,"psa9":17.78,"psa10":38.12,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":5.25,"cgc6":5.28,"cgc6_5":5.49,"cgc7":5.49,"cgc7_5":6.1,"cgc8":6.38,"cgc8_5":6.38,"cgc9":6.38,"cgc9_5":9.25,"cgc10":20.0,"bgs1":2.5,"bgs1_5":2.5,"bgs2":2.5,"bgs2_5":2.5,"bgs3":2.5,"bgs3_5":2.5,"bgs4":2.5,"bgs4_5":2.5,"bgs5":2.5,"bgs5_5":2.5,"bgs6":2.5,"bgs6_5":2.5,"bgs7":2.5,"bgs7_5":2.5,"bgs8":2.5,"bgs8_5":2.5,"bgs9":9.5,"bgs9_5":9.5,"bgs10":110.0},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/685510_in_800x800.jpg",
-    "fullArt": true,
-    "gradedReal": ["psa6","psa8","psa9","psa10","cgc9","cgc9_5","cgc10","bgs8_5","bgs9_5","bgs10"]
-   },
    {
     "name": "Mega Lucario ex",
     "num": "MEP 033",
@@ -49472,17 +50043,6 @@
     "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":7.06,"psa5":8.39,"psa6":8.39,"psa7":8.73,"psa8":10.86,"psa9":12.09,"psa10":37.94,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.57,"cgc5_5":4.41,"cgc6":5.69,"cgc6_5":5.78,"cgc7":5.78,"cgc7_5":6.76,"cgc8":6.76,"cgc8_5":7.24,"cgc9":7.6,"cgc9_5":12.6,"cgc10":14.2,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.74,"bgs9":10.8,"bgs9_5":15.5,"bgs10":86.87},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/647306_in_800x800.jpg",
     "gradedReal": ["psa9","psa10","cgc9","cgc9_5","cgc10","bgs9_5","bgs10"]
-   },
-   {
-    "name": "Reuniclus",
-    "num": "SVP 212",
-    "setName": "SVP Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 2.14,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":10.5,"psa6":10.5,"psa7":10.5,"psa8":10.5,"psa9":10.63,"psa10":39.12,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.25,"cgc5_5":3.25,"cgc6":4.01,"cgc6_5":4.01,"cgc7":4.01,"cgc7_5":5.13,"cgc8":5.17,"cgc8_5":5.38,"cgc9":5.64,"cgc9_5":7.22,"cgc10":8.75,"bgs1":5.5,"bgs1_5":5.5,"bgs2":5.5,"bgs2_5":5.5,"bgs3":5.5,"bgs3_5":5.5,"bgs4":5.5,"bgs4_5":5.5,"bgs5":5.5,"bgs5_5":5.5,"bgs6":5.5,"bgs6_5":5.5,"bgs7":5.5,"bgs7_5":5.5,"bgs8":5.5,"bgs8_5":5.5,"bgs9":5.5,"bgs9_5":18.5,"bgs10":89.0},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/647309_in_800x800.jpg",
-    "gradedReal": ["psa5","psa9","psa10","cgc10","bgs9","bgs9_5","bgs10"]
    }
   ],
   "pickOnePromo": false,
@@ -50295,17 +50855,6 @@
     "graded": {"psa1":6.59,"psa2":6.59,"psa3":9.0,"psa4":9.0,"psa5":9.41,"psa6":9.5,"psa7":9.5,"psa8":13.86,"psa9":15.25,"psa10":103.12,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.28,"cgc5":3.94,"cgc5_5":4.51,"cgc6":5.0,"cgc6_5":5.0,"cgc7":5.0,"cgc7_5":7.24,"cgc8":7.59,"cgc8_5":7.59,"cgc9":8.5,"cgc9_5":9.7,"cgc10":13.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.48,"bgs8_5":8.63,"bgs9":15.0,"bgs9_5":25.54,"bgs10":90.95},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/644833_in_800x800.jpg",
     "gradedReal": ["psa3","psa5","psa7","psa8","psa9","psa10","cgc7","cgc9_5","cgc10","bgs8_5","bgs9"]
-   },
-   {
-    "name": "Tornadus",
-    "num": "SVP 210",
-    "setName": "SVP Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.91,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":6.88,"psa7":6.88,"psa8":6.88,"psa9":21.99,"psa10":36.0,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.98,"cgc5_5":4.0,"cgc6":4.0,"cgc6_5":4.95,"cgc7":5.84,"cgc7_5":10.0,"cgc8":10.0,"cgc8_5":10.0,"cgc9":10.2,"cgc9_5":10.2,"cgc10":15.5,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.2,"bgs8_5":8.5,"bgs9":10.43,"bgs9_5":20.52,"bgs10":62.74},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/644835_in_800x800.jpg",
-    "gradedReal": ["psa8","psa9","psa10","cgc6","cgc7_5","cgc9","cgc10","bgs8","bgs8_5","bgs9_5"]
    }
   ],
   "pickOnePromo": false,
@@ -51600,17 +52149,6 @@
     "graded": {"psa1":7.28,"psa2":7.28,"psa3":7.28,"psa4":7.28,"psa5":7.28,"psa6":7.28,"psa7":7.28,"psa8":15.74,"psa9":27.72,"psa10":140.0,"cgc1":4.0,"cgc1_5":4.0,"cgc2":4.0,"cgc2_5":4.0,"cgc3":4.0,"cgc3_5":4.0,"cgc4":4.0,"cgc4_5":5.29,"cgc5":6.5,"cgc5_5":6.5,"cgc6":6.5,"cgc6_5":6.5,"cgc7":6.5,"cgc7_5":6.5,"cgc8":6.5,"cgc8_5":6.5,"cgc9":10.0,"cgc9_5":14.75,"cgc10":32.49,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":8.41,"bgs8_5":10.5,"bgs9":19.5,"bgs9_5":59.5,"bgs10":137.81},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/656259_in_800x800.jpg",
     "gradedReal": ["psa7","psa8","psa9","psa10","cgc8_5","cgc9","cgc10","bgs8_5","bgs9","bgs9_5"]
-   },
-   {
-    "name": "Riolu",
-    "num": "MEP 010",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 6.84,
-    "graded": {"psa1":11.1,"psa2":11.1,"psa3":11.1,"psa4":11.1,"psa5":11.1,"psa6":11.1,"psa7":11.18,"psa8":20.24,"psa9":20.5,"psa10":105.0,"cgc1":3.99,"cgc1_5":3.99,"cgc2":3.99,"cgc2_5":3.99,"cgc3":3.99,"cgc3_5":3.99,"cgc4":3.99,"cgc4_5":5.36,"cgc5":6.76,"cgc5_5":6.76,"cgc6":6.78,"cgc6_5":6.78,"cgc7":6.78,"cgc7_5":7.1,"cgc8":7.1,"cgc8_5":7.1,"cgc9":7.1,"cgc9_5":12.0,"cgc10":12.6,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":10.5,"bgs8_5":10.98,"bgs9":18.5,"bgs9_5":23.5,"bgs10":124.44},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/656260_in_800x800.jpg",
-    "gradedReal": ["psa7","psa8","psa9","psa10","cgc9","cgc10","bgs8","bgs9","bgs9_5"]
    }
   ],
   "pickOnePromo": false,
@@ -51632,17 +52170,6 @@
    }
   ],
   "promos": [
-   {
-    "name": "Alakazam",
-    "num": "MEP 009",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 7.23,
-    "graded": {"psa1":7.28,"psa2":7.28,"psa3":7.28,"psa4":7.28,"psa5":7.28,"psa6":7.28,"psa7":7.28,"psa8":15.74,"psa9":27.72,"psa10":140.0,"cgc1":4.0,"cgc1_5":4.0,"cgc2":4.0,"cgc2_5":4.0,"cgc3":4.0,"cgc3_5":4.0,"cgc4":4.0,"cgc4_5":5.29,"cgc5":6.5,"cgc5_5":6.5,"cgc6":6.5,"cgc6_5":6.5,"cgc7":6.5,"cgc7_5":6.5,"cgc8":6.5,"cgc8_5":6.5,"cgc9":10.0,"cgc9_5":14.75,"cgc10":32.49,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":8.41,"bgs8_5":10.5,"bgs9":19.5,"bgs9_5":59.5,"bgs10":137.81},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/656259_in_800x800.jpg",
-    "gradedReal": ["psa7","psa8","psa9","psa10","cgc8_5","cgc9","cgc10","bgs8_5","bgs9","bgs9_5"]
-   },
    {
     "name": "Riolu",
     "num": "MEP 010",
@@ -51978,17 +52505,6 @@
   ],
   "promos": [
    {
-    "name": "Scream Tail",
-    "num": "SVP 065",
-    "setName": "SVP Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 6.12,
-    "graded": {"psa1":9.75,"psa2":9.75,"psa3":9.75,"psa4":9.75,"psa5":10.79,"psa6":10.79,"psa7":10.79,"psa8":12.75,"psa9":16.75,"psa10":110.84,"cgc1":3.79,"cgc1_5":3.79,"cgc2":3.79,"cgc2_5":3.79,"cgc3":3.79,"cgc3_5":3.79,"cgc4":3.79,"cgc4_5":5.33,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.85,"cgc6_5":6.85,"cgc7":6.85,"cgc7_5":6.85,"cgc8":7.67,"cgc8_5":10.0,"cgc9":10.03,"cgc9_5":11.43,"cgc10":12.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":9.01,"bgs8_5":10.22,"bgs9":13.07,"bgs9_5":37.25,"bgs10":120.89},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/526649_in_800x800.jpg",
-    "gradedReal": ["psa4","psa7","psa8","psa9","psa10","cgc5_5","cgc8_5","cgc10","bgs9","bgs9_5"]
-   },
-   {
     "name": "Iron Bundle",
     "num": "SVP 066",
     "setName": "SVP Black Star Promos",
@@ -52029,17 +52545,6 @@
     "graded": {"psa1":9.75,"psa2":9.75,"psa3":9.75,"psa4":9.75,"psa5":10.79,"psa6":10.79,"psa7":10.79,"psa8":12.75,"psa9":16.75,"psa10":110.84,"cgc1":3.79,"cgc1_5":3.79,"cgc2":3.79,"cgc2_5":3.79,"cgc3":3.79,"cgc3_5":3.79,"cgc4":3.79,"cgc4_5":5.33,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.85,"cgc6_5":6.85,"cgc7":6.85,"cgc7_5":6.85,"cgc8":7.67,"cgc8_5":10.0,"cgc9":10.03,"cgc9_5":11.43,"cgc10":12.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":9.01,"bgs8_5":10.22,"bgs9":13.07,"bgs9_5":37.25,"bgs10":120.89},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/526649_in_800x800.jpg",
     "gradedReal": ["psa4","psa7","psa8","psa9","psa10","cgc5_5","cgc8_5","cgc10","bgs9","bgs9_5"]
-   },
-   {
-    "name": "Iron Bundle",
-    "num": "SVP 066",
-    "setName": "SVP Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 2.22,
-    "graded": {"psa1":8.27,"psa2":8.27,"psa3":10.02,"psa4":10.5,"psa5":12.19,"psa6":12.19,"psa7":12.23,"psa8":13.5,"psa9":16.5,"psa10":89.99,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":4.26,"cgc5":5.37,"cgc5_5":6.05,"cgc6":6.05,"cgc6_5":6.05,"cgc7":6.05,"cgc7_5":6.05,"cgc8":9.6,"cgc8_5":9.6,"cgc9":16.5,"cgc9_5":17.95,"cgc10":19.99,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.67,"bgs8":9.64,"bgs8_5":9.78,"bgs9":23.25,"bgs9_5":34.04,"bgs10":113.08},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/526656_in_800x800.jpg",
-    "gradedReal": ["psa3","psa4","psa7","psa8","psa9","psa10","cgc7_5","cgc8_5","cgc9","cgc9_5","cgc10","bgs9"]
    }
   ],
   "pickOnePromo": false,
@@ -53072,17 +53577,6 @@
     "graded": {"psa1":8.08,"psa2":8.08,"psa3":8.08,"psa4":8.08,"psa5":8.08,"psa6":8.08,"psa7":8.08,"psa8":10.5,"psa9":31.49,"psa10":132.5,"cgc1":3.84,"cgc1_5":3.84,"cgc2":3.84,"cgc2_5":3.84,"cgc3":3.84,"cgc3_5":3.84,"cgc4":3.84,"cgc4_5":5.0,"cgc5":5.0,"cgc5_5":5.0,"cgc6":5.0,"cgc6_5":5.0,"cgc7":5.0,"cgc7_5":5.0,"cgc8":5.0,"cgc8_5":7.18,"cgc9":10.8,"cgc9_5":12.93,"cgc10":49.91,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.8,"bgs8_5":10.42,"bgs9":12.0,"bgs9_5":29.99,"bgs10":127.16},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/228595_in_800x800.jpg",
     "gradedReal": ["psa7","psa8","psa9","psa10","cgc8","cgc9","cgc10","bgs9","bgs9_5"]
-   },
-   {
-    "name": "Zamazenta V",
-    "num": "SWSH077",
-    "setName": "SWSH Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 8.28,
-    "graded": {"psa1":9.0,"psa2":9.0,"psa3":9.0,"psa4":9.0,"psa5":9.0,"psa6":9.0,"psa7":9.0,"psa8":9.0,"psa9":23.75,"psa10":117.72,"cgc1":3.85,"cgc1_5":3.85,"cgc2":3.85,"cgc2_5":3.85,"cgc3":3.85,"cgc3_5":3.85,"cgc4":3.85,"cgc4_5":6.63,"cgc5":7.45,"cgc5_5":7.45,"cgc6":7.45,"cgc6_5":7.45,"cgc7":7.45,"cgc7_5":7.45,"cgc8":7.45,"cgc8_5":7.45,"cgc9":13.35,"cgc9_5":34.95,"cgc10":52.1,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":8.71,"bgs8_5":11.3,"bgs9":20.1,"bgs9_5":42.67,"bgs10":153.49},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/228596_in_800x800.jpg",
-    "gradedReal": ["psa8","psa9","psa10","cgc8_5","cgc9","cgc9_5","cgc10"]
    }
   ],
   "pickOnePromo": false,
@@ -53116,17 +53610,6 @@
    }
   ],
   "promos": [
-   {
-    "name": "Zacian V",
-    "num": "SWSH076",
-    "setName": "SWSH Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 11.77,
-    "graded": {"psa1":8.08,"psa2":8.08,"psa3":8.08,"psa4":8.08,"psa5":8.08,"psa6":8.08,"psa7":8.08,"psa8":10.5,"psa9":31.49,"psa10":132.5,"cgc1":3.84,"cgc1_5":3.84,"cgc2":3.84,"cgc2_5":3.84,"cgc3":3.84,"cgc3_5":3.84,"cgc4":3.84,"cgc4_5":5.0,"cgc5":5.0,"cgc5_5":5.0,"cgc6":5.0,"cgc6_5":5.0,"cgc7":5.0,"cgc7_5":5.0,"cgc8":5.0,"cgc8_5":7.18,"cgc9":10.8,"cgc9_5":12.93,"cgc10":49.91,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.8,"bgs8_5":10.42,"bgs9":12.0,"bgs9_5":29.99,"bgs10":127.16},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/228595_in_800x800.jpg",
-    "gradedReal": ["psa7","psa8","psa9","psa10","cgc8","cgc9","cgc10","bgs9","bgs9_5"]
-   },
    {
     "name": "Zamazenta V",
     "num": "SWSH077",
@@ -53235,17 +53718,6 @@
   ],
   "promos": [
    {
-    "name": "Flutter Mane",
-    "num": "SVP 097",
-    "setName": "SVP Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 2.39,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":8.02,"psa5":9.5,"psa6":9.5,"psa7":9.5,"psa8":9.5,"psa9":21.91,"psa10":75.5,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.16,"cgc5_5":4.16,"cgc6":5.55,"cgc6_5":5.94,"cgc7":6.19,"cgc7_5":7.15,"cgc8":7.5,"cgc8_5":7.5,"cgc9":8.3,"cgc9_5":9.99,"cgc10":10.5,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":9.49,"bgs9":12.05,"bgs9_5":29.99,"bgs10":95.07},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/543946_in_800x800.jpg",
-    "gradedReal": ["psa8","psa9","psa10","cgc8_5","cgc9","cgc9_5","cgc10","bgs9_5"]
-   },
-   {
     "name": "Iron Thorns",
     "num": "SVP 098",
     "setName": "SVP Black Star Promos",
@@ -53328,17 +53800,6 @@
     "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":8.02,"psa5":9.5,"psa6":9.5,"psa7":9.5,"psa8":9.5,"psa9":21.91,"psa10":75.5,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.16,"cgc5_5":4.16,"cgc6":5.55,"cgc6_5":5.94,"cgc7":6.19,"cgc7_5":7.15,"cgc8":7.5,"cgc8_5":7.5,"cgc9":8.3,"cgc9_5":9.99,"cgc10":10.5,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":9.49,"bgs9":12.05,"bgs9_5":29.99,"bgs10":95.07},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/543946_in_800x800.jpg",
     "gradedReal": ["psa8","psa9","psa10","cgc8_5","cgc9","cgc9_5","cgc10","bgs9_5"]
-   },
-   {
-    "name": "Iron Thorns",
-    "num": "SVP 098",
-    "setName": "SVP Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 1.92,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":7.78,"psa5":10.45,"psa6":10.45,"psa7":10.5,"psa8":12.5,"psa9":23.5,"psa10":69.99,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.52,"cgc5":4.3,"cgc5_5":4.46,"cgc6":6.0,"cgc6_5":6.0,"cgc7":6.67,"cgc7_5":7.96,"cgc8":8.0,"cgc8_5":8.0,"cgc9":8.0,"cgc9_5":10.8,"cgc10":12.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.04,"bgs8_5":10.67,"bgs9":19.99,"bgs9_5":25.46,"bgs10":97.79},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/543948_in_800x800.jpg",
-    "gradedReal": ["psa7","psa8","psa9","psa10","cgc6_5","cgc9","cgc9_5","cgc10","bgs9"]
    }
   ],
   "pickOnePromo": false,
@@ -53612,17 +54073,6 @@
    }
   ],
   "promos": [
-   {
-    "name": "Thundurus",
-    "num": "SVP 209",
-    "setName": "SVP Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 1.15,
-    "graded": {"psa1":6.59,"psa2":6.59,"psa3":9.0,"psa4":9.0,"psa5":9.41,"psa6":9.5,"psa7":9.5,"psa8":13.86,"psa9":15.25,"psa10":103.12,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.28,"cgc5":3.94,"cgc5_5":4.51,"cgc6":5.0,"cgc6_5":5.0,"cgc7":5.0,"cgc7_5":7.24,"cgc8":7.59,"cgc8_5":7.59,"cgc9":8.5,"cgc9_5":9.7,"cgc10":13.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":7.48,"bgs8_5":8.63,"bgs9":15.0,"bgs9_5":25.54,"bgs10":90.95},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/644833_in_800x800.jpg",
-    "gradedReal": ["psa3","psa5","psa7","psa8","psa9","psa10","cgc7","cgc9_5","cgc10","bgs8_5","bgs9"]
-   },
    {
     "name": "Tornadus",
     "num": "SVP 210",
@@ -53920,7 +54370,26 @@
   "market": 299.99,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/139888_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     3,
+     4
+    ],
+    [
+     0
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     2
+    ]
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "692583",
@@ -54036,7 +54505,27 @@
   "market": 106.41,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/153081_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     3
+    ]
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "118334",
@@ -54111,7 +54600,25 @@
   "market": 269.69,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/118334_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0,
+     4
+    ],
+    [
+     1
+    ],
+    [
+     2
+    ],
+    [
+     3
+    ]
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "231300",
@@ -54458,7 +54965,25 @@
   "market": 154.99,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/166413_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2
+    ],
+    [
+     3
+    ]
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "131273",
@@ -54533,7 +55058,25 @@
   "market": 399.99,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/131273_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     1
+    ],
+    [
+     0
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3
+    ]
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "282250",
@@ -56229,7 +56772,24 @@
   "market": 166.99,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/121393_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     2
+    ],
+    [
+     3
+    ]
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "206409",
@@ -56304,7 +56864,25 @@
   "market": 599.99,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/206409_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     2
+    ]
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "183975",
@@ -56409,7 +56987,26 @@
   "market": 339.99,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/158254_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0
+    ],
+    [
+     3
+    ],
+    [
+     1
+    ],
+    [
+     2,
+     4,
+     5
+    ]
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "189823",
@@ -56511,7 +57108,24 @@
   "market": 950,
   "msrp": null,
   "image": "https://tcgplayer-cdn.tcgplayer.com/product/125741_in_800x800.jpg",
-  "mixGuess": false
+  "mixGuess": false,
+  "promoDraw": {
+   "groups": [
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     2
+    ],
+    [
+     3
+    ]
+   ],
+   "decks": 2
+  }
  },
  {
   "id": "522699",
@@ -56715,30 +57329,7 @@
     "packs": 2
    }
   ],
-  "promos": [
-   {
-    "name": "Greninja ex",
-    "num": "MEP 099",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.55,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":7.52,"psa7":8.37,"psa8":8.37,"psa9":16.98,"psa10":54.4,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.77,"cgc5_5":3.96,"cgc6":3.96,"cgc6_5":4.25,"cgc7":5.71,"cgc7_5":5.71,"cgc8":6.0,"cgc8_5":6.0,"cgc9":7.0,"cgc9_5":7.81,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":7.38,"bgs9_5":10.8,"bgs10":42.78},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713268_in_800x800.jpg",
-    "gradedReal": ["cgc8_5","cgc9","cgc10"]
-   },
-   {
-    "name": "Sylveon ex",
-    "num": "MEP 100",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.67,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":8.83,"psa7":10.05,"psa8":10.05,"psa9":16.5,"psa10":47.27,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.57,"cgc5_5":4.78,"cgc6":4.78,"cgc6_5":5.01,"cgc7":5.5,"cgc7_5":5.5,"cgc8":7.0,"cgc8_5":7.0,"cgc9":8.7,"cgc9_5":8.7,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":9.13,"bgs9_5":12.41,"bgs10":49.73},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713267_in_800x800.jpg",
-    "gradedReal": ["cgc7_5","cgc8_5","cgc9","cgc10"]
-   }
-  ],
+  "promos": [],
   "pickOnePromo": false,
   "market": 23.69,
   "msrp": 9.99,
@@ -56757,30 +57348,7 @@
     "packs": 2
    }
   ],
-  "promos": [
-   {
-    "name": "Greninja ex",
-    "num": "MEP 099",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.55,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":7.52,"psa7":8.37,"psa8":8.37,"psa9":16.98,"psa10":54.4,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.77,"cgc5_5":3.96,"cgc6":3.96,"cgc6_5":4.25,"cgc7":5.71,"cgc7_5":5.71,"cgc8":6.0,"cgc8_5":6.0,"cgc9":7.0,"cgc9_5":7.81,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":7.38,"bgs9_5":10.8,"bgs10":42.78},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713268_in_800x800.jpg",
-    "gradedReal": ["cgc8_5","cgc9","cgc10"]
-   },
-   {
-    "name": "Sylveon ex",
-    "num": "MEP 100",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.67,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":8.83,"psa7":10.05,"psa8":10.05,"psa9":16.5,"psa10":47.27,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.57,"cgc5_5":4.78,"cgc6":4.78,"cgc6_5":5.01,"cgc7":5.5,"cgc7_5":5.5,"cgc8":7.0,"cgc8_5":7.0,"cgc9":8.7,"cgc9_5":8.7,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":9.13,"bgs9_5":12.41,"bgs10":49.73},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713267_in_800x800.jpg",
-    "gradedReal": ["cgc7_5","cgc8_5","cgc9","cgc10"]
-   }
-  ],
+  "promos": [],
   "pickOnePromo": false,
   "market": 24.18,
   "msrp": 9.99,
@@ -56799,30 +57367,7 @@
     "packs": 2
    }
   ],
-  "promos": [
-   {
-    "name": "Greninja ex",
-    "num": "MEP 099",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.55,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":7.52,"psa7":8.37,"psa8":8.37,"psa9":16.98,"psa10":54.4,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.77,"cgc5_5":3.96,"cgc6":3.96,"cgc6_5":4.25,"cgc7":5.71,"cgc7_5":5.71,"cgc8":6.0,"cgc8_5":6.0,"cgc9":7.0,"cgc9_5":7.81,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":7.38,"bgs9_5":10.8,"bgs10":42.78},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713268_in_800x800.jpg",
-    "gradedReal": ["cgc8_5","cgc9","cgc10"]
-   },
-   {
-    "name": "Sylveon ex",
-    "num": "MEP 100",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.67,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":8.83,"psa7":10.05,"psa8":10.05,"psa9":16.5,"psa10":47.27,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.57,"cgc5_5":4.78,"cgc6":4.78,"cgc6_5":5.01,"cgc7":5.5,"cgc7_5":5.5,"cgc8":7.0,"cgc8_5":7.0,"cgc9":8.7,"cgc9_5":8.7,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":9.13,"bgs9_5":12.41,"bgs10":49.73},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713267_in_800x800.jpg",
-    "gradedReal": ["cgc7_5","cgc8_5","cgc9","cgc10"]
-   }
-  ],
+  "promos": [],
   "pickOnePromo": false,
   "market": 22.09,
   "msrp": 9.99,
@@ -56841,30 +57386,7 @@
     "packs": 2
    }
   ],
-  "promos": [
-   {
-    "name": "Greninja ex",
-    "num": "MEP 099",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.55,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":7.52,"psa7":8.37,"psa8":8.37,"psa9":16.98,"psa10":54.4,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.77,"cgc5_5":3.96,"cgc6":3.96,"cgc6_5":4.25,"cgc7":5.71,"cgc7_5":5.71,"cgc8":6.0,"cgc8_5":6.0,"cgc9":7.0,"cgc9_5":7.81,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":7.38,"bgs9_5":10.8,"bgs10":42.78},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713268_in_800x800.jpg",
-    "gradedReal": ["cgc8_5","cgc9","cgc10"]
-   },
-   {
-    "name": "Sylveon ex",
-    "num": "MEP 100",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.67,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":8.83,"psa7":10.05,"psa8":10.05,"psa9":16.5,"psa10":47.27,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.57,"cgc5_5":4.78,"cgc6":4.78,"cgc6_5":5.01,"cgc7":5.5,"cgc7_5":5.5,"cgc8":7.0,"cgc8_5":7.0,"cgc9":8.7,"cgc9_5":8.7,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":9.13,"bgs9_5":12.41,"bgs10":49.73},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713267_in_800x800.jpg",
-    "gradedReal": ["cgc7_5","cgc8_5","cgc9","cgc10"]
-   }
-  ],
+  "promos": [],
   "pickOnePromo": false,
   "market": 22.07,
   "msrp": 9.99,
@@ -56883,30 +57405,7 @@
     "packs": 2
    }
   ],
-  "promos": [
-   {
-    "name": "Greninja ex",
-    "num": "MEP 099",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.55,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":7.52,"psa7":8.37,"psa8":8.37,"psa9":16.98,"psa10":54.4,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.77,"cgc5_5":3.96,"cgc6":3.96,"cgc6_5":4.25,"cgc7":5.71,"cgc7_5":5.71,"cgc8":6.0,"cgc8_5":6.0,"cgc9":7.0,"cgc9_5":7.81,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":7.38,"bgs9_5":10.8,"bgs10":42.78},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713268_in_800x800.jpg",
-    "gradedReal": ["cgc8_5","cgc9","cgc10"]
-   },
-   {
-    "name": "Sylveon ex",
-    "num": "MEP 100",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.67,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":8.83,"psa7":10.05,"psa8":10.05,"psa9":16.5,"psa10":47.27,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.57,"cgc5_5":4.78,"cgc6":4.78,"cgc6_5":5.01,"cgc7":5.5,"cgc7_5":5.5,"cgc8":7.0,"cgc8_5":7.0,"cgc9":8.7,"cgc9_5":8.7,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":9.13,"bgs9_5":12.41,"bgs10":49.73},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713267_in_800x800.jpg",
-    "gradedReal": ["cgc7_5","cgc8_5","cgc9","cgc10"]
-   }
-  ],
+  "promos": [],
   "pickOnePromo": false,
   "market": 23.02,
   "msrp": 9.99,
@@ -56925,30 +57424,7 @@
     "packs": 2
    }
   ],
-  "promos": [
-   {
-    "name": "Greninja ex",
-    "num": "MEP 099",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.55,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":7.52,"psa7":8.37,"psa8":8.37,"psa9":16.98,"psa10":54.4,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.77,"cgc5_5":3.96,"cgc6":3.96,"cgc6_5":4.25,"cgc7":5.71,"cgc7_5":5.71,"cgc8":6.0,"cgc8_5":6.0,"cgc9":7.0,"cgc9_5":7.81,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":7.38,"bgs9_5":10.8,"bgs10":42.78},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713268_in_800x800.jpg",
-    "gradedReal": ["cgc8_5","cgc9","cgc10"]
-   },
-   {
-    "name": "Sylveon ex",
-    "num": "MEP 100",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.67,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":8.83,"psa7":10.05,"psa8":10.05,"psa9":16.5,"psa10":47.27,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.57,"cgc5_5":4.78,"cgc6":4.78,"cgc6_5":5.01,"cgc7":5.5,"cgc7_5":5.5,"cgc8":7.0,"cgc8_5":7.0,"cgc9":8.7,"cgc9_5":8.7,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":9.13,"bgs9_5":12.41,"bgs10":49.73},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713267_in_800x800.jpg",
-    "gradedReal": ["cgc7_5","cgc8_5","cgc9","cgc10"]
-   }
-  ],
+  "promos": [],
   "pickOnePromo": false,
   "market": 22.73,
   "msrp": 9.99,
@@ -56967,30 +57443,7 @@
     "packs": 2
    }
   ],
-  "promos": [
-   {
-    "name": "Greninja ex",
-    "num": "MEP 099",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.55,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":7.52,"psa7":8.37,"psa8":8.37,"psa9":16.98,"psa10":54.4,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.77,"cgc5_5":3.96,"cgc6":3.96,"cgc6_5":4.25,"cgc7":5.71,"cgc7_5":5.71,"cgc8":6.0,"cgc8_5":6.0,"cgc9":7.0,"cgc9_5":7.81,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":7.38,"bgs9_5":10.8,"bgs10":42.78},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713268_in_800x800.jpg",
-    "gradedReal": ["cgc8_5","cgc9","cgc10"]
-   },
-   {
-    "name": "Sylveon ex",
-    "num": "MEP 100",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.67,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":8.83,"psa7":10.05,"psa8":10.05,"psa9":16.5,"psa10":47.27,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.57,"cgc5_5":4.78,"cgc6":4.78,"cgc6_5":5.01,"cgc7":5.5,"cgc7_5":5.5,"cgc8":7.0,"cgc8_5":7.0,"cgc9":8.7,"cgc9_5":8.7,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":9.13,"bgs9_5":12.41,"bgs10":49.73},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713267_in_800x800.jpg",
-    "gradedReal": ["cgc7_5","cgc8_5","cgc9","cgc10"]
-   }
-  ],
+  "promos": [],
   "pickOnePromo": false,
   "market": 21.89,
   "msrp": 9.99,
@@ -57009,30 +57462,7 @@
     "packs": 2
    }
   ],
-  "promos": [
-   {
-    "name": "Greninja ex",
-    "num": "MEP 099",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.55,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":7.52,"psa7":8.37,"psa8":8.37,"psa9":16.98,"psa10":54.4,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.77,"cgc5_5":3.96,"cgc6":3.96,"cgc6_5":4.25,"cgc7":5.71,"cgc7_5":5.71,"cgc8":6.0,"cgc8_5":6.0,"cgc9":7.0,"cgc9_5":7.81,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":7.38,"bgs9_5":10.8,"bgs10":42.78},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713268_in_800x800.jpg",
-    "gradedReal": ["cgc8_5","cgc9","cgc10"]
-   },
-   {
-    "name": "Sylveon ex",
-    "num": "MEP 100",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.67,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":8.83,"psa7":10.05,"psa8":10.05,"psa9":16.5,"psa10":47.27,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.57,"cgc5_5":4.78,"cgc6":4.78,"cgc6_5":5.01,"cgc7":5.5,"cgc7_5":5.5,"cgc8":7.0,"cgc8_5":7.0,"cgc9":8.7,"cgc9_5":8.7,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":9.13,"bgs9_5":12.41,"bgs10":49.73},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713267_in_800x800.jpg",
-    "gradedReal": ["cgc7_5","cgc8_5","cgc9","cgc10"]
-   }
-  ],
+  "promos": [],
   "pickOnePromo": false,
   "market": 22.44,
   "msrp": 9.99,
@@ -57051,30 +57481,7 @@
     "packs": 2
    }
   ],
-  "promos": [
-   {
-    "name": "Greninja ex",
-    "num": "MEP 099",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.55,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":7.52,"psa7":8.37,"psa8":8.37,"psa9":16.98,"psa10":54.4,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.77,"cgc5_5":3.96,"cgc6":3.96,"cgc6_5":4.25,"cgc7":5.71,"cgc7_5":5.71,"cgc8":6.0,"cgc8_5":6.0,"cgc9":7.0,"cgc9_5":7.81,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":7.38,"bgs9_5":10.8,"bgs10":42.78},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713268_in_800x800.jpg",
-    "gradedReal": ["cgc8_5","cgc9","cgc10"]
-   },
-   {
-    "name": "Sylveon ex",
-    "num": "MEP 100",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.67,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":8.83,"psa7":10.05,"psa8":10.05,"psa9":16.5,"psa10":47.27,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.57,"cgc5_5":4.78,"cgc6":4.78,"cgc6_5":5.01,"cgc7":5.5,"cgc7_5":5.5,"cgc8":7.0,"cgc8_5":7.0,"cgc9":8.7,"cgc9_5":8.7,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":9.13,"bgs9_5":12.41,"bgs10":49.73},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713267_in_800x800.jpg",
-    "gradedReal": ["cgc7_5","cgc8_5","cgc9","cgc10"]
-   }
-  ],
+  "promos": [],
   "pickOnePromo": false,
   "market": 24.25,
   "msrp": 9.99,
@@ -57093,30 +57500,7 @@
     "packs": 2
    }
   ],
-  "promos": [
-   {
-    "name": "Greninja ex",
-    "num": "MEP 099",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.55,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":7.52,"psa7":8.37,"psa8":8.37,"psa9":16.98,"psa10":54.4,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":3.77,"cgc5_5":3.96,"cgc6":3.96,"cgc6_5":4.25,"cgc7":5.71,"cgc7_5":5.71,"cgc8":6.0,"cgc8_5":6.0,"cgc9":7.0,"cgc9_5":7.81,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":7.38,"bgs9_5":10.8,"bgs10":42.78},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713268_in_800x800.jpg",
-    "gradedReal": ["cgc8_5","cgc9","cgc10"]
-   },
-   {
-    "name": "Sylveon ex",
-    "num": "MEP 100",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 0.67,
-    "graded": {"psa1":6.2,"psa2":6.2,"psa3":6.2,"psa4":6.2,"psa5":6.2,"psa6":8.83,"psa7":10.05,"psa8":10.05,"psa9":16.5,"psa10":47.27,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":3.25,"cgc5":4.57,"cgc5_5":4.78,"cgc6":4.78,"cgc6_5":5.01,"cgc7":5.5,"cgc7_5":5.5,"cgc8":7.0,"cgc8_5":7.0,"cgc9":8.7,"cgc9_5":8.7,"cgc10":16.8,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":6.6,"bgs8":6.6,"bgs8_5":6.6,"bgs9":9.13,"bgs9_5":12.41,"bgs10":49.73},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713267_in_800x800.jpg",
-    "gradedReal": ["cgc7_5","cgc8_5","cgc9","cgc10"]
-   }
-  ],
+  "promos": [],
   "pickOnePromo": false,
   "market": 22.06,
   "msrp": 9.99,
@@ -59548,17 +59932,6 @@
     "graded": {"psa1":22.66,"psa2":22.66,"psa3":22.66,"psa4":22.66,"psa5":22.66,"psa6":22.66,"psa7":22.66,"psa8":32.49,"psa9":124.0,"psa10":777.4,"cgc1":8.6,"cgc1_5":8.6,"cgc2":8.6,"cgc2_5":8.6,"cgc3":8.6,"cgc3_5":8.6,"cgc4":8.6,"cgc4_5":8.6,"cgc5":8.6,"cgc5_5":8.6,"cgc6":8.6,"cgc6_5":8.6,"cgc7":8.6,"cgc7_5":8.6,"cgc8":10.97,"cgc8_5":13.05,"cgc9":20.53,"cgc9_5":20.62,"cgc10":238.0,"bgs1":9.72,"bgs1_5":9.72,"bgs2":9.72,"bgs2_5":9.72,"bgs3":9.72,"bgs3_5":9.72,"bgs4":9.72,"bgs4_5":9.72,"bgs5":9.72,"bgs5_5":9.72,"bgs6":9.72,"bgs6_5":9.72,"bgs7":9.96,"bgs7_5":10.8,"bgs8":10.8,"bgs8_5":10.8,"bgs9":10.8,"bgs9_5":98.81,"bgs10":279.17},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/183906_in_800x800.jpg",
     "gradedReal": ["psa8","psa9","psa10","cgc7_5","cgc8","cgc8_5","cgc9_5","cgc10","bgs9"]
-   },
-   {
-    "name": "Salamence",
-    "num": "106/168",
-    "setName": "Celestial Storm",
-    "rarity": "Rare",
-    "variant": "Holo",
-    "market": 0.64,
-    "graded": {"psa1":8.15,"psa2":8.15,"psa3":8.15,"psa4":8.15,"psa5":8.15,"psa6":11.5,"psa7":11.5,"psa8":11.5,"psa9":36.59,"psa10":727.5,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":4.2,"cgc5":8.21,"cgc5_5":8.33,"cgc6":8.33,"cgc6_5":9.36,"cgc7":11.6,"cgc7_5":11.6,"cgc8":11.6,"cgc8_5":14.76,"cgc9":15.55,"cgc9_5":20.3,"cgc10":55.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":8.67,"bgs8":12.39,"bgs8_5":12.39,"bgs9":66.0,"bgs9_5":66.0,"bgs10":168.41},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/170933_in_800x800.jpg",
-    "gradedReal": ["psa8","psa9","psa10","cgc8","cgc10","bgs9"]
    }
   ],
   "pickOnePromo": false,
@@ -59598,17 +59971,6 @@
     "graded": {"psa1":22.66,"psa2":22.66,"psa3":22.66,"psa4":22.66,"psa5":22.66,"psa6":22.66,"psa7":22.66,"psa8":32.49,"psa9":124.0,"psa10":777.4,"cgc1":8.6,"cgc1_5":8.6,"cgc2":8.6,"cgc2_5":8.6,"cgc3":8.6,"cgc3_5":8.6,"cgc4":8.6,"cgc4_5":8.6,"cgc5":8.6,"cgc5_5":8.6,"cgc6":8.6,"cgc6_5":8.6,"cgc7":8.6,"cgc7_5":8.6,"cgc8":10.97,"cgc8_5":13.05,"cgc9":20.53,"cgc9_5":20.62,"cgc10":238.0,"bgs1":9.72,"bgs1_5":9.72,"bgs2":9.72,"bgs2_5":9.72,"bgs3":9.72,"bgs3_5":9.72,"bgs4":9.72,"bgs4_5":9.72,"bgs5":9.72,"bgs5_5":9.72,"bgs6":9.72,"bgs6_5":9.72,"bgs7":9.96,"bgs7_5":10.8,"bgs8":10.8,"bgs8_5":10.8,"bgs9":10.8,"bgs9_5":98.81,"bgs10":279.17},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/183906_in_800x800.jpg",
     "gradedReal": ["psa8","psa9","psa10","cgc7_5","cgc8","cgc8_5","cgc9_5","cgc10","bgs9"]
-   },
-   {
-    "name": "Salamence",
-    "num": "106/168",
-    "setName": "Celestial Storm",
-    "rarity": "Rare",
-    "variant": "Holo",
-    "market": 0.64,
-    "graded": {"psa1":8.15,"psa2":8.15,"psa3":8.15,"psa4":8.15,"psa5":8.15,"psa6":11.5,"psa7":11.5,"psa8":11.5,"psa9":36.59,"psa10":727.5,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":4.2,"cgc5":8.21,"cgc5_5":8.33,"cgc6":8.33,"cgc6_5":9.36,"cgc7":11.6,"cgc7_5":11.6,"cgc8":11.6,"cgc8_5":14.76,"cgc9":15.55,"cgc9_5":20.3,"cgc10":55.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":8.67,"bgs8":12.39,"bgs8_5":12.39,"bgs9":66.0,"bgs9_5":66.0,"bgs10":168.41},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/170933_in_800x800.jpg",
-    "gradedReal": ["psa8","psa9","psa10","cgc8","cgc10","bgs9"]
    }
   ],
   "pickOnePromo": false,
@@ -59756,17 +60118,6 @@
   ],
   "promos": [
    {
-    "name": "Reshiram-EX",
-    "num": "BW36",
-    "setName": "BW Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 14.67,
-    "graded": {"psa1":26.0,"psa2":26.0,"psa3":29.0,"psa4":29.0,"psa5":29.0,"psa6":29.0,"psa7":29.0,"psa8":112.38,"psa9":352.57,"psa10":2255.0,"cgc1":9.6,"cgc1_5":9.6,"cgc2":9.6,"cgc2_5":9.6,"cgc3":9.6,"cgc3_5":9.6,"cgc4":9.6,"cgc4_5":9.6,"cgc5":9.6,"cgc5_5":9.6,"cgc6":9.6,"cgc6_5":9.6,"cgc7":9.6,"cgc7_5":9.6,"cgc8":45.45,"cgc8_5":75.0,"cgc9":75.0,"cgc9_5":75.0,"cgc10":199.0,"bgs1":26.33,"bgs1_5":26.33,"bgs2":26.33,"bgs2_5":26.33,"bgs3":26.33,"bgs3_5":26.33,"bgs4":26.33,"bgs4_5":26.33,"bgs5":26.33,"bgs5_5":26.33,"bgs6":26.33,"bgs6_5":26.33,"bgs7":26.33,"bgs7_5":34.04,"bgs8":47.75,"bgs8_5":64.85,"bgs9":105.32,"bgs9_5":274.83,"bgs10":786.66},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/88714_in_800x800.jpg",
-    "gradedReal": ["psa2","psa7","psa8","psa9","psa10","cgc7_5","cgc8_5","cgc10"]
-   },
-   {
     "name": "Kyurem-EX",
     "num": "BW37",
     "setName": "BW Black Star Promos",
@@ -59776,17 +60127,6 @@
     "graded": {"psa1":16.97,"psa2":16.97,"psa3":16.97,"psa4":16.97,"psa5":29.99,"psa6":29.99,"psa7":37.99,"psa8":117.2,"psa9":138.74,"psa10":1249.99,"cgc1":8.4,"cgc1_5":8.4,"cgc2":8.4,"cgc2_5":8.4,"cgc3":8.4,"cgc3_5":8.4,"cgc4":8.4,"cgc4_5":8.4,"cgc5":8.4,"cgc5_5":13.8,"cgc6":13.8,"cgc6_5":13.8,"cgc7":13.8,"cgc7_5":13.8,"cgc8":13.8,"cgc8_5":13.8,"cgc9":33.91,"cgc9_5":44.05,"cgc10":488.75,"bgs1":9.6,"bgs1_5":9.6,"bgs2":9.6,"bgs2_5":9.6,"bgs3":9.6,"bgs3_5":9.6,"bgs4":9.6,"bgs4_5":9.6,"bgs5":9.6,"bgs5_5":9.6,"bgs6":9.6,"bgs6_5":9.6,"bgs7":9.6,"bgs7_5":9.6,"bgs8":31.84,"bgs8_5":38.93,"bgs9":51.03,"bgs9_5":135.12,"bgs10":514.63},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/86567_in_800x800.jpg",
     "gradedReal": ["psa4","psa7","psa8","psa9","psa10","cgc5","cgc8_5","cgc10","bgs7_5"]
-   },
-   {
-    "name": "Zekrom-EX",
-    "num": "BW38",
-    "setName": "BW Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 13.27,
-    "graded": {"psa1":11.25,"psa2":11.25,"psa3":11.25,"psa4":11.25,"psa5":11.25,"psa6":11.25,"psa7":37.9,"psa8":39.99,"psa9":140.25,"psa10":2518.75,"cgc1":11.7,"cgc1_5":11.7,"cgc2":11.7,"cgc2_5":11.7,"cgc3":11.7,"cgc3_5":11.7,"cgc4":11.7,"cgc4_5":11.7,"cgc5":11.7,"cgc5_5":17.8,"cgc6":17.8,"cgc6_5":17.8,"cgc7":17.8,"cgc7_5":17.8,"cgc8":27.62,"cgc8_5":29.99,"cgc9":91.47,"cgc9_5":91.47,"cgc10":299.0,"bgs1":30.39,"bgs1_5":30.39,"bgs2":30.39,"bgs2_5":30.39,"bgs3":30.39,"bgs3_5":30.39,"bgs4":30.39,"bgs4_5":30.39,"bgs5":30.39,"bgs5_5":30.39,"bgs6":30.39,"bgs6_5":30.39,"bgs7":30.39,"bgs7_5":30.39,"bgs8":31.07,"bgs8_5":40.44,"bgs9":55.82,"bgs9_5":158.5,"bgs10":554.62},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/90741_in_800x800.jpg",
-    "gradedReal": ["psa6","psa8","psa9","psa10","cgc5","cgc7_5","cgc8_5","cgc9","cgc10","bgs9_5"]
    }
   ],
   "pickOnePromo": false,
@@ -61525,28 +61865,6 @@
   ],
   "promos": [
    {
-    "name": "Chesnaught-EX",
-    "num": "XY18",
-    "setName": "XY Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 17.57,
-    "graded": {"psa1":4.25,"psa2":4.25,"psa3":4.25,"psa4":4.25,"psa5":4.25,"psa6":8.26,"psa7":8.26,"psa8":50.25,"psa9":85.77,"psa10":3626.72,"cgc1":7.9,"cgc1_5":7.9,"cgc2":7.9,"cgc2_5":7.9,"cgc3":7.9,"cgc3_5":7.9,"cgc4":7.9,"cgc4_5":11.57,"cgc5":13.62,"cgc5_5":13.62,"cgc6":17.42,"cgc6_5":17.42,"cgc7":17.42,"cgc7_5":17.42,"cgc8":19.99,"cgc8_5":19.99,"cgc9":22.14,"cgc9_5":27.33,"cgc10":91.61,"bgs1":10.82,"bgs1_5":10.82,"bgs2":10.82,"bgs2_5":10.82,"bgs3":10.82,"bgs3_5":10.82,"bgs4":10.82,"bgs4_5":10.82,"bgs5":10.82,"bgs5_5":10.82,"bgs6":11.98,"bgs6_5":11.98,"bgs7":12.63,"bgs7_5":13.93,"bgs8":19.01,"bgs8_5":26.24,"bgs9":50.31,"bgs9_5":138.69,"bgs10":396.5},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/96380_in_800x800.jpg",
-    "gradedReal": ["psa5","psa7","psa8","psa9","psa10","cgc8"]
-   },
-   {
-    "name": "Delphox-EX",
-    "num": "XY19",
-    "setName": "XY Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 9.9,
-    "graded": {"psa1":13.5,"psa2":13.5,"psa3":13.5,"psa4":29.93,"psa5":29.93,"psa6":29.93,"psa7":31.09,"psa8":31.09,"psa9":130.0,"psa10":1625.0,"cgc1":10.74,"cgc1_5":10.74,"cgc2":10.74,"cgc2_5":10.74,"cgc3":10.74,"cgc3_5":10.74,"cgc4":10.74,"cgc4_5":13.69,"cgc5":18.33,"cgc5_5":18.33,"cgc6":18.59,"cgc6_5":18.59,"cgc7":18.59,"cgc7_5":18.59,"cgc8":21.25,"cgc8_5":21.25,"cgc9":29.54,"cgc9_5":38.53,"cgc10":102.53,"bgs1":9.62,"bgs1_5":9.62,"bgs2":9.62,"bgs2_5":9.62,"bgs3":9.62,"bgs3_5":9.62,"bgs4":9.62,"bgs4_5":9.62,"bgs5":9.62,"bgs5_5":9.62,"bgs6":10.33,"bgs6_5":12.39,"bgs7":14.5,"bgs7_5":19.72,"bgs8":26.7,"bgs8_5":31.06,"bgs9":59.03,"bgs9_5":152.66,"bgs10":402.77},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/96381_in_800x800.jpg",
-    "gradedReal": ["psa3","psa8","psa9","psa10","cgc7_5","cgc8_5"]
-   },
-   {
     "name": "Greninja-EX",
     "num": "XY20",
     "setName": "XY Black Star Promos",
@@ -63007,17 +63325,6 @@
     "graded": {"psa1":6.68,"psa2":6.68,"psa3":6.68,"psa4":7.0,"psa5":14.87,"psa6":14.87,"psa7":16.15,"psa8":16.15,"psa9":17.95,"psa10":60.0,"cgc1":3.32,"cgc1_5":3.32,"cgc2":3.32,"cgc2_5":3.32,"cgc3":3.32,"cgc3_5":3.32,"cgc4":3.32,"cgc4_5":4.3,"cgc5":5.17,"cgc5_5":6.6,"cgc6":6.6,"cgc6_5":6.6,"cgc7":6.6,"cgc7_5":7.2,"cgc8":7.2,"cgc8_5":8.4,"cgc9":10.0,"cgc9_5":13.0,"cgc10":32.0,"bgs1":5.5,"bgs1_5":5.5,"bgs2":5.5,"bgs2_5":5.5,"bgs3":5.5,"bgs3_5":5.5,"bgs4":5.5,"bgs4_5":5.5,"bgs5":5.5,"bgs5_5":5.5,"bgs6":5.5,"bgs6_5":5.5,"bgs7":5.5,"bgs7_5":5.5,"bgs8":5.5,"bgs8_5":6.0,"bgs9":6.0,"bgs9_5":6.0,"bgs10":152.5},
     "image": "https://tcgplayer-cdn.tcgplayer.com/product/680639_in_800x800.jpg",
     "gradedReal": ["psa4","psa5","psa7","psa9","psa10","cgc7","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs8","bgs9_5","bgs10"]
-   },
-   {
-    "name": "Mega Charizard Y ex",
-    "num": "MEP 030",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 5.96,
-    "graded": {"psa1":11.04,"psa2":11.04,"psa3":11.04,"psa4":11.04,"psa5":11.04,"psa6":11.04,"psa7":11.49,"psa8":12.94,"psa9":23.25,"psa10":63.55,"cgc1":3.84,"cgc1_5":3.84,"cgc2":3.84,"cgc2_5":3.84,"cgc3":3.84,"cgc3_5":3.84,"cgc4":3.84,"cgc4_5":4.91,"cgc5":6.0,"cgc5_5":6.0,"cgc6":6.0,"cgc6_5":6.55,"cgc7":7.2,"cgc7_5":7.2,"cgc8":7.2,"cgc8_5":7.2,"cgc9":12.99,"cgc9_5":12.99,"cgc10":29.55,"bgs1":5.5,"bgs1_5":5.5,"bgs2":5.5,"bgs2_5":5.5,"bgs3":5.5,"bgs3_5":5.5,"bgs4":5.5,"bgs4_5":5.5,"bgs5":5.5,"bgs5_5":5.5,"bgs6":5.5,"bgs6_5":5.5,"bgs7":5.5,"bgs7_5":5.5,"bgs8":5.5,"bgs8_5":9.5,"bgs9":19.11,"bgs9_5":26.46,"bgs10":100.25},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/680640_in_800x800.jpg",
-    "gradedReal": ["psa6","psa8","psa9","psa10","cgc5","cgc6","cgc8_5","cgc9","cgc10","bgs8","bgs8_5","bgs9","bgs10"]
    }
   ],
   "pickOnePromo": false,
@@ -63047,17 +63354,6 @@
    }
   ],
   "promos": [
-   {
-    "name": "Mega Charizard X ex",
-    "num": "MEP 029",
-    "setName": "Mega Evolution Black Star Promos",
-    "rarity": "Promo",
-    "variant": "Holo",
-    "market": 4.68,
-    "graded": {"psa1":6.68,"psa2":6.68,"psa3":6.68,"psa4":7.0,"psa5":14.87,"psa6":14.87,"psa7":16.15,"psa8":16.15,"psa9":17.95,"psa10":60.0,"cgc1":3.32,"cgc1_5":3.32,"cgc2":3.32,"cgc2_5":3.32,"cgc3":3.32,"cgc3_5":3.32,"cgc4":3.32,"cgc4_5":4.3,"cgc5":5.17,"cgc5_5":6.6,"cgc6":6.6,"cgc6_5":6.6,"cgc7":6.6,"cgc7_5":7.2,"cgc8":7.2,"cgc8_5":8.4,"cgc9":10.0,"cgc9_5":13.0,"cgc10":32.0,"bgs1":5.5,"bgs1_5":5.5,"bgs2":5.5,"bgs2_5":5.5,"bgs3":5.5,"bgs3_5":5.5,"bgs4":5.5,"bgs4_5":5.5,"bgs5":5.5,"bgs5_5":5.5,"bgs6":5.5,"bgs6_5":5.5,"bgs7":5.5,"bgs7_5":5.5,"bgs8":5.5,"bgs8_5":6.0,"bgs9":6.0,"bgs9_5":6.0,"bgs10":152.5},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/680639_in_800x800.jpg",
-    "gradedReal": ["psa4","psa5","psa7","psa9","psa10","cgc7","cgc8","cgc8_5","cgc9","cgc9_5","cgc10","bgs8","bgs9_5","bgs10"]
-   },
    {
     "name": "Mega Charizard Y ex",
     "num": "MEP 030",
@@ -66605,30 +66901,7 @@
     "packs": 1
    }
   ],
-  "promos": [
-   {
-    "name": "Dragonite",
-    "num": "119/181",
-    "setName": "Team Up",
-    "rarity": "Rare",
-    "variant": "Holo",
-    "market": 9.34,
-    "graded": {"psa1":22.66,"psa2":22.66,"psa3":22.66,"psa4":22.66,"psa5":22.66,"psa6":22.66,"psa7":22.66,"psa8":32.49,"psa9":124.0,"psa10":777.4,"cgc1":8.6,"cgc1_5":8.6,"cgc2":8.6,"cgc2_5":8.6,"cgc3":8.6,"cgc3_5":8.6,"cgc4":8.6,"cgc4_5":8.6,"cgc5":8.6,"cgc5_5":8.6,"cgc6":8.6,"cgc6_5":8.6,"cgc7":8.6,"cgc7_5":8.6,"cgc8":10.97,"cgc8_5":13.05,"cgc9":20.53,"cgc9_5":20.62,"cgc10":238.0,"bgs1":9.72,"bgs1_5":9.72,"bgs2":9.72,"bgs2_5":9.72,"bgs3":9.72,"bgs3_5":9.72,"bgs4":9.72,"bgs4_5":9.72,"bgs5":9.72,"bgs5_5":9.72,"bgs6":9.72,"bgs6_5":9.72,"bgs7":9.96,"bgs7_5":10.8,"bgs8":10.8,"bgs8_5":10.8,"bgs9":10.8,"bgs9_5":98.81,"bgs10":279.17},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/183906_in_800x800.jpg",
-    "gradedReal": ["psa8","psa9","psa10","cgc7_5","cgc8","cgc8_5","cgc9_5","cgc10","bgs9"]
-   },
-   {
-    "name": "Salamence",
-    "num": "106/168",
-    "setName": "Celestial Storm",
-    "rarity": "Rare",
-    "variant": "Holo",
-    "market": 0.64,
-    "graded": {"psa1":8.15,"psa2":8.15,"psa3":8.15,"psa4":8.15,"psa5":8.15,"psa6":11.5,"psa7":11.5,"psa8":11.5,"psa9":36.59,"psa10":727.5,"cgc1":3.25,"cgc1_5":3.25,"cgc2":3.25,"cgc2_5":3.25,"cgc3":3.25,"cgc3_5":3.25,"cgc4":3.25,"cgc4_5":4.2,"cgc5":8.21,"cgc5_5":8.33,"cgc6":8.33,"cgc6_5":9.36,"cgc7":11.6,"cgc7_5":11.6,"cgc8":11.6,"cgc8_5":14.76,"cgc9":15.55,"cgc9_5":20.3,"cgc10":55.0,"bgs1":6.6,"bgs1_5":6.6,"bgs2":6.6,"bgs2_5":6.6,"bgs3":6.6,"bgs3_5":6.6,"bgs4":6.6,"bgs4_5":6.6,"bgs5":6.6,"bgs5_5":6.6,"bgs6":6.6,"bgs6_5":6.6,"bgs7":6.6,"bgs7_5":8.67,"bgs8":12.39,"bgs8_5":12.39,"bgs9":66.0,"bgs9_5":66.0,"bgs10":168.41},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/170933_in_800x800.jpg",
-    "gradedReal": ["psa8","psa9","psa10","cgc8","cgc10","bgs9"]
-   }
-  ],
+  "promos": [],
   "pickOnePromo": false,
   "market": 34.99,
   "msrp": 9.99,
@@ -67231,17 +67504,6 @@
    }
   ],
   "promos": [
-   {
-    "name": "Dragonite",
-    "num": "119/181",
-    "setName": "Team Up",
-    "rarity": "Rare",
-    "variant": "Holo",
-    "market": 9.34,
-    "graded": {"psa1":22.66,"psa2":22.66,"psa3":22.66,"psa4":22.66,"psa5":22.66,"psa6":22.66,"psa7":22.66,"psa8":32.49,"psa9":124.0,"psa10":777.4,"cgc1":8.6,"cgc1_5":8.6,"cgc2":8.6,"cgc2_5":8.6,"cgc3":8.6,"cgc3_5":8.6,"cgc4":8.6,"cgc4_5":8.6,"cgc5":8.6,"cgc5_5":8.6,"cgc6":8.6,"cgc6_5":8.6,"cgc7":8.6,"cgc7_5":8.6,"cgc8":10.97,"cgc8_5":13.05,"cgc9":20.53,"cgc9_5":20.62,"cgc10":238.0,"bgs1":9.72,"bgs1_5":9.72,"bgs2":9.72,"bgs2_5":9.72,"bgs3":9.72,"bgs3_5":9.72,"bgs4":9.72,"bgs4_5":9.72,"bgs5":9.72,"bgs5_5":9.72,"bgs6":9.72,"bgs6_5":9.72,"bgs7":9.96,"bgs7_5":10.8,"bgs8":10.8,"bgs8_5":10.8,"bgs9":10.8,"bgs9_5":98.81,"bgs10":279.17},
-    "image": "https://tcgplayer-cdn.tcgplayer.com/product/183906_in_800x800.jpg",
-    "gradedReal": ["psa8","psa9","psa10","cgc7_5","cgc8","cgc8_5","cgc9_5","cgc10","bgs9"]
-   },
    {
     "name": "Salamence",
     "num": "106/168",

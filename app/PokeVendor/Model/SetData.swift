@@ -229,6 +229,8 @@ struct Product: Codable, Hashable, Identifiable {
     let promos: [Promo]
     /// True when the product holds one random promo from the list, for example a Surprise Box.
     let pickOnePromo: Bool
+    /// Set when each box holds a random part of `promos`, for example a Build & Battle Box.
+    var promoDraw: PromoDraw? = nil
     /// The real price from the catalog. `market` is the price today.
     let baseMarket: Double
     let msrp: Double?
@@ -244,7 +246,25 @@ struct Product: Codable, Hashable, Identifiable {
     var mixGuess: Bool? = nil
 
     enum CodingKeys: String, CodingKey {
-        case id, name, kind, packs, mix, promos, pickOnePromo, baseMarket = "market", msrp, image, inPrint, known, pools, mixGuess
+        case id, name, kind, packs, mix, promos, pickOnePromo, promoDraw, baseMarket = "market", msrp, image, inPrint, known, pools, mixGuess
+    }
+
+    var hasRandomPromos: Bool { pickOnePromo || promoDraw != nil }
+
+    /// The promo cards that one copy of the product gives.
+    func drawPromos() -> [Promo] {
+        if pickOnePromo { return Array(promos.shuffled().prefix(1)) }
+        guard let draw = promoDraw else { return promos }
+        let random = Set(draw.groups.joined()).union(draw.extra ?? [])
+        var got = promos.indices.filter { !random.contains($0) }
+        for _ in 0..<(draw.boxes ?? 1) {
+            let order = draw.groups.indices.shuffled()
+            got += draw.groups[order[0]]
+            // The second deck group comes without its stamped card.
+            if draw.decks == 2 { got += draw.groups[order[1]].dropFirst() }
+            if let extra = draw.extra?.randomElement() { got.append(extra) }
+        }
+        return got.map { promos[$0] }
     }
 
     var market: Double { market(day: nil) }
@@ -261,6 +281,18 @@ struct Product: Codable, Hashable, Identifiable {
     var isClubExclusive: Bool { name.contains("Costco") || name.contains("Sam's Club") }
     /// Sold only by one store: a warehouse club or the Pokemon Center. Amazon does not carry it.
     var isStoreExclusive: Bool { isClubExclusive || name.contains("Pokemon Center") || name.contains("Pokémon Center") }
+}
+
+/// The random promos of a box. The numbers are indices into `Product.promos`. A promo in no list comes in each box.
+struct PromoDraw: Codable, Hashable {
+    /// Each box holds one of these deck groups. The first card of a group has the stamp.
+    let groups: [[Int]]
+    /// 2 when a box holds a second group too, without its stamped card.
+    let decks: Int?
+    /// Each box also holds one of these cards.
+    let extra: [Int]?
+    /// The number of boxes in a Stadium or a set. Nil is 1.
+    let boxes: Int?
 }
 
 struct SlotOutcome: Codable {

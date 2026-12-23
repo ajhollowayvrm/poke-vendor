@@ -126,7 +126,7 @@ struct UnboxView: View {
 
     /// A blister: the card peels back from its top corner and shows the pack and the promo in the tray.
     private func blister(_ w: CGFloat) -> some View {
-        let preview: [CardPrint?] = product.pickOnePromo ? [nil] : product.promos.map(\.print)
+        let preview: [CardPrint?] = product.hasRandomPromos ? [nil] : product.promos.map(\.print)
         return ZStack {
             BlisterTray(promos: preview, packSlugs: packSlugs)
                 .frame(width: w, height: w)

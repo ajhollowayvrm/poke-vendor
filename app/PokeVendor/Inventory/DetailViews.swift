@@ -697,7 +697,7 @@ struct SealedDetailView: View {
                             }
                         }
                         if item.brokenFrom == nil, let product, !product.promos.isEmpty {
-                            Text(product.pickOnePromo ? "1 random promo card from:" : "Promo cards:")
+                            Text(product.pickOnePromo ? "1 random promo card from:" : product.promoDraw != nil ? "Random promo cards from:" : "Promo cards:")
                                 .font(.caption)
                                 .foregroundStyle(Theme.muted)
                                 .padding(.top, 4)

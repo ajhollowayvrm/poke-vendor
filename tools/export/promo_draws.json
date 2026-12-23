@@ -1,0 +1,1154 @@
+{
+ "118334": {
+  "decks": 2,
+  "groups": [
+   [
+    "Moltres|XY127",
+    "Delphox|13/124"
+   ],
+   [
+    "White Kyurem|XY128"
+   ],
+   [
+    "Zygarde|XY129"
+   ],
+   [
+    "Tyranitar|XY130"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Fates_Collide_Prerelease_Kit_(TCG)"
+ },
+ "121393": {
+  "decks": 2,
+  "groups": [
+   [
+    "Yanmega|XY144"
+   ],
+   [
+    "Volcanion|XY145"
+   ],
+   [
+    "Clawitzer|XY146"
+   ],
+   [
+    "Hoopa|XY147"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Steam_Siege_Prerelease_Kit_(TCG)"
+ },
+ "125741": {
+  "decks": 2,
+  "groups": [
+   [
+    "Charizard|11/108"
+   ],
+   [
+    "Gyarados|34/108"
+   ],
+   [
+    "Mewtwo|51/108"
+   ],
+   [
+    "Machamp|59/108"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Evolutions_Prerelease_Kit_(TCG)"
+ },
+ "131273": {
+  "decks": 2,
+  "groups": [
+   [
+    "Oricorio|SM19"
+   ],
+   [
+    "Alolan Sandslash|SM18"
+   ],
+   [
+    "Mudsdale|SM20",
+    "Mudsdale|76/145"
+   ],
+   [
+    "Drampa|SM21"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Guardians_Rising_Prerelease_Kit_(TCG)"
+ },
+ "139888": {
+  "decks": 2,
+  "groups": [
+   [
+    "Bewear|SM49",
+    "Vileplume|6/147"
+   ],
+   [
+    "Seviper|SM46"
+   ],
+   [
+    "Crabominable|SM47",
+    "Rhyperior|67/147"
+   ],
+   [
+    "Zygarde|SM48"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Burning_Shadows_Prerelease_Kit_(TCG)"
+ },
+ "153081": {
+  "decks": 2,
+  "groups": [
+   [
+    "Alolan Raichu|SM72",
+    "Alolan Raichu|31/111"
+   ],
+   [
+    "Salazzle|SM73",
+    "Gengar|38/111"
+   ],
+   [
+    "Regirock|SM74",
+    "Bewear|56/111"
+   ],
+   [
+    "Registeel|SM75"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Crimson_Invasion_Prerelease_Kit_(TCG)"
+ },
+ "158254": {
+  "decks": 2,
+  "groups": [
+   [
+    "Wash Rotom|SM94"
+   ],
+   [
+    "Gumshoos|SM97"
+   ],
+   [
+    "Lucario|SM95"
+   ],
+   [
+    "Heatran|SM96",
+    "Magnezone|83/156",
+    "Heatran|88/156"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Ultra_Prism_Prerelease_Kit_(TCG)"
+ },
+ "166413": {
+  "decks": 2,
+  "groups": [
+   [
+    "Pheromosa|SM115"
+   ],
+   [
+    "Xurkitree|SM116",
+    "Magnezone|36/131"
+   ],
+   [
+    "Malamar|SM117"
+   ],
+   [
+    "Lycanroc|SM118"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Forbidden_Light_Prerelease_Kit_(TCG)"
+ },
+ "170280": {
+  "decks": 2,
+  "groups": [
+   [
+    "Kyogre|SM129"
+   ],
+   [
+    "Manectric|SM130"
+   ],
+   [
+    "Delcatty|SM132",
+    "Delcatty|121/168"
+   ],
+   [
+    "Celesteela|SM131",
+    "Metagross|95/168"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Celestial_Storm_Build_%26_Battle_Box_(TCG)"
+ },
+ "179423": {
+  "decks": 2,
+  "groups": [
+   [
+    "Suicune|SM149"
+   ],
+   [
+    "Raikou|SM150",
+    "Ampharos|78/214"
+   ],
+   [
+    "Giratina|SM151",
+    "Naganadel|108/214"
+   ],
+   [
+    "Tapu Lele|SM152"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Lost_Thunder_Build_%26_Battle_Box_(TCG)"
+ },
+ "199310": {
+  "decks": 2,
+  "extra": [
+   "Rosa|204/236"
+  ],
+  "groups": [
+   [
+    "Buzzwole|SM218",
+    "Sawsbuck|16/236"
+   ],
+   [
+    "Phione|SM220"
+   ],
+   [
+    "Blacephalon|SM221",
+    "Dusknoir|85/236"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Cosmic_Eclipse_Build_%26_Battle_Box_(TCG)"
+ },
+ "206040": {
+  "decks": 2,
+  "extra": [
+   "Marnie|169/202",
+   "Professor's Research|178/202"
+  ],
+  "groups": [
+   [
+    "Rillaboom|SWSH006",
+    "Rillaboom|14/202"
+   ],
+   [
+    "Frosmoth|SWSH007",
+    "Inteleon|58/202"
+   ],
+   [
+    "Galarian Perrserker|SWSH008"
+   ],
+   [
+    "Cinccino|SWSH009",
+    "Galarian Obstagoon|119/202"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Sword_%26_Shield_Build_%26_Battle_Box_(TCG)"
+ },
+ "206409": {
+  "decks": 2,
+  "groups": [
+   [
+    "Shiinotic|SM10"
+   ],
+   [
+    "Bruxish|SM11"
+   ],
+   [
+    "Oranguru|SM13",
+    "Crobat|56/149"
+   ],
+   [
+    "Passimian|SM12"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Sun_%26_Moon_Prerelease_Kit_(TCG)"
+ },
+ "212821": {
+  "decks": 2,
+  "extra": [
+   "Professor's Research|178/202"
+  ],
+  "groups": [
+   [
+    "Flapple|SWSH022"
+   ],
+   [
+    "Luxray|SWSH023",
+    "Luxray|62/192"
+   ],
+   [
+    "Coalossal|SWSH024"
+   ],
+   [
+    "Garbodor|SWSH025",
+    "Grimmsnarl|125/192"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Rebel_Clash_Build_%26_Battle_Box_(TCG)"
+ },
+ "216861": {
+  "decks": 2,
+  "extra": [
+   "Professor's Research|178/202"
+  ],
+  "groups": [
+   [
+    "Decidueye|SWSH035"
+   ],
+   [
+    "Arctozolt|SWSH036",
+    "Tapu Koko|61/189"
+   ],
+   [
+    "Kangaskhan|SWSH038",
+    "Kangaskhan|133/189"
+   ],
+   [
+    "Hydreigon|SWSH037",
+    "Darkrai|105/189"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Darkness_Ablaze_Build_%26_Battle_Box_(TCG)"
+ },
+ "221748": {
+  "decks": 2,
+  "extra": [
+   "Leon|154/185",
+   "Professor's Research|178/202"
+  ],
+  "groups": [
+   [
+    "Charizard|SWSH066"
+   ],
+   [
+    "Donphan|SWSH067"
+   ],
+   [
+    "Snorlax|SWSH068"
+   ],
+   [
+    "Lugia|SWSH069"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Vivid_Voltage_Build_%26_Battle_Box_(TCG)"
+ },
+ "229278": {
+  "decks": 2,
+  "extra": [
+   "Professor's Research|178/202"
+  ],
+  "groups": [
+   [
+    "Cherrim|SWSH088",
+    "Cherrim|8/163",
+    "Tapu Bulu|16/163"
+   ],
+   [
+    "Octillery|SWSH089",
+    "Octillery|37/163"
+   ],
+   [
+    "Houndoom|SWSH090",
+    "Houndoom|96/163"
+   ],
+   [
+    "Bronzong|SWSH091",
+    "Crobat|91/163"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Battle_Styles_Build_%26_Battle_Box_(TCG)"
+ },
+ "236265": {
+  "decks": 2,
+  "groups": [
+   [
+    "Cinderace|SWSH112",
+    "Cinderace|28/198"
+   ],
+   [
+    "Inteleon|SWSH113",
+    "Inteleon|43/198"
+   ],
+   [
+    "Cresselia|SWSH114",
+    "Gardevoir|61/198"
+   ],
+   [
+    "Passimian|SWSH115"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Chilling_Reign_Build_%26_Battle_Box_(TCG)"
+ },
+ "242449": {
+  "decks": 2,
+  "extra": [
+   "Professor's Research|178/202"
+  ],
+  "groups": [
+   [
+    "Flaaffy|SWSH122",
+    "Regieleki|60/203"
+   ],
+   [
+    "Galarian Articuno|SWSH123"
+   ],
+   [
+    "Galarian Zapdos|SWSH124",
+    "Eldegoss|16/203"
+   ],
+   [
+    "Galarian Moltres|SWSH125",
+    "Zoroark|103/203"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Evolving_Skies_Build_%26_Battle_Box_(TCG)"
+ },
+ "243425": {
+  "boxes": 2,
+  "decks": 2,
+  "extra": [
+   "Professor's Research|178/202"
+  ],
+  "groups": [
+   [
+    "Flaaffy|SWSH122",
+    "Regieleki|60/203"
+   ],
+   [
+    "Galarian Articuno|SWSH123"
+   ],
+   [
+    "Galarian Zapdos|SWSH124",
+    "Eldegoss|16/203"
+   ],
+   [
+    "Galarian Moltres|SWSH125",
+    "Zoroark|103/203"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Evolving_Skies_Build_%26_Battle_Box_(TCG)"
+ },
+ "247659": {
+  "decks": 2,
+  "extra": [
+   "Professor's Research|178/202"
+  ],
+  "groups": [
+   [
+    "Oricorio|SWSH168",
+    "Dragapult|130/264"
+   ],
+   [
+    "Pyukumuku|SWSH169"
+   ],
+   [
+    "Deoxys|SWSH170"
+   ],
+   [
+    "Latias|SWSH171"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Fusion_Strike_Build_%26_Battle_Box_(TCG)"
+ },
+ "247666": {
+  "boxes": 2,
+  "decks": 2,
+  "extra": [
+   "Professor's Research|178/202"
+  ],
+  "groups": [
+   [
+    "Oricorio|SWSH168",
+    "Dragapult|130/264"
+   ],
+   [
+    "Pyukumuku|SWSH169"
+   ],
+   [
+    "Deoxys|SWSH170"
+   ],
+   [
+    "Latias|SWSH171"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Fusion_Strike_Build_%26_Battle_Box_(TCG)"
+ },
+ "256137": {
+  "decks": 2,
+  "extra": [
+   "Professor's Research|147/172"
+  ],
+  "groups": [
+   [
+    "Moltres|SWSH185",
+    "Moltres|021/172",
+    "Infernape|026/172"
+   ],
+   [
+    "Lucario|SWSH186",
+    "Lucario|079/172"
+   ],
+   [
+    "Liepard|SWSH187"
+   ],
+   [
+    "Bibarel|SWSH188",
+    "Torterra|008/172",
+    "Bibarel|121/172"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Brilliant_Stars_Build_%26_Battle_Box_(TCG)"
+ },
+ "256139": {
+  "boxes": 2,
+  "decks": 2,
+  "extra": [
+   "Professor's Research|147/172"
+  ],
+  "groups": [
+   [
+    "Moltres|SWSH185",
+    "Moltres|021/172",
+    "Infernape|026/172"
+   ],
+   [
+    "Lucario|SWSH186",
+    "Lucario|079/172"
+   ],
+   [
+    "Liepard|SWSH187"
+   ],
+   [
+    "Bibarel|SWSH188",
+    "Torterra|008/172",
+    "Bibarel|121/172"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Brilliant_Stars_Build_%26_Battle_Box_(TCG)"
+ },
+ "265515": {
+  "boxes": 2,
+  "decks": 2,
+  "extra": [
+   "Professor's Research|147/172"
+  ],
+  "groups": [
+   [
+    "Hisuian Basculegion|SWSH205",
+    "Keldeo|045/189",
+    "Irida|147/189"
+   ],
+   [
+    "Wyrdeer|SWSH206",
+    "Wyrdeer|069/189"
+   ],
+   [
+    "Hisuian Samurott|SWSH207",
+    "Absol|097/189",
+    "Hisuian Samurott|100/189"
+   ],
+   [
+    "Magnezone|SWSH208",
+    "Magnezone|107/189",
+    "Adaman|135/189"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Astral_Radiance_Build_%26_Battle_Box_(TCG)"
+ },
+ "265529": {
+  "decks": 2,
+  "extra": [
+   "Professor's Research|147/172"
+  ],
+  "groups": [
+   [
+    "Hisuian Basculegion|SWSH205",
+    "Keldeo|045/189",
+    "Irida|147/189"
+   ],
+   [
+    "Wyrdeer|SWSH206",
+    "Wyrdeer|069/189"
+   ],
+   [
+    "Hisuian Samurott|SWSH207",
+    "Absol|097/189",
+    "Hisuian Samurott|100/189"
+   ],
+   [
+    "Magnezone|SWSH208",
+    "Magnezone|107/189",
+    "Adaman|135/189"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Astral_Radiance_Build_%26_Battle_Box_(TCG)"
+ },
+ "277345": {
+  "decks": 2,
+  "extra": [
+   "Professor's Research|147/172"
+  ],
+  "groups": [
+   [
+    "Finneon|SWSH240",
+    "Kingdra|037/196",
+    "Irida|147/189"
+   ],
+   [
+    "Gengar|SWSH241",
+    "Gengar|066/196",
+    "Hisuian Arcanine|084/196"
+   ],
+   [
+    "Comfey|SWSH242"
+   ],
+   [
+    "Machamp|SWSH243"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Lost_Origin_Build_%26_Battle_Box_(TCG)"
+ },
+ "277346": {
+  "boxes": 2,
+  "decks": 2,
+  "extra": [
+   "Professor's Research|147/172"
+  ],
+  "groups": [
+   [
+    "Finneon|SWSH240",
+    "Kingdra|037/196",
+    "Irida|147/189"
+   ],
+   [
+    "Gengar|SWSH241",
+    "Gengar|066/196",
+    "Hisuian Arcanine|084/196"
+   ],
+   [
+    "Comfey|SWSH242"
+   ],
+   [
+    "Machamp|SWSH243"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Lost_Origin_Build_%26_Battle_Box_(TCG)"
+ },
+ "285042": {
+  "boxes": 2,
+  "decks": 2,
+  "groups": [
+   [
+    "Sunflora|SWSH269"
+   ],
+   [
+    "Kirlia|SWSH271"
+   ],
+   [
+    "Rapidash|SWSH270"
+   ],
+   [
+    "Archeops|SWSH272"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Silver_Tempest_Build_%26_Battle_Box_(TCG)"
+ },
+ "285776": {
+  "decks": 2,
+  "extra": [
+   "Professor's Research|147/172",
+   "Arezu|153/196"
+  ],
+  "groups": [
+   [
+    "Sunflora|SWSH269"
+   ],
+   [
+    "Kirlia|SWSH271"
+   ],
+   [
+    "Rapidash|SWSH270",
+    "Rapidash|022/195"
+   ],
+   [
+    "Archeops|SWSH272",
+    "Archeops|147/195"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Silver_Tempest_Build_%26_Battle_Box_(TCG)"
+ },
+ "478253": {
+  "decks": 2,
+  "extra": [
+   "Professor's Research|189/198",
+   "Professor's Research|190/198"
+  ],
+  "groups": [
+   [
+    "Quaquaval|SVP 005",
+    "Quaquaval|054/198"
+   ],
+   [
+    "Pawmot|SVP 006",
+    "Pawmot|076/198"
+   ],
+   [
+    "Hawlucha|SVP 007"
+   ],
+   [
+    "Revavroom|SVP 008",
+    "Dondozo|061/198",
+    "Revavroom|142/198"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Scarlet_%26_Violet_Build_%26_Battle_Box_(TCG)"
+ },
+ "478257": {
+  "boxes": 2,
+  "decks": 2,
+  "extra": [
+   "Professor's Research|189/198",
+   "Professor's Research|190/198"
+  ],
+  "groups": [
+   [
+    "Quaquaval|SVP 005",
+    "Quaquaval|054/198"
+   ],
+   [
+    "Pawmot|SVP 006",
+    "Pawmot|076/198"
+   ],
+   [
+    "Hawlucha|SVP 007"
+   ],
+   [
+    "Revavroom|SVP 008",
+    "Dondozo|061/198",
+    "Revavroom|142/198"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Scarlet_%26_Violet_Build_%26_Battle_Box_(TCG)"
+ },
+ "496929": {
+  "decks": 2,
+  "groups": [
+   [
+    "Baxcalibur|SVP 019",
+    "Baxcalibur|060/193"
+   ],
+   [
+    "Tinkaton|SVP 020",
+    "Tinkaton|105/193"
+   ],
+   [
+    "Murkrow|SVP 021",
+    "Professor's Research|189/198",
+    "Professor's Research|190/198"
+   ],
+   [
+    "Pelipper|SVP 022",
+    "Lokix|021/193",
+    "Boss's Orders|172/193"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Paldea_Evolved_Build_%26_Battle_Box_(TCG)"
+ },
+ "496935": {
+  "boxes": 2,
+  "decks": 2,
+  "groups": [
+   [
+    "Baxcalibur|SVP 019",
+    "Baxcalibur|060/193"
+   ],
+   [
+    "Tinkaton|SVP 020",
+    "Tinkaton|105/193"
+   ],
+   [
+    "Murkrow|SVP 021",
+    "Professor's Research|189/198",
+    "Professor's Research|190/198"
+   ],
+   [
+    "Pelipper|SVP 022",
+    "Lokix|021/193",
+    "Boss's Orders|172/193"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Paldea_Evolved_Build_%26_Battle_Box_(TCG)"
+ },
+ "501267": {
+  "boxes": 2,
+  "decks": 2,
+  "extra": [
+   "Professor's Research|189/198",
+   "Professor's Research|190/198"
+  ],
+  "groups": [
+   [
+    "Palafin|SVP 036",
+    "Palafin|062/197"
+   ],
+   [
+    "Cleffa|SVP 037"
+   ],
+   [
+    "Togekiss|SVP 038",
+    "Togekiss|085/197"
+   ],
+   [
+    "Mawile|SVP 039",
+    "Toxtricity|072/197"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Obsidian_Flames_Build_%26_Battle_Box_(TCG)"
+ },
+ "501268": {
+  "decks": 2,
+  "extra": [
+   "Professor's Research|189/198",
+   "Professor's Research|190/198"
+  ],
+  "groups": [
+   [
+    "Palafin|SVP 036",
+    "Palafin|062/197"
+   ],
+   [
+    "Cleffa|SVP 037"
+   ],
+   [
+    "Togekiss|SVP 038",
+    "Togekiss|085/197"
+   ],
+   [
+    "Mawile|SVP 039",
+    "Toxtricity|072/197"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Obsidian_Flames_Build_%26_Battle_Box_(TCG)"
+ },
+ "514068": {
+  "decks": 2,
+  "groups": [
+   [
+    "Chi-Yu|SVP 057",
+    "Iron Moth|028/182",
+    "Chi-Yu|029/182"
+   ],
+   [
+    "Iron Bundle|SVP 058",
+    "Golisopod|049/182"
+   ],
+   [
+    "Xatu|SVP 059",
+    "Xatu|072/182",
+    "Espathra|081/182"
+   ],
+   [
+    "Aegislash|SVP 060",
+    "Aegislash|134/182"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Paradox_Rift_Build_%26_Battle_Box_(TCG)"
+ },
+ "514070": {
+  "boxes": 2,
+  "decks": 2,
+  "groups": [
+   [
+    "Chi-Yu|SVP 057",
+    "Iron Moth|028/182",
+    "Chi-Yu|029/182"
+   ],
+   [
+    "Iron Bundle|SVP 058",
+    "Golisopod|049/182"
+   ],
+   [
+    "Xatu|SVP 059",
+    "Xatu|072/182",
+    "Espathra|081/182"
+   ],
+   [
+    "Aegislash|SVP 060",
+    "Aegislash|134/182"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Paradox_Rift_Build_%26_Battle_Box_(TCG)"
+ },
+ "537411": {
+  "decks": 2,
+  "groups": [
+   [
+    "Feraligatr|SVP 089",
+    "Feraligatr|041/162",
+    "Relicanth|084/162"
+   ],
+   [
+    "Metang|SVP 090"
+   ],
+   [
+    "Koraidon|SVP 091",
+    "Flutter Mane|078/162",
+    "Koraidon|119/162"
+   ],
+   [
+    "Miraidon|SVP 092",
+    "Iron Thorns|062/162",
+    "Miraidon|121/162"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Temporal_Forces_Build_%26_Battle_Box_(TCG)"
+ },
+ "544386": {
+  "decks": 2,
+  "groups": [
+   [
+    "Thwackey|SVP 115"
+   ],
+   [
+    "Infernape|SVP 116",
+    "Infernape|033/167",
+    "Okidogi|111/167"
+   ],
+   [
+    "Froslass|SVP 117",
+    "Froslass|053/167",
+    "Munkidori|095/167"
+   ],
+   [
+    "Tatsugiri|SVP 118",
+    "Fezandipiti|096/167"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Twilight_Masquerade_Build_%26_Battle_Box_(TCG)"
+ },
+ "557330": {
+  "decks": 2,
+  "groups": [
+   [
+    "Ledian|SVP 133",
+    "Ledian|003/142"
+   ],
+   [
+    "Crabominable|SVP 134"
+   ],
+   [
+    "Drifblim|SVP 135"
+   ],
+   [
+    "Bouffalant|SVP 136",
+    "Bouffalant|119/142"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Stellar_Crown_Build_%26_Battle_Box_(TCG)"
+ },
+ "557366": {
+  "boxes": 10,
+  "decks": 2,
+  "groups": [
+   [
+    "Ledian|SVP 133",
+    "Ledian|003/142"
+   ],
+   [
+    "Crabominable|SVP 134"
+   ],
+   [
+    "Drifblim|SVP 135"
+   ],
+   [
+    "Bouffalant|SVP 136",
+    "Bouffalant|119/142"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Stellar_Crown_Build_%26_Battle_Box_(TCG)"
+ },
+ "565599": {
+  "decks": 2,
+  "groups": [
+   [
+    "Gouging Fire|SVP 151",
+    "Gouging Fire|038/191"
+   ],
+   [
+    "Chien-Pao|SVP 152"
+   ],
+   [
+    "Magneton|SVP 153",
+    "Tapu Koko|065/191"
+   ],
+   [
+    "Indeedee|SVP 154",
+    "Rabsca|014/191"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Surging_Sparks_Build_%26_Battle_Box_(TCG)"
+ },
+ "610954": {
+  "decks": 2,
+  "groups": [
+   [
+    "N's Darmanitan|SVP 181"
+   ],
+   [
+    "Iono's Kilowattrel|SVP 182",
+    "Iono's Kilowattrel|055/159",
+    "Noivern|128/159"
+   ],
+   [
+    "Lillie's Ribombee|SVP 183"
+   ],
+   [
+    "Hop's Snorlax|SVP 184"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Journey_Together_Build_%26_Battle_Box_(TCG)"
+ },
+ "625677": {
+  "decks": 2,
+  "groups": [
+   [
+    "Ethan's Typhlosion|034/182"
+   ],
+   [
+    "Misty's Gyarados|049/182"
+   ],
+   [
+    "Team Rocket's Mimikyu|087/182"
+   ],
+   [
+    "Team Rocket's Tyranitar|096/182"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Destined_Rivals_Build_%26_Battle_Box_(TCG)"
+ },
+ "644363": {
+  "groups": [
+   [
+    "Meganium|MEP 001",
+    "Meganium|010/132"
+   ],
+   [
+    "Alakazam|MEP 003",
+    "Xerneas|064/132"
+   ],
+   [
+    "Inteleon|MEP 002"
+   ],
+   [
+    "Lunatone|MEP 004",
+    "Hariyama|073/132"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Mega_Evolution_Build_%26_Battle_Box_(TCG)"
+ },
+ "662725": {
+  "groups": [
+   [
+    "Ceruledge|MEP 014",
+    "Moltres|014/094"
+   ],
+   [
+    "Flygon|MEP 016",
+    "Flygon|053/094"
+   ],
+   [
+    "Zacian|MEP 015",
+    "Zacian|045/094"
+   ],
+   [
+    "Toxtricity|MEP 017",
+    "Toxtricity|068/094"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Phantasmal_Flames_Build_%26_Battle_Box_(TCG)"
+ },
+ "672400": {
+  "groups": [
+   [
+    "Serperior|MEP 064",
+    "Serperior|006/088",
+    "Growing G Energy|086/088"
+   ],
+   [
+    "Tyrantrum|MEP 066",
+    "Tyrantrum|045/088",
+    "Rocky F Energy|087/088"
+   ],
+   [
+    "Barbaracle|MEP 065",
+    "Landorus|041/088",
+    "Rocky F Energy|087/088"
+   ],
+   [
+    "Doublade|MEP 067"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Perfect_Order_Build_%26_Battle_Box_(TCG)"
+ },
+ "684454": {
+  "groups": [
+   [
+    "Delphox|MEP 074",
+    "Delphox|013/086"
+   ],
+   [
+    "Crobat|MEP 076",
+    "Crobat|051/086"
+   ],
+   [
+    "Ampharos|MEP 075",
+    "Ampharos|029/086"
+   ],
+   [
+    "Goodra|MEP 077",
+    "Goodra|068/086"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Chaos_Rising_Build_%26_Battle_Box_(TCG)"
+ },
+ "692946": {
+  "groups": [
+   [
+    "Miraidon|MEP 082",
+    "Miraidon|028/084",
+    "Voltaic L Energy|084/084"
+   ],
+   [
+    "Dhelmise|MEP 084",
+    "Telepathic P Energy|088/088",
+    "Spiritomb|035/084"
+   ],
+   [
+    "Slowbro|MEP 083",
+    "Telepathic P Energy|088/088",
+    "Silvally|070/084"
+   ],
+   [
+    "Bastiodon|MEP 085",
+    "Magnetic M Energy|085/086",
+    "Bastiodon|062/084"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Pitch_Black_Build_%26_Battle_Box_(TCG)"
+ },
+ "712101": {
+  "groups": [
+   [
+    "Masquerain|MEP 111",
+    "Growing G Energy|086/088"
+   ],
+   [
+    "Enamorus|MEP 113"
+   ],
+   [
+    "Magmortar|MEP 112",
+    "Magmortar|021/103"
+   ],
+   [
+    "Kommo-o|MEP 114",
+    "Kommo-o|075/103"
+   ]
+  ],
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Delta_Reign_Build_%26_Battle_Box_(TCG)"
+ },
+ "98947": "one"
+}

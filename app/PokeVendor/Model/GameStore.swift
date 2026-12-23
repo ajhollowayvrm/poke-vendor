@@ -1276,7 +1276,7 @@ final class GameStore {
         let packIDs = newIDs
         var extras: [CardPrint] = []
         if let product = SetLibrary.product(item.productID) {
-            let promos = product.pickOnePromo ? Array(product.promos.shuffled().prefix(1)) : product.promos
+            let promos = product.drawPromos()
             for promo in promos {
                 var card = OwnedCard(print: promo.print, setSlug: item.setSlug, acquired: .now, paid: nil, ripID: ripID, acquiredDay: data.day)
                 if let order { card.status = .soldToViewer(orderID: order) }
@@ -1331,7 +1331,7 @@ final class GameStore {
                 data.sealed.append(pack)
             }
             if item.brokenFrom == nil, let product = SetLibrary.product(item.productID) {
-                let promos = product.pickOnePromo ? Array(product.promos.shuffled().prefix(1)) : product.promos
+                let promos = product.drawPromos()
                 for promo in promos {
                     var card = OwnedCard(print: promo.print, setSlug: item.setSlug, acquired: .now, paid: nil, ripID: ripID,
                                          acquiredDay: data.day)

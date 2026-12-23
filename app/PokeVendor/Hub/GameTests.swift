@@ -7654,7 +7654,7 @@ final class GameTests {
 
         // The Pokémon master set sizes (any card, IR or better, SIR or better), with and without promos.
         let sizes: [(name: String, dex: Int, any: Int, ir: Int, sir: Int, promos: Int)] = [
-            ("Umbreon", 197, 56, 4, 4, 9), ("Gengar", 94, 75, 5, 5, 10), ("Charizard", 6, 106, 16, 16, 26), ("Pikachu", 25, 183, 16, 15, 44),
+            ("Umbreon", 197, 56, 4, 4, 9), ("Gengar", 94, 75, 5, 5, 10), ("Charizard", 6, 106, 16, 16, 27), ("Pikachu", 25, 183, 16, 15, 44),
         ]
         for row in sizes {
             check(Pokedex.name(row.dex) == row.name, "dex \(row.dex) is not \(row.name)")
@@ -11217,6 +11217,27 @@ final class GameTests {
         check(packs.allSatisfy { GameStore.isInStore($0.status) && $0.isLoosePack }, "a pack from a box on the shelf left the shelf")
         check(store.data.raw.count - raw == box.promos.count || box.pickOnePromo, "the promo cards did not go to Raw")
         if let pack = packs.first { check(store.breakRefusal(pack) != nil, "a loose pack could break") }
+        // A product gives the promos that the real box holds, not each promo that it can hold.
+        let nums = { (id: String) in SetLibrary.product(id)?.drawPromos().map(\.num) ?? [] }
+        check(nums("704190") == ["MEP 107", "MEP 108"] && nums("704191") == ["MEP 109", "MEP 110"] && nums("738951").count == 4,
+              "a 30th Celebration UPC gives the wrong promos")
+        check(SetLibrary.product("704190")?.msrp == 179.99 && SetLibrary.product("738951")?.msrp == 359.98, "a 30th Celebration UPC has the wrong MSRP")
+        check(nums("98947").count == 1, "the Dragon Vault blister gives more than 1 promo")
+        for product in SetLibrary.catalog {
+            guard let draw = product.promoDraw else { continue }
+            let listed = Array(draw.groups.joined()) + (draw.extra ?? [])
+            check(draw.groups.allSatisfy { Set($0).count == $0.count } && listed.allSatisfy(product.promos.indices.contains)
+                  && (draw.decks != 2 || draw.groups.count > 1), "\(product.name) has a bad promo draw")
+            var seen: Set<String> = []
+            for _ in 0..<200 {
+                let got = product.drawPromos()
+                seen.formUnion(got.map(\.num))
+                if draw.boxes == nil {
+                    check(got.count < product.promos.count, "\(product.name) gave \(got.count) of \(product.promos.count) promos")
+                }
+            }
+            check(seen.count == Set(product.promos.map(\.num)).count, "\(product.name) cannot give each of its promos")
+        }
         // A one-pack blister with a promo breaks into its pack and its promo.
         if let blister = SetLibrary.catalog.first(where: { $0.kind == "Blister" && $0.packs == 1 && !$0.promos.isEmpty && !$0.pickOnePromo }),
            let one = store.addTestProduct(blister.id) {

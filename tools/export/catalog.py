@@ -31,6 +31,7 @@ APP_SETS = os.path.join(ROOT, "app", "PokeVendor", "Resources", "Sets")
 OUT = os.path.join(ROOT, "app", "PokeVendor", "Resources", "catalog.json")
 CONTENTS = os.path.join(ROOT, "tools", "ppt", "cache", "sealed_contents.json")
 OVERRIDES = os.path.join(ROOT, "tools", "ppt", "sealed_overrides.json")
+PROMO_DRAWS = os.path.join(HERE, "promo_draws.json")
 # PriceCharting prices for old sealed product with no TCGplayer price (tools/ppt/pricecharting_sealed.py).
 PRICECHARTING = os.path.join(ROOT, "tools", "ppt", "sealed_pricecharting.json")
 # Real sold prices for loose packs and booster boxes with no fresh price (tools/ppt/pricecharting_sales.py).
@@ -87,7 +88,8 @@ SPECIAL_SETS = {"151", "30th-celebration", "ascended-heroes", "black-bolt", "cel
 IN_PRINT_ERAS = {"scarlet-violet", "mega-evolution"}
 
 # Estimated MSRP. The first name match wins, so the longer names come first. Starting values for balancing.
-MSRP_BY_NAME = [("Super-Premium Collection", 119.99), ("Premium Figure Collection", 59.99), ("Premium Collection", 39.99),
+MSRP_BY_NAME = [("30th Celebration Ultra-Premium Collection Set", 359.98), ("30th Celebration Ultra-Premium Collection", 179.99),
+                ("Super-Premium Collection", 119.99), ("Premium Figure Collection", 59.99), ("Premium Collection", 39.99),
                 ("Binder Collection", 29.99), ("[Set of 3]", 44.97), ("[Set of 4]", 17.96), ("Surprise Box", 24.99)]
 MSRP_BY_KIND = {"Booster pack": 4.49, "Blister": 9.99, "Tin": 9.99, "Booster bundle": 26.94, "Elite Trainer Box": 54.99,
                 "Collection": 24.99, "Booster box": 161.64}
@@ -478,6 +480,20 @@ def base_name(name):
     return re.sub(r"\s*\(International Version\)|\s*\[[^\]]*\]", "", name).strip()
 
 
+def add_promo_draws(out):
+    """A product in promo_draws.json gives a random part of its promos. "one" is 1 random promo. A card is "name|num"."""
+    draws = json.load(open(PROMO_DRAWS))
+    for x in out:
+        d = draws.get(x["id"])
+        if d == "one":
+            x["pickOnePromo"] = True
+        elif d:
+            at = {f"{p['name']}|{p['num']}": i for i, p in enumerate(x["promos"])}
+            x["promoDraw"] = {"groups": [[at[c] for c in g] for g in d["groups"]],
+                              **({"extra": [at[c] for c in d["extra"]]} if "extra" in d else {}),
+                              **{k: d[k] for k in ("decks", "boxes") if k in d}}
+
+
 def main():
     sets = load_sets()
     prices = sealed_prices()
@@ -611,6 +627,7 @@ def main():
                 if all((p["name"], p["num"]) != (q["name"], q["num"]) for q in union):
                     union.append(p)
             x["promos"] = union
+    add_promo_draws(out)
     out.sort(key=lambda x: (x["mix"][0]["slug"] != HOME, x["kind"], x["name"]))
     # The box floor: a booster box with no fresh price gets the larger of its median sale of the last 12 months (from
     # MIN_BOX_SALES sales or more) and its packs at the loose-pack price. A sealed box is never worth less than its own packs. The loose pack is the first one

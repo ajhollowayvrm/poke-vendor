@@ -403,7 +403,14 @@ extension GameStore {
         var total = 0.0
         for slug in product.packSlugs { total += Self.expectedValue(ofPack: SetLibrary.set(slug)) }
         let promos = product.promos.map { $0.market ?? 0 }
-        if product.pickOnePromo, !promos.isEmpty {
+        if let draw = product.promoDraw {
+            let mean = { (values: [Double]) in values.isEmpty ? 0 : values.reduce(0, +) / Double(values.count) }
+            let random = Set(draw.groups.joined()).union(draw.extra ?? [])
+            let box = mean(draw.groups.map { $0.reduce(0) { $0 + promos[$1] } })
+                + (draw.decks == 2 ? mean(draw.groups.map { $0.dropFirst().reduce(0) { $0 + promos[$1] } }) : 0)
+                + mean((draw.extra ?? []).map { promos[$0] })
+            total += promos.indices.filter { !random.contains($0) }.reduce(0) { $0 + promos[$1] } + box * Double(draw.boxes ?? 1)
+        } else if product.pickOnePromo, !promos.isEmpty {
             total += promos.reduce(0, +) / Double(promos.count)
         } else {
             total += promos.reduce(0, +)
