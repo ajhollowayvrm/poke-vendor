@@ -153,7 +153,8 @@ extension GameStore {
     /// End Day: removes each aura that has no days left.
     func aurasEndDay() {
         guard !data.creator.auras.isEmpty else { return }
-        data.creator.auras.removeAll { $0.endDay <= data.day }
+        let today = data.day
+        data.creator.auras.removeAll { $0.endDay <= today }
     }
 }
 
