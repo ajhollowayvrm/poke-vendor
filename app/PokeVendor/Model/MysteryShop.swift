@@ -1,7 +1,8 @@
 import Foundation
 
 // Online mystery products (docs/81-mystery-shop.md). All seller names are made up.
-// Each line sells the units of a finite print run (Model/PackRun.swift). When a run sells out, the next run opens.
+// Each line sells the units of a finite print run (Model/PackRun.swift). Each run is a numbered edition. When an edition
+// closes, the next edition opens (Model/PackEditions.swift).
 
 /// One online mystery product.
 struct MysteryLine: Identifiable, Hashable {
@@ -42,6 +43,8 @@ struct MysteryLine: Identifiable, Hashable {
             }
         }
         var disclosure: Disclosure { self == .anything ? .none : .fullOdds }
+        /// Each run is a numbered edition (Model/PackEditions.swift). Nil: no editions.
+        var editions: EditionTerms? { .shop }
     }
 
     let id: String
@@ -110,19 +113,13 @@ extension GameStore {
     /// The open run of a line. Nil until `ensureShopRuns` opens it.
     func shopRun(_ line: MysteryLine) -> PackRun? { openPackRun(of: .shop(line.id)) }
 
-    /// Opens a run for each line that has no open run. The shop view and each purchase call it, so the day step does
-    /// not build the item pool.
+    /// Opens the next edition of each line that has no open run, and makes the item lists of a run that has none. The
+    /// shop view and each purchase call it. End Day opens the editions of the lines that the player bought from
+    /// (`editionsEndDay`).
     func ensureShopRuns() {
-        for line in MysteryLine.catalog where shopRun(line) == nil { openShopRun(line) }
-    }
-
-    @discardableResult
-    func openShopRun(_ line: MysteryLine) -> Result<PackRun, PackRunError> {
-        guard let tiers = line.kind.ladder.tiers(size: line.kind.runSize) else {
-            return .failure(.odds(.fractionalCount(size: line.kind.runSize, multiple: line.kind.ladder.multiple)))
+        for line in MysteryLine.catalog {
+            if let run = shopRun(line) { ensureEditionItems(run.id) } else { openEdition(.shop(line.id)) }
         }
-        return openPackRun(seller: .shop(line.id), title: line.name, price: line.price, tiers: tiers, size: line.kind.runSize,
-                           disclosure: line.kind.disclosure, limited: false, sellRate: line.kind.sellRate, pool: line.pool)
     }
 
     /// Buys one unit of the open run of a line. The contents are made now and saved at once.
@@ -135,7 +132,7 @@ extension GameStore {
                                  deliveryDays: line.deliveryDays, buyback: line.kind == .vault ? Balance.mysteryBuyback : nil,
                                  shipDays: line.kind == .vault ? Balance.mysteryShipDays : nil)
         let order = buyPackUnit(runID: run.id, terms: terms, extras: line.kind == .anything ? Self.anythingExtras : nil)
-        // The last unit of a run opens the next run.
+        // The last unit of an edition opens the next edition.
         ensureShopRuns()
         return order
     }

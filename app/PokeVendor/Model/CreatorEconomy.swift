@@ -18,6 +18,9 @@ struct CreatorEconomy: Codable {
     var runs: [PackRun] = []
     /// The units that the player bought and did not open yet.
     var orders: [PackOrder] = []
+    /// The numbered editions of each product with editions (Model/PackEditions.swift). The key is `PackSeller.key`.
+    /// A product with no entry is at Edition 1.
+    var editions: [String: EditionState] = [:]
     var playerPacks: [PlayerPack] = []
     var reviews: [PackReview] = []
     var promos: [PackPromo] = []
@@ -43,6 +46,7 @@ extension CreatorEconomy {
         auras = v(.auras, auras)
         runs = v(.runs, runs)
         orders = v(.orders, orders)
+        editions = v(.editions, editions)
         playerPacks = v(.playerPacks, playerPacks)
         reviews = v(.reviews, reviews)
         promos = v(.promos, promos)

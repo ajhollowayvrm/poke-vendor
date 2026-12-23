@@ -118,6 +118,9 @@ struct PackRun: Codable, Identifiable, Hashable {
     var realEV: Double?
     /// A player run with a false listing: the expected value that the listing implies, as a multiple of the price.
     var claimedEV: Double?
+    /// The edition of a product with numbered editions (Model/PackEditions.swift). Nil: a run from before the editions, or
+    /// a product with no editions.
+    var edition: PackEdition?
 
     var unsold: Int { max(0, size - sold) }
     var isSoldOut: Bool { sold >= size }
@@ -389,9 +392,20 @@ extension GameStore {
     /// is in the band (`OddsEngine.fill`). The pool finds the candidates by base price. The fill then makes each copy
     /// and adds the market values of today: a result is always in the band, and a candidate that moved out of the band
     /// is not used. Nil: the pool cannot fill the band today.
-    func fillPackUnit(low: Double, high: Double, pool filter: PoolFilter, rng: inout SplitMix64,
-                      source: String) -> (contents: MysteryContents, value: Double)? {
-        let pool = packPool(filter)
+    ///
+    /// `roster` is the item list of the tier in an edition (Model/PackEditions.swift). The fill uses it first. If no item
+    /// of the list is in the band today, the fill uses the full pool without the `retired` items.
+    func fillPackUnit(low: Double, high: Double, pool filter: PoolFilter, rng: inout SplitMix64, source: String,
+                      roster: [String]? = nil, retired: Set<String> = []) -> (contents: MysteryContents, value: Double)? {
+        if let roster, !roster.isEmpty {
+            let listed = PackPool(roster.compactMap { packItemEntry($0) })
+            if let made = fillPackUnit(low: low, high: high, from: listed, filter: filter, rng: &rng, source: source, retired: []) { return made }
+        }
+        return fillPackUnit(low: low, high: high, from: packPool(filter), filter: filter, rng: &rng, source: source, retired: retired)
+    }
+
+    private func fillPackUnit(low: Double, high: Double, from pool: PackPool, filter: PoolFilter, rng: inout SplitMix64,
+                              source: String, retired: Set<String>) -> (contents: MysteryContents, value: Double)? {
         guard !pool.entries.isEmpty else { return nil }
         let cap = filter.itemCap
         let prefer = min(cap, max(1, filter.preferItems ?? 1))
@@ -400,6 +414,7 @@ extension GameStore {
             var box = MysteryContents()
             var total = 0.0
             for i in picks {
+                if !retired.isEmpty, let key = packItemKey(pool.entries[i]), retired.contains(key) { return nil }
                 guard let item = packItem(pool.entries[i], floor: filter.minWear, source: source) else { return nil }
                 if let card = item.card { box.cards.append(card) }
                 if let sealed = item.sealed { box.sealed.append(sealed) }
@@ -458,14 +473,15 @@ extension GameStore {
     @discardableResult
     func openPackRun(seller: PackSeller, title: String, price: Double, tiers: [PackTier], size: Int,
                      disclosure: Disclosure, limited: Bool, sellRate: Double, pool: PoolFilter?,
-                     claimed: [PackTier]? = nil, seed: UInt64? = nil) -> Result<PackRun, PackRunError> {
+                     claimed: [PackTier]? = nil, seed: UInt64? = nil, edition: PackEdition? = nil) -> Result<PackRun, PackRunError> {
         guard price > 0 else { return .failure(.price) }
         if let error = OddsEngine.validate(tiers: tiers, size: size) { return .failure(.odds(error)) }
         if let pool, let gap = packPoolGap(tiers: tiers, price: price, pool: pool) { return .failure(.pool(tierID: gap.id)) }
-        let serial = (data.creator.runs.filter { $0.seller == seller }.map(\.serial).max() ?? 0) + 1
+        // A closed run leaves the save after 90 days, so the edition gives the number of a run with editions.
+        let serial = edition?.number ?? (data.creator.runs.filter { $0.seller == seller }.map(\.serial).max() ?? 0) + 1
         let run = PackRun(seller: seller, title: title, price: price, tiers: tiers, size: size,
                           seed: seed ?? packRunSeed(seller: seller, serial: serial), claimed: claimed, disclosure: disclosure,
-                          limited: limited, startDay: data.day, sellRate: sellRate, serial: serial, pool: pool)
+                          limited: limited, startDay: data.day, sellRate: sellRate, serial: serial, pool: pool, edition: edition)
         data.creator.runs.append(run)
         save()
         return .success(run)
@@ -539,6 +555,8 @@ extension GameStore {
 
     /// A run closed. The seller decides what comes next.
     private func packRunClosed(_ run: PackRun) {
+        // The result of an edition sets the next one (Model/PackEditions.swift).
+        editionClosed(run)
         switch run.seller {
         // An influencer plans the next drop (Model/InfluencerPacks.swift).
         case .influencer(let id): influencerRunClosed(run, influencerID: id)
@@ -579,7 +597,8 @@ extension GameStore {
         guard let pool = run.pool, draw.tierIndex < run.tiers.count else { return nil }
         let tier = run.tiers[draw.tierIndex]
         var rng = SplitMix64(seed: SplitMix64.mix(run.seed, UInt64(draw.index), 0xC0FFEE))
-        return fillPackUnit(low: tier.low * run.price, high: tier.high * run.price, pool: pool, rng: &rng, source: source)
+        return fillPackUnit(low: tier.low * run.price, high: tier.high * run.price, pool: pool, rng: &rng, source: source,
+                            roster: run.edition?.rosters?[tier.id], retired: run.edition == nil ? [] : Set(editionState(run.seller).retired))
     }
 
     /// The terms of a purchase by the player.
@@ -624,6 +643,7 @@ extension GameStore {
                               boughtDay: data.day, arrivalDay: data.day + terms.deliveryDays, value: made.value,
                               buyback: terms.buyback, shipDays: terms.shipDays, contents: made.contents)
         data.creator.orders.append(order)
+        noteEditionPurchase(run.seller)
         log("Ordered a \(run.title.lowercased()) from \(terms.sellerName) for \(money(run.price)).", cash: -run.price)
         saveNow()
         return order

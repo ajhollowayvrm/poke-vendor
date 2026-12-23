@@ -291,6 +291,7 @@
 		9E137F2DE0EED4CCFDA16759 /* sandstorm.json in Resources */ = {isa = PBXBuildFile; fileRef = FE24D22F379B1A8349AED4A6 /* sandstorm.json */; };
 		9E264DB7991475D250875154 /* crystal-guardians.json in Resources */ = {isa = PBXBuildFile; fileRef = 51D032B98E3876431FC5F38E /* crystal-guardians.json */; };
 		9E824A82E9C1FF4522554366 /* LiveAuctionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED658E8F1901724874EF697D /* LiveAuctionView.swift */; };
+		9ED992506124296B5CCD8020 /* PackEditions.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAC31BC1BB3591B75D6D853C /* PackEditions.swift */; };
 		9EE2772C976277CF112BA32C /* Pokedex.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2CEFE22EF3592D7865C7D88 /* Pokedex.swift */; };
 		9F7A7EEC92E897F9D8F97EC2 /* ResealedBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F1814D1AECBB8B1DC0276EA /* ResealedBanner.swift */; };
 		A03A2647A68562243044C49B /* secret-wonders.json in Resources */ = {isa = PBXBuildFile; fileRef = BCBC0A3F8F99FFC559E3BBC3 /* secret-wonders.json */; };
@@ -922,6 +923,7 @@
 		F9EC5CBDB247E18EBDF795F2 /* mysterious-treasures.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "mysterious-treasures.json"; sourceTree = "<group>"; };
 		FA2426C0050E11BB75D79A1E /* Losses.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Losses.swift; sourceTree = "<group>"; };
 		FA3B944E80B3991B91841F97 /* InboxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxView.swift; sourceTree = "<group>"; };
+		FAC31BC1BB3591B75D6D853C /* PackEditions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackEditions.swift; sourceTree = "<group>"; };
 		FAF0483A8B75F89A628B7214 /* neo-discovery.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "neo-discovery.json"; sourceTree = "<group>"; };
 		FAFC1AB6090289298D64A7E6 /* Condition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Condition.swift; sourceTree = "<group>"; };
 		FB0A1C3E798D49EF29AE1AC3 /* AuctionHouse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuctionHouse.swift; sourceTree = "<group>"; };
@@ -1286,6 +1288,7 @@
 				358CC15CDFF4392C2418EBCB /* Opportunities.swift */,
 				15D1F5A53A1CE37803DC7C50 /* PackBuilder.swift */,
 				BE4C110667D3A419AAF99F7C /* PackChannels.swift */,
+				FAC31BC1BB3591B75D6D853C /* PackEditions.swift */,
 				29666B46E0F524E81D932375 /* Packing.swift */,
 				C7423D1FD76532060929F793 /* PackRun.swift */,
 				E87E593144C4C39F7269A404 /* PackTrust.swift */,
@@ -1902,6 +1905,7 @@
 				554EE2F07709E7AF8E971509 /* PackBuilder.swift in Sources */,
 				9C06089AF0E1ADC0699A9E34 /* PackChannels.swift in Sources */,
 				EE1628C5FB91E13383944A4F /* PackDropViews.swift in Sources */,
+				9ED992506124296B5CCD8020 /* PackEditions.swift in Sources */,
 				0BB4CA7D68BE1368A8DE0F64 /* PackMarketingViews.swift in Sources */,
 				AE64B51120755088AAC663C6 /* PackOpenView.swift in Sources */,
 				44B10A90ECE4D6161FE58EB4 /* PackRun.swift in Sources */,
