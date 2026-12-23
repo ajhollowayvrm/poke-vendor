@@ -781,6 +781,14 @@ extension GameStore {
         return lines.filter { !$0.isEmpty }
     }
 
+    #if DEBUG
+    /// Verify mode: the callout night of the creator systems. It is `calloutsEndDay` without the shelf gouge and the
+    /// weekly rival roll, which belong to other systems and use the system generator.
+    func verifyCalloutNight() -> [String] {
+        exposeHiddenActs() + influencerCalloutsEndDay() + advanceCallouts() + sponsorCalloutEndDay()
+    }
+    #endif
+
     /// The first night rule: an act can come out on the night it is recorded. Every value is read into a local
     /// first. The loop changes only the local copy of the log (exclusivity rule).
     private func exposeHiddenActs() -> [String] {

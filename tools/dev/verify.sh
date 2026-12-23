@@ -38,20 +38,37 @@ live="$data/Library/Application Support/game.json"
 results=$data/Documents/verify-results.txt
 stamp() { [[ -f $live ]] && shasum "$live" | cut -d' ' -f1 || echo "no file"; }
 before=$(stamp)
-rm -f $results
+rm -f $results $data/Documents/verify-progress.txt
 
 run=$$-$started
-launched=$(xcrun simctl launch $SIM $ID -verify $run -verifyhooks $hooks "${only[@]}") || { echo "VERIFY: the launch failed"; exit 2; }
-pid=${launched##*: }
-echo "results file: $results"
-waited=0
-while [[ ! -f $results ]] && (( waited < TIMEOUT )) && kill -0 $pid 2>/dev/null; do
+# simctl puts the --stderr path inside the data folder of the simulator.
+errors=$HOME/Library/Developer/CoreSimulator/Devices/$SIM/data/tmp/pokevendor-verify.err
+args=(-verify $run -verifyhooks $hooks "${only[@]}")
+extra=()
+restarts=0
+while true; do
+  rm -f $errors
+  launched=$(xcrun simctl launch --stderr=/tmp/pokevendor-verify.err $SIM $ID "${args[@]}" "${extra[@]}") || { echo "VERIFY: the launch failed"; exit 2; }
+  pid=${launched##*: }
+  (( restarts )) || echo "results file: $results"
+  waited=0
+  while ! { [[ -f $results ]] && grep -qx END $results && [[ $(head -1 $results) == "VERIFY run=$run" ]]; } \
+      && (( waited < TIMEOUT )) && kill -0 $pid 2>/dev/null; do
+    sleep 1
+    (( waited++ ))
+  done
+  # The app can end right after the last write, so look one more time.
   sleep 1
-  (( waited++ ))
+  xcrun simctl terminate $SIM $ID 2>/dev/null
+  [[ -f $results ]] && grep -qx END $results && break
+  # A crash in a check: start again, and the app marks that check as FAIL.
+  [[ -f $results ]] && tail -1 $results | grep -q '^BEGIN ' && (( waited < TIMEOUT && restarts < 20 )) || break
+  # The lines of the crash report that name the fault and the game functions.
+  crash=$(grep -m1 -E 'Fatal|fatal' $errors | tr -d '\r')
+  frames=$(grep -oE 'GameStore\.[A-Za-z0-9_]+\(' $errors | grep -v -E '\.(data|influencerState|save)' | awk '!seen[$0]++' | head -3 | sed 's/($//' | paste -sd' ' -)
+  (( restarts++ ))
+  extra=(-verifyresume -verifycrash "${crash:-no fatal message} ${frames}")
 done
-# The app can end right after the write, so look one more time.
-sleep 1
-xcrun simctl terminate $SIM $ID 2>/dev/null
 after=$(stamp)
 
 if [[ ! -f $results ]]; then
