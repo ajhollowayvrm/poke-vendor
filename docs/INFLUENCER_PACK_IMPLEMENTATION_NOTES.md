@@ -3,12 +3,19 @@
 The plan is `docs/INFLUENCER_MYSTERY_PACK_PLAN.md`. This file records what each phase built, the files that changed,
 the APIs that later phases use, the results of the checks, each ambiguity with the choice, and each deferred item.
 
-## Rule that supersedes the plan: no tests
+## Rule that supersedes the plan: no verification in this build
 
-The owner superseded plan section 14 on 2026-12-23. The repo has no test target, no XCTest file, and no standalone
-test script. `tools/dev/oddstest.sh` and `tools/dev/oddstest/` do not exist and must not exist. A DEBUG launch
-argument verifies each system. `-oddssim` verifies the Odds Engine. Where the plan names `oddstest` as a phase check,
-the check is `-oddssim`. `Model/OddsEngine.swift` stays pure (Foundation only) anyway.
+The owner superseded the plan two times on 2026-12-23. The second rule replaces the first rule.
+
+1. First rule (replaced): no test target and no test script; a DEBUG `-oddssim` verifies the Odds Engine.
+2. Rule in force: **no verification in this build.** No tests, no sims, no test scripts, no new UIFixtures routes.
+   The checks of plan section 12 and all of plan section 14 are superseded. `-oddssim`, `-packsim`, `-collabsim`,
+   `-perksim`, `-dramasim`, `-scamsim`, `-worldsim`, `Hub/PackSim.swift`, `tools/dev/oddstest.sh` and
+   `tools/dev/oddstest/` do not exist and must not exist. The sims that were in the repo before this feature stay.
+   A phase is complete when it builds with 0 warnings and is committed. Guardrails come in a later prompt.
+
+Each phase section has a list "For a later guardrail". The list names each thing that nothing verified.
+`Model/OddsEngine.swift` stays pure (Foundation only), so a guardrail can compile it alone.
 
 ## Phase 0: save schema, state root, seeded generator
 
@@ -72,3 +79,133 @@ the check is `-oddssim`. `Model/OddsEngine.swift` stays pure (Foundation only) a
   types. To remove them is a separate cleanup with no effect on this feature.
 - `docs/82-feature-dependency-graph.*` still lists `FundingMigration.swift`. `tools/depgraph/build.py` writes these
   files. Run it one time at the end of the feature, after all new files exist.
+
+## Phase 1: Odds Engine, print runs, mystery shop on the engine
+
+### What phase 1 built
+
+- **`Model/OddsEngine.swift`** (pure, Foundation only): `SplitMix64`, `PackTier`, `PackLadder` with the three
+  standard ladders as data (`standard`, `steady`, `jackpot`), `PackDraw`, `OddsError`, and `enum OddsEngine`.
+- **`Model/PackRun.swift`**: the saved types `PackRun`, `PackOrder`, `PackSeller`, `Disclosure`, `PoolFilter`,
+  `PoolKind`, `ChasePull`, `MysteryContents`; the read types `GrailStatus`, `PackUnit`, `PackPool`; and the
+  `GameStore` functions that open a run, take a unit, make the contents, and sell a unit to the player.
+- **The mystery shop** (`Model/MysteryShop.swift`, `Buy/MysteryShopViews.swift`) sells units of rolling `PackRun`s.
+  `PullBand`, `MysteryOrder`, `MysteryPacker` and `GameData.mysteryOrders` are gone. The orders are in
+  `creator.orders`. The 11 lines keep their IDs, names and prices.
+- **`Buy/OddsSheet.swift`**: `OddsSheet(runID:showUnsoldEV:)`. All numbers come from the run.
+- `GameStore.endDay` calls `packRunsEndDay()` after `rivalsEndDay()`.
+
+### Files changed
+
+- New: `Model/PackRun.swift`, `Buy/OddsSheet.swift`.
+- Changed: `Model/OddsEngine.swift`, `Model/MysteryShop.swift`, `Buy/MysteryShopViews.swift`,
+  `Model/CreatorEconomy.swift` (the stubs of `PackRun` and `PackOrder` are removed), `Model/GameStore.swift`
+  (`packPoolCache`, no `mysteryOrders`, the End Day hook), `app/PokeVendor.xcodeproj/project.pbxproj`,
+  `docs/81-mystery-shop.md`.
+
+### How the engine works
+
+- **Order of sale.** `OddsEngine.order(size:seed:count:)` is a Fisher-Yates shuffle from the front with
+  `SplitMix64.below`. Entry k is the slot of the unit that sells at position k. The first k entries do not change when
+  `count` grows, so `seed` and `sold` fix each unit.
+- **Slots.** The slots of tier 0 come first, then the slots of tier 1, and so on. `PackDraw` has `index` (position of
+  the sale), `slot`, `tierIndex`, and `ordinal` (position in the tier).
+- **Validation.** `OddsEngine.validate(tiers:size:)` refuses no tiers, a size under 1, a tier count under 1, a bad
+  band, a duplicate tier ID, and counts that do not add up to the size. `validate(ladder:size:)` refuses a size that
+  gives a fractional count (250 units on the Standard ladder).
+- **Fill.** `OddsEngine.fill(low:high:values:rng:minItems:maxItems:attempts:)` selects one candidate in the band, or
+  combines candidates until the total is in the band. Nil means that the pool cannot fill the band.
+  `GameStore.fillPackUnit` uses it on a `PackPool`.
+- **Pool.** `PackPool` is an index of candidates by **base price** (raw print, print in 7 slab grades for a raw price
+  of $5 or more, sealed product, loose pack). The game builds it one time for each launch and each filter. The fill
+  makes each copy and adds the market values of today. It accepts a result only if the total is in the band.
+
+### API for later phases
+
+| Need | Call |
+|---|---|
+| Ladder tiers for a run size | `PackLadder.named(id)?.tiers(size:names:)` (nil if the size is not a multiple) |
+| A ladder with own bands | `PackLadder.Row(id:name:per:low:high:)` |
+| Open a run (influencer, vendor repack) | `store.openPackRun(seller:title:price:tiers:size:disclosure:limited:sellRate:pool:claimed:seed:)` returns `Result<PackRun, PackRunError>`. With a pool, it refuses a tier that the pool cannot fill. |
+| Open a player run | The same call with `seller: .player`, `pool: nil`, and `claimed:` if the listing is not honest. The caller makes the real units. `PlayerPack.units[draw.slot]` is the unit of a draw: put the units of tier 0 first, then tier 1. |
+| Sell one unit to the player | `store.buyPackUnit(runID:terms:extras:)` returns `PackOrder?`. `PackPurchase` has the seller name, the ledger category, the delivery days, the buyback share, and the ship days. |
+| NPC buys units | `store.npcBuyPack(runID:count:)` returns `[PackDraw]` in the order of sale. |
+| Take one unit without contents | `store.takePackUnit(runID:byPlayer:)` |
+| Daily NPC sales | `store.packRunsEndDay()` does it for each open run with `sellRate > 0` that is not paused. It uses `OddsEngine.npcSales(size:sellRate:hype:)`. |
+| Hype | `store.packHype(_ run)` returns 1 now. Phases 3, 5, 7 and 9 multiply their effects here. |
+| Close a run | `store.closePackRun(id)`. `packRunClosed(_:)` is the one place for a follow-on action of the seller. |
+| Odds | `run.shownTiers`, `OddsEngine.publishedOdds(tier, size:)`, `OddsEngine.oneIn(tier, size:)`, `run.liveOdds`, `run.remaining` |
+| EV | `run.ev` (real tiers), `run.shownEV` (listing), `run.evUnsold` |
+| Grail | `run.grail` gives `GrailStatus` (`remaining`, `pulls` with the day, `text`). `run.chase` has each sale of the top tier with `byPlayer`. |
+| Contents for a band | `store.fillPackUnit(low:high:pool:rng:source:)` and `store.makePackContents(run:draw:source:)` |
+| Runs of a seller | `store.openPackRun(of:)`, `store.packRuns(of:)`, `store.packRun(id)` |
+| The sheet | `OddsSheet(runID:)`; `showUnsoldEV: true` adds the EV of the unsold units (the perk of Priya) |
+
+The top tier is the last tier of the list. `PackRun` and `PackOrder` decode inside arrays: a new saved field must be
+Optional.
+
+### Ambiguities and choices
+
+- **Shop ladders.** The shop keeps its prices, names and bands (plan question 4). The old chances become exact counts:
+  Rip Vault and Sealed Crate 60/28/10/2 for each 100 units (`Balance.mysteryLadder`, EV 0.90). The Anything Box is
+  380/463/130/25/2 for each 1,000 units (`Balance.anythingLadder`, EV 0.91, disclosure `.none`).
+- **Run sizes and sell rates are new numbers**: 100 units (1,000 for the Anything Box); 6%, 4% and 3% for each day.
+- **Rolling.** The next run opens in `ensureShopRuns()`, which the shop view and `buyMystery` call. End Day does not
+  open runs, so End Day does not build the pool.
+- **The pool uses base prices; the exact check uses the market of today.** A pool at the market of today needs a
+  price factor for approximately 34,000 prints on each day, on the main thread. The band rule is not weaker: the
+  total of each unit is checked at the market of the draw day. The check at creation (`packPoolGap`) uses base prices.
+- **Contents and the relaunch.** The tier of a unit comes only from the seed and the position. The item selection
+  uses a generator from (run seed, position). The condition of a raw card still uses the system generator
+  (`Condition.packFresh`, `.played`), and the prices change each day. For these reasons the game makes the contents
+  at the purchase and writes the save at once (`saveNow`). A relaunch reads the saved contents and does not make them
+  again.
+- **A unit that the pool cannot fill today** is not sold to the player: no money moves and `sold` does not change.
+  NPC sales at End Day can take that unit.
+- **Anything Box extras.** Supplies (25%) and bulk (50%) are extras outside the tier value. The old box could be bulk
+  only. Now each box has items in its band. "Dud" is 0.05 to 0.3 of the price.
+- **`crate-vintage`** takes sealed products and loose packs of the vintage and older sets, combined if necessary.
+  **`crate-stack`** prefers 3 or more loose packs, 8 at most.
+- **Sell back** works for each order with a `buyback` share, and counts cards and sealed items. Only Rip Vault sets it.
+- **`store.mysteryOrders`** gives only the orders of the shop. `store.packOrders` gives all orders.
+- **Closed runs** stay 90 days (`Balance.packRunKeepDays`), longer if an order or a player pack uses the run.
+- **Schema.** `GameData.currentSchema` stays 2. A save of phase 0 has no runs and no orders.
+- **Live counts on a dishonest listing.** `OddsSheet` shows no live counts and no grail state if `claimed` is set.
+  Phase 6 must decide what such a listing shows.
+
+### Check result
+
+- Build: 0 warnings, `rc=0`. By the rule in force, nothing else was verified. No sim ran to its end.
+- A first version of `Hub/PackSim.swift` (`-oddssim`) existed for a short time. It was deleted before the commit, and
+  it is in no commit.
+
+### For a later guardrail (phase 0 and phase 1)
+
+1. An old save (no `schemaVersion`) shows the notice one time; the next launch shows no notice. (Phase 0 saw this one
+   time on the simulator, before the rule changed.)
+2. `SplitMix64(seed: 1)` gives `0x910A2DEC89025CC1` then `0xBEEB8DA1658EEC67` (the reference values of the algorithm).
+3. EV of the ladders: Standard 0.82, Steady 0.88, Jackpot 0.71 (±0.005); shop 0.90; Anything 0.91.
+4. A full draw of each ladder gives the exact count of each tier, and each slot one time.
+5. 100,000 draws agree with the published odds.
+6. The same seed gives the same order. A resume at `sold = k` gives the same units as the first session.
+7. Validation refuses 250 units on Standard, 500 on Jackpot, and counts that do not add up.
+8. `OddsEngine.fill`: each result is in the band, for one item and for a combination; a band outside the pool gives nil.
+9. `fillPackUnit`: each unit of each shop line and each tier has a market total in its band. Measure how often a fill
+   fails (base price index against the market of today), most of all for the grails of `vault-diamond`,
+   `crate-vintage` and `crate-stack`, and the Legend tier of `any-huge`.
+10. Each of the 11 shop lines opens a run (`packPoolGap` finds no gap). A line with a gap shows "This box is not
+    available today."
+11. Measure the time of the first `packPool` call (it reads each set file). Move it off the main thread if it is slow.
+12. `openPackRun` with a band that the pool cannot fill returns `.pool(tierID:)` and adds no run.
+13. Money: a purchase takes the price one time; a purchase that fails takes no money and no unit; the cost basis of
+    the items adds up to the price; a sell back pays 85% of market one time and removes the order; a kept unit goes
+    to the Inventory one time.
+14. A bought unit survives End Day and a save round trip (`creator.runs`, `creator.orders`, `sold`).
+15. `packRunsEndDay`: NPC sales are `round(size × sellRate × hype)`; a run closes at its last unit with all grails in
+    `chase`; the next shop run has `serial + 1` and a new seed.
+16. The shop screen, the opening screen, and `OddsSheet` on a small screen.
+
+### Deferred
+
+- `packRunClosed(_:)` has no action yet. Phase 3 (influencer relaunch) and phase 6 (player run) fill it.
+- `PackUnit` is declared and not used yet (plan section 3 names it). Phase 6 uses it or removes it.

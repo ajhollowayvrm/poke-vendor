@@ -10,26 +10,40 @@ The player buys mystery products at Buy > Online > Mystery boxes. All seller nam
 | Sealed Crate | $30, $150, $900 | Loose packs or one sealed product | 3 days, or 5 days for the $900 box |
 | The Anything Box | $20, $75, $300 | Raw cards, slabs, sealed product, packs, bulk, supplies | 3 days |
 
+## Print runs
+
+Each box is one unit of a finite print run (`PackRun`, `Model/PackRun.swift`). The Odds Engine (`Model/OddsEngine.swift`) makes the draws from the tier counts of the run, without replacement. The same tier data gives the odds in the shop, the Odds sheet, and the expected value.
+
+- A Rip Vault run and a Sealed Crate run have 100 units. An Anything Box run has 1,000 units.
+- Other buyers take units at End Day: 6% of a Rip Vault run, 4% of a Sealed Crate run, 3% of an Anything Box run.
+- When a run sells out, the next run of the line opens the next time the player opens the shop or buys.
+- The seed of the run and its sold count fix the tier of each unit. A relaunch cannot change a unit.
+
 ## Published odds (Rip Vault and Sealed Crate)
 
-| Pull | Chance | Value (multiple of the price) |
-|---|---|---|
-| Floor | 60% | 0.25 to 0.7 |
-| Solid | 28% | 0.7 to 1.2 |
-| Big hit | 10% | 1.2 to 3 |
-| Grail | 2% | 4 to 10 |
+The ladder is `Balance.mysteryLadder`. The counts are for one run of 100 units.
 
-The expected value is approximately 0.89 of the price. The game picks real items near the rolled value. In a measurement on 2026-12-23, 94% to 100% of pulls of each box were in their band (with a 15% tolerance).
+| Pull | Units | Chance | Value (multiple of the price) |
+|---|---|---|---|
+| Floor | 60 | 60% | 0.25 to 0.7 |
+| Solid | 28 | 28% | 0.7 to 1.2 |
+| Big hit | 10 | 10% | 1.2 to 3 |
+| Grail | 2 | 2% | 4 to 10 |
+
+The expected value is 0.90 of the price. The game selects only items whose market value is in the band of the tier. If no one item is in the band, the game combines items until the total is in the band. A line whose item pool cannot fill a tier does not open a run.
+
+The Odds button of a box opens the Odds sheet (`Buy/OddsSheet.swift`): the counts, the odds as 1:N, the bands in money, the expected value, the units sold, and the state of the grails.
 
 ## The Anything Box
 
-The shop shows no odds. The hidden bands are in `Balance.anythingBands`. A card or sealed item can be a fake, at the eBay rate.
+The shop shows no odds and no Odds button. The hidden ladder is `Balance.anythingLadder`. The tier value comes from the cards and the sealed items. Bulk and supplies are extra. A card or sealed item can be a fake, at the eBay rate.
 
 ## Rules
 
-- The game rolls the contents at purchase. A relaunch does not change them.
+- The game makes the contents at purchase and writes the save immediately. A relaunch does not change them.
 - Rip Vault pays 85% of the market value to buy a pull back. A kept card arrives in 3 days.
 - The price of a box is the cost basis of its cards and sealed product, split by market value. Bulk and supplies have no cost.
+- If the item pool cannot fill the next unit on a day, the shop does not sell the box on that day and takes no money.
 
 ## Screenshot aid
 

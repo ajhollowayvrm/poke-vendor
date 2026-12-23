@@ -201,15 +201,7 @@ struct AmbientState: Codable, Hashable {
     var inboxDays: [Int] = []
 }
 
-// MARK: - Pack runs and orders (phase 1 moves these to Model/PackRun.swift)
-
-struct PackRun: Codable, Identifiable, Hashable {
-    var id = UUID()
-}
-
-struct PackOrder: Codable, Identifiable, Hashable {
-    var id = UUID()
-}
+// MARK: - Player units
 
 /// The escrowed items of one unit of a player run: the IDs of owned cards and sealed items.
 struct UnitContents: Codable, Hashable {

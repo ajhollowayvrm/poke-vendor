@@ -4,7 +4,8 @@ import SwiftUI
 struct MysteryShopView: View {
     @Environment(GameStore.self) private var store
     @State private var confirm: MysteryLine?
-    @State private var opened: MysteryOrder?
+    @State private var opened: PackOrder?
+    @State private var odds: OddsTarget?
     @State private var message: String?
 
     var body: some View {
@@ -39,16 +40,19 @@ struct MysteryShopView: View {
             Text(line.kind == .vault ? "You see the pull now." : "It arrives in \(line.deliveryDays) days.")
         }
         .sheet(item: $opened) { MysteryOpenView(order: $0) }
-        // Screenshot aid (Hub/HubView+Debug.swift, `-route mystery`).
+        .sheet(item: $odds) { OddsSheet(runID: $0.id) }
         .task {
+            // Each line needs an open run. The first call of the day builds the item pool.
+            store.ensureShopRuns()
+            // Screenshot aid (Hub/HubView+Debug.swift, `-route mystery`).
             if ProcessInfo.processInfo.arguments.contains("-mysteryopen") { opened = store.mysteryOrders.first { $0.arrivalDay <= store.day } }
         }
     }
 
-    private func orderRow(_ order: MysteryOrder) -> some View {
+    private func orderRow(_ order: PackOrder) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(order.kind.seller) ·\u{00A0}\(order.name)").font(.subheadline)
+                Text("\(order.sellerName) ·\u{00A0}\(order.name)").font(.subheadline)
                 let days = order.arrivalDay - store.day
                 Text(days > 0 ? "Arrives in \(days) \(days == 1 ? "day" : "days")" : "Ready to open")
                     .font(.caption).foregroundStyle(days > 0 ? Theme.muted : Theme.green)
@@ -63,17 +67,20 @@ struct MysteryShopView: View {
     private func seller(_ kind: MysteryLine.Kind) -> some View {
         DetailBox(title: kind.seller) {
             Text(kind.blurb).font(.caption).foregroundStyle(Theme.muted)
-            if kind != .anything { oddsTable(kind) }
+            if kind.disclosure.showsOdds { oddsTable(kind) }
             ForEach(MysteryLine.catalog.filter { $0.kind == kind }) { line in
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(line.name).font(.subheadline.weight(.semibold))
-                        if kind != .anything {
-                            Text("Grail: \(money(line.price * 4)) to \(money(line.price * 10))")
+                        if kind.disclosure.showsOdds, let grail = kind.ladder.tiers(size: kind.runSize)?.last {
+                            Text("\(grail.name): \(money(line.price * grail.low)) to \(money(line.price * grail.high))")
                                 .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                         }
                     }
                     Spacer()
+                    if kind.disclosure.showsOdds, let run = store.shopRun(line) {
+                        Button("Odds") { odds = OddsTarget(id: run.id) }.font(.caption)
+                    }
                     Button(money(line.price)) { confirm = line }
                         .primaryButton()
                         .disabled(!store.canAffordBuy(line.price))
@@ -84,15 +91,19 @@ struct MysteryShopView: View {
 
     private func oddsTable(_ kind: MysteryLine.Kind) -> some View {
         VStack(spacing: 2) {
-            ForEach(PullBand.published, id: \.self) { band in
+            // The same tier data makes the draws (Model/OddsEngine.swift).
+            let size = kind.runSize
+            ForEach(kind.ladder.tiers(size: size) ?? []) { tier in
                 HStack {
-                    Text(band.name)
+                    Text(tier.name)
                     Spacer()
-                    Text("\(band.low.formatted())x to \(band.high.formatted())x the price").foregroundStyle(Theme.muted)
-                    Text("\(Int((band.chance * 100).rounded()))%").frame(width: 38, alignment: .trailing)
+                    Text("\(tier.low.formatted())x to \(tier.high.formatted())x the price").foregroundStyle(Theme.muted)
+                    Text("\(Int((OddsEngine.publishedOdds(tier, size: size) * 100).rounded()))%").frame(width: 38, alignment: .trailing)
                 }
                 .font(.caption.monospacedDigit())
             }
+            Text("Each run has \(size) units. The counts are exact. See Odds on a box for the run.")
+                .font(.caption).foregroundStyle(Theme.muted).frame(maxWidth: .infinity, alignment: .leading)
             if kind == .vault {
                 Text("Buyback: \(Int(Balance.mysteryBuyback * 100))% of market. Kept cards ship in \(Balance.mysteryShipDays) days.")
                     .font(.caption).foregroundStyle(Theme.muted).frame(maxWidth: .infinity, alignment: .leading)
@@ -102,7 +113,7 @@ struct MysteryShopView: View {
 
     private func buy(_ line: MysteryLine) {
         guard let order = store.buyMystery(line) else {
-            message = "You cannot pay for this box."
+            message = store.canAffordBuy(line.price) ? "This box is not available today." : "You cannot pay for this box."
             return
         }
         message = line.kind == .vault ? nil : "Ordered. It arrives in \(line.deliveryDays) days."
@@ -110,11 +121,16 @@ struct MysteryShopView: View {
     }
 }
 
+/// The run whose Odds sheet is open.
+struct OddsTarget: Identifiable, Hashable {
+    let id: UUID
+}
+
 /// Opening a box: each item shows in turn, the best one last.
 struct MysteryOpenView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(GameStore.self) private var store
-    let order: MysteryOrder
+    let order: PackOrder
     @State private var shown = 0
 
     private struct Row: Identifiable {
@@ -142,7 +158,7 @@ struct MysteryOpenView: View {
         let rows = self.rows
         let done = shown >= rows.count
         VStack(spacing: 12) {
-            Text("\(order.kind.seller) ·\u{00A0}\(order.name)").font(.title3.bold()).padding(.top, 28)
+            Text("\(order.sellerName) ·\u{00A0}\(order.name)").font(.title3.bold()).padding(.top, 28)
             Text("You paid \(money(order.price)).").font(.subheadline).foregroundStyle(Theme.muted)
             ScrollView {
                 VStack(spacing: 12) {
@@ -167,7 +183,7 @@ struct MysteryOpenView: View {
                     }
                     if done {
                         let total = rows.reduce(0) { $0 + $1.value }
-                        if let band = order.band { Text(band).font(.title2.bold()).foregroundStyle(Theme.cyan) }
+                        if let band = order.tierName { Text(band).font(.title2.bold()).foregroundStyle(Theme.cyan) }
                         Text("Total about \(money(total))").font(.title3.monospacedDigit().weight(.semibold))
                             .foregroundStyle(total >= order.price ? Theme.green : Theme.orange)
                     }
@@ -178,7 +194,7 @@ struct MysteryOpenView: View {
             VStack(spacing: 8) {
                 if !done {
                     Button { shown = rows.count } label: { Text("Skip").frame(maxWidth: .infinity) }.primaryButton()
-                } else if order.kind == .vault {
+                } else if order.buyback != nil {
                     Button { store.keepMystery(order.id); dismiss() } label: { Text("Keep and ship").frame(maxWidth: .infinity) }
                         .primaryButton()
                     Button { store.sellBackMystery(order.id); dismiss() } label: {

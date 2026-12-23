@@ -184,8 +184,6 @@ struct GameData: Codable {
     var retail = RetailState()
     /// The gray market plug (Model/Plug.swift).
     var plug = PlugState()
-    /// Online mystery orders that are not opened yet (Model/MysteryShop.swift).
-    var mysteryOrders: [MysteryOrder] = []
     /// Rip & Ship orders, bans, and strikes (Model/RipShip.swift).
     var ripShip = RipShipState()
     /// The hidden log of shady acts, and the callouts (Model/Callouts.swift).
@@ -261,7 +259,6 @@ extension GameData {
         schemaVersion = v(.schemaVersion, schemaVersion)
         creator = v(.creator, creator)
         day = v(.day, day)
-        mysteryOrders = v(.mysteryOrders, mysteryOrders)
         hour = v(.hour, hour)
         cash = v(.cash, cash)
         businessCash = v(.businessCash, businessCash)
@@ -448,6 +445,8 @@ final class GameStore {
     @ObservationIgnored private var memo: [String: (key: [Int], value: Double)] = [:]
     /// The binder cards by set and by Pokémon, until `data` or the prices change (Model/MasterSets.swift, `binderIndex`).
     @ObservationIgnored var binderIndexCache: BinderIndex?
+    /// The item pools of the pack runs, at the base prices (Model/PackRun.swift, `packPool`).
+    @ObservationIgnored var packPoolCache: [PoolFilter: PackPool] = [:]
 
     /// The topic of the day (Model/MarketCalls.swift), by seed and day.
     @ObservationIgnored var morningTalkCache: (key: String, talk: MorningTalk?)?
@@ -1992,6 +1991,7 @@ final class GameStore {
         data.fleaVisits.removeAll { $0 < fleaKeep }
         lines += calloutsEndDay()
         lines += rivalsEndDay()
+        lines += packRunsEndDay()
         let boostDay = data.day
         data.priceBoosts = data.priceBoosts.filter { $0.value >= boostDay }
         syncMarket()
