@@ -26,8 +26,9 @@ struct EditionTerms: Hashable, Sendable {
     /// A limited run of an influencer. The pace is the time in which a drop must sell (`Balance.dropFlopDays`).
     static let limitedDrop = EditionTerms(window: nil, paceDays: Balance.dropFlopDays, gapDays: Balance.editionDays, priceDrifts: true)
 
-    /// A repack of the show vendors. A closed edition is final, and the tables have no such repack until the next one.
-    static let repack = EditionTerms(window: Balance.editionDays, paceDays: Balance.editionDays, gapDays: Balance.editionDays, priceDrifts: true)
+    /// A repack of the show vendors. A closed edition is final, and the next edition can be at the next show. Only a
+    /// limited run waits (`limitedDrop`).
+    static let repack = EditionTerms(window: Balance.editionDays, paceDays: Balance.editionDays, gapDays: 0, priceDrifts: true)
 
     /// The terms of the product of a seller. Nil: the product has no editions.
     static func of(_ seller: PackSeller) -> EditionTerms? {

@@ -1649,7 +1649,7 @@ each step was the build: `warnings: 0` and `rc=0`.
 
 | Constant | Value |
 |---|---|
-| Edition window (shop, repacks) and wait (influencers, repacks) | 364 days |
+| Edition window (shop, repacks) and wait (limited influencer runs only) | 364 days |
 | Pace days | 364 for the shop and the repacks, 21 for a limited influencer run (`dropFlopDays`) |
 | Chase items, hit items for each other tier | 6, 40 |
 | Retired items | Chase: 1 or 2, and each item whose value left the band. Other tiers: 10% to 25% |
@@ -1666,7 +1666,7 @@ each step was the build: `warnings: 0` and `rc=0`.
 | Topic | The prompt | The code | Choice |
 |---|---|---|---|
 | Player editions | Limited player runs have 364-day numbered editions | Only the limited influencer runs had this rule | The shared system replaces the influencer rule. The player runs do not change. |
-| Shop runs | They may never sell out | Other buyers empty a run in about 17 days (Rip Vault), 25 days (Sealed Crate), or 34 days (Anything Box) | The run sizes and the sell rates stay. Thus a shop edition is short, and the 364-day window is only a limit. |
+| Shop runs | They may never sell out | Other buyers empty a run in about 17 days (Rip Vault), 25 days (Sealed Crate), or 34 days (Anything Box) | The run sizes and the sell rates stay. Thus a shop edition is short, and the 364-day window is only a limit. AJ confirmed this on 2026-12-23. |
 | The wait | 364 days after the close | 364 days after the start | After the close. |
 | Repacks | Only with a persistent identity | One saved run for each tier, shared by all show vendors | Covered. The edition belongs to the tier, not to one vendor. No local store has its own repack. |
 | Repack sales | Results drive the drift | Only the player bought, so each edition would flop | Other buyers now take units. |
@@ -1675,7 +1675,7 @@ each step was the build: `warnings: 0` and `rc=0`.
 
 | Topic | Choice |
 |---|---|
-| The wait of a repack | Rule 1 applies: only the shop has the exception. After an edition closes, the tables have no such repack for 364 days. `EditionTerms.repack.gapDays` holds this value. |
+| The wait of a repack | None. AJ decided this on 2026-12-23. `EditionTerms.repack.gapDays` is 0, and the next edition is at the next show. |
 | The window of a repack | 364 days, the same as the shop. Without it, a slow edition never closes. |
 | A close with 40% or more sold | The price moves as after a normal sell-out. |
 | The price step | A whole dollar in the range, then a half dollar. The $5 steps of a deal are too large for a 5% change. |
@@ -1693,7 +1693,7 @@ each step was the build: `warnings: 0` and `rc=0`.
 147. Each new edition has 1 or more new chase items, or it names the tier in `dryTiers`.
 148. An edition opens for each result, also when the pool has no replacement.
 149. The price of a shop box never changes.
-150. A limited run and a repack never open before 364 days after the close.
+150. A limited run never opens before 364 days after the close. A repack edition that sells out at a show opens its next edition after that visit.
 151. The stack keys do not read `packOrigin`.
 152. A week has 3 Inbox messages of the ambient loop and the editions at most.
 

@@ -566,7 +566,7 @@ extension GameStore {
         // An influencer plans the next drop (Model/InfluencerPacks.swift).
         case .influencer(let id): influencerRunClosed(run, influencerID: id)
         // The shop is a rolling seller: `ensureShopRuns` opens the next run when the player looks at the shop
-        // (Model/MysteryShop.swift). A repack line opens its next edition after the wait (Model/PackEditions.swift).
+        // (Model/MysteryShop.swift). A repack line opens its next edition at the next show (Model/PackEditions.swift).
         case .shop, .vendor: break
         // The unsold items of a player run go back to the player (Model/PlayerPacks.swift).
         case .player: playerRunClosed(run)

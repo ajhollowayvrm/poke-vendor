@@ -661,7 +661,7 @@ extension GameStore {
     /// The repack that the show vendors sell now, with its edition and its price. Nil: no edition is on sale.
     func repackOnSale(_ pack: MysteryPack) -> MysteryPack? {
         if let run = repackRun(pack) { return MysteryPack(tier: pack.tier, price: run.price, edition: run.editionNumber) }
-        // The wait between two editions takes the repack off the tables. A pool that cannot fill an edition does not.
+        // A wait (`gapDays`, now 0) takes the repack off the tables. A pool that cannot fill an edition does not.
         if let day = editionOpenDay(.vendor(pack.lineKey)), data.day < day { return nil }
         return pack
     }

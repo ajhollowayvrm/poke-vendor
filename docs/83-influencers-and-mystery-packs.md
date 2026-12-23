@@ -60,7 +60,13 @@ implementation. To give editions to a product, set its `EditionTerms`. The runs 
 |---|---|---|---|
 | Each box of the online mystery shop | At a sell-out, or after 364 days | On the close | Never changes |
 | A limited influencer run (Attic Archive, Vault Gala, Private Reserve) | At a sell-out, a flop, or a retirement | 364 days after the close, or later | Drifts |
-| Each show repack (modern, vintage, slab) | At a sell-out, or after 364 days | 364 days after the close, or later | Drifts |
+| Each show repack (modern, vintage, slab) | At a sell-out, or after 364 days | On the close. The tables have it at the next show | Drifts |
+
+AJ made two decisions about the time between editions on 2026-12-23:
+
+1. **Shop editions turn over fast, and this is correct.** Other buyers empty a run in about 17 to 34 days, and the next
+   edition opens on the close. The sell rates and the run sizes do not change.
+2. **A repack has no wait** (`EditionTerms.repack.gapDays` is 0). The wait of 364 days applies only to the limited runs.
 
 - **The item lists.** Each tier above the base tier has a saved list: 6 items for the top tier (the chase board) and 40
   for each other tier. A unit takes its items from the list of its tier. If no item of the list is in the value band
@@ -80,8 +86,8 @@ implementation. To give editions to a product, set its `EditionTerms`. The runs 
   raise the price. The shop and the show vendors have no trust value, so they are neutral.
 - A product has 3 steps of each kind at most. A step cannot lift the expected value above 0.97 of the price.
 - **The time of an edition** is 364 days for the shop and the repacks, and 21 days for an influencer.
-- **Show repacks** have other buyers: 0.35 to 3.25 units each day. Between two editions, a single takes the place of
-  the repack on the table. A sponsor pack then uses the old open, with no edition.
+- **Show repacks** have other buyers: 0.35 to 3.25 units each day. When the player buys the last unit at a show, the
+  repack leaves the tables of that visit.
 - **Provenance.** Each card and each sealed item keeps `packOrigin`. The item detail shows "Pulled from Rip Vault
   Bronze pack, Edition 1". Stacks do not change. Filler, bulk, and supplies have no origin.
 - **News.** A new edition of a product that the player bought before gives one item: an Inbox message (one each 7 days

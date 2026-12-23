@@ -3257,7 +3257,8 @@ final class ShowSession {
         store.matchmakingHint(goods: item.goods, from: vendor.contactID)
         // A repack stays on the table while its edition is open. Everything else leaves the table.
         if case .mystery(let pack) = item.goods {
-            if store.openPackRun(of: .vendor(pack.lineKey)) == nil, store.repackOnSale(pack) == nil {
+            // The next edition comes to the next visit, with its own price. This visit does not open it.
+            if pack.edition != nil, store.openPackRun(of: .vendor(pack.lineKey)) == nil {
                 for t in vendors.indices {
                     vendors[t].items.removeAll { if case .mystery(let other) = $0.goods { return other.tier == pack.tier }; return false }
                 }
