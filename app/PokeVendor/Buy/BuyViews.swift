@@ -29,6 +29,7 @@ struct BuyView: View {
                             channelRow(title: s.title, detail: status(s)) { nav.path.append(.store(s)) }
                         }
                         channelRow(title: "Big-store sites", detail: sitesDetail) { nav.path.append(.chainSites) }
+                        channelRow(title: "Mystery boxes", detail: mysteryDetail) { nav.path.append(.mysteryShop) }
                         channelRow(title: "Supplies", detail: store.suppliesSummary) { nav.path.append(.supplies) }
                         channelRow(title: "Auctions", detail: store.auctionSummary) { nav.path.append(.auctions) }
                         // Locked channels do not show (docs/12, Distributor / wholesale; Case splits).
@@ -78,6 +79,12 @@ struct BuyView: View {
         }
         .buttonStyle(.plain)
         .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+    }
+
+    private var mysteryDetail: String {
+        let ready = store.mysteryReadyCount, waiting = store.mysteryOrders.count - ready
+        if ready > 0 { return "\(ready) ready to open" }
+        return waiting > 0 ? "\(waiting) on the way" : "Rip Vault, Sealed Crate, The Anything Box"
     }
 
     /// The live state of the Walmart drawing and the Target.com drop.

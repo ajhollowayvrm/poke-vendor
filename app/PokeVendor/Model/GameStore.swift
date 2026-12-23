@@ -178,6 +178,8 @@ struct GameData: Codable {
     var retail = RetailState()
     /// The gray market plug (Model/Plug.swift).
     var plug = PlugState()
+    /// Online mystery orders that are not opened yet (Model/MysteryShop.swift).
+    var mysteryOrders: [MysteryOrder] = []
     /// Rip & Ship orders, bans, and strikes (Model/RipShip.swift).
     var ripShip = RipShipState()
     /// The hidden log of shady acts, and the callouts (Model/Callouts.swift).
@@ -251,6 +253,7 @@ extension GameData {
             (try? c.decodeIfPresent(T.self, forKey: key)) ?? fallback
         }
         day = v(.day, day)
+        mysteryOrders = v(.mysteryOrders, mysteryOrders)
         hour = v(.hour, hour)
         cash = v(.cash, cash)
         businessCash = v(.businessCash, businessCash)

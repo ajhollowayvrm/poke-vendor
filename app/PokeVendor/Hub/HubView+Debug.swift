@@ -233,6 +233,13 @@ extension HubView {
         if let i = args.firstIndex(of: "-route"), i + 1 < args.count {
             switch args[i + 1] {
             case "wallet": nav.path = [.wallet]
+            // The mystery shop with a ready rip and two boxes on the way. `-mysteryopen` opens the rip.
+            case "mystery":
+                store.addTestCash(2_000)
+                for id in ["any-huge", "crate-box", "vault-gold"] {
+                    if let line = MysteryLine.catalog.first(where: { $0.id == id }) { store.buyMystery(line) }
+                }
+                nav.path = [.buy, .mysteryShop]
             // A raw card's detail, with a social account, so the Flex post and Sale post tiles show.
             case "cardtiles":
                 if !store.hasAccount { store.createAccount("ajrips") }

@@ -34,6 +34,7 @@ enum AppRoute: Hashable {
     case upgrades
     case wholesale
     case chainSites
+    case mysteryShop
     case caseSplits
     case cardStore
     case supplies
@@ -357,6 +358,7 @@ private func destination(_ route: AppRoute) -> some View {
         case .upgrades: UpgradesView()
         case .wholesale: WholesaleView()
         case .chainSites: ChainSitesView()
+        case .mysteryShop: MysteryShopView()
         case .caseSplits: CaseSplitsView()
         case .cardStore: CardStoreView()
         case .supplies: SuppliesView()

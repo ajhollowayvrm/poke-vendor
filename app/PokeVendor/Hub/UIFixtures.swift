@@ -649,6 +649,7 @@ enum UIFixtures {
         case "caseSplits": store.testSplitInvite(); return [.buy, .caseSplits]
         case "cardStore": return [.cardStore]
         case "supplies": return [.buy, .supplies]
+        case "mystery": return [.buy, .mysteryShop]
         case "loans": return [.wallet, .loans]
         case "market": return [.market]
         case "goals": return [.goals]
