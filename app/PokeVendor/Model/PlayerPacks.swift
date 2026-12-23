@@ -149,6 +149,10 @@ extension Balance {
     static let packAppealSlope = 3.0
     static let packAppealCenter = 0.75
     static let packAppealRange = 0.02...2.0
+    /// The real mean value of a unit, as a multiple of the price, changes the demand. At `packFairRatio` or more, it
+    /// changes nothing. Below it, buyers hear that the pack gives too little. At `packDeadRatio` or less, nobody buys.
+    static let packDeadRatio = 0.1
+    static let packFairRatio = 0.5
     static let packConvertTrustBase = 0.3
     static func packDisclosureFactor(_ d: Disclosure) -> Double {
         switch d {
@@ -910,15 +914,20 @@ extension GameStore {
         run.disclosure == .none ? Balance.packSeenHiddenBase + Balance.packSeenHiddenTrust * trust / 100 : run.shownEV
     }
 
-    static func packAppeal(seen: Double) -> Double {
-        min(Balance.packAppealRange.upperBound,
-            max(Balance.packAppealRange.lowerBound, exp(Balance.packAppealSlope * (seen - Balance.packAppealCenter))))
+    /// `seen`: what a shopper thinks a unit is worth, and `real`: what a unit of the run is worth, each as a multiple
+    /// of the price. The listing can change `seen`. It cannot change `real`, so a pack that is far too expensive for its
+    /// contents does not sell, with no regard to the listing.
+    static func packAppeal(seen: Double, real: Double) -> Double {
+        let curve = min(Balance.packAppealRange.upperBound,
+                        max(Balance.packAppealRange.lowerBound, exp(Balance.packAppealSlope * (seen - Balance.packAppealCenter))))
+        let worth = (real - Balance.packDeadRatio) / (Balance.packFairRatio - Balance.packDeadRatio)
+        return curve * min(1, max(0, worth))
     }
 
     /// The share of the shoppers of a channel that buy a unit.
     func packConvert(_ pack: PlayerPack, run: PackRun, channel: PackChannel) -> Double {
         let trust = packTrust
-        var convert = channel.spec.base * Self.packAppeal(seen: packSeen(run, trust: trust))
+        var convert = channel.spec.base * Self.packAppeal(seen: packSeen(run, trust: trust), real: run.ev)
             * (Balance.packConvertTrustBase + trust / 100) * Balance.packDisclosureFactor(run.disclosure) * packHype(run)
         // Perk 15 (Celeste, `PerkID.wealthyBuyers`).
         if pack.price >= Balance.perkWealthyPrice, perkActive(.wealthyBuyers) { convert *= Balance.perkWealthyFactor }
@@ -1100,7 +1109,7 @@ extension GameStore {
 
     /// Anti-exploit item 3: the buyers of the whole run get the money back, the channels keep the fees, the run
     /// closes, and the platform bans the packs of the player. The items of the sold units do not come back.
-    private func refundWholeRun(_ packID: UUID) -> String? {
+    private func refundWholeRun(_ packID: UUID, why: String? = nil) -> String? {
         guard var pack = playerPack(packID), !pack.refunded else { return nil }
         pack.refunded = true
         var total = 0.0
@@ -1116,7 +1125,7 @@ extension GameStore {
         record.problems.append(data.day)
         data.sellerRecords[SellerPlatform.ebay.rawValue] = record
         data.social.authenticity = max(0, data.social.authenticity - Balance.packAuthRefund)
-        let line = "Too many buyers of \(pack.name) gave 1 star. All buyers got their money back (\(money(total))). The fees stay with the channels, and the platform banned your packs for \(Balance.packBanDays) days."
+        let line = "\(why ?? "Too many buyers of \(pack.name) gave 1 star.") All buyers got their money back (\(money(total))). The fees stay with the channels, and the platform banned your packs for \(Balance.packBanDays) days."
         log(line)
         return line
     }
@@ -1190,6 +1199,41 @@ extension GameStore {
         data.creator.playerPacks[p] = pack
         log(back > 0 ? "\(pack.name) closed. \(back) unsold \(back == 1 ? "item is" : "items are") back in your inventory."
             : "\(pack.name) sold out.")
+        resolveClosedRun(pack.id, early: run.sold < run.size)
+    }
+
+    /// A run closed. The buyers of the sold units get the platform rule now, with no minimum number of reviews, so a
+    /// close before `packBadRunMinReviews` reviews does not keep the money of a bad run. The rule reads the value that
+    /// each buyer got, not the stars, so premium packaging does not change it. Unsold units have no consequence.
+    ///
+    /// `early`: the run closed with unsold units. A false listing comes out then, and each buyer who got less than
+    /// the price gets the money back. A run that sold out keeps the daily roll of the lie (`packLieRolls`).
+    private func resolveClosedRun(_ packID: UUID, early: Bool) {
+        guard var pack = playerPack(packID), !pack.refunded else { return }
+        let paid = pack.sales.filter { $0.paid > 0 }
+        guard !paid.isEmpty else { return }
+        let today = data.day
+        if early, pack.lies.contains(where: { $0.discoveredDay == nil }), paid.contains(where: { $0.got < $0.paid }) {
+            for l in pack.lies.indices where pack.lies[l].discoveredDay == nil {
+                pack.lies[l].discoveredDay = today
+                data.creator.packSeller.discoveredLies.append(today)
+                data.social.authenticity = max(0, data.social.authenticity - Balance.packAuthLie)
+                exposeHiddenAct(pack.lies[l].actID, inDays: 0)
+            }
+            removeOddsSeal()
+            for s in pack.sales.indices where pack.sales[s].paid > 0 && pack.sales[s].got < pack.sales[s].paid { refund(&pack, sale: s) }
+            updatePack(packID) { $0 = pack }
+            log("You closed \(pack.name) early, and the listing was not true. Each buyer who got less than the price has the money back.")
+        }
+        // A 1-star value, before the packaging bonus (`packStarLimits`).
+        let badShare = Balance.packStarLimits[0].below
+        func isBad(_ sale: PackSale) -> Bool { sale.got < sale.paid * badShare }
+        guard Double(paid.filter(isBad).count) / Double(paid.count) > Balance.packBadRunShare else { return }
+        _ = refundWholeRun(packID, why: "Most buyers of \(pack.name) got almost nothing.")
+        // A booth sale with premium packaging got no refund at the table. It gets one now.
+        guard var done = playerPack(packID) else { return }
+        for s in done.sales.indices where done.sales[s].channel == .booth && isBad(done.sales[s]) { refund(&done, sale: s) }
+        updatePack(packID) { $0 = done }
     }
 
     /// The multiplier of the sales of a player run: the post of the player, and the promotions (phase 7).
