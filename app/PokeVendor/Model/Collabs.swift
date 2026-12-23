@@ -82,7 +82,7 @@ extension Balance {
 
 /// The one reason that an influencer gives for a no (plan section 5).
 enum CollabRejection: String, CaseIterable, Sendable {
-    case audienceMismatch, followingSmall, trustLow, relationshipLow, exclusive, cooldown, rival, openCallout, busy
+    case audienceMismatch, followingSmall, trustLow, relationshipLow, exclusive, cooldown, rival, openCallout, busy, badPack
 
     var text: String {
         switch self {
@@ -94,6 +94,7 @@ enum CollabRejection: String, CaseIterable, Sendable {
         case .cooldown: "It is too soon after the last collab."
         case .rival: "You worked with their rival."
         case .openCallout: "You have an open callout with too much heat."
+        case .badPack: "Your pack gives the buyers too little. They will not promote it."
         case .busy: "They are busy this week."
         }
     }
@@ -188,7 +189,8 @@ extension GameStore {
     /// What a pitch costs: the flat fee that the player pays at once, and the revenue share.
     func collabQuote(_ pitch: CollabPitch) -> (fee: Double, share: Double) {
         guard pitch.path == .payment else { return (0, 0) }
-        let full = collabFee(pitch.influencerID)
+        // A pack promotion costs a share of the collab fee (Model/PackChannels.swift).
+        let full = collabFee(pitch.influencerID) * (pitch.format == .packPromo ? Balance.packPromoFeeShare : 1)
         guard pitch.split, full > 0 else { return (full, 0) }
         let split = collabSplit(pitch.influencerID)
         return (((full * split.feePart) / 5).rounded() * 5, split.share)
@@ -338,6 +340,7 @@ extension GameStore {
         let invited = collabInvite == id
         if !invited, influencerUnderContract(id) { return .exclusive }
         if workedWithRival(of: id) { return .rival }
+        if pitch.format == .packPromo, packPromoRefused(id) { return .badPack }
         switch pitch.path {
         case .favor:
             break
@@ -631,7 +634,12 @@ extension GameStore {
             data.creator.collabs[i].scandalDay = today + 1 + rng.below(Balance.collabScandalDays)
         }
         // The aura of the collab (Model/Auras.swift).
-        startCollabAura(data.creator.collabs[i], offScript: risk == .offScript)
+        if deal.format == .packPromo {
+            // A pack promotion sends viewers to the run and gives the promotion aura (Model/PackChannels.swift).
+            startPackPromo(influencerID: id)
+        } else {
+            startCollabAura(data.creator.collabs[i], offScript: risk == .offScript)
+        }
         log("Collab with \(name): +\(result.followers.formatted()) followers, \(result.reputation >= 0 ? "+" : "")\(result.reputation) reputation.\(risk.map { " " + $0.text } ?? "")",
             cash: (bookDirect ? direct : 0) - result.share)
         saveNow()

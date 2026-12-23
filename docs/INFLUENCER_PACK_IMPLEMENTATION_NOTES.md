@@ -723,3 +723,100 @@ Changed: `Model/PackRun.swift`, `Model/Influencers.swift`, `Model/CreatorEconomy
 
 - Social, booth, and store channels, and the marketing: phase 7 (`Model/PackChannels.swift`).
 - Bulk cards as base units: bulk has no item IDs.
+
+## Phase 7: social, booth and store channels, marketing, show repacks on the engine, perks 4, 9, 20
+
+### Built
+
+- `Balance.packChannelsOpen` has all four channels. The publish sheet shows each channel with its lock.
+- Social campaign: needs an account and 1,000 followers. The shoppers are `followers × 0.02` each day, for 5 days from
+  the publish. A 1-star or 2-star social sale costs followers at End Day (`Balance.packSocialBadLoss`).
+- Convention booth: a booked `CardShow` of `ShowSize.regional`. `ShowSession.nextVisitor` calls
+  `boothPackVisit(at:)` before each visitor. The sale is cash with no fee. At most 40 units of a pack at one show.
+  The buyer opens the pack at the table. A 1-star buyer gets the money back. Two 1-star opens stop the sales of that
+  pack, and the venue bans all packs for the rest of that show and for the next large show.
+- Own storefront: needs a store with the loose-pack display. The shoppers are a share of `expectedCustomers`, and
+  the loyalty lifts that share. Fee 3%, business account. Each store sale moves the loyalty by its stars. At most 3
+  store sales each day become local reviews (`counterReview`).
+- Own post: `postPack` spends 1 hour, makes a `.forSale` post, and sets the hype × 1.3 for 3 days.
+- Paid promotion: `collabQuote` gives 0.6 × the collab fee for `.packPromo`. `collabAnswer` returns the new
+  `CollabRejection.badPack` when the influencer has trust 70 or more and the newest open run has a ratio below 0.5.
+  `finishCollab` calls `startPackPromo`: a `.promo` aura and a `PackPromo` with reach
+  `followers × 0.01 × overlap`, as extra online shoppers over 7 days.
+- Free pack for a video: `giftPackForVideo` takes a real unit through `sellPackUnit(gift: true)`. A unit at 80% of
+  the price or more gives a good video (half of the promotion reach, hype × 1.1, relationship +4). A unit below 45%
+  gives a bad video: the hype falls with the reach, and the player loses followers, authenticity and relationship.
+  Perk 23 multiplies these losses by 0.7.
+- Show repacks: `openRepack` takes a unit from a `PackRun` with `PackSeller.vendor`. The show floor and the sponsor
+  packs use it. `VendorFloor.open` stays as the fallback.
+- Perk 4 in `expectedCustomers`, perk 9 in `makeBuyer` (shows only), perk 20 in `packMarketingEndDay` (each 7 days).
+- `PackMarketingBox` in the run view: post, gift, active promotions, campaign days, booth state.
+
+### Files changed
+
+- New: `Inventory/PackMarketingViews.swift`.
+- `Model/PackChannels.swift` (the phase 6 stubs became real code), `Model/PlayerPacks.swift`,
+  `Model/CreatorEconomy.swift`, `Model/Collabs.swift`, `Model/Vendors.swift`, `Model/Shows.swift`,
+  `Model/Sponsors.swift`, `Model/CardStore.swift`, `Model/Perks.swift`, `Inventory/PackStudioViews.swift`,
+  `app/PokeVendor.xcodeproj/project.pbxproj`.
+
+### APIs for the later phases
+
+- Phase 8 callouts: `packStats(_:).ratio` and `data.creator.reviews` for `badPacks`; `pack.lies` and
+  `packSeller.discoveredLies` for `misleadingOdds`; `pack.price` against `packStats(_:).ev` for `priceGouging`.
+- `packSeller.boothBanned`, `boothBanShow`, `boothBanNext`: the venue ban.
+- `packPromos(_:)`, `packPromoReach(_:)`, `packPromoTarget`, `packPromoRefused(_:)`, `startPackPromo(influencerID:)`.
+- `packGiftCandidates(_:)`, `giftPackForVideo(_:to:) -> PackGiftResult?`, `packPostLock(_:)`, `postPack(_:)`.
+- `boothPacks(at:)`, `boothPackVisit(at:)`, `refundPackSale(_:index:)`.
+- `repackRun(_:)`, `openRepack(_:)`, `MysteryPack.lineKey`, `MysteryPack.pool`.
+- The Inez seal (`.verifiedOdds`) has no code in this phase.
+
+### Ambiguities and the choice made
+
+- The plan asks for a pack fixture in the store. The store has the loose-pack display (`StoreFixture.packDisplay`).
+  The store channel uses that fixture. No new fixture case.
+- "Show turnout" as the booth reach: each visitor interval has one sale roll for each pack,
+  `packConvert × 8 passers × channel demand`, at most 0.9. This roll uses the system random source, because a show
+  session is live. The slot that the buyer gets still comes from the run seed.
+- The booth ban is for all packs of the player, not for one pack. It ends when a large show after the next starts.
+- A paid promotion and a gift video go to one run. The promotion goes to the newest open run.
+- "A bad draw gives a bad video, weighted by their Reach": the hype falls by 0.1 for each 10,000 viewers (floor 0.5)
+  for 5 days, and the player loses 2% of the viewers as followers.
+- One influencer gets one gift for one run.
+- Repacks: one run for each repack tier, not for each vendor, with 500 units and sell rate 0. The ladder is "steady"
+  if the pool can fill it, else "standard". The run shows tiers only. A shady sponsor takes two units and keeps the
+  better unit, as before.
+- Perk 20: "+0.01 each week" is 1 point on the loyalty scale of 0 to 100.
+- The platform ban of 28 days stops the online listing only. The social, booth and store channels have their own
+  rules (followers, venue ban, fixture).
+
+### Check result
+
+Build: 0 warnings, `rc=0`. By the rule in force, nothing else was verified.
+
+### For a later guardrail (phase 7)
+
+75. A junk run loses money on the social channel, the store channel and the booth. The booth case: two sales, two
+    refunds, the items are gone, the ban is set.
+76. The booth ban covers the rest of the show and all of the next large show, then ends.
+77. A booth refund for a cash sale books one `.refund` ledger row and does not touch a held payment of another channel.
+78. A pack sells at most 40 units at one show. `boothSold` and `boothAngry` reset at a new show.
+79. The item balance holds after gifts: a gifted unit counts in `itemsSold` and has the state `.gifted`.
+80. A gift gives no money, no review, and no `soldBy` count. `packMarketingEndDay` ignores it (`paid == 0`).
+81. The social campaign stops after 5 days and when the followers fall below 1,000.
+82. A relaunch at a show does not give a second repack unit for one payment: `openRepack` and
+    `buyMysteryAtShow` run in one call, then the save.
+83. Each repack tier opens a run. If the pool gap check fails for both ladders, the old open is used on each
+    purchase. Check which path each of the three tiers takes.
+84. The repack hit has the right kind: raw for modern and vintage, a slab for the slab box.
+85. `collabQuote` for `.packPromo` with a split, and the refusal `badPack` at trust 70 with a ratio below 0.5.
+86. A `.packPromo` collab starts a `.promo` aura and not a collab aura. A promotion ends on `endDay`.
+87. Perk 4 lifts `expectedCustomers` by 8%. Perk 9 applies only at a show. Perk 20 adds 1 loyalty point each 7 days.
+88. Perk 23 lowers the follower loss, the authenticity loss and the hype loss of a bad video by 30%.
+89. The booth line replaces `ShowSession.note`. Check that it does not hide a more important note.
+
+### Deferred
+
+- A pack stack as a drawn object on the table: the booth shows its sales as the table note and in the log.
+- A separate screen to choose the run of a paid promotion: the newest open run gets it.
+- The callouts `badPacks`, `misleadingOdds`, `priceGouging` and the Inez seal: phase 8.

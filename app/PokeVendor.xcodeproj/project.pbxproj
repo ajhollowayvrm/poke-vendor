@@ -31,6 +31,7 @@
 		0B64F9CA51E7C74EBA58A377 /* gym-challenge-1st-edition.json in Resources */ = {isa = PBXBuildFile; fileRef = AB1C957636EDC5EFEE0853E3 /* gym-challenge-1st-edition.json */; };
 		0B6CE3F969776442C748F954 /* StoreGrowthViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 062B034B3D8890FD6A19F10F /* StoreGrowthViews.swift */; };
 		0B7E0EEA6676DBEB650884CE /* CounterScenes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC864EB8D13CB02A17582033 /* CounterScenes.swift */; };
+		0BB4CA7D68BE1368A8DE0F64 /* PackMarketingViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 835F896E1F6A4966566B5BC0 /* PackMarketingViews.swift */; };
 		0C4343AE15D1C4DD4B064E5F /* dragon.json in Resources */ = {isa = PBXBuildFile; fileRef = 0F522C90FE86AD311AB076F5 /* dragon.json */; };
 		0C82F670681D63A54F1B9426 /* Travel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2FEE93EA960D45592596386 /* Travel.swift */; };
 		0CFAD014F3343BA39A16ABE0 /* SaleProblems.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCC08691AB0384D342F8CF4F /* SaleProblems.swift */; };
@@ -700,6 +701,7 @@
 		7FF6E2CD1F4B368D29E4A58A /* ancient-origins.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "ancient-origins.json"; sourceTree = "<group>"; };
 		820C299F6D8FD690239ED0CC /* SocialViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialViews.swift; sourceTree = "<group>"; };
 		8331C960F48E73F49D7795EA /* flashfire.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = flashfire.json; sourceTree = "<group>"; };
+		835F896E1F6A4966566B5BC0 /* PackMarketingViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackMarketingViews.swift; sourceTree = "<group>"; };
 		841E089FF0AE88998077693F /* ShowTableStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowTableStage.swift; sourceTree = "<group>"; };
 		8512BA8F17AEC4183B414F02 /* Bills.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bills.swift; sourceTree = "<group>"; };
 		857F4F4DEEC4862AB44F347B /* StashPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StashPanel.swift; sourceTree = "<group>"; };
@@ -968,6 +970,7 @@
 				1609B9EA9F5FFAD79CFC36D8 /* LookInsideSheet.swift */,
 				B72E7ED00CEBD5A19D48ED6C /* MoveViews.swift */,
 				F885E2CD1858D928F56B9E78 /* OfferLotViews.swift */,
+				835F896E1F6A4966566B5BC0 /* PackMarketingViews.swift */,
 				A1C27DCB7D462585E3CA6381 /* PackStudioViews.swift */,
 				F6356C6271719463D2CD56AF /* PokemonBinderViews.swift */,
 				C826F74D1DBB83036AA53DDC /* PriceChangeViews.swift */,
@@ -1880,6 +1883,7 @@
 				554EE2F07709E7AF8E971509 /* PackBuilder.swift in Sources */,
 				9C06089AF0E1ADC0699A9E34 /* PackChannels.swift in Sources */,
 				EE1628C5FB91E13383944A4F /* PackDropViews.swift in Sources */,
+				0BB4CA7D68BE1368A8DE0F64 /* PackMarketingViews.swift in Sources */,
 				AE64B51120755088AAC663C6 /* PackOpenView.swift in Sources */,
 				44B10A90ECE4D6161FE58EB4 /* PackRun.swift in Sources */,
 				ACAB278242C10DAF4F3035E3 /* PackStudioViews.swift in Sources */,

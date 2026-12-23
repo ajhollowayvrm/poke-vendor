@@ -449,10 +449,10 @@ extension GameStore {
               !onCamera || activeDeal?.id == p.offerID else { return nil }
         let sponsor = Sponsor.id(p.sponsorID)
         let pack = p.pack
-        var result = VendorFloor.open(pack)
+        var result = openRepack(pack)
         // A shady company sends a creator better packs than it sells.
         if sponsor?.character == .shady {
-            let second = VendorFloor.open(pack)
+            let second = openRepack(pack)
             if second.hit.market > result.hit.market { result = second }
         }
         var hit = result.hit

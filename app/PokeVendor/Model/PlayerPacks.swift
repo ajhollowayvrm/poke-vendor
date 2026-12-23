@@ -125,7 +125,7 @@ extension Balance {
     /// The runs that the player can have on sale at the same time.
     static let packMaxOpenRuns = 3
     /// The channels that the player can select.
-    static let packChannelsOpen: [PackChannel] = [.online]
+    static let packChannelsOpen: [PackChannel] = [.online, .social, .booth, .store]
     /// The first tiers of a run: the share of the units of each tier above the base tier, lowest first.
     static let packTierShares: [(id: String, name: String, share: Double)] = [
         ("hit", "Hit", 0.20), ("big", "Big hit", 0.08), ("chase", "Chase", 0.02),
@@ -843,6 +843,13 @@ extension GameStore {
         }
     }
 
+    /// Gives the buyer of one sale the money back (a booth buyer with a bad pack). The items do not come back.
+    func refundPackSale(_ packID: UUID, index: Int) {
+        guard var pack = playerPack(packID), let s = pack.sales.firstIndex(where: { $0.index == index }) else { return }
+        refund(&pack, sale: s)
+        updatePack(packID) { $0 = pack }
+    }
+
     /// Books the money of a sale. A channel that is not the booth pays through a held payment of the day.
     private func bookSale(_ pack: inout PlayerPack, channel: PackChannel, cash: Bool) {
         let spec = channel.spec
@@ -922,7 +929,7 @@ extension GameStore {
     func packShoppers(_ pack: PlayerPack, run: PackRun, channel: PackChannel) -> Double {
         var shoppers: Double
         switch channel {
-        case .online: shoppers = Balance.packShopperBase + packRating * Balance.packShopperPerStar
+        case .online: shoppers = Balance.packShopperBase + packRating * Balance.packShopperPerStar + (pack.runID.map { packPromoShoppers($0) } ?? 0)
         case .social, .booth, .store: shoppers = packOtherShoppers(pack, channel: channel)
         }
         if run.disclosure == .none { shoppers = min(shoppers, Balance.packTrialPool) }

@@ -20,6 +20,12 @@ extension Balance {
     static let perkViralFactor = 2.0
     /// Perk 2 (Ripley): the multiplier of the views of a pack opening video.
     static let perkPackViews = 1.25
+    /// Perk 4 (Orrin): the multiplier of the store customers.
+    static let perkVintageBuyers = 1.08
+    /// Perk 9 (Bramble): the multiplier of the weight of families at a show.
+    static let perkFamilyTraffic = 1.15
+    /// Perk 20 (Hattie): the loyalty that the store gains each week, on the scale of 0 to 100.
+    static let perkStoreLoyalty = 1.0
     /// Perk 6 (Juno): the multiplier of a grading fee.
     static let perkGradingFee = 0.9
     /// Perk 7 (Sterling): the added open market calls.

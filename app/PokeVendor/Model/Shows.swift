@@ -1830,6 +1830,8 @@ final class ShowSession {
         let waited = held.remove(first) != nil
         minute = max(minute, first)
         refillFloor()
+        // The pack stack of the player at a large show (Model/PackChannels.swift).
+        if let show, let line = store.boothPackVisit(at: show) { note = line }
         visitor = makeVisitor(nonBuyer: waited)
         if visitor == nil { nextVisitor() } else { store.save() }
     }
@@ -1979,7 +1981,8 @@ final class ShowSession {
     private func makeBuyer(regular: String? = nil) -> Visitor? {
         let crowd = venue.crowd
         // The family axis of the auras changes the share of kids with a parent (Model/Auras.swift).
-        let family = store.auraMultiplier(.family)
+        // Perk 9 (Bramble, `PerkID.familyTraffic`): more families at a show.
+        let family = store.auraMultiplier(.family) * (venue.isShow && store.perkActive(.familyTraffic) ? Balance.perkFamilyTraffic : 1)
         var type = Self.weighted(venue.weights.map { ($0.0, $0.0 == .kid ? $0.1 * family : $0.1) }) ?? .collector
         if let packs = makePackBuyer(type) { return packs }
         let budget = crowd.spendCap.map { $0 * (venue.spendFactor ?? 1) * Double.random(in: Balance.budgetRange) }
@@ -3278,7 +3281,7 @@ final class ShowSession {
             justBought = store.buySealedAtShow(product, price: price, vendor: seller, at: venue.name, fake: fake, known: known,
                                                credit: credit, contentsKey: caseUnits == nil ? contentsKey : nil, caseUnits: caseUnits)
         case .mystery(let pack):
-            let contents = VendorFloor.open(pack)
+            let contents = store.openRepack(pack)
             store.buyMysteryAtShow(pack, hit: contents.hit, filler: contents.filler, fillerSlug: contents.fillerSlug,
                                    price: price, vendor: seller, at: venue.name)
             reveal = MysteryReveal(pack: pack, price: price, filler: contents.filler, hit: contents.hit)

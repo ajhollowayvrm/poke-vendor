@@ -748,6 +748,8 @@ extension GameStore {
         mean *= 1 + Balance.storeReputationStep * Double(reputationTier)
         if hasAccount { mean *= 1 + Balance.storeFollowerStep * Double(followerTier) }
         if s.has(.sign) { mean *= Balance.signTrafficBonus }
+        // Perk 4 (Orrin, `PerkID.vintageBuyers`): vintage buyers visit the store.
+        if perkActive(.vintageBuyers) { mean *= Balance.perkVintageBuyers }
         // The store showcase draws people in (Model/Showcase.swift).
         mean *= 1 + storeShowcaseDraw
         mean *= PriceCycle.seasonTraffic(day: day)

@@ -39,7 +39,7 @@ struct PlayerPackArt: View {
     }
 }
 
-private func packLine(_ title: String, _ value: String, color: Color = Theme.text) -> some View {
+func packLine(_ title: String, _ value: String, color: Color = Theme.text) -> some View {
     HStack(alignment: .firstTextBaseline) {
         Text(title).foregroundStyle(Theme.muted)
         Spacer()
@@ -48,7 +48,7 @@ private func packLine(_ title: String, _ value: String, color: Color = Theme.tex
     .font(.subheadline)
 }
 
-private func packPercent(_ value: Double) -> String { "\(Int((value * 100).rounded()))%" }
+func packPercent(_ value: Double) -> String { "\(Int((value * 100).rounded()))%" }
 
 // MARK: Studio
 
@@ -605,6 +605,7 @@ struct PackRunBody: View {
                 liveOdds(pack, run)
                 money(pack)
                 reviews(pack, run)
+                if !run.closed { PackMarketingBox(packID: packID) }
                 if !run.closed { actions(pack, run) }
             }
             .sheet(item: $odds) { OddsSheet(runID: $0.id) }

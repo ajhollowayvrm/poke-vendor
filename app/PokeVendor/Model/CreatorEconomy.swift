@@ -326,6 +326,8 @@ struct PackSellerState: Codable, Hashable {
     var boothBanned = false
     /// The show that used up the ban.
     var boothBanShow: UUID?
+    /// The next large show, where the ban applies. Nil until that show starts.
+    var boothBanNext: UUID?
     /// The sums of all reviews that left `creator.reviews`, so the score keeps them.
     var oldReviews = 0
     var oldStars = 0
@@ -350,6 +352,8 @@ struct PackPromo: Codable, Identifiable, Hashable {
     let endDay: Int
     /// The multiplier of `hype` while the promotion runs.
     var hype = 1.0
+    /// The extra shoppers of the online listing, in total for the days of the promotion.
+    var reach: Double?
 }
 
 /// The weight of the posts and the sales of one day, for each audience segment. The key is the raw value of the segment.

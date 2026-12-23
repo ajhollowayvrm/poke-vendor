@@ -602,3 +602,68 @@ extension Condition {
         return c
     }
 }
+
+// MARK: - Repacks on the Odds Engine
+
+extension Balance {
+    /// The units of one repack run of the show vendors.
+    static let repackRunSize = 500
+    /// The ladders of a repack run (`PackLadder.named`). The first ladder that the pool can fill is used.
+    static let repackLadders = ["steady", "standard"]
+    /// The filler cards of a raw repack.
+    static let repackFiller = 4
+}
+
+extension MysteryPack {
+    /// The key of the repack line. One line for each tier: the show vendors sell from the same run.
+    var lineKey: String {
+        switch tier {
+        case .modern: "repack-modern"
+        case .vintage: "repack-vintage"
+        case .slab: "repack-slab"
+        }
+    }
+
+    /// The items that the hit of this repack comes from.
+    var pool: PoolFilter {
+        switch tier {
+        case .modern: PoolFilter(sets: Balance.modernSets, kinds: [.raw], preferItems: 1, maxItems: 1)
+        case .vintage: PoolFilter(sets: Balance.vintageSets, kinds: [.raw], preferItems: 1, maxItems: 1)
+        case .slab: PoolFilter(sets: Balance.modernSets + Balance.vintageSets, kinds: [.slab], preferItems: 1, maxItems: 1)
+        }
+    }
+}
+
+@MainActor
+extension GameStore {
+    /// The open run of a repack line (Model/PackRun.swift). Nil: the pool cannot fill a ladder at this price.
+    func repackRun(_ pack: MysteryPack) -> PackRun? {
+        let seller = PackSeller.vendor(pack.lineKey)
+        if let run = openPackRun(of: seller), run.price == pack.price { return run }
+        for id in Balance.repackLadders {
+            guard let tiers = PackLadder.named(id)?.tiers(size: Balance.repackRunSize) else { continue }
+            // Only the player buys from this run: the sell rate is 0.
+            if case .success(let run) = openPackRun(seller: seller, title: pack.name, price: pack.price, tiers: tiers,
+                                                    size: Balance.repackRunSize, disclosure: .tiers, limited: false,
+                                                    sellRate: 0, pool: pack.pool) { return run }
+        }
+        return nil
+    }
+
+    /// What is inside a repack of a show vendor or of a sponsor: the filler first, the hit last. The tier of the unit
+    /// comes from the run of the repack line, so the Odds Engine sets the value. The unit is taken from the run at
+    /// once. If the engine cannot make the unit, the old open (`VendorFloor.open`) makes it.
+    func openRepack(_ pack: MysteryPack) -> (filler: [CardPrint], fillerSlug: String, hit: OwnedCard) {
+        guard let run = repackRun(pack), let draw = takePackUnit(runID: run.id, byPlayer: true),
+              let made = makePackContents(run: run, draw: draw, source: pack.name),
+              var hit = made.contents.cards.max(by: { $0.market < $1.market }) else { return VendorFloor.open(pack) }
+        hit.paid = pack.price
+        guard pack.tier != .slab else { return ([], "", hit) }
+        var rng = SplitMix64(seed: SplitMix64.mix(run.seed, UInt64(draw.index), 0xF111E2))
+        let sets = pack.tier == .vintage ? ["base-set"] : Balance.modernSets
+        let slug = sets.isEmpty ? hit.setSlug : sets[rng.below(sets.count)]
+        let commons = SetLibrary.set(slug).prints.filter { ["Common", "Uncommon"].contains($0.rarity) }
+        let filler = commons.isEmpty ? [] : (0..<Balance.repackFiller).map { _ in commons[rng.below(commons.count)] }
+        return (filler, slug, hit)
+    }
+}
