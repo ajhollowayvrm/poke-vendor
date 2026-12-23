@@ -350,16 +350,20 @@ extension GameStore {
         }
     }
 
-    /// The daily step of the influencers. It runs after `rivalsEndDay`. Phase 9 adds the ambient loop here
-    /// (Model/InfluencerAmbient.swift): posts, heat, scandals, and the weekly steps.
+    /// The daily step of the influencers. It runs after `rivalsEndDay`. The ambient loop
+    /// (Model/InfluencerAmbient.swift) gives the posts, the heat, the scandals, and the weekly steps.
     func influencersEndDay() -> [String] {
         influencerRelationshipsEndDay()
         // The collabs: a missed deal, and a scandal after a collab (Model/Collabs.swift). Then the old favors.
         var lines = collabsEndDay()
         influencerFavorsEndDay()
         aurasEndDay()
-        // The pack drops: pause, flop, and the start of a run (Model/InfluencerPacks.swift).
-        lines += dropsEndDay()
+        // The ambient loop. The drop step (pause, flop, and the start of a run, Model/InfluencerPacks.swift) runs
+        // after it, so a scandal of this night pauses the run on the same night.
+        var events: [AmbientEvent] = []
+        ambientEndDay(&events)
+        lines += dropsEndDay(&events)
+        lines += publishAmbient(events)
         return lines
     }
 

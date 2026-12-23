@@ -202,7 +202,9 @@ extension GameStore {
     func collabBenefit(_ id: String) -> Double {
         let state = influencerState(id)
         let size = min(1, Double(data.social.followers) / Double(max(1, state.followers)) * 10)
-        return audienceOverlap(id) * 1.5 + size + (data.social.authenticity - 0.5)
+        // The opening "Collab window": a rival of this influencer had a flop (Model/InfluencerAmbient.swift).
+        let window = opening(.rivalFlop, id) != nil ? Balance.openingRivalFlopBenefit : 0
+        return audienceOverlap(id) * 1.5 + size + (data.social.authenticity - 0.5) + window
     }
 
     func collabFavorNeed(_ id: String) -> Int { Balance.collabFavorNeed[influencerTier(id)] ?? 1 }

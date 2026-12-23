@@ -56,6 +56,8 @@ struct LiveAuctionView: View {
     private func setup(_ auction: LiveAuction) -> some View {
         ScrollView {
             VStack(spacing: 14) {
+                // The creators who appear at the auction today (Model/InfluencerAmbient.swift).
+                AppearanceBox(spot: "auction")
                 DetailBox(title: "Tonight") {
                     Text("\(auction.lots.count) lots come up, one by one. Bid against the room, and stop when it gets too dear.").font(.subheadline)
                     Text(auction.lots.prefix(6).map(\.title).joined(separator: ", ") + (auction.lots.count > 6 ? ", and more." : "."))

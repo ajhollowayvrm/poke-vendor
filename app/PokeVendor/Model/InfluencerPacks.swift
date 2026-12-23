@@ -160,7 +160,7 @@ extension GameStore {
     /// The daily step of the drops. It runs before `packRunsEndDay`, which makes the NPC sales.
     /// A scandal pauses the run. A retired influencer closes the run. A flop closes the run. A drop starts when no run
     /// is open and the day of the next drop is here. Phase 9 adds the trust change of a sell-out and of a flop.
-    func dropsEndDay() -> [String] {
+    func dropsEndDay(_ events: inout [AmbientEvent]) -> [String] {
         var lines: [String] = []
         let today = data.day
         for person in Influencer.catalog {
@@ -176,6 +176,8 @@ extension GameStore {
                 }
                 if !pause, today - run.startDay >= Balance.dropFlopDays, Double(run.sold) < Double(run.size) * Balance.dropFlopShare {
                     closePackRun(run.id)
+                    // The trust change, the news line, and the collab window (Model/InfluencerAmbient.swift).
+                    ambientFlop(person, run: run, events: &events)
                     if state.followed { lines.append("\(person.name) ended the \(run.title) run early. It did not sell.") }
                 }
                 continue
@@ -218,10 +220,11 @@ extension GameStore {
 
     /// Buys one unit of a run. The engine makes the contents, takes the unit and the money, and saves at once.
     /// The function reads the run again, so a run that sold out after the player opened the screen sells nothing.
-    func buyDrop(runID: UUID) -> (order: PackOrder?, message: String) {
+    /// `atEvent`: the player buys from the influencer at an event, and takes the unit home on the same day.
+    func buyDrop(runID: UUID, atEvent: Bool = false) -> (order: PackOrder?, message: String) {
         if let block = dropBlock(runID) { return (nil, block + " You paid nothing.") }
         guard let run = packRun(runID), let person = dropSeller(run.seller) else { return (nil, "This run is not on sale now.") }
-        let terms = PackPurchase(sellerName: person.name, category: .singles, deliveryDays: Balance.dropDeliveryDays,
+        let terms = PackPurchase(sellerName: person.name, category: .singles, deliveryDays: atEvent ? 0 : Balance.dropDeliveryDays,
                                  buyback: Balance.dropBuyback)
         guard let order = buyPackUnit(runID: runID, terms: terms) else {
             return (nil, "This unit is not available today. You paid nothing.")
@@ -235,7 +238,7 @@ extension GameStore {
         touchInfluencer(person.id)
         if first { rememberInfluencer(person.id, "You bought a unit of \(run.title) #\(run.serial).") }
         saveNow()
-        return (order, "Ordered. It arrives in \(Balance.dropDeliveryDays) days.")
+        return (order, atEvent ? "Bought. You have the unit now." : "Ordered. It arrives in \(Balance.dropDeliveryDays) days.")
     }
 
     // MARK: - Opening video

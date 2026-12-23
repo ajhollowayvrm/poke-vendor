@@ -34,6 +34,7 @@ struct CalloutCard: View {
             if let reply = callout.reply, let day = callout.replyDay {
                 Text("\(reply.label) ·\u{00A0}day \(day + 1)").font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
             }
+            if callout.target != .player { FeudSideButtons(callout: callout) }
             if callout.fallFrom == nil, let onReply {
                 Button { onReply(callout.id) } label: { Text("Reply").frame(maxWidth: .infinity) }
                     .buttonStyle(.borderedTap)

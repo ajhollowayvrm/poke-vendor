@@ -963,3 +963,104 @@ plan: `badPacks`, legit 1.0, accuser trust 60, a player with 10,000 followers, n
 - Sentiment that moves with callouts: phase 10.
 - The seal on the public pack listing of the player as seen by a buyer: the game has no such screen. Pack Studio and
   the Trust screen show it.
+
+## Phase 9: the ambient influencer loop, openings, appearances, feud support, perk 16
+
+### Built
+
+- `Model/InfluencerAmbient.swift` holds the loop. `influencersEndDay()` calls `ambientEndDay`, then `dropsEndDay`, then
+  `publishAmbient`. The order makes a scandal pause the run on the same night.
+- Each random draw uses `SplitMix64` with a seed from `marketSeed`, the day, the influencer ID, and a salt. A pair of
+  influencers uses both IDs. No draw depends on a value that is not saved.
+- Daily: the heat decay (`0.15 × decayMult` of the tier), a post on the cadence of the archetype (hit 10%, miss 10%),
+  the momentum, the follower formula, and the random event (`0.004 × volatility`, 25% scandal, else one more hit or miss).
+- Sell-out: +1 trust and a news line on the night after the run closed. Flop: `dropsEndDay` calls `ambientFlop`
+  (-3 trust, a news line, and the collab window).
+- Scandal: phase `scandal`, trust -20, `flipAura`, the openings of the influencer end, and the run pauses. The orders
+  that the player paid for still arrive, because the orders do not read the pause.
+- Weekly (`day % 7 == 0`): trust recovery (10% of the gap), the career table, NPC collabs, rival callouts, circle
+  favors, "Needs a card" for followed influencers, and the appearances of the week.
+- A rival callout uses `startInfluencerFeud` with the cause `randomBeef`. The target loses followers and trust with
+  the formula of the player. The feud lasts 14 days.
+- Retirement calls `influencerLeft` and `endAura`. An influencer with a scheduled collab does not retire.
+- Openings: `collabBenefit` adds 0.3 for a collab window. `packConvert` multiplies by `1 + 0.5 × overlap` for each
+  "Audience without a home". "Needs a card" makes the two card favors an ask (+1 value), and the favor ends the opening.
+- News: `publishAmbient` applies the caps (3 lines a day, 40 kept, 1 inbox item a day, 3 in 7 days) and the priority.
+  The page "Creator news" (route `.worldNews`, from the influencer directory) shows the openings and the news.
+- Inbox: the ambient notes show in Messages. The offer of the private buyer shows in Offers.
+- Feud support: the callout card of a feud shows "Defend" and "Back" when one side has a relationship of 40 or more.
+  "Defend" calls `addInfluencerFavor(kind: .defend)`. One choice for each feud.
+- Appearances: `AppearanceBox` shows on the floor of a show, of the flea market, and of a shop night, and on the first
+  screen of the card auction. It has "Say hello", "Talk", and the purchase of their pack with no delivery time.
+  The calendar and the detail screen show the appearances of followed influencers.
+- Perk 16 (`PerkID.privateBuyer`): one offer each 28 days at 1.1 times market for one free card of $200 or more.
+
+### Files changed
+
+- New: `Model/InfluencerAmbient.swift`, `Social/InfluencerAmbientViews.swift`.
+- Changed: `Model/CreatorEconomy.swift` (optional fields), `Model/Influencers.swift`, `Model/InfluencerPacks.swift`,
+  `Model/Collabs.swift`, `Model/PlayerPacks.swift`, `Model/FavorLedger.swift`, `Model/Inbox.swift`, `Model/Shows.swift`,
+  `App/AppNav.swift`, `Social/InfluencerViews.swift`, `Social/CalloutViews.swift`, `Show/ShowFloorStage.swift`,
+  `Show/LiveAuctionView.swift`, `PokeVendor.xcodeproj`.
+
+### APIs for the later phases
+
+- `ambientEndDay(_:)`, `ambientFlop(_:run:events:)`, `publishAmbient(_:)`, `AmbientEvent`.
+- `openings`, `opening(_:_:)`, `openingText(_:)`, `worldNews`, `ambientNotes`.
+- `appearances(day:)`, `influencersHere(spot:)`, `appearanceSpot(of:)`, `helloBlock(_:)`, `meetInfluencer(_:talk:)`.
+- `feudSides(_:)`, `feudAskers(accuser:target:)`, `canTakeFeudSide(_:)`, `takeFeudSide(_:side:)`.
+- `buyerOffer`, `acceptBuyerOffer()`, `declineBuyerOffer()`. `buyDrop(runID:atEvent:)`.
+
+### Ambiguities and the choice made
+
+| Subject | Choice |
+|---|---|
+| A miss in a phase that loses followers | The plan says "a miss gives a loss". The loss is the same as that of a normal post. A hit gives zero. |
+| The day of a post | `(day + hash(id) % postEvery) % postEvery == 0`. Thus the influencers do not all post on one day. |
+| The length of a scandal | 3 to 8 weeks from a seed of the run seed, the ID, and the first day of the scandal. |
+| The card of "Needs a card" | The text names the largest segment of the niche, not one card print. The two card favors keep their own rules for the card. |
+| "Needs a card" after a circle favor | Only when the player follows or met the receiver. |
+| The collab window | Only for a rival that the player follows or met, and that is not in a scandal and not retired. |
+| The follower loss of a callout target | Applied one time when the callout starts, with the start heat. |
+| The side choice | "Defend" gives the favor (relationship +2 for each value) and takes 10 from the accuser in total. "Back" gives +6 and takes 10 from the target. A weak claim (`legit` below 0.7) costs authenticity for "Back". A true claim or a target with low trust costs authenticity for "Defend". |
+| The time of "Say hello" and "Talk" | In a visit, the clock of the visit moves. At the card auction, the action is on the first screen and moves the clock of the day. |
+| The venue words | "Large shows": a regional show. "Shows": each show. "Family shows": a local or small show. "Stores": a shop night that the player can enter. "Flea market" and "Auctions": the two events with those names. |
+| The inbox item of an opening | The inbox cap applies to it. The opening still exists when the cap drops the item, and the news page shows it. |
+| The private buyer | The offer stays 3 days. The card must have no status. A card in a pack pool has the status `inMysteryPool`, so the buyer never asks for it. |
+| The End Day report | It shows only the ambient events that got an inbox item. |
+
+### Check result
+
+The build has 0 warnings. No sim and no test ran (verification is superseded for this build).
+
+### For a later guardrail (phase 9)
+
+110. The same seed and the same player actions give the same 28 days of the world: followers, phases, news, appearances.
+111. A relaunch on a day does not change the result of the next End Day.
+112. The momentum stays in -1 to +1. The followers never go below 100. The trust stays in 0 to 100.
+113. The follower change of one post against the formula for each phase, tier, and result. The gain of one post is at most 10%.
+114. The heat decay of each tier. A heat below 0.5 becomes 0.
+115. At most 2 influencers are in a scandal and at most 2 are retired at one time.
+116. A run of 365 days has at least one scandal and one comeback. The chance is high, not certain: measure it over many seeds.
+117. A scandal flips the aura one time, pauses the run on the same night, takes 20 trust, and ends the openings of the influencer.
+118. A paused run sells zero. An order that the player paid for arrives during the pause.
+119. A retirement refunds the scheduled collab fee, ends the aura, and never happens with a scheduled collab.
+120. Sell-out: +1 trust one time for each run. Flop: -3 trust one time, and the run is closed.
+121. NPC collab gain: `min(other × 0.01 × overlap, 0.05 × own)` for each side.
+122. Rival callout: the target loss against the formula, the trust change, and one feud for each pair in 14 days.
+123. Caps: at most 3 news lines a day, 40 kept, 1 ambient inbox item a day, 3 in 7 days, 3 open openings.
+124. An event above a cap still changes the numbers.
+125. The collab window adds exactly 0.3 to `collabBenefit` and ends after 7 days.
+126. "Audience without a home" multiplies `packConvert` by `1 + 0.5 × overlap` and ends after 14 days.
+127. "Needs a card": the card favor has 1 more value, adds one `FavorEntry`, and ends the opening.
+128. Appearances: at most 2 a day, none for a paused or retired influencer, and each one matches an event of the calendar.
+129. "Say hello" and "Talk": the relationship values, one action for each influencer in 14 days, and the refusal at -20 or below.
+130. A pack bought at an event is in the orders with the arrival day of today, and the daily purchase limit still applies.
+131. The side choice: one choice for each feud, the relationship changes of both sides, and one `FavorEntry` for "Defend".
+132. Perk 16: one offer in 28 days, the price is 1.1 times market, the card has no status, and the sale removes the card one time and books one sale.
+133. A save from phase 8 loads with no loss: each new field is optional.
+
+### Deferred
+
+- An appearance at the own store of the player. The plan lists shows, stores, the flea market, and auctions as venues.
+- A direct entry to an appearance on the Go screen. The floor of the visit and the first screen of the auction show it.

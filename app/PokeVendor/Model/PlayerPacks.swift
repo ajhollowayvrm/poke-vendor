@@ -924,6 +924,10 @@ extension GameStore {
         if pack.price >= Balance.perkWealthyPrice, perkActive(.wealthyBuyers) { convert *= Balance.perkWealthyFactor }
         // An open callout from an influencer takes a share of the buyers (Model/InfluencerCallouts.swift).
         convert *= 1 - packCalloutPenalty
+        // The opening "Audience without a home": the buyers of a paused run look for a pack (Model/InfluencerAmbient.swift).
+        for o in openings where o.kind == .scandalAudience {
+            convert *= 1 + Balance.openingScandalConvert * audienceOverlap(o.influencerID)
+        }
         return convert
     }
 

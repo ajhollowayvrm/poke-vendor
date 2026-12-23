@@ -74,6 +74,8 @@ enum AppRoute: Hashable {
     case influencers
     case influencer(String)
     case network
+    /// The news of the creators (Social/InfluencerAmbientViews.swift).
+    case worldNews
     /// The Pack Studio, one draft, one run, and the Trust Score (Inventory/PackStudioViews.swift).
     case packStudio
     case packBuilder(UUID)
@@ -384,6 +386,7 @@ private func destination(_ route: AppRoute) -> some View {
         case .influencers: InfluencerDirectoryView()
         case .influencer(let id): InfluencerDetailView(id: id)
         case .network: NetworkView()
+        case .worldNews: WorldNewsView()
         case .packStudio: PackStudioView()
         case .packBuilder(let id): PackBuilderView(packID: id)
         case .packRunDetail(let id): PackRunView(packID: id)

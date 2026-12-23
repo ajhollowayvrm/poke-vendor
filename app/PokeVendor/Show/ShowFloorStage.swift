@@ -75,6 +75,8 @@ private struct FloorList: View {
                         .buttonStyle(.plain)
                         .sheet(isPresented: $booth) { GradingBoothSheet(session: session) }
                     }
+                    // The creators who appear at this event today (Model/InfluencerAmbient.swift).
+                    if let spot = store.appearanceSpot(of: session) { AppearanceBox(spot: spot, session: session) }
                     Text(session.venue.isShow ? "The floor ·\u{00A0}\(session.vendors.count) tables" : session.venue.name).font(.title3.bold())
                     Text(session.venue.isShow
                          ? "Each table is a dealer, a shop, or a person. Looking over a table takes about \(Int(Balance.vendorVisitMinutes)) minutes\(session.hasTable ? ", and buyers who come to your table meanwhile leave" : "")."

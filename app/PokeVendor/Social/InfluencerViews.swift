@@ -61,6 +61,11 @@ struct InfluencerDirectoryView: View {
                                detail: "Circles, rivalries, and the favors that people owe you")
                 }
                 .buttonStyle(RowPressStyle())
+                ZoomLink(to: .worldNews) {
+                    ChevronRow(icon: "newspaper", title: "Creator news",
+                               detail: store.worldNews.first?.text ?? "What the creators do while you work")
+                }
+                .buttonStyle(RowPressStyle())
                 if list.isEmpty {
                     Text("No creator fits these filters.").font(.subheadline).foregroundStyle(Theme.muted)
                 }
@@ -145,6 +150,7 @@ struct InfluencerDetailView: View {
                 let state = store.influencerState(id)
                 VStack(spacing: 14) {
                     stats(person, state)
+                    InfluencerAmbientSection(id: id)
                     aura(person, state)
                     pack(person)
                     perk(person)

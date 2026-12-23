@@ -125,6 +125,16 @@ extension GameStore {
                 title: "\(ask.person.name) asks a favor", detail: "\(ask.kind.label). It has 1 more value this week.",
                 lastDay: (data.day / 7) * 7 + 6, must: false)
         }
+        // The ambient loop (Model/InfluencerAmbient.swift): news that the player can act on, and the private buyer.
+        for note in ambientNotes {
+            add("ambient-\(note.id)", .messages, .open(note.calloutID == nil ? .influencer(note.influencerID) : .callouts, button: "See"),
+                title: note.title, detail: note.detail, lastDay: note.expiresDay, must: false)
+        }
+        if let offer = buyerOffer {
+            add("buyer-\(offer.cardID)-\(offer.day)", .offers, .open(.influencer(offer.influencerID), button: "See"),
+                title: "A private buyer · \(money(offer.price))", detail: "For your \(offer.cardName). It is 1.1 times market.",
+                lastDay: offer.expiresDay, must: false)
+        }
         for c in openCallouts where !c.acknowledged {
             add("callout-\(c.id)", .favors, .open(.callouts, button: "Answer"), title: "\(name(of: c.accuser)) called you out",
                 detail: "Heat \(Int(c.heat)). Answer it.", lastDay: nil, must: true)

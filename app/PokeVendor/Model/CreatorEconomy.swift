@@ -83,6 +83,8 @@ struct InfluencerState: Codable, Hashable {
     var complaintDay: Int?
     /// The full flat fee that stays for all later collabs (perk `cheapForever`, Model/Collabs.swift). Nil: no lock.
     var lockedFee: Double?
+    /// The last day with "Say hello" or "Talk" at an event (Model/InfluencerAmbient.swift). Nil: no such day yet.
+    var lastMeetDay: Int?
 }
 
 // MARK: - Collabs and favors (phase 4)
@@ -388,6 +390,8 @@ struct Opening: Codable, Hashable {
     let kind: OpeningKind
     let influencerID: String
     let expiresDay: Int
+    /// "Needs a card": what the influencer looks for, as text.
+    var card: String?
 }
 
 struct Feud: Codable, Hashable {
@@ -399,7 +403,32 @@ struct Feud: Codable, Hashable {
 struct Appearance: Codable, Hashable {
     let influencerID: String
     let day: Int
+    /// The name of the event, as the calendar shows it.
     let venue: String
+    /// The key of the event: "show:<id>", "flea", "store", or "auction". A visit of the player reads this key.
+    var spot: String?
+}
+
+/// One ambient message in the Inbox. It has no answer: the button opens the influencer or the callouts.
+struct AmbientNote: Codable, Hashable, Identifiable {
+    var id = UUID()
+    let day: Int
+    let expiresDay: Int
+    let title: String
+    let detail: String
+    let influencerID: String
+    /// A support request in a feud: the callout of the feud.
+    var calloutID: UUID?
+}
+
+/// The offer of the private buyer (perk 16, `PerkID.privateBuyer`) for one card of the player.
+struct BuyerOffer: Codable, Hashable {
+    let cardID: UUID
+    let cardName: String
+    let price: Double
+    let day: Int
+    let expiresDay: Int
+    let influencerID: String
 }
 
 struct AmbientState: Codable, Hashable {
@@ -412,6 +441,13 @@ struct AmbientState: Codable, Hashable {
     var appearances: [Appearance] = []
     /// The days of the last ambient inbox items, for the inbox cap.
     var inboxDays: [Int] = []
+    /// The ambient messages that the Inbox shows now.
+    var notes: [AmbientNote]?
+    /// The open offer of the private buyer, and the day of the last offer.
+    var buyerOffer: BuyerOffer?
+    var lastBuyerDay: Int?
+    /// The side that the player took in a feud. The key is the ID of the callout. The value is the catalog ID.
+    var sides: [String: String]?
 }
 
 // MARK: - Player units

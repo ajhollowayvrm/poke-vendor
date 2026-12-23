@@ -44,6 +44,7 @@
 		10FF285F3BF4A21924331909 /* Upgrades.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3946D786540E6C06E3BB91E4 /* Upgrades.swift */; };
 		11FAB08F8FB8CBC9E40A5676 /* platinum.json in Resources */ = {isa = PBXBuildFile; fileRef = BC815F3A92A7F2CFF7E7BF36 /* platinum.json */; };
 		126DCF8AB9FF454EC4415CDE /* ShopTiesViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 524B5AD6AC390D1A5BF7F0BC /* ShopTiesViews.swift */; };
+		130D71D18A84B5E2AA95229E /* InfluencerAmbient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35BD0603DF441A99268D2E5A /* InfluencerAmbient.swift */; };
 		147623CBCD67C468C0C8D3AA /* stellar-crown.json in Resources */ = {isa = PBXBuildFile; fileRef = 5F38B7B3DE47AF76DF106787 /* stellar-crown.json */; };
 		1491A903A92DB128281D9D47 /* plasma-storm.json in Resources */ = {isa = PBXBuildFile; fileRef = 2BB5E54A48F045F4D8D408CD /* plasma-storm.json */; };
 		14BC4B51E0FEAF475510B430 /* Messages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A2BBF1705A78AD1FB2B8A33 /* Messages.swift */; };
@@ -326,6 +327,7 @@
 		B117636776B873FA508360EC /* mysterious-treasures.json in Resources */ = {isa = PBXBuildFile; fileRef = F9EC5CBDB247E18EBDF795F2 /* mysterious-treasures.json */; };
 		B13BD14DDCFB7DEE1B4A5AEF /* forbidden-light.json in Resources */ = {isa = PBXBuildFile; fileRef = 6A3AD0BCDB38AA494BCC68E2 /* forbidden-light.json */; };
 		B13E1AE5766E1D27A21A8FB9 /* CollectionViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00A495B059EBDAB98021771B /* CollectionViews.swift */; };
+		B184D016766BAD93036AD594 /* InfluencerAmbientViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E7313DB90ED54696AFF76AF /* InfluencerAmbientViews.swift */; };
 		B1E24BEF5012F0DB86EE9ECC /* boundaries-crossed.json in Resources */ = {isa = PBXBuildFile; fileRef = ED0896EF12DEC3FBF199791C /* boundaries-crossed.json */; };
 		B1E2A0E44B360C481DC78B78 /* BuyViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 781DF97D530EE9737F37D11A /* BuyViews.swift */; };
 		B2628B0567788334F46A6907 /* crimson-invasion.json in Resources */ = {isa = PBXBuildFile; fileRef = 4DB852494E5092892E066499 /* crimson-invasion.json */; };
@@ -538,6 +540,7 @@
 		3553A3A890986D3D87A796A8 /* CardStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardStore.swift; sourceTree = "<group>"; };
 		358CC15CDFF4392C2418EBCB /* Opportunities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Opportunities.swift; sourceTree = "<group>"; };
 		35B2FE4A0A51FA88C31F2E4B /* SellGradeSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SellGradeSheets.swift; sourceTree = "<group>"; };
+		35BD0603DF441A99268D2E5A /* InfluencerAmbient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfluencerAmbient.swift; sourceTree = "<group>"; };
 		367966CB515F1D60E1380F07 /* Panels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Panels.swift; sourceTree = "<group>"; };
 		3690A1371EA139EA287737F8 /* DailyScenes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyScenes.swift; sourceTree = "<group>"; };
 		36A7717FDB86F90E3D73A2C6 /* RipView+Special.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RipView+Special.swift"; sourceTree = "<group>"; };
@@ -696,6 +699,7 @@
 		7C47B50B9FFDCF815C603661 /* obsidian-flames.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "obsidian-flames.json"; sourceTree = "<group>"; };
 		7DB2E7EA020C2D7260109C7E /* RipView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RipView.swift; sourceTree = "<group>"; };
 		7DE930419AE3DBD7DEF58E6C /* StorePricing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorePricing.swift; sourceTree = "<group>"; };
+		7E7313DB90ED54696AFF76AF /* InfluencerAmbientViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfluencerAmbientViews.swift; sourceTree = "<group>"; };
 		7E807C89D8CAF0F0F443F59A /* RipShip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RipShip.swift; sourceTree = "<group>"; };
 		7E94D7F70903BA100DDFBA0F /* burning-shadows.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "burning-shadows.json"; sourceTree = "<group>"; };
 		7F23F60653C3E9407ECEFD30 /* guardians-rising.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "guardians-rising.json"; sourceTree = "<group>"; };
@@ -1173,6 +1177,7 @@
 				8B3910DC7180C20871C9186C /* ChallengeRulesViews.swift */,
 				335CCAF5ADE325A14E5CA903 /* CollabViews.swift */,
 				B3C55C74FEEDEADC4095487E /* EpisodeGiveawayViews.swift */,
+				7E7313DB90ED54696AFF76AF /* InfluencerAmbientViews.swift */,
 				8EE20EE17C57FB2F4D9D9558 /* InfluencerViews.swift */,
 				D49F400F8DA4838230D6F2EA /* MarketCallsView.swift */,
 				25EDEF884F435109CB2FBF68 /* RecordEpisodeSheet.swift */,
@@ -1246,6 +1251,7 @@
 				4BE1D6136CCF5828C846B941 /* HubSummary.swift */,
 				4D314A3803CBF79CDBF1B10B /* Hunting.swift */,
 				03CE4676C317A69542AC6859 /* Inbox.swift */,
+				35BD0603DF441A99268D2E5A /* InfluencerAmbient.swift */,
 				3F631A2751BEC4AA146B429E /* InfluencerCallouts.swift */,
 				707C5C31A4DB802AF915E883 /* InfluencerCatalog.swift */,
 				C864B98D9C60BBA2D4458B09 /* InfluencerPacks.swift */,
@@ -1838,6 +1844,8 @@
 				26A601B7CD530F60D20DE3CE /* Hunting.swift in Sources */,
 				471127A6FFE3857DC8E59E28 /* Inbox.swift in Sources */,
 				4BF81D6CB8AB65D9C92998FA /* InboxView.swift in Sources */,
+				130D71D18A84B5E2AA95229E /* InfluencerAmbient.swift in Sources */,
+				B184D016766BAD93036AD594 /* InfluencerAmbientViews.swift in Sources */,
 				BD5C26382983E81C9AE15B9B /* InfluencerCallouts.swift in Sources */,
 				764D5E841CB08FFC21EAB005 /* InfluencerCatalog.swift in Sources */,
 				DF38EDAE665CFFEE1ED5817C /* InfluencerPacks.swift in Sources */,

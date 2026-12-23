@@ -181,6 +181,8 @@ extension GameStore {
         guard let person = Influencer.id(id) else { return [] }
         let state = influencerState(id)
         let asked = favorAsk(id)
+        // The opening "Needs a card" is an ask for a card (Model/InfluencerAmbient.swift).
+        let needsCard = opening(.needsCard, id) != nil
         var all: String?
         if state.phase == .retired { all = "They retired." }
         if all == nil, let last = data.creator.favors.filter({ $0.influencerID == id && $0.via == nil }).map(\.day).max(),
@@ -190,7 +192,8 @@ extension GameStore {
         }
         return InfluencerFavorKind.allCases.map { kind in
             let base = Balance.influencerFavorValue[kind] ?? 1
-            let value = min(Balance.influencerFavorMax, base + (asked == kind ? 1 : 0))
+            let isAsked = asked == kind || (needsCard && kind.needsCard)
+            let value = min(Balance.influencerFavorMax, base + (isAsked ? 1 : 0))
             var reason = all
             let detail: String
             switch kind {
@@ -214,7 +217,7 @@ extension GameStore {
                 if reason == nil, influencerRun(id) == nil { reason = "They have no pack drop now." }
                 if reason == nil, slot(for: Balance.favorPackHours, at: nil) == nil { reason = "You do not have the time today." }
             }
-            return FavorOption(kind: kind, detail: detail, value: value, asked: asked == kind, reason: reason)
+            return FavorOption(kind: kind, detail: detail, value: value, asked: isAsked, reason: reason)
         }
     }
 
@@ -259,6 +262,7 @@ extension GameStore {
             line = "You put the pack drop of \(person.name) on your counter."
         }
         addInfluencerFavor(id, kind: kind, value: value)
+        if kind.needsCard { data.creator.world.openings.removeAll { $0.kind == .needsCard && $0.influencerID == id } }
         line += " Favor value \(value)."
         log(line)
         Haptics.celebrate()
