@@ -317,17 +317,17 @@ TCGplayer group `24722`, `24837`: 52 products.
 
 ## Card list
 
-Every card in the set, with its variants. Source: the TCGdex API (set `30th`, `30th-c`), fetched 2026-11-05. The list has 188 cards.
+Every card in the set, with its variants. Source: the TCGdex API (set `30th`, `30th-c`), fetched 2026-11-05. The list has 191 cards.
 
 - **Rarity** is the TCGdex rarity name. It can differ from the name in the rarity list below.
 - **Variants** are the print versions that TCGdex records for the card. A pattern in parentheses is the foil pattern, for example "Reverse holo (Poké Ball pattern)". "1st Edition" is a stamp.
 - A variant in this list can come from a product other than a booster pack.
-- Where TCGdex records no Normal, Holo, or Reverse holo version of a card, the list adds that print type from the TCGplayer catalog (TCGCSV group `24722`, `24837`, fetched 2026-11-05). This added 188 variants.
+- Where TCGdex records no Normal, Holo, or Reverse holo version of a card, the list adds that print type from the TCGplayer catalog (TCGCSV group `24722`, `24837`, fetched 2026-12-21). This added 188 variants.
 - Where the TCGplayer catalog lists a card only as holo, the list removes the plain Normal print that TCGdex gives it. This removed 188 prints.
 
 ### 30th Celebration
 
-TCGdex set `30th`: 158 cards.
+TCGdex set `30th`: 161 cards.
 
 | No. | Card | Category | Rarity | Variants |
 |---|---|---|---|---|
@@ -489,6 +489,9 @@ TCGdex set `30th`: 158 cards.
 | 156/128 | Salamence ex | Pokémon (Dragon) | Special illustration rare | Holo |
 | 157/128 | Mewtwo ex | Pokémon (Psychic) | Futuristic Rare | Holo |
 | 158/128 | Mew ex | Pokémon (Psychic) | Futuristic Rare | Holo |
+| R/RGB | Mew | Pokémon (Psychic) | RGB Rare | Holo |
+| G/RGB | Mew | Pokémon (Psychic) | RGB Rare | Holo |
+| B/RGB | Mew | Pokémon (Psychic) | RGB Rare | Holo |
 
 ### 30th Classic Collection
 
@@ -545,8 +548,11 @@ slot, then picks one card at random from the cards that match the row.
 Confidence: the slots come from one community count (4,063 packs). The
 odds come from the TCGplayer study, except Double Rare (see Conflicting
 figures). The two Common slots use all 68 commons, because no source
-lists the three common pools. TCGdex has no RGB Rare cards, so the map
-has no row for them. TCGdex gives the Classic Collection cards the
+lists the three common pools. TCGdex has no RGB Rare cards, so
+`tools/cardlist/extra_cards.json` adds them to the card list. **The RGB
+Rare odds (1 in 4,000 packs, all three cards together) are an estimate.**
+One community count saw 1 in 4,063 packs. AJ approved the estimate on
+2026-12-23. The three cards have equal odds. TCGdex gives the Classic Collection cards the
 rarity "None".
 
 | Slot | Count | Outcome | Rarity list entry | TCGdex rarity | Variant | Cards | Odds in slot |
@@ -558,6 +564,7 @@ rarity "None".
 | Rare slot | 1 | Double Rare | Double Rare | Double rare | Holo | Part: 30th Celebration | 25.0% |
 | Rare slot | 1 | Special Illustration Rare | Special Illustration Rare | Special illustration rare | Holo | Part: 30th Celebration | 4.88% |
 | Rare slot | 1 | Futuristic Rare | Futuristic Rare | Futuristic Rare | Holo | Part: 30th Celebration | 0.83% |
+| Rare slot | 1 | RGB Rare | RGB Rare | RGB Rare | Holo | Part: 30th Celebration | 1 in 4000 (estimate) |
 | Rare slot | 1 | Rare | Rare | Rare | Holo | Part: 30th Celebration | Rest |
 | Pikachu | 1 | Pikachu rare | Pikachu rare | Pikachu Rare | Holo | Part: 30th Celebration | 100% |
 | Basic Energy | 1 | Basic Energy | — | — | — | — | 100% |
@@ -580,6 +587,7 @@ cards and no reverse holos.
 | 6 | Classic Collection | Subset | 1 in 10 (10.15%) | Yes |
 | 7 | Special Illustration Rare | Rarity | 1 in 21 (4.88%) | Yes |
 | 8 | Futuristic Rare | Rarity | 1 in 120 (0.83%) | Yes |
+| 9 | RGB Rare | Rarity | 1 in 4,000 (0.025%, estimate) | Yes |
 
 ## Sources
 
@@ -614,8 +622,8 @@ agree with each other.
 - **Double Rare odds**: the TCGplayer figure (21.02%) matches Pitch
   Black's figure exactly. Default: 25.0% from the 4,063-pack count.
   Read the TCGplayer study directly to settle this.
-- **RGB Rare**: no reliable odds, and TCGdex does not have the 3 cards.
-  The slot map has no row for them, so the game never gives one.
+- **RGB Rare**: no reliable odds. The slot map uses an estimate of
+  1 in 4,000 packs. TCGdex does not have the 3 cards.
 - **Pikachu rare odds per card**: no source. The game uses equal odds.
 - **Classic Collection odds per card**: no source. TCG Talk saw no reprint
   more than 4 times in 652 packs. The game uses equal odds.

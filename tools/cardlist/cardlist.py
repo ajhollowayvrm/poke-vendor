@@ -9,6 +9,7 @@ import collections, json, os, re, sys
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 HERE = os.path.dirname(os.path.abspath(__file__))
 MAP = json.load(open(os.path.join(HERE, "tcgdex-map.json")))
+EXTRA_CARDS = json.load(open(os.path.join(HERE, "extra_cards.json")))
 
 
 def fetched(path):
@@ -160,7 +161,8 @@ def build(slug):
                 continue
             cards.append(json.load(open(path)))
         cards.sort(key=sort_key)
-        total_cards += len(cards)
+        more = EXTRA_CARDS.get(sid, [])
+        total_cards += len(cards) + len(more)
         extra = tcgcsv_types(slug, ids.index(sid), len(ids))
         def cell_for(c):
             text = variants_cell(c)
@@ -180,9 +182,10 @@ def build(slug):
                 items += add
             return ", ".join(items) if items else "—"
         rows = [f"| {cell(number_cell(c['localId'], official))} | {cell(c['name'])} | {cell(category_cell(c))} | {cell(c.get('rarity') or '—')} | {cell(cell_for(c))} |" for c in cards]
+        rows += [f"| {cell(c['num'])} | {cell(c['name'])} | {cell(c['category'])} | {cell(c['rarity'])} | {cell(c['variants'])} |" for c in more]
         table = ["| No. | Card | Category | Rarity | Variants |", "|---|---|---|---|---|"] + rows
         if len(ids) > 1:
-            parts.append(f"### {s['name']}\n\nTCGdex set `{sid}`: {len(cards)} cards.\n\n" + "\n".join(table))
+            parts.append(f"### {s['name']}\n\nTCGdex set `{sid}`: {len(rows)} cards.\n\n" + "\n".join(table))
         else:
             parts.append("\n".join(table))
         report.append(f"{sid}: {len(cards)} cards (TCGdex total {(s.get('cardCount') or {}).get('total')}), TCGCSV added so far {added[0]}, removed so far {dict(removed)}")

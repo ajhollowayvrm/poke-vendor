@@ -1,0 +1,8 @@
+{
+  "_": "Cards that TCGdex does not have. cardlist.py adds them after the TCGdex cards of the set. TCGdex set id -> rows.",
+  "30th": [
+    {"num": "R/RGB", "name": "Mew", "category": "Pokémon (Psychic)", "rarity": "RGB Rare", "variants": "Holo"},
+    {"num": "G/RGB", "name": "Mew", "category": "Pokémon (Psychic)", "rarity": "RGB Rare", "variants": "Holo"},
+    {"num": "B/RGB", "name": "Mew", "category": "Pokémon (Psychic)", "rarity": "RGB Rare", "variants": "Holo"}
+  ]
+}

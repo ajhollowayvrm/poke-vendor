@@ -124,7 +124,9 @@ enum InventoryFilter: String, CaseIterable, Hashable {
 
 /// The order of a card inside its set, from its card number.
 func setOrder(_ num: String) -> Int {
-    Int(num.split(separator: "/").first ?? "") ?? 0
+    // The RGB Rare cards (R/RGB, G/RGB, B/RGB) come after the numbered cards, in that order.
+    if let i = ["R/RGB", "G/RGB", "B/RGB"].firstIndex(of: num) { return 10_000 + i }
+    return Int(num.split(separator: "/").first ?? "") ?? 0
 }
 
 /// One group of rows in a place: a header and its sealed and card stacks.

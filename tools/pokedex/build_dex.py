@@ -20,7 +20,7 @@ import re
 import sys
 
 # The rarity ladder, rarest last (docs/proposals/wheel-challenges.md). A new rarity is one line.
-LADDER = ["Illustration rare", "Shiny Ultra Rare", "Special illustration rare", "Secret Rare", "Hyper rare", "Mega Hyper Rare"]
+LADDER = ["Illustration rare", "Shiny Ultra Rare", "Special illustration rare", "Secret Rare", "Hyper rare", "Mega Hyper Rare", "RGB Rare"]
 # Trainer, tool, and energy cards that carry a Pokemon name but do not show the Pokemon as a card.
 NOT_POKEMON = re.compile(r"\b(energy|doll|bag|fossil|candy|incense|stadium|tower|gym|lab|ball|spirit link|bike|dex|phone)\b", re.I)
 

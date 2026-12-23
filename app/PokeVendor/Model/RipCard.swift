@@ -124,7 +124,7 @@ struct RipCard: Identifiable, Hashable, Codable {
     }
 
     /// The rarities that are always a big hit.
-    static let bigRarities: Set<String> = ["Special illustration rare", "Hyper rare", "Mega Hyper Rare", "Black White Rare"]
+    static let bigRarities: Set<String> = ["Special illustration rare", "Hyper rare", "Mega Hyper Rare", "Black White Rare", "RGB Rare"]
 
     /// The rarities that are always at least a medium hit: the rule-box cards and the special rarities of every era. A V, a
     /// VMAX, or a VSTAR gets the slow reveal and the showcase, as a Double rare does (AJ, 2026-12-15).

@@ -31,7 +31,7 @@ extension RipCard {
             return RarityMark(text: text, colors: [.white, color, color], quiet: true)
         }
         // The top chase shows the colors of its own rarity. Its rainbow comes with the celebration.
-        let colors = familyStyle?.colors ?? print.plainMarkColors
+        let colors = print.rarity == "RGB Rare" ? [.red, .green, .blue] : familyStyle?.colors ?? print.plainMarkColors
         return RarityMark(text: text, colors: colors, twoTone: print.rarity == "Black White Rare")
     }
 }
@@ -71,6 +71,7 @@ extension CardPrint {
         case "Amazing Rare": return "AMAZING"
         case "Full Art Trainer": return "FULL ART"
         case "Futuristic Rare": return "FUTURISTIC"
+        case "RGB Rare": return "RGB"
         case "Pikachu Rare": return "PIKACHU"
         case "Classic Collection": return "CLASSIC"
         case "Promo": return "PROMO"

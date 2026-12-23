@@ -85,7 +85,7 @@ extension RipCard {
         case "Special illustration rare": return .specialIllustration
         case "Illustration rare": return .illustration
         case "Mega Attack Rare": return .megaAttack
-        case "Futuristic Rare": return .futuristic
+        case "Futuristic Rare", "RGB Rare": return .futuristic
         case "Shiny rare", "Shiny rare V", "Shiny rare VMAX", "Shiny Ultra Rare": return .shiny
         case "Radiant Rare": return .radiant
         case "Amazing Rare": return .amazing

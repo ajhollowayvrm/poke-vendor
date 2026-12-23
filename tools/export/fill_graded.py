@@ -120,7 +120,7 @@ def rarity_bucket(rarity):
         return "bulk"
     if r in ("rare",):
         return "rare"
-    if any(w in r for w in ("secret", "hyper", "illustration", "black white")):
+    if any(w in r for w in ("secret", "hyper", "illustration", "black white", "rgb")):
         return "chase"
     if any(w in r for w in ("ultra", "mega attack", "double", "holo rare v", "ace spec", "radiant", "amazing", "shiny", "full art")):
         return "ultra"

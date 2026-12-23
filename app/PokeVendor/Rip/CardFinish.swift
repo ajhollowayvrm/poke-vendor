@@ -148,7 +148,7 @@ extension CardFinish {
             f.kind = .aceSpec; f.cover = .whole
         case "Black White Rare":
             f.kind = .blackWhite; f.cover = .whole
-        case "Futuristic Rare":
+        case "Futuristic Rare", "RGB Rare":
             f.kind = .futuristic; f.cover = .whole
         case "Pikachu Rare":
             f.kind = .mirage
