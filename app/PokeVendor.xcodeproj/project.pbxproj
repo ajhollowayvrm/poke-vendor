@@ -317,6 +317,7 @@
 		A8525A3D57CE3EBDCB79577A /* SetPollViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1FEB9B30664C20D7476B7A8 /* SetPollViews.swift */; };
 		A96D836598F93ED6B092F6B0 /* aquapolis.json in Resources */ = {isa = PBXBuildFile; fileRef = BD567FF6A1AB5571EA47AA26 /* aquapolis.json */; };
 		A99DF683CF20253B0DBA555B /* Showcase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D8AC9BA20E99FD7B453835C /* Showcase.swift */; };
+		AC860B62AF1A5D2ACE6D9A37 /* PackChecks.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFDC7E035BFB83108074E7D5 /* PackChecks.swift */; };
 		ACAB278242C10DAF4F3035E3 /* PackStudioViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C27DCB7D462585E3CA6381 /* PackStudioViews.swift */; };
 		ACD6E39852B419F37B959A97 /* Weather.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E84418F33C5DBE637596232 /* Weather.swift */; };
 		ACF5B660614980C8BD8B47D3 /* firered-leafgreen.json in Resources */ = {isa = PBXBuildFile; fileRef = 38930186931A1B4CDBBF0541 /* firered-leafgreen.json */; };
@@ -826,6 +827,7 @@
 		BE4C110667D3A419AAF99F7C /* PackChannels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackChannels.swift; sourceTree = "<group>"; };
 		BEE883B7CE36E2F72E9892DA /* shining-fates.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "shining-fates.json"; sourceTree = "<group>"; };
 		BEF0FDA2F9B48FE12BA7FA08 /* PokemonBinders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PokemonBinders.swift; sourceTree = "<group>"; };
+		BFDC7E035BFB83108074E7D5 /* PackChecks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackChecks.swift; sourceTree = "<group>"; };
 		BFDE58CA33D37B69E7FAA730 /* RetailOnline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RetailOnline.swift; sourceTree = "<group>"; };
 		C2C4C4C911F2B838DDE4AB9E /* phantasmal-flames.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "phantasmal-flames.json"; sourceTree = "<group>"; };
 		C2D148AC16F5C819FD77FC33 /* Giveaway.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Giveaway.swift; sourceTree = "<group>"; };
@@ -1026,6 +1028,7 @@
 			isa = PBXGroup;
 			children = (
 				BDFA20E86546D39B4AD087D4 /* CatalogLintCheck.swift */,
+				BFDC7E035BFB83108074E7D5 /* PackChecks.swift */,
 				44BE4805C5696D39D41132C7 /* Verify.swift */,
 			);
 			path = Verify;
@@ -1919,6 +1922,7 @@
 				E40D9ECDA8E9BF396927398D /* OpportunityView.swift in Sources */,
 				554EE2F07709E7AF8E971509 /* PackBuilder.swift in Sources */,
 				9C06089AF0E1ADC0699A9E34 /* PackChannels.swift in Sources */,
+				AC860B62AF1A5D2ACE6D9A37 /* PackChecks.swift in Sources */,
 				EE1628C5FB91E13383944A4F /* PackDropViews.swift in Sources */,
 				9ED992506124296B5CCD8020 /* PackEditions.swift in Sources */,
 				0BB4CA7D68BE1368A8DE0F64 /* PackMarketingViews.swift in Sources */,

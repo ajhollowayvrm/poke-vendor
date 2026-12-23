@@ -92,7 +92,7 @@ struct VerifyCheck {
 enum VerifyRunner {
     /// The registry, in the order of the run.
     static var checks: [VerifyCheck] {
-        [.saveIsolation, .catalogLint]
+        [.saveIsolation, .catalogLint, .packFill, .determinism, .escrow]
     }
 
     static var resultsFile: URL { URL.documentsDirectory.appending(path: "verify-results.txt") }
