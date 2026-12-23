@@ -594,8 +594,10 @@ extension GameStore {
         }
         let waiting = Set(data.creator.orders.map(\.runID))
         let playerRuns = Set(data.creator.playerPacks.compactMap(\.runID))
+        // Read the cutoff into a local: a closure that changes `data` must not read `data`.
+        let keepFrom = data.day - Balance.packRunKeepDays
         data.creator.runs.removeAll { run in
-            guard run.closed, let closedDay = run.closedDay, closedDay < data.day - Balance.packRunKeepDays else { return false }
+            guard run.closed, let closedDay = run.closedDay, closedDay < keepFrom else { return false }
             return !waiting.contains(run.id) && !playerRuns.contains(run.id)
         }
         return []
