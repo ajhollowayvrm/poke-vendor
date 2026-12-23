@@ -188,11 +188,12 @@ reach = base_follower_reach × content_quality_multiplier × timing_multiplier �
 
 ## Growth and monetization
 
-- **Sponsor deals**: unlock at follower thresholds. Paid posts for cash, but
-  overusing them dilutes authenticity. An offer arrives in the social
-  hub inbox. It shows the brand, the pay, the number of paid posts, and
-  the days to make them. The player accepts or declines. A missed
-  deadline cancels the deal and costs authenticity.
+- **Sponsor deals**: unlock at follower thresholds. Paid posts for cash,
+  product, or both, but overusing them dilutes authenticity. An offer
+  arrives in the social hub inbox. It shows the company, the pay, the
+  number of paid posts, and the days to make them. The player accepts or
+  declines. A missed deadline cancels the deal and costs authenticity.
+  Each company has a hidden character. See [79-sponsors.md](79-sponsors.md).
 - **Follower tips**: start at follower tier 1. A tip arrives in the
   social hub inbox and reveals a hidden garage sale: the place, the
   day, and a one-line hint. The player adds the sale to the calendar

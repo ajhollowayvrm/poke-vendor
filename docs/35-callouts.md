@@ -203,6 +203,8 @@ At a show, the player can give a kid the item that the kid wanted. The gift is f
 
 A player with a callout at heat 60 or more gets no new sponsor offers. Offers that the player already holds stay.
 
+Each paid post for a shady company adds the act `shadySponsor` (product integrity, receipts 60%). It has no daily discovery and no decay. Only a sponsor scandal brings it out. [79-sponsors.md](79-sponsors.md) has the rules.
+
 ## Gouge
 
 A gouge is the act `priceGouge`. The player commits it by posting hot in-print sealed product at 1.25 times market or more. The post must be at the own store or at a show table. The game counts the posting, not the sale. At most 1 gouge records each day. [34-flippers-and-retail-limits.md](34-flippers-and-retail-limits.md#price-gouging) has the rules.

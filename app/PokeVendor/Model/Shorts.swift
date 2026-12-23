@@ -56,7 +56,6 @@ extension Balance {
     static let viewPayLong = 0.60
     static let viewPayDays = 7
     static let seriesSponsorFactor = 1.5
-    static let sponsoredEpisodeAuthenticity = 0.02
     static let streamBoostViews = 5_000
     static let streamBoostDays = 3
     static let streamBoost = 1.10
@@ -470,14 +469,7 @@ extension GameStore {
             data.shorts.pendingPay += Double(views) / 1_000 * (long ? Balance.viewPayLong : Balance.viewPayShort)
         }
         if views >= Balance.streamBoostViews { data.shorts.streamBoostUntil = today + Balance.streamBoostDays }
-        if sponsored, let i = data.social.offers.firstIndex(where: { $0.accepted }) {
-            let offer = data.social.offers[i]
-            let perPost = (offer.pay / Double(offer.posts) * 100).rounded() / 100
-            addLedger(perPost, .sponsorship, "\(offer.brand) · sponsored episode")
-            data.social.offers[i].postsDone += 1
-            if data.social.offers[i].postsDone >= offer.posts { data.social.offers.remove(at: i) }
-            data.social.authenticity = max(0, data.social.authenticity - Balance.sponsoredEpisodeAuthenticity)
-        }
+        if sponsored { fillSponsorDeal(video: true, views: views) }
         addFatigue(long: long, factor: size)
         var updated = data.shorts.series[si]
         updated.episodes += 1

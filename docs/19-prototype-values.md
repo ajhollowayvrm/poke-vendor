@@ -340,16 +340,16 @@ Other values:
 | Luck | Usually 0.6 to 1.6. A 2% chance of a breakout, 8 to 20 times the normal reach |
 | Followers from a post | About 2% of the views, times (quality − 0.7). A low-quality post loses followers |
 | Burnout | +0.12 for each post, +0.2 for a low-quality post, −0.1 each day |
-| Authenticity | Starts at 0.7. −0.04 for each paid post, +0.02 for a pull reveal worth $50 or more, −0.15 for a missed sponsor deadline |
+| Authenticity | Starts at 0.7. −0.02 to −0.08 for each paid post or video, by the character of the company ([79-sponsors.md](79-sponsors.md)), +0.02 for a pull reveal worth $50 or more, −0.15 for a missed sponsor deadline |
 | Follower decay | 0.3% each day, 1% each day after 3 days with no post, and an extra 2% on 5% of days (an algorithm shift) |
-| Sponsor offers | From tier 1: a 12% chance each day. The pay is 1.5% of followers for each paid post, $25 minimum, for 1 to 3 posts in 5 to 10 days. An offer goes away after 5 days |
+| Sponsor offers | From tier 1: a 12% chance each day. The pay is 1.5% of followers for each paid post, $25 minimum, times the factors of the company, for 1 to 3 posts in 3 to 10 days ([79-sponsors.md](79-sponsors.md)). An offer goes away after 5 days |
 | For-sale post | No fees, and the player pays shipping. The daily sale chance grows with followers up to 5,000 and falls as the price goes above market |
 | Analytics upgrade | $150 |
 | Vendor kit (needed to book a show table) | $200 |
 
 | Production value | Studio lights ×1.25, camera kit ×1.5, on reach and on stream viewers |
 | Show promo post | ×1.25 visitors at that show's table |
-| Follower tier 2 | +3% on deals with strangers, and a free product from a sponsor every 28 days |
+| Follower tier 2 | +3% on deals with strangers, and a free product every 28 days from a sponsor with good standing |
 | Follower tier 3 | Sponsor deals pay 2×, and every listing sells 1.3× as often |
 | Follower tier 4 | A pull reveal or a flex about a card raises its price ×1.15 for 7 days |
 

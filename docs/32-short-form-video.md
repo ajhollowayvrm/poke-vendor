@@ -283,7 +283,7 @@ views = (200 + followers × 0.25) × quality × momentum × timing × luck
 | Source | Rule |
 | --- | --- |
 | View pay | From 10,000 followers (tier 2). A normal episode (under 1 minute) pays $0.06 for each 1,000 views. A long video (a finale or a vlog) pays $0.60 for each 1,000 views. The pay collects, and it arrives every 7 days as "Creator payouts" in the ledger. |
-| Sponsors | While a series runs, a sponsor offer comes 1.5 times as often. A paid post can be a series episode. A sponsored episode costs authenticity −0.02, not −0.04, because the read fits the video. |
+| Sponsors | While a series runs, a sponsor offer comes 1.5 times as often. A paid post can be a series episode. A sponsored episode costs authenticity −0.02 to −0.06, by the character of the company ([79-sponsors.md](79-sponsors.md)). |
 | Stream traffic | A short with 5,000 views or more adds 10% to the viewers of the player's next stream in 3 days. |
 
 The view pay is small on purpose. A viral finale of 2,000,000 views pays
@@ -303,6 +303,8 @@ about $1,200. A normal episode of 20,000 views pays about $1.20.
   the next short a paid post.
 - **The rip summary** of the last pack has "Post episode" or "Post the
   finale", and on a finale "Post the finale and give the card away".
+  With an accepted sponsor deal, it also has the switch "Sponsored by",
+  or the button "Post a sponsored video" ([79-sponsors.md](79-sponsors.md)).
 - **The show summary** has "Post a show vlog".
 - **Each daily series card** has "Record today's episode".
 - **Inventory select mode** has "Challenge" while a P&L challenge runs.
@@ -328,7 +330,7 @@ about $1,200. A normal episode of 20,000 views pays about $1.20.
 | Grading reveal | Listed 7 days. 10 cards or more +0.2 |
 | Reach | (200 + followers × 0.25) × the factors. Viral 4%, 8 to 30 times. Finale ×2 |
 | View pay | From 10,000 followers. $0.06 per 1,000 (normal), $0.60 per 1,000 (long). Paid every 7 days |
-| Sponsors | 1.5 × as often during a series. A sponsored episode: authenticity −0.02 |
+| Sponsors | 1.5 × as often during a series. A sponsored episode: authenticity −0.02 to −0.06 |
 | Stream traffic | 5,000 views or more: the next stream in 3 days +10% viewers |
 
 ## Out of scope

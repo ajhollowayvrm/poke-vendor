@@ -54,6 +54,13 @@ struct SponsorOffer: Codable, Identifiable, Hashable {
     var accepted = false
     var postsDone = 0
     var deadlineDay: Int?
+    /// The company, the sealed product, and the mystery packs of the offer (docs/79-sponsors.md). Optional, so old
+    /// saves still load.
+    var sponsorID: String?
+    var giftProductID: String?
+    var mysteryPacks: Int?
+
+    var hasGoods: Bool { giftProductID != nil || mysteryPacks != nil }
 }
 
 /// One change of the burnout meter, so the Social screen can say where it came from.
@@ -81,6 +88,8 @@ struct SocialState: Codable, Hashable {
     var lastGiveawayDay: Int?
     /// The last changes of the burnout meter, oldest first. Optional, so old saves still load.
     var burnoutLog: [BurnoutChange]?
+    /// Standing, watched gifts, and sponsor packs (docs/79-sponsors.md). Optional, so old saves still load.
+    var sponsorBook: SponsorBook?
 
     /// Moves the burnout meter and records the change that happened (after the 0 and 1 limits). Keeps the last 8.
     mutating func addBurnout(_ amount: Double, day: Int, cause: String) {
@@ -111,7 +120,6 @@ enum FollowerTier {
 
 extension Balance {
     static let analyticsUpgradeCost = 150.0
-    static let sponsorBrands = ["SleeveCo", "Vault Binders", "SnapCase Toploaders", "GradeRight", "DeckBox Depot", "Mint Mailers"]
     /// A show promo post brings this many more visitors to the table (docs/20-card-shows.md).
     static let showPromoVisitorBonus = 1.25
     /// Follower tier 4: a post moves a card's price this much, for this many days (docs/04).
@@ -169,7 +177,8 @@ extension GameStore {
         case .collectionFlex: 0.4 + min(2.2, log10(value + 1) * 0.9)
         case .hotTake: Double.random(in: 0.4...1.5)
         case .forSale: 0.5 + min(1.2, log10(value + 1) * 0.5)
-        case .sponsored: 0.8
+        // A video of a rip gives a value: the best pull.
+        case .sponsored: value > 0 ? 0.5 + min(2.0, log10(value + 1) * 0.9) : 0.8
         case .showPromo, .storeEvent: 0.9
         case .stream, .short, .response: 1.0
         // `value` is the trust in the player's calls, from 0 to about 1.4.
@@ -183,7 +192,7 @@ extension GameStore {
     /// reach and the follower limit (a giveaway).
     @discardableResult
     func post(_ type: PostType, subject: String?, value: Double, saleCardID: UUID? = nil, salePrice: Double? = nil,
-              showID: UUID? = nil, reachFactor: Double = 1, gainFactor: Double = 1) -> SocialPost? {
+              showID: UUID? = nil, reachFactor: Double = 1, gainFactor: Double = 1, sponsorVideo: Bool = false) -> SocialPost? {
         guard hasAccount else { return nil }
         // A creator's feature lifts the next post (Model/Introductions.swift). A store adds reach (Model/StoreAttention.swift).
         let storeFactor = storeSocialFactor
@@ -213,7 +222,6 @@ extension GameStore {
         let likes = Int(Double(views) * Double.random(in: 0.04...0.12) * min(2, quality))
         s.followers = max(0, s.followers + change)
         s.addBurnout(quality < 0.9 ? 0.2 : 0.12, day: today, cause: "New post")
-        if type == .sponsored { s.authenticity = max(0, s.authenticity - 0.04) }
         if type == .pullReveal && value >= 50 { s.authenticity = min(1, s.authenticity + 0.02) }
         s.lastPostDay = data.day
         var post = SocialPost(day: data.day, type: type, subject: subject, views: views, followerChange: change,
@@ -221,13 +229,7 @@ extension GameStore {
         if let saleCardID, let salePrice { post.sale = .open(cardID: saleCardID, price: salePrice) }
         s.posts.append(post)
         data.social = s
-        if type == .sponsored, let i = data.social.offers.firstIndex(where: { $0.accepted }) {
-            let offer = data.social.offers[i]
-            let perPost = (offer.pay / Double(offer.posts) * 100).rounded() / 100
-            addLedger(perPost, .sponsorship, "\(offer.brand) · paid post")
-            data.social.offers[i].postsDone += 1
-            if data.social.offers[i].postsDone >= offer.posts { data.social.offers.remove(at: i) }
-        }
+        if type == .sponsored { fillSponsorDeal(video: sponsorVideo, views: views) }
         if let saleCardID, let salePrice {
             setStatus(saleCardID, .listed(Listing(channel: .social, price: salePrice, dayListed: data.day, insured: false)))
         }
@@ -256,8 +258,11 @@ extension GameStore {
         guard let i = data.social.offers.firstIndex(where: { $0.id == id }),
               !data.social.offers.contains(where: { $0.accepted }) else { return }
         data.social.offers[i].accepted = true
-        data.social.offers[i].deadlineDay = data.day + data.social.offers[i].days
-        log("Accepted a deal with \(data.social.offers[i].brand).")
+        let offer = data.social.offers[i]
+        // The deadline of a deal with goods starts when they arrive.
+        data.social.offers[i].deadlineDay = data.day + offer.days + (offer.hasGoods ? Balance.sponsorShipDays : 0)
+        sendSponsorGoods(offer)
+        log("Accepted a deal with \(offer.brand).")
         save()
     }
 
@@ -273,6 +278,8 @@ extension GameStore {
         guard hasAccount else { return [] }
         var lines: [String] = []
         let hot = hottestCallout     // read before the copy of `data.social`
+        let candidates = sponsorsForOffers
+        var missed: [SponsorOffer] = []
         var s = data.social
         s.addBurnout(-0.1, day: data.day, cause: "New day")
         let idle = data.day - s.lastPostDay
@@ -287,6 +294,7 @@ extension GameStore {
             if o.accepted, let end = o.deadlineDay, data.day > end {
                 s.offers.remove(at: i)
                 s.authenticity = max(0, s.authenticity - 0.15)
+                missed.append(o)
                 lines.append("You missed the deadline for the \(o.brand) deal. The deal is off, and it cost you authenticity.")
             } else if !o.accepted, data.day - o.dayOffered > 5 {
                 s.offers.remove(at: i)
@@ -295,25 +303,15 @@ extension GameStore {
         let tier = FollowerTier.tier(s.followers)
         // A running series brings sponsors more often (docs/32-short-form-video.md).
         let sponsorChance = 0.12 * (data.shorts.series.isEmpty ? 1 : Balance.seriesSponsorFactor)
-        if tier >= 1, s.offers.count < 3, hot < Balance.calloutSponsorBlockHeat, Double.random(in: 0..<1) < sponsorChance {
-            let posts = Int.random(in: 1...3)
-            // Follower tier 3: larger sponsor deals (docs/04).
-            let pay = max(25, (Double(s.followers) * 0.015 * Double(posts) * (tier >= 3 ? Balance.bigSponsorFactor : 1)).rounded())
-            let brand = Balance.sponsorBrands.randomElement() ?? "SleeveCo"
-            s.offers.append(SponsorOffer(brand: brand, pay: pay, posts: posts, days: Int.random(in: 5...10), dayOffered: data.day))
-            lines.append("A sponsor offer from \(brand) is in your inbox: \(money(pay)) for \(posts) post\(posts == 1 ? "" : "s").")
+        if tier >= 1, s.offers.count < 3, hot < Balance.calloutSponsorBlockHeat, Double.random(in: 0..<1) < sponsorChance,
+           let sponsor = candidates.randomElement() {
+            let offer = makeSponsorOffer(sponsor)
+            s.offers.append(offer)
+            lines.append("A sponsor offer from \(sponsor.name) is in your inbox: \(sponsorOfferText(offer)) for \(offer.posts) post\(offer.posts == 1 ? "" : "s").")
         }
         data.social = s
-        // Follower tier 2: a sponsor sends free product every 4 weeks (docs/04).
-        if tier >= 2, data.day - data.lastFreeProductDay >= Balance.freeProductDays {
-            let options = SetLibrary.catalog.filter { $0.isInPrint && ["Elite Trainer Box", "Booster bundle", "Collection"].contains($0.kind) }
-            if let p = options.randomElement() {
-                data.lastFreeProductDay = data.day
-                data.sealed.append(SealedItem(setSlug: p.homeSlug, name: p.name, packs: p.packs, paid: 0, acquired: .now,
-                                              source: "Free from a sponsor", productID: p.id, acquiredDay: data.day))
-                lines.append("A sponsor sent you a free \(p.name).")
-            }
-        }
+        for offer in missed { noteSponsorDeadlineMissed(offer) }
+        if let line = sponsorFreeProduct() { lines.append(line) }
         return lines
     }
 

@@ -213,6 +213,7 @@ extension GameStore {
             names.append(item.name)
             value += claimValue(item)
         }
+        noteSponsorGiftsLost(ids)
         data.raw.removeAll { ids.contains($0.id) }
         data.slabs.removeAll { ids.contains($0.id) }
         data.sealed.removeAll { ids.contains($0.id) }
@@ -313,6 +314,7 @@ extension GameStore {
         let claimable = taken.reduce(0) { $0 + claimValue($1) }
         let names = taken.map(\.name)
         let storeName = s.name
+        noteSponsorGiftsLost(ids)
         data.sealed.removeAll { ids.contains($0.id) }
         let owed = payConsignedTheft(ids)
         addLedger(-Balance.storeBreakInRepair, .businessCosts, "Store door repair")
@@ -347,6 +349,7 @@ extension GameStore {
         let lost = taken.reduce(0) { $0 + $1.value }
         let claimable = taken.reduce(0) { $0 + $1.claim }
         let names = taken.map(\.name)
+        noteSponsorGiftsLost(ids)
         data.sealed.removeAll { ids.contains($0.id) }
         data.slabs.removeAll { ids.contains($0.id) }
         // The items are the player's own: the claim pays the personal account, not the business (the caller runs in

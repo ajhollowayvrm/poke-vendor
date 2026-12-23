@@ -88,6 +88,7 @@ final class GameTests {
         timed("card", creditCardTest)
         timed("package", packageOffer)
         timed("giveaway", socialGiveaway)
+        timed("sponsors", sponsors)
         timed("register", registerSales)
         timed("walletBills", walletBills)
         timed("masterChase", masterSetChase)
@@ -10066,6 +10067,120 @@ final class GameTests {
 
     /// A social giveaway holds its prize for 3 days, then the draw gives it away, pays the shipping, and the hunters
     /// leave. Only one runs at a time, a cancel puts the item back, and a known fake cannot be the prize.
+    /// Sponsor deals: goods, the paid video, the risk, and the character of the company (docs/79-sponsors.md).
+    private func sponsors() {
+        defer {
+            GameStore.forceSponsorFindsOut = nil
+            GameStore.forceSponsorScandal = nil
+        }
+        GameStore.forceSponsorFindsOut = true
+        GameStore.forceSponsorScandal = false
+        guard let product = SetLibrary.catalog.first(where: { $0.isInPrint && $0.kind == "Elite Trainer Box" }),
+              let barn = Sponsor.id("boosterbarn") else { return check(false, "no product or company for the sponsor test") }
+        let rip = RipEpisode(packs: 1, spent: 0, bestValue: 20, bestName: "Test hit", hitCardID: nil, pullValue: 20,
+                             pulls: [], extras: [], known: [])
+        /// Puts one offer in the inbox and accepts it.
+        func accept(_ brand: String, pay: Double = 0, product: String? = nil, packs: Int? = nil) -> SponsorOffer {
+            let offer = SponsorOffer(brand: brand, pay: pay, posts: 1, days: 5, dayOffered: store.day,
+                                     giftProductID: product, mysteryPacks: packs)
+            store.data.social.offers = [offer]
+            store.acceptOffer(offer.id)
+            return offer
+        }
+        func gift() -> SealedItem? { store.data.sealed.first { $0.source == "Sent by \(barn.name)" } }
+        func blocked(_ id: String) -> Bool { (store.sponsorBook.blockedUntil[id] ?? 0) > store.day }
+
+        // An offer from an old save has no new fields.
+        fresh()
+        let old = #"{"id":"11111111-1111-1111-1111-111111111111","brand":"SleeveCo","pay":50,"posts":1,"days":5,"dayOffered":0,"accepted":false,"postsDone":0}"#
+        if let offer = try? JSONDecoder().decode(SponsorOffer.self, from: Data(old.utf8)) {
+            store.data.social.offers = [offer]
+            store.acceptOffer(offer.id)
+            let cash = store.data.cash
+            store.post(.sponsored, subject: nil, value: 0)
+            check(store.data.cash - cash == 50 && store.activeDeal == nil, "a plain offer from an old save did not pay")
+        } else {
+            check(false, "an offer from an old save did not load")
+        }
+        check(store.data.hiddenActs.allSatisfy { $0.kind != .shadySponsor }, "a solid company added a hidden act")
+
+        // A product arrives one time, and a sponsored video of a rip completes the deal.
+        fresh()
+        let deal = accept(barn.name, product: product.id)
+        store.acceptOffer(deal.id)
+        let sent = store.data.sealed.filter { $0.source == "Sent by \(barn.name)" }
+        check(sent.count == 1 && sent.first?.paid == 0 && store.activeDeal?.deadlineDay == store.day + 7,
+              "the deal did not send one free product with a deadline after its arrival")
+        store.endDay()
+        store.endDay()
+        check(gift() != nil && gift()?.status == nil, "the product did not arrive after 2 days")
+        store.post(.sponsored, subject: nil, value: 0)
+        check(store.activeDeal != nil, "a quick post filled a deal with goods")
+        guard let item = gift() else { return }
+        _ = store.commitPack(from: item.id, setSlug: item.setSlug, paidPerPack: 0, ripID: UUID(), cards: [], save: false)
+        _ = store.postSponsoredVideo(rip)
+        check(store.activeDeal == nil, "a sponsored video did not complete the deal")
+        store.endDay()
+        check(!blocked(barn.id) && (store.sponsorBook.standing[barn.id] ?? 0) > 0, "a filmed rip was punished")
+
+        // A sold gift can be found out.
+        fresh()
+        _ = accept(barn.name, product: product.id)
+        store.data.sealed.removeAll { $0.source == "Sent by \(barn.name)" }
+        var trust = store.social.authenticity
+        store.endDay()
+        check(store.activeDeal == nil && blocked(barn.id) && store.social.authenticity < trust, "a sold gift was not found out")
+
+        // A stolen gift has no penalty.
+        fresh()
+        _ = accept(barn.name, product: product.id)
+        if let item = gift() { _ = store.loseItems([item.id], event: "Test theft:") }
+        store.endDay()
+        check(store.activeDeal != nil && !blocked(barn.id), "a stolen gift was punished")
+
+        // A rip off camera can be found out.
+        fresh()
+        _ = accept(barn.name, product: product.id)
+        if let item = gift() {
+            _ = store.commitPack(from: item.id, setSlug: item.setSlug, paidPerPack: 0, ripID: UUID(), cards: [], save: false)
+        }
+        store.endDay()
+        check(store.activeDeal == nil && blocked(barn.id), "a rip off camera was not found out")
+
+        // Drop the sponsor: a product that is not used goes back.
+        fresh()
+        let dropped = accept(barn.name, product: product.id)
+        trust = store.social.authenticity
+        store.dropSponsor(dropped.id)
+        check(gift() == nil && store.activeDeal == nil && store.social.authenticity == trust && !blocked(barn.id),
+              "a dropped deal kept the product or cost trust")
+
+        // A shady video adds one hidden act. A scandal brings it out.
+        fresh()
+        store.data.social.followers = 6_000
+        _ = accept("Mint Mailers", pay: 100)
+        store.post(.sponsored, subject: nil, value: 0)
+        check(store.data.hiddenActs.filter { $0.kind == .shadySponsor }.count == 1, "a shady video did not add one hidden act")
+        GameStore.forceSponsorScandal = true
+        store.endDay()
+        check(store.data.hiddenActs.contains { $0.kind == .shadySponsor && $0.revealDay != nil }
+              || store.data.callouts.open.contains { $0.actKind == .shadySponsor }, "a scandal did not bring out the act")
+        GameStore.forceSponsorScandal = false
+
+        // Mystery packs of a sponsor: they arrive, open one time each, and a video fills the deal.
+        fresh()
+        _ = accept("Pocket Mystery", packs: 3)
+        guard let packs = store.sponsorBook.packs.first else { return check(false, "no sponsor packs") }
+        check(store.openSponsorPack(packs.id, onCamera: true) == nil, "a sponsor pack opened before it arrived")
+        store.endDay()
+        store.endDay()
+        check(store.openSponsorPack(packs.id, onCamera: true) != nil && store.sponsorBook.packs.first?.left == 2
+              && store.activeDeal == nil, "a pack on camera did not fill the deal")
+        let cash = store.data.cash
+        store.sellSponsorPack(packs.id)
+        check(store.data.cash > cash && store.sponsorBook.packs.first?.left == 1, "a sponsor pack did not sell")
+    }
+
     private func socialGiveaway() {
         fresh()
         let prints = SetLibrary.set("prismatic-evolutions").prints.filter { ($0.market ?? 0) > 30 && ($0.market ?? 0) < 200 }

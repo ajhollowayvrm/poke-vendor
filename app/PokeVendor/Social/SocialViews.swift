@@ -122,40 +122,8 @@ struct SocialHubView: View {
         }
     }
 
-    @ViewBuilder private var inbox: some View {
-        let offers = store.social.offers
-        DetailBox(title: "Inbox") {
-            if offers.isEmpty {
-                Text(store.followerTier >= 1 ? "No offers right now." : "Sponsor offers start at 1,000 followers.")
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.muted)
-            }
-            ForEach(offers) { offer in
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack {
-                        Text(offer.brand).font(.subheadline.weight(.semibold))
-                        Spacer()
-                        Text(money(offer.pay)).font(.subheadline.monospaced()).foregroundStyle(Theme.green)
-                    }
-                    if offer.accepted, let end = offer.deadlineDay {
-                        Text("\(offer.postsDone) of \(offer.posts) paid posts ·\u{00A0}due day \(end + 1)").font(.caption.monospacedDigit())
-                        Button("Make a paid post") { newPost = NewPostRequest(type: .sponsored, subject: nil) }
-                            .buttonStyle(.borderedTap)
-                    } else {
-                        Text("\(offer.posts) paid post\(offer.posts == 1 ? "" : "s") in \(offer.days) day\(offer.days == 1 ? "" : "s") ·\u{00A0}a missed deadline costs authenticity")
-                            .font(.caption)
-                            .foregroundStyle(Theme.muted)
-                        HStack {
-                            Button("Accept") { store.acceptOffer(offer.id) }
-                                .buttonStyle(PillStyle(prominent: true))
-                                .disabled(store.activeDeal != nil)
-                            Button("Decline") { store.declineOffer(offer.id) }.buttonStyle(PillStyle())
-                        }
-                    }
-                }
-                .padding(.vertical, 4)
-            }
-        }
+    private var inbox: some View {
+        SponsorInbox { newPost = NewPostRequest(type: .sponsored, subject: nil) }
     }
 
     /// Hidden garage sales that followers tipped (docs/17-calendar-and-events.md, Hidden garage sales).
@@ -319,7 +287,8 @@ struct NewPostSheet: View {
                         if store.storeEventSubject != nil {
                             Button(PostType.storeEvent.rawValue) { type = .storeEvent }
                         }
-                        if store.activeDeal != nil {
+                        // A deal with goods needs a video (docs/79-sponsors.md).
+                        if let deal = store.activeDeal, !deal.hasGoods {
                             Button(PostType.sponsored.rawValue) { type = .sponsored }
                         }
                         if store.giveawayBlock == nil {

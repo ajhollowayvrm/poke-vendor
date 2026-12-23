@@ -186,7 +186,7 @@ enum UIFixtures {
         case "keep": break
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, deliveryebike, offer, inboxrows, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock, floorrunner, floorrunnerbuy, floorrunnerreport, floorrunnerday.
+        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, deliveryebike, offer, inboxrows, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock, floorrunner, floorrunnerbuy, floorrunnerreport, floorrunnerday, sponsors, sponsordeal.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -296,6 +296,24 @@ enum UIFixtures {
                 store.data.life.car = nil
                 store.testGiveVehicle(.eBike)
                 store.setDefaultMode(.eBike)
+            case "sponsors":
+                // A product deal, mystery packs that arrived, and two offers (docs/79-sponsors.md).
+                store.data.social.followers = max(store.data.social.followers, 12_000)
+                let product = SetLibrary.catalog.first { $0.isInPrint && $0.kind == "Elite Trainer Box" }?.id
+                store.data.social.offers = [
+                    SponsorOffer(brand: "Booster Barn", pay: 90, posts: 2, days: 8, dayOffered: today, accepted: true,
+                                 deadlineDay: today + 8, sponsorID: "boosterbarn", giftProductID: product),
+                    SponsorOffer(brand: "Retro Vault Mystery", pay: 0, posts: 1, days: 7, dayOffered: today,
+                                 sponsorID: "retrovaultmystery", mysteryPacks: 4),
+                    SponsorOffer(brand: "SleeveCo", pay: 180, posts: 2, days: 6, dayOffered: today, sponsorID: "sleeveco"),
+                ]
+                var book = SponsorBook()
+                book.packs = [SponsorPacks(sponsorID: "pocketmystery", offerID: store.data.social.offers[0].id, tier: .modern,
+                                           total: 5, left: 3, arrivalDay: today)]
+                store.data.social.sponsorBook = book
+            case "sponsordeal":
+                store.data.social.offers = [SponsorOffer(brand: "SleeveCo", pay: 180, posts: 2, days: 6, dayOffered: today,
+                                                         accepted: true, deadlineDay: today + 6, sponsorID: "sleeveco")]
             case "offer":
                 // The offer comes in the last days of the term, so Leave is open.
                 store.data.cardStore?.lease?.endDay = today + 3

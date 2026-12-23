@@ -8,9 +8,9 @@ Run the walker with `tools/ui-walk/run.sh`. The coverage report says which rows 
 
 | Kind | Call sites in the code | Checklist entries |
 | --- | --- | --- |
-| sheet (.sheet + .popover) | 80 | 80 |
+| sheet (.sheet + .popover) | 81 | 81 |
 | cover (.fullScreenCover) | 13 | 13 |
-| dialog (.confirmationDialog + .alert) | 40 | 40 |
+| dialog (.confirmationDialog + .alert) | 41 | 41 |
 | route (AppRoute cases) | 49 | 69 |
 
 A sheet, cover, or dialog has one entry per call site. Two call sites that present the same screen keep two entries. The second one says which entry shows the same screen.
@@ -89,7 +89,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `route-auctions-houses` | auctions houses | `App/AppNav.swift:363` | Rich save | `-uifx rich -uiroute auctions; tap:Houses` |
 | `route-hub` | The hub | `Hub/HubView.swift:4` | Rich save | `-uifx rich` |
 
-## Sheets (80)
+## Sheets (81)
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
@@ -171,6 +171,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `sheet-ShortsViews-63` | ? | `Social/ShortsViews.swift:63` | Call site sheet. Same screen as `sheet-HubView-186`. | `-uifx series -uiroute social; tap:~Record. Same screen as `sheet-HubView-186`.` |
 | `sheet-SocialViews-61` | NewPostSheet | `Social/SocialViews.swift:61` | Call site sheet. Same screen as `sheet-DetailViews-401`. | `-uifx rich -uisheet newPost. Same screen as `sheet-DetailViews-401`.` |
 | `sheet-SocialViews-62` | StreamSetupView | `Social/SocialViews.swift:62` | Call site sheet. Same screen as `sheet-HubView-163`. | `-uifx rich -uisheet streamSetup. Same screen as `sheet-HubView-163`.` |
+| `sheet-SponsorViews-23` | MysteryRevealView | `Social/SponsorViews.swift:23` | Call site sheet. Same screen as `sheet-ShowDayView-64`. | `-uifx rich -uistate sponsors -uiroute social; swipeup:3, tap:Open, wait:5. Same screen as `sheet-ShowDayView-64`.` |
 | `sheet-StreamView-49` | ? | `Stream/StreamView.swift:49` | Call site sheet. Same screen as `sheet-HubView-186`. | `-uifx rich -uistream; tap:Show a card. Same screen as `sheet-HubView-186`.` |
 | `sheet-StreamView-110` | ? | `Stream/StreamView.swift:110` | Call site sheet. Same screen as `sheet-HubView-186`. | `-uifx rich -uistream ship; tap:Rip for Jess. Same screen as `sheet-HubView-186`.` |
 
@@ -192,7 +193,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `cover-ShortsViews-62` | WheelSpinView | `Social/ShortsViews.swift:62` | Call site fullScreenCover. | `-uifx series -uicover wheelSpin` |
 | `cover-StreamView-74` | RipView | `Stream/StreamView.swift:74` | Call site fullScreenCover. Same screen as `cover-StoreRunViews-252`. | `-uifx rich -uistream -uiinnerrip. Same screen as `cover-StoreRunViews-252`.` |
 
-## Dialogs and alerts (40)
+## Dialogs and alerts (41)
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
@@ -235,6 +236,7 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `dialog-RipView-418` | Palm the \(palmAsk?.name ??  | `Rip/RipView.swift:418` | Call site confirmationDialog. | `-uifx rich -uirip ship -sir -demo 2; wait:6, tap:Palm it` |
 | `dialog-CalloutViews-204` | Call out \(target.flatMap { store.rival($0)?.name } ??  | `Social/CalloutViews.swift:204` | Call site confirmationDialog. | `-uifx rich -uistate rival -uiroute callouts; tap:Call out` |
 | `dialog-ShortsViews-68` | End \(ending?.name ??  | `Social/ShortsViews.swift:68` | Call site confirmationDialog. | `-uifx series -uiroute social; tap:End series` |
+| `dialog-SponsorViews-24` | Drop the \(dropping?.brand ??  | `Social/SponsorViews.swift:24` | Call site confirmationDialog. | `-uifx rich -uistate sponsors -uiroute social; swipeup:1, tap:Drop sponsor` |
 | `dialog-StreamView-84` | End the stream? | `Stream/StreamView.swift:84` | Call site confirmationDialog. | `-uifx rich -uistream; tap:End` |
 
 ## Overlays and reports (5)
@@ -247,11 +249,11 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `overlay-receipt` | Sale receipts | `Inventory/SaleReceiptView.swift:223` | Three sales | `-receipt` |
 | `overlay-receipt-loss` | Sale receipts, loss | `Inventory/SaleReceiptView.swift:223` | Three sales at a loss | `-receipt loss` |
 
-## Extra states (rip, show, stream stages) (61)
+## Extra states (rip, show, stream stages) (65)
 
 | ID | Screen | Source | State | Launch and steps |
 | --- | --- | --- | --- | --- |
-| `state-finish-preview` | Ball reverse holo foils side by side (DEBUG) | `Hub/UIFixtures.swift:766` | Prismatic Poké Ball Umbreon and Professor's Research, Master Ball Umbreon | `-uifx rich -uicover finishes` |
+| `state-finish-preview` | Ball reverse holo foils side by side (DEBUG) | `Hub/UIFixtures.swift:784` | Prismatic Poké Ball Umbreon and Professor's Research, Master Ball Umbreon | `-uifx rich -uicover finishes` |
 | `state-rip-pack-sealed` | Rip, pack sealed | `Rip/RipView.swift:3` | One normal pack, before the tear | `-uifx rich -uirip pack` |
 | `state-rip-pack-opening` | Rip, cards in the stack | `Rip/RipView.swift:3` | One normal pack, torn | `-uifx rich -uirip pack -demo 0` |
 | `state-rip-pack-summary` | Rip, pack summary | `Rip/RipView.swift:77` | One normal pack, finished | `-uifx rich -uirip pack -autorip` |
@@ -306,6 +308,10 @@ A sheet, cover, or dialog has one entry per call site. Two call sites that prese
 | `state-theme-fill-review` | New to the master set, a theme binder | `Rip/MasterFillViews.swift:?` | Six TAG TEAM GX cards wait above the binder | `-uifx themes -uisheet themeFill` |
 | `state-fill-challenge-summary` | Challenge rip summary with the review | `Rip/MasterFillViews.swift:124` | A rip recorded for a master set challenge | `-uifx series -uirip challenge -autorip` |
 | `state-fill-offer` | Regular rip summary with Add N | `Rip/MasterFillViews.swift:160` | A regular rip while a master set is started | `-uifx rich -uirip binder -autorip` |
+| `state-sponsor-inbox` | Sponsor inbox, a product deal | `Social/SponsorViews.swift:4` | A product deal, two offers, and sponsor packs | `-uifx rich -uistate sponsors -uiroute social; swipeup:1` |
+| `state-sponsor-packs` | A sponsor mystery pack, opened | `Social/SponsorViews.swift:21` | One pack of a sponsor, opened off camera | `-uifx rich -uistate sponsors -uiroute social; swipeup:3, tap:Open, wait:5` |
+| `state-sponsor-video` | Rip summary with a sponsored video | `Social/ShortsViews.swift:549` | A cash deal and no series | `-uifx rich -uistate sponsordeal -uirip pack -autorip; swipeup:4` |
+| `state-sponsor-switch` | Rip summary with the sponsored switch | `Social/ShortsViews.swift:548` | A cash deal and a rip filmed for a challenge | `-uifx series -uistate sponsordeal -uirip challenge -autorip; swipeup:4` |
 | `state-contacts-top` | Contacts, filters and the want hint | `Hub/ContactsView.swift:5` | Rich save with the contact network: a Trusted contact that owes a favor, a Friend and a Regular with wants | `-uifx rich -uistate contacts -uiroute contacts` |
 | `state-contacts-favors` | Contacts, favors and introductions | `Hub/FavorsBox.swift:4` | An offered favor, a favor in progress, and a contact that owes a favor | `-uifx rich -uistate contacts -uiroute contacts; swipeup:1` |
 | `state-contacts-book` | Contacts, the book with specialty, influence, wants, and a missed favor | `Hub/ContactsView.swift:310` | The contact book rows: specialty tag, influence, circle, wants, owes a favor, remembers a missed favor, a check-in | `-uifx rich -uistate contacts -uiroute contacts; swipeup:2` |

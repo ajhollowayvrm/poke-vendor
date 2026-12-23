@@ -142,11 +142,13 @@ struct MysteryRevealView: View {
     @State private var burst = false
 
     private var total: Int { reveal.filler.count + 1 }
+    /// A sponsor pack cost nothing: the hit is compared with the price of the pack.
+    private var cost: Double { reveal.price > 0 ? reveal.price : reveal.pack.price }
 
     var body: some View {
         VStack(spacing: 16) {
             Text(reveal.pack.name).font(.title3.bold()).padding(.top, 36)
-            Text("You paid \(money(reveal.price)).").font(.subheadline).foregroundStyle(Theme.muted)
+            Text(reveal.price > 0 ? "You paid \(money(reveal.price))." : "A free pack from a sponsor.").font(.subheadline).foregroundStyle(Theme.muted)
             if !reveal.filler.isEmpty {
                 HStack(spacing: 8) {
                     ForEach(Array(reveal.filler.enumerated()), id: \.offset) { i, print in
@@ -164,7 +166,7 @@ struct MysteryRevealView: View {
                 // An overlay, so the burst does not take up room in the layout.
                 .overlay {
                     if burst {
-                        SparkleBurst(tier: reveal.hit.seen >= reveal.price ? .big : .small).frame(width: 500, height: 500)
+                        SparkleBurst(tier: reveal.hit.seen >= cost ? .big : .small).frame(width: 500, height: 500)
                     }
                 }
             if shown >= total {
@@ -176,8 +178,8 @@ struct MysteryRevealView: View {
                         RawLooks(condition: reveal.hit.condition)
                     }
                     Text("Worth \(quoteText(reveal.hit.seen, spread: reveal.hit.quoteSpread))").font(.title3.monospacedDigit().weight(.semibold))
-                        .foregroundStyle(reveal.hit.seen >= reveal.price ? Theme.green : Theme.orange)
-                    Text(reveal.hit.seen >= reveal.price ? "A win." : "Most mystery packs lose money.")
+                        .foregroundStyle(reveal.hit.seen >= cost ? Theme.green : Theme.orange)
+                    Text(reveal.hit.seen >= cost ? "A win." : "Most mystery packs lose money.")
                         .font(.caption).foregroundStyle(Theme.muted)
                 }
                 .transition(.opacity)
@@ -198,7 +200,7 @@ struct MysteryRevealView: View {
             }
             try? await Task.sleep(for: .milliseconds(250))
             burst = true
-            if reveal.hit.seen >= reveal.price { Haptics.hit() }
+            if reveal.hit.seen >= cost { Haptics.hit() }
         }
     }
 }

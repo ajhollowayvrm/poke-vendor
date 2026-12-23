@@ -3344,6 +3344,52 @@
   "expect": "sheet:streamSetup"
  },
  {
+  "id": "sheet-SponsorViews-23",
+  "group": "sheet",
+  "kind": "sheet",
+  "name": "MysteryRevealView",
+  "src": "Social/SponsorViews.swift:23",
+  "state": "Call site sheet. Same screen as `sheet-ShowDayView-64`.",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "sponsors",
+   "-uiroute",
+   "social"
+  ],
+  "steps": [
+   "swipeup:3",
+   "tap:Open",
+   "wait:5"
+  ],
+  "wait": 4,
+  "note": "Same screen as `sheet-ShowDayView-64`.",
+  "expect": "~A free pack from a sponsor."
+ },
+ {
+  "id": "dialog-SponsorViews-24",
+  "group": "dialog",
+  "kind": "confirmationDialog",
+  "name": "Drop the \\(dropping?.brand ?? ",
+  "src": "Social/SponsorViews.swift:24",
+  "state": "Call site confirmationDialog.",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "sponsors",
+   "-uiroute",
+   "social"
+  ],
+  "steps": [
+   "swipeup:1",
+   "tap:Drop sponsor"
+  ],
+  "wait": 4,
+  "expect": "~Drop the "
+ },
+ {
   "id": "sheet-StreamView-49",
   "group": "sheet",
   "kind": "sheet",
@@ -3420,7 +3466,7 @@
   "group": "state",
   "kind": "state",
   "name": "Ball reverse holo foils side by side (DEBUG)",
-  "src": "Hub/UIFixtures.swift:766",
+  "src": "Hub/UIFixtures.swift:784",
   "state": "Prismatic Pok\u00e9 Ball Umbreon and Professor's Research, Master Ball Umbreon",
   "launch": [
    "-uifx",
@@ -4387,6 +4433,94 @@
   ],
   "wait": 24,
   "expect": "fill:offer"
+ },
+ {
+  "id": "state-sponsor-inbox",
+  "group": "state",
+  "kind": "state",
+  "name": "Sponsor inbox, a product deal",
+  "src": "Social/SponsorViews.swift:4",
+  "state": "A product deal, two offers, and sponsor packs",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "sponsors",
+   "-uiroute",
+   "social"
+  ],
+  "steps": [
+   "swipeup:1"
+  ],
+  "wait": 4,
+  "expect": "route:social"
+ },
+ {
+  "id": "state-sponsor-packs",
+  "group": "state",
+  "kind": "state",
+  "name": "A sponsor mystery pack, opened",
+  "src": "Social/SponsorViews.swift:21",
+  "state": "One pack of a sponsor, opened off camera",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "sponsors",
+   "-uiroute",
+   "social"
+  ],
+  "steps": [
+   "swipeup:3",
+   "tap:Open",
+   "wait:5"
+  ],
+  "wait": 4,
+  "expect": "~A free pack from a sponsor."
+ },
+ {
+  "id": "state-sponsor-video",
+  "group": "state",
+  "kind": "state",
+  "name": "Rip summary with a sponsored video",
+  "src": "Social/ShortsViews.swift:549",
+  "state": "A cash deal and no series",
+  "launch": [
+   "-uifx",
+   "rich",
+   "-uistate",
+   "sponsordeal",
+   "-uirip",
+   "pack",
+   "-autorip"
+  ],
+  "steps": [
+   "swipeup:4"
+  ],
+  "wait": 22,
+  "expect": "*:summary"
+ },
+ {
+  "id": "state-sponsor-switch",
+  "group": "state",
+  "kind": "state",
+  "name": "Rip summary with the sponsored switch",
+  "src": "Social/ShortsViews.swift:548",
+  "state": "A cash deal and a rip filmed for a challenge",
+  "launch": [
+   "-uifx",
+   "series",
+   "-uistate",
+   "sponsordeal",
+   "-uirip",
+   "challenge",
+   "-autorip"
+  ],
+  "steps": [
+   "swipeup:4"
+  ],
+  "wait": 26,
+  "expect": "*:summary"
  },
  {
   "id": "state-contacts-top",

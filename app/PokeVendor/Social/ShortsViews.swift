@@ -534,6 +534,8 @@ struct RipEpisodeButtons: View {
     @State private var coolPosted: SocialPost?
     @State private var wheelPosted: [SeriesFormat: SocialPost] = [:]
     @State private var masterPosted: SocialPost?
+    @State private var videoPosted: SocialPost?
+    @State private var sponsored = false
 
     var body: some View {
         if let rip = model.episode {
@@ -543,6 +545,8 @@ struct RipEpisodeButtons: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.red)
                 }
+                sponsorSwitch
+                sponsorVideo(rip)
                 ripUntil(rip)
                 pnl(rip)
                 cool(rip)
@@ -552,6 +556,33 @@ struct RipEpisodeButtons: View {
         }
     }
 
+    /// True when this rip has a series episode to post.
+    private var hasSeriesEpisode: Bool {
+        (store.series(.ripUntil) != nil && store.canFilmRip(mode: model.mode, hitsOnly: model.hitsOnly))
+            || !model.recording.isEmpty
+    }
+
+    @ViewBuilder private var sponsorSwitch: some View {
+        if let deal = store.activeDeal, hasSeriesEpisode {
+            Toggle("Sponsored by \(deal.brand)", isOn: $sponsored)
+                .font(.subheadline)
+        }
+    }
+
+    /// With no series episode for this rip, the rip can be a sponsored video of its own.
+    @ViewBuilder private func sponsorVideo(_ rip: RipEpisode) -> some View {
+        if let videoPosted {
+            result("Sponsored video up", videoPosted)
+        } else if let deal = store.activeDeal, !hasSeriesEpisode {
+            Button("Post a sponsored video for \(deal.brand)") { videoPosted = store.postSponsoredVideo(rip) }
+                .buttonStyle(.borderedProminent)
+                .tint(Theme.cyan)
+        }
+    }
+
+    /// The switch counts only while a deal is open.
+    private var paid: Bool { sponsored && store.activeDeal != nil }
+
     @ViewBuilder private func ripUntil(_ rip: RipEpisode) -> some View {
         if let posted {
             result("Episode up", posted)
@@ -559,13 +590,13 @@ struct RipEpisodeButtons: View {
             let finale = rip.bestValue >= s.target
             let block = store.shortBlock(s, long: finale)
             Button(finale ? "Post the finale: \(rip.bestName) \(money(rip.bestValue))" : "Post episode: \(s.name)") {
-                posted = store.postRipEpisode(rip)
+                posted = store.postRipEpisode(rip, sponsored: paid)
             }
             .buttonStyle(.borderedProminent)
             .tint(finale ? Theme.green : Theme.cyan)
             .disabled(block != nil)
             if finale {
-                Button("Post the finale and give the card away") { posted = store.postRipEpisode(rip, giveAway: true) }
+                Button("Post the finale and give the card away") { posted = store.postRipEpisode(rip, giveAway: true, sponsored: paid) }
                     .buttonStyle(.borderedTap)
                     .disabled(block != nil || rip.hitCardID == nil)
             }
@@ -581,7 +612,7 @@ struct RipEpisodeButtons: View {
             let finale = store.pnlFinaleReady(s)
             let block = store.shortBlock(s, long: finale)
             Button(finale ? "Post the P&L finale: \(signedMoney(store.challengePnL(s)))" : "Post to the challenge: \(s.name)") {
-                pnlPosted = store.postPnLEpisode(rip: rip)
+                pnlPosted = store.postPnLEpisode(sponsored: paid, rip: rip)
             }
             .buttonStyle(.borderedProminent)
             .tint(finale ? Theme.green : Theme.cyan)
@@ -597,7 +628,7 @@ struct RipEpisodeButtons: View {
         } else if model.recording.contains(.coolStuff), let s = store.series(.coolStuff), let item = store.data.shorts.coolPending {
             let block = store.shortBlock(s, long: false)
             Button("Post the verdict: \(money(rip.pullValue)) against \(money(item.market)) sealed") {
-                coolPosted = store.postCoolStuffOpen(rip)
+                coolPosted = store.postCoolStuffOpen(rip, sponsored: paid)
             }
             .buttonStyle(.borderedProminent)
             .tint(item.worthIt(rip.pullValue) ? Theme.green : Theme.orange)
@@ -623,7 +654,7 @@ struct RipEpisodeButtons: View {
                 }
                 Button(finale ? "Post the finale: \(s.name)" : "Post to the series: \(s.name)") {
                     model.runMasterFill()
-                    let post = store.postMasterSetEpisode(seriesID: id, rip: rip)
+                    let post = store.postMasterSetEpisode(seriesID: id, sponsored: paid, rip: rip)
                     masterPosted = post
                     if post != nil { if outcome?.hit == true { Haptics.celebrate() } else { Haptics.hit() } }
                 }
@@ -646,7 +677,7 @@ struct RipEpisodeButtons: View {
                 .font(.caption)
                 .foregroundStyle(outcome.hit ? Theme.green : Theme.muted)
             Button(finale ? "Post the finale: \(s.name)" : "Post to the series: \(s.name)") {
-                let post = store.postPokedexEpisode(rip: rip)
+                let post = store.postPokedexEpisode(sponsored: paid, rip: rip)
                 wheelPosted[format] = post
                 if post != nil { if outcome.hit { Haptics.celebrate() } else { Haptics.hit() } }
             }

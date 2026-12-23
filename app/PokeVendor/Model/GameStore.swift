@@ -1310,6 +1310,7 @@ final class GameStore {
         var extras: [CardPrint] = []
         var newIDs: [UUID] = []
         notePackOpened(setSlug)
+        noteSponsorGiftOpened(sourceID)
         // The Pokédex records the pulls of this pack at the end of the function (Model/Pokedex.swift). A Hits only rip
         // (save false) records once for all its packs.
         defer { if saves { registerPokedex() } }
@@ -2048,6 +2049,8 @@ final class GameStore {
         lines += quotesEndDay()
         if data.gameOver == nil { lines += storageEndDay() }
         if data.gameOver == nil { lines += asBusiness { storeBreakInEndDay() } }
+        // After every system that can take an item (docs/79-sponsors.md).
+        lines += sponsorsEndDay()
         if data.gameOver == nil { lines += asBusiness { storeGrowthDay() } }
         if data.gameOver == nil { lines += businessCostsEndDay() }
         if data.gameOver == nil { lines += alertsEndDay() }

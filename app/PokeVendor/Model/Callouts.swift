@@ -24,13 +24,14 @@ enum HiddenActKind: String, Codable, CaseIterable, Hashable {
     case counterfeitSold    // knowingly sold a fake card, and the buyer did not find it
     case pumpAndDump        // sold into the player's own market call without saying that they own it
     case pileTakeBack       // kept a card from the giveaway pile of a challenge series (docs/59-wheel-challenges.md)
+    case shadySponsor       // a paid video for a company that cheats buyers (docs/79-sponsors.md)
 
     /// The callout type that this act becomes.
     var calloutType: CalloutType {
         switch self {
         case .shelfBuyout, .limitEvasion, .botCheckout, .storeBan, .botOrderCancelled, .priceGouge, .backDoorAllocation, .pumpAndDump: .greed
         case .plugPurchase, .plugSeized: .forbidden
-        case .sellResealed, .counterfeitSold: .productIntegrity
+        case .sellResealed, .counterfeitSold, .shadySponsor: .productIntegrity
         case .palmedHit, .unshippedOrder, .pileTakeBack: .fairness
         case .lowballKid: .kids
         }
@@ -55,6 +56,8 @@ enum HiddenActKind: String, Codable, CaseIterable, Hashable {
         case .counterfeitSold: 0.020
         case .pileTakeBack: 0.020
         case .pumpAndDump: 0.030
+        // Only a scandal brings it out (Model/Sponsors.swift).
+        case .shadySponsor: 0
         }
     }
 
@@ -78,6 +81,7 @@ enum HiddenActKind: String, Codable, CaseIterable, Hashable {
         case .counterfeitSold: 0.04
         case .pileTakeBack: 0.05
         case .pumpAndDump: 0.05
+        case .shadySponsor: 0
         }
     }
 
@@ -100,6 +104,7 @@ enum HiddenActKind: String, Codable, CaseIterable, Hashable {
         case .counterfeitSold: 0.7
         case .pileTakeBack: 0.8
         case .pumpAndDump: 0.7
+        case .shadySponsor: 0.6
         }
     }
 
@@ -122,6 +127,7 @@ enum HiddenActKind: String, Codable, CaseIterable, Hashable {
         case .counterfeitSold: "{who} says you sold them a fake and knew it."
         case .pumpAndDump: "{who} put your market call next to your sales: you told people to buy while you sold."
         case .pileTakeBack: "{who} says you kept a card from the giveaway pile that you promised to your viewers."
+        case .shadySponsor: "{who} says you sold your viewers on a sponsor that sends creators better packs and product than it sells them."
         }
     }
 }
@@ -747,7 +753,7 @@ extension GameStore {
         case .lowballKid: "A parent"
         case .palmedHit, .unshippedOrder: "A stream buyer"
         case .sellResealed, .counterfeitSold: "A buyer"
-        case .pileTakeBack: "A viewer"
+        case .pileTakeBack, .shadySponsor: "A viewer"
         case .shelfBuyout, .limitEvasion, .storeBan: "A shopper"
         default: "A collector"
         }

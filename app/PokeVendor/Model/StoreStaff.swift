@@ -263,6 +263,7 @@ extension GameStore {
         guard !ids.isEmpty else { return (0, 0) }
         let value = cards.reduce(0) { $0 + $1.realMarket } + sealed.reduce(0) { $0 + realMarket(of: $1) }
         cancelHolds(ids)
+        noteSponsorGiftsLost(ids)
         data.raw.removeAll { $0.isMissing }
         data.slabs.removeAll { $0.isMissing }
         data.sealed.removeAll { $0.isMissing }

@@ -175,6 +175,8 @@ RECIPES = [
     ("Inventory/CollectionViews.swift", "$picking", sheet("startMasterSet")),
     ("Inventory/CollectionViews.swift", "$pickingPokemon", sheet("startPokemonBinder", "series")),
     ("Inventory/CollectionViews.swift", "$pickingTheme", sheet("startThemeBinder", "themes")),
+    ("Social/SponsorViews.swift", "$reveal", dict(launch=["-uifx", "rich", "-uistate", "sponsors", "-uiroute", "social"], steps=["swipeup:3", "tap:Open", "wait:5"], wait=4)),
+    ("Social/SponsorViews.swift", "dropping", dict(launch=["-uifx", "rich", "-uistate", "sponsors", "-uiroute", "social"], steps=["swipeup:1", "tap:Drop sponsor"], wait=4)),
     ("Inventory/PokemonBinderViews.swift", "$confirmStop", dict(launch=["-uifx", "series", "-uiroute", "pokemonBinder"], steps=["swipeup:60", "tap:Stop this master set"], wait=5)),
     ("Rip/RipView.swift", "Palm the", dict(launch=["-uifx", "rich", "-uirip", "ship", "-sir", "-demo", "2"], steps=["wait:6", "tap:Palm it"], wait=8)),
     ("Stream/StreamView.swift", "$buyerCase", dict(launch=["-uifx", "rich", "-uistream", "ship"], steps=["tap:Rip for Jess"], wait=5)),
@@ -411,6 +413,17 @@ state("state-fill-challenge-summary", "Challenge rip summary with the review", "
 state("state-fill-offer", "Regular rip summary with Add N", "Rip/MasterFillViews.swift", "fill:offer", "A regular rip while a master set is started",
       ["-uifx", "rich", "-uirip", "binder"] + AR, wait=24)
 
+# --- Sponsors (docs/79-sponsors.md) ---
+SI = ["-uifx", "rich", "-uistate", "sponsors", "-uiroute", "social"]
+state("state-sponsor-inbox", "Sponsor inbox, a product deal", "Social/SponsorViews.swift", "struct SponsorInbox",
+      "A product deal, two offers, and sponsor packs", SI, steps=["swipeup:1"], wait=4)
+state("state-sponsor-packs", "A sponsor mystery pack, opened", "Social/SponsorViews.swift", "packRow",
+      "One pack of a sponsor, opened off camera", SI, steps=["swipeup:3", "tap:Open", "wait:5"], wait=4)
+state("state-sponsor-video", "Rip summary with a sponsored video", "Social/ShortsViews.swift", "sponsorVideo",
+      "A cash deal and no series", ["-uifx", "rich", "-uistate", "sponsordeal", "-uirip", "pack"] + AR, steps=["swipeup:4"], wait=22)
+state("state-sponsor-switch", "Rip summary with the sponsored switch", "Social/ShortsViews.swift", "sponsorSwitch",
+      "A cash deal and a rip filmed for a challenge", ["-uifx", "series", "-uistate", "sponsordeal", "-uirip", "challenge"] + AR, steps=["swipeup:4"], wait=26)
+
 # --- Contacts expansion (docs/62-contacts.md) ---
 CN = ["-uifx", "rich", "-uistate", "contacts"]
 state("state-contacts-top", "Contacts, filters and the want hint", "Hub/ContactsView.swift", "struct ContactsView",
@@ -456,7 +469,7 @@ EXPECT = {
     "state-rip-god-opening": "rip:open", "state-rip-god-summary": "*:summary", "state-rip-hits": "*Hits only. One swipe",
     "state-rip-etb": "~PROMO CARD", "state-rip-live": "LIVE",
     "state-car-vehicles": "*Range left today", "state-job-delivery-ebike": "~Your shift is by e-bike",
-    "state-challenge-picker": "sheet:recordMasterSet", "state-fill-review-start": "fill:start", "state-fill-review-end": "fill:end",
+    "state-challenge-picker": "sheet:recordMasterSet", "state-fill-review-start": "fill:start", "sheet-SponsorViews-23": "~A free pack from a sponsor.", "state-sponsor-inbox": "route:social", "state-sponsor-packs": "~A free pack from a sponsor.", "state-sponsor-video": "*:summary", "state-sponsor-switch": "*:summary", "state-fill-review-end": "fill:end",
     "state-fill-challenge-summary": "~NEW TO THE MASTER SET", "state-fill-offer": "fill:offer", "state-theme-list": "~TAG TEAM GX master set",
     "state-show-table": "~show:table", "state-show-buy": "show:table|buy|-|-", "state-show-sell": "show:table|sell|-|-", "state-show-stash": "~THEIR STASH", "state-finish-preview": "cover:finishes", "state-keep-card": "~Kept for", "state-show-keep-buyer": "~Grading candidate", "state-show-trade-binder": "~THEIR BINDER", "state-show-trade-binder-card": "~You own", "state-show-stash-rows": "~THEIR STASH", "state-show-setup": "~Stop at your storage unit", "state-shop-ties": "~Stock swap", "state-stock-from-storage": "~Items marked IN STORAGE", "state-back-room": "~Take home all",
     "state-show-trade": "show:table|trade|-|-", "state-show-coin": "*|coin|", "state-show-floor": "~show:floor",
