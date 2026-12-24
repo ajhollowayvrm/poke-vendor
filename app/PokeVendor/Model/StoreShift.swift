@@ -81,7 +81,10 @@ extension GameStore {
         }
         // The regulars who came by today. Read the IDs first: `addPoints` writes the contacts.
         let regulars = Array(storeRegulars().prefix(Balance.lockUpRegulars))
-        for id in regulars { addPoints(id, -Balance.lockUpRegularPoints) }
+        for id in regulars {
+            addPoints(id, -Balance.lockUpRegularPoints)
+            addTreatment(id, .lockedDoor)
+        }
         log(line)
         save()
         return line

@@ -181,6 +181,8 @@ struct Contact: Codable, Identifiable, Hashable {
     var nextOfferDay: Int?
     /// The day that they last brought a friend to the table or the counter (Model/ContactVisits.swift).
     var lastFriendDay: Int?
+    /// How the player treated them, newest first, at most 3 (Model/VisitorStyle.swift). Nil: nothing yet.
+    var treatment: [Treatment]?
 
     var inBook: Bool { registered == true }
 }
@@ -413,6 +415,7 @@ extension GameStore {
 
     func lowballed(_ id: String?) {
         addPoints(id, -2)
+        addTreatment(id, .lowball)
         watchedByBringer(id, penalty: true)
     }
     func walkedAway(_ id: String?) {

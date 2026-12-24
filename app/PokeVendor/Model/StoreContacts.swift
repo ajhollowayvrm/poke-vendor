@@ -117,6 +117,7 @@ extension GameStore {
         }
         recordDeal(c.id, what: "Bought the \(item.name) at your store", price: price, market: market, slug: item.setSlug, playerSells: true)
         let filled = fillWants(contactID: c.id, items: [item], price: price, market: market)
+        noteStaffSale(to: c.id)
         return "\(c.name) came into \(storeName) and bought the \(item.name) for \(money(price)).\(filled.map { " " + $0 } ?? "")"
     }
 

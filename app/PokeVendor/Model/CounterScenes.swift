@@ -295,6 +295,9 @@ extension ShowSession {
     func answerScene(_ id: String) {
         guard let v = current, let e = v.event, let scene = e.scene else { return }
         func chance(_ p: Double) -> Bool { Double.random(in: 0..<1) < p }
+        // A scene that raised the loyalty went well for the customer (Model/VisitorStyle.swift).
+        let loyaltyBefore = store.business.loyalty
+        defer { if store.business.loyalty > loyaltyBefore { noteGoodTreatment(v) } }
         // A visit that resumed can miss a scene item that sold or moved meanwhile. The scene then ends.
         let needed = ([e.item].compactMap { $0 } + e.wants)
         if !needed.isEmpty, !needed.allSatisfy({ one in table.contains { $0.id == one.id } }) {

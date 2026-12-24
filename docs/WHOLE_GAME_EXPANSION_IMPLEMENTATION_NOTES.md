@@ -46,3 +46,13 @@ changes a number, a formula, a limit, or a decided item. The commit of a phase a
 - **A rush reads the market value of each card as it is now** for the value cap. The grade is not known at that time.
 - **A slab at a grader (a review or a crossover) follows the same rules** as a raw card: post, rush, pre-listing, and plan.
 - **`grading-agency` rolls each of its 10,000 cards 4 times**, so the noise of the sample stays far under the 1 point.
+
+## Phase 3 (section D)
+
+- **The style table sets the patience of buyers only for the first offer rows.** The plan gives "other types" patience 2 and
+  "current values". A seller or a trader has patience 1 today (2 for a closet cleaner), so those values stay. The
+  concession of the table applies to all three.
+- **"Walks if rushed"** (vintage fan): a final offer with no counter before it, that does not fit, ends the visit.
+- **A treatment event speaks on one visit only.** Without this, one low offer lowers the patience of each later visit.
+- **A generous sale is a price more than 10% under market** (`generousMargin`), the rule that `recordDeal` uses today.
+- **A good scene is a scene that raises the store loyalty.**

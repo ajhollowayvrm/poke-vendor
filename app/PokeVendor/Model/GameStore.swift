@@ -252,6 +252,8 @@ struct GameData: Codable {
     var pricing = PricingDoctrine()
     /// Graded cards on eBay that are still at the grader (Model/PreListing.swift).
     var preListings: [PreListing] = []
+    /// Strangers from a good deal who come back (Model/VisitorStyle.swift).
+    var returning: [ReturningStranger] = []
 }
 
 /// A save from an older build can miss newer fields. Each missing field takes its default, so an update never wipes a run.
@@ -412,6 +414,7 @@ extension GameData {
         houseRules = v(.houseRules, houseRules)
         pricing = v(.pricing, pricing)
         preListings = v(.preListings, preListings)
+        returning = v(.returning, returning)
     }
 }
 

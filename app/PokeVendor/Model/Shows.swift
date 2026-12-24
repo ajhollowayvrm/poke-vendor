@@ -990,6 +990,10 @@ struct Visitor: Identifiable, Codable {
     var extraPacks: [ShowItem] = []
     /// A straight buy: the buyer pays the asking price and does not haggle (docs/38-loose-packs-and-straight-buys.md).
     var straight = false
+    /// A stranger from an earlier good deal who came back (Model/VisitorStyle.swift).
+    var returned: Bool? = nil
+    /// The player countered at least one time.
+    var countered: Bool? = nil
     /// Everything that a buyer wants: the item, the bundle item, and the other packs.
     var buyItems: [ShowItem] { item.map { [$0] + (extra.map { [$0] } ?? []) + extraPacks } ?? [] }
     /// A seller who turned down a trade instead of cash.
@@ -1906,6 +1910,7 @@ final class ShowSession {
             personalize(&visitor, who)
         } else {
             strangerReputation(&visitor)
+            bringBackStranger(&visitor)
         }
         if let bringer { visitor.line = "\(bringer.name) told me about your \(venue.kind == .store ? "store" : "table"). " + visitor.line }
         roundLimit(&visitor)
@@ -1972,6 +1977,7 @@ final class ShowSession {
                         patience: 2, line: "I found the \(VendorItem(goods: goods, price: price, market: market).name) you were after. It's yours for \(money(price)).",
                         goods: goods, goodsMarket: market, contactID: id)
         }
+        applyTreatment(&v, id)
     }
 
     /// A stranger reads the player's reputation: they pay a little more and ask a little less at a higher tier.
@@ -2004,6 +2010,7 @@ final class ShowSession {
         if wanted.isEmpty {
             guard !venue.tableRules else {
                 foundNothing += 1
+                store.addTreatment(regular, .nothing)
                 passed(type.foundNothingLine)
                 return nil
             }
@@ -2017,6 +2024,7 @@ final class ShowSession {
             let shown = store.tableShowings(item.id)
             if shown > 0, Double.random(in: 0..<1) < min(Balance.stalePassMax, Balance.stalePassPerShowing * Double(shown)) {
                 stalePassed += 1
+                store.addTreatment(id, .nothing)
                 passed("\(store.contact(id)?.name ?? "A regular") looked over your table. \"Same stuff as last time.\"")
                 return nil
             }
@@ -2063,6 +2071,7 @@ final class ShowSession {
             }
         }
         if type == .vintageFan { line = "I've been hunting for one of these. " + line }
+        if type == .player { line = "It's for my deck. " + line }
         if let rival, !item.pc, rivalItems.contains(item.id) {
             let theirs = Money.dealRound(asking(item) * (1 - Balance.rivalUndercut))
             if top > theirs {
@@ -2090,17 +2099,23 @@ final class ShowSession {
             let room = budget.map { $0 - asking(item) }
             extra = pick(wanted.filter { one in one.id != item.id && !one.pc && (room.map { asking(one) <= $0 } ?? true) })
         }
+        // A sealed collector takes 2 of a product: one to open, and one to keep.
+        if type == .sealedCollector, !item.pc, item.kind == .sealed {
+            let room = budget.map { $0 - asking(item) }
+            extra = wanted.first { $0.id != item.id && !$0.pc && $0.productID == item.productID && $0.name == item.name && (room.map { asking(item) <= $0 } ?? true) } ?? extra
+        }
         if let extra { top += extra.market * top / max(item.market, 0.25) }
         let ask = asking(item) + (extra.map(asking) ?? 0)
+        let style = Balance.visitorStyle(type)
         // A round number, and never over the asking price: a buyer at the price pays the sticker.
-        var offer = min(ask, max(1, Money.dealRound(min(ask, top * Double.random(in: 0.72...0.9)))))
+        var offer = min(ask, max(1, Money.dealRound(min(ask, top * Double.random(in: style.opening)))))
         // A price sticker anchors the buyer: the opening offer moves toward the asking price, but not over the top.
         if stickered, offer < ask { offer = min(ask, max(offer, Money.dealRoundDown(min(ask, top, offer + (ask - offer) * Balance.stickerOfferPull)))) }
         // A PC item never goes under its PC price, so the buyer opens there.
         if item.pc { offer = ask }
         let pair = extra.map { "I'd take both, the \(item.name) and the \($0.name). " } ?? ""
         var v = Visitor(type: type, name: Self.names.randomElement() ?? "A buyer", intent: .buy, item: item, limit: buyLimit(top: top, ask: ask, item: item),
-                        offer: offer, patience: type == .flipper ? 1 : 2,
+                        offer: offer, patience: style.patience,
                         line: (extra == nil ? line : pair) + (offer >= ask ? "I'll take \(extra == nil ? "it" : "them") at your price."
                                                                              : "Would you take \(money(offer))\(extra == nil ? "" : " for the pair")?"))
         v.extra = extra
@@ -2309,6 +2324,11 @@ final class ShowSession {
     // MARK: Deals
 
     /// The person the player is dealing with: at the table, or on the floor.
+    #if DEBUG
+    /// Verify mode: puts items on the table with no setup (Verify/CustomerChecks.swift).
+    func verifyTable(_ items: [ShowItem]) { table = items }
+    #endif
+
     var current: Visitor? { phase == .table ? visitor : approach }
 
     func setCurrent(_ v: Visitor?) {
@@ -2363,6 +2383,8 @@ final class ShowSession {
             }
             if !fakeChecked, items.contains(where: { buyerCatchesFake(v, $0) }) { return }
             let names = items.map(\.name).joined(separator: " and ")
+            // An item that the player kept for this contact (docs/70-keep-tags.md).
+            let kept = v.contactID != nil && items.contains { (store.card($0.id)?.savedFor ?? store.sealedItem($0.id)?.savedFor) == v.contactID }
             let pay = store.rollPayment(price: v.offer, contactID: v.contactID, atStore: venue.kind == .store, buyer: v.name)
             if pay.walked || pay.scam {
                 if pay.scam {
@@ -2397,6 +2419,7 @@ final class ShowSession {
             store.recordDeal(v.contactID, what: "Sold them \(names)", price: v.offer, market: market, slug: item.setSlug, scored: true,
                              playerSells: true)
             store.fillWants(contactID: v.contactID, items: items, price: v.offer, market: market)
+            if kept { store.addTreatment(v.contactID, .kept) }
             score(.sell, price: v.offer, market: market, pushed: v.offer > v.firstOffer + 0.001, v)
             if v.lostFlip { store.lostFlipStory(name: v.name, venue: venue.name, price: v.offer) }
         case .trade:
@@ -2645,6 +2668,7 @@ final class ShowSession {
             note = "Your PC price is \(money(pcFloor(v))). You do not go lower."
             return
         }
+        v.countered = true
         // An offer under 60% of market to a seller is a lowball. A contact remembers it.
         if v.intent == .sell, v.goodsMarket > 0, price < v.goodsMarket * 0.6, !v.naive { store.lowballed(v.contactID) }
         // Perk 14 (Frank): a seller at the flea market accepts a counter up to 5% lower (Model/Perks.swift).
@@ -2678,7 +2702,7 @@ final class ShowSession {
         }
         v.patience -= 1
         // A tired player haggles worse: the other side moves less (docs/16, Late nights).
-        let moved = v.offer + (v.limit - v.offer) * Double.random(in: 0.5...0.9) * store.tiredFactor
+        let moved = v.offer + (v.limit - v.offer) * Double.random(in: Balance.visitorStyle(v.type).concession) * store.tiredFactor
         v.offer = Money.dealRound(v.intent == .sell ? max(v.limit, moved) : min(v.limit, moved))
         v.line = Haggle.tell(gap) + " " + (v.intent == .sell ? "I could do \(money(v.offer)). That's as low as I go." : "Hmm. I can go to \(money(v.offer)). That's about my limit.")
         setCurrent(v)
@@ -2745,6 +2769,9 @@ final class ShowSession {
             v.line = fits ? "Deal." : "Fine. You've got a deal."
             setCurrent(v)
             accept()
+        } else if v.type == .vintageFan, v.countered != true {
+            // A vintage fan likes to take time. A final offer with no talk before it rushes them.
+            walkAway(v, line: "I don't like to be rushed.")
         } else if fair {
             leavePolitely(v)
         } else {
@@ -2950,7 +2977,7 @@ final class ShowSession {
         }
         v.patience -= 1
         // The seller's ask moves toward their lowest price, as with a cash counter.
-        let moved = v.offer + (v.limit - v.offer) * Double.random(in: 0.5...0.9) * store.tiredFactor
+        let moved = v.offer + (v.limit - v.offer) * Double.random(in: Balance.visitorStyle(v.type).concession) * store.tiredFactor
         v.offer = Money.dealRound(max(v.limit, moved))
         v.line = "\(Haggle.tell(gap)) Add a bit more. I could do \(money(v.offer)) in value."
         setCurrent(v)
@@ -2986,6 +3013,9 @@ final class ShowSession {
     /// Scores a table deal for fairness (docs/30-haggling-and-deal-reputation.md).
     func score(_ side: DealSide, price: Double, market: Double, pushed: Bool, _ v: Visitor, share: Double? = nil) {
         guard !v.flipped, market > 0 else { return }
+        let part = share ?? price / market
+        if price >= Balance.dealScoreMinPrice, Haggle.grade(side, share: part, pushed: pushed, kid: v.type == .kid) == .generous
+            || (side == .sell && part < 1 - Balance.generousMargin) { noteGoodTreatment(v) }
         dealRep += store.scoreDeal(side, price: price, market: market, share: share ?? price / market, pushed: pushed,
                                    kid: v.type == .kid, with: v.name, at: venue.name)
     }

@@ -19,6 +19,7 @@
 		058F38F720A52D2D38C56CD1 /* champions-path.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B2447127F65338C5A35C8B0 /* champions-path.json */; };
 		064CBF3B931AFC76F493CED8 /* perfect-order.json in Resources */ = {isa = PBXBuildFile; fileRef = DB6AC5DEAC545E0CC2CCF008 /* perfect-order.json */; };
 		0654C54986F63534C9F531FF /* StoreRunViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7653D159E767B267752F265 /* StoreRunViews.swift */; };
+		06F0A5E3E5DC33F43773DEE2 /* CustomerChecks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20CBA2026648BF14A4D5EED1 /* CustomerChecks.swift */; };
 		0815C18571FE1A847CEA8F07 /* UIFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC451B8C06B6A2545A08806E /* UIFixtures.swift */; };
 		085A46C44F6F4811EA21DE23 /* crown-zenith.json in Resources */ = {isa = PBXBuildFile; fileRef = C54A7EE716D8B3165068669F /* crown-zenith.json */; };
 		0995BCAC20317ADD99AB997E /* Taxes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB5F86050C95B7226F93873C /* Taxes.swift */; };
@@ -207,6 +208,7 @@
 		70DF3A3E570528BDFD6AA2D0 /* gym-heroes.json in Resources */ = {isa = PBXBuildFile; fileRef = DEFF895D495560C72743EFB4 /* gym-heroes.json */; };
 		72C182746A4405977ED499E5 /* unseen-forces.json in Resources */ = {isa = PBXBuildFile; fileRef = A0F8FE73178F1D0515A4ECD8 /* unseen-forces.json */; };
 		73BD7EB27809B834E1BBEB07 /* MarkGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100E9F83C6809DE923B2E1CC /* MarkGallery.swift */; };
+		74122C85B092D72AE56307F0 /* VisitorStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2F78B3099E124589893B413 /* VisitorStyle.swift */; };
 		748F17D76856E7D5114DAD0C /* CollabViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 335CCAF5ADE325A14E5CA903 /* CollabViews.swift */; };
 		74EEDD63D144AA5763AC749F /* IntroSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9131DB01B56BAE38D3ED3258 /* IntroSheet.swift */; };
 		7596F82261D15C4D25D7DA64 /* Condition.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAFC1AB6090289298D64A7E6 /* Condition.swift */; };
@@ -535,6 +537,7 @@
 		1F3BA8BD31DC2985216CD192 /* ContactsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactsView.swift; sourceTree = "<group>"; };
 		201CF0C8665BF1729BF4B106 /* paldean-fates.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "paldean-fates.json"; sourceTree = "<group>"; };
 		20B64B0E4E1CBDC1B644E3B0 /* FoilGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoilGallery.swift; sourceTree = "<group>"; };
+		20CBA2026648BF14A4D5EED1 /* CustomerChecks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomerChecks.swift; sourceTree = "<group>"; };
 		20D2A072C747DEAB8413196A /* Supplies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Supplies.swift; sourceTree = "<group>"; };
 		21E8419063A97C092268531A /* ChaseBoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChaseBoardView.swift; sourceTree = "<group>"; };
 		22DCF071A80BA4398E968082 /* HubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubView.swift; sourceTree = "<group>"; };
@@ -910,6 +913,7 @@
 		E1FEB9B30664C20D7476B7A8 /* SetPollViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetPollViews.swift; sourceTree = "<group>"; };
 		E20845FB5280BA69E0BC46DC /* ShowDayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowDayView.swift; sourceTree = "<group>"; };
 		E2C37728A75E9DAA553E18ED /* Milestones.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Milestones.swift; sourceTree = "<group>"; };
+		E2F78B3099E124589893B413 /* VisitorStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitorStyle.swift; sourceTree = "<group>"; };
 		E30007F1C68AA6B5E495F5ED /* HitFlourishes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HitFlourishes.swift; sourceTree = "<group>"; };
 		E31479E39C7B363F7E989E45 /* PrintRuns.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrintRuns.swift; sourceTree = "<group>"; };
 		E325C3036E4BE1CF6DB83D93 /* CloseChecks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloseChecks.swift; sourceTree = "<group>"; };
@@ -1056,6 +1060,7 @@
 			children = (
 				BDFA20E86546D39B4AD087D4 /* CatalogLintCheck.swift */,
 				E325C3036E4BE1CF6DB83D93 /* CloseChecks.swift */,
+				20CBA2026648BF14A4D5EED1 /* CustomerChecks.swift */,
 				06904BBBC1E55B9A03DED01E /* EconomyChecks.swift */,
 				5B8140DE4BB075F2AEE26907 /* GradingChecks.swift */,
 				4D2BB9984E5AA9289971672C /* LoopChecks.swift */,
@@ -1418,6 +1423,7 @@
 				53B97EA252ACDE6C80ABD01C /* Vehicles.swift */,
 				EEB56BD1BA5568BA2330E6A5 /* Vending.swift */,
 				E045FCAD07023E23A8B677B4 /* Vendors.swift */,
+				E2F78B3099E124589893B413 /* VisitorStyle.swift */,
 				3E84418F33C5DBE637596232 /* Weather.swift */,
 				9BF7D7F622F36932845A079E /* WheelChallenge.swift */,
 				93A0BCABB4AA9FD6C9E14979 /* Wholesale.swift */,
@@ -1863,6 +1869,7 @@
 				4F1A0F2036B56C383072F84E /* CreatorEconomy.swift in Sources */,
 				CBF687697449D7F80AE6D64D /* CreditCard.swift in Sources */,
 				8C190C529EDF9E2919F7750F /* CreditCardViews.swift in Sources */,
+				06F0A5E3E5DC33F43773DEE2 /* CustomerChecks.swift in Sources */,
 				5C5CC0A5FD0A624204B0F2C8 /* DailySceneSheet.swift in Sources */,
 				EE091D2E13AF9F62EA72FD87 /* DailyScenes.swift in Sources */,
 				D90345D7928D6B1B77B76F3C /* Debt.swift in Sources */,
@@ -2120,6 +2127,7 @@
 				F5AC00EB1CE6D87281F4CBF9 /* VendingViews.swift in Sources */,
 				94D4D216B5171391265B5753 /* Vendors.swift in Sources */,
 				D2C94BD25D63AB525EA6966D /* Verify.swift in Sources */,
+				74122C85B092D72AE56307F0 /* VisitorStyle.swift in Sources */,
 				7D71A92431332B26D0BA9ED7 /* WalletView.swift in Sources */,
 				ACD6E39852B419F37B959A97 /* Weather.swift in Sources */,
 				9184FE1A5C252F14953FBBCF /* WheelChallenge.swift in Sources */,

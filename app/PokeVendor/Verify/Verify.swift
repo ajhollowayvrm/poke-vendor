@@ -117,7 +117,7 @@ enum VerifyRunner {
     /// The registry, in the order of the run.
     static var checks: [VerifyCheck] {
         [.catalogLint, .smokeAura, .smokeRumor, .smokeClosedRun, .smokePackPost, .packFill, .determinism, .escrow,
-         .economy, .closeResolution, .highVariance, .calloutScaling, .ambient, .editions, .fuzz, .houseRules, .pricing, .gradingAgency]
+         .economy, .closeResolution, .highVariance, .calloutScaling, .ambient, .editions, .fuzz, .houseRules, .pricing, .gradingAgency, .customers]
     }
 
     /// The checks with a failure that AJ accepted, and why. Such a check runs in full. It reports `KNOWN`, it is not in

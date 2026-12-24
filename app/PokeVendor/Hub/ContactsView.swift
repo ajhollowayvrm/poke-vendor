@@ -342,6 +342,11 @@ private struct ContactRow: View {
             if let memory = contact.memory.first {
                 Text("Last: \(memory)").font(.caption2).foregroundStyle(Theme.muted).lineLimit(1)
             }
+            // How the player treated them. The newest one sets the mood of the next visit (Model/VisitorStyle.swift).
+            if let newest = contact.treatment?.first {
+                Label("\(newest.kind.label), day \(newest.day + 1)", systemImage: newest.kind.icon)
+                    .font(.caption2).foregroundStyle(newest.kind.isGood ? Theme.green : Theme.orange).lineLimit(1)
+            }
             bookAction
         }
         .padding(12)
