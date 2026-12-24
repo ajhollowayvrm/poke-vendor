@@ -174,8 +174,11 @@ extension Balance {
     static let packReturnDays = 2...4
     /// The chance that a buyer comes back for one more unit, by stars.
     static func packRepeatChance(stars: Int) -> Double { stars >= 4 ? 0.35 : stars == 3 ? 0.10 : 0 }
-    /// More than this share of 1-star reviews, with at least this number of reviews, makes the platform refund the run.
+    /// The platform reads a run each night from this number of reviews (`packIsBadRun`). The share is the 1-star
+    /// share of the recent reviews that makes it read all recent runs.
     static let packBadRunShare = 0.4
+    /// A run is bad when its sold units give less than this share of the price that the buyers paid for them, in total.
+    static let packBadRunValue = 0.5
     static let packBadRunMinReviews = 10
     static let packBanDays = 28
     /// A bad run with fewer paid sales than this gets the refunds and the trust cost, but no ban.
@@ -1114,7 +1117,7 @@ extension GameStore {
 
     /// Anti-exploit item 3: the buyers of the whole run get the money back, the channels keep the fees, the run
     /// closes, and the platform bans the packs of the player when the run had `packBanMinSales` paid sales. The items of the sold units do not come back.
-    private func refundWholeRun(_ packID: UUID, why: String? = nil) -> String? {
+    private func refundWholeRun(_ packID: UUID) -> String? {
         guard var pack = playerPack(packID), !pack.refunded else { return nil }
         pack.refunded = true
         var total = 0.0
@@ -1132,7 +1135,7 @@ extension GameStore {
         record.problems.append(data.day)
         data.sellerRecords[SellerPlatform.ebay.rawValue] = record
         data.social.authenticity = max(0, data.social.authenticity - Balance.packAuthRefund)
-        let line = "\(why ?? "Too many buyers of \(pack.name) gave 1 star.") All buyers got their money back (\(money(total))). The fees stay with the channels\(ban ? ", and the platform banned your packs for \(Balance.packBanDays) days" : "")."
+        let line = "The buyers of \(pack.name) got less than half of what they paid. All buyers got their money back (\(money(total))). The fees stay with the channels\(ban ? ", and the platform banned your packs for \(Balance.packBanDays) days" : "")."
         log(line)
         return line
     }
@@ -1214,11 +1217,14 @@ extension GameStore {
         sale.paid > 0 && sale.got < sale.paid * Balance.packStarLimits[0].below
     }
 
-    /// The platform rule: more than `packBadRunShare` of the paid sales of the run are bad. It reads the value that
-    /// each buyer got and not the stars, so premium packaging does not change it.
+    /// The platform rule: the sold units give, in total, less than `packBadRunValue` of the price paid for them.
+    /// It reads the value that each buyer got and not the stars, so premium packaging does not change it. It reads the
+    /// total and not the number of bad sales, so an honest run of many small units and a few large ones is not bad.
+    /// Unsold units do not count.
     static func packIsBadRun(_ pack: PlayerPack) -> Bool {
         let paid = pack.sales.filter { $0.paid > 0 }
-        return !paid.isEmpty && Double(paid.filter(packIsBadSale).count) / Double(paid.count) > Balance.packBadRunShare
+        let price = paid.reduce(0) { $0 + $1.paid }
+        return price > 0 && paid.reduce(0) { $0 + $1.got } < price * Balance.packBadRunValue
     }
 
     /// A run closed. The buyers of the sold units get the platform rule now, with no minimum number of reviews, so a
@@ -1245,7 +1251,7 @@ extension GameStore {
             log("You closed \(pack.name) early, and the listing was not true. Each buyer who got less than the price has the money back.")
         }
         guard Self.packIsBadRun(pack) else { return }
-        _ = refundWholeRun(packID, why: "Most buyers of \(pack.name) got almost nothing.")
+        _ = refundWholeRun(packID)
         // A booth sale with premium packaging got no refund at the table. It gets one now.
         guard var done = playerPack(packID) else { return }
         for s in done.sales.indices where done.sales[s].channel == .booth && Self.packIsBadSale(done.sales[s]) { refund(&done, sale: s) }
@@ -1292,7 +1298,7 @@ extension GameStore {
             updatePack(id) { $0 = pack }
             // The platform rule.
             if pack.reviewCount >= Balance.packBadRunMinReviews, Self.packIsBadRun(pack),
-               let line = refundWholeRun(id, why: "Most buyers of \(pack.name) got almost nothing.") {
+               let line = refundWholeRun(id) {
                 lines.append(line)
             }
         }

@@ -621,7 +621,7 @@ struct PackRunBody: View {
             VStack(spacing: 14) {
                 PlayerPackArt(style: pack.style, size: 96)
                 if pack.refunded {
-                    Banner(text: "The platform refunded this run. Too many buyers left a 1-star review.", color: Theme.orange)
+                    Banner(text: "The platform refunded this run. Buyers got less than half of what they paid.", color: Theme.orange)
                 }
                 status(pack, run)
                 liveOdds(pack, run)

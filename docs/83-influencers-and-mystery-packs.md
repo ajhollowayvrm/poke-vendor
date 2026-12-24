@@ -214,9 +214,12 @@ The player makes and sells mystery packs in Pack Studio (first Inventory screen)
   only to a run with 5 paid sales or more. A smaller bad run gets the refunds and the trust cost only.
 - **The price and the contents.** The real mean value of a unit changes the demand on each channel. At 50% of the price
   or more, it changes nothing. At 10% or less, nobody buys, also with a false listing.
-- **The close of a run.** The rule of the junk run applies at each close, with no minimum number of reviews. A sale is
-  bad when the buyer got less than 35% of the price. That sale also gets 1 star, before the packaging bonus. An early close of a run with a false listing also shows the lie,
-  and each buyer who got less than the price gets the money back.
+- **The bad run.** A run is bad when its sold units give less than 50% of the price paid for them, in total. The count
+  of weak sales does not matter, so an honest run of many small units and a few large ones is not bad. The platform
+  reads this each night from 10 reviews, and at each close with no minimum number of reviews.
+- **A weak sale.** A buyer who got less than 35% of the price gives 1 star, before the packaging bonus.
+- **A false listing.** An early close of a run with a false listing shows the lie, and each buyer who got less than the
+  price gets the money back.
 - **The Verified Odds seal.** Inez Marrow buys 3 real units and tests the listing. An honest listing gets the seal
   for 60 days and trust +10. The publish sheet and the run screen show the seal. A lie that comes out removes it.
 
