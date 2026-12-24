@@ -6,7 +6,7 @@ import Foundation
 extension VerifyCheck {
     static let closeResolution = VerifyCheck(name: "close-resolution", covers: "64 (the close rule)") { log in
         // A bad sale: each unit gives 5% of the price. A good sale: each unit gives 85%.
-        for sold in [1, 2, 9] {
+        for sold in [1, 2, Balance.packBanMinSales - 1, Balance.packBanMinSales, 9] {
             VerifyClose.run("bad, \(sold) sold, early close", value: 0.05, sold: sold, bad: true, log: log)
         }
         // No review on the run at all: the rule reads what each buyer got, not the reviews.
@@ -62,7 +62,9 @@ enum VerifyClose {
             log.expect(refunded == paid.count, "\(name): \(paid.count - refunded) bad sales have no refund")
             log.expect(kept <= 0.001, "\(name): the seller keeps \(money(kept)) of a bad run")
             log.expect(store.data.social.authenticity <= authenticity - Balance.packAuthRefund + 1e-9, "\(name): no trust effect")
-            log.expect(banned, "\(name): no platform ban")
+            // The ban needs a sample of paid sales. The refunds and the trust cost do not.
+            let needs = sold >= Balance.packBanMinSales
+            log.expect(banned == needs, "\(name): \(banned ? "a ban with only \(sold) sales" : "no platform ban")")
         } else {
             // A good unit can still come back by the small return chance, and that sale is not a refund of the close.
             log.expect(paid.allSatisfy { !$0.refunded || $0.returnDay != nil }, "\(name): a good sale got a refund")

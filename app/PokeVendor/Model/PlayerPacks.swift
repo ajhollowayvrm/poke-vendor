@@ -178,6 +178,8 @@ extension Balance {
     static let packBadRunShare = 0.4
     static let packBadRunMinReviews = 10
     static let packBanDays = 28
+    /// A bad run with fewer paid sales than this gets the refunds and the trust cost, but no ban.
+    static let packBanMinSales = 5
     /// The daily chance that a lie comes out: `packLieBase + packLiePerUnit × units sold`, at most `packLieMax`.
     static let packLieBase = 0.02
     static let packLiePerUnit = 0.004
@@ -1111,7 +1113,7 @@ extension GameStore {
     }
 
     /// Anti-exploit item 3: the buyers of the whole run get the money back, the channels keep the fees, the run
-    /// closes, and the platform bans the packs of the player. The items of the sold units do not come back.
+    /// closes, and the platform bans the packs of the player when the run had `packBanMinSales` paid sales. The items of the sold units do not come back.
     private func refundWholeRun(_ packID: UUID, why: String? = nil) -> String? {
         guard var pack = playerPack(packID), !pack.refunded else { return nil }
         pack.refunded = true
@@ -1123,12 +1125,14 @@ extension GameStore {
         }
         updatePack(packID) { $0 = pack }
         if let runID = pack.runID { closePackRun(runID) }
+        // The ban needs a sample. The refunds above and the trust cost apply from the first sale.
+        let ban = pack.sales.filter { $0.paid > 0 }.count >= Balance.packBanMinSales
         var record = data.sellerRecords[SellerPlatform.ebay.rawValue] ?? SellerRecord()
-        record.packBanUntil = data.day + Balance.packBanDays
+        if ban { record.packBanUntil = data.day + Balance.packBanDays }
         record.problems.append(data.day)
         data.sellerRecords[SellerPlatform.ebay.rawValue] = record
         data.social.authenticity = max(0, data.social.authenticity - Balance.packAuthRefund)
-        let line = "\(why ?? "Too many buyers of \(pack.name) gave 1 star.") All buyers got their money back (\(money(total))). The fees stay with the channels, and the platform banned your packs for \(Balance.packBanDays) days."
+        let line = "\(why ?? "Too many buyers of \(pack.name) gave 1 star.") All buyers got their money back (\(money(total))). The fees stay with the channels\(ban ? ", and the platform banned your packs for \(Balance.packBanDays) days" : "")."
         log(line)
         return line
     }

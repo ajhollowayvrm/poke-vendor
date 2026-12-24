@@ -210,7 +210,8 @@ The player makes and sells mystery packs in Pack Studio (first Inventory screen)
 - **Lies.** The listing can show false tier counts or a false chase value, and the player can pull the chase unit.
   Each lie is a hidden act with a daily chance to come out (`0.02 + 0.004 × units sold`, 0.5 at most).
 - **The junk run.** When buyers find a run of junk, all paid sales get the money back, the channels keep the fees,
-  the sold items do not come back, the run closes, and the player cannot publish for 28 days.
+  the sold items do not come back, the run closes, and the player cannot publish for 28 days. The 28 days apply
+  only to a run with 5 paid sales or more. A smaller bad run gets the refunds and the trust cost only.
 - **The price and the contents.** The real mean value of a unit changes the demand on each channel. At 50% of the price
   or more, it changes nothing. At 10% or less, nobody buys, also with a false listing.
 - **The close of a run.** The rule of the junk run applies at each close, with no minimum number of reviews. A sale is
