@@ -266,6 +266,8 @@ struct GameData: Codable {
     var gallery = GalleryState()
     /// The milestone chapters (Model/Chapters.swift).
     var chapters = ChapterState()
+    /// The filters and the retainer of the show spotter (Model/Spotter.swift).
+    var spotter = SpotterState()
 }
 
 /// A save from an older build can miss newer fields. Each missing field takes its default, so an update never wipes a run.
@@ -433,6 +435,7 @@ extension GameData {
         loanDamages = v(.loanDamages, loanDamages)
         gallery = v(.gallery, gallery)
         chapters = v(.chapters, chapters)
+        spotter = v(.spotter, spotter)
     }
 }
 
@@ -2086,6 +2089,7 @@ final class GameStore {
         if data.gameOver == nil { lines += collectionsEndDay() }
         if data.gameOver == nil { lines += lossesEndDay() }
         lines += quotesEndDay()
+        lines += spotterEndDay()
         if data.gameOver == nil { lines += storageEndDay() }
         if data.gameOver == nil { lines += asBusiness { storeBreakInEndDay() } }
         // After every system that can take an item (docs/79-sponsors.md).

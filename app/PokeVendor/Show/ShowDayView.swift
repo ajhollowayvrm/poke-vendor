@@ -175,6 +175,13 @@ struct ShowDayView: View {
                     .foregroundStyle(session.showResult >= 0 ? Theme.green : Theme.orange)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
+            // The report of the spotter, from the opening of the show day (Model/Spotter.swift).
+            if let report = session.spotterReport {
+                Text(report.line.keepingTimesTogether)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(report.marks.isEmpty ? Theme.muted : Theme.orange)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             // Walk-ins who grab something small and pay while you handle the counter (docs/39-store-shift.md).
             if session.venue.kind == .store, session.registerCount > 0 {
                 Text("Register ·\u{00A0}\(session.registerCount) small sale\(session.registerCount == 1 ? "" : "s") ·\u{00A0}\(money(session.registerTotal))")

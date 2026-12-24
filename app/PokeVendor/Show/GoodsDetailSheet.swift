@@ -13,6 +13,8 @@ struct GoodsDetailSheet: View {
     var ask: (() -> Void)?
     /// The price of the buy button, when the seller's price is not the item's price (a hunting place).
     var price: Double?
+    /// Why the spotter marked the item (Model/Spotter.swift). Nil: no mark.
+    var spotter: String? = nil
 
     var body: some View {
         NavigationStack {
@@ -25,6 +27,7 @@ struct GoodsDetailSheet: View {
                         header(card)
                         if item.looksOff { LooksOffLine(sealed: false) }
                         ErrorLine(goods: item.goods)
+                        SpotterLine(reason: spotter)
                         prices(card)
                         if let condition = card.condition {
                             ConditionBox(condition: condition, toolOffer: false)

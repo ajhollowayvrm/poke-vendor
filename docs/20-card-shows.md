@@ -124,6 +124,43 @@ table while the player walks the floor.
 - The time with no one at the table is 0, so the theft roll uses no away time. The base theft chance stays.
 - The summary shows how many sales the helper made. A saved visit keeps the helper.
 
+### A spotter on the floor
+
+At a card show, the player can bring a spotter, with a table or as a walk-in. The spotter only points. The player looks,
+haggles, and buys. The spotter does not work at a meet, a sale, the store, or on eBay (`Model/Spotter.swift`).
+
+| Way to pay | Cost | How it works |
+| --- | --- | --- |
+| Per show | $40 for each show day, or $20 at a small show | The player chooses it on the setup screen. The money goes out once, when the show day starts, from the same money as the paid helper. A player who cannot pay gets no spotter and no charge. |
+| Full-time | $240 every 28 days | Each show day has the spotter, with no day charge. The End Day bill goes to the ledger as "Spotter retainer". A player who cannot pay loses the spotter. A spotter who is let go stays to the end of the paid days. |
+
+- **The pass.** The spotter walks the floor once each show day, when the player leaves the setup screen and before any
+  floor action. It takes no show time. It reads the stock and the prices of that day, and it rolls nothing.
+- **The report.** The show header says, for example, "Spotter: 3 vendors marked · best 62% of market", or "Spotter:
+  nothing matched your filters today".
+- **The marks.** On the floor list, a marked table has the tag "Deal spotted · 2 · best 62% of market" before the first
+  look. In the table, a marked item says why: "Spotter: 72% of market · $18 under", or "Spotter: error print". The floor
+  list also shows the filters of today's pass.
+- **A snapshot.** The marks do not change when the filters or the prices change. New filters start at the next show day
+  with a spotter. A mark goes away only when its item leaves the table.
+- **Time.** The first look, a buy, and asking for a deal take the same time as before.
+- **Fakes.** The spotter does not check for fakes.
+
+The player sets the filters on the setup screen, the show's screen, or the Upgrades screen. An item must pass all of them.
+
+| Filter | Default | Notes |
+| --- | --- | --- |
+| Under market | At least 15% | 0% to 50% |
+| Price range | $0 to no limit | The sticker price |
+| Dollars under market | At least $5 | $0 is off |
+| Kinds of stock | Raw singles, slabs, and sealed | At least one stays on |
+| Eras | Vintage, older, and modern | At least one stays on |
+| Raw cards below Near Mint | On | A worn card counts against the price of its condition |
+| Error prints | On | The spotter sees an error without the Error card guide. By default, an error print does not need to pass the price filters: percent, price range, and dollars |
+| Mystery packs | Off | A pack counts against its list price |
+
+The market is the quote that the item's row shows (see [55-quotes.md](55-quotes.md)), so the mark and the row agree.
+
 ### Visitors at the table
 
 People come to the table one at a time, and the show clock jumps to

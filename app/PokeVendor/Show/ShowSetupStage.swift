@@ -69,6 +69,7 @@ struct SetupStage: View {
                         }
                     }
                     }
+                    if session.venue.isShow, let show = session.show { SpotterSetupBox(session: session, show: show) }
                     if session.venue.tableRules { crowdBox }
                     if items.isEmpty {
                         Text("You have nothing to \(table ? "sell" : "carry"). Master set cards, listed items, and items at a grader stay home.")

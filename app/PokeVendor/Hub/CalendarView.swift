@@ -185,6 +185,7 @@ struct ShowDetailView: View {
     @Environment(GameStore.self) private var store
     @Environment(AppNav.self) private var nav
     let id: UUID
+    @State private var spotter = false
 
     var body: some View {
         if let show = store.show(id) {
@@ -256,6 +257,10 @@ struct ShowDetailView: View {
                         .disabled(!store.canGoToShowToday)
                         Text("The show takes the rest of the day.").font(.caption).foregroundStyle(Theme.muted)
                     }
+                    // The player can set the filters with this show in mind (Model/Spotter.swift).
+                    Button { spotter = true } label: { SpotterRow() }
+                        .buttonStyle(.plain)
+                        .sheet(isPresented: $spotter) { SpotterSheet(size: show.size) }
                     DetailBox(title: "How a show works") {
                         Text("With a table (it needs the vendor kit), you pick what to bring and set your prices. People come up one at a time to buy, to trade, or to sell to you. You accept, counter, or decline. The condition and the cut change what they pay.")
                             .font(.subheadline)

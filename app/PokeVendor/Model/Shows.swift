@@ -1231,6 +1231,13 @@ final class ShowSession {
     private(set) var tradeWant: TradeWant?
     /// The person at the table while the player walks the floor. Set it in the setup. The hire happens at `openTable()`.
     var helper: ShowHelper?
+    /// The player brings a spotter today (Model/Spotter.swift). The hire happens when the show day starts. A full-time
+    /// spotter comes without it.
+    var spotterToday = false
+    /// The show day started: the spotter walked the floor, or no spotter came. There is one pass a day.
+    private(set) var spotterDone = false
+    /// What the spotter saw this morning. Nil: no spotter today.
+    private(set) var spotterReport: SpotterReport?
     /// The sales that the helper made, for the summary.
     private(set) var helperSales = 0
     /// Arrivals that the helper judged to be a seller or a trader. They wait for the player, up to 30 minutes.
@@ -1379,6 +1386,9 @@ final class ShowSession {
         helperSales = x.helperSales ?? 0
         held = Set(x.held ?? [])
         stickered = x.stickered ?? false
+        spotterToday = x.spotterToday ?? false
+        spotterDone = x.spotterDone ?? (x.phase != .setup)
+        spotterReport = x.spotterReport
         ripMark = x.ripMark
         finishRip()
     }
@@ -1398,7 +1408,7 @@ final class ShowSession {
                             opened: opened, awayMinutes: awayMinutes, theftRolled: theftRolled, theftLine: theftLine,
                             regulars: regulars, worn: worn, helper: helper, helperSales: helperSales, held: Array(held),
                             stickered: stickered, tradeValues: tradeValues, carried: carried, boughtFrom: boughtFrom, outWhenOpen: outWhenOpen,
-                            ripMark: ripMark)
+                            ripMark: ripMark, spotterToday: spotterToday, spotterDone: spotterDone, spotterReport: spotterReport)
     }
 
     /// Back at the visit after a quit or a step out. The player can sell, list, or rip items in the meantime, so the
@@ -1683,7 +1693,26 @@ final class ShowSession {
         return min(Balance.turnoutCap, Balance.turnoutBase + appealSum / Balance.turnoutAppealDivisor)
     }
 
+    /// The morning pass of the spotter, when the player leaves the setup for the first time: before the clock moves and
+    /// before any floor action. The day fee goes out here. The report never changes after it.
+    private func sendSpotter() {
+        guard let show, venue.isShow, phase == .setup, !spotterDone else { return }
+        spotterDone = true
+        if !store.spotterFullTime {
+            guard spotterToday else { return }
+            guard store.paySpotter(for: show) else {
+                spotterToday = false
+                note = "You cannot pay the spotter \(money(Balance.spotterFee(show.size)))."
+                return
+            }
+        }
+        let report = SpotterReport(filters: store.data.spotter.filters, vendors: vendors)
+        spotterReport = report
+        store.log(report.line + ".")
+    }
+
     func openTable() {
+        sendSpotter()
         if !opened, venue.kind != .store { store.useTableSupplies() }
         if !opened, let hired = helper {
             if !venue.tableRules { helper = nil }
@@ -3225,6 +3254,7 @@ final class ShowSession {
 
     /// Leaves the table for the floor. The clock only moves when the player looks at a table, deals, or buys.
     func walkFloor() {
+        sendSpotter()
         // A walk-in leaves the car with the bag. The game keeps it for the next walk-in.
         if phase == .setup, !hasTable, venue.limitsLoad { store.data.lastBag = Array(bring).map(\.uuidString) }
         // The load leaves the car with the player. Back at the setup, it can only get smaller. The load departs first,
@@ -3855,6 +3885,10 @@ struct ShowSessionSnapshot: Codable {
     var outWhenOpen: Set<UUID>? = nil
     var ripMark: Set<UUID>? = nil
     var useDoctrine: Bool? = nil
+    /// The spotter of the day: the choice, the pass, and the report. Optional, as above.
+    var spotterToday: Bool? = nil
+    var spotterDone: Bool? = nil
+    var spotterReport: SpotterReport? = nil
 }
 
 /// The value of one trade at a visit, in the quotes that the player sees.

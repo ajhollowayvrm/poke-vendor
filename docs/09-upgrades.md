@@ -163,6 +163,7 @@ See [16-time-and-day.md](16-time-and-day.md#costs-that-grow).
 | Your store | Second display case $500, sealed wall $400, play tables $700, security cameras $350, lighted sign $300, point-of-sale system $900 (the clerk sells as well as the player), back room $600, back room shelving $400 (24 cases, needs the back room), acrylic sealed cases $150 (sealed items on the shelf sell as if the price were 5% lower), bigger unit $2,500, large unit $4,500. See [22-own-store.md](22-own-store.md). |
 | Each vending machine | Card reader $300, camera $250, remote stock data $150. See [31-vending-machines.md](31-vending-machines.md). |
 | Restock alerts | A monthly fee, not an upgrade: $8 for one chain, $25 for every chain. The alert tells the player the evening before a vendor day. See [34-flippers-and-retail-limits.md](34-flippers-and-retail-limits.md#restock-alerts). |
+| Show setup screen | The spotter: a hire, not an upgrade. $40 for each show day ($20 at a small show), or $240 every 28 days full-time. The spotter marks the vendors with stock that matches the player's filters. See [20-card-shows.md](20-card-shows.md#a-spotter-on-the-floor). |
 
 Collection insurance is a premium every 4 weeks, so it is not an
 upgrade. The Upgrades screen links to it in the Wallet.

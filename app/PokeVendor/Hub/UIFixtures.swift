@@ -8,7 +8,7 @@ enum DebugSheet: String, Identifiable {
     case calloutReply, consign, camp, bills, mystery, recordEpisode, startMasterSet, stopRule, consignAuctionSealed
     case makeCall, callSearch, dailyScene
     case startPokemonBinder, startThemeBinder, themeFill, masterFill, recordMasterSet, vehicleBuy, askContact, introduction
-    case recordRipUntil, episodeGiveaway
+    case recordRipUntil, episodeGiveaway, spotter
     var id: String { rawValue }
 }
 
@@ -476,6 +476,18 @@ enum UIFixtures {
         let s = day.session
         switch variant {
         case "floor": s.walkFloor()
+        case "spotter", "spottertable":
+            // A paid spotter: the marked floor, or the marked table with the most marks.
+            s.spotterToday = true
+            s.walkFloor()
+            // The marked tables first, so the first screen shows a tag.
+            s.vendors.sort { s.spotterMarks(at: $0).count > s.spotterMarks(at: $1).count }
+            if variant == "spottertable", let v = s.vendors.indices.max(by: { s.spotterMarks(at: s.vendors[$0]).count < s.spotterMarks(at: s.vendors[$1]).count }) {
+                // Only the marked items, so the first row shows a mark.
+                s.vendors[v].items.removeAll { s.spotterReason($0) == nil }
+                s.visit(s.vendors[v])
+                if s.approach != nil { s.decline() }
+            }
         case "newitems":
             // Three items from another table: the New items list, already open.
             s.openTable()
@@ -710,6 +722,7 @@ extension UIFixtures {
 
     @ViewBuilder private static func sheetContent(_ sheet: DebugSheet, store: GameStore) -> some View {
         switch sheet {
+        case .spotter: SpotterSheet()
         case .sell: SellSheet(ids: Set(ids.prefix(3)), startAll: false)
         case .grade: GradeSheet(ids: Set(ids.prefix(3)))
         case .lot: LotSheet(ids: Set(ids.prefix(4)))

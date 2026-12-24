@@ -85,30 +85,36 @@ private struct FloorList: View {
                          : "Look over what is out. A look takes about \(Int(Balance.vendorVisitMinutes)) minutes. The seller may come up to you.")
                         .font(.subheadline)
                         .foregroundStyle(Theme.muted)
+                    if let report = session.spotterReport {
+                        Text("Spotter: \(report.filters.brief)").font(.caption).foregroundStyle(Theme.orange)
+                    }
                     ForEach(session.vendors) { vendor in
                         Button { withAnimation(.easeInOut(duration: 0.25)) { session.visit(vendor) } } label: {
-                            HStack(spacing: 12) {
-                                Image(systemName: vendor.kind.icon)
-                                    .frame(width: 36, height: 36)
-                                    .background((vendor.kind == .vintageDealer ? Color(red: 1, green: 0.8, blue: 0.3) : Theme.cyan).opacity(0.15),
-                                                in: RoundedRectangle(cornerRadius: 8))
-                                    .foregroundStyle(vendor.kind == .vintageDealer ? Color(red: 1, green: 0.8, blue: 0.3) : Theme.cyan)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(vendor.name).font(.subheadline.weight(.semibold))
-                                    Text(vendor.kind.label).font(.caption).foregroundStyle(Theme.muted)
-                                    Text(vendor.tags).font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted).lineLimit(1)
-                                    if let best = vendor.kind.paysMostFor {
-                                        Text("Pays most for \(best)").font(.caption2.weight(.semibold)).foregroundStyle(Theme.green).lineLimit(1)
+                            VStack(alignment: .leading, spacing: 6) {
+                                HStack(spacing: 12) {
+                                    Image(systemName: vendor.kind.icon)
+                                        .frame(width: 36, height: 36)
+                                        .background((vendor.kind == .vintageDealer ? Color(red: 1, green: 0.8, blue: 0.3) : Theme.cyan).opacity(0.15),
+                                                    in: RoundedRectangle(cornerRadius: 8))
+                                        .foregroundStyle(vendor.kind == .vintageDealer ? Color(red: 1, green: 0.8, blue: 0.3) : Theme.cyan)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(vendor.name).font(.subheadline.weight(.semibold))
+                                        Text(vendor.kind.label).font(.caption).foregroundStyle(Theme.muted)
+                                        Text(vendor.tags).font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted).lineLimit(1)
+                                        if let best = vendor.kind.paysMostFor {
+                                            Text("Pays most for \(best)").font(.caption2.weight(.semibold)).foregroundStyle(Theme.green).lineLimit(1)
+                                        }
                                     }
+                                    Spacer()
+                                    if let id = vendor.contactID {
+                                        LevelBadge(level: store.level(id))
+                                    }
+                                    if vendor.visited {
+                                        Text("SEEN").font(.system(size: 9, weight: .bold)).foregroundStyle(Theme.muted)
+                                    }
+                                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.muted)
                                 }
-                                Spacer()
-                                if let id = vendor.contactID {
-                                    LevelBadge(level: store.level(id))
-                                }
-                                if vendor.visited {
-                                    Text("SEEN").font(.system(size: 9, weight: .bold)).foregroundStyle(Theme.muted)
-                                }
-                                Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.muted)
+                                SpotterTag(marks: session.spotterMarks(at: vendor)).padding(.leading, 48)
                             }
                             .padding(12)
                             .background(Theme.surface)

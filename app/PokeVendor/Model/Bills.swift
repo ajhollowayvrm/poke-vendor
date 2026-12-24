@@ -101,6 +101,10 @@ extension GameStore {
             out.append(WalletBill(id: "comps", title: "Comps subscription", detail: "Each \(Balance.compsDays) days · cancel it on the Upgrades screen",
                                   amount: Balance.compsCost, dueIn: max(0, next - today), account: .personal, payment: nil))
         }
+        if let next = data.spotter.nextBillDay, !data.spotter.ending {
+            out.append(WalletBill(id: "spotter", title: "Spotter retainer", detail: "Each \(Balance.spotterRetainerDays) days · end it on a show screen or the Upgrades screen",
+                                  amount: Balance.spotterRetainer, dueIn: max(0, next - today), account: .personal, payment: nil))
+        }
         return out.sorted { ($0.dueIn ?? -1) < ($1.dueIn ?? -1) }
     }
 

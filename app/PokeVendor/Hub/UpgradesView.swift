@@ -4,6 +4,7 @@ import SwiftUI
 struct UpgradesView: View {
     @Environment(GameStore.self) private var store
     @Environment(AppNav.self) private var nav
+    @State private var spotter = false
 
     var body: some View {
         ScrollView {
@@ -114,6 +115,9 @@ struct UpgradesView: View {
                               icon: "storefront", enabled: store.cardStore != nil) { nav.path.append(.cardStore) }
                     elsewhere("Vending machine parts", detail: "A card reader, a camera, and remote stock data, for each machine.",
                               icon: "cabinet", enabled: !store.machines.isEmpty) { nav.path.append(.vending) }
+                    // A hire, not an upgrade (Model/Spotter.swift).
+                    elsewhere("Show spotter", detail: "Marks the vendors with deals at a card show. \(money(Balance.spotterFee)) a show day, or \(money(Balance.spotterRetainer)) every \(Balance.spotterRetainerDays) days.",
+                              icon: "binoculars", enabled: true) { spotter = true }
                     elsewhere("Collection insurance", detail: "Payouts for theft and damage, for a premium every 4 weeks.",
                               icon: "umbrella", enabled: true) { nav.path.append(.wallet) }
                 }
@@ -122,6 +126,7 @@ struct UpgradesView: View {
         }
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle("Upgrades")
+        .sheet(isPresented: $spotter) { SpotterSheet() }
         .onAppear { store.markUpgradesSeen() }
         // A buy on this screen can unlock another upgrade or the next tool. The player saw them all, so they do not badge.
         .onDisappear { store.markUpgradesSeen() }

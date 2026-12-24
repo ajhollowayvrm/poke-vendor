@@ -7,6 +7,8 @@ struct GoodsRow: View {
     let canAfford: Bool
     let buy: () -> Void
     let ask: () -> Void
+    /// Why the spotter marked the item (Model/Spotter.swift). Nil: no mark.
+    var spotter: String? = nil
     @State private var checked = false
     /// The full details of a card or a slab (GoodsDetailSheet).
     @State private var detail = false
@@ -38,6 +40,7 @@ struct GoodsRow: View {
                 }
                 if item.looksOff { LooksOffLine(sealed: item.isSealed) }
                 ErrorLine(goods: item.goods)
+                SpotterLine(reason: spotter)
                 // A stranger's case: a free check of the tape and label. A check is never proof.
                 if item.caseUnits != nil || (item.isSealed && store.hasUpgrade(.sealInspectionKit)) {
                     if checked {
@@ -70,7 +73,7 @@ struct GoodsRow: View {
         .contentShape(Rectangle())
         .onTapGesture { if isCard { detail = true } }
         .sheet(isPresented: $detail) {
-            GoodsDetailSheet(item: item, canAfford: canAfford, buy: buy, ask: ask)
+            GoodsDetailSheet(item: item, canAfford: canAfford, buy: buy, ask: ask, spotter: spotter)
         }
         .sheet(item: $odds) { OddsSheet(runID: $0.id) }
         #if DEBUG
