@@ -469,6 +469,7 @@
 		F85DCACE4F481C99EAC7F29B /* PriceCycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0892155B07C10C47B42D6134 /* PriceCycle.swift */; };
 		F905C1398E75C747E47A1439 /* StreamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55AB0D2FABBE0297520AD440 /* StreamView.swift */; };
 		F9749994E625AD6DF98ECD88 /* BankView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46B580F30F2E1D116DC36AA0 /* BankView.swift */; };
+		F9C2526CA66F416D209CBC42 /* CloseChecks.swift in Sources */ = {isa = PBXBuildFile; fileRef = E325C3036E4BE1CF6DB83D93 /* CloseChecks.swift */; };
 		FBD484D14432E620994F0A0B /* HitEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 523EE1F5C13F88A7FDA88127 /* HitEffects.swift */; };
 		FCAD9164775A3F88F8F0FE00 /* Payments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9881C74F0228AC7C882E6679 /* Payments.swift */; };
 		FD0F3CC36A227B7B37433E4F /* Resubmit.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF84B18F04BA2E67662A34FD /* Resubmit.swift */; };
@@ -892,6 +893,7 @@
 		E2C37728A75E9DAA553E18ED /* Milestones.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Milestones.swift; sourceTree = "<group>"; };
 		E30007F1C68AA6B5E495F5ED /* HitFlourishes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HitFlourishes.swift; sourceTree = "<group>"; };
 		E31479E39C7B363F7E989E45 /* PrintRuns.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrintRuns.swift; sourceTree = "<group>"; };
+		E325C3036E4BE1CF6DB83D93 /* CloseChecks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloseChecks.swift; sourceTree = "<group>"; };
 		E389E8E864F1F2802B2B9E76 /* surging-sparks.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "surging-sparks.json"; sourceTree = "<group>"; };
 		E38B407A1EBEFDD5EAC1D1F4 /* CaseSplit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaseSplit.swift; sourceTree = "<group>"; };
 		E4C3DE0AE86F620B2D63227E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -1032,6 +1034,7 @@
 			isa = PBXGroup;
 			children = (
 				BDFA20E86546D39B4AD087D4 /* CatalogLintCheck.swift */,
+				E325C3036E4BE1CF6DB83D93 /* CloseChecks.swift */,
 				06904BBBC1E55B9A03DED01E /* EconomyChecks.swift */,
 				4D2BB9984E5AA9289971672C /* LoopChecks.swift */,
 				BFDC7E035BFB83108074E7D5 /* PackChecks.swift */,
@@ -1803,6 +1806,7 @@
 				65B20F868BF0266851E356FB /* ChallengeRulesViews.swift in Sources */,
 				BDA7F6665ACF67D4C6C3C19B /* Charts.swift in Sources */,
 				C775969B1E1060FA270D5D62 /* ChaseBoardView.swift in Sources */,
+				F9C2526CA66F416D209CBC42 /* CloseChecks.swift in Sources */,
 				3A68CE1ED539CB1AAE1C6303 /* CoinFlipView.swift in Sources */,
 				748F17D76856E7D5114DAD0C /* CollabViews.swift in Sources */,
 				0A038650015367B3DBDD8E73 /* Collabs.swift in Sources */,

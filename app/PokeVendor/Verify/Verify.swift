@@ -100,7 +100,7 @@ enum VerifyRunner {
     /// The registry, in the order of the run.
     static var checks: [VerifyCheck] {
         [.saveIsolation, .catalogLint, .smokeAura, .smokeRumor, .smokeClosedRun, .smokePackPost, .packFill, .determinism, .escrow,
-         .economy, .calloutScaling, .ambient, .editions, .fuzz]
+         .economy, .closeResolution, .calloutScaling, .ambient, .editions, .fuzz]
     }
 
     static var resultsFile: URL { URL.documentsDirectory.appending(path: "verify-results.txt") }
