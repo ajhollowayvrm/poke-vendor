@@ -32,6 +32,8 @@ hooks=$(grep -rhoE '(perkActive\(\.|person\.perk\.id == \.)[A-Za-z]+' $ROOT/app/
 xcrun simctl boot $SIM 2>/dev/null
 xcrun simctl bootstatus $SIM >/dev/null
 xcrun simctl terminate $SIM $ID 2>/dev/null
+# Build rule: always delete the app before an install. Its save goes with it.
+xcrun simctl uninstall $SIM $ID 2>/dev/null
 xcrun simctl install $SIM $APP || { echo "VERIFY: the install failed"; exit 2; }
 data=$(xcrun simctl get_app_container $SIM $ID data) || exit 2
 results=$data/Documents/verify-results.txt
