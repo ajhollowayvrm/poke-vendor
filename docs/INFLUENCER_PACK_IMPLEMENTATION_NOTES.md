@@ -1781,6 +1781,9 @@ Section 9 of the plan expects 10% to 30%.
 
 ### Save isolation
 
+**REMOVED on 2026-12-23. Do not build it again.** See "Save protection removed" at the end of this file. The text
+below is the record of the first build.
+
 The sims that were in the repo use the live store and replace the save. Verify mode does not follow that part of their
 pattern.
 
@@ -2198,4 +2201,67 @@ not committed.
 
 The committed case uses one seed and passes. It does not prove that each honest run passes. A possible change is to
 make the daily rule wait until a larger part of the run sold. The close rule would stay.
+
+---
+
+## Half-sold gate, the sweep, and returns
+
+| Item | Commits |
+|---|---|
+| 1. The nightly run total rule waits until half of the run is sold | `38da7757` |
+| 2. The sweep check `high-variance-sweep` | `73bfee3a`, `f49b327b`, `42e91879` |
+| 3. An honest run has the base return chance | `eed2486d`, `0d3804f9` |
+| 4. The save protection is removed | the commit of this text |
+
+### The sweep
+
+100 seeds for each shape, online, over the full life of the run. The runtime of the check is about 47 s. It was the
+longest check, and the full run now takes about 89 s of check time.
+
+| Shape (small units at 5%) | Honest runs taken as bad, without the gate | With the gate | Median net before item 3 | After |
+|---|---|---|---|---|
+| 20 units, 8 large at 2.2 | 8% | 8% | -$87 | +$27 |
+| 40 units, 8 large at 4.3 | 28% | 6% | -$272 | +$70 |
+| 40 units, 4 large at 8.5 | 42% | 25% | -$340 | +$40 |
+| 40 units, 2 large at 16.0 | 57% | 30% | -$226 | +$116 |
+
+A count can move by 1 between two runs. The junk run of each shape (30% of the price) is a bad run in 100 of 100 seeds.
+
+### Open: the check `high-variance-sweep` FAILS
+
+**The half-sold gate is not sufficient.** The target was zero honest runs taken as bad. With few large units, a half of
+the run often holds too few of them. The gate has no effect on a run of 20 units, because the rule needs 10 reviews.
+The case is not tuned to pass. The first failing seeds are in the output of the check.
+
+A possible change is to remove the nightly run total rule for an honest run, and to keep it at the close and at the
+sell-out. An honest run here means the same as for returns: true odds, no lie, and 80% or more on average.
+
+### Item 3: where the loss was
+
+The buyers of the small units returned them at a chance of 30% each. In a run of 40 units, the refunds were $380 to
+$450 on $1,600 of sales. Now an honest run (`packHonestRunValue`: odds on the listing, no lie, 80% or more on average)
+has the base chance of 1%. Every other run keeps the high chance. The junk, 30%, and 40% cases did not change their
+result. The flat honest cases are at 10.6% and 12.1% of gross sales.
+
+- **One gap is wider.** An honest run that stops selling before half of it is sold keeps its money, and its buyers of
+  small units now seldom return them. A seller can stop the sales of a store channel.
+- **A run that gives about 94% or more cannot make money**, because the online fee is 5%.
+- **The booth is not changed.** It gives the money back for each 1-star buyer and bans after two. An honest
+  high-variance run cannot use it.
+
+### A verify bug that this work found
+
+The test cards took their values from the prices of the check that ran first. Each world also kept random market
+events. Thus the order of the checks changed the values, and some published numbers were wrong: one shape published at
+96.5% and not 85%. A test card now has exactly the value that its case asks for. The numbers of the earlier sections
+of this file have this error.
+
+## Save protection removed
+
+AJ ruled on 2026-12-23 that his PokeVendor saves are disposable. He does not care about them, and they can all be
+deleted if needed. **Do not build a save protection for verify mode again.**
+
+Removed: the check `save-isolation`, the compare of the live save in the app and in `verify.sh`, the `precondition` on
+the save path, and the verify branch in `GameStore.init`. The app in verify mode now opens the save of the player like
+a normal launch. Each test world still has its own file in `tmp/verify`, only so that two worlds do not write to one file.
 

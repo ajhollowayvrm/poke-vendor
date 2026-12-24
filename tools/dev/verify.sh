@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Verify mode: builds the app, runs it in the simulator with -verify, prints the results file.
 # Usage: tools/dev/verify.sh [--no-build] [--only <check>]
-# Exit: 0 all checks pass. 1 a check failed or the live save changed. 2 no complete results file. 3 the build failed.
+# Exit: 0 all checks pass. 1 a check failed. 2 no complete results file. 3 the build failed.
 SIM=${SIM:-71A78071-D59E-49CF-A140-8E99A26A87C6}
 ID=com.ajholloway.pokevendor
 ROOT=${0:A:h:h:h}
@@ -34,10 +34,7 @@ xcrun simctl bootstatus $SIM >/dev/null
 xcrun simctl terminate $SIM $ID 2>/dev/null
 xcrun simctl install $SIM $APP || { echo "VERIFY: the install failed"; exit 2; }
 data=$(xcrun simctl get_app_container $SIM $ID data) || exit 2
-live="$data/Library/Application Support/game.json"
 results=$data/Documents/verify-results.txt
-stamp() { [[ -f $live ]] && shasum "$live" | cut -d' ' -f1 || echo "no file"; }
-before=$(stamp)
 rm -f $results $data/Documents/verify-progress.txt
 
 run=$$-$started
@@ -69,7 +66,6 @@ while true; do
   (( restarts++ ))
   extra=(-verifyresume -verifycrash "${crash:-no fatal message} ${frames}")
 done
-after=$(stamp)
 
 if [[ ! -f $results ]]; then
   echo "VERIFY FAIL: no results file after ${waited}s. The app crashed, stopped, or passed the limit of ${TIMEOUT}s."
@@ -81,9 +77,4 @@ if [[ $(head -1 $results) != "VERIFY run=$run" || $(tail -1 $results) != "END" ]
   exit 2
 fi
 echo "wall clock: $(( $(date +%s) - started ))s (build $( (( build )) && echo included || echo excluded ))"
-if [[ $before != $after ]]; then
-  echo "VERIFY FAIL: the live save changed ($before -> $after)"
-  exit 1
-fi
-echo "live save: not changed ($before)"
 grep -q '^TOTAL passed=[0-9]* failed=0 ' $results && ! grep -q '^FAIL ' $results || exit 1

@@ -529,20 +529,10 @@ final class GameStore {
         card.print = fresh
     }
 
-    /// The save of the player.
-    nonisolated static var liveSaveURL: URL {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("game.json")
-    }
-
-    /// `saveURL` nil: the save of the player. In verify mode (Verify/Verify.swift) nil gives a new throwaway path, so
-    /// no store of a verify run can read, change, or delete the save of the player.
+    /// `saveURL` nil: the save of the player. Verify mode gives each test world its own file (Verify/Verify.swift).
     init(at saveURL: URL? = nil) {
-        #if DEBUG
-        url = saveURL ?? (Verify.isOn ? Verify.newSaveURL() : Self.liveSaveURL)
-        if Verify.isOn { precondition(Verify.isScratch(url), "Verify mode must not use a save outside its scratch folder.") }
-        #else
-        url = saveURL ?? Self.liveSaveURL
-        #endif
+        url = saveURL ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("game.json")
         if let file = try? Data(contentsOf: url) {
             // The save must have the schema version of this build. An older save cannot load (docs/83, Save schema).
             let json = Self.saveJSON(file)
