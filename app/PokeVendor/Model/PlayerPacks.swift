@@ -37,7 +37,7 @@ extension PackChannel {
         switch self {
         case .online:
             PackChannelSpec(label: "Online listing", icon: "globe", detail: "Steady sales. The platform holds the money for 7 days.",
-                            base: 0.04, feeRate: Balance.ebayFeeRate, feeFixed: 0, holdDays: 7, returns: true, business: false)
+                            base: 0.04, feeRate: Balance.packOnlineFeeRate, feeFixed: 0, holdDays: 7, returns: true, business: false)
         case .social:
             PackChannelSpec(label: "Social campaign", icon: "megaphone", detail: "A fast burst for 5 days. Bad reviews go to your followers.",
                             base: 0.01, feeRate: 0.029, feeFixed: 0.30, holdDays: 0, returns: true, business: false)
@@ -121,6 +121,9 @@ extension PackStyle {
 
 extension Balance {
     static let packMinSize = 10
+    /// The fee of an online pack sale. It is lower than the eBay rate: at 13.25%, an honest run that gives 80% of its
+    /// price or more cannot keep a margin of 10%.
+    static let packOnlineFeeRate = 0.05
     static let packMaxSize = 500
     /// The runs that the player can have on sale at the same time.
     static let packMaxOpenRuns = 3
@@ -163,7 +166,7 @@ extension Balance {
         }
     }
     /// The stars of a review for `got / paid` below each limit, lowest limit first. Above the last limit: 5 stars.
-    static let packStarLimits: [(below: Double, stars: Int)] = [(0.2, 1), (0.45, 2), (0.8, 3), (1.3, 4)]
+    static let packStarLimits: [(below: Double, stars: Int)] = [(0.35, 1), (0.45, 2), (0.8, 3), (1.3, 4)]
     /// The chance that a buyer sends the unit back, for `got / paid` below each limit. Above the last limit: `packReturnBase`.
     static let packReturnLimits: [(below: Double, chance: Double)] = [(0.25, 0.30), (0.45, 0.10)]
     static let packReturnBase = 0.01
@@ -1202,6 +1205,18 @@ extension GameStore {
         resolveClosedRun(pack.id, early: run.sold < run.size)
     }
 
+    /// The buyer got a 1-star value, before the packaging bonus (`packStarLimits`).
+    static func packIsBadSale(_ sale: PackSale) -> Bool {
+        sale.paid > 0 && sale.got < sale.paid * Balance.packStarLimits[0].below
+    }
+
+    /// The platform rule: more than `packBadRunShare` of the paid sales of the run are bad. It reads the value that
+    /// each buyer got and not the stars, so premium packaging does not change it.
+    static func packIsBadRun(_ pack: PlayerPack) -> Bool {
+        let paid = pack.sales.filter { $0.paid > 0 }
+        return !paid.isEmpty && Double(paid.filter(packIsBadSale).count) / Double(paid.count) > Balance.packBadRunShare
+    }
+
     /// A run closed. The buyers of the sold units get the platform rule now, with no minimum number of reviews, so a
     /// close before `packBadRunMinReviews` reviews does not keep the money of a bad run. The rule reads the value that
     /// each buyer got, not the stars, so premium packaging does not change it. Unsold units have no consequence.
@@ -1225,14 +1240,11 @@ extension GameStore {
             updatePack(packID) { $0 = pack }
             log("You closed \(pack.name) early, and the listing was not true. Each buyer who got less than the price has the money back.")
         }
-        // A 1-star value, before the packaging bonus (`packStarLimits`).
-        let badShare = Balance.packStarLimits[0].below
-        func isBad(_ sale: PackSale) -> Bool { sale.got < sale.paid * badShare }
-        guard Double(paid.filter(isBad).count) / Double(paid.count) > Balance.packBadRunShare else { return }
+        guard Self.packIsBadRun(pack) else { return }
         _ = refundWholeRun(packID, why: "Most buyers of \(pack.name) got almost nothing.")
         // A booth sale with premium packaging got no refund at the table. It gets one now.
         guard var done = playerPack(packID) else { return }
-        for s in done.sales.indices where done.sales[s].channel == .booth && isBad(done.sales[s]) { refund(&done, sale: s) }
+        for s in done.sales.indices where done.sales[s].channel == .booth && Self.packIsBadSale(done.sales[s]) { refund(&done, sale: s) }
         updatePack(packID) { $0 = done }
     }
 
@@ -1275,8 +1287,8 @@ extension GameStore {
             lines += packLieRolls(&pack, seed: packRun(pack.runID)?.seed ?? 0)
             updatePack(id) { $0 = pack }
             // The platform rule.
-            if pack.reviewCount >= Balance.packBadRunMinReviews,
-               Double(pack.oneStars) / Double(pack.reviewCount) > Balance.packBadRunShare, let line = refundWholeRun(id) {
+            if pack.reviewCount >= Balance.packBadRunMinReviews, Self.packIsBadRun(pack),
+               let line = refundWholeRun(id, why: "Most buyers of \(pack.name) got almost nothing.") {
                 lines.append(line)
             }
         }
@@ -1287,8 +1299,7 @@ extension GameStore {
            Double(recent.filter { $0.stars == 1 }.count) / Double(recent.count) > Balance.packBadRunShare {
             let runs = Set(recent.map(\.runID))
             for pack in data.creator.playerPacks where !pack.isDraft && !pack.refunded && pack.reviewCount > 0 {
-                guard let runID = pack.runID, runs.contains(runID),
-                      Double(pack.oneStars) / Double(pack.reviewCount) > Balance.packBadRunShare else { continue }
+                guard let runID = pack.runID, runs.contains(runID), Self.packIsBadRun(pack) else { continue }
                 if let line = refundWholeRun(pack.id) { lines.append(line) }
             }
         }

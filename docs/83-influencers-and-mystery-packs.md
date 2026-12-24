@@ -198,7 +198,7 @@ The player makes and sells mystery packs in Pack Studio (first Inventory screen)
 
 | Channel | Needs | Fee | Notes |
 |---|---|---|---|
-| Online | Nothing | 13.25% | 7-day hold. Shoppers: `20 + rating × 10` each day |
+| Online | Nothing | 5% | 7-day hold. Shoppers: `20 + rating × 10` each day |
 | Social campaign | An account and 1,000 followers | | 5 days. Shoppers: 2% of the followers each day |
 | Convention booth | A table at a regional show | None | Cash. 40 units at most at one show. The buyer opens at the table |
 | Own store | A store with the pack display | 3% | Sales move the store loyalty |
@@ -214,7 +214,7 @@ The player makes and sells mystery packs in Pack Studio (first Inventory screen)
 - **The price and the contents.** The real mean value of a unit changes the demand on each channel. At 50% of the price
   or more, it changes nothing. At 10% or less, nobody buys, also with a false listing.
 - **The close of a run.** The rule of the junk run applies at each close, with no minimum number of reviews. A sale is
-  bad when the buyer got less than 20% of the price. An early close of a run with a false listing also shows the lie,
+  bad when the buyer got less than 35% of the price. That sale also gets 1 star, before the packaging bonus. An early close of a run with a false listing also shows the lie,
   and each buyer who got less than the price gets the money back.
 - **The Verified Odds seal.** Inez Marrow buys 3 real units and tests the listing. An honest listing gets the seal
   for 60 days and trust +10. The publish sheet and the run screen show the seal. A lie that comes out removes it.

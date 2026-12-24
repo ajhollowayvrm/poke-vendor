@@ -6,6 +6,8 @@ extension VerifyCheck {
     static let economy = VerifyCheck(name: "economy", covers: "64, 75") { log in
         VerifyEconomy.junk(log)
         VerifyEconomy.honest(log)
+        VerifyEconomy.weakButTrue(log)
+        VerifyEconomy.honestMargin(log)
     }
 
     static let calloutScaling = VerifyCheck(name: "callout-scaling", covers: "91; parts of 90, 93, 94") { log in
@@ -24,6 +26,9 @@ enum VerifyEconomy {
         var itemsOut = 0.0
         var net = 0.0
         var banned = false
+        var closed = false
+        /// The net as a share of the gross sales.
+        var margin: Double { gross > 0 ? net / gross : 0 }
         var text: String {
             "\(sales) sales, gross \(money(gross)), refunds \(money(refunds)), fees \(money(fees)), packaging \(money(packaging)), "
                 + "items gone \(money(itemsOut)), net \(money(net))\(banned ? ", banned" : "")"
@@ -31,7 +36,10 @@ enum VerifyEconomy {
     }
 
     /// Publishes one run and plays its days until it closed and no money and no unit is on the way.
-    private static func play(values: [Double], price: Double, channel: PackChannel, closeAtReviews: Int? = nil, log: VerifyLog,
+    /// `closeAfter`: the player closes a run that is still open after this many days. Nil: the player never closes it,
+    /// so the run ends only by a sell-out or by the platform (the full life of the run).
+    private static func play(values: [Double], price: Double, channel: PackChannel, closeAtReviews: Int? = nil,
+                             closeAfter: Int? = 30, log: VerifyLog,
                              edit: (GameStore, UUID) -> Void = { _, _ in }) -> Result? {
         let store = Verify.world()
         store.addTestCash(10_000)
@@ -43,7 +51,7 @@ enum VerifyEconomy {
         var taken = Set<Int>()
         guard let id = VerifyPacks.publish(values, price: price, name: "Verify run", channels: [channel], store: store, taken: &taken,
                                            log: log, edit: { edit(store, $0) }) else { return nil }
-        for day in 0..<60 {
+        for day in 0..<(closeAfter == nil ? 500 : 60) {
             log.step("\(channel.rawValue) run at \(money(price)), day \(day)")
             if channel == .booth {
                 store.addTestShow(.regional)
@@ -55,8 +63,8 @@ enum VerifyEconomy {
             _ = store.packsEndDay()
             guard let pack = store.playerPack(id), let run = store.packRun(pack.runID) else { break }
             if let limit = closeAtReviews, pack.reviewCount >= limit, !run.closed { store.closePlayerPack(id) }
-            // A run that nobody buys closes after 30 days.
-            if !run.closed, store.data.day >= (pack.publishedDay ?? 0) + 30 { store.closePlayerPack(id) }
+            // A run that nobody buys closes after some days.
+            if !run.closed, let limit = closeAfter, store.data.day >= (pack.publishedDay ?? 0) + limit { store.closePlayerPack(id) }
             if let now = store.playerPack(id), store.packRun(now.runID)?.closed == true, now.held.isEmpty, !now.states.contains(.returning) { break }
             store.data.day += 1
             store.syncMarket()
@@ -75,7 +83,8 @@ enum VerifyEconomy {
         let waits = pack.held.reduce(0) { $0 + max(0, $1.gross - $1.refunded) - $1.fee }
         result.net = cash + waits - result.itemsOut
         result.banned = store.packBanUntil != nil
-        log.expect(pack.held.isEmpty, "a run still has \(money(pack.heldTotal)) on hold after 60 days")
+        result.closed = store.packRun(pack.runID)?.closed ?? true
+        log.expect(pack.held.isEmpty, "a run still has \(money(pack.heldTotal)) on hold at the end")
         return result
     }
 
@@ -115,6 +124,35 @@ enum VerifyEconomy {
         log.note("honest online at \(money(price)): \(r.text), margin \(Int((r.itemsOut > 0 ? r.net / r.itemsOut * 100 : 0).rounded()))% of the items that left")
         log.expect(r.sales >= 10, "the honest run sold only \(r.sales) units")
         log.expect(r.net > 0, "an honest mid-tier run ends net negative, \(money(r.net)) (\(r.text))")
+    }
+
+    /// A true listing of units that each give 30% of the price, over the full life of the run: the player never closes
+    /// it. It can earn money in the middle of the run. It must lose money at the end.
+    static func weakButTrue(_ log: VerifyLog) {
+        let price = 40.0
+        let premium: (GameStore, UUID) -> Void = { store, id in store.updatePack(id) { $0.packaging = .premium } }
+        for (name, share, packaging) in [("30% of price", 0.30, false), ("30% of price, premium packaging", 0.30, true),
+                                         ("40% of price", 0.40, false), ("50% of price", 0.50, false)] {
+            let values = [Double](repeating: price * share, count: 20)
+            guard let r = play(values: values, price: price, channel: .online, closeAfter: nil, log: log,
+                               edit: packaging ? premium : { _, _ in }) else { continue }
+            log.note("weak but true, \(name), full life: \(r.text)\(r.closed ? "" : ", still open")")
+            // 40% and 50% are numbers only: no rule names them.
+            guard share <= 0.3 else { continue }
+            log.expect(r.net < 0, "weak but true, \(name): the full life ends at \(money(r.net)), not below zero (\(r.text))")
+        }
+    }
+
+    /// A good honest run: a mean of about 82% of the price, the true listing, a mid-tier price. The margin is the net
+    /// (cash after fees, refunds, and packaging, less the value of the items that buyers kept) over the gross sales.
+    static func honestMargin(_ log: VerifyLog) {
+        let price = 40.0
+        let values = (0..<40).map { $0 < 30 ? price * 0.6 : $0 < 37 ? price * 1.1 : price * 2.4 }
+        guard let r = play(values: values, price: price, channel: .online, log: log) else { return }
+        let share = r.gross > 0 ? r.itemsOut / r.gross : 0
+        log.note(String(format: "honest margin: delivered %.1f%% of the price, margin %.1f%% of gross sales: ", share * 100, r.margin * 100) + r.text)
+        log.expect(share >= 0.8, "honest margin: the run delivered \(share) of the price, so it is not a good run")
+        log.expect(r.margin >= 0.10 && r.margin <= 0.30, String(format: "honest margin: %.1f%% is outside 10%% to 30%%", r.margin * 100))
     }
 
     // MARK: - Callouts
