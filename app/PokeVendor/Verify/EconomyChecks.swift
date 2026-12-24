@@ -31,6 +31,8 @@ enum VerifyEconomy {
         var net = 0.0
         var banned = false
         var closed = false
+        /// The value of all units at the publish, over the price of all units.
+        var published = 0.0
         /// The platform refunded the whole run.
         var badRun = false
         /// The value that the buyers got, over the price that they paid, for the sold units.
@@ -96,6 +98,7 @@ enum VerifyEconomy {
         result.net = cash + waits - result.itemsOut
         result.banned = store.packBanUntil != nil
         result.closed = store.packRun(pack.runID)?.closed ?? true
+        result.published = pack.values.reduce(0, +) / (pack.price * Double(max(1, pack.values.count)))
         result.badRun = pack.refunded
         let paid = pack.sales.filter { $0.paid > 0 }
         result.delivered = paid.isEmpty ? 0 : paid.reduce(0) { $0 + $1.got } / paid.reduce(0) { $0 + $1.paid }
@@ -180,30 +183,38 @@ enum VerifyEconomy {
         let values: [Double]
     }
 
-    /// A run of small units (5% of the price) and a few large ones that bring the total to about `total` of the price.
-    static func shape(units: Int, large: Int, total: Double, price: Double) -> Shape {
-        let small = 0.05
-        let big = (total * Double(units) - small * Double(units - large)) / Double(large)
-        return Shape(name: "\(units) units, \(large) large", values: (0..<units).map { price * ($0 < units - large ? small : big) })
+    /// A run of small units (5% of the price) and a few large ones.
+    static func shape(units: Int, large: Int, big: Double, price: Double) -> Shape {
+        Shape(name: "\(units) units, \(large) large",
+              values: (0..<units).map { price * ($0 < units - large ? 0.05 : big) })
     }
 
-    static let shapes = [(20, 8), (40, 8), (40, 4), (40, 2)]
+    /// The units, the large units, and the value of a large unit as a multiple of the price. The honest total of each
+    /// shape is 85% to 91% of the price.
+    static let shapes = [(20, 8, 2.2), (40, 8, 4.3), (40, 4, 8.5), (40, 2, 16.0)]
     static let sweepSeeds = 100
 
     /// Each shape over many seeds, over the full life of the run (the player never closes it).
     static func sweep(_ log: VerifyLog) async {
         let price = 40.0
-        for (units, large) in shapes {
-            for (total, honest) in [(0.9, true), (0.3, false)] {
-                let s = shape(units: units, large: large, total: total, price: price)
+        for (units, large, big) in shapes {
+            // The junk run of the same shape: each value scaled to a total of about 30% of the price.
+            for honest in [true, false] {
+                var s = shape(units: units, large: large, big: big, price: price)
+                if !honest {
+                    let scale = 0.3 * price * Double(units) / s.values.reduce(0, +)
+                    s = Shape(name: s.name, values: s.values.map { $0 * scale })
+                }
                 var runs = 0, badSeeds: [UInt64] = [], banned = 0, stalled = 0, reached = 0
                 var nets: [Double] = []
+                var published = 0.0
                 for n in 1...sweepSeeds {
                     let seed = UInt64(n) &* 7_919
                     if n % 10 == 0 { await Task.yield() }
                     guard let r = play(values: s.values, price: price, channel: .online, closeAfter: nil, seed: seed, log: log) else { continue }
                     runs += 1
                     nets.append(r.net)
+                    published += r.published
                     if r.badRun { badSeeds.append(seed) }
                     if r.banned { banned += 1 }
                     if !r.closed { stalled += 1 }
@@ -211,7 +222,8 @@ enum VerifyEconomy {
                 }
                 nets.sort()
                 let median = nets.isEmpty ? 0 : (nets[(nets.count - 1) / 2] + nets[nets.count / 2]) / 2
-                let label = "\(s.name), \(Int(total * 100))%"
+                let label = "\(s.name), \(honest ? "honest" : "30%")"
+                log.note(String(format: "%@: units published at %.1f%% of the price", label, published / Double(max(1, runs)) * 100))
                 log.note("\(label): \(badSeeds.count) of \(runs) bad runs, \(banned) banned, \(stalled) still open, median net \(money(median))")
                 if honest {
                     log.expect(badSeeds.isEmpty && banned == 0, "\(label): \(badSeeds.count) of \(runs) honest runs are bad runs, first seeds \(badSeeds.prefix(5).map(String.init).joined(separator: " "))")
