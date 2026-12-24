@@ -196,7 +196,33 @@ enum VerifyPacks {
         return out.sorted { a, b in a.value == b.value ? a.key < b.key : a.value < b.value }
     }
 
-    /// Gives the player one raw card with a value near `value`. `taken` keeps each print to one copy.
+    /// A copy of a print with the price set so that a Near Mint copy is worth `value` in the current world. The copy has
+    /// its own name, so a load of the save does not give it the price of the set file again (`refreshPrices`).
+    /// Without this, the value of a test card changes with the price state that the checks before it left.
+    static func priced(_ print: CardPrint, slug: String, to value: Double) -> CardPrint {
+        var base = print.baseMarket ?? 1
+        var out = print
+        // The first step only renames the copy, because the price key of a load comes from the name. The next steps
+        // scale the price. The price rounds, so one scale can miss by a small part.
+        for step in 0..<4 {
+            var card = OwnedCard(print: out, setSlug: slug, acquired: .now, paid: nil, ripID: nil)
+            card.condition = nearMint
+            if step > 0 {
+                guard card.market > 0 else { break }
+                base *= value / card.market
+            }
+            guard let data = try? JSONEncoder().encode(out),
+                  var json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { break }
+            json["market"] = base
+            json["name"] = print.name + " (verify)"
+            guard let edited = try? JSONSerialization.data(withJSONObject: json),
+                  let copy = try? JSONDecoder().decode(CardPrint.self, from: edited) else { break }
+            out = copy
+        }
+        return out
+    }
+
+    /// Gives the player one raw card that is worth `value`. `taken` keeps each print to one copy.
     @discardableResult
     static func give(_ value: Double, store: GameStore, taken: inout Set<Int>) -> UUID? {
         var low = 0, high = prints.count
@@ -209,7 +235,8 @@ enum VerifyPacks {
         if i >= prints.count { i = min(low, prints.count - 1); while i > 0, taken.contains(i) { i -= 1 } }
         guard i >= 0, i < prints.count, !taken.contains(i) else { return nil }
         taken.insert(i)
-        var card = OwnedCard(print: prints[i].print, setSlug: prints[i].slug, acquired: .now, paid: prints[i].value, ripID: nil, acquiredDay: store.data.day)
+        var card = OwnedCard(print: priced(prints[i].print, slug: prints[i].slug, to: value), setSlug: prints[i].slug, acquired: .now,
+                             paid: value, ripID: nil, acquiredDay: store.data.day)
         card.condition = nearMint
         store.data.raw.append(card)
         return card.id

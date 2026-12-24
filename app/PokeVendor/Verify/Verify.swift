@@ -53,6 +53,8 @@ enum Verify {
         store.seedInfluencers()
         // The flipper rivals roll with the system generator. The creator checks do not use them.
         store.data.rivals = []
+        // The market events of a new game come from the system generator, and they move the prices.
+        store.data.marketEvents = []
         store.syncMarket()
         return store
     }
