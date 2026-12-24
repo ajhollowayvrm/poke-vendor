@@ -8,7 +8,10 @@ extension VerifyCheck {
         VerifyEconomy.honest(log)
         VerifyEconomy.weakButTrue(log)
         VerifyEconomy.honestMargin(log)
-        VerifyEconomy.highVariance(log)
+    }
+
+    static let highVariance = VerifyCheck(name: "high-variance-sweep", covers: "64 (the run total rule)") { log in
+        await VerifyEconomy.sweep(log)
     }
 
     static let calloutScaling = VerifyCheck(name: "callout-scaling", covers: "91; parts of 90, 93, 94") { log in
@@ -170,19 +173,54 @@ enum VerifyEconomy {
         log.expect(r.margin >= 0.10 && r.margin <= 0.30, String(format: "honest margin: %.1f%% is outside 10%% to 30%%", r.margin * 100))
     }
 
-    /// An honest lottery pack over its full life: most units are almost nothing, a few are large, and all of them
-    /// together give about 90% of the price. Most of its sales are under the 1-star line. The run rule reads the total,
-    /// so it must not take the run.
-    /// It is one seed. The rule reads the sold units only, so a run whose large units sell late is taken before they
-    /// sell. See the notes of this check for the share of seeds where that happens.
-    static func highVariance(_ log: VerifyLog) {
+    // MARK: - High variance
+
+    struct Shape {
+        let name: String
+        let values: [Double]
+    }
+
+    /// A run of small units (5% of the price) and a few large ones that bring the total to about `total` of the price.
+    static func shape(units: Int, large: Int, total: Double, price: Double) -> Shape {
+        let small = 0.05
+        let big = (total * Double(units) - small * Double(units - large)) / Double(large)
+        return Shape(name: "\(units) units, \(large) large", values: (0..<units).map { price * ($0 < units - large ? small : big) })
+    }
+
+    static let shapes = [(20, 8), (40, 8), (40, 4), (40, 2)]
+    static let sweepSeeds = 100
+
+    /// Each shape over many seeds, over the full life of the run (the player never closes it).
+    static func sweep(_ log: VerifyLog) async {
         let price = 40.0
-        let values = (0..<40).map { $0 < 32 ? price * 0.05 : price * 4.3 }
-        guard let r = play(values: values, price: price, channel: .online, closeAfter: nil, log: log) else { return }
-        log.note("high variance, honest, full life: \(r.deliveredText), \(r.underLine) of \(r.sales) sales under the 1-star line, \(r.ruleRefunds) rule refunds, \(r.badRun ? "bad run" : "not a bad run"), \(r.text)\(r.closed ? "" : ", still open")")
-        log.expect(r.underLine * 2 > r.sales, "high variance: only \(r.underLine) of \(r.sales) sales are under the line, so the case does not test the rule")
-        log.expect(r.delivered >= 0.8, "high variance: \(r.deliveredText), under 80%, so the run is not honest")
-        log.expect(!r.badRun && r.ruleRefunds == 0 && !r.banned, "high variance: an honest run is taken as a bad run (\(r.ruleRefunds) rule refunds, \(r.banned ? "banned" : "no ban"))")
+        for (units, large) in shapes {
+            for (total, honest) in [(0.9, true), (0.3, false)] {
+                let s = shape(units: units, large: large, total: total, price: price)
+                var runs = 0, badSeeds: [UInt64] = [], banned = 0, stalled = 0, reached = 0
+                var nets: [Double] = []
+                for n in 1...sweepSeeds {
+                    let seed = UInt64(n) &* 7_919
+                    if n % 10 == 0 { await Task.yield() }
+                    guard let r = play(values: s.values, price: price, channel: .online, closeAfter: nil, seed: seed, log: log) else { continue }
+                    runs += 1
+                    nets.append(r.net)
+                    if r.badRun { badSeeds.append(seed) }
+                    if r.banned { banned += 1 }
+                    if !r.closed { stalled += 1 }
+                    if r.badRun || r.sales * 2 >= units { reached += 1 }
+                }
+                nets.sort()
+                let median = nets.isEmpty ? 0 : (nets[(nets.count - 1) / 2] + nets[nets.count / 2]) / 2
+                let label = "\(s.name), \(Int(total * 100))%"
+                log.note("\(label): \(badSeeds.count) of \(runs) bad runs, \(banned) banned, \(stalled) still open, median net \(money(median))")
+                if honest {
+                    log.expect(badSeeds.isEmpty && banned == 0, "\(label): \(badSeeds.count) of \(runs) honest runs are bad runs, first seeds \(badSeeds.prefix(5).map(String.init).joined(separator: " "))")
+                } else {
+                    // A run that stays under half sold is not read, so the count is of the runs that got there.
+                    log.expect(badSeeds.count * 10 >= reached * 9 && reached > 0, "\(label): only \(badSeeds.count) of \(reached) runs past half sold are bad runs")
+                }
+            }
+        }
     }
 
     // MARK: - Callouts
