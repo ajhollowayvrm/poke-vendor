@@ -95,12 +95,11 @@ enum SupplyItem: String, Codable, CaseIterable, Hashable {
 
 /// Where a supply need comes from.
 enum SupplySource: CaseIterable, Hashable {
-    case sold, listed, grading, table
+    case sold, grading, table
 
     var words: String {
         switch self {
         case .sold: "sold, not shipped"
-        case .listed: "listed for sale"
         case .grading: "grading box"
         case .table: "show table"
         }
@@ -117,7 +116,7 @@ struct SupplyShortfall: Identifiable {
     var id: SupplyItem { item }
     var missing: Int { need - have }
     var packs: Int { (missing + item.packSize - 1) / item.packSize }
-    /// "14 listed for sale · 7 show table".
+    /// "14 grading box · 7 show table".
     var why: String {
         SupplySource.allCases.compactMap { source in sources[source].map { "\($0) \(source.words)" } }.joined(separator: " ·\u{00A0}")
     }
@@ -354,15 +353,12 @@ extension GameStore {
 
     // MARK: - What is missing
 
-    /// What the sales that wait and the items on sale will use: each listing on a channel that ships, and each sold
-    /// pre-listing. A sale takes its supplies when it completes (`completeSaleNow`), so none of this is in the stock yet.
-    var shippingNeeds: (needs: [SupplyItem: [SupplySource: Int]], listings: Int, sold: Int) {
-        var needs: [SupplyItem: [SupplySource: Int]] = [:]
-        var listings = 0
-        var sold = 0
-        func add(_ uses: [(SupplyItem, Int)], _ source: SupplySource) {
-            if source == .listed { listings += 1 } else { sold += 1 }
-            for (item, count) in uses { needs[item, default: [:]][source, default: 0] += count }
+    /// What the listed stock would use if all of it sold: each listing on a channel that ships, each listed lot, and each
+    /// pre-listing with no buyer. It is exposure, not a need: nothing buys it and no alert reads it.
+    var listedNeeds: [SupplyItem: Int] {
+        var needs: [SupplyItem: Int] = [:]
+        func add(_ uses: [(SupplyItem, Int)]) {
+            for (item, count) in uses { needs[item, default: 0] += count }
         }
         // The shipping desk packs an online sale of store stock with the store's own supplies (Model/StorePricing.swift).
         let desk = data.cardStore?.has(.shippingDesk) == true
@@ -374,21 +370,21 @@ extension GameStore {
         for (cards, slab) in [(data.raw, false), (data.slabs, true)] {
             for card in cards {
                 guard let l = listing(card.status, card.onlineListing) else { continue }
-                add(shippingSupplies(price: l.price, slab: slab, sealed: false, holder: card.holder), .listed)
+                add(shippingSupplies(price: l.price, slab: slab, sealed: false, holder: card.holder))
             }
         }
         for item in data.sealed {
             guard let l = listing(item.status, item.onlineListing) else { continue }
-            add(shippingSupplies(price: l.price, slab: false, sealed: true, box: Self.shipBox(for: item)), .listed)
+            add(shippingSupplies(price: l.price, slab: false, sealed: true, box: Self.shipBox(for: item)))
         }
         for lot in data.lots where lot.channel.ships {
-            add(shippingSupplies(price: lot.price, slab: false, sealed: lot.hasSealed), .listed)
+            add(shippingSupplies(price: lot.price, slab: false, sealed: lot.hasSealed))
         }
-        // A pre-listed card is graded, so it ships in a mailer. With a buyer, the sale waits for the card to come home.
-        for p in data.preListings {
-            add(shippingSupplies(price: p.price, slab: true, sealed: false), p.soldDay == nil ? .listed : .sold)
+        // A pre-listed card is graded, so it ships in a mailer.
+        for p in data.preListings where p.soldDay == nil {
+            add(shippingSupplies(price: p.price, slab: true, sealed: false))
         }
-        return (needs, listings, sold)
+        return needs
     }
 
     /// True when a booked show table is not yet set up, today or later.
@@ -398,10 +394,14 @@ extension GameStore {
         }
     }
 
-    /// Each supply that is short, against what is on sale, sold, staged for grading, and booked. It is computed on each
-    /// call and never stored.
+    /// Needed now: each supply that is short against what is sold, staged for grading, and booked. The buy button and
+    /// the Home alert read this only. It is computed on each call and never stored.
     var supplyShortfall: [SupplyShortfall] {
-        var needs = shippingNeeds.needs
+        var needs: [SupplyItem: [SupplySource: Int]] = [:]
+        // A sold pre-listing waits for its card. Each other sale took its supplies when it sold (`completeSaleNow`).
+        for p in data.preListings where p.soldDay != nil {
+            for (item, count) in shippingSupplies(price: p.price, slab: true, sealed: false) { needs[item, default: [:]][.sold, default: 0] += count }
+        }
         // The card savers of a packed box are in already (`packGradingBox`).
         let packed = Set(data.packedBox?.cardIDs ?? [])
         let unpacked = psaBox.filter { !packed.contains($0.id) }.count
@@ -415,6 +415,20 @@ extension GameStore {
             let have = supplyCount(item)
             return need > have ? SupplyShortfall(item: item, need: need, have: have, sources: sources) : nil
         }
+    }
+
+    /// Listed, if it sells: "42 bubble mailers · 38 top loaders — you have 25 / 12." Nil when nothing listed ships.
+    var listedExposure: String? {
+        let needs = listedNeeds
+        let items = SupplyItem.allCases.filter { (needs[$0] ?? 0) > 0 }
+        guard !items.isEmpty else { return nil }
+        let uses = items.map { item in
+            let n = needs[item] ?? 0
+            let plural = item == .smallBox || item == .largeBox ? "es" : "s"
+            return "\(n) \(item.single)\(n == 1 ? "" : plural)"
+        }
+        let have = items.map { "\(supplyCount($0))" }
+        return "Listed, if it all sells: \(uses.joined(separator: " ·\u{00A0}")) — you have \(have.joined(separator: " / "))."
     }
 
     /// The price of the whole packs that cover the shortfall.

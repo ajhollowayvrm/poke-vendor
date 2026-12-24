@@ -12,6 +12,11 @@ struct SuppliesView: View {
         ScrollView {
             VStack(spacing: 12) {
                 missing
+                if let exposure = store.listedExposure {
+                    DetailBox(title: "Listed, if it sells") {
+                        Text(exposure).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                    }
+                }
                 HStack {
                     Text("Packs arrive at once. With none in hand, you pay \(Int(Balance.supplyRushFactor))x for each piece.")
                         .font(.caption).foregroundStyle(Theme.muted)
@@ -84,11 +89,11 @@ struct SuppliesView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    /// Against what is on sale, sold, in the grading box, and booked: what the stock does not cover.
+    /// Against what is sold, in the grading box, and booked: what the stock does not cover. The button buys this only.
     private var missing: some View {
         let short = store.supplyShortfall
         let total = store.shortfallCost(short)
-        return DetailBox(title: "What you're missing") {
+        return DetailBox(title: "What you're missing · needed now") {
             if short.isEmpty {
                 Text("Covered — nothing missing for what's queued.").font(.subheadline).foregroundStyle(Theme.green)
             } else {

@@ -276,6 +276,12 @@ enum UIFixtures {
         let today = store.day
         for name in names {
             switch name {
+            case "supplyneeds":
+                // Both tiers of the Supplies screen: a booked table, cards in the grading box, and the listed stock.
+                store.data.shows.append(CardShow(name: "Test Card Show", venue: "Test Hall", size: .local, startDay: today + 3, booked: true))
+                for i in store.data.raw.indices.filter({ store.data.raw[$0].status == nil }).prefix(3) { store.data.raw[i].status = .inPsaBox }
+                store.data.supplies.have[SupplyItem.topLoader.rawValue] = 9
+                store.data.supplies.have[SupplyItem.mailer.rawValue] = 2
             case "brokencar":
                 store.data.life.car?.problem = CarProblem(severity: .medium, title: "The brakes failed", repair: 450, shopDays: 2, scrap: 600)
             case "moped":

@@ -531,48 +531,24 @@ struct HubView: View {
         return out
     }
 
-    /// Supplies that run short (Model/Supplies.swift). A missing supply costs the rush price when the game uses it.
+    /// Supplies that are short for what is queued (`supplyShortfall`, Model/Supplies.swift). A listing does not raise it.
+    /// A missing supply costs the rush price when the game uses it.
     private func supplyAlerts(go: (AppRoute) -> () -> Void) -> [HubAlert] {
-        var out: [HubAlert] = []
-        func shortText(_ needs: [SupplyItem: Int]) -> String {
-            SupplyItem.allCases.compactMap { item in
-                let short = (needs[item] ?? 0) - store.supplyCount(item)
-                return short > 0 ? "\(short) \(item.single)\(short == 1 ? "" : "s")" : nil
-            }.joined(separator: ", ")
-        }
-        // A booked show table uses sleeves, top loaders, and team bags when it opens.
+        let short = store.supplyShortfall
+        guard !short.isEmpty else { return [] }
+        let list = short.map { "\($0.missing) \($0.item.single)\($0.missing == 1 ? "" : "s")" }.joined(separator: ", ")
         let today = store.day
         func workable(_ show: CardShow, _ day: Int) -> Bool { show.booked && show.covers(day) && !show.attended.contains(day - show.startDay) }
-        if let show = store.data.shows.first(where: { workable($0, today) || workable($0, today + 1) }) {
-            let short = shortText([.pennySleeve: Balance.tablePennySleeves, .topLoader: Balance.tableTopLoaders, .teamBag: Balance.tableTeamBags])
-            if !short.isEmpty {
-                let isToday = workable(show, today)
-                out.append(HubAlert(id: "tableSupplies", icon: "tray.full",
-                                    text: "Your table at \(show.name) \(isToday ? "today" : "tomorrow") is short \(short). The table pays the rush price.",
-                                    color: isToday ? Theme.orange : Theme.cyan, action: go(.supplies)))
-            }
+        // A table today or tomorrow is the urgent case, so the alert names it.
+        if short.contains(where: { $0.sources[.table] != nil }),
+           let show = store.data.shows.first(where: { workable($0, today) || workable($0, today + 1) }) {
+            let isToday = workable(show, today)
+            return [HubAlert(id: "supplies", icon: "tray.full",
+                             text: "Your table at \(show.name) is \(isToday ? "today" : "tomorrow"). You are short \(list).",
+                             color: isToday ? Theme.orange : Theme.cyan, action: go(.supplies))]
         }
-        // Each listing on a channel that ships uses its supplies when it sells (`shippingNeeds`, Model/Supplies.swift).
-        let shipping = store.shippingNeeds
-        var needs = shipping.needs.mapValues { $0.values.reduce(0, +) }
-        // A sealed item that needs a box (docs/57). A box has no rush price, so a short stock ships in a mailer.
-        let boxShort = [SupplyItem.smallBox, .largeBox].compactMap { box -> String? in
-            let short = (needs.removeValue(forKey: box) ?? 0) - store.supplyCount(box)
-            return short > 0 ? "\(short) \(box.single)\(short == 1 ? "" : "es")" : nil
-        }.sorted()
-        if !boxShort.isEmpty {
-            out.append(HubAlert(id: "shipBoxes", icon: "shippingbox",
-                                text: "Your sealed listings need \(boxShort.joined(separator: " and ")) more. Without a box, a sale ships in a mailer and comes back more often.",
-                                color: Theme.orange, action: go(.supplies)))
-        }
-        let short = shortText(needs)
-        if !short.isEmpty {
-            let count = shipping.listings + shipping.sold
-            out.append(HubAlert(id: "shipSupplies", icon: "envelope",
-                                text: "Short on shipping supplies for \(count) listing\(count == 1 ? "" : "s")",
-                                color: Theme.cyan, action: go(.supplies), button: "Order supplies"))
-        }
-        return out
+        return [HubAlert(id: "supplies", icon: "envelope", text: "Short on supplies for what is queued: \(list).",
+                         color: Theme.cyan, action: go(.supplies), button: "Order supplies")]
     }
 
     /// The required opening tasks (Model/StoreOpening.swift). The night before the opening, a missing task moves it.

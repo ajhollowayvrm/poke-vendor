@@ -31,20 +31,32 @@ The Supplies screen shows the stock in hand, the price of a pack, the
 price of one piece, and what the actions cost in supplies. It also shows
 the total spent, and the part of it that the player paid at a rush price.
 
-The screen opens with **What you're missing**: each supply that is short,
-with the need, the stock, and the sources of the need. The game computes it
-each time the screen opens, and stores nothing. A need is one of these:
+The screen opens with two tiers. The game computes both each time the
+screen opens, and stores nothing.
 
-- A listing on a channel that ships (AJ chose this on 2026-12-24). A sale
-  takes its supplies at the moment it sells, so no sale waits for them.
-- A sold eBay pre-listing that waits for its card.
+**What you're missing · needed now** shows each supply that is short for
+what is queued, with the need, the stock, and the sources of the need. When
+nothing is short, it reads "Covered — nothing missing for what's queued."
+A need is one of these:
+
+- A sold eBay pre-listing that waits for its card. Each other sale takes
+  its supplies at the moment it sells, so it does not wait.
 - A card in the grading box that is not in a packed box. A packed box has
   its card savers already.
 - The next booked show table that is not set up. One table only.
 
-**Buy what's missing** buys the shortfall in whole packs, at the normal
-price (20% less with the supply wholesale account), as one Wallet entry.
-The rush price is not involved, and the game never buys by itself.
+**Buy what's missing** buys the shortfall of this tier only, in whole
+packs, at the normal price (20% less with the supply wholesale account), as
+one Wallet entry. The rush price is not involved, and the game never buys
+by itself.
+
+**Listed, if it sells** shows what all listed stock that ships would use if
+all of it sold, and the stock of each of those supplies. Listed singles,
+slabs, sealed product, lots, and pre-listings with no buyer count. This tier
+is display only: it has no button, and it does not change the Covered line.
+It does not show when nothing listed ships.
+
+The Home supply alert follows the first tier only.
 
 ## Use
 
