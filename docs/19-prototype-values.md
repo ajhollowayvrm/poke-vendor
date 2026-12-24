@@ -1400,3 +1400,10 @@ Starting cash applies to a new run only.
 | Grading time | 100% | 25% to 150% |
 | Black Label chance | 4.3% | 0% to 10% |
 | Rush premium | 25% | 10% to 100% |
+| Market news frequency | 6% a day | 0% to 15% |
+| Fake cards | 100% | 0% to 200% |
+| Show theft | 5% | 0% to 15% |
+| Car break-ins | 1.5% | 0% to 5% |
+| Home damage | 0.8% | 0% to 3% |
+| Influencer drama | 0.4% | 0% to 1.2% |
+| Audits | 1% | 0% to 10% |

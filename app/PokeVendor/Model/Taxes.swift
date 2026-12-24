@@ -46,7 +46,7 @@ extension Balance {
     static let taxPenaltyRate = 0.10
     /// The audit (docs/26-taxes.md, Report cash sales). The chance is the base plus a step for each `auditStepGross` of
     /// unreported gross in the last 4 quarters, up to the cap.
-    static let auditBaseChance = 0.01
+    static var auditBaseChance: Double { HouseRules.value(.audits) }
     static let auditStepChance = 0.01
     static let auditStepGross = 5_000.0
     static let auditMaxChance = 0.20

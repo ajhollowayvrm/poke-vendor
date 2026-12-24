@@ -4,7 +4,7 @@ import Foundation
 
 extension Balance {
     /// Show table theft: the chance for one show day, before the factors below.
-    static let showTheftChance = 0.05
+    static var showTheftChance: Double { HouseRules.value(.showTheft) }
     static let showTheftMaxChance = 0.30
     /// The chance is 0.5x when the player never leaves the table, and 2.5x when the player is away all day.
     static let showTheftAwayBase = 0.5
@@ -15,10 +15,10 @@ extension Balance {
     /// A thief picks by value, and a slab counts this many times.
     static let slabTheftWeight = 2.0
     /// Car break-in: the chance for one trip with stock in hand, and the most items in the stolen bag.
-    static let carBreakInChance = 0.015
+    static var carBreakInChance: Double { HouseRules.value(.carBreakIns) }
     static let bagMaxItems = 4
     /// Home damage: the chance for each End Day, and the most cards that it hits.
-    static let homeDamageChance = 0.008
+    static var homeDamageChance: Double { HouseRules.value(.homeDamage) }
     static let homeDamageMaxCards = 3
     /// Water damage lowers the edges and the surface of a card by this much (a range, in half grades).
     static let homeDamageDrop = 2.0...4.0

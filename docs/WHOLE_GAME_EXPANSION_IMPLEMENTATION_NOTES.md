@@ -83,3 +83,16 @@ changes a number, a formula, a limit, or a decided item. The commit of a phase a
 - **The window gallery is on sale in this phase, and it shows a binder from Phase 9 on.** The plan puts the display with the
   binder yields in section I.1.
 - **The rent text of the next space step has the annex share now.** It left the back room annex out before.
+
+## Phase 6 (sections J, F, and I.2, and the World rules)
+
+- **The holiday sealed price follows the row of the season table** (center week 47.5). Before, it had its own bump with the
+  center at week 48.
+- **Store traffic reads the traffic column only.** Before, it was the mean of the sealed and the singles demand.
+- **The holiday playtest was a run of the real End Day, not a hand-played season.** It ran 70 days with a full store, all
+  fixtures, and 4 staff. The result is in the commit message of the phase.
+- **A spotlight prefers a set that can get a reprint wave.** `announcePrintChange` reprints out-of-print sets from Sun & Moon
+  on. In print, a set has nothing to reprint. Without a candidate, a newer set gets the week and the hype only.
+- **A tournament rush scene comes on Friday only.** The other scenes keep a weight above 0 on each day.
+- **40 variants and 10 new kinds:** 8 variants and 2 kinds for each of the 5 contexts. A variant whose scene has a clue in its
+  usual line keeps that line, so the right answer stays readable.

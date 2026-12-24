@@ -3,6 +3,24 @@ import SwiftUI
 // The overview parts of the hub (docs/08-ui-direction.md): the Yesterday line, the quick tiles, the week strip, the
 // In progress chips, the next goal, and the market pulse. Each part reads its numbers once per body.
 
+/// What today is for, and what tomorrow has (Model/Rhythm.swift).
+struct DayPurposeLine: View {
+    @Environment(GameStore.self) private var store
+
+    var body: some View {
+        let line = store.dayHeaderLine
+        ZoomLink(to: .calendar) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(line.name): \(line.today)").font(.subheadline.weight(.medium)).foregroundStyle(Theme.text)
+                Text("Tomorrow: \(line.tomorrow)").font(.caption).foregroundStyle(Theme.muted)
+            }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 /// The money from yesterday's sales and the change in net worth. A tap opens the morning report again.
 struct YesterdayLine: View {
     @Environment(GameStore.self) private var store

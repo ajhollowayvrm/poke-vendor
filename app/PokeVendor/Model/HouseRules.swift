@@ -9,9 +9,11 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
     case startingCash, homeRent, rentRise, jobPay, livingCosts, priceTolerance, storeRent, staffWages, storeCosts, incomeTax, salesTax, lostPackages
     // Grading
     case gradingFees, gradingTime, blackLabel, rushPremium
+    // World
+    case marketNews, fakeCards, showTheft, carBreakIns, homeDamage, drama, audits
 
     enum Group: String, CaseIterable, Identifiable {
-        case economy = "Economy", grading = "Grading"
+        case economy = "Economy", grading = "Grading", world = "World"
         var id: String { rawValue }
         var rules: [HouseRule] { HouseRule.allCases.filter { $0.group == self } }
     }
@@ -24,6 +26,7 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
     var group: Group {
         switch self {
         case .gradingFees, .gradingTime, .blackLabel, .rushPremium: .grading
+        case .marketNews, .fakeCards, .showTheft, .carBreakIns, .homeDamage, .drama, .audits: .world
         default: .economy
         }
     }
@@ -46,6 +49,13 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
         case .gradingTime: "Grading time"
         case .blackLabel: "Black Label chance"
         case .rushPremium: "Rush premium"
+        case .marketNews: "Market news frequency"
+        case .fakeCards: "Fake cards"
+        case .showTheft: "Show theft"
+        case .carBreakIns: "Car break-ins"
+        case .homeDamage: "Home damage"
+        case .drama: "Influencer drama"
+        case .audits: "Audits"
         }
     }
 
@@ -55,9 +65,15 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
         case .startingCash: 500
         case .homeRent: 1_400
         case .rentRise: 0.05
-        case .jobPay, .livingCosts, .priceTolerance, .storeRent, .staffWages, .storeCosts, .gradingFees, .gradingTime: 1
+        case .jobPay, .livingCosts, .priceTolerance, .storeRent, .staffWages, .storeCosts, .gradingFees, .gradingTime, .fakeCards: 1
         case .blackLabel: 0.043
         case .rushPremium: 0.25
+        case .marketNews: 0.06
+        case .showTheft: 0.05
+        case .carBreakIns: 0.015
+        case .homeDamage: 0.008
+        case .drama: 0.004
+        case .audits: 0.01
         case .incomeTax: 0.20
         case .salesTax: 0.07
         case .lostPackages: 0.01
@@ -80,6 +96,12 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
         case .gradingTime: 0.25...1.5
         case .blackLabel: 0...0.10
         case .rushPremium: 0.10...1
+        case .marketNews, .showTheft: 0...0.15
+        case .fakeCards: 0...2
+        case .carBreakIns: 0...0.05
+        case .homeDamage: 0...0.03
+        case .drama: 0...0.012
+        case .audits: 0...0.10
         }
     }
 
@@ -87,10 +109,11 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
         switch self {
         case .startingCash: 100
         case .homeRent: 50
-        case .jobPay, .livingCosts, .storeRent, .staffWages, .storeCosts, .gradingFees, .gradingTime, .rushPremium: 0.05
+        case .jobPay, .livingCosts, .storeRent, .staffWages, .storeCosts, .gradingFees, .gradingTime, .rushPremium, .fakeCards: 0.05
         case .blackLabel: 0.001
-        case .rentRise, .priceTolerance, .incomeTax, .salesTax: 0.01
-        case .lostPackages: 0.005
+        case .rentRise, .priceTolerance, .incomeTax, .salesTax, .marketNews, .showTheft, .audits: 0.01
+        case .lostPackages, .carBreakIns: 0.005
+        case .homeDamage, .drama: 0.001
         }
     }
 

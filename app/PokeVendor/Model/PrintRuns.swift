@@ -260,7 +260,7 @@ extension GameStore {
     }
 
     /// Announces a set that leaves print, or a reprint wave of an older set. Returns the line for the report.
-    func announcePrintChange(reprint forced: Bool? = nil) -> String? {
+    func announcePrintChange(reprint forced: Bool? = nil, skip: Set<String> = []) -> String? {
         let day = data.day
         let busy = Set(data.printChanges.filter { $0.day > day }.map(\.slug))
         let reprint = forced ?? (Double.random(in: 0..<1) < 0.4)
@@ -281,7 +281,7 @@ extension GameStore {
         let eras: Set<String> = ["sun-moon", "sword-shield", "scarlet-violet", "mega-evolution"]
         let retail = Set(SetLibrary.catalog.filter { $0.msrp != nil }.map(\.homeSlug))
         let candidates = SetLibrary.index.filter { set in
-            eras.contains(set.era) && !PriceCycle.inPrint(set.slug) && !busy.contains(set.slug) && retail.contains(set.slug)
+            eras.contains(set.era) && !PriceCycle.inPrint(set.slug) && !busy.contains(set.slug) && !skip.contains(set.slug) && retail.contains(set.slug)
         }
         guard let set = candidates.randomElement() else { return nil }
         let start = day + Int.random(in: Balance.printReprintNotice)

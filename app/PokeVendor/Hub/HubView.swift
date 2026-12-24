@@ -70,6 +70,7 @@ struct HubView: View {
                 } else {
                 VStack(spacing: 12) {
                     dayHeader
+                    DayPurposeLine()
                     YesterdayLine()
                     LocationLine()
                     alerts(inbox)

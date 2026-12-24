@@ -59,7 +59,7 @@ struct MarketEvent: Codable, Identifiable, Hashable {
 }
 
 extension Balance {
-    static let marketEventChance = 0.06
+    static var marketEventChance: Double { HouseRules.value(.marketNews) }
     static let marketEventsMax = 3
     static let marketHype = 0.25...0.70
     /// Old saves can hold a card-name reprint event. The game makes no new ones: a reprint is for a set (Model/PrintRuns.swift).

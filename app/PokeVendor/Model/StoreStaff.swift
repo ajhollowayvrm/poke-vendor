@@ -159,6 +159,17 @@ extension GameStore {
         save()
     }
 
+    /// A talk with a staff member moves their morale (Model/SceneContexts.swift).
+    func moveMorale(_ name: String, by amount: Double) {
+        guard data.cardStore?.business?.staff != nil else { return }
+        setStaff(staff.map { e in
+            guard e.name == name else { return e }
+            var x = e
+            x.morale = min(100, max(0, x.morale + amount))
+            return x
+        })
+    }
+
     func giveRaise(_ id: UUID) {
         setStaff(staff.map { e in
             guard e.id == id else { return e }

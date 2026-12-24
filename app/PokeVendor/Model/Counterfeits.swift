@@ -138,7 +138,8 @@ extension Balance {
 enum Counterfeit {
     /// The chance that this item is a fake.
     static func rate(source: FakeSource, sealed: Bool, slug: String?, market: Double, msrp: Double?) -> Double {
-        var rate = source.rate
+        // The "Fake cards" house rule scales each source (Model/HouseRules.swift).
+        var rate = source.rate * HouseRules.value(.fakeCards)
         guard rate > 0 else { return 0 }
         if let slug {
             if Balance.vintageSets.contains(slug) { rate *= Balance.fakeAgeVintage }

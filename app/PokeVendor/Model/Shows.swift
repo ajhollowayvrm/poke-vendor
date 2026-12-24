@@ -107,7 +107,7 @@ struct CardShow: Codable, Identifiable, Hashable {
 /// One line on the calendar.
 /// A view lists entries by their position, not an ID: the calendar builds new entries on each refresh.
 struct CalendarEntry {
-    enum Kind { case work, paycheck, rent, show, delivery, grading, auction, meet, league, sale, restock, stream, timeOff, meetup, store, favor }
+    enum Kind { case work, paycheck, rent, show, delivery, grading, auction, meet, league, sale, restock, stream, timeOff, meetup, store, favor, season }
 
     let kind: Kind
     let title: String
@@ -134,6 +134,7 @@ struct CalendarEntry {
         case .meetup: "figure.wave"
         case .store: "storefront"
         case .favor: "hand.raised"
+        case .season: "leaf"
         }
     }
 }
@@ -668,6 +669,9 @@ extension GameStore {
                                      detail: "\(kind.hoursText) · \(place)\(lock)"))
         }
         if let flea = fleaEntry(day: day) { out.append(flea) }
+        out += seasonEntries(day: day)
+        if isHallDay(day) { out.append(CalendarEntry(kind: .store, title: "Event hall", detail: "The large event at your store")) }
+        if let on = appointmentWeekday, on == weekday { out.append(CalendarEntry(kind: .store, title: "Appointment", detail: "A collection seller comes to your counter")) }
         out += collabCalendarEntries(day: day)
         out += appearanceCalendarEntries(day: day)
         for plan in data.streams where plan.day == day {

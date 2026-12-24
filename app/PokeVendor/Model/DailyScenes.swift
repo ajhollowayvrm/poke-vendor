@@ -13,6 +13,9 @@ enum DailySceneKind: String, Codable, CaseIterable, Hashable {
     // The second parts. They come only from a scene.
     case neighborThanks, sisterBox, coworkerBuys, binderOwner, trollReturns, readerCalls
 
+    // Reactive scenes: they read the state of the player's world (Model/SceneContexts.swift).
+    case scandalOpinion, scandalDump, openInFront, trustQuestion, threadQuote, threadDefender, clerkOffer, clerkStudy, regularWrites, regularQuits
+
     static let secondParts: Set<DailySceneKind> = [.neighborThanks, .sisterBox, .coworkerBuys, .binderOwner, .trollReturns, .readerCalls]
 
     var title: String {
@@ -56,6 +59,16 @@ enum DailySceneKind: String, Codable, CaseIterable, Hashable {
         case .binderOwner: "The owner of the binder"
         case .trollReturns: "The troll writes again"
         case .readerCalls: "Someone read the story"
+        case .scandalOpinion: "What do you think?"
+        case .scandalDump: "Done with a creator"
+        case .openInFront: "Open it in front of me"
+        case .trustQuestion: "A parent writes"
+        case .threadQuote: "They read the thread"
+        case .threadDefender: "Someone on your side"
+        case .clerkOffer: "A strange offer"
+        case .clerkStudy: "A question from the staff"
+        case .regularWrites: "A name you know"
+        case .regularQuits: "Stepping back"
         }
     }
 
@@ -80,6 +93,11 @@ enum DailySceneKind: String, Codable, CaseIterable, Hashable {
         case .troll, .trollReturns, .influencer: "bubble.left"
         case .leak: "drop"
         case .interview, .readerCalls: "newspaper"
+        case .scandalOpinion, .threadQuote, .threadDefender, .trustQuestion: "bubble.left.and.exclamationmark.bubble.right"
+        case .scandalDump, .regularQuits: "archivebox"
+        case .openInFront: "eye"
+        case .clerkOffer, .clerkStudy: "storefront"
+        case .regularWrites: "envelope"
         }
     }
 }
@@ -115,6 +133,8 @@ struct DailyScene: Codable, Hashable, Identifiable {
     var result: String?
     /// The result was good for the player, for the haptic and the color.
     var won: Bool?
+    /// The influencer or the contact that a reactive scene is about.
+    var person: String?
 }
 
 struct DailySceneState: Codable, Hashable {
@@ -143,8 +163,8 @@ extension GameStore {
     /// Today's scene, while the player can still answer it.
     var dailyScene: DailyScene? { data.dailyScenes.today.flatMap { $0.day == data.day ? $0 : nil } }
 
-    private var sceneScale: Double { 1 + Double(reputationTier) * Balance.sceneTierStep }
-    private static func chance(_ p: Double) -> Bool { Double.random(in: 0..<1) < p }
+    var sceneScale: Double { 1 + Double(reputationTier) * Balance.sceneTierStep }
+    static func chance(_ p: Double) -> Bool { Double.random(in: 0..<1) < p }
 
     /// Rolls the scene of the new day. A second part that is due comes first. A run always has a scene.
     func rollDailyScene() {
@@ -159,10 +179,11 @@ extension GameStore {
             let pool = DailySceneKind.allCases.filter { !DailySceneKind.secondParts.contains($0) }
             func last(_ k: DailySceneKind) -> Int { state.seen[k.rawValue] ?? -1_000 }
             // New ones in a random order. Then the ones that the player has not seen for the longest time.
-            let fresh = pool.filter { today - last($0) >= Balance.sceneRepeatDays }.shuffled()
+            // The weekday, the season, and the world of the player move the order (Model/Rhythm.swift).
+            let fresh = Self.weighted(pool.filter { today - last($0) >= Balance.sceneRepeatDays }) { sceneWeight($0, day: today) }
             let rest = pool.filter { today - last($0) < Balance.sceneRepeatDays }.sorted { last($0) < last($1) }
             for kind in fresh + rest {
-                state.today = makeDailyScene(kind)
+                state.today = makeDailyScene(kind).map(withVariant)
                 if state.today != nil { break }
             }
         }
@@ -173,11 +194,11 @@ extension GameStore {
     // MARK: Making a scene
 
     /// The cards that a scene can take: at hand, free, and not a known fake.
-    private func sceneCards(_ range: ClosedRange<Double>, slabs: Bool = false) -> [OwnedCard] {
+    func sceneCards(_ range: ClosedRange<Double>, slabs: Bool = false) -> [OwnedCard] {
         (slabs ? data.slabs : data.raw).filter { $0.status.isSellable && !$0.setAside && !$0.isKnownFake && $0.missingDay == nil && range.contains($0.market) }
     }
 
-    private func theirCard(_ range: ClosedRange<Double>, old: Bool = false, fake: Bool? = nil) -> OwnedCard? {
+    func theirCard(_ range: ClosedRange<Double>, old: Bool = false, fake: Bool? = nil) -> OwnedCard? {
         let sets = old ? Balance.vintageSets + Balance.olderSets : Balance.modernSets
         guard let (print, slug) = VendorFloor.randomPrint(from: sets, minMarket: range.lowerBound, maxMarket: range.upperBound) else { return nil }
         var card = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: 0, ripID: nil, condition: old ? .played(print) : .secondHand(print), acquiredDay: data.day)
@@ -188,7 +209,7 @@ extension GameStore {
     }
 
     /// A small old collection. A good one keeps its best cards, and a bad one is mostly bulk.
-    private func smallLot(good: Bool, old: Bool = true) -> CollectionLot {
+    func smallLot(good: Bool, old: Bool = true) -> CollectionLot {
         var lot = CollectionLot.make(old ? .childhoodBinder : .mixedBox, fakes: .garageSale, tired: tiredFactor)
         let cap = (good ? 45.0 : 5.0) * sceneScale
         lot.pieces = Array(lot.pieces.filter { $0.market <= cap && !$0.isSealed }.sorted { $0.market > $1.market }.prefix(good ? 5 : 3))
@@ -197,7 +218,7 @@ extension GameStore {
     }
 
     /// A packed product of the shelves, in a price range.
-    private func sceneProduct(_ range: ClosedRange<Double>) -> Product? {
+    func sceneProduct(_ range: ClosedRange<Double>) -> Product? {
         SetLibrary.randomProduct { $0.isInPrint && !$0.isStoreExclusive && $0.packs > 0 && range.contains($0.market) }
     }
 
@@ -456,6 +477,8 @@ extension GameStore {
             s.price = Money.dealRound(max(20, (s.lot?.dealValue ?? 40) * 0.5))
             s.who = "\(name), who read the story"
             s.line = "You sounded honest in the paper. These were my husband's. Would \(money(s.price)) be fair?"
+        case .scandalOpinion, .scandalDump, .openInFront, .trustQuestion, .threadQuote, .threadDefender, .clerkOffer, .clerkStudy, .regularWrites, .regularQuits:
+            guard makeReactive(&s, name: name) else { return nil }
         }
         return s
     }
@@ -504,6 +527,8 @@ extension GameStore {
             out.append(no)
         case .coworkerBuys: out = [DailyChoice(id: "sell", title: "Sell it for \(money(s.price))"), DailyChoice(id: "less", title: "Sell it for \(money(Money.dealRound(s.price * 0.8)))"), DailyChoice(id: "no", title: "Keep it")]
         case .binderOwner: out = [DailyChoice(id: "card", title: "Take the card"), DailyChoice(id: "word", title: "Let them tell the shop")]
+        case .scandalOpinion, .scandalDump, .openInFront, .trustQuestion, .threadQuote, .threadDefender, .clerkOffer, .clerkStudy, .regularWrites, .regularQuits:
+            out = reactiveChoices(s, pay: pay)
         }
         // A choice that takes time needs a free slot now, and the player's card must still be there.
         for i in out.indices {
@@ -532,12 +557,12 @@ extension GameStore {
         return text
     }
 
-    private func comeBack(_ kind: DailySceneKind) {
+    func comeBack(_ kind: DailySceneKind) {
         let day = data.day + Int.random(in: Balance.sceneNextDays)
         data.dailyScenes.next.append(.init(day: day, kind: kind))
     }
 
-    private func sceneFollowers(_ share: Double, floor: Int) -> Int {
+    func sceneFollowers(_ share: Double, floor: Int) -> Int {
         guard hasAccount else { return 0 }
         let n = share >= 0 ? max(floor, Int(Double(data.social.followers) * share)) : -min(data.social.followers, max(floor, Int(Double(data.social.followers) * -share)))
         data.social.followers += n
@@ -559,7 +584,7 @@ extension GameStore {
     }
 
     /// The player's card leaves. With a price, it is a cash sale.
-    private func give(_ id: UUID?, for price: Double, to who: String) {
+    func give(_ id: UUID?, for price: Double, to who: String) {
         guard let id, let mine = card(id) else { return }
         registerPokedex()   // before the card leaves (Model/Pokedex.swift)
         data.raw.removeAll { $0.id == id }
@@ -571,14 +596,14 @@ extension GameStore {
         if let fake = mine.fake { recordBadSale(item: name, channel: who, price: price, fake: fake, known: mine.isKnownFake, refunds: false) }
     }
 
-    private func takeLot(_ lot: CollectionLot?, for price: Double, from who: String) -> String {
+    func takeLot(_ lot: CollectionLot?, for price: Double, from who: String) -> String {
         guard let lot else { return "It was empty." }
         receiveCollection(lot, pieces: nil, price: price, payment: .cash, from: who, at: "home")
         let best = lot.pieces.max { $0.market < $1.market }
         return best.map { "The best card is \($0.name)." } ?? "It is all bulk."
     }
 
-    private func gotCash(_ amount: Double, _ why: String) { addLedger(amount, .sideJob, why) }
+    func gotCash(_ amount: Double, _ why: String) { addLedger(amount, .sideJob, why) }
 
     /// The result of an answer, and if it is good for the player. Nil is neutral.
     private func resolve(_ s: DailyScene, _ id: String) -> (String, Bool?) {
@@ -879,7 +904,7 @@ extension GameStore {
             addReputation(8)
             return ("By the weekend, three people at the shop have heard about the binder.", true)
         default:
-            return ("You go on with your day.", nil)
+            return resolveReactive(s, id) ?? ("You go on with your day.", nil)
         }
     }
 

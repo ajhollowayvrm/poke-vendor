@@ -256,6 +256,8 @@ struct GameData: Codable {
     var returning: [ReturningStranger] = []
     /// The grading box that the player packed for a runner (Model/StaffRunner.swift).
     var packedBox: PackedGradingBox?
+    /// The set anniversaries (Model/Seasons.swift).
+    var spotlights: [Spotlight] = []
 }
 
 /// A save from an older build can miss newer fields. Each missing field takes its default, so an update never wipes a run.
@@ -418,6 +420,7 @@ extension GameData {
         preListings = v(.preListings, preListings)
         returning = v(.returning, returning)
         packedBox = v(.packedBox, packedBox)
+        spotlights = v(.spotlights, spotlights)
     }
 }
 
@@ -2033,6 +2036,7 @@ final class GameStore {
         lines += packRunsEndDay()
         lines += editionsEndDay()
         lines += pricingEndDay()
+        lines += spotlightsEndDay()
         endShowPlans()
         let boostDay = data.day
         data.priceBoosts = data.priceBoosts.filter { $0.value >= boostDay }

@@ -31,7 +31,7 @@ extension Balance {
     static let ambientScandalTrust = 20.0
 
     // The random event of a day.
-    static let ambientEventChance = 0.004
+    static var ambientEventChance: Double { HouseRules.value(.drama) }
     static let ambientScandalShare = 0.25
     static let ambientMaxScandals = 2
     static let ambientMaxRetired = 2

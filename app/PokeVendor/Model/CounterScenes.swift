@@ -55,7 +55,8 @@ extension ShowSession {
     /// A buyer turns into a scene. Nil when no scene fits the table.
     func makeScene() -> Visitor? {
         guard venue.kind == .store else { return nil }
-        for scene in CounterScene.allCases.shuffled() {
+        // The weekday and the season move the order (Model/Rhythm.swift).
+        for scene in GameStore.weighted(CounterScene.allCases, { store.sceneWeight($0) }) {
             if let v = makeScene(scene) { return v }
         }
         return nil

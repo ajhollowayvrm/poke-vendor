@@ -135,8 +135,8 @@ extension GameStore {
         }
         let seasonNow = PriceCycle.seasonName(day: today), seasonBefore = PriceCycle.seasonName(day: ended)
         if seasonNow != seasonBefore {
-            if seasonNow == "Holiday season" { p += Balance.pressureHoliday }
-            if seasonNow == "After the holidays" { p += Balance.pressurePostHoliday }
+            if seasonNow == Balance.holidaySeason { p += Balance.pressureHoliday }
+            if seasonNow == Balance.winterSeason { p += Balance.pressurePostHoliday }
         }
         p += Balance.pressureReprint * Double(reprintsToday.count)
         p += (Balance.pressureStart - p) * Balance.pressurePull
