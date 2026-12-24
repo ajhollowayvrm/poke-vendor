@@ -409,7 +409,7 @@ After grades post, the player can:
 - List the card as "ships on day N" on eBay. See "Pre-listing a graded card" below.
 - Plan which show gets the slab.
 
-**Rush after submit.** Before grades post, the player can move an order to a faster tier of the same company. The cost is the fee difference plus 25% of the new fee. The new time left is the new tier days times the share of time left. A faster tier must have a value cap that covers each card. One exception (pre-listing rule 5): an order with a pre-listed card can also be rushed after grades post.
+**Rush after submit.** Before grades post, the player can move an order to a faster tier of the same company. The cost is the fee difference plus 25% of the new fee. The new time left is the new tier days times the share of time left. A faster tier must have a value cap that covers each card. The rush window closes when grades post. After grades post, no order can be rushed, whether or not it has a pre-listing. A rush is a decision the player makes before they know the grades.
 
 **Deadline help.** Each order shows the next show and the next open Market Call that it can reach. Example: "Back day 41. The regional show is day 40."
 
@@ -427,7 +427,7 @@ Rules:
 2. The PSA bill and upcharges are already known at grades-post (section G shows them then), so the price is set with the full cost known. No pre-listing hides a bill.
 3. A pre-listing can be cancelled at any time before the return day, at no cost. Cancelling deletes the record and changes nothing on the card.
 4. A pre-listed card is a protected item for every other system: it is excluded from reprice sweeps (section A), resubmits, mystery pools, giveaways, holds, and show stock — the same protected list as section A, with pre-listed added to it.
-5. **Rush interaction.** A rush (this section) on a pre-listed card's order is allowed. The rush recomputes the return day, and the pre-listing's `shipsOnDay` follows it automatically in the same step. The price does not change. `dayListed` does not change, so a rush is never a free relist.
+5. **Rush interaction.** There is none, by design. A pre-listing can only be created after grades post, and the rush window (this section) closes when grades post — so a pre-listed card's order can never be rushed, and its `shipsOnDay` never changes after the pre-listing is created. A player who may want a card back fast must rush before grades post, before any pre-listing exists. Creating or cancelling a pre-listing does not open, extend, or reopen the rush window.
 6. **Sale before return.** If a pre-listing sells before the return day, the sale is pending: it completes on the return day, the card ships then, and no step may ship it early. Sale proceeds settle under the existing sale code at completion, not at the pre-list sale.
 7. **Return day.** On the return day the existing return path runs first (slab arrives, bill settles). A pending sale then completes; an unsold pre-listing converts to a normal eBay listing with its `dayListed` preserved.
 8. **Show planning is reservation only.** "Plan which show gets the slab" (this section) marks the card for a show. It creates no listing and does not interact with a pre-listing; a card with a pre-listing cannot also be show-planned, and the reverse.
@@ -445,7 +445,7 @@ Files added to this section's Impact: new `Model/PreListing.swift`. `Verify/Grad
 - For each company and tier, submit cards and advance to return. Assert that each card rolls one grade only, and that the grade at return equals the grade at post.
 - Grade 10,000 test cards. Assert that the share of each grade matches a direct call of `gradeResult`, within 1 point.
 - Assert that a rush never gives fewer than 1 day, never costs less than zero, and never breaks a value cap.
-- **Pre-listing:** submit a card, advance to grades-post, create a pre-listing. Assert exactly one pre-listing exists for the card, its `shipsOnDay` equals the return day, and the card's status is still at-grader. Rush the order; assert `shipsOnDay` moved to the new return day, the price is unchanged, and `dayListed` is unchanged. Sell the pre-listing before return; assert the sale does not complete and no money moves before the return day, and that it completes on the return day. Cancel a second pre-listing; assert the record is gone and the card is unchanged. Assert a pre-listed card is untouched by a reprice sweep and cannot be resubmitted or show-planned.
+- **Pre-listing:** submit a card, advance to grades-post. After grades post, attempt to rush the order; assert the rush is refused and the return day is unchanged. Create a pre-listing; assert its `shipsOnDay` equals the return day, then attempt to rush again; assert the rush is still refused, `shipsOnDay` is unchanged, and `dayListed` is unchanged. Cancel the pre-listing and attempt to rush a third time; assert the rush is still refused. (The rush window is closed by grades posting, and nothing about pre-listing reopens it.) Assert exactly one pre-listing exists for the card, and the card's status is still at-grader. Sell the pre-listing before return; assert the sale does not complete and no money moves before the return day, and that it completes on the return day. Cancel a second pre-listing; assert the record is gone and the card is unchanged. Assert a pre-listed card is untouched by a reprice sweep and cannot be resubmitted or show-planned.
 
 ---
 
@@ -620,7 +620,7 @@ Deferred (decision 8). No phase builds it. If AJ asks for it later: the player o
 
 ## Design
 
-Phase 0 builds the `HouseRule` mechanism, the Settings screen, and **the Economy group only** (the 12 Economy rules in the table below). The Grading, Packs, and World groups are not built in Phase 0. Each later group is built in the phase that owns its system:
+Phase 0 builds the `HouseRule` mechanism, the Settings screen, and **the Economy group only, except "Store operating costs"**, which is built in Phase 5 with section C (11 of the 12 Economy rules in the table below). The Grading, Packs, and World groups are not built in Phase 0. Each later group is built in the phase that owns its system:
 
 - **Grading group:** built in Phase 2, with section G.
 - **World group:** built in Phase 6 (seasons and scenes), except "Rival arcs" and "Rival at your show", which are built in Phase 7 with section E.
@@ -658,6 +658,8 @@ The screen is in Settings. After Phase 8 it has 4 groups. Each row shows the lab
 | Income tax | `incomeTaxRate` | 20% | 0% to 35% | Real range |
 | Sales tax | `salesTaxRate` | 7% | 0% to 12% | Real range |
 | Lost packages | `lossChance` | 1% | 0% to 5% | Over 5%, online selling loses its margin |
+
+"Store operating costs" is built in Phase 5, with section C. Phase 0 builds the other 11 rules.
 
 ### Grading
 
@@ -720,6 +722,8 @@ Built in Phase 6, except "Rival arcs" and "Rival at your show", which are built 
 
 The check is built in Phase 0 over the Economy cases. Each later phase that adds a rule group extends the same check with that group's cases in the same commit. At every phase, the check covers exactly the groups built so far — no group is checked before it is built, and no built group is left unchecked.
 
+Phase 0 covers 11 Economy cases. Phase 5 adds "Store operating costs": assert that the default is inside its range, and that the computed value with no override equals the default. At the minimum and the maximum, assert that the section C overhead lines scale by the multiplier, and that the lease forecast includes the scaled values.
+
 - For each case of `HouseRule`: the default is inside its range, and the computed value with no override equals the default.
 - For each rule, set the minimum, then the maximum, and run 60 days of a busy world. Assert no crash, and finite cash.
 - Run `economy` at the worst values for the seller and for the buyer. Assert that a junk run still loses.
@@ -735,7 +739,7 @@ The check is built in Phase 0 over the Economy cases. Each later phase that adds
 |---|---|---|
 | `GameStore.swift` (`GameData`, decoder, `endDay`, `advanceCards`) | Almost every phase adds a field or an End Day step | One phase in flight at a time. Add each step as a new function in its own file, and add one line to `endDay` |
 | `endDay` order | Money steps depend on order (rent, bank, grading bills) | Put new steps after `editionsEndDay`, unless the design names a place |
-| `Balance.swift` and `extension Balance` | House Rules change declarations | Phase 0 goes first. Phase 0 converts only the Economy declarations; later groups convert their own declarations in their owning phases (see section L) |
+| `Balance.swift` and `extension Balance` | House Rules change declarations | Phase 0 goes first. Phase 0 converts only the Economy declarations, except "Store operating costs" (Phase 5); later groups convert their own declarations in their owning phases (see section L) |
 | `Shows.swift` (3,813 lines) | A, D, E, J touch it | Do A, then D, then E in order |
 | `DailyScenes.swift`, `CounterScenes.swift` | F, I, J add scenes | One phase (phase 6) owns scene weights and contexts |
 | `InfluencerAmbient.swift` | E and K touch it | E before K |
@@ -747,12 +751,12 @@ Each phase builds with 0 warnings and passes `tools/dev/verify.sh` before its co
 
 | Phase | Content | Depends on | Changed files, about | New files | New or extended checks |
 |---|---|---|---|---|---|
-| 0 | L: rule mechanism, Settings screen, and the Economy group only. Update `docs/19-prototype-values.md` | None | Fewer than 25 (Economy declarations only) | 3 | `house-rules` (Economy cases only at this phase) |
+| 0 | L: rule mechanism, Settings screen, and the Economy group only, except "Store operating costs". Update `docs/19-prototype-values.md` | None | Fewer than 25 (Economy declarations only) | 3 | `house-rules` (the 11 Economy cases of this phase) |
 | 1 | A: pricing doctrine | 0 | 8 | 3 | `pricing` |
 | 2 | G: grading decisions, the grading pre-listing design, and the L Grading group | 0 | 7 | 2 | `grading-agency` |
 | 3 | D: customer styles and memory | 1 | 4 | 2 | `customers` |
 | 4 | B: staff growth and runner | 3 | 5 | 2 | `staff` |
-| 5 | C: space, themes, upgrades, costs | 0, 4 | 7 | 1 | `store-growth` |
+| 5 | C: space, themes, upgrades, costs, and the L "Store operating costs" rule | 0, 4 | 7 | 1 | `store-growth`, `house-rules` |
 | 6 | J, F, and I.2: seasons, day header, scene contexts, and the L World group except the two rival rules. Plus one manual holiday-season playtest (section J) | 3, 4 | 9 | 1 | `seasons`, `rhythm`, `scenes` |
 | 7 | E: rival arcs, and the L World rules "Rival arcs" and "Rival at your show" | 3 | 5 | 1 | `rivals` |
 | 8 | K.1, K.2, K.4, and the L Packs group | 7 | 7 | 1 | `loans`, `escrow`, `economy`, `ambient` |
