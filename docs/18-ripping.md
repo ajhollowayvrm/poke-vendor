@@ -673,6 +673,37 @@ After the last pack, a summary shows:
 If the player stops early, the summary covers the packs that the rip
 opened.
 
+### The opening verdict
+
+The summary answers a second question: was the item worth opening, or
+was it better sealed? The amount paid does not change this answer.
+
+- **One row for each sealed item** that the rip opened, in queue order.
+  The row shows when all the packs of the item are open. A half-open box
+  has no row, because its market is for all of its packs.
+- **Sealed market:** the item's market value when the rip starts. A later
+  price move does not change it.
+- **Pulls:** the raw market value of everything that came out of the
+  item, promos included. Graded prices never count.
+- **Difference:** pulls minus sealed market, in dollars and as a share of
+  the sealed market.
+- **Verdict:** "Worth it" when the pulls are more than 5% above the
+  sealed market. "Should have kept it sealed" when they are more than 5%
+  below it. "About even" within ±5%.
+
+After the last pack, one line under the totals compares the whole queue:
+`Pulls vs sealed: $X vs $Y (+/− $Z)`. This line has no verdict, because
+a queue can mix unrelated products.
+
+A Rip & Ship rip shows no verdict: the product is the buyer's. Mystery
+packs have no sealed market, so they show none.
+
+The same verdict is in posts. **Post this pull** adds the line of the
+pulled card's item. A Rip until I hit, Pokédex, or Master set episode
+adds one line for the packs opened since the last episode (a wheel
+episode: the packs of its recorded rip). A P&L episode adds that line
+under its own line. The line changes no quality, reach, or finale.
+
 The first time the summary of a pack shows, the value and the net count
 up, the hits deal in one by one with ticks, and the best hit gets a
 **Best pull** mark. A pack that made money gets a **PROFIT** stamp, and a

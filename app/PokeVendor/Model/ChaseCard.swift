@@ -13,13 +13,6 @@ extension Balance {
     static let chaseFreeEnd = 10
 }
 
-/// The verdict of an opening: the pulls against the sealed market. Opening Cool Stuff and Chase a Card both use it.
-struct OpeningVerdict: Codable, Hashable {
-    var sealed: Double
-    var pulls: Double
-    var worthIt: Bool { pulls >= sealed }
-}
-
 /// The sealed market of a recorded Chase a Card rip, read before the rip removes the items.
 struct ChasePending: Codable, Hashable {
     let sealed: Double
@@ -171,7 +164,7 @@ extension GameStore {
         let day = data.day - s.startDay + 1
         let best = s.bestName.map { "\($0) \(money(s.bestValue))" } ?? "none yet"
         return "Day \(day) · \(rip.packs) pack\(rip.packs == 1 ? "" : "s") (\(s.packs) total) · spent \(money(s.spent)) all-in"
-            + " · pulls \(money(verdict.pulls)) vs sealed \(money(verdict.sealed)) · best: \(best) · the card costs \(money(price))"
+            + " · \(verdict.numbers) · best: \(best) · the card costs \(money(price))"
     }
 
     /// Posts a recorded rip as an episode. A pull of the target makes it the finale.

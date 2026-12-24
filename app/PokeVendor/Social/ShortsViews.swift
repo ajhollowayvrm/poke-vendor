@@ -696,7 +696,7 @@ struct RipEpisodeButtons: View {
                 coolPosted = store.postCoolStuffOpen(rip, sponsored: paid)
             }
             .buttonStyle(.borderedProminent)
-            .tint(item.worthIt(rip.pullValue) ? Theme.green : Theme.orange)
+            .tint(item.verdict(rip.pullValue).call.color)
             .disabled(block != nil)
             if let block { Text(block).font(.caption2).foregroundStyle(Theme.muted) }
         }

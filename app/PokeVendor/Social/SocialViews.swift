@@ -196,10 +196,11 @@ struct PostRow: View {
         VStack(alignment: .leading, spacing: 3) {
             HStack {
                 Text(post.type.rawValue).font(.subheadline.weight(.medium))
-                if let subject = post.subject { Text(subject).font(.subheadline).foregroundStyle(Theme.muted).lineLimit(1) }
+                if let subject = post.subject { Text(subject).font(.subheadline).foregroundStyle(Theme.muted).lineLimit(4) }
                 Spacer()
                 Text("day \(post.day + 1)").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             }
+            if let note = post.note { Text(note).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted) }
             HStack(spacing: 12) {
                 Text("\(post.views.formatted()) views").font(.caption.monospacedDigit())
                 Text("\(post.followerChange >= 0 ? "+" : "")\(post.followerChange) followers")

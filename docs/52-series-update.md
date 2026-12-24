@@ -136,7 +136,9 @@ Like "should I open it or keep it sealed". Each episode features one sealed item
 
 - **Open it:** Record & Rip offers "Opening Cool Stuff" for one sealed item. The rip is the episode. The video ends with
   the verdict: the pulls against the sealed market. "Worth it" when the pulls are worth more, "should have kept it
-  sealed" when less.
+  sealed" when less. "About even" within ±5% of the sealed market. This
+  is the shared opening verdict that every rip summary uses
+  ([18-ripping.md](18-ripping.md#the-opening-verdict)).
 - **Keep it sealed:** the series card has "Keep it sealed". The player picks a sealed item and posts a video on why it
   stays sealed. An item can have one "keep" video. Its reach is × 0.6 of an opening. The 0.6 changes the reach only,
   not the quality, so a keep video can still gain followers.

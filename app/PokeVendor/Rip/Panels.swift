@@ -349,6 +349,9 @@ struct SummaryView: View {
                     StatCell(label: "Rip net", value: signedMoney(ripNet), color: ripNet >= 0 ? Theme.green : Theme.orange)
                 }
             }
+            if let line = model.sealedTotalLine {
+                Text(line).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+            }
             // A long rip holds many hits. The list scrolls, and the buttons stay on the screen. A Hits only rip
             // can hold hundreds, so a long list goes straight to a lazy scroll and is not measured first.
             if hits.count > Self.lazyHits {
@@ -525,6 +528,7 @@ struct SummaryView: View {
         // The cards of an episode giveaway go to viewers, so no master set takes them.
         let givenAway = store.episodePile(rip: model.ripID) != nil
         return VStack(alignment: .leading, spacing: 14) {
+            OpeningRows(openings: model.openings)
             // The cards that an active master set still needs (docs/33-collections.md, Master sets).
             if !fresh.isEmpty, !givenAway {
                 Label("NEW FOR YOUR MASTER SET ·\u{00A0}\(fresh.count)", systemImage: "star.fill")
@@ -601,6 +605,48 @@ struct SummaryView: View {
             if model.canPost, model.shipOrderID == nil { RipEpisodeButtons(model: model) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// The verdict of each sealed item that the rip opened: the pulls against the sealed market (Model/OpeningVerdict.swift).
+struct OpeningRows: View {
+    let openings: [ItemOpening]
+
+    var body: some View {
+        if !openings.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("SEALED OR OPENED ·\u{00A0}\(openings.count)")
+                    .font(.system(size: 11, weight: .semibold))
+                    .kerning(0.8)
+                    .foregroundStyle(Theme.muted)
+                ForEach(openings) { opening in
+                    let verdict = opening.verdict
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(opening.name).font(.subheadline.weight(.medium)).lineLimit(2)
+                            Spacer()
+                            Text(verdict.call.words().prefix(1).uppercased() + verdict.call.words().dropFirst())
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(verdict.call.color)
+                                .multilineTextAlignment(.trailing)
+                        }
+                        Text("Pulls \(money(verdict.pulls)) ·\u{00A0}sealed \(money(verdict.sealed)) ·\u{00A0}\(verdict.differenceText)")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(Theme.muted)
+                    }
+                }
+            }
+        }
+    }
+}
+
+extension OpeningVerdict.Call {
+    var color: Color {
+        switch self {
+        case .worthIt: Theme.green
+        case .aboutEven: Theme.text
+        case .keepSealed: Theme.orange
+        }
     }
 }
 

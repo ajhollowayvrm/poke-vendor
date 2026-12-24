@@ -140,6 +140,9 @@ struct ShortSeries: Codable, Identifiable, Hashable {
     var keptIDs: [UUID]?
     /// Master set chase: the packs of the set opened since the last episode.
     var packsSinceEpisode: Int?
+    /// The sealed market and the pulls of the packs since the last episode, for the verdict line of the next one
+    /// (Model/OpeningVerdict.swift).
+    var opened: OpenedTally?
     // Added on 2026-12-07 (docs/59-wheel-challenges.md). Optional, so old saves still load.
     /// The rules of a Pokédex challenge or a master set chase. Nil on an old series: `challengeRules` derives them.
     var rules: ChallengeRules?
@@ -241,6 +244,9 @@ struct RipEpisode {
     let hitCardID: UUID?
     /// The market of all the pulls: the Opening Cool Stuff verdict.
     var pullValue = 0.0
+    /// The sealed market of the items of the rip, read when the rip started.
+    var sealed = 0.0
+    var tally: OpenedTally { OpenedTally(sealed: sealed, pulls: pullValue, packs: packs) }
     /// The pulls of each pack in queue order, the promos of the products, and what the series had before the rip. Wheel
     /// mode reads them (Model/WheelChallenge.swift).
     var pulls: [RipPackPulls] = []
@@ -367,6 +373,8 @@ extension GameStore {
             quality = wheel.quality(quality)
             if !finale { subject = "\(s.name), day \(day): \(wheel.says). \(p.have) of \(p.total)\(detail)\(packs). \(wheel.tail)" }
         }
+        // The line is text only. It changes no number of the episode.
+        if let line = episodeOpenings(s, rip: rip)?.line { subject += " · \(line)" }
         let post = postShort(seriesID: s.id, subject: subject, quality: quality, long: finale, finale: finale, sponsored: sponsored)
         guard post != nil else { return nil }
         // The episode's counts reset only after it is up, so a failed post loses nothing.
@@ -374,6 +382,7 @@ extension GameStore {
         data.shorts.series[si].lastValue = p.value
         data.shorts.series[si].binderIDs = binder.map(\.id)
         data.shorts.series[si].packsSinceEpisode = 0
+        data.shorts.series[si].opened = nil
         if finale {
             data.shorts.series.removeAll { $0.id == s.id }
             log("The master set chase is over: the \(SetLibrary.set(slug).name) master set is complete.")
@@ -544,7 +553,8 @@ extension GameStore {
         if !finale, rip.bestValue >= s.target * Balance.nearMissShare { quality += Balance.nearMissBonus }
         quality += min(Balance.packsBonusMax, Double(s.packs / Balance.packsBonusStep) * 0.1)
         if finale { quality += Balance.ripFinaleBonus + min(0.5, Double(s.packs) / 100) }
-        let subject = finale ? "\(s.name): the finale, \(rip.bestName)" : "\(s.name), episode \(s.episodes + 1)"
+        var subject = finale ? "\(s.name): the finale, \(rip.bestName)" : "\(s.name), episode \(s.episodes + 1)"
+        if let line = rip.tally.line { subject += " · \(line)" }
         // A hit that is in a giveaway pile already cannot go to a second viewer.
         let gives = giveAway && finale && rip.hitCardID.flatMap(card)?.status == nil
         let post = postShort(seriesID: s.id, subject: subject, quality: quality, long: finale, finale: finale,
@@ -785,10 +795,15 @@ extension GameStore {
         if finale, won { quality += Balance.pnlWinBonus }
         let day = data.day - s.startDay + 1
         let ripped = rip.map { ", rip of \($0.packs) pack\($0.packs == 1 ? "" : "s"), best \($0.bestName)" } ?? ""
-        let subject = "\(s.name), day \(day): spent \(money(s.spent)), worth \(money(worth)) (\(signedMoney(pnl)))\(ripped)\(finale ? ", the result" : "")"
+        var subject = "\(s.name), day \(day): spent \(money(s.spent)), worth \(money(worth)) (\(signedMoney(pnl)))\(ripped)\(finale ? ", the result" : "")"
+        // A second line for the second question. The P&L stays against cost.
+        if let line = s.opened?.line { subject += "\n\(line)" }
         let post = postShort(seriesID: s.id, subject: subject, quality: quality, long: finale, finale: finale, sponsored: sponsored)
         // The last value changes only after the episode is up, so a failed post loses nothing.
-        if post != nil { data.shorts.series[si].lastValue = pnl }
+        if post != nil {
+            data.shorts.series[si].lastValue = pnl
+            data.shorts.series[si].opened = nil
+        }
         if post != nil, finale {
             data.shorts.series.removeAll { $0.id == s.id }
             log("The P&L challenge is over: \(money(s.spent)) spent, worth \(money(worth)), \(signedMoney(pnl)).")

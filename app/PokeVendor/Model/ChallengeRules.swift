@@ -231,9 +231,11 @@ extension GameStore {
             quality = wheel.quality(quality)
             if !finale { subject = "\(s.name), day \(day): \(wheel.says). \(got.count) of \(size)\(detail). \(wheel.tail)" }
         }
+        if let line = episodeOpenings(s, rip: rip)?.line { subject += " · \(line)" }
         let post = postShort(seriesID: s.id, subject: subject, quality: quality, long: finale, finale: finale, sponsored: sponsored)
         guard post != nil else { return nil }
         data.shorts.series[si].slotNew = []
+        data.shorts.series[si].opened = nil
         if finale {
             data.shorts.series.removeAll { $0.id == s.id }
             log("The \(s.name) is complete: \(size) cards.")

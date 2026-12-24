@@ -21,8 +21,8 @@ struct CoolPending: Codable, Hashable {
     let setSlug: String
     let day: Int
 
-    /// The verdict of the opening: the pulls are worth at least the sealed market.
-    func worthIt(_ pullValue: Double) -> Bool { OpeningVerdict(sealed: market, pulls: pullValue).worthIt }
+    /// The verdict of the opening (Model/OpeningVerdict.swift).
+    func verdict(_ pullValue: Double) -> OpeningVerdict { OpeningVerdict(sealed: market, pulls: pullValue) }
 }
 
 @MainActor
@@ -63,7 +63,7 @@ extension GameStore {
         let swing = abs(rip.pullValue - item.market) / max(item.market, 1)
         let quality = coolBaseQuality(market: item.market, setSlug: item.setSlug) + Balance.coolOpenBonus + min(0.4, swing * 0.8)
         let subject = "Opening Cool Stuff: \(item.name). Pulls \(money(rip.pullValue)) against \(money(item.market)) sealed: "
-            + (item.worthIt(rip.pullValue) ? "worth it" : "should have kept it sealed")
+            + item.verdict(rip.pullValue).call.words()
         let post = postShort(seriesID: s.id, subject: subject, quality: quality, long: false, finale: false,
                              reachFactor: episodeReach(rip.ripID), sponsored: sponsored)
         if let posted = post {

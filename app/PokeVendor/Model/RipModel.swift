@@ -42,6 +42,15 @@ final class RipModel {
     /// The value and the cost of the packs that are done.
     private var doneValue: Double = 0
     private var donePaid: Double = 0
+    /// The sealed market of each item, read when the rip starts. A later price move does not change a verdict.
+    private var sealedMarkets: [UUID: Double] = [:]
+    /// The pulls of the packs that are done, for each item.
+    private var donePulls: [UUID: Double] = [:]
+    /// The promo value of an opened product that no pack has taken to a series yet.
+    private var pendingPromos: [UUID: Double] = [:]
+    /// Hits only: the item of each pack that the tear opened, in queue order, and the promo value of each item.
+    private var comboSources: [UUID] = []
+    private var comboPromos: [UUID: Double] = [:]
     var phase: RipPhase = .sealed
     /// The cards in the hand. Index 0 is the top card: the front card face up, or the back card face down.
     var stack: [RipCard] = []
@@ -143,6 +152,9 @@ final class RipModel {
         let args = ProcessInfo.processInfo.arguments
         if let i = args.firstIndex(of: "-special"), i + 1 < args.count { Self.forcedSpecial = args[i + 1] }
         #endif
+        if let store {
+            for item in items where !item.isCase { sealedMarkets[item.id] = store.market(of: item) }
+        }
         loadPack()
     }
 
@@ -201,7 +213,9 @@ final class RipModel {
         var extras: [CardPrint] = []
         for id in targets {
             unboxed.insert(id)
-            extras += store?.openProduct(id, ripID: ripID) ?? []
+            let promos = store?.openProduct(id, ripID: ripID) ?? []
+            pendingPromos[id, default: 0] += Self.value(of: promos)
+            extras += promos
         }
         packExtras = extras
         return extras
@@ -278,12 +292,70 @@ final class RipModel {
                 .max { $0.market < $1.market }
         }
         return RipEpisode(packs: queue.count, spent: ripPaid, bestValue: best?.market ?? 0, bestName: best?.name ?? "no hit",
-                          hitCardID: hit?.id, pullValue: ripValue, pulls: packPulls, extras: packExtras, known: knownBefore,
+                          hitCardID: hit?.id, pullValue: ripValue, sealed: sealedMarkets.values.reduce(0, +),
+                          pulls: packPulls, extras: packExtras, known: knownBefore,
                           ripID: ripID)
     }
 
     func postPull(_ card: RipCard) -> SocialPost? {
-        store?.post(.pullReveal, subject: card.name, value: card.market)
+        store?.post(.pullReveal, subject: card.name, value: card.market, note: opening(of: card)?.postLine)
+    }
+
+    // MARK: - The opening verdict
+
+    private static func value(of promos: [CardPrint]) -> Double { promos.reduce(0) { $0 + ($1.market ?? 0) } }
+
+    /// The pulls of one item: every card and promo that the player has seen from its packs.
+    private func pulls(of id: UUID) -> Double {
+        var total = donePulls[id] ?? 0
+        if combinedSlugs != nil {
+            total += comboPromos[id] ?? 0
+            for (i, source) in comboSources.enumerated() where source == id {
+                total += (packCards[i] ?? []).filter { seen.contains($0.id) }.reduce(0) { $0 + $1.market }
+            }
+        } else if currentPack?.sourceID == id {
+            total += valueSoFar
+        }
+        return total
+    }
+
+    /// The verdict of each item whose packs are all open, in queue order. A half-open box has no verdict: its market is
+    /// for all of its packs. A Rip & Ship rip has none, because the product is the buyer's.
+    var openings: [ItemOpening] {
+        guard shipOrderID == nil else { return [] }
+        var closed = Set(queue.dropFirst(packIndex + 1).map(\.sourceID))
+        if phase != .done, let id = currentPack?.sourceID { closed.insert(id) }
+        var listed: Set<UUID> = []
+        return queue.prefix(packIndex + 1).compactMap { pack in
+            guard !closed.contains(pack.sourceID), listed.insert(pack.sourceID).inserted,
+                  let sealed = sealedMarkets[pack.sourceID] else { return nil }
+            return ItemOpening(id: pack.sourceID, name: pack.productName,
+                               verdict: OpeningVerdict(sealed: sealed, pulls: pulls(of: pack.sourceID)))
+        }
+    }
+
+    /// The whole rip against the sealed market of the whole queue, after the last pack. It is numbers only: a queue can
+    /// mix products, so it has no verdict of its own.
+    var sealedTotalLine: String? {
+        let rows = openings
+        guard !hasNextPack, phase == .done, !rows.isEmpty else { return nil }
+        let total = OpeningVerdict(sealed: rows.reduce(0) { $0 + $1.verdict.sealed }, pulls: ripValue)
+        return "Pulls vs sealed: \(money(total.pulls)) vs \(money(total.sealed)) (\(signedMoney(total.difference)))"
+    }
+
+    /// The verdict of the item that gave a card, when all of its packs are open.
+    private func opening(of card: RipCard) -> ItemOpening? {
+        let id = combinedSlugs == nil ? currentPack?.sourceID
+            : packOf[card.id].flatMap { comboSources.indices.contains($0) ? comboSources[$0] : nil }
+        return openings.first { $0.id == id }
+    }
+
+    /// Tells the series of one opened pack: its share of the item's sealed market, and its pulls.
+    private func noteOpened(_ pack: QueuedPack, cards: [RipCard], promos: Double) {
+        guard shipOrderID == nil, let sealed = sealedMarkets[pack.sourceID] else { return }
+        let packs = queue.filter { $0.sourceID == pack.sourceID }.count
+        store?.noteOpening(sourceID: pack.sourceID, setSlug: pack.setSlug, sealed: sealed / Double(max(1, packs)),
+                           pulls: cards.reduce(0) { $0 + $1.market } + promos)
     }
 
     func isShownFaceUp(_ card: RipCard) -> Bool {
@@ -298,6 +370,7 @@ final class RipModel {
     func nextPack() {
         guard hasNextPack else { return }
         doneValue += valueSoFar
+        if let id = currentPack?.sourceID { donePulls[id, default: 0] += valueSoFar }
         donePaid += packCost
         doneHits += everyCard.filter { seen.contains($0.id) && $0.isHit }
         packIndex += 1
@@ -432,9 +505,13 @@ final class RipModel {
         let packs = Array(queue[packIndex...])
         noteWheelBaseline()
         var extras: [CardPrint] = []
+        comboSources = packs.map(\.sourceID)
         for pack in packs where pack.unbox && !unboxed.contains(pack.sourceID) {
             unboxed.insert(pack.sourceID)
-            extras += store?.openProduct(pack.sourceID, ripID: ripID) ?? []
+            let promos = store?.openProduct(pack.sourceID, ripID: ripID) ?? []
+            pendingPromos[pack.sourceID, default: 0] += Self.value(of: promos)
+            comboPromos[pack.sourceID, default: 0] += Self.value(of: promos)
+            extras += promos
         }
         var hits: [RipCard] = []
         var bulk: [RipCard] = []
@@ -446,8 +523,11 @@ final class RipModel {
             let built = i == 0 ? (cards: faceUp ? stack : stack.reversed(), special: special, resealed: resealed)
                                : buildCards(pack)
             // One save at the end: a booster box is 36 packs, and each save writes the whole game.
-            extras += store?.commitPack(from: pack.sourceID, setSlug: pack.setSlug, paidPerPack: pack.paidPerPack,
-                                        ripID: ripID, cards: built.cards, save: false) ?? []
+            let promos = store?.commitPack(from: pack.sourceID, setSlug: pack.setSlug, paidPerPack: pack.paidPerPack,
+                                           ripID: ripID, cards: built.cards, save: false) ?? []
+            extras += promos
+            comboPromos[pack.sourceID, default: 0] += Self.value(of: promos)
+            noteOpened(pack, cards: built.cards, promos: Self.value(of: promos) + (pendingPromos.removeValue(forKey: pack.sourceID) ?? 0))
             packCards[i] = built.cards
             packPulls.append(RipPackPulls(slug: SetLibrary.cardSlug(pack.setSlug), prints: built.cards.compactMap(\.print)))
             if built.resealed, !fakes.contains(where: { $0.sourceID == pack.sourceID }) { fakes.append(pack) }
@@ -524,6 +604,7 @@ final class RipModel {
             let extras = store?.commitPack(from: pack.sourceID, setSlug: pack.setSlug, paidPerPack: pack.paidPerPack,
                                            ripID: ripID, cards: stack) ?? []
             if !extras.isEmpty { packExtras = extras }
+            noteOpened(pack, cards: stack, promos: Self.value(of: extras) + (pendingPromos.removeValue(forKey: pack.sourceID) ?? 0))
         }
     }
 

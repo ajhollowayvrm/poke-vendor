@@ -44,6 +44,9 @@ struct SocialPost: Codable, Identifiable, Hashable {
     var sale: SaleResult?
     /// The influencer who was the guest of this video or stream (Model/Collabs.swift). Nil: no guest.
     var guestID: String?
+    /// The verdict line of a quick post about an opening (Model/OpeningVerdict.swift). It is text only: the subject stays
+    /// the card, which the repeat check and the price boost read.
+    var note: String?
 }
 
 struct SponsorOffer: Codable, Identifiable, Hashable {
@@ -198,7 +201,8 @@ extension GameStore {
     /// reach and the follower limit (a giveaway).
     @discardableResult
     func post(_ type: PostType, subject: String?, value: Double, saleCardID: UUID? = nil, salePrice: Double? = nil,
-              showID: UUID? = nil, reachFactor: Double = 1, gainFactor: Double = 1, sponsorVideo: Bool = false) -> SocialPost? {
+              showID: UUID? = nil, reachFactor: Double = 1, gainFactor: Double = 1, sponsorVideo: Bool = false,
+              note: String? = nil) -> SocialPost? {
         guard hasAccount else { return nil }
         // A creator's feature lifts the next post (Model/Introductions.swift). A store adds reach (Model/StoreAttention.swift).
         let storeFactor = storeSocialFactor
@@ -233,6 +237,7 @@ extension GameStore {
         var post = SocialPost(day: data.day, type: type, subject: subject, views: views, followerChange: change,
                               likes: likes, quality: quality, timing: timing, luck: luck)
         if let saleCardID, let salePrice { post.sale = .open(cardID: saleCardID, price: salePrice) }
+        post.note = note
         s.posts.append(post)
         data.social = s
         noteAudiencePost(type, cardID: saleCardID)

@@ -45,6 +45,9 @@ Each episode has the full line:
   Cool Stuff uses.
 - "The card costs" is the quoted price on the day of the post.
 - When the spend first passes that price, the line of that episode adds "past buying it (price)". It happens one time.
+- A Chase episode gets no second sealed line, unlike other rip episodes
+  ([18-ripping.md](18-ripping.md#the-opening-verdict)): the ledger
+  already carries it.
 
 The series card shows the line of the last episode. The game does not show pull odds or an expected number of packs.
 
