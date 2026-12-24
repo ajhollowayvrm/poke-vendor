@@ -486,7 +486,7 @@ struct StaffList: View {
                 .buttonStyle(.borderedTap).font(.caption)
             if showCandidates {
                 ForEach(store.candidates) { e in employeeRow(e, hired: false) }
-                Text("New candidates come each Monday. A manager brings \(Int(((Balance.managerEventPlayers - 1) * 100).rounded()))% more event players and watches the others. A runner works \(formatHours(Balance.runnerShiftHours)) a day and does one errand. Up to \(Balance.staffMax) staff.")
+                Text("New candidates come each Monday. A manager brings \(Int(((Balance.managerEventPlayers - 1) * 100).rounded()))% more event players and watches the others. A runner works \(formatHours(Balance.runnerShiftHours)) a day and does one errand. Up to \(store.staffLimit) staff.")
                     .font(.caption2).foregroundStyle(Theme.muted)
             }
         }
@@ -608,7 +608,7 @@ struct StaffList: View {
                 scheduleRow(e)
             } else {
                 Button("Hire") { store.hire(e) }.buttonStyle(PillStyle())
-                    .disabled(store.staff.count >= Balance.staffMax)
+                    .disabled(store.staff.count >= store.staffLimit)
             }
         }
         .padding(8)

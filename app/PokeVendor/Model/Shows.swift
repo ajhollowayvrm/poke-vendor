@@ -315,7 +315,7 @@ extension GameStore {
         if !show.booked {
             addLedger(-show.size.entryFee, .showFees, "Entry · \(show.name)")
         }
-        if show.booked, data.shows[i].rivalID == nil, let rival = pickShowRival() {
+        if show.booked, data.shows[i].rivalID == nil, !rivalFree(show), let rival = pickShowRival() {
             data.shows[i].rivalID = rival.id
             noteRivalAct(rival.id, .showTable)
             rememberRival(rival.id, .rivalUndercutAtShow, note: "\(rival.name) took a table near yours at \(show.name)", byPlayer: false)
@@ -1868,7 +1868,7 @@ final class ShowSession {
         let sellers = venue.sellerShare + 0.03 * Double(store.reputationTier)
         let roll = nonBuyer ? Double.random(in: 0...nonBuyerShare) : Double.random(in: 0..<1)
         // A regular comes first, so a regular buyer can look for fresh stock (docs/29-packing-and-crowds.md).
-        let regularID: String? = Double.random(in: 0..<1) < venue.regularShare ? regulars.popLast() : nil
+        let regularID: String? = Double.random(in: 0..<1) < venue.regularShare * store.regularsFactor ? regulars.popLast() : nil
         var bringer: Contact?
         var v: Visitor?
         // With the showcase out, a whale comes more often. Some whales ask about a showcase card.
@@ -1976,6 +1976,7 @@ final class ShowSession {
         v.contactID = id
         // A contact at the store counter counts as a check-in (Model/StoreContacts.swift).
         if venue.kind == .store, c.inBook { store.touchContact(id) }
+        if venue.kind == .store { store.noteReturnVisit() }
         v.naive = false
         switch v.intent {
         case .buy: v.limit *= 1 + lvl.priceBonus

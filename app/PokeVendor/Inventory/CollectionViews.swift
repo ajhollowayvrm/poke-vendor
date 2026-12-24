@@ -648,7 +648,7 @@ struct ShowcaseSection: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 0) {
                     StatCell(label: "Display case value", value: money(value))
-                    StatCell(label: "Items", value: "\(used) of \(Balance.showcaseSlots)")
+                    StatCell(label: "Items", value: "\(used) of \(store.showcaseSlots)")
                 }
                 Text(note).font(.caption).foregroundStyle(Theme.muted)
             }
@@ -680,7 +680,7 @@ struct ShowcaseSection: View {
             if used > 0 {
                 Text("Tap an item to set its price or take it out.").font(.caption).foregroundStyle(Theme.muted)
             }
-            if !sealedCandidates.isEmpty, used < Balance.showcaseSlots {
+            if !sealedCandidates.isEmpty, used < store.showcaseSlots {
                 VStack(spacing: 0) {
                     Text("Sealed that can go in ·\u{00A0}\(sealedCandidates.count)").font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity, alignment: .leading).padding(12)
@@ -697,7 +697,7 @@ struct ShowcaseSection: View {
                 .background(Theme.surface)
                 .framed()
             }
-            if !candidates.isEmpty, used < Balance.showcaseSlots {
+            if !candidates.isEmpty, used < store.showcaseSlots {
                 VStack(spacing: 0) {
                     Text("Cards that can go in ·\u{00A0}\(candidates.count)").font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity, alignment: .leading).padding(12)

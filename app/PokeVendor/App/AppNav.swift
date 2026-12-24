@@ -50,6 +50,9 @@ enum AppRoute: Hashable {
     case loans
     case market
     case goals
+    /// The milestone chapters, and a summary screen of one (Hub/ChapterViews.swift).
+    case chapters
+    case chapterSummary(Chapter.ID)
     case messages
     /// Everything that waits for the player (Hub/InboxView.swift).
     case inbox
@@ -350,6 +353,8 @@ private func destination(_ route: AppRoute) -> some View {
         case .setPoll: SetPollView()
         case .gradeFinder: GradeFinderView()
         case .gradingOrders: GradingOrdersView()
+        case .chapters: ChaptersView()
+        case .chapterSummary(let id): ChapterSummaryView(id: id)
         case .wallet: WalletView()
         case .walletStore: WalletView(startOnStore: true)
         case .marketing: MarketingView()

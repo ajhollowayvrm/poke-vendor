@@ -105,7 +105,7 @@ extension GameStore {
         if card.fromStore == true { return "The card is store stock out at a show." }
         if Self.isInStore(card.status) { return "The card is in the store. Move it out of the store first." }
         if card.status != nil { return "The card has a status." }
-        return showcaseCommonBlock(card, full: self.showcaseUsed >= Balance.showcaseSlots)
+        return showcaseCommonBlock(card, full: self.showcaseUsed >= showcaseSlots)
     }
 
     /// Why the card cannot go into the store showcase, or nil when it can. A card on the shelf goes in where it is. A
@@ -120,7 +120,7 @@ extension GameStore {
         if card.pc || card.inMasterSet { return "The card is in your PC or a master set." }
         if card.seen < Balance.showcaseMinValue { return "The showcase takes cards of \(money(Balance.showcaseMinValue)) or more." }
         if card.status == nil, storeCardsUsed >= storeCardSlots { return "The store's cases are full." }
-        return showcaseCommonBlock(card, full: self.storeShowcaseUsed >= Balance.showcaseSlots)
+        return showcaseCommonBlock(card, full: self.storeShowcaseUsed >= showcaseSlots)
     }
 
     /// Why the sealed item cannot go into the table showcase, or nil when it can. Only a personal item with no status goes
@@ -131,7 +131,7 @@ extension GameStore {
         if item.fromStore == true { return "It is store stock out at a show." }
         if Self.isInStore(item.status) { return "It is in the store. Move it out of the store first." }
         if item.status != nil { return "It has a status." }
-        return sealedShowcaseCommonBlock(item, full: self.showcaseUsed >= Balance.showcaseSlots)
+        return sealedShowcaseCommonBlock(item, full: self.showcaseUsed >= showcaseSlots)
     }
 
     /// Why the sealed item cannot go into the store showcase, or nil when it can. An item in the store goes in where it is.
@@ -147,7 +147,7 @@ extension GameStore {
         if item.pc { return "It is in your PC." }
         if storeHolds.contains(where: { $0.itemID == item.id }) { return "A customer has it on hold." }
         if item.status == nil, item.isCase, !hasBackRoom { return "A case needs the store's back room first." }
-        if let block = sealedShowcaseCommonBlock(item, full: self.storeShowcaseUsed >= Balance.showcaseSlots) { return block }
+        if let block = sealedShowcaseCommonBlock(item, full: self.storeShowcaseUsed >= showcaseSlots) { return block }
         // `stockPlan` reads the whole stock, so it comes last.
         if item.status == nil, !stockPlan([item.id]).sealed.contains(item.id) { return "The store has no room for it now." }
         return nil
@@ -156,7 +156,7 @@ extension GameStore {
     private func sealedShowcaseCommonBlock(_ item: SealedItem, full: @autoclosure () -> Bool) -> String? {
         if item.isKnownFake { return "You know it is a fake." }
         if seenPrice(of: item) < Balance.showcaseMinValue { return "The showcase takes items of \(money(Balance.showcaseMinValue)) or more." }
-        if full() { return "The showcase is full: \(Balance.showcaseSlots) items." }
+        if full() { return "The showcase is full: \(showcaseSlots) items." }
         return nil
     }
 
@@ -211,7 +211,7 @@ extension GameStore {
     private func showcaseCommonBlock(_ card: OwnedCard, full: @autoclosure () -> Bool) -> String? {
         if card.isKnownFake { return "You know the card is a fake." }
         if card.seen < Balance.showcaseMinValue { return "The showcase takes cards of \(money(Balance.showcaseMinValue)) or more." }
-        if full() { return "The showcase is full: \(Balance.showcaseSlots) items." }
+        if full() { return "The showcase is full: \(showcaseSlots) items." }
         return nil
     }
 

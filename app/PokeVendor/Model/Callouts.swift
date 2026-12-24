@@ -1047,6 +1047,7 @@ extension GameStore {
             rememberInfluencer(id, won ? "Their callout about you failed." : "Their callout about you ended.")
         }
         sentimentCalloutEnd(c, won: won)
+        if won { noteCalloutWon() }
         return close(c, rep: rep, line: line)
     }
 
@@ -1293,6 +1294,7 @@ extension GameStore {
             data.callouts.open.append(Callout(type: .smear, accuser: .player, target: .rival(rivalID), startDay: today,
                                               text: "You called out \(rivalName) with proof: \(receipt.note)", truth: true,
                                               receipts: true, heat: 50, peak: 50, reason: "Your proof is spreading.", refund: 0))
+            noteCalloutWon()
             out = "You called out \(rivalName) with proof. Reputation +\(rep), +\(gain) followers."
         } else {
             data.social.authenticity = max(0, data.social.authenticity - Balance.playerSmearAuthenticity)

@@ -261,7 +261,7 @@ extension GameStore {
     func collabCooldown(_ id: String) -> Int {
         let today = data.day
         var left = 0
-        if let last = influencerState(id).lastCollabDay { left = max(left, last + Balance.collabCooldownDays - today) }
+        if let last = influencerState(id).lastCollabDay { left = max(left, last + collabWait - today) }
         if influencerTier(id) == .mega {
             let lastMega = data.creator.collabs.filter { $0.state == .done && $0.influencerID != id && influencerTier($0.influencerID) == .mega }
                 .map(\.day).max()
@@ -635,6 +635,7 @@ extension GameStore {
         updateInfluencer(id) { $0.lastCollabDay = today }
         changeRelationship(id, by: result.relationship, note: "You made a \(deal.format.label.lowercased()) together.")
         data.creator.collabs[i].state = .done
+        noteCollabDone()
         data.creator.collabs[i].result = result
         // A rival of the guest can start a rumor: the player took a side (Model/InfluencerCallouts.swift).
         if let line = sidedWith(id) { log(line) }

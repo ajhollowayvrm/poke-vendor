@@ -259,7 +259,7 @@ struct ProgressBox: View {
     var body: some View {
         let goal = store.closestGoal
         let mover = store.hubMover
-        if goal != nil || mover != nil {
+        if goal != nil || mover != nil || !store.openChapters.isEmpty {
             VStack(spacing: 8) {
                 if let goal {
                     let progress = store.seenGoalProgress(goal.route)
@@ -279,6 +279,7 @@ struct ProgressBox: View {
                     }
                     .buttonStyle(.plain)
                 }
+                ChapterRows()
                 if let mover {
                     ZoomLink(to: .market) {
                         HStack {

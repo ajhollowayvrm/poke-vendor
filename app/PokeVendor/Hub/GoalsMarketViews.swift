@@ -303,6 +303,7 @@ private struct ConfettiPieces: View, Animatable {
 /// The moment the player reaches the top goal of a route. The run goes on.
 struct MadeItView: View {
     @Environment(GameStore.self) private var store
+    @Environment(AppNav.self) private var nav
     let route: GoalRoute
 
     var body: some View {
@@ -324,6 +325,14 @@ struct MadeItView: View {
             }
             .primaryButton()
             .controlSize(.large)
+            // The run goes on with the chapters (Hub/ChapterViews.swift).
+            ZoomButton {
+                store.madeIt = nil
+                nav.path.append(.chapters)
+            } label: {
+                Text("Next chapter").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedTap)
         }
         .padding(24)
         // CelebrationRing gives the haptic when its ring closes.

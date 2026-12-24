@@ -125,7 +125,7 @@ extension GameStore {
         if let b = data.cardStore?.business, b.candidatesWeek == week, let list = b.candidates { return list }
         var r = SeededRandom(seed: UInt64(week + 1) &* 69_069 &+ 41)
         func trait() -> Int { [1, 2, 3, 3, 3, 4, 4, 5][r.int(0...7)] }
-        return (0..<Balance.staffCandidates).map { i in
+        return (0..<candidateCount).map { i in
             let role: StaffRole = i == 0 && r.double(0...1) < 0.5 ? .manager
                 : i == Balance.staffCandidates - 1 && r.double(0...1) < Balance.runnerCandidateChance ? .runner : .clerk
             let k = max(role == .manager ? 3 : 1, trait())
@@ -140,7 +140,7 @@ extension GameStore {
     }
 
     func hire(_ candidate: Employee) {
-        guard data.cardStore != nil, staff.count < Balance.staffMax else { return }
+        guard data.cardStore != nil, staff.count < staffLimit else { return }
         var e = candidate
         e.id = UUID()
         e.hiredDay = data.day
@@ -178,6 +178,7 @@ extension GameStore {
             x.morale = min(100, x.morale + Balance.raiseMorale)
             return x
         })
+        data.chapters.raises += 1
         save()
     }
 

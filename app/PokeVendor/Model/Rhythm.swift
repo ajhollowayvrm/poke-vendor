@@ -58,7 +58,8 @@ extension GameStore {
     /// The landmarks of a day: the meets, the shows, the season, and the store. Not the deliveries and the bills.
     private func landmarks(day: Int) -> [String] {
         var out: [String] = []
-        for e in calendarEntries(day: day) {
+        // An open store is a row of each day, so it is not a landmark. Its events are.
+        for e in calendarEntries(day: day) where e.kind != .store || e.title != data.cardStore?.name {
             switch e.kind {
             case .show, .meet, .league, .season, .paycheck, .store, .sale: if !out.contains(e.title) { out.append(e.title) }
             default: break

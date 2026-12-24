@@ -989,7 +989,7 @@ struct CardStoreView: View {
                     if owned {
                         Tag(text: "OWNED", color: Theme.green)
                     } else {
-                        Button(money(f.cost)) { store.buyFixture(f) }
+                        Button(store.fixtureCost(f) > 0 ? money(store.fixtureCost(f)) : "Free") { store.buyFixture(f) }
                             .buttonStyle(PillStyle(prominent: true))
                             .disabled(!store.canBuyFixture(f))
                     }

@@ -148,6 +148,7 @@ extension ShowSession {
         guard v.contactID == nil, v.event == nil, let name = store.takeReturningStranger() else { return }
         v.name = name
         v.returned = true
+        store.noteReturnVisit()
         v.line = "Hi again. " + v.line
     }
 

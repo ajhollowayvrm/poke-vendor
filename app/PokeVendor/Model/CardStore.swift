@@ -437,6 +437,7 @@ extension GameStore {
     @discardableResult
     func closeStore(evicted: Bool = false) -> [String] {
         guard let s = data.cardStore else { return [] }
+        if evicted { data.chapters.missedRent = true }
         let buyout = evicted ? 0 : leaseBuyout(s)
         // The deposits of customers go back first, so the buyout must fit in what is left (docs/71-financial-audit.md, A2).
         let deposits = counterDepositsOwed
@@ -501,15 +502,17 @@ extension GameStore {
 
     func canBuyFixture(_ fixture: StoreFixture) -> Bool {
         guard let s = data.cardStore else { return false }
-        return !s.has(fixture) && bizAfford(fixture.cost) && (fixture.requires.map(s.has) ?? true)
+        return !s.has(fixture) && bizAfford(fixtureCost(fixture)) && (fixture.requires.map(s.has) ?? true)
     }
 
     func buyFixture(_ fixture: StoreFixture) {
         guard canBuyFixture(fixture), var s = data.cardStore else { return }
-        bizLedger(-fixture.cost, .storeSetup, "\(fixture.name) · \(s.name)")
+        // The chapter "Full binder" makes the window gallery free (Model/Chapters.swift).
+        let cost = fixtureCost(fixture)
+        if cost > 0 { bizLedger(-cost, .storeSetup, "\(fixture.name) · \(s.name)") }
         s.fixtures.append(fixture)
         data.cardStore = s
-        log("Bought the \(fixture.name.lowercased()) for \(s.name).", cash: -fixture.cost)
+        log("Bought the \(fixture.name.lowercased()) for \(s.name).", cash: cost > 0 ? -cost : nil)
         save()
     }
 

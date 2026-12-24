@@ -111,6 +111,7 @@ extension GameStore {
         guard let person = Influencer.id(id) else { return }
         let today = data.day
         let value = max(1, min(Balance.influencerFavorMax, value))
+        if !data.chapters.favorsFor.contains(id) { data.chapters.favorsFor.append(id) }
         let expires = today + Balance.influencerFavorDays
         data.creator.favors.append(FavorEntry(influencerID: id, kind: kind, day: today, value: value, expiresDay: expires))
         let part = value / 2

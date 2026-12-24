@@ -52,6 +52,7 @@ extension GameStore {
                 let roll = r.next()
                 guard let chance = visitChance(c), roll < chance else { continue }
                 touchContact(c.id)
+                noteReturnVisit()
                 came.append(c.name)
             }
             if !came.isEmpty {

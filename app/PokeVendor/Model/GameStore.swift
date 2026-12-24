@@ -264,6 +264,8 @@ struct GameData: Codable {
     var loanDamages: [LoanDamage] = []
     /// The yields of the theme binders, the window, and the titles (Model/BinderYields.swift).
     var gallery = GalleryState()
+    /// The milestone chapters (Model/Chapters.swift).
+    var chapters = ChapterState()
 }
 
 /// A save from an older build can miss newer fields. Each missing field takes its default, so an update never wipes a run.
@@ -430,6 +432,7 @@ extension GameData {
         rivalLog = v(.rivalLog, rivalLog)
         loanDamages = v(.loanDamages, loanDamages)
         gallery = v(.gallery, gallery)
+        chapters = v(.chapters, chapters)
     }
 }
 
@@ -2091,6 +2094,8 @@ final class GameStore {
         if data.gameOver == nil { lines += businessCostsEndDay() }
         if data.gameOver == nil { lines += alertsEndDay() }
         if data.gameOver == nil { lines += goalsEndDay() }
+        // After the goals: a first goal opens the chapters (Model/Chapters.swift).
+        if data.gameOver == nil { lines += chaptersEndDay() }
 
         if isPokemonCenterDropLive {
             lines.append("A Pokémon Center drop is live today.")

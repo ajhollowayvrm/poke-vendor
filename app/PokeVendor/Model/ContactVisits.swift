@@ -10,7 +10,7 @@ extension GameStore {
     func visitChance(_ c: Contact) -> Double? {
         guard c.inBook, !c.kind.isVendor, c.kind != .gameShop, !c.kind.isSupplier,
               StandingLevel(points: points(of: c)).rank >= StandingLevel.regular.rank else { return nil }
-        return Balance.bookVisitChance
+        return Balance.bookVisitChance * regularsFactor
     }
 
     /// What a friend starts with: 5 points from a Regular, 10 from a Trusted, and 15 from a Friend.

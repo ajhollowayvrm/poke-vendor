@@ -136,3 +136,13 @@ changes a number, a formula, a limit, or a decided item. The commit of a phase a
   places later. The collector is a person, so that pick stays.
 - **The collector buys at 110% of market, at most 3 spares in 7 days.** The plan says "pays well", with no number.
 - **`catalog-lint` also compares the slot counts of the six themes with the plan**, so a change of the set data shows.
+
+## Phase 10 (section H)
+
+- **A chapter that cannot run now waits.** A chapter about the store waits for a store. "The rivalry" waits while the house rule
+  "Rival arcs" is off, because no rival retires then. The next chapter takes the open place.
+- **A step counts while its chapter is open.** The tests read the state of the game, so work from before counts on the first
+  End Day that the chapter is open.
+- **"Full binder" gives the price back when the player owns the window gallery already.** The gallery is free in both cases.
+- **A won callout** is a callout about the player that failed, or a callout by the player with proof.
+- **A holiday season has a profit** when the ledger of its days adds to more than zero. Loans do not count.
