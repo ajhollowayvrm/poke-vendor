@@ -195,13 +195,6 @@ struct CardStoreState: Codable, Hashable {
     var openDay: Int
     /// The landlord gives it back when the player closes the store, but not after an eviction.
     let deposit: Double
-    /// The old store-wide price. Only an old save has it. It counts for singles and sealed until the player sets a price
-    /// (`singlesPrice`, `sealedPrice` in `Model/StorePricing.swift`).
-    var priceFactor: Double?
-    /// The shelf price of singles, and of slabs with no own price, as a share of market.
-    var singlesFactor: Double?
-    /// The shelf price of sealed product, as a share of market.
-    var sealedFactor: Double?
     var clerk = false
     /// The weekdays the store opens. 0 is Monday.
     var openDays: [Int] = Array(0..<7)
@@ -214,8 +207,6 @@ struct CardStoreState: Codable, Hashable {
     /// The posted hours (Model/StoreHours.swift). Nil: 11 AM to 7 PM. A change waits in `pendingHours` until tomorrow.
     var hours: StoreHours?
     var pendingHours: StoreHours?
-    /// The shelf price of a loose pack, as a share of market. Nil: the sealed price (Model/StorePricing.swift).
-    var packFactor: Double?
     /// Refill the pack display from the back room below this share of it. Nil: off (Model/StorePricing.swift).
     var packRefill: Double?
     /// The pull box discount off the shelf price. Nil: 5% (Model/PullBoxes.swift).
@@ -830,7 +821,7 @@ extension GameStore {
                           fakeSource: .stranger)
         save()
         let session = ShowSession(venue: venue, store: self, vendors: [], regulars: storeRegulars())
-        session.markup = s.singlesPrice
+        session.markup = singlesLevel
         session.floorRunner = makeFloorRunner()
         session.openTable()
         // The counter buys and sells for the store, so its money uses the business account (Model/BusinessAccount.swift).

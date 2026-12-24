@@ -322,7 +322,7 @@ extension GameStore {
         var f = 1.0
         for m in rivalMoves {
             switch m.kind {
-            case .priceWar: if s.singlesPrice > 1.0 { f *= Balance.priceWarTraffic }
+            case .priceWar: if singlesLevel > 1.0 { f *= Balance.priceWarTraffic }
             case .newShop:
                 if let open = m.openDay {
                     let same = m.location == s.location

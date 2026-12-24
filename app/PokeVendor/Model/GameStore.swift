@@ -248,6 +248,8 @@ struct GameData: Codable {
     var upgradesSeen: [String]?
     /// The house rules that differ from the defaults (Model/HouseRules.swift).
     var houseRules = HouseRuleState()
+    /// The price factors of the player (Model/PricingDoctrine.swift).
+    var pricing = PricingDoctrine()
 }
 
 /// A save from an older build can miss newer fields. Each missing field takes its default, so an update never wipes a run.
@@ -406,6 +408,7 @@ extension GameData {
         auctionLots = v(.auctionLots, auctionLots)
         storage = v(.storage, storage)
         houseRules = v(.houseRules, houseRules)
+        pricing = v(.pricing, pricing)
     }
 }
 
@@ -967,14 +970,14 @@ final class GameStore {
 
     /// Identical items stack into one Inventory row.
     func stackKey(_ s: SealedItem) -> String {
-        "\(s.productID ?? s.name)|\(s.caseUnits ?? 0)|\(s.isCaseFresh)|\(s.setSlug)|\(s.pc)|\(s.inShowcase)|\(s.status?.tag ?? "")"
+        "\(s.productID ?? s.name)|\(s.caseUnits ?? 0)|\(s.isCaseFresh)|\(s.setSlug)|\(s.pc)|\(s.inShowcase)|\(s.status?.tag ?? "")\(s.shelfFactor.map { "|\($0)" } ?? "")"
     }
 
     /// Raw copies stack only when they look the same: the same wear and the same cut reading. The player can then
     /// pick the better copy to grade.
     func stackKey(_ c: OwnedCard) -> String {
         let looks = c.grade == nil ? "|\(c.condition.wear.short)|\(cutKey(c.condition.cut))" : ""
-        return "\(c.setSlug)|\(c.print.num)|\(c.print.variant)|\(c.grade?.label ?? "")|\(c.pc)|\(c.inMasterSet)|\(c.inShowcase)|\(c.status?.tag ?? "")|\(c.isPulled)|\(c.copyError?.rawValue ?? "")" + looks
+        return "\(c.setSlug)|\(c.print.num)|\(c.print.variant)|\(c.grade?.label ?? "")|\(c.pc)|\(c.inMasterSet)|\(c.inShowcase)|\(c.status?.tag ?? "")|\(c.isPulled)|\(c.copyError?.rawValue ?? "")\(c.shelfFactor.map { "|\($0)" } ?? "")" + looks
     }
 
     private func cutKey(_ cut: Cut) -> String {
@@ -1701,7 +1704,7 @@ final class GameStore {
     // MARK: - Selling
 
     func list(_ ids: Set<UUID>, channel: Listing.Channel, price: (UUID) -> Double, auctionDays: Int?, insured: Bool,
-              wear: (UUID) -> Wear? = { _ in nil }, auctionStart: (UUID) -> Double? = { _ in nil }) {
+              wear: (UUID) -> Wear? = { _ in nil }, auctionStart: (UUID) -> Double? = { _ in nil }, locked: Set<UUID> = []) {
         let day = data.day
         let trueWear = Dictionary(data.raw.map { ($0.id, $0.condition.wear) }, uniquingKeysWith: { a, _ in a })
         func listing(_ id: UUID) -> ItemStatus {
@@ -1711,6 +1714,7 @@ final class GameStore {
                             auctionEndDay: auctionDays.map { day + $0 }, insured: insured, listedWear: listed,
                             overstatedCondition: overstated)
             if auctionDays != nil { l.auctionStart = auctionStart(id) }
+            if locked.contains(id) { l.locked = true }
             return .listed(auctionListing(l, id: id))
         }
         // Only a sellable item gets a listing: an item with another status (a mystery pack pool, a hold) keeps it.
@@ -2010,6 +2014,7 @@ final class GameStore {
         lines += influencersEndDay()
         lines += packRunsEndDay()
         lines += editionsEndDay()
+        lines += pricingEndDay()
         let boostDay = data.day
         data.priceBoosts = data.priceBoosts.filter { $0.value >= boostDay }
         syncMarket()
@@ -2382,11 +2387,10 @@ final class GameStore {
             let spread = (Double.random(in: -1...1) + Double.random(in: -1...1)) / 2 * 0.35
             return max(0.99, (market * (0.95 + spread) * 100).rounded() / 100)
         case .ebay:
-            let base = slab || sealed ? 0.14 : 0.10
-            let chance = base * exp(-(listing.price / max(market, 0.01) - 1) * 8)
+            let chance = Self.listingChance(.ebay, ratio: listing.price / max(market, 0.01), slab: slab, sealed: sealed)
             return Double.random(in: 0..<1) < min(0.6, chance * reach) ? listing.price : nil
         case .tcgplayer:
-            let chance = 0.30 * exp(-(listing.price / max(market * 0.95, 0.01) - 1) * 35)
+            let chance = Self.listingChance(.tcgplayer, ratio: listing.price / max(market, 0.01), slab: slab, sealed: sealed)
             return Double.random(in: 0..<1) < chance * reach ? listing.price : nil
         case .website:
             // The eBay curve, times the share of eBay's buyers that the website has (docs/22-own-store.md, The store website).
@@ -2402,6 +2406,12 @@ final class GameStore {
             // A Facebook listing gives an offer, not a sale. `meetupsEndDay` handles it.
             return nil
         }
+    }
+
+    /// The chance each day that a fixed-price listing sells, before demand. `ratio`: the price over the market price.
+    static func listingChance(_ channel: Listing.Channel, ratio: Double, slab: Bool, sealed: Bool) -> Double {
+        if channel == .tcgplayer { return 0.30 * exp(-(ratio / 0.95 - 1) * 35) }
+        return (slab || sealed ? 0.14 : 0.10) * exp(-(ratio - 1) * 8)
     }
 
     /// Finishes a sale from a listing. A fake may come back to bite later (docs/14, Consequences).

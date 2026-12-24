@@ -23,7 +23,8 @@ enum VerifyRules {
             log.expect(abs(rule.legal(rule.standard) - rule.standard) < 1e-9, "\(rule.label): the default is not on a step")
         }
         balance(log)
-        for rule in HouseRule.allCases {
+        let rules = Verify.slice(HouseRule.allCases)
+        for rule in rules {
             for value in [rule.range.lowerBound, rule.range.upperBound] {
                 await Task.yield()
                 Verify.rules = [rule: value]
@@ -41,8 +42,8 @@ enum VerifyRules {
                 log.expect(store.data.gameOver == nil, "\(rule.label) at \(rule.text(value)): the busy world ended: \(store.data.gameOver ?? "")")
             }
         }
-        log.note("\(HouseRule.allCases.count) rules, each at both limits for \(days) days")
-        for (name, rules) in [("worst for the seller", worst(forSeller: true)), ("worst for the buyer", worst(forSeller: false))] {
+        log.note("\(rules.count) of \(HouseRule.allCases.count) rules, each at both limits for \(days) days")
+        for (name, rules) in Verify.slice([("worst for the seller", worst(forSeller: true)), ("worst for the buyer", worst(forSeller: false))]) {
             await Task.yield()
             log.step("economy, \(name)")
             Verify.rules = rules

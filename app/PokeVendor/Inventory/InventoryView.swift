@@ -215,6 +215,7 @@ struct InventoryView: View {
     @State private var selecting = false
     @State private var selection: Set<UUID> = []
     @State private var sellIDs: SellRequest?
+    @State private var repricing = false
     @State private var gradeIDs: GradeRequest?
     @State private var lotIDs: SellRequest?
     @State private var confirmBulk = false
@@ -348,6 +349,7 @@ struct InventoryView: View {
             selection = Set(first)
         }
         #endif
+        .sheet(isPresented: $repricing) { RepriceSheet() }
         .sheet(item: $sellIDs) { request in
             SellSheet(ids: request.ids, startAll: request.startAll, alsoOnline: request.alsoOnline, startChannel: request.channel)
         }
@@ -425,6 +427,7 @@ struct InventoryView: View {
                     Label(sort.rawValue, systemImage: "arrow.up.arrow.down").font(.subheadline).tapTarget()
                 }
             }
+            if !selecting, here != .home, hasListings { repriceRow }
         }
     }
 
@@ -850,6 +853,22 @@ struct InventoryView: View {
             .buttonStyle(.borderedTap)
             .tint(Theme.orange)
             .disabled(removable.isEmpty)
+        }
+    }
+
+    private var hasListings: Bool {
+        func on(_ status: ItemStatus?, _ online: Listing?) -> Bool { status?.isRemovableListing == true || online != nil }
+        return store.data.raw.contains { on($0.status, $0.onlineListing) } || store.data.slabs.contains { on($0.status, $0.onlineListing) }
+            || store.data.sealed.contains { on($0.status, $0.onlineListing) }
+    }
+
+    /// The reprice sweep and the pricing rules, over the listings (Model/PricingDoctrine.swift).
+    private var repriceRow: some View {
+        HStack(spacing: 8) {
+            Button { repricing = true } label: { wideLabel("Reprice listings") }
+                .buttonStyle(.borderedTap)
+            ZoomLink(to: .pricing) { wideLabel("Pricing rules") }
+                .buttonStyle(.borderedTap)
         }
     }
 

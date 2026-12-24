@@ -27,13 +27,19 @@ struct SetupStage: View {
                     if table {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("PRICE").font(.system(size: 11, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
-                        Picker("Price", selection: Bindable(session).markup) {
+                        Picker("Price", selection: Binding(get: { session.useDoctrine ? -1 : session.markup },
+                                                           set: { session.useDoctrine = $0 < 0; if $0 > 0 { session.markup = $0 } })) {
                             Text("90%").tag(0.9)
                             Text("Market").tag(1.0)
                             Text("110%").tag(1.10)
                             Text("125%").tag(1.25)
+                            Text("My rules").tag(-1.0)
                         }
                         .adaptiveSegmented()
+                        if session.useDoctrine {
+                            Text("Each item gets the price of your pricing rules, by its kind and its value. A locked price wins.")
+                                .font(.caption).foregroundStyle(Theme.muted)
+                        }
                     }
                     tableOptionsButton
                     if session.venue.tableRules, store.hasUpgrade(.showcaseCase), store.showcaseHasItems {

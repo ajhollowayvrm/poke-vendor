@@ -362,7 +362,7 @@ extension GameStore {
         guard let s = data.cardStore else { return StoreReview(day: day, stars: 4, text: "") }
         var score = 4.0
         var reasons: [(Double, String)] = []
-        let price = s.singlesPrice
+        let price = singlesLevel
         if price <= 1.0 { score += 0.4; reasons.append((0.4, "Fair prices on singles.")) }
         if price >= 1.2 { score -= 0.6; reasons.append((-0.6, "The singles cost way over market.")) }
         let fill = stockFill

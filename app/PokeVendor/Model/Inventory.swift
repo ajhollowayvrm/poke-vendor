@@ -557,6 +557,8 @@ struct Listing: Codable, Hashable {
     var auctionFinal: Double?
     /// The starting bid of an eBay auction. The auction ends with no sale when the bids do not reach it. Nil: $0.99.
     var auctionStart: Double?
+    /// The player typed this price, so no sweep changes it (Model/PricingDoctrine.swift).
+    var locked: Bool?
 }
 
 /// The player can sell an item with no status, and an item with a listing that can come down: the sale ends the
@@ -697,7 +699,7 @@ struct OwnedCard: Codable, Identifiable, Hashable {
     var verified: Bool?
     /// The online listing of a card in the player's store. Only used while the status is `.inStore` (docs/22).
     var onlineListing: Listing?
-    /// The own shelf price of a slab in the store, as a share of market. Nil: the slab uses the singles price.
+    /// The locked price of the card, as a share of market. Nil: the pricing doctrine (Model/PricingDoctrine.swift).
     var shelfFactor: Double?
     /// In a master set binder (docs/08-ui-direction.md, Master sets). Optional, so old saves still load.
     var masterSet: Bool?
@@ -930,13 +932,15 @@ struct SealedItem: Codable, Identifiable, Hashable {
     var showcasePrice: Double?
     /// The product and the edition that the item came from (Model/PackEditions.swift). It does not change the stacks.
     var packOrigin: PackOrigin?
+    /// The locked price of the item, as a share of market. Nil: the pricing doctrine (Model/PricingDoctrine.swift).
+    var shelfFactor: Double?
 
     enum CodingKeys: String, CodingKey {
         case id, setSlug, name, packs, paid, acquired, source, pc = "keep", productID, status, brokenFrom, acquiredDay
         case fake, fakeKnown, verified, onlineListing, contents, caseUnits, caseFresh, caseChecked, checkedWithKit, grayOrder, backRoom
         case fromStore, missingDay, trail, startMarket, startDay
         case savedFor, savedWant, savedUntil
-        case showcase, showcasePrice, batchID, packOrigin
+        case showcase, showcasePrice, batchID, packOrigin, shelfFactor
     }
 
     /// The ID that gives the print batch: the case, the box, or the item itself.

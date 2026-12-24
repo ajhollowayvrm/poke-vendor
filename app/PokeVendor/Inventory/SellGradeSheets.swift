@@ -94,9 +94,13 @@ struct SellSheet: View {
     /// TCGplayer prices against the lowest listing. eBay prices against the market price. Both are quotes (docs/55-quotes.md).
     private func reference(_ line: Line) -> Double {
         guard line.isRaw, let card = store.card(line.id) else { return line.reference }
-        let wear = wear(line)
-        return lineChannel(line) == .tcgplayer ? card.tcgLowest(wear: wear, seen: true)
-            : card.scoped { card.copyError?.price(Quotes.price(of: $0, wear: wear)) ?? Quotes.price(of: $0, wear: wear) }
+        return store.listingReference(card, channel: lineChannel(line), wear: wear(line))
+    }
+
+    /// The share of the reference price before the slider: the locked price of the item, or the online pricing rule.
+    private func rule(_ line: Line) -> Double {
+        let market = store.card(line.id)?.seenRealPrice ?? line.reference
+        return store.priceFactor(.online, id: line.id, market: market, sealed: line.sealed, pack: store.sealedItem(line.id)?.isLoosePack == true)
     }
 
     /// The condition that a raw stack lists at.
@@ -110,7 +114,9 @@ struct SellSheet: View {
 
     private func price(_ line: Line) -> Double {
         if let typed = customPrice[line.id] { return typed }
-        return max(0.05, (reference(line) * percent / 100 * 100).rounded() / 100)
+        // The slider moves each stack with no locked price.
+        let slide = store.priceLock(line.id) == nil ? percent / 100 : 1
+        return GameStore.listingPrice(reference(line), rule(line) * slide)
     }
 
     private func priceBinding(_ line: Line) -> Binding<String> {
@@ -166,19 +172,21 @@ struct SellSheet: View {
         for line in lines where line.isRaw { for id in line.ids { wears[id] = wear(line) } }
         // The starting bid of each item: a share of its expected price, rounded to the cent.
         let share = startShare / 100
+        // A typed price is a lock on its listing: a sweep does not change it.
+        let typed = Set(lines.filter { customPrice[$0.id] != nil }.flatMap(\.ids))
         let start: (UUID) -> Double? = { id in share > 0 ? snapshot[id].map { ($0 * share * 100).rounded() / 100 } : nil }
         if alsoOnline, splitRawSlabs {
             let rawIDs = Set(lines.filter(\.isRaw).flatMap { Array($0.ids.prefix(count($0))) })
             store.listOnline(rawIDs, channel: .tcgplayer, price: { snapshot[$0] ?? 0 }, auctionDays: nil,
-                             insured: insured, wear: { wears[$0] })
+                             insured: insured, wear: { wears[$0] }, locked: typed)
             store.listOnline(Set(chosenIDs).subtracting(rawIDs), channel: .ebay, price: { snapshot[$0] ?? 0 }, auctionDays: nil,
-                             insured: insured, wear: { wears[$0] })
+                             insured: insured, wear: { wears[$0] }, locked: typed)
         } else if alsoOnline {
             store.listOnline(Set(chosenIDs), channel: channel, price: { snapshot[$0] ?? 0 }, auctionDays: days,
-                             insured: insured, wear: { wears[$0] }, auctionStart: start)
+                             insured: insured, wear: { wears[$0] }, auctionStart: start, locked: typed)
         } else {
             store.list(Set(chosenIDs), channel: channel, price: { snapshot[$0] ?? 0 }, auctionDays: days,
-                       insured: insured, wear: { wears[$0] }, auctionStart: start)
+                       insured: insured, wear: { wears[$0] }, auctionStart: start, locked: typed)
             if channel == .ebay, acceptOffers {
                 store.setOfferTerms(Set(chosenIDs), OfferTerms(autoAccept: autoAcceptOn ? autoAccept / 100 : nil,
                                                                autoDecline: autoDeclineOn ? min(autoDecline, autoAccept - 1) / 100 : nil))
@@ -257,8 +265,7 @@ struct SellSheet: View {
                     }
                     .listRowBackground(Theme.surface)
                 } else {
-                    Section(splitRawSlabs ? "Price vs. the lowest listing (raw) or market (slabs)"
-                            : channel == .tcgplayer ? "Price vs. the lowest listing" : "Price vs. market") {
+                    Section("Price vs. your pricing rules") {
                         HStack {
                             Slider(value: $percent, in: 70...140, step: 1)
                             Text("\(Int(percent))%").font(.body.monospaced()).frame(width: 56, alignment: .trailing)
@@ -266,7 +273,7 @@ struct SellSheet: View {
                         Text((channel == .tcgplayer
                              ? "At or under the lowest listing sells fast. Each step above it sells far less."
                              : "A price above market waits longer. Listings end after \(Balance.listingDays) days.")
-                             + " The slider sets every item with no typed price. Type a price under an item to set it alone.")
+                             + " The first price comes from your pricing rules. The slider moves every item with no typed or locked price. Type a price under an item to set it alone.")
                             .font(.caption)
                             .foregroundStyle(Theme.muted)
                     }

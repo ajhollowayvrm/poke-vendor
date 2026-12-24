@@ -47,7 +47,8 @@ extension GameStore {
 
     /// The price of a pickup: the shelf price, less the pull discount.
     func pullPrice(_ product: Product) -> Double {
-        ShowSession.round(Quotes.price(of: product) * (data.cardStore?.sealedPrice ?? 1) * (1 - pullDiscount))
+        let market = Quotes.price(of: product)
+        return ShowSession.round(market * data.pricing.factor(.inPerson, .sealed, PriceBand.of(market)) * (1 - pullDiscount))
     }
 
     /// A regular who could ask for a pull now, and what they ask for. Nil: nobody, or the list is full.

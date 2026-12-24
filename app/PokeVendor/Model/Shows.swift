@@ -1129,6 +1129,8 @@ final class ShowSession {
     let startMinute: Double
     let closeMinute: Double
     var markup = 1.10
+    /// The table prices come from the pricing doctrine, not from `markup` (Model/PricingDoctrine.swift).
+    var useDoctrine = false
     /// The player brings the showcase to the table (docs/08-ui-direction.md, The showcase).
     var showcaseBrought = true
     /// The player packs the store showcase for this show (docs/63-store-ties.md, part 4). Its cards leave the store when
@@ -1320,6 +1322,7 @@ final class ShowSession {
         startMinute = x.startMinute
         closeMinute = x.closeMinute
         markup = x.markup
+        useDoctrine = x.useDoctrine ?? false
         showcaseBrought = x.showcaseBrought
         showcasePaid = x.showcasePaid
         showcaseSales = x.showcaseSales
@@ -1443,7 +1446,9 @@ final class ShowSession {
         if item.showcase, let price = item.showcasePrice { return price }
         // A PC item has one fixed price: market and the PC premium, whatever the table markup.
         if item.pc { return Self.round(item.dealMarket * (item.quoteRatio ?? 1)) }
-        return venue.kind == .store ? store.storePrice(item: item) : Self.round(item.quoted * markup)
+        if venue.kind == .store { return store.storePrice(item: item) }
+        guard useDoctrine else { return Self.round(item.quoted * markup) }
+        return Self.round(item.quoted * store.priceFactor(.inPerson, id: item.id, market: item.quoted, sealed: item.kind == .sealed, pack: item.isLoosePack))
     }
 
     static func round(_ value: Double) -> Double {
@@ -3796,6 +3801,7 @@ struct ShowSessionSnapshot: Codable {
     var boughtFrom: [UUID: UUID]? = nil
     var outWhenOpen: Set<UUID>? = nil
     var ripMark: Set<UUID>? = nil
+    var useDoctrine: Bool? = nil
 }
 
 /// The value of one trade at a visit, in the quotes that the player sees.

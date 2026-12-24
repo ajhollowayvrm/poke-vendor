@@ -13,3 +13,22 @@ changes a number, a formula, a limit, or a decided item. The commit of a phase a
 - **A rule has a picked value and an active value.** The plan gives one list of changed values. A change must wait for
   the next End Day, also after the app restarts, so `GameData.houseRules` holds both lists.
 - **The House Rules stay after "Reset save".** "Starting cash" applies to new runs only, so it must reach the new run.
+
+## Phase 1 (section A)
+
+- **The online defaults are 100%, not 110%.** The plan says "Defaults are equal to today: singles 1.10, sealed 1.00". The
+  store shelf has those defaults today. The listing sheet starts at 100% today. The code keeps the rule "equal to
+  today" for each group. At 110%, a TCGplayer listing sells on about 1 day in 800, so the sheet would stop selling.
+- **A raw card on TCGplayer counts from the lowest listing.** The plan says "the factor times the quoted market". The
+  listing sheet already prices a raw card on TCGplayer against the quoted lowest listing, so the factor multiplies that
+  quote. All other channels use the quoted market.
+- **A typed price locks the listing, and `shelfFactor` locks the item.** `Listing.locked` holds the first, because a new
+  listing of the same item must not keep an old typed price.
+- **The old store-wide factors are gone.** `singlesFactor`, `sealedFactor`, and `packFactor` had the same job as the
+  in-person factors. Store reviews and the price-war rule read `singlesLevel`: the average factor of the singles on the
+  shelf.
+- **A sweep also skips a Facebook listing with an open offer or a meetup.** The plan names only an open Best Offer. The
+  buyer agreed on a price in both cases.
+- **A sweep that changes a social listing also changes the price on its post.**
+- **`verify.sh --only <check>#<k>/<n>` runs one part of a long check.** The phase gates run each check of the registry
+  on three simulators at the same time, with `house-rules` in 6 parts. The cases are the same.

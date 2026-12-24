@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The shelf price of a slab and the online listing of one item in the player's store, in the item's Status box
+/// The shelf price and the online listing of one item in the player's store, in the item's Status box
 /// (docs/22-own-store.md). The parent shows the sell sheet for `sheet`.
 struct StoreShelfControls: View {
     @Environment(GameStore.self) private var store
@@ -11,17 +11,13 @@ struct StoreShelfControls: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if let slab = store.data.slabs.first(where: { $0.id == id }) {
+            let shelf = store.card(id).map { store.storePrice(card: $0) } ?? store.sealedItem(id).map { store.storePrice(sealed: $0) }
+            if let shelf {
                 HStack {
-                    Text("Shelf price \(money(store.storePrice(card: slab)))").font(.subheadline)
+                    Text("Shelf price \(money(shelf))").font(.subheadline)
                     Spacer()
-                    Menu {
-                        Button("Singles price") { store.setSlabPrice(id, nil) }
-                        ForEach(Balance.storeSlabPrices, id: \.self) { p in
-                            Button(CardStoreView.percent(p)) { store.setSlabPrice(id, p) }
-                        }
-                    } label: {
-                        Text(store.slabPrice(id).map(CardStoreView.percent) ?? "Singles price")
+                    PriceLockMenu(ids: Set(ids.isEmpty ? [id] : ids)) {
+                        Text(store.priceLock(id).map { "Locked at \(CardStoreView.percent($0))" } ?? "My pricing rules")
                             .font(.caption.monospacedDigit())
                     }
                 }

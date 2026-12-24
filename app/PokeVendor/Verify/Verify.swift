@@ -32,6 +32,13 @@ enum Verify {
         return args[i + 1]
     }
 
+    /// The part of a list of cases that this run has: all of them, or every n-th one with `-only <name>#<k>/<n>`.
+    static func slice<T>(_ cases: [T]) -> [T] {
+        let parts = argument("-only")?.split(separator: "#").last?.split(separator: "/").compactMap { Int($0) } ?? []
+        guard parts.count == 2, parts[1] > 0 else { return cases }
+        return cases.enumerated().filter { $0.offset % parts[1] == parts[0] % parts[1] }.map(\.element)
+    }
+
     // MARK: Files
 
     /// The folder of the save files of the test worlds. Each run empties it.
@@ -110,7 +117,7 @@ enum VerifyRunner {
     /// The registry, in the order of the run.
     static var checks: [VerifyCheck] {
         [.catalogLint, .smokeAura, .smokeRumor, .smokeClosedRun, .smokePackPost, .packFill, .determinism, .escrow,
-         .economy, .closeResolution, .highVariance, .calloutScaling, .ambient, .editions, .fuzz, .houseRules]
+         .economy, .closeResolution, .highVariance, .calloutScaling, .ambient, .editions, .fuzz, .houseRules, .pricing]
     }
 
     /// The checks with a failure that AJ accepted, and why. Such a check runs in full. It reports `KNOWN`, it is not in
@@ -131,8 +138,9 @@ enum VerifyRunner {
         let done = Set(out.filter { $0.hasPrefix("PASS ") || $0.hasPrefix("FAIL ") || $0.hasPrefix("KNOWN ") }.compactMap { $0.split(separator: " ").dropFirst().first.map(String.init) })
         write(out)
         print("VERIFY results file: \(resultsFile.path)")
-        // `-only <name>` runs one check, for work on a check.
-        let only = Verify.argument("-only")
+        // `-only <name>` runs one check, for work on a check. `-only <name>#<k>/<n>` runs part k of n of a check that can
+        // split its cases (`Verify.slice`), so n simulators can share a long check.
+        let only = Verify.argument("-only")?.split(separator: "#").first.map(String.init)
         for check in checks where !done.contains(check.name) && (only == nil || only == check.name) {
             say("Running \(check.name)")
             await Task.yield()

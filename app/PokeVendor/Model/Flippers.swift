@@ -89,7 +89,9 @@ extension GameStore {
     /// price, and each night while the price stays up.
     func storeShelfGouge() {
         // The pack price counts too (docs/38-loose-packs-and-straight-buys.md).
-        guard let s = data.cardStore, max(s.sealedPrice, s.packPrice) >= Balance.gougeRatio - 0.05, data.retail.gougeDay != data.day else { return }
+        guard data.cardStore != nil,
+              max(data.pricing.top(.inPerson, .sealed), data.pricing.top(.inPerson, .pack), storeStock.sealed.compactMap(\.shelfFactor).max() ?? 0) >= Balance.gougeRatio - 0.05,
+              data.retail.gougeDay != data.day else { return }
         let posts = storeShelf().filter { !$0.isCard && !$0.consigned }.map {
             SealedSale(productID: $0.productKey, name: $0.name, price: shelfPrice($0), market: $0.seen ?? $0.market)
         }

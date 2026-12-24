@@ -29,50 +29,24 @@ extension Balance {
     static let websiteAudienceMax = 1.0
 }
 
-extension CardStoreState {
-    /// The shelf price of singles, as a share of market. An old save gives its one price.
-    var singlesPrice: Double { singlesFactor ?? priceFactor ?? Balance.storeDefaultPrice }
-    /// The shelf price of sealed product, as a share of market. An old save gives its one price.
-    var sealedPrice: Double { sealedFactor ?? priceFactor ?? Balance.storeDefaultSealedPrice }
-    /// The shelf price of a loose pack. Nil until the player sets it: the sealed price.
-    var packPrice: Double { packFactor ?? sealedPrice }
-
-    /// Moves the old store-wide price into the two new prices, so a change to one does not move the other.
-    fileprivate mutating func splitOldPrice() {
-        singlesFactor = singlesPrice
-        sealedFactor = sealedPrice
-        priceFactor = nil
-    }
-}
-
 @MainActor
 extension GameStore {
     // MARK: - Prices
 
+    /// The in-person price of all singles and slabs, in each band (Model/PricingDoctrine.swift).
     func setSinglesPrice(_ factor: Double) {
-        guard var s = data.cardStore else { return }
-        s.splitOldPrice()
-        s.singlesFactor = factor
-        data.cardStore = s
-        save()
+        setPriceFactors(.inPerson, .raw, factor)
+        setPriceFactors(.inPerson, .slab, factor)
     }
 
-    func setSealedPrice(_ factor: Double) {
-        guard var s = data.cardStore else { return }
-        s.splitOldPrice()
-        s.sealedFactor = factor
-        data.cardStore = s
-        storeShelfGouge()
-        save()
-    }
-
-    /// The loose pack price. Nil goes back to the sealed price.
-    func setPackPrice(_ factor: Double?) {
-        guard var s = data.cardStore else { return }
-        s.packFactor = factor
-        data.cardStore = s
-        storeShelfGouge()
-        save()
+    /// How the store prices its singles, as a share of market: the average over the singles on the shelf with no lock. With
+    /// an empty shelf, the average over the bands.
+    var singlesLevel: Double {
+        let pricing = data.pricing
+        let shelf = storeStock.cards.filter { $0.shelfFactor == nil && !$0.inShowcase }
+        let list = shelf.isEmpty ? PriceBand.allCases.map { pricing.factor(.inPerson, .raw, $0) }
+            : shelf.map { pricing.factor(.inPerson, $0.grade == nil ? .raw : .slab, PriceBand.of($0.seenRealPrice)) }
+        return (list.reduce(0, +) / Double(list.count) * 1_000).rounded() / 1_000
     }
 
     func setPackRefill(_ level: Double?) {
@@ -82,22 +56,9 @@ extension GameStore {
         save()
     }
 
-    /// Sets the own price of a slab in the store. Nil gives the slab the singles price again.
-    func setSlabPrice(_ id: UUID, _ factor: Double?) {
-        guard let i = data.slabs.firstIndex(where: { $0.id == id }), Self.isInStore(data.slabs[i].status) else { return }
-        data.slabs[i].shelfFactor = factor
-        save()
-    }
-
-    /// The own price of a slab, as a share of market. Nil when it has none.
-    func slabPrice(_ id: UUID) -> Double? {
-        if case .slab(let i) = itemSlot(id) { return data.slabs[i].shelfFactor }
-        return nil
-    }
-
-    /// The shelf price of a single with this market value. A slab can have its own price: see `storePrice(item:)`.
+    /// The shelf price of a single with this market value. An item can have its own price: see `storePrice(item:)`.
     func storePrice(_ market: Double) -> Double {
-        ShowSession.round(market * (data.cardStore?.singlesPrice ?? Balance.storeDefaultPrice))
+        ShowSession.round(market * data.pricing.factor(.inPerson, .raw, PriceBand.of(market)))
     }
 
     /// The shelf price of an item on the table at the counter, or in the stock list.
@@ -111,6 +72,11 @@ extension GameStore {
         shelfPrice(market: card.seenRealPrice, id: card.id, sealed: false, showcase: card.inShowcase ? showcasePrice(card) : nil)
     }
 
+    /// The shelf price of a sealed item in the store.
+    func storePrice(sealed item: SealedItem) -> Double {
+        shelfPrice(market: seenRealPrice(of: item), id: item.id, sealed: true, pack: item.isLoosePack, showcase: item.inShowcase ? showcasePrice(sealed: item) : nil)
+    }
+
     /// The shelf price of an item that a customer looks at.
     func shelfPrice(_ item: StoreShelfItem) -> Double {
         shelfPrice(market: item.seen ?? item.market, id: item.id, sealed: !item.isCard, pack: item.isPack, showcase: item.showcasePrice)
@@ -119,11 +85,11 @@ extension GameStore {
     /// `showcase`: the showcase price of a store showcase card. The caller has the card, so no lookup scans the
     /// collection here.
     private func shelfPrice(market: Double, id: UUID, sealed: Bool, pack: Bool = false, showcase: Double? = nil) -> Double {
-        guard let s = data.cardStore else { return ShowSession.round(market * Balance.storeDefaultPrice) }
         // A store showcase card has its showcase price (Model/Showcase.swift).
         if let showcase { return showcase }
+        // The lock of the item, or the band of the doctrine (Model/PricingDoctrine.swift).
+        let factor = priceFactor(.inPerson, id: id, market: market, sealed: sealed, pack: pack)
         // Clearance: dead stock at 80% of market (Model/StoreFloor.swift).
-        let factor = pack ? s.packPrice : sealed ? s.sealedPrice : slabPrice(id) ?? s.singlesPrice
         // Clearance never raises a price.
         if isOnClearance(id) { return ShowSession.round(market * min(factor, Balance.clearanceFactor)) }
         return ShowSession.round(market * factor)
@@ -161,7 +127,7 @@ extension GameStore {
 
     /// Lists items that are in the store or in the storage unit on a channel too. The items stay where they are.
     func listOnline(_ ids: Set<UUID>, channel: Listing.Channel, price: (UUID) -> Double, auctionDays: Int?, insured: Bool,
-                    wear: (UUID) -> Wear? = { _ in nil }, auctionStart: (UUID) -> Double? = { _ in nil }) {
+                    wear: (UUID) -> Wear? = { _ in nil }, auctionStart: (UUID) -> Double? = { _ in nil }, locked: Set<UUID> = []) {
         let day = data.day
         let trueWear = Dictionary(data.raw.map { ($0.id, $0.condition.wear) }, uniquingKeysWith: { a, _ in a })
         func listing(_ id: UUID) -> Listing {
@@ -171,6 +137,7 @@ extension GameStore {
                     auctionEndDay: auctionDays.map { day + $0 }, insured: insured, listedWear: listed,
                     overstatedCondition: overstated)
             if auctionDays != nil { l.auctionStart = auctionStart(id) }
+            if locked.contains(id) { l.locked = true }
             return auctionListing(l, id: id)
         }
         var count = 0

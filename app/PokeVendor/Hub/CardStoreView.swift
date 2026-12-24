@@ -547,7 +547,7 @@ struct CardStoreView: View {
     private func shelfActions(_ shown: [ShowItem]) -> some View {
         let picked = shown.filter { shelfPick.contains($0.id) }
         let ids = Set(picked.map(\.id))
-        let slabs = picked.filter(\.graded).map(\.id)
+
         let allPicked = !shown.isEmpty && picked.count == shown.count
         return VStack(alignment: .leading, spacing: 8) {
             HStack {
@@ -585,16 +585,11 @@ struct CardStoreView: View {
                 .buttonStyle(.borderedTap)
                 .tint(Theme.orange)
                 .disabled(ids.isEmpty)
-                Menu {
-                    Button("Singles price") { slabs.forEach { store.setSlabPrice($0, nil) } }
-                    ForEach(Balance.storeSlabPrices, id: \.self) { p in
-                        Button(Self.percent(p)) { slabs.forEach { store.setSlabPrice($0, p) } }
-                    }
-                } label: {
-                    Text("Slab price ·\u{00A0}\(slabs.count)").lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity)
+                PriceLockMenu(ids: Set(ids)) {
+                    Text("Lock price ·\u{00A0}\(ids.count)").lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedTap)
-                .disabled(slabs.isEmpty)
+                .disabled(ids.isEmpty)
             }
             // Raw singles go to a grader from here. They come off the shelf when the order goes.
             let gradable = Set(store.data.raw.filter { ids.contains($0.id) && store.shelfGradable($0) }.map(\.id))
@@ -737,14 +732,7 @@ struct CardStoreView: View {
             priceColumn(item, count: ids.count, ten: ten)
             Menu {
                 // A showcase card has its showcase price, and it sells at the store only.
-                if item.graded, !item.showcase {
-                    Menu("Slab price") {
-                        Button("Singles price") { ids.forEach { store.setSlabPrice($0, nil) } }
-                        ForEach(Balance.storeSlabPrices, id: \.self) { p in
-                            Button(Self.percent(p)) { ids.forEach { store.setSlabPrice($0, p) } }
-                        }
-                    }
-                }
+                if !item.showcase { PriceLockMenu(ids: Set(ids)) { Text("Lock price") } }
                 if item.showcase {
                     EmptyView()
                 } else if store.onlineListing(of: item.id) == nil {
@@ -805,30 +793,19 @@ struct CardStoreView: View {
 
     private func pricesBox(_ s: CardStoreState) -> some View {
         DetailBox(title: "Prices") {
-            Text("SINGLES AND SLABS").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
-            Picker("Singles", selection: Binding(get: { s.singlesPrice }, set: { store.setSinglesPrice($0) })) {
-                ForEach(Balance.storePrices, id: \.self) { p in Text(Self.percent(p)).tag(p) }
-            }
-            .adaptiveSegmented()
-            Text("SEALED").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted).padding(.top, 4)
-            Picker("Sealed", selection: Binding(get: { s.sealedPrice }, set: { store.setSealedPrice($0) })) {
-                ForEach(Balance.storeSealedPrices, id: \.self) { p in Text(Self.percent(p)).tag(p) }
-            }
-            .adaptiveSegmented()
-            // Loose packs have their own price (docs/38-loose-packs-and-straight-buys.md).
-            HStack {
-                Text("Loose packs").font(.subheadline)
-                Spacer()
-                Menu {
-                    Button("Same as sealed") { store.setPackPrice(nil) }
-                    ForEach(Balance.storePackPrices, id: \.self) { p in Button(Self.percent(p)) { store.setPackPrice(p) } }
-                } label: {
-                    Text(s.packFactor.map { Self.percent($0) } ?? "Same as sealed").font(.subheadline.monospacedDigit())
+            ZoomLink(to: .pricing) {
+                AdaptiveRow {
+                    Label("Pricing rules", systemImage: "tag")
+                    Spacer(minLength: 0)
+                    HStack {
+                        Text("Singles at about \(Self.percent(store.singlesLevel))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                        Image(systemName: "chevron.right").foregroundStyle(Theme.muted)
+                    }
                 }
             }
             Text("A buyer at the pack display pays up to about \(Int(Balance.packBuyerLimit.upperBound * 100))% of market for a pack or two.")
                 .font(.caption).foregroundStyle(Theme.muted)
-            Text("Sealed product sells near MSRP. Put hot product above market. A slab uses the singles price, unless you set its own price with the menu on its row. A customer pays up to about \(Int(Balance.storeBuyerLimit.upperBound * 100))% of market, so a lower price sells more. At the counter, buyers still haggle.")
+            Text("Sealed product sells near MSRP. Put hot product above market. Each kind of item has a price rule for its value. Lock the price of one item with the menu on its row. A customer pays up to about \(Int(Balance.storeBuyerLimit.upperBound * 100))% of market, so a lower price sells more. At the counter, buyers still haggle.")
                 .font(.caption)
                 .foregroundStyle(Theme.muted)
         }
