@@ -731,6 +731,7 @@ A list that says yes to all is not a plan. The plan recommends these.
 # 2. Decisions for AJ
 
 1. **Second location: in or out?**
+   - **AJ decided (2026-12-23): Out.**
    - Recommendation: out.
    - Cost of out: growth ends at one flagship store.
    - Cost of in: a store list in `GameData`, a change at about 276 lines, and two sets of staff and stock screens.
@@ -761,6 +762,7 @@ A list that says yes to all is not a plan. The plan recommends these.
    - Cost of "yes": up to 6 more days on a fast tier, and the Express tiers lose value.
 
 7. **How mean can rivals be?**
+   - **AJ decided (2026-12-23): Use the limits in section E.**
    - Recommendation: the limits in section E.
    - Cost of mild: rivals stay background.
    - Cost of harsh (rivals take consigned stock, or spread false reviews): losses that you cannot prevent feel unfair.
@@ -785,6 +787,7 @@ A list that says yes to all is not a plan. The plan recommends these.
     - Cost: goals can be easier for a tuned run. No screen marks this.
 
 12. **New operating costs: on by default?**
+   - **AJ decided (2026-12-23): Yes.**
     - Recommendation: yes.
     - Cost of yes: a large store earns about $760 to $1,360 less for 28 days.
     - Cost of no: money still has no sink unless you switch it on.
