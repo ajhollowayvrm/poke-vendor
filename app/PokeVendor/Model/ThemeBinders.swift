@@ -9,6 +9,17 @@ import Foundation
 enum BinderTheme: String, CaseIterable, Identifiable {
     case tagTeam = "TAG TEAM GX"
     case megaAttackRare = "Mega Attack Rare"
+    case amazingRares = "Amazing Rares"
+    case radiant = "Radiant"
+    case legend = "LEGEND"
+    case prime = "Prime"
+    case lvX = "LV.X"
+    case eeveelutions = "Eeveelutions"
+
+    /// A label for the length of the project, and not another system. A standard theme is one project. The long theme takes a
+    /// whole run. Do not make it shorter to match the others: its reward follows the value of the binder.
+    enum Tier: String { case standard = "Standard", long = "Long" }
+    var tier: Tier { self == .eeveelutions ? .long : .standard }
 
     var id: String { rawValue }
 
@@ -22,6 +33,12 @@ enum BinderTheme: String, CaseIterable, Identifiable {
             "Every English TAG TEAM GX card: a card with two or three Pokémon and GX in its name. The set prints and the SM Black Star promos count. A full art and an alternate art are separate slots. The World Championship deck prints do not count."
         case .megaAttackRare:
             "Every English Mega Attack Rare: a full art Mega ex with the Japanese text of its attack on the front. These are Ascended Heroes 265 to 271, and the promos MEP 023, MEP 032, and MEP 033."
+        case .amazingRares: "Every Amazing Rare: the legendary Pokémon with a splash of color over the frame. They are in Vivid Voltage and Shining Fates."
+        case .radiant: "Every Radiant Rare of the Sword & Shield sets. No promos."
+        case .legend: "Every LEGEND card. Each one is a pair, and each half has its own slot."
+        case .prime: "Every Pokémon Prime of the HeartGold & SoulSilver sets."
+        case .lvX: "Every Pokémon LV.X of the Diamond & Pearl and Platinum sets."
+        case .eeveelutions: "Eevee and its 8 evolutions, each print above Holo Rare: ex, EX, GX, V, VMAX, VSTAR, LV.X, Prime, and the secret and illustration rares. The shiny vault of Hidden Fates and the Classic Collection reprint do not count. This is a long project."
         }
     }
 
@@ -30,9 +47,18 @@ enum BinderTheme: String, CaseIterable, Identifiable {
         switch self {
         case .tagTeam: ["team-up", "unbroken-bonds", "hidden-fates", "unified-minds", "cosmic-eclipse", "30th-celebration"]
         case .megaAttackRare: ["ascended-heroes"]
+        case .amazingRares: ["shining-fates", "vivid-voltage"]
+        case .radiant: ["astral-radiance", "crown-zenith", "lost-origin", "pokemon-go", "silver-tempest"]
+        case .legend: ["heartgold-soulsilver", "triumphant", "undaunted", "unleashed"]
+        case .prime: ["heartgold-soulsilver", "triumphant", "undaunted", "unleashed"]
+        case .lvX: ["arceus", "diamond-and-pearl", "great-encounters", "legends-awakened", "majestic-dawn", "mysterious-treasures", "platinum", "rising-rivals", "secret-wonders", "stormfront", "supreme-victors"]
+        case .eeveelutions: ["majestic-dawn", "undaunted", "breakpoint", "fates-collide", "generations", "guardians-rising", "sun-moon", "team-up", "ultra-prism", "unbroken-bonds", "unified-minds", "brilliant-stars", "crown-zenith", "evolving-skies", "fusion-strike", "prismatic-evolutions", "surging-sparks", "twilight-masquerade", "30th-celebration", "delta-reign"]
         }
     }
 
+    private static let eevees = ["Eevee", "Vaporeon", "Jolteon", "Flareon", "Espeon", "Umbreon", "Leafeon", "Glaceon", "Sylveon"]
+    private static let eeveeRarities: Set<String> = ["Ultra Rare", "Secret Rare", "Double rare", "Special illustration rare", "Illustration rare", "Holo Rare V",
+                                                     "Holo Rare VMAX", "Holo Rare VSTAR", "Rare Holo LV.X", "Rare PRIME"]
     private static let megaAttackPromos: Set<String> = ["MEP 023", "MEP 032", "MEP 033"]
 
     /// True when the print is a slot of the theme. The rule reads the rarity or the name. The set files and the catalog hold
@@ -41,6 +67,14 @@ enum BinderTheme: String, CaseIterable, Identifiable {
         switch self {
         case .tagTeam: print.name.contains(" & ") && print.name.hasSuffix("GX")
         case .megaAttackRare: print.rarity == "Mega Attack Rare" || (ProductPromos.isPromo(print) && Self.megaAttackPromos.contains(print.num))
+        case .amazingRares: print.rarity == "Amazing Rare" && !ProductPromos.isPromo(print)
+        case .radiant: print.rarity == "Radiant Rare" && !ProductPromos.isPromo(print)
+        case .legend: print.rarity == "LEGEND" && !ProductPromos.isPromo(print)
+        case .prime: print.rarity == "Rare PRIME" && !ProductPromos.isPromo(print)
+        case .lvX: print.rarity == "Rare Holo LV.X" && !ProductPromos.isPromo(print)
+        case .eeveelutions:
+            // The rarity first: it is the cheap test.
+            Self.eeveeRarities.contains(print.rarity) && !ProductPromos.isPromo(print) && Self.eevees.contains { print.name.contains($0) }
         }
     }
 

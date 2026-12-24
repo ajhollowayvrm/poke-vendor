@@ -236,7 +236,10 @@ struct HubView: View {
 
     private var dayHeader: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text("\(store.weekdayName), \(store.date.text)").font(.title3.bold())
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(store.weekdayName), \(store.date.text)").font(.title3.bold())
+                if let title = store.data.gallery.title { Text(title).font(.caption.weight(.semibold)).foregroundStyle(Theme.cyan) }
+            }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 Text(GameStore.clock(store.data.hour)).font(.title3.monospaced().weight(.semibold))

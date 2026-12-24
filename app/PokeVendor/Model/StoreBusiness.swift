@@ -268,7 +268,8 @@ extension GameStore {
         var mix = s.location.customerMix
         let floor = floorTypeBoost
         let theme = storeTheme?.mix ?? [:]
-        for t in CustomerType.allCases { mix[t, default: 0] += (boost[t] ?? 0) + (floor[t] ?? 0) + (theme[t] ?? 0) }
+        let window = galleryMix
+        for t in CustomerType.allCases { mix[t, default: 0] += (boost[t] ?? 0) + (floor[t] ?? 0) + (theme[t] ?? 0) + (window[t] ?? 0) }
         for t in CustomerType.allCases { mix[t] = max(0, mix[t] ?? 0) }
         // The family axis of the auras changes the share of kids and parents (Model/Auras.swift).
         mix[.kids, default: 0] *= auraMultiplier(.family)

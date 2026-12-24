@@ -10,6 +10,7 @@ extension VerifyCheck {
         lintInfluencers(log)
         lintPerks(log)
         lintAuras(log)
+        themes(log)
     }
 
     /// The design targets of the expected value of each ladder (plan section 3, and the shop ladders of docs/81).
@@ -119,6 +120,36 @@ extension VerifyCheck {
         log.expect(store.data.creator.influencers == states && states.count == all.count,
                    "seedInfluencers is not stable: \(states.count) states for \(all.count) influencers")
         log.note("\(all.count) influencers, no fee by design: \(free.joined(separator: ", "))")
+    }
+
+    /// Each theme has a slot, each slot has its own key, and each slot comes from a set or from a product.
+    @MainActor private static func themes(_ log: VerifyLog) {
+        // The slots of the six themes of the expansion plan (docs/WHOLE_GAME_EXPANSION_PLAN.md, section I.1).
+        let want: [BinderTheme: Int] = [.amazingRares: 9, .radiant: 15, .legend: 18, .prime: 26, .lvX: 59, .eeveelutions: 110]
+        let promos = Set(ProductPromos.all.map(ProductPromos.slotKey))
+        var text: [String] = []
+        for theme in BinderTheme.allCases {
+            log.step("theme \(theme.rawValue)")
+            let slots = theme.slots
+            log.expect(!slots.isEmpty, "\(theme.rawValue): no slot")
+            log.expect(Set(slots.map(\.key)).count == slots.count, "\(theme.rawValue): two slots have the same key")
+            for slot in slots {
+                if let slug = slot.slug {
+                    log.expect(SetLibrary.set(slug).prints.contains { $0.num == slot.print.num && $0.name == slot.print.name && $0.variant == slot.print.variant }, "\(theme.rawValue): \(slot.key) is not in the set \(slug)")
+                } else {
+                    log.expect(promos.contains(slot.key), "\(theme.rawValue): \(slot.key) is in no product")
+                }
+            }
+            if let want = want[theme] { log.expect(slots.count == want, "\(theme.rawValue): \(slots.count) slots, and the plan has \(want)") }
+            text.append("\(theme.rawValue) \(slots.count)")
+        }
+        // The rule finds no print outside the sets of the theme.
+        for info in SetLibrary.index {
+            for theme in BinderTheme.allCases where !theme.sets.contains(info.slug) && theme != .tagTeam && theme != .megaAttackRare {
+                if let print = SetLibrary.set(info.slug).prints.first(where: theme.fits) { log.fail("\(theme.rawValue): \(print.name) \(print.num) of \(info.slug) fits the rule, and the set is not in the theme") }
+            }
+        }
+        log.note("theme slots: " + text.joined(separator: ", "))
     }
 
     /// Each perk has a hook in the game code, or it is flavor text. `verify.sh` reads the sources and passes the perk

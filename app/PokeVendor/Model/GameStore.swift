@@ -262,6 +262,8 @@ struct GameData: Codable {
     var rivalLog = RivalLog()
     /// Damage to lent cards that waits for an answer (Model/CreatorExtras.swift).
     var loanDamages: [LoanDamage] = []
+    /// The yields of the theme binders, the window, and the titles (Model/BinderYields.swift).
+    var gallery = GalleryState()
 }
 
 /// A save from an older build can miss newer fields. Each missing field takes its default, so an update never wipes a run.
@@ -427,6 +429,7 @@ extension GameData {
         spotlights = v(.spotlights, spotlights)
         rivalLog = v(.rivalLog, rivalLog)
         loanDamages = v(.loanDamages, loanDamages)
+        gallery = v(.gallery, gallery)
     }
 }
 
@@ -2045,6 +2048,7 @@ final class GameStore {
         lines += editionsEndDay()
         lines += pricingEndDay()
         lines += spotlightsEndDay()
+        galleryEndDay()
         endShowPlans()
         let boostDay = data.day
         data.priceBoosts = data.priceBoosts.filter { $0.value >= boostDay }

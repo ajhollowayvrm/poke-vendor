@@ -126,3 +126,13 @@ changes a number, a formula, a limit, or a decided item. The commit of a phase a
 - **A drop-in has an 8% chance on each open day** for each friend who did not visit in 28 days, one friend in a day. The plan
   gives no number for the chance.
 - **`loans` runs 20 rounds of 2,000 loans** for each case, so the noise stays under the tolerance.
+
+## Phase 9 (section I.1)
+
+- **The LV.X rarity has the name "Rare Holo LV.X" in the set files**, not "Holo Rare LV.X". It gives the 59 slots of the plan.
+- **Eeveelutions has exactly the 110 slots of the plan.** The set files hold 117 prints of Eevee and its evolutions above Holo
+  Rare. The rule leaves out the 6 "Shiny rare" cards of the Hidden Fates shiny vault and the 1 Classic Collection reprint.
+- **The player picks one yield for each completed binder.** The plan says "add one of these". The window and the title can change
+  places later. The collector is a person, so that pick stays.
+- **The collector buys at 110% of market, at most 3 spares in 7 days.** The plan says "pays well", with no number.
+- **`catalog-lint` also compares the slot counts of the six themes with the plan**, so a change of the set data shows.

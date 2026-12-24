@@ -53,6 +53,12 @@ struct SettingsView: View {
                     }
                 }
                 .disabled(nameBlock != nil)
+                if !store.data.gallery.titles.isEmpty {
+                    Picker("Title on your card", selection: Binding(get: { store.data.gallery.title }, set: { store.showTitle($0) })) {
+                        Text("None").tag(String?.none)
+                        ForEach(store.data.gallery.titles, id: \.self) { Text($0).tag(String?.some($0)) }
+                    }
+                }
                 link("Business cards", icon: "person.text.rectangle", detail: "\(store.supplyCount(.businessCard)) in hand", to: .supplies)
             } header: {
                 Text("Your business")

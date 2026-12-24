@@ -69,7 +69,7 @@ struct StartThemeBinderSheet: View {
                             HStack {
                                 Text(theme.rawValue).font(.subheadline.weight(.semibold))
                                 Spacer()
-                                Text(started ? "STARTED" : "\(theme.slotCount) slots").font(.caption.monospacedDigit()).foregroundStyle(started ? Theme.green : Theme.muted)
+                                Text(started ? "STARTED" : "\(theme.slotCount) slots\(theme.tier == .long ? " · long" : "")").font(.caption.monospacedDigit()).foregroundStyle(started ? Theme.green : Theme.muted)
                             }
                             Text(theme.rule).font(.caption).foregroundStyle(Theme.muted)
                         }
@@ -121,6 +121,7 @@ struct PokemonBinderView: View {
                         .padding(12)
                         .background(Theme.surface)
                         .framed()
+                    if case .theme(let key) = ref { BinderYieldBox(key: key) }
                     Text(rulesText)
                         .font(.caption).foregroundStyle(Theme.muted).frame(maxWidth: .infinity, alignment: .leading)
                     Button { confirmAddAll = true } label: {
