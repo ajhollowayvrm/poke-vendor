@@ -76,6 +76,8 @@ struct SetGroup<Content: View>: View {
     var count: Int?
     /// The list this group is in, so each list keeps its own folds.
     let list: String
+    /// The spotter's marks on the items of this group (Model/Spotter.swift). The header shows them, folded or not.
+    var marks: [SpotterMark] = []
     @ViewBuilder let content: () -> Content
 
     var body: some View {
@@ -83,7 +85,7 @@ struct SetGroup<Content: View>: View {
         FoldingGroup(key: FoldKey.set(slug), list: list,
                      title: info?.name ?? SetLibrary.set(slug).name,
                      detail: [info?.series, info?.year].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ·\u{00A0}"),
-                     count: count, content: content)
+                     count: count, marks: marks, content: content)
     }
 }
 
@@ -96,6 +98,8 @@ struct SetSections<Item: Identifiable, Row: View>: View {
     let slug: (Item) -> String
     /// How many items a row stands for, for the count in the section header. A stack counts its items.
     var count: (Item) -> Int = { _ in 1 }
+    /// The spotter's marks on the items of one group, for its header.
+    var marks: ([Item]) -> [SpotterMark] = { _ in [] }
     @ViewBuilder let row: (Item) -> Row
 
     /// A list this short shows its rows with no section header.
@@ -108,7 +112,7 @@ struct SetSections<Item: Identifiable, Row: View>: View {
             let groups = SetLibrary.grouped(items, by: slug)
             FoldAllButton(list: list, keys: groups.map { FoldKey.set($0.slug) })
             ForEach(groups, id: \.slug) { group in
-                SetGroup(slug: group.slug, count: group.items.reduce(0) { $0 + count($1) }, list: list) {
+                SetGroup(slug: group.slug, count: group.items.reduce(0) { $0 + count($1) }, list: list, marks: marks(group.items)) {
                     ForEach(group.items) { row($0) }
                 }
             }
@@ -184,10 +188,11 @@ struct TitledGroup<Content: View>: View {
     let title: String
     var count: Int?
     let list: String
+    var marks: [SpotterMark] = []
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        FoldingGroup(key: FoldKey.title(title), list: list, title: title, detail: "", count: count, content: content)
+        FoldingGroup(key: FoldKey.title(title), list: list, title: title, detail: "", count: count, marks: marks, content: content)
     }
 }
 
@@ -197,6 +202,7 @@ private struct FoldingGroup<Content: View>: View {
     let title: String
     let detail: String
     let count: Int?
+    let marks: [SpotterMark]
     @ViewBuilder let content: () -> Content
 
     var body: some View {
@@ -223,12 +229,18 @@ private struct FoldingGroup<Content: View>: View {
                     .padding(.horizontal, 12)
                     .padding(.top, 14)
                     .padding(.bottom, 6)
+                    if !marks.isEmpty {
+                        SpotterTag(marks: marks)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 12)
+                            .padding(.bottom, 6)
+                    }
                     Rectangle().fill(Theme.cyan.opacity(0.35)).frame(height: 1)
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("\(title), \(folded ? "folded" : "open")")
+            .accessibilityLabel("\(title), \(folded ? "folded" : "open")\(marks.isEmpty ? "" : ", deal spotted")")
             if !folded {
                 // Lazy: a group can hold thousands of rows, and only the rows on the screen are built.
                 LazyVStack(spacing: 0) { content() }

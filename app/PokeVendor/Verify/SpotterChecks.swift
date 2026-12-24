@@ -45,8 +45,22 @@ enum VerifySpotter {
         // A marked item that leaves the table takes its mark with it. The report stays.
         if let mark = report.marks.first, let v = first.vendors.firstIndex(where: { $0.id == mark.vendorID }) {
             let had = first.spotterMarks(at: first.vendors[v]).count
+            // Inside the vendor view: the header, the group row, and the item row (Show/ShowVendorStage.swift).
+            let marks = first.spotterMarks(at: first.vendors[v])
+            let groups = SetLibrary.grouped(first.vendors[v].items, by: \.setSlug)
+            guard let item = first.vendors[v].items.first(where: { $0.id == mark.itemID }),
+                  let group = groups.first(where: { $0.items.contains { $0.id == mark.itemID } }) else { log.fail("the marked item is in no group"); return }
+            log.expect(SpotterMark.on(group.items, from: marks).contains(mark), "the group of the marked item has no tag")
+            log.expect(first.spotterReason(item) == mark.reason, "the marked item has no line")
+            for other in groups where !other.items.contains(where: { i in marks.contains { $0.itemID == i.id } }) {
+                log.expect(SpotterMark.on(other.items, from: marks).isEmpty, "a group with no marked item has a tag")
+            }
+            let tagged = SpotterMark.on(group.items, from: marks).count
             first.vendors[v].items.removeAll { $0.id == mark.itemID }
-            log.expect(first.spotterMarks(at: first.vendors[v]).count == had - 1, "the mark of a sold item stays")
+            let after = first.spotterMarks(at: first.vendors[v])
+            log.expect(after.count == had - 1, "the mark of a sold item stays")
+            log.expect(SpotterMark.on(group.items.filter { $0.id != mark.itemID }, from: after).count == tagged - 1
+                       && !after.contains { $0.itemID == mark.itemID }, "a sold item stays in a tag")
         }
 
         // Day 2: the new filters, and a full-time spotter with no day charge.

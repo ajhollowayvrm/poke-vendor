@@ -135,6 +135,13 @@ struct SpotterMark: Codable, Hashable {
     let savings: Double
     let error: Bool
 
+    /// The marks that are on these items. A group header and an aisle tab show them.
+    static func on(_ items: [VendorItem], from marks: [SpotterMark]) -> [SpotterMark] {
+        guard !marks.isEmpty else { return [] }
+        let ids = Set(items.map(\.id))
+        return marks.filter { ids.contains($0.itemID) }
+    }
+
     static func percent(_ share: Double) -> String { "\(Int((share * 100).rounded()))% of market" }
 
     /// For example "Spotter: 72% of market · $18 under · error print".

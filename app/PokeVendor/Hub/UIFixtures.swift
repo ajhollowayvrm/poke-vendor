@@ -488,6 +488,26 @@ enum UIFixtures {
                 s.visit(s.vendors[v])
                 if s.approach != nil { s.decline() }
             }
+        case "spottergroups", "spotteropen":
+            // A marked table with folded set groups. `spotteropen` opens the group that holds a mark.
+            s.spotterToday = true
+            s.walkFloor()
+            let singles: (Vendor) -> [VendorItem] = { v in v.items.filter { if case .single = $0.goods { true } else { false } } }
+            // The first marked group of a table, and the groups under it. Groups are newest first.
+            let tail: (Vendor) -> [[VendorItem]] = { v in
+                let marks = s.spotterMarks(at: v)
+                let groups = SetLibrary.grouped(singles(v), by: \.setSlug).map(\.items)
+                return Array(groups.drop { SpotterMark.on($0, from: marks).isEmpty })
+            }
+            guard let v = s.vendors.indices.max(by: { tail(s.vendors[$0]).count < tail(s.vendors[$1]).count }) else { return }
+            let shown = Array(tail(s.vendors[v]).prefix(4))
+            guard let open = shown.first?.first?.setSlug else { return }
+            let kept = Set(shown.flatMap(\.self).map(\.id))
+            FoldedGroups.shared.setFolded(shown.compactMap { $0.first.map { FoldKey.set($0.setSlug) } }, in: "show.vendor", true)
+            if variant == "spotteropen" { FoldedGroups.shared.setFolded([FoldKey.set(open)], in: "show.vendor", false) }
+            s.vendors[v].items.removeAll { !kept.contains($0.id) }
+            s.visit(s.vendors[v])
+            if s.approach != nil { s.decline() }
         case "newitems":
             // Three items from another table: the New items list, already open.
             s.openTable()

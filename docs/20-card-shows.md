@@ -143,6 +143,9 @@ haggles, and buys. The spotter does not work at a meet, a sale, the store, or on
   list also shows the filters of today's pass.
 - **A snapshot.** The marks do not change when the filters or the prices change. New filters start at the next show day
   with a spotter. A mark goes away only when its item leaves the table.
+- **In the vendor view.** The marks show at each level: the vendor header ("Spotter: 2 deals here · best 63% of
+  market"), the header of a set group, folded or not ("Deal spotted · 1 · best 63% of market"), the Singles or
+  Sealed tab ("1 deal"), and the item row.
 - **Time.** The first look, a buy, and asking for a deal take the same time as before.
 - **Fakes.** The spotter does not check for fakes.
 

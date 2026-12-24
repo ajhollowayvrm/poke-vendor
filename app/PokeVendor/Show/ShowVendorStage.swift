@@ -27,6 +27,13 @@ struct VendorStage: View {
         }
     }
 
+    /// "Singles · 12", with the number of spotted deals in the aisle, so a deal in the other tab is not hidden.
+    private func aisleLabel(_ aisle: Aisle, marks: [SpotterMark]) -> String {
+        let items = vendor.items.filter { inAisle($0, aisle) && !$0.firstLook }
+        let deals = SpotterMark.on(items, from: marks).count
+        return "\(aisle.rawValue) ·\u{00A0}\(items.count)" + (deals == 0 ? "" : " ·\u{00A0}\(deals) deal\(deals == 1 ? "" : "s")")
+    }
+
     /// The fold keys of the groups on the screen now, for "Collapse all".
     private func vendorFoldKeys(saved: Bool) -> [String] {
         var keys: [String] = []
@@ -56,6 +63,11 @@ struct VendorStage: View {
                         }
                     }
                     Text(vendor.kind.tagline).font(.subheadline).foregroundStyle(Theme.muted)
+                    let marks = session.spotterMarks(at: vendor)
+                    if !marks.isEmpty {
+                        Text("Spotter: \(marks.count) deal\(marks.count == 1 ? "" : "s") here · \(SpotterReport.best(marks))")
+                            .font(.caption).foregroundStyle(Theme.orange)
+                    }
                     if let favor = store.watchFavor(contactID: vendor.contactID, showID: session.show?.id), session.closeMinute - session.minute >= 60 {
                         Button {
                             session.spend(60)
@@ -126,7 +138,8 @@ struct VendorStage: View {
                     let firstLook = vendor.items.filter(\.firstLook)
                     if !firstLook.isEmpty {
                         // Reputation Trusted: a first look before the public table (docs/04).
-                        TitledGroup(title: "First look ·\u{00A0}for you, before the table opens", count: firstLook.count, list: "show") {
+                        TitledGroup(title: "First look ·\u{00A0}for you, before the table opens", count: firstLook.count, list: "show",
+                                    marks: SpotterMark.on(firstLook, from: marks)) {
                             ForEach(firstLook) { item in row(item) }
                         }
                         .overlay(Rectangle().stroke(Theme.cyan.opacity(0.5)))
@@ -134,7 +147,7 @@ struct VendorStage: View {
                     if aisles.count > 1 {
                         Picker("Aisle", selection: Binding(get: { activeTab }, set: { tab = $0 })) {
                             ForEach(aisles, id: \.self) { aisle in
-                                Text("\(aisle.rawValue) ·\u{00A0}\(vendor.items.filter { inAisle($0, aisle) && !$0.firstLook }.count)").tag(aisle)
+                                Text(aisleLabel(aisle, marks: marks)).tag(aisle)
                             }
                         }
                         .adaptiveSegmented()
@@ -148,7 +161,7 @@ struct VendorStage: View {
                         // Sealed shows by set, newest set first. Mystery packs have no set, so they come first.
                         let mystery = shown.filter { if case .mystery = $0.goods { return true }; return false }
                         if !mystery.isEmpty {
-                            TitledGroup(title: "Mystery packs", count: mystery.count, list: "show") {
+                            TitledGroup(title: "Mystery packs", count: mystery.count, list: "show", marks: SpotterMark.on(mystery, from: marks)) {
                                 ForEach(mystery) { item in row(item) }
                             }
                         }
@@ -157,12 +170,14 @@ struct VendorStage: View {
                             if case .sealed(let p) = item.goods { return p.homeSlug }
                             return ""
                         }), id: \.slug) { group in
-                            SetGroup(slug: group.slug, count: group.items.count, list: "show") {
+                            SetGroup(slug: group.slug, count: group.items.count, list: "show", marks: SpotterMark.on(group.items, from: marks)) {
                                 ForEach(group.items) { item in row(item) }
                             }
                         }
                     } else {
-                        SetSections(items: shown, list: "show.vendor", slug: \.setSlug) { item in row(item) }
+                        SetSections(items: shown, list: "show.vendor", slug: \.setSlug, marks: { SpotterMark.on($0, from: marks) }) { item in
+                            row(item)
+                        }
                     }
                 }
                 .padding(16)
