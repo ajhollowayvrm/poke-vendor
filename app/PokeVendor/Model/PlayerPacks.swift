@@ -1227,6 +1227,12 @@ extension GameStore {
         return price > 0 && paid.reduce(0) { $0 + $1.got } < price * Balance.packBadRunValue
     }
 
+    /// Half of the units of the run have a paid sale. The nightly rule waits for this: in a run of many small units and a
+    /// few large ones, the large units often sell late. The close rule does not wait.
+    static func packHalfSold(_ pack: PlayerPack) -> Bool {
+        pack.sales.filter { $0.paid > 0 }.count * 2 >= pack.size
+    }
+
     /// A run closed. The buyers of the sold units get the platform rule now, with no minimum number of reviews, so a
     /// close before `packBadRunMinReviews` reviews does not keep the money of a bad run. The rule reads the value that
     /// each buyer got, not the stars, so premium packaging does not change it. Unsold units have no consequence.
@@ -1297,7 +1303,7 @@ extension GameStore {
             lines += packLieRolls(&pack, seed: packRun(pack.runID)?.seed ?? 0)
             updatePack(id) { $0 = pack }
             // The platform rule.
-            if pack.reviewCount >= Balance.packBadRunMinReviews, Self.packIsBadRun(pack),
+            if pack.reviewCount >= Balance.packBadRunMinReviews, Self.packHalfSold(pack), Self.packIsBadRun(pack),
                let line = refundWholeRun(id) {
                 lines.append(line)
             }
@@ -1309,7 +1315,7 @@ extension GameStore {
            Double(recent.filter { $0.stars == 1 }.count) / Double(recent.count) > Balance.packBadRunShare {
             let runs = Set(recent.map(\.runID))
             for pack in data.creator.playerPacks where !pack.isDraft && !pack.refunded && pack.reviewCount > 0 {
-                guard let runID = pack.runID, runs.contains(runID), Self.packIsBadRun(pack) else { continue }
+                guard let runID = pack.runID, runs.contains(runID), Self.packHalfSold(pack), Self.packIsBadRun(pack) else { continue }
                 if let line = refundWholeRun(pack.id) { lines.append(line) }
             }
         }

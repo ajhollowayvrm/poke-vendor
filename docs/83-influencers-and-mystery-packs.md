@@ -216,7 +216,7 @@ The player makes and sells mystery packs in Pack Studio (first Inventory screen)
   or more, it changes nothing. At 10% or less, nobody buys, also with a false listing.
 - **The bad run.** A run is bad when its sold units give less than 50% of the price paid for them, in total. The count
   of weak sales does not matter, so an honest run of many small units and a few large ones is not bad. The platform
-  reads this each night from 10 reviews, and at each close with no minimum number of reviews.
+  reads this each night from 10 reviews and from a half of the run sold, and at each close with no minimum.
 - **A weak sale.** A buyer who got less than 35% of the price gives 1 star, before the packaging bonus.
 - **A false listing.** An early close of a run with a false listing shows the lie, and each buyer who got less than the
   price gets the money back.
