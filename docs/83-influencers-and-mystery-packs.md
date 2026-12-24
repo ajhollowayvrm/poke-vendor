@@ -218,6 +218,8 @@ The player makes and sells mystery packs in Pack Studio (first Inventory screen)
   of weak sales does not matter, so an honest run of many small units and a few large ones is not bad. The platform
   reads this each night from 10 reviews and from a half of the run sold, and at each close with no minimum.
 - **A weak sale.** A buyer who got less than 35% of the price gives 1 star, before the packaging bonus.
+- **Returns.** A buyer of a weak unit can send it back. In an honest run (true odds on the listing, no lie, and units
+  that give 80% of the price or more on average), the return chance is 1% for each unit.
 - **A false listing.** An early close of a run with a false listing shows the lie, and each buyer who got less than the
   price gets the money back.
 - **The Verified Odds seal.** Inez Marrow buys 3 real units and tests the listing. An honest listing gets the seal

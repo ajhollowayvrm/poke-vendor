@@ -170,6 +170,9 @@ extension Balance {
     /// The chance that a buyer sends the unit back, for `got / paid` below each limit. Above the last limit: `packReturnBase`.
     static let packReturnLimits: [(below: Double, chance: Double)] = [(0.25, 0.30), (0.45, 0.10)]
     static let packReturnBase = 0.01
+    /// An honest run has its true odds on the listing and no lie, and its units give this share of the price or more
+    /// on average. A buyer of a small unit of such a run got what the listing said, so the return chance is the base.
+    static let packHonestRunValue = 0.8
     /// A return arrives this number of days after the sale.
     static let packReturnDays = 2...4
     /// The chance that a buyer comes back for one more unit, by stars.
@@ -980,7 +983,9 @@ extension GameStore {
         return max(1, stars)
     }
 
-    static func packReturnChance(paid: Double, got: Double) -> Double {
+    /// `honestRun`: see `Balance.packHonestRunValue`.
+    static func packReturnChance(paid: Double, got: Double, honestRun: Bool) -> Double {
+        if honestRun { return Balance.packReturnBase }
         let v = paid > 0 ? got / paid : 0
         return Balance.packReturnLimits.first { v < $0.below }?.chance ?? Balance.packReturnBase
     }
@@ -1019,7 +1024,8 @@ extension GameStore {
         let stars = Self.packStars(paid: pack.price, got: got, packaging: pack.packaging, lied: lied)
         var sale = PackSale(index: draw.index, slot: slot, day: data.day, channel: channel, paid: paid, got: got, stars: stars)
         let spec = channel.spec
-        let comesBack = !gift && spec.returns && rng.chance(Self.packReturnChance(paid: pack.price, got: got))
+        let honestRun = run.disclosure.showsOdds && run.claimed == nil && pack.lies.isEmpty && run.ev >= Balance.packHonestRunValue
+        let comesBack = !gift && spec.returns && rng.chance(Self.packReturnChance(paid: pack.price, got: got, honestRun: honestRun))
         if comesBack {
             // The items stay in escrow until the unit is back.
             pack.states[slot] = .returning
