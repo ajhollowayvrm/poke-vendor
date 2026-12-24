@@ -93,6 +93,36 @@ enum SupplyItem: String, Codable, CaseIterable, Hashable {
     var rushPrice: Double { unitPrice * Balance.supplyRushFactor }
 }
 
+/// Where a supply need comes from.
+enum SupplySource: CaseIterable, Hashable {
+    case sold, listed, grading, table
+
+    var words: String {
+        switch self {
+        case .sold: "sold, not shipped"
+        case .listed: "listed for sale"
+        case .grading: "grading box"
+        case .table: "show table"
+        }
+    }
+}
+
+/// One supply that is short.
+struct SupplyShortfall: Identifiable {
+    let item: SupplyItem
+    let need: Int
+    let have: Int
+    let sources: [SupplySource: Int]
+
+    var id: SupplyItem { item }
+    var missing: Int { need - have }
+    var packs: Int { (missing + item.packSize - 1) / item.packSize }
+    /// "14 listed for sale · 7 show table".
+    var why: String {
+        SupplySource.allCases.compactMap { source in sources[source].map { "\($0) \(source.words)" } }.joined(separator: " ·\u{00A0}")
+    }
+}
+
 /// A holder on one card (docs/56-card-protection.md). A raw card takes a top loader or a magnetic case. A slab takes a
 /// slab sleeve or a slab guard. The holder stays on the card until a grader, a crack, or a sale takes it off.
 enum CardHolder: String, Codable, Hashable, CaseIterable {
@@ -228,6 +258,9 @@ extension Balance {
     static let tablePennySleeves = 30
     static let tableTopLoaders = 15
     static let tableTeamBags = 6
+    static var tableSupplies: [(SupplyItem, Int)] {
+        [(.pennySleeve, tablePennySleeves), (.topLoader, tableTopLoaders), (.teamBag, tableTeamBags)]
+    }
     /// Handling wear: a buyer or a trader looks at an unsleeved raw card and does not buy it. Each look has this chance
     /// to take this much off the corners or the edges. No subgrade goes under the floor.
     static let handlingWearChance = 0.03
@@ -315,6 +348,95 @@ extension GameStore {
         s.stockedShelf = true
         data.supplies = s
         log("Stocked \(pieces) \(item.name.lowercased()) on the shelf of \(name) for \(money(total)).", cash: -total)
+        save()
+        return nil
+    }
+
+    // MARK: - What is missing
+
+    /// What the sales that wait and the items on sale will use: each listing on a channel that ships, and each sold
+    /// pre-listing. A sale takes its supplies when it completes (`completeSaleNow`), so none of this is in the stock yet.
+    var shippingNeeds: (needs: [SupplyItem: [SupplySource: Int]], listings: Int, sold: Int) {
+        var needs: [SupplyItem: [SupplySource: Int]] = [:]
+        var listings = 0
+        var sold = 0
+        func add(_ uses: [(SupplyItem, Int)], _ source: SupplySource) {
+            if source == .listed { listings += 1 } else { sold += 1 }
+            for (item, count) in uses { needs[item, default: [:]][source, default: 0] += count }
+        }
+        // The shipping desk packs an online sale of store stock with the store's own supplies (Model/StorePricing.swift).
+        let desk = data.cardStore?.has(.shippingDesk) == true
+        func listing(_ status: ItemStatus?, _ online: Listing?) -> Listing? {
+            if case .listed(let l) = status { return l.channel.ships ? l : nil }
+            guard let online, online.channel.ships else { return nil }
+            return desk && (status == .stockroom || Self.isInStore(status)) ? nil : online
+        }
+        for (cards, slab) in [(data.raw, false), (data.slabs, true)] {
+            for card in cards {
+                guard let l = listing(card.status, card.onlineListing) else { continue }
+                add(shippingSupplies(price: l.price, slab: slab, sealed: false, holder: card.holder), .listed)
+            }
+        }
+        for item in data.sealed {
+            guard let l = listing(item.status, item.onlineListing) else { continue }
+            add(shippingSupplies(price: l.price, slab: false, sealed: true, box: Self.shipBox(for: item)), .listed)
+        }
+        for lot in data.lots where lot.channel.ships {
+            add(shippingSupplies(price: lot.price, slab: false, sealed: lot.hasSealed), .listed)
+        }
+        // A pre-listed card is graded, so it ships in a mailer. With a buyer, the sale waits for the card to come home.
+        for p in data.preListings {
+            add(shippingSupplies(price: p.price, slab: true, sealed: false), p.soldDay == nil ? .listed : .sold)
+        }
+        return (needs, listings, sold)
+    }
+
+    /// True when a booked show table is not yet set up, today or later.
+    private var tableWaits: Bool {
+        data.shows.contains { show in
+            show.booked && (day...(day + 400)).contains { show.covers($0) && !show.attended.contains($0 - show.startDay) }
+        }
+    }
+
+    /// Each supply that is short, against what is on sale, sold, staged for grading, and booked. It is computed on each
+    /// call and never stored.
+    var supplyShortfall: [SupplyShortfall] {
+        var needs = shippingNeeds.needs
+        // The card savers of a packed box are in already (`packGradingBox`).
+        let packed = Set(data.packedBox?.cardIDs ?? [])
+        let unpacked = psaBox.filter { !packed.contains($0.id) }.count
+        if unpacked > 0 { needs[.cardSaver, default: [:]][.grading] = unpacked }
+        if tableWaits {
+            for (item, count) in Balance.tableSupplies { needs[item, default: [:]][.table] = count }
+        }
+        return SupplyItem.allCases.compactMap { item in
+            let sources = needs[item] ?? [:]
+            let need = sources.values.reduce(0, +)
+            let have = supplyCount(item)
+            return need > have ? SupplyShortfall(item: item, need: need, have: have, sources: sources) : nil
+        }
+    }
+
+    /// The price of the whole packs that cover the shortfall.
+    func shortfallCost(_ short: [SupplyShortfall]) -> Double {
+        short.reduce(0) { $0 + supplyPackPrice($1.item) * Double($1.packs) }
+    }
+
+    /// Buys the shortfall in whole packs, as one purchase. Returns a message when it cannot.
+    func buyShortfall() -> String? {
+        let restore = payAsBuyer()
+        defer { restore() }
+        let short = supplyShortfall
+        guard !short.isEmpty else { return nil }
+        let total = shortfallCost(short)
+        guard canAfford(total) else { return "You need \(money(total)). You can spend \(money(spendable(from: activeAccount)))." }
+        let list = short.map { "\($0.packs * $0.item.packSize) \($0.item.name.lowercased())" }.joined(separator: ", ")
+        addLedger(-total, .supplies, "\(list) · Supplies")
+        var s = data.supplies
+        for row in short { s.have[row.item.rawValue, default: 0] += row.packs * row.item.packSize }
+        s.spent += total
+        data.supplies = s
+        log("Bought \(list) for \(money(total)).", cash: -total)
         save()
         return nil
     }
@@ -429,8 +551,7 @@ extension GameStore {
 
     /// A booked show table uses sleeves, top loaders, and team bags.
     func useTableSupplies() {
-        useSupplies([(.pennySleeve, Balance.tablePennySleeves), (.topLoader, Balance.tableTopLoaders),
-                     (.teamBag, Balance.tableTeamBags)], for: "your show table")
+        useSupplies(Balance.tableSupplies, for: "your show table")
     }
 
     /// Puts a penny sleeve on each raw card in `ids` that has none, one sleeve for each card. A shortfall buys sleeves at the

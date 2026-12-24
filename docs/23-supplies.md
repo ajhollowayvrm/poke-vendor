@@ -31,6 +31,21 @@ The Supplies screen shows the stock in hand, the price of a pack, the
 price of one piece, and what the actions cost in supplies. It also shows
 the total spent, and the part of it that the player paid at a rush price.
 
+The screen opens with **What you're missing**: each supply that is short,
+with the need, the stock, and the sources of the need. The game computes it
+each time the screen opens, and stores nothing. A need is one of these:
+
+- A listing on a channel that ships (AJ chose this on 2026-12-24). A sale
+  takes its supplies at the moment it sells, so no sale waits for them.
+- A sold eBay pre-listing that waits for its card.
+- A card in the grading box that is not in a packed box. A packed box has
+  its card savers already.
+- The next booked show table that is not set up. One table only.
+
+**Buy what's missing** buys the shortfall in whole packs, at the normal
+price (20% less with the supply wholesale account), as one Wallet entry.
+The rush price is not involved, and the game never buys by itself.
+
 ## Use
 
 | Action | Uses |

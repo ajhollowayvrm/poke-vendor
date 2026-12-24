@@ -11,6 +11,7 @@ struct SuppliesView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
+                missing
                 HStack {
                     Text("Packs arrive at once. With none in hand, you pay \(Int(Balance.supplyRushFactor))x for each piece.")
                         .font(.caption).foregroundStyle(Theme.muted)
@@ -81,6 +82,28 @@ struct SuppliesView: View {
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle("Supplies")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Against what is on sale, sold, in the grading box, and booked: what the stock does not cover.
+    private var missing: some View {
+        let short = store.supplyShortfall
+        let total = store.shortfallCost(short)
+        return DetailBox(title: "What you're missing") {
+            if short.isEmpty {
+                Text("Covered — nothing missing for what's queued.").font(.subheadline).foregroundStyle(Theme.green)
+            } else {
+                ForEach(short) { row in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(row.item.name) — need \(row.need), have \(row.have), missing \(row.missing)")
+                            .font(.subheadline.monospacedDigit())
+                        Text(row.why).font(.caption).foregroundStyle(Theme.muted)
+                    }
+                }
+                Button("Buy what's missing — \(money(total))") { message = store.buyShortfall() ?? "Bought what was missing." }
+                    .buttonStyle(PillStyle(prominent: true))
+                    .disabled(!store.canAffordBuy(total))
+            }
+        }
     }
 
     private var tableCost: Double {
