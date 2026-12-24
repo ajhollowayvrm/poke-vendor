@@ -79,4 +79,4 @@ if [[ $(head -1 $results) != "VERIFY run=$run" || $(tail -1 $results) != "END" ]
   exit 2
 fi
 echo "wall clock: $(( $(date +%s) - started ))s (build $( (( build )) && echo included || echo excluded ))"
-grep -q '^TOTAL passed=[0-9]* failed=0 ' $results && ! grep -q '^FAIL ' $results || exit 1
+grep -qE '^[0-9]+ checks: [0-9]+ passed, 0 failed, ' $results && ! grep -q '^FAIL ' $results || exit 1

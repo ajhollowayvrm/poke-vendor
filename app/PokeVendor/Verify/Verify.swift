@@ -17,7 +17,10 @@ import SwiftUI
 ///       . <a number that the check observed>
 ///     FAIL <check> <seconds>s covers: <guardrail items>
 ///       x <the invariant that broke, with its values>
-///     TOTAL passed=<n> failed=<n> seconds=<s>
+///     KNOWN <check> <seconds>s covers: <guardrail items>
+///       k <an accepted failure>
+///     TIME seconds=<s>
+///     <n> checks: <n> passed, <n> failed, <n> known (<check names>)
 ///     END
 enum Verify {
     static let isOn = ProcessInfo.processInfo.arguments.contains("-verify")
@@ -66,7 +69,13 @@ final class VerifyLog {
     private(set) var failures: [String] = []
     private var dropped = 0
 
+    /// The failures that AJ accepted (`VerifyRunner.knownFailures`). Each other failure still fails the check.
+    private(set) var accepted: [String] = []
+
     var passed: Bool { failures.isEmpty }
+
+    /// A failure that AJ accepted. It counts only in a check of `VerifyRunner.knownFailures`.
+    func known(_ text: String) { accepted.append(text) }
 
     func note(_ text: String) { notes.append(text) }
 
@@ -79,7 +88,7 @@ final class VerifyLog {
     }
 
     var lines: [String] {
-        notes.map { "  . " + $0 } + failures.map { "  x " + $0 } + (dropped > 0 ? ["  x and \(dropped) more failures"] : [])
+        notes.map { "  . " + $0 } + accepted.map { "  k " + $0 } + failures.map { "  x " + $0 } + (dropped > 0 ? ["  x and \(dropped) more failures"] : [])
     }
 }
 
@@ -99,6 +108,13 @@ enum VerifyRunner {
          .economy, .closeResolution, .highVariance, .calloutScaling, .ambient, .editions, .fuzz]
     }
 
+    /// The checks with a failure that AJ accepted, and why. Such a check runs in full. It reports `KNOWN`, it is not in
+    /// the pass or fail count, and it does not fail the run. Only the failures that the check gives to `VerifyLog.known`
+    /// are accepted.
+    static let knownFailures = [
+        "determinism": "AJ, 2026-12-23: the items of an unsold unit can change, because the condition of a raw card has no seed. Not fixed.",
+    ]
+
     static var resultsFile: URL { URL.documentsDirectory.appending(path: "verify-results.txt") }
 
     /// Runs each check and writes the results file. `say` shows one line for each check on the screen.
@@ -107,7 +123,7 @@ enum VerifyRunner {
         try? FileManager.default.removeItem(at: Verify.scratch)
         try? FileManager.default.createDirectory(at: Verify.scratch, withIntermediateDirectories: true)
         var out = resumed(runID) ?? ["VERIFY run=\(runID)"]
-        let done = Set(out.filter { $0.hasPrefix("PASS ") || $0.hasPrefix("FAIL ") }.compactMap { $0.split(separator: " ").dropFirst().first.map(String.init) })
+        let done = Set(out.filter { $0.hasPrefix("PASS ") || $0.hasPrefix("FAIL ") || $0.hasPrefix("KNOWN ") }.compactMap { $0.split(separator: " ").dropFirst().first.map(String.init) })
         write(out)
         print("VERIFY results file: \(resultsFile.path)")
         // `-only <name>` runs one check, for work on a check.
@@ -120,17 +136,29 @@ enum VerifyRunner {
             write(out + ["BEGIN \(check.name) covers: \(check.covers)"])
             let t = Date()
             await check.run(log)
-            let head = String(format: "%@ %@ %.2fs covers: %@", log.passed ? "PASS" : "FAIL", check.name, Date().timeIntervalSince(t), check.covers)
+            var status = log.passed ? "PASS" : "FAIL"
+            if !log.accepted.isEmpty {
+                if let reason = knownFailures[check.name] {
+                    if log.passed { status = "KNOWN"; log.note("accepted: " + reason) }
+                } else {
+                    log.fail("the check gave a known failure and is not in knownFailures")
+                    status = "FAIL"
+                }
+            }
+            let head = String(format: "%@ %@ %.2fs covers: %@", status, check.name, Date().timeIntervalSince(t), check.covers)
             let block = [head] + log.lines
             out += block
             write(out)
             block.forEach { print($0) }
         }
         // The total of the check times, so a restart after a crash does not lose the time.
-        let seconds = out.filter { $0.hasPrefix("PASS ") || $0.hasPrefix("FAIL ") }
-            .compactMap { $0.split(separator: " ").dropFirst(2).first.flatMap { Double($0.dropLast()) } }.reduce(0, +)
-        out.append(String(format: "TOTAL passed=%d failed=%d seconds=%.2f", out.filter { $0.hasPrefix("PASS ") }.count,
-                          out.filter { $0.hasPrefix("FAIL ") }.count, seconds))
+        let results = out.filter { $0.hasPrefix("PASS ") || $0.hasPrefix("FAIL ") || $0.hasPrefix("KNOWN ") }
+        let seconds = results.compactMap { $0.split(separator: " ").dropFirst(2).first.flatMap { Double($0.dropLast()) } }.reduce(0, +)
+        let known = results.filter { $0.hasPrefix("KNOWN ") }.compactMap { $0.split(separator: " ").dropFirst().first.map(String.init) }
+        out.append(String(format: "TIME seconds=%.2f", seconds))
+        out.append("\(results.count) checks: \(results.filter { $0.hasPrefix("PASS ") }.count) passed, "
+                   + "\(results.filter { $0.hasPrefix("FAIL ") }.count) failed, \(known.count) known"
+                   + (known.isEmpty ? "" : " (\(known.joined(separator: ", ")))"))
         out.append("END")
         write(out)
         say(out[out.count - 2])

@@ -2280,3 +2280,16 @@ bad. The median net of an honest run is +$27, +$70, +$78, and +$154. This replac
 run gives 14 passed and 1 failed (`determinism`).
 
 One limit stays: an honest run that stops selling and stays open keeps the money that it took.
+
+---
+
+## Known failures in verify mode
+
+AJ ruled on 2026-12-23 that the `determinism` failure is accepted and will not be fixed: the items of a unit that
+nobody bought can change, because the condition of a raw card has no seed.
+
+`VerifyRunner.knownFailures` holds that ruling. The check runs in full and prints its results. It reports `KNOWN`, it
+is not in the pass or fail count, and it does not fail the run. Only the drift lines are accepted (`VerifyLog.known`).
+A change of an engine draw, of a bought unit, or of a player-pack sale after a relaunch still gives `FAIL`. The last
+line of the results file is the summary, for example `15 checks: 14 passed, 0 failed, 1 known (determinism)`. This
+replaces each earlier line in this file that says that `determinism` is the one failed check.
