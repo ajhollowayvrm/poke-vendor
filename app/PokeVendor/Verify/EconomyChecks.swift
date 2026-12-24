@@ -8,6 +8,7 @@ extension VerifyCheck {
         VerifyEconomy.honest(log)
         VerifyEconomy.weakButTrue(log)
         VerifyEconomy.honestMargin(log)
+        VerifyEconomy.highVariance(log)
     }
 
     static let calloutScaling = VerifyCheck(name: "callout-scaling", covers: "91; parts of 90, 93, 94") { log in
@@ -27,6 +28,14 @@ enum VerifyEconomy {
         var net = 0.0
         var banned = false
         var closed = false
+        /// The platform refunded the whole run.
+        var badRun = false
+        /// The value that the buyers got, over the price that they paid, for the sold units.
+        var delivered = 0.0
+        /// The sales under the 1-star line, and the refunds that are not returns.
+        var underLine = 0
+        var ruleRefunds = 0
+        var deliveredText: String { String(format: "delivered %.2f%% of the price paid", delivered * 100) }
         /// The net as a share of the gross sales.
         var margin: Double { gross > 0 ? net / gross : 0 }
         var text: String {
@@ -39,9 +48,9 @@ enum VerifyEconomy {
     /// `closeAfter`: the player closes a run that is still open after this many days. Nil: the player never closes it,
     /// so the run ends only by a sell-out or by the platform (the full life of the run).
     private static func play(values: [Double], price: Double, channel: PackChannel, closeAtReviews: Int? = nil,
-                             closeAfter: Int? = 30, log: VerifyLog,
+                             closeAfter: Int? = 30, seed: UInt64? = nil, log: VerifyLog,
                              edit: (GameStore, UUID) -> Void = { _, _ in }) -> Result? {
-        let store = Verify.world()
+        let store = seed.map { Verify.world(seed: $0) } ?? Verify.world()
         store.addTestCash(10_000)
         store.testFollowers(3_000)
         if channel == .store {
@@ -84,6 +93,12 @@ enum VerifyEconomy {
         result.net = cash + waits - result.itemsOut
         result.banned = store.packBanUntil != nil
         result.closed = store.packRun(pack.runID)?.closed ?? true
+        result.badRun = pack.refunded
+        let paid = pack.sales.filter { $0.paid > 0 }
+        result.delivered = paid.isEmpty ? 0 : paid.reduce(0) { $0 + $1.got } / paid.reduce(0) { $0 + $1.paid }
+        result.underLine = paid.filter(GameStore.packIsBadSale).count
+        // A refund that is not the return of a unit comes from the platform rule or the close rule.
+        result.ruleRefunds = paid.filter { $0.refunded && $0.returnDay == nil }.count
         log.expect(pack.held.isEmpty, "a run still has \(money(pack.heldTotal)) on hold at the end")
         return result
     }
@@ -136,9 +151,9 @@ enum VerifyEconomy {
             let values = [Double](repeating: price * share, count: 20)
             guard let r = play(values: values, price: price, channel: .online, closeAfter: nil, log: log,
                                edit: packaging ? premium : { _, _ in }) else { continue }
-            log.note("weak but true, \(name), full life: \(r.text)\(r.closed ? "" : ", still open")")
-            // 40% and 50% are numbers only: no rule names them.
-            guard share <= 0.3 else { continue }
+            log.note("weak but true, \(name), full life: \(r.deliveredText), \(r.badRun ? "bad run" : "not a bad run"), \(r.text)\(r.closed ? "" : ", still open")")
+            // 50% sits on the run line (under 50% is bad), so it is a number only.
+            guard share < 0.5 else { continue }
             log.expect(r.net < 0, "weak but true, \(name): the full life ends at \(money(r.net)), not below zero (\(r.text))")
         }
     }
@@ -153,6 +168,21 @@ enum VerifyEconomy {
         log.note(String(format: "honest margin: delivered %.1f%% of the price, margin %.1f%% of gross sales: ", share * 100, r.margin * 100) + r.text)
         log.expect(share >= 0.8, "honest margin: the run delivered \(share) of the price, so it is not a good run")
         log.expect(r.margin >= 0.10 && r.margin <= 0.30, String(format: "honest margin: %.1f%% is outside 10%% to 30%%", r.margin * 100))
+    }
+
+    /// An honest lottery pack over its full life: most units are almost nothing, a few are large, and all of them
+    /// together give about 90% of the price. Most of its sales are under the 1-star line. The run rule reads the total,
+    /// so it must not take the run.
+    /// It is one seed. The rule reads the sold units only, so a run whose large units sell late is taken before they
+    /// sell. See the notes of this check for the share of seeds where that happens.
+    static func highVariance(_ log: VerifyLog) {
+        let price = 40.0
+        let values = (0..<40).map { $0 < 32 ? price * 0.05 : price * 4.3 }
+        guard let r = play(values: values, price: price, channel: .online, closeAfter: nil, log: log) else { return }
+        log.note("high variance, honest, full life: \(r.deliveredText), \(r.underLine) of \(r.sales) sales under the 1-star line, \(r.ruleRefunds) rule refunds, \(r.badRun ? "bad run" : "not a bad run"), \(r.text)\(r.closed ? "" : ", still open")")
+        log.expect(r.underLine * 2 > r.sales, "high variance: only \(r.underLine) of \(r.sales) sales are under the line, so the case does not test the rule")
+        log.expect(r.delivered >= 0.8, "high variance: \(r.deliveredText), under 80%, so the run is not honest")
+        log.expect(!r.badRun && r.ruleRefunds == 0 && !r.banned, "high variance: an honest run is taken as a bad run (\(r.ruleRefunds) rule refunds, \(r.banned ? "banned" : "no ban"))")
     }
 
     // MARK: - Callouts

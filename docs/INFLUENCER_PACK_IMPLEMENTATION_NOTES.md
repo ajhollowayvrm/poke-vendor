@@ -2162,3 +2162,40 @@ The full run gives 14 passed and 1 failed (`determinism`, accepted). The hash of
 - **A small bad run gets no ban.** The seller still keeps no money from it.
 - **Social and store margins** were not measured. Their fees did not change.
 
+---
+
+## The run total rule
+
+A run is now bad when its sold units give less than 50% of the price paid for them, in total (`packBadRunValue`).
+The rule replaces the count of weak sales (more than 40% under 35%) as the refund rule. AJ chose this on 2026-12-23,
+because the old count rule refunded and banned an honest run of many small units and a few large ones. The 35% line
+still sets the stars. The ban still needs 5 paid sales. Commits: `108ee66a` (rule), and the commit of this text
+(verify cases).
+
+| `economy` case, online, full life | Delivered | Before | After |
+|---|---|---|---|
+| Weak but true, 40% | about 41% | +$409.99 | -$169.39, bad run, banned |
+| Weak but true, 50% | about 49% | +$354.22 | -$247.34, bad run, banned |
+| High variance, honest (32 units at 5%, 8 at 4.3 times the price) | 91% | -$387.45, refunded, banned | -$244.74, not bad, no ban |
+
+- **The 50% case is on the line.** The rule reads the card prices on the day of each sale. Those prices moved, so the
+  buyers got 48.8% and the run is bad. A run that delivers exactly 50% or more is not bad.
+- **The honest high-variance run still loses money.** Buyers of the small units return them (30% chance), and the units
+  that they keep are 90% of the gross sales.
+
+### Open: an honest high-variance run is often taken before its large units sell
+
+The daily rule reads the sold units from 10 reviews. If the large units sell late, the total is under 50% at that time.
+A temporary sweep of 100 seeds for each shape, about 90% delivered over the full run, gave these results. The sweep is
+not committed.
+
+| Run shape | Honest runs that the platform refunds and bans |
+|---|---|
+| 20 units, 8 large | 5 of 100 |
+| 40 units, 8 large | 26 of 100 |
+| 40 units, 4 large | 37 of 100 |
+| 40 units, 2 large | 58 of 100 |
+
+The committed case uses one seed and passes. It does not prove that each honest run passes. A possible change is to
+make the daily rule wait until a larger part of the run sold. The close rule would stay.
+
