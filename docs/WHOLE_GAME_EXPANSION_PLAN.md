@@ -81,6 +81,7 @@ That list is not the full tuning surface. About 2,100 more constants are in `ext
 
 - Each new system reads its numbers through `Balance`, so section L can expose them.
 - Each phase adds its checks to `VerifyRunner.checks` in `Verify.swift`. A check reads the data that exists, and calls production code.
+- **Verify scope (decided 2026-12-23).** The per-phase checks in this plan are a deliberate, scoped exception to the odds-engine-only testing stance from the creator-economy build. They exist because pricing, grading, staff wages, rival invariants, and the economy are where a silent bug moves money or breaks state without crashing. The scope is closed: each phase builds exactly the checks its section names, no more. No phase adds general gameplay, UI, or scene-content tests, and no phase expands a check beyond its section's text. The cost is accepted: these checks will slow each phase relative to the creator-economy build.
 - AJ's saves are disposable. Add fields with simple defaults. Write no migration code.
 - Never read `data.y` inside a closure that changes `data.x`. Compute first, then write (the exclusivity rule).
 - A new navigation button is a `ZoomButton` or a `ZoomLink`. A new long list uses set sections.
@@ -101,6 +102,8 @@ A new `PricingDoctrine` value in `GameData` holds one factor for each pair of ca
 - Each channel group has its own factors: in person (store shelf and show table) and online.
 - Defaults are equal to today: singles 1.10, sealed 1.00, packs equal to sealed.
 
+**Editor shape.** The full doctrine is 40 factors (4 categories × 5 bands × 2 channel groups). The editor does not show all 40 at once. It opens collapsed on raw singles, in-person. Each other category, and the online channel group, is behind a disclosure group. The acceptance share from the Numbers table shows next to a factor only while its group is open.
+
 The price of an item follows this order. The first rule that applies wins.
 
 1. The showcase price.
@@ -118,7 +121,7 @@ The price of an item follows this order. The first rule that applies wins.
 
 **Reprice sweep.** A button on the listings view shows each standing listing where the new price differs by 3% or more. The player sees the count and the total change, then confirms. A sweep keeps `dayListed`. Thus a sweep is not a free relist.
 
-**Weekly sweep.** With a point-of-sale system and a clerk, the player can switch on a Monday sweep. See decision 3.
+**Weekly sweep.** With a point-of-sale system and a clerk, the player can switch on a Monday sweep. Decided (decision 3): the sweep is off by default. It is the only reprice with no confirm.
 
 ## What a sweep must never change
 
@@ -126,6 +129,7 @@ The price of an item follows this order. The first rule that applies wins.
 - A kept item (`isKept`).
 - An item with `inMysteryPool`, `inGiveaway`, `inGiveawayPile`, `onHold`, or a grading status.
 - A locked price.
+- A pre-listed card (section G).
 - An eBay auction, and a listing with an open Best Offer.
 - An item in a counter hold (`heldItemIDs`).
 
@@ -189,7 +193,7 @@ Wage base: $13 an hour, 4-hour shift. A runner never buys, sells, or prices.
 
 **Scene presence.** A staff member on duty gets a line in the End Day report about one real event of that day.
 
-**Social or hype role.** The plan defers it. See decision 5.
+**Social or hype role.** Deferred (decision 5). No phase builds it.
 
 ## Hard limits
 
@@ -246,7 +250,7 @@ One clerk at $15 for 8 hours costs $120 a day, which is about $3,400 for 28 days
 
 Example with $60,000 of stock and all current fixtures: $300 + $460 = about $760 for 28 days. With all new upgrades also, it is about $1,360.
 
-**Second location.** Out of scope. `CardStoreState` is one optional value. `data.cardStore` appears 276 times in the Model folder. A second store needs each of them to know which store it means. See decision 1.
+**Second location.** Out of scope. `CardStoreState` is one optional value. `data.cardStore` appears 276 times in the Model folder. A second store needs each of them to know which store it means. Decided (decision 1).
 
 ## Impact
 
@@ -402,26 +406,46 @@ The week is already full. The plan adds no new weekly event.
 After grades post, the player can:
 
 - See each grade, and the PSA bill with upcharges.
-- List the card as "ships on day N" on eBay. This needs a new path, because a card at a grader has a status.
+- List the card as "ships on day N" on eBay. See "Pre-listing a graded card" below.
 - Plan which show gets the slab.
 
-**Rush after submit.** Before grades post, the player can move an order to a faster tier of the same company. The cost is the fee difference plus 25% of the new fee. The new time left is the new tier days times the share of time left. A faster tier must have a value cap that covers each card.
+**Rush after submit.** Before grades post, the player can move an order to a faster tier of the same company. The cost is the fee difference plus 25% of the new fee. The new time left is the new tier days times the share of time left. A faster tier must have a value cap that covers each card. One exception (pre-listing rule 5): an order with a pre-listed card can also be rushed after grades post.
 
 **Deadline help.** Each order shows the next show and the next open Market Call that it can reach. Example: "Back day 41. The regional show is day 40."
 
 `gemScale`, batch quality, spread, and bias stay as they are.
 
+### Pre-listing a graded card
+
+A card at a grader keeps its existing grading status for the whole wait. Grades posting does **not** move the card into inventory. It sets two new fields on the card: the stored grade (already in this section's Save line) and `gradesReady = true`.
+
+A **pre-listing** is a separate record, not a normal listing. New type `PreListing`, held in `GameData.preListings`, one per card, with: `cardID`, channel (eBay only), price (from the online doctrine band factor, or the card's lock if one is set), `shipsOnDay` (= the order's return day at the moment the pre-listing is created), and `dayListed` (= the grades-post day).
+
+Rules:
+
+1. A pre-listing can be created only after grades post (`gradesReady = true`), only for eBay, and only one per card.
+2. The PSA bill and upcharges are already known at grades-post (section G shows them then), so the price is set with the full cost known. No pre-listing hides a bill.
+3. A pre-listing can be cancelled at any time before the return day, at no cost. Cancelling deletes the record and changes nothing on the card.
+4. A pre-listed card is a protected item for every other system: it is excluded from reprice sweeps (section A), resubmits, mystery pools, giveaways, holds, and show stock — the same protected list as section A, with pre-listed added to it.
+5. **Rush interaction.** A rush (this section) on a pre-listed card's order is allowed. The rush recomputes the return day, and the pre-listing's `shipsOnDay` follows it automatically in the same step. The price does not change. `dayListed` does not change, so a rush is never a free relist.
+6. **Sale before return.** If a pre-listing sells before the return day, the sale is pending: it completes on the return day, the card ships then, and no step may ship it early. Sale proceeds settle under the existing sale code at completion, not at the pre-list sale.
+7. **Return day.** On the return day the existing return path runs first (slab arrives, bill settles). A pending sale then completes; an unsold pre-listing converts to a normal eBay listing with its `dayListed` preserved.
+8. **Show planning is reservation only.** "Plan which show gets the slab" (this section) marks the card for a show. It creates no listing and does not interact with a pre-listing; a card with a pre-listing cannot also be show-planned, and the reverse.
+
+Files added to this section's Impact: new `Model/PreListing.swift`. `Verify/GradingChecks.swift` gains the pre-listing cases in the verify check below.
+
 ## Impact
 
-- **Save:** `GradingBill.gradesDay`, a stored grade on the card. No break.
+- **Save:** `GradingBill.gradesDay`, a stored grade and `gradesReady` on the card, `GameData.preListings`. No break.
 - **Reuses:** `gradeResult`, `psaUpcharge`, `gradingDays`, `useFastSlot`, `advanceCards`, the listing code.
-- **Files:** `GameStore.swift`, `Inventory.swift`, `GradingBills.swift`, `Resubmit.swift`, `SellGradeSheets.swift`, `GradeRevealStage.swift`, new `Verify/GradingChecks.swift`.
+- **Files:** `GameStore.swift`, `Inventory.swift`, `GradingBills.swift`, `Resubmit.swift`, `SellGradeSheets.swift`, `GradeRevealStage.swift`, new `Model/PreListing.swift`, new `Verify/GradingChecks.swift`.
 
 ## Verify check `grading-agency`
 
 - For each company and tier, submit cards and advance to return. Assert that each card rolls one grade only, and that the grade at return equals the grade at post.
 - Grade 10,000 test cards. Assert that the share of each grade matches a direct call of `gradeResult`, within 1 point.
 - Assert that a rush never gives fewer than 1 day, never costs less than zero, and never breaks a value cap.
+- **Pre-listing:** submit a card, advance to grades-post, create a pre-listing. Assert exactly one pre-listing exists for the card, its `shipsOnDay` equals the return day, and the card's status is still at-grader. Rush the order; assert `shipsOnDay` moved to the new return day, the price is unchanged, and `dayListed` is unchanged. Sell the pre-listing before return; assert the sale does not complete and no money moves before the return day, and that it completes on the return day. Cancel a second pre-listing; assert the record is gone and the card is unchanged. Assert a pre-listed card is untouched by a reprice sweep and cannot be resubmitted or show-planned.
 
 ---
 
@@ -445,8 +469,13 @@ Chapters open when the player signs a lease or reaches a first goal. The "made i
 | The rivalry | Beat a rival 3 times. Win 1 callout. See a rival retire | A rival-free table spot at regional shows |
 | Partners | 3 collabs. 1 co-branded pack. A favor for 3 creators | The collab wait drops from 21 days to 14 (`collabCooldownDays`) |
 | One year | 365 days. A holiday season with profit. No missed rent | A yearly summary screen, and a title |
+| The Collection (capstone) | Complete 3 theme binders. Display a completed binder in the Window Gallery for 28 days. Own PC cards with $10,000 or more of total market value | Hall of Fame: a Collection summary screen, the "Collector" title on the business card and the hub |
 
 A reward is capability or status. No chapter pays only cash.
+
+**Caps are pre-chapter caps.** Two rewards in this table override limits stated elsewhere, and that is intentional progression, not a contradiction: "Ten thousand week" raises the staff maximum from 4 (section B) to 5, and "Full binder" makes the Window Gallery (section C, $5,000) free. Everywhere a cap or a price is stated in sections B and C, it is the pre-chapter value. A later audit must not flag these two rewards as bugs.
+
+**The Collection** opens only after "Full binder" and "The grail" are both complete. It is the capstone of the chapter system and the game's collection endgame. Completing it does not end the run — no chapter ends the run — it marks the collection as a Hall of Fame collection, and play continues. The Window Gallery step requires section C's Window Gallery and section I's gallery display; if the gallery was earned free through "Full binder", that satisfies the purchase, and the 28 days count from the first day a completed binder is displayed.
 
 ## Impact
 
@@ -459,6 +488,7 @@ A reward is capability or status. No chapter pays only cash.
 - In a new world, assert that no step is done.
 - For each step, make the state with test tools, run End Day, and assert that the step completes.
 - Run End Day 3 more times, and assert that each reward pays one time only.
+- Test each of the three capstone steps. Assert that the capstone does not open before "Full binder" and "The grail" are complete. The reward-once assertion covers its reward.
 
 ---
 
@@ -470,14 +500,16 @@ A reward is capability or status. No chapter pays only cash.
 
 A theme is one rule over set data. Add these. The counts are unique number-and-variant prints in the set files, without product promos.
 
-| Theme | Rule | Slots, about |
-|---|---|---|
-| Amazing Rares | Rarity "Amazing Rare" | 9 |
-| Radiant | Rarity "Radiant Rare" | 15 |
-| LEGEND | Rarity "LEGEND" (two halves each) | 18 |
-| Prime | Rarity "Rare PRIME" | 26 |
-| LV.X | Rarity "Holo Rare LV.X" | 59 |
-| Eeveelutions | Eevee and its 8 evolutions, above Holo Rare | 110 |
+| Theme | Rule | Slots, about | Tier |
+|---|---|---|---|
+| Amazing Rares | Rarity "Amazing Rare" | 9 | Standard |
+| Radiant | Rarity "Radiant Rare" | 15 | Standard |
+| LEGEND | Rarity "LEGEND" (two halves each) | 18 | Standard |
+| Prime | Rarity "Rare PRIME" | 26 | Standard |
+| LV.X | Rarity "Holo Rare LV.X" | 59 | Standard |
+| Eeveelutions | Eevee and its 8 evolutions, above Holo Rare | 110 | Long |
+
+Tier is a balancing label, not a different system. A Standard theme is a binder project; the Long theme is a run-long project. Do not balance Eeveelutions against the 9-to-26-slot themes: its completion reward already scales because the existing binder reward is computed from binder value (this section, Yields), and its completion counts the same as any other theme for both "Full binder" and "The Collection". The tier exists so that pricing, gallery, and chapter work treats a 110-slot binder as long-horizon stock, and so no later pass "fixes" its size down to match the others.
 
 **Yields.** The current reward stays (reputation and followers by value). Add one of these:
 
@@ -528,6 +560,8 @@ Turn the named bumps into a list of `SeasonDef` rows: name, center week, half wi
 | Fall build-up | 37 to 42 | +5% (new) | 0 | 0 | 0 | League sign-ups |
 | Holiday rush | 43 to 52 | +15% | −5% (current) | +5% (current) | +20% (new) | Gifts, lines, scalpers |
 
+**Capacity note.** Holiday rush traffic is +20%, against about +5% in the current code. That is a capacity change, not only a demand change: it multiplies the number of store sale rolls per day in weeks 43 to 52. Phase 6 is not done on verify alone — it requires one manual playtest pass through a holiday season (weeks 43 to 52) checking that daily sales volume, staff wages against revenue, and End Day time stay sane at +20% traffic with a full store. Record the result in the Phase 6 commit message.
+
 **Spotlight week.** Two times each year, one set gets a "set anniversary". The news comes 7 days before. It makes a `sealedHype` market event for that set, and a reprint wave of some of its products. It uses `announcePrintChange` and the current event code. The game has a fixed real catalog, so it cannot release a new set.
 
 **Calendar.** A season start and a spotlight week get calendar rows. Market Calls read true prices, so they react with no change.
@@ -551,11 +585,12 @@ Turn the named bumps into a list of `SeasonDef` rows: name, center week, half wi
 ## K.1 Lent cards can come back damaged
 
 - **When:** at the return of an influencer loan (`.arriving` in `advanceCards`).
-- **Chance:** 2% + 6% × the volatility of the influencer. Volatility is 0.15 to 0.8, so the chance is 3% to 7%. Trust under 40 doubles it.
+- **Chance:** 1% + 3% × the volatility of the influencer. Volatility is 0.15 to 0.8, so the chance is **1.45% to 3.4%**. Trust under 40 doubles it (2.9% to 6.8%).
+  - Note: the earlier 2% + 6% rate (3% to 7%, doubled to 14%) makes damage routine at a weekly lending cadence. The game launches at half. A later increase is a balance change. A decrease after players have taken losses is not.
 - **Damage:** a raw card loses 1 point on corners and edges. A slab cracks its case only, with no value loss.
 - **Make-good:** the influencer writes to apologize. The player picks one: take cash (the value lost × 1.2), take a debt (a favor that they owe, value 2), or forgive (relationship +8).
 - **Save:** `FavorEntry` gets a direction. No break.
-- **Verify `loans`:** lend and return 2,000 times. Assert the damage rate is in range, condition never goes under 1, and each damage gives exactly one make-good.
+- **Verify `loans`:** lend and return 2,000 times at volatility 0.15 and at 0.8. Assert that the damage rate is within tolerance of 1.45% and 3.4%, and that trust under 40 roughly doubles it. Assert that condition never goes under 1, and each damage gives exactly one make-good.
 
 ## K.2 Co-branded packs
 
@@ -567,7 +602,7 @@ Turn the named bumps into a list of `SeasonDef` rows: name, center week, half wi
 
 ## K.3 Buyback offer
 
-The plan recommends that you defer it. See decision 8. If built: the player offers to buy back a pulled unit at 60% to 80% of its item value. It raises `packSeen` only, with a cap, and never raises `real` in `packAppeal`. The verify check must show that a junk run with buyback still loses money.
+Deferred (decision 8). No phase builds it. If AJ asks for it later: the player offers to buy back a pulled unit at 60% to 80% of its item value. It raises `packSeen` only, with a cap, and never raises `real` in `packAppeal`. The verify check must show that a junk run with buyback still loses money.
 
 ## K.4 Appearances and friendship status
 
@@ -585,6 +620,14 @@ The plan recommends that you defer it. See decision 8. If built: the player offe
 
 ## Design
 
+Phase 0 builds the `HouseRule` mechanism, the Settings screen, and **the Economy group only** (the 12 Economy rules in the table below). The Grading, Packs, and World groups are not built in Phase 0. Each later group is built in the phase that owns its system:
+
+- **Grading group:** built in Phase 2, with section G.
+- **World group:** built in Phase 6 (seasons and scenes), except "Rival arcs" and "Rival at your show", which are built in Phase 7 with section E.
+- **Packs group:** built in Phase 8, with section K.
+
+Reason: the mechanism converts `static let` constants to computed values backed by a synced snapshot, including derived constants. Building all four groups in Phase 0 puts that conversion under every later phase at once. Economy-only keeps the Phase 0 blast radius to the constants the Economy rules actually name. The end state after Phase 8 is identical: all four groups on one screen, in one `GameData.houseRules`.
+
 A new `HouseRule` enum lists each rule: key, group, label, default, range, and step. `GameData.houseRules` holds only the changed values.
 
 A rule replaces a `static let` with a computed value of the same name:
@@ -595,7 +638,7 @@ static var rent: Double { HouseRules.value(.rent) }
 
 Call sites do not change. The store syncs the values to a static snapshot, in the same way that `PriceCycle` syncs market data. A derived constant (for example `clerkWage`) must also become computed.
 
-The screen is in Settings. It has 4 groups. Each row shows the label, the value, a "default" mark, and a reset button. A "Reset all" button is at the bottom. A change applies from the next End Day.
+The screen is in Settings. After Phase 8 it has 4 groups. Each row shows the label, the value, a "default" mark, and a reset button. A "Reset all" button is at the bottom. A change applies from the next End Day.
 
 ## Rules and ranges
 
@@ -618,6 +661,8 @@ The screen is in Settings. It has 4 groups. Each row shows the label, the value,
 
 ### Grading
 
+Built in Phase 2.
+
 | Label | Constant | Default | Range | Why the bounds |
 |---|---|---|---|---|
 | Grading fees | new multiplier | 100% | 75% to 150% | Under 75%, grading bulk can pay more often than it must |
@@ -629,6 +674,8 @@ The real gem rates are not a rule.
 
 ### Packs
 
+Built in Phase 8.
+
 | Label | Constant | Default | Range | Why the bounds |
 |---|---|---|---|---|
 | Mystery shop buyback | `mysteryBuyback` | 85% | 50% to 90% | Near 100%, a pack costs almost nothing to open again |
@@ -638,6 +685,8 @@ The real gem rates are not a rule.
 | Lie exposure base | `packLieBase` | 2% | 1% to 10% | Zero makes a lie free |
 
 ### World
+
+Built in Phase 6, except "Rival arcs" and "Rival at your show", which are built in Phase 7.
 
 | Label | Constant | Default | Range | Why the bounds |
 |---|---|---|---|---|
@@ -669,6 +718,8 @@ The real gem rates are not a rule.
 
 ## Verify check `house-rules`
 
+The check is built in Phase 0 over the Economy cases. Each later phase that adds a rule group extends the same check with that group's cases in the same commit. At every phase, the check covers exactly the groups built so far — no group is checked before it is built, and no built group is left unchecked.
+
 - For each case of `HouseRule`: the default is inside its range, and the computed value with no override equals the default.
 - For each rule, set the minimum, then the maximum, and run 60 days of a busy world. Assert no crash, and finite cash.
 - Run `economy` at the worst values for the seller and for the buyer. Assert that a junk run still loses.
@@ -684,7 +735,7 @@ The real gem rates are not a rule.
 |---|---|---|
 | `GameStore.swift` (`GameData`, decoder, `endDay`, `advanceCards`) | Almost every phase adds a field or an End Day step | One phase in flight at a time. Add each step as a new function in its own file, and add one line to `endDay` |
 | `endDay` order | Money steps depend on order (rent, bank, grading bills) | Put new steps after `editionsEndDay`, unless the design names a place |
-| `Balance.swift` and `extension Balance` | House Rules change declarations | Phase 0 goes first |
+| `Balance.swift` and `extension Balance` | House Rules change declarations | Phase 0 goes first. Phase 0 converts only the Economy declarations; later groups convert their own declarations in their owning phases (see section L) |
 | `Shows.swift` (3,813 lines) | A, D, E, J touch it | Do A, then D, then E in order |
 | `DailyScenes.swift`, `CounterScenes.swift` | F, I, J add scenes | One phase (phase 6) owns scene weights and contexts |
 | `InfluencerAmbient.swift` | E and K touch it | E before K |
@@ -696,15 +747,15 @@ Each phase builds with 0 warnings and passes `tools/dev/verify.sh` before its co
 
 | Phase | Content | Depends on | Changed files, about | New files | New or extended checks |
 |---|---|---|---|---|---|
-| 0 | L: rule mechanism and screen. Update `docs/19-prototype-values.md` | None | 25 (declarations) | 3 | `house-rules` |
+| 0 | L: rule mechanism, Settings screen, and the Economy group only. Update `docs/19-prototype-values.md` | None | Fewer than 25 (Economy declarations only) | 3 | `house-rules` (Economy cases only at this phase) |
 | 1 | A: pricing doctrine | 0 | 8 | 3 | `pricing` |
-| 2 | G: grading decisions | 0 | 7 | 1 | `grading-agency` |
+| 2 | G: grading decisions, the grading pre-listing design, and the L Grading group | 0 | 7 | 2 | `grading-agency` |
 | 3 | D: customer styles and memory | 1 | 4 | 2 | `customers` |
 | 4 | B: staff growth and runner | 3 | 5 | 2 | `staff` |
 | 5 | C: space, themes, upgrades, costs | 0, 4 | 7 | 1 | `store-growth` |
-| 6 | J, F, and I.2: seasons, day header, scene contexts | 3, 4 | 9 | 1 | `seasons`, `rhythm`, `scenes` |
-| 7 | E: rival arcs | 3 | 5 | 1 | `rivals` |
-| 8 | K.1, K.2, K.4 | 7 | 7 | 1 | `loans`, `escrow`, `economy`, `ambient` |
+| 6 | J, F, and I.2: seasons, day header, scene contexts, and the L World group except the two rival rules. Plus one manual holiday-season playtest (section J) | 3, 4 | 9 | 1 | `seasons`, `rhythm`, `scenes` |
+| 7 | E: rival arcs, and the L World rules "Rival arcs" and "Rival at your show" | 3 | 5 | 1 | `rivals` |
+| 8 | K.1, K.2, K.4, and the L Packs group | 7 | 7 | 1 | `loans`, `escrow`, `economy`, `ambient` |
 | 9 | I.1: themes and yields | 5 | 4 | 0 | `catalog-lint` |
 | 10 | H: chapters | 4, 5, 7, 8, 9 | 3 | 3 | `chapters` |
 
@@ -730,75 +781,64 @@ A list that says yes to all is not a plan. The plan recommends these.
 
 # 2. Decisions for AJ
 
-1. **Second location: in or out?**
-   - **AJ decided (2026-12-23): Out.**
-   - Recommendation: out.
-   - Cost of out: growth ends at one flagship store.
-   - Cost of in: a store list in `GameData`, a change at about 276 lines, and two sets of staff and stock screens.
+All decisions were decided by AJ on 2026-12-23. No decision in this section is open.
 
-2. **Price bands: 5 bands for each category, or 3?**
-   - Recommendation: 5.
-   - Cost of 5: a larger editor (20 factors for each channel group).
-   - Cost of 3 (under $10, $10 to $100, over $100): slabs and chase cards share a factor.
+1. **Second location: OUT.**
+   - Cost accepted: growth ends at one flagship store.
+   - The cost of "in" (a store list in `GameData`, a change at about 276 lines, two sets of staff and stock screens) is not paid.
 
-3. **Can listings reprice without a confirm?**
-   - Recommendation: only the weekly sweep, with point-of-sale and a clerk, and off by default.
-   - Cost of yes: a sweep can sell a card before you see a price spike.
-   - Cost of no: one tap each week.
+2. **Price bands: 5 bands for each category.**
+   - Bands: under $5, $5 to $25, $25 to $100, $100 to $500, $500 and up.
+   - Cost accepted: a larger editor (20 factors for each channel group).
+   - Editor mitigation (adopted with this decision, see Part 2, Amendment A1): the doctrine editor is collapsed by default. It opens on raw singles, in-person. Every other category and channel group is behind a disclosure group.
 
-4. **How far do staff go?**
-   - Recommendation: the hard limits in section B.
-   - Cost of the limits: scenes and offers still wait for you.
-   - Cost of looser limits (staff accept offers over a floor): the game plays its best part for you.
+3. **Listings may reprice without a confirm only in one case: the weekly sweep.**
+   - The weekly sweep is the only no-confirm reprice. It requires the point-of-sale system and a clerk on duty, it runs on Monday, and it is **off by default**.
+   - Every other reprice goes through the manual sweep in section A: the player sees the count and the total change, then confirms.
+   - Cost accepted: a weekly sweep can sell a card before the player sees a price spike. The protected-items list in section A still applies in full to the weekly sweep — it never touches a protected or locked item.
 
-5. **Social or hype staff role?**
-   - Recommendation: defer.
-   - Cost of defer: fewer staff types.
-   - Cost of build: one more role, more balance work against marketing.
+4. **Staff go as far as the hard limits in section B, and no further.**
+   - Staff never haggle for the player, answer a counter scene or an event, accept an offer, set a price or a doctrine, buy a collection, send a grading order the player did not pack, rip a pack, post on the player's account, or do a collab.
+   - Cost accepted: scenes and offers still wait for the player.
 
-6. **A "mail day": grades post on Wednesday only?**
-   - Recommendation: no. Post at 70% of the tier days, on any day (section G).
-   - Cost of "no": Wednesday has no new pull.
-   - Cost of "yes": up to 6 more days on a fast tier, and the Express tiers lose value.
+5. **Social or hype staff role: DEFERRED.**
+   - It stays in the cut/defer table in section 1.3. It is not built in any phase in section 1.2.
+   - Cost accepted: fewer staff types. The runner is the only new role.
 
-7. **How mean can rivals be?**
-   - **AJ decided (2026-12-23): Use the limits in section E.**
-   - Recommendation: the limits in section E.
-   - Cost of mild: rivals stay background.
-   - Cost of harsh (rivals take consigned stock, or spread false reviews): losses that you cannot prevent feel unfair.
+6. **No "mail day." Grades do not post on Wednesday only.**
+   - Grades post at 70% of the tier days, on any day, as designed in section G.
+   - Cost accepted: Wednesday gets no new pull.
 
-8. **Buyback offer: build or defer?**
-   - Recommendation: defer.
-   - Cost of defer: the pack system has no "sell it back" feature for your own buyers.
-   - Cost of build: new cash reserve rules, and a new exploit check.
+7. **Rivals use the meanness limits in section E.**
+   - A rival never removes the player's items or money. At most 1 rival action against the player in 7 days. No rival action in the first 28 days. Every action has a counter.
+   - Harsher options (rivals taking consigned stock, spreading false reviews) are rejected.
 
-9. **Lent card damage: can a slab lose value?**
-   - Recommendation: no.
-   - Cost of no: lending slabs has no risk.
-   - Cost of yes: one bad week can cost thousands of dollars.
+8. **Buyback offer (K.3): DEFERRED.**
+   - It stays in the cut/defer table in section 1.3. It is not built in Phase 8 or any other phase.
+   - Cost accepted: the pack system has no "sell it back" feature for the player's own buyers.
 
-10. **House Rules: are ranges hard limits?**
-    - Recommendation: yes.
-    - Cost of hard limits: you cannot test an extreme value.
-    - Cost of free values: a value can break the economy, and verify does not cover it.
+9. **A lent slab cannot lose value.**
+   - Slab damage in section K.1 is case-only, with no value loss, as designed. Raw-card damage is unchanged.
+   - Cost accepted: lending slabs carries no value risk.
 
-11. **House Rules mid-run?**
-    - Recommendation: yes, from the next End Day. "Starting cash" applies to new runs only.
-    - Cost: goals can be easier for a tuned run. No screen marks this.
+10. **House Rules ranges are hard limits.**
+    - A rule's value cannot be set outside its range in section L. There is no free-value or developer override in the shipped screen.
+    - Cost accepted: an extreme value cannot be tested from the screen.
 
-12. **New operating costs: on by default?**
-    - **AJ decided (2026-12-23): Yes.**
-    - Recommendation: yes.
-    - Cost of yes: a large store earns about $760 to $1,360 less for 28 days.
-    - Cost of no: money still has no sink unless you switch it on.
+11. **House Rules apply mid-run, from the next End Day.**
+    - "Starting cash" is the one exception: it applies to new runs only.
+    - Cost accepted: goals can be easier in a tuned run, and no screen marks this.
 
-13. **Theme completion: does a theme card stay locked?**
-    - Recommendation: yes, as today.
-    - Cost: completed binders hold cash value out of play.
+12. **New operating costs (section C) are on by default.**
+    - Stock insurance and fixture upkeep are on in a new run with no opt-out step.
+    - Cost accepted: a large store earns about $760 to $1,360 less per 28 days.
 
-14. **Order of phases 1 and 2.**
-    - Recommendation: pricing first.
-    - Cost: grading decisions wait one phase.
+13. **A completed theme binder's cards stay locked.**
+    - As today. A completed theme holds its cards out of play.
+    - Cost accepted: completed binders hold cash value out of play.
+
+14. **Phase order: Pricing (Phase 1) before Grading (Phase 2).**
+    - As ordered in section 1.2. Grading decisions wait one phase.
 
 ---
 
