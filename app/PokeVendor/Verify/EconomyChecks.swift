@@ -226,6 +226,7 @@ enum VerifyEconomy {
                 log.note(String(format: "%@: units published at %.1f%% of the price", label, published / Double(max(1, runs)) * 100))
                 log.note("\(label): \(badSeeds.count) of \(runs) bad runs, \(banned) banned, \(stalled) still open, median net \(money(median))")
                 if honest {
+                    log.expect(median > 0, "\(label): the median honest run ends at \(money(median)), not above zero")
                     log.expect(badSeeds.isEmpty && banned == 0, "\(label): \(badSeeds.count) of \(runs) honest runs are bad runs, first seeds \(badSeeds.prefix(5).map(String.init).joined(separator: " "))")
                 } else {
                     // A run that stays under half sold is not read, so the count is of the runs that got there.
