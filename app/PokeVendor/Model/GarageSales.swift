@@ -31,6 +31,10 @@ struct PostedSale: Codable, Identifiable, Hashable {
     var hint = ""
     /// The days the player went.
     var visited: [Int] = []
+    /// A rival who plans to buy the sale out, the hour they come, and whether the race is over (Model/RivalArcs.swift).
+    var rivalID: UUID?
+    var rivalHour: Double?
+    var raceDone: Bool?
 
     var endDay: Int { startDay + days - 1 }
     var name: String { "\(kind.label) · \(address)" }
@@ -162,7 +166,8 @@ extension GameStore {
         let priceFactor = sale.kind == .estate ? Balance.estatePriceFactor[dayIndex] : 1
         var count = Int((Double(Int.random(in: Balance.lotCards)) * sale.quality * arrival * dayFactor).rounded())
         if Double.random(in: 0..<1) < Balance.garageBustChance { count = 0 }
-        let items = count > 0 ? VendorFloor.lot(kind: sale.kind.vendorKind, count: count, priceFactor: priceFactor) : []
+        var items = count > 0 ? VendorFloor.lot(kind: sale.kind.vendorKind, count: count, priceFactor: priceFactor) : []
+        let raceLine = rivalAtSale(sale.id, items: &items)
         var vendor = Vendor(name: sale.kind == .garage ? "The folding table" : "The card room", kind: sale.kind.vendorKind, items: items)
         vendor.visited = items.isEmpty
         let dayText = sale.kind == .estate ? " · day \(dayIndex + 1) of 3 · \(Int(priceFactor * 100))% prices" : ""
@@ -177,6 +182,7 @@ extension GameStore {
         if let line = weather.line { log(line) }
         let session = ShowSession(venue: venue, store: self, vendors: [vendor], regulars: [])
         if items.isEmpty { session.note = "Someone cleaned it out before you got here." }
+        if let raceLine { session.note = raceLine }
         save()
         return session
     }

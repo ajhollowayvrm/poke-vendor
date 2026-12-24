@@ -317,6 +317,7 @@ extension GameStore {
         }
         if show.booked, data.shows[i].rivalID == nil, let rival = pickShowRival() {
             data.shows[i].rivalID = rival.id
+            noteRivalAct(rival.id, .showTable)
             rememberRival(rival.id, .rivalUndercutAtShow, note: "\(rival.name) took a table near yours at \(show.name)", byPlayer: false)
         }
         save()
@@ -1132,7 +1133,10 @@ final class ShowSession {
         }
     }
     /// Minutes since the doors opened.
-    private(set) var minute: Double
+    private(set) var minute: Double {
+        // The rival of a card race buys at the vendor tables (Model/RivalArcs.swift).
+        didSet { if minute != oldValue { runCardRace() } }
+    }
     /// The minute when the player arrived.
     let startMinute: Double
     let closeMinute: Double
@@ -1176,7 +1180,7 @@ final class ShowSession {
     private(set) var visitor: Visitor?
     /// Someone who stops the player on the floor.
     private(set) var approach: Visitor?
-    private(set) var vendors: [Vendor] = []
+    var vendors: [Vendor] = []
     private(set) var openVendorID: UUID?
     /// The mystery pack that is being opened, while its reveal shows.
     var reveal: MysteryReveal?
@@ -1255,8 +1259,9 @@ final class ShowSession {
         if let id = show.rivalID, let rival = store.rival(id) {
             // The cheap tests come first: `isInPrint` and `isHot` read the market, and the catalog is large.
             let pool = SetLibrary.catalog.filter { $0.msrp != nil && !$0.isStoreExclusive && Balance.bigStoreKinds.contains($0.kind) && $0.isInPrint && $0.isHot() }
-            let items = pool.shuffled().prefix(Int.random(in: Balance.rivalTableItems)).map {
-                VendorItem(goods: .sealed($0), price: Money.dealRound(Quotes.dealerPrice(Quotes.dealerQuote(of: $0), dealer: id.uuidString, id: $0.id) * Balance.rivalTablePrice),
+            let terms = Balance.rivalTable(stature: store.stature(of: rival))
+            let items = pool.shuffled().prefix(Int.random(in: terms.items)).map {
+                VendorItem(goods: .sealed($0), price: Money.dealRound(Quotes.dealerPrice(Quotes.dealerQuote(of: $0), dealer: id.uuidString, id: $0.id) * (1 - terms.undercut)),
                            market: $0.market)
             }
             var table = Vendor(name: "\(rival.name) (rival)", kind: .sealedDealer, items: Array(items))
@@ -2086,7 +2091,7 @@ final class ShowSession {
         if type == .vintageFan { line = "I've been hunting for one of these. " + line }
         if type == .player { line = "It's for my deck. " + line }
         if let rival, !item.pc, rivalItems.contains(item.id) {
-            let theirs = Money.dealRound(asking(item) * (1 - Balance.rivalUndercut))
+            let theirs = Money.dealRound(asking(item) * (1 - Balance.rivalTable(stature: store.stature(of: rival)).undercut))
             if top > theirs {
                 top = theirs
                 line = "\(rival.name) has this two tables down for \(money(theirs)). " + line
@@ -3299,6 +3304,7 @@ final class ShowSession {
         buyGoods(item.goods, price: item.price, from: vendor.name, fake: item.fake, looksOff: item.looksOff,
                  contentsKey: item.id.uuidString, caseUnits: item.caseUnits)
         moveCash(vendor.id, item.price)
+        raceCardBought(item)
         // An item from a rival's table goes on the watch list. A fake that comes out later is a receipt against the rival.
         if let rivalID = vendor.rivalID, case .sealed = item.goods, let bought = justBought {
             store.data.retail.rivalBuys[bought.id.uuidString] = rivalID

@@ -112,6 +112,8 @@ struct AmbientEvent {
     let ids: [String]
     /// The inbox item of the event. Nil: the event has no inbox item.
     var note: AmbientNote?
+    /// The news shows it with no influencer that the player knows: a rival event (Model/RivalArcs.swift).
+    var always = false
 }
 
 enum PostResult { case hit, normal, miss }
@@ -705,7 +707,7 @@ extension GameStore {
         let today = data.day
         // A stable sort by priority: events of one kind keep their order.
         let sorted = events.enumerated().sorted { ($0.element.kind.rawValue, $0.offset) < ($1.element.kind.rawValue, $1.offset) }.map(\.element)
-        let seen = sorted.filter { $0.ids.contains(where: inNews) }
+        let seen = sorted.filter { $0.always || $0.ids.contains(where: inNews) }
         for event in seen.prefix(Balance.ambientNewsADay) {
             data.creator.world.news.append(WorldNews(day: today, text: event.text, influencerIDs: event.ids))
         }

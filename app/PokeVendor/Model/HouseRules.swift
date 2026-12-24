@@ -10,7 +10,7 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
     // Grading
     case gradingFees, gradingTime, blackLabel, rushPremium
     // World
-    case marketNews, fakeCards, showTheft, carBreakIns, homeDamage, drama, audits
+    case marketNews, fakeCards, showTheft, carBreakIns, homeDamage, drama, rivalAtShow, rivalArcs, audits
 
     enum Group: String, CaseIterable, Identifiable {
         case economy = "Economy", grading = "Grading", world = "World"
@@ -19,14 +19,14 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
     }
 
     /// How the screen writes a value.
-    enum Format { case money, percent }
+    enum Format { case money, percent, toggle }
 
     var id: String { rawValue }
 
     var group: Group {
         switch self {
         case .gradingFees, .gradingTime, .blackLabel, .rushPremium: .grading
-        case .marketNews, .fakeCards, .showTheft, .carBreakIns, .homeDamage, .drama, .audits: .world
+        case .marketNews, .fakeCards, .showTheft, .carBreakIns, .homeDamage, .drama, .rivalAtShow, .rivalArcs, .audits: .world
         default: .economy
         }
     }
@@ -55,6 +55,8 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
         case .carBreakIns: "Car break-ins"
         case .homeDamage: "Home damage"
         case .drama: "Influencer drama"
+        case .rivalAtShow: "Rival at your show"
+        case .rivalArcs: "Rival arcs"
         case .audits: "Audits"
         }
     }
@@ -65,7 +67,8 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
         case .startingCash: 500
         case .homeRent: 1_400
         case .rentRise: 0.05
-        case .jobPay, .livingCosts, .priceTolerance, .storeRent, .staffWages, .storeCosts, .gradingFees, .gradingTime, .fakeCards: 1
+        case .jobPay, .livingCosts, .priceTolerance, .storeRent, .staffWages, .storeCosts, .gradingFees, .gradingTime, .fakeCards, .rivalArcs: 1
+        case .rivalAtShow: 0.25
         case .blackLabel: 0.043
         case .rushPremium: 0.25
         case .marketNews: 0.06
@@ -102,6 +105,8 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
         case .homeDamage: 0...0.03
         case .drama: 0...0.012
         case .audits: 0...0.10
+        case .rivalAtShow: 0...0.60
+        case .rivalArcs: 0...1
         }
     }
 
@@ -109,7 +114,8 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
         switch self {
         case .startingCash: 100
         case .homeRent: 50
-        case .jobPay, .livingCosts, .storeRent, .staffWages, .storeCosts, .gradingFees, .gradingTime, .rushPremium, .fakeCards: 0.05
+        case .jobPay, .livingCosts, .storeRent, .staffWages, .storeCosts, .gradingFees, .gradingTime, .rushPremium, .fakeCards, .rivalAtShow: 0.05
+        case .rivalArcs: 1
         case .blackLabel: 0.001
         case .rentRise, .priceTolerance, .incomeTax, .salesTax, .marketNews, .showTheft, .audits: 0.01
         case .lostPackages, .carBreakIns: 0.005
@@ -117,11 +123,12 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
         }
     }
 
-    var format: Format { self == .startingCash || self == .homeRent ? .money : .percent }
+    var format: Format { self == .rivalArcs ? .toggle : self == .startingCash || self == .homeRent ? .money : .percent }
 
     func text(_ value: Double) -> String {
         switch format {
         case .money: return money(value)
+        case .toggle: return value >= 0.5 ? "On" : "Off"
         case .percent:
             let p = (value * 1_000).rounded() / 10
             return p == p.rounded() ? "\(Int(p))%" : String(format: "%.1f%%", p)

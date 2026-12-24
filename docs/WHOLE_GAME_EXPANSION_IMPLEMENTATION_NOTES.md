@@ -96,3 +96,18 @@ changes a number, a formula, a limit, or a decided item. The commit of a phase a
 - **A tournament rush scene comes on Friday only.** The other scenes keep a weight above 0 on each day.
 - **40 variants and 10 new kinds:** 8 variants and 2 kinds for each of the 5 contexts. A variant whose scene has a clue in its
   usual line keeps that line, so the right answer stays readable.
+
+## Phase 7 (section E, and the rules "Rival arcs" and "Rival at your show")
+
+- **The limits cover the old rival actions too.** The plan says "at most 1 rival action against the player in 7 days" and
+  "a rival never acts in the first 28 days". Before this phase, a rival could take a table at the player's show, take a unit
+  off the vendor's cart, and post a callout at any time. These three now use the same limit as the two races. The limits
+  hold also with "Rival arcs" off. A callout that the player starts with no proof is not a rival action.
+- **One win and one loss count for the stature in a week.** The shelves and the camp lines give many meetings in a week. With
+  each one at 0.05, a rival would retire in two weeks.
+- **The price at a rival's table follows the undercut** (97%, 95%, or 92% of the dealer price), because the plan gives one
+  number for both.
+- **The rival events wait for the news of the creators.** `rivalsEndDay` runs before `influencersEndDay`, and `publishAmbient`
+  has caps for the day. So `influencersEndDay` publishes both lists in one call, and the caps hold.
+- **A buyout race comes with 35% of the posted sales** that the limits allow. The rival comes 30 to 90 minutes after the
+  doors open. The plan gives no number for these two.

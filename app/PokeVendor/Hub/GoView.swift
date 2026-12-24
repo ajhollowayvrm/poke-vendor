@@ -266,7 +266,7 @@ extension GameStore {
     var fleaTodayTitle: String { "Flea market this morning" }
 
     func saleTodayDetail(_ sale: PostedSale, tag: String = "") -> String {
-        "\(sale.hoursText)\(tag) ·\u{00A0}\(formatHours(saleHours(sale))) there ·\u{00A0}early gets the best"
+        "\(sale.hoursText)\(tag) ·\u{00A0}\(formatHours(saleHours(sale))) there ·\u{00A0}\(rivalText(sale) ?? "early gets the best")"
     }
 
     func restockTodayDetail(tag: String = "") -> String {

@@ -60,12 +60,16 @@ private struct HouseRuleRow: View {
                     }
                 }
             }
+            if rule.format == .toggle {
+                Toggle(rule.label, isOn: Binding(get: { value >= 0.5 }, set: { store.setHouseRule(rule, $0 ? 1 : 0) })).labelsHidden()
+            } else {
             Slider(value: Binding(get: { value }, set: { drag = rule.legal($0) }), in: rule.range, step: rule.step) {
                 Text(rule.label)
             } onEditingChanged: { editing in
                 guard !editing, let final = drag else { return }
                 store.setHouseRule(rule, final)
                 drag = nil
+            }
             }
             Text("\(rule.text(rule.range.lowerBound)) to \(rule.text(rule.range.upperBound)) ·\u{00A0}default \(rule.text(rule.standard))")
                 .font(.caption).foregroundStyle(Theme.muted)

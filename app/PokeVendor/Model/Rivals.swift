@@ -46,6 +46,14 @@ struct Rival: Codable, Identifiable, Hashable {
     /// The usual chains of the flipper.
     var homeStores: [LocalStore] = []
     var lastSeenDay = -1
+    /// 0 to 1: how big the rival is in the scene (Model/RivalArcs.swift).
+    var stature = Balance.rivalStatureStart
+    /// The career. Nil: the usual one (`.peak`).
+    var phase: CareerPhase?
+    var retiredDay: Int?
+    /// The meetings of this week that the rival won and lost.
+    var weekWins: Int?
+    var weekLosses: Int?
 
     /// The meetings where the player acted against the rival.
     var grudges: [RivalMemory] { memory.filter(\.byPlayer) }
@@ -65,6 +73,11 @@ extension Rival {
         memory = try c.decodeIfPresent([RivalMemory].self, forKey: .memory) ?? []
         homeStores = try c.decodeIfPresent([LocalStore].self, forKey: .homeStores) ?? []
         lastSeenDay = try c.decodeIfPresent(Int.self, forKey: .lastSeenDay) ?? -1
+        stature = try c.decodeIfPresent(Double.self, forKey: .stature) ?? Balance.rivalStatureStart
+        phase = try c.decodeIfPresent(CareerPhase.self, forKey: .phase)
+        retiredDay = try c.decodeIfPresent(Int.self, forKey: .retiredDay)
+        weekWins = try c.decodeIfPresent(Int.self, forKey: .weekWins)
+        weekLosses = try c.decodeIfPresent(Int.self, forKey: .weekLosses)
     }
 }
 
@@ -89,13 +102,9 @@ extension Balance {
     static let rivalCampChance = 0.5
     /// A hostile rival flipper can take a table near the player at a booked show.
     static let rivalShowMinHostility = 0.35
-    static let rivalShowBase = 0.25
+    static var rivalShowBase: Double { HouseRules.value(.rivalAtShow) }
     static let rivalShowSlope = 0.3
-    /// A buyer pays at most this share less than the player asks for sealed that the rival also lists.
-    static let rivalUndercut = 0.05
-    /// The rival's table at a show: the number of products and the price as a share of market.
-    static let rivalTableItems = 3...5
-    static let rivalTablePrice = 0.95
+    // The table of a rival at a show, and the undercut: `Balance.rivalTable` (Model/RivalArcs.swift).
     /// A sealed item from a rival's table stays on the watch list for this many days.
     static let rivalBuyKeepDays = 120
 }
@@ -135,7 +144,7 @@ extension GameStore {
 
     /// The rival flipper who works this store. The same store gives the same rival.
     func rivalAt(_ store: LocalStore) -> Rival? {
-        let here = data.rivals.filter { $0.kind == .flipper && $0.homeStores.contains(store) }
+        let here = activeRivals.filter { $0.homeStores.contains(store) }
         guard !here.isEmpty else { return nil }
         return here[Int(PriceCycle.unit("rival-" + store.rawValue) * Double(here.count)) % here.count]
     }
@@ -150,6 +159,12 @@ extension GameStore {
         r.hostility = min(1, max(0, r.hostility + delta))
         r.lastSeenDay = today
         data.rivals[i] = r
+        // A win or a loss for the stature (Model/RivalArcs.swift). A callout has its own step.
+        switch kind {
+        case .playerTookShelf, .playerBeatInLine: scoreRival(id, won: false)
+        case .rivalTookShelf, .rivalUndercutAtShow: scoreRival(id, won: true)
+        default: break
+        }
     }
 
     /// Part C: a callout between the player and a rival changes the rival's hostility (integration 1.3).
@@ -163,6 +178,7 @@ extension GameStore {
         var r = data.rivals[i]
         r.credibility = min(1, max(Balance.rivalCredFloor, r.credibility + delta))
         data.rivals[i] = r
+        if delta < 0 { rivalLostCallout(id) }
     }
 
     /// A shelf receipt against a rival (D-10): `rivalReceiptChance` on each "rival took the stock" line. Part C's
@@ -187,6 +203,7 @@ extension GameStore {
         }
         data.rivals = rivals
         lines += rivalTableReceipts()
+        rivalArcsEndDay()
         return lines
     }
 
@@ -224,7 +241,8 @@ extension GameStore {
 
     /// A hostile rival flipper may follow the player to a booked show.
     func pickShowRival() -> Rival? {
-        let candidates = data.rivals.filter { $0.kind == .flipper && $0.hostility >= Balance.rivalShowMinHostility }
+        guard rivalMayAct() else { return nil }
+        let candidates = activeRivals.filter { $0.hostility >= Balance.rivalShowMinHostility }
         guard let r = candidates.max(by: { $0.hostility < $1.hostility }),
               Double.random(in: 0..<1) < Balance.rivalShowBase + Balance.rivalShowSlope * r.hostility else { return nil }
         return r

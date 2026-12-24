@@ -72,6 +72,7 @@ enum VerifyRules {
             ("blackLabelChance", Balance.blackLabelChance, 0.043), ("rushPremium", Balance.rushPremium, 0.25),
             ("marketEventChance", Balance.marketEventChance, 0.06), ("showTheftChance", Balance.showTheftChance, 0.05),
             ("carBreakInChance", Balance.carBreakInChance, 0.015), ("homeDamageChance", Balance.homeDamageChance, 0.008),
+            ("rivalShowBase", Balance.rivalShowBase, 0.25), ("rivalArcsOn", Balance.rivalArcsOn ? 1 : 0, 1),
             ("ambientEventChance", Balance.ambientEventChance, 0.004), ("auditBaseChance", Balance.auditBaseChance, 0.01),
             ("fake rate", Counterfeit.rate(source: .ebay, sealed: false, slug: nil, market: 10, msrp: nil), 0.08),
         ]
@@ -108,6 +109,7 @@ enum VerifyRules {
     /// A world with money, a job, a store with stock and a clerk, and online listings.
     static func busy() -> GameStore {
         let store = VerifyLoop.busyWorld(seed: 0xA11CE)
+        store.seedRivals()
         store.addTestCash(200_000)
         store.testOpenCardStore()
         store.data.businessCash = 50_000

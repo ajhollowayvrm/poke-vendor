@@ -579,13 +579,14 @@ extension GameStore {
         var retail = data.retail
         retail.seenSlot[key] = slot.weekday
         var taken: (rival: Rival, product: String)?
-        if let rival = rivalAt(store), rival.hostility >= Balance.rivalAisleHostility,
+        if let rival = rivalAt(store), rival.hostility >= Balance.rivalAisleHostility, rivalMayAct(),
            let item = Market.batch(store, vendorDay: today, seed: data.marketSeed).first(where: \.hot) {
             retail.rivalTaken[item.id, default: BatchBuy(vendorDay: today, count: 0)].count += 1
             taken = (rival, item.product.name)
         }
         data.retail = retail
         if let taken {
+            noteRivalAct(taken.rival.id, .aisle)
             rememberRival(taken.rival.id, .rivalTookShelf, note: "\(taken.rival.name) grabbed a \(taken.product) off the vendor's cart",
                           byPlayer: false)
         }

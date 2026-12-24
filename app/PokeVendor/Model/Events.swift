@@ -10,7 +10,7 @@ extension GameStore {
         for sale in visibleSales where sale.covers(day) {
             let dayText = sale.kind == .estate ? " · day \(sale.dayIndex(day) + 1) of 3 · \(Int(Balance.estatePriceFactor[sale.dayIndex(day)] * 100))% prices" : ""
             out.append(CalendarEntry(kind: .sale, title: sale.name,
-                                     detail: "\(sale.hoursText) · \(formatHours(saleHours(sale)))\(sale.far ? " · far" : "")\(dayText)\(sale.visited.contains(day) ? " · been" : "")",
+                                     detail: "\(sale.hoursText) · \(formatHours(saleHours(sale)))\(sale.far ? " · far" : "")\(dayText)\(sale.visited.contains(day) ? " · been" : "")\(rivalText(sale).map { " · " + $0 } ?? "")",
                                      eventID: sale.id))
         }
         out += restockEntries(day: day)

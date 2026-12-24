@@ -258,6 +258,8 @@ struct GameData: Codable {
     var packedBox: PackedGradingBox?
     /// The set anniversaries (Model/Seasons.swift).
     var spotlights: [Spotlight] = []
+    /// The actions, the races, and the ends of the rivals (Model/RivalArcs.swift).
+    var rivalLog = RivalLog()
 }
 
 /// A save from an older build can miss newer fields. Each missing field takes its default, so an update never wipes a run.
@@ -421,6 +423,7 @@ extension GameData {
         returning = v(.returning, returning)
         packedBox = v(.packedBox, packedBox)
         spotlights = v(.spotlights, spotlights)
+        rivalLog = v(.rivalLog, rivalLog)
     }
 }
 
@@ -491,6 +494,8 @@ final class GameStore {
     /// The gas price by day (Model/Travel.swift). The seeded walk is the same each time, so the cache never goes stale
     /// for a run. A new run clears it.
     @ObservationIgnored var gasPriceCache: [Int: Double] = [:]
+    /// The rival news of tonight, until `influencersEndDay` publishes it (Model/RivalArcs.swift). Never saved.
+    @ObservationIgnored var rivalEvents: [AmbientEvent] = []
     /// The trip now carries table gear, so only a car or a rideshare can take it (docs/61-getting-around.md). A show, a
     /// meet, or the flea market sets it while the player goes there with a table.
     @ObservationIgnored var haulTrip = false

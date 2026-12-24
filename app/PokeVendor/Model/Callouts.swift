@@ -662,6 +662,8 @@ extension GameStore {
         data.callouts.open.append(c)
         if case .rival(.rival(let id)) = accuser {
             rememberRival(id, .rivalCalledOut, note: text, byPlayer: false)
+            // A callout that the player started with no proof is not an action of the rival.
+            if rivalMayAct() { noteRivalAct(id, .callout) }
         }
         log(text)
         return "Callout: \(text) Heat \(Int(start))."
@@ -741,7 +743,8 @@ extension GameStore {
 
     /// Every rival that can post: the named rivals, and the two game shops after a lease.
     func rivalPool() -> [RivalView] {
-        var out = data.rivals.map { r in
+        // A named rival posts only inside the limits (Model/RivalArcs.swift).
+        var out = (rivalMayAct() ? activeRivals : []).map { r in
             RivalView(key: .rival(r.id), hostility: r.hostility, credibility: r.credibility)
         }
         if data.cardStore != nil {
@@ -833,7 +836,7 @@ extension GameStore {
     func openCallout(from a: HiddenAct) -> String? {
         // A lie on a pack listing: an influencer who sees it starts a rumor first (Model/InfluencerCallouts.swift).
         if let line = packLieRumor(a) { return line }
-        let rivals = data.rivals
+        let rivals = rivalMayAct() ? activeRivals : []
         let accuser: CalloutAccuser
         if let r = rivals.randomElement(), Double.random(in: 0..<1) < Balance.rivalBreaksStory {
             accuser = .rival(.rival(r.id))

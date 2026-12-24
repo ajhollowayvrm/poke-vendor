@@ -1407,3 +1407,5 @@ Starting cash applies to a new run only.
 | Home damage | 0.8% | 0% to 3% |
 | Influencer drama | 0.4% | 0% to 1.2% |
 | Audits | 1% | 0% to 10% |
+| Rival at your show | 25% | 0% to 60% |
+| Rival arcs | On | On or off |
