@@ -30,7 +30,7 @@ Each file keeps its constants in its own `extension Balance`.
 
 ## The save
 
-`GameData.currentSchema` is 3. The game reads the header of the save first. If the version is different, or the save
+`GameData.currentSchema` is 4. The game reads the header of the save first. If the version is different, or the save
 does not decode, the game deletes the save, starts a new run, and shows the notice "New game". The game has no
 migration code and makes no backup.
 

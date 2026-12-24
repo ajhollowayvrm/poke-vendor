@@ -4,7 +4,7 @@ import Observation
 struct GameData: Codable {
     /// The save schema of this build. A save with another version, or with none, is deleted at launch and a new run
     /// starts (`GameStore.init`). Raise it when a saved type changes in a way that an old save cannot decode.
-    static let currentSchema = 3
+    static let currentSchema = 4
     var schemaVersion = GameData.currentSchema
     /// Influencers, collabs, auras, pack runs, pack orders, and player packs (Model/CreatorEconomy.swift).
     var creator = CreatorEconomy()
