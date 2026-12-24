@@ -448,6 +448,7 @@ extension GameStore {
             // The act retires when the order ships, even when it is already out.
             if let act = order.lateActID { retireHiddenAct(act, force: true) }
             if let id = order.buyerContactID { addPoints(id, Balance.ripShipShipPoints) }
+            packBusinessCard(buyer: order.buyer, contactID: order.buyerContactID)
             if order.price >= Balance.fairDealMinPrice { addReputation(Balance.onlineSaleReputation) }
         }
         log("Shipped \(open.count) Rip & Ship order\(open.count == 1 ? "" : "s").")

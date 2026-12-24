@@ -163,6 +163,8 @@ Each delivery is a drive on the map.
 - **Effects:** with cards in hand at a show, a meet, or the flea market, a buyer who bought keeps the player's
   contact more often (a contact chance × 1.25, `Model/Relationships.swift`). Repeat buyers message more
   (`Model/Messages.swift`). Cards run out (1 for each buyer who gets one).
+- **Online orders** (AJ, 2026-12-23): each shipped order (listing sale, message sale, stream sale, Rip & Ship) takes
+  one card. The buyer becomes a contact at a 5% chance. There is no rush price for a card.
 - **The name shows** on the hub header, receipts, the store name default at the lease, and social posts.
 - **Supplies:** business cards are a supply item (`Model/Supplies.swift`).
 - **Tests:** the card use, the contact chance, and the lease default name.

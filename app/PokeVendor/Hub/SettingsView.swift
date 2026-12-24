@@ -57,7 +57,7 @@ struct SettingsView: View {
             } header: {
                 Text("Your business")
             } footer: {
-                Text("The name shows on the hub, your social account, and the store sign when you lease. The first name is free. A rename costs \(money(Balance.businessRenameFee)). Business cards cost \(money(SupplyItem.businessCard.packPrice)) for \(SupplyItem.businessCard.packSize). A buyer at your table takes one and keeps in touch more often.")
+                Text("The name shows on the hub, your social account, and the store sign when you lease. The first name is free. A rename costs \(money(Balance.businessRenameFee)). Business cards cost \(money(SupplyItem.businessCard.packPrice)) for \(SupplyItem.businessCard.packSize). Buyers at your table and shipped orders get one, and they keep in touch more often.")
             }
             .listRowBackground(Theme.surface)
             Section("Your game") {

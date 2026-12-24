@@ -64,7 +64,7 @@ enum SupplyItem: String, Codable, CaseIterable, Hashable {
         case .largeBox: "A box with bubble wrap for a shipped Elite Trainer Box, a collection box, or a sealed case. With none in hand, the item ships in a mailer, and more buyers send it back with crushed corners."
         case .priceSticker: "A price on each item at a show table. With one for each item, buyers open closer to your price. Without enough, the table has no stickers."
         case .countBox: "Sorts a bulk group into boxes of 800. A shop and the bulk broker pay more for boxed bulk."
-        case .businessCard: "Hand one to each buyer at a table. Buyers with your card keep in touch more often. Name your business in Settings."
+        case .businessCard: "One goes to each buyer at a table and into each shipped order. Buyers with your card keep in touch. Name your business in Settings."
         }
     }
 

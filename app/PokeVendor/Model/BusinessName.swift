@@ -2,13 +2,16 @@ import Foundation
 
 // The business name and business cards (docs/proposals/early-game.md, section 7). The player names the business once
 // for free, and each rename costs $50. With business cards in hand at a show, a meet, or the flea market, a buyer who
-// bought takes a card and keeps the player's contact more often.
+// bought takes a card and keeps the player's contact more often. Each shipped online order
+// takes a card too, and sometimes the buyer keeps in touch.
 
 extension Balance {
     static let businessRenameFee = 50.0
     static let businessNameMax = 30
     /// A buyer with a business card keeps the player's contact this many times as often.
     static let businessCardContactFactor = 1.25
+    /// An online buyer who finds a card in the package keeps in touch at this chance.
+    static let onlineCardContactChance = 0.05
 }
 
 @MainActor
@@ -48,5 +51,15 @@ extension GameStore {
         guard venue.kind != .store, venue.hasTable, supplyCount(.businessCard) > 0 else { return 1 }
         data.supplies.have[SupplyItem.businessCard.rawValue, default: 0] -= 1
         return Balance.businessCardContactFactor
+    }
+
+    /// Puts a business card in a shipped order, when the player has one. There is no rush price for a card. A buyer who
+    /// is not a contact can become one. `buyer`: the name on the order. Nil: a new online handle.
+    func packBusinessCard(buyer: String? = nil, contactID: String? = nil, setSlug: String? = nil) {
+        guard supplyCount(.businessCard) > 0 else { return }
+        data.supplies.have[SupplyItem.businessCard.rawValue, default: 0] -= 1
+        guard contactID == nil, Double.random(in: 0..<1) < Balance.onlineCardContactChance else { return }
+        let name = buyer ?? "@" + (ShowSession.names.randomElement() ?? "collector").lowercased() + String(Int.random(in: 10...99))
+        _ = promote(name: name, kind: .buyer, interest: setSlug.map { .set($0) }, points: 12)
     }
 }
