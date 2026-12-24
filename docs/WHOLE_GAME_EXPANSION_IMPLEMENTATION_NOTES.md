@@ -32,3 +32,17 @@ changes a number, a formula, a limit, or a decided item. The commit of a phase a
 - **A sweep that changes a social listing also changes the price on its post.**
 - **`verify.sh --only <check>#<k>/<n>` runs one part of a long check.** The phase gates run each check of the registry
   on three simulators at the same time, with `house-rules` in 6 parts. The cases are the same.
+
+## Phase 2 (section G and the Grading rules)
+
+- **`gradesDay` is on the card too, not only on `GradingBill`.** Only PSA has a bill. CGC and BGS orders have a ledger
+  entry, so the card holds the grades day and the days of its service (`gradeDays`).
+- **The reveal moved to the night the grades post.** The morning report revealed the slabs on the return day. The player
+  knows the grade from the post day now, so the reveal and its hidden lines are there. The return day has a plain line.
+- **The upcharge goes on the bill at the post.** The value of the graded card on that day sets it, one time.
+- **A pre-listed card of an order that PSA holds waits for the payment.** The plan says that a pending sale completes on
+  the return day. When the cash does not cover the bill, PSA keeps the card, so it cannot ship. The sale completes when
+  the bill is paid, by End Day or by hand. No step ships it before the return day.
+- **A rush reads the market value of each card as it is now** for the value cap. The grade is not known at that time.
+- **A slab at a grader (a review or a crossover) follows the same rules** as a raw card: post, rush, pre-listing, and plan.
+- **`grading-agency` rolls each of its 10,000 cards 4 times**, so the noise of the sample stays far under the 1 point.

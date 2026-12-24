@@ -63,7 +63,7 @@ extension GameStore {
     func possibleUpcharge(_ bill: GradingBill) -> Double {
         guard bill.company == .psa, !bill.held else { return 0 }
         return data.raw.reduce(0) { sum, card in
-            guard case .atGrader(_, let tier, _, let id) = card.status, id == bill.id else { return sum }
+            guard case .atGrader(_, let tier, _, let id) = card.status, id == bill.id, card.gradesReady != true else { return sum }
             return sum + (psaUpcharge(tier: tier, value: card.print.gradedPrice("psa10") ?? card.market)?.fee ?? 0)
         }
     }

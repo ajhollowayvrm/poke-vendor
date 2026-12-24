@@ -331,7 +331,7 @@ struct MadeItView: View {
     }
 }
 
-/// The slabs that came back from a grader overnight. Each label is covered until the player taps the slab: a rumble
+/// The slabs whose grades posted overnight. Each label is covered until the player taps the slab: a rumble
 /// grows, the cover shakes, and then it lifts off. A top grade gets a shine and a gold edge.
 struct SlabReturnStrip: View {
     let slabs: [OwnedCard]

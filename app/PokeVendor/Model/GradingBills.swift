@@ -14,14 +14,16 @@ struct GradingBill: Codable, Identifiable, Hashable {
     /// The same ID as the order's cards carry in their status.
     let id: UUID
     let company: GradingCompany
-    let tier: String
+    var tier: String
     let cards: Int
     /// The bill: the fees, and the upcharges that come with the grades.
     var amount: Double
     /// The upcharges in the bill. Nil when there are none, and in a save from before upcharges.
     var upcharge: Double?
-    /// The day the grades come back.
-    let dueDay: Int
+    /// The day the cards come back.
+    var dueDay: Int
+    /// The day the grades post (Model/GradingOrders.swift).
+    var gradesDay: Int?
     /// True when the grades are back and PSA holds the order.
     var held = false
 }
@@ -59,7 +61,7 @@ extension GameStore {
     /// Pays a held order. Its cards come back to Inventory. Returns false when the cash does not cover the bill.
     /// `from`: the account that pays, chosen under Bills. Nil: the grading account (the card on file).
     @discardableResult
-    func payGradingBill(_ id: UUID, from: MoneyAccount? = nil) -> Bool {
+    func payGradingBill(_ id: UUID, from: MoneyAccount? = nil, settles: Bool = true) -> Bool {
         let restore = paying(from: from ?? gradingAccount)
         defer { restore() }
         guard let i = data.gradingBills.firstIndex(where: { $0.id == id }), data.gradingBills[i].held else { return false }
@@ -71,6 +73,8 @@ extension GameStore {
         for k in data.slabs.indices where data.slabs[k].status == .heldAtGrader(company: bill.company, billID: id) { data.slabs[k].status = nil }
         log("Paid \(bill.company.rawValue) \(money(bill.amount)). \(bill.cards) card\(bill.cards == 1 ? " is" : "s are") back in Inventory.",
             cash: -bill.amount)
+        // A pre-listed card of the order is home now (Model/PreListing.swift). End Day settles it in its own step.
+        if settles { for line in settlePreListings() { log(line) } }
         save()
         return true
     }
@@ -90,7 +94,7 @@ extension GameStore {
         }
         let held = data.gradingBills.filter(\.held).sorted { $0.dueDay < $1.dueDay }
         for bill in held {
-            if payGradingBill(bill.id) {
+            if payGradingBill(bill.id, settles: false) {
                 lines.append("\(bill.company.rawValue) charged \(money(bill.amount)) for \(bill.cards) card\(bill.cards == 1 ? "" : "s"). The slabs are back.")
             } else if newlyHeld.contains(bill.id) {
                 lines.append("\(bill.company.rawValue) graded \(bill.cards) card\(bill.cards == 1 ? "" : "s"). The bill is \(money(bill.amount)), and \(gradingAccount == .business ? "the business account has" : gradingAccount == .card ? "the card has" : "you have") \(money(balance(gradingAccount))). \(bill.company.rawValue) holds the order until you pay.")

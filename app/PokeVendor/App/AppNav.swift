@@ -11,6 +11,8 @@ enum AppRoute: Hashable {
     case setPoll
     /// The raw cards that could grade a PSA 10 (Inventory/GradeFinderView.swift).
     case gradeFinder
+    /// The orders at the graders (Inventory/GradingOrderViews.swift).
+    case gradingOrders
     case wallet
     /// Finances on the Store side (the wages alert).
     case walletStore
@@ -347,6 +349,7 @@ private func destination(_ route: AppRoute) -> some View {
         case .collection: CollectionView()
         case .setPoll: SetPollView()
         case .gradeFinder: GradeFinderView()
+        case .gradingOrders: GradingOrdersView()
         case .wallet: WalletView()
         case .walletStore: WalletView(startOnStore: true)
         case .marketing: MarketingView()

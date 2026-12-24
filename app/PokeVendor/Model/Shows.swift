@@ -1563,8 +1563,11 @@ final class ShowSession {
     private func defaultLoad() -> Set<UUID> {
         let items = loadItems
         let last = Set(store.data.lastLoadout)
+        // The slabs that the player planned for this show come first (Model/GradingOrders.swift).
+        let planned = show.map { s in Set((store.data.raw + store.data.slabs).filter { $0.showPlan == s.id }.map(\.id)) } ?? []
         // An item in the storage unit never comes by default: it adds a stop on the way.
-        let load = filled([], from: items.filter { last.contains($0.id.uuidString) && $0.fromStorage != true })
+        let load = filled([], from: items.filter { planned.contains($0.id) }
+                            + items.filter { !planned.contains($0.id) && last.contains($0.id.uuidString) && $0.fromStorage != true })
         return load.isEmpty ? filled([], from: items.filter { !$0.pc && !$0.fromStore && $0.fromStorage != true }) : load
     }
 

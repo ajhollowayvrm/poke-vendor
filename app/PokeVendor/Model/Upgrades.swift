@@ -336,7 +336,9 @@ extension GameStore {
 
     /// A grading tier's fee and days, with the PSA membership.
     func gradingFee(_ tier: GradingTier, _ company: GradingCompany) -> Double {
-        let fee = company == .psa && hasUpgrade(.psaMembership) ? (tier.fee * Balance.psaMemberFeeFactor * 100).rounded() / 100 : tier.fee
+        // The "Grading fees" house rule scales the list price (Model/HouseRules.swift).
+        let list = (tier.fee * HouseRules.value(.gradingFees) * 100).rounded() / 100
+        let fee = company == .psa && hasUpgrade(.psaMembership) ? (list * Balance.psaMemberFeeFactor * 100).rounded() / 100 : list
         // The grading drop-off desk sends bulk orders, so the player's own fees are lower (Model/StoreUpgrades.swift).
         let desk = data.cardStore?.has(.gradingDesk) == true ? (fee * Balance.gradingDeskDiscount * 100).rounded() / 100 : fee
         // Perk 6 (Juno): each grading fee is 10% lower (Model/Perks.swift).
@@ -344,7 +346,8 @@ extension GameStore {
     }
 
     func gradingDays(_ tier: GradingTier, _ company: GradingCompany) -> Int {
-        company == .psa && hasUpgrade(.psaMembership) ? max(1, Int((Double(tier.days) * Balance.psaMemberDaysFactor).rounded(.up))) : tier.days
+        let days = Double(tier.days) * HouseRules.value(.gradingTime)
+        return max(1, Int((company == .psa && hasUpgrade(.psaMembership) ? days * Balance.psaMemberDaysFactor : days).rounded(.up)))
     }
 
     /// The player's eye for fakes: tired days make it worse, and the UV light makes it better.

@@ -1395,3 +1395,7 @@ Starting cash applies to a new run only.
 | Income tax | 20% | 0% to 35% |
 | Sales tax | 7% | 0% to 12% |
 | Lost packages | 1% | 0% to 5% |
+| Grading fees | 100% | 75% to 150% |
+| Grading time | 100% | 25% to 150% |
+| Black Label chance | 4.3% | 0% to 10% |
+| Rush premium | 25% | 10% to 100% |

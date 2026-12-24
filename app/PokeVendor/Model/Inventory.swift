@@ -736,6 +736,13 @@ struct OwnedCard: Codable, Identifiable, Hashable {
     /// The grading fee of the order that holds this card, for its part. It goes into `paid` when the card comes back
     /// (docs/71-financial-audit.md, B3). Optional, so old saves still load.
     var gradeFee: Double?
+    /// The grading order (Model/GradingOrders.swift): the day the grades post, the days of the service, whether the grades
+    /// are in, the grade that waits for the return day, and the show that the player plans for the card.
+    var gradesDay: Int?
+    var gradeDays: Int?
+    var gradesReady: Bool?
+    var postedGrade: SlabGrade?
+    var showPlan: UUID?
     /// A factory error on this copy (Model/CopyErrors.swift). Optional, so old saves still load.
     var copyError: CopyError?
     /// The product and the edition that the card came from (Model/PackEditions.swift). It does not change the stacks.
@@ -747,6 +754,7 @@ struct OwnedCard: Codable, Identifiable, Hashable {
         case id, print, setSlug, acquired, paid, ripID, pc = "keep", condition, grade, status, acquiredDay, fake, fakeKnown
         case verified, onlineListing, shelfFactor, masterSet, dexBinder, themeBinder, showcase, showcasePrice, fromStore, missingDay, sleeved, holder, trail, startMarket, startDay
         case savedFor, savedWant, savedUntil, pulled, gradeFee, copyError, packOrigin
+        case gradesDay, gradeDays, gradesReady, postedGrade, showPlan
     }
 
     /// A card from a pack: an old pull with no cost, or a new pull with a cost share.

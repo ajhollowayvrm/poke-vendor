@@ -22,7 +22,7 @@ extension GameStore {
 
     /// True when the slab can be cracked or resubmitted: it is in hand, and not in the PC, a master set, or the showcase.
     func canResubmit(_ card: OwnedCard) -> Bool {
-        card.grade != nil && card.status == nil && !card.setAside
+        card.grade != nil && card.status == nil && !card.setAside && preListing(card.id) == nil
     }
 
     /// Cracks the slabs. Each card goes back to Raw with its true condition. A grader already checked it, so it stays
@@ -67,7 +67,7 @@ extension GameStore {
         if company.billsOnReturn {
             orderID = UUID()
             data.gradingBills.append(GradingBill(id: orderID, company: company, tier: tier.name, cards: slabs.count, amount: fee,
-                                                 dueDay: data.day + days))
+                                                 dueDay: data.day + days, gradesDay: data.day + Self.gradesPostDays(days)))
         } else {
             guard canPay(fee, from: gradingAccount) else { return }
             let restore = paying(from: gradingAccount)
@@ -81,6 +81,8 @@ extension GameStore {
             var card = data.slabs[i]
             releaseProtection(&card)
             card.gradeFee = fee / Double(slabs.count)
+            card.gradesDay = data.day + Self.gradesPostDays(days)
+            card.gradeDays = days
             card.status = .atGrader(company: company, tier: tier.name, daysLeft: days, ledgerID: orderID)
             data.slabs[i] = card
         }
@@ -102,7 +104,7 @@ extension GameStore {
     }
 
     /// End Day: a resubmitted slab comes back. Returns the line for the morning report, and true when the grade changed.
-    func returnResubmitted(_ card: inout OwnedCard, company: GradingCompany, tier: String, ledgerID: UUID) -> (line: String, changed: Bool) {
+    func returnResubmitted(_ card: inout OwnedCard, company: GradingCompany, ledgerID: UUID) -> (line: String, changed: Bool) {
         if let i = data.ledger.firstIndex(where: { $0.id == ledgerID }) {
             data.ledger[i].pending = gradingOrderOpen(ledgerID, except: card.id)
         }
@@ -110,13 +112,11 @@ extension GameStore {
         card.status = billed ? .heldAtGrader(company: company, billID: ledgerID) : nil
         // The fee is a cost of this slab, also when the grade does not change (docs/71-financial-audit.md, B3).
         takeGradeFee(&card)
+        let posted = card.postedGrade
+        clearGrading(&card)
         guard let old = card.grade else { return ("\(card.print.name) came back from \(company.rawValue).", false) }
-        // A grader catches every fake, also in a slab from another company (docs/14, Detection).
-        if let fake = card.fake {
-            card.fakeKnown = true
-            return ("\(company.rawValue) flagged your \(card.print.name) \(old.label) as counterfeit (\(fake.label.lowercased())). The fee is not refunded.", false)
-        }
-        let new = Self.gradeResult(card.condition, company: company)
+        // The grades posted before (Model/GradingOrders.swift): a fake has no new grade.
+        guard let new = posted else { return ("Your \(card.print.name) \(old.label) came back from \(company.rawValue) with no new grade.", false) }
         let review = company == old.company
         // The grader looked at the card and did not flag it.
         card.verified = true
@@ -127,17 +127,11 @@ extension GameStore {
         let before = card.market
         card.grade = new
         card.verified = true
-        var upLine = ""
-        if billed, let up = psaUpcharge(tier: tier, value: card.market) {
-            addUpcharge(ledgerID, up.fee)
-            card.addCost(up.fee)
-            upLine = " PSA upcharged it to \(up.tier.name): \(money(up.fee)) more on the bill."
-        }
         noteGradeReturn(ledgerID: ledgerID, company: company.rawValue, card: card, before: before)
         if let i = data.ledger.firstIndex(where: { $0.id == ledgerID }) {
             data.ledger[i].label += " · \(card.print.name) \(new.label)"
         }
         let verb = review ? "\(company.rawValue) raised it to" : "it crossed over to"
-        return ("Your \(card.print.name) \(old.label) came back: \(verb) \(new.label), worth \(money(seenPrice(of: card))).\(upLine)", true)
+        return ("Your \(card.print.name) \(old.label) came back: \(verb) \(new.label), worth \(money(seenPrice(of: card))).", true)
     }
 }

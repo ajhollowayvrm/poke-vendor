@@ -250,6 +250,8 @@ struct GameData: Codable {
     var houseRules = HouseRuleState()
     /// The price factors of the player (Model/PricingDoctrine.swift).
     var pricing = PricingDoctrine()
+    /// Graded cards on eBay that are still at the grader (Model/PreListing.swift).
+    var preListings: [PreListing] = []
 }
 
 /// A save from an older build can miss newer fields. Each missing field takes its default, so an update never wipes a run.
@@ -409,6 +411,7 @@ extension GameData {
         storage = v(.storage, storage)
         houseRules = v(.houseRules, houseRules)
         pricing = v(.pricing, pricing)
+        preListings = v(.preListings, preListings)
     }
 }
 
@@ -1826,7 +1829,7 @@ final class GameStore {
         if company.billsOnReturn {
             orderID = UUID()
             data.gradingBills.append(GradingBill(id: orderID, company: company, tier: tier.name, cards: cards.count, amount: fee,
-                                                 dueDay: data.day + days))
+                                                 dueDay: data.day + days, gradesDay: data.day + Self.gradesPostDays(days)))
         } else {
             let restore = paying(from: gradingAccount)
             orderID = addLedger(-fee, .grading, label, pending: true)
@@ -1839,6 +1842,8 @@ final class GameStore {
             var card = data.raw[i]
             releaseProtection(&card)
             card.gradeFee = fee / Double(cards.count)
+            card.gradesDay = data.day + Self.gradesPostDays(days)
+            card.gradeDays = days
             (card.savedFor, card.savedWant, card.savedUntil) = (nil, nil, nil)
             card.status = .atGrader(company: company, tier: tier.name, daysLeft: days, ledgerID: orderID)
             data.raw[i] = card
@@ -1972,6 +1977,8 @@ final class GameStore {
             lines += homeRentEndDay()
         }
         if data.gameOver == nil { lines += gradingBillsEndDay() }
+        // After the cards came back and the bill settled (Model/PreListing.swift).
+        if data.gameOver == nil { lines += preListingsEndDay() }
         lines += lotOrdersEndDay()
         refreshEbayLots()
         lines += advanceSocial()
@@ -2015,6 +2022,7 @@ final class GameStore {
         lines += packRunsEndDay()
         lines += editionsEndDay()
         lines += pricingEndDay()
+        endShowPlans()
         let boostDay = data.day
         data.priceBoosts = data.priceBoosts.filter { $0.value >= boostDay }
         syncMarket()
@@ -2148,7 +2156,13 @@ final class GameStore {
         return lines
     }
 
-    private func advanceCards() -> [String] {
+    /// The night the grades of a card post: the morning report reveals the slab (Hub/GoalsMarketViews.swift).
+    func noteGradesPosted(_ card: OwnedCard, lines: [String]) {
+        slabsBack.append(card)
+        revealLinesBack.formUnion(lines)
+    }
+
+    func advanceCards() -> [String] {
         var lines: [String] = []
         var raw: [OwnedCard] = []
         var slabs = data.slabs.filter { $0.status == nil }
@@ -2162,6 +2176,9 @@ final class GameStore {
                     card.status = .onTheWay(daysLeft: days - 1, store: store)
                 }
             case .atGrader(let company, let tier, let days, let ledgerID):
+                if days <= 1 || data.day >= (card.gradesDay ?? .max) {
+                    lines += postGrade(&card, company: company, tier: tier, daysLeft: days, ledgerID: ledgerID)
+                }
                 if days <= 1 {
                     if let i = data.ledger.firstIndex(where: { $0.id == ledgerID }) {
                         data.ledger[i].pending = gradingOrderOpen(ledgerID, except: card.id)
@@ -2172,33 +2189,26 @@ final class GameStore {
                     // from an older build was paid when it went in, so it has no bill and comes straight back.
                     let billed = data.gradingBills.contains { $0.id == ledgerID }
                     let returned: ItemStatus? = billed ? .heldAtGrader(company: company, billID: ledgerID) : nil
-                    // A grader catches every fake. The fee stays paid (docs/14, Detection).
-                    if let fake = card.fake {
+                    // The grades posted before (Model/GradingOrders.swift): a fake has no grade.
+                    guard let grade = card.postedGrade else {
                         card.status = returned
-                        card.fakeKnown = true
-                        lines.append("\(company.rawValue) flagged your \(card.print.name) as counterfeit (\(fake.label.lowercased())). No grade, and the fee is not refunded.")
+                        clearGrading(&card)
+                        lines.append("Your \(card.print.name) came back from \(company.rawValue) with no grade.")
                         raw.append(card)
                         continue
                     }
-                    let grade = Self.gradeResult(card.condition, company: company)
                     let before = card.market
+                    let postedToday = card.gradesDay == data.day
                     card.status = returned
                     card.grade = grade
-                    // PSA upcharges a card that grades into more value than its level allows. It goes on the bill.
-                    if billed, let up = psaUpcharge(tier: tier, value: card.market) {
-                        addUpcharge(ledgerID, up.fee)
-                        card.addCost(up.fee)
-                        let line = "PSA upcharged your \(card.print.name) \(grade.label) (\(money(seenPrice(of: card)))) from \(tier) to \(up.tier.name): \(money(up.fee)) more on the bill."
-                        lines.append(line)
-                        revealLinesBack.insert(line)
-                    }
+                    clearGrading(&card)
                     card.verified = true
                     noteGradeReturn(ledgerID: ledgerID, company: company.rawValue, card: card, before: before)
                     slabs.append(card)
-                    slabsBack.append(card)
                     let line = "\(card.print.name) came back from \(company.rawValue): \(grade.label), worth \(money(seenPrice(of: card)))."
                     lines.append(line)
-                    revealLinesBack.insert(line)
+                    // The reveal is on the night the grades post. A fast order posts and comes back in one night.
+                    if postedToday { revealLinesBack.insert(line) }
                     if let i = data.ledger.firstIndex(where: { $0.id == ledgerID }) {
                         data.ledger[i].label += " · \(card.print.name) \(grade.label)"
                     }
@@ -2266,13 +2276,14 @@ final class GameStore {
             switch card.status {
             case .atGrader(let company, let tier, let days, let ledgerID):
                 // A resubmitted slab: a review or a crossover (Model/Resubmit.swift).
+                if days <= 1 || data.day >= (card.gradesDay ?? .max) {
+                    lines += postGrade(&card, company: company, tier: tier, daysLeft: days, ledgerID: ledgerID)
+                }
                 if days <= 1 {
-                    let result = returnResubmitted(&card, company: company, tier: tier, ledgerID: ledgerID)
+                    let postedToday = card.gradesDay == data.day
+                    let result = returnResubmitted(&card, company: company, ledgerID: ledgerID)
                     lines.append(result.line)
-                    if result.changed {
-                        slabsBack.append(card)
-                        revealLinesBack.insert(result.line)
-                    }
+                    if result.changed, postedToday { revealLinesBack.insert(result.line) }
                 } else {
                     card.status = .atGrader(company: company, tier: tier, daysLeft: days - 1, ledgerID: ledgerID)
                 }

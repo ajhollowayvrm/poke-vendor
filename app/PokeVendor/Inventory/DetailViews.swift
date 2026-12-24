@@ -53,6 +53,7 @@ struct StatusBox: View {
                         .font(.caption)
                         .foregroundStyle(Theme.muted)
                 }
+                if let card = store.card(id) { GradingCardBox(card: card, orderID: orderID) }
             case .heldAtGrader(let company, let billID):
                 Text("Graded. \(company.rawValue) holds the order until you pay its bill.").font(.subheadline)
                 if let bill = store.gradingBills.first(where: { $0.id == billID }) {

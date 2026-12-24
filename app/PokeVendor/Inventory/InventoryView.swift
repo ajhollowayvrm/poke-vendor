@@ -428,6 +428,9 @@ struct InventoryView: View {
                 }
             }
             if !selecting, here != .home, hasListings { repriceRow }
+            if !selecting, here == .away, hasGradingOrders {
+                ZoomLink(to: .gradingOrders) { wideLabel("Orders at the graders") }.buttonStyle(.borderedTap)
+            }
         }
     }
 
@@ -854,6 +857,11 @@ struct InventoryView: View {
             .tint(Theme.orange)
             .disabled(removable.isEmpty)
         }
+    }
+
+    private var hasGradingOrders: Bool {
+        func away(_ card: OwnedCard) -> Bool { if case .atGrader = card.status { true } else { false } }
+        return store.data.raw.contains(where: away) || store.data.slabs.contains(where: away)
     }
 
     private var hasListings: Bool {

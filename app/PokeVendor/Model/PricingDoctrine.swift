@@ -115,8 +115,8 @@ extension GameStore {
     }
 
     /// The lock, or the factor of the band of this market value. The market value is the quote that the player sees.
-    func priceFactor(_ group: PriceGroup, id: UUID, market: Double, sealed: Bool = false, pack: Bool = false) -> Double {
-        var category: PriceCategory = pack ? .pack : sealed ? .sealed : .raw
+    func priceFactor(_ group: PriceGroup, id: UUID, market: Double, sealed: Bool = false, pack: Bool = false, slab: Bool = false) -> Double {
+        var category: PriceCategory = pack ? .pack : sealed ? .sealed : slab ? .slab : .raw
         let lock: Double?
         switch itemSlot(id) {
         case .raw(let i): lock = data.raw[i].shelfFactor
@@ -185,7 +185,7 @@ extension GameStore {
     /// The price that the doctrine or the lock gives a card on a channel.
     func onlinePrice(_ card: OwnedCard, channel: Listing.Channel, wear: Wear? = nil) -> Double {
         Self.listingPrice(listingReference(card, channel: channel, wear: wear ?? card.condition.wear),
-                          priceFactor(.online, id: card.id, market: card.seenRealPrice))
+                          priceFactor(.online, id: card.id, market: card.seenRealPrice, slab: card.grade != nil))
     }
 
     func onlinePrice(_ item: SealedItem) -> Double {

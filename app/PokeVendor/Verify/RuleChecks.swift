@@ -67,6 +67,7 @@ enum VerifyRules {
             ("storeBuyerLimit low", Balance.storeBuyerLimit.lowerBound, 0.92), ("storeBuyerLimit high", Balance.storeBuyerLimit.upperBound, 1.28),
             ("storeRent", Balance.storeRent[.mainStreet] ?? 0, 2_400), ("clerkWage", Balance.clerkWage, 120), ("staffWageBase", Balance.staffWageBase, 13),
             ("incomeTaxRate", Balance.incomeTaxRate, 0.20), ("salesTaxRate", Balance.salesTaxRate, 0.07), ("lossChance", Balance.lossChance, 0.01),
+            ("blackLabelChance", Balance.blackLabelChance, 0.043), ("rushPremium", Balance.rushPremium, 0.25),
         ]
         for (name, value, want) in pairs { log.expect(abs(value - want) < 1e-9, "\(name) is \(value) with no override, not \(want)") }
     }
@@ -87,6 +88,12 @@ enum VerifyRules {
         let online = Set(store.data.raw.filter { $0.status == nil }.prefix(20).map(\.id))
         let prices = Dictionary(uniqueKeysWithValues: store.data.raw.map { ($0.id, $0.market) })
         store.list(online, channel: .tcgplayer, price: { prices[$0] ?? 1 }, auctionDays: nil, insured: false)
+        // Orders at a grader, for the grading rules.
+        for (company, tier) in [(GradingCompany.psa, 1), (.bgs, 2), (.cgc, 1)] {
+            let ids = Set(store.data.raw.filter { $0.status == nil }.prefix(4).map(\.id))
+            if let tiers = Balance.gradingTiers[company] { store.submit(ids, to: company, tier: tiers[tier]) }
+        }
+        if let order = store.gradingOrders.last, let option = store.rushOptions(order).first { store.rushOrder(order.id, to: option.tier.name) }
         return store
     }
 }

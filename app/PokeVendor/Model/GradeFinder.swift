@@ -211,7 +211,7 @@ extension GameStore {
 
 extension Balance {
     /// The chance that BGS gives a Black Label to a card with four 10 subgrades (docs/10-grading.md).
-    static let blackLabelChance = 0.043
+    static var blackLabelChance: Double { HouseRules.value(.blackLabel) }
 }
 
 /// The grade estimate service (docs/73-grading-finder.md, Grade estimate): the likely grades of a raw card at one

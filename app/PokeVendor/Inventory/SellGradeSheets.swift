@@ -423,6 +423,8 @@ struct GradeSheet: View {
     let ids: Set<UUID>
     @State private var company: GradingCompany = .psa
     @State private var tierIndex: Int
+    /// The service of one card, when it is not the service of the sheet. The game makes one order for each service.
+    @State private var cardTier: [UUID: Int] = [:]
 
     /// `bulk`: the grading box can go as a Value Bulk order, so the sheet opens on Value Bulk. Otherwise it opens on PSA Regular: a
     /// selection is not a Value Bulk order unless the player picks it.
@@ -444,12 +446,12 @@ struct GradeSheet: View {
         let resubmit = !slabs.isEmpty
         let cards = resubmit ? slabs : store.data.raw.filter { ids.contains($0.id) && (GameStore.gradable($0.status) || (fromStore && store.shelfGradable($0))) }
         let tiers = Balance.gradingTiers[company] ?? []
-        let tier = tiers[min(tierIndex, tiers.count - 1)]
+        let orders = orders(cards, tiers: tiers)
         // The PSA membership lowers the fee and the turnaround.
-        let total = store.gradingFee(tier, company) * Double(cards.count)
-        let days = store.gradingDays(tier, company)
-        let block = tierBlock(tier, cards: cards.count)
-        let upcharges = company == .psa ? cards.reduce(0) { $0 + (store.psaUpcharge(tier: tier.name, value: tenValue($1))?.fee ?? 0) } : 0
+        let total = orders.reduce(0) { $0 + store.gradingFee($1.tier, company) * Double($1.cards.count) }
+        let days = orders.map { store.gradingDays($0.tier, company) }.max() ?? 0
+        let block = orders.lazy.compactMap { tierBlock($0.tier, cards: $0.cards.count) }.first
+        let upcharges = company == .psa ? cards.reduce(0) { $0 + (store.psaUpcharge(tier: service($1, tiers).name, value: tenValue($1))?.fee ?? 0) } : 0
         NavigationStack {
             Form {
                 Section("Company") {
@@ -473,6 +475,19 @@ struct GradeSheet: View {
                     }
                     .pickerStyle(.inline)
                     .labelsHidden()
+                    if cards.count > 1 {
+                        Text("Each card uses this service. Change one card in its row. Each service is its own order.").font(.caption).foregroundStyle(Theme.muted)
+                    }
+                    ForEach(orders, id: \.tier) { order in
+                        VStack(alignment: .leading, spacing: 2) {
+                            if orders.count > 1 {
+                                Text("\(order.tier.name) ·\u{00A0}\(order.cards.count) card\(order.cards.count == 1 ? "" : "s")").font(.caption.weight(.semibold))
+                            }
+                            ForEach(store.deadlineLines(back: store.day + store.gradingDays(order.tier, company)), id: \.self) {
+                                Text($0).font(.caption).foregroundStyle(Theme.muted)
+                            }
+                        }
+                    }
                 }
                 .listRowBackground(Theme.surface)
                 SetListSections(title: "Cards", items: cards, list: "grade", slug: \.setSlug) { card in
@@ -516,6 +531,14 @@ struct GradeSheet: View {
                                     Text("Black Label \(card.scoped { p in p.seenBlackLabelPrice.map { quoteText($0, spread: p.quoteSpread(graded: "bgs10")) } ?? "—" }) est.").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                                 }
                             }
+                        }
+                        let tier = service(card, tiers)
+                        if cards.count > 1 {
+                            Picker("Service", selection: Binding(get: { min(cardTier[card.id] ?? tierIndex, tiers.count - 1) },
+                                                                 set: { cardTier[card.id] = $0 == tierIndex ? nil : $0 })) {
+                                ForEach(tiers.indices, id: \.self) { Text("\(tiers[$0].name) ·\u{00A0}\(money(store.gradingFee(tiers[$0], company)))").tag($0) }
+                            }
+                            .font(.subheadline)
                         }
                         // A PSA card worth more than the level's cap after grading costs an upcharge. Full width, under the row.
                         if company == .psa, let up = store.psaUpcharge(tier: tier.name, value: tenValue(card)) {
@@ -562,7 +585,7 @@ struct GradeSheet: View {
             .navyForm()
             .navigationTitle(resubmit ? "Resubmit" : "Grade")
             .navigationBarTitleDisplayMode(.inline)
-            .onChange(of: company) { _, _ in tierIndex = firstUsable(cards: cards.count) }
+            .onChange(of: company) { _, _ in cardTier = [:]; tierIndex = firstUsable(cards: cards.count) }
             .onAppear {
                 // A resubmit starts at the slabs' own company: a review.
                 if resubmit, let first = cards.first?.grade?.company, cards.allSatisfy({ $0.grade?.company == first }) { company = first }
@@ -572,12 +595,15 @@ struct GradeSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Submit") {
-                        if resubmit {
-                            store.resubmit(Set(cards.map(\.id)), to: company, tier: tier)
-                        } else if fromStore {
-                            store.submitFromStore(Set(cards.map(\.id)), to: company, tier: tier)
-                        } else {
-                            store.submit(Set(cards.map(\.id)), to: company, tier: tier)
+                        for order in orders {
+                            let ids = Set(order.cards.map(\.id))
+                            if resubmit {
+                                store.resubmit(ids, to: company, tier: order.tier)
+                            } else if fromStore {
+                                store.submitFromStore(ids, to: company, tier: order.tier)
+                            } else {
+                                store.submit(ids, to: company, tier: order.tier)
+                            }
                         }
                         dismiss()
                     }
@@ -589,6 +615,17 @@ struct GradeSheet: View {
 
     /// The PSA 10 value of a card: what an upcharge would follow if it gets the top grade.
     private func tenValue(_ card: OwnedCard) -> Double { card.scoped { Quotes.price(of: $0, graded: "psa10") } ?? card.seen }
+
+    /// The service of a card: its own, or the service of the sheet.
+    private func service(_ card: OwnedCard, _ tiers: [GradingTier]) -> GradingTier { tiers[min(cardTier[card.id] ?? tierIndex, tiers.count - 1)] }
+
+    /// One order for each service that a card uses, the slowest first.
+    private func orders(_ cards: [OwnedCard], tiers: [GradingTier]) -> [(tier: GradingTier, cards: [OwnedCard])] {
+        tiers.compactMap { tier in
+            let mine = cards.filter { service($0, tiers) == tier }
+            return mine.isEmpty ? nil : (tier, mine)
+        }
+    }
 
     /// Why the player cannot use this level now, or nil.
     private func tierBlock(_ tier: GradingTier, cards: Int) -> String? {
