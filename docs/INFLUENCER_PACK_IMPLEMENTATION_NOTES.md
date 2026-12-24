@@ -2093,3 +2093,72 @@ The full run takes 41 s of check time, and 55 s of wall clock with the build. Th
 - **A small sample is harsh.** A player who closes a run after one sale, and that sale was bad, gets the refund and the
   28-day ban.
 - **An open run is not resolved.** A run with fewer than 10 reviews that stays open keeps the money, as before.
+
+---
+
+## Three residual items after the junk-pack fix
+
+This part replaces the "Limits" list above for the close rule, the weak pack, and the small sample.
+
+| Item | Commit |
+|---|---|
+| 1. The check `close-resolution` | `93444fb0` |
+| 2. The weak pack and the honest margin | `76ed5263` |
+| 3. The ban needs a sample | `4e723003` |
+
+### Item 1: `close-resolution`
+
+The check publishes a run, sells units with `sellPackUnit` (no shoppers), and closes it. It reads the refunds, the
+money that the seller keeps, the ban, the authenticity, and the item count. As a proof, a temporary review-count gate
+in `resolveClosedRun` made the check fail.
+
+### Item 2: pack economics
+
+| Constant | Before | After |
+|---|---|---|
+| A sale gets 1 star and is bad when the buyer got less than this share of the price (`packStarLimits`) | 20% | 35% |
+| Fee of an online pack sale (`packOnlineFeeRate`, was `ebayFeeRate`) | 13.25% | 5% |
+
+The daily platform rule now reads the value of each sale (`packIsBadRun`), as the close rule does. It read the stars
+before, so premium packaging changed the result. No price of an NPC, shop, or influencer pack changed.
+
+**Margin** is the net divided by the gross sales. The net is the cash after fees, refunds, and packaging, less the
+market value at the publish of the items that the buyers kept.
+
+| `economy` case | Before | After |
+|---|---|---|
+| Junk, each channel and listing | -$12.50 or -$5.00 | -$12.50 or -$5.00 |
+| Weak but true, 30% of price, full life | +$392.43 | -$133.24 |
+| Weak but true, 30%, premium packaging | +$297.43 | -$228.24 |
+| Weak but true, 40% (number only) | +$343.99 | +$409.99 |
+| Weak but true, 50% (number only) | +$288.22 | +$354.22 |
+| Honest $40 case, net (margin) | +$33.36 (2.1%) | +$165.36 (10.3%) |
+| Honest margin case, delivered 82.5% | +$57.72 (3.6%) | +$189.72 (11.9%) |
+
+The `economy` output prints "12% of the items that left" for the honest $40 case. That number has another
+denominator.
+
+### Item 3: the ban
+
+The ban needs 5 paid sales on the run (`packBanMinSales`). The code counts sales and not reviews: each sale makes one
+review, so a rule of "5 sales or 3 reviews" would ban at 3 sales.
+
+| `close-resolution` case | Refund before and after | Ban before | Ban after |
+|---|---|---|---|
+| Bad, 1 or 2 sold | All | Yes | No |
+| Bad, 4 sold | All | Yes | No |
+| Bad, 5 or more sold, and a sell-out | All | Yes | Yes |
+| Honest | None | No | No |
+
+### Results
+
+The full run gives 14 passed and 1 failed (`determinism`, accepted). The hash of the live save did not change.
+
+### Limits
+
+- **A pack of 35% of the price or more still makes money.** At 40% and 50%, a true run ends far above zero. The rule is
+  a step at 35%, not a slope.
+- **The margin depends on the value.** A run that delivers more than 85% of the price cannot keep 10%.
+- **A small bad run gets no ban.** The seller still keeps no money from it.
+- **Social and store margins** were not measured. Their fees did not change.
+
