@@ -2265,3 +2265,18 @@ Removed: the check `save-isolation`, the compare of the live save in the app and
 the save path, and the verify branch in `GameStore.init`. The app in verify mode now opens the save of the player like
 a normal launch. Each test world still has its own file in `tmp/verify`, only so that two worlds do not write to one file.
 
+
+---
+
+## Honest runs are exempt from the nightly run total rule
+
+The nightly rule does not read an honest run (`packIsHonestRun`: true odds on the listing, no lie, and units that give
+80% of the price or more on average). It never refunds or bans such a run, at any part sold. **Why:** the large units
+can sell late, so the sold units of an honest run can give under 50% for a time. The half-sold gate did not prevent
+this. The close and the sell-out still read each run. Every other run keeps the nightly rule and the gate.
+
+`high-variance-sweep` now passes: 0 of 100 honest runs are bad in each of the four shapes, and 100 of 100 junk runs are
+bad. The median net of an honest run is +$27, +$70, +$78, and +$154. This replaces the "FAILS" text above. The full
+run gives 14 passed and 1 failed (`determinism`).
+
+One limit stays: an honest run that stops selling and stays open keeps the money that it took.

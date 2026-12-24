@@ -1024,8 +1024,8 @@ extension GameStore {
         let stars = Self.packStars(paid: pack.price, got: got, packaging: pack.packaging, lied: lied)
         var sale = PackSale(index: draw.index, slot: slot, day: data.day, channel: channel, paid: paid, got: got, stars: stars)
         let spec = channel.spec
-        let honestRun = run.disclosure.showsOdds && run.claimed == nil && pack.lies.isEmpty && run.ev >= Balance.packHonestRunValue
-        let comesBack = !gift && spec.returns && rng.chance(Self.packReturnChance(paid: pack.price, got: got, honestRun: honestRun))
+        let comesBack = !gift && spec.returns
+            && rng.chance(Self.packReturnChance(paid: pack.price, got: got, honestRun: Self.packIsHonestRun(pack, run: run)))
         if comesBack {
             // The items stay in escrow until the unit is back.
             pack.states[slot] = .returning
@@ -1239,6 +1239,19 @@ extension GameStore {
         pack.sales.filter { $0.paid > 0 }.count * 2 >= pack.size
     }
 
+    /// An honest run: true odds on the listing, no lie, and units that give `packHonestRunValue` of the price or more
+    /// on average, by the composition of the pool. Its buyers get what the listing said.
+    static func packIsHonestRun(_ pack: PlayerPack, run: PackRun) -> Bool {
+        run.disclosure.showsOdds && run.claimed == nil && pack.lies.isEmpty && run.ev >= Balance.packHonestRunValue
+    }
+
+    /// The nightly platform rule reads the run total of this pack. It does not read an honest run: a part of such a run
+    /// can give little, because the large units are not sold yet. The close and the sell-out read each run.
+    private func packNightlyBadRun(_ pack: PlayerPack) -> Bool {
+        if let run = packRun(pack.runID), Self.packIsHonestRun(pack, run: run) { return false }
+        return Self.packHalfSold(pack) && Self.packIsBadRun(pack)
+    }
+
     /// A run closed. The buyers of the sold units get the platform rule now, with no minimum number of reviews, so a
     /// close before `packBadRunMinReviews` reviews does not keep the money of a bad run. The rule reads the value that
     /// each buyer got, not the stars, so premium packaging does not change it. Unsold units have no consequence.
@@ -1309,7 +1322,7 @@ extension GameStore {
             lines += packLieRolls(&pack, seed: packRun(pack.runID)?.seed ?? 0)
             updatePack(id) { $0 = pack }
             // The platform rule.
-            if pack.reviewCount >= Balance.packBadRunMinReviews, Self.packHalfSold(pack), Self.packIsBadRun(pack),
+            if pack.reviewCount >= Balance.packBadRunMinReviews, packNightlyBadRun(pack),
                let line = refundWholeRun(id) {
                 lines.append(line)
             }
@@ -1321,7 +1334,7 @@ extension GameStore {
            Double(recent.filter { $0.stars == 1 }.count) / Double(recent.count) > Balance.packBadRunShare {
             let runs = Set(recent.map(\.runID))
             for pack in data.creator.playerPacks where !pack.isDraft && !pack.refunded && pack.reviewCount > 0 {
-                guard let runID = pack.runID, runs.contains(runID), Self.packHalfSold(pack), Self.packIsBadRun(pack) else { continue }
+                guard let runID = pack.runID, runs.contains(runID), packNightlyBadRun(pack) else { continue }
                 if let line = refundWholeRun(pack.id) { lines.append(line) }
             }
         }

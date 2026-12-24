@@ -217,6 +217,8 @@ The player makes and sells mystery packs in Pack Studio (first Inventory screen)
 - **The bad run.** A run is bad when its sold units give less than 50% of the price paid for them, in total. The count
   of weak sales does not matter, so an honest run of many small units and a few large ones is not bad. The platform
   reads this each night from 10 reviews and from a half of the run sold, and at each close with no minimum.
+  **An honest run is exempt from the nightly rule** (the definition is in "Returns"). The large units of such a run can
+  sell late, so a part of the run can give little. The close and the sell-out read each run.
 - **A weak sale.** A buyer who got less than 35% of the price gives 1 star, before the packaging bonus.
 - **Returns.** A buyer of a weak unit can send it back. In an honest run (true odds on the listing, no lie, and units
   that give 80% of the price or more on average), the return chance is 1% for each unit.
