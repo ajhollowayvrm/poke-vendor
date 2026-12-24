@@ -1938,6 +1938,8 @@ final class GameStore {
         lines += asBusiness { storeContactsDayEnd() }
         // Upgrades for the store itself (Model/StoreUpgrades.swift).
         lines += asBusiness { storeUpgradesDayEnd() }
+        // The theme, the event hall, and the appointment (Model/StoreDecor.swift).
+        lines += asBusiness { storeDecorDayEnd() }
         // Store stock still out with no visit open goes back to the shelf (Model/StoreLoans.swift).
         if activeEvent == nil { returnStoreLoans() }
         lines += asBusiness { businessDayEnd() }

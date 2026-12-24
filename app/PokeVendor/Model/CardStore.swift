@@ -52,6 +52,8 @@ enum StoreFixture: String, Codable, CaseIterable, Hashable {
     case vault, shippingDesk, gradingDesk, streamCorner, climateControl, snackBar, tradeKiosk, prizeWall
     /// Moves the dearest back room items onto the shelf while the store sells (docs/72-floor-runner.md).
     case floorRunner
+    // The capability upgrades (Model/StoreDecor.swift).
+    case appointmentRoom, buyCounter, eventHall, windowGallery
     /// A lit case for the store's biggest cards: they sell at the player's showcase price (Model/Showcase.swift).
     case showcase
 
@@ -79,6 +81,10 @@ enum StoreFixture: String, Codable, CaseIterable, Hashable {
         case .tradeKiosk: "Trade-in kiosk"
         case .prizeWall: "Prize wall"
         case .floorRunner: "Floor runner"
+        case .appointmentRoom: "Appointment room"
+        case .buyCounter: "Buy counter"
+        case .eventHall: "Event hall"
+        case .windowGallery: "Window gallery"
         }
     }
 
@@ -103,6 +109,10 @@ enum StoreFixture: String, Codable, CaseIterable, Hashable {
         case .tradeKiosk: "More sellers come to the counter. On clerk days, the kiosk buys small singles for store credit, and they go on the shelf."
         case .prizeWall: "Tournament prizes come off the wall as store credit, not packs. The event standing grows \(Int((Balance.prizeWallStanding - 1) * 100))% faster."
         case .floorRunner: "While the store sells, a sale that frees a shelf space brings the dearest raw card or sealed item from the back room to the shelf. A busy day can sell out the back room. Needs someone at the store."
+        case .appointmentRoom: "One seller with a whole collection comes each week, on the day that you pick. Be at the counter that day."
+        case .buyCounter: "Room for \(Balance.floorSetupMax + Balance.buyCounterSetups) floor setups, not \(Balance.floorSetupMax)."
+        case .eventHall: "A large event on the first Saturday of each month: \(Balance.hallVendors.lowerBound) to \(Balance.hallVendors.upperBound) vendors pay you \(money(Balance.localTableFee)) a table, and more people come in."
+        case .windowGallery: "The window shows one of your completed theme binders."
         case .acrylicCases: "Sealed items on the shelf sell as if the price were \(Int(((1 - Balance.acrylicPerceivedFactor) * 100).rounded()))% lower. You still get the full price."
         case .packDisplay: "Holds \(Balance.packDisplaySlots) loose packs off the sealed shelf. Many customers grab a few packs on the way out."
         case .showcase: "A lit case for \(Balance.showcaseSlots) store cards of \(money(Balance.showcaseMinValue)) or more, at your own price. It brings up to \(Int(Balance.storeShowcaseDrawCap * 100))% more customers, and people stop to look."
@@ -133,6 +143,10 @@ enum StoreFixture: String, Codable, CaseIterable, Hashable {
         case .tradeKiosk: "arrow.left.arrow.right.square"
         case .prizeWall: "gift"
         case .floorRunner: "figure.run"
+        case .appointmentRoom: "calendar.badge.clock"
+        case .buyCounter: "dollarsign.square"
+        case .eventHall: "building.columns"
+        case .windowGallery: "photo.artframe"
         }
     }
 
@@ -143,7 +157,7 @@ enum StoreFixture: String, Codable, CaseIterable, Hashable {
         case .backRoomRacking: .backRoomShelving
         case .backRoomAnnex: .backRoomRacking
         case .climateControl, .vault, .floorRunner: .backRoom
-        case .prizeWall: .playTables
+        case .prizeWall, .eventHall: .playTables
         default: nil
         }
     }
@@ -282,7 +296,8 @@ extension Balance {
                                                     .backRoomShelving: 400, .acrylicCases: 150, .packDisplay: 1200, .showcase: 1000,
                                                     .backRoomRacking: 1500, .backRoomAnnex: 4000, .vault: 2500, .shippingDesk: 800,
                                                     .gradingDesk: 1000, .streamCorner: 1200, .climateControl: 900, .snackBar: 1500,
-                                                    .tradeKiosk: 1200, .prizeWall: 600, .floorRunner: 1500]
+                                                    .tradeKiosk: 1200, .prizeWall: 600, .floorRunner: 1500,
+                                                    .appointmentRoom: 6000, .buyCounter: 4000, .eventHall: 15000, .windowGallery: 5000]
     /// The loose packs that the pack display holds, off the sealed shelf.
     static let packDisplaySlots = 150
     /// The chance that a store customer buys packs at the pack display, by type. A legacy store's customers have no type.
@@ -606,6 +621,8 @@ extension GameStore {
 
     var storeSealedSlots: Int {
         Balance.storeSealedSlots + (data.cardStore?.has(.sealedWall) == true ? Balance.sealedWallSlots : 0) + (data.cardStore?.spaceSlots ?? 0)
+            // The tables of the play café take sealed shelf room (Model/StoreDecor.swift).
+            - (storeTheme == .playCafe ? Balance.cafeSealedSlots : 0)
     }
 
     /// The loose packs that the pack display holds. Zero without the display.
@@ -761,6 +778,8 @@ extension GameStore {
         mean += event.tournament + event.league + event.glow
         // Game shops send singles buyers (Model/ShopTies.swift).
         mean += referralTraffic
+        // The monthly event of the hall (Model/StoreDecor.swift).
+        if isHallDay(day) { mean *= Balance.hallTraffic }
         // A stream from the store corner brings viewers in (Model/StoreUpgrades.swift).
         if let b = s.business, b.streamDay == day { mean += b.streamWalkIns ?? 0 }
         // Empty shelves turn people away. A full store draws a few more.
@@ -1050,6 +1069,7 @@ extension GameStore {
             let price = dayPrice(item)
             let auraLimit = (type == .collectors ? auraCollector : 1) * (price >= Balance.auraPremiumPrice ? auraPremium : 1)
                 * (!item.isCard && Balance.modernSets.contains(item.setSlug) ? auraHype : 1)
+                * (item.graded ? slabThemeFactor : 1)
             guard perceivedPrice(item, price: price) <= limit * auraLimit else { continue }
             revenue += sellFromStore(item, price: price, storeName: storeName)
             sold += 1
@@ -1104,6 +1124,7 @@ extension GameStore {
         let paid: Double?
         let setSlug: String
         let isCard: Bool
+        var graded = false
         let isPack: Bool
         let productKey: String
         let fake: FakeTier?
@@ -1126,7 +1147,7 @@ extension GameStore {
         let cards = stock.cards.map { c in
             StoreShelfItem(id: c.id, name: c.print.name + (c.grade.map { " " + $0.label } ?? ""), market: c.realMarket,
                       seen: Balance.quotesOn ? c.seenRealPrice : nil, paid: c.paid,
-                      setSlug: c.setSlug, isCard: true, isPack: false, productKey: "", fake: c.fake, known: c.isKnownFake,
+                      setSlug: c.setSlug, isCard: true, graded: c.grade != nil, isPack: false, productKey: "", fake: c.fake, known: c.isKnownFake,
                       showcase: c.inShowcase, showcasePrice: c.inShowcase ? showcasePrice(c) : nil)
         }
         let sealed = stock.sealed.map { s in
@@ -1222,7 +1243,7 @@ extension GameStore {
             bizLedger(-overhead.total, .storeOverhead, "Store overhead · \(s.name)")
             addStoreCost(rent + overhead.total, to: &s)
             lines = ["Store rent paid: \(money(rent)) for \(s.name).",
-                     "Store overhead paid: \(money(overhead.total)). Card fees \(money(overhead.fees)), insurance \(money(overhead.insurance)), utilities \(money(overhead.utilities)), software \(money(overhead.software))\(overhead.website > 0 ? ", website hosting \(money(overhead.website))" : "")."] + lines
+                     "Store overhead paid: \(money(overhead.total)). Card fees \(money(overhead.fees)), insurance \(money(overhead.insurance)), utilities \(money(overhead.utilities)), software \(money(overhead.software)), stock insurance \(money(overhead.stock)), fixture upkeep \(money(overhead.upkeep))\(overhead.website > 0 ? ", website hosting \(money(overhead.website))" : "")."] + lines
             data.cardStore = s
             return lines
         }

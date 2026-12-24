@@ -676,7 +676,7 @@ struct FloorBox: View {
     var body: some View {
         let dead = store.deadStock
         DetailBox(title: "The floor") {
-            Text("Room for \(Balance.floorSetupMax) setups. Each change costs \(money(Balance.floorChangeCost)) and \(formatHours(Balance.floorChangeHours)) of your time.")
+            Text("Room for \(store.floorSetupRoom) setups. Each change costs \(money(Balance.floorChangeCost)) and \(formatHours(Balance.floorChangeHours)) of your time.")
                 .font(.caption2).foregroundStyle(Theme.muted)
             ForEach(FloorSetup.allCases) { f in
                 let on = store.floorSetups.contains(f)

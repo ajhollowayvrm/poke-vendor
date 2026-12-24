@@ -121,6 +121,9 @@ struct BusinessState: Codable, Hashable {
     /// The errand list of the runners, in order, and the last errand (Model/StaffRunner.swift). Nil: all of them.
     var errands: [RunnerErrand]?
     var lastErrand: RunnerErrand?
+    /// The appointment room: the weekday, and the day of the last appointment (Model/StoreDecor.swift).
+    var appointmentDay: Int?
+    var lastAppointment: Int?
     /// The floor, clearance, today's decision, and rival moves (`Model/StoreFloor.swift`).
     var floor: [String]?
     var clearance: [String]?
@@ -186,6 +189,8 @@ struct BusinessState: Codable, Hashable {
         floorRunner = try c.decodeIfPresent(String.self, forKey: .floorRunner)
         errands = try c.decodeIfPresent([RunnerErrand].self, forKey: .errands)
         lastErrand = try c.decodeIfPresent(RunnerErrand.self, forKey: .lastErrand)
+        appointmentDay = try c.decodeIfPresent(Int.self, forKey: .appointmentDay)
+        lastAppointment = try c.decodeIfPresent(Int.self, forKey: .lastAppointment)
     }
 
     /// The rating: the last reviews, with a prior of a few 4-star reviews, so one bad review does not sink a new store.
@@ -262,7 +267,9 @@ extension GameStore {
         let boost = business.typeBoost
         var mix = s.location.customerMix
         let floor = floorTypeBoost
-        for t in CustomerType.allCases { mix[t, default: 0] += (boost[t] ?? 0) + (floor[t] ?? 0) }
+        let theme = storeTheme?.mix ?? [:]
+        for t in CustomerType.allCases { mix[t, default: 0] += (boost[t] ?? 0) + (floor[t] ?? 0) + (theme[t] ?? 0) }
+        for t in CustomerType.allCases { mix[t] = max(0, mix[t] ?? 0) }
         // The family axis of the auras changes the share of kids and parents (Model/Auras.swift).
         mix[.kids, default: 0] *= auraMultiplier(.family)
         let total = mix.values.reduce(0, +)
@@ -451,7 +458,6 @@ extension GameStore {
     /// The overhead of 28 days, without the card fees.
     var storeOverheadEstimate: Double {
         guard let s = data.cardStore else { return 0 }
-        let o = storeOverhead(s)
-        return o.insurance + o.utilities + o.software + o.website
+        return storeOverhead(s).fixed
     }
 }

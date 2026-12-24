@@ -70,3 +70,16 @@ changes a number, a formula, a limit, or a decided item. The commit of a phase a
   clerks and the managers only.
 - **Two small rates have no number in the plan.** "A 1-star review is a little more likely" with a hustler is 3% of the
   reviews. A sale by the staff gives a good treatment event at 25%, or at 40% with a talker or an expert.
+
+## Phase 5 (section C and the "Store operating costs" rule)
+
+- **The theme shares add to the customer mix in the same way as a floor setup** (`floorTypeBoost`): +0.08 to the share, then
+  the mix scales to 1. A share stops at 0.
+- **The event hall uses existing numbers.** The plan names the event and the table fees, and gives no amount. The fee is the
+  table fee of a local show ($40), and the traffic of the day is the grand opening bonus (×1.5). It has 8 to 16 vendors, on
+  the first Saturday of each month.
+- **An appointment needs the player at the counter.** Staff never buy a collection (section B), so a seller who does not
+  find the player leaves.
+- **The window gallery is on sale in this phase, and it shows a binder from Phase 9 on.** The plan puts the display with the
+  binder yields in section I.1.
+- **The rent text of the next space step has the annex share now.** It left the back room annex out before.

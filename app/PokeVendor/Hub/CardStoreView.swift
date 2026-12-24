@@ -91,6 +91,7 @@ struct CardStoreView: View {
                     case .setup:
                         fixturesBox
                         StoreEventsBox()
+                        StoreDecorBox()
                         StoreSpaceBox()
                         leaseBox(s)
                     }
@@ -1047,7 +1048,7 @@ struct CardStoreView: View {
                 Text("Month to month. You can close at any time.").font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
             }
             let overhead = store.storeOverhead(s)
-            Text("Overhead every 28 days: insurance \(money(overhead.insurance)), utilities \(money(overhead.utilities)), software \(money(overhead.software)), and a \(Int(Balance.cardFeeRate * 100))% card fee on sales.")
+            Text("Overhead every 28 days: insurance \(money(overhead.insurance)), utilities \(money(overhead.utilities)), software \(money(overhead.software)), stock insurance \(money(overhead.stock)) (\(HouseRule.incomeTax.text(Balance.stockInsuranceRate)) of the stock), fixture upkeep \(money(overhead.upkeep)) (\(HouseRule.incomeTax.text(Balance.fixtureUpkeepRate)) of the fixtures), and a \(Int(Balance.cardFeeRate * 100))% card fee on sales.")
                 .font(.caption)
                 .foregroundStyle(Theme.muted)
             Text("Deposit \(money(s.deposit)) ·\u{00A0}signed on day \(s.leaseDay + 1). If you miss a payment, the landlord locks the store, keeps the deposit, and word gets around. The two game shops consign for you and rent you a case only at Trusted while you own a store.")

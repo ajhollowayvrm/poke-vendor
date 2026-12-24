@@ -140,7 +140,7 @@ extension GameStore {
     func floorBlock(_ setup: FloorSetup) -> String? {
         let on = floorSetups
         if on.contains(setup) { return nil }
-        if on.count >= Balance.floorSetupMax { return "The floor has room for \(Balance.floorSetupMax). Take one out first." }
+        if on.count >= floorSetupRoom { return "The floor has room for \(floorSetupRoom). Take one out first." }
         if setup == .playArea, data.cardStore?.has(.playTables) != true { return "Needs the play tables." }
         if !bizAfford(Balance.floorChangeCost) { return "It costs \(money(Balance.floorChangeCost))." }
         if slot(for: Balance.floorChangeHours, at: .ownStore) == nil { return "There is no time left today." }

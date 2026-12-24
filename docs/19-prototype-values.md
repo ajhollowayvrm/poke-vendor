@@ -633,7 +633,7 @@ See [25-payment-methods.md](25-payment-methods.md). The code is in `Model/Paymen
 | Credit expiry | 56 days after the store gives it. Warning 7 days before. The oldest credit is used first |
 | Sealed buylist | Off, or 60%, 70%, 80% of market in cash. Daily budget $100, $250 (default), $500, or $1,000. Walk-in sellers: 6% of the clerk-hour customers at 70%, scaled by rate ÷ 70%. A seller wants 55% to 85% of market at least. Product of $15 or more |
 | Consignment in the own store | Store cut 15%, 20% (default), or 25%. Up to 3 cards a day, 8% of the clerk-hour customers at 20%. Each point of cut over 20% takes 4 points of the sellers away. Card of $8 or more. Unsold cards go back after 28 days |
-| Bigger space | Bigger unit $2,500, large unit $4,500. Each step: +40 card slots, +40 sealed slots, +25% of the lease rent, +25% insurance and utilities |
+| Bigger space | Bigger unit $2,500, large unit $4,500, flagship floor $12,000. The first two steps: +40 card slots, +40 sealed slots, +25% of the lease rent. The flagship floor: +60, +60, +35%. Each step: +25% insurance and utilities |
 
 ## Packing and crowds
 
@@ -1392,6 +1392,7 @@ Starting cash applies to a new run only.
 | Customer price tolerance | 100% | 92% to 108% |
 | Store rent | 100% | 50% to 200% |
 | Staff wages | 100% | 50% to 200% |
+| Store operating costs | 100% | 0% to 200% |
 | Income tax | 20% | 0% to 35% |
 | Sales tax | 7% | 0% to 12% |
 | Lost packages | 1% | 0% to 5% |

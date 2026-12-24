@@ -87,7 +87,7 @@ extension GameStore {
     }
 
     /// Adds money to today's store record.
-    private func addTodayRevenue(_ amount: Double) {
+    func addTodayRevenue(_ amount: Double) {
         guard var s = data.cardStore, var record = s.history.last, record.day == data.day else { return }
         record.revenue += amount
         s.history[s.history.count - 1] = record

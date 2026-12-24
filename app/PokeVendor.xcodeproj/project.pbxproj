@@ -84,6 +84,7 @@
 		26A601B7CD530F60D20DE3CE /* Hunting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D314A3803CBF79CDBF1B10B /* Hunting.swift */; };
 		26B8423B936375AEC063BEEB /* burning-shadows.json in Resources */ = {isa = PBXBuildFile; fileRef = 7E94D7F70903BA100DDFBA0F /* burning-shadows.json */; };
 		2771CE9F0B18A7BDD732B7DC /* surging-sparks.json in Resources */ = {isa = PBXBuildFile; fileRef = E389E8E864F1F2802B2B9E76 /* surging-sparks.json */; };
+		27B65E42F35F0F53873150AD /* StoreChecks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CD69B0D4BFC776830D55D48 /* StoreChecks.swift */; };
 		27F5615670E8BE920163EB36 /* BusinessAccount.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4835AA8B2EB45F68262433AF /* BusinessAccount.swift */; };
 		290A84E7043308C76B2FD6A9 /* SaleReceiptView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32DA09FC2EFE76D57AFC6910 /* SaleReceiptView.swift */; };
 		2982DA3B3C7D612B5F4E2142 /* StoreMarketing.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C6899A5756FD01A03265AE /* StoreMarketing.swift */; };
@@ -274,6 +275,7 @@
 		8CCC8757AD4C0822A19C1850 /* SealedSales.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62ADA81BFC7DD536B4E9A7D7 /* SealedSales.swift */; };
 		8D9CD92A923D609114A13F02 /* SeriesSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = A51B1197436685A0909B3D55 /* SeriesSchedule.swift */; };
 		8EA2B28FB0E6812C4D053D85 /* Quotes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D4A969877518DCA4A67F22A /* Quotes.swift */; };
+		8F74D5DE15B55A31CF3F473E /* StoreDecor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D387566B91F91FDCA6C844D2 /* StoreDecor.swift */; };
 		8FDCFF6CEAF36FB65977A63B /* MarketCallsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D49F400F8DA4838230D6F2EA /* MarketCallsView.swift */; };
 		9051563439DF4BC0856C9957 /* StoreOpening.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A2BADDF7157E101C4CE6CC6 /* StoreOpening.swift */; };
 		90D63B86C64FE5FAC5353460 /* PrintRuns.swift in Sources */ = {isa = PBXBuildFile; fileRef = E31479E39C7B363F7E989E45 /* PrintRuns.swift */; };
@@ -670,6 +672,7 @@
 		5B75FBFA8961BCEB1A970A90 /* LiveStream.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveStream.swift; sourceTree = "<group>"; };
 		5B8140DE4BB075F2AEE26907 /* GradingChecks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GradingChecks.swift; sourceTree = "<group>"; };
 		5BC5E06D2611E27D5195B7E9 /* Sales.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sales.swift; sourceTree = "<group>"; };
+		5CD69B0D4BFC776830D55D48 /* StoreChecks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreChecks.swift; sourceTree = "<group>"; };
 		5D28958F9B2D8751BA6C33B1 /* AskContactSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskContactSheet.swift; sourceTree = "<group>"; };
 		5D8AC9BA20E99FD7B453835C /* Showcase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Showcase.swift; sourceTree = "<group>"; };
 		5E5AB88AEE87E1970C61F07F /* TaxBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaxBox.swift; sourceTree = "<group>"; };
@@ -882,6 +885,7 @@
 		D0A2E7965BD452ED910DD1B7 /* Callouts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Callouts.swift; sourceTree = "<group>"; };
 		D0BAFF4CB6F021155CF381FF /* RentalViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RentalViews.swift; sourceTree = "<group>"; };
 		D24E9F46D8D0F6804E3A974E /* next-destinies.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "next-destinies.json"; sourceTree = "<group>"; };
+		D387566B91F91FDCA6C844D2 /* StoreDecor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreDecor.swift; sourceTree = "<group>"; };
 		D3C180A062FEB64E1EB184FD /* legends-awakened.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "legends-awakened.json"; sourceTree = "<group>"; };
 		D439F10D2937F79B968A0331 /* StorageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageView.swift; sourceTree = "<group>"; };
 		D49F400F8DA4838230D6F2EA /* MarketCallsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarketCallsView.swift; sourceTree = "<group>"; };
@@ -1072,6 +1076,7 @@
 				13A4EAC465C961D9E3E19036 /* PricingChecks.swift */,
 				29BDE8C3A114AC6BF29004D3 /* RuleChecks.swift */,
 				D962328CF3CFA43C89B9E697 /* StaffChecks.swift */,
+				5CD69B0D4BFC776830D55D48 /* StoreChecks.swift */,
 				44BE4805C5696D39D41132C7 /* Verify.swift */,
 			);
 			path = Verify;
@@ -1406,6 +1411,7 @@
 				9814967BDC613C1BD5438238 /* StoreConsignment.swift */,
 				4458A0E7D830E2C00B1F0F8B /* StoreContacts.swift */,
 				8B2D4F0B41BB26895C1EE675 /* StoreCredit.swift */,
+				D387566B91F91FDCA6C844D2 /* StoreDecor.swift */,
 				71039722F060097A21B22BB3 /* StoreEvents.swift */,
 				1879E156A1D58605E7F4ACD9 /* StoreExpansion.swift */,
 				5907C04AFE08013BEED3F9A6 /* StoreExtras.swift */,
@@ -2094,9 +2100,11 @@
 				391FE9C25B3DF37C80DF9154 /* StoreBackRoom.swift in Sources */,
 				8B16F2EE84A9528C28BE4EFF /* StoreBusiness.swift in Sources */,
 				B4523C2769E07A40AC0C28E7 /* StoreBuying.swift in Sources */,
+				27B65E42F35F0F53873150AD /* StoreChecks.swift in Sources */,
 				7DFD60F0D41615FE1621698C /* StoreConsignment.swift in Sources */,
 				B9165B0367152051B86CC2DB /* StoreContacts.swift in Sources */,
 				2DA14E7BA1560F6058013971 /* StoreCredit.swift in Sources */,
+				8F74D5DE15B55A31CF3F473E /* StoreDecor.swift in Sources */,
 				BDF93E32D155D521D1F428B1 /* StoreEvents.swift in Sources */,
 				78B92CCF91EC081E4F6E9F6A /* StoreEventsBox.swift in Sources */,
 				40AE7B5A28901732EAC66C43 /* StoreExpansion.swift in Sources */,

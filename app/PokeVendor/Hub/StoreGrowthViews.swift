@@ -101,6 +101,49 @@ struct StoreConsignmentBox: View {
     }
 }
 
+/// The decor theme, and the day of the weekly appointment (Model/StoreDecor.swift).
+struct StoreDecorBox: View {
+    @Environment(GameStore.self) private var store
+    @State private var picked: StoreTheme?
+
+    var body: some View {
+        DetailBox(title: "Decor") {
+            ForEach(StoreTheme.allCases) { theme in
+                let on = store.storeTheme == theme
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: theme.icon).font(.title3).foregroundStyle(on ? Theme.green : Theme.cyan).frame(width: 28)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(theme.rawValue).font(.subheadline.weight(.semibold))
+                        Text(theme.detail).font(.caption).foregroundStyle(Theme.muted)
+                    }
+                    Spacer()
+                    if on {
+                        Tag(text: "ON", color: Theme.green)
+                    } else {
+                        Button(money(Balance.themeCost)) { picked = theme }
+                            .buttonStyle(PillStyle(prominent: true))
+                            .disabled(!store.canSetTheme(theme))
+                    }
+                }
+            }
+            Text("One theme at a time. A change costs \(money(Balance.themeCost)) again.").font(.caption).foregroundStyle(Theme.muted)
+            if store.cardStore?.has(.appointmentRoom) == true {
+                Divider().overlay(Theme.line)
+                Picker("Appointment day", selection: Binding(get: { store.appointmentWeekday }, set: { store.setAppointmentDay($0) })) {
+                    Text("None").tag(Int?.none)
+                    ForEach(0..<7, id: \.self) { Text(GameStore.weekdays[$0]).tag(Int?.some($0)) }
+                }
+                .font(.subheadline)
+                Text("A seller with a whole collection comes to the counter that day each week.").font(.caption).foregroundStyle(Theme.muted)
+            }
+        }
+        .confirmationDialog("Change the decor?", isPresented: Binding(get: { picked != nil }, set: { if !$0 { picked = nil } }), titleVisibility: .visible, presenting: picked) { theme in
+            Button("\(theme.rawValue) for \(money(Balance.themeCost))") { store.setTheme(theme) }
+            Button("Cancel", role: .cancel) {}
+        } message: { Text($0.detail) }
+    }
+}
+
 /// A bigger unit: more room, and a higher rent.
 struct StoreSpaceBox: View {
     @Environment(GameStore.self) private var store
@@ -117,7 +160,7 @@ struct StoreSpaceBox: View {
                     HStack(alignment: .top, spacing: 12) {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(step.name).font(.subheadline.weight(.semibold))
-                            Text("\(Balance.spaceSlotsPerLevel) more card slots and \(Balance.spaceSlotsPerLevel) more sealed slots. Rent goes from \(money(s.rent)) to \(money(store.rentAfterUpgrade(s))) every 28 days, from the next rent day. Insurance and utilities go up \(Int(Balance.spaceOverheadStep * 100))% too.")
+                            Text("\(Balance.spaceSlots[s.growth.space]) more card slots and \(Balance.spaceSlots[s.growth.space]) more sealed slots. Rent goes from \(money(s.rent)) to \(money(store.rentAfterUpgrade(s))) every 28 days, from the next rent day. Insurance and utilities go up \(Int(Balance.spaceOverheadStep * 100))% too.")
                                 .font(.caption)
                                 .foregroundStyle(Theme.muted)
                         }

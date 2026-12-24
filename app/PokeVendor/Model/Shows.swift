@@ -1869,6 +1869,14 @@ final class ShowSession {
         // At the store counter, the store showcase brings its own buyers.
         if v == nil, venue.kind == .store, Double.random(in: 0..<1) < store.storeShowcaseBuyerChance { v = makeStoreShowcaseBuyer() }
         // At the player's store, some people come with a job for the player (Model/CounterEvents.swift).
+        // The weekly appointment is the first person of the shift (Model/StoreDecor.swift).
+        if v == nil, venue.kind == .store, store.appointmentDue {
+            store.noteAppointment()
+            if var seller = makeCollectionSeller() {
+                seller.line = "I have an appointment. " + seller.line
+                v = seller
+            }
+        }
         if v == nil, venue.kind == .store, Double.random(in: 0..<1) < Balance.counterEventShare {
             if let event = makeCounterEvent() { return event }
         }
@@ -2040,6 +2048,7 @@ final class ShowSession {
         }
         // The auras (Model/Auras.swift): collectors and slab buyers, modern sealed, and items from $200.
         if type == .collector || type == .vintageFan || item.graded { top *= store.auraMultiplier(.collector) }
+        if venue.kind == .store, item.graded { top *= store.slabThemeFactor }
         if item.kind == .sealed, Balance.modernSets.contains(item.setSlug) { top *= store.auraMultiplier(.hypeSales) }
         if asking(item) >= Balance.auraPremiumPrice { top *= store.auraMultiplier(.premium) }
         var line = ""

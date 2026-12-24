@@ -23,6 +23,7 @@ enum VerifyRules {
             log.expect(abs(rule.legal(rule.standard) - rule.standard) < 1e-9, "\(rule.label): the default is not on a step")
         }
         balance(log)
+        storeCosts(log)
         let rules = Verify.slice(HouseRule.allCases)
         for rule in rules {
             for value in [rule.range.lowerBound, rule.range.upperBound] {
@@ -66,10 +67,38 @@ enum VerifyRules {
             ("Job.ladder", Job.ladder[0].weeklyPay, 640), ("foodMonthly", Balance.foodMonthly, 350),
             ("storeBuyerLimit low", Balance.storeBuyerLimit.lowerBound, 0.92), ("storeBuyerLimit high", Balance.storeBuyerLimit.upperBound, 1.28),
             ("storeRent", Balance.storeRent[.mainStreet] ?? 0, 2_400), ("clerkWage", Balance.clerkWage, 120), ("staffWageBase", Balance.staffWageBase, 13),
+            ("stockInsuranceRate", Balance.stockInsuranceRate, 0.005), ("fixtureUpkeepRate", Balance.fixtureUpkeepRate, 0.02),
             ("incomeTaxRate", Balance.incomeTaxRate, 0.20), ("salesTaxRate", Balance.salesTaxRate, 0.07), ("lossChance", Balance.lossChance, 0.01),
             ("blackLabelChance", Balance.blackLabelChance, 0.043), ("rushPremium", Balance.rushPremium, 0.25),
         ]
         for (name, value, want) in pairs { log.expect(abs(value - want) < 1e-9, "\(name) is \(value) with no override, not \(want)") }
+    }
+
+    /// The two costs of section C scale with their rule, and the forecast has the scaled values.
+    private static func storeCosts(_ log: VerifyLog) {
+        log.step("store operating costs")
+        let rule = HouseRule.storeCosts
+        for value in [rule.standard, rule.range.lowerBound, rule.range.upperBound] {
+            Verify.rules = [rule: value]
+            let store = Verify.world()
+            store.testOpenCardStore()
+            store.data.cardStore?.fixtures = [.extraCase, .pos]
+            for print in VerifyPricing.prints(.to100, count: 20) {
+                store.addTestCard(print, slug: print.setSlug ?? "")
+                store.data.raw[store.data.raw.count - 1].status = .inStore(since: 0)
+            }
+            guard let s = store.data.cardStore else { return }
+            let o = store.storeOverhead(s)
+            // The costs at the default, for the stock and the fixtures of this world.
+            let base = (stock: store.stockOnPremises * 0.005, upkeep: s.fixtures.reduce(0) { $0 + $1.cost } * 0.02)
+            log.expect(base.stock > 0 && base.upkeep > 0, "the default store has no operating costs")
+            log.expect(abs(o.stock - base.stock * value) < 0.0051 && abs(o.upkeep - base.upkeep * value) < 0.0051,
+                       "\(rule.label) at \(rule.text(value)): \(money(o.stock)) and \(money(o.upkeep)), from \(money(base.stock)) and \(money(base.upkeep))")
+            let rest = o.insurance + o.utilities + o.software + o.website
+            log.expect(abs(store.storeOverheadEstimate - rest - o.stock - o.upkeep) < 0.001, "\(rule.label) at \(rule.text(value)): the forecast does not have the scaled costs")
+        }
+        Verify.rules = [:]
+        _ = Verify.world()
     }
 
     /// A world with money, a job, a store with stock and a clerk, and online listings.

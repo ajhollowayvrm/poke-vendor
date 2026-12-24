@@ -6,7 +6,7 @@ import Foundation
 
 enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
     // Economy
-    case startingCash, homeRent, rentRise, jobPay, livingCosts, priceTolerance, storeRent, staffWages, incomeTax, salesTax, lostPackages
+    case startingCash, homeRent, rentRise, jobPay, livingCosts, priceTolerance, storeRent, staffWages, storeCosts, incomeTax, salesTax, lostPackages
     // Grading
     case gradingFees, gradingTime, blackLabel, rushPremium
 
@@ -38,6 +38,7 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
         case .priceTolerance: "Customer price tolerance"
         case .storeRent: "Store rent"
         case .staffWages: "Staff wages"
+        case .storeCosts: "Store operating costs"
         case .incomeTax: "Income tax"
         case .salesTax: "Sales tax"
         case .lostPackages: "Lost packages"
@@ -54,7 +55,7 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
         case .startingCash: 500
         case .homeRent: 1_400
         case .rentRise: 0.05
-        case .jobPay, .livingCosts, .priceTolerance, .storeRent, .staffWages, .gradingFees, .gradingTime: 1
+        case .jobPay, .livingCosts, .priceTolerance, .storeRent, .staffWages, .storeCosts, .gradingFees, .gradingTime: 1
         case .blackLabel: 0.043
         case .rushPremium: 0.25
         case .incomeTax: 0.20
@@ -70,7 +71,7 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
         case .homeRent: 600...3_000
         case .rentRise: 0...0.10
         case .jobPay, .storeRent, .staffWages: 0.5...2
-        case .livingCosts: 0...2
+        case .livingCosts, .storeCosts: 0...2
         case .priceTolerance: 0.92...1.08
         case .incomeTax: 0...0.35
         case .salesTax: 0...0.12
@@ -86,7 +87,7 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
         switch self {
         case .startingCash: 100
         case .homeRent: 50
-        case .jobPay, .livingCosts, .storeRent, .staffWages, .gradingFees, .gradingTime, .rushPremium: 0.05
+        case .jobPay, .livingCosts, .storeRent, .staffWages, .storeCosts, .gradingFees, .gradingTime, .rushPremium: 0.05
         case .blackLabel: 0.001
         case .rentRise, .priceTolerance, .incomeTax, .salesTax: 0.01
         case .lostPackages: 0.005

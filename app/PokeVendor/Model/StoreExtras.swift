@@ -35,6 +35,8 @@ struct StoreExtras: Codable, Hashable {
     /// The cash offer for sealed product from walk-in sellers, as a share of market. 0 means off.
     var sealedRate = 0.0
     var sealedBudget = Balance.sealedBuyBudgets[1]
+    /// The decor (Model/StoreDecor.swift). Nil: plain.
+    var theme: StoreTheme?
 }
 
 extension CardStoreState {
@@ -44,7 +46,7 @@ extension CardStoreState {
     }
 
     /// Extra room from a bigger unit, for cards and for sealed items.
-    var spaceSlots: Int { growth.space * Balance.spaceSlotsPerLevel }
+    var spaceSlots: Int { Balance.spaceSlots.prefix(growth.space).reduce(0, +) }
 
     /// Notes credit that the store gives today.
     mutating func noteCredit(_ amount: Double, day: Int) {
@@ -95,12 +97,13 @@ extension Balance {
     static let sealedBuyMinMarket = 15.0
 
     // A bigger space.
-    /// The price of each step up. The first step is a bigger unit, and the second is a large unit.
-    static let spaceCosts = [2500.0, 4500]
-    static let spaceNames = ["Bigger unit", "Large unit"]
+    /// The price of each step up: a bigger unit, a large unit, and the flagship floor.
+    static let spaceCosts = [2500.0, 4500, 12_000]
+    static let spaceNames = ["Bigger unit", "Large unit", "Flagship floor"]
     /// Each step adds this many card slots and this many sealed slots.
-    static let spaceSlotsPerLevel = 40
-    /// Each step adds this share of the base rent, and of the insurance and the utilities.
-    static let spaceRentStep = 0.25
+    static let spaceSlots = [40, 40, 60]
+    /// Each step adds this share of the base rent.
+    static let spaceRentSteps = [0.25, 0.25, 0.35]
+    /// Each step adds this share of the insurance and the utilities.
     static let spaceOverheadStep = 0.25
 }

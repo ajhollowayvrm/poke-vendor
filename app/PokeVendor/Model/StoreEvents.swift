@@ -194,6 +194,7 @@ extension GameStore {
         let cohost = cohostShop(plan, today: today)
         if cohost != nil { players = Int((Double(players) * Balance.cohostPlayers).rounded()) }
         // The snack bar keeps players around (Model/StoreUpgrades.swift).
+        if storeTheme == .playCafe { players = Int((Double(players) * Balance.cafeEventPlayers).rounded()) }
         if s.has(.snackBar) { players = Int((Double(players) * Balance.snackEventPlayers).rounded()) }
         // A rival's tournament on the same night (Model/StoreFloor.swift).
         if kind == .tournament, eventClash { players = Int((Double(players) * Balance.eventClashPlayers).rounded()) }
