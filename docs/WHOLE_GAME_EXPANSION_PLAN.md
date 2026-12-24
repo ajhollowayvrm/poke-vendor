@@ -787,7 +787,7 @@ A list that says yes to all is not a plan. The plan recommends these.
     - Cost: goals can be easier for a tuned run. No screen marks this.
 
 12. **New operating costs: on by default?**
-   - **AJ decided (2026-12-23): Yes.**
+    - **AJ decided (2026-12-23): Yes.**
     - Recommendation: yes.
     - Cost of yes: a large store earns about $760 to $1,360 less for 28 days.
     - Cost of no: money still has no sink unless you switch it on.
@@ -888,7 +888,7 @@ The values are copied from the code by script on 2026-12-23. All are compiled in
 | `deliveryDays` | `[ .pokemonCenter: 5, .amazon: 2, .reseller: 3, .ebay: 4, .facebook: 4, ]` |
 | `facebookPickupHours` | `0.25` |
 | `fbLaterPickupChance` | `0.5` |
-| `gradingTiers` | `[` |
+| `gradingTiers` | PSA (fee / days): Value Bulk $24.99/45, Regular $79.99/21, Express $199/10, Super Express $349/5, Walk-Through $599/3, Premium 1 $999/2, Premium 2 $1,999/2, Premium 3 $2,999/2, Premium 5 $4,999/2, Premium 10 $9,999/2. CGC: Economy $18/30, Standard $30/12, Express $65/5. BGS: Base $20/40, Standard $50/15, Express $100/7 |
 
 ---
 
