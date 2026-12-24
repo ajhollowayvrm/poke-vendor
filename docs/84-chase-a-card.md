@@ -14,7 +14,7 @@ format chases **one printing of one card**, and it follows the packs that the pl
   print is not in the picker.
 - The player picks a schedule ([52-series-update.md](52-series-update.md)). There is no day limit.
 - The format counts in the limit of 4 scheduled series. Only one hunt runs at a time.
-- The game names the series from the target, for example "Chasing Umbreon ex (Special illustration rare)".
+- The game names the series from the target, for example "Chasing Umbreon ex (SIR)".
 
 ## Episodes
 

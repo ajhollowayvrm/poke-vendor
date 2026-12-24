@@ -121,7 +121,7 @@ extension GameStore {
     func chaseName(_ target: ChaseTarget) -> String {
         guard let p = target.print else { return "Chasing \(target.name)" }
         // "Holo" and a plain print do not tell two printings apart. The rarity does.
-        let printing = ["", "Holo"].contains(p.variantShort) ? p.rarityName(in: target.slug) : p.variantShort
+        let printing = ["", "Holo"].contains(p.variantShort) ? p.rarityCode(in: target.slug) : p.variantShort
         return "Chasing \(p.name) (\(printing))"
     }
 
