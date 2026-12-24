@@ -5,6 +5,7 @@ import Foundation
 extension VerifyCheck {
     static let ambient = VerifyCheck(name: "ambient-bounds", covers: "110, 112, 115, 143, E152; parts of 116, 123, 134") { log in
         await VerifyLoop.ambient(log)
+        VerifyLoop.dropIns(log)
     }
 
     static let editions = VerifyCheck(name: "editions", covers: "E145, E146, E147, E148, E149; part of E150") { log in
@@ -115,6 +116,33 @@ enum VerifyLoop {
                 && a.data.creator.world.news == b.data.creator.world.news
             if !same { log.fail("two worlds with the same seed differ on day \(day)"); break }
         }
+    }
+
+    /// Friends drop in at the store: at most one time in 28 days for each influencer (section K.4 of the expansion plan).
+    static func dropIns(_ log: VerifyLog) {
+        let store = busyWorld(seed: 44)
+        store.testOpenCardStore()
+        for person in Influencer.catalog { store.updateInfluencer(person.id) { $0.relationship = 90 } }
+        var last: [String: Int] = [:], visits = 0
+        for day in 1...200 {
+            log.step("drop-ins, day \(day)")
+            store.data.day += 1
+            store.syncMarket()
+            let before = store.data.cash
+            _ = store.dropInsEndDay()
+            log.expect(store.data.cash == before, "day \(day): a drop-in moved money")
+            var today = 0
+            for person in Influencer.catalog {
+                guard let now = store.influencerState(person.id).lastDropIn, now == store.data.day else { continue }
+                if let old = last[person.id] { log.expect(now - old >= Balance.dropInGapDays, "\(person.id): drop-ins on day \(old) and day \(now)") }
+                last[person.id] = now
+                visits += 1
+                today += 1
+            }
+            log.expect(today <= 1, "day \(day): \(today) drop-ins")
+        }
+        log.expect(visits > 0, "no friend drops in")
+        log.note("\(visits) drop-ins of \(last.count) influencers in 200 days")
     }
 
     // MARK: - Editions

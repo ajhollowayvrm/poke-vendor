@@ -72,6 +72,8 @@ enum VerifyRules {
             ("blackLabelChance", Balance.blackLabelChance, 0.043), ("rushPremium", Balance.rushPremium, 0.25),
             ("marketEventChance", Balance.marketEventChance, 0.06), ("showTheftChance", Balance.showTheftChance, 0.05),
             ("carBreakInChance", Balance.carBreakInChance, 0.015), ("homeDamageChance", Balance.homeDamageChance, 0.008),
+            ("mysteryBuyback", Balance.mysteryBuyback, 0.85), ("packShopperBase", Balance.packShopperBase, 20), ("packReturnBase", Balance.packReturnBase, 0.01),
+            ("packBanDays", Double(Balance.packBanDays), 28), ("packLieBase", Balance.packLieBase, 0.02),
             ("rivalShowBase", Balance.rivalShowBase, 0.25), ("rivalArcsOn", Balance.rivalArcsOn ? 1 : 0, 1),
             ("ambientEventChance", Balance.ambientEventChance, 0.004), ("auditBaseChance", Balance.auditBaseChance, 0.01),
             ("fake rate", Counterfeit.rate(source: .ebay, sealed: false, slug: nil, market: 10, msrp: nil), 0.08),
@@ -137,7 +139,7 @@ private extension HouseRule {
     /// True when a high value helps the player.
     var sellerWantsHigh: Bool {
         switch self {
-        case .startingCash, .jobPay, .priceTolerance, .marketNews: true
+        case .startingCash, .jobPay, .priceTolerance, .marketNews, .mysteryBuyback, .packShoppers: true
         default: false
         }
     }

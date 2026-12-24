@@ -24,6 +24,8 @@ struct CreatorEconomy: Codable {
     var playerPacks: [PlayerPack] = []
     var reviews: [PackReview] = []
     var promos: [PackPromo] = []
+    /// The co-branded runs that the player put on sale (Model/CreatorExtras.swift).
+    var partnerRuns: Int?
     var packSeller = PackSellerState()
     var sentiment = AudienceSentiment()
     /// The ambient influencer loop (plan section 4A).
@@ -50,6 +52,7 @@ extension CreatorEconomy {
         playerPacks = v(.playerPacks, playerPacks)
         reviews = v(.reviews, reviews)
         promos = v(.promos, promos)
+        partnerRuns = v(.partnerRuns, partnerRuns)
         packSeller = v(.packSeller, packSeller)
         sentiment = v(.sentiment, sentiment)
         world = v(.world, world)
@@ -89,6 +92,8 @@ struct InfluencerState: Codable, Hashable {
     var lockedFee: Double?
     /// The last day with "Say hello" or "Talk" at an event (Model/InfluencerAmbient.swift). Nil: no such day yet.
     var lastMeetDay: Int?
+    /// The last day that they dropped in at the store (Model/CreatorExtras.swift).
+    var lastDropIn: Int?
 }
 
 // MARK: - Collabs and favors (phase 4)
@@ -161,7 +166,11 @@ struct FavorEntry: Codable, Identifiable, Hashable {
     var expiresDay: Int
     /// The influencer that got the favor, when this entry is the part for a member of their circle. Nil: a direct favor.
     var via: String?
+    /// Nil: the player did a favor. `theyOwe`: the influencer owes one, for damage to a lent card (Model/CreatorExtras.swift).
+    var direction: FavorDirection?
 }
+
+enum FavorDirection: String, Codable, Sendable { case theyOwe }
 
 // MARK: - Auras (phase 5)
 
@@ -242,6 +251,13 @@ struct PlayerPack: Codable, Identifiable, Hashable {
     var boothShow: UUID?
     var boothSold = 0
     var boothAngry = 0
+    /// The influencer who shares the pack, the money that came in (less fees and refunds), what the partner got, and the
+    /// causes that hurt them (Model/CreatorExtras.swift).
+    var partner: String?
+    var netIn: Double?
+    var partnerPaid: Double?
+    var partnerReviewBlame: Bool?
+    var partnerRefundBlame: Bool?
 
     var isDraft: Bool { runID == nil }
     var size: Int { units.count }

@@ -74,6 +74,7 @@ struct CardStoreView: View {
                         WalletLinkRow()
                         numbersBox
                         BusinessLink()
+                        WallOfFriends()
                     case .shelves:
                         shelvesBox
                         if store.hasBackRoom { backRoomBox }

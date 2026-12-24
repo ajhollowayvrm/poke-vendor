@@ -9,23 +9,26 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
     case startingCash, homeRent, rentRise, jobPay, livingCosts, priceTolerance, storeRent, staffWages, storeCosts, incomeTax, salesTax, lostPackages
     // Grading
     case gradingFees, gradingTime, blackLabel, rushPremium
+    // Packs
+    case mysteryBuyback, packShoppers, packReturns, packBan, packLies
     // World
     case marketNews, fakeCards, showTheft, carBreakIns, homeDamage, drama, rivalAtShow, rivalArcs, audits
 
     enum Group: String, CaseIterable, Identifiable {
-        case economy = "Economy", grading = "Grading", world = "World"
+        case economy = "Economy", grading = "Grading", packs = "Packs", world = "World"
         var id: String { rawValue }
         var rules: [HouseRule] { HouseRule.allCases.filter { $0.group == self } }
     }
 
     /// How the screen writes a value.
-    enum Format { case money, percent, toggle }
+    enum Format { case money, percent, toggle, count }
 
     var id: String { rawValue }
 
     var group: Group {
         switch self {
         case .gradingFees, .gradingTime, .blackLabel, .rushPremium: .grading
+        case .mysteryBuyback, .packShoppers, .packReturns, .packBan, .packLies: .packs
         case .marketNews, .fakeCards, .showTheft, .carBreakIns, .homeDamage, .drama, .rivalAtShow, .rivalArcs, .audits: .world
         default: .economy
         }
@@ -49,6 +52,11 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
         case .gradingTime: "Grading time"
         case .blackLabel: "Black Label chance"
         case .rushPremium: "Rush premium"
+        case .mysteryBuyback: "Mystery shop buyback"
+        case .packShoppers: "Shoppers on a pack listing"
+        case .packReturns: "Return chance"
+        case .packBan: "Platform ban length"
+        case .packLies: "Lie exposure base"
         case .marketNews: "Market news frequency"
         case .fakeCards: "Fake cards"
         case .showTheft: "Show theft"
@@ -71,6 +79,11 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
         case .rivalAtShow: 0.25
         case .blackLabel: 0.043
         case .rushPremium: 0.25
+        case .mysteryBuyback: 0.85
+        case .packShoppers: 20
+        case .packReturns: 0.01
+        case .packBan: 28
+        case .packLies: 0.02
         case .marketNews: 0.06
         case .showTheft: 0.05
         case .carBreakIns: 0.015
@@ -99,6 +112,11 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
         case .gradingTime: 0.25...1.5
         case .blackLabel: 0...0.10
         case .rushPremium: 0.10...1
+        case .mysteryBuyback: 0.5...0.9
+        case .packShoppers: 5...60
+        case .packReturns: 0...0.05
+        case .packBan: 0...56
+        case .packLies: 0.01...0.10
         case .marketNews, .showTheft: 0...0.15
         case .fakeCards: 0...2
         case .carBreakIns: 0...0.05
@@ -117,17 +135,20 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
         case .jobPay, .livingCosts, .storeRent, .staffWages, .storeCosts, .gradingFees, .gradingTime, .rushPremium, .fakeCards, .rivalAtShow: 0.05
         case .rivalArcs: 1
         case .blackLabel: 0.001
-        case .rentRise, .priceTolerance, .incomeTax, .salesTax, .marketNews, .showTheft, .audits: 0.01
-        case .lostPackages, .carBreakIns: 0.005
+        case .rentRise, .priceTolerance, .incomeTax, .salesTax, .marketNews, .showTheft, .audits, .mysteryBuyback, .packLies: 0.01
+        case .lostPackages, .carBreakIns, .packReturns: 0.005
+        case .packShoppers: 1
+        case .packBan: 7
         case .homeDamage, .drama: 0.001
         }
     }
 
-    var format: Format { self == .rivalArcs ? .toggle : self == .startingCash || self == .homeRent ? .money : .percent }
+    var format: Format { self == .rivalArcs ? .toggle : self == .packShoppers || self == .packBan ? .count : self == .startingCash || self == .homeRent ? .money : .percent }
 
     func text(_ value: Double) -> String {
         switch format {
         case .money: return money(value)
+        case .count: return self == .packBan ? dayCount(Int(value.rounded())) : "\(Int(value.rounded()))"
         case .toggle: return value >= 0.5 ? "On" : "Off"
         case .percent:
             let p = (value * 1_000).rounded() / 10

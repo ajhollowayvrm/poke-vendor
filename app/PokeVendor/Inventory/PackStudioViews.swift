@@ -350,6 +350,7 @@ struct PackBuilderView: View {
 
     private func listing(_ pack: PlayerPack) -> some View {
         DetailBox(title: "Listing") {
+            PackPartnerPicker(packID: packID)
             Picker("Odds on the listing", selection: Binding(
                 get: { store.playerPack(packID)?.disclosure ?? .fullOdds },
                 set: { value in store.updatePack(packID) { $0.disclosure = value }; store.save() })) {
@@ -693,6 +694,7 @@ struct PackRunBody: View {
             packLine("Fees", PokeVendor.money(pack.fees))
             packLine("Refunds", PokeVendor.money(pack.refunds))
             packLine("Packaging", PokeVendor.money(pack.packagingCost))
+            if let id = pack.partner { packLine("Partner share · \(Influencer.id(id)?.name ?? "")", PokeVendor.money(pack.partnerPaid ?? 0)) }
             packLine("Held by the channels", PokeVendor.money(pack.heldTotal), color: pack.heldTotal > 0.005 ? Theme.cyan : Theme.text)
             ForEach(pack.held.sorted { $0.releaseDay < $1.releaseDay }, id: \.self) { hold in
                 if hold.gross - hold.refunded > 0.005 {

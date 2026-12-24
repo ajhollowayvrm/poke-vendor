@@ -11,7 +11,7 @@ extension Balance {
     /// The units of one run that the player can buy in one day.
     static let dropDailyLimit = 5
     /// The share of market that the influencer pays to take a pull back.
-    static let dropBuyback = Balance.mysteryBuyback
+    static var dropBuyback: Double { Balance.mysteryBuyback }
     /// The share of a run that NPC buyers take each day at a hype of 1. The game draws it when the run starts.
     static let dropSellRate = 0.02...0.10
     /// The limits of the hype of a run.

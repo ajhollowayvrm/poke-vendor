@@ -83,7 +83,7 @@ struct MysteryLine: Identifiable, Hashable {
 
 extension Balance {
     /// The share of market that Rip Vault pays to take a pull back.
-    static let mysteryBuyback = 0.85
+    static var mysteryBuyback: Double { HouseRules.value(.mysteryBuyback) }
     static let mysteryShipDays = 3
     /// Rip Vault and Sealed Crate: 60%, 28%, 10%, and 2% of each run. The EV is 0.90 of the price.
     static let mysteryLadder = PackLadder(id: "shop", name: "Shop", multiple: 50, rows: [

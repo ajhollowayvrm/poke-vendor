@@ -124,6 +124,13 @@ enum VerifyEconomy {
                     ("false chase", pool, nil, lie(price)),
                 ]
                 if channel == .online {
+                    // A partner brings more shoppers and takes a share (section K.2 of the expansion plan). `play` gives the
+                    // world its partner.
+                    cases.append(("co-branded", pool, nil, { store, id in store.setPackPartner(id, VerifyPacks.partner(store)) }))
+                    cases.append(("co-branded, false chase", pool, nil, { store, id in
+                        store.setPackPartner(id, VerifyPacks.partner(store))
+                        store.setPackClaimedChase(id, value: price * 1_000)
+                    }))
                     cases.append(("no odds", pool, nil, { store, id in store.updatePack(id) { $0.disclosure = .none } }))
                     cases.append(("false chase, 20 units, closed at 9 reviews", small, 9, lie(price)))
                 }

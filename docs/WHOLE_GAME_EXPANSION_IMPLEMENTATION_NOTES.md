@@ -111,3 +111,18 @@ changes a number, a formula, a limit, or a decided item. The commit of a phase a
   has caps for the day. So `influencersEndDay` publishes both lists in one call, and the caps hold.
 - **A buyout race comes with 35% of the posted sales** that the limits allow. The rival comes 30 to 90 minutes after the
   doors open. The plan gives no number for these two.
+
+## Phase 8 (sections K.1, K.2, and K.4, and the Packs rules)
+
+- **A cracked case has no cash make-good.** The cash is the lost value × 1.2, and a slab loses no value (decision 9). The
+  favor and the forgive stay.
+- **The favor for damage uses the current ledger.** An entry of `FavorEntry` is already a favor that the influencer owes the
+  player. The new direction `theyOwe` marks an entry that came from damage, and it unlocks a collab in the same way.
+- **The blame counts one time for each cause and run.** A run of 40 units has some 1-star reviews by chance. With −20 for each
+  one, a good shared pack would end each friendship. The first 1-star review costs 20 relationship and 5 trust. The refund
+  of the whole run costs 20 relationship and 15 trust.
+- **The partner gets the share when the money comes in.** A refund after that takes the partner's part back. The two shares add
+  to the net on each day (`escrow`).
+- **A drop-in has an 8% chance on each open day** for each friend who did not visit in 28 days, one friend in a day. The plan
+  gives no number for the chance.
+- **`loans` runs 20 rounds of 2,000 loans** for each case, so the noise stays under the tolerance.

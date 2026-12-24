@@ -743,6 +743,9 @@ struct OwnedCard: Codable, Identifiable, Hashable {
     var gradesReady: Bool?
     var postedGrade: SlabGrade?
     var showPlan: UUID?
+    /// The influencer who has the card on loan, and a crack in the case of a slab (Model/CreatorExtras.swift).
+    var lentTo: String?
+    var caseCracked: Bool?
     /// A factory error on this copy (Model/CopyErrors.swift). Optional, so old saves still load.
     var copyError: CopyError?
     /// The product and the edition that the card came from (Model/PackEditions.swift). It does not change the stacks.
@@ -754,7 +757,7 @@ struct OwnedCard: Codable, Identifiable, Hashable {
         case id, print, setSlug, acquired, paid, ripID, pc = "keep", condition, grade, status, acquiredDay, fake, fakeKnown
         case verified, onlineListing, shelfFactor, masterSet, dexBinder, themeBinder, showcase, showcasePrice, fromStore, missingDay, sleeved, holder, trail, startMarket, startDay
         case savedFor, savedWant, savedUntil, pulled, gradeFee, copyError, packOrigin
-        case gradesDay, gradeDays, gradesReady, postedGrade, showPlan
+        case gradesDay, gradeDays, gradesReady, postedGrade, showPlan, lentTo, caseCracked
     }
 
     /// A card from a pack: an old pull with no cost, or a new pull with a cost share.

@@ -196,6 +196,11 @@ extension GameStore {
                 detail: "Visit the unit to ship. If you are late, the buyer cancels and you pay the money back.", lastDay: due, must: true)
         }
 
+        for damage in data.loanDamages {
+            add("loan-\(damage.id)", .favors, .open(.influencer(damage.influencerID), button: "Answer"),
+                title: "\(Influencer.id(damage.influencerID)?.name ?? "They") damaged your \(damage.cardName)",
+                detail: "They want to make it good. Pick how.", lastDay: nil, must: false)
+        }
         for bill in gradingBills where bill.held {
             add("bill-\(bill.id)", .bills, .gradingBill(bill.id), title: "\(bill.company.rawValue) bill · \(money(bill.amount))",
                 detail: "\(bill.company.rawValue) holds \(bill.cards) card\(bill.cards == 1 ? "" : "s") until you pay.", lastDay: nil, must: true)

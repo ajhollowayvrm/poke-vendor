@@ -1409,3 +1409,8 @@ Starting cash applies to a new run only.
 | Audits | 1% | 0% to 10% |
 | Rival at your show | 25% | 0% to 60% |
 | Rival arcs | On | On or off |
+| Mystery shop buyback | 85% | 50% to 90% |
+| Shoppers on a pack listing | 20 | 5 to 60 |
+| Return chance | 1% | 0% to 5% |
+| Platform ban length | 28 days | 0 to 56 days |
+| Lie exposure base | 2% | 1% to 10% |

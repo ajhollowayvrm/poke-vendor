@@ -156,6 +156,7 @@ struct InfluencerDetailView: View {
                     perk(person)
                     people(title: "Circle", ids: person.circle, empty: "No circle.")
                     people(title: "Rivals", ids: person.rivals, empty: "No rivals.")
+                    LoanDamageBox(influencerID: id)
                     collabs
                     history(state)
                     actions

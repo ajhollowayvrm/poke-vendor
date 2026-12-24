@@ -299,6 +299,30 @@ enum VerifyPacks {
     // MARK: Escrow
 
     /// Three packs on all four channels for 40 days, with returns, a pulled chase, a theft, a close, and gifts.
+    /// An influencer who can be the partner of a pack now.
+    static func partner(_ store: GameStore) -> String {
+        let id = Influencer.catalog.first { store.influencerState($0.id).phase != .retired }?.id ?? Influencer.catalog[0].id
+        store.updateInfluencer(id) { $0.relationship = 80; $0.lastCollabDay = nil; $0.phase = .peak }
+        // A Trust Score over the gate: good reviews.
+        for _ in 0..<60 { store.data.creator.reviews.append(PackReview(day: store.data.day, stars: 5, paid: 20, got: 25, text: "Verify", runID: UUID())) }
+        store.data.creator.packSeller.unitsSold = 300
+        store.data.creator.packSeller.disclosures = [.fullOdds, .fullOdds, .fullOdds, .fullOdds, .fullOdds]
+        return id
+    }
+
+    /// The partner has 30% of the net sales, and the two shares add to the net.
+    private static func checkSplit(_ store: GameStore, _ id: UUID, partner: String, day: Int, log: VerifyLog) {
+        guard let pack = store.playerPack(id) else { return }
+        log.expect(pack.partner == partner, "day \(day): the pack lost its partner")
+        // The rows of the run in the ledger: the sales, the fees, and the refunds, and the share of the partner.
+        let rows = store.data.ledger.filter { $0.label.contains(pack.name) && $0.category != .supplies }
+        let share = -rows.filter { $0.category == .creatorPayouts }.reduce(0) { $0 + $1.amount }
+        let net = rows.filter { $0.category != .creatorPayouts }.reduce(0) { $0 + $1.amount }
+        let mine = rows.reduce(0) { $0 + $1.amount }
+        log.expect(abs(net - (pack.netIn ?? 0)) < 0.02, "day \(day): the net of the run is \(money(net)), and the pack has \(money(pack.netIn ?? 0))")
+        log.expect(abs(share - max(0, net) * Balance.partnerShare) < 0.02 && abs(mine + share - net) < 0.01, "day \(day): the partner got \(money(share)) of \(money(net))")
+    }
+
     static func escrowDays(_ log: VerifyLog) {
         let store = Verify.world()
         store.addTestCash(50_000)
@@ -306,13 +330,16 @@ enum VerifyPacks {
         store.testOpenCardStore()
         store.data.cardStore?.fixtures.append(.packDisplay)
         var taken = Set<Int>()
+        // The web pack has a partner (docs/WHOLE_GAME_EXPANSION_PLAN.md, section K.2).
+        let partner = VerifyPacks.partner(store)
         // Ratios from 0.2 to 2.2 of the price give each star level, and returns.
         func values(_ price: Double) -> [Double] { (0..<40).map { $0 < 8 ? price * 0.2 : $0 < 34 ? price * (0.6 + Double($0 % 7) * 0.08) : price * 2.2 } }
         let specs: [(String, Double, Set<PackChannel>)] = [("Verify web", 20, [.online, .social]), ("Verify shelf", 30, [.store]),
                                                            ("Verify booth", 25, [.booth])]
         var ids: [UUID] = []
         for spec in specs {
-            guard let id = publish(values(spec.1), price: spec.1, name: spec.0, channels: spec.2, store: store, taken: &taken, log: log) else { return }
+            guard let id = publish(values(spec.1), price: spec.1, name: spec.0, channels: spec.2, store: store, taken: &taken, log: log,
+                                       edit: { if ids.isEmpty { store.setPackPartner($0, partner) } }) else { return }
             ids.append(id)
         }
         var escrowed: [UUID: Set<UUID>] = [:]
@@ -345,6 +372,7 @@ enum VerifyPacks {
             if day == 3, let item = VerifyPacks.freeInPool(ids[0], store: store) { store.data.raw.removeAll { $0.id == item } }
             _ = store.packsEndDay()
             if day == 6 { store.closePlayerPack(ids[2]) }
+            checkSplit(store, ids[0], partner: partner, day: day, log: log)
             checkBalance(store, packs: ids, escrowed: escrowed, day: day, log: log)
             store.data.day += 1
             store.syncMarket()
@@ -400,8 +428,9 @@ enum VerifyPacks {
                 }
             }
             log.expect(sold == b.sold && inPool == b.inPool, "day \(day) \(pack.name): the unit states give sold \(sold), pool \(inPool); the counts give \(b.sold), \(b.inPool)")
-            // Money: gross - refunds - fees = the ledger rows of the pack + the money that waits (item 65).
-            let rows = store.data.ledger.filter { $0.label.contains(pack.name) && $0.category != .supplies }.reduce(0) { $0 + $1.amount }
+            // Money: gross - refunds - fees = the ledger rows of the pack + the money that waits (item 65). The rows of the
+            // seller are less the share of a partner (section K.2 of the expansion plan), so the share comes back in.
+            let rows = store.data.ledger.filter { $0.label.contains(pack.name) && $0.category != .supplies }.reduce(0) { $0 + $1.amount } + (pack.partnerPaid ?? 0)
             let waits = pack.held.reduce(0) { $0 + max(0, $1.gross - $1.refunded) - $1.fee }
             let book = pack.gross - pack.refunds - pack.fees
             log.expect(abs(book - rows - waits) < 0.02, "day \(day) \(pack.name): gross - refunds - fees = \(money(book)), ledger + held = \(money(rows + waits))")

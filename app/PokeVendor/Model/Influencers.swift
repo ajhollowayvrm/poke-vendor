@@ -372,6 +372,7 @@ extension GameStore {
         lines += dropsEndDay(&events)
         // The rival events share the news and its daily caps (Model/RivalArcs.swift).
         lines += publishAmbient(events + takeRivalEvents())
+        lines += dropInsEndDay()
         return lines
     }
 

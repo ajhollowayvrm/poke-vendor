@@ -127,6 +127,11 @@ extension GameStore {
 
     /// What an open favor does for the player, in one sentence.
     func favorUnlockText(_ entry: FavorEntry) -> String {
+        let owed = entry.direction == .theyOwe ? "For the damage to your card. " : ""
+        return owed + favorEffectText(entry)
+    }
+
+    private func favorEffectText(_ entry: FavorEntry) -> String {
         guard let person = Influencer.id(entry.influencerID) else { return "" }
         let have = favorValue(for: person.id), need = collabFavorNeed(person.id)
         let tier = influencerTier(person.id)
@@ -235,6 +240,8 @@ extension GameStore {
             guard let card = favorCards(id, kind).first(where: { $0.id == cardID }) else { return nil }
             // The status keeps the card out of each sell, list, shelf, and trade path until it comes back at End Day.
             setGiveawayStatus(card.id, .arriving(daysLeft: Balance.influencerLendDays, from: person.name))
+            for i in data.raw.indices where data.raw[i].id == card.id { data.raw[i].lentTo = id }
+            for i in data.slabs.indices where data.slabs[i].id == card.id { data.slabs[i].lentTo = id }
             addTrail([card.id], "Lent to \(person.name)")
             if card.market >= Balance.favorLendBig { value = min(Balance.influencerFavorMax, value + 1) }
             line = "You lent your \(card.print.name) to \(person.name). It comes back in \(Balance.influencerLendDays) days."

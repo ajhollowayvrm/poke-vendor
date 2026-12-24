@@ -136,7 +136,7 @@ extension Balance {
     static let packBaseTier = (id: "base", name: "Base")
     static let packMaxTiers = 6
     /// The online listing: the shoppers of a day are `packShopperBase + rating × packShopperPerStar`.
-    static let packShopperBase = 20.0
+    static var packShopperBase: Double { HouseRules.value(.packShoppers) }
     static let packShopperPerStar = 10.0
     /// Below this trust, the online listing sells only this number of units of a run.
     static let packOnlineTrustGate = 30.0
@@ -169,7 +169,7 @@ extension Balance {
     static let packStarLimits: [(below: Double, stars: Int)] = [(0.35, 1), (0.45, 2), (0.8, 3), (1.3, 4)]
     /// The chance that a buyer sends the unit back, for `got / paid` below each limit. Above the last limit: `packReturnBase`.
     static let packReturnLimits: [(below: Double, chance: Double)] = [(0.25, 0.30), (0.45, 0.10)]
-    static let packReturnBase = 0.01
+    static var packReturnBase: Double { HouseRules.value(.packReturns) }
     /// An honest run has its true odds on the listing and no lie, and its units give this share of the price or more
     /// on average. A buyer of a small unit of such a run got what the listing said, so the return chance is the base.
     static let packHonestRunValue = 0.8
@@ -183,11 +183,11 @@ extension Balance {
     /// A run is bad when its sold units give less than this share of the price that the buyers paid for them, in total.
     static let packBadRunValue = 0.5
     static let packBadRunMinReviews = 10
-    static let packBanDays = 28
+    static var packBanDays: Int { Int(HouseRules.value(.packBan).rounded()) }
     /// A bad run with fewer paid sales than this gets the refunds and the trust cost, but no ban.
     static let packBanMinSales = 5
     /// The daily chance that a lie comes out: `packLieBase + packLiePerUnit × units sold`, at most `packLieMax`.
-    static let packLieBase = 0.02
+    static var packLieBase: Double { HouseRules.value(.packLies) }
     static let packLiePerUnit = 0.004
     static let packLieMax = 0.5
     /// A lie that did not come out goes away this number of days after the run closed.
@@ -664,6 +664,7 @@ extension GameStore {
         for channel in Balance.packChannelsOpen where pack.channels.contains(channel) {
             if let lock = packChannelLock(channel) { out.append("\(channel.spec.label): \(lock)") }
         }
+        if let id = pack.partner, let block = partnerBlock(id) { out.append("\(Influencer.id(id)?.name ?? "The partner"): \(block).") }
         if openPlayerPacks.count >= Balance.packMaxOpenRuns { out.append("You have \(Balance.packMaxOpenRuns) runs on sale. Close one first.") }
         if activeEvent != nil || activeStream != nil || counterSession != nil || data.liveAuction != nil {
             out.append("Finish the show, the stream, or the auction first.")
@@ -752,6 +753,7 @@ extension GameStore {
         data.creator.packSeller.disclosures.append(pack.disclosure)
         data.creator.packSeller.disclosures = Array(data.creator.packSeller.disclosures.suffix(Balance.trustOpenRuns * 2))
         updatePack(packID) { $0 = pack }
+        startPartner(pack)
         log("You put \(pack.name) on sale: \(size) units at \(money(pack.price)).\(cost > 0 ? " The packaging cost \(money(cost))." : "")", cash: cost > 0 ? -cost : nil)
         saveNow()
         return nil
@@ -856,6 +858,8 @@ extension GameStore {
         } else {
             addLedger(-sale.paid, .refund, label, account: .personal)
         }
+        pack.netIn = (pack.netIn ?? 0) - sale.paid
+        settlePartner(&pack, business: sale.channel.spec.business)
     }
 
     /// Gives the buyer of one sale the money back (a booth buyer with a bad pack). The items do not come back.
@@ -873,6 +877,8 @@ extension GameStore {
         pack.fees += fee
         if cash {
             addLedger(pack.price, .sale, "\(pack.name) · \(spec.label)", account: .personal, cash: true)
+            pack.netIn = (pack.netIn ?? 0) + pack.price
+            settlePartner(&pack, business: false)
             return
         }
         let today = data.day
@@ -902,6 +908,8 @@ extension GameStore {
                 if net > 0.005 { addLedger(net, .sale, label, account: .personal) }
                 if h.fee > 0.005 { addLedger(-h.fee, .paymentFees, "Fees · " + label, account: .personal) }
             }
+            pack.netIn = (pack.netIn ?? 0) + net - h.fee
+            settlePartner(&pack, business: spec.business)
             if spec.holdDays > 0 { paid += net - h.fee }
         }
         pack.held.removeAll { $0.releaseDay <= today }
@@ -1056,6 +1064,7 @@ extension GameStore {
             sentimentReview(stars: stars, segments: segments)
             if stars == 1 {
                 pack.oneStars += 1
+                blamePartner(&pack, refund: false)
                 data.social.authenticity = max(0, data.social.authenticity - Balance.packAuthOneStar)
             }
             if !comesBack, rng.chance(Balance.packRepeatChance(stars: stars)) { data.creator.packSeller.repeatBuyers += 1 }
@@ -1126,6 +1135,7 @@ extension GameStore {
     private func refundWholeRun(_ packID: UUID) -> String? {
         guard var pack = playerPack(packID), !pack.refunded else { return nil }
         pack.refunded = true
+        blamePartner(&pack, refund: true)
         var total = 0.0
         // A booth sale is cash at the table: the venue settles an angry buyer there (Model/PackChannels.swift).
         for s in pack.sales.indices where !pack.sales[s].refunded && pack.sales[s].paid > 0 && pack.sales[s].channel != .booth {

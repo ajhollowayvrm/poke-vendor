@@ -260,6 +260,8 @@ struct GameData: Codable {
     var spotlights: [Spotlight] = []
     /// The actions, the races, and the ends of the rivals (Model/RivalArcs.swift).
     var rivalLog = RivalLog()
+    /// Damage to lent cards that waits for an answer (Model/CreatorExtras.swift).
+    var loanDamages: [LoanDamage] = []
 }
 
 /// A save from an older build can miss newer fields. Each missing field takes its default, so an update never wipes a run.
@@ -424,6 +426,7 @@ extension GameData {
         packedBox = v(.packedBox, packedBox)
         spotlights = v(.spotlights, spotlights)
         rivalLog = v(.rivalLog, rivalLog)
+        loanDamages = v(.loanDamages, loanDamages)
     }
 }
 
@@ -2246,6 +2249,7 @@ final class GameStore {
                 if days <= 1 {
                     card.status = nil
                     lines.append("Back from \(from): \(card.print.name).")
+                    if let line = returnLentCard(&card) { lines.append(line) }
                 } else {
                     card.status = .arriving(daysLeft: days - 1, from: from)
                 }
@@ -2354,6 +2358,7 @@ final class GameStore {
                 if days <= 1 {
                     card.status = nil
                     lines.append("Back from \(from): \(card.print.name).")
+                    if let line = returnLentCard(&card) { lines.append(line) }
                 } else {
                     card.status = .arriving(daysLeft: days - 1, from: from)
                 }
