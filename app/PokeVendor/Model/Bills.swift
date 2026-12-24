@@ -70,7 +70,7 @@ extension GameStore {
         }
         let estimate = incomeTaxEstimate
         if estimate >= 0.01 {
-            out.append(WalletBill(id: "incomeEstimate", title: "Income tax, this quarter so far", detail: "\(Int(Balance.incomeTaxRate * 100))% of the profit",
+            out.append(WalletBill(id: "incomeEstimate", title: "Income tax, this quarter so far", detail: "\(HouseRule.incomeTax.text(Balance.incomeTaxRate)) of the profit",
                                   amount: estimate, dueIn: daysUntilIncomeTax, account: .personal, payment: nil))
         }
         for bill in data.gradingBills {

@@ -121,11 +121,18 @@ struct SettingsView: View {
                 .listRowBackground(Theme.surface)
             }
             Section {
+                link("House Rules", icon: "slider.horizontal.3",
+                     detail: store.data.houseRules.picked.isEmpty ? "All default" : "\(store.data.houseRules.picked.count) changed", to: .houseRules)
+            } footer: {
+                Text("Tune the economy of the game.")
+            }
+            .listRowBackground(Theme.surface)
+            Section {
                 Button("Reset save", role: .destructive) { resetting = true }
             } header: {
                 Text("Save")
             } footer: {
-                Text("Deletes this run and starts again on Day 1. The rip mode, the stop rule, and the payment rules go back to the defaults.")
+                Text("Deletes this run and starts again on Day 1. The rip mode, the stop rule, and the payment rules go back to the defaults. The House Rules stay.")
             }
             .listRowBackground(Theme.surface)
         }

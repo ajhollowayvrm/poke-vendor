@@ -1,0 +1,155 @@
+import Foundation
+
+// House Rules (docs/WHOLE_GAME_EXPANSION_PLAN.md, section L): the player tunes some balance values on a screen in
+// Settings. A rule replaces a `static let` of `Balance` with a computed value of the same name. The computed value reads a
+// static snapshot, which the game store syncs, in the same way that `PriceCycle` gets the market data.
+
+enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
+    // Economy
+    case startingCash, homeRent, rentRise, jobPay, livingCosts, priceTolerance, storeRent, staffWages, incomeTax, salesTax, lostPackages
+
+    enum Group: String, CaseIterable, Identifiable {
+        case economy = "Economy"
+        var id: String { rawValue }
+        var rules: [HouseRule] { HouseRule.allCases.filter { $0.group == self } }
+    }
+
+    /// How the screen writes a value.
+    enum Format { case money, percent }
+
+    var id: String { rawValue }
+
+    var group: Group { .economy }
+
+    var label: String {
+        switch self {
+        case .startingCash: "Starting cash"
+        case .homeRent: "Home rent"
+        case .rentRise: "Yearly rent rise"
+        case .jobPay: "Job pay"
+        case .livingCosts: "Living costs"
+        case .priceTolerance: "Customer price tolerance"
+        case .storeRent: "Store rent"
+        case .staffWages: "Staff wages"
+        case .incomeTax: "Income tax"
+        case .salesTax: "Sales tax"
+        case .lostPackages: "Lost packages"
+        }
+    }
+
+    /// The value with no change. A multiplier has 1.
+    var standard: Double {
+        switch self {
+        case .startingCash: 500
+        case .homeRent: 1_400
+        case .rentRise: 0.05
+        case .jobPay, .livingCosts, .priceTolerance, .storeRent, .staffWages: 1
+        case .incomeTax: 0.20
+        case .salesTax: 0.07
+        case .lostPackages: 0.01
+        }
+    }
+
+    /// Hard limits (decision 10): no value goes outside them.
+    var range: ClosedRange<Double> {
+        switch self {
+        case .startingCash: 100...10_000
+        case .homeRent: 600...3_000
+        case .rentRise: 0...0.10
+        case .jobPay, .storeRent, .staffWages: 0.5...2
+        case .livingCosts: 0...2
+        case .priceTolerance: 0.92...1.08
+        case .incomeTax: 0...0.35
+        case .salesTax: 0...0.12
+        case .lostPackages: 0...0.05
+        }
+    }
+
+    var step: Double {
+        switch self {
+        case .startingCash: 100
+        case .homeRent: 50
+        case .jobPay, .livingCosts, .storeRent, .staffWages: 0.05
+        case .rentRise, .priceTolerance, .incomeTax, .salesTax: 0.01
+        case .lostPackages: 0.005
+        }
+    }
+
+    var format: Format { self == .startingCash || self == .homeRent ? .money : .percent }
+
+    func text(_ value: Double) -> String {
+        switch format {
+        case .money: return money(value)
+        case .percent:
+            let p = (value * 1_000).rounded() / 10
+            return p == p.rounded() ? "\(Int(p))%" : String(format: "%.1f%%", p)
+        }
+    }
+
+    /// The nearest legal value: on a step, and inside the range.
+    func legal(_ value: Double) -> Double {
+        guard value.isFinite else { return standard }
+        let steps = ((value - range.lowerBound) / step).rounded()
+        let snapped = ((range.lowerBound + steps * step) * 10_000).rounded() / 10_000
+        return min(range.upperBound, max(range.lowerBound, snapped))
+    }
+}
+
+/// The rules of a save. Both lists hold only the values that differ from the default.
+struct HouseRuleState: Codable, Hashable {
+    /// What the player picked on the screen.
+    var picked: [String: Double] = [:]
+    /// What the game uses now. A pick moves here at the next End Day.
+    var active: [String: Double] = [:]
+
+    func value(_ rule: HouseRule) -> Double { picked[rule.rawValue] ?? rule.standard }
+}
+
+/// The rules of the current run. The game store sets the snapshot, and each `Balance` read uses it.
+enum HouseRules {
+    nonisolated(unsafe) private static var active: [String: Double] = [:]
+
+    static func sync(_ values: [String: Double]) { active = values }
+
+    static func value(_ rule: HouseRule) -> Double {
+        guard !active.isEmpty, let value = active[rule.rawValue] else { return rule.standard }
+        return min(rule.range.upperBound, max(rule.range.lowerBound, value))
+    }
+}
+
+@MainActor
+extension GameStore {
+    /// The player changes a rule. It applies from the next End Day.
+    func setHouseRule(_ rule: HouseRule, _ value: Double) {
+        let legal = rule.legal(value)
+        data.houseRules.picked[rule.rawValue] = abs(legal - rule.standard) < 1e-9 ? nil : legal
+        save()
+    }
+
+    func resetHouseRules() {
+        data.houseRules.picked = [:]
+        save()
+    }
+
+    /// The picked values become the active values: at End Day, and at the start of a run. A lease and a wage are saved
+    /// amounts, so they scale with their rule here.
+    func applyHouseRules() {
+        let old = data.houseRules.active, next = data.houseRules.picked
+        func ratio(_ rule: HouseRule) -> Double { (next[rule.rawValue] ?? rule.standard) / (old[rule.rawValue] ?? rule.standard) }
+        let rent = ratio(.storeRent), wage = ratio(.staffWages)
+        data.houseRules.active = next
+        HouseRules.sync(next)
+        guard var s = data.cardStore else { return }
+        if rent != 1, s.lease != nil {
+            s.lease?.rent *= rent
+            s.lease?.offer?.rent *= rent
+        }
+        if wage != 1, var b = s.business {
+            func scaled(_ list: [Employee]?) -> [Employee]? { list?.map { var e = $0; e.wage *= wage; return e } }
+            b.staff = scaled(b.staff)
+            b.candidates = scaled(b.candidates)
+            s.business = b
+        }
+        if rent != 1 || wage != 1 { data.cardStore = s }
+    }
+}

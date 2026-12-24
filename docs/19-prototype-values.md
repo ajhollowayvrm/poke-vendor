@@ -31,7 +31,7 @@ The quotes are on (`Balance.quotesOn`). See [55-quotes.md](55-quotes.md).
 | Work shift | Monday to Friday, 9 AM to 5 PM | [16-time-and-day.md](16-time-and-day.md#schedule) |
 | Paycheck | $640, paid when the player ends a Friday | [16-time-and-day.md](16-time-and-day.md#pay) |
 | Sick days | 5 each year, back on January 1 | [16-time-and-day.md](16-time-and-day.md#the-job-ladder) |
-| Rent | $1,200 on the 1st of each month, +5% on each January 1, with a warning 3 days before | [16-time-and-day.md](16-time-and-day.md#rent) |
+| Rent | $1,400 on the 1st of each month, +5% on each January 1, with a warning 3 days before | [16-time-and-day.md](16-time-and-day.md#rent) |
 
 ## Buying
 
@@ -383,7 +383,7 @@ Other values:
 
 | Value | Prototype value |
 | --- | --- |
-| Meets | Trade night Wed 6:30–9 PM, park swap Sat 1–4 PM, trading circle Sun 2–5 PM (reputation Known), league night Thu 6–9 PM (+3 standing). 10 visitors, 6 at league night. 30% sellers, 60% regulars |
+| Meets | Trade-in night Mon 6–8 PM (at the game shop, look only), card auction Tue 6:30–9 PM (community center), trade night Wed 6:30–9 PM, league night Thu 6–9 PM (+3 standing), pack night Fri 7–10 PM (at the game shop), park swap Sat 1–4 PM, trading circle Sun 2–5 PM (reputation Known). 10 visitors, 6 at league night. 30% sellers, 60% regulars |
 | Garage sales | 3 to 6 a week, Fri–Sun 7 AM–1 PM, posted 2 to 3 days ahead. 3 hours, 8 when far (30%). 6 to 20 good cards × quality 0.6–1.6, ×0.75 each hour after the doors. 15% bust. Prices 25–70% of market. The host comes up 40% of the time |
 | Estate sales | 0 to 2 a week, Thu–Sat 8 AM–3 PM, 4 hours. Cards ×1.0/0.6/0.35 and prices ×1.0/0.75/0.5 by day. Prices 60–100% of market |
 | Hidden sales | 60% of weeks add one. A follower tip (tier 1) reveals it 50% of the days it is 1 to 3 days out |
@@ -906,3 +906,492 @@ dealer, $400 at a game shop booth, and $1,200 at a sealed dealer (`sellCashCap`,
 | Posts | The last 60 |
 | Contacts | At most 100 (docs/62-contacts.md) |
 | Asks and favors | A done ask or a done favor stays 14 days |
+
+## Creator economy
+
+The creator-economy build added these values. Each table is one file in `app/PokeVendor/Model/`, with the values of
+2026-12-23. The influencer catalog (`InfluencerCatalog.swift`) and the pack ladders of the mystery shop
+(`MysteryShop.swift`) are data, not `Balance` constants: read them from their files.
+
+**`Influencers.swift`** (10)
+
+| Constant | Value |
+|---|---|
+| `relationshipIdleDays` | `14` |
+| `relationshipDecayEvery` | `7` |
+| `relationshipRange` | `-100...100` |
+| `influencerMemory` | `12` |
+| `audienceDays` | `60` |
+| `audiencePrior` | `1.0` |
+| `influencerFollowerCeiling` | `5` |
+| `audienceBargainPrice` | `5.0` |
+| `audienceOfPost` | `[ .pullReveal: [.hype: 1], .collectionFlex: [.vintage: 0.5, .slab: 0.5], .hotTake: [.hype: 0.5, .bargain: 0.5], .forSale: [.bargain: 1], .sponsored: [.sealed: 0.5, .hype: 0.5], .showPromo: [.family: 0.5, .bargain: 0.5], .stream: [.hype: 0.6, .sealed: 0.4], .storeEvent: [.family: 1], .giveaway: [.family: 0.6, .bargain: 0.4], .marketCall: [.sealed: 0.5, .slab: 0.5], ]` |
+| `audienceOfSeries` | `[ .ripUntil: [.hype: 0.6, .sealed: 0.4], .pnl: [.bargain: 1], .vlog: [.bargain: 0.5, .vintage: 0.5], .reveal: [.slab: 1], .masterSet: [.hype: 0.5, .family: 0.5], .pokedex: [.family: 1], .coolStuff: [.sealed: 1], ]` |
+
+**`InfluencerAmbient.swift`** (69)
+
+| Constant | Value |
+|---|---|
+| `ambientHitChance` | `0.10` |
+| `ambientMissChance` | `0.10` |
+| `ambientMomentumKeep` | `0.8` |
+| `ambientMomentumStep` | `0.3` |
+| `ambientMomentumWeight` | `0.5` |
+| `ambientHitFactor` | `3.0` |
+| `ambientTierGrowth` | `[.micro: 1.5, .mid: 1.0, .macro: 0.7, .mega: 0.4]` |
+| `ambientWeeklyGrowth` | `[.rising: 0.03, .peak: 0.005, .fading: -0.015, .scandal: -0.04, .comeback: 0.02, .retired: 0]` |
+| `ambientFollowerFloor` | `100` |
+| `ambientPostGainCap` | `0.10` |
+| `ambientHeatDecay` | `0.15` |
+| `ambientTrustRecovery` | `0.10` |
+| `ambientSellOutTrust` | `1.0` |
+| `ambientFlopTrust` | `3.0` |
+| `ambientScandalTrust` | `20.0` |
+| `ambientEventChance` | `0.004` |
+| `ambientScandalShare` | `0.25` |
+| `ambientMaxScandals` | `2` |
+| `ambientMaxRetired` | `2` |
+| `ambientCollabChance` | `0.06` |
+| `ambientCollabShare` | `0.01` |
+| `ambientCollabCap` | `0.05` |
+| `ambientCalloutChance` | `0.04` |
+| `ambientFeudDays` | `14` |
+| `ambientFavorChance` | `0.05` |
+| `ambientFavorMomentum` | `0.2` |
+| `ambientPeakChance` | `0.05` |
+| `ambientFadeChance` | `0.02` |
+| `ambientRecoverChance` | `0.03` |
+| `ambientRetireChance` | `0.01` |
+| `ambientRetireWeeks` | `12` |
+| `ambientScandalWeeks` | `3...8` |
+| `ambientComebackChance` | `0.7` |
+| `ambientComebackWeeks` | `8` |
+| `ambientReturnChance` | `0.005` |
+| `ambientPhaseUp` | `0.3` |
+| `ambientPhaseDown` | `-0.2` |
+| `ambientMaxOpenings` | `3` |
+| `openingRivalFlopDays` | `7` |
+| `openingRivalFlopBenefit` | `0.3` |
+| `openingScandalDays` | `14` |
+| `openingScandalConvert` | `0.5` |
+| `openingCardDays` | `7` |
+| `openingCardChance` | `0.05` |
+| `ambientNewsADay` | `3` |
+| `ambientNewsKept` | `40` |
+| `ambientInboxADay` | `1` |
+| `ambientInboxAWeek` | `3` |
+| `ambientNoteDays` | `7` |
+| `ambientSupportRelationship` | `40` |
+| `appearanceChance` | `[.micro: 0.35, .mid: 0.25, .macro: 0.15, .mega: 0.07]` |
+| `appearanceMaxADay` | `2` |
+| `helloHours` | `0.25` |
+| `talkHours` | `1.0` |
+| `helloRelationship` | `2` |
+| `helloOverlapRelationship` | `4` |
+| `helloOverlap` | `0.5` |
+| `talkRelationship` | `4` |
+| `meetGapDays` | `14` |
+| `meetRefuseBelow` | `-20` |
+| `meetRefuseCost` | `-2` |
+| `feudAccuserGain` | `6` |
+| `feudOtherSideCost` | `-10` |
+| `feudDefendAccuserCost` | `-5` |
+| `feudHeatStep` | `10.0` |
+| `perkBuyerDays` | `28` |
+| `perkBuyerFactor` | `1.1` |
+| `perkBuyerMinCard` | `200.0` |
+| `perkBuyerOfferDays` | `3` |
+
+**`InfluencerCallouts.swift`** (59)
+
+| Constant | Value |
+|---|---|
+| `legitBadPacks` | `1.0` |
+| `legitMisleadingOdds` | `1.0` |
+| `legitPriceGouging` | `0.7` |
+| `legitSnub` | `0.5` |
+| `legitSidedWithRival` | `0.3` |
+| `legitRandomBeef` | `0.1` |
+| `legitComplaint` | `0.3` |
+| `calloutTrueLegit` | `0.5` |
+| `influencerHeatRange` | `10.0...100.0` |
+| `scamPriceRatio` | `0.4` |
+| `scamPriceMin` | `20.0` |
+| `scamPriceSales` | `5` |
+| `badPacksStars` | `2.5` |
+| `randomBeefDaily` | `0.004` |
+| `randomBeefRelationship` | `20` |
+| `randomBeefBait` | `2.0` |
+| `calloutFriendRelationship` | `40` |
+| `calloutNoticeFactor` | `100` |
+| `rumorDays` | `2` |
+| `rumorDaysWarned` | `4` |
+| `rumorCooldownDays` | `30` |
+| `rumorTalkHours` | `1.0` |
+| `rumorTalkGiftShare` | `0.1` |
+| `rumorTalkGift` | `20.0...400.0` |
+| `rumorFixRelationship` | `2` |
+| `buryRumorFeeShare` | `0.5` |
+| `buryRumorDays` | `30` |
+| `pileOnDays` | `3` |
+| `pileOnHeat` | `8.0` |
+| `defenseHeat` | `10.0` |
+| `pileOnChanceCap` | `0.9` |
+| `defenseRelationship` | `40` |
+| `defenseTrust` | `50.0` |
+| `kidDefenseHeat` | `20.0` |
+| `calloutLossBase` | `0.01` |
+| `calloutLossCap` | `0.30` |
+| `calloutPackPenalty` | `0.20` |
+| `calloutPackPenaltyCap` | `0.60` |
+| `calloutStoreShare` | `0.5` |
+| `calloutStorePenaltyCap` | `0.30` |
+| `punchRange` | `0.5...3.5` |
+| `vulnRange` | `0.5...1.5` |
+| `calloutFollowerFloor` | `500.0` |
+| `apologyTrueFactor` | `0.6` |
+| `apologyFollowerShare` | `0.002` |
+| `apologyFalseFactor` | `0.9` |
+| `apologyFalseAuthenticity` | `0.05` |
+| `ignoreHeat` | `10.0` |
+| `clapBackTrueFactor` | `1.3` |
+| `clapBackAuthenticity` | `0.1` |
+| `clapBackFalseFactor` | `0.6` |
+| `clapBackRelationship` | `-5` |
+| `makeRightFactor` | `0.4` |
+| `makeRightRelationship` | `5` |
+| `makeRightPartFactor` | `0.7` |
+| `makeRightPartRelationship` | `2` |
+| `makeRightFalseFactor` | `0.9` |
+| `sponsorResumeHeat` | `35.0` |
+| `calloutRetiredDecay` | `0.5` |
+
+**`InfluencerPacks.swift`** (20)
+
+| Constant | Value |
+|---|---|
+| `dropDeliveryDays` | `3` |
+| `dropDailyLimit` | `5` |
+| `dropBuyback` | `Balance.mysteryBuyback` |
+| `dropSellRate` | `0.02...0.10` |
+| `dropHype` | `0.2...2.5` |
+| `dropRestockDays` | `7...21` |
+| `dropFlopDays` | `21` |
+| `dropFlopShare` | `0.4` |
+| `dropRetryDays` | `7` |
+| `dropAnnounceDays` | `14` |
+| `packVideoEvery` | `3` |
+| `packVideoReachCap` | `3.0` |
+| `packTierViews` | `[0.8, 1.0, 1.4, 2.5, 6.0]` |
+| `packBigTier` | `2` |
+| `packBigTierGain` | `1.3` |
+| `packVideoQuality` | `1.0` |
+| `badPackShare` | `0.5` |
+| `complainRelationship` | `-6` |
+| `complainViews` | `1.2` |
+| `laughRelationship` | `2` |
+
+**`Collabs.swift`** (47)
+
+| Constant | Value |
+|---|---|
+| `collabRequestHours` | `1.0` |
+| `collabCooldownDays` | `21` |
+| `megaCooldownDays` | `14` |
+| `collabPlanDays` | `7` |
+| `collabGainRate` | `0.012` |
+| `collabGainFloor` | `500.0` |
+| `collabGainCapShare` | `0.6` |
+| `collabRiskFactor` | `0.15` |
+| `collabLateReach` | `0.6` |
+| `collabScandalDays` | `7` |
+| `collabRelGood` | `6` |
+| `collabRelWeak` | `2` |
+| `collabRelFault` | `-8` |
+| `collabRelMissed` | `-15` |
+| `collabRelCancel` | `-5` |
+| `collabRelBreak` | `-30` |
+| `collabGoodQuality` | `0.9` |
+| `collabExclusiveBonus` | `1.2` |
+| `collabExclusiveDays` | `[14, 30]` |
+| `collabCalloutHeat` | `60.0` |
+| `collabTierFee` | `[.micro: 1, .mid: 2, .macro: 4, .mega: 8]` |
+| `collabFeeRelationship` | `300.0` |
+| `collabSplitFee` | `0.3...0.7` |
+| `collabSplitShare` | `0.10...0.18` |
+| `collabFavorNeed` | `[.micro: 1, .mid: 2, .macro: 3, .mega: 5]` |
+| `collabTierWeight` | `[.micro: 2, .mid: 4, .macro: 7, .mega: 12]` |
+| `collabMutualRelationship` | `0` |
+| `collabPaymentRelationship` | `-20` |
+| `collabMutualBenefit` | `1.0` |
+| `collabMinAuthenticity` | `0.25` |
+| `collabMinOverlap` | `0.35` |
+| `collabRivalDays` | `30` |
+| `collabBusyChance` | `0.15` |
+| `collabContractChance` | `0.12` |
+| `collabContractDays` | `30` |
+| `collabReachStep` | `0.25` |
+| `collabReachMax` | `2.0` |
+| `coStreamViewersMax` | `1.5` |
+| `collabSalePerView` | `0.004` |
+| `collabVideoQuality` | `1.0` |
+| `storeVisitHours` | `2.0` |
+| `storeVisitWalkIns` | `[.micro: 4, .mid: 8, .macro: 14, .mega: 20]` |
+| `collabInviteRelationship` | `25` |
+| `collabInviteChance` | `0.5` |
+| `perkCheapFollowers` | `50_000` |
+| `perkCollabGain` | `1.2` |
+| `collabKeepDays` | `120` |
+
+**`FavorLedger.swift`** (19)
+
+| Constant | Value |
+|---|---|
+| `influencerFavorDays` | `90` |
+| `influencerFavorGap` | `7` |
+| `influencerFavorRivalCost` | `-5` |
+| `influencerFavorRelationship` | `2` |
+| `influencerFavorValue` | `[.lendCard: 1, .findCard: 2, .appearAtEvent: 2, .defend: 3, .sellTheirPack: 2]` |
+| `influencerFavorMax` | `3` |
+| `favorCardMin` | `20.0` |
+| `favorLendBig` | `200.0` |
+| `influencerLendDays` | `7` |
+| `favorEventHours` | `3.0` |
+| `favorDefendHours` | `0.5` |
+| `favorPackHours` | `1.0` |
+| `favorDefendHeat` | `40.0` |
+| `favorDefendCools` | `10.0` |
+| `favorDefendTrust` | `40.0` |
+| `favorDefendAuthenticity` | `0.03` |
+| `influencerAskChance` | `0.25` |
+| `influencerAskRelationship` | `-10` |
+| `favorNicheShare` | `0.15` |
+
+**`Auras.swift`** (9)
+
+| Constant | Value |
+|---|---|
+| `auraTierScale` | `[.micro: 0.5, .mid: 0.75, .macro: 1.0, .mega: 1.5]` |
+| `auraDays` | `14` |
+| `auraExclusiveDays` | `30` |
+| `auraStack` | `[1.0, 0.5, 0.25]` |
+| `auraClamp` | `0.25` |
+| `auraFlipShare` | `0.5` |
+| `auraOffScriptDrama` | `0.08` |
+| `auraRelationship` | `200.0` |
+| `auraPremiumPrice` | `200.0` |
+
+**`Sentiment.swift`** (11)
+
+| Constant | Value |
+|---|---|
+| `sentimentRange` | `-100.0...100.0` |
+| `sentimentReview` | `[1: -2, 2: -1, 3: 0, 4: 0.5, 5: 1]` |
+| `sentimentCalloutStart` | `-6.0` |
+| `sentimentLegitBase` | `0.5` |
+| `sentimentCalloutWon` | `6.0` |
+| `sentimentCalloutLost` | `-8.0` |
+| `sentimentSideFor` | `3.0` |
+| `sentimentSideAgainst` | `-2.0` |
+| `sentimentDecay` | `0.04` |
+| `sentimentFloor` | `0.5` |
+| `sentimentDemand` | `0.2` |
+
+**`Perks.swift`** (12)
+
+| Constant | Value |
+|---|---|
+| `perkRelationship` | `40` |
+| `perkCollabDays` | `14` |
+| `perkViralFactor` | `2.0` |
+| `perkPackViews` | `1.25` |
+| `perkVintageBuyers` | `1.08` |
+| `perkFamilyTraffic` | `1.15` |
+| `perkStoreLoyalty` | `1.0` |
+| `perkGradingFee` | `0.9` |
+| `perkExtraCalls` | `1` |
+| `perkThriftShare` | `0.5...0.7` |
+| `perkFleaHaggle` | `0.95` |
+| `perkResealDays` | `7` |
+
+**`PlayerPacks.swift`** (46)
+
+| Constant | Value |
+|---|---|
+| `packMinSize` | `10` |
+| `packOnlineFeeRate` | `0.05` |
+| `packMaxSize` | `500` |
+| `packMaxOpenRuns` | `3` |
+| `packChannelsOpen` | `[.online, .social, .booth, .store]` |
+| `packTierShares` | `[ ("hit", "Hit", 0.20), ("big", "Big hit", 0.08), ("chase", "Chase", 0.02), ]` |
+| `packBaseTier` | `(id: "base", name: "Base")` |
+| `packMaxTiers` | `6` |
+| `packShopperBase` | `20.0` |
+| `packShopperPerStar` | `10.0` |
+| `packOnlineTrustGate` | `30.0` |
+| `packOnlineLowTrustUnits` | `10` |
+| `packDailyCapShare` | `0.15` |
+| `packTrialPool` | `30.0` |
+| `packSeenHiddenBase` | `0.55` |
+| `packSeenHiddenTrust` | `0.35` |
+| `packAppealSlope` | `3.0` |
+| `packAppealCenter` | `0.75` |
+| `packAppealRange` | `0.02...2.0` |
+| `packDeadRatio` | `0.1` |
+| `packFairRatio` | `0.5` |
+| `packConvertTrustBase` | `0.3` |
+| `packStarLimits` | `[(0.35, 1), (0.45, 2), (0.8, 3), (1.3, 4)]` |
+| `packReturnLimits` | `[(0.25, 0.30), (0.45, 0.10)]` |
+| `packReturnBase` | `0.01` |
+| `packHonestRunValue` | `0.8` |
+| `packReturnDays` | `2...4` |
+| `packBadRunShare` | `0.4` |
+| `packBadRunValue` | `0.5` |
+| `packBadRunMinReviews` | `10` |
+| `packBanDays` | `28` |
+| `packBanMinSales` | `5` |
+| `packLieBase` | `0.02` |
+| `packLiePerUnit` | `0.004` |
+| `packLieMax` | `0.5` |
+| `packLieRetireDays` | `30` |
+| `packChaseClaimSlack` | `1.1` |
+| `packAuthOneStar` | `0.002` |
+| `packAuthRefund` | `0.05` |
+| `packAuthLie` | `0.05` |
+| `packReviewKeep` | `600` |
+| `packKeepDays` | `120` |
+| `packDemandPerUnit` | `0.1` |
+| `perkWealthyPrice` | `100.0` |
+| `perkWealthyFactor` | `1.5` |
+| `packReviewTexts` | `[ 1: ["Nothing in it was worth the price.", "I feel cheated.", "Do not buy this pack."], 2: ["Not much for the money.", "The pack was a let-down.", "I will not buy again."], 3: ["About what I expected.", "A fair pack. Nothing special.", "It was fine."], 4: ["A good pack for the price.", "I got my money's worth.", "Nice cards, fast and fair."], 5: ["I pulled far more than I paid.", "The best pac...` |
+
+**`PackTrust.swift`** (22)
+
+| Constant | Value |
+|---|---|
+| `trustWeightValue` | `0.30` |
+| `trustWeightReviews` | `0.25` |
+| `trustWeightHonesty` | `0.25` |
+| `trustWeightOpen` | `0.10` |
+| `trustWeightHistory` | `0.10` |
+| `trustValueCap` | `1.5` |
+| `trustValuePriorCount` | `10.0` |
+| `trustValuePrior` | `0.5` |
+| `trustValueFull` | `0.9` |
+| `trustReviewPriorCount` | `5.0` |
+| `trustReviewPrior` | `3.0` |
+| `trustLieDays` | `90` |
+| `trustLieCost` | `0.35` |
+| `trustOpenRuns` | `5` |
+| `trustHistoryUnits` | `300.0` |
+| `oddsSealRequestDays` | `60` |
+| `oddsSealUnits` | `3` |
+| `oddsSealLieDays` | `90` |
+| `oddsSealRatio` | `0.7` |
+| `oddsSealTrust` | `10.0` |
+| `oddsSealDays` | `60` |
+| `packRunLimits` | `[(40, 20), (60, 50), (75, 150)]` |
+
+**`PackRun.swift`** (3)
+
+| Constant | Value |
+|---|---|
+| `packSlabMinRaw` | `5.0` |
+| `packPoolMinValue` | `0.25` |
+| `packRunKeepDays` | `90` |
+
+**`PackChannels.swift`** (35)
+
+| Constant | Value |
+|---|---|
+| `packSocialMinFollowers` | `1_000` |
+| `packSocialReach` | `0.02` |
+| `packSocialDays` | `5` |
+| `packSocialBadLoss` | `[1: 0.002, 2: 0.001]` |
+| `packSocialBadLossMin` | `3` |
+| `packBoothMax` | `40` |
+| `packBoothAngryStop` | `2` |
+| `packBoothPassers` | `8.0` |
+| `packBoothChanceMax` | `0.9` |
+| `packStoreLook` | `0.5` |
+| `packStoreLoyaltyLook` | `0.5` |
+| `packStoreLoyalty` | `[1: -0.5, 2: -0.25, 4: 0.1, 5: 0.2]` |
+| `packStoreReviewsPerDay` | `3` |
+| `packPostHours` | `1.0` |
+| `packPostHype` | `1.3` |
+| `packPostHypeDays` | `3` |
+| `packPromoFeeShare` | `0.6` |
+| `packPromoReach` | `0.01` |
+| `packPromoDays` | `7` |
+| `packPromoTrust` | `70.0` |
+| `packPromoMinRatio` | `0.5` |
+| `packGiftRelationship` | `0` |
+| `packGiftTrust` | `70.0` |
+| `packGiftDays` | `5` |
+| `packGiftGood` | `0.8` |
+| `packGiftBad` | `0.45` |
+| `packGiftReachShare` | `0.5` |
+| `packGiftGoodHype` | `1.1` |
+| `packGiftBadHypeStep` | `0.1` |
+| `packGiftBadHypeFloor` | `0.5` |
+| `packGiftBadFollowers` | `0.02` |
+| `packGiftBadAuth` | `0.02` |
+| `packGiftRelGood` | `4` |
+| `packGiftRelBad` | `-6` |
+| `perkSoftBadPacks` | `0.7` |
+
+**`PackEditions.swift`** (14)
+
+| Constant | Value |
+|---|---|
+| `editionDays` | `364` |
+| `editionChaseItems` | `6` |
+| `editionHitItems` | `40` |
+| `editionRetireShare` | `0.10...0.25` |
+| `editionPriceFast` | `1.05...1.10` |
+| `editionPriceNormal` | `0.95...1.05` |
+| `editionPriceFlop` | `0.85...0.90` |
+| `editionFloorStep` | `0.25` |
+| `editionGrailStep` | `0.10` |
+| `editionMaxSteps` | `3` |
+| `editionMaxEV` | `0.97` |
+| `editionTrustHigh` | `80.0` |
+| `editionTrustLow` | `40.0` |
+| `editionInboxEvery` | `7` |
+
+**Constants added to older files** (13)
+
+| File | Constant | Value |
+|---|---|---|
+| `Callouts.swift` | `calloutHeatBadPacks` | `50.0` |
+| `Callouts.swift` | `calloutHeatMisleadingOdds` | `60.0` |
+| `Callouts.swift` | `calloutHeatPriceGouging` | `40.0` |
+| `Callouts.swift` | `calloutHeatRandomBeef` | `30.0` |
+| `Callouts.swift` | `calloutHeatSidedWithRival` | `35.0` |
+| `Callouts.swift` | `calloutHeatSnub` | `35.0` |
+| `MysteryShop.swift` | `anythingLadder` | `PackLadder(id: "anything", name: "Anything", multiple: 1000, rows: [ .init(id: "dud", name: "Dud", per: 380, low: 0.05, high: 0.3), .init(id: "fair", name: "Fair", per: 463, low: 0.4, high: 1.1), .init(id: "good", name: "Good", per: 130, low: 1.2, high: 3), .init(id: "wild", name: "Wild", per: 25...` |
+| `MysteryShop.swift` | `mysteryLadder` | `PackLadder(id: "shop", name: "Shop", multiple: 50, rows: [ .init(id: "floor", name: "Floor", per: 30, low: 0.25, high: 0.7), .init(id: "solid", name: "Solid", per: 14, low: 0.7, high: 1.2), .init(id: "big", name: "Big hit", per: 5, low: 1.2, high: 3), .init(id: "grail", name: "Grail", per: 1, low...` |
+| `RipShip.swift` | `ripShipCompetitors` | `2` |
+| `Vendors.swift` | `repackFiller` | `4` |
+| `Vendors.swift` | `repackLadders` | `["steady", "standard"]` |
+| `Vendors.swift` | `repackRunSize` | `500` |
+| `Vendors.swift` | `repackSellRate` | `0.0007...0.0065` |
+
+## House Rules
+
+The player can tune these values in Settings, House Rules (`HouseRules.swift`). A change applies from the next End Day.
+Starting cash applies to a new run only.
+
+| Rule | Default | Range |
+| --- | --- | --- |
+| Starting cash | $500 | $100 to $10,000 |
+| Home rent | $1,400 | $600 to $3,000 |
+| Yearly rent rise | 5% | 0% to 10% |
+| Job pay | 100% | 50% to 200% |
+| Living costs | 100% | 0% to 200% |
+| Customer price tolerance | 100% | 92% to 108% |
+| Store rent | 100% | 50% to 200% |
+| Staff wages | 100% | 50% to 200% |
+| Income tax | 20% | 0% to 35% |
+| Sales tax | 7% | 0% to 12% |
+| Lost packages | 1% | 0% to 5% |

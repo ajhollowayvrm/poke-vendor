@@ -28,8 +28,11 @@ struct Employee: Codable, Hashable, Identifiable {
     var quitDay: Int?
 
     /// The old clerk: average traits and the old wage.
-    static let standard = Employee(name: "Sam", role: .clerk, knowledge: 3, sales: 3, honesty: 3, reliability: 3,
-                                   wage: Balance.clerkWage / (Balance.storeClose - Balance.storeOpen))
+    static var standard: Employee {
+        Employee(id: standardID, name: "Sam", role: .clerk, knowledge: 3, sales: 3, honesty: 3, reliability: 3,
+                 wage: Balance.clerkWage / (Balance.storeClose - Balance.storeOpen))
+    }
+    private static let standardID = UUID()
 }
 
 extension Balance {
@@ -38,12 +41,12 @@ extension Balance {
     static let staffNames = ["Alex", "Jordan", "Priya", "Marcus", "Tess", "Diego", "Kim", "Owen", "Rosa", "Theo", "Maya", "Jamal",
                              "Erin", "Luis", "Nina", "Cole"]
     /// The wage of a candidate: from the base, plus a step for each trait point above 12. A manager costs more.
-    static let staffWageBase = 13.0
-    static let staffWageStep = 0.6
-    static let staffWageMax = 22.0
-    static let managerWageExtra = 4.0
+    static var staffWageBase: Double { 13.0 * HouseRules.value(.staffWages) }
+    static var staffWageStep: Double { 0.6 * HouseRules.value(.staffWages) }
+    static var staffWageMax: Double { 22.0 * HouseRules.value(.staffWages) }
+    static var managerWageExtra: Double { 4.0 * HouseRules.value(.staffWages) }
     /// A raise is this much an hour, and it lifts morale.
-    static let raiseStep = 1.0
+    static var raiseStep: Double { 1.0 * HouseRules.value(.staffWages) }
     static let raiseMorale = 10.0
     /// Each sales point above 3 sells this much more often. Each knowledge point moves reviews.
     static let staffSalesStep = 0.03
@@ -191,7 +194,8 @@ extension GameStore {
     /// the wage and the hours set. The hub's morale alert uses it too.
     func weekEndMorale(_ e: Employee, openDays: Int, manager: Bool) -> Double {
         let fair = Balance.staffWageBase + Double(e.knowledge + e.sales + e.honesty + e.reliability - 12) * Balance.staffWageStep
-        var target = 60 + (e.wage - fair) * 6
+        // The gap is in the money of the default wages, so the "Staff wages" house rule does not move morale.
+        var target = 60 + (e.wage - fair) / HouseRules.value(.staffWages) * 6
         if openDays >= 7 { target -= 10 }
         if manager, e.role != .manager { target += 5 }
         return e.morale + (min(100, max(0, target)) - e.morale) * 0.25

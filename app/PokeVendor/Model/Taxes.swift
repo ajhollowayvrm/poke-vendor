@@ -33,14 +33,14 @@ struct TaxWarning: Hashable {
 
 extension Balance {
     /// Sales tax on a sale at the player's store or show table.
-    static let salesTaxRate = 0.07
+    static var salesTaxRate: Double { HouseRules.value(.salesTax) }
     /// The player pays the sales tax every 4 weeks, on the day when `day % 28` is this number.
     static let salesTaxCycleDays = 28
     static let salesTaxDueOffset = 14
     /// The player pays estimated income tax every 13 weeks, on the day when `day % 91` is zero.
     static let incomeTaxCycleDays = 91
     /// The share of the quarter's net profit.
-    static let incomeTaxRate = 0.20
+    static var incomeTaxRate: Double { HouseRules.value(.incomeTax) }
     static let taxWarningDays = 3
     /// A missed payment adds this share of the amount owed.
     static let taxPenaltyRate = 0.10

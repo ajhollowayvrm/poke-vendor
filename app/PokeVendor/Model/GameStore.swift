@@ -246,6 +246,8 @@ struct GameData: Codable {
     /// The keys of the upgrades that cash could pay when the player last opened the Upgrades screen. Nil in an older
     /// save: the first load records the state (`markUpgradesSeen`).
     var upgradesSeen: [String]?
+    /// The house rules that differ from the defaults (Model/HouseRules.swift).
+    var houseRules = HouseRuleState()
 }
 
 /// A save from an older build can miss newer fields. Each missing field takes its default, so an update never wipes a run.
@@ -403,6 +405,7 @@ extension GameData {
         callouts = v(.callouts, callouts)
         auctionLots = v(.auctionLots, auctionLots)
         storage = v(.storage, storage)
+        houseRules = v(.houseRules, houseRules)
     }
 }
 
@@ -539,6 +542,7 @@ final class GameStore {
             let version = (try? JSONDecoder().decode(SaveHeader.self, from: json))?.schemaVersion
             if version == GameData.currentSchema, let saved = try? JSONDecoder().decode(GameData.self, from: json) {
                 data = saved
+                HouseRules.sync(saved.houseRules.active)
                 refreshOwnedPrices()
             } else {
                 // No backup and no migration: the old file goes, and a new run starts.
@@ -1005,7 +1009,11 @@ final class GameStore {
     // MARK: - Runs
 
     func startRun() {
+        // The house rules stay for the new run. "Starting cash" acts only here.
+        let rules = data.houseRules
         data = GameData()
+        data.houseRules = rules
+        applyHouseRules()
         // A new run has a new market seed, so the caches that come from the seed start again.
         gasPriceCache = [:]
         hubMoverCache = nil
@@ -1876,6 +1884,8 @@ final class GameStore {
 
     func endDay() {
         guard data.gameOver == nil else { return }
+        // A house rule that the player changed applies from this End Day (Model/HouseRules.swift).
+        applyHouseRules()
         var lines: [String] = []
         let endedWeekday = weekday
         // The work shift if it has not run, then the drive home. Both come before payday (docs/proposals/travel.md).

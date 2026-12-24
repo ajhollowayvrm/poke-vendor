@@ -4,7 +4,7 @@ import Foundation
 
 extension Balance {
     /// Home rent rises by this share at the end of each year.
-    static let rentYearlyRise = 0.05
+    static var rentYearlyRise: Double { HouseRules.value(.rentRise) }
     /// A bookkeeper takes this share of the sales of the last 4 weeks, above the free amount.
     static let bookkeeperFreeSales = 25_000.0
     static let bookkeeperShare = 0.015

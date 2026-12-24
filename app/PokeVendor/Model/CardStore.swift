@@ -238,7 +238,10 @@ struct CardStoreState: Codable, Hashable {
 }
 
 extension Balance {
-    static let storeRent: [StoreLocation: Double] = [.stripMall: 1400, .mainStreet: 2400, .mall: 3800]
+    static var storeRent: [StoreLocation: Double] {
+        let scale = HouseRules.value(.storeRent)
+        return [.stripMall: 1400 * scale, .mainStreet: 2400 * scale, .mall: 3800 * scale]
+    }
     static let storeBuildout: [StoreLocation: Double] = [.stripMall: 3500, .mainStreet: 5000, .mall: 7000]
     static let storeTraffic: [StoreLocation: Double] = [.stripMall: 12, .mainStreet: 20, .mall: 32]
     static let storeCasualShare: [StoreLocation: Double] = [.stripMall: 0.3, .mainStreet: 0.25, .mall: 0.5]
@@ -251,7 +254,7 @@ extension Balance {
     static let storeDefaultPrice = 1.10
     static let storePrices = [0.95, 1.0, 1.10, 1.20, 1.30]
     /// The clerk: $15 an hour for every hour the store is open.
-    static let clerkWage = 15.0 * (storeClose - storeOpen)
+    static var clerkWage: Double { 15.0 * HouseRules.value(.staffWages) * (storeClose - storeOpen) }
     /// Customers by weekday, Monday first.
     static let storeWeekdayTraffic = [0.8, 0.8, 0.8, 0.8, 1.1, 1.5, 1.2]
     static let grandOpeningBonus = 1.5
@@ -261,7 +264,10 @@ extension Balance {
     /// A customer who only looks.
     static let storeBrowseChance = 0.35
     /// What a customer pays at most, as a share of market.
-    static let storeBuyerLimit = 0.92...1.28
+    static var storeBuyerLimit: ClosedRange<Double> {
+        let scale = HouseRules.value(.priceTolerance)
+        return (0.92 * scale)...(1.28 * scale)
+    }
     /// With the acrylic cases, a customer judges a sealed price at this share of the shelf price.
     static let acrylicPerceivedFactor = 0.95
     static let storeCasualBudget = 30.0

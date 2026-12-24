@@ -30,6 +30,8 @@ enum AppRoute: Hashable {
     case contacts
     case opportunity(UUID)
     case settings
+    /// The balance values that the player can tune (Hub/HouseRulesView.swift).
+    case houseRules
     case job
     case upgrades
     case wholesale
@@ -368,6 +370,7 @@ private func destination(_ route: AppRoute) -> some View {
         case .contacts: ContactsView()
         case .opportunity(let id): OpportunityView(id: id)
         case .settings: SettingsView()
+        case .houseRules: HouseRulesView()
         case .job: JobView()
         case .upgrades: UpgradesView()
         case .wholesale: WholesaleView()

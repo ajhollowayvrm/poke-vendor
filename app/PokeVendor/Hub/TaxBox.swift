@@ -17,7 +17,7 @@ struct TaxBox: View {
             row("Sales tax", money(taxes.salesTaxOwed), due: store.daysUntilSalesTax,
                 note: "The buyers paid this at your store and your table. It is not your money.")
             row("Estimated income tax", money(taxes.incomeTaxOwed + estimate), due: store.daysUntilIncomeTax,
-                note: "\(Int(Balance.incomeTaxRate * 100))% of the net profit from card sales this quarter. A loss lowers the next quarter.")
+                note: "\(HouseRule.incomeTax.text(Balance.incomeTaxRate)) of the net profit from card sales this quarter. A loss lowers the next quarter.")
             if taxes.incomeTaxOwed >= 0.01 {
                 Text("You owe \(money(taxes.incomeTaxOwed)) of income tax from an earlier quarter. It includes the penalty.")
                     .font(.caption).foregroundStyle(Theme.orange)

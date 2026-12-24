@@ -37,7 +37,7 @@ enum VerifyLoop {
     }
 
     /// A world with an account that follows each influencer, so the inbox and the news have the most to carry.
-    private static func busyWorld(seed: UInt64) -> GameStore {
+    static func busyWorld(seed: UInt64) -> GameStore {
         let store = Verify.world(seed: seed)
         store.createAccount("verify")
         store.data.social.followers = 20_000

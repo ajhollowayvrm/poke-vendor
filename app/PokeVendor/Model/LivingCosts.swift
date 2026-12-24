@@ -5,9 +5,9 @@ import Foundation
 
 extension Balance {
     /// The living costs on the 1st of each month, with the rent.
-    static let foodMonthly = 350.0
-    static let utilitiesMonthly = 160.0
-    static let phoneMonthly = 60.0
+    static var foodMonthly: Double { 350.0 * HouseRules.value(.livingCosts) }
+    static var utilitiesMonthly: Double { 160.0 * HouseRules.value(.livingCosts) }
+    static var phoneMonthly: Double { 60.0 * HouseRules.value(.livingCosts) }
     /// The chance of a life bill on each day, its amount, and the days until it is due.
     static let medicalBillChance = 0.0012
     static let medicalBillAmount = 150.0...1_200.0

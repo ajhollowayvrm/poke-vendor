@@ -52,9 +52,14 @@ enum Verify {
         store.data.rivals = []
         // The market events of a new game come from the system generator, and they move the prices.
         store.data.marketEvents = []
+        store.data.houseRules = HouseRuleState(picked: rules.reduce(into: [:]) { $0[$1.key.rawValue] = $1.value })
+        store.applyHouseRules()
         store.syncMarket()
         return store
     }
+
+    /// The house rules of each new world. Only the `house-rules` check sets them. All other checks run with the defaults.
+    @MainActor static var rules: [HouseRule: Double] = [:]
 }
 
 /// What one check saw.
@@ -105,7 +110,7 @@ enum VerifyRunner {
     /// The registry, in the order of the run.
     static var checks: [VerifyCheck] {
         [.catalogLint, .smokeAura, .smokeRumor, .smokeClosedRun, .smokePackPost, .packFill, .determinism, .escrow,
-         .economy, .closeResolution, .highVariance, .calloutScaling, .ambient, .editions, .fuzz]
+         .economy, .closeResolution, .highVariance, .calloutScaling, .ambient, .editions, .fuzz, .houseRules]
     }
 
     /// The checks with a failure that AJ accepted, and why. Such a check runs in full. It reports `KNOWN`, it is not in

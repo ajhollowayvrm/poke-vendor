@@ -3,9 +3,9 @@ import Foundation
 /// Values that the design docs leave to balancing. docs/19-prototype-values.md lists them.
 enum Balance {
     // Money and time (docs/16-time-and-day.md)
-    static let startingCash = 500.0
+    static var startingCash: Double { HouseRules.value(.startingCash) }
     /// Home rent, due on the 1st of each month (Model/GameCalendar.swift).
-    static let rent = 1400.0
+    static var rent: Double { HouseRules.value(.homeRent) }
     /// The period of a store lease, and of some debt rules. Home rent does not use it.
     static let rentCycleDays = 28
     static let rentWarningDays = 3
@@ -104,7 +104,7 @@ enum Balance {
     static let ebayFeeSmallOrder = 10.0
     /// PayPal or Venmo Goods and Services on a sale from a social post: 2.99% of the payment.
     static let socialFeeRate = 0.0299
-    static let lossChance = 0.01
+    static var lossChance: Double { HouseRules.value(.lostPackages) }
     static let insuranceRate = 0.02
     static let auctionLengths = [1, 3, 5, 7, 10]
 
@@ -192,14 +192,17 @@ enum Balance {
 
 struct Job: Hashable {
     let title: String
-    let weeklyPay: Double
+    /// The pay before the "Job pay" house rule.
+    let basePay: Double
     let sickDays: Int
 
+    var weeklyPay: Double { basePay * HouseRules.value(.jobPay) }
+
     static let ladder = [
-        Job(title: "Retail associate", weeklyPay: 640, sickDays: 5),
-        Job(title: "Warehouse lead", weeklyPay: 840, sickDays: 6),
-        Job(title: "Office coordinator", weeklyPay: 1080, sickDays: 8),
-        Job(title: "Project manager", weeklyPay: 1520, sickDays: 10),
+        Job(title: "Retail associate", basePay: 640, sickDays: 5),
+        Job(title: "Warehouse lead", basePay: 840, sickDays: 6),
+        Job(title: "Office coordinator", basePay: 1080, sickDays: 8),
+        Job(title: "Project manager", basePay: 1520, sickDays: 10),
     ]
 }
 
