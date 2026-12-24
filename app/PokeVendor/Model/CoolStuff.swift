@@ -22,7 +22,7 @@ struct CoolPending: Codable, Hashable {
     let day: Int
 
     /// The verdict of the opening: the pulls are worth at least the sealed market.
-    func worthIt(_ pullValue: Double) -> Bool { pullValue >= market }
+    func worthIt(_ pullValue: Double) -> Bool { OpeningVerdict(sealed: market, pulls: pullValue).worthIt }
 }
 
 @MainActor

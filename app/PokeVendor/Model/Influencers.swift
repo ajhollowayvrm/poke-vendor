@@ -516,5 +516,6 @@ extension Balance {
         .masterSet: [.hype: 0.5, .family: 0.5],
         .pokedex: [.family: 1],
         .coolStuff: [.sealed: 1],
+        .chase: [.hype: 0.7, .sealed: 0.3],
     ]
 }

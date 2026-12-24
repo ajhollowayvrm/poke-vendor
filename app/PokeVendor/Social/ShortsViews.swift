@@ -173,6 +173,8 @@ struct ShortsSection: View {
                         .buttonStyle(.borderedTap)
                         .disabled(store.shortBlock(s, long: false) != nil)
                 }
+            case .chase:
+                chaseBlock(s)
             case .vlog, .reveal:
                 Text("\(s.views.formatted()) views ·\u{00A0}\(s.followers >= 0 ? "+" : "")\(s.followers) followers")
                     .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
@@ -185,10 +187,32 @@ struct ShortsSection: View {
         .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
     }
 
+    /// The hunt: the ledger, the bought ending, and the record button.
+    @ViewBuilder private func chaseBlock(_ s: ShortSeries) -> some View {
+        if let state = s.chase {
+            Text("\(s.packs) packs ·\u{00A0}spent \(money(s.spent)) all-in ·\u{00A0}the card costs \(money(store.chasePrice(state)))")
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(state.pastBuying ? Theme.orange : Theme.text)
+            if let line = state.lastLine {
+                Text(line).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+            }
+            if state.bought {
+                Text("You bought a copy. The hunt goes on until you pull one, or you post the bought ending.")
+                    .font(.caption2).foregroundStyle(Theme.muted)
+                let block = store.shortBlock(s, long: false)
+                Button("Post the bought ending") { report(store.postChaseBoughtEnding(sponsored: sponsored)) }
+                    .buttonStyle(.borderedTap)
+                    .disabled(block != nil)
+            }
+            if s.lastEpisodeDay == store.day { episodeUp } else { recordButton(.chase) }
+        }
+    }
+
     /// The message of the End dialog: the authenticity cost, and the giveaway pile that stays.
     private var endMessage: String {
         guard let ending else { return "" }
-        var text = ending.format.scheduled ? "A scheduled series that ends before its finale costs authenticity." : "You can start it again with your next post."
+        var text = store.endsFree(ending) ? "It ran long enough to end with no penalty."
+            : ending.format.scheduled ? "A scheduled series that ends before its finale costs authenticity." : "You can start it again with your next post."
         let n = store.pileCards(ending).count
         if n > 0 {
             text += " Its giveaway pile (\(n) card\(n == 1 ? "" : "s")) stays. You can still give it away here."
@@ -373,6 +397,8 @@ struct StartSeriesSheet: View {
     @State private var schedule = SeriesSchedule()
     @State private var dexGoal = "Kanto"
     @State private var rules = ChallengeRules()
+    @State private var chaseTarget: ChaseTarget?
+    @State private var picking = false
 
     /// The binders that a challenge can start on: started, not complete, and with no challenge yet. A challenge never makes a
     /// binder (docs/60-master-set-challenges.md).
@@ -479,6 +505,20 @@ struct StartSeriesSheet: View {
                     } footer: {
                         Text("The P&L starts at $0 and shows the true gain or loss of ripping. Record & Rip sealed product for the challenge: what you paid is a cost, and the pulls count at market. A grading fee is a cost too. A graded card counts at its slab value only after you post its grade reveal. Sales lock in the real price. Challenge items do not trade.")
                     }
+                case .chase:
+                    Section {
+                        Button { picking = true } label: {
+                            Label(chaseTarget.map(store.chaseName) ?? "Pick the card", systemImage: "scope")
+                        }
+                        if let chaseTarget, let card = chaseTarget.print {
+                            Text("\(SetLibrary.set(chaseTarget.slug).name) ·\u{00A0}\(card.rarityName(in: chaseTarget.slug)) ·\u{00A0}\(money(Quotes.price(of: card)))")
+                                .font(.caption.monospacedDigit())
+                            Text("Pulled from: \(ChaseProducts.names(chaseTarget).joined(separator: ", ")).")
+                                .font(.caption).foregroundStyle(Theme.muted)
+                        }
+                    } footer: {
+                        Text("Hunt one printing of one card. Each episode is a Record & Rip of product that can pull it. The finale is the rip that pulls it. You can give that card away. If you buy the card, you can post the honest ending. After \(money(Balance.gamblingSpend)) spent with no pull, some viewers call it gambling. After \(Balance.chaseFreeEnd) episodes, you can end the hunt with no penalty.")
+                    }
                 case .vlog, .reveal:
                     // Vlogs and reveals start the first time the player posts one. The picker does not list them.
                     EmptyView()
@@ -494,6 +534,7 @@ struct StartSeriesSheet: View {
                 .listRowBackground(Theme.surface)
             }
             .navyForm()
+            .navigationDestination(isPresented: $picking) { ChaseSetList { chaseTarget = $0; picking = false } }
             .navigationTitle("Start a series")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -515,11 +556,12 @@ struct StartSeriesSheet: View {
                         case .pokedex: store.startPokedex(goal: dexGoal, rules: rules, schedule: schedule)
                         case .coolStuff: store.startCoolStuff(schedule: schedule)
                         case .pnl: store.startPnL(days: days, schedule: schedule)
+                        case .chase: if let chaseTarget { store.startChaseSeries(chaseTarget, schedule: schedule) }
                         case .vlog, .reveal: break
                         }
                         dismiss()
                     }
-                    .disabled(store.seriesBlock(format, binder: format == .masterSet ? chaseRef : nil) != nil || !schedule.isValid || goalBlock != nil || (format == .masterSet && chaseRef == nil))
+                    .disabled(store.seriesBlock(format, binder: format == .masterSet ? chaseRef : nil) != nil || !schedule.isValid || goalBlock != nil || (format == .masterSet && chaseRef == nil) || (format == .chase && chaseTarget == nil))
                 }
             }
         }
@@ -534,6 +576,7 @@ struct RipEpisodeButtons: View {
     @State private var posted: SocialPost?
     @State private var pnlPosted: SocialPost?
     @State private var coolPosted: SocialPost?
+    @State private var chasePosted: SocialPost?
     @State private var wheelPosted: [SeriesFormat: SocialPost] = [:]
     @State private var masterPosted: SocialPost?
     @State private var videoPosted: SocialPost?
@@ -552,6 +595,7 @@ struct RipEpisodeButtons: View {
                 ripUntil(rip)
                 pnl(rip)
                 cool(rip)
+                chase(rip)
                 ForEach([SeriesFormat.pokedex].filter { model.recording.contains($0) }, id: \.self) { wheel($0, rip) }
                 masterChallenge(rip)
                 giveaway
@@ -654,6 +698,32 @@ struct RipEpisodeButtons: View {
             .buttonStyle(.borderedProminent)
             .tint(item.worthIt(rip.pullValue) ? Theme.green : Theme.orange)
             .disabled(block != nil)
+            if let block { Text(block).font(.caption2).foregroundStyle(Theme.muted) }
+        }
+    }
+
+    /// A rip filmed for Chase a Card posts the episode, or the finale when it pulled the card.
+    @ViewBuilder private func chase(_ rip: RipEpisode) -> some View {
+        if let chasePosted {
+            result("Episode up", chasePosted)
+        } else if model.recording.contains(.chase), let s = store.series(.chase) {
+            let finale = store.chasePulled(rip)
+            let block = store.shortBlock(s, long: finale)
+            Button(finale ? "Post the finale: you pulled it" : "Post to the hunt: \(s.name)") {
+                chasePosted = store.postChaseEpisode(rip, sponsored: paid)
+                if chasePosted != nil { if finale { Haptics.celebrate() } else { Haptics.hit() } }
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(finale ? Theme.green : Theme.cyan)
+            .disabled(block != nil)
+            if finale {
+                Button("Post the finale and give the card away") {
+                    chasePosted = store.postChaseEpisode(rip, giveAway: true, sponsored: paid)
+                    if chasePosted != nil { Haptics.celebrate() }
+                }
+                .buttonStyle(.borderedTap)
+                .disabled(block != nil || !store.canGiveChaseCard(rip))
+            }
             if let block { Text(block).font(.caption2).foregroundStyle(Theme.muted) }
         }
     }

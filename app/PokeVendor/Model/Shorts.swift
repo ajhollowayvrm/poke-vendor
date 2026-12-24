@@ -67,6 +67,8 @@ enum SeriesFormat: String, Codable, CaseIterable, Hashable {
     case masterSet
     /// The Pokédex challenge and Opening Cool Stuff (docs/52-series-update.md).
     case pokedex, coolStuff
+    /// Chase a Card (docs/84-chase-a-card.md).
+    case chase
 
     var label: String {
         switch self {
@@ -77,6 +79,7 @@ enum SeriesFormat: String, Codable, CaseIterable, Hashable {
         case .masterSet: "Master set chase"
         case .pokedex: "Pokédex challenge"
         case .coolStuff: "Opening Cool Stuff"
+        case .chase: "Chase a card"
         }
     }
 
@@ -153,6 +156,8 @@ struct ShortSeries: Codable, Identifiable, Hashable {
     /// The giveaway pile: the pulled cards that matched the rules but filled no slot (Model/GiveawayPile.swift). Optional,
     /// so old saves still load.
     var pile: [UUID]?
+    /// Chase a Card: the target and the state of the hunt (Model/ChaseCard.swift). Optional, so old saves still load.
+    var chase: ChaseState?
 
     /// A master set challenge that records slots by key: a Pokémon master set or a theme master set.
     var isSlotSet: Bool { dexPokemon != nil || themeBinder != nil }
@@ -217,6 +222,8 @@ struct ShortsState: Codable, Hashable {
     var burnedOutFrom: Int?
     /// The item of a recorded Opening Cool Stuff rip (Model/CoolStuff.swift).
     var coolPending: CoolPending?
+    /// The sealed market of a recorded Chase a Card rip (Model/ChaseCard.swift).
+    var chasePending: ChasePending?
     /// The giveaway piles of series that ended before the pile was given away (Model/GiveawayPile.swift). Optional for
     /// old saves.
     var leftoverPiles: [LeftoverPile]?
@@ -380,13 +387,17 @@ extension GameStore {
         guard let s = data.shorts.series.first(where: { $0.id == id }) else { return }
         keepPile(s)
         data.shorts.series.removeAll { $0.id == id }
-        // Opening Cool Stuff has no finale: after 10 episodes it can end with no penalty.
-        let freeEnd = s.format == .coolStuff && s.episodes >= Balance.coolFreeEnd
+        let freeEnd = endsFree(s)
         if quit, s.format.scheduled, !freeEnd, hasAccount {
             data.social.authenticity = max(0, data.social.authenticity - Balance.seriesQuitAuthenticity)
             log("You ended \(s.name) before the finale. Your followers noticed.")
         }
         save()
+    }
+
+    /// Opening Cool Stuff has no finale, and a long hunt was a series: after enough episodes, each ends with no penalty.
+    func endsFree(_ s: ShortSeries) -> Bool {
+        (s.format == .coolStuff && s.episodes >= Balance.coolFreeEnd) || (s.format == .chase && s.episodes >= Balance.chaseFreeEnd)
     }
 
     /// The event series for vlogs and reveals start the first time the player posts one.
@@ -541,25 +552,35 @@ extension GameStore {
                              sponsored: sponsored)
         guard let posted = post else { return nil }
         noteEpisodeViews(rip.ripID, posted.views)
-        // The gambling backlash: a long series with no hit (docs/32-short-form-video.md).
-        if !finale, s.spent >= Balance.gamblingSpend, Double.random(in: 0..<1) < Balance.gamblingChance {
-            data.social.authenticity = max(0, data.social.authenticity - Balance.gamblingAuthenticity)
-            data.callouts.dramaBait = min(Balance.dramaBaitMax, data.callouts.dramaBait + Balance.dramaBaitGambling)
-            log("Comments on your rip short say \"this is just gambling\". It cost you authenticity.")
-        }
+        if !finale { gamblingBacklash(spent: s.spent) }
         if finale {
-            if gives, let id = rip.hitCardID, let card = card(id) {
-                data.raw.removeAll { $0.id == id }
-                data.slabs.removeAll { $0.id == id }
-                data.social.authenticity = min(1, data.social.authenticity + Balance.shortGiveawayAuthenticity)
-                addReputation(Balance.shortGiveawayReputation)
-                log("You gave the \(card.print.name) (\(quoteText(card.seen, spread: card.quoteSpread))) to a viewer. The comments loved it.")
-            }
+            if gives, let id = rip.hitCardID, let card = card(id) { giveAwayFinaleCard(card) }
             data.shorts.series.removeAll { $0.id == s.id }
             log("\(s.name) is done: \(s.packs) packs, \(money(s.spent)) spent.")
         }
         save()
         return post
+    }
+
+    /// The gambling backlash: a long series with no hit (docs/32-short-form-video.md).
+    func gamblingBacklash(spent: Double) {
+        guard spent >= Balance.gamblingSpend, Double.random(in: 0..<1) < Balance.gamblingChance else { return }
+        data.social.authenticity = max(0, data.social.authenticity - Balance.gamblingAuthenticity)
+        data.callouts.dramaBait = min(Balance.dramaBaitMax, data.callouts.dramaBait + Balance.dramaBaitGambling)
+        log("Comments on your rip short say \"this is just gambling\". It cost you authenticity.")
+    }
+
+    /// The card of a finale goes to a viewer.
+    func giveAwayFinaleCard(_ card: OwnedCard) {
+        data.raw.removeAll { $0.id == card.id }
+        data.slabs.removeAll { $0.id == card.id }
+        rewardFinaleGiveaway()
+        log("You gave the \(card.print.name) (\(quoteText(card.seen, spread: card.quoteSpread))) to a viewer. The comments loved it.")
+    }
+
+    func rewardFinaleGiveaway() {
+        data.social.authenticity = min(1, data.social.authenticity + Balance.shortGiveawayAuthenticity)
+        addReputation(Balance.shortGiveawayReputation)
     }
 
     // MARK: Record & Rip
@@ -577,6 +598,11 @@ extension GameStore {
         }
         // Opening Cool Stuff features one item in each episode.
         if let s = series(.coolStuff), s.lastEpisodeDay != data.day, items.count == 1 { formats.append(.coolStuff) }
+        // Chase a Card takes only product that can pull the target.
+        if let s = series(.chase), let target = s.chase?.target, s.lastEpisodeDay != data.day,
+           items.allSatisfy({ ChasePool.canPull($0, target) }) {
+            formats.append(.chase)
+        }
         // A wheel series takes a rip of packs that count for today's spin (Model/WheelChallenge.swift).
         if let s = series(.pokedex), wheelRecordable(s, items) { formats.append(.pokedex) }
         // A master set challenge takes a rip of packs that count for it, in wheel mode or not (docs/60-master-set-challenges.md).
@@ -639,6 +665,9 @@ extension GameStore {
     /// Readies a recorded rip. For the P&L challenge, the items join it first, so the pulls and the bulk join too.
     func prepareRecording(_ items: [SealedItem], for formats: [SeriesFormat]) {
         if formats.contains(.coolStuff) { prepareCoolStuff(items) }
+        if formats.contains(.chase) {
+            data.shorts.chasePending = ChasePending(sealed: items.reduce(0) { $0 + market(of: $1) }, day: data.day)
+        }
         guard formats.contains(.pnl) else { return }
         addToChallenge(Set(items.map(\.id)).filter { !isChallengeItem($0) })
     }

@@ -102,6 +102,8 @@ A series is a run of episodes in one format.
 
 ## Formats
 
+**Chase a card** (a hunt for one printing of one card) has its own file: [84-chase-a-card.md](84-chase-a-card.md).
+
 ### Rip until I hit
 
 The player rips, on film, until a card reaches the target.

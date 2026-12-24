@@ -111,6 +111,7 @@ extension GameStore {
         // The new pulls go to the pile before they fill a slot, so a duplicate still reads as a duplicate.
         sortPulls()
         registerPokemonSet()
+        registerChase()
         guard let i = data.shorts.series.firstIndex(where: { $0.format == .pokedex }) else { return }
         let s = data.shorts.series[i]
         let goal = Set(pokedexGoal(s))

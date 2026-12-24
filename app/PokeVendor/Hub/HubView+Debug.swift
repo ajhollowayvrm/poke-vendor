@@ -473,6 +473,36 @@ extension HubView {
             if store.series(.ripUntil) == nil { store.startRipSeries(target: 500) }
             if store.series(.pnl) == nil { store.startPnL(days: 30) }
         }
+        // Screenshot aid: `-chasehunt` runs 3 days of a Chase a Card hunt and opens Social.
+        if args.contains("-chasehunt") {
+            store.startRun()
+            store.createAccount("ajrips")
+            store.addTestCash(2_000)
+            let slug = "prismatic-evolutions"
+            if let card = SetLibrary.set(slug).prints.first(where: { $0.num == "161/131" }) {
+                store.startChaseSeries(ChaseTarget(slug: slug, print: card))
+                for day in 0..<3 {
+                    if day > 0 { store.endDay() }
+                    let items = (0..<6).map { _ in
+                        SealedItem(setSlug: slug, name: "Prismatic Evolutions Booster Pack", packs: 1, paid: 9, acquired: .now,
+                                   source: "Test", productID: SetLibrary.loosePack(slug)?.id, acquiredDay: store.day)
+                    }
+                    store.data.sealed += items
+                    store.prepareRecording(items, for: [.chase])
+                    let model = RipModel(items: items, store: store)
+                    model.recording = [.chase]
+                    for i in items.indices {
+                        model.startOpening()
+                        model.finishOpening()
+                        model.skipRest()
+                        if i < items.count - 1 { model.nextPack() }
+                    }
+                    if let rip = model.episode { store.postChaseEpisode(rip) }
+                }
+            }
+            store.report = nil
+            nav.path = [.social]
+        }
         if args.contains("-social") {
             store.startRun()
             store.createAccount("ajrips")

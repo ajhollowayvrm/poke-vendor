@@ -48,6 +48,9 @@ struct RecordEpisodeSheet: View {
     /// The packs that count in the items picked.
     private var pickedPacks: Int { chosen.reduce(0) { $0 + store.wheelPackCount($1, sets: wheelSets) } }
 
+    /// The card of a Chase a Card hunt: the sheet lists only product that can pull it.
+    private var target: ChaseTarget? { format == .chase ? series?.chase?.target : nil }
+
     /// Sealed items that can be in the rip: no status, not in the PC. For the P&L challenge, only items that are in
     /// it or can join it.
     private var stacks: [Stack] {
@@ -55,6 +58,7 @@ struct RecordEpisodeSheet: View {
         let free = store.data.sealed.filter { $0.status == nil && !$0.setAside }
             .filter { format != .pnl || store.isChallengeItem($0.id) || store.challengeBlock($0.id) == nil }
             .filter { !counting || store.wheelPackCount($0, sets: sets) > 0 }
+            .filter { item in target.map { ChasePool.canPull(item, $0) } ?? (format != .chase) }
         let groups = Dictionary(grouping: free) { "\($0.productID ?? $0.setSlug)|\($0.name)" }
         return groups.map { key, items in
             Stack(id: key, name: items[0].name, image: SetLibrary.product(items[0].productID)?.image,
@@ -127,7 +131,7 @@ struct RecordEpisodeSheet: View {
                 }
                 Section {
                     if stacks.isEmpty {
-                        Text(counting ? "You have no sealed product with packs that count." : "You have no sealed product to rip.").foregroundStyle(Theme.muted)
+                        Text(format == .chase ? "You have no sealed product that can pull the card." : counting ? "You have no sealed product with packs that count." : "You have no sealed product to rip.").foregroundStyle(Theme.muted)
                     }
                     ForEach(stacks) { stack in row(stack) }
                 } footer: {
@@ -139,6 +143,8 @@ struct RecordEpisodeSheet: View {
                          ? "Items join the challenge before the rip. What you paid for each one is a cost of the challenge. The pulls and the bulk join too, at market."
                          : format == .masterSet
                          ? "The rip is filmed in Normal or Fast mode. Only product with packs that count for the challenge shows here. Each card that fills an empty slot of the binder goes in by itself. Then post the episode from the summary."
+                         : format == .chase
+                         ? "Only product that can pull the card shows here. The rip is filmed in Normal or Fast mode. When the last pack is done, post the episode from the summary."
                          : format == .coolStuff
                          ? "Pick one sealed item to open on camera. When the last pack is done, post the verdict from the summary: the pulls against the sealed price."
                          : "The rip is filmed in Normal or Fast mode. When the last pack is done, post the episode from the summary.")
