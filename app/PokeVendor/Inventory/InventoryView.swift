@@ -1909,6 +1909,22 @@ struct PsaBoxBanner: View {
             }
             .primaryButton()
             .disabled(box.isEmpty)
+            // A box that waits for the runner (Model/StaffRunner.swift).
+            if let packed = store.data.packedBox {
+                HStack {
+                    Text("Packed for the runner: \(packed.cardIDs.count) cards, PSA \(packed.tier)").font(.subheadline)
+                    Spacer()
+                    Button("Unpack") { store.unpackGradingBox() }.buttonStyle(PillStyle())
+                }
+            } else if store.staff.contains(where: { $0.role == .runner }), !box.isEmpty {
+                Menu("Pack it for the runner") {
+                    ForEach(Balance.gradingTiers[.psa] ?? [], id: \.self) { t in
+                        Button("PSA \(t.name) ·\u{00A0}\(money(store.gradingFee(t, .psa) * Double(box.count)))") { store.packGradingBox(t) }
+                            .disabled(store.packBoxBlock(t) != nil)
+                    }
+                }
+                .font(.subheadline)
+            }
         }
     }
 }

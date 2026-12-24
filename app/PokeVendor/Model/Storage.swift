@@ -188,6 +188,12 @@ extension GameStore {
         return true
     }
 
+    /// A runner goes to the unit for the player (Model/StaffRunner.swift).
+    func runnerStorageVisit() {
+        data.storage.visitDay = data.day
+        shipStoredOrders()
+    }
+
     /// The orders that sold from the unit and wait for a visit to ship.
     var ordersWaitingInUnit: Int {
         func sold(_ status: ItemStatus?) -> Bool {

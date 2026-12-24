@@ -254,6 +254,8 @@ struct GameData: Codable {
     var preListings: [PreListing] = []
     /// Strangers from a good deal who come back (Model/VisitorStyle.swift).
     var returning: [ReturningStranger] = []
+    /// The grading box that the player packed for a runner (Model/StaffRunner.swift).
+    var packedBox: PackedGradingBox?
 }
 
 /// A save from an older build can miss newer fields. Each missing field takes its default, so an update never wipes a run.
@@ -415,6 +417,7 @@ extension GameData {
         pricing = v(.pricing, pricing)
         preListings = v(.preListings, preListings)
         returning = v(.returning, returning)
+        packedBox = v(.packedBox, packedBox)
     }
 }
 
@@ -1814,7 +1817,7 @@ final class GameStore {
 
     // MARK: - Grading
 
-    func submit(_ ids: Set<UUID>, to company: GradingCompany, tier: GradingTier) {
+    func submit(_ ids: Set<UUID>, to company: GradingCompany, tier: GradingTier, supplies: Bool = true) {
         // A card in the PSA box can go to any grader (Model/PsaBox.swift).
         let cards = data.raw.filter { ids.contains($0.id) && Self.gradable($0.status) }
         guard !cards.isEmpty, cards.count >= tier.minCards else { return }
@@ -1856,7 +1859,8 @@ final class GameStore {
         } else {
             log("Sent \(cards.count) card\(cards.count == 1 ? "" : "s") to \(company.rawValue) (\(tier.name), \(days) day\(days == 1 ? "" : "s")).", cash: -fee)
         }
-        useGradingSupplies(cards: cards.count)
+        // The player packed the box of a runner with card savers already (Model/StaffRunner.swift).
+        if supplies { useGradingSupplies(cards: cards.count) }
         save()
     }
 
@@ -1952,6 +1956,8 @@ final class GameStore {
         // Tomorrow's posted hours start, and the staff call in sick or come in (Model/StoreHours.swift).
         applyPendingHours()
         lines += asBusiness { staffMorning() }
+        // Not in the business account: the runner carries the player's own items (Model/StaffRunner.swift).
+        lines += runnerMorning()
         data.hour = Balance.dayStart
         demandEndDay()
         syncMarket()

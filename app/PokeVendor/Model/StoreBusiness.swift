@@ -118,6 +118,9 @@ struct BusinessState: Codable, Hashable {
     var staff: [Employee]?
     var candidates: [Employee]?
     var candidatesWeek: Int?
+    /// The errand list of the runners, in order, and the last errand (Model/StaffRunner.swift). Nil: all of them.
+    var errands: [RunnerErrand]?
+    var lastErrand: RunnerErrand?
     /// The floor, clearance, today's decision, and rival moves (`Model/StoreFloor.swift`).
     var floor: [String]?
     var clearance: [String]?
@@ -181,6 +184,8 @@ struct BusinessState: Codable, Hashable {
         streamWalkIns = try c.decodeIfPresent(Double.self, forKey: .streamWalkIns)
         streamDay = try c.decodeIfPresent(Int.self, forKey: .streamDay)
         floorRunner = try c.decodeIfPresent(String.self, forKey: .floorRunner)
+        errands = try c.decodeIfPresent([RunnerErrand].self, forKey: .errands)
+        lastErrand = try c.decodeIfPresent(RunnerErrand.self, forKey: .lastErrand)
     }
 
     /// The rating: the last reviews, with a prior of a few 4-star reviews, so one bad review does not sink a new store.
@@ -374,6 +379,10 @@ extension GameStore {
         if s.counterDay != day, let k = staffKnowledge {
             if k >= 4 { score += 0.3; reasons.append((0.3, "The staff really know their cards.")) }
             if k <= 2 { score -= 0.3; reasons.append((-0.3, "The staff could not answer my questions.")) }
+            // A hustler pushes, and now and then a customer hates it (Model/StoreStaff.swift).
+            if staffOnToday.contains(where: { $0.tag == .hustler }), Double.random(in: 0..<1) < Balance.hustlerBadReview {
+                return StoreReview(day: day, stars: 1, text: "The staff would not stop selling at me.")
+            }
         }
         score += (Double.random(in: -1...1) + Double.random(in: -1...1)) / 2 * 1.2
         let stars = max(1, min(5, Int(score.rounded())))

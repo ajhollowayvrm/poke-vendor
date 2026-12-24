@@ -56,3 +56,17 @@ changes a number, a formula, a limit, or a decided item. The commit of a phase a
 - **A treatment event speaks on one visit only.** Without this, one low offer lowers the patience of each later visit.
 - **A generous sale is a price more than 10% under market** (`generousMargin`), the rule that `recordDeal` uses today.
 - **A good scene is a scene that raises the store loyalty.**
+
+## Phase 4 (section B)
+
+- **The errand list goes round.** The unit and the back room always have work, so a strict "first errand that has work"
+  never reaches the second errand. The runner starts after the last errand and does the next one with work. The order is
+  the order of the player.
+- **The player packs the grading box for the runner, and only for PSA.** The hard limits forbid an order that the player
+  did not pack, and the check forbids a runner who spends money. PSA bills on return, so the drop-off costs nothing. CGC
+  and BGS take the fee at the drop-off. The player still sends those orders with the button. The card savers go in when the
+  player packs.
+- **A runner is not on the floor.** Coverage, sales, theft, reviews, and the "someone staffs the store" flag count the
+  clerks and the managers only.
+- **Two small rates have no number in the plan.** "A 1-star review is a little more likely" with a hustler is 3% of the
+  reviews. A sale by the staff gives a good treatment event at 25%, or at 40% with a talker or an expert.

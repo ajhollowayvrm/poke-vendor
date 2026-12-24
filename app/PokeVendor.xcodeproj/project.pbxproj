@@ -173,6 +173,7 @@
 		574F45A516BD83BA16DF60F6 /* RentalViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0BAFF4CB6F021155CF381FF /* RentalViews.swift */; };
 		576BFD27E55C3D579DE64F2D /* steam-siege.json in Resources */ = {isa = PBXBuildFile; fileRef = E8745504DED211BC08CC284A /* steam-siege.json */; };
 		57856FEC663D96592E925B4F /* GameStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38152100E3F21C13B7C61E1B /* GameStore.swift */; };
+		581BA423EA85BA1FC7B2E7CE /* StaffRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = C984CFCC68146FCEEB3DB2A8 /* StaffRunner.swift */; };
 		58F14D4B8C8F7DF0C1A92E75 /* emerald.json in Resources */ = {isa = PBXBuildFile; fileRef = DD8D77A5A8E706D88E3DF2B6 /* emerald.json */; };
 		595AF2FB8E4318BE5F5847E6 /* dragon-majesty.json in Resources */ = {isa = PBXBuildFile; fileRef = B2840DA5C56C9D6F33D5790A /* dragon-majesty.json */; };
 		59E4448191D4B6B1C30434C9 /* arceus.json in Resources */ = {isa = PBXBuildFile; fileRef = 96C7926C1973DA524FFEA029 /* arceus.json */; };
@@ -234,6 +235,7 @@
 		7C5A3938AD7C39E9F648D624 /* hidden-fates.json in Resources */ = {isa = PBXBuildFile; fileRef = A7B821E5FBD06698D7A362DE /* hidden-fates.json */; };
 		7C714401A1C5DB31FFCD79E6 /* LocalStores.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFA05E48B4793E422BDD8455 /* LocalStores.swift */; };
 		7CA2BCD151CA3F4A7C7F6510 /* 30th-celebration.json in Resources */ = {isa = PBXBuildFile; fileRef = F7D9595E67FF077A0C497893 /* 30th-celebration.json */; };
+		7CFC08C7E27F7C4F24967A3E /* StaffChecks.swift in Sources */ = {isa = PBXBuildFile; fileRef = D962328CF3CFA43C89B9E697 /* StaffChecks.swift */; };
 		7D71A92431332B26D0BA9ED7 /* WalletView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50F97256E10C06386BD90E19 /* WalletView.swift */; };
 		7D831D7F376FB9A6693DE587 /* WorkDeals.swift in Sources */ = {isa = PBXBuildFile; fileRef = 557A87161BCFC40AF7522D6C /* WorkDeals.swift */; };
 		7DFD60F0D41615FE1621698C /* StoreConsignment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9814967BDC613C1BD5438238 /* StoreConsignment.swift */; };
@@ -865,6 +867,7 @@
 		C7D7A80674367593A62BDC34 /* neo-destiny.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "neo-destiny.json"; sourceTree = "<group>"; };
 		C826F74D1DBB83036AA53DDC /* PriceChangeViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceChangeViews.swift; sourceTree = "<group>"; };
 		C864B98D9C60BBA2D4458B09 /* InfluencerPacks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfluencerPacks.swift; sourceTree = "<group>"; };
+		C984CFCC68146FCEEB3DB2A8 /* StaffRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StaffRunner.swift; sourceTree = "<group>"; };
 		CA2FA35DDDFB87D7ABDF8394 /* FinanceViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinanceViews.swift; sourceTree = "<group>"; };
 		CB1E0ED5929316FCA0813654 /* SuppliesViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuppliesViews.swift; sourceTree = "<group>"; };
 		CBAAA70DD15AB8D85C728652 /* undaunted.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = undaunted.json; sourceTree = "<group>"; };
@@ -891,6 +894,7 @@
 		D8B417947BB7ECD6ABBAEF40 /* StoreBackRoom.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreBackRoom.swift; sourceTree = "<group>"; };
 		D918370ED77643B50651E40E /* scarlet-violet.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "scarlet-violet.json"; sourceTree = "<group>"; };
 		D94C7BEAEDFB974E1CE01EE2 /* neo-genesis.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "neo-genesis.json"; sourceTree = "<group>"; };
+		D962328CF3CFA43C89B9E697 /* StaffChecks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StaffChecks.swift; sourceTree = "<group>"; };
 		D9887FEE4EB6935793366540 /* ruby-sapphire.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "ruby-sapphire.json"; sourceTree = "<group>"; };
 		DA252B8F0C1AEDD2F377CAAD /* brilliant-stars.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "brilliant-stars.json"; sourceTree = "<group>"; };
 		DA5C18FE38F47E61DC1CE03A /* neo-revelation.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "neo-revelation.json"; sourceTree = "<group>"; };
@@ -1067,6 +1071,7 @@
 				BFDC7E035BFB83108074E7D5 /* PackChecks.swift */,
 				13A4EAC465C961D9E3E19036 /* PricingChecks.swift */,
 				29BDE8C3A114AC6BF29004D3 /* RuleChecks.swift */,
+				D962328CF3CFA43C89B9E697 /* StaffChecks.swift */,
 				44BE4805C5696D39D41132C7 /* Verify.swift */,
 			);
 			path = Verify;
@@ -1391,6 +1396,7 @@
 				57C938A56BB535142EA1BE4B /* Shows.swift */,
 				D894A52F7AE73A7EAF8DF6D3 /* Social.swift */,
 				933F95A0D5E3B4750B160773 /* Sponsors.swift */,
+				C984CFCC68146FCEEB3DB2A8 /* StaffRunner.swift */,
 				2D3E9F9E012F05AC4B3E9A5B /* Stashes.swift */,
 				3CD4C816D189677908B95C65 /* Storage.swift */,
 				9F78B6915C4622017AB35220 /* StoreAttention.swift */,
@@ -2078,6 +2084,8 @@
 				56244CE592B875092774026C /* SponsorDirectoryView.swift in Sources */,
 				C5145DCC18F42A8CAEDCB35C /* SponsorViews.swift in Sources */,
 				8B71C280250533F5E5029B7C /* Sponsors.swift in Sources */,
+				7CFC08C7E27F7C4F24967A3E /* StaffChecks.swift in Sources */,
+				581BA423EA85BA1FC7B2E7CE /* StaffRunner.swift in Sources */,
 				2A110313E4DF48760D91C70F /* StashPanel.swift in Sources */,
 				18D0A389AC8681EB12B78A9B /* Stashes.swift in Sources */,
 				EED71301BCF076AC933B473A /* Storage.swift in Sources */,

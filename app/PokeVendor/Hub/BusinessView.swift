@@ -480,12 +480,13 @@ struct StaffList: View {
                 Text("No staff. The store opens only while you work the counter.").font(.subheadline).foregroundStyle(Theme.orange)
             }
             ForEach(store.staff) { e in employeeRow(e, hired: true) }
+            if store.staff.contains(where: { $0.role == .runner }) { RunnerErrandBox() }
             if store.stockCountVisible { stockCount }
             Button(showCandidates ? "Hide candidates" : "Candidates this week (\(store.candidates.count))") { showCandidates.toggle() }
                 .buttonStyle(.borderedTap).font(.caption)
             if showCandidates {
                 ForEach(store.candidates) { e in employeeRow(e, hired: false) }
-                Text("New candidates come each Monday. A manager brings \(Int(((Balance.managerEventPlayers - 1) * 100).rounded()))% more event players and watches the others. Up to \(Balance.staffMax) staff.")
+                Text("New candidates come each Monday. A manager brings \(Int(((Balance.managerEventPlayers - 1) * 100).rounded()))% more event players and watches the others. A runner works \(formatHours(Balance.runnerShiftHours)) a day and does one errand. Up to \(Balance.staffMax) staff.")
                     .font(.caption2).foregroundStyle(Theme.muted)
             }
         }
@@ -575,7 +576,7 @@ struct StaffList: View {
     private func employeeRow(_ e: Employee, hired: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text("\(e.name) ·\u{00A0}\(e.role.rawValue)").font(.subheadline.weight(.medium))
+                Text("\(e.name) ·\u{00A0}\(e.role.rawValue)\(e.tag.map { " ·\u{00A0}" + $0.rawValue } ?? "")").font(.subheadline.weight(.medium))
                 Spacer()
                 Text("\(money(e.wage))/h ·\u{00A0}\(money(store.dailyWage(e)))/day").font(.caption.monospacedDigit())
             }
@@ -589,7 +590,11 @@ struct StaffList: View {
                     dots("Reliable", e.reliability)
                 }
             }
+            if let tag = e.tag { Text(tag.detail).font(.caption2).foregroundStyle(Theme.muted) }
             if hired {
+                if let days = e.daysWorked {
+                    Text("\(days) day\(days == 1 ? "" : "s") worked\(e.isLoyal ? " ·\u{00A0}loyal: no theft, fewer sick days" : "")").font(.caption2.monospacedDigit()).foregroundStyle(e.isLoyal ? Theme.green : Theme.muted)
+                }
                 HStack {
                     Text("Morale \(Int(e.morale.rounded()))").font(.caption2.monospacedDigit())
                         .foregroundStyle(e.morale < Balance.quitMorale + 10 ? Theme.orange : Theme.muted)
@@ -609,6 +614,40 @@ struct StaffList: View {
         .padding(8)
         .background(Theme.background)
         .framed()
+    }
+}
+
+/// The errand list of the runners, in order (Model/StaffRunner.swift).
+struct RunnerErrandBox: View {
+    @Environment(GameStore.self) private var store
+
+    var body: some View {
+        let list = store.runnerErrands
+        VStack(alignment: .leading, spacing: 6) {
+            Text("RUNNER ERRANDS").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
+            ForEach(list + RunnerErrand.allCases.filter { !list.contains($0) }) { errand in
+                let at = list.firstIndex(of: errand)
+                HStack {
+                    Text("\(at.map { "\($0 + 1). " } ?? "")\(errand.label)").font(.subheadline).foregroundStyle(at == nil ? Theme.muted : Theme.text)
+                    Spacer()
+                    if let at, at > 0 {
+                        Button { move(errand, from: at) } label: { Image(systemName: "arrow.up") }
+                            .buttonStyle(PillStyle()).accessibilityLabel("Move \(errand.label) up")
+                    }
+                    Button(at == nil ? "Add" : "Off") {
+                        store.setRunnerErrands(at == nil ? list + [errand] : list.filter { $0 != errand })
+                    }
+                    .buttonStyle(PillStyle())
+                }
+            }
+            Text("One errand each open day, in turn. A runner takes only a grading box that you packed.").font(.caption2).foregroundStyle(Theme.muted)
+        }
+    }
+
+    private func move(_ errand: RunnerErrand, from i: Int) {
+        var list = store.runnerErrands
+        list.swapAt(i, i - 1)
+        store.setRunnerErrands(list)
     }
 }
 

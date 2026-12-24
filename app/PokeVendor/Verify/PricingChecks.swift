@@ -103,7 +103,7 @@ enum VerifyPricing {
     }
 
     static func hold(_ id: UUID, store: GameStore) {
-        store.updateBusiness { $0.holds = ($0.holds ?? []) + [StoreHold(itemID: id, name: "Verify", customer: "Verify", price: 1, deposit: 0, dueDay: 9, backDay: nil)] }
+        store.updateBusiness { $0.holds = ($0.holds ?? []) + [StoreHold(itemID: id, name: "Verify", customer: "Verify", price: 1, deposit: 0, dueDay: 100_000, backDay: nil)] }
     }
 
     /// The price is the factor times the quote, a lock wins, and clearance never raises a price.

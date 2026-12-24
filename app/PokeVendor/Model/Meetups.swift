@@ -182,6 +182,15 @@ extension GameStore {
         return "Sold to \(m.who) for \(money(m.price)) \(pay.method.phrase).\(pay.fee > 0 ? " Fee: \(money(pay.fee))." : "")"
     }
 
+    /// A runner makes one pickup of today for the player (Model/StaffRunner.swift). Returns the item. Nil: none today.
+    func runnerPickup() -> String? {
+        let today = data.day
+        guard let m = data.meetups.first(where: { $0.isPickup && !$0.done && $0.day == today }) else { return nil }
+        data.meetups.removeAll { $0.id == m.id }
+        deliverPickup(m)
+        return m.name
+    }
+
     private func deliverPickup(_ m: Meetup) {
         guard let productID = m.productID, let product = SetLibrary.product(productID) else { return }
         var item = SealedItem(setSlug: m.setSlug ?? product.homeSlug, name: product.name, packs: product.packs, paid: m.price,

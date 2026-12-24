@@ -35,6 +35,8 @@ extension Balance {
     static let strangerReturnGrace = 14
     /// A sale by the staff to a contact gives a good treatment event with this chance.
     static let staffTreatmentChance = 0.25
+    /// The same with a talker or an expert on the floor.
+    static let staffTreatmentTag = 0.40
 }
 
 /// How the player treated a contact, one time.
@@ -102,8 +104,8 @@ extension GameStore {
 
     /// The staff sold something to a contact while the player was out.
     func noteStaffSale(to id: String) {
-        guard let s = data.cardStore, s.counterDay != data.day, !staffOnToday.isEmpty,
-              Double.random(in: 0..<1) < Balance.staffTreatmentChance else { return }
+        guard let s = data.cardStore, s.counterDay != data.day, !floorStaffToday.isEmpty,
+              Double.random(in: 0..<1) < (floorStaffToday.contains { $0.tag == .talker || $0.tag == .expert } ? Balance.staffTreatmentTag : Balance.staffTreatmentChance) else { return }
         addTreatment(id, .generous)
     }
 

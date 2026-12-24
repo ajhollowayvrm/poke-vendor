@@ -889,12 +889,15 @@ extension GameStore {
         // (Model/StoreStaff.swift). The staff can change, so read the store again. The business account pays the
         // staff. With no money for the wages, the staff stays home (Model/BusinessAccount.swift).
         let wageToday = staffWageToday
-        let onShift = !staffOnToday.isEmpty
-        let unpaid = onShift && !bizAfford(wageToday)
+        // A runner is on the payroll and off the floor (Model/StaffRunner.swift).
+        let onShift = !floorStaffToday.isEmpty
+        let payroll = !staffOnToday.isEmpty
+        let unpaid = payroll && !bizAfford(wageToday)
         let crew = onShift && !unpaid ? staffDay(storeName: s.name) : (present: false, lines: [String]())
         lines += crew.lines
         if unpaid { lines.append("The business account of \(s.name) could not pay the staff today, so they stayed home. Move money into it.") }
-        let wage = onShift && !unpaid ? wageToday : 0
+        let wage = payroll && !unpaid ? wageToday : 0
+        if wage > 0 { lines += staffWorkedDay() }
         s = data.cardStore ?? s
         let staffed = onShift && crew.present
         let worked = s.counterDay == today ? s.counterHours : 0
@@ -910,6 +913,7 @@ extension GameStore {
             record.costs += wage
         }
         if share > 0 {
+            let receiptsBefore = receipts.count
             let result = rollStoreSales(share: share, storeName: s.name, casualShare: s.location.casualShare)
             record.customers += result.customers
             record.sold += result.sold
@@ -932,6 +936,7 @@ extension GameStore {
                 lines.append("\(result.customers) customer\(result.customers == 1 ? "" : "s") came into \(s.name), but nobody bought.")
             }
             lines += extra.lines
+            if staffed, let line = staffLine(sold: result.sold, customers: result.customers, receiptsBefore: receiptsBefore) { lines.append(line) }
             if let line = weatherTurnout(.walkIn(busy: s.location != .stripMall), noun: "shop").line { lines.append(line) }
         } else if worked == 0 {
             lines.append("Nobody worked at \(s.name) today, so it stayed closed.")

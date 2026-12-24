@@ -193,9 +193,12 @@ extension GameStore {
         covered(staff.filter { works($0, weekday: weekday) })
     }
 
+    /// The staff on the floor today: everyone at work but the runners.
+    var floorStaffToday: [Employee] { staffOnToday.filter { $0.role != .runner } }
+
     private func covered(_ list: [Employee]) -> (opening: Bool, closing: Bool) {
         var opening = false, closing = false
-        for e in list {
+        for e in list where e.role != .runner {
             switch e.schedule?.part ?? .full {
             case .full: opening = true; closing = true
             case .opening: opening = true
@@ -232,6 +235,7 @@ extension GameStore {
     /// The hours that a staff member is paid for today.
     func paidHours(_ e: Employee) -> Double {
         let h = storeHours
+        if e.role == .runner { return Balance.runnerShiftHours }
         switch e.schedule?.part ?? .full {
         case .full: return h.length
         case .opening: return h.mid - h.open
@@ -263,14 +267,15 @@ extension GameStore {
         let day = weekday
         let sick = staff.filter { e in
             guard works(e, weekday: day) else { return false }
-            let chance = Double(5 - e.reliability) * Balance.staffAbsentStep + (e.morale < 40 ? 0.04 : 0)
+            // A steady person does not stay home for low morale, and a loyal one comes in more often.
+            let chance = (Double(5 - e.reliability) * Balance.staffAbsentStep + (e.morale < 40 && e.tag != .steady ? 0.04 : 0)) * (e.isLoyal ? Balance.loyalSickFactor : 1)
             return Double.random(in: 0..<1) < chance
         }
         let today = data.day
         updateBusiness { b in b.absentToday = sick.map(\.id); b.absentDay = today }
         guard !sick.isEmpty else { return [] }
         let names = sick.map(\.name).joined(separator: " and ")
-        if let w = ownerWindow {
+        if let w = ownerWindow, sick.contains(where: { $0.role != .runner }) {
             return ["\(names) called in sick at \(s.name). \(GameStore.clock(w.start)) – \(GameStore.clock(w.end)) is yours today: work the counter or lock up."]
         }
         return ["\(names) called in sick at \(s.name). The rest of the staff covers the day."]
