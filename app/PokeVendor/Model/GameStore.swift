@@ -576,6 +576,7 @@ final class GameStore {
                 data = saved
                 HouseRules.sync(saved.houseRules.active)
                 refreshOwnedPrices()
+                addMissingPromoPacks()
             } else {
                 // No backup and no migration: the old file goes, and a new run starts.
                 try? FileManager.default.removeItem(at: url)
@@ -612,6 +613,22 @@ final class GameStore {
         // The cards that wait in a Rip & Ship order come back to Raw on a refund, so they get the same prices.
         for k in saved.ripShip.orders.indices {
             for i in saved.ripShip.orders[k].cards.indices { Self.refreshPrices(&saved.ripShip.orders[k].cards[i]) }
+        }
+        data = saved
+    }
+
+    /// A First Partner box that was bought before it held its promo pack stores 2 packs. It gets the third pack, so it
+    /// opens as the box in the catalog does.
+    func addMissingPromoPacks() {
+        func fix(_ item: inout SealedItem) {
+            guard item.brokenFrom == nil, !item.isCase, let product = SetLibrary.product(item.productID), item.packs < product.packs,
+                  product.mix.contains(where: { SetLibrary.firstPartnerPacks.contains($0.slug) }) else { return }
+            item.packs = product.packs
+        }
+        var saved = data
+        for i in saved.sealed.indices { fix(&saved.sealed[i]) }
+        for k in saved.lots.indices {
+            for i in saved.lots[k].sealed.indices { fix(&saved.lots[k].sealed[i]) }
         }
         data = saved
     }

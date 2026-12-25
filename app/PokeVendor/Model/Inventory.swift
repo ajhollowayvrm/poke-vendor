@@ -908,7 +908,8 @@ struct SealedItem: Codable, Identifiable, Hashable {
     var id = UUID()
     let setSlug: String
     let name: String
-    let packs: Int
+    /// It changes only when a product gets a pack that it missed (`addMissingPromoPacks`).
+    var packs: Int
     let paid: Double
     let acquired: Date
     let source: String

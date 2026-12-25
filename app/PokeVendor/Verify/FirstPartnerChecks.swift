@@ -26,6 +26,16 @@ enum VerifyFirstPartner {
         log.expect(store.data.raw.count == 150 && store.data.raw.allSatisfy { $0.print.setSlug == nil && ProductPromos.isPromo($0.print) },
                    "\(store.data.raw.count) promo cards in Raw, not 150")
 
+        // A box from a save before the promo pack stores 2 packs. It gets the third.
+        store.data.sealed.append(SealedItem(setSlug: "chaos-rising", name: "Old box", packs: 2, paid: 23, acquired: .now,
+                                            source: "Verify", productID: "695400"))
+        store.addMissingPromoPacks()
+        if let old = store.data.sealed.last {
+            log.expect(store.packSlugs(of: old).sorted() == ["chaos-rising", "first-partner-3", "pitch-black"],
+                       "an old box holds \(store.packSlugs(of: old))")
+            store.data.sealed.removeLast()
+        }
+
         // A Series 3 Collection: 3 packs, and no loose promo on unbox.
         guard let box = store.addTestProduct("695400") else { log.fail("no Series 3 Collection"); return }
         let model = RipModel(items: [box], store: store)
