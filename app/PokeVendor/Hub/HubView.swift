@@ -118,6 +118,7 @@ struct HubView: View {
             if !Task.isCancelled, coverOpen { frozen = true }
         }
         .saleReceipts(active: store.report == nil && haul == nil && streamSetup == nil)
+        .binderOffers(active: store.report == nil && haul == nil && streamSetup == nil)
         .fullScreenCover(item: $nav.rip) { session in
             // A rip from a rip tile zooms out of the tile (Inventory/InventoryView.swift, ItemActions).
             RipView(session: session, store: store) { nav.rip = nil }
@@ -127,6 +128,7 @@ struct HubView: View {
             ShowDayView(session: session.session) { nav.showDay = nil }
                 // The receipt waits for the coin to land and the player to continue, so it does not show the price first.
                 .saleReceipts(active: session.session.coinFlip == nil)
+                .binderOffers(active: session.session.coinFlip == nil)
                 .zoomCover(from: nav.coverZoom)
         }
         .onAppear {
@@ -146,12 +148,14 @@ struct HubView: View {
         .fullScreenCover(item: $nav.auction) { _ in
             LiveAuctionView { nav.auction = nil }
                 .saleReceipts()
+                .binderOffers()
                 .zoomCover(from: nav.coverZoom)
         }
         .fullScreenCover(item: $nav.encounter) { encounter in
             ShowDayView(session: encounter.session) { nav.encounter = nil }
                 // The receipt waits for the coin to land and the player to continue, so it does not show the price first.
                 .saleReceipts(active: encounter.session.coinFlip == nil)
+                .binderOffers(active: encounter.session.coinFlip == nil)
                 .zoomCover(from: nav.coverZoom)
         }
         .fullScreenCover(item: $nav.stream) { cover in
@@ -164,6 +168,7 @@ struct HubView: View {
         .fullScreenCover(item: $nav.storeRun) { session in
             StoreRunView { nav.storeRun = nil }
                 .saleReceipts()
+                .binderOffers()
                 .zoomCover(from: nav.coverZoom)
         }
         // The night curtain covers the hub and the navigation bar. The morning report waits until the curtain fades.

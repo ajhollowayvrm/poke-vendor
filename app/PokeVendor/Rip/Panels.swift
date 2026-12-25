@@ -118,8 +118,8 @@ struct CardInfo: View {
     /// The card is a big hit in a Rip & Ship rip, so the player can palm it.
     var canPalm = false
     var onPalm: () -> Void = {}
-    /// An active master set still needs this card (RipModel.isNewForMasterSet).
-    var newForMasterSet = false
+    /// The binder that this card fills a slot of (RipModel.masterHits). Nil: not a master set hit.
+    var masterHit: String?
     let hint: String
     @Binding var gradesOpen: Bool
 
@@ -149,10 +149,7 @@ struct CardInfo: View {
                 Spacer(minLength: 4)
                 if let card, card.print != nil { WearText(wear: card.condition.wear).lineLimit(1) }
             }
-            if newForMasterSet {
-                Label("New for your master set", systemImage: "star.fill")
-                    .font(.caption.weight(.semibold)).foregroundStyle(Theme.cyan)
-            }
+            if let masterHit { MasterHitBanner(binder: masterHit) }
             cutLine
             grades
             if let shipsTo { shipRow(shipsTo) }
@@ -317,7 +314,6 @@ struct SummaryView: View {
         let cards = model.everyCard
         let hits = cards.filter(\.isHit).sorted(byKey: \.seen, by: >)
         let bulk = cards.filter { $0.print != nil && !$0.isHit }.count
-        let fresh = model.newMasterSetCards(cards)
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Text(model.combinedSlugs == nil ? "Pack summary" : "Rip summary").font(.title2.bold())
@@ -355,7 +351,7 @@ struct SummaryView: View {
             // A long rip holds many hits. The list scrolls, and the buttons stay on the screen. A Hits only rip
             // can hold hundreds, so a long list goes straight to a lazy scroll and is not measured first.
             if hits.count > Self.lazyHits {
-                ScrollView { details(hits: hits, bulk: bulk, fresh: fresh) }
+                ScrollView { details(hits: hits, bulk: bulk) }
                     .scrollIndicators(.visible)
             } else {
                 // One scroll view that is as tall as its content, up to the room that the card has. It was a
@@ -363,7 +359,7 @@ struct SummaryView: View {
                 // cards leave the list after "Add"), it swapped copies, and the swap rebuilt `MasterFillBox`: the review
                 // with the flying cards was lost before it played.
                 ScrollView {
-                    details(hits: hits, bulk: bulk, fresh: fresh)
+                    details(hits: hits, bulk: bulk)
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { detailsHeight = $0 }
                 }
                 .scrollIndicators(.visible)
@@ -524,32 +520,12 @@ struct SummaryView: View {
     }
 
     /// The promos, the hits, the bulk count, and the post button.
-    private func details(hits: [RipCard], bulk: Int, fresh: [RipCard]) -> some View {
-        // The cards of an episode giveaway go to viewers, so no master set takes them.
+    private func details(hits: [RipCard], bulk: Int) -> some View {
+        // The cards of an episode giveaway go to viewers.
         let givenAway = store.episodePile(rip: model.ripID) != nil
-        return VStack(alignment: .leading, spacing: 14) {
+return VStack(alignment: .leading, spacing: 14) {
             OpeningRows(openings: model.openings)
-            // The cards that an active master set still needs (docs/33-collections.md, Master sets).
-            if !fresh.isEmpty, !givenAway {
-                Label("NEW FOR YOUR MASTER SET ·\u{00A0}\(fresh.count)", systemImage: "star.fill")
-                    .font(.system(size: 11, weight: .semibold))
-                    .kerning(0.8)
-                    .foregroundStyle(Theme.cyan)
-                // A long list would push the Add button off the card, so the list shows the dearest 4 (docs/69-ui-audit.md).
-                ForEach(fresh.prefix(4)) { card in
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(card.name).font(.subheadline.weight(.medium))
-                            Text("\(card.print?.num ?? "") ·\u{00A0}\(card.print?.shownVariant ?? "")").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
-                        }
-                        Spacer()
-                        Text(card.seenText).font(.subheadline.monospaced())
-                    }
-                }
-                if fresh.count > 4 { Text("+ \(fresh.count - 4) more new cards").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted) }
-                Text("Add them now with the button. Or add them later in Inventory: select, then Master set.").font(.caption).foregroundStyle(Theme.muted)
-            }
-            // The Add button sits under the new cards, not under the hits (docs/69-ui-audit.md, phase 4).
+            // The master set part sits under the openings, not under the hits (docs/69-ui-audit.md, phase 4).
             if model.shipOrderID == nil { MasterFillBox(model: model) }
             if !model.packExtras.isEmpty {
                 Text("ALSO IN THE BOX ·\u{00A0}\(model.packExtras.count)")

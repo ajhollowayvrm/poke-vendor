@@ -28,6 +28,7 @@ struct GoodsDetailSheet: View {
                         if item.looksOff { LooksOffLine(sealed: false) }
                         ErrorLine(goods: item.goods)
                         SpotterLine(reason: spotter)
+                        MasterHitLine(goods: item.goods)
                         prices(card)
                         if let condition = card.condition {
                             ConditionBox(condition: condition, toolOffer: false)
@@ -144,17 +145,10 @@ struct GoodsDetailSheet: View {
         }
         let raw = store.data.raw.filter(same).count
         let slabs = store.data.slabs.filter(same).count
-        let needed = GameStore.needed(store.masterSetNeeds([card.slug]), card.print, slug: card.slug)
         return DetailBox(title: "Your collection") {
             Text(raw + slabs == 0 ? "You own no copy of this card."
                  : "You own \(raw) raw and \(slabs) graded cop\(raw + slabs == 1 ? "y" : "ies").")
                 .font(.subheadline)
-            if needed {
-                HStack(spacing: 6) {
-                    MasterSetTag()
-                    Text("Your master set needs this card.").font(.caption).foregroundStyle(Theme.muted)
-                }
-            }
         }
     }
 

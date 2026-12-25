@@ -117,9 +117,7 @@ the fill, the progress, the value, the tag, the completion reward, and the chall
 - **The binder.** `PokemonBinderView(ref:)` shows both kinds. The note under the bar tells the rule of the theme.
 - **The fill.** `masterFillPlans`, `applyFill`, and the "Add N" offer take the theme binder. A pack of a set in
   `BinderTheme.sets` counts for a challenge rip.
-- **The tag.** `masterSetNeeds` adds the missing slots of each started theme under the key `theme:<name>`.
-  `GameStore.needed` reads them, so the "Master set" tag shows at shows, in stashes, and in buys. The rip screen marks a
-  pulled card that a theme binder needs.
+- **The marks.** A theme binder hunts as each other binder does (Hunting, below).
 - **The challenge.** A challenge on a theme binder is a slot challenge, as the Pokémon challenge is (`ShortSeries.isSlotSet`,
   `slotSetFits`). It has no rarity floor and no wheel mode. Pulls only works. The finale is the full binder.
 
@@ -156,3 +154,67 @@ the fill, the progress, the value, the tag, the completion reward, and the chall
 Built as planned. One code path serves the Pokémon binder and the theme binder (`binderCards`, `binderSpares`,
 `addToBinder`, `stopBinder`, `binderProgress`). A challenge on a theme binder has no wheel mode: the wheel needs a Pokémon or
 a set. The Mega Charizard X ex Ultra Premium Collection has a guessed mix for 2 packs.
+
+## Hunting
+
+Built 2026-12-24. AJ asked: "Let's expand master set hunting. Like if we find a card at a show or something — in the rip
+itself should show that it's a master set hit."
+
+### The hit and the slot states
+
+- A **master set hit** is a raw card whose exact printing (the slot key of the binder) fills an empty slot of a started
+  binder: set, Pokémon, or theme. A slab is never a hit. A copy of a filled slot is never a hit. Condition has no effect.
+- A slot is **filled** (a card is in the binder), **in inventory** (the player holds a raw copy), or **missing** (no copy).
+  A mark on something for sale means missing only.
+- One copy covers one slot. The set binders come first, then the Pokémon binders, then the theme binders.
+- A copy that is on the way, listed, at a grader, or in a case is a copy, so its slot is not missing. A copy that is sold
+  or promised (Rip & Ship, a giveaway, a mystery pack) is not.
+
+### One computation
+
+`MasterHunt` (`Model/MasterHunt.swift`) holds the empty slots of each open binder. `GameStore.masterHunt` builds it once for
+each state of the data and the prices. Every mark, count, hunt list, and Add button reads it. The rip is the exception: it
+reads `masterFillPlans` (`RipModel.masterHitList`), so the banner, the summary count, and the fill always agree.
+
+The rip counts a card as a hit when the slot is not filled, also when the player holds another loose copy. The show marks
+do not: there, a held copy means the player does not need one more.
+
+### The rip
+
+- A pulled card that is a hit gets the banner "MASTER SET HIT · <binder>" on the card and in the panel under it. A bulk card
+  gets it too. A hit card also gets a ring and a star. The banner is static with Reduce Motion. No sound.
+- The summary shows "Master set hits: N" with the cards and binders, above the fill. A challenge rip still fills by itself,
+  and a regular rip still offers "Add N".
+
+### The show
+
+The floor header ("Master set: 5 needed on this floor"), each floor row, the vendor header (with the binder names), each
+group row, and each item row carry the mark. The item row says "Master set hit · <binder>" and "fills slot 143 of 198". The
+trade sheet, the trade binder, the trade offer, and the stash show the same badge. The trade sheet also counts the hits that
+the picked trade brings. The spotter marks stay as they are: a card can carry both.
+
+### The other places
+
+Online listings, auction lots and the bid sheet, the card auction, game shop cases and buy-ins, saved items, hunting places,
+collections and eBay lots, contacts, trade messages, and break results. A collection also says "Contains N master set hits
+(~$X of the asking price)". The share is by market value. Rip & Ship, unopened mystery packs, and the player's own shelves
+have no mark.
+
+### Bringing it home
+
+- **After a buy.** A panel offers "Put in <binder>" for each bought raw card that fills a slot. `GameStore.save` finds the
+  new bought cards (`noteBoughtCards`), so each way to buy is covered. A card on its way waits, and the panel shows when it
+  arrives. Skip keeps the card in Inventory.
+- **Inventory.** The detail of a free card that fills a slot has "Add to <binder>".
+- Each fill runs `applyFill`, with the review and the completion celebration of a rip fill.
+
+### The hunt list
+
+- Each binder screen has "Missing list": "23 to go · ~$412 at market", the cards in inventory with an Add button, and each
+  missing card with its number, variant, and market price.
+- "Hunt list" in Inventory, Collection, Sets merges all binders. It sorts by price or by binder.
+
+### Tests
+
+`master-hunting` (`Verify/MasterHuntingChecks.swift`): the marks at a show vendor, the offer and fill after a buy, the rip
+hits against the fill plan, and the hunt list total.

@@ -547,6 +547,7 @@ final class RipModel {
         specialIDs = firstSpecialIndex.map { i in
             firstSpecial?.isGod == true ? [] : Set(hits.filter { packOf[$0.id] == i }.map(\.id))
         } ?? []
+        noteMasterHits(packs.indices.flatMap { i in (packCards[i] ?? []).map { ($0, SetLibrary.cardSlug(packs[i].setSlug)) } })
         // The Pokédex records all the packs of the rip once (Model/Pokedex.swift).
         store?.registerPokedex()
         store?.save()
@@ -569,6 +570,12 @@ final class RipModel {
 
     /// A master set challenge rip fills the binder by itself at the last summary. It runs once. The review shows the result.
     private(set) var masterFillDone = false
+    /// The pulled cards that are master set hits, with the binder of each.
+    private(set) var masterHits: [UUID: String] = [:]
+    /// How many cards got a mark for each print of a set.
+    @ObservationIgnored private var masterClaimed: [String: Int] = [:]
+    /// The "Add N" fills that the player ran in the summary.
+    var appliedFills: [BinderFill] = []
 
     func runMasterFill() {
         guard !masterFillDone, !hasNextPack, recording.contains(.masterSet), let id = challengeID, let store,
@@ -605,6 +612,7 @@ final class RipModel {
                                            ripID: ripID, cards: stack) ?? []
             if !extras.isEmpty { packExtras = extras }
             noteOpened(pack, cards: stack, promos: Self.value(of: extras) + (pendingPromos.removeValue(forKey: pack.sourceID) ?? 0))
+            noteMasterHits(stack.map { ($0, SetLibrary.cardSlug(pack.setSlug)) })
         }
     }
 
@@ -752,36 +760,47 @@ final class RipModel {
 
 // MARK: - Master sets
 
+/// One card of the rip that fills a slot, from a fill plan or a fill that ran.
+struct RipMasterHit: Identifiable {
+    let id: Int
+    /// The set and the print.
+    let identity: String
+    let name: String
+    let binder: String
+}
+
 extension RipModel {
-    /// The sets of this rip: every pack of a combined rip, else the pack on screen.
-    private var ripSlugs: [String] { (combinedSlugs ?? [currentPack?.setSlug].compactMap { $0 }).map(SetLibrary.cardSlug) }
-
-    /// The set a pulled card belongs to, among the sets of this rip.
-    private func masterSlug(of print: CardPrint) -> String? {
-        let key = MasterSet.key(print)
-        return Set(ripSlugs).first { slug in MasterSet.slots(slug).contains { MasterSet.key($0) == key && $0.name == print.name } }
-    }
-
-    /// True when the card is one that an active master set still needs (GameStore.masterSetMissing).
-    func isNewForMasterSet(_ card: RipCard) -> Bool {
-        guard let print = card.print, let store, let slug = masterSlug(of: print) else { return false }
-        return store.masterSetMissing(slug)?.contains(MasterSet.key(print)) == true
-    }
-
-    /// The cards of this rip that an active master set still needs, each print once, the dearest first.
-    func newMasterSetCards(_ cards: [RipCard]) -> [RipCard] {
-        guard let store else { return [] }
-        var missing: [String: Set<String>] = [:]
-        for slug in Set(ripSlugs) { if let m = store.masterSetMissing(slug) { missing[slug] = m } }
-        guard !missing.isEmpty else { return [] }
-        var seen: Set<String> = []
-        return cards.filter { card in
-            guard let print = card.print, let slug = masterSlug(of: print) else { return false }
-            let key = MasterSet.key(print)
-            guard missing[slug]?.contains(key) == true, !seen.contains(slug + key) else { return false }
-            seen.insert(slug + key)
-            return true
+    /// The master set hits of the rip: the cards of `masterFillPlans`, and of the fills that ran. The banner and the
+    /// summary count read this, so they agree with the fill.
+    var masterHitList: [RipMasterHit] {
+        guard let store, shipOrderID == nil else { return [] }
+        var out: [(String, String, String)] = []
+        for fill in (masterFill.map { [$0] } ?? []) + appliedFills {
+            out += fill.added.map { ($0.identity, $0.name, fill.name) }
         }
-        .sorted { $0.market > $1.market }
+        for plan in store.masterFillPlans(ripID: ripID) {
+            out += plan.cards.map { ("\($0.setSlug)|\($0.masterKey)", $0.print.name, plan.name) }
+            out += plan.bulk.map { spare in
+                let slug = store.data.bulk.first { $0.id == spare.groupID }?.setSlug ?? ""
+                return ("\(slug)|\(spare.key)", spare.print.name, plan.name)
+            }
+        }
+        return out.enumerated().map { RipMasterHit(id: $0.offset, identity: $0.element.0, name: $0.element.1, binder: $0.element.2) }
+    }
+
+    /// Marks the pulled cards that are hits, right after their packs commit. A second copy of a filled slot gets no
+    /// mark: each plan entry marks one card.
+    private func noteMasterHits(_ cards: [(card: RipCard, slug: String)]) {
+        var open: [String: [String]] = [:]
+        for hit in masterHitList { open[hit.identity, default: []].append(hit.binder) }
+        guard !open.isEmpty else { return }
+        for (card, slug) in cards {
+            guard let print = card.print else { continue }
+            let identity = "\(slug)|\(MasterSet.key(print))"
+            let used = masterClaimed[identity] ?? 0
+            guard let binders = open[identity], used < binders.count else { continue }
+            masterHits[card.id] = binders[used]
+            masterClaimed[identity] = used + 1
+        }
     }
 }

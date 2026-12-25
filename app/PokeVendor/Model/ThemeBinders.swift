@@ -23,9 +23,6 @@ enum BinderTheme: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    /// The key of the theme in `masterSetNeeds`.
-    var needsKey: String { "theme:" + rawValue }
-
     /// What the player reads when they start the binder.
     var rule: String {
         switch self {
@@ -150,14 +147,6 @@ extension GameStore {
     }
 
     func isThemeBinderCompleted(_ key: String) -> Bool { data.completedThemeBinders?[key] != nil }
-
-    /// The slot keys that a started theme binder still needs. Nil when the theme is not started or the binder is full.
-    func themeBinderMissing(_ key: String) -> Set<String>? {
-        guard themeBinder(key) != nil, let theme = BinderTheme(rawValue: key) else { return nil }
-        let have = Set((binderIndex.themeCards[key] ?? []).map(pokemonSlotKey))
-        let missing = Set(theme.slots.map(\.key)).subtracting(have)
-        return missing.isEmpty ? nil : missing
-    }
 }
 
 @MainActor

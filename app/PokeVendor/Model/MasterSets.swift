@@ -61,6 +61,8 @@ final class BinderIndex {
     var setProgress: [String: MasterSetProgress] = [:]
     var dexProgress: [Int: PokemonBinderProgress?] = [:]
     var themeProgress: [String: ThemeBinderProgress] = [:]
+    /// The empty slots of the open binders (Model/MasterHunt.swift).
+    var hunt: MasterHunt?
 
     init(key: [Int], data: GameData) {
         var sets: [String: [OwnedCard]] = [:]
@@ -152,47 +154,6 @@ extension GameStore {
         if let i = data.raw.firstIndex(where: { $0.id == id }) { data.raw[i].masterSet = nil; data.raw[i].dexBinder = nil; data.raw[i].themeBinder = nil }
         if let i = data.slabs.firstIndex(where: { $0.id == id }) { data.slabs[i].masterSet = nil; data.slabs[i].dexBinder = nil; data.slabs[i].themeBinder = nil }
         save()
-    }
-
-    /// The cards an active master set still needs, by key: a set that is started and not complete. Nil when the set is
-    /// not active. The rip screen marks a pulled card that is in it (Rip/Panels.swift).
-    func masterSetMissing(_ slug: String) -> Set<String>? {
-        guard isMasterSetStarted(slug) else { return nil }
-        let have = Set(masterSetCards(slug: slug).map(\.masterKey))
-        let missing = Set(MasterSet.slots(slug).map(MasterSet.key)).subtracting(have)
-        return missing.isEmpty ? nil : missing
-    }
-
-    /// The cards that each active master set among `slugs` still needs, by key, from one scan of the binders. A screen
-    /// calls it once in its body and passes the result to its rows, so no row scans the collection
-    /// (memory: project_view_performance).
-    func masterSetNeeds(_ slugs: Set<String>) -> [String: Set<String>] {
-        guard !slugs.isEmpty else { return [:] }
-        let started = Set(data.startedMasterSets.keys).union(binderIndex.setCards.keys).union(data.completedMasterSets.keys)
-            .subtracting(data.stoppedMasterSets.keys)
-        var out: [String: Set<String>] = [:]
-        for slug in slugs where started.contains(slug) {
-            let have = Set(masterSetCards(slug: slug).map(\.masterKey))
-            let missing = Set(MasterSet.slots(slug).map(MasterSet.key)).subtracting(have)
-            if !missing.isEmpty { out[slug] = missing }
-        }
-        for theme in BinderTheme.allCases { if let missing = themeBinderMissing(theme.rawValue) { out[theme.needsKey] = missing } }
-        return out
-    }
-
-    /// True when `needs` (masterSetNeeds) holds this print.
-    nonisolated static func needed(_ needs: [String: Set<String>], _ print: CardPrint, slug: String) -> Bool {
-        if needs[slug]?.contains(MasterSet.key(print)) == true { return true }
-        let themeKey = pokemonSlotKey(print, slug: slug)
-        return BinderTheme.allCases.contains { needs[$0.needsKey]?.contains(themeKey) == true && $0.fits(print) }
-    }
-
-    /// The same for goods: a raw card or a slab. Sealed product is never part of a master set.
-    nonisolated static func needed(_ needs: [String: Set<String>], _ goods: VendorGoods) -> Bool {
-        switch goods {
-        case .single(let print, let slug, _), .slab(let print, let slug, _): needed(needs, print, slug: slug)
-        default: false
-        }
     }
 
     func masterSetProgress(_ slug: String) -> MasterSetProgress {

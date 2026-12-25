@@ -119,6 +119,7 @@ struct MessageCard: View {
             case .tradeOffer:
                 Text("Theirs: \(m.print?.name ?? "") ·\u{00A0}market \(m.print.map { quoteText(Quotes.price(of: $0, wear: (m.condition ?? .packFresh()).wear), spread: $0.quoteSpread(wear: (m.condition ?? .packFresh()).wear)) } ?? money(0)) ·\u{00A0}\((m.condition ?? .packFresh()).wear.rawValue)")
                     .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                if m.grade == nil, let print = m.print, let slot = store.masterHunt.mark(print, slug: m.slug ?? "") { MasterHitBadge(slot: slot) }
                 if let card {
                     Text("Yours: \(card.print.name) ·\u{00A0}market \(quoteText(store.seenPrice(of: card), spread: card.quoteSpread))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     CostLine(card.id)

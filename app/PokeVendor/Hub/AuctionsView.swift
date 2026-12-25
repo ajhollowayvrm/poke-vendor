@@ -162,7 +162,7 @@ struct AuctionsView: View {
         let bidding = store.openLots.filter { $0.playerMax != nil }
         if !bidding.isEmpty {
             DetailBox(title: "Your bids") {
-                SetSections(items: bidding, list: "auction.bids", slug: { $0.goods.setSlug }) { lot in lotRow(lot) }
+                SetSections(items: bidding, list: "auction.bids", slug: { $0.goods.setSlug }, hits: { store.masterHunt.count($0.map(\.goods)) }) { lot in lotRow(lot) }
             }
         }
     }
@@ -177,7 +177,7 @@ struct AuctionsView: View {
             Text("Your top bids hold \(money(held)). A new bid can use \(money(max(0, store.spendable(from: store.buyAccount) - held))).")
                 .font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
         }
-        SetSections(items: store.ebayLots, list: "auction.ebay", slug: { $0.goods.setSlug }) { lot in lotRow(lot) }
+        SetSections(items: store.ebayLots, list: "auction.ebay", slug: { $0.goods.setSlug }, hits: { store.masterHunt.count($0.map(\.goods)) }) { lot in lotRow(lot) }
     }
 
     @ViewBuilder private var houses: some View {
@@ -191,7 +191,7 @@ struct AuctionsView: View {
                 if lots.isEmpty {
                     Text("The catalog opens on day \(day - Balance.lotHousePreviewDays + 1).").font(.subheadline).foregroundStyle(Theme.muted)
                 }
-                SetSections(items: lots, list: "auction.house.\(house.rawValue)", slug: { $0.goods.setSlug }) { lot in lotRow(lot) }
+                SetSections(items: lots, list: "auction.house.\(house.rawValue)", slug: { $0.goods.setSlug }, hits: { store.masterHunt.count($0.map(\.goods)) }) { lot in lotRow(lot) }
             }
         }
     }
@@ -282,6 +282,7 @@ struct BidSheet: View {
                 Form {
                     Section {
                         Text(lot.name).font(.headline)
+                        MasterHitLine(goods: lot.goods)
                         Text("\(lot.venue.name) ·\u{00A0}market \(quoteText(lot.seen, spread: lot.quoteSpread)) ·\u{00A0}current bid \(money(view.bid))").font(.caption.monospacedDigit())
                         if let mine = lot.playerMax {
                             Text("Your top bid now: \(money(mine)). \(view.playerLeads ? "You lead." : "You are outbid.")")

@@ -36,8 +36,7 @@ struct StashPanel: View {
         let counter = visitor.stashCounterFor == chosen ? visitor.stashCounter : nil
         return VStack(alignment: .leading, spacing: 6) {
             Text("THEIR STASH ·\u{00A0}TAP TO PICK").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
-            let needs = store.masterSetNeeds(Set(visitor.stash.compactMap(\.item.goods.cardSlug)))
-            SetSections(items: visitor.stash, list: "trade.stash", slug: \.setSlug) { one in
+            SetSections(items: visitor.stash, list: "trade.stash", slug: \.setSlug, hits: { store.masterHunt.count($0.map(\.item.goods)) }) { one in
                 let on = chosen.contains(one.id)
                 let pick = { if on { picked.remove(one.id) } else { picked.insert(one.id) } }
                 HStack(spacing: 8) {
@@ -57,7 +56,6 @@ struct StashPanel: View {
                                     Text(one.item.name).font(.caption).lineLimit(1)
                                     if one.pc { Tag(text: "PC", color: Theme.green) }
                                     if one.item.looksOff { Tag(text: "LOOKS OFF", color: Theme.orange) }
-                                    if GameStore.needed(needs, one.item.goods) { MasterSetTag() }
                                 }
                                 GoodsDetail(goods: one.item.goods, tool: store.data.centeringTool)
                                 Text("market \(quoteText(one.item.goods.seen(one.market), spread: one.item.goods.quoteSpread))").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)

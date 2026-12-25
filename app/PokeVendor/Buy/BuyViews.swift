@@ -202,6 +202,9 @@ struct StoreView: View {
 
     private func confirmText(_ offer: StoreOffer) -> String {
         var parts = ["Market price \(quoteText(offer.seen, spread: offer.quoteSpread))."]
+        if case .single(let print, let slug) = offer.item, let slot = store.masterHunt.mark(print, slug: slug) {
+            parts.append("Master set hit: \(slot.binder), \(slot.fillLine).")
+        }
         if store_ == .pokemonCenter {
             let chance = store.dropChance(offer, bot: false)
             var line = "Your chance: about \(Int((chance * 100).rounded()))%"
@@ -281,6 +284,9 @@ struct OfferRow: View {
                 }
                 if let note = offer.note {
                     Text(note).font(.caption2).foregroundStyle(Theme.cyan)
+                }
+                if case .single(let print, let slug) = offer.item, let slot = store.masterHunt.mark(print, slug: slug) {
+                    MasterHitBadge(slot: slot)
                 }
                 // A stranger's case: a free check of the tape and label. The listing is seeded by day, so a second look reads the same.
                 if offer.caseUnits != nil || (!offer.isSingle && store.hasUpgrade(.sealInspectionKit)) {

@@ -27,7 +27,7 @@ struct VendorTradeSheet: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("FROM THEIR TABLE ·\u{00A0}\(theirs.count)").font(.system(size: 11, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
-                        SetSections(items: theirs, list: "trade.theirs", slug: \.setSlug) { item in
+                        SetSections(items: theirs, list: "trade.theirs", slug: \.setSlug, hits: { store.masterHunt.count($0.map(\.goods)) }) { item in
                                 pick(selected: getting.contains(item.id), toggle: { flip(item.id, in: &get) }) {
                                     HStack(alignment: .top, spacing: 10) {
                                         GoodsImage(item: item).frame(width: 44, height: 62)
@@ -91,6 +91,13 @@ struct VendorTradeSheet: View {
 
     private func footer(_ vendor: Vendor, quote: VendorTradeQuote, giving: Set<UUID>, getting: Set<UUID>) -> some View {
         VStack(spacing: 8) {
+            // The trade says that it brings a needed card before the player accepts.
+            let bringing = store.masterHunt.count(vendor.items.filter { getting.contains($0.id) }.map(\.goods))
+            if bringing > 0 {
+                Label("This trade brings \(bringing) master set hit\(bringing == 1 ? "" : "s")", systemImage: MasterHitStyle.icon)
+                    .font(.caption.weight(.bold)).foregroundStyle(MasterHitStyle.color)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             HStack {
                 Text("Their items").foregroundStyle(Theme.muted)
                 Spacer()

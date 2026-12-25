@@ -530,6 +530,7 @@ struct ShopView: View {
                                 Text("\(single.print.rarityCode) ·\u{00A0}\(single.print.setName()) ·\u{00A0}mkt \(quoteText(Quotes.price(of: single.print), spread: single.print.quoteSpread()))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                                 ConditionLine(condition: single.condition, tool: store.data.centeringTool)
                                 if single.looksOff { LooksOffLine(sealed: false) }
+                                MasterHitLine(goods: detail.goods)
                             }
                             Spacer()
                             Button(bought ? "Bought" : money(single.price)) {
@@ -574,7 +575,7 @@ struct BuyInBox: View {
             Text("People sell their collections to the shop. Sometimes it is old and good.")
                 .font(.caption)
                 .foregroundStyle(Theme.muted)
-            SetSections(items: items, list: "shop.buyins", slug: { $0.goods.setSlug }) { item in
+            SetSections(items: items, list: "shop.buyins", slug: { $0.goods.setSlug }, hits: { store.masterHunt.count($0.map(\.goods)) }) { item in
                 let bought = store.data.weekBought.contains(item.id)
                 let detail = VendorItem(goods: item.goods, price: item.price, market: item.market, fake: item.fake, looksOff: item.looksOff)
                 HStack(alignment: .top, spacing: 10) {
@@ -658,7 +659,7 @@ struct SavedBox: View {
         let items = store.savedAtShop(shop)
         if !items.isEmpty {
             DetailBox(title: "Saved for you") {
-                SetSections(items: items, list: "shop.saved", slug: { $0.goods.setSlug }) { item in
+                SetSections(items: items, list: "shop.saved", slug: { $0.goods.setSlug }, hits: { store.masterHunt.count($0.map(\.goods)) }) { item in
                     let detail = VendorItem(goods: item.goods, price: item.price, market: item.market)
                     HStack(alignment: .top, spacing: 10) {
                         GoodsImage(item: detail)
@@ -835,6 +836,7 @@ private struct HuntRow: View {
                     let top = lot.pieces.prefix(3).map(\.name).joined(separator: ", ")
                     if !top.isEmpty { Text("Best: \(top)").font(.caption).foregroundStyle(Theme.muted).lineLimit(2) }
                     Text("worth about \(money(lot.dealValue)) to a dealer").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                    MasterHitSummary(lot: lot, price: hunt.price)
                     if lot.pieces.contains(where: \.looksOff) { LooksOffLine(sealed: false) }
                 }
             }

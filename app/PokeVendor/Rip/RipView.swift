@@ -86,6 +86,8 @@ struct RipView: View {
     @State var markShow: MarkShow?
     /// The master set slots that got the stamp in this rip, so a second copy does not get it again.
     @State var masterStamped: Set<String> = []
+    /// The pulled card that shows the MASTER SET HIT banner: a card of any rarity, until the next card.
+    @State var bannerCard: UUID?
     @State var popID: UUID?
     /// The turn of the whole stack during a flip, in degrees.
     @State var stackTurn: Double = 0
@@ -327,6 +329,19 @@ struct RipView: View {
                         .zIndex(374)
                 }
 
+                if let bannerCard, let binder = model.masterHits[bannerCard] {
+                    let inPile = model.pile.contains { $0.id == bannerCard }
+                    let center = inPile ? layout.pileCenter : layout.stackCenter
+                    let height = inPile ? layout.pileSize.height : layout.cardH
+                    MasterHitBanner(binder: binder)
+                        .frame(maxWidth: geo.size.width - 48)
+                        .position(x: center.x, y: center.y - height / 2 + 16)
+                        .transition(Anim.reduced ? .identity : .scale(scale: 1.4).combined(with: .opacity))
+                        .id(bannerCard)
+                        .allowsHitTesting(false)
+                        .zIndex(376)
+                }
+
                 if let chase {
                     TopChaseCelebration(card: chase.card, newForMaster: chase.newForMaster) {
                         withAnimation(.easeOut(duration: 0.4)) { self.chase = nil }
@@ -434,6 +449,7 @@ struct RipView: View {
                     liveReact(to: card)
                 }
             }
+            bannerCard = nil
             guard let card = reveal?.card else { return }
             // A hit that an active master set still needs gets the stamp, also a small hit.
             let newForMaster = claimMasterStamp(card)
@@ -441,6 +457,10 @@ struct RipView: View {
             Task {
                 try? await Task.sleep(for: .milliseconds(wait))
                 showMark(card)
+                if model.masterHits[card.id] != nil, model.lastReveal?.card.id == card.id {
+                    Haptics.tick(0.8)
+                    withAnimation(Anim.of(.spring(response: 0.3, dampingFraction: 0.7))) { bannerCard = card.id }
+                }
                 // A small hit with its own flourish plays it with no dim and no banner.
                 guard card.hitTier >= .medium || newForMaster || card.hitStyle != nil else { return }
                 celebrate(card, newForMaster: newForMaster)
@@ -589,7 +609,7 @@ struct RipView: View {
                      shipsTo: model.shipBuyer,
                      canPalm: shown.map { model.canPalm($0) } ?? false,
                      onPalm: { palmAsk = shown },
-                     newForMasterSet: shown.map { model.isNewForMasterSet($0) } ?? false,
+                     masterHit: shown.flatMap { model.masterHits[$0.id] },
                      hint: !sealed ? "Tap the card to reveal it."
                          : model.willCombine && model.packsLeft > 1 ? "Hits only. One swipe opens all \(model.packsLeft) packs."
                          : "Tap or swipe across the top of the pack to open it.",

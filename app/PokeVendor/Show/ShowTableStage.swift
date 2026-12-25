@@ -184,7 +184,6 @@ struct TradeSlider: View {
         let cardsValue = session.tradeCardsValue(visitor)
         // The cash moves in round deal numbers. The valuation follows the cash (docs/30, Round numbers).
         let cashPrices = Money.dealPrices(from: give - cardsValue * 1.2, to: give - cardsValue * 0.5)
-        let needs = store.masterSetNeeds(Set(visitor.binder.map(\.setSlug)))
         VStack(spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Their cards at \(Int(percent.rounded()))%").font(.subheadline.monospacedDigit())
@@ -195,7 +194,8 @@ struct TradeSlider: View {
                 // Their binder: tap a card to add it to the trade or take it out.
                 VStack(alignment: .leading, spacing: 4) {
                     Text("THEIR BINDER ·\u{00A0}TAP TO PICK").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
-                    SetSections(items: visitor.binder, list: "trade.binder", slug: \.setSlug) { card in
+                    SetSections(items: visitor.binder, list: "trade.binder", slug: \.setSlug,
+                                hits: { store.masterHunt.count($0.map { .single($0.print, slug: $0.setSlug, condition: $0.condition) }) }) { card in
                         let inTrade = visitor.tradeCards.contains { $0.id == card.id }
                         let goods = VendorGoods.single(card.print, slug: card.setSlug, condition: card.condition)
                         let pick = { withAnimation { session.toggleTradeCard(card.id) } }
@@ -219,7 +219,6 @@ struct TradeSlider: View {
                                         HStack(spacing: 4) {
                                             Text(card.print.name).font(.caption.weight(.semibold))
                                             if card.pc { Tag(text: "PC", color: Theme.green) }
-                                            if GameStore.needed(needs, card.print, slug: card.setSlug) { MasterSetTag() }
                                         }
                                         GoodsDetail(goods: goods, tool: store.data.centeringTool)
                                         GoodsValueLines(goods: goods, market: card.seenDeal)
@@ -605,7 +604,6 @@ struct VisitorCard: View {
             switch visitor.event == nil ? visitor.intent : nil {
             case .trade:
                 Text("THEY OFFER").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
-                let offerNeeds = store.masterSetNeeds(Set(visitor.tradeCards.map(\.setSlug)))
                 ForEach(visitor.tradeCards) { card in
                     HStack(spacing: 12) {
                         RemoteCardImage(url: card.print.image.flatMap(URL.init(string:)), name: "")
@@ -614,13 +612,13 @@ struct VisitorCard: View {
                         VStack(alignment: .leading, spacing: 3) {
                             HStack(spacing: 6) {
                                 Text(card.print.name).font(.subheadline.weight(.semibold))
-                                if GameStore.needed(offerNeeds, card.print, slug: card.setSlug) { MasterSetTag() }
                             }
                             Text(SetLibrary.set(card.setSlug).name).font(.caption).foregroundStyle(Theme.muted)
                             HStack(spacing: 6) {
                                 WearText(wear: card.condition.wear)
                                 Text("worth \(card.seenText)").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                             }
+                            MasterHitLine(goods: .single(card.print, slug: card.setSlug, condition: card.condition))
                         }
                     }
                 }

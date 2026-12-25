@@ -81,6 +81,7 @@ struct ContactsView: View {
                         Text("\(c?.name ?? "A vendor") can bring a \(item.name) to \(showName(item)) for \(money(item.price)).")
                             .font(.subheadline)
                         Text("mkt \(quoteText(item.goods.seen(item.market), spread: item.goods.quoteSpread))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                        MasterHitLine(goods: item.goods)
                         HStack(spacing: 8) {
                             Button("Hold it for me") { store.answerOffer(item.id, hold: true) }
                                 .buttonStyle(PillStyle(prominent: true))

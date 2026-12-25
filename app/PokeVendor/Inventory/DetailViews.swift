@@ -293,6 +293,7 @@ struct CardDetailView: View {
                         if card.inShowcase { Tag(text: GameStore.isInStore(card.status) ? "STORE CASE" : "DISPLAY CASE", color: Theme.green) }
                     }
                     cardActionRow(card)
+                    if card.grade == nil { CardFillButton(id: card.id) }
                     WhereBox(id: card.id, stack: store.mates(of: card).map(\.id))
                     DetailBox(title: "Prices") {
                         if case .listed(let listing) = card.status, listing.auctionEndDay == nil {

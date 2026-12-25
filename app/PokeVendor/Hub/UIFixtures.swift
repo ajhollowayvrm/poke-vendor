@@ -484,6 +484,17 @@ enum UIFixtures {
         let s = day.session
         switch variant {
         case "floor": s.walkFloor()
+        case "huntfloor", "huntvendor":
+            // A started binder, and a table with cards that it needs (docs/60, Hunting).
+            store.startMasterSet("prismatic-evolutions")
+            s.walkFloor()
+            let slug = "prismatic-evolutions"
+            let items = store.masterHunt.missing.map(\.print).filter { (4...40).contains($0.market ?? 0) }.prefix(4).map { print in
+                VendorItem(goods: .single(print, slug: slug, condition: .packFresh(print)), price: (print.market ?? 1).rounded(), market: print.market)
+            }
+            s.vendors.insert(Vendor(name: "Binder Bench", kind: .collector, items: Array(items)), at: 0)
+            if variant == "huntvendor" { s.visit(s.vendors[0]) }
+            if s.approach != nil { s.decline() }
         case "spotter", "spottertable":
             // A paid spotter: the marked floor, or the marked table with the most marks.
             s.spotterToday = true
@@ -727,6 +738,7 @@ enum UIFixtures {
         case "inbox": return [.inbox]
         case "vending": return [.vending]
         case "masterSet": return [.inventory(.sealed), .masterSet("prismatic-evolutions")]
+        case "huntList": store.startMasterSet("prismatic-evolutions"); return [.inventory(.sealed), .huntList(nil)]
         case "pokemonBinder": return [.inventory(.sealed), .pokemonBinder(25)]
         case "themeBinder": return [.inventory(.sealed), .themeBinder("TAG TEAM GX")]
         case "shipQueue": return [.shipQueue]

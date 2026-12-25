@@ -63,6 +63,10 @@ struct VendorStage: View {
                         }
                     }
                     Text(vendor.kind.tagline).font(.subheadline).foregroundStyle(Theme.muted)
+                    let hunt = store.masterHunt
+                    if let line = hunt.header(vendor.items.map(\.goods)) {
+                        Text(line).font(.caption.weight(.semibold)).foregroundStyle(MasterHitStyle.color)
+                    }
                     let marks = session.spotterMarks(at: vendor)
                     if !marks.isEmpty {
                         Text("Spotter: \(marks.count) deal\(marks.count == 1 ? "" : "s") here · \(SpotterReport.best(marks))")
@@ -110,7 +114,7 @@ struct VendorStage: View {
                     let saved = session.saved(at: vendor)
                     FoldAllButton(list: "show", keys: vendorFoldKeys(saved: !saved.isEmpty))
                     if !saved.isEmpty {
-                        TitledGroup(title: "Saved for you", count: saved.count, list: "show") {
+                        TitledGroup(title: "Saved for you", count: saved.count, list: "show", hits: store.masterHunt.count(saved.map(\.goods))) {
                             ForEach(saved) { item in
                                 let detail = VendorItem(goods: item.goods, price: item.price, market: item.market)
                                 HStack(alignment: .top, spacing: 10) {
@@ -139,7 +143,7 @@ struct VendorStage: View {
                     if !firstLook.isEmpty {
                         // Reputation Trusted: a first look before the public table (docs/04).
                         TitledGroup(title: "First look ·\u{00A0}for you, before the table opens", count: firstLook.count, list: "show",
-                                    marks: SpotterMark.on(firstLook, from: marks)) {
+                                    marks: SpotterMark.on(firstLook, from: marks), hits: hunt.count(firstLook.map(\.goods))) {
                             ForEach(firstLook) { item in row(item) }
                         }
                         .overlay(Rectangle().stroke(Theme.cyan.opacity(0.5)))
@@ -175,7 +179,8 @@ struct VendorStage: View {
                             }
                         }
                     } else {
-                        SetSections(items: shown, list: "show.vendor", slug: \.setSlug, marks: { SpotterMark.on($0, from: marks) }) { item in
+                        SetSections(items: shown, list: "show.vendor", slug: \.setSlug, marks: { SpotterMark.on($0, from: marks) },
+                                    hits: { hunt.count($0.map(\.goods)) }) { item in
                             row(item)
                         }
                     }

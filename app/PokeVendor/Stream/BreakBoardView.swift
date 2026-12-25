@@ -7,6 +7,10 @@ struct BreakResultCard: View {
     @Environment(GameStore.self) private var store
     let joined: JoinedBreak
 
+    private func open(_ card: RipCard) -> HuntSlot? {
+        card.print.flatMap { store.masterHunt.openSlot($0, slug: SetLibrary.cardSlug(joined.board.setSlug)) }
+    }
+
     var body: some View {
         let value = joined.value ?? 0
         let difference = value - joined.cost
@@ -16,12 +20,19 @@ struct BreakResultCard: View {
             Text(joined.board.productName).font(.subheadline.weight(.medium))
             Text("Your slots: \(joined.board.slots.filter(\.mine).map(\.label).joined(separator: ", "))")
                 .font(.caption).foregroundStyle(Theme.muted)
+            let needed = Set(joined.cards.compactMap { open($0.card)?.id }).count
+            if needed > 0 {
+                Label("Master set hits: \(needed)", systemImage: MasterHitStyle.icon)
+                    .font(.caption.weight(.bold)).foregroundStyle(MasterHitStyle.color)
+            }
             ForEach(hits.prefix(8)) { c in
                 HStack(spacing: 8) {
                     CardView(card: c.card, faceUp: true, shine: false).frame(width: 34, height: 47)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(c.card.name).font(.caption).lineLimit(1)
                         Text(c.card.subtitle).font(.caption2).foregroundStyle(Theme.muted).lineLimit(1)
+                        // The cards that land in Inventory fill a slot or wait for one, so this reads the empty slots.
+                        if let slot = open(c.card) { MasterHitBadge(slot: slot) }
                     }
                     Spacer()
                     Text(money(c.card.market)).font(.caption.monospaced())

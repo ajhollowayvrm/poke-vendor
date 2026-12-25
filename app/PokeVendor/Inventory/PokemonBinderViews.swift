@@ -121,6 +121,7 @@ struct PokemonBinderView: View {
                         .padding(12)
                         .background(Theme.surface)
                         .framed()
+                    BinderMissingRow(ref: ref)
                     if case .theme(let key) = ref { BinderYieldBox(key: key) }
                     Text(rulesText)
                         .font(.caption).foregroundStyle(Theme.muted).frame(maxWidth: .infinity, alignment: .leading)

@@ -188,7 +188,7 @@ extension RipView {
     /// True when the card is a hit that an active master set still needs, and no copy of it got the stamp in this rip yet.
     func claimMasterStamp(_ card: RipCard) -> Bool {
         guard card.isHit, let print = card.print else { return false }
-        var isNew = model.isNewForMasterSet(card)
+        var isNew = model.masterHits[card.id] != nil
         #if DEBUG
         // Screenshot aid: `-masternew` treats every hit as new for a master set.
         if ProcessInfo.processInfo.arguments.contains("-masternew") { isNew = true }

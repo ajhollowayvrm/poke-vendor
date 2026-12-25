@@ -160,6 +160,8 @@ struct GameData: Codable {
     /// saves still load.
     var themeBinders: [ThemeBinder]?
     var completedThemeBinders: [String: Int]?
+    /// Bought cards that can fill a master set slot and wait for the player's answer (Model/MasterHunt.swift).
+    var binderOffers: [UUID]?
     /// The master sets the player stopped, by set slug, and the day of each. A stopped set is not started, even with a
     /// completed record. Starting it again takes it off this list.
     var stoppedMasterSets: [String: Int] = [:]
@@ -410,6 +412,7 @@ extension GameData {
         completedPokemonBinders = v(.completedPokemonBinders, completedPokemonBinders)
         themeBinders = v(.themeBinders, themeBinders)
         completedThemeBinders = v(.completedThemeBinders, completedThemeBinders)
+        binderOffers = v(.binderOffers, binderOffers)
         stoppedMasterSets = v(.stoppedMasterSets, stoppedMasterSets)
         gradingBills = v(.gradingBills, gradingBills)
         ebayLots = v(.ebayLots, ebayLots)
@@ -481,6 +484,8 @@ final class GameStore {
     @ObservationIgnored private var memo: [String: (key: [Int], value: Double)] = [:]
     /// The binder cards by set and by Pokémon, until `data` or the prices change (Model/MasterSets.swift, `binderIndex`).
     @ObservationIgnored var binderIndexCache: BinderIndex?
+    /// The raw cards at the last save, so a new bought card shows (Model/MasterHunt.swift, `noteBoughtCards`).
+    @ObservationIgnored var boughtWatch: Set<UUID>?
     /// The item pools of the pack runs, at the base prices (Model/PackRun.swift, `packPool`).
     @ObservationIgnored var packPoolCache: [PoolFilter: PackPool] = [:]
 
@@ -598,6 +603,7 @@ final class GameStore {
         scheduleSales()
         seedContacts()
         ensureRepContact()
+        resetBoughtWatch()
         seedRivals()
         seedInfluencers()
         seedPressureLog()
@@ -2558,6 +2564,7 @@ final class GameStore {
     func save() {
         // The fake guard runs on every change, so a fake that the player's checks catch never sells by accident.
         applyFakeReadings()
+        noteBoughtCards()
         guard pendingSave == nil else { return }
         pendingSave = Task { [weak self] in
             try? await Task.sleep(for: .seconds(Balance.saveDelay))

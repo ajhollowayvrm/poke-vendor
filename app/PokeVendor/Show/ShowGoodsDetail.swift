@@ -141,6 +141,7 @@ struct GoodsDetail: View {
             Text(print.listLine(slug)).font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
             ConditionLine(condition: condition, tool: tool)
             ErrorLine(goods: goods)
+            MasterHitLine(goods: goods)
         case .slab(_, let slug, let grade):
             Text("\(SetLibrary.set(slug).name) ·\u{00A0}\(grade.label)").font(.caption.weight(.semibold)).foregroundStyle(Theme.cyan)
             ErrorLine(goods: goods)

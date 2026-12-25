@@ -117,30 +117,32 @@ struct MasterFillReview: View {
 struct MasterFillBox: View {
     @Environment(GameStore.self) private var store
     let model: RipModel
-    @State private var applied: [BinderFill] = []
     /// The offers, computed once when the box appears and again after a fill. The body only reads them, because the
     /// rip animations run the body many times for each second (memory: project_view_performance).
     @State private var plans: [BinderPlan] = []
+    @State private var hits: [RipMasterHit] = []
 
     private func refreshPlans() {
         let challenge = model.recording.contains(.masterSet) && model.challengeID != nil
         plans = model.hasNextPack && challenge ? [] : store.masterFillPlans(ripID: model.ripID)
+        hits = model.masterHitList
     }
 
     var body: some View {
         let challenge = model.recording.contains(.masterSet) && model.challengeID != nil
         VStack(alignment: .leading, spacing: 10) {
+            if !hits.isEmpty { hitList }
             if let fill = model.masterFill {
                 MasterFillReview(fill: fill)
             } else if challenge, model.masterFillDone {
                 Text("Nothing in this rip was new to the master set.").font(.caption).foregroundStyle(Theme.muted)
             }
-            ForEach(applied) { MasterFillReview(fill: $0) }
+            ForEach(model.appliedFills) { MasterFillReview(fill: $0) }
             if !plans.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(plans) { plan in
                         Button {
-                            if let fill = store.applyFill(plan) { applied.append(fill) }
+                            if let fill = store.applyFill(plan) { model.appliedFills.append(fill) }
                             refreshPlans()
                         } label: {
                             Label("Add \(plan.count) to \(plans.count == 1 ? "master set" : plan.name)", systemImage: "books.vertical").frame(maxWidth: .infinity)
@@ -159,5 +161,17 @@ struct MasterFillBox: View {
         // No refresh on `hasNextPack`: each pack gets a new summary, and its .task loads the offers. A refresh there ran
         // in the summary that was fading out, as the last pack loaded, and changed it mid-fade.
         .onChange(of: model.masterFillDone) { refreshPlans() }
+    }
+
+    private var hitList: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label("Master set hits: \(hits.count)", systemImage: "books.vertical.fill")
+                .font(.subheadline.weight(.bold)).foregroundStyle(MasterHitStyle.color)
+            // A long list would push the Add button off the card.
+            ForEach(hits.prefix(6)) { hit in
+                Text("\(hit.name) ·\u{00A0}\(hit.binder)").font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
+            }
+            if hits.count > 6 { Text("+ \(hits.count - 6) more").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted) }
+        }
     }
 }

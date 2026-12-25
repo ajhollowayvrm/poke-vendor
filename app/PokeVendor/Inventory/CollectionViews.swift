@@ -119,6 +119,16 @@ struct MasterSetsSection: View {
                 .buttonStyle(.borderedTap)
             }
             .controlSize(.large)
+            if !sets.isEmpty || !pokemon.isEmpty || !themes.isEmpty {
+                let hunt = store.masterHunt
+                ZoomLink(to: .huntList(nil)) {
+                    ChevronRow(icon: "scope", title: "Hunt list", detail: "\(hunt.missing.count) to go · \(hunt.held.count) in inventory")
+                        .padding(12)
+                        .background(Theme.surface)
+                        .framed()
+                }
+                .buttonStyle(.plain)
+            }
             VStack(spacing: 0) {
                 if sets.isEmpty && pokemon.isEmpty && themes.isEmpty {
                     EmptyTab(text: "A master set holds one copy of every print in a set, with each variant. "
@@ -352,6 +362,7 @@ struct MasterSetDetailView: View {
                     .padding(12)
                     .background(Theme.surface)
                     .framed()
+                BinderMissingRow(ref: .set(slug))
                 Button { confirmAddAll = true } label: {
                     Label(addCount == 0 ? "No cards to add" : "Add all \(addCount) cards you own",
                           systemImage: "plus.rectangle.on.rectangle")

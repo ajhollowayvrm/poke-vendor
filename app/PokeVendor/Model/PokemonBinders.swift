@@ -44,6 +44,8 @@ struct BinderPlan: Identifiable {
 /// One card that went into a binder, for the review.
 struct FilledCard: Identifiable, Hashable {
     let id: UUID
+    /// The set and the print, to match a pulled card (Model/RipModel.swift).
+    var identity = ""
     let name: String
     let image: String?
     let detail: String
@@ -408,7 +410,7 @@ extension GameStore {
         guard !added.isEmpty else { return nil }
         save()
         let (after, _, nowComplete) = binderStanding(plan.ref)
-        let filled = added.map { FilledCard(id: $0.id, name: $0.print.name, image: $0.print.image, detail: "\($0.print.rarityCode) · \($0.print.num)") }
+        let filled = added.map { FilledCard(id: $0.id, identity: "\($0.setSlug)|\($0.masterKey)", name: $0.print.name, image: $0.print.image, detail: "\($0.print.rarityCode) · \($0.print.num)") }
         return BinderFill(ref: plan.ref, name: plan.name, added: filled, haveBefore: before, haveAfter: after, total: total,
                           completed: !wasComplete && nowComplete)
     }

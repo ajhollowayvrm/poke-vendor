@@ -639,15 +639,13 @@ private struct GoldRain: View {
 
 // MARK: - The master set stamp
 
-/// The stamp on a hit that an active master set still needs: a ribbon that stamps down over the top edge of the card,
-/// a star that flies up from the card into it, and a ring of the binder's color.
+/// The motion of a master set hit on a hit card: a ring of the binder's color, and a star that flies up into the
+/// banner (`MasterHitBanner` gives the words).
 struct MasterSetStamp: View {
     let cardSize: CGSize
     let start: Date
     /// The stamp waits for the rarity flourish to land first.
     var delay = 0.45
-
-    @State private var down = false
 
     private static let colors = [Color(red: 0.30, green: 0.95, blue: 0.72), Color(red: 0.25, green: 0.78, blue: 1.0)]
 
@@ -670,7 +668,7 @@ struct MasterSetStamp: View {
                                           cornerRadius: cardSize.width * 0.08),
                                      with: .color(colors[0]), lineWidth: 4)
                         }
-                        // The star flies from the middle of the card to the stamp.
+                        // The star flies from the middle of the card to the banner.
                         let fly = min(1, max(0, t) / 0.35)
                         if t > 0, t < 0.5 {
                             let ease = 1 - pow(1 - fly, 2)
@@ -683,32 +681,11 @@ struct MasterSetStamp: View {
                     .blendMode(.plusLighter)
                 }
             }
-            HStack(spacing: 6) {
-                Image(systemName: "star.fill")
-                    .font(.system(size: 12, weight: .black))
-                Text("NEW FOR YOUR MASTER SET")
-                    .font(.system(size: 12, weight: .black, design: .rounded))
-                    .kerning(0.8)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-            }
-            .foregroundStyle(.black.opacity(0.85))
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .background(LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing), in: Capsule())
-            .overlay(Capsule().stroke(.white.opacity(0.8), lineWidth: 1.5))
-            .shadow(color: colors[0].opacity(0.8), radius: 10)
-            .frame(maxWidth: cardSize.width * 1.3)
-            .scaleEffect(down ? 1 : 2.2)
-            .rotationEffect(.degrees(down ? -4 : -14))
-            .opacity(down ? 1 : 0)
-            .offset(y: -cardSize.height / 2 + 2)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .allowsHitTesting(false)
         .task {
             try? await Task.sleep(for: .seconds(delay))
-            withAnimation(Anim.of(.spring(response: 0.26, dampingFraction: 0.62)) ?? .linear(duration: 0)) { down = true }
             Haptics.masterStamp()
         }
     }
@@ -837,7 +814,7 @@ struct TopChaseCelebration: View {
                                 .font(.system(size: 26, weight: .black, design: .monospaced))
                                 .foregroundStyle(LinearGradient(colors: [Color(red: 1, green: 0.95, blue: 0.7), Self.gold], startPoint: .top, endPoint: .bottom))
                             if newForMaster {
-                                Label("NEW FOR YOUR MASTER SET", systemImage: "star.fill")
+                                Label("MASTER SET HIT", systemImage: MasterHitStyle.icon)
                                     .font(.system(size: 12, weight: .black, design: .rounded))
                                     .foregroundStyle(Color(red: 0.30, green: 0.95, blue: 0.72))
                             }

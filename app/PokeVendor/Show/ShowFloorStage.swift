@@ -88,6 +88,11 @@ private struct FloorList: View {
                     if let report = session.spotterReport {
                         Text("Spotter: \(report.filters.brief)").font(.caption).foregroundStyle(Theme.orange)
                     }
+                    let hunt = store.masterHunt
+                    let needed = hunt.count(session.vendors.flatMap { $0.items.map(\.goods) })
+                    if needed > 0 {
+                        Text("Master set: \(needed) needed on this floor").font(.caption.weight(.semibold)).foregroundStyle(MasterHitStyle.color)
+                    }
                     ForEach(session.vendors) { vendor in
                         Button { withAnimation(.easeInOut(duration: 0.25)) { session.visit(vendor) } } label: {
                             VStack(alignment: .leading, spacing: 6) {
@@ -115,6 +120,7 @@ private struct FloorList: View {
                                     Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.muted)
                                 }
                                 SpotterTag(marks: session.spotterMarks(at: vendor)).padding(.leading, 48)
+                                MasterCountTag(count: hunt.count(vendor.items.map(\.goods))).padding(.leading, 48)
                             }
                             .padding(12)
                             .background(Theme.surface)

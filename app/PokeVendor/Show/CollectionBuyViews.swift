@@ -4,12 +4,14 @@ import SwiftUI
 
 /// What a collection seller brought: the kind, the counts, the market, and the best items.
 struct CollectionSummary: View {
+    @Environment(GameStore.self) private var store
     let lot: CollectionLot
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("THEY BROUGHT ·\u{00A0}\(lot.theme.label.uppercased())").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
             Text(lot.summary).font(.subheadline)
+            MasterCountTag(count: store.masterHunt.count(lot.pieces.map(\.goods)))
             Text(lot.bulkCount == 0 ? "worth \(money(lot.seenDealValue)) at market"
                  : "worth \(money(lot.seenDealValue)) to a dealer ·\u{00A0}bulk at \(Int(Balance.collectionBulkShare * 100))% of its \(money(lot.bulkValue))")
                 .font(.caption.monospacedDigit())
@@ -45,8 +47,8 @@ struct CollectionPanel: View {
             let price = prices.isEmpty ? max(1, Money.dealRound(market)) : prices[Money.nearest(prices, to: market * percent / 100)]
             VStack(alignment: .leading, spacing: 8) {
                 Text("THE COLLECTION ·\u{00A0}TAP TO CHERRY-PICK").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
-                let needs = store.masterSetNeeds(Set(lot.pieces.compactMap(\.goods.cardSlug)))
-                SetSections(items: lot.pieces, list: "collection", slug: { $0.goods.setSlug }) { piece in row(piece, on: chosen.contains(piece.id), needs: needs) }
+                SetSections(items: lot.pieces, list: "collection", slug: { $0.goods.setSlug }, hits: { store.masterHunt.count($0.map(\.goods)) }) { piece in row(piece, on: chosen.contains(piece.id)) }
+                MasterHitSummary(lot: lot, price: ask)
                 if lot.bulkCount > 0 {
                     HStack {
                         Image(systemName: "square.stack.3d.down.right").foregroundStyle(Theme.muted)
@@ -112,8 +114,7 @@ struct CollectionPanel: View {
         }
     }
 
-    /// `needs`: the master set needs of the lot, from one scan (GameStore.masterSetNeeds).
-    private func row(_ piece: CollectionPiece, on: Bool, needs: [String: Set<String>]) -> some View {
+    private func row(_ piece: CollectionPiece, on: Bool) -> some View {
         // A tap on the row picks the piece. Only the chevron opens the details, so the two taps do not compete.
         HStack(spacing: 4) {
         Button {
@@ -126,7 +127,6 @@ struct CollectionPanel: View {
                     HStack(spacing: 4) {
                         Text(piece.name).font(.caption.weight(.semibold)).lineLimit(1)
                         if piece.looksOff { Tag(text: "LOOKS OFF", color: Theme.orange) }
-                        if GameStore.needed(needs, piece.goods) { MasterSetTag() }
                     }
                     GoodsDetail(goods: piece.goods, tool: store.data.centeringTool)
                 }
@@ -360,6 +360,7 @@ struct EbayLotRow: View {
                 }
             }
             LotBadges(listing: listing)
+            MasterCountTag(count: store.masterHunt.count(listing.visiblePieces.map(\.goods)))
             if !listing.visiblePieces.isEmpty {
                 HStack(spacing: 6) {
                     ForEach(listing.visiblePieces.prefix(5)) { piece in
@@ -419,6 +420,7 @@ struct EbayLotSheet: View {
                         Text("\(listing.title) ·\u{00A0}\(listing.listedCards)+ cards").font(.headline)
                         LotBadges(listing: listing)
                         contents(listing)
+                        if listing.docs == .full || listing.docs == .cardList { MasterHitSummary(lot: listing.lot, price: listing.total) }
                         seller(listing)
                         if store.hasUpgrade(.lotAppraisal) {
                             let range = store.appraisal(listing)
@@ -480,6 +482,7 @@ struct EbayLotSheet: View {
                                 .overlay { GoodsThumb(goods: piece.goods) }
                                 .clipShape(RoundedRectangle(cornerRadius: 4))
                             Text(piece.name).font(.caption2).lineLimit(1)
+                            MasterHitLine(goods: piece.goods)
                             Text(quoteText(piece.seen, spread: piece.quoteSpread)).font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                         }
                     }
@@ -488,7 +491,10 @@ struct EbayLotSheet: View {
             case .cardList:
                 SetSections(items: listing.lot.pieces, list: "ebaylot", slug: { $0.goods.setSlug }) { piece in
                     HStack {
-                        Text(piece.name).font(.subheadline).lineLimit(1)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(piece.name).font(.subheadline).lineLimit(1)
+                            MasterHitLine(goods: piece.goods)
+                        }
                         Spacer()
                         Text("NM \(money(EbayLot.listedValue(piece)))").font(.caption.monospacedDigit())
                     }

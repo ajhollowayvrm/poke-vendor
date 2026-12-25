@@ -270,10 +270,6 @@ struct ActionGrid<Content: View>: View {
     }
 }
 
-/// A card that an active master set still needs (GameStore.isNewForMasterSet).
-struct MasterSetTag: View {
-    var body: some View { Tag(text: "MASTER SET", color: Theme.cyan) }
-}
 
 extension String {
     /// True when the text holds a word of three letters or more, for example "Steady" or "Look sharp". Numbers and

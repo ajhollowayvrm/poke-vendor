@@ -148,6 +148,9 @@ struct LiveAuctionView: View {
                 Text(lot.detail).font(.caption).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
                 Text(lot.seen.map { "Worth about \(money($0))" } ?? "Nobody knows what it is worth").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 if lot.mine != nil { Tag(text: "YOUR ITEM", color: Theme.cyan) }
+                if lot.mine == nil, let card = lot.card, card.grade == nil {
+                    MasterHitLine(goods: .single(card.print, slug: card.setSlug, condition: card.condition))
+                }
             }
             VStack(spacing: 2) {
                 Text(money(auction.leader == nil ? lot.start : auction.bid))

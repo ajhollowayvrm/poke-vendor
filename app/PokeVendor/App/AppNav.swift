@@ -60,6 +60,8 @@ enum AppRoute: Hashable {
     case masterSet(String)
     case pokemonBinder(Int)
     case themeBinder(String)
+    /// The empty slots of one binder, or of all of them (Inventory/HuntViews.swift).
+    case huntList(BinderRef?)
     case shipQueue
     case breaks
     case breakBoard
@@ -380,6 +382,7 @@ private func destination(_ route: AppRoute) -> some View {
         case .masterSet(let slug): MasterSetDetailView(slug: slug)
         case .pokemonBinder(let dex): PokemonBinderView(ref: .pokemon(dex))
         case .themeBinder(let key): PokemonBinderView(ref: .theme(key))
+        case .huntList(let ref): HuntListView(ref: ref)
         case .calendar: CalendarView()
         case .show(let id): ShowDetailView(id: id)
         case .contacts: ContactsView()
