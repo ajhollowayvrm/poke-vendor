@@ -178,6 +178,7 @@ extension GameStore {
         switch data.sealed[i].status {
         case nil, .inStore: break
         case .soldToViewer(let order) where order == forOrder: break
+        case .inBreak(let order) where order == forOrder: break
         default: return []                       // listed, arriving, consigned, at auction, or sold to another order
         }
         let box = data.sealed.remove(at: i)

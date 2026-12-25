@@ -15,6 +15,8 @@ struct StreamView: View {
     @State private var buyerCase: CaseRequest?
     @State private var pendingShip: RipSession?
     @State private var confirmEnd = false
+    /// The rip cover of a break stream.
+    @State private var breakRip = false
     /// The newest chat line that the haptics looked at. A tip, a bid, or a buy after it gives one tap.
     @State private var lastChatID: UUID?
 
@@ -43,7 +45,7 @@ struct StreamView: View {
         .task {
             while !session.ended {
                 try? await Task.sleep(for: .seconds(1))
-                if isLive, session.ripping == nil, pick == nil { session.tick() }
+                if isLive, session.ripping == nil, pick == nil, !breakRip { session.tick() }
             }
         }
         .sheet(item: $pick, onDismiss: {
@@ -75,6 +77,17 @@ struct StreamView: View {
             RipView(session: rip, store: store, allowedModes: [.normal, .fast],
                     onHits: { hits, line in session.ripDone(hits: hits, ripShipLine: line) }) { self.rip = nil }
         }
+        .fullScreenCover(isPresented: $breakRip) {
+            if let id = session.breakID { BreakRipView(session: session, breakID: id) { breakRip = false } }
+        }
+        #if DEBUG
+        // Screenshot aid: `-breakrip` opens the rip of a break stream.
+        .onAppear {
+            if ProcessInfo.processInfo.arguments.contains("-breakrip"), let id = session.breakID, store.beginBreakRip(id) || store.hostedBreak(id)?.state == .ripping {
+                breakRip = true
+            }
+        }
+        #endif
         .confirmationDialog("End the stream?", isPresented: $confirmEnd, titleVisibility: .visible) {
             Button("End stream", role: .destructive) { session.end() }
             Button("Cancel") {}
@@ -88,7 +101,7 @@ struct StreamView: View {
             header
             ScrollView {
                 VStack(spacing: 12) {
-                    camera
+                    if let id = session.breakID { BreakStreamPanel(breakID: id) { ripBreak(id) } } else { camera }
                     if session.chatSlow {
                         Banner(text: "Chat is slowing down. Talk to chat, or show something.", color: Theme.orange, icon: "bubble.left.and.exclamationmark.bubble.right")
                     }
@@ -99,7 +112,16 @@ struct StreamView: View {
                 }
                 .padding(16)
             }
-            actions
+            if session.breakID != nil {
+                // A break stream is its own stream: no other sale runs on it.
+                HStack(spacing: 8) {
+                    action("Talk to chat", "bubble.left.and.bubble.right", enabled: true) { session.talk() }
+                }
+                .padding(12)
+                .background(Theme.surface)
+            } else {
+                actions
+            }
         }
         .sheet(item: $buyerCase, onDismiss: {
             // The rip starts when the case sheet closes, also when the player swipes it away.
@@ -123,6 +145,10 @@ struct StreamView: View {
         } else {
             rip = ripSession
         }
+    }
+
+    private func ripBreak(_ id: UUID) {
+        if store.hostedBreak(id)?.state == .ripping || store.beginBreakRip(id) { breakRip = true }
     }
 
     private var header: some View {
@@ -443,6 +469,7 @@ struct StreamPickSheet: View {
 /// The end of the stream: peak viewers, tips, sales with fees, pulls, followers, and giveaways.
 struct StreamSummaryView: View {
     @Environment(AppNav.self) private var nav
+    @Environment(GameStore.self) private var store
     let session: StreamSession
     let onDone: () -> Void
 
@@ -457,6 +484,16 @@ struct StreamSummaryView: View {
                         StatCell(label: "Tips", value: money(session.tips), color: Theme.green)
                         StatCell(label: "Followers", value: "\(session.followersGained >= 0 ? "+" : "")\(session.followersGained)",
                                  color: session.followersGained >= 0 ? Theme.green : Theme.orange)
+                    }
+                    if let id = session.breakID, let b = store.hostedBreak(id), let summary = b.summary {
+                        BreakSummaryBox(item: b.itemName, summary: summary)
+                        if !store.ordersToShip.isEmpty {
+                            Button("Go to the ship queue") {
+                                onDone()
+                                nav.path.append(.shipQueue)
+                            }
+                            .buttonStyle(.borderedTap)
+                        }
                     }
                     if !session.liveSold.isEmpty {
                         DetailBox(title: "Sold on Whatnot ·\u{00A0}\(session.liveSold.count)") {

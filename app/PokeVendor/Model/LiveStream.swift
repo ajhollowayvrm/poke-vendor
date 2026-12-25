@@ -168,8 +168,11 @@ final class StreamSession {
     private let ripShipRivalFactor: Double
     /// The influencer who is the guest of this stream (a co-stream collab, Model/Collabs.swift). Nil: no guest.
     private(set) var guestID: String?
+    /// A break stream: it runs one break and no other sale (Model/Breaks.swift). Nil: a normal stream.
+    private(set) var breakID: UUID?
 
-    init(store: GameStore, hours: Double, items: [StreamItem], scheduled: Bool) {
+    init(store: GameStore, hours: Double, items: [StreamItem], scheduled: Bool, breakID: UUID? = nil) {
+        self.breakID = breakID
         self.store = store
         self.hours = hours
         self.items = items
@@ -232,6 +235,7 @@ final class StreamSession {
         waitingSince = x.waitingSince
         ripShipRivalFactor = x.ripShipRivalFactor
         guestID = x.guestID
+        breakID = x.breakID
         if let active = ripShipActive {
             store.finishRipShip(active.id)
             ripShipActive = nil
@@ -250,6 +254,7 @@ final class StreamSession {
                        ripShipActive: ripShipActive, ripShipOrders: ripShipOrders, ripShipHits: ripShipHits,
                        waitingSince: waitingSince, ripShipRivalFactor: ripShipRivalFactor)
         x.guestID = guestID
+        x.breakID = breakID
         return x
     }
 
@@ -258,6 +263,26 @@ final class StreamSession {
     var isOver: Bool { minute >= totalMinutes }
     var chatSlow: Bool { interest < Balance.chatWarning }
     var whatnotOpen: Bool { store.followerTier >= 1 && !store.whatnotBanned }
+
+    /// One pack of the break came out on camera. The clock moves, and a big hit is a clip.
+    func breakPack(_ cards: [BreakCard], owners: [String], minutes: Double) {
+        minute = min(totalMinutes, minute + minutes)
+        minutesRipped += minutes
+        let hits = cards.filter { $0.card.isHit }
+        let best = hits.map(\.card.hitTier).max() ?? .none
+        interest = min(1, interest + Balance.ripHitInterest[best.rawValue])
+        if best == .big { rollTips(burst: Int.random(in: Balance.bigHitTips)) }
+        for hit in hits.sorted(byKey: \.card.market, by: >).prefix(3) {
+            let owner = owners.indices.contains(hit.slot) ? owners[hit.slot] : "the host"
+            add(.system, "\(hit.card.name) (\(money(hit.card.market))) goes to \(owner).")
+        }
+        for hit in hits where hit.card.hitTier == .big {
+            let gained = Int((viewers * Balance.ripShipClipFollowerShare).rounded())
+            store.data.social.followers += gained
+            followersGained += gained
+            add(.system, "The \(hit.card.name) pull is a clip now. +\(gained) followers.")
+        }
+    }
     /// Rip & Ship can take a new offer: no order waits, no rip runs, and no other Rip & Ship offer is up.
     var ripShipOpen: Bool {
         whatnotOpen && !store.data.ripShip.ripShipClosed && ripShipWaiting == nil && ripping == nil
@@ -622,6 +647,8 @@ final class StreamSession {
             items.append(b.item)
             buyNow = nil
         }
+        // A break that started ships every card, also when the stream ends.
+        if let breakID { store.finishBreakRip(breakID) }
         let gained = Int((Double(peakViewers) * Balance.streamFollowerShare * (0.5 + store.social.authenticity)).rounded())
         followersGained += gained
         store.finishStream(self, followers: gained)
@@ -743,6 +770,9 @@ extension GameStore {
                               views: s.peakViewers, followerChange: s.followersGained, likes: s.tipCount, quality: 1, timing: postTiming, luck: 1)
         post.guestID = s.guestID
         data.social.posts.append(post)
+        if let b = s.breakID, let k = data.breaks.hosted.firstIndex(where: { $0.id == b }) {
+            data.breaks.hosted[k].summary?.followers = s.followersGained
+        }
         log("Stream over: \(s.peakViewers) peak viewers, \(money(s.tips)) in tips, \(s.liveSold.count) sale\(s.liveSold.count == 1 ? "" : "s"), \(s.followersGained >= 0 ? "+" : "")\(s.followersGained) followers.",
             cash: s.tips > 0 ? s.tips : nil)
         // A co-stream collab ends with the stream (Model/Collabs.swift).
@@ -865,4 +895,5 @@ struct StreamSnapshot: Codable {
     var ripShipRivalFactor: Double
     /// The influencer who is the guest of a co-stream (Model/Collabs.swift). Nil: no guest.
     var guestID: String?
+    var breakID: UUID?
 }

@@ -39,6 +39,8 @@ what is queued, with the need, the stock, and the sources of the need. When
 nothing is short, it reads "Covered — nothing missing for what's queued."
 A need is one of these:
 
+- A sold break slot that has not shipped. Before the rip, it counts a mailer and a team bag. After the rip, it counts
+  by the slot order rule below.
 - A sold eBay pre-listing that waits for its card. Each other sale takes
   its supplies at the moment it sells, so it does not wait.
 - A card in the grading box that is not in a packed box. A packed box has
@@ -65,6 +67,7 @@ The Home supply alert follows the first tier only.
 | A shipped sale of a single | 1 bubble mailer, 1 penny sleeve, and 1 top loader |
 | A shipped sale of a single at $100 or more | 1 bubble mailer, 1 penny sleeve, and 1 magnetic case (no top loader) |
 | A shipped sale of a slab or sealed product | 1 bubble mailer |
+| A break slot order, when it ships ([85-breaks.md](85-breaks.md)) | 1 bubble mailer, 1 team bag, and 1 penny sleeve and 1 top loader for each hit (a magnetic case in place of the top loader for a hit at $100 or more) |
 | A grading submission | 1 card saver for each card |
 | A booked show table, at the set-up | 30 penny sleeves, 15 top loaders, and 6 team bags |
 

@@ -117,6 +117,9 @@ extension ItemPlacement {
         case .soldToViewer:
             return ItemPlacement(place: .home, owner: .player, activity: "SOLD · RIP ON STREAM",
                              lock: "A viewer bought it. Open it on the stream.")
+        case .inBreak:
+            return ItemPlacement(place: .home, owner: .player, activity: "IN A BREAK",
+                             lock: "It is in a break. Rip it or cancel the break.")
         case .openedAtShop:
             return ItemPlacement(place: .home, owner: .player, activity: "OPENED · RIP IT", lock: "Rip it first.")
         case .inPsaBox:

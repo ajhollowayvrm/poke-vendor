@@ -615,6 +615,8 @@ enum ItemStatus: Codable, Hashable {
     /// A viewer bought this product on a Rip & Ship stream. The player must open it on that stream (Model/RipShip.swift).
     /// Loose packs and pulled cards of the product keep this status until they move to the order.
     case soldToViewer(orderID: UUID)
+    /// The product of a break of the player, from the create to the rip (Model/Breaks.swift).
+    case inBreak(breakID: UUID)
     /// A game shop opened this product and sold it at MSRP to a player who rips (Model/Retail.swift, `ripHereOffer`).
     /// The player must rip it. No sell, list, shelf, vend, split, or Rip & Ship path offers an item with a status.
     /// Loose packs of the product keep this status until the player rips them.
@@ -674,6 +676,7 @@ enum ItemStatus: Codable, Hashable {
         case .inStore: "IN YOUR STORE"
         case .atAuctionHouse(let a): "AT \(a.house.rawValue.uppercased()) · DAY \(a.auctionDay + 1)"
         case .soldToViewer: "SOLD · SHIPS TO A VIEWER"
+        case .inBreak: "IN A BREAK"
         case .openedAtShop: "OPENED · RIP IT"
         case .inStorage: "IN STORAGE"
         case .stockroom: "IN THE BACK ROOM"

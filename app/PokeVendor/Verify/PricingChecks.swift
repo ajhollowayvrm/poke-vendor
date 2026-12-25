@@ -35,13 +35,13 @@ enum VerifyPricing {
             .consigned(Consignment(shop: LocalStore.allCases[0], price: 1, cut: 0.2, dayListed: 0, sellDay: nil)), .inStore(since: 0),
             .atAuctionHouse(AuctionConsignment(house: AuctionHouse.allCases[0], consignDay: 0, auctionDay: 60, reserve: nil, sellerFee: 0.1, estimate: 1)), .soldToViewer(orderID: id), .openedAtShop, .inStorage, .stockroom,
             .shipFromStorage(due: 9, refund: 1, channel: .ebay), .inPsaBox, .rented(RentedItem(spot: .booth, price: 1, since: 0)), .onHold(since: 0, market: 1),
-            .inGiveaway(endDay: 9), .inGiveawayPile, .inMysteryPool,
+            .inGiveaway(endDay: 9), .inGiveawayPile, .inMysteryPool, .inBreak(breakID: id),
         ]
         var kinds = 0
         for s in all {
             switch s {
             case .onTheWay, .atGrader, .heldAtGrader, .listed, .atAuthenticator, .arriving, .consigned, .inStore, .atAuctionHouse, .soldToViewer,
-                 .openedAtShop, .inStorage, .stockroom, .shipFromStorage, .inPsaBox, .rented, .onHold, .inGiveaway, .inGiveawayPile, .inMysteryPool: kinds += 1
+                 .openedAtShop, .inStorage, .stockroom, .shipFromStorage, .inPsaBox, .rented, .onHold, .inGiveaway, .inGiveawayPile, .inMysteryPool, .inBreak: kinds += 1
             }
         }
         return [nil] + (kinds == all.count ? all.map { $0 } : [])

@@ -155,6 +155,15 @@ extension GameStore {
                 detail: "Heat \(Int(c.heat)). Answer it.", lastDay: nil, must: true)
         }
 
+        for b in liveBreaks where b.day <= today {
+            add("break-\(b.id)", .shipping, .open(.breaks, button: "Rip"), title: "Rip your break",
+                detail: "\(b.itemName) · \(b.soldCount) of \(b.slots.count) slots sold.", lastDay: today, must: true)
+        }
+        for joined in breakResults where !joined.seen {
+            add("break-result-\(joined.id)", .offers, .open(.breakBoard, button: "See"), title: "Your break cards arrived",
+                detail: "\(joined.board.hostName) · \(joined.board.productName)", lastDay: nil, must: false)
+        }
+
         // Orders that must ship. A late order costs a refund and seller rating.
         let rip = ordersToShip
         if !rip.isEmpty {

@@ -61,6 +61,8 @@ struct RipShipOrder: Codable, Identifiable, Hashable {
     var palmActID: UUID?
     /// What the sale added to the P&L challenge sales. A refund takes it back.
     var challengeCredit: Double?
+    /// A slot order of a break (Model/Breaks.swift). Its supplies come from the stock when it ships.
+    var breakID: UUID?
 
     var net: Double { price - fees.total }
     var open: Bool { !shipped && !refunded }
@@ -368,6 +370,12 @@ extension GameStore {
             if let act = order.lateActID { retireHiddenAct(act, force: true) }
             return "Whatnot refunded \(order.buyer). Police took the product."
         case .chargeback:
+            // A break ships as many orders. Its late orders give one act and one strike, not one for each slot.
+            if let b = order.breakID, data.breaks.struck.contains(b) {
+                if let act = order.lateActID { retireHiddenAct(act, force: true) }
+                return "Whatnot cancelled \(order.buyer)'s order and took back \(money(order.price)). You keep the cards."
+            }
+            if let b = order.breakID { data.breaks.struck.append(b) }
             // Retire the late act. When it had not come out, record a heavier act in its place.
             // When it had come out, its open callout goes on.
             var exposed = false
@@ -441,6 +449,14 @@ extension GameStore {
         // Packing and shipping happen at home (docs/proposals/travel.md).
         guard spendHours(Double(open.count) * ripShipShipMinutes / 60, at: .home) else { return "Not enough time today." }
         let today = data.day
+        // Break slot orders take their supplies now (docs/23-supplies.md).
+        var needs: [SupplyItem: Int] = [:]
+        for order in open where order.breakID != nil {
+            for (item, count) in slotOrderSupplies(order.cards) { needs[item, default: 0] += count }
+        }
+        if !needs.isEmpty {
+            useSupplies(SupplyItem.allCases.compactMap { item in needs[item].map { (item, $0) } }, for: "break slot orders")
+        }
         for order in open {
             guard let k = data.ripShip.orders.firstIndex(where: { $0.id == order.id }) else { continue }
             data.ripShip.orders[k].shipped = true
@@ -579,7 +595,8 @@ extension GameStore {
         // 3. Ship deadlines. Part C rolls the discovery of `unshippedOrder`. Part B records it once.
         for o in data.ripShip.orders where o.state == .ripped && o.open {
             let waited = today - (o.rippedDay ?? o.soldDay)
-            if waited > Balance.ripShipDeadlineDays, o.lateActID == nil {
+            let sibling = o.breakID.map { b in data.ripShip.orders.contains { $0.breakID == b && $0.open && $0.lateActID != nil } } ?? false
+            if waited > Balance.ripShipDeadlineDays, o.lateActID == nil, !sibling {
                 let act = recordHiddenAct(.unshippedOrder, weight: 1.0, note: "\(o.buyer)'s \(o.itemName) is past its ship date",
                                           contactID: o.buyerContactID, refund: o.price, sourceID: o.id)
                 if let k = data.ripShip.orders.firstIndex(where: { $0.id == o.id }) { data.ripShip.orders[k].lateActID = act }

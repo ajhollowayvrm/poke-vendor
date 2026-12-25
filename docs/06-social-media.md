@@ -71,6 +71,8 @@ skip. The actions are:
   viewer can buy the card at once.
 - **Rip & Ship.** A viewer buys one whole sealed product, and the
   player opens it on camera (see [Rip & Ship](#rip--ship)).
+- **Run a break.** One sealed product sold as slots. A break has its own
+  stream, with no other sale ([85-breaks.md](85-breaks.md)).
 - **Show a card.** It raises viewer interest.
 - **Talk to chat.** It keeps viewers from leaving.
 
@@ -82,7 +84,9 @@ End. The unused hours go back to the day.
 
 **The summary** shows the peak viewer count, the tips, the auction and
 Buy Now results with the Whatnot fees, the pulls from the rips, and
-the followers gained or lost.
+the followers gained or lost. After a break, it also has a break block:
+slots sold, gross, fees, best and worst slot, skunked slots, followers,
+and the host's kept cards.
 
 This gives social media exactly one meaningful internal trade-off: post for
 free whenever, or commit real time to a stream for a bigger, riskier payoff.
@@ -93,7 +97,8 @@ free whenever, or commit real time to a stream for a bigger, riskier payoff.
 opens it on camera. Every card goes to that viewer. The cards carry the
 order and never become the player's. Rip & Ship is not a group break: no
 order has a second buyer, a spot, a team, or a prize that depends on the
-result. The game has no livestream group breaks.
+result. A break, with many buyers and slots, is its own system
+([85-breaks.md](85-breaks.md)).
 
 - **Setup.** The player marks sealed items for Rip & Ship before the
   stream. A product that is a pack, a box, a case, or any other sealed

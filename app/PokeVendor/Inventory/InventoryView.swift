@@ -106,7 +106,7 @@ enum InventoryFilter: String, CaseIterable, Hashable {
         case .consigned: return self == .consigned
         case .inStore: return self == .inStore
         case .atAuctionHouse: return self == .atAuction
-        case .soldToViewer: return self == .soldToViewer
+        case .soldToViewer, .inBreak: return self == .soldToViewer
         case .openedAtShop: return self == .openedAtShop
         case .inStorage, .shipFromStorage: return self == .inStorage
         case .stockroom: return self == .stockroom

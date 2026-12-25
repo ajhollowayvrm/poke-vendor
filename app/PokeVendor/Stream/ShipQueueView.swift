@@ -7,8 +7,9 @@ struct ShipQueueView: View {
 
     var body: some View {
         let orders = store.ordersToShip.sorted { store.shipByDay($0) < store.shipByDay($1) }
+        let fit = Int((store.hoursLeft * 60 / store.ripShipShipMinutes).rounded(.down))
         ScrollView {
-            VStack(spacing: 12) {
+            LazyVStack(spacing: 12) {
                 rules
                 if let message { Banner(text: message, color: Theme.orange) }
                 if orders.isEmpty {
@@ -16,6 +17,11 @@ struct ShipQueueView: View {
                 }
                 ForEach(orders) { order in card(order) }
                 if orders.count > 1 { shipAll(orders) }
+                // A break gives many orders: ship the ones that fit in the day.
+                if fit > 0, fit < orders.count {
+                    Button("Ship the \(fit) that fit today") { message = store.shipRipShipOrders(orders.prefix(fit).map(\.id)) }
+                        .buttonStyle(.borderedTap)
+                }
             }
             .padding(16)
         }
@@ -62,6 +68,10 @@ struct ShipQueueView: View {
             if bulk > 0 { Text("and \(bulk) bulk cards").font(.caption).foregroundStyle(Theme.muted) }
             if !order.loose.isEmpty {
                 Text("\(order.loose.count) sealed pack\(order.loose.count == 1 ? "" : "s") ship too").font(.caption).foregroundStyle(Theme.muted)
+            }
+            if order.breakID != nil {
+                Text(store.slotOrderSupplies(order.cards).map { "\($0.1) \($0.0.single)" }.joined(separator: " ·\u{00A0}"))
+                    .font(.caption2).foregroundStyle(Theme.muted)
             }
             HStack {
                 Text(store.day > by ? "Late ·\u{00A0}was due day \(by + 1)" : "Ship by day \(by + 1)")

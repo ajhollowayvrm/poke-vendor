@@ -686,6 +686,7 @@ extension GameStore {
             out.append(CalendarEntry(kind: .store, title: "Distributor decision", detail: "Your hobby account application"))
         }
         out += ripShipCalendarEntries(day: day)
+        out += breakCalendarEntries(day: day)
         let offset = day - data.day
         guard offset > 0 else { return out }
         // A plug order lands at the End Day before its day, like the other deliveries (Model/Plug.swift).

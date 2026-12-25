@@ -402,6 +402,10 @@ extension GameStore {
         for p in data.preListings where p.soldDay != nil {
             for (item, count) in shippingSupplies(price: p.price, slab: true, sealed: false) { needs[item, default: [:]][.sold, default: 0] += count }
         }
+        // A break slot order takes its supplies when it ships. Before the rip, the hits of a slot are not known.
+        var slotUses: [(SupplyItem, Int)] = ordersToShip.filter { $0.breakID != nil }.flatMap { slotOrderSupplies($0.cards) }
+        for b in liveBreaks { for _ in 0..<b.soldCount { slotUses += slotOrderSupplies([]) } }
+        for (item, count) in slotUses { needs[item, default: [:]][.sold, default: 0] += count }
         // The card savers of a packed box are in already (`packGradingBox`).
         let packed = Set(data.packedBox?.cardIDs ?? [])
         let unpacked = psaBox.filter { !packed.contains($0.id) }.count

@@ -61,6 +61,11 @@ enum AppRoute: Hashable {
     case pokemonBinder(Int)
     case themeBinder(String)
     case shipQueue
+    case breaks
+    case breakBoard
+    case breakCreate
+    case hostedBreak(UUID)
+    case boardBreak(UUID)
     case callouts
     case auctions
     case storage
@@ -395,6 +400,11 @@ private func destination(_ route: AppRoute) -> some View {
         case .supplies: SuppliesView()
         case .loans: LoansView()
         case .shipQueue: ShipQueueView()
+        case .breaks: BreaksView()
+        case .breakBoard: BreakBoardView()
+        case .breakCreate: BreakCreateView()
+        case .hostedBreak(let id): HostedBreakView(id: id)
+        case .boardBreak(let id): BoardBreakView(id: id)
         case .callouts: CalloutsView()
         case .marketCalls: MarketCallsView()
         case .sponsors: SponsorDirectoryView()

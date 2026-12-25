@@ -186,6 +186,8 @@ struct GameData: Codable {
     var plug = PlugState()
     /// Rip & Ship orders, bans, and strikes (Model/RipShip.swift).
     var ripShip = RipShipState()
+    /// Breaks: the player's, the board, and the joined ones (Model/Breaks.swift).
+    var breaks = BreakState()
     /// The hidden log of shady acts, and the callouts (Model/Callouts.swift).
     var hiddenActs: [HiddenAct] = []
     var callouts = CalloutState()
@@ -421,6 +423,7 @@ extension GameData {
         retail = v(.retail, retail)
         plug = v(.plug, plug)
         ripShip = v(.ripShip, ripShip)
+        breaks = v(.breaks, breaks)
         hiddenActs = v(.hiddenActs, hiddenActs)
         callouts = v(.callouts, callouts)
         auctionLots = v(.auctionLots, auctionLots)
@@ -819,6 +822,16 @@ final class GameStore {
         }
     }
 
+    /// The share of a sealed item that is still the player's: none when it is sold, and the unsold fair share of a product
+    /// in a break, because the money of its sold slots is in already (docs/85-breaks.md).
+    private func ownShare(_ status: ItemStatus?) -> Double {
+        if case .inBreak(let id) = status, let b = hostedBreak(id) {
+            let all = b.slots.reduce(0) { $0 + $1.fair }
+            return all > 0 ? b.slots.reduce(0) { $0 + ($1.sold ? 0 : $1.fair) } / all : 1
+        }
+        return Self.soldToViewer(status) ? 0 : 1
+    }
+
     var marketValue: Double { memoized("marketValue") { computeMarketValue() } }
 
     /// The market value as the player sees it: the quotes. A lot and a bulk box stay on the true price. The model checks
@@ -828,7 +841,7 @@ final class GameStore {
     private func computeMarketValue(seen: Bool = false) -> Double {
         func price(_ item: SealedItem) -> Double { seen ? seenPrice(of: item) : market(of: item) }
         func price(_ card: OwnedCard) -> Double { seen ? card.seen : card.market }
-        return data.sealed.reduce(0) { Self.soldToViewer($1.status) ? $0 : $0 + price($1) }
+        return data.sealed.reduce(0) { $0 + price($1) * ownShare($1.status) }
             + data.raw.reduce(0) { Self.soldToViewer($1.status) ? $0 : $0 + price($1) }
             + data.slabs.reduce(0) { Self.soldToViewer($1.status) ? $0 : $0 + price($1) }
             + data.bulk.reduce(0) { $1.shipOrder != nil ? $0 : $0 + $1.value }
@@ -837,7 +850,7 @@ final class GameStore {
     }
 
     var paid: Double {
-        data.sealed.reduce(0) { Self.soldToViewer($1.status) ? $0 : $0 + $1.paid }
+        data.sealed.reduce(0) { $0 + $1.paid * ownShare($1.status) }
             + data.raw.reduce(0) { Self.soldToViewer($1.status) ? $0 : $0 + ($1.paid ?? 0) }
             + data.slabs.reduce(0) { Self.soldToViewer($1.status) ? $0 : $0 + ($1.paid ?? 0) }
             + data.openedPaid
@@ -2044,6 +2057,7 @@ final class GameStore {
         lines += sellerLevelsEndDay()
         lines += paymentsEndDay()
         lines += streamsEndDay()
+        lines += breaksEndDay()
         lines += ripShipEndDay()
         lines += splitsEndDay()
         lines += distributorEndDay()

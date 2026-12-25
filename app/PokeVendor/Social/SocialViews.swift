@@ -25,6 +25,20 @@ struct SocialHubView: View {
                     .buttonStyle(.borderedTap)
                     .tint(.red)
                     .controlSize(.large)
+                    ZoomLink(to: .breaks) {
+                        ChevronRow(icon: "square.grid.3x3", title: "Run a break",
+                                   detail: !store.breaksOpen ? "Opens at 1,000 followers, with Whatnot."
+                                       : store.liveBreaks.isEmpty ? "Sell the slots of one sealed product"
+                                       : "\(store.liveBreaks.count) open",
+                                   accent: store.liveBreaks.contains { $0.day <= store.day })
+                    }
+                    .buttonStyle(RowPressStyle())
+                    ZoomLink(to: .breakBoard) {
+                        ChevronRow(icon: "list.bullet.rectangle", title: "Break board",
+                                   detail: store.waitingBreaks.isEmpty ? "Buy slots in other sellers' breaks" : "\(store.waitingBreaks.count) with your slots",
+                                   accent: store.breakResults.contains { !$0.seen })
+                    }
+                    .buttonStyle(RowPressStyle())
                     if !store.data.ripShip.orders.isEmpty || store.recentStrikes > 0 {
                         ZoomLink(to: .shipQueue) {
                             Label("Rip & Ship queue ·\u{00A0}\(store.ordersToShip.count) to ship", systemImage: "shippingbox")

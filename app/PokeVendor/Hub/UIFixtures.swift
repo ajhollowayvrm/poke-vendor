@@ -203,6 +203,8 @@ enum UIFixtures {
                 nav.stream = StreamCover(session: session)
             }
         }
+        // `-uibreak create|live|result`: the breaks screens (docs/85-breaks.md).
+        if let j = args.firstIndex(of: "-uibreak"), j + 1 < args.count { breaks(args[j + 1], store: store, nav: nav) }
         if let j = args.firstIndex(of: "-uishow"), j + 1 < args.count { show(args[j + 1], store: store, nav: nav) }
         if let j = args.firstIndex(of: "-uirip"), j + 1 < args.count { rip(args[j + 1], store: store, nav: nav) }
         if let j = args.firstIndex(of: "-uiroute"), j + 1 < args.count { nav.path = route(args[j + 1], store: store) }
@@ -598,6 +600,36 @@ enum UIFixtures {
                 s.testSeat(v)
                 return
             }
+        }
+    }
+
+    static func breaks(_ variant: String, store: GameStore, nav: AppNav) {
+        store.testFollowers(8_000)
+        let box = SetLibrary.catalog.first { $0.kind == "Booster bundle" && $0.packSlugs.allSatisfy { $0 == "prismatic-evolutions" } }
+        switch variant {
+        case "create":
+            if let product = SetLibrary.catalog.first(where: { $0.kind == "Elite Trainer Box" && $0.homeSlug == "prismatic-evolutions" }) {
+                _ = store.addTestProduct(product.id)
+                nav.path = [.social, .breakCreate]
+            }
+        case "live":
+            guard let box, let item = store.addTestProduct(box.id) else { return }
+            guard let made = store.createBreak(itemID: item.id, scheme: .type, prices: [:], day: store.day) else { return }
+            for _ in 0..<3 { store.breakTick(made.id) }
+            if let session = store.startBreakStream(made.id) { nav.stream = StreamCover(session: session) }
+        case "result":
+            store.data.cash = max(store.data.cash, 5_000)
+            store.refreshBreakBoard()
+            guard let posted = store.data.breaks.board.first(where: { $0.scheme == .pack && $0.openSlots >= 6 }) ?? store.data.breaks.board.first else { return }
+            let open = posted.slots.indices.filter { !posted.slots[$0].taken }
+            _ = store.joinBreak(posted.id, slots: Array(open.prefix(posted.scheme == .pack ? 8 : 4)))
+            for _ in 0..<12 where store.breakResults.isEmpty {
+                store.data.day += 1
+                _ = store.breakBoardEndDay()
+            }
+            nav.path = [.social, .breakBoard]
+        default:
+            break
         }
     }
 

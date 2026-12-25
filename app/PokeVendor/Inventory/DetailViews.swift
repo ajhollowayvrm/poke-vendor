@@ -93,6 +93,11 @@ struct StatusBox: View {
                 Text("Sold to a viewer on Rip & Ship. It ships to them.").font(.subheadline)
             case .openedAtShop:
                 Text("Opened at the shop. Rip it to see what is inside.").font(.subheadline)
+            case .inBreak(let breakID):
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("In your break. It stays here until the rip.").font(.subheadline)
+                    ZoomLink(to: .hostedBreak(breakID)) { Text("Open the break") }.buttonStyle(.borderedTap)
+                }
             case .inMysteryPool:
                 VStack(alignment: .leading, spacing: 6) {
                     Text("In a unit of your mystery pack. A buyer of that unit gets it.").font(.subheadline)

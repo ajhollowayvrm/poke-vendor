@@ -729,6 +729,10 @@ A Rip & Ship rip opens a product that one viewer bought (see
 [06-social-media.md](06-social-media.md#rip--ship)). One buyer buys one
 whole product. It is not a group break.
 
+A break rip is different ([85-breaks.md](85-breaks.md#running-it)): it has
+many buyers, and it sorts every card to its slot owner as the card is
+pulled. It has its own screen, with no Palm it and no verdict.
+
 - The cards belong to the buyer. They carry the order and never become
   the player's.
 - A rip that stops early ships the unopened packs.
