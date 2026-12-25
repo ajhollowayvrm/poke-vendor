@@ -347,8 +347,8 @@ about $1,200. A normal episode of 20,000 views pays about $1.20.
   later.
 - **Pack battles** against another creator. A rival creator uses drama
   bait only for callouts.
-- **Group breaks.** The docs exclude them (see
-  [12-acquiring-product.md](12-acquiring-product.md)).
+- **Group breaks** as a short-form format. Breaks are a stream system
+  ([85-breaks.md](85-breaks.md)).
 
 ## Open topics
 

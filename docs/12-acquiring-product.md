@@ -459,10 +459,10 @@ eBay sells collection lots blind. See
 
 A few trusted people pool money to buy a full case together, then
 divide the actual boxes among themselves afterward — informal, no
-livestream, no organizer margin, no random assignment. (Deliberately
-excluding the livestreamed "group break" format some real hobbyists
-run — not a fit for this game.) A box from a split carries the "case
-fresh" tag.
+livestream, no organizer margin, no random assignment. A box from a
+split carries the "case fresh" tag. A case split is not a break: a
+livestream break with sold slots is its own system
+([85-breaks.md](85-breaks.md)).
 
 Rip & Ship (see [06-social-media.md](06-social-media.md#rip--ship)) is not a
 group break. One buyer buys one whole product, and every card goes to
