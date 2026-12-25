@@ -28,7 +28,18 @@ enum SetLibrary {
         return sets
     }()
 
-    static func info(_ slug: String) -> SetInfo? { slug == classicPack ? classicPackInfo : infoBySlug[slug] }
+    static func info(_ slug: String) -> SetInfo? {
+        slug == classicPack ? classicPackInfo : infoBySlug[slug] ?? firstPartnerInfo[slug]
+    }
+
+    /// The First Partner promo packs of 2026, one for each series. Each is a pack, not a set, as the Classic Collection
+    /// pack is. Its cards are the pool of its pack product (docs/sets/first-partner-2026.md).
+    static let firstPartnerPacks = ["first-partner-1", "first-partner-2", "first-partner-3"]
+    private static let firstPartnerInfo: [String: SetInfo] = Dictionary(uniqueKeysWithValues:
+        zip(firstPartnerPacks, ["2026-03-20", "2026-06-19", "2026-08-07"]).enumerated().map { i, pack in
+            (pack.0, SetInfo(slug: pack.0, name: "First Partner Series \(i + 1)", era: "mega-evolution", series: "Mega Evolution",
+                             prints: 0, release: pack.1))
+        })
 
     /// The 3-card Classic Collection pack of the 30th Celebration Ultra-Premium Collections. It is a pack, not a set:
     /// it has no set file and no place in `index`, and its cards are cards of `classicHome` (docs/sets/30th-celebration.md).
@@ -87,6 +98,7 @@ enum SetLibrary {
 
     private static func load(_ slug: String) -> SetData {
         if slug == classicPack { return classicPackData() }
+        if firstPartnerPacks.contains(slug) { return firstPartnerData(slug) }
         var set = SetData.load(slug)
         for i in set.prints.indices {
             set.prints[i].setSlug = slug
@@ -115,6 +127,18 @@ enum SetLibrary {
         return SetData(slug: classicHome, name: classicPackInfo?.name ?? name, packCost: loosePack(classicPack)?.baseMarket,
                        packImage: loosePack(classicPack)?.image, slots: [slot], prints: home.prints, era: home.era,
                        series: home.series, order: [name, name, name], trick: 0, specialPacks: nil, pairs: nil, gem: home.gem)
+    }
+
+    /// Three different cards of the 9 of the series, each with the same chance. No pull odds are published. The cards are
+    /// promos, so they have no set slug: they save in full, and a binder counts them as product promos.
+    private static func firstPartnerData(_ slug: String) -> SetData {
+        let product = loosePack(slug)
+        let prints = (product?.pool ?? []).map(\.print)
+        let name = "First Partner promo"
+        let slot = PackSlot(name: name, count: 3, outcomes: [SlotOutcome(name: name, entry: name, odds: 1, prints: Array(prints.indices))])
+        return SetData(slug: slug, name: firstPartnerInfo[slug]?.name ?? slug, packCost: product?.baseMarket,
+                       packImage: product?.image, slots: [slot], prints: prints, era: "mega-evolution",
+                       series: "Mega Evolution", order: [name, name, name], trick: 0, specialPacks: nil, pairs: nil, gem: nil)
     }
 
     /// The prints of each loaded set by number, name, and variant, for a saved print reference (`CardPrint` decoding).

@@ -641,8 +641,10 @@ extension HubView {
             nav.startRip(items, hitsOnly: args.contains("-hitsonly"))
         }
         if args.contains("-coll") {
+            // `-product <id>` opens the details of another product.
             store.startRun()
-            store.addTestProduct("576482")
+            let id = args.firstIndex(of: "-product").flatMap { i in i + 1 < args.count ? args[i + 1] : nil }
+            store.addTestProduct(id ?? "576482")
             if let item = store.data.sealed.first { nav.path = [.sealed(item.id)] }
         }
         if args.contains("-collrip") {

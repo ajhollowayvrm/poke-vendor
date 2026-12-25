@@ -727,7 +727,8 @@ struct SealedDetailView: View {
                             let counts = Dictionary(grouping: slugs, by: { $0 }).map { ($0.key, $0.value.count) }
                                 .sorted { $0.1 > $1.1 }
                             ForEach(counts, id: \.0) { slug, n in
-                                Text("\(n) \(SetLibrary.set(slug).name) booster pack\(n == 1 ? "" : "s")").font(.subheadline)
+                                let kind = SetLibrary.firstPartnerPacks.contains(slug) ? "promo pack" : "booster pack"
+                                Text("\(n) \(SetLibrary.set(slug).name) \(kind)\(n == 1 ? "" : "s")").font(.subheadline)
                             }
                         }
                         if item.brokenFrom == nil, let product, !product.promos.isEmpty {

@@ -75,13 +75,16 @@ extension ShortSeries {
 enum ProductPromos {
     private static func key(_ name: String, _ num: String, _ variant: String) -> String { "\(name)|\(num)|\(variant)" }
 
-    private static let keys: Set<String> = Set(SetLibrary.catalog.flatMap(\.promos).map { key($0.name, $0.num, $0.variant) })
+    /// The promos of each product, and the cards of each promo pack.
+    private static let cards: [Product.Promo] = SetLibrary.catalog.flatMap { $0.promos + ($0.pool ?? []) }
+
+    private static let keys: Set<String> = Set(cards.map { key($0.name, $0.num, $0.variant) })
 
     /// One promo print for each name, number, and variant, by the Pokémon that it shows.
     private static let byDex: [Int: [CardPrint]] = {
         var seen: Set<String> = []
         var out: [Int: [CardPrint]] = [:]
-        for promo in SetLibrary.catalog.flatMap(\.promos) where seen.insert(key(promo.name, promo.num, promo.variant)).inserted {
+        for promo in cards where seen.insert(key(promo.name, promo.num, promo.variant)).inserted {
             for dex in Pokedex.dex(for: promo.name) { out[dex, default: []].append(promo.print) }
         }
         return out
@@ -95,7 +98,7 @@ enum ProductPromos {
     /// Every promo print of the catalog, one for each name, number, and variant.
     static let all: [CardPrint] = {
         var seen: Set<String> = []
-        return SetLibrary.catalog.flatMap(\.promos).filter { seen.insert(key($0.name, $0.num, $0.variant)).inserted }.map(\.print)
+        return cards.filter { seen.insert(key($0.name, $0.num, $0.variant)).inserted }.map(\.print)
     }()
 
     /// The slot key of a promo in the Pokémon master set.

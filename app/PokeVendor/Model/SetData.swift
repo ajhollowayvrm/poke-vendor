@@ -229,6 +229,8 @@ struct Product: Codable, Hashable, Identifiable {
     let promos: [Promo]
     /// True when the product holds one random promo from the list, for example a Surprise Box.
     let pickOnePromo: Bool
+    /// A First Partner promo pack only: the cards that its pack draws from (docs/sets/first-partner-2026.md).
+    var pool: [Promo]? = nil
     /// Set when each box holds a random part of `promos`, for example a Build & Battle Box.
     var promoDraw: PromoDraw? = nil
     /// The real price from the catalog. `market` is the price today.
@@ -246,7 +248,7 @@ struct Product: Codable, Hashable, Identifiable {
     var mixGuess: Bool? = nil
 
     enum CodingKeys: String, CodingKey {
-        case id, name, kind, packs, mix, promos, pickOnePromo, promoDraw, baseMarket = "market", msrp, image, inPrint, known, pools, mixGuess
+        case id, name, kind, packs, mix, promos, pickOnePromo, promoDraw, baseMarket = "market", msrp, image, inPrint, known, pools, mixGuess, pool
     }
 
     var hasRandomPromos: Bool { pickOnePromo || promoDraw != nil }

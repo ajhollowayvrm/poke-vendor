@@ -25,17 +25,20 @@ TCGplayer group `1938`: 1 products.
 
 TCGplayer group `24584`: 9 products.
 
+Each Collection box holds 3 packs: the special promo pack and 2 booster packs. The promo pack holds 3 cards of
+the 9 of its series ([first-partner-2026.md](first-partner-2026.md)).
+
 | TCGplayer ID | Product | Kind | Packs | Packs from | Pack mix | Mix confidence | Holds | Release | PPT price |
 |---|---|---|---|---|---|---|---|---|---|
-| 694977 | First Partner Collection 2026 Series 1 Booster Pack | Booster pack | 1 | Kind default | — | Unknown | — | — | Yes |
-| 701484 | First Partner Collection 2026 Series 2 Booster Pack | Booster pack | 1 | Kind default | — | Unknown | — | — | Yes |
-| 701485 | First Partner Collection 2026 Series 3 Booster Pack | Booster pack | 1 | Research | 1 unknown set | Partial | — | 2026 Q3 | Yes |
+| 694977 | First Partner Collection 2026 Series 1 Booster Pack | Booster pack | 1 | Research | 1 First Partner Series 1 promo pack | Exact | — | — | Yes |
+| 701484 | First Partner Collection 2026 Series 2 Booster Pack | Booster pack | 1 | Research | 1 First Partner Series 2 promo pack | Exact | — | — | Yes |
+| 701485 | First Partner Collection 2026 Series 3 Booster Pack | Booster pack | 1 | Research | 1 First Partner Series 3 promo pack | Exact | — | 2026 Q3 | Yes |
 | 673439 | First Partner Illustration Collection Case (Series 1) | Case or display | — | — | — | — | Unknown number of collections | 2026 Q1 | Yes |
 | 688716 | First Partner Illustration Collection Case (Series 2) | Case or display | — | — | — | — | Unknown number of collections | — | Yes |
 | 695402 | First Partner Illustration Collection Case (Series 3) | Case or display | — | — | — | — | Unknown number of collections | 2026 Q3 | Yes |
-| 673436 | First Partner Illustration Collection (Series 1) | Collection | 2 | Research | 1 Mega Evolution, 1 Phantasmal Flames | Exact | — | 2026 Q1 | Yes |
-| 688712 | First Partner Illustration Collection (Series 2) | Collection | 2 | Research | 1 Chaos Rising, 1 Perfect Order | Exact | — | 2026 Q2 | Yes |
-| 695400 | First Partner Illustration Collection (Series 3) | Collection | 2 | Research | 1 Chaos Rising, 1 Pitch Black | Exact | — | 2026 Q3 | Yes |
+| 673436 | First Partner Illustration Collection (Series 1) | Collection | 3 | Research | 1 First Partner Series 1 promo pack, 1 Mega Evolution, 1 Phantasmal Flames | Exact | — | 2026 Q1 | Yes |
+| 688712 | First Partner Illustration Collection (Series 2) | Collection | 3 | Research | 1 First Partner Series 2 promo pack, 1 Chaos Rising, 1 Perfect Order | Exact | — | 2026 Q2 | Yes |
+| 695400 | First Partner Illustration Collection (Series 3) | Collection | 3 | Research | 1 First Partner Series 3 promo pack, 1 Chaos Rising, 1 Pitch Black | Exact | — | 2026 Q3 | Yes |
 
 ## First Partner Pack
 

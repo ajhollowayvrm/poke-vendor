@@ -200,6 +200,7 @@
 		619263B3DD18AD333DE933A0 /* SceneContexts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5990BFF7A292880F8B45E2A5 /* SceneContexts.swift */; };
 		61F0CDC4D2D73816839E7D55 /* EventResume.swift in Sources */ = {isa = PBXBuildFile; fileRef = 585A7A8FDDE5569CC01A874D /* EventResume.swift */; };
 		62694D05632DF09020DE18B5 /* ProtectAnimation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CA6FB9272668A5E8AEF5F78 /* ProtectAnimation.swift */; };
+		62CA5E925AF26FDF35D6F722 /* FirstPartnerChecks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0340EF4A4A525DEB816081C9 /* FirstPartnerChecks.swift */; };
 		62D16D4EB8E0A197845C0B6D /* ContactWants.swift in Sources */ = {isa = PBXBuildFile; fileRef = B65A8490FD804DDE767F3C10 /* ContactWants.swift */; };
 		63FF61559D09CC5ED1FE13DD /* Inventory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B3A5E9B134DA765470B7666 /* Inventory.swift */; };
 		6530A7A91713B7B7F2E51FAC /* team-magma-vs-team-aqua.json in Resources */ = {isa = PBXBuildFile; fileRef = A766A195BEFED131D6BFA971 /* team-magma-vs-team-aqua.json */; };
@@ -519,6 +520,7 @@
 /* Begin PBXFileReference section */
 		00A495B059EBDAB98021771B /* CollectionViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionViews.swift; sourceTree = "<group>"; };
 		02AC9FDBC71C417C53B3B07B /* CopyErrors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CopyErrors.swift; sourceTree = "<group>"; };
+		0340EF4A4A525DEB816081C9 /* FirstPartnerChecks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstPartnerChecks.swift; sourceTree = "<group>"; };
 		03CE4676C317A69542AC6859 /* Inbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Inbox.swift; sourceTree = "<group>"; };
 		05ED658C6E7349BE468EC9FE /* base-set.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "base-set.json"; sourceTree = "<group>"; };
 		062B034B3D8890FD6A19F10F /* StoreGrowthViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreGrowthViews.swift; sourceTree = "<group>"; };
@@ -1118,6 +1120,7 @@
 				E325C3036E4BE1CF6DB83D93 /* CloseChecks.swift */,
 				20CBA2026648BF14A4D5EED1 /* CustomerChecks.swift */,
 				06904BBBC1E55B9A03DED01E /* EconomyChecks.swift */,
+				0340EF4A4A525DEB816081C9 /* FirstPartnerChecks.swift */,
 				5B8140DE4BB075F2AEE26907 /* GradingChecks.swift */,
 				E9430544D39BB460B5C088AB /* LoanChecks.swift */,
 				4D2BB9984E5AA9289971672C /* LoopChecks.swift */,
@@ -1977,6 +1980,7 @@
 				77AF57B9078028853E9DB43B /* FavorLedger.swift in Sources */,
 				1D47484D693DD73EE2A1A38F /* FavorsBox.swift in Sources */,
 				774CD4953474CF3CCC7B771B /* FinanceViews.swift in Sources */,
+				62CA5E925AF26FDF35D6F722 /* FirstPartnerChecks.swift in Sources */,
 				9CA22944B6B661508BC9955D /* FleaMarket.swift in Sources */,
 				95BC6AA92A776C8DAF0608FB /* FlipperViews.swift in Sources */,
 				2474D77CBA5F11637FA113BC /* Flippers.swift in Sources */,
