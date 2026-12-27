@@ -1242,7 +1242,7 @@ struct HubMoneyRows: View {
                 let when = next.dueIn.map { $0 == 0 ? "today" : $0 == 1 ? "tomorrow" : "in \($0) days" } ?? "now"
                 row("Next bill ·\u{00A0}\(next.title.lowercased()) \(when)", money(next.amount), color: next.urgent ? Theme.orange : Theme.text)
             }
-            row("Sales today", money(store.data.dayTally.sales), color: Theme.text)
+            row("Sales today", money(store.soldToday), color: Theme.text)
             ZoomLink(to: .wallet) {
                 HStack {
                     Text("All finances").font(.subheadline)

@@ -875,6 +875,8 @@ extension GameStore {
         let fee = ((pack.price * spec.feeRate + spec.feeFixed) * 100).rounded() / 100
         pack.gross += pack.price
         pack.fees += fee
+        // The sale completes now. A held payment can reach the ledger on a later day.
+        noteSale(pack.price)
         if cash {
             addLedger(pack.price, .sale, "\(pack.name) · \(spec.label)", account: .personal, cash: true)
             pack.netIn = (pack.netIn ?? 0) + pack.price

@@ -168,6 +168,7 @@ extension GameStore {
         let revenue = Double(cards) * Balance.bulkBoxPrice
         if cards > 0 {
             bizLedger(revenue, .sale, "Bulk box · \(cards) cards · \(s.name)")
+            noteSale(revenue)
             collectSalesTax(on: revenue, at: s.name)
         }
         return (sold, revenue)

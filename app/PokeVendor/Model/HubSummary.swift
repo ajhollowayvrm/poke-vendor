@@ -8,16 +8,17 @@ struct SavedReport: Codable, Hashable {
     /// The day of the morning that the report opened.
     let day: Int
     let lines: [String]
-    /// The money from sales between the two End Days, as the ledger books it: after fees for an online sale, and a
-    /// vending cash box on the day the player empties it.
+    /// The sum of the sale prices of the day that ended, before fees and shipping (`DayTally`).
     let sales: Double
     /// The change in net worth between the two End Days. Nil for the first End Day of an older save.
     let worthChange: Double?
 }
 
-/// The sales since the last End Day. `addLedger` adds to it. End Day saves it in the report and starts it again.
+/// The sum of the sale prices by the game day on which each sale completed, on every channel: what the buyers paid,
+/// before fees, shipping, and supplies. `noteSale` adds to it. End Day saves the day that ended in the report and drops
+/// it. A sale that completes overnight belongs to the new day, as its ledger line does.
 struct DayTally: Codable, Hashable {
-    var sales = 0.0
+    var byDay: [Int: Double] = [:]
 }
 
 /// The items that are not in hand and not sold: listed, at a grader, on the way, consigned, and in the vending machines.
@@ -120,12 +121,23 @@ extension GameStore {
     /// Everything that the player owes: debt, bills, and taxes. The net worth takes it off.
     var owedTotal: Double { totalDebt + billsOwed + data.taxes.salesTaxOwed + data.taxes.incomeTaxOwed }
 
-    /// Saves the report and the day's numbers, and starts the next day's tally. End Day calls it last.
+    /// The hub's "Sales today".
+    var soldToday: Double { data.dayTally.byDay[data.day] ?? 0 }
+
+    /// Adds a completed sale to today. `addReceipt` calls it, so call it only for a sale that makes no receipt. A service
+    /// fee, a tip, a kept deposit, a pawn forfeit, and the cash part of a trade are not sales.
+    func noteSale(_ price: Double) {
+        let day = data.day
+        data.dayTally.byDay[day, default: 0] += price
+    }
+
+    /// Saves the report and the day's numbers. The sales of the new day stay. End Day calls it last, after the day moved.
     func saveDayReport(lines: [String]) {
         let worth = seenNetWorth
-        data.lastReport = SavedReport(day: data.day, lines: lines, sales: data.dayTally.sales,
+        data.lastReport = SavedReport(day: data.day, lines: lines, sales: data.dayTally.byDay[data.day - 1] ?? 0,
                                       worthChange: data.morningWorth.map { worth - $0 })
-        data.dayTally = DayTally()
+        let today = data.day
+        data.dayTally.byDay = data.dayTally.byDay.filter { $0.key >= today }
         data.morningWorth = worth
         data.worthHistory = Array(((data.worthHistory ?? []) + [worth]).suffix(28))
     }

@@ -65,6 +65,7 @@ extension GameStore {
             if snacks > 0 {
                 let money = Double(snacks) * Balance.snackMargin
                 bizLedger(money, .sale, "Snack bar · \(s.name)")
+                noteSale(money)
                 addTodayRevenue(money)
             }
         }

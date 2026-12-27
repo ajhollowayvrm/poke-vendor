@@ -186,7 +186,7 @@ enum UIFixtures {
         case "keep": break
         default: rich(store)
         }
-        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, deliveryebike, offer, inboxrows, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock, floorrunner, floorrunnerbuy, floorrunnerreport, floorrunnerday, sponsors, sponsorpitch, sponsordeal, episodegiveaway.
+        // `-uistate a,b` adds data states: brokencar, nowages, shiporder, moped, brokenmoped, vehicles, deliveryebike, offer, inboxrows, decision, shift, mixedstock, rental, rival, burnout, shopties, storedstock, backroomstock, floorrunner, floorrunnerbuy, floorrunnerreport, floorrunnerday, sponsors, sponsorpitch, sponsordeal, episodegiveaway, onlinesale.
         if let k = args.firstIndex(of: "-uistate"), k + 1 < args.count { states(args[k + 1].split(separator: ",").map(String.init), store: store) }
         // `-uijob` gives the player a day job. `-uiday <n>` moves the calendar to a weekday (0 = Monday).
         if args.contains("-uijob") { store.data.jobIndex = 0 }
@@ -286,6 +286,11 @@ enum UIFixtures {
                 while store.weekday != MeetKind.tradeInNight.weekday || store.machineRestocksNow.isEmpty { store.data.day += 1 }
                 store.data.meetups = [Meetup(day: store.day, isPickup: true, name: "Elite Trainer Box", price: 45, who: "Sam")]
                 store.rollDailyScene()
+            case "onlinesale":
+                // A day with one TCGplayer sale and no other sale, for "Sales today".
+                _ = store.completeSaleNow(name: "Walking Wake ex", channel: .tcgplayer, price: 1.58, sealed: false,
+                                          insured: false, paid: nil)
+                store.clearReceipts()
             case "supplyneeds":
                 // Both tiers of the Supplies screen: a booked table, cards in the grading box, and the listed stock.
                 store.data.shows.append(CardShow(name: "Test Card Show", venue: "Test Hall", size: .local, startDay: today + 3, booked: true))

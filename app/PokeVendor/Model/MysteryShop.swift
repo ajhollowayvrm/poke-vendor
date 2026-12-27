@@ -174,6 +174,7 @@ extension GameStore {
         let order = data.creator.orders.remove(at: i)
         let price = mysteryBuybackPrice(order)
         addLedger(price, .sale, "Buyback · \(order.name) · \(order.sellerName)")
+        noteSale(price)
         log("Sold a \(order.name.lowercased()) pull back to \(order.sellerName) for \(money(price)).", cash: price)
         saveNow()
     }

@@ -449,6 +449,7 @@
 		D4B03C9F3CF3040E9F84D434 /* StoreShelfViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4DEAB753A974D07CF7F7EBA /* StoreShelfViews.swift */; };
 		D4D03F812AA93D164C7981BD /* prismatic-evolutions.json in Resources */ = {isa = PBXBuildFile; fileRef = B5511559E1A3A95108659987 /* prismatic-evolutions.json */; };
 		D5F850E2FEF77CD194AA9DED /* Cars.swift in Sources */ = {isa = PBXBuildFile; fileRef = F692049281E6707ECA34F165 /* Cars.swift */; };
+		D76002991E1A68A99204BABD /* SalesTodayChecks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C1323FFA51309A1374F602C /* SalesTodayChecks.swift */; };
 		D86A7E84A252B867E55A177C /* Breaks.swift in Sources */ = {isa = PBXBuildFile; fileRef = E020592A5DDC61476A3EF1BA /* Breaks.swift */; };
 		D889A9F9ED8A2AC4D22CCD94 /* vivid-voltage.json in Resources */ = {isa = PBXBuildFile; fileRef = B20617D3991981E63F15727B /* vivid-voltage.json */; };
 		D8D7CB2CD46DBEB683D0A995 /* MarketCalls.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6C509E0E4EA888B43BAA406 /* MarketCalls.swift */; };
@@ -639,6 +640,7 @@
 		3B54A884DC3FCF4D498BA581 /* lost-origin.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "lost-origin.json"; sourceTree = "<group>"; };
 		3BB4565F28F07D5E8A60FE8E /* SponsorViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SponsorViews.swift; sourceTree = "<group>"; };
 		3BE8F9A509ED85647311ACD5 /* Balance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Balance.swift; sourceTree = "<group>"; };
+		3C1323FFA51309A1374F602C /* SalesTodayChecks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SalesTodayChecks.swift; sourceTree = "<group>"; };
 		3C84ED1C19FE6F6A1F3A067E /* sword-shield.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "sword-shield.json"; sourceTree = "<group>"; };
 		3C913785BCCC6A46053CC9E7 /* LateGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LateGame.swift; sourceTree = "<group>"; };
 		3CBB15631162BD3EB2FBA5F2 /* neo-destiny-1st-edition.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "neo-destiny-1st-edition.json"; sourceTree = "<group>"; };
@@ -1165,6 +1167,7 @@
 				13A4EAC465C961D9E3E19036 /* PricingChecks.swift */,
 				C260B3E2FF9D249512648F42 /* RivalChecks.swift */,
 				29BDE8C3A114AC6BF29004D3 /* RuleChecks.swift */,
+				3C1323FFA51309A1374F602C /* SalesTodayChecks.swift */,
 				BEE74285D78416A980A758D9 /* SeasonChecks.swift */,
 				274359EEA60AF18E99524578 /* SpotterChecks.swift */,
 				D962328CF3CFA43C89B9E697 /* StaffChecks.swift */,
@@ -2191,6 +2194,7 @@
 				0CFAD014F3343BA39A16ABE0 /* SaleProblems.swift in Sources */,
 				290A84E7043308C76B2FD6A9 /* SaleReceiptView.swift in Sources */,
 				76C05A5741135E258BF8809F /* Sales.swift in Sources */,
+				D76002991E1A68A99204BABD /* SalesTodayChecks.swift in Sources */,
 				619263B3DD18AD333DE933A0 /* SceneContexts.swift in Sources */,
 				8CCC8757AD4C0822A19C1850 /* SealedSales.swift in Sources */,
 				5055532B80F2FF53015FC958 /* SeasonChecks.swift in Sources */,

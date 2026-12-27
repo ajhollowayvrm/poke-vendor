@@ -38,7 +38,9 @@ extension GameStore {
     /// `offShelf`: the sale went to an outside reseller channel. A hot unit from the distributor that sells so counts
     /// against the shelf share (Model/Distributor.swift). Every other sale counts as a retail sale.
     func addReceipt(name: String, venue: String, price: Double, net: Double, paid: Double?, overstated: Bool = false,
-                    ids: [UUID] = [], markets: [UUID: Double]? = nil, offShelf: Bool = false, paidOnDay: Int? = nil) {
+                    ids: [UUID] = [], markets: [UUID: Double]? = nil, offShelf: Bool = false, paidOnDay: Int? = nil, sold: Double? = nil) {
+        // "Sales today" counts the price. `sold` replaces it when the price here is not what the buyer paid today.
+        noteSale(sold ?? price)
         // The Pokédex records a card before it leaves (Model/Pokedex.swift).
         registerPokedex()
         // The audience of the player follows what the player sells (Model/Influencers.swift).

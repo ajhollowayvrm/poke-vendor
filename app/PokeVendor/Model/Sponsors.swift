@@ -476,6 +476,7 @@ extension GameStore {
         let price = sponsorPackSalePrice(p)
         let name = Sponsor.id(p.sponsorID)?.name ?? "Sponsor"
         addLedger(price, .sale, "\(name) · \(p.pack.name.lowercased())")
+        noteSale(price)
         takeSponsorPack(id, risk: true)
         log("Sold a \(p.pack.name.lowercased()) from \(name).", cash: price)
         save()

@@ -732,7 +732,10 @@ extension GameStore {
         guard amount >= 0.01 else { return }
         bizLedger(-amount, .deposit, "Deposit applied · \(name)")
         bizLedger(amount, .sale, sale ? "\(name) · deposit · \(venue)" : "Deposit kept · \(name)")
-        if sale { asBusiness { collectSalesTax(on: amount, at: venue) } }
+        if sale {
+            noteSale(amount)
+            asBusiness { collectSalesTax(on: amount, at: venue) }
+        }
     }
 
     /// Takes a hold off an item, and gives the deposit back. For an item that comes off the shelf.

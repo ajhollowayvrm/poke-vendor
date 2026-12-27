@@ -412,6 +412,8 @@ extension GameStore {
         let gross = (data.ripShip.grossByDay[today] ?? 0) + slot.price
         data.ripShip.grossByDay[today] = gross
         addLedger(slot.price - fees.total, .sale, "\(name) · Whatnot break · \(slot.label) · \(money(slot.price)) from \(buyer)")
+        // The receipt comes at the end of the break, with `sold: 0`. The slot sells now.
+        noteSale(slot.price)
         notePlatformSale(channel: .whatnot, price: slot.price)
     }
 
@@ -682,7 +684,7 @@ extension GameStore {
         inheritChallenge(from: b.itemID, own.hits.map(\.id) + own.bulk.map(\.id))
         if !results.isEmpty {
             addReceipt(name: "Break · \(b.itemName)", venue: "Whatnot break", price: gross, net: gross - feeTotal,
-                       paid: cents(b.paid - keptCost), ids: [b.itemID])
+                       paid: cents(b.paid - keptCost), ids: [b.itemID], sold: 0)
         }
         let summary = BreakSummary(sold: results.count, total: slots.count, gross: gross, fees: feeTotal,
                                    best: results.max { $0.value < $1.value }, worst: results.min { $0.value < $1.value },

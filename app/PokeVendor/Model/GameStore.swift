@@ -214,7 +214,7 @@ struct GameData: Codable {
     /// The sealed product that the player carries from place to place since they left home (Model/StoreTrips.swift).
     /// Nil: nothing, or at home.
     var carry: CarryState?
-    /// The last morning report, the sales since the last End Day, and the net worth at the last End Day, for the
+    /// The last morning report, the sales of the day, and the net worth at the last End Day, for the
     /// hub's Yesterday line (Model/HubSummary.swift).
     var lastReport: SavedReport?
     var dayTally = DayTally()
@@ -771,7 +771,6 @@ final class GameStore {
             data.cash += amount
         }
         data.ledger.append(entry)
-        if category == .sale, amount > 0 { data.dayTally.sales += amount }
         return entry.id
     }
 
@@ -1728,6 +1727,7 @@ final class GameStore {
         let cash = bulkCash(group)
         data.bulk.removeAll { $0.id == id }
         addLedger(cash, .sale, "\(group.cards.count) bulk cards · bulk broker")
+        noteSale(cash)
         log("Sold \(group.cards.count) bulk cards to the bulk broker for \(money(cash)).", cash: cash)
         save()
     }

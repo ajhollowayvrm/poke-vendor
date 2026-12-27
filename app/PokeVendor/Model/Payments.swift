@@ -220,7 +220,7 @@ extension GameStore {
         if pay.fee > 0 {
             addLedger(-pay.fee, .paymentFees, "\(pay.method == .card ? "Card" : "App") fee · \(item) · \(venue)")
             if let last = receipts.popLast() {
-                addReceipt(name: last.name, venue: last.venue, price: last.price, net: last.net - pay.fee, paid: last.paid)
+                addReceipt(name: last.name, venue: last.venue, price: last.price, net: last.net - pay.fee, paid: last.paid, sold: 0)
             }
         }
         if let day = pay.reversalDay {
