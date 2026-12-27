@@ -500,6 +500,7 @@ extension GameStore {
 
     /// A trade at a vendor table: the player's items go, and the vendor's items come in. Only the cash goes to the
     /// ledger. `cash` is positive when the player pays. A trade is not a sale, so it adds no receipt.
+    /// Each item that comes in costs `price`: the tag that the trade counted it at. It never comes from the quote.
     /// `offShelf`: a trade to a dealer is a sale to a reseller channel. A trade with a walk-in at the player's own counter
     /// is a retail sale, so it passes false (the distributor's back-door check, Model/Distributor.swift).
     func tradeWithVendor(give: [ShowItem], get: [VendorItem], cash: Double, vendor: String, at venue: String, offShelf: Bool = true) {
@@ -514,19 +515,19 @@ extension GameStore {
             let known: Bool? = item.looksOff && item.fake != nil ? true : nil
             switch item.goods {
             case .single(let print, let slug, let condition):
-                var card = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: item.seen ?? item.price, ripID: nil, condition: condition,
+                var card = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: item.price, ripID: nil, condition: condition,
                                      acquiredDay: day)
                 card.fake = item.fake
                 card.fakeKnown = known
                 cards.append(card)
             case .slab(let print, let slug, let grade):
-                var card = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: item.seen ?? item.price, ripID: nil, grade: grade,
+                var card = OwnedCard(print: print, setSlug: slug, acquired: .now, paid: item.price, ripID: nil, grade: grade,
                                      acquiredDay: day)
                 card.fake = item.fake
                 card.fakeKnown = known
                 slabs.append(card)
             case .sealed(let product):
-                var owned = SealedItem(setSlug: product.homeSlug, name: product.name, packs: product.packs, paid: item.seen ?? item.price,
+                var owned = SealedItem(setSlug: product.homeSlug, name: product.name, packs: product.packs, paid: item.price,
                                        acquired: .now, source: "\(vendor), \(venue)", productID: product.id, acquiredDay: day)
                 owned.fake = item.fake
                 owned.fakeKnown = known
@@ -2918,7 +2919,7 @@ final class ShowSession {
             v.line = "That's too much. I can't take that for this."
         } else {
             if buyerCatchesFake(v, item) { return }
-            let got = VendorItem(goods: goods, price: item.market, market: v.goodsMarket, fake: v.goodsFake, looksOff: v.goodsLooksOff)
+            let got = VendorItem(goods: goods, price: v.offer, market: v.goodsMarket, fake: v.goodsFake, looksOff: v.goodsLooksOff)
             store.settleOnlineListing(item.id, name: item.name)
             store.tradeWithVendor(give: [item], get: [got], cash: 0, vendor: v.name, at: venue.name)
             // A fake that the seller did not catch can come out later, as with any trade.
@@ -2928,7 +2929,7 @@ final class ShowSession {
             }
             table.removeAll { $0.id == item.id }
             bring.remove(item.id)
-            recordTrade("\(item.name) → \(got.name)", value: TradeValue(gave: item.basis, got: got.seen ?? v.goodsMarket, cash: 0))
+            recordTrade("\(item.name) → \(got.name)", value: TradeValue(gave: item.basis, got: got.price, cash: 0))
             store.recordDeal(v.contactID, what: "Traded \(item.name) for \(got.name)", price: item.market, market: v.goodsMarket,
                              slug: goodsSlug(goods), scored: true)
             score(.buy, price: item.market, market: v.goodsMarket, pushed: false, v)
@@ -2993,7 +2994,7 @@ final class ShowSession {
             bring.subtract(itemIDs)
             let gave = items.map(\.name).joined(separator: " + ") + (cash > 0 ? " + \(money(cash))" : "")
             recordTrade("\(gave) → \(got.name)",
-                        value: TradeValue(gave: items.reduce(0) { $0 + $1.basis }, got: got.seen ?? v.goodsMarket, cash: -cash,
+                        value: TradeValue(gave: items.reduce(0) { $0 + $1.basis }, got: got.price, cash: -cash,
                                           cashInBought: cash))
             // The cash part counts in the shift's spending.
             if cash > 0 { bought.append((name: "\(got.name) (trade)", price: cash)) }
@@ -3599,7 +3600,7 @@ final class ShowSession {
         bring.subtract(give)
         let extra = quote.cash > 0 ? " + \(money(quote.cash))" : quote.cash < 0 ? ", they added \(money(-quote.cash))" : ""
         recordTrade("\(mine.map(\.name).joined(separator: " + ")) → \(theirs.map(\.name).joined(separator: " + "))\(extra)",
-                    value: TradeValue(gave: mine.reduce(0) { $0 + $1.basis }, got: theirs.reduce(0) { $0 + ($1.seen ?? $1.price) },
+                    value: TradeValue(gave: mine.reduce(0) { $0 + $1.basis }, got: theirs.reduce(0) { $0 + $1.price },
                                       cash: -quote.cash))
         let best = theirs.max { ($0.market ?? $0.price) < ($1.market ?? $1.price) }
         store.recordDeal(vendor.contactID, what: "Traded with \(vendor.name)",

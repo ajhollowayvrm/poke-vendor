@@ -588,13 +588,15 @@ extension ShowSession {
                 return
             }
         }
-        let got = VendorItem(goods: goods, price: e.market, market: e.market, fake: e.fake, looksOff: e.looksOff)
+        var got = VendorItem(goods: goods, price: e.market, market: e.market, fake: e.fake, looksOff: e.looksOff)
+        // A trade-up has no tag. The item costs the quote that the player sees.
+        got.price = got.seen ?? e.market
         let ids = Set(e.wants.map(\.id))
         for item in e.wants { store.settleOnlineListing(item.id, name: item.name) }
         store.tradeWithVendor(give: e.wants, get: [got], cash: -cash, vendor: v.name, at: venue.name)
         removeFromTable(ids)
         recordTrade("\(e.wants.map(\.name).joined(separator: " + ")) → \(got.name)\(cash > 0 ? " + \(money(cash))" : "")",
-                    value: TradeValue(gave: e.wants.reduce(0) { $0 + $1.basis }, got: got.seen ?? e.market, cash: cash))
+                    value: TradeValue(gave: e.wants.reduce(0) { $0 + $1.basis }, got: got.price, cash: cash))
         store.recordDeal(v.contactID, what: "Traded up for \(got.name)", price: e.market, market: e.market, slug: e.slug, scored: true)
         note = "You traded for the \(got.name)\(cash > 0 ? ", and they added \(money(cash))" : "")."
         maybePromote(v, points: 10)
@@ -633,7 +635,7 @@ extension ShowSession {
         if rest < 0 { store.addStoreCredit(-rest) }
         removeFromTable([item.id])
         recordTrade("\(item.name) → \(e.cards.count) cards at \(Int(rate * 100))%",
-                    value: TradeValue(gave: item.basis, got: get.reduce(0) { $0 + ($1.seen ?? $1.price) }, cash: rest))
+                    value: TradeValue(gave: item.basis, got: get.reduce(0) { $0 + $1.price }, cash: rest))
         store.recordDeal(v.contactID, what: "Took a trade-in for \(item.name)", price: price, market: item.market, slug: item.setSlug, scored: true)
         store.nudgeLoyalty(rate >= 0.7 ? 2 : 1)
         note = rest > 0 ? "\(v.name) traded in \(e.cards.count) cards for \(money(credit)) and paid \(money(rest)) for the \(item.name)."

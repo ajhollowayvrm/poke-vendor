@@ -866,9 +866,9 @@ extension ShowSession {
         for item in items where buyerCatchesFake(v, item) { return }
         for item in items { store.settleOnlineListing(item.id, name: item.name) }
         let cost = items.reduce(0) { $0 + $1.market } + cash
-        // The cards cost what the trade gain counts for them (the quote of the collection), so the gain and the later sales
-        // add up to the true profit (docs/71-financial-audit.md, B4).
-        let got = picked.map { p in lot.pieces.filter { p.contains($0.id) }.reduce(0) { $0 + $1.seen } } ?? lot.seenDealValue
+        // The cards cost what the player paid for them: the asking price, or less when the seller took less. The trade
+        // gain counts the same number, so the gain and the later sales add up to the true profit (docs/71, B4).
+        let got = min(value, collectionAsk(v, picked))
         store.receiveCollection(lot, pieces: picked, price: got, payment: .trade(items), from: v.name, at: venue.name)
         if cash > 0 {
             store.addLedger(-cash, .singles, "Cash added for a collection · \(v.name)")
