@@ -150,38 +150,11 @@ struct RemoteCardImage: View {
 struct CardBack: View {
     var body: some View {
         GeometryReader { geo in
-            let w = geo.size.width
-            ZStack {
-                RoundedRectangle(cornerRadius: w * 0.05)
-                    .fill(Color(red: 0.16, green: 0.33, blue: 0.66))
-                RoundedRectangle(cornerRadius: w * 0.035)
-                    .fill(RadialGradient(colors: [Color(red: 0.36, green: 0.62, blue: 0.95),
-                                                  Color(red: 0.05, green: 0.16, blue: 0.40)],
-                                         center: .center, startRadius: 0, endRadius: w * 0.8))
-                    .padding(w * 0.055)
-                PokeBall()
-                    .frame(width: w * 0.36, height: w * 0.36)
-            }
-        }
-    }
-}
-
-struct PokeBall: View {
-    var body: some View {
-        GeometryReader { geo in
-            let d = geo.size.width
-            ZStack {
-                Circle().fill(.white)
-                Rectangle()
-                    .fill(Color(red: 0.86, green: 0.15, blue: 0.15))
-                    .frame(height: d / 2)
-                    .frame(maxHeight: .infinity, alignment: .top)
-                    .clipShape(Circle())
-                Rectangle().fill(.black).frame(height: d * 0.08)
-                Circle().fill(.white).frame(width: d * 0.32)
-                Circle().stroke(.black, lineWidth: d * 0.06).frame(width: d * 0.32)
-                Circle().stroke(.black, lineWidth: d * 0.05)
-            }
+            Image("CardBack")
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+                .frame(width: geo.size.width, height: geo.size.height)
+                .clipShape(RoundedRectangle(cornerRadius: geo.size.width * 0.05))
         }
     }
 }
