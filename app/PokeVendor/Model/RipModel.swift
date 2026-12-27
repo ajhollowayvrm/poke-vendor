@@ -111,8 +111,6 @@ final class RipModel {
     var recording: [SeriesFormat] = []
     /// The master set challenge that the rip is filmed for.
     var challengeID: UUID?
-    /// The cards of this rip that went into a binder, and the review of them (Model/PokemonBinders.swift).
-    var masterFill: BinderFill?
     /// A tap in Fast or Sift pauses. The player changes the mode or continues.
     var paused = false
     /// The card that the stop rule stopped on, so the rip does not stop on it twice.
@@ -574,14 +572,16 @@ final class RipModel {
     private(set) var masterHits: [UUID: String] = [:]
     /// How many cards got a mark for each print of a set.
     @ObservationIgnored private var masterClaimed: [String: Int] = [:]
-    /// The "Add N" fills that the player ran in the summary.
+    /// The fills of this rip, in the order they ran: the "Add N" fills and the challenge fill.
     var appliedFills: [BinderFill] = []
+    /// The fills that the binder review showed already. A later summary shows their cards in the pockets, with no flight.
+    @ObservationIgnored var playedFills: Set<UUID> = []
 
     func runMasterFill() {
         guard !masterFillDone, !hasNextPack, recording.contains(.masterSet), let id = challengeID, let store,
               let s = store.series(id: id) else { return }
         masterFillDone = true
-        masterFill = store.fillFromRip(ripID: ripID, challenge: s)
+        if let fill = store.fillFromRip(ripID: ripID, challenge: s) { appliedFills.append(fill) }
     }
 
     /// Wheel mode: what the series had before the first pack of the rip.
@@ -775,7 +775,7 @@ extension RipModel {
     var masterHitList: [RipMasterHit] {
         guard let store, shipOrderID == nil else { return [] }
         var out: [(String, String, String)] = []
-        for fill in (masterFill.map { [$0] } ?? []) + appliedFills {
+        for fill in appliedFills {
             out += fill.added.map { ($0.identity, $0.name, fill.name) }
         }
         for plan in store.masterFillPlans(ripID: ripID) {

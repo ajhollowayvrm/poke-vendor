@@ -62,7 +62,7 @@ struct HuntListView: View {
         .navigationTitle(ref == nil ? "Hunt list" : "Missing")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $fill) { done in
-            ScrollView { MasterFillReview(fill: done).padding(16) }
+            ScrollView { MasterFillReview(fills: [done]).padding(16) }
                 .background(Theme.background.ignoresSafeArea())
                 .presentationDetents([.medium, .large])
         }
@@ -148,7 +148,7 @@ struct CardFillButton: View {
 
     var body: some View {
         if let fill {
-            MasterFillReview(fill: fill)
+            MasterFillReview(fills: [fill])
         } else if let slot = store.fillOffer(id) {
             VStack(spacing: 6) {
                 MasterHitBadge(slot: slot).frame(maxWidth: .infinity, alignment: .leading)
@@ -190,7 +190,10 @@ private struct BinderOfferModifier: ViewModifier {
             Text(offers.isEmpty ? "In the binder" : "Master set hit").font(.title3.bold())
             ScrollView {
                 VStack(spacing: 12) {
-                    ForEach(fills) { MasterFillReview(fill: $0) }
+                    // One binder for each master set, however many cards went in.
+                    ForEach(fills.map(\.ref).reduce(into: [BinderRef]()) { if !$0.contains($1) { $0.append($1) } }, id: \.self) { ref in
+                        MasterFillReview(fills: fills.filter { $0.ref == ref })
+                    }
                     ForEach(offers, id: \.card.id) { offer in
                         HStack(alignment: .top, spacing: 10) {
                             RemoteCardImage(url: offer.card.print.image.flatMap(URL.init(string:)), name: "")

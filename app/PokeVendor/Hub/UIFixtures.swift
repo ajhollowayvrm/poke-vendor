@@ -865,8 +865,8 @@ extension UIFixtures {
             // A fill of six TAG TEAM GX cards into the theme binder, for the review.
             let cards = BinderTheme.tagTeam.slots.dropFirst(12).prefix(6).map { FilledCard(id: UUID(), name: $0.print.name, image: $0.print.image, detail: "\($0.print.rarityCode) · \($0.print.num)") }
             ScrollView {
-                MasterFillReview(fill: BinderFill(ref: .theme("TAG TEAM GX"), name: "TAG TEAM GX master set", added: cards, haveBefore: 9,
-                                                  haveAfter: 15, total: BinderTheme.tagTeam.slotCount, completed: false))
+                MasterFillReview(fills: [BinderFill(ref: .theme("TAG TEAM GX"), name: "TAG TEAM GX master set", added: cards, haveBefore: 9,
+                                                  haveAfter: 15, total: BinderTheme.tagTeam.slotCount, completed: false)])
                     .padding(16)
             }
             .background(Theme.background.ignoresSafeArea())
@@ -877,8 +877,8 @@ extension UIFixtures {
             // A fill of six cards into the Prismatic Evolutions binder, for the review and its animation.
             let cards = prints(6, over: 2).map { FilledCard(id: UUID(), name: $0.name, image: $0.image, detail: "\($0.rarityCode) · \($0.num)") }
             ScrollView {
-                MasterFillReview(fill: BinderFill(ref: .set("prismatic-evolutions"), name: "Prismatic Evolutions", added: cards, haveBefore: 40,
-                                                  haveAfter: 46, total: MasterSet.slots("prismatic-evolutions").count, completed: false))
+                MasterFillReview(fills: [BinderFill(ref: .set("prismatic-evolutions"), name: "Prismatic Evolutions", added: cards, haveBefore: 40,
+                                                  haveAfter: 46, total: MasterSet.slots("prismatic-evolutions").count, completed: false)])
                     .padding(16)
             }
             .background(Theme.background.ignoresSafeArea())
