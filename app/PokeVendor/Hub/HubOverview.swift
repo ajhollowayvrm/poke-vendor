@@ -133,6 +133,8 @@ struct QuickTiles: View {
                 tile("Goals", "flag.checkered", to: .goals)
             }
             tile("Activity", "list.bullet.rectangle", to: .activity)
+            // After the shift, the work row leaves Today, so the job screen opens from here.
+            if store.workRowResolved, store.job != nil || !hasStore { tile("Job", "briefcase", to: .job) }
         }
     }
 

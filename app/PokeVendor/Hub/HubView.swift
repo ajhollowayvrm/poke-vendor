@@ -70,6 +70,9 @@ struct HubView: View {
                 } else {
                 VStack(spacing: 12) {
                     dayHeader
+                        // A new run and an older save have no scene yet.
+                        .onAppear { if store.data.dailyScenes.seen.isEmpty { store.rollDailyScene() } }
+                        .sheet(isPresented: $sceneOpen) { DailySceneSheet() }
                     DayPurposeLine()
                     YesterdayLine()
                     LocationLine()
@@ -105,6 +108,9 @@ struct HubView: View {
             .appDestinations()
         }
         .protectShows()
+        // An event whose time passed leaves Today, and Activity keeps the record (Model/TodayList.swift).
+        .onChange(of: store.data.hour, initial: true) { store.recordMissedToday() }
+        .onChange(of: visitOpen) { store.recordMissedToday() }
         // A visit that ends away from home opens Go, so the player picks the next place (Hub/GoView.swift).
         .onChange(of: visitOpen) { _, open in
             guard !open, store.location != .home, store.data.hour < Balance.lateNightLimit - 0.25, store.data.gameOver == nil,
@@ -594,7 +600,7 @@ struct HubView: View {
 
     /// Sales and restocks today (docs/17-calendar-and-events.md, Posted entries; docs/12, Camp a store drop).
     @ViewBuilder private var eventRows: some View {
-        ForEach(store.meetupsToday) { m in
+        ForEach(store.openMeetupsToday) { m in
             let fits = store.slot(for: Balance.facebookPickupHours, at: .meetup(m.id)) != nil
             Button { meetupMessage = store.doMeetup(m.id) } label: {
                 ChevronRow(icon: m.isPickup ? "shippingbox" : "figure.wave",
@@ -608,7 +614,7 @@ struct HubView: View {
         if let meetupMessage {
             Text(meetupMessage).font(.caption).foregroundStyle(Theme.cyan)
         }
-        ForEach(store.salesToday) { sale in
+        ForEach(store.openSalesToday) { sale in
             let block = store.saleBlock(sale)
             ZoomButton(action: {
                 if let session = store.startSale(sale) { nav.encounter = EncounterSession(session: session) }
@@ -620,7 +626,7 @@ struct HubView: View {
             .buttonStyle(RowPressStyle())
             .disabled(block != nil)
         }
-        ForEach(store.restocksNow) { restock in
+        ForEach(store.openRestocksNow) { restock in
             let block = store.campBlock(restock.store)
             Button {
                 if let result = store.camp(restock.store) { haul = result }
@@ -632,7 +638,7 @@ struct HubView: View {
             .buttonStyle(RowPressStyle())
             .disabled(block != nil)
         }
-        ForEach(store.machineRestocksNow) { restock in
+        ForEach(store.openMachineRestocksNow) { restock in
             let block = store.machineCampBlock(restock)
             Button {
                 if let result = store.campMachine(restock) { haul = result }
@@ -661,16 +667,16 @@ struct HubView: View {
 
     /// True when the Today box has no row for today after the job: no event, no tonight row, and no calendar entry.
     private func nothingToday(tonight: Tonight, info: [CalendarEntry]) -> Bool {
-        !store.fleaToday && !store.isFleaDay(store.day + 1) && store.salesToday.isEmpty && store.restocksNow.isEmpty && store.machineRestocksNow.isEmpty && store.meetsToday.isEmpty
-            && store.showToday == nil && store.meetupsToday.isEmpty && store.data.retail.drawingWins.isEmpty
-            && !store.alertedStores.contains(where: { store.vendorSlot($0).weekday == store.weekday })
+        !store.fleaRowOpen && !store.isFleaDay(store.day + 1) && store.openSalesToday.isEmpty && store.openRestocksNow.isEmpty
+            && store.openMachineRestocksNow.isEmpty && store.openMeetsToday.isEmpty && store.openShowToday == nil
+            && store.openMeetupsToday.isEmpty && store.data.retail.drawingWins.isEmpty && store.openVendorStores.isEmpty
             && tonight.isEmpty && info.isEmpty
     }
 
     /// Vendor stock days from the restock alerts (Model/RetailOnline.swift). A tap opens the store run, like a sale row
     /// opens its sale.
     @ViewBuilder private var vendorRows: some View {
-        ForEach(store.alertedStores.filter { store.vendorSlot($0).weekday == store.weekday }, id: \.self) { shop in
+        ForEach(store.openVendorStores, id: \.self) { shop in
             ZoomLink(to: .buyLocal) {
                 ChevronRow(icon: "cart.badge.clock", title: "\(shop.rawValue) vendor stock",
                            detail: "About \(GameStore.clock(store.vendorSlot(shop).hour)) ·\u{00A0}from your alert ·\u{00A0}go to the store", accent: true)
@@ -737,16 +743,6 @@ struct HubView: View {
         }
     }
 
-    /// Today's calendar entries that have no row above: store events, payday, rent, auctions, time off, and the rest.
-    /// The rows above cover the job, shows, meets, sales, restocks, meetups, the store's hours, and streams (an alert).
-    private var calendarInfo: [CalendarEntry] {
-        let shopName = store.cardStore?.name
-        let covered: Set<CalendarEntry.Kind> = [.work, .show, .meet, .league, .sale, .restock, .meetup, .stream]
-        return store.calendarEntries(day: store.day).filter { e in
-            !covered.contains(e.kind) && !(e.kind == .store && e.title == shopName) && !(e.kind == .timeOff && store.job != nil)
-        }
-    }
-
     @ViewBuilder private func calendarInfoRows(_ info: [CalendarEntry]) -> some View {
         // By position: an entry gets a new ID each time the calendar builds it, and a new ID rebuilds its view.
         ForEach(Array(info.enumerated()), id: \.offset) { _, e in
@@ -760,9 +756,9 @@ struct HubView: View {
     private var nextEventText: String {
         if let sale = store.visibleSales.first(where: { $0.startDay > store.day }) {
             let days = sale.startDay - store.day
-            return "Nothing today. Next: \(sale.name), \(days == 1 ? "tomorrow" : "in \(days) days")."
+            return "Nothing left today. Next: \(sale.name), \(days == 1 ? "tomorrow" : "in \(days) days")."
         }
-        return "Nothing today. The calendar has the week."
+        return "Nothing left today. The calendar has the week."
     }
 
     /// The tile amounts now. `tileSnapshot` keeps a copy of them through End Day.
@@ -853,7 +849,7 @@ struct HubView: View {
             .buttonStyle(RowPressStyle())
             Divider().overlay(Theme.line)
         }
-        if store.job != nil || store.cardStore == nil {
+        if store.job != nil || store.cardStore == nil, !store.workRowResolved {
             ZoomLink(to: .job) {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
@@ -886,25 +882,28 @@ struct HubView: View {
         }
     }
 
-    /// What each new day brings, near the top of the hub (docs/74-market-calls.md, docs/75-daily-scenes.md).
-    private var newToday: some View {
-        DetailBox(title: "New today") {
-            if let scene = store.dailyScene {
-                Button {
-                    Haptics.press()
-                    sceneOpen = true
-                } label: {
-                    ChevronRow(icon: scene.kind.icon, title: scene.kind.title, detail: scene.result ?? "\(scene.who) ·\u{00A0}what do you do?", accent: scene.answered == nil)
+    /// What each new day brings, near the top of the hub (docs/74-market-calls.md, docs/75-daily-scenes.md). An item
+    /// leaves when it is finished. With none left, the box does not show.
+    @ViewBuilder private var newToday: some View {
+        // An answered scene showed its result in the sheet, so its row is finished.
+        let scene = store.dailyScene.flatMap { $0.answered == nil ? $0 : nil }
+        let talk = !store.callsToAnswer.isEmpty || (store.morningTalk != nil && !store.calledMorningTalk)
+        if scene != nil || talk {
+            DetailBox(title: "New today") {
+                if let scene {
+                    Button {
+                        Haptics.press()
+                        sceneOpen = true
+                    } label: {
+                        ChevronRow(icon: scene.kind.icon, title: scene.kind.title, detail: "\(scene.who) ·\u{00A0}what do you do?", accent: true)
+                    }
+                    .buttonStyle(RowPressStyle())
+                    .accessibilityIdentifier("dailyScene")
+                    if talk { Divider().overlay(Theme.line) }
                 }
-                .buttonStyle(RowPressStyle())
-                .accessibilityIdentifier("dailyScene")
-                Divider().overlay(Theme.line)
+                if talk { morningTalkRow }
             }
-            morningTalkRow
         }
-        .sheet(isPresented: $sceneOpen) { DailySceneSheet() }
-        // A new run and an older save have no scene yet.
-        .onAppear { if store.data.dailyScenes.seen.isEmpty { store.rollDailyScene() } }
     }
 
     /// The topic of the day, or the finished calls that wait for a post (Model/MarketCalls.swift).
@@ -915,10 +914,10 @@ struct HubView: View {
                            detail: call.result == .hit ? "Post a victory lap" : "Own the miss", accent: true)
             }
             .buttonStyle(RowPressStyle())
-        } else if let talk = store.morningTalk {
+        } else if let talk = store.morningTalk, !store.calledMorningTalk {
             ZoomLink(to: .marketCalls) {
                 ChevronRow(icon: "chart.line.uptrend.xyaxis", title: "Morning talk: \(talk.name)",
-                           detail: store.calledMorningTalk ? "You made your call" : "Up or down? Make your call", accent: !store.calledMorningTalk)
+                           detail: "Up or down? Make your call", accent: true)
             }
             .buttonStyle(RowPressStyle())
         }
@@ -962,7 +961,7 @@ struct HubView: View {
                 }
                 .buttonStyle(RowPressStyle())
             }
-            if let show = store.showToday {
+            if let show = store.openShowToday {
                 ZoomButton(action: {
                     // The show the player stepped out of opens again (Model/EventResume.swift).
                     if let event = store.activeEvent, event.show?.id == show.id {
@@ -982,7 +981,7 @@ struct HubView: View {
                 }
                 .buttonStyle(RowPressStyle())
             }
-            if let shop = store.cardStore, store.storeOpenToday {
+            if let shop = store.cardStore, store.storeOpenToday, !store.counterResolved {
                 let block = store.counterBlock
                 ZoomButton(action: {
                     if let waiting = store.waitingCounter { nav.encounter = EncounterSession(session: waiting) }
@@ -1010,7 +1009,7 @@ struct HubView: View {
                     }
                 }
             }
-            ForEach(store.meetsToday, id: \.self) { kind in
+            ForEach(store.openMeetsToday, id: \.self) { kind in
                 let block = store.meetBlock(kind)
                 Button {
                     if kind == .cardAuction { if store.startLiveAuction() { nav.auction = AuctionCover() } } else { meetChoice = kind }
@@ -1027,7 +1026,7 @@ struct HubView: View {
             eventRows
             vendorRows
             let tonight = tonight
-            let info = calendarInfo
+            let info = store.openCalendarInfo
             tonightRows(tonight)
             calendarInfoRows(info)
             if nothingToday(tonight: tonight, info: info) {
@@ -1054,7 +1053,7 @@ struct HubView: View {
 
     /// The flea market on a weekend morning, and the table for tomorrow on Friday and Saturday (Model/FleaMarket.swift).
     @ViewBuilder private var fleaRows: some View {
-        if store.fleaToday {
+        if store.fleaRowOpen {
             let table = store.fleaBlock(table: true)
             let walk = store.fleaBlock(table: false)
             Button { fleaChoice = true } label: {

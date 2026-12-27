@@ -59,6 +59,8 @@ struct RetailState: Codable, Hashable {
     var batchBought: [String: BatchBuy] = [:]
     var rivalTaken: [String: BatchBuy] = [:]
     /// The vendor weekday that the player saw at each chain (D-17, A-S1).
+    /// The last day of a visit that came after the vendor, by chain. The Home screen reads it (Model/TodayList.swift).
+    var vendorSeenDay: [String: Int] = [:]
     var seenSlot: [String: Int] = [:]
     /// Sealed items bought at a rival's show table, by item ID (`uuidString`), with the rival's ID (C-I3).
     var rivalBuys: [String: UUID] = [:]
@@ -116,6 +118,7 @@ extension RetailState {
         batchBought = v(.batchBought, batchBought)
         rivalTaken = v(.rivalTaken, rivalTaken)
         seenSlot = v(.seenSlot, seenSlot)
+        vendorSeenDay = v(.vendorSeenDay, vendorSeenDay)
         rivalBuys = v(.rivalBuys, rivalBuys)
         clubUntil = v(.clubUntil, clubUntil)
         clubHotDay = v(.clubHotDay, clubHotDay)
@@ -524,7 +527,10 @@ extension GameStore {
         retail.visitHotBought[key] = 0
         let prefix = key + "|"
         retail.visitProductBought = retail.visitProductBought.filter { !$0.key.hasPrefix(prefix) }
-        if today % 7 == slot.weekday, hour >= slot.hour { retail.seenSlot[key] = slot.weekday }
+        if today % 7 == slot.weekday, hour >= slot.hour {
+            retail.seenSlot[key] = slot.weekday
+            retail.vendorSeenDay[key] = today
+        }
         data.retail = retail
         if lines { writeVisitLines(store, hour: hour) }
     }

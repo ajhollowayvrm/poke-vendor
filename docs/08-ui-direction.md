@@ -87,6 +87,12 @@ From the top:
    calendar. Messages, Go Live, and a plain store run are not here:
    messages has a tile, Go Live is on the Social screen, and a store
    run starts from Buy, Local.
+   The box holds only what is left to do (`Model/TodayList.swift`).
+   A row leaves when its event is done or its time has passed: the
+   work row leaves at 5 PM, and then a Job tile opens the job screen.
+   The counter stays while the owner's shift waits. Activity gets a
+   "Missed:" line for an event that passed. **New today** drops an
+   answered scene and a made call, and does not show when it is empty.
 6. **In progress.** Chips for the items that are not in hand and not
    sold: listed, at grading, on the way, consigned, and in vending,
    each with a count and the market value. A chip opens Inventory with

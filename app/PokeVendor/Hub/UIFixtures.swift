@@ -193,6 +193,8 @@ enum UIFixtures {
         if let d = args.firstIndex(of: "-uiday"), d + 1 < args.count, let want = Int(args[d + 1]) {
             while store.weekday != want { store.data.day += 1 }
         }
+        // `-uihour <h>` sets the clock, for example 18 for the evening.
+        if let h = args.firstIndex(of: "-uihour"), h + 1 < args.count, let hour = Double(args[h + 1]) { store.data.hour = hour }
         if args.contains("-uistream") {
             // `-uistream ship`: a viewer bought the sealed case on Rip & Ship, so the buyer case sheet can open.
             let ship = args.contains("ship")
@@ -278,6 +280,12 @@ enum UIFixtures {
         let today = store.day
         for name in names {
             switch name {
+            case "eventsday":
+                // A work Monday with trade-in night, a card machine restock, and a paid pickup, for the Today list.
+                store.data.jobIndex = 0
+                while store.weekday != MeetKind.tradeInNight.weekday || store.machineRestocksNow.isEmpty { store.data.day += 1 }
+                store.data.meetups = [Meetup(day: store.day, isPickup: true, name: "Elite Trainer Box", price: 45, who: "Sam")]
+                store.rollDailyScene()
             case "supplyneeds":
                 // Both tiers of the Supplies screen: a booked table, cards in the grading box, and the listed stock.
                 store.data.shows.append(CardShow(name: "Test Card Show", venue: "Test Hall", size: .local, startDay: today + 3, booked: true))
