@@ -56,60 +56,44 @@ struct MasterFillReview: View {
 
     // MARK: The binder
 
-    private static let edge: CGFloat = 8
-    private static let gap: CGFloat = 5
-    private static let spine: CGFloat = 18
-
-    private var cardWidth: CGFloat { max(20, (width - 2 * Self.edge - 2 * Self.gap - Self.spine) / 4) }
-    private var cardHeight: CGFloat { cardWidth * 88 / 63 }
-    private var height: CGFloat { 2 * cardHeight + Self.gap + 2 * Self.edge }
-    private var pageWidth: CGFloat { (width - Self.spine) / 2 }
-
-    /// The middle of a pocket. Pockets 0 to 3 are on the left page.
-    private func center(_ slot: Int) -> CGPoint {
-        let column = (slot % 2) + (slot / 4) * 2
-        let x = Self.edge + cardWidth / 2 + CGFloat(column) * (cardWidth + Self.gap)
-            + (column >= 2 ? Self.spine - Self.gap : 0)
-        let y = Self.edge + cardHeight / 2 + CGFloat((slot % 4) / 2) * (cardHeight + Self.gap)
-        return CGPoint(x: x, y: y)
-    }
+    private var layout: BinderLayout { BinderLayout(width: width, rows: 2) }
 
     private var binder: some View {
         let first = page * Self.perSpread
         return ZStack {
-            HStack(spacing: Self.spine) {
-                leaf
-                leaf
+            HStack(spacing: BinderLayout.spine) {
+                BinderLeaf()
+                BinderLeaf()
             }
-            rings
+            BinderRings()
             ForEach(0..<Self.perSpread, id: \.self) { slot in
                 RoundedRectangle(cornerRadius: 4)
                     .strokeBorder(Theme.muted.opacity(0.25), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
-                    .frame(width: cardWidth, height: cardHeight)
-                    .position(center(slot))
+                    .frame(width: layout.cardWidth, height: layout.cardHeight)
+                    .position(layout.center(slot))
             }
             // While a page turns, the right cards are on that page.
             ForEach(Array(cards.enumerated().dropFirst(first).prefix(turn == nil ? Self.perSpread : 4)), id: \.element.id) { i, card in
                 let slot = i - first
                 BinderPocket(card: card, isIn: i < count, isNew: i >= alreadyPlaced || placed != nil,
-                             size: CGSize(width: cardWidth, height: cardHeight),
+                             size: CGSize(width: layout.cardWidth, height: layout.cardHeight),
                              // Each card starts big, above the spine, as if from the hand.
-                             from: CGSize(width: width / 2 - center(slot).x, height: -center(slot).y - 24))
-                    .position(center(slot))
+                             from: CGSize(width: width / 2 - layout.center(slot).x, height: -layout.center(slot).y - 24))
+                    .position(layout.center(slot))
                     .zIndex(i == count - 1 ? 2 : 1)
             }
             if let turn {
-                leaf
+                BinderLeaf()
                     .overlay(Theme.cyan.opacity(0.10))
                     .overlay { if !turnedOver { turningCards(first) } }
-                    .frame(width: pageWidth)
+                    .frame(width: layout.pageWidth)
                     .rotation3DEffect(.degrees(turn), axis: (0, 1, 0), anchor: .leading, anchorZ: 0, perspective: 0.45)
-                    .offset(x: (pageWidth + Self.spine) / 2)
+                    .offset(x: (layout.pageWidth + BinderLayout.spine) / 2)
                     .zIndex(3)
             }
         }
         .frame(maxWidth: .infinity)
-        .frame(height: height)
+        .frame(height: layout.height)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     }
 
@@ -119,25 +103,9 @@ struct MasterFillReview: View {
             if first + slot < count {
                 let card = cards[first + slot]
                 RemoteCardImage(url: card.image.flatMap(URL.init(string:)), name: card.name)
-                    .frame(width: cardWidth, height: cardHeight)
+                    .frame(width: layout.cardWidth, height: layout.cardHeight)
                     .clipShape(RoundedRectangle(cornerRadius: 4))
-                    .position(x: center(slot).x - pageWidth - Self.spine, y: center(slot).y)
-            }
-        }
-    }
-
-    private var leaf: some View {
-        RoundedRectangle(cornerRadius: 8)
-            .fill(Theme.surface)
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.cyan.opacity(0.35), lineWidth: 1))
-    }
-
-    private var rings: some View {
-        VStack {
-            ForEach(0..<3, id: \.self) { _ in
-                Spacer()
-                Capsule().fill(Theme.muted.opacity(0.7)).frame(width: Self.spine + 8, height: 5)
-                Spacer()
+                    .position(x: layout.pageCenter(slot).x, y: layout.pageCenter(slot).y)
             }
         }
     }

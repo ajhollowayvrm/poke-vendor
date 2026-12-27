@@ -343,6 +343,7 @@ struct MasterSetDetailView: View {
     @State private var missingOnly = false
     @State private var confirmAddAll = false
     @State private var confirmStop = false
+    @AppStorage("binderAsBook") private var asBook = true
 
     var body: some View {
         let progress = store.masterSetProgress(slug)
@@ -355,58 +356,62 @@ struct MasterSetDetailView: View {
         // Bulk cards fill the slots that no copy in Inventory fills.
         let bulkList = store.masterSetBulkSpares(slug, after: spareList)
         let bulkSpares = Dictionary(bulkList.map { ($0.key, $0) }, uniquingKeysWith: { a, _ in a })
-        let addCount = spareList.count + bulkList.count
         ScrollView {
             VStack(spacing: 14) {
                 MasterSetRow(progress: progress, completed: store.isMasterSetCompleted(slug))
                     .padding(12)
                     .background(Theme.surface)
                     .framed()
-                BinderMissingRow(ref: .set(slug))
-                Button { confirmAddAll = true } label: {
-                    Label(addCount == 0 ? "No cards to add" : "Add all \(addCount) cards you own",
-                          systemImage: "plus.rectangle.on.rectangle")
-                        .frame(maxWidth: .infinity)
+                if !asBook { actions(spareList, bulkList) }
+                Picker("View", selection: $asBook) {
+                    Text("Binder").tag(true)
+                    Text("Grid").tag(false)
                 }
-                .primaryButton()
-                .controlSize(.large)
-                .disabled(addCount == 0)
-                .confirmationDialog("Add \(addCount) cards to the binder?", isPresented: $confirmAddAll,
-                                    titleVisibility: .visible) {
-                    Button("Add \(addCount) cards") {
-                        store.addToMasterSet(Set(spareList.map(\.id)))
-                        store.addBulkToMasterSet(bulkList)
-                    }
-                    Button("Cancel") {}
-                } message: {
-                    Text(addAllMessage(spareList, bulk: bulkList.count))
-                }
+                .adaptiveSegmented()
                 Toggle("Missing prints only", isOn: $missingOnly).font(.subheadline)
                 let shown = missingOnly ? slots.filter { filled[MasterSet.key($0)] == nil } : slots
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8, alignment: .top)], spacing: 10) {
-                    ForEach(shown, id: \.self) { print in
-                        let card = filled[MasterSet.key(print)]
-                        let owned = card == nil ? spares[MasterSet.key(print)] : nil
-                        let inBulk = card == nil && owned == nil ? bulkSpares[MasterSet.key(print)] : nil
-                        ZoomButton(action: {
-                            if let card { nav.path.append(.card(card.id)) } else if let owned { nav.path.append(.card(owned.id)) }
-                            else if let inBulk { nav.path.append(.bulk(inBulk.groupID)) }
-                        }) {
-                            VStack(spacing: 3) {
-                                RemoteCardImage(url: print.image.flatMap(URL.init(string:)), name: print.name)
-                                    .aspectRatio(63.0 / 88.0, contentMode: .fit)
-                                    .clipShape(RoundedRectangle(cornerRadius: 5))
-                                    .opacity(card == nil ? 0.25 : 1)
-                                    .overlay(alignment: .bottomTrailing) {
-                                        if let grade = card?.grade { Tag(text: grade.label) } else if owned != nil { Tag(text: "OWNED", color: Theme.green) } else if inBulk != nil { Tag(text: "IN BULK", color: Theme.orange) }
-                                    }
-                                Text(print.num).font(.caption2.monospaced()).foregroundStyle(Theme.muted)
-                                Text(print.variant).font(.caption2).foregroundStyle(Theme.muted).lineLimit(2).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                if asBook {
+                    BinderBook(items: shown.map { print in
+                        let key = MasterSet.key(print)
+                        let card = filled[key]
+                        let owned = card == nil ? spares[key] : nil
+                        let inBulk = card == nil && owned == nil ? bulkSpares[key] : nil
+                        return BinderBookItem(
+                            id: key, name: print.name, image: print.image, caption: "\(print.num)\n\(bookVariant(print.variant))", filled: card != nil,
+                            tag: card?.grade?.label ?? (owned != nil ? "OWNED" : inBulk != nil ? "IN BULK" : nil),
+                            tagColor: owned != nil ? Theme.green : inBulk != nil ? Theme.orange : Theme.cyan,
+                            open: {
+                                if let card { nav.path.append(.card(card.id)) } else if let owned { nav.path.append(.card(owned.id)) }
+                                else if let inBulk { nav.path.append(.bulk(inBulk.groupID)) }
+                            })
+                    })
+                } else {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8, alignment: .top)], spacing: 10) {
+                        ForEach(shown, id: \.self) { print in
+                            let card = filled[MasterSet.key(print)]
+                            let owned = card == nil ? spares[MasterSet.key(print)] : nil
+                            let inBulk = card == nil && owned == nil ? bulkSpares[MasterSet.key(print)] : nil
+                            ZoomButton(action: {
+                                if let card { nav.path.append(.card(card.id)) } else if let owned { nav.path.append(.card(owned.id)) }
+                                else if let inBulk { nav.path.append(.bulk(inBulk.groupID)) }
+                            }) {
+                                VStack(spacing: 3) {
+                                    RemoteCardImage(url: print.image.flatMap(URL.init(string:)), name: print.name)
+                                        .aspectRatio(63.0 / 88.0, contentMode: .fit)
+                                        .clipShape(RoundedRectangle(cornerRadius: 5))
+                                        .opacity(card == nil ? 0.25 : 1)
+                                        .overlay(alignment: .bottomTrailing) {
+                                            if let grade = card?.grade { Tag(text: grade.label) } else if owned != nil { Tag(text: "OWNED", color: Theme.green) } else if inBulk != nil { Tag(text: "IN BULK", color: Theme.orange) }
+                                        }
+                                    Text(print.num).font(.caption2.monospaced()).foregroundStyle(Theme.muted)
+                                    Text(print.variant).font(.caption2).foregroundStyle(Theme.muted).lineLimit(2).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                                }
                             }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
                     }
                 }
+                if asBook { actions(spareList, bulkList) }
                 Text("An empty slot with OWNED: you have a free copy in Inventory or the PC. Tap Add all, or open the card and tap Master set.")
                     .font(.caption)
                     .foregroundStyle(Theme.muted)
@@ -434,6 +439,37 @@ struct MasterSetDetailView: View {
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle("Master set")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// A short variant name, so it fits under a binder pocket: "Reverse holo (Master Ball)" reads "Master Ball reverse".
+    private func bookVariant(_ variant: String) -> String {
+        let prefix = "Reverse holo ("
+        guard variant.hasPrefix(prefix), variant.hasSuffix(")") else { return variant }
+        return "\(variant.dropFirst(prefix.count).dropLast()) reverse"
+    }
+
+    /// The missing list and "Add all". The binder view shows them below the book, the grid view above the grid.
+    @ViewBuilder private func actions(_ spareList: [OwnedCard], _ bulkList: [BulkSpare]) -> some View {
+        let addCount = spareList.count + bulkList.count
+        BinderMissingRow(ref: .set(slug))
+        Button { confirmAddAll = true } label: {
+            Label(addCount == 0 ? "No cards to add" : "Add all \(addCount) cards you own",
+                  systemImage: "plus.rectangle.on.rectangle")
+                .frame(maxWidth: .infinity)
+        }
+        .primaryButton()
+        .controlSize(.large)
+        .disabled(addCount == 0)
+        .confirmationDialog("Add \(addCount) cards to the binder?", isPresented: $confirmAddAll,
+                            titleVisibility: .visible) {
+            Button("Add \(addCount) cards") {
+                store.addToMasterSet(Set(spareList.map(\.id)))
+                store.addBulkToMasterSet(bulkList)
+            }
+            Button("Cancel") {}
+        } message: {
+            Text(addAllMessage(spareList, bulk: bulkList.count))
+        }
     }
 
     /// What stopping the set does: the binder empties, a completed set keeps its reward, and a chase series ends.

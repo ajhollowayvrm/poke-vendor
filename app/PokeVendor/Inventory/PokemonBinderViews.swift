@@ -98,6 +98,7 @@ struct PokemonBinderView: View {
     @State private var missingOnly = false
     @State private var confirmAddAll = false
     @State private var confirmStop = false
+    @AppStorage("binderAsBook") private var asBook = true
 
     private var rulesText: String {
         switch ref {
@@ -121,32 +122,37 @@ struct PokemonBinderView: View {
                         .padding(12)
                         .background(Theme.surface)
                         .framed()
-                    BinderMissingRow(ref: ref)
-                    if case .theme(let key) = ref { BinderYieldBox(key: key) }
-                    Text(rulesText)
-                        .font(.caption).foregroundStyle(Theme.muted).frame(maxWidth: .infinity, alignment: .leading)
-                    Button { confirmAddAll = true } label: {
-                        Label(spareList.isEmpty ? "No cards to add" : "Add all \(spareList.count) cards you own", systemImage: "plus.rectangle.on.rectangle")
-                            .frame(maxWidth: .infinity)
+                    if !asBook { actions(spareList) }
+                    Picker("View", selection: $asBook) {
+                        Text("Binder").tag(true)
+                        Text("Grid").tag(false)
                     }
-                    .primaryButton()
-                    .controlSize(.large)
-                    .disabled(spareList.isEmpty)
-                    .confirmationDialog("Add \(spareList.count) cards to the binder?", isPresented: $confirmAddAll, titleVisibility: .visible) {
-                        Button("Add \(spareList.count) cards") { store.addToBinder(Set(spareList.map(\.id)), ref) }
-                        Button("Cancel") {}
-                    } message: {
-                        Text("One copy of each missing print leaves Inventory. Market value \(money(spareList.reduce(0) { $0 + $1.seen })). A raw copy goes in before a slab. Display case cards stay in the display case.")
-                    }
+                    .adaptiveSegmented()
                     Toggle("Missing prints only", isOn: $missingOnly).font(.subheadline)
                     if let slots {
                         let shown = missingOnly ? slots.filter { filled[$0.key] == nil } : slots
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8, alignment: .top)], spacing: 10) {
-                            ForEach(shown) { slot in cell(slot, card: filled[slot.key], owned: filled[slot.key] == nil ? spares[slot.key] : nil) }
+                        if asBook {
+                            BinderBook(items: shown.map { slot in
+                                let card = filled[slot.key]
+                                let owned = card == nil ? spares[slot.key] : nil
+                                return BinderBookItem(
+                                    id: slot.key, name: slot.print.name, image: slot.print.image,
+                                    caption: "\(slot.print.num)\n\(slot.print.setName(slot.slug ?? ""))", filled: card != nil,
+                                    tag: card?.grade?.label ?? (owned != nil ? "OWNED" : nil),
+                                    tagColor: owned != nil ? Theme.green : Theme.cyan,
+                                    open: {
+                                        if let card { nav.path.append(.card(card.id)) } else if let owned { nav.path.append(.card(owned.id)) }
+                                    })
+                            })
+                        } else {
+                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8, alignment: .top)], spacing: 10) {
+                                ForEach(shown) { slot in cell(slot, card: filled[slot.key], owned: filled[slot.key] == nil ? spares[slot.key] : nil) }
+                            }
                         }
                     } else {
                         ProgressView().frame(maxWidth: .infinity).padding(.vertical, 30)
                     }
+                    if asBook { actions(spareList) }
                     Text("An empty slot with OWNED: you have a free copy in Inventory or the PC. Tap Add all.")
                         .font(.caption).foregroundStyle(Theme.muted)
                     Button(role: .destructive) { confirmStop = true } label: {
@@ -184,6 +190,27 @@ struct PokemonBinderView: View {
         } else {
             GoneView()
         }
+    }
+
+    /// The missing list, the rules, and "Add all". The binder view shows them below the book, the grid view above the grid.
+    @ViewBuilder private func actions(_ spareList: [OwnedCard]) -> some View {
+                BinderMissingRow(ref: ref)
+                if case .theme(let key) = ref { BinderYieldBox(key: key) }
+                Text(rulesText)
+                    .font(.caption).foregroundStyle(Theme.muted).frame(maxWidth: .infinity, alignment: .leading)
+                Button { confirmAddAll = true } label: {
+                    Label(spareList.isEmpty ? "No cards to add" : "Add all \(spareList.count) cards you own", systemImage: "plus.rectangle.on.rectangle")
+                        .frame(maxWidth: .infinity)
+                }
+                .primaryButton()
+                .controlSize(.large)
+                .disabled(spareList.isEmpty)
+                .confirmationDialog("Add \(spareList.count) cards to the binder?", isPresented: $confirmAddAll, titleVisibility: .visible) {
+                    Button("Add \(spareList.count) cards") { store.addToBinder(Set(spareList.map(\.id)), ref) }
+                    Button("Cancel") {}
+                } message: {
+                    Text("One copy of each missing print leaves Inventory. Market value \(money(spareList.reduce(0) { $0 + $1.seen })). A raw copy goes in before a slab. Display case cards stay in the display case.")
+                }
     }
 
     private func cell(_ slot: PokemonSlot, card: OwnedCard?, owned: OwnedCard?) -> some View {
