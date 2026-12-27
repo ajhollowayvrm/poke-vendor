@@ -62,6 +62,21 @@ enum VerifyPaidPrice {
             log.expect(store.paidFor(id) == tag, "after the move, a paid figure is \(store.paidFor(id) ?? -1), not \(tag)")
             log.expect(session.stockItems.first { $0.id == id }?.paid == tag, "the sell row of an item does not say \(tag)")
         }
+        // A trader's deal: the cards cost the value given, less the cash that comes back.
+        guard let given = session.stockItems.first(where: { $0.id == secondID }) else { log.fail("the card to give is gone"); return }
+        session.testTable([given])
+        let theirs = SetLibrary.set(slug).prints.filter { ($0.market ?? 0) > 1 }.prefix(2)
+            .map { FloorListing(print: $0, setSlug: slug, condition: .packFresh($0), price: 0) }
+        var trader = Visitor(type: .trader, name: "Verify", intent: .trade, item: given, limit: 0, offer: 0, patience: 3, line: "")
+        trader.tradeCards = theirs
+        trader.tradeCash = 2
+        session.testSeat(trader)
+        let cost = session.tradeCardsCost(trader)
+        log.expect(abs(cost - (session.giveValue(trader) - 2)) < 0.005 && cost > 0, "the cost of the deal is \(cost)")
+        session.accept()
+        let got = session.ownedIDs().subtracting(known)
+        let paid = got.reduce(0) { $0 + (store.paidFor($1) ?? 0) }
+        log.expect(got.count == 2 && abs(paid - cost) < 0.005, "\(got.count) cards cost \(paid), not \(cost)")
         log.note("box quote \(money(before)) to \(money(after)); paid stays")
     }
 }

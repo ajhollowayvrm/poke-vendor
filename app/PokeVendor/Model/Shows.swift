@@ -464,8 +464,9 @@ extension GameStore {
     /// A trade: the player's item goes, and the other person's cards plus any cash come in.
     /// `credit`: the player pays their part (`cash` under 0) in store credit at their own store.
     /// `extra`: more of the player's table items that go in the same trade.
-    func tradeAtShow(_ item: ShowItem, for cards: [FloorListing], cash: Double, at venue: String, credit: Double? = nil,
-                     extra: [ShowItem] = []) {
+    /// `cost`: what the player paid for all the cards in the agreed deal (`ShowSession.tradeCardsCost`).
+    func tradeAtShow(_ item: ShowItem, for cards: [FloorListing], cash: Double, at venue: String, cost: Double,
+                     credit: Double? = nil, extra: [ShowItem] = []) {
         let given = [item] + extra
         // An item in a mystery pack belongs to a buyer of that pack (Model/PlayerPacks.swift).
         guard !given.contains(where: { (card($0.id)?.status ?? sealedItem($0.id)?.status) == .inMysteryPool }) else { return }
@@ -476,10 +477,11 @@ extension GameStore {
         data.raw.removeAll { ids.contains($0.id) }
         data.slabs.removeAll { ids.contains($0.id) }
         data.sealed.removeAll { ids.contains($0.id) }
-        // Each card that came in carries its value as its cost, so the portfolio header stays honest. The value is the
-        // one that the trade gain counts (`seen`), so the gain and the later sale add up to the true profit (docs/71, B4).
-        for card in cards {
-            var owned = OwnedCard(print: card.print, setSlug: card.setSlug, acquired: .now, paid: card.seen, ripID: nil,
+        // The agreed cost splits over the cards by their quotes. The trade gain counts the same number, so the gain and
+        // the later sales add up to the true profit (docs/71, B4).
+        let shares = Self.costShares(cost, markets: cards.map(\.seen))
+        for (i, card) in cards.enumerated() {
+            var owned = OwnedCard(print: card.print, setSlug: card.setSlug, acquired: .now, paid: shares?[i] ?? 0, ripID: nil,
                                   condition: card.condition, acquiredDay: data.day)
             owned.fake = card.fake
             if card.looksOff, card.fake != nil { owned.fakeKnown = true }
@@ -2485,7 +2487,9 @@ final class ShowSession {
                 return
             }
             for one in given where buyerCatchesFake(v, one) { return }
-            store.tradeAtShow(item, for: v.tradeCards, cash: v.tradeCash, at: venue.name, credit: credit, extra: Array(given.dropFirst()))
+            let cost = tradeCardsCost(v)
+            store.tradeAtShow(item, for: v.tradeCards, cash: v.tradeCash, at: venue.name, cost: cost, credit: credit,
+                              extra: Array(given.dropFirst()))
             for one in given {
                 guard let fake = one.fake else { continue }
                 store.recordBadSale(item: one.name, channel: venue.name, price: one.market, fake: fake, known: one.fakeKnown,
@@ -2493,7 +2497,7 @@ final class ShowSession {
             }
             let extra = v.tradeCash > 0 ? " + \(money(v.tradeCash))" : v.tradeCash < 0 ? ", you added \(money(-v.tradeCash))" : ""
             recordTrade("\(given.map(\.name).joined(separator: " + ")) → \(v.tradeCards.map(\.print.name).joined(separator: " + "))\(extra)",
-                        value: TradeValue(gave: given.reduce(0) { $0 + $1.basis }, got: v.tradeCards.reduce(0) { $0 + $1.seen },
+                        value: TradeValue(gave: given.reduce(0) { $0 + $1.basis }, got: cost,
                                           cash: v.tradeCash))
             let givenIDs = Set(given.map(\.id))
             table.removeAll { givenIDs.contains($0.id) }
@@ -2855,6 +2859,11 @@ final class ShowSession {
         let given = giveItems(v)
         return (given.first.map { $0.dealMarket * baitFactor($0) } ?? 0) + given.dropFirst().reduce(0) { $0 + extraValue($1) * baitFactor($1) }
     }
+
+    /// What the player pays for the trader's cards: each item given at the value that the deal counts, less the cash that
+    /// the trader adds, or plus the cash that the player adds. So the percentage that the player set, the extra items, and
+    /// the bait bonus are all in it.
+    func tradeCardsCost(_ v: Visitor) -> Double { max(0, ((giveValue(v) - v.tradeCash) * 100).rounded() / 100) }
 
     /// A trader gives more trade value for an item that matches the venue's want.
     func baitFactor(_ item: ShowItem) -> Double { tradeWant?.matches(item) == true ? Balance.baitValueFactor : 1 }
@@ -3221,6 +3230,9 @@ final class ShowSession {
     }
 
     #if DEBUG
+
+    /// Verify: puts these items on the table.
+    func testTable(_ items: [ShowItem]) { table = items }
 
     /// Screenshot fixtures: puts this person at the table, even when the last visitor ended the session.
     func testSeat(_ v: Visitor) {
