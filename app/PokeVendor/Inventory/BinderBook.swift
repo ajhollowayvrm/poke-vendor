@@ -20,6 +20,8 @@ struct BinderLayout {
     var pocketHeight: CGFloat { cardHeight + caption }
     var height: CGFloat { CGFloat(rows) * pocketHeight + CGFloat(rows - 1) * Self.gap + 2 * Self.edge }
     var pageWidth: CGFloat { (width - Self.spine) / 2 }
+    /// The turn axis of the right page, in the middle of the rings. It is left of the page, so the page lands on the left page.
+    var hinge: UnitPoint { UnitPoint(x: -Self.spine / 2 / pageWidth, y: 0.5) }
 
     /// The middle of a pocket in the spread. The left page comes first, row by row.
     func center(_ slot: Int) -> CGPoint {
@@ -193,7 +195,7 @@ private struct BinderSpread: View, Animatable {
                 }
                 .frame(width: layout.pageWidth)
                 .brightness(-0.25 * (0.5 - abs(progress - 0.5)))
-                .rotation3DEffect(.degrees(-180 * progress), axis: (0, 1, 0), anchor: .leading, perspective: 0.45)
+                .rotation3DEffect(.degrees(-180 * progress), axis: (0, 1, 0), anchor: layout.hinge, perspective: 0.45)
                 .offset(x: (layout.pageWidth + BinderLayout.spine) / 2)
                 .allowsHitTesting(false)
             }

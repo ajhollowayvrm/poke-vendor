@@ -87,7 +87,7 @@ struct MasterFillReview: View {
                     .overlay(Theme.cyan.opacity(0.10))
                     .overlay { if !turnedOver { turningCards(first) } }
                     .frame(width: layout.pageWidth)
-                    .rotation3DEffect(.degrees(turn), axis: (0, 1, 0), anchor: .leading, anchorZ: 0, perspective: 0.45)
+                    .rotation3DEffect(.degrees(turn), axis: (0, 1, 0), anchor: layout.hinge, anchorZ: 0, perspective: 0.45)
                     .offset(x: (layout.pageWidth + BinderLayout.spine) / 2)
                     .zIndex(3)
             }
