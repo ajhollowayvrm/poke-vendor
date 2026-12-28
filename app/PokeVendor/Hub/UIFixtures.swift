@@ -863,7 +863,7 @@ extension UIFixtures {
         case .startThemeBinder: StartThemeBinderSheet { _ in }
         case .themeFill:
             // A fill of six TAG TEAM GX cards into the theme binder, for the review.
-            let cards = BinderTheme.tagTeam.slots.dropFirst(12).prefix(6).map { FilledCard(id: UUID(), name: $0.print.name, image: $0.print.image, detail: "\($0.print.rarityCode) · \($0.print.num)") }
+            let cards = BinderTheme.tagTeam.slots.dropFirst(12).prefix(6).map { FilledCard(id: UUID(), slotKey: $0.key, name: $0.print.name, image: $0.print.image, detail: "\($0.print.rarityCode) · \($0.print.num)") }
             ScrollView {
                 MasterFillReview(fills: [BinderFill(ref: .theme("TAG TEAM GX"), name: "TAG TEAM GX master set", added: cards, haveBefore: 9,
                                                   haveAfter: 15, total: BinderTheme.tagTeam.slotCount, completed: false)])
@@ -874,13 +874,22 @@ extension UIFixtures {
         case .recordRipUntil: RecordEpisodeSheet(format: .ripUntil) { _, _, _, _ in }
         case .episodeGiveaway: if let p = store.episodePiles.first { EpisodeGiveawaySheet(rip: p.ripID) }
         case .masterFill:
-            // A fill of six cards into the Prismatic Evolutions binder, for the review and its animation.
-            let cards = prints(6, over: 2).map { FilledCard(id: UUID(), name: $0.name, image: $0.image, detail: "\($0.rarityCode) · \($0.num)") }
+            // A fill of four cards into the Prismatic Evolutions binder, for the review and its animation. The binder has
+            // other cards on the same pages already.
+            let slots = MasterSet.slots("prismatic-evolutions")
+            let held = [0, 2, 3, 7, 10, 14].map { i in
+                var card = OwnedCard(print: slots[i], setSlug: "prismatic-evolutions", acquired: Date(), paid: nil, ripID: nil,
+                                     condition: .packFresh(slots[i]), acquiredDay: store.data.day)
+                card.masterSet = true
+                return card
+            }
+            let cards = [1, 5, 8, 12].map { FilledCard(id: UUID(), slotKey: Pokedex.slotKey(slots[$0], slug: "prismatic-evolutions"), name: slots[$0].name, image: slots[$0].image, detail: "\(slots[$0].rarityCode) · \(slots[$0].num)") }
             ScrollView {
-                MasterFillReview(fills: [BinderFill(ref: .set("prismatic-evolutions"), name: "Prismatic Evolutions", added: cards, haveBefore: 40,
-                                                  haveAfter: 46, total: MasterSet.slots("prismatic-evolutions").count, completed: false)])
+                MasterFillReview(fills: [BinderFill(ref: .set("prismatic-evolutions"), name: "Prismatic Evolutions", added: cards, haveBefore: 6,
+                                                  haveAfter: 10, total: slots.count, completed: false)])
                     .padding(16)
             }
+            .onAppear { store.data.raw += held }
             .background(Theme.background.ignoresSafeArea())
         case .mystery, .recordEpisode: EmptyView()
         }

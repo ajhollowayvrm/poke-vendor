@@ -46,6 +46,8 @@ struct FilledCard: Identifiable, Hashable {
     let id: UUID
     /// The set and the print, to match a pulled card (Model/RipModel.swift).
     var identity = ""
+    /// The key of its slot in the binder, to find its pocket (Rip/MasterFillViews.swift).
+    var slotKey = ""
     let name: String
     let image: String?
     let detail: String
@@ -410,7 +412,12 @@ extension GameStore {
         guard !added.isEmpty else { return nil }
         save()
         let (after, _, nowComplete) = binderStanding(plan.ref)
-        let filled = added.map { FilledCard(id: $0.id, identity: "\($0.setSlug)|\($0.masterKey)", name: $0.print.name, image: $0.print.image, detail: "\($0.print.rarityCode) · \($0.print.num)") }
+        let filled = added.map {
+            let identity = "\($0.setSlug)|\($0.masterKey)"
+            let slotKey = if case .set = plan.ref { identity } else { pokemonSlotKey($0) }
+            return FilledCard(id: $0.id, identity: identity, slotKey: slotKey, name: $0.print.name, image: $0.print.image,
+                              detail: "\($0.print.rarityCode) · \($0.print.num)")
+        }
         return BinderFill(ref: plan.ref, name: plan.name, added: filled, haveBefore: before, haveAfter: after, total: total,
                           completed: !wasComplete && nowComplete)
     }

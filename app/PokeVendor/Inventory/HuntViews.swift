@@ -213,7 +213,7 @@ private struct BinderOfferModifier: ViewModifier {
                     }
                 }
             }
-            .frame(maxHeight: 420)
+            .frame(maxHeight: 560)
             .fixedSize(horizontal: false, vertical: true)
             Button {
                 store.dropBinderOffers(Set(offers.map(\.card.id)))

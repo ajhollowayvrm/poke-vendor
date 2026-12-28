@@ -1,34 +1,48 @@
 import SwiftUI
 
-/// "New to the master set": an open binder, and the new cards fly into its pockets one by one
-/// (docs/60-master-set-challenges.md). A full spread turns its page. Each card gives a haptic tick. A binder that completes
-/// plays the celebration ring and a bigger haptic. It has no sound and no full-screen flash. With Reduce Motion, the cards go
-/// in at once.
+/// "New to the master set": one 9-pocket page of the binder, and the new cards fly into their own slots one by one
+/// (docs/60-master-set-challenges.md). The cards that the binder has already show around them. A new card on another page
+/// turns the page. Each card gives a haptic tick. A binder that completes plays the celebration ring and a bigger haptic.
+/// It has no sound and no full-screen flash. With Reduce Motion, the cards go in at once.
 struct MasterFillReview: View {
+    @Environment(GameStore.self) private var store
     /// The fills of one binder, oldest first. One box shows all of them.
     let fills: [BinderFill]
     /// The rip that remembers which fills flew already. Nil in a debug route.
     var model: RipModel?
-    /// Two pages of 2 by 2 pockets.
-    private static let perSpread = 8
-    /// More new cards than this go in with no flight, so the review stays short.
+    private static let perPage = 9
+    /// More new cards or page turns than this go in with no flight, so the review stays short.
     private static let flownMax = 24
-    /// The cards that are in the binder. Nil before the first play.
+    private static let turnMax = 5
+    private static let gap: CGFloat = 6
+    private static let edge: CGFloat = 10
+    /// The strip at the left of the page that holds the rings.
+    private static let ringStrip: CGFloat = 14
+    /// The pages of the binder, as the review needs them. It is built once, not in the body.
+    @State private var sheet: Sheet?
+    /// The new cards that are in the binder. Nil before the first play.
     @State private var placed: Int?
-    @State private var spread: Int?
-    /// The angle of the page that turns: 0 is flat on the right, -180 is flat on the left.
-    @State private var turn: Double?
-    /// The page that turns passed the middle, so its blank back shows.
-    @State private var turnedOver = false
+    @State private var shown = 0
+    /// The page that turns and its angle: 0 is flat, -90 stands on its edge.
+    @State private var turning: (page: Int, angle: Double)?
     @State private var bump = false
     @State private var width: CGFloat = 320
 
-    private var cards: [FilledCard] { fills.flatMap(\.added) }
+    private struct Sheet {
+        /// The new cards, in the order that they fly, each with its slot.
+        var new: [(card: FilledCard, slot: Int)] = []
+        /// The cards that the binder had before this review, by slot.
+        var old: [Int: (name: String, image: String?)] = [:]
+        /// The number of the print of each slot.
+        var numbers: [String] = []
+        var pages: Int { max(1, (numbers.count + 8) / 9) }
+    }
+
+    private var total: Int { fills.reduce(0) { $0 + $1.added.count } }
     private var alreadyPlaced: Int {
         fills.filter { model?.playedFills.contains($0.id) == true }.reduce(0) { $0 + $1.added.count }
     }
     private var count: Int { placed ?? alreadyPlaced }
-    private var page: Int { spread ?? max(0, alreadyPlaced - 1) / Self.perSpread }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -36,12 +50,15 @@ struct MasterFillReview: View {
                 Text("NEW TO THE MASTER SET")
                     .font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
                 Spacer()
-                Text("+\(cards.count)").font(.caption.monospacedDigit().weight(.semibold)).foregroundStyle(Theme.green)
+                if let sheet {
+                    Text("Page \(shown + 1) of \(sheet.pages)").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                }
+                Text("+\(total)").font(.caption.monospacedDigit().weight(.semibold)).foregroundStyle(Theme.green)
                     .contentTransition(.numericText())
             }
             binder
             binderBar
-            if count >= cards.count, fills.contains(where: \.completed) {
+            if count >= total, fills.contains(where: \.completed) {
                 HStack(spacing: 10) {
                     CelebrationRing(icon: "checkmark.seal.fill", color: CelebrationRing.gold, size: 56)
                     Text("Master set complete.").font(.subheadline.weight(.semibold))
@@ -56,97 +73,150 @@ struct MasterFillReview: View {
 
     // MARK: The binder
 
-    private var layout: BinderLayout { BinderLayout(width: width, rows: 2) }
+    private var cardWidth: CGFloat { max(20, (width - Self.ringStrip - 2 * Self.edge - 2 * Self.gap) / 3) }
+    private var cardHeight: CGFloat { cardWidth * 88 / 63 }
+    private var height: CGFloat { 3 * cardHeight + 2 * Self.gap + 2 * Self.edge }
+
+    /// The middle of a pocket on the page, row by row.
+    private func center(_ pocket: Int) -> CGPoint {
+        CGPoint(x: Self.ringStrip + Self.edge + cardWidth / 2 + CGFloat(pocket % 3) * (cardWidth + Self.gap),
+                y: Self.edge + cardHeight / 2 + CGFloat(pocket / 3) * (cardHeight + Self.gap))
+    }
 
     private var binder: some View {
-        let first = page * Self.perSpread
-        return ZStack {
-            HStack(spacing: BinderLayout.spine) {
-                BinderLeaf()
-                BinderLeaf()
+        ZStack(alignment: .topLeading) {
+            // While a page turns, this is the page under it.
+            page(shown).id(shown)
+            if let turning {
+                page(turning.page)
+                    .rotation3DEffect(.degrees(turning.angle), axis: (0, 1, 0), anchor: .leading, perspective: 0.45)
+                    .zIndex(1)
             }
             BinderRings()
-            ForEach(0..<Self.perSpread, id: \.self) { slot in
-                RoundedRectangle(cornerRadius: 4)
-                    .strokeBorder(Theme.muted.opacity(0.25), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
-                    .frame(width: layout.cardWidth, height: layout.cardHeight)
-                    .position(layout.center(slot))
-            }
-            // While a page turns, the right cards are on that page.
-            ForEach(Array(cards.enumerated().dropFirst(first).prefix(turn == nil ? Self.perSpread : 4)), id: \.element.id) { i, card in
-                let slot = i - first
-                BinderPocket(card: card, isIn: i < count, isNew: i >= alreadyPlaced || placed != nil,
-                             size: CGSize(width: layout.cardWidth, height: layout.cardHeight),
-                             // Each card starts big, above the spine, as if from the hand.
-                             from: CGSize(width: width / 2 - layout.center(slot).x, height: -layout.center(slot).y - 24))
-                    .position(layout.center(slot))
-                    .zIndex(i == count - 1 ? 2 : 1)
-            }
-            if let turn {
-                BinderLeaf()
-                    .overlay(Theme.cyan.opacity(0.10))
-                    .overlay { if !turnedOver { turningCards(first) } }
-                    .frame(width: layout.pageWidth)
-                    .rotation3DEffect(.degrees(turn), axis: (0, 1, 0), anchor: layout.hinge, anchorZ: 0, perspective: 0.45)
-                    .offset(x: (layout.pageWidth + BinderLayout.spine) / 2)
-                    .zIndex(3)
-            }
+                .frame(width: BinderLayout.spine + 8, height: height)
+                .offset(x: -(BinderLayout.spine + 8) / 2 + 4)
+                .zIndex(2)
         }
         .frame(maxWidth: .infinity)
-        .frame(height: layout.height)
+        .frame(height: height)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     }
 
-    /// The right page's cards, on the front of the page that turns.
-    private func turningCards(_ first: Int) -> some View {
-        ForEach(4..<Self.perSpread, id: \.self) { slot in
-            if first + slot < count {
-                let card = cards[first + slot]
-                RemoteCardImage(url: card.image.flatMap(URL.init(string:)), name: card.name)
-                    .frame(width: layout.cardWidth, height: layout.cardHeight)
-                    .clipShape(RoundedRectangle(cornerRadius: 4))
-                    .position(x: layout.pageCenter(slot).x, y: layout.pageCenter(slot).y)
+    private func page(_ number: Int) -> some View {
+        let first = number * Self.perPage
+        return ZStack {
+            BinderLeaf()
+            ForEach(0..<Self.perPage, id: \.self) { pocket in
+                emptyPocket(first + pocket).position(center(pocket))
             }
+            if let sheet {
+                ForEach(0..<Self.perPage, id: \.self) { pocket in
+                    if let card = sheet.old[first + pocket] {
+                        RemoteCardImage(url: card.image.flatMap(URL.init(string:)), name: card.name)
+                            .frame(width: cardWidth, height: cardHeight)
+                            .clipShape(RoundedRectangle(cornerRadius: 5))
+                            .position(center(pocket))
+                    }
+                }
+                ForEach(Array(sheet.new.enumerated()).filter { $0.element.slot / Self.perPage == number }, id: \.element.card.id) { i, new in
+                    let at = center(new.slot % Self.perPage)
+                    BinderPocket(card: new.card, isIn: i < count, size: CGSize(width: cardWidth, height: cardHeight),
+                                 // Each card starts big, above the page, as if from the hand.
+                                 from: CGSize(width: width / 2 - at.x, height: -at.y - 24))
+                        .position(at)
+                        .zIndex(i == count - 1 ? 2 : 1)
+                }
+            }
+        }
+        .frame(width: width, height: height)
+    }
+
+    /// The dashed pocket, with the number of the print that goes there.
+    @ViewBuilder private func emptyPocket(_ slot: Int) -> some View {
+        if let sheet, slot >= sheet.numbers.count {
+            Color.clear.frame(width: cardWidth, height: cardHeight)
+        } else {
+            RoundedRectangle(cornerRadius: 5)
+                .strokeBorder(Theme.muted.opacity(0.25), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                .frame(width: cardWidth, height: cardHeight)
+                .overlay {
+                    Text(sheet?.numbers[slot] ?? "").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted.opacity(0.6))
+                }
         }
     }
 
     private var binderBar: some View {
         let last = fills.last
-        let have = max(0, (last?.haveAfter ?? 0) - (cards.count - count))
-        let total = last?.total ?? 0
+        let have = max(0, (last?.haveAfter ?? 0) - (total - count))
+        let size = last?.total ?? 0
         return HStack(spacing: 10) {
             Image(systemName: "books.vertical.fill").foregroundStyle(Theme.cyan).font(.title3)
                 .scaleEffect(bump ? 1.3 : 1)
             VStack(alignment: .leading, spacing: 4) {
                 Text(last?.name ?? "").font(.subheadline.weight(.semibold)).lineLimit(2)
-                ProgressView(value: Double(min(have, total)), total: Double(max(1, total))).tint(Theme.green)
+                ProgressView(value: Double(min(have, size)), total: Double(max(1, size))).tint(Theme.green)
             }
-            Text("\(have) of \(total)").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+            Text("\(have) of \(size)").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 .contentTransition(.numericText())
         }
+    }
+
+    /// The slots of the binder in its own order, with the old and the new cards in them.
+    private func load() -> Sheet {
+        guard let ref = fills.last?.ref else { return Sheet() }
+        let slots = store.huntSlotList(ref)
+        var index = Dictionary(slots.enumerated().map { ($0.element.key, $0.offset) }, uniquingKeysWith: { a, _ in a })
+        var sheet = Sheet(numbers: slots.map(\.print.num))
+        for fill in fills {
+            var found: [(card: FilledCard, slot: Int)] = []
+            for card in fill.added {
+                // A card with no slot in the list gets a pocket after the last one, so it still shows.
+                if index[card.slotKey] == nil {
+                    index[card.slotKey] = sheet.numbers.count
+                    sheet.numbers.append("")
+                }
+                found.append((card, index[card.slotKey] ?? 0))
+            }
+            sheet.new += found.sorted { $0.slot < $1.slot }
+        }
+        let new = Set(sheet.new.map(\.slot))
+        for card in store.binderCards(ref) {
+            let key = if case .set(let slug) = ref { Pokedex.slotKey(card.print, slug: slug) } else { store.pokemonSlotKey(card) }
+            if let slot = index[key], !new.contains(slot) { sheet.old[slot] = (card.print.name, card.print.image) }
+        }
+        return sheet
     }
 
     // MARK: The flight
 
     private func play() async {
-        let n = cards.count
+        let built = load()
+        sheet = built
+        let pages = built.new.map { $0.slot / Self.perPage }
+        let n = pages.count
         let start = min(n, max(placed ?? 0, alreadyPlaced))
         model?.playedFills.formUnion(fills.map(\.id))
-        turn = nil
+        turning = nil
         guard start < n, !Anim.reduced else {
             placed = n
-            spread = max(0, n - 1) / Self.perSpread
+            shown = pages.last ?? 0
             return
         }
         placed = start
-        spread = max(0, start - 1) / Self.perSpread
+        shown = pages[max(0, start - 1)]
         try? await Task.sleep(for: .seconds(0.5))
-        let end = min(n, start + Self.flownMax)
-        let step = max(0.16, min(0.4, 5.0 / Double(end - start)))
-        for i in start..<end {
+        let step = max(0.16, min(0.4, 5.0 / Double(min(n - start, Self.flownMax))))
+        var turns = 0
+        var i = start
+        while i < n, i - start < Self.flownMax {
             if Task.isCancelled { return }
-            if i / Self.perSpread != page { await turnPage(to: i / Self.perSpread) }
+            if pages[i] != shown {
+                if turns == Self.turnMax { break }
+                turns += 1
+                await turnPage(to: pages[i])
+            }
             withAnimation(.spring(response: 0.42, dampingFraction: 0.68)) { placed = i + 1 }
+            i += 1
             try? await Task.sleep(for: .seconds(step))
             // The tick and the bump come as the card lands.
             Haptics.tick(0.7)
@@ -154,28 +224,30 @@ struct MasterFillReview: View {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.7).delay(0.12)) { bump = false }
         }
         if Task.isCancelled { return }
-        if end < n {
+        if i < n {
             withAnimation(.easeOut(duration: 0.4)) {
                 placed = n
-                spread = (n - 1) / Self.perSpread
+                shown = pages[n - 1]
             }
         }
         if fills.contains(where: \.completed) { Haptics.celebrate() }
     }
 
-    /// The right page turns over to the left, and the next spread is under it.
+    /// A later page: the open page lifts off to the left. An earlier page: it comes back down on top.
     private func turnPage(to next: Int) async {
         try? await Task.sleep(for: .seconds(0.3))
-        turnedOver = false
-        turn = 0
+        let forward = next > shown
+        turning = forward ? (shown, 0) : (next, -90)
+        if forward { shown = next }
         Haptics.tick(0.4)
-        withAnimation(.easeIn(duration: 0.25)) { turn = -90 }
-        try? await Task.sleep(for: .seconds(0.25))
-        turnedOver = true
-        withAnimation(.easeOut(duration: 0.25)) { turn = -180 }
-        try? await Task.sleep(for: .seconds(0.25))
-        spread = next
-        turn = nil
+        // One frame with the page in place, so the turn has a start.
+        try? await Task.sleep(for: .seconds(0.03))
+        withAnimation(.easeInOut(duration: 0.4)) { turning?.angle = forward ? -90 : 0 }
+        try? await Task.sleep(for: .seconds(0.4))
+        shown = next
+        turning = nil
+        // The pockets of the new page must exist before a card flies in.
+        try? await Task.sleep(for: .seconds(0.05))
     }
 }
 
@@ -183,8 +255,6 @@ struct MasterFillReview: View {
 private struct BinderPocket: View {
     let card: FilledCard
     let isIn: Bool
-    /// A card that was in the binder before this review has no ring and no shine.
-    let isNew: Bool
     let size: CGSize
     let from: CGSize
     @State private var landed = false
@@ -197,12 +267,12 @@ private struct BinderPocket: View {
                     .frame(width: size.width * 0.6)
                     .rotationEffect(.degrees(18))
                     .offset(x: landed ? size.width : -size.width)
-                    .opacity(isNew && isIn ? 1 : 0)
+                    .opacity(isIn ? 1 : 0)
                     .allowsHitTesting(false)
             }
-            .clipShape(RoundedRectangle(cornerRadius: 4))
-            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Theme.green, lineWidth: 2).opacity(isNew && isIn ? 1 : 0))
-            .shadow(color: Theme.green.opacity(isNew && isIn && !landed ? 0.9 : 0), radius: 10)
+            .clipShape(RoundedRectangle(cornerRadius: 5))
+            .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Theme.green, lineWidth: 2).opacity(isIn ? 1 : 0))
+            .shadow(color: Theme.green.opacity(isIn && !landed ? 0.9 : 0), radius: 10)
             .rotation3DEffect(.degrees(isIn ? 0 : 55), axis: (1, 0.6, 0))
             .rotationEffect(.degrees(isIn ? 0 : -16))
             .scaleEffect(isIn ? 1 : 1.9)

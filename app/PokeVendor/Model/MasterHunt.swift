@@ -123,7 +123,7 @@ extension GameStore {
     private static let huntSlotCache = LockedCache<String, [PokemonSlot]>()
 
     /// Every slot of a started binder, in binder order.
-    fileprivate func huntSlotList(_ ref: BinderRef) -> [PokemonSlot] {
+    func huntSlotList(_ ref: BinderRef) -> [PokemonSlot] {
         switch ref {
         case .set(let slug):
             return MasterSet.slots(slug).map { PokemonSlot(key: Pokedex.slotKey($0, slug: slug), print: $0, slug: slug) }
