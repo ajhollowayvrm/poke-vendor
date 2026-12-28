@@ -14,29 +14,62 @@ struct GradingBoothSheet: View {
                         .font(.caption).foregroundStyle(Theme.muted)
                 }
                 .listRowBackground(Theme.surface)
-                Section("Your raw cards") {
-                    if session.gradableCards.isEmpty { Text("No raw cards to grade.").foregroundStyle(Theme.muted) }
-                    ForEach(session.gradableCards) { card in
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(card.print.name).font(.subheadline)
-                                RawLooks(condition: card.condition)
-                            }
-                            Spacer()
-                            Text("raw \(quoteText(store.seenPrice(of: card), spread: card.quoteSpread))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
-                            Button("Grade") { session.gradeOnSite(card.id) }
-                                .buttonStyle(PillStyle(prominent: true))
-                                .disabled(!store.canAfford(Balance.onSiteGradingFee))
-                        }
+                // Value sort by the number on the row, not by the true price.
+                let cards = session.gradableCards.sorted { store.seenPrice(of: $0) > store.seenPrice(of: $1) }
+                if cards.isEmpty {
+                    Section("Your raw cards") { Text("No raw cards to grade.").foregroundStyle(Theme.muted) }
+                        .listRowBackground(Theme.surface)
+                } else {
+                    SetListSections(title: "Your raw cards", items: cards, list: "show.booth", slug: \.setSlug) { card in
+                        BoothCardRow(card: card) { session.gradeOnSite(card.id) }
                     }
                 }
-                .listRowBackground(Theme.surface)
             }
             .navyForm()
             .navigationTitle("Grading booth")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
+    }
+}
+
+/// A raw card at the booth, with all that helps to decide on the fee: the set, the full condition, the raw and PSA 10
+/// prices, what the player paid, and the grade estimate. A tap opens the details, with the big picture.
+private struct BoothCardRow: View {
+    @Environment(GameStore.self) private var store
+    let card: OwnedCard
+    let grade: () -> Void
+
+    var body: some View {
+        let goods = VendorGoods.single(card.print, slug: card.setSlug, condition: card.condition)
+        let seen = store.seenPrice(of: card)
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .top, spacing: 12) {
+                RemoteCardImage(url: card.print.image.flatMap(URL.init(string:)), name: "")
+                    .frame(width: 64, height: 89)
+                    .clipShape(RoundedRectangle(cornerRadius: 3))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(card.print.name).font(.subheadline.weight(.semibold))
+                    Text(card.print.listLine(card.setSlug)).font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
+                    RawLooks(condition: card.condition)
+                    ErrorLine(goods: goods)
+                    Text("raw \(quoteText(seen, spread: card.quoteSpread))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                    Psa10Line(print: card.print)
+                    CostLine(card.id)
+                }
+                Spacer(minLength: 0)
+                VStack(alignment: .trailing, spacing: 8) {
+                    Button("Grade", action: grade)
+                        .buttonStyle(PillStyle(prominent: true))
+                        .disabled(!store.canAfford(Balance.onSiteGradingFee))
+                    GoodsChevron(goods: goods)
+                }
+            }
+            if store.hasUpgrade(.gradeEstimate) {
+                GradeForecastLines(condition: card.condition)
+            }
+        }
+        .goodsDetailTap(item: VendorItem(goods: goods, price: 0, market: seen))
     }
 }
 
