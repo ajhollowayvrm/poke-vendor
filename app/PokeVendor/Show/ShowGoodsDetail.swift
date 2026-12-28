@@ -130,6 +130,35 @@ struct GoodsThumb: View {
     }
 }
 
+/// A card that the other side gives in a trade: all that the player can read of it, the same as a card in their
+/// binder. A tap opens the details, with the big picture and the full condition.
+struct TraderCardRow: View {
+    @Environment(GameStore.self) private var store
+    let card: FloorListing
+
+    var body: some View {
+        let goods = VendorGoods.single(card.print, slug: card.setSlug, condition: card.condition)
+        HStack(alignment: .top, spacing: 12) {
+            RemoteCardImage(url: card.print.image.flatMap(URL.init(string:)), name: "")
+                .frame(width: 64, height: 89)
+                .clipShape(RoundedRectangle(cornerRadius: 3))
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 4) {
+                    Text(card.print.name).font(.subheadline.weight(.semibold))
+                    if card.pc { Tag(text: "PC", color: Theme.green) }
+                }
+                GoodsDetail(goods: goods, tool: store.data.centeringTool)
+                Text("worth \(quoteText(card.seenDeal, spread: card.quoteSpread))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                GoodsValueLines(goods: goods, market: card.seenDeal)
+                if card.looksOff { LooksOffLine(sealed: false) }
+            }
+            Spacer(minLength: 0)
+            GoodsChevron(goods: goods)
+        }
+        .goodsDetailTap(item: VendorItem(goods: goods, price: 0, market: card.market, looksOff: card.looksOff))
+    }
+}
+
 /// One line under the name of something for sale: the set and condition, the grade, or the product kind.
 struct GoodsDetail: View {
     let goods: VendorGoods

@@ -198,7 +198,8 @@ struct TradeSlider: View {
                                 hits: { store.masterHunt.count($0.map { .single($0.print, slug: $0.setSlug, condition: $0.condition) }) }) { card in
                         let inTrade = visitor.tradeCards.contains { $0.id == card.id }
                         let goods = VendorGoods.single(card.print, slug: card.setSlug, condition: card.condition)
-                        let pick = { withAnimation { session.toggleTradeCard(card.id) } }
+                        let last = inTrade && visitor.tradeCards.count == 1
+                        let pick = { if !last { withAnimation { session.toggleTradeCard(card.id) } } }
                         HStack(spacing: 8) {
                             Button(action: pick) {
                                 Image(systemName: inTrade ? "checkmark.circle.fill" : "circle")
@@ -207,7 +208,7 @@ struct TradeSlider: View {
                             .buttonStyle(.plain)
                             .frame(minWidth: 44)
                             .tapTarget()
-                            .disabled(inTrade && visitor.tradeCards.count == 1)
+                            .disabled(last)
                             // A tap on the picture opens the details of the card. A tap on the rest of the row picks it.
                             RemoteCardImage(url: card.print.image.flatMap(URL.init(string:)), name: "")
                                 .clipShape(RoundedRectangle(cornerRadius: 2))
@@ -230,7 +231,6 @@ struct TradeSlider: View {
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
-                            .disabled(inTrade && visitor.tradeCards.count == 1)
                         }
                     }
                 }
@@ -604,24 +604,7 @@ struct VisitorCard: View {
             switch visitor.event == nil ? visitor.intent : nil {
             case .trade:
                 Text("THEY OFFER").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
-                ForEach(visitor.tradeCards) { card in
-                    HStack(spacing: 12) {
-                        RemoteCardImage(url: card.print.image.flatMap(URL.init(string:)), name: "")
-                            .frame(width: 44, height: 61)
-                            .clipShape(RoundedRectangle(cornerRadius: 3))
-                        VStack(alignment: .leading, spacing: 3) {
-                            HStack(spacing: 6) {
-                                Text(card.print.name).font(.subheadline.weight(.semibold))
-                            }
-                            Text(SetLibrary.set(card.setSlug).name).font(.caption).foregroundStyle(Theme.muted)
-                            HStack(spacing: 6) {
-                                WearText(wear: card.condition.wear)
-                                Text("worth \(card.seenText)").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
-                            }
-                            MasterHitLine(goods: .single(card.print, slug: card.setSlug, condition: card.condition))
-                        }
-                    }
-                }
+                ForEach(visitor.tradeCards) { TraderCardRow(card: $0) }
                 HStack {
                     // A negative amount is cash that the player adds.
                     Text(visitor.tradeCash > 0 ? "Plus \(money(visitor.tradeCash)) cash"

@@ -180,13 +180,7 @@ struct CounterEventPanel: View {
             Text("Your price \(money(session.asking(item)))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             header("THEIR CARDS ·\u{00A0}\(money(event.cards.reduce(0) { $0 + $1.seen })) AT MARKET")
             SetSections(items: event.cards, list: "counter.cards", slug: \.setSlug) { card in
-                HStack {
-                    Text(card.print.name).font(.caption)
-                    if card.looksOff { Tag(text: "LOOKS OFF", color: Theme.orange) }
-                    Spacer()
-                    WearText(wear: card.condition.wear)
-                    Text(card.seenText).font(.caption.monospaced()).foregroundStyle(Theme.muted)
-                }
+                TraderCardRow(card: card)
             }
             HStack(spacing: 8) {
                 ForEach(Balance.tradeInRates, id: \.self) { rate in
