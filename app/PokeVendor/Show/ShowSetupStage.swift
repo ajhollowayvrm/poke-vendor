@@ -4,6 +4,25 @@ struct SetupStage: View {
     @Environment(GameStore.self) private var store
     let session: ShowSession
     @State private var tableOptions = false
+    /// The item list tab that the player picked. Nil until the first tap.
+    @State private var pickedTab: LoadTab?
+
+    /// The sub nav of the item list.
+    private enum LoadTab: CaseIterable {
+        case singles, slabs, sealed
+
+        var title: String {
+            switch self {
+            case .singles: "Singles"
+            case .slabs: "Slabs"
+            case .sealed: "Sealed"
+            }
+        }
+
+        static func of(_ item: ShowItem) -> LoadTab {
+            item.kind == .sealed ? .sealed : item.graded ? .slabs : .singles
+        }
+    }
 
     var body: some View {
         let items = session.loadItems
@@ -90,8 +109,24 @@ struct SetupStage: View {
                         }
                     }
                     if session.venue.limitsLoad { loadBox(items, used: used) }
+                    // Before the first tap, the list opens on the first tab that has an item.
+                    let tab = pickedTab ?? LoadTab.allCases.first { t in items.contains { LoadTab.of($0) == t } } ?? .singles
+                    let tabItems = items.filter { LoadTab.of($0) == tab }
+                    if !items.isEmpty {
+                        Picker("Item type", selection: Binding(get: { tab }, set: { pickedTab = $0 })) {
+                            ForEach(LoadTab.allCases, id: \.self) { t in
+                                let all = items.filter { LoadTab.of($0) == t }
+                                Text("\(t.title) \(all.count { session.bring.contains($0.id) })/\(all.count)").tag(t)
+                            }
+                        }
+                        .adaptiveSegmented()
+                        if tabItems.isEmpty {
+                            Text("You have no \(tab.title.lowercased()) to \(table ? "sell" : "carry").")
+                                .font(.subheadline).foregroundStyle(Theme.muted)
+                        }
+                    }
                     // Every item shows in its set, newest set first. Copies of one sealed product share a stack row.
-                    let units = stacks(items, key: { $0.kind == .sealed ? Self.stackKey($0) : $0.id.uuidString })
+                    let units = stacks(tabItems, key: { $0.kind == .sealed ? Self.stackKey($0) : $0.id.uuidString })
                     SetSections(items: units, list: "show", slug: { $0.items[0].setSlug }, count: { $0.items.count }) { stack in
                         if stack.items.count == 1 {
                             bringRow(stack.items[0], items: items, used: used)
