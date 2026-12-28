@@ -43,10 +43,30 @@ struct CutLine: View {
 /// The wear and the front cut of a raw card. One line when it fits. Else the wear has one line and the cut has the
 /// next, so no value breaks in the middle.
 struct ConditionLine: View {
+    @Environment(GameStore.self) private var store
     let condition: Condition
     let tool: Int
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            wearAndCut
+            if !subgrades.isEmpty {
+                Text(subgrades).font(.caption.monospacedDigit()).foregroundStyle(Theme.text)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// The numbers from the reveal tools that the player owns (docs/10-grading.md). Empty with no tool.
+    private var subgrades: String {
+        [(Upgrade.cornerLoupe, "Corners", condition.corners), (.edgeLight, "Edges", condition.edges),
+         (.surfaceLamp, "Surface", condition.surface)]
+            .filter { store.hasUpgrade($0.0) }
+            .map { "\($0.1)\u{00A0}\(String(format: "%.1f", $0.2))" }
+            .joined(separator: " · ")
+    }
+
+    private var wearAndCut: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 6) {
                 WearText(wear: condition.wear).fixedSize()
