@@ -14,6 +14,8 @@ struct VendorSellSheet: View {
     /// Why the vendor turned down the last offer, such as a fake that they caught. The show screen is behind the sheet,
     /// so the sheet shows the reason itself.
     @State private var refusal: String?
+    /// The item list tab that the player picked. Nil until the first tap.
+    @State private var pickedTab: ItemTab?
 
     private var vendor: Vendor? { session.vendors.first { $0.id == vendorID } }
 
@@ -23,12 +25,16 @@ struct VendorSellSheet: View {
             // Items that left the stock drop out of the picks.
             let giving = give.intersection(mine.map(\.id))
             let quote = session.sellQuote(give: giving, rate: rate, at: vendor)
+            let tab = ItemTab.shown(pickedTab, in: mine)
             VStack(spacing: 0) {
                 sheetTitle("Sell to \(vendor.name)")
                 ScrollView {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("FROM YOUR STOCK ·\u{00A0}\(mine.count)").font(.system(size: 11, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
-                        SetSections(items: mine, list: "sell", slug: \.setSlug) { item in
+                        if !mine.isEmpty {
+                            ItemTabPicker(items: mine, picked: giving, tab: tab, verb: "sell") { pickedTab = $0 }
+                        }
+                        SetSections(items: mine.filter { ItemTab.of($0) == tab }, list: "sell", slug: \.setSlug) { item in
                             pick(selected: giving.contains(item.id), locked: counterTotal != nil, toggle: { flip(item.id) }) {
                                 HStack(spacing: 10) {
                                     ItemLine(item: item, offer: session.sellValue(item) * rate)

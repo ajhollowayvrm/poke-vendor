@@ -1,28 +1,57 @@
 import SwiftUI
 
+/// The sub nav of a show item list.
+enum ItemTab: CaseIterable {
+    case singles, slabs, sealed
+
+    var title: String {
+        switch self {
+        case .singles: "Singles"
+        case .slabs: "Slabs"
+        case .sealed: "Sealed"
+        }
+    }
+
+    static func of(_ item: ShowItem) -> ItemTab {
+        item.kind == .sealed ? .sealed : item.graded ? .slabs : .singles
+    }
+
+    /// Before the first tap, the list opens on the first tab that has an item.
+    static func shown(_ picked: ItemTab?, in items: [ShowItem]) -> ItemTab {
+        picked ?? allCases.first { t in items.contains { of($0) == t } } ?? .singles
+    }
+}
+
+/// The tab control, with the picked and total count of each tab. An empty tab says so.
+struct ItemTabPicker: View {
+    let items: [ShowItem]
+    let picked: Set<UUID>
+    let tab: ItemTab
+    /// What the player does with the items, for the empty text.
+    let verb: String
+    let select: (ItemTab) -> Void
+
+    var body: some View {
+        Picker("Item type", selection: Binding(get: { tab }, set: { select($0) })) {
+            ForEach(ItemTab.allCases, id: \.self) { t in
+                let all = items.filter { ItemTab.of($0) == t }
+                Text("\(t.title) \(all.count { picked.contains($0.id) })/\(all.count)").tag(t)
+            }
+        }
+        .adaptiveSegmented()
+        if !items.contains(where: { ItemTab.of($0) == tab }) {
+            Text("You have no \(tab.title.lowercased()) to \(verb).")
+                .font(.subheadline).foregroundStyle(Theme.muted)
+        }
+    }
+}
+
 struct SetupStage: View {
     @Environment(GameStore.self) private var store
     let session: ShowSession
     @State private var tableOptions = false
     /// The item list tab that the player picked. Nil until the first tap.
-    @State private var pickedTab: LoadTab?
-
-    /// The sub nav of the item list.
-    private enum LoadTab: CaseIterable {
-        case singles, slabs, sealed
-
-        var title: String {
-            switch self {
-            case .singles: "Singles"
-            case .slabs: "Slabs"
-            case .sealed: "Sealed"
-            }
-        }
-
-        static func of(_ item: ShowItem) -> LoadTab {
-            item.kind == .sealed ? .sealed : item.graded ? .slabs : .singles
-        }
-    }
+    @State private var pickedTab: ItemTab?
 
     var body: some View {
         let items = session.loadItems
@@ -109,21 +138,10 @@ struct SetupStage: View {
                         }
                     }
                     if session.venue.limitsLoad { loadBox(items, used: used) }
-                    // Before the first tap, the list opens on the first tab that has an item.
-                    let tab = pickedTab ?? LoadTab.allCases.first { t in items.contains { LoadTab.of($0) == t } } ?? .singles
-                    let tabItems = items.filter { LoadTab.of($0) == tab }
+                    let tab = ItemTab.shown(pickedTab, in: items)
+                    let tabItems = items.filter { ItemTab.of($0) == tab }
                     if !items.isEmpty {
-                        Picker("Item type", selection: Binding(get: { tab }, set: { pickedTab = $0 })) {
-                            ForEach(LoadTab.allCases, id: \.self) { t in
-                                let all = items.filter { LoadTab.of($0) == t }
-                                Text("\(t.title) \(all.count { session.bring.contains($0.id) })/\(all.count)").tag(t)
-                            }
-                        }
-                        .adaptiveSegmented()
-                        if tabItems.isEmpty {
-                            Text("You have no \(tab.title.lowercased()) to \(table ? "sell" : "carry").")
-                                .font(.subheadline).foregroundStyle(Theme.muted)
-                        }
+                        ItemTabPicker(items: items, picked: session.bring, tab: tab, verb: table ? "sell" : "carry") { pickedTab = $0 }
                     }
                     // Every item shows in its set, newest set first. Copies of one sealed product share a stack row.
                     let units = stacks(tabItems, key: { $0.kind == .sealed ? Self.stackKey($0) : $0.id.uuidString })
