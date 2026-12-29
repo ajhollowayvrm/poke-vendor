@@ -858,7 +858,7 @@ stock.
 | Showcase | $60 for each 4 weeks, 8% cut, 30 cards or slabs, 3.5% a day at market, 0.5% theft in 4 weeks (half with the Locked display case) |
 | Booth | $120 for each 4 weeks, 10% cut, 60 items, 2.5% a day at market (× 1.8 on weekends, × 0.5 over $200), 1% theft in 4 weeks |
 | Rental sales (measured) | 15 cards at market in a showcase: 9 sold, $147 net in 4 weeks. 30 items in the booth: 18 sold, $297 net |
-| Seller levels | Rated: 20 sales, under 4% problems (−0.5 fee points, × 1.05). Top Rated: 75 sales, under 2%, no late shipment in 30 days (−1.5, × 1.12). Below standard: over 8% or 3 late in 30 days (+2, × 0.85). The rate divides by at least 10 sales |
+| Seller levels | Rated: 20 sales, under 4% problems (−0.5 fee points, × 1.05). Top Rated: 75 sales, under 2%, no late shipment in 30 days (−1.5, × 1.12). Below standard: over 8% problems, or 3+ late and over 8% of sales late in 30 days (+2, × 0.85). The rate divides by at least 10 sales |
 | Late shipments | 0.5% of eBay and TCGplayer sales, 15% when the player has no shipping supplies |
 | Flea market | Saturday and Sunday, 7 AM to 1 PM, at (10.5, 4.5). Table $25 (the day before, or at the gate by 7:30 AM). Walk-in $3. 16 buyers a morning, most spend $50 or less. 3 to 6 sellers |
 | Deals at work | 12% of work days, +1.5 points for each reputation tier, up to 25%. Coworker buys at 85% to 105% of market, sells a binder at 30% to 70% of its dealer value, trades at 80% to 120% of value |

@@ -442,9 +442,26 @@ extension GameStore {
 
     /// Buys the shortfall in whole packs, as one purchase. Returns a message when it cannot.
     func buyShortfall() -> String? {
+        buy(supplyShortfall)
+    }
+
+    /// What is missing to ship `uses` on top of the stock that is listed now.
+    func listingShortfall(_ uses: [(SupplyItem, Int)]) -> [SupplyShortfall] {
+        var new: [SupplyItem: Int] = [:]
+        for (item, count) in uses { new[item, default: 0] += count }
+        let listed = listedNeeds
+        return SupplyItem.allCases.compactMap { item in
+            guard let added = new[item] else { return nil }
+            let need = added + (listed[item] ?? 0)
+            let have = supplyCount(item)
+            return need > have ? SupplyShortfall(item: item, need: need, have: have, sources: [:]) : nil
+        }
+    }
+
+    /// Buys `short` in whole packs, as one purchase.
+    func buy(_ short: [SupplyShortfall]) -> String? {
         let restore = payAsBuyer()
         defer { restore() }
-        let short = supplyShortfall
         guard !short.isEmpty else { return nil }
         let total = shortfallCost(short)
         guard canAfford(total) else { return "You need \(money(total)). You can spend \(money(spendable(from: activeAccount)))." }

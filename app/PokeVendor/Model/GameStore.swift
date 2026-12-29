@@ -2545,7 +2545,7 @@ final class GameStore {
         noteDemand(name, channel: channel)
         // The shipping desk packs store stock with the store's own supplies, never late (Model/StoreUpgrades.swift).
         let rushed = !shipFromDesk && channel.ships && useShippingSupplies(name: name, price: price, slab: slab, sealed: sealed, holder: holder, box: box) > 0
-        noteSellerSale(channel, rushed: rushed, neverLate: shipFromDesk)
+        let late = noteSellerSale(channel, rushed: rushed, neverLate: shipFromDesk)
         if channel.ships {
             // The set of the item, when it is still in the inventory, is the buyer's interest.
             let slug = ids.first.flatMap { id in
@@ -2555,7 +2555,8 @@ final class GameStore {
         }
         notePlatformSale(channel: channel, price: price)
         let after = channel.ships ? "after fees and shipping" : "in cash"
-        return "Sold \(name) on \(channel.rawValue) for \(money(price)). You got \(money(net)) \(after)."
+        let lateNote = !late ? "" : rushed ? " It shipped late, because you had to buy supplies at the last moment." : " It shipped late."
+        return "Sold \(name) on \(channel.rawValue) for \(money(price)). You got \(money(net)) \(after).\(lateNote)"
     }
 
     // MARK: - Saving

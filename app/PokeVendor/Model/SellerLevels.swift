@@ -12,7 +12,9 @@ extension Balance {
     static let topRatedSales = 75
     static let topRatedProblemRate = 0.02
     static let belowStandardRate = 0.08
+    /// Below Standard for late shipments needs this count and also more than this share of the 30-day sales (AJ, 2026-12-29).
     static let belowStandardLate = 3
+    static let belowStandardLateRate = 0.08
     /// The problem rate divides by at least this many sales, so one problem on a new account is not 100%.
     static let sellerRateMinSales = 10
     /// The share of sales that ship late: with shipping supplies in hand, and with none (the player buys them first).
@@ -75,6 +77,8 @@ struct SellerStanding: Hashable {
     let sales: Int
     let problems: Int
     let late: Int
+    /// The sales in the late window, the base of the late rate.
+    let recentSales: Int
     var problemRate: Double { Double(problems) / Double(max(sales, Balance.sellerRateMinSales)) }
 }
 
@@ -89,9 +93,11 @@ extension GameStore {
         let sales = r.sales.filter { $0 > from }.count
         let problems = r.problems.filter { $0 > from }.count
         let late = r.late.filter { $0 > lateFrom }.count
+        let recentSales = r.sales.filter { $0 > lateFrom }.count
         let rate = Double(problems) / Double(max(sales, Balance.sellerRateMinSales))
+        let lateRate = Double(late) / Double(max(recentSales, Balance.sellerRateMinSales))
         let level: SellerLevel
-        if rate > Balance.belowStandardRate || late >= Balance.belowStandardLate {
+        if rate > Balance.belowStandardRate || (late >= Balance.belowStandardLate && lateRate > Balance.belowStandardLateRate) {
             level = .belowStandard
         } else if sales >= Balance.topRatedSales, rate < Balance.topRatedProblemRate, late == 0 {
             level = .topRated
@@ -100,7 +106,7 @@ extension GameStore {
         } else {
             level = .new
         }
-        return SellerStanding(level: level, sales: sales, problems: problems, late: late)
+        return SellerStanding(level: level, sales: sales, problems: problems, late: late, recentSales: recentSales)
     }
 
     func sellerLevel(_ channel: Listing.Channel) -> SellerLevel {
@@ -112,7 +118,7 @@ extension GameStore {
         switch s.level {
         case .topRated: return nil
         case .belowStandard:
-            return "Keep problems under \(Int(Balance.belowStandardRate * 100))% and late shipments under \(Balance.belowStandardLate) in \(Balance.sellerLateWindowDays) days."
+            return "Keep problems at \(Int(Balance.belowStandardRate * 100))% or less. In \(Balance.sellerLateWindowDays) days, keep late shipments at \(Int(Balance.belowStandardLateRate * 100))% of sales or less, or under \(Balance.belowStandardLate)."
         case .rated:
             return "Top Rated: \(Balance.topRatedSales) sales, under \(Int(Balance.topRatedProblemRate * 100))% problems, and no late shipment in \(Balance.sellerLateWindowDays) days."
         case .new:
@@ -122,12 +128,15 @@ extension GameStore {
 
     /// Records a sale on a platform. `rushed` is true when the player had no shipping supplies: a late shipment is likelier.
     /// `neverLate`: the shipping desk at the player's store ships it (Model/StoreUpgrades.swift).
-    func noteSellerSale(_ channel: Listing.Channel, rushed: Bool, neverLate: Bool = false) {
-        guard let p = SellerPlatform(channel) else { return }
+    /// Returns true when the shipment was late.
+    func noteSellerSale(_ channel: Listing.Channel, rushed: Bool, neverLate: Bool = false) -> Bool {
+        guard let p = SellerPlatform(channel) else { return false }
         var r = data.sellerRecords[p.rawValue] ?? SellerRecord()
         r.sales.append(data.day)
-        if !neverLate, Double.random(in: 0..<1) < (rushed ? Balance.lateShipRushedChance : Balance.lateShipChance) { r.late.append(data.day) }
+        let late = !neverLate && Double.random(in: 0..<1) < (rushed ? Balance.lateShipRushedChance : Balance.lateShipChance)
+        if late { r.late.append(data.day) }
         data.sellerRecords[p.rawValue] = r
+        return late
     }
 
     /// Records a buyer problem that cost the player a refund or a claim.

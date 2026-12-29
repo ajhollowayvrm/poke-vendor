@@ -160,6 +160,22 @@ struct SellSheet: View {
         }
     }
 
+    /// The supplies that the chosen items use when they sell.
+    private var supplyUses: [(SupplyItem, Int)] {
+        // The shipping desk packs an online sale of store stock (`listedNeeds`).
+        let desk = alsoOnline && store.data.cardStore?.has(.shippingDesk) == true && !fromStorage
+        guard !desk else { return [] }
+        return lines.flatMap { line -> [(SupplyItem, Int)] in
+            guard lineChannel(line).ships else { return [] }
+            let p = channel == .ebayAuction ? reference(line) : price(line)
+            return line.ids.prefix(count(line)).flatMap { id in
+                store.shippingSupplies(price: p, slab: !line.isRaw && !line.sealed, sealed: line.sealed,
+                                       holder: store.card(id)?.holder,
+                                       box: store.sealedItem(id).flatMap(GameStore.shipBox(for:)))
+            }
+        }
+    }
+
     /// Lists the chosen items and closes the sheet.
     private func listChosen() {
         var snapshot: [UUID: Double] = [:]
@@ -289,6 +305,7 @@ struct SellSheet: View {
                     }
                     .listRowBackground(Theme.surface)
                 }
+                SupplyWarning(uses: supplyUses)
                 if store.hasSalesAnalytics {
                     Section("Sales analytics") {
                         let total = totalProfit
@@ -655,6 +672,33 @@ struct GradeSheet: View {
         case .psa: "The most expensive, and the highest resale value for the same grade. Each level has a value cap: a card that grades above it costs an upcharge. You pay when the grades come back."
         case .bgs: "Mid speed and cost. Prints all four subgrades. All 10s is a Black Label."
         case .cgc: "Fastest and cheapest. Less resale value for the same grade. The best 10s are Pristine."
+        }
+    }
+}
+
+/// Warns before a listing that the stock cannot ship it, with a button to buy the packs at the normal price.
+struct SupplyWarning: View {
+    @Environment(GameStore.self) private var store
+    let uses: [(SupplyItem, Int)]
+    @State private var problem: String?
+
+    var body: some View {
+        let short = store.listingShortfall(uses)
+        if !short.isEmpty {
+            Section("Supplies") {
+                Text("You do not have the supplies to ship all of this and your other listings. A sale with missing supplies buys them at a rush price, and often ships late.")
+                    .font(.caption)
+                    .foregroundStyle(Theme.orange)
+                ForEach(short, id: \.item) { row in
+                    LabeledContent(row.item.name, value: "need \(row.need), have \(row.have)")
+                        .font(.caption.monospacedDigit())
+                }
+                Button("Buy the missing packs ·\u{00A0}\(money(store.shortfallCost(short)))") { problem = store.buy(short) }
+                    .font(.subheadline.weight(.medium))
+                    .buttonStyle(.borderless)
+                if let problem { Text(problem).font(.caption).foregroundStyle(Theme.orange) }
+            }
+            .listRowBackground(Theme.surface)
         }
     }
 }

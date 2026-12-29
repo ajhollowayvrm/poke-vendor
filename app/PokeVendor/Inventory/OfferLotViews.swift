@@ -195,6 +195,7 @@ struct LotSheet: View {
                 if channel.ships {
                     Section { Toggle("Shipping insurance", isOn: $insured) }
                     .listRowBackground(Theme.surface)
+                    SupplyWarning(uses: store.shippingSupplies(price: price, slab: false, sealed: !sealed.isEmpty))
                 }
                 Section("Lot") {
                     row("Items", "\(count)")
