@@ -229,6 +229,9 @@ struct StoreRunView: View {
     @State private var encounterResult: String?
     /// The rip of a product that the shop opened for the player (integration 4.1). It opens at once after the buy.
     @State private var rip: RipSession?
+    @State private var side = VisitSide.buy
+
+    private enum VisitSide: String, CaseIterable { case buy = "Buy", sell = "Sell" }
 
     /// The run lives in the save (docs/40-resume-events.md). The view reads its stops and its stop from there.
     private var run: StoreRunState? { store.data.activeStoreRun }
@@ -260,6 +263,7 @@ struct StoreRunView: View {
         }
         .onChange(of: index) { _, _ in
             useCredit = false
+            side = .buy
             rollEncounter()
         }
         .onChange(of: spent) { _, now in store.updateStoreRun { $0.spent = now } }
@@ -269,14 +273,31 @@ struct StoreRunView: View {
     private func stopView(_ s: LocalStore) -> some View {
         let shelf = store.shelf(at: s, hour: store.data.hour)
         let rule = store.limitRule(s)
+        // A chain only sells to the player, so it has no Sell tab.
+        let buying = !s.buysSealed || side == .buy
         return ScrollView {
             VStack(spacing: 14) {
                 HStack {
-                    Text(s.rawValue).font(.title2.bold())
+                    if s.isGameShop {
+                        Text("\(store.standing(s).rawValue) ·\u{00A0}\(store.shop(s).points) pts ·\u{00A0}credit \(money(store.shop(s).credit))")
+                            .foregroundStyle(Theme.muted)
+                    }
                     Spacer()
-                    Text(store.payWithCard ? "Cash + card \(money(store.spendable))" : "Cash \(money(store.cash))").font(.caption.monospacedDigit())
+                    Text(store.payWithCard ? "Cash + card \(money(store.spendable))" : "Cash \(money(store.cash))")
                 }
-                if s.isHunt {
+                .font(.caption.monospacedDigit())
+                if let encounter, encounter.shop == s {
+                    ShopEncounterBox(encounter: encounter, result: $encounterResult) { self.encounter = nil }
+                } else if let encounterResult {
+                    Banner(text: encounterResult, color: Theme.cyan)
+                }
+                if s.buysSealed {
+                    Picker("Buy or sell", selection: $side) {
+                        ForEach(VisitSide.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    }
+                    .adaptiveSegmented()
+                }
+                if s.isHunt && buying {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(s.huntKind) ·\u{00A0}\(s.huntPricing) ·\u{00A0}here since \(GameStore.clock(run?.arrivalHere ?? store.data.hour)) ·\u{00A0}now \(GameStore.clock(store.data.hour))")
                             .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
@@ -287,7 +308,6 @@ struct StoreRunView: View {
                         spent += item.price
                         bought.append(item.name)
                     }
-                    if s == .antiqueMall { RentalBox(spot: .booth, inRun: true) }
                 }
                 if s.isChain {
                     VStack(alignment: .leading, spacing: 4) {
@@ -316,29 +336,15 @@ struct StoreRunView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
-                PayFromPicker()
-                if s.isGameShop {
-                    HStack {
-                        Text("\(store.standing(s).rawValue) ·\u{00A0}\(store.shop(s).points) pts ·\u{00A0}credit \(money(store.shop(s).credit))")
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(Theme.muted)
-                        Spacer()
-                        Toggle("Use credit", isOn: $useCredit).labelsHidden()
-                        Text("Use store credit first").font(.caption)
+                if buying {
+                    PayFromPicker()
+                    if s.isGameShop {
+                        Toggle("Use store credit first", isOn: $useCredit).font(.subheadline)
+                        SavedBox(shop: s, useCredit: useCredit)
+                        BuyInBox(shop: s, useCredit: useCredit)
                     }
                 }
-                if let encounter, encounter.shop == s {
-                    ShopEncounterBox(encounter: encounter, result: $encounterResult) { self.encounter = nil }
-                } else if let encounterResult {
-                    Banner(text: encounterResult, color: Theme.cyan)
-                }
-                if s.isGameShop {
-                    SavedBox(shop: s, useCredit: useCredit)
-                    ConsignBox(shop: s)
-                    RentalBox(spot: .showcase(s), inRun: true)
-                    BuyInBox(shop: s, useCredit: useCredit)
-                }
-                if !s.isHunt { DetailBox(title: "The shelf") {
+                if buying && !s.isHunt { DetailBox(title: "The shelf") {
                     if shelf.isEmpty {
                         Text(s.isGameShop ? "The shelf is empty. This stop is a bust." : "No card product on the shelf now.")
                             .font(.subheadline).foregroundStyle(Theme.muted)
@@ -403,24 +409,33 @@ struct StoreRunView: View {
                     Text("Hot items: limit 1 at most chains. They sell out within hours, and staff remember who clears them.")
                         .font(.caption).foregroundStyle(Theme.muted)
                 }
-                if s.isGameShop {
-                    SellToShopBox(shop: s)
+                if !buying {
+                    SellHereBox(shop: s)
+                    if s.isGameShop {
+                        ConsignBox(shop: s)
+                        RentalBox(spot: .showcase(s), inRun: true)
+                    }
+                    if s == .antiqueMall { RentalBox(spot: .booth, inRun: true) }
                 }
-                if s.buysSealed {
-                    SellSealedBox(shop: s)
-                }
-                // Leaving ends the visit. The hub then opens Go, with every place from here (Hub/GoView.swift).
-                Button {
-                    store.retailNotice = nil
-                    store.leaveStore()
-                    onClose()
-                } label: {
-                    Text("Leave ·\u{00A0}\(formatHours(store.currentVisitMinutes / 60)) here").frame(maxWidth: .infinity)
-                }
-                .primaryButton()
-                .controlSize(.large)
             }
             .padding(16)
+        }
+        // Leaving ends the visit. The hub then opens Go, with every place from here (Hub/GoView.swift).
+        // The button stays on screen, so a long list does not hide it.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Button {
+                store.retailNotice = nil
+                store.leaveStore()
+                onClose()
+            } label: {
+                Text("Leave ·\u{00A0}\(formatHours(store.currentVisitMinutes / 60)) here").frame(maxWidth: .infinity)
+            }
+            .primaryButton()
+            .controlSize(.large)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(Theme.surface)
+            .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
         }
     }
 
@@ -441,45 +456,90 @@ struct StoreRunView: View {
     }
 }
 
-/// The "Sell to the shop" row: singles for cash on the buylist, bulk for store credit.
-struct SellToShopBox: View {
+/// The one sell box of a visit. A game shop buys singles, slabs, and sealed product, each on its own tab. A hunting place
+/// buys sealed product only, so it has no tabs.
+struct SellHereBox: View {
     @Environment(GameStore.self) private var store
     let shop: LocalStore
+    /// The tab that the player picked. Nil until the first tap.
+    @State private var picked: ItemTab?
 
     var body: some View {
-        let cards = (store.data.raw + store.data.slabs).filter { $0.status.isSellable && !$0.setAside }.sorted(byKey: { store.seenPrice(of: $0) }, by: >)
-        DetailBox(title: "Sell to the shop ·\u{00A0}buylist \(Int(store.standing(shop).buylistRate * 100))% of market") {
-            if cards.isEmpty && store.movableBulk.isEmpty {
-                Text("You have nothing the shop can buy.").font(.subheadline).foregroundStyle(Theme.muted)
-            }
-            SetSections(items: cards, list: "shop.sell", slug: \.setSlug) { card in
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("\(card.print.name)\(card.grade.map { " · " + $0.label } ?? "")").font(.subheadline).lineLimit(1)
-                        Text("mkt \(quoteText(store.seenPrice(of: card), spread: card.quoteSpread))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
-                        CostLine(card.id, offer: store.buylistPrice(card, at: shop))
-                        if let note = card.status.listedNote { Text(note).font(.caption2).foregroundStyle(Theme.orange) }
+        let singles = sellable(store.data.raw)
+        let slabs = sellable(store.data.slabs)
+        let sealed = store.data.sealed.count { $0.status.isSellable && !$0.setAside }
+        // The list opens on the first tab that has an item.
+        let tab = !shop.isGameShop ? .sealed
+            : picked ?? (!singles.isEmpty || !store.movableBulk.isEmpty ? .singles : !slabs.isEmpty ? .slabs : sealed > 0 ? .sealed : .singles)
+        DetailBox(title: shop.isGameShop ? "Sell to the shop" : "Sell sealed") {
+            if shop.isGameShop {
+                Picker("Item type", selection: Binding(get: { tab }, set: { picked = $0 })) {
+                    ForEach(ItemTab.allCases, id: \.self) { t in
+                        Text("\(t.title) \(t == .singles ? singles.count : t == .slabs ? slabs.count : sealed)").tag(t)
                     }
-                    Spacer()
-                    Button("Sell \(money(store.buylistPrice(card, at: shop)))") { if store.sellToShop(card.id, at: shop) { store.noteTripExtra(at: shop) } }
-                        .buttonStyle(PillStyle())
                 }
+                .adaptiveSegmented()
             }
-            ForEach(store.movableBulk) { group in
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Bulk ·\u{00A0}\(group.cards.count) cards").font(.subheadline)
-                        Text("mkt \(money(group.value))\(store.hasUpgrade(.bulkBroker) ? "" : " · store credit only")").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
-                    }
-                    Spacer()
-                    Button("Credit \(money(store.bulkCredit(group)))") { store.sellBulk(group.id, at: shop); store.noteTripExtra(at: shop) }
+            switch tab {
+            case .singles:
+                buylistNote
+                if singles.isEmpty && store.movableBulk.isEmpty { empty("singles") }
+                cardList(singles)
+                bulkRows
+            case .slabs:
+                buylistNote
+                if slabs.isEmpty { empty("slabs") }
+                cardList(slabs)
+            case .sealed:
+                SellSealedList(shop: shop)
+            }
+        }
+    }
+
+    private func sellable(_ cards: [OwnedCard]) -> [OwnedCard] {
+        cards.filter { $0.status.isSellable && !$0.setAside }.sorted(byKey: { store.seenPrice(of: $0) }, by: >)
+    }
+
+    private var buylistNote: some View {
+        Text("The buylist pays \(Int(store.standing(shop).buylistRate * 100))% of market.").font(.caption).foregroundStyle(Theme.muted)
+    }
+
+    private func empty(_ what: String) -> some View {
+        Text("You have no \(what) to sell.").font(.subheadline).foregroundStyle(Theme.muted)
+    }
+
+    private func cardList(_ cards: [OwnedCard]) -> some View {
+        SetSections(items: cards, list: "shop.sell", slug: \.setSlug) { card in
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(card.print.name)\(card.grade.map { " · " + $0.label } ?? "")").font(.subheadline).lineLimit(1)
+                    Text("mkt \(quoteText(store.seenPrice(of: card), spread: card.quoteSpread))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                    CostLine(card.id, offer: store.buylistPrice(card, at: shop))
+                    if let note = card.status.listedNote { Text(note).font(.caption2).foregroundStyle(Theme.orange) }
+                }
+                Spacer()
+                Button("Sell \(money(store.buylistPrice(card, at: shop)))") { if store.sellToShop(card.id, at: shop) { store.noteTripExtra(at: shop) } }
+                    .buttonStyle(PillStyle())
+            }
+        }
+    }
+
+    /// Bulk sells for store credit, or for cash with the bulk broker.
+    private var bulkRows: some View {
+        ForEach(store.movableBulk) { group in
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Bulk ·\u{00A0}\(group.cards.count) cards").font(.subheadline)
+                    Text("mkt \(money(group.value))\(store.hasUpgrade(.bulkBroker) ? "" : " · store credit only")").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                }
+                Spacer()
+                Button("Credit \(money(store.bulkCredit(group)))") { store.sellBulk(group.id, at: shop); store.noteTripExtra(at: shop) }
+                    .buttonStyle(PillStyle())
+                if store.hasUpgrade(.bulkBroker) {
+                    // The bulk broker pays cash (docs/09-upgrades.md).
+                    Button("Cash \(money(store.bulkCash(group)))") { store.sellBulkForCash(group.id) }
                         .buttonStyle(PillStyle())
-                    if store.hasUpgrade(.bulkBroker) {
-                        // The bulk broker pays cash (docs/09-upgrades.md).
-                        Button("Cash \(money(store.bulkCash(group)))") { store.sellBulkForCash(group.id) }
-                            .buttonStyle(PillStyle())
-                            .tint(Theme.green)
-                    }
+                        .tint(Theme.green)
                 }
             }
         }

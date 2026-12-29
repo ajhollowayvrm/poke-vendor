@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The sealed sell list at a local place (docs/78-sell-sealed.md): one row for each product, one unit for each tap.
-struct SellSealedBox: View {
+struct SellSealedList: View {
     @Environment(GameStore.self) private var store
     let shop: LocalStore
     @State private var result: String?
@@ -9,7 +9,7 @@ struct SellSealedBox: View {
     var body: some View {
         let items = store.data.sealed.filter { $0.status.isSellable && !$0.setAside }
         let rows = stacks(items, key: store.stackKey).sorted(byKey: { store.seenPrice(of: $0.items[0]) }, by: >)
-        DetailBox(title: "Sell sealed") {
+        VStack(alignment: .leading, spacing: 8) {
             Text(shop.sealedBuyNote).font(.caption).foregroundStyle(Theme.muted)
             if let want = store.sealedWantText(shop) { Text(want).font(.caption).foregroundStyle(Theme.cyan) }
             if let result { Banner(text: result, color: Theme.cyan) }
